@@ -26,7 +26,7 @@
 import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
 import { ownerCss } from "./admin-tablet.mjs";
 import { JSDOM } from "jsdom";
-import { AMB_CSS } from "../stmt/statement-css.js";
+import { AMB_CSS, AMB_JS } from "../stmt/statement-css.js";
 
 const J = JSON.stringify;
 /* a window that answers matchMedia as a screen of this width would */
@@ -83,7 +83,8 @@ export async function run({ ok, pageWork }) {
     const css = html.replace(/<script[\s\S]*?<\/script>/g, "");
     ok(!/--salt-frame-h|salt-frame__main|\.gate\.adm/.test(css),
       "F3.1 nothing sizes a frame any more: no --salt-frame-h, no frame column, no .gate.adm");
-    ok(!/--salt-pane-h/.test(html) && !/function paneFit|fitSoon/.test(html),
+    /* 24 Nov 2026 (Ambient 0.7.37): the carried script has a fitSoon of its own now (G11's status fit), so the page's own script is read with the carried one cut out of it */
+    ok(!/--salt-pane-h/.test(html) && !/function paneFit|fitSoon/.test(html.split(AMB_JS).join("")),
       "F3.2 no script measures a pane's height: paneFit and --salt-pane-h are gone, the split holding its panes by itself");
     const N = "(max-width:1079.98px)";
     ok(!at(N, ".gate.adm") && !/--salt-pane-foot-at/.test(css),
