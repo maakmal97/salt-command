@@ -95,11 +95,15 @@ export async function run({ ok, pageWork }) {
     "the head's two rows are one height, a segment's, and grow together");
   ok(css.includes(".nlist > .ngroup[hidden] { display: none; }"), "a group of a part not shown stands in the page, hidden");
   /* his word of 22 Nov 2026, "on laptop, the third row should be in the first row": from 960px the status stands in the bar's row, at its end (Ambient 0.7.33) */
-  ok(/@container amb \(min-width: 960px\) \{[^@]*\.amb-shell--work \.amb-head > \.amb-status \{ position: absolute; right: var\(--amb-space-4\); bottom: calc\(100% \+ var\(--amb-space-4\) \+ var\(--amb-space-2\) \+ 1px\);/.test(css) &&css.includes(".amb-shell--work .amb-head { position: relative; }"),
+  /* 25 Nov 2026 (Ambient 0.7.38, L6): the lifted status keeps the app bar circles' room, so its right edge is the bar's space plus that room */
+  ok(/@container amb \(min-width: 960px\) \{[^@]*\.amb-shell--work \.amb-head > \.amb-status \{ position: absolute; right: calc\(var\(--amb-space-4\) \+ var\(--amb-bar-room, 0px\)\); bottom: calc\(100% \+ var\(--amb-space-4\) \+ var\(--amb-space-2\) \+ 1px\);/.test(css) &&css.includes(".amb-shell--work .amb-head { position: relative; }"),
     "from 960px the status stands in the bar's row, at its end beside the title, lifted by the bar's own measures; a phone keeps it as row 2");
   ok(css.includes(".amb-hero--title { padding-top: calc(var(--amb-safe-top) + var(--amb-space-4)); padding-bottom: var(--amb-space-4); }"), "the title's hero keeps no room for an app bar's circles");
-  ok(css.includes(".amb-segment--slide { flex-wrap: nowrap; overflow-x: auto;") && (css.match(/overflow-x:\s*(auto|scroll)/g) || []).length === 1,
-    "a sliding segment is the one box that scrolls sideways");
+  /* 25 Nov 2026 (Ambient 0.7.38, G1): his A3 for Salt Desk gives the wide table's frame (.amb-wide) a sideways scroll beside the sliding
+     segment's; nothing else scrolls sideways, and the second scroll is that frame's own rule */
+  const sideways = [...css.matchAll(/([^{}]+)\{[^{}]*overflow-x:\s*(auto|scroll)/g)].map((m) => m[1].trim());
+  ok(css.includes(".amb-segment--slide { flex-wrap: nowrap; overflow-x: auto;") && sideways.length === 2 && sideways.some((s) => /(^|[\s,])\.amb-wide$/.test(s)),
+    "a sliding segment and the wide table's frame are the two boxes that scroll sideways: " + JSON.stringify(sideways));
   ok(css.includes(".amb-status__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }") && css.includes(".amb-status__time { flex: none;"), "the state's label is the one thing in the row that gives way, the time never does (the worst case fits 360px, measured)");
   ok(css.includes("@container amb (max-width: 479.98px) { .amb-status .amb-status__word { position: absolute;") && css.includes(".amb-head > .amb-segment { max-width: none; }"),
     "under 480px the words a phone does without are kept for a reader and not drawn, and the parts run the head's width");

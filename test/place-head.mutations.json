@@ -274,5 +274,17 @@
   "file": "stmt/page.js",
   "find": "+ (owner ? \"\" : bellBox()) + \"</div></div>\"",
   "replace": "+ (owner ? \"\" : bellBox()) + \"</div></div><p class=\\\"amb-lead\\\" id=\\\"cstay\\\" hidden></p>\""
+ },
+ {
+  "name": "25 Nov 2026 (Ambient 0.7.38, L6): the lifted status no longer keeps the bar circles' room",
+  "file": "stmt/statement-css.js",
+  "find": "right: calc(var(--amb-space-4) + var(--amb-bar-room, 0px)); bottom",
+  "replace": "right: var(--amb-space-4); bottom"
+ },
+ {
+  "name": "25 Nov 2026 (Ambient 0.7.38, G1): the wide table's frame no longer scrolls sideways (one sideways box, not the two his A3 gives)",
+  "file": "stmt/statement-css.js",
+  "find": "var(--amb-wide-keep));\\n  overflow-x: auto;",
+  "replace": "var(--amb-wide-keep));\\n  overflow-x: hidden;"
  }
 ]
