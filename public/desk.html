@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    whenever the queue held anything, so an acknowledged, refused or stuck entry went every ten
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. */
-var SALT_BUILD_ID="d87d974a1125442c";
+var SALT_BUILD_ID="611d168f788bbdc7";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -12781,7 +12781,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1573","d":"27 Nov 2026","t":"A RACED LOT IS COSTED ONCE","n":["<b>A DRAFTED LOT IS NO LONGER COUNTED TWICE.</b> When two drafting passes met on one purchase, the pass that lost the insert still added its own copy to the lots a later sale is costed from, so a blended cost took the same units twice. The pass now reads the stored row, once, where a fresh read would put it.","<b>THE STORED ROW WINS.</b> A lot another pass wrote, edited or rejected between this pass&#39;s reads is costed as stored, or left out, never as this pass proposed it. A refused read stops the pass before it costs a sale. A dry run counts a lot once too."]}];
+const evolution=[{"v":"v1574","d":"29 Nov 2026","t":"SALT ON THREE CURVES, TO 12.5 UNITS","n":["<b>SALT IS PRICED ON THREE CURVES.</b> The best price (-100%) runs from RM 50 at half a unit to RM 750 at 12.5, the Median Price from RM 70 to RM 1,000, and the Ceiling from RM 90 to RM 1,250, each a price a unit falling with size and moving with your supplier&#39;s 12.5-unit price. A customer&#39;s % is a place between them.","<b>A DEEP DISCOUNT MAY GO UNDER THE FLOOR.</b> -100% is the best-price curve, under the Floor at the larger sizes. A partner still pays the Floor, and the Median Price and the Ceiling are never under it.","<b>NO SALT QUOTE AT 25 UNITS OR ABOVE.</b> The board, the price lists and the Counter stop at 12.5; a larger size goes by Negotiate.","<b>YOUR MEDIAN POINT HOLDS.</b> RM 70 at half a unit quotes RM 70, no longer RM 65.","<b>SA5-BTR&#39;S QUOTE IS THREE TIERS:</b> 12.5 units for RM 700, 25 for RM 1,350 and 50 for RM 2,600.","<b>AN ORDER RESIZED WITH NO FIGURE TYPED</b> takes their own price for the new size, offered to them as it is, and their yes books it even where it sits under the Floor."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -12948,7 +12948,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='27 Nov 2026, 01:22 KL';
+const LAST_UPDATED='29 Nov 2026, 04:48 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
