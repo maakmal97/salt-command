@@ -28739,7 +28739,13 @@ await (async () => {
      suite (S1 1.21), whose shard died on the unhandled throw. */
   const { landingPage: lpF } = await import("../stmt/page.js");
   const all = lpF("", "nF", { master: "x", accounts: [] });
-  const js = all.slice(all.indexOf("<script"));
+  /* 24 Nov 2026 (Ambient 0.7.37): Ambient's script is carried whole as one IIFE (AMB_JS), so nothing it declares can meet the
+     owner's or the Counter's names; 0.7.37's StatusEnd fit declares a full() of its own inside it. Read the page with it cut out,
+     as F3.2 does, and prove the cut took it (the page carries it once). */
+  const { AMB_JS: ambJsF } = await import("../stmt/statement-css.js");
+  ok(all.split(ambJsF).length === 2 && /^\/\*[\s\S]*?\*\/\s*\(function \(\) \{/.test(ambJsF) && /\}\)\(\);\s*$/.test(ambJsF),
+    "Ambient's script is on his page once, whole, as one IIFE");
+  const js = all.slice(all.indexOf("<script")).split(ambJsF).join("");
   const names = [...js.matchAll(/(?:^|[^.\w])(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map((x) => x[1]);
   const twice = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
   ok(names.length > 100 && names.includes("openBeside") && names.includes("loadView") && twice.length === 0,
