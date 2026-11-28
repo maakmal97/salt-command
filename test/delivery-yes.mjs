@@ -211,6 +211,11 @@ export async function run({ ok }) {
     ok(rfB.status === 200 && rfB.j.terms.total === 251 && rfB.j.quote === 251, "(b) a changed size with a typed total keeps the typed total: " + JSON.stringify([rfB.status, rfB.j.error, rfB.j.terms]));
     ok(rfC.status === 200 && rfC.j.terms.total === 103 && rfC.j.quote === 103 && rfC.j.terms.qty === 1 && rfC2.status === 200 && rfC2.j.terms.total === 103, "(c) an unchanged size (named or not) is priced as before, at what they placed it at: " + JSON.stringify([rfC.status, rfC.j.error, rfC.j.terms]));
     ok(theirs4 == null && rfD.status === 400 && /type your price for the goods first/.test(rfD.j.error || ""), "(d) a size with no price for them is refused: " + JSON.stringify([theirs4, rfD.status, rfD.j.error]));
+    /* 28 Nov 2026: their card is not a figure he typed, so it is never asked against the band: on salt's three curves a deep discount sits under the Floor by his decision */
+    PRICING.byProduct.salt.cards[C1][1] = [3, 170]; setState("PRICING", PRICING);
+    const rfE = await call("/orders/" + rf.id + "/preview", { delivery: 10, qty: 3 });
+    PRICING.byProduct.salt.cards[C1][1] = [3, 290]; setState("PRICING", PRICING);
+    ok(rfE.status === 200 && rfE.j.terms.total === 170 && rfE.j.quote === 170, "(e) their own price under the Floor at the new size is taken as theirs, never asked as a figure typed under it: " + JSON.stringify([rfE.status, rfE.j.error, rfE.j.terms]));
     await O.customerMove(senv, U1, rf.id, "cancel", { rid: rid() });
 
     /* V3: the Desk reads the take against the terms the offer was made for: an order whose way or size is no longer that one is not drafted at the offer; its row waits under Approve */

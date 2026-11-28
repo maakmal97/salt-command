@@ -497,7 +497,8 @@ export function bandFor(book, product, qty) {
   if (!P || !P.tierRule || !P.tierRule.band || !I.cost || !(isNum(qty) && qty > 0)) return null;
   try {
     const w = PRICING_ENGINE.driftAt(qty, PRICING_ENGINE.costStack(I.cost), P, 0);
-    return w && isNum(w.ceiling) && w.ceiling > 0 ? { ceiling: +w.ceiling.toFixed(2) } : null;
+    /* 28 Nov 2026: and the -100% post where the rule has his three curves (the low curve, which may sit under the Floor) */
+    return w && isNum(w.ceiling) && w.ceiling > 0 ? Object.assign({ ceiling: +w.ceiling.toFixed(2) }, isNum(w.low) ? { low: +w.low.toFixed(2) } : {}) : null;
   } catch (e) { return null; }
 }
 

@@ -498,11 +498,12 @@ async function placedTerms(env, o, body, at, orders, mirror) {
   /* 18 Nov 2026 (the owner's decision): a changed size with no figure typed refills the goods with THEIR price for the new size, read off the pricing
      snapshot by the engine's cardAt (the figure a new order of that size by them would get; a partner's is the Floor), never worked out here (rule 5);
      no price at that size is refused, and a figure typed stands */
+  let refilled = false;
   if (pr.price == null && Math.abs(qty - (+o.qty || 0)) > 0.0004) {
     const book = await (mirror ? mirror() : readBook(env.SALT_LEDGER));
     const card = cardAt(book.pricing, o.code, o.product || "salt", qty).card;
     if (!(Number.isFinite(+card) && +card > 0)) return { error: "type your price for the goods first" };
-    pr.price = +(+card).toFixed(2);
+    pr.price = +(+card).toFixed(2); refilled = true;
   }
   const delivery = mode === "deliver" ? chargeOf(body) : 0;
   if (mode === "deliver" && delivery == null) return { error: "choose the delivery charge first" };
@@ -514,7 +515,9 @@ async function placedTerms(env, o, body, at, orders, mirror) {
   next.slot = mode === "collect" ? null : (win.slot || o.slot || null);
   next.slotSpan = next.slot === o.slot ? (o.slotSpan || null) : null;
   if (mode === "collect") next.wantBy = "";
-  return { order: next, price: pr.price, goods, delivery, slot: win.slot, qty, mode };
+  /* 28 Nov 2026: a refilled price is THEIR card, not a figure he typed, so Accept never reads it against the band (on salt's three curves a deep
+     discount sits under the Floor by his decision); it rides as the order's own total */
+  return { order: next, price: refilled ? null : pr.price, goods, delivery, slot: win.slot, qty, mode };
 }
 /** POST /orders/<id>/preview {delivery}: the pending row an Accept would make now. Stores nothing. */
 export async function previewOrder(env, id, body, now) {
@@ -971,8 +974,10 @@ export async function amendOrder(env, id, body) {
   if (!revision || !/^[a-f0-9]{16}$/.test(revision.id || "") || !book.version || (!BOOK_TOKEN.test(String(book.version)) && book.version !== revision.v))
     return { ok: false, status: 409, error: "the Desk mirror is updating", code: "amendPrices" };
   const quoted = cardAt(book.pricing, owner, body.product, body.qty).card;
-  const floor = floorFor(book, body.product, body.qty);
-  if (!Number.isFinite(quoted) || !(quoted > 0) || !floor || floor.exact !== true || quoted < floor.floor)
+  const floor = floorFor(book, body.product, body.qty), band = bandFor(book, body.product, body.qty);
+  /* 28 Nov 2026: on salt's three curves their card may sit under the Floor (his decision: -100% is the low curve), so it is held to the low post */
+  const least = band && Number.isFinite(band.low) ? band.low : floor && floor.floor;
+  if (!Number.isFinite(quoted) || !(quoted > 0) || !floor || floor.exact !== true || quoted < least - 0.009)
     return { ok: false, status: 409, error: "this size has no current card above the floor", code: "amendPrices" };
   Object.assign(replacement, { total: quoted, unit: +(quoted / body.qty).toFixed(2), buildId: revision.id });
   return relay();
