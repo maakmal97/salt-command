@@ -8892,7 +8892,9 @@ function driftWalk(sizes,C,P,pct){
     /* top is the floor times the multiple at this %: on his ends the engine's driftMultiple, else fl*m*(1+k) in that order, as it always was */
     const step=(r,mg,top)=>{
       const rate=Math.min(r,top/q);
-      let p=down(rate*q);
+      /* 28 Nov 2026: to the sen before rounding down, so a point stored to six places (RM 70 at 0.5 unit is x 2.333333 on a RM 30 base,
+         RM 69.99999) quotes his RM 70 and not RM 65 */
+      let p=down(+(rate*q).toFixed(2));
       if(mg>-Infinity)p=Math.max(p,up(+(fb+mg).toFixed(2)));
       const capped=p>hi+1e-9;
       p=Math.min(Math.max(p,lo),hi);
