@@ -651,7 +651,7 @@ function gridOf(R){
      pills, N times either). The grid still runs min to max in steps so every point is priced and p[i] stays at min+i*step;
      only the sizes a customer may ORDER are cut (sizeOk), by the Worker, the page and onGrid. */
   const mul=Array.isArray(G.multiples)?G.multiples.map(Number).filter(x=>x>0&&isFinite(x)):[];
-  /* `only` (salt, 27 Oct 2026, his list: halves to 5, then 6.25, 12.5, 25, 50, 100) is the sizes that may be ordered up to max: the grid
+  /* `only` (salt, 27 Oct 2026, his list: halves to 5, then 6.25 and 12.5, 25 and over gone on 28 Nov 2026) is the sizes that may be ordered up to max: the grid
      keeps its quarter step so the walk keeps its resolution and every point is priced, and the same cut applies. Past max Negotiate
      takes any point of the step. */
   const only=Array.isArray(G.only)?G.only.map(Number).filter(x=>x>0&&isFinite(x)):[];

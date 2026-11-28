@@ -191,7 +191,7 @@ const PRICE_ENGINE={
      derived beside his five stated sizes, they ask no more a unit than 50 unit does and clear their own floors
      (RM720 and RM900 on 16 Sep, RM9.00 a unit). */
   sizesBy:{
-    salt:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5,25,50,100],
+    salt:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5],   /* 28 Nov 2026, his word: nothing quoted at 25 units or above */
     oil:[10,20,30,40,50],   /* 19 Sep 2026: five sizes, his board. 80 and 100 went with the tiers. */
     candy:[1,5,10,20,30],   /* 23 Sep 2026: his three rates and a size inside each */
     rice:[1,5,10],
@@ -314,11 +314,12 @@ const TIER_RULE={
         suggest:{writtenOff:0.3, longLate:0.2, late:0.1, overdueDays:14, recent:5, step:0.05, minSettled:3, good:0.3},
         auto:{wP:0.35, wF:0.25, wV:0.2, wT:0.2, minSettled:3, perMonth:4, unitsPerMonth:10, orders:12, staleDays:60, overdueDays:14, U:0.5, D:0.5, cap:0.5},
         presets:{"-50%":-0.5, "-30%":-0.3, "-20%":-0.2, "-10%":-0.1, "Median Price":0, "+10%":0.1, "+20%":0.2, "+30%":0.3, "+50%":0.5},
-        rungs:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5,25,50,100],
+        rungs:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5],
         /* 05 Oct 2026, his decision: the walk runs through every quarter of the grid, so the rate never rises from one quarter to the
-           next (the engine's walkSizes). 27 OCT 2026, HIS WORD: salt is ordered in halves from 0.5 to 5, then 6.25, 12.5, 25, 50 and 100
-           (`only`), no other size to 100; the grid keeps its quarter step for the walk and prices every point to 100. */
-        grid:{min:0.5, step:0.25, max:100, only:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5,25,50,100]}},
+           next (the engine's walkSizes). 27 OCT 2026, HIS WORD: salt is ordered in halves from 0.5 to 5, then 6.25 and 12.5 (`only`), no
+           other size to 12.5; the grid keeps its quarter step for the walk and prices every point to 12.5. 28 NOV 2026, HIS WORD: no salt
+           quote at 25 units or above ("it is not a thing"), so 25, 50 and 100 left the rungs, the board and the grid. */
+        grid:{min:0.5, step:0.25, max:12.5, only:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5]}},
   /* 19 Sep 2026, HIS INSTRUCTION: oil has no pricing tier. One board, typed, the same for every
      customer, RM13 a unit falling a ringgit every ten to RM9. FIVE SIZES: he typed five prices and
      the engine does not extrapolate his taper, so 80 and 100 would have held flat at RM9 and quoted
