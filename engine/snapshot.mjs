@@ -626,8 +626,9 @@ function suggestOf(C,p,code){
     const rows=pSales(C.B,p).filter(x=>POSITION_ENGINE.ownsCode(who,x.customer)&&pbPriced(x)&&!x.oneOff&&x.date&&x.total>0&&x.qty>0&&!inTest(x))
       .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).slice(-(+S.recent||5));
     const ratios=rows.map(x=>{const set=PRICING_ENGINE.quoteAt(x.qty,K,P,0);return set>0?(POSITION_ENGINE.txGoods(x)/x.qty)/(set/x.qty):null;}).filter(v=>v!=null);
-    /* 10 Nov 2026: on a band each of those sales is also placed on it at its own size (the engine's bandPct between today's Floor, Median and Ceiling) */
-    const places=R.band?rows.map(x=>{const w=PRICING_ENGINE.driftAt(x.qty,K,P,0);return w&&w.set>0?PRICING_ENGINE.bandPct(POSITION_ENGINE.txGoods(x),w.floor,w.set,w.ceiling):null;}).filter(v=>v!=null):null;
+    /* 10 Nov 2026: on a band each of those sales is also placed on it at its own size (the engine's bandPct between today's -100% post, Median and
+       Ceiling; the -100% post is the low curve on his three curves of 28 Nov 2026, else the Floor) */
+    const places=R.band?rows.map(x=>{const w=PRICING_ENGINE.driftAt(x.qty,K,P,0);return w&&w.set>0?PRICING_ENGINE.bandPct(POSITION_ENGINE.txGoods(x),w.low!=null?w.low:w.floor,w.set,w.ceiling):null;}).filter(v=>v!=null):null;
     return PRICING_ENGINE.suggestPct(driftSignals(C,p,who),ratios,S,R.auto,Object.assign({},PRICING_ENGINE.liftRange(R),places?{places:places}:{}));
   });
 }

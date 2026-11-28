@@ -296,7 +296,11 @@ const TIER_RULE={
      running while the move is up holds the move at nought or under for `hold` days, and says so. His switch and his re-anchored points are
      the book's MARKET document, set only by entries he approves. */
   salt:{drift:true, ceilingX:3,
-        band:{ceiling:{supplier:{units:12.5, total:700}, per:56, rates:[[0.5,200],[12.5,100],[100,83.93]]}},
+        /* 28 NOV 2026, HIS DECISION: THREE REFERENCE CURVES, RM a unit at per, scaled with the typed supplier's price like the Ceiling (the engine's
+           bandCurves): -100% the low curve (RM 50 at half a unit to RM 750 at 12.5, under the Floor where it falls there; a partner still pays the
+           Floor), 0% the Median (RM 70 to RM 1,000) and +100% the Ceiling (RM 90 to RM 1,250), each a unit falling in the log of size. points left
+           with them: his re-anchored points (the MARKET document) are struck into the median curve at their sizes. */
+        band:{ceiling:{supplier:{units:12.5, total:700}, per:56, rates:[[0.5,180],[12.5,100]]}, median:{rates:[[0.5,140],[12.5,80]]}, low:{rates:[[0.5,100],[12.5,60]]}},
         /* 11 Nov 2026, his word: "Always start a stranger at +30%": a new ID that names no figure starts here (the fold), and the guest board shows it */
         start:0.3,
         /* 13 Nov 2026 (Fable): only an Add ID stamped at or after the moment the start shipped takes it; one approved before, still open in the Book's view, keeps 0% */
@@ -310,7 +314,6 @@ const TIER_RULE={
            from `from` (the Monday after the version) for `weeks`, riding on the day's Median. */
         habit:{regular:4, late:1.5, lapse:3, lapseDays:21, window:180, winBack:0.1, winBackFloor:-0.8},
         test:{q:1, rm:5, from:"2026-11-16", weeks:8},
-        points:[[0.5,3],[1,2.4],[6.25,2.004],[12.5,1.596]],
         suggest:{writtenOff:0.3, longLate:0.2, late:0.1, overdueDays:14, recent:5, step:0.05, minSettled:3, good:0.3},
         auto:{wP:0.35, wF:0.25, wV:0.2, wT:0.2, minSettled:3, perMonth:4, unitsPerMonth:10, orders:12, staleDays:60, overdueDays:14, U:0.5, D:0.5, cap:0.5},
         presets:{"-50%":-0.5, "-30%":-0.3, "-20%":-0.2, "-10%":-0.1, "Median Price":0, "+10%":0.1, "+20%":0.2, "+30%":0.3, "+50%":0.5},
