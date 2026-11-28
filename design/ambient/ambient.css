@@ -67,6 +67,8 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: 0 var(--amb-inset-r) calc(var(--amb-space-6) + var(--amb-safe-bottom)) var(--amb-inset-l);
+  /* 0.7.37: what floats in the screen (a line, a menu) stays under the bars and the dock, before the screen has moved as after */
+  isolation: isolate;
 }
 /* a screen with a dock under it leaves the dock's height clear, so its last row can be reached */
 .amb-screen--docked { padding-bottom: var(--amb-bleed); scroll-padding-bottom: var(--amb-bleed); }
@@ -342,6 +344,10 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 /* for a picture the app draws itself (Salt QR's coin): no edge, no corner, nothing clipped */
 .amb-thumb--bare { overflow: visible; border: 0; border-radius: 0; background: none; }
 .amb-thumb > canvas, .amb-thumb > img { display: block; width: 100%; height: 100%; }
+/* a picture fills the thumb's shape and is cropped, never stretched: centred, so a wide or tall one keeps its middle (0.7.38,
+   G24). Its one track is the thumb's own size: left to size itself, a tall picture grew the track past the thumb */
+.amb-thumb > img { object-fit: cover; object-position: 50% 50%; }
+.amb-thumb:where(:has(> img)) { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 
 /* ---- Badge: a small mark that says a thing is so. Never a button. ---- */
 .amb-badge { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--amb-ink-2); color: var(--amb-base); }
@@ -444,6 +450,28 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-status__end > .amb-pill[aria-pressed] { font-weight: 500; color: var(--amb-ink-2); }
 .amb-status__end > .amb-pill[aria-pressed]:has(> .amb-chip--neg:not([hidden])) { border-color: var(--amb-neg); color: var(--amb-ink); }
 .amb-status__end > .amb-pill[aria-pressed="true"] { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); color: var(--amb-ink); }
+/* 0.7.37: a full end (G11): four or five controls, or any pill carrying a word and a count. The place's indicators, a link
+   to another app, then up to two plain circles (the bell, the key), each pill its glyph, its word and its count, so a glyph
+   beside its count names it wherever its word is not drawn. In a place's head, where the row cannot hold the end beside
+   Live, the time and the state, the end takes a line of its own under them (the owner's answer of 23 Nov 2026), and the
+   head's rows then keep their own heights. Where even that line cannot hold it, ambient.js marks the status
+   (data-amb-fit, read from what is drawn, in this order): state, in the bar's row first, the state's own word (when it
+   next changes) is not drawn; words, the end's words are not drawn; title, in the bar's row only, the bar's title ends in
+   an ellipsis at 12rem; flag, the flag's word is not drawn; label, the state's label ends in an ellipsis at 7rem; out, the status
+   leaves the bar's row for the head's, where the steps begin again. Every word stays for a reader; nothing here is sized by the script */
+.amb-head:where(:has(> .amb-status > .amb-status__end > :nth-child(4)), :has(> .amb-status > .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)) { grid-auto-rows: minmax(var(--amb-head-row), auto); }
+.amb-status:where(:has(> .amb-status__end > :nth-child(4)), :has(> .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)) { flex-wrap: wrap; row-gap: 2px; }
+.amb-status[data-amb-fit~="words"] > .amb-status__end .amb-status__word,
+.amb-status[data-amb-fit~="state"] > .amb-status__state .amb-status__word,
+.amb-status[data-amb-fit~="flag"] > .amb-status__flag > .amb-status__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* label: in the bar's row, last before out, the state's label ends in an ellipsis at 7rem (its words stay whole for a reader). The
+   measure is the widest at which the Desk's real label ("24 Nov 2026 · updated 08:12 · v1565") holds all six titles, with counts
+   of 128 and 999, in the bar at 960 (7.5rem lets one out; 7rem holds with 16.9px clear), and it scales with the text */
+.amb-status[data-amb-fit~="label"] > .amb-status__state > .amb-status__label { max-width: 7rem; }
+.amb-status[data-amb-fit~="words"] > .amb-status__end { gap: 6px; }
+.amb-status[data-amb-fit~="words"] > .amb-status__end > .amb-pill { padding-inline: var(--amb-space-2); }
+/* a dot whose word is not drawn is still seen under forced colours, where a ground would be lost */
+@media (forced-colors: active) { .amb-status .amb-chip__dot { background: CanvasText; } }
 
 /* ---- Filter (0.7.32): a choice that narrows a list, at the head of that list and never in a place's head. A quiet pill
    names the choice made and opens a menu of the choices under it, each counted, one pressed and ticked: the pull-down
@@ -454,7 +482,7 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-filter__value { overflow: hidden; text-overflow: ellipsis; }
 .amb-filter__btn > .amb-icon { width: 16px; height: 16px; transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
 .amb-filter__btn[aria-expanded="true"] > .amb-icon { transform: rotate(180deg); }
-.amb-filter__menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); left: 0; display: grid; gap: 2px; width: max-content; min-width: 14rem; max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
+.amb-filter__menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); left: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: max-content; min-width: 14rem; max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
 .amb-filter__menu[hidden] { display: none; }
 .amb-filter__menu { max-height: min(60dvh, 24rem); overflow-y: auto; overscroll-behavior: contain; }
 /* ambient.js opens it upward (data-amb-up) where the room under the pill is short and the room over it is not */
@@ -488,6 +516,22 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-filter__opt > .amb-segment__count { margin-left: auto; padding-left: var(--amb-space-4); font-size: var(--amb-text-subhead); color: var(--amb-ink-2); }
 .amb-filter__opt[aria-disabled="true"] { color: var(--amb-ink-3); cursor: default; }
 @media (forced-colors: active) { .amb-filter__opt[aria-pressed="true"] { outline: 2px solid CanvasText; outline-offset: -2px; } }
+/* a menu that would leave the screen at its end opens toward its start, and one that would leave it at its start the
+   other way, when the room is there: ambient.js measures it as it opens (data-amb-end, data-amb-start). In a row of
+   filters where neither side holds it, it spans the row, under the row (data-amb-span) */
+.amb-filter__menu[data-amb-end] { left: auto; right: 0; }
+.amb-filter--end > .amb-filter__menu[data-amb-start] { left: 0; right: auto; }
+/* 0.7.37: filters that combine. Two to five filters of different kinds stand in one row over one list, each pill
+   naming its kind and the choice made, and one Clear at the row's end puts every filter back to its first choice,
+   All. The row wraps and never slides. A filter set to anything but All is edged in the accent (its words say it
+   too: State Owed, never State All), and Clear is dimmed while there is nothing to clear. ambient.js keeps both */
+.amb-filter-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2); min-width: 0; }
+.amb-filter-row > .amb-filter { align-self: center; }
+.amb-filter-row__clear { margin-left: auto; }
+.amb-filter-row > .amb-filter:has(> .amb-filter__menu[data-amb-span]) { position: static; }
+.amb-filter__menu[data-amb-span] { left: 0; right: auto; max-width: 100%; }
+.amb-filter__btn[data-amb-set] { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); color: var(--amb-ink); }
+@media (forced-colors: active) { .amb-filter__btn[data-amb-set] { border: 2px solid Highlight; box-shadow: none; } }
 
 /* ---- Pane and plate: a raised surface; a plate is a pane of label-over-value rows ---- */
 .amb-pane, .amb-plate { border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); }
@@ -709,6 +753,85 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--figures.amb-table--stack .is-num { text-align: right; }
   .amb-table--register.amb-table--stack td:last-child { white-space: normal; }
 }
+/* ---- 0.7.37: a head that explains itself (G3). A column's head whose word is a button: a tap, a click or the focus
+   from a key shows its line under it, never a hover alone. The word keeps the head's own type, the info glyph after it
+   says a line is there, and the line stands on a raised ground over the rows. The button is the head's whole height,
+   44px, by taking the head's own padding. ambient.js opens and shuts it, and turns a line that would leave the screen
+   toward its other side. A stacked table keeps these heads in sight as a key over its lines, each line spanning the
+   key, so a phone reaches every line the wide table has ---- */
+.amb-explain { position: relative; display: inline-flex; max-width: 100%; vertical-align: bottom; }
+.amb-explain__btn { -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; gap: var(--amb-space-1); min-width: var(--amb-tap); min-height: var(--amb-tap); margin-block: calc(-1 * var(--amb-space-2)); padding: 0; border: 0; border-radius: var(--amb-radius-sm); background: none; font: inherit; letter-spacing: inherit; text-align: inherit; text-transform: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.is-num > .amb-explain > .amb-explain__btn { justify-content: flex-end; }
+.amb-explain__btn > .amb-icon { flex: none; width: 16px; height: 16px; color: var(--amb-ink-2); }
+.amb-explain__btn[aria-expanded="true"] > .amb-icon { color: var(--amb-ink); }
+.amb-explain__line { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-2) + var(--amb-space-1)); left: 0; width: max-content; max-width: min(18rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-2) var(--amb-space-3); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); font-size: var(--amb-text-footnote); font-weight: 500; line-height: 1.4; letter-spacing: 0; text-align: start; text-transform: none; white-space: normal; color: var(--amb-ink); overflow-wrap: anywhere; }
+.is-num > .amb-explain > .amb-explain__line { left: auto; right: 0; }
+.amb-explain > .amb-explain__line[data-amb-end] { left: auto; right: 0; }
+.amb-explain > .amb-explain__line[data-amb-start] { left: 0; right: auto; }
+/* a line short of room under its head (the window's foot, a dock) opens upward; one with no room at either side spans the
+   head row, hung from the row while it is open: a shut line that spanned holds the row no longer */
+.amb-explain > .amb-explain__line[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-2) + var(--amb-space-1)); }
+.amb-table > thead > tr:has(.amb-explain__line[data-amb-span]:not([hidden])) { position: relative; }
+.amb-table > thead > tr:has(.amb-explain__line[data-amb-span]:not([hidden])) .amb-explain { position: static; }
+.amb-explain > .amb-explain__line[data-amb-span] { top: calc(100% + var(--amb-space-1)); left: 0; right: 0; width: auto; max-width: none; }
+.amb-explain > .amb-explain__line[data-amb-span][data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
+@container amb (max-width: 719px) {
+  .amb-table--stack > thead:has(.amb-explain) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .amb-table--stack > thead:has(.amb-explain) > tr { position: relative; display: flex; flex-wrap: wrap; column-gap: var(--amb-space-4); padding: 0; border-bottom: 1px solid var(--amb-line-field); }
+  .amb-table--stack > thead:has(.amb-explain) > tr > th { padding: var(--amb-space-2) 0; border: 0; text-align: start; }
+  .amb-table--stack > thead:has(.amb-explain) > tr > th:not(:has(.amb-explain)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .amb-table--stack .amb-explain { position: static; }
+  .amb-table--stack .amb-explain > .amb-explain__btn { justify-content: flex-start; }
+  .amb-table--stack .amb-explain > .amb-explain__line { top: calc(100% + var(--amb-space-1)); left: 0; right: 0; width: auto; max-width: none; }
+  .amb-table--stack .amb-explain > .amb-explain__line[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
+}
+/* ---- 0.7.38: a wide table (G1). A price board or a lot table with more columns than a phone holds keeps its columns at every
+   width and scrolls inside its own frame, both ways, and nothing else of the page with it. Its first column and its head stay
+   in sight, each on the ground the table stands on, so a figure is always read against its row and its column. The frame is a
+   named region that takes the focus, so a keyboard scrolls it by the arrow keys (it isolates what it pins, so a pane's foot, a bar
+   and the dock stand over every pinned cell and line); its ring is the system's own, outside it, since the
+   pinned cells inside would cover its start and its top. It is never taller than the room the page
+   leaves, less 88px of page in view to scroll by; a shorter table takes its own height; and where the frame meets an end the
+   scroll goes on to the page or the pane (no overscroll-behavior here), so a thumb is never trapped. The owner's A3 for Salt
+   Desk: this frame and a sliding segment's box are the two sideways scrolls ---- */
+.amb-wide {
+  --amb-wide-pin: 9rem;
+  --amb-wide-keep: 88px;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--amb-bar-h) - var(--amb-bleed) - var(--amb-wide-keep));
+  overflow-x: auto;
+  overflow-y: auto;
+}
+/* from 960px a pane scrolls by itself under a bar and a place head of three rows (title, parts, status): the frame leaves that,
+   its gap and the 88px of the pane in view beside it */
+@container amb (min-width: 960px) { .amb-wide { max-height: calc(100dvh - var(--amb-bar-h) - 3 * var(--amb-head-row) - var(--amb-space-4) - var(--amb-wide-keep)); } }
+/* beside a foot (0.7.38, the review's M1): the foot's pill takes the taps and a fade of the ground stands over what it leaves, so the 88px of
+   page a thumb can reach is counted from the pill's top: the frame also leaves the pill's height, and in a pane (where the foot stands at the
+   pane's foot and its room under the pill is not in the bleed) the room under the pill. Measured in the work screen with the frame's top at
+   the view's top: 52px of page at 390 and 35px at 1180 and 1440 before, 100 and 107 after */
+.amb-stack:has(> .amb-foot) .amb-wide { --amb-wide-keep: calc(88px + var(--amb-pill-h)); }
+@container amb (min-width: 960px) {
+  @media (min-height: 640px) { .amb-split--panes > .amb-stack:has(> .amb-foot) .amb-wide { --amb-wide-keep: calc(88px + var(--amb-pill-h) + var(--amb-space-6)); } }
+}
+.amb-table--wide { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; }
+.amb-table--wide :is(th, td) { white-space: nowrap; }
+.amb-table--wide caption { position: sticky; left: 0; width: 100cqi; max-width: 100cqi; }
+/* the head and the first column are pinned, each on the ground the table stands on (what it may stand on sets --amb-wide-ground);
+   the corner is above the head, and the head above the column, so a line opened from the corner is never covered */
+.amb-table--wide > thead > tr > th { position: sticky; top: 0; z-index: 2; background: var(--amb-wide-ground, var(--amb-base)); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > :first-child { position: sticky; left: 0; z-index: 1; max-width: var(--amb-wide-pin); border-right: 1px solid var(--amb-line-field); background: var(--amb-wide-ground, var(--amb-base)); white-space: normal; overflow-wrap: anywhere; }
+.amb-table--wide > thead > tr > :first-child { z-index: 3; }
+/* every column after the first keeps a gap at its start, so the second's text never touches the pinned column's hairline and two heads of figures never run together */
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > :not(:first-child) { padding-left: var(--amb-space-4); }
+.amb-table--wide > tbody:has(+ tfoot) > tr:last-child > * { border-bottom: 0; }
+.amb-pane { --amb-wide-ground: var(--amb-surface); }
+.amb-sheet { --amb-wide-ground: var(--amb-solid-sheet); }
+/* the line a head opens inside the frame is no wider than what stands beside the pinned column and the head's own padding, so a head at the
+   column's edge always holds it (0.7.38, the review's M2: ambient.js scrolls the frame there where neither side of the head does) */
+.amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin) - var(--amb-space-4))); }
 .amb-code { margin: 0; padding: var(--amb-space-3) var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-well); font-family: var(--amb-font-mono); font-size: var(--amb-text-footnote); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---- Documents: a page that is read, not operated (a report, a plan, a memo, a board) ---- */
@@ -918,6 +1041,21 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-chart__marks polyline.amb-series-4 { stroke-dasharray: 12 6 1 6; }
 .amb-chart__axis { grid-area: 2 / 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 6px 0 0; padding: 0; list-style: none; line-height: 1.3; text-align: center; }
 .amb-chart__axis > li { overflow: hidden; white-space: nowrap; }
+/* 0.7.39, the owner's word of 25 Nov 2026: a bar's value beside it, a bar out of focus, a target line across the bars.
+   The values stand in a row of their own between the bars and the axis, one to a bar, so each is read with its bar
+   and its name; the table still says them. A bar out of focus takes the fourth series, the mood's own neutral, which
+   is measured on every ground a chart stands on, so the bars in colour carry the point and the rest stay readable.
+   The target line is drawn first, behind the bars, in the ink: it shows above a short bar and between the bars, and
+   a tall bar stands in front of it, so the line never hides a bar's top. */
+.amb-chart__values { grid-area: 2 / 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 6px 0 0; padding: 0; list-style: none; line-height: 1.3; text-align: center; font-weight: 600; color: var(--amb-ink); }
+.amb-chart__values > li { overflow: hidden; white-space: nowrap; }
+.amb-chart__values > li.amb-chart__dim { font-weight: 400; color: var(--amb-ink-2); }
+.amb-chart__values ~ .amb-chart__axis { grid-area: 3 / 2; margin-top: 2px; }
+/* a chart narrower than a phone's (a 320px screen, a narrow pane) drops a row of seven or more values whole, never cuts a digit; the table still says them */
+@container (max-width: 18.5rem) { .amb-chart__values:has(> li:nth-child(7)) { display: none; } .amb-chart__values:has(> li:nth-child(7)) ~ .amb-chart__axis { margin-top: 6px; } }
+.amb-chart__marks rect.amb-chart__dim, .amb-legend__key.amb-chart__dim { color: var(--amb-series-4); }
+.amb-chart__marks polyline.amb-chart__ref { stroke: var(--amb-ink); stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linecap: butt; }
+.amb-legend__key.amb-chart__ref { width: 26px; height: 2px; border-radius: 0; background: repeating-linear-gradient(to right, var(--amb-ink) 0 6px, transparent 6px 10px); }
 /* the figures behind the drawing, one tap away: a table under a 44px line */
 .amb-chart__figures { border-top: 1px solid var(--amb-line); }
 .amb-chart__figures > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); min-height: var(--amb-tap); font-family: inherit; font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); cursor: pointer; list-style: none; touch-action: manipulation; }
@@ -1108,7 +1246,15 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-shell { height: auto; overflow: visible; background: none; }
   .amb-screen { position: static; overflow: visible; padding: 0; }
   .amb-appbar, .amb-dock, .amb-toast { display: none; }
-  .amb-tile, .amb-row, .amb-finding, .amb-step, .amb-notice, .amb-verdict, .amb-plate, .amb-code, .amb-table tr, .amb-table--compare, .amb-paper__head { break-inside: avoid; }
+  /* a head that explains itself prints its word alone: paper cannot be tapped */
+  .amb-explain > .amb-explain__line, .amb-explain__btn > .amb-icon { display: none; }
+  /* a wide table prints as drawn, whole and unscrolled: no frame, nothing pinned, its words wrapped to the sheet */
+  .amb-wide { max-height: none; overflow: visible; }
+  .amb-table--wide { width: 100%; }
+  .amb-table--wide :is(th, td) { white-space: normal; }
+  .amb-table--wide caption, .amb-table--wide > :is(thead, tbody, tfoot) > tr > :is(th, td, :first-child) { position: static; max-width: none; background: none; }
+  .amb-table--wide > :is(thead, tbody, tfoot) > tr > :first-child { border-right: 0; }
+  .amb-tile, .amb-row, .amb-finding, .amb-step, .amb-notice, .amb-verdict, .amb-plate, .amb-code, .amb-table tr, .amb-table--compare, .amb-paper__head, .amb-tree__box { break-inside: avoid; }
   .amb-section, .amb-pane__title, .amb-chart__title, .amb-table caption { break-after: avoid; }
   /* a chart's picture, title and legend hold together; its open table of figures may run on */
   /* (blocks, not a grid: a browser keeps a block with the next and does not keep a grid's row) */
@@ -1190,6 +1336,10 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-task__flags .amb-chip { white-space: normal; }
 .amb-task__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin-top: var(--amb-space-2); }
 .amb-task__acts > .amb-pill { flex: 1 1 7rem; max-width: 22rem; }
+/* 0.7.35: a to-do keeps up to three small quiet controls, the way there first, and a to-do to Watch its links.
+   With two or more shown, all quiet, they share their line from their words' own width and wrap where they must,
+   a control that wraps taking its line as a lone one does. Only shown pills count, so a hidden one moves nothing */
+.amb-task__acts:has(> .amb-pill:not([hidden]) ~ .amb-pill:not([hidden])):not(:has(> .amb-pill:not(.amb-pill--quiet))) > .amb-pill { flex: 1 1 auto; max-width: 22rem; }
 /* on a working screen a stack holds its own headings and lists: each stands level with the stack's parts */
 .amb-stack > .amb-section { padding: var(--amb-space-3) 0 0; }
 .amb-stack > .amb-section:first-child { padding-top: 0; }
@@ -1434,6 +1584,77 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-chart:has(> .amb-diagram) > .amb-list--keyed .amb-row { flex-wrap: wrap; row-gap: 2px; }
 .amb-chart:has(> .amb-diagram) > .amb-list--keyed .amb-row > .amb-row__text { flex: 1 1 0; }
 .amb-chart:has(> .amb-diagram) > .amb-list--keyed .amb-row > .amb-row__trail { flex: 1 1 100%; padding-left: 40px; }
+/* 0.7.36: a tree of introductions, who brought whom, any number of people. Each person is a box, the name and a
+   word under it, and a line runs from each box up to the box of whoever brought them. Nested lists drawn down the
+   page at every width, so it never scrolls sideways: each generation stands 24px further in, six at most, and the
+   first people stand in columns where there is room. The lines and the boxes' edges are the edge's colour,
+   measured 3:1 on every ground; a box's words stand on the surface */
+.amb-tree, .amb-tree__sub { margin: 0; padding: 0; list-style: none; }
+.amb-tree { --amb-tree-in: 24px; columns: 18rem; column-gap: var(--amb-space-5); }
+.amb-tree > li { break-inside: avoid; padding-bottom: var(--amb-space-4); }
+.amb-tree__sub { padding-left: var(--amb-tree-in); }
+.amb-tree__sub > li { position: relative; padding-top: var(--amb-space-2); }
+/* the line up to whoever brought them: down from under their box, 12px in, turning into this box at its first line */
+.amb-tree__sub > li::before { content: ""; position: absolute; top: 0; left: calc(12px - var(--amb-tree-in)); width: calc(var(--amb-tree-in) - 12px); height: calc(var(--amb-space-2) + 26px); border-bottom: 1px solid var(--amb-line-field); border-left: 1px solid var(--amb-line-field); border-bottom-left-radius: 8px; }
+/* and on past this box, to the next person they brought */
+.amb-tree__sub > li:not(:last-child)::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(12px - var(--amb-tree-in)); border-left: 1px solid var(--amb-line-field); }
+.amb-tree__box { display: grid; align-content: center; gap: 2px; width: fit-content; min-width: min(9rem, 100%); max-width: 100%; min-height: 52px; margin: 0; padding: var(--amb-space-2) var(--amb-space-3); border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-sm); background: var(--amb-surface); color: var(--amb-ink); font: inherit; text-align: left; text-decoration: none; }
+/* a box that opens that person: pressed, pointed at, and the one open beside the tree, as a row is */
+:is(a, button).amb-tree__box { -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: manipulation; transition: transform var(--amb-dur-fast) var(--amb-ease-fast), background-color var(--amb-dur-fast) var(--amb-ease-fast); }
+:is(a, button).amb-tree__box:active { transform: scale(.985); }
+@media (hover: hover) { :is(a, button).amb-tree__box:hover > .amb-tree__name { color: var(--amb-accent); } }
+.amb-tree__box[aria-current="true"] { background: var(--amb-well); }
+/* in forced colours the current box is marked by its border, so the outline is left to show focus */
+@media (forced-colors: active) { .amb-tree__box[aria-current="true"] { border: 2px solid Highlight; padding: calc(var(--amb-space-2) - 1px) calc(var(--amb-space-3) - 1px); } }
+.amb-tree__name { font-size: var(--amb-text-subhead); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.amb-tree__word { font-size: var(--amb-text-footnote); line-height: 1.3; color: var(--amb-ink-2); overflow-wrap: anywhere; }
+/* 0.7.36: a calendar of names, who falls due on which day. Rails first: rows of names that sit on no day, each
+   under its word (a tone on the rail's edge says it again, never alone); then weeks of Monday to Sunday, each day
+   holding the names that fall due on it. A name is a chip with its figure, and a tap opens its figures in a sheet:
+   nothing opens on hover. The calendar is its own container: under 820px of its own width the weeks are a list of
+   the days that hold a name, the weekday said beside each (the owner's answer of 23 Nov 2026, amending his 720: a day's
+   cell splits a five-figure sum after its MYR under about 770px, and a six-figure one under about 815px) */
+.amb-agenda { container: amb-agenda / inline-size; display: grid; gap: var(--amb-space-4); min-width: 0; }
+.amb-agenda__rails { display: grid; gap: var(--amb-space-3); }
+.amb-agenda__rail { position: relative; display: grid; gap: var(--amb-space-2); padding-left: var(--amb-space-3); }
+.amb-agenda__rail::before { content: ""; position: absolute; inset: 2px auto 2px 0; width: 3px; border-radius: 2px; background: var(--amb-line-field); }
+.amb-agenda__rail--neg::before { background: var(--amb-neg); }
+.amb-agenda__rail--warn::before { background: var(--amb-warn); }
+.amb-agenda__head { display: flex; align-items: baseline; gap: var(--amb-space-2); margin: 0; font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; color: var(--amb-ink-2); }
+.amb-agenda__count { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.amb-agenda__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.amb-agenda__chips > li { display: flex; min-width: 0; max-width: 100%; }
+.amb-agenda__chip { -webkit-appearance: none; appearance: none; display: grid; align-content: center; gap: 1px; min-width: var(--amb-tap); min-height: var(--amb-tap); max-width: 100%; margin: 0; padding: 4px 10px; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-sm); background: var(--amb-surface); color: var(--amb-ink); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-agenda__chip:active { transform: scale(.97); }
+.amb-agenda__name { font-size: var(--amb-text-footnote); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.amb-agenda__figure { font-size: var(--amb-text-caption); line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+/* the weeks: a list first, the grid from 820px of the calendar's own width, where a day's cell holds a figure whole */
+.amb-agenda__dows { display: none; }
+.amb-agenda__days { display: grid; margin: 0; padding: 0; list-style: none; }
+.amb-agenda__day { display: flex; gap: var(--amb-space-3); align-items: flex-start; min-width: 0; padding: var(--amb-space-2) 0; border-top: 1px solid var(--amb-line); }
+/* in the list, a day that holds nobody and a day gone by stand down (kept as light as one class, so the grid's rules win) */
+.amb-agenda__day:where(:not(:has(.amb-agenda__chip)):not(.is-today), .is-past) { display: none; }
+.amb-agenda__date { flex: 0 0 7.5rem; padding-top: 12px; font-size: var(--amb-text-footnote); font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+.amb-agenda__day.is-today > .amb-agenda__date { color: var(--amb-ink); font-weight: 700; }
+.amb-agenda__day > .amb-agenda__chips { flex: 1 1 0; min-width: 0; }
+@container amb-agenda (min-width: 820px) {
+  .amb-agenda__dows, .amb-agenda__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .amb-agenda__dows { margin: 0; padding: 0; list-style: none; }
+  .amb-agenda__dows > li { padding: 0 6px; font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--amb-ink-2); }
+  .amb-agenda__day { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-height: 5.5rem; padding: 6px; border: 1px solid var(--amb-line); border-radius: var(--amb-radius-sm); background: var(--amb-surface); }
+  .amb-agenda__day.is-past { background: none; }
+  .amb-agenda__day.is-today { border-color: var(--amb-accent); }
+  .amb-agenda__date { flex: none; padding: 0; font-size: var(--amb-text-caption); }
+  .amb-agenda__dow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .amb-agenda__day > .amb-agenda__chips { flex: none; flex-flow: column nowrap; }
+  .amb-agenda__day > .amb-agenda__chips > li { width: 100%; }
+  .amb-agenda__day .amb-agenda__chip { width: 100%; padding-inline: 6px; }
+}
+/* in forced colours a rail keeps its edge and today its mark, in the system's own colours: its word still says it */
+@media (forced-colors: active) {
+  .amb-agenda__rail::before { background: CanvasText; }
+  @container amb-agenda (min-width: 820px) { .amb-agenda__day.is-today { border: 2px solid Highlight; padding: 5px; } }
+}
 /* a Wi-Fi card: one network as a guest meets it. The values to type, each copied whole, beside the code
    that joins it, one code a band. The page draws the code as an SVG of its modules; the frame keeps it
    on the field that always scans. On a phone the copies are the way in: a code is for another screen. */
@@ -1731,6 +1952,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 /* ---- A pointer, where there is one ---- */
 @media (hover: hover) {
   .amb-disclose__head:hover > .amb-disclose__mark { color: var(--amb-ink); }
+  .amb-explain__btn:hover > .amb-icon { color: var(--amb-ink); }
   a.amb-row:hover .amb-row__title, button.amb-row:hover .amb-row__title, .amb-row__main:hover .amb-row__title, button.amb-plate__row:hover .amb-plate__value { color: var(--amb-accent); }
   .amb-action:hover, .amb-tab:hover, .amb-contents__link:hover { background: var(--amb-hover); }
   .amb-pill:hover:not(:disabled):not([aria-disabled="true"]) { opacity: .88; }
@@ -1809,6 +2031,10 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-meter { border-color: CanvasText; }
   /* a chart's marks: the text colour, so each stands off the canvas; the make of a line and the size of a mark still tell them apart */
   .amb-series-1, .amb-series-2, .amb-series-3, .amb-series-4 { color: CanvasText; }
+  /* a bar out of focus, its key and its value stay apart from the bars in focus; the target line is the text colour */
+  .amb-chart__marks rect.amb-chart__dim, .amb-legend__key.amb-chart__dim, .amb-chart__values > li.amb-chart__dim { color: GrayText; }
+  .amb-chart__marks polyline.amb-chart__ref { stroke: CanvasText; }
+  .amb-legend__key.amb-chart__ref { forced-color-adjust: none; background: repeating-linear-gradient(to right, CanvasText 0 6px, transparent 6px 10px); }
   .amb-cal__mark--1::before, .amb-cal__mark--2::before, .amb-cal__mark--3::before { background: CanvasText; }
   .amb-chart__share > rect { stroke: Canvas; }
   .amb-prov, .amb-tiles--strip { border-color: CanvasText; }
@@ -2019,20 +2245,38 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
    the filters under it, which stay pills. Its panes give the queue up to 440px, and the queue still gives way
    first where the panes are narrow. Narrower than 960px nothing changes: the hero is the stack on the mesh, the
    dock the bar, the tabs the segment. ---- */
+/* 0.7.38 (L6, the review's H1): the room the app bar's circles take from the end of the bar and of the lifted status, one number,
+   --amb-bar-room, set on the shell by the same three conditions (the two-circle rule outweighs the one-circle rules, as it did) and read by the
+   bar's padding and by the lifted status's right and max-width, so the status ends where the bar's content ends. These stand OUTSIDE the
+   960px query: a working shell is its own `amb` container, and a container query never styles its own container, so inside it they matched
+   only a shell nested in another (the specimen's frames) and a real page, whose shell is the body's child, kept no room at all. Every reader is
+   inside the 960px block; below it nothing reads the number. One circle's room stands wherever its place shows one or not, in a window 640px
+   tall or more (one place's bar then stands where another's does) */
+.amb-shell--work { --amb-bar-room: 0px; }
+.amb-shell--work:has(> .amb-appbar > :last-child:not([hidden]) > :not([hidden]), > .amb-appbar > .amb-circle:last-child:not([hidden])) { --amb-bar-room: calc(var(--amb-tap) + var(--amb-space-3)); }
+.amb-shell--work:has(> .amb-appbar > :last-child:not([hidden]) > :nth-child(2):not([hidden])) { --amb-bar-room: calc(2 * var(--amb-tap) + var(--amb-space-2) + var(--amb-space-3)); }
+@media (min-height: 640px) {
+  .amb-shell--work:has(> .amb-appbar .amb-circle) { --amb-bar-room: calc(var(--amb-tap) + var(--amb-space-3)); }
+}
 @container amb (min-width: 960px) {
   /* 0.7.33, the owner's word of 22 Nov 2026 ("on laptop, the third row should be in the first row"): a place head's status stands in the bar's
      row, at its end, one tap tall, the title at its start; the head below it is the parts alone. The status is lifted out of the head by the bar's
      own measures (the bar's foot room, its hairline and the gap under it), so it sits on the title's line wherever the bar stands, and it gives
      the title room by its label, which ends in an ellipsis first */
   .amb-shell--work .amb-head { position: relative; }
-  .amb-shell--work .amb-head > .amb-status { position: absolute; right: var(--amb-space-4); bottom: calc(100% + var(--amb-space-4) + var(--amb-space-2) + 1px); max-width: calc(100% - 2 * var(--amb-space-4) - 12rem); min-height: var(--amb-tap); }
+  .amb-shell--work .amb-head > .amb-status { position: absolute; right: calc(var(--amb-space-4) + var(--amb-bar-room, 0px)); bottom: calc(100% + var(--amb-space-4) + var(--amb-space-2) + 1px); max-width: calc(100% - 2 * var(--amb-space-4) - 12rem - var(--amb-bar-room, 0px)); min-height: var(--amb-tap); }
+  /* 0.7.37 (G11): a full end stands on one line here and may reach the title, which ambient.js keeps clear (data-amb-fit:
+     title cuts the title at 12rem; out takes the status back to the head's row) */
+  .amb-shell--work .amb-head > .amb-status:where(:has(> .amb-status__end > :nth-child(4)), :has(> .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)) { flex-wrap: nowrap; max-width: calc(100% - 2 * var(--amb-space-4) - var(--amb-bar-room, 0px)); }
+  .amb-shell--work .amb-head > .amb-status[data-amb-fit~="title"] { max-width: calc(100% - 3 * var(--amb-space-4) - 12rem - var(--amb-bar-room, 0px)); }
+  .amb-shell--work .amb-head > .amb-status[data-amb-fit~="out"] { position: static; flex-wrap: wrap; max-width: none; }
+  .amb-shell--work .amb-hero--compact > .amb-hero__title[data-amb-fit] { display: block; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--amb-tap); }
   .amb-shell--work .amb-hero--compact { position: relative; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0 var(--amb-space-4); margin: 0 var(--amb-bar-r) var(--amb-space-4) var(--amb-bar-l); padding: calc(var(--amb-safe-top) + var(--amb-space-2)) 0 var(--amb-space-2); border-bottom: 1px solid var(--amb-line); background-image: none; text-align: start; }
   /* the bar's sides are the content's own: a stack's inset, or over panes the edge their cards stand on (below) */
   .amb-shell--work .amb-hero--compact { --amb-bar-l: var(--amb-space-4); --amb-bar-r: var(--amb-space-4); }
   .amb-shell--work .amb-hero--compact::before { content: ""; position: absolute; top: 0; left: calc(-1 * (var(--amb-inset-l) + var(--amb-bar-l))); right: calc(-1 * (var(--amb-inset-r) + var(--amb-bar-r))); height: var(--amb-space-1); background-image: linear-gradient(to right, var(--amb-mesh-1), var(--amb-mesh-3), var(--amb-mesh-2)); }
-  /* the bar ends where the content does, so it keeps the room of the app bar's circles, one or two, only while they show */
-  .amb-shell--work:has(> .amb-appbar > :last-child:not([hidden]) > :not([hidden]), > .amb-appbar > .amb-circle:last-child:not([hidden])) .amb-hero--compact { padding-right: calc(var(--amb-tap) + var(--amb-space-3)); }
-  .amb-shell--work:has(> .amb-appbar > :last-child:not([hidden]) > :nth-child(2):not([hidden])) .amb-hero--compact { padding-right: calc(2 * var(--amb-tap) + var(--amb-space-2) + var(--amb-space-3)); }
+  /* the bar ends where the content does, so it keeps the room of the app bar's circles, one or two, only while they show (--amb-bar-room, set on the shell above this query) */
+  .amb-shell--work .amb-hero--compact { padding-right: var(--amb-bar-room); }
   .amb-shell--work .amb-hero--compact > * { margin: 0; }
   .amb-shell--work .amb-hero--compact > .amb-hero__title { display: flex; align-items: center; min-height: var(--amb-tap); font-size: var(--amb-text-title2); }
   .amb-shell--work .amb-hero--compact > :is(.amb-hero__title, .amb-hero__sub) { align-self: baseline; }
@@ -2062,8 +2306,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   @media (min-height: 640px) {
     .amb-shell--work .amb-hero--compact { --amb-bar-l: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))); --amb-bar-r: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
     /* 0.7.22: a stack standing before shown panes (a notice, filters, a place's tabs) takes the edges the panes' cards stand on, which are the bar's too, so one line runs down the page's two sides */
-    /* 0.7.28: a bar keeps the room one circle takes whether its place shows one or not, so its buttons stand at one place across the places */
-    .amb-shell--work:has(> .amb-appbar .amb-circle) .amb-hero--compact { padding-right: calc(var(--amb-tap) + var(--amb-space-3)); }
+    /* 0.7.28: a bar keeps the room one circle takes whether its place shows one or not, so its buttons stand at one place across the places (its number is set above the query, 0.7.38) */
     /* 0.7.26: the bar's circles stand where they stand over panes, so they do not move between a part with panes and one without */
     .amb-shell--work:has(> .amb-appbar) > .amb-appbar { padding-left: max(var(--amb-safe-left), var(--amb-pane-room)); padding-right: max(var(--amb-safe-right), var(--amb-pane-room)); }
     .amb-shell--work.amb-shell--page:has(> .amb-appbar) > .amb-appbar { padding-left: calc(max(var(--amb-safe-left), var(--amb-page-side, 0px), var(--amb-pane-room)) - max(0px, var(--amb-page-side, 0px) - var(--amb-safe-left))); padding-right: calc(max(var(--amb-safe-right), var(--amb-page-side, 0px), var(--amb-pane-room)) - max(0px, var(--amb-page-side, 0px) - var(--amb-safe-right))); }
@@ -2072,7 +2315,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
     .amb-shell--work :is(.amb-screen, .amb-place) > .amb-split:not(.amb-split--panes) > .amb-stack:first-child { padding-left: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))); }
     .amb-shell--work :is(.amb-screen, .amb-place) > .amb-split:not(.amb-split--panes) > .amb-stack:last-child { padding-right: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
     /* 0.7.33: the lifted status keeps the bar's end, which is the panes' edge here */
-    .amb-shell--work .amb-head > .amb-status { right: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
+    .amb-shell--work .amb-head > .amb-status { right: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r)) + var(--amb-bar-room, 0px)); }
     .amb-shell--work :is(.amb-screen, .amb-place) > :is(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-head, .amb-lead):not(.amb-split) { padding-inline: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))) calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
     .amb-shell--work :is(.amb-screen, .amb-place) > .amb-split--panes { grid-template-columns: minmax(280px, min(440px, 40%)) minmax(0, 1fr); }
   }

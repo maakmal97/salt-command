@@ -11,6 +11,15 @@
  *   .amb-filter             its pill (.amb-filter__btn) opens and closes its menu; a choice (.amb-filter__opt) presses
  *                           itself and releases the others, fires amb:change, closes the menu and puts its word
  *                           (.amb-filter__word) in the pill (.amb-filter__value). Escape and a tap elsewhere close it
+ *   .amb-filter-row         filters that combine: a pill set to anything but its first choice carries data-amb-set,
+ *                           and the row's Clear (.amb-filter-row__clear) is aria-disabled while none is (both read again
+ *                           whenever the app draws or takes away anything inside a filter or the row); Clear presses
+ *                           every filter's first choice, fires one amb:change (detail.clear: true) and says so
+ *   .amb-explain            a head that explains itself: its word (.amb-explain__btn) shows its line (.amb-explain__line)
+ *                           on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap
+ *                           elsewhere and the focus leaving shut it, and one line is open at a time. In a wide table's
+ *                           frame (.amb-wide) a head under the pinned column or past the frame's end is scrolled
+ *                           clear first, and the line is held to the frame's own box (it never spans the row)
  *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
@@ -142,12 +151,23 @@
   /* ---- clicks ---- */
   /* where the press began: a selection dragged out of a sheet ends on the scrim, and is no tap on it */
   var down = { on: null, x: 0, y: 0 };
-  document.addEventListener("pointerdown", function (e) { down = { on: e.target, x: e.clientX, y: e.clientY, at: Date.now() }; }, true);
+  /* a tap elsewhere shuts an open line or menu here, as the press begins: a touch in WebKit on words that do not act
+     sends no click, so the click below never hears it (0.7.37) */
+  document.addEventListener("pointerdown", function (e) {
+    down = { on: e.target, x: e.clientX, y: e.clientY, at: Date.now() };
+    var t = e.target && e.target.closest ? e.target : null;
+    if (t) { shutFilters(t.closest(".amb-filter")); shutLines(t.closest(".amb-explain")); }
+  }, true);
 
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target : null, el;
     if (!t) return;
     shutFilters(t.closest(".amb-filter"));
+    if ((el = t.closest(".amb-explain__btn"))) {
+      var ebox = el.closest(".amb-explain"), eline = ebox && ebox.querySelector(".amb-explain__line");
+      if (eline) { if (eline.hidden) lineOpen(el); else shutLine(ebox); }
+      return;
+    }
 
     if ((el = t.closest("[data-amb-open]"))) {
       var sheet = document.getElementById(el.getAttribute("data-amb-open"));
@@ -194,9 +214,23 @@
       menu.hidden = false;
       el.setAttribute("aria-expanded", "true");
       roomFor(el, menu);
+      sideFor(fbox, menu);
       if (menu.scrollIntoView) menu.scrollIntoView({ block: "nearest" });
       var first = menu.querySelector('.amb-filter__opt[aria-pressed="true"]') || menu.querySelector(".amb-filter__opt");
       if (first) first.focus();
+      return;
+    }
+    if ((el = t.closest(".amb-filter-row__clear"))) {
+      var row = el.closest(".amb-filter-row");
+      if (!row || el.getAttribute("aria-disabled") === "true") return;
+      var rboxes = row.querySelectorAll(".amb-filter");
+      for (var q = 0; q < rboxes.length; q++) {
+        var ropts = rboxes[q].querySelectorAll(".amb-filter__opt");
+        for (var p = 0; p < ropts.length; p++) ropts[p].setAttribute("aria-pressed", p === 0 ? "true" : "false");
+        sayFilter(rboxes[q]);
+      }
+      el.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: "", clear: true } }));
+      say("Filters cleared");
       return;
     }
     if ((el = t.closest(".amb-filter__opt"))) {
@@ -287,6 +321,39 @@
     if (!val) return;
     var word = on ? (on.querySelector(".amb-filter__word") || on).textContent.trim() : "";
     if (val.textContent !== word) val.textContent = word;
+    var first = box.querySelector(".amb-filter__opt"), btn = box.querySelector(".amb-filter__btn"), row = box.closest(".amb-filter-row");
+    if (!row || !btn) return;
+    if (on && on !== first) { if (!btn.hasAttribute("data-amb-set")) btn.setAttribute("data-amb-set", ""); }
+    else if (btn.hasAttribute("data-amb-set")) btn.removeAttribute("data-amb-set");
+    rowSync(row);
+  }
+  /* a row's Clear is live while one of its filters is set, and dimmed while none is */
+  function rowSync(row) {
+    var clear = row.querySelector(".amb-filter-row__clear");
+    if (!clear) return;
+    var any = row.querySelector(".amb-filter__btn[data-amb-set]") ? "false" : "true";
+    if (clear.getAttribute("aria-disabled") !== any) clear.setAttribute("aria-disabled", any);
+  }
+  /* the room at the side: a menu opens from its pill's start (from its end with amb-filter--end). One that would leave
+     what holds it opens the other way when the room is there; in a row where neither side holds it, it spans the row */
+  function sideFor(box, menu) {
+    menu.removeAttribute("data-amb-end");
+    menu.removeAttribute("data-amb-start");
+    menu.removeAttribute("data-amb-span");
+    var w = menu.getBoundingClientRect().width, b = box.getBoundingClientRect(), left = 0, right = document.documentElement.clientWidth, n = box.parentElement;
+    for (; n && n !== document.body; n = n.parentElement) {
+      var o = getComputedStyle(n).overflowX;
+      if (o !== "visible") { var r = n.getBoundingClientRect(); left = Math.max(left, r.left); right = Math.min(right, r.right); break; }
+    }
+    var end = box.classList.contains("amb-filter--end"), fromStart = b.left + w <= right + 0.5, fromEnd = b.right - w >= left - 0.5;
+    if (end ? fromEnd : fromStart) return;
+    if (end ? fromStart : fromEnd) menu.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
+    else if (box.closest(".amb-filter-row")) {
+      /* a menu that spans its row hangs from the row, not the pill, so the room above and below is read again from the row */
+      menu.setAttribute("data-amb-span", "");
+      menu.removeAttribute("data-amb-up");
+      roomFor(box.closest(".amb-filter-row"), menu);
+    }
   }
   /* the room under the pill: to the foot of what scrolls it, the window, or a dock standing under it */
   function roomFor(btn, menu) {
@@ -335,6 +402,89 @@
     else shutFilters(null);
   });
 
+  /* ---- a head that explains itself (0.7.37, G3): its word shows its line on a tap, a click or the focus a key brings,
+     never on a hover; a second tap, Escape, a tap elsewhere and the focus leaving shut it. One line is open at a time ---- */
+  function lineOpen(btn) {
+    var box = btn.closest(".amb-explain"), line = box && box.querySelector(".amb-explain__line");
+    if (!line || !line.hidden) return;
+    shutLines(box);
+    frameClear(box);
+    line.removeAttribute("data-amb-end");
+    line.removeAttribute("data-amb-start");
+    line.removeAttribute("data-amb-span");
+    line.removeAttribute("data-amb-up");
+    line.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    lineSide(box, line);
+    /* the room under it: to the foot of what scrolls it, the window, or a dock under it; short there and not above, it
+       opens upward, and what is left out of sight is brought in. A line with no offset parent (null where nothing is laid
+       out) is read from its button, and stands as though hung from its head */
+    roomFor(line.offsetParent && line.offsetParent !== box ? line.offsetParent : btn, line);
+    if (line.scrollIntoView) line.scrollIntoView({ block: "nearest" });
+  }
+  /* in a wide table's frame (0.7.38, G1) a head partly under the pinned column, or past the frame's end, is brought clear of
+     both before its line opens, the frame scrolled just enough and at once; the pinned head needs nothing */
+  function frameClear(box) {
+    var frame = box.closest(".amb-wide"), th = box.closest("th"), pin = frame && frame.querySelector("thead > tr > :first-child");
+    if (!frame || !th || !pin || th === pin || frame.scrollWidth <= frame.clientWidth + 1) return;
+    var f = frame.getBoundingClientRect(), p = pin.getBoundingClientRect(), h = th.getBoundingClientRect(), to = frame.scrollLeft;
+    if (h.left < p.right) to -= p.right - h.left;
+    else if (h.right > f.right) to += h.right - f.right;
+    if (to === frame.scrollLeft) return;
+    if (frame.scrollTo) frame.scrollTo({ left: to, behavior: "auto" }); else frame.scrollLeft = to;
+  }
+  function shutLine(box) {
+    var line = box.querySelector(".amb-explain__line"), btn = box.querySelector(".amb-explain__btn");
+    if (!line || line.hidden) return;
+    line.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  function shutLines(keep) {
+    var open = document.querySelectorAll(".amb-explain__line:not([hidden])");
+    for (var i = 0; i < open.length; i++) { var box = open[i].closest(".amb-explain"); if (box && box !== keep) shutLine(box); }
+  }
+  /* a line hangs from its head's start (from its end in a column of figures); one that would leave what holds it turns
+     to the other side where that side has the room, and where neither side has it, it spans the table's head row (in a wide
+     table's frame, which holds the line to its own box, it hangs from its head's start and the scroll into view at the end of
+     lineOpen brings it in: the open line is part of the frame's scroll, and the stylesheet holds it to the frame less the pinned
+     column and the head's own padding, so it fits against the pinned column; the review's M2). A line that spans a stacked
+     table's key hangs from the key, and stays */
+  function lineSide(box, line) {
+    if (line.offsetParent && line.offsetParent !== box) return;
+    var m = line.getBoundingClientRect(), b = box.getBoundingClientRect(), left = 0, right = document.documentElement.clientWidth, n = box.parentElement;
+    for (; n && n !== document.body; n = n.parentElement) {
+      if (getComputedStyle(n).overflowX !== "visible") { var r = n.getBoundingClientRect(); left = Math.max(left, r.left); right = Math.min(right, r.right); break; }
+    }
+    var end = Math.abs(m.left - b.left) > 0.5, fromStart = b.left + m.width <= right + 0.5, fromEnd = b.right - m.width >= left - 0.5;
+    if (end ? fromEnd : fromStart) return;
+    if (end ? fromStart : fromEnd) line.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
+    else line.setAttribute(box.closest(".amb-wide") ? "data-amb-start" : "data-amb-span", "");
+  }
+  /* the focus a key brings opens it (a tap's or a click's focus does not, so the click itself opens it once); the
+     focus leaving shuts it, but a tap on its own line, which moves the focus to nothing, keeps it */
+  document.addEventListener("focusin", function (e) {
+    var t = e.target, key = false;
+    if (!t || !t.matches || !t.matches(".amb-explain__btn")) return;
+    try { key = t.matches(":focus-visible"); } catch (x) { key = false; }
+    if (key) lineOpen(t);
+  });
+  document.addEventListener("focusout", function (e) {
+    var box = e.target && e.target.closest ? e.target.closest(".amb-explain") : null;
+    if (!box || (e.relatedTarget && box.contains(e.relatedTarget))) return;
+    if (!e.relatedTarget && down.on && box.contains(down.on) && Date.now() - (down.at || 0) < 800) return;
+    shutLine(box);
+  });
+  /* Escape shuts an open line before anything else, a sheet it stands in included; a line left open behind the sheet on
+     top is shut too, and the Escape still reaches that sheet */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var open = document.querySelectorAll(".amb-explain__line:not([hidden])"), top = host(), mine = false;
+    if (!open.length) return;
+    for (var i = 0; i < open.length; i++) if (top === document.body ? !open[i].closest("dialog[open]") : top.contains(open[i])) mine = true;
+    shutLines(null);
+    if (mine) e.preventDefault();
+  });
+
   /* ---- a sliding segment (0.7.32): the pressed part is brought into view inside the segment, never by scrolling the
      page, and the ends that are cut are marked for their fade. Nothing here sets a size or a style ---- */
   function slideCut(seg) {
@@ -359,11 +509,114 @@
   var sized = typeof ResizeObserver === "function" ? new ResizeObserver(function (list) {
     for (var i = 0; i < list.length; i++) slideShow(list[i].target);
   }) : null;
+
+  /* ---- a full status end (0.7.37, G11: four or five controls, or a pill with a word and a count): where what is drawn
+     does not fit, the status is marked by steps in this order (data-amb-fit), read from what is drawn and never sized:
+     words, the end's words are not drawn; title, in the bar's row and only for a title wider than 12rem, the title ends
+     in an ellipsis; flag, the flag's word is not drawn; label, in the bar's row, the state's label ends in an ellipsis at
+     7rem; out, the status leaves the bar's row for the head's, where the steps begin again. It fits when nothing in it runs past its own box and, in the bar's row, nothing of the bar's own
+     stands within 12px of it. Read again when a status, its end, its head or the bar's title changes size ---- */
+  var FULL = ".amb-status:has(> .amb-status__end > :nth-child(4)), .amb-status:has(> .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)";
+  function full(st) { try { return st.matches(FULL); } catch (x) { return false; } }
+  function heroOf(st) {
+    for (var p = st.closest(".amb-place, .amb-screen"); p; p = p.parentElement && p.parentElement.closest(".amb-place, .amb-screen")) {
+      var h = p.querySelector(":scope > .amb-hero--compact");
+      if (h && shown(h)) return h;
+    }
+    return null;
+  }
+  function fitsRow(st, hero, one) {
+    var s = st.getBoundingClientRect(), kids = st.querySelectorAll(":scope > *, :scope > .amb-status__end > *"), line = null;
+    for (var i = 0; i < kids.length; i++) {
+      var r = kids[i].getBoundingClientRect();
+      if (r.width && (r.right > s.right + 0.5 || r.left < s.left - 0.5)) return false;
+      /* in the bar's row it is one line: nothing starts under the first thing's foot */
+      if (one && r.width) { if (!line) line = r; else if (r.top >= line.bottom - 0.5) return false; }
+    }
+    for (var j = 0; hero && j < hero.children.length; j++) {
+      var t = hero.children[j].getBoundingClientRect();
+      if (t.width && t.right > s.left - 12 && t.left < s.right && t.bottom > s.top && t.top < s.bottom) return false;
+    }
+    return true;
+  }
+  function fitMark(st, title, step) {
+    if (step) st.setAttribute("data-amb-fit", step); else st.removeAttribute("data-amb-fit");
+    if (title) { if (/(^| )title( |$)/.test(step)) title.setAttribute("data-amb-fit", "title"); else title.removeAttribute("data-amb-fit"); }
+  }
+  /* a status that has left the bar's row comes back only once its head is 16px wider than where it left, unless what it
+     holds or the text's size has changed since, so a window resized across the edge never swaps it back and forth */
+  function fitStatus(st) {
+    var lifted = getComputedStyle(st).position === "absolute", hero = lifted ? heroOf(st) : null;
+    var title = hero && hero.querySelector(":scope > .amb-hero__title"), root = getComputedStyle(document.documentElement).fontSize;
+    var long = !!title && title.getBoundingClientRect().width > 12 * parseFloat(root) + 0.5;
+    var wide = st.parentElement.getBoundingClientRect().width, key = root + "|" + (title ? title.textContent : "") + "|" + st.textContent;
+    var held = lifted && st.ambOut && st.ambOut.key === key && wide < st.ambOut.wide + 16;
+    /* a chain of steps, each one more taken: in the bar's row first the state's own word (as its label gives way first),
+       then the end's words, the title when it is long, the flag's word, the state's label (cut by CSS, not shortened); in a head's row the end has a line of its own, so its
+       words go before the state's. Then, past the bar's row, the same chain again behind "out". The first that fits is
+       found; then each step taken is given back in reverse order wherever the row without it still fits, so the steps are
+       the fewest that fit (the state's word is drawn wherever the row holds it beside the end's words, which are kept before it) */
+    var order = lifted ? ["state", "words"].concat(long ? ["title"] : [], ["flag", "label"]) : ["words", "state", "flag"], out = ["words", "state", "flag"];
+    var chain = [[]], n;
+    for (n = 1; n <= order.length; n++) chain.push(order.slice(0, n));
+    if (lifted) for (n = 0; n <= out.length; n++) chain.push(["out"].concat(out.slice(0, n)));
+    var name = function (a) { return a.join(" "); }, chosen = "", took = null;
+    for (var i = 0; i < chain.length; i++) {
+      var up = lifted && chain[i][0] !== "out";
+      if (up && held) continue;
+      fitMark(st, title, name(chain[i]));
+      if (fitsRow(st, up ? hero : null, up)) { took = chain[i]; break; }
+    }
+    if (took) {
+      var out_ = took[0] === "out", give = took.filter(function (x) { return x !== "out"; }), up2 = lifted && !out_, hold = give.slice().reverse();
+      for (var g = 0; g < hold.length; g++) {
+        var less = give.filter(function (x) { return x !== hold[g]; });
+        fitMark(st, title, name((out_ ? ["out"] : []).concat(less)));
+        if (fitsRow(st, up2 ? hero : null, up2)) give = less;
+      }
+      chosen = name((out_ ? ["out"] : []).concat(give));
+      fitMark(st, title, chosen);
+    } else chosen = name(chain[chain.length - 1]);
+    if (!lifted) return;
+    /* where it left is kept while it is held: a read that was held never moves it, so a window widened a little at a time
+       still brings it back 16px on */
+    if (/^out/.test(chosen)) st.ambOut = { key: key, wide: held ? st.ambOut.wide : wide };
+    else st.ambOut = null;
+  }
+  /* every status is read at once, the marks cleared first, so a place shown or hidden leaves no mark on another's title */
+  function fitAll() {
+    var marked = document.querySelectorAll(".amb-status[data-amb-fit], .amb-hero__title[data-amb-fit]");
+    for (var i = 0; i < marked.length; i++) marked[i].removeAttribute("data-amb-fit");
+    var all = document.querySelectorAll(".amb-status");
+    for (var j = 0; j < all.length; j++) if (shown(all[j]) && full(all[j])) { fitWire(all[j]); fitStatus(all[j]); }
+  }
+  var fitAsked = false;
+  function fitSoon() { if (fitAsked) return; fitAsked = true; requestAnimationFrame(function () { fitAsked = false; fitAll(); }); }
+  /* the marks are set in the next frame, never inside the observer, so a mark that changes a size cannot loop it */
+  var fitSized = typeof ResizeObserver === "function" ? new ResizeObserver(fitSoon) : null;
+  /* an end the app draws again is a new element: it is observed again whenever the status is wired */
+  function fitWire(st) {
+    if (!fitSized) return;
+    if (!st.ambFit) {
+      st.ambFit = true;
+      var hero = heroOf(st) || (st.closest(".amb-screen") && st.closest(".amb-screen").querySelector(".amb-hero--compact")), title = hero && hero.querySelector(":scope > .amb-hero__title");
+      [st, st.parentElement, title].forEach(function (x) { if (x) fitSized.observe(x); });
+    }
+    var end = st.querySelector(":scope > .amb-status__end");
+    if (end && end !== st.ambEnd) { st.ambEnd = end; fitSized.observe(end); }
+    /* 0.7.38 (L6): the app bar's circles set the room the status keeps from the shell's end, so a circle shown or hidden reads it again */
+    var shell = st.closest(".amb-shell"), bar = shell && shell.querySelector(":scope > .amb-appbar");
+    if (bar && bar !== st.ambBar) { st.ambBar = bar; [bar].concat([].slice.call(bar.querySelectorAll(":scope > *, :scope > * > *"))).forEach(function (c) { fitSized.observe(c); }); }
+  }
+
   function wire(rootEl) {
     var slides = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-segment--slide") : [];
     for (var i = 0; i < slides.length; i++) if (!slides[i].ambSlide) { slides[i].ambSlide = true; if (sized) sized.observe(slides[i]); slideShow(slides[i]); }
     var boxes = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-filter") : [];
     for (var j = 0; j < boxes.length; j++) sayFilter(boxes[j]);
+    var stats = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-status") : [];
+    for (var k = 0; k < stats.length; k++) fitWire(stats[k]);
+    if (stats.length) fitAll();
   }
   /* what the app presses or draws itself is followed too: a pressed part brought into view, a filter's pill renamed */
   if (typeof MutationObserver === "function") new MutationObserver(function (records) {
@@ -372,8 +625,16 @@
       if (r.type === "childList") {
         for (var a = 0; a < r.addedNodes.length; a++) {
           var x = r.addedNodes[a];
-          if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter") || x.querySelector(".amb-segment--slide, .amb-filter"))) wire(x.parentNode || x);
+          if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter, .amb-status") || x.querySelector(".amb-segment--slide, .amb-filter, .amb-status"))) wire(x.parentNode || x);
         }
+        /* anything drawn or taken away inside a filter (a choice, its word, the pill) reads that filter again, and inside a
+           row (a Clear, a filter) the row; sayFilter writes nothing when the pill already says it, so this cannot loop */
+        var fb = n.closest ? n.closest(".amb-filter") : null, rw = n.closest ? n.closest(".amb-filter-row") : null;
+        if (fb) sayFilter(fb);
+        if (rw) rowSync(rw);
+        /* anything drawn inside a status (its end drawn again, a pill added) wires its end and reads it in the next frame */
+        var sx = n.closest ? n.closest(".amb-status") : null;
+        if (sx) { fitWire(sx); fitSoon(); }
         continue;
       }
       if (!n.closest) continue;
@@ -393,11 +654,12 @@
   });
 
   /* ---- a deck: the arrow keys go from slide to slide. The slide nearest the middle of the window
-     is the one on show; the next one is brought to the middle. Nothing here sets a size. ---- */
+     is the one on show; the next one is brought to the middle. Nothing here sets a size. A field, a dialog, a segment
+     and a wide table's frame keep their own arrow keys (0.7.38: the frame, on a page that also holds a deck). ---- */
   document.addEventListener("keydown", function (e) {
     var by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!by || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (e.target && e.target.closest && e.target.closest("input, select, textarea, dialog, .amb-segment")) return;
+    if (e.target && e.target.closest && e.target.closest("input, select, textarea, dialog, .amb-segment, .amb-wide")) return;
     var slides = document.querySelectorAll(".amb-deck > .amb-slide"), at = 0, best = Infinity;
     if (!slides.length) return;
     for (var i = 0; i < slides.length; i++) {
