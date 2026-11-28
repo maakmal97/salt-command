@@ -532,16 +532,34 @@ function driftOk(v,R){const g=R?liftRange(R):{min:BAND_MIN,max:BAND_MAX};return 
    100), sliding in the log of size between them and flat beyond; the rate moves with the anchor in proportion. Unrounded here: the walk
    takes the ORDER TOTAL down to the grid and never under the Floor. Null for a rule with no such curve. */
 function bandCeiling(q,R){
-  const B=R&&R.band&&R.band.ceiling;if(!B||!(q>0))return null;
-  const pts=(B.rates||[]).map(x=>[+x[0],+x[1]]).filter(x=>x[0]>0&&x[1]>0&&isFinite(x[1])).sort((a,b)=>a[0]-b[0]);
+  const B=R&&R.band&&R.band.ceiling,s=bandScale(R);if(!B||!(q>0)||!(s>0))return null;
+  const r=curveRate(B.rates,q);return r==null?null:r*s*q;
+}
+/* the typed supplier's price over `per`: what every reference curve on a band is scaled by (1 while he types RM 700 for 12.5 at RM 56) */
+function bandScale(R){
+  const B=R&&R.band&&R.band.ceiling;if(!B)return NaN;
   const anchor=B.supplier&&+B.supplier.units>0?+B.supplier.total/+B.supplier.units:NaN, per=+B.per;
-  if(!pts.length||!(anchor>0)||!(per>0))return null;
-  let r=pts[pts.length-1][1];
-  if(!(q>pts[0][0]))r=pts[0][1];
-  else for(let i=0;i<pts.length-1;i++){
-    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];r=a[1]+(b[1]-a[1])*Math.log(q/a[0])/Math.log(b[0]/a[0]);break;}
+  return anchor>0&&per>0?anchor/per:NaN;
+}
+/* a reference rate at q off [[size, RM a unit]] nodes, linear in the log of size between them and flat beyond; null with none */
+function curveRate(rates,q){
+  const pts=(rates||[]).map(x=>[+x[0],+x[1]]).filter(x=>x[0]>0&&x[1]>0&&isFinite(x[1])).sort((a,b)=>a[0]-b[0]);
+  if(!pts.length||!(q>0))return null;
+  if(!(q>pts[0][0]))return pts[0][1];
+  for(let i=0;i<pts.length-1;i++){
+    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*Math.log(q/a[0])/Math.log(b[0]/a[0]);}
   }
-  return r*(anchor/per)*q;
+  return pts[pts.length-1][1];
+}
+/* 28 NOV 2026, HIS DECISION: THREE REFERENCE CURVES. On a band carrying `median` and `low` beside `ceiling`, each is RM a unit at sizes at
+   the same `per` and scaled by the same typed supplier's price: the Median Price is the median curve (0%), -100% the low curve and +100% the
+   Ceiling. His re-anchored points (R.points, [size, multiple of the COGS Floor there], the MARKET document's) are struck into the median
+   curve as nodes at their sizes, so a point still pins the Median where he put it. Null where the rule has no such curve. */
+function bandCurves(R,C,P){
+  const B=R&&R.band,s=bandScale(R);if(!B||!B.median||!B.low||!(s>0))return null;
+  const by={};(B.median.rates||[]).forEach(x=>{by[(+x[0]).toFixed(4)]=[+x[0],+x[1]];});
+  (R.points||[]).forEach(x=>{const q=+x[0],m=+x[1];if(q>0&&m>0&&isFinite(m))by[q.toFixed(4)]=[q,m*floorBase(q,C,P)/q/s];});
+  return {s:s,median:Object.keys(by).map(k=>by[k]),low:B.low.rates};
 }
 /* A PLACE ON THE BAND. k is the %, -1 to +1; M the Median Price at the size as quoted, lo the Floor and hi the Ceiling there. Above
    nought the price is M times (hi/M) to the power k, below it M times (lo/M) to the power -k: every 10 points is the same percentage
@@ -604,39 +622,47 @@ function driftWalk(sizes,C,P,pct){
      Median at that one size by rm ringgit, riding on the day's move; the walk's running state is left as it was untested, so no other size moves, and their % rides on the tested Median there */
   const tq=band&&P.test&&typeof P.test.rm==='number'&&isFinite(P.test.rm)&&+P.test.q>0?+P.test.q:null, tk=tq!=null?Math.max(-50,Math.min(50,P.test.rm)):0;
   let rS=Infinity, rP=Infinity, mS=-Infinity, mP=-Infinity, rM=Infinity, mM=-Infinity;
+  const cv=band?bandCurves(R,C,P):null;
   return sizes.map(q=>{
     /* fb is the COGS Floor the multiples, the margin lift and the Ceiling are struck on; fl is the Floor the price is held over (10 Nov 2026) */
     /* 10 Nov 2026: on a band the Ceiling is the curve on the supplier's price (bandCeiling), else ceilingX times the COGS Floor; either way down to the grid, never under the Floor */
     const fl=floorTotal(q,C,P), fb=floorBase(q,C,P), bc=band?bandCeiling(q,R):null, ceil=+(bc!=null?bc:cx*fb).toFixed(4), lo=up(fl), hi=Math.max(down(ceil),lo), m=setMultiple(q,R);
+    /* 28 Nov 2026: on his three curves the Median's target is the median curve's total, and -100% is the low curve's, down to the grid. The low
+       end may sit under the Floor (his answer: -100% is the low curve); the Median and the Ceiling are still held over the Floor. */
+    const medTop=cv?curveRate(cv.median,q)*cv.s*q:fb*m, loB=cv?down(+(curveRate(cv.low,q)*cv.s*q).toFixed(2)):lo;
     /* top is the floor times the multiple at this %: on his ends the engine's driftMultiple, else fl*m*(1+k) in that order, as it always was */
-    const step=(r,mg,top)=>{
+    const step=(r,mg,top,least)=>{
       const rate=Math.min(r,top/q);
-      let p=down(rate*q);
+      /* 28 Nov 2026: to the sen before rounding down, so a point stored to six places (RM 70 at 0.5 unit is x 2.333333 on a RM 30 base,
+         RM 69.99999) quotes his RM 70 and not RM 65 */
+      let p=down(+(rate*q).toFixed(2));
       if(mg>-Infinity)p=Math.max(p,up(+(fb+mg).toFixed(2)));
       const capped=p>hi+1e-9;
-      p=Math.min(Math.max(p,lo),hi);
+      p=Math.min(Math.max(p,least!=null?least:lo),hi);
       /* where the Ceiling holds the price, the running rate follows it down to the Ceiling's own, so the next size is held to it: the
          Ceiling's rate rises with the Floor's round-up (3 times a step), and without this a high % could be quoted more a unit on more units */
       return {rate:capped?Math.min(rate,hi/q):rate,p:p,mg:Math.max(mg,p-fb)};
     };
-    const s0=step(rS,mS,fb*m*1);rS=s0.rate;mS=s0.mg;
+    const s0=step(rS,mS,medTop);rS=s0.rate;mS=s0.mg;
+    /* the band's -100% post at this size: the low curve (never over the Median as walked), else the Floor */
+    const loP=cv?Math.min(loB,s0.p):lo;
     /* the moved Median: a place mk on the band over the plain one, held on its own side of it (a rise never under it, a fall never over it) */
     let s=s0;
-    if(Math.abs(mk)>1e-9){const z=step(rM,mM,bandTop(s0.p,lo,hi,mk));rM=z.rate;mM=z.mg;s={rate:z.rate,mg:z.mg,p:mk>0?Math.max(z.p,s0.p):Math.min(z.p,s0.p)};}
+    if(Math.abs(mk)>1e-9){const z=step(rM,mM,bandTop(s0.p,loP,hi,mk));rM=z.rate;mM=z.mg;s={rate:z.rate,mg:z.mg,p:mk>0?Math.max(z.p,s0.p):Math.min(z.p,s0.p)};}
     /* the tested Median at its size alone: the day's Median and tk ringgit, held between the Floor and the Ceiling and on its own side */
     const tested=tq!=null&&Math.abs(q-tq)<1e-9&&Math.abs(tk)>1e-9;
     if(tested){const t=Math.min(Math.max(s.p+tk,lo),hi);s={rate:s.rate,mg:s.mg,p:tk>0?Math.max(t,s.p):Math.min(t,s.p),untested:s.p};}
     let p=s.p;
     /* on a band their % is a place between the three posts as quoted at this size (bandTop over the walked Median, the Floor and the Ceiling) */
-    if(Math.abs(k)>1e-9){const x=step(rP,mP,band?bandTop(s.p,lo,hi,k):R.ends?fb*driftMultiple(q,R,k):fb*m*(1+k));
+    if(Math.abs(k)>1e-9){const lw=cv?Math.min(loB,s.p):lo, x=step(rP,mP,band?bandTop(s.p,lw,hi,k):R.ends?fb*driftMultiple(q,R,k):fb*m*(1+k),lw);
       /* at the tested size the % path's state is the one the untested Median gives, so the next size never feels the test */
-      if(tested){const u=step(rP,mP,bandTop(s.untested,lo,hi,k));rP=u.rate;mP=u.mg;}else{rP=x.rate;mP=x.mg;}p=x.p;
+      if(tested){const lu=cv?Math.min(loB,s.untested):lo,u=step(rP,mP,bandTop(s.untested,lu,hi,k),lu);rP=u.rate;mP=u.mg;}else{rP=x.rate;mP=x.mg;}p=x.p;
       /* THE % NEVER CROSSES THE MEDIAN, AND -100% IS THE FLOOR ITSELF (10 Nov 2026). The place is struck on the Median as quoted, which is rounded, so
          the % path's running rate can sit a hair under the Median's own where the Ceiling holds the Median: a lift is then held at the Median or over
          it, size by size (a discount cannot pass it: its target, its rate and its margin are each the Median's or less). And the margin lift is not the Floor's business: at -100% the price is the Floor, what a
-         partner pays, on any cost. */
-      if(band)p=k<=BAND_MIN+1e-9?lo:k>0?Math.max(p,s.p):p;}
-    return Object.assign({q:q,floor:+fl.toFixed(2),ceiling:+(band?hi:ceil).toFixed(2),set:s.p,p:p,d:k},Math.abs(mk)>1e-9||tested?{plain:s0.p}:{},Math.abs(mk)>1e-9?{market:mk}:{},tested?{test:tk}:{});
+         partner pays, on any cost; on his three curves (28 Nov 2026) it is the low curve, which may sit under the Floor. */
+      if(band)p=k<=BAND_MIN+1e-9?lw:k>0?Math.max(p,s.p):p;}
+    return Object.assign({q:q,floor:+fl.toFixed(2),ceiling:+(band?hi:ceil).toFixed(2),set:s.p,p:p,d:k},cv?{low:Math.min(loB,s.p)}:{},Math.abs(mk)>1e-9||tested?{plain:s0.p}:{},Math.abs(mk)>1e-9?{market:mk}:{},tested?{test:tk}:{});
   });
 }
 /* ============ 05 OCT 2026, HIS DECISION: ANY QUANTITY AT AN AUTOMATIC PRICE ============
@@ -651,7 +677,7 @@ function gridOf(R){
      pills, N times either). The grid still runs min to max in steps so every point is priced and p[i] stays at min+i*step;
      only the sizes a customer may ORDER are cut (sizeOk), by the Worker, the page and onGrid. */
   const mul=Array.isArray(G.multiples)?G.multiples.map(Number).filter(x=>x>0&&isFinite(x)):[];
-  /* `only` (salt, 27 Oct 2026, his list: halves to 5, then 6.25, 12.5, 25, 50, 100) is the sizes that may be ordered up to max: the grid
+  /* `only` (salt, 27 Oct 2026, his list: halves to 5, then 6.25 and 12.5, 25 and over gone on 28 Nov 2026) is the sizes that may be ordered up to max: the grid
      keeps its quarter step so the walk keeps its resolution and every point is priced, and the same cut applies. Past max Negotiate
      takes any point of the step. */
   const only=Array.isArray(G.only)?G.only.map(Number).filter(x=>x>0&&isFinite(x)):[];
@@ -807,7 +833,8 @@ function quoteAt(q,C,P,d){
   if(d==='partner')return +F.toFixed(2);
   if(R.fixed){const w=fixedWalk(walkSizes(R,[q]),C,P,d),x=w.find(r=>Math.abs(r.q-q)<0.009),t=x?x.p:null;
     return t==null||!isFinite(t)?null:+cardPrice(null,F,t,true).toFixed(2);}
-  if(R.drift){const x=driftAt(q,C,P,d);return x&&isFinite(x.p)?+cardPrice(null,F,x.p).toFixed(2):null;}
+  /* 28 Nov 2026: on his three curves a discount may sit under the Floor (down to the low curve), so the walk's price stands unlifted there */
+  if(R.drift){const x=driftAt(q,C,P,d);return x&&isFinite(x.p)?+(x.low!=null?x.p:cardPrice(null,F,x.p)).toFixed(2):null;}
   return null;
 }
 /* THE GRID A CUSTOMER'S LIST CARRIES: quoteAt at every point of the book's grid, {min, step, max, p}, one walk a book, so
@@ -815,7 +842,7 @@ function quoteAt(q,C,P,d){
 function quoteGrid(C,P,d){
   const R=P.tierRule,G=gridOf(R);if(!G)return null;
   const qs=gridSizes(G);let ps;
-  const read=(w,fixed)=>qs.map(q=>{const x=w.find(r=>Math.abs(r.q-q)<0.009);return x&&x.p!=null&&isFinite(x.p)?+cardPrice(null,floorTotal(q,C,P),x.p,fixed).toFixed(2):null;});
+  const read=(w,fixed)=>qs.map(q=>{const x=w.find(r=>Math.abs(r.q-q)<0.009);return x&&x.p!=null&&isFinite(x.p)?+(x.low!=null?x.p:cardPrice(null,floorTotal(q,C,P),x.p,fixed)).toFixed(2):null;});
   if(d==='partner')ps=qs.map(q=>quoteAt(q,C,P,d));
   else if(R.drift)ps=read(driftWalk(walkSizes(R,qs),C,P,d),false);
   else if(R.fixed)ps=read(fixedWalk(walkSizes(R,qs),C,P,d),true);
@@ -883,7 +910,7 @@ return {cardAt:cardAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderM
         ladderRound:ladderRound,ladderWalk:ladderWalk,ladderAsk:ladderAsk,lotCost:lotCost,
         floorTotal:floorTotal,floorBase:floorBase,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
         setMultiple:setMultiple,withPoints:withPoints,driftOk:driftOk,pctBook:pctBook,driftMultiple:driftMultiple,shareAt:shareAt,LIFT_MIN:LIFT_MIN,LIFT_MAX:LIFT_MAX,
-        liftRange:liftRange,rangeSay:rangeSay,unitOf:unitOf,unitOk:unitOk,bandCeiling:bandCeiling,bandTop:bandTop,bandPct:bandPct,driftWalk:driftWalk,driftAt:driftAt,autoDrift:autoDrift,suggestPct:suggestPct,suggestWhy:suggestWhy,
+        liftRange:liftRange,rangeSay:rangeSay,unitOf:unitOf,unitOk:unitOk,bandCeiling:bandCeiling,bandCurves:bandCurves,curveRate:curveRate,bandTop:bandTop,bandPct:bandPct,driftWalk:driftWalk,driftAt:driftAt,autoDrift:autoDrift,suggestPct:suggestPct,suggestWhy:suggestWhy,
         gridOf:gridOf,gridSizes:gridSizes,onGrid:onGrid,walkSizes:walkSizes,fixedWalk:fixedWalk,quoteAt:quoteAt,quoteGrid:quoteGrid};
 })();
 export default PRICING_ENGINE;

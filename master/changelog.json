@@ -1,5 +1,18 @@
 [
  {
+  "v": "v1574",
+  "d": "29 Nov 2026",
+  "t": "SALT ON THREE CURVES, TO 12.5 UNITS",
+  "n": [
+   "<b>SALT IS PRICED ON THREE CURVES.</b> The best price (-100%) runs from RM 50 at half a unit to RM 750 at 12.5, the Median Price from RM 70 to RM 1,000, and the Ceiling from RM 90 to RM 1,250, each a price a unit falling with size and moving with your supplier&#39;s 12.5-unit price. A customer&#39;s % is a place between them.",
+   "<b>A DEEP DISCOUNT MAY GO UNDER THE FLOOR.</b> -100% is the best-price curve, under the Floor at the larger sizes. A partner still pays the Floor, and the Median Price and the Ceiling are never under it.",
+   "<b>NO SALT QUOTE AT 25 UNITS OR ABOVE.</b> The board, the price lists and the Counter stop at 12.5; a larger size goes by Negotiate.",
+   "<b>YOUR MEDIAN POINT HOLDS.</b> RM 70 at half a unit quotes RM 70, no longer RM 65.",
+   "<b>SA5-BTR&#39;S QUOTE IS THREE TIERS:</b> 12.5 units for RM 700, 25 for RM 1,350 and 50 for RM 2,600.",
+   "<b>AN ORDER RESIZED WITH NO FIGURE TYPED</b> takes their own price for the new size, offered to them as it is, and their yes books it even where it sits under the Floor."
+  ]
+ },
+ {
   "v": "v1573",
   "d": "27 Nov 2026",
   "t": "A RACED LOT IS COSTED ONCE",

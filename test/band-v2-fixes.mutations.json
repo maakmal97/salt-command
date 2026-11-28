@@ -22,10 +22,10 @@
     "replace": "const card = card0;"
   },
   {
-    "name": "F10 a point at any size",
-    "file": "src/maker-inputs.js",
-    "find": "  if (q > 12.5 + 1e-9) return { error: \"A Median point is set at 12.5 units or under.\" };\n",
-    "replace": ""
+    "name": "F10 salt is ordered to 100 again, so a point at 25 reaches the 12.5 guard (28 Nov 2026)",
+    "file": "engine/rules.mjs",
+    "find": "grid:{min:0.5, step:0.25, max:12.5, only:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5]}",
+    "replace": "grid:{min:0.5, step:0.25, max:100, only:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5,25,50,100]}"
   },
   {
     "name": "F11 the start ignores the entry's moment",
@@ -61,12 +61,6 @@
     "name": "F12 the card ignores the start's moment",
     "file": "src/drafter.js",
     "find": "  if (R && R.startFrom && Date.parse(at) < Date.parse(R.startFrom)) return \"\";",
-    "replace": ""
-  },
-  {
-    "name": "F10 the drafter takes a point at any size",
-    "file": "src/drafter.js",
-    "find": "  if (q > 12.5 + 1e-9) return { skip: \"a Median point is set at 12.5 units or under\" };",
     "replace": ""
   },
   {

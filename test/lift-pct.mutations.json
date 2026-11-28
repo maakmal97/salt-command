@@ -6,16 +6,16 @@
   "replace": "/* no margin lift */"
  },
  {
-  "name": "the multiple at 12.5 unit is 1.6, not his 1.596",
-  "file": "engine/rules.mjs",
-  "find": "[6.25,2.004],[12.5,1.596]],",
-  "replace": "[6.25,2.004],[12.5,1.6]],"
+   "name": "the multiple at 12.5 unit is 1.6, not his 1.596",
+   "file": "test/salt-rule-legacy.mjs",
+   "find": "[6.25, 2.004], [12.5, 1.596]]",
+   "replace": "[6.25, 2.004], [12.5, 1.6]]"
  },
  {
-  "name": "the multiple slides in the size, not in the log of the size, between his points",
-  "file": "engine/pricing.mjs",
-  "find": "return a[1]+(b[1]-a[1])*Math.log(q/a[0])/Math.log(b[0]/a[0]);}",
-  "replace": "return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);}"
+   "name": "the multiple slides in the size, not in the log of the size, between his points",
+   "file": "engine/pricing.mjs",
+   "find": "if(q>=last[0])return last[1];\n  for(let i=0;i<pts.length-1;i++){\n    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*Math.log(q/a[0])/Math.log(b[0]/a[0]);}",
+   "replace": "if(q>=last[0])return last[1];\n  for(let i=0;i<pts.length-1;i++){\n    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);}"
  },
  {
   "name": "the multiple is clamped at the first point only: beyond 12.5 it keeps sliding down",
@@ -24,10 +24,10 @@
   "replace": "  if(q>=last[0])return last[1]-0.01*(q-last[0]);\n"
  },
  {
-  "name": "a customer's % is ignored in the walk: every price is the Median Price",
-  "file": "engine/pricing.mjs",
-  "find": "const x=step(rP,mP,band?bandTop(s.p,lo,hi,k):R.ends?fb*driftMultiple(q,R,k):fb*m*(1+k));",
-  "replace": "const x=step(rP,mP,s.p);"
+   "name": "a customer's % is ignored in the walk: every price is the Median Price",
+   "file": "engine/pricing.mjs",
+   "find": "x=step(rP,mP,band?bandTop(s.p,lw,hi,k):R.ends?fb*driftMultiple(q,R,k):fb*m*(1+k),lw);",
+   "replace": "x=step(rP,mP,s.p,lw);"
  },
  {
   "name": "the price rounds to the nearest five, not down",
@@ -42,10 +42,10 @@
   "replace": "const rate=top/q;"
  },
  {
-  "name": "the Ceiling no longer holds a price",
-  "file": "engine/pricing.mjs",
-  "find": "p=Math.min(Math.max(p,lo),hi);\n      /* where the Ceiling",
-  "replace": "p=Math.max(p,lo);\n      /* where the Ceiling"
+   "name": "the Ceiling no longer holds a price",
+   "file": "engine/pricing.mjs",
+   "find": "p=Math.min(Math.max(p,least!=null?least:lo),hi);\n      /* where the Ceiling",
+   "replace": "p=Math.max(p,least!=null?least:lo);\n      /* where the Ceiling"
  },
  {
   "name": "a lifted price carries an extra five on top of the % the customer holds",

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "the Median ignores the median curve",
+    "file": "engine/pricing.mjs",
+    "find": "const medTop=cv?curveRate(cv.median,q)*cv.s*q:fb*m",
+    "replace": "const medTop=fb*m"
+  },
+  {
+    "name": "-100% is the Floor again",
+    "file": "engine/pricing.mjs",
+    "find": "loB=cv?down(+(curveRate(cv.low,q)*cv.s*q).toFixed(2)):lo;",
+    "replace": "loB=lo;"
+  },
+  {
+    "name": "a discount under the Floor is lifted to it in the quote",
+    "file": "engine/pricing.mjs",
+    "find": "return x&&isFinite(x.p)?+(x.low!=null?x.p:cardPrice(null,F,x.p)).toFixed(2):null;",
+    "replace": "return x&&isFinite(x.p)?+cardPrice(null,F,x.p).toFixed(2):null;"
+  },
+  {
+    "name": "a point stored to six places rounds down a step",
+    "file": "engine/pricing.mjs",
+    "find": "let p=down(+(rate*q).toFixed(2));",
+    "replace": "let p=down(rate*q);"
+  },
+  {
+    "name": "his points are left out of the median curve",
+    "file": "engine/pricing.mjs",
+    "find": "(R.points||[]).forEach(x=>{const q=+x[0]",
+    "replace": "([]).forEach(x=>{const q=+x[0]"
+  },
+  {
+    "name": "the curves stop moving with the supplier's price",
+    "file": "engine/pricing.mjs",
+    "find": "return {s:s,median:",
+    "replace": "return {s:1,median:"
+  },
+  {
+    "name": "the Ceiling's curve starts at RM 200 a unit again",
+    "file": "engine/rules.mjs",
+    "find": "rates:[[0.5,180],[12.5,100]]",
+    "replace": "rates:[[0.5,200],[12.5,100]]"
+  },
+  {
+    "name": "salt is quoted to 100 again",
+    "file": "engine/rules.mjs",
+    "find": "grid:{min:0.5, step:0.25, max:12.5, only:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5]}",
+    "replace": "grid:{min:0.5, step:0.25, max:100, only:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,6.25,12.5,25,50,100]}"
+  },
+  {
+    "name": "the drafter's band drops the -100% post",
+    "file": "src/drafter.js",
+    "find": "isNum(w.low) ? { low: +w.low.toFixed(2) } : {}",
+    "replace": "{}"
+  },
+  {
+    "name": "the least is the low curve alone, over a partner's Floor under 5 units (Fable 3)",
+    "file": "src/drafter.js",
+    "find": "return b && isNum(b.low) ? Math.min(b.low, fl.floor) : fl.floor;",
+    "replace": "return b && isNum(b.low) ? b.low : fl.floor;"
+  }
+]

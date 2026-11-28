@@ -20,7 +20,8 @@ export async function run({ ok }) {
   const { pricingFromBook } = await import("../engine/book-inputs.mjs");
   const MI = await import("../src/maker-inputs.js");
   const { draftRow } = await import("../src/drafter.js");
-  const TR = RULES.TIER_RULE, R = TR.salt;
+  /* 28 Nov 2026: the band version 1 laws run on salt's rule as it stood then (his three curves are test/salt-curves.mjs's) */
+  const TR = RULES.TIER_RULE, R = (await import("./salt-rule-legacy.mjs")).LEGACY_SALT;
 
   const costIn = (c, share) => Object.assign({ prod: "salt", lockOn: false, lockState: { state: "none", lock: null }, lockBase: null, over: { cost: null, shrink: null },
     lot: { qty: 50, total: c * 50, rate: c, date: "2026-11-09" }, quoteRate: 56, repl: c, freightRate: 0, meanLot: 50, leak: null,
@@ -193,9 +194,9 @@ export async function run({ ok }) {
   ok(!!card && card.held && card.value === f0 && card.current === f0, "a customer's card shows the figure the book holds, as it stands: " + JSON.stringify(card));
   const pv = MI.makerDriftPreview(book, "CX1-ZED", "salt", 0.75), Kb = E.costStack(book.pricing.byProduct.salt.inputs.cost), Pb = book.pricing.byProduct.salt.inputs.policy;
   ok(!pv.error && pv.rows.length > 0 && pv.rows.every((r) => r.ceiling === E.driftAt(r.q, Kb, Pb, 0).ceiling && r.at === E.quoteAt(r.q, Kb, Pb, 0.75) && r.at <= r.ceiling && r.now === E.quoteAt(r.q, Kb, Pb, -0.1))
-    && pv.rows.find((r) => r.q === 1).ceiling === 175 && MI.makerDriftPreview(book, "CX1-ZED", "salt", 1).rows.every((r) => r.edge === "ceiling" || r.at < r.ceiling)
+    && pv.rows.find((r) => r.q === 1).ceiling === 160 && MI.makerDriftPreview(book, "CX1-ZED", "salt", 1).rows.every((r) => r.edge === "ceiling" || r.at < r.ceiling)
     && /-100% to \+100%/.test(MI.makerDriftPreview(book, "CX1-ZED", "salt", 1.2).error || "") && /-30% to \+30%/.test(MI.makerDriftPreview(book, "CX1-ZED", "oil", 0.5).error || ""),
-  "the live preview takes a % to +100% on salt, its Ceiling the walk's own (RM 175 at 1 unit), and refuses past each book's range in that book's words: "
+  "the live preview takes a % to +100% on salt, its Ceiling the walk's own (RM 160 at 1 unit on his curves of 28 Nov 2026), and refuses past each book's range in that book's words: "
     + JSON.stringify(pv.error || pv.rows.map((r) => [r.q, r.now, r.at, r.ceiling])));
   const draft = (pay) => draftRow({ at, id: at, type: "TIER", status: "tierset", payload: Object.assign({ mode: "tierset" }, pay) }, book);
   const dOk = draft({ tiers: { "CX1-ZED": { salt: -0.6 } }, unit: "band" }), dOld = draft({ tiers: { "CX1-ZED": { salt: -0.2 } }, unit: "pct" }),

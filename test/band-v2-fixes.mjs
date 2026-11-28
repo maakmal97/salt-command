@@ -50,7 +50,8 @@ export async function run({ ok }) {
     const book = { state: Object.assign({}, fb, { roster: fb.roster || [], associates: fb.associates || [] }), pricing, ledger: [], version: "v1514" };
     const r25 = MI.makerMarket({ at: "2026-11-13T04:00:00.000Z", kind: "anchor", product: "salt", q: 25, price: 2000 }, book, []);
     const r12 = MI.makerMarket({ at: "2026-11-13T04:00:01.000Z", kind: "anchor", product: "salt", q: 12.5, price: 995 }, book, []);
-    ok(r25 && r25.error === "A Median point is set at 12.5 units or under." && r12 && !/12[.]5 units or under/.test(r12.error || ""),
+    /* 28 Nov 2026: salt is no longer ordered past 12.5, so the grid refuses a point at 25 before the 12.5 guard is reached */
+    ok(r25 && r25.error === "Choose a size the book is ordered in." && r12 && !/12[.]5 units or under/.test(r12.error || ""),
       "F10 a Median point is set at 12.5 units or under: " + J([r25 && r25.error, r12 && (r12.error || "queued")]));
   }
 
@@ -90,7 +91,7 @@ export async function run({ ok }) {
     /* F10, the drafter too: a point over 12.5 queued another way is refused at drafting */
     const pt = { at: "2026-11-13T04:00:00.000Z", type: "EDIT", party: null, qty: null, total: null, status: "edit", raw: "Median point", payload: { mode: "edit", kind: "anchor", product: "salt", q: 25, price: 2000 } };
     const dp = D.draftRow(pt, { state: fb, pricing, ledger: [], version: "v1514" });
-    ok(dp && dp.skip === "a Median point is set at 12.5 units or under", "F10 the drafter refuses a Median point over 12.5 units too: " + J(dp && (dp.skip || dp.reasoning)).slice(0, 200));
+    ok(dp && dp.skip === "25 is not a size salt is ordered in", "F10 the drafter refuses a Median point over 12.5 units too: " + J(dp && (dp.skip || dp.reasoning)).slice(0, 200));
   }
 
   /* F4, an amendment: at the same size their price stays the lower of what it was and the card today; a new size takes the card */

@@ -23,7 +23,7 @@ export async function run({ ok }) {
     costRule: { kind: "latestCogs" }, latest: { quote: 2500, freight: 0, units: 50, rate: 50 },
     costBasis: { freightPerTrip: { rm: 0 }, txnPerDelivery: { rm: 0 }, deliveredShare: { v: 0.2 } }, attrib: 1, shrinkRate: 0, avgDel: { n: 5, mean: 2 } };
   const stack = (share) => E.costStack(Object.assign({}, base, share == null ? {} : { nrs: { share } }));
-  const R = RULES.TIER_RULE.salt;
+  const R = (await import("./salt-rule-legacy.mjs")).LEGACY_SALT;   /* 28 Nov 2026: the share's laws on salt's rule as it stood then */
   const P = { LADDER: { round: { to: 5, up: true } }, minPerUnit: 0, timePerOrder: 0, lotFloor: {}, floorTo: 5, tierRule: R };
 
   /* 1. THE RATE */

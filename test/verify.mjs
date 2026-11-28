@@ -2997,7 +2997,7 @@ await (async () => {
   ok(/ok\s+the master's BOOK block is ledger\/book\.json/.test(chk), "tools/booksync.mjs --check: the master's book block is the file");
   const book = JSON.parse(readFileSync(LIVE_BOOK, "utf8"));   /* live: the extract must equal the file as it stands */
   const keys = Object.keys(book).filter((k) => k !== "NOTES");
-  ok(keys.length === 30, "the book holds the thirty ledger keys");   // 20 Oct 2026 added REWARD_OPEN; v1029 added partners; v643 added TIER_OF; v633 added PLACED; v353 added PRICE_SET; v504 added COUNTS; v549 retired SOURCING_PLAN; v553 added COST_RULE; v615 added INTRODUCTIONS; v616 retired REWARD_OPENING; v618 retired CUSTOMER_REWARD_OPENING; v776 collapsed supplierQuote and oilQuote into QUOTES
+  ok(keys.length === 30 + (keys.includes("MARKET") ? 1 : 0), "the book holds the thirty ledger keys, and MARKET once he has re-anchored a point (29 Nov 2026)");   // 20 Oct 2026 added REWARD_OPEN; v1029 added partners; v643 added TIER_OF; v633 added PLACED; v353 added PRICE_SET; v504 added COUNTS; v549 retired SOURCING_PLAN; v553 added COST_RULE; v615 added INTRODUCTIONS; v616 retired REWARD_OPENING; v618 retired CUSTOMER_REWARD_OPENING; v776 collapsed supplierQuote and oilQuote into QUOTES
   ok(Array.isArray(book.sales) && book.sales.length > 100 && Array.isArray(book.purchases), "with the rows as records");
   ok(typeof book.QUEUE_COMMITTED === "string" && typeof book.STATED_STOCK === "number", "and the singletons as values");
   ok(book.NOTES && Array.isArray(book.NOTES.STATED_STOCK) && book.NOTES.STATED_STOCK.length > 0, "the stated stock's roll history survived as NOTES");
@@ -4114,8 +4114,8 @@ await (async () => {
      dropped them. The older decision is not corrected away: it stands in the Journal at v641. */
   ok(JSON.stringify(read("sizesFor('oil')")) === JSON.stringify([10, 20, 30, 40, 50]),
     "oil's grid is his: 10 to 50 in tens, and 80 and 100 went with the tiers (his decision of 19 Sep 2026)");
-  ok(JSON.stringify(read("sizesFor('salt')")) === JSON.stringify([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6.25, 12.5, 25, 50, 100]),
-    "salt's grid is untouched");
+  ok(JSON.stringify(read("sizesFor('salt')")) === JSON.stringify([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6.25, 12.5]),
+    "salt's grid is his: half a unit to 12.5, 25 and over quoted nowhere (his word of 28 Nov 2026)");
   const oilL = read("ladderFor('oil')"), saltL = read("ladderFor('salt')");
   ok(oilL.at.lo === 10 && oilL.at.hi === 50 && oilL.anchorQ === 10,
     "oil's taper span and anchor sit on oil's own board");
@@ -15339,10 +15339,10 @@ await (async () => {
     w47.eval("(function(){if(roster.indexOf('CZ9-CD')<0)roster.push('CZ9-CD');BASE_SALES.push.apply(BASE_SALES," + JSON.stringify(fx47) + ");queue=[];applyOverlay();TIER_OF['CZ9-CD']={salt:0.25};setProd('salt');recompute();})()");
     const snap47 = ps47(w47);
     const sb47 = snap47.byProduct.salt;
-    ok(snap47.tierNames === undefined && snap47.tierOf === undefined && sb47.cards && Array.isArray(sb47.cards["CZ9-CD"]) && sb47.cards["CZ9-CD"].length === 15
-      && sb47.lift && sb47.lift["CZ9-CD"] === 0.25 && sb47.ladder.length === 15 && snap47.byProduct.oil.ladder.length === 5
+    ok(snap47.tierNames === undefined && snap47.tierOf === undefined && sb47.cards && Array.isArray(sb47.cards["CZ9-CD"]) && sb47.cards["CZ9-CD"].length === 12
+      && sb47.lift && sb47.lift["CZ9-CD"] === 0.25 && sb47.ladder.length === 12 && snap47.byProduct.oil.ladder.length === 5
       && snap47.byProduct.oil.ladder.every((r) => r.fixed),
-      "the pricing snapshot carries no level names, each customer's card at salt's fifteen sizes with the % held for them, and oil's five marked as the typed board they are: " + JSON.stringify(Object.keys(snap47)));
+      "the pricing snapshot carries no level names, each customer's card at salt's twelve sizes (fifteen until 28 Nov 2026) with the % held for them, and oil's five marked as the typed board they are: " + JSON.stringify(Object.keys(snap47)));
     ok(JSON.stringify(sb47.ladder.map((r) => r.prices)) === JSON.stringify(rd47("(function(){setProd('salt');recompute();return fiveTiersNow().map(function(r){return r.prices;});})()")),
       "and the ladder it carries is the desk's own");
     const book47 = { PRODUCTS: { salt: { name: "Salt", unit: "unit" }, oil: { name: "Oil", unit: "unit" } }, PROD_ORDER: ["salt", "oil"], sales: rd47("sales") };
@@ -48786,6 +48786,10 @@ section("10 Nov 2026: one price band for salt, the Ceiling on the supplier's pri
 await (async () => {
   await (await import("./price-band.mjs")).run({ ok });
 })();
+section("28 Nov 2026: salt on his three curves, -100% the low curve, the Median and the Ceiling, quoted to 12.5 units");
+await (async () => {
+  await (await import("./salt-curves.mjs")).run({ ok });
+})();
 
 section("10 Nov 2026: a price he types outside salt's band is asked once, then stands as a marked one-off (Ask D)");
 await (async () => {
@@ -52176,7 +52180,8 @@ await (async () => {
   const { w } = await openMaster(process.env.SALT_MASTER || undefined);
   const rd = (e) => JSON.parse(String(w.eval("JSON.stringify(" + e + ")")));
   w.eval("setProd('salt');recompute();");
-  const R = rd("TIER_RULE.salt"), P = { ...rd("pxPolicy()"), tierRule: R };
+  /* 28 Nov 2026: his points and the one-curve band, on salt's rule as it stood until then (his three curves are test/salt-curves.mjs's) */
+  const R = (await import("./salt-rule-legacy.mjs")).LEGACY_SALT, P = { ...rd("pxPolicy()"), tierRule: R };
   /* 1. THE MULTIPLE at his four points, held beyond them, and halfway in the log of size at 2.5 unit (between 1 and 6.25) */
   const m = (q) => +E.setMultiple(q, R).toFixed(4);
   ok(m(0.5) === 3 && m(1) === 2.4 && m(6.25) === 2.004 && m(12.5) === 1.596 && m(0.25) === 3 && m(25) === 1.596 && m(2.5) === 2.202,

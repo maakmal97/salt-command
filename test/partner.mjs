@@ -33,10 +33,12 @@ export async function run({ ok }) {
     pl.sizes.forEach((x) => { if (Math.abs(x.price - E.floorTotal(x.q, C, P)) > 0.006) offList++; });
     pl.grid.p.forEach((x, i) => { if (Math.abs(x - E.floorTotal(pl.grid.min + i * pl.grid.step, C, P)) > 0.006) offGrid++; });
     const o = priceList(other, book, snap, Date.now()).products.find((x) => x.product === p);
-    if (!o || o.sizes.some((x) => x.price < E.floorTotal(x.q, C, P) - 0.006)) moved++;
+    /* 28 Nov 2026: on salt's three curves their discount may sit under the Floor, never under the -100% post (the low curve) */
+    const least = (q) => { const r = E.driftAt(q, C, P, 0); return r && r.low != null ? r.low : E.floorTotal(q, C, P); };
+    if (!o || o.sizes.some((x) => x.price < least(x.q) - 0.006)) moved++;
   }
   ok(n > 10 && offEngine === 0, "the engine's partner quote is the Floor at every rung: " + offEngine + " of " + n + " off");
   ok(offDesk === 0, "the desk's card for a partner is the floor at every rung of every book: " + offDesk + " off");
   ok(offList === 0 && offGrid === 0, "a partner's sealed list and grid are the floor on every book: " + offList + " sizes, " + offGrid + " grid points off");
-  ok(moved === 0, "an associate who is no partner is still quoted off the board, never under the floor: " + moved + " books wrong");
+  ok(moved === 0, "an associate who is no partner is still quoted off the board, never under the floor (on salt, never under the low curve since 28 Nov 2026): " + moved + " books wrong");
 }

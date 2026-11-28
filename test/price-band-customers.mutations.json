@@ -86,7 +86,7 @@
   {
     "name": "C7 the test leaks into the next size",
     "file": "engine/pricing.mjs",
-    "find": "if(tested){const u=step(rP,mP,bandTop(s.untested,lo,hi,k));rP=u.rate;mP=u.mg;}else{rP=x.rate;mP=x.mg;}",
+    "find": "if(tested){const lu=cv?Math.min(loB,s.untested):lo,u=step(rP,mP,bandTop(s.untested,lu,hi,k),lu);rP=u.rate;mP=u.mg;}else{rP=x.rate;mP=x.mg;}",
     "replace": "rP=x.rate;mP=x.mg;"
   },
   {

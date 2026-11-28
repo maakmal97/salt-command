@@ -37,11 +37,11 @@ export async function run({ ok }) {
   const spans = { gas: [1, 1, 20], candy: [1, 1, 50], rice: [1, 1, 100] };
   ok(Object.entries(spans).every(([b, [mn, st, mx]]) => TR[b].grid.min === mn && TR[b].grid.step === st && TR[b].grid.max === mx && SO.onStep(mx, TR[b].grid) && !SO.onStep(mx + 1, TR[b].grid) && SO.onStep(mx + 1, TR[b].grid, true)),
     "gas runs 1 to 20, candy 1 to 50 and rice 1 to 100 in ones, any whole number beyond by Negotiate: " + JSON.stringify(Object.fromEntries(Object.keys(spans).map((b) => [b, TR[b].grid]))));
-  /* salt's list (his word of 27 Oct 2026): halves to 5, then 6.25, 12.5, 25, 50 and 100, and no other size to 100 */
-  const sg = TR.salt.grid, listed = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6.25, 12.5, 25, 50, 100], unlisted = [0.75, 5.5, 6, 7, 10, 12, 20, 30, 75, 99.75];
-  ok(sg.max === 100 && sg.step === 0.25 && listed.every((q) => SO.onStep(q, sg)) && unlisted.every((q) => !SO.onStep(q, sg)) && SO.onStep(100.25, sg, true)
+  /* salt's list (his word of 27 Oct 2026): halves to 5, then 6.25 and 12.5; 25, 50 and 100 left the list on his word of 28 Nov 2026 ("it is not a thing"), quoted nowhere, Negotiate still taking a size past 12.5 */
+  const sg = TR.salt.grid, listed = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6.25, 12.5], unlisted = [0.75, 5.5, 6, 7, 10, 12, 25, 50, 100];
+  ok(sg.max === 12.5 && sg.step === 0.25 && listed.every((q) => SO.onStep(q, sg)) && unlisted.every((q) => !SO.onStep(q, sg)) && SO.onStep(25, sg, true)
     && JSON.stringify(sg.only) === JSON.stringify(listed) && JSON.stringify(TR.salt.rungs) === JSON.stringify(listed),
-    "salt may be ordered in the listed sizes only, to 100, with the walk still on quarters: " + JSON.stringify({ wrongYes: listed.filter((q) => !SO.onStep(q, sg)), wrongNo: unlisted.filter((q) => SO.onStep(q, sg)) }));
+    "salt may be ordered in the listed sizes only, to 12.5 (25 and over by Negotiate alone), with the walk still on quarters: " + JSON.stringify({ wrongYes: listed.filter((q) => !SO.onStep(q, sg)), wrongNo: unlisted.filter((q) => SO.onStep(q, sg)) }));
   const offOnly = SO.checkPlacement({ product: "salt", qty: 7, mode: "collected", total: 800, unit: 114 }, [], "2026-10-27T10:00:00Z", false, { salt: sg });
   ok(offOnly.code === "offOnly", "a 7-unit salt order is refused as not a listed size: " + JSON.stringify(offOnly).slice(0, 120));
   const refuse = SO.checkPlacement({ product: "gas", qty: 18, mode: "collected", total: 80, unit: 4.4 }, [], "2026-10-27T10:00:00Z", false, { gas: pg });

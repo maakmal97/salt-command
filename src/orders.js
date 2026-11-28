@@ -23,7 +23,7 @@
 import { sendPush } from "./push.js";
 import { boundOf, onItsWay, landedBy } from "./way.js";
 import { wayBound, versionToken, snapshotWithSource, tokenFrom, BookDown, BOOK_TOKEN } from "./book-read.js";
-import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, bandFor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
+import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, bandFor, leastFor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { admitInput, admitInputs } from "./input-admission.js";
 import { makerRequestFingerprint } from "./maker-request.js";
@@ -432,7 +432,11 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
   const typed = price != null ? price : (ctx && ctx.again && why ? goods : null);
   let out = typed != null ? outsideBand(typed, fl, bandFor(book, product, qty)) : null;
   if (out && !why) { if (!(ctx && ctx.unasked)) return bandRefusal(out, fl, qty); out = null; }
-  const under = out ? null : floorRefusal(price, fl, qty);   /* never under the floor at this size (rule 5), engine/stages.mjs */
+  /* 28 Nov 2026: their yes to an offer (`unasked`: anything he typed was asked when he made it) may carry their own card, which on salt's three
+     curves sits down to the -100% post, under the Floor; it is held to the lower of the two there */
+  const bnd = ctx && ctx.unasked ? bandFor(book, product, qty) : null;
+  const flHeld = fl && bnd && Number.isFinite(bnd.low) && bnd.low < fl.floor ? Object.assign({}, fl, { floor: bnd.low }) : fl;
+  const under = out ? null : floorRefusal(price, flHeld, qty);   /* never under the floor at this size (rule 5), engine/stages.mjs */
   if (under) return under;
   if (out) entry.payload.oneOff = markOf(out, why);
   /* 27 Oct 2026 (docs/plan-refund-credit.html P3): THEIR CREDIT, every open refund of theirs less what an unfolded Accept carries, comes off this
@@ -498,11 +502,12 @@ async function placedTerms(env, o, body, at, orders, mirror) {
   /* 18 Nov 2026 (the owner's decision): a changed size with no figure typed refills the goods with THEIR price for the new size, read off the pricing
      snapshot by the engine's cardAt (the figure a new order of that size by them would get; a partner's is the Floor), never worked out here (rule 5);
      no price at that size is refused, and a figure typed stands */
+  let refilled = false;
   if (pr.price == null && Math.abs(qty - (+o.qty || 0)) > 0.0004) {
     const book = await (mirror ? mirror() : readBook(env.SALT_LEDGER));
     const card = cardAt(book.pricing, o.code, o.product || "salt", qty).card;
     if (!(Number.isFinite(+card) && +card > 0)) return { error: "type your price for the goods first" };
-    pr.price = +(+card).toFixed(2);
+    pr.price = +(+card).toFixed(2); refilled = true;
   }
   const delivery = mode === "deliver" ? chargeOf(body) : 0;
   if (mode === "deliver" && delivery == null) return { error: "choose the delivery charge first" };
@@ -514,7 +519,13 @@ async function placedTerms(env, o, body, at, orders, mirror) {
   next.slot = mode === "collect" ? null : (win.slot || o.slot || null);
   next.slotSpan = next.slot === o.slot ? (o.slotSpan || null) : null;
   if (mode === "collect") next.wantBy = "";
-  return { order: next, price: pr.price, goods, delivery, slot: win.slot, qty, mode };
+  /* 28 Nov 2026: a refilled price is THEIR card, not a figure he typed (`refilled`): the Accept roads pass `typedOf(terms)`, so it is never read against
+     the band (on salt's three curves a deep discount sits under the Floor by his decision) and rides as the order's own total; an offer still carries it */
+  return { order: next, price: pr.price, refilled, goods, delivery, slot: win.slot, qty, mode };
+}
+/** the figure he typed on these terms, null for none or for their own card refilled at a new size */
+function typedOf(terms) {
+  return terms && !terms.refilled ? terms.price : null;
 }
 /** POST /orders/<id>/preview {delivery}: the pending row an Accept would make now. Stores nothing. */
 export async function previewOrder(env, id, body, now) {
@@ -532,7 +543,7 @@ export async function previewOrder(env, id, body, now) {
   const at = now || new Date();
   const terms = again ? { order: o, price: null, delivery: +o.delivery || 0, slot: null, qty: +o.qty, mode: o.mode } : await placedTerms(env, o, body, at, f.orders, undefined);
   if (terms.error) return { ok: false, status: terms.status || 400, error: terms.error };
-  const p = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders, again }, terms.price, undefined, ro.why);
+  const p = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders, again }, typedOf(terms), undefined, ro.why);
   if (!p.ok) return p;
   /* 05 Oct 2026 (Negotiate): on an order whose price they asked for, the digest his Offer sends back is the offer's own,
      on the row's figures and flags (offerDigest), and the ask rides along for the card: their own figure, if they gave one */
@@ -658,7 +669,7 @@ export async function acceptOrder(env, id, body, by, now, mirror) {
   if (ro.error) return { ok: false, status: 400, error: ro.error };
   if (!again && needsYes(o, { total: terms.goods, slot: terms.order.slot !== o.slot ? terms.order.slot : null, qty: terms.order.qty, mode: terms.order.mode }))
     return { ok: false, status: 409, needsYes: true, error: "these terms need their yes: send them an offer" };
-  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders, again }, terms.price, mirror, ro.why);
+  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders, again }, typedOf(terms), mirror, ro.why);
   if (!pv.ok) return pv;
   const entry = pv.entry;
   delete pv.entry;
@@ -736,7 +747,7 @@ export async function offerOrder(env, id, body, by, now) {
   const live = await livePre(db, id, "ack");
   if (live && !isOfferPre(live)) return { ok: false, status: 409, error: "a yes of yours on this order is already on its way to its row" };
   /* the row at his figure, drafted as Accept would draft it: under the floor it is refused here, before anything is told */
-  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders }, terms.price, undefined, ro.why);
+  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders }, typedOf(terms), undefined, ro.why);
   if (!pv.ok) return pv;
   const entry = pv.entry;
   delete pv.entry;
@@ -778,7 +789,7 @@ async function acceptOffer(env, f, body, by, at) {
   if (!body || typeof body.hash !== "string") return { ok: false, status: 400, error: "an offer answers a preview: send the digest the preview gave" };
   const live = await livePre(db, id, "ack");
   if (live && !isOfferPre(live)) return { ok: false, status: 409, error: "a yes of yours on this order is already on its way to its row" };
-  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders }, terms.price, undefined, ro.why);
+  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders }, typedOf(terms), undefined, ro.why);
   if (!pv.ok) return pv;
   const entry = pv.entry;
   delete pv.entry;
@@ -972,7 +983,9 @@ export async function amendOrder(env, id, body) {
     return { ok: false, status: 409, error: "the Desk mirror is updating", code: "amendPrices" };
   const quoted = cardAt(book.pricing, owner, body.product, body.qty).card;
   const floor = floorFor(book, body.product, body.qty);
-  if (!Number.isFinite(quoted) || !(quoted > 0) || !floor || floor.exact !== true || quoted < floor.floor)
+  /* 28 Nov 2026: on salt's three curves their card may sit under the Floor, held to the lower of it and the -100% post (leastFor) */
+  const least = leastFor(book, body.product, body.qty);
+  if (!Number.isFinite(quoted) || !(quoted > 0) || !floor || floor.exact !== true || quoted < least - 0.009)
     return { ok: false, status: 409, error: "this size has no current card above the floor", code: "amendPrices" };
   Object.assign(replacement, { total: quoted, unit: +(quoted / body.qty).toFixed(2), buildId: revision.id });
   return relay();

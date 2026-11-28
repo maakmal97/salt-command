@@ -444,10 +444,10 @@
   "replace": "tw('np.cDeliv',{rm:rm(+p.delivery||0)})));\n      if(false){ var wl=el('p','onote'); setW(wl,'np.cWin'"
  },
  {
-  "name": "V3: a changed size is not refilled with their price",
-  "file": "src/orders.js",
-  "find": "    pr.price = +(+card).toFixed(2);\n",
-  "replace": ""
+   "name": "V3: a changed size is not refilled with their price",
+   "file": "src/orders.js",
+   "find": "    pr.price = +(+card).toFixed(2); refilled = true;\n",
+   "replace": ""
  },
  {
   "name": "V3: a typed total is overridden by their price at a changed size",
@@ -484,5 +484,6 @@
   "file": "stmt/owner.js",
   "find": "payload.total=given; total.value=String(given);",
   "replace": "payload.total=given;"
- }
+ },
+ {"name": "a refilled card is read as a figure he typed (28 Nov 2026)", "file": "src/orders.js", "find": "  return terms && !terms.refilled ? terms.price : null;", "replace": "  return terms ? terms.price : null;"}
 ]

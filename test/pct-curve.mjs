@@ -29,7 +29,8 @@ export async function run({ ok }) {
   const PL = await import("../tools/pricelist.mjs");
   const { handleMaker } = await import("../stmt/maker.js");
   const { landingPage } = await import("../stmt/page.js");
-  const TR = RULES_MOD.TIER_RULE, salt = TR.salt;
+  /* 28 Nov 2026: salt's rule as it stood until then, his points on the COGS Floor (his three curves are test/salt-curves.mjs's) */
+  const TR = RULES_MOD.TIER_RULE, salt = (await import("./salt-rule-legacy.mjs")).LEGACY_SALT;
   const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
   const PCTS = [-0.3, -0.25, -0.2, -0.15, -0.1, -0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3];
 
