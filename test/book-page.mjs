@@ -94,8 +94,8 @@ export async function run({ ok }) {
   try {
     const evalJ = (code) => JSON.parse(w.eval("JSON.stringify(" + code + ")"));
     const blockKeys = (() => { const src = readFileSync(join(REPO, "master", "salt_command.html"), "utf8"), a = src.indexOf("/* ==== BOOK:"), z = src.indexOf("/* ==== END BOOK ==== */"); return [...src.slice(a, z).matchAll(/^const ([A-Za-z_]+)=/gm)].map((m) => m[1]).filter((k) => k !== "NOTES").sort(); })();
-    const tableKeys = [...evalJ("Object.keys(BOOK_LISTS)"), ...evalJ("Object.keys(BOOK_DOCS)"), "STATED_STOCK", "QUEUE_COMMITTED"].sort();
-    ok(blockKeys.length >= 25 && canon(blockKeys) === canon(tableKeys), "the page's table of lists and documents is the baked book's own keys less NOTES, so a new key cannot be forgotten: " + JSON.stringify(blockKeys.filter((k) => !tableKeys.includes(k)).concat(tableKeys.filter((k) => !blockKeys.includes(k)))));
+    const tableKeys = [...evalJ("Object.keys(BOOK_LISTS)"), ...evalJ("Object.keys(BOOK_DOCS)"), "STATED_STOCK", "QUEUE_COMMITTED", "MARKET"].sort();   /* MARKET: bookApply replaces MARKET_BOOK in place (29 Nov 2026, the first export carrying one) */
+    ok(blockKeys.length >= 25 && canon(blockKeys.includes("MARKET") ? blockKeys : blockKeys.concat("MARKET").sort()) === canon(tableKeys), "the page's table of lists and documents is the baked book's own keys less NOTES, so a new key cannot be forgotten: " + JSON.stringify(blockKeys.filter((k) => !tableKeys.includes(k)).concat(tableKeys.filter((k) => !blockKeys.includes(k)))));
     const mine = () => {
       const b = {}; for (const k of evalJ("Object.keys(BOOK_LISTS)")) b[k] = evalJ(k);
       for (const k of evalJ("Object.keys(BOOK_DOCS)")) b[k] = evalJ(k);
