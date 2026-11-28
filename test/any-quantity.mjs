@@ -36,8 +36,9 @@ export async function run({ ok }) {
   const setRow = E.driftWalk(E.walkSizes(RS, RS.rungs), CS, PS, 0);
   for (const id of cs) for (const q of RS.rungs) { const a = E.quoteAt(q, CS, PS, ds[id]), r = setRow.find((x) => Math.abs(x.q - q) < 0.009);
     const neg = typeof ds[id] === "number" && ds[id] < 0;
-    if (a < Math.ceil(r.floor / 5 - 1e-9) * 5 - 0.004 || (!neg && a < r.set - 0.004)) under++; else if (a > r.ceiling + 0.004) overCeil++; else { same++; if (a < r.set - 0.004) disc++; } }
-  ok(under === 0 && overCeil === 0 && same > 100 && disc > 0, "a salt rung is never under the Floor nor over the ceiling, and under the Set Price only on a negative %, for every account: " + JSON.stringify({ under, overCeil, same, disc }));
+    /* 28 Nov 2026: on his three curves a discount may sit under the Floor, never under the -100% post (the low curve) */
+    if ((neg && r.low != null ? a < r.low - 0.004 : a < Math.ceil(r.floor / 5 - 1e-9) * 5 - 0.004) || (!neg && a < r.set - 0.004)) under++; else if (a > r.ceiling + 0.004) overCeil++; else { same++; if (a < r.set - 0.004) disc++; } }
+  ok(under === 0 && overCeil === 0 && same > 100 && disc > 0, "a salt rung is never under the Floor (a discount never under the low curve, since 28 Nov 2026) nor over the ceiling, and under the Set Price only on a negative %, for every account: " + JSON.stringify({ under, overCeil, same, disc }));
   let typedOff = 0;
   for (const p of ["oil", "candy", "rice"]) { const { R, P, C } = ctx[p]; for (const q of R.rungs) if (E.quoteAt(q, C, P, 0) !== +R.fixed[String(q)]) typedOff++; }
   ok(typedOff === 0, "every rung of a stated board quotes his typed price exactly: " + typedOff + " differ");
@@ -46,12 +47,14 @@ export async function run({ ok }) {
   const C64 = { ...CS, repl: 60, lot: 60, freight: 4, landed: 64, inventoriable: 64, eff: 64, effEx: 64 };
   /* 10 Nov 2026 (the price band): at RM 64 a unit the four points pass the band's Ceiling, which stands on a supplier's price of RM 56 a unit (RM 755 at
      6.25 and RM 1,250 at 12.5), so the points are read on the rule with the band taken off, and the Ceiling's hold is its own claim */
-  const PSN = { ...PS, tierRule: (() => { const x = { ...PS.tierRule }; delete x.band; return x; })() };
+  /* 28 Nov 2026: worked on salt's rule as it stood then, his points and the one Ceiling curve (his three curves are test/salt-curves.mjs's) */
+  const PSL = { ...PS, tierRule: (await import("./salt-rule-legacy.mjs")).LEGACY_SALT };
+  const PSN = { ...PSL, tierRule: (() => { const x = { ...PSL.tierRule }; delete x.band; return x; })() };
   ok(E.quoteAt(6.25, C64, PSN, 0) === 800 && E.quoteAt(1, C64, PSN, 0) === 155 && E.quoteAt(12.5, C64, PSN, 0) === 1275,
     "the stranger's board at RM 64 COGS, on his four points (18 Oct 2026): 1 unit RM 155, 6.25 unit RM 800 and 12.5 unit RM 1,275 (his points 1.2 times, 10 Nov 2026): " + JSON.stringify([1, 6.25, 12.5].map((q) => E.quoteAt(q, C64, PSN, 0))));
-  ok(!!PS.tierRule.band && E.quoteAt(1, C64, PS, 0) === 155 && E.quoteAt(6.25, C64, PS, 0) === 755 && E.quoteAt(12.5, C64, PS, 0) === 1250
-    && E.driftAt(6.25, C64, PS, 0).ceiling === 755 && E.driftAt(12.5, C64, PS, 0).ceiling === 1250,
-    "and on the band the Ceiling holds the Median where a cost of RM 64 would pass it: RM 755 at 6.25 unit and RM 1,250 at 12.5, 1 unit still RM 155: " + JSON.stringify([1, 6.25, 12.5].map((q) => E.quoteAt(q, C64, PS, 0))));
+  ok(!!PSL.tierRule.band && E.quoteAt(1, C64, PSL, 0) === 155 && E.quoteAt(6.25, C64, PSL, 0) === 755 && E.quoteAt(12.5, C64, PSL, 0) === 1250
+    && E.driftAt(6.25, C64, PSL, 0).ceiling === 755 && E.driftAt(12.5, C64, PSL, 0).ceiling === 1250,
+    "and on the band the Ceiling holds the Median where a cost of RM 64 would pass it: RM 755 at 6.25 unit and RM 1,250 at 12.5, 1 unit still RM 155: " + JSON.stringify([1, 6.25, 12.5].map((q) => E.quoteAt(q, C64, PSL, 0))));
 
   /* 3. THE RATE NEVER RISES BY MORE THAN ONE GRID STEP across each book's grid, for every account (18 Oct 2026, his choice on salt: the
      law is on the exact rate, the price rounds down to the five, so a rate may rise by under a step over the size between two quarters); where the floor holds
@@ -69,8 +72,8 @@ export async function run({ ok }) {
   for (const p of books) { const { P, C, codes, drift } = ctx[p];
     for (const id of codes.slice(0, 6)) { const g = E.quoteGrid(C, P, drift[id]); g.p.forEach((x, i) => { if (Math.abs(x - E.quoteAt(g.min + i * g.step, C, P, drift[id])) > 0.004) gridOff++; }); } }
   const shape = books.map((p) => { const g = E.quoteGrid(ctx[p].C, ctx[p].P, 0); return [g.min, g.step, g.max, g.p.length]; });
-  ok(gridOff === 0 && JSON.stringify(shape) === "[[0.5,0.25,100,399],[10,10,50,5],[1,1,50,50],[1,1,100,100]]",
-    "each point of a sealed grid is quoteAt at its size, over salt 0.5 to 100 in quarters, oil 10 to 50 in tens, candy 1 to 50 and rice 1 to 100 in ones: " + JSON.stringify({ gridOff, shape }));
+  ok(gridOff === 0 && JSON.stringify(shape) === "[[0.5,0.25,12.5,49],[10,10,50,5],[1,1,50,50],[1,1,100,100]]",
+    "each point of a sealed grid is quoteAt at its size, over salt 0.5 to 12.5 in quarters (to 100 until 28 Nov 2026), oil 10 to 50 in tens, candy 1 to 50 and rice 1 to 100 in ones: " + JSON.stringify({ gridOff, shape }));
 
   /* 5. THE WORKER: a size off the step or over the max is refused, over the max is Negotiate's alone, and with no steps
      (a list from before the grid) any size is taken as before */

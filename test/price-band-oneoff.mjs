@@ -38,7 +38,8 @@ export async function run({ ok, skip }) {
 
   /* THE BOOKS: salt on his band (COGS RM 50, the Floor carrying a 21.3% share, so RM 65 at 1 unit; the Ceiling RM 175 at 1 unit off the
      supplier's price), and oil, a stated board with no band (cost RM 7, the Floor RM 70 at 10 unit) */
-  const TR = RULES.TIER_RULE;
+  /* 28 Nov 2026: on salt's rule as it stood that day (his three curves are test/salt-curves.mjs's) */
+  const TR = Object.assign({}, RULES.TIER_RULE, { salt: (await import("./salt-rule-legacy.mjs")).LEGACY_SALT });
   const costIn = (c, share) => Object.assign({ prod: "x", lockOn: false, lockState: { state: "none", lock: null }, lockBase: null, over: { cost: null, shrink: null },
     lot: { qty: 10, total: c * 10, rate: c, date: "2026-10-01" }, quoteRate: c, repl: c, freightRate: 0, meanLot: 10, leak: null,
     costBasis: { freightPerTrip: { rm: 0 }, txnPerDelivery: { rm: 0 }, deliveredShare: { v: 0 } }, attrib: 1, shrinkRate: 0, avgDel: { n: 0, mean: 0 },

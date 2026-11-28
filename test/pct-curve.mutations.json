@@ -20,8 +20,8 @@
   {
     "name": "the walk reads the old law, the multiple times (1 + %)",
     "file": "engine/pricing.mjs",
-    "find": "band?bandTop(s.p,lo,hi,k):R.ends?fb*driftMultiple(q,R,k):fb*m*(1+k)",
-    "replace": "band?bandTop(s.p,lo,hi,k):fb*m*(1+k)"
+    "find": "band?bandTop(s.p,lw,hi,k):R.ends?fb*driftMultiple(q,R,k):fb*m*(1+k)",
+    "replace": "band?bandTop(s.p,lw,hi,k):fb*m*(1+k)"
   },
   {
     "name": "the stated board's share is not taken",

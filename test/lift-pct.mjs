@@ -35,7 +35,8 @@ export async function run({ ok }) {
   const E = (await import("../engine/pricing.mjs")).default;
   const O = await import("../src/orders.js");
   const PL = await import("../tools/pricelist.mjs");
-  const R = RULES_MOD.TIER_RULE.salt, to = RULES_MOD.LADDER.round.to;
+  /* 28 Nov 2026: the % laws run on salt's rule as it stood then (his three curves are test/salt-curves.mjs's) */
+  const R = (await import("./salt-rule-legacy.mjs")).LEGACY_SALT, to = RULES_MOD.LADDER.round.to;
   const P = { LADDER: RULES_MOD.LADDER, floorTo: RULES_MOD.RULES.floorTo, minPerUnit: 0, timePerOrder: 0, lotFloor: {}, tierRule: R };
   const Cof = (c) => ({ eff: c, effEx: c, landed: c });
   const qs = E.gridSizes(E.gridOf(R));
@@ -117,8 +118,8 @@ export async function run({ ok }) {
     const gp = E.quoteGrid(C, PX, "partner");
     gp.p.forEach((x, i) => { const q = gp.min + i * gp.step; if (x !== E.floorTotal(q, C, PX) || E.quoteAt(q, C, PX, "partner") !== x) partnerOff++; });
   }
-  ok(pts === 4 * 9 * 399 && disagree === 0 && partnerOff === 0,
-    "quoteGrid(...).p[i] is quoteAt at that size for every % in {-100, -50, -30, -10, 0, 10, 30, 50, 100} and all 399 grid points, on made-up costs and the desk's own, and a partner is floorTotal at every one: " + JSON.stringify({ pts, disagree, partnerOff }));
+  ok(pts === 9 * (3 * 399 + E.gridSizes(E.gridOf(PP.tierRule)).length) && disagree === 0 && partnerOff === 0,
+    "quoteGrid(...).p[i] is quoteAt at that size for every % in {-100, -50, -30, -10, 0, 10, 30, 50, 100} and all 399 grid points (the desk's own 49 to 12.5 units since 28 Nov 2026), on made-up costs and the desk's own, and a partner is floorTotal at every one: " + JSON.stringify({ pts, disagree, partnerOff }));
 
   /* 4. A % IS -0.3 TO +0.3, AND NOTHING AUTOMATIC PRICES */
   const OIL = RULES_MOD.TIER_RULE.oil;
@@ -136,7 +137,7 @@ export async function run({ ok }) {
     + "counts:COUNTS,selfUseLog:selfUseLog,quotes:QUOTES,priceSet:PRICE_SET,costRule:COST_RULE,defaultProd:DEFAULT_PROD,roster:roster,partners:partners,tierOf:TIER_OF,prodOrder:PROD_ORDER})");
   B.loanDrawUnits = () => loan;
   const today = new Date(w.eval("TODAY.getTime()"));
-  const RR = { ...RULES_MOD };
+  const RR = (await import("./salt-rule-legacy.mjs")).withLegacySalt(RULES_MOD);   /* 28 Nov 2026: the records read against salt's rule as it stood then */
   const base = SNAPSHOT_ENGINE.pricing(B, RR, today).salt;
   const Kb = E.costStack(base.inputs.cost), Pb = base.inputs.policy;
   const day = (n) => new Date(Date.UTC(2026, 8, 1 + n * 4)).toISOString().slice(0, 10);

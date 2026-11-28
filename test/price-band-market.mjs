@@ -18,7 +18,8 @@ export async function run({ ok }) {
   const E = (await import("../engine/pricing.mjs")).default;
   const S = (await import("../engine/snapshot.mjs")).default;
   const POS = (await import("../engine/position.mjs")).default;
-  const RULES = (await import("../engine/rules.mjs")).default;
+  /* 28 Nov 2026: the move's laws run on salt's rule as it stood then (his three curves are test/salt-curves.mjs's) */
+  const RULES = (await import("./salt-rule-legacy.mjs")).withLegacySalt((await import("../engine/rules.mjs")).default);
   const { inputsFromBook, pricingFromBook } = await import("../engine/book-inputs.mjs");
   const MI = await import("../src/maker-inputs.js");
   const { draftRow } = await import("../src/drafter.js");

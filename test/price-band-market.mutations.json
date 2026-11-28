@@ -1,21 +1,21 @@
 [
  {
-  "name": "the move never reaches the walk",
-  "file": "engine/pricing.mjs",
-  "find": "if(Math.abs(mk)>1e-9){const z=step(rM,mM,bandTop(s0.p,lo,hi,mk));",
-  "replace": "if(false){const z=step(rM,mM,bandTop(s0.p,lo,hi,mk));"
+   "name": "the move never reaches the walk",
+   "file": "engine/pricing.mjs",
+   "find": "if(Math.abs(mk)>1e-9){const z=step(rM,mM,bandTop(s0.p,loP,hi,mk));",
+   "replace": "if(false){const z=step(rM,mM,bandTop(s0.p,loP,hi,mk));"
  },
  {
-  "name": "their % stays on the plain Median",
-  "file": "engine/pricing.mjs",
-  "find": "band?bandTop(s.p,lo,hi,k):R.ends",
-  "replace": "band?bandTop(s0.p,lo,hi,k):R.ends"
+   "name": "their % stays on the plain Median",
+   "file": "engine/pricing.mjs",
+   "find": "band?bandTop(s.p,lw,hi,k):R.ends",
+   "replace": "band?bandTop(s0.p,lw,hi,k):R.ends"
  },
  {
-  "name": "-100% follows the plain Median",
-  "file": "engine/pricing.mjs",
-  "find": "if(band)p=k<=BAND_MIN+1e-9?lo:k>0?Math.max(p,s.p):p;",
-  "replace": "if(band)p=k<=BAND_MIN+1e-9?lo+(s.p-s0.p):k>0?Math.max(p,s.p):p;"
+   "name": "-100% follows the plain Median",
+   "file": "engine/pricing.mjs",
+   "find": "if(band)p=k<=BAND_MIN+1e-9?lw:k>0?Math.max(p,s.p):p;",
+   "replace": "if(band)p=k<=BAND_MIN+1e-9?lw+(s.p-s0.p):k>0?Math.max(p,s.p):p;"
  },
  {
   "name": "the moved Median keeps no running rate",

@@ -6,10 +6,10 @@
   "replace": "creditCeilingRM:251,"
  },
  {
-  "name": "salt's set-multiple changes inside the master's inlined block (the snapshot moves, and the page leaves the module)",
-  "file": "master/salt_command.html",
-  "find": "points:[[0.5,3],",
-  "replace": "points:[[0.5,3.1],"
+   "name": "salt's set-multiple changes inside the master's inlined block (the snapshot moves, and the page leaves the module)",
+   "file": "master/salt_command.html",
+   "find": "median:{rates:[[0.5,140],",
+   "replace": "median:{rates:[[0.5,145],"
  },
  {
   "name": "a table is defined a second time in the master's own script (in a block, so the page still loads)",
