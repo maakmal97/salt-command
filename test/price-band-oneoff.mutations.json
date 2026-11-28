@@ -68,19 +68,19 @@
  {
   "name": "Accept is not asked",
   "file": "src/orders.js",
-  "find": "{ orders: f.orders, again }, terms.price, mirror, ro.why);",
+  "find": "{ orders: f.orders, again }, typedOf(terms), mirror, ro.why);",
   "replace": "{ orders: f.orders, again }, terms.price, mirror, ro.why || \"none given\");"
  },
  {
   "name": "Accept drops his reason",
   "file": "src/orders.js",
-  "find": "{ orders: f.orders, again }, terms.price, mirror, ro.why);",
+  "find": "{ orders: f.orders, again }, typedOf(terms), mirror, ro.why);",
   "replace": "{ orders: f.orders, again }, terms.price, mirror, null);"
  },
  {
   "name": "the preview drops his reason",
   "file": "src/orders.js",
-  "find": "{ orders: f.orders, again }, terms.price, undefined, ro.why);",
+  "find": "{ orders: f.orders, again }, typedOf(terms), undefined, ro.why);",
   "replace": "{ orders: f.orders, again }, terms.price, undefined, null);"
  },
  {
@@ -104,13 +104,13 @@
  {
   "name": "an offer for their yes drops his reason",
   "file": "src/orders.js",
-  "find": "already on its way to its row\" };\n  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders }, terms.price, undefined, ro.why);",
+  "find": "already on its way to its row\" };\n  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders }, typedOf(terms), undefined, ro.why);",
   "replace": "already on its way to its row\" };\n  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders }, terms.price, undefined, null);"
  },
  {
   "name": "Negotiate's offer drops his reason",
   "file": "src/orders.js",
-  "find": "before anything is told */\n  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders }, terms.price, undefined, ro.why);",
+  "find": "before anything is told */\n  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders }, typedOf(terms), undefined, ro.why);",
   "replace": "before anything is told */\n  const pv = await previewAck(env, terms.order, o.code, terms.delivery, at, { orders: f.orders }, terms.price, undefined, null);"
  },
  {

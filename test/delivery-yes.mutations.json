@@ -485,5 +485,5 @@
   "find": "payload.total=given; total.value=String(given);",
   "replace": "payload.total=given;"
  },
- {"name": "a refilled card is read as a figure he typed (28 Nov 2026)", "file": "src/orders.js", "find": "price: refilled ? null : pr.price, goods,", "replace": "price: pr.price, goods,"}
+ {"name": "a refilled card is read as a figure he typed (28 Nov 2026)", "file": "src/orders.js", "find": "  return terms && !terms.refilled ? terms.price : null;", "replace": "  return terms ? terms.price : null;"}
 ]
