@@ -656,7 +656,7 @@ function driftWalk(sizes,C,P,pct){
     /* on a band their % is a place between the three posts as quoted at this size (bandTop over the walked Median, the Floor and the Ceiling) */
     if(Math.abs(k)>1e-9){const lw=cv?Math.min(loB,s.p):lo, x=step(rP,mP,band?bandTop(s.p,lw,hi,k):R.ends?fb*driftMultiple(q,R,k):fb*m*(1+k),lw);
       /* at the tested size the % path's state is the one the untested Median gives, so the next size never feels the test */
-      if(tested){const u=step(rP,mP,bandTop(s.untested,cv?Math.min(loB,s.untested):lo,hi,k),lw);rP=u.rate;mP=u.mg;}else{rP=x.rate;mP=x.mg;}p=x.p;
+      if(tested){const lu=cv?Math.min(loB,s.untested):lo,u=step(rP,mP,bandTop(s.untested,lu,hi,k),lu);rP=u.rate;mP=u.mg;}else{rP=x.rate;mP=x.mg;}p=x.p;
       /* THE % NEVER CROSSES THE MEDIAN, AND -100% IS THE FLOOR ITSELF (10 Nov 2026). The place is struck on the Median as quoted, which is rounded, so
          the % path's running rate can sit a hair under the Median's own where the Ceiling holds the Median: a lift is then held at the Median or over
          it, size by size (a discount cannot pass it: its target, its rate and its margin are each the Median's or less). And the margin lift is not the Floor's business: at -100% the price is the Floor, what a

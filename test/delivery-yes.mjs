@@ -217,6 +217,31 @@ export async function run({ ok }) {
     PRICING.byProduct.salt.cards[C1][1] = [3, 290]; setState("PRICING", PRICING);
     ok(rfE.status === 200 && rfE.j.terms.total === 170 && rfE.j.quote === 170, "(e) their own price under the Floor at the new size is taken as theirs, never asked as a figure typed under it: " + JSON.stringify([rfE.status, rfE.j.error, rfE.j.terms]));
     await O.customerMove(senv, U1, rf.id, "cancel", { rid: rid() });
+    /* 29 Nov 2026 (Fable's review): on salt's three curves, a -50% customer's card at 12.5 units (RM 870) sits under the Floor (RM 895) and over the -100% post
+       (RM 750). Sent for their yes with no figure typed, the offer carries that card, never the order's old total, and their yes books it */
+    {
+      const E = (await import("../engine/pricing.mjs")).default, RU = (await import("../engine/rules.mjs")).default;
+      const cost = { prod: "salt", lockOn: false, lockState: { state: "none", lock: null }, lockBase: null, over: { cost: null, shrink: null },
+        lot: { qty: 12.5, total: 740, rate: 59.2, date: "2026-11-28" }, quoteRate: 56, repl: 59.2, freightRate: 0, meanLot: 12.5, leak: null,
+        costRule: { kind: "latestCogs" }, latest: { quote: 740, freight: 0, units: 12.5, rate: 59.2 }, nrs: { share: 0.2094 },
+        costBasis: { freightPerTrip: { rm: 0 }, txnPerDelivery: { rm: 0 }, deliveredShare: { v: 0.2 } }, attrib: 1, shrinkRate: 0, avgDel: { n: 5, mean: 2 } };
+      const policy = { LADDER: { round: { to: 5, up: true } }, minPerUnit: 0, timePerOrder: 0, lotFloor: {}, floorTo: 5, tierRule: RU.TIER_RULE.salt };
+      const keep = JSON.stringify(PRICING.byProduct.salt);
+      Object.assign(PRICING.byProduct.salt, { inputs: { cost, policy } }); PRICING.byProduct.salt.cards[C1].push([12.5, 870]); setState("PRICING", PRICING);
+      const K = E.costStack(cost), fl = E.floorTotal(12.5, K, policy), lw = E.driftAt(12.5, K, policy, 0).low;
+      const big = await place({ unit: 104, total: 104 });
+      const pG = await call("/orders/" + big.id + "/preview", { delivery: 10, qty: 12.5 });
+      const ofG = await call("/orders/" + big.id + "/offer", { delivery: 10, qty: 12.5, hash: pG.j.offerHash, rid: rid() });
+      const sG = await orderOf(big.id);
+      await O.customerMove(senv, U1, big.id, "take", { rid: rid() });
+      const tkG = await D.takeOffer(denv, big.id), gG = await orderOf(big.id);
+      PRICING.byProduct.salt = JSON.parse(keep); setState("PRICING", PRICING);
+      ok(fl === 895 && lw === 750 && pG.status === 200 && pG.j.terms.total === 870 && ofG.status === 200 && sG.price && sG.price.offer && sG.price.offer.total === 870
+        && tkG.approved === true && gG.status === "acknowledged" && gG.total === 870 && gG.qty === 12.5,
+        "(f) a resize sent for their yes with no figure offers their own card (RM 870 at 12.5, under the Floor of RM 895), and their yes books it: "
+          + JSON.stringify({ fl, lw, preview: [pG.status, pG.j.error, pG.j.terms && pG.j.terms.total], offer: [ofG.status, ofG.j.error, sG.price && sG.price.offer && sG.price.offer.total], take: [tkG.approved, tkG.error], order: [gG.status, gG.total, gG.qty] }));
+      await O.customerMove(senv, U1, big.id, "cancel", { rid: rid() });   /* acknowledged or not, so it never counts against the account's open orders below */
+    }
 
     /* V3: the Desk reads the take against the terms the offer was made for: an order whose way or size is no longer that one is not drafted at the offer; its row waits under Approve */
     const voided = async (tamper, tot) => {

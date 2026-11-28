@@ -502,6 +502,14 @@ export function bandFor(book, product, qty) {
   } catch (e) { return null; }
 }
 
+/* 29 Nov 2026 (Fable's review): the least a customer's own card may be at a size, the lower of the Floor and the band's -100% post: on salt's
+   three curves a deep discount sits under the Floor, while under about 5 units the low curve sits over it and a partner's card is the Floor */
+export function leastFor(book, product, qty) {
+  const fl = floorFor(book, product, qty), b = bandFor(book, product, qty);
+  if (!fl) return null;
+  return b && isNum(b.low) ? Math.min(b.low, fl.floor) : fl.floor;
+}
+
 /* ---- what a party pays: flag 2 below and the card's "usual" read this one copy (S11 11.1) ---- */
 /* Only rows that actually MOVED count as history. A pending row is an intention: nothing was
    paid and nothing went out, so it is not evidence of what a party pays. This matters here

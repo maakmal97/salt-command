@@ -52,5 +52,11 @@
     "file": "src/drafter.js",
     "find": "isNum(w.low) ? { low: +w.low.toFixed(2) } : {}",
     "replace": "{}"
+  },
+  {
+    "name": "the least is the low curve alone, over a partner's Floor under 5 units (Fable 3)",
+    "file": "src/drafter.js",
+    "find": "return b && isNum(b.low) ? Math.min(b.low, fl.floor) : fl.floor;",
+    "replace": "return b && isNum(b.low) ? b.low : fl.floor;"
   }
 ]

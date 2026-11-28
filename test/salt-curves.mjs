@@ -79,6 +79,8 @@ export async function run({ ok }) {
   /* 7. THE DRAFTER'S BAND READER CARRIES THE -100% POST */
   const book = { pricing: { byProduct: { salt: { floors: {}, inputs: { cost: costIn(59.2, 0.2094), policy: P } } } } };
   const b125 = DR.bandFor(book, "salt", 12.5), f = DR.floorFor(book, "salt", 12.5);
+  const least = [0.5, 1, 2, 12.5].map((q) => DR.leastFor(book, "salt", q));
+  ok(JSON.stringify(least) === "[40,75,145,750]", "the least a customer's own card may be is the lower of the Floor and the -100% post: the Floor under about 5 units (a partner's card), the low curve at 12.5: " + JSON.stringify(least));
   ok(b125 && b125.low === 750 && b125.ceiling === 1250 && f && f.floor === 895,
     "the drafter's band at 12.5 carries the -100% post (RM 750) beside the Ceiling (RM 1,250), under the Floor of RM 895: " + J([b125, f && f.floor]));
 }
