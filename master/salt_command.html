@@ -11137,6 +11137,7 @@ const PROD_OPENING={
 };
 /* v512, 07 Sep 2026: moved to 06:21:06.691Z past a second entry of the CR3-DAM sale already folded at v510, so the phone stops showing it as provisional; no row folded. */
 const QUEUE_COMMITTED="2026-11-28T18:06:21.603Z";
+/* 28 Nov 2026, his word: SA5-BTR's salt quote is three tiers, 12.5 unit for RM700, 25 for RM1350 and 50 for RM2600 (RM56, RM54 and RM52 a unit). The Ceiling's typed supplier price (TIER_RULE.salt.band, 12.5 for RM700) is unchanged. */
 /* v793, 23 Sep 2026: his quotes as relayed with the pricing_v2 workbook. Salt SA5-BTR is multiples of 12.5 unit at RM700 each, RM56 a unit flat and held as the one 12.5 unit tier bought in whole lots, replacing the 6.25 to 100 unit taper of 20 Aug. Oil SP7-PUD names 10@100 and 50@380 alone; 15, 20 and 30 are dropped. Candy SM4-KEP 10@55, 20@47, 30@38, 50@30 a unit. Rice SM4-KEP 100@320. */
 /* v776, 22 Sep 2026: QUOTES IS THE BOOK'S OWN MAP, AND supplierQuote AND oilQuote ARE GONE. The two live quotes sat under two top-level keys NAMED AFTER THEIR PRODUCTS, the one per-product thing in this book that was not a map, and the desk's QUOTES was an accessor over them, {salt:()=>supplierQuote, oil:()=>oilQuote}. A third product therefore needed a third key, a third global and an edit in three files, and tools/foldcall.mjs read the pair as a literal two-entry object, so an unregistered product yielded null and its purchase folded with no quote in the dossier while nothing errored. v228's own comment beside the supply panel already stated the shape it wanted, one panel driven by QUOTES so a third product needs an entry there and nothing here, and the panel has told him to add one to QUOTES ever since; this is that, finished. quoteFor reads the map directly, the accessor is retired, and QUOTES leaves NOT_LEDGER for LEDGER because it is a record now and not a lookup. oilQuote's own product field goes with it: the key is the product, and nothing ever read the field. */
 /* v505, 07 Sep 2026: the 25 unit tier is RM 1,200 on his word; the other four tiers stand as quoted on 20 Aug. */
@@ -11202,13 +11203,23 @@ const QUOTES={
   },
   "salt": {
     "kind": "live quote",
-    "quotedOn": "2026-09-23",
+    "quotedOn": "2026-11-28",
     "supplier": "SA5-BTR",
     "tiers": [
       {
-        "note": "RM56/unit. His word of 23 Sep 2026: multiples of 12.5 unit at RM700 each, so one tier bought in whole lots.",
+        "note": "RM56/unit. His word of 28 Nov 2026.",
         "qty": 12.5,
         "total": 700
+      },
+      {
+        "note": "RM54/unit. His word of 28 Nov 2026; the 25 Nov lot p065 came in at this total.",
+        "qty": 25,
+        "total": 1350
+      },
+      {
+        "note": "RM52/unit. His word of 28 Nov 2026.",
+        "qty": 50,
+        "total": 2600
       }
     ]
   }
