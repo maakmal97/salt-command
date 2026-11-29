@@ -80,6 +80,8 @@ function pushStub() {
     hits.push(hit);
     const m = mode[u] || 201;
     if (m === "hold" || m === "never") {
+      /* a send whose deadline passed while it was sealed fails at once, as fetch does (29 Nov 2026): held, it hung past every bound (I2, I7) */
+      if (hit.signal && hit.signal.aborted) { hit.open = false; hit.aborted = true; return Promise.reject(new Error("aborted")); }
       return new Promise((resolve, reject) => {
         const go = () => { hit.open = false; resolve(new Response("", { status: 201 })); };
         if (m === "hold") { held.push(go); if (onHold) onHold(); }
@@ -92,6 +94,9 @@ function pushStub() {
   return () => { globalThis.fetch = base; };
 }
 const release = () => { while (held.length) held.shift()(); };
+/* a bounded poll on state (29 Nov 2026): its cap is a hang guard, never a budget. It replaced 200 zero-delay timer turns, about 3 s on Windows
+   but a fifth of that where timers tick at 1 ms, so a loaded machine's sealing outran it (I1 and I6 red, I6 in split runs) */
+const until = async (pred, cap) => { const end = Date.now() + cap; while (!pred() && Date.now() < end) await sleep(10); return pred(); };
 
 async function vapid() {
   const vp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
@@ -122,18 +127,20 @@ async function pushSide(ok, PU) {
   const eps = ["https://push.example/i1-a", "https://push.example/i1-b", "https://push.example/i1-c"];
   for (const ep of eps) { await subscribe(store, P, PU.endpointId, ep, await phone()); mode[ep] = "hold"; }
   const h0 = hits.length;
-  const w = PU.wakeOwner(env, { k: "order" });
-  for (let i = 0; i < 200 && hits.length - h0 < 3; i++) await tick();
+  let woke = false;
+  const w = PU.wakeOwner(env, { k: "order" }).finally(() => { woke = true; });
+  await until(() => hits.length - h0 >= 3 || woke, 10000);
   const openAtOnce = hits.slice(h0).filter((h) => h.open).length;
   /* released again and again, bounded, so sends made one after another (the mutation) still end */
   const r = await Promise.race([w, (async () => { for (let i = 0; i < 100; i++) { release(); await sleep(10); } return "hung"; })()]);
   ok(openAtOnce === 3 && r.sent === 3, "I1: Salt Admin's wake sends to every device at once: three subscriptions all being sent to before any answers: " + J({ openAtOnce, r }));
 
   mode[eps[0]] = "never"; mode[eps[1]] = 201; mode[eps[2]] = 201;
-  const h1 = hits.length, t0 = Date.now();
-  const r2 = await Promise.race([PU.wakeOwner(env, { k: "order" }, { deadlineMs: 60 }), sleep(1500).then(() => "unbounded")]);
-  const aborted = hits.slice(h1).filter((h) => h.u === eps[0]).every((h) => h.aborted === true);
-  ok(r2 !== "unbounded" && r2.sent === 2 && r2.failed === 1 && aborted && Date.now() - t0 < 1500,
+  /* the wake is timed by its own deadline alone; the race is a hang guard, so sealing slowed by load is never counted against it */
+  const h1 = hits.length;
+  const r2 = await Promise.race([PU.wakeOwner(env, { k: "order" }, { deadlineMs: 60 }), sleep(10000).then(() => "unbounded")]);
+  const toNever = hits.slice(h1).filter((h) => h.u === eps[0]), aborted = toNever.length === 1 && toNever[0].aborted === true;
+  ok(r2 !== "unbounded" && r2.sent === 2 && r2.failed === 1 && aborted,
     "I2: a bounded wake aborts a send still open at its deadline and counts it failed, the others sent: " + J({ r2, aborted }));
   for (const ep of eps) delete mode[ep];
 }
@@ -192,13 +199,13 @@ async function counterSide(ok, O, OB, PU) {
   onHold = () => { if (!duringP && held.length >= 2) duringP = last(); };
   const p3 = place(U[2]);
   await p3;
-  for (let i = 0; i < 200 && !duringP; i++) await tick();
+  await until(() => duringP || !busy(), 10000);
   onHold = null;
-  const during = duringP ? await duringP : {};
+  const heard = !!duringP, during = duringP ? await duringP : {};
   release(); await settle();
   const after = await last();
   ok(during.pending === true && after.pending === undefined && after.rung.last === after.last,
-    "I6: while a ring is on its way the book answers pending, and not once it has ended: " + J({ during: during.pending, after: after.pending }));
+    "I6: while a ring is on its way the book answers pending, and not once it has ended: " + J({ heard, during: during.pending, after: after.pending }));
 
   /* I7 */
   mode[EA] = "never"; mode[EB] = 201;

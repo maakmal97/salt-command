@@ -208,7 +208,11 @@ Each of these stayed green, or read clean, through a real fault.
   all), a child process, a socket, the real Worker's round trip. `pageWork` counts a stub's
   `json()` too, since a stub may do its key work there, but never a timer: a step the page defers
   by `setTimeout` needs its own sign.
-  A poll's cap is a hang guard, not a budget: 5 s held at six and a half times the load. The suite
+  A poll's cap is a hang guard, not a budget: 5 s held at six and a half times the load. Cap it in wall time, never in timer turns:
+  200 zero-delay turns are about 3 s on Windows (15.6 ms timers) and a fifth of that where timers tick at 1 ms, so sealing slowed by
+  load outran them (29 Nov 2026, `test/instant.mjs` I1 and I6, reproduced with a preload running zero-delay timers on `setImmediate`).
+  A fetch stub must fail at once on a signal already aborted, as fetch does; one that only listened for a later abort hung past every
+  bound (I2, I7). The suite
   counts its fixed pauses and the count may only fall ("The suite waits for what it checks"). Prove
   it under load, never committed: CPU burners at below-normal priority, so a peer's run keeps
   precedence, and a preload delaying every `deriveKey` and `deriveBits`
