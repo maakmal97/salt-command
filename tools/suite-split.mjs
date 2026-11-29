@@ -21,11 +21,26 @@
  * It is `npm test` (his instruction of 24 Sep 2026), here and in CI. No machine runs more shards than its cores less one
  * (never fewer than two): a hosted runner's memory comes with its cores, and each shard may take a 4 GB heap.
  *
- * THE WHOLE MACHINE (16 Nov 2026, his instruction, reversing the memory fit of 09 Oct 2026). Unasked a machine runs its
- * cores less one, never fewer than two: the laptop fifteen. Measured on its 16 cores and 31.5 GB, 13 GB free at the start:
- * 4 shards 8.6 min, 8 7.1, 12 6.9, 15 6.5; from 8 shards free memory reached nought and Windows paged, still faster. Run one
- * suite at a time: two side by side page each other. --jobs still asks for any count. The 4 GB heap cap stays: it is a
- * ceiling, not what a shard uses.
+ * THE WHOLE MACHINE (16 Nov 2026, his instruction, reversing the memory fit of 09 Oct 2026; reversed in its turn on 30 Nov
+ * 2026, below). Unasked a machine ran its cores less one, never fewer than two: the laptop fifteen. Measured on its 16 cores
+ * and 31.5 GB, 13 GB free at the start: 4 shards 8.6 min, 8 7.1, 12 6.9, 15 6.5; from 8 shards free memory reached nought and
+ * Windows paged, still faster, and two suites side by side paged each other. The 4 GB heap cap stays: it is a ceiling, not
+ * what a shard uses.
+ *
+ * THE SLICE (30 Nov 2026, his instruction, reversing the whole machine of 16 Nov 2026). A heavy process takes a slice of the
+ * laptop, never the whole of it, and none waits for another: at most four workers a job (SLICE) and about 7 GB a job
+ * (SLICE_GB). A suite shard takes about 3.4 GB at its peak (SHARD_GB, 3.5), so the suite's slice is TWO shards, and one
+ * when free memory is short (what is free less the 4 GB kept back for his own apps, at 3.5 GB a shard, never under one).
+ * A run lowers itself to below-normal priority before it starts anything, which its shards inherit: so several runs go
+ * side by side, each in its own checkout, and his own apps stay ahead. Measured on this laptop that day: two shards 12.9
+ * min, free memory 20 GB down to 13.9; four shards 9.3 min, 20.3 GB down to 6.6. That is why not four: about five shards
+ * fit in memory at once, so two suites of two go side by side and one of four leaves no room for a second. The whole
+ * machine gives about five cores' worth of work (power and heat), and four workers already give half of it; his own app's
+ * thread keeps 89% of its speed beside two workers and 74% beside four, and beside sixteen 52% when they are below normal
+ * against 26% when they are not; fifteen
+ * shards took all the free memory. --jobs N still asks for more, to the cores less one and never cut by memory, only on
+ * his word for that run. Under CI (the CI variable set) the priority is left alone and the count is asked, so a runner
+ * behaves as it did.
  * `npm run test:serial` is the one-process road.
  *
  * ONE PART A RUNNER IN CI (05 Oct 2026, his instruction). Once the repo went private on 01 Oct its runners had two cores, so
@@ -33,8 +48,8 @@
  * runners, each with --part i/3: the build phase, then shard i of the same three-way packing, in one process. A part packs
  * by the committed costs alone, never a machine's own times, so all three cut the suite alike and the parts cover it once.
  *
- *   node tools/suite-split.mjs                 the cores less one, never fewer than two
- *   node tools/suite-split.mjs --jobs 12
+ *   node tools/suite-split.mjs                 the slice: two shards, one when free memory is short, below normal
+ *   node tools/suite-split.mjs --jobs 12       asked, to the cores less one: more than the slice only on his word for that run
  *   node tools/suite-split.mjs --part 2/3      the build phase and the second of three shards (CI, one runner a part)
  *   node tools/suite-split.mjs --write-costs   test/suite-costs.json from this machine's last run; runs nothing
  */
@@ -42,7 +57,7 @@ import { readFileSync, writeFileSync, rmSync, readdirSync, statSync } from "node
 import { spawn } from "node:child_process";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { cpus, totalmem, freemem } from "node:os";
+import { cpus, totalmem, freemem, setPriority, constants } from "node:os";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VERIFY = join(REPO, "test", "verify.mjs"), TIMES = join(REPO, "test", ".suite-times.json");
@@ -173,15 +188,33 @@ export function runShard(suite, name, blocks, line = () => {}, env = {}, root = 
   });
 }
 
-/* shards: --jobs, else the whole machine, the cores less one, never fewer than two (16 Nov 2026, his word: "the fastest, the
-   laptop using all of its resources"; measured here: 4 shards 8.6 min, 8 7.1, 12 6.9, 15 6.5, memory reaching nought from 8).
-   This reverses the memory fit of 09 Oct 2026, so run ONE suite at a time; a second beside it pages. asked, never more than
-   the cores less one, never fewer than one. SHARD_GB stays for section.mjs's mutation lanes. */
-export const SHARD_GB = 1.8, GB = 1024 ** 3;
-export function jobsFor(argv, cores) {
-  const ji = argv.indexOf("--jobs");
-  if (ji < 0) return Math.max(2, cores - 1);
-  return Math.max(1, Math.min(+argv[ji + 1], Math.max(2, cores - 1)));
+/* shards. Asked (--jobs N): N, never more than the cores less one (two at least), never fewer than one and never cut by
+   memory: more than the slice is his word for that run, and CI asks. Unasked: THE SLICE (30 Nov 2026, his word, reversing
+   the whole machine of 16 Nov 2026, when the laptop ran fifteen: 4 shards 8.6 min, 8 7.1, 12 6.9, 15 6.5, memory reaching
+   nought from 8): at most SLICE workers and SLICE_GB a job, which is two shards at SHARD_GB each, never more than the cores
+   less one, and no more than free memory holds once RESERVE_GB is kept back for his own apps, never under one.
+   SHARD_GB: a suite shard at its peak, 3.4 GB measured on four shards and about 3 on two (30 Nov 2026). LANE_GB: one
+   lane's run of one section in section.mjs, the old 1.8, unmeasured since. */
+export const SHARD_GB = 3.5, LANE_GB = 1.8, GB = 1024 ** 3;
+export const SLICE = 4, SLICE_GB = 7, RESERVE_GB = 4;
+export function jobsFor(argv, cores, free = Infinity) {
+  const ji = argv.indexOf("--jobs"), top = Math.max(2, cores - 1);
+  if (ji >= 0) return Math.max(1, Math.min(+argv[ji + 1], top));
+  return Math.max(1, Math.min(SLICE, Math.floor(SLICE_GB / SHARD_GB), top, Math.floor((free / GB - RESERVE_GB) / SHARD_GB)));
+}
+
+/* this process at below-normal priority, before it starts anything: a Windows child starts in its parent's below-normal
+   class (elsewhere the nice value passes down), so the shards follow and his own apps stay ahead of them. Left alone under
+   CI, where a runner serves nothing else. False when it did nothing, or the system refused. */
+export function belowNormal(env = process.env, set = setPriority) {
+  if (env.CI) return false;
+  try { set(constants.priority.PRIORITY_BELOW_NORMAL); return true; } catch (e) { return false; }
+}
+
+/* how a run opens: its shard count and its first line, from the machine as it stands */
+export function opening(argv, low, m = { cores: cpus().length, total: totalmem(), free: freemem() }) {
+  const jobs = jobsFor(argv, m.cores, m.free), gb = (b) => (b / GB).toFixed(1);
+  return { jobs, line: `${m.cores} cores, ${gb(m.total)} GB, ${gb(m.free)} GB free: ${jobs} shard${jobs === 1 ? "" : "s"}` + (low ? ", below normal" : "") };
 }
 
 /* --part i/n: the build phase, then the i-th of n shards in one process; null when absent, { bad } when malformed */
@@ -210,6 +243,7 @@ export function costsFrom(blocks, times) {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
+  const low = belowNormal();   /* first, before anything is started: every shard inherits it */
   const { text, past, costs } = inputs();
 
   if (process.argv.includes("--write-costs")) {
@@ -223,12 +257,14 @@ if (isMain) {
   }
 
   const tier = tierFor(process.argv.slice(2));
-  if (tier && tier.bad !== undefined) { console.log(`  FAIL  --tier takes full|${Object.keys(TIERS).join("|")}: ${tier.bad}`); process.exit(1); }
   const part = partFor(process.argv.slice(2));
   if (part && part.bad !== undefined) { console.log(`  FAIL  --part takes i/n, 1 <= i <= n <= 10: ${part.bad}`); process.exit(1); }
-  /* a part packs by the committed costs alone, so every runner cuts the suite the same way */
-  const JOBS = part ? part.n : jobsFor(process.argv.slice(2), cpus().length);
-  if (!part) console.log(`${cpus().length} cores, ${(totalmem() / GB).toFixed(1)} GB, ${(freemem() / GB).toFixed(1)} GB free: ${JOBS} shards`);
+  /* a part packs by the committed costs alone, so every runner cuts the suite the same way; any other run opens by saying
+     what it takes of the machine, before a --tier it cannot read is refused (the suite reads that line off such a run) */
+  const open = part ? null : opening(process.argv.slice(2), low);
+  const JOBS = part ? part.n : open.jobs;
+  if (open) console.log(open.line);
+  if (tier && tier.bad !== undefined) { console.log(`  FAIL  --tier takes full|${Object.keys(TIERS).join("|")}: ${tier.bad}`); process.exit(1); }
   const p = plan(text, { jobs: JOBS, past: part ? {} : past, costs, tier });
   if (!p) { console.log("  FAIL  cannot find the sections or the footer in test/verify.mjs"); process.exit(1); }
   const { prelude, footer, blocks, serial, cost } = p;

@@ -10,19 +10,24 @@
  *   node tools/section.mjs "<prefix>" --master <file>           against that master, through SALT_MASTER (openMaster reads it)
  *   node tools/section.mjs "<prefix>" --book <sha>              against the master at <sha>, when only a fold's edits differ
  *   node tools/section.mjs "<prefix>" --mutations <file.json>   unmutated, then under each of [{name, file?, find, replace}]
- *   ... --mutations <file.json> --jobs <n>                     at most n checkout mutations at once
+ *   ... --mutations <file.json> --jobs <n>                     n runs at once, not the slice of four: more only on his word
+ *
+ * THE SLICE (30 Nov 2026, his instruction, as in tools/suite-split.mjs). This tool lowers itself to below-normal priority
+ * before it starts anything, which every run it starts inherits, and unasked it runs at most four at once (SLICE), master
+ * copies and checkout lanes alike: a slice of the laptop, never the whole of it, so it goes beside a suite or another proof
+ * and his own apps stay ahead. Until then it took the cores less one, and the cores less two for lanes.
  *
  * A MUTATION is an exact-string pair: its needle occurs exactly once and the text changes, or nothing runs. With no file, or
- * the master's path, it goes to a copy of the master run through SALT_MASTER, so those run side by side, the cores less one
+ * the master's path, it goes to a copy of the master run through SALT_MASTER, so those run side by side, four at once
  * (one at a time for a section suite-split would never run twice at once). Any other file is a CHECKOUT MUTATION, and this
  * checkout is never edited (19 Oct 2026, his question why they ran one at a time): each lane copies the checkout into the
  * temp folder once (everything but .git, .claude, node_modules and shard files; node_modules a junction, .git a file naming
  * this checkout's git folder), runs the section unmutated there first and refuses unless it is green (a copy taken while a
  * live run rewrote a file would otherwise read as red), then runs its share one after another, each edit put back byte for
- * byte before the next. Lanes: the cores less two, three quarters of the free memory at 1.8 GB a run, --jobs and the
- * mutations, the least of them. So a killed run leaves nothing in the checkout, and none waits on a run live here. The
- * verdicts print in the file's order. The .git file makes a lane a working tree of this checkout's git folder: a section
- * may read git (check-ignore, ls-files), never write it.
+ * byte before the next. Lanes: the slice of four (or --jobs), the cores less two, three quarters of the free memory at
+ * 1.8 GB a run and the mutations, the least of them. So a killed run leaves nothing in the checkout, and none waits on a
+ * run live here. The verdicts print in the file's order. The .git file makes a lane a working tree of this checkout's git
+ * folder: a section may read git (check-ignore, ls-files), never write it.
  * Exit 1 when the unmutated run is not green, or a mutation proved nothing: every check stayed green (nobody noticed it), or
  * the run crashed before any check failed, which is the runner's word and not a check's.
  */
@@ -32,7 +37,7 @@ import { spawnSync } from "node:child_process";
 import { join, resolve, relative, dirname, isAbsolute, sep } from "node:path";
 import { tmpdir, cpus, freemem } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { inputs, readSuite, unitsOf, runShard, shardFile, SHARD_GB, GB } from "./suite-split.mjs";
+import { inputs, readSuite, unitsOf, runShard, shardFile, belowNormal, LANE_GB, GB, SLICE } from "./suite-split.mjs";
 import { locate } from "./booksync.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -73,10 +78,11 @@ export function verdict(base, runs) {
   return { base: b, states, exit: b === "green" && states.every((s) => s === "red") ? 0 : 1 };
 }
 
-/* runs of one section at once: the cores less one, or one for a section suite-split would never run beside itself */
-export function widthFor(block, cores) {
+/* runs of one section at once: the slice of four, or what --jobs asks on his word, never more than the cores less one; and
+   one for a section suite-split would never run beside itself */
+export function widthFor(block, cores, jobs = 0) {
   const u = unitsOf([block, { ...block }]);
-  return !u.serial.length && u.units.length === 2 ? Math.max(1, cores - 1) : 1;
+  return !u.serial.length && u.units.length === 2 ? Math.max(1, Math.min(jobs > 0 ? jobs : SLICE, cores - 1)) : 1;
 }
 
 /* a checkout file under one edit for the length of fn, then put back byte for byte, also when fn throws or the process exits */
@@ -142,10 +148,11 @@ export function pool(jobs, width, setup = () => null) {
   return out.map((o) => o.p);
 }
 
-/* lanes for checkout mutations: the cores less two, the runs three quarters of the free memory holds, --jobs and the mutations,
+/* lanes for checkout mutations: the slice of four, or what --jobs asks on his word, the cores less two, the runs three
+   quarters of the free memory holds at LANE_GB each (one section's run, 1.8 GB, not a suite shard's 3.5) and the mutations,
    the least, never under one */
 export function lanesFor(jobs, cores, free, count) {
-  return Math.max(1, Math.min(cores - 2, Math.floor(free * 0.75 / (SHARD_GB * GB)), jobs > 0 ? jobs : Infinity, count));
+  return Math.max(1, Math.min(jobs > 0 ? jobs : SLICE, cores - 2, Math.floor(free * 0.75 / (LANE_GB * GB)), count));
 }
 
 /* THIS CHECKOUT COPIED for one lane's checkout mutations: every entry but .git, .claude, node_modules and the shard files of
@@ -182,6 +189,7 @@ export function copyCheckout(from, to, gitDir, mutDirs = new Set()) {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
+  const low = belowNormal();   /* first, before anything is started: every run this starts inherits it */
   const stop = (why, code = 1) => { console.log(why); process.exit(code); };
   const opt = {}, rest = [], argv = process.argv.slice(2);
   for (let i = 0; i < argv.length; i++) {
@@ -189,7 +197,8 @@ if (isMain) {
     else rest.push(argv[i]);
   }
   if (rest.length !== 1 || Object.values(opt).some((v) => !v) || (opt.master && opt.book) || (opt.jobs && !(Number.isInteger(+opt.jobs) && +opt.jobs >= 1)))
-    stop('usage: node tools/section.mjs "<title prefix>" [--master <file> | --book <sha>] [--mutations <file.json> [--jobs <n>]]', 2);
+    stop('usage: node tools/section.mjs "<title prefix>" [--master <file> | --book <sha>] [--mutations <file.json> [--jobs <n>]]\n'
+      + "  --jobs <n>: n runs at once in place of the slice of four; more than four only on his word for that run", 2);
 
   const suite = readSuite(inputs({ own: false }).text);
   if (!suite) stop("refused: cannot find the sections or the footer in test/verify.mjs");
@@ -251,7 +260,7 @@ if (isMain) {
     const copy = join(tmp, `m${i}.html`);
     writeFileSync(copy, mutate(readFileSync(m.path, "utf8"), m));
     return run({ SALT_MASTER: copy });
-  })], widthFor(block, cpus().length)));
+  })], widthFor(block, cpus().length, +opt.jobs || 0)));
 
   const tally = (r) => (r.res ? `${r.res.pass} passed, ${r.res.fail} failed` : `no totals, exit ${r.code}`) + `, ${r.s.toFixed(1)} s`;
   console.log(block.title);
@@ -273,7 +282,7 @@ if (isMain) {
     const git = spawnSync("git", ["rev-parse", "--absolute-git-dir"], { cwd: REPO, encoding: "utf8" });
     const gitDir = git.status === 0 ? git.stdout.trim() : null, frozenBook = join(REPO, "test", "fixtures", "book-frozen.json");
     process.setMaxListeners(process.getMaxListeners() + lanes);   /* each lane's withEdit holds an exit listener while its run is out */
-    console.log(`checkout mutations, ${lanes} at a time, each lane on its own copy of this checkout in ${tmp}, green there unmutated first`);
+    console.log(`checkout mutations, ${lanes} at a time${low ? ", below normal" : ""}, each lane on its own copy of this checkout in ${tmp}, green there unmutated first`);
     const envIn = (root) => ({ ...envFor(master), ...(process.env.SALT_BOOK === frozenBook ? { SALT_BOOK: join(root, rel(frozenBook)) } : {}) });
     const done = pool(inCheckout.map((m) => (root) => {
       const file = join(root, rel(m.path));
