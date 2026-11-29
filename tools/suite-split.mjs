@@ -28,14 +28,18 @@
  * what a shard uses.
  *
  * THE SLICE (30 Nov 2026, his instruction, reversing the whole machine of 16 Nov 2026). A heavy process takes a slice of the
- * laptop, never the whole of it, and none waits for another. Unasked a run takes at most four shards (SLICE), fewer when
- * free memory is short (what is free less the 4 GB kept back for his own apps, at 1.8 GB a shard, never under one), and
- * lowers itself to below-normal priority before it starts anything, which its shards inherit: so several runs go side by
- * side, each in its own checkout, and his own apps stay ahead. Measured on this laptop that day: the whole machine gives
- * about five cores' worth of work (power and heat), and four workers already give half of it; his own app's thread keeps 61%
- * of its speed beside twelve below-normal workers, against 16% beside twelve at normal priority; fifteen shards took all the
- * free memory. --jobs N still asks for more, to the cores less one and never cut by memory, only on his word for that run.
- * Under CI (the CI variable set) the priority is left alone and the count is asked, so a runner behaves as it did.
+ * laptop, never the whole of it, and none waits for another: at most four workers a job (SLICE) and about 7 GB a job
+ * (SLICE_GB). A suite shard takes about 3.4 GB at its peak (SHARD_GB, 3.5), so the suite's slice is TWO shards, and one
+ * when free memory is short (what is free less the 4 GB kept back for his own apps, at 3.5 GB a shard, never under one).
+ * A run lowers itself to below-normal priority before it starts anything, which its shards inherit: so several runs go
+ * side by side, each in its own checkout, and his own apps stay ahead. Measured on this laptop that day: two shards 12.9
+ * min, free memory 20 GB down to 13.9; four shards 9.3 min, 20.3 GB down to 6.6. That is why not four: about five shards
+ * fit in memory at once, so two suites of two go side by side and one of four leaves no room for a second. The whole
+ * machine gives about five cores' worth of work (power and heat), and four workers already give half of it; his own app's
+ * thread keeps 61% of its speed beside twelve below-normal workers, against 16% beside twelve at normal priority; fifteen
+ * shards took all the free memory. --jobs N still asks for more, to the cores less one and never cut by memory, only on
+ * his word for that run. Under CI (the CI variable set) the priority is left alone and the count is asked, so a runner
+ * behaves as it did.
  * `npm run test:serial` is the one-process road.
  *
  * ONE PART A RUNNER IN CI (05 Oct 2026, his instruction). Once the repo went private on 01 Oct its runners had two cores, so
@@ -43,7 +47,7 @@
  * runners, each with --part i/3: the build phase, then shard i of the same three-way packing, in one process. A part packs
  * by the committed costs alone, never a machine's own times, so all three cut the suite alike and the parts cover it once.
  *
- *   node tools/suite-split.mjs                 the slice: four shards, fewer when free memory is short, below normal
+ *   node tools/suite-split.mjs                 the slice: two shards, one when free memory is short, below normal
  *   node tools/suite-split.mjs --jobs 12       asked, to the cores less one: more than the slice only on his word for that run
  *   node tools/suite-split.mjs --part 2/3      the build phase and the second of three shards (CI, one runner a part)
  *   node tools/suite-split.mjs --write-costs   test/suite-costs.json from this machine's last run; runs nothing
@@ -186,14 +190,16 @@ export function runShard(suite, name, blocks, line = () => {}, env = {}, root = 
 /* shards. Asked (--jobs N): N, never more than the cores less one (two at least), never fewer than one and never cut by
    memory: more than the slice is his word for that run, and CI asks. Unasked: THE SLICE (30 Nov 2026, his word, reversing
    the whole machine of 16 Nov 2026, when the laptop ran fifteen: 4 shards 8.6 min, 8 7.1, 12 6.9, 15 6.5, memory reaching
-   nought from 8): at most SLICE, never more than the cores less one, and no more than free memory holds at SHARD_GB a shard
-   once RESERVE_GB is kept back for his own apps, never under one. SHARD_GB is section.mjs's measure for its lanes too. */
-export const SHARD_GB = 1.8, LANE_GB = 1.8, GB = 1024 ** 3;   /* LANE_GB: one run of one section on a lane of section.mjs */
-export const SLICE = 4, RESERVE_GB = 4;
+   nought from 8): at most SLICE workers and SLICE_GB a job, which is two shards at SHARD_GB each, never more than the cores
+   less one, and no more than free memory holds once RESERVE_GB is kept back for his own apps, never under one.
+   SHARD_GB: a suite shard at its peak, 3.4 GB measured on four shards and about 3 on two (30 Nov 2026). LANE_GB: one
+   lane's run of one section in section.mjs, the old 1.8, unmeasured since. */
+export const SHARD_GB = 3.5, LANE_GB = 1.8, GB = 1024 ** 3;
+export const SLICE = 4, SLICE_GB = 7, RESERVE_GB = 4;
 export function jobsFor(argv, cores, free = Infinity) {
   const ji = argv.indexOf("--jobs"), top = Math.max(2, cores - 1);
   if (ji >= 0) return Math.max(1, Math.min(+argv[ji + 1], top));
-  return Math.max(1, Math.min(SLICE, top, Math.floor((free / GB - RESERVE_GB) / SHARD_GB)));
+  return Math.max(1, Math.min(SLICE, Math.floor(SLICE_GB / SHARD_GB), top, Math.floor((free / GB - RESERVE_GB) / SHARD_GB)));
 }
 
 /* this process at below-normal priority, before it starts anything: a Windows child starts in its parent's below-normal
@@ -207,7 +213,7 @@ export function belowNormal(env = process.env, set = setPriority) {
 /* how a run opens: its shard count and its first line, from the machine as it stands */
 export function opening(argv, low, m = { cores: cpus().length, total: totalmem(), free: freemem() }) {
   const jobs = jobsFor(argv, m.cores, m.free), gb = (b) => (b / GB).toFixed(1);
-  return { jobs, line: `${m.cores} cores, ${gb(m.total)} GB, ${gb(m.free)} GB free: ${jobs} shards` + (low ? ", below normal" : "") };
+  return { jobs, line: `${m.cores} cores, ${gb(m.total)} GB, ${gb(m.free)} GB free: ${jobs} shard${jobs === 1 ? "" : "s"}` + (low ? ", below normal" : "") };
 }
 
 /* --part i/n: the build phase, then the i-th of n shards in one process; null when absent, { bad } when malformed */

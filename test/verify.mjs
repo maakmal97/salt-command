@@ -11499,17 +11499,19 @@ await (async () => {
   ok(JSON.stringify(w) === JSON.stringify({ a: 10, fresh: 1230 }), "--write-costs keeps only the sections verify.mjs has, in its order, in whole tens of milliseconds: " + JSON.stringify(w));
 
   /* the shard count: three asked, three on four cores and two on two; unasked, the slice (30 Nov 2026, his word, reversing the
-     whole machine of 16 Nov): four at most, so the laptop four and a 24-core machine four, a 4-core runner three, a 2-core
-     one two, and fewer when free memory is short, 4 GB kept back and 1.8 GB a shard: two on 9 GB free, one on 2 GB. An asked
-     count is never cut by memory: more than the slice is his word for that run, and CI asks. This check and the three after
-     it are each proved red by their own mutations (test/heavy-slice.mutations.json) */
+     whole machine of 16 Nov): four workers and about 7 GB a job, and a suite shard takes 3.5 GB, so TWO shards on the laptop,
+     a 24-core machine, a 4-core runner and a 2-core one alike, two still when memory would hold four (20 GB free), and one
+     when free memory is short, 4 GB kept back: two on 11.5 GB free, one on 9 GB and on 2 GB. An asked count is never cut by
+     memory: more than the slice is his word for that run, and CI asks. This check and the three after it are each proved
+     red by their own mutations (test/heavy-slice.mutations.json) */
   const G = 1024 ** 3;
   const got = { four: S.jobsFor(["--jobs", "3"], 4), two: S.jobsFor(["--jobs", "3"], 2), laptop12: S.jobsFor(["--jobs", "12"], 16),
     ci: S.jobsFor(["--jobs", "2"], 4), laptop: S.jobsFor([], 16), big: S.jobsFor([], 24), runner: S.jobsFor([], 4), small: S.jobsFor([], 2),
-    roomy: S.jobsFor([], 16, 20 * G), tight: S.jobsFor([], 16, 9 * G), none: S.jobsFor([], 16, 2 * G), askedTight: S.jobsFor(["--jobs", "12"], 16, 2 * G) };
-  ok(JSON.stringify(got) === JSON.stringify({ four: 3, two: 2, laptop12: 12, ci: 2, laptop: 4, big: 4, runner: 3, small: 2, roomy: 4, tight: 2, none: 1, askedTight: 12 }),
-    "asked counts hold to the cores and are never cut by memory; unasked, the slice: four on the laptop and on a big machine, a runner three, a small one two, "
-    + "two when 9 GB is free and one when 2 GB is: " + JSON.stringify(got));
+    roomy: S.jobsFor([], 16, 20 * G), fits: S.jobsFor([], 16, 11.5 * G), tight: S.jobsFor([], 16, 9 * G), none: S.jobsFor([], 16, 2 * G),
+    askedTight: S.jobsFor(["--jobs", "12"], 16, 2 * G) };
+  ok(JSON.stringify(got) === JSON.stringify({ four: 3, two: 2, laptop12: 12, ci: 2, laptop: 2, big: 2, runner: 2, small: 2, roomy: 2, fits: 2, tight: 1, none: 1, askedTight: 12 }),
+    "asked counts hold to the cores and are never cut by memory; unasked, the slice of 7 GB a job at 3.5 GB a shard: two shards on the laptop, a big machine, a runner "
+    + "and a small one, two still with 20 GB or 11.5 GB free, and one when 9 GB or 2 GB is: " + JSON.stringify(got));
 
   /* below normal, with the setter handed in so the check moves no priority: one call with the system's below-normal value, none
      at all under CI, and a system that refuses is answered false, never thrown */
@@ -11522,11 +11524,11 @@ await (async () => {
   /* how a run opens: the count fitted to the memory free on the machine it is handed, and said in its first line with the priority */
   const mach = (free) => ({ cores: 16, total: 31.5 * G, free: free * G });
   const op = [S.opening([], true, mach(9)), S.opening(["--jobs", "12"], false, mach(2))];
-  ok(op[0].jobs === 2 && op[0].line === "16 cores, 31.5 GB, 9.0 GB free: 2 shards, below normal" && op[1].jobs === 12 && op[1].line === "16 cores, 31.5 GB, 2.0 GB free: 12 shards",
+  ok(op[0].jobs === 1 && op[0].line === "16 cores, 31.5 GB, 9.0 GB free: 1 shard, below normal" && op[1].jobs === 12 && op[1].line === "16 cores, 31.5 GB, 2.0 GB free: 12 shards",
     "a run opens by fitting its shards to the free memory, unless asked, and says the count and its priority in its first line: " + JSON.stringify(op));
   /* and the tool itself, run to that line and no further: a --tier it cannot read is refused after it, before anything is packed */
   const began = spawnSync(process.execPath, [join(REPO, "tools", "suite-split.mjs"), "--tier", "no-such-tier"], { cwd: REPO, encoding: "utf8", timeout: 30000 });
-  const first = /^(\d+) cores, [\d.]+ GB, [\d.]+ GB free: (\d+) shards(, below normal)?\n/.exec(String(began.stdout).replace(/\r/g, "")) || [];
+  const first = /^(\d+) cores, [\d.]+ GB, [\d.]+ GB free: (\d+) shards?(, below normal)?\n/.exec(String(began.stdout).replace(/\r/g, "")) || [];
   ok(began.status === 1 && +first[1] === os.cpus().length && +first[2] >= 1 && +first[2] <= S.jobsFor([], os.cpus().length) && !!first[3] === !process.env.CI
      && /FAIL  --tier takes /.test(began.stdout) && !/packing/.test(began.stdout),
     "the tool lowers itself before it starts anything and opens with this machine's cores and a count within the slice, below normal everywhere but under CI: "
