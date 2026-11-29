@@ -211,7 +211,7 @@ The rest: `docs/DESK.md`.
 npm install        # once
 npm run build      # master -> public/desk.html, after any master edit
 npm run dev        # build, then wrangler dev (live KV)
-npm test           # THE DEFAULT full run (his word of 12 Nov 2026): the suite in a slice of the laptop, four shards, fewer when free memory is short, below normal (tools/suite-split.mjs; his word of 30 Nov 2026, reversing the whole machine of 16 Nov), 9.3 minutes (measured 30 Nov 2026); several side by side, each in its own checkout; CI runs it too
+npm test           # THE DEFAULT full run (his word of 12 Nov 2026): the suite in a slice of the laptop, two shards (the slice: four workers and about 7 GB a job; a shard takes about 3.4 GB), one when free memory is short, below normal (tools/suite-split.mjs; his word of 30 Nov 2026, reversing the whole machine of 16 Nov), 13.2 minutes (measured 30 Nov 2026); several side by side, each in its own checkout; CI runs it too
 npm run test:serial  # the same suite in one process, 21 to 27 minutes here (measured 12 Nov 2026); 4 GB heap. Only to rule out a cross-process fault
 npm run deploy     # build, then wrangler deploy
 node tools/update.mjs
