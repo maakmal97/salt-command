@@ -36,7 +36,8 @@
  * min, free memory 20 GB down to 13.9; four shards 9.3 min, 20.3 GB down to 6.6. That is why not four: about five shards
  * fit in memory at once, so two suites of two go side by side and one of four leaves no room for a second. The whole
  * machine gives about five cores' worth of work (power and heat), and four workers already give half of it; his own app's
- * thread keeps 61% of its speed beside twelve below-normal workers, against 16% beside twelve at normal priority; fifteen
+ * thread keeps 89% of its speed beside two workers and 74% beside four, and beside sixteen 52% when they are below normal
+ * against 26% when they are not; fifteen
  * shards took all the free memory. --jobs N still asks for more, to the cores less one and never cut by memory, only on
  * his word for that run. Under CI (the CI variable set) the priority is left alone and the count is asked, so a runner
  * behaves as it did.
