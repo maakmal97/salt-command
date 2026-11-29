@@ -1,0 +1,13 @@
+[
+ {"name":"unasked jobs ignore the slice","file":"tools/suite-split.mjs","find":"Math.min(SLICE, top, Math.floor(","replace":"Math.min(top, Math.floor("},
+ {"name":"unasked jobs ignore free memory","file":"tools/suite-split.mjs","find":"Math.floor((free / GB - RESERVE_GB) / SHARD_GB)","replace":"Infinity"},
+ {"name":"unasked jobs keep nothing back","file":"tools/suite-split.mjs","find":"export const SLICE = 4, RESERVE_GB = 4;","replace":"export const SLICE = 4, RESERVE_GB = 0;"},
+ {"name":"asked jobs cut by memory","file":"tools/suite-split.mjs","find":"if (ji >= 0) return Math.max(1, Math.min(+argv[ji + 1], top));","replace":"if (ji >= 0) return Math.max(1, Math.min(+argv[ji + 1], top, Math.floor((free / GB - RESERVE_GB) / SHARD_GB)));"},
+ {"name":"belowNormal runs under CI","file":"tools/suite-split.mjs","find":"  if (env.CI) return false;","replace":"  if (env.NO_SUCH_VARIABLE) return false;"},
+ {"name":"belowNormal does not call the setter","file":"tools/suite-split.mjs","find":"try { set(constants.priority.PRIORITY_BELOW_NORMAL); return true; }","replace":"try { return true; }"},
+ {"name":"belowNormal sets normal priority","file":"tools/suite-split.mjs","find":"set(constants.priority.PRIORITY_BELOW_NORMAL)","replace":"set(constants.priority.PRIORITY_NORMAL)"},
+ {"name":"a refusal by the system reads as done","file":"tools/suite-split.mjs","find":"catch (e) { return false; }","replace":"catch (e) { return true; }"},
+ {"name":"the opening ignores free memory","file":"tools/suite-split.mjs","find":"const jobs = jobsFor(argv, m.cores, m.free), gb","replace":"const jobs = jobsFor(argv, m.cores), gb"},
+ {"name":"the opening never says the priority","file":"tools/suite-split.mjs","find":"(low ? \", below normal\" : \"\")","replace":"\"\""},
+ {"name":"the tool never lowers itself","file":"tools/suite-split.mjs","find":"const low = belowNormal();   /* first, before anything is started: every shard inherits it */","replace":"const low = false;"}
+]
