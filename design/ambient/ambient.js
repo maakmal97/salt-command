@@ -20,6 +20,11 @@
  *                           elsewhere and the focus leaving shut it, and one line is open at a time. In a wide table's
  *                           frame (.amb-wide) a head under the pinned column or past the frame's end is scrolled
  *                           clear first, and the line is held to the frame's own box (it never spans the row)
+ *   .amb-sort               a head that sorts: a tap, a click, Enter or Space sets its th's aria-sort (ascending first, descending
+ *     data-amb-sort="key"   first with data-amb-sort-first="descending", then each tap turns it), takes aria-sort off every other
+ *                           head of that table, fires amb:sort on the table (bubbles; detail.key, detail.order) and says "Sorted by
+ *                           Name, ascending". The app sorts its rows; nothing here moves one. A key's focus in a wide table's
+ *                           frame brings a head under the pinned column or past the frame's end clear, as it does a head that explains
  *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
@@ -168,6 +173,7 @@
       if (eline) { if (eline.hidden) lineOpen(el); else shutLine(ebox); }
       return;
     }
+    if ((el = t.closest(".amb-sort"))) { sortBy(el); return; }
 
     if ((el = t.closest("[data-amb-open]"))) {
       var sheet = document.getElementById(el.getAttribute("data-amb-open"));
@@ -412,6 +418,7 @@
     line.removeAttribute("data-amb-end");
     line.removeAttribute("data-amb-start");
     line.removeAttribute("data-amb-span");
+    line.removeAttribute("data-amb-fit");
     line.removeAttribute("data-amb-up");
     line.hidden = false;
     btn.setAttribute("aria-expanded", "true");
@@ -420,7 +427,40 @@
        opens upward, and what is left out of sight is brought in. A line with no offset parent (null where nothing is laid
        out) is read from its button, and stands as though hung from its head */
     roomFor(line.offsetParent && line.offsetParent !== box ? line.offsetParent : btn, line);
-    if (line.scrollIntoView) line.scrollIntoView({ block: "nearest" });
+    lineInto(box, line);
+  }
+  /* what scrolls an element up and down: the nearest ancestor that scrolls vertically, else the page */
+  function vScroller(el) {
+    for (var n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      var o = getComputedStyle(n).overflowY;
+      if (o === "auto" || o === "scroll") return n;
+    }
+    return document.scrollingElement;
+  }
+  /* the open line brought into view. In a wide table's frame the sideways scroll is the point, so the browser's own call; anywhere else
+     only the nearest vertical scroller moves, by its scrollTop, holding its scroll-padding as the browser's call does: scrollIntoView also
+     scrolls an overflow-x: hidden screen sideways (94px at 390 with the text at 200%, left there once the line shut; the review's L1, 0.7.40) */
+  function lineInto(box, line) {
+    if (box.closest(".amb-wide")) { if (line.scrollIntoView) line.scrollIntoView({ block: "nearest" }); return; }
+    var sc = vScroller(line);
+    if (!sc) return;
+    var cs = getComputedStyle(sc), r = line.getBoundingClientRect(), s = sc === document.scrollingElement ? { top: 0, bottom: window.innerHeight } : sc.getBoundingClientRect();
+    var top = s.top + (parseFloat(cs.scrollPaddingTop) || 0), bottom = s.bottom - (parseFloat(cs.scrollPaddingBottom) || 0);
+    if ((r.top >= top && r.bottom <= bottom) || (r.top < top && r.bottom > bottom)) return;
+    sc.scrollTop += r.bottom > bottom ? Math.min(r.bottom - bottom, r.top - top) : r.top - top;
+  }
+  /* ---- a head that sorts (0.7.40, G2): its th takes aria-sort (ascending, descending, then back; a head with
+     data-amb-sort-first="descending" begins descending), every other head of the table loses it, and the table hears
+     amb:sort with the key and the order. The app sorts its rows and may draw them again: aria-sort is already set ---- */
+  function sortBy(btn) {
+    var th = btn.closest("th"), table = th && th.closest("table"), key = btn.getAttribute("data-amb-sort");
+    if (!table || !key) return;
+    var now = th.getAttribute("aria-sort"), first = btn.getAttribute("data-amb-sort-first") === "descending" ? "descending" : "ascending";
+    var order = now === "ascending" ? "descending" : now === "descending" ? "ascending" : first, heads = table.querySelectorAll("th[aria-sort]");
+    for (var i = 0; i < heads.length; i++) if (heads[i] !== th) heads[i].removeAttribute("aria-sort");
+    th.setAttribute("aria-sort", order);
+    table.dispatchEvent(new CustomEvent("amb:sort", { bubbles: true, detail: { key: key, order: order } }));
+    say("Sorted by " + btn.textContent.replace(/\s+/g, " ").trim() + ", " + order);
   }
   /* in a wide table's frame (0.7.38, G1) a head partly under the pinned column, or past the frame's end, is brought clear of
      both before its line opens, the frame scrolled just enough and at once; the pinned head needs nothing */
@@ -448,7 +488,9 @@
      table's frame, which holds the line to its own box, it hangs from its head's start and the scroll into view at the end of
      lineOpen brings it in: the open line is part of the frame's scroll, and the stylesheet holds it to the frame less the pinned
      column and the head's own padding, so it fits against the pinned column; the review's M2). A line that spans a stacked
-     table's key hangs from the key, and stays */
+     table's key hangs from the key, and stays. In a long table (0.7.40, G4) the head is sticky, so the head and not the row is
+     the line's containing block and a line cannot span: one that fits neither side narrows (data-amb-fit, 11rem) and keeps its
+     side, or takes the other, where that holds it */
   function lineSide(box, line) {
     if (line.offsetParent && line.offsetParent !== box) return;
     var m = line.getBoundingClientRect(), b = box.getBoundingClientRect(), left = 0, right = document.documentElement.clientWidth, n = box.parentElement;
@@ -457,16 +499,44 @@
     }
     var end = Math.abs(m.left - b.left) > 0.5, fromStart = b.left + m.width <= right + 0.5, fromEnd = b.right - m.width >= left - 0.5;
     if (end ? fromEnd : fromStart) return;
-    if (end ? fromStart : fromEnd) line.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
-    else line.setAttribute(box.closest(".amb-wide") ? "data-amb-start" : "data-amb-span", "");
+    if (end ? fromStart : fromEnd) { line.setAttribute(end ? "data-amb-start" : "data-amb-end", ""); return; }
+    if (box.closest(".amb-wide")) { line.setAttribute("data-amb-start", ""); return; }
+    if (!box.closest(".amb-table--long")) { line.setAttribute("data-amb-span", ""); return; }
+    line.setAttribute("data-amb-fit", "");
+    m = line.getBoundingClientRect();
+    fromStart = b.left + m.width <= right + 0.5; fromEnd = b.right - m.width >= left - 0.5;
+    if (!(end ? fromEnd : fromStart) && (end ? fromStart : fromEnd)) line.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
   }
+  /* a control the keyboard takes to in a long table's lines (0.7.40, G4) comes to rest below the head: scroll-margin gives it the room,
+     and where a browser's focus ignores the margin (WebKit's does) the scroll is asked for, honouring it. A click's focus is left alone.
+     The margin is the head's room only where the scroller holds the room above the head in its own scroll-padding (a docked screen, a
+     pane); a plain screen under a bar has none, and a head taller than the margin (a larger text) is taller than the room, so a control
+     could end wholly under the stuck head and count as in view (the review's H1, 0.7.40). One frame later the head's cell and the control
+     are measured, and the nearest vertical scroller is moved up by what the control still lacks of 8px clear below the head, in whole
+     pixels (a scroll offset that rounds to the pixel left 7.5px) */
+  function headClear(t) {
+    var table = t.closest(".amb-table--long"), th = table && table.tHead && table.tHead.rows[0] && table.tHead.rows[0].cells[0];
+    if (!th || document.activeElement !== t) return;
+    var lack = th.getBoundingClientRect().bottom + 8 - t.getBoundingClientRect().top, sc = vScroller(t);
+    if (lack > 0 && sc) sc.scrollTop -= Math.ceil(lack);
+  }
+  document.addEventListener("focusin", function (e) {
+    var t = e.target, key = false;
+    if (!t || !t.closest || !t.scrollIntoView || !t.closest(".amb-table--long > tbody")) return;
+    try { key = t.matches(":focus-visible"); } catch (x) { key = false; }
+    /* a text field is :focus-visible on a click too: a press in its own line just before is a pointer's focus, left alone (the review's L1 of 0.7.40) */
+    if (key && down.on && t.closest("tr").contains(down.on) && Date.now() - (down.at || 0) < 800) key = false;
+    if (!key) return;
+    t.scrollIntoView({ block: "nearest" });
+    if (window.requestAnimationFrame) window.requestAnimationFrame(function () { headClear(t); });
+  });
   /* the focus a key brings opens it (a tap's or a click's focus does not, so the click itself opens it once); the
      focus leaving shuts it, but a tap on its own line, which moves the focus to nothing, keeps it */
   document.addEventListener("focusin", function (e) {
     var t = e.target, key = false;
-    if (!t || !t.matches || !t.matches(".amb-explain__btn")) return;
+    if (!t || !t.matches || !t.matches(".amb-explain__btn, .amb-sort")) return;
     try { key = t.matches(":focus-visible"); } catch (x) { key = false; }
-    if (key) lineOpen(t);
+    if (key) { if (t.matches(".amb-sort")) frameClear(t); else lineOpen(t); }
   });
   document.addEventListener("focusout", function (e) {
     var box = e.target && e.target.closest ? e.target.closest(".amb-explain") : null;
