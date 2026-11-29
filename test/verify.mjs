@@ -11595,11 +11595,15 @@ await (async () => {
     "a prefix picks the one section whose title starts so, and two or more, or none, is refused: " + JSON.stringify(pk));
 
   /* side by side only where suite-split would run two copies of the section apart: no fixed folder under test/tmp, no build
-     (each fixture is split in two, or suite-split would read this section as holding a folder, or as running the build) */
+     (each fixture is split in two, or suite-split would read this section as holding a folder, or as running the build).
+     The width, the lanes and the tool's own priority are proved red by test/heavy-slice-lanes.mutations.json, each by hand
+     on the checkout's own file: this section is not green on a lane's copy, whose linked folders refuse a second copy */
   const wd = [T.widthFor({ title: "a", text: "x" }, 16), T.widthFor({ title: "b", text: 'join(REPO, "test", "tmp", ' + '"fixed")' }, 16),
-    T.widthFor({ title: "c", text: 'execFileSync("node", ["tools/' + 'build.mjs"])' }, 16), T.widthFor({ title: "d", text: "x" }, 1)];
-  ok(JSON.stringify(wd) === "[15,1,1,1]",
-    "runs of a section go side by side on the cores less one, and one at a time for a section holding a fixed test/tmp folder or running the build: " + JSON.stringify(wd));
+    T.widthFor({ title: "c", text: 'execFileSync("node", ["tools/' + 'build.mjs"])' }, 16), T.widthFor({ title: "d", text: "x" }, 1),
+    T.widthFor({ title: "a", text: "x" }, 16, 8), T.widthFor({ title: "a", text: "x" }, 16, 2), T.widthFor({ title: "a", text: "x" }, 4, 8)];
+  ok(JSON.stringify(wd) === "[4,1,1,1,8,2,3]",
+    "runs of a section go side by side in the slice of four (30 Nov 2026), on --jobs when asked and never past the cores less one, "
+    + "and one at a time for a section holding a fixed test/tmp folder or running the build: " + JSON.stringify(wd));
 
   /* the verdict: red is a check that failed, even in a run that then crashed; green reached the footer, none failed, exit 0 */
   const R = (res, code, lines = []) => ({ res, code, lines });
@@ -11641,10 +11645,13 @@ await (async () => {
   const target = join(dir, "target.txt");
   writeFileSync(target, "needle\n");
   writeFileSync(join(dir, "edit.json"), JSON.stringify([{ name: "edit", file: "test/tmp/section-tool/target.txt", find: "needle", replace: "moved" }]));
-  /* the lanes: the cores less two, the runs free memory holds at 1.8 GB, --jobs and the mutations, the least, never under one */
-  const G = 1024 ** 3, ln = [T.lanesFor(0, 16, 40 * G, 123), T.lanesFor(4, 16, 40 * G, 123), T.lanesFor(0, 16, 9 * G, 123), T.lanesFor(0, 16, 40 * G, 3), T.lanesFor(0, 2, 0, 5)];
-  ok(JSON.stringify(ln) === "[14,4,3,3,1]",
-    "checkout mutations run on the cores less two, held by --jobs, by the runs three quarters of free memory holds and by their count, and never on none: " + JSON.stringify(ln));
+  /* the lanes: the slice of four (30 Nov 2026) or --jobs, the cores less two, the runs free memory holds at 1.8 GB and the
+     mutations, the least, never under one */
+  const G = 1024 ** 3, ln = [T.lanesFor(0, 16, 40 * G, 123), T.lanesFor(4, 16, 40 * G, 123), T.lanesFor(0, 16, 9 * G, 123), T.lanesFor(0, 16, 40 * G, 3), T.lanesFor(0, 2, 0, 5),
+    T.lanesFor(8, 16, 40 * G, 123), T.lanesFor(2, 16, 40 * G, 123), T.lanesFor(8, 6, 40 * G, 123)];
+  ok(JSON.stringify(ln) === "[4,4,3,3,1,8,2,4]",
+    "checkout mutations run in the slice of four, on --jobs when asked, more or fewer, held by the cores less two, by the runs three quarters of free memory holds "
+    + "and by their count, and never on none: " + JSON.stringify(ln));
 
   /* a lane's copy is used only after the section ran green on it unmutated */
   const lg = [threw(() => T.laneGreen(green, 2)), threw(() => T.laneGreen(red, 2)), threw(() => T.laneGreen(crash, 2))];
@@ -11695,6 +11702,10 @@ await (async () => {
   const watch = setInterval(() => seen.push(readFileSync(target, "utf8")), 50);
   try { onCopy = await tool([V532, "--mutations", join(dir, "edit.json")]); } finally { clearInterval(watch); rmSync(planted, { force: true }); }
   const ue = onCopy.out.split("\n").find((l) => / edit: /.test(l)) || "";
+  /* 30 Nov 2026: the tool lowers itself to below normal before it starts a run, and says so here; under CI it leaves its priority alone */
+  const lowSaid = /^checkout mutations, 1 at a time(, below normal)?, each lane /m.exec(onCopy.out);
+  ok(!!lowSaid && !!lowSaid[1] === !process.env.CI,
+    "the tool run as it is lowers itself to below normal before any run starts, everywhere but under CI: " + JSON.stringify((onCopy.out.split("\n").find((l) => /^checkout mutations/.test(l)) || "").slice(0, 60)));
   ok(onCopy.code === 1 && /^unmutated: \d+ passed, 0 failed/m.test(onCopy.out) && /checkout mutations, 1 at a time/.test(onCopy.out) && ue.startsWith("UNNOTICED edit: ")
       && readFileSync(target, "utf8") === "needle\n" && seen.length > 0 && seen.every((t) => t === "needle\n"),
     "a checkout mutation runs on a lane's copy while a shard file says a run is live here, and the checkout's file is never edited: "
