@@ -19,36 +19,43 @@
  * The totals are the sum of the shards', and a section count short of the headings in verify.mjs fails the run, which is what
  * the suite's own floor check does in one process; that check stands down in a shard (SUITE_SHARD) because a shard runs part.
  * It is `npm test` (his instruction of 24 Sep 2026), here and in CI. No machine runs more shards than its cores less one
- * (never fewer than two): a hosted runner's memory comes with its cores, and each shard may take a 4 GB heap.
+ * (never fewer than two): a hosted runner's memory comes with its cores, and each shard may take a 2 GB heap (HEAP_MB; 4 GB
+ * until 30 Nov 2026).
  *
  * THE WHOLE MACHINE (16 Nov 2026, his instruction, reversing the memory fit of 09 Oct 2026; reversed in its turn on 30 Nov
  * 2026, below). Unasked a machine ran its cores less one, never fewer than two: the laptop fifteen. Measured on its 16 cores
  * and 31.5 GB, 13 GB free at the start: 4 shards 8.6 min, 8 7.1, 12 6.9, 15 6.5; from 8 shards free memory reached nought and
- * Windows paged, still faster, and two suites side by side paged each other. The 4 GB heap cap stays: it is a ceiling, not
- * what a shard uses.
+ * Windows paged, still faster, and two suites side by side paged each other. The 4 GB heap cap stayed then, read as a ceiling and
+ * not what a shard uses; measured on 30 Nov 2026 it was what a shard took (THE HEAP, below).
  *
  * THE SLICE (30 Nov 2026, his instruction, reversing the whole machine of 16 Nov 2026). A heavy process takes a slice of the
  * laptop, never the whole of it, and none waits for another: at most four workers a job (SLICE) and about 7 GB a job
- * (SLICE_GB). A suite shard takes about 3.4 GB at its peak (SHARD_GB, 3.5), so the suite's slice is TWO shards, and one
- * when free memory is short (what is free less the 4 GB kept back for his own apps, at 3.5 GB a shard, never under one).
+ * (SLICE_GB). A suite shard counts as 1.75 GB (SHARD_GB; THE HEAP, below), so the suite's slice is FOUR shards, and fewer
+ * when free memory is short (what is free less the 4 GB kept back for his own apps, at 1.75 GB a shard, never under one).
  * A run lowers itself to below-normal priority before it starts anything, which its shards inherit: so several runs go
- * side by side, each in its own checkout, and his own apps stay ahead. Measured on this laptop that day: two shards 12.9
- * min, free memory 20 GB down to 13.9; four shards 9.3 min, 20.3 GB down to 6.6. That is why not four: about five shards
- * fit in memory at once, so two suites of two go side by side and one of four leaves no room for a second. The whole
- * machine gives about five cores' worth of work (power and heat), and four workers already give half of it; his own app's
- * thread keeps 89% of its speed beside two workers and 74% beside four, and beside sixteen 52% when they are below normal
- * against 26% when they are not; fifteen
- * shards took all the free memory. --jobs N still asks for more, to the cores less one and never cut by memory, only on
- * his word for that run. Under CI (the CI variable set) the priority is left alone and the count is asked, so a runner
- * behaves as it did.
- * `npm run test:serial` is the one-process road.
+ * side by side, each in its own checkout, and his own apps stay ahead. The whole machine gives about five cores' worth of
+ * work (power and heat), and four workers already give half of it; his own app's thread keeps 89% of its speed beside two
+ * workers and 74% beside four, and beside sixteen 52% when they are below normal against 26% when they are not. --jobs N
+ * still asks for another count, to the cores less one and never cut by memory, only on his word for that run. Under CI
+ * (the CI variable set) the priority is left alone and the count is asked, so a runner behaves as it did.
+ *
+ * THE HEAP (30 Nov 2026, later that day, his question whether the slice was the best setting). Under the 4 GB cap a shard
+ * took about 3.4 GB (four took 13.7 GB in 9.3 min), so the slice was two shards: 13.2 min, 6.7 GB. That was V8 collecting
+ * late, not the suite holding memory. Capped at 2 GB (HEAP_MB) four shards took 6.5 GB and 8.9 min (13,490 passed, 0
+ * failed; 1.6 GB a shard, the largest 2.3 GB at its own peak). At 1.5 GB, 5.9 GB and 9.1 min, green too, and not taken:
+ * 0.6 GB more for no speed, and less room for the suite to grow. One shard carrying the whole suite at 2 GB, which is
+ * what a run short of memory gets: green, 23.7 min, 2.1 GB at its peak. Eight shards at 2 GB took 12.9 GB and 6.7 min,
+ * free memory never under 7 GB (fifteen at 4 GB had taken all of it for 6.5 min): the candidate for a second, faster
+ * setting while he is away from the laptop. He chose ONE setting, four shards, away or active: inside the slice as it
+ * stood and the simplest, 2.2 min slower than eight.
+ * `npm run test:serial` is the one-process road, on its own 4 GB heap.
  *
  * ONE PART A RUNNER IN CI (05 Oct 2026, his instruction). Once the repo went private on 01 Oct its runners had two cores, so
  * three shards asked ran as two fighting over them, and the suite went from about 5 min to 6 to 11. CI now runs three
  * runners, each with --part i/3: the build phase, then shard i of the same three-way packing, in one process. A part packs
  * by the committed costs alone, never a machine's own times, so all three cut the suite alike and the parts cover it once.
  *
- *   node tools/suite-split.mjs                 the slice: two shards, one when free memory is short, below normal
+ *   node tools/suite-split.mjs                 the slice: four shards, fewer when free memory is short, below normal
  *   node tools/suite-split.mjs --jobs 12       asked, to the cores less one: more than the slice only on his word for that run
  *   node tools/suite-split.mjs --part 2/3      the build phase and the second of three shards (CI, one runner a part)
  *   node tools/suite-split.mjs --write-costs   test/suite-costs.json from this machine's last run; runs nothing
@@ -176,7 +183,7 @@ export function runShard(suite, name, blocks, line = () => {}, env = {}, root = 
   const file = shardFile(name, root);
   writeFileSync(file, [suite.prelude, ...[...blocks].sort((a, b) => a.k - b.k).map((b) => b.text), suite.footer].join("\n"));
   return new Promise((done) => {
-    const p = spawn(process.execPath, ["--max-old-space-size=4096", file], { cwd: root, env: { ...process.env, ...env, SUITE_SHARD: name } });
+    const p = spawn(process.execPath, ["--max-old-space-size=" + HEAP_MB, file], { cwd: root, env: { ...process.env, ...env, SUITE_SHARD: name } });
     let buf = "", res = null;
     const each = (l) => {
       const m = l.match(/^(\d+) passed, (\d+) failed, across (\d+) sections$/);
@@ -191,16 +198,19 @@ export function runShard(suite, name, blocks, line = () => {}, env = {}, root = 
 /* shards. Asked (--jobs N): N, never more than the cores less one (two at least), never fewer than one and never cut by
    memory: more than the slice is his word for that run, and CI asks. Unasked: THE SLICE (30 Nov 2026, his word, reversing
    the whole machine of 16 Nov 2026, when the laptop ran fifteen: 4 shards 8.6 min, 8 7.1, 12 6.9, 15 6.5, memory reaching
-   nought from 8): at most SLICE workers and SLICE_GB a job, which is two shards at SHARD_GB each, never more than the cores
+   nought from 8): at most SLICE workers and SLICE_GB a job, which is four shards at SHARD_GB each, never more than the cores
    less one, and no more than free memory holds once RESERVE_GB is kept back for his own apps, never under one.
-   SHARD_GB: a suite shard at its peak, 3.4 GB measured on four shards and about 3 on two (30 Nov 2026). LANE_GB: one
+   HEAP_MB: the heap a shard may take, 2 GB since 30 Nov 2026 (4 GB before, which a shard filled before V8 collected).
+   SHARD_GB: what a suite shard counts as under that heap: four took 6.5 GB and eight 12.9 GB, 1.6 GB each, the largest
+   alone 2.3 GB at its own peak (30 Nov 2026); gb stands in for it so the rule can be checked at any size. LANE_GB: one
    lane's run of one section in section.mjs, the old 1.8, unmeasured since. */
-export const SHARD_GB = 3.5, LANE_GB = 1.8, GB = 1024 ** 3;
+export const HEAP_MB = 2048;
+export const SHARD_GB = 1.75, LANE_GB = 1.8, GB = 1024 ** 3;
 export const SLICE = 4, SLICE_GB = 7, RESERVE_GB = 4;
-export function jobsFor(argv, cores, free = Infinity) {
+export function jobsFor(argv, cores, free = Infinity, gb = SHARD_GB) {
   const ji = argv.indexOf("--jobs"), top = Math.max(2, cores - 1);
   if (ji >= 0) return Math.max(1, Math.min(+argv[ji + 1], top));
-  return Math.max(1, Math.min(SLICE, Math.floor(SLICE_GB / SHARD_GB), top, Math.floor((free / GB - RESERVE_GB) / SHARD_GB)));
+  return Math.max(1, Math.min(SLICE, Math.floor(SLICE_GB / gb), top, Math.floor((free / GB - RESERVE_GB) / gb)));
 }
 
 /* this process at below-normal priority, before it starts anything: a Windows child starts in its parent's below-normal
