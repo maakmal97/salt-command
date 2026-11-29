@@ -24,8 +24,8 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    the current version, and a bump replaces it**: `tools/changelog.mjs` copies `evolution[0]` to
    `master/changelog.json` first, and the gate refuses a master whose version the changelog lacks.
    **A fold edits `ledger/book.json`, never rows in the master**; write it with `writeBookFile`
-   (one row per line), then `node tools/ledger.mjs`. Nothing outside the master prices anything:
-   two engines drift. A view never changes a pricing rule; report it.
+   (one row per line), then `node tools/booksync.mjs --sync` and `node tools/ledger.mjs`, in that
+   order (the extract reads the master). Nothing outside the master prices anything: two engines drift. A view never changes a pricing rule; report it.
 2. **Plaintext names never reach the cloud; the encrypted vault may.** `/bio` is answered but
    dropped; `/vault` syncs only the AES-GCM envelope `{v,salt,iv,ct}`. `10_Data\salt_bio.json`,
    `salt_vault.json`, `menu_secret.txt` and the queue files stay in the project folder. The suite
