@@ -1,6 +1,7 @@
 [
  {"name":"lanes ignore the slice","file":"tools/section.mjs","find":"Math.min(jobs > 0 ? jobs : SLICE, cores - 2,","replace":"Math.min(jobs > 0 ? jobs : Infinity, cores - 2,"},
  {"name":"lanes hold --jobs to the slice","file":"tools/section.mjs","find":"return Math.max(1, Math.min(jobs > 0 ? jobs : SLICE, cores - 2,","replace":"return Math.max(1, Math.min(jobs > 0 ? Math.min(jobs, SLICE) : SLICE, cores - 2,"},
+ {"name":"lanes count a suite shard's memory","file":"tools/section.mjs","find":"Math.floor(free * 0.75 / (LANE_GB * GB))","replace":"Math.floor(free * 0.75 / (3.5 * GB))"},
  {"name":"width ignores the slice","file":"tools/section.mjs","find":"Math.min(jobs > 0 ? jobs : SLICE, cores - 1)","replace":"Math.min(jobs > 0 ? jobs : Infinity, cores - 1)"},
  {"name":"width ignores --jobs","file":"tools/section.mjs","find":"Math.max(1, Math.min(jobs > 0 ? jobs : SLICE, cores - 1)) : 1;","replace":"Math.max(1, Math.min(SLICE, cores - 1)) : 1;"},
  {"name":"section.mjs never lowers itself","file":"tools/section.mjs","find":"const low = belowNormal();   /* first, before anything is started: every run this starts inherits it */","replace":"const low = false;"}

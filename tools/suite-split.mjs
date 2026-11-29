@@ -188,7 +188,7 @@ export function runShard(suite, name, blocks, line = () => {}, env = {}, root = 
    the whole machine of 16 Nov 2026, when the laptop ran fifteen: 4 shards 8.6 min, 8 7.1, 12 6.9, 15 6.5, memory reaching
    nought from 8): at most SLICE, never more than the cores less one, and no more than free memory holds at SHARD_GB a shard
    once RESERVE_GB is kept back for his own apps, never under one. SHARD_GB is section.mjs's measure for its lanes too. */
-export const SHARD_GB = 1.8, GB = 1024 ** 3;
+export const SHARD_GB = 1.8, LANE_GB = 1.8, GB = 1024 ** 3;   /* LANE_GB: one run of one section on a lane of section.mjs */
 export const SLICE = 4, RESERVE_GB = 4;
 export function jobsFor(argv, cores, free = Infinity) {
   const ji = argv.indexOf("--jobs"), top = Math.max(2, cores - 1);
