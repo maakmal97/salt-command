@@ -8,7 +8,8 @@
  * book (twice on 08 Sep). What must hold before a build reaches the phone is mechanical, and
  * ci.yml already names it: the workflows parse, the book is in date order, the master's
  * version is in the changelog, every generated block in the master is its module, the extract
- * is the book, and public/ is what this master builds. That is this gate, in seconds. The full
+ * is the book (and, since 29 Nov 2026, ledger/ledger.json on disk carries it: extractCheck), and
+ * public/ is what this master builds. That is this gate, in seconds. The full
  * suite runs after the phone is live and fails the run loudly if it fails; it never pulls a
  * correct ledger back off the phone.
  *
@@ -79,6 +80,23 @@ export function usersCheck() {
   return Object.keys(oneCodeEach(JSON.parse(readFileSync(file, "utf8")))).length;
 }
 
+/* 29 Nov 2026: THE EXTRACT ON DISK CARRIES THE BOOK. `ledger.mjs --check` reads the master and writes nothing, so nothing
+   here looked at ledger/ledger.json: an extract made BEFORE `booksync --sync` kept the old book and the gate passed (a hand
+   edit of 29 Nov 2026; the suite caught it, and an import would have sent the Book stale derived documents). Every key of
+   ledger/book.json but NOTES, which the extract does not carry, must read the same in ledger/ledger.json. The book's own
+   keys only: the extract's version, its stamp and the derived documents move with the clock and with a code-only version.
+   SALT_EXTRACT names another extract, which is how the suite drives the command line on a copy. */
+export function extractDiffers(book, extract) {
+  const led = (extract && extract.ledger) || {};
+  return Object.keys(book).filter((k) => k !== "NOTES" && JSON.stringify(led[k]) !== JSON.stringify(book[k]));
+}
+export function extractCheck() {
+  const book = JSON.parse(readFileSync(resolve(REPO, "ledger", "book.json"), "utf8"));
+  const differ = extractDiffers(book, JSON.parse(readFileSync(process.env.SALT_EXTRACT || resolve(REPO, "ledger", "ledger.json"), "utf8")));
+  if (differ.length) throw new Error(`ledger/ledger.json is not the extract of ledger/book.json (${differ.join(", ")}). Run: node tools/booksync.mjs --sync, then node tools/ledger.mjs`);
+  return Object.keys(book).filter((k) => k !== "NOTES").length;
+}
+
 export function buildMatches() {
   const revPath = resolve(REPO, "public", "rev.json");
   const before = JSON.parse(readFileSync(revPath, "utf8")).id;
@@ -100,6 +118,9 @@ if (isMain) {
   if (!verifyOnly) {
     try { console.log(`  ok    every statement username has one code (${usersCheck()} codes)`); }
     catch (e) { failed = true; console.log(`  FAIL  ${e.message}`); }
+  }
+  if (!failed && !verifyOnly) {
+    try { console.log(`  ok    ledger/ledger.json is the extract of ledger/book.json (${extractCheck()} keys)`); } catch (e) { failed = true; console.log(`  FAIL  ${e.message}`); }
   }
   if (!failed) {
     /* Stage 1: run all fast read-only checks concurrently; Stage 2: run slow jsdom ledger.mjs --check only if Stage 1 passed */

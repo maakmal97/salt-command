@@ -53261,5 +53261,10 @@ await (async () => {
   await (await import("./day-export.mjs")).run({ ok });
 })();
 
+section("29 Nov 2026: the gate reads the extract on disk, so ledger/ledger.json carries ledger/book.json or nothing ships");
+await (async () => {
+  await (await import("./gate-extract.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
