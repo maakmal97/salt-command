@@ -259,11 +259,6 @@ export function checkCorrection(fields, book, target, isSale) {
     if (k === "assoc" && !associates.includes(POSITION_ENGINE.ownerCode(String(v)))) {   /* v611: a bucket named here reads as its associate */
       flags.push(`${v} is on the book but is not listed as an associate, so crediting a downsell to them is a new relationship rather than an existing one.`);
     }
-    /* 30 Nov 2026, his answers: a row dated from an associate's stand-down (the engine's standDown) cannot credit a resale to them */
-    if (k === "assoc") {
-      const off = POSITION_ENGINE.standDown(book.sales, POSITION_ENGINE.ownerCode(String(v))), day = fields.date != null ? fields.date : target.date;
-      if (off && !(day && String(day) < off)) errs.push(`${POSITION_ENGINE.ownerCode(String(v))} stood down as an associate on ${off}, the day of their first written-off sale, so a row dated from then cannot credit a resale to them`);
-    }
   }
   if (!changes.length) errs.push("this correction changes nothing on the row it names");
 
@@ -271,6 +266,20 @@ export function checkCorrection(fields, book, target, isSale) {
   for (const k of Object.keys(fields)) {
     if (fields[k] === undefined) continue;
     if (fields[k] === null) delete after[k]; else after[k] = fields[k];
+  }
+  /* 30 Nov 2026, his answers (and Fable's review): a row dated from an associate's stand-down (the engine's standDown) cannot COME to credit a
+     resale to them, by naming them, by booking to their resale account, by a stream or by a date moved onto it; one that already did is history */
+  if (isSale) {
+    /* a credit is the associate and its road: their resale account (an R2, or the row booked to it) or a referral (R3), so moving an R3 row of
+       theirs into their account is new (Fable's re-check) */
+    const credits = (r) => [[r.assoc ? POSITION_ENGINE.ownerCode(String(r.assoc)) : null, r.stream === "R2" ? "account" : "ref"],
+      [POSITION_ENGINE.isBucket(String(r.party || "")) ? POSITION_ENGINE.ownerCode(String(r.party)) : null, "account"]]
+      .filter(([x]) => x).map(([x, via]) => ({ x, via, off: POSITION_ENGINE.standDown(book.sales, x) })).filter((y) => y.off && !(r.date && String(r.date) < y.off));
+    const already = new Set(credits(now).map((y) => y.x + "|" + y.via)), said = new Set();
+    for (const y of credits(after)) if (!already.has(y.x + "|" + y.via) && !said.has(y.x)) {
+      said.add(y.x);
+      errs.push(`${y.x} stood down as an associate on ${y.off}, the day of their first written-off sale, so a row dated from then cannot credit a resale to them`);
+    }
   }
   /* round six: cancelled-and-delivered is a contradiction the desk then chases as money owed
      while the delivered unit leaves the inventory uncosted. The two fields are individually
@@ -1748,10 +1757,14 @@ export function draftRow(entry, book) {
     return { skip: "an associate credits a sale, and this entry is a purchase" };
   }
   /* 30 Nov 2026, his answers: an associate stands down on the day of their first written-off sale (the engine's standDown), so a resale
-     dated from that day cannot name them; one dated before it is their history and is drafted as before */
-  const assocOff = assoc ? POSITION_ENGINE.standDown(book.sales, POSITION_ENGINE.ownerCode(String(assoc))) : null;
-  if (assocOff && !(pay.date && String(pay.date) < assocOff)) {
-    return { skip: `${POSITION_ENGINE.ownerCode(String(assoc))} stood down as an associate on ${assocOff}, the day of their first written-off sale, so a resale dated from then cannot name them` };
+     dated from that day cannot name them, nor book to their resale account (Fable's review); one dated before it is their history and is
+     drafted as before */
+  const resaleBy = [...new Set([assoc ? POSITION_ENGINE.ownerCode(String(assoc)) : null,
+    dir === "SELL" && POSITION_ENGINE.isBucket(String(party)) ? POSITION_ENGINE.ownerCode(String(party)) : null].filter(Boolean))];   /* both, Fable's re-check */
+  for (const who of resaleBy) {
+    const assocOff = POSITION_ENGINE.standDown(book.sales, who);
+    if (assocOff && !(pay.date && String(pay.date) < assocOff))
+      return { skip: `${who} stood down as an associate on ${assocOff}, the day of their first written-off sale, so a resale dated from then cannot name them` };
   }
 
   const product = pay.product || "salt";

@@ -64,6 +64,10 @@ export function rewardReading(book, code, opts = {}) {
   const E = POSITION_ENGINE, owner = E.ownerCode(code);
   const acc = E.rewardAccount(book, owner);
   if (!acc.associate) return { associate: false, r3For: r3For(book, owner, opts.rid || null, opts.day || null) };
+  /* 30 Nov 2026 (his answers; Fable's review): a stood-down associate earns nothing more (the engine's standDown), so no order of theirs is
+     read toward a unit or promised one at Accept (rewardCrossOf), and Salt Admin draws no meter for them */
+  const off = E.standDown(book.sales, owner);
+  if (off) return { associate: true, standDown: off, error: "This associate stood down on " + off + ", with their first written-off sale, and earns no more reward." };
   const walk = E.rewardWalk(book, owner);
   if (!walk || walk.error || walk.step == null) return { associate: true, error: (walk && walk.error) || "This book states no step." };
   const two = (n) => +(+n).toFixed(2);

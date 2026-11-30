@@ -325,12 +325,20 @@
   `-R` account, by `writeOffDay`'s exact reading (the Correction whose `was` names `defaulted`); null while none is written off. Derived, never
   imported or stored, so every later write-off of an associate stands them down the same way, and reviving the row restores them. From that day:
   off the bench (the Desk's `associateIds()`, so the associate credit cap, the network card and map, his associates snapshot and their own Counter
-  card; Salt Admin's `associateCodes`, so its associates card and picker, an introduction and the offsets offered); a resale naming them dated from
-  that day is refused by the drafter, a Correction crediting one too, and one dated before it drafts as history; a customer they bring in gets no
-  first week (`r3Of`, the fold, Salt Admin, the drafter's flag). `rewardWalk` counts no row whose own day (paid in full) is on or after it, so
-  nothing more is earned. `rewardIsAssociate` still reads them as associates, and the customer reward table keeps them off (`associateIds(true)`),
-  so what they earned before is never counted again on the customer rule. Their historical `-R` rows stay theirs. CA4-DAM was never an associate;
-  CS6-PER's ban is lifted and they have no write-off, so they stay listed. Nothing restores a stood-down associate but reviving the row.
+  card; Salt Admin's `associateCodes`, so its associates card and picker, an introduction and the offsets offered); a resale dated from that day
+  that names them or books to their `-R` account is refused by the drafter (whoever else the entry names), a Correction that would newly credit
+  them on such a row too, by their account or by referral, so an R3 row of theirs moved into their account is new, and so is an R2 row of theirs
+  switched to R3 (one that already credited them the same way stays correctable), and one dated before it drafts as history; a customer they bring in gets no first week (`r3Of`, the fold, Salt
+  Admin's join form, which then sends no introducer so the customer still registers, the drafter's flag). `rewardWalk` counts no row whose own day
+  (paid in full) is on or after it, so nothing more is earned, and `rewardReading` answers them with `standDown` and an error, so Accept promises no
+  unit (`rewardCrossOf`) and Salt Admin draws no meter. `rewardIsAssociate` still reads them as associates, and the customer reward table keeps them
+  off (`associateIds(true)`), so what they earned before is never counted again on the customer rule. Their historical `-R` rows stay theirs.
+  CA4-DAM was never an associate; CS6-PER's ban is lifted and they have no write-off, so they stay listed. Nothing restores a stood-down associate
+  but reviving the row. Known limits (Fable's review, 30 Nov 2026, not built): a write-off Correction dated on or before a crossing's paid day
+  would undo that crossing (the unit raised turns STALE), so date the Correction the day it is written off; a stood-down associate who still held
+  an unapplied unit would show on neither Desk table though Salt Admin can still redeem it, and an order of theirs whose unit was raised before the
+  stand-down and still waits loses Salt Admin's "1 reward unit raised" line though the fold still hands it over (CN3-WM and CR3-DAM hold nought and
+  have no unit waiting); and a party appointed after a write-off of theirs stays stood down from that day.
 
 ## The customer loyalty unit (his rule of 20 Oct 2026, docs/plan-loyalty-unit.html)
 

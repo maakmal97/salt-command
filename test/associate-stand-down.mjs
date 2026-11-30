@@ -5,11 +5,12 @@
  *   A1 the engine reads the day: the first written-off sale over their own code and their resale account, dated by the Correction that wrote
  *      it off, not by a later one
  *   A2 their reward earns nothing from that day, by the day a row is paid in full; what they earned before stands, and they are still read
- *      as an associate, so nothing is counted again on the customer rule
+ *      as an associate, so nothing is counted again on the customer rule; Accept promises them no unit and his reading says they stood down
  *   A3 a referee's first-week order dated from that day counts for nobody
  *   A4 the Desk: off the bench and its credit cap and off the network card, still off the customer reward table; a lifted ban stays on
  *   A5 Salt Admin: off the associates card and its picker, and no customer is brought in by them
- *   A6 the drafter: a resale dated from that day naming them is refused, one dated before is drafted, and a Correction cannot credit one
+ *   A6 the drafter: a resale dated from that day naming them, or booked to their resale account, is refused, one dated before is drafted, and a
+ *      Correction cannot newly credit them on a row dated from it, while a row that already did stays correctable
  *   A7 the fold files no first week for a customer they bring in, and the registration stands */
 import { pathToFileURL } from "node:url";
 import { join, resolve, dirname } from "node:path";
@@ -50,6 +51,13 @@ export async function run({ ok }) {
   ok(w2.earned === 3 && w2.crossings.length === 1 && w2.crossings[0].rid === "s101" && stood.earned === 4 && acct.associate === true && acct.earned === 3,
     "A2 from the stand-down their reward earns nothing, a row paid in full from that day included; what they earned before stands, and they are still read as an associate: "
       + J({ earned: w2.earned, crossings: w2.crossings.map((c) => c.rid), unstood: stood.earned, account: [acct.associate, acct.earned] }));
+  /* A2b (Fable's review): Accept promises them nothing, and his reading of their order says why instead of a meter */
+  const ST = await import("../engine/stages.mjs");
+  const crossOff = ST.rewardCrossOf(b2, "AX9-OFF", 10, 5500, 50), crossOn = ST.rewardCrossOf(book([paid("s101", "AX9-OFF", "2026-11-02")]), "AX9-OFF", 10, 5500, 50);
+  const readOff = ST.rewardReading(b2, "AX9-OFF", { qty: 10, goods: 5500, unitCost: 50 });
+  ok(crossOff.cross === false && crossOn.cross === true && readOff.associate === true && readOff.standDown === "2026-11-18" && /stood down on 2026-11-18/.test(readOff.error || "") && !readOff.order,
+    "A2b Accept promises a stood-down associate no unit, where it would one who is not, and his reading says they stood down rather than drawing a meter: "
+      + J([crossOff, crossOn.cross, readOff]));
 
   /* A3 */
   const intro = { by: "AX9-OFF", customer: "CR9-REF", since: "2026-11-14", days: 7, note: "R3 by join link" };
@@ -115,12 +123,29 @@ export async function run({ ok }) {
     && !other.skip && other.row && other.row.customer === "AX9-ON-R",
     "A6 a resale dated from the stand-down naming them is refused, one dated before it is drafted to their account, and another associate's is not touched: "
       + J([later.skip, earlier.skip || (earlier.row && earlier.row.customer), other.skip || (other.row && other.row.customer)]));
-  const target = (date) => ({ rid: "s052", date, customer: "CC9-OKR", product: "salt", qty: 1, total: 100, cash: 100, deliveredQty: 1 });
+  const target = (date, more) => Object.assign({ rid: "s052", date, customer: "CC9-OKR", product: "salt", qty: 1, total: 100, cash: 100, deliveredQty: 1 }, more || {});
   const fixLate = checkCorrection({ assoc: "AX9-OFF", stream: "R2" }, dbook, target("2026-08-20"), true);
   const fixEarly = checkCorrection({ assoc: "AX9-OFF", stream: "R2" }, dbook, target("2026-08-12"), true);
   const said = (r) => (r && r.errs || []).some((e) => /stood down as an associate on 2026-08-15/.test(e));
   ok(said(fixLate) && !said(fixEarly),
     "A6 and a Correction cannot credit a resale to them on a row dated from that day, while one dated before may: " + J([fixLate && fixLate.errs, fixEarly && fixEarly.errs]));
+  /* A6c (Fable's review): nor by booking to their resale account, or by moving an old resale of theirs past the day; a row that already credited
+     them on or after it stays theirs to correct */
+  const toBucket = draftRow({ at: "2026-08-16T01:00:00.000Z", payload: { mode: "new", direction: "SELL", party: "AX9-OFF-R", qty: 1, total: 100, cash: 100, kg: 1, date: "2026-08-16" } }, dbook);
+  const fixParty = checkCorrection({ party: "AX9-OFF-R" }, dbook, target("2026-08-20"), true);
+  const oldR2 = target("2026-08-12", { customer: "AX9-OFF-R", rev: "R2" }), fixDate = checkCorrection({ date: "2026-08-20" }, dbook, oldR2, true);
+  const sameDay = checkCorrection({ cash: 50 }, dbook, target("2026-08-15", { customer: "AX9-OFF-R", rev: "R2" }), true);
+  ok(/AX9-OFF stood down as an associate on 2026-08-15/.test(toBucket.skip || "") && said(fixParty) && said(fixDate) && !said(sameDay),
+    "A6c nor by booking a resale to their account or moving an old resale of theirs past the day, while a row that already credited them stays correctable: "
+      + J([toBucket.skip, fixParty.errs, fixDate.errs, sameDay.errs]));
+  /* A6d (Fable's re-check): another associate named beside it does not hide their account, and an R3 row of theirs cannot move into their account */
+  const viaOther = draftRow({ at: "2026-08-16T01:00:00.000Z", payload: { mode: "new", direction: "SELL", party: "AX9-OFF-R", assoc: "AX9-ON", stream: "R3",
+    qty: 1, total: 100, cash: 100, kg: 1, date: "2026-08-16" } }, dbook);
+  const refRow = target("2026-08-16", { ref: "AX9-OFF", refKg: 1 });
+  const r3to2 = checkCorrection({ stream: "R2" }, dbook, refRow, true), r3toAcct = checkCorrection({ party: "AX9-OFF-R" }, dbook, refRow, true);
+  ok(/AX9-OFF stood down as an associate on 2026-08-15/.test(viaOther.skip || "") && said(r3to2) && said(r3toAcct),
+    "A6d a standing associate named beside it does not hide a stood-down one's resale account, and an R3 row of theirs cannot be moved into their account: "
+      + J([viaOther.skip, r3to2.errs, r3toAcct.errs]));
 
   /* A7: the fold, on the frozen book */
   const ENG = await import("../engine/apply.mjs");
