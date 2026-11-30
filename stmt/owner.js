@@ -2323,30 +2323,40 @@ export const OWNER_JS = `
      or price and sorts nothing; it draws what it is given, a book as its mark and a customer as its code. An order the site has not yet put on the book is under Orders, not here. */
   /* 16 Nov 2026 (the move to Ambient, place G): THE THREE TABLES ARE AMBIENT'S, one set of nine columns, each cell carrying its column's heading (data-label), so under 720px a row is a stack of labelled
      lines and the table never scrolls sideways; a figure stands right (is-num). */
-  var LEDGER_COLS=[['Order',''],['Date',''],['Customer',''],['Book',''],['Units','n'],['Total','n'],['Owed','n'],['Handed over',''],['Stage','']];
+  var LEDGER_COLS=[['Order',''],['Date',''],['Customer',''],['Book',''],['Units','n'],['Total','n'],['Owed','n'],['Handed over','n'],['Stage','']];
   var LEDGER_TABLES=[['open','Open orders','No open orders.'],['pending','Pending orders','No pending orders.'],['recent','Latest 20 orders','No orders on the book.']];
+  /* 01 Dec 2026 (Fable's plan and review): where there is no room a line is brief (Ambient's amb-table--brief): the order's reference its title, what is owed the
+     one figure, then a line of the date, the customer, the book and the stage, with no label since their words say what they are, then a line of the total and
+     what is handed over; Units is left out there, since Handed over says it */
+  var LEDGER_BARE={1:1,2:1,3:1,8:1};
   function ledgerCells(r){
-    var cell=function(i,v){ var td=el('td',LEDGER_COLS[i][1]?'is-num':'',v==null?'':v); td.setAttribute('data-label',LEDGER_COLS[i][0]); return td; };
+    var cell=function(i,v){ var td=el('td',(LEDGER_COLS[i][1]?'is-num':'')+(LEDGER_BARE[i]?' amb-table__bare':'')+(i===4?' amb-table__spare':'')+(i===6?' amb-table__lead':''),v==null?'':v); td.setAttribute('data-label',LEDGER_COLS[i][0]); return td; };
     var owed=cell(6,rm(r.owed)); if(r.advance>0.009) owed.appendChild(el('span','amb-table__sub','goods out, '+rm(r.advance)));
     var book=cell(3); book.appendChild(bookChip(r.product));
-    /* 27 Oct 2026, his word: a row opens in the sale form from here, its reference the tap */
-    var ref=cell(0), open=actOn(el('button','amb-pill amb-pill--sm amb-pill--quiet lopen',r.rid),'ledger.open',r.rid); open.type='button';
+    /* 27 Oct 2026, his word: a row opens in the sale form from here, its reference the tap; 01 Dec 2026: the line's own heading, a reference, not a pill */
+    var ref=el('th'), open=actOn(el('button','amb-ref lopen',r.rid),'ledger.open',r.rid); open.type='button'; ref.setAttribute('scope','row');
     open.setAttribute('aria-label','Open '+r.rid+' to change it'); open.onclick=function(){ amendFor(r.rid); }; ref.appendChild(open);
     return [ref, cell(1,r.date?fmtWhen(r.date):'Undated'), cell(2,r.customer), book, cell(4,String(+r.qty)), cell(5,rm(r.total)),
       owed, cell(7,String(+r.moved)+' of '+String(+r.qty)), cell(8,r.stage)];
   }
+  /* 01 Dec 2026 (his canvas comment: the three tables had the same heads and three sets of widths): ONE TABLE, one head, a <tbody> a part (#led-open,
+     #led-pending, #led-recent) opened by its group row, its name and count; a part with nothing in it says so in one line. A late room, since nine columns
+     need more than 720px: brief lines below about 816px of room */
   function drawLedger(j){
+    var root=document.getElementById('led-book'); if(!root) return;
+    root.textContent='';
+    var table=el('table','amb-table amb-table--stack amb-table--brief ledtable'), head=el('tr');
+    table.appendChild(el('caption','amb-vh','Orders on the book: open, pending and the latest twenty'));
+    LEDGER_COLS.forEach(function(c){ var th=el('th',c[1]?'is-num':'',c[0]); head.appendChild(th); th.setAttribute('scope','col'); });
+    table.appendChild(el('thead')).appendChild(head);
     LEDGER_TABLES.forEach(function(t){
-      var root=document.getElementById('led-'+t[0]), rows=j[t[0]]||[]; if(!root) return;
-      root.textContent='';
-      var h=document.getElementById('led-'+t[0]+'-h'); if(h) h.textContent=t[1]+' · '+rows.length;
-      if(!rows.length){ root.appendChild(el('p','amb-empty rnone',t[2])); return; }
-      var table=el('table','amb-table amb-table--stack ledtable'), head=el('tr'), body=el('tbody');
-      LEDGER_COLS.forEach(function(c){ var th=el('th',c[1]?'is-num':'',c[0]); head.appendChild(th); th.setAttribute('scope','col'); });
-      table.appendChild(el('thead')).appendChild(head); table.appendChild(body);
+      var rows=j[t[0]]||[], body=el('tbody'), g=el('tr','amb-table__group'), gh=el('th',null,t[1]+' · '+rows.length);
+      body.id='led-'+t[0]; gh.id='led-'+t[0]+'-h'; gh.setAttribute('scope','rowgroup'); gh.colSpan=LEDGER_COLS.length; g.appendChild(gh); body.appendChild(g);
+      if(!rows.length){ var nr=el('tr','amb-table__none rnone'), nd=el('td',null,t[2]); nd.colSpan=LEDGER_COLS.length; nr.appendChild(nd); body.appendChild(nr); }
       rows.forEach(function(r){ var tr=el('tr'); tr.setAttribute('data-rid',r.rid); ledgerCells(r).forEach(function(c){ tr.appendChild(c); }); body.appendChild(tr); });
-      root.appendChild(table);
+      table.appendChild(body);
     });
+    var room=el('div','amb-room amb-room--late'); room.appendChild(table); root.appendChild(room);
   }
   async function loadLedger(){
     var status=document.getElementById('ledgerStatus'); if(!status||placeNow!=='orders'||partNow!=='ledger') return;
@@ -6705,12 +6715,15 @@ export const OWNER_JS = `
     }); });
     return out.slice(0,2);
   }
+  /* 01 Dec 2026: in Now and After the unit is in the row's name, as a figures table has it, so a figure keeps to its column and never wraps */
+  function handedFig(f){ return String(+(+f.handed||0).toFixed(3))+' of '+String(+(+f.qty||0).toFixed(3)); }
   function nowAfter(fg){
-    var tb=el('table','amb-table apnow'), hd=el('tr'), body=el('tbody'), thead=el('thead');
+    /* 01 Dec 2026: every card's Now and After has the same heads, a card apart: amb-table--even, so their columns meet down the stack */
+    var tb=el('table','amb-table amb-table--even apnow'), hd=el('tr'), body=el('tbody'), thead=el('thead');
     [['',''],['Now','col'],['After','col']].forEach(function(h,i){ var th=el('th',i?'is-num':'',h[0]); if(h[1]) th.setAttribute('scope','col'); hd.appendChild(th); });
     thead.appendChild(hd); tb.appendChild(thead);
-    [['Paid',rm(fg.now.paid),rm(fg.after.paid)],['Owed',rm(fg.now.owed),rm(fg.after.owed)],['Handed over',handedSay(fg.now),handedSay(fg.after)]].forEach(function(r){
-      var tr=el('tr'), th=el('th','',r[0]); th.setAttribute('scope','row'); tr.appendChild(th);
+    [['Paid',rm(fg.now.paid),rm(fg.after.paid)],['Owed',rm(fg.now.owed),rm(fg.after.owed)],['Handed over',handedFig(fg.now),handedFig(fg.after),', units']].forEach(function(r){
+      var tr=el('tr'), th=el('th','',r[0]); th.setAttribute('scope','row'); if(r[3]) th.appendChild(el('span','amb-vh',r[3])); tr.appendChild(th);
       tr.appendChild(el('td','is-num',r[1]));
       var td=el('td','is-num');
       if(r[1]!==r[2]){ td.className='is-num apchg'; td.appendChild(el('strong','',r[2])); } else td.textContent=r[2];
@@ -8656,14 +8669,18 @@ export const OWNER_JS = `
     if(!ids.length){ if(!s.hidden){ s.hidden=true; s.textContent=''; s.removeAttribute('data-sig'); } return; }   /* a tick that finds nothing again draws nothing */
     var rank=function(b){ return [b.light in STOCK_RANK?STOCK_RANK[b.light]:3, b.coverDays==null?Infinity:+b.coverDays]; };
     ids.sort(function(x,y){ var a=rank(books[x]), c=rank(books[y]); return a[0]-c[0]||a[1]-c[1]; });
-    /* 22 Oct 2026 (canvas Needs you): each book's figures: the shelf, what is agreed and what is free, the meter of what is agreed of the shelf (full,
-       and ember, once promised past it or with nothing on it), the days of cover (4 wk+ past four weeks), and the next lot's units and day */
+    /* 01 Dec 2026 (his canvas comment, purposeful design; Fable's plan): A BOOK IS ONE ROW SAYING WHETHER IT RUNS OUT BEFORE MORE ARRIVES. The light the
+       Desk judged is the toned first word, why after it (what is promised once the shelf is all spoken for, else how long it lasts), the shelf the one figure,
+       the next lot under it (None on order unless the light is green), and the days of cover the one bar, on a fixed four weeks. Free and Agreed are not
+       shown: served free is the shelf less what is paid ahead, and agreed counts that paid-ahead again, so the three read as a sum that fails. */
+    var STOCK_SCALE=28;
     var rows=ids.map(function(p){
       var b=books[p], shelf=+b.shelf||0, commit=+b.commit||0, free=+b.free||0, transit=+b.transit||0, by=glanceStock.by&&glanceStock.by[p], light=b.light in STOCK_RANK?b.light:'';
-      return {p:p, light:light, shelf:stockFig(shelf), agreed:stockFig(commit), free:stockFig(free), neg:free<-0.009,
-        fill:shelf>0.009?Math.min(100,Math.round(commit/shelf*100)):commit>0.009?100:0, ember:light==='red'||commit>shelf+0.009,
-        cover:free<=0.009?'0 d':b.coverDays==null?'4 wk+':b.coverDays+' d',
-        lot:transit>0.009?units(transit)+(by?' · '+glanceDay(by):''):by?'None yet · '+glanceDay(by):'None'};
+      var days=free<=0.009?0:b.coverDays==null?null:+b.coverDays;
+      return {p:p, light:light, shelf:stockFig(shelf),
+        why:days===0?(commit>0.009?stockFig(commit)+' promised':''):days==null?'lasts 4 wk+':'lasts '+days+' d',
+        days:days==null?STOCK_SCALE:Math.min(STOCK_SCALE,days),
+        lot:transit>0.009?'+'+stockFig(transit)+(by?' due '+glanceDay(by):''):by?'Lot due '+glanceDay(by):light==='green'?'':'None on order'};
     });
     var sig=JSON.stringify([glanceStock.today,rows]);
     if(s.hidden) s.hidden=false;
@@ -8674,28 +8691,29 @@ export const OWNER_JS = `
        cover and the next lot. */
     var h=el('h2','amb-section','Stock by book'); h.setAttribute('data-head','');
     if(glanceStock.today) h.title='As measured on '+glanceDay(glanceStock.today);
-    h.appendChild(el('span','amb-section__note','Units'+(glanceStock.today?' \u00b7 measured '+glanceDay(glanceStock.today):'')));
+    h.appendChild(el('span','amb-section__note','Units'+(glanceStock.today?' \u00b7 '+glanceDay(glanceStock.today):'')));   /* 01 Dec 2026: the title says As measured on */
     s.appendChild(h);
-    var chipOf=function(r){ return r.light?amb.node('<span class="amb-chip'+(STOCK_TONE[r.light]?' amb-chip--'+STOCK_TONE[r.light]:'')+'"><span class="amb-chip__dot"></span>'+esch(STOCK_WORD[r.light])+'</span>'):null; };
-    var tb=el('table','amb-table amb-table--stack'), th=el('thead'), hr=el('tr'), bd=el('tbody');
-    tb.appendChild(el('caption','sr','Stock by book, worst first'));
-    var cols=[['Book'],['Light'],['Shelf',1],['Agreed',1],['Free',1],['Of shelf'],['Cover',1],['Next lot']];
-    cols.forEach(function(x){ var c=el('th',x[1]?'is-num':null,x[0]); c.setAttribute('scope','col'); hr.appendChild(c); });
-    th.appendChild(hr); tb.appendChild(th);
+    /* a status list, worst first: Ambient's meter rows, the Counter's Availability row (the book's coin, its name, the light in words); one device a
+       meaning, the hue the coin's alone, the tone the word's alone, the bar untoned */
+    var ul=el('ul','amb-list amb-list--ruled');
+    ul.setAttribute('aria-label','Stock by book, worst first');
     rows.forEach(function(r){
-      var tr=el('tr'), cell=function(label,cls,text){ var td=el('td',cls,text); td.setAttribute('data-label',label); tr.appendChild(td); return td; };
-      tr.setAttribute('data-book',r.p);
-      cell('Book').appendChild(nBook(r.p));
-      var lc=cell('Light'), c=chipOf(r); if(c) lc.appendChild(c);
-      cell('Shelf','is-num',r.shelf); cell('Agreed','is-num'+(r.ember?' amb-neg':''),r.agreed); cell('Free','is-num'+(r.neg?' amb-neg nfree--neg':''),r.free);
-      var mc=cell('Of shelf'), m=el('progress','amb-meter'); m.max=100; m.value=r.fill; m.setAttribute('aria-label','Agreed '+r.agreed+' of '+r.shelf); mc.appendChild(m);
-      cell('Cover','is-num',r.cover); cell('Next lot',null,r.lot);
-      bd.appendChild(tr);
+      var li=el('li','amb-row amb-row--meter'), tx=el('span','amb-row__text'), sub=el('span','amb-row__sub'), tr=el('span','amb-row__trail amb-row__trail--stack'), m=el('progress','amb-meter amb-meter--goods');
+      li.setAttribute('data-book',r.p); if(r.light) li.setAttribute('data-light',r.light);
+      li.appendChild(markThumb(r.p));
+      tx.appendChild(el('span','amb-row__title',r.p.charAt(0).toUpperCase()+r.p.slice(1)));
+      if(r.light){ sub.appendChild(el('strong',STOCK_TONE[r.light]?'amb-'+STOCK_TONE[r.light]:null,STOCK_WORD[r.light])); if(r.why) sub.appendChild(document.createTextNode(' · '+r.why)); }
+      else sub.textContent=r.why;
+      tx.appendChild(sub); li.appendChild(tx);
+      var amt=el('span','amb-row__amount',r.shelf); amt.appendChild(el('span','amb-vh',' units on the shelf')); tr.appendChild(amt);
+      if(r.lot){ var lot=el('span','amb-row__age'); if(r.lot.charAt(0)==='+') lot.appendChild(el('span','amb-vh','next lot ')); lot.appendChild(document.createTextNode(r.lot)); tr.appendChild(lot); }
+      li.appendChild(tr);
+      m.max=STOCK_SCALE; m.value=r.days; m.setAttribute('aria-hidden','true'); li.appendChild(m);
+      ul.appendChild(li);
     });
-    /* 01 Dec 2026 (Ambient 0.7.47, a room): the table lays out by the room it stands in, the queue's pane from 960px, not the screen; so it is
-       labelled lines there as on a phone, never columns cut at the pane's edge */
-    var room=el('div','amb-room'); room.appendChild(tb);
-    tb.appendChild(bd); s.appendChild(room);
+    /* 01 Dec 2026 (Ambient 0.7.47, a room): the list lays out by the room it stands in, the queue's pane from 960px, so a pane of a phone's width drops
+       what trails a row under its words as a phone does */
+    var room=el('div','amb-room'); room.appendChild(ul); s.appendChild(room);
   }
   /* a kind chosen from its tab (22 Oct 2026: Jump to is gone, every kind is in view) */
   function nPick(k){ nKind=k; kindMark(); drawNeeds(); }
@@ -8793,42 +8811,58 @@ export const OWNER_JS = `
     try{ cards=await refs('/all/assoc'); drawCards(); }
     catch(e){ sayFail(e); }
   }
-  /* 16 Nov 2026, THE MOVE TO AMBIENT (place H, Associates): A BOOK IS ITS CHIP AND HOW MANY; its associates are one Table, which stacks into labelled lines where there is no room: what they bought, sold for him and
-     brought in, right-aligned, the counts beside, and the reward on salt alone as the system's meter, in units; the code opens their account */
-  function assocMeter(w){
-    var cell=el('div','ameter'), m=el('progress','amb-meter'), words=w.earned+' earned, '+w.taken+' taken, '+(Math.round(w.left*100)/100)+' left'+(w.held?', held while away':'')+', '+Math.round(w.next*100)+'% to next';
-    m.max=100; m.value=Math.max(0, Math.min(100, Math.round(w.next*100)));
-    m.setAttribute('aria-label','Reward, '+(Math.round(w.left*100)/100)+' units left, '+Math.round(w.next*100)+'% of the way to the next');
-    cell.appendChild(m); cell.appendChild(el('span','amb-field__hint',words));
-    return cell;
-  }
+  /* 01 Dec 2026 (his canvas comment, purposeful design; Fable's plan): THE ASSOCIATES ARE ONE REGISTER FOR EVERY BOOK, which he reads down to see who
+     carries a book and what reward is owed or soon will be. One table, one head, one set of widths (tables that share their heads share their columns), a
+     <tbody> a book opened by its group row (the book's chip and how many). Six columns, not nine: the code, with its stars, Founder or Away under it, opens the
+     account; each stream's money with its count under it; the share; the reward's bar in units. Rank is the order the rows come in. Where there is no room each
+     associate is a brief line (Ambient's amb-table--brief): the code, the share trailing, the three streams in one line, the reward's bar last. */
+  function nBookName(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return k.charAt(0).toUpperCase()+k.slice(1); }
+  var ASSOC_HEADS=['Associate','Bought','Sold','Brought in','Share','Reward, units'];
   function assocCode(code, act){
     var acc=OWNER.accounts.filter(function(x){ return x.code===code&&x.username; })[0];
     if(!acc) return el('b','acode',code);
-    var b=actOn(el('button','amb-pill amb-pill--quiet amb-pill--sm acode apick',code),act||'assoc.open',code); b.type='button';
+    var b=actOn(el('button','amb-ref acode apick',code),act||'assoc.open',code); b.type='button';
     b.addEventListener('click', function(){ showPlace('customers','accounts',{fresh:true, push:true}); openCard(acc.username); });
     return b;
   }
-  function assocTable(p){
-    var table=el('table','amb-table amb-table--stack atable'), hr=el('tr'), body=el('tbody'), tiered=p.rows.some(function(r){ return !!r.reward; });
-    var heads=['Associate','Standing','Bought','Sold','Introduced','Resales','Referred','Share',tiered?'Reward, units':'Reward'], num={2:1,3:1,4:1,5:1,6:1,7:1};
-    table.appendChild(el('caption','amb-vh','Each associate, this book'));
-    heads.forEach(function(h, i){ var th=el('th',num[i]?'is-num':null,h); th.setAttribute('scope','col'); hr.appendChild(th); });
-    table.appendChild(el('thead')).appendChild(hr); table.appendChild(body);
-    p.rows.forEach(function(r){
-      var tr=el('tr',r.departed?'off':null), marks=[]; if(r.founder) marks.push('founder'); if(r.rank) marks.push('#'+r.rank); if(r.departed) marks.push('away'); if(r.stars) marks.push(new Array(r.stars+1).join('★'));
-      var cells=[assocCode(r.id,'assoc.open-row'), marks.join(' · '), rm(r.bought), rm(r.soldFor), rm(r.introduced), r.onward?String(r.onward):'', r.referred?String(r.referred):'', r.share?r.share+'%':'', null];
-      cells.forEach(function(v, i){
-        var td=el('td',num[i]?'is-num':null); td.setAttribute('data-label',heads[i]);
-        if(i===8){ if(r.reward&&r.reward.next!=null) td.appendChild(assocMeter(r.reward)); else if(r.reward) td.textContent=r.reward.earned+' earned, '+r.reward.taken+' taken, '+(Math.round(r.reward.left*100)/100)+' left'; else td.textContent=tiered?'':'None on this book'; }
-        else if(typeof v==='string') td.textContent=v; else td.appendChild(v);
-        if(i===0) td.classList.add('astand2');
-        tr.appendChild(td);
+  function assocTable(products){
+    var table=el('table','amb-table amb-table--stack amb-table--brief atable'), hr=el('tr');
+    table.appendChild(el('caption','amb-vh','Each associate, by book'));
+    ASSOC_HEADS.forEach(function(h, i){ var th=el('th',i>=1&&i<=4?'is-num':null,h); th.setAttribute('scope','col'); hr.appendChild(th); });
+    table.appendChild(el('thead')).appendChild(hr);
+    products.forEach(function(p){
+      var body=el('tbody'), tiered=p.rows.some(function(r){ return !!r.reward; }), g=el('tr','amb-table__group'), gh=el('th');
+      body.setAttribute('data-book',p.product);
+      gh.setAttribute('scope','rowgroup'); gh.colSpan=ASSOC_HEADS.length;
+      gh.textContent=nBookName(p.product)+' · '+(p.rows.length+(p.rows.length===1?' associate':' associates')+(p.rows.length&&!tiered?' · no reward on this book':''));
+      g.appendChild(gh); body.appendChild(g);
+      if(!p.rows.length){ var nr=el('tr','amb-table__none'), nd=el('td',null,'Nobody on this book yet.'); nd.colSpan=ASSOC_HEADS.length; nr.appendChild(nd); body.appendChild(nr); }
+      p.rows.forEach(function(r){
+        var tr=el('tr',r.departed?'off':null), th=el('th'), marks=[];
+        if(r.stars) marks.push(new Array(r.stars+1).join('★')); if(r.founder) marks.push('Founder'); if(r.departed) marks.push('Away');
+        th.setAttribute('scope','row'); th.appendChild(assocCode(r.id,'assoc.open-row'));
+        if(marks.length) th.appendChild(el('span','amb-table__sub',marks.join(' · ')));
+        tr.appendChild(th);
+        var cell=function(i,cls,text,sub){ var td=el('td',cls,text); td.setAttribute('data-label',ASSOC_HEADS[i]); if(sub) td.appendChild(el('span','amb-table__sub',sub)); tr.appendChild(td); return td; };
+        cell(1,'is-num',rm(r.bought));
+        cell(2,'is-num',rm(r.soldFor),r.onward?r.onward+(+r.onward===1?' onward sale':' onward sales'):'');
+        cell(3,'is-num',rm(r.introduced),r.referred?r.referred+(+r.referred===1?' person':' people'):'');
+        cell(4,'is-num amb-table__lead',r.share?r.share+'%':'');
+        var rc=cell(5,null), w=r.reward;
+        if(w){
+          var left=Math.round(w.left*100)/100;
+          if(w.next!=null){
+            var pc=Math.max(0, Math.min(100, Math.round(w.next*100))), m=el('progress','amb-meter');
+            m.max=100; m.value=pc; m.setAttribute('aria-label','Reward, '+left+' units left, '+pc+'% of the way to the next');
+            rc.appendChild(m); rc.appendChild(el('span','amb-table__sub',left+' left · '+pc+'%'+(w.held?' · held':'')));
+          } else rc.textContent=left+' left';
+        }
+        body.appendChild(tr);
       });
-      body.appendChild(tr);
+      table.appendChild(body);
     });
-    /* 01 Dec 2026 (Ambient 0.7.47): a late room, since nine columns with the reward's meter need more than 720px: lines below about 816px of room */
-    var room=el('div','amb-room amb-room--late'); room.appendChild(table);
+    /* 01 Dec 2026 (Ambient 0.7.47, a room): the table lays out by the room it stands in, so brief lines below 720px of room, columns above */
+    var room=el('div','amb-room'); room.appendChild(table);
     return room;
   }
   function drawCards(){
@@ -8841,12 +8875,7 @@ export const OWNER_JS = `
       return;
     }
     if(head) head.textContent='As at '+(cards.at?stampDay(cards.at):'the last publish')+'.';
-    cards.products.forEach(function(p){
-      var hd=el('h2','amb-section aprodhead'), tag=el('span','aprodtag'); tag.appendChild(bookChip(p.product)); hd.appendChild(tag);
-      hd.appendChild(el('span','amb-section__note',p.rows.length+(p.rows.length===1?' associate':' associates'))); wrap.appendChild(hd);
-      if(!p.rows.length){ wrap.appendChild(el('p','amb-empty','Nobody on this book yet.')); return; }
-      wrap.appendChild(assocTable(p));
-    });
+    wrap.appendChild(assocTable(cards.products));
   }
   /* ---- THE TEST ACCOUNT (v689) --------------------------------------------------------------
      One tap makes it, one tap takes it away with everything it wrote. It is his own, so the item

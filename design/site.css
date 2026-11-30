@@ -46,7 +46,6 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 @media (max-width: 959px) { #nrecord:not(:has(> #nopen:not([hidden]))) { display: none; } }
 .npane__title { overflow-wrap: anywhere; }
 /* Stock by book: the table's meter stays a hand's width */
-.nstock .amb-meter { min-width: 4rem; }
 /* Approve: the head of the list, the cards, the save bar over them */
 .aphead { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); }
 .aphead__n { margin: 0; }
@@ -216,10 +215,8 @@ fieldset.amb-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .apct__prev { display: grid; gap: var(--amb-space-2); }
 .apct__table .apct__at { font-weight: 600; }
 .apct__step .amb-input { text-align: center; font-variant-numeric: normal; }
-/* the associates' table: the reward's meter over its words */
-.ameter { display: grid; gap: var(--amb-space-1); min-width: 12rem; }
+/* the associates' table: an associate who is away steps back */
 .atable tr.off { opacity: .6; }
-.aprodhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2) var(--amb-space-3); }
 /* the links' and the associates' lists stand in their place's stack, the way the accounts' do */
 #glist, #jlist, #clist { display: contents; }
 
@@ -437,7 +434,6 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 /* the choice of a point and the pool's pools */
 .maker-point-pick { min-width: 0; }
 .ledgrp > .amb-section { padding-top: 0; }
-.ledtable .amb-pill { white-space: nowrap; }
 .ledtable td > .amb-chip { justify-self: start; }
 .aback { justify-self: start; }
 /* ---- Counter: the small pages and the test surface (place E) ---- */

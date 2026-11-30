@@ -816,8 +816,9 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         /* 16 Oct 2026: THE MINI LEDGER, three tables of the folded book in this order: Open orders, Pending orders and the latest twenty. Every other part of Orders
            is shut while it shows (stmt/owner.js, loadLedger). */
         + '<div id="oLedger" class="amb-stack" data-in="orders.ledger"><p class="amb-field__hint" id="ledgerStatus" role="status">Reading.</p><section class="amb-stack ledgrp" id="led-tie" aria-label="Order and book"></section>'
-        + [["open", "Open orders"], ["pending", "Pending orders"], ["recent", "Latest 20 orders"]].map(([k, w]) => '<section class="amb-stack ledgrp" aria-labelledby="led-' + k + '-h"><h2 class="amb-section" id="led-' + k + '-h">' + w
-          + '</h2><div id="led-' + k + '" role="region" aria-labelledby="led-' + k + '-h"></div></section>').join("") + "</div>"
+        /* 01 Dec 2026 (his canvas comment: tables with the same heads align, Ambient-wide): the three are ONE table, a <tbody> a part opened by its group row
+           (stmt/owner.js drawLedger), so they share one head and one set of widths */
+        + '<section class="amb-stack ledgrp" id="led-book" aria-label="Orders on the book"></section></div>'
         + "</div></div>"
         /* CUSTOMERS: the people. Accounts is S9 9.2's list, one list for what Send and Review were: found by a word, narrowed by a
            filter, and a row opens the account beside the list from 860px, in its place below it on a phone. */
@@ -2620,13 +2621,16 @@ const CLIENT_JS = `
       var shown=(p.lines||[]).filter(function(l){ return !pick||(l.date||'').slice(0,7)===pick; });
       if(!shown.length) pane.appendChild(hSay(tw('rew.noMonth')));
       else {
-        var t=el('table','amb-table amb-table--stack'), th=el('thead'), tr=el('tr');
-        [[tw('rew.date'),''],[tw('rew.what'),''],[tw('sh.size'),'is-num'],['RM','is-num']].forEach(function(c){ tr.appendChild(el('th',c[1]||null,c[0])); });
+        /* 01 Dec 2026 (his word: tables that share their heads share their columns): each book's lines stand apart, a month's select between, so each takes
+           Ambient's amb-table--even and the columns meet down the page */
+        /* and where there is no room each line is brief (Fable's review): what it was its title, its ringgit trailing, its day and size under it */
+        var t=el('table','amb-table amb-table--stack amb-table--even amb-table--brief'), th=el('thead'), tr=el('tr');
+        [[tw('rew.date'),'is-day'],[tw('rew.what'),''],[tw('sh.size'),'is-num'],['RM','is-num']].forEach(function(c){ tr.appendChild(el('th',c[1]||null,c[0])); });
         th.appendChild(tr); t.appendChild(th);
         var tb=el('tbody');
         shown.forEach(function(l){
-          var row=el('tr'), cells=[[tw('rew.date'),l.date||'',''],[tw('rew.what'),tw(l.kind==='own'?'rew.bought':'rew.through'),''],[tw('sh.size'),unitsOf(l.qty,p.unit),'is-num'],['RM',rm(l.rm),'is-num']];
-          cells.forEach(function(c){ var td=el('td',c[2]||null,c[1]); td.setAttribute('data-label',c[0]); row.appendChild(td); });
+          var row=el('tr'), cells=[[tw('rew.date'),l.date||'','amb-table__bare'],[tw('rew.what'),tw(l.kind==='own'?'rew.bought':'rew.through'),'',1],[tw('sh.size'),unitsOf(l.qty,p.unit),'is-num amb-table__bare'],['RM',rm(l.rm),'is-num amb-table__lead amb-table__bare']];
+          cells.forEach(function(c){ var td=el(c[3]?'th':'td',c[2]||null,c[1]); if(c[3]) td.setAttribute('scope','row'); else td.setAttribute('data-label',c[0]); row.appendChild(td); });
           tb.appendChild(row);
         });
         t.appendChild(tb); pane.appendChild(t);
