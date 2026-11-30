@@ -6228,6 +6228,24 @@ const CLIENT_JS = `
   }
   /* a row's second line or title: words, or a node */
   function hSlot(cls,x){ var s=el('span',cls); if(x!=null&&typeof x==='object') s.appendChild(x); else if(x!=null) s.textContent=String(x); return s; }
+  /* 30 Nov 2026 (the pace, Ambient 0.7.45): AN ORDER THAT HAS MOVED PART WAY SHOWS TWO SLIM LANES UNDER ITS SECOND LINE, goods handed over on top and money paid
+     beneath, on one fixed scale. paceOf reads the order and the owed figure of the surface that draws it (dueOf on the customer's page, ordDue on his), so a credit
+     counts and the lane agrees with what is owed; a claim not yet received never fills it. A measure is none within 0.0004 of a unit or RM 0.004 of nothing, full
+     within the same of its whole, else part. The lanes are drawn from the first movement until both are complete: never when both are none, never when both are full. */
+  function paceOf(o,due){
+    var qty=+o.qty||0, whole=(+o.total||0)+(+o.delivery||0);
+    if(!(qty>0)||!(whole>0.004)) return null;
+    var mv=Math.min(qty,Math.max(0,+o.moved||0)), left=Math.min(whole,Math.max(0,+due||0)), paid=+(whole-left).toFixed(2);
+    var g=mv<=0.0004?'none':mv>=qty-0.0004?'full':'part', m=paid<=0.004?'none':left<=0.004?'full':'part';
+    return {qty:qty, moved:g==='full'?qty:g==='none'?0:mv, whole:whole, paid:m==='full'?whole:m==='none'?0:paid, goods:g, money:m, draw:!(g==='none'&&m==='none')&&!(g==='full'&&m==='full')};
+  }
+  function paceNum(n){ return String(Math.round((+n||0)*1000)/1000); }
+  function paceNode(p){
+    var s=el('span','amb-pace'), g=el('progress','amb-meter amb-pace__lane'), m=el('progress','amb-meter amb-pace__lane amb-pace__lane--paid');
+    s.setAttribute('aria-hidden','true');
+    g.setAttribute('max',String(p.qty)); g.setAttribute('value',String(p.moved)); m.setAttribute('max',String(p.whole)); m.setAttribute('value',String(p.paid));
+    s.appendChild(g); s.appendChild(m); return s;
+  }
   /* a row: whole a button; or static, an li carrying controls of its own. attrs is {name:value} */
   function hRow(p){
     var b=el(p.tag||'button','amb-row'+(p.meter?' amb-row--meter':'')); if(b.tagName==='BUTTON') b.type='button';

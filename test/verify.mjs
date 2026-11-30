@@ -50651,6 +50651,11 @@ await (async () => {
   await (await import("./admin-orders-v2.mjs")).run({ ok, pageWork });
 })();
 
+section("30 Nov 2026: an order row that has moved part way draws its pace, two lanes, goods then money, on Salt Admin (Ambient 0.7.45)");
+await (async () => {
+  await (await import("./pace-admin-rows.mjs")).run({ ok, pageWork });
+})();
+
 section("2 Nov 2026: the open order, both sides, and the open account, on his canvas");
 await (async () => {
   await (await import("./admin-open-order.mjs")).run({ ok, pageWork });

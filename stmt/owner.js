@@ -4971,13 +4971,16 @@ export const OWNER_JS = `
   }
   /* what a row says, one place for both drawings: the books, the code, the way, the units, why it waits on him or what it still owes, how long, the total and the move */
   function ordFacts(e){
-    var o=e.order, st=e.stage, f={tags:[], code:'', who:'', way:'', units:'', why:'', age:'', owed:0, late:'', total:0, move:'', placed:false};
+    var o=e.order, st=e.stage, f={tags:[], code:'', who:'', way:'', units:'', why:'', age:'', owed:0, late:'', total:0, move:'', placed:false, pace:null};
     if(o){
       var held=makerAccHeld(o)&&o.price.state==='offered', sent=ordPays(o).reduce(function(s,p){ return s+(+p.amount||0); },0);
       f.tags=[o.product]; f.code=codeByUser(o.u); f.who=codeOfUser(o.u); f.way=ordWayWord(o,st); f.units=units(o.qty);
       f.why=o.test?'Practice':makerCashHeld[e.id]?'Cash held':held?'Offered, their yes':orderAsked(o)?'Asked a question':ordPays(o).length?'Says sent '+rmShort(sent):o.again&&o.again.length?'Send again':o.againOf?orderRef(o.againOf)+' again':st==='placed'&&o.history&&o.history[0]&&o.history[0].by==='desk'?'You placed':'';   /* v1377: one he placed on their page */
       f.placed=st==='placed'&&!f.why;
       f.total=(+o.total||0)+(+o.delivery||0); f.owed=Math.max(0,ordDue(o));
+      /* 30 Nov 2026 (the pace, Ambient 0.7.45): an agreed order that has moved part way draws two lanes, goods then money, from the first movement until both are complete;
+         the books' rows, a trip, a day and a practice order draw none, and the owed figure is ordDue's, so a credit counts */
+      if(!o.test&&(st==='confirmed'||st==='ready'||st==='paid')){ var pc=paceOf(o,ordDue(o)); if(pc&&pc.draw) f.pace=pc; }
       /* 28 Oct 2026: cash held for the order shuts every control of its card, so the row offers no move beside it either */
       f.move=makerCashHeld[e.id]||makerCashStorageError?'':ordMove(o);
       f.age=st==='done'||st==='ended'?ordDay(e):ageOf(o.at);
@@ -5007,7 +5010,13 @@ export const OWNER_JS = `
       :[wu,owes?(f.late?f.late+' late':owes):f.age].filter(Boolean).join(' · ');
     f.subTone=f.why||f.placed?'why':owes&&f.late?'late':'';
     f.aria=[f.code,f.tags.map(bookWord).join(', '),f.way,f.units,f.cell,rmShort(f.total)].filter(Boolean).join(', ');
+    /* 30 Nov 2026 (the pace): the link says each measure that is strictly part; a measure at nothing or at its whole says nothing, the row's own words carry it */
+    if(f.pace){ var say=paceSay(o,f.pace); f.aria+=(f.pace.goods==='part'?', '+say.goods:'')+(f.pace.money==='part'?', '+say.paid:''); }
     return f;
+  }
+  /* the pace in words, a clause each: what is collected (or delivered) and what is paid, as the link and the order card's two meters say them */
+  function paceSay(o,p){
+    return {goods:paceNum(p.moved)+' of '+paceNum(p.qty)+(o.mode==='deliver'?' delivered':' collected'), paid:rmShort(p.paid)+' of '+rmShort(p.whole)+' paid'};
   }
   /* 16 Nov 2026, the move to Ambient (place G): AN ORDER IS AMBIENT'S ROW in one list, the same on a phone and wide (the queue is the first pane, the open order the second). The book's mark
      is the thumb (a trip's others a +N chip), the code the title, why it waits on him or what it owes and how long the second line (the late amount in the loss colour), the total at the
@@ -5042,7 +5051,7 @@ export const OWNER_JS = `
     var open=el('a','amb-row__main ordrow'); open.setAttribute('href','#orders'); open.setAttribute('data-order',e.id); actOn(open,'order.open',e.id); open.setAttribute('aria-label',f.aria);
     if(f.tags[0]) open.appendChild(markThumb(f.tags[0],'md'));
     var tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub'+(f.subTone==='late'?' amb-neg':f.subTone==='why'?' ordwhy':''),f.sub);
-    ti.appendChild(whoTag(el('span','ocode',f.code),f.who)); ordTagNodes(f,ti); tx.appendChild(ti); tx.appendChild(sub); open.appendChild(tx);
+    ti.appendChild(whoTag(el('span','ocode',f.code),f.who)); ordTagNodes(f,ti); tx.appendChild(ti); tx.appendChild(sub); if(f.pace) tx.appendChild(paceNode(f.pace)); open.appendChild(tx);
     row.appendChild(open);
     var tr=el('span','amb-row__trail'); tr.appendChild(el('span','amb-row__amount',rmShort(f.total)));
     var g=ordMoveGhost(e,f); if(g) tr.appendChild(g);
