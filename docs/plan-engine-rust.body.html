@@ -1,0 +1,174 @@
+<div class="amb-shell" data-mood="lagoon"><main class="amb-screen">
+<header class="amb-hero amb-hero--doc amb-mesh"><span class="amb-chip amb-chip--glass">Plan 3 of 3, 30 Nov 2026, not built</span>
+<h1 class="amb-hero__title">The engine's 548 KB of JavaScript becomes one Rust crate in 11 stages, proved against the old engine call for call</h1>
+<p class="amb-hero__sub">Your words of 30 Nov 2026: "create a plan for the engine move from Node.js to Rust. I am expecting a much more durable app moving forward. Refer to the attached PDF." The PDF is your Gemini conversation; its outline is kept and five things it could not see from a file list are added.</p>
+<p class="amb-hero__time">Plan only. The JavaScript engine stays the engine of record until each group of modules has run beside its Rust twin for seven days with no difference, and each cut-over is yours to call. Written to be handed to one fresh session and reviewed by this one.</p></header>
+<div class="amb-doc">
+<nav class="amb-contents" aria-label="Contents"><p class="amb-contents__title">Contents</p><ol class="amb-contents__list">
+<li><a class="amb-contents__link" href="#is">The engine as it is</a></li>
+<li><a class="amb-contents__link" href="#pdf">What the PDF got right, and what it missed</a></li>
+<li><a class="amb-contents__link" href="#buys">What Rust buys, plainly</a></li>
+<li><a class="amb-contents__link" href="#design">The design, decided</a></li>
+<li><a class="amb-contents__link" href="#stages">The eleven stages</a></li>
+<li><a class="amb-contents__link" href="#proof">The four proofs</a></li>
+<li><a class="amb-contents__link" href="#order">Order among the three plans</a></li>
+<li><a class="amb-contents__link" href="#hand">The hand-over brief</a></li>
+<li><a class="amb-contents__link" href="#review">What the review will read</a></li>
+<li><a class="amb-contents__link" href="#asks">Asks</a></li>
+</ol></nav>
+<div class="amb-doc__body">
+
+<section class="amb-sec" id="is"><h2 class="amb-section">The engine as it is <span class="amb-section__note">read from the code, 30 Nov 2026</span></h2>
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>The twelve modules in scope, leaves first</caption>
+<thead><tr><th scope="col">Module</th><th scope="col">Size, bytes</th><th scope="col">Lines</th><th scope="col">Imports</th><th scope="col">Mutation needles on its text</th></tr></thead><tbody>
+<tr><th scope="row">pinned</th><td data-label="Size, bytes">1,153</td><td data-label="Lines">9</td><td data-label="Imports">none</td><td data-label="Mutation needles on its text">4</td></tr>
+<tr><th scope="row">rid</th><td data-label="Size, bytes">2,017</td><td data-label="Lines">31</td><td data-label="Imports">none</td><td data-label="Mutation needles on its text">0</td></tr>
+<tr><th scope="row">expect</th><td data-label="Size, bytes">2,943</td><td data-label="Lines">34</td><td data-label="Imports">none</td><td data-label="Mutation needles on its text">10</td></tr>
+<tr><th scope="row">sort</th><td data-label="Size, bytes">3,572</td><td data-label="Lines">79</td><td data-label="Imports">none</td><td data-label="Mutation needles on its text">0</td></tr>
+<tr><th scope="row">oneoff</th><td data-label="Size, bytes">4,738</td><td data-label="Lines">50</td><td data-label="Imports">none</td><td data-label="Mutation needles on its text">10</td></tr>
+<tr><th scope="row">rules</th><td data-label="Size, bytes">38,111</td><td data-label="Lines">442</td><td data-label="Imports">none</td><td data-label="Mutation needles on its text">26</td></tr>
+<tr><th scope="row">pricing</th><td data-label="Size, bytes">71,459</td><td data-label="Lines">916</td><td data-label="Imports">none</td><td data-label="Mutation needles on its text">85</td></tr>
+<tr><th scope="row">position</th><td data-label="Size, bytes">151,398</td><td data-label="Lines">1,952</td><td data-label="Imports">rules</td><td data-label="Mutation needles on its text">153</td></tr>
+<tr><th scope="row">snapshot</th><td data-label="Size, bytes">54,651</td><td data-label="Lines">700</td><td data-label="Imports">position, pricing</td><td data-label="Mutation needles on its text">97</td></tr>
+<tr><th scope="row">book-inputs</th><td data-label="Size, bytes">6,219</td><td data-label="Lines">71</td><td data-label="Imports">snapshot, rules</td><td data-label="Mutation needles on its text">29</td></tr>
+<tr><th scope="row">stages</th><td data-label="Size, bytes">92,882</td><td data-label="Lines">1,088</td><td data-label="Imports">position, oneoff, and <code>src/drafter.js</code></td><td data-label="Mutation needles on its text">176</td></tr>
+<tr><th scope="row">apply</th><td data-label="Size, bytes">118,463</td><td data-label="Lines">1,337</td><td data-label="Imports">position, pricing, rules, rid, oneoff, expect, and <code>src/vault-pair.js</code></td><td data-label="Mutation needles on its text">147</td></tr>
+<tr><th scope="row">Total</th><td data-label="Size, bytes">547,606</td><td data-label="Lines">6,709</td><td data-label="Imports">two reach outside the engine</td><td data-label="Mutation needles on its text">737</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Counted from <code>engine/</code> and <code>test/*.mutations.json</code> by an explorer on 30 Nov 2026. <code>qr.mjs</code> (20,026 bytes) and <code>geo.mjs</code> (1,226 bytes) are left in JavaScript on purpose; see D1.</p>
+</div>
+<div class="amb-prose">
+<p>It runs in four places: Node (17 tools and 94 test files import it), the Desk Worker (12 files in <code>src/</code>), the page (six modules inlined into the master's ENGINE block by <code>tools/engine.mjs</code>, read as the globals <code>POSITION_ENGINE</code>, <code>PRICING_ENGINE</code>, <code>SNAPSHOT_ENGINE</code> and <code>PRICING_RULES</code>), and jsdom (every tool that opens the master, the standing-state table among them). The Counter Worker imports none of it.</p>
+<p>Money is ringgit as a floating-point number at up to two decimal places, quantity up to four. The engine holds about 390 rounding sites (<code>toFixed</code> 361 times, <code>Math.round</code> 30) and compares with tolerances (<code>0.009</code> 126 times, <code>0.004</code> 80). No Rust tool is installed on the laptop, and the idea appears nowhere in the repo's notes before today.</p>
+</div>
+</section>
+
+<section class="amb-sec" id="pdf"><h2 class="amb-section">What the PDF got right, and what it missed</h2>
+<div class="amb-prose">
+<p><strong>Kept from it:</strong> one crate and one boundary; the old engine as the oracle; a spike on <code>pinned.mjs</code> through every runtime before any money code; a round trip of the real <code>ledger/book.json</code> before any calculation; leaves first; Workers must import the compiled module statically (Cloudflare's documentation confirms a Worker may not compile one from bytes). It also said TypeScript would give most of the safety for none of the rewrite; you chose Rust for speed as well, and this plan follows that.</p>
+</div>
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>Five things the code shows that a file list could not</caption>
+<thead><tr><th scope="col">Finding</th><th scope="col">Why it matters</th><th scope="col">Where the plan answers it</th></tr></thead><tbody>
+<tr><th scope="row">1. The Desk calls the engine 140 ways, a row at a time</th><td data-label="Why it matters">"Thin wrappers so callers keep working" would turn every such call into a copy of a row across the boundary, slower than today</td><td data-label="Where the plan answers it">D4: the book is loaded into the engine once and a row is named by its number</td></tr>
+<tr><th scope="row">2. 737 mutation needles patch the engine's JavaScript text</th><td data-label="Why it matters">Your rule is that a check is proved red by a mutation before its green is trusted. Delete the JavaScript and 737 proofs have nothing to patch</td><td data-label="Where the plan answers it">D6 and each cut-over: every needle is moved to the Rust line and proved red again</td></tr>
+<tr><th scope="row">3. Rust and JavaScript round differently</th><td data-label="Why it matters">JavaScript's <code>toFixed</code> takes an exact tie away from zero, Rust's formatter takes it to the even digit; <code>Math.round(-2.5)</code> is -2, Rust's is -3; a whole number prints as <code>5</code>, Rust's JSON writer prints <code>5.0</code>; <code>Math.pow</code> and <code>Math.log</code>, which pricing and position call, can differ in the last digit</td><td data-label="Where the plan answers it">D2 and stage R3: a small module that is JavaScript's arithmetic exactly, tested on ten million values against Node</td></tr>
+<tr><th scope="row">4. The engine is not closed</th><td data-label="Why it matters"><code>apply</code> and <code>stages</code> import from <code>src/</code>, which imports the Book's readers; a crate cannot call back into a Worker</td><td data-label="Where the plan answers it">Stage R2, in JavaScript, before any Rust</td></tr>
+<tr><th scope="row">5. Seven comparisons and one date use the browser's language tables</th><td data-label="Why it matters"><code>localeCompare</code> and <code>toLocaleDateString</code> would mean shipping those tables inside the binary</td><td data-label="Where the plan answers it">Stage R2 replaces them in JavaScript first, proved equal on every value in the data</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Counts from the explorer's map of 30 Nov 2026; the rounding rules are the two languages' own specifications. The PDF's figures for speed (five to twenty times) and size are its own estimates and are not adopted: stage R6 measures.</p>
+</div>
+</section>
+
+<section class="amb-sec" id="buys"><h2 class="amb-section">What Rust buys, plainly</h2>
+<div class="amb-prose">
+<ul>
+<li><strong>It ends one class of bug:</strong> a misspelt field, a case not handled (the v413 kind), a value of the wrong type, a book changed by code that was only meant to read it. The compiler refuses them.</li>
+<li><strong>It does not end the other class:</strong> the wrong window, the wrong rate, the wrong rule. Those are caught only by the suite, which is why the suite and its 737 proofs are carried across whole.</li>
+<li><strong>Speed is unmeasured.</strong> Plan 1 removes the repeated work, which is most of today's lag, in JavaScript. What is left is the walk itself; Rust should run it faster, by how much nobody knows until R6, and R6 is a gate that can stop the port.</li>
+<li><strong>It costs:</strong> a toolchain on the laptop and in CI; a rebuild of some seconds for each mutation proof where JavaScript needs none; and a long build. Estimate: the eleven stages are the largest piece of work this repo has taken, larger than the Book, and about a third of it is moving the needles.</li>
+</ul>
+</div>
+</section>
+
+<section class="amb-sec" id="design"><h2 class="amb-section">The design, decided <span class="amb-section__note">eight decisions</span></h2>
+<div class="amb-stack"><ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">D1. Twelve modules, not fourteen</span><span class="amb-step__text"><code>qr.mjs</code> and <code>geo.mjs</code> stay JavaScript. They hold no money, the Counter carries generated copies of both for customers' browsers, and porting them would mean WebAssembly and a looser policy on the public site for no gain.</span></li>
+<li class="amb-step"><span class="amb-step__title">D2. The same numbers first, whole sen later</span><span class="amb-step__text">The port keeps ringgit as the same 64-bit floating-point number, which Rust has bit for bit, and reproduces JavaScript's rounding and printing in one module, <code>jsnum</code>. Only that makes "equal to the old engine, byte for byte" a test that can pass. Moving to whole sen changes results at the tolerances, so it is its own plan after the port (Ask 4), when the compiler can find every site.</span></li>
+<li class="amb-step"><span class="amb-step__title">D3. Narrow the gap in JavaScript before crossing it</span><span class="amb-step__text">Everything hard to copy exactly (imports from <code>src/</code>, language tables, the present time read in 10 places) is first removed from the JavaScript engine in small proved versions, while JavaScript is still the only engine. The port then copies a simpler thing.</span></li>
+<li class="amb-step"><span class="amb-step__title">D4. One load, then numbers across the boundary</span><span class="amb-step__text">This is the page's path, where a row is the book's own object. The book goes into the engine once as text (<code>load_book</code>, returning a handle) each time the page has a new one. A row is then named by collection and position. A call that returns one figure (<code>txPaid</code>, <code>dayAge</code>, <code>poCash</code>) passes two numbers and gets one back. A call that returns a structure returns text. A row that is not in the book (a preview, a what-if) goes across as text on a slow path. The page's facade keeps the same global names and the same 140 members, so the Desk's own script does not change. The Workers and Node always send text: the booking law passes copies and rows it has just edited. The few exports that change their arguments (<code>renameInBook</code>, <code>bookR2</code>) stay JavaScript until Group C.</span></li>
+<li class="amb-step"><span class="amb-step__title">D5. No binding generator</span><span class="amb-step__text">The crate exports plain functions and its own allocate and free. One loader of about 60 lines, <code>engine/wasm.mjs</code>, serves all four runtimes, and how it gets the binary is chosen at import time by the <code>imports</code> conditions in <code>package.json</code>, because two Worker files (<code>src/drafter.js</code>, <code>src/book.js</code>) run the engine while they are being imported, before any start-up code could hand a module over. Under the Workers' condition the loader's source file imports the compiled module statically; under Node's it reads the file; the page and jsdom decode it from the ENGINE block. One file to audit, no generated glue that differs by target.</span></li>
+<li class="amb-step"><span class="amb-step__title">D6. The compiled engine is committed, as the built Desk is</span><span class="amb-step__text"><code>engine-rs/pkg/salt_engine.wasm</code> is in git beside <code>tools/wasm.lock.json</code> (compiler version, a hash of the crate's sources, a hash of the binary). The gate checks the sources against the lock with no Rust installed, so Workers Builds and every push that does not touch the crate cost no Rust minutes. The binary of record is built by CI on Linux, never on the laptop: a Windows build carries Windows paths in its messages and differs by bytes. A change to the crate is pushed on a branch, CI builds it, <code>tools/wasm.mjs --pull</code> fetches that binary and its lock, and both are committed with the change. The laptop's own build is for tests only. The ENGINE block becomes the loader, the facade and the binary as base64, GENERATED by <code>tools/engine.mjs --sync</code> as now, so the Desk is still one file that opens with no signal.</span></li>
+<li class="amb-step"><span class="amb-step__title">D7. A switch with three positions</span><span class="amb-step__text"><code>SALT_ENGINE</code> is <code>js</code>, <code>both</code> or <code>wasm</code>, per group of modules. In <code>both</code>, every call gives each engine its own copy of the arguments, runs the two and compares the raw text each prints, key order included; in tests a difference throws, in the Workers it is counted and the JavaScript answer is used. Each <code>engine/*.mjs</code> file keeps its name and its exports, so no importer changes.</span></li>
+<li class="amb-step"><span class="amb-step__title">D8. Three cut-overs, each yours to call</span><span class="amb-step__text">Group A: the small leaves. Group B: pricing, position, snapshot and book-inputs together, which is everything the page runs. Group C: stages and apply, the booking law, which runs only in the Worker and Node. Modules are written leaves first but switched in these three groups, so no version ships half a group and pays the slow path between them.</span></li>
+</ol></div>
+</section>
+
+<section class="amb-sec" id="stages"><h2 class="amb-section">The eleven stages</h2>
+<div class="amb-stack"><ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">R0. The toolchain and a spike on <code>pinned</code></span><span class="amb-step__text">On your yes to Ask 1: <code>rustup</code> with the version fixed in <code>engine-rs/rust-toolchain.toml</code>, the target <code>wasm32-unknown-unknown</code>, <code>wasm-opt</code>. Then <code>is_pinned</code>, nine lines, through everything: the crate; <code>tools/wasm.mjs</code> (the build runs inside <code>heavy.mjs</code>'s slice, four jobs); the loader; <code>engine/pinned.mjs</code> under the switch. It must show the ten things listed under these stages, one line each in its report. Then stop and report.</span></li>
+<li class="amb-step"><span class="amb-step__title">R1. The census, no code changed</span><span class="amb-step__text">Four tables in <code>docs/engine-port/census.json</code>. <strong>Calls:</strong> every export of the twelve modules, its arguments and result (plain data, a function, a date), its callers by folder, how often one render of each Desk place calls it (wrap every engine member in an <code>openMaster</code> window and count), and so its class: one figure and hot, a structure and hot, or coarse. <strong>Data:</strong> every key of every collection across every version of <code>ledger/book.json</code> in git history and every fixture, with the types seen, and every place a number field holds text, null or nothing. <strong>Hard spots, by line:</strong> 53 <code>new Date</code>, 16 <code>Date.parse</code>, 7 <code>localeCompare</code>, 71 sorts, 49 patterns, 14 <code>JSON.stringify</code>, 19 thrown messages. <strong>Proofs:</strong> the 737 needles by file and section, the 8 places a test reads the engine's source as text, the 6 needles inside the master's block.</span></li>
+<li class="amb-step"><span class="amb-step__title">R2. Close and simplify the old engine, in JavaScript</span><span class="amb-step__text">Four small versions, Fable on each, full suite on each, figures unchanged. (a) <strong>Closed:</strong> <code>withPending</code>, <code>floorFor</code>, <code>bandFor</code> (from <code>src/drafter.js</code>) and the vault check <code>apply</code> takes from <code>src/vault-pair.js</code>: the pure part of each moves into <code>engine/</code>, the part that reads a store is passed in by the caller. A new suite check: nothing under <code>engine/</code> imports from outside it. (b) <strong>No language tables:</strong> the seven <code>localeCompare</code> and the one <code>toLocaleDateString</code> become plain comparison and the eight-hour day the engine already uses elsewhere, each proved equal on every value R1 found. (c) <strong>One clock:</strong> every read of the present time inside the engine goes through one settable <code>now()</code>. (d) <strong>No calls back:</strong> where <code>snapshot</code> takes a function from its host, it takes the data instead.</span></li>
+<li class="amb-step"><span class="amb-step__title">R3. The foundations, in Rust, switched to nothing</span><span class="amb-step__text"><code>jsnum</code>: <code>to_fixed</code> with JavaScript's tie rule, <code>round</code>, number to text and text to number (unary plus on text included) as the language defines them, <code>max</code> and <code>min</code> and every comparison with not-a-number, and <code>pow</code> and <code>log</code> ported line for line from the routines V8 uses; fuzzed against Node on ten million values, among them every tie at two, three and four places, negative zero, the largest and smallest numbers and every argument R1 saw the engine pass to <code>pow</code> and <code>log</code>, with no difference allowed. <code>jsdate</code>: only the forms R1 found. <code>jscmp</code>: JavaScript's string order and stable sorts. The data model: a struct for each collection, every optional field optional, null kept apart from absent, a catch-all for any key not named, so nothing is ever dropped, and a map that keeps JavaScript's own key order (whole-number keys first, ascending, then the rest as written), since the price floors are keyed by size. <code>render_book</code> must give back, byte for byte, every version of <code>ledger/book.json</code> in git history and every fixture.</span></li>
+<li class="amb-step"><span class="amb-step__title">R4. The differential harness</span><span class="amb-step__text">The <code>both</code> position of the switch, in <code>engine/wasm.mjs</code> and the wrappers: results compared as the raw text each engine prints, a thrown message compared as text. <code>npm test</code> gains <code>SALT_ENGINE=both</code> as a second way to run, so every engine call in every one of the 94 test files becomes a comparison with no corpus to keep. Beside it <code>tools/engine-fuzz.mjs</code>: take the real book, change rows at random within what R1's data table allows, and compare the two engines on the result.</span></li>
+<li class="amb-step"><span class="amb-step__title">R5. Group A: pinned, rid, sort, expect, oneoff, rules</span><span class="amb-step__text">Written, green under <code>both</code>, their 50 needles moved to the Rust lines and each proved red. Seven days at <code>both</code> in the Worker with a count of zero, then your word, then <code>wasm</code>. The first real cut-over, on the modules that matter least.</span></li>
+<li class="amb-step"><span class="amb-step__title">R6. Pricing, and the gate that can stop the port</span><span class="amb-step__text"><code>pricing.mjs</code> imports nothing, so it is ported next and measured alone: the same pricing run <code>tools/pricing-parity.mjs</code> times (279 ms when it was built), in JavaScript and in Rust, on the laptop and on the phone profile. The port goes on only if Rust is at least twice as fast there and the built page is no more than 300 KB heavier (Ask 5). Otherwise stop and bring you the figures.</span></li>
+<li class="amb-step"><span class="amb-step__title">R7. Group B: position, snapshot, book-inputs, and the page</span><span class="amb-step__text">The largest stage. The boundary of D4 is built here from R1's call table. The fast path is used only for a row R1 showed to be the book's own object at that call; everything else takes the text path. <code>tools/engine.mjs</code> learns to write the new ENGINE block; the gate's and CI's comparison of that block stays. The Desk's phone figures from Plan 1's gate are measured again and may not be worse. 364 needles moved. Seven days at <code>both</code> in the Worker and in the suite, zero, your word, then <code>wasm</code>.</span></li>
+<li class="amb-step"><span class="amb-step__title">R8. Group C: stages and apply, the booking law</span><span class="amb-step__text">Refusals are sentences you read on the Desk, so each is compared as text. The shadow is inside the Book's own tap: <code>planBatch</code> and <code>applyEntry</code> run both ways on every real approval for seven days, the JavaScript answer books, a difference is counted and named by entry id, never by row. 323 needles moved. Zero, your word, then <code>wasm</code>.</span></li>
+<li class="amb-step"><span class="amb-step__title">R9. Retire the old engine</span><span class="amb-step__text">Fourteen quiet days after Group C: the JavaScript bodies and the <code>both</code> position go (git keeps them). <code>cargo test</code> gains generated cases for what must always hold: stock never below zero, a cancel then its undo gives the same book back, no payment above what its row can take. The docs, and the lines of <code>CLAUDE.md</code> that name the engine's sources, proposed to you as text.</span></li>
+<li class="amb-step"><span class="amb-step__title">R10. Whole sen, if you want it</span><span class="amb-step__text">Not planned here. Ask 4.</span></li>
+</ol></div>
+<div class="amb-prose">
+<p><strong>The ten things R0 must show:</strong></p>
+<ul>
+<li><strong>1.</strong> A suite section passes in Node.</li>
+<li><strong>2.</strong> The Desk Worker runs under <code>wrangler dev</code> and a dry-run deploy, the engine ready at import time, start-up under Cloudflare's one second.</li>
+<li><strong>3.</strong> The page runs with the binary inline, under the policy of Ask 2.</li>
+<li><strong>4.</strong> The saved app opens offline.</li>
+<li><strong>5.</strong> A jsdom <code>openMaster</code> window runs it.</li>
+<li><strong>6.</strong> Whether Chrome and Safari will compile a binary of the real expected size on the main thread at once (pad the spike to 700 KB), or the page's start must wait for it.</li>
+<li><strong>7.</strong> The round trip of D6: a branch push, CI's binary pulled and committed, the gate green.</li>
+<li><strong>8.</strong> Workers Builds' own command passes with no Rust.</li>
+<li><strong>9.</strong> <code>tools/section.mjs</code> applies a needle to a <code>.rs</code> file, rebuilds and goes red, with the seconds a rebuild takes.</li>
+<li><strong>10.</strong> The built page's size before and after.</li>
+</ul>
+</div>
+</section>
+
+<section class="amb-sec" id="proof"><h2 class="amb-section">The four proofs <span class="amb-section__note">none replaces another</span></h2>
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>What stands between a Rust module and your money</caption>
+<thead><tr><th scope="col">Proof</th><th scope="col">What it shows</th><th scope="col">What it cannot show</th></tr></thead><tbody>
+<tr><th scope="row">The suite under <code>both</code></th><td data-label="What it shows">Every call any test makes gives the same answer from both engines</td><td data-label="What it cannot show">Inputs no test makes</td></tr>
+<tr><th scope="row">The fuzz</th><td data-label="What it shows">Books nobody wrote by hand give the same answer</td><td data-label="What it cannot show">That either answer is right</td></tr>
+<tr><th scope="row">Seven days at <code>both</code>, live</th><td data-label="What it shows">Your real approvals and real book give the same answer</td><td data-label="What it cannot show">Cases those seven days did not hold</td></tr>
+<tr><th scope="row">The needles, moved</th><td data-label="What it shows">Each check still fails when the Rust line it guards is broken</td><td data-label="What it cannot show">Lines no needle guards, as today</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--assumption">Assumption</span> A needle is moved by making the same logical change in the Rust line, then proving it red with its own section; a needle that cannot be expressed in Rust (it breaks something the compiler now refuses) is retired with a line saying which compiler rule replaced it, and counted.</p>
+</div>
+</section>
+
+<section class="amb-sec" id="order"><h2 class="amb-section">Order among the three plans</h2>
+<div class="amb-stack"><ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">First: Plan 1, Desk speed</span><span class="amb-step__text">Needs nothing from the others. Its version B edits <code>engine/snapshot.mjs</code>, so it lands before R2.</span></li>
+<li class="amb-step"><span class="amb-step__title">Beside it: R0, R1, R3, R4 of this plan, and M0 to M5 of Plan 2</span><span class="amb-step__text">They add new folders and tools and change no shipped engine file, so they share nothing with Plan 1 or with each other.</span></li>
+<li class="amb-step"><span class="amb-step__title">Then, one at a time: R2, R5, R6, R7</span><span class="amb-step__text">Each edits <code>engine/</code>; no other engine change is in flight while one is.</span></li>
+<li class="amb-step"><span class="amb-step__title">Last: R8, after Plan 2's M7</span><span class="amb-step__text">Both rewrite how a row is booked. The booking law is ported once, in its final shape, not twice.</span></li>
+</ol></div>
+</section>
+
+<section class="amb-sec" id="hand"><h2 class="amb-section">The hand-over brief <span class="amb-section__note">paste this to start</span></h2>
+<div class="amb-prose">
+<p><strong>Who builds:</strong> one directing session on Opus 5.5 at max effort, a new session for each stage so none passes 300k of context, each in its own worktree. Sonnet 5.5 subagents at high carry one function or one file of needles each, every one guarded by the <code>both</code> run of the tests that name it. Haiku is not used: nothing here is a single step. <strong>Who reviews:</strong> Fable on each version of R2, on <code>jsnum</code>'s design, and on each cut-over's diff; this session on R0's report, R6's gate and each cut-over's seven-day count.</p>
+<p><strong>Read first, and only these:</strong> this page; <code>CLAUDE.md</code>; <code>MEMORY.md</code> down to "Known red in the suite"; <code>docs/WORKING.md</code> before any assertion; <code>tools/engine.mjs</code>, <code>tools/section.mjs</code>, <code>tools/gate.mjs</code> whole; <code>test/engine-stages.mjs</code> and <code>tools/pricing-parity.mjs</code> as the two differential checks that already exist; the module of the stage in hand, and no other.</p>
+<p><strong>Order:</strong> R0 and stop. R1 and stop. Then as the section above. Every stop is a report of ten lines at most with the figures.</p>
+<p><strong>Do not:</strong> install anything before Ask 1 is answered; change a figure, a tolerance or a refusal's words; switch a group to <code>wasm</code> without your word typed in that session; delete a JavaScript module whose needles are not all moved; add a crate that is not in the stage's list (R3 names the first: <code>serde</code>, <code>serde_json</code>, <code>ryu-js</code>, and <code>proptest</code> for tests only).</p>
+<p><strong>Done means:</strong> all three groups at <code>wasm</code>, 737 needles moved or retired by name, the suite green, the old bodies gone, Plan 1's gate figures no worse, the standing-state table printed.</p>
+</div>
+</section>
+
+<section class="amb-sec" id="review"><h2 class="amb-section">What the review will read</h2>
+<div class="amb-prose">
+<ul>
+<li>R0: the ten lines, above all 2, 6, 7 and 9, which decide whether the engine is ready when a Worker file is imported, how the page starts, how a binary reaches git, and what a mutation run will cost.</li>
+<li>R3: <code>jsnum</code>'s fuzz, its count and its seed, and the round trip over every past book.</li>
+<li>R6: the two timings and the page's size, against Ask 5's line.</li>
+<li>Each cut-over: the seven days' count, the list of needles moved, and the list retired with the compiler rule that replaced each.</li>
+</ul>
+</div>
+</section>
+
+<section class="amb-sec" id="asks"><h2 class="amb-section">Asks</h2>
+<div class="amb-stack"><ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">1. Install the Rust toolchain?</span><span class="amb-step__text">On the laptop: <code>rustup</code>, the WebAssembly target, <code>wasm-opt</code>. In CI: two widely used actions, one that installs Rust and one that caches its build. Nothing is installed without your yes.</span></li>
+<li class="amb-step"><span class="amb-step__title">2. Allow WebAssembly in the Desk's policy?</span><span class="amb-step__text"><code>public/_headers</code> gains <code>'wasm-unsafe-eval'</code> in <code>script-src</code>. It lets the page compile WebAssembly and nothing else; it does not allow <code>eval</code>. The Counter's policy is not touched. It is a security header, so it is yours to allow.</span></li>
+<li class="amb-step"><span class="amb-step__title">3. Leave the QR encoder and the geography in JavaScript?</span><span class="amb-step__text">Recommended: yes (D1).</span></li>
+<li class="amb-step"><span class="amb-step__title">4. The same floating-point numbers first, whole sen as a later plan?</span><span class="amb-step__text">Recommended: yes (D2). The other way has no oracle to prove against.</span></li>
+<li class="amb-step"><span class="amb-step__title">5. R6's line: twice as fast, at most 300 KB heavier?</span><span class="amb-step__text">Recommended: yes. If you want the port for safety whatever the speed, say so and R6 only reports.</span></li>
+<li class="amb-step"><span class="amb-step__title">6. Start R0 and R1 now, beside Plan 1?</span><span class="amb-step__text">Recommended: yes after Ask 1. They change nothing that ships.</span></li>
+</ol></div>
+</section>
+
+</div></div>
+</main></div>

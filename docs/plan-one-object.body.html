@@ -1,0 +1,157 @@
+<div class="amb-shell" data-mood="lagoon"><main class="amb-screen">
+<header class="amb-hero amb-hero--doc amb-mesh"><span class="amb-chip amb-chip--glass">Plan 2 of 3, 30 Nov 2026, not built</span>
+<h1 class="amb-hero__title">Orders move into the Book's own object, and 6 sync mechanisms between the two Workers retire</h1>
+<p class="amb-hero__sub">Your words of 30 Nov 2026: "create a plan to combine the Ledger and OrderBook as a single Durable Object. That way, it becomes a completely in sync database for the two workers." This reverses your answer of 25 Oct 2026 that orders and the book stay two objects.</p>
+<p class="amb-hero__time">Plan only. The ledger never moves: the orders are copied into the object the ledger already lives in, behind a flag, rehearsed nightly for seven days, flipped on your typed go, with a rehearsed way back. Written to be handed to one fresh session and reviewed by this one.</p></header>
+<div class="amb-doc">
+<nav class="amb-contents" aria-label="Contents"><p class="amb-contents__title">Contents</p><ol class="amb-contents__list">
+<li><a class="amb-contents__link" href="#today">The two objects today</a></li>
+<li><a class="amb-contents__link" href="#seams">What two stores cost</a></li>
+<li><a class="amb-contents__link" href="#design">The design, decided</a></li>
+<li><a class="amb-contents__link" href="#sync">What will be in sync, and what will not</a></li>
+<li><a class="amb-contents__link" href="#steps">The ten steps</a></li>
+<li><a class="amb-contents__link" href="#gate">The flip's gate</a></li>
+<li><a class="amb-contents__link" href="#worse">What gets worse</a></li>
+<li><a class="amb-contents__link" href="#hand">The hand-over brief</a></li>
+<li><a class="amb-contents__link" href="#review">What the review will read</a></li>
+<li><a class="amb-contents__link" href="#asks">Asks</a></li>
+</ol></nav>
+<div class="amb-doc__body">
+
+<section class="amb-sec" id="today"><h2 class="amb-section">The two objects today <span class="amb-section__note">read from the code, 30 Nov 2026</span></h2>
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>The two Durable Object classes</caption>
+<thead><tr><th scope="col">Class</th><th scope="col">Defined and bound in</th><th scope="col">Instances</th><th scope="col">Tables</th><th scope="col">Holds</th></tr></thead><tbody>
+<tr><th scope="row">Book, <code>src/book.js</code></th><td data-label="Defined and bound in">The Desk Worker only (<code>wrangler.jsonc</code>, binding <code>BOOK</code>, SQLite)</td><td data-label="Instances"><code>book</code> (the ledger), <code>live</code> (the Desk's sockets), <code>book-pitr-test</code></td><td data-label="Tables"><code>rows</code>, <code>state</code>, <code>snap</code>, <code>booked</code>, <code>outbox</code>, <code>loads</code></td><td data-label="Holds">Every ledger row, the roster, the pricing documents, tapped entries. The source of truth since the flip of 10 Nov 2026.</td></tr>
+<tr><th scope="row">OrderBook, <code>stmt/orderbook.js</code></th><td data-label="Defined and bound in">The Counter Worker only (<code>wrangler.stmt.jsonc</code>, binding <code>ORDERBOOK</code>, SQLite)</td><td data-label="Instances"><code>site</code></td><td data-label="Tables"><code>ev</code>, <code>ord</code>, <code>meta</code>, <code>behind</code>, <code>acl</code>, <code>thr</code>, <code>pool</code>, two fixture tables</td><td data-label="Holds">Orders and their payments, account claims, threads, group orders, the customers' sockets.</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Both wrangler files and both class files, read by an explorer on 30 Nov 2026. Neither Worker binds the other's object, the two share no KV and no D1 (<code>wrangler.stmt.jsonc</code> says so on purpose), and no table name is used by both classes.</p>
+</div>
+<div class="amb-prose">
+<p>The two Workers speak only through service bindings guarded by shared keys: the Desk reads and writes orders through the Counter (<code>site()</code> in <code>src/orders.js</code>, the Counter's <code>/desk/*</code>), and Salt Admin reaches drafts and approvals through the Desk (<code>/_internal/maker/*</code>). The Counter never reads the Book. Approvals and drafts are in a third store, D1.</p>
+<p><strong>One gap found on the way: nothing in the repo backs the OrderBook up.</strong> The nightly sealed backup takes nine D1 tables and the Book's export; the recovery drill covers the Book. An order lost from <code>site</code> today has no copy of ours. Step M1 closes that first, whatever you decide about the rest.</p>
+</div>
+</section>
+
+<section class="amb-sec" id="seams"><h2 class="amb-section">What two stores cost <span class="amb-section__note">the 6 mechanisms that retire</span></h2>
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>Each mechanism that exists only because a row and its order live apart</caption>
+<thead><tr><th scope="col">Mechanism</th><th scope="col">Where</th><th scope="col">What it guards against</th><th scope="col">After the move</th></tr></thead><tbody>
+<tr><th scope="row">1. The outbox and its drain</th><td data-label="Where">Book table <code>outbox</code>, <code>src/outbox.js</code>, three Book routes</td><td data-label="What it guards against">A booked row whose order was never told</td><td data-label="After the move">One call inside the object, after D1 confirms the approval; nothing crosses Workers</td></tr>
+<tr><th scope="row">2. The return leg</th><td data-label="Where"><code>tellSite</code>, <code>src/orders.js</code></td><td data-label="What it guards against">Ledger facts missing from an order</td><td data-label="After the move">A pass inside the object, kept for rows booked with no tap</td></tr>
+<tr><th scope="row">3. The tie-out</th><td data-label="Where"><code>tieOut</code>, <code>src/orders.js</code>, each minute</td><td data-label="What it guards against">An order and its row disagreeing</td><td data-label="After the move">One SQL check inside the object, run after each write and nightly; it must read zero</td></tr>
+<tr><th scope="row">4. The rid gate</th><td data-label="Where"><code>stampable</code>, KV <code>orders:ridgate</code></td><td data-label="What it guards against">An order drifting off a re-keyed row; it is what holds ledger item 3B</td><td data-label="After the move">The order takes its row's rid inside the object, in the call that tells it, so there is nothing to gate</td></tr>
+<tr><th scope="row">5. The Desk's relay for orders</th><td data-label="Where"><code>site()</code>, the Counter's <code>/desk/*</code> for orders, claims and threads</td><td data-label="What it guards against">Nothing; it is the only road the Desk has to an order</td><td data-label="After the move">The Desk reads its own object</td></tr>
+<tr><th scope="row">6. The order nudge</th><td data-label="Where"><code>stmt/orderbook.js</code>, to the Desk</td><td data-label="What it guards against">The Desk not knowing an order moved until its minute pass</td><td data-label="After the move">The object tells the Desk's sockets itself</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Each named function and route exists at the place given (explorer's map, 30 Nov 2026).</p>
+<p class="amb-basis"><span class="amb-claim amb-claim--assumption">Assumption</span> That each can retire is this plan's design, proved step by step in M7, not a fact yet. <code>rowRoom</code> and <code>payFault</code> stay: they guard money arriving by two roads, which one store does not end.</p>
+</div>
+</section>
+
+<section class="amb-sec" id="design"><h2 class="amb-section">The design, decided <span class="amb-section__note">seven decisions, each with its reason</span></h2>
+<div class="amb-stack"><ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">D1. The Book stays; the orders come to it</span><span class="amb-step__text">The class <code>Book</code> and its instance <code>book</code> are not renamed, moved or rebuilt. The order tables are created inside that same database, with the names they have today, since none clashes. The ledger, the thing a mistake costs most, is never copied.</span></li>
+<li class="amb-step"><span class="amb-step__title">D2. The Counter reaches the orders through one door</span><span class="amb-step__text">The Counter is given no binding to the object. The Desk Worker exports a named entrypoint, <code>OrdersDoor</code>, whose methods are the order operations and nothing else, and <code>wrangler.stmt.jsonc</code> binds it as a service by that name. Cloudflare's documentation says a call over a service binding does not pass through a public address, so the Desk's Access login should not stand in the way; M4 proves it on a call that does nothing.</span></li>
+<li class="amb-step"><span class="amb-step__title">D3. The order code is copied, not rewritten</span><span class="amb-step__text">The suite forbids <code>stmt/</code> importing <code>src/</code> and <code>src/</code> importing <code>stmt/</code>. So the order logic reaches the Book the way the QR encoder reaches the Counter, after one change to the original: what it takes from its own Worker (the Counter's KV, the push keys behind <code>wakeOwner</code>, its sockets, the move-in that runs at the head of every call) becomes arguments, proved by its own harness passing unchanged. Then <code>tools/ordersync.mjs --sync</code> writes <code>src/ob/*.js</code> as GENERATED copies of <code>stmt/orderbook.js</code> and the sibling files it imports, and the gate fails on a difference. No line of order behaviour is retyped. After the old object is retired the copies become the one original and the tool goes.</span></li>
+<li class="amb-step"><span class="amb-step__title">D4. The wall is the door</span><span class="amb-step__text">Today the public-facing Worker cannot touch the ledger at all, on purpose. With D2 that stays true by construction: the door has no method that reads or writes a ledger table, so there is nothing to refuse and nothing that fails open. <code>restore</code>, which replaces every order table, answers only while <code>ORDER_HOME</code> is <code>shadow</code>; <code>dump</code> only reads and stays for the reverse copy until M8. The suite checks that <code>stmt/</code> holds no other road to the Desk's object.</span></li>
+<li class="amb-step"><span class="amb-step__title">D5. Customers' sockets on their own instance</span><span class="amb-step__text">Public connections do not land on the object that holds the ledger. A third instance name of the same class, <code>live-site</code>, holds them and is told after each order write, exactly as the Desk's <code>live</code> instance is told today. The copy is handed that instance as its sockets, through the argument D3 made, and it has its own check.</span></li>
+<li class="amb-step"><span class="amb-step__title">D6. Move by whole copy under a hold, not by double writing</span><span class="amb-step__text">The order data is small (hundreds of orders). So the move is: hold the Counter (your maintenance switch), dump every order table from <code>site</code>, restore into <code>book</code> in one transaction, compare a hash of each table on both sides, flip, release. Under a minute. The same copy runs every night for seven nights before as a rehearsal on live data, and in reverse for seven nights after, so the way back is as proved as the way there.</span></li>
+<li class="amb-step"><span class="amb-step__title">D7. A new flag beside the old one</span><span class="amb-step__text"><code>ORDER_STORE</code> stays <code>"object"</code>, untouched: the Counter tests it by pattern, and any other value would drop it back to the retired KV road. A new variable on both Workers, <code>ORDER_HOME</code>, is <code>site</code> (today), <code>shadow</code> (the old object serves, the nightly copy runs) or <code>book</code> (the Book serves). <code>ORDER_MOVE_IN</code> is mirrored on the Desk. A flip is a deploy of both, inside the hold.</span></li>
+</ol></div>
+</section>
+
+<section class="amb-sec" id="sync"><h2 class="amb-section">What will be in sync, and what will not</h2>
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>Each pair of things that can disagree today, and whether this plan ends it</caption>
+<thead><tr><th scope="col">Pair</th><th scope="col">Today</th><th scope="col">After M7</th></tr></thead><tbody>
+<tr><th scope="row">An order and its ledger row</th><td data-label="Today">Two objects, joined by an outbox, a return leg and a minute pass; seconds to a minute apart</td><td data-label="After M7">One object. The order is told there straight after D1 confirms the approval. One write only once approvals live there too (Ask 3).</td></tr>
+<tr><th scope="row">What the Desk and the Counter each see of an order</th><td data-label="Today">The Desk asks the Counter</td><td data-label="After M7">Both read the same rows</td></tr>
+<tr><th scope="row">An approval and the row it books</th><td data-label="Today">D1 and the Book, joined by <code>bookTap</code> and the minute net <code>bookNet</code></td><td data-label="After M7">Unchanged. Ask 3 offers the follow-on.</td></tr>
+<tr><th scope="row">The ledger and the statement a customer reads</th><td data-label="Today">Sealed by the GitHub publish, minutes to hours behind; the live statement is withheld while the stamps differ</td><td data-label="After M7">Unchanged. Sealing needs keys the cloud does not hold. Ask 4.</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> The Today column is the explorer's map of 30 Nov 2026. "Completely in sync" is true of orders and rows after this plan, and not yet of the other two pairs; they are named so the claim is not read wider than it is.</p>
+</div>
+</section>
+
+<section class="amb-sec" id="steps"><h2 class="amb-section">The ten steps <span class="amb-section__note">each its own version unless said</span></h2>
+<div class="amb-stack"><ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">M0. Read, list, and Fable's design review</span><span class="amb-step__text">No code. Produce four lists and put them to Fable with this page: (a) every file <code>stmt/orderbook.js</code> imports, to the end; (b) every operation it answers, marked read or write, with every caller in <code>stmt/</code> and, through the relay, in <code>src/</code>; (c) every use of <code>alarm</code>, sockets, <code>this.env</code>, the move-in, <code>Date.now()</code> and random ids inside it; (d) every test in the fourteen files that pin today's shape (<code>test/orderbook-harness.mjs</code>, <code>test/book-*.mjs</code>, <code>test/order-rid-follow.mjs</code>, the S10 sections of <code>test/verify.mjs</code>). Fable's findings are applied to this page before M2.</span></li>
+<li class="amb-step"><span class="amb-step__title">M1. Back the orders up, now</span><span class="amb-step__text">Independent of the rest. A <code>dump</code> operation on OrderBook returns every table's rows in a fixed order; the Counter's hourly cron seals it with the backup's public key and files it through the Desk as R2 <code>orderexport/&lt;date&gt;.json</code>, thirty kept; <code>tools/backup-open.mjs</code> opens it; the morning digest names it. The restore drill restores one into a scratch object and compares. Files: <code>stmt/orderbook.js</code>, <code>stmt/worker.js</code>, <code>src/backup.js</code>, <code>tools/backup-open.mjs</code>, <code>docs/BACKUP.md</code>. Full suite; Fable (data).</span></li>
+<li class="amb-step"><span class="amb-step__title">M2. The copies, dormant</span><span class="amb-step__text">First, in <code>stmt/orderbook.js</code> alone, the four dependencies of D3 become arguments: a version of its own, its harness green and unchanged. Then <code>tools/ordersync.mjs</code> (<code>--sync</code>, <code>--check</code>) and <code>src/ob/</code>; the gate and <code>ci.yml</code>'s verify job run <code>--check</code>. Nothing imports <code>src/ob/</code> yet. Proof: change one byte of <code>stmt/orderbook.js</code> and the check fails.</span></li>
+<li class="amb-step"><span class="amb-step__title">M3. The Book holds the orders, dormant</span><span class="amb-step__text">In <code>src/book.js</code>: create the order tables (the <code>CREATE</code> statements come from the copy, not retyped) on the <code>book</code> instance only, and refuse to start if a name is already taken by a ledger table; route <code>/o/&lt;op&gt;</code> to the copied handler; add <code>dump</code>, <code>restore</code> (one transaction, replaces every order table) and <code>hash</code> (a hash per table); add the door <code>OrdersDoor</code> of D2 and <code>live-site</code> of D5. The copy is given the Desk's own arguments: a ring that goes back to the Counter over the service binding that exists, the sockets of <code>live-site</code>, and <code>meta</code> seeded as already moved in, so the move-in never waits its 65 s and never sets an alarm. No alarm is ever set (assert it). Nothing calls any of it. The whole of <code>test/orderbook-harness.mjs</code> is run a second time against the Book through the door and must pass unchanged: that is the proof the copy behaves as the original. Full suite; Fable (diff).</span></li>
+<li class="amb-step"><span class="amb-step__title">M4. The Counter's door, dormant</span><span class="amb-step__text"><code>wrangler.stmt.jsonc</code>: a service binding to <code>salt-command</code> with the entrypoint <code>OrdersDoor</code>. One helper in <code>stmt/orders.js</code>, <code>home(env)</code>, returns the old object's stub or the door, as <code>ORDER_HOME</code> says. One method, <code>ping</code>, is called from an owner-only Salt Admin route and must answer from the Book, with no Access login in its way. Deploy order in <code>cloud-commit.yml</code> stays Desk first, then Counter. Read the first run's step list by hand: a workflow change does not test itself.</span></li>
+<li class="amb-step"><span class="amb-step__title">M5. Shadow: the nightly copy and the parity read</span><span class="amb-step__text"><code>ORDER_HOME</code> to <code>shadow</code>. Each night the Counter dumps <code>site</code>, restores into <code>book</code>, compares the hashes, then asks both objects the same fixed list of reads (every order, each account's own orders, claims, each thread, pools, the Desk's view) and compares the answers byte for byte. One line a night in the digest: tables, rows, equal or the name of the table that differs. Never a row's content. Seven equal nights open the gate.</span></li>
+<li class="amb-step"><span class="amb-step__title">M6. The flip, on your typed go</span><span class="amb-step__text"><code>tools/order-flip.mjs</code>, on the pattern of <code>tools/flip.mjs</code>: dry run by default, <code>--go "&lt;your words&gt;"</code>, <code>--back</code>, <code>--verify</code>; it reads the gate below and refuses on any line not true. In order: write the way-back file, hold the Counter, final dump, restore, hashes equal, deploy <code>ORDER_HOME</code> as <code>book</code> on both, parity read, release, verify. From then the nightly copy runs in reverse (Book to <code>site</code>) for seven nights.</span></li>
+<li class="amb-step"><span class="amb-step__title">M7. Retire the six mechanisms, one version each</span><span class="amb-step__text">Six versions, in the order listed under these steps, each with Fable's review since each touches money or an order's state. Each first runs the old mechanism beside the new for seven days, counting disagreements, and removes the old one only at zero.</span></li>
+<li class="amb-step"><span class="amb-step__title">M8. Retire the old object, on your typed go</span><span class="amb-step__text">After seven quiet nights of the reverse copy and a final sealed export you have opened with your key: <code>wrangler.stmt.jsonc</code> gains a migration deleting the class <code>OrderBook</code>. That destroys its data and cannot be undone. <code>stmt/orderbook.js</code> and the sync tool go; <code>src/ob/</code> becomes the original.</span></li>
+<li class="amb-step"><span class="amb-step__title">M9. The records</span><span class="amb-step__text"><code>docs/DESK.md</code>, <code>docs/STATEMENTS.md</code>, <code>docs/BACKUP.md</code>, <code>MEMORY.md</code>, and the two stale passages found on the way (<code>docs/DESK.md</code>'s "The Book:" sections still say shipped off; <code>docs/CLOUD_FOLD.md</code> describes the fold before the flip).</span></li>
+</ol></div>
+<div class="amb-prose">
+<p><strong>M7's six versions, in order:</strong></p>
+<ul>
+<li><strong>1. The Desk reads orders from its own object.</strong> The relay's order routes go.</li>
+<li><strong>2. The order is told inside the object.</strong> D1 still decides: the tap books the row, D1's approval batch commits as today, then one call inside the object writes the order's event from the booked row in one transaction. A rejected draft tells nothing, as today. The drain across Workers and the outbox's three routes go.</li>
+<li><strong>3. The return leg becomes a pass inside the object</strong>, kept for rows booked with no tap.</li>
+<li><strong>4. The order takes its row's rid in that call.</strong> <code>stampable</code> and <code>orders:ridgate</code> go; this is what ledger item 3B waits for.</li>
+<li><strong>5. The tie-out becomes the in-object check.</strong></li>
+<li><strong>6. The nudge goes.</strong></li>
+</ul>
+</div>
+</section>
+
+<section class="amb-sec" id="gate"><h2 class="amb-section">The flip's gate <span class="amb-section__note">every line true, or no flip</span></h2>
+<div class="amb-stack"><ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">G1. Seven nights equal</span><span class="amb-step__text">Seven consecutive nightly copies with every table's hash equal on both sides.</span></li>
+<li class="amb-step"><span class="amb-step__title">G2. Seven nights of equal reads</span><span class="amb-step__text">The parity read differed nowhere on those nights.</span></li>
+<li class="amb-step"><span class="amb-step__title">G3. A backup opened</span><span class="amb-step__text">You opened an <code>orderexport</code> of the last three days with your key, and the row counts matched.</span></li>
+<li class="amb-step"><span class="amb-step__title">G4. The way back rehearsed</span><span class="amb-step__text">A full there-and-back on the test instance, hashes equal at both ends.</span></li>
+<li class="amb-step"><span class="amb-step__title">G5. Nothing in flight</span><span class="amb-step__text">The Counter is held, no socket is open, and the last order event is older than the hold.</span></li>
+<li class="amb-step"><span class="amb-step__title">G6. Green and level</span><span class="amb-step__text">The full suite green on the tree deployed; no Actions run in progress; no approved draft unbooked.</span></li>
+<li class="amb-step"><span class="amb-step__title">G7. Your go</span><span class="amb-step__text">Typed by you in the session that runs it. A value the tool cannot read counts as not true.</span></li>
+</ol></div>
+</section>
+
+<section class="amb-sec" id="worse"><h2 class="amb-section">What gets worse</h2>
+<div class="amb-prose">
+<ul>
+<li><strong>One thing to fail instead of two.</strong> Today a broken Desk deploy leaves customers able to order. After the flip the orders live in a class the Desk Worker defines, so a Desk deploy that breaks the class stops orders too. What stands against it: the chain already gates and proves each deploy, and the hold page.</li>
+<li><strong>Every Desk deploy restarts the object</strong>, and with it the customers' sockets, which reconnect. The Counter is already redeployed with every Desk deploy, so this is no more often than today.</li>
+<li><strong>The public Worker gains a road towards the object that holds the ledger.</strong> It is a door with order operations only (D2, D4), but it is a road where today there is none.</li>
+</ul>
+</div>
+</section>
+
+<section class="amb-sec" id="hand"><h2 class="amb-section">The hand-over brief <span class="amb-section__note">paste this to start</span></h2>
+<div class="amb-prose">
+<p><strong>Who builds:</strong> one new session on Opus 5.5 at max effort (data and money), in its own worktree; Sonnet 5.5 subagents for M0's four lists and for re-aiming the pinned tests. <strong>Who reviews:</strong> Fable on M0's design before any code, then the diff of M1, M3, M6 and each version of M7, re-checking its own findings; this session at the gate and before M8.</p>
+<p><strong>Read first, and only these:</strong> this page; <code>CLAUDE.md</code>; <code>MEMORY.md</code> down to "Known red in the suite", then its sections "S0b backup", "S5 and S6" and "Item 3B's gate"; <code>docs/WORKING.md</code>; <code>docs/BACKUP.md</code>; <code>docs/plan-book-s5-s6.html</code> for the shape of a flip; <code>stmt/orderbook.js</code> whole; in <code>src/book.js</code> the table statements, the <code>fetch</code> dispatch and <code>/tell</code>; <code>tools/flip.mjs</code> and <code>tools/flip-gate.mjs</code>.</p>
+<p><strong>Order:</strong> M0, then stop for Fable and for your answers. M1 may ship at once. M2 to M4 are dormant and may ship as they pass. M5 needs your word to set the flag. M6 and M8 need your typed go. One build at a time on <code>src/orders.js</code> and <code>src/book.js</code>: check for a ledger item 3B or item 5 session before starting each step.</p>
+<p><strong>Do not:</strong> rename, move or migrate the class <code>Book</code>; retype order logic by hand; apply a wrangler migration without your go; print a row, a name or a key; run the flip from a worktree or on a relayed yes.</p>
+<p><strong>Done means:</strong> <code>ORDER_HOME</code> at <code>book</code>, the six mechanisms gone each after seven days at zero, the old class deleted, the suite green, the records written, the standing-state table printed.</p>
+</div>
+</section>
+
+<section class="amb-sec" id="review"><h2 class="amb-section">What the review will read</h2>
+<div class="amb-prose">
+<ul>
+<li>M3: that the copied handler passes the original's whole harness unchanged, that the door has no method touching a ledger table, and that no alarm and no 65 s wait can occur.</li>
+<li>M5: seven nights of the digest's line, and how the parity read chose its list of reads.</li>
+<li>M6: the gate's output on the night, line by line, and the verify after.</li>
+<li>M7: for each mechanism, the seven days' count of disagreements before it was removed.</li>
+</ul>
+</div>
+</section>
+
+<section class="amb-sec" id="asks"><h2 class="amb-section">Asks</h2>
+<div class="amb-stack"><ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">1. Back the orders up now (M1), whatever else?</span><span class="amb-step__text">Recommended: yes. It is a gap today and needs none of the rest.</span></li>
+<li class="amb-step"><span class="amb-step__title">2. The orders come to the Book, in the Desk Worker?</span><span class="amb-step__text">Recommended: yes. The other way, a third Worker that owns one new class, means moving the ledger as well.</span></li>
+<li class="amb-step"><span class="amb-step__title">3. Afterwards, approvals and drafts into the object too?</span><span class="amb-step__text">Recommended: plan it after M7. It is what makes an approval, its row and its order one write, and it leaves D1 with the vault and the flags.</span></li>
+<li class="amb-step"><span class="amb-step__title">4. Afterwards, a customer's figures straight from the object?</span><span class="amb-step__text">Recommended: a plan of its own. It ends the wait for the publish, and it changes how a statement is sealed, which was your decision.</span></li>
+<li class="amb-step"><span class="amb-step__title">5. When, against ledger items 3B and 5?</span><span class="amb-step__text">Recommended: M0 to M5 now; M6 after item 5a (not before 21 Dec 2026), so two way-backs are never open at once. M7's fourth version then closes item 3B's gate for good.</span></li>
+</ol></div>
+</section>
+
+</div></div>
+</main></div>
