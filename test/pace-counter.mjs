@@ -98,7 +98,7 @@ export async function run({ ok }) {
       && !sub.querySelector(".amb-pace") && lane.length === 2 && lane.every((l) => l.tagName === "PROGRESS" && l.classList.contains("amb-meter") && l.classList.contains("amb-pace__lane") && !l.hasAttribute("aria-label"))
       && !lane[0].classList.contains("amb-pace__lane--paid") && lane[1].classList.contains("amb-pace__lane--paid"),
     "the pace is a span straight after the row's second line, last in its text, aria-hidden, two Ambient meters (the paid one marked), never inside the second line");
-    ok(!pace.querySelector(".amb-neg, .amb-pos") && !/amb-neg|amb-pos/.test(pace.className + lane.map((l) => l.className).join(" ")), "there is no loss colour on a customer's lanes");
+    ok(!!pace && !pace.querySelector(".amb-neg, .amb-pos") && !/amb-neg|amb-pos/.test(pace.className + lane.map((l) => l.className).join(" ")), "there is no loss colour on a customer's lanes");
 
     /* K2 */
     ok(/^Order of /.test(label("salt")) && /, 2\.5 of 5 collected, RM 225\.00 of RM 450\.00 paid$/.test(label("salt")) && /, 20 of 50 collected, RM 225\.00 of RM 450\.00 paid$/.test(label("oil"))
