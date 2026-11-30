@@ -2,6 +2,49 @@
 
 From the session "Fixing Stock by Book Cutoff" (local_66cf3deb), handed over at 548k of context (his 300k rule).
 
+## UPDATE, session 2 (01 Dec 2026): the redesign is built, measured and Fable-cleared; the canvas, threads, plan page and memory are left
+Read this section first; the sections under it are the plan it built.
+
+### Built (committed on both branches, nothing pushed)
+- Ambient `parts/tables-fit` `f7f473c` (on the room draft `c9ae001`): group rows in any table, a register's group row a part's title (subhead 600, ink, no uppercase; G19's caption type kept for figures tables); `amb-table__none`; `amb-table--even` (fixed layout, `th.is-num` 7rem, `th.is-day` 6.5rem); `amb-ref` (accent words, 44px box, negative block margin so its words sit level); `amb-table--brief` (title th, `td.amb-table__lead` trailing as "label value", a line of `amb-table__bare` cells with dots, a forced break, a line of labelled cells 16px apart with no dot, the meter cell last; `amb-table__spare` hidden; a chip is its dot and word; bare words at 400, labelled values 500, labels 400 ink-2); `.amb-room > .amb-list`; a meter row's stacked trail keeps three columns under 20rem (figure top right, caption its own line, meter last) and stands level with the title at every width. The guide line for the book is in the brief comment: the coin where the book is a row's subject, the chip where it is named on another record, plain words in a heading or a brief line.
+- Salt `claude/stock-by-book-fit` `5bbce054`: `drawStockBooks` (meter rows: coin, name, toned word and why, `N promised` only when nothing is free else `lasts N d` or `lasts 4 wk+`, shelf figure with hidden "units on the shelf", caption `+25 due 05 Dec` / `Lot due 08 Dec` / `None on order` unless green, `amb-meter--goods` on 28 days, note `Units · 01 Dec`); `assocTable(products)` one table, group row `Salt · 2 associates` (`· no reward on this book` when untiered), th = `amb-ref` code + `★★ · Founder`/`Away`, Share the lead, reward meter with `4 left · 62%`; `drawLedger` one table in `#led-book` (page.js), tbodies `#led-open|pending|recent` with group rows `#led-*-h`, `tr.amb-table__none.rnone`, th = `amb-ref.lopen`, Date/Customer/Book/Stage bare, Units spare, Owed lead, Handed over a figure; `nowAfter` `amb-table--even`, row `Handed over` with `, units` in `amb-vh`, cells `2.5 of 12.5`; the Counter's reward lines `amb-table--stack amb-table--even amb-table--brief`, What the row th, RM lead+bare, Date `is-day` bare, Size bare. site.css lost `.nstock .amb-meter`, `.ameter`, `.aprodhead`, `.ledtable .amb-pill`. The preview pull (design/ambient/*, stmt/statement-css.js, tools/ambient.lock.json) stays uncommitted on purpose, pulled from `f7f473c`'s tree.
+
+### Measured, nine sizes (Chromium, dark)
+| Measure | Master | Redesign |
+|---|---|---|
+| Stock row on a phone | 205px (section 1,062px) | 72px (399px); 92px in the 264 and 282px panes |
+| Stock past the pane's edge, 960 to 1920 | 32 to 50px | 0 |
+| Ledger, same heads, worst column edge apart | 25 to 61px (768 up) | one table, 0 |
+| Approve's Now and After, two cards | 4 to 14px | 0 |
+| Counter's reward lines, two books | 18 to 30px | 0 |
+| Anything cut, past its pane or sideways | Stock and associates cut | none |
+| `.amb-ref` under 44px or overlapping | n/a | none, 18 scene-sizes |
+| Least gap between neighbouring cells | 0 (touching) | 16px |
+
+### Fable (high, read only): reviewed, 10 findings applied, re-checked: "File as a proposal to the owner. Nothing further is owed from this review."
+Departure Fable accepted: the labelled line has no dot (16px gaps), since it may wrap and CSS cannot know where. Trap met: `:has()` inside `:has()` is invalid and voids the whole rule. Fable's two lines for him, both older than this work: the Counter's reward lines print ISO dates (2026-11-24) against `24 Nov 2026` on Admin; at 1440 the Counter's lines table runs 1096px wide under a 576px card.
+
+### Shots and logs (durable copy): `C:\Users\maakm\AppData\Local\Temp\stock-fit-probes\shots-redesign\`
+- `after\tables\<scene>-<device>-<width>.png` (scenes `needs-stock`, `orders-ledger`, `customers-associates`, `orders-approve`, `account-their-pct`; devices phone 390, phone-landscape 844, tablet-portrait 768, just-wide 960, small-laptop 1024, tablet-landscape 1180, short-window 1280, laptop 1440, desktop 1920); `after\stock9\<device>-<width>-section.png` and `-screen.png`; `after\counter-lines-<device>-<width>.png` (390, 960, 1440).
+- Before: `before\tables\` (Stock, Ledger, Their %), `before\tables2\` (associates and Approve on the final fixture: reward 62% and 30%, a second card at RM 12,345.50), `before\stock9\`, `before\counter-lines-*`.
+- Logs `before-*.log`, `after-*.log`, `align.json` in each tables folder. Probes and `cshot.mjs` beside; the probes now check same-head left edges (ALIGN) and `.amb-ref` boxes (REFS).
+
+### Calls for his word (canvas key and each thread reply)
+1. Stock rows drop Free and Agreed; a row says `N promised` only when nothing is free, else how long it lasts (recommended yes).
+2. A stock row opening Record's buy form at that book (recommended no for now: a static row).
+3. The Counter's Availability chip becomes the same toned word (recommended yes, a later Counter change).
+4. Associates: rank dropped for the order, the counts under their money (recommended yes).
+Plus, for his note: the two older Counter lines above; Approve's row says `Handed over` with the unit hidden.
+
+### Left for session 3, in order
+1. Canvas https://claude.ai/artifact/J3eL9LivPJophCYBdvRTSs: read each file first (`Artifact` read with `paths`, it has a newer version than the local copy); upload the shots (`asset: true`, `file_paths`, 25 a call); rewrite Main (the four answers a piece, the devices, the measures above, the Ambient code, the four calls), Stock (before and after at all nine sizes), Associates, Ledger, and add boards for Approve and the Counter's reward lines (`--even`, brief); `canvas.json` when boards are added. Light frames.
+2. Reply in threads `102d13cb-be11-415a-8040-525181c123aa`, `c2f902a8-1865-4844-8c52-74f737ce3d1f`, `14baf7bc-1c78-4697-b973-0a004444a035` (`ArtifactComments` reply) with what changed and the four calls; leave them unresolved.
+3. `docs/fix-stock-by-book.body.html` Stage 2 sections, rebuild with `node "C:/Users/maakm/Claude/Code/ambient-ds/scripts/build-page.mjs" <body> <out> "Stock by Book Cutoff" --artifact` (out in the scratchpad), Read the live artifact https://claude.ai/artifact/2RhyLjjb8ZDzCroTkXXEmm whole first (4,048 lines), then publish with `url`; commit the body on the Salt branch.
+4. Memory note `stock-by-book-fit.md`; then wrap up asking him for the Stage 3 go.
+
+### Stage 3 additions to the list below
+Ambient: open group rows to any table in `scripts/build-page.mjs` (~182); refusals for a brief line (no `th scope=row`, not exactly one lead), for same-head sibling tables in one stack, for same heads apart without `--even`; `amb-ref` in the builder's control rules; prove cases; `specimen/audit.js` same-head left edges within 1px. Salt tests to re-aim: `test/admin-stock-light.mjs` (reads `li[data-book]` now; words `N promised`, `lasts N d`, `due`), `test/admin-cust-assoc.mjs` and `red-fix-v691.mutations.json`, `counter-page-css` (`.ameter`, `.atable`), `test/verify.mjs` ~22017-22039, `test/admin-customers-v2.mjs` 108, `test/admin-ledger.mjs` 36 and 66 (and Handed over now `is-num`, Order a row th), `test/admin-approve-card.mjs` 146 and 149 (`2 of 2 units` becomes `2 of 2`), anything reading `#led-open table`, `[role="region"]`, `.aprodhead`, `nfree--neg` or the Ledger's `amb-pill lopen`; grep `test/*.mutations.json` for every changed code line. The probes' ALIGN and REFS checks become suite checks.
+
 ## The task and where it stands
 His ask (01 Dec 2026): Stock by book on Salt Admin's Needs you is cut off on a laptop. Three stages, a pause for his go after each:
 1. Show the problem on every device. DONE (page `docs/fix-stock-by-book.html`, artifact https://claude.ai/artifact/2RhyLjjb8ZDzCroTkXXEmm).
