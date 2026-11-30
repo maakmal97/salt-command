@@ -53327,5 +53327,10 @@ await (async () => {
   await (await import("./supplier-lot-loss.mjs")).run({ ok });
 })();
 
+section("30 Nov 2026: an associate stands down on the day of their first written-off sale: off the bench, the cap and new resale, the reward frozen");
+await (async () => {
+  await (await import("./associate-stand-down.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

@@ -320,6 +320,17 @@
   counts the same rows (two people's schemes; said, not his decision yet). With `book_roster` on (after the flip) the tap files `since` at its own day and
   the fold at its TODAY, so an approval before midnight folded after it would differ under `ROSTER_PURE`: take the tap's day at the flip. The associate's
   Counter card's "brought" ringgit (`summary.introduced`) reads the referee's sales, as a referral's always has.
+- **The stand-down** (his answers of 30 Nov 2026, when CN3-WM and CR3-DAM were written off: they lose their standing in full, in code; their
+  rewards freeze at what they hold, 2 each). The engine's `standDown(sales, id)` is the day of an associate's first written-off sale, own code or
+  `-R` account, by `writeOffDay`'s exact reading (the Correction whose `was` names `defaulted`); null while none is written off. Derived, never
+  imported or stored, so every later write-off of an associate stands them down the same way, and reviving the row restores them. From that day:
+  off the bench (the Desk's `associateIds()`, so the associate credit cap, the network card and map, his associates snapshot and their own Counter
+  card; Salt Admin's `associateCodes`, so its associates card and picker, an introduction and the offsets offered); a resale naming them dated from
+  that day is refused by the drafter, a Correction crediting one too, and one dated before it drafts as history; a customer they bring in gets no
+  first week (`r3Of`, the fold, Salt Admin, the drafter's flag). `rewardWalk` counts no row whose own day (paid in full) is on or after it, so
+  nothing more is earned. `rewardIsAssociate` still reads them as associates, and the customer reward table keeps them off (`associateIds(true)`),
+  so what they earned before is never counted again on the customer rule. Their historical `-R` rows stay theirs. CA4-DAM was never an associate;
+  CS6-PER's ban is lifted and they have no write-off, so they stay listed. Nothing restores a stood-down associate but reviving the row.
 
 ## The customer loyalty unit (his rule of 20 Oct 2026, docs/plan-loyalty-unit.html)
 

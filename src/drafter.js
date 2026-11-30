@@ -259,6 +259,11 @@ export function checkCorrection(fields, book, target, isSale) {
     if (k === "assoc" && !associates.includes(POSITION_ENGINE.ownerCode(String(v)))) {   /* v611: a bucket named here reads as its associate */
       flags.push(`${v} is on the book but is not listed as an associate, so crediting a downsell to them is a new relationship rather than an existing one.`);
     }
+    /* 30 Nov 2026, his answers: a row dated from an associate's stand-down (the engine's standDown) cannot credit a resale to them */
+    if (k === "assoc") {
+      const off = POSITION_ENGINE.standDown(book.sales, POSITION_ENGINE.ownerCode(String(v))), day = fields.date != null ? fields.date : target.date;
+      if (off && !(day && String(day) < off)) errs.push(`${POSITION_ENGINE.ownerCode(String(v))} stood down as an associate on ${off}, the day of their first written-off sale, so a row dated from then cannot credit a resale to them`);
+    }
   }
   if (!changes.length) errs.push("this correction changes nothing on the row it names");
 
@@ -1411,6 +1416,8 @@ export function draftRow(entry, book) {
     if (introducer && kind !== "customer") return { skip: "only a customer is brought in by an associate" };
     if (introducer && !associates.includes(introducer) && !(((book.state && book.state.INTRODUCTIONS) || []).some((e) => e && e.by === introducer)))
       flags.push(`${introducer} is not on the associate bench, so the fold files no first week for ${code}.`);
+    else if (introducer && POSITION_ENGINE.standDown(book.sales, introducer))   /* 30 Nov 2026: a stood-down associate brings no one in */
+      flags.push(`${introducer} stood down as an associate on ${POSITION_ENGINE.standDown(book.sales, introducer)}, so the fold files no first week for ${code}.`);
     /* THE STANDING IS THE POINT, so the reasoning says what it changes rather than only that a
        code joined a list. He approves the ROW, and on this row the row is a rule change: the
        credit cap, the reward hurdle and which table the party is counted on all move with it. */
@@ -1739,6 +1746,12 @@ export function draftRow(entry, book) {
   }
   if (assoc && dir === "BUY") {
     return { skip: "an associate credits a sale, and this entry is a purchase" };
+  }
+  /* 30 Nov 2026, his answers: an associate stands down on the day of their first written-off sale (the engine's standDown), so a resale
+     dated from that day cannot name them; one dated before it is their history and is drafted as before */
+  const assocOff = assoc ? POSITION_ENGINE.standDown(book.sales, POSITION_ENGINE.ownerCode(String(assoc))) : null;
+  if (assocOff && !(pay.date && String(pay.date) < assocOff)) {
+    return { skip: `${POSITION_ENGINE.ownerCode(String(assoc))} stood down as an associate on ${assocOff}, the day of their first written-off sale, so a resale dated from then cannot name them` };
   }
 
   const product = pay.product || "salt";
