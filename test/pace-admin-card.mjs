@@ -10,7 +10,8 @@
  *   C5  from agreed until both are complete: shown with nothing moved or paid, with goods all out and nothing paid, and with the money in and nothing out; not when both are complete, and not for a placed order
  *   C6  a delivery says Delivered and its money meter is goods and delivery together
  *   C7  their credit counts as paid, as Owed does
- *   C8  the goods figure keeps its unit: a fraction reads "2.5 of 5 units", the whole of one reads "1 of 1 unit" (30 Nov 2026, Fable's review) */
+ *   C8  the goods figure keeps its unit: a fraction reads "2.5 of 5 units", the whole of one reads "1 of 1 unit" (30 Nov 2026, Fable's review)
+ *   C9  with a credit the money meter is named Settled and says settled in words, never Paid (the Bill's Paid line is money paid alone); without one it stays Paid (30 Nov 2026, Fable's review) */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
 const NOW = Date.now(), ago = (h) => new Date(NOW - h * 3600000).toISOString();
@@ -92,5 +93,9 @@ export async function run({ ok, pageWork }) {
   /* C8 */
   ok(/^Collected 2\.5 of 5 units \| /.test(await said("ca7-salt")) && /^Collected 1 of 1 unit \| /.test(await said("out-unpaid")) && /^Collected 0 of 2 units \| /.test(await said("both-empty")),
     "the goods figure keeps its unit, a fraction of five units and the whole of one unit: " + J([await said("ca7-salt"), await said("out-unpaid"), await said("both-empty")]));
-  ok(await said("credit") === "Collected 2.5 of 5 units | Paid RM 225 of RM 450", "RM 100 paid and RM 125 credit is RM 225 of RM 450 paid, as Owed counts it: " + await said("credit"));
+  ok(await said("credit") === "Collected 2.5 of 5 units | Settled RM 225 of RM 450", "RM 100 paid and RM 125 credit is RM 225 of RM 450, as Owed counts it, and the money meter is Settled: " + await said("credit"));
+  /* C9 */
+  const credLabels = await label("credit"), plainSay = await said("ca7-salt");
+  ok(J(credLabels) === J(["2.5 of 5 collected", "RM 225 of RM 450 settled"]) && !/Paid/.test(await said("credit")) && /\| Paid RM 225 of RM 450$/.test(plainSay) && J(await label("ca7-salt")) === J(["2.5 of 5 collected", "RM 225 of RM 450 paid"]),
+    "with a credit the money meter says settled in its name and its words, and with none it keeps Paid: " + J([credLabels, plainSay]));
 }

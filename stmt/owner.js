@@ -5626,8 +5626,9 @@ export const OWNER_JS = `
        each with its figure at the trail, the goods figure keeping its unit ("2.5 of 5 units"); every other line stays */
     var pm=agreed?paceOf(order,ordDue(order)):null, lead=null;
     if(pm&&!(pm.goods==='full'&&pm.money==='full')){
-      var say=paceSay(order,pm);
-      lead=paceMeterRows(order,pm,[order.mode==='deliver'?'Delivered':'Collected','Paid'],[paceNum(pm.moved)+' of '+units(pm.qty),rmShort(pm.paid)+' of '+rmShort(pm.whole)],[say.goods,say.paid]);
+      /* 30 Nov 2026 (Fable's review): the meter is the whole less what is owed, their credit counted, while the Paid line above is the order's paid alone: with a credit it is Settled */
+      var say=paceSay(order,pm), sd=+order.credit>0.004;
+      lead=paceMeterRows(order,pm,[order.mode==='deliver'?'Delivered':'Collected',sd?'Settled':'Paid'],[paceNum(pm.moved)+' of '+units(pm.qty),rmShort(pm.paid)+' of '+rmShort(pm.whole)],[say.goods,sd?rmShort(pm.paid)+' of '+rmShort(pm.whole)+' settled':say.paid]);
     }
     return oBillOf('Bill',R,lead);
   }

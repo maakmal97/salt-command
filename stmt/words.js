@@ -935,6 +935,8 @@ export const EN = {
   "pace.delivered": "{m} of {q} delivered",
   "pace.paid": "{p} of {t} paid",
   "pace.of": "{a} of {b}",
+  "pace.settled": "Settled",
+  "pace.settledOf": "{p} of {t} settled",
   "om.byOn": "By {m}, {d}",
   "om.on": "On {d}",
   "om.sentByYou": "Sent by you",

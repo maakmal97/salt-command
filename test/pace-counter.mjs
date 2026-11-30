@@ -14,6 +14,7 @@
  *   K7  their credit counts as paid, as what is owed does, and a claim not yet received never fills the money lane
  *   K8  the order's own Bill opens on two labelled meters in the pace's fills, in place of nothing it had, from agreed until both are complete
  *   K8b the goods figure keeps its unit, "2.5 of 5 units" and "1 of 1 unit" (30 Nov 2026, Fable's review)
+ *   K8c with a credit the money meter is named Settled and says settled in words, never Paid; without one it stays Paid (30 Nov 2026, Fable's review)
  *   K9  no word is added to a row: the second line and the lanes' own text are as they were
  *   K10 the words are keys of the table */
 import { webcrypto } from "node:crypto";
@@ -163,12 +164,17 @@ export async function run({ ok }) {
     const sayK = async (k) => sayM(await screen(k));
     const got8 = { bothEmpty: await sayK("bothEmpty"), outUnpaid: await sayK("outUnpaid"), prepaid: await sayK("prepaid"), bothFull: await sayK("bothFull"), placed: await sayK("placed"), deliver: await sayK("deliver"), credit: await sayK("credit") };
     const want8 = { bothEmpty: "Collected 0 of 2 units | Paid RM 0.00 of RM 100.00", outUnpaid: "Collected 1 of 1 unit | Paid RM 0.00 of RM 100.00", prepaid: "Collected 0 of 2 units | Paid RM 100.00 of RM 100.00",
-      bothFull: "", placed: "", deliver: "Delivered 1 of 3 units | Paid RM 100.00 of RM 320.00", credit: "Collected 2.5 of 5 units | Paid RM 225.00 of RM 450.00" };
+      bothFull: "", placed: "", deliver: "Delivered 1 of 3 units | Paid RM 100.00 of RM 320.00", credit: "Collected 2.5 of 5 units | Settled RM 225.00 of RM 450.00" };
     ok(J(got8) === J(want8), "from agreed until both are complete: shown with nothing moved or paid, with goods all out and nothing paid, with the money in and nothing out; not when both are complete, nor for a placed order; a delivery says Delivered; credit counts: " + J(got8));
 
     /* K8b */
     ok(/^Collected 2\.5 of 5 units \| /.test(sayM(sc1)) && /^Collected 1 of 1 unit \| /.test(got8.outUnpaid) && /^Collected 0 of 2 units \| /.test(got8.bothEmpty),
       "the goods figure keeps its unit, a fraction of five units and the whole of one unit: " + J([sayM(sc1), got8.outUnpaid, got8.bothEmpty]));
+
+    /* K8c */
+    const scC = await screen("credit"), labC = metersOf(scC).map((r) => r.lastElementChild.getAttribute("aria-label"));
+    ok(J(labC) === J(["2.5 of 5 collected", "RM 225.00 of RM 450.00 settled"]) && !/Paid/.test(sayM(scC)) && /\| Paid RM 225\.00 of RM 450\.00$/.test(sayM(sc1)),
+      "with a credit the money meter is Settled in its name and its words, and with none it keeps Paid: " + J([labC, sayM(scC), sayM(sc1)]));
 
     /* K9 */
     const subs = ["salt", "oil", "gas", "deliver"].map((k) => t(row(k).querySelector(".amb-row__sub")));
@@ -177,7 +183,8 @@ export async function run({ ok }) {
 
     /* K10 */
     const EN = W.EN;
-    ok(EN["pace.collected"] === "{m} of {q} collected" && EN["pace.delivered"] === "{m} of {q} delivered" && EN["pace.paid"] === "{p} of {t} paid" && EN["pace.of"] === "{a} of {b}",
+    ok(EN["pace.collected"] === "{m} of {q} collected" && EN["pace.delivered"] === "{m} of {q} delivered" && EN["pace.paid"] === "{p} of {t} paid" && EN["pace.of"] === "{a} of {b}"
+      && EN["pace.settled"] === "Settled" && EN["pace.settledOf"] === "{p} of {t} settled",
       "the clauses are keys of the words table, with slots and no halves");
   } finally { for (const w of wins) { try { w.close(); } catch (e) { /* best effort */ } } }
 }

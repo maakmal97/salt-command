@@ -134,14 +134,14 @@
  {
   "name": "a delivery's Bill says Collected",
   "file": "stmt/page.js",
-  "find": "[tw(d?'st.delivered':'st.collected'),tw('om.paid')]",
-  "replace": "[tw('st.collected'),tw('om.paid')]"
+  "find": "[tw(d?'st.delivered':'st.collected'),tw(sd?'pace.settled':'om.paid')]",
+  "replace": "[tw('st.collected'),tw(sd?'pace.settled':'om.paid')]"
  },
  {
   "name": "the Bill's money row is not called Paid",
   "file": "stmt/page.js",
-  "find": "tw('om.paid')],\n      [tw('pace.of'",
-  "replace": "tw('om.goods')],\n      [tw('pace.of'"
+  "find": "tw(sd?'pace.settled':'om.paid')],\n      [tw('pace.of'",
+  "replace": "tw(sd?'pace.settled':'om.goods')],\n      [tw('pace.of'"
  },
  {
   "name": "the Bill's money figure is the whole twice",
@@ -152,8 +152,8 @@
  {
   "name": "the Bill's money meter says the figures the wrong way round",
   "file": "stmt/page.js",
-  "find": "tw('pace.paid',{p:rm(pm.paid),t:rm(pm.whole)})]):null;",
-  "replace": "tw('pace.paid',{p:rm(pm.whole),t:rm(pm.paid)})]):null;"
+  "find": "tw(sd?'pace.settledOf':'pace.paid',{p:rm(pm.paid),t:rm(pm.whole)})]):null;",
+  "replace": "tw(sd?'pace.settledOf':'pace.paid',{p:rm(pm.whole),t:rm(pm.paid)})]):null;"
  },
  {
   "name": "a meter takes its whole as its figure",
@@ -190,5 +190,29 @@
   "file": "stmt/page.js",
   "find": "b:unitsOf(pm.qty,oUnit(o))",
   "replace": "b:paceNum(pm.qty)"
+ },
+ {
+  "name": "a credit does not rename the money meter",
+  "file": "stmt/page.js",
+  "find": "var sd=+o.credit>0.004;",
+  "replace": "var sd=false;"
+ },
+ {
+  "name": "a credit leaves the money meter saying paid in words",
+  "file": "stmt/page.js",
+  "find": "tw(sd?'pace.settledOf':'pace.paid'",
+  "replace": "tw('pace.paid'"
+ },
+ {
+  "name": "every money meter is called Settled",
+  "file": "stmt/page.js",
+  "find": "tw(sd?'pace.settled':'om.paid')]",
+  "replace": "tw('pace.settled')]"
+ },
+ {
+  "name": "the settled clause drops its whole",
+  "file": "stmt/words.js",
+  "find": "\"pace.settledOf\": \"{p} of {t} settled\"",
+  "replace": "\"pace.settledOf\": \"{p} settled\""
  }
 ]

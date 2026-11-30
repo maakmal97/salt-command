@@ -68,8 +68,8 @@
  {
   "name": "a delivery says collected",
   "file": "stmt/owner.js",
-  "find": "[order.mode==='deliver'?'Delivered':'Collected','Paid']",
-  "replace": "['Collected','Paid']"
+  "find": "[order.mode==='deliver'?'Delivered':'Collected',sd?'Settled':'Paid']",
+  "replace": "['Collected',sd?'Settled':'Paid']"
  },
  {
   "name": "their credit is not counted as paid",
@@ -86,19 +86,37 @@
  {
   "name": "the meters are told the wrong way round",
   "file": "stmt/owner.js",
-  "find": "[say.goods,say.paid]",
-  "replace": "[say.paid,say.goods]"
+  "find": "[say.goods,sd?rmShort(pm.paid)+' of '+rmShort(pm.whole)+' settled':say.paid]",
+  "replace": "[sd?rmShort(pm.paid)+' of '+rmShort(pm.whole)+' settled':say.paid,say.goods]"
  },
  {
   "name": "the money row is not called Paid",
   "file": "stmt/owner.js",
-  "find": "'Collected','Paid'],[paceNum",
-  "replace": "'Collected','Settled'],[paceNum"
+  "find": "'Collected',sd?'Settled':'Paid'],[paceNum",
+  "replace": "'Collected',sd?'Settled':'Settled'],[paceNum"
  },
  {
   "name": "the goods figure drops its unit",
   "file": "stmt/owner.js",
   "find": "paceNum(pm.moved)+' of '+units(pm.qty)",
   "replace": "paceNum(pm.moved)+' of '+paceNum(pm.qty)"
+ },
+ {
+  "name": "a credit does not rename the money meter",
+  "file": "stmt/owner.js",
+  "find": "var say=paceSay(order,pm), sd=+order.credit>0.004;",
+  "replace": "var say=paceSay(order,pm), sd=false;"
+ },
+ {
+  "name": "a credit leaves the money meter saying paid in words",
+  "file": "stmt/owner.js",
+  "find": "+' settled':say.paid]",
+  "replace": "+' paid':say.paid]"
+ },
+ {
+  "name": "every money meter is called Settled",
+  "file": "stmt/owner.js",
+  "find": "sd?'Settled':'Paid']",
+  "replace": "'Settled']"
  }
 ]
