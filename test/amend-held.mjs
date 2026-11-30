@@ -2,10 +2,11 @@
  * Since the Book became the source, an approval books its amendment into the Book at once, and committed_at is set only by the day's compaction.
  * Change the order and Take back refused "an earlier amendment of this order is not on the book yet" for up to a day after any earlier change of the
  * same order was approved, while the card and the Book already showed it (an order at RM 150 changed to RM 50, approved; a change to RM 100 refused).
- *   H1  the rule (amendHolds, onTheBook): pending holds; approved holds until committed or named in the book's `booked`; a rejected draft is never on
- *       the book, even named there (a void that failed); a book from the mirror (no `booked`) reads as before
+ *   H1  the rule (amendHolds, onTheBook): pending holds; approved holds until committed by the book's own bound or named in its `booked`; a rejected
+ *       draft is never on the book, and one the book still names (a void not yet run) holds; a book from the mirror (no `booked`, no `at`) reads as before
  *   H2  Change the order (restateTap): passes an approved amendment the Book holds open, refuses one approved and not held, one pending though held,
- *       and one approved on a book from the mirror
+ *       and one approved on a book from the mirror; and one only open in the Book while the order has not followed its row's new key (Fable's review),
+ *       a trip row's delivery, carried on the trip, left out of that comparison
  *   H3  Take back (lowerTap): the same pair
  *   H4  the Worker's road (restateOrder, lowerOrder over the real migrated schema): the book the tap reads carries `booked` to the guard, through
  *       lowerOrder's refunds read too
@@ -39,14 +40,18 @@ export async function run({ ok }) {
     approvedMirror: amendHolds(appr(), book()),
     committedMirror: amendHolds(appr({ committed_at: "2026-11-30T16:05:00.000Z" }), book()),
     rejectedHeld: amendHolds(appr({ status: "rejected" }), book([D1ID])),
+    rejectedGone: amendHolds(appr({ status: "rejected" }), book([OTHER])),
+    committedAfter: amendHolds(appr({ committed_at: "2026-11-30T16:05:00.000Z" }), Object.assign(book([]), { at: "2026-11-30T16:04:00.000Z" })),
+    committedBefore: amendHolds(appr({ committed_at: "2026-11-30T16:05:00.000Z" }), Object.assign(book([]), { at: "2026-11-30T16:05:00.000Z" })),
+    committedNoAt: amendHolds(appr({ committed_at: "2026-11-30T16:05:00.000Z" }), Object.assign(book([]), { at: "no moment" })),
     onRejected: onTheBook(appr({ status: "rejected" }), book([D1ID])),
     onPending: onTheBook(appr({ status: "pending" }), book([D1ID])),
     onHeld: onTheBook(appr(), book([D1ID])),
     noId: amendHolds(appr({ id: undefined }), Object.assign(book(), { booked: [undefined] }))
   };
-  ok(rule.pendingHeld && !rule.approvedHeld && rule.approvedNotHeld && rule.approvedMirror && !rule.committedMirror && !rule.rejectedHeld
-    && !rule.onRejected && !rule.onPending && rule.onHeld && rule.noId,
-  "H1: pending holds even when booked; approved holds until committed or held open in the book read; a rejected draft is never on the book: " + J(rule));
+  ok(rule.pendingHeld && !rule.approvedHeld && rule.approvedNotHeld && rule.approvedMirror && !rule.committedMirror && rule.rejectedHeld && !rule.rejectedGone
+    && rule.committedAfter && !rule.committedBefore && !rule.committedNoAt && !rule.onRejected && !rule.onPending && rule.onHeld && rule.noId,
+  "H1: pending holds even when booked; approved holds until committed by the book's bound or held open in it; a rejected draft is never on the book and holds while the book names it: " + J(rule));
 
   /* H2 */
   const restate = (earlier, b) => restateTap(order(), AT, { delivery: 20 }, ctx(earlier, b));
@@ -56,6 +61,19 @@ export async function run({ ok }) {
     && HOLDS.test(r.mirror.error || "") && !r.committed.error && r.committed.entry,
   "H2: Change the order passes an approved amendment the Book holds open, and refuses one not held, one pending, and one on a book from the mirror: "
     + J(Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.error || (v.entry && v.entry.payload.fields)]))));
+
+  /* the earlier change moved the row from RM 150 to RM 50 in the view; the order still says RM 150 under the old key until the return leg follows it */
+  const was150 = order({ total: 150, paid: 165, ledgerKey: POSITION_ENGINE.ovKey(row({ total: 150 })), queued: { ack: OTHER, paid: 165, moved: 2 } });
+  const tripRow = row({ trip: "t1", delivery: 0, cash: 50 });
+  const tripBook = Object.assign(book([D1ID]), { sales: [tripRow] });
+  const s = {
+    stale: restateTap(was150, AT, { delivery: 20 }, ctx([appr()], book([D1ID]))),
+    trip: restateTap(order({ ledgerKey: POSITION_ENGINE.ovKey(tripRow) }), AT, { delivery: 20 }, ctx([appr()], tripBook)),
+    tripApart: restateTap(order({ ledgerKey: POSITION_ENGINE.ovKey(tripRow), qty: 3 }), AT, { delivery: 20 }, ctx([appr()], tripBook))
+  };
+  ok(HOLDS.test(s.stale.error || "") && !s.trip.error && s.trip.entry && HOLDS.test(s.tripApart.error || ""),
+    "H2b: a change waits while the order has not followed the row an open amendment moved, and a trip row's own delivery is not compared: "
+    + J(Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.error || (v.entry && v.entry.payload.fields)]))));
 
   /* H3 */
   const lower = (earlier, b) => lowerTap(order(), AT, { paid: 15, why: "Combo loyalty" }, ctx(earlier, b));
@@ -88,8 +106,9 @@ export async function run({ ok }) {
     restateNot: err(await orders.restateOrder(envOf("approved"), order().id, { delivery: 20 }, "desk", AT, async () => book([OTHER]))),
     restatePending: err(await orders.restateOrder(envOf("pending"), order().id, { delivery: 20 }, "desk", AT, async () => book([D1ID]))),
     lowerHeld: err(await orders.lowerOrder(envOf("approved"), order().id, { paid: 15, why: "Combo loyalty" }, "desk", AT, async () => book([D1ID]))),
-    lowerNot: err(await orders.lowerOrder(envOf("approved"), order().id, { paid: 15, why: "Combo loyalty" }, "desk", AT, async () => book([OTHER])))
+    lowerNot: err(await orders.lowerOrder(envOf("approved"), order().id, { paid: 15, why: "Combo loyalty" }, "desk", AT, async () => book([OTHER]))),
+    lowerPending: err(await orders.lowerOrder(envOf("pending"), order().id, { paid: 15, why: "Combo loyalty" }, "desk", AT, async () => book([D1ID])))
   };
-  ok(!HOLDS.test(w.restateHeld) && HOLDS.test(w.restateNot) && HOLDS.test(w.restatePending) && !HOLDS.test(w.lowerHeld) && HOLDS.test(w.lowerNot),
+  ok(!HOLDS.test(w.restateHeld) && HOLDS.test(w.restateNot) && HOLDS.test(w.restatePending) && !HOLDS.test(w.lowerHeld) && HOLDS.test(w.lowerNot) && HOLDS.test(w.lowerPending),
     "H4: through the Worker's routes the book the tap read reaches the guard with its `booked`, for a change and a take-back: " + J(w));
 }

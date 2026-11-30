@@ -797,11 +797,22 @@ export function settledFromRow(o, row) {
    DOES NOT CARRY IT. Pending holds, always (a tap may book an entry a moment before D1 says approved, and voids it if D1 never does). Approved holds
    until it is on the book: folded (committed_at, which since the Book became the source only the day's compaction sets), or held open in the Book's
    view the tap read, named in that book's `booked` from the same read as its figures (src/book.js viewOf: an entry the view could not replay is left
-   out of `booked`, so it still holds). A book from the mirror carries no `booked`, and the rule is as before. The same question as item 3B's gate
-   ("its Accept has landed", which waits on committed_at): `onTheBook` is the one answer for both. */
+   out of `booked`, so it still holds). Committed counts only by the book's own bound where it carries one (`at`, as src/way.js landedBy; the compaction
+   clamps each mark to the Book's moment, so a compacted one is never held), plainly where it does not (a book from the mirror, the rule as before).
+   A rejected draft the book still names (a void that has not run yet) holds too: the book carries figures nobody approved (Fable's review). Item 3B's
+   gate asks the same question of an order's Accept and could take `onTheBook` against the tie-out's own book; it still reads committed_at. */
 export const heldOpen = (book, id) => !!book && Array.isArray(book.booked) && typeof id === "string" && book.booked.includes(id);
-export const onTheBook = (d, book) => !!d && d.status === "approved" && (!!d.committed_at || heldOpen(book, d.id));
-export const amendHolds = (d, book) => !!d && (d.status === "pending" || (d.status === "approved" && !onTheBook(d, book)));
+const committedBy = (d, book) => {
+  if (!d.committed_at) return false;
+  const at = book && typeof book.at === "string" ? Date.parse(book.at) : NaN;
+  if (!Number.isFinite(at)) return true;
+  const c = Date.parse(d.committed_at);
+  return Number.isFinite(c) && c <= at;
+};
+export const onTheBook = (d, book) => !!d && d.status === "approved" && (committedBy(d, book) || heldOpen(book, d.id));
+export const amendHolds = (d, book) => !!d && (d.status === "pending" || (d.status === "rejected" && heldOpen(book, d.id)) || (d.status === "approved" && !onTheBook(d, book)));
+/* only open in the Book's view (not folded): the row's key has moved in the view, and the order follows it at the next pass of the return leg */
+const openOnly = (d, book) => !!d && d.status === "approved" && !committedBy(d, book) && heldOpen(book, d.id);
 /** Amend after Accept (06 Oct 2026): one Correction restating size, goods and delivery. ctx: { book, room, earlier: the order's
  *  Amendment drafts ({id, status, committed_at}, read by amendHolds against this book), live: a yes waiting on an amendment or null }. */
 export function restateTap(o, at, body, ctx) {
@@ -866,6 +877,14 @@ export function restateTap(o, at, body, ctx) {
   }
   if (earlier.some((x) => amendHolds(x, book)))
     return { status: 409, error: "an earlier amendment of this order is not on the book yet: wait for it to land" };
+  /* 30 Nov 2026 (Fable's review): AN EARLIER AMENDMENT ONLY OPEN IN THE BOOK has moved its row's key in the view, and the order keeps the old key until
+     the return leg follows it (about a minute): until then the order must still find its row at the figures it says, or this change would be measured
+     on no row, or on another sale of theirs, so it waits as the earlier one did */
+  if (earlier.some((x) => openOnly(x, book))) {
+    const own = orderRow(book, o);
+    if (!own || Math.abs(+own.qty - was.qty) > 0.0004 || Math.abs(+own.total - was.total) > 0.004 || (!own.trip && Math.abs((+own.delivery || 0) - was.delivery) > 0.004))
+      return { status: 409, error: "an earlier amendment of this order is not on the book yet: wait for it to land" };
+  }
   if (live && live.status === "waiting") return { status: 409, error: "an earlier amendment of this order is waiting to be drafted" };
   /* 18 Nov 2026 (the plan's version 4, Fable's note at v1525): A CHANGE OF WAY ALONE, WITH NOTHING HANDED OVER, is the order's alone: the row holds no way
      until a handover (its `handover`), and the delivery it carries is already the one asked, so a Correction would change nothing and the drafter refuses
