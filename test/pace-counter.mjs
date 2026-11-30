@@ -15,6 +15,7 @@
  *   K8  the order's own Bill opens on two labelled meters in the pace's fills, in place of nothing it had, from agreed until both are complete
  *   K8b the goods figure keeps its unit, "2.5 of 5 units" and "1 of 1 unit" (30 Nov 2026, Fable's review)
  *   K8c with a credit the money meter is named Settled and says settled in words, never Paid; without one it stays Paid (30 Nov 2026, Fable's review)
+ *   K8d the card's part sentence keeps its date and drops its count: "Part collected on 30 Nov." and "Part delivered on 30 Nov.", never "1 unit of 2 units collected" (30 Nov 2026, Fable's review)
  *   K9  no word is added to a row: the second line and the lanes' own text are as they were
  *   K10 the words are keys of the table */
 import { webcrypto } from "node:crypto";
@@ -32,7 +33,7 @@ export async function run({ ok }) {
   const answer = (status, j) => ({ ok: status < 300, status, json: async () => j });
   const ord = (id, x) => Object.assign({ id, product: "salt", qty: 1, unit: 100, total: 100, delivery: 0, paid: 0, moved: 0, mode: "collect", status: "acknowledged",
     at: iso(300), history: [{ at: iso(300), status: "placed", by: "customer" }, { at: iso(290), status: "acknowledged", by: "desk" }], msgs: [] }, x);
-  const S = { salt: ord("20261130090001-pa01", { product: "salt", qty: 5, total: 450, moved: 2.5, paid: 225 }),
+  const S = { salt: ord("20261130090001-pa01", { product: "salt", qty: 5, total: 450, moved: 2.5, paid: 225, movedOn: iso(60).slice(0, 10) }),
     oil: ord("20261130090002-pa02", { product: "oil", qty: 50, total: 450, moved: 20, paid: 225, status: "ready" }),
     gas: ord("20261130090003-pa03", { product: "gas", qty: 2, total: 100, moved: 1, paid: 50 }),
     outUnpaid: ord("20261130090004-pa04", { product: "salt", qty: 1, total: 100, moved: 1, paid: 0, status: "ready" }),
@@ -41,7 +42,7 @@ export async function run({ ok }) {
     bothEmpty: ord("20261130090007-pa07", { product: "gas", qty: 2, total: 100, moved: 0, paid: 0 }),
     nearFull: ord("20261130090008-pa08", { product: "salt", qty: 5, total: 450, moved: 4.9997, paid: 450, status: "ready" }),
     nearNone: ord("20261130090009-pa09", { product: "oil", qty: 5, total: 450, moved: 0.0003, paid: 0 }),
-    deliver: ord("20261130090010-pa10", { product: "salt", qty: 3, total: 300, delivery: 20, moved: 1, paid: 100, mode: "deliver", place: "Taman Contoh" }),
+    deliver: ord("20261130090010-pa10", { product: "salt", qty: 3, total: 300, delivery: 20, moved: 1, paid: 100, mode: "deliver", place: "Taman Contoh", movedOn: iso(60).slice(0, 10) }),
     credit: ord("20261130090011-pa11", { product: "oil", qty: 5, total: 450, moved: 2.5, paid: 100, credit: 125 }),
     claimed: ord("20261130090012-pa12", { product: "gas", qty: 5, total: 450, moved: 2.5, paid: 0, claimed: 225,
       payments: [{ at: iso(30), by: "customer", amount: 225, method: "transfer", claim: "waiting" }] }),
@@ -175,6 +176,12 @@ export async function run({ ok }) {
     const scC = await screen("credit"), labC = metersOf(scC).map((r) => r.lastElementChild.getAttribute("aria-label"));
     ok(J(labC) === J(["2.5 of 5 collected", "RM 225.00 of RM 450.00 settled"]) && !/Paid/.test(sayM(scC)) && /\| Paid RM 225\.00 of RM 450\.00$/.test(sayM(sc1)),
       "with a credit the money meter is Settled in its name and its words, and with none it keeps Paid: " + J([labC, sayM(scC), sayM(sc1)]));
+
+    /* K8d */
+    const scDel = await screen("deliver"), line = (sc, k) => t(sc.querySelector('[data-w="' + k + '"]'));
+    ok(/^Part collected on [0-9]{1,2} [A-Z][a-z]{2}/.test(line(sc1, "ow.partCollectedOn")) && /^Part delivered on [0-9]{1,2} [A-Z][a-z]{2}/.test(line(scDel, "ow.partDeliveredOn"))
+      && !/ of /.test(line(sc1, "ow.partCollectedOn") + line(scDel, "ow.partDeliveredOn")) && !/[{]/.test(line(sc1, "ow.partCollectedOn")),
+      "the card's part sentence keeps its date and drops its count: " + J([line(sc1, "ow.partCollectedOn"), line(scDel, "ow.partDeliveredOn")]));
 
     /* K9 */
     const subs = ["salt", "oil", "gas", "deliver"].map((k) => t(row(k).querySelector(".amb-row__sub")));

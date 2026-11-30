@@ -214,5 +214,29 @@
   "file": "stmt/words.js",
   "find": "\"pace.settledOf\": \"{p} of {t} settled\"",
   "replace": "\"pace.settledOf\": \"{p} settled\""
+ },
+ {
+  "name": "the card's part sentence keeps its count",
+  "file": "stmt/words.js",
+  "find": "\"ow.partCollectedOn\": \"Part collected on **{d}**.\"",
+  "replace": "\"ow.partCollectedOn\": \"{a} of {b} collected on **{d}**.\""
+ },
+ {
+  "name": "the delivered part sentence keeps its count",
+  "file": "stmt/words.js",
+  "find": "\"ow.partDeliveredOn\": \"Part delivered on **{d}**.\"",
+  "replace": "\"ow.partDeliveredOn\": \"{a} of {b} delivered on **{d}**.\""
+ },
+ {
+  "name": "the card's part sentence loses its date",
+  "file": "stmt/words.js",
+  "find": "\"ow.partCollectedOn\": \"Part collected on **{d}**.\"",
+  "replace": "\"ow.partCollectedOn\": \"Part collected.\""
+ },
+ {
+  "name": "a delivery's part sentence says collected",
+  "file": "stmt/page.js",
+  "find": "put(d?'ow.partDeliveredOn':'ow.partCollectedOn',{d:went(",
+  "replace": "put(d?'ow.partCollectedOn':'ow.partCollectedOn',{d:went("
  }
 ]

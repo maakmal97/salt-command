@@ -4824,7 +4824,7 @@ const CLIENT_JS = `
     else if(s==='cancelled'&&e&&e.by==='desk'){ put(why?'ow.cancelUsWhy':'ow.cancelUs',{why:why}); p.appendChild(document.createTextNode(' '+back)); }
     else if(s==='cancelled') put(paid>0?'ow.cancelledPaid':'ow.cancelled',{rm:rm(paid)});
     else if(movedAll(o)) put(d?'ow.deliveredOn':'ow.collectedOn',{d:went(function(L){ return ymdDay(o.movedOn,L); })});
-    else if(mv>0) put(d?'ow.partDeliveredOn':'ow.partCollectedOn',{a:sz(mv), b:sz(o.qty), d:went(function(L){ return ymdDay(o.movedOn,L); })});
+    else if(mv>0) put(d?'ow.partDeliveredOn':'ow.partCollectedOn',{d:went(function(L){ return ymdDay(o.movedOn,L); })});   /* 30 Nov 2026 (Fable's review): the date stays, the count goes: the Bill's two meters lead with it */
     else if(s==='ready') put(d?'ow.readyDeliver':'ow.readyCollect',{d:Dd(oDay,firstAt(o,'ready'))});
     else put('ow.confirmed',{d:Dd(oDay,firstAt(o,'acknowledged'))});
     /* 10 Oct 2026 (his Q4): his Accept reminds them to pay now, in words only; every term stands */
