@@ -32,8 +32,8 @@
   {
     "name": "the Bill owes the credit too",
     "file": "stmt/owner.js",
-    "find": "moved=Math.round((+order.moved||0)*100)/100, paid=+order.paid||0, owed=Math.max(0,ordDue(order)), R=[];",
-    "replace": "moved=Math.round((+order.moved||0)*100)/100, paid=+order.paid||0, owed=Math.max(0,Number(order.total||0)+Number(order.delivery||0)-paid), R=[];"
+    "find": "paid=+order.paid||0, owed=Math.max(0,ordDue(order)), R=[];",
+    "replace": "paid=+order.paid||0, owed=Math.max(0,Number(order.total||0)+Number(order.delivery||0)-paid), R=[];"
   },
   {
     "name": "cash measured without credit",

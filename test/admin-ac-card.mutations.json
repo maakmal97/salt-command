@@ -92,8 +92,8 @@
  {
   "name": "no Bill heading",
   "file": "stmt/owner.js",
-  "find": "    return oBillOf('Bill',R);",
-  "replace": "    return oBillOf('',R);"
+  "find": "    return oBillOf('Bill',R,lead);",
+  "replace": "    return oBillOf('',R,lead);"
  },
  {
   "name": "the delivery row keeps its old word",

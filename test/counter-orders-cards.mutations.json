@@ -38,7 +38,7 @@
  {
   "name": "the row has no name of its own",
   "file": "stmt/page.js",
-  "find": "    b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Uq(o.qty,oUnit(o)), s:stateWord(o), w:why}));\n",
+  "find": "    b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Uq(o.qty,oUnit(o)), s:stateWord(o), w:why})+(pc&&pc.words?', '+pc.words:''));\n",
   "replace": ""
  },
  {
