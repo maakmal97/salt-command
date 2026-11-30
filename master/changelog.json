@@ -1,5 +1,13 @@
 [
  {
+  "v": "v1578",
+  "d": "30 Nov 2026",
+  "t": "A SECOND CHANGE OF AN ORDER NO LONGER WAITS A DAY",
+  "n": [
+   "<b>CHANGE THE ORDER AND TAKE BACK NO LONGER WAIT FOR THE DAY&#39;S COMPACTION.</b> An earlier change of the same order you approved is on the Book at once, yet a second change was refused &quot;not on the book yet&quot; until the export ran, hours later. It now waits only while the earlier one is undecided, approved and not yet booked, or booked while the order has not yet followed its row (about a minute). No price moved."
+  ]
+ },
+ {
   "v": "v1577",
   "d": "30 Nov 2026",
   "t": "SD4-KB&#39;S LOSS LINE AND THE ASSOCIATE STAND-DOWN",
