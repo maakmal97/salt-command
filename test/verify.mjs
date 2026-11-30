@@ -8529,6 +8529,11 @@ await (async () => {
   await (await import("./counter-state-words.mjs")).run({ ok });
 })();
 
+section("30 Nov 2026: an order row that has moved part way draws its pace on the customer's Orders, Home and order limit, and the Bill opens on two labelled meters (Ambient 0.7.45)");
+await (async () => {
+  await (await import("./pace-counter.mjs")).run({ ok });
+})();
+
 section("Account leads with this device, and the door names the app: Messages, This device, then the statement under a gap; Sign out is a tap and a tap again (11 Oct 2026)");
 await (async () => {
   await (await import("./counter-account-door.mjs")).run({ ok });

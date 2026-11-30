@@ -930,6 +930,11 @@ export const EN = {
   "om.set": "Set when we confirm the order",
   "om.setToP": "To {p}. Set when we confirm the order",
   "om.paid": "Paid",
+  /* 30 Nov 2026 (the pace, Ambient 0.7.45): what an order row's two lanes and the Bill's two meters say, one clause for each measure that is part */
+  "pace.collected": "{m} of {q} collected",
+  "pace.delivered": "{m} of {q} delivered",
+  "pace.paid": "{p} of {t} paid",
+  "pace.of": "{a} of {b}",
   "om.byOn": "By {m}, {d}",
   "om.on": "On {d}",
   "om.sentByYou": "Sent by you",

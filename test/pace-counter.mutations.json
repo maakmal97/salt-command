@@ -1,0 +1,182 @@
+[
+ {
+  "name": "a row draws the lanes whatever its state",
+  "file": "stmt/page.js",
+  "find": "if(!oPayable(o)) return null;\n    var p=paceOf(o,dueOf(o)); if(!p||!p.draw) return null;",
+  "replace": "var p=paceOf(o,dueOf(o)); if(!p||!p.draw) return null;"
+ },
+ {
+  "name": "the row ignores their credit",
+  "file": "stmt/page.js",
+  "find": "var p=paceOf(o,dueOf(o)); if(!p||!p.draw) return null;",
+  "replace": "var p=paceOf(o,Math.max(0,o.total+(+o.delivery||0)-(+o.paid||0))); if(!p||!p.draw) return null;"
+ },
+ {
+  "name": "the row counts a claim not yet received as paid",
+  "file": "stmt/page.js",
+  "find": "var p=paceOf(o,dueOf(o)); if(!p||!p.draw) return null;",
+  "replace": "var p=paceOf(o,dueOf(o)-oClaimed(o)); if(!p||!p.draw) return null;"
+ },
+ {
+  "name": "a row with its lanes drawn first, the second line after",
+  "file": "stmt/page.js",
+  "find": "if(p.sub!=null&&p.sub!=='') tx.appendChild(hSlot('amb-row__sub',p.sub));\n    if(p.pace) tx.appendChild(p.pace.node);",
+  "replace": "if(p.pace) tx.appendChild(p.pace.node);\n    if(p.sub!=null&&p.sub!=='') tx.appendChild(hSlot('amb-row__sub',p.sub));"
+ },
+ {
+  "name": "a row with no name of its own is left unnamed by its lanes",
+  "file": "stmt/page.js",
+  "find": "b.setAttribute('aria-label',said.concat(p.pace.words).join(', '));",
+  "replace": ""
+ },
+ {
+  "name": "the Orders row says nothing of its lanes",
+  "file": "stmt/page.js",
+  "find": "+(pc&&pc.words?', '+pc.words:''));",
+  "replace": ");"
+ },
+ {
+  "name": "the Orders row draws no lanes",
+  "file": "stmt/page.js",
+  "find": "sub:sub, pace:pc,",
+  "replace": "sub:sub,"
+ },
+ {
+  "name": "Home's row draws no lanes",
+  "file": "stmt/page.js",
+  "find": "sub:hSub(o,what), pace:orderPace(o),",
+  "replace": "sub:hSub(o,what),"
+ },
+ {
+  "name": "the order limit's row draws no lanes",
+  "file": "stmt/page.js",
+  "find": "sub:sub, pace:orderPace(o), amount:",
+  "replace": "sub:sub, amount:"
+ },
+ {
+  "name": "a delivery says collected in words",
+  "file": "stmt/page.js",
+  "find": "tw(o.mode==='deliver'?'pace.delivered':'pace.collected',{m:paceNum(p.moved),q:paceNum(p.qty)}));\n    if(p.money",
+  "replace": "tw('pace.collected',{m:paceNum(p.moved),q:paceNum(p.qty)}));\n    if(p.money"
+ },
+ {
+  "name": "goods all out is said as a part",
+  "file": "stmt/page.js",
+  "find": "if(p.goods==='part') w.push(",
+  "replace": "if(p.goods!=='none') w.push("
+ },
+ {
+  "name": "money all in is said as a part",
+  "file": "stmt/page.js",
+  "find": "if(p.money==='part') w.push(",
+  "replace": "if(p.money!=='none') w.push("
+ },
+ {
+  "name": "the lanes carry words",
+  "file": "stmt/page.js",
+  "find": "return {node:paceNode(p), words:paceWords(o,p)};",
+  "replace": "return {node:(function(){ var n=paceNode(p); n.appendChild(document.createTextNode(paceWords(o,p))); return n; })(), words:paceWords(o,p)};"
+ },
+ {
+  "name": "a loss colour on the lanes",
+  "file": "stmt/page.js",
+  "find": "var s=el('span','amb-pace'),",
+  "replace": "var s=el('span','amb-pace amb-neg'),"
+ },
+ {
+  "name": "both empty draws a pace",
+  "file": "stmt/page.js",
+  "find": "draw:!(g==='none'&&m==='none')&&",
+  "replace": "draw:"
+ },
+ {
+  "name": "both complete draws a pace",
+  "file": "stmt/page.js",
+  "find": "&&!(g==='full'&&m==='full')}",
+  "replace": "}"
+ },
+ {
+  "name": "goods count as out only at the whole",
+  "file": "stmt/page.js",
+  "find": "mv>=qty-0.0004?'full'",
+  "replace": "mv>=qty?'full'"
+ },
+ {
+  "name": "goods count as nothing only at zero",
+  "file": "stmt/page.js",
+  "find": "mv<=0.0004?'none'",
+  "replace": "mv<=0?'none'"
+ },
+ {
+  "name": "the money whole leaves out the delivery",
+  "file": "stmt/page.js",
+  "find": "var qty=+o.qty||0, whole=(+o.total||0)+(+o.delivery||0);",
+  "replace": "var qty=+o.qty||0, whole=(+o.total||0);"
+ },
+ {
+  "name": "the Bill's meters ignore their credit",
+  "file": "stmt/page.js",
+  "find": "var pm=oPayable(o)?paceOf(o,dueOf(o)):null, lead=",
+  "replace": "var pm=oPayable(o)?paceOf(o,Math.max(0,o.total+(+o.delivery||0)-(+o.paid||0))):null, lead="
+ },
+ {
+  "name": "a placed order's Bill has meters",
+  "file": "stmt/page.js",
+  "find": "var pm=oPayable(o)?paceOf(o,dueOf(o)):null, lead=",
+  "replace": "var pm=paceOf(o,dueOf(o)), lead="
+ },
+ {
+  "name": "the Bill keeps its meters when both are complete",
+  "file": "stmt/page.js",
+  "find": "lead=pm&&!(pm.goods==='full'&&pm.money==='full')?paceMeterRows(",
+  "replace": "lead=pm?paceMeterRows("
+ },
+ {
+  "name": "a delivery's Bill says Collected",
+  "file": "stmt/page.js",
+  "find": "[tw(d?'st.delivered':'st.collected'),tw('om.paid')]",
+  "replace": "[tw('st.collected'),tw('om.paid')]"
+ },
+ {
+  "name": "the Bill's money row is not called Paid",
+  "file": "stmt/page.js",
+  "find": "tw('om.paid')],\n      [tw('pace.of'",
+  "replace": "tw('om.goods')],\n      [tw('pace.of'"
+ },
+ {
+  "name": "the Bill's money figure is the whole twice",
+  "file": "stmt/page.js",
+  "find": "tw('pace.of',{a:rm(pm.paid),b:rm(pm.whole)})",
+  "replace": "tw('pace.of',{a:rm(pm.whole),b:rm(pm.whole)})"
+ },
+ {
+  "name": "the Bill's money meter says the figures the wrong way round",
+  "file": "stmt/page.js",
+  "find": "tw('pace.paid',{p:rm(pm.paid),t:rm(pm.whole)})]):null;",
+  "replace": "tw('pace.paid',{p:rm(pm.whole),t:rm(pm.paid)})]):null;"
+ },
+ {
+  "name": "a meter takes its whole as its figure",
+  "file": "stmt/page.js",
+  "find": "m.setAttribute('value',String(x[5]))",
+  "replace": "m.setAttribute('value',String(x[4]))"
+ },
+ {
+  "name": "a meter loses its fill modifier",
+  "file": "stmt/page.js",
+  "find": "el('progress','amb-meter amb-meter--'+x[0])",
+  "replace": "el('progress','amb-meter')"
+ },
+ {
+  "name": "the clause for money is cut short",
+  "file": "stmt/words.js",
+  "find": "\"pace.paid\": \"{p} of {t} paid\"",
+  "replace": "\"pace.paid\": \"{p} of {t}\""
+ },
+ {
+  "name": "the figure is not said with its whole",
+  "file": "stmt/words.js",
+  "find": "\"pace.of\": \"{a} of {b}\"",
+  "replace": "\"pace.of\": \"{a}\""
+ }
+]
