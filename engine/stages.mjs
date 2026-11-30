@@ -64,6 +64,10 @@ export function rewardReading(book, code, opts = {}) {
   const E = POSITION_ENGINE, owner = E.ownerCode(code);
   const acc = E.rewardAccount(book, owner);
   if (!acc.associate) return { associate: false, r3For: r3For(book, owner, opts.rid || null, opts.day || null) };
+  /* 30 Nov 2026 (his answers; Fable's review): a stood-down associate earns nothing more (the engine's standDown), so no order of theirs is
+     read toward a unit or promised one at Accept (rewardCrossOf), and Salt Admin draws no meter for them */
+  const off = E.standDown(book.sales, owner);
+  if (off) return { associate: true, standDown: off, error: "This associate stood down on " + off + ", with their first written-off sale, and earns no more reward." };
   const walk = E.rewardWalk(book, owner);
   if (!walk || walk.error || walk.step == null) return { associate: true, error: (walk && walk.error) || "This book states no step." };
   const two = (n) => +(+n).toFixed(2);
@@ -793,8 +797,28 @@ export function settledFromRow(o, row) {
   return Object.assign({ qty, total, delivery, paid, moved }, way ? { mode: way } : {});
 }
 
+/* 30 Nov 2026 (a change refused for hours after the one before it was approved): AN EARLIER AMENDMENT HOLDS A CHANGE ONLY WHILE THE BOOK THE TAP READ
+   DOES NOT CARRY IT. Pending holds, always (a tap may book an entry a moment before D1 says approved, and voids it if D1 never does). Approved holds
+   until it is on the book: folded (committed_at, which since the Book became the source only the day's compaction sets), or held open in the Book's
+   view the tap read, named in that book's `booked` from the same read as its figures (src/book.js viewOf: an entry the view could not replay is left
+   out of `booked`, so it still holds). Committed counts only by the book's own bound where it carries one (`at`, as src/way.js landedBy; the compaction
+   clamps each mark to the Book's moment, so a compacted one is never held), plainly where it does not (a book from the mirror, the rule as before).
+   A rejected draft the book still names (a void that has not run yet) holds too: the book carries figures nobody approved (Fable's review). Item 3B's
+   gate asks the same question of an order's Accept and could take `onTheBook` against the tie-out's own book; it still reads committed_at. */
+export const heldOpen = (book, id) => !!book && Array.isArray(book.booked) && typeof id === "string" && book.booked.includes(id);
+const committedBy = (d, book) => {
+  if (!d.committed_at) return false;
+  const at = book && typeof book.at === "string" ? Date.parse(book.at) : NaN;
+  if (!Number.isFinite(at)) return true;
+  const c = Date.parse(d.committed_at);
+  return Number.isFinite(c) && c <= at;
+};
+export const onTheBook = (d, book) => !!d && d.status === "approved" && (committedBy(d, book) || heldOpen(book, d.id));
+export const amendHolds = (d, book) => !!d && (d.status === "pending" || (d.status === "rejected" && heldOpen(book, d.id)) || (d.status === "approved" && !onTheBook(d, book)));
+/* only open in the Book's view (not folded): the row's key has moved in the view, and the order follows it at the next pass of the return leg */
+const openOnly = (d, book) => !!d && d.status === "approved" && !committedBy(d, book) && heldOpen(book, d.id);
 /** Amend after Accept (06 Oct 2026): one Correction restating size, goods and delivery. ctx: { book, room, earlier: the order's
- *  Amendment drafts ({status, committed_at}), live: a yes waiting on an amendment or null }. */
+ *  Amendment drafts ({id, status, committed_at}, read by amendHolds against this book), live: a yes waiting on an amendment or null }. */
 export function restateTap(o, at, body, ctx) {
   const { book, room, earlier, live } = ctx;
   /* his answer of 17 Oct 2026: a completed order keeps Amend; figures that leave it owing open it again on the site */
@@ -855,8 +879,16 @@ export function restateTap(o, at, body, ctx) {
     const paidRow = +(was.total + was.delivery - r.owes).toFixed(2);
     if (owed < paidRow + r.on - 0.004) return { status: 409, error: "the row has " + rm(paidRow) + " paid and " + rm(r.on) + " more on its way, so it cannot come to " + rm(owed) + " until that lands" };
   }
-  if (earlier.some((x) => x.status === "pending" || (x.status === "approved" && !x.committed_at)))
+  if (earlier.some((x) => amendHolds(x, book)))
     return { status: 409, error: "an earlier amendment of this order is not on the book yet: wait for it to land" };
+  /* 30 Nov 2026 (Fable's review): AN EARLIER AMENDMENT ONLY OPEN IN THE BOOK has moved its row's key in the view, and the order keeps the old key until
+     the return leg follows it (about a minute): until then the order must still find its row at the figures it says, or this change would be measured
+     on no row, or on another sale of theirs, so it waits as the earlier one did */
+  if (earlier.some((x) => openOnly(x, book))) {
+    const own = orderRow(book, o);
+    if (!own || Math.abs(+own.qty - was.qty) > 0.0004 || Math.abs(+own.total - was.total) > 0.004 || (!own.trip && Math.abs((+own.delivery || 0) - was.delivery) > 0.004))
+      return { status: 409, error: "an earlier amendment of this order is not on the book yet: wait for it to land" };
+  }
   if (live && live.status === "waiting") return { status: 409, error: "an earlier amendment of this order is waiting to be drafted" };
   /* 18 Nov 2026 (the plan's version 4, Fable's note at v1525): A CHANGE OF WAY ALONE, WITH NOTHING HANDED OVER, is the order's alone: the row holds no way
      until a handover (its `handover`), and the delivery it carries is already the one asked, so a Correction would change nothing and the drafter refuses
@@ -932,7 +964,7 @@ export function lowerTap(o, at, body, ctx) {
     return { status: 409, error: "the order and its row do not agree yet: wait for the Desk to catch up, then try again" };
   const r = room ? room(ledgerKeyOf(o), ridOwn(o)) : null;
   if (r && r.on > 0.004) return { status: 409, error: "money is already on its way to this row: decide it before taking any back" };
-  if (earlier.some((x) => x.status === "pending" || (x.status === "approved" && !x.committed_at)))
+  if (earlier.some((x) => amendHolds(x, book)))
     return { status: 409, error: "an earlier amendment of this order is not on the book yet: wait for it to land" };
   if (live && live.status === "waiting") return { status: 409, error: "an earlier amendment of this order is waiting to be drafted" };
   const cash = +(+row.cash || 0).toFixed(2), deliv = +(+row.deliveredQty || 0).toFixed(3);
@@ -1061,11 +1093,8 @@ export const ORDER_NOT_NEEDED = Object.freeze(["a purchase", "a sale with no cus
 export const ORDERLESS_KNOWN = Object.freeze({
   s053: "two live sales of one day and figure, which no order can tell apart (with s208)",
   s208: "two live sales of one day and figure, which no order can tell apart (with s053)",
-  s182: "CN3-WM, still owing: imported once it is settled",
-  s235: "CN3-WM, still owing: imported once it is settled",
-  s236: "CN3-WM, still owing: imported once it is settled",
   s234: "a line of a trip whose other line an order already names"
-});
+});   /* 30 Nov 2026: s182, s235 and s236 (CN3-WM, still owing) left the list when he wrote them off; a written-off row needs no order */
 export function orderlessSales(book, orders, idx) {
   const E = POSITION_ENGINE, live = (orders || []).filter((o) => o && !o.test && !["cancelled", "declined"].includes(o.status));
   const rids = new Set(live.filter((o) => o.rid).map((o) => String(o.rid)));

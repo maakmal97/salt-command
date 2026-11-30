@@ -61,7 +61,9 @@ export async function run({ ok, pageWork }) {
     jspent001: rec("jspent001", { state: "spent" }), jaddedw01: rec("jaddedw01", { state: "added", code: "CX2-ZED", addedAt: AT }), jsentw001: rec("jsentw001", { state: "sent", seal, sentAt: AT })
   };
   /* 13 Nov 2026: salt's presets as the catalogue sends them, +30% among them, so Add them shows the new customer's start (his word "Always start a stranger at +30%") */
-  const p = await richOwnerPage({ pageWork, slip: true, extra: answers(state), inputsAnswer: (j) => { j.catalog.products = j.catalog.products.map((x) => x.product === "salt" ? { ...x, driftMin: -100, driftMax: 100, driftPresets: [{ name: "Median Price", value: 0 }, { name: "+30%", value: 0.3 }] } : x); return j; } });
+  const p = await richOwnerPage({ pageWork, slip: true, extra: answers(state), inputsAnswer: (j) => { j.catalog.products = j.catalog.products.map((x) => x.product === "salt" ? { ...x, driftMin: -100, driftMax: 100, driftPresets: [{ name: "Median Price", value: 0 }, { name: "+30%", value: 0.3 }] } : x);
+    j.catalog.associates = (j.catalog.associates || []).concat([{ code: "CX1-ZED", resaleReady: true }]);   /* 30 Nov 2026: the minter is on the bench, so its first week is filed */
+    return j; } });
   try {
     await p.work.quiet();
     const d = p.d, click = async (e) => { if (e) e.click(); await p.work.quiet(); }, posts = (re) => p.posts.filter((x) => re.test(x.route));
@@ -130,7 +132,8 @@ export async function run({ ok, pageWork }) {
 
   /* ---- a cancelled unlock; a place or a name edited over the filled form still tells the join, an emptied name does not; the lock lets the filled name go ---- */
   const state2 = { jsent0002: rec("jsent0002", { state: "sent", seal, sentAt: AT }), jsent0003: rec("jsent0003", { state: "sent", seal, sentAt: AT }), jsent0004: rec("jsent0004", { state: "sent", seal, sentAt: AT }) };
-  const q = await richOwnerPage({ pageWork, slip: true, extra: answers(state2) });
+  const q = await richOwnerPage({ pageWork, slip: true, extra: answers(state2),
+    inputsAnswer: (j) => { j.catalog.associates = (j.catalog.associates || []).concat([{ code: "CX1-ZED", resaleReady: true }]); return j; } });
   try {
     await q.work.quiet();
     const d = q.d, click = async (e) => { if (e) e.click(); await q.work.quiet(); };
@@ -172,6 +175,23 @@ export async function run({ ok, pageWork }) {
     ok(byAct(form, "record.add-id.name").value === "" && byAct(form, "record.add-id.place").value === "" && !q.d.body.textContent.includes(NAME),
       "U9 the lock lets the filled name and place go from the form and the page");
   } finally { q.w.close(); }
+
+  /* ---- 30 Nov 2026 (his answers): a join minted by a code no longer on the bench, as a stood-down associate is, still registers the customer, with no first week ---- */
+  const state5 = { jsent0010: rec("jsent0010", { state: "sent", seal, sentAt: AT }) };
+  const s5 = await richOwnerPage({ pageWork, slip: true, extra: answers(state5) });
+  try {
+    await s5.work.quiet();
+    const d = s5.d, click = async (e) => { if (e) e.click(); await s5.work.quiet(); };
+    await click(byAct(d, "nav.needs")); await click(byAct(d, "need.join-add", "j:jsent0010"));
+    byAct(d, "vault.passphrase").value = s5.slipPass; await click(byAct(d, "vault.open"));
+    const form = d.querySelector('#makerInputs [data-form="new-customer"]');
+    const line = form && [...form.querySelectorAll('[role="status"]')].map(t).find((x) => /^Filled/.test(x));
+    await click(form && byAct(form, "record.add-id.send"));
+    const add = s5.posts.find((x) => /add-id$/.test(x.route));
+    ok(/^Filled from the join link of CX1-ZED; check them, then add[.]$/.test(line || "") && !!add && !("introducer" in add.body),
+      "U10 (30 Nov 2026) a join from a code off the bench, as a stood-down associate is, fills with no first week and its Add ID names no introducer, so the customer still registers: "
+        + J([line, add && add.body.introducer]));
+  } finally { s5.w.close(); }
 
   /* ---- an Add ID that went in by another road, or a word to the link that was lost: Send its code once the unlocked vault names the code ---- */
   const named = { on: false }, namesSealed = await sealMap(fix.pass, { ...fix.nameOf, "CZ10-BSL": NAME + " (" + PLACE + ")" });

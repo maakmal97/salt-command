@@ -6426,7 +6426,10 @@ function r3Of(book,s){
   if(!s||typeof s.customer!=='string')return null;
   const link=r3Link(state,s.customer);
   if(!link||!r3In(link,s.date))return null;
-  return (state.REWARD_OPEN||{})[link.by]&&rewardIsAssociate(state,book.sales||[],link.by)?link.by:null;
+  if(!((state.REWARD_OPEN||{})[link.by]&&rewardIsAssociate(state,book.sales||[],link.by)))return null;
+  /* 30 Nov 2026: a row dated on or after its introducer's stand-down counts for nobody's step (standDown) */
+  const off=standDown(book.sales,link.by);
+  return off&&s.date>=off?null:link.by;
 }
 function rewardWalk(book,id,today){
   const product='salt',state=book&&book.state||{},scheme=rewardScheme(book,product);
@@ -6441,6 +6444,8 @@ function rewardWalk(book,id,today){
   const openUnits=opening.costPerKg!=null?(+opening.qty||0):0;
   const averageCost=buyUnits+openUnits>0?(buyRM+openUnits*(+opening.costPerKg||0))/(buyUnits+openUnits):0;
   const upTo=rewardRid(open.upTo),pend=new Set(Array.isArray(open.pend)?open.pend:[]),on=open.on||scheme.since;
+  /* 30 Nov 2026, his answers: from an associate's stand-down (standDown) no row counts toward their step, so what they hold stands */
+  const off=standDown(book.sales,id);
   const rows=[];
   (book.sales||[]).forEach(s=>{
     /* R3: a referee's first-week order counts here as their own would, a priced order only, with no stamp of theirs: no promise was made to this
@@ -6465,6 +6470,7 @@ function rewardWalk(book,id,today){
       const uc=txUnitCost(s,averageCost),held=+s.rwdRate>0&&+s.rwdRate<uc?+s.rwdRate:uc;   /* the Accept-day rate a promise was made at (rwdRate) */
       day=d.pOn;margin=rm-q*held;
     }
+    if(off&&day>=off)return;
     rows.push({rid:s.rid,day,margin:+margin.toFixed(2),rwdStep:+s.rwdStep>0?+s.rwdStep:null,...(r3?{r3}:{}),
       given:s.listRM!=null&&!s.goodwill?Math.max(0,+(+s.listRM-(+s.total||0)).toFixed(2)):0});
   });
@@ -6589,6 +6595,21 @@ function writeOffDay(s,lock,exact){
     if(steps.length)return steps[steps.length-1];
   }
   return first?dayIso(dayNo(first)+(lock!=null?+lock:4)):String(s.date||'');
+}
+/* THE STAND-DOWN (his answers of 30 Nov 2026, when CN3-WM and CR3-DAM were written off): an associate's standing ends on the day of
+   their first written-off sale, on their own code or their resale account, the day writeOffDay reads exactly (the Correction whose `was`
+   names `defaulted`); null while none is written off. Derived, never imported, so every later write-off of an associate stands them down
+   the same way. From that day they are off the bench (the Desk's associateIds, Salt Admin's associateCodes), the associate credit cap and
+   new resale, and their reward earns nothing (rewardWalk, r3Of); rewardIsAssociate still reads them as associates, so what they earned
+   before the day is never counted again on the customer rule. */
+function standDown(sales,id){
+  let first=null;
+  (sales||[]).forEach(s=>{
+    if(!s||!s.defaulted||typeof s.customer!=='string'||ownerCode(s.customer)!==id)return;
+    const d=writeOffDay(s,undefined,true);
+    if(d&&(first==null||d<first))first=d;
+  });
+  return first;
 }
 function loyaltyWalk(book,id,today){
   const sch=loyalScheme(book);if(!sch)return null;
@@ -7177,6 +7198,15 @@ function poOwed(p){return poLive(p)?Math.max(0,+(+p.total-poCash(p)).toFixed(2))
    caller in the desk already filtered defaulted by hand, so no total moves; what changes is that
    a reader who does NOT filter, such as the update panel, is no longer told 12.5 unit is coming. */
 function poOpenUnits(p){return (p.cancelled||p.defaulted)?0:+(p.qty-poRecvUnits(p)).toFixed(4);}
+/* A SUPPLIER'S LOSS ON A LOT (30 Nov 2026, his answers when SD4-KB took RM 650 on 22 Nov and sent nothing: written off at once, no
+   ladder; Fable's design). The book's one supplierReceivable stays ONE object, SF6-KLC's: a list would make bookApply refuse a served
+   book and change the Book's storage kind. Every other defaulted lot paid for is read off its own row instead, {rid, party, amount,
+   since, writtenOffOn}: the cash that left (poCash), the lot's date and the day of its Default step. The lot the object speaks for (its
+   party, on its since) is the object's and is never counted twice; a lot that paid nothing lost nothing. */
+function supplierLosses(purchases,sr){
+  return (purchases||[]).filter(p=>p&&p.defaulted&&poCash(p)>0.009&&!(sr&&p.supplier===sr.party&&p.date===sr.since))
+    .map(p=>({rid:p.rid||null,party:p.supplier||null,amount:+poCash(p).toFixed(2),since:p.date||null,writtenOffOn:p.defaultedOn||null}));
+}
 function provRate(days){return days>=21?1:days>=14?0.75:days>=8?0.5:days>=4?0.25:0;}
 /* A DECLARED DEFAULT PROVISIONS IN FULL (05 Sep 2026, his instruction: CA4-DAM's outstanding is
    defaulted, with the same treatment as SF6-KLC). The ladder measures how likely money is to come
@@ -7360,6 +7390,9 @@ function walk(I){
   const srDays=_sr?dage(_sr.since):0;
   W.supRecovNet=(_sr&&_sr.status==='writtenOff')?0
     :+(W.supRecovGross*(1-provRate(srDays))).toFixed(2);
+  /* 30 Nov 2026: every other defaulted lot this book paid for, written off at once (supplierLosses); the object above keeps its own */
+  W.supLost=supplierLosses(_B,_sr);
+  W.supLostRM=+W.supLost.reduce((a,l)=>a+l.amount,0).toFixed(2);
   W.cogs=W.pricedSales.reduce((a,s)=>a+(s.qty-txPendUnitsRaw(s))*txUnitCost(s,W.wavgBuy),0);  // no cost against salt not yet moved
   W.grossMargin=W.revTotal-W.cogs;W.marginPct=W.revTotal>0?W.grossMargin/W.revTotal*100:0;
   return W;
@@ -8269,9 +8302,9 @@ function renameInBook(book,pairs){
   walk(book);return n;
 }
 
-return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
+return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
         txDeferUnits:txDeferUnits,txPendUnits:txPendUnits,txPendUnitsRaw:txPendUnitsRaw,txPendRM:txPendRM,txStat:txStat,txDates:txDates,txGoods:txGoods,closeGoods:closeGoods,
-        poRecvUnits:poRecvUnits,poCash:poCash,poLive:poLive,poOwed:poOwed,poRate:poRate,poOpenUnits:poOpenUnits,poStat:poStat,provRate:provRate,saleProvRate:saleProvRate,saleLadder:saleLadder,saleProvSince:saleProvSince,SALE_FULL_DAYS:SALE_FULL_DAYS,
+        poRecvUnits:poRecvUnits,poCash:poCash,poLive:poLive,poOwed:poOwed,poRate:poRate,poOpenUnits:poOpenUnits,supplierLosses:supplierLosses,poStat:poStat,provRate:provRate,saleProvRate:saleProvRate,saleLadder:saleLadder,saleProvSince:saleProvSince,SALE_FULL_DAYS:SALE_FULL_DAYS,
         daysBetween:daysBetween,dayAge:dayAge,walk:walk,lotAlloc:lotAlloc,stockBasis:stockBasis,latestCogs:latestCogs,coverStats:coverStats,restockPlan:restockPlan,commitments:commitments,LIGHT_DAYS:LIGHT_DAYS,restockLight:restockLight,restockSupply:restockSupply,
         ledgerRow:ledgerRow,ROADS:ROADS,roadOf:roadOf,openable:openable,ovKey:ovKey,ovRekey:ovRekey,attributionOf:attributionOf,correctionFaults:correctionFaults,payFault:payFault,refundOnCancel:refundOnCancel,refundOnOverpay:refundOnOverpay,refundStale:refundStale,bookCash:bookCash,creditOf:creditOf,setOffCredit:setOffCredit,UNDO_FIELDS:UNDO_FIELDS,rowMoves:rowMoves,undoOf:undoOf,undoSame:undoSame,
         CORRECTABLE:CORRECTABLE,CORRECT_REQUIRED:CORRECT_REQUIRED,CORRECT_NUM_POS:CORRECT_NUM_POS,
@@ -12652,7 +12685,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1576","d":"30 Nov 2026","t":"AN ORDER BOOKED BY HAND TAKES ITS ROW&#39;S RID","n":["<b>AN ORDER WHOSE ACCEPT YOU REJECTED AND BOOKED BY HAND NOW TAKES ITS ROW&#39;S RID.</b> Two orders of 30 Sep 2026 share row s219, booked at the Desk; the order check read both by key on every pass, so the seven-day run that item 3B of the ledger plan waits on never began. Stamped only on a clean check, with nothing of the order&#39;s on its way, and never onto a row the site made. No price moved."]}];
+const evolution=[{"v":"v1578","d":"30 Nov 2026","t":"A SECOND CHANGE OF AN ORDER NO LONGER WAITS A DAY","n":["<b>CHANGE THE ORDER AND TAKE BACK NO LONGER WAIT FOR THE DAY&#39;S COMPACTION.</b> An earlier change of the same order you approved is on the Book at once, yet a second change was refused &quot;not on the book yet&quot; until the export ran, hours later. It now waits only while the earlier one is undecided, approved and not yet booked, or booked while the order has not yet followed its row (about a minute). No price moved."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -12864,7 +12897,7 @@ const LAST_UPDATED='29 Nov 2026, 20:27 KL';
    above the old mark and the only one folded here. */
 /* QUEUE_COMMITTED: declared in the BOOK block near the top of this script, generated from ledger/book.json (v339). */
 
-var goodwillRM,receivedPO,defaultPO,pricedSales,buyUnits,buyRM,wavgBuy,soldUnits,ledgerStock,currentStock,selfUse,surplus,revTotal,outstandingOf,revCollected,arList,ar,arGross,cogs,grossMargin,marginPct,advTotal,writtenOffRM,defUnits,supRecovNet,supRecovGross;
+var goodwillRM,receivedPO,defaultPO,pricedSales,buyUnits,buyRM,wavgBuy,soldUnits,ledgerStock,currentStock,selfUse,surplus,revTotal,outstandingOf,revCollected,arList,ar,arGross,cogs,grossMargin,marginPct,advTotal,writtenOffRM,defUnits,supRecovNet,supRecovGross,supLost,supLostRM;
 /* ---- three-axis status engine (R1) ---- */
 function txPrice(s){return POSITION_ENGINE.txPrice(s);}
 function txPaid(s){return POSITION_ENGINE.txPaid(s);}          // cash + non-cash settled
@@ -14454,6 +14487,7 @@ function recompute(){
   outstandingOf=txAdvance;                     // AR = advance only (pending unpaid+undelivered is not a receivable)
   arList=W.arList;arGross=W.arGross;ar=W.ar;advTotal=W.advTotal;writtenOffRM=W.writtenOffRM;defUnits=W.defUnits;
   supRecovGross=W.supRecovGross;supRecovNet=W.supRecovNet;
+  supLost=W.supLost;supLostRM=W.supLostRM;   /* 30 Nov 2026: each other defaulted lot paid for (the engine's supplierLosses) */
   cogs=W.cogs;grossMargin=W.grossMargin;marginPct=W.marginPct;
   try{buildPriceTiers();}catch(e){}   // the board is derived, so it is rebuilt with everything else
 }
@@ -14630,7 +14664,7 @@ function tabOverview(){
      once. The v385 scoping notes that made each reading its own book's still hold, one book at a time, inside the walk.
      The register still leads after the digest (v403), so a breach tapped on Today lands within the first screen. */
   const B=eachBook(p=>{const S=pSales(p),P=pPurch(p);
-    return {arGross,ar,held:currentStock,defUnits,srNet:supRecovNet,srGross:supRecovGross,
+    return {arGross,ar,held:currentStock,defUnits,srNet:supRecovNet,srGross:supRecovGross,lost:supLost.slice(),
       defRows:S.filter(s=>txDeferUnits(s)>0.009).map(s=>({who:s.customer,u:txDeferUnits(s)})),
       adv:arList.map(s=>({who:s.customer,rm:outstandingOf(s),over:overCap(s)})),
       bnd:boundaryScan()};});
@@ -14649,6 +14683,8 @@ function tabOverview(){
   const adv={};ids.forEach(p=>B[p].adv.forEach(a=>{const e=adv[a.who]=adv[a.who]||{rm:0,over:[]};e.rm+=a.rm;if(a.over)e.over.push(p);}));
   const advRows=Object.keys(adv).map(k=>({who:k,rm:+adv[k].rm.toFixed(2),over:adv[k].over})).sort((a,b)=>b.rm-a.rm);
   const defAll=ids.flatMap(p=>B[p].defRows.map(d=>Object.assign({p},d)));
+  /* 30 Nov 2026: every other lot a supplier took and never sent, each its own block after the object's, written off at once */
+  const lotLost=ids.flatMap(p=>B[p].lost.map(l=>Object.assign({p},l)));
   return `<h1>Rules</h1>
   <div class="pscope"><span class="pbadge">Every book</span></div>
   <div class="dsc dsclead">What breaks a rule today, what is owed out and what is owed in.</div>
@@ -14656,6 +14692,7 @@ function tabOverview(){
   ${defAll.length?`<div class="pend"><h3>Deferred deliveries <span class="cd" style="color:var(--amber);border-color:var(--amber)">${defAll.length} owed out</span></h3><div class="pchips">${defAll.map(d=>`<span class="pchip"><b>${ID(d.who)}</b> ${units(d.u)} ${tag(d.p)}</span>`).join('')}${ids.filter(p=>B[p].defUnits>B[p].held).map(p=>`<span class="pchip bad">${esc(PRODUCTS[p].name)}: exceeds ${units(B[p].held)} on hand</span>`).join('')}</div></div>`:''}
   ${arG>0.5?`<div class="pend"><h3>Advances out <span class="cd" style="color:var(--amber);border-color:var(--amber)">${fmt0(arG)} owed to you</span></h3><div class="pchips">${advRows.map(a=>`<span class="pchip${a.over.length?' bad':''}"><b>${ID(a.who)}</b> ${fmt0(a.rm)}${[...new Set(a.over)].map(p=>' &middot; over the '+units(capForParty(a.who,p))+' '+esc(PRODUCTS[p].name.toLowerCase())+' cap').join('')}</span>`).join('')}<span class="pchip warn">${fmt0(arNet)} net of provisioning</span></div></div>`:''}
   ${(typeof supplierReceivable!=='undefined'&&supplierReceivable&&supplierReceivable.status!=='closed')?`<div class="pend def"><h3>Supplier default: ${ID(supplierReceivable.party)} <span class="cd crim">${supplierReceivable.status==='writtenOff'?fmt0(srGross)+' written off':fmt0(srNet)+' net'}</span></h3><div class="dsc">${supplierReceivable.status==='writtenOff'?`Paid 08 Jul and the lot never arrived; the ${fmt0(srGross)} provision stays charged, so any recovery is upside.`:`Paid 08 Jul and the lot never arrived; recoverable pending the settlement meeting, ${fmt0(srNet)} net.`}</div><div class="pchips">${supplierReceivable.status==='writtenOff'?`<span class="pchip bad">written off ${supplierReceivable.writtenOffOn}</span><span class="pchip">${nDays(dAge(supplierReceivable.since))} out</span><span class="pchip bad">${fmt0(srGross)} charged to margin</span>`:`<span class="pchip">${nDays(dAge(supplierReceivable.since))} out</span><span class="pchip warn">${(provRate(dbet(supplierReceivable.since))*100).toFixed(0)}% provisioned</span><span class="pchip">${fmt0(srGross)} gross</span><span class="pchip warn">${fmt0(srNet)} net</span>`}</div></div>`:''}
+  ${lotLost.map(l=>`<div class="pend def"><h3>Supplier default: ${ID(l.party)} <span class="cd crim">${fmt0(l.amount)} written off</span></h3><div class="dsc">Paid ${ckDay(l.since)} and the lot never arrived; the ${fmt0(l.amount)} is charged in full, so any recovery is upside.</div><div class="pchips"><span class="pchip bad">written off ${l.writtenOffOn||l.since}</span><span class="pchip">${nDays(dAge(l.since))} out</span><span class="pchip bad">${fmt0(l.amount)} charged to margin</span>${l.p!==DEFAULT_PROD?tag(l.p):''}</div></div>`).join('')}
 `;
 }
 
@@ -15332,8 +15369,11 @@ function tabSourcing(){
   </tbody></table></div>
   ${(()=>{if(!(conc&&conc.recentShare>80))return'';
     const bits=[];
-    if(PROD===DEFAULT_PROD&&typeof supplierReceivable!=='undefined'&&supplierReceivable&&supplierReceivable.status!=='closed')
-      bits.push(`the last name that carried this book took ${fmt0(supplierReceivable.amount)} and delivered nothing`);
+    /* 30 Nov 2026: the object and every other lot a supplier took and never sent (supLost), so a second name reads with the first */
+    const took=((PROD===DEFAULT_PROD&&typeof supplierReceivable!=='undefined'&&supplierReceivable&&supplierReceivable.status!=='closed')
+      ?[{party:supplierReceivable.party,amount:+supplierReceivable.amount}]:[]).concat(supLost||[]),tookBy=[...new Set(took.map(x=>x.party))],tookRM=took.reduce((a,x)=>a+x.amount,0);
+    if(tookBy.length===1)bits.push(`the last name that carried this book took ${fmt0(tookRM)} and delivered nothing`);
+    else if(tookBy.length>1)bits.push(`${tookBy.length===2?'two':tookBy.length} names that carried this book took ${fmt0(tookRM)} between them and delivered nothing`);
     if(pend.length)bits.push(`<b>${fmt0(pend.reduce((a,p)=>a+p.total,0))}</b> is agreed with that same supplier now`);
     /* v557: THE SENTENCE FOLLOWS THE SAME RULE AS THE CELL ABOVE IT. It was crimson on concentration
        alone, so Oil's 84% read as an alarm on a book that has never lost a ringgit, while the share
@@ -17173,6 +17213,8 @@ function finRows(){
      margin of RM 0 at 0.0%. A month is evidence that something happened in it. */
   if(typeof supplierReceivable!=='undefined'&&supplierReceivable&&supRecovGross>0.009)
     bump(supplierReceivable.since.slice(0,7),'provSup',+(supRecovGross*provRate(dAge(supplierReceivable.since))).toFixed(2));
+  /* 30 Nov 2026, his answer: a lot a supplier took and never sent is written off at once, so its month carries it in full, no ladder */
+  (supLost||[]).forEach(l=>{const mo=String(l.since||l.writtenOffOn||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(mo))bump(mo,'provSup',l.amount);});
   const out=Object.entries(m).sort((a,b)=>a[0]<b[0]?-1:1);
   out.undated=undated;
   return out;
@@ -19535,7 +19577,9 @@ function ifrsPL(p){
   /* the SF6-KLC write-off is a SALT prepayment for goods never delivered. Guarding on
      P===PROD was wrong: it put a salt loss into oil's statement the moment oil was the
      selected product. It belongs to the book it happened on and to no other. */
-  const supImp=(P===DEFAULT_PROD&&typeof supplierReceivable!=='undefined'&&supplierReceivable&&supplierReceivable.status==='writtenOff')?supplierReceivable.amount:0;
+  const supImp=+(((P===DEFAULT_PROD&&typeof supplierReceivable!=='undefined'&&supplierReceivable&&supplierReceivable.status==='writtenOff')?supplierReceivable.amount:0)
+    /* 30 Nov 2026: and every other lot this book paid for and never received (the engine's supplierLosses, read off this book's own lots) */
+    +POSITION_ENGINE.supplierLosses(pPurch(P),(P===DEFAULT_PROD&&typeof supplierReceivable!=='undefined'&&supplierReceivable)?supplierReceivable:null).reduce((a,l)=>a+l.amount,0)).toFixed(2);
   /* v355: owner's use is a DRAWING, not a cost of trading, so it does not enter opex. It is
      reported on its own line beneath operating profit, where a reader can see it without it
      being netted off the trading result. */
@@ -19664,7 +19708,7 @@ function pxSignalsNow(){
   const sp=cch==null?0:cch>=5?2:cch>=2?1:cch<=-5?-1:cch<=-2?-0.5:0;
   out.push({k:'Purchase cost',v:sp,read:cch==null?'no earlier buying window to compare':`${fmt(c0)}/unit over 30 days against ${fmt(c1)}/unit before, ${cch>=0?'+':''}${cch.toFixed(0)}%`});
   // 4 receivables, as a share of everything ever earned
-  const exposure=+(arGross+writtenOffRM+supRecovGross).toFixed(2);   // v634: a write-off still counts here, as the supplier's does
+  const exposure=+(arGross+writtenOffRM+supRecovGross+supLostRM).toFixed(2);   // v634: a write-off still counts here, as the supplier's does (and each lot loss, 30 Nov 2026)
   const ep=grossMargin>0?exposure/grossMargin*100:0;
   const sr=ep>30?2:ep>15?1:0;
   out.push({k:'Receivables',v:sr,read:`${fmt0(exposure)} out with others, ${ep.toFixed(0)}% of the ${fmt0(grossMargin)} ever earned`});
@@ -20649,7 +20693,7 @@ function introductions(){
   INTRODUCTIONS.forEach(e=>add(e.by,e.customer));
   return by;
 }
-function associateIds(){
+function associateIds(all){
   const r0=(typeof R0_NETWORK!=='undefined'&&R0_NETWORK)?R0_NETWORK:null;
   const ids=new Set(typeof associates!=='undefined'?associates:[]);
   sales.forEach(s=>{if(s.rev==='R2')ids.add(ownerOf(s.customer));if(s.ref)ids.add(s.ref);});
@@ -20657,7 +20701,10 @@ function associateIds(){
   if(r0)ids.add(r0.reseller);
   /* a banned party leaves the bench. The referral he made stays in the ledger, because
      it happened; what ends is his standing, not the history. */
-  return [...ids].filter(id=>!isBanned(id));
+  /* 30 Nov 2026, his answers: an associate stands down on the day of their first written-off sale (the engine's standDown) and leaves the
+     bench with it: the credit cap, the network card and map, new resale. `all` keeps them, for the customer reward table, which must not
+     count what they earned as an associate again on the customer rule. */
+  return [...ids].filter(id=>!isBanned(id)&&(all||!POSITION_ENGINE.standDown(sales,id)));
 }
 function networkStats(){
   const r0=(typeof R0_NETWORK!=='undefined'&&R0_NETWORK)?R0_NETWORK:null;
@@ -20925,7 +20972,7 @@ function approachBoard(S,bm){
    his word. An associate is not on this table: their buying is counted on their own card. */
 function customerRewards(){
   const unit=rewardUnitMargin(PROD); if(unit==null)return [];   // oil has no reward, so it has no table
-  const assoc=new Set(associateIds()), ids=new Set();
+  const assoc=new Set(associateIds(true)), ids=new Set();   /* a stood-down associate's buying stays on their own card (30 Nov 2026) */
   const add=s=>{const o=ownerOf(s.customer);if(!assoc.has(o)&&!isResellAcct(s.customer))ids.add(o);};
   pricedSales.forEach(add); sales.forEach(s=>{if(s.rebate)add(s);});
   /* 20 Oct 2026: from the switch a customer's count stands where it stood, read on the rows it read then (the engine's rewardCut) */

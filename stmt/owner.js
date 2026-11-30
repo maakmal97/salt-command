@@ -3550,7 +3550,8 @@ export const OWNER_JS = `
       idDrifts.forEach(function(item){item.select.disabled=!canStart;});
     });
     idKind.dispatchEvent(new Event('change'));
-    joinForm={kind:idKind,name:idName,place:idPlace,status:idStatus,drifts:idDrifts,filled:false};
+    joinForm={kind:idKind,name:idName,place:idPlace,status:idStatus,drifts:idDrifts,filled:false,
+      bench:(catalog.associates||[]).map(function(item){return item.code;})};   /* 30 Nov 2026: who may still bring a customer in (a stood-down associate is off it) */
     /* Fable's re-check: the link is told its code only while the name is the one it sealed, so a name typed over it (in one go or after emptying) is another
        customer and is never told; the place stays his to correct, and a nickname is put right afterwards by Amend ID */
     idName.addEventListener('input',function(){ if(joinForm&&joinForm.name===idName) joinForm.filled=!!joinHold&&idName.value.trim()===joinHold.name; });
@@ -3596,7 +3597,7 @@ export const OWNER_JS = `
         if(idDraft)makerPairBody(idBody,idDraft);
         if(joinHold&&joinForm&&joinForm.filled&&kind==='customer'){
           joinTried[joinHold.id]=code;
-          var introBy=codeOfUser(joinHold.by); if(introBy)idBody.introducer=introBy;   /* R3: the associate whose link brought them; their first week counts for them */
+          var introBy=codeOfUser(joinHold.by); if(introBy&&(catalog.associates||[]).some(function(item){return item.code===introBy;}))idBody.introducer=introBy;   /* R3: the associate whose link brought them; their first week counts for them (30 Nov 2026: only while they are on the bench, so a stood-down associate's link still registers the customer) */
         }
         await send('/all/maker/inputs/add-id',idBody,idDraft);
         idDraft=null;
@@ -7603,7 +7604,7 @@ export const OWNER_JS = `
     f.name.value=joinHold.name; f.place.value=joinHold.place;
     (f.drifts||[]).forEach(function(d){ if(d.product==='salt'){ d.select.value='0.3'; d.select.dispatchEvent(new Event('change',{bubbles:true})); } });   /* 11 Nov 2026: a new customer starts at +30% */
     f.name.dispatchEvent(new Event('input',{bubbles:true})); f.place.dispatchEvent(new Event('input',{bubbles:true}));
-    f.filled=true; f.status.textContent='Filled from the join link of '+codeByUser(joinHold.by)+(codeOfUser(joinHold.by)?', their first week counting for them':'')+'; check them, then add.';
+    f.filled=true; f.status.textContent='Filled from the join link of '+codeByUser(joinHold.by)+(codeOfUser(joinHold.by)&&(f.bench||[]).indexOf(codeOfUser(joinHold.by))>=0?', their first week counting for them':'')+'; check them, then add.';
     openForm('new-customer');
   }
   /* the lock lets the name go: the held copy, and the form fields it filled */
