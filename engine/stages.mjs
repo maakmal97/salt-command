@@ -64,6 +64,10 @@ export function rewardReading(book, code, opts = {}) {
   const E = POSITION_ENGINE, owner = E.ownerCode(code);
   const acc = E.rewardAccount(book, owner);
   if (!acc.associate) return { associate: false, r3For: r3For(book, owner, opts.rid || null, opts.day || null) };
+  /* 30 Nov 2026 (his answers; Fable's review): a stood-down associate earns nothing more (the engine's standDown), so no order of theirs is
+     read toward a unit or promised one at Accept (rewardCrossOf), and Salt Admin draws no meter for them */
+  const off = E.standDown(book.sales, owner);
+  if (off) return { associate: true, standDown: off, error: "This associate stood down on " + off + ", with their first written-off sale, and earns no more reward." };
   const walk = E.rewardWalk(book, owner);
   if (!walk || walk.error || walk.step == null) return { associate: true, error: (walk && walk.error) || "This book states no step." };
   const two = (n) => +(+n).toFixed(2);
@@ -1089,11 +1093,8 @@ export const ORDER_NOT_NEEDED = Object.freeze(["a purchase", "a sale with no cus
 export const ORDERLESS_KNOWN = Object.freeze({
   s053: "two live sales of one day and figure, which no order can tell apart (with s208)",
   s208: "two live sales of one day and figure, which no order can tell apart (with s053)",
-  s182: "CN3-WM, still owing: imported once it is settled",
-  s235: "CN3-WM, still owing: imported once it is settled",
-  s236: "CN3-WM, still owing: imported once it is settled",
   s234: "a line of a trip whose other line an order already names"
-});
+});   /* 30 Nov 2026: s182, s235 and s236 (CN3-WM, still owing) left the list when he wrote them off; a written-off row needs no order */
 export function orderlessSales(book, orders, idx) {
   const E = POSITION_ENGINE, live = (orders || []).filter((o) => o && !o.test && !["cancelled", "declined"].includes(o.status));
   const rids = new Set(live.filter((o) => o.rid).map((o) => String(o.rid)));

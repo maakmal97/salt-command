@@ -854,6 +854,7 @@ export function planBatch(book, staged, notes, ctx) {
           : !(book.roster || []).includes(by) || E.isBucket(by) ? `${by} is not on the roster`
           : !(book.REWARD_OPEN || {})[by] || !E.rewardIsAssociate(book, book.sales || [], by) ? `${by} is not an associate with a reward opening`
           : (((book.PEOPLE || {}).banned) || []).some((x) => x && x.id === by && !x.lifted) ? `${by} is banned`
+          : E.standDown(book.sales, by) ? `${by} stood down as an associate on ${E.standDown(book.sales, by)}`   /* 30 Nov 2026, his answers */
           : E.r3Link(book, r.code) ? `${r.code} already has a first week filed` : !/^\d{4}-\d{2}-\d{2}$/.test(String(TODAY || "")) ? "the fold has no day to start it" : null;
         if (why) entry.does.push(`file no first week for ${r.code} under ${by}: ${why}`);
         else {

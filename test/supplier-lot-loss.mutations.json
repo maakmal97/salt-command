@@ -1,0 +1,51 @@
+[
+  {
+    "name": "the object's own lot is counted again (the match dropped)",
+    "file": "engine/position.mjs",
+    "find": "  return (purchases||[]).filter(p=>p&&p.defaulted&&poCash(p)>0.009&&!(sr&&p.supplier===sr.party&&p.date===sr.since))\n",
+    "replace": "  return (purchases||[]).filter(p=>p&&p.defaulted&&poCash(p)>0.009)\n"
+  },
+  {
+    "name": "the loss is the agreed total, not the cash that left",
+    "file": "engine/position.mjs",
+    "find": "    .map(p=>({rid:p.rid||null,party:p.supplier||null,amount:+poCash(p).toFixed(2),since:p.date||null,writtenOffOn:p.defaultedOn||null}));\n",
+    "replace": "    .map(p=>({rid:p.rid||null,party:p.supplier||null,amount:+(+p.total).toFixed(2),since:p.date||null,writtenOffOn:p.defaultedOn||null}));\n"
+  },
+  {
+    "name": "an unpaid default is a loss (the paid filter dropped)",
+    "file": "engine/position.mjs",
+    "find": "  return (purchases||[]).filter(p=>p&&p.defaulted&&poCash(p)>0.009&&!(sr&&p.supplier===sr.party&&p.date===sr.since))\n",
+    "replace": "  return (purchases||[]).filter(p=>p&&p.defaulted&&!(sr&&p.supplier===sr.party&&p.date===sr.since))\n"
+  },
+  {
+    "name": "the walk hands the engine no object, so its lot is counted twice",
+    "file": "engine/position.mjs",
+    "find": "  W.supLost=supplierLosses(_B,_sr);\n",
+    "replace": "  W.supLost=supplierLosses(_B,null);\n"
+  },
+  {
+    "name": "the impairment leaves the lot out",
+    "find": "    +POSITION_ENGINE.supplierLosses(pPurch(P),(P===DEFAULT_PROD&&typeof supplierReceivable!=='undefined'&&supplierReceivable)?supplierReceivable:null).reduce((a,l)=>a+l.amount,0)).toFixed(2);\n",
+    "replace": "    +0).toFixed(2);\n"
+  },
+  {
+    "name": "the impairment reads every book's lots",
+    "find": "    +POSITION_ENGINE.supplierLosses(pPurch(P),(P===DEFAULT_PROD&&typeof supplierReceivable!=='undefined'&&supplierReceivable)?supplierReceivable:null).reduce((a,l)=>a+l.amount,0)).toFixed(2);\n",
+    "replace": "    +POSITION_ENGINE.supplierLosses(purchases,(P===DEFAULT_PROD&&typeof supplierReceivable!=='undefined'&&supplierReceivable)?supplierReceivable:null).reduce((a,l)=>a+l.amount,0)).toFixed(2);\n"
+  },
+  {
+    "name": "the month provisions the lot by the ladder",
+    "find": "if(/^\\d{4}-\\d{2}$/.test(mo))bump(mo,'provSup',l.amount);});\n",
+    "replace": "if(/^\\d{4}-\\d{2}$/.test(mo))bump(mo,'provSup',+(l.amount*provRate(dAge(l.since))).toFixed(2));});\n"
+  },
+  {
+    "name": "Rules draws no block for a lot",
+    "find": "    return {arGross,ar,held:currentStock,defUnits,srNet:supRecovNet,srGross:supRecovGross,lost:supLost.slice(),\n",
+    "replace": "    return {arGross,ar,held:currentStock,defUnits,srNet:supRecovNet,srGross:supRecovGross,lost:[],\n"
+  },
+  {
+    "name": "the receivables reading leaves the lot out",
+    "find": "  const exposure=+(arGross+writtenOffRM+supRecovGross+supLostRM).toFixed(2);",
+    "replace": "  const exposure=+(arGross+writtenOffRM+supRecovGross).toFixed(2);"
+  }
+]

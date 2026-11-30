@@ -320,6 +320,25 @@
   counts the same rows (two people's schemes; said, not his decision yet). With `book_roster` on (after the flip) the tap files `since` at its own day and
   the fold at its TODAY, so an approval before midnight folded after it would differ under `ROSTER_PURE`: take the tap's day at the flip. The associate's
   Counter card's "brought" ringgit (`summary.introduced`) reads the referee's sales, as a referral's always has.
+- **The stand-down** (his answers of 30 Nov 2026, when CN3-WM and CR3-DAM were written off: they lose their standing in full, in code; their
+  rewards freeze at what they hold, 2 each). The engine's `standDown(sales, id)` is the day of an associate's first written-off sale, own code or
+  `-R` account, by `writeOffDay`'s exact reading (the Correction whose `was` names `defaulted`); null while none is written off. Derived, never
+  imported or stored, so every later write-off of an associate stands them down the same way, and reviving the row restores them. From that day:
+  off the bench (the Desk's `associateIds()`, so the associate credit cap, the network card and map, his associates snapshot and their own Counter
+  card; Salt Admin's `associateCodes`, so its associates card and picker, an introduction and the offsets offered); a resale dated from that day
+  that names them or books to their `-R` account is refused by the drafter (whoever else the entry names), a Correction that would newly credit
+  them on such a row too, by their account or by referral, so an R3 row of theirs moved into their account is new, and so is an R2 row of theirs
+  switched to R3 (one that already credited them the same way stays correctable), and one dated before it drafts as history; a customer they bring in gets no first week (`r3Of`, the fold, Salt
+  Admin's join form, which then sends no introducer so the customer still registers, the drafter's flag). `rewardWalk` counts no row whose own day
+  (paid in full) is on or after it, so nothing more is earned, and `rewardReading` answers them with `standDown` and an error, so Accept promises no
+  unit (`rewardCrossOf`) and Salt Admin draws no meter. `rewardIsAssociate` still reads them as associates, and the customer reward table keeps them
+  off (`associateIds(true)`), so what they earned before is never counted again on the customer rule. Their historical `-R` rows stay theirs.
+  CA4-DAM was never an associate; CS6-PER's ban is lifted and they have no write-off, so they stay listed. Nothing restores a stood-down associate
+  but reviving the row. Known limits (Fable's review, 30 Nov 2026, not built): a write-off Correction dated on or before a crossing's paid day
+  would undo that crossing (the unit raised turns STALE), so date the Correction the day it is written off; a stood-down associate who still held
+  an unapplied unit would show on neither Desk table though Salt Admin can still redeem it, and an order of theirs whose unit was raised before the
+  stand-down and still waits loses Salt Admin's "1 reward unit raised" line though the fold still hands it over (CN3-WM and CR3-DAM hold nought and
+  have no unit waiting); and a party appointed after a write-off of theirs stays stood down from that day.
 
 ## The customer loyalty unit (his rule of 20 Oct 2026, docs/plan-loyalty-unit.html)
 
@@ -842,6 +861,18 @@ stays the credit term's, from the order date), the chase and Chase first's claim
 provision; the sale side of Boundaries' aged-receivable rule is gone, since its day 4 falls inside the hold. The desk
 charges today's ladder to each order's month, so a change of ladder restates the months that still hold unpaid rows.
 
+**A supplier's loss on a lot** (30 Nov 2026, his answers when SD4-KB took RM 650 on 22 Nov and sent nothing: written off at once, no
+ladder; Fable's design). The book's one `supplierReceivable` stays ONE object, SF6-KLC's RM 750 of 08 Jul: a list would make `bookApply`
+refuse a served book and change the Book's storage kind (`src/book.js` `prepare`). Every other defaulted lot paid for is read off its own
+row by the engine's `supplierLosses(purchases, sr)`: `{rid, party, amount, since, writtenOffOn}`, the cash that left (`poCash`), the lot's
+date and its Default step's day (`defaultedOn`); the lot the object speaks for (its party on its since) is the object's, and a lot that paid
+nothing lost nothing. The walk carries `supLost` and `supLostRM` per book. The master reads them in four places: Rules draws one Supplier
+default block per lot after the object's; the book's month carries the whole amount as `provSup` at once; the P&L's impairment of
+prepayments (`supImp`) adds the book's own lot losses; the Receivables reading's exposure counts them as money out with others. The supplier
+table's sentence names every name that took money and sent nothing. Recoverable-only readers (Financials' refund due, the chase, cash in,
+Boundaries' aged recoverable), `engine/snapshot.mjs`, `engine/book-inputs.mjs`, `tools/book.mjs`, `src/` and `stmt/` are untouched: a lot
+loss is never expected cash. Section "30 Nov 2026: a supplier's loss on a lot".
+
 ## The restock light and the restock date (F4, 05 Oct 2026)
 
 - `engine/position.mjs` `restockLight(shelf, commitUnits, demand)`, four steps since 04 Nov 2026 (his rule): free is the shelf less what is owed out (paid ahead), and after is free less what is agreed with nothing moved (`demand.agreed`, `commitments().promUnits`); red, Out of stock, under half a hundredth free, so an agreed order never makes a book red (his word of 04 Nov 2026: it would deter people from ordering); amber, Low on stock, after under half a hundredth or below one usual order (`demand.usual`, `restockPlan`'s `buy.median`), or `demand.coverDays` (`restockPlan`'s, the days free lasts at the forecast) at `LIGHT_DAYS.low` (3) or fewer; yellow, Selling fast, cover at `LIGHT_DAYS.fast` (7) or fewer; else green, and green with no demand measured. Until 04 Nov yellow was promised past the shelf (now red) and nothing read demand. The basis, a replay of every book's days from 26 Jun to 04 Nov 2026 with the engine's forecast: 7 days caught 88% of the times the shelf fell under one usual order within a week (62% of those lit came true); 3 days caught 65% within three days (71% came true). `restockSupply` adds the day, kept only while the light is not green and the day is not past. The Desk asks for its demand through `lightDemand(p)`; the publish through `supplySnapshot`'s `coverDays` and `usual`.
@@ -1140,9 +1171,9 @@ and loyalty units' own `nextRid` calls); everything else changes a row already b
 The reading is the engine's `orderlessSales` (`engine/stages.mjs`): a live customer row is named when a live order (not cancelled or declined,
 not a test account's) carries its `rid`, or names its key and the row is that key's row as `rowIndex` reads it (the one live site row at a key
 whose twins are cancelled, s395's shape; several orders naming one row is a shared group, whose sums the tie-out checks). A row importOf refuses
-for a reason in `ORDER_NOT_NEEDED` needs no order. `ORDERLESS_KNOWN` names the rows known to have none yet, each with its reason: s182, s235 and
-s236 (CN3-WM, still owing), s234 (a line of a trip whose other line an order names), and s053 and s208 (two live sales of one key, which no order
-can tell apart). A rid leaves the list in a version once it is imported. The tie-out returns the rest as `orderless`, its own list outside `faults`,
+for a reason in `ORDER_NOT_NEEDED` needs no order. `ORDERLESS_KNOWN` names the rows known to have none yet, each with its reason: s234 (a line
+of a trip whose other line an order names), and s053 and s208 (two live sales of one key, which no order can tell apart). A rid leaves the list
+in a version once it is imported, or once it needs no order: s182, s235 and s236 (CN3-WM, still owing) left it on 30 Nov 2026, written off. The tie-out returns the rest as `orderless`, its own list outside `faults`,
 `waiting` and `clean`, so `deskImport`'s clean gate still passes and a settled orderless row can be imported; Salt Admin's Ledger check draws it
 under "Sales no order names".
 

@@ -803,7 +803,9 @@ export function makerInputCatalog(book, hush = {}, pending = [], registrations =
 }
 
 
-/** The parties the Desk's associateIds names: the bench, R2 owners, referrers, introducers and the R0 reseller, less a standing ban. */
+/** The parties the Desk's associateIds names: the bench, R2 owners, referrers, introducers and the R0 reseller, less a standing ban and,
+    since 30 Nov 2026 (his answers), anyone stood down by their first written-off sale (the engine's standDown): off the card, the picker,
+    an introduction and the offsets offered. */
 function associateCodes(book) {
   const state = book.state, ids = new Set(state.associates || []);
   for (const sale of book.sales || []) {
@@ -813,7 +815,7 @@ function associateCodes(book) {
   for (const entry of state.INTRODUCTIONS || []) if (entry && entry.by) ids.add(entry.by);
   if (state.R0_NETWORK && state.R0_NETWORK.reseller) ids.add(state.R0_NETWORK.reseller);
   const banned = ((state.PEOPLE || {}).banned || []).filter((row) => row && !row.lifted).map((row) => row.id);
-  return [...ids].filter((id) => typeof id === "string" && !banned.includes(id)).sort();
+  return [...ids].filter((id) => typeof id === "string" && !banned.includes(id) && !POSITION_ENGINE.standDown(book.sales, id)).sort();
 }
 
 /** Counter Maker A2: what the Desk's autoOffsets would propose, from the mirror alone. A departed holder has no reward account
