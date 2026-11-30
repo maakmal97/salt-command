@@ -5602,7 +5602,7 @@ export const OWNER_JS = `
      delivery, the engine's txOwed), then what is paid and what is owed or settled. 2 Nov 2026 (his Orders canvas, page 2): the Counter's own Bill (oBillOf),
      a settings list, every figure at the right, the cost and the distance as a row's second line, what is owed in ember */
   function ordBill(order){
-    var agreed=['acknowledged','ready','done'].indexOf(order.status)>=0, moved=Math.round((+order.moved||0)*100)/100, paid=+order.paid||0, owed=Math.max(0,ordDue(order)), R=[];
+    var agreed=['acknowledged','ready','done'].indexOf(order.status)>=0, paid=+order.paid||0, owed=Math.max(0,ordDue(order)), R=[];
     var gsub=el('span','ocost'); gsub.setAttribute('data-cost',order.id); billCost(order,gsub);
     R.push({k:'Goods', v:rm(order.total), sub:gsub});
     if(agreed&&typeof order.asked==='number'&&Math.abs(order.asked-(+order.total||0))>0.004) R.push({k:'They placed it at', v:rm(order.asked), sub:'Set when you agreed it', at:['data-asked','']});
@@ -5621,8 +5621,14 @@ export const OWNER_JS = `
     if(+order.claimed>0) R.push({k:'Says sent', v:rm(order.claimed), sub:'Waiting for your Received'});
     if(agreed&&owed>0.004) R.push({k:'Owed', v:rm(owed), due:true, vcls:'odue', cls:'obill--due'});
     else if(agreed||order.status==='done') R.push({k:'Settled', v:rm(0), vcls:'osettled'});
-    if(agreed&&moved<(+order.qty||0)-0.0004) R.push({k:'Handed', v:moved+' of '+units(order.qty)});
-    return oBillOf('Bill',R);
+    /* 30 Nov 2026 (the pace): the Handed row is gone. From agreed until both are complete the Bill opens on two labelled meters, what is collected (or delivered) and what is paid,
+       each with its figure at the trail; every other line stays */
+    var pm=agreed?paceOf(order,ordDue(order)):null, lead=null;
+    if(pm&&!(pm.goods==='full'&&pm.money==='full')){
+      var say=paceSay(order,pm);
+      lead=paceMeterRows(order,pm,[order.mode==='deliver'?'Delivered':'Collected','Paid'],[paceNum(pm.moved)+' of '+paceNum(pm.qty),rmShort(pm.paid)+' of '+rmShort(pm.whole)],[say.goods,say.paid]);
+    }
+    return oBillOf('Bill',R,lead);
   }
   /* Salt Admin A to C: the orders one sheet of theirs placed together, in the order the Desk asks the delivery on (the first by id) */
   function sheetOf(order){

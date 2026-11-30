@@ -1,0 +1,98 @@
+[
+ {
+  "name": "a meter takes its whole as its figure",
+  "file": "stmt/page.js",
+  "find": "m.setAttribute('value',String(x[5]))",
+  "replace": "m.setAttribute('value',String(x[4]))"
+ },
+ {
+  "name": "a meter loses its fill modifier",
+  "file": "stmt/page.js",
+  "find": "el('progress','amb-meter amb-meter--'+x[0])",
+  "replace": "el('progress','amb-meter')"
+ },
+ {
+  "name": "a meter says nothing in words",
+  "file": "stmt/page.js",
+  "find": "m.setAttribute('aria-label',x[3]); li.appendChild(m);",
+  "replace": "li.appendChild(m);"
+ },
+ {
+  "name": "a meter row has no mark for its thumb",
+  "file": "stmt/page.js",
+  "find": "li.setAttribute('data-pace-row',x[0]); li.appendChild(markThumb(o.product,'md'));",
+  "replace": "li.setAttribute('data-pace-row',x[0]);"
+ },
+ {
+  "name": "a meter row has no figure at its trail",
+  "file": "stmt/page.js",
+  "find": "tr.appendChild(el('span','amb-row__amount',x[2])); li.appendChild(tr);",
+  "replace": "li.appendChild(tr);"
+ },
+ {
+  "name": "a meter row is a plain row",
+  "file": "stmt/page.js",
+  "find": "el('li','amb-row amb-row--meter')",
+  "replace": "el('li','amb-row')"
+ },
+ {
+  "name": "the meters stand after the Bill",
+  "file": "stmt/page.js",
+  "find": "    s.appendChild(L);\n    return s;\n  }\n  /* the thread:",
+  "replace": "    (lead||[]).forEach(function(n){ L.appendChild(n); });\n    s.appendChild(L);\n    return s;\n  }\n  /* the thread:"
+ },
+ {
+  "name": "the Handed row stays",
+  "file": "stmt/owner.js",
+  "find": "var pm=agreed?paceOf(order,ordDue(order)):null, lead=null;",
+  "replace": "if(agreed&&(+order.moved||0)<(+order.qty||0)-0.0004) R.push({k:'Handed', v:(+order.moved||0)+' of '+units(order.qty)});\n    var pm=agreed?paceOf(order,ordDue(order)):null, lead=null;"
+ },
+ {
+  "name": "the meters stay when both are complete",
+  "file": "stmt/owner.js",
+  "find": "if(pm&&!(pm.goods==='full'&&pm.money==='full')){",
+  "replace": "if(pm){"
+ },
+ {
+  "name": "the meters go when both are empty and the order is agreed",
+  "file": "stmt/owner.js",
+  "find": "if(pm&&!(pm.goods==='full'&&pm.money==='full')){",
+  "replace": "if(pm&&pm.draw){"
+ },
+ {
+  "name": "a placed order has meters",
+  "file": "stmt/owner.js",
+  "find": "var pm=agreed?paceOf(order,ordDue(order)):null, lead=null;",
+  "replace": "var pm=paceOf(order,ordDue(order)), lead=null;"
+ },
+ {
+  "name": "a delivery says collected",
+  "file": "stmt/owner.js",
+  "find": "[order.mode==='deliver'?'Delivered':'Collected','Paid']",
+  "replace": "['Collected','Paid']"
+ },
+ {
+  "name": "their credit is not counted as paid",
+  "file": "stmt/owner.js",
+  "find": "var pm=agreed?paceOf(order,ordDue(order)):null, lead=null;",
+  "replace": "var pm=agreed?paceOf(order,Math.max(0,(+order.total||0)+(+order.delivery||0)-(+order.paid||0))):null, lead=null;"
+ },
+ {
+  "name": "the figures are said as the Counter says money",
+  "file": "stmt/owner.js",
+  "find": "rmShort(pm.paid)+' of '+rmShort(pm.whole)]",
+  "replace": "rm(pm.paid)+' of '+rm(pm.whole)]"
+ },
+ {
+  "name": "the meters are told the wrong way round",
+  "file": "stmt/owner.js",
+  "find": "[say.goods,say.paid]",
+  "replace": "[say.paid,say.goods]"
+ },
+ {
+  "name": "the money row is not called Paid",
+  "file": "stmt/owner.js",
+  "find": "'Collected','Paid'],[paceNum",
+  "replace": "'Collected','Settled'],[paceNum"
+ }
+]

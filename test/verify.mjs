@@ -50656,6 +50656,11 @@ await (async () => {
   await (await import("./pace-admin-rows.mjs")).run({ ok, pageWork });
 })();
 
+section("30 Nov 2026: the open order's Bill opens on two labelled meters, Collected and Paid, in place of its Handed row, on Salt Admin (Ambient 0.7.45)");
+await (async () => {
+  await (await import("./pace-admin-card.mjs")).run({ ok, pageWork });
+})();
+
 section("2 Nov 2026: the open order, both sides, and the open account, on his canvas");
 await (async () => {
   await (await import("./admin-open-order.mjs")).run({ ok, pageWork });

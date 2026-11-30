@@ -77,7 +77,7 @@ export async function run({ ok, pageWork }) {
     const totRow = bill && bill.querySelector("[data-total]");
     ok(!!bill && bill.classList.contains("amb-settings__list") && t(bill.previousElementSibling) === "Bill" && bill.previousElementSibling.classList.contains("amb-settings__head")
       && !!totRow && totRow.classList.contains("obill__total")
-      && JSON.stringify(labels.map((l) => l.replace(/^(Paid|Goods).*/, "$1"))) === JSON.stringify(["Goods", "Delivery cost", "Total", "Paid", "Owed", "Handed"])
+      && JSON.stringify(labels.map((l) => l.replace(/^(Paid|Goods).*/, "$1"))) === JSON.stringify(["Goods", "Delivery cost", "Total", "Paid", "Owed"])   /* 30 Nov 2026 (the pace): the Handed row is gone, its words are the Bill's two labelled meters at its head (test/pace-admin-card.mjs) */
       && /RM 110\.00/.test(t(totRow)), "the Bill: its heading, Goods, Delivery cost, the Total of goods and delivery, Paid, then Owed: " + JSON.stringify([labels, t(totRow)]));
     /* 4 (20 Oct 2026, canvas V17, V30): Paid is the fourth step; part paid it says how much of what, and done once nothing is owed */
     const paidOf = (c) => c && c.querySelector('.amb-steps [data-step="paid"]'), names = (c) => [...c.querySelectorAll(".amb-steps .amb-step__title")].map((n) => t(n));

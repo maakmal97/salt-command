@@ -4736,9 +4736,10 @@ const CLIENT_JS = `
   }
   /* the Bill as the system's Settings, read only: a row a line, its name (and a second line where one is said), its figure at the right; the
      total's name heavier and what is still owed in ember. A row is {k, v, sub, due, total, cls, vcls, lead, at:[name, value]} */
-  function oBillOf(head,rows){
+  function oBillOf(head,rows,lead){
     var s=el('section','obill amb-settings'), L=el('ul','amb-settings__list ordmoney');
     s.appendChild(el('h3','amb-settings__head obill__head',head));
+    (lead||[]).forEach(function(n){ L.appendChild(n); });   /* 30 Nov 2026 (the pace): the order's two labelled meters stand at the head of the Bill, ahead of its rows */
     rows.forEach(function(r){
       var li=el('li'), row=el('div','amb-setting obillrow'+(r.total?' obill__total':'')+(r.cls?' '+r.cls:'')), name=el('span','amb-setting__name');
       if(r.lead) name.appendChild(r.lead);
@@ -6245,6 +6246,18 @@ const CLIENT_JS = `
     s.setAttribute('aria-hidden','true');
     g.setAttribute('max',String(p.qty)); g.setAttribute('value',String(p.moved)); m.setAttribute('max',String(p.whole)); m.setAttribute('value',String(p.paid));
     s.appendChild(g); s.appendChild(m); return s;
+  }
+  /* the order card's two labelled meters, goods first, as Ambient's meter rows (the pace's two fills by amb-meter--goods and amb-meter--paid): the row's name, its figure at the
+     trail ("2.5 of 5"), the book's mark as its thumb, and the meter's own words. k, figures and words are [goods, money] */
+  function paceMeterRows(o,p,k,figures,words){
+    return [['goods',k[0],figures[0],words[0],p.qty,p.moved],['paid',k[1],figures[1],words[1],p.whole,p.paid]].map(function(x){
+      var li=el('li','amb-row amb-row--meter'), tx=el('span','amb-row__text'), tr=el('span','amb-row__trail'), m=el('progress','amb-meter amb-meter--'+x[0]);
+      li.setAttribute('data-pace-row',x[0]); li.appendChild(markThumb(o.product,'md'));
+      tx.appendChild(el('span','amb-row__title',x[1])); li.appendChild(tx);
+      tr.appendChild(el('span','amb-row__amount',x[2])); li.appendChild(tr);
+      m.setAttribute('max',String(x[4])); m.setAttribute('value',String(x[5])); m.setAttribute('aria-label',x[3]); li.appendChild(m);
+      return li;
+    });
   }
   /* a row: whole a button; or static, an li carrying controls of its own. attrs is {name:value} */
   function hRow(p){
