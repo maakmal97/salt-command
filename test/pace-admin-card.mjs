@@ -9,7 +9,8 @@
  *   C4  they stand at the head of the Bill, ahead of Goods, and the Handed row is gone, every other line staying (Goods with its cost, Total, Paid, Owed)
  *   C5  from agreed until both are complete: shown with nothing moved or paid, with goods all out and nothing paid, and with the money in and nothing out; not when both are complete, and not for a placed order
  *   C6  a delivery says Delivered and its money meter is goods and delivery together
- *   C7  their credit counts as paid, as Owed does */
+ *   C7  their credit counts as paid, as Owed does
+ *   C8  the goods figure keeps its unit: a fraction reads "2.5 of 5 units", the whole of one reads "1 of 1 unit" (30 Nov 2026, Fable's review) */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
 const NOW = Date.now(), ago = (h) => new Date(NOW - h * 3600000).toISOString();
@@ -48,7 +49,7 @@ export async function run({ ok, pageWork }) {
   const figs = async (id) => (await rows(id)).map((r) => { const m = r.querySelector("progress"); return [m.getAttribute("max"), m.getAttribute("value")]; });
 
   /* C1 */
-  const want1 = { "ca7-salt": "Collected 2.5 of 5 | Paid RM 225 of RM 450", "ca7-oil": "Collected 20 of 50 | Paid RM 225 of RM 450", "ca7-gas": "Collected 1 of 2 | Paid RM 50 of RM 100" };
+  const want1 = { "ca7-salt": "Collected 2.5 of 5 units | Paid RM 225 of RM 450", "ca7-oil": "Collected 20 of 50 units | Paid RM 225 of RM 450", "ca7-gas": "Collected 1 of 2 units | Paid RM 50 of RM 100" };
   const got1 = {}; for (const id of Object.keys(want1)) got1[id] = await said(id);
   ok(J(got1) === J(want1), "the three real sheets' Bills open on Collected and Paid, each with its figure at the trail: " + J(got1));
   const wantF = { "ca7-salt": [["5", "2.5"], ["450", "225"]], "ca7-oil": [["50", "20"], ["450", "225"]], "ca7-gas": [["2", "1"], ["100", "50"]] };
@@ -80,13 +81,16 @@ export async function run({ ok, pageWork }) {
 
   /* C5 */
   const got5 = {}; for (const id of ["both-empty", "out-unpaid", "prepaid", "both-full", "placed"]) got5[id] = await said(id);
-  const want5 = { "both-empty": "Collected 0 of 2 | Paid RM 0 of RM 100", "out-unpaid": "Collected 1 of 1 | Paid RM 0 of RM 100", prepaid: "Collected 0 of 2 | Paid RM 100 of RM 100", "both-full": "", placed: "" };
+  const want5 = { "both-empty": "Collected 0 of 2 units | Paid RM 0 of RM 100", "out-unpaid": "Collected 1 of 1 unit | Paid RM 0 of RM 100", prepaid: "Collected 0 of 2 units | Paid RM 100 of RM 100", "both-full": "", placed: "" };
   ok(J(got5) === J(want5), "shown from agreed until both are complete: with nothing moved or paid, with goods all out and nothing paid, and with the money in and nothing out; not when both are complete, nor for a placed order: " + J(got5));
 
   /* C6 */
-  ok(await said("deliver") === "Delivered 1 of 3 | Paid RM 100 of RM 320" && J(await label("deliver")) === J(["1 of 3 delivered", "RM 100 of RM 320 paid"]),
+  ok(await said("deliver") === "Delivered 1 of 3 units | Paid RM 100 of RM 320" && J(await label("deliver")) === J(["1 of 3 delivered", "RM 100 of RM 320 paid"]),
     "a delivery says Delivered, and its money meter is goods and delivery together (RM 320): " + await said("deliver") + " " + J(await label("deliver")));
 
   /* C7 */
-  ok(await said("credit") === "Collected 2.5 of 5 | Paid RM 225 of RM 450", "RM 100 paid and RM 125 credit is RM 225 of RM 450 paid, as Owed counts it: " + await said("credit"));
+  /* C8 */
+  ok(/^Collected 2\.5 of 5 units \| /.test(await said("ca7-salt")) && /^Collected 1 of 1 unit \| /.test(await said("out-unpaid")) && /^Collected 0 of 2 units \| /.test(await said("both-empty")),
+    "the goods figure keeps its unit, a fraction of five units and the whole of one unit: " + J([await said("ca7-salt"), await said("out-unpaid"), await said("both-empty")]));
+  ok(await said("credit") === "Collected 2.5 of 5 units | Paid RM 225 of RM 450", "RM 100 paid and RM 125 credit is RM 225 of RM 450 paid, as Owed counts it: " + await said("credit"));
 }

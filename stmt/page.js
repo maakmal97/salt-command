@@ -4911,7 +4911,7 @@ const CLIENT_JS = `
     }
     /* 30 Nov 2026 (the pace): while it is agreed and not yet both complete, the Bill opens on two labelled meters, what is collected or delivered and what is paid */
     var pm=oPayable(o)?paceOf(o,dueOf(o)):null, lead=pm&&!(pm.goods==='full'&&pm.money==='full')?paceMeterRows(o,pm,[tw(d?'st.delivered':'st.collected'),tw('om.paid')],
-      [tw('pace.of',{a:paceNum(pm.moved),b:paceNum(pm.qty)}),tw('pace.of',{a:rm(pm.paid),b:rm(pm.whole)})],
+      [tw('pace.of',{a:paceNum(pm.moved),b:unitsOf(pm.qty,oUnit(o))}),tw('pace.of',{a:rm(pm.paid),b:rm(pm.whole)})],   /* 30 Nov 2026 (Fable's review): the goods figure keeps its unit, 2.5 of 5 units */
       [tw(d?'pace.delivered':'pace.collected',{m:paceNum(pm.moved),q:paceNum(pm.qty)}),tw('pace.paid',{p:rm(pm.paid),t:rm(pm.whole)})]):null;
     var bill=oBillOf(tw('om.h'),R,lead), pt=oTap(o);
     if(pt.k==='pay'&&pt.t) bill.appendChild(statusLine(pt.t));

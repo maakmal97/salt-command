@@ -184,5 +184,11 @@
   "file": "stmt/page.js",
   "find": "li.setAttribute('data-pace-row',x[0]);\n      tx.appendChild",
   "replace": "li.setAttribute('data-pace-row',x[0]); li.appendChild(markThumb(o.product,'md'));\n      tx.appendChild"
+ },
+ {
+  "name": "the goods figure drops its unit",
+  "file": "stmt/page.js",
+  "find": "b:unitsOf(pm.qty,oUnit(o))",
+  "replace": "b:paceNum(pm.qty)"
  }
 ]

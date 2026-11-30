@@ -13,6 +13,7 @@
  *   K6  a delivery's money lane is goods and delivery together and its clause says delivered
  *   K7  their credit counts as paid, as what is owed does, and a claim not yet received never fills the money lane
  *   K8  the order's own Bill opens on two labelled meters in the pace's fills, in place of nothing it had, from agreed until both are complete
+ *   K8b the goods figure keeps its unit, "2.5 of 5 units" and "1 of 1 unit" (30 Nov 2026, Fable's review)
  *   K9  no word is added to a row: the second line and the lanes' own text are as they were
  *   K10 the words are keys of the table */
 import { webcrypto } from "node:crypto";
@@ -150,7 +151,7 @@ export async function run({ ok }) {
     const metersOf = (sc) => [...sc.querySelectorAll('[data-part="money"] .ordmoney > li[data-pace-row]')];
     const sayM = (sc) => metersOf(sc).map((r) => [t(r.querySelector(".amb-row__title")), t(r.querySelector(".amb-row__amount"))].join(" ")).join(" | ");
     const sc1 = await screen("salt"), ms = metersOf(sc1), bill = sc1.querySelector('[data-part="money"] .ordmoney');
-    ok(sayM(sc1) === "Collected 2.5 of 5 | Paid RM 225.00 of RM 450.00" && ms.length === 2 && bill.children[0] === ms[0] && bill.children[1] === ms[1]
+    ok(sayM(sc1) === "Collected 2.5 of 5 units | Paid RM 225.00 of RM 450.00" && ms.length === 2 && bill.children[0] === ms[0] && bill.children[1] === ms[1]
       && ms.every((r) => r.classList.contains("amb-row") && r.classList.contains("amb-row--meter") && !r.querySelector(".amb-thumb, svg") && r.lastElementChild.tagName === "PROGRESS")   /* 30 Nov 2026 (Fable's review, HIGH): bare, no coin */
       && ms[0].lastElementChild.classList.contains("amb-meter--goods") && !ms[0].lastElementChild.classList.contains("amb-meter--paid")
       && ms[1].lastElementChild.classList.contains("amb-meter--paid") && !ms[1].lastElementChild.classList.contains("amb-meter--goods")
@@ -161,9 +162,13 @@ export async function run({ ok }) {
     ok(labels8[0] === "Goods" && labels8.includes("Paid") && labels8.includes("Still to pay"), "and the Bill's own lines stay: " + J(labels8));
     const sayK = async (k) => sayM(await screen(k));
     const got8 = { bothEmpty: await sayK("bothEmpty"), outUnpaid: await sayK("outUnpaid"), prepaid: await sayK("prepaid"), bothFull: await sayK("bothFull"), placed: await sayK("placed"), deliver: await sayK("deliver"), credit: await sayK("credit") };
-    const want8 = { bothEmpty: "Collected 0 of 2 | Paid RM 0.00 of RM 100.00", outUnpaid: "Collected 1 of 1 | Paid RM 0.00 of RM 100.00", prepaid: "Collected 0 of 2 | Paid RM 100.00 of RM 100.00",
-      bothFull: "", placed: "", deliver: "Delivered 1 of 3 | Paid RM 100.00 of RM 320.00", credit: "Collected 2.5 of 5 | Paid RM 225.00 of RM 450.00" };
+    const want8 = { bothEmpty: "Collected 0 of 2 units | Paid RM 0.00 of RM 100.00", outUnpaid: "Collected 1 of 1 unit | Paid RM 0.00 of RM 100.00", prepaid: "Collected 0 of 2 units | Paid RM 100.00 of RM 100.00",
+      bothFull: "", placed: "", deliver: "Delivered 1 of 3 units | Paid RM 100.00 of RM 320.00", credit: "Collected 2.5 of 5 units | Paid RM 225.00 of RM 450.00" };
     ok(J(got8) === J(want8), "from agreed until both are complete: shown with nothing moved or paid, with goods all out and nothing paid, with the money in and nothing out; not when both are complete, nor for a placed order; a delivery says Delivered; credit counts: " + J(got8));
+
+    /* K8b */
+    ok(/^Collected 2\.5 of 5 units \| /.test(sayM(sc1)) && /^Collected 1 of 1 unit \| /.test(got8.outUnpaid) && /^Collected 0 of 2 units \| /.test(got8.bothEmpty),
+      "the goods figure keeps its unit, a fraction of five units and the whole of one unit: " + J([sayM(sc1), got8.outUnpaid, got8.bothEmpty]));
 
     /* K9 */
     const subs = ["salt", "oil", "gas", "deliver"].map((k) => t(row(k).querySelector(".amb-row__sub")));

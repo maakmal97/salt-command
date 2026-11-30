@@ -94,5 +94,11 @@
   "file": "stmt/owner.js",
   "find": "'Collected','Paid'],[paceNum",
   "replace": "'Collected','Settled'],[paceNum"
+ },
+ {
+  "name": "the goods figure drops its unit",
+  "file": "stmt/owner.js",
+  "find": "paceNum(pm.moved)+' of '+units(pm.qty)",
+  "replace": "paceNum(pm.moved)+' of '+paceNum(pm.qty)"
  }
 ]

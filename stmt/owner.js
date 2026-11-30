@@ -5623,11 +5623,11 @@ export const OWNER_JS = `
     if(agreed&&owed>0.004) R.push({k:'Owed', v:rm(owed), due:true, vcls:'odue', cls:'obill--due'});
     else if(agreed||order.status==='done') R.push({k:'Settled', v:rm(0), vcls:'osettled'});
     /* 30 Nov 2026 (the pace): the Handed row is gone. From agreed until both are complete the Bill opens on two labelled meters, what is collected (or delivered) and what is paid,
-       each with its figure at the trail; every other line stays */
+       each with its figure at the trail, the goods figure keeping its unit ("2.5 of 5 units"); every other line stays */
     var pm=agreed?paceOf(order,ordDue(order)):null, lead=null;
     if(pm&&!(pm.goods==='full'&&pm.money==='full')){
       var say=paceSay(order,pm);
-      lead=paceMeterRows(order,pm,[order.mode==='deliver'?'Delivered':'Collected','Paid'],[paceNum(pm.moved)+' of '+paceNum(pm.qty),rmShort(pm.paid)+' of '+rmShort(pm.whole)],[say.goods,say.paid]);
+      lead=paceMeterRows(order,pm,[order.mode==='deliver'?'Delivered':'Collected','Paid'],[paceNum(pm.moved)+' of '+units(pm.qty),rmShort(pm.paid)+' of '+rmShort(pm.whole)],[say.goods,say.paid]);
     }
     return oBillOf('Bill',R,lead);
   }
