@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1579",
+  "d": "1 Dec 2026",
+  "t": "AN ORDER PART WAY SHOWS HOW FAR, AT A GLANCE",
+  "n": [
+   "<b>AN ORDER PART WAY DRAWS ITS PACE.</b> On Salt Admin&#39;s Orders and the Counter&#39;s Orders and Home, a row whose goods or money have moved part way shows two short lanes of one length under its line: goods handed over above, money paid below in green, from the first movement until both are complete. A row with nothing moved, or with both complete, is as it was.",
+   "<b>THE BILL OPENS ON TWO METERS.</b> Collected (or Delivered) with its units, and Paid with the RM so far of the whole, stand at the head of the Bill in place of its Handed line, on Salt Admin and the Counter; with credit on the order the second reads Settled. The Counter&#39;s card says the day of a part handover, not its count.",
+   "<b>AMBIENT 0.7.41, 0.7.45 AND 0.7.46.</b> The pace, the goods and paid meters, and a meter row with no thumb, which also lays Waited in hours under its words at full width; with them come 0.7.41&#39;s layout fixes (a wide settings group stops at 720px, a row&#39;s answer lines up and its pills wrap). Display only: no route, price or figure changed."
+  ]
+ },
+ {
   "v": "v1578",
   "d": "30 Nov 2026",
   "t": "A SECOND CHANGE OF AN ORDER NO LONGER WAITS A DAY",
