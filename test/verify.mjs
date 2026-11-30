@@ -32078,7 +32078,9 @@ await (async () => {
     const amt = d.getElementById("payAmt");
     if (amt) { amt.focus(); amt.value = "40"; amt.dispatchEvent(new w.Event("input", { bubbles: true })); }
     phase = 2;
-    await until(() => /Paid/.test((scr().querySelector('[data-part="money"]') || {}).textContent || ""));
+    /* 1 Dec 2026 (v1579): the wait is for the figure the poll brings, RM 30. It waited for the word Paid, which the
+       Bill's Paid meter (the pace) now says from the first movement, so the wait ended before the poll and read RM 0. */
+    await until(() => /RM 30/.test((scr().querySelector('[data-part="money"]') || {}).textContent || ""));
     ok(!!amt && /RM 30/.test(scr().querySelector('[data-part="money"]').textContent) && d.contains(amt) && d.activeElement === amt && amt.value === "40",
       "the money moved and its lines say so, while the amount being typed keeps its field, its focus and its figure");
 
