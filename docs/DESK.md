@@ -840,6 +840,18 @@ stays the credit term's, from the order date), the chase and Chase first's claim
 provision; the sale side of Boundaries' aged-receivable rule is gone, since its day 4 falls inside the hold. The desk
 charges today's ladder to each order's month, so a change of ladder restates the months that still hold unpaid rows.
 
+**A supplier's loss on a lot** (30 Nov 2026, his answers when SD4-KB took RM 650 on 22 Nov and sent nothing: written off at once, no
+ladder; Fable's design). The book's one `supplierReceivable` stays ONE object, SF6-KLC's RM 750 of 08 Jul: a list would make `bookApply`
+refuse a served book and change the Book's storage kind (`src/book.js` `prepare`). Every other defaulted lot paid for is read off its own
+row by the engine's `supplierLosses(purchases, sr)`: `{rid, party, amount, since, writtenOffOn}`, the cash that left (`poCash`), the lot's
+date and its Default step's day (`defaultedOn`); the lot the object speaks for (its party on its since) is the object's, and a lot that paid
+nothing lost nothing. The walk carries `supLost` and `supLostRM` per book. The master reads them in four places: Rules draws one Supplier
+default block per lot after the object's; the book's month carries the whole amount as `provSup` at once; the P&L's impairment of
+prepayments (`supImp`) adds the book's own lot losses; the Receivables reading's exposure counts them as money out with others. The supplier
+table's sentence names every name that took money and sent nothing. Recoverable-only readers (Financials' refund due, the chase, cash in,
+Boundaries' aged recoverable), `engine/snapshot.mjs`, `engine/book-inputs.mjs`, `tools/book.mjs`, `src/` and `stmt/` are untouched: a lot
+loss is never expected cash. Section "30 Nov 2026: a supplier's loss on a lot".
+
 ## The restock light and the restock date (F4, 05 Oct 2026)
 
 - `engine/position.mjs` `restockLight(shelf, commitUnits, demand)`, four steps since 04 Nov 2026 (his rule): free is the shelf less what is owed out (paid ahead), and after is free less what is agreed with nothing moved (`demand.agreed`, `commitments().promUnits`); red, Out of stock, under half a hundredth free, so an agreed order never makes a book red (his word of 04 Nov 2026: it would deter people from ordering); amber, Low on stock, after under half a hundredth or below one usual order (`demand.usual`, `restockPlan`'s `buy.median`), or `demand.coverDays` (`restockPlan`'s, the days free lasts at the forecast) at `LIGHT_DAYS.low` (3) or fewer; yellow, Selling fast, cover at `LIGHT_DAYS.fast` (7) or fewer; else green, and green with no demand measured. Until 04 Nov yellow was promised past the shelf (now red) and nothing read demand. The basis, a replay of every book's days from 26 Jun to 04 Nov 2026 with the engine's forecast: 7 days caught 88% of the times the shelf fell under one usual order within a week (62% of those lit came true); 3 days caught 65% within three days (71% came true). `restockSupply` adds the day, kept only while the light is not green and the day is not past. The Desk asks for its demand through `lightDemand(p)`; the publish through `supplySnapshot`'s `coverDays` and `usual`.

@@ -2891,7 +2891,7 @@ await (async () => {
   const { w } = await openMaster();
   const read = (expr) => JSON.parse(w.eval("JSON.stringify(" + expr + ")"));
   const NUMS = ["buyUnits", "buyRM", "wavgBuy", "soldUnits", "ledgerStock", "stockCounted", "currentStock", "selfUse", "revTotal", "revCollected",
-    "arGross", "ar", "advTotal", "defUnits", "supRecovGross", "supRecovNet", "cogs", "grossMargin", "marginPct", "goodwillRM"];
+    "arGross", "ar", "advTotal", "defUnits", "supRecovGross", "supRecovNet", "supLostRM", "cogs", "grossMargin", "marginPct", "goodwillRM"];   /* supLostRM: 30 Nov 2026 */
   for (const p of ["salt", "oil"]) {
     w.eval(`setProd(${JSON.stringify(p)});`);
     const mine = X.walk(read("posInputs()"));
@@ -53320,6 +53320,11 @@ await (async () => {
 section("29 Nov 2026: the gate reads the extract on disk, so ledger/ledger.json carries ledger/book.json or nothing ships");
 await (async () => {
   await (await import("./gate-extract.mjs")).run({ ok });
+})();
+
+section("30 Nov 2026: a supplier's loss on a lot: every other defaulted lot paid for is written off at once, beside the one supplier object");
+await (async () => {
+  await (await import("./supplier-lot-loss.mjs")).run({ ok });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);

@@ -846,6 +846,15 @@ function poOwed(p){return poLive(p)?Math.max(0,+(+p.total-poCash(p)).toFixed(2))
    caller in the desk already filtered defaulted by hand, so no total moves; what changes is that
    a reader who does NOT filter, such as the update panel, is no longer told 12.5 unit is coming. */
 function poOpenUnits(p){return (p.cancelled||p.defaulted)?0:+(p.qty-poRecvUnits(p)).toFixed(4);}
+/* A SUPPLIER'S LOSS ON A LOT (30 Nov 2026, his answers when SD4-KB took RM 650 on 22 Nov and sent nothing: written off at once, no
+   ladder; Fable's design). The book's one supplierReceivable stays ONE object, SF6-KLC's: a list would make bookApply refuse a served
+   book and change the Book's storage kind. Every other defaulted lot paid for is read off its own row instead, {rid, party, amount,
+   since, writtenOffOn}: the cash that left (poCash), the lot's date and the day of its Default step. The lot the object speaks for (its
+   party, on its since) is the object's and is never counted twice; a lot that paid nothing lost nothing. */
+function supplierLosses(purchases,sr){
+  return (purchases||[]).filter(p=>p&&p.defaulted&&poCash(p)>0.009&&!(sr&&p.supplier===sr.party&&p.date===sr.since))
+    .map(p=>({rid:p.rid||null,party:p.supplier||null,amount:+poCash(p).toFixed(2),since:p.date||null,writtenOffOn:p.defaultedOn||null}));
+}
 function provRate(days){return days>=21?1:days>=14?0.75:days>=8?0.5:days>=4?0.25:0;}
 /* A DECLARED DEFAULT PROVISIONS IN FULL (05 Sep 2026, his instruction: CA4-DAM's outstanding is
    defaulted, with the same treatment as SF6-KLC). The ladder measures how likely money is to come
@@ -1029,6 +1038,9 @@ function walk(I){
   const srDays=_sr?dage(_sr.since):0;
   W.supRecovNet=(_sr&&_sr.status==='writtenOff')?0
     :+(W.supRecovGross*(1-provRate(srDays))).toFixed(2);
+  /* 30 Nov 2026: every other defaulted lot this book paid for, written off at once (supplierLosses); the object above keeps its own */
+  W.supLost=supplierLosses(_B,_sr);
+  W.supLostRM=+W.supLost.reduce((a,l)=>a+l.amount,0).toFixed(2);
   W.cogs=W.pricedSales.reduce((a,s)=>a+(s.qty-txPendUnitsRaw(s))*txUnitCost(s,W.wavgBuy),0);  // no cost against salt not yet moved
   W.grossMargin=W.revTotal-W.cogs;W.marginPct=W.revTotal>0?W.grossMargin/W.revTotal*100:0;
   return W;
@@ -1940,7 +1952,7 @@ function renameInBook(book,pairs){
 
 return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
         txDeferUnits:txDeferUnits,txPendUnits:txPendUnits,txPendUnitsRaw:txPendUnitsRaw,txPendRM:txPendRM,txStat:txStat,txDates:txDates,txGoods:txGoods,closeGoods:closeGoods,
-        poRecvUnits:poRecvUnits,poCash:poCash,poLive:poLive,poOwed:poOwed,poRate:poRate,poOpenUnits:poOpenUnits,poStat:poStat,provRate:provRate,saleProvRate:saleProvRate,saleLadder:saleLadder,saleProvSince:saleProvSince,SALE_FULL_DAYS:SALE_FULL_DAYS,
+        poRecvUnits:poRecvUnits,poCash:poCash,poLive:poLive,poOwed:poOwed,poRate:poRate,poOpenUnits:poOpenUnits,supplierLosses:supplierLosses,poStat:poStat,provRate:provRate,saleProvRate:saleProvRate,saleLadder:saleLadder,saleProvSince:saleProvSince,SALE_FULL_DAYS:SALE_FULL_DAYS,
         daysBetween:daysBetween,dayAge:dayAge,walk:walk,lotAlloc:lotAlloc,stockBasis:stockBasis,latestCogs:latestCogs,coverStats:coverStats,restockPlan:restockPlan,commitments:commitments,LIGHT_DAYS:LIGHT_DAYS,restockLight:restockLight,restockSupply:restockSupply,
         ledgerRow:ledgerRow,ROADS:ROADS,roadOf:roadOf,openable:openable,ovKey:ovKey,ovRekey:ovRekey,attributionOf:attributionOf,correctionFaults:correctionFaults,payFault:payFault,refundOnCancel:refundOnCancel,refundOnOverpay:refundOnOverpay,refundStale:refundStale,bookCash:bookCash,creditOf:creditOf,setOffCredit:setOffCredit,UNDO_FIELDS:UNDO_FIELDS,rowMoves:rowMoves,undoOf:undoOf,undoSame:undoSame,
         CORRECTABLE:CORRECTABLE,CORRECT_REQUIRED:CORRECT_REQUIRED,CORRECT_NUM_POS:CORRECT_NUM_POS,
