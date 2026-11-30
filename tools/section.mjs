@@ -149,7 +149,7 @@ export function pool(jobs, width, setup = () => null) {
 }
 
 /* lanes for checkout mutations: the slice of four, or what --jobs asks on his word, the cores less two, the runs three
-   quarters of the free memory holds at LANE_GB each (one section's run, 1.8 GB, not a suite shard's 3.5) and the mutations,
+   quarters of the free memory holds at LANE_GB each (one section's run, 1.8 GB, not a suite shard's 1.75) and the mutations,
    the least, never under one */
 export function lanesFor(jobs, cores, free, count) {
   return Math.max(1, Math.min(jobs > 0 ? jobs : SLICE, cores - 2, Math.floor(free * 0.75 / (LANE_GB * GB)), count));

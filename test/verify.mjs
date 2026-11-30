@@ -11499,19 +11499,24 @@ await (async () => {
   ok(JSON.stringify(w) === JSON.stringify({ a: 10, fresh: 1230 }), "--write-costs keeps only the sections verify.mjs has, in its order, in whole tens of milliseconds: " + JSON.stringify(w));
 
   /* the shard count: three asked, three on four cores and two on two; unasked, the slice (30 Nov 2026, his word, reversing the
-     whole machine of 16 Nov): four workers and about 7 GB a job, and a suite shard takes 3.5 GB, so TWO shards on the laptop,
-     a 24-core machine, a 4-core runner and a 2-core one alike, two still when memory would hold four (20 GB free), and one
-     when free memory is short, 4 GB kept back: two on 11.5 GB free, one on 9 GB and on 2 GB. An asked count is never cut by
-     memory: more than the slice is his word for that run, and CI asks. This check and the three after it are each proved
-     red by their own mutations (test/heavy-slice.mutations.json) */
+     whole machine of 16 Nov): four workers and about 7 GB a job, and a suite shard counts as 1.75 GB under the 2 GB heap (later
+     that day; 3.5 GB and two shards under the 4 GB heap), so FOUR shards on the laptop and a 24-core machine, the cores less
+     one on a 4-core runner and a 2-core one, four still when memory would hold nine (20 GB free), and fewer when free memory
+     is short, 4 GB kept back: four on 11 GB free, three on 10.9, two on 9 and one on 2. The rule holds at any size of worker:
+     the 7 GB is two of 3.5 GB and three of 2 GB, and the 4 GB kept back leaves four of 1 GB on 9 GB free and two on 6.5. An
+     asked count is never cut by memory: more than the slice is his word for that run, and CI asks. This check and the four
+     after it are each proved red by their own mutations (test/heavy-slice.mutations.json) */
   const G = 1024 ** 3;
   const got = { four: S.jobsFor(["--jobs", "3"], 4), two: S.jobsFor(["--jobs", "3"], 2), laptop12: S.jobsFor(["--jobs", "12"], 16),
     ci: S.jobsFor(["--jobs", "2"], 4), laptop: S.jobsFor([], 16), big: S.jobsFor([], 24), runner: S.jobsFor([], 4), small: S.jobsFor([], 2),
-    roomy: S.jobsFor([], 16, 20 * G), fits: S.jobsFor([], 16, 11.5 * G), tight: S.jobsFor([], 16, 9 * G), none: S.jobsFor([], 16, 2 * G),
-    askedTight: S.jobsFor(["--jobs", "12"], 16, 2 * G) };
-  ok(JSON.stringify(got) === JSON.stringify({ four: 3, two: 2, laptop12: 12, ci: 2, laptop: 2, big: 2, runner: 2, small: 2, roomy: 2, fits: 2, tight: 1, none: 1, askedTight: 12 }),
-    "asked counts hold to the cores and are never cut by memory; unasked, the slice of 7 GB a job at 3.5 GB a shard: two shards on the laptop, a big machine, a runner "
-    + "and a small one, two still with 20 GB or 11.5 GB free, and one when 9 GB or 2 GB is: " + JSON.stringify(got));
+    roomy: S.jobsFor([], 16, 20 * G), fits: S.jobsFor([], 16, 11 * G), short: S.jobsFor([], 16, 10.9 * G), tight: S.jobsFor([], 16, 9 * G), none: S.jobsFor([], 16, 2 * G),
+    askedTight: S.jobsFor(["--jobs", "12"], 16, 2 * G),
+    of35: S.jobsFor([], 16, 20 * G, 3.5), of2: S.jobsFor([], 16, 40 * G, 2), of1: S.jobsFor([], 16, 9 * G, 1), of1tight: S.jobsFor([], 16, 6.5 * G, 1) };
+  ok(JSON.stringify(got) === JSON.stringify({ four: 3, two: 2, laptop12: 12, ci: 2, laptop: 4, big: 4, runner: 3, small: 2, roomy: 4, fits: 4, short: 3, tight: 2, none: 1, askedTight: 12,
+      of35: 2, of2: 3, of1: 4, of1tight: 2 }),
+    "asked counts hold to the cores and are never cut by memory; unasked, the slice of 7 GB a job at 1.75 GB a shard: four shards on the laptop and a big machine, the cores less one "
+    + "on a runner and a small one, four still with 20 GB or 11 GB free, three on 10.9 GB, two on 9 GB and one on 2 GB; and at any size of worker the 7 GB and the 4 GB kept back hold: "
+    + JSON.stringify(got));
 
   /* below normal, with the setter handed in so the check moves no priority: one call with the system's below-normal value, none
      at all under CI, and a system that refuses is answered false, never thrown */
@@ -11523,8 +11528,9 @@ await (async () => {
 
   /* how a run opens: the count fitted to the memory free on the machine it is handed, and said in its first line with the priority */
   const mach = (free) => ({ cores: 16, total: 31.5 * G, free: free * G });
-  const op = [S.opening([], true, mach(9)), S.opening(["--jobs", "12"], false, mach(2))];
-  ok(op[0].jobs === 1 && op[0].line === "16 cores, 31.5 GB, 9.0 GB free: 1 shard, below normal" && op[1].jobs === 12 && op[1].line === "16 cores, 31.5 GB, 2.0 GB free: 12 shards",
+  const op = [S.opening([], true, mach(5)), S.opening(["--jobs", "12"], false, mach(2)), S.opening([], true, mach(9))];
+  ok(op[0].jobs === 1 && op[0].line === "16 cores, 31.5 GB, 5.0 GB free: 1 shard, below normal" && op[1].jobs === 12 && op[1].line === "16 cores, 31.5 GB, 2.0 GB free: 12 shards"
+     && op[2].jobs === 2 && op[2].line === "16 cores, 31.5 GB, 9.0 GB free: 2 shards, below normal",
     "a run opens by fitting its shards to the free memory, unless asked, and says the count and its priority in its first line: " + JSON.stringify(op));
   /* and the tool itself, run to that line and no further: a --tier it cannot read is refused after it, before anything is packed */
   const began = spawnSync(process.execPath, [join(REPO, "tools", "suite-split.mjs"), "--tier", "no-such-tier"], { cwd: REPO, encoding: "utf8", timeout: 30000 });
@@ -11533,6 +11539,16 @@ await (async () => {
      && /FAIL  --tier takes /.test(began.stdout) && !/packing/.test(began.stdout),
     "the tool lowers itself before it starts anything and opens with this machine's cores and a count within the slice, below normal everywhere but under CI: "
     + JSON.stringify({ exit: began.status, out: String(began.stdout).trim().slice(0, 160) }));
+
+  /* the heap a shard may take: 2 GB (30 Nov 2026, his question whether the slice was the best setting). Under 4 GB a shard
+     filled 3.4 GB before V8 collected and four took 13.7 GB; under 2 GB four took 6.5 GB and were no slower, which is what
+     lets four shards be the slice. Run through runShard in a root of its own, so no shard file appears in this checkout */
+  const { mkdtempSync } = await import("node:fs");
+  const hroot = mkdtempSync(join(os.tmpdir(), "salt-heap-")), hsaw = [];
+  mkdirSync(join(hroot, "test"));
+  await S.runShard({ prelude: 'console.log("heap " + process.execArgv.join(" "));', footer: "" }, "heap-" + process.pid, [{ k: 0, text: "" }], (l) => hsaw.push(l), {}, hroot);
+  rmSync(hroot, { recursive: true, force: true });
+  ok(S.HEAP_MB === 2048 && hsaw.includes("heap --max-old-space-size=2048"), "a shard runs under a 2 GB heap, the one runShard hands it: " + JSON.stringify({ HEAP_MB: S.HEAP_MB, hsaw }));
 
   /* both suite steps ask for three, and the file reaches the runner */
   const runs = (f) => (readFileSync(join(REPO, ".github", "workflows", f), "utf8").replace(/\r\n/g, "\n").match(/^\s+run: npm (?:test|run test)\b.*$/gm) || []).map((l) => l.trim());
