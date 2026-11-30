@@ -6253,11 +6253,12 @@ const CLIENT_JS = `
     s.appendChild(g); s.appendChild(m); return s;
   }
   /* the order card's two labelled meters, goods first, as Ambient's meter rows (the pace's two fills by amb-meter--goods and amb-meter--paid): the row's name, its figure at the
-     trail ("2.5 of 5"), the book's mark as its thumb, and the meter's own words. k, figures and words are [goods, money] */
+     trail ("2.5 of 5"), and the meter's own words. A bare meter row: no thumb, the Bill's head already says whose order it is (30 Nov 2026, Fable's review: a coin twice
+     over made the two rows heavier than the lines under them). k, figures and words are [goods, money] */
   function paceMeterRows(o,p,k,figures,words){
     return [['goods',k[0],figures[0],words[0],p.qty,p.moved],['paid',k[1],figures[1],words[1],p.whole,p.paid]].map(function(x){
       var li=el('li','amb-row amb-row--meter'), tx=el('span','amb-row__text'), tr=el('span','amb-row__trail'), m=el('progress','amb-meter amb-meter--'+x[0]);
-      li.setAttribute('data-pace-row',x[0]); li.appendChild(markThumb(o.product,'md'));
+      li.setAttribute('data-pace-row',x[0]);
       tx.appendChild(el('span','amb-row__title',x[1])); li.appendChild(tx);
       tr.appendChild(el('span','amb-row__amount',x[2])); li.appendChild(tr);
       m.setAttribute('max',String(x[4])); m.setAttribute('value',String(x[5])); m.setAttribute('aria-label',x[3]); li.appendChild(m);

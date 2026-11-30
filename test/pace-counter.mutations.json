@@ -178,5 +178,11 @@
   "file": "stmt/words.js",
   "find": "\"pace.of\": \"{a} of {b}\"",
   "replace": "\"pace.of\": \"{a}\""
+ },
+ {
+  "name": "a meter row draws the product coin",
+  "file": "stmt/page.js",
+  "find": "li.setAttribute('data-pace-row',x[0]);\n      tx.appendChild",
+  "replace": "li.setAttribute('data-pace-row',x[0]); li.appendChild(markThumb(o.product,'md'));\n      tx.appendChild"
  }
 ]

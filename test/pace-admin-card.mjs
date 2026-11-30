@@ -4,7 +4,7 @@
  * check is proved red by its own mutation (test/pace-admin-card.mutations.json, run with tools/section.mjs). Every code and figure is invented; the three sheets are
  * CA7-AMP's real ones (Salt 5 units at RM 450, 2.5 out, RM 225 paid; Oil 50 units at RM 450, 20 out, RM 225 paid; Gas 2 units at RM 100, 1 out, RM 50 paid).
  *   C1  the three real sheets' Bills open on two meter rows, Collected and Paid, each row's figure its order's own and each meter's whole and figure the same
- *   C2  each row is Ambient's amb-row--meter: the book's mark as its thumb, the name, the figure at the trail, the meter last, the goods meter in the goods fill and the paid meter in the paid fill
+ *   C2  each row is Ambient's amb-row--meter, bare (no thumb, no coin): the name, the figure at the trail, the meter last, the goods meter in the goods fill and the paid meter in the paid fill
  *   C3  each meter's own words say the measure ("2.5 of 5 collected", "RM 225 of RM 450 paid")
  *   C4  they stand at the head of the Bill, ahead of Goods, and the Handed row is gone, every other line staying (Goods with its cost, Total, Paid, Owed)
  *   C5  from agreed until both are complete: shown with nothing moved or paid, with goods all out and nothing paid, and with the money in and nothing out; not when both are complete, and not for a placed order
@@ -57,12 +57,13 @@ export async function run({ ok, pageWork }) {
 
   /* C2 */
   const [g, m] = await rows("ca7-salt");
-  const shaped = (r, mod) => !!r && r.tagName === "LI" && r.classList.contains("amb-row") && r.classList.contains("amb-row--meter") && !!r.querySelector(":scope > .amb-thumb.amb-thumb--mark")
+  /* 30 Nov 2026 (Fable's review, HIGH): a bare meter row, no product coin: the Bill's head says whose order it is */
+  const shaped = (r, mod) => !!r && r.tagName === "LI" && r.classList.contains("amb-row") && r.classList.contains("amb-row--meter") && !r.querySelector(".amb-thumb, svg")
     && !!r.querySelector(":scope > .amb-row__text > .amb-row__title") && !!r.querySelector(":scope > .amb-row__trail > .amb-row__amount") && r.lastElementChild.tagName === "PROGRESS"
     && r.lastElementChild.classList.contains("amb-meter") && r.lastElementChild.classList.contains("amb-meter--" + mod)
     && !r.lastElementChild.classList.contains("amb-meter--" + (mod === "goods" ? "paid" : "goods"));
   ok(shaped(g, "goods") && shaped(m, "paid") && g.getAttribute("data-pace-row") === "goods" && m.getAttribute("data-pace-row") === "paid",
-    "each is Ambient's meter row, the mark for its thumb, a title, a figure at the trail and the meter last, the goods meter amb-meter--goods and the paid meter amb-meter--paid");
+    "each is Ambient's meter row, with no thumb and no coin, a title, a figure at the trail and the meter last, the goods meter amb-meter--goods and the paid meter amb-meter--paid");
 
   /* C3 */
   const label = async (id) => (await rows(id)).map((r) => r.querySelector("progress").getAttribute("aria-label"));

@@ -151,12 +151,12 @@ export async function run({ ok }) {
     const sayM = (sc) => metersOf(sc).map((r) => [t(r.querySelector(".amb-row__title")), t(r.querySelector(".amb-row__amount"))].join(" ")).join(" | ");
     const sc1 = await screen("salt"), ms = metersOf(sc1), bill = sc1.querySelector('[data-part="money"] .ordmoney');
     ok(sayM(sc1) === "Collected 2.5 of 5 | Paid RM 225.00 of RM 450.00" && ms.length === 2 && bill.children[0] === ms[0] && bill.children[1] === ms[1]
-      && ms.every((r) => r.classList.contains("amb-row") && r.classList.contains("amb-row--meter") && !!r.querySelector(":scope > .amb-thumb") && r.lastElementChild.tagName === "PROGRESS")
+      && ms.every((r) => r.classList.contains("amb-row") && r.classList.contains("amb-row--meter") && !r.querySelector(".amb-thumb, svg") && r.lastElementChild.tagName === "PROGRESS")   /* 30 Nov 2026 (Fable's review, HIGH): bare, no coin */
       && ms[0].lastElementChild.classList.contains("amb-meter--goods") && !ms[0].lastElementChild.classList.contains("amb-meter--paid")
       && ms[1].lastElementChild.classList.contains("amb-meter--paid") && !ms[1].lastElementChild.classList.contains("amb-meter--goods")
       && J(ms.map((r) => [r.lastElementChild.getAttribute("max"), r.lastElementChild.getAttribute("value")])) === J([["5", "2.5"], ["450", "225"]])
       && J(ms.map((r) => r.lastElementChild.getAttribute("aria-label"))) === J(["2.5 of 5 collected", "RM 225.00 of RM 450.00 paid"]),
-    "the order's own Bill opens, ahead of Goods, on two Ambient meter rows, Collected and Paid, in the goods and paid fills, each meter saying its measure: " + sayM(sc1));
+    "the order's own Bill opens, ahead of Goods, on two bare Ambient meter rows (no coin), Collected and Paid, in the goods and paid fills, each meter saying its measure: " + sayM(sc1));
     const labels8 = [...sc1.querySelectorAll('[data-part="money"] .amb-setting')].map((r) => t(r.querySelector(".obill__k")));
     ok(labels8[0] === "Goods" && labels8.includes("Paid") && labels8.includes("Still to pay"), "and the Bill's own lines stay: " + J(labels8));
     const sayK = async (k) => sayM(await screen(k));
