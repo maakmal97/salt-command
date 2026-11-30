@@ -2,54 +2,55 @@
 <main class="amb-screen">
 <header class="amb-hero amb-hero--doc amb-mesh">
 <span class="amb-chip amb-chip--glass">Stage 1 of 3, 01 Dec 2026</span>
-<h1 class="amb-hero__title">Stock by book is cut off on every screen from 960px wide; phones and a portrait tablet are fine</h1>
-<p class="amb-hero__sub">Salt Admin's Needs you splits into two panes from 960px. The table then lays out eight columns in a pane of 300 to 458px, needs 621px, and the pane clips the rest: Of shelf, Cover and Next lot are lost on a laptop, five of eight columns at 960px. On a short window the table runs over the open card's column instead.</p>
-<p class="amb-hero__time">salt-command at 815957d5, v1579 live. Measured in Chromium, dark, with the figures of your screenshot of 01 Dec 2026. Stage 2 (Fable's plan, a canvas and the code) waits for your go.</p>
+<h1 class="amb-hero__title">Stock by book is cut off on every screen from 960px wide, and two more Salt Admin tables have smaller faults</h1>
+<p class="amb-hero__sub">Salt Admin's Needs you splits into two panes from 960px. The table then lays out eight columns in a pane of 264 to 422px, needs 621px, and the pane clips the rest. Of the other tables, the associates' is cut 51px at 960px and its headings run together up to 1280px, and the Ledger check's Owed and Handed over touch at every width. Their %, Approve's Now and After, and the Counter's one table are fine.</p>
+<p class="amb-hero__time">salt-command at 815957d5, v1579 live, Ambient 0.7.46 carried. Measured in Chromium, dark: Stock by book with the figures of your screenshot of 01 Dec 2026, the other Salt Admin tables with invented codes and figures, the Counter with CS6-PER's live statement under a fixture key. Stage 2 (Fable's plan, a canvas and the code) waits for your go.</p>
 </header>
 <div class="amb-doc">
 <nav class="amb-contents" aria-label="Contents"><p class="amb-contents__title">Contents</p><ol class="amb-contents__list">
 <li><a class="amb-contents__link" href="#verdict">Verdict</a></li>
-<li><a class="amb-contents__link" href="#devices">Every device measured</a></li>
+<li><a class="amb-contents__link" href="#devices">Stock by book, every device</a></li>
 <li><a class="amb-contents__link" href="#cause">Why it is cut</a></li>
+<li><a class="amb-contents__link" href="#tables">Every other table, measured</a></li>
+<li><a class="amb-contents__link" href="#why2">Why the others go wrong</a></li>
 <li><a class="amb-contents__link" href="#fine">What is fine</a></li>
-<li><a class="amb-contents__link" href="#sweep">Where else to look</a></li>
 <li><a class="amb-contents__link" href="#next">Stage 2</a></li>
 </ol></nav>
 <div class="amb-doc__body">
 <div class="amb-tiles">
 <div class="amb-tile"><span class="amb-tile__label">Sizes measured</span><span class="amb-tile__figure"><span class="amb-unit">sizes</span> 9</span><span class="amb-tile__delta amb-muted">Phone to 1920px desktop, both orientations</span><span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Chromium probe, one run each</span></div>
-<div class="amb-tile"><span class="amb-tile__label">Sizes that cut the table</span><span class="amb-tile__figure"><span class="amb-unit">sizes</span> 5</span><span class="amb-tile__delta amb-neg">960, 1024, 1180, 1440 and 1920px</span><span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Columns past the pane's clipped edge</span></div>
-<div class="amb-tile"><span class="amb-tile__label">Worst cut</span><span class="amb-tile__figure"><span class="amb-unit">px</span> 341</span><span class="amb-tile__delta amb-neg">At 960px only Book and Light show whole</span><span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Table 621px in a 300px pane</span></div>
-<div class="amb-tile"><span class="amb-tile__label">Run over the card</span><span class="amb-tile__figure"><span class="amb-unit">px</span> 213</span><span class="amb-tile__delta amb-neg">1280 by 600, a short window</span><span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Table's right edge past the second pane's left</span></div>
+<div class="amb-tile"><span class="amb-tile__label">Tables measured</span><span class="amb-tile__figure"><span class="amb-unit">tables</span> 6</span><span class="amb-tile__delta amb-muted">Five on Salt Admin, one on the Counter; one more not drawn</span><span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Every table a place draws</span></div>
+<div class="amb-tile"><span class="amb-tile__label">Tables with a fault</span><span class="amb-tile__figure"><span class="amb-unit">tables</span> 3</span><span class="amb-tile__delta amb-neg">Stock by book, the associates, the Ledger check</span><span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Cut, run over, or words touching</span></div>
+<div class="amb-tile"><span class="amb-tile__label">Worst cut</span><span class="amb-tile__figure"><span class="amb-unit">px</span> 341</span><span class="amb-tile__delta amb-neg">Stock by book at 960px: Book and Light whole</span><span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Table 621px in its pane</span></div>
 </div>
 
 <section class="amb-sec" id="verdict"><h2 class="amb-section">Verdict</h2>
-<div class="amb-stack"><div class="amb-verdict"><span class="amb-chip amb-chip--neg">Bug</span><p class="amb-verdict__reading">Not every device has it. Every screen that shows Needs you as two panes cuts Stock by book; a phone and a portrait tablet show it whole.</p><p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Your laptop view reproduces exactly at 1440px: Book to Free whole, Of shelf cut, Cover and Next lot gone.</p></div>
-<div class="amb-prose"><p>Two smaller faults come with it on the wide screens:</p>
+<div class="amb-stack"><div class="amb-verdict"><span class="amb-chip amb-chip--neg">Bug</span><p class="amb-verdict__reading">Not every device has it. Every screen that shows Needs you as two panes cuts Stock by book; a phone and a portrait tablet show it whole. Three of the six tables need fixing, and the fix covers all three.</p><p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Your laptop view reproduces exactly at 1440px: Book to Free whole, Of shelf cut, Cover and Next lot gone.</p></div>
+<div class="amb-prose"><p>Stock by book has two smaller faults on the wide screens too:</p>
 <ul><li>The first three rows stand 105px tall with empty room, where 46px fits: the cut Next lot column still wraps "25 units · 05 Dec" onto four lines.</li>
-<li>At 960px the head wraps too: "Stock by book" on two lines beside "Units · measured 01 Dec" on two.</li></ul></div></div>
+<li>At 960px the head wraps: "Stock by book" on two lines beside "Units · measured 01 Dec" on two.</li></ul></div></div>
 </section>
 
-<section class="amb-sec" id="devices"><h2 class="amb-section">Every device measured <span class="amb-section__note">widths in px</span></h2>
+<section class="amb-sec" id="devices"><h2 class="amb-section">Stock by book, every device <span class="amb-section__note">widths in px</span></h2>
 <div class="amb-stack"><table class="amb-table amb-table--stack"><caption>Stock by book on Salt Admin's Needs you, by device</caption>
 <thead><tr><th scope="col">Device</th><th scope="col">Screen, px</th><th scope="col">Layout</th><th scope="col" class="is-num">Pane, px</th><th scope="col" class="is-num">Table, px</th><th scope="col">Columns you see</th></tr></thead><tbody>
-<tr><th scope="row">Phone</th><td data-label="Screen, px">390 by 844</td><td data-label="Layout">Labelled lines</td><td data-label="Pane, px" class="is-num">390</td><td data-label="Table, px" class="is-num">358</td><td data-label="Columns you see">All, as lines</td></tr>
-<tr><th scope="row">Phone, landscape</th><td data-label="Screen, px">844 by 390</td><td data-label="Layout">Eight columns, one pane</td><td data-label="Pane, px" class="is-num">844</td><td data-label="Table, px" class="is-num">812</td><td data-label="Columns you see">All eight</td></tr>
-<tr><th scope="row">Tablet, portrait</th><td data-label="Screen, px">768 by 1024</td><td data-label="Layout">Eight columns, one pane</td><td data-label="Pane, px" class="is-num">768</td><td data-label="Table, px" class="is-num">736</td><td data-label="Columns you see">All eight</td></tr>
-<tr><th scope="row">Narrowest two panes</th><td data-label="Screen, px">960 by 800</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">300</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">Book, Light; Shelf cut; five gone</span></td></tr>
-<tr><th scope="row">Small laptop</th><td data-label="Screen, px">1024 by 768</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">318</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">Book to Shelf; Agreed cut; four gone</span></td></tr>
-<tr><th scope="row">Tablet, landscape</th><td data-label="Screen, px">1180 by 820</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">366</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">Book to Shelf; Agreed cut; four gone</span></td></tr>
-<tr><th scope="row">Short window</th><td data-label="Screen, px">1280 by 600</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">400</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">All eight, run 213px over the card's column</span></td></tr>
-<tr><th scope="row">Laptop</th><td data-label="Screen, px">1440 by 900</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">458</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">Book to Free; Of shelf cut; two gone</span></td></tr>
-<tr><th scope="row">Desktop</th><td data-label="Screen, px">1920 by 1080</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">458</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">Book to Free; Of shelf cut; two gone</span></td></tr>
+<tr><th scope="row">Phone</th><td data-label="Screen, px">390 by 844</td><td data-label="Layout">Labelled lines</td><td data-label="Pane, px" class="is-num">358</td><td data-label="Table, px" class="is-num">358</td><td data-label="Columns you see">All, as lines</td></tr>
+<tr><th scope="row">Phone, landscape</th><td data-label="Screen, px">844 by 390</td><td data-label="Layout">Eight columns, one pane</td><td data-label="Pane, px" class="is-num">812</td><td data-label="Table, px" class="is-num">812</td><td data-label="Columns you see">All eight</td></tr>
+<tr><th scope="row">Tablet, portrait</th><td data-label="Screen, px">768 by 1024</td><td data-label="Layout">Eight columns, one pane</td><td data-label="Pane, px" class="is-num">736</td><td data-label="Table, px" class="is-num">736</td><td data-label="Columns you see">All eight</td></tr>
+<tr><th scope="row">Narrowest two panes</th><td data-label="Screen, px">960 by 800</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">264</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">Book, Light; Shelf cut; five gone</span></td></tr>
+<tr><th scope="row">Small laptop</th><td data-label="Screen, px">1024 by 768</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">282</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">Book to Shelf; Agreed cut; four gone</span></td></tr>
+<tr><th scope="row">Tablet, landscape</th><td data-label="Screen, px">1180 by 820</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">330</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">Book to Shelf; Agreed cut; four gone</span></td></tr>
+<tr><th scope="row">Short window</th><td data-label="Screen, px">1280 by 600</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">368</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">All eight, run over the card's column</span></td></tr>
+<tr><th scope="row">Laptop</th><td data-label="Screen, px">1440 by 900</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">422</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">Book to Free; Of shelf cut; two gone</span></td></tr>
+<tr><th scope="row">Desktop</th><td data-label="Screen, px">1920 by 1080</td><td data-label="Layout">Eight columns, two panes</td><td data-label="Pane, px" class="is-num">422</td><td data-label="Table, px" class="is-num">621</td><td data-label="Columns you see"><span class="amb-neg">Book to Free; Of shelf cut; two gone</span></td></tr>
 </tbody></table>
-<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Pane is the queue's pane, which holds the table; table is its full width at its own size. No size scrolls the page sideways, so nothing tells you a column is missing.</p></div>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Pane is the content width of the queue's pane, which holds the table; table is its full width at its own size. No size scrolls the page sideways, so nothing tells you a column is missing.</p></div>
 </section>
 
 <section class="amb-sec" id="cause"><h2 class="amb-section">Why it is cut</h2>
 <div class="amb-stack"><div class="amb-prose">
 <p>The table turns from labelled lines into eight columns by the width of the <strong>whole screen</strong> (Ambient's stack table, at 720px of the shell), not by the width of the pane it stands in.</p>
-<ul><li>From 960px Needs you stands as two panes, the queue and the open card. The queue's pane is held to 300 to 458px, while the eight columns need 621px.</li>
+<ul><li>From 960px Needs you stands as two panes, the queue and the open card. The queue's pane gives the table 264 to 422px, while the eight columns need 621px.</li>
 <li>Ambient's panes scroll up and down on their own and clip sideways (<code>overflow-x: hidden</code> on a pane), so the columns past the pane's edge are cut with no scroll bar and no sign.</li>
 <li>On a screen under 640px tall the panes do not scroll on their own and nothing clips, so the same table runs over into the card's column.</li>
 <li>Between 720 and 959px there is one pane the width of the screen, so the eight columns fit; that is why the tablet in portrait and a phone on its side are fine.</li></ul>
@@ -57,23 +58,41 @@
 <p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Read from <code>design/ambient/ambient.css</code> (the stack table and the panes) and <code>stmt/owner.js</code> <code>drawStockBooks</code>, and measured: the pane's <code>overflow-x</code> is hidden at every size that cuts and visible at 1280 by 600.</p></div>
 </section>
 
-<section class="amb-sec" id="fine"><h2 class="amb-section">What is fine</h2>
-<div class="amb-stack"><div class="amb-prose"><ul>
-<li><strong>Phone, 390px.</strong> One book a block of labelled lines, nothing past the edge. One small flaw: the Of shelf label sits a line under its meter.</li>
-<li><strong>Phone on its side, 844px, and tablet in portrait, 768px.</strong> All eight columns in one line a book, 46px a row.</li>
-</ul></div>
-<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Same probe; the label offset read from the phone's shot.</p></div>
+<section class="amb-sec" id="tables"><h2 class="amb-section">Every other table, measured <span class="amb-section__note">at the same nine sizes</span></h2>
+<div class="amb-stack"><table class="amb-table amb-table--stack"><caption>Each table on Salt Admin and the Counter</caption>
+<thead><tr><th scope="col">Table</th><th scope="col">Where</th><th scope="col" class="is-num">Columns</th><th scope="col">What we measured</th></tr></thead><tbody>
+<tr><th scope="row">Ledger check, three tables</th><td data-label="Where">Salt Admin, Orders, Ledger check</td><td data-label="Columns" class="is-num">9</td><td data-label="What we measured"><span class="amb-neg">Never cut, but Owed and Handed over touch at every width from 768px, the head and every row: "OWEDHANDED OVER", "RM 1,162.502.5 of 12.5".</span></td></tr>
+<tr><th scope="row">Associates report card</th><td data-label="Where">Salt Admin, Customers, Associates</td><td data-label="Columns" class="is-num">9</td><td data-label="What we measured"><span class="amb-neg">At 960px the Reward column is cut 51px at the screen's edge; at 1024px it runs 7px past its column. From 768 to 1280px Sold, Introduced, Resales, Referred and Share run together (0 to 2px), and two wrapped figures touch: "12,450.509,800.00".</span></td></tr>
+<tr><th scope="row">Their %</th><td data-label="Where">Salt Admin, an account</td><td data-label="Columns" class="is-num">4</td><td data-label="What we measured">Fine at every size; the least room between two columns 18px, at 960px.</td></tr>
+<tr><th scope="row">Now and After</th><td data-label="Where">Salt Admin, Approve's cards</td><td data-label="Columns" class="is-num">3</td><td data-label="What we measured">Fine at every size.</td></tr>
+<tr><th scope="row">Orders by month</th><td data-label="Where">Salt Counter, Home</td><td data-label="Columns" class="is-num">2</td><td data-label="What we measured">Fine at every size.</td></tr>
+<tr><th scope="row">Reward lines</th><td data-label="Where">Salt Counter, an associate's card</td><td data-label="Columns" class="is-num">4</td><td data-label="What we measured">Not measured: the renderer cannot seal an associate's card. Stage 2 draws it with a fixture card.</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Salt Admin with invented codes and figures as wide as the live ones (RM 12,450.50, 12.5 units); the Counter with CS6-PER's live statement, where the statement itself is drawn as rows, not a table.</p></div>
 </section>
 
-<section class="amb-sec" id="sweep"><h2 class="amb-section">Where else to look</h2>
-<div class="amb-stack"><div class="amb-prose"><p>Four other tables on Salt Admin switch to columns the same way and may stand in a pane: the Ledger check, the associates, Their % and Approve's table of what is in force. Stage 2 measures each before the fix is drawn, so one fix covers the class.</p></div>
-<p class="amb-basis"><span class="amb-claim amb-claim--unverified">Unverified</span> Found by reading <code>stmt/owner.js</code>; not yet measured.</p></div>
+<section class="amb-sec" id="why2"><h2 class="amb-section">Why the others go wrong</h2>
+<div class="amb-stack"><div class="amb-prose"><ul>
+<li><strong>Words touching.</strong> The Ambient Salt carries, 0.7.46, gives a figure column no room on its right and the column after it none on its left, so a figure meets the words that follow. Ambient fixed this in every table as G22, in 0.7.42, which is now on Ambient's main; Salt took 0.7.45 and 0.7.46 on 01 Dec 2026 and skipped 0.7.42.</li>
+<li><strong>The associates cut at 960px.</strong> The same rule as Stock by book: nine columns by the screen's width, in a column of 680px, while the reward meter alone keeps 12rem; the screen clips what is past its edge.</li>
+</ul></div>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> <code>.amb-table .is-num { padding-right: 0 }</code> with no left room on the next cell, read in the carried <code>design/ambient/ambient.css</code>; G22 on Ambient's main read from its git log.</p>
+<p class="amb-basis"><span class="amb-claim amb-claim--assumption">Assumption</span> Carrying G22 closes the Ledger's and the associates' touching words: Stage 2 measures it.</p></div>
+</section>
+
+<section class="amb-sec" id="fine"><h2 class="amb-section">What is fine</h2>
+<div class="amb-stack"><div class="amb-prose"><ul>
+<li><strong>Every table on a phone, 390px.</strong> Each row a block of labelled lines, nothing past the edge. One small flaw on Stock by book: the Of shelf label sits a line under its meter.</li>
+<li><strong>Stock by book on a phone on its side, 844px, and a tablet in portrait, 768px.</strong> All eight columns in one line a book, 46px a row.</li>
+<li><strong>Their %, Approve's Now and After, and the Counter's Orders by month</strong> at all nine sizes.</li>
+</ul></div>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Same probes; the label offset read from the phone's shot.</p></div>
 </section>
 
 <section class="amb-sec" id="next"><h2 class="amb-section">Stage 2, on your go</h2>
 <div class="amb-stack"><div class="amb-prose"><ol>
-<li>Fable plans the fix from these measures.</li>
-<li>A canvas of Stock by book after the fix at 390, 768, 1180, 1440 and 1920px, and the code change beside it.</li>
+<li>Fable plans one fix for the three tables from these measures: a table that lays out by the room it has, and Ambient's G22 carried into Salt.</li>
+<li>A canvas of Stock by book, the associates and the Ledger check after the fix at 390, 768, 1180, 1440 and 1920px, and the code change beside it; the Counter's reward lines measured with a fixture card.</li>
 <li>Stage 3, on your go: build, check on every width, commit, push and deploy; Fable reviews the work.</li>
 </ol></div></div>
 </section>
