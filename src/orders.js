@@ -2694,7 +2694,12 @@ export async function tieOut(env, mirror, now = new Date(), opts = {}) {
    own code), never from the Accept draft; only while the tie-out it came from is clean; never onto a cancelled row; and only once the order's own pending row
    has landed on the book, the draft booked, so a row that differs from his yes is never named. An order whose rid names a cancelled row moves to the live row
    only by a mark naming both (ridWas). Orders sharing one row each take its one rid (his answer F). At most STAMP_MAX a pass; the backfill
-   (tools/orders-rid.mjs) is the road for the rest. */
+   (tools/orders-rid.mjs) is the road for the rest.
+   30 Nov 2026 (item 3B's gate never came due): AN ORDER WHOSE ACCEPT HE REJECTED AND BOOKED BY HAND TAKES ITS ROW'S RID TOO. Two orders of 30 Sep 2026 share the
+   row he booked at the Desk (s219) after rejecting each one's own Accept; `approved and landed` could never be true of them, so every pass read them by key, the
+   backfill would have passed over them as well, and the gate's healthy run began again each time. A rejected draft is no row to come, so the row the clean
+   tie-out resolved is the order's: stamped once nothing of the order's is on its way (orderInFlight: a second Accept, a move, a yes of his waiting). A draft
+   still pending, or approved and not yet on the book, is stamped only when it lands, as before. */
 export const STAMP_RID_RE = /^[a-z][0-9]{1,6}$/;
 const STAMP_MAX = 40;
 async function stampable(env, cands, bound, max = STAMP_MAX) {
@@ -2703,7 +2708,10 @@ async function stampable(env, cands, bound, max = STAMP_MAX) {
     if (out.length >= max) break;
     if (!o.u || !o.id || o.test || !ROWED_ON_SITE.includes(o.status)) continue;
     const ack = await ackFate(env, o, bound);
-    if (!ack || !ack.landed || ack.status !== "approved") continue;
+    if (!ack) continue;
+    const own = !!ack.landed && ack.status === "approved";
+    const hand = !own && ack.status === "rejected" && !(await orderInFlight(env, o, bound));
+    if (!own && !hand) continue;
     out.push(Object.assign({ u: o.u, id: o.id, rid }, o.rid ? { ridWas: o.rid } : {}));
   }
   return out;

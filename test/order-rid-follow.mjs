@@ -239,4 +239,31 @@ export async function run({ ok }) {
     await tieOut(E9.env, book([row({ rid: "s395" })]), NOW);
     ok(afterDry === "waiting" && status() === "void", "L8: a dry backfill writes nothing, where the minute's check lets the stale yes go: " + J([afterDry, status()]));
   }
+  /* R11 (30 Nov 2026): the s219 pair. Each order's own Accept was rejected and the one row booked by hand at the Desk, so `approved and landed` is never true of them */
+  {
+    const ACK_A = "2026-11-18T14:00:00.568Z", ACK_B = "2026-11-18T13:16:30.757Z", no = { status: "rejected", committed: null };
+    const W = world(); W.draft(ACK_A, A, no); W.draft(ACK_B, B, no);
+    const summed = row({ rid: "s219", qty: 2, total: 16, cash: 16, deliveredQty: 2, road: "desk" });
+    const one = (over) => order(Object.assign({ qty: 1, total: 8, paid: 8, moved: 1, ledgerKey: key(16), queued: { ack: ACK_A, paid: 8, moved: 1 } }, over));
+    const pair = () => [one(), one({ id: B, queued: { ack: ACK_B, paid: 8, moved: 1 } })];
+    const E = envOf(W, pair()), t = await tieOut(E.env, book([summed]), NOW);
+    ok(t.ok && t.clean && J(t.stamp) === J([{ u: "u1", id: A, rid: "s219" }, { u: "u1", id: B, rid: "s219" }]),
+      "R11: two orders whose own Accept he rejected, tied out with the one row he booked by hand, are each offered its rid: " + J([t.clean, t.stamp]));
+    const dry = await deskRidStamp(E.env, {}, book([summed]), NOW);
+    ok(dry.ok && dry.dry && (dry.stamp || []).length === 2 && E.orders.every((o) => !o.rid), "R11: and the dry backfill lists both, changing nothing: " + J(dry.stamp));
+    const k1 = await O.tieOutKept(E.env, book([summed]), NOW), k2 = await O.tieOutKept(E.env, book([summed]), NOW), rec = JSON.parse(E.env.SALT_QUEUE.m.get(O.RIDGATE_KEY));
+    ok(k1.st && k1.st.stamped === 2 && E.orders.every((o) => o.rid === "s219") && k2.tie.ridFallback.count === 0 && k2.st === null,
+      "R11: the minute's check stamps both, and the next pass reads each by its rid: " + J([k1.st, E.orders.map((o) => o.rid), k2.tie.ridFallback]));
+    ok(rec.count === 0 && rec.repeat === 0 && !rec.why, "R11: so the gate's healthy run is no longer begun again by them: " + J(rec));
+    /* a second Accept of the order's on its way: the rejected draft is not the last word, so nothing is stamped until it lands */
+    const W2 = world(); W2.draft(ACK_A, A, no); W2.draft("2026-11-19T01:00:00.000Z", A, { status: "pending", committed: null });
+    const E2 = envOf(W2, [order()]), t2 = await tieOut(E2.env, book([row({ rid: "s395" })]), NOW);
+    const W3 = world(); W3.draft(ACK_A, A, no);
+    const E3 = envOf(W3, [order()]), t3 = await tieOut(E3.env, book([row({ rid: "s395" })]), NOW);
+    ok(t2.clean && J(t2.stamp) === "[]" && J(t3.stamp) === J([{ u: "u1", id: A, rid: "s395" }]), "R11: never while a draft of the order's is on its way, and at once when none is: " + J([t2.stamp, t3.stamp]));
+    /* an Accept still waiting under Approve is not a rejected one */
+    const W4 = world(); W4.draft(ACK_A, A, { status: "pending", committed: null });
+    const E4 = envOf(W4, [order()]), t4 = await tieOut(E4.env, book([row({ rid: "s395" })]), NOW);
+    ok(t4.ok && !(t4.stamp || []).length, "R11: an Accept still waiting under Approve is never read as a rejected one: " + J(t4.stamp));
+  }
 }

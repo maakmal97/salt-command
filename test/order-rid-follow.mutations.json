@@ -92,8 +92,26 @@
 {
 "name": "R7: the stamp does not wait for the Accept row to land",
 "file": "src/orders.js",
-"find": "    if (!ack || !ack.landed || ack.status !== \"approved\") continue;",
-"replace": "    if (!ack) continue;"
+"find": "    const own = !!ack.landed && ack.status === \"approved\";",
+"replace": "    const own = true;"
+},
+{
+"name": "R11: an order whose Accept he rejected is never stamped, as before 30 Nov 2026",
+"file": "src/orders.js",
+"find": "    const hand = !own && ack.status === \"rejected\" && !(await orderInFlight(env, o, bound));",
+"replace": "    const hand = false;"
+},
+{
+"name": "R11: a rejected Accept is stamped while a draft of the order's is on its way",
+"file": "src/orders.js",
+"find": "    const hand = !own && ack.status === \"rejected\" && !(await orderInFlight(env, o, bound));",
+"replace": "    const hand = !own && ack.status === \"rejected\";"
+},
+{
+"name": "R11: an Accept still waiting under Approve is read as a rejected one",
+"file": "src/orders.js",
+"find": "    const hand = !own && ack.status === \"rejected\" && !(await orderInFlight(env, o, bound));",
+"replace": "    const hand = !own && ack.status !== \"approved\";"
 },
 {
 "name": "R7: the stamp is taken while the check has a fault",
