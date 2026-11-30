@@ -8692,7 +8692,10 @@ export const OWNER_JS = `
       cell('Cover','is-num',r.cover); cell('Next lot',null,r.lot);
       bd.appendChild(tr);
     });
-    tb.appendChild(bd); s.appendChild(tb);
+    /* 01 Dec 2026 (Ambient 0.7.47, a room): the table lays out by the room it stands in, the queue's pane from 960px, not the screen; so it is
+       labelled lines there as on a phone, never columns cut at the pane's edge */
+    var room=el('div','amb-room'); room.appendChild(tb);
+    tb.appendChild(bd); s.appendChild(room);
   }
   /* a kind chosen from its tab (22 Oct 2026: Jump to is gone, every kind is in view) */
   function nPick(k){ nKind=k; kindMark(); drawNeeds(); }
@@ -8824,7 +8827,9 @@ export const OWNER_JS = `
       });
       body.appendChild(tr);
     });
-    return table;
+    /* 01 Dec 2026 (Ambient 0.7.47): a late room, since nine columns with the reward's meter need more than 720px: lines below about 816px of room */
+    var room=el('div','amb-room amb-room--late'); room.appendChild(table);
+    return room;
   }
   function drawCards(){
     var wrap=document.getElementById('clist'); if(!wrap) return;

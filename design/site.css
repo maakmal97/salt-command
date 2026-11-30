@@ -58,8 +58,6 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 .apdet[hidden] { display: none; }
 .aprefused > span > span { display: block; }
 .apbar__acts { display: flex; gap: var(--amb-space-2); flex: none; }
-/* Stock by book: the wide table's columns keep a gap */
-@media (min-width: 720px) { .nstock .amb-table th, .nstock .amb-table td { padding-inline: var(--amb-space-3); } }
 
 /* ---- Admin: Fable's review of 17 Nov 2026 ---- */
 /* the page's old status line is empty at rest; Ambient's panes take the screen to its foot only when nothing visible stands after the split (item 2) */
@@ -220,7 +218,6 @@ fieldset.amb-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .apct__step .amb-input { text-align: center; font-variant-numeric: normal; }
 /* the associates' table: the reward's meter over its words */
 .ameter { display: grid; gap: var(--amb-space-1); min-width: 12rem; }
-.atable td:last-child, .atable th:last-child { padding-inline-start: var(--amb-space-5); }
 .atable tr.off { opacity: .6; }
 .aprodhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2) var(--amb-space-3); }
 /* the links' and the associates' lists stand in their place's stack, the way the accounts' do */
