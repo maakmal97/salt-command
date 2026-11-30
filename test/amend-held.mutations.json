@@ -13,5 +13,7 @@
  {"name":"H1: a book with no readable bound holds every committed draft","file":"engine/stages.mjs","find":"  if (!Number.isFinite(at)) return true;","replace":"  if (!Number.isFinite(at)) return false;"},
  {"name":"H2b: an open amendment never asks the order to have followed its row","file":"engine/stages.mjs","find":"  if (earlier.some((x) => openOnly(x, book))) {","replace":"  if (false) {"},
  {"name":"H2b: a trip row's delivery is compared","file":"engine/stages.mjs","find":"(!own.trip && Math.abs((+own.delivery || 0) - was.delivery) > 0.004)","replace":"(Math.abs((+own.delivery || 0) - was.delivery) > 0.004)"},
- {"name":"H2b: the trip skip skips the size too","file":"engine/stages.mjs","find":"if (!own || Math.abs(+own.qty - was.qty) > 0.0004 || ","replace":"if (!own || "}
+ {"name":"H2b: the trip skip skips the size too","file":"engine/stages.mjs","find":"if (!own || Math.abs(+own.qty - was.qty) > 0.0004 || ","replace":"if (!own || "},
+ {"name":"H2b: the row's goods are not compared","file":"engine/stages.mjs","find":" || Math.abs(+own.total - was.total) > 0.004 || (!own.trip","replace":" || (!own.trip"},
+ {"name":"H2b: a non-trip row's delivery is not compared","file":"engine/stages.mjs","find":"(!own.trip && Math.abs((+own.delivery || 0) - was.delivery) > 0.004)","replace":"(false)"}
 ]

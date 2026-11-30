@@ -69,10 +69,12 @@ export async function run({ ok }) {
   const s = {
     stale: restateTap(was150, AT, { delivery: 20 }, ctx([appr()], book([D1ID]))),
     trip: restateTap(order({ ledgerKey: POSITION_ENGINE.ovKey(tripRow) }), AT, { delivery: 20 }, ctx([appr()], tripBook)),
+    goodsApart: restateTap(order({ total: 60, paid: 75, queued: { ack: OTHER, paid: 75, moved: 2 } }), AT, { delivery: 20 }, ctx([appr()], book([D1ID]))),
+    deliveryApart: restateTap(order({ delivery: 10, paid: 60, queued: { ack: OTHER, paid: 60, moved: 2 } }), AT, { delivery: 20 }, ctx([appr()], book([D1ID]))),
     tripApart: restateTap(order({ ledgerKey: POSITION_ENGINE.ovKey(tripRow), qty: 3 }), AT, { delivery: 20 }, ctx([appr()], tripBook))
   };
-  ok(HOLDS.test(s.stale.error || "") && !s.trip.error && s.trip.entry && HOLDS.test(s.tripApart.error || ""),
-    "H2b: a change waits while the order has not followed the row an open amendment moved, and a trip row's own delivery is not compared: "
+  ok(HOLDS.test(s.stale.error || "") && HOLDS.test(s.goodsApart.error || "") && HOLDS.test(s.deliveryApart.error || "") && !s.trip.error && s.trip.entry && HOLDS.test(s.tripApart.error || ""),
+    "H2b: a change waits while the order has not followed the row an open amendment moved, or its row's goods or delivery are apart from it, and a trip row's own delivery is not compared: "
     + J(Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.error || (v.entry && v.entry.payload.fields)]))));
 
   /* H3 */
