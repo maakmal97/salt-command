@@ -1,0 +1,530 @@
+<div class="amb-shell" data-mood="lagoon"><main class="amb-screen"><div class="amb-deck">
+
+<section class="amb-slide amb-slide--cover"><div class="amb-slide__face amb-mesh">
+<span class="amb-chip amb-chip--glass">Deck, 30 Nov 2026</span>
+<h1 class="amb-hero__title">A tap on the Desk takes 0.7 to 3.3 s on a phone, and eleven steps aim a repeat tap at 0.1 s and a first tap at 0.5 s</h1>
+<p class="amb-hero__sub">Measured on v1576 (build 2d9506ea), live and in a lab Chromium. The lag is real and it has grown since the baseline of 19 Oct 2026.</p>
+<p class="amb-hero__time">Salt Command. For Afif, 30 Nov 2026.</p>
+</div></section>
+
+<section class="amb-slide amb-slide--break"><div class="amb-slide__face">
+<p class="amb-slide__kicker">Part 1 of 3</p>
+<h2 class="amb-slide__title">What was found, and why</h2>
+<p class="amb-hero__sub">What was measured on a phone and a laptop, where the time goes, and the figures the build must reach.</p>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">What was measured</p><h2 class="amb-slide__title">The Desk is slower on a phone than at the 19 Oct 2026 baseline</h2></header>
+<div class="amb-slide__body">
+<div class="amb-tiles">
+<div class="amb-tile"><span class="amb-tile__label">Worst tap, Pricing first tap</span><span class="amb-tile__figure"><span class="amb-unit">ms</span> 3,279</span><span class="amb-tile__delta amb-neg">worst was 956 ms, Record, 19 Oct 2026</span><span class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> One run, phone profile, 30 Nov 2026.</span></div>
+<div class="amb-tile"><span class="amb-tile__label">Ready to use, phone</span><span class="amb-tile__figure"><span class="amb-unit">ms</span> 5,702</span><span class="amb-tile__delta amb-neg">from 4,031 ms on 19 Oct 2026</span><span class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> One run, phone profile, 30 Nov 2026.</span></div>
+<div class="amb-tile"><span class="amb-tile__label">Longest single block at open, phone</span><span class="amb-tile__figure"><span class="amb-unit">ms</span> 4,265</span><span class="amb-tile__delta amb-neg">from 1,618 ms on 19 Oct 2026</span><span class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> One run, phone profile, 30 Nov 2026.</span></div>
+<div class="amb-tile"><span class="amb-tile__label">Built page size</span><span class="amb-tile__figure"><span class="amb-unit">KB</span> 2,864</span><span class="amb-tile__delta amb-neg">31% more than 2,185 KB</span><span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> <code>public/desk.html</code>, 2,863,829 bytes on disk, 30 Nov 2026. Wire size not measured.</span></div>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">What was measured</p><h2 class="amb-slide__title">Money, Network and Record cost nearly as much on a repeat tap</h2></header>
+<div class="amb-slide__body">
+<figure class="amb-chart"><figcaption class="amb-chart__title">One tap on the rail to the next painted frame, phone profile, ms<span class="amb-chart__note">Today, Money, Stock, Pricing, Network, Record; first tap against tapped again; 390 px, processor slowed four times</span></figcaption>
+<div class="amb-chart__plot"><ol class="amb-chart__scale" aria-hidden="true"><li>3,600</li><li>2,700</li><li>1,800</li><li>900</li><li>0</li></ol>
+<svg class="amb-chart__marks" viewBox="0 0 6 3600" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(0 3600) scale(1 -1)"><rect class="amb-series-1" x="0.14" y="0" width="0.34" height="916"/><rect class="amb-series-2" x="0.52" y="0" width="0.34" height="257"/><rect class="amb-series-1" x="1.14" y="0" width="0.34" height="1182"/><rect class="amb-series-2" x="1.52" y="0" width="0.34" height="1075"/><rect class="amb-series-1" x="2.14" y="0" width="0.34" height="681"/><rect class="amb-series-2" x="2.52" y="0" width="0.34" height="236"/><rect class="amb-series-1" x="3.14" y="0" width="0.34" height="3279"/><rect class="amb-series-2" x="3.52" y="0" width="0.34" height="1527"/><rect class="amb-series-1" x="4.14" y="0" width="0.34" height="1756"/><rect class="amb-series-2" x="4.52" y="0" width="0.34" height="1754"/><rect class="amb-series-1" x="5.14" y="0" width="0.34" height="1868"/><rect class="amb-series-2" x="5.52" y="0" width="0.34" height="1579"/></g></svg>
+<ol class="amb-chart__axis" aria-hidden="true"><li>Tod</li><li>Mny</li><li>Stk</li><li>Prc</li><li>Net</li><li>Rec</li></ol></div>
+<ul class="amb-legend"><li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">First tap, ms</span></li><li><span class="amb-legend__key amb-series-2"></span><span class="amb-legend__name">Tapped again, ms</span></li></ul>
+<details class="amb-chart__figures"><summary>The figures</summary><table class="amb-table"><thead><tr><th scope="col">Place</th><th scope="col" class="is-num">First tap, ms</th><th scope="col" class="is-num">Tapped again, ms</th></tr></thead><tbody>
+<tr><th scope="row">Today</th><td class="is-num" data-label="First tap, ms">916</td><td class="is-num" data-label="Tapped again, ms">257</td></tr>
+<tr><th scope="row">Money</th><td class="is-num" data-label="First tap, ms">1,182</td><td class="is-num" data-label="Tapped again, ms">1,075</td></tr>
+<tr><th scope="row">Stock</th><td class="is-num" data-label="First tap, ms">681</td><td class="is-num" data-label="Tapped again, ms">236</td></tr>
+<tr><th scope="row">Pricing</th><td class="is-num" data-label="First tap, ms">3,279</td><td class="is-num" data-label="Tapped again, ms">1,527</td></tr>
+<tr><th scope="row">Network</th><td class="is-num" data-label="First tap, ms">1,756</td><td class="is-num" data-label="Tapped again, ms">1,754</td></tr>
+<tr><th scope="row">Record</th><td class="is-num" data-label="First tap, ms">1,868</td><td class="is-num" data-label="Tapped again, ms">1,579</td></tr>
+</tbody></table></details>
+<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> One run each, on a laptop also running other jobs, so read the phone figures as within about a third. Headless Chromium at 390 px, processor slowed four times, on <code>public/desk.html</code> served from the laptop with no network behind it.</p></figure>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">What was measured</p><h2 class="amb-slide__title">A laptop answers a tap in 60 to 430 ms, a phone does not</h2></header>
+<div class="amb-slide__body">
+<div class="amb-stack">
+<table class="amb-table amb-table--figures amb-table--stack"><caption>One tap on the rail to the next painted frame, ms</caption>
+<thead><tr><th scope="col">Place</th><th scope="col">Phone, 19 Oct, ms</th><th scope="col" class="is-num">Laptop lab, worst, ms</th><th scope="col" class="is-num">Laptop live, ms</th></tr></thead><tbody>
+<tr><th scope="row">Today</th><td data-label="Phone, 19 Oct, ms">737</td><td class="is-num" data-label="Laptop lab, worst, ms">69</td><td class="is-num" data-label="Laptop live, ms">54</td></tr>
+<tr><th scope="row">Money</th><td data-label="Phone, 19 Oct, ms">not listed</td><td class="is-num" data-label="Laptop lab, worst, ms">90</td><td class="is-num" data-label="Laptop live, ms">39</td></tr>
+<tr><th scope="row">Stock</th><td data-label="Phone, 19 Oct, ms">not listed</td><td class="is-num" data-label="Laptop lab, worst, ms">78</td><td class="is-num" data-label="Laptop live, ms">52</td></tr>
+<tr><th scope="row">Pricing</th><td data-label="Phone, 19 Oct, ms">807</td><td class="is-num" data-label="Laptop lab, worst, ms">431</td><td class="is-num" data-label="Laptop live, ms">150</td></tr>
+<tr><th scope="row">Network</th><td data-label="Phone, 19 Oct, ms">816</td><td class="is-num" data-label="Laptop lab, worst, ms">232</td><td class="is-num" data-label="Laptop live, ms">87</td></tr>
+<tr><th scope="row">Record</th><td data-label="Phone, 19 Oct, ms">956</td><td class="is-num" data-label="Laptop lab, worst, ms">114</td><td class="is-num" data-label="Laptop live, ms">80</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> One run each. "Laptop live" is the click's own work on the live Desk, without the paint. The 19 Oct column is <code>docs/perf-baseline.html</code>, medians of three; its rail had other places, so two rows have no figure.</p>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">What was measured</p><h2 class="amb-slide__title">Opening takes 5,702 ms on a phone and the longest block 4,265 ms</h2></header>
+<div class="amb-slide__body">
+<div class="amb-stack">
+<table class="amb-table amb-table--figures amb-table--stack"><caption>Opening the Desk, ms</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col" class="is-num">Phone, 19 Oct, ms</th><th scope="col" class="is-num">Phone, 30 Nov, ms</th><th scope="col">Laptop, 19 Oct, ms</th><th scope="col" class="is-num">Laptop, 30 Nov, ms</th></tr></thead><tbody>
+<tr><th scope="row">Ready to use</th><td class="is-num" data-label="Phone, 19 Oct, ms">4,031</td><td class="is-num" data-label="Phone, 30 Nov, ms">5,702</td><td data-label="Laptop, 19 Oct, ms">952</td><td class="is-num" data-label="Laptop, 30 Nov, ms">940</td></tr>
+<tr><th scope="row">Main thread blocked</th><td class="is-num" data-label="Phone, 19 Oct, ms">2,806</td><td class="is-num" data-label="Phone, 30 Nov, ms">4,631</td><td data-label="Laptop, 19 Oct, ms">372</td><td class="is-num" data-label="Laptop, 30 Nov, ms">667</td></tr>
+<tr><th scope="row">Longest single block</th><td class="is-num" data-label="Phone, 19 Oct, ms">1,618</td><td class="is-num" data-label="Phone, 30 Nov, ms">4,265</td><td data-label="Laptop, 19 Oct, ms">not listed</td><td class="is-num" data-label="Laptop, 30 Nov, ms">715</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Same method and caution as the tap figures. Live, from this laptop: the first byte of <code>/desk</code> in 145 to 153 ms, first paint at 412 ms. The built page, <code>public/desk.html</code>, is 2,863,829 bytes on disk; wire size not measured.</p>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">What was measured</p><h2 class="amb-slide__title">The Desk rebuilds a place at every tap and does nothing while idle</h2></header>
+<div class="amb-slide__body">
+<div class="amb-prose">
+<ul>
+<li><strong>The Desk rebuilds a place every time it is tapped</strong>, even when nothing changed: Money, Network and Record cost as much on the second tap as on the first.</li>
+<li><strong>Nothing runs while it is left alone.</strong> Twelve idle seconds had no long task, so the lag is all at open and at a tap.</li>
+<li><strong>174 surfaces carry a live blur</strong> (<code>backdrop-filter</code>) and 524 table cells are sticky. A headless browser cannot say what that costs a phone's graphics chip; step S9 measures it on yours.</li>
+</ul>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">What was measured</p><h2 class="amb-slide__title">Two sightings stay unproven, so the plan does not lean on them</h2></header>
+<div class="amb-slide__body">
+<div class="amb-notice amb-notice--warn"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">The first open in the app's browser answered 404</span>The body was <code>{"ok":false,"error":"the desk is not built"}</code>, and the next open was fine. Seen once, not reproduced, cause unverified: step S8. Unverified.</span></div>
+<div class="amb-notice amb-notice--warn"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">A block of 12 s, then 21 s, is not used anywhere</span>The live Desk in the app's browser pane showed it straight after open. The pane was hidden and a hidden page is paused by the app, so the figure is not trusted. Step S0 puts a small timer in the page so the true figure can be read on your own phone. Unverified.</span></div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">Where the time goes</p><h2 class="amb-slide__title">Re-walking the whole book costs 305 ms of the open's 672 ms</h2></header>
+<div class="amb-slide__body">
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>The open's 672 ms of script on the laptop, by what it was doing, ms</caption>
+<thead><tr><th scope="col">Work</th><th scope="col" class="is-num">Time, ms</th><th scope="col">Where</th><th scope="col">Why it is waste</th></tr></thead><tbody>
+<tr><th scope="row">Re-walk the whole book</th><td class="is-num" data-label="Time, ms">305</td><td data-label="Where"><span><code>recompute</code>, then <code>buildPriceTiers</code>, <code>cappedBoard</code>, <code>floorTotal</code>, <code>pxPolicy</code>, the snapshot engine's <code>policy</code>, <code>marketOf</code>, <code>marketWalk</code> (269 of the 305)</span></td><td data-label="Why it is waste">Run afresh on every render. The book has not changed between two taps.</td></tr>
+<tr><th scope="row">Today's actions</th><td class="is-num" data-label="Time, ms">113</td><td data-label="Where"><span><code>tabToday</code>, <code>allActions</code>, <code>actions</code>, <code>forecast</code>, <code>coverStats</code>, <code>reorderFor</code></span></td><td data-label="Why it is waste">Each of five books works its forecast and cover out again.</td></tr>
+<tr><th scope="row">Reading the layout back</th><td class="is-num" data-label="Time, ms">120</td><td data-label="Where"><span><code>framed</code>, in the scroll and resize block near the script's foot</span></td><td data-label="Why it is waste">Forces the browser to lay the page out in the middle of script.</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Chromium's sampling profiler, one open at 1440 px, 30 Nov 2026 (<code>desk-profile.mjs</code>); line numbers are <code>public/desk.html</code>'s.</p>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">Where the time goes</p><h2 class="amb-slide__title">Thrown-away dates cost 170 ms and the chart's 72 ms is left alone</h2></header>
+<div class="amb-slide__body">
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>The open's script on the laptop, the rest of the profile, ms</caption>
+<thead><tr><th scope="col">Work</th><th scope="col" class="is-num">Time, ms</th><th scope="col">Where</th><th scope="col">Why it is waste</th></tr></thead><tbody>
+<tr><th scope="row">Dates made and thrown away</th><td class="is-num" data-label="Time, ms">170</td><td data-label="Where"><span><code>isoOf</code>, <code>dayAt</code>, <code>addDays</code>, <code>movedIn</code> in the snapshot engine (inside the 305 ms of the book walk)</span></td><td data-label="Why it is waste"><span>A <code>Date</code> object per row per day of the walk.</span></td></tr>
+<tr><th scope="row">The chart</th><td class="is-num" data-label="Time, ms">72</td><td data-label="Where"><code>assets/chart.umd.js</code></td><td data-label="Why it is waste">None. Left alone.</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> The same profile, 30 Nov 2026; line numbers are <code>public/desk.html</code>'s.</p>
+</div>
+<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">The rows overlap and do not add to 672</span>Taps were timed but not profiled: step S0 profiles them before anything is changed.</span></div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">Where the time goes</p><h2 class="amb-slide__title">A render is repeated at open and a cold recompute costs 400 to 432 ms</h2></header>
+<div class="amb-slide__body">
+<div class="amb-prose">
+<p>Read from the code, each to be confirmed by S0's profile before its step is built.</p>
+<ul>
+<li><strong>A render is thrown away and done again several times at open</strong>: the first render, then one when the vault answers, one when the served Book arrives, and one more when an expected or a hushed value changed. On the live Desk one such render made 22 calls to <code>recompute</code> and 3,239 to <code>renderMemo</code>.</li>
+<li><strong>A bare <code>recompute()</code> costs 400 to 432 ms on the live Desk on this laptop</strong> (three calls timed), so about 1.6 s at a phone's speed, each time the memo is cold.</li>
+</ul>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">Where the time goes</p><h2 class="amb-slide__title">The place is rebuilt as one string and a deploy makes the page boot twice</h2></header>
+<div class="amb-slide__body">
+<div class="amb-prose">
+<ul>
+<li><strong>The whole place is rebuilt as one string</strong> (<code>innerHTML</code>), then a body-wide sweep runs over it (<code>dSweep</code>, on a MutationObserver).</li>
+<li><strong>After every deploy the first open boots twice</strong>: the service worker serves the old page from its cache, the page sees a new build at <code>/rev</code> and reloads.</li>
+</ul>
+</div>
+<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Two suspects were measured and cleared</span><code>applyOverlay</code>'s whole-book copies cost 3 to 4 ms, and <code>badgeKey</code> under 1 ms. Neither is touched.</span></div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The aim</p><h2 class="amb-slide__title">The gate is a repeat tap at 100 ms and a first tap at 500 ms</h2></header>
+<div class="amb-slide__body">
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>Targets on the phone profile (390 px, processor slowed four times), ms</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">Today, ms</th><th scope="col">Target, ms</th><th scope="col">Which steps</th></tr></thead><tbody>
+<tr><th scope="row">A place tapped again, nothing changed</th><td data-label="Today, ms">236 to 1,754</td><td data-label="Target, ms">100 at most</td><td data-label="Which steps">S1</td></tr>
+<tr><th scope="row">A place tapped for the first time</th><td data-label="Today, ms">681 to 3,279</td><td data-label="Target, ms">500 at most</td><td data-label="Which steps">S2, S3, S6</td></tr>
+<tr><th scope="row">Longest single block at open</th><td data-label="Today, ms">4,265</td><td data-label="Target, ms">1,000 at most</td><td data-label="Which steps">S2, S3, S4, S5</td></tr>
+<tr><th scope="row">Ready to use, cold</th><td data-label="Today, ms">5,702</td><td data-label="Target, ms">2,500 at most</td><td data-label="Which steps">S2 to S5</td></tr>
+<tr><th scope="row">First open after a deploy</th><td data-label="Today, ms">two boots</td><td data-label="Target, ms">one boot</td><td data-label="Which steps">S7</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--assumption">Assumption</span> The targets are Google's own lines (a tap is good at 200 ms, a main paint at 2.5 s) with room to spare on the repeat tap. They are reachable in JavaScript alone; nothing here waits for Plan 3 (Rust). If S0's quiet baseline differs from the figures above by more than a third, the session reports the new figures to you before building.</p>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide amb-slide--break"><div class="amb-slide__face">
+<p class="amb-slide__kicker">Part 2 of 3</p>
+<h2 class="amb-slide__title">The eleven steps</h2>
+<p class="amb-hero__sub">Two versions, one commit a step, S0 to S10, each with what it changes and its files.</p>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">Version A edits the page, version B edits the engine, and S9 builds nothing</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">Version A, the page and the service worker</span><span class="amb-step__text">S0, S1, S2, S4, S5, S7, S8: the page's own render code and <code>public/sw.js</code>.</span></li>
+<li class="amb-step"><span class="amb-step__title">Version B, inside the engine</span><span class="amb-step__text">S3, S6: it prices, so it takes Fable's review and the full suite.</span></li>
+<li class="amb-step"><span class="amb-step__title">After both versions</span><span class="amb-step__text">S9 builds nothing. S10 is optional and last.</span></li>
+</ol>
+<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Hard rule 1 holds for every step</span>Every edit to the Desk is made in <code>master/salt_command.html</code>, then <code>npm run build</code>. <code>public/desk.html</code> is never edited by hand.</span></div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">S0 files a quiet baseline and puts a timer in the page</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">S0. Baseline and a timer in the page</span><span class="amb-step__text">Run <code>node tools/perf-baseline.mjs</code> on a quiet laptop (through <code>heavy.mjs run --</code>), three runs, and file it as <code>docs/perf/baseline-&lt;date&gt;.json</code>. Extend that tool, not a new one, with a processor profile of the open and of each tap (CDP <code>Profiler</code>, top 40 functions by inclusive time) and each place tapped twice. Display only.</span><span class="amb-chip">Version A</span></li>
+</ol>
+<div class="amb-prose">
+<p>Then add to the master a timer of about 40 lines, <code>SALT_PERF</code>. It draws nothing. Files: <code>tools/perf-baseline.mjs</code>, <code>master/salt_command.html</code>.</p>
+<ul>
+<li>One <code>PerformanceObserver</code> for long tasks, and <code>performance.now()</code> around <code>renderNow</code> and <code>recompute</code>.</li>
+<li>A count of renders with the caller's reason, kept in a ring of the last 50.</li>
+<li><code>saltPerf()</code> returns it as text. Ask 1 decides how you read it on the phone.</li>
+</ul>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">S1 makes a tap alone rebuild nothing, the largest gain</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">S1. A tap alone rebuilds nothing</span><span class="amb-step__text">Add one counter, <code>RENDER_SEQ</code>, raised by every <code>render()</code> that is not a tab tap (40 call sites; all but <code>switchTab</code>'s keep their meaning exactly). <code>switchTab</code> rebuilds the place only if its key differs; otherwise it moves the <code>.on</code> class and the rail's mark and skips <code>recompute</code>, the builder, <code>dSweep</code> and <code>wrapTables</code>.</span><span class="amb-chip">Version A</span></li>
+</ol>
+<div class="amb-prose">
+<p>Each place remembers what it was last built at. Its key holds:</p>
+<ul>
+<li><code>RENDER_SEQ</code>, the theme, the width class and the part open inside it.</li>
+<li><code>badgeKey(true)</code> and the two quote stores (<code>MK_QUOTES</code>, <code>CK_CAL</code>).</li>
+<li>Not the day: <code>TODAY</code> is fixed when the page loads and the page reloads at a new day.</li>
+</ul>
+<p>Files: master, around <code>switchTab</code>, <code>render</code>, <code>renderNow</code>, <code>renderPart</code>.</p>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">A skipped tap must still do three things the counter cannot see</h2></header>
+<div class="amb-slide__body">
+<div class="amb-prose">
+<p>Three things were found in review. A skip must still:</p>
+<ul>
+<li>run the part's own loaders in <code>PART_DRAW</code> (<code>hushLoad</code>, <code>expLoad</code>);</li>
+<li>finish a late draw pass that was cancelled when the place was left;</li>
+<li>rebuild a place whose chart the cap of 60 destroyed.</li>
+</ul>
+<p>These change with no <code>render()</code>, so they are in the key and not the counter: <code>EXPECTED</code>, <code>HUSH</code>, <code>MK_QUOTES</code> and <code>CK_CAL</code> while another place is open, <code>AP_DRAFTS</code>, <code>ORD_OPEN</code>.</p>
+<p>Before building, list any more (a filter kept in a variable, a sheet's state, <code>setProdView</code>); each must raise <code>RENDER_SEQ</code> or be in the key.</p>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">S2 walks the book once for each state of the book</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">S2. One walk of the book for each state of the book</span><span class="amb-step__text"><code>recompute()</code> walks one product at a time (<code>PROD</code>), and eight sites in the page, <code>tools/book.mjs</code> and the suite set <code>PROD</code> or add rows and then call it. So the walk is kept per product and per state of the book, keyed also by the lengths of the book's lists as <code>badgeKey</code> already is, and <code>eachBook</code> then finds each live book's walk already kept.</span><span class="amb-chip">Version A</span></li>
+</ol>
+<div class="amb-prose">
+<ul>
+<li>The kept walk is used only inside a render. A call from anywhere else always walks, exactly as today, and its result replaces the kept walk for that product.</li>
+<li>That result raises the book's counter only when it differs from the kept one (compared as text, a few ms beside a walk of 400; S0 measures it).</li>
+<li>So a row pushed, <code>recompute()</code> called by hand, then a render always draws the row; the suite does exactly that.</li>
+</ul>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">One counter, raised by bookDirty(), says the book has changed</h2></header>
+<div class="amb-slide__body">
+<div class="amb-prose">
+<ul>
+<li>The state of the book is one counter, raised by <code>bookDirty()</code> at each place that changes what the walk reads. S0's reading must list them in full.</li>
+<li>Expected: <code>bookApply</code>, <code>applyOverlay</code>, <code>qPost</code> and <code>undoEntry</code>, and <code>expLoad</code> when a value changed. The day is not one, since the page reloads at a new day.</li>
+<li>The walks <code>expDraw</code> and <code>waitRecount</code> make through <code>eachBook</code> outside a render change nothing, so they drop no kept walk.</li>
+<li><code>RENDER_MEMO</code> and <code>SESSION_MEMO</code> stay as they are.</li>
+</ul>
+<p>Files: master, <code>recompute</code>, <code>eachBook</code>, <code>buildPriceTiers</code>, <code>cappedBoard</code>.</p>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">S3 walks the market once and spends no dates</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">S3. The market walk once, and no thrown-away dates</span><span class="amb-step__text">In <code>engine/snapshot.mjs</code>, count calls and distinct arguments of <code>marketWalk</code>, <code>marketOf</code>, <code>marketCover</code>, <code>marketPace</code> over one render, and keep one walk per product per book state, as <code>ctxFor</code> already does with a supplied <code>memo</code> (that change took the same figures from 1.6 s to 0.2 s on 28 Oct 2026).</span><span class="amb-chip">Version B</span></li>
+</ol>
+<div class="amb-prose">
+<ul>
+<li>Replace per-call <code>new Date</code> in <code>isoOf</code>, <code>dayAt</code>, <code>addDays</code> with a table from ISO day to day number, filled once.</li>
+<li>Then <code>node tools/engine.mjs --sync</code> and build. The figures must not move by one sen.</li>
+<li>Files: <code>engine/snapshot.mjs</code>, the master's ENGINE block by sync only.</li>
+</ul>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">S4 renders twice at open, not five times</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">S4. Two renders at open, not five</span><span class="amb-step__text">The first render stays where it is, from the baked book, so the paint stays at 0.4 s. After it, <code>vaultLoad</code>, <code>bookFetch</code>, and <code>expLoad</code> and <code>hushLoad</code> when a value changed each mark the page as owing a render, and one render runs when all have settled or 1.2 s has passed, whichever is first.</span><span class="amb-chip">Version A</span></li>
+</ol>
+<div class="amb-prose">
+<ul>
+<li><code>apLoad</code> and <code>ordLoad</code> only recount and are left alone. After the open is over every one of them renders at once, as today.</li>
+<li>Read each of the four for code that reads the page straight after its own <code>render()</code>; that code moves into the one render's tail.</li>
+<li>Files: master, the script's tail (<code>qInit</code> onward).</li>
+</ul>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">S5 and S6 stop a layout read and keep Pricing's cards per book state</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">S5. Stop reading the layout in the middle of script</span><span class="amb-step__text">Find <code>framed</code> (its callers are <code>at</code> and <code>sync</code>, in the scroll and ResizeObserver block near the script's foot) and take its reads of size and position out of the synchronous path: read once in <code>requestAnimationFrame</code>, or use an <code>IntersectionObserver</code>. Display only.</span><span class="amb-chip">Version A</span></li>
+<li class="amb-step"><span class="amb-step__title">S6. Pricing's cards</span><span class="amb-step__text">Only after S2 and S3, profile a first tap on Pricing again. Whatever is left above 100 ms on the laptop in <code>nextBest</code>, <code>cardQuote</code>, <code>pxQuote</code>, <code>enginePrice</code> or <code>priceLadder</code> is kept per product, size and book state in <code>SESSION_MEMO</code>. If nothing is left above 100 ms, this step is dropped and said so.</span><span class="amb-chip">Version B</span></li>
+</ol>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">S7 asks the network first, so a deploy needs one boot</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">S7. One boot after a deploy</span><span class="amb-step__text">In <code>public/sw.js</code>, a navigation to the Desk while online asks the network first, with the cached page's ETag and a cap of 800 ms. The Worker already answers 304 with no body (<code>src/worker.js</code>, the <code>/desk</code> branch), so an unchanged build costs one round trip of about 150 ms and a new build is served at once.</span><span class="amb-chip">Version A</span></li>
+</ol>
+<div class="amb-prose">
+<ul>
+<li>Offline, or past the cap, the cache answers as today. The cap covers the whole answer, body included, and an answer that lands after it is stored for the next open.</li>
+<li>The check for a redirect behind "Sign in again" (<code>sw.js</code>, near line 91) is kept. Raise the cache name (<code>salt-shell-v10</code> to v11).</li>
+<li>Check <code>docs/DESK.md</code> for the reason cache-first was chosen, and say in the hand-back what it was.</li>
+</ul>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">S8 adds the store's status to the 404 and tries to reproduce it</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">S8. The first-open 404</span><span class="amb-step__text">The <code>/desk</code> branch answers "the desk is not built" whenever the asset store answers anything but 200 or 304. Add the store's own status to that body (<code>{ok:false, error, store: 307}</code>) and one <code>console.warn</code>, then try to reproduce with the CI service token. Full suite.</span><span class="amb-chip">Version A</span></li>
+</ol>
+<div class="amb-prose">
+<ul>
+<li>Try a HEAD, a <code>Range</code> request, <code>/desk?fresh=1</code>, a conditional request with a stale ETag, and the service worker's own background refresh.</li>
+<li>Fix what is found; if nothing reproduces, leave the diagnostic in and say so.</li>
+<li>Files: <code>src/worker.js</code> near line 3247, one check in <code>test/verify.mjs</code>. It touches a Worker route, so full suite.</li>
+</ul>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The eleven steps</p><h2 class="amb-slide__title">S9 measures the blur on your phone and S10 is optional</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">S9. The blur, measured on your phone, built nowhere here</span><span class="amb-step__text">With S0's timer in, open the Desk on your phone and scroll Record with and without the blur (one line pasted in the address bar sets a class turning <code>backdrop-filter</code> off for that visit only). If scrolling is plainly smoother without it, the finding goes to the system the Desk draws on, handed to the moderator of the group moving the Desk to Ambient with the two figures; this plan edits no CSS.</span><span class="amb-chip">No build</span></li>
+<li class="amb-step"><span class="amb-step__title">S10. Optional: comments out of the shipped page</span><span class="amb-step__text">772,539 bytes of the script and 96,841 of the BOOK block are comments, 30% of the page. Only if S0 shows download or parse is over a tenth of a cold open on your phone, cut them out of <code>public/desk.html</code> at build, by position from TypeScript's parser (<code>ts.createSourceFile</code>), never by a pattern; first grep <code>test/</code> for every check that reads a comment in the built page and re-aim it at the master.</span><span class="amb-chip">Optional, last</span></li>
+</ol>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide amb-slide--break"><div class="amb-slide__face">
+<p class="amb-slide__kicker">Part 3 of 3</p>
+<h2 class="amb-slide__title">Proof, hand-over and asks</h2>
+<p class="amb-hero__sub">How each step is proved, what is left alone, who builds and reviews, and what waits on you.</p>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">How each step is proved</p><h2 class="amb-slide__title">S1 takes the full suite, with each mutation proved on its own</h2></header>
+<div class="amb-slide__body">
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">The check</th><th scope="col">Mutation that must go red</th><th scope="col">Run</th></tr></thead><tbody>
+<tr><th scope="row">S1</th><td data-label="The check"><span>In an <code>openMaster</code> window: tap every place twice, the second tap calls no builder; then for each of the 40 <code>render()</code> reasons, the next tap does rebuild. The built HTML of every place equals the HTML with the skip switched off.</span></td><td data-label="Mutation that must go red"><span>Drop the raise from one <code>render()</code> site; drop the theme, the part or <code>badgeKey</code> from the key; skip the part's loaders. One at a time.</span></td><td data-label="Run">Full suite</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> CLAUDE.md, as read 30 Nov 2026,: one assertion per behavioural change, each proved red by its own mutation (<code>tools/section.mjs --mutations</code>, the file kept under <code>test/</code>).</p>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">How each step is proved</p><h2 class="amb-slide__title">S2 takes the full suite, and a hand-made walk must show its row</h2></header>
+<div class="amb-slide__body">
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">The check</th><th scope="col">Mutation that must go red</th><th scope="col">Run</th></tr></thead><tbody>
+<tr><th scope="row">S2</th><td data-label="The check"><span>After each way the book changes (a served Book applied, an overlay entry, an undo, an expected value, a product view) every place's HTML equals a cold page's. A row pushed, <code>recompute()</code> called by hand, then a render: the place shows the row.</span></td><td data-label="Mutation that must go red"><span>Remove one <code>bookDirty()</code> call, each on its own; keep the walk without its product; use the kept walk outside a render; leave the counter when an outside walk's result differs; raise it when the result is the same.</span></td><td data-label="Run">Full suite</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> The repo's own rules, CLAUDE.md, as read 30 Nov 2026. S1, S2 and S4 change when figures are drawn, so they take the full suite although they change no figure.</p>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">How each step is proved</p><h2 class="amb-slide__title">S3, S6 and S4 are proved by byte-equal output and a counted open</h2></header>
+<div class="amb-slide__body">
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">The check</th><th scope="col">Mutation that must go red</th><th scope="col">Run</th></tr></thead><tbody>
+<tr><th scope="row">S3, S6</th><td data-label="The check"><span>The whole pricing output of the engine before and after the change, on <code>test/fixtures/book-frozen.json</code> and on today's <code>ledger/book.json</code>, at three pinned days, is byte for byte equal (the pattern of <code>tools/pricing-parity.mjs</code> and <code>test/engine-stages.mjs</code>).</span></td><td data-label="Mutation that must go red">Key the walk's memo without the product; without the day. Return yesterday's day number from the table.</td><td data-label="Run">Full suite, Fable</td></tr>
+<tr><th scope="row">S4</th><td data-label="The check">A stubbed open counts renders: two at most before the open ends; a load that answers after the open renders at once; a load that never answers still gets the 1.2 s render.</td><td data-label="Mutation that must go red">Remove the 1.2 s cap; let one loader render during the open.</td><td data-label="Run">Full suite</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> The repo's own rules, CLAUDE.md, as read 30 Nov 2026: each check is proved red by its own mutation before its green is trusted.</p>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">How each step is proved</p><h2 class="amb-slide__title">S7 is proved under a fake fetch, and a timing is never asserted</h2></header>
+<div class="amb-slide__body">
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">The check</th><th scope="col">Mutation that must go red</th><th scope="col">Run</th></tr></thead><tbody>
+<tr><th scope="row">S7</th><td data-label="The check">The service worker under a fake fetch: 304 serves the cache; 200 serves and stores the new page; offline and a slow network serve the cache.</td><td data-label="Mutation that must go red">Remove the cap; serve the cache before asking.</td><td data-label="Run">Its sections and the gate</td></tr>
+<tr><th scope="row">All</th><td data-label="The check"><span>The gate figures of the aim, from <code>tools/perf-baseline.mjs</code>, before and after, filed beside the baseline.</span></td><td data-label="Mutation that must go red">None: a timing is reported, never asserted in the suite (a loaded laptop would lie).</td><td data-label="Run">By hand, quiet laptop</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> The repo's own rules, CLAUDE.md, as read 30 Nov 2026: a display-only change may push on its touched sections plus the gate.</p>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">What this plan leaves alone</p><h2 class="amb-slide__title">The plan leaves the engine, the baked book, CSS and the poll alone</h2></header>
+<div class="amb-slide__body">
+<div class="amb-prose">
+<ul>
+<li><strong>The engine on another thread, or in Rust.</strong> Moving the walk off the main thread means every one of the Desk's 140 engine calls becomes a wait. Plan 3 draws that line once; this plan removes the repeated work first, which is most of the lag.</li>
+<li><strong>The baked BOOK block</strong> (932 KB, parsed at every open and then replaced by the served Book). It is what lets the Desk open with no signal. It can go only when the Book can be kept on the device another way, which Plan 2 makes possible. Named there, not built here.</li>
+<li><strong>CSS and the look.</strong> The Desk is moving to Ambient in another group; two sessions never share a file.</li>
+<li><strong>The 10 s <code>/rev</code> poll.</strong> It costs the phone nothing that was measured.</li>
+</ul>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The hand-over brief</p><h2 class="amb-slide__title">The build runs in order: S0, version A, version B, then S9 and S10</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">S0, then stop</span><span class="amb-step__text">Report the quiet baseline in five lines.</span></li>
+<li class="amb-step"><span class="amb-step__title">Version A</span><span class="amb-step__text">S1, S2, S4, S5, S7, S8.</span></li>
+<li class="amb-step"><span class="amb-step__title">Version B</span><span class="amb-step__text">S3 and S6.</span></li>
+<li class="amb-step"><span class="amb-step__title">S9 and S10</span><span class="amb-step__text">S9 is one message to you. S10 only on Ask 3.</span></li>
+</ol>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The hand-over brief</p><h2 class="amb-slide__title">One Opus session builds and Fable reviews, within four limits</h2></header>
+<div class="amb-slide__body">
+<div class="amb-prose">
+<p><strong>Who builds:</strong> one new session on Opus 5.5 at xhigh effort, in its own worktree, with Sonnet 5.5 subagents for the two mechanical sweeps (the 40 <code>render()</code> sites in S1, the writers of the book in S2).</p>
+<p><strong>Who reviews:</strong> Fable on each version before it lands (the Desk master, and for B the engine), then this session on the gate figures.</p>
+</div>
+<div class="amb-notice amb-notice--warn"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Do not</span>Edit <code>public/desk.html</code>, any CSS, or <code>design/</code>; assert a timing in the suite; change what any figure reads; start while another session holds the landing turn for the master (Ask 2).</span></div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The hand-over brief</p><h2 class="amb-slide__title">The builder reads a short list first and greps the master, never reads it whole</h2></header>
+<div class="amb-slide__body">
+<div class="amb-prose">
+<p><strong>Read first, and only these:</strong></p>
+<ul>
+<li>This page; <code>CLAUDE.md</code> and <code>MEMORY.md</code> down to "Known red in the suite"; <code>docs/WORKING.md</code> before writing any assertion; <code>docs/perf-baseline.html</code>.</li>
+<li>In the master, grep (never read whole) for <code>function switchTab</code>, <code>function render(</code>, <code>function renderNow</code>, <code>function renderPart</code>, <code>function recompute</code>, <code>function eachBook</code>, <code>RENDER_MEMO</code>, <code>SESSION_MEMO</code>, <code>function bookApply</code>, <code>function applyOverlay</code>, <code>function framed</code>.</li>
+</ul>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">The hand-over brief</p><h2 class="amb-slide__title">Done is a filled gate table, and the review reads four things</h2></header>
+<div class="amb-slide__body">
+<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Done means</span>The gate table filled with after-figures from three quiet runs, every new check red under its own mutation, both versions live and proved by <code>/rev</code>, and the standing-state table printed.</span></div>
+<div class="amb-prose">
+<p><strong>What the review will read:</strong></p>
+<ul>
+<li>S1 and S2: the list of inputs, and for each one the line that raises the counter or marks the book dirty. A missing one shows a stale figure, which is the one way this plan can do harm.</li>
+<li>S3: the byte-equal run's own output, and that the memo's key holds every argument the walk reads.</li>
+<li>S7: that a new build can never be hidden behind the cache for longer than one open.</li>
+<li>The after-figures against the gate, and any step dropped, with its reason.</li>
+</ul>
+</div>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">Asks</p><h2 class="amb-slide__title">Four asks wait on you, each with a recommended answer</h2></header>
+<div class="amb-slide__body">
+<ol class="amb-steps">
+<li class="amb-step"><span class="amb-step__title">How do you read the timer on your phone?</span><span class="amb-step__text">Recommended: <code>/desk#perf</code> shows the last 50 timings as text to copy. The laptop's console alone cannot say what your phone feels.</span></li>
+<li class="amb-step"><span class="amb-step__title">Where does this land among the Ambient lanes?</span><span class="amb-step__text">Both versions edit the master, which "Moving Salt Desk to Ambient" also edits. Recommended: join that group, land on its moderator's turn.</span></li>
+<li class="amb-step"><span class="amb-step__title">Comments out of the shipped page (S10)?</span><span class="amb-step__text">Recommended: decide after S0. It saves bytes on a first visit only; the saved app already has the page.</span></li>
+<li class="amb-step"><span class="amb-step__title">Build it now?</span><span class="amb-step__text">Recommended: yes, and first of the three plans. It needs nothing from the other two and you feel it the same day.</span></li>
+</ol>
+</div>
+<footer class="amb-slide__foot"><span>Salt Command: Desk speed plan</span><span>Plan, 30 Nov 2026</span></footer>
+</div></section>
+
+</div></main></div>

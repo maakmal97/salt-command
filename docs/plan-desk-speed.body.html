@@ -20,7 +20,7 @@
 <section class="amb-sec" id="found"><h2 class="amb-section">What was measured <span class="amb-section__note">30 Nov 2026, v1576</span></h2>
 <div class="amb-prose">
 <p>The Desk paints quickly and then makes you wait. On this laptop the first paint is at 0.4 s and a tap answers in 60 to 430 ms. At a phone's speed (Chromium slowed four times, the same profile the 19 Oct baseline used) the page is not usable until 5.7 s, and one tap on Pricing takes 3.3 s.</p>
-<p>It is slower than on 19 Oct 2026. The page grew from 2,185 KB to 2,864 KB (31% more), the longest single block at open grew from 1.6 s to 4.3 s, and the worst tap grew from 1.0 s to 3.3 s.</p>
+<p>It is slower than on 19 Oct 2026. The page grew from 2,185 KB to 2,864 KB (31% more), the longest single block at open grew from 1.6 s to 4.3 s, and the worst tap grew from 956 ms (Record) to 3.3 s (Pricing).</p>
 </div>
 <div class="amb-stack">
 <table class="amb-table amb-table--stack"><caption>One tap on the rail to the next painted frame, ms</caption>
@@ -39,7 +39,7 @@
 <tr><th scope="row">Main thread blocked</th><td data-label="Phone, 19 Oct, ms">2,806</td><td data-label="Phone, 30 Nov, ms">4,631</td><td data-label="Laptop, 19 Oct, ms">372</td><td data-label="Laptop, 30 Nov, ms">667</td></tr>
 <tr><th scope="row">Longest single block</th><td data-label="Phone, 19 Oct, ms">1,618</td><td data-label="Phone, 30 Nov, ms">4,265</td><td data-label="Laptop, 19 Oct, ms">not listed</td><td data-label="Laptop, 30 Nov, ms">715</td></tr>
 </tbody></table>
-<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Same method and caution as the table above. Live, from this laptop: the first byte of <code>/desk</code> in 145 to 153 ms, first paint at 412 ms, 2,863,829 bytes sent compressed (zstd).</p>
+<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Same method and caution as the table above. Live, from this laptop: the first byte of <code>/desk</code> in 145 to 153 ms, first paint at 412 ms, the built page 2,863,829 bytes on disk (its size on the wire was not measured).</p>
 </div>
 <div class="amb-prose">
 <p>Four more things were seen.</p>
@@ -114,7 +114,7 @@
 <div class="amb-stack">
 <table class="amb-table amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
 <thead><tr><th scope="col">Step</th><th scope="col">The check</th><th scope="col">Mutation that must go red</th><th scope="col">Run</th></tr></thead><tbody>
-<tr><th scope="row">S1</th><td data-label="The check">In an <code>openMaster</code> window: tap every place twice, the second tap calls no builder; then for each of the 40 <code>render()</code> reasons, the next tap does rebuild. The built HTML of every place equals the HTML with the skip switched off.</td><td data-label="Mutation that must go red">Drop the raise from one <code>render()</code> site; drop the day, the theme, the part or <code>badgeKey</code> from the key; skip the part's loaders. One at a time.</td><td data-label="Run">Full suite</td></tr>
+<tr><th scope="row">S1</th><td data-label="The check">In an <code>openMaster</code> window: tap every place twice, the second tap calls no builder; then for each of the 40 <code>render()</code> reasons, the next tap does rebuild. The built HTML of every place equals the HTML with the skip switched off.</td><td data-label="Mutation that must go red">Drop the raise from one <code>render()</code> site; drop the theme, the part or <code>badgeKey</code> from the key; skip the part's loaders. One at a time.</td><td data-label="Run">Full suite</td></tr>
 <tr><th scope="row">S2</th><td data-label="The check">After each way the book changes (a served Book applied, an overlay entry, an undo, an expected value, a product view) every place's HTML equals a cold page's. A row pushed, <code>recompute()</code> called by hand, then a render: the place shows the row.</td><td data-label="Mutation that must go red">Remove one <code>bookDirty()</code> call, each on its own; keep the walk without its product; use the kept walk outside a render; leave the counter when an outside walk's result differs; raise it when the result is the same (counted: <code>expDraw</code> after <code>expLoad</code> must leave every kept walk).</td><td data-label="Run">Full suite</td></tr>
 <tr><th scope="row">S3, S6</th><td data-label="The check">The whole pricing output of the engine before and after the change, on <code>test/fixtures/book-frozen.json</code> and on today's <code>ledger/book.json</code>, at three pinned days, is byte for byte equal (the pattern of <code>tools/pricing-parity.mjs</code> and <code>test/engine-stages.mjs</code>).</td><td data-label="Mutation that must go red">Key the walk's memo without the product; without the day. Return yesterday's day number from the table.</td><td data-label="Run">Full suite, Fable</td></tr>
 <tr><th scope="row">S4</th><td data-label="The check">A stubbed open counts renders: two at most before the open ends; a load that answers after the open renders at once; a load that never answers still gets the 1.2 s render.</td><td data-label="Mutation that must go red">Remove the 1.2 s cap; let one loader render during the open.</td><td data-label="Run">Full suite</td></tr>
