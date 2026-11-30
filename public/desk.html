@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    whenever the queue held anything, so an acknowledged, refused or stuck entry went every ten
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. */
-var SALT_BUILD_ID="24afae81c298bbde";
+var SALT_BUILD_ID="2d9506eab35f2b2d";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -12857,7 +12857,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1575","d":"29 Nov 2026","t":"SA5-BTR&#39;S QUOTE IS IN THE BOOK","n":["<b>SA5-BTR&#39;S THREE-TIER QUOTE IS IN THE BOOK.</b> v1574 carried it in git&#39;s copy alone; it was imported by hand on 29 Nov 2026, so the daily export keeps it. No price moved."]}];
+const evolution=[{"v":"v1576","d":"30 Nov 2026","t":"AN ORDER BOOKED BY HAND TAKES ITS ROW&#39;S RID","n":["<b>AN ORDER WHOSE ACCEPT YOU REJECTED AND BOOKED BY HAND NOW TAKES ITS ROW&#39;S RID.</b> Two orders of 30 Sep 2026 share row s219, booked at the Desk; the order check read both by key on every pass, so the seven-day run that item 3B of the ledger plan waits on never began. Stamped only on a clean check, with nothing of the order&#39;s on its way, and never onto a row the site made. No price moved."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this

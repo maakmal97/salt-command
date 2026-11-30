@@ -1,5 +1,13 @@
 [
  {
+  "v": "v1576",
+  "d": "30 Nov 2026",
+  "t": "AN ORDER BOOKED BY HAND TAKES ITS ROW&#39;S RID",
+  "n": [
+   "<b>AN ORDER WHOSE ACCEPT YOU REJECTED AND BOOKED BY HAND NOW TAKES ITS ROW&#39;S RID.</b> Two orders of 30 Sep 2026 share row s219, booked at the Desk; the order check read both by key on every pass, so the seven-day run that item 3B of the ledger plan waits on never began. Stamped only on a clean check, with nothing of the order&#39;s on its way, and never onto a row the site made. No price moved."
+  ]
+ },
+ {
   "v": "v1575",
   "d": "29 Nov 2026",
   "t": "SA5-BTR&#39;S QUOTE IS IN THE BOOK",
