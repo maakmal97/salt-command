@@ -315,6 +315,12 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-row--meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px var(--amb-space-3); }
 .amb-row--meter > .amb-thumb { grid-row: 1 / span 2; }
 .amb-row--meter > .amb-meter { grid-column: 2 / -1; }
+/* 0.7.46: a meter row with no thumb (a Bill's "Collected" and "Paid" under an order that already shows its product coin): two columns, the
+   label and what trails it, the meter across both, the hairline from the row's own edge, and no minimum height, since there is no thumb to
+   hold the row up */
+.amb-row--meter:not(:has(> .amb-thumb)) { grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
+.amb-row--meter:not(:has(> .amb-thumb)) > .amb-meter { grid-column: 1 / -1; }
+.amb-row--meter:not(:has(> .amb-thumb))::after { left: 0; }
 .amb-row__trail { flex: none; display: flex; align-items: center; gap: var(--amb-space-2); }
 .amb-row__amount { font-size: var(--amb-text-subhead); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* the row on screen in the pane beside the list */
@@ -2133,6 +2139,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-row--meter { grid-template-columns: auto minmax(0, 1fr); }
   .amb-row--meter > .amb-thumb { grid-row: 1 / span 3; }
   .amb-row--meter > .amb-row__trail, .amb-row--meter > .amb-meter { grid-column: 2; }
+  /* the bare meter row (no thumb) is one column: the label, what trails it and the meter each in their own line */
+  .amb-row--meter:not(:has(> .amb-thumb)) { grid-template-columns: minmax(0, 1fr); }
+  .amb-row--meter:not(:has(> .amb-thumb)) > .amb-row__trail, .amb-row--meter:not(:has(> .amb-thumb)) > .amb-meter { grid-column: 1; }
   .amb-row__amount { white-space: normal; }
   .amb-cluster { flex-wrap: wrap; gap: var(--amb-space-3); }
   .amb-pill { min-width: 0; }
