@@ -53,10 +53,13 @@ export async function run({ ok, pageWork }) {
   /* X2 */
   {
     const known = Object.keys(ORDERLESS_KNOWN);
-    ok(["s053", "s208", "s182", "s234", "s235", "s236"].every((r) => known.includes(r)) && known.length === 6 && known.every((r) => /\w/.test(ORDERLESS_KNOWN[r])),
-      "X2: the known list is s053, s208, s182, s234, s235 and s236, each with its reason: " + J(known));
-    const got = list([row("s182", { cash: 0 }), row("s502"), row("s503", { cash: 0, deliveredQty: 0 })], []);
+    /* 30 Nov 2026: s182, s235 and s236 (CN3-WM, still owing) left the list when he wrote them off; written off, they need no order */
+    ok(["s053", "s208", "s234"].every((r) => known.includes(r)) && known.length === 3 && known.every((r) => /\w/.test(ORDERLESS_KNOWN[r])),
+      "X2: the known list is s053, s208 and s234, each with its reason: " + J(known));
+    const got = list([row("s234", { cash: 0 }), row("s502"), row("s503", { cash: 0, deliveredQty: 0 })], []);
     ok(J(got) === J(["s502", "s503"]), "X2: a known row is not listed, a settled and an owing row no order names are: " + J(got));
+    const off = list([row("s182", { cash: 140, total: 250, deliveredQty: 2.5, qty: 2.5, defaulted: true }), row("s235", { cash: 0, total: 130, defaulted: true })], []);
+    ok(off.length === 0, "X2: s182 and s235 written off need no order, so they are not listed off the known list: " + J(off));
   }
   /* N1 */
   {

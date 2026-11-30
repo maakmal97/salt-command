@@ -308,8 +308,8 @@
  {
   "name": "the limit list draws no mark",
   "file": "stmt/page.js",
-  "find": "thumb:markThumb(o.product,'md'), title:unitsOf(o.qty,oUnit(o)), sub:sub, amount:",
-  "replace": "title:unitsOf(o.qty,oUnit(o)), sub:sub, amount:"
+  "find": "thumb:markThumb(o.product,'md'), title:unitsOf(o.qty,oUnit(o)), sub:sub, pace:orderPace(o), amount:",
+  "replace": "title:unitsOf(o.qty,oUnit(o)), sub:sub, pace:orderPace(o), amount:"
  },
  {
   "name": "the limit list leaves the delivery out of the figure",

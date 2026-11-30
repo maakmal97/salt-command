@@ -4004,7 +4004,7 @@ const CLIENT_JS = `
       var mv=+o.moved||0, part=mv>0&&!movedAll(o), dl=o.mode==='deliver';
       var sub=el('span'); sub.appendChild(document.createTextNode((part?tw(dl?'st.partDelivered':'st.partCollected'):stateWord(o))+DOT));
       sub.appendChild(document.createTextNode(+o.moved>0?tw(!part?'sh.withYou':(+o.paid||0)<(+o.total||0)+(+o.delivery||0)-0.004?'sh.partOwed':'sh.part'):tw('sh.placed',{t:Dd(stamp,o.at)})));
-      var r=hRow({tag:'li', thumb:markThumb(o.product,'md'), title:unitsOf(o.qty,oUnit(o)), sub:sub, amount:rm(o.total+(+o.delivery||0))});
+      var r=hRow({tag:'li', thumb:markThumb(o.product,'md'), title:unitsOf(o.qty,oUnit(o)), sub:sub, pace:orderPace(o), amount:rm(o.total+(+o.delivery||0))});
       if(!(+o.moved>0)){
         var tr=r.querySelector('.amb-row__trail')||r.appendChild(el('span','amb-row__trail'));
         var cb=el('button','amb-pill amb-pill--quiet amb-pill--sm',tw('ord.cancel')); cb.type='button'; cb.setAttribute('data-k','cancel:'+o.id); cb.setAttribute('data-yn','limit:'+o.id);
@@ -4431,9 +4431,10 @@ const CLIENT_JS = `
     var why=oCardWhy(o), sub=hSub(o,why);
     /* a state and its words in one (Placed for you) is said once, not as Placed, placed for you */
     if(why&&why.indexOf(stateWord(o))===0){ sub=el('span'); sub.appendChild(el('span',null,why)); }
-    var b=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o)), sub:sub,
+    var pc=orderPace(o);
+    var b=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o)), sub:sub, pace:pc,
       age:oDay(o.at), amount:rm(o.total+(+o.delivery||0))});
-    b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Uq(o.qty,oUnit(o)), s:stateWord(o), w:why}));
+    b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Uq(o.qty,oUnit(o)), s:stateWord(o), w:why})+(pc&&pc.words?', '+pc.words:''));
     b.addEventListener('click',function(){ oOpen(o.id); });
     var out=b;
     if(oAgainOk(o)){
@@ -4736,9 +4737,10 @@ const CLIENT_JS = `
   }
   /* the Bill as the system's Settings, read only: a row a line, its name (and a second line where one is said), its figure at the right; the
      total's name heavier and what is still owed in ember. A row is {k, v, sub, due, total, cls, vcls, lead, at:[name, value]} */
-  function oBillOf(head,rows){
+  function oBillOf(head,rows,lead){
     var s=el('section','obill amb-settings'), L=el('ul','amb-settings__list ordmoney');
     s.appendChild(el('h3','amb-settings__head obill__head',head));
+    (lead||[]).forEach(function(n){ L.appendChild(n); });   /* 30 Nov 2026 (the pace): the order's two labelled meters stand at the head of the Bill, ahead of its rows */
     rows.forEach(function(r){
       var li=el('li'), row=el('div','amb-setting obillrow'+(r.total?' obill__total':'')+(r.cls?' '+r.cls:'')), name=el('span','amb-setting__name');
       if(r.lead) name.appendChild(r.lead);
@@ -4822,7 +4824,7 @@ const CLIENT_JS = `
     else if(s==='cancelled'&&e&&e.by==='desk'){ put(why?'ow.cancelUsWhy':'ow.cancelUs',{why:why}); p.appendChild(document.createTextNode(' '+back)); }
     else if(s==='cancelled') put(paid>0?'ow.cancelledPaid':'ow.cancelled',{rm:rm(paid)});
     else if(movedAll(o)) put(d?'ow.deliveredOn':'ow.collectedOn',{d:went(function(L){ return ymdDay(o.movedOn,L); })});
-    else if(mv>0) put(d?'ow.partDeliveredOn':'ow.partCollectedOn',{a:sz(mv), b:sz(o.qty), d:went(function(L){ return ymdDay(o.movedOn,L); })});
+    else if(mv>0) put(d?'ow.partDeliveredOn':'ow.partCollectedOn',{d:went(function(L){ return ymdDay(o.movedOn,L); })});   /* 30 Nov 2026 (Fable's review): the date stays, the count goes: the Bill's two meters lead with it */
     else if(s==='ready') put(d?'ow.readyDeliver':'ow.readyCollect',{d:Dd(oDay,firstAt(o,'ready'))});
     else put('ow.confirmed',{d:Dd(oDay,firstAt(o,'acknowledged'))});
     /* 10 Oct 2026 (his Q4): his Accept reminds them to pay now, in words only; every term stands */
@@ -4907,7 +4909,12 @@ const CLIENT_JS = `
       R.push(tp>0.004?{k:tw('pay.still'), v:rm(tp), sub:payWhen(o), due:true, vcls:'odue', total:true, cls:'obill--due'}
         :{k:tw('pay.still'), v:rm(0), sub:tw(claimed>0||ac>0.004&&acctWaiting()>0.004?'om.sentWaiting':'om.paidFull'), total:true});
     }
-    var bill=oBillOf(tw('om.h'),R), pt=oTap(o);
+    /* 30 Nov 2026 (the pace): while it is agreed and not yet both complete, the Bill opens on two labelled meters, what is collected or delivered and what is paid */
+    var sd=+o.credit>0.004;   /* 30 Nov 2026 (Fable's review): the meter is the whole less what is owed, credit counted, so the Bill's Paid line (money paid alone) can differ: with a credit the meter is Settled */
+    var pm=oPayable(o)?paceOf(o,dueOf(o)):null, lead=pm&&!(pm.goods==='full'&&pm.money==='full')?paceMeterRows(o,pm,[tw(d?'st.delivered':'st.collected'),tw(sd?'pace.settled':'om.paid')],
+      [tw('pace.of',{a:paceNum(pm.moved),b:unitsOf(pm.qty,oUnit(o))}),tw('pace.of',{a:rm(pm.paid),b:rm(pm.whole)})],   /* 30 Nov 2026 (Fable's review): the goods figure keeps its unit, 2.5 of 5 units */
+      [tw(d?'pace.delivered':'pace.collected',{m:paceNum(pm.moved),q:paceNum(pm.qty)}),tw(sd?'pace.settledOf':'pace.paid',{p:rm(pm.paid),t:rm(pm.whole)})]):null;
+    var bill=oBillOf(tw('om.h'),R,lead), pt=oTap(o);
     if(pt.k==='pay'&&pt.t) bill.appendChild(statusLine(pt.t));
     return bill;
   }
@@ -6228,18 +6235,70 @@ const CLIENT_JS = `
   }
   /* a row's second line or title: words, or a node */
   function hSlot(cls,x){ var s=el('span',cls); if(x!=null&&typeof x==='object') s.appendChild(x); else if(x!=null) s.textContent=String(x); return s; }
-  /* a row: whole a button; or static, an li carrying controls of its own. attrs is {name:value} */
+  /* 30 Nov 2026 (the pace, Ambient 0.7.45): AN ORDER THAT HAS MOVED PART WAY SHOWS TWO SLIM LANES UNDER ITS SECOND LINE, goods handed over on top and money paid
+     beneath, on one fixed scale. paceOf reads the order and the owed figure of the surface that draws it (dueOf on the customer's page, ordDue on his), so a credit
+     counts and the lane agrees with what is owed; a claim not yet received never fills it. A measure is none within 0.0004 of a unit or RM 0.004 of nothing, full
+     within the same of its whole, else part. The lanes are drawn from the first movement until both are complete: never when both are none, never when both are full. */
+  function paceOf(o,due){
+    var qty=+o.qty||0, whole=(+o.total||0)+(+o.delivery||0);
+    if(!(qty>0)||!(whole>0.004)) return null;
+    var mv=Math.min(qty,Math.max(0,+o.moved||0)), left=Math.min(whole,Math.max(0,+due||0)), paid=+(whole-left).toFixed(2);
+    var g=mv<=0.0004?'none':mv>=qty-0.0004?'full':'part', m=paid<=0.004?'none':left<=0.004?'full':'part';
+    return {qty:qty, moved:g==='full'?qty:g==='none'?0:mv, whole:whole, paid:m==='full'?whole:m==='none'?0:paid, goods:g, money:m, draw:!(g==='none'&&m==='none')&&!(g==='full'&&m==='full')};
+  }
+  function paceNum(n){ return String(Math.round((+n||0)*1000)/1000); }
+  function paceNode(p){
+    var s=el('span','amb-pace'), g=el('progress','amb-meter amb-pace__lane'), m=el('progress','amb-meter amb-pace__lane amb-pace__lane--paid');
+    s.setAttribute('aria-hidden','true');
+    g.setAttribute('max',String(p.qty)); g.setAttribute('value',String(p.moved)); m.setAttribute('max',String(p.whole)); m.setAttribute('value',String(p.paid));
+    s.appendChild(g); s.appendChild(m); return s;
+  }
+  /* the order card's two labelled meters, goods first, as Ambient's meter rows (the pace's two fills by amb-meter--goods and amb-meter--paid): the row's name, its figure at the
+     trail ("2.5 of 5"), and the meter's own words. A bare meter row: no thumb, the Bill's head already says whose order it is (30 Nov 2026, Fable's review: a coin twice
+     over made the two rows heavier than the lines under them). k, figures and words are [goods, money] */
+  function paceMeterRows(o,p,k,figures,words){
+    return [['goods',k[0],figures[0],words[0],p.qty,p.moved],['paid',k[1],figures[1],words[1],p.whole,p.paid]].map(function(x){
+      var li=el('li','amb-row amb-row--meter'), tx=el('span','amb-row__text'), tr=el('span','amb-row__trail'), m=el('progress','amb-meter amb-meter--'+x[0]);
+      li.setAttribute('data-pace-row',x[0]);
+      tx.appendChild(el('span','amb-row__title',x[1])); li.appendChild(tx);
+      tr.appendChild(el('span','amb-row__amount',x[2])); li.appendChild(tr);
+      m.setAttribute('max',String(x[4])); m.setAttribute('value',String(x[5])); m.setAttribute('aria-label',x[3]); li.appendChild(m);
+      return li;
+    });
+  }
+  /* what the lanes say in words, one clause for each measure that is strictly part (none and full say nothing: the row's own words carry them) */
+  function paceWords(o,p){
+    var w=[];
+    if(p.goods==='part') w.push(tw(o.mode==='deliver'?'pace.delivered':'pace.collected',{m:paceNum(p.moved),q:paceNum(p.qty)}));
+    if(p.money==='part') w.push(tw('pace.paid',{p:rm(p.paid),t:rm(p.whole)}));
+    return w.join(', ');
+  }
+  /* an order's pace as a row draws it, from the customer's own figures (dueOf, their credit counted): while it is agreed, as the goods are not theirs before, and the pace is due.
+     There is no loss colour on a customer's lanes */
+  function orderPace(o){
+    if(!oPayable(o)) return null;
+    var p=paceOf(o,dueOf(o)); if(!p||!p.draw) return null;
+    return {node:paceNode(p), words:paceWords(o,p)};
+  }
+  /* a row: whole a button; or static, an li carrying controls of its own. attrs is {name:value}; pace is {node, words} from orderPace, standing straight after the second line */
   function hRow(p){
     var b=el(p.tag||'button','amb-row'+(p.meter?' amb-row--meter':'')); if(b.tagName==='BUTTON') b.type='button';
     Object.keys(p.attrs||{}).forEach(function(k){ b.setAttribute(k,p.attrs[k]); });
     if(p.thumb) b.appendChild(p.thumb);
-    var tx=el('span','amb-row__text'); if(p.thumb&&p.thumb.getAttribute('data-shape')) tx.appendChild(el('span','amb-vh',p.thumb.getAttribute('data-shape'))); tx.appendChild(hSlot('amb-row__title',p.title)); if(p.sub!=null&&p.sub!=='') tx.appendChild(hSlot('amb-row__sub',p.sub)); b.appendChild(tx);
+    var tx=el('span','amb-row__text'); if(p.thumb&&p.thumb.getAttribute('data-shape')) tx.appendChild(el('span','amb-vh',p.thumb.getAttribute('data-shape'))); tx.appendChild(hSlot('amb-row__title',p.title)); if(p.sub!=null&&p.sub!=='') tx.appendChild(hSlot('amb-row__sub',p.sub));
+    if(p.pace) tx.appendChild(p.pace.node);
+    b.appendChild(tx);
     if(p.age||p.amount||p.act){
       var tr=el('span','amb-row__trail'+(p.age&&(p.amount||p.act)?' amb-row__trail--stack':''));
       if(p.age) tr.appendChild(el('span','amb-row__age',p.age));
       if(p.amount) tr.appendChild(el('span','amb-row__amount',p.amount));
       if(p.act) tr.appendChild(el('span','amb-row__act',p.act));
       b.appendChild(tr);
+    }
+    /* the lanes are for the eye alone: a row with no name of its own is named by what it says, then by what its lanes say */
+    if(p.pace&&p.pace.words&&!(p.attrs&&p.attrs['aria-label'])){
+      var said=[].map.call(b.querySelectorAll('.amb-vh,.amb-row__title,.amb-row__sub,.amb-row__age,.amb-row__amount,.amb-row__act'),function(n){ return n.textContent.trim(); }).filter(Boolean);
+      b.setAttribute('aria-label',said.concat(p.pace.words).join(', '));
     }
     return b;
   }
@@ -6256,7 +6315,7 @@ const CLIENT_JS = `
   }
   /* the Orders row, with Home's own sentence for why it is here */
   function homeRow(o,what){
-    return hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o)), sub:hSub(o,what),
+    return hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o)), sub:hSub(o,what), pace:orderPace(o),
       age:oDay(o.at), amount:rm(o.total+(+o.delivery||0))});
   }
   function homeRowGo(o,what){ var r=homeRow(o,what); r.addEventListener('click',function(){ oOpen(o.id); }); return r; }

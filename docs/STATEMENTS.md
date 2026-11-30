@@ -1815,6 +1815,12 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   (`stmt/page.js` splices it in at the end of the page script), so a name it declares at the top must not be one the customer's code declares:
   `oOpen` was both, and View as them met "oOpen is not a function" until the owner's became `ordOpened`; `test/admin-orders.mjs` section 9 compares
   the two lists, every declarator of a `var` list included (the owner's `HOW`, which overwrote the customer's pay ways, is `HOW_IN`).
+- **The pace** (30 Nov 2026, Ambient 0.7.45; `test/pace-admin-rows.mjs`, `test/pace-admin-card.mjs`, `test/pace-counter.mjs`). An agreed order that has moved part way draws Ambient's
+  `amb-pace` under its second line, on his Orders rows and on the customer's Orders, Home and order-limit rows (one helper, `hRow`'s `pace` option): two slim lanes, goods handed over
+  then money paid, from the first movement until both are complete (never both empty, never both complete). `paceOf` in `stmt/page.js` reads the surface's own owed figure (`ordDue`
+  his, `dueOf` theirs), so a credit counts and a claim not yet received never fills the money lane. The row's name says each measure that is strictly part ("2.5 of 5 collected, RM 225
+  of RM 450 paid"); the lanes are aria-hidden. The open order's Bill opens on two labelled meters (Collected or Delivered, and Paid) in place of its Handed line, from agreed until both
+  are complete. Customers' lanes have no loss colour; his book rows, trips and practice orders draw none.
 - **An agreed order's card leads with its progress and takes money in one block** (15 Oct 2026, `test/admin-order-card.mjs` section 5). The head of an
   Agreed, Ready or Done order is Owed, Paid and Handed (`moved` of `qty`), with Says sent beside them while a claim of theirs is waiting; the goods and the
   delivery charge, already in the title, stand in Details. A Placed, Declined or Cancelled order keeps Goods, since no figure is yet owed. **Money received** is

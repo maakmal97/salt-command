@@ -38,6 +38,7 @@
 .amb-num { font-variant-numeric: tabular-nums; }
 .amb-pos { color: var(--amb-pos); }
 .amb-neg { color: var(--amb-neg); }
+.amb-warn { color: var(--amb-warn); }
 .amb-muted { color: var(--amb-ink-2); }
 
 /* ---- Icons: 24px strokes from src/icons.svg, drawn in the text's own colour ---- */
@@ -314,6 +315,12 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-row--meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px var(--amb-space-3); }
 .amb-row--meter > .amb-thumb { grid-row: 1 / span 2; }
 .amb-row--meter > .amb-meter { grid-column: 2 / -1; }
+/* 0.7.46: a meter row with no thumb (a Bill's "Collected" and "Paid" under an order that already shows its product coin): two columns, the
+   label and what trails it, the meter across both, the hairline from the row's own edge, and no minimum height, since there is no thumb to
+   hold the row up */
+.amb-row--meter:not(:has(> .amb-thumb)) { grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
+.amb-row--meter:not(:has(> .amb-thumb)) > .amb-meter { grid-column: 1 / -1; }
+.amb-row--meter:not(:has(> .amb-thumb))::after { left: 0; }
 .amb-row__trail { flex: none; display: flex; align-items: center; gap: var(--amb-space-2); }
 .amb-row__amount { font-size: var(--amb-text-subhead); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* the row on screen in the pane beside the list */
@@ -358,6 +365,24 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-meter::-webkit-progress-bar { background: var(--amb-well); }
 .amb-meter::-webkit-progress-value { border-radius: var(--amb-radius-pill); background: var(--amb-accent); }
 .amb-meter::-moz-progress-bar { border-radius: var(--amb-radius-pill); background: var(--amb-accent); }
+
+/* ---- Pace (0.7.45): two slim lanes on one fixed scale, for a row whose thing runs at two paces: goods handed over (the top
+   lane) and money paid (the bottom). It stands in .amb-row__text under .amb-row__sub, is for the eye (aria-hidden: the host
+   row's own words say both paces), and is drawn from the first movement until both are complete. Its length is fixed (6rem, 96px, never the row's), so
+   every row's lanes compare; it is the longest of 8rem, 7rem and 6rem that a wide side-by-side row keeps whole on a phone (a 358px row, a
+   five-figure amount and a pill that says Received); in a text narrower than that it gives way (min(), since a fixed width with a max
+   of 100% let the text's auto track grow to it and run over). Each lane is an .amb-meter, so the meter's 3:1 edge and pill radius hold; the fills are the
+   second ink (goods) and the positive colour (paid), each measured against the well. The two differ by place and by shade,
+   never hue alone, and in forced colours by the paid lane's dashed edge as well. The same two fills are open to a labelled meter
+   of an amb-row--meter row (the order card's "Collected" and "Paid"): amb-meter--goods and amb-meter--paid, never both on one meter */
+.amb-pace { display: grid; gap: 3px; inline-size: min(6rem, 100%); min-inline-size: 0; margin-top: 3px; }
+.amb-pace__lane { height: 6px; }
+.amb-meter--goods, .amb-pace__lane { color: var(--amb-ink-2); }
+.amb-meter--goods::-webkit-progress-value, .amb-pace__lane::-webkit-progress-value { background: var(--amb-ink-2); }
+.amb-meter--goods::-moz-progress-bar, .amb-pace__lane::-moz-progress-bar { background: var(--amb-ink-2); }
+.amb-meter--paid, .amb-pace__lane--paid { color: var(--amb-pos); }
+.amb-meter--paid::-webkit-progress-value, .amb-pace__lane--paid::-webkit-progress-value { background: var(--amb-pos); }
+.amb-meter--paid::-moz-progress-bar, .amb-pace__lane--paid::-moz-progress-bar { background: var(--amb-pos); }
 
 /* ---- Segment: one choice of a few. Salt QR's rail switch; it wraps and never scrolls. ---- */
 .amb-segment { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--amb-line); border-radius: calc(var(--amb-tap) / 2 + 4px); background: var(--amb-well); }
@@ -709,6 +734,14 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-notice--warn { border-color: var(--amb-warn); }
 .amb-notice--warn > .amb-icon { color: var(--amb-warn); }
 .amb-notice__title { display: block; font-weight: 700; }
+/* 0.7.41 (G12): a notice that carries actions. The text takes the row's room, and one or two small pills stand in a block of their own under
+   the sentence, wrapping under the words (never beside the icon), each 44px each way; a pill longer than the row shrinks and wraps its own
+   words. A status that speaks stands under them and takes no room while it is empty */
+.amb-notice > span { flex: 1 1 auto; min-width: 0; }
+.amb-notice__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin-top: var(--amb-space-2); }
+.amb-notice__acts > .amb-pill { flex: 0 1 auto; }
+.amb-notice__status { display: block; }
+.amb-notice__status:not(:empty) { margin-top: var(--amb-space-2); }
 
 /* ---- Table: figures in columns; a stack of labelled lines where there is no room ---- */
 .amb-table { width: 100%; border-collapse: collapse; font-size: var(--amb-text-subhead); font-variant-numeric: tabular-nums; }
@@ -1503,7 +1536,13 @@ svg.amb-option__glyph:not(.amb-icon) { fill: currentColor; }
 /* settings: a group of rows under a short head, one name and at most one control a row, and at
    most one line under the group. An action row is in the accent, a row that cannot be undone in
    the colour of a loss, and each says what it does in its own words. */
-.amb-settings { display: grid; gap: var(--amb-space-2); min-width: 0; max-width: 36rem; }
+/* 0.7.41, M1: the one column is minmax(0, 1fr), never auto: an auto column takes the list's least width, so a row that cannot narrow (a value that
+   holds its words whole) made the group grow past its place instead of the row giving way */
+.amb-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--amb-space-2); min-width: 0; max-width: 36rem; }
+/* 0.7.41, G13: a group that stands in a fold or a wide column, whose answers hold a list and pills, takes the default measure (720px) instead of 36rem (576px), and
+   the place's own measure only where that is narrower (440px in a narrow wrap). It stops at 720px in a wide wrap too (the review's L1: at 1440 the group ran 1014px, about
+   720px of empty row between a name and its figure), since a row of a name and a figure is read across, not set as a column of prose */
+.amb-settings--wide { max-width: min(var(--amb-measure), 720px); }
 /* 1: a group of settings in a stack stands apart from what comes before it, as a section does */
 .amb-stack > * + .amb-settings { margin-top: var(--amb-space-4); }
 .amb-settings__head { margin: 0; padding: 0 var(--amb-space-4); font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; color: var(--amb-ink-2); }
@@ -1515,6 +1554,14 @@ button.amb-setting, a.amb-setting, label.amb-setting { cursor: pointer; touch-ac
 .amb-setting__name { flex: 1 1 auto; min-width: 0; font-size: var(--amb-text-callout); line-height: 1.3; }
 .amb-setting__value { flex: 0 1 auto; min-width: 0; max-width: 55%; font-size: var(--amb-text-subhead); line-height: 1.3; text-align: right; color: var(--amb-ink-2); overflow-wrap: anywhere; }
 .amb-setting > .amb-icon { color: var(--amb-ink-2); }
+/* 0.7.41, G15: one word under a row's value, how sure the figure is (measured, thin), so it reads on a shut row. A value that holds
+   the word stays whole, never split mid-figure (overflow-wrap: anywhere on the value could break "MYR 1,200"): it neither shrinks nor
+   wraps, takes the room its words need (no share of the row to run over) and the name gives way. Under the 20rem container query below
+   the row is a grid and the value stands under its name, left aligned, the chevron or arrow kept at the row's right end (M1: a row can be
+   no narrower than the name's longest word, the whole figure and the chevron, and a group of the window's width cannot grow to hold them).
+   What the word means is said in the row's answer, never in a title */
+.amb-setting__sub { display: block; font-size: var(--amb-text-footnote); font-weight: 500; line-height: 1.35; color: var(--amb-ink-2); }
+.amb-setting__value:has(> .amb-setting__sub) { flex: none; max-width: none; white-space: nowrap; }
 /* an action in a group of settings is the action list's own row, set to the group's rows: the
    accent for what it does, the colour of a loss for what cannot be undone */
 .amb-settings__list .amb-action { min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--amb-line); border-radius: 0; font-weight: 600; color: var(--amb-accent); }
@@ -1537,9 +1584,25 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
 /* a fold (0.7.12): the same part at a section's size, standing in a stack. Its head is a section's head with the
    turning chevron, the whole of it the one control; its body holds rows to tap, words, or a pill */
 .amb-disclose--fold { border-bottom: 0; }
-.amb-disclose__head { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); min-height: var(--amb-tap); cursor: pointer; touch-action: manipulation; list-style: none; }
-.amb-disclose__title { min-width: 0; margin: 0; font-size: var(--amb-text-title3); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.amb-disclose__head { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: space-between; gap: 0 var(--amb-space-3); min-height: var(--amb-tap); cursor: pointer; touch-action: manipulation; list-style: none; }
+.amb-disclose__title { flex: 1 1 0%; min-width: 0; margin: 0; font-size: var(--amb-text-title3); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+/* 0.7.41, G14: a line of words in a fold's head, straight after the title, shown shut and open. It takes a line of its own under the
+   title (a basis of the whole head; order puts it after the title, the count and the chevron, which keep order 0 on the title's line),
+   so the summary reads title, line, count. The title takes the room the others leave (a basis of 0, never auto: with the head free to
+   wrap, an auto basis let a long title take a line to itself and push the count and the chevron under it), which also puts the count
+   and the chevron at the head's end whatever the title's width, so a page needs no margin of its own to keep them there */
+.amb-disclose__line { order: 1; flex: 1 0 100%; min-width: 0; margin: 0; padding-bottom: var(--amb-space-1); font-size: var(--amb-text-footnote); font-weight: 400; line-height: 1.4; color: var(--amb-ink-2); overflow-wrap: anywhere; }
 .amb-disclose__body { display: grid; gap: var(--amb-space-2); min-width: 0; padding-top: var(--amb-space-2); }
+/* 0.7.41, G13: a row's answer may be a body (words, then one list of six items at most, then up to three small quiet pills). The row's body takes the room
+   a plain answer has and no more (the review's L2): none over its words, which stand straight under the question, the plain answer's 24px at their end and
+   12px under the last line, so two answer forms in one group line up. It is a wrapping flex row, 8px apart each way, whose words and list take a line each
+   (a basis of the whole row) and whose pills share a line where they fit, as a notice's and a to-do's do. The list's cap, prose's own measure (60ch, never
+   the place's: the review's L1), is on its ul, not on the box that holds it: a box capped at 60ch would leave room on its line for a pill beside it.
+   The list is in the answer's size and ink, with no side padding */
+.amb-disclose:not(.amb-disclose--fold) > .amb-disclose__body { display: flex; flex-wrap: wrap; padding: 0 var(--amb-space-6) var(--amb-space-3) 0; }
+.amb-disclose:not(.amb-disclose--fold) > .amb-disclose__body > :not(.amb-pill) { flex: 1 0 100%; min-width: 0; }
+.amb-disclose:not(.amb-disclose--fold) > .amb-disclose__body > .amb-prose { max-width: none; padding-inline: 0; font-size: var(--amb-text-subhead); line-height: 1.45; color: var(--amb-ink-2); }
+.amb-disclose:not(.amb-disclose--fold) > .amb-disclose__body > .amb-prose > ul { max-width: 60ch; }
 .amb-disclose__body > .amb-list { margin-inline: 0; }
 .amb-disclose__body > .amb-disclose__text { padding: 0; }
 .amb-disclose__body > .amb-disclose__text + .amb-disclose__text { margin-top: 0; }
@@ -1552,6 +1615,12 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
   .amb-option:has(> .amb-option__glyph) > .amb-option__figure { grid-column: 3; }
   .amb-setting { flex-wrap: wrap; }
   .amb-setting__value { max-width: none; text-align: left; }
+  /* 0.7.41, M1: a row whose value holds a sub line stacks it under the name whatever the row is (a row that opens never wraps, so a grid, not a wrap): the name
+     over the figure in the first column, the chevron or arrow in the second spanning both lines (the row centres them, as before). The figure wraps at its
+     spaces only where one line of it is wider than the row (200% text), so the page never has to scroll sideways to read it */
+  .amb-setting:has(> .amb-setting__value > .amb-setting__sub) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
+  .amb-setting:has(> .amb-setting__value > .amb-setting__sub) > .amb-setting__value { grid-area: 2 / 1; white-space: normal; }
+  .amb-setting:has(> .amb-setting__value > .amb-setting__sub) > .amb-icon { grid-area: 1 / 2 / span 2; margin-inline-start: var(--amb-space-3); }
 }
 @media (forced-colors: active) {
   .amb-task, .amb-settings__list, .amb-option, .amb-msg__text { border: 1px solid CanvasText; }
@@ -2070,6 +2139,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-row--meter { grid-template-columns: auto minmax(0, 1fr); }
   .amb-row--meter > .amb-thumb { grid-row: 1 / span 3; }
   .amb-row--meter > .amb-row__trail, .amb-row--meter > .amb-meter { grid-column: 2; }
+  /* the bare meter row (no thumb) is one column: the label, what trails it and the meter each in their own line */
+  .amb-row--meter:not(:has(> .amb-thumb)) { grid-template-columns: minmax(0, 1fr); }
+  .amb-row--meter:not(:has(> .amb-thumb)) > .amb-row__trail, .amb-row--meter:not(:has(> .amb-thumb)) > .amb-meter { grid-column: 1; }
   .amb-row__amount { white-space: normal; }
   .amb-cluster { flex-wrap: wrap; gap: var(--amb-space-3); }
   .amb-pill { min-width: 0; }
@@ -2110,6 +2182,12 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-meter::-webkit-progress-bar { background: Canvas; }
   .amb-meter::-webkit-progress-value { background: Highlight; }
   .amb-meter::-moz-progress-bar { background: Highlight; }
+  /* a pace's two lanes: the goods in the text colour, the money paid in the highlight, and the paid lane's edge dashed (a gradient is dropped in forced colours, a border style is not), so the two differ by more than a colour */
+  .amb-meter--goods::-webkit-progress-value, .amb-pace__lane::-webkit-progress-value { background: CanvasText; }
+  .amb-meter--goods::-moz-progress-bar, .amb-pace__lane::-moz-progress-bar { background: CanvasText; }
+  .amb-meter--paid::-webkit-progress-value, .amb-pace__lane--paid::-webkit-progress-value { background: Highlight; }
+  .amb-meter--paid::-moz-progress-bar, .amb-pace__lane--paid::-moz-progress-bar { background: Highlight; }
+  .amb-meter--paid, .amb-pace__lane--paid { border-style: dashed; }
 }
 
 /* ---- 0.7.2, for the Salt apps' move: a count on a tab, a ringed thumb that holds an app's own mark, a week

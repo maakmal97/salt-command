@@ -405,12 +405,14 @@ export async function run({ ok, pageWork }) {
       "a placed order's Bill is Goods at the list price and the Total, with no figure owed: " + head("ord-p1"));
     await part("todo"); await tapRow("ord-r1");
     const r1 = cardOf("ord-r1");
-    ok(/Owed RM 60\.00/.test(head("ord-r1")) && /Paid RM 40\.00/.test(head("ord-r1")) && /Handed 0\.5 of 1/.test(head("ord-r1")) && /Says sent RM 20\.00/.test(head("ord-r1")) && /^Goods RM 100\.00 /.test(head("ord-r1")),
-      "a ready order's head is its goods, what is paid, what they say they sent, what it owes and what is handed over: " + head("ord-r1"));
+    /* 30 Nov 2026 (the pace): the Bill's Handed row is gone; what is handed over (and what is paid) stands as the Bill's two labelled meters at its head, Collected and Paid, each with its figure, the goods figure keeping its unit (30 Nov 2026, Fable's review) */
+    const meters = (id) => [...cardOf(id).querySelectorAll(".ordmoney > li[data-pace-row]")].map((r) => [r.querySelector(".amb-row__title"), r.querySelector(".amb-row__amount")].map((c) => (c ? c.textContent : "")).join(" ")).join(" | ");
+    ok(/Owed RM 60\.00/.test(head("ord-r1")) && /Paid RM 40\.00/.test(head("ord-r1")) && !/Handed/.test(head("ord-r1")) && meters("ord-r1") === "Collected 0.5 of 1 unit | Paid RM 40 of RM 100" && /Says sent RM 20\.00/.test(head("ord-r1")) && /^Goods RM 100\.00 /.test(head("ord-r1")),
+      "a ready order's head is its goods, what is paid, what they say they sent and what it owes, and its two meters say what is handed over and paid: " + head("ord-r1") + " | " + meters("ord-r1"));
     ok(!r1.querySelector(".rdet") && r1.querySelectorAll(".amb-step.is-done").length === 2 && /Ready/.test(r1.querySelector(".amb-step.is-now").textContent),
       "so no Details repeats them, and the track stands at Ready, Paid not yet done while something is owed");
     await part("open"); await tapRow("ord-r2");
-    ok(!/Says sent/.test(head("ord-r2")) && /Owed RM 100\.00/.test(head("ord-r2")) && /Handed 0 of 1/.test(head("ord-r2")), "an order with no claim says none: " + head("ord-r2"));
+    ok(!/Says sent/.test(head("ord-r2")) && /Owed RM 100\.00/.test(head("ord-r2")) && !/Handed/.test(head("ord-r2")) && meters("ord-r2") === "Collected 0 of 1 unit | Paid RM 0 of RM 100", "an order with no claim says none, its meters at nothing: " + head("ord-r2") + " | " + meters("ord-r2"));
     /* plan 5 (16 Oct 2026): Bank and Cash are two tiles over one amount; the one button says the figure and the road (test/admin-card5.mjs proves the rest) */
     /* 17 Nov 2026: re-aimed to the Change sheet (plan v2): the amount and its tiles are the Sheet's; the card's Money received is drawn for their claims and held cash alone, and the told line says what Save sends */
     const r2 = cardOf("ord-r2");

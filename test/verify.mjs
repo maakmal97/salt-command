@@ -2891,7 +2891,7 @@ await (async () => {
   const { w } = await openMaster();
   const read = (expr) => JSON.parse(w.eval("JSON.stringify(" + expr + ")"));
   const NUMS = ["buyUnits", "buyRM", "wavgBuy", "soldUnits", "ledgerStock", "stockCounted", "currentStock", "selfUse", "revTotal", "revCollected",
-    "arGross", "ar", "advTotal", "defUnits", "supRecovGross", "supRecovNet", "cogs", "grossMargin", "marginPct", "goodwillRM"];
+    "arGross", "ar", "advTotal", "defUnits", "supRecovGross", "supRecovNet", "supLostRM", "cogs", "grossMargin", "marginPct", "goodwillRM"];   /* supLostRM: 30 Nov 2026 */
   for (const p of ["salt", "oil"]) {
     w.eval(`setProd(${JSON.stringify(p)});`);
     const mine = X.walk(read("posInputs()"));
@@ -8527,6 +8527,11 @@ await (async () => {
 section("One word per state, and the mark alone: Placed, Confirmed, Declined, More by, no shape word drawn, on the page and the banners (11 and 12 Oct 2026)");
 await (async () => {
   await (await import("./counter-state-words.mjs")).run({ ok });
+})();
+
+section("30 Nov 2026: an order row that has moved part way draws its pace on the customer's Orders, Home and order limit, and the Bill opens on two labelled meters (Ambient 0.7.45)");
+await (async () => {
+  await (await import("./pace-counter.mjs")).run({ ok });
 })();
 
 section("Account leads with this device, and the door names the app: Messages, This device, then the statement under a gap; Sign out is a tap and a tap again (11 Oct 2026)");
@@ -14235,8 +14240,14 @@ await (async () => {
     const cu = rd18("customerRewards().find(function(r){return r.id==='CZ9-CU';})||null");
     ok(!!cu && cu.margin === 550 && cu.n === 2 && cu.earned === 1 && cu.taken === 0.25 && cu.free === 0.75 && cu.toNext === 450,
       "the customer's June and September orders earn one unit, the written-off order and the redemption count for nothing, and the quarter taken is netted: " + JSON.stringify(cu));
-    const ad = rd18("(function(){var r=networkStats().find(function(x){return x.id==='CZ9-AD';});return r?{total:r.marginTotal,earned:r.earned,toNext:r.toNext}:null;})()");
-    ok(!!ad && ad.total === 450 && ad.earned === 0 && ad.toNext === 20, "an associate's written-off order earns nothing either, RM 20 short of their RM 470: " + JSON.stringify(ad));
+    /* 30 Nov 2026 (his answers): a written-off order now stands an associate down on its day (the engine's standDown), so CZ9-AD leaves
+       the network card; their own count is read the card's way (rewardMargin, rewardUnits at the associate's figure), and the written-off
+       order still earns them nothing */
+    const ad = rd18("(function(){var m=rewardMargin('CZ9-AD',[]),u=rewardUnits(m.mine.margin,rewardUnitMargin('salt','associate'));"
+      + "return {total:m.mine.margin,earned:u.earned,toNext:u.toNext,off:POSITION_ENGINE.standDown(sales,'CZ9-AD'),bench:networkStats().some(function(x){return x.id==='CZ9-AD';})};})()");
+    /* the fixture's write-off has no Correction, so writeOffDay dates it at its handover (the order's date) plus the lock, 10 Sep */
+    ok(!!ad && ad.total === 450 && ad.earned === 0 && ad.toNext === 20 && ad.off === "2026-09-10" && ad.bench === false,
+      "an associate's written-off order earns nothing either, RM 20 short of their RM 470, and stands them down off the bench: " + JSON.stringify(ad));
     ok(!rd18("customerRewards().some(function(r){return r.id==='CZ9-AD';})"), "and an associate is not on the customer table, their buying being on their own card");
     const tab18 = String(w18.eval("tabConcentration()"));
     const i18 = tab18.indexOf("Customer rewards"), cardTxt = tab18.slice(i18, tab18.indexOf("</table>", i18));
@@ -32067,7 +32078,9 @@ await (async () => {
     const amt = d.getElementById("payAmt");
     if (amt) { amt.focus(); amt.value = "40"; amt.dispatchEvent(new w.Event("input", { bubbles: true })); }
     phase = 2;
-    await until(() => /Paid/.test((scr().querySelector('[data-part="money"]') || {}).textContent || ""));
+    /* 1 Dec 2026 (v1579): the wait is for the figure the poll brings, RM 30. It waited for the word Paid, which the
+       Bill's Paid meter (the pace) now says from the first movement, so the wait ended before the poll and read RM 0. */
+    await until(() => /RM 30/.test((scr().querySelector('[data-part="money"]') || {}).textContent || ""));
     ok(!!amt && /RM 30/.test(scr().querySelector('[data-part="money"]').textContent) && d.contains(amt) && d.activeElement === amt && amt.value === "40",
       "the money moved and its lines say so, while the amount being typed keeps its field, its focus and its figure");
 
@@ -50651,6 +50664,16 @@ await (async () => {
   await (await import("./admin-orders-v2.mjs")).run({ ok, pageWork });
 })();
 
+section("30 Nov 2026: an order row that has moved part way draws its pace, two lanes, goods then money, on Salt Admin (Ambient 0.7.45)");
+await (async () => {
+  await (await import("./pace-admin-rows.mjs")).run({ ok, pageWork });
+})();
+
+section("30 Nov 2026: the open order's Bill opens on two labelled meters, Collected and Paid, in place of its Handed row, on Salt Admin (Ambient 0.7.45)");
+await (async () => {
+  await (await import("./pace-admin-card.mjs")).run({ ok, pageWork });
+})();
+
 section("2 Nov 2026: the open order, both sides, and the open account, on his canvas");
 await (async () => {
   await (await import("./admin-open-order.mjs")).run({ ok, pageWork });
@@ -50851,6 +50874,11 @@ await (async () => {
 section("18 Nov 2026: what is paid or handed over is taken back from the Change sheet, and a new window after Accept is told or asked");
 await (async () => {
   await (await import("./order-changes-v4.mjs")).run({ ok, pageWork });
+})();
+
+section("30 Nov 2026: an earlier amendment holds a change only while the book the tap read does not carry it");
+await (async () => {
+  await (await import("./amend-held.mjs")).run({ ok });
 })();
 
 section("17 Nov 2026: the customer's Bill says what we changed, and when it was a discount");
@@ -53320,6 +53348,16 @@ await (async () => {
 section("29 Nov 2026: the gate reads the extract on disk, so ledger/ledger.json carries ledger/book.json or nothing ships");
 await (async () => {
   await (await import("./gate-extract.mjs")).run({ ok });
+})();
+
+section("30 Nov 2026: a supplier's loss on a lot: every other defaulted lot paid for is written off at once, beside the one supplier object");
+await (async () => {
+  await (await import("./supplier-lot-loss.mjs")).run({ ok });
+})();
+
+section("30 Nov 2026: an associate stands down on the day of their first written-off sale: off the bench, the cap and new resale, the reward frozen");
+await (async () => {
+  await (await import("./associate-stand-down.mjs")).run({ ok });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);

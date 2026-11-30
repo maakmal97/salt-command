@@ -1,0 +1,108 @@
+[
+  {
+    "name": "the resale account is not read for a write-off",
+    "file": "engine/position.mjs",
+    "find": "    if(!s||!s.defaulted||typeof s.customer!=='string'||ownerCode(s.customer)!==id)return;\n",
+    "replace": "    if(!s||!s.defaulted||typeof s.customer!=='string'||s.customer!==id)return;\n"
+  },
+  {
+    "name": "the latest write-off stands them down, not the first",
+    "file": "engine/position.mjs",
+    "find": "    if(d&&(first==null||d<first))first=d;\n",
+    "replace": "    if(d&&(first==null||d>first))first=d;\n"
+  },
+  {
+    "name": "a later Correction re-dates the write-off",
+    "file": "engine/position.mjs",
+    "find": "    const d=writeOffDay(s,undefined,true);\n",
+    "replace": "    const d=writeOffDay(s,undefined,false);\n"
+  },
+  {
+    "name": "the reward walk counts on after the stand-down",
+    "file": "engine/position.mjs",
+    "find": "    if(off&&day>=off)return;\n",
+    "replace": ""
+  },
+  {
+    "name": "the reward stops reading them as an associate",
+    "file": "engine/position.mjs",
+    "find": "function rewardIsAssociate(state,allSales,id){\n  return (state.associates||[]).includes(id)\n",
+    "replace": "function rewardIsAssociate(state,allSales,id){\n  if(standDown(allSales,id))return false;\n  return (state.associates||[]).includes(id)\n"
+  },
+  {
+    "name": "a first week counts for a stood-down introducer",
+    "file": "engine/position.mjs",
+    "find": "  return off&&s.date>=off?null:link.by;\n",
+    "replace": "  return link.by;\n"
+  },
+  {
+    "name": "the Desk's bench keeps a stood-down associate",
+    "find": "  return [...ids].filter(id=>!isBanned(id)&&(all||!POSITION_ENGINE.standDown(sales,id)));\n",
+    "replace": "  return [...ids].filter(id=>!isBanned(id));\n"
+  },
+  {
+    "name": "the customer reward table takes a stood-down associate",
+    "find": "  const assoc=new Set(associateIds(true)), ids=new Set();",
+    "replace": "  const assoc=new Set(associateIds()), ids=new Set();"
+  },
+  {
+    "name": "Salt Admin keeps a stood-down associate",
+    "file": "src/maker-inputs.js",
+    "find": "  return [...ids].filter((id) => typeof id === \"string\" && !banned.includes(id) && !POSITION_ENGINE.standDown(book.sales, id)).sort();\n",
+    "replace": "  return [...ids].filter((id) => typeof id === \"string\" && !banned.includes(id)).sort();\n"
+  },
+  {
+    "name": "the drafter takes a resale naming a stood-down associate",
+    "file": "src/drafter.js",
+    "find": "    if (assocOff && !(pay.date && String(pay.date) < assocOff))\n",
+    "replace": "    if (false)\n"
+  },
+  {
+    "name": "the drafter refuses a resale dated before the stand-down too",
+    "file": "src/drafter.js",
+    "find": "    if (assocOff && !(pay.date && String(pay.date) < assocOff))\n",
+    "replace": "    if (assocOff)\n"
+  },
+  {
+    "name": "a Correction may newly credit a stood-down associate",
+    "file": "src/drafter.js",
+    "find": "    for (const y of credits(after)) if (!already.has(y.x + \"|\" + y.via) && !said.has(y.x)) {\n",
+    "replace": "    for (const y of credits(after)) if (false) {\n"
+  },
+  {
+    "name": "a Correction refuses a row that already credited them",
+    "file": "src/drafter.js",
+    "find": "    for (const y of credits(after)) if (!already.has(y.x + \"|\" + y.via) && !said.has(y.x)) {\n",
+    "replace": "    for (const y of credits(after)) if (!said.has(y.x)) {\n"
+  },
+  {
+    "name": "a resale may book to a stood-down associate's account",
+    "file": "src/drafter.js",
+    "find": "    dir === \"SELL\" && POSITION_ENGINE.isBucket(String(party)) ? POSITION_ENGINE.ownerCode(String(party)) : null].filter(Boolean))];   /* both, Fable's re-check */\n",
+    "replace": "    null].filter(Boolean))];\n"
+  },
+  {
+    "name": "a named associate hides the account the row books to",
+    "file": "src/drafter.js",
+    "find": "    dir === \"SELL\" && POSITION_ENGINE.isBucket(String(party)) ? POSITION_ENGINE.ownerCode(String(party)) : null].filter(Boolean))];   /* both, Fable's re-check */\n",
+    "replace": "    !assoc && dir === \"SELL\" && POSITION_ENGINE.isBucket(String(party)) ? POSITION_ENGINE.ownerCode(String(party)) : null].filter(Boolean))];\n"
+  },
+  {
+    "name": "an R3 row of theirs may move into their account",
+    "file": "src/drafter.js",
+    "find": "r.stream === \"R2\" ? \"account\" : \"ref\"]",
+    "replace": "\"ref\"]"
+  },
+  {
+    "name": "Accept promises a stood-down associate a unit",
+    "file": "engine/stages.mjs",
+    "find": "  if (off) return { associate: true, standDown: off, error: \"This associate stood down on \" + off + \", with their first written-off sale, and earns no more reward.\" };\n",
+    "replace": ""
+  },
+  {
+    "name": "the fold files a first week for a stood-down introducer",
+    "file": "engine/apply.mjs",
+    "find": "          : E.standDown(book.sales, by) ? `${by} stood down as an associate on ${E.standDown(book.sales, by)}`   /* 30 Nov 2026, his answers */\n",
+    "replace": ""
+  }
+]

@@ -126,8 +126,9 @@ export async function run({ ok }) {
     S.d.querySelector("#pOrder .olater").click(); await until(() => ids(list(S)).length === 6);
     const card = (o) => list(S).querySelector('[data-row="' + o.id + '"]');
     const cR = card(R);
+    /* 30 Nov 2026 (the pace): an agreed order part paid says so in its name after what it waits on, "RM 40.00 of RM 95.00 paid" (test/pace-counter.mjs proves the rest); the row's own words are as they were */
     ok(!!cR && cR.tagName === "BUTTON" && cR.classList.contains("amb-row") && !cR.querySelector("button, a, input")
-      && /^Order of \d\d \w{3} \d{4}, 2\.5 units, Ready to collect, RM 55\.00 to pay$/.test(cR.getAttribute("aria-label") || ""),
+      && /^Order of \d\d \w{3} \d{4}, 2\.5 units, Ready to collect, RM 55\.00 to pay, RM 40\.00 of RM 95\.00 paid$/.test(cR.getAttribute("aria-label") || ""),
       "an order is one Row, the whole row one control named by its day, size, state and what it waits on: " + (cR && cR.getAttribute("aria-label")));
     ok(!!cR && /^Ready to collect, RM 55\.00 to pay$/.test(t(cR.querySelector(".amb-row__sub"))) && t(cR.querySelector(".amb-row__amount")) === "RM 95.00"
       && /^\d\d \w{3} \d{4}$/.test(t(cR.querySelector(".amb-row__age"))) && !cR.querySelector(".salt-status, .amb-chip"),

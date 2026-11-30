@@ -272,8 +272,8 @@
   {
     "name": "U4b the join's Add ID names no introducer",
     "file": "stmt/owner.js",
-    "find": "if(introBy)idBody.introducer=introBy;",
-    "replace": "void introBy;"
+    "find": ".some(function(item){return item.code===introBy;}))idBody.introducer=introBy;",
+    "replace": ".some(function(item){return item.code===introBy;}))void introBy;"
   },
   {
     "name": "U7d every Add ID names the introducer",
@@ -286,5 +286,17 @@
     "file": "stmt/owner.js",
     "find": "if(d.product==='salt'){ d.select.value='0.3';",
     "replace": "if(d.product==='salt'){ d.select.value='';"
+  },
+  {
+    "name": "the join's Add ID names a minter off the bench",
+    "file": "stmt/owner.js",
+    "find": "if(introBy&&(catalog.associates||[]).some(function(item){return item.code===introBy;}))idBody.introducer=introBy;",
+    "replace": "if(introBy)idBody.introducer=introBy;"
+  },
+  {
+    "name": "the fill line promises a minter off the bench their first week",
+    "file": "stmt/owner.js",
+    "find": "(codeOfUser(joinHold.by)&&(f.bench||[]).indexOf(codeOfUser(joinHold.by))>=0?', their first week counting for them':'')",
+    "replace": "(codeOfUser(joinHold.by)?', their first week counting for them':'')"
   }
 ]
