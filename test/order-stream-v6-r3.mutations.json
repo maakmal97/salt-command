@@ -4,7 +4,7 @@
  {"name":"W1 a referee's row never counts","file":"engine/position.mjs","find":"const r3=s&&ownerCode(s.customer)!==id&&r3Of(book,s)===id?ownerCode(s.customer):null;","replace":"const r3=null;"},
  {"name":"W2 a gift of the referee's counts","file":"engine/position.mjs","find":"if((s.product||'salt')!==product||s.rewardOf||s.loyal||s.goodwill||","replace":"if((s.product||'salt')!==product||s.rewardOf||s.loyal||"},
  {"name":"W2 an unpaid referee row counts","file":"engine/position.mjs","find":"      s={...s,rwdStep:null,rwdRate:null,listRM:null};\n    }else{","replace":"      s={...s,rwdStep:null,rwdRate:null,listRM:null,cash:s.total};\n    }else{"},
- {"name":"W2 an introducer with no opening","file":"engine/position.mjs","find":"return (state.REWARD_OPEN||{})[link.by]&&rewardIsAssociate(","replace":"return rewardIsAssociate("},
+ {"name":"W2 an introducer with no opening","file":"engine/position.mjs","find":"if(!((state.REWARD_OPEN||{})[link.by]&&rewardIsAssociate(","replace":"if(!(rewardIsAssociate("},
  {"name":"W3 his gift to the referee netted off the unit","file":"engine/position.mjs","find":"s={...s,rwdStep:null,rwdRate:null,listRM:null};","replace":"s={...s,rwdStep:null,rwdRate:null};"},
  {"name":"W3 the referee's stamp kept","file":"engine/position.mjs","find":"s={...s,rwdStep:null,rwdRate:null,listRM:null};","replace":"s={...s,listRM:null};"},
  {"name":"W4 the last link wins","file":"engine/position.mjs","find":"return (state&&state.INTRODUCTIONS||[]).find(e=>e&&typeof e.by==='string'","replace":"return (state&&state.INTRODUCTIONS||[]).findLast(e=>e&&typeof e.by==='string'"},

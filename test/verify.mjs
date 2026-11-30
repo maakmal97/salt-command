@@ -14235,8 +14235,14 @@ await (async () => {
     const cu = rd18("customerRewards().find(function(r){return r.id==='CZ9-CU';})||null");
     ok(!!cu && cu.margin === 550 && cu.n === 2 && cu.earned === 1 && cu.taken === 0.25 && cu.free === 0.75 && cu.toNext === 450,
       "the customer's June and September orders earn one unit, the written-off order and the redemption count for nothing, and the quarter taken is netted: " + JSON.stringify(cu));
-    const ad = rd18("(function(){var r=networkStats().find(function(x){return x.id==='CZ9-AD';});return r?{total:r.marginTotal,earned:r.earned,toNext:r.toNext}:null;})()");
-    ok(!!ad && ad.total === 450 && ad.earned === 0 && ad.toNext === 20, "an associate's written-off order earns nothing either, RM 20 short of their RM 470: " + JSON.stringify(ad));
+    /* 30 Nov 2026 (his answers): a written-off order now stands an associate down on its day (the engine's standDown), so CZ9-AD leaves
+       the network card; their own count is read the card's way (rewardMargin, rewardUnits at the associate's figure), and the written-off
+       order still earns them nothing */
+    const ad = rd18("(function(){var m=rewardMargin('CZ9-AD',[]),u=rewardUnits(m.mine.margin,rewardUnitMargin('salt','associate'));"
+      + "return {total:m.mine.margin,earned:u.earned,toNext:u.toNext,off:POSITION_ENGINE.standDown(sales,'CZ9-AD'),bench:networkStats().some(function(x){return x.id==='CZ9-AD';})};})()");
+    /* the fixture's write-off has no Correction, so writeOffDay dates it at its handover (the order's date) plus the lock, 10 Sep */
+    ok(!!ad && ad.total === 450 && ad.earned === 0 && ad.toNext === 20 && ad.off === "2026-09-10" && ad.bench === false,
+      "an associate's written-off order earns nothing either, RM 20 short of their RM 470, and stands them down off the bench: " + JSON.stringify(ad));
     ok(!rd18("customerRewards().some(function(r){return r.id==='CZ9-AD';})"), "and an associate is not on the customer table, their buying being on their own card");
     const tab18 = String(w18.eval("tabConcentration()"));
     const i18 = tab18.indexOf("Customer rewards"), cardTxt = tab18.slice(i18, tab18.indexOf("</table>", i18));
