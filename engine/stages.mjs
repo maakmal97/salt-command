@@ -1061,11 +1061,8 @@ export const ORDER_NOT_NEEDED = Object.freeze(["a purchase", "a sale with no cus
 export const ORDERLESS_KNOWN = Object.freeze({
   s053: "two live sales of one day and figure, which no order can tell apart (with s208)",
   s208: "two live sales of one day and figure, which no order can tell apart (with s053)",
-  s182: "CN3-WM, still owing: imported once it is settled",
-  s235: "CN3-WM, still owing: imported once it is settled",
-  s236: "CN3-WM, still owing: imported once it is settled",
   s234: "a line of a trip whose other line an order already names"
-});
+});   /* 30 Nov 2026: s182, s235 and s236 (CN3-WM, still owing) left the list when he wrote them off; a written-off row needs no order */
 export function orderlessSales(book, orders, idx) {
   const E = POSITION_ENGINE, live = (orders || []).filter((o) => o && !o.test && !["cancelled", "declined"].includes(o.status));
   const rids = new Set(live.filter((o) => o.rid).map((o) => String(o.rid)));

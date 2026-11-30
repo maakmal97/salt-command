@@ -1150,9 +1150,9 @@ and loyalty units' own `nextRid` calls); everything else changes a row already b
 The reading is the engine's `orderlessSales` (`engine/stages.mjs`): a live customer row is named when a live order (not cancelled or declined,
 not a test account's) carries its `rid`, or names its key and the row is that key's row as `rowIndex` reads it (the one live site row at a key
 whose twins are cancelled, s395's shape; several orders naming one row is a shared group, whose sums the tie-out checks). A row importOf refuses
-for a reason in `ORDER_NOT_NEEDED` needs no order. `ORDERLESS_KNOWN` names the rows known to have none yet, each with its reason: s182, s235 and
-s236 (CN3-WM, still owing), s234 (a line of a trip whose other line an order names), and s053 and s208 (two live sales of one key, which no order
-can tell apart). A rid leaves the list in a version once it is imported. The tie-out returns the rest as `orderless`, its own list outside `faults`,
+for a reason in `ORDER_NOT_NEEDED` needs no order. `ORDERLESS_KNOWN` names the rows known to have none yet, each with its reason: s234 (a line
+of a trip whose other line an order names), and s053 and s208 (two live sales of one key, which no order can tell apart). A rid leaves the list
+in a version once it is imported, or once it needs no order: s182, s235 and s236 (CN3-WM, still owing) left it on 30 Nov 2026, written off. The tie-out returns the rest as `orderless`, its own list outside `faults`,
 `waiting` and `clean`, so `deskImport`'s clean gate still passes and a settled orderless row can be imported; Salt Admin's Ledger check draws it
 under "Sales no order names".
 
