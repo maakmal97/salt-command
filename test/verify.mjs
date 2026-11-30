@@ -50853,6 +50853,11 @@ await (async () => {
   await (await import("./order-changes-v4.mjs")).run({ ok, pageWork });
 })();
 
+section("30 Nov 2026: an earlier amendment holds a change only while the book the tap read does not carry it");
+await (async () => {
+  await (await import("./amend-held.mjs")).run({ ok });
+})();
+
 section("17 Nov 2026: the customer's Bill says what we changed, and when it was a discount");
 await (async () => {
   await (await import("./order-told-page.mjs")).run({ ok, pageWork });

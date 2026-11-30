@@ -613,7 +613,9 @@
   `POST /orders/<id>/restate`, the Counter's `/all/maker/orders/<id>/restate` under a request id). Refused: a
   collection with a delivery charge, a size under what is handed over, a size change on an order closed short, a
   claim waiting, a total under the floor at the size, a figure under what is paid and still on its way to the row
-  (`rowRoom`, until it lands), an earlier amendment not yet on the book. A figure under what is paid is taken (06 Oct
+  (`rowRoom`, until it lands), an earlier amendment not yet on the book (30 Nov 2026: pending, or approved and neither
+  folded nor held open in the Book view the tap read, its `booked`; `amendHolds` in `engine/stages.mjs`, Take back the same; before
+  this an approved one held until the day's compaction set `committed_at`). A figure under what is paid is taken (06 Oct
   2026): the answer carries `refund`, the card says it, and the fold opens a `customerRefunds` row for the difference as
   the Correction lands (the engine's `refundOnOverpay`, the same rule on every sale amendment, a payment over the row
   included). The board is never repriced; the order book's `restate`

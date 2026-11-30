@@ -793,8 +793,17 @@ export function settledFromRow(o, row) {
   return Object.assign({ qty, total, delivery, paid, moved }, way ? { mode: way } : {});
 }
 
+/* 30 Nov 2026 (a change refused for hours after the one before it was approved): AN EARLIER AMENDMENT HOLDS A CHANGE ONLY WHILE THE BOOK THE TAP READ
+   DOES NOT CARRY IT. Pending holds, always (a tap may book an entry a moment before D1 says approved, and voids it if D1 never does). Approved holds
+   until it is on the book: folded (committed_at, which since the Book became the source only the day's compaction sets), or held open in the Book's
+   view the tap read, named in that book's `booked` from the same read as its figures (src/book.js viewOf: an entry the view could not replay is left
+   out of `booked`, so it still holds). A book from the mirror carries no `booked`, and the rule is as before. The same question as item 3B's gate
+   ("its Accept has landed", which waits on committed_at): `onTheBook` is the one answer for both. */
+export const heldOpen = (book, id) => !!book && Array.isArray(book.booked) && typeof id === "string" && book.booked.includes(id);
+export const onTheBook = (d, book) => !!d && d.status === "approved" && (!!d.committed_at || heldOpen(book, d.id));
+export const amendHolds = (d, book) => !!d && (d.status === "pending" || (d.status === "approved" && !onTheBook(d, book)));
 /** Amend after Accept (06 Oct 2026): one Correction restating size, goods and delivery. ctx: { book, room, earlier: the order's
- *  Amendment drafts ({status, committed_at}), live: a yes waiting on an amendment or null }. */
+ *  Amendment drafts ({id, status, committed_at}, read by amendHolds against this book), live: a yes waiting on an amendment or null }. */
 export function restateTap(o, at, body, ctx) {
   const { book, room, earlier, live } = ctx;
   /* his answer of 17 Oct 2026: a completed order keeps Amend; figures that leave it owing open it again on the site */
@@ -855,7 +864,7 @@ export function restateTap(o, at, body, ctx) {
     const paidRow = +(was.total + was.delivery - r.owes).toFixed(2);
     if (owed < paidRow + r.on - 0.004) return { status: 409, error: "the row has " + rm(paidRow) + " paid and " + rm(r.on) + " more on its way, so it cannot come to " + rm(owed) + " until that lands" };
   }
-  if (earlier.some((x) => x.status === "pending" || (x.status === "approved" && !x.committed_at)))
+  if (earlier.some((x) => amendHolds(x, book)))
     return { status: 409, error: "an earlier amendment of this order is not on the book yet: wait for it to land" };
   if (live && live.status === "waiting") return { status: 409, error: "an earlier amendment of this order is waiting to be drafted" };
   /* 18 Nov 2026 (the plan's version 4, Fable's note at v1525): A CHANGE OF WAY ALONE, WITH NOTHING HANDED OVER, is the order's alone: the row holds no way
@@ -932,7 +941,7 @@ export function lowerTap(o, at, body, ctx) {
     return { status: 409, error: "the order and its row do not agree yet: wait for the Desk to catch up, then try again" };
   const r = room ? room(ledgerKeyOf(o), ridOwn(o)) : null;
   if (r && r.on > 0.004) return { status: 409, error: "money is already on its way to this row: decide it before taking any back" };
-  if (earlier.some((x) => x.status === "pending" || (x.status === "approved" && !x.committed_at)))
+  if (earlier.some((x) => amendHolds(x, book)))
     return { status: 409, error: "an earlier amendment of this order is not on the book yet: wait for it to land" };
   if (live && live.status === "waiting") return { status: 409, error: "an earlier amendment of this order is waiting to be drafted" };
   const cash = +(+row.cash || 0).toFixed(2), deliv = +(+row.deliveredQty || 0).toFixed(3);
