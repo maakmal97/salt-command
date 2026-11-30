@@ -98,19 +98,25 @@
 {
 "name": "R11: an order whose Accept he rejected is never stamped, as before 30 Nov 2026",
 "file": "src/orders.js",
-"find": "    const hand = !own && ack.status === \"rejected\" && !(await orderInFlight(env, o, bound));",
+"find": "    const hand = !own && ack.status === \"rejected\" && road !== \"site\" && !(await orderInFlight(env, o, bound));",
 "replace": "    const hand = false;"
 },
 {
 "name": "R11: a rejected Accept is stamped while a draft of the order's is on its way",
 "file": "src/orders.js",
-"find": "    const hand = !own && ack.status === \"rejected\" && !(await orderInFlight(env, o, bound));",
-"replace": "    const hand = !own && ack.status === \"rejected\";"
+"find": "    const hand = !own && ack.status === \"rejected\" && road !== \"site\" && !(await orderInFlight(env, o, bound));",
+"replace": "    const hand = !own && ack.status === \"rejected\" && road !== \"site\";"
+},
+{
+"name": "R11: a rejected Accept takes a row the site made",
+"file": "src/orders.js",
+"find": "    const hand = !own && ack.status === \"rejected\" && road !== \"site\" && !(await orderInFlight(env, o, bound));",
+"replace": "    const hand = !own && ack.status === \"rejected\" && !(await orderInFlight(env, o, bound));"
 },
 {
 "name": "R11: an Accept still waiting under Approve is read as a rejected one",
 "file": "src/orders.js",
-"find": "    const hand = !own && ack.status === \"rejected\" && !(await orderInFlight(env, o, bound));",
+"find": "    const hand = !own && ack.status === \"rejected\" && road !== \"site\" && !(await orderInFlight(env, o, bound));",
 "replace": "    const hand = !own && ack.status !== \"approved\";"
 },
 {

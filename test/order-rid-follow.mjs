@@ -257,13 +257,20 @@ export async function run({ ok }) {
     ok(rec.count === 0 && rec.repeat === 0 && !rec.why, "R11: so the gate's healthy run is no longer begun again by them: " + J(rec));
     /* a second Accept of the order's on its way: the rejected draft is not the last word, so nothing is stamped until it lands */
     const W2 = world(); W2.draft(ACK_A, A, no); W2.draft("2026-11-19T01:00:00.000Z", A, { status: "pending", committed: null });
-    const E2 = envOf(W2, [order()]), t2 = await tieOut(E2.env, book([row({ rid: "s395" })]), NOW);
+    const E2 = envOf(W2, [order()]), t2 = await tieOut(E2.env, book([row({ rid: "s395", road: "desk" })]), NOW);
     const W3 = world(); W3.draft(ACK_A, A, no);
-    const E3 = envOf(W3, [order()]), t3 = await tieOut(E3.env, book([row({ rid: "s395" })]), NOW);
+    const E3 = envOf(W3, [order()]), t3 = await tieOut(E3.env, book([row({ rid: "s395", road: "desk" })]), NOW);
     ok(t2.clean && J(t2.stamp) === "[]" && J(t3.stamp) === J([{ u: "u1", id: A, rid: "s395" }]), "R11: never while a draft of the order's is on its way, and at once when none is: " + J([t2.stamp, t3.stamp]));
     /* an Accept still waiting under Approve is not a rejected one */
     const W4 = world(); W4.draft(ACK_A, A, { status: "pending", committed: null });
-    const E4 = envOf(W4, [order()]), t4 = await tieOut(E4.env, book([row({ rid: "s395" })]), NOW);
-    ok(t4.ok && !(t4.stamp || []).length, "R11: an Accept still waiting under Approve is never read as a rejected one: " + J(t4.stamp));
+    const E4 = envOf(W4, [order()]), t4 = await tieOut(E4.env, book([row({ rid: "s395", road: "desk" })]), NOW);
+    ok(t4.clean && J(t4.stamp) === "[]", "R11: an Accept still waiting under Approve is never read as a rejected one: " + J([t4.clean, t4.stamp]));
+    /* Fable's review: a row the site made is some Accept's own row, never a rejected one's; and a second Accept's yes filed and not yet drafted is on its way too */
+    const E5 = envOf(W3, [order()]), t5 = await tieOut(E5.env, book([row({ rid: "s395" })]), NOW);
+    ok(t5.clean && J(t5.stamp) === "[]", "R11: a rejected Accept never takes a row the site made: " + J([t5.clean, t5.stamp]));
+    const W6 = world(); W6.draft(ACK_A, A, no);
+    W6.db.prepare("INSERT INTO preapproval (id,order_id,u,stage,hash,shown,entry,entry_at,status,at) VALUES (?,?,?,?,?,?,?,?,?,?)").run("y6", A, "u1", "ack", "h", "{}", null, "2026-11-20T02:59:00.000Z", "waiting", "2026-11-20T02:58:00.000Z");
+    const E6 = envOf(W6, [order()]), t6 = await tieOut(E6.env, book([row({ rid: "s395", road: "desk" })]), NOW);
+    ok(t6.clean && J(t6.stamp) === "[]", "R11: nor while a yes of his for the order waits on its entry: " + J([t6.clean, t6.stamp, t6.faults]));
   }
 }

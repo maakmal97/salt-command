@@ -2670,7 +2670,7 @@ export async function tieOut(env, mirror, now = new Date(), opts = {}) {
     }
     /* item 3A (M1): an order that ties out with its row, read by key, is a candidate for that row's rid; stampRids takes it only while the whole check is clean */
     if (!diff.length && !ended && row && f.by === "key" && !row.cancelled && STAMP_RID_RE.test(String(row.rid || "")) && (n.get(k) || 0) === 1
-      && POSITION_ENGINE.ownerCode(row.customer) === o.code) stamp.push({ o, rid: row.rid });
+      && POSITION_ENGINE.ownerCode(row.customer) === o.code) stamp.push({ o, rid: row.rid, road: row.road });
     /* and an order whose rid names a row no longer live (cancelled, or another book's) with no live row to move to: its stages naming that rid are refused at drafting, so it is listed (staleRid) */
     else if (!ended && o.rid && f.by === "key" && !isImported(o)) staleRid.push({ order: o.id, who: tieWho(o), rid: o.rid });
     if (!diff.length) continue;
@@ -2698,19 +2698,21 @@ export async function tieOut(env, mirror, now = new Date(), opts = {}) {
    30 Nov 2026 (item 3B's gate never came due): AN ORDER WHOSE ACCEPT HE REJECTED AND BOOKED BY HAND TAKES ITS ROW'S RID TOO. Two orders of 30 Sep 2026 share the
    row he booked at the Desk (s219) after rejecting each one's own Accept; `approved and landed` could never be true of them, so every pass read them by key, the
    backfill would have passed over them as well, and the gate's healthy run began again each time. A rejected draft is no row to come, so the row the clean
-   tie-out resolved is the order's: stamped once nothing of the order's is on its way (orderInFlight: a second Accept, a move, a yes of his waiting). A draft
-   still pending, or approved and not yet on the book, is stamped only when it lands, as before. */
+   tie-out resolved is the order's: stamped once nothing of the order's is on its way (orderInFlight: a second Accept, a move, a yes of his waiting), and only
+   onto a row the site did not make (Fable's review: a site row is always some Accept's own row, so it is never taken for a rejected one's; an order whose
+   approval mark failed heals by the first road once it is told again). A draft still pending, or approved and not yet on the book, is stamped only when it
+   lands, as before. */
 export const STAMP_RID_RE = /^[a-z][0-9]{1,6}$/;
 const STAMP_MAX = 40;
 async function stampable(env, cands, bound, max = STAMP_MAX) {
   const out = [];
-  for (const { o, rid } of cands) {
+  for (const { o, rid, road } of cands) {
     if (out.length >= max) break;
     if (!o.u || !o.id || o.test || !ROWED_ON_SITE.includes(o.status)) continue;
     const ack = await ackFate(env, o, bound);
     if (!ack) continue;
     const own = !!ack.landed && ack.status === "approved";
-    const hand = !own && ack.status === "rejected" && !(await orderInFlight(env, o, bound));
+    const hand = !own && ack.status === "rejected" && road !== "site" && !(await orderInFlight(env, o, bound));
     if (!own && !hand) continue;
     out.push(Object.assign({ u: o.u, id: o.id, rid }, o.rid ? { ridWas: o.rid } : {}));
   }

@@ -1172,7 +1172,7 @@ Additive: the key stays the road for an order with no rid, and nothing is remove
   A dry backfill runs the check read only: it lets go of no stale yes. Orders sharing one row each take its one rid (his answer F). Never from
   the Accept draft, never onto a cancelled row, never while the check has a fault. **An order whose Accept he rejected and booked by hand takes
   its row's rid too** (30 Nov 2026): a rejected draft is no row to come, so the row the clean tie-out resolved is the order's, stamped once nothing
-  of the order's is on its way (`orderInFlight`). Until then the two orders sharing the Desk's row s219 were read by key on every pass and the gate
+  of the order's is on its way (`orderInFlight`), and only onto a row the site did not make (`road` not `site`: a site row is some Accept's own). Until then the two orders sharing the Desk's row s219 were read by key on every pass and the gate
   record's healthy run began again each time, so item 3B never came due.
 - **The Counter takes a rid once** (`decideDesk`'s mark, `ROW_RID_RE`, a letter and its number): a second rid only by a mark naming the first as
   `ridWas`, refused 409 otherwise; a replay over a moved order changes nothing. `rid` is never in `CUSTOMER_FIELDS`.
