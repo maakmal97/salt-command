@@ -27,6 +27,10 @@
 # proved the phone serving, and writes or clears its notice only while the phone still serves it.
 # Since 10 Oct 2026 it stands down when CI already passed the whole suite on that tree (chain's last
 # step, `Has CI already run the suite on this tree?`): a merge level with master is not tested again.
+# Since 01 Dec 2026 it starts beside chain where chain makes no commit (a push, or a dispatch asking
+# for no stage, probe or export): job tip reads master's tip, job suite-early tests it while chain
+# deploys, and job suite runs after chain only on a sha suite-early did not test. One verdict waits
+# for both; the deploy waits for neither.
 #
 # SETUP, AND IT IS THE ONE THING ONLY HE CAN DO. The repo holds these six secrets and no other
 # (05 Oct 2026); a secret no step reads is deleted, never kept "in case":
@@ -758,6 +762,91 @@ jobs:
       # long gone; the step's work was done on its first run. The publish now reads both keys back,
       # which catches a write that fails but NOT a later step that undoes it, so this stays absent.
 
+  # ---- THE SUITE BESIDE CHAIN, NOT AFTER IT (01 Dec 2026, his word "Build all eight", fix 1) ------
+  # On a version push chain took 6.8 min and the suite 7.2 more after it (run 46576188365), so the
+  # verdict came at about 14. Where chain makes no commit, the tree it proves is master's tip as the
+  # run starts, so the suite can start then: job tip reads that tree beside chain, and job
+  # suite-early tests it while chain deploys. Chain commits nothing on a push, nor on a dispatch
+  # asking for no stage, probe or export (the Book is the source since 10 Nov 2026, so only a day's
+  # export commits); a scheduled run and any other dispatch may stage, fold or export, and tip stands
+  # down for them. Job suite still tests the sha chain proved whenever suite-early did not test that
+  # very sha (master moved, tip failed or stood down), so each tree is tested once. The deploy waits
+  # for no suite (v522 stands): the run's verdict and the phone's notice wait for both.
+  # A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand and read every job.
+  tip:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.stage_only && !inputs.probe_key && !inputs.export)
+    runs-on: ubuntu-latest
+    # BOUNDED: a checkout, one read, and suite-proved's two minutes at most.
+    timeout-minutes: 5
+    # read only: the tree, and the CI runs suite-proved asks about, as chain's last step reads them
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: read
+    outputs:
+      sha: ${{ steps.read.outputs.sha }}
+      rev: ${{ steps.read.outputs.rev }}
+      early: ${{ steps.early.outputs.early }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { ref: master }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: '24' }
+
+      - name: The tree at master's tip
+        id: read
+        run: |
+          set -euo pipefail
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "rev=$(node -p "require('./public/rev.json').id")" >> "$GITHUB_OUTPUT"
+
+      # As chain's last step asks of the tree it proved: CI's whole suite on this tree stands suite-early
+      # down, and anything else, an API error included, starts it.
+      - name: Has CI already run the suite on master's tip?
+        id: proved
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          node tools/suite-proved.mjs --sha "${{ steps.read.outputs.sha }}"
+
+      # early=1 is what starts suite-early, written last, so a tip that failed before here starts nothing
+      # and job suite tests chain's sha as before.
+      - name: Does the suite start beside chain?
+        id: early
+        run: |
+          set -euo pipefail
+          early=1
+          if [ -n "${{ steps.proved.outputs.proved }}" ]; then early=0; fi
+          echo "early=$early" >> "$GITHUB_OUTPUT"
+          echo "early=$early (master at ${{ steps.read.outputs.sha }}; CI run '${{ steps.proved.outputs.proved }}' proved it)"
+
+  # Three parts on the tree tip read, a runner each, cut as job suite's. No lock, and it writes nothing.
+  suite-early:
+    needs: tip
+    if: needs.tip.outputs.early == '1'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    # BOUNDED as job suite: a checkout, npm ci and a third of the suite; 20 is a hang guard.
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { ref: "${{ needs.tip.outputs.sha }}" }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: '24', cache: npm }
+      - run: npm ci
+
+      - name: The full suite, beside chain
+        run: npm test -- --part ${{ matrix.part }}/3 --jobs 2
+
   # ---- THE FULL SUITE, AFTER THE PHONE IS LIVE (v522), IN ITS OWN JOB (26 Sep 2026) -----------
   # Off the critical path: the clock has stopped by now, and this job takes NO LOCK, so the next
   # approval's chain starts while it runs; nothing cancels or queues it, and two in flight are two
@@ -765,10 +854,12 @@ jobs:
   # failure turns the run red, which emails, and job suite-notice writes it where the phone shows
   # refusals under a synthetic id above the watermark, seen on the Approve view until a suite passes.
   suite:
-    needs: chain
-    # A job-level `if` drops the implied success(), so chain's own success is named. It stands down when
-    # CI has already passed the whole suite on this tree (chain's `proved`, 10 Oct 2026): a skip, never red.
-    if: needs.chain.result == 'success' && needs.chain.outputs.deploy == '1' && needs.chain.outputs.proved == ''
+    needs: [chain, tip]
+    # A status function named drops the implied success(), so a tip that failed or stood down still lets
+    # this run, and chain's own success is named; !cancelled() and not always(), so a run cancelled by hand
+    # starts no runners. It stands down when CI has already passed the whole suite on this tree (chain's
+    # `proved`, 10 Oct 2026), or when suite-early tested the very sha chain proved (01 Dec 2026): a skip, never red.
+    if: "!cancelled() && needs.chain.result == 'success' && needs.chain.outputs.deploy == '1' && needs.chain.outputs.proved == '' && (needs.tip.result != 'success' || needs.tip.outputs.early != '1' || needs.tip.outputs.sha != needs.chain.outputs.sha)"
     runs-on: ubuntu-latest
     # ONE PART A RUNNER (05 Oct 2026, his instruction). The repo went private on 01 Oct and its runners
     # have two cores while it is private, so three shards ran as two fighting over them: the suite went from about
@@ -807,9 +898,11 @@ jobs:
 
   # ---- THE NOTICE, ONCE FOR THE THREE PARTS (05 Oct 2026) -----------------------------------
   # Each part runs on its own runner, so a part that passed could clear a notice another part
-  # raised. The phone hears one verdict, job suite's, after all three: failure if any part failed.
+  # raised. The phone hears one verdict, after all three: failure if any part failed. Since 01 Dec
+  # 2026 it is the verdict of the job that tested the sha chain proved, suite-early or suite, heard
+  # once both are done.
   suite-notice:
-    needs: [chain, suite]
+    needs: [chain, tip, suite-early, suite]
     if: always() && needs.chain.result == 'success' && needs.chain.outputs.deploy == '1'
     runs-on: ubuntu-latest
     # BOUNDED: a checkout, npm ci, one read of /rev and one D1 write.
@@ -842,8 +935,25 @@ jobs:
           echo "same=$same" >> "$GITHUB_OUTPUT"
           echo "same=$same (phone on $got, this suite tested ${{ needs.chain.outputs.rev }})"
 
+      # WHICH SUITE SPEAKS (01 Dec 2026): suite-early when it tested the very sha chain proved, the rule job
+      # suite stands down by; job suite otherwise. A suite-early on another sha tested a build the phone never had.
+      - name: Which suite tested the build chain proved?
+        id: verdict
+        if: always()
+        run: |
+          set -euo pipefail
+          job=suite
+          result="${{ needs.suite.result }}"
+          if [ "${{ needs.tip.result }}" = "success" ] && [ "${{ needs.tip.outputs.early }}" = "1" ] && [ "${{ needs.tip.outputs.sha }}" = "${{ needs.chain.outputs.sha }}" ]; then
+            job=suite-early
+            result="${{ needs.suite-early.result }}"
+          fi
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "job $job tested ${{ needs.chain.outputs.sha }}: $result"
+
       - name: Say so on the phone if the suite failed
-        if: always() && needs.suite.result == 'failure' && steps.live.outputs.same == '1'
+        if: always() && steps.verdict.outputs.result == 'failure' && steps.live.outputs.same == '1'
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -855,7 +965,7 @@ jobs:
       # THE DESK INFORMS WHEN THE SUITE IS RED (19 Oct 2026, the notifications plan P5): the same verdict and the same guard as the
       # note above, once for the three parts. A word on the phone, no row, no figure; never fails the run.
       - name: Wake the phone, the suite is red
-        if: always() && needs.suite.result == 'failure' && steps.live.outputs.same == '1'
+        if: always() && steps.verdict.outputs.result == 'failure' && steps.live.outputs.same == '1'
         continue-on-error: true
         env:
           PUSH_KEY: ${{ secrets.SALT_PUSH_KEY }}
@@ -873,7 +983,7 @@ jobs:
       # six. It goes the moment a later run's suite passes, which is the thing it was about, or CI's passed on this
       # very tree and job suite stood down for it (10 Oct 2026); a skip without that proof is not a pass.
       - name: Clear a test notice once the suite passes
-        if: steps.live.outputs.same == '1' && (needs.suite.result == 'success' || needs.chain.outputs.proved != '')
+        if: steps.live.outputs.same == '1' && (steps.verdict.outputs.result == 'success' || needs.chain.outputs.proved != '')
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
