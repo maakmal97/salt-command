@@ -92,13 +92,31 @@
  {
   "name": "the date is a labelled cell",
   "file": "stmt/page.js",
-  "find": "[tw('rew.date'),l.date||'','amb-table__bare']",
-  "replace": "[tw('rew.date'),l.date||'','']"
+  "find": "[tw('rew.date'),l.date||'','is-day amb-table__bare']",
+  "replace": "[tw('rew.date'),l.date||'','is-day']"
  },
  {
   "name": "the size is a labelled cell",
   "file": "stmt/page.js",
   "find": "unitsOf(l.qty,p.unit),'is-num amb-table__bare']",
   "replace": "unitsOf(l.qty,p.unit),'is-num']"
+ },
+ {
+  "name": "the Counter's heads are not column heads",
+  "file": "stmt/page.js",
+  "find": "h.setAttribute('scope','col'); tr.appendChild(h);",
+  "replace": "tr.appendChild(h);"
+ },
+ {
+  "name": "the date cell is not the day column",
+  "file": "stmt/page.js",
+  "find": "[tw('rew.date'),l.date||'','is-day amb-table__bare']",
+  "replace": "[tw('rew.date'),l.date||'','amb-table__bare']"
+ },
+ {
+  "name": "a second register stands in the associates' place, not even",
+  "file": "stmt/owner.js",
+  "find": "wrap.appendChild(assocTable(cards.products));",
+  "replace": "var again=assocTable(cards.products); again.querySelector('table').classList.remove('amb-table--even'); wrap.appendChild(assocTable(cards.products)); wrap.appendChild(again);"
  }
 ]

@@ -2625,11 +2625,11 @@ const CLIENT_JS = `
            Ambient's amb-table--even and the columns meet down the page */
         /* and where there is no room each line is brief (Fable's review): what it was its title, its ringgit trailing, its day and size under it */
         var t=el('table','amb-table amb-table--stack amb-table--even amb-table--brief'), th=el('thead'), tr=el('tr');
-        [[tw('rew.date'),'is-day'],[tw('rew.what'),''],[tw('sh.size'),'is-num'],['RM','is-num']].forEach(function(c){ tr.appendChild(el('th',c[1]||null,c[0])); });
+        [[tw('rew.date'),'is-day'],[tw('rew.what'),''],[tw('sh.size'),'is-num'],['RM','is-num']].forEach(function(c){ var h=el('th',c[1]||null,c[0]); h.setAttribute('scope','col'); tr.appendChild(h); });
         th.appendChild(tr); t.appendChild(th);
         var tb=el('tbody');
         shown.forEach(function(l){
-          var row=el('tr'), cells=[[tw('rew.date'),l.date||'','amb-table__bare'],[tw('rew.what'),tw(l.kind==='own'?'rew.bought':'rew.through'),'',1],[tw('sh.size'),unitsOf(l.qty,p.unit),'is-num amb-table__bare'],['RM',rm(l.rm),'is-num amb-table__lead amb-table__bare']];
+          var row=el('tr'), cells=[[tw('rew.date'),l.date||'','is-day amb-table__bare'],[tw('rew.what'),tw(l.kind==='own'?'rew.bought':'rew.through'),'',1],[tw('sh.size'),unitsOf(l.qty,p.unit),'is-num amb-table__bare'],['RM',rm(l.rm),'is-num amb-table__lead amb-table__bare']];
           cells.forEach(function(c){ var td=el(c[3]?'th':'td',c[2]||null,c[1]); if(c[3]) td.setAttribute('scope','row'); else td.setAttribute('data-label',c[0]); row.appendChild(td); });
           tb.appendChild(row);
         });

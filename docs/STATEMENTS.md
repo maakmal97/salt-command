@@ -2305,7 +2305,7 @@ to it in a timer after the tap, so two turns never leave it shut; the books left
 
 **Tables that share their heads share their columns** (his word of 01 Dec 2026, Ambient-wide): they are one table where they follow each other (the Ledger check, the associates) and each takes
 `amb-table--even` where something else stands between them (Approve's Now and After on each card, the Counter's reward lines of each book). The suite draws no layout engine, so `test/tables-even.mjs`
-holds the structure (no two tables of one place share their heads unless each is even) and the columns' left edges are measured in Chromium outside it.
+holds the structure (no two tables of one place share their heads unless each is even, read over Approve, the Counter's reward lines and the whole of Salt Admin drawn on its busiest day) and the columns' left edges are measured in Chromium outside it.
 
 Counter notes are disabled because these specific paths cannot prove arbitrary prose is
 free of names and places. `GET inputs` returns the active-book and roster catalog, including open
