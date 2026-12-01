@@ -10652,7 +10652,7 @@ await (async () => {
   } finally { try { rm7(B7); } catch (e) { } try { rm7(M7); } catch (e) { } }
 })();
 
-section("v521: the fold as one call");
+section("v521a: the fold as one call, the reply's checks and the request's one schema");
 await (async () => {
   const F = await import("../tools/foldcall.mjs");
   const ids = ["2099-01-01T00:00:00.001Z"];
@@ -10674,11 +10674,9 @@ await (async () => {
      rows (probe run 36204519170). The request is built through requestFor at 1 and 60 rows and must
      carry one schema, with no id in it and its unions under the limit (16; refused at 29), counted by
      the suite's own walk, which is proved on a literal first. */
-  const UNION_LIMIT = 16;
-  const unionsIn = (s) => (s && typeof s === "object") ? Object.values(s).reduce((a, v) => a + unionsIn(v), (Array.isArray(s.type) && s.type.length > 1) || Array.isArray(s.anyOf) ? 1 : 0) : 0;
+  const { UNION_LIMIT, unionsIn, idsN, reqSchema: schemaAt } = await import("./v521-fold.mjs");   /* one count of the unions, shared with v521e */
   ok(unionsIn({ type: "object", properties: { a: { type: ["string", "null"] }, b: { anyOf: [{ type: "number" }, { type: "null" }] }, c: { type: "string" }, d: { type: ["number"] } } }) === 2, "the union count reads a type array and an anyOf, and nothing else");
-  const idsN = (n) => Array.from({ length: n }, (_, i) => "2099-01-01T00:00:00." + String(i).padStart(3, "0") + "Z");
-  const reqSchema = (n) => { const ii = idsN(n); return F.requestFor({ todayKL: "02 Jan 2099", version: { last: "v998", next: "v999" }, items: ii.map((id) => ({ id })) }, ii).output_config.format.schema; };
+  const reqSchema = (n) => schemaAt(F, n);
   const s1 = reqSchema(1), s60 = reqSchema(60);
   ok(JSON.stringify(s1) === JSON.stringify(s60) && !JSON.stringify(s60).includes(idsN(60)[59]) && unionsIn(s60) <= UNION_LIMIT,
     "the request carries one schema whatever the batch, naming no id, with " + unionsIn(s60) + " union-typed parameter(s) against the API's " + UNION_LIMIT);
@@ -10703,24 +10701,23 @@ await (async () => {
     "the dossier's ladder carries the totals for the size and the same figures per unit, 362.5 over 6.25 units being 58 a unit");
   ok(F.requestFor({ todayKL: "02 Jan 2099", version: { last: "v998", next: "v999" }, items: [] }, []).system.map((b) => b.text || b).join("").includes("never a unit rate against a total"),
     "the house rules say to compare like with like, never a unit rate against a total");
+})();
 
+section("v521b: the fold as one call, end to end on a fixture: the dossier, and a fake reply refused or folded");
+await (async () => {
+  const F = await import("../tools/foldcall.mjs");
+  const ids = ["2099-01-01T00:00:00.001Z"];
+  const good = { version: "v999", title: "ONE UNIT TO A REGULAR", notes: ["<b>ONE ROW.</b> A paragraph that says what was folded and what the inventory did, at length enough."],
+    rows: { [ids[0]]: { note: "<b>1 UNIT, PAID AND COLLECTED.</b> Clear of the floor by a margin the dossier gives, costed at the inventory's own rate.", rowNote: null, cost: null } },
+    stockNote: "", stockCost: null, stockCostNote: "" };
   /* END TO END ON A FIXTURE, through a fake reply: the tool plans, builds the dossier off the real
-     master, takes the notes, and folds with fold.mjs into copies of the book and the master. */
-  const { mkdirSync: mk9, rmSync: rm9, copyFileSync: cp9, readFileSync: rf9, writeFileSync: wf9, existsSync } = await import("node:fs");
+     master, takes the notes, and folds with fold.mjs into copies of the book and the master. The batch is staged in test/v521-fold.mjs. */
+  const { readFileSync: rf9, writeFileSync: wf9, existsSync } = await import("node:fs");
   const { join: j9 } = await import("node:path");
   const { execFileSync: ex9 } = await import("node:child_process");
-  const dir9 = j9(REPO, "test", "tmp", "foldcall-" + Date.now());
-  mk9(dir9, { recursive: true });
-  const bk9 = JSON.parse(rf9(FROZEN_BOOK, "utf8"));
-  const party9 = bk9.sales.filter((r) => r.customer && r.date && !r.cancelled).slice(-1)[0].customer;
-  const B9 = j9(dir9, "book.json"), M9 = j9(dir9, "salt_command.html"), S9 = j9(dir9, "_to_fold.json"), N9 = j9(dir9, "_fold_notes.json"), FD9 = j9(dir9, "_folded.json"), FAKE9 = j9(dir9, "reply.json");
-  cp9(FROZEN_BOOK, B9); cp9(FROZEN_MASTER, M9); cp9(j9(REPO, "master", "changelog.json"), j9(dir9, "changelog.json"));
-  const id9 = "2099-01-02T00:00:00.001Z";
-  wf9(S9, JSON.stringify({ ok: true, count: 1, approved: [{ id: id9, collection: "sales",
-    row: { customer: party9, qty: 1, total: 130, cost: 48, cash: 130, delivery: 0, handover: "collected", date: "2099-01-02", deliveredQty: 1, deliveredOn: "2099-01-02", paidOn: "2099-01-02" },
-    reasoning: "Sold 1 unit of salt for RM 130.", flags: ["a flag from the drafter"], amends: null, amendKind: null,
-    entry: { raw: "Sell 1 unit for RM 130", payload: { mode: "new", qty: 1, total: 130 } }, decidedAt: "2099-01-02T00:01:00.000Z", decidedBy: "phone" }] }));
-  const args9 = ["--staged", S9, "--book", B9, "--master", M9, "--notes", N9, "--folded", FD9, "--today", "2099-01-02"];
+  const { stage, id9 } = await import("./v521-fold.mjs");
+  const fx = stage({ REPO, FROZEN_BOOK, FROZEN_MASTER }, "foldcall");
+  const { party: party9, B: B9, M: M9, FD: FD9, FAKE: FAKE9, args: args9 } = fx;
   const run9 = (env) => { try { return { code: 0, out: ex9(process.execPath, [j9(REPO, "tools", "foldcall.mjs"), ...args9], { cwd: REPO, encoding: "utf8", stdio: "pipe", env: { ...process.env, ...env } }) }; } catch (e) { return { code: e.status, out: String(e.stdout || "") + String(e.stderr || "") }; } };
   /* the dossier, read from the dry run: it carries the ladder for the size and the party's rows */
   const dryArgs = [j9(REPO, "tools", "foldcall.mjs"), ...args9, "--dry"];
@@ -10732,20 +10729,41 @@ await (async () => {
   ok(it9.party && it9.party.code === party9 && it9.party.lastRows.length > 0 && it9.party.medianRate > 0 && it9.drafterFlags[0] === "a flag from the drafter", "and the party's last rows, median rate and the drafter's flag");
   ok(dd.inventory.position && typeof dd.inventory.position.stock === "number" && typeof dd.inventory.position.owedOut === "number", "and the inventory position from the engine");
   ok(dj.user.includes(JSON.stringify([id9])) && dj.schema.properties.rows.type === "array" && /never kg or kilo/.test(dj.system), "the request binds the reply to the batch's ids under the house rules");
+  /* a fake reply that breaks the rules is refused, and nothing is folded */
+  wf9(FAKE9, JSON.stringify({ ...good, version: dd.version.next, rows: { [id9]: { note: "<b>ONE UNIT.</b> A note with an em-dash \u2014 which the house never writes, at length enough to pass.", rowNote: null, cost: null } } }));
+  const bad9 = run9({ SALT_FOLD_FAKE: FAKE9 });
+  ok(bad9.code === 1 && /em-dash/.test(bad9.out) && !existsSync(FD9), "a reply against the house rules folds nothing");
+  /* a good reply folds: the row is on the copied book at the next version, and the master carries it */
+  wf9(FAKE9, JSON.stringify({ ...good, version: dd.version.next, title: "ONE UNIT TO " + party9, rows: { [id9]: { note: "<b>1 UNIT COLLECTED AND PAID, RM 130.</b> Clear of the floor for 1 unit on the desk's own ladder, costed at the inventory's own RM 48, the drafter's flag read and answered by the figures.", rowNote: null, cost: null } } }));
+  const good9 = run9({ SALT_FOLD_FAKE: FAKE9 });
+  const after9 = JSON.parse(rf9(B9, "utf8"));
+  const row9 = after9.sales.find((r) => r.date === "2099-01-02" && r.customer === party9 && r.total === 130);
+  ok(good9.code === 0 && row9 && /RM 130/.test(row9.note) && after9.QUEUE_COMMITTED === id9, "a good reply folds the row into the book with its note and moves the watermark");
+  ok(existsSync(FD9) && JSON.parse(rf9(FD9, "utf8")).ids[0] === id9 && new RegExp('const evolution=\\[\\{"v":"' + dd.version.next + '"').test(rf9(M9, "utf8")), "names the id in _folded.json and stamps the master with the next version");
+  fx.rm();
+})();
+
+section("v521c: the fold as one call with no key lands on the tool's notes (v791)");
+await (async () => {
   /* v791: NO KEY IS NO LONGER A STOP (his instruction of 22 Sep 2026). Its own copies of the book
      and the master, because unlike every run above it this one FOLDS, and a folded batch would
      stand the good reply below down. Proved on the book it writes, never on the run's own words. */
-  const dirN = j9(REPO, "test", "tmp", "foldcall-nokey-" + Date.now());
-  mk9(dirN, { recursive: true });
-  const BN = j9(dirN, "book.json"), MN = j9(dirN, "salt_command.html"), SN = j9(dirN, "_to_fold.json"), NN = j9(dirN, "_fold_notes.json"), FDN = j9(dirN, "_folded.json");
-  cp9(FROZEN_BOOK, BN); cp9(FROZEN_MASTER, MN); cp9(j9(REPO, "master", "changelog.json"), j9(dirN, "changelog.json")); cp9(S9, SN);
-  const argsN = ["--staged", SN, "--book", BN, "--master", MN, "--notes", NN, "--folded", FDN, "--today", "2099-01-02"];
+  const { readFileSync: rf9, existsSync } = await import("node:fs");
+  const { join: j9 } = await import("node:path");
+  const { execFileSync: ex9 } = await import("node:child_process");
+  const { stage, id9 } = await import("./v521-fold.mjs");
+  const fx = stage({ REPO, FROZEN_BOOK, FROZEN_MASTER }, "foldcall-nokey");
+  const { party: party9, B: BN, M: MN, args: argsN } = fx;
   const nokey = (() => { try { return { code: 0, out: ex9(process.execPath, [j9(REPO, "tools", "foldcall.mjs"), ...argsN], { cwd: REPO, encoding: "utf8", stdio: "pipe", env: { ...process.env, SALT_FOLD_FAKE: "", ANTHROPIC_API_KEY: "" } }) }; } catch (e) { return { code: e.status, out: String(e.stdout || "") + String(e.stderr || "") }; } })();
   const afterN = existsSync(BN) ? JSON.parse(rf9(BN, "utf8")) : null;
   const rowN = afterN && afterN.sales.find((r) => r.date === "2099-01-02" && r.customer === party9 && r.total === 130);
   ok(nokey.code === 0 && rowN && afterN.QUEUE_COMMITTED === id9, "v791: with no key the fold LANDS on the tool's own notes rather than leaving the batch staged");
   ok(rowN && /no judgement is recorded/.test(rowN.note) && /WRITTEN BY THE TOOL, NOT A MODEL/.test(rf9(MN, "utf8")), "and the row note and the version entry both say no judgement is in them");
-  rm9(dirN, { recursive: true, force: true });
+  fx.rm();
+})();
+
+section("v521d: the fold as one call to an API that never answers is cut, and the fold still lands");
+await (async () => {
   /* 26 Sep 2026: AN API THAT NEVER ANSWERS IS CUT, and the fold still lands. A local server takes the
      request and says nothing; foldcall is pointed at it with a 2 s bound and no retries, on its own
      copies, and must land on the tool's notes. The SDK's own bound is ten minutes an attempt.
@@ -10756,6 +10774,9 @@ await (async () => {
      words say which timer fired ("Request timed out." is the SDK's; the server's drop reads as a connection
      error). The bound is 2 s, not 300 ms, because the SDK starts it before it connects, and a starved
      client must still reach the server inside it. The child's kill is a hang guard only. */
+  const { readFileSync: rf9, existsSync } = await import("node:fs");
+  const { join: j9 } = await import("node:path");
+  const { stage, id9 } = await import("./v521-fold.mjs");
   {
     const { createServer } = await import("node:http");
     const { spawn: sp9 } = await import("node:child_process");
@@ -10777,10 +10798,8 @@ await (async () => {
       c.on("close", (code) => { clearTimeout(kill); res({ code, out }); });
     });
     const cutBy = (h) => (h ? h.by + " at " + h.ms + " ms" : "no request");
-    const dirT = j9(REPO, "test", "tmp", "foldcall-silent-" + Date.now());
-    mk9(dirT, { recursive: true });
-    const BT = j9(dirT, "book.json"), MT = j9(dirT, "salt_command.html"), ST = j9(dirT, "_to_fold.json");
-    cp9(FROZEN_BOOK, BT); cp9(FROZEN_MASTER, MT); cp9(j9(REPO, "master", "changelog.json"), j9(dirT, "changelog.json")); cp9(S9, ST);
+    const fx = stage({ REPO, FROZEN_BOOK, FROZEN_MASTER }, "foldcall-silent");
+    const { party: party9, B: BT, M: MT, S: ST, dir: dirT } = fx;
     const tm = await timed(["--staged", ST, "--book", BT, "--master", MT, "--notes", j9(dirT, "_fold_notes.json"), "--folded", j9(dirT, "_folded.json"), "--today", "2099-01-02"]);
     const foldHits = hits.splice(0), foldHeld = held.splice(0);
     const afterT = existsSync(BT) ? JSON.parse(rf9(BT, "utf8")) : null;
@@ -10793,16 +10812,27 @@ await (async () => {
     ok(pr.code === 1 && held.length === 1 && held[0].by === "client" && /FAIL\s+the call was refused: Request timed out/.test(pr.out) && hits.length === 1,
       "the key probe takes the same bound: it cuts a silent API itself, inside the server's 10 s, and fails (cut by " + cutBy(held[0]) + ", exit " + pr.code + ", " + hits.length + " request)");
     srv.closeAllConnections(); srv.close();
-    rm9(dirT, { recursive: true, force: true });
+    fx.rm();
   }
+})();
+
+section("v521e: the fold as one call, a reply in the schema's shape lands as the model's");
+await (async () => {
+  const F = await import("../tools/foldcall.mjs");
   /* 26 Sep 2026: A REPLY IN THE SCHEMA'S SHAPE LANDS AS THE MODEL'S. A local API answers the call with
      rows as an array and rowNote and cost empty, as the schema asks; the row folds on that note with the
      draft's own cost, and the probe sends the very schema the fold sent. */
+  const { readFileSync: rf9, existsSync } = await import("node:fs");
+  const { join: j9 } = await import("node:path");
+  const { stage, id9, nextVersion, unionsIn, reqSchema } = await import("./v521-fold.mjs");
+  const s60 = reqSchema(F, 60);
   {
     const { createServer } = await import("node:http");
     const { spawn: sp9 } = await import("node:child_process");
     let sent = null;
-    const reply = { version: dd.version.next, title: "ONE UNIT TO " + party9, notes: ["<b>ONE ROW FOLDED.</b> A paragraph that says what was folded and what the inventory did, long enough to pass."],
+    const fx = stage({ REPO, FROZEN_BOOK, FROZEN_MASTER }, "foldcall-model");
+    const { party: party9, B: BM, M: MM, S: SM, dir: dirM } = fx;
+    const reply = { version: nextVersion(F, MM), title: "ONE UNIT TO " + party9, notes: ["<b>ONE ROW FOLDED.</b> A paragraph that says what was folded and what the inventory did, long enough to pass."],
       rows: [{ id: id9, note: "<b>1 UNIT COLLECTED AND PAID, RM 130.</b> Written by the fixture model, clear of the floor for 1 unit on the desk's own ladder.", rowNote: "", cost: "" }],
       stockNote: "", stockCost: null, stockCostNote: "" };
     const srv = createServer((req, res) => {
@@ -10818,10 +10848,6 @@ await (async () => {
       });
     });
     await new Promise((r) => srv.listen(0, "127.0.0.1", r));
-    const dirM = j9(REPO, "test", "tmp", "foldcall-model-" + Date.now());
-    mk9(dirM, { recursive: true });
-    const BM = j9(dirM, "book.json"), MM = j9(dirM, "salt_command.html"), SM = j9(dirM, "_to_fold.json");
-    cp9(FROZEN_BOOK, BM); cp9(FROZEN_MASTER, MM); cp9(j9(REPO, "master", "changelog.json"), j9(dirM, "changelog.json")); cp9(S9, SM);
     const env = { ...process.env, ANTHROPIC_BASE_URL: "http://127.0.0.1:" + srv.address().port, ANTHROPIC_API_KEY: "sk-fixture-not-a-key", ANTHROPIC_AUTH_TOKEN: "",
       SALT_FOLD_TIMEOUT_MS: "10000", SALT_FOLD_RETRIES: "0", SALT_FOLD_FAKE: "", SALT_FOLD_NOMODEL: "", SALT_FOLD_MODEL: "", CLOUDFLARE_API_TOKEN: "" };
     const call = (args) => new Promise((res) => {
@@ -10855,22 +10881,9 @@ await (async () => {
       "the fold's call caches the house rules and the dossier, five minutes each (" + JSON.stringify([sysB && sysB.cache_control, userB && userB.cache_control]) + ")");
     ok(F.cacheLine({ input_tokens: 40, cache_creation_input_tokens: 0, cache_read_input_tokens: 9000 }) === "cache 0 written, 9000 read, 40 uncached",
       "and the log says what the cache wrote and read");
-    rm9(dirM, { recursive: true, force: true });
+    fx.rm();
   }
-  /* a fake reply that breaks the rules is refused, and nothing is folded */
-  wf9(FAKE9, JSON.stringify({ ...good, version: dd.version.next, rows: { [id9]: { note: "<b>ONE UNIT.</b> A note with an em-dash \u2014 which the house never writes, at length enough to pass.", rowNote: null, cost: null } } }));
-  const bad9 = run9({ SALT_FOLD_FAKE: FAKE9 });
-  ok(bad9.code === 1 && /em-dash/.test(bad9.out) && !existsSync(FD9), "a reply against the house rules folds nothing");
-  /* a good reply folds: the row is on the copied book at the next version, and the master carries it */
-  wf9(FAKE9, JSON.stringify({ ...good, version: dd.version.next, title: "ONE UNIT TO " + party9, rows: { [id9]: { note: "<b>1 UNIT COLLECTED AND PAID, RM 130.</b> Clear of the floor for 1 unit on the desk's own ladder, costed at the inventory's own RM 48, the drafter's flag read and answered by the figures.", rowNote: null, cost: null } } }));
-  const good9 = run9({ SALT_FOLD_FAKE: FAKE9 });
-  const after9 = JSON.parse(rf9(B9, "utf8"));
-  const row9 = after9.sales.find((r) => r.date === "2099-01-02" && r.customer === party9 && r.total === 130);
-  ok(good9.code === 0 && row9 && /RM 130/.test(row9.note) && after9.QUEUE_COMMITTED === id9, "a good reply folds the row into the book with its note and moves the watermark");
-  ok(existsSync(FD9) && JSON.parse(rf9(FD9, "utf8")).ids[0] === id9 && new RegExp('const evolution=\\[\\{"v":"' + dd.version.next + '"').test(rf9(M9, "utf8")), "names the id in _folded.json and stamps the master with the next version");
-  rm9(dir9, { recursive: true, force: true });
 })();
-
 section("26 Sep 2026: every workflow job is bounded, and the lint refuses one that is not");
 await (async () => {
   /* Read by the suite's own pattern, not the lint's parser: a job is a key two spaces under jobs:,
@@ -12511,7 +12524,7 @@ await (async () => {
      in "S1 1.23", since this read the source and passed over the hyphens the page sends (24 Sep 2026) */
   ok(/\(process\.env\.STMT_KEY \|\| ""\)\.trim\(\)/.test(readFileSync(join(REPO, "tools", "stmt-publish.mjs"), "utf8")), "the publish trims STMT_KEY as the generator does");
   /* 26 Sep 2026: the six retries became three with a 90 s bound an attempt; the silent-API run in
-     "v521: the fold as one call" proves the client takes these options */
+     "v521d: the fold as one call to an API that never answers" proves the client takes these options */
   { const { sdkOptions } = await import("../tools/foldcall.mjs");
     const d = sdkOptions({}), set = sdkOptions({ SALT_FOLD_RETRIES: "0", SALT_FOLD_TIMEOUT_MS: "300" }), junk = sdkOptions({ SALT_FOLD_RETRIES: "-1", SALT_FOLD_TIMEOUT_MS: "x" });
     ok(d.maxRetries === 3 && d.timeout === 90000 && set.maxRetries === 0 && set.timeout === 300 && junk.maxRetries === 3 && junk.timeout === 90000,
