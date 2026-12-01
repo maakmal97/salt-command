@@ -25,7 +25,7 @@
   "replace": ".filter(l=>/:\\d+:\\d+\\)?\\s*$/.test(l))[1]||'';"
  },
  {
-  "name": "P2: renders are not counted by reason",
+  "name": "P3: renders are not counted by reason",
   "find": "P.why[why]=(P.why[why]||0)+1;",
   "replace": "P.why[why]=1;"
  },
@@ -36,8 +36,8 @@
  },
  {
   "name": "P4: a render under the timer draws a mark",
-  "find": "finally{try{P.n.render++;",
-  "replace": "finally{try{document.querySelector('main.main').appendChild(document.createElement('i'));P.n.render++;"
+  "find": "finally{open.pop();try{P.n.render++;",
+  "replace": "finally{open.pop();try{document.querySelector('main.main').appendChild(document.createElement('i'));P.n.render++;"
  },
  {
   "name": "P4: reading the text draws it on the page",
@@ -45,7 +45,7 @@
   "replace": "  window.saltPerf=function(){document.body.appendChild(document.createElement('pre'));\n    return ['SALT_PERF, build '"
  },
  {
-  "name": "P4: reading the text stores it",
+  "name": "P1: reading the text stores it",
   "find": "      .concat(P.ring.map(e=>String(e.t).padStart(8)",
   "replace": "      .concat((localStorage.setItem('salt-perf','1'),[])).concat(P.ring.map(e=>String(e.t).padStart(8)"
  },
@@ -78,5 +78,30 @@
   "name": "P5: Copy is not the system ghost",
   "find": "<button type=\"button\" class=\"salt-ghost\" data-perf=\"copy\">",
   "replace": "<button type=\"button\" class=\"look-tile\" data-perf=\"copy\">"
+ },
+ {
+  "name": "P2: a render's recomputes take places in the ring",
+  "find": "if(inR){inR.n++;inR.ms+=ms;}else put(",
+  "replace": "if(inR){inR.n++;inR.ms+=ms;}put("
+ },
+ {
+  "name": "P2: a render's recomputes are not shown in its line",
+  "find": "+(e.k==='render'?'  ('+e.rc+' recomputes, '+e.rcMs+' ms)':'')",
+  "replace": "+''"
+ },
+ {
+  "name": "P5: Tab leaves the sheet",
+  "find": "if(e.shiftKey?i<=0:i===L){e.preventDefault();f[e.shiftKey?L:0].focus();}};",
+  "replace": "};"
+ },
+ {
+  "name": "P5: Escape goes on past the sheet",
+  "find": "if(e.key==='Escape'){e.stopPropagation();e.preventDefault();shut();return;}",
+  "replace": "if(e.key==='Escape'){e.preventDefault();shut();return;}"
+ },
+ {
+  "name": "P5: Close clears the address to nothing",
+  "find": "+(typeof curAddr==='string'&&curAddr?'#'+curAddr:'')",
+  "replace": ""
  }
 ]
