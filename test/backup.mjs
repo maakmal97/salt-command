@@ -289,5 +289,35 @@ async function orders({ ok, B, world, priv, J }) {
   const rT = await B.runOrderExport(wT.env, NOW2), hT = JSON.parse(wT.r2.m.get("orderexport/2026-10-25.json") || "{}"), recT = await wT.kv.get(B.ORDEREXPORT_LAST, "json");
   ok(rT.ok && hT.dumpAt === "2026-10-24T16:20:00.000Z" && recT.dumpAt === hT.dumpAt && !leaks(wT.r2.m.get(rT.key)).length && !leaks(J(recT)).length,
     "the dump's own time is written down in the Desk's ISO form, so nothing it says beside the time reaches the header or the record: " + J({ ok: rT.ok || rT.error, dumpAt: hT.dumpAt }));
+
+  /* G4. THE FALL GUARD: a book emptied or rolled back is not filed over the day's good copy */
+  const sized = (ord, ev, at = NOW2) => fake(answer(dumpAt(at.toISOString(), (d) => {
+    d.tables[0].rows = Array.from({ length: ev }, (_, i) => [i + 1, "e" + i]);
+    d.tables[2].rows = Array.from({ length: ord }, (_, i) => ["x", "o" + i]);
+  })));
+  const fall = async (ord, ev, was, at = NOW2) => {
+    const x = await withSite(sized(ord, ev, at));
+    await x.r2.put("orderexport/2026-10-25.json", "the day's earlier copy", { customMetadata: { at: "2026-10-24T15:20:00.000Z", ord: String(was.ord), ev: String(was.ev) } });
+    const s = await B.runOrderExport(x.env, at);
+    return { s, x, rec: await x.kv.get(B.ORDEREXPORT_LAST, "json"), day: x.r2.m.get("orderexport/2026-10-25.json") };
+  };
+  const f1 = await fall(50, 400, { ord: 100, ev: 400 }), f2 = await fall(100, 300, { ord: 100, ev: 400 });
+  ok(f1.s.ok === false && /^the order book holds 50 fewer orders than this day's earlier copy; the earlier copy kept$/.test(f1.s.error) && f1.rec.ok === false && f1.day === "the day's earlier copy"
+    && f2.s.ok === false && /holds 100 fewer events/.test(f2.s.error) && f2.day === "the day's earlier copy",
+    "an hour whose book holds far fewer orders, or events, than the day's file is a failed hour, said, and the day's earlier copy is kept: " + J([f1.s.error, f2.s.error]));
+  const f3 = await fall(85, 400, { ord: 100, ev: 400 }), f4 = await fall(975, 4000, { ord: 1000, ev: 4000 }), f5 = await fall(90, 400, { ord: 100, ev: 400 });
+  ok(f3.s.ok && f4.s.ok && f5.s.ok && f3.day !== "the day's earlier copy",
+    "a fall of 20 rows or fewer, or of no more than a tenth, files as usual: a test account dropped is not a lost book: " + J([f3.s.ok || f3.s.error, f4.s.ok || f4.s.error, f5.s.ok || f5.s.error]));
+  const w9 = await withSite(sized(100, 400));
+  const h1 = await B.runOrderExport(w9.env, NOW2), kept1 = w9.r2.m.get("orderexport/2026-10-25.json");
+  const later = new Date(NOW2.getTime() + 3600000);
+  w9.env.STMT_SITE = sized(40, 400, later);
+  const h2 = await B.runOrderExport(w9.env, later);
+  ok(h1.ok && h2.ok === false && /60 fewer orders/.test(h2.error) && w9.r2.m.get("orderexport/2026-10-25.json") === kept1,
+    "the job's own file carries the counts the guard reads, so the next hour of a fallen book is refused against it: " + J([h1.ok || h1.error, h2.error]));
+  const nextDay = new Date(NOW2.getTime() + 86400000);
+  const f6 = await fall(10, 40, { ord: 100, ev: 400 }, nextDay);
+  ok(f6.s.ok && f6.s.key === "orderexport/2026-10-26.json" && f6.day === "the day's earlier copy",
+    "the guard reads the day's own file only, so the next day's first hour files freely, and yesterday's copy stays: " + J({ ok: f6.s.ok || f6.s.error, key: f6.s.key }));
 }
 const b64len = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).length;

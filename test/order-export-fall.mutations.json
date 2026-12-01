@@ -1,0 +1,50 @@
+[
+ {
+  "name": "the guard is not asked",
+  "file": "src/backup.js",
+  "find": "    if (fell) throw new Error(fell);\n",
+  "replace": ""
+ },
+ {
+  "name": "a fall of any size files",
+  "file": "src/backup.js",
+  "find": "export const ORDEREXPORT_FALL_ROWS = 20;",
+  "replace": "export const ORDEREXPORT_FALL_ROWS = 2000;"
+ },
+ {
+  "name": "a fall of any size is refused",
+  "file": "src/backup.js",
+  "find": "drop > ORDEREXPORT_FALL_ROWS && drop > was / 10",
+  "replace": "drop > 0"
+ },
+ {
+  "name": "a fall of a tenth or less is refused",
+  "file": "src/backup.js",
+  "find": "drop > ORDEREXPORT_FALL_ROWS && drop > was / 10",
+  "replace": "drop > ORDEREXPORT_FALL_ROWS"
+ },
+ {
+  "name": "the guard reads the orders alone",
+  "file": "src/backup.js",
+  "find": "[[\"ord\", \"orders\"], [\"ev\", \"events\"]]",
+  "replace": "[[\"ord\", \"orders\"]]"
+ },
+ {
+  "name": "the guard reads yesterday's file",
+  "file": "src/backup.js",
+  "find": "const fell = orderFall(((await env.BACKUP.head(key)) || {}).customMetadata, rows);",
+  "replace": "const fell = orderFall(((await env.BACKUP.head(orderExportKeyFor(new Date(now.getTime() - 86400000)))) || {}).customMetadata, rows);"
+ },
+ {
+  "name": "the fallen hour is filed before it is refused",
+  "file": "src/backup.js",
+  "find": "    if (fell) throw new Error(fell);\n",
+  "replace": "    if (fell) { await env.BACKUP.put(key, \"fallen\"); throw new Error(fell); }\n"
+ },
+ {
+  "name": "the file carries no counts for the guard",
+  "file": "src/backup.js",
+  "find": "customMetadata: { at, ord: String(rows.ord), ev: String(rows.ev) }",
+  "replace": "customMetadata: { at }"
+ }
+]

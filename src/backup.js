@@ -190,6 +190,18 @@ export async function orderTableHashes(tables) {
   }
   return out;
 }
+/* THE FALL GUARD: an emptied or rolled-back order book still answers a good dump, so the day's file is not overwritten by one holding far
+   fewer orders or events than it does (more than ORDEREXPORT_FALL_ROWS and more than a tenth): that hour is a failed one, which the digest
+   hears of, and the day's earlier copy stays. The day's own file only, read from its metadata, so the next day's first hour files freely. */
+export const ORDEREXPORT_FALL_ROWS = 20;
+export function orderFall(meta, rows) {
+  if (!meta) return null;
+  for (const [t, word] of [["ord", "orders"], ["ev", "events"]]) {
+    const was = Number(meta[t]), drop = was - rows[t];
+    if (Number.isInteger(was) && drop > ORDEREXPORT_FALL_ROWS && drop > was / 10) return "the order book holds " + drop + " fewer " + word + " than this day's earlier copy; the earlier copy kept";
+  }
+  return null;
+}
 /* the body, counted as it is read: past the cap the read is cancelled and nothing is parsed */
 async function readCapped(r, cap) {
   if (+r.headers.get("content-length") > cap) { try { await r.body.cancel(); } catch (e) { /* nothing to read */ } throw new Error("the dump is over the cap of " + cap + " bytes"); }
@@ -232,6 +244,8 @@ export async function runOrderExport(env, now = new Date()) {
     const dumpAt = new Date(Date.parse(dump.at)).toISOString(), frozen = dump.frozen, hashes = await orderTableHashes(dump.tables);
     dump = null;
     const key = orderExportKeyFor(now);
+    const fell = orderFall(((await env.BACKUP.head(key)) || {}).customMetadata, rows);
+    if (fell) throw new Error(fell);
     /* the bytes the Counter sent, sealed as they came: the plaintext is built around them, not from a second copy of the parse */
     const sealed = await backupSeal(pub, new TextEncoder().encode("{\"v\":1,\"app\":\"salt-order-export\",\"at\":" + JSON.stringify(at) + ",\"hashes\":" + JSON.stringify(hashes) + ",\"dump\":" + text + "}"));
     const body = JSON.stringify({ v: 1, app: "salt-order-export", at, dumpAt, tables: names, rows, ...sealed });
