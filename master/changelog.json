@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1580",
+  "d": "1 Dec 2026",
+  "t": "THE DESK TIMES ITSELF, AND ITEM 3B&#39;S CLOCK CAN RUN",
+  "n": [
+   "<b>THE DESK TIMES ITSELF.</b> SALT_PERF, the Desk&#39;s own timer, keeps how long each render and each recompute took, why each render ran, and the long tasks where the browser reports them, in a ring of the last 50; it draws, stores and sends nothing. <b>Open /desk#perf on the phone</b>: a sheet shows the timings as text, with Copy to send them. On the laptop, saltPerf() in the console reads the same. Nothing else on the Desk changes.",
+   "<b>A FIRST-OPEN 404 NAMES ITS CAUSE.</b> When the Desk&#39;s page cannot be served, the answer now carries the store&#39;s own status and the Worker logs what kind of request met it. Nothing reproduced it today in 27 tries; the next one will say why.",
+   "<b>ITEM 3B&#39;S CLOCK CAN RUN.</b> The health record that gates item 3B no longer begins again when a day&#39;s new order is read by key before the evening compaction lands its Accept; an Accept older than 36 hours, rejected, pending or landed still counts. Its eight healthy days start from this version.",
+   "<b>THE THREE PLANS, IN ORDER.</b> The Desk speed, one-object and Rust plans with their decks, the six-wave sequence, Wave 0&#39;s brief, the baseline of 01 Dec 2026 and the run after the timer, and the two read-only lists for Plans 2 and 3 are filed under docs. No route, price or figure changed."
+  ]
+ },
+ {
   "v": "v1579",
   "d": "1 Dec 2026",
   "t": "AN ORDER PART WAY SHOWS HOW FAR, AT A GLANCE",
