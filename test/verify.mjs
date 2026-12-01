@@ -53860,5 +53860,10 @@ await (async () => {
   await (await import("./publish-level.mjs")).priced({ ok });
 })();
 
+section("01 Dec 2026: Vendors part 1: a vendor's figures are one copy for the Desk's Sourcing and Salt Admin, a lot's own rate never the blended cost");
+await (async () => {
+  await (await import("./vendor-stats.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    whenever the queue held anything, so an acknowledged, refused or stuck entry went every ten
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. */
-var SALT_BUILD_ID="a3c8ba4c4ec8231b";
+var SALT_BUILD_ID="05024bd5f8a2b533";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -7551,6 +7551,137 @@ function latestCogs(purchases,onOrBefore){
   }
   return {p:n.p,rid:n.p.rid||null,date:n.date,quote:+quote.toFixed(6),freight:+freight.toFixed(6),units:+units.toFixed(4),rate:+((quote+freight)/units).toFixed(4),lots:lots};
 }
+/* ============ A VENDOR'S FIGURES (01 Dec 2026, the Vendors plan, Part 1) ============
+   ONE COPY, TWO DRAWINGS. The Desk's Sourcing tab (its supplierStats, now a one-line wrapper) and Salt Admin's Vendors
+   readings both call these, so the two can never tell one vendor two ways. Everything is read off the lots and the day
+   passed in, never a page's PROD or TODAY.
+   A LOT'S OWN RATE is its quote and freight over the units it landed, the lot alone. Never latestCogs, which blends a
+   small lot with the lots before it (COST_MIN): p057 reads its own MYR 94 a unit while candy's cost reads MYR 47.20. The
+   vendor page shows each lot's own rate and says so; the book's cost a unit is the trade reading's. A lot that has
+   landed nothing (pending, cancelled, defaulted, in transit) has no rate. */
+function lotRate(p){
+  if(!p||!poLive(p)||!Number.isFinite(+p.total))return null;
+  const u=Math.min(+p.qty,poRecvUnits(p));
+  if(!(u>0.0001))return null;
+  const landed=+p.total+(Number.isFinite(+p.freight)?+p.freight:0);
+  return +(landed/u).toFixed(4);
+}
+/* LEAD TIME: whole days from the day a lot was ordered (`date`) to the day its goods were received (`receivedOn`), once
+   something has landed. Unknown (null) without both days, and when the goods read as landing before the order: that is a
+   date moved by a correction (p057), not a lead time. */
+function lotLead(p){
+  if(!p||!(poRecvUnits(p)>0.0001)||!p.date||!p.receivedOn)return null;
+  const n=dayNo(p.receivedOn)-dayNo(p.date);
+  return Number.isFinite(n)&&n>=0?n:null;
+}
+/* A DELIVERY MARK is a contacts row {how:'delivery', lot, onTime, quality, short, note, at}, keyed by `lot`, never `rid`
+   (the Book keys any row carrying a rid by it). The newest mark on a lot speaks for it: a later mark corrects an earlier. */
+function lotMark(marks,rid){
+  let m=null;
+  if(!rid)return null;
+  (marks||[]).forEach(c=>{if(c&&c.how==='delivery'&&c.lot===rid&&(!m||String(c.at||c.date||'')>=String(m.at||m.date||'')))m=c;});
+  return m;
+}
+/* UNITS SHORT: what the newest mark on a lot says never came, never more than was ordered; nought where no mark says so.
+   Nothing on the lot itself keeps a shortfall (p057's missing units left no trace when its quantity was corrected). */
+function lotShort(p,marks){
+  const m=p?lotMark(marks,p.rid):null,s=m?+m.short:0;
+  return Number.isFinite(s)&&s>0?+Math.min(s,+p.qty||0).toFixed(4):0;
+}
+/* ON TIME, once known: the newest mark's word, else the goods-received day against the expected day (`expectedOn`) on a
+   lot that has landed; unknown (null) otherwise. */
+function lotOnTime(p,marks){
+  const m=p?lotMark(marks,p.rid):null;
+  if(m&&typeof m.onTime==='boolean')return m.onTime;
+  if(!p||!(poRecvUnits(p)>0.0001)||!p.expectedOn||!p.receivedOn)return null;
+  return String(p.receivedOn).slice(0,10)<=String(p.expectedOn).slice(0,10);
+}
+/* ONE ROW A VENDOR A BOOK. The Desk passes one book's lots (pPurch(PROD)) and gets its Sourcing rows exactly as before:
+   one a supplier, every figure the one supplierStats worked out on the page. Salt Admin passes every book's lots and gets
+   a row for each vendor in each book it sold, keyed by `opts.key` (the readings pass ownerCode, so a resale account's
+   lots sit on its owner's row). Kept from the page's own comments:
+     v236: THE SHARES ARE PER BOOK, ALWAYS. One table once put an oil supplier at RM7 a unit beside a salt supplier at
+       RM50 and called one of them 81% of supply, counting units of oil against units of salt. Each book's rows share
+       out that book's units alone, whatever the caller passes.
+     A PENDING LOT IS NOT A LOT: agreed only, no money moved and nothing landed. Counted as agreed, never in the lots, the
+       units, the rates or the days.
+     THE RECENT WINDOW is the 30 days the pricing engine reads for the buy rate: all-time share flatters a book that has
+       changed hands, so both are reported.
+     THE NEWEST RATE IS THE NEWEST DATED LOT'S: an undated lot is not known to be last (08 Sep 2026).
+   Beside the Desk's figures each row carries what Salt Admin draws: `landed`, each landed lot's own rate ([{rid, date,
+   units, rate}], newest landed first, an undated lot last, on one day the later in the list first), the newest of them
+   (`rateNow`) and their range. */
+function vendorStats(lots,today,opts){
+  const o=opts||{},keyOf=typeof o.key==='function'?o.key:(p=>p.supplier);
+  const T=(today instanceof Date)?today:new Date(today);
+  const m={},byBook={};
+  (lots||[]).forEach(p=>{
+    if(!p)return;
+    const id=keyOf(p),book=p.product||'salt',k=book+'|'+id;
+    (byBook[book]=byBook[book]||[]).push(p);
+    if(!m[k])m[k]={id,book,lots:0,kg:0,rm:0,recvUnits:0,defaults:0,defaultRM:0,pending:0,pendingUnits:0,first:p.date,last:p.date,rates:[],_lots:[]};
+    const r=m[k];
+    r._lots.push(p);
+    if(p.pending){if(!p.cancelled){r.pending++;r.pendingUnits+=p.qty;}return;}
+    r.lots++;r.kg+=p.qty;r.rm+=p.total;r.recvUnits+=poRecvUnits(p);
+    r.rates.push({r:+(p.total/p.qty).toFixed(2),d:p.date,kg:p.qty});
+    if(p.defaulted){r.defaults++;r.defaultRM+=p.total;}
+    if(p.date<r.first)r.first=p.date;if(p.date>r.last)r.last=p.date;
+  });
+  const RECENT=30,from=new Date(T.getTime()-RECENT*86400000);
+  const recentUnits=p=>(!poLive(p)||new Date(p.receivedOn||p.date)<from)?0:p.qty;
+  const tot={},rtot={};
+  Object.keys(byBook).forEach(b=>{
+    tot[b]=Object.values(m).filter(r=>r.book===b).reduce((a,r)=>a+r.kg,0)||1;
+    rtot[b]=byBook[b].reduce((a,p)=>a+recentUnits(p),0)||1;
+  });
+  return Object.values(m).map(r=>{
+    const L=r._lots;delete r._lots;
+    r.recentUnits=+L.reduce((a,p)=>a+recentUnits(p),0).toFixed(2);
+    const landed=L.map((p,i)=>({p:p,i:i,rate:lotRate(p),date:p.receivedOn||p.date||null})).filter(x=>x.rate!=null)
+      .sort((a,b)=>{const da=a.date||'',db=b.date||'';return da<db?1:da>db?-1:b.i-a.i;})
+      .map(x=>({rid:x.p.rid||null,date:x.date,units:+Math.min(+x.p.qty,poRecvUnits(x.p)).toFixed(4),rate:x.rate}));
+    const own=landed.map(x=>x.rate);
+    return Object.assign(r,{
+      share:+(r.kg/tot[r.book]*100).toFixed(1),
+      recentShare:+(r.recentUnits/rtot[r.book]*100).toFixed(1),
+      recentDays:RECENT,
+      quiet:dayAge(T,r.last),
+      wavg:r.kg>0?+(r.rm/r.kg).toFixed(2):null,
+      best:r.rates.length?Math.min.apply(null,r.rates.map(x=>x.r)):null,
+      worst:r.rates.length?Math.max.apply(null,r.rates.map(x=>x.r)):null,
+      fill:r.kg>0?+(r.recvUnits/r.kg*100).toFixed(0):null,
+      lastRate:r.rates.length?r.rates.slice().sort((a,b)=>{const x=a.d||'',y=b.d||'';return x<y?1:x>y?-1:0;})[0].r:null,
+      landed:landed,
+      rateNow:landed.length?landed[0].rate:null,
+      rateLow:own.length?Math.min.apply(null,own):null,
+      rateHigh:own.length?Math.max.apply(null,own):null});
+  }).sort((a,b)=>b.kg-a.kg);
+}
+/* A VENDOR'S DELIVERIES across every book it sold, all time beside the last `opts.days` (90 unless asked), a lot in the
+   window by the day it was ordered: lead time, the median of the lots' known lead times; on time, of the lots whose timing
+   is known; units short over units ordered, on live lots; quality, the mean of the newest mark's 1 to 5 on each marked
+   lot; and the lots cancelled and never delivered (defaulted) beside every lot, a pending one included. */
+function vendorDeliveries(lots,today,opts){
+  const o=opts||{},keyOf=typeof o.key==='function'?o.key:(p=>p.supplier),marks=o.marks||[];
+  const T=(today instanceof Date)?today:new Date(today),days=o.days!=null?+o.days:90;
+  const since=dayIso(dayNo(T.toISOString())-days);
+  const tally=L=>{
+    const leads=L.map(lotLead).filter(n=>n!=null).sort((a,b)=>a-b),h=leads.length>>1;
+    const timed=L.map(p=>lotOnTime(p,marks)).filter(x=>x!=null);
+    const live=L.filter(p=>poLive(p));
+    const q=L.map(p=>lotMark(marks,p.rid)).filter(x=>x&&Number.isFinite(+x.quality)&&+x.quality>=1&&+x.quality<=5).map(x=>+x.quality);
+    return {lots:L.length,
+      lead:leads.length?(leads.length%2?leads[h]:+((leads[h-1]+leads[h])/2).toFixed(1)):null,leadOf:leads.length,
+      onTime:timed.filter(Boolean).length,timed:timed.length,
+      short:+live.reduce((a,p)=>a+lotShort(p,marks),0).toFixed(4),ordered:+live.reduce((a,p)=>a+(+p.qty||0),0).toFixed(4),
+      quality:q.length?+(q.reduce((a,x)=>a+x,0)/q.length).toFixed(1):null,marked:q.length,
+      cancelled:L.filter(p=>p.cancelled).length,never:L.filter(p=>p.defaulted&&!p.cancelled).length};
+  };
+  const by={};
+  (lots||[]).forEach(p=>{if(!p)return;const id=keyOf(p);(by[id]=by[id]||[]).push(p);});
+  return Object.keys(by).map(id=>({id:id,days:days,all:tally(by[id]),recent:tally(by[id].filter(p=>p.date&&String(p.date).slice(0,10)>=since))}));
+}
 /* ============ THE WALK (was recompute) ============
    Everything the desk's tabs read about a product is set by one pass over that product's
    rows: what arrived, what left, what the shelf carries, what is owed each way, and what the
@@ -8554,7 +8685,7 @@ function renameInBook(book,pairs){
 return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,partnerGate:partnerGate,overMedian:overMedian,friendDay:friendDay,friendRow:friendRow,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
         txDeferUnits:txDeferUnits,txPendUnits:txPendUnits,txPendUnitsRaw:txPendUnitsRaw,txPendRM:txPendRM,txStat:txStat,txDates:txDates,txGoods:txGoods,closeGoods:closeGoods,
         poRecvUnits:poRecvUnits,poCash:poCash,poLive:poLive,poOwed:poOwed,poRate:poRate,poOpenUnits:poOpenUnits,supplierLosses:supplierLosses,poStat:poStat,provRate:provRate,saleProvRate:saleProvRate,saleLadder:saleLadder,saleProvSince:saleProvSince,SALE_FULL_DAYS:SALE_FULL_DAYS,
-        daysBetween:daysBetween,dayAge:dayAge,walk:walk,lotAlloc:lotAlloc,stockBasis:stockBasis,latestCogs:latestCogs,coverStats:coverStats,restockPlan:restockPlan,commitments:commitments,LIGHT_DAYS:LIGHT_DAYS,restockLight:restockLight,restockSupply:restockSupply,
+        daysBetween:daysBetween,dayAge:dayAge,walk:walk,lotAlloc:lotAlloc,stockBasis:stockBasis,latestCogs:latestCogs,lotRate:lotRate,lotLead:lotLead,lotMark:lotMark,lotShort:lotShort,lotOnTime:lotOnTime,vendorStats:vendorStats,vendorDeliveries:vendorDeliveries,coverStats:coverStats,restockPlan:restockPlan,commitments:commitments,LIGHT_DAYS:LIGHT_DAYS,restockLight:restockLight,restockSupply:restockSupply,
         ledgerRow:ledgerRow,ROADS:ROADS,roadOf:roadOf,openable:openable,ovKey:ovKey,ovRekey:ovRekey,attributionOf:attributionOf,correctionFaults:correctionFaults,payFault:payFault,refundOnCancel:refundOnCancel,refundOnOverpay:refundOnOverpay,refundStale:refundStale,bookCash:bookCash,creditOf:creditOf,setOffCredit:setOffCredit,UNDO_FIELDS:UNDO_FIELDS,rowMoves:rowMoves,undoOf:undoOf,undoSame:undoSame,
         CORRECTABLE:CORRECTABLE,CORRECT_REQUIRED:CORRECT_REQUIRED,CORRECT_NUM_POS:CORRECT_NUM_POS,
         CORRECT_NUM_NN:CORRECT_NUM_NN,CORRECT_DATE:CORRECT_DATE,CORRECT_BOOL:CORRECT_BOOL,
@@ -15608,46 +15739,11 @@ function lotOutlook(){
          lostLeak:sum('lostLeak'),lostPrice:sum('lostPrice'),lostBoth:sum('lostBoth')}};
 }
 /* ============ TAB: SOURCING (v147) ============ */
-/* one row per supplier, built from the lots themselves rather than from a list kept by hand */
-function supplierStats(){
-  /* v236: THIS PRODUCT'S SUPPLIERS ONLY. It read the whole purchase book, so with two
-     products the table put an oil supplier at RM7/unit next to a salt supplier at RM50 and
-     called one of them 81% of supply: 50 unit of oil counted against 206 unit of salt as
-     though a unit were a unit. Share, weighted rate, best rate and fill were all computed
-     across two commodities that share nothing but a column heading. Sourcing sits under the
-     product band, so it shows the selected product and nothing else. */
-  const m={};
-  const _B=pPurch(PROD);
-  _B.forEach(p=>{const id=p.supplier;
-    if(!m[id])m[id]={id,lots:0,kg:0,rm:0,recvUnits:0,defaults:0,defaultRM:0,pending:0,pendingUnits:0,first:p.date,last:p.date,rates:[]};
-    const o=m[id];
-    if(p.pending){if(!p.cancelled){o.pending++;o.pendingUnits+=p.qty;}return;}          // agreed only: not a lot, not a rate
-    o.lots++;o.kg+=p.qty;o.rm+=p.total;o.recvUnits+=poRecvUnits(p);
-    o.rates.push({r:+(p.total/p.qty).toFixed(2),d:p.date,kg:p.qty});
-    if(p.defaulted){o.defaults++;o.defaultRM+=p.total;}
-    if(p.date<o.first)o.first=p.date;if(p.date>o.last)o.last=p.date;});
-  const tot=Object.values(m).reduce((a,o)=>a+o.kg,0)||1;
-  /* Share of ALL TIME flatters a book that has changed hands. A supplier who defaulted
-     three weeks ago still carries a quarter of the all-time figure while supplying
-     nothing, so the recent window is the one that describes who actually feeds the desk
-     now. Both are reported; the warning reads the recent one. */
-  const RECENT=30, from=new Date(TODAY.getTime()-RECENT*86400000);   // the same window the pricing engine uses for the buy rate
-  const recentUnits=p=>(!poLive(p)||new Date(p.receivedOn||p.date)<from)?0:p.qty;
-  const rtot=_B.reduce((a,p)=>a+recentUnits(p),0)||1;
-  Object.values(m).forEach(o=>{o.recentUnits=+_B.filter(p=>p.supplier===o.id).reduce((a,p)=>a+recentUnits(p),0).toFixed(2);});
-  return Object.values(m).map(o=>{
-    return Object.assign(o,{
-      share:+(o.kg/tot*100).toFixed(1),
-      recentShare:+(o.recentUnits/rtot*100).toFixed(1),
-      recentDays:RECENT,
-      quiet:dAge(o.last),
-      wavg:o.kg>0?+(o.rm/o.kg).toFixed(2):null,
-      best:o.rates.length?Math.min.apply(null,o.rates.map(r=>r.r)):null,
-      worst:o.rates.length?Math.max.apply(null,o.rates.map(r=>r.r)):null,
-      fill:o.kg>0?+(o.recvUnits/o.kg*100).toFixed(0):null,
-      lastRate:o.rates.length?o.rates.slice().sort((a,b)=>{const x=a.d||'',y=b.d||'';return x<y?1:x>y?-1:0;})[0].r:null});   /* newest dated lot; an undated one is not known to be last (08 Sep 2026) */
-  }).sort((a,b)=>b.kg-a.kg);
-}
+/* one row per supplier, built from the lots themselves rather than from a list kept by hand.
+   01 Dec 2026 (the Vendors plan, Part 1): THE FIGURES ARE THE ENGINE'S vendorStats, which Salt Admin's Vendors readings call
+   too, so the Desk and Salt Admin read one copy. Its rules (v236's one book, the recent window, the newest dated lot) and their
+   history are kept beside it in engine/position.mjs. */
+function supplierStats(){return POSITION_ENGINE.vendorStats(pPurch(PROD),TODAY);}
 function srcHead(){return `<h1>Sourcing</h1>
   <div class="dsc dsclead">What you have bought, from whom, and what a refill costs today.</div>`;}
 function tabSourcing(){
