@@ -4,8 +4,11 @@
    F2 LIGHT TAPS: a chart is kept with its canvas and put back when the same picture is asked for again; the design tokens
       are read once a look; the number formats are made once.
    R2 IDLE RELOAD: a chip offered to a busy desk loads the new build itself once the desk is idle on two looks in a row.
-   Every check names the mutation that turns it red in test/desk-wave1.mutations.json (F1, F2), desk-wave1-f3.mutations.json
-   and desk-wave1-r2.mutations.json, one a section since 02 Dec 2026. */
+   Every check names the mutation that turns it red in test/desk-wave1-f12.mutations.json (F1, F2), desk-wave1-f3.mutations.json
+   and desk-wave1-r2.mutations.json, one a section since 02 Dec 2026. "the waiting list does not ask for the warm" turned
+   nothing red before then (waitRecount draws, and the draw recounts the rail, so the 400 ms pass came out the same); it was
+   left out of the split on 02 Dec 2026 and is back in desk-wave1-f3.mutations.json since fix 5a review, read by WARM_T set
+   as waitRecount returns. */
 import { readFileSync } from "node:fs";
 
 /* three sections since 02 Dec 2026 (build speed fix 5a), one a window: F1 and F2 on one, F3 on a window with the deferral on, R2 on none */
@@ -456,7 +459,7 @@ export async function runF3({ ok }) {
       const reads = {
         expLoad: [`window.fetch=function(){return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve({ok:true,expected:{}});}});};`, `expLoad(true)`],
         hushLoad: [`window.fetch=function(){return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve({ok:true,hush:{}});}});};`, `hushLoad(true)`],
-        waitRecount: [``, `(window.__ko=ORD_OPEN,ORD_OPEN=[{id:'zt9',status:'placed',total:100,delivery:0,paid:0,at:new Date().toISOString(),code:'ZT9-TST'}],ordWaitWas=ordActs().map(function(a){return a.kind+':'+(a.o&&a.o.id);}).join(','),waitRecount())`],
+        waitRecount: [``, `(window.__ko=ORD_OPEN,ORD_OPEN=[{id:'zt9',status:'placed',total:100,delivery:0,paid:0,at:new Date().toISOString(),code:'ZT9-TST'}],ordWaitWas=ordActs().map(function(a){return a.kind+':'+(a.o&&a.o.id);}).join(','),clearTimeout(WARM_T),WARM_T=0,waitRecount(),window.__asked=WARM_T!==0)`],
       };
       for (const k of Object.keys(reads)) {
         v.eval(`window.SALT_CLOUD=true;${reads[k][0]};switchTab('network');lateFlush();`);
@@ -469,6 +472,8 @@ export async function runF3({ ok }) {
         v.eval("__zero();");
         const next = vr("(function(){switchTab('sourcing');lateFlush();return __walks;})()");
         ok(k0 !== k1 && warmed && next === 0, "once " + k + " has moved the key and settled, the rail's count is kept against the new key and the next tap walks no book: " + JSON.stringify({ moved: k0 !== k1, warmed, next }));
+        /* its draw recounts the rail by itself, so the pass above holds without the warm: read that the warm was asked */
+        if (k === "waitRecount") ok(vr("window.__asked") === true, "the waiting list asks for the warm itself: the timer is set the moment waitRecount returns");
         v.eval("if(window.__ko)ORD_OPEN=window.__ko;");
       }
     } finally { try { v.close(); } catch (e) { /* best effort */ } }

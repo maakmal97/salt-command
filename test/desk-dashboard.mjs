@@ -4,8 +4,9 @@ import { openMaster } from "../tools/payload.mjs";
    control on the page is pressed, and nothing may leave the page but the writes the Desk keeps: the restock date, the pin
    filing through the vault, an alert and the waiting stamp. The recovery panel's Send is the
    only road to /queue. */
-/* Three sections since 02 Dec 2026 (build speed fix 5a), each on its own window of this one fixture: every control pressed,
-   the writes the Desk keeps, and the recovery panel. */
+/* Four sections since 02 Dec 2026 (build speed fix 5a), each on its own window of this one fixture: every control pressed
+   over the first half of the views, then the second (desk-dashboard-a and -b.mutations.json), the writes the Desk keeps
+   (-kept) and the recovery panel (-recovery). */
 async function open() {
   const swallow = () => { };
   process.on("unhandledRejection", swallow);

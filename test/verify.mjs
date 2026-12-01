@@ -10654,6 +10654,7 @@ await (async () => {
 
 section("v521a: the fold as one call, the reply's checks and the request's one schema");
 await (async () => {
+  /* its mutations: ./v521a.mutations.json (tools/pins.mjs reads the section by this name) */
   const F = await import("../tools/foldcall.mjs");
   const ids = ["2099-01-01T00:00:00.001Z"];
   const good = { version: "v999", title: "ONE UNIT TO A REGULAR", notes: ["<b>ONE ROW.</b> A paragraph that says what was folded and what the inventory did, at length enough."],
@@ -10705,6 +10706,7 @@ await (async () => {
 
 section("v521b: the fold as one call, end to end on a fixture: the dossier, and a fake reply refused or folded");
 await (async () => {
+  /* its mutations: ./v521b.mutations.json (tools/pins.mjs reads the section by this name) */
   const F = await import("../tools/foldcall.mjs");
   const ids = ["2099-01-01T00:00:00.001Z"];
   const good = { version: "v999", title: "ONE UNIT TO A REGULAR", notes: ["<b>ONE ROW.</b> A paragraph that says what was folded and what the inventory did, at length enough."],
@@ -10745,6 +10747,7 @@ await (async () => {
 
 section("v521c: the fold as one call with no key lands on the tool's notes (v791)");
 await (async () => {
+  /* its mutations: ./v521c.mutations.json (tools/pins.mjs reads the section by this name) */
   /* v791: NO KEY IS NO LONGER A STOP (his instruction of 22 Sep 2026). Its own copies of the book
      and the master, because unlike every run above it this one FOLDS, and a folded batch would
      stand the good reply below down. Proved on the book it writes, never on the run's own words. */
@@ -10764,6 +10767,7 @@ await (async () => {
 
 section("v521d: the fold as one call to an API that never answers is cut, and the fold still lands");
 await (async () => {
+  /* its mutations: ./v521d.mutations.json (tools/pins.mjs reads the section by this name) */
   /* 26 Sep 2026: AN API THAT NEVER ANSWERS IS CUT, and the fold still lands. A local server takes the
      request and says nothing; foldcall is pointed at it with a 2 s bound and no retries, on its own
      copies, and must land on the tool's notes. The SDK's own bound is ten minutes an attempt.
@@ -10818,6 +10822,7 @@ await (async () => {
 
 section("v521e: the fold as one call, a reply in the schema's shape lands as the model's");
 await (async () => {
+  /* its mutations: ./v521e.mutations.json (tools/pins.mjs reads the section by this name) */
   const F = await import("../tools/foldcall.mjs");
   /* 26 Sep 2026: A REPLY IN THE SCHEMA'S SHAPE LANDS AS THE MODEL'S. A local API answers the call with
      rows as an array and rowNote and cost empty, as the schema asks; the row folds on that note with the
@@ -37740,6 +37745,7 @@ await (async () => {
 
 section("S1 1.12a: a cold desk holding the write key reads site orders and drafts once it knows it is the cloud, and Today counts them");
 await (async () => {
+  /* its mutations: ./s1-112a.mutations.json (tools/pins.mjs reads the section by this name) */
   /* 24 Sep 2026 (H12), the fixture and the cause in test/s1-112-cold.mjs; split from one section of three cold opens on 02 Dec 2026 */
   const { cold, badge, waitBadge } = await import("./s1-112-cold.mjs");
   let open = [];
@@ -37769,6 +37775,7 @@ await (async () => {
 
 section("S1 1.12b: a cold cloud desk opened on the old #enter address lands on Money");
 await (async () => {
+  /* its mutations: ./s1-112b.mutations.json (tools/pins.mjs reads the section by this name) */
   const { cold } = await import("./s1-112-cold.mjs");
   let open = [];
   try {
@@ -37782,6 +37789,7 @@ await (async () => {
 
 section("S1 1.12c: a cold cloud desk holding no write key reads nothing keyed");
 await (async () => {
+  /* its mutations: ./s1-112c.mutations.json (tools/pins.mjs reads the section by this name) */
   const { cold } = await import("./s1-112-cold.mjs");
   let open = [];
   try {
@@ -49362,21 +49370,25 @@ await (async () => {
 
 section("13 Oct 2026: B5 of #62, the Desk is a dashboard: no control on the first half of its views writes the book");
 await (async () => {
+  /* its mutations: ./desk-dashboard-a.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./desk-dashboard.mjs")).runControls({ ok }, 0);
 })();
 
 section("13 Oct 2026: B5 of #62, the Desk is a dashboard: no control on the second half of its views writes the book");
 await (async () => {
+  /* its mutations: ./desk-dashboard-b.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./desk-dashboard.mjs")).runControls({ ok }, 1);
 })();
 
 section("13 Oct 2026: B5 of #62, the Desk is a dashboard: the writes it keeps still work");
 await (async () => {
+  /* its mutations: ./desk-dashboard-kept.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./desk-dashboard.mjs")).runKept({ ok });
 })();
 
 section("13 Oct 2026: B5 of #62, the Desk is a dashboard: the recovery panel is the one road to /queue");
 await (async () => {
+  /* its mutations: ./desk-dashboard-recovery.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./desk-dashboard.mjs")).runRecovery({ ok });
 })();
 
@@ -53615,16 +53627,19 @@ await (async () => {
 
 section("19 Oct 2026: the Desk opens once and taps light (F1, F2): a derived read is kept between renders, a chart with its canvas");
 await (async () => {
+  /* its mutations: ./desk-wave1-f12.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./desk-wave1.mjs")).runF12({ ok });
 })();
 
 section("19 Oct 2026: the Desk's later work waits for a painted frame, and the rail's count is warmed once the desk settles (F3)");
 await (async () => {
+  /* its mutations: ./desk-wave1-f3.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./desk-wave1.mjs")).runF3({ ok });
 })();
 
 section("19 Oct 2026: the Desk's chip loads the new build itself when the desk goes idle (R2)");
 await (async () => {
+  /* its mutations: ./desk-wave1-r2.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./desk-wave1.mjs")).runR2({ ok });
 })();
 

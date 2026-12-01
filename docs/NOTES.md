@@ -886,7 +886,7 @@ Twenty-six manifest entries named text the Desk no longer carries (test/mutation
 
 ### New checks
 
-`test/desk-dashboard.mjs` presses every control on every part of every view with a fixture of everything that used to carry one, and fails on any post to /drafts, /orders/*, /claims/*, /threads, /bulletin, /hush, /bio, /queue (except the recovery panel's Send) or /inputs; it proves the restock date, the waiting stamp and the preview still post, the recovery panel's Send still reaches /queue, and `OVERLAY_UNSENT` is false. Its mutations are in `test/desk-dashboard.mutations.json`, each run on its own with `node tools/section.mjs "13 Oct 2026: B5" --mutations test/desk-dashboard.mutations.json`.
+`test/desk-dashboard.mjs` presses every control on every part of every view with a fixture of everything that used to carry one, and fails on any post to /drafts, /orders/*, /claims/*, /threads, /bulletin, /hush, /bio, /queue (except the recovery panel's Send) or /inputs; it proves the restock date, the waiting stamp and the preview still post, the recovery panel's Send still reaches /queue, and `OVERLAY_UNSENT` is false. Its mutations are in `test/desk-dashboard-a.mutations.json` (and `-b`, `-kept`, `-recovery` since 02 Dec 2026, one a section), each run on its own with `node tools/section.mjs "<that section>" --mutations test/desk-dashboard-a.mutations.json --jobs 1`.
 
 ## Superseded: the five price levels, the drift and the proposals, removed 18 Oct 2026
 
