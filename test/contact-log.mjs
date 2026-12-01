@@ -18,7 +18,7 @@ import { objectState } from "./orderbook-harness.mjs";
 import { frozenBook, FROZEN_MASTER } from "./frozen.mjs";
 import { Book, tapDiffer } from "../src/book.js";
 import POSITION_ENGINE from "../engine/position.mjs";
-import { richOwnerPage, byAct, unlockPage, enter } from "./maker-act.mjs";
+import { richOwnerPage, byAct, unlockPage, enter, slipFixture } from "./maker-act.mjs";
 import { openMaster } from "../tools/payload.mjs";
 import { pricingSnapshot } from "../tools/book.mjs";
 
@@ -150,8 +150,11 @@ export async function run({ ok, pageWork }) {
     && J(cs.find((c) => c.at === idNote)) === J({ date: "2031-03-03", party: "VX9-AAA", how: "note", next: "2031-03-20", note: "Rang about December supply.", at: idNote })
     && J(cs.find((c) => c.at === idMark)) === J({ date: "2031-03-03", party: "VX9-AAA", how: "delivery", lot: "p901", onTime: false, quality: 4, short: 3, note: "two sacks wet", at: idMark }),
   "F1: a note and a mark are each appended to the contact log with their own `at`, the row without its kind: " + J(cs));
-  ok(J(after.rows.purchases) === purch0 && J(after.rows.sales) === sales0 && contactsOf(after).length === contactsOf(before).length + 2 && J(after.rows.customerRefunds) === J(before.rows.customerRefunds),
-    "F2: purchases and sales are the same byte for byte after, no refund moves, and the log has grown by the two rows");
+  /* every state document but the lengths of the lists (a new row moves those), by key */
+  const stateMoved = Object.keys({ ...before.state, ...after.state }).filter((k) => k !== "__arrays" && J((before.state || {})[k]) !== J((after.state || {})[k]));
+  ok(J(after.rows.purchases) === purch0 && J(after.rows.sales) === sales0 && contactsOf(after).length === contactsOf(before).length + 2 && J(after.rows.customerRefunds) === J(before.rows.customerRefunds)
+    && J(after.rows.loans) === J(before.rows.loans) && Object.keys(before.state || {}).length > 3 && stateMoved.length === 0,
+  "F2: purchases and sales are the same byte for byte after, no refund or loan moves, no state document moves, and the log has grown by the two rows: " + J({ stateMoved, keys: Object.keys(before.state || {}).length, loans: J(after.rows.loans) === J(before.rows.loans) }));
   ok(contactsOf(after).every((c) => !("rid" in c)) && after.rows.purchases.filter((p) => p.rid === "p901").length === 1 && after.rows.purchases.every((p) => !("how" in p)),
     "F3: no contacts row carries a rid, and p901 itself is still one row, untouched");
   const t2 = await A.tap([item(idNote, dn.row)]);
@@ -170,6 +173,19 @@ export async function run({ ok, pageWork }) {
   const rowsOf = (r) => (r.book.contacts || []).filter((c) => c.at === AT(17) || c.at === AT(18));
   ok(once.ok && twice.ok && rowsOf(once).length === 2 && rowsOf(twice).length === 2 && J(twice.book.purchases) === J(base.purchases) && J(twice.book.sales) === J(base.sales) && J(base.contacts) === J(frozenBook().contacts),
     "F6: a replay books once: the fold's batch run on its own result leaves two rows, the purchases and sales unchanged, and the book handed in untouched: " + J([once.problems, twice.problems]));
+
+  /* the tap's own bookkeeping on a draft's row (rids, booked_seq, tap_fallback, written by the Book's net) is no field of a note: the row files, by the tap and by the fold, without it (Fable's review) */
+  {
+    const keep = { rids: [], booked_seq: 7, tap_fallback: { why: "Book silent", at: AT(23, 30) } };
+    const kept = { ...E.contactDraftRow(AT(23), { kind: "partyNote", party: "VX9-AAA", note: "Kept by the net." }), ...keep };
+    const C = await bookOf(), tk = await C.tap([item(AT(23), kept)]);
+    const byTap = contactsOf(await C.read()).filter((c) => c.at === AT(23));
+    const fd = ENG.applyBatch(fb(), { ok: true, count: 1, approved: [item(AT(23), kept)] }, { version: "v9999", rows: { [AT(23)]: {} } }, ctx);
+    const byFold = fd.ok ? (fd.book.contacts || []).filter((c) => c.at === AT(23)) : [];
+    const plain = (c) => !("rids" in c) && !("booked_seq" in c) && !("tap_fallback" in c) && !("kind" in c) && !("rid" in c);
+    ok(tk.ok && byTap.length === 1 && plain(byTap[0]) && byTap[0].note === "Kept by the net." && fd.ok && byFold.length === 1 && plain(byFold[0]) && byFold[0].note === "Kept by the net.",
+      "F10: a row carrying the tap's own bookkeeping (rids, booked_seq, tap_fallback) is filed by the tap and by the fold, the row without it: " + J([tk.refused, fd.problems, byTap, byFold]));
+  }
 
   /* the fold's plan refuses what a drafter let past, and books nothing */
   const hand = (over) => ({ ...dn.row, ...over }), handMark = (over) => ({ ...dm.row, ...over });
@@ -213,11 +229,12 @@ export async function run({ ok, pageWork }) {
       w.eval("contacts.push({date:'2020-01-01',party:'CM4-SK',how:'call',outcome:'noreply',next:null,note:''});");
       const f0 = followUp(), ids0 = allIds(), px0 = J(pricingSnapshot(w));
       /* dated in the past, as a no-reply row would be, so only the outcome sets them apart */
-      w.eval("contacts.push({date:'2020-02-02',party:'VX9-AAA',how:'note',next:'2031-03-20',note:'Rang about December supply.',at:'2031-03-02T17:00:00.000Z'});"
-        + "contacts.push({date:'2020-02-03',party:'VX9-AAA',how:'delivery',lot:'p901',onTime:false,quality:4,short:3,note:'two sacks wet',at:'2031-03-02T18:00:00.000Z'});");
+      /* the mark names p039, a salt lot of SA5-BTR the frozen master holds and prices from: a pricing reader that counted a delivery mark (netting its units short off the units received) would move the snapshot */
+      w.eval("contacts.push({date:'2020-02-02',party:'SA5-BTR',how:'note',next:'2031-03-20',note:'Rang about December supply.',at:'2031-03-02T17:00:00.000Z'});"
+        + "contacts.push({date:'2020-02-03',party:'SA5-BTR',how:'delivery',lot:'p039',onTime:false,quality:4,short:2,note:'two sacks wet',at:'2031-03-02T18:00:00.000Z'});recompute();");
       const f1 = followUp(), ids1 = allIds(), px1 = J(pricingSnapshot(w));
       ok(f0.length === 1 && f0[0].ev.length === 3 && J(f1) === J(f0) && J(ids1) === J(ids0) && px1 === px0 && px0.length > 1000,
-        "M1: the no-reply follow-up list (its three rows: the book's two and one more), every other observation and the PRICING snapshot are equal on a book with a note and a mark and without: " + J([f0.length, f1.length, ids0.length, ids1.length, px0 === px1]));
+        "M1: the no-reply follow-up list (its three rows: the book's two and one more), every other observation and the PRICING snapshot are equal on a book with a note and a mark (on the salt lot p039 the master prices from) and without: " + J([f0.length, f1.length, ids0.length, ids1.length, px0 === px1]));
     } finally { w.close(); }
   }
 
@@ -237,22 +254,24 @@ export async function run({ ok, pageWork }) {
     const bareMarkSent = await p.send({ kind: "lotMark", party: "VX9-AAA", lot: "p901", onTime: true });
     ok(shutNote === SHUT && edits(p).length === 1 && edits(p)[0].kind === "lotMark" && bareMarkSent === "" && (await p.words("")) === "ok" && (await p.words("  ")) === "ok" && (await p.words("hello")) === "shut",
       "N1: with the vault shut a note with words waits with 'Open the vault to check the words' and sends nothing, a mark with no words needs no vault and goes: " + J([shutNote, bareMarkSent, edits(p).length]));
-    /* the real unlock: the fixture vault holds "Invented Person (Pudu)" and the place "Invented Lane" */
+    /* the real unlock: the harness's fixture vault holds one invented name with its locality in brackets, and a place; the locality is read from the fixture, not typed here */
+    const where = /[(]([^)]*)[)]$/.exec((await slipFixture()).nameOf["CX1-ZED"])[1].toLowerCase();
     await unlockPage(p.w, p.work, p.slipPass);
     const named = await p.send({ kind: "partyNote", party: "VX9-AAA", note: "Spoke to PERSON about December." });
-    const place = await p.send({ kind: "partyNote", party: "VX9-AAA", note: "Meeting at pudu on Friday." });
+    const place = await p.send({ kind: "partyNote", party: "VX9-AAA", note: "Meeting at " + where + " on Friday." });
     const clean = await p.send({ kind: "partyNote", party: "VX9-AAA", note: "Gas at RM 52 a unit from December if we take 30 units.", next: "2031-03-20", at: AT(20) });
-    ok(named === NAMED && place === NAMED && clean === "" && edits(p).length === 2 && edits(p)[1].at === AT(20) && !J([named, place]).toLowerCase().includes("person") && !J([named, place]).toLowerCase().includes("pudu"),
+    ok(named === NAMED && place === NAMED && clean === "" && edits(p).length === 2 && edits(p)[1].at === AT(20) && !J([named, place]).toLowerCase().includes("person") && !J([named, place]).toLowerCase().includes(where),
       "N2: with the vault open (the real unlock) a vault name's word, case folded, and a place are refused with words that name neither, nothing is sent; a clean note goes with its own moment: " + J([named, place, clean, edits(p).length]));
     /* the rules, on a vault of our own: a name by any word of three letters or more, a place as a whole phrase */
-    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Ng Quill Bee (Marlowe Heights)'},places:{'VZ9-ZZZ':{addr:'Lot 9, Jalan Suria Dua'}},slip:null}");
+    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)'},places:{'VZ9-ZZZ':{addr:'Lot 9, Jalan Kenari Tujuh, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'}},slip:null}");
     const v = async (text) => p.words(text);
-    const hits = ["saw bee today", "rang zaphod", "RANG ZAPHOD", "Quill said yes", "ng quill", "the marlowe heights depot", "Lot 9, JALAN suria dua, Friday", "marlowe  HEIGHTS"], passes = ["rang ng", "marlowe alone", "heights alone", "jalan only", "jalan suria", "lot 9", "marlowe or heights", "zap", "a quil"];
+    const hits = ["saw bee today", "rang zaphod", "RANG ZAPHOD", "Quill said yes", "xe quill", "the bukit orlen depot", "Lot 9, JALAN kenari tujuh, Friday", "bukit  ORLEN", "rang zoe", "ZOE", "Vormak said", "v\u00f6rmak", "the tembaro depot", "to orlenburg", "Jalan Kenari Tujuh", "at lot 9 today", "near Tanjung Varo"],
+      passes = ["rang xe", "bukit alone", "orlen alone", "jalan only", "jalan kenari", "zurvania", "tujuh", "bukit or orlen", "zap", "a quil", "zo", "vorm"];
     const hitBad = [], passBad = [];
     for (const x of hits) if ((await v(x)) !== "hit") hitBad.push(x);
     for (const x of passes) if ((await v(x)) !== "ok") passBad.push(x);
-    ok(hitBad.length === 0, "N3: a name is matched on any of its words of three letters or more (case folded), a place as a whole phrase, in the locality and in the address: " + J(hitBad));
-    ok(passBad.length === 0, "N3: a name's word of two letters, a place's single common word and a part of a word pass: " + J(passBad));
+    ok(hitBad.length === 0, "N3: a name is matched on any of its words of three letters or more (case folded, an accent typed or not), a place as a whole phrase in the locality, an address whole or by each comma part of two words or more: " + J(hitBad));
+    ok(passBad.length === 0, "N3: a name's word of two letters, a place's single common word, a part of an address of one word, a part of a part and a part of a word pass: " + J(passBad));
     /* a refund edit's note (Ask E) */
     const refundBody = { kind: "refundPaid", party: "CX1-ZED", since: "2031-01-01", amount: 40, paidOn: "2031-03-03" };
     const nameNote = await p.send({ ...refundBody, note: "Zaphod returned it" }), okNote = await p.send({ ...refundBody, note: "returned in cash", at: AT(21) });
@@ -268,7 +287,41 @@ export async function run({ ok, pageWork }) {
     const general = await p.w.__owner("plainRefusal('zz unknown words')"), said = [];
     for (const r of raws) said.push(await p.w.__owner("plainRefusal(" + J(r) + ")"));
     ok(raws.every(Boolean) && said.every((x, i) => x && x !== general && !/supplier/i.test(x)) && new Set(said).size === said.length, "N6: each refusal of the contact log has its own plain sentence on Salt Admin, none the general one or the word supplier: " + J(said.map((x, i) => x === general ? "GENERAL: " + raws[i] : x)));
+    /* a caller that pins its moment has it kept across sends, so a retry is one request to the Desk (Parts 5 and 7 pin theirs) */
+    const pin = { kind: "partyNote", party: "VX9-AAA", note: "Gas from December.", at: AT(25) };
+    await p.send(pin); await p.send(pin);
+    const pinned = edits(p).filter((b) => b.at === AT(25));
+    ok(pinned.length === 2 && pinned.every((b) => J(b) === J(pin)), "N2: a caller that pins its moment has it kept: two sends of one body reach the Desk as the same request: " + J(pinned));
   } catch (e) { ok(false, "N stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
+
+  /* N7: the reason a market point outside the band stands with is words of his, read before it leaves (Fable's review) */
+  {
+    const mstate = { market: { day: "2026-11-20", k: 0.05, on: true, why: "Median +5." }, marketSizes: [0.5, 1, 6.25, 12.5], marketPoints: [], marketWaiting: [] };
+    const outside = "RM 20 under the Floor of RM 60 at 1 unit: every stranger would be quoted under cost. Give a reason and it stands, marked on Pricing.";
+    const openMarket = async () => {
+      const q = await richOwnerPage({ pageWork, bare: true, probe: true, slip: true, inputsAnswer: (j) => { Object.assign(j.catalog, JSON.parse(J(mstate))); return j; },
+        extra: (route, body) => (route === "/all/maker/inputs/edit" ? (body && body.kind === "anchor" && body.why === undefined ? { refuse: outside, detail: { outside: { side: "under", by: 20, floor: 60, ceiling: 180 } } } : { ok: true, queued: true }) : undefined) });
+      await q.work.quiet(); enter(q.d, "shop", "market"); await q.work.quiet();
+      q.type(byAct(q.d, "market.size"), "1"); q.type(byAct(q.d, "market.price"), "40"); await q.click(byAct(q.d, "market.send"));
+      q.stand = async (reason) => { q.type(byAct(q.d, "market.why"), reason); await q.work.quiet(); await q.click(byAct(q.d, "market.stand")); };
+      return q;
+    };
+    const anchors = (q) => edits(q).filter((b) => b.kind === "anchor");
+    const vault = "makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}";
+    let q = await openMarket();
+    try {
+      await q.w.__owner(vault); await q.stand("Zaphod asked for the clearance");
+      const said = t(q.d.getElementById("makerMarket"));
+      ok(anchors(q).length === 1 && said.includes(NAMED) && !/zaphod/i.test(said), "N7: with the vault open a reason holding a vault name is refused on the page with words that name nothing, and only the first send (no reason) left: " + J([anchors(q).length, said.slice(-160)]));
+    } catch (e) { ok(false, "N7 open stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
+    q = await openMarket();
+    try {
+      await q.stand("clearance day");
+      ok(anchors(q).length === 1 && t(q.d.getElementById("makerMarket")).includes(SHUT), "N7: with the vault shut a reason with words waits with 'Open the vault to check the words' and sends nothing: " + J([anchors(q).length, t(q.d.getElementById("makerMarket")).slice(-120)]));
+      await q.w.__owner(vault); await q.click(byAct(q.d, "market.stand"));
+      ok(anchors(q).length === 2 && anchors(q)[1].why === "clearance day" && anchors(q)[1].price === 40, "N7: and once the vault is open the same reason goes: " + J(anchors(q)[1]));
+    } catch (e) { ok(false, "N7 shut stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
+  }
 
   /* N4b: the refund card reads its edit through the same check before it sends (Ask E): the page's own check is swapped for one that refuses, then for one that lets it by */
   p = await richOwnerPage({ pageWork, bare: true, probe: true,
@@ -296,7 +349,8 @@ export async function run({ ok, pageWork }) {
   const D_NAMED = dr(AT(10), "partyNote", noteRow(AT(10), "Spoke to Zaphod about December.")), D_CLEAN = dr(AT(11), "partyNote", noteRow(AT(11), "Gas at RM 52 a unit from December.", "2031-03-20"));
   const D_MARK = dr(AT(12), "lotMark", { kind: "lotMark", date: "2031-03-03", party: "VX9-AAA", how: "delivery", lot: "p901", onTime: false, quality: 4, short: 3, note: "", at: AT(12) });
   const D_REFUND = dr(AT(13), "refundPaid", { kind: "refundPaid", party: "CX1-ZED", since: "2031-01-01", amount: 40, paidOn: "2031-03-03", note: "Zaphod returned it" });
-  const drafts = [D_NAMED, D_CLEAN, D_MARK, D_REFUND];
+  const D_MARKET = dr(AT(14), "anchor", { kind: "anchor", product: "salt", from: "2031-03-03", at: AT(14), q: 1, price: 40, x: 0.8, outside: { side: "under", why: "Zaphod clearance day" } });
+  const drafts = [D_NAMED, D_CLEAN, D_MARK, D_REFUND, D_MARKET];
   const approveOpen = async () => {
     const q = await open({ review: (j) => ({ ...j, orders: [], drafts: drafts.map((d) => JSON.parse(J(d))), queue: [], trips: [], sameDay: [], rows: [] }) });
     const go = async (n) => { n.click(); await q.work.quiet(); };
@@ -305,7 +359,7 @@ export async function run({ ok, pageWork }) {
     q.pick = (id) => go(byAct(q.card(id), "draft.approve"));
     q.confirm = () => go(byAct(q.d.getElementById("apBar"), "approve.confirm"));
     q.many = () => q.posts.filter((x) => x.route === "/all/maker/drafts/decide-many").map((x) => x.body);
-    q.ownVault = async () => { await q.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Ng Quill (Marlowe Heights)'},places:{},slip:null}"); };
+    q.ownVault = async () => { await q.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}"); };
     return q;
   };
   p = await approveOpen();
@@ -326,12 +380,12 @@ export async function run({ ok, pageWork }) {
   p = await approveOpen();
   try {
     await unlockPage(p.w, p.work, p.slipPass); await p.ownVault();
-    for (const d of [D_NAMED, D_CLEAN, D_REFUND]) await p.pick(d.id);
+    for (const d of [D_NAMED, D_CLEAN, D_REFUND, D_MARKET]) await p.pick(d.id);
     await p.confirm();
     const many = p.many();
     const gone = (id) => { const c = p.card(id); return c ? (c.querySelector(".aprefused__why") || {}).textContent || "" : ""; };
-    ok(many.length === 1 && J(many[0]) === J({ approve: [D_CLEAN.id], reject: [] }) && /A name or place from your vault is in the note/.test(gone(D_NAMED.id)) && /A name or place from your vault is in the note/.test(gone(D_REFUND.id)) && gone(D_CLEAN.id) === "",
-      "N5: with the vault open Approve reads each note again: a note and a refund edit's note holding a name are refused on their cards with why and decided by nothing, the clean one goes: " + J([many, gone(D_NAMED.id), gone(D_REFUND.id)]));
-    ok(!/zaphod/i.test(gone(D_NAMED.id) + gone(D_REFUND.id)), "N5: and the refusal never says what matched");
+    ok(many.length === 1 && J(many[0]) === J({ approve: [D_CLEAN.id], reject: [] }) && /A name or place from your vault is in the note/.test(gone(D_NAMED.id)) && /A name or place from your vault is in the note/.test(gone(D_REFUND.id)) && /A name or place from your vault is in the note/.test(gone(D_MARKET.id)) && gone(D_CLEAN.id) === "",
+      "N5: with the vault open Approve reads each note again: a note, a refund edit's note and a market point's reason holding a name are refused on their cards with why and decided by nothing, the clean one goes: " + J([many, gone(D_NAMED.id), gone(D_REFUND.id), gone(D_MARKET.id)]));
+    ok(!/zaphod/i.test(gone(D_NAMED.id) + gone(D_REFUND.id) + gone(D_MARKET.id)), "N5: and the refusal never says what matched");
   } catch (e) { ok(false, "N5 open stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 }

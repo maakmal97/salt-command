@@ -919,7 +919,7 @@ export function planBatch(book, staged, notes, ctx) {
       /* 01 Dec 2026, Vendors part 3 (the contact log): a note on a party or a delivery mark on a lot, ONE row appended to `contacts`, nothing else moved. The same check the Worker and the drafter ran
          (E.contactFault) is run again over the book it folds into, since a lot can be re-keyed or a code retired between the draft and the fold. The row's day is the day of its moment, and a rid
          is refused whatever the row says. */
-      const { how, date, at, ...said } = r;
+      const { how, date, at, rids, booked_seq, tap_fallback, ...said } = r;   /* the tap's own bookkeeping (rids, booked_seq, tap_fallback, written on the draft by src/book-tap.js) is no field of the row and files nowhere; a rid stays refused (Fable's review, 01 Dec 2026) */
       const fault = !E.klDayOf(at) || how !== (r.kind === "lotMark" ? "delivery" : "note") ? "A contact row carries its kind, its day and its moment."
         : E.contactFault(said, { roster: book.roster || [], purchases: book.purchases || [] });
       if (fault) { out.refused.push({ id: it.id, why: fault }); continue; }

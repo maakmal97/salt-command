@@ -51,6 +51,7 @@
  * A PLAIN CLASS WITH fetch(), like stmt/orderbook.js: nothing here imports from stmt/ and the suite drives it over node:sqlite.
  */
 import { planBatch, applyEntry, applyRename, movesOf } from "../engine/apply.mjs";
+import POSITION_ENGINE from "../engine/position.mjs";   /* 01 Dec 2026, Vendors part 3: CONTACT_KINDS, the one list of the contact log's edit kinds */
 import { isPinned } from "../engine/pinned.mjs";
 import { nextRid } from "../engine/rid.mjs";
 import { sortBook } from "../engine/sort.mjs";
@@ -358,7 +359,7 @@ export class Book {
         for (const e of done) sql.exec("UPDATE booked SET folded_at = ? WHERE seq = ?", at, e.seq);
         movedBy = done.flatMap((e) => { const fx = e.effects ? JSON.parse(e.effects) : null; return ((fx && fx.renames) || []).map((rn) => ({ pairs: rn.pairs || [] })); });   /* in booked order */
         const rest = evs.filter((e) => !done.includes(e)), post = this.viewOf(rest);
-        tap = { folded: done.length, open: rest.length, edits: done.filter((e) => { const it = JSON.parse(e.item); return it.collection === "edit" && !["partyNote", "lotMark"].includes((it.row || {}).kind); }).length, stuck: post.stuck.map((s) => s.id), clash,
+        tap = { folded: done.length, open: rest.length, edits: done.filter((e) => { const it = JSON.parse(e.item); return it.collection === "edit" && !POSITION_ENGINE.CONTACT_KINDS.includes((it.row || {}).kind); }).length, stuck: post.stuck.map((s) => s.id), clash,
           differ: done.length ? tapDiffer(pre, post, done.map((e) => ({ rids: JSON.parse(e.rids), coll: JSON.parse(e.item).collection, fx: e.effects ? JSON.parse(e.effects) : null })), !!opts.pure && !rest.length) : [] };
       }
       /* 25 Nov 2026: A RENAME MOVES ROWS THAT CARRY NO RID. A roster code, an associate, a partner: a list of plain codes is keyed by its content, so a rename this load folds takes the

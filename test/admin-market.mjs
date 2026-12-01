@@ -18,7 +18,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { frozenBook } from "./frozen.mjs";
-import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, unlockPage } from "./maker-act.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const shown = (el) => { for (let e = el; e && e.id !== "roster"; e = e.parentElement) if (e.hidden) return false; return !!el; };
@@ -107,8 +107,10 @@ export async function run({ ok, pageWork }) {
   /* 7: outside the band */
   {
     const say = "RM 20 under the Floor of RM 60 at 1 unit: every stranger would be quoted under cost. Give a reason and it stands, marked on Pricing.";
-    const p = await open({ extra: (route, body) => route === "/all/maker/inputs/edit" && body && body.kind === "anchor" && body.why === undefined ? { refuse: say, detail: { outside: { side: "under", by: 20, floor: 60, ceiling: 180 } } } : undefined });
+    /* 01 Dec 2026, Vendors part 3 (Fable's review): the reason a point stands with is read against the vault before it leaves, as a note is, so this page opens its vault (the fixture's own) before the reason is sent */
+    const p = await open({ slip: true, extra: (route, body) => route === "/all/maker/inputs/edit" && body && body.kind === "anchor" && body.why === undefined ? { refuse: say, detail: { outside: { side: "under", by: 20, floor: 60, ceiling: 180 } } } : undefined });
     enter(p.d, "shop", "market"); await p.work.quiet();
+    await unlockPage(p.w, p.work, p.slipPass);
     p.type(byAct(p.d, "market.size"), "1"); p.type(byAct(p.d, "market.price"), "40");
     await p.click(byAct(p.d, "market.send"));
     const why = byAct(p.d, "market.why"), stand = byAct(p.d, "market.stand");

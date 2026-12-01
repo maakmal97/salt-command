@@ -170,7 +170,7 @@
   {
     "name": "F9 a contact edit excuses a row lost elsewhere",
     "file": "src/book.js",
-    "find": "&& ![\"partyNote\", \"lotMark\"].includes((it.row || {}).kind)",
+    "find": "&& !POSITION_ENGINE.CONTACT_KINDS.includes((it.row || {}).kind)",
     "replace": "&& true"
   },
   {
@@ -223,8 +223,8 @@
   {
     "name": "N3 the words not case folded",
     "file": "stmt/owner.js",
-    "find": "String(text==null?'':text).toLowerCase().split(",
-    "replace": "String(text==null?'':text).split("
+    "find": ".toLowerCase().split(/[^",
+    "replace": ".split(/[^"
   },
   {
     "name": "N3 a place matched on any one of its words",
@@ -239,10 +239,10 @@
     "replace": "if(false) hit=true;"
   },
   {
-    "name": "N3 an address not read",
+    "name": "N3 an address not read at all",
     "file": "stmt/owner.js",
-    "find": "if(e&&typeof e.addr==='string'&&phrase(e.addr)) hit=true;",
-    "replace": "if(false) hit=true;"
+    "find": "var e=places[code]; if(!e||typeof e.addr!=='string') return;",
+    "replace": "return;"
   },
   {
     "name": "N2 the check says nothing",
@@ -279,12 +279,6 @@
     "file": "stmt/owner.js",
     "find": "if(said[i]!=='hit') return true;",
     "replace": "return true;"
-  },
-  {
-    "name": "N5 Approve reads no draft's words",
-    "file": "stmt/owner.js",
-    "find": "return r&&typeof r.note==='string'?r.note:''; }",
-    "replace": "return ''; }"
   },
   {
     "name": "N5 a note and a mark are both Edit",
@@ -327,5 +321,70 @@
     "file": "stmt/owner.js",
     "find": "if(c.next){ c.followUp=c.next; } delete c.next;",
     "replace": ""
+  },
+  {
+    "name": "F10 the plan keeps the tap's bookkeeping in the row",
+    "file": "engine/apply.mjs",
+    "find": "const { how, date, at, rids, booked_seq, tap_fallback, ...said } = r;",
+    "replace": "const { how, date, at, ...said } = r;"
+  },
+  {
+    "name": "N3 accents not folded",
+    "file": "stmt/owner.js",
+    "find": ".normalize('NFKD').replace(/[\\\\u0300-\\\\u036f]/g,'')",
+    "replace": ""
+  },
+  {
+    "name": "N3 an address read whole only",
+    "file": "stmt/owner.js",
+    "find": "e.addr.split(',').forEach(function(part){ if(noteTokens(part).length>=2&&phrase(part)) hit=true; });",
+    "replace": ""
+  },
+  {
+    "name": "N3 an address read by its parts only",
+    "file": "stmt/owner.js",
+    "find": "if(phrase(e.addr)) hit=true;",
+    "replace": ""
+  },
+  {
+    "name": "N3 an address part of one word is read",
+    "file": "stmt/owner.js",
+    "find": "if(noteTokens(part).length>=2&&phrase(part)) hit=true;",
+    "replace": "if(noteTokens(part).length>=1&&phrase(part)) hit=true;"
+  },
+  {
+    "name": "N5 Approve reads no note's words",
+    "file": "stmt/owner.js",
+    "find": "if(r&&typeof r.note==='string') out.push(r.note);",
+    "replace": ""
+  },
+  {
+    "name": "N5 Approve reads no market reason",
+    "file": "stmt/owner.js",
+    "find": "if(r&&r.outside&&typeof r.outside.why==='string') out.push(r.outside.why);",
+    "replace": ""
+  },
+  {
+    "name": "N7 the market send does not check its reason",
+    "file": "stmt/owner.js",
+    "find": "var held=editWords(body); if(held){ mktSaid=''; answer.textContent=held; return; }",
+    "replace": "var held=''; if(held){ mktSaid=''; answer.textContent=held; return; }"
+  },
+  {
+    "name": "N7 the check reads no reason",
+    "file": "stmt/owner.js",
+    "find": "b=noteVerdict(body&&body.why),",
+    "replace": "b='ok',"
+  },
+  {
+    "name": "N2 sendEdit mints a new moment every call",
+    "file": "stmt/owner.js",
+    "find": "if(!sent.at) sent.at=new Date().toISOString();",
+    "replace": "sent.at=new Date().toISOString();"
+  },
+  {
+    "name": "M1 a pricing reader nets a delivery mark's units short off the units received",
+    "find": "function poRecvUnits(p){\n  /* v417: A CANCELLED LOT IS NOT A LOT.",
+    "replace": "function poRecvUnits(p){var s=lotShort(p,contacts);return s>0?Math.max(0,poRecvUnits0(p)-s):poRecvUnits0(p);}\nfunction poRecvUnits0(p){\n  /* v417: A CANCELLED LOT IS NOT A LOT."
   }
 ]
