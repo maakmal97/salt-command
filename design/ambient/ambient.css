@@ -643,6 +643,12 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-search > .amb-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--amb-ink-2); pointer-events: none; }
 .amb-search > .amb-input { padding-left: 46px; border-radius: var(--amb-radius-pill); }
 .amb-form { display: grid; gap: var(--amb-space-3); width: min(100%, 400px); margin-inline: auto; padding: 0 var(--amb-space-4); }
+/* 0.7.42 (G21): a row of two to four fields that set one result together, and one quiet Reset. The fields share a line where 12rem each
+   fits and wrap where not (one column where two do not fit, and never wider than the row: a track's least is 12rem or the row, whichever is
+   less); each stands at its foot, so a label that wraps lifts its own field and every control's bottom meets its neighbours'; the
+   Reset stands at the start of its cell, as wide as its words */
+.amb-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--amb-space-3); align-items: end; min-width: 0; }
+.amb-fields__act { justify-self: start; }
 .amb-or { display: flex; align-items: center; gap: var(--amb-space-3); font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
 .amb-or::before, .amb-or::after { content: ""; flex: 1; height: 1px; background: var(--amb-line); }
 
@@ -654,8 +660,8 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-switch:checked::after { transform: translateX(20px); }
 /* ---- Slider: a figure set by sliding, a native range in even steps, 44px tall; the figure is said in words beside its label ---- */
 .amb-slider { display: grid; gap: 6px; max-width: 28rem; text-align: left; }
-.amb-slider__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--amb-space-3); }
-.amb-slider__value { font-size: var(--amb-text-title2); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--amb-ink); }
+.amb-slider__head, .amb-stepper__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--amb-space-3); }
+.amb-slider__value, .amb-stepper__value { font-size: var(--amb-text-title2); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--amb-ink); }
 .amb-slider__input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--amb-tap); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: pan-y; }
 .amb-slider__input::-webkit-slider-runnable-track { height: 6px; border-radius: var(--amb-radius-pill); background: var(--amb-line-field); }
 .amb-slider__input::-moz-range-track { height: 6px; border-radius: var(--amb-radius-pill); background: var(--amb-line-field); }
@@ -748,6 +754,11 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table th { padding: var(--amb-space-2) var(--amb-space-3) var(--amb-space-2) 0; border-bottom: 1px solid var(--amb-line-field); font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-align: left; text-transform: uppercase; color: var(--amb-ink-2); }
 .amb-table td { padding: 10px var(--amb-space-3) 10px 0; border-bottom: 1px solid var(--amb-line); vertical-align: top; }
 .amb-table .is-num { text-align: right; padding-right: 0; }
+/* 0.7.42, G22: a column of words after a column of figures is spaced from it, in every table. A figure stands flush to its right edge, so the words
+   after it would touch it: a cell that follows a figure and is not one takes 16px at its start. Where the table stacks the cells are lines, which pad nothing.
+   0.7.47: a figure after a figure too, whose head or widest figure fills its column and would meet the one before it (Salt Admin's associates,
+   "SOLDINTRODUCED"). Before and after keeps its own 12px */
+.amb-table:where(:not(.amb-table--compare)) :is(th, td).is-num + :is(th, td) { padding-left: var(--amb-space-4); }
 .amb-table td > .amb-chip { justify-self: start; }
 /* what a table of figures adds: a caption that says what it shows, a row's own heading, a totals
    row under a heavier rule, and a second line in a cell (a reason, or which way a figure moved) */
@@ -772,12 +783,16 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--amb-space-2); padding: 0; border: 0; }
   .amb-table--stack td::before { content: attr(data-label); font-size: var(--amb-text-caption); font-weight: 600; color: var(--amb-ink-2); }
   .amb-table--stack .is-num { text-align: left; }
+  .amb-table--stack :is(th, td).is-num + :is(th, td) { padding-left: 0; }
+  /* 0.7.47: a meter alone on its line stands level with its label, not at the line's top */
+  .amb-table--stack td:has(> .amb-meter:only-child) { align-items: center; }
   /* a row's heading leads its stack of lines; the totals keep their rule; figures keep to the right */
   .amb-table--stack caption { padding-bottom: var(--amb-space-3); border-bottom: 1px solid var(--amb-line-field); font-size: var(--amb-text-callout); }
   .amb-table--stack tbody th, .amb-table--stack tfoot th { display: block; padding: 0 0 2px; border: 0; }
   .amb-table--stack tfoot th { font-weight: 700; }
   /* the last part of a section leaves the closing rule to the section after it */
   .amb-sec > .amb-stack:last-child > .amb-table--stack:last-child > tbody:last-child > tr:last-child { border-bottom: 0; }
+  .amb-sec > .amb-stack:last-child > .amb-room:last-child > .amb-table--stack:last-child > tbody:last-child > tr:last-child { border-bottom: 0; }
   .amb-table--stack tfoot tr { border-top: 2px solid var(--amb-line-field); border-bottom: 0; }
   .amb-table--stack tfoot th, .amb-table--stack tfoot td { border-top: 0; }
   .amb-table--stack td:empty { display: none; }
@@ -785,6 +800,103 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--figures.amb-table--stack td::before { text-align: left; }
   .amb-table--figures.amb-table--stack .is-num { text-align: right; }
   .amb-table--register.amb-table--stack td:last-child { white-space: normal; }
+}
+/* 0.7.47: a room. A stack table lays out by the room it stands in, not the screen: a pane of 264px on a 1440px laptop is a phone's
+   width, and its columns would run past the pane's edge, which clips them. The room is the table's own container, named as the shell is, so
+   every stack rule reads it. A room holds one stack table, or one list, and nothing else: a list's narrow rule (under 20rem, what trails a row
+   drops under its text) reads the room too. A late room stacks 6rem sooner, for a table whose columns need more than 720px (nine with a
+   meter): its table still draws the room's whole width */
+.amb-room { container: amb / inline-size; min-width: 0; }
+.amb-room > .amb-list { margin-inline: 0; }
+.amb-room--late { padding-inline-end: 6rem; }
+.amb-room--late > .amb-table { width: calc(100% + 6rem); }
+/* ---- 0.7.47: TABLES THAT SHARE THEIR HEADS SHARE THEIR COLUMNS. Where they follow each other they are one table: one head, one set of widths,
+   a <tbody> a part, each opened by a group row (G19, in any table now, not only a figures table). A part with nothing in it says so in one line,
+   amb-table__none (<tr class="amb-table__none"><td colspan="N">), in the second ink, with no label where the table stacks. Where other things
+   must stand between them (a card each, a month's select), each takes amb-table--even: a fixed layout in which a figure's column is 7rem, a
+   day's (th.is-day) 7.5rem and the words share what is left, so the columns meet down the page at any width ---- */
+.amb-table tr.amb-table__none > td { padding-block: var(--amb-space-3); font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+.amb-table--even { table-layout: fixed; }
+.amb-table--even th.is-num { width: 7rem; }
+.amb-table--even th.is-day { width: 7.5rem; }
+.amb-table--even td.is-day { white-space: nowrap; }
+/* what a fixed column cannot widen to hold, it breaks (a reference or a code of a hundred characters would run over into the next column or past a pane's edge); a figure and a day keep to one line */
+.amb-table--even :is(th, td):not(.is-num, .is-day) { overflow-wrap: anywhere; }
+/* a reference that opens its record (an order's number, an account's code) in a line of a table: the accent's words, never a pill, since a
+   pill on every line is noise; its box is 44px each way for a thumb, its words level with the other words of the line */
+.amb-ref { -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; min-width: var(--amb-tap); min-height: var(--amb-tap); margin-block: calc((1lh - var(--amb-tap)) / 2); padding: 0; border: 0; background: none; color: var(--amb-accent); font: inherit; font-weight: 600; text-align: left; cursor: pointer; touch-action: manipulation; }
+@media (hover: hover) { .amb-ref:hover { text-decoration: underline; text-underline-offset: 3px; } }
+/* a register's group row is a part's title, not a caption: in a register a caption-type row read as a second head row under the column heads
+   (Fable's review of 01 Dec 2026). G19's caption type stays for a figures table, a statement's blocks */
+.amb-table--stack:not(.amb-table--figures) tr.amb-table__group > th { padding-top: var(--amb-space-5); font-size: var(--amb-text-subhead); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--amb-ink); }
+/* a brief line (amb-table--brief, with amb-table--stack): where a register has no room for its columns, each line is a Row, never a stack of
+   labelled lines, and it breaks by meaning, never by width. Its heading (th scope="row") is the title, a second line under it if it has one; its
+   one figure (td.amb-table__lead) trails at the right as "label value"; then a line of the cells whose words say what they are (td.amb-table__bare:
+   a day, a code, a book, a stage), then a line of the labelled cells, "label value", 16px apart (a dot between the cells of the line of words); a meter takes the last
+   line, whole. A cell another cell already says (td.amb-table__spare) is left out. A chip in a brief line is its dot and its word, never a pill.
+   In a Row's type and hairline. The book, Ambient-wide: the coin where the book is a row's subject, the chip where it is named on another record,
+   plain words in a heading or a brief line */
+@container amb (max-width: 719px) {
+  /* a stacked even table has no columns to keep equal: its heads (clipped, or a key) take no fixed width, and its lines are labelled lines */
+  .amb-table--stack.amb-table--even th:is(.is-num, .is-day), .amb-table--stack.amb-table--even th { width: auto; }
+  .amb-table--brief :is(tbody, tfoot) > tr:not(.amb-table__group, .amb-table__none) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; padding: var(--amb-space-3) 0; }
+  .amb-table--brief tr > th[scope="row"] { order: 0; flex: 1 1 0; min-width: 0; padding: 0 var(--amb-space-3) 0 0; font-size: var(--amb-text-callout); font-weight: 500; }
+  .amb-table--brief tr > td.amb-table__lead { order: 1; display: block; text-align: right; font-size: var(--amb-text-subhead); font-weight: 600; white-space: nowrap; }
+  .amb-table--brief tr > td.amb-table__lead::before { margin-right: .35em; font-size: var(--amb-text-footnote); }
+  .amb-table--brief tr > td.amb-table__lead .amb-table__sub { display: block; font-size: var(--amb-text-footnote); font-weight: 500; color: var(--amb-ink-2); }
+  .amb-table--brief :is(tbody, tfoot) > tr:not(.amb-table__group, .amb-table__none)::after { content: ""; order: 2; flex-basis: 100%; height: var(--amb-space-1); }
+  .amb-table--brief tr > td:not(.amb-table__lead) { order: 5; display: block; font-size: var(--amb-text-footnote); font-weight: 500; }
+  .amb-table--brief tr > td.amb-table__bare:not(.amb-table__lead) { order: 3; font-weight: 400; }
+  .amb-table--brief tr:has(> td.amb-table__bare:not(.amb-table__lead, :empty)):has(> td:not(.amb-table__bare, .amb-table__lead, .amb-table__spare, :empty))::before { content: ""; order: 4; flex-basis: 100%; height: 0; }
+  .amb-table--brief tr > td::before { margin-right: .35em; font-size: inherit; font-weight: 400; }
+  .amb-table--brief tr > td.amb-table__bare::before { content: none; }
+  .amb-table--brief tr > td.amb-table__spare, .amb-table--brief tr > td:empty { display: none; }
+  /* a dot between the cells of the line of words (a sibling selector: :has() may not hold :has(), which voided a whole rule); the labelled cells,
+     whose line may wrap, stand 16px apart instead, so a wrapped line never opens or closes on a dot */
+  .amb-table--brief tr > td.amb-table__bare:not(.amb-table__lead, :empty) ~ td.amb-table__bare:not(.amb-table__lead, :empty)::before { content: "\00b7"; padding-inline: 6px; margin-right: 0; color: var(--amb-ink-2); }
+  .amb-table--brief tr > td:not(.amb-table__lead, .amb-table__bare, .amb-table__spare, :empty):not(:has(> .amb-meter)) { margin-inline-end: var(--amb-space-4); }
+  .amb-table--brief tr > td .amb-table__sub { display: inline; font-size: inherit; color: var(--amb-ink-2); }
+  .amb-table--brief tr > td:not(.amb-table__lead):not(:has(> .amb-meter)) .amb-table__sub::before { content: ", "; }
+  .amb-table--brief tr > th[scope="row"] .amb-table__sub { display: block; font-size: var(--amb-text-footnote); font-weight: 400; color: var(--amb-ink-2); }
+  .amb-table--brief tr > td:has(> .amb-meter) { order: 6; flex-basis: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--amb-space-3); margin-top: var(--amb-space-1); }
+  .amb-table--brief tr > td:has(> .amb-meter)::before { margin-right: 0; }
+  .amb-table--brief tr > td > .amb-chip { min-height: 0; padding: 0; border: 0; background: none; font-size: inherit; font-weight: 500; }
+  .amb-table--stack tr.amb-table__none > td { display: block; padding: var(--amb-space-3) 0; }
+  .amb-table--stack tr.amb-table__none > td::before { content: none; }
+}
+/* ---- 0.7.42: subtotal and group rows in a figures table (G19). A statement's blocks are one <tbody> each. A block may open with a
+   group row, the name of what the lines under it are (<tr class="amb-table__group"><th scope="rowgroup" colspan="N">), in the
+   caption's type with room above it and no rule under it, and may end with a subtotal (<tr class="amb-table__subtotal">), whose
+   cells carry a 2px rule above them and weight 700, as the one total in <tfoot> does. The row above a subtotal gives up its own
+   rule, so the one rule is the subtotal's. Where the table stacks a row is a block, so the subtotal's rule stands on its row
+   and a group is a line of words with no ledger label ---- */
+.amb-table tr.amb-table__subtotal > * { border-top: 2px solid var(--amb-line-field); font-weight: 700; }
+.amb-table tr:has(+ .amb-table__subtotal) > * { border-bottom: 0; }
+.amb-table tr.amb-table__group > th { padding-top: var(--amb-space-4); border-bottom: 0; font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--amb-ink-2); }
+@container amb (max-width: 719px) {
+  .amb-table--stack tr.amb-table__subtotal { border-top: 2px solid var(--amb-line-field); }
+  .amb-table--stack tr.amb-table__subtotal > * { border-top: 0; }
+  .amb-table--stack tr:has(+ .amb-table__subtotal) { border-bottom: 0; }
+  .amb-table--stack tr.amb-table__group { padding: 0; border-bottom: 0; }
+}
+/* ---- 0.7.47: a group that folds (the owner's word of 01 Dec 2026: a book with no reward starts folded, its data kept and not shown). A part of a
+   table whose rows need not stand open: the group row's own words are one button, <button class="amb-table__toggle" type="button" aria-controls="the
+   <tbody>'s id" aria-expanded="false">, and ambient.js turns aria-expanded on a tap, a click, Enter or Space (an app that carries no ambient.js turns its own). The stylesheet reads
+   the button's state: folded, every row of its <tbody> but the group row is not drawn, at any width of the table (the rule outranks the stack's and the
+   brief line's own display). The button keeps the group row's type and takes its whole cell, the words at the start and a chevron at the end drawn as an
+   open figures table's is (8px, turning with the state); the cell gives up its padding, so the row is the button's 44px and no taller; a folded part is
+   one line under a hairline of its own, an open one runs straight into its rows. On paper a folded part prints whole, its chevron left off. Where the table stands in columns an automatic layout fits them
+   to the cells it draws, so folding the part that holds the widest cells moves them: a register whose folded part may hold wider cells than the open ones takes
+   amb-table--even, whose columns do not move ---- */
+.amb-table__toggle { -webkit-appearance: none; appearance: none; display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); inline-size: 100%; min-height: var(--amb-tap); margin: 0; padding: 0; border: 0; border-radius: var(--amb-radius-sm); background: none; font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.amb-table__toggle::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px 4px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-table__toggle[aria-expanded="true"]::after { margin-bottom: -4px; transform: rotate(-135deg); }
+.amb-table__toggle:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .amb-table__toggle:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.amb-table > tbody > tr.amb-table__group > th:has(> .amb-table__toggle:only-child) { padding: 0; }
+@media screen {
+  .amb-table > tbody:has(> tr.amb-table__group .amb-table__toggle[aria-expanded="false"]) > tr.amb-table__group > th { border-bottom: 1px solid var(--amb-line); }
+  .amb-table > tbody:has(> tr.amb-table__group .amb-table__toggle[aria-expanded="false"]) > tr:not(.amb-table__group) { display: none; }
 }
 /* ---- 0.7.37: a head that explains itself (G3). A column's head whose word is a button: a tap, a click or the focus
    from a key shows its line under it, never a hover alone. The word keeps the head's own type, the info glyph after it
@@ -900,6 +1012,24 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 /* the line a head opens inside the frame is no wider than what stands beside the pinned column and the head's own padding, so a head at the
    column's edge always holds it (0.7.38, the review's M2: ambient.js scrolls the frame there where neither side of the head does) */
 .amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin) - var(--amb-space-4))); }
+/* ---- 0.7.43: column groups in a wide statement (G23; his answer of 24 Nov 2026, "Yes, extend A3", for Salt Desk's Financials). A wide table of
+   figures may keep its columns in groups (months, quarters, halves, then the year). A first head row names them over their columns: an
+   empty corner, then one <th scope="colgroup" colspan="N"> for each group. Every cell that starts a group, in both head rows, the lines
+   and the foot, carries data-amb-group-start, and every cell of a group data-amb-group="its name". A group starts under a 1px rule in
+   --amb-line-field at its left, with 12px of room after it, and its name stands at its start in the head's own type. The app chooses which
+   group shows (it sets hidden on every cell of a group it stands down and on its head), so the rule is drawn at each start after the first
+   one shown, whose rule is the pinned column's own edge, and the column before a start keeps 12px of air from the rule whichever groups
+   stand down. Both head rows are pinned, the second under the first (the first has one set height), and the corner stands over both. A
+   statement's group row (G19) keeps its name at the pinned column's edge as the frame scrolls sideways ---- */
+.amb-table--wide { --amb-group-h: calc(1.5 * var(--amb-text-caption) + 2 * var(--amb-space-2)); }
+.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > :is(th, td) { height: var(--amb-group-h); box-sizing: border-box; border-bottom: 0; }
+.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > td { top: 0; }
+.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) + tr > th { top: var(--amb-group-h); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start] { padding-left: var(--amb-space-3); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > :has(+ [data-amb-group-start]) { padding-right: var(--amb-space-3); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start]:not([hidden]) ~ [data-amb-group-start]:not([hidden]) { border-left: 1px solid var(--amb-line-field); }
+.amb-table--wide > tbody > tr.amb-table__group > th { max-width: none; border-right: 0; }
+.amb-table--wide > tbody > tr.amb-table__group > th > span { position: sticky; left: 0; display: inline-block; max-width: calc(100cqi - var(--amb-space-3)); }
 /* ---- 0.7.40: a long table's head kept in view (G4). A table of ten lines or more (the Desk's Clients list and its Ledger) keeps its
    column heads in sight as the rows scroll under them: amb-table--long, on a table that is not wide (a wide table pins its own head,
    in its own frame). Each head cell is sticky at the room above it: nothing in a pane that scrolls apart under its place head, the
@@ -987,6 +1117,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-sec > .amb-section + .amb-stack > .amb-findings:first-child { border-top: 0; }
 .amb-sec > .amb-stack:last-child > .amb-findings:last-child > .amb-finding:last-child { border-bottom: 0; padding-bottom: 0; }
 .amb-sec > .amb-stack:last-child > .amb-table:last-child > tbody:last-child > tr:last-child > * { border-bottom: 0; }
+.amb-sec > .amb-stack:last-child > .amb-room:last-child > .amb-table:last-child > tbody:last-child > tr:last-child > * { border-bottom: 0; }
 /* prose: running text at a measure of about 60 of this face's characters, some 75 letters a line */
 .amb-prose { max-width: calc(60ch + 2 * var(--amb-space-4)); padding-inline: var(--amb-space-4); font-size: var(--amb-text-body); line-height: 1.55; }
 .amb-stack > .amb-prose { padding-inline: 0; }
@@ -1012,7 +1143,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-basis > .amb-claim { margin-right: 6px; }
 .amb-tile > .amb-basis { margin-top: var(--amb-space-1); padding-top: var(--amb-space-2); border-top: 1px solid var(--amb-line); font-size: var(--amb-text-caption); }
 .amb-tile > .amb-basis > .amb-claim { display: flex; margin: 0 0 2px; }
-.amb-stack > .amb-table + .amb-basis { margin-top: calc(-1 * var(--amb-space-2)); }
+.amb-stack > :is(.amb-table, .amb-room) + .amb-basis { margin-top: calc(-1 * var(--amb-space-2)); }
 /* a second standing has a basis of its own, close under the first */
 .amb-stack > .amb-basis + .amb-basis { margin-top: calc(-1 * var(--amb-space-3)); }
 /* verdict: the judgement as a word on a line of its own, over one line that reads it */
@@ -1342,6 +1473,8 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
   .amb-appbar, .amb-dock, .amb-toast { display: none; }
   /* a head that explains itself prints its word alone: paper cannot be tapped */
   .amb-explain > .amb-explain__line, .amb-explain__btn > .amb-icon { display: none; }
+  /* a group that folds prints whole: its rows are drawn (the folded rule is the screen's alone), its chevron is not, since paper cannot be tapped */
+  .amb-table__toggle::after { display: none; }
   /* a head that sorts prints its word, and its mark only where the table is sorted by it */
   th:not([aria-sort]) > .amb-sort > .amb-sort__mark, th:not([aria-sort]) > .amb-sort::after { display: none; }
   th:not([aria-sort]) > .amb-sort { grid-template-columns: auto; column-gap: 0; }
@@ -1354,7 +1487,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
   /* a long table prints as it stands, its head standing where it is and repeating on each page, not pinned */
   .amb-table--long > thead > tr > th { position: static; background: none; }
   .amb-tile, .amb-row, .amb-finding, .amb-step, .amb-notice, .amb-verdict, .amb-plate, .amb-code, .amb-table tr, .amb-table--compare, .amb-paper__head, .amb-tree__box { break-inside: avoid; }
-  .amb-section, .amb-pane__title, .amb-chart__title, .amb-table caption { break-after: avoid; }
+  .amb-section, .amb-pane__title, .amb-chart__title, .amb-table caption, .amb-table tr.amb-table__group { break-after: avoid; }
   /* a chart's picture, title and legend hold together; its open table of figures may run on */
   /* (blocks, not a grid: a browser keeps a block with the next and does not keep a grid's row) */
   .amb-chart { display: block; }
@@ -1363,7 +1496,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
   /* on a sheet, what a table rests on stays under the table */
   .amb-paper .amb-stack { display: block; }
   .amb-paper .amb-stack > * + * { margin-top: var(--amb-space-4); }
-  .amb-paper .amb-stack > .amb-table + .amb-basis { margin-top: var(--amb-space-2); break-before: avoid; }
+  .amb-paper .amb-stack > :is(.amb-table, .amb-room) + .amb-basis { margin-top: var(--amb-space-2); break-before: avoid; }
   .amb-paper .amb-stack > .amb-basis + .amb-basis { margin-top: var(--amb-space-1); break-before: avoid; }
   .amb-chart__figures > summary { break-after: avoid; }
   .amb-slide .amb-chart__figures:not([open]) { display: none; }
@@ -1449,6 +1582,8 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 /* an item that waits (an inbox row): what it waits on, from whom, how long it has waited, and the
    one thing a tap on the whole row does */
 .amb-row__trail--stack { flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+/* 0.7.47: in a meter row the figure stands level with the title, whether or not a caption is under it */
+.amb-row--meter > .amb-row__trail--stack { align-self: start; }
 .amb-row__age { font-size: var(--amb-text-caption); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); white-space: nowrap; }
 .amb-row__act { font-size: var(--amb-text-subhead); font-weight: 600; color: var(--amb-accent); white-space: nowrap; }
 /* the journal: what was done to a record, newest first, each entry dated, referenced and said once */
@@ -1486,6 +1621,13 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-stepper > .amb-input { flex: 1 1 auto; min-width: 0; font-size: var(--amb-text-title2); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
 .amb-stepper > .amb-input::-webkit-inner-spin-button, .amb-stepper > .amb-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .amb-stepper > .amb-circle[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
+/* 0.7.43 (G20): a stepper that says its figure with its unit, signed ("+10%"): the slider's head (label, then the figure in words) above the
+   row, as wide as the row and no wider, so the word ends where the right-hand circle ends; where the label and the word do not fit on one
+   line the word wraps under the label and stays in the field */
+.amb-stepper__head { flex-wrap: wrap; row-gap: 0; max-width: 22rem; min-width: 0; }
+.amb-stepper__value { margin-inline-start: auto; }
+/* an empty word keeps its line, so the row does not jump while a figure is cleared or typed (the review's L2) */
+.amb-stepper__value:empty::before { content: "\200b"; }
 /* a select: the native control and its native list, with the system's own chevron over its end */
 .amb-select { position: relative; display: block; max-width: 36rem; }
 .amb-select > .amb-input { -webkit-appearance: none; appearance: none; padding-right: 46px; text-overflow: ellipsis; }
@@ -2139,6 +2281,13 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-row--meter { grid-template-columns: auto minmax(0, 1fr); }
   .amb-row--meter > .amb-thumb { grid-row: 1 / span 3; }
   .amb-row--meter > .amb-row__trail, .amb-row--meter > .amb-meter { grid-column: 2; }
+  /* 0.7.47: a meter row whose trail is a figure and a caption keeps three columns when what trails drops: the figure stays right of the title,
+     where it stands at every other width, and the caption takes its own line under the words, so "1" and "+1 due 10 Dec" never read as one sum */
+  .amb-row--meter:has(> .amb-row__trail--stack) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .amb-row--meter > .amb-row__trail--stack { display: contents; }
+  .amb-row--meter > .amb-row__trail--stack > .amb-row__amount { grid-column: 3; grid-row: 1; align-self: start; }
+  .amb-row--meter > .amb-row__trail--stack > :not(.amb-row__amount) { grid-column: 2 / -1; grid-row: 2; justify-self: start; text-align: left; }
+  .amb-row--meter:has(> .amb-row__trail--stack) > .amb-meter { grid-column: 2 / -1; grid-row: 3; }
   /* the bare meter row (no thumb) is one column: the label, what trails it and the meter each in their own line */
   .amb-row--meter:not(:has(> .amb-thumb)) { grid-template-columns: minmax(0, 1fr); }
   .amb-row--meter:not(:has(> .amb-thumb)) > .amb-row__trail, .amb-row--meter:not(:has(> .amb-thumb)) > .amb-meter { grid-column: 1; }

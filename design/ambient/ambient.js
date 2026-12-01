@@ -8,6 +8,7 @@
  *   .amb-segment__opt       presses itself and releases its neighbours, then fires amb:change
  *     data-amb-mood="name"  ...and takes the shell to that mood
  *   .amb-more               opens and closes the drawer named by aria-controls
+ *   .amb-table__toggle      a group row's button: a tap, a click, Enter or Space turns its aria-expanded, and the stylesheet hides or draws the part's rows
  *   .amb-filter             its pill (.amb-filter__btn) opens and closes its menu; a choice (.amb-filter__opt) presses
  *                           itself and releases the others, fires amb:change, closes the menu and puts its word
  *                           (.amb-filter__word) in the pill (.amb-filter__value). Escape and a tap elsewhere close it
@@ -38,6 +39,11 @@
  *                           next value above the figure, or the last below it, so a typed figure between two
  *                           stands and the next step lands on a value; the up and down arrow keys walk it too.
  *                           Either way the field then fires input, change and amb:change (detail.value)
+ *     data-amb-unit="%"     on the field, with an .amb-stepper__value in the head above (0.7.43): says its figure with its
+ *                           unit as it moves, a step, a typed figure or the page opening, in that output and in the field's
+ *                           aria-valuetext, as a slider's is, signed when min is below nought (+10%, \u22125%, 0%); a unit
+ *                           that is a word stands a space after the figure (12 bags), a figure in the thousands takes
+ *                           its comma (+1,250 bags), and money is never a unit (its code stands in the label)
  *   .amb-input--code        a one-time code: spaces and hyphens in what is typed or pasted are taken out
  *   .amb-slider__input      with data-amb-unit="%" (or any unit, empty for none), says its figure as it moves: the
  *                           field's .amb-slider__value and the input's aria-valuetext, signed when the range runs
@@ -255,6 +261,7 @@
       el.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: el.value || el.getAttribute("data-value") || "" } }));
       return;
     }
+    if ((el = t.closest(".amb-table__toggle"))) { el.setAttribute("aria-expanded", el.getAttribute("aria-expanded") === "true" ? "false" : "true"); return; }
     if ((el = t.closest(".amb-more[aria-controls]"))) {
       var box = document.getElementById(el.getAttribute("aria-controls")), open = el.getAttribute("aria-expanded") !== "true";
       el.setAttribute("aria-expanded", open ? "true" : "false");
@@ -755,6 +762,8 @@
     var lo = parseFloat(field.min), hi = parseFloat(field.max);
     return { lo: isNaN(lo) ? -Infinity : lo, hi: isNaN(hi) ? Infinity : hi, step: parseFloat(field.step) || 1 };
   }
+  /* the decimals a figure is written with ("0.1" has one), so a step lands on them and never on a float's error (the review's L3) */
+  function places(s) { var p = String(s).split(".")[1]; return p ? p.length : 0; }
   /* one step down (-1) or up (1): along the list to the nearest value past the figure, or by the step */
   function stepBy(field, by) {
     var b = ends(field), v = parseFloat(field.value), next;
@@ -763,13 +772,14 @@
       else if (by > 0) next = b.list.filter(function (n) { return n > v + 1e-9; })[0];
       else next = b.list.filter(function (n) { return n < v - 1e-9; }).pop();
       if (next === undefined) next = by > 0 ? b.hi : b.lo;
-    } else next = Math.min(b.hi, Math.max(b.lo, (isNaN(v) ? 0 : v) + by * b.step));
+    } else next = parseFloat(Math.min(b.hi, Math.max(b.lo, (isNaN(v) ? 0 : v) + by * b.step)).toFixed(Math.min(20, Math.max(places(field.step), places(field.value), places(field.min), places(field.max)))));
     if (String(next) === field.value) return;
     field.value = String(next);
+    slid(field);
     field.dispatchEvent(new Event("input", { bubbles: true }));
     field.dispatchEvent(new Event("change", { bubbles: true }));
     field.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: field.value } }));
-    say(field.value);
+    say(field.hasAttribute("data-amb-unit") && field.getAttribute("aria-valuetext") || field.value);
   }
   /* the arrow keys on a field that walks a list: the list's next or last value, never the browser's step */
   document.addEventListener("keydown", function (e) {
@@ -792,18 +802,30 @@
     if (f.classList.contains("amb-input--code")) { var v = f.value.replace(/[\s-]+/g, ""); if (v !== f.value) f.value = v; }
     var box = f.closest(".amb-stepper");
     if (box) bounds(box);
-    if (f.classList.contains("amb-slider__input")) slid(f);
+    if (unitful(f)) slid(f);
   });
-  function allSteppers() { Array.prototype.forEach.call(document.querySelectorAll(".amb-stepper"), bounds); }
+  document.addEventListener("change", function (e) { if (unitful(e.target)) slid(e.target); });
+  function allSteppers() {
+    Array.prototype.forEach.call(document.querySelectorAll(".amb-stepper"), function (box) {
+      bounds(box);
+      var field = box.querySelector("input");
+      if (field) slid(field);
+    });
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", allSteppers); else allSteppers();
-  /* a slider that carries its unit: its figure in words, beside its label and to a screen reader */
+  /* a slider's range, or a stepper's field */
+  function unitful(f) { return !!f && !!f.classList && (f.classList.contains("amb-slider__input") || (f.tagName === "INPUT" && !!f.closest(".amb-stepper"))); }
+  /* a slider or a stepper that carries its unit: its figure in words, in the output of its head and to a screen reader. A stepper's field
+     that holds no figure (it is being typed, or cleared) says nothing; a figure in the thousands takes its comma (+1,250 bags), and in a
+     stepper a unit that is a word stands a space after the figure. Money is never a unit: its code stands in the label (Buying cost, MYR) */
+  function commaed(n) { var p = String(n).split("."); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (p.length > 1 ? "." + p[1] : ""); }
   function slid(f) {
     if (!f.hasAttribute("data-amb-unit")) return;
-    var v = parseFloat(f.value) || 0, signed = parseFloat(f.min) < 0, out = f.closest(".amb-slider"), unit = f.getAttribute("data-amb-unit");
-    var text = (v > 0 && signed ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v) + unit;
-    f.setAttribute("aria-valuetext", text);
-    out = out && out.querySelector(".amb-slider__value");
-    if (out) out.textContent = text;
+    var step = f.closest(".amb-stepper"), v = parseFloat(f.value), signed = parseFloat(f.min) < 0, unit = f.getAttribute("data-amb-unit");
+    var own = step ? step.parentNode : f.closest(".amb-slider"), out = own && own.querySelector(".amb-slider__value, .amb-stepper__value");
+    var text = isNaN(v) ? "" : (v > 0 && signed ? "+" : v < 0 ? "\u2212" : "") + commaed(Math.abs(v)) + (step && /^[A-Za-z]/.test(unit) ? " " : "") + unit;
+    if (text) f.setAttribute("aria-valuetext", text); else f.removeAttribute("aria-valuetext");
+    if (out && out.textContent !== text) out.textContent = text;
   }
 
   function zoneOf(e) { return e.target && e.target.closest ? e.target.closest(".amb-drop") : null; }
