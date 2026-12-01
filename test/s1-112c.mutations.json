@@ -1,0 +1,4 @@
+[
+  { "name": "a desk holding no write key reads the drafts and the orders on load", "file": "public/desk.html",
+    "find": "if(saltWriteKey()){apLoad(true);ordLoad(true);expLoad(true)", "replace": "if(true){apLoad(true);ordLoad(true);expLoad(true)" }
+]

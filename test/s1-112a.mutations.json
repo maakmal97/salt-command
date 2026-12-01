@@ -1,0 +1,10 @@
+[
+  { "name": "the cold cloud desk reads neither the drafts nor the orders once the ping answers", "file": "public/desk.html",
+    "find": "{apLoad(true);ordLoad(true);expLoad(true);hushLoad(true);}});", "replace": "{expLoad(true);hushLoad(true);}});" },
+  { "name": "Approve's address reads under Today, not Money", "file": "public/desk.html",
+    "find": "approve:'receivables'", "replace": "approve:'today'" },
+  { "name": "the restock date's fold is not on Stock", "file": "public/desk.html",
+    "find": "<details class=\"salt-plan ordnote\" id=\"expFold\">", "replace": "<details class=\"salt-plan ordnote\" id=\"expFoldGone\">" },
+  { "name": "the site's orders never reach the Now list Today counts", "file": "public/desk.html",
+    "find": "ORD_OPEN=((r.ok&&j&&j.orders)||[])", "replace": "ORD_OPEN=(([])||[])" }
+]

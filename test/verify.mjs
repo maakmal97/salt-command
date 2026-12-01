@@ -13269,7 +13269,7 @@ await (async () => {
 
   /* AND NOTHING ELSE MOVED: the ids are the addresses, so every /desk#tab link still lands.
      A rename that took an id with it would pass every assertion above. */
-  /* 17 Oct 2026: Enter left the rail (his word); #enter stays an address, asserted on the cloud desk under S1 1.12 */
+  /* 17 Oct 2026: Enter left the rail (his word); #enter stays an address, asserted on the cloud desk under S1 1.12b */
   for (const id of ["today", "money", "stock", "price", "people", "book"]) {
     ok(new RegExp('data-s="' + id + '"').test(nav), `#${id} is still a tab in the rail`);
   }
@@ -37725,51 +37725,13 @@ await (async () => {
   }
 })();
 
-section("S1 1.12: a cold desk reads site orders and drafts once it knows it is the cloud, and Today counts them");
+section("S1 1.12a: a cold desk holding the write key reads site orders and drafts once it knows it is the cloud, and Today counts them");
 await (async () => {
-  /* 24 Sep 2026 (H12). The read on load ran on a line where cloudMode() is always false: the BUILT desk
-     learns it is the cloud desk inside the ping's answer (tools/build.mjs P3), which lands after the
-     boot has finished. So a cold open read neither the orders nor the drafts, and a cold open on
-     desk#orders, which is where the banner sends him, drew the laptop's card. And ordDraw recounted
-     Today below its own early return, so a read with Site orders off screen never reached the rail.
-     DRIVEN ON THE BUILT FILE, because the master alone never becomes the cloud desk at all. */
-  const { JSDOM, VirtualConsole } = await import("jsdom");
-  const built112 = readFileSync(join(REPO, "public", "desk.html"), "utf8");
-  const order112 = { id: "p1", u: "abcd-efgh", code: "CC9-OKR", product: "salt", qty: 2, total: 200, delivery: 0, paid: 0, moved: 0,
-    status: "placed", mode: "collect", at: "2026-09-24T02:00:00.000Z", history: [], msgs: [] };
-  const cold = async (hash, key) => {
-    const asked = [];
-    const dom = new JSDOM(built112, { url: "https://salt-command.example/desk#" + hash, runScripts: "dangerously", pretendToBeVisual: true,
-      virtualConsole: new VirtualConsole(),
-      beforeParse(w) {
-        const store = new Map(key ? [["saltWriteKey", key]] : []);
-        const stub = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)),
-          removeItem: (k) => store.delete(k), clear: () => store.clear(), key: (i) => [...store.keys()][i] ?? null, get length() { return store.size; } };
-        Object.defineProperty(w, "localStorage", { value: stub, configurable: true });
-        Object.defineProperty(w, "sessionStorage", { value: stub, configurable: true });
-        w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
-        w.scrollTo = () => {};
-        w.HTMLCanvasElement.prototype.getContext = () => null;
-        w.WebSocket = class { constructor(url, protocols) { this.url = String(url); this.protocols = protocols; this.readyState = 0; } send() {} close() { this.readyState = 3; } };
-        w.fetch = async (path) => {
-          const p = String(path); asked.push(p);
-          const j = (b) => ({ ok: true, status: 200, json: async () => b, text: async () => JSON.stringify(b) });
-          if (p.startsWith("queue/ping")) return j({ ok: true, cloud: true });
-          if (p === "orders") return j({ ok: true, orders: [order112] });
-          if (p.startsWith("drafts")) return j({ ok: true, drafts: [], refused: [], clock: null });
-          return { ok: false, status: 404, json: async () => ({ ok: false }), text: async () => "" };
-        };
-      } });
-    const w = dom.window;
-    for (let i = 0; i < 60 && !(w.SALT_CLOUD && (!key || asked.includes("orders"))); i++) await new Promise((r) => setTimeout(r, 50));
-    await new Promise((r) => setTimeout(r, 100));
-    return { w, asked };
-  };
-  const badge = (w, s) => { const b = w.document.querySelector('.tab[data-s="' + s + '"] .navct:not(.navwait)'); return b ? b.textContent : ""; };
-  const waitBadge = (w) => { const b = w.document.querySelector('.tab[data-s="money"] .navwait'); return b ? b.textContent : ""; };
+  /* 24 Sep 2026 (H12), the fixture and the cause in test/s1-112-cold.mjs; split from one section of three cold opens on 02 Dec 2026 */
+  const { cold, badge, waitBadge } = await import("./s1-112-cold.mjs");
   let open = [];
   try {
-    const a = await cold("today", "k-fixture"); open.push(a.w);
+    const a = await cold(REPO, "today", "k-fixture"); open.push(a.w);
     ok(a.w.SALT_CLOUD === true && a.asked.includes("orders") && a.asked.includes("drafts?status=pending"),
       "a cold open reads the orders and the drafts once the ping says it is the cloud desk: " + JSON.stringify(a.asked));
     ok(waitBadge(a.w) === "" && !a.w.document.querySelector(".navwait"), "18 Oct 2026: no waiting chip stands on the rail, the order placed on the site being Salt Admin's to answer: " + JSON.stringify(waitBadge(a.w)));
@@ -37787,14 +37749,30 @@ await (async () => {
     const hasRow = a.w.eval("actions().some(function(x){return x.kind==='orders';})") === true;
     ok(hasRow && badge(a.w, "today") === String(now),
       "and Today's count, with Site orders not on screen, is the Now list that carries it: " + JSON.stringify({ badge: badge(a.w, "today"), now, hasRow }));
-    a.w.close(); open.length = 0;
+  } finally {
+    for (const w of open) { try { w.close(); } catch (e) { /* best effort */ } }
+  }
+})();
 
-    const e = await cold("enter", "k-fixture"); open.push(e.w);
+section("S1 1.12b: a cold cloud desk opened on the old #enter address lands on Money");
+await (async () => {
+  const { cold } = await import("./s1-112-cold.mjs");
+  let open = [];
+  try {
+    const e = await cold(REPO, "enter", "k-fixture"); open.push(e.w);
     const landed = JSON.parse(e.w.eval("JSON.stringify([curTab,curAddr,location.hash])"));
     ok(JSON.stringify(landed) === '["money","money","#money"]', "an old #enter address lands on Money: " + JSON.stringify(landed));
-    e.w.close(); open.length = 0;
+  } finally {
+    for (const w of open) { try { w.close(); } catch (e) { /* best effort */ } }
+  }
+})();
 
-    const c = await cold("today", ""); open.push(c.w);
+section("S1 1.12c: a cold cloud desk holding no write key reads nothing keyed");
+await (async () => {
+  const { cold } = await import("./s1-112-cold.mjs");
+  let open = [];
+  try {
+    const c = await cold(REPO, "today", ""); open.push(c.w);
     await new Promise((r) => setTimeout(r, 200));
     ok(c.w.SALT_CLOUD === true && !c.asked.includes("orders") && !c.asked.some((p) => p.startsWith("drafts")),
       "and with no write key stored nothing keyed is read, so a stranger with the address is served nothing new: " + JSON.stringify(c.asked));
