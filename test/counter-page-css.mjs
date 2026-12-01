@@ -228,8 +228,8 @@ export async function run({ ok, pageWork }) {
     ok(heads.length >= 1 && heads.every((h) => h.tagName === "H2" && h.classList.contains("amb-section")) && picks.length === 0 && ["gintro", "glabel"].every((id) => !!d.getElementById(id) && d.getElementById(id).classList.contains("amb-input") && !!d.getElementById(id).closest("label.amb-field")),
       `the heads over the links are the system's section head (${heads.length}), its two fields are Ambient's, and no level picker is drawn (${picks.length})`);
     await click(byAct(d, "part.customers.associates"));
-    const trow = d.querySelector("#clist table.amb-table tbody tr"), tcells = trow ? [...trow.children] : [];
-    ok(!!trow && d.querySelector("#clist table.amb-table").classList.contains("amb-table--stack") && JSON.stringify(tcells.slice(2, 5).map((c) => [c.getAttribute("data-label"), c.textContent])) === JSON.stringify([["Bought", "RM 100.00"], ["Sold", "RM 50.00"], ["Introduced", "RM 20.00"]]),
+    const trow = d.querySelector("#clist table.amb-table tbody tr:not(.amb-table__group)"), tcells = trow ? [...trow.children] : [];
+    ok(!!trow && d.querySelector("#clist table.amb-table").classList.contains("amb-table--stack") && JSON.stringify(tcells.slice(1, 4).map((c) => [c.getAttribute("data-label"), c.firstChild.textContent])) === JSON.stringify([["Bought", "RM 100.00"], ["Sold", "RM 50.00"], ["Brought in", "RM 20.00"]]),
     "the report card is the system's stacking table, its three figures cells labelled for the stack");
     /* 16 Nov 2026 (place H): the thread's box is Ambient's compose, no longer a labelled field, so four are read, not five */
     /* 27 Oct 2026 (Record's forms as settings rows): Record's forms now name a field with the settings row's label, so the Field label class is read where a field keeps its label above it, the cards and sheets drawn on their busiest day */

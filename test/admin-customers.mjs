@@ -52,9 +52,10 @@ export async function run({ ok, pageWork }) {
     ok(d.querySelectorAll('#glist .glpanel:not([hidden])').length === 0, "no link panel is open until its row is tapped");
 
     enter(d, "customers", "associates"); await p.work.quiet();
-    const card = d.querySelector("#clist table.amb-table tbody tr");
-    ok(!!card && !!card.querySelector("td > .acode") && /founder/.test(card.textContent) && [...card.querySelectorAll("td")].find((c) => c.getAttribute("data-label") === "Resales").textContent === "3"
-      && [...card.querySelectorAll("td")].find((c) => c.getAttribute("data-label") === "Referred").textContent === "2", "an associate's code stands beside its marks and its counts are columns of the table");
+    /* 01 Dec 2026: the code is its row's title with Founder under it, and the counts of resales and of people stand under the money they belong to */
+    const card = d.querySelector("#clist table.amb-table tbody tr:not(.amb-table__group)");
+    const under = (label) => { const c = card && [...card.querySelectorAll("td")].find((x) => x.getAttribute("data-label") === label); return c && c.querySelector(".amb-table__sub") && c.querySelector(".amb-table__sub").textContent; };
+    ok(!!card && !!card.querySelector("th[scope=row] > .acode") && /Founder/.test(card.querySelector("th").textContent) && under("Sold") === "3 onward sales" && under("Brought in") === "2 people", "an associate's code stands beside its marks and its counts stand under their money in the table");
 
     enter(d, "customers", "accounts"); await p.work.quiet();
     const u = [...d.querySelectorAll("#rlist [data-u]")].find((r) => /CX1-ZED/.test(r.textContent));

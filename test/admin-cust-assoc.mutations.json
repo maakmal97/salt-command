@@ -2,38 +2,44 @@
   {
     "name": "how many on the book is not said",
     "file": "stmt/owner.js",
-    "find": "hd.appendChild(el('span','amb-section__note',p.rows.length+(p.rows.length===1?' associate':' associates')));",
-    "replace": ""
+    "find": "nBookName(p.product)+' · '+(p.rows.length+(p.rows.length===1?' associate':' associates')+(p.rows.length&&!tiered?' · no reward on this book':''));",
+    "replace": "nBookName(p.product);"
   },
   {
     "name": "the long labels",
     "file": "stmt/owner.js",
-    "find": "heads=['Associate','Standing','Bought','Sold','Introduced','Resales','Referred','Share',",
-    "replace": "heads=['Associate','Standing','Bought from you','Sold for you','Introduced','Resales','Referred','Share',"
+    "find": "ASSOC_HEADS=['Associate','Bought','Sold','Brought in','Share','Reward, units']",
+    "replace": "ASSOC_HEADS=['Associate','Bought from you','Sold for you','Brought in','Share','Reward, units']"
   },
   {
     "name": "the reward is not a meter",
     "file": "stmt/owner.js",
-    "find": "if(r.reward&&r.reward.next!=null) td.appendChild(assocMeter(r.reward)); else if",
-    "replace": "if(false) td.appendChild(assocMeter(r.reward)); else if"
+    "find": "if(w.next!=null){",
+    "replace": "if(false){"
   },
   {
     "name": "the meter's fill",
     "file": "stmt/owner.js",
-    "find": "m.max=100; m.value=Math.max(0, Math.min(100, Math.round(w.next*100)));",
+    "find": "m.max=100; m.value=pc;",
     "replace": "m.max=100; m.value=0;"
   },
   {
     "name": "3 the table",
     "file": "stmt/owner.js",
-    "find": "      wrap.appendChild(assocTable(p));",
+    "find": "wrap.appendChild(assocTable(cards.products));",
     "replace": ""
   },
   {
     "name": "the table does not stack",
     "file": "stmt/owner.js",
-    "find": "var table=el('table','amb-table amb-table--stack atable')",
-    "replace": "var table=el('table','amb-table atable')"
+    "find": "var table=el('table','amb-table amb-table--stack amb-table--brief atable')",
+    "replace": "var table=el('table','amb-table amb-table--brief atable')"
+  },
+  {
+    "name": "the code is a pill again",
+    "file": "stmt/owner.js",
+    "find": "var b=actOn(el('button','amb-ref acode apick',code),act||'assoc.open',code);",
+    "replace": "var b=actOn(el('button','amb-pill amb-pill--quiet amb-pill--sm acode apick',code),act||'assoc.open',code);"
   },
   {
     "name": "4 the code opens the account",

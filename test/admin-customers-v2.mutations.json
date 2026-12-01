@@ -191,14 +191,14 @@
   {
     "name": "Associates is not the stacking table",
     "file": "stmt/owner.js",
-    "find": "var table=el('table','amb-table amb-table--stack atable')",
-    "replace": "var table=el('table','amb-table atable')"
+    "find": "var table=el('table','amb-table amb-table--stack amb-table--brief atable')",
+    "replace": "var table=el('table','amb-table amb-table--brief atable')"
   },
   {
     "name": "an Associates figure column is not right",
     "file": "stmt/owner.js",
-    "find": "var th=el('th',num[i]?'is-num':null,h); th.setAttribute('scope','col'); hr.appendChild(th); });\n    table.appendChild(el('thead')).appendChild(hr); table.appendChild(body);\n    p.rows",
-    "replace": "var th=el('th',null,h); th.setAttribute('scope','col'); hr.appendChild(th); });\n    table.appendChild(el('thead')).appendChild(hr); table.appendChild(body);\n    p.rows"
+    "find": "var th=el('th',i>=1&&i<=4?'is-num':null,h);",
+    "replace": "var th=el('th',null,h);"
   },
   {
     "name": "Their % is not the stacking table",

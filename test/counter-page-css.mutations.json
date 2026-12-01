@@ -248,14 +248,14 @@
  {
   "name": "the report card is not the glass card (Ambient)",
   "file": "stmt/owner.js",
-  "find": "var table=el('table','amb-table amb-table--stack atable')",
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief atable')",
   "replace": "var table=el('table','atable')"
  },
  {
   "name": "the report card's figures are not the Metric row (Ambient)",
   "file": "stmt/owner.js",
-  "find": "var td=el('td',num[i]?'is-num':null); td.setAttribute('data-label',heads[i]);",
-  "replace": "var td=el('td',num[i]?'is-num':null);"
+  "find": "td.setAttribute('data-label',ASSOC_HEADS[i]);",
+  "replace": ""
  },
  {
   "name": "the page's layer styles a heading again",

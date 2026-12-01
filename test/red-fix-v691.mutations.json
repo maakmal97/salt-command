@@ -1,20 +1,20 @@
 [
  {
-  "name": "a book's head is renamed (16 Nov 2026, the red fix)",
+  "name": "a book's group row is renamed (16 Nov 2026, the red fix; 01 Dec 2026 one table)",
   "file": "stmt/owner.js",
-  "find": "var hd=el('h2','amb-section aprodhead')",
-  "replace": "var hd=el('h2','amb-section aprodh')"
+  "find": "tiered=p.rows.some(function(r){ return !!r.reward; }), g=el('tr','amb-table__group')",
+  "replace": "tiered=p.rows.some(function(r){ return !!r.reward; }), g=el('tr','amb-table__grp')"
  },
  {
   "name": "the associates' table does not stack (16 Nov 2026, the red fix)",
   "file": "stmt/owner.js",
-  "find": "var table=el('table','amb-table amb-table--stack atable')",
-  "replace": "var table=el('table','amb-table atable')"
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief atable')",
+  "replace": "var table=el('table','amb-table amb-table--brief atable')"
  },
  {
   "name": "the reward meter is no meter (16 Nov 2026, the red fix)",
   "file": "stmt/owner.js",
-  "find": "var cell=el('div','ameter'), m=el('progress','amb-meter')",
-  "replace": "var cell=el('div','ameter'), m=el('progress','amb-mtr')"
+  "find": "Math.round(w.next*100))), m=el('progress','amb-meter');",
+  "replace": "Math.round(w.next*100))), m=el('progress','amb-mtr');"
  }
 ]

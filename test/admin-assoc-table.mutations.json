@@ -1,0 +1,200 @@
+[
+ {
+  "name": "a seventh head",
+  "file": "stmt/owner.js",
+  "find": "ASSOC_HEADS=['Associate','Bought','Sold','Brought in','Share','Reward, units']",
+  "replace": "ASSOC_HEADS=['Associate','Bought','Sold','Brought in','Share','Reward, units','Extra']"
+ },
+ {
+  "name": "the table stands in no room",
+  "file": "stmt/owner.js",
+  "find": "var room=el('div','amb-room'); room.appendChild(table);",
+  "replace": "var room=el('div'); room.appendChild(table);"
+ },
+ {
+  "name": "the lines are not brief",
+  "file": "stmt/owner.js",
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief atable')",
+  "replace": "var table=el('table','amb-table amb-table--stack atable')"
+ },
+ {
+  "name": "a table a book",
+  "file": "stmt/owner.js",
+  "find": "wrap.appendChild(assocTable(cards.products));",
+  "replace": "cards.products.forEach(function(p){ wrap.appendChild(assocTable([p])); });"
+ },
+ {
+  "name": "the figures are not right",
+  "file": "stmt/owner.js",
+  "find": "var th=el('th',i>=1&&i<=4?'is-num':null,h);",
+  "replace": "var th=el('th',null,h);"
+ },
+ {
+  "name": "a book has no group row",
+  "file": "stmt/owner.js",
+  "find": "g.appendChild(gh); body.appendChild(g);\n      if(!p.rows.length)",
+  "replace": "g.appendChild(gh);\n      if(!p.rows.length)"
+ },
+ {
+  "name": "how many is not said",
+  "file": "stmt/owner.js",
+  "find": "nBookName(p.product)+' · '+(p.rows.length+(p.rows.length===1?' associate':' associates')+(p.rows.length&&!tiered?' · no reward on this book':''));",
+  "replace": "nBookName(p.product);"
+ },
+ {
+  "name": "no reward is not said",
+  "file": "stmt/owner.js",
+  "find": "(p.rows.length&&!tiered?' · no reward on this book':'')",
+  "replace": "('')"
+ },
+ {
+  "name": "the books come in reverse",
+  "file": "stmt/owner.js",
+  "find": "products.forEach(function(p){",
+  "replace": "products.slice().reverse().forEach(function(p){"
+ },
+ {
+  "name": "an empty book says nothing",
+  "file": "stmt/owner.js",
+  "find": "if(!p.rows.length){ var nr=el('tr','amb-table__none')",
+  "replace": "if(false){ var nr=el('tr','amb-table__none')"
+ },
+ {
+  "name": "an empty book says another thing",
+  "file": "stmt/owner.js",
+  "find": "'Nobody on this book yet.'",
+  "replace": "'No one'"
+ },
+ {
+  "name": "the line of an empty book is one cell wide",
+  "file": "stmt/owner.js",
+  "find": "nd.colSpan=ASSOC_HEADS.length;",
+  "replace": ""
+ },
+ {
+  "name": "the code is not the row's title",
+  "file": "stmt/owner.js",
+  "find": "th.setAttribute('scope','row'); th.appendChild(assocCode(r.id,'assoc.open-row'));",
+  "replace": "th.appendChild(assocCode(r.id,'assoc.open-row'));"
+ },
+ {
+  "name": "nothing stands under the code",
+  "file": "stmt/owner.js",
+  "find": "if(marks.length) th.appendChild(el('span','amb-table__sub',marks.join(' · ')));",
+  "replace": ""
+ },
+ {
+  "name": "a founder is not said",
+  "file": "stmt/owner.js",
+  "find": "if(r.founder) marks.push('Founder');",
+  "replace": ""
+ },
+ {
+  "name": "away is not said",
+  "file": "stmt/owner.js",
+  "find": "if(r.departed) marks.push('Away');",
+  "replace": ""
+ },
+ {
+  "name": "the rank returns",
+  "file": "stmt/owner.js",
+  "find": "if(r.stars) marks.push(new Array(r.stars+1).join('★'));",
+  "replace": "if(r.stars) marks.push(new Array(r.stars+1).join('★')); if(r.rank) marks.push('#'+r.rank);"
+ },
+ {
+  "name": "the resales are not counted",
+  "file": "stmt/owner.js",
+  "find": "r.onward?r.onward+(+r.onward===1?' onward sale':' onward sales'):''",
+  "replace": "''"
+ },
+ {
+  "name": "the people are not counted",
+  "file": "stmt/owner.js",
+  "find": "r.referred?r.referred+(+r.referred===1?' person':' people'):''",
+  "replace": "''"
+ },
+ {
+  "name": "the share is not the lead",
+  "file": "stmt/owner.js",
+  "find": "cell(4,'is-num amb-table__lead',",
+  "replace": "cell(4,'is-num',"
+ },
+ {
+  "name": "the held reward is not said",
+  "file": "stmt/owner.js",
+  "find": "left+' left · '+pc+'%'+(w.held?' · held':'')",
+  "replace": "left+' left · '+pc+'%'"
+ },
+ {
+  "name": "an associate who is away is not dimmed",
+  "file": "stmt/owner.js",
+  "find": "var tr=el('tr',r.departed?'off':null)",
+  "replace": "var tr=el('tr',null)"
+ },
+ {
+  "name": "a book with no reward is not folded",
+  "file": "stmt/owner.js",
+  "find": "if(p.rows.length&&!tiered){",
+  "replace": "if(false){"
+ },
+ {
+  "name": "a book with a reward is folded",
+  "file": "stmt/owner.js",
+  "find": "if(p.rows.length&&!tiered){",
+  "replace": "if(p.rows.length){"
+ },
+ {
+  "name": "a book nobody is on is folded",
+  "file": "stmt/owner.js",
+  "find": "if(p.rows.length&&!tiered){",
+  "replace": "if(!tiered){"
+ },
+ {
+  "name": "the toggle names nothing",
+  "file": "stmt/owner.js",
+  "find": "tg.setAttribute('aria-controls',bid);",
+  "replace": ""
+ },
+ {
+  "name": "the folded book has no id",
+  "file": "stmt/owner.js",
+  "find": "body.id=bid; tg.type='button';",
+  "replace": "tg.type='button';"
+ },
+ {
+  "name": "a book starts open",
+  "file": "stmt/owner.js",
+  "find": "ASSOC_OPEN[p.product]?'true':'false'",
+  "replace": "'true'"
+ },
+ {
+  "name": "the old listener restored: the page turns the toggle as well as ambient.js",
+  "file": "stmt/owner.js",
+  "find": "tg.addEventListener('click', function(){ var was=tg.getAttribute('aria-expanded'); setTimeout(function(){ if(tg.getAttribute('aria-expanded')===was) tg.setAttribute('aria-expanded',was==='true'?'false':'true'); if(tg.getAttribute('aria-expanded')==='true') ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; },0); });",
+  "replace": "tg.addEventListener('click', function(){ var open=tg.getAttribute('aria-expanded')!=='true'; tg.setAttribute('aria-expanded',open?'true':'false'); if(open) ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; });"
+ },
+ {
+  "name": "the page never turns the toggle itself",
+  "file": "stmt/owner.js",
+  "find": "if(tg.getAttribute('aria-expanded')===was) tg.setAttribute('aria-expanded',was==='true'?'false':'true');",
+  "replace": ""
+ },
+ {
+  "name": "an opened book is forgotten",
+  "file": "stmt/owner.js",
+  "find": "if(tg.getAttribute('aria-expanded')==='true') ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product];",
+  "replace": ""
+ },
+ {
+  "name": "opening one opens the others",
+  "file": "stmt/owner.js",
+  "find": "if(tg.getAttribute('aria-expanded')==='true') ASSOC_OPEN[p.product]=1;",
+  "replace": "if(tg.getAttribute('aria-expanded')==='true'){ ASSOC_OPEN.rice=1; ASSOC_OPEN[p.product]=1; }"
+ },
+ {
+  "name": "a book shut again stays open",
+  "file": "stmt/owner.js",
+  "find": "else delete ASSOC_OPEN[p.product];",
+  "replace": ""
+ }
+]

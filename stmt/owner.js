@@ -8839,7 +8839,8 @@ export const OWNER_JS = `
         /* 01 Dec 2026, his word: a book with no reward starts folded (Ambient 0.7.47's toggle); its rows stay a tap away, and stay open across a redraw once opened */
         var bid='assoc-'+String(p.product).toLowerCase().replace(/[^a-z0-9]/g,''), tg=actOn(el('button','amb-table__toggle afold',words),'assoc.fold',p.product);
         body.id=bid; tg.type='button'; tg.setAttribute('aria-controls',bid); tg.setAttribute('aria-expanded',ASSOC_OPEN[p.product]?'true':'false');
-        tg.addEventListener('click', function(){ var open=tg.getAttribute('aria-expanded')!=='true'; tg.setAttribute('aria-expanded',open?'true':'false'); if(open) ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; });
+        /* the carried ambient.js turns the toggle (0.7.47, on the document, after this one), so this reads the state once the tap is done and turns it only where nothing did: two turns would leave it shut */
+        tg.addEventListener('click', function(){ var was=tg.getAttribute('aria-expanded'); setTimeout(function(){ if(tg.getAttribute('aria-expanded')===was) tg.setAttribute('aria-expanded',was==='true'?'false':'true'); if(tg.getAttribute('aria-expanded')==='true') ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; },0); });
         gh.appendChild(tg);
       } else gh.textContent=words;
       g.appendChild(gh); body.appendChild(g);

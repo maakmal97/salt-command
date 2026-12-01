@@ -2846,6 +2846,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 |---|---|---|
 | `acct.back` | Accounts, an open card (an Orb named All accounts, on a phone and from 1080px) | Takes the card back to the list, as a tap on the Accounts tab does. |
 | `assoc.open-row` | Associates table, the code (key: the code) | Opens that associate's account under Accounts. |
+| `assoc.fold` | Associates table, a book's group row where no row has a reward (key: the book; 01 Dec 2026) | Folds or opens that book's rows. The book starts folded and, once opened, stays open across a redraw. Reads and sends nothing. |
 | `acct.copy-link` | Accounts card for an ID with no account, once the link is shown | Copies the guest price list's link. |
 | `acct.device-signout` | Account card, Phones and computers (key: the device id) | Signs that one device out. |
 | `acct.filter.menu` | Show, the pull-down beside the find field at the head of the accounts (22 Nov 2026, the place head) | Opens or shuts the menu of filters. Reads and sends nothing. |

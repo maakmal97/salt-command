@@ -108,7 +108,7 @@ export async function run({ ok, pageWork }) {
     const at = d.querySelector("#clist table.atable");
     const nums = (tb) => tb ? [...tb.querySelectorAll("thead th")].map((h) => h.classList.contains("is-num")) : [];
     ok(!!pt && pt.classList.contains("amb-table--stack") && !pt.closest(".salt-table-wrap") && J(nums(pt)) === J([false, true, true, true])
-      && !!at && at.classList.contains("amb-table--stack") && !at.closest(".salt-table-wrap") && J(nums(at)) === J([false, false, true, true, true, true, true, true, false])
+      && !!at && at.classList.contains("amb-table--stack") && !at.closest(".salt-table-wrap") && J(nums(at)) === J([false, true, true, true, true, false])
       && [...at.querySelectorAll("tbody td")].every((c) => c.hasAttribute("data-label")) && !d.querySelector("#oCustomers th.l, #oCustomers td.l"),
     "Their % and Associates are Ambient's tables, stacking where there is no room, their figures right, every cell labelled: " + J([nums(pt), nums(at)]));
   } catch (e) { ok(false, "admin-customers-v2 stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }

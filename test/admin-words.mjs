@@ -385,11 +385,11 @@ export async function run({ ok, pageWork }) {
     byAct(d, "ask.keep").click(); await work.quiet();
     byAct(d, "nav.customers").click(); await work.quiet();
     byAct(d, "part.customers.associates").click(); await work.quiet();
-    /* 26 Oct 2026: the report card's book heading is an h2 holding the typed Product tag (his rule of 22 Oct 2026 for Salt Admin), its name in its hue with its dot, and no drawn mark */
-    /* 16 Nov 2026, the move to Ambient (place H): the book is Ambient's chip, its name in ink, its dot in the book's hue (amb-kind-N) */
-    const heads = [...d.querySelectorAll("#clist h2.aprodhead > .aprodtag")].map((h) => [h.className, h.querySelector("svg.psym") ? "mark" : "", h.textContent, h.querySelector(".amb-chip__dot") ? "dot" : "", ((h.querySelector(".amb-chip") || { className: "" }).className.match(/amb-kind-([0-9])/) || [])[1] || ""]);
-    ok(heads.length === 2 && heads.every((h) => h[0] === "aprodtag" && h[1] === "" && h[3] === "dot" && /^[0-9]$/.test(h[4]) && /^(Salt|Oil)$/.test(h[2])) && new Set(heads.map((h) => h[4])).size === 2,
-    "the report card's book headings are the typed Product tag, the name in its hue with its dot, and no drawn mark: " + JSON.stringify(heads));
+    /* 01 Dec 2026 (purposeful tables, Fable's plan B): the report card's book is its group row, the book's name in plain words and how many associates, as a heading is; the typed Product tag
+       is for a book named on another record, so no chip and no drawn mark stand in the row */
+    const heads = [...d.querySelectorAll("#clist tbody > tr.amb-table__group > th")].map((h) => [h.textContent, h.querySelector("svg.psym") ? "mark" : "", h.querySelector(".amb-chip") ? "chip" : ""]);
+    ok(heads.length === 2 && heads.every((h) => /^(Salt|Oil) · 0 associates$/.test(h[0]) && h[1] === "" && h[2] === "") && new Set(heads.map((h) => h[0])).size === 2,
+    "the report card's book headings are the book's name in plain words and how many, no chip and no drawn mark: " + JSON.stringify(heads));
     /* 22 Oct 2026: on Needs you a book is its typed Product tag, the name in its hue with its dot, and no drawn mark */
     byAct(d, "nav.needs").click(); await work.quiet();
     /* 16 Nov 2026, the move to Ambient (place F): on Needs you a book is Ambient's kind chip, the name in ink with its hue on the dot, and no drawn mark */
@@ -407,8 +407,8 @@ export async function run({ ok, pageWork }) {
   const BOOK_NAMED = new RegExp("\\b(" + BOOK_NAMES.join("|") + ")\\b(?!\\s+(?:account|admin|counter|command|desk)\\b)", "i");
   const drawnWords = (root) => {
     const out = [], walk = root.ownerDocument.createTreeWalker(root, 4);
-    /* 22 Oct 2026: a book's typed Product tag is the one place its name is drawn on Salt Admin (his answer on the Needs you canvas), so its words are read apart */
-    while (walk.nextNode()) { const n = walk.currentNode, par = n.parentElement; if (par && !/^(SCRIPT|STYLE)$/.test(par.nodeName) && !par.closest("svg") && !(par.closest(".salt-producttag, .amb-chip[class*=\"amb-kind-\"]") && !par.closest(".salt-producttag, .amb-chip[class*=\"amb-kind-\"]").querySelector("svg:not(.amb-icon)")) && n.nodeValue.trim()) out.push([n.nodeValue.trim(), !!par.closest(".sr, .amb-vh")]); }   /* 16 Nov 2026, the move to Ambient (end pass): Ambient's visually hidden class stands for .sr */
+    /* 22 Oct 2026: a book's typed Product tag is the one place its name is drawn on Salt Admin (his answer on the Needs you canvas), so its words are read apart; 01 Dec 2026 (his canvas comment on purposeful design): so are the associates' group row and a Stock by book row's title, where the book is the row itself, beside its coin or plain in a heading */
+    while (walk.nextNode()) { const n = walk.currentNode, par = n.parentElement; if (par && !/^(SCRIPT|STYLE)$/.test(par.nodeName) && !par.closest("svg") && !par.closest("tbody[data-book] > tr.amb-table__group, li[data-book] .amb-row__title") && !(par.closest(".salt-producttag, .amb-chip[class*=\"amb-kind-\"]") && !par.closest(".salt-producttag, .amb-chip[class*=\"amb-kind-\"]").querySelector("svg:not(.amb-icon)")) && n.nodeValue.trim()) out.push([n.nodeValue.trim(), !!par.closest(".sr, .amb-vh")]); }   /* 16 Nov 2026, the move to Ambient (end pass): Ambient's visually hidden class stands for .sr */
     root.querySelectorAll("[aria-label],[title],[placeholder],[alt]").forEach((e) => ["aria-label", "title", "placeholder", "alt"].forEach((a) => { if (e.getAttribute(a)) out.push([e.getAttribute(a), a === "aria-label"]); }));
     return out;
   };

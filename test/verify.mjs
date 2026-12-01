@@ -22012,35 +22012,35 @@ await (async () => {
       D91.querySelector('[data-act="part.customers.associates"]').dispatchEvent(new W91.Event("click", { bubbles: true }));
       await new Promise((r) => setTimeout(r, 80));
       const list91 = D91.getElementById("clist");
-      /* 16 Nov 2026, the move to Ambient (the red fix): a book is a head (h2.aprodhead: its typed Product tag as a chip in the book's hue, then how many associates) over ONE table that
-         stacks under 720px (amb-table--stack), a row an associate whose cells are labelled, the reward a meter in the row; there is no card an associate any more */
-      const drawn = list91.querySelectorAll(".atable tbody tr").length;
+      /* 01 Dec 2026 (purposeful tables, after the move to Ambient of 16 Nov): the associates of every book are ONE table (one head, a tbody a book opened by its group row, which names the book
+         and how many associates), stacking under 720px (amb-table--stack), a row an associate whose cells are labelled, the reward a meter in the row; there is no card an associate any more */
+      const rowsOf91 = (root) => [...root.querySelectorAll("tr")].filter((r) => !r.classList.contains("amb-table__group") && !r.classList.contains("amb-table__none") && !r.closest("thead"));
+      const drawn = rowsOf91(list91.querySelector(".atable")).length;
       const rowsAll = snap91.products.reduce((a, p) => a + p.rows.length, 0);
       const lab91 = new Set([...list91.querySelectorAll(".atable thead th")].map((x) => x.textContent));
-      ok(drawn === rowsAll && list91.querySelectorAll("h2.aprodhead").length === snap91.products.length
-        && list91.querySelectorAll("table.amb-table--stack.atable").length === snap91.products.length
-        && lab91.has("Bought") && lab91.has("Sold") && lab91.has("Introduced"),
-        "the panel draws a row an associate under each book: " + drawn + " rows");
+      ok(drawn === rowsAll && list91.querySelectorAll("table").length === 1 && list91.querySelectorAll(".atable > tbody").length === snap91.products.length
+        && list91.querySelectorAll("tr.amb-table__group").length === snap91.products.length && list91.querySelectorAll("table.amb-table--stack.atable").length === 1
+        && lab91.has("Bought") && lab91.has("Sold") && lab91.has("Brought in"),
+        "the panel draws a row an associate under each book, in one table: " + drawn + " rows");
       /* F9 revised: a book with no reward draws the progress alone, every card of it, with no reward line and no bar */
-      /* a book's heading is its typed Product tag on Salt Admin (his word of 22 Oct 2026, reversing 12 Oct for Salt Admin alone), then how many associates; a book is found by its place in the list */
+      /* a book's group row is its name and how many associates (his typed Product tag is for another record; a heading is plain words); a book is found by its place in the list */
       const tx91 = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
-      const books91 = [...list91.querySelectorAll(".aprodhead")].map((hd, i) => {
-        const p = snap91.products[i], name = String(p.product).toLowerCase().replace(/[^a-z]/g, ""), list = hd.nextElementSibling;
-        return { h: i, alone: tx91(hd.querySelector(".aprodtag .amb-chip")) === name.charAt(0).toUpperCase() + name.slice(1)
-          && !!hd.querySelector(".aprodtag .amb-chip[class*='amb-kind-']") && tx91(hd.querySelector(".amb-section__note")) === p.rows.length + (p.rows.length === 1 ? " associate" : " associates"),
-          cards: list && list.classList.contains("atable") ? [...list.querySelectorAll("tbody tr")] : [] }; });
+      const books91 = [...list91.querySelectorAll(".atable > tbody")].map((body, i) => {
+        const p = snap91.products[i], name = String(p.product).toLowerCase().replace(/[^a-z]/g, ""), hd = body.querySelector("tr.amb-table__group > th");
+        return { h: i, alone: tx91(hd).startsWith(name.charAt(0).toUpperCase() + name.slice(1) + " · " + p.rows.length + (p.rows.length === 1 ? " associate" : " associates")) && !hd.querySelector(".amb-chip, svg.psym"),
+          cards: rowsOf91(body) }; });
       const bare91 = snap91.products.map((p, i) => [p, i]).filter(([p]) => p.rows.length && p.rows.every((r) => !r.reward)).map(([, i]) => i);
       const drawnBare91 = books91.filter((b) => bare91.includes(b.h));
-      ok(books91.length === snap91.products.length && books91.every((b) => b.alone), "each book's heading on the report card is its typed Product tag and its count of associates: " + JSON.stringify(books91.map((b) => b.alone)));
+      ok(books91.length === snap91.products.length && books91.every((b) => b.alone), "each book's group row on the report card is its name and its count of associates: " + JSON.stringify(books91.map((b) => b.alone)));
       ok(!/margin/i.test(list91.textContent) && bare91.length >= 1 && drawnBare91.length === bare91.length
         && drawnBare91.every((b) => b.cards.length && b.cards.every((c) => !!c.querySelector('[data-label="Bought"]')
           && !/Reward|reward/.test(c.textContent) && !c.querySelector(".amb-meter") && !c.querySelector(".pbar"))),
         "it never says margin, and a book with no reward draws its progress alone, no reward line and no bar: " + JSON.stringify(bare91));
-      const meters91 = [...list91.querySelectorAll(".atable .ameter")];
-      ok(meters91.length > 0 && !list91.querySelector(".pbar") && meters91.every((m) => /^Reward, [\d.]+ units? left, \d+% of the way to the next$/.test((m.querySelector("progress.amb-meter") || D91.createElement("progress")).getAttribute("aria-label") || ""))
-        && meters91.every((m) => { const pr = m.querySelector("progress.amb-meter") || D91.createElement("progress"); return pr.getAttribute("max") === "100" && pr.getAttribute("aria-label").includes(pr.getAttribute("value") + "%"); })
-        && meters91.every((m) => /left, .*% to next$/.test(tx91(m.querySelector(".amb-field__hint")))),
-        "and the part-unit is the system's Meter, Reward X left and N% to next over a filled track, never a bar: " + meters91.length);
+      const meters91 = [...list91.querySelectorAll(".atable progress.amb-meter")];
+      ok(meters91.length > 0 && !list91.querySelector(".pbar") && meters91.every((pr) => /^Reward, [\d.]+ units? left, \d+% of the way to the next$/.test(pr.getAttribute("aria-label") || ""))
+        && meters91.every((pr) => pr.getAttribute("max") === "100" && pr.getAttribute("aria-label").includes(pr.getAttribute("value") + "%"))
+        && meters91.every((pr) => /^[\d.]+ left · \d+%( · held)?$/.test(tx91(pr.closest("td").querySelector(".amb-table__sub")))),
+        "and the part-unit is the system's Meter, X left and N% under a filled track, never a bar: " + meters91.length);
     } finally { try { W91.close(); } catch (e) { /* best effort */ } }
   } finally { globalThis.fetch = realFetch91; }
 })();
@@ -51450,6 +51450,11 @@ await (async () => {
 section("Salt Admin Customers P7: a book is its tag and how many, the associates cards on a phone and a plain table wide (26 Oct 2026)");
 await (async () => {
   await (await import("./admin-cust-assoc.mjs")).run({ ok, pageWork });
+})();
+
+section("Salt Admin's associates as one register: one table, a tbody a book opened by its group row, a book with no reward folded until opened and open across a redraw (01 Dec 2026)");
+await (async () => {
+  await (await import("./admin-assoc-table.mjs")).run({ ok, pageWork });
 })();
 
 section("Salt Admin Customers P8: from 1080px the accounts are plain tables and an open account fills the page in columns (26 Oct 2026)");

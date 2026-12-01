@@ -192,10 +192,10 @@
 "replace": "legend.appendChild(document.createTextNode(L[3])); }   /* a legend about a book"
 },
 {
-"name": "the report card heading says the book",
+"name": "the report card heading draws the book's mark",
 "file": "stmt/owner.js",
-"find": "tag.appendChild(bookChip(p.product));",
-"replace": "tag.appendChild(document.createTextNode(p.name||p.product));"
+"find": "} else gh.textContent=words;",
+"replace": "} else { gh.textContent=words; gh.appendChild(psym(p.product,20)); }"
 },
 {
 "name": "the Desk's sentence keeps its book",

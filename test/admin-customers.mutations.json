@@ -32,7 +32,7 @@
   {
     "name": "the resales count is not drawn",
     "file": "stmt/owner.js",
-    "find": "r.onward?String(r.onward):''",
+    "find": "r.onward?r.onward+(+r.onward===1?' onward sale':' onward sales'):''",
     "replace": "''"
   },
   {
