@@ -2,6 +2,12 @@
 
 From the session "Fixing Stock by Book Cutoff" (local_66cf3deb), handed over at 548k of context (his 300k rule).
 
+## UPDATE, session 4, landed (01 Dec 2026): v1581 pushed
+- Ambient 0.7.47 is live on ambient-ds main (`b79fa78`, MEMORY `3b1abcc`); the Design System artifact is at versions 83 and 84.
+- Salt v1581 pushed as `ea74eddc` off `43918933` (full suite 13,643/0 on that tree). Fable "ship" on the Ambient side (13 findings applied) and the Salt side (its Lows applied, the associates register made `--even`).
+- Step 4 probes: `%TEMP%\stock-fit-probes\step4` (`run-step4.ps1`, `compare.mjs`, `fold-probe.mjs`, `earlier-probe.mjs`), 0 flags at 390, 1180, 1440 and 1920.
+- Owed to Ambient, three items: MEMORY.md, "Owed to Ambient from v1581".
+
 ## UPDATE, session 4 (01 Dec 2026): Stage 3, the suite follows the redesign
 - Commits on `claude/stock-by-book-fit` after `b5039aa9`, one a part: Stock by book (`admin-stock-light.mjs` re-aimed, `admin-stock-rows.mjs` new, 27 mutations proved red); Ambient 0.7.47 carried from `3b1abcc`; the associates (`admin-assoc-table.mjs`, 33 mutations, the fold turned once a tap in `stmt/owner.js`, six older checks re-aimed); the Ledger check (`admin-ledger-one-table.mjs`, 19 mutations); Approve, the Counter's reward lines and the same-heads rule (`tables-even.mjs`, 17 mutations, `admin-approve-card`, `admin-undo` and the S7 polish check re-aimed).
 - Mutation proofs of parts 2 to 4 and a green run of every touched section are the heavy turn that follows (`tools/section.mjs "<section>" --mutations test/<name>.mutations.json` for each manifest named in the commit messages); the full `npm test` last.
