@@ -282,13 +282,22 @@ worktrees sit in `.worktrees\`, Claude's in `.claude\worktrees\`.
   read `docs/WORKING.md`.
 - **Run independent steps in parallel**: the suite in the background; master mutations at once on
   `SALT_MASTER` copies; tool-file mutations one at a time.
-- **A display-only change pushes on its touched sections plus the gate** (his yes of 18 Oct 2026): markup and CSS of
-  what the desk or the Counter shows, touching nothing that prices, books, folds, routes or holds money. Each new
-  check is proved red (`tools/section.mjs --mutations`), the sections it touches pass, the gate is OK, and CI's suite
-  on that push is the full check, read after. Anything else runs the full suite, and a green one pushes and
-  merges (his words of 09 Oct 2026: "When suite green, ready to merge, automatically merge pull and deploy"; the
-  moderator merges, and pauses after every round to report). Both standing yeses are granted in root `CLAUDE.md`
-  section 7.
+- **Which check a push needs** (his word of 01 Dec 2026). Read `git diff --name-only --no-renames origin/master...HEAD` and
+  `git status --porcelain`; the highest kind any path asks wins; an unlisted path or any doubt is Full. For Notes and
+  Display-only, CI's suite on that push is the full check, read after; a push of README.md alone starts no CI run,
+  so its sections are its whole check.
+  - **Notes** (only `CLAUDE.md`, `MEMORY.md`, `README.md`, `docs/*.md`): `node tools/section.mjs` once each for
+    "v672: the word he banned", "Phase 7b: the pay sheet asks the bank first" and "6 Nov 2026: the Counter fetches the
+    code" (the banned word and the two leak scans, which only the laptop runs in full; about 45 s). `docs/STATEMENTS.md`
+    adds "v772: the monthly issue is retired", "12 Oct 2026: every mutation needle" and "Salt Admin: every control carries a
+    stable data-act". No gate.
+  - **Display-only** (his yes of 18 Oct 2026): markup and CSS of what the desk or the Counter shows, touching nothing
+    that prices, books, folds, routes or holds money. Each new check proved red (`tools/section.mjs --mutations`), the
+    touched sections pass, `node tools/gate.mjs` OK. A Notes path in the same push adds the Notes sections.
+  - **Full**: everything else, `engine/`, `src/`, `stmt/`, `master/`, `ledger/`, `statements/`, `tools/`, `test/`,
+    `.claude/`, `.github/`, `wrangler*.jsonc`, `public/_headers` and `package*.json` among them: `npm test`, and a green
+    one pushes and merges (his words of 09 Oct 2026; the moderator merges, and pauses after every round to report).
+  The standing yes is in root `CLAUDE.md` section 7.
 - Write the guard's time as `YYYY-MM-DDTHH:MM:SSZ`, no milliseconds.
 - Trap: a code line that a mutation needle names (here `delivery-yes.mutations.json`) breaks "every mutation needle still finds"; grep `test/*.mutations.json` for a changed code line, not only the words.
 - Trap, cause unverified: `tools/section.mjs "v453..." --mutations <file in the scratchpad>` ran its UNMUTATED pass against what read as the mutated master and refused; the same mutation proved red by hand with `--master <mutated copy>` against a passing `--master <plain copy>`. Keep a section's mutations file under `test/`, or prove by hand that way.
