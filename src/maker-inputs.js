@@ -333,6 +333,178 @@ function customerReadingFor(book, owner, rid, today) {
     /* 13 Nov 2026, version 3: their habit and the size warning as the snapshot holds them (never priced) */
     habit: snap && snap.habits && object(snap.habits[owner]) ? snap.habits[owner] : null };
 }
+/* ====== THE VENDORS' READINGS (01 Dec 2026, docs/plan-vendors.html, Part 2) ======
+   Salt Admin's Vendors place reads the Book by VENDOR. A vendor has no record of its own: it is the owner code of each purchase's `supplier` (a resale
+   account's lots sit on its owner, as the account card folds them) and every roster code an Add ID made with the supplier kind (the S of its code, as
+   driftCustomerCode reads a customer's), lot or none. Both are pure functions over the book readBook returns, with `draftLots` (withDraftLots) and
+   `contacts` (bookOf, withContacts) on it. Neither prices, writes or carries a name, a place or a point: codes, books, days and figures, and the words of
+   a note (checked against the vault on his device before it was sent). A vendor is the roster's own code, one dash (ACCOUNT_CODE), never a bucket. A lot
+   WAITING under Approve (a drafted purchase not yet on the Book) is read as a lot with `waiting: true` and its `draft` id and is never counted in a figure or
+   a count; a draft naming a code off the roster waits for its Add ID.
+
+   LOT (list.lots, page.lots): {rid, draft, code (the owner's), party (as booked), book, date, qty, total, freight, cash (paid), recv (units received),
+     oweRM (the engine's ledgerRow figure: the total less what was paid, freight outside it; nought on an ended lot), oweUnits (still to arrive), expectedOn,
+     receivedOn, rate (its own landed rate a unit, null until it lands), lead (days ordered to goods received), short (units a delivery mark says never came),
+     onTime (true, false or null), closedOn (the newest day on a done or ended lot), stage, word, waiting}. `stage` and its `word`:
+       ended: Cancelled; Never delivered.   done: Goods received and paid.
+       todo (it waits on you): Late (an expected day before today with nothing received); Goods short (the newest delivery mark says units never came, the lot
+         not done); Goods received, unpaid (something received and money owed).
+       open: Ordered (nothing paid, nothing received); On the way (paid, nothing received); Goods part received.
+   VENDOR (list.vendors): {code, books, state, toPay, onWay, onOrder, owedBack, open, done, ended, late, waiting, lastBought, quiet, alsoCustomer}.
+     state: now (a lot in todo), else soon (a lot open), else watch. toPay: oweRM on the lots with goods received. onWay: the lesser of what was paid and the
+     goods still to arrive (the total over the units, times the units owed), summed over the lots paid and not all in. onOrder: the total of the lots with
+     nothing paid and nothing received. owedBack: what a cancelled lot was paid, and supplierReceivable while it is open on this vendor. open counts the open
+     and todo lots; quiet is the days since a lot was last placed; alsoCustomer is a code that is not an S code or has a sale.
+   LIST: {version (the Book's), today, vendors (state, then the larger sum first), lots (every lot open or waiting, and those done or ended in the last 30
+     days), compare ({book: [{code, rateNow, rateMedian, lots, units, lead, leadOf, onTime, timed, last}]}, the units bought first), totals: {toPay, onOrder}}.
+   PAGE: {vendor: true, version, today, code, books, state, late, waiting, lastBought, quiet, alsoCustomer, figure ({key, word, rm}: To pay, else On the way,
+     else On order, else Owed back, null with all nought), stands ({onOrder, onWay, toPay, owedBack, writtenOff}, each {rm, lots}; onOrder and onWay add
+     units), orders {open, done, ended}, prices (a book each: {book, rateNow, rateLow, rateHigh, lots, units, last, spark (the last six own rates, oldest
+     first), history (the last eight landed lots {rid, date, units, rate}, newest first), costNow (the BOOK's cost a unit now, cogsFor, never this vendor's
+     price), quote ({quotedOn, tiers: [{qty, total, rate}]} only while this vendor holds the book's live quote, else null)}), spend ({months: [{month,
+     goods, freight}], newest first, twelve at most; share: {book: this vendor's % of that book's units bought}}), deliveries ({days, all, recent}: vendorDeliveries
+     with the contact log as the marks), notes (this code's contacts of how note or delivery, newest first), loans (this code's loans, as the catalogue's), lots}.
+   {vendor: false} is a roster code that is no vendor: no lot, and not an S code. Everything else off the roster or not a code is the same refusal as customer-of's. */
+const VENDOR_RECENT = 30;
+const dayStr = (d) => (typeof d === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(d) ? d.slice(0, 10) : null);
+const midOf = (xs) => { if (!xs.length) return null; const s = xs.slice().sort((a, b) => a - b), h = s.length >> 1; return s.length % 2 ? s[h] : +((s[h - 1] + s[h]) / 2).toFixed(4); };
+function bookOrder(book, products) {
+  const order = Array.isArray(book.state.PROD_ORDER) ? book.state.PROD_ORDER : [], at = (b) => (order.indexOf(b) < 0 ? order.length : order.indexOf(b));
+  return [...new Set(products)].sort((a, b) => at(a) - at(b) || (a < b ? -1 : 1));
+}
+function vendorLotStage(p, lr, today, marks) {
+  if (p.cancelled) return { stage: "ended", word: "Cancelled" };
+  if (p.defaulted) return { stage: "ended", word: "Never delivered" };
+  const E = POSITION_ENGINE, q = +p.qty || 0, recv = E.poRecvUnits(p), none = recv <= 0.0001, owes = !!lr.oweRM, due = dayStr(p.expectedOn);
+  if (q > 0 && recv >= q - 0.0001 && !owes) return { stage: "done", word: "Goods received and paid" };
+  if (none && due && due < today) return { stage: "todo", word: "Late" };
+  if (E.lotShort(p, marks) > 0) return { stage: "todo", word: "Goods short" };
+  if (!none && owes) return { stage: "todo", word: "Goods received, unpaid" };
+  if (none) return { stage: "open", word: lr.cash <= 0.004 ? "Ordered" : "On the way" };
+  return { stage: "open", word: "Goods part received" };
+}
+function vendorLot(p, owner, waiting, today, marks) {
+  const E = POSITION_ENGINE, lr = E.ledgerRow(p, "B", "salt"), st = vendorLotStage(p, lr, today, marks), ended = st.stage === "ended";
+  const closed = [p.date, p.receivedOn, p.paidOn, p.cancelledOn, p.defaultedOn].map(dayStr).filter(Boolean).sort();
+  return { rid: p.rid || null, draft: p._draft || null, code: owner, party: p.supplier, book: p.product || "salt", date: dayStr(p.date),
+    qty: +p.qty || 0, total: +p.total || 0, freight: +p.freight || 0, cash: lr.cash, recv: +E.poRecvUnits(p).toFixed(2),
+    oweRM: ended ? 0 : lr.oweRM || 0, oweUnits: ended ? 0 : lr.oweUnits || 0, expectedOn: dayStr(p.expectedOn), receivedOn: dayStr(p.receivedOn),
+    rate: E.lotRate(p), lead: E.lotLead(p), short: E.lotShort(p, marks), onTime: E.lotOnTime(p, marks),
+    closedOn: (st.stage === "done" || ended) && closed.length ? closed[closed.length - 1] : null, stage: st.stage, word: st.word, waiting };
+}
+function vendorWorld(book, today) {
+  if (!ready(book)) return { error: "The Desk mirror is being seeded." };
+  if (!date(today)) return { error: "Name today as YYYY-MM-DD." };
+  const E = POSITION_ENGINE, roster = Array.isArray(book.state.roster) ? book.state.roster : [], marks = (book.contacts || []).filter(object);
+  const rostered = (c) => typeof c === "string" && ACCOUNT_CODE.test(c) && roster.includes(c);
+  const codes = new Set(roster.filter((c) => rostered(c) && c.startsWith("S"))), entries = [];
+  const take = (p, waiting) => {
+    if (!object(p) || typeof p.supplier !== "string") return;
+    const owner = E.ownerCode(p.supplier);
+    if (!rostered(owner)) return;
+    codes.add(owner);
+    entries.push({ p, owner, waiting, lot: vendorLot(p, owner, waiting, today, marks) });
+  };
+  (book.purchases || []).forEach((p) => take(p, false));
+  (book.draftLots || []).forEach((p) => take(p, true));
+  return { book, today, marks, codes: [...codes].sort(), entries };
+}
+/* what stands with one vendor, off the booked lots alone */
+function vendorStands(w, code) {
+  const E = POSITION_ENGINE, mine = w.entries.filter((e) => e.owner === code && !e.waiting), live = mine.map((e) => e.lot).filter((l) => l.stage !== "ended");
+  const sum = (rows, f) => +rows.reduce((a, r) => a + f(r), 0).toFixed(2);
+  const toPay = live.filter((l) => l.recv > 0.0001 && l.oweRM > 0), onWay = live.filter((l) => l.cash > 0.004 && l.oweUnits > 0.004);
+  const onOrder = live.filter((l) => l.cash <= 0.004 && l.recv <= 0.0001), back = mine.filter((e) => e.p.cancelled && e.lot.cash > 0.009);
+  const sr = object(w.book.state.supplierReceivable) ? w.book.state.supplierReceivable : null, mineSr = sr && E.ownerCode(sr.party) === code ? sr : null;
+  const srOpen = mineSr && mineSr.status !== "writtenOff" && mineSr.status !== "closed" ? mineSr : null, srOff = mineSr && mineSr.status === "writtenOff" ? mineSr : null;
+  const lost = E.supplierLosses(w.book.purchases || [], sr).filter((r) => E.ownerCode(r.party) === code);
+  return {
+    onOrder: { rm: sum(onOrder, (l) => l.total), lots: onOrder.length, units: sum(onOrder, (l) => l.qty) },
+    onWay: { rm: sum(onWay, (l) => Math.min(l.cash, l.total * l.oweUnits / l.qty)), lots: onWay.length, units: sum(onWay, (l) => l.oweUnits) },
+    toPay: { rm: sum(toPay, (l) => l.oweRM), lots: toPay.length },
+    owedBack: { rm: +(sum(back, (e) => e.lot.cash) + (srOpen ? +srOpen.amount || 0 : 0)).toFixed(2), lots: back.length + (srOpen ? 1 : 0) },
+    writtenOff: { rm: +(sum(lost, (r) => r.amount) + (srOff ? +srOff.amount || 0 : 0)).toFixed(2), lots: lost.length + (srOff ? 1 : 0) }
+  };
+}
+function vendorRow(w, code) {
+  const E = POSITION_ENGINE, mine = w.entries.filter((e) => e.owner === code), booked = mine.filter((e) => !e.waiting).map((e) => e.lot), stands = vendorStands(w, code);
+  const open = booked.filter((l) => l.stage === "todo" || l.stage === "open").length;
+  const placed = mine.filter((e) => !e.waiting && !e.p.cancelled && dayStr(e.p.date)).map((e) => dayStr(e.p.date)).sort(), last = placed.length ? placed[placed.length - 1] : null;
+  return { code, books: bookOrder(w.book, mine.map((e) => e.lot.book)),
+    state: booked.some((l) => l.stage === "todo") ? "now" : open ? "soon" : "watch",
+    toPay: stands.toPay.rm, onWay: stands.onWay.rm, onOrder: stands.onOrder.rm, owedBack: stands.owedBack.rm,
+    open, done: booked.filter((l) => l.stage === "done").length, ended: booked.filter((l) => l.stage === "ended").length,
+    late: booked.filter((l) => l.word === "Late").length, waiting: mine.filter((e) => e.waiting).length,
+    lastBought: last, quiet: last ? E.dayAge(new Date(w.today), last) : null,
+    alsoCustomer: !code.startsWith("S") || (w.book.sales || []).some((s) => s && typeof s.customer === "string" && E.ownerCode(s.customer) === code) };
+}
+/* the lots the list carries: all that are open or waiting, and those closed in the last 30 days, the newest day first */
+function vendorLotsOf(w, owner) {
+  const since = dayAfter(w.today, -VENDOR_RECENT);
+  return w.entries.filter((e) => (owner === undefined || e.owner === owner) && (e.waiting || e.lot.stage === "todo" || e.lot.stage === "open" || (e.lot.closedOn && e.lot.closedOn >= since)))
+    .map((e) => e.lot).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || String(b.rid || b.draft).localeCompare(String(a.rid || a.draft)));
+}
+export function vendorList(book, today) {
+  const w = vendorWorld(book, today);
+  if (w.error) return w;
+  const E = POSITION_ENGINE, rank = { now: 0, soon: 1, watch: 2 };
+  const vendors = w.codes.map((code) => vendorRow(w, code))
+    .sort((a, b) => rank[a.state] - rank[b.state] || (b.toPay + b.onWay + b.onOrder + b.owedBack) - (a.toPay + a.onWay + a.onOrder + a.owedBack) || (a.code < b.code ? -1 : 1));
+  const counted = w.entries.filter((e) => !e.waiting && !e.p.cancelled).map((e) => e.p), key = (p) => E.ownerCode(p.supplier), compare = {};
+  for (const b of bookOrder(book, counted.map((p) => p.product || "salt"))) {
+    const lots = counted.filter((p) => (p.product || "salt") === b), dv = E.vendorDeliveries(lots, w.today, { key, marks: w.marks });
+    const rows = E.vendorStats(lots, w.today, { key }).filter((r) => r.landed.length > 0).map((r) => {
+      const d = (dv.find((x) => x.id === r.id) || {}).all || {};
+      return { code: r.id, rateNow: r.rateNow, rateMedian: midOf(r.landed.map((x) => x.rate)), lots: r.lots, units: +r.kg.toFixed(2),
+        lead: d.lead == null ? null : d.lead, leadOf: d.leadOf || 0, onTime: d.onTime || 0, timed: d.timed || 0, last: r.last || null };
+    });
+    if (rows.length) compare[b] = rows;
+  }
+  const total = (f) => +vendors.reduce((a, v) => a + v[f], 0).toFixed(2);
+  return { version: book.version, today: w.today, vendors, lots: vendorLotsOf(w), compare, totals: { toPay: total("toPay"), onOrder: total("onOrder") } };
+}
+const NO_TALLY = { lots: 0, lead: null, leadOf: 0, onTime: 0, timed: 0, short: 0, ordered: 0, quality: null, marked: 0, cancelled: 0, never: 0 };
+const NOTE_KEYS = ["date", "how", "next", "note", "at", "lot", "onTime", "quality", "short"];
+export function vendorReading(book, code, today) {
+  const a = accountOwner(book, code);
+  if (a.error) return a;
+  const w = vendorWorld(book, today);
+  if (w.error) return w;
+  if (!w.codes.includes(code)) return { vendor: false };
+  const E = POSITION_ENGINE, row = vendorRow(w, code), stands = vendorStands(w, code), booked = w.entries.filter((e) => e.owner === code && !e.waiting);
+  const key = (p) => E.ownerCode(p.supplier), counted = w.entries.filter((e) => !e.waiting && !e.p.cancelled).map((e) => e.p);
+  const quotes = object(book.state.QUOTES) ? book.state.QUOTES : {}, mine = E.vendorStats(counted, w.today, { key }).filter((r) => r.id === code);
+  const prices = bookOrder(book, mine.map((r) => r.book)).map((b) => {
+    const r = mine.find((x) => x.book === b), q = quotes[b], held = object(q) && typeof q.supplier === "string" && E.ownerCode(q.supplier) === code && Array.isArray(q.tiers);
+    const cost = cogsFor(book, b, w.today).cost;
+    return { book: b, rateNow: r.rateNow, rateLow: r.rateLow, rateHigh: r.rateHigh, lots: r.lots, units: +r.kg.toFixed(2), last: r.last || null,
+      spark: r.landed.slice(0, 6).map((x) => x.rate).reverse(), history: r.landed.slice(0, 8), costNow: cost > 0 ? +(+cost).toFixed(2) : null,
+      quote: held ? { quotedOn: dayStr(q.quotedOn), tiers: q.tiers.filter(object).map((t) => ({ qty: +t.qty, total: +t.total, rate: +t.qty > 0 ? +(t.total / t.qty).toFixed(2) : null })) } : null };
+  });
+  const months = new Map();
+  for (const e of booked) {
+    if (e.p.pending || e.p.cancelled || !dayStr(e.p.date)) continue;
+    const m = e.p.date.slice(0, 7), r = months.get(m) || { month: m, goods: 0, freight: 0 };
+    r.goods += +e.p.total || 0; r.freight += +e.p.freight || 0; months.set(m, r);
+  }
+  const spend = { months: [...months.values()].sort((x, y) => (x.month < y.month ? 1 : -1)).slice(0, 12).map((r) => ({ month: r.month, goods: r2(r.goods), freight: r2(r.freight) })),
+    share: Object.fromEntries(mine.map((r) => [r.book, r.share])) };
+  const dv = E.vendorDeliveries(booked.map((e) => e.p), w.today, { key, marks: w.marks })[0];
+  const notes = w.marks.filter((c) => (c.how === "note" || c.how === "delivery") && typeof c.party === "string" && E.ownerCode(c.party) === code)
+    .map((c) => Object.fromEntries(NOTE_KEYS.filter((k) => c[k] !== undefined).map((k) => [k, c[k]])))
+    .sort((x, y) => String(y.at || y.date || "").localeCompare(String(x.at || x.date || "")));
+  const loans = (book.state.loans || []).filter((l) => object(l) && typeof l.party === "string" && E.ownerCode(l.party) === code).map((l) => {
+    const cash = l.form === "cash", paid = (l.repaid || []).reduce((s, part) => s + (+((cash ? part.rm : part.kg)) || 0), 0), value = +(cash ? +l.valueRM : +l.valueKg) || 0;
+    return { rid: l.rid || null, party: l.party, date: l.date || null, product: l.product || "salt", form: cash ? "cash" : "salt", value: r2(value), repaid: r2(paid),
+      remaining: r2(Math.max(0, value - paid)), direction: l.direction || null, settled: l.status === "settled", settledOn: l.settledOn || null };
+  });
+  const pick = (k, word) => (stands[k].rm > 0 ? { key: k, word, rm: stands[k].rm } : null);
+  const figure = pick("toPay", "To pay") || pick("onWay", "On the way") || pick("onOrder", "On order") || pick("owedBack", "Owed back");
+  return { vendor: true, version: book.version, today: w.today, code, books: row.books, state: row.state, late: row.late, waiting: row.waiting, lastBought: row.lastBought,
+    quiet: row.quiet, alsoCustomer: row.alsoCustomer, figure, stands, orders: { open: row.open, done: row.done, ended: row.ended }, prices, spend,
+    deliveries: dv ? { days: dv.days, all: dv.all, recent: dv.recent } : { days: 90, all: { ...NO_TALLY }, recent: { ...NO_TALLY } },
+    notes, loans, lots: vendorLotsOf(w, code) };
+}
 export function makerCoverPlan(body, book, pending = []) {
   if (body.product !== "salt" || body.stream === "R2" || !(body.qty > 0)
     || !code(body.party, book.state.roster || [])) return null;

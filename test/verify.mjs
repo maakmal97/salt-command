@@ -53865,5 +53865,10 @@ await (async () => {
   await (await import("./vendor-stats.mjs")).run({ ok });
 })();
 
+section("01 Dec 2026: Vendors part 2: the readings, a list and a page by owner code, GET only, no name or place, a lot waiting under Approve carried as waiting, the Book's revision stamped");
+await (async () => {
+  await (await import("./vendor-readings.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

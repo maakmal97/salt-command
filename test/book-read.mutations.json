@@ -164,8 +164,8 @@
  {
   "name": "the Book's refunds are not carried",
   "file": "src/book-read.js",
-  "find": "at: b.at, customerRefunds: b.rows.customerRefunds, booked:",
-  "replace": "at: b.at, booked:"
+  "find": "at: b.at, customerRefunds: b.rows.customerRefunds, contacts: b.rows.contacts, booked:",
+  "replace": "at: b.at, contacts: b.rows.contacts, booked:"
  },
  {
   "name": "a loan list is not filled from the rows",

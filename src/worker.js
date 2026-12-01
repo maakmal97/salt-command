@@ -17,7 +17,7 @@
  * trusted. See CLAUDE.md and docs/DESK.md before changing the deployment setting.
  */
 
-import { runDrafter, dryRunDrafter, readBook, readMirror, bookOnce, withDraftLots, withRefunds, draftRow, tripCheck, bindBook, wayBound } from "./drafter.js";
+import { runDrafter, dryRunDrafter, readBook, readMirror, bookOnce, withDraftLots, withRefunds, withContacts, draftRow, tripCheck, bindBook, wayBound } from "./drafter.js";
 import { bookDirect, compareReads, readMode, versionToken, snapshotWithSource, tokenFrom, BOOK_TOKEN } from "./book-read.js";
 import { drainOutbox } from "./outbox.js";
 import { accountsWanted, ACCOUNT_RUNGS_MIN } from "./accounts-wanted.js";
@@ -32,7 +32,7 @@ import { approveFigures } from "./approve-figures.js";
 import { sendPush, listSubs } from "./push.js";
 import { deskImport, deskUnimport, listOrders, listClaims, listThreads, threadRelay, slipRelay, pinRelay, moveOrder, ordersWaiting, nudgeOrders, tickRead, reconcileOrders, tellSite, tieOut, tieOutKept, deskRidStamp, TIEOUT_KEY, tellWaiting, lowerOrder, bulletinRelay, expectedRelay, quotesRelay, calendarRelay, rejectedOnOrder, previewOrder, dropQueued, acceptOrder, offerOrder, withdrawOffer, takeOffer, amendOrder, ackOnApproval, deskPass, handedOrder, cashOrder, restateOrder, receivedOrder, againOrder, againOf, dropMode, notFoundOrder, notFoundClaim, claimPreview, rowRoom, ledgerKeyOf, rowFor, rowIndex, claimReceived, findClaim, fixtureClaimPreview, siteWords, findOrder, queueSale, queueResourceTrades, wakeAdmin, ADMIN_ON, tellAdmin } from "./orders.js";
 import { makerKeyMatches, makerOrderFault, makerStockCount, makerCommunicationFault, fixtureCheck } from "./maker.js";
-import { makerCustomerReading, makerRewardReadingOf, makerCustomerReadingOf } from "./maker-inputs.js";
+import { makerCustomerReading, makerRewardReadingOf, makerCustomerReadingOf, vendorList, vendorReading } from "./maker-inputs.js";
 import { makerTrips, makerTripSplit, makerTripPay, makerTripJoin, makerTradeReading, makerCoverPlan, makerInputCatalog, makerTradeBatch, makerTierSet, makerPartner, makerEdit, makerHouseSizes, makerHush, hushGet, hushPut, hushFault, makerQueuedTradeCheck, makerQueuedLoanCheck, makerQueuedGiftCheck, makerLedgerInput, makerLedgerAmendment, makerAmendmentRoom, makerOffsetOffers, makerOffset, makerLedgerMini, makerStock, makerUndo, makerRows, openRefunds, makerRewardReading, makerDriftPreview } from "./maker-inputs.js";
 import { makerRequestFingerprint, makerRequestRead, makerRequestClaim, makerRequestFinish, makerAppointmentClaim, makerOrderOnce } from "./maker-request.js";
 import { readVaultRegistrations } from "./vault-pair.js";
@@ -921,6 +921,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     && !/^\/_internal\/maker\/reward\/[A-Za-z0-9%._-]{3,160}$/.test(p)
     && !/^\/_internal\/maker\/customer-reading\/[A-Za-z0-9%._-]{3,160}$/.test(p)
     && !/^\/_internal\/maker\/(reward-of|customer-of)\/[A-Z][A-Z0-9-]{2,24}$/.test(p)
+    && p !== "/_internal/maker/vendors" && !/^\/_internal\/maker\/vendor-of\/[A-Z][A-Z0-9-]{2,24}$/.test(p)
     && !/^\/_internal\/maker\/drift-preview\/[A-Z][A-Z0-9-]{2,24}\/[a-z]{2,12}\/-?[0-9]{1,3}$/.test(p)
     && !/^\/_internal\/maker\/orders\/[0-9]{14}-[a-z0-9]{1,8}\/(preview|accept|offer|withdraw|handed|cash|received|again|amend|notfound|move|restate|lower|take)$/.test(p))
     return json({ ok: false, error: "not found" }, 404);
@@ -1147,6 +1148,18 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     const reading = ofAt[1] === "reward-of" ? makerRewardReadingOf(book, ofAt[2])
       : makerCustomerReadingOf(book, ofAt[2], new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10));
     return reading.error && reading.associate === undefined && reading.customer === undefined ? json({ ok: false, error: reading.error }, 400) : json({ ok: true, reading });
+  }
+  const vendorAt = /^\/_internal\/maker\/vendor-of\/([A-Z][A-Z0-9-]{2,24})$/.exec(p);
+  if (p === "/_internal/maker/vendors" || vendorAt) {
+    /* 01 Dec 2026 (the Vendors plan, Part 2): the vendors' list and one vendor's page for Salt Admin, by owner code. The lots drafted and not yet approved ride as
+       waiting (withDraftLots) and the contact log with them (withContacts); codes and figures only, a read that writes and prices nothing */
+    if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
+    if (!env.SALT_LEDGER) return json({ ok: false, error: "The Desk mirror is required." }, 503);
+    const book = await readBook(env.SALT_LEDGER);
+    if (!book.version) return json({ ok: false, error: "The mirror is being seeded." }, 503);
+    const read = await withContacts(env.SALT_LEDGER, await withDraftLots(env.SALT_LEDGER, book)), today = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
+    const reading = vendorAt ? vendorReading(read, vendorAt[1], today) : vendorList(read, today);
+    return reading.error ? json({ ok: false, error: reading.error }, 400) : json({ ok: true, reading });
   }
   const prevAt = /^\/_internal\/maker\/drift-preview\/([A-Z][A-Z0-9-]{2,24})\/([a-z]{2,12})\/(-?[0-9]{1,3})$/.exec(p);
   if (prevAt) {

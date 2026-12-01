@@ -87,7 +87,7 @@ export async function wayBound(db) {
 }
 
 /* the Book's answer as the book readBook returns: the mirror's shape plus `at`, and the refunds riding along so withRefunds needs no second
-   read (a copy of the book keeps them) */
+   read (a copy of the book keeps them). 01 Dec 2026 (the Vendors plan, Part 2): and the contact log, for the same reason (withContacts) */
 export function bookOf(res) {
   const b = shape(res), state = b.state;
   if (!Array.isArray(state.loans)) state.loans = b.rows.loans;
@@ -98,7 +98,7 @@ export function bookOf(res) {
     version = bookToken(res.rev);
     for (const k of ["PRICING", "OPEN"]) if (state[k] && typeof state[k] === "object" && !Array.isArray(state[k])) state[k] = { ...state[k], v: bookToken(res.derivedRev) };
   }
-  return { sales: b.rows.sales, purchases: b.rows.purchases, state, version, pricing: state.PRICING || null, at: b.at, customerRefunds: b.rows.customerRefunds, booked: Array.isArray(res.booked) ? res.booked : [] };
+  return { sales: b.rows.sales, purchases: b.rows.purchases, state, version, pricing: state.PRICING || null, at: b.at, customerRefunds: b.rows.customerRefunds, contacts: b.rows.contacts, booked: Array.isArray(res.booked) ? res.booked : [] };
 }
 
 /* the Book's answer whatever the flag and the mirror say, or null: the readcheck's side of the comparison */

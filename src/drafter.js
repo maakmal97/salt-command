@@ -96,6 +96,13 @@ export async function withRefunds(db, book) {
   const rs = await db.prepare("SELECT doc FROM entry WHERE collection=?1 ORDER BY seq").bind("customerRefunds").all();
   return { ...book, customerRefunds: (rs.results || []).map((r) => { try { return JSON.parse(r.doc); } catch (e) { return null; } }).filter(Boolean) };
 }
+/* 01 Dec 2026 (the Vendors plan, Part 2): THE CONTACT LOG, a collection of `entry` the mirror's read leaves out, as the refunds are. The Book's read
+   carries it already (bookOf), so a copy keeps it; only the mirror's road reads it here. Read by the vendors' readings alone. */
+export async function withContacts(db, book) {
+  if (Array.isArray(book.contacts)) return { ...book, contacts: book.contacts.slice() };
+  const rs = await db.prepare("SELECT doc FROM entry WHERE collection=?1 ORDER BY seq").bind("contacts").all();
+  return { ...book, contacts: (rs.results || []).map((r) => { try { return JSON.parse(r.doc); } catch (e) { return null; } }).filter(Boolean) };
+}
 /* 06 OCT 2026: ONE READ OF THE MIRROR AN INVOCATION. The book is four queries and every row of the mirror (299 rows,
  * 378 KB of JSON on the live extract, about 2 ms of CPU to parse), and the mirror moves only when the deploy job seeds it,
  * never inside one invocation; yet a minute that queued a stage read it twice (the reconcile, then the drafter), the

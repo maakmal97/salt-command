@@ -22,7 +22,7 @@ import { Book, canon, COLLECTIONS, DERIVED, versionNo } from "../src/book.js";
 import { buildSeed } from "../tools/d1.mjs";
 import { COLLECTIONS as TOOL_COLLECTIONS } from "../tools/book.mjs";
 import { DERIVED as TOOL_DERIVED } from "../tools/book-load.mjs";
-import { readBook, readMirror, withRefunds, bindBook, wayBound } from "../src/drafter.js";
+import { readBook, readMirror, withRefunds, withContacts, bindBook, wayBound } from "../src/drafter.js";
 import { compareReads, bookDirect } from "../src/book-read.js";
 import { rowRoom, orderInFlight, termsInFlight } from "../src/orders.js";
 import POSITION_ENGINE from "../engine/position.mjs";
@@ -58,7 +58,8 @@ export async function run({ ok }) {
   };
   const ns = (book) => ({ idFromName: (n) => n, get: () => ({ fetch: (r) => book.fetch(r) }) });
   const setMode = (db, mode) => db.exec("UPDATE book_read SET mode='" + mode + "'");
-  const shown = async (D1, book) => { const r = await withRefunds(D1, book); const { at, booked, ...rest } = r; return canon(rest); };
+  /* 01 Dec 2026, Vendors part 2: the Book's read carries the contact log (bookOf), as it carries the refunds, and the mirror's read gains it through withContacts, so the two are still compared whole */
+  const shown = async (D1, book) => { const r = await withContacts(D1, await withRefunds(D1, book)); const { at, booked, ...rest } = r; return canon(rest); };
 
   /* 1: the Book's read equals the mirror's */
   const A = d1(); seedMirror(A.db); setMode(A.db, "book");
