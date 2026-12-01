@@ -6,7 +6,7 @@
  * back identical, including a value with quotes, a line break, an accent and a null. Every check was proved red by its own mutation
  * (test/backup-tools.mutations.json, run with tools/section.mjs). Every code, name and word here is invented. */
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync, readdirSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -144,6 +144,8 @@ async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
   db.exec("CREATE TABLE later_nokey (a TEXT, b INTEGER)");   /* no key: its rows come in the order they were written, and must go back so */
   ins("INSERT INTO later_nokey (a, b) VALUES (?, ?)", "second-by-name", 1);
   ins("INSERT INTO later_nokey (a, b) VALUES (?, ?)", "first-by-name", 2);
+  db.exec("CREATE TABLE laterCase (Key TEXT PRIMARY KEY, Note TEXT)");   /* capitals in its name and columns: the Counter dumps such a table */
+  ins("INSERT INTO laterCase (Key, Note) VALUES (?, ?)", "K1", "a later table");
   const cenv = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns, ORDER_STORE: "object", ORDER_MOVE_IN: "1" };
   const site = { async fetch(url, init) { return SW.fetch(new Request(url, init), cenv); } };
   const r2 = { m: new Map(), async put(k, b) { this.m.set(k, b); }, async head(k) { const b = this.m.get(k); return b === undefined ? null : { size: new TextEncoder().encode(b).length, customMetadata: {} }; },
@@ -179,6 +181,10 @@ async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
   ok(/the table\(s\) ord do not match/.test(wrongRow) && /later_x do not match/.test(lostTable),
     "a dump whose rows or tables are not those the hashes were sealed over is refused, naming the table: " + J([wrongRow, lostTable]));
 
+  const lc = ex && ex.dump.tables.find((t) => t.name === "laterCase");
+  ok(res.ok && lc && J(lc.cols) === J(["Key", "Note"]) && J(lc.rows) === J([["K1", "a later table"]]),
+    "a table added later whose name and columns carry capitals is filed by the Desk and opens on the laptop, as the Counter dumps it (one pattern for a name on both sides): " + J(res.ok ? lc && lc.name : res.error));
+
   /* E4. THE DRILL SAYS SO WHEN THE RESTORE IS NOT THE EXPORT */
   const odd = JSON.parse(J(ex || { dump: { tables: [] }, hashes: {} })), oev = odd.dump.tables.find((t) => t.name === "ev");
   if (oev) oev.rows[0][0] = String(oev.rows[0][0]);   /* a key written as text, which the table turns back into a number */
@@ -198,4 +204,20 @@ async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
     && /^DRILL: restored into a scratch order book; all \d+ tables equal, and it answers 2 orders, as ord holds\.$/m.test(out),
     "the tool opens the file, prints each table's name and row count, and the drill's verdict: " + J(out.split("\n").slice(0, 3)));
   ok(![String(SPOT.lat), LINE, CODE, "quoted"].some((c) => out.includes(c)), "and prints nothing of a row: no place, no line of a thread, no code");
+
+  /* E6. THE DRILL RUNS ONE STATEMENT A CREATE: the seal is to a public key and proves nothing of who wrote the file, so a CREATE TABLE or
+     CREATE INDEX carrying a second statement (ending the drill's transaction to ATTACH a file of its choosing) must write nothing here */
+  const pd = mkdtempSync(join(tmpdir(), "salt-drill-plant-")), plantAt = (n) => join(pd, n + ".db");
+  const tail = (n) => "; COMMIT; ATTACH DATABASE '" + plantAt(n) + "' AS planted; CREATE TABLE planted.t (x); BEGIN";
+  const copy = () => JSON.parse(J(ex || { dump: { tables: [], schema: [] }, hashes: {} }));
+  const viaTable = copy(), viaIndex = copy();
+  const lx = viaTable.dump.tables.find((t) => t.name === "later_x"), ix = viaIndex.dump.schema.find((x) => x.name === "ix_later_t");
+  if (lx) lx.sql += tail("table");
+  if (ix) ix.sql += tail("index");
+  const drilled = async (p) => { p.hashes = await B.orderTableHashes(p.dump.tables); try { return await O.orderDrill(await O.openOrderExport(priv, await reseal(p))); } catch (e) { return { threw: e.message }; } };
+  const dT = await drilled(viaTable), dI = await drilled(viaIndex), planted = [existsSync(plantAt("table")), existsSync(plantAt("index"))];
+  try { rmSync(pd, { recursive: true, force: true }); } catch (e) { /* a planted file still held open: the check below has spoken */ }
+  ok(lx && ix && !planted[0] && !planted[1] && (dT.threw || dT.equal === false) && (dI.threw || dI.equal === false),
+    "a CREATE TABLE or CREATE INDEX in the file carrying a second statement writes nothing on this laptop: the drill runs the first statement alone and says the restore is not the export: "
+    + J({ planted, table: dT.threw || dT.equal, index: dI.threw || dI.equal }));
 }

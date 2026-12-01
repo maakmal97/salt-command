@@ -120,6 +120,13 @@ export async function run({ ok }) {
   ok(rb.status === 500 && db0.ok === false && /later_bytes/.test(db0.error) && !("tables" in db0),
     "a table holding a value the dump cannot carry exactly (bytes) fails the whole dump, naming the table, rather than carry it as something else: " + J(db0));
   h.db.exec("DROP TABLE later_bytes");
+  /* a whole number past 2^53: a REAL here, since the harness's SQLite will not hand over an INTEGER that large, where the platform's may round it */
+  h.db.exec("CREATE TABLE later_big (k TEXT PRIMARY KEY, r REAL)");
+  h.db.prepare("INSERT INTO later_big (k, r) VALUES (?, ?)").run("k1", 2 ** 60);
+  const rg = await h.ns.get().fetch("https://orderbook/dump", { method: "POST" }), dg = await rg.json();
+  ok(rg.status === 500 && dg.ok === false && /later_big/.test(dg.error) && !("tables" in dg),
+    "a whole number past 2^53, which a JSON number may already have lost, fails the whole dump, naming the table: " + J(dg));
+  h.db.exec("DROP TABLE later_big");
 
   /* E. THE RELAY: THE DESK'S KEY, ON THE DESK'S BINDING, POST, NEVER CACHED, THE OBJECT'S ANSWER HANDED ON */
   const env = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns, ORDER_STORE: "object", ORDER_MOVE_IN: "1" };

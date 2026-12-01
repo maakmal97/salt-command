@@ -26,7 +26,7 @@
  {
   "name": "the drill leaves the indexes out",
   "file": "tools/backup-open.mjs",
-  "find": "    for (const s of d.schema) db.exec(s.sql);\n",
+  "find": "    for (const s of d.schema) db.prepare(s.sql).run();\n",
   "replace": ""
  },
  {
@@ -52,5 +52,23 @@
   "file": "tools/backup-open.mjs",
   "find": "const outFile = arg(\"--out\"), sqlFile = arg(\"--sql\"), replace = rest.includes(\"--replace\"), drill = rest.includes(\"--drill\");",
   "replace": "const outFile = arg(\"--out\"), sqlFile = arg(\"--sql\"), replace = rest.includes(\"--replace\"), drill = false;"
+ },
+ {
+  "name": "the drill runs every statement of a table's SQL",
+  "file": "tools/backup-open.mjs",
+  "find": "for (const t of d.tables) db.prepare(t.sql).run();",
+  "replace": "for (const t of d.tables) db.exec(t.sql);"
+ },
+ {
+  "name": "the drill runs every statement of an index's SQL",
+  "file": "tools/backup-open.mjs",
+  "find": "for (const s of d.schema) db.prepare(s.sql).run();",
+  "replace": "for (const s of d.schema) db.exec(s.sql);"
+ },
+ {
+  "name": "the Desk refuses a table named with capitals",
+  "file": "src/backup.js",
+  "find": "const TABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;",
+  "replace": "const TABLE_NAME = /^[a-z_][a-z0-9_]*$/;"
  }
 ]

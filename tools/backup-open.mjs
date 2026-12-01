@@ -63,20 +63,24 @@ export async function openOrderExport(privKey, envelope) {
 /* THE ORDERS' DRILL, laptop only: the dump restored into a scratch order book (the suite's harness: node:sqlite in memory, and an empty env,
    so no KV, no binding and no road out). Each table is made from its own CREATE TABLE, its rows put in in dump order in one transaction, then
    its indexes, triggers and views. The scratch object is asked for its own dump, and every table's hash is compared with the one sealed in
-   the export; and for its orders, counted against the rows of ord. No restore road exists on the live Counter: that is M3's. */
+   the export; and for its orders, counted against the rows of ord. No restore road exists on the live Counter: that is M3's.
+   ONE STATEMENT EACH (finding of 02 Dec 2026): the file's SQL is run with prepare().run(), which compiles and runs its first statement
+   only, never exec(), which runs them all. The seal is to a PUBLIC key and proves nothing of who wrote the file, so a CREATE TABLE
+   carrying "; COMMIT; ATTACH DATABASE ..." would otherwise write a file of its choosing on this laptop. A tail so cut off leaves the table's
+   own SQL shorter than the export's, so its hash differs and the drill names it. */
 export async function orderDrill(plain) {
   const { objectState } = await import("../test/orderbook-harness.mjs");
   const { OrderBook } = await import("../stmt/orderbook.js");
   const d = plain.dump, state = objectState(), db = state.db, q = (n) => "\"" + n + "\"";
   db.exec("BEGIN");
   try {
-    for (const t of d.tables) db.exec(t.sql);
+    for (const t of d.tables) db.prepare(t.sql).run();
     for (const t of d.tables) {
       if (!t.rows.length) continue;
       const st = db.prepare("INSERT INTO " + q(t.name) + " (" + t.cols.map(q).join(", ") + ") VALUES (" + t.cols.map(() => "?").join(", ") + ")");
       for (const r of t.rows) st.run(...r);
     }
-    for (const s of d.schema) db.exec(s.sql);
+    for (const s of d.schema) db.prepare(s.sql).run();
     db.exec("COMMIT");
   } catch (e) { db.exec("ROLLBACK"); throw e; }
   const book = new OrderBook(state, {});

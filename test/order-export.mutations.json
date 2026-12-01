@@ -124,5 +124,11 @@
   "file": "src/backup.js",
   "find": "const last = { ok: true, at, key, bytes, rows, dumpAt, frozen, ms, pruned };",
   "replace": "const last = { ok: true, at, key };"
+ },
+ {
+  "name": "the freshness reads the cron's scheduled time",
+  "file": "src/backup.js",
+  "find": "orderDumpFault(dump, new Date(clock()))",
+  "replace": "orderDumpFault(dump, now)"
  }
 ]

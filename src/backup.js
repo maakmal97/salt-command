@@ -71,7 +71,8 @@ function publicKeyOf(env) {
   return jwkPub(k);
 }
 
-async function prune(bucket, keepKey, prefix = BACKUP_PREFIX) {
+/* every key under the prefix, across the listing's pages, sorted */
+async function keysUnder(bucket, prefix) {
   const names = []; let cursor;
   for (;;) {
     const page = await bucket.list({ prefix, cursor });
@@ -79,7 +80,10 @@ async function prune(bucket, keepKey, prefix = BACKUP_PREFIX) {
     if (!page.truncated) break;
     cursor = page.cursor;
   }
-  names.sort();
+  return names.sort();
+}
+async function prune(bucket, keepKey, prefix = BACKUP_PREFIX) {
+  const names = await keysUnder(bucket, prefix);
   const drop = names.slice(0, Math.max(0, names.length - BACKUP_KEEP)).filter((k) => k !== keepKey);
   if (drop.length) await bucket.delete(drop);
   return drop.length;
@@ -142,21 +146,30 @@ export async function runBookExport(env, now = new Date()) {
 /* M1 (02 Dec 2026, docs/BACKUP.md): THE COUNTER'S ORDERS, HOURLY. The order book (stmt/orderbook.js, a Durable Object with its own SQLite) had
    no copy of ours. At minute 20 of every hour, on a schedule of its own, the Desk asks the Counter for the book's dump over its keyed binding
    (POST https://stmt/desk/orders/dump with STMT_DESK_KEY) and checks it before anything is sealed: a 200; at most ORDEREXPORT_CAP bytes, counted
-   as they are read and before any parse; JSON; an orderbook-dump v1 stamped within ten minutes of this clock; every table a plain name with
-   its CREATE TABLE and rows its columns long; ev, ord and meta among them. It hashes each table, seals the bytes it received to the backup's
-   public key (the same primitives and info string, so tools/backup-open.mjs opens it with the same private half), files the lot as
+   as they are read and before any parse; JSON; an orderbook-dump v1 stamped within ten minutes of the Desk's clock as the answer arrives (the
+   clock read then, never the cron's scheduled time, so a cron the platform starts late does not refuse a good dump); every table a plain name
+   with its CREATE TABLE and rows its columns long; ev, ord and meta among them. It hashes each table, seals the bytes it received to the
+   backup's public key (the same primitives and info string, so tools/backup-open.mjs opens it with the same private half), files the lot as
    orderexport/<Kuala Lumpur date>.json, each hour overwriting the day's file, and reads it back for size before the hour counts. The newest
-   30 days stay. The result is KV orderexport:last. With no bucket it does nothing; with no public key or no road to the Counter it records
-   why and files nothing. NOTHING OF THE ANSWER IS ECHOED: an error is one of this file's own sentences (never a parse message, a thrown
-   message or the Counter's body), the clear header holds table names and totals only, and no field of the answer becomes a key or a path. */
+   30 days stay. The result is KV orderexport:last; a failed or skipped hour is also KV orderexport:fault, which no good hour clears, so the
+   next 09:00 digest hears of it however many good hours follow. With no bucket it does nothing; with no public key or no road to the Counter
+   it records why and files nothing. NOTHING OF THE ANSWER IS ECHOED: an error is one of this file's own sentences (never a parse message, a
+   thrown message or the Counter's body), the clear header holds table names and totals only, and no field of the answer becomes a key or a
+   path. */
 export const ORDEREXPORT_CRON = "20 * * * *";        /* minute 20: off the Counter's :00 chase, the 18:30 backup and the drafter's quarter-hours */
 export const ORDEREXPORT_PREFIX = "orderexport/";
 export const ORDEREXPORT_LAST = "orderexport:last";
+export const ORDEREXPORT_FAULT = "orderexport:fault";   /* the newest hour that failed, was skipped or filed a fall: {at, error, filed?} */
+export const ORDEREXPORT_FAULT_MS = 24 * 3600000;     /* a fault this young is said at 09:00: each one is heard once, at the next digest */
 export const ORDEREXPORT_CAP = 16 * 1048576;          /* an estimate of what fits the Worker's 128 MB beside the parse, the seal and the base64 */
 export const ORDEREXPORT_FRESH_MS = 10 * 60000;       /* a dump stamped further than this from the Desk's clock is stale or replayed */
 export const ORDEREXPORT_CORE = ["ev", "ord", "meta"]; /* a minimum, not a list: a table added later passes through */
-const TABLE_NAME = /^[a-z_][a-z0-9_]*$/;
+const TABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;         /* the one pattern on both sides: stmt/orderbook.js DUMP_NAME is the same */
+const DAY_KEY = /^orderexport\/\d{4}-\d{2}-\d{2}\.json$/;
 export const orderExportKeyFor = (now) => ORDEREXPORT_PREFIX + new Date(now.getTime() + 8 * 3600000).toISOString().slice(0, 10) + ".json";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dayWords = (ymd) => ymd.slice(8, 10) + " " + MONTHS[+ymd.slice(5, 7) - 1] + " " + ymd.slice(0, 4);
+const klWhen = (t) => { const s = new Date(t + 8 * 3600000).toISOString(); return dayWords(s) + " " + s.slice(11, 16) + " MYT"; };
 
 /* a sentence when `d` is not a dump to seal, else null; `now` null skips the clock (the laptop opening an old one) */
 export function orderDumpFault(d, now) {
@@ -190,17 +203,27 @@ export async function orderTableHashes(tables) {
   }
   return out;
 }
-/* THE FALL GUARD: an emptied or rolled-back order book still answers a good dump, so the day's file is not overwritten by one holding far
-   fewer orders or events than it does (more than ORDEREXPORT_FALL_ROWS and more than a tenth): that hour is a failed one, which the digest
-   hears of, and the day's earlier copy stays. The day's own file only, read from its metadata, so the next day's first hour files freely. */
+/* THE FALL GUARD: an emptied or rolled-back order book still answers a good dump, so a dump holding far fewer orders or events than the
+   copy before it (more than ORDEREXPORT_FALL_ROWS and more than a tenth) is a fall, read against that copy's metadata. Within a day the
+   hour is a failed one and the day's earlier copy stays. The day's first hour (no file for the day yet) is read against the newest earlier
+   day's copy and files all the same, so nothing stops past the day, while that copy stays as it is. Either way the hour is
+   KV orderexport:fault, which the next 09:00 digest says whatever good hours follow (finding of 02 Dec 2026: a refusal cleared at the
+   Kuala Lumpur day's end was heard of only between 00:20 and 08:20). */
 export const ORDEREXPORT_FALL_ROWS = 20;
 export function orderFall(meta, rows) {
   if (!meta) return null;
   for (const [t, word] of [["ord", "orders"], ["ev", "events"]]) {
     const was = Number(meta[t]), drop = was - rows[t];
-    if (Number.isInteger(was) && drop > ORDEREXPORT_FALL_ROWS && drop > was / 10) return "the order book holds " + drop + " fewer " + word + " than this day's earlier copy; the earlier copy kept";
+    if (Number.isInteger(was) && drop > ORDEREXPORT_FALL_ROWS && drop > was / 10) return "the order book holds " + drop + " fewer " + word;
   }
   return null;
+}
+/* the newest earlier day's file and its head, or null: only keys this job writes, so nothing else in the bucket is read as a day */
+async function dayBefore(bucket, key) {
+  const earlier = (await keysUnder(bucket, ORDEREXPORT_PREFIX)).filter((k) => DAY_KEY.test(k) && k < key);
+  if (!earlier.length) return null;
+  const k = earlier[earlier.length - 1], head = await bucket.head(k);
+  return head ? { day: k.slice(ORDEREXPORT_PREFIX.length, -5), head } : null;
 }
 /* the body, counted as it is read: past the cap the read is cancelled and nothing is parsed */
 async function readCapped(r, cap) {
@@ -220,11 +243,15 @@ async function readCapped(r, cap) {
   for (const p of parts) { out.set(p, o); o += p.byteLength; }
   return out;
 }
-export async function runOrderExport(env, now = new Date()) {
+/* `now` is the cron's scheduled time (the key, the record, the day); `clock` the Desk's own, read as the answer arrives (the freshness) */
+export async function runOrderExport(env, now = new Date(), clock = Date.now) {
   if (!env.BACKUP) return { ok: false, skipped: true, why: "no bucket bound" };
   const at = now.toISOString();
   const record = async (last) => {
-    try { if (env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_LAST, JSON.stringify(last)); } catch (ignored) { /* the cron's log line still says it */ }
+    try {
+      if (env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_LAST, JSON.stringify(last));
+      if (env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FAULT, JSON.stringify({ at, error: last.error || last.why }));
+    } catch (ignored) { /* the cron's log line still says it */ }
     return last;
   };
   if (!env.BACKUP_PUBLIC_JWK) return record({ ok: false, skipped: true, at, why: "no public key set" });
@@ -238,14 +265,20 @@ export async function runOrderExport(env, now = new Date()) {
     const text = new TextDecoder().decode(await readCapped(r, ORDEREXPORT_CAP)), ms = Date.now() - t0;
     let dump;
     try { dump = JSON.parse(text); } catch (e) { throw new Error("the Counter's answer was not JSON"); }
-    const fault = orderDumpFault(dump, now);
+    const fault = orderDumpFault(dump, new Date(clock()));
     if (fault) throw new Error(fault);
     const names = dump.tables.map((t) => t.name), rows = Object.fromEntries(dump.tables.map((t) => [t.name, t.rows.length]));
     const dumpAt = new Date(Date.parse(dump.at)).toISOString(), frozen = dump.frozen, hashes = await orderTableHashes(dump.tables);
     dump = null;
-    const key = orderExportKeyFor(now);
-    const fell = orderFall(((await env.BACKUP.head(key)) || {}).customMetadata, rows);
-    if (fell) throw new Error(fell);
+    const key = orderExportKeyFor(now), today = await env.BACKUP.head(key);
+    let fellSince = null;
+    if (today) {
+      const fell = orderFall(today.customMetadata, rows);
+      if (fell) throw new Error(fell + " than this day's earlier copy; the earlier copy kept");
+    } else {
+      const prior = await dayBefore(env.BACKUP, key), fell = prior && orderFall(prior.head.customMetadata, rows);
+      if (fell) fellSince = fell + " than the copy of " + dayWords(prior.day) + "; this hour filed all the same, that copy kept";
+    }
     /* the bytes the Counter sent, sealed as they came: the plaintext is built around them, not from a second copy of the parse */
     const sealed = await backupSeal(pub, new TextEncoder().encode("{\"v\":1,\"app\":\"salt-order-export\",\"at\":" + JSON.stringify(at) + ",\"hashes\":" + JSON.stringify(hashes) + ",\"dump\":" + text + "}"));
     const body = JSON.stringify({ v: 1, app: "salt-order-export", at, dumpAt, tables: names, rows, ...sealed });
@@ -255,6 +288,7 @@ export async function runOrderExport(env, now = new Date()) {
     if (!head || head.size !== bytes) throw new Error("the object read back " + (head ? head.size : "missing") + " bytes, not the " + bytes + " sent");
     const pruned = await prune(env.BACKUP, key, ORDEREXPORT_PREFIX);
     const last = { ok: true, at, key, bytes, rows, dumpAt, frozen, ms, pruned };
+    if (fellSince && env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FAULT, JSON.stringify({ at, error: fellSince, filed: true }));
     if (env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_LAST, JSON.stringify(last));
     return last;
   } catch (e) {
@@ -263,8 +297,9 @@ export async function runOrderExport(env, now = new Date()) {
 }
 
 /* M1: the morning digest's question for the orders. Silent with no bucket, as the backup's; else a sentence when a binding the job needs is
-   missing (read here, so an old good record cannot hide it), when it never ran, when its last hour failed or was skipped, or when its last
-   good hour is more than three hours old. It runs hourly, so three hours is two ticks missed, and a stop is heard of at the next 09:00. */
+   missing (read here, so an old good record cannot hide it), when it never ran, when its last hour failed or was skipped, when its last
+   good hour is more than three hours old, or when an hour in the 24 before the digest failed, was skipped or filed a fall, however many
+   good hours came after it (orderexport:fault). It runs hourly, so three hours is two ticks missed, and a stop is heard of at the next 09:00. */
 export const ORDEREXPORT_STALE_MS = 3 * 3600000;
 export async function orderExportAlarm(env, now = new Date()) {
   if (!env.SALT_QUEUE || !env.BACKUP) return null;
@@ -275,6 +310,10 @@ export async function orderExportAlarm(env, now = new Date()) {
   if (!last.ok) return "the last order export failed: " + (last.error || last.why || "no reason recorded");
   const t = Date.parse(last.at);
   if (!Number.isFinite(t) || now.getTime() - t > ORDEREXPORT_STALE_MS) return "the last good order export is more than 3 hours old";
+  let f = null; try { f = await env.SALT_QUEUE.get(ORDEREXPORT_FAULT, "json"); } catch (e) { /* unreadable: the record above has spoken */ }
+  const ft = f ? Date.parse(f.at) : NaN;
+  if (Number.isFinite(ft) && now.getTime() - ft <= ORDEREXPORT_FAULT_MS)
+    return "an order export " + (f.filed ? "filed a fall" : "failed") + " at " + klWhen(ft) + ": " + (f.error || "no reason recorded");
   return null;
 }
 

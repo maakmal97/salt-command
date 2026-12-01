@@ -172,8 +172,9 @@ export function rungAfter(stored, rang, nowTheirs) {
    files in R2 (src/backup.js runOrderExport). Every table sqlite_master lists, so one added later is in it unasked, but SQLite's own
    (sqlite_*) and the platform's (_cf_*, __cf_*, which no SQL may read); each with its CREATE TABLE, its columns and its rows as arrays in
    primary-key order (rowid where it has none); then every index, trigger and view, put back after the rows. GLOB, never LIKE, whose `_`
-   is a wildcard. A name or a value it cannot carry exactly (a quote in a name, bytes, a number JSON would lose) fails the whole dump,
-   naming the table: no table is ever skipped quietly. */
+   is a wildcard. A name or a value it cannot carry exactly (a quote in a name, bytes, a whole number past 2^53, which the platform may
+   already have rounded) fails the whole dump, naming the table: no table is ever skipped quietly. A name is DUMP_NAME, the same pattern as
+   the Desk's TABLE_NAME (src/backup.js), so the Desk never refuses a table for its name; a virtual table it does refuse (docs/BACKUP.md). */
 export const DUMP_KIND = "orderbook-dump";
 const DUMP_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const dq = (n) => "\"" + n + "\"";
@@ -186,7 +187,7 @@ function dumpTable(sql, t) {
   const rows = sql.exec("SELECT " + cols.map(dq).join(", ") + " FROM " + dq(t.name) + " ORDER BY " + (keys.length ? keys.join(", ") : "rowid")).toArray()
     .map((r) => cols.map((c) => {
       const v = r[c];
-      if (v === null || typeof v === "string" || (typeof v === "number" && Number.isFinite(v))) return v;
+      if (v === null || typeof v === "string" || (typeof v === "number" && Number.isFinite(v) && (!Number.isInteger(v) || Number.isSafeInteger(v)))) return v;
       throw new Error("the table " + t.name + " holds a value the dump cannot carry exactly");
     }));
   return { name: t.name, sql: t.sql, cols, rows };

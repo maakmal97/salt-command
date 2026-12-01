@@ -16,8 +16,8 @@ class KV {
 }
 class R2 {
   constructor() { this.m = new Map(); this.puts = 0; }
-  async put(k, body) { this.m.set(k, body); this.puts++; }
-  async head(k) { const b = this.m.get(k); return b === undefined ? null : { size: new TextEncoder().encode(b).length }; }
+  async put(k, body, opts) { this.m.set(k, body); this.meta = this.meta || new Map(); this.meta.set(k, (opts && opts.customMetadata) || {}); this.puts++; }
+  async head(k) { const b = this.m.get(k); return b === undefined ? null : { size: new TextEncoder().encode(b).length, customMetadata: (this.meta && this.meta.get(k)) || {} }; }
   async list({ prefix = "" } = {}) { return { objects: [...this.m.keys()].filter((k) => k.startsWith(prefix)).sort().map((key) => ({ key })), truncated: false }; }
   async delete(keys) { for (const k of [].concat(keys)) this.m.delete(k); }
 }
@@ -68,25 +68,26 @@ export async function run({ ok }) {
     "with no bucket bound the backup cron says so in the log, records nothing and runs nothing else: " + J(rc.logs.slice(0, 3)));
 
   /* A2. M1 (02 Dec 2026): THE ORDERS HAVE AN HOURLY CRON OF THEIR OWN, WHICH RUNS THEM AND NOTHING ELSE */
-  const counterAt = (iso) => ({ calls: 0, async fetch(url) {
+  /* the Counter stamps its dump with its own clock as it answers; the Desk checks that against its own clock as the answer arrives */
+  const counterAt = () => ({ calls: 0, async fetch(url) {
     if (!/\/desk\/orders\/dump$/.test(String(url))) return Response.json({ ok: false, error: "not here" }, { status: 404 });
     this.calls++;
-    return Response.json({ ok: true, v: 1, kind: "orderbook-dump", at: iso, frozen: false, schema: [], tables: [
+    return Response.json({ ok: true, v: 1, kind: "orderbook-dump", at: new Date().toISOString(), frozen: false, schema: [], tables: [
     { name: "ev", sql: "CREATE TABLE ev (seq INTEGER PRIMARY KEY)", cols: ["seq"], rows: [[1]] }, { name: "meta", sql: "CREATE TABLE meta (k TEXT PRIMARY KEY)", cols: ["k"], rows: [] },
     { name: "ord", sql: "CREATE TABLE ord (oid TEXT PRIMARY KEY)", cols: ["oid"], rows: [["o1"]] }] }); } });
-  const withRoad = async (iso) => { const w = await world(); Object.assign(w.env, { STMT_SITE: counterAt(iso), STMT_DESK_KEY: "desk-key" }); return w; };
+  const withRoad = async () => { const w = await world(); Object.assign(w.env, { STMT_SITE: counterAt(), STMT_DESK_KEY: "desk-key" }); return w; };
   ok(B.ORDEREXPORT_CRON === "20 * * * *" && ![B.BACKUP_CRON, "* * * * *", "0 1 * * *"].includes(B.ORDEREXPORT_CRON),
     "the orders' cron is minute 20 of every hour, off the Counter's hourly chase at minute 0, and is none of the Desk's other three: " + B.ORDEREXPORT_CRON);
-  const o = await withRoad("2026-10-24T16:20:00Z");
+  const o = await withRoad();
   const ro = await tick(o.env, B.ORDEREXPORT_CRON, "2026-10-24T16:20:00Z");
   const olast = await o.kv.get(B.ORDEREXPORT_LAST, "json");
   ok(o.r2.m.has("orderexport/2026-10-25.json") && olast && olast.ok === true && ro.logs.some((l) => /^order export: .*"ok":true/.test(l)) && o.env.STMT_SITE.calls === 1,
     "the orders' cron files the hour's object under the Kuala Lumpur day, records it and logs it: " + J({ keys: [...o.r2.m.keys()], olast, logs: ro.logs.slice(0, 3) }));
   ok(o.calls.assets === 0 && ![...o.r2.m.keys()].some((k) => k.startsWith("backup/")) && !(await o.kv.get(B.BACKUP_LAST)),
     "and runs none of the every-minute work and not the night's backup: " + J({ assets: o.calls.assets, keys: [...o.r2.m.keys()] }));
-  const om = await withRoad("2026-10-24T16:20:00Z");
+  const om = await withRoad();
   await tick(om.env, "* * * * *", "2026-10-24T16:20:00Z");
-  const ob = await withRoad("2026-10-24T18:30:00Z");
+  const ob = await withRoad();
   await tick(ob.env, B.BACKUP_CRON, "2026-10-24T18:30:00Z");
   ok(om.env.STMT_SITE.calls === 0 && !(await om.kv.get(B.ORDEREXPORT_LAST)) && ob.env.STMT_SITE.calls === 0 && !(await ob.kv.get(B.ORDEREXPORT_LAST)),
     "the every-minute cron at minute 20 and the night's backup cron never ask the Counter for its orders");
@@ -130,6 +131,41 @@ export async function run({ ok }) {
   const noKey = await B.orderExportAlarm({ BACKUP: {}, SALT_QUEUE: qv, STMT_SITE: {}, STMT_DESK_KEY: "desk-key" }, new Date("2026-10-25T01:00:00Z"));
   const allSet = await B.orderExportAlarm({ BACKUP: {}, SALT_QUEUE: qv, STMT_SITE: {}, STMT_DESK_KEY: "desk-key", BACKUP_PUBLIC_JWK: "{}" }, new Date("2026-10-25T01:00:00Z"));
   ok(noKey === "the order export has no public key to seal with" && allSet === null, "a bucket with no public key is said, whatever good record KV holds: " + J([noKey, allSet]));
+
+  /* B3. M1, finding of 02 Dec 2026: AN HOUR THAT FAILED OR FELL IS HEARD OF AT THE NEXT 09:00, HOWEVER MANY GOOD HOURS FOLLOW IT. The hours
+     run through the Desk's own cron against a Counter whose book holds n orders and n events, or is down; the digest is 09:00 on 25 Oct. */
+  const hours = async (steps) => {
+    const w = await world(), site = { n: 0, async fetch() {
+      if (site.n === "down") return new Response("", { status: 503 });
+      const rows = Array.from({ length: site.n }, (_, i) => [i + 1]);
+      return Response.json({ ok: true, v: 1, kind: "orderbook-dump", at: new Date().toISOString(), frozen: false, schema: [], tables: [
+        { name: "ev", sql: "CREATE TABLE ev (seq INTEGER PRIMARY KEY)", cols: ["seq"], rows }, { name: "meta", sql: "CREATE TABLE meta (k TEXT PRIMARY KEY)", cols: ["k"], rows: [] },
+        { name: "ord", sql: "CREATE TABLE ord (oid TEXT PRIMARY KEY)", cols: ["oid"], rows: rows.map((r) => ["o" + r[0]]) }] }); } };
+    Object.assign(w.env, { STMT_SITE: site, STMT_DESK_KEY: "desk-key" });
+    await w.kv.put("push:aa11", J({ endpoint: "https://push.example/his-phone" }));
+    await w.kv.put(B.BACKUP_LAST, J(fresh));
+    for (const [iso, n] of steps) { site.n = n; await tick(w.env, B.ORDEREXPORT_CRON, iso); }
+    return Object.assign(await tick(w.env, "0 1 * * *", "2026-10-25T01:00:00Z"), { w });
+  };
+  const alarmOf = (d) => (d.logs.find((l) => /^order export alarm: /.test(l)) || "").replace(/^order export alarm: /, "");
+  /* the fall refused at 10:20, every hour to 23:20 refused, and from 00:20 the next day the fallen book filed as good hours */
+  const hA = await hours([["2026-10-24T01:20:00Z", 100], ["2026-10-24T02:20:00Z", 5], ["2026-10-24T15:20:00Z", 5], ["2026-10-24T16:20:00Z", 5], ["2026-10-25T00:20:00Z", 5]]);
+  const metaA = hA.w.r2.meta && hA.w.r2.meta.get("orderexport/2026-10-24.json");
+  ok(hA.pushes.length === 1 && /^an order export (failed|filed a fall) at /.test(alarmOf(hA)) && metaA && metaA.ord === "100",
+    "a book that fell at 10:20 and was filed as good hours from 00:20 the next day still makes the 09:00 digest worth sending, and the copy from before the fall stays: " + J({ alarm: alarmOf(hA), kept: metaA }));
+  /* the fall refused at 10:20 and the book back at 11:20, then good hours to 08:20: only the fault can speak */
+  const hB = await hours([["2026-10-24T01:20:00Z", 100], ["2026-10-24T02:20:00Z", 5], ["2026-10-24T03:20:00Z", 100], ["2026-10-24T16:20:00Z", 100], ["2026-10-25T00:20:00Z", 100]]);
+  const hB2 = await hours([["2026-10-24T05:20:00Z", "down"], ["2026-10-24T06:20:00Z", 100], ["2026-10-25T00:20:00Z", 100]]);
+  ok(said(hB, /^order export alarm: an order export failed at 24 Oct 2026 10:20 MYT: the order book holds 95 fewer orders than this day's earlier copy; the earlier copy kept$/)
+    && said(hB2, /^order export alarm: an order export failed at 24 Oct 2026 13:20 MYT: the Counter answered http 503$/),
+    "an hour refused for a fall, or failed, with good hours after it, is still said at the next 09:00, with its Kuala Lumpur time and its reason: " + J([alarmOf(hB), alarmOf(hB2)]));
+  /* good to 23:20, the book fallen at 00:20 the next day, the day's first hour */
+  const hC = await hours([["2026-10-24T15:20:00Z", 100], ["2026-10-24T16:20:00Z", 5], ["2026-10-25T00:20:00Z", 5]]);
+  ok(said(hC, /^order export alarm: an order export filed a fall at 25 Oct 2026 00:20 MYT: the order book holds 95 fewer orders than the copy of 24 Oct 2026; this hour filed all the same, that copy kept$/),
+    "a fall first seen at the day's first hour, across midnight, is filed and said at the next 09:00: " + J(alarmOf(hC)));
+  /* failed at 08:20 on 24 Oct, said by that morning's digest 40 minutes later; good hours since */
+  const hD = await hours([["2026-10-24T00:20:00Z", "down"], ["2026-10-24T01:20:00Z", 100], ["2026-10-25T00:20:00Z", 100]]);
+  ok(hD.pushes.length === 0 && !alarmOf(hD), "a fault more than 24 hours old, which the morning before already heard, is not said again: " + J(hD.logs.slice(0, 3)));
 
   /* C. THE CONFIG: THE CRON AND THE BUCKET ARRIVE TOGETHER, OR NOT AT ALL */
   const cfg = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, ""));

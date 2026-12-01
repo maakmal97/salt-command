@@ -72,17 +72,28 @@ which runs nothing else) the Desk Worker asks the Counter for the book's dump ov
 answers every table its SQLite lists (SQLite's own and the platform's left out), so a table added later is in it with no code change;
 each with its `CREATE TABLE`, its columns and its rows in primary-key order, then its indexes. It is read in one synchronous pass, so it
 is one moment, and it reads only: no move-in, no alarm, no mark. The relay answers the desk key, on the binding's own host, by POST,
-never cached, and hands the answer on unread.
+never cached, and hands the answer on unread. A name or value it cannot carry exactly (bytes, a quote in a name, a whole number past
+2^53) fails the whole dump, naming the table. The Counter and the Desk take one pattern for a table's name, capitals allowed, so a later
+table is never refused for its name; a virtual table (`CREATE VIRTUAL TABLE`, such as a full-text index) is refused every hour, loudly,
+and needs a code change before one is added.
 
 The Desk checks the answer before anything is sealed: a 200; at most 16 MB, counted as it is read; JSON; an `orderbook-dump` v1 stamped
-within ten minutes of its own clock; every table a plain name with its `CREATE TABLE` and rows its columns long; `ev`, `ord` and `meta`
+within ten minutes of its own clock, read as the answer arrives (never the cron's scheduled time, so a cron the platform starts late does
+not refuse a good dump; the scheduled time still names the day and the record); every table a plain name with its `CREATE TABLE` and rows its columns long; `ev`, `ord` and `meta`
 among them. It hashes each table, seals the bytes it received to the same public key as the backup, and files them in the same bucket
 as `orderexport/<Kuala Lumpur date>.json`, each hour overwriting the day's file. The object is read back for its size before the hour
 counts, and the newest 30 days stay. The clear header names the tables and totals their rows; nothing else of the content.
 
-**The fall guard.** A book emptied or rolled back still answers a good dump. An hour whose book holds more than 20 rows and more than a
-tenth fewer orders or events than the day's file is a failed hour, and the day's earlier copy stays. It reads the day's own file only, so
-the next day's first hour files freely.
+**The fall guard.** A book emptied or rolled back still answers a good dump, so each hour is read against the counts of the copy before
+it. A fall is more than 20 rows and more than a tenth fewer orders or events. Within a day the hour is refused and the day's earlier copy
+stays; so are the day's later hours while the book stays fallen, and orders placed in them reach the next day's file. The day's first
+hour, with no file for the day yet, is read against the newest earlier day's copy: a fall there is filed all the same, so nothing stops
+past the day, and that copy stays as it was. A large removal he makes on purpose (an unimport, a test account dropped) trips it the same
+way. Either way the hour is a fault the next 09:00 digest says (below); the copy from before the fall is kept 30 days, like every day's,
+so take it to the laptop within that.
+
+**Salt Admin has no side.** The dump is a machine road between the two Workers (the relay under `stmt/` answers the Desk's binding
+alone), and he hears of it in the Desk's 09:00 digest.
 
 **Where the orders pass.** The plaintext dump, collection points' places included, is in the Desk Worker's memory for the seconds of the
 job, and leaves it only sealed. No route, log, KV value or page carries it; every error is one of the job's own sentences.
@@ -94,12 +105,22 @@ row totals, whether the book was frozen mid move-in, and the round trip. The 09:
 skipped (with its reason), when it never ran, when the Desk has no public key or no road to the Counter, or when the last good hour is
 more than three hours old. It stays silent until a bucket is bound.
 
+A failed, skipped or fallen hour is also KV `orderexport:fault` (`{at, error}`, and `filed: true` for a fall filed at the day's first
+hour), which no good hour clears. The digest pushes when that fault is within the 24 hours before it: "an order export failed at
+24 Oct 2026 10:20 MYT: <reason>", or "filed a fall at". So each fault is said once, at the next 09:00, however many good hours follow.
+
 ### What a deploy changes
 
 `wrangler.jsonc` gains the fourth cron beside the bucket; the Desk's own config is otherwise unchanged, and the Counter's
 (`wrangler.stmt.jsonc`) gains nothing: no binding, key or var. The version moves `src/`, so its Actions deploy carries the cron.
 Afterwards read the Desk's triggers back through the Cloudflare API (never the dashboard): four crons, `20 * * * *` among them. After
 the first hour, `npx wrangler kv key get orderexport:last --binding SALT_QUEUE --remote` must say `"ok":true` with a key and a byte count.
+
+Two first-day effects look like faults and are not. The chain deploys the Desk before the Counter, so a :20 tick between the two meets
+the old Counter and records "the Counter answered http 404"; the next :20 files, and the next 09:00 says the 404 once, as it says every
+failed hour. A deploy landing shortly before 09:00, with no :20 tick yet, makes that digest push "the order export has never run"; the
+next :20 clears it. The 16 MB cap and the Counter object's memory at that size are estimates: after the first good hour, read `bytes`
+and `ms` from `orderexport:last` and write the measured figures here.
 
 ### Opening one, and the drill
 

@@ -58,5 +58,47 @@
   "file": "src/backup.js",
   "find": "if (!Number.isFinite(t) || now.getTime() - t > ORDEREXPORT_STALE_MS)",
   "replace": "if (now.getTime() - t > ORDEREXPORT_STALE_MS)"
+ },
+ {
+  "name": "a fault is never read",
+  "file": "src/backup.js",
+  "find": "  if (Number.isFinite(ft) && now.getTime() - ft <= ORDEREXPORT_FAULT_MS)\n    return \"an order export \" + (f.filed ? \"filed a fall\" : \"failed\") + \" at \" + klWhen(ft) + \": \" + (f.error || \"no reason recorded\");\n",
+  "replace": ""
+ },
+ {
+  "name": "the fault's window never closes",
+  "file": "src/backup.js",
+  "find": "Number.isFinite(ft) && now.getTime() - ft <= ORDEREXPORT_FAULT_MS",
+  "replace": "Number.isFinite(ft)"
+ },
+ {
+  "name": "a 25-hour window says a fault twice",
+  "file": "src/backup.js",
+  "find": "export const ORDEREXPORT_FAULT_MS = 24 * 3600000;",
+  "replace": "export const ORDEREXPORT_FAULT_MS = 25 * 3600000;"
+ },
+ {
+  "name": "a 22-hour window misses a fault",
+  "file": "src/backup.js",
+  "find": "export const ORDEREXPORT_FAULT_MS = 24 * 3600000;",
+  "replace": "export const ORDEREXPORT_FAULT_MS = 22 * 3600000;"
+ },
+ {
+  "name": "a filed fall is called a failure",
+  "file": "src/backup.js",
+  "find": "(f.filed ? \"filed a fall\" : \"failed\")",
+  "replace": "\"failed\""
+ },
+ {
+  "name": "the fault's time is UTC's",
+  "file": "src/backup.js",
+  "find": "const klWhen = (t) => { const s = new Date(t + 8 * 3600000).toISOString();",
+  "replace": "const klWhen = (t) => { const s = new Date(t).toISOString();"
+ },
+ {
+  "name": "the fault's reason is left out",
+  "file": "src/backup.js",
+  "find": "\": \" + (f.error || \"no reason recorded\")",
+  "replace": "\"\""
  }
 ]

@@ -112,5 +112,11 @@
   "file": "stmt/orders.js",
   "find": "export const OWNER_TELL_KINDS = [\"approve\"];",
   "replace": "export const OWNER_TELL_KINDS = [\"approve\", \"dump\"];"
+ },
+ {
+  "name": "a whole number past 2^53 is carried",
+  "file": "stmt/orderbook.js",
+  "find": "Number.isFinite(v) && (!Number.isInteger(v) || Number.isSafeInteger(v))",
+  "replace": "Number.isFinite(v)"
  }
 ]

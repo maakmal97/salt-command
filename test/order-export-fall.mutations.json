@@ -2,7 +2,7 @@
  {
   "name": "the guard is not asked",
   "file": "src/backup.js",
-  "find": "    if (fell) throw new Error(fell);\n",
+  "find": "      if (fell) throw new Error(fell + \" than this day's earlier copy; the earlier copy kept\");\n",
   "replace": ""
  },
  {
@@ -32,19 +32,79 @@
  {
   "name": "the guard reads yesterday's file",
   "file": "src/backup.js",
-  "find": "const fell = orderFall(((await env.BACKUP.head(key)) || {}).customMetadata, rows);",
-  "replace": "const fell = orderFall(((await env.BACKUP.head(orderExportKeyFor(new Date(now.getTime() - 86400000)))) || {}).customMetadata, rows);"
+  "find": "const key = orderExportKeyFor(now), today = await env.BACKUP.head(key);",
+  "replace": "const key = orderExportKeyFor(now), today = await env.BACKUP.head(orderExportKeyFor(new Date(now.getTime() - 86400000)));"
  },
  {
   "name": "the fallen hour is filed before it is refused",
   "file": "src/backup.js",
-  "find": "    if (fell) throw new Error(fell);\n",
-  "replace": "    if (fell) { await env.BACKUP.put(key, \"fallen\"); throw new Error(fell); }\n"
+  "find": "      if (fell) throw new Error(fell + \" than this day's earlier copy; the earlier copy kept\");\n",
+  "replace": "      if (fell) { await env.BACKUP.put(key, \"fallen\"); throw new Error(fell + \" than this day's earlier copy; the earlier copy kept\"); }\n"
  },
  {
   "name": "the file carries no counts for the guard",
   "file": "src/backup.js",
   "find": "customMetadata: { at, ord: String(rows.ord), ev: String(rows.ev) }",
   "replace": "customMetadata: { at }"
+ },
+ {
+  "name": "a failed hour writes no fault",
+  "file": "src/backup.js",
+  "find": "      if (env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FAULT, JSON.stringify({ at, error: last.error || last.why }));\n",
+  "replace": ""
+ },
+ {
+  "name": "a good hour clears the fault",
+  "file": "src/backup.js",
+  "find": "    if (fellSince && env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FAULT, JSON.stringify({ at, error: fellSince, filed: true }));\n",
+  "replace": "    if (fellSince && env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FAULT, JSON.stringify({ at, error: fellSince, filed: true }));\n    if (env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FAULT, \"null\");\n"
+ },
+ {
+  "name": "the day's first hour is not read against an earlier copy",
+  "file": "src/backup.js",
+  "find": "const prior = await dayBefore(env.BACKUP, key), fell = prior && orderFall(",
+  "replace": "const prior = null, fell = prior && orderFall("
+ },
+ {
+  "name": "a first-hour fall is refused, not filed",
+  "file": "src/backup.js",
+  "find": "if (fell) fellSince = fell + ",
+  "replace": "if (fell) throw new Error(fell); if (fell) fellSince = fell + "
+ },
+ {
+  "name": "a first-hour fall writes no fault",
+  "file": "src/backup.js",
+  "find": "    if (fellSince && env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FAULT, JSON.stringify({ at, error: fellSince, filed: true }));\n",
+  "replace": ""
+ },
+ {
+  "name": "a first-hour fall is not marked filed",
+  "file": "src/backup.js",
+  "find": "error: fellSince, filed: true }",
+  "replace": "error: fellSince }"
+ },
+ {
+  "name": "the first hour reads the oldest earlier copy",
+  "file": "src/backup.js",
+  "find": "const k = earlier[earlier.length - 1], head = await bucket.head(k);",
+  "replace": "const k = earlier[0], head = await bucket.head(k);"
+ },
+ {
+  "name": "a key the job never writes is read as a day",
+  "file": "src/backup.js",
+  "find": ".filter((k) => DAY_KEY.test(k) && k < key)",
+  "replace": ".filter((k) => k < key)"
+ },
+ {
+  "name": "a later day is read as an earlier one",
+  "file": "src/backup.js",
+  "find": ".filter((k) => DAY_KEY.test(k) && k < key)",
+  "replace": ".filter((k) => DAY_KEY.test(k))"
+ },
+ {
+  "name": "the copy's day is written as its key gives it",
+  "file": "src/backup.js",
+  "find": "\" than the copy of \" + dayWords(prior.day)",
+  "replace": "\" than the copy of \" + prior.day"
  }
 ]

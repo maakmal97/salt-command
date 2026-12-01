@@ -189,6 +189,8 @@ async function orders({ ok, B, world, priv, J }) {
   const answer = (body, status = 200) => () => new Response(typeof body === "string" ? body : J(body), { status, headers: { "content-type": "application/json" } });
   const withSite = async (site, opts) => { const w = await world(opts); Object.assign(w.env, { STMT_SITE: site, STMT_DESK_KEY: "desk-key" }); return w; };
   const quiet = async (fn) => { const real = console.log, logs = []; console.log = (...x) => logs.push(x.join(" ")); try { return [await fn(), logs]; } finally { console.log = real; } };
+  /* an hour run at a fixed scheduled time, the Desk's clock reading that time, or `late` ms after it as the answer arrives */
+  const runAt = (env, at, late = 0) => B.runOrderExport(env, at, () => at.getTime() + late);
   const sha = async (t) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(J([t.name, t.sql, t.cols, t.rows])))), (b) => b.toString(16).padStart(2, "0")).join("");
 
   /* G1. A GOOD HOUR, END TO END */
@@ -223,10 +225,10 @@ async function orders({ ok, B, world, priv, J }) {
   const NOW2 = new Date("2026-10-24T16:20:00Z");   /* 00:20 on 25 Oct in Kuala Lumpur */
   const good = () => fake(answer(dumpAt(NOW2.toISOString())));
   const wNo = await withSite(good()); delete wNo.env.BACKUP;
-  const sNo = await B.runOrderExport(wNo.env, NOW2);
+  const sNo = await runAt(wNo.env, NOW2);
   ok(sNo.ok === false && sNo.skipped === true && wNo.kv.puts === 0 && wNo.env.STMT_SITE.calls === 0,
     "with no bucket bound it does nothing and says so: no call to the Counter, no record: " + J(sNo));
-  const skip = async (strip) => { const x = await withSite(good()); strip(x.env); const s = await B.runOrderExport(x.env, NOW2); return { s, x, rec: await x.kv.get(B.ORDEREXPORT_LAST, "json") }; };
+  const skip = async (strip) => { const x = await withSite(good()); strip(x.env); const s = await runAt(x.env, NOW2); return { s, x, rec: await x.kv.get(B.ORDEREXPORT_LAST, "json") }; };
   const k1 = await skip((e) => delete e.BACKUP_PUBLIC_JWK), k2 = await skip((e) => delete e.STMT_SITE), k3 = await skip((e) => delete e.STMT_DESK_KEY);
   ok(k1.s.skipped && /no public key/.test(k1.s.why) && k1.rec && k1.rec.ok === false && k1.x.r2.puts === 0 && k1.x.env.STMT_SITE.calls === 0,
     "with a bucket but no public key it files nothing, asks nothing of the Counter, and records why: " + J(k1.rec));
@@ -234,7 +236,7 @@ async function orders({ ok, B, world, priv, J }) {
     && k3.s.skipped && /no road to the Counter/.test(k3.s.why) && k3.rec && k3.rec.ok === false && k3.x.r2.puts === 0 && k3.x.env.STMT_SITE.calls === 0,
     "with no binding to the Counter, or no desk key, it files nothing and records that it has no road: " + J([k2.rec, k3.rec]));
   const fail = async (site, now2 = NOW2, prep) => { const x = await withSite(site); if (prep) prep(x); for (let i = 0; i < 3; i++) await x.r2.put("orderexport/2026-09-0" + (i + 1) + ".json", "x"); x.r2.puts = 0;
-    const [s, l] = await quiet(() => B.runOrderExport(x.env, now2)); return { s, l, x, rec: await x.kv.get(B.ORDEREXPORT_LAST, "json") }; };
+    const [s, l] = await quiet(() => runAt(x.env, now2)); return { s, l, x, rec: await x.kv.get(B.ORDEREXPORT_LAST, "json") }; };
   const cases = [
     ["a Counter that does not answer", fake(() => { throw new Error("connect failed near " + CODE); }), /^the Counter did not answer$/],
     ["a Counter that answers 500", fake(answer("server trouble " + CODE, 500)), /^the Counter answered http 500$/],
@@ -263,8 +265,14 @@ async function orders({ ok, B, world, priv, J }) {
   ok(!seen.some((x) => x.leak) && seen.every((x) => !/\n/.test(x.error || "") && (x.error || "").length <= 200),
     "and each reason is one of the job's own sentences, one line, never the Counter's words, a parse message or anything it threw: " + J(seen.filter((x) => x.leak).map((x) => x.what)));
   const prv = await world(); prv.env.BACKUP_PUBLIC_JWK = prv.env.BACKUP_PUBLIC_JWK.replace("}", ",\"d\":\"AAAA\"}"); Object.assign(prv.env, { STMT_SITE: good(), STMT_DESK_KEY: "desk-key" });
-  const sPrv = await B.runOrderExport(prv.env, NOW2);
+  const sPrv = await runAt(prv.env, NOW2);
   ok(sPrv.ok === false && /public/.test(sPrv.error) && prv.r2.puts === 0 && prv.env.STMT_SITE.calls === 0, "a private key pasted as the public one is refused before the Counter is asked: " + J(sPrv));
+  /* a cron the platform starts late: the dump is stamped as the Counter answers, fresh by the Desk's clock as it arrives */
+  const LATE = 15 * 60000, wL = await withSite(fake(answer(dumpAt(new Date(NOW2.getTime() + LATE).toISOString()))));
+  const rL = await runAt(wL.env, NOW2, LATE), recL = await wL.kv.get(B.ORDEREXPORT_LAST, "json");
+  ok(rL.ok === true && rL.key === "orderexport/2026-10-25.json" && recL && recL.ok === true && recL.at === NOW2.toISOString(),
+    "a cron started fifteen minutes late files a dump that is fresh by the Desk's clock as the answer arrives, under the scheduled hour's day and time, never refused as ahead of the clock: "
+    + J(rL.ok ? { key: rL.key, at: recL && recL.at } : rL.error));
   let pulled = 0;
   const huge = fake(() => new Response(new ReadableStream({ pull(ctl) { pulled++; if (pulled > 40) ctl.close(); else ctl.enqueue(new Uint8Array(1048576).fill(32)); } }), { status: 200 }));
   const fBig = await fail(huge);
@@ -275,18 +283,18 @@ async function orders({ ok, B, world, priv, J }) {
   const w7 = await withSite(good(), 5);
   for (let i = 0; i < 35; i++) await w7.r2.put("orderexport/2026-09-" + String(i + 1).padStart(2, "0") + ".json", "x");
   await w7.r2.put("backup/2026-09-01.json", "x"); await w7.r2.put("bookexport/2026-09-01.json", "x");
-  const r7 = await B.runOrderExport(w7.env, NOW2), kept = [...w7.r2.m.keys()].filter((k) => k.startsWith("orderexport/")).sort();
+  const r7 = await runAt(w7.env, NOW2), kept = [...w7.r2.m.keys()].filter((k) => k.startsWith("orderexport/")).sort();
   ok(r7.ok && r7.key === "orderexport/2026-10-25.json" && kept.length === 30 && kept.includes(r7.key) && !kept.includes("orderexport/2026-09-01.json") && r7.pruned === 6
     && w7.r2.m.has("backup/2026-09-01.json") && w7.r2.m.has("bookexport/2026-09-01.json"),
     "the newest 30 days stay across pages of the listing, under the Kuala Lumpur date, and the night's backup and the Book's export are not touched: " + J({ key: r7.key, kept: kept.length, pruned: r7.pruned }));
   const first = w7.r2.m.get(r7.key);
   w7.env.STMT_SITE = fake(answer(dumpAt(new Date(NOW2.getTime() + 3600000).toISOString())));
-  const r9 = await B.runOrderExport(w7.env, new Date(NOW2.getTime() + 3600000));
+  const r9 = await runAt(w7.env, new Date(NOW2.getTime() + 3600000));
   ok(r9.ok && r9.key === r7.key && w7.r2.m.get(r9.key) !== first && [...w7.r2.m.keys()].filter((k) => k.startsWith("orderexport/")).length === 30,
     "the next hour of the same day overwrites the day's file and adds none: " + J({ r9: r9.ok ? r9.key : r9.error }));
   /* a time the dump states in another form, with words in it, is written down as the Desk's own ISO form, never as given */
   const wT = await withSite(fake(answer(dumpAt("Sat Oct 24 2026 16:20:00 GMT+0000 (" + CODE + ")"))));
-  const rT = await B.runOrderExport(wT.env, NOW2), hT = JSON.parse(wT.r2.m.get("orderexport/2026-10-25.json") || "{}"), recT = await wT.kv.get(B.ORDEREXPORT_LAST, "json");
+  const rT = await runAt(wT.env, NOW2), hT = JSON.parse(wT.r2.m.get("orderexport/2026-10-25.json") || "{}"), recT = await wT.kv.get(B.ORDEREXPORT_LAST, "json");
   ok(rT.ok && hT.dumpAt === "2026-10-24T16:20:00.000Z" && recT.dumpAt === hT.dumpAt && !leaks(wT.r2.m.get(rT.key)).length && !leaks(J(recT)).length,
     "the dump's own time is written down in the Desk's ISO form, so nothing it says beside the time reaches the header or the record: " + J({ ok: rT.ok || rT.error, dumpAt: hT.dumpAt }));
 
@@ -298,7 +306,7 @@ async function orders({ ok, B, world, priv, J }) {
   const fall = async (ord, ev, was, at = NOW2) => {
     const x = await withSite(sized(ord, ev, at));
     await x.r2.put("orderexport/2026-10-25.json", "the day's earlier copy", { customMetadata: { at: "2026-10-24T15:20:00.000Z", ord: String(was.ord), ev: String(was.ev) } });
-    const s = await B.runOrderExport(x.env, at);
+    const s = await runAt(x.env, at);
     return { s, x, rec: await x.kv.get(B.ORDEREXPORT_LAST, "json"), day: x.r2.m.get("orderexport/2026-10-25.json") };
   };
   const f1 = await fall(50, 400, { ord: 100, ev: 400 }), f2 = await fall(100, 300, { ord: 100, ev: 400 });
@@ -309,15 +317,38 @@ async function orders({ ok, B, world, priv, J }) {
   ok(f3.s.ok && f4.s.ok && f5.s.ok && f3.day !== "the day's earlier copy",
     "a fall of 20 rows or fewer, or of no more than a tenth, files as usual: a test account dropped is not a lost book: " + J([f3.s.ok || f3.s.error, f4.s.ok || f4.s.error, f5.s.ok || f5.s.error]));
   const w9 = await withSite(sized(100, 400));
-  const h1 = await B.runOrderExport(w9.env, NOW2), kept1 = w9.r2.m.get("orderexport/2026-10-25.json");
+  const h1 = await runAt(w9.env, NOW2), kept1 = w9.r2.m.get("orderexport/2026-10-25.json");
   const later = new Date(NOW2.getTime() + 3600000);
   w9.env.STMT_SITE = sized(40, 400, later);
-  const h2 = await B.runOrderExport(w9.env, later);
+  const h2 = await runAt(w9.env, later);
   ok(h1.ok && h2.ok === false && /60 fewer orders/.test(h2.error) && w9.r2.m.get("orderexport/2026-10-25.json") === kept1,
     "the job's own file carries the counts the guard reads, so the next hour of a fallen book is refused against it: " + J([h1.ok || h1.error, h2.error]));
-  const nextDay = new Date(NOW2.getTime() + 86400000);
-  const f6 = await fall(10, 40, { ord: 100, ev: 400 }, nextDay);
-  ok(f6.s.ok && f6.s.key === "orderexport/2026-10-26.json" && f6.day === "the day's earlier copy",
-    "the guard reads the day's own file only, so the next day's first hour files freely, and yesterday's copy stays: " + J({ ok: f6.s.ok || f6.s.error, key: f6.s.key }));
+  const later2 = new Date(later.getTime() + 3600000);
+  w9.env.STMT_SITE = sized(100, 400, later2);
+  const h3 = await runAt(w9.env, later2), fault9 = await w9.kv.get(B.ORDEREXPORT_FAULT, "json");
+  ok(h3.ok && fault9 && fault9.at === later.toISOString() && fault9.error === h2.error && !fault9.filed,
+    "the refused hour is also KV orderexport:fault, its time and reason, and the good hour after it leaves that standing for the next digest: " + J(fault9));
+  const fs1 = (await fail(fake(answer("x", 503)))).x, fsk = await skip((e) => delete e.STMT_SITE);
+  const fF = await fs1.kv.get(B.ORDEREXPORT_FAULT, "json"), fK = await fsk.x.kv.get(B.ORDEREXPORT_FAULT, "json");
+  ok(fF && fF.at === NOW2.toISOString() && fF.error === "the Counter answered http 503" && fK && fK.error === "no road to the Counter",
+    "a failed hour of any kind, and a skipped one, is KV orderexport:fault too, in the job's own words: " + J([fF, fK]));
+  /* THE DAY'S FIRST HOUR: read against the newest earlier day's copy; a fall files all the same, and is a fault */
+  const nextDay = new Date(NOW2.getTime() + 86400000);   /* 00:20 on 26 Oct in Kuala Lumpur */
+  const dayOne = async (ord, ev) => {
+    const x = await withSite(sized(ord, ev, nextDay));
+    await x.r2.put("orderexport/2026-10-20.json", "an older copy", { customMetadata: { at: "2026-10-20T15:20:00.000Z", ord: String(ord), ev: String(ev) } });
+    await x.r2.put("orderexport/2026-10-25.json", "the day's earlier copy", { customMetadata: { at: "2026-10-25T15:20:00.000Z", ord: "100", ev: "400" } });
+    await x.r2.put("orderexport/2026-10-25.json.old", "not a day's copy", { customMetadata: { at: "2026-10-25T15:30:00.000Z" } });
+    await x.r2.put("orderexport/2026-10-27.json", "a day ahead", { customMetadata: { at: "2026-10-27T15:20:00.000Z", ord: String(ord), ev: String(ev) } });
+    const s = await runAt(x.env, nextDay);
+    return { s, x, fault: await x.kv.get(B.ORDEREXPORT_FAULT, "json"), day: x.r2.m.get("orderexport/2026-10-25.json"), filed: x.r2.m.get("orderexport/2026-10-26.json") };
+  };
+  const f6 = await dayOne(10, 40), f7 = await dayOne(100, 400);
+  ok(f6.s.ok && f6.s.key === "orderexport/2026-10-26.json" && f6.day === "the day's earlier copy" && /"salt-order-export"/.test(f6.filed || "")
+    && f6.fault && f6.fault.filed === true && f6.fault.at === nextDay.toISOString()
+    && f6.fault.error === "the order book holds 90 fewer orders than the copy of 25 Oct 2026; this hour filed all the same, that copy kept",
+    "the next day's first hour is read against the newest earlier day's copy (not an older one, a later one or a key the job never writes): a fall files all the same, the copy before it stays, and the fall is KV orderexport:fault: "
+    + J({ ok: f6.s.ok || f6.s.error, key: f6.s.key, fault: f6.fault }));
+  ok(f7.s.ok && f7.s.key === "orderexport/2026-10-26.json" && !f7.fault, "a first hour that has not fallen files with no fault: " + J({ ok: f7.s.ok || f7.s.error, fault: f7.fault }));
 }
 const b64len = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).length;
