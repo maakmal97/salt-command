@@ -140,7 +140,10 @@ export async function run({ ok, pageWork }) {
     const { frozenBook: fb } = { frozenBook };
     const { pricingFromBook } = await import("../engine/book-inputs.mjs");
     const MI = await import("../src/maker-inputs.js");
-    const pricing = pricingFromBook(fb(), new Date("2026-11-20T04:00:00Z"));
+    /* 01 Dec 2026, Vendors part 3 (the re-check): salt's grid has ended at 12.5 since 28 Nov 2026 (09b5e8fd), so a cut at 12.5 read on it could never go red; the grid is run
+       on to 25 here, on a copy, so the catalogue's own cut at 12.5 is what keeps 25 off */
+    const pricing = structuredClone(pricingFromBook(fb(), new Date("2026-11-20T04:00:00Z")));
+    const saltGrid = pricing.byProduct.salt.inputs.policy.tierRule.grid; saltGrid.max = 25; saltGrid.only = saltGrid.only.concat([25]);
     const anchors = [{ q: 1, x: 2.2, price: 130, from: "2026-11-12", at: "a" }, { q: 6.25, x: 0.8, price: 40, from: "2026-11-13", at: "b", outside: { side: "under", why: "clearance day" } }];
     const desk = { state: { roster: [], associates: [], MARKET: { salt: { anchors } } }, pricing, ledger: [], version: "v1502" };
     const waiting = [{ at: "2026-11-20T03:00:00.000Z", payload: { mode: "edit", kind: "anchor", product: "salt", q: 1, price: 135 } }, { at: "2026-11-20T03:01:00.000Z", payload: { mode: "edit", party: "ZZ1-AAA", since: "2031-01-01", amount: 40, kind: "refundPaid" } }];
@@ -150,7 +153,7 @@ export async function run({ ok, pageWork }) {
       && Array.isArray(cat.marketSizes) && cat.marketSizes.includes(1) && cat.marketSizes.includes(12.5) && Math.max(...cat.marketSizes) === 12.5
       && cat.marketPoints.length === 2 && cat.marketPoints[0].price === 130 && (cat.marketPoints[1].outside || {}).why === "clearance day"
       && cat.marketWaiting.length === 1 && cat.marketWaiting[0].kind === "anchor" && cat.marketWaiting[0].price === 135 && Array.isArray(cat.editWaiting) && Array.isArray(cat.openRefunds),
-    "the catalogue carries the market (day, move, on, why), the sizes up to 12.5, the points he set with their reasons and only the market edits waiting: " + JSON.stringify([mk, cat.marketSizes, cat.marketWaiting]));
+    "the catalogue carries the market (day, move, on, why), the sizes up to 12.5 (on a grid that runs to 25), the points he set with their reasons and only the market edits waiting: " + JSON.stringify([mk, cat.marketSizes, cat.marketWaiting]));
     const none = MI.makerInputCatalog({ ...desk, state: { roster: [], associates: [] } }, {}, [], []);
     ok(Array.isArray(none.marketPoints) && none.marketPoints.length === 0 && none.marketWaiting.length === 0, "a book with no MARKET document and nothing waiting says none");
   }

@@ -9,7 +9,8 @@
  *   R   the rows are what Part 2's readings read: a mark's units short and quality, a note's day
  *   M   the master: the no-reply follow-up list and the PRICING snapshot are equal on a book with the new rows and without
  *   N   the device's name check (stmt/owner.js): a vault name's word and a place as a phrase are refused, a place's single common word passes, a note waits while the vault is shut, a mark with no words
- *       needs no vault, the check runs on a refund edit's note (Ask E) and again on Approve before it books
+ *       needs no vault, the check runs on a refund edit's note (Ask E) and again on Approve before it books; a refusal names the field (note or reason), every combining mark is folded
+ *       (a name in a script whose vowels are marks), and a word of figures alone is left out of an address part (the re-check of 01 Dec 2026)
  * Invented codes, invented vault names and places in every fixture. */
 import { readFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
@@ -239,7 +240,7 @@ export async function run({ ok, pageWork }) {
   }
 
   /* N: the device's name check, on the owner page in jsdom */
-  const SHUT = "Open the vault to check the words.", NAMED = "A name or place from your vault is in the note.";
+  const SHUT = "Open the vault to check the words.", NAMED = "A name or place from your vault is in the note.", REASON_NAMED = "A name or place from your vault is in the reason.";
   const edits = (p) => p.posts.filter((x) => x.route === "/all/maker/inputs/edit").map((x) => x.body);
   const open = async (extra = {}) => {
     const p = await richOwnerPage({ pageWork, slip: true, probe: true, bare: true, extra: (route, body) => (route === "/all/maker/inputs/edit" ? (body && body.at === AT(22) ? { refuse: "A follow-up day is a real date in YYYY-MM-DD." } : { ok: true, queued: true }) : route === "/all/maker/drafts/decide-many" ? { ok: true, decided: [], refused: [] } : undefined), ...extra });
@@ -262,16 +263,19 @@ export async function run({ ok, pageWork }) {
     const clean = await p.send({ kind: "partyNote", party: "VX9-AAA", note: "Gas at RM 52 a unit from December if we take 30 units.", next: "2031-03-20", at: AT(20) });
     ok(named === NAMED && place === NAMED && clean === "" && edits(p).length === 2 && edits(p)[1].at === AT(20) && !J([named, place]).toLowerCase().includes("person") && !J([named, place]).toLowerCase().includes(where),
       "N2: with the vault open (the real unlock) a vault name's word, case folded, and a place are refused with words that name neither, nothing is sent; a clean note goes with its own moment: " + J([named, place, clean, edits(p).length]));
-    /* the rules, on a vault of our own: a name by any word of three letters or more, a place as a whole phrase */
-    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)'},places:{'VZ9-ZZZ':{addr:'Lot 9, Jalan Kenari Tujuh, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'}},slip:null}");
+    /* the rules, on a vault of our own: a name by any word of three letters or more, a place as a whole phrase. Every word invented (the review of 01 Dec 2026: no real street);
+       VZ7-XXX is an invented name in Tamil script, whose vowel signs and virama are combining marks, and VZ9-ZZZ's address has parts of a word and a figure ("Lot 9", "No. 12") and a postcode */
+    const TAMIL = "\u0bb8\u0bca\u0bb0\u0bcd\u0bb5\u0bbf\u0b95\u0bcd";
+    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)','VZ7-XXX':'" + TAMIL + "'},places:{'VZ9-ZZZ':{addr:'Lot 9, No. 12, Drevin Vemaro Quolth, 99999 Kelvra Dunmo, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'}},slip:null}");
     const v = async (text) => p.words(text);
-    const hits = ["saw bee today", "rang zaphod", "RANG ZAPHOD", "Quill said yes", "xe quill", "the bukit orlen depot", "Lot 9, JALAN kenari tujuh, Friday", "bukit  ORLEN", "rang zoe", "ZOE", "Vormak said", "v\u00f6rmak", "the tembaro depot", "to orlenburg", "Jalan Kenari Tujuh", "at lot 9 today", "near Tanjung Varo"],
-      passes = ["rang xe", "bukit alone", "orlen alone", "jalan only", "jalan kenari", "zurvania", "tujuh", "bukit or orlen", "zap", "a quil", "zo", "vorm"];
+    const hits = ["saw bee today", "rang zaphod", "RANG ZAPHOD", "Quill said yes", "xe quill", "the bukit orlen depot", "Lot 9, DREVIN vemaro quolth, Friday", "bukit  ORLEN", "rang zoe", "ZOE", "Vormak said", "v\u00f6rmak", "the tembaro depot", "to orlenburg", "Drevin Vemaro Quolth", "near Tanjung Varo",
+        "near kelvra dunmo", "the 99999 Kelvra Dunmo store", "rang " + TAMIL + " today"],
+      passes = ["rang xe", "bukit alone", "orlen alone", "drevin only", "drevin vemaro", "zurvania", "quolth", "bukit or orlen", "zap", "a quil", "zo", "vorm", "at lot 9 today", "lot 9 arrived wet", "order no 12 short", "kelvra alone"];
     const hitBad = [], passBad = [];
     for (const x of hits) if ((await v(x)) !== "hit") hitBad.push(x);
     for (const x of passes) if ((await v(x)) !== "ok") passBad.push(x);
-    ok(hitBad.length === 0, "N3: a name is matched on any of its words of three letters or more (case folded, an accent typed or not), a place as a whole phrase in the locality, an address whole or by each comma part of two words or more: " + J(hitBad));
-    ok(passBad.length === 0, "N3: a name's word of two letters, a place's single common word, a part of an address of one word, a part of a part and a part of a word pass: " + J(passBad));
+    ok(hitBad.length === 0, "N3: a name is matched on any of its words of three letters or more (case folded, an accent typed or not, a name in a script whose vowels are marks), a place as a whole phrase in the locality, an address whole or by each comma part of two words or more, a postcode's figures left out of its part: " + J(hitBad));
+    ok(passBad.length === 0, "N3: a name's word of two letters, a place's single common word, a part of an address of one word (\"Lot 9\" and \"No. 12\" are one word once their figures are left out), a part of a part and a part of a word pass: " + J(passBad));
     /* a refund edit's note (Ask E) */
     const refundBody = { kind: "refundPaid", party: "CX1-ZED", since: "2031-01-01", amount: 40, paidOn: "2031-03-03" };
     const nameNote = await p.send({ ...refundBody, note: "Zaphod returned it" }), okNote = await p.send({ ...refundBody, note: "returned in cash", at: AT(21) });
@@ -312,7 +316,8 @@ export async function run({ ok, pageWork }) {
     try {
       await q.w.__owner(vault); await q.stand("Zaphod asked for the clearance");
       const said = t(q.d.getElementById("makerMarket"));
-      ok(anchors(q).length === 1 && said.includes(NAMED) && !/zaphod/i.test(said), "N7: with the vault open a reason holding a vault name is refused on the page with words that name nothing, and only the first send (no reason) left: " + J([anchors(q).length, said.slice(-160)]));
+      /* the review of 01 Dec 2026: the field is called Reason, so the refusal says the reason, never the note */
+      ok(anchors(q).length === 1 && said.includes(REASON_NAMED) && !said.includes(NAMED) && !/zaphod/i.test(said), "N7: with the vault open a reason holding a vault name is refused on the page with words that name nothing and say the reason, and only the first send (no reason) left: " + J([anchors(q).length, said.slice(-160)]));
     } catch (e) { ok(false, "N7 open stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
     q = await openMarket();
     try {
@@ -384,8 +389,13 @@ export async function run({ ok, pageWork }) {
     await p.confirm();
     const many = p.many();
     const gone = (id) => { const c = p.card(id); return c ? (c.querySelector(".aprefused__why") || {}).textContent || "" : ""; };
-    ok(many.length === 1 && J(many[0]) === J({ approve: [D_CLEAN.id], reject: [] }) && /A name or place from your vault is in the note/.test(gone(D_NAMED.id)) && /A name or place from your vault is in the note/.test(gone(D_REFUND.id)) && /A name or place from your vault is in the note/.test(gone(D_MARKET.id)) && gone(D_CLEAN.id) === "",
+    const fixOf = (id) => { const c = p.card(id); return c ? (c.querySelector(".aprefused__fix") || {}).textContent || "" : ""; };
+    ok(many.length === 1 && J(many[0]) === J({ approve: [D_CLEAN.id], reject: [] }) && gone(D_NAMED.id).includes(NAMED) && gone(D_REFUND.id).includes(NAMED) && gone(D_MARKET.id).includes(REASON_NAMED) && gone(D_CLEAN.id) === "",
       "N5: with the vault open Approve reads each note again: a note, a refund edit's note and a market point's reason holding a name are refused on their cards with why and decided by nothing, the clean one goes: " + J([many, gone(D_NAMED.id), gone(D_REFUND.id), gone(D_MARKET.id)]));
-    ok(!/zaphod/i.test(gone(D_NAMED.id) + gone(D_REFUND.id) + gone(D_MARKET.id)), "N5: and the refusal never says what matched");
+    /* the review of 01 Dec 2026: the field is called Reason, so a reason's card says the reason in its why and its fix, never the note */
+    ok(/send the note again/.test(fixOf(D_NAMED.id)) && /give the reason again/.test(fixOf(D_MARKET.id)) && !/note/i.test(gone(D_MARKET.id) + fixOf(D_MARKET.id)),
+      "N5: a note's card says to send the note again, a market point's says the reason in its why and its fix: " + J([fixOf(D_NAMED.id), gone(D_MARKET.id), fixOf(D_MARKET.id)]));
+    /* each card says why (an empty refusal says nothing, which would pass a test for the name alone: the re-check of 01 Dec 2026) and none says what matched */
+    ok([D_NAMED, D_REFUND, D_MARKET].every((d) => gone(d.id).length > 10 && !/zaphod/i.test(gone(d.id) + fixOf(d.id))), "N5: and the refusal never says what matched: " + J([D_NAMED, D_REFUND, D_MARKET].map((d) => gone(d.id))));
   } catch (e) { ok(false, "N5 open stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 }

@@ -247,7 +247,7 @@
   {
     "name": "N2 the check says nothing",
     "file": "stmt/owner.js",
-    "find": "return v==='shut'?NOTE_SHUT_SAID:v==='hit'?NOTE_NAME_SAID:'';",
+    "find": "return a==='hit'?NOTE_NAME_SAID:b==='hit'?REASON_NAME_SAID:a==='shut'||b==='shut'?NOTE_SHUT_SAID:'';",
     "replace": "return '';"
   },
   {
@@ -331,13 +331,13 @@
   {
     "name": "N3 accents not folded",
     "file": "stmt/owner.js",
-    "find": ".normalize('NFKD').replace(/[\\\\u0300-\\\\u036f]/g,'')",
+    "find": ".normalize('NFKD').replace(/\\\\p{M}/gu,'')",
     "replace": ""
   },
   {
     "name": "N3 an address read whole only",
     "file": "stmt/owner.js",
-    "find": "e.addr.split(',').forEach(function(part){ if(noteTokens(part).length>=2&&phrase(part)) hit=true; });",
+    "find": "e.addr.split(',').forEach(function(part){ var t=noteTokens(part).filter(function(w){ return !/^\\\\p{N}+$/u.test(w); }); if(t.length>=2&&flat.indexOf(' '+t.join(' ')+' ')>=0) hit=true; });",
     "replace": ""
   },
   {
@@ -349,19 +349,19 @@
   {
     "name": "N3 an address part of one word is read",
     "file": "stmt/owner.js",
-    "find": "if(noteTokens(part).length>=2&&phrase(part)) hit=true;",
-    "replace": "if(noteTokens(part).length>=1&&phrase(part)) hit=true;"
+    "find": "if(t.length>=2&&flat.indexOf(' '+t.join(' ')+' ')>=0) hit=true;",
+    "replace": "if(t.length>=1&&flat.indexOf(' '+t.join(' ')+' ')>=0) hit=true;"
   },
   {
     "name": "N5 Approve reads no note's words",
     "file": "stmt/owner.js",
-    "find": "if(r&&typeof r.note==='string') out.push(r.note);",
+    "find": "if(r&&typeof r.note==='string') out.push({text:r.note, field:'note'});",
     "replace": ""
   },
   {
     "name": "N5 Approve reads no market reason",
     "file": "stmt/owner.js",
-    "find": "if(r&&r.outside&&typeof r.outside.why==='string') out.push(r.outside.why);",
+    "find": "if(r&&r.outside&&typeof r.outside.why==='string') out.push({text:r.outside.why, field:'reason'});",
     "replace": ""
   },
   {
@@ -373,8 +373,8 @@
   {
     "name": "N7 the check reads no reason",
     "file": "stmt/owner.js",
-    "find": "b=noteVerdict(body&&body.why),",
-    "replace": "b='ok',"
+    "find": "b=noteVerdict(body&&body.why);",
+    "replace": "b='ok';"
   },
   {
     "name": "N2 sendEdit mints a new moment every call",
@@ -386,5 +386,65 @@
     "name": "M1 a pricing reader nets a delivery mark's units short off the units received",
     "find": "function poRecvUnits(p){\n  /* v417: A CANCELLED LOT IS NOT A LOT.",
     "replace": "function poRecvUnits(p){var s=lotShort(p,contacts);return s>0?Math.max(0,poRecvUnits0(p)-s):poRecvUnits0(p);}\nfunction poRecvUnits0(p){\n  /* v417: A CANCELLED LOT IS NOT A LOT."
+  },
+  {
+    "name": "F2 a note also writes a loan",
+    "file": "engine/apply.mjs",
+    "find": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr });",
+    "replace": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr }); book.loans = (book.loans || []).concat([{ date: cr.date, party: cr.party, direction: \"in\", form: \"cash\", valueKg: null, valueRM: 1, status: \"open\", product: null, note: null }]);"
+  },
+  {
+    "name": "F2 a note also moves a state document",
+    "file": "engine/apply.mjs",
+    "find": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr });",
+    "replace": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr }); book.STATED_STOCK = (+book.STATED_STOCK || 0) + 1;"
+  },
+  {
+    "name": "N5 the refusal says what matched",
+    "file": "stmt/owner.js",
+    "find": "g.drafts.forEach(function(d){ apRefused[d.id]=Object.assign({},AP_NAMED[where[i]]||AP_NAMED.note); });",
+    "replace": "g.drafts.forEach(function(d){ apRefused[d.id]=Object.assign({},AP_NAMED[where[i]]||AP_NAMED.note); apRefused[d.id].why+=' '+draftWords(d).map(function(w){ return w.text; }).join(' '); });"
+  },
+  {
+    "name": "N5 a refused reason is called a note on Approve",
+    "file": "stmt/owner.js",
+    "find": "Object.assign({},AP_NAMED[where[i]]||AP_NAMED.note)",
+    "replace": "Object.assign({},AP_NAMED.note)"
+  },
+  {
+    "name": "N5 a reason's fix says send the note again",
+    "file": "stmt/owner.js",
+    "find": "fix:'Reject it, then give the reason again without the name or place.'",
+    "replace": "fix:'Reject it, then send the note again without the name or place.'"
+  },
+  {
+    "name": "N7 a refused reason is called a note",
+    "file": "stmt/owner.js",
+    "find": "b==='hit'?REASON_NAME_SAID:",
+    "replace": "b==='hit'?NOTE_NAME_SAID:"
+  },
+  {
+    "name": "N3 the figures kept in an address part",
+    "file": "stmt/owner.js",
+    "find": ".filter(function(w){ return !/^\\\\p{N}+$/u.test(w); })",
+    "replace": ""
+  },
+  {
+    "name": "N3 only the Latin accents dropped",
+    "file": "stmt/owner.js",
+    "find": ".replace(/\\\\p{M}/gu,'')",
+    "replace": ".replace(/[\\\\u0300-\\\\u036f]/g,'')"
+  },
+  {
+    "name": "F3 a filed mark carries its lot as a rid",
+    "file": "engine/apply.mjs",
+    "find": "book.contacts.push({ ...cr });",
+    "replace": "book.contacts.push(cr.lot ? { ...cr, rid: cr.lot } : { ...cr });"
+  },
+  {
+    "name": "N7 a reason never goes once the vault opens",
+    "file": "stmt/owner.js",
+    "find": "var held=editWords(body); if(held){ mktSaid=''; answer.textContent=held; return; }",
+    "replace": "var held=editWords(body)||(body.why?NOTE_SHUT_SAID:''); if(held){ mktSaid=''; answer.textContent=held; return; }"
   }
 ]

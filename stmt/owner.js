@@ -1748,9 +1748,10 @@ export const OWNER_JS = `
      The refusal never says what matched. With the vault shut a note with words waits ('shut'); a mark with no words needs no vault. noteVerdict is the one check: editWords and sendEdit send through it,
      and Approve's Confirm runs it again over every draft that carries a note. sendEdit(body) posts a note, a mark or a refund edit to the Desk and answers '' once sent, else the words that refused it.
      It mints an at only when the body has none: a caller that pins its own (the refund card keeps its at across taps) has it kept, so a retry of the same request is one request to the Desk and files one row; a caller that
-     does not pin one files a new row on every call. Part 5's Add a note and Part 7's Rate the delivery keep theirs until their send is answered. */
-  var NOTE_NAME_SAID='A name or place from your vault is in the note.', NOTE_SHUT_SAID='Open the vault to check the words.';
-  function noteTokens(text){ return String(text==null?'':text).normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(Boolean); }
+     does not pin one files a new row on every call. Part 5's Add a note and Part 7's Rate the delivery keep theirs until their send is answered.
+     The review of 01 Dec 2026: every combining mark is dropped, in any script, so a name in a script whose vowel signs are marks is read as one word; a refusal names the field it is in, Note or Reason. */
+  var NOTE_NAME_SAID='A name or place from your vault is in the note.', REASON_NAME_SAID='A name or place from your vault is in the reason.', NOTE_SHUT_SAID='Open the vault to check the words.';
+  function noteTokens(text){ return String(text==null?'':text).normalize('NFKD').replace(/\\p{M}/gu,'').toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(Boolean); }
   function noteVerdict(text){
     var words=noteTokens(text);
     if(!words.length) return 'ok';
@@ -1764,18 +1765,20 @@ export const OWNER_JS = `
       noteTokens(name).forEach(function(w){ if(w.length>=3&&have[w]) hit=true; });
       if(where.toLowerCase()!=='to be confirmed'&&phrase(where)) hit=true;
     });
-    /* an address is read whole and by each of its comma parts of two words or more (a street typed alone would leak it); a part of one word is often a common one, and passes */
+    /* an address is read whole and by each of its comma parts of two words or more (a street typed alone would leak it); a part of one word is often a common one, and passes.
+       A word of figures alone (a lot, a house or a postcode number) is left out of a part before its words are counted and matched (the review of 01 Dec 2026): a part "No. 12"
+       or "Lot 9" is then one word and passes, and a part "99999 Kelvra Dunmo" is matched by its place typed alone */
     Object.keys(places).forEach(function(code){
       var e=places[code]; if(!e||typeof e.addr!=='string') return;
       if(phrase(e.addr)) hit=true;
-      e.addr.split(',').forEach(function(part){ if(noteTokens(part).length>=2&&phrase(part)) hit=true; });
+      e.addr.split(',').forEach(function(part){ var t=noteTokens(part).filter(function(w){ return !/^\\p{N}+$/u.test(w); }); if(t.length>=2&&flat.indexOf(' '+t.join(' ')+' ')>=0) hit=true; });
     });
     return hit?'hit':'ok';
   }
   function editWords(body){
-    /* a market point's reason (why) is free text that leaves the same way, so it is read as a note is */
-    var a=noteVerdict(body&&body.note), b=noteVerdict(body&&body.why), v=a==='hit'||b==='hit'?'hit':a==='shut'||b==='shut'?'shut':'ok';
-    return v==='shut'?NOTE_SHUT_SAID:v==='hit'?NOTE_NAME_SAID:'';
+    /* a market point's reason (why) is free text that leaves the same way, so it is read as a note is; the refusal says which field holds the name, the note first */
+    var a=noteVerdict(body&&body.note), b=noteVerdict(body&&body.why);
+    return a==='hit'?NOTE_NAME_SAID:b==='hit'?REASON_NAME_SAID:a==='shut'||b==='shut'?NOTE_SHUT_SAID:'';
   }
   async function sendEdit(body){
     var held=editWords(body); if(held) return held;
@@ -6882,15 +6885,17 @@ export const OWNER_JS = `
   }
   /* 12 Nov 2026 (his Approve review): ticking a card and tapping Confirm is already the second look, so a batch of approvals goes on Confirm. The Sheet asks
      only when a Reject is among them: a rejected row a site order made is written onto that order, and that is asked first. */
+  /* a card refused by the name check says which field holds the name, as the field is called where he typed it (the review of 01 Dec 2026) */
+  var AP_NAMED={note:{why:NOTE_NAME_SAID, fix:'Reject it, then send the note again without the name or place.'}, reason:{why:REASON_NAME_SAID, fix:'Reject it, then give the reason again without the name or place.'}};
   function apConfirm(go,A,R){
     /* 01 Dec 2026 (the Vendors plan, Part 3): THE NAME CHECK AGAIN, on the device that approves, before anything books. A card whose note holds a name or place from the vault is refused with why and goes no
        further (the rest go); with the vault shut a note cannot be read, so nothing is decided and the picks stay until it is open. A card with no words is read by nothing. */
-    var said=A.map(function(g){ var v='ok'; g.drafts.forEach(function(d){ draftWords(d).forEach(function(w){ var x=noteVerdict(w); if(x==='hit'||(x==='shut'&&v!=='hit')) v=x; }); }); return v; });
+    var where=[], said=A.map(function(g,i){ var v='ok'; g.drafts.forEach(function(d){ draftWords(d).forEach(function(w){ var x=noteVerdict(w.text); if(x==='hit'&&v!=='hit') where[i]=w.field; if(x==='hit'||(x==='shut'&&v!=='hit')) v=x; }); }); return v; });
     if(said.indexOf('shut')>=0){ apDone={error:NOTE_SHUT_SAID}; drawMaker(); return Promise.resolve(); }
     var struck=said.filter(function(v){ return v==='hit'; }).length;
     A=A.filter(function(g,i){
       if(said[i]!=='hit') return true;
-      g.drafts.forEach(function(d){ apRefused[d.id]={why:NOTE_NAME_SAID, fix:'Reject it, then send the note again without the name or place.'}; });
+      g.drafts.forEach(function(d){ apRefused[d.id]=Object.assign({},AP_NAMED[where[i]]||AP_NAMED.note); });
       delete apPick[g.lead.id]; return false;
     });
     if(!A.length&&!R.length){ apDone={a:0, r:0, refused:struck}; drawMaker(); return Promise.resolve(); }
@@ -7843,11 +7848,11 @@ export const OWNER_JS = `
     if(c.short!=null){ c.unitsShort=c.short; } delete c.short;
     return c;
   }
-  /* the words a draft carries for the vault to read: a note's, a mark's, a refund edit's (Ask E) and a market point's reason */
+  /* the words a draft carries for the vault to read, each with the field it stands in (note or reason): a note's, a mark's, a refund edit's (Ask E) and a market point's reason */
   function draftWords(d){
     var r=d&&d.collection==='edit'&&d.row, out=[];
-    if(r&&typeof r.note==='string') out.push(r.note);
-    if(r&&r.outside&&typeof r.outside.why==='string') out.push(r.outside.why);   /* a market point's reason stands in the row as outside.why */
+    if(r&&typeof r.note==='string') out.push({text:r.note, field:'note'});
+    if(r&&r.outside&&typeof r.outside.why==='string') out.push({text:r.outside.why, field:'reason'});   /* a market point's reason stands in the row as outside.why */
     return out;
   }
   function entryWord(e){
