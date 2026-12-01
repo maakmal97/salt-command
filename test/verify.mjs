@@ -809,6 +809,27 @@ await (async () => {
   ok(r.status === 200 && r.headers.get("etag") === DESK_TAG && (await r.text()) === "", "HEAD /desk answers 200 and its ETag with no body");
   r = await worker.fetch(inbound("/", { method: "POST", body: "x" }), env);
   ok(r.status === 404 && !(await r.text()).includes("ASSET:"), "a POST to the root is not the desk");
+  /* 01 DEC 2026, S8 OF THE SPEED PLAN: THE FIRST-OPEN 404 NAMES THE STORE'S ANSWER. The body carries the store's status
+     and nothing else, and one warning carries it to the log; a desk the store serves warns nothing. */
+  {
+    const warned = [], was = console.warn;
+    console.warn = (...a) => { warned.push(a.join(" ")); };
+    try {
+      for (const st of [307, 500]) {
+        warned.length = 0;
+        const odd = { ...env, ASSETS: { async fetch() { return new Response(null, { status: st }); } } };
+        r = await worker.fetch(inbound("/desk", { headers: { range: "bytes=0-9" } }), odd);
+        const body = await r.json();
+        ok(r.status === 404 && body.store === st && body.error === "the desk is not built" && body.ok === false,
+          `S8: a store answering ${st} gives the 404 with store ${st}`);
+        ok(JSON.stringify(Object.keys(body).sort()) === '["error","ok","store"]', `S8: and nothing else in the body (${Object.keys(body).join(",")})`);
+        ok(warned.length === 1 && warned[0].includes(String(st)) && warned[0].includes("range"), `S8: and one warning names ${st} and the request's kind (${warned.length})`);
+      }
+      warned.length = 0;
+      r = await worker.fetch(inbound("/desk"), env);
+      ok(r.status === 200 && warned.length === 0, "S8: a desk the store serves warns nothing");
+    } finally { console.warn = was; }
+  }
   /* THE APP IS RETIRED (v387, his instruction). v376 kept it at /app as the escape hatch,
      to be retired when a week had passed without it. Both the route and the file are gone,
      and the file is archived beside the repo rather than deleted. A route serving a surface
@@ -50865,6 +50886,11 @@ await (async () => {
 section("21 Nov 2026: the rid gate: a record of the healthy run of kept tie-outs, which item 3B waits on for seven days");
 await (async () => {
   await (await import("./rid-gate.mjs")).run({ ok });
+})();
+
+section("01 Dec 2026: SALT_PERF, the Desk's own timer around render() and recompute(), read as text by saltPerf()");
+await (async () => {
+  await (await import("./salt-perf.mjs")).run({ ok });
 })();
 
 section("21 Nov 2026: the outbox's forced pass tells only the orders its booked rows name, and the regular pass stays the net");

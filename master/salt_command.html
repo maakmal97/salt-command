@@ -12692,7 +12692,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1579","d":"1 Dec 2026","t":"AN ORDER PART WAY SHOWS HOW FAR, AT A GLANCE","n":["<b>AN ORDER PART WAY DRAWS ITS PACE.</b> On Salt Admin&#39;s Orders and the Counter&#39;s Orders and Home, a row whose goods or money have moved part way shows two short lanes of one length under its line: goods handed over above, money paid below in green, from the first movement until both are complete. A row with nothing moved, or with both complete, is as it was.","<b>THE BILL OPENS ON TWO METERS.</b> Collected (or Delivered) with its units, and Paid with the RM so far of the whole, stand at the head of the Bill in place of its Handed line, on Salt Admin and the Counter; with credit on the order the second reads Settled. The Counter&#39;s card says the day of a part handover, not its count.","<b>AMBIENT 0.7.41, 0.7.45 AND 0.7.46.</b> The pace, the goods and paid meters, and a meter row with no thumb, which also lays Waited in hours under its words at full width; with them come 0.7.41&#39;s layout fixes (a wide settings group stops at 720px, a row&#39;s answer lines up and its pills wrap). Display only: no route, price or figure changed."]}];
+const evolution=[{"v":"v1580","d":"1 Dec 2026","t":"THE DESK TIMES ITSELF, AND ITEM 3B&#39;S CLOCK CAN RUN","n":["<b>THE DESK TIMES ITSELF.</b> SALT_PERF, the Desk&#39;s own timer, keeps how long each render and each recompute took, why each render ran, and the long tasks where the browser reports them, in a ring of the last 50; it draws, stores and sends nothing. <b>Open /desk#perf on the phone</b>: a sheet shows the timings as text, with Copy to send them. On the laptop, saltPerf() in the console reads the same. Nothing else on the Desk changes.","<b>A FIRST-OPEN 404 NAMES ITS CAUSE.</b> When the Desk&#39;s page cannot be served, the answer now carries the store&#39;s own status and the Worker logs what kind of request met it. Nothing reproduced it today in 27 tries; the next one will say why.","<b>ITEM 3B&#39;S CLOCK CAN RUN.</b> The health record that gates item 3B no longer begins again when a day&#39;s new order is read by key before the evening compaction lands its Accept; an Accept older than 36 hours, rejected, pending or landed still counts. Its eight healthy days start from this version.","<b>THE THREE PLANS, IN ORDER.</b> The Desk speed, one-object and Rust plans with their decks, the six-wave sequence, Wave 0&#39;s brief, the baseline of 01 Dec 2026 and the run after the timer, and the two read-only lists for Plans 2 and 3 are filed under docs. No route, price or figure changed."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -24524,6 +24524,72 @@ function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_
    that has gone. A render that is not a tap (a queue post, a name toggle, the look, a data refresh) does all of it at once, as before.
    Where there is no frame to wait for (a window with no requestAnimationFrame) or the page says so (SALT_SYNC_DRAW, the suite's way
    of reading a part the moment it is drawn), the steps run at once. lateFlush runs what is left now. */
+/* 01 DEC 2026, S0 OF THE SPEED PLAN: SALT_PERF, THE DESK'S OWN TIMER. render() and recompute() are wrapped here, never renderNow:
+   performance.now() around each, a render's caller as its reason (five stack frames, cut to the caller's; 0.006 ms a render on the
+   laptop, measured that day, so under the 0.1 ms the plan allows), and the long tasks where the browser reports them (Safari does not),
+   in a ring of the last 50 entries, with a count of renders by reason. A render runs about eleven recomputes, so those are counted in
+   the render's own entry (how many, how long) and only a recompute outside any render takes a place in the ring (Fable's review): the
+   ring holds fifty renders, not four. saltPerf() returns it as plain text. It draws nothing, stores nothing and sends nothing, and a
+   fault in it never stops a render. */
+(function(){
+  const RING=50,P={at:new Date().toISOString(),n:{render:0,recompute:0,long:0},why:{},ring:[]};
+  const put=(e)=>{P.ring.push(e);while(P.ring.length>RING)P.ring.shift();};
+  const whyOf=()=>{const L=Error.stackTraceLimit;try{Error.stackTraceLimit=5;
+    const f=String(new Error().stack||'').split('\n').filter(l=>/:\d+:\d+\)?\s*$/.test(l))[2]||'';
+    return f.trim().replace(/^at /,'').replace(/[^\s(@]*\/([^\/\s)]*:\d+:\d+)/,'$1')||'?';}catch(e){return '?';}finally{Error.stackTraceLimit=L;}};
+  const R=render,C=recompute,now=()=>{try{return performance.now();}catch(e){return 0;}},open=[];
+  render=function(late){
+    const t=now(),why=whyOf(),tally={n:0,ms:0};open.push(tally);
+    try{return R.apply(this,arguments);}
+    finally{open.pop();try{P.n.render++;P.why[why]=(P.why[why]||0)+1;
+      put({k:'render',t:Math.round(t),ms:+(now()-t).toFixed(1),rc:tally.n,rcMs:+tally.ms.toFixed(1),why:why+(late===true?', a tap':'')});}catch(e){}}};
+  recompute=function(){
+    const t=now();
+    try{return C.apply(this,arguments);}
+    finally{try{P.n.recompute++;const ms=+(now()-t).toFixed(1),inR=open[open.length-1];
+      if(inR){inR.n++;inR.ms+=ms;}else put({k:'recompute',t:Math.round(t),ms});}catch(e){}}};
+  try{if(window.PerformanceObserver&&(PerformanceObserver.supportedEntryTypes||[]).indexOf('longtask')>=0)
+    new PerformanceObserver(l=>l.getEntries().forEach(e=>{P.n.long++;put({k:'long',t:Math.round(e.startTime),ms:Math.round(e.duration)});})).observe({type:'longtask',buffered:true});}catch(e){}
+  window.SALT_PERF=P;
+  window.saltPerf=function(){
+    return ['SALT_PERF, build '+(window.SALT_BUILD_ID||'unbuilt')+', since '+P.at+': '+P.n.render+' renders, '+P.n.recompute+' recomputes, '+P.n.long+' long tasks',
+      'renders by reason: '+(Object.keys(P.why).sort((a,b)=>P.why[b]-P.why[a]).map(w=>P.why[w]+' '+w).join('; ')||'none'),
+      'the last '+P.ring.length+', at ms after the open, kind, ms:']
+      .concat(P.ring.map(e=>String(e.t).padStart(8)+'  '+e.k.padEnd(9)+String(e.ms).padStart(8)
+        +(e.k==='render'?'  ('+e.rc+' recomputes, '+e.rcMs+' ms)':'')+(e.why?'  '+e.why:''))).join('\n');};
+  /* his answer of 01 Dec 2026 (the speed plan's Ask 1): /desk#perf shows the same text in the system's sheet, to copy and send
+     from the phone. Copy reads the ring again first, so what leaves is current. Close, Escape or the scrim shut it and put back the
+     address of the place showing; Tab stays inside it while it is open, as the system's other sheets do. */
+  function perfSheet(){
+    if(document.getElementById('perfSheet'))return;
+    const back=document.activeElement,pb=document.createElement('div'),ps=document.createElement('div');
+    pb.className='salt-sheet-scrim';ps.id='perfSheet';ps.className='salt-sheet';ps.tabIndex=-1;
+    ps.setAttribute('role','dialog');ps.setAttribute('aria-modal','true');ps.setAttribute('aria-labelledby','perfTitle');
+    ps.innerHTML='<div class="salt-sheet__grab"></div><div class="salt-sheet__head"><div class="salt-sheet__title" id="perfTitle">Timings</div>'
+      +'<button type="button" class="salt-ghost salt-sheet__close" data-perf="close">Close</button></div>'
+      +'<div class="salt-sheet__body"><textarea class="salt-field__input salt-field__input--mono" rows="14" readonly aria-labelledby="perfTitle"></textarea></div>'
+      +'<div class="salt-sheet__foot"><button type="button" class="salt-ghost" data-perf="copy">Copy</button></div>';
+    const ta=ps.querySelector('textarea');ta.value=window.saltPerf();
+    const key=(e)=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();shut();return;}
+      if(e.key!=='Tab')return;
+      const f=[].slice.call(ps.querySelectorAll('button,textarea')),i=f.indexOf(document.activeElement),L=f.length-1;
+      if(e.shiftKey?i<=0:i===L){e.preventDefault();f[e.shiftKey?L:0].focus();}};
+    const shut=()=>{document.removeEventListener('keydown',key,true);pb.remove();ps.remove();
+      try{if(location.hash==='#perf')history.replaceState(null,'',location.pathname+location.search+(typeof curAddr==='string'&&curAddr?'#'+curAddr:''));}catch(e){}
+      try{if(back&&back.focus)back.focus();}catch(e){}};
+    pb.addEventListener('click',shut);
+    ps.addEventListener('click',(e)=>{const b=e.target.closest('[data-perf]');if(!b)return;
+      if(b.getAttribute('data-perf')==='close')return shut();
+      ta.value=window.saltPerf();ta.select();
+      const done=()=>{b.textContent='Copied';},old=()=>{try{if(document.execCommand('copy'))done();}catch(x){}};
+      try{navigator.clipboard.writeText(ta.value).then(done,old);}catch(x){old();}});
+    document.addEventListener('keydown',key,true);
+    document.body.appendChild(pb);document.body.appendChild(ps);ps.focus();
+  }
+  const perfAddr=()=>{if(location.hash==='#perf')setTimeout(perfSheet,0);};
+  window.addEventListener('hashchange',perfAddr);
+  perfAddr();
+})();
 let LATE_GEN=0,LATE=null;
 function lateOn(){try{return typeof window.requestAnimationFrame==='function'&&!window.SALT_SYNC_DRAW;}catch(e){return false;}}
 function lateRun(gen,steps){

@@ -1190,8 +1190,12 @@ Additive: the key stays the road for an order with no rid, and nothing is remove
 - **The fallback is counted** for accepted live orders whose row is on the book, test accounts left out: the tie-out's `ridFallback` (count and
   the first 20 orders, kept with the check at KV `orders:tieout`), the return leg's `ridFallback` in its result. Version B waits for it to be nought.
 - **The gate record** (21 Nov 2026, the rid-gate version): that count is one pass's snapshot and includes what the pass is about to stamp, so KV `orders:ridgate`
-  (`RIDGATE_KEY`) keeps the run. Each kept tie-out that is ok writes `{v, at, since, count, repeat, stale, clean, last, why?}`: `last` the full fallback ids (at most 500),
-  `repeat` those also in the prior `last` (a pass did not heal them), `stale` the `staleRid` length. A pass is healthy when it is clean with no repeat and no stale:
+  (`RIDGATE_KEY`) keeps the run. Each kept tie-out that is ok writes `{v, at, since, count, repeat, stale, clean, last, landing, bound?, why?}`: `last` the full fallback ids (at most 500),
+  `repeat` those also in the prior `last` (a pass did not heal them), `stale` the `staleRid` length. **Since 01 Dec 2026 (Wave 0, item 3B's cause two)** an order in
+  both lists whose Accept is approved, tapped under 36 hours ago (`RIDGATE_YOUNG_MS`) and not landed in the book the pass before read (`bound`, that book's `at`) is no
+  repeat: that pass could not stamp it. `landing` counts them; at most 20 Accepts are read a pass (`RIDGATE_FATES`, one D1 read by key each, through `ackFate`), the rest
+  count as repeats, as do a rejected, pending, older or unreadable Accept. With no `bound` kept (a pass that read the D1 mirror) the Accept is read through this pass's
+  book. A pass is healthy when it is clean with no repeat and no stale:
   `since` then stays, else it moves to `at` and `why` says which (one console line, `orders rid gate reset`). A tie-out that could not read the site or the book writes
   nothing, and a record not refreshed for 6.5 hours is stale. A failed read or write of the record never breaks the check or its stamps. **Version 3B is due when
   `ridGateDue(rec, now)` (`src/orders.js`) says so: `at` under 6.5 hours old and `at - since` 7 days or more**; the run on 30 Nov 2026 reads the record and mirrors that helper.

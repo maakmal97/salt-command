@@ -11,6 +11,14 @@
  * saved app opens), and every tap between places, each tap timed from the trusted input to the next painted
  * frame (Event Timing) and, where no control is on screen, from the call to the next frame.
  * The Desk's freshness is measured too: /rev starts answering a new id and the clock runs until the new page draws.
+ * Every place is tapped twice, in two rounds over the rail (01 Dec 2026, S0 of the speed plan): a tap's own fields are
+ * the first visit, as on 19 Oct, and `repeat` holds the second, so a place that rebuilds unchanged shows. Then one more
+ * cold open per profile runs under Chromium's sampling profiler (CDP Profiler, 0.5 ms), with each tap of both rounds
+ * profiled too: `cpu` keeps the top 40 functions by inclusive time, [name file:line, inclusive ms, self ms], counted
+ * once per stack, so recursion does not count twice. The profiled open is apart, so the timings carry no profiler cost.
+ *
+ *   node tools/perf-baseline.mjs --merge <out.json> <results.json>...   files several runs and their medians as one
+ *        baseline (docs/perf/), the opens and each place's first and repeat tap medianed; the profiles stay per run.
  *
  * LAB FIGURES, NOT FIELD ONES. Throttling scales this PC's CPU; a real phone's is its own. Nothing here signs in to
  * a live site or touches KV: the live round trips are read by curl in the report's own step. Roster codes only.
@@ -34,6 +42,38 @@ const ONLY = String(opt("only", "desk,counter,qr")).split(",");
 const QR = resolve(opt("qr", process.env.QR_REPO || resolve(REPO, "..", "qr-command")));
 const PW_ROOT = process.env.SALT_PW || "C:/Users/maakm/Claude/Code/salt-ds/.ds-sync/node_modules";
 const die = (m) => { console.error("perf-baseline: " + m); process.exit(2); };
+const med = (a) => { const s = a.filter((x) => x != null).sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
+const medObj = (list) => { const o = {}; for (const k of Object.keys(list[0])) o[k] = typeof list[0][k] === "number" ? med(list.map((x) => x[k])) : list[0][k]; return o; };
+/* One line per [name, ms, ms] triple, so a profile reads as a table and the file stays short. */
+const dump = (o) => JSON.stringify(o, null, 1).replace(/\[\n\s*("(?:[^"\\\n]|\\.)*"),\n\s*(-?[\d.]+),\n\s*(-?[\d.]+)\n\s*\]/g, "[$1, $2, $3]");
+const worstOf = (list, k) => { const v = (t) => (k ? (t[k] ? t[k].inp : -1) : t.inp); return list.reduce((a, t) => (v(t) > v(a) ? t : a), list[0] || {}); };
+
+if (args[0] === "--merge") {
+  const [, out, ...ins] = args;
+  if (!out || !ins.length) die("--merge <out.json> <results.json>...");
+  const runs = ins.map((f) => JSON.parse(readFileSync(resolve(f), "utf8")));
+  const bare = (t) => { const o = Object.assign({}, t); delete o.repeat; delete o.place; return o; };
+  const median = { surfaces: {} };
+  for (const name of Object.keys(runs[0].surfaces)) {
+    const M = (median.surfaces[name] = { payload: runs[0].surfaces[name].payload, profiles: {} });
+    for (const pk of Object.keys(runs[0].surfaces[name].profiles)) {
+      const rows = runs.map((r) => r.surfaces[name] && r.surfaces[name].profiles[pk]).filter(Boolean);
+      const places = rows[0].taps.map((t) => t.place);
+      M.profiles[pk] = { cold: medObj(rows.map((r) => r.cold)), warm: medObj(rows.map((r) => r.warm)),
+        taps: places.map((pl) => {
+          const ts = rows.map((r) => r.taps.find((t) => t.place === pl)).filter(Boolean), rp = ts.map((t) => t.repeat).filter(Boolean);
+          return Object.assign({ place: pl }, medObj(ts.map(bare)), rp.length ? { repeat: medObj(rp) } : {});
+        }) };
+      const m = M.profiles[pk], c = m.cold, f = worstOf(m.taps), r = worstOf(m.taps, "repeat");
+      console.log(`${name.padEnd(8)}${pk.padEnd(7)} median of ${rows.length}: cold ready ${c.ready} tbt ${c.tbt} longest ${c.longest} | warm ready ${m.warm.ready} | worst first tap ${f.inp} (${f.place}) | worst repeat ${r.repeat ? r.repeat.inp : "-"} (${r.place})`);
+    }
+  }
+  const outFile = resolve(out); mkdirSync(dirname(outFile), { recursive: true });
+  writeFileSync(outFile, dump({ label: runs.map((r) => r.label).join(" "), at: new Date().toISOString(),
+    commits: [...new Set(runs.map((r) => r.commit))], runs: runs.length, median, each: runs }) + "\n");
+  console.log("wrote " + outFile);
+  process.exit(0);
+}
 let chromium; try { chromium = createRequire(join(PW_ROOT, "x.js"))("playwright").chromium; } catch { die("no playwright under " + PW_ROOT); }
 
 const ALL_PROFILES = {
@@ -169,6 +209,33 @@ async function cdpThrottle(page, prof) {
   return c;
 }
 
+/* ---------- the processor profile ---------- */
+async function profStart(cdp) { await cdp.send("Profiler.start"); }
+async function profStop(cdp) { const { profile } = await cdp.send("Profiler.stop"); return summarise(profile); }
+/* Top n functions by inclusive time. A sample's time is the gap to the next sample; each function on its stack is
+   counted once however often it recurs. Names carry the file and line (the Desk's are public/desk.html's lines). */
+function summarise(p, n = 40) {
+  const parent = new Map(), keyOf = new Map();
+  const file = (u) => { if (!u) return ""; try { const path = new URL(u).pathname; return path === "/" || path === "/desk" ? "desk.html" : path.split("/").pop(); } catch { return u.split("/").pop(); } };
+  for (const nd of p.nodes) {
+    for (const c of nd.children || []) parent.set(c, nd.id);
+    const f = nd.callFrame, fl = file(f.url);
+    keyOf.set(nd.id, (f.functionName || "(anonymous)") + (fl ? " " + fl + ":" + (f.lineNumber + 1) : ""));
+  }
+  const incl = new Map(), self = new Map(), s = p.samples || [], dt = p.timeDeltas || [];
+  for (let i = 0; i < s.length; i++) {
+    const d = (i + 1 < dt.length ? dt[i + 1] : 0) / 1000, k0 = keyOf.get(s[i]);
+    self.set(k0, (self.get(k0) || 0) + d);
+    const seen = new Set();
+    for (let id = s[i]; id != null; id = parent.get(id)) { const k = keyOf.get(id); if (!seen.has(k)) { seen.add(k); incl.set(k, (incl.get(k) || 0) + d); } }
+  }
+  const total = [...self.values()].reduce((a, b) => a + b, 0);
+  /* "(program)" is the browser's own work (style, layout, paint) between scripts: kept, as the main thread spends it. */
+  const top = [...incl].filter(([k]) => !/^\((root|idle)\)$/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, n)
+    .map(([k, v]) => [k, Math.round(v), Math.round(self.get(k) || 0)]);
+  return { ms: Math.round((p.endTime - p.startTime) / 1000), busy: Math.round(total - (self.get("(idle)") || 0)), top };
+}
+
 async function metrics(page, t0ready) {
   return page.evaluate((ready) => {
     const P = window.__perf, n = performance.getEntriesByType("navigation")[0] || {};
@@ -199,12 +266,24 @@ async function signIn(page, S) {
   return Math.round((await page.evaluate(() => performance.now())) - t);
 }
 
-async function taps(page, S) {
+/* Two rounds over every place: round one's figures are the tap's own fields, round two's its `repeat`. With a CDP
+   session each tap is profiled too (`cpu`), and its timing, slowed by the profiler, is not the one to quote. */
+async function taps(page, S, cdp) {
   const out = [];
   const list = await page.evaluate(S.places);
-  for (const pl of list) {
+  for (const round of [1, 2]) for (const pl of list) {
+    const r = await tapOnce(page, S, pl, cdp);
+    if (!r) continue;
+    if (round === 1) out.push(Object.assign({ place: pl.k }, r));
+    else { const t = out.find((x) => x.place === pl.k); if (t) t.repeat = r; }
+  }
+  return out;
+}
+
+async function tapOnce(page, S, pl, cdp) {
     let r = null;
     const visible = pl.sel ? await page.evaluate((sel) => { const e = [...document.querySelectorAll(sel)].find((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(x).visibility !== "hidden"; }); return !!e; }, pl.sel) : false;
+    if (cdp && (visible || (pl.call && S.go))) await profStart(cdp);
     if (visible) {
       const mark = await page.evaluate(() => performance.now());
       await page.locator(pl.sel).filter({ visible: true }).first().click({ timeout: 10000 }).catch(() => {});
@@ -227,12 +306,11 @@ async function taps(page, S) {
       }, [S.go.toString(), pl.call]);
       await page.waitForTimeout(300);
     }
-    if (r) out.push(Object.assign({ place: pl.k }, r));
-  }
-  return out;
+    if (cdp && r) r.cpu = await profStop(cdp);
+    return r;
 }
 
-async function openOnce(browser, S, [pk, prof], warm) {
+async function openOnce(browser, S, [pk, prof], warm, profiled) {
   if (process.env.PERF_TRACE) console.log("  open " + S.name + " " + pk + (warm ? " warm" : " cold"));
   const ctx = await browser.newContext({ viewport: { width: prof.w, height: prof.h }, deviceScaleFactor: prof.mobile ? 3 : prof.touch ? 2 : 1,
     hasTouch: prof.touch, isMobile: prof.mobile, userAgent: prof.mobile ? IPHONE : undefined, serviceWorkers: "allow" });
@@ -247,19 +325,18 @@ async function openOnce(browser, S, [pk, prof], warm) {
     await page.evaluate(() => Promise.race([new Promise((r) => setTimeout(r, 5000)),
       navigator.serviceWorker ? navigator.serviceWorker.ready.then(() => new Promise((r) => setTimeout(r, 500))) : null].filter(Boolean))).catch(() => {});
   }
-  await cdpThrottle(page, prof);
+  const cdp = await cdpThrottle(page, prof);
+  if (profiled) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 500 }); await profStart(cdp); }
   await page.goto(S.url, { waitUntil: "load", timeout: 180000 });
   const sw = await page.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller));
   if (process.env.PERF_TRACE) console.log("  loaded");
   const signinMs = await signIn(page, S);
   const readyAt = await waitReady(page, S);
   await page.waitForTimeout(1500);
+  const cpu = profiled ? await profStop(cdp) : null;
   const m = await metrics(page, readyAt);
-  return { ctx, page, m: Object.assign(m, { signinMs, sw, errors: errors.length }) };
+  return { ctx, page, cdp, cpu, m: Object.assign(m, { signinMs, sw, errors: errors.length }) };
 }
-
-const med = (a) => { const s = a.filter((x) => x != null).sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
-const medObj = (list) => { const o = {}; for (const k of Object.keys(list[0])) o[k] = typeof list[0][k] === "number" ? med(list.map((x) => x[k])) : list[0][k]; return o; };
 
 async function deskFreshness(browser, S, prof) {
   const { ctx, page } = await openOnce(browser, S, prof, false);
@@ -293,11 +370,16 @@ try {
       }
       const row = R.profiles[P[0]] = { cold: medObj(cold), warm: medObj(warm), taps: tapList };
       if (name === "desk") row.freshness = await deskFreshness(browser, S, P);
-      const c = row.cold, w = row.warm, worst = tapList.reduce((a, t) => (t.inp > a.inp ? t : a), { inp: 0 });
-      console.log(`${name.padEnd(8)}${P[0].padEnd(7)} cold fcp ${c.fcp} lcp ${c.lcp} ready ${c.ready} tbt ${c.tbt} ${c.signinMs != null ? "signin " + c.signinMs + " " : ""}| warm ready ${w.ready} sw ${w.sw} | taps ${tapList.length}, median ${med(tapList.map((t) => t.inp))} ms, worst ${worst.inp} ms (${worst.place || "-"})${row.freshness ? " | rev seen " + row.freshness.reloadAfterMs + " drawn " + row.freshness.drawnAfterMs : ""} | width ${c.scrollW}/${c.viewW} | errors ${c.errors}`);
+      /* the profiled pass, apart from the timed ones: one cold open and both rounds of taps under the profiler */
+      const pp = await openOnce(browser, S, P, false, true);
+      const ptaps = await taps(pp.page, S, pp.cdp);
+      await pp.ctx.close();
+      row.cpu = { open: pp.cpu, taps: ptaps.map((t) => ({ place: t.place, first: t.cpu || null, repeat: (t.repeat && t.repeat.cpu) || null })) };
+      const c = row.cold, w = row.warm, worst = worstOf(tapList), again = worstOf(tapList, "repeat");
+      console.log(`${name.padEnd(8)}${P[0].padEnd(7)} cold fcp ${c.fcp} lcp ${c.lcp} ready ${c.ready} tbt ${c.tbt} ${c.signinMs != null ? "signin " + c.signinMs + " " : ""}| warm ready ${w.ready} sw ${w.sw} | taps ${tapList.length}, median ${med(tapList.map((t) => t.inp))} ms, worst ${worst.inp} ms (${worst.place || "-"}), worst repeat ${again.repeat ? again.repeat.inp : "-"} ms (${again.place || "-"})${row.freshness ? " | rev seen " + row.freshness.reloadAfterMs + " drawn " + row.freshness.drawnAfterMs : ""} | open profile busy ${pp.cpu.busy} ms | width ${c.scrollW}/${c.viewW} | errors ${c.errors}`);
     }
     S.srv.close();
   }
 } finally { await browser.close(); }
-writeFileSync(join(OUT, "results.json"), JSON.stringify(results, null, 1));
+writeFileSync(join(OUT, "results.json"), dump(results));
 console.log("wrote " + join(OUT, "results.json"));

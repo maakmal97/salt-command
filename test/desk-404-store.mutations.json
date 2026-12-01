@@ -1,0 +1,32 @@
+[
+ {
+  "name": "the 404 body leaves out the store's status",
+  "file": "src/worker.js",
+  "find": "return json({ ok: false, error: \"the desk is not built\", store }, 404);",
+  "replace": "return json({ ok: false, error: \"the desk is not built\" }, 404);"
+ },
+ {
+  "name": "the 404 body carries more than the status",
+  "file": "src/worker.js",
+  "find": "error: \"the desk is not built\", store }, 404);",
+  "replace": "error: \"the desk is not built\", store, at: Date.now() }, 404);"
+ },
+ {
+  "name": "no warning is logged",
+  "file": "src/worker.js",
+  "find": "console.warn(`desk: the store answered ${store}",
+  "replace": "String(`desk: the store answered ${store}"
+ },
+ {
+  "name": "the warning leaves out the request's kind",
+  "file": "src/worker.js",
+  "find": "request.headers.has(\"range\") ? \" range\" : \"\"",
+  "replace": "request.headers.has(\"range\") ? \"\" : \"\""
+ },
+ {
+  "name": "every desk answer warns",
+  "file": "src/worker.js",
+  "find": "      if (res && (res.ok || res.status === 304)) return res;\n      /* 01 Dec 2026, S8",
+  "replace": "      if (res && (res.ok || res.status === 304)) { console.warn(\"desk: served\"); return res; }\n      /* 01 Dec 2026, S8"
+ }
+]
