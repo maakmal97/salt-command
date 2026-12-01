@@ -45,7 +45,6 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 @media (min-width: 960px) { .panenone { display: block; } #nopen:not([hidden]) ~ .panenone { display: none; } }
 @media (max-width: 959px) { #nrecord:not(:has(> #nopen:not([hidden]))) { display: none; } }
 .npane__title { overflow-wrap: anywhere; }
-/* Stock by book: the table's meter stays a hand's width */
 /* Approve: the head of the list, the cards, the save bar over them */
 .aphead { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); }
 .aphead__n { margin: 0; }
@@ -216,7 +215,7 @@ fieldset.amb-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .apct__table .apct__at { font-weight: 600; }
 .apct__step .amb-input { text-align: center; font-variant-numeric: normal; }
 /* the associates' table: an associate who is away steps back */
-.atable tr.off { opacity: .6; }
+.atable tr.off > th, .atable tr.off > td { color: var(--amb-ink-2); }
 /* the links' and the associates' lists stand in their place's stack, the way the accounts' do */
 #glist, #jlist, #clist { display: contents; }
 

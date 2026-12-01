@@ -2295,13 +2295,13 @@ begins Open, Pending is Pending), owed is `txOwed` less `txPaid` (nothing on a c
 the order is date then order id, newest first, a row with no date last. The page draws what it is given: a book as its mark, a customer as its code. It reads the folded book only: a site order the
 Counter holds but the fold has not yet put on the book is under Placed, not here.
 
-**The associates' report card** (Customers > Associates, `assocTable`, since 01 Dec 2026; a table each book and a heading each before) is ONE table for every book, one head of six (Associate, Bought, Sold,
-Brought in, Share, Reward in units) and a `tbody` a book opened by its group row ("Salt · 2 associates", with " · no reward on this book" where no row has a reward). The code is an `amb-ref` button and
+**The associates' report card** (Customers > Associates, `assocTable`, since 01 Dec 2026; a table each book and a heading each before) is ONE table for every book, `amb-table--even` so that opening a folded book moves no column (fixed columns, measured 0px against 21 to 27px without), one head of six (Associate, Bought, Sold,
+Brought in, Share, Reward in units) and a `tbody` a book opened by its group row ("Salt · 2 associates", with " · no reward on this book" where no row has a reward, and the name alone for a book with nobody). The code is an `amb-ref` button and
 the row's heading, the stars and Founder or Away under it; the counts stand under their money (onward sales under Sold, people under Brought in); Share is the one figure a brief line trails; the reward is
 Ambient's meter with "N left · P%". An empty book keeps its group row and says "Nobody on this book yet." (`tr.amb-table__none`). **A book with rows and no reward starts folded** (his word of 01 Dec 2026): its
 group row is one `button.amb-table__toggle` (`data-act="assoc.fold"`, `aria-controls` the book's `tbody` `#assoc-<book>`, `aria-expanded` false), its rows kept in the page and hidden by Ambient's CSS while
-folded; Ambient's own listener (ambient.js, 0.7.47) turns it and the page's listener, in a timer after the tap, turns it only where nothing did and records the books left open, which stay open across a
-redraw. A book with a reward or with nobody has no toggle. `test/admin-assoc-table.mjs` holds the rules.
+folded; Ambient's own listener (ambient.js, 0.7.47) turns it, and the page's listener, whichever order they run in, takes the state from the books left open (`ASSOC_OPEN`) at once and sets `aria-expanded`
+to it in a timer after the tap, so two turns never leave it shut; the books left open stay open across a redraw. A book with a reward or with nobody has no toggle. `test/admin-assoc-table.mjs` holds the rules.
 
 **Tables that share their heads share their columns** (his word of 01 Dec 2026, Ambient-wide): they are one table where they follow each other (the Ledger check, the associates) and each takes
 `amb-table--even` where something else stands between them (Approve's Now and After on each card, the Counter's reward lines of each book). The suite draws no layout engine, so `test/tables-even.mjs`

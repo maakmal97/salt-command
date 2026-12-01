@@ -1,9 +1,9 @@
 /* test/admin-assoc-table.mjs: THE ASSOCIATES AS ONE REGISTER (01 Dec 2026; his canvas comment on purposeful design, and his word that a book with no reward starts folded;
  * docs/handoff-tables-purpose.md, Fable's plan B). Tables that share their heads are one table: every book's associates stand in ONE table, one head, a <tbody> a book
  * opened by its group row, six columns, and where there is no room a line is brief. Each check is red under its own mutation (test/admin-assoc-table.mutations.json):
- *   1  one table, one head of six, in a room, whatever the books; the figures right
+ *   1  one table, one head of six, in a room, even (fixed columns, so opening a folded book moves none), whatever the books; the figures right
  *   2  a <tbody> a book, in the order sent, opened by a group row of the book's name, how many and, where no row has a reward, that there is none
- *   3  a book nobody is on says so in one line of its own and draws no associate
+ *   3  a book nobody is on is its name alone in its group row, says so in one line of its own and draws no associate
  *   4  an associate is a row: the code that opens the account its title with the stars and Founder or Away under it, the counts under their money, the share the one
  *      figure trailing, the reward a bar with what is left and the way to the next, and no rank
  *   5  a book with rows and no reward starts folded: its group row is one button with the toggle's attributes, naming the tbody it folds, its rows still drawn
@@ -32,13 +32,13 @@ export async function run({ ok, pageWork }) {
     const tables = [...d.querySelectorAll("#clist table")], tb = tables[0];
     /* 1 */
     const heads = tb ? [...tb.querySelectorAll("thead th")].map((h) => [t(h), h.classList.contains("is-num")]) : [];
-    ok(tables.length === 1 && tb.matches(".amb-room > table.amb-table.amb-table--stack.amb-table--brief.atable") && tb.querySelectorAll("thead").length === 1
+    ok(tables.length === 1 && tb.matches(".amb-room > table.amb-table.amb-table--stack.amb-table--brief.amb-table--even.atable") && tb.querySelectorAll("thead").length === 1
       && J(heads) === J([["Associate", false], ["Bought", true], ["Sold", true], ["Brought in", true], ["Share", true], ["Reward, units", false]]),
-    "every book's associates are one table in a room, one head of six, the money and the share right: " + J([tables.length, heads]));
+    "every book's associates are one table in a room, even, one head of six, the money and the share right: " + J([tables.length, heads]));
     /* 2 */
     const bodies = tb ? [...tb.tBodies] : [], B = (i) => bodies[i] || d.createElement("tbody"), grp = bodies.map((b) => b.querySelector("tr.amb-table__group > th[scope=rowgroup]"));
     ok(bodies.length === 4 && J(bodies.map((b) => b.getAttribute("data-book"))) === J(["salt", "oil", "candy", "rice"]) && grp.every((g, i) => !!g && g.getAttribute("colspan") === "6" && g.parentElement === bodies[i].rows[0])
-      && J(grp.map(t)) === J(["Salt · 2 associates", "Oil · 1 associate · no reward on this book", "Candy · 0 associates", "Rice · 2 associates · no reward on this book"]),
+      && J(grp.map(t)) === J(["Salt · 2 associates", "Oil · 1 associate · no reward on this book", "Candy", "Rice · 2 associates · no reward on this book"]),
     "a tbody a book in the order sent, opened by a group row of its name, how many and, where no row has a reward, that there is none: " + J(grp.map(t)));
     /* 3 */
     const candy = bodies[2], none = candy && candy.querySelector("tr.amb-table__none > td");
@@ -92,7 +92,7 @@ export async function run({ ok, pageWork }) {
     ok(last.length === 1 && last[0] !== again[0] && !!tg4 && exp(tg4) === "false", "a book shut again stays shut when the part is drawn anew: " + exp(tg4));
     /* 8 */
     const salt = (last[0] || d.body).querySelector('tbody[data-book="salt"] th[scope=rowgroup]'), emptyOne = (last[0] || d.body).querySelector('tbody[data-book="candy"] th[scope=rowgroup]');
-    ok(!!salt && !!emptyOne && !salt.querySelector("button") && !emptyOne.querySelector("button") && !salt.closest("tbody").id && !emptyOne.closest("tbody").id && t(salt) === "Salt · 2 associates" && t(emptyOne) === "Candy · 0 associates",
+    ok(!!salt && !!emptyOne && !salt.querySelector("button") && !emptyOne.querySelector("button") && !salt.closest("tbody").id && !emptyOne.closest("tbody").id && t(salt) === "Salt · 2 associates" && t(emptyOne) === "Candy",
       "a book with a reward and a book with nobody have no toggle, their group row plain words: " + J([t(salt), t(emptyOne)]));
   } finally { p.w.close(); }
 }

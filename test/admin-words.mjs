@@ -388,8 +388,8 @@ export async function run({ ok, pageWork }) {
     /* 01 Dec 2026 (purposeful tables, Fable's plan B): the report card's book is its group row, the book's name in plain words and how many associates, as a heading is; the typed Product tag
        is for a book named on another record, so no chip and no drawn mark stand in the row */
     const heads = [...d.querySelectorAll("#clist tbody > tr.amb-table__group > th")].map((h) => [h.textContent, h.querySelector("svg.psym") ? "mark" : "", h.querySelector(".amb-chip") ? "chip" : ""]);
-    ok(heads.length === 2 && heads.every((h) => /^(Salt|Oil) · 0 associates$/.test(h[0]) && h[1] === "" && h[2] === "") && new Set(heads.map((h) => h[0])).size === 2,
-    "the report card's book headings are the book's name in plain words and how many, no chip and no drawn mark: " + JSON.stringify(heads));
+    ok(heads.length === 2 && heads.every((h) => /^(Salt|Oil)$/.test(h[0]) && h[1] === "" && h[2] === "") && new Set(heads.map((h) => h[0])).size === 2,
+    "the report card's book headings are the book's name in plain words (a book with nobody is its name alone), no chip and no drawn mark: " + JSON.stringify(heads));
     /* 22 Oct 2026: on Needs you a book is its typed Product tag, the name in its hue with its dot, and no drawn mark */
     byAct(d, "nav.needs").click(); await work.quiet();
     /* 16 Nov 2026, the move to Ambient (place F): on Needs you a book is Ambient's kind chip, the name in ink with its hue on the dot, and no drawn mark */

@@ -14,8 +14,14 @@
  {
   "name": "the lines are not brief",
   "file": "stmt/owner.js",
-  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief atable')",
-  "replace": "var table=el('table','amb-table amb-table--stack atable')"
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief amb-table--even atable')",
+  "replace": "var table=el('table','amb-table amb-table--stack amb-table--even atable')"
+ },
+ {
+  "name": "the register is not even",
+  "file": "stmt/owner.js",
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief amb-table--even atable')",
+  "replace": "var table=el('table','amb-table amb-table--stack amb-table--brief atable')"
  },
  {
   "name": "a table a book",
@@ -38,14 +44,20 @@
  {
   "name": "how many is not said",
   "file": "stmt/owner.js",
-  "find": "nBookName(p.product)+' · '+(p.rows.length+(p.rows.length===1?' associate':' associates')+(p.rows.length&&!tiered?' · no reward on this book':''));",
-  "replace": "nBookName(p.product);"
+  "find": "var words=nBookName(p.product)+(p.rows.length?' · '+p.rows.length+(p.rows.length===1?' associate':' associates')+(tiered?'':' · no reward on this book'):'');",
+  "replace": "var words=nBookName(p.product);"
  },
  {
   "name": "no reward is not said",
   "file": "stmt/owner.js",
-  "find": "(p.rows.length&&!tiered?' · no reward on this book':'')",
+  "find": "(tiered?'':' · no reward on this book')",
   "replace": "('')"
+ },
+ {
+  "name": "a book nobody is on is counted",
+  "file": "stmt/owner.js",
+  "find": "(p.rows.length?' · '+p.rows.length",
+  "replace": "(true?' · '+p.rows.length"
  },
  {
   "name": "the books come in reverse",
@@ -170,26 +182,26 @@
  {
   "name": "the old listener restored: the page turns the toggle as well as ambient.js",
   "file": "stmt/owner.js",
-  "find": "tg.addEventListener('click', function(){ var was=tg.getAttribute('aria-expanded'); setTimeout(function(){ if(tg.getAttribute('aria-expanded')===was) tg.setAttribute('aria-expanded',was==='true'?'false':'true'); if(tg.getAttribute('aria-expanded')==='true') ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; },0); });",
+  "find": "tg.addEventListener('click', function(){ var open=!ASSOC_OPEN[p.product]; if(open) ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; setTimeout(function(){ tg.setAttribute('aria-expanded',open?'true':'false'); },0); });",
   "replace": "tg.addEventListener('click', function(){ var open=tg.getAttribute('aria-expanded')!=='true'; tg.setAttribute('aria-expanded',open?'true':'false'); if(open) ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; });"
  },
  {
   "name": "the page never turns the toggle itself",
   "file": "stmt/owner.js",
-  "find": "if(tg.getAttribute('aria-expanded')===was) tg.setAttribute('aria-expanded',was==='true'?'false':'true');",
+  "find": "setTimeout(function(){ tg.setAttribute('aria-expanded',open?'true':'false'); },0);",
   "replace": ""
  },
  {
   "name": "an opened book is forgotten",
   "file": "stmt/owner.js",
-  "find": "if(tg.getAttribute('aria-expanded')==='true') ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product];",
+  "find": "if(open) ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product];",
   "replace": ""
  },
  {
   "name": "opening one opens the others",
   "file": "stmt/owner.js",
-  "find": "if(tg.getAttribute('aria-expanded')==='true') ASSOC_OPEN[p.product]=1;",
-  "replace": "if(tg.getAttribute('aria-expanded')==='true'){ ASSOC_OPEN.rice=1; ASSOC_OPEN[p.product]=1; }"
+  "find": "if(open) ASSOC_OPEN[p.product]=1;",
+  "replace": "if(open){ ASSOC_OPEN.rice=1; ASSOC_OPEN[p.product]=1; }"
  },
  {
   "name": "a book shut again stays open",

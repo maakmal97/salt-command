@@ -248,7 +248,7 @@
  {
   "name": "the report card is not the glass card (Ambient)",
   "file": "stmt/owner.js",
-  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief atable')",
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief amb-table--even atable')",
   "replace": "var table=el('table','atable')"
  },
  {

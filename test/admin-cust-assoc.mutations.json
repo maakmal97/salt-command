@@ -2,8 +2,8 @@
   {
     "name": "how many on the book is not said",
     "file": "stmt/owner.js",
-    "find": "nBookName(p.product)+' · '+(p.rows.length+(p.rows.length===1?' associate':' associates')+(p.rows.length&&!tiered?' · no reward on this book':''));",
-    "replace": "nBookName(p.product);"
+    "find": "var words=nBookName(p.product)+(p.rows.length?' · '+p.rows.length+(p.rows.length===1?' associate':' associates')+(tiered?'':' · no reward on this book'):'');",
+    "replace": "var words=nBookName(p.product);"
   },
   {
     "name": "the long labels",
@@ -32,8 +32,8 @@
   {
     "name": "the table does not stack",
     "file": "stmt/owner.js",
-    "find": "var table=el('table','amb-table amb-table--stack amb-table--brief atable')",
-    "replace": "var table=el('table','amb-table amb-table--brief atable')"
+    "find": "var table=el('table','amb-table amb-table--stack amb-table--brief amb-table--even atable')",
+    "replace": "var table=el('table','amb-table amb-table--brief amb-table--even atable')"
   },
   {
     "name": "the code is a pill again",

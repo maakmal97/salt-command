@@ -8813,7 +8813,7 @@ export const OWNER_JS = `
   }
   /* 01 Dec 2026 (his canvas comment, purposeful design; Fable's plan): THE ASSOCIATES ARE ONE REGISTER FOR EVERY BOOK, which he reads down to see who
      carries a book and what reward is owed or soon will be. One table, one head, one set of widths (tables that share their heads share their columns), a
-     <tbody> a book opened by its group row (the book's chip and how many). Six columns, not nine: the code, with its stars, Founder or Away under it, opens the
+     <tbody> a book opened by its group row (the book's name and how many). Six columns, not nine: the code, with its stars, Founder or Away under it, opens the
      account; each stream's money with its count under it; the share; the reward's bar in units. Rank is the order the rows come in. Where there is no room each
      associate is a brief line (Ambient's amb-table--brief): the code, the share trailing, the three streams in one line, the reward's bar last. */
   function nBookName(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return k.charAt(0).toUpperCase()+k.slice(1); }
@@ -8826,21 +8826,21 @@ export const OWNER_JS = `
     return b;
   }
   function assocTable(products){
-    var table=el('table','amb-table amb-table--stack amb-table--brief atable'), hr=el('tr');
+    var table=el('table','amb-table amb-table--stack amb-table--brief amb-table--even atable'), hr=el('tr');
     table.appendChild(el('caption','amb-vh','Each associate, by book'));
     ASSOC_HEADS.forEach(function(h, i){ var th=el('th',i>=1&&i<=4?'is-num':null,h); th.setAttribute('scope','col'); hr.appendChild(th); });
     table.appendChild(el('thead')).appendChild(hr);
     products.forEach(function(p){
       var body=el('tbody'), tiered=p.rows.some(function(r){ return !!r.reward; }), g=el('tr','amb-table__group'), gh=el('th');
-      var words=nBookName(p.product)+' · '+(p.rows.length+(p.rows.length===1?' associate':' associates')+(p.rows.length&&!tiered?' · no reward on this book':''));
+      var words=nBookName(p.product)+(p.rows.length?' · '+p.rows.length+(p.rows.length===1?' associate':' associates')+(tiered?'':' · no reward on this book'):'');
       body.setAttribute('data-book',p.product);
       gh.setAttribute('scope','rowgroup'); gh.colSpan=ASSOC_HEADS.length;
       if(p.rows.length&&!tiered){
         /* 01 Dec 2026, his word: a book with no reward starts folded (Ambient 0.7.47's toggle); its rows stay a tap away, and stay open across a redraw once opened */
         var bid='assoc-'+String(p.product).toLowerCase().replace(/[^a-z0-9]/g,''), tg=actOn(el('button','amb-table__toggle afold',words),'assoc.fold',p.product);
         body.id=bid; tg.type='button'; tg.setAttribute('aria-controls',bid); tg.setAttribute('aria-expanded',ASSOC_OPEN[p.product]?'true':'false');
-        /* the carried ambient.js turns the toggle (0.7.47, on the document, after this one), so this reads the state once the tap is done and turns it only where nothing did: two turns would leave it shut */
-        tg.addEventListener('click', function(){ var was=tg.getAttribute('aria-expanded'); setTimeout(function(){ if(tg.getAttribute('aria-expanded')===was) tg.setAttribute('aria-expanded',was==='true'?'false':'true'); if(tg.getAttribute('aria-expanded')==='true') ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; },0); });
+        /* the carried ambient.js turns the toggle too (0.7.47, on the document, in whichever order): the state is what ASSOC_OPEN says, taken at once, and the attribute is set to it in a timer after the tap, so two turns never leave it shut */
+        tg.addEventListener('click', function(){ var open=!ASSOC_OPEN[p.product]; if(open) ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; setTimeout(function(){ tg.setAttribute('aria-expanded',open?'true':'false'); },0); });
         gh.appendChild(tg);
       } else gh.textContent=words;
       g.appendChild(gh); body.appendChild(g);
