@@ -39,10 +39,11 @@ export async function run({ ok, pageWork }) {
       "the ledger is three parts in the order Open orders, Pending orders, the latest twenty, each opened by a group row with its count: " + JSON.stringify([heads, order]));
     const rest = ["makerOrderList", "makerReview", "makerClaims", "makerPools"].filter((id) => shown(d.getElementById(id)));
     ok(shown(d.getElementById("oLedger")) && rest.length === 0, "the ledger shows and no other part of Orders does: " + JSON.stringify(rest));
-    byAct(d, "part.orders.group").click(); await p.work.quiet();
-    const elsewhere = shown(d.getElementById("oLedger"));
+    /* 01 Dec 2026: Group orders left Orders for Shop on 18 Nov 2026, so the parts Orders keeps are tried: To do, Open, Done, Ended and Approve */
+    const elsewhere = [];
+    for (const k of ["todo", "open", "done", "ended", "approve"]) { const b = byAct(d, "part.orders." + k); if (b) { b.click(); await p.work.quiet(); elsewhere.push([k, shown(d.getElementById("oLedger"))]); } }
     byAct(d, "part.orders.ledger").click(); await p.work.quiet();
-    ok(!elsewhere && shown(d.getElementById("oLedger")), "and it shows in no other part of Orders: " + elsewhere);
+    ok(elsewhere.length >= 4 && elsewhere.every(([, on]) => !on) && shown(d.getElementById("oLedger")), "and it shows in no other part of Orders: " + JSON.stringify(elsewhere));
     ok(/^The folded book: 9 orders\./.test(d.getElementById("ledgerStatus").textContent) && !shown(d.getElementById("makerOrderList")), "its line says how many orders are on the book: " + d.getElementById("ledgerStatus").textContent);
     /* 2 */
     const heading = [...d.querySelectorAll("#oLedger table")].map((t) => [...t.querySelectorAll("thead th")].map((th) => th.textContent).join());
