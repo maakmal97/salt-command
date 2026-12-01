@@ -236,9 +236,9 @@ export async function run({ ok, pageWork }) {
 
     /* 4. THE COUNTS ON THE BARS */
     const rail = p.counts(".amb-tabbar"), bar = p.counts(".amb-tabbar");
-    /* 2 Dec 2026: Orders counts what the list files in To do and Open, so the declined ord-x1, waiting on his send again, is counted (ten, nine before) */
-    ok(same(rail, { needs: "17", orders: "10", customers: "2", record: "", shop: "" }) && same(rail, bar) && +rail.needs === p.todo(),
-      "Needs you counts the To do cards (his own work among them), Orders the orders To do and Open list, Customers the threads asked and the links waiting, "
+    /* 2 Dec 2026: the declined ord-x1, waiting on his send again, stands in To do but is closed, so Orders still counts nine (his rule of 3 Nov 2026: every open order) */
+    ok(same(rail, { needs: "17", orders: "9", customers: "2", record: "", shop: "" }) && same(rail, bar) && +rail.needs === p.todo(),
+      "Needs you counts the To do cards (his own work among them), Orders the open orders (not ended or completed), Customers the threads asked and the links waiting, "
       + "Record and Shop none, the same on the rail and on the bar, and no practice item in any: " + JSON.stringify([rail, bar]));
     ok(same([...d.querySelectorAll("#nGlance .nkpi")].map((k) => [k.getAttribute("data-glance"), k.querySelector(".amb-tile__label").textContent]), [["ready", "Ready"], ["approve", "To approve"], ["owed", "Receivables"]])
       && d.querySelector("#nGlance").classList.contains("amb-tiles") && [...d.querySelectorAll("#nGlance a.amb-tile")].length === 3 && d.querySelector('[data-glance="owed"] .amb-tile__figure').textContent === "RM 600"
@@ -520,7 +520,7 @@ export async function run({ ok, pageWork }) {
     ok(!p.card("o:ord-new") && p.counts(".amb-tabbar").needs === "17", "(a day without the order)");
     s2.newOrder = { id: "ord-new", u: U1, status: "placed", mode: "collect", qty: 3, total: 300, product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [], at: ago(0.1) };
     await p.tick();
-    ok(p.card("o:ord-new") && p.card("o:ord-new").getAttribute("data-sev") === "now" && p.counts(".amb-tabbar").needs === "18" && p.counts(".amb-tabbar").needs === "18" && p.counts(".amb-tabbar").orders === "11"
+    ok(p.card("o:ord-new") && p.card("o:ord-new").getAttribute("data-sev") === "now" && p.counts(".amb-tabbar").needs === "18" && p.counts(".amb-tabbar").needs === "18" && p.counts(".amb-tabbar").orders === "10"
       && p.todo() === 18 && p.d.getElementById("nCount").textContent.startsWith("RM 1,300 waits on your tap now: RM 600 to confirm, RM 700 to agree."),
     "an order placed since the last read is drawn at the next tick, counted on both bars and in the lead: " + p.d.getElementById("nCount").textContent);
 

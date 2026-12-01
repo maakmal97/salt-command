@@ -122,8 +122,8 @@
  {
   "name": "a practice order is counted in Orders",
   "file": "stmt/owner.js",
-  "find": "var f=ordFiled(o); return !o.test&&(f==='todo'||f==='open'); }).length+",
-  "replace": "var f=ordFiled(o); return (f==='todo'||f==='open'); }).length+"
+  "find": "var f=ordFiled(o); return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length+",
+  "replace": "var f=ordFiled(o); return ordOpen(o)&&(f==='todo'||f==='open'); }).length+"
  },
  {
   "name": "a practice thread is counted in Customers",

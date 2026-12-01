@@ -20,8 +20,8 @@
   {
     "name": "a practice order is counted",
     "file": "stmt/owner.js",
-    "find": "var f=ordFiled(o); return !o.test&&(f==='todo'||f==='open'); }).length",
-    "replace": "var f=ordFiled(o); return (f==='todo'||f==='open'); }).length"
+    "find": "var f=ordFiled(o); return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length",
+    "replace": "var f=ordFiled(o); return ordOpen(o)&&(f==='todo'||f==='open'); }).length"
   },
   {
     "name": "2 Dec 2026: every part of Orders draws its figure again",
@@ -32,7 +32,7 @@
   {
     "name": "2 Dec 2026: the count reads the status again, not the list's part",
     "file": "stmt/owner.js",
-    "find": "var f=ordFiled(o); return !o.test&&(f==='todo'||f==='open'); }).length",
+    "find": "var f=ordFiled(o); return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length",
     "replace": "return !o.test&&ordOpen(o); }).length"
   },
   {
@@ -42,10 +42,16 @@
     "replace": ""
   },
   {
-    "name": "2 Dec 2026: what waits on him in To do is not counted",
+    "name": "2 Dec 2026: an open order waiting on him in To do is not counted",
     "file": "stmt/owner.js",
-    "find": "return !o.test&&(f==='todo'||f==='open'); }).length",
-    "replace": "return !o.test&&(f==='open'); }).length"
+    "find": "return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length",
+    "replace": "return !o.test&&ordOpen(o)&&(f==='open'); }).length"
+  },
+  {
+    "name": "2 Dec 2026: a closed order waiting on him in To do is counted",
+    "file": "stmt/owner.js",
+    "find": "return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length",
+    "replace": "return !o.test&&(f==='todo'||f==='open'); }).length"
   },
   {
     "name": "the bars count site orders alone again",

@@ -4,9 +4,10 @@
  *   1  the count on load, both the rail and the bar's chip, against the Open list it counts
  *   2  the count after the bars redraw alone (Needs you's draw, drawCounts)
  *   3  the count after the orders are read again (the five-second read, the list then the bars)
- * 2 Dec 2026 (his word: the bar said 7 waiting while To do held none and Open five): a site order is counted by the part the list files it in. W, ready on the
- * Counter but written off on the book, is listed under Ended and not counted (1); Q, done but asked a question he has not answered, joins on the re-read, is
- * listed under To do and counted (3). Each alone would leave the old count at 6 with both, so W stands from the first read and Q only from the re-read.
+ * 2 Dec 2026 (his word of 2 Dec 2026 on the Orders number; the live read: the bar said 7 waiting while To do held none and Open five): a site order open by
+ * its status is counted only where the list files it, To do or Open. W, ready on the Counter but written off on the book, is listed under Ended and not counted (1).
+ * On the re-read P, placed, joins To do and is counted, and Q, done but asked a question he has not answered, joins To do and is not, being closed (his rule
+ * of 3 Nov 2026: every open order) (3).
  * 2 Dec 2026 (his word: "No need for numbers in Done and Ended"): To do and Open say their figure, Done and Ended none, and neither is dimmed while it holds orders (1). */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
@@ -17,6 +18,7 @@ const lines = (a, b) => [{ rid: a, key: "k-" + a, product: "salt", total: 130, d
 /* counted: the agreed site order, the agreed and the out-owing book rows, the trip owing, the same day agreed: five */
 const ORDERS = [site("cnt-a", "acknowledged"), site("cnt-d", "done", { paid: 110, moved: 1 }), site("cnt-x", "placed", { u: "0000-0000", test: true }),
   site("cnt-w", "ready", { writtenOff: true })];
+const P = site("cnt-p", "placed");
 const Q = site("cnt-q", "done", { paid: 110, moved: 1, msgs: [{ by: "customer", at: D + "T03:00:00.000Z", text: "When next?" }] });
 let asked = false;
 const ROWS = [row("cq1", "confirmed"), row("cq2", "paid", { qty: 2.5, total: 250, paid: 140, owed: 110, handed: 2.5, left: 0 }), row("cq3", "done", { paid: 110, owed: 0, handed: 1, left: 0 }),
@@ -27,7 +29,7 @@ const DAYS = [{ rids: ["cq7", "cq8"], party: "CQ8-ZED", date: D, owed: 145, stag
 
 /* 15 Nov 2026, the move to Ambient: his places are one tab bar (.amb-tabbar), which Ambient stands up as the rail from 960px */
 export async function run({ ok, pageWork }) {
-  const p = await richOwnerPage({ pageWork, bare: true, review: (j) => ({ ...j, orders: asked ? ORDERS.concat(Q) : ORDERS, drafts: [], queue: [], rows: ROWS, trips: TRIPS, sameDay: DAYS }) });
+  const p = await richOwnerPage({ pageWork, bare: true, review: (j) => ({ ...j, orders: asked ? ORDERS.concat(P, Q) : ORDERS, drafts: [], queue: [], rows: ROWS, trips: TRIPS, sameDay: DAYS }) });
   try {
     await p.work.quiet();
     const d = p.d, rail = () => { const c = d.querySelector('.amb-tabbar [data-count="orders"]'); return c ? c.textContent : null; };
@@ -59,7 +61,7 @@ export async function run({ ok, pageWork }) {
     asked = true;
     await tap("nav.orders"); if (t) t.f(); await p.work.quiet();
     await tap("part.orders.todo"); const todo = listed();
-    ok(!!t && rail() === "6" && bar() === "6" && todo.indexOf("cnt-q") >= 0,
-      "and so does the list redrawn on the orders' read, a done order asking him a question now in To do and counted: rail " + rail() + ", bar " + bar() + ", To do " + todo.join());
+    ok(!!t && rail() === "6" && bar() === "6" && todo.indexOf("cnt-p") >= 0 && todo.indexOf("cnt-q") >= 0,
+      "and so does the list redrawn on the orders' read: a placed order joins To do and is counted, a done one asking him a question joins To do and is not: rail " + rail() + ", bar " + bar() + ", To do " + todo.join());
   } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
 }

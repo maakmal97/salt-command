@@ -399,9 +399,9 @@ export async function run({ ok, pageWork }) {
     ok(!!ex && ex.hasAttribute("data-practice") && !!ex.closest('details[data-sev="practice"]') && /^Practice: [0-9]+$/.test(ex.closest("details").querySelector("summary").textContent.trim()),
       "and a practice account's is drawn under the Practice fold, not among To do");
     const now = p.counts();
-    /* 2 Dec 2026: Orders counts what the list files in To do and Open, so the question on the open ord-r1 changes nothing there and the one on the closed ord-c9, now in To do, adds one */
-    ok(+now.needs === baseCount.needs + 2 && +now.orders === baseCount.orders + 1 && now.customers === baseCount.customers,
-      "it is counted on Needs you, the two real ones and not the practice one; Orders counts To do and Open, so a question on an open order changes nothing there and one on a closed order adds it; Customers (the threads) is as it was: " + JSON.stringify([baseCount, now]));
+    /* 2 Dec 2026: the closed ord-c9, asking a question, stands in To do but is not open, so Orders, every open order (his rule of 3 Nov 2026), is as it was */
+    ok(+now.needs === baseCount.needs + 2 && +now.orders === baseCount.orders && now.customers === baseCount.customers,
+      "it is counted on Needs you, the two real ones and not the practice one; Orders counts open orders, so a question on an order changes nothing there, even a closed one listed in To do; Customers (the threads) is as it was: " + JSON.stringify([baseCount, now]));
     ok(nowOf(d) === baseNow + 2 && /on your tap now/.test(d.getElementById("nCount").textContent),
       "the To do cards count it (two more, the practice one apart) and the lead still says what waits on his tap: " + baseNow + " then " + nowOf(d) + " " + d.getElementById("nCount").textContent);
     await p.tap("need.kind.messages");
