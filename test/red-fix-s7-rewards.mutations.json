@@ -4,5 +4,17 @@
   "file": "stmt/page.js",
   "find": "var t=el('table','amb-table amb-table--stack amb-table--even amb-table--brief'), th=el('thead'), tr=el('tr');",
   "replace": "var t=el('table','amb-table amb-table--even amb-table--brief'), th=el('thead'), tr=el('tr');"
+ },
+ {
+  "name": "the size is not a figure, so the ringgit after it has no 16px (01 Dec 2026)",
+  "file": "stmt/page.js",
+  "find": "unitsOf(l.qty,p.unit),'is-num amb-table__bare']",
+  "replace": "unitsOf(l.qty,p.unit),'amb-table__bare']"
+ },
+ {
+  "name": "the size's head is not a figure, so the ringgit's head has no 16px (01 Dec 2026)",
+  "file": "stmt/page.js",
+  "find": "[tw('sh.size'),'is-num'],['RM','is-num']].forEach",
+  "replace": "[tw('sh.size'),''],['RM','is-num']].forEach"
  }
 ]
