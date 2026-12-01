@@ -8,7 +8,8 @@
  * its status is counted only where the list files it, To do or Open. W, ready on the Counter but written off on the book, is listed under Ended and not counted (1).
  * On the re-read P, placed, joins To do and is counted, and Q, done but asked a question he has not answered, joins To do and is not, being closed (his rule
  * of 3 Nov 2026: every open order) (3).
- * 2 Dec 2026 (his word: "No need for numbers in Done and Ended"): To do and Open say their figure, Done and Ended none, and neither is dimmed while it holds orders (1). */
+ * 2 Dec 2026 (his word: "No need for numbers in Done and Ended"): To do and Open say their figure, Done and Ended none, their figure hidden, and neither is dimmed
+ * while it holds orders (1). */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
 const D = "2026-10-05";
@@ -20,7 +21,7 @@ const ORDERS = [site("cnt-a", "acknowledged"), site("cnt-d", "done", { paid: 110
   site("cnt-w", "ready", { writtenOff: true })];
 const P = site("cnt-p", "placed");
 const Q = site("cnt-q", "done", { paid: 110, moved: 1, msgs: [{ by: "customer", at: D + "T03:00:00.000Z", text: "When next?" }] });
-let asked = false;
+let asked;
 const ROWS = [row("cq1", "confirmed"), row("cq2", "paid", { qty: 2.5, total: 250, paid: 140, owed: 110, handed: 2.5, left: 0 }), row("cq3", "done", { paid: 110, owed: 0, handed: 1, left: 0 }),
   row("cq4", "ended", { cancelled: true, owed: 0 })];
 const TRIPS = [{ trip: "t1792000000000", party: "CQ7-ZED", date: D, owed: 145, stage: "paid", lines: lines("cq5", "cq6") }];
@@ -29,6 +30,7 @@ const DAYS = [{ rids: ["cq7", "cq8"], party: "CQ8-ZED", date: D, owed: 145, stag
 
 /* 15 Nov 2026, the move to Ambient: his places are one tab bar (.amb-tabbar), which Ambient stands up as the rail from 960px */
 export async function run({ ok, pageWork }) {
+  asked = false;
   const p = await richOwnerPage({ pageWork, bare: true, review: (j) => ({ ...j, orders: asked ? ORDERS.concat(P, Q) : ORDERS, drafts: [], queue: [], rows: ROWS, trips: TRIPS, sameDay: DAYS }) });
   try {
     await p.work.quiet();
@@ -45,10 +47,10 @@ export async function run({ ok, pageWork }) {
     ok(rail() === "5" && bar() === "5" && open.join() === ["cnt-a", "day:cq7+cq8", "row:cq1", "row:cq2", "trip:t1792000000000"].sort().join(),
       "the Orders count is every open order Open lists, the site order, the two book rows, the trip and the same day, never a done, ended or practice one: rail "
       + rail() + ", bar " + bar() + ", Open " + open.join());
-    const seg = (k) => { const b = byAct(d, "part.orders." + k), c = b && b.querySelector(".amb-segment__count"); return [c && !c.hidden ? c.textContent : "", b && b.getAttribute("aria-disabled") === "true" ? "off" : "on"].join(":"); };
+    const seg = (k) => { const b = byAct(d, "part.orders." + k), c = b && b.querySelector(".amb-segment__count"); return [!c ? "none" : c.hidden ? "hidden" : c.textContent, b && b.getAttribute("aria-disabled") === "true" ? "off" : "on"].join(":"); };
     const segs = ["todo", "open", "done", "ended"].map(seg);
-    ok(segs.join() === ["0:off", "5:on", ":on", ":on"].join(),
-      "2 Dec 2026: To do and Open say their figure (To do, holding none, dimmed), Done and Ended, each holding orders, say none and are not dimmed: " + segs.join());
+    ok(segs.join() === ["0:off", "5:on", "hidden:on", "hidden:on"].join(),
+      "2 Dec 2026: To do and Open say their figure (To do, holding none, dimmed), Done and Ended, each holding orders, say none, their figure hidden, and are not dimmed: " + segs.join());
     await tap("part.orders.ended"); const ended = listed();
     ok(rail() === "5" && bar() === "5" && ended.indexOf("cnt-w") >= 0 && open.indexOf("cnt-w") < 0,
       "2 Dec 2026: an order written off on the book, still ready on the Counter, is listed under Ended and not counted: rail " + rail() + ", bar " + bar() + ", Ended " + ended.join());

@@ -56,6 +56,7 @@ function day(state) {
     }
     if (state.moved) { const p1 = j.orders.find((o) => o.id === "ord-p1"); p1.status = "acknowledged"; }
     if (state.many) for (let i = 1; i <= 55; i++) j.orders.push(order("ord-z" + String(i).padStart(2, "0"), "declined", { at: ago(100 + i) }));
+    if (state.many) j.orders.push(order("ord-w1", "ready", { writtenOff: true, at: ago(99) }));
     return j;
   };
 }
@@ -202,7 +203,8 @@ export async function run({ ok, pageWork }) {
   } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
 
   /* 1b. A LONG CLOSED LIST: fifty closed orders with nothing else asked of him, and one that is also Waiting on you is never dropped, so the note
-     counts what Closed shows against every closed order (fifty-one of fifty-six here, not fifty of fifty-five) */
+     counts what Closed shows against every closed order (fifty-one of fifty-six here, not fifty of fifty-five). 2 Dec 2026: ord-w1, written off on the book but
+     still ready on the Counter, is listed in Ended beyond the fifty and counted on both sides of the note (fifty-two of fifty-seven, not fifty-two of fifty-six) */
   st = state(); st.many = true;
   p = await open(st);
   try {
@@ -210,8 +212,8 @@ export async function run({ ok, pageWork }) {
     await p.enter("ended");
     const shownClosed = p.rowsShown(), note = [...d.querySelectorAll("#makerOrderList .amb-field__hint")].filter(shown).map((e) => e.textContent);
     /* 2 Nov 2026: the one that also waits on him stands in To do, so Ended lists the fifty and the note still counts all fifty-one against every closed order */
-    ok(shownClosed.length === 50 && !shownClosed.includes("ord-x1") && !shownClosed.includes("ord-z55") && same(note, ["51 of 56 closed orders are shown."]),
-      "Ended lists fifty ended orders, the one that also waits on you standing in To do, and its note counts what it shows against every closed order: " + shownClosed.length + " " + JSON.stringify(note));
+    ok(shownClosed.length === 51 && shownClosed.includes("ord-w1") && !shownClosed.includes("ord-x1") && !shownClosed.includes("ord-z55") && same(note, ["52 of 57 closed orders are shown."]),
+      "Ended lists fifty ended orders and the one written off on the book, the one that also waits on you standing in To do, and its note counts what it shows against every closed order: " + shownClosed.length + " " + JSON.stringify(note));
     await p.tap("part.orders.done");
     ok(p.rowsShown().length === 0 && !p.rowsShown().some((id) => /^ord-z/.test(id)), "and Done lists none of them: " + p.rowsShown().join());
   } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }

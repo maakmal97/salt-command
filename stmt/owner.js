@@ -5185,8 +5185,9 @@ export const OWNER_JS = `
   }
   /* 2 Nov 2026: the count on To do is the orders that wait on him, and the one beside Payments they sent the payments they say they sent; a practice order is not counted, as the rail does not */
   /* 16 Nov 2026 (Ambient, place G): EACH OF THE FOUR STAGES SAYS HOW MANY ORDERS IT HOLDS, and one with none is dimmed as Ambient says it (aria-disabled, its count 0), the one in use never, so it stays
-     read. A closed stage shows its true count when the list is cut at fifty (ordClosedAll). Nothing is drawn until the orders are read.
-     2 Dec 2026 (his word: "No need for numbers in Done and Ended"): only To do and Open say their figure; Done and Ended carry none, their count kept for the dimming alone. */
+     read. Nothing is drawn until the orders are read.
+     2 Dec 2026 (his word: "No need for numbers in Done and Ended"): only To do and Open say their figure; Done and Ended carry none, their count kept for the dimming alone,
+     so it is no longer raised to every closed order when the list is cut at fifty (a stage cut at fifty is never empty). */
   var ordCountN=null;
   function ordSegPaint(){
     [].forEach.call(document.querySelectorAll('.aparts[data-place="orders"] [data-part]'),function(b){
@@ -5201,7 +5202,6 @@ export const OWNER_JS = `
       var e=ordEntries[k]; if(e.order&&e.order.test) return;
       var st=String(e.parts||'').replace('orders.',''); if(Object.prototype.hasOwnProperty.call(n,st)) n[st]++;
     });
-    ['done','ended'].forEach(function(st){ if(n[st]>=ordShown(st)&&(ordClosedAll[st]||0)>n[st]) n[st]=ordClosedAll[st]; });
     ordCountN=n; ordSegPaint();
   }
   /* 3 Nov 2026 (his word: CN3-WM's book row and trip stood in Open and were never counted): THE ORDERS COUNT IS EVERY OPEN ORDER THE LIST HOLDS, a site order
@@ -5333,6 +5333,8 @@ export const OWNER_JS = `
         closedAll[stage]=(closedAll[stage]||0)+1;
         if(!waits&&(settled[stage]=(settled[stage]||0)+1)>ordShown(stage)) return;
       }
+      /* 2 Dec 2026: one written off on the book while still open on the Counter is filed in Ended and always listed, so the note counts it among every closed order too */
+      else if(o.writtenOff) closedAll[stage]=(closedAll[stage]||0)+1;
       /* 2 Nov 2026: cash held for an order marks it, but never moves it to To do, so the card it is held in (and its Undo) stays where it is for the ten seconds */
       entries.push({id:o.id, order:o, stage:stage, parts:'orders.'+ordFiled(o), waits:waits});
     });

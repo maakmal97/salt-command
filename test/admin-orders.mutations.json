@@ -426,6 +426,12 @@
   "replace": "        if(!waits&&"
  },
  {
+  "name": "2 Dec 2026: the closed note leaves out an order written off on the book",
+  "file": "stmt/owner.js",
+  "find": "      else if(o.writtenOff) closedAll[stage]=(closedAll[stage]||0)+1;\n",
+  "replace": ""
+ },
+ {
   "name": "the closed list drops an order that also waits on him",
   "file": "stmt/owner.js",
   "find": "if(!waits&&(settled[stage]=(settled[stage]||0)+1)>ordShown(stage)) return;",

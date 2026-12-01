@@ -30,6 +30,12 @@
     "replace": "said=!!ordCountN;"
   },
   {
+    "name": "2 Dec 2026: Done and Ended show an empty figure, not hidden",
+    "file": "stmt/owner.js",
+    "find": "c.hidden=!said; }",
+    "replace": "c.hidden=false; }"
+  },
+  {
     "name": "2 Dec 2026: the count reads the status again, not the list's part",
     "file": "stmt/owner.js",
     "find": "var f=ordFiled(o); return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length",
