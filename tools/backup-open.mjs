@@ -5,6 +5,10 @@
  *   node tools/backup-open.mjs <backup.json> --out <file.json>    and the opened tables, as plaintext JSON
  *   node tools/backup-open.mjs <backup.json> --sql <file.sql>     and a restore script: INSERT statements, parents before children
  *   ... --sql <file.sql> --replace                                 the script first DELETES each table, children first
+ *   node tools/backup-open.mjs <orderexport.json> [--out <file.json>] [--drill]
+ *                                                                  the Counter's orders (M1): each table checked against the hash sealed
+ *                                                                  beside it, its name and row count printed; --drill restores the dump into
+ *                                                                  a scratch order book and compares every table after
  *
  * <backup.json> is an object from the R2 bucket (npx wrangler r2 object get <bucket>/backup/<date>.json --file <backup.json>).
  * The passphrase is asked for here, hidden, and opens 10_Data\salt_backupkey.json (tools/backup-key.mjs). THE OUTPUTS ARE
@@ -20,7 +24,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { slipKeyOpen, promptHidden } from "./seed-vault.mjs";
-import { backupOpen, BACKUP_TABLES } from "../src/backup.js";
+import { backupOpen, BACKUP_TABLES, orderDumpFault, orderTableHashes } from "../src/backup.js";
 import { KEY_FILE } from "./backup-key.mjs";
 import { DATA_DIR } from "./book.mjs";
 
@@ -40,6 +44,50 @@ export async function openBookExport(privKey, envelope) {
   const b = plain && plain.book;
   if (!plain || plain.v !== 1 || !b || !b.base || !b.base.rows || !b.base.state || !Array.isArray(b.entries)) throw new Error("the Book export opened but holds no base or no event log");
   return plain;
+}
+
+/* M1 (02 Dec 2026): the Counter's orders, sealed hourly by the Desk (src/backup.js runOrderExport): {v, app, at, hashes, dump}. The dump is
+   checked as the Desk checked it (its clock aside: an old file is still a good one), and every table against the hash sealed beside it, so
+   a table changed, added or lost since the hour it was taken is named, not opened as good. */
+export async function openOrderExport(privKey, envelope) {
+  if (!envelope || envelope.app !== "salt-order-export" || envelope.v !== 1) throw new Error("this is not a salt-order-export v1 object");
+  const plain = JSON.parse(new TextDecoder().decode(await backupOpen(privKey, envelope)));
+  const fault = plain && plain.v === 1 && plain.app === "salt-order-export" && plain.hashes && typeof plain.hashes === "object" ? orderDumpFault(plain.dump, null) : "it holds no dump";
+  if (fault) throw new Error("the order export opened but " + fault);
+  const names = plain.dump.tables.map((t) => t.name), hashes = await orderTableHashes(plain.dump.tables);
+  const off = names.filter((n) => hashes[n] !== plain.hashes[n]).concat(Object.keys(plain.hashes).filter((n) => !names.includes(n)));
+  if (off.length) throw new Error("the table(s) " + off.join(", ") + " do not match the hash sealed beside them");
+  return plain;
+}
+
+/* THE ORDERS' DRILL, laptop only: the dump restored into a scratch order book (the suite's harness: node:sqlite in memory, and an empty env,
+   so no KV, no binding and no road out). Each table is made from its own CREATE TABLE, its rows put in in dump order in one transaction, then
+   its indexes, triggers and views. The scratch object is asked for its own dump, and every table's hash is compared with the one sealed in
+   the export; and for its orders, counted against the rows of ord. No restore road exists on the live Counter: that is M3's. */
+export async function orderDrill(plain) {
+  const { objectState } = await import("../test/orderbook-harness.mjs");
+  const { OrderBook } = await import("../stmt/orderbook.js");
+  const d = plain.dump, state = objectState(), db = state.db, q = (n) => "\"" + n + "\"";
+  db.exec("BEGIN");
+  try {
+    for (const t of d.tables) db.exec(t.sql);
+    for (const t of d.tables) {
+      if (!t.rows.length) continue;
+      const st = db.prepare("INSERT INTO " + q(t.name) + " (" + t.cols.map(q).join(", ") + ") VALUES (" + t.cols.map(() => "?").join(", ") + ")");
+      for (const r of t.rows) st.run(...r);
+    }
+    for (const s of d.schema) db.exec(s.sql);
+    db.exec("COMMIT");
+  } catch (e) { db.exec("ROLLBACK"); throw e; }
+  const book = new OrderBook(state, {});
+  const again = await (await book.fetch(new Request("https://orderbook/dump", { method: "POST" }))).json();
+  if (!again.ok) throw new Error("the scratch order book would not dump: " + again.error);
+  const mine = await orderTableHashes(again.tables);
+  const tables = d.tables.map((t) => ({ name: t.name, rows: t.rows.length, equal: mine[t.name] === plain.hashes[t.name] }));
+  const extra = again.tables.filter((t) => !(t.name in plain.hashes)).map((t) => ({ name: t.name, rows: t.rows.length }));
+  const schemaEqual = JSON.stringify(again.schema) === JSON.stringify(d.schema);
+  const ord = (d.tables.find((t) => t.name === "ord") || { rows: [] }).rows.length, answered = book.run("orders", {}).orders.length;
+  return { equal: tables.every((t) => t.equal) && extra.every((t) => !t.rows) && schemaEqual && answered === ord, tables, extra, schemaEqual, orders: { ord, answered } };
 }
 
 const lit = (v) => {
@@ -64,9 +112,9 @@ export function restoreSql(dump, { replace = false } = {}) {
 
 async function main() {
   const [file, ...rest] = process.argv.slice(2);
-  if (!file || file.startsWith("--")) { console.error("usage: node tools/backup-open.mjs <backup.json> [--out file.json] [--sql file.sql [--replace]]"); process.exit(2); }
+  if (!file || file.startsWith("--")) { console.error("usage: node tools/backup-open.mjs <backup.json> [--out file.json] [--sql file.sql [--replace]] | <orderexport.json> [--out file.json] [--drill]"); process.exit(2); }
   const arg = (flag) => { const i = rest.indexOf(flag); return i < 0 ? null : rest[i + 1]; };
-  const outFile = arg("--out"), sqlFile = arg("--sql"), replace = rest.includes("--replace");
+  const outFile = arg("--out"), sqlFile = arg("--sql"), replace = rest.includes("--replace"), drill = rest.includes("--drill");
   for (const f of [outFile, sqlFile].filter(Boolean)) if (existsSync(f)) { console.error("REFUSED: " + f + " exists; this tool never overwrites."); process.exit(1); }
   const keyFile = join(process.env.SALT_DATA || DATA_DIR, KEY_FILE);
   if (!existsSync(keyFile)) { console.error("REFUSED: no backup key at " + keyFile + ". It is minted by tools/backup-key.mjs."); process.exit(1); }
@@ -80,6 +128,24 @@ async function main() {
     for (const [c, rows] of Object.entries(b.base.rows)) console.log("  " + c.padEnd(24) + String(rows.length).padStart(7) + " row(s)");
     console.log("  entries (the event log)".padEnd(26) + String(b.entries.length).padStart(5) + ", open " + b.entries.filter((e) => !e.folded_at && !e.voided_at).length + ", folded " + b.entries.filter((e) => e.folded_at).length + ", voided " + b.entries.filter((e) => e.voided_at).length);
     if (outFile) { writeFileSync(outFile, JSON.stringify(ex, null, 1), { flag: "wx" }); console.log("WROTE (plaintext): " + outFile); }
+    return;
+  }
+  /* M1: the Counter's orders. Names and counts only on the screen; the rows go to --out alone */
+  if (envelope && envelope.app === "salt-order-export") {
+    const ex = await openOrderExport(await slipKeyOpen(pass, key.vault), envelope), d = ex.dump;
+    console.log("OPENED: the Counter's orders filed at " + ex.at + (d.frozen ? " (the book was mid move-in, dumped as it stood)" : "") + "; every table matches the hash sealed beside it.");
+    for (const t of d.tables) console.log("  " + t.name.padEnd(24) + String(t.rows.length).padStart(7) + " row(s)");
+    if (outFile) { writeFileSync(outFile, JSON.stringify(ex, null, 1), { flag: "wx" }); console.log("WROTE (plaintext): " + outFile); }
+    if (drill) {
+      const r = await orderDrill(ex);
+      for (const t of r.tables) if (!t.equal) console.log("  DIFFERS after the restore: " + t.name);
+      for (const t of r.extra) if (t.rows) console.log("  came back with rows, though the export has no such table: " + t.name);
+      if (!r.schemaEqual) console.log("  the indexes, triggers or views differ after the restore");
+      if (r.orders.answered !== r.orders.ord) console.log("  the scratch book answers " + r.orders.answered + " orders where ord holds " + r.orders.ord);
+      console.log(r.equal ? "DRILL: restored into a scratch order book; all " + r.tables.length + " tables equal, and it answers " + r.orders.answered + " orders, as ord holds."
+        : "DRILL FAILED: the restore is not the export (above).");
+      if (!r.equal) process.exitCode = 1;
+    }
     return;
   }
   const dump = await openBackup(await slipKeyOpen(pass, key.vault), envelope);

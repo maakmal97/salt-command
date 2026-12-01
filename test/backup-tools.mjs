@@ -6,7 +6,7 @@
  * back identical, including a value with quotes, a line break, an accent and a null. Every check was proved red by its own mutation
  * (test/backup-tools.mutations.json, run with tools/section.mjs). Every code, name and word here is invented. */
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync, readdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -107,5 +107,95 @@ export async function run({ ok }) {
     const bad = (v) => { try { O.restoreSql({ at: "x", tables: { ...Object.fromEntries(TABLES.map((t) => [t, []])), draft: [{ id: v }] } }); return "written"; } catch (e) { return "refused"; } };
     ok(bad(NaN) === "refused" && bad(Infinity) === "refused" && bad({ a: 1 }) === "refused" && bad(Buffer.from("x")) === "refused" && bad("fine") === "written",
       "a value a script cannot carry exactly (NaN, a non-finite number, an object, bytes) stops the script rather than being written as something else");
+
+    await orders({ ok, O, B, file, priv, dir, PASS, K });
   } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+/* E. M1 (02 Dec 2026): THE COUNTER'S ORDERS ON THE LAPTOP. An hour's export made by the Desk's own job through the Counter's real relay
+   from a real order book opens with the key the tool minted, each table checked against its sealed hash, and THE DRILL restores it into a
+   scratch order book, which dumps back equal, table by table. Three invented canaries stand for what must never reach the screen. */
+class SKV {
+  constructor() { this.m = new Map(); }
+  async get(k, t) { if (!this.m.has(k)) return null; const r = this.m.get(k); return t === "json" ? JSON.parse(r) : r; }
+  async put(k, v) { this.m.set(k, v); }
+  async delete(k) { this.m.delete(k); }
+  async list({ prefix = "" } = {}) { return { keys: [...this.m.keys()].filter((k) => k.startsWith(prefix)).sort().map((name) => ({ name })), list_complete: true }; }
+}
+async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
+  const H = await import("./orderbook-harness.mjs"), SW = (await import("../stmt/worker.js")).default;
+  const { spawnSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const J = JSON.stringify, SPOT = { lat: 9.87654, lng: 123.45678 }, LINE = "the zebra quartet hums at dusk", CODE = "QZ9-XWV";
+  const TRICKY = "it's a \"quoted\" line\nand a second, café; --not a comment";
+  const kv = new SKV(), h = H.orderBook({ STMT: kv, ORDER_STORE: "object", ORDER_MOVE_IN: "1" }), db = h.db;
+  const ins = (q, ...a) => db.prepare(q).run(...a);
+  ins("INSERT INTO ev (eid, u, oid, kind, at, body) VALUES (?, ?, ?, ?, ?, ?)", "c:t5y6-u7i8:place:r1", "t5y6-u7i8", "20261201020202-cd34", "place", "2026-12-01T02:02:02.000Z", J({ kind: "place", note: CODE }));
+  ins("INSERT INTO ev (eid, u, oid, kind, at, body) VALUES (?, ?, ?, ?, ?, ?)", "c:q1w2-e3r4:place:r2", "q1w2-e3r4", "20261201010101-ab12", "place", "2026-12-01T01:01:01.000Z", J({ kind: "place", pointAt: SPOT }));
+  ins("INSERT INTO ev (eid, u, oid, kind, at, body) VALUES (?, ?, ?, ?, ?, ?)", "c:q1w2-e3r4:thread:r3", "q1w2-e3r4", "thread", "say", "2026-12-01T05:00:00.000Z", J({ kind: "say", text: LINE }));
+  ins("INSERT INTO ord (u, oid, at, doc) VALUES (?, ?, ?, ?)", "t5y6-u7i8", "20261201020202-cd34", "2026-12-01T02:02:02.000Z", J({ id: "20261201020202-cd34", u: "t5y6-u7i8", status: "pending", note: TRICKY }));
+  ins("INSERT INTO ord (u, oid, at, doc) VALUES (?, ?, ?, ?)", "q1w2-e3r4", "20261201010101-ab12", "2026-12-01T04:00:00.000Z", J({ id: "20261201010101-ab12", u: "q1w2-e3r4", status: "ready", pointAt: SPOT, code: CODE }));
+  ins("INSERT INTO thr (u, oid, at, doc) VALUES (?, ?, ?, ?)", "q1w2-e3r4", "thread", "2026-12-01T05:00:00.000Z", J({ id: "thread", u: "q1w2-e3r4", msgs: [{ t: LINE }] }));
+  ins("INSERT INTO meta (k, v) VALUES (?, ?)", "last-placed", "2026-12-01T02:02:02.000Z|20261201020202-cd34");
+  db.exec("CREATE TABLE later_x (k TEXT PRIMARY KEY, n INTEGER, r REAL, t TEXT, z)");
+  ins("INSERT INTO later_x (k, n, r, t, z) VALUES (?, ?, ?, ?, ?)", "k1", 2 ** 40, 2.5, TRICKY, null);
+  ins("INSERT INTO later_x (k, n, r, t, z) VALUES (?, ?, ?, ?, ?)", "k0", -3, 0.1, "", 7);
+  db.exec("CREATE INDEX ix_later_t ON later_x (t)");
+  db.exec("CREATE TABLE later_nokey (a TEXT, b INTEGER)");   /* no key: its rows come in the order they were written, and must go back so */
+  ins("INSERT INTO later_nokey (a, b) VALUES (?, ?)", "second-by-name", 1);
+  ins("INSERT INTO later_nokey (a, b) VALUES (?, ?)", "first-by-name", 2);
+  const cenv = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns, ORDER_STORE: "object", ORDER_MOVE_IN: "1" };
+  const site = { async fetch(url, init) { return SW.fetch(new Request(url, init), cenv); } };
+  const r2 = { m: new Map(), async put(k, b) { this.m.set(k, b); }, async head(k) { const b = this.m.get(k); return b === undefined ? null : { size: new TextEncoder().encode(b).length, customMetadata: {} }; },
+    async list({ prefix = "" } = {}) { return { objects: [...this.m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })), truncated: false }; }, async delete() {} };
+  const res = await B.runOrderExport({ BACKUP: r2, BACKUP_PUBLIC_JWK: J(file.pub), STMT_SITE: site, STMT_DESK_KEY: "desk-key", SALT_QUEUE: new SKV() }, new Date());
+  const envelope = JSON.parse(r2.m.get(res.key) || "{}");
+  const own = await (await h.ns.get().fetch("https://orderbook/dump", { method: "POST" })).json();
+
+  /* E1. IT OPENS, CHECKED */
+  let ex = null, why = "";
+  try { ex = await O.openOrderExport(priv, envelope); } catch (e) { why = e.message; }
+  ok(res.ok && ex && J(ex.dump.tables) === J(own.tables) && J(ex.dump.schema) === J(own.schema) && ex.at === res.at,
+    "an hour made by the Desk's own job opens with the key the tool minted, each table checked against its sealed hash, and holds the order book as it stood: " + (why || J(res.ok ? res.rows : res)));
+
+  /* E2. THE DRILL */
+  const dr = ex ? await O.orderDrill(ex) : { equal: false, tables: [] };
+  ok(dr.equal === true && dr.tables.length === own.tables.length && dr.tables.every((t) => t.equal) && dr.extra.length === 0 && dr.schemaEqual === true,
+    "THE DRILL: restored into a scratch order book, every table dumps back equal to the export, the quoted, accented, big and real values and the null included, and the index is back: " + J(dr.tables.filter((t) => !t.equal)));
+  ok(dr.orders && dr.orders.ord === 2 && dr.orders.answered === 2, "and the scratch book answers as many orders as ord holds: " + J(dr.orders));
+
+  /* E3. WHAT OPENING REFUSES */
+  const refused = async (env2) => { try { await O.openOrderExport(priv, env2); return "opened"; } catch (e) { return e.message; } };
+  const reseal = async (plain2) => Object.assign({}, envelope, await B.backupSeal(file.pub, new TextEncoder().encode(J(plain2))));
+  const ct = envelope.ct || "AAAA", flipped = ct.slice(0, 20) + (ct[20] === "A" ? "B" : "A") + ct.slice(21);
+  const foreign = await refused({ ...envelope, app: "salt-backup" }), v2 = await refused({ ...envelope, v: 2 }), tampered = await refused({ ...envelope, ct: flipped });
+  ok(foreign !== "opened" && v2 !== "opened" && tampered !== "opened", "an object that is not a salt-order-export v1, or whose ciphertext was changed, does not open: " + J([foreign, v2, tampered].map((x) => x.slice(0, 60))));
+  const forged = JSON.parse(J(ex || { dump: { tables: [] }, hashes: {} }));
+  const fo = forged.dump.tables.find((t) => t.name === "ord");
+  if (fo) fo.rows[0][3] = J({ id: "x", u: "y", status: "completed" });
+  const wrongRow = await refused(await reseal(forged));
+  const lost = JSON.parse(J(ex || { dump: { tables: [] }, hashes: {} })); lost.dump.tables = lost.dump.tables.filter((t) => t.name !== "later_x");
+  const lostTable = await refused(await reseal(lost));
+  ok(/the table\(s\) ord do not match/.test(wrongRow) && /later_x do not match/.test(lostTable),
+    "a dump whose rows or tables are not those the hashes were sealed over is refused, naming the table: " + J([wrongRow, lostTable]));
+
+  /* E4. THE DRILL SAYS SO WHEN THE RESTORE IS NOT THE EXPORT */
+  const odd = JSON.parse(J(ex || { dump: { tables: [] }, hashes: {} })), oev = odd.dump.tables.find((t) => t.name === "ev");
+  if (oev) oev.rows[0][0] = String(oev.rows[0][0]);   /* a key written as text, which the table turns back into a number */
+  odd.hashes = await B.orderTableHashes(odd.dump.tables);
+  const dOdd = await O.orderDrill(odd);
+  ok(dOdd.equal === false && J(dOdd.tables.filter((t) => !t.equal).map((t) => t.name)) === J(["ev"]),
+    "a dump the scratch book cannot hold as it was given fails the drill, naming the one table: " + J(dOdd.tables.filter((t) => !t.equal)));
+
+  /* E5. THE TOOL ITSELF, AS HE RUNS IT: names, counts and the verdict on the screen, nothing of a row */
+  const kd = join(dir, "keyhome"); mkdirSync(kd);
+  writeFileSync(join(kd, K.KEY_FILE), J(file));
+  const f = join(dir, "orderexport.json"); writeFileSync(f, J(envelope));
+  const tool = fileURLToPath(new URL("../tools/backup-open.mjs", import.meta.url));
+  const run = spawnSync(process.execPath, [tool, f, "--drill"], { env: Object.assign({}, process.env, { SALT_DATA: kd, SALT_VAULT_PASS: PASS }), encoding: "utf8", timeout: 60000 });
+  const out = (run.stdout || "") + (run.stderr || "");
+  ok(run.status === 0 && /^OPENED: the Counter's orders/m.test(out) && own.tables.every((t) => new RegExp("^  " + t.name + " +" + t.rows.length + " row\\(s\\)$", "m").test(out))
+    && /^DRILL: restored into a scratch order book; all \d+ tables equal, and it answers 2 orders, as ord holds\.$/m.test(out),
+    "the tool opens the file, prints each table's name and row count, and the drill's verdict: " + J(out.split("\n").slice(0, 3)));
+  ok(![String(SPOT.lat), LINE, CODE, "quoted"].some((c) => out.includes(c)), "and prints nothing of a row: no place, no line of a thread, no code");
 }

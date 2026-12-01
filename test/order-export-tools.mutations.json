@@ -1,0 +1,56 @@
+[
+ {
+  "name": "an order export opens without its hashes checked",
+  "file": "tools/backup-open.mjs",
+  "find": "  if (off.length) throw new Error(\"the table(s) \" + off.join(\", \") + \" do not match the hash sealed beside them\");\n",
+  "replace": ""
+ },
+ {
+  "name": "a table lost since the hour is not named",
+  "file": "tools/backup-open.mjs",
+  "find": ".concat(Object.keys(plain.hashes).filter((n) => !names.includes(n)))",
+  "replace": ""
+ },
+ {
+  "name": "an order export of another kind opens",
+  "file": "tools/backup-open.mjs",
+  "find": "if (!envelope || envelope.app !== \"salt-order-export\" || envelope.v !== 1) throw new Error(\"this is not a salt-order-export v1 object\");",
+  "replace": ""
+ },
+ {
+  "name": "the drill calls every table equal",
+  "file": "tools/backup-open.mjs",
+  "find": "equal: mine[t.name] === plain.hashes[t.name] }",
+  "replace": "equal: true }"
+ },
+ {
+  "name": "the drill leaves the indexes out",
+  "file": "tools/backup-open.mjs",
+  "find": "    for (const s of d.schema) db.exec(s.sql);\n",
+  "replace": ""
+ },
+ {
+  "name": "the drill counts no orders",
+  "file": "tools/backup-open.mjs",
+  "find": "answered = book.run(\"orders\", {}).orders.length;",
+  "replace": "answered = 0;"
+ },
+ {
+  "name": "the drill restores rows out of order",
+  "file": "tools/backup-open.mjs",
+  "find": "      for (const r of t.rows) st.run(...r);",
+  "replace": "      for (const r of [...t.rows].reverse()) st.run(...r);"
+ },
+ {
+  "name": "the tool prints the rows",
+  "file": "tools/backup-open.mjs",
+  "find": "    for (const t of d.tables) console.log(\"  \" + t.name.padEnd(24) + String(t.rows.length).padStart(7) + \" row(s)\");\n    if (outFile) { writeFileSync(outFile, JSON.stringify(ex, null, 1), { flag: \"wx\" }); console.log(\"WROTE (plaintext): \" + outFile); }\n    if (drill) {",
+  "replace": "    for (const t of d.tables) console.log(\"  \" + t.name.padEnd(24) + String(t.rows.length).padStart(7) + \" row(s) \" + JSON.stringify(t.rows));\n    if (outFile) { writeFileSync(outFile, JSON.stringify(ex, null, 1), { flag: \"wx\" }); console.log(\"WROTE (plaintext): \" + outFile); }\n    if (drill) {"
+ },
+ {
+  "name": "the tool runs no drill",
+  "file": "tools/backup-open.mjs",
+  "find": "const outFile = arg(\"--out\"), sqlFile = arg(\"--sql\"), replace = rest.includes(\"--replace\"), drill = rest.includes(\"--drill\");",
+  "replace": "const outFile = arg(\"--out\"), sqlFile = arg(\"--sql\"), replace = rest.includes(\"--replace\"), drill = false;"
+ }
+]
