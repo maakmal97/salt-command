@@ -8817,7 +8817,7 @@ export const OWNER_JS = `
      account; each stream's money with its count under it; the share; the reward's bar in units. Rank is the order the rows come in. Where there is no room each
      associate is a brief line (Ambient's amb-table--brief): the code, the share trailing, the three streams in one line, the reward's bar last. */
   function nBookName(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return k.charAt(0).toUpperCase()+k.slice(1); }
-  var ASSOC_HEADS=['Associate','Bought','Sold','Brought in','Share','Reward, units'];
+  var ASSOC_HEADS=['Associate','Bought','Sold','Brought in','Share','Reward, units'], ASSOC_OPEN={};
   function assocCode(code, act){
     var acc=OWNER.accounts.filter(function(x){ return x.code===code&&x.username; })[0];
     if(!acc) return el('b','acode',code);
@@ -8832,9 +8832,16 @@ export const OWNER_JS = `
     table.appendChild(el('thead')).appendChild(hr);
     products.forEach(function(p){
       var body=el('tbody'), tiered=p.rows.some(function(r){ return !!r.reward; }), g=el('tr','amb-table__group'), gh=el('th');
+      var words=nBookName(p.product)+' · '+(p.rows.length+(p.rows.length===1?' associate':' associates')+(p.rows.length&&!tiered?' · no reward on this book':''));
       body.setAttribute('data-book',p.product);
       gh.setAttribute('scope','rowgroup'); gh.colSpan=ASSOC_HEADS.length;
-      gh.textContent=nBookName(p.product)+' · '+(p.rows.length+(p.rows.length===1?' associate':' associates')+(p.rows.length&&!tiered?' · no reward on this book':''));
+      if(p.rows.length&&!tiered){
+        /* 01 Dec 2026, his word: a book with no reward starts folded (Ambient 0.7.47's toggle); its rows stay a tap away, and stay open across a redraw once opened */
+        var bid='assoc-'+String(p.product).toLowerCase().replace(/[^a-z0-9]/g,''), tg=actOn(el('button','amb-table__toggle afold',words),'assoc.fold',p.product);
+        body.id=bid; tg.type='button'; tg.setAttribute('aria-controls',bid); tg.setAttribute('aria-expanded',ASSOC_OPEN[p.product]?'true':'false');
+        tg.addEventListener('click', function(){ var open=tg.getAttribute('aria-expanded')!=='true'; tg.setAttribute('aria-expanded',open?'true':'false'); if(open) ASSOC_OPEN[p.product]=1; else delete ASSOC_OPEN[p.product]; });
+        gh.appendChild(tg);
+      } else gh.textContent=words;
       g.appendChild(gh); body.appendChild(g);
       if(!p.rows.length){ var nr=el('tr','amb-table__none'), nd=el('td',null,'Nobody on this book yet.'); nd.colSpan=ASSOC_HEADS.length; nr.appendChild(nd); body.appendChild(nr); }
       p.rows.forEach(function(r){
