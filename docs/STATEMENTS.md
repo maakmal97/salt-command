@@ -1782,6 +1782,9 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   when it waits on him and ember when late, the total, the move as a lit ghost that asks once and sends what it sent) and, from 1080px, one plain table
   (Code, Book, Way, Units, Waiting, Total, move), drawn one at a time; the row's `aria-label` reads out every book. The Way is a word, never a row's id. The
   move is a ghost on a list; the one filled pill lives in the open order.
+  **The counts (2 Dec 2026, his word):** To do and Open say how many orders they hold, Done and Ended carry no figure and are dimmed only while empty
+  (`ordSegPaint`); the Orders count on the bar is the orders the list files in To do or Open (`ordFiled`, the part `drawMaker` files by) with the book's live
+  rows, trips and same days, so it equals To do and Open as drawn: an order written off on the book is Ended and not counted, and a closed one that waits on him is.
   claims under Payments, the group orders under Group, Order for them at the head of the place), **Customers** (Accounts,
   Messages, Links, Associates: the list and the card, the chat, the guest links, the report card), **Record** (Entry,
   Customers, Pricing: the forms by the part they belong to; each waits for his approval under Orders > Approve) and

@@ -682,7 +682,7 @@ const ADMIN_PARTS = {
    cards, his alerts and the test surface's Payments place open it. */
 const ADMIN_ORDER_STAGES = ["todo", "open", "done", "ended"];
 /* 16 Nov 2026, the move to Ambient (place G): the four stages are Ambient's Segment, each with its count, one with none dimmed (aria-disabled, the count 0: stmt/owner.js paintOrdCounts);
-   the More group of rows under the list went on 18 Nov 2026 (above) */
+   the More group of rows under the list went on 18 Nov 2026 (above); since 2 Dec 2026 (his word) only To do and Open say their count, Done and Ended none */
 /* 18 Nov 2026 (Ambient 0.7.20, his answer A): a place's parts are underlined tabs across the content from 960px (amb-segment--tabs), so they never read as the filter pills under them; a phone keeps the segment */
 /* 22 Nov 2026 (the place head): the segment is the head's first row, sliding where more than fit, never wrapping */
 const ordSegment = () => '<div class="amb-segment amb-segment--tabs amb-segment--slide aparts" role="group" aria-label="Orders" data-place="orders">'
