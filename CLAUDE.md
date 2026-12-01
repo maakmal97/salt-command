@@ -242,8 +242,8 @@ worktrees sit in `.worktrees\`, Claude's in `.claude\worktrees\`.
   (`0` the moderator, `1` the turn holder, then the queue, then lanes with no landing); rename with `set_session_title` in the
   turn the queue changes.
 - **One build at a time** (his words of 12 Oct 2026, "complete one build at a time"; amended 13 Oct 2026: wholly independent
-  builds may run at once, each in its own worktree). Fable reviews only changes touching money, payment data, the Worker's
-  routes or the Desk master.
+  builds may run at once, each in its own worktree). Fable plans and reviews every change (root `CLAUDE.md`, Fable plans,
+  Fable reviews); past its meter, Fable reviews only changes touching money, payment data, the Worker's routes or the Desk master.
 - **Re-merge only on overlap** (09 Oct 2026): before merging, compare `git diff --name-only` of base..origin/master with
   base..head; no shared file and no version bump merges as built (`--match-head-commit`), a shared file or a bump re-merges once,
   when the moderator calls it. Phone folds touch only `ledger/*`, `master/*`, `public/desk.html` and `public/rev.json`.
