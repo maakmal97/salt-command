@@ -49360,9 +49360,24 @@ await (async () => {
   await (await import("./pricing-words.mjs")).run({ ok });
 })();
 
-section("13 Oct 2026: B5 of #62, the Desk is a dashboard: no control writes the book, and the writes it keeps still work");
+section("13 Oct 2026: B5 of #62, the Desk is a dashboard: no control on the first half of its views writes the book");
 await (async () => {
-  await (await import("./desk-dashboard.mjs")).run({ ok });
+  await (await import("./desk-dashboard.mjs")).runControls({ ok }, 0);
+})();
+
+section("13 Oct 2026: B5 of #62, the Desk is a dashboard: no control on the second half of its views writes the book");
+await (async () => {
+  await (await import("./desk-dashboard.mjs")).runControls({ ok }, 1);
+})();
+
+section("13 Oct 2026: B5 of #62, the Desk is a dashboard: the writes it keeps still work");
+await (async () => {
+  await (await import("./desk-dashboard.mjs")).runKept({ ok });
+})();
+
+section("13 Oct 2026: B5 of #62, the Desk is a dashboard: the recovery panel is the one road to /queue");
+await (async () => {
+  await (await import("./desk-dashboard.mjs")).runRecovery({ ok });
 })();
 
 section("14 Oct 2026: the Desk shows a live clock, and a queue refusal reads as the Worker's own words");

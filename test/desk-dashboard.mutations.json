@@ -6,11 +6,6 @@
  {"name":"a plan carries a Hush that posts to /hush","find":"adminLink('tip/'+o.id,'Hide on Salt Admin')}","replace":"adminLink('tip/'+o.id,'Hide on Salt Admin')+'<button class=\"vbtn\" onclick=\"fetch(&quot;hush&quot;,{method:&quot;POST&quot;,body:&quot;{}&quot;})\">Hush</button>'}"},
  {"name":"the Names panel carries a Save that posts to /bio","find":"Read only. Names change through Amend ID on Salt Admin.","replace":"<button class=\"vbtn\" onclick=\"fetch(&quot;bio&quot;,{method:&quot;POST&quot;,body:&quot;{}&quot;})\">Save</button>"},
  {"name":"To do carries a Save that posts to /queue","find":"${wbVaultRetryMarkup()}<div id=\"queueBox\"></div>","replace":"<button class=\"vbtn\" onclick=\"fetch(&quot;queue&quot;,{method:&quot;POST&quot;,body:&quot;{}&quot;})\">Save</button>${wbVaultRetryMarkup()}<div id=\"queueBox\"></div>"},
- {"name":"unsent entries feed the figures again","find":"let OVERLAY_UNSENT=false;","replace":"let OVERLAY_UNSENT=true;"},
- {"name":"the restock date's Set no longer posts to /expected","find":"const go=()=>fetch('expected',{method:'POST',headers:qHeaders(),body:JSON.stringify({product:p,on})});","replace":"const go=()=>fetch('expectedx',{method:'POST',headers:qHeaders(),body:JSON.stringify({product:p,on})});"},
  {"name":"the waiting stamp no longer reaches the site","find":"fetch('orders/waiting',{method:'POST'","replace":"fetch('orders/waitin',{method:'POST'"},
- {"name":"the recovery panel's Send posts nothing","find":"else{const ok=await qPost();","replace":"else{const ok=false;"},
- {"name":"a 401 on the recovery Send is not asked about the key","find":"if(r.status===401&&saltAskWriteKey()){ sending=qNewestAt(qCloudQueue());","replace":"if(false&&saltAskWriteKey()){ sending=qNewestAt(qCloudQueue());"},
- {"name":"the kept orders read no longer reaches the orders","find":"const go=()=>fetch('orders',{cache:'no-store',headers:qHeaders()});","replace":"const go=()=>fetch('ordr',{cache:'no-store',headers:qHeaders()});"},
  {"name":"the kept drafts read posts instead of reading","find":"const go=()=>fetch('drafts?status=pending',{cache:'no-store',headers:qHeaders()});","replace":"const go=()=>fetch('drafts?status=pending',{method:'POST',cache:'no-store',headers:qHeaders()});"}
 ]

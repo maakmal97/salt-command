@@ -1,0 +1,6 @@
+[
+ {"name":"the restock date's Set no longer posts to /expected","find":"const go=()=>fetch('expected',{method:'POST',headers:qHeaders(),body:JSON.stringify({product:p,on})});","replace":"const go=()=>fetch('expectedx',{method:'POST',headers:qHeaders(),body:JSON.stringify({product:p,on})});"},
+ {"name":"the waiting stamp no longer reaches the site","find":"fetch('orders/waiting',{method:'POST'","replace":"fetch('orders/waitin',{method:'POST'"},
+ {"name":"the kept orders read no longer reaches the orders","find":"const go=()=>fetch('orders',{cache:'no-store',headers:qHeaders()});","replace":"const go=()=>fetch('ordr',{cache:'no-store',headers:qHeaders()});"},
+ {"name":"the kept drafts read posts instead of reading","find":"const go=()=>fetch('drafts?status=pending',{cache:'no-store',headers:qHeaders()});","replace":"const go=()=>fetch('drafts?status=pending',{method:'POST',cache:'no-store',headers:qHeaders()});"}
+]

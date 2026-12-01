@@ -1,0 +1,5 @@
+[
+ {"name":"unsent entries feed the figures again","find":"let OVERLAY_UNSENT=false;","replace":"let OVERLAY_UNSENT=true;"},
+ {"name":"the recovery panel's Send posts nothing","find":"else{const ok=await qPost();","replace":"else{const ok=false;"},
+ {"name":"a 401 on the recovery Send is not asked about the key","find":"if(r.status===401&&saltAskWriteKey()){ sending=qNewestAt(qCloudQueue());","replace":"if(false&&saltAskWriteKey()){ sending=qNewestAt(qCloudQueue());"}
+]

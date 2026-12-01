@@ -4,7 +4,9 @@ import { openMaster } from "../tools/payload.mjs";
    control on the page is pressed, and nothing may leave the page but the writes the Desk keeps: the restock date, the pin
    filing through the vault, an alert and the waiting stamp. The recovery panel's Send is the
    only road to /queue. */
-export async function run({ ok }) {
+/* Three sections since 02 Dec 2026 (build speed fix 5a), each on its own window of this one fixture: every control pressed,
+   the writes the Desk keeps, and the recovery panel. */
+async function open() {
   const swallow = () => { };
   process.on("unhandledRejection", swallow);
   const { w } = await openMaster();
@@ -78,11 +80,24 @@ export async function run({ ok }) {
 
     /* the two reads the Desk keeps, so To do carries its waiting-on-the-site row and Spots to file its rows when they are drawn */
     await w.eval("apLoad(true)"); await w.eval("ordLoad(true)");
+    return { w, D: w.document, posts, ctl, settle, done: () => { process.off("unhandledRejection", swallow); w.close(); } };
+  } catch (e) {
+    process.off("unhandledRejection", swallow); w.close();
+    throw e;
+  }
+}
 
+/* the views in two halves, a section each (the first takes the odd one), so every view is pressed by one of them */
+export async function runControls({ ok }, half) {
+  const f = await open();
+  const { w, posts, ctl, settle } = f;
+  try {
     /* ---- draw every part, with the fixture, and press every control that is not the recovery panel's ---- */
     /* WeakSet deduplicates persistent DOM nodes across parts so controls outside the active panel are not re-clicked 13x */
     const D = w.document;
-    const views = JSON.parse(w.eval("JSON.stringify(VIEWS.map(function(v){return [v.id,[v.lead].concat(v.parts)];}))"));
+    const allViews = JSON.parse(w.eval("JSON.stringify(VIEWS.map(function(v){return [v.id,[v.lead].concat(v.parts)];}))"));
+    const cut = Math.ceil(allViews.length / 2), views = half ? allViews.slice(cut) : allViews.slice(0, cut);
+    const which = views.map(([id]) => id).join(", ");
     const seen = []; const handlers = []; let pressed = 0;
     const clicked = new WeakSet();
     const sources = (el) => (el.getAttribute("onclick") || "") + " " + (typeof el.onclick === "function" ? el.onclick.name : "");
@@ -111,16 +126,24 @@ export async function run({ ok }) {
     const allowed = /^(expected|orders\/waiting|geo\/expand|push\/(subscribe|unsubscribe|send)|vault(\/.*)?)$/;
     const stray = posts.filter((p) => forbidden.test(p.path) || !allowed.test(p.path));
     ok(pressed > 20 && posts.every((p) => allowed.test(p.path)) && !stray.length,
-      "pressing every control on every part posts only what the Desk keeps (" + pressed + " pressed): " + (JSON.stringify(stray.slice(0, 4)) || "none"));
+      "pressing every control on every part of " + which + " posts only what the Desk keeps (" + pressed + " pressed): " + (JSON.stringify(stray.slice(0, 4)) || "none"));
     ok(JSON.parse(w.eval("JSON.stringify(queue.map(function(q){return q.at;}))")).join() === "2099-01-01T00:00:01.000Z"
       && JSON.parse(w.localStorage.getItem("saltQueue") || "[]").length === 1,
       "and no control adds to, removes from or rewrites the queue this device holds");
     const deny = /(fetch\(|sendBeacon|XMLHttpRequest|apDecide|apWithdraw|ordAct|ordSheetAct|bullPost|obsAct|hushPost|wbRecord|undoEntry|undoLast|bioSave|addParty|mapPlaceFromVault|tierSet|tierAcceptAll|driftSet|driftClear|partnerMake|redeemRebate|shQueueHouse|edSubmit|updQueue|ledNew|ledMenu|ledEdit|qFlush)/;
     ok(!handlers.some((s) => deny.test(s)),
-      "no control on any part names a handler of the retired writes, or posts from its own markup: " + (handlers.find((s) => deny.test(s)) || "none"));
+      "no control on any part of " + which + " names a handler of the retired writes, or posts from its own markup: " + (handlers.find((s) => deny.test(s)) || "none"));
     const dead = ["#orderbtn", "#wbRec", "#apAdd", "#vsave", "#edSave", "#updGo", "#bullSet", "#bullClear", "button[data-ord]", "button[data-ap]", "button[data-wd]", "input[data-say]"].filter((s) => D.querySelector(s));
-    ok(!dead.length, "and none of the retired controls is in the page: " + (dead.join(", ") || "none"));
+    ok(!dead.length, "and none of the retired controls is in the page with " + which + " drawn: " + (dead.join(", ") || "none"));
+  } finally {
+    f.done();
+  }
+}
 
+export async function runKept({ ok }) {
+  const f = await open();
+  const { w, D, posts, ctl, settle } = f;
+  try {
     /* ---- the writes the Desk keeps still work ---- */
     posts.length = 0;
     w.eval("switchTab('inventory')"); await settle();   /* the restock date is on Stock since 17 Oct 2026 */
@@ -144,7 +167,15 @@ export async function run({ ok }) {
     const read = JSON.parse(w.eval("JSON.stringify([AP_DRAFTS.length, ORD_OPEN.length])"));
     ok(read.join() === "2,11" && posts.every((p) => p.path === "orders/waiting"),
       "the kept reads of the drafts and the orders fill what To do and Spots to file read, and post only the waiting stamp: " + JSON.stringify([read, posts.map((p) => p.path)]));
+  } finally {
+    f.done();
+  }
+}
 
+export async function runRecovery({ ok }) {
+  const f = await open();
+  const { w, D, posts, ctl, settle } = f;
+  try {
     /* ---- the recovery panel is the one road to /queue ---- */
     posts.length = 0;
     w.eval("switchTab('today')"); await settle();   /* the recovery panel is #queueBox on To do since 18 Oct 2026 */
@@ -172,7 +203,6 @@ export async function run({ ok }) {
     ok(w.eval("OVERLAY_UNSENT") === false,
       "unsent entries are switched out of every figure");
   } finally {
-    process.off("unhandledRejection", swallow);
-    w.close();
+    f.done();
   }
 }
