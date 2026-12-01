@@ -50,7 +50,7 @@
  {
   "name": "a manifest is not under its module's section",
   "file": "tools/pins.mjs",
-  "find": "...names(sections, base + \".mjs\"), ",
+  "find": "...sectionsFor(base + \".mjs\"), ",
   "replace": ""
  },
  {
@@ -94,5 +94,119 @@
   "file": "tools/pins.mjs",
   "find": "process.exit(2); }\n  let rows;",
   "replace": "process.exit(0); }\n  let rows;"
+ },
+ {
+  "name": "manifests read by the dot-only pattern",
+  "file": "tools/pins.mjs",
+  "find": "export const MANIFEST = /mutations?[.]json$/;",
+  "replace": "export const MANIFEST = /[.]mutations?[.]json$/;"
+ },
+ {
+  "name": "a hyphen-named manifest keeps its suffix in its base",
+  "file": "tools/pins.mjs",
+  "find": "f.replace(/[.-]mutations?\\.json$/, \"\")",
+  "replace": "f.replace(/\\.mutations?\\.json$/, \"\")"
+ },
+ {
+  "name": "a regex's \\s is read as its letter",
+  "file": "tools/pins.mjs",
+  "find": "const GAP = new Set([\"s\", \"S\",",
+  "replace": "const GAP = new Set([\"S\","
+ },
+ {
+  "name": "a string's \\n is read as its letter",
+  "file": "tools/pins.mjs",
+  "find": "\"b\", \"B\", \"n\", \"r\",",
+  "replace": "\"b\", \"B\", \"r\","
+ },
+ {
+  "name": "a bracket is kept",
+  "file": "tools/pins.mjs",
+  "find": "    if (n < 128 ? (n >= 97 && n <= 122) || (n >= 65 && n <= 90) || (n >= 48 && n <= 57) : /[\\p{L}\\p{N}]/u.test(c)) {",
+  "replace": "    if (c === \"[\" || (n < 128 ? (n >= 97 && n <= 122) || (n >= 65 && n <= 90) || (n >= 48 && n <= 57) : /[\\p{L}\\p{N}]/u.test(c))) {"
+ },
+ {
+  "name": "an escaped dot keeps its backslash",
+  "file": "tools/pins.mjs",
+  "find": "      if (cp >= 0 && cp <= 0x10ffff) { keep(String.fromCodePoint(cp)); i += m[0].length; }\n      continue;",
+  "replace": "      if (cp >= 0 && cp <= 0x10ffff) { keep(String.fromCodePoint(cp)); i += m[0].length; } else { s += c; at.push(line); }\n      continue;"
+ },
+ {
+  "name": "\\u and \\x are not read",
+  "file": "tools/pins.mjs",
+  "find": "const cp = m ? parseInt(m[1] || m[2], 16) : -1;",
+  "replace": "const cp = -1;"
+ },
+ {
+  "name": "\\\\ is not one backslash",
+  "file": "tools/pins.mjs",
+  "find": "if (d === \"\\\\\" || GAP.has(d)) { i++; continue; }",
+  "replace": "if (GAP.has(d)) { i++; continue; }"
+ },
+ {
+  "name": "a needle inside the text is not named",
+  "file": "tools/pins.mjs",
+  "find": "r.includes(w.r) || (r.length >= 4 && w.r.includes(r))",
+  "replace": "r.includes(w.r)"
+ },
+ {
+  "name": "a needle of any length inside the text is named",
+  "file": "tools/pins.mjs",
+  "find": "(r.length >= 4 && w.r.includes(r))",
+  "replace": "(r.length >= 0 && w.r.includes(r))"
+ },
+ {
+  "name": "a section naming ../test/ is not read",
+  "file": "tools/pins.mjs",
+  "find": "const USES = /(?:\\.\\/|\\.\\.\\/test\\/)([\\w.-]+\\.(?:mjs|json))/g;",
+  "replace": "const USES = /(?:\\.\\/)([\\w.-]+\\.(?:mjs|json))/g;"
+ },
+ {
+  "name": "a module's importers are not followed",
+  "file": "tools/pins.mjs",
+  "find": ", ...(importers.get(file) || []).flatMap((g) => [...pre(g), ...direct(g)])",
+  "replace": ""
+ },
+ {
+  "name": "a prelude import runs in no section",
+  "file": "tools/pins.mjs",
+  "find": "const pre = (file) => (prelude.has(file) ? [PRELUDE] : []);",
+  "replace": "const pre = (file) => [];"
+ },
+ {
+  "name": "a prelude line runs in no section",
+  "file": "tools/pins.mjs",
+  "find": "(line < first ? [PRELUDE] :",
+  "replace": "(false ? [PRELUDE] :"
+ },
+ {
+  "name": "a needle's row names no needle section",
+  "file": "tools/pins.mjs",
+  "find": "', and \"' + NEEDLES + '\"'",
+  "replace": "''"
+ },
+ {
+  "name": "a needle's row names no --mutations run",
+  "file": "tools/pins.mjs",
+  "find": "(r.sections.length ? \" with --mutations \" + r.file : \"\")",
+  "replace": "\"\""
+ },
+ {
+  "name": "the command exits 0 on a text it refuses",
+  "file": "tools/pins.mjs",
+  "find": "console.error(\"pins: \" + e.message); process.exit(2);",
+  "replace": "console.error(\"pins: \" + e.message); process.exit(0);"
+ },
+ {
+  "name": "the closing line counts every text as pinned",
+  "file": "tools/pins.mjs",
+  "find": "\" pin \" + held.size + \" of \"",
+  "replace": "\" pin \" + texts.length + \" of \""
+ },
+ {
+  "name": "the closing line names no text left unpinned",
+  "file": "tools/pins.mjs",
+  "find": "(free.length ? \"; nothing pins \" + free.map((t) => JSON.stringify(t)).join(\", \") : \"\")",
+  "replace": "\"\""
  }
 ]

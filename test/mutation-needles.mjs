@@ -10,6 +10,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { mutate } from "../tools/section.mjs";
+import { MANIFEST } from "../tools/pins.mjs";   /* 01 Dec 2026: the one pattern a manifest is named by, which tools/pins.mjs reads them by too */
 import { TIDE_OFF } from "./tide-off.mjs";
 
 const MASTER = "master/salt_command.html";
@@ -39,7 +40,7 @@ export async function run({ ok, REPO }) {
      stale by construction and would turn the check red whether or not the stale needle it planted elsewhere was seen (a vacuous
      red). tools/section.mjs refuses a stale needle of it when it runs it. */
   const SELF = "mutation-needles.mutations.json";
-  const manifests = readdirSync(join(REPO, "test")).filter((f) => /mutations?[.]json$/.test(f) && f !== SELF).sort();
+  const manifests = readdirSync(join(REPO, "test")).filter((f) => MANIFEST.test(f) && f !== SELF).sort();
   const faults = [];
   for (const f of manifests) {
     let list = null;
