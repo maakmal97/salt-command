@@ -24552,7 +24552,7 @@ function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_
     new PerformanceObserver(l=>l.getEntries().forEach(e=>{P.n.long++;put({k:'long',t:Math.round(e.startTime),ms:Math.round(e.duration)});})).observe({type:'longtask',buffered:true});}catch(e){}
   window.SALT_PERF=P;
   window.saltPerf=function(){
-    return ['SALT_PERF, build '+(typeof SALT_BUILD_ID!=='undefined'?SALT_BUILD_ID:'unbuilt')+', since '+P.at+': '+P.n.render+' renders, '+P.n.recompute+' recomputes, '+P.n.long+' long tasks',
+    return ['SALT_PERF, build '+(window.SALT_BUILD_ID||'unbuilt')+', since '+P.at+': '+P.n.render+' renders, '+P.n.recompute+' recomputes, '+P.n.long+' long tasks',
       'renders by reason: '+(Object.keys(P.why).sort((a,b)=>P.why[b]-P.why[a]).map(w=>P.why[w]+' '+w).join('; ')||'none'),
       'the last '+P.ring.length+', at ms after the open, kind, ms:']
       .concat(P.ring.map(e=>String(e.t).padStart(8)+'  '+e.k.padEnd(9)+String(e.ms).padStart(8)
