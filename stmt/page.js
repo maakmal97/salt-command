@@ -2657,7 +2657,7 @@ const CLIENT_JS = `
         th.appendChild(tr); t.appendChild(th);
         var tb=el('tbody');
         shown.forEach(function(l){
-          var row=el('tr'), cells=[[tw('rew.date'),l.date||'','is-day amb-table__bare'],[tw('rew.what'),tw(l.kind==='own'?'rew.bought':'rew.through'),'',1],[tw('sh.size'),unitsOf(l.qty,p.unit),'is-num amb-table__bare'],['RM',rm(l.rm),'is-num amb-table__lead amb-table__bare']];
+          var row=el('tr'), cells=[[tw('rew.date'),ymdDay(l.date),'is-day amb-table__bare'],[tw('rew.what'),tw(l.kind==='own'?'rew.bought':'rew.through'),'',1],[tw('sh.size'),unitsOf(l.qty,p.unit),'is-num amb-table__bare'],['RM',rm(l.rm),'is-num amb-table__lead amb-table__bare']];
           cells.forEach(function(c){ var td=el(c[3]?'th':'td',c[2]||null,c[1]); if(c[3]) td.setAttribute('scope','row'); else td.setAttribute('data-label',c[0]); row.appendChild(td); });
           tb.appendChild(row);
         });

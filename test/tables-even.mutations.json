@@ -92,8 +92,8 @@
  {
   "name": "the date is a labelled cell",
   "file": "stmt/page.js",
-  "find": "[tw('rew.date'),l.date||'','is-day amb-table__bare']",
-  "replace": "[tw('rew.date'),l.date||'','is-day']"
+  "find": "[tw('rew.date'),ymdDay(l.date),'is-day amb-table__bare']",
+  "replace": "[tw('rew.date'),ymdDay(l.date),'is-day']"
  },
  {
   "name": "the size is a labelled cell",
@@ -110,8 +110,14 @@
  {
   "name": "the date cell is not the day column",
   "file": "stmt/page.js",
-  "find": "[tw('rew.date'),l.date||'','is-day amb-table__bare']",
-  "replace": "[tw('rew.date'),l.date||'','amb-table__bare']"
+  "find": "[tw('rew.date'),ymdDay(l.date),'is-day amb-table__bare']",
+  "replace": "[tw('rew.date'),ymdDay(l.date),'amb-table__bare']"
+ },
+ {
+  "name": "the date is the ISO day again",
+  "file": "stmt/page.js",
+  "find": "[tw('rew.date'),ymdDay(l.date),'is-day amb-table__bare']",
+  "replace": "[tw('rew.date'),l.date||'','is-day amb-table__bare']"
  },
  {
   "name": "a second register stands in the associates' place, not even",

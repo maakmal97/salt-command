@@ -99,7 +99,7 @@ export async function run({ ok, pageWork }) {
       "the reward lines of each book are an even table in Ambient's stack and brief form, the day's head the day column and the figures right: " + J(tables.map((x) => x.className)));
     /* 6 */
     const row = tables[0] && tables[0].querySelector("tbody tr"), c = row ? [...row.children] : [];
-    ok(c.length === 4 && c[1].matches("th[scope=row]") && t(c[1]) === "Through you" && !c[1].hasAttribute("data-label") && c[0].matches("td.is-day.amb-table__bare") && c[0].getAttribute("data-label") === "Date" && t(c[0]) === "2026-09-12"
+    ok(c.length === 4 && c[1].matches("th[scope=row]") && t(c[1]) === "Through you" && !c[1].hasAttribute("data-label") && c[0].matches("td.is-day.amb-table__bare") && c[0].getAttribute("data-label") === "Date" && t(c[0]) === "12 Sep 2026"
       && c[2].matches("td.is-num.amb-table__bare") && c[2].getAttribute("data-label") === "Size" && c[3].matches("td.is-num.amb-table__lead.amb-table__bare") && c[3].getAttribute("data-label") === "RM" && t(c[3]) === "RM 270.00",
     "a line is its own heading (what it was), its ringgit the one figure trailing, its date and size bare, each cell but the heading labelled: " + J(c.map((x) => x.className || x.tagName)));
     /* 7 */
