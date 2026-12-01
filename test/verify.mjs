@@ -51157,6 +51157,11 @@ await (async () => {
   await (await import("./admin-stock-light.mjs")).run({ ok, pageWork });
 })();
 
+section("Stock by book as a status list: a meter row a book, the light one toned word with why, the shelf, the next lot and the days of cover on a bar of 28 (01 Dec 2026)");
+await (async () => {
+  await (await import("./admin-stock-rows.mjs")).run({ ok, pageWork });
+})();
+
 section("Salt Admin: a unit the fold raised says which it is, Associate reward or Loyalty unit, on its row and card (22 Oct 2026)");
 await (async () => {
   await (await import("./admin-reward-label.mjs")).run({ ok, pageWork });

@@ -1,0 +1,164 @@
+[
+ {
+  "name": "the list stands in no room",
+  "file": "stmt/owner.js",
+  "find": "var room=el('div','amb-room'); room.appendChild(ul); s.appendChild(room);",
+  "replace": "var room=el('div'); room.appendChild(ul); s.appendChild(room);"
+ },
+ {
+  "name": "the list has no name",
+  "file": "stmt/owner.js",
+  "find": "ul.setAttribute('aria-label','Stock by book, worst first');",
+  "replace": ""
+ },
+ {
+  "name": "the head note drops the day",
+  "file": "stmt/owner.js",
+  "find": "'Units'+(glanceStock.today?' \\u00b7 '+glanceDay(glanceStock.today):'')",
+  "replace": "'Units'"
+ },
+ {
+  "name": "the least cover first, whatever the light",
+  "file": "stmt/owner.js",
+  "find": "return [b.light in STOCK_RANK?STOCK_RANK[b.light]:3, b.coverDays==null?Infinity:+b.coverDays]; };",
+  "replace": "return [0, b.coverDays==null?Infinity:+b.coverDays]; };"
+ },
+ {
+  "name": "the worst light first, whatever the cover",
+  "file": "stmt/owner.js",
+  "find": "return [b.light in STOCK_RANK?STOCK_RANK[b.light]:3, b.coverDays==null?Infinity:+b.coverDays]; };",
+  "replace": "return [b.light in STOCK_RANK?STOCK_RANK[b.light]:3, 0]; };"
+ },
+ {
+  "name": "Selling fast is toned",
+  "file": "stmt/owner.js",
+  "find": "STOCK_TONE={green:'pos',yellow:'',amber:'warn',red:'neg'}",
+  "replace": "STOCK_TONE={green:'pos',yellow:'warn',amber:'warn',red:'neg'}"
+ },
+ {
+  "name": "the row has no coin",
+  "file": "stmt/owner.js",
+  "find": "li.appendChild(markThumb(r.p));",
+  "replace": ""
+ },
+ {
+  "name": "the row carries no light",
+  "file": "stmt/owner.js",
+  "find": "if(r.light) li.setAttribute('data-light',r.light);",
+  "replace": ""
+ },
+ {
+  "name": "promised whatever is free",
+  "file": "stmt/owner.js",
+  "find": "why:days===0?(commit>0.009?stockFig(commit)+' promised':''):days==null?'lasts 4 wk+':'lasts '+days+' d',",
+  "replace": "why:commit>0.009?stockFig(commit)+' promised':days===0?'':days==null?'lasts 4 wk+':'lasts '+days+' d',"
+ },
+ {
+  "name": "promised with nothing agreed",
+  "file": "stmt/owner.js",
+  "find": "(commit>0.009?stockFig(commit)+' promised':'')",
+  "replace": "(stockFig(commit)+' promised')"
+ },
+ {
+  "name": "cover without its word",
+  "file": "stmt/owner.js",
+  "find": "'lasts '+days+' d'",
+  "replace": "days+' d'"
+ },
+ {
+  "name": "four weeks of cover says 4 wk",
+  "file": "stmt/owner.js",
+  "find": "'lasts 4 wk+'",
+  "replace": "'lasts 4 wk'"
+ },
+ {
+  "name": "a book with no light says Available",
+  "file": "stmt/owner.js",
+  "find": "light=b.light in STOCK_RANK?b.light:'';",
+  "replace": "light=b.light in STOCK_RANK?b.light:'green';"
+ },
+ {
+  "name": "the shelf's unit is not said",
+  "file": "stmt/owner.js",
+  "find": "amt.appendChild(el('span','amb-vh',' units on the shelf'));",
+  "replace": ""
+ },
+ {
+  "name": "the shelf's unit is drawn",
+  "file": "stmt/owner.js",
+  "find": "amt.appendChild(el('span','amb-vh',' units on the shelf'));",
+  "replace": "amt.appendChild(el('span',null,' units on the shelf'));"
+ },
+ {
+  "name": "a lot without its day",
+  "file": "stmt/owner.js",
+  "find": "'+'+stockFig(transit)+(by?' due '+glanceDay(by):'')",
+  "replace": "'+'+stockFig(transit)"
+ },
+ {
+  "name": "a lot due says its day alone",
+  "file": "stmt/owner.js",
+  "find": ":by?'Lot due '+glanceDay(by):light",
+  "replace": ":by?glanceDay(by):light"
+ },
+ {
+  "name": "green says None on order",
+  "file": "stmt/owner.js",
+  "find": "light==='green'?'':'None on order'",
+  "replace": "'None on order'"
+ },
+ {
+  "name": "nothing coming says nothing",
+  "file": "stmt/owner.js",
+  "find": "light==='green'?'':'None on order'",
+  "replace": "''"
+ },
+ {
+  "name": "a lot's units are not said to a reader",
+  "file": "stmt/owner.js",
+  "find": "if(r.lot.charAt(0)==='+') lot.appendChild(el('span','amb-vh','next lot '));",
+  "replace": ""
+ },
+ {
+  "name": "the bar is on thirty days",
+  "file": "stmt/owner.js",
+  "find": "var STOCK_SCALE=28;",
+  "replace": "var STOCK_SCALE=30;"
+ },
+ {
+  "name": "the bar runs past its end",
+  "file": "stmt/owner.js",
+  "find": "days:days==null?STOCK_SCALE:Math.min(STOCK_SCALE,days),",
+  "replace": "days:days==null?STOCK_SCALE:days,"
+ },
+ {
+  "name": "an empty shelf has cover",
+  "file": "stmt/owner.js",
+  "find": "var days=free<=0.009?0:b.coverDays==null?null:+b.coverDays;",
+  "replace": "var days=b.coverDays==null?null:+b.coverDays;"
+ },
+ {
+  "name": "the bar is read out",
+  "file": "stmt/owner.js",
+  "find": "m.max=STOCK_SCALE; m.value=r.days; m.setAttribute('aria-hidden','true');",
+  "replace": "m.max=STOCK_SCALE; m.value=r.days;"
+ },
+ {
+  "name": "the bar is the plain meter",
+  "file": "stmt/owner.js",
+  "find": "m=el('progress','amb-meter amb-meter--goods')",
+  "replace": "m=el('progress','amb-meter')"
+ },
+ {
+  "name": "a chip returns",
+  "file": "stmt/owner.js",
+  "find": "li.appendChild(markThumb(r.p));",
+  "replace": "li.appendChild(markThumb(r.p)); li.appendChild(el('span','amb-chip','x'));"
+ },
+ {
+  "name": "Free returns",
+  "file": "stmt/owner.js",
+  "find": "tx.appendChild(sub); li.appendChild(tx);",
+  "replace": "sub.appendChild(document.createTextNode(' · Free')); tx.appendChild(sub); li.appendChild(tx);"
+ }
+]
