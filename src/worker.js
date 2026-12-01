@@ -26,7 +26,7 @@ import { pageMode, servedBook } from "./book-page.js";
 import { bookTap, bookNet, ridStmts, voidEntries, voidUnlessApproved, tapMode, sourceMode, noteFallback, TAP_COLS } from "./book-tap.js";
 import { compactAndMark } from "./book-compact.js";
 import { boundOf, unfolded } from "./way.js";
-import { runBackup, backupAlarm, runBookExport, bookExportAlarm, BACKUP_CRON, runOrderExport, ORDEREXPORT_CRON } from "./backup.js";
+import { runBackup, backupAlarm, runBookExport, bookExportAlarm, BACKUP_CRON, runOrderExport, orderExportAlarm, ORDEREXPORT_CRON } from "./backup.js";
 import { klDate, readRuns, exportLanded, chainBusy, askPace, askVerdict, exportReason } from "./day-export.js";
 import { approveFigures } from "./approve-figures.js";
 import { sendPush, listSubs } from "./push.js";
@@ -3030,6 +3030,9 @@ export default {
             if (bk) { worth = true; console.log("backup alarm: " + bk); }
             const bx = await bookExportAlarm(env, new Date(event.scheduledTime || Date.now()));
             if (bx) { worth = true; console.log("book export alarm: " + bx); }
+            /* M1 (02 Dec 2026): the Counter's orders, sealed hourly; an hour failed, skipped or stopped for three hours is worth a banner */
+            const ox = await orderExportAlarm(env, new Date(event.scheduledTime || Date.now()));
+            if (ox) { worth = true; console.log("order export alarm: " + ox); }
             /* 14 Nov 2026: git's copy of the Book, written by the chain once a day; a missed day, or one GitHub will not say, rings */
             const gx = await exportAlarm(env, new Date(event.scheduledTime || Date.now()));
             if (gx) { worth = true; console.log("git export alarm: " + gx); }

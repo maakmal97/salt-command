@@ -92,10 +92,14 @@ export async function run({ ok }) {
     "the every-minute cron at minute 20 and the night's backup cron never ask the Counter for its orders");
 
   /* B. THE MORNING DIGEST HEARS OF A BACKUP THAT FAILED OR STOPPED */
-  const digest = async (record, withBucket = true) => {
+  /* since M1 the orders' export is bound and had a good hour 40 minutes ago unless a case says otherwise, so each case speaks of one thing */
+  const ORDERS_FRESH = { ok: true, at: "2026-10-25T00:20:05Z" };
+  const digest = async (record, withBucket = true, orders = ORDERS_FRESH, road = true) => {
     const w = await world(withBucket);
+    if (road) Object.assign(w.env, { STMT_SITE: { fetch: async () => new Response("{}", { status: 404 }) }, STMT_DESK_KEY: "desk-key" });
     await w.kv.put("push:aa11", J({ endpoint: "https://push.example/his-phone" }));
     if (record) await w.kv.put(B.BACKUP_LAST, J(record));
+    if (orders) await w.kv.put(B.ORDEREXPORT_LAST, J(orders));
     return tick(w.env, "0 1 * * *", "2026-10-25T01:00:00Z");
   };
   const fresh = { ok: true, at: "2026-10-24T18:30:05Z" }, stale = { ok: true, at: "2026-10-23T02:00:00Z" }, failed = { ok: false, at: "2026-10-24T18:30:05Z", error: "R2 said no" };
@@ -105,6 +109,27 @@ export async function run({ ok }) {
   ok(d2.pushes.length === 1 && d2.logs.some((l) => /backup alarm: the last backup failed: R2 said no/.test(l)), "a failed backup makes the digest worth sending, and the log says why");
   ok(d3.pushes.length === 1 && d3.logs.some((l) => /never run/.test(l)), "a bucket with no record yet makes the digest worth sending: it has never run");
   ok(d4.pushes.length === 0, "with no bucket bound the digest says nothing of backups, however old the record: nothing was promised");
+
+  /* B2. M1 (02 Dec 2026): THE MORNING DIGEST HEARS OF THE ORDERS' EXPORT WHEN AN HOUR FAILED OR IT STOPPED; a good backup throughout */
+  const said = (d, re) => d.pushes.length === 1 && d.logs.some((l) => re.test(l));
+  const o1 = await digest(fresh, true, { ok: true, at: "2026-10-25T00:00:05Z" }), o4 = await digest(fresh, true, { ok: true, at: "2026-10-24T21:59:00Z" });
+  ok(o1.pushes.length === 0 && d0.pushes.length === 0, "a good hour within the last three leaves the digest quiet: " + J(o1.logs.slice(0, 3)));
+  ok(said(o4, /^order export alarm: the last good order export is more than 3 hours old$/),
+    "a last good hour more than three hours old makes the digest worth sending, so an hourly job that stops is heard of at the next 09:00: " + J(o4.logs.slice(0, 3)));
+  const oF = await digest(fresh, true, { ok: false, at: "2026-10-25T00:20:05Z", error: "the Counter answered http 503" });
+  const oS = await digest(fresh, true, { ok: false, skipped: true, at: "2026-10-25T00:20:05Z", why: "no road to the Counter" });
+  const oN = await digest(fresh, true, null), oR = await digest(fresh, true, ORDERS_FRESH, false), oT = await digest(fresh, true, { ok: true, at: "an hour ago" });
+  ok(said(oF, /^order export alarm: the last order export failed: the Counter answered http 503$/) && said(oS, /^order export alarm: the last order export failed: no road to the Counter$/),
+    "a failed hour, or one skipped, makes the digest worth sending, and the log says why, in the job's own words: " + J([oF.logs.slice(0, 2), oS.logs.slice(0, 2)]));
+  ok(said(oN, /^order export alarm: the order export has never run$/) && said(oR, /^order export alarm: the order export has no road to the Counter$/),
+    "a bucket with no record makes it worth sending, and so does a Desk with no road to the Counter, whatever good record it holds: " + J([oN.logs.slice(0, 2), oR.logs.slice(0, 2)]));
+  ok(said(oT, /more than 3 hours old/), "a good record whose time does not read is stale, never fresh: " + J(oT.logs.slice(0, 2)));
+  const oB = await digest(fresh, false, { ok: false, at: "2026-10-20T00:20:05Z", error: "x" }, false);
+  ok(oB.pushes.length === 0, "with no bucket bound the digest says nothing of the orders: nothing was promised");
+  const qv = { get: async (k) => (k === B.ORDEREXPORT_LAST ? { ok: true, at: "2026-10-25T00:20:05Z" } : null) };
+  const noKey = await B.orderExportAlarm({ BACKUP: {}, SALT_QUEUE: qv, STMT_SITE: {}, STMT_DESK_KEY: "desk-key" }, new Date("2026-10-25T01:00:00Z"));
+  const allSet = await B.orderExportAlarm({ BACKUP: {}, SALT_QUEUE: qv, STMT_SITE: {}, STMT_DESK_KEY: "desk-key", BACKUP_PUBLIC_JWK: "{}" }, new Date("2026-10-25T01:00:00Z"));
+  ok(noKey === "the order export has no public key to seal with" && allSet === null, "a bucket with no public key is said, whatever good record KV holds: " + J([noKey, allSet]));
 
   /* C. THE CONFIG: THE CRON AND THE BUCKET ARRIVE TOGETHER, OR NOT AT ALL */
   const cfg = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, ""));

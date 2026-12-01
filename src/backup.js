@@ -262,6 +262,22 @@ export async function runOrderExport(env, now = new Date()) {
   }
 }
 
+/* M1: the morning digest's question for the orders. Silent with no bucket, as the backup's; else a sentence when a binding the job needs is
+   missing (read here, so an old good record cannot hide it), when it never ran, when its last hour failed or was skipped, or when its last
+   good hour is more than three hours old. It runs hourly, so three hours is two ticks missed, and a stop is heard of at the next 09:00. */
+export const ORDEREXPORT_STALE_MS = 3 * 3600000;
+export async function orderExportAlarm(env, now = new Date()) {
+  if (!env.SALT_QUEUE || !env.BACKUP) return null;
+  if (!env.BACKUP_PUBLIC_JWK) return "the order export has no public key to seal with";
+  if (!env.STMT_SITE || !env.STMT_DESK_KEY) return "the order export has no road to the Counter";
+  let last = null; try { last = await env.SALT_QUEUE.get(ORDEREXPORT_LAST, "json"); } catch (e) { /* unreadable reads as never run */ }
+  if (!last) return "the order export has never run";
+  if (!last.ok) return "the last order export failed: " + (last.error || last.why || "no reason recorded");
+  const t = Date.parse(last.at);
+  if (!Number.isFinite(t) || now.getTime() - t > ORDEREXPORT_STALE_MS) return "the last good order export is more than 3 hours old";
+  return null;
+}
+
 export async function bookExportAlarm(env, now = new Date()) {
   if (!env.BACKUP || !env.SALT_QUEUE || !env.BOOK) return null;
   let last = null; try { last = await env.SALT_QUEUE.get(BOOKEXPORT_LAST, "json"); } catch (e) { /* unreadable reads as never run */ }

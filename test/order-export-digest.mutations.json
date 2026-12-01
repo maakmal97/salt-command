@@ -1,0 +1,62 @@
+[
+ {
+  "name": "the digest never asks about the orders",
+  "file": "src/worker.js",
+  "find": "const ox = await orderExportAlarm(env, new Date(event.scheduledTime || Date.now()));",
+  "replace": "const ox = null;"
+ },
+ {
+  "name": "the orders' alarm does not make the digest worth sending",
+  "file": "src/worker.js",
+  "find": "if (ox) { worth = true; console.log(\"order export alarm: \" + ox); }",
+  "replace": "if (ox) { console.log(\"order export alarm: \" + ox); }"
+ },
+ {
+  "name": "the orders' alarm speaks with no bucket",
+  "file": "src/backup.js",
+  "find": "  if (!env.SALT_QUEUE || !env.BACKUP) return null;\n  if (!env.BACKUP_PUBLIC_JWK) return \"the order export has no public key to seal with\";",
+  "replace": "  if (!env.SALT_QUEUE) return null;\n  if (!env.BACKUP_PUBLIC_JWK) return \"the order export has no public key to seal with\";"
+ },
+ {
+  "name": "a missing public key is not said",
+  "file": "src/backup.js",
+  "find": "  if (!env.BACKUP_PUBLIC_JWK) return \"the order export has no public key to seal with\";\n",
+  "replace": ""
+ },
+ {
+  "name": "a missing road is not said",
+  "file": "src/backup.js",
+  "find": "  if (!env.STMT_SITE || !env.STMT_DESK_KEY) return \"the order export has no road to the Counter\";\n",
+  "replace": ""
+ },
+ {
+  "name": "an export that never ran is not said",
+  "file": "src/backup.js",
+  "find": "if (!last) return \"the order export has never run\";",
+  "replace": "if (!last) return null;"
+ },
+ {
+  "name": "a failed hour is not said",
+  "file": "src/backup.js",
+  "find": "  if (!last.ok) return \"the last order export failed: \" + (last.error || last.why || \"no reason recorded\");\n",
+  "replace": ""
+ },
+ {
+  "name": "the brief's 36 hours",
+  "file": "src/backup.js",
+  "find": "export const ORDEREXPORT_STALE_MS = 3 * 3600000;",
+  "replace": "export const ORDEREXPORT_STALE_MS = 36 * 3600000;"
+ },
+ {
+  "name": "a good hour is called stale",
+  "file": "src/backup.js",
+  "find": "export const ORDEREXPORT_STALE_MS = 3 * 3600000;",
+  "replace": "export const ORDEREXPORT_STALE_MS = 0.5 * 3600000;"
+ },
+ {
+  "name": "a record with no time reads as fresh",
+  "file": "src/backup.js",
+  "find": "if (!Number.isFinite(t) || now.getTime() - t > ORDEREXPORT_STALE_MS)",
+  "replace": "if (now.getTime() - t > ORDEREXPORT_STALE_MS)"
+ }
+]
