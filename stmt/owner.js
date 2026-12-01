@@ -4898,6 +4898,9 @@ export const OWNER_JS = `
   var STAGE_OF={placed:'placed', acknowledged:'confirmed', ready:'ready', done:'done'};
   /* 2 Nov 2026: the part an order is listed in: To do when it waits on him, else its stage's (Open for Agreed, Ready and Out or paid) */
   function ordPartFor(stage,waits){ return waits?'todo':ORD_PART_OF[stage]||'ended'; }
+  /* 2 Dec 2026 (his word: the bar said 7 waiting while To do held none and Open five): THE PART THE LIST FILES A SITE ORDER IN, '' for none (a closed practice order).
+     drawMaker files by it and ordOpenCount counts by it, so the count and the list cannot part again (two orders written off on the book, still ready on the Counter, were counted and listed under Ended) */
+  function ordFiled(o){ var parts=orderPartsOf(o); return parts?ordPartFor(parts.replace('orders.',''),orderWaits(o)):''; }
   /* 17 Oct 2026, HIS FLOW: an agreed order whose goods are all out, or that is paid in full, is Delivered or paid until it is both (the Desk's flowStage
      for a row of the book, the same rule) */
   function orderPartsOf(order){
@@ -5202,10 +5205,12 @@ export const OWNER_JS = `
   }
   /* 3 Nov 2026 (his word: CN3-WM's book row and trip stood in Open and were never counted): THE ORDERS COUNT IS EVERY OPEN ORDER THE LIST HOLDS, a site order
      still open and, since 17 Oct 2026, a row of the book, an order of several books or a buyer's same day not done or ended (the Desk's flowStage), as
-     drawOrderList files them. Painted by drawCounts, which every read of the orders runs after the list; a practice order is not counted. */
+     drawOrderList files them. Painted by drawCounts, which every read of the orders runs after the list; a practice order is not counted.
+     2 Dec 2026: a site order is counted by the part the list files it in (ordFiled), To do or Open, so the count is To do and Open as drawn: one written off on the
+     book is Ended and not counted, and a closed one that waits on him (a question unanswered, a send again) is in To do and counted. */
   function ordOpenCount(){
     var m=makerData||{}, live=function(g){ return !!g&&g.stage!=='done'&&g.stage!=='ended'; };
-    return (m.orders||[]).filter(function(o){ return !o.test&&ordOpen(o); }).length+[].concat(m.rows||[],m.trips||[],m.sameDay||[]).filter(live).length;
+    return (m.orders||[]).filter(function(o){ var f=ordFiled(o); return !o.test&&(f==='todo'||f==='open'); }).length+[].concat(m.rows||[],m.trips||[],m.sameDay||[]).filter(live).length;
   }
   function markOrderRows(){
     [].forEach.call(document.querySelectorAll('#makerOrderList [data-order], #makerOrderList [data-rowof]'), function(r){
@@ -5328,7 +5333,7 @@ export const OWNER_JS = `
         if(!waits&&(settled[stage]=(settled[stage]||0)+1)>ordShown(stage)) return;
       }
       /* 2 Nov 2026: cash held for an order marks it, but never moves it to To do, so the card it is held in (and its Undo) stays where it is for the ten seconds */
-      entries.push({id:o.id, order:o, stage:stage, parts:'orders.'+ordPartFor(stage,orderWaits(o)), waits:waits});
+      entries.push({id:o.id, order:o, stage:stage, parts:'orders.'+ordFiled(o), waits:waits});
     });
     /* 17 Oct 2026, HIS FLOW: every live row of the book with no live site order is an order here, at the stage the Desk read off its figures */
     /* 18 Oct 2026: an order of several books and a buyer's same-day rows are filed the same way, at the stage the Desk read off their lines */
@@ -8456,7 +8461,7 @@ export const OWNER_JS = `
       return (isFinite(ta)&&ta!==tb)?ta-tb:a.n-b.n;
     });
   }
-  /* the count on each item of the bars: Needs you counts what waits on him; Orders counts the orders still open (not ended or completed), book rows and trips with them (ordOpenCount); Customers what asks him. Record and Shop have none. A practice item is never counted. */
+  /* the count on each item of the bars: Needs you counts what waits on him; Orders counts the orders filed in To do or Open, book rows and trips with them (ordOpenCount, since 2 Dec 2026 by the list's own part); Customers what asks him. Record and Shop have none. A practice item is never counted. */
   function drawCounts(items){
     setCount('needs', items.filter(function(i){ return i.sev==='now'&&!i.practice&&i.counts; }).length);
     setCount('orders', ordOpenCount());
