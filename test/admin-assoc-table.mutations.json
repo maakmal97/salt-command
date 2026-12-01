@@ -208,5 +208,11 @@
   "file": "stmt/owner.js",
   "find": "else delete ASSOC_OPEN[p.product];",
   "replace": ""
+ },
+ {
+  "name": "an away row is dimmed by opacity again",
+  "file": "stmt/statement-css.js",
+  "find": ".atable tr.off > th, .atable tr.off > td { color: var(--amb-ink-2); }",
+  "replace": ".atable tr.off { opacity: .6; }"
  }
 ]

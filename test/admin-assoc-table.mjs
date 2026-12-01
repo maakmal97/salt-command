@@ -11,6 +11,7 @@
  *      turns the toggle the page turns it, once
  *   7  a book opened stays open when the part is drawn again and the others stay folded; a book shut again stays shut
  *   8  a book with a reward and a book with nobody have no toggle: their group row is plain words
+ *   9  an associate who is away takes the second ink on every cell, and no opacity dims the row below 4.5:1
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, enter } from "./maker-act.mjs";
 
@@ -94,5 +95,9 @@ export async function run({ ok, pageWork }) {
     const salt = (last[0] || d.body).querySelector('tbody[data-book="salt"] th[scope=rowgroup]'), emptyOne = (last[0] || d.body).querySelector('tbody[data-book="candy"] th[scope=rowgroup]');
     ok(!!salt && !!emptyOne && !salt.querySelector("button") && !emptyOne.querySelector("button") && !salt.closest("tbody").id && !emptyOne.closest("tbody").id && t(salt) === "Salt · 2 associates" && t(emptyOne) === "Candy",
       "a book with a reward and a book with nobody have no toggle, their group row plain words: " + J([t(salt), t(emptyOne)]));
+    /* 9 */
+    const css = [...d.querySelectorAll("style")].map((s) => s.textContent).join("\n");
+    ok(/\.atable tr\.off > th, \.atable tr\.off > td \{ color: var\(--amb-ink-2\); \}/.test(css) && !/\.atable tr\.off \{[^}]*opacity/.test(css) && gone.classList.contains("off"),
+      "an associate who is away takes the second ink on every cell, and no opacity dims the row: " + (css.match(/\.atable tr\.off[^}]*\}/g) || []).join(" "));
   } finally { p.w.close(); }
 }
