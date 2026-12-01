@@ -446,5 +446,65 @@
     "file": "stmt/owner.js",
     "find": "var held=editWords(body); if(held){ mktSaid=''; answer.textContent=held; return; }",
     "replace": "var held=editWords(body)||(body.why?NOTE_SHUT_SAID:''); if(held){ mktSaid=''; answer.textContent=held; return; }"
+  },
+  {
+    "name": "N8 reasonWords says nothing",
+    "file": "stmt/owner.js",
+    "find": "function reasonWords(text){ var v=noteVerdict(text); return v==='shut'?NOTE_SHUT_SAID:v==='hit'?REASON_NAME_SAID:''; }",
+    "replace": "function reasonWords(text){ return ''; }"
+  },
+  {
+    "name": "N8 reasonWords never waits for the vault",
+    "file": "stmt/owner.js",
+    "find": "return v==='shut'?NOTE_SHUT_SAID:v==='hit'?REASON_NAME_SAID:'';",
+    "replace": "return v==='hit'?REASON_NAME_SAID:'';"
+  },
+  {
+    "name": "N8 reasonWords calls a reason a note",
+    "file": "stmt/owner.js",
+    "find": "v==='hit'?REASON_NAME_SAID:'';",
+    "replace": "v==='hit'?NOTE_NAME_SAID:'';"
+  },
+  {
+    "name": "N8 reasonWords holds a clean reason",
+    "file": "stmt/owner.js",
+    "find": "v==='hit'?REASON_NAME_SAID:'';",
+    "replace": "v==='hit'?REASON_NAME_SAID:REASON_NAME_SAID;"
+  },
+  {
+    "name": "N8 Let it stand on a placed order does not read its reason",
+    "file": "stmt/owner.js",
+    "find": "var held=reasonWords(why.value); heldSay.textContent=held; heldSay.hidden=!held; if(held) return;",
+    "replace": ""
+  },
+  {
+    "name": "N8 the held words stand nowhere on a placed order",
+    "file": "stmt/owner.js",
+    "find": "qfigs.appendChild(heldSay);",
+    "replace": ""
+  },
+  {
+    "name": "N8 a take-back does not read its reason",
+    "file": "stmt/owner.js",
+    "find": "var lowHeld=lowering?reasonWords(lw.value):'';",
+    "replace": "var lowHeld='';"
+  },
+  {
+    "name": "N8 an amendment's reason is not read",
+    "file": "stmt/owner.js",
+    "find": "var held=reasonWords(input.value); if(held){ makerSay(order.id,held+' Nothing was sent.'); return; }",
+    "replace": ""
+  },
+  {
+    "name": "N9 Approve reads no one-off reason",
+    "file": "stmt/owner.js",
+    "find": "if(pay&&pay.oneOff&&typeof pay.oneOff.why==='string') out.push({text:pay.oneOff.why, field:'reason'});",
+    "replace": ""
+  },
+  {
+    "name": "N9 Approve reads no take-back reason",
+    "file": "stmt/owner.js",
+    "find": "if(cut>=0) out.push({text:pay.note.slice(cut+TAKEN_WHY.length), field:'reason'});",
+    "replace": ""
   }
 ]

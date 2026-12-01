@@ -1746,7 +1746,7 @@ export const OWNER_JS = `
      read against the vault on THIS device before they leave and again before this device approves them. Case folded: a name is matched on any of its words of three letters or more (a first name typed alone is the
      likeliest slip), a place as a whole phrase (its words alone are often common ones). The vault holds a code's name as "Name (Locality)" and its place as an address: the locality and the address are the places.
      The refusal never says what matched. With the vault shut a note with words waits ('shut'); a mark with no words needs no vault. noteVerdict is the one check: editWords and sendEdit send through it,
-     and Approve's Confirm runs it again over every draft that carries a note. sendEdit(body) posts a note, a mark or a refund edit to the Desk and answers '' once sent, else the words that refused it.
+     and Approve's Confirm runs it again over every draft that carries a note or a reason (reasonWords reads an order's reasons on sending). sendEdit(body) posts a note, a mark or a refund edit to the Desk and answers '' once sent, else the words that refused it.
      It mints an at only when the body has none: a caller that pins its own (the refund card keeps its at across taps) has it kept, so a retry of the same request is one request to the Desk and files one row; a caller that
      does not pin one files a new row on every call. Part 5's Add a note and Part 7's Rate the delivery keep theirs until their send is answered.
      The review of 01 Dec 2026: every combining mark is dropped, in any script, so a name in a script whose vowel signs are marks is read as one word; a refusal names the field it is in, Note or Reason. */
@@ -1780,6 +1780,9 @@ export const OWNER_JS = `
     var a=noteVerdict(body&&body.note), b=noteVerdict(body&&body.why);
     return a==='hit'?NOTE_NAME_SAID:b==='hit'?REASON_NAME_SAID:a==='shut'||b==='shut'?NOTE_SHUT_SAID:'';
   }
+  /* the re-check of 01 Dec 2026: a reason he types on an order (its one-off, a take-back's, an amendment's) leaves the same way and is read the same way: '' when it may go,
+     else the plain words that hold it, where he typed it */
+  function reasonWords(text){ var v=noteVerdict(text); return v==='shut'?NOTE_SHUT_SAID:v==='hit'?REASON_NAME_SAID:''; }
   async function sendEdit(body){
     var held=editWords(body); if(held) return held;
     var sent=Object.assign({},body); if(!sent.at) sent.at=new Date().toISOString();
@@ -5947,11 +5950,15 @@ export const OWNER_JS = `
           makerPlacedSay(error.raw,true); waitDraw(true,true);
           var why=makerField(qfigs,[ONE_OFF_WORDS.reason,'order.one-off-reason'],'text',makerOneDraft[order.id]||'');
           why.maxLength=120; why.required=true; why.setAttribute('data-one-off','');
+          /* the re-check of 01 Dec 2026: the reason is read against the vault before it leaves, the figures read again with it only once it may go; held, its words stand under Let it stand */
+          var heldSay=el('p','amb-field__error'); heldSay.setAttribute('role','alert'); heldSay.setAttribute('data-one-off-held',''); heldSay.hidden=true;
           var go=makerButton(qfigs,[ONE_OFF_WORDS.go,'order.one-off'],function(){
             if(!oneOffOk(why.value)) return;
+            var held=reasonWords(why.value); heldSay.textContent=held; heldSay.hidden=!held; if(held) return;
             makerOneOff[order.id]=why.value.trim(); delete makerOneDraft[order.id]; makerPlacedRead();
           },true);
           go.setAttribute('data-one-off-go',''); go.disabled=!oneOffOk(why.value);
+          qfigs.appendChild(heldSay);
           why.addEventListener('input',function(){ makerOneDraft[order.id]=why.value; go.disabled=!oneOffOk(why.value); });
         }
         total.addEventListener('input',function(){ refillGoods=false; delete makerOneOff[order.id]; delete makerOneDraft[order.id]; });
@@ -6485,6 +6492,8 @@ export const OWNER_JS = `
         /* 18 Nov 2026 (Fable's review of version 4): a take-back is an amendment of its own, so it goes alone or with a point or a window */
         if(lowering&&(Object.keys(body).length||nh!==null||np2!==null)){ makerSay(order.id,'Take back on its own: send the other changes once it has gone. Nothing was sent.'); return; }
         if(lowering&&!oneOffOk(lw.value)){ makerSay(order.id,'Say why it is taken back, in one line. Nothing was sent.'); return; }
+        /* the re-check of 01 Dec 2026: the reason is read against the vault before it leaves, as a note is */
+        var lowHeld=lowering?reasonWords(lw.value):''; if(lowHeld){ makerSay(order.id,lowHeld+' Nothing was sent.'); return; }
         if(np2!==null&&!road){ makerSay(order.id,'Choose Bank or Cash first. Nothing was sent.'); return; }
         /* what he typed of the terms is kept before any refusal, so Change opens again as he left it */
         if(Object.keys(body).length) amendMemo[order.id]={base:base, vals:[aq.input.value,at.input.value,ad.input.value,way.value]};
@@ -6534,6 +6543,7 @@ export const OWNER_JS = `
     makerAsk(order,opener,'amend',{title:ONE_OFF_WORDS.title, plain:true, primary:true, go:ONE_OFF_WORDS.go, keep:ONE_OFF_WORDS.keep, say:[asked.say], extra:[wrap],
       yes:function(){
         if(!oneOffOk(input.value)) return;
+        var held=reasonWords(input.value); if(held){ makerSay(order.id,held+' Nothing was sent.'); return; }   /* the re-check of 01 Dec 2026: read against the vault before it leaves */
         var sent=Object.assign({},body,{oneOff:input.value.trim()});
         makerTap(order,'restate',sent,ONE_OFF_WORDS.sent).then(function(done){ if(done) delete amendMemo[order.id]; });
       }});
@@ -7849,10 +7859,15 @@ export const OWNER_JS = `
     return c;
   }
   /* the words a draft carries for the vault to read, each with the field it stands in (note or reason): a note's, a mark's, a refund edit's (Ask E) and a market point's reason */
+  var TAKEN_WHY=' His reason: ';   /* engine/stages.mjs lowerTap ends a take-back's note with this and his reason */
   function draftWords(d){
-    var r=d&&d.collection==='edit'&&d.row, out=[];
+    var r=d&&d.collection==='edit'&&d.row, pay=d&&d.entry&&d.entry.payload, out=[];
     if(r&&typeof r.note==='string') out.push({text:r.note, field:'note'});
     if(r&&r.outside&&typeof r.outside.why==='string') out.push({text:r.outside.why, field:'reason'});   /* a market point's reason stands in the row as outside.why */
+    /* the re-check of 01 Dec 2026: an order's reasons. A one-off's stands in the entry as oneOff.why (an Accept, an offer, an amendment), a take-back's ends its entry's note */
+    if(pay&&pay.oneOff&&typeof pay.oneOff.why==='string') out.push({text:pay.oneOff.why, field:'reason'});
+    var cut=pay&&typeof pay.note==='string'?pay.note.indexOf(TAKEN_WHY):-1;
+    if(cut>=0) out.push({text:pay.note.slice(cut+TAKEN_WHY.length), field:'reason'});
     return out;
   }
   function entryWord(e){

@@ -11,6 +11,8 @@
  *   N   the device's name check (stmt/owner.js): a vault name's word and a place as a phrase are refused, a place's single common word passes, a note waits while the vault is shut, a mark with no words
  *       needs no vault, the check runs on a refund edit's note (Ask E) and again on Approve before it books; a refusal names the field (note or reason), every combining mark is folded
  *       (a name in a script whose vowels are marks), and a word of figures alone is left out of an address part (the re-check of 01 Dec 2026)
+ *   N8  an order's reasons, read the same way before they leave (the class swept, 01 Dec 2026): a one-off's on a placed order, a take-back's and an amendment's
+ *   N9  and again on Approve: a take-back's (the tail of the engine's own note), an amendment's and an Accept's one-off
  * Invented codes, invented vault names and places in every fixture. */
 import { readFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
@@ -19,7 +21,8 @@ import { objectState } from "./orderbook-harness.mjs";
 import { frozenBook, FROZEN_MASTER } from "./frozen.mjs";
 import { Book, tapDiffer } from "../src/book.js";
 import POSITION_ENGINE from "../engine/position.mjs";
-import { richOwnerPage, byAct, unlockPage, enter, slipFixture } from "./maker-act.mjs";
+import { richOwnerPage, byAct, unlockPage, enter, slipFixture, changeSheet } from "./maker-act.mjs";
+import { lowerTap } from "../engine/stages.mjs";
 import { openMaster } from "../tools/payload.mjs";
 import { pricingSnapshot } from "../tools/book.mjs";
 
@@ -328,6 +331,70 @@ export async function run({ ok, pageWork }) {
     } catch (e) { ok(false, "N7 shut stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
   }
 
+  /* N8 (the re-check of 01 Dec 2026, the class swept): an order's reasons leave the same way, so each is read against the vault before it leaves, where he typed it:
+     a one-off's on a placed order (under Let it stand, before the figures are read with it), a take-back's and an amendment's (on the order's card, nothing sent) */
+  {
+    const SAY_UNDER = "RM 45 under the Floor of RM 65 at 1 unit: a loss of RM 45 on this order. Give a reason and it stands as a one-off.";
+    const SAY_OVER = "RM 20 over the Ceiling of RM 175 at 1 unit. Give a reason and it stands as a one-off.";
+    const outside = (side) => ({ outside: side === "under" ? { side, by: 45, floor: 65, ceiling: 175 } : { side, by: 20, floor: 65, ceiling: 175 } });
+    const base = { u: "abcd-efgh", product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [] };
+    const vault = "makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}", NOT_SENT = " Nothing was sent.";
+    const q = await richOwnerPage({ pageWork, probe: true, bare: true,
+      review: (j) => { j.orders.push({ ...base, id: "ord-z1", status: "done", mode: "collect", qty: 1, total: 100, moved: 1, paid: 100 }, { ...base, id: "ord-z2", status: "acknowledged", mode: "collect", qty: 1, total: 120 }); return j; },
+      extra: (route, body) => (/[/]ord-p1[/]preview$/.test(route) && body && body.total < 65 && !body.oneOff ? { refuse: SAY_UNDER, detail: outside("under") }
+        : /[/]ord-z2[/]restate$/.test(route) && body && body.total > 175 && !body.oneOff ? { refuse: SAY_OVER, detail: outside("over") } : undefined) });
+    try {
+      const d = q.d;
+      await q.work.quiet();
+      const cardOf = (id) => [...d.querySelectorAll("#makerReview [data-maker-card]")].find((c) => c.getAttribute("data-maker-card") === id) || null;
+      const sent = (id, kind) => q.posts.filter((x) => x.route === "/all/maker/orders/" + id + "/" + kind).map((x) => x.body);
+      const say = (id) => ((cardOf(id) || d).querySelector("[data-maker-say]") || { textContent: "" }).textContent;
+      const find = async (id) => { for (const pt of ["todo", "open", "done"]) { if (cardOf(id)) return; byAct(d, "part.orders." + pt).click(); await q.work.quiet(); const r = byAct(d, "order.open", id); if (r) { r.click(); await q.work.quiet(); } } };
+      byAct(d, "nav.orders").click(); await q.work.quiet();
+      /* a one-off's reason on a placed order */
+      byAct(d, "order.open", "ord-p1").click(); await q.work.quiet();
+      q.type(byAct(d, "order.total", "ord-p1"), "20"); await q.work.quiet();
+      const held = () => { const n = cardOf("ord-p1") && cardOf("ord-p1").querySelector("[data-one-off-held]"); return n && !n.hidden ? n.textContent : ""; };
+      /* a reason that went when it should have waited reads the figures and the Reason line goes: said as such, so the check is red with why rather than stopped */
+      const stand = async (text) => { const line = cardOf("ord-p1") && cardOf("ord-p1").querySelector("[data-one-off]"); if (!line) return "no Reason line"; q.type(line, text); await q.work.quiet(); cardOf("ord-p1").querySelector("[data-one-off-go]").click(); await q.work.quiet(); return held(); };
+      const oneOffs = () => sent("ord-p1", "preview").filter((b) => b.oneOff !== undefined);
+      const shut1 = await stand("Zaphod asked for it");
+      await q.w.__owner(vault);
+      const hit1 = await stand("Zaphod asked for it"), named1 = oneOffs().length;
+      const clean1 = await stand("clearance day");
+      ok(shut1 === SHUT && hit1 === REASON_NAMED && named1 === 0 && clean1 === "" && oneOffs().length === 1 && oneOffs()[0].oneOff === "clearance day" && oneOffs()[0].total === 20,
+        "N8: a one-off's reason on a placed order is read before the figures are read with it: with the vault shut it waits, a name is refused under Let it stand saying the reason, a clean one goes: " + J([shut1, hit1, named1, clean1, oneOffs()]));
+      /* a take-back's reason, on the Change sheet */
+      await find("ord-z1");
+      const takeBack = async (text) => { const sh = await changeSheet(q, cardOf("ord-z1"), { go: false }); q.type(byAct(sh, "order.change-paid-so-far"), "60"); q.type(byAct(sh, "order.change-why"), text); d.getElementById("ynGo").click(); await q.work.quiet(); return say("ord-z1"); };
+      await q.w.__owner("makerVault=null");
+      const shut2 = await takeBack("Zaphod paid twice"), sentShut2 = sent("ord-z1", "lower").length;
+      await q.w.__owner(vault);
+      const hit2 = await takeBack("Zaphod paid twice"), sentHit2 = sent("ord-z1", "lower").length;
+      await takeBack("paid twice by mistake");
+      const lowers = sent("ord-z1", "lower");
+      ok(shut2 === SHUT + NOT_SENT && sentShut2 === 0 && hit2 === REASON_NAMED + NOT_SENT && sentHit2 === 0 && lowers.length === 1 && lowers[0].why === "paid twice by mistake" && lowers[0].paid === 60,
+        "N8: a take-back's reason is read before it leaves: with the vault shut it waits, a name is refused on the order's card saying the reason, nothing sent, a clean one goes: " + J([shut2, hit2, lowers]));
+      /* an amendment's reason, on the Sheet the Desk's ask opens */
+      await find("ord-z2");
+      const restate = async (text) => {
+        await changeSheet(q, cardOf("ord-z2"), { total: 195 });
+        const line = byAct(d, "order.amend-reason", "ord-z2");
+        if (!line) return "no Reason line";
+        q.type(line, text); d.getElementById("ynGo").click(); await q.work.quiet();
+        return say("ord-z2");
+      };
+      const withReason = () => sent("ord-z2", "restate").filter((b) => b.oneOff !== undefined);
+      await q.w.__owner("makerVault=null");
+      const shut3 = await restate("Zaphod agreed by phone"), sentShut3 = withReason().length;
+      await q.w.__owner(vault);
+      const hit3 = await restate("Zaphod agreed by phone"), sentHit3 = withReason().length;
+      await restate("rare lot, agreed by phone");
+      ok(shut3 === SHUT + NOT_SENT && sentShut3 === 0 && hit3 === REASON_NAMED + NOT_SENT && sentHit3 === 0 && withReason().length === 1 && withReason()[0].oneOff === "rare lot, agreed by phone" && withReason()[0].total === 195,
+        "N8: an amendment's reason is read before it leaves: with the vault shut it waits, a name is refused on the order's card saying the reason, nothing sent, a clean one goes: " + J([shut3, hit3, withReason()]));
+    } catch (e) { ok(false, "N8 stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
+  }
+
   /* N4b: the refund card reads its edit through the same check before it sends (Ask E): the page's own check is swapped for one that refuses, then for one that lets it by */
   p = await richOwnerPage({ pageWork, bare: true, probe: true,
     inputsAnswer: (j) => ({ ...j, catalog: { ...j.catalog, openRefunds: [{ party: "CX1-ZED", since: "2026-10-01", amount: 40 }], editWaiting: [] } }),
@@ -355,7 +422,20 @@ export async function run({ ok, pageWork }) {
   const D_MARK = dr(AT(12), "lotMark", { kind: "lotMark", date: "2031-03-03", party: "VX9-AAA", how: "delivery", lot: "p901", onTime: false, quality: 4, short: 3, note: "", at: AT(12) });
   const D_REFUND = dr(AT(13), "refundPaid", { kind: "refundPaid", party: "CX1-ZED", since: "2031-01-01", amount: 40, paidOn: "2031-03-03", note: "Zaphod returned it" });
   const D_MARKET = dr(AT(14), "anchor", { kind: "anchor", product: "salt", from: "2031-03-03", at: AT(14), q: 1, price: 40, x: 0.8, outside: { side: "under", why: "Zaphod clearance day" } });
-  const drafts = [D_NAMED, D_CLEAN, D_MARK, D_REFUND, D_MARKET];
+  /* N9 (the re-check of 01 Dec 2026): an order's reasons. The take-back is the engine's own (lowerTap), so the reason is read where the engine writes it, the tail of its note */
+  const tbRow = { rid: "zv1", customer: "ZZ1-QQQ", date: "2026-11-18", qty: 2, total: 200, delivery: 0, cash: 200, deliveredQty: 2, deliveredOn: "2026-11-18", paidOn: "2026-11-18", product: "salt", cost: 100 };
+  const tbOrder = { id: "20261118010000-abcd12", u: "abcd-efgh", code: "ZZ1-QQQ", status: "done", mode: "collect", product: "salt", qty: 2, total: 200, delivery: 0, paid: 200, moved: 2,
+    ledgerKey: E.ovKey(tbRow), queued: { paid: 200, moved: 2 }, history: [{ at: "2026-11-18T05:00:00.000Z", status: "ready", by: "desk" }], payments: [] };
+  const taken = lowerTap(tbOrder, new Date(AT(15)), { paid: 60, why: "Zaphod paid twice" }, { book: { version: 1, sales: [tbRow], customerRefunds: [] }, room: null, earlier: [], live: null });
+  const D_TAKEN = { id: AT(15), status: "pending", collection: "sales", party: "ZZ1-QQQ", entry: taken.entry, row: { ...tbRow, changes: [{ field: "cash", from: 200, to: 60 }] }, flags: [], reasoning: "Correction against the order.", amends: "zv1", amendKind: "Correction" };
+  const MARK_OVER = { why: "Zaphod agreed by phone", side: "over", by: 20 };
+  const D_RESTATE = { id: AT(16), status: "pending", collection: "sales", party: "ZZ2-RRR", reasoning: "Correction against the order.", amends: "zv2", amendKind: "Correction", flags: [],
+    entry: { type: "SELL", party: "ZZ2-RRR", at: AT(16), status: "Amendment", payload: { mode: "amend", kind: "Correction", direction: "SELL", party: "ZZ2-RRR", rid: "zv2", fields: { total: 195 }, oneOff: MARK_OVER } },
+    row: { rid: "zv2", customer: "ZZ2-RRR", qty: 1, total: 120, cash: 0, date: "2031-03-01", product: "salt", changes: [{ field: "total", from: 120, to: 195 }] } };
+  const D_SALE = { id: AT(17), status: "pending", collection: "sales", party: "ZZ3-SSS", reasoning: "A sale.", flags: [],
+    entry: { type: "SELL", party: "ZZ3-SSS", at: AT(17), payload: { direction: "SELL", party: "ZZ3-SSS", oneOff: { ...MARK_OVER, why: "Zaphod's own price" } } },
+    row: { customer: "ZZ3-SSS", date: "2031-03-03", qty: 1, total: 195, cash: 0, product: "salt", oneOff: { ...MARK_OVER, why: "Zaphod's own price" } } };
+  const drafts = [D_NAMED, D_CLEAN, D_MARK, D_REFUND, D_MARKET, D_TAKEN, D_RESTATE, D_SALE];
   const approveOpen = async () => {
     const q = await open({ review: (j) => ({ ...j, orders: [], drafts: drafts.map((d) => JSON.parse(J(d))), queue: [], trips: [], sameDay: [], rows: [] }) });
     const go = async (n) => { n.click(); await q.work.quiet(); };
@@ -385,7 +465,7 @@ export async function run({ ok, pageWork }) {
   p = await approveOpen();
   try {
     await unlockPage(p.w, p.work, p.slipPass); await p.ownVault();
-    for (const d of [D_NAMED, D_CLEAN, D_REFUND, D_MARKET]) await p.pick(d.id);
+    for (const d of [D_NAMED, D_CLEAN, D_REFUND, D_MARKET, D_TAKEN, D_RESTATE, D_SALE]) await p.pick(d.id);
     await p.confirm();
     const many = p.many();
     const gone = (id) => { const c = p.card(id); return c ? (c.querySelector(".aprefused__why") || {}).textContent || "" : ""; };
@@ -397,5 +477,9 @@ export async function run({ ok, pageWork }) {
       "N5: a note's card says to send the note again, a market point's says the reason in its why and its fix: " + J([fixOf(D_NAMED.id), gone(D_MARKET.id), fixOf(D_MARKET.id)]));
     /* each card says why (an empty refusal says nothing, which would pass a test for the name alone: the re-check of 01 Dec 2026) and none says what matched */
     ok([D_NAMED, D_REFUND, D_MARKET].every((d) => gone(d.id).length > 10 && !/zaphod/i.test(gone(d.id) + fixOf(d.id))), "N5: and the refusal never says what matched: " + J([D_NAMED, D_REFUND, D_MARKET].map((d) => gone(d.id))));
+    const reasons = [D_TAKEN, D_RESTATE, D_SALE];
+    ok(!!taken.entry && / His reason: Zaphod paid twice[.]$/.test(taken.entry.payload.note) && reasons.every((d) => gone(d.id).includes(REASON_NAMED) && /give the reason again/.test(fixOf(d.id)) && !/zaphod/i.test(gone(d.id) + fixOf(d.id)))
+      && !many.some((m) => (m.approve || []).some((id) => reasons.some((d) => d.id === id))),
+      "N9: Approve reads an order's reasons again: a take-back's (the tail of the note the engine writes), an amendment's and an Accept's one-off holding a name are refused on their cards, the reason named and nothing matched said, and decided by nothing: " + J([taken.error, reasons.map((d) => gone(d.id)), many]));
   } catch (e) { ok(false, "N5 open stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 }

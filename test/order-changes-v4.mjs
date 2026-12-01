@@ -168,9 +168,11 @@ export async function run({ ok, pageWork }) {
     j.orders.push({ ...base, id: "ord-rb", status: "ready", mode: "collect", qty: 1, total: 100, point: "A2" });
     return j;
   };
-  const P = await richOwnerPage({ pageWork, review, extra: POINTS_ANSWER });
+  /* 01 Dec 2026, Vendors part 3 (the re-check): a take-back's reason is read against the vault before it leaves, so this page opens a vault of its own (holding no name) first */
+  const P = await richOwnerPage({ pageWork, review, extra: POINTS_ANSWER, probe: true });
   try {
     const d = P.d, w = P.w;
+    await P.w.__owner("makerVault={base:null,names:{},places:{},slip:null}");
     const part = async (name) => { byAct(d, "part.orders." + name).click(); await P.work.quiet(); };
     const tapRow = async (id) => { const r = byAct(d, "order.open", id); if (r) r.click(); await P.work.quiet(); return !!r; };
     const cardOf = (id) => [...d.querySelectorAll("#makerReview [data-maker-card]")].find((c) => c.getAttribute("data-maker-card") === id) || null;

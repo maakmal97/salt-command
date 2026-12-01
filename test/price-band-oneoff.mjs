@@ -288,7 +288,9 @@ export async function run({ ok, skip }) {
   const orderFix = (id, status, patch = {}) => ({ id, u: "abcd-efgh", product: "salt", qty: 1, total: 120, status, mode: "collect", history: [], ...patch });
   const reviewBody = { ok: true, drafts: [], orders: [orderFix(PL, "placed"), orderFix(AG, "acknowledged"), orderFix(RAISE, "placed")] };
   const asked = (side) => ({ ok: false, error: side === "under" ? SAY_UNDER : SAY_OVER, outside: side === "under" ? { side, by: 45, floor: 65, ceiling: 175 } : { side, by: 20, floor: 65, ceiling: 175 }, ...(side === "under" ? { underFloor: true } : {}) });
-  const browser = new JSDOM(landingPage("", "fixture", { master: "local-master", accounts: [] }), {
+  /* 01 Dec 2026, Vendors part 3 (the re-check): a reason is read against the vault before it leaves, so the page carries the owner seam (window.__owner, as test/maker-act.mjs
+     probe: true leaves it) and opens a vault of its own, holding no name, before any reason is sent */
+  const browser = new JSDOM(landingPage("", "fixture", { master: "local-master", accounts: [] }).replace("  function fmtWhen(v){", "  window.__owner=function(s){return eval(s);};\n  function fmtWhen(v){"), {
     url: "https://counter.fixture.test/all", runScripts: "dangerously", pretendToBeVisual: true,
     beforeParse(window) {
       Object.defineProperty(window, "crypto", { value: { getRandomValues: (x) => webcrypto.getRandomValues(x), randomUUID: () => webcrypto.randomUUID(), subtle: webcrypto.subtle } });
@@ -318,6 +320,7 @@ export async function run({ ok, skip }) {
   });
   try {
     const win = browser.window, doc = win.document;
+    win.__owner("makerVault={base:null,names:{},places:{},slip:null}");
     const until = async (predicate) => { for (let i = 0; i < 300 && !predicate(); i++) await new Promise((resolve) => setTimeout(resolve, 10)); return !!predicate(); };
     const card = (id) => cardOf(doc, id);
     const fire = (node, type) => node.dispatchEvent(new win.Event(type, { bubbles: true }));
