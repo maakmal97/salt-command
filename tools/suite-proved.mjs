@@ -96,17 +96,20 @@ export function githubGet(token, base = "https://api.github.com", fetchImpl = fe
   };
 }
 
+/* --job names the job the answer stands down or starts: job suite when chain asks (the default, its words unchanged),
+   suite-early when job tip asks (01 Dec 2026), so neither log names the other's job */
 async function main() {
   const at = process.argv.indexOf("--sha"), sha = at > 0 ? process.argv[at + 1] : "";
+  const ja = process.argv.indexOf("--job"), job = ja > 0 && process.argv[ja + 1] ? process.argv[ja + 1] : "suite";
   const token = process.env.GH_TOKEN || "", repo = process.env.REPO || process.env.GITHUB_REPOSITORY || "";
   const v = token ? await proveTree({ repo, sha, get: githubGet(token, process.env.GITHUB_API_URL || undefined) }) : { proved: false, text: "no token" };
   if (v.proved) {
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, "proved=" + v.run + "\n");
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-      "### The suite was not run again\n\n" + v.text + ".\n\n" + (v.url ? "Proved by " + v.url + "\n" : ""));
-    console.log("proved: " + v.text + "; job suite stands down");
+      "### " + (job === "suite" ? "The suite was not run again" : "Job " + job + " stood down: CI already ran the suite") + "\n\n" + v.text + ".\n\n" + (v.url ? "Proved by " + v.url + "\n" : ""));
+    console.log("proved: " + v.text + "; job " + job + " stands down");
   } else {
-    console.log("not proved (" + v.text + "); job suite runs");
+    console.log("not proved (" + v.text + "); job " + job + " runs");
   }
 }
 

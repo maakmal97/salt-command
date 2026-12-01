@@ -45,10 +45,12 @@ function workflowBash() {
 /* A GITHUB if:, READ AS GITHUB READS IT (01 Dec 2026, the build-speed plan), as far as the workflows here write one: || and &&
    (&& binding tighter), !, parentheses, == and != between context names and quoted strings (case aside, as GitHub compares
    them), and the status functions. A name not in ctx reads as '', inputs are booleans, and with no status function anywhere
-   success() is implied, as it is for no if: at all. Anything else reads as null, which fails the check that asked. */
+   success() is implied, as it is for no if: at all. success(), named or implied, is false on a run cancelled by hand, as in
+   GitHub (review of 01 Dec 2026). Anything else reads as null, which fails the check that asked. */
 function ghIf(src, ctx) {
   try {
-    if (!src) return ctx.status === "success";
+    const good = ctx.status === "success" && !ctx.cancelled;
+    if (!src) return good;
     const toks = [], re = /\s*(\|\||&&|==|!=|!|\(|\)|'[^']*'|[A-Za-z_][\w.-]*\(\)|[A-Za-z_][\w.-]*)\s*/y;
     for (let m; re.lastIndex < src.length && (m = re.exec(src));) toks.push(m[1]);
     if (re.lastIndex !== src.length) return null;
@@ -63,7 +65,7 @@ function ghIf(src, ctx) {
       if (t.startsWith("'")) return t.slice(1, -1);
       if (t.endsWith("()")) {
         status = true;
-        const f = { "always()": true, "success()": ctx.status === "success", "failure()": ctx.status === "failure", "cancelled()": !!ctx.cancelled }[t];
+        const f = { "always()": true, "success()": good, "failure()": ctx.status === "failure", "cancelled()": !!ctx.cancelled }[t];
         if (f === undefined) throw new Error("an if: calling " + t);
         return f;
       }
@@ -73,7 +75,7 @@ function ghIf(src, ctx) {
     const and = () => { let a = cmp(); while (toks[i] === "&&") { i++; const b = cmp(); a = truthy(a) ? b : a; } return a; };
     const or = () => { let a = and(); while (toks[i] === "||") { i++; const b = and(); a = truthy(a) ? a : b; } return a; };
     const v = or();
-    return i === toks.length ? (status ? truthy(v) : ctx.status === "success" && truthy(v)) : null;
+    return i === toks.length ? (status ? truthy(v) : good && truthy(v)) : null;
   } catch (e) { return null; }
 }
 /* AN ASSERTION THAT CANNOT RUN ON EVERY MACHINE IS NOT PART OF THE FLOOR (v437). Two blocks read
@@ -11156,10 +11158,10 @@ await (async () => {
     const earlyRuns = ghIf(jobIf(early), { ...at, status: tr === "success" ? "success" : "failure" });
     const lateRuns = ghIf(jobIf(suite), { ...at, status: tr === "success" && cr === "success" ? "success" : "failure" });
     const onChainSha = (earlyRuns && ts === S ? 1 : 0) + (lateRuns ? 1 : 0), owed = !cancelled && cr === "success" && dep === "1" && pr === "";
-    if (earlyRuns !== (tr === "success" && te === "1") || (owed ? onChainSha !== 1 : lateRuns)) wrong.push(JSON.stringify({ tr, te, ts: ts.slice(0, 1), cr, dep, pr, cancelled, earlyRuns, lateRuns }));
+    if (earlyRuns !== (tr === "success" && te === "1" && !cancelled) || (owed ? onChainSha !== 1 : lateRuns)) wrong.push(JSON.stringify({ tr, te, ts: ts.slice(0, 1), cr, dep, pr, cancelled, earlyRuns, lateRuns }));
   }
   ok(combos === 432 && wrong.length === 0,
-    "over all " + combos + " combinations tip and chain can hand on, suite-early runs exactly when tip said early, and exactly one suite tests the sha chain proved whenever one is owed: " + wrong.slice(0, 3).join(" "));
+    "over all " + combos + " combinations tip and chain can hand on, suite-early runs exactly when tip said early and the run was not cancelled by hand, and exactly one suite tests the sha chain proved whenever one is owed: " + wrong.slice(0, 3).join(" "));
 
   /* WHAT CHAIN HANDS ON, TAKEN WHERE IT IS TRUE: after the proof, before the clear's pull can bring in another push.
      Since fold 3.4 the banner stands between, and it moves no commit. */
@@ -11210,6 +11212,10 @@ await (async () => {
        && ts.indexOf("The tree at master's tip") < ts.indexOf("Has CI already run the suite on master's tip?")
        && /^    outputs:\n      sha: \$\{\{ steps\.read\.outputs\.sha \}\}\n      rev: \$\{\{ steps\.read\.outputs\.rev \}\}\n      early: \$\{\{ steps\.early\.outputs\.early \}\}$/m.test(tip),
       "job tip hands on the commit it checked out, the id its rev.json names, and early=1 unless CI proved that tree, from its last step: " + JSON.stringify([tipRead.o, earlyOn.o, earlyOff.o]));
+    /* 01 Dec 2026 review: tip's log says what suite-early does, and names a CI run only when one proved the tree */
+    ok(earlyOn.text.includes("early=1: suite-early starts beside chain on master at " + head + ", which no CI run has proved") && !/CI run ''|job suite\b/.test(earlyOn.text)
+       && earlyOff.text.includes("early=0: suite-early stands down, as CI run 101 proved master at " + head) && !/job suite\b/.test(earlyOff.text),
+      "tip's log says whether suite-early starts or stands down, and names the CI run only when one proved the tree: " + JSON.stringify([earlyOn.text.trim(), earlyOff.text.trim()]));
     ok(/^      - name: The full suite, beside chain\n        run: npm test -- --part \$\{\{ matrix\.part \}\}\/3 --jobs 2$/m.test(early) && stepsOf(early).length === 1,
       "job suite-early runs its third of the suite, as job suite does, and nothing else");
 
@@ -11261,14 +11267,16 @@ await (async () => {
       lateGreen: fires({ ...movedOn, "needs.suite-early.result": "failure", "needs.suite.result": "success" }, "1"),
       lateRedMoved: fires({ ...movedOn, "needs.suite.result": "failure" }, "0"),
       clockRed: fires({ "needs.tip.result": "skipped", "needs.tip.outputs.early": "", "needs.tip.outputs.sha": "", "needs.suite-early.result": "skipped", "needs.suite.result": "failure" }, "1"),
-      provedSame: fires(stood, "1", "101"), provedMoved: fires(stood, "0", "101"), skippedBare: fires({ ...movedOn, "needs.suite.result": "skipped" }, "1") };
+      provedSame: fires(stood, "1", "101"), provedMoved: fires(stood, "0", "101"), skippedBare: fires({ ...movedOn, "needs.suite.result": "skipped" }, "1"),
+      /* 01 Dec 2026 review: CI proved the tree after tip asked and before chain did, so suite-early tested chain's sha, went red, and proved is set */
+      earlyRedProved: fires({ "needs.suite-early.result": "failure" }, "1", "101") };
     ok(JSON.stringify(table) === JSON.stringify({ earlyRedSame: ["note"], earlyRedMoved: [], earlyGreen: ["clear"], earlyCancelled: [], lateRed: ["note"], lateGreen: ["clear"],
-         lateRedMoved: [], clockRed: ["note"], provedSame: ["clear"], provedMoved: [], skippedBare: [] })
+         lateRedMoved: [], clockRed: ["note"], provedSame: ["clear"], provedMoved: [], skippedBare: [], earlyRedProved: ["note"] })
        && ns.indexOf(LIVE) >= 0 && ns.indexOf(VERDICT) >= 0 && [FAIL, WAKE, CLEAR].every((n) => ns.indexOf(n) > ns.indexOf(LIVE) && ns.indexOf(n) > ns.indexOf(VERDICT))
        && ifOf(notice, VERDICT) === "always()" && ifOf(notice, WAKE) === ifOf(notice, FAIL)
        && [LIVE, VERDICT, FAIL, WAKE, CLEAR].every((n) => ss.indexOf(n) < 0 && stepsOf(early).indexOf(n) < 0)
        && /--refused-note "suite:\$v"/.test(stepIn(notice, FAIL)) && /--clear-suite-notices/.test(stepIn(notice, CLEAR)),
-      "a failed suite notes the phone and a passing one clears, once, for the job that tested the build the phone serves, and only while it serves it: " + JSON.stringify(table));
+      "a failed suite notes the phone and a passing one clears, once, for the job that tested the build the phone serves, and only while it serves it; a proof clears only where no suite went red: " + JSON.stringify(table));
   } finally {
     try { rmSync(root, { recursive: true, force: true }); } catch (e) { /* best effort */ }
   }
@@ -11357,11 +11365,11 @@ await (async () => {
     res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(world[k]));
   });
   await new Promise((r) => srv.listen(0, "127.0.0.1", r));
-  const cli = (name) => new Promise((done) => {
+  const cli = (name, more = []) => new Promise((done) => {
     const out = join(dir, name + ".out"), sum = join(dir, name + ".md");
     writeFileSync(out, ""); writeFileSync(sum, "");
     const env = { ...process.env, GH_TOKEN: "tok", REPO: R, GITHUB_API_URL: "http://127.0.0.1:" + srv.address().port, GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: sum };
-    const p = spawn(process.execPath, [join(REPO, "tools", "suite-proved.mjs"), "--sha", C], { env });
+    const p = spawn(process.execPath, [join(REPO, "tools", "suite-proved.mjs"), "--sha", C, ...more], { env });
     let text = ""; p.stdout.on("data", (d) => (text += d)); p.stderr.on("data", (d) => (text += d));
     p.on("close", (code) => done({ code, text, out: readFileSync(out, "utf8"), sum: readFileSync(sum, "utf8") }));
   });
@@ -11374,6 +11382,14 @@ await (async () => {
        && down.code === 0 && down.out === "" && down.sum === "" && /job suite runs/.test(down.text),
       "the CLI writes proved and the commit to the output and names the run in the summary, and on an API error writes nothing and exits 0: "
       + JSON.stringify({ yes: yes.out, down: down.text.trim().slice(-160) }));
+    /* 01 Dec 2026 review: asked by job tip, its log and summary name suite-early; asked by chain, job suite in the words it had */
+    const earlyDown = await cli("early-down", ["--job", "suite-early"]);
+    world = base();
+    const earlyYes = await cli("early-yes", ["--job", "suite-early"]);
+    ok(/; job suite stands down\n/.test(yes.text) && yes.sum.startsWith("### The suite was not run again\n")
+       && earlyYes.code === 0 && earlyYes.out === "proved=101\n" && /; job suite-early stands down\n/.test(earlyYes.text) && earlyYes.sum.startsWith("### Job suite-early stood down: CI already ran the suite\n")
+       && earlyDown.code === 0 && earlyDown.out === "" && /\); job suite-early runs\n/.test(earlyDown.text) && !/job suite (runs|stands)/.test(earlyYes.text + earlyDown.text),
+      "the CLI names the job it answers for: suite-early when tip asks, job suite in chain's own words otherwise: " + JSON.stringify([yes.text.trim().slice(-60), earlyYes.text.trim().slice(-60), earlyDown.text.trim().slice(-60)]));
   } finally {
     srv.close();
     try { rmSync(dir, { recursive: true, force: true }); } catch (e) { /* best effort */ }
@@ -11402,10 +11418,10 @@ await (async () => {
   const tipJob = job("tip"), ask = tipJob.slice(Math.max(0, tipJob.indexOf("      - name: Has CI already run the suite on master's tip?\n")));
   ok(tipJob !== "" && /^      - name: Has CI already run the suite on master's tip\?\n        id: proved\n        continue-on-error: true\n        timeout-minutes: 2\n/m.test(ask)
      && ask.includes("GH_TOKEN: ${{ github.token }}") && ask.includes("REPO: ${{ github.repository }}")
-     && /\n          node tools\/suite-proved\.mjs --sha "\$\{\{ steps\.read\.outputs\.sha \}\}"\n/.test(ask)
+     && /\n          node tools\/suite-proved\.mjs --sha "\$\{\{ steps\.read\.outputs\.sha \}\}" --job suite-early\n/.test(ask)
      && /\n          early=1\n          if \[ -n "\$\{\{ steps\.proved\.outputs\.proved \}\}" \]; then early=0; fi\n/.test(ask)
      && /^    if: needs\.tip\.outputs\.early == '1'$/m.test(job("suite-early")),
-    "job tip asks suite-proved about the sha it read, may fail without failing, and starts suite-early unless CI proved that tree: " + (ask.split("\n")[0] || "").trim());
+    "job tip asks suite-proved about the sha it read, for suite-early, may fail without failing, and starts suite-early unless CI proved that tree: " + (ask.split("\n")[0] || "").trim());
 })();
 
 section("26 Sep 2026: the banner follows the proof, the proof reads /rev every 2 s for a minute, and a gated tree is not gated twice");

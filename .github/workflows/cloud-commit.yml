@@ -802,7 +802,8 @@ jobs:
           echo "rev=$(node -p "require('./public/rev.json').id")" >> "$GITHUB_OUTPUT"
 
       # As chain's last step asks of the tree it proved: CI's whole suite on this tree stands suite-early
-      # down, and anything else, an API error included, starts it.
+      # down, and anything else, an API error included, starts it. --job names suite-early in its log and
+      # summary, which here is the job that stands down or runs, never job suite.
       - name: Has CI already run the suite on master's tip?
         id: proved
         continue-on-error: true
@@ -811,10 +812,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          node tools/suite-proved.mjs --sha "${{ steps.read.outputs.sha }}"
+          node tools/suite-proved.mjs --sha "${{ steps.read.outputs.sha }}" --job suite-early
 
       # early=1 is what starts suite-early, written last, so a tip that failed before here starts nothing
-      # and job suite tests chain's sha as before.
+      # and job suite tests chain's sha as before. The log names a CI run only when one proved the tree.
       - name: Does the suite start beside chain?
         id: early
         run: |
@@ -822,7 +823,11 @@ jobs:
           early=1
           if [ -n "${{ steps.proved.outputs.proved }}" ]; then early=0; fi
           echo "early=$early" >> "$GITHUB_OUTPUT"
-          echo "early=$early (master at ${{ steps.read.outputs.sha }}; CI run '${{ steps.proved.outputs.proved }}' proved it)"
+          if [ "$early" = 1 ]; then
+            echo "early=1: suite-early starts beside chain on master at ${{ steps.read.outputs.sha }}, which no CI run has proved"
+          else
+            echo "early=0: suite-early stands down, as CI run ${{ steps.proved.outputs.proved }} proved master at ${{ steps.read.outputs.sha }}"
+          fi
 
   # Three parts on the tree tip read, a runner each, cut as job suite's. No lock, and it writes nothing.
   suite-early:
@@ -981,9 +986,11 @@ jobs:
       # v805, HIS WORD OF 23 SEP 2026: "I never know what to do with this." A test notice waited for the next FOLD to clear it,
       # so one raised by a failing suite stayed on the phone through every green run after it, as suite:v791 did through
       # six. It goes the moment a later run's suite passes, which is the thing it was about, or CI's passed on this
-      # very tree and job suite stood down for it (10 Oct 2026); a skip without that proof is not a pass.
+      # very tree and job suite stood down for it (10 Oct 2026); a skip without that proof is not a pass. The proof clears
+      # only when no suite of this run went red (01 Dec 2026): CI can prove the tree after tip asked and before chain did,
+      # so suite-early may have tested chain's sha and failed while proved is set, and the note it wrote must stand.
       - name: Clear a test notice once the suite passes
-        if: steps.live.outputs.same == '1' && (steps.verdict.outputs.result == 'success' || needs.chain.outputs.proved != '')
+        if: steps.live.outputs.same == '1' && (steps.verdict.outputs.result == 'success' || (needs.chain.outputs.proved != '' && steps.verdict.outputs.result != 'failure'))
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
