@@ -1,0 +1,104 @@
+[
+ {
+  "name": "Now and After is not even",
+  "file": "stmt/owner.js",
+  "find": "var tb=el('table','amb-table amb-table--even apnow')",
+  "replace": "var tb=el('table','amb-table apnow')"
+ },
+ {
+  "name": "the figures of Now and After stand left",
+  "file": "stmt/owner.js",
+  "find": "var th=el('th',i?'is-num':'',h[0]);",
+  "replace": "var th=el('th','',h[0]);"
+ },
+ {
+  "name": "a Now and After row has no heading",
+  "file": "stmt/owner.js",
+  "find": "th.setAttribute('scope','row'); if(r[3])",
+  "replace": "if(r[3])"
+ },
+ {
+  "name": "handed over writes its unit",
+  "file": "stmt/owner.js",
+  "find": "+' of '+String(+(+f.qty||0).toFixed(3)); }",
+  "replace": "+' of '+String(+(+f.qty||0).toFixed(3))+' units'; }"
+ },
+ {
+  "name": "the unit is not said to a reader",
+  "file": "stmt/owner.js",
+  "find": "handedFig(fg.now),handedFig(fg.after),', units']",
+  "replace": "handedFig(fg.now),handedFig(fg.after)]"
+ },
+ {
+  "name": "the unit is drawn",
+  "file": "stmt/owner.js",
+  "find": "if(r[3]) th.appendChild(el('span','amb-vh',r[3]));",
+  "replace": "if(r[3]) th.appendChild(el('span',null,r[3]));"
+ },
+ {
+  "name": "a handed figure keeps one place",
+  "file": "stmt/owner.js",
+  "find": "function handedFig(f){ return String(+(+f.handed||0).toFixed(3))",
+  "replace": "function handedFig(f){ return String(+(+f.handed||0).toFixed(1))"
+ },
+ {
+  "name": "a changed figure is not marked",
+  "file": "stmt/owner.js",
+  "find": "if(r[1]!==r[2]){ td.className='is-num apchg'; td.appendChild(el('strong','',r[2])); } else td.textContent=r[2];",
+  "replace": "td.textContent=r[2];"
+ },
+ {
+  "name": "an unchanged figure is marked",
+  "file": "stmt/owner.js",
+  "find": "if(r[1]!==r[2]){ td.className",
+  "replace": "if(true){ td.className"
+ },
+ {
+  "name": "the Counter's lines are not even",
+  "file": "stmt/page.js",
+  "find": "'amb-table amb-table--stack amb-table--even amb-table--brief'",
+  "replace": "'amb-table amb-table--stack amb-table--brief'"
+ },
+ {
+  "name": "the Counter's lines are not brief",
+  "file": "stmt/page.js",
+  "find": "'amb-table amb-table--stack amb-table--even amb-table--brief'",
+  "replace": "'amb-table amb-table--stack amb-table--even'"
+ },
+ {
+  "name": "the day is not the day column",
+  "file": "stmt/page.js",
+  "find": "[[tw('rew.date'),'is-day'],",
+  "replace": "[[tw('rew.date'),''],"
+ },
+ {
+  "name": "the Counter's figures stand left",
+  "file": "stmt/page.js",
+  "find": "[tw('sh.size'),'is-num'],['RM','is-num']].forEach",
+  "replace": "[tw('sh.size'),''],['RM','is-num']].forEach"
+ },
+ {
+  "name": "what the line was is not its heading",
+  "file": "stmt/page.js",
+  "find": "if(c[3]) td.setAttribute('scope','row'); else td.setAttribute('data-label',c[0]);",
+  "replace": "td.setAttribute('data-label',c[0]);"
+ },
+ {
+  "name": "the ringgit is not the one figure",
+  "file": "stmt/page.js",
+  "find": "['RM',rm(l.rm),'is-num amb-table__lead amb-table__bare']",
+  "replace": "['RM',rm(l.rm),'is-num amb-table__bare']"
+ },
+ {
+  "name": "the date is a labelled cell",
+  "file": "stmt/page.js",
+  "find": "[tw('rew.date'),l.date||'','amb-table__bare']",
+  "replace": "[tw('rew.date'),l.date||'','']"
+ },
+ {
+  "name": "the size is a labelled cell",
+  "file": "stmt/page.js",
+  "find": "unitsOf(l.qty,p.unit),'is-num amb-table__bare']",
+  "replace": "unitsOf(l.qty,p.unit),'is-num']"
+ }
+]

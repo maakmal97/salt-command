@@ -41247,11 +41247,13 @@ await (async () => {
     const pad = (sel) => [...D.querySelectorAll(sel)].map((c) => c.textContent + ":" + W.getComputedStyle(c).paddingLeft).join(" | ");
     /* 16 Nov 2026, the move to Ambient (the red fix): the card's lines are Ambient's table, which stacks each row under 720px with each cell's label and spaces its columns by its own cell padding;
        what is read is that every cell stands the system's one padding, so no column is pushed against its neighbour, and that the stacked cells say what they hold */
-    const cells = [...D.querySelectorAll("#pCard .amb-table th, #pCard .amb-table td")], pads = new Set(cells.map((c) => W.getComputedStyle(c).paddingLeft));
+    /* 01 Dec 2026 (purposeful tables): a line is brief, what it was its own heading (a th scope row, flush as a title is, so left out of the padding) with its date, size and ringgit the labelled cells */
+    const cells = [...D.querySelectorAll("#pCard .amb-table th, #pCard .amb-table td")].filter((c) => !c.matches("tbody th[scope=row]")), pads = new Set(cells.map((c) => W.getComputedStyle(c).paddingLeft));
     const head = [...D.querySelectorAll("#pCard .amb-table thead th")].map((c) => c.textContent).join("|"), line = [...D.querySelectorAll("#pCard .amb-table tbody td")].map((c) => c.getAttribute("data-label") + ":" + c.textContent).join(" | ");
-    ok(cells.length === 8 && pads.size === 1 && D.querySelector("#pCard table.amb-table.amb-table--stack") && head === "Date|What|Size|RM"
-      && line === "Date:2026-09-12 | What:Through you | Size:2.5 units | RM:RM 270.00",
-      "the card's date and what the line was stand apart by the system's one cell padding, heading and row, no column pushed, each stacked cell labelled: " + JSON.stringify([head, line, [...pads]]));
+    const title = [...D.querySelectorAll("#pCard .amb-table tbody th[scope=row]")].map((c) => c.textContent).join("|");
+    ok(cells.length === 7 && pads.size === 1 && D.querySelector("#pCard table.amb-table.amb-table--stack") && head === "Date|What|Size|RM"
+      && line === "Date:2026-09-12 | Size:2.5 units | RM:RM 270.00" && title === "Through you",
+      "the card's line is its own heading and three cells, the date, size and ringgit standing the system's one cell padding with the heading row, no column pushed, each cell labelled: " + JSON.stringify([head, title, line, [...pads]]));
   } finally { W.close(); }
 })();
 
@@ -50621,6 +50623,11 @@ await (async () => {
 section("Salt Admin's Ledger check as one table: Open orders, Pending orders and the latest twenty share one head, a tbody a part opened by its group row (01 Dec 2026)");
 await (async () => {
   await (await import("./admin-ledger-one-table.mjs")).run({ ok, pageWork });
+})();
+
+section("Tables that share their heads share their columns: Approve's Now and After and the Counter's reward lines are even tables, and no two tables of one place share heads unless each is (01 Dec 2026)");
+await (async () => {
+  await (await import("./tables-even.mjs")).run({ ok, pageWork });
 })();
 
 /* 15 Nov 2026, the move to Ambient: Salt Admin's Night and Tide retired with his answer of 14 Nov 2026; the section holds the rule that replaced them */

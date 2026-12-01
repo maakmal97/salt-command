@@ -143,10 +143,10 @@ export async function run({ ok, pageWork }) {
     "one plain verb a card, and the book's words Correction and Fulfilment nowhere outside Details: " + J(verbs));
     /* D. Now and After */
     const table = (card) => [...card.querySelectorAll(".apnow tbody tr")].map((tr) => [...tr.children].map((x) => (x.classList.contains("apchg") && x.querySelector("strong") ? "*" : "") + x.textContent));
-    ok(J(table(s267)) === J([["Paid", "RM 220.00", "*RM 0.00"], ["Owed", "RM 0.00", "*RM 220.00"], ["Handed over", "2 of 2 units", "2 of 2 units"]])
+    ok(J(table(s267)) === J([["Paid", "RM 220.00", "*RM 0.00"], ["Owed", "RM 0.00", "*RM 220.00"], ["Handed over, units", "2 of 2", "2 of 2"]])
       && J([...s267.querySelectorAll(".apnow thead th")].map((x) => x.textContent)) === J(["", "Now", "After"]),
     "Now and After read Paid, Owed and Handed over as the Desk sent them, only the changed figures marked: " + J(table(s267)));
-    ok(J(table(s262)) === J([["Paid", "RM 0.00", "*RM 540.00"], ["Owed", "RM 575.00", "*RM 0.00"], ["Handed over", "0 of 6.25 units", "*6.25 of 6.25 units"]]),
+    ok(J(table(s262)) === J([["Paid", "RM 0.00", "*RM 540.00"], ["Owed", "RM 575.00", "*RM 0.00"], ["Handed over, units", "0 of 6.25", "*6.25 of 6.25"]]),
       "a card of two moves reads the first move's Now and the last move's After: " + J(table(s262)));
     /* E. the lines that ask */
     const lines = (card) => /* 16 Nov 2026, the move to Ambient (place F): a line that asks is a warning chip in the task's flags (colour agrees with the words; the bang is gone) */ [...card.querySelectorAll(":scope > .amb-task__flags .apflag")].map((x) => x.textContent.trim());
