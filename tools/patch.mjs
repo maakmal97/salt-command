@@ -10,8 +10,10 @@
  *   ... --repo <dir>                                      another checkout than this one
  *
  * pairs.json: [{"file": "stmt/words.js", "find": "old text", "replace": "new text"}, ...]. Pairs on one file apply in
- * order, each needle counted in the text the pairs before it left: found other than exactly once, or a pair that changes
- * nothing, and the run stops with nothing written (exit 1).
+ * order, each needle counted in the text the pairs before it left: found other than exactly once (a second copy that
+ * overlaps the first counting), or a pair that changes nothing, and the run stops with nothing written (exit 1). A file is
+ * named from the repository's root, slashes either way and ./ allowed, so one file named two ways is one file; a path that
+ * is absolute or leaves the repository is refused.
  * --make diffs each changed file at three lines of context and widens it until every needle is unique and the pairs
  * rebuild the working file byte for byte; a file added, deleted or binary cannot be a pair and is named on stderr to be
  * taken whole (git checkout <sha> -- <file>). It reads tracked files only: commit the step first (landing-kit A.1), or a
@@ -19,22 +21,30 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { join, resolve, dirname } from "node:path";
+import { join, resolve, dirname, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const git = (repo, args) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
 
-/* the pairs applied in memory: a Map of file to its new text, or a throw naming the pair at fault */
+/* a pair's file as the repository names it: forward slashes, no ./ or a/../, never absolute nor outside the repository */
+export function repoPath(file) {
+  const p = posix.normalize(file.replace(/\\/g, "/"));
+  if (p === "." || p.startsWith("/") || /^[A-Za-z]:/.test(p) || p === ".." || p.startsWith("../")) throw new Error("patch: a pair's file must lie inside the repository, named from its root: " + JSON.stringify(file));
+  return p;
+}
+
+/* the pairs applied in memory: a Map of file (as repoPath names it) to its new text, or a throw naming the pair at fault */
 export function applyPairs(pairs, read) {
   if (!Array.isArray(pairs) || !pairs.length) throw new Error("patch: no pairs");
   const out = new Map();
-  for (const { file, find, replace } of pairs) {
-    if (typeof file !== "string" || typeof find !== "string" || !find || typeof replace !== "string") throw new Error("patch: a pair needs file, a non-empty find and a replace");
+  for (const { file: named, find, replace } of pairs) {
+    if (typeof named !== "string" || typeof find !== "string" || !find || typeof replace !== "string") throw new Error("patch: a pair needs file, a non-empty find and a replace");
+    const file = repoPath(named);
     const s = out.has(file) ? out.get(file) : read(file);
-    const n = s.split(find).length - 1;
-    if (n !== 1) throw new Error("patch: " + file + ": found " + n + " times: " + JSON.stringify(find.slice(0, 80)));
-    const t = s.replace(find, () => replace);
+    const at = s.indexOf(find), again = at < 0 ? -1 : s.indexOf(find, at + 1);
+    if (at < 0 || again >= 0) throw new Error("patch: " + file + ": found " + (at < 0 ? "nowhere" : "more than once") + ": " + JSON.stringify(find.slice(0, 80)));
+    const t = s.slice(0, at) + replace + s.slice(at + find.length);
     if (t === s) throw new Error("patch: " + file + ": the pair changes nothing: " + JSON.stringify(find.slice(0, 80)));
     out.set(file, t);
   }

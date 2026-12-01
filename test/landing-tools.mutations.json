@@ -8,8 +8,8 @@
  {
   "name": "a doubled needle accepted",
   "file": "tools/patch.mjs",
-  "find": "if (n !== 1) throw new Error(\"patch: \" + file + \": found \"",
-  "replace": "if (n < 1) throw new Error(\"patch: \" + file + \": found \""
+  "find": "if (at < 0 || again >= 0) throw",
+  "replace": "if (at < 0) throw"
  },
  {
   "name": "--ref reads the working files",
@@ -38,8 +38,8 @@
  {
   "name": "an em dash let through",
   "file": "tools/bump.mjs",
-  "find": "if (/\\u2014/.test(t + n.join(\"\"))) throw",
-  "replace": "if (/\\u2015/.test(t + n.join(\"\"))) throw"
+  "find": "if (/\\u2014/.test([t, ...n, ...more.map(String)].join(\"\"))) throw",
+  "replace": "if (/\\u2015/.test([t, ...n, ...more.map(String)].join(\"\"))) throw"
  },
  {
   "name": "land goes on when origin moved",
@@ -64,5 +64,71 @@
   "file": "tools/land.mjs",
   "find": "log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");",
   "replace": "git(\"push\", \"origin\", sha + \":master\"); log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");"
+ },
+ {
+  "name": "an overlapping second copy is not seen",
+  "file": "tools/patch.mjs",
+  "find": "again = at < 0 ? -1 : s.indexOf(find, at + 1)",
+  "replace": "again = at < 0 ? -1 : s.indexOf(find, at + find.length)"
+ },
+ {
+  "name": "one file named two ways is two files",
+  "file": "tools/patch.mjs",
+  "find": "const file = repoPath(named);",
+  "replace": "const file = named;"
+ },
+ {
+  "name": "a file outside the repository is taken",
+  "file": "tools/patch.mjs",
+  "find": "if (p === \".\" || p.startsWith(\"/\") || /^[A-Za-z]:/.test(p) || p === \"..\" || p.startsWith(\"../\")) throw",
+  "replace": "if (p === \".\") throw"
+ },
+ {
+  "name": "the day without its nought",
+  "file": "tools/bump.mjs",
+  "find": "const d = two(kl.getUTCDate()) + \" \"",
+  "replace": "const d = kl.getUTCDate() + \" \""
+ },
+ {
+  "name": "--no-build taken on a desk checkout",
+  "file": "tools/land.mjs",
+  "find": "if (!build && existsSync(join(repo, \"tools\", \"build.mjs\"))) throw",
+  "replace": "if (false && existsSync(join(repo, \"tools\", \"build.mjs\"))) throw"
+ },
+ {
+  "name": "the STOP advice takes every file whole",
+  "file": "tools/land.mjs",
+  "find": "take whole only the step's files origin did not touch (git diff --stat <base> origin/master); carry the rest, the master and test/verify.mjs among them, as --pairs; then run this again\"",
+  "replace": "take the step's files whole, then run this again\""
+ },
+ {
+  "name": "an untracked file let through",
+  "file": "tools/land.mjs",
+  "find": "if (untracked.length) throw",
+  "replace": "if (false) throw"
+ },
+ {
+  "name": "the notes asked only at the bump",
+  "file": "tools/land.mjs",
+  "find": "  checkNotes(notes, [notes.s, notes.body || \"\"]);\n",
+  "replace": ""
+ },
+ {
+  "name": "the commit's body not asked",
+  "file": "tools/land.mjs",
+  "find": "checkNotes(notes, [notes.s, notes.body || \"\"])",
+  "replace": "checkNotes(notes, [notes.s])"
+ },
+ {
+  "name": "a push to another branch",
+  "file": "tools/land.mjs",
+  "find": "log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");",
+  "replace": "git(\"push\", \"origin\", sha + \":refs/heads/landed\"); log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");"
+ },
+ {
+  "name": "a font copy reads as a stray",
+  "file": "tools/land.mjs",
+  "find": "const BUILD_DIRS = [\"public/fonts/\"];",
+  "replace": "const BUILD_DIRS = [];"
  }
 ]

@@ -36,10 +36,17 @@ export function bumpText(text, entry, stamp) {
     .replace(/const LAST_UPDATED='[^']*';/, () => "const LAST_UPDATED='" + stamp + "';");
 }
 
-export function bump({ notes, repo = REPO, ref = "origin/master", master = process.env.SALT_MASTER || join(repo, "master", "salt_command.html"), now = Date.now() }) {
+/* the notes a version carries: a title t and at least one note in n, and no em dash in them or in the words beside them
+   (tools/land.mjs passes the commit's subject and body, and asks before it writes anything) */
+export function checkNotes(notes, more = []) {
   const { t, n } = notes || {};
   if (typeof t !== "string" || !t.trim() || !Array.isArray(n) || !n.length || !n.every((x) => typeof x === "string" && x.trim())) throw new Error("bump: the notes need a title t and at least one note in n");
-  if (/\u2014/.test(t + n.join(""))) throw new Error("bump: the notes carry an em dash");
+  if (/\u2014/.test([t, ...n, ...more.map(String)].join(""))) throw new Error("bump: the notes carry an em dash");
+}
+
+export function bump({ notes, repo = REPO, ref = "origin/master", master = process.env.SALT_MASTER || join(repo, "master", "salt_command.html"), now = Date.now() }) {
+  checkNotes(notes);
+  const { t, n } = notes;
   let origin;
   try { origin = execFileSync("git", ["-C", repo, "show", ref + ":master/salt_command.html"], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] }); }
   catch (e) { throw new Error("bump: cannot read " + ref + "'s master in " + repo + ": fetch first"); }
@@ -51,7 +58,7 @@ export function bump({ notes, repo = REPO, ref = "origin/master", master = proce
   if (have.has(v)) throw new Error("bump: " + v + " is already in " + log + ": a bump ran here already, or this changelog is not " + ref + "'s. Take it back (git checkout " + ref + " -- master/changelog.json) and run again");
   if (lv !== ov + 1 && !have.has("v" + lv)) throw new Error("bump: v" + lv + ", the version this replaces, is not in " + log + ": run node tools/changelog.mjs first");
   const kl = new Date(now + 8 * 3600e3);
-  const d = kl.getUTCDate() + " " + MON[kl.getUTCMonth()] + " " + kl.getUTCFullYear();
+  const d = two(kl.getUTCDate()) + " " + MON[kl.getUTCMonth()] + " " + kl.getUTCFullYear();   /* DD Mon YYYY, as every entry dated the 1st to the 9th has it */
   const stamp = two(kl.getUTCDate()) + " " + MON[kl.getUTCMonth()] + " " + kl.getUTCFullYear() + ", " + two(kl.getUTCHours()) + ":" + two(kl.getUTCMinutes()) + " KL";
   writeFileSync(master, bumpText(src, { v, d, t, n }, stamp));
   const c = spawnSync(process.execPath, [join(REPO, "tools", "changelog.mjs")], { cwd: repo, encoding: "utf8", env: { ...process.env, SALT_MASTER: master } });

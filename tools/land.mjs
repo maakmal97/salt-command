@@ -6,28 +6,40 @@
  *   notes.json: tools/bump.mjs's {"t", "n"} and "s", the commit's one-sentence subject (written after "vNNN: "), with an
  *   optional "body" (its lines, the Co-Authored-By line among them)
  *
- * In order, stopping at the first fault: fetch origin; STOP unless HEAD holds origin/master (origin moved: git checkout
- * -B <branch> origin/master, take the step's files whole, run again); STOP on a tracked file changed but not staged
- * (files staged before, such as those taken whole, ride in the commit); apply the pairs, all or nothing
- * (tools/patch.mjs); the four syncs (engine, book, geography, design); the version, its number read off origin
- * (tools/bump.mjs); the extract (tools/ledger.mjs); build; gate; commit the files this run wrote, by name, as
- * "vNNN: <s>", the subject read back. --no-build skips the syncs, extract, build and gate (a checkout that is not a desk).
+ * In order, stopping at the first fault: the notes (a title, a note, a subject, and no em dash in t, n, s or body) and
+ * --no-build refused where tools/build.mjs exists, both before anything is fetched or written; fetch origin; STOP unless
+ * HEAD holds origin/master (origin moved: git checkout -B <branch> origin/master; take whole only the step's files origin
+ * did not touch, git diff --stat <base> origin/master; carry the rest, the master and test/verify.mjs among them, as
+ * --pairs; then run again); STOP on a tracked file changed but not staged (files staged before, such as those taken
+ * whole, ride in the commit), and on a file neither tracked nor ignored (a new file the step needs is staged first; a
+ * peer's _to_fold.json is folded first); apply the pairs, all or nothing (tools/patch.mjs); the four syncs (engine, book,
+ * geography, design); the version, its number read off origin (tools/bump.mjs); the extract (tools/ledger.mjs); build;
+ * gate; commit the files this run wrote, by name, as "vNNN: <s>", the subject read back. --no-build skips the syncs,
+ * extract, build and gate, for a checkout that is not a desk: every landing moves the master, so a checkout holding
+ * tools/build.mjs is refused it.
  *
  * IT NEVER PUSHES. A push deploys the customer Counter and goes only on his typed yes in the acting session (the
  * landing-kit skill, B.6): the run ends by printing the push, guarded so it goes only while origin is where this landed.
  * The suite is not run here: it runs once on the unbumped tree before this (his word of 01 Dec 2026, one full suite a
  * piece of work), and this run is the number, build and gate taken last, within a minute of the push.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { applyPairs } from "./patch.mjs";
-import { bump } from "./bump.mjs";
+import { bump, checkNotes } from "./bump.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION_FILES = ["master/salt_command.html", "master/changelog.json"];
 const BUILD_FILES = ["public/desk.html", "public/rev.json", "ledger/ledger.json", "ledger/schema.json"];
+/* designsync --sync copies design/fonts into public/fonts/, so a step that moved a font changes files there */
+const BUILD_DIRS = ["public/fonts/"];
+
+/* the files changed under this run that it did not write: none, or the run STOPs before committing */
+export function strays(changed, mine, build) {
+  return changed.filter((f) => !mine.has(f) && !(build && BUILD_DIRS.some((d) => f.startsWith(d))));
+}
 
 export function land({ notes, pairFiles = [], repo = REPO, fetch = true, build = true, commit = true, log = console.log }) {
   const git = (...args) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -39,13 +51,17 @@ export function land({ notes, pairFiles = [], repo = REPO, fetch = true, build =
     log("  ok    " + what);
   };
   if (typeof (notes && notes.s) !== "string" || !notes.s.trim()) throw new Error("land: the notes need s, the commit's subject");
+  checkNotes(notes, [notes.s, notes.body || ""]);
+  if (!build && existsSync(join(repo, "tools", "build.mjs"))) throw new Error("land: --no-build on a desk checkout: every landing moves the master, so it syncs, builds and gates. Run it without --no-build");
 
   if (fetch) { git("fetch", "origin"); log("  ok    fetched origin"); }
   const osha = git("rev-parse", "origin/master");
   try { git("merge-base", "--is-ancestor", osha, "HEAD"); }
-  catch (e) { throw new Error("land: STOP, origin/master (" + osha.slice(0, 8) + ") is not in HEAD: origin moved. git checkout -B <branch> origin/master, take the step's files whole, then run this again"); }
+  catch (e) { throw new Error("land: STOP, origin/master (" + osha.slice(0, 8) + ") is not in HEAD: origin moved. git checkout -B <branch> origin/master; take whole only the step's files origin did not touch (git diff --stat <base> origin/master); carry the rest, the master and test/verify.mjs among them, as --pairs; then run this again"); }
   const unstaged = git("diff", "--name-only").split("\n").filter(Boolean);
   if (unstaged.length) throw new Error("land: STOP, tracked files changed but not staged: " + unstaged.join(", ") + ". Stage what belongs to the step, put back the rest");
+  const untracked = git("ls-files", "--others", "--exclude-standard").split("\n").filter(Boolean);
+  if (untracked.length) throw new Error("land: STOP, files neither tracked nor ignored: " + untracked.join(", ") + ". Stage a new file the step needs, move the rest out; a peer's _to_fold.json is folded first");
   log("  ok    level: HEAD holds origin/master " + osha.slice(0, 8));
 
   const pairs = pairFiles.flatMap((f) => JSON.parse(readFileSync(f, "utf8")));
@@ -64,7 +80,7 @@ export function land({ notes, pairFiles = [], repo = REPO, fetch = true, build =
 
   const mine = new Set([...patched.keys(), ...VERSION_FILES, ...(build ? BUILD_FILES : [])]);
   const changed = git("diff", "--name-only").split("\n").filter(Boolean);
-  const stray = changed.filter((f) => !mine.has(f));
+  const stray = strays(changed, mine, build);
   if (stray.length) throw new Error("land: STOP, files this run did not write changed under it: " + stray.join(", ") + ". A peer? Nothing committed");
   if (!commit) { log("  --no-commit: " + v + " built, nothing committed; would stage " + changed.join(", ")); return { v, osha, sha: null }; }
   git("add", "--", ...changed);

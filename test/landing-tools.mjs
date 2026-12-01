@@ -1,9 +1,9 @@
 /* test/landing-tools.mjs: THE LANDING TOOLS, tools/patch.mjs, tools/bump.mjs AND tools/land.mjs (01 Dec 2026, build speed fix 7).
  * Each tool runs as a child over temporary folders and git repositories; the checkout's own git, master and changelog are
  * never written (the bump runs on a SALT_MASTER copy, its "origin" a temporary repository). Each check is red under its own
- * mutation (test/landing-tools.mutations.json):
+ * mutation (test/landing-tools.mutations.json); 12 to 17 and the wider 2, 5, 8 and 11 follow the review of 01 Dec 2026:
  *   1  patch applies pairs in order over two files and says so
- *   2  patch refuses a needle found twice, and writes neither file
+ *   2  patch refuses a needle found twice, apart or overlapping, and writes neither file
  *   3  patch --ref proves the pairs on the ref's files and writes nothing
  *   4  patch --make widens the context until each needle is once, and its pairs rebuild the working files exactly; an added
  *      file is named to be taken whole
@@ -13,14 +13,21 @@
  *   8  land STOPS when origin moved under HEAD, touching nothing
  *   9  land STOPS on a tracked file changed but not staged, before the version
  *  10  land patches, bumps off origin and commits "vNNN: <subject>", the tree clean after
- *  11  land never pushes: origin stays where it was, and the guarded push is printed with the landed sha
+ *  11  land never pushes: no ref of origin moves, and the guarded push is printed with the landed sha
+ *  12  patch reads one file named two ways as one, and refuses a file outside the repository
+ *  13  bump dates its entry DD Mon YYYY, a day under ten written with its nought
+ *  14  land refuses --no-build on a checkout holding tools/build.mjs, before writing anything
+ *  15  land STOPS on a file neither tracked nor ignored, before writing anything
+ *  16  land refuses notes with no title, or an em dash in the commit's body, before writing anything
+ *  17  a build's copies into public/fonts/ are the run's own, and nothing else is
  */
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, copyFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { strays } from "../tools/land.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TOOL = (n) => join(REPO, "tools", n + ".mjs");
@@ -48,7 +55,7 @@ const rest = (s) => { const a = s.indexOf("const evolution="), b = s.indexOf("}]
 
 export async function run({ ok }) {
   const T = mkdtempSync(join(tmpdir(), "salt-landing-"));
-  const live = join(REPO, "master", "salt_command.html"), liveHash = hash(live);
+  const live = join(REPO, "master", "salt_command.html"), liveHash = hash(live), liveLog = join(REPO, "master", "changelog.json"), liveLogHash = hash(liveLog);
   try {
     /* ---- patch ---- */
     const P = join(T, "p");
@@ -63,8 +70,21 @@ export async function run({ ok }) {
     put(join(T, "pairs2.json"), J([{ file: "b.txt", find: "y", replace: "z" }, { file: "c.txt", find: "same", replace: "other" }]));
     const p2 = node("patch", [join(T, "pairs2.json"), "--repo", P]);
     /* 2 */
-    ok(p2.code === 1 && /c\.txt: found 2 times/.test(p2.err) && read(join(P, "b.txt")) === "y\n" && read(join(P, "c.txt")) === "same\nsame\n",
-      "patch refuses a needle found twice and writes neither file, the good pair before it included: " + J([p2.code, p2.err.trim(), read(join(P, "b.txt"))]));
+    put(join(P, "o.txt"), "aXaXa\n");
+    put(join(T, "pairs2o.json"), J([{ file: "b.txt", find: "y", replace: "z" }, { file: "o.txt", find: "aXa", replace: "b" }]));
+    const p2o = node("patch", [join(T, "pairs2o.json"), "--repo", P]);
+    ok(p2.code === 1 && /c\.txt: found more than once/.test(p2.err) && read(join(P, "b.txt")) === "y\n" && read(join(P, "c.txt")) === "same\nsame\n"
+       && p2o.code === 1 && /o\.txt: found more than once/.test(p2o.err) && read(join(P, "o.txt")) === "aXaXa\n" && read(join(P, "b.txt")) === "y\n",
+      "patch refuses a needle found twice, its second copy apart or overlapping the first, and writes neither file, the good pair before it included: " + J([p2.code, p2.err.trim(), p2o.code, p2o.err.trim(), read(join(P, "b.txt"))]));
+
+    /* 12: one file named two ways is one file; a file outside the repository is refused */
+    put(join(T, "pairs12.json"), J([{ file: "a.txt", find: "one", replace: "ONE" }, { file: "./a.txt", find: "ONE\nTWO", replace: "1\n2" }]));
+    const p12 = node("patch", [join(T, "pairs12.json"), "--repo", P]);
+    const outside = [J([{ file: "../outside.txt", find: "x", replace: "y" }]), J([{ file: join(P, "b.txt"), find: "y", replace: "z" }])].map((s, i) => {
+      put(join(T, "pairs12-" + i + ".json"), s); return node("patch", [join(T, "pairs12-" + i + ".json"), "--repo", P]); });
+    ok(p12.code === 0 && read(join(P, "a.txt")) === "1\n2\nTHREE\n" && /2 pairs over 1 files/.test(p12.out)
+       && outside.every((r) => r.code === 1 && /inside the repository/.test(r.err)) && read(join(P, "b.txt")) === "y\n",
+      "patch reads one file named two ways as one, and refuses a file outside the repository or named absolutely: " + J([p12.code, p12.out.trim(), p12.err.trim(), outside.map((r) => [r.code, r.err.trim()])]));
 
     const G = join(T, "g");
     mkdirSync(G); git(G, "init", "-q", "-b", "master");
@@ -111,7 +131,7 @@ export async function run({ ok }) {
     const t0 = Date.now();
     const b1 = node("bump", [join(T, "notes.json"), "--repo", O], { SALT_MASTER: BM });
     const after = read(BM), ev = (() => { try { return evolutionOf(after); } catch (e) { return null; } })(), log = JSON.parse(read(BL));
-    const kl = new Date(t0 + 8 * 3600e3), day = kl.getUTCDate() + " " + MON[kl.getUTCMonth()] + " " + kl.getUTCFullYear();
+    const kl = new Date(t0 + 8 * 3600e3), day = String(kl.getUTCDate()).padStart(2, "0") + " " + MON[kl.getUTCMonth()] + " " + kl.getUTCFullYear();
     const st = stampOf(after) || "", sm = /^(\d{2}) ([A-Z][a-z]{2}) (\d{4}), (\d{2}):(\d{2}) KL$/.exec(st);
     const stampMs = sm ? Date.UTC(+sm[3], MON.indexOf(sm[2]), +sm[1], +sm[4] - 8, +sm[5]) : NaN;
     /* 5 */
@@ -134,6 +154,14 @@ export async function run({ ok }) {
     ok(b3.code === 1 && /em dash/.test(b3.err) && hash(BM) === h0,
       "bump refuses notes carrying an em dash, writing nothing: " + J([b3.code, b3.err.trim()]));
 
+    /* 13: a fixed clock, the 5th of a month in Kuala Lumpur, so the day's nought is proved whatever today is */
+    const fixed = Date.UTC(2026, 2, 4, 20, 30);   /* 04:30 on 05 Mar 2026 in Kuala Lumpur */
+    const b13 = sh(process.execPath, ["--input-type=module", "-e", "import { bump } from " + J(pathToFileURL(TOOL("bump")).href) + "; console.log(JSON.stringify(bump({ notes: "
+      + J(notes) + ", repo: " + J(O) + ", master: " + J(BM) + ", now: " + fixed + " })));"]);
+    const e13 = (() => { try { return evolutionOf(read(BM))[0]; } catch (e) { return null; } })();
+    ok(b13.code === 0 && !!e13 && e13.d === "05 Mar 2026" && stampOf(read(BM)) === "05 Mar 2026, 04:30 KL" && JSON.parse(read(BL))[0].d === "05 Mar 2026",
+      "bump dates its entry DD Mon YYYY, the 5th written 05, as its stamp is: " + J([b13.code, b13.err.trim().slice(0, 200), e13 && e13.d, stampOf(read(BM))]));
+
     /* ---- land, in a clone of a bare origin the fold has moved on, with --no-build (nothing here is a desk) ---- */
     const OB = join(T, "origin.git"), S = join(T, "seed"), W = join(T, "w");
     const mini = (v, t) => "<script>\nconst evolution=[" + J({ v, d: "1 Dec 2026", t, n: [t.toLowerCase()] }) + "];\nconst LAST_UPDATED='01 Dec 2026, 10:00 KL';\n</script>\n";
@@ -147,23 +175,52 @@ export async function run({ ok }) {
     put(join(S, "master", "salt_command.html"), mini("v101", "THE FOLD"));
     put(join(S, "master", "changelog.json"), J([{ v: "v101", d: "1 Dec 2026", t: "THE FOLD", n: ["the fold"] }, { v: "v100", d: "1 Dec 2026", t: "BASE", n: ["base"] }], null, 1) + "\n");
     git(S, "commit", "-q", "-am", "v101: the fold"); git(S, "push", "-q", OB, "HEAD:refs/heads/master");
-    const osha = git(OB, "rev-parse", "master"), head0 = git(W, "rev-parse", "HEAD");
+    const osha = git(OB, "rev-parse", "master"), head0 = git(W, "rev-parse", "HEAD"), refs0 = git(OB, "for-each-ref");
     put(join(T, "lnotes.json"), J({ t: "LANDED", n: ["<b>LANDED.</b> a step."], s: "A step lands on the fold", body: "Co-Authored-By: test <test@example.invalid>" }));
     put(join(T, "lpairs.json"), J([{ file: "src/a.js", find: "beta", replace: "gamma" }]));
     const landArgs = [join(T, "lnotes.json"), "--pairs", join(T, "lpairs.json"), "--no-build", "--repo", W];
+    const untouched = () => git(W, "rev-parse", "HEAD") === head0 && read(join(W, "src", "a.js")) === "alpha\nbeta\n" && evolutionOf(read(join(W, "master", "salt_command.html")))[0].v === "v100";
+
+    /* 14: a checkout holding tools/build.mjs is a desk, and every landing moves its master */
+    put(join(W, "tools", "build.mjs"), "// a desk\n");
+    const l14 = node("land", landArgs);
+    rmSync(join(W, "tools"), { recursive: true, force: true });
+    ok(l14.code === 1 && /--no-build on a desk checkout/.test(l14.err) && untouched() && git(W, "status", "--porcelain") === "",
+      "land refuses --no-build on a checkout holding tools/build.mjs, before writing anything: " + J([l14.code, l14.err.trim()]));
 
     const l1 = node("land", landArgs);
     /* 8 */
-    ok(l1.code === 1 && /STOP.*origin moved/.test(l1.err) && git(W, "rev-parse", "HEAD") === head0 && read(join(W, "src", "a.js")) === "alpha\nbeta\n" && git(W, "status", "--porcelain") === "",
-      "land STOPS when origin moved under HEAD, touching nothing: " + J([l1.code, l1.err.trim(), git(W, "status", "--porcelain")]));
+    ok(l1.code === 1 && /STOP.*origin moved/.test(l1.err) && /take whole only the step's files origin did not touch/.test(l1.err) && /test\/verify\.mjs among them, as --pairs/.test(l1.err)
+       && untouched() && git(W, "status", "--porcelain") === "",
+      "land STOPS when origin moved under HEAD, touching nothing, and says to take whole only what origin did not touch and carry the rest as pairs: " + J([l1.code, l1.err.trim(), git(W, "status", "--porcelain")]));
 
     git(W, "checkout", "-q", "-B", "master", "origin/master");   /* the landing's own step, and level again should a run above have committed */
+    /* 15: a file neither tracked nor ignored, such as a peer's handoff */
+    put(join(W, "master", "_to_fold.json"), "[]\n");
+    const l15 = node("land", landArgs);
+    const at15 = [git(W, "rev-parse", "HEAD") === osha, read(join(W, "src", "a.js")), evolutionOf(read(join(W, "master", "salt_command.html")))[0].v];
+    rmSync(join(W, "master", "_to_fold.json"), { force: true });
+    git(W, "reset", "-q", "--hard", "origin/master");
+    ok(l15.code === 1 && /neither tracked nor ignored: master\/_to_fold\.json/.test(l15.err) && J(at15) === J([true, "alpha\nbeta\n", "v101"]),
+      "land STOPS on a file neither tracked nor ignored, before writing anything: " + J([l15.code, l15.err.trim(), at15]));
     put(join(W, "src", "b.js"), "a peer's edit\n");
     const l2 = node("land", landArgs);
     /* 9 */
     ok(l2.code === 1 && /not staged: src\/b\.js/.test(l2.err) && evolutionOf(read(join(W, "master", "salt_command.html")))[0].v === "v101" && read(join(W, "src", "a.js")) === "alpha\nbeta\n",
       "land STOPS on a tracked file changed but not staged, before any pair or the version: " + J([l2.code, l2.err.trim(), evolutionOf(read(join(W, "master", "salt_command.html")))[0].v, read(join(W, "src", "a.js"))]));
     git(W, "checkout", "--", "src/b.js");
+
+    /* 16: notes with no title, or an em dash in the commit's body, are refused before a pair is written */
+    const level = () => [git(W, "rev-parse", "HEAD") === osha, read(join(W, "src", "a.js")), evolutionOf(read(join(W, "master", "salt_command.html")))[0].v, git(W, "status", "--porcelain")];
+    put(join(T, "lnotes-t.json"), J({ t: "", n: ["<b>LANDED.</b> a step."], s: "A step lands on the fold", body: "Co-Authored-By: test <test@example.invalid>" }));
+    put(join(T, "lnotes-dash.json"), J({ t: "LANDED", n: ["<b>LANDED.</b> a step."], s: "A step lands on the fold", body: "A body \u2014 with a dash" }));
+    const l16t = node("land", [join(T, "lnotes-t.json"), ...landArgs.slice(1)]), at16t = level();
+    git(W, "reset", "-q", "--hard", "origin/master");
+    const l16d = node("land", [join(T, "lnotes-dash.json"), ...landArgs.slice(1)]), at16d = level();
+    git(W, "reset", "-q", "--hard", "origin/master");
+    const clean = J([true, "alpha\nbeta\n", "v101", ""]);
+    ok(l16t.code === 1 && /title t/.test(l16t.err) && J(at16t) === clean && l16d.code === 1 && /em dash/.test(l16d.err) && J(at16d) === clean,
+      "land refuses notes with no title, or an em dash in the commit's body, before writing anything: " + J([l16t.code, l16t.err.trim(), at16t, l16d.code, l16d.err.trim(), at16d]));
 
     const l3 = node("land", landArgs);
     const sha = git(W, "rev-parse", "HEAD"), subj = git(W, "log", "-1", "--format=%s");
@@ -174,10 +231,15 @@ export async function run({ ok }) {
       && J(git(W, "show", "--name-only", "--format=", "HEAD").split("\n").sort()) === J(["master/changelog.json", "master/salt_command.html", "src/a.js"]),
       "land patches, bumps off origin's number and commits the files it wrote as vNNN: <subject>, the tree clean after: " + J([l3.code, subj, l3.err.trim(), git(W, "status", "--porcelain"), wev.v, wlog.length, read(join(W, "src", "a.js")), git(W, "show", "--name-only", "--format=", "HEAD")]));
     /* 11 */
-    ok(l3.code === 0 && git(OB, "rev-parse", "master") === osha && l3.out.includes("-eq '" + osha + "') { git -C \"" + W + "\" push origin " + sha + ":master }") && /Not pushed/.test(l3.out),
-      "land never pushes: origin stays at the fold's commit, and the push is printed guarded on it with the landed sha: " + J([git(OB, "rev-parse", "master") === osha, l3.out.split("\n").slice(-2)]));
+    ok(l3.code === 0 && git(OB, "for-each-ref") === refs0 && git(OB, "rev-parse", "master") === osha && l3.out.includes("-eq '" + osha + "') { git -C \"" + W + "\" push origin " + sha + ":master }") && /Not pushed/.test(l3.out),
+      "land never pushes: no ref of origin moves, and the push is printed guarded on its master with the landed sha: " + J([git(OB, "for-each-ref") === refs0, l3.out.split("\n").slice(-2)]));
+
+    /* 17 */
+    const mine = new Set(["public/desk.html"]), changed = ["public/fonts/a.woff2", "src/x.js", "public/desk.html"];
+    ok(J(strays(changed, mine, true)) === J(["src/x.js"]) && J(strays(changed, mine, false)) === J(["public/fonts/a.woff2", "src/x.js"]),
+      "a build's copies into public/fonts/ are the run's own, and nothing else is: " + J([strays(changed, mine, true), strays(changed, mine, false)]));
   } finally {
     rmSync(T, { recursive: true, force: true });
-    if (hash(live) !== liveHash) throw new Error("landing-tools: the checkout's master changed under the test");
+    if (hash(live) !== liveHash || hash(liveLog) !== liveLogHash) throw new Error("landing-tools: the checkout's master or changelog changed under the test");
   }
 }
