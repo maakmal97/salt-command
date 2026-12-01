@@ -1,7 +1,7 @@
 [
 {"name":"G1: the first pass keeps no since of its own","file":"src/orders.js","find":"const healthy = !why, since = healthy ? (prior && prior.since) || tie.at : tie.at;","replace":"const healthy = !why, since = healthy ? (prior && prior.since) || \"2026-01-01T00:00:00.000Z\" : tie.at;"},
 {"name":"G1: last holds no ids","file":"src/orders.js","find":"last: cur.slice(0, RIDGATE_LAST),","replace":"last: [],"},
-{"name":"G2: a repeated id is not a repeat","file":"src/orders.js","find":"repeat = cur.filter((id) => was.has(id)).length,","replace":"repeat = 0,"},
+{"name":"G2: a repeated id is not a repeat","file":"src/orders.js","find":"const repeat = again.length - landing;","replace":"const repeat = 0;"},
 {"name":"G2: a reset keeps the old since","file":"src/orders.js","find":"since = healthy ? (prior && prior.since) || tie.at : tie.at;","replace":"since = (prior && prior.since) || tie.at;"},
 {"name":"G2: a healthy pass moves since every time","file":"src/orders.js","find":"since = healthy ? (prior && prior.since) || tie.at : tie.at;","replace":"since = tie.at;"},
 {"name":"G2: a reset prints nothing","file":"src/orders.js","find":"    if (!healthy) console.log(\"orders rid gate reset: \"","replace":"    if (false) console.log(\"orders rid gate reset: \""},
@@ -13,5 +13,14 @@
 {"name":"G5: a failed write of the record breaks the pass","file":"src/orders.js","find":"  } catch (e) { console.log(\"orders rid gate not kept: \" + (e && e.message || e)); }","replace":"  } catch (e) { throw e; }"},
 {"name":"G6: a run of 6 days is due","file":"src/orders.js","find":"RIDGATE_DAYS = 7,","replace":"RIDGATE_DAYS = 6,"},
 {"name":"G6: a run of 7 days is not due","file":"src/orders.js","find":"if (at - since < RIDGATE_DAYS * 86400000)","replace":"if (at - since <= RIDGATE_DAYS * 86400000 + 120000)"},
-{"name":"G6: a stale record is due","file":"src/orders.js","find":"if (t - at >= RIDGATE_FRESH_MS)","replace":"if (false)"}
+{"name":"G6: a stale record is due","file":"src/orders.js","find":"if (t - at >= RIDGATE_FRESH_MS)","replace":"if (false)"},
+{"name":"G7: no Accept is left out","file":"src/orders.js","find":"if (a && a.status === \"approved\" && !a.landed) landing++;","replace":"if (false) landing++;"},
+{"name":"G7: a landed Accept is left out too","file":"src/orders.js","find":"if (a && a.status === \"approved\" && !a.landed) landing++;","replace":"if (a && a.status === \"approved\") landing++;"},
+{"name":"G7: an Accept not landed is left out whatever its status","file":"src/orders.js","find":"if (a && a.status === \"approved\" && !a.landed) landing++;","replace":"if (a && !a.landed) landing++;"},
+{"name":"G7: an Accept that cannot be read is left out","file":"src/orders.js","find":"if (a && a.status === \"approved\" && !a.landed) landing++;","replace":"if (!a || (a.status === \"approved\" && !a.landed)) landing++;"},
+{"name":"G7: judged through this pass's book, not the one before","file":"src/orders.js","find":"const a = await gate.ack(id, then);","replace":"const a = await gate.ack(id, undefined);"},
+{"name":"G7: the record keeps no bound","file":"src/orders.js","find":"...(gate && boundOk(gate.bound) ? { bound: gate.bound } : {}),","replace":"...({}),"},
+{"name":"G7: the record keeps no landing count","file":"src/orders.js","find":"last: cur.slice(0, RIDGATE_LAST), landing,","replace":"last: cur.slice(0, RIDGATE_LAST), landing: 0,"},
+{"name":"G8: no cap on the reads","file":"src/orders.js","find":"for (const id of gate ? again.slice(0, RIDGATE_FATES) : [])","replace":"for (const id of gate ? again : [])"},
+{"name":"G8: every order this pass read by key is asked, not only those in both lists","file":"src/orders.js","find":"for (const id of gate ? again.slice(0, RIDGATE_FATES) : [])","replace":"for (const id of gate ? cur.slice(0, RIDGATE_FATES) : [])"}
 ]
