@@ -13,6 +13,7 @@
  * FAIL CLOSED, AND SAY SO: the object is read back (its size must be what was sent) before the night counts as done, and the result,
  * good or bad, is KV `backup:last`, which the morning digest reads (backupAlarm) so a backup that stops is heard of in a day, not
  * found at a restore. With no bucket or no public key bound the job does nothing and says so; it never invents either.
+ * Beside it, sealed to the same key: the Book's own nightly export (S5a) and the Counter's orders, hourly (M1, runOrderExport below).
  * Nothing here imports anything. */
 export const BACKUP_TABLES = ["draft", "refused", "preapproval", "maker_request", "input_admission", "input_admission_source",
   "vault_pair", "vault_receipt", "vault_outbox"];
@@ -138,6 +139,115 @@ export async function runBookExport(env, now = new Date()) {
     return last;
   }
 }
+/* M1 (02 Dec 2026, docs/BACKUP.md): THE COUNTER'S ORDERS, HOURLY. The order book (stmt/orderbook.js, a Durable Object with its own SQLite) had
+   no copy of ours. At minute 20 of every hour, on a schedule of its own, the Desk asks the Counter for the book's dump over its keyed binding
+   (POST https://stmt/desk/orders/dump with STMT_DESK_KEY) and checks it before anything is sealed: a 200; at most ORDEREXPORT_CAP bytes, counted
+   as they are read and before any parse; JSON; an orderbook-dump v1 stamped within ten minutes of this clock; every table a plain name with
+   its CREATE TABLE and rows its columns long; ev, ord and meta among them. It hashes each table, seals the bytes it received to the backup's
+   public key (the same primitives and info string, so tools/backup-open.mjs opens it with the same private half), files the lot as
+   orderexport/<Kuala Lumpur date>.json, each hour overwriting the day's file, and reads it back for size before the hour counts. The newest
+   30 days stay. The result is KV orderexport:last. With no bucket it does nothing; with no public key or no road to the Counter it records
+   why and files nothing. NOTHING OF THE ANSWER IS ECHOED: an error is one of this file's own sentences (never a parse message, a thrown
+   message or the Counter's body), the clear header holds table names and totals only, and no field of the answer becomes a key or a path. */
+export const ORDEREXPORT_CRON = "20 * * * *";        /* minute 20: off the Counter's :00 chase, the 18:30 backup and the drafter's quarter-hours */
+export const ORDEREXPORT_PREFIX = "orderexport/";
+export const ORDEREXPORT_LAST = "orderexport:last";
+export const ORDEREXPORT_CAP = 16 * 1048576;          /* an estimate of what fits the Worker's 128 MB beside the parse, the seal and the base64 */
+export const ORDEREXPORT_FRESH_MS = 10 * 60000;       /* a dump stamped further than this from the Desk's clock is stale or replayed */
+export const ORDEREXPORT_CORE = ["ev", "ord", "meta"]; /* a minimum, not a list: a table added later passes through */
+const TABLE_NAME = /^[a-z_][a-z0-9_]*$/;
+export const orderExportKeyFor = (now) => ORDEREXPORT_PREFIX + new Date(now.getTime() + 8 * 3600000).toISOString().slice(0, 10) + ".json";
+
+/* a sentence when `d` is not a dump to seal, else null; `now` null skips the clock (the laptop opening an old one) */
+export function orderDumpFault(d, now) {
+  if (!d || typeof d !== "object" || Array.isArray(d) || d.ok !== true) return "the Counter's answer is not a dump";
+  if (d.v !== 1 || d.kind !== "orderbook-dump") return "the dump is not an orderbook-dump v1";
+  const t = Date.parse(d.at);
+  if (typeof d.at !== "string" || !Number.isFinite(t)) return "the dump carries no time";
+  if (now && Math.abs(now.getTime() - t) > ORDEREXPORT_FRESH_MS)
+    return t < now.getTime() ? "the dump is " + Math.round((now.getTime() - t) / 60000) + " minutes old" : "the dump is stamped " + Math.round((t - now.getTime()) / 60000) + " minutes ahead of the Desk's clock";
+  if (typeof d.frozen !== "boolean") return "the dump does not say whether the book was frozen";
+  if (!Array.isArray(d.tables) || !d.tables.length) return "the dump holds no tables";
+  const seen = new Set();
+  for (const x of d.tables) {
+    if (!x || typeof x.name !== "string" || !TABLE_NAME.test(x.name)) return "a table in the dump has no plain name";
+    if (seen.has(x.name)) return "the table " + x.name + " is in the dump twice";
+    seen.add(x.name);
+    if (typeof x.sql !== "string" || !/^CREATE TABLE /i.test(x.sql)) return "the table " + x.name + " carries no CREATE TABLE";
+    if (!Array.isArray(x.cols) || !x.cols.length || !x.cols.every((c) => typeof c === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/.test(c))) return "the table " + x.name + " names no plain columns";
+    if (!Array.isArray(x.rows) || !x.rows.every((r) => Array.isArray(r) && r.length === x.cols.length)) return "the table " + x.name + " has a row that is not its columns long";
+  }
+  for (const c of ORDEREXPORT_CORE) if (!seen.has(c)) return "the dump lacks the table " + c;
+  if (!Array.isArray(d.schema) || !d.schema.every((s) => s && typeof s.sql === "string" && /^CREATE (UNIQUE )?(INDEX|TRIGGER|VIEW) /i.test(s.sql))) return "the dump's indexes, triggers and views are not a list of CREATE statements";
+  return null;
+}
+/* each table's SHA-256 over [name, sql, cols, rows] as JSON, sealed beside the dump: the laptop recomputes it at open and after the drill */
+export async function orderTableHashes(tables) {
+  const out = {};
+  for (const t of tables) {
+    const h = new Uint8Array(await wc.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([t.name, t.sql, t.cols, t.rows]))));
+    out[t.name] = Array.from(h, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return out;
+}
+/* the body, counted as it is read: past the cap the read is cancelled and nothing is parsed */
+async function readCapped(r, cap) {
+  if (+r.headers.get("content-length") > cap) { try { await r.body.cancel(); } catch (e) { /* nothing to read */ } throw new Error("the dump is over the cap of " + cap + " bytes"); }
+  if (!r.body) return new Uint8Array(0);
+  const reader = r.body.getReader(), parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > cap) { try { await reader.cancel(); } catch (e) { /* gone */ } throw new Error("the dump is over the cap of " + cap + " bytes"); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.byteLength; }
+  return out;
+}
+export async function runOrderExport(env, now = new Date()) {
+  if (!env.BACKUP) return { ok: false, skipped: true, why: "no bucket bound" };
+  const at = now.toISOString();
+  const record = async (last) => {
+    try { if (env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_LAST, JSON.stringify(last)); } catch (ignored) { /* the cron's log line still says it */ }
+    return last;
+  };
+  if (!env.BACKUP_PUBLIC_JWK) return record({ ok: false, skipped: true, at, why: "no public key set" });
+  if (!env.STMT_SITE || !env.STMT_DESK_KEY) return record({ ok: false, skipped: true, at, why: "no road to the Counter" });
+  try {
+    const pub = publicKeyOf(env), t0 = Date.now();
+    let r;
+    try { r = await env.STMT_SITE.fetch("https://stmt/desk/orders/dump", { method: "POST", headers: { "X-Stmt-Desk": env.STMT_DESK_KEY } }); }
+    catch (e) { throw new Error("the Counter did not answer"); }
+    if (r.status !== 200) { try { if (r.body) await r.body.cancel(); } catch (e) { /* nothing to read */ } throw new Error("the Counter answered http " + r.status); }
+    const text = new TextDecoder().decode(await readCapped(r, ORDEREXPORT_CAP)), ms = Date.now() - t0;
+    let dump;
+    try { dump = JSON.parse(text); } catch (e) { throw new Error("the Counter's answer was not JSON"); }
+    const fault = orderDumpFault(dump, now);
+    if (fault) throw new Error(fault);
+    const names = dump.tables.map((t) => t.name), rows = Object.fromEntries(dump.tables.map((t) => [t.name, t.rows.length]));
+    const dumpAt = new Date(Date.parse(dump.at)).toISOString(), frozen = dump.frozen, hashes = await orderTableHashes(dump.tables);
+    dump = null;
+    const key = orderExportKeyFor(now);
+    /* the bytes the Counter sent, sealed as they came: the plaintext is built around them, not from a second copy of the parse */
+    const sealed = await backupSeal(pub, new TextEncoder().encode("{\"v\":1,\"app\":\"salt-order-export\",\"at\":" + JSON.stringify(at) + ",\"hashes\":" + JSON.stringify(hashes) + ",\"dump\":" + text + "}"));
+    const body = JSON.stringify({ v: 1, app: "salt-order-export", at, dumpAt, tables: names, rows, ...sealed });
+    const bytes = new TextEncoder().encode(body).length;
+    await env.BACKUP.put(key, body, { httpMetadata: { contentType: "application/json" }, customMetadata: { at, ord: String(rows.ord), ev: String(rows.ev) } });
+    const head = await env.BACKUP.head(key);
+    if (!head || head.size !== bytes) throw new Error("the object read back " + (head ? head.size : "missing") + " bytes, not the " + bytes + " sent");
+    const pruned = await prune(env.BACKUP, key, ORDEREXPORT_PREFIX);
+    const last = { ok: true, at, key, bytes, rows, dumpAt, frozen, ms, pruned };
+    if (env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_LAST, JSON.stringify(last));
+    return last;
+  } catch (e) {
+    return record({ ok: false, at, error: said(e) });
+  }
+}
+
 export async function bookExportAlarm(env, now = new Date()) {
   if (!env.BACKUP || !env.SALT_QUEUE || !env.BOOK) return null;
   let last = null; try { last = await env.SALT_QUEUE.get(BOOKEXPORT_LAST, "json"); } catch (e) { /* unreadable reads as never run */ }

@@ -26,7 +26,7 @@ import { pageMode, servedBook } from "./book-page.js";
 import { bookTap, bookNet, ridStmts, voidEntries, voidUnlessApproved, tapMode, sourceMode, noteFallback, TAP_COLS } from "./book-tap.js";
 import { compactAndMark } from "./book-compact.js";
 import { boundOf, unfolded } from "./way.js";
-import { runBackup, backupAlarm, runBookExport, bookExportAlarm, BACKUP_CRON } from "./backup.js";
+import { runBackup, backupAlarm, runBookExport, bookExportAlarm, BACKUP_CRON, runOrderExport, ORDEREXPORT_CRON } from "./backup.js";
 import { klDate, readRuns, exportLanded, chainBusy, askPace, askVerdict, exportReason } from "./day-export.js";
 import { approveFigures } from "./approve-figures.js";
 import { sendPush, listSubs } from "./push.js";
@@ -3003,6 +3003,12 @@ export default {
           /* S5a: and the Book's own export, sealed to the same key, in the same hour (its base, its whole event log, its revision) */
           const be = await runBookExport(env, new Date(event.scheduledTime || Date.now()));
           console.log("book export: " + JSON.stringify(be.ok ? { ok: true, key: be.key, bytes: be.bytes, entries: be.entries, rev: be.rev, pruned: be.pruned } : be));
+          return;
+        }
+        /* M1 (02 Dec 2026): THE COUNTER'S ORDERS, sealed hourly at minute 20 on a schedule of their own, which runs nothing else (src/backup.js) */
+        if (event && event.cron === ORDEREXPORT_CRON) {
+          const ox = await runOrderExport(env, new Date(event.scheduledTime || Date.now()));
+          console.log("order export: " + JSON.stringify(ox.ok ? { ok: true, key: ox.key, bytes: ox.bytes, rows: ox.rows, frozen: ox.frozen, ms: ox.ms, pruned: ox.pruned } : ox));
           return;
         }
         if (daily) {

@@ -67,6 +67,30 @@ export async function run({ ok }) {
   ok(rc.logs.some((l) => /backup: .*skipped.*no bucket bound/.test(l)) && !(await c.kv.get(B.BACKUP_LAST)) && c.calls.assets === 0,
     "with no bucket bound the backup cron says so in the log, records nothing and runs nothing else: " + J(rc.logs.slice(0, 3)));
 
+  /* A2. M1 (02 Dec 2026): THE ORDERS HAVE AN HOURLY CRON OF THEIR OWN, WHICH RUNS THEM AND NOTHING ELSE */
+  const counterAt = (iso) => ({ calls: 0, async fetch(url) {
+    if (!/\/desk\/orders\/dump$/.test(String(url))) return Response.json({ ok: false, error: "not here" }, { status: 404 });
+    this.calls++;
+    return Response.json({ ok: true, v: 1, kind: "orderbook-dump", at: iso, frozen: false, schema: [], tables: [
+    { name: "ev", sql: "CREATE TABLE ev (seq INTEGER PRIMARY KEY)", cols: ["seq"], rows: [[1]] }, { name: "meta", sql: "CREATE TABLE meta (k TEXT PRIMARY KEY)", cols: ["k"], rows: [] },
+    { name: "ord", sql: "CREATE TABLE ord (oid TEXT PRIMARY KEY)", cols: ["oid"], rows: [["o1"]] }] }); } });
+  const withRoad = async (iso) => { const w = await world(); Object.assign(w.env, { STMT_SITE: counterAt(iso), STMT_DESK_KEY: "desk-key" }); return w; };
+  ok(B.ORDEREXPORT_CRON === "20 * * * *" && ![B.BACKUP_CRON, "* * * * *", "0 1 * * *"].includes(B.ORDEREXPORT_CRON),
+    "the orders' cron is minute 20 of every hour, off the Counter's hourly chase at minute 0, and is none of the Desk's other three: " + B.ORDEREXPORT_CRON);
+  const o = await withRoad("2026-10-24T16:20:00Z");
+  const ro = await tick(o.env, B.ORDEREXPORT_CRON, "2026-10-24T16:20:00Z");
+  const olast = await o.kv.get(B.ORDEREXPORT_LAST, "json");
+  ok(o.r2.m.has("orderexport/2026-10-25.json") && olast && olast.ok === true && ro.logs.some((l) => /^order export: .*"ok":true/.test(l)) && o.env.STMT_SITE.calls === 1,
+    "the orders' cron files the hour's object under the Kuala Lumpur day, records it and logs it: " + J({ keys: [...o.r2.m.keys()], olast, logs: ro.logs.slice(0, 3) }));
+  ok(o.calls.assets === 0 && ![...o.r2.m.keys()].some((k) => k.startsWith("backup/")) && !(await o.kv.get(B.BACKUP_LAST)),
+    "and runs none of the every-minute work and not the night's backup: " + J({ assets: o.calls.assets, keys: [...o.r2.m.keys()] }));
+  const om = await withRoad("2026-10-24T16:20:00Z");
+  await tick(om.env, "* * * * *", "2026-10-24T16:20:00Z");
+  const ob = await withRoad("2026-10-24T18:30:00Z");
+  await tick(ob.env, B.BACKUP_CRON, "2026-10-24T18:30:00Z");
+  ok(om.env.STMT_SITE.calls === 0 && !(await om.kv.get(B.ORDEREXPORT_LAST)) && ob.env.STMT_SITE.calls === 0 && !(await ob.kv.get(B.ORDEREXPORT_LAST)),
+    "the every-minute cron at minute 20 and the night's backup cron never ask the Counter for its orders");
+
   /* B. THE MORNING DIGEST HEARS OF A BACKUP THAT FAILED OR STOPPED */
   const digest = async (record, withBucket = true) => {
     const w = await world(withBucket);
@@ -86,4 +110,6 @@ export async function run({ ok }) {
   const cfg = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, ""));
   const hasCron = (cfg.triggers.crons || []).includes(B.BACKUP_CRON), hasBucket = (cfg.r2_buckets || []).some((x) => x.binding === "BACKUP");
   ok(hasCron === hasBucket, "wrangler.jsonc lists the backup cron if and only if it binds the BACKUP bucket: a cron with no bucket logs and does nothing, a bucket with no cron is never written: " + J({ hasCron, hasBucket }));
+  const hasOrders = (cfg.triggers.crons || []).includes(B.ORDEREXPORT_CRON);
+  ok(hasOrders === hasBucket && hasOrders, "and lists the orders' hourly cron beside that bucket, which their files go into: " + J({ hasOrders, hasBucket }));
 }

@@ -1,0 +1,38 @@
+[
+ {
+  "name": "the orders' cron is never matched",
+  "file": "src/worker.js",
+  "find": "if (event && event.cron === ORDEREXPORT_CRON) {",
+  "replace": "if (false) {"
+ },
+ {
+  "name": "every cron runs the orders",
+  "file": "src/worker.js",
+  "find": "if (event && event.cron === ORDEREXPORT_CRON) {",
+  "replace": "if (event && event.cron) {"
+ },
+ {
+  "name": "the orders' cron falls through to the minute's work",
+  "file": "src/worker.js",
+  "find": "          console.log(\"order export: \" + JSON.stringify(ox.ok ? { ok: true, key: ox.key, bytes: ox.bytes, rows: ox.rows, frozen: ox.frozen, ms: ox.ms, pruned: ox.pruned } : ox));\n          return;\n",
+  "replace": "          console.log(\"order export: \" + JSON.stringify(ox.ok ? { ok: true, key: ox.key, bytes: ox.bytes, rows: ox.rows, frozen: ox.frozen, ms: ox.ms, pruned: ox.pruned } : ox));\n"
+ },
+ {
+  "name": "the orders' cron says nothing in the log",
+  "file": "src/worker.js",
+  "find": "          console.log(\"order export: \" + JSON.stringify(ox.ok ? { ok: true, key: ox.key, bytes: ox.bytes, rows: ox.rows, frozen: ox.frozen, ms: ox.ms, pruned: ox.pruned } : ox));\n",
+  "replace": ""
+ },
+ {
+  "name": "the orders' cron is the chase's minute",
+  "file": "src/backup.js",
+  "find": "export const ORDEREXPORT_CRON = \"20 * * * *\";",
+  "replace": "export const ORDEREXPORT_CRON = \"0 * * * *\";"
+ },
+ {
+  "name": "the orders' cron is dropped but the bucket stays",
+  "file": "wrangler.jsonc",
+  "find": "\"crons\": [\"* * * * *\", \"0 1 * * *\", \"30 18 * * *\", \"20 * * * *\"]",
+  "replace": "\"crons\": [\"* * * * *\", \"0 1 * * *\", \"30 18 * * *\"]"
+ }
+]

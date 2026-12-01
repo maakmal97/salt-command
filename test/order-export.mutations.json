@@ -1,0 +1,128 @@
+[
+ {
+  "name": "the export goes on with no bucket",
+  "file": "src/backup.js",
+  "find": "  if (!env.BACKUP) return { ok: false, skipped: true, why: \"no bucket bound\" };\n",
+  "replace": ""
+ },
+ {
+  "name": "the export goes on with no public key",
+  "file": "src/backup.js",
+  "find": "  if (!env.BACKUP_PUBLIC_JWK) return record({ ok: false, skipped: true, at, why: \"no public key set\" });\n",
+  "replace": ""
+ },
+ {
+  "name": "the export goes on with no road to the Counter",
+  "file": "src/backup.js",
+  "find": "  if (!env.STMT_SITE || !env.STMT_DESK_KEY) return record({ ok: false, skipped: true, at, why: \"no road to the Counter\" });\n",
+  "replace": ""
+ },
+ {
+  "name": "a skipped hour is not recorded",
+  "file": "src/backup.js",
+  "find": "return record({ ok: false, skipped: true, at, why: \"no public key set\" });",
+  "replace": "return { ok: false, skipped: true, at, why: \"no public key set\" };"
+ },
+ {
+  "name": "a failed hour is not recorded",
+  "file": "src/backup.js",
+  "find": "    return record({ ok: false, at, error: said(e) });",
+  "replace": "    return { ok: false, at, error: said(e) };"
+ },
+ {
+  "name": "what the binding threw is recorded",
+  "file": "src/backup.js",
+  "find": "catch (e) { throw new Error(\"the Counter did not answer\"); }",
+  "replace": "catch (e) { throw e; }"
+ },
+ {
+  "name": "any status is read as a dump",
+  "file": "src/backup.js",
+  "find": "if (r.status !== 200) { try { if (r.body) await r.body.cancel(); }",
+  "replace": "if (false) { try { if (r.body) await r.body.cancel(); }"
+ },
+ {
+  "name": "the parse message is recorded",
+  "file": "src/backup.js",
+  "find": "catch (e) { throw new Error(\"the Counter's answer was not JSON\"); }",
+  "replace": "catch (e) { throw e; }"
+ },
+ {
+  "name": "a stale dump is sealed",
+  "file": "src/backup.js",
+  "find": "export const ORDEREXPORT_FRESH_MS = 10 * 60000;",
+  "replace": "export const ORDEREXPORT_FRESH_MS = 10 * 60000 * 100;"
+ },
+ {
+  "name": "a dump without the core tables is sealed",
+  "file": "src/backup.js",
+  "find": "  for (const c of ORDEREXPORT_CORE) if (!seen.has(c)) return \"the dump lacks the table \" + c;\n",
+  "replace": ""
+ },
+ {
+  "name": "a short row is sealed",
+  "file": "src/backup.js",
+  "find": "!x.rows.every((r) => Array.isArray(r) && r.length === x.cols.length)",
+  "replace": "!x.rows.every((r) => Array.isArray(r))"
+ },
+ {
+  "name": "a name that is not plain is echoed",
+  "file": "src/backup.js",
+  "find": "return \"a table in the dump has no plain name\";",
+  "replace": "return \"a table in the dump has no plain name: \" + x.name;"
+ },
+ {
+  "name": "a table needs no CREATE TABLE",
+  "file": "src/backup.js",
+  "find": "if (typeof x.sql !== \"string\" || !/^CREATE TABLE /i.test(x.sql))",
+  "replace": "if (typeof x.sql !== \"string\")"
+ },
+ {
+  "name": "no cap on what is read",
+  "file": "src/backup.js",
+  "find": "    if (n > cap) { try { await reader.cancel(); }",
+  "replace": "    if (false) { try { await reader.cancel(); }"
+ },
+ {
+  "name": "the size is not read back",
+  "file": "src/backup.js",
+  "find": "    if (!head || head.size !== bytes) throw new Error(\"the object read back \" + (head ? head.size : \"missing\") + \" bytes, not the \" + bytes + \" sent\");\n    const pruned = await prune(env.BACKUP, key, ORDEREXPORT_PREFIX);",
+  "replace": "    if (!head) throw new Error(\"the object is missing\");\n    const pruned = await prune(env.BACKUP, key, ORDEREXPORT_PREFIX);"
+ },
+ {
+  "name": "the prune reaches the other backups",
+  "file": "src/backup.js",
+  "find": "const pruned = await prune(env.BACKUP, key, ORDEREXPORT_PREFIX);",
+  "replace": "const pruned = await prune(env.BACKUP, key, \"\");"
+ },
+ {
+  "name": "the day is UTC's",
+  "file": "src/backup.js",
+  "find": "export const orderExportKeyFor = (now) => ORDEREXPORT_PREFIX + new Date(now.getTime() + 8 * 3600000)",
+  "replace": "export const orderExportKeyFor = (now) => ORDEREXPORT_PREFIX + new Date(now.getTime())"
+ },
+ {
+  "name": "the hashes leave out the CREATE TABLE",
+  "file": "src/backup.js",
+  "find": "JSON.stringify([t.name, t.sql, t.cols, t.rows])",
+  "replace": "JSON.stringify([t.name, t.cols, t.rows])"
+ },
+ {
+  "name": "the dump's time is written as given",
+  "file": "src/backup.js",
+  "find": "const dumpAt = new Date(Date.parse(dump.at)).toISOString(),",
+  "replace": "const dumpAt = dump.at,"
+ },
+ {
+  "name": "the clear header carries the dump",
+  "file": "src/backup.js",
+  "find": "const body = JSON.stringify({ v: 1, app: \"salt-order-export\", at, dumpAt, tables: names, rows, ...sealed });",
+  "replace": "const body = JSON.stringify({ v: 1, app: \"salt-order-export\", at, dumpAt, tables: names, rows, plain: text, ...sealed });"
+ },
+ {
+  "name": "the good record says nothing of the hour",
+  "file": "src/backup.js",
+  "find": "const last = { ok: true, at, key, bytes, rows, dumpAt, frozen, ms, pruned };",
+  "replace": "const last = { ok: true, at, key };"
+ }
+]
