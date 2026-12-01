@@ -2,6 +2,13 @@
 
 From the session "Fixing Stock by Book Cutoff" (local_66cf3deb), handed over at 548k of context (his 300k rule).
 
+## UPDATE, session 4 (01 Dec 2026): Stage 3, the suite follows the redesign
+- Commits on `claude/stock-by-book-fit` after `b5039aa9`, one a part: Stock by book (`admin-stock-light.mjs` re-aimed, `admin-stock-rows.mjs` new, 27 mutations proved red); Ambient 0.7.47 carried from `3b1abcc`; the associates (`admin-assoc-table.mjs`, 33 mutations, the fold turned once a tap in `stmt/owner.js`, six older checks re-aimed); the Ledger check (`admin-ledger-one-table.mjs`, 19 mutations); Approve, the Counter's reward lines and the same-heads rule (`tables-even.mjs`, 17 mutations, `admin-approve-card`, `admin-undo` and the S7 polish check re-aimed).
+- Mutation proofs of parts 2 to 4 and a green run of every touched section are the heavy turn that follows (`tools/section.mjs "<section>" --mutations test/<name>.mutations.json` for each manifest named in the commit messages); the full `npm test` last.
+- The first full run found 19 failures in three shards and a crash of shard 0 in P7 (an unguarded `TypeError`, which hid its totals); each is a check this redesign moves, as the list above says, plus the design-system lock while the preview pull stood.
+- Not done: a same-head left-edge check in the suite (the suite drives no real browser; it stays a Chromium probe); `test/suite-costs.json` lacks the four new sections (refresh with `node tools/suite-split.mjs --write-costs` after a full run).
+- His 22 Oct rule that a book's name is drawn only in its typed Product tag is let through in two places by `admin-words.mjs`: the associates' group row and a Stock by book row's title, where the book is the row itself.
+
 ## UPDATE, session 3 (01 Dec 2026): shown to him; Stage 2 is complete and waits on his Stage 3 go
 - Canvas https://claude.ai/artifact/J3eL9LivPJophCYBdvRTSs version 11: six boards in a row (Main 1280 wide; Stock, Associates, Ledger, Approve 4016 by 8880, before and after at all nine sizes; Counter 2368 by 5160, three sizes), light frames, 78 shots uploaded as assets. Generator `boards.mjs` and the asset ids live in the session scratchpad only; the shots stay in `%TEMP%\stock-fit-probes\shots-redesign`.
 - Replies posted in threads 102d13cb, c2f902a8 and 14baf7bc with what changed and the four calls; all three left open.

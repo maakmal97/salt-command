@@ -2285,11 +2285,27 @@ Desk compares a canonical operation/body digest, replays completed requests even
 moves, and refuses changed content under an old timestamp. An incomplete non-vault receipt
 resumes its stored immutable entry to a matching real draft. Legacy KV vault receipts without
 their draft still fail closed; they do not claim the input succeeded.
-**The mini ledger** (Orders > Ledger, 16 Oct 2026) is three tables of the folded book, in this order: Open orders, Pending orders and the latest 20 orders, every book. `GET /all/maker/ledger`
+**The mini ledger** (Orders > Ledger, 16 Oct 2026) is one table of the folded book in three parts (three tables until 01 Dec 2026, when his canvas comment, that tables with the same heads should
+share their widths, made them one: `drawLedger`, `#led-book`), in this order: Open orders, Pending orders and the latest 20 orders, every book. The parts are the `tbody`s `#led-open`, `#led-pending` and
+`#led-recent`, each opened by a group row (`th#led-*-h`, "Open orders · 2") and an empty part says so in one line (`tr.amb-table__none.rnone`); the table is `amb-table--stack amb-table--brief` in an
+`amb-room--late`, so below about 816px of room a row is a brief line: the order's reference (an `amb-ref` button, the row's heading) its title, what is owed the one figure, then the date, customer, book
+and stage, then the total and what is handed over, units left out. `test/admin-ledger-one-table.mjs` holds the rules. `GET /all/maker/ledger`
 reaches the Desk's `/_internal/maker/ledger`, which reads the mirror and answers `makerLedgerMini` (`src/maker-inputs.js`): the stage is the engine's `txStat` order word (Open is every word that
 begins Open, Pending is Pending), owed is `txOwed` less `txPaid` (nothing on a cancelled or written-off order) with the `txAdvance` beside it, handed over is `txEffDeliv` of the units ordered, and
 the order is date then order id, newest first, a row with no date last. The page draws what it is given: a book as its mark, a customer as its code. It reads the folded book only: a site order the
 Counter holds but the fold has not yet put on the book is under Placed, not here.
+
+**The associates' report card** (Customers > Associates, `assocTable`, since 01 Dec 2026; a table each book and a heading each before) is ONE table for every book, one head of six (Associate, Bought, Sold,
+Brought in, Share, Reward in units) and a `tbody` a book opened by its group row ("Salt · 2 associates", with " · no reward on this book" where no row has a reward). The code is an `amb-ref` button and
+the row's heading, the stars and Founder or Away under it; the counts stand under their money (onward sales under Sold, people under Brought in); Share is the one figure a brief line trails; the reward is
+Ambient's meter with "N left · P%". An empty book keeps its group row and says "Nobody on this book yet." (`tr.amb-table__none`). **A book with rows and no reward starts folded** (his word of 01 Dec 2026): its
+group row is one `button.amb-table__toggle` (`data-act="assoc.fold"`, `aria-controls` the book's `tbody` `#assoc-<book>`, `aria-expanded` false), its rows kept in the page and hidden by Ambient's CSS while
+folded; Ambient's own listener (ambient.js, 0.7.47) turns it and the page's listener, in a timer after the tap, turns it only where nothing did and records the books left open, which stay open across a
+redraw. A book with a reward or with nobody has no toggle. `test/admin-assoc-table.mjs` holds the rules.
+
+**Tables that share their heads share their columns** (his word of 01 Dec 2026, Ambient-wide): they are one table where they follow each other (the Ledger check, the associates) and each takes
+`amb-table--even` where something else stands between them (Approve's Now and After on each card, the Counter's reward lines of each book). The suite draws no layout engine, so `test/tables-even.mjs`
+holds the structure (no two tables of one place share their heads unless each is even) and the columns' left edges are measured in Chromium outside it.
 
 Counter notes are disabled because these specific paths cannot prove arbitrary prose is
 free of names and places. `GET inputs` returns the active-book and roster catalog, including open
