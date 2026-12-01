@@ -4,10 +4,12 @@
    F2 LIGHT TAPS: a chart is kept with its canvas and put back when the same picture is asked for again; the design tokens
       are read once a look; the number formats are made once.
    R2 IDLE RELOAD: a chip offered to a busy desk loads the new build itself once the desk is idle on two looks in a row.
-   Every check names the mutation that turns it red in test/desk-wave1.mutations.json. */
+   Every check names the mutation that turns it red in test/desk-wave1.mutations.json (F1, F2), desk-wave1-f3.mutations.json
+   and desk-wave1-r2.mutations.json, one a section since 02 Dec 2026. */
 import { readFileSync } from "node:fs";
 
-export async function run({ ok }) {
+/* three sections since 02 Dec 2026 (build speed fix 5a), one a window: F1 and F2 on one, F3 on a window with the deferral on, R2 on none */
+export async function runF12({ ok }) {
   const { openMaster } = await import("../tools/payload.mjs");
   const { w } = await openMaster(process.env.SALT_MASTER || undefined);
   const rd = (e) => JSON.parse(String(w.eval("JSON.stringify(" + e + ")")));
@@ -319,7 +321,10 @@ export async function run({ ok }) {
       return {n:vals.length,bad:bad.slice(0,4)};})()`);
     ok(nf.n > 20 && nf.bad.length === 0, "fmt, fmt0 and units give exactly the text toLocaleString gave, over the awkward values: " + JSON.stringify(nf));
   } finally { try { w.close(); } catch (e) { /* best effort */ } }
+}
 
+export async function runF3({ ok }) {
+  const { openMaster } = await import("../tools/payload.mjs");
   /* -------------------------------------------------------------------- F3 */
   {
     const { w: v } = await openMaster(process.env.SALT_MASTER || undefined, { late: true });   /* a window as the browser has it: the deferral on */
@@ -468,7 +473,9 @@ export async function run({ ok }) {
       }
     } finally { try { v.close(); } catch (e) { /* best effort */ } }
   }
+}
 
+export async function runR2({ ok }) {
   /* -------------------------------------------------------------------- R2 */
   const buildSrc = readFileSync(new URL("../tools/build.mjs", import.meta.url), "utf8");
   const arr = /const PWA_BLOCK = (\[[\s\S]*?\n\])\.join\(EOL\);/.exec(buildSrc);

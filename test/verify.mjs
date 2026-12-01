@@ -53598,9 +53598,19 @@ await (async () => {
   await (await import("./jsdom-fast.mjs")).run({ ok });
 })();
 
-section("19 Oct 2026: the Desk opens once, taps light, and a chip loads itself when the desk goes idle (F1, F2, R2)");
+section("19 Oct 2026: the Desk opens once and taps light (F1, F2): a derived read is kept between renders, a chart with its canvas");
 await (async () => {
-  await (await import("./desk-wave1.mjs")).run({ ok });
+  await (await import("./desk-wave1.mjs")).runF12({ ok });
+})();
+
+section("19 Oct 2026: the Desk's later work waits for a painted frame, and the rail's count is warmed once the desk settles (F3)");
+await (async () => {
+  await (await import("./desk-wave1.mjs")).runF3({ ok });
+})();
+
+section("19 Oct 2026: the Desk's chip loads the new build itself when the desk goes idle (R2)");
+await (async () => {
+  await (await import("./desk-wave1.mjs")).runR2({ ok });
 })();
 
 section("S0b: the nightly backup of D1's decisions is sealed to a public key, read back, kept for 30 nights and heard of when it stops");
