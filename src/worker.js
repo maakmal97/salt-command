@@ -3247,7 +3247,12 @@ export default {
     if ((p === "/desk" || p === "/") && (m === "GET" || m === "HEAD")) {
       const res = await env.ASSETS.fetch(new Request(new URL("/desk", url), request));
       if (res && (res.ok || res.status === 304)) return res;
-      return json({ ok: false, error: "the desk is not built" }, 404);
+      /* 01 Dec 2026, S8 of the speed plan: a first open now and then answers this 404 though the desk is built. The
+       * body carries the store's own status and nothing more, and the log says what kind of request met it, so the
+       * next one names its cause. Header values stay out of both. */
+      const store = res ? res.status : null;
+      console.warn(`desk: the store answered ${store} to ${m}${request.headers.has("if-none-match") ? " if-none-match" : ""}${request.headers.has("range") ? " range" : ""}${url.search ? " query" : ""}`);
+      return json({ ok: false, error: "the desk is not built", store }, 404);
     }
 
     /* 21 Oct 2026: THE BAR'S APPROVE. The desk's bar opens Salt Admin's Approve through here, so the site's address is in the
