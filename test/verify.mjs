@@ -10874,8 +10874,9 @@ await (async () => {
   /* Read by the suite's own pattern, not the lint's parser: a job is a key two spaces under jobs:,
      its own keys four spaces in, so a step's timeout-minutes does not count for the job. */
   const wfDir = join(REPO, ".github", "workflows");
-  /* 01 Dec 2026: tip reads master's tip beside chain and suite-early tests it there, each bounded as tightly (fix 1) */
-  const BOUND = { "cloud-commit.yml:chain": 30, "cloud-commit.yml:tip": 5, "cloud-commit.yml:suite-early": 20, "cloud-commit.yml:suite": 20, "ci.yml:verify": 20, "ship-check.yml:level": 10 };
+  /* 01 Dec 2026: tip reads master's tip beside chain and suite-early tests it there, each bounded as tightly (fix 1), and
+     ci.yml's job notes runs six sections on one runner (fix 6) */
+  const BOUND = { "cloud-commit.yml:chain": 30, "cloud-commit.yml:tip": 5, "cloud-commit.yml:suite-early": 20, "cloud-commit.yml:suite": 20, "ci.yml:verify": 20, "ci.yml:notes": 10, "ship-check.yml:level": 10 };
   const seen = {};
   for (const f of readdirSync(wfDir).filter((n) => /\.ya?ml$/.test(n))) {
     const t = readFileSync(join(wfDir, f), "utf8").replace(/\r\n/g, "\n");
@@ -10889,7 +10890,7 @@ await (async () => {
   }
   const over = Object.entries(seen).filter(([k, v]) => !(v > 0 && v <= (BOUND[k] || 30)));
   ok(Object.keys(BOUND).every((k) => k in seen) && !over.length,
-    "every workflow job carries timeout-minutes within its bound (chain 30, tip 5, suite-early 20, suite 20, verify 20, level 10): " + JSON.stringify(seen));
+    "every workflow job carries timeout-minutes within its bound (chain 30, tip 5, suite-early 20, suite 20, verify 20, notes 10, level 10): " + JSON.stringify(seen));
   /* the lint, driven on fixture directories: a job without one fails it, a step's own does not count */
   const dirL = join(REPO, "test", "tmp", "lintwf-" + Date.now());
   const head = "name: Fixture\non:\n  workflow_dispatch:\njobs:\n  bounded:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - run: echo ok\n";
@@ -11332,9 +11333,12 @@ await (async () => {
     w[`repos/${R}/actions/runs/202/jobs?per_page=100`] = stood ? { jobs: [{ name: "verify", conclusion: "success" }, { name: "tests", conclusion: "skipped" }] } : jobs();
   });
   v.pushOnC = await pushOn(false); v.pushStoodDown = await pushOn(true);
+  /* 01 Dec 2026, fix 6: a Notes change stands job tests down and runs job notes, green; that run proves nothing about the suite */
+  v.notesRun = await prove((w) => { w[`repos/${R}/actions/runs/101/jobs?per_page=100`] = { jobs: [{ name: "verify", conclusion: "success" }, { name: "tests", conclusion: "skipped" }, { name: "notes", conclusion: "success" }] }; });
   const got = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.proved ? x.run + "@" + x.head.slice(0, 1) : "run"]));
   ok(JSON.stringify(got) === JSON.stringify({ full: "101@b", stoodDown: "run", partRed: "run", verifyRed: "run", moved: "run", lacksParent: "run", otherBase: "run",
-    otherBranch: "run", runOtherBase: "run", branchToRelease: "run", retargeted: "run", eventsUnread: "run", apiDown: "run", fold: "run", noSha: "run", pushOnC: "202@c", pushStoodDown: "run" }),
+    otherBranch: "run", runOtherBase: "run", branchToRelease: "run", retargeted: "run", eventsUnread: "run", apiDown: "run", fold: "run", noSha: "run", pushOnC: "202@c", pushStoodDown: "run",
+    notesRun: "run" }),
     "only a green CI run that passed verify and all three parts, on a commit with this tree holding every parent, stands the suite down: " + JSON.stringify(got));
   ok(/did not pass tests \(1\), tests \(2\), tests \(3\)/.test(v.stoodDown.text) && /did not answer/.test(v.apiDown.text) && /101/.test(v.full.text) && v.full.url === "https://example.invalid/runs/101",
     "and says why in words: " + [v.stoodDown.text, v.apiDown.text].join(" | "));
@@ -11588,14 +11592,87 @@ await (async () => {
      "and the guard decides " + corpus.length + " paths as GitHub decides them for cloud-commit" + (disagree.length ? "; it differs on " + disagree.join(", ") : ""));
   const testsJob = ci.slice(Math.max(0, ci.search(/^  tests:$/m)));
   ok(/^    outputs:\n      covered: \$\{\{ steps\.chain\.outputs\.covered \}\}$/m.test(ci.slice(0, ci.search(/^  tests:$/m)))
-     && /^  tests:\n    needs: verify\n    if: "!cancelled\(\) && needs\.verify\.outputs\.covered != '1'"$/m.test(testsJob)
+     && /^  tests:\n    needs: verify\n    if: "!cancelled\(\) && needs\.verify\.outputs\.covered != '1' && needs\.verify\.outputs\.notes != '1'"$/m.test(testsJob)
      && /^      - name: Tests\n        run: npm test -- --part \$\{\{ matrix\.part \}\}\/3 --jobs 2$/m.test(testsJob) && (ci.match(/needs\.verify\.outputs\.covered/g) || []).length === 1,
-     "CI's tests, three parts in their own job, stand down only when the guard says cloud-commit is testing the push, and run after a red check");
+     "CI's tests, three parts in their own job, stand down only when the guard says cloud-commit is testing the push or the change touches only Notes (01 Dec 2026), and run after a red check");
   ok(/^- name: Is cloud-commit testing this push\?\n\s+id: chain\n\s+if: github\.event_name == 'push'\n/.test(guard)
      && guard.includes("GH_TOKEN: ${{ github.token }}") && /\n\s+covered=0\n/.test(guard)
      && guard.includes("zero=$(printf '%040d' 0)") && guard.includes('[ "$BEFORE" != "$zero" ]')
      && guard.includes('echo "covered=$covered" >> "$GITHUB_OUTPUT"') && (ci.match(/steps\.chain\.outputs/g) || []).length === 1,
      "the guard asks on a push alone, starts from not covered, never compares from a zero base, and job tests is the one thing it stands down");
+  /* 01 DEC 2026, fix 6 of the build-speed plan: a change touching only Notes paths runs the Notes sections in job notes, not
+     the suite. The step's list is CLAUDE.md's Notes paths, held to it as the push paths are above; its shell runs in Git's bash
+     with gh a stub; the two jobs' if: conditions are read as GitHub reads them (ghIf); the tier is CLAUDE.md's titles, each
+     naming one section; and no tier reaches job tests, whose three green parts tools/suite-proved.mjs reads as the whole
+     suite. Each assertion was proved red by its own mutation (test/notes-tier.mutations.json). */
+  const claude = readFileSync(join(REPO, "CLAUDE.md"), "utf8").replace(/\r\n/g, "\n");
+  const kindAt = claude.indexOf("  - **Notes** ("), kind = kindAt < 0 ? "" : claude.slice(kindAt, claude.indexOf("\n  - **", kindAt + 1)).replace(/\s+/g, " ");
+  const kindPaths = [...((/\(only ([^)]*)\)/.exec(kind) || [])[1] || "").matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+  const kindTitles = [...kind.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  const nAt = ci.indexOf("      - name: Does this change touch only Notes?\n"), nStep = nAt < 0 ? "" : ci.slice(nAt, ci.indexOf("\n      - ", nAt + 1));
+  const nPat = (nStep.match(/grep -Evq '([^']+)' <<< "\$files"/) || [])[1] || "";
+  const nAlts = ((nPat.match(/^\^\((.+)\)\$$/) || [])[1] || "").split("|").filter(Boolean);
+  ok(kindPaths.length === 4 && JSON.stringify(kindPaths.map(globRe).sort()) === JSON.stringify([...nAlts].sort())
+     && /^      - name: Does this change touch only Notes\?\n        id: notes\n        if: github\.event_name == 'push' \|\| github\.event_name == 'pull_request'\n/.test(nStep)
+     && /^    outputs:\n      covered: \$\{\{ steps\.chain\.outputs\.covered \}\}\n      notes: \$\{\{ steps\.notes\.outputs\.notes \}\}$/m.test(ci),
+    "the Notes step names exactly CLAUDE.md's Notes paths (" + kindPaths.join(", ") + "), asks on a push or a pull request, and verify hands on its answer"
+    + (JSON.stringify(kindPaths.map(globRe).sort()) === JSON.stringify([...nAlts].sort()) ? "" : "; the step reads " + (nAlts.join(", ") || "none")));
+  /* the step's shell, as GitHub runs it: gh a shell function that logs its arguments and prints the paths, or fails */
+  const { mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const bash = workflowBash(), fwd = (p) => p.replace(/\\/g, "/");
+  const nShell = ((l) => { const r = l.findIndex((x) => /^\s+run: \|$/.test(x)); return r < 0 ? "" : l.slice(r + 1).join("\n"); })(nStep.split("\n"));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|GITHUB_)/.test(k)));
+  const nRoot = mkdtempSync(join(tmpdir(), "notes-"));
+  const decide = (event, paths, { before = "1".repeat(40), down = false } = {}) => {
+    const out = join(nRoot, "out.txt"), list = join(nRoot, "paths.txt"), calls = join(nRoot, "calls.txt");
+    writeFileSync(out, ""); writeFileSync(calls, ""); writeFileSync(list, paths.map((p) => p + "\n").join(""));
+    const stub = "gh() { echo \"$*\" >> " + JSON.stringify(fwd(calls)) + "; if [ -n \"$STUB_DOWN\" ]; then return 1; fi; cat " + JSON.stringify(fwd(list)) + "; }\n";
+    const r = spawnSync(bash, ["--noprofile", "--norc", "-eo", "pipefail", "-c", stub + nShell], { cwd: nRoot, encoding: "utf8",
+      env: { ...env, GITHUB_OUTPUT: fwd(out), EVENT: event, BEFORE: before, SHA: "2".repeat(40), PR: "7", REPO: "o/r", GH_TOKEN: "t", ...(down ? { STUB_DOWN: "1" } : {}) } });
+    const line = readFileSync(out, "utf8").split("\n").find((l) => l.startsWith("notes=")) || "";
+    return { ran: nShell !== "", code: r.status, notes: line.slice(6).trim(), calls: readFileSync(calls, "utf8").trim() };
+  };
+  try {
+    const N = ["CLAUDE.md", "MEMORY.md", "README.md", "docs/WORKING.md"], docs = (k) => Array.from({ length: k }, (_, i) => "docs/n" + i + ".md");
+    const cases = { notesPush: decide("push", N), notesPr: decide("pull_request", ["docs/STATEMENTS.md"]), code: decide("push", [...N, "src/worker.js"]),
+      plan: decide("push", ["docs/plan-x.html"]), deeper: decide("push", ["docs/waves/w.md"]), rootMd: decide("push", ["NOTES.md"]),
+      movedOut: decide("push", ["docs/x.md", "src/x.js"]), firstPush: decide("push", N, { before: "0".repeat(40) }), apiDown: decide("push", N, { down: true }),
+      empty: decide("push", []), under300: decide("push", docs(299)), at300: decide("push", docs(300)), prCode: decide("pull_request", ["docs/WORKING.md", "tools/x.mjs"]) };
+    const got = Object.fromEntries(Object.entries(cases).map(([k, v]) => [k, v.ran && v.code === 0 ? v.notes : "exit " + v.code]));
+    ok(JSON.stringify(got) === JSON.stringify({ notesPush: "1", notesPr: "1", code: "0", plan: "0", deeper: "0", rootMd: "0", movedOut: "0", firstPush: "0", apiDown: "0",
+        empty: "0", under300: "1", at300: "0", prCode: "0" }),
+      "only a list of Notes paths reads as Notes, on a push or a pull request; any other path, a moved file's old path, a first push, an API that will not answer, an empty list or 300 paths read as the whole suite: " + JSON.stringify(got));
+    ok(cases.notesPush.calls === "api repos/o/r/compare/" + "1".repeat(40) + "..." + "2".repeat(40) + " --paginate --jq .files[]? | .filename, (.previous_filename // empty)"
+       && cases.notesPr.calls === "api repos/o/r/pulls/7/files?per_page=100 --paginate --jq .[] | .filename, (.previous_filename // empty)" && cases.firstPush.calls === "",
+      "a push asks the compare API and a pull request its own files, each listing a moved file's old path too, and a first push asks nothing: " + JSON.stringify([cases.notesPush.calls, cases.notesPr.calls]));
+  } finally {
+    try { rmSync(nRoot, { recursive: true, force: true }); } catch (e) { /* best effort */ }
+  }
+  /* the two jobs, by their if: conditions: never both, a red check in verify standing neither down, nothing on a cancelled run */
+  const ciBody = ci.slice(Math.max(0, ci.search(/^jobs:[ \t]*$/m)));
+  const ciJob = (name) => { const heads = [...ciBody.matchAll(/^  ([A-Za-z0-9_-]+):[^\n]*$/gm)], k = heads.findIndex((h) => h[1] === name); return k < 0 ? "" : ciBody.slice(heads[k].index, k + 1 < heads.length ? heads[k + 1].index : undefined); };
+  const ciIf = (name) => ((/^    if: ([^\n]+)$/m.exec(ciJob(name)) || [])[1] || "").trim().replace(/^"(.*)"$/, "$1");
+  const after = (covered, notes, more = {}) => Object.fromEntries(["tests", "notes"].map((j) => [j, ghIf(ciIf(j), { status: "success", cancelled: false, "needs.verify.outputs.covered": covered, "needs.verify.outputs.notes": notes, ...more })]));
+  const jobsTable = { notes: after("0", "1"), code: after("0", "0"), dispatch: after("", ""), covered: after("1", "0"), redVerify: after("0", "0", { status: "failure" }),
+    redNotes: after("0", "1", { status: "failure" }), cancelled: after("0", "1", { cancelled: true }) };
+  ok(JSON.stringify(jobsTable) === JSON.stringify({ notes: { tests: false, notes: true }, code: { tests: true, notes: false }, dispatch: { tests: true, notes: false },
+       covered: { tests: false, notes: false }, redVerify: { tests: true, notes: false }, redNotes: { tests: false, notes: true }, cancelled: { tests: false, notes: false } })
+     && /^    needs: verify$/m.test(ciJob("notes")) && /^      - name: The Notes sections\n        run: npm test -- --tier notes --jobs 2$/m.test(ciJob("notes")),
+    "job notes runs the Notes sections on a change touching only Notes, and job tests the whole suite otherwise, never both: " + JSON.stringify(jobsTable));
+  /* the tier: CLAUDE.md's titles, each naming exactly one section, the Counter's pay-code scan among them */
+  const S = await import("../tools/suite-split.mjs");
+  const blocks = (S.readSuite(S.inputs({ own: false }).text) || { blocks: [] }).blocks, picked = S.filterTier(blocks, "notes").map((b) => b.title);
+  ok(kindTitles.length === 6 && JSON.stringify(S.NOTES) === JSON.stringify(kindTitles) && picked.length === S.NOTES.length
+     && S.NOTES.every((t) => blocks.filter((b) => b.title.startsWith(t)).length === 1 && picked.some((p) => p.startsWith(t))),
+    "the Notes tier is the sections CLAUDE.md names for a Notes push, each title naming exactly one section: " + JSON.stringify(picked.map((t) => t.slice(0, 40))));
+  /* and no tier reaches job tests: a tier is asked by --tier alone, and no workflow names one in the environment */
+  const was = process.env.SALT_SUITE_TIER;
+  process.env.SALT_SUITE_TIER = "docs";
+  const fromEnv = S.tierFor([]);
+  if (was === undefined) delete process.env.SALT_SUITE_TIER; else process.env.SALT_SUITE_TIER = was;
+  ok(fromEnv === null && S.tierFor(["--tier", "notes"]) === "notes" && ![ci, cc].some((t) => /SALT_SUITE_TIER/.test(t)) && !/--tier/.test(ciJob("tests")),
+    "a tier is asked by --tier alone, never by the environment, and job tests, whose three green parts are read as the whole suite, runs none");
 })();
 
 section("26 Sep 2026: a runner packs the suite by the committed costs, three shards, never more than its cores less one; since 05 Oct, one part a runner");
@@ -11687,12 +11764,13 @@ await (async () => {
   ok(S.HEAP_MB === 2048 && hsaw.includes("heap --max-old-space-size=2048"), "a shard runs under a 2 GB heap, the one runShard hands it: " + JSON.stringify({ HEAP_MB: S.HEAP_MB, hsaw }));
 
   /* every suite step asks for three, and the file reaches the runner; cloud-commit.yml holds two since 01 Dec 2026, job
-     suite-early beside chain and job suite after it, of which a run starts one on the sha chain proved (that section's table) */
+     suite-early beside chain and job suite after it, of which a run starts one on the sha chain proved (that section's table),
+     and ci.yml's job notes runs the Notes sections alone, in place of job tests, on a change touching only Notes */
   const runs = (f) => (readFileSync(join(REPO, ".github", "workflows", f), "utf8").replace(/\r\n/g, "\n").match(/^\s+run: npm (?:test|run test)\b.*$/gm) || []).map((l) => l.trim());
   const ignored = spawnSync("git", ["check-ignore", "-q", "test/suite-costs.json"], { cwd: REPO }).status;
   const PART = "run: npm test -- --part ${{ matrix.part }}/3 --jobs 2";
-  ok(JSON.stringify(runs("ci.yml")) === JSON.stringify([PART]) && JSON.stringify(runs("cloud-commit.yml")) === JSON.stringify([PART, PART]) && ignored === 1,
-    "ci.yml runs the suite once and cloud-commit.yml in two jobs, beside chain and after it, each as three parts, and git does not ignore the cost file: " + JSON.stringify([runs("ci.yml"), runs("cloud-commit.yml"), ignored]));
+  ok(JSON.stringify(runs("ci.yml")) === JSON.stringify([PART, "run: npm test -- --tier notes --jobs 2"]) && JSON.stringify(runs("cloud-commit.yml")) === JSON.stringify([PART, PART]) && ignored === 1,
+    "ci.yml runs the suite once as three parts, or the Notes sections alone, and cloud-commit.yml in two jobs, beside chain and after it, each as three parts, and git does not ignore the cost file: " + JSON.stringify([runs("ci.yml"), runs("cloud-commit.yml"), ignored]));
 
   /* 05 Oct 2026, his instruction: --part i/n, one runner a part. Three parts cover every section once between them, the build
      phase in each, cut alike by the committed costs; a malformed part is refused before anything runs. */

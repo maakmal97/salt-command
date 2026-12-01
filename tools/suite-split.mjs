@@ -58,6 +58,7 @@
  *   node tools/suite-split.mjs                 the slice: four shards, fewer when free memory is short, below normal
  *   node tools/suite-split.mjs --jobs 12       asked, to the cores less one: more than the slice only on his word for that run
  *   node tools/suite-split.mjs --part 2/3      the build phase and the second of three shards (CI, one runner a part)
+ *   node tools/suite-split.mjs --tier notes    the Notes sections alone (ci.yml's job notes, a change touching only Notes)
  *   node tools/suite-split.mjs --write-costs   test/suite-costs.json from this machine's last run; runs nothing
  */
 import { readFileSync, writeFileSync, rmSync, readdirSync, statSync } from "node:fs";
@@ -142,17 +143,26 @@ export function pack(units, jobs, cost) {
   return shards;
 }
 
-/* Path/domain tiers for fast local iteration (--tier <name>) and docs-only PRs in CI (SALT_SUITE_TIER). */
+/* THE NOTES SECTIONS (01 Dec 2026, his word "Build all eight", fix 6): what salt-command's CLAUDE.md, "Which check a push
+   needs", runs for a change touching only CLAUDE.md, MEMORY.md, README.md or docs/*.md, by the title prefixes it names, as
+   tools/section.mjs takes them. ci.yml's job notes runs them (--tier notes) in place of the suite on such a change; the suite
+   holds this list to CLAUDE.md's, and each prefix to exactly one section. */
+export const NOTES = ["v672: the word he banned", "Phase 7b: the pay sheet asks the bank first", "6 Nov 2026: the Counter fetches the code",
+  "v772: the monthly issue is retired", "12 Oct 2026: every mutation needle", "Salt Admin: every control carries a stable data-act"];
+/* Tiers by path or domain, asked by --tier alone: for fast local iteration, and job notes in CI. Until 01 Dec 2026 the
+   environment could name one as well (SALT_SUITE_TIER, the docs tier of pull requests from 27 Nov 2026), and a tier run
+   inside job tests passed all three parts on a run that never ran the suite, which tools/suite-proved.mjs reads as the whole. */
 export const TIERS = {
   docs: (b) => /mutation needle|workflow|banned|copy|glossary|surface-words|CLAUDE\.md|waits for what it checks|frees its windows/i.test(b.title + " " + b.text.slice(0, 240)),
+  notes: (b) => NOTES.some((t) => b.title.startsWith(t)),
   admin: (b) => /salt admin|admin|maker|vault|access|queue/i.test(b.title),
   counter: (b) => /counter|statement|stmt|order stream|pay|slip|remind|hours|pool/i.test(b.title),
   desk: (b) => /desk|b5 of #62|design|theme|tide|chart|rail|ambient|perf:|round 7|s1 1\.12|fold 3\.2/i.test(b.title),
   engine: (b) => /engine|pric|floor|band|loyalty|reward|fold|ledger|book|d1|refund|lot/i.test(b.title),
 };
-export function tierFor(argv, env = process.env) {
+export function tierFor(argv) {
   const ti = argv.indexOf("--tier");
-  const raw = ti >= 0 ? String(argv[ti + 1] || "") : String(env.SALT_SUITE_TIER || "");
+  const raw = ti >= 0 ? String(argv[ti + 1] || "") : "";
   if (!raw || raw === "full") return null;
   return Object.prototype.hasOwnProperty.call(TIERS, raw) ? raw : { bad: raw };
 }

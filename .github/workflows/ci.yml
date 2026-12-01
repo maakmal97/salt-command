@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 20
     outputs:
       covered: ${{ steps.chain.outputs.covered }}
-      tier: ${{ steps.tier.outputs.tier }}
+      notes: ${{ steps.notes.outputs.notes }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09      # v5, which runs on Node 24; v4 targeted the retired Node 20 (09 Sep 2026)
 
@@ -144,6 +144,38 @@ jobs:
           echo "covered=$covered" >> "$GITHUB_OUTPUT"
           echo "cloud-commit tests this push: $covered"
 
+      # NOTES ALONE RUN THE NOTES SECTIONS, NOT THE SUITE (01 Dec 2026, his word "Build all eight", fix 6). A push or a
+      # pull request touching only CLAUDE.md, MEMORY.md, README.md or docs/*.md is the Notes kind of salt-command's
+      # CLAUDE.md ("Which check a push needs"): job tests stands down and job notes runs those sections on one runner.
+      # Every check in this job still runs. It fails toward the whole suite: a first push, a list the API will not give,
+      # 300 paths or more, or any path outside the four reads as not Notes, and a moved file counts its old path too, so
+      # a file moved out of src/ is code. A run that stood job tests down passes no part of it, so tools/suite-proved.mjs
+      # never counts it as the whole suite. It replaces the docs tier of pull requests (27 Nov 2026), which ran inside
+      # job tests, passed all three parts on a run that never ran the suite, and missed the Counter's pay-code scan.
+      - name: Does this change touch only Notes?
+        id: notes
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          notes=0
+          files=""
+          zero=$(printf '%040d' 0)
+          if [ "$EVENT" = "pull_request" ]; then
+            files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[] | .filename, (.previous_filename // empty)') || files=""
+          elif [ "$BEFORE" != "$zero" ]; then
+            files=$(gh api "repos/$REPO/compare/$BEFORE...$SHA" --paginate --jq '.files[]? | .filename, (.previous_filename // empty)') || files=""
+          fi
+          n=$(grep -c . <<< "$files" || true)
+          if [ "$n" -gt 0 ] && [ "$n" -lt 300 ] && ! grep -Evq '^(CLAUDE\.md|MEMORY\.md|README\.md|docs/[^/]*\.md)$' <<< "$files"; then notes=1; fi
+          echo "notes=$notes" >> "$GITHUB_OUTPUT"
+          echo "Notes alone: $notes ($n paths)"
+
       # THE COMMITTED BUILD MATCHES THE MASTER, JUDGED BY THE ID AND NOT BY THE BYTES.
       # public/desk.html and public/rev.json are committed on purpose so the
       # data lives in the repo, and that is only worth anything if they correspond to the
@@ -156,22 +188,6 @@ jobs:
       # .deployed.json.id, NEVER by hashing the build output before and after". Same fault,
       # same fix. The id hashes the master, the app, the service worker and every src/*.js,
       # which is the question actually being asked.
-      # PATH-TIERED PR SUITES: a PR touching only docs/ or *.md runs the fast docs tier (banned-word,
-      # workflow lint, mutation needles) instead of all 1,014 sections. Code PRs and pushes to master always run full.
-      - name: Which suite tier does this PR need?
-        id: tier
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          tier=full
-          files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename') || files=""
-          if [ -n "$files" ] && ! grep -Evq '^(docs/.*|[^/]+\.md)$' <<< "$files"; then tier=docs; fi
-          echo "tier=$tier" >> "$GITHUB_OUTPUT"
-          echo "PR suite tier: $tier"
-
       - name: The committed build matches the master
         run: |
           set -euo pipefail
@@ -194,10 +210,11 @@ jobs:
   # private on 01 Oct and its runners have two cores while it is private, so three shards in one job ran as two
   # fighting over them (up to 11.3 min). Three runners each run a third, cut the same way by
   # tools/suite-split.mjs --part and packed by test/suite-costs.json. It stands down only when the
-  # guard in verify says cloud-commit is testing this push; a red check in verify still runs it.
+  # guard in verify says cloud-commit is testing this push, or the change touches only Notes (job notes,
+  # 01 Dec 2026); a red check in verify still runs it. It runs the whole suite, never a tier.
   tests:
     needs: verify
-    if: "!cancelled() && needs.verify.outputs.covered != '1'"
+    if: "!cancelled() && needs.verify.outputs.covered != '1' && needs.verify.outputs.notes != '1'"
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -214,5 +231,22 @@ jobs:
       - run: npm ci
       - name: Tests
         run: npm test -- --part ${{ matrix.part }}/3 --jobs 2
-        env:
-          SALT_SUITE_TIER: ${{ needs.verify.outputs.tier }}
+
+  # THE NOTES SECTIONS ON ONE RUNNER (01 Dec 2026, fix 6): what CLAUDE.md runs on the laptop for a Notes push,
+  # named by title in tools/suite-split.mjs (TIERS.notes, the list the suite holds to CLAUDE.md's). A job of its
+  # own and never a part of job tests, so no run passes the three parts without the whole suite.
+  notes:
+    needs: verify
+    if: "!cancelled() && needs.verify.outputs.notes == '1'"
+    runs-on: ubuntu-latest
+    # BOUNDED: a checkout, npm ci and six sections, about a minute and a half on the laptop; 10 is a hang guard.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: The Notes sections
+        run: npm test -- --tier notes --jobs 2
