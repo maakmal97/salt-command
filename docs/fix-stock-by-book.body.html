@@ -1,10 +1,10 @@
 <div class="amb-shell" data-mood="slate">
 <main class="amb-screen">
 <header class="amb-hero amb-hero--doc amb-mesh">
-<span class="amb-chip amb-chip--glass">Stages 1 and 2 of 3, 01 Dec 2026</span>
-<h1 class="amb-hero__title">Stock by book is cut off on every screen from 960px wide; a room in Ambient fixes it and two more tables</h1>
-<p class="amb-hero__sub">Salt Admin's Needs you splits into two panes from 960px. The table then lays out eight columns in a pane of 264 to 422px, needs 621px, and the pane clips the rest. Of the other tables, the associates' is cut 51px at 960px and its headings run together up to 1280px, and the Ledger check's Owed and Handed over touch at every width. Their %, Approve's Now and After, and the Counter's two tables are fine. The fix, a room for each table in Ambient and a gap after every figure, is built as a prototype and measured: nothing cut at any size.</p>
-<p class="amb-hero__time">salt-command at 815957d5, v1579 live, Ambient 0.7.46 carried. Measured in Chromium, dark: Stock by book with the figures of your screenshot of 01 Dec 2026, the other Salt Admin tables with invented codes and figures, the Counter with CS6-PER's live statement under a fixture key. Stage 2 done: Fable's plan, built as a prototype in two worktrees (Ambient off its main, Salt off master) and measured at the same nine sizes; the canvas is https://claude.ai/artifact/J3eL9LivPJophCYBdvRTSs. Stage 3 waits for your go.</p>
+<span class="amb-chip amb-chip--glass">Stages 1 and 2 of 3, 01 Dec 2026, Stage 2 redone</span>
+<h1 class="amb-hero__title">Stock by book is cut off on every screen from 960px wide; the redesign gives each table one message and lines up tables that share their headings</h1>
+<p class="amb-hero__sub">Salt Admin's Needs you splits into two panes from 960px. The table then lays out eight columns in a pane of 264 to 422px, needs 621px, and the pane clips the rest. Of the other tables, the associates' is cut 51px at 960px and its headings run together up to 1280px, and the Ledger check's Owed and Handed over touch at every width. On your three canvas comments the fix became a redesign: Stock by book a row a book, worst first; the associates and the Ledger check one table each; and an Ambient rule that tables with the same headings share their columns, which also lines up Approve's cards and the Counter's reward lines. Built as a prototype and measured at nine sizes: nothing cut, nothing out of line, a phone's stock row 72px instead of 205px.</p>
+<p class="amb-hero__time">salt-command at 815957d5, v1579 live, Ambient 0.7.46 carried. Measured in Chromium, dark: Stock by book with the figures of your screenshot of 01 Dec 2026, the other Salt Admin tables with invented codes and figures, the Counter with CS6-PER's live statement under a fixture key. Stage 2 redone on your comments of 30 Nov 2026: Fable's plan, built as a prototype in two worktrees (Ambient off its main, Salt off master), measured at the same nine sizes and reviewed by Fable on the shots; the canvas is https://claude.ai/artifact/J3eL9LivPJophCYBdvRTSs. Stage 3 waits for your go.</p>
 </header>
 <div class="amb-doc">
 <nav class="amb-contents" aria-label="Contents"><p class="amb-contents__title">Contents</p><ol class="amb-contents__list">
@@ -14,8 +14,10 @@
 <li><a class="amb-contents__link" href="#tables">Every other table, measured</a></li>
 <li><a class="amb-contents__link" href="#why2">Why the others go wrong</a></li>
 <li><a class="amb-contents__link" href="#fine">What is fine</a></li>
-<li><a class="amb-contents__link" href="#proposal">The fix</a></li>
-<li><a class="amb-contents__link" href="#measured">The fix, measured</a></li>
+<li><a class="amb-contents__link" href="#comments">Your three comments</a></li>
+<li><a class="amb-contents__link" href="#proposal">The redesign</a></li>
+<li><a class="amb-contents__link" href="#measured">The redesign, measured</a></li>
+<li><a class="amb-contents__link" href="#review">Fable's review</a></li>
 <li><a class="amb-contents__link" href="#code">The code</a></li>
 <li><a class="amb-contents__link" href="#calls">For your word</a></li>
 <li><a class="amb-contents__link" href="#next">Stage 3</a></li>
@@ -93,56 +95,81 @@
 <p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Same probes; the label offset read from the phone's shot.</p></div>
 </section>
 
-<section class="amb-sec" id="proposal"><h2 class="amb-section">The fix <span class="amb-section__note">Fable's plan</span></h2>
-<div class="amb-stack"><div class="amb-prose"><p>One part added to Ambient, a <strong>room</strong>: the table's own wrapper becomes the container its stack rules read, so a table lays out by the room it has, not the screen. And a 16px gap after every figure column.</p><ul>
-<li><strong>Ambient 0.7.47.</strong> <code>.amb-room</code> re-declares the container Ambient's stack table already reads, as its sheets, papers and slides do; <code>.amb-room--late</code> stacks 6rem sooner for a table whose columns need more than 720px. The gap after a figure (G22, now on Ambient's main) widens to a figure after a figure. A meter alone on a stacked line stands level with its label.</li>
-<li><strong>Salt v1580.</strong> Stock by book goes into a room; the associates' table into a late room; two rules leave <code>design/site.css</code>, since Ambient now holds the gaps. The Ledger check needs no change: the gap fixes it.</li>
-<li><strong>Weighed and lost:</strong> making the panes the container (every pane rule in every app would change), a threshold by column count (still the screen's width), Ambient's scroll box for wide tables (about 150px of window in a 264px pane), and moving Stock by book out of the pane (only hidden places may follow the split).</li>
+<section class="amb-sec" id="comments"><h2 class="amb-section">Your three comments <span class="amb-section__note">on the first canvas, 30 Nov 2026</span></h2>
+<div class="amb-stack"><div class="amb-prose"><ul>
+<li><strong>Stock by book on a phone read like a textbook</strong>, with pills, buttons and bars used at random. Ask what is shown, what the message is, the best form for it, and how to give it impact; then redesign at every size.</li>
+<li><strong>The associates: the same.</strong></li>
+<li><strong>Tables with the same headings must share their widths</strong>, throughout Ambient.</li>
+</ul><p>The first pass (a room for each table, a gap after each figure) stays underneath; the redesign answers the four questions for each place, and the third comment becomes an Ambient rule.</p></div></div>
+</section>
+
+<section class="amb-sec" id="proposal"><h2 class="amb-section">The redesign <span class="amb-section__note">Fable's plan</span></h2>
+<div class="amb-stack"><table class="amb-table amb-table--stack"><caption>Each place: its message, and what it now shows</caption>
+<thead><tr><th scope="col">Place</th><th scope="col">Its message</th><th scope="col">Now</th></tr></thead><tbody>
+<tr><th scope="row">Stock by book, Needs you</th><td data-label="Its message">Which book to buy, and how soon</td><td data-label="Now">A row a book, worst first, the same at every size: the book's coin, its state in one toned word and why ("Out of stock · 30 promised", "Low on stock · lasts 2 d"), the units on the shelf, the next lot ("+25 due 05 Dec"), one bar of days of cover on a four-week scale. Free and Agreed go.</td></tr>
+<tr><th scope="row">Associates report card, Customers</th><td data-label="Its message">Who earns what, book by book</td><td data-label="Now">One table for every book, a heading row a book ("Salt · 2 associates"), six columns; where there is no room, three lines an associate: the share first, each count under its money, the reward bar last.</td></tr>
+<tr><th scope="row">Ledger check, Orders</th><td data-label="Its message">Does every order match the book</td><td data-label="Now">One table in three parts (Open, Pending, Latest 20) under one set of headings; on a phone, three lines an order.</td></tr>
+<tr><th scope="row">Approve, Orders</th><td data-label="Its message">What this approval changes</td><td data-label="Now">Now and After at one width on every card; Handed over reads "2.5 of 12.5".</td></tr>
+<tr><th scope="row">The Counter's reward lines</th><td data-label="Its message">What went through the card, by book</td><td data-label="Now">Every book's lines at the same widths; brief lines on a phone.</td></tr>
+</tbody></table>
+<div class="amb-prose"><p><strong>The rule, across Ambient:</strong></p><ul>
+<li>Tables that share their headings share their columns: one table with a heading row a part where the parts belong together, the even table (a fixed width a figure column) where something stands between them.</li>
+<li>A row leads with its message: the title, one lead figure, a line of words, the labelled figures, then the bar. No pill where a word will do; a bar only against a stated scale.</li>
+<li>The book: its coin where it is the row's subject, its chip where it is named on another record, plain words in a heading or a brief line.</li>
 </ul></div></div>
 </section>
 
-<section class="amb-sec" id="measured"><h2 class="amb-section">The fix, measured <span class="amb-section__note">the prototype, nine sizes</span></h2>
-<div class="amb-stack"><table class="amb-table amb-table--stack"><caption>Each fault before and with the fix</caption>
-<thead><tr><th scope="col">Measure</th><th scope="col" class="is-num">Before, px</th><th scope="col" class="is-num">With the fix, px</th></tr></thead><tbody>
-<tr><th scope="row">Stock by book, widest cut</th><td data-label="Before, px" class="is-num">341</td><td data-label="With the fix, px" class="is-num">0</td></tr>
-<tr><th scope="row">Stock by book, over the card at 1280 by 600</th><td data-label="Before, px" class="is-num">213</td><td data-label="With the fix, px" class="is-num">0</td></tr>
-<tr><th scope="row">Associates, cut at 960px</th><td data-label="Before, px" class="is-num">51</td><td data-label="With the fix, px" class="is-num">0</td></tr>
-<tr><th scope="row">Associates, least room between headings</th><td data-label="Before, px" class="is-num">0</td><td data-label="With the fix, px" class="is-num">16</td></tr>
-<tr><th scope="row">Ledger check, Owed to Handed over</th><td data-label="Before, px" class="is-num">0</td><td data-label="With the fix, px" class="is-num">16</td></tr>
-<tr><th scope="row">Least room between two columns, any table</th><td data-label="Before, px" class="is-num">0</td><td data-label="With the fix, px" class="is-num">12</td></tr>
+<section class="amb-sec" id="measured"><h2 class="amb-section">The redesign, measured <span class="amb-section__note">nine sizes, 390 to 1920px</span></h2>
+<div class="amb-stack"><table class="amb-table amb-table--stack"><caption>Each fault today and with the redesign</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">Today</th><th scope="col">Redesign</th></tr></thead><tbody>
+<tr><th scope="row">Stock by book, a row on a phone</th><td data-label="Today">205px (section 1,062px)</td><td data-label="Redesign">72px (section 399px); 92px in the 264 and 282px panes</td></tr>
+<tr><th scope="row">Stock by book, columns cut from 960 to 1920</th><td data-label="Today">Two to five of eight; at 1280 by 600 all eight run over the card</td><td data-label="Redesign">None</td></tr>
+<tr><th scope="row">Ledger check, same headings, worst column out of line</th><td data-label="Today">25 to 61px from 768 up</td><td data-label="Redesign">One table, 0</td></tr>
+<tr><th scope="row">Approve's Now and After, two cards</th><td data-label="Today">4 to 14px</td><td data-label="Redesign">0</td></tr>
+<tr><th scope="row">The Counter's reward lines, two books</th><td data-label="Today">18 to 30px</td><td data-label="Redesign">0</td></tr>
+<tr><th scope="row">Anything cut, past its pane or scrolling sideways</th><td data-label="Today">Stock by book and the associates</td><td data-label="Redesign">None</td></tr>
+<tr><th scope="row">Least gap between neighbouring cells</th><td data-label="Today">0, touching</td><td data-label="Redesign">16px</td></tr>
+<tr><th scope="row">Tap targets under 44px or overlapping</th><td data-label="Today">n/a</td><td data-label="Redesign">None in 18 scene-sizes</td></tr>
 </tbody></table>
-<div class="amb-prose"><ul>
-<li><strong>Stock by book:</strong> labelled lines on a phone and in the pane from 960px, at 1280 by 600 too; eight columns at 768 and 844px, 46px a row.</li>
-<li><strong>Associates:</strong> labelled lines from 390 to 1024px; columns from 1180px.</li>
-<li><strong>Their %, Now and After, the Counter's Orders by month and reward lines:</strong> the same form at every size, only the gaps after figures wider. The reward lines were drawn with a test associate's card.</li>
-</ul></div>
-<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Chromium, dark, the same probes as Stage 1, run on master and on the prototype; before and after shots on the canvas.</p></div>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Chromium, dark, master against the two worktrees; the probes now also measure the left edge of every column across tables with the same headings, which found Approve and the Counter's reward lines out of line too (Stage 1 called them fine). Before and after at every size on the canvas: https://claude.ai/artifact/J3eL9LivPJophCYBdvRTSs</p></div>
+</section>
+
+<section class="amb-sec" id="review"><h2 class="amb-section">Fable's review</h2>
+<div class="amb-stack"><div class="amb-prose"><p>Ten findings on the shots, all applied; the same reviewer re-checked them: file as a proposal, nothing further owed.</p></div>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Fable at high effort, read only, 01 Dec 2026.</p>
+<ol class="amb-findings">
+<li class="amb-finding"><span class="amb-chip">Low</span><span class="amb-finding__title">The Counter's reward lines print dates as 2026-11-24</span><p class="amb-finding__text">Salt Admin prints 24 Nov 2026. Older than this work; a later Counter change.</p><p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Read from the Counter shots at 390, 960 and 1440.</p></li>
+<li class="amb-finding"><span class="amb-chip">Low</span><span class="amb-finding__title">At 1440 the Counter's lines table runs wider than its card</span><p class="amb-finding__text">1,096px of table under a 576px card. Older than this work; a later Counter change.</p><p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Measured by the Counter probe.</p></li>
+<li class="amb-finding"><span class="amb-chip">Low</span><span class="amb-finding__title">One departure from its plan, accepted</span><p class="amb-finding__text">On a phone the labelled figures stand 16px apart with no dot between, since that line may wrap and a dot could start it.</p><p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Fable's re-check.</p></li>
+</ol></div>
 </section>
 
 <section class="amb-sec" id="code"><h2 class="amb-section">The code <span class="amb-section__note">on two branches, not pushed</span></h2>
 <div class="amb-stack"><table class="amb-table amb-table--stack"><caption>Every change, by file</caption>
 <thead><tr><th scope="col">File</th><th scope="col">Change</th></tr></thead><tbody>
-<tr><th scope="row">Ambient <code>src/ambient.css</code></th><td data-label="Change"><code>.amb-room { container: amb / inline-size; min-width: 0; }</code>, the late room's 6rem, the gap rule widened to <code>.is-num + :is(th, td)</code> outside before and after, and a stacked meter centred on its label line</td></tr>
-<tr><th scope="row">Salt <code>stmt/owner.js</code></th><td data-label="Change"><code>drawStockBooks</code> puts the table in <code>div.amb-room</code>; <code>assocTable</code> returns it in <code>div.amb-room.amb-room--late</code></td></tr>
-<tr><th scope="row">Salt <code>design/site.css</code></th><td data-label="Change">Out: the Stock by book padding at 720px and the associates' last-column padding</td></tr>
+<tr><th scope="row">Ambient <code>src/ambient.css</code></th><td data-label="Change">On the first pass's room: heading rows in any table (a register's reads as a part's title); <code>amb-table__none</code> for an empty part; <code>amb-table--even</code> (fixed layout, 7rem a figure column, 6.5rem a day); <code>amb-ref</code>, a word that opens a record in a 44px box; <code>amb-table--brief</code>, the short line a row becomes where there is no room; a meter row keeps three columns under 20rem</td></tr>
+<tr><th scope="row">Salt <code>stmt/owner.js</code></th><td data-label="Change"><code>drawStockBooks</code> a list of meter rows; <code>assocTable</code> one table for every book; <code>drawLedger</code> one table in three parts; <code>nowAfter</code> on the even table</td></tr>
+<tr><th scope="row">Salt <code>stmt/page.js</code></th><td data-label="Change">The Ledger check's place holds the one table; the Counter's reward lines on the even, brief table</td></tr>
+<tr><th scope="row">Salt <code>design/site.css</code></th><td data-label="Change">Out: four rules Ambient now covers (<code>.nstock .amb-meter</code>, <code>.ameter</code>, <code>.aprodhead</code>, <code>.ledtable .amb-pill</code>)</td></tr>
 <tr><th scope="row">Salt <code>design/ambient/</code></th><td data-label="Change">Pulled from Ambient's main once 0.7.47 lands, with <code>tools/stmt-style.mjs --sync</code></td></tr>
 </tbody></table>
-<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Ambient branch <code>parts/tables-fit</code> off main, Salt branch <code>claude/stock-by-book-fit</code>; the Salt side was measured on a preview pull of the Ambient branch.</p></div>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Ambient <code>f7f473c</code> on <code>parts/tables-fit</code>; Salt <code>5bbce054</code> on <code>claude/stock-by-book-fit</code>, measured on a preview pull of the Ambient branch.</p></div>
 </section>
 
 <section class="amb-sec" id="calls"><h2 class="amb-section">For your word</h2>
 <div class="amb-stack"><div class="amb-prose"><ol>
-<li><strong>Stock by book in the narrow pane is long.</strong> Five books as lines are about 1,025px, scrolling inside the queue's pane. Proposed: lines now; a compact row a book (mark, light, free, cover) can follow as its own part.</li>
-<li><strong>The associates turn to lines below 816px of room</strong> (the late room), rather than narrowing the reward meter.</li>
-<li><strong>Pulling Ambient's main brings G19 and G21 too</strong> (subtotal rows, a row of fields); no Salt class uses either.</li>
-</ol></div></div>
+<li><strong>Stock rows drop Free and Agreed;</strong> a row says "30 promised" only when nothing is free, otherwise how long the shelf lasts. Recommended: yes.</li>
+<li><strong>A stock row opening Record's buy form</strong> at that book. Recommended: not now; the row stays something to read.</li>
+<li><strong>The Counter's availability badge becomes the same toned word.</strong> Recommended: yes, as a later Counter change.</li>
+<li><strong>Associates: the rank column goes,</strong> since the order shows it, and each count sits under its money. Recommended: yes.</li>
+</ol><p>Also for your note: Approve's row says Handed over with the unit left to the screen reader, and the two Counter points under Fable's review.</p></div></div>
 </section>
 
 <section class="amb-sec" id="next"><h2 class="amb-section">Stage 3, on your go</h2>
 <div class="amb-stack"><div class="amb-prose"><ol>
-<li>Ambient 0.7.47 on its main: the builder refuses a room holding anything but one stack table, proof cases, shoot audits, a design review, build and check, pushed.</li>
-<li>Salt v1580: pull it, the two rooms, the two rules out, checks proved red by mutation, the full suite, push and deploy.</li>
-<li>Measured again on every width and surface; Fable reviews the work, its findings applied and re-checked.</li>
+<li>Ambient 0.7.47 on its main: the page builder opens heading rows to any table and refuses a brief line without a row heading or one lead figure, and same-heading tables set apart without the even table; proof cases; an audit that same-heading tables stand within 1px; build and check, pushed.</li>
+<li>Salt v1580: pull Ambient, re-aim the checks that read the old tables, new checks proved red by mutation, the full suite, push and deploy.</li>
+<li>Measured again on every surface and width; Fable's final review, applied and re-checked.</li>
 </ol></div></div>
 </section>
 </div>

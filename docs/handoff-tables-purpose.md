@@ -2,6 +2,13 @@
 
 From the session "Fixing Stock by Book Cutoff" (local_66cf3deb), handed over at 548k of context (his 300k rule).
 
+## UPDATE, session 3 (01 Dec 2026): shown to him; Stage 2 is complete and waits on his Stage 3 go
+- Canvas https://claude.ai/artifact/J3eL9LivPJophCYBdvRTSs version 11: six boards in a row (Main 1280 wide; Stock, Associates, Ledger, Approve 4016 by 8880, before and after at all nine sizes; Counter 2368 by 5160, three sizes), light frames, 78 shots uploaded as assets. Generator `boards.mjs` and the asset ids live in the session scratchpad only; the shots stay in `%TEMP%\stock-fit-probes\shots-redesign`.
+- Replies posted in threads 102d13cb, c2f902a8 and 14baf7bc with what changed and the four calls; all three left open.
+- Plan page https://claude.ai/artifact/2RhyLjjb8ZDzCroTkXXEmm version 4: Stage 2 sections rewritten (his comments, the redesign, measured, Fable's review as findings, the code, the four calls, Stage 3); `docs/fix-stock-by-book.body.html` and `.html` committed.
+- A measuring note: the stock probe's "past its edge" (32 to 50px) is the section's box; the columns cut are Stage 1's figure (two to five of eight, 341px at 960). The boards and the page use the second.
+- Next: his answers to the four calls and his Stage 3 go; then "Stage 3 additions" below.
+
 ## UPDATE, session 2 (01 Dec 2026): the redesign is built, measured and Fable-cleared; the canvas, threads, plan page and memory are left
 Read this section first; the sections under it are the plan it built.
 
