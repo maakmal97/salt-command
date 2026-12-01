@@ -50851,6 +50851,11 @@ await (async () => {
   await (await import("./rid-gate.mjs")).run({ ok });
 })();
 
+section("01 Dec 2026: SALT_PERF, the Desk's own timer around render() and recompute(), read as text by saltPerf()");
+await (async () => {
+  await (await import("./salt-perf.mjs")).run({ ok });
+})();
+
 section("21 Nov 2026: the outbox's forced pass tells only the orders its booked rows name, and the regular pass stays the net");
 await (async () => {
   await (await import("./outbox-narrow.mjs")).run({ ok });

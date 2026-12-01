@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    whenever the queue held anything, so an acknowledged, refused or stuck entry went every ten
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. */
-var SALT_BUILD_ID="6293a2cfd454187d";
+var SALT_BUILD_ID="ab30e7d5fd3e8aed";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -24730,6 +24730,63 @@ function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_
    that has gone. A render that is not a tap (a queue post, a name toggle, the look, a data refresh) does all of it at once, as before.
    Where there is no frame to wait for (a window with no requestAnimationFrame) or the page says so (SALT_SYNC_DRAW, the suite's way
    of reading a part the moment it is drawn), the steps run at once. lateFlush runs what is left now. */
+/* 01 DEC 2026, S0 OF THE SPEED PLAN: SALT_PERF, THE DESK'S OWN TIMER. render() and recompute() are wrapped here, never renderNow:
+   performance.now() around each, a render's caller as its reason (five stack frames, cut to the caller's; 0.006 ms a render on the
+   laptop, measured that day, so under the 0.1 ms the plan allows), and the long tasks where the browser reports them (Safari does not),
+   in a ring of the last 50 entries, with a count of renders by reason. saltPerf() returns it as plain text. It draws nothing, stores
+   nothing and sends nothing, and a fault in it never stops a render. */
+(function(){
+  const RING=50,P={at:new Date().toISOString(),n:{render:0,recompute:0,long:0},why:{},ring:[]};
+  const put=(e)=>{P.ring.push(e);while(P.ring.length>RING)P.ring.shift();};
+  const whyOf=()=>{const L=Error.stackTraceLimit;try{Error.stackTraceLimit=5;
+    const f=String(new Error().stack||'').split('\n').filter(l=>/:\d+:\d+\)?\s*$/.test(l))[2]||'';
+    return f.trim().replace(/^at /,'').replace(/[^\s(@]*\/([^\/\s)]*:\d+:\d+)/,'$1')||'?';}catch(e){return '?';}finally{Error.stackTraceLimit=L;}};
+  const R=render,C=recompute;
+  render=function(late){
+    const t=performance.now(),why=whyOf();
+    try{return R.apply(this,arguments);}
+    finally{try{P.n.render++;P.why[why]=(P.why[why]||0)+1;put({k:'render',t:Math.round(t),ms:+(performance.now()-t).toFixed(1),why:why+(late===true?', a tap':'')});}catch(e){}}};
+  recompute=function(){
+    const t=performance.now();
+    try{return C.apply(this,arguments);}
+    finally{try{P.n.recompute++;put({k:'recompute',t:Math.round(t),ms:+(performance.now()-t).toFixed(1)});}catch(e){}}};
+  try{if(window.PerformanceObserver&&(PerformanceObserver.supportedEntryTypes||[]).indexOf('longtask')>=0)
+    new PerformanceObserver(l=>l.getEntries().forEach(e=>{P.n.long++;put({k:'long',t:Math.round(e.startTime),ms:Math.round(e.duration)});})).observe({type:'longtask',buffered:true});}catch(e){}
+  window.SALT_PERF=P;
+  window.saltPerf=function(){
+    return ['SALT_PERF, build '+(typeof SALT_BUILD_ID!=='undefined'?SALT_BUILD_ID:'unbuilt')+', since '+P.at+': '+P.n.render+' renders, '+P.n.recompute+' recomputes, '+P.n.long+' long tasks',
+      'renders by reason: '+(Object.keys(P.why).sort((a,b)=>P.why[b]-P.why[a]).map(w=>P.why[w]+' '+w).join('; ')||'none'),
+      'the last '+P.ring.length+', at ms after the open, kind, ms:']
+      .concat(P.ring.map(e=>String(e.t).padStart(8)+'  '+e.k.padEnd(9)+String(e.ms).padStart(8)+(e.why?'  '+e.why:''))).join('\n');};
+  /* his answer of 01 Dec 2026 (the speed plan's Ask 1): /desk#perf shows the same text in the system's sheet, to copy and send
+     from the phone. Copy reads the ring again first, so what leaves is current. Close, Escape or the scrim shut it and clear the address. */
+  function perfSheet(){
+    if(document.getElementById('perfSheet'))return;
+    const back=document.activeElement,pb=document.createElement('div'),ps=document.createElement('div');
+    pb.className='salt-sheet-scrim';ps.id='perfSheet';ps.className='salt-sheet';ps.tabIndex=-1;
+    ps.setAttribute('role','dialog');ps.setAttribute('aria-modal','true');ps.setAttribute('aria-labelledby','perfTitle');
+    ps.innerHTML='<div class="salt-sheet__grab"></div><div class="salt-sheet__head"><div class="salt-sheet__title" id="perfTitle">Timings</div>'
+      +'<button type="button" class="salt-ghost salt-sheet__close" data-perf="close">Close</button></div>'
+      +'<div class="salt-sheet__body"><textarea class="salt-field__input salt-field__input--mono" rows="14" readonly aria-labelledby="perfTitle"></textarea></div>'
+      +'<div class="salt-sheet__foot"><button type="button" class="salt-ghost" data-perf="copy">Copy</button></div>';
+    const ta=ps.querySelector('textarea');ta.value=window.saltPerf();
+    const key=(e)=>{if(e.key==='Escape'){e.preventDefault();shut();}};
+    const shut=()=>{document.removeEventListener('keydown',key,true);pb.remove();ps.remove();
+      try{if(location.hash==='#perf')history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+      try{if(back&&back.focus)back.focus();}catch(e){}};
+    pb.addEventListener('click',shut);
+    ps.addEventListener('click',(e)=>{const b=e.target.closest('[data-perf]');if(!b)return;
+      if(b.getAttribute('data-perf')==='close')return shut();
+      ta.value=window.saltPerf();ta.select();
+      const done=()=>{b.textContent='Copied';},old=()=>{try{if(document.execCommand('copy'))done();}catch(x){}};
+      try{navigator.clipboard.writeText(ta.value).then(done,old);}catch(x){old();}});
+    document.addEventListener('keydown',key,true);
+    document.body.appendChild(pb);document.body.appendChild(ps);ps.focus();
+  }
+  const perfAddr=()=>{if(location.hash==='#perf')setTimeout(perfSheet,0);};
+  window.addEventListener('hashchange',perfAddr);
+  perfAddr();
+})();
 let LATE_GEN=0,LATE=null;
 function lateOn(){try{return typeof window.requestAnimationFrame==='function'&&!window.SALT_SYNC_DRAW;}catch(e){return false;}}
 function lateRun(gen,steps){
