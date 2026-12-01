@@ -306,6 +306,13 @@ export async function storeCompare(env) {
   return book(env, "compare", {});
 }
 
+/* M1 (02 Dec 2026, docs/BACKUP.md): THE BOOK'S WHOLE DUMP, for the Desk's hourly copy sealed to its key. The one place under stmt/ that names
+   the op, called only by the keyed relay (POST /desk/orders/dump); the object's answer is handed back as it came, unread. */
+export function orderDump(env) {
+  const stub = env.ORDERBOOK.get(env.ORDERBOOK.idFromName(BOOK_NAME));
+  return stub.fetch("https://orderbook/dump", { method: "POST" });
+}
+
 /* WHAT A CUSTOMER'S OWN PAGE IS HANDED (24 Sep 2026). The record also carries the desk's
    bookkeeping: `ledgerKey`, which names a roster code when this file says nothing here says which
    account a username is, `queued` and `sync`. Their order list and every answer to a move of theirs

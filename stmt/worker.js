@@ -71,7 +71,7 @@ import { TEST_USER, TEST_PASS, TESTS, TEST_USERS, isTest, fixKey, accountRecord,
 export { OrderBook } from "./orderbook.js";
 import { readPoints, resolvePoint } from "./points.js";
 import { sendReminders } from "./remind.js";
-import { mintSession, dropSession, sessionUser, sessionOfToken, onBook, liveConnect, liveDrop, SESSION_TTL, customerView, deskOrderView, importOrders, unimportOrders, allOrders, ordersOwing, placeOrder, replaceOrder, customerMove, deskMove, orderMarks, dropOrders, toChase, chaseDue, markChased, chaseSlot, toRate, markRateAsk, readsBoth, checkStores, storeCompare, claimAccount, claimView, allClaims, deskClaim, CLAIM_ID_RE,
+import { mintSession, dropSession, sessionUser, sessionOfToken, onBook, liveConnect, liveDrop, SESSION_TTL, customerView, deskOrderView, importOrders, unimportOrders, allOrders, ordersOwing, placeOrder, replaceOrder, customerMove, deskMove, orderMarks, dropOrders, toChase, chaseDue, markChased, chaseSlot, toRate, markRateAsk, readsBoth, checkStores, storeCompare, orderDump, claimAccount, claimView, allClaims, deskClaim, CLAIM_ID_RE,
   threadOf, threadView, sayThread, allThreads, deskThread, expectedSet, expectedLive, poolsOf, poolJoin, poolView, accountBook, ownerTell } from "./orders.js";
 
 const UKEY = (u) => "u:" + u;
@@ -1223,6 +1223,18 @@ async function handleDesk(request, env, p, m) {
   if (p === "/desk/orders/store-check") {
     if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
     return json(await storeCompare(env));
+  }
+  /* M1 (02 Dec 2026, docs/BACKUP.md): THE BOOK'S DUMP, for the Desk's hourly copy sealed to its own public key. The desk key above, and the
+     binding's own host: the Desk's binding calls https://stmt/..., while a request from the internet carries this site's host, so a leaked key
+     alone cannot take it. POST only and never cached; the object's answer is handed on unread, and nothing here logs a row or a count. */
+  if (p === "/desk/orders/dump") {
+    if (new URL(request.url).hostname !== "stmt") return json({ ok: false, error: "the dump answers the Desk's binding alone" }, 403);
+    if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
+    if (!onBook(env)) return json({ ok: false, error: "no order book" }, 503);
+    let r;
+    try { r = await orderDump(env); } catch (e) { console.log("desk dump: the order book did not answer"); return json({ ok: false, error: "the order book did not answer" }, 503); }
+    if (r.status !== 200) console.log("desk dump: the order book answered http " + r.status);
+    return new Response(r.body, { status: r.status, headers: Object.assign({ "content-type": "application/json; charset=utf-8" }, HEADERS) });
   }
   /* F4: the restock date a book expects, one clear key, {<book>: "YYYY-MM-DD"}; the publish reads it and seals it with the light */
   if (p === "/desk/expected") {

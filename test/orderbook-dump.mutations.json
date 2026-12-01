@@ -1,0 +1,116 @@
+[
+ {
+  "name": "the dump reads a hard-coded list of tables",
+  "file": "stmt/orderbook.js",
+  "find": "const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();",
+  "replace": "const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray().filter((t) => [\"acl\", \"behind\", \"ev\", \"fixture_account\", \"fixture_thread\", \"meta\", \"ord\", \"pool\", \"thr\"].includes(t.name));"
+ },
+ {
+  "name": "the dump carries the platform's table",
+  "file": "stmt/orderbook.js",
+  "find": " AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();",
+  "replace": " AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();"
+ },
+ {
+  "name": "rows come in the order they were written",
+  "file": "stmt/orderbook.js",
+  "find": "\" ORDER BY \" + (keys.length ? keys.join(\", \") : \"rowid\")",
+  "replace": "\" ORDER BY rowid\""
+ },
+ {
+  "name": "the dump carries no CREATE TABLE of its own",
+  "file": "stmt/orderbook.js",
+  "find": "return { name: t.name, sql: t.sql, cols, rows };",
+  "replace": "return { name: t.name, sql: \"CREATE TABLE \" + t.name, cols, rows };"
+ },
+ {
+  "name": "the dump leaves the indexes out",
+  "file": "stmt/orderbook.js",
+  "find": "WHERE type IN ('index', 'trigger', 'view')",
+  "replace": "WHERE type IN ('view')"
+ },
+ {
+  "name": "an await between two tables' reads",
+  "file": "stmt/orderbook.js",
+  "find": "  dumpAnswer() {\n    try {\n      const sql = this.state.storage.sql, at = new Date().toISOString();\n      const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();\n      const tables = list.map((t) => dumpTable(sql, t));",
+  "replace": "  async dumpAnswer() {\n    try {\n      const sql = this.state.storage.sql, at = new Date().toISOString();\n      const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();\n      const tables = []; for (const t of list) { tables.push(dumpTable(sql, t)); await null; }"
+ },
+ {
+  "name": "the dump is taken after the move-in",
+  "file": "stmt/orderbook.js",
+  "find": "    if (op === \"dump\") return this.dumpAnswer();\n    let a = null;\n    try { a = await request.json(); } catch (e) { a = null; }\n    if (op !== \"drop\" && op !== \"unlive\" && op !== \"fixture-thread\" && op !== \"fixture-account\" && op !== \"fixture-reset\") await this.moveIn(true);\n",
+  "replace": "    let a = null;\n    try { a = await request.json(); } catch (e) { a = null; }\n    if (op !== \"drop\" && op !== \"unlive\" && op !== \"fixture-thread\" && op !== \"fixture-account\" && op !== \"fixture-reset\") await this.moveIn(true);\n    if (op === \"dump\") return this.dumpAnswer();\n"
+ },
+ {
+  "name": "the dump marks meta",
+  "file": "stmt/orderbook.js",
+  "find": "return Response.json({ ok: true, v: 1, kind: DUMP_KIND, at, frozen: this.frozen(), tables, schema });",
+  "replace": "this.setMeta(\"dump:at\", at); return Response.json({ ok: true, v: 1, kind: DUMP_KIND, at, frozen: this.frozen(), tables, schema });"
+ },
+ {
+  "name": "the dump never says frozen",
+  "file": "stmt/orderbook.js",
+  "find": "kind: DUMP_KIND, at, frozen: this.frozen(), tables, schema",
+  "replace": "kind: DUMP_KIND, at, frozen: false, tables, schema"
+ },
+ {
+  "name": "the dump carries bytes as they come",
+  "file": "stmt/orderbook.js",
+  "find": "      throw new Error(\"the table \" + t.name + \" holds a value the dump cannot carry exactly\");",
+  "replace": "      return v;"
+ },
+ {
+  "name": "the relay drops the key",
+  "file": "stmt/worker.js",
+  "find": "  if (!deskOk(request, env)) return json({ ok: false, error: \"desk key required\" }, 401);\n",
+  "replace": ""
+ },
+ {
+  "name": "the relay answers any host",
+  "file": "stmt/worker.js",
+  "find": "if (new URL(request.url).hostname !== \"stmt\") return json(",
+  "replace": "if (false) return json("
+ },
+ {
+  "name": "the relay answers a GET",
+  "file": "stmt/worker.js",
+  "find": "    if (m !== \"POST\") return json({ ok: false, error: \"method not allowed\" }, 405);\n    if (!onBook(env)) return json({ ok: false, error: \"no order book\" }, 503);",
+  "replace": "    if (!onBook(env)) return json({ ok: false, error: \"no order book\" }, 503);"
+ },
+ {
+  "name": "the relay answers on the KV road",
+  "file": "stmt/worker.js",
+  "find": "    if (!onBook(env)) return json({ ok: false, error: \"no order book\" }, 503);\n    let r;",
+  "replace": "    let r;"
+ },
+ {
+  "name": "the relay lets the answer be cached",
+  "file": "stmt/worker.js",
+  "find": "return new Response(r.body, { status: r.status, headers: Object.assign({ \"content-type\": \"application/json; charset=utf-8\" }, HEADERS) });",
+  "replace": "return new Response(r.body, { status: r.status, headers: { \"content-type\": \"application/json; charset=utf-8\", \"cache-control\": \"max-age=3600\" } });"
+ },
+ {
+  "name": "the relay answers a body of its own",
+  "file": "stmt/worker.js",
+  "find": "return new Response(r.body, { status: r.status,",
+  "replace": "return new Response(\"{\\\"ok\\\":true}\", { status: r.status,"
+ },
+ {
+  "name": "the relay logs what the object threw",
+  "file": "stmt/worker.js",
+  "find": "console.log(\"desk dump: the order book did not answer\");",
+  "replace": "console.log(\"desk dump: the order book did not answer: \" + e.message);"
+ },
+ {
+  "name": "the relay logs every dump",
+  "file": "stmt/worker.js",
+  "find": "if (r.status !== 200) console.log(\"desk dump: the order book answered http \" + r.status);",
+  "replace": "console.log(\"desk dump: the order book answered http \" + r.status);"
+ },
+ {
+  "name": "a second road names the op",
+  "file": "stmt/orders.js",
+  "find": "export const OWNER_TELL_KINDS = [\"approve\"];",
+  "replace": "export const OWNER_TELL_KINDS = [\"approve\", \"dump\"];"
+ }
+]

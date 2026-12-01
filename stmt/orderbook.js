@@ -168,6 +168,30 @@ export function rungAfter(stored, rang, nowTheirs) {
   return out;
 }
 
+/* M1 (02 Dec 2026, docs/BACKUP.md): THE HOURLY DUMP, which the Desk asks for over its keyed binding, checks, seals to its public key and
+   files in R2 (src/backup.js runOrderExport). Every table sqlite_master lists, so one added later is in it unasked, but SQLite's own
+   (sqlite_*) and the platform's (_cf_*, __cf_*, which no SQL may read); each with its CREATE TABLE, its columns and its rows as arrays in
+   primary-key order (rowid where it has none); then every index, trigger and view, put back after the rows. GLOB, never LIKE, whose `_`
+   is a wildcard. A name or a value it cannot carry exactly (a quote in a name, bytes, a number JSON would lose) fails the whole dump,
+   naming the table: no table is ever skipped quietly. */
+export const DUMP_KIND = "orderbook-dump";
+const DUMP_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const dq = (n) => "\"" + n + "\"";
+function dumpTable(sql, t) {
+  if (!DUMP_NAME.test(t.name)) throw new Error("a table's name is not one the dump can quote");
+  const info = sql.exec("SELECT name, pk FROM pragma_table_info(?) ORDER BY cid", t.name).toArray();
+  const cols = info.map((c) => c.name);
+  if (!cols.length || !cols.every((c) => DUMP_NAME.test(c))) throw new Error("the table " + t.name + " has a column the dump cannot quote");
+  const keys = info.filter((c) => c.pk > 0).sort((x, y) => x.pk - y.pk).map((c) => dq(c.name));
+  const rows = sql.exec("SELECT " + cols.map(dq).join(", ") + " FROM " + dq(t.name) + " ORDER BY " + (keys.length ? keys.join(", ") : "rowid")).toArray()
+    .map((r) => cols.map((c) => {
+      const v = r[c];
+      if (v === null || typeof v === "string" || (typeof v === "number" && Number.isFinite(v))) return v;
+      throw new Error("the table " + t.name + " holds a value the dump cannot carry exactly");
+    }));
+  return { name: t.name, sql: t.sql, cols, rows };
+}
+
 export class OrderBook {
   constructor(state, env) {
     this.state = state;
@@ -192,6 +216,8 @@ export class OrderBook {
     const url = new URL(request.url), op = url.pathname.slice(1);
     /* a socket is taken before the body is read and before any move-in: it holds no move and waits on none */
     if (op === "live") return this.live(request, url);
+    /* M1 (02 Dec 2026): the dump the Desk files sealed each hour, taken before the body is read and before any move-in: it reads, and wakes nothing */
+    if (op === "dump") return this.dumpAnswer();
     let a = null;
     try { a = await request.json(); } catch (e) { a = null; }
     if (op !== "drop" && op !== "unlive" && op !== "fixture-thread" && op !== "fixture-account" && op !== "fixture-reset") await this.moveIn(true);
@@ -1027,6 +1053,21 @@ export class OrderBook {
     return u ? list.filter((p) => p.state === "open" || (p.mine && Date.parse(p.closedAt || p.at) >= since)) : list;
   }
   all() { return this.state.storage.sql.exec("SELECT doc FROM ord ORDER BY at DESC").toArray().map((r) => JSON.parse(r.doc)); }
+  /* M1: THE DUMP, IN ONE SYNCHRONOUS PASS: no await from the first read to the answer, so no request comes between two reads and the dump
+     is one moment, as a move is one step. It reads only: no move-in, no road check, no alarm, no mark, no tell, no log. It takes no
+     arguments, so nothing in a request chooses a table, a row or an account. `frozen` says the book was mid move-in, dumped as it stood. */
+  dumpAnswer() {
+    try {
+      const sql = this.state.storage.sql, at = new Date().toISOString();
+      const list = sql.exec("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name").toArray();
+      const tables = list.map((t) => dumpTable(sql, t));
+      const schema = sql.exec("SELECT type, name, tbl_name AS tbl, sql FROM sqlite_master WHERE type IN ('index', 'trigger', 'view') AND sql IS NOT NULL AND name NOT GLOB 'sqlite_*' AND tbl_name NOT GLOB '_cf_*' AND tbl_name NOT GLOB '__cf_*' ORDER BY type, name").toArray()
+        .map((s) => ({ type: s.type, name: s.name, table: s.tbl, sql: s.sql }));
+      return Response.json({ ok: true, v: 1, kind: DUMP_KIND, at, frozen: this.frozen(), tables, schema });
+    } catch (e) {
+      return Response.json({ ok: false, error: String((e && e.message) || e).slice(0, 200) }, { status: 500 });
+    }
+  }
   meta(k) { const r = this.state.storage.sql.exec("SELECT v FROM meta WHERE k = ?", k).toArray()[0]; return r ? r.v : null; }
   setMeta(k, v) { this.state.storage.sql.exec("INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)", k, String(v)); }
 }

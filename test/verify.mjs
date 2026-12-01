@@ -53658,6 +53658,11 @@ await (async () => {
   await (await import("./backup-tools.mjs")).run({ ok });
 })();
 
+section("M1 (02 Dec 2026): the order book's dump is every table it holds, in one moment, read only, and only the Desk's keyed binding gets it");
+await (async () => {
+  await (await import("./orderbook-dump.mjs")).run({ ok });
+})();
+
 section("14 Nov 2026: the move to Ambient, part 1: Ambient carried whole and checked against its lock, and the heat read off the supply step");
 await (async () => {
   await (await import("./ambient-carry.mjs")).run({ ok });
