@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1581",
+  "d": "1 Dec 2026",
+  "t": "STOCK BY BOOK FITS EVERY SCREEN, AND TABLES THAT SHARE THEIR HEADS LINE UP",
+  "n": [
+   "<b>STOCK BY BOOK FITS.</b> On Salt Admin, Stock by book is a list of rows, worst first: each book with its light in words, the shelf as its one figure, the next lot under it and the days of cover as its one bar. It no longer runs past its pane from 960px wide. Free and Agreed leave the row; where the shelf is all spoken for the row says how much is promised.",
+   "<b>THE ASSOCIATES ARE ONE REGISTER.</b> The associates&#39; report card is one table, a part to each book under its group row, so the columns line up down the card at every width. A book with no reward starts folded, a tap away, and stays open across a redraw once opened. The rank marks go; the counts stand under the money.",
+   "<b>THE LEDGER CHECK IS ONE TABLE.</b> Salt Admin&#39;s Open, Pending and Latest 20 are one table in three parts, sharing one head and one set of widths, so Owed and Handed over no longer touch.",
+   "<b>TABLES THAT SHARE THEIR HEADS SHARE THEIR COLUMNS.</b> The approve card&#39;s Now and After, and each book&#39;s reward lines on the Counter, keep one width per column down the page; where there is no room a reward line reads as one brief line. A figure that follows a figure now stands 16px clear of it, in every table.",
+   "<b>AMBIENT 0.7.47.</b> Salt Admin and the Counter carry Ambient 0.7.47 from 3b1abcc: a group row that folds its part, a part with nothing in it, the brief line, tables of even columns and a reference that opens its record. No route, price or figure changed."
+  ]
+ },
+ {
   "v": "v1580",
   "d": "1 Dec 2026",
   "t": "THE DESK TIMES ITSELF, AND ITEM 3B&#39;S CLOCK CAN RUN",
