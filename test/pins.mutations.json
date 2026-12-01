@@ -1,0 +1,98 @@
+[
+ {
+  "name": "punctuation is kept, so a bracketed dot hides a pin",
+  "file": "tools/pins.mjs",
+  "find": "if (n < 128 ? (n >= 97 && n <= 122) || (n >= 65 && n <= 90) || (n >= 48 && n <= 57) : /[\\p{L}\\p{N}]/u.test(c)) {",
+  "replace": "if (c !== \" \") {"
+ },
+ {
+  "name": "case hides a pin",
+  "file": "tools/pins.mjs",
+  "find": "for (const k of c.toLowerCase()) {",
+  "replace": "for (const k of c) {"
+ },
+ {
+  "name": "a wrapped line hides a pin",
+  "file": "tools/pins.mjs",
+  "find": "if (c === \"\\n\") { line++; continue; }",
+  "replace": "if (c === \"\\n\") { line++; s += \"|\"; at.push(line); continue; }"
+ },
+ {
+  "name": "the replacement a mutation writes counts as a pin",
+  "file": "tools/pins.mjs",
+  "find": "reduce(String(m.find || \"\")).s",
+  "replace": "reduce(String(m.find || \"\") + String(m.replace || \"\")).s"
+ },
+ {
+  "name": "only the first line holding the text is listed",
+  "file": "tools/pins.mjs",
+  "find": "i = i + 1 < s.length ? s.indexOf(w.r, i + 1) : -1) {",
+  "replace": "i = -1) {"
+ },
+ {
+  "name": "every hit is placed at the first line",
+  "file": "tools/pins.mjs",
+  "find": "const line = at[i];",
+  "replace": "const line = at[0];"
+ },
+ {
+  "name": "a verify.mjs line is under every section above it",
+  "file": "tools/pins.mjs",
+  "find": "line >= x.from && line <= x.to",
+  "replace": "line >= x.from"
+ },
+ {
+  "name": "a module is under no section",
+  "file": "tools/pins.mjs",
+  "find": "s.uses.has(file)",
+  "replace": "false"
+ },
+ {
+  "name": "a manifest is not under its module's section",
+  "file": "tools/pins.mjs",
+  "find": "...names(sections, base + \".mjs\"), ",
+  "replace": ""
+ },
+ {
+  "name": "a shard file is read",
+  "file": "tools/pins.mjs",
+  "find": ".filter((f) => !f.startsWith(\".\"))",
+  "replace": ".filter(() => true)"
+ },
+ {
+  "name": "two needles on a line are two rows",
+  "file": "tools/pins.mjs",
+  "find": "let row = out.find((r) => r.key === key);",
+  "replace": "let row = null;"
+ },
+ {
+  "name": "a manifest's needle is placed at line 1",
+  "file": "tools/pins.mjs",
+  "find": "add(file, at < 0 ? 1 : at + 1,",
+  "replace": "add(file, 1,"
+ },
+ {
+  "name": "a text with no letter or digit is accepted",
+  "file": "tools/pins.mjs",
+  "find": "if (bad.length) {",
+  "replace": "if (false) {"
+ },
+ {
+  "name": "no section is said as nothing",
+  "file": "tools/pins.mjs",
+  "find": "\"(no section found)\"",
+  "replace": "\"\""
+ },
+ {
+  "name": "the command exits 0 when a pin is held",
+  "file": "tools/pins.mjs",
+  "find": "process.exit(rows.length ? 1 : 0);",
+  "replace": "process.exit(0);"
+ },
+ {
+  "name": "the command exits 0 when asked nothing",
+  "file": "tools/pins.mjs",
+  "find": "process.exit(2); }\n  let rows;",
+  "replace": "process.exit(0); }\n  let rows;"
+ }
+]

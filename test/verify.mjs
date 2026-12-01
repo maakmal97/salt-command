@@ -50845,6 +50845,11 @@ await (async () => {
   await (await import("./tables-even.mjs")).run({ ok, pageWork });
 })();
 
+section("The pin pre-check: tools/pins.mjs names every check and mutation needle that holds the text a change will move, punctuation and case aside (01 Dec 2026)");
+await (async () => {
+  await (await import("./pins.mjs")).run({ ok });
+})();
+
 /* 15 Nov 2026, the move to Ambient: Salt Admin's Night and Tide retired with his answer of 14 Nov 2026; the section holds the rule that replaced them */
 section("15 Nov 2026, the move to Ambient: Salt Admin asks for no look, light and dark following the device");
 await (async () => {
