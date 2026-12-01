@@ -6,7 +6,8 @@
  *   3  the count after the orders are read again (the five-second read, the list then the bars)
  * 2 Dec 2026 (his word: the bar said 7 waiting while To do held none and Open five): a site order is counted by the part the list files it in. W, ready on the
  * Counter but written off on the book, is listed under Ended and not counted (1); Q, done but asked a question he has not answered, joins on the re-read, is
- * listed under To do and counted (3). Each alone would leave the old count at 6 with both, so W stands from the first read and Q only from the re-read. */
+ * listed under To do and counted (3). Each alone would leave the old count at 6 with both, so W stands from the first read and Q only from the re-read.
+ * 2 Dec 2026 (his word: "No need for numbers in Done and Ended"): To do and Open say their figure, Done and Ended none, and neither is dimmed while it holds orders (1). */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
 const D = "2026-10-05";
@@ -42,6 +43,10 @@ export async function run({ ok, pageWork }) {
     ok(rail() === "5" && bar() === "5" && open.join() === ["cnt-a", "day:cq7+cq8", "row:cq1", "row:cq2", "trip:t1792000000000"].sort().join(),
       "the Orders count is every open order Open lists, the site order, the two book rows, the trip and the same day, never a done, ended or practice one: rail "
       + rail() + ", bar " + bar() + ", Open " + open.join());
+    const seg = (k) => { const b = byAct(d, "part.orders." + k), c = b && b.querySelector(".amb-segment__count"); return [c && !c.hidden ? c.textContent : "", b && b.getAttribute("aria-disabled") === "true" ? "off" : "on"].join(":"); };
+    const segs = ["todo", "open", "done", "ended"].map(seg);
+    ok(segs.join() === ["0:off", "5:on", ":on", ":on"].join(),
+      "2 Dec 2026: To do and Open say their figure (To do, holding none, dimmed), Done and Ended, each holding orders, say none and are not dimmed: " + segs.join());
     await tap("part.orders.ended"); const ended = listed();
     ok(rail() === "5" && bar() === "5" && ended.indexOf("cnt-w") >= 0 && open.indexOf("cnt-w") < 0,
       "2 Dec 2026: an order written off on the book, still ready on the Counter, is listed under Ended and not counted: rail " + rail() + ", bar " + bar() + ", Ended " + ended.join());

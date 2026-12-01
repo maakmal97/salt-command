@@ -20,7 +20,7 @@
  {
   "name": "a part carries no count",
   "file": "stmt/owner.js",
-  "find": "if(c){ c.textContent=ordCountN?String(v):''; c.hidden=!ordCountN; }",
+  "find": "if(c){ c.textContent=said?String(v):''; c.hidden=!said; }",
   "replace": "if(c){ c.textContent=''; c.hidden=true; }"
  },
  {

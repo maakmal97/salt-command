@@ -524,7 +524,7 @@
  {
   "name": "no count is drawn on To do",
   "file": "stmt/owner.js",
-  "find": "if(c){ c.textContent=ordCountN?String(v):''; c.hidden=!ordCountN; }",
+  "find": "if(c){ c.textContent=said?String(v):''; c.hidden=!said; }",
   "replace": ""
  },
  {

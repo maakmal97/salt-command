@@ -71,8 +71,8 @@ export async function run({ ok, pageWork }) {
       && tabs.map((b) => b.firstChild.textContent.trim()).join() === "To do,Open,Done,Ended" && tabs.map((b) => b.getAttribute("data-act")).join() === "part.orders.todo,part.orders.open,part.orders.done,part.orders.ended"
       && tabs.every((b) => b.classList.contains("amb-segment__opt") && !!b.querySelector(".amb-segment__count")) && t(tabs[0].querySelector(".amb-segment__count")) === "7"
       && tabs[0].getAttribute("aria-pressed") === "true" && !tabs[0].hasAttribute("aria-disabled")
-      && tabs[2].getAttribute("aria-disabled") === "true" && t(tabs[2].querySelector(".amb-segment__count")) === "0" && !tabs[1].hasAttribute("aria-disabled"),
-    "the parts are one Segment of exactly four in order, To do carrying its count of seven and Done dimmed at 0: " + tabs.map((b) => t(b)).join(" | "));
+      && tabs[2].getAttribute("aria-disabled") === "true" && t(tabs[2].querySelector(".amb-segment__count")) === "" && tabs[2].querySelector(".amb-segment__count").hidden && !tabs[1].hasAttribute("aria-disabled"),
+    "the parts are one Segment of exactly four in order, To do carrying its count of seven and Done dimmed with no figure (2 Dec 2026, his word): " + tabs.map((b) => t(b)).join(" | "));
     /* O2 */
     await p.enter("open");
     const heads = [...d.querySelectorAll('#makerOrderList section[data-in="orders.open"]')].map((s) => t(s.querySelector(":scope > h2.amb-section")));

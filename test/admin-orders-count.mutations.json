@@ -24,6 +24,12 @@
     "replace": "var f=ordFiled(o); return (f==='todo'||f==='open'); }).length"
   },
   {
+    "name": "2 Dec 2026: every part of Orders draws its figure again",
+    "file": "stmt/owner.js",
+    "find": "said=!!ordCountN&&(k==='todo'||k==='open');",
+    "replace": "said=!!ordCountN;"
+  },
+  {
     "name": "2 Dec 2026: the count reads the status again, not the list's part",
     "file": "stmt/owner.js",
     "find": "var f=ordFiled(o); return !o.test&&(f==='todo'||f==='open'); }).length",

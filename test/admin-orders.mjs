@@ -225,9 +225,10 @@ export async function run({ ok, pageWork }) {
     /* 2 Nov 2026: To do carries the count of the orders that wait on him (practice not counted). 18 Nov 2026 (his answer D): Payments they sent has no row here, so the claims are counted on
        Needs you's Payments kind alone */
     const pill = (part) => { const b = byAct(d, "part.orders." + part); const c = b.querySelector(".amb-segment__count, [data-n]"); return (b.querySelector(".amb-setting__name") ? b.querySelector(".amb-setting__name").textContent : b.firstChild.textContent.trim()) + ":" + (c && !c.hidden ? c.textContent : ""); };
-    ok(same(["todo", "open", "done", "ended"].map(pill), ["To do:7", "Open:3", "Done:0", "Ended:0"])
+    /* 2 Dec 2026 (his word): Done and Ended carry no figure, dimmed still when they hold none */
+    ok(same(["todo", "open", "done", "ended"].map(pill), ["To do:7", "Open:3", "Done:", "Ended:"])
       && byAct(d, "part.orders.done").getAttribute("aria-disabled") === "true" && byAct(d, "part.orders.ended").getAttribute("aria-disabled") === "true" && !byAct(d, "part.orders.open").hasAttribute("aria-disabled"),
-      "each stage carries the count of the orders it holds (practice not counted), one with none dimmed: " + JSON.stringify(["todo", "open", "done", "ended"].map(pill)));
+      "To do and Open carry the count of the orders they hold (practice not counted), Done and Ended none, one with none dimmed: " + JSON.stringify(["todo", "open", "done", "ended"].map(pill)));
     ok(p.where() === "orders/todo" && !d.getElementById("makerReviewTitle") && !/Choose an order to see it here/.test(d.getElementById("oOrders").textContent)
       && !d.querySelector("#oSplit > h2") && d.getElementById("oSplit").getAttribute("aria-label") === "Orders",
     "the page opens on To do, where orders wait, with no repeated Orders heading and no floating placeholder: " + p.where());
