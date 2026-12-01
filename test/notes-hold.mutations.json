@@ -1,0 +1,8 @@
+[
+ {"name":"src/ added to the Notes pattern","file":".github/workflows/ci.yml","find":"docs/[^/]*\\.md)$' <<< \"$files\"; then notes=1; fi","replace":"docs/[^/]*\\.md|src/.*)$' <<< \"$files\"; then notes=1; fi"},
+ {"name":"a path dropped from CLAUDE.md's bullet","file":"CLAUDE.md","find":"`MEMORY.md`, `README.md`","replace":"`MEMORY.md`"},
+ {"name":"the Counter-fetches title dropped","file":"tools/suite-split.mjs","find":" \"6 Nov 2026: the Counter fetches the code\",","replace":""},
+ {"name":"a title dropped from CLAUDE.md's bullet","file":"CLAUDE.md","find":" and \"6 Nov 2026: the Counter fetches the\n    code\"","replace":""},
+ {"name":"the hold left out of the Notes tier","file":"tools/suite-split.mjs","find":"export const NOTES_TIER = [...NOTES, NOTES_HOLD];","replace":"export const NOTES_TIER = [...NOTES];"},
+ {"name":"a short Notes run goes ahead","file":"tools/suite-split.mjs","find":"if (tier === \"notes\" && picked.length !== NOTES_TIER.length)","replace":"if (false)"}
+]

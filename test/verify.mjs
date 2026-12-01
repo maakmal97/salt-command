@@ -11617,23 +11617,18 @@ await (async () => {
      && guard.includes('echo "covered=$covered" >> "$GITHUB_OUTPUT"') && (ci.match(/steps\.chain\.outputs/g) || []).length === 1,
      "the guard asks on a push alone, starts from not covered, never compares from a zero base, and job tests is the one thing it stands down");
   /* 01 DEC 2026, fix 6 of the build-speed plan: a change touching only Notes paths runs the Notes sections in job notes, not
-     the suite. The step's list is CLAUDE.md's Notes paths, held to it as the push paths are above; its shell runs in Git's bash
-     with gh a stub; the two jobs' if: conditions are read as GitHub reads them (ghIf); the tier is CLAUDE.md's titles, each
-     naming one section; and no tier reaches job tests, whose three green parts tools/suite-proved.mjs reads as the whole
-     suite. Each assertion was proved red by its own mutation (test/notes-tier.mutations.json). */
-  const claude = readFileSync(join(REPO, "CLAUDE.md"), "utf8").replace(/\r\n/g, "\n");
-  const kindAt = claude.indexOf("  - **Notes** ("), kind = kindAt < 0 ? "" : claude.slice(kindAt, claude.indexOf("\n  - **", kindAt + 1)).replace(/\s+/g, " ");
-  const kindPaths = [...((/\(only ([^)]*)\)/.exec(kind) || [])[1] || "").matchAll(/`([^`]+)`/g)].map((m) => m[1]);
-  const kindTitles = [...kind.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+     the suite. The step's shell runs in Git's bash with gh a stub; the two jobs' if: conditions are read as GitHub reads them
+     (ghIf); and no tier reaches job tests, whose three green parts tools/suite-proved.mjs reads as the whole suite. The step's
+     paths and the tier's titles are held to CLAUDE.md's in a section of their own, which job notes runs (the review of 01 Dec
+     2026: "01 Dec 2026: the Notes step and the Notes tier are CLAUDE.md's"). Each assertion was proved red by its own
+     mutation (test/notes-tier.mutations.json). */
   const nAt = ci.indexOf("      - name: Does this change touch only Notes?\n"), nStep = nAt < 0 ? "" : ci.slice(nAt, ci.indexOf("\n      - ", nAt + 1));
-  const nPat = (nStep.match(/grep -Evq '([^']+)' <<< "\$files"/) || [])[1] || "";
-  const nAlts = ((nPat.match(/^\^\((.+)\)\$$/) || [])[1] || "").split("|").filter(Boolean);
-  ok(kindPaths.length === 4 && JSON.stringify(kindPaths.map(globRe).sort()) === JSON.stringify([...nAlts].sort())
-     && /^      - name: Does this change touch only Notes\?\n        id: notes\n        if: github\.event_name == 'push' \|\| github\.event_name == 'pull_request'\n/.test(nStep)
+  ok(/^      - name: Does this change touch only Notes\?\n        id: notes\n        if: github\.event_name == 'push' \|\| github\.event_name == 'pull_request'\n/.test(nStep)
      && /^    outputs:\n      covered: \$\{\{ steps\.chain\.outputs\.covered \}\}\n      notes: \$\{\{ steps\.notes\.outputs\.notes \}\}$/m.test(ci),
-    "the Notes step names exactly CLAUDE.md's Notes paths (" + kindPaths.join(", ") + "), asks on a push or a pull request, and verify hands on its answer"
-    + (JSON.stringify(kindPaths.map(globRe).sort()) === JSON.stringify([...nAlts].sort()) ? "" : "; the step reads " + (nAlts.join(", ") || "none")));
-  /* the step's shell, as GitHub runs it: gh a shell function that logs its arguments and prints the paths, or fails */
+    "the Notes step asks on a push or a pull request, and verify hands on its answer");
+  /* the step's shell, as GitHub runs a step with no shell: key, bash -e without pipefail: gh a shell function that logs its
+     arguments and prints the paths, and when the API is down prints what it got before failing, as a paginated read cut short
+     does, so a step that kept a partial list would read it (the review of 01 Dec 2026) */
   const { mkdtempSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const bash = workflowBash(), fwd = (p) => p.replace(/\\/g, "/");
@@ -11643,8 +11638,8 @@ await (async () => {
   const decide = (event, paths, { before = "1".repeat(40), down = false } = {}) => {
     const out = join(nRoot, "out.txt"), list = join(nRoot, "paths.txt"), calls = join(nRoot, "calls.txt");
     writeFileSync(out, ""); writeFileSync(calls, ""); writeFileSync(list, paths.map((p) => p + "\n").join(""));
-    const stub = "gh() { echo \"$*\" >> " + JSON.stringify(fwd(calls)) + "; if [ -n \"$STUB_DOWN\" ]; then return 1; fi; cat " + JSON.stringify(fwd(list)) + "; }\n";
-    const r = spawnSync(bash, ["--noprofile", "--norc", "-eo", "pipefail", "-c", stub + nShell], { cwd: nRoot, encoding: "utf8",
+    const stub = "gh() { echo \"$*\" >> " + JSON.stringify(fwd(calls)) + "; cat " + JSON.stringify(fwd(list)) + "; if [ -n \"$STUB_DOWN\" ]; then return 1; fi; }\n";
+    const r = spawnSync(bash, ["--noprofile", "--norc", "-e", "-c", stub + nShell], { cwd: nRoot, encoding: "utf8",
       env: { ...env, GITHUB_OUTPUT: fwd(out), EVENT: event, BEFORE: before, SHA: "2".repeat(40), PR: "7", REPO: "o/r", GH_TOKEN: "t", ...(down ? { STUB_DOWN: "1" } : {}) } });
     const line = readFileSync(out, "utf8").split("\n").find((l) => l.startsWith("notes=")) || "";
     return { ran: nShell !== "", code: r.status, notes: line.slice(6).trim(), calls: readFileSync(calls, "utf8").trim() };
@@ -11654,11 +11649,12 @@ await (async () => {
     const cases = { notesPush: decide("push", N), notesPr: decide("pull_request", ["docs/STATEMENTS.md"]), code: decide("push", [...N, "src/worker.js"]),
       plan: decide("push", ["docs/plan-x.html"]), deeper: decide("push", ["docs/waves/w.md"]), rootMd: decide("push", ["NOTES.md"]),
       movedOut: decide("push", ["docs/x.md", "src/x.js"]), firstPush: decide("push", N, { before: "0".repeat(40) }), apiDown: decide("push", N, { down: true }),
-      empty: decide("push", []), under300: decide("push", docs(299)), at300: decide("push", docs(300)), prCode: decide("pull_request", ["docs/WORKING.md", "tools/x.mjs"]) };
+      empty: decide("push", []), under300: decide("push", docs(299)), at300: decide("push", docs(300)), prCode: decide("pull_request", ["docs/WORKING.md", "tools/x.mjs"]),
+      prDown: decide("pull_request", ["docs/STATEMENTS.md"], { down: true }) };
     const got = Object.fromEntries(Object.entries(cases).map(([k, v]) => [k, v.ran && v.code === 0 ? v.notes : "exit " + v.code]));
     ok(JSON.stringify(got) === JSON.stringify({ notesPush: "1", notesPr: "1", code: "0", plan: "0", deeper: "0", rootMd: "0", movedOut: "0", firstPush: "0", apiDown: "0",
-        empty: "0", under300: "1", at300: "0", prCode: "0" }),
-      "only a list of Notes paths reads as Notes, on a push or a pull request; any other path, a moved file's old path, a first push, an API that will not answer, an empty list or 300 paths read as the whole suite: " + JSON.stringify(got));
+        empty: "0", under300: "1", at300: "0", prCode: "0", prDown: "0" }),
+      "only a list of Notes paths reads as Notes, on a push or a pull request; any other path, a moved file's old path, a first push, an API that fails on either road whatever it printed first, an empty list or 300 paths read as the whole suite: " + JSON.stringify(got));
     ok(cases.notesPush.calls === "api repos/o/r/compare/" + "1".repeat(40) + "..." + "2".repeat(40) + " --paginate --jq .files[]? | .filename, (.previous_filename // empty)"
        && cases.notesPr.calls === "api repos/o/r/pulls/7/files?per_page=100 --paginate --jq .[] | .filename, (.previous_filename // empty)" && cases.firstPush.calls === "",
       "a push asks the compare API and a pull request its own files, each listing a moved file's old path too, and a first push asks nothing: " + JSON.stringify([cases.notesPush.calls, cases.notesPr.calls]));
@@ -11676,19 +11672,52 @@ await (async () => {
        covered: { tests: false, notes: false }, redVerify: { tests: true, notes: false }, redNotes: { tests: false, notes: true }, cancelled: { tests: false, notes: false } })
      && /^    needs: verify$/m.test(ciJob("notes")) && /^      - name: The Notes sections\n        run: npm test -- --tier notes --jobs 2$/m.test(ciJob("notes")),
     "job notes runs the Notes sections on a change touching only Notes, and job tests the whole suite otherwise, never both: " + JSON.stringify(jobsTable));
-  /* the tier: CLAUDE.md's titles, each naming exactly one section, the Counter's pay-code scan among them */
   const S = await import("../tools/suite-split.mjs");
-  const blocks = (S.readSuite(S.inputs({ own: false }).text) || { blocks: [] }).blocks, picked = S.filterTier(blocks, "notes").map((b) => b.title);
-  ok(kindTitles.length === 6 && JSON.stringify(S.NOTES) === JSON.stringify(kindTitles) && picked.length === S.NOTES.length
-     && S.NOTES.every((t) => blocks.filter((b) => b.title.startsWith(t)).length === 1 && picked.some((p) => p.startsWith(t))),
-    "the Notes tier is the sections CLAUDE.md names for a Notes push, each title naming exactly one section: " + JSON.stringify(picked.map((t) => t.slice(0, 40))));
-  /* and no tier reaches job tests: a tier is asked by --tier alone, and no workflow names one in the environment */
+  /* and no tier reaches job tests: a tier is asked by --tier alone, never beside --part (the review of 01 Dec 2026), and no
+     workflow names one in the environment */
   const was = process.env.SALT_SUITE_TIER;
   process.env.SALT_SUITE_TIER = "docs";
   const fromEnv = S.tierFor([]);
   if (was === undefined) delete process.env.SALT_SUITE_TIER; else process.env.SALT_SUITE_TIER = was;
-  ok(fromEnv === null && S.tierFor(["--tier", "notes"]) === "notes" && ![ci, cc].some((t) => /SALT_SUITE_TIER/.test(t)) && !/--tier/.test(ciJob("tests")),
-    "a tier is asked by --tier alone, never by the environment, and job tests, whose three green parts are read as the whole suite, runs none");
+  const beside = S.tierFor(["--tier", "notes", "--part", "1/3"]);
+  ok(fromEnv === null && S.tierFor(["--tier", "notes"]) === "notes" && ![ci, cc].some((t) => /SALT_SUITE_TIER/.test(t)) && !/--tier/.test(ciJob("tests"))
+     && !!beside && typeof beside.bad === "string" && /beside --part/.test(beside.bad),
+    "a tier is asked by --tier alone, never by the environment nor beside --part, and job tests, whose three green parts are read as the whole suite, runs none: " + JSON.stringify(beside));
+})();
+
+section("01 Dec 2026: the Notes step and the Notes tier are CLAUDE.md's");
+await (async () => {
+  /* THE REVIEW OF 01 DEC 2026, fix 6. CLAUDE.md's "Which check a push needs" names the Notes paths and the sections a Notes push
+     runs; ci.yml's Notes step and TIERS.notes in tools/suite-split.mjs must say the same. Held in "One suite run per laptop
+     push", which job notes does not run, a CLAUDE.md-only edit of that bullet (84e423cb was one) landed green with CI running
+     another list. Here it is one of the sections job notes runs (NOTES_HOLD), so the push that edits the bullet is the push
+     that checks it. Each assertion was proved red by its own mutation (test/notes-hold.mutations.json). */
+  const S = await import("../tools/suite-split.mjs");
+  const ci = readFileSync(join(REPO, ".github", "workflows", "ci.yml"), "utf8").replace(/\r\n/g, "\n");
+  const claude = readFileSync(join(REPO, "CLAUDE.md"), "utf8").replace(/\r\n/g, "\n");
+  const kindAt = claude.indexOf("  - **Notes** ("), kind = kindAt < 0 ? "" : claude.slice(kindAt, claude.indexOf("\n  - **", kindAt + 1)).replace(/\s+/g, " ");
+  const kindPaths = [...((/\(only ([^)]*)\)/.exec(kind) || [])[1] || "").matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+  const kindTitles = [...kind.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  /* GitHub's filter: `**` is anything, `*` anything but a slash, the rest literal, the whole path */
+  const globRe = (g) => g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*\*|\*/g, (s) => (s === "**" ? ".*" : "[^/]*"));
+  const nAt = ci.indexOf("      - name: Does this change touch only Notes?\n"), nStep = nAt < 0 ? "" : ci.slice(nAt, ci.indexOf("\n      - ", nAt + 1));
+  const nPat = (nStep.match(/grep -Evq '([^']+)' <<< "\$files"/) || [])[1] || "";
+  const nAlts = ((nPat.match(/^\^\((.+)\)\$$/) || [])[1] || "").split("|").filter(Boolean);
+  const same = JSON.stringify(kindPaths.map(globRe).sort()) === JSON.stringify([...nAlts].sort());
+  ok(kindPaths.length === 4 && same,
+    "the Notes step names exactly CLAUDE.md's Notes paths (" + kindPaths.join(", ") + ")" + (same ? "" : "; the step reads " + (nAlts.join(", ") || "none")));
+  /* the tier: CLAUDE.md's six titles, the Counter's pay-code scan among them, and this section, each naming exactly one section */
+  const blocks = (S.readSuite(S.inputs({ own: false }).text) || { blocks: [] }).blocks;
+  let picked = [];
+  try { picked = S.filterTier(blocks, "notes").map((b) => b.title); } catch (e) { picked = ["refused: " + e.message]; }
+  ok(kindTitles.length === 6 && JSON.stringify(S.NOTES) === JSON.stringify(kindTitles) && S.NOTES_TIER.length === S.NOTES.length + 1 && picked.length === S.NOTES.length + 1
+     && [...S.NOTES, S.NOTES_HOLD].every((t) => blocks.filter((b) => b.title.startsWith(t)).length === 1 && picked.some((p) => p.startsWith(t))),
+    "the Notes tier is the six sections CLAUDE.md names for a Notes push and this one, each title naming exactly one section: " + JSON.stringify(picked.map((t) => t.slice(0, 40))));
+  /* and a run that would pick fewer than it names is refused, never run short and called green */
+  let short = null;
+  try { S.filterTier(blocks.filter((b) => !b.title.startsWith(S.NOTES[2])), "notes"); } catch (e) { short = e.message; }
+  ok(/picked 6 sections, not the 7 it names: 6 Nov 2026: the Counter fetches the code$/.test(short || ""),
+    "a Notes run that would pick fewer sections than it names is refused: " + short);
 })();
 
 section("26 Sep 2026: a runner packs the suite by the committed costs, three shards, never more than its cores less one; since 05 Oct, one part a runner");

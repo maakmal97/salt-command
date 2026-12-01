@@ -149,26 +149,36 @@ export function pack(units, jobs, cost) {
    holds this list to CLAUDE.md's, and each prefix to exactly one section. */
 export const NOTES = ["v672: the word he banned", "Phase 7b: the pay sheet asks the bank first", "6 Nov 2026: the Counter fetches the code",
   "v772: the monthly issue is retired", "12 Oct 2026: every mutation needle", "Salt Admin: every control carries a stable data-act"];
+/* and the section that holds the Notes step's paths and NOTES to CLAUDE.md's, run in the tier so the push that edits that bullet
+   is the push that checks it (review of 01 Dec 2026): a CLAUDE.md-only edit runs job notes alone */
+export const NOTES_HOLD = "01 Dec 2026: the Notes step and the Notes tier are CLAUDE.md's";
+export const NOTES_TIER = [...NOTES, NOTES_HOLD];
 /* Tiers by path or domain, asked by --tier alone: for fast local iteration, and job notes in CI. Until 01 Dec 2026 the
    environment could name one as well (SALT_SUITE_TIER, the docs tier of pull requests from 27 Nov 2026), and a tier run
    inside job tests passed all three parts on a run that never ran the suite, which tools/suite-proved.mjs reads as the whole. */
 export const TIERS = {
   docs: (b) => /mutation needle|workflow|banned|copy|glossary|surface-words|CLAUDE\.md|waits for what it checks|frees its windows/i.test(b.title + " " + b.text.slice(0, 240)),
-  notes: (b) => NOTES.some((t) => b.title.startsWith(t)),
+  notes: (b) => NOTES_TIER.some((t) => b.title.startsWith(t)),
   admin: (b) => /salt admin|admin|maker|vault|access|queue/i.test(b.title),
   counter: (b) => /counter|statement|stmt|order stream|pay|slip|remind|hours|pool/i.test(b.title),
   desk: (b) => /desk|b5 of #62|design|theme|tide|chart|rail|ambient|perf:|round 7|s1 1\.12|fold 3\.2/i.test(b.title),
   engine: (b) => /engine|pric|floor|band|loyalty|reward|fold|ledger|book|d1|refund|lot/i.test(b.title),
 };
+/* a tier never goes beside --part: a part is a third of the whole suite, which tools/suite-proved.mjs reads as such */
 export function tierFor(argv) {
   const ti = argv.indexOf("--tier");
   const raw = ti >= 0 ? String(argv[ti + 1] || "") : "";
   if (!raw || raw === "full") return null;
+  if (argv.indexOf("--part") >= 0) return { bad: raw + " beside --part, which runs a third of the whole suite and never a tier" };
   return Object.prototype.hasOwnProperty.call(TIERS, raw) ? raw : { bad: raw };
 }
+/* the Notes tier runs every section it names or none: one missing, or a title naming two, is a throw */
 export function filterTier(blocks, tier) {
   if (!tier || tier === "full") return blocks;
-  return blocks.filter(TIERS[tier]);
+  const picked = blocks.filter(TIERS[tier]);
+  if (tier === "notes" && picked.length !== NOTES_TIER.length)
+    throw new Error(`--tier notes picked ${picked.length} sections, not the ${NOTES_TIER.length} it names: ${NOTES_TIER.filter((t) => picked.filter((b) => b.title.startsWith(t)).length !== 1).join(" | ")}`);
+  return picked;
 }
 
 /* the one road from verify.mjs to shards */
@@ -285,7 +295,8 @@ if (isMain) {
   const JOBS = part ? part.n : open.jobs;
   if (open) console.log(open.line);
   if (tier && tier.bad !== undefined) { console.log(`  FAIL  --tier takes full|${Object.keys(TIERS).join("|")}: ${tier.bad}`); process.exit(1); }
-  const p = plan(text, { jobs: JOBS, past: part ? {} : past, costs, tier });
+  let p;
+  try { p = plan(text, { jobs: JOBS, past: part ? {} : past, costs, tier }); } catch (e) { console.log("  FAIL  " + e.message); process.exit(1); }
   if (!p) { console.log("  FAIL  cannot find the sections or the footer in test/verify.mjs"); process.exit(1); }
   const { prelude, footer, blocks, serial, cost } = p;
   const shards = part ? partShards(p.shards[part.i - 1], process.argv.slice(2), cpus().length, cost) : p.shards;

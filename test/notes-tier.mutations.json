@@ -1,6 +1,5 @@
 [
  {"name":"src/ added to the Notes pattern","file":".github/workflows/ci.yml","find":"docs/[^/]*\\.md)$' <<< \"$files\"; then notes=1; fi","replace":"docs/[^/]*\\.md|src/.*)$' <<< \"$files\"; then notes=1; fi"},
- {"name":"the Counter-fetches title dropped","file":"tools/suite-split.mjs","find":" \"6 Nov 2026: the Counter fetches the code\",","replace":""},
  {"name":"tests left running on notes","file":".github/workflows/ci.yml","find":" && needs.verify.outputs.notes != '1'\"","replace":"\""},
  {"name":"the Notes step asks on a push alone","file":".github/workflows/ci.yml","find":"        id: notes\n        if: github.event_name == 'push' || github.event_name == 'pull_request'\n","replace":"        id: notes\n        if: github.event_name == 'push'\n"},
  {"name":"a moved file's old path is not asked","file":".github/workflows/ci.yml","find":"--jq '.files[]? | .filename, (.previous_filename // empty)'","replace":"--jq '.files[]?.filename'"},
@@ -9,5 +8,8 @@
  {"name":"an API that will not answer reads as Notes","file":".github/workflows/ci.yml","find":"(.previous_filename // empty)') || files=\"\"\n          fi","replace":"(.previous_filename // empty)') || files=\"CLAUDE.md\"\n          fi"},
  {"name":"job notes runs another tier","file":".github/workflows/ci.yml","find":"        run: npm test -- --tier notes --jobs 2","replace":"        run: npm test -- --tier docs --jobs 2"},
  {"name":"a tier is read from the environment again","file":"tools/suite-split.mjs","find":"const raw = ti >= 0 ? String(argv[ti + 1] || \"\") : \"\";","replace":"const raw = ti >= 0 ? String(argv[ti + 1] || \"\") : String(process.env.SALT_SUITE_TIER || \"\");"},
- {"name":"verify hands the answer on under another name","file":".github/workflows/ci.yml","find":"      notes: ${{ steps.notes.outputs.notes }}","replace":"      tier: ${{ steps.notes.outputs.notes }}"}
+ {"name":"verify hands the answer on under another name","file":".github/workflows/ci.yml","find":"      notes: ${{ steps.notes.outputs.notes }}","replace":"      tier: ${{ steps.notes.outputs.notes }}"},
+ {"name":"a failed PR listing keeps the pages it got","file":".github/workflows/ci.yml","find":"--jq '.[] | .filename, (.previous_filename // empty)') || files=\"\"","replace":"--jq '.[] | .filename, (.previous_filename // empty)') || true"},
+ {"name":"a failed compare keeps what it printed","file":".github/workflows/ci.yml","find":"--jq '.files[]? | .filename, (.previous_filename // empty)') || files=\"\"","replace":"--jq '.files[]? | .filename, (.previous_filename // empty)') || true"},
+ {"name":"a tier beside a part","file":"tools/suite-split.mjs","find":"if (argv.indexOf(\"--part\") >= 0) return { bad:","replace":"if (false) return { bad:"}
 ]
