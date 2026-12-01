@@ -22,5 +22,7 @@
 {"name":"G7: the record keeps no bound","file":"src/orders.js","find":"...(gate && boundOk(gate.bound) ? { bound: gate.bound } : {}),","replace":"...({}),"},
 {"name":"G7: the record keeps no landing count","file":"src/orders.js","find":"last: cur.slice(0, RIDGATE_LAST), landing,","replace":"last: cur.slice(0, RIDGATE_LAST), landing: 0,"},
 {"name":"G8: no cap on the reads","file":"src/orders.js","find":"for (const id of gate ? again.slice(0, RIDGATE_FATES) : [])","replace":"for (const id of gate ? again : [])"},
-{"name":"G8: every order this pass read by key is asked, not only those in both lists","file":"src/orders.js","find":"for (const id of gate ? again.slice(0, RIDGATE_FATES) : [])","replace":"for (const id of gate ? cur.slice(0, RIDGATE_FATES) : [])"}
+{"name":"G8: every order this pass read by key is asked, not only those in both lists","file":"src/orders.js","find":"for (const id of gate ? again.slice(0, RIDGATE_FATES) : [])","replace":"for (const id of gate ? cur.slice(0, RIDGATE_FATES) : [])"},
+{"name":"G9: an old Accept is excused too","file":"src/orders.js","find":"      if (!(Date.parse(tie.at) - gate.acked(id) < RIDGATE_YOUNG_MS)) continue;\n","replace":"      void RIDGATE_YOUNG_MS;\n"},
+{"name":"G9: the age is read off nothing","file":"src/orders.js","find":"return Date.parse(String((o && o.queued && o.queued.ack) || \"\")); }","replace":"return Date.parse(\"2026-11-20T00:00:00.000Z\"); }"}
 ]

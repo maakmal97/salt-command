@@ -2693,7 +2693,8 @@ export async function tieOut(env, mirror, now = new Date(), opts = {}) {
      enumerable, so it is never kept at TIEOUT_KEY nor sent */
   const byId = new Map(r.orders.map((o) => [o && o.id, o]));
   Object.defineProperty(out, "gate", { value: { bound: bound && typeof bound === "object" ? bound.at : bound,
-    ack: (id, at) => (byId.has(id) ? ackFate(env, byId.get(id), at === undefined ? bound : at) : null) } });
+    ack: (id, at) => (byId.has(id) ? ackFate(env, byId.get(id), at === undefined ? bound : at) : null),
+    acked: (id) => { const o = byId.get(id); return Date.parse(String((o && o.queued && o.queued.ack) || "")); } } });
   return out;
 }
 /* 21 Nov 2026 (item 3A, Opus's M1 on Fable's plan): THE STAMP. A rid is written onto an order only from the row the follow resolves (its key's one row, of its
@@ -2765,9 +2766,11 @@ export async function tieOutKept(env, mirror, now = new Date()) {
  * the pass before could have stamped it. Judged at the earlier book, not this one: the pass after the compaction finds the order landed and still read by key
  * (it is that pass that stamps it), and judged by today's book it would begin the run again every trading day. The Accept is read as stampable reads it
  * (ackFate), only for the orders in both lists and at most RIDGATE_FATES of them (one D1 read by key each; the rest count as repeats). `landing` says how many
- * were left out. A rejected or pending Accept, one landed in the book before, a record with no `bound` (the mirror, or a record older than this) and a read
- * that fails are judged as before: a repeat. `count` and `last` are unchanged. */
-export const RIDGATE_KEY = "orders:ridgate", RIDGATE_DAYS = 7, RIDGATE_FRESH_MS = 6.5 * 3600000, RIDGATE_LAST = 500, RIDGATE_FATES = 20;
+ * were left out. Only a young Accept is left out: one tapped RIDGATE_YOUNG_MS ago or more (its id is the tap's moment, so no read) counts again, so a compaction
+ * that stops cannot excuse a week of unstamped orders while the run reads healthy (Fable's review). A rejected or pending Accept, one landed in the book the
+ * pass before read, and a read that fails count as repeats, as before. A record with no `bound` (a pass that read the D1 mirror, or a record older than the
+ * field) has the Accept read through this pass's own book instead, which still excuses one not landed today. `count` and `last` are unchanged. */
+export const RIDGATE_KEY = "orders:ridgate", RIDGATE_DAYS = 7, RIDGATE_FRESH_MS = 6.5 * 3600000, RIDGATE_LAST = 500, RIDGATE_FATES = 20, RIDGATE_YOUNG_MS = 36 * 3600000;
 async function keepRidGate(env, tie, cur, gate) {
   try {
     let prior = null;
@@ -2776,6 +2779,7 @@ async function keepRidGate(env, tie, cur, gate) {
     const then = prior && boundOk(prior.bound) ? prior.bound : undefined;
     let landing = 0;
     for (const id of gate ? again.slice(0, RIDGATE_FATES) : []) {
+      if (!(Date.parse(tie.at) - gate.acked(id) < RIDGATE_YOUNG_MS)) continue;
       const a = await gate.ack(id, then);
       if (a && a.status === "approved" && !a.landed) landing++;
     }

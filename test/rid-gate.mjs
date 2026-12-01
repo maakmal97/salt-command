@@ -11,6 +11,8 @@
  *       back it resets; a rejected or a pending Accept resets, and so does one that cannot be read; with no bound kept (the mirror) the Accept is read
  *       through this pass's book
  *   G8  the gate reads at most RIDGATE_FATES Accepts a pass, and only of orders in both lists; the rest count as repeats
+ *   G9  (Fable's review) an Accept tapped RIDGATE_YOUNG_MS or more before the pass is no longer excused, and is not read: a compaction that
+ *       stops cannot keep a week of unstamped orders from resetting the run
  * Every assertion is red under its own mutation (test/rid-gate.mutations.json). */
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
@@ -149,5 +151,10 @@ export async function run({ ok }) {
     const g2 = await pass(I, U("13"), g1.q.m, { orders: thirty(), rows: rows30, fate: UN, ack: AT2, bookAt: BB });
     ok(g1.rec.count === 30 && g2.rec.count === 30 && g2.rec.landing === O.RIDGATE_FATES && g2.rec.repeat === 30 - O.RIDGATE_FATES && g2.fates - g1.fates === O.RIDGATE_FATES,
       "G8: the gate reads at most " + O.RIDGATE_FATES + " Accepts a pass, only of orders in both lists, and the rest are repeats: " + J([g1.fates, g2.fates, g2.rec.landing, g2.rec.repeat]));
+    /* G9: order 1's Accept was tapped at 14:00Z on 18 Nov; these passes are 37 and 38 hours on, the compaction never having come */
+    const O9 = (h) => new Date("2026-11-20T" + h + ":00:30.000Z");
+    const o1 = await pass([1], O9("03"), null, { fate: UN, bookAt: "2026-11-20T02:00:00.000Z" }), o2 = await pass([1], O9("04"), o1.q.m, { fate: UN, bookAt: "2026-11-20T03:30:00.000Z" });
+    ok(O.RIDGATE_YOUNG_MS === 36 * 3600000 && o2.rec.repeat === 1 && o2.rec.landing === 0 && o2.rec.since === O9("04").toISOString() && o2.fates === o1.fates,
+      "G9: an Accept tapped a day and a half before and still not landed counts as a repeat, unread: " + J([o2.rec.repeat, o2.rec.landing, o1.fates, o2.fates]));
   } finally { console.log = quiet; }
 }
