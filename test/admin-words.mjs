@@ -408,7 +408,7 @@ export async function run({ ok, pageWork }) {
   const drawnWords = (root) => {
     const out = [], walk = root.ownerDocument.createTreeWalker(root, 4);
     /* 22 Oct 2026: a book's typed Product tag is the one place its name is drawn on Salt Admin (his answer on the Needs you canvas), so its words are read apart; 01 Dec 2026 (his canvas comment on purposeful design): so are the associates' group row and a Stock by book row's title, where the book is the row itself, beside its coin or plain in a heading */
-    while (walk.nextNode()) { const n = walk.currentNode, par = n.parentElement; if (par && !/^(SCRIPT|STYLE)$/.test(par.nodeName) && !par.closest("svg") && !par.closest("tbody[data-book] > tr.amb-table__group, li[data-book] .amb-row__title") && !(par.closest(".salt-producttag, .amb-chip[class*=\"amb-kind-\"]") && !par.closest(".salt-producttag, .amb-chip[class*=\"amb-kind-\"]").querySelector("svg:not(.amb-icon)")) && n.nodeValue.trim()) out.push([n.nodeValue.trim(), !!par.closest(".sr, .amb-vh")]); }   /* 16 Nov 2026, the move to Ambient (end pass): Ambient's visually hidden class stands for .sr */
+    while (walk.nextNode()) { const n = walk.currentNode, par = n.parentElement; if (par && !/^(SCRIPT|STYLE)$/.test(par.nodeName) && !par.closest("svg") && !par.closest("#clist tbody[data-book] > tr.amb-table__group, #nStock li[data-book] .amb-row__title") && !(par.closest(".salt-producttag, .amb-chip[class*=\"amb-kind-\"]") && !par.closest(".salt-producttag, .amb-chip[class*=\"amb-kind-\"]").querySelector("svg:not(.amb-icon)")) && n.nodeValue.trim()) out.push([n.nodeValue.trim(), !!par.closest(".sr, .amb-vh")]); }   /* 16 Nov 2026, the move to Ambient (end pass): Ambient's visually hidden class stands for .sr */
     root.querySelectorAll("[aria-label],[title],[placeholder],[alt]").forEach((e) => ["aria-label", "title", "placeholder", "alt"].forEach((a) => { if (e.getAttribute(a)) out.push([e.getAttribute(a), a === "aria-label"]); }));
     return out;
   };
@@ -418,6 +418,9 @@ export async function run({ ok, pageWork }) {
   const all = await richOwnerPage({ pageWork, slip: true, probe: true, review: deskSpeaks, assocAnswer: (j) => ({ ...j, products: Object.keys(BOOKS_OF).map((k) => ({ product: k, name: BOOKS_OF[k].name, rows: [] })) }) });
   try {
     await drawEverything(all);
+    /* 01 Dec 2026: a legend about a book ends in its chip (25 Oct 2026), but no tile group is given a book now (every caller of makerTilesIn passes a label of two), so nothing drawn above reached the
+       legend's line and its two mutations were never noticed; the page's own builder draws one group, and it is read with the rest */
+    all.d.body.appendChild(all.w.__owner("makerTiles(['Sizes','probe.sizes','probe','salt'],[{value:'a',label:'One'},{value:'b',label:'Two'},{value:'c',label:'Three'},{value:'d',label:'Four'}])"));
     const seenWords = drawnWords(all.d.body);
     /* 2 Nov 2026 (Orders on the canvas): an order's row reads its books out in its aria-label, the words its typed tags draw */
     /* 16 Nov 2026, the move to Ambient (end pass): an order's row is Ambient's row, its aria-label on the row or its button */
