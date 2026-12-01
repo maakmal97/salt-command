@@ -87,7 +87,13 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    passed it on that tree**: a ci.yml run whose `verify` and three `tests` parts each passed, on a
    commit with that tree holding every parent of it (`tools/suite-proved.mjs`, chain's last step), so
    a merge level with master stands it down and a fold, a merge master moved under, or any doubt runs
-   it; the run's summary names the CI run that proved it. **The statements
+   it; the run's summary names the CI run that proved it. **Since 01 Dec 2026 the suite starts beside chain
+   where chain makes no commit** (a push, or a dispatch asking for no `stage_only`, `probe_key` or `export`, since
+   only a day's export commits): job `tip` reads master's tip and asks `tools/suite-proved.mjs` of it, and job
+   `suite-early` tests that sha in three parts while chain deploys; job `suite` then runs only on a sha
+   `suite-early` did not test (master moved, or tip failed or stood down), so each tree is tested once. **The
+   deploy never waits for the suite** (v522 stands): the run's verdict and the phone's notice
+   (`suite-notice`) wait for both, and speak for the job that tested the sha chain proved. **The statements
    publish runs on every run but the `probe_key` dispatch**: the rule names what is excluded,
    never a list of triggers. A run that did not deploy passes `--no-retire`. **A publish follows a
    change, not the clock** (his choice of 10 Oct 2026): a version moves `public/rev.json`, and that push
@@ -284,9 +290,11 @@ worktrees sit in `.worktrees\`, Claude's in `.claude\worktrees\`.
 - **Run independent steps in parallel**: the suite in the background; master mutations at once on
   `SALT_MASTER` copies; tool-file mutations one at a time.
 - **Which check a push needs** (his word of 01 Dec 2026). Read `git diff --name-only --no-renames origin/master...HEAD` and
-  `git status --porcelain`; the highest kind any path asks wins; an unlisted path or any doubt is Full. For Notes and
-  Display-only, CI's suite on that push is the full check, read after; a push of README.md alone starts no CI run,
-  so its sections are its whole check.
+  `git status --porcelain`; the highest kind any path asks wins; an unlisted path or any doubt is Full. For
+  Display-only, CI's suite on that push is the full check, read after. For Notes, CI no longer runs the suite
+  (01 Dec 2026): job `notes` runs the Notes sections on one runner and job `tests` stands down, so a Notes push proves
+  no tree as a whole, and a later push or a dispatch asking for no stage, probe or export tests it beside chain; a push
+  of README.md alone starts no CI run, so its sections are its whole check.
   - **Notes** (only `CLAUDE.md`, `MEMORY.md`, `README.md`, `docs/*.md`): `node tools/section.mjs` once each for
     "v672: the word he banned", "Phase 7b: the pay sheet asks the bank first" and "6 Nov 2026: the Counter fetches the
     code" (the banned word and the two leak scans, which only the laptop runs in full; about 45 s). `docs/STATEMENTS.md`
