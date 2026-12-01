@@ -1,13 +1,14 @@
-/* test/admin-ledger.mjs: SALT ADMIN'S MINI LEDGER (16 Oct 2026). Orders > Ledger draws three tables in one order, Open orders, Pending orders and the
- * latest twenty, from what GET /all/maker/ledger answers, and shows no other part of Orders while it does. The page draws and never decides: the fixture
+/* test/admin-ledger.mjs: SALT ADMIN'S MINI LEDGER (16 Oct 2026). Orders > Ledger draws three parts in one order, Open orders, Pending orders and the
+ * latest twenty, from what GET /all/maker/ledger answers, and shows no other part of Orders while it does. Since 01 Dec 2026 the three parts are ONE table, a tbody
+ * a part opened by its group row (test/admin-ledger-one-table.mjs holds the rules of that table). The page draws and never decides: the fixture
  * hands it the lists and it must show every row as it came, a book as its mark, a customer as its code. What is proved here, each check red under its own
  * mutation (test/admin-ledger.mutations.json):
- *   1  the three tables, their headings with the count, in that order, and only the ledger showing of Orders
- *   2  the nine columns of each, in order
+ *   1  the three parts, their group rows with the count, in that order, and only the ledger showing of Orders
+ *   2  the nine columns, in order
  *   3  a row's cells: its id, date, code, mark, units, total, owed, handed over of ordered and stage
  *   4  no product word and no name is drawn; the figures that are goods out are said beside what is owed
- *   5  a table with nothing in it says so; a refusal is said and draws no table
- *   6  every table scrolls inside its own box, and its rules use the system's tokens, never a literal */
+ *   5  a part with nothing in it says so; a refusal is said and draws no table
+ *   6  the parts are tbodies of Ambient's stacking table, each named by its group row, in no scrolling box, and the rules use the system's tokens, never a literal */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
 const COLS = ["Order", "Date", "Customer", "Book", "Units", "Total", "Owed", "Handed over", "Stage"];
@@ -31,11 +32,11 @@ export async function run({ ok, pageWork }) {
   try {
     const { d } = p;
     /* 1 */
-    const heads = [...d.querySelectorAll('#oLedger h2[id$="-h"]')].map((h) => h.textContent);
-    /* 16 Nov 2026, the move to Ambient (place G): the three tables are Ambient's, each in a region of its own */
-    const order = [...d.querySelectorAll('#oLedger [id^="led-"][role="region"]')].map((x) => x.id);
+    const heads = [...d.querySelectorAll('#oLedger th[id$="-h"]')].map((h) => h.textContent);
+    /* 01 Dec 2026: the three parts are tbodies of one Ambient table, each opened by its group row */
+    const order = [...d.querySelectorAll('#oLedger tbody[id^="led-"]')].map((x) => x.id);
     ok(JSON.stringify(heads) === JSON.stringify(["Open orders · 2", "Pending orders · 1", "Latest 20 orders · 3"]) && order.join() === "led-open,led-pending,led-recent",
-      "the ledger is three tables in the order Open orders, Pending orders, the latest twenty, each headed with its count: " + JSON.stringify([heads, order]));
+      "the ledger is three parts in the order Open orders, Pending orders, the latest twenty, each opened by a group row with its count: " + JSON.stringify([heads, order]));
     const rest = ["makerOrderList", "makerReview", "makerClaims", "makerPools"].filter((id) => shown(d.getElementById(id)));
     ok(shown(d.getElementById("oLedger")) && rest.length === 0, "the ledger shows and no other part of Orders does: " + JSON.stringify(rest));
     byAct(d, "part.orders.group").click(); await p.work.quiet();
@@ -45,7 +46,7 @@ export async function run({ ok, pageWork }) {
     ok(/^The folded book: 9 orders\./.test(d.getElementById("ledgerStatus").textContent) && !shown(d.getElementById("makerOrderList")), "its line says how many orders are on the book: " + d.getElementById("ledgerStatus").textContent);
     /* 2 */
     const heading = [...d.querySelectorAll("#oLedger table")].map((t) => [...t.querySelectorAll("thead th")].map((th) => th.textContent).join());
-    ok(heading.length === 3 && heading.every((h) => h === COLS.join()), "each table has the nine columns in order: " + JSON.stringify(heading));
+    ok(heading.length === 1 && heading[0] === COLS.join(), "the one table has the nine columns in order: " + JSON.stringify(heading));
     /* 3 */
     const first = d.querySelector('#led-open tr[data-rid="s9"]'), sec = d.querySelector('#led-open tr[data-rid="s7"]'), undated = d.querySelector('#led-pending tr[data-rid="s10"]');
     const c = first ? [...first.children] : [];
@@ -64,23 +65,23 @@ export async function run({ ok, pageWork }) {
     ok(!/\b(salt|oil|candy|rice)\b/i.test(text) && /CA1-BBB/.test(text), "no book is named on it, and a customer is its code: " + text.slice(0, 120));
     /* 6 */
     const wraps = ["led-open", "led-pending", "led-recent"].map((id) => d.getElementById(id));
-    ok(wraps.length === 3 && wraps.every((x) => x.getAttribute("role") === "region" && x.getAttribute("aria-labelledby") === x.id + "-h" && !x.hasAttribute("tabindex") && x.querySelector("table.amb-table.amb-table--stack")),
-      "each table is Ambient's stacking table in a region a reader can name, in no scrolling box");
+    ok(wraps.length === 3 && wraps.every((x) => !!x && x.tagName === "TBODY" && !x.hasAttribute("tabindex") && !!x.closest("table.amb-table.amb-table--stack") && !!x.querySelector('th[scope="rowgroup"]#' + x.id + "-h")),
+      "each part is a tbody of Ambient's stacking table, named by its group row's header, in no scrolling box");
     const css = [...d.querySelectorAll("style")].map((s) => s.textContent).join("\n").split("\n").filter((l) => /ledgrp|ledtable|#oLedger/.test(l));
     ok(css.length >= 3 && css.every((l) => !/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(l)), "the ledger's rules are written in the system's tokens, never a colour: " + css.length + " rules");
     /* 7 (4 Nov 2026, his word: the three tables aligned): one column layout, the same nine columns at the same widths in each, fixed */
     const tables = [...d.querySelectorAll("#oLedger table")], all = [...d.querySelectorAll("style")].map((s) => s.textContent).join("\n");
-    ok(tables.length === 3 && tables.every((t) => !t.querySelector("colgroup") && [...t.querySelectorAll("tbody tr")].every((tr) => [...tr.children].every((td, i) => td.getAttribute("data-label") === COLS[i])))
+    ok(tables.length === 1 && tables.every((t) => !t.querySelector("colgroup") && [...t.querySelectorAll("tbody tr[data-rid]")].every((tr) => tr.children[0].matches('th[scope="row"]') && [...tr.children].slice(1).every((td, i) => td.getAttribute("data-label") === COLS[i + 1])))
       && !/overflow-x:\s*auto[^}]*\}/.test(all.split("\n").filter((l) => /ledgrp|ledtable/.test(l)).join("")),
-      "7 the three tables stack under 720px by their cells' labels, each cell carrying its column's heading, and none scrolls sideways");
+      "7 the one table stacks under 720px by its cells' labels, each cell but the reference (the row's heading) carrying its column's heading, and none scrolls sideways");
   } finally { p.w.close(); }
 
   /* 5 */
   const e = await open({ extra: answer({ open: [], pending: [], recent: [] }) });
   try {
-    const none = [...e.d.querySelectorAll("#oLedger .rnone")].map((x) => x.textContent), heads = [...e.d.querySelectorAll('#oLedger h2[id$="-h"]')].map((h) => h.textContent);
-    ok(JSON.stringify(none) === JSON.stringify(["No open orders.", "No pending orders.", "No orders on the book."]) && e.d.querySelectorAll("#oLedger table").length === 0
-      && heads.every((h) => /· 0$/.test(h)), "a table with nothing in it says so and draws no empty head: " + JSON.stringify([none, heads]));
+    const none = [...e.d.querySelectorAll("#oLedger .rnone")].map((x) => x.textContent), heads = [...e.d.querySelectorAll('#oLedger th[id$="-h"]')].map((h) => h.textContent);
+    ok(JSON.stringify(none) === JSON.stringify(["No open orders.", "No pending orders.", "No orders on the book."]) && e.d.querySelectorAll("#oLedger table").length === 1 && e.d.querySelectorAll("#oLedger tr[data-rid]").length === 0
+      && heads.every((h) => /· 0$/.test(h)), "a part with nothing in it says so in a line of its own under its group row, in the same one table: " + JSON.stringify([none, heads]));
   } finally { e.w.close(); }
   const f = await open({ failRoutes: ["/all/maker/ledger"] });
   try {

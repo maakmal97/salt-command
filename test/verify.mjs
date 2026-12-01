@@ -50618,6 +50618,11 @@ await (async () => {
   await (await import("./admin-ledger.mjs")).run({ ok, pageWork });
 })();
 
+section("Salt Admin's Ledger check as one table: Open orders, Pending orders and the latest twenty share one head, a tbody a part opened by its group row (01 Dec 2026)");
+await (async () => {
+  await (await import("./admin-ledger-one-table.mjs")).run({ ok, pageWork });
+})();
+
 /* 15 Nov 2026, the move to Ambient: Salt Admin's Night and Tide retired with his answer of 14 Nov 2026; the section holds the rule that replaced them */
 section("15 Nov 2026, the move to Ambient: Salt Admin asks for no look, light and dark following the device");
 await (async () => {

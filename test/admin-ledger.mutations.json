@@ -85,9 +85,9 @@
  },
  {
   "name": "Pending stands before Open",
-  "file": "stmt/page.js",
-  "find": "[[\"open\", \"Open orders\"], [\"pending\", \"Pending orders\"], [\"recent\", \"Latest 20 orders\"]]",
-  "replace": "[[\"pending\", \"Pending orders\"], [\"open\", \"Open orders\"], [\"recent\", \"Latest 20 orders\"]]"
+  "file": "stmt/owner.js",
+  "find": "var LEDGER_TABLES=[['open','Open orders','No open orders.'],['pending','Pending orders','No pending orders.'],['recent','Latest 20 orders','No orders on the book.']];",
+  "replace": "var LEDGER_TABLES=[['pending','Pending orders','No pending orders.'],['open','Open orders','No open orders.'],['recent','Latest 20 orders','No orders on the book.']];"
  },
  {
   "name": "the ledger shows with every part of Orders",
@@ -96,10 +96,10 @@
   "replace": "data-in=\"orders\""
  },
  {
-  "name": "a table's region loses its name",
-  "file": "stmt/page.js",
-  "find": "role=\"region\" aria-labelledby=\"led-' + k + '-h\"",
-  "replace": "role=\"region\""
+  "name": "a part's group row loses its scope",
+  "file": "stmt/owner.js",
+  "find": "gh.setAttribute('scope','rowgroup'); gh.colSpan=LEDGER_COLS.length;",
+  "replace": "gh.colSpan=LEDGER_COLS.length;"
  },
  {
   "name": "a figure in the ledger is a literal colour",
@@ -144,10 +144,10 @@
   "replace": "if(true) owed.appendChild"
  },
  {
-  "name": "an empty table says nothing",
+  "name": "an empty part says nothing",
   "file": "stmt/owner.js",
-  "find": "if(!rows.length){ root.appendChild(el('p','amb-empty rnone',t[2])); return; }",
-  "replace": "if(!rows.length){ return; }"
+  "find": "if(!rows.length){ var nr=el('tr','amb-table__none rnone'), nd=el('td',null,t[2]); nd.colSpan=LEDGER_COLS.length; nr.appendChild(nd); body.appendChild(nr); }",
+  "replace": "if(!rows.length){ }"
  },
  {
   "name": "a failed read is not said",
@@ -170,13 +170,13 @@
  {
   "name": "the table does not stack (16 Nov 2026)",
   "file": "stmt/owner.js",
-  "find": "var table=el('table','amb-table amb-table--stack ledtable')",
-  "replace": "var table=el('table','amb-table ledtable')"
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief ledtable')",
+  "replace": "var table=el('table','amb-table amb-table--brief ledtable')"
  },
  {
   "name": "a table scrolls sideways (16 Nov 2026)",
   "file": "stmt/statement-css.js",
-  "find": ".ledtable .amb-pill { white-space: nowrap; }",
-  "replace": ".ledtable .amb-pill { white-space: nowrap; } .ledgrp .ledtable { overflow-x: auto; }"
+  "find": ".ledtable td > .amb-chip { justify-self: start; }",
+  "replace": ".ledtable td > .amb-chip { justify-self: start; } .ledgrp .ledtable { overflow-x: auto; }"
  }
 ]

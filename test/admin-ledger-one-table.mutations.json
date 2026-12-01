@@ -1,0 +1,116 @@
+[
+ {
+  "name": "the table is drawn twice",
+  "file": "stmt/owner.js",
+  "find": "room.appendChild(table); root.appendChild(room);",
+  "replace": "room.appendChild(table); room.appendChild(table.cloneNode(true)); root.appendChild(room);"
+ },
+ {
+  "name": "a tenth head",
+  "file": "stmt/owner.js",
+  "find": "['Handed over','n'],['Stage','']];",
+  "replace": "['Handed over','n'],['Stage',''],['Extra','']];"
+ },
+ {
+  "name": "the table stands in no late room",
+  "file": "stmt/owner.js",
+  "find": "var room=el('div','amb-room amb-room--late');",
+  "replace": "var room=el('div');"
+ },
+ {
+  "name": "the lines are not brief",
+  "file": "stmt/owner.js",
+  "find": "var table=el('table','amb-table amb-table--stack amb-table--brief ledtable')",
+  "replace": "var table=el('table','amb-table amb-table--stack ledtable')"
+ },
+ {
+  "name": "a part has no group row",
+  "file": "stmt/owner.js",
+  "find": "gh.colSpan=LEDGER_COLS.length; g.appendChild(gh); body.appendChild(g);",
+  "replace": "gh.colSpan=LEDGER_COLS.length; g.appendChild(gh);"
+ },
+ {
+  "name": "the group row is one cell wide",
+  "file": "stmt/owner.js",
+  "find": "gh.colSpan=LEDGER_COLS.length; g.appendChild(gh);",
+  "replace": "g.appendChild(gh);"
+ },
+ {
+  "name": "the parts come in reverse",
+  "file": "stmt/owner.js",
+  "find": "LEDGER_TABLES.forEach(function(t){",
+  "replace": "LEDGER_TABLES.slice().reverse().forEach(function(t){"
+ },
+ {
+  "name": "a part has no id",
+  "file": "stmt/owner.js",
+  "find": "body.id='led-'+t[0]; gh.id=",
+  "replace": "gh.id="
+ },
+ {
+  "name": "a group row's header has no id",
+  "file": "stmt/owner.js",
+  "find": "gh.id='led-'+t[0]+'-h'; ",
+  "replace": ""
+ },
+ {
+  "name": "an empty part draws no line",
+  "file": "stmt/owner.js",
+  "find": "if(!rows.length){ var nr=el('tr','amb-table__none rnone')",
+  "replace": "if(false){ var nr=el('tr','amb-table__none rnone')"
+ },
+ {
+  "name": "an empty part's line is one cell wide",
+  "file": "stmt/owner.js",
+  "find": "nd.colSpan=LEDGER_COLS.length; nr.appendChild(nd);",
+  "replace": "nr.appendChild(nd);"
+ },
+ {
+  "name": "the reference is a pill again",
+  "file": "stmt/owner.js",
+  "find": "open=actOn(el('button','amb-ref lopen',r.rid),'ledger.open',r.rid)",
+  "replace": "open=actOn(el('button','amb-pill amb-pill--sm amb-pill--quiet lopen',r.rid),'ledger.open',r.rid)"
+ },
+ {
+  "name": "the reference is not the row's heading",
+  "file": "stmt/owner.js",
+  "find": "ref.setAttribute('scope','row');",
+  "replace": ""
+ },
+ {
+  "name": "the date is a labelled cell",
+  "file": "stmt/owner.js",
+  "find": "var LEDGER_BARE={1:1,2:1,3:1,8:1};",
+  "replace": "var LEDGER_BARE={2:1,3:1,8:1};"
+ },
+ {
+  "name": "the stage is a labelled cell",
+  "file": "stmt/owner.js",
+  "find": "var LEDGER_BARE={1:1,2:1,3:1,8:1};",
+  "replace": "var LEDGER_BARE={1:1,2:1,3:1};"
+ },
+ {
+  "name": "owed is not the one figure",
+  "file": "stmt/owner.js",
+  "find": "+(i===6?' amb-table__lead':'')",
+  "replace": "+''"
+ },
+ {
+  "name": "units are not left out of a brief line",
+  "file": "stmt/owner.js",
+  "find": "+(i===4?' amb-table__spare':'')",
+  "replace": "+''"
+ },
+ {
+  "name": "units stand left",
+  "file": "stmt/owner.js",
+  "find": "['Units','n'],['Total','n'],['Owed','n']",
+  "replace": "['Units',''],['Total','n'],['Owed','n']"
+ },
+ {
+  "name": "handed over stands left",
+  "file": "stmt/owner.js",
+  "find": "['Handed over','n']",
+  "replace": "['Handed over','']"
+ }
+]
