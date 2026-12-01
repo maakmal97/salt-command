@@ -12,6 +12,7 @@
  *   7  the bar is the days of cover on a scale of 28, empty with nothing free, full from four weeks, never past its end, hidden from a reader
  *   8  no chip, no pill, no Free and no Agreed: the tone and the figures say it once
  *   9  a book with no light says why alone, in no toned word, and carries no light
+ *  10  a book with something free and no cover left (cover rounds to 0 d) says it lasts 0 d and never that it is promised
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
@@ -45,11 +46,13 @@ export async function run({ ok, pageWork }) {
     candy: book(6, 6, 0, 2, 0, "yellow"), rice: book(30, 30, 0, null, 0, "green") }, by: { oil: "2026-12-05", salt: "2026-12-08", candy: "2026-12-08" } };
   /* a book with no light, fifty days of cover and a lot with no day; a green book with a lot due and one with none on the way */
   const second = { ok: true, today: "2026-12-01", books: { gas: book(8, 8, 0, 50, 3, null), oil: book(9, 9, 0, null, 0, "green"), rice: book(4, 4, 0, null, 0, "green") }, by: { oil: "2026-12-09" } };
-  const A = await page(pageWork, [first, second]);
+  /* salt with two free and three agreed, whose cover rounds to nought: something is free, so it lasts 0 d, whatever is agreed */
+  const third = { ok: true, today: "2026-12-01", books: { salt: book(2, 2, 3, 0, 0, "amber") }, by: {} };
+  const A = await page(pageWork, [first, second, third]);
   try {
     const r = A.read(), ul = r.s && r.s.querySelector(".amb-room > ul.amb-list.amb-list--ruled");
     /* 1 */
-    ok(!!r.s && !r.s.hidden && !!ul && r.s.querySelector("h2.amb-section").firstChild.textContent === "Stock by book" && t(r.s.querySelector("h2 .amb-section__note")) === "Units · 01 Dec"
+    ok(!!r.s && !r.s.hidden && !!ul && r.s.querySelector("h2.amb-section").firstChild.textContent === "Stock by book" && t(r.s.querySelector("h2 .amb-section__note")) === "Units · as at 01 Dec"
       && ul.getAttribute("aria-label") === "Stock by book, worst first" && r.rows.length === 5 && [...ul.children].every((li) => li.matches("li.amb-row.amb-row--meter[data-book]")) && !r.s.querySelector("table"),
     "Stock by book is a ruled list in a room, a meter row a book, under the head Units and the day, and no table: " + J(r.rows.map((x) => x.book)));
     /* 2 */
@@ -84,5 +87,10 @@ export async function run({ ok, pageWork }) {
     ok(J(r2.rows.map((x) => [x.lot, x.lotSaid])) === J([["next lot +3", "next lot"], ["Lot due 09 Dec", null], [null, null]]),
       "a lot with no day is its units alone, a green book with a lot due says its day, and a green one with none on the way says nothing: " + J(r2.rows.map((x) => x.lot)));
     ok(gas.value === 28 && gas.max === 28, "a bar never runs past its end: fifty days of cover fill it as four weeks do: " + J([gas.value, gas.max]));
+    /* 10 */
+    await A.tick();
+    const r3 = A.read(), lean = r3.rows[0];
+    ok(r3.rows.length === 1 && lean.book === "salt" && lean.word === "Low on stock" && lean.why === "lasts 0 d" && !/promised/.test(lean.sub) && lean.value === 0,
+      "a book with something free and cover rounded to nought says it lasts 0 d, never that it is promised, whatever is agreed: " + J(lean));
   } finally { A.p.w.close(); }
 }

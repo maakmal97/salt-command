@@ -26,7 +26,7 @@
  {
   "name": "the book is its lower-case id",
   "file": "stmt/owner.js",
-  "find": "el('span','amb-row__title',r.p.charAt(0).toUpperCase()+r.p.slice(1))",
+  "find": "el('span','amb-row__title',nBookName(r.p))",
   "replace": "el('span','amb-row__title',r.p)"
  },
  {

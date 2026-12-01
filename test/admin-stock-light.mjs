@@ -37,7 +37,7 @@ export async function run({ ok, pageWork }) {
     const r = A.read();
     const before = r.s && r.s.previousElementSibling;
     /* 16 Nov 2026, the move to Ambient (0.7.8, nested places): Stock by book closes the queue pane, under the cards, since only hidden places may follow a split */
-    ok(!!r.s && !r.s.hidden && !!before && before.id === "nlist" && !!r.s.closest(".nsplit") && r.s.querySelector("h2.amb-section").firstChild.textContent === "Stock by book" && t(r.s.querySelector("h2 .amb-section__note")) === "Units · 22 Oct"
+    ok(!!r.s && !r.s.hidden && !!before && before.id === "nlist" && !!r.s.closest(".nsplit") && r.s.querySelector("h2.amb-section").firstChild.textContent === "Stock by book" && t(r.s.querySelector("h2 .amb-section__note")) === "Units · as at 22 Oct"
       && J(r.rows.map((x) => x.book)) === J(["candy", "salt", "rice", "oil", "gas"]) && J(r.rows.map((x) => x.tag)) === J(["Candy", "Salt", "Rice", "Oil", "Gas"])
       && r.rows.map((x) => x.word).join("|") === "Out of stock|Selling fast|Available|Available|"
       && J(r.rows.map((x) => x.tone)) === J(["amb-neg", "", "amb-pos", "amb-pos", ""]) && !r.s.querySelector("svg.psym"),

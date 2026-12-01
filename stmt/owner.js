@@ -8676,9 +8676,9 @@ export const OWNER_JS = `
     var STOCK_SCALE=28;
     var rows=ids.map(function(p){
       var b=books[p], shelf=+b.shelf||0, commit=+b.commit||0, free=+b.free||0, transit=+b.transit||0, by=glanceStock.by&&glanceStock.by[p], light=b.light in STOCK_RANK?b.light:'';
-      var days=free<=0.009?0:b.coverDays==null?null:+b.coverDays;
+      var none=free<=0.009, days=none?0:b.coverDays==null?null:+b.coverDays;
       return {p:p, light:light, shelf:stockFig(shelf),
-        why:days===0?(commit>0.009?stockFig(commit)+' promised':''):days==null?'lasts 4 wk+':'lasts '+days+' d',
+        why:none?(commit>0.009?stockFig(commit)+' promised':''):days==null?'lasts 4 wk+':'lasts '+days+' d',
         days:days==null?STOCK_SCALE:Math.min(STOCK_SCALE,days),
         lot:transit>0.009?'+'+stockFig(transit)+(by?' due '+glanceDay(by):''):by?'Lot due '+glanceDay(by):light==='green'?'':'None on order'};
     });
@@ -8691,7 +8691,7 @@ export const OWNER_JS = `
        cover and the next lot. */
     var h=el('h2','amb-section','Stock by book'); h.setAttribute('data-head','');
     if(glanceStock.today) h.title='As measured on '+glanceDay(glanceStock.today);
-    h.appendChild(el('span','amb-section__note','Units'+(glanceStock.today?' \u00b7 '+glanceDay(glanceStock.today):'')));   /* 01 Dec 2026: the title says As measured on */
+    h.appendChild(el('span','amb-section__note','Units'+(glanceStock.today?' \u00b7 as at '+glanceDay(glanceStock.today):'')));   /* 01 Dec 2026: the title says As measured on; the associates' note says As at */
     s.appendChild(h);
     /* a status list, worst first: Ambient's meter rows, the Counter's Availability row (the book's coin, its name, the light in words); one device a
        meaning, the hue the coin's alone, the tone the word's alone, the bar untoned */
@@ -8701,7 +8701,7 @@ export const OWNER_JS = `
       var li=el('li','amb-row amb-row--meter'), tx=el('span','amb-row__text'), sub=el('span','amb-row__sub'), tr=el('span','amb-row__trail amb-row__trail--stack'), m=el('progress','amb-meter amb-meter--goods');
       li.setAttribute('data-book',r.p); if(r.light) li.setAttribute('data-light',r.light);
       li.appendChild(markThumb(r.p));
-      tx.appendChild(el('span','amb-row__title',r.p.charAt(0).toUpperCase()+r.p.slice(1)));
+      tx.appendChild(el('span','amb-row__title',nBookName(r.p)));
       if(r.light){ sub.appendChild(el('strong',STOCK_TONE[r.light]?'amb-'+STOCK_TONE[r.light]:null,STOCK_WORD[r.light])); if(r.why) sub.appendChild(document.createTextNode(' · '+r.why)); }
       else sub.textContent=r.why;
       tx.appendChild(sub); li.appendChild(tx);

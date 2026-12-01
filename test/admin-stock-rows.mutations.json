@@ -14,7 +14,7 @@
  {
   "name": "the head note drops the day",
   "file": "stmt/owner.js",
-  "find": "'Units'+(glanceStock.today?' \\u00b7 '+glanceDay(glanceStock.today):'')",
+  "find": "'Units'+(glanceStock.today?' \\u00b7 as at '+glanceDay(glanceStock.today):'')",
   "replace": "'Units'"
  },
  {
@@ -50,8 +50,8 @@
  {
   "name": "promised whatever is free",
   "file": "stmt/owner.js",
-  "find": "why:days===0?(commit>0.009?stockFig(commit)+' promised':''):days==null?'lasts 4 wk+':'lasts '+days+' d',",
-  "replace": "why:commit>0.009?stockFig(commit)+' promised':days===0?'':days==null?'lasts 4 wk+':'lasts '+days+' d',"
+  "find": "why:none?(commit>0.009?stockFig(commit)+' promised':''):days==null?'lasts 4 wk+':'lasts '+days+' d',",
+  "replace": "why:commit>0.009?stockFig(commit)+' promised':none?'':days==null?'lasts 4 wk+':'lasts '+days+' d',"
  },
  {
   "name": "promised with nothing agreed",
@@ -134,8 +134,8 @@
  {
   "name": "an empty shelf has cover",
   "file": "stmt/owner.js",
-  "find": "var days=free<=0.009?0:b.coverDays==null?null:+b.coverDays;",
-  "replace": "var days=b.coverDays==null?null:+b.coverDays;"
+  "find": "var none=free<=0.009, days=none?0:b.coverDays==null?null:+b.coverDays;",
+  "replace": "var none=free<=0.009, days=b.coverDays==null?null:+b.coverDays;"
  },
  {
   "name": "the bar is read out",
@@ -160,5 +160,11 @@
   "file": "stmt/owner.js",
   "find": "tx.appendChild(sub); li.appendChild(tx);",
   "replace": "sub.appendChild(document.createTextNode(' · Free')); tx.appendChild(sub); li.appendChild(tx);"
+ },
+ {
+  "name": "promised whenever cover rounds to nought (the old condition)",
+  "file": "stmt/owner.js",
+  "find": "why:none?(commit>0.009?stockFig(commit)+' promised':'')",
+  "replace": "why:days===0?(commit>0.009?stockFig(commit)+' promised':'')"
  }
 ]
