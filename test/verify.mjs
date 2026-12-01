@@ -50850,6 +50850,11 @@ await (async () => {
   await (await import("./pins.mjs")).run({ ok });
 })();
 
+section("01 Dec 2026: the landing tools, tools/patch.mjs, tools/bump.mjs and tools/land.mjs: each needle once or nothing written, the number read off origin, and no push");
+await (async () => {
+  await (await import("./landing-tools.mjs")).run({ ok });
+})();
+
 /* 15 Nov 2026, the move to Ambient: Salt Admin's Night and Tide retired with his answer of 14 Nov 2026; the section holds the rule that replaced them */
 section("15 Nov 2026, the move to Ambient: Salt Admin asks for no look, light and dark following the device");
 await (async () => {

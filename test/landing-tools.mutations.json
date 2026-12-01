@@ -1,0 +1,68 @@
+[
+ {
+  "name": "patch writes nothing",
+  "file": "tools/patch.mjs",
+  "find": "if (!ref) for (const [f, s] of files) writeFileSync(join(repo, f), s);",
+  "replace": "if (!ref) for (const [f, s] of []) writeFileSync(join(repo, f), s);"
+ },
+ {
+  "name": "a doubled needle accepted",
+  "file": "tools/patch.mjs",
+  "find": "if (n !== 1) throw new Error(\"patch: \" + file + \": found \"",
+  "replace": "if (n < 1) throw new Error(\"patch: \" + file + \": found \""
+ },
+ {
+  "name": "--ref reads the working files",
+  "file": "tools/patch.mjs",
+  "find": "applyPairs(pairs, ref ? (f) => git(repo, [\"show\", ref + \":\" + f]) :",
+  "replace": "applyPairs(pairs, false ? (f) => git(repo, [\"show\", ref + \":\" + f]) :"
+ },
+ {
+  "name": "--make never widens",
+  "file": "tools/patch.mjs",
+  "find": "for (const u of [3, 10, 30, 100, 300, 1000]) {",
+  "replace": "for (const u of [3]) {"
+ },
+ {
+  "name": "the number not read from origin",
+  "file": "tools/bump.mjs",
+  "find": "const ov = versionOf(origin), lv = versionOf(src);",
+  "replace": "const ov = versionOf(src), lv = versionOf(src);"
+ },
+ {
+  "name": "a second bump under a recorded number",
+  "file": "tools/bump.mjs",
+  "find": "if (have.has(v)) throw",
+  "replace": "if (false) throw"
+ },
+ {
+  "name": "an em dash let through",
+  "file": "tools/bump.mjs",
+  "find": "if (/\\u2014/.test(t + n.join(\"\"))) throw",
+  "replace": "if (/\\u2015/.test(t + n.join(\"\"))) throw"
+ },
+ {
+  "name": "land goes on when origin moved",
+  "file": "tools/land.mjs",
+  "find": "try { git(\"merge-base\", \"--is-ancestor\", osha, \"HEAD\"); }",
+  "replace": "try { git(\"merge-base\", \"--is-ancestor\", osha, osha); }"
+ },
+ {
+  "name": "land goes on over an unstaged file",
+  "file": "tools/land.mjs",
+  "find": "if (unstaged.length) throw",
+  "replace": "if (false) throw"
+ },
+ {
+  "name": "the subject without its version",
+  "file": "tools/land.mjs",
+  "find": "git(\"commit\", \"-q\", \"-m\", v + \": \" + notes.s.trim(),",
+  "replace": "git(\"commit\", \"-q\", \"-m\", notes.s.trim(),"
+ },
+ {
+  "name": "a push call present",
+  "file": "tools/land.mjs",
+  "find": "log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");",
+  "replace": "git(\"push\", \"origin\", sha + \":master\"); log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");"
+ }
+]
