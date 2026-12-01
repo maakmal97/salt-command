@@ -59,3 +59,58 @@ unaffected.
 ## The Book's own export (S5a, 28 Oct 2026)
 
 The same job, the same bucket, the same public key and private half. After the D1 dump the Worker asks the Book for its export (the base, the whole event log of tapped entries, the revision, the last 30 loads) and files it sealed as `bookexport/<date>.json` (the newest 30 nights stay), `app: "salt-book-export"`. Open it with `node tools/backup-open.mjs <file>`; `--out` writes the plaintext. Its night is KV `bookexport:last`, and the morning digest says when it did not run. It carries codes and ledger rows, never a name. It is a copy for a rebuild after S5, not a restore script: restoring the Book from it is a load of its base and a replay of its open entries, written when S5f is.
+
+## The Counter's orders, hourly (M1, 02 Dec 2026)
+
+Built 02 Dec 2026; it runs from the version that carries it. `src/backup.js` (`runOrderExport`, `orderExportAlarm`), the dump in
+`stmt/orderbook.js` (`dumpAnswer`), the relay in `stmt/worker.js`, `tools/backup-open.mjs`; tests `orderbook-dump.mjs` and `backup*.mjs`.
+
+### What it does
+
+The Counter's order book (a Durable Object with its own SQLite) had no copy of ours. At minute 20 of every hour (cron `20 * * * *`,
+which runs nothing else) the Desk Worker asks the Counter for the book's dump over its service binding with the desk key. The book
+answers every table its SQLite lists (SQLite's own and the platform's left out), so a table added later is in it with no code change;
+each with its `CREATE TABLE`, its columns and its rows in primary-key order, then its indexes. It is read in one synchronous pass, so it
+is one moment, and it reads only: no move-in, no alarm, no mark. The relay answers the desk key, on the binding's own host, by POST,
+never cached, and hands the answer on unread.
+
+The Desk checks the answer before anything is sealed: a 200; at most 16 MB, counted as it is read; JSON; an `orderbook-dump` v1 stamped
+within ten minutes of its own clock; every table a plain name with its `CREATE TABLE` and rows its columns long; `ev`, `ord` and `meta`
+among them. It hashes each table, seals the bytes it received to the same public key as the backup, and files them in the same bucket
+as `orderexport/<Kuala Lumpur date>.json`, each hour overwriting the day's file. The object is read back for its size before the hour
+counts, and the newest 30 days stay. The clear header names the tables and totals their rows; nothing else of the content.
+
+**The fall guard.** A book emptied or rolled back still answers a good dump. An hour whose book holds more than 20 rows and more than a
+tenth fewer orders or events than the day's file is a failed hour, and the day's earlier copy stays. It reads the day's own file only, so
+the next day's first hour files freely.
+
+**Where the orders pass.** The plaintext dump, collection points' places included, is in the Desk Worker's memory for the seconds of the
+job, and leaves it only sealed. No route, log, KV value or page carries it; every error is one of the job's own sentences.
+
+### How it is heard of
+
+The result, good or bad, is KV `orderexport:last` on the Desk's namespace: on a good hour its key, the bytes the bucket confirmed, the
+row totals, whether the book was frozen mid move-in, and the round trip. The 09:00 digest pushes when the last hour failed or was
+skipped (with its reason), when it never ran, when the Desk has no public key or no road to the Counter, or when the last good hour is
+more than three hours old. It stays silent until a bucket is bound.
+
+### What a deploy changes
+
+`wrangler.jsonc` gains the fourth cron beside the bucket; the Desk's own config is otherwise unchanged, and the Counter's
+(`wrangler.stmt.jsonc`) gains nothing: no binding, key or var. The version moves `src/`, so its Actions deploy carries the cron.
+Afterwards read the Desk's triggers back through the Cloudflare API (never the dashboard): four crons, `20 * * * *` among them. After
+the first hour, `npx wrangler kv key get orderexport:last --binding SALT_QUEUE --remote` must say `"ok":true` with a key and a byte count.
+
+### Opening one, and the drill
+
+```
+npx wrangler r2 object get salt-d1-backup/orderexport/<date>.json --file <orderexport.json> --remote
+node tools/backup-open.mjs <orderexport.json> --drill
+```
+
+The tool asks for the passphrase, opens the file with the same private half as a backup, checks every table against the hash sealed
+beside it, and prints each table's name and row count, never a row. `--out <file.json>` writes the plaintext: under `%TEMP%`, never the
+repo, deleted afterwards. `--drill` restores the dump into a scratch order book on the laptop (in memory, with no binding and no road
+out), asks it for its own dump and compares every table's hash, the indexes and its count of orders with the export's; it prints
+"DRILL: ... equal" or the table that differs. There is no restore road on the live Counter: putting a dump back into it is a later
+step's (M3) and a decision of his. The suite runs the same drill on every run (`test/backup-tools.mjs`).
