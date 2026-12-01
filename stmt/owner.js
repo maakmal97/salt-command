@@ -653,6 +653,8 @@ export const OWNER_JS = `
           if(k[1]==='refundPaid') body.paidOn=new Date(Date.now()+8*36e5).toISOString().slice(0,10);
           if(!at) at=new Date().toISOString();
           body.at=at;
+          /* 01 Dec 2026 (the Vendors plan, Part 3, his answer to Ask E): a refund edit's note is read against the vault as a note's is, before it leaves; the card sends none today, so this holds for the day it does */
+          var held=editWords(body); if(held){ answer.textContent=held; return; }
           /* 20 Nov 2026 (CM4-TO's and CD4-DAM's credits): sent straight to the Desk, as the market's edits are. Through send() it was kept on the phone first,
              and the kept-entry check (vaultPendingOk) names no edit path, so every tap said it could not be sent and nothing left; the Desk files it for Approve */
           try{ await refs('/all/maker/inputs/edit',body); answer.textContent=k[2]; loadMaker(); }
@@ -1457,6 +1459,18 @@ export const OWNER_JS = `
     'no such slip':'That slip is no longer held. Slips are kept for 30 days.',
     'no such order':'That order is no longer there. Read the orders again.',
     'order not found':'That order is no longer there. Read the orders again.',
+    /* 01 Dec 2026 (the Vendors plan, Part 3): the contact log's refusals, the Desk's words (engine contactFault) said as the page says them. A note or a mark that carries money or a rid, or a field it has no place for, is never sent from here, so those fall to the general sentence */
+    'A note is text of 300 characters at most.':'A note is 300 characters at most. Shorten it.',
+    'A note needs its words.':'Write the note first.',
+    'A follow-up day is a real date in YYYY-MM-DD.':'Pick a real day to follow up on.',
+    "Choose a party on the roster, by its own code and not a resale account's.":'Choose a party from the list, by its own code.',
+    'Choose a purchase lot the book holds.':'That purchase is no longer on the book. Read the vendor again.',
+    "That lot was bought from another vendor. Mark it from that vendor's page.":"That purchase was from another vendor. Mark it from that vendor's page.",
+    'On time is yes or no.':'Choose on time or late.',
+    'Quality is a whole number from 1 to 5.':'Choose a quality from 1 to 5.',
+    "Units short is a figure from nothing up to the lot's units.":"Units short cannot be more than the purchase's units.",
+    'A delivery mark says something: on time, quality, units short or a note.':'Say something about the delivery: on time, quality, units short or a note.',
+    'The lots on the book could not be read, so the mark could not be checked.':'The Desk could not read its purchases just now. Try again in a minute.',
     'no such account':'That account was not found.',
     'account not found':'That account was not found.'
   };
@@ -1728,6 +1742,39 @@ export const OWNER_JS = `
     });
   }
   new MutationObserver(function(){ if(makerVault) makerVaultPaint(); }).observe(document.body,{childList:true,subtree:true});
+  /* 01 Dec 2026 (the Vendors plan, Part 3): THE NAME CHECK ON A NOTE. Names stay off the cloud, and a note's words are free text the Desk files in the Book, which the nightly export commits to git, so the words are
+     read against the vault on THIS device before they leave and again before this device approves them. Case folded: a name is matched on any of its words of three letters or more (a first name typed alone is the
+     likeliest slip), a place as a whole phrase (its words alone are often common ones). The vault holds a code's name as "Name (Locality)" and its place as an address: the locality and the address are the places.
+     The refusal never says what matched. With the vault shut a note with words waits ('shut'); a mark with no words needs no vault. noteVerdict is the one check: editWords and sendEdit send through it,
+     and Approve's Confirm runs it again over every draft that carries a note. sendEdit(body) posts a note, a mark or a refund edit to the Desk and answers '' once sent, else the words that refused it. */
+  var NOTE_NAME_SAID='A name or place from your vault is in the note.', NOTE_SHUT_SAID='Open the vault to check the words.';
+  function noteTokens(text){ return String(text==null?'':text).toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(Boolean); }
+  function noteVerdict(text){
+    var words=noteTokens(text);
+    if(!words.length) return 'ok';
+    if(!makerVault) return 'shut';
+    var have={}, flat=' '+words.join(' ')+' ', hit=false, names=makerVault.names||{}, places=makerVault.places||{};
+    words.forEach(function(w){ have[w]=true; });
+    function phrase(p){ var t=noteTokens(p); return t.length>0&&flat.indexOf(' '+t.join(' ')+' ')>=0; }
+    Object.keys(names).forEach(function(code){
+      var v=names[code]; if(typeof v!=='string') return;
+      var cut=v.lastIndexOf(' ('), kept=cut>0&&v.charAt(v.length-1)===')', name=kept?v.slice(0,cut):v, where=kept?v.slice(cut+2,-1):'';
+      noteTokens(name).forEach(function(w){ if(w.length>=3&&have[w]) hit=true; });
+      if(where.toLowerCase()!=='to be confirmed'&&phrase(where)) hit=true;
+    });
+    Object.keys(places).forEach(function(code){ var e=places[code]; if(e&&typeof e.addr==='string'&&phrase(e.addr)) hit=true; });
+    return hit?'hit':'ok';
+  }
+  function editWords(body){
+    var v=noteVerdict(body&&body.note);
+    return v==='shut'?NOTE_SHUT_SAID:v==='hit'?NOTE_NAME_SAID:'';
+  }
+  async function sendEdit(body){
+    var held=editWords(body); if(held) return held;
+    var sent=Object.assign({},body); if(!sent.at) sent.at=new Date().toISOString();
+    try{ await refs('/all/maker/inputs/edit',sent); return ''; }
+    catch(error){ return error.message; }
+  }
   /* THE SHEET: the one field. It closes on the ghost, the close control, the scrim and Escape, sending nothing; Tab stays inside. */
   function vaultShut(quiet){
     if(!vaultSheetEl||vaultSheetEl.hidden) return;
@@ -4123,6 +4170,7 @@ export const OWNER_JS = `
   /* a Desk row as names and values, its reference first when it has one that is an id */
   function rowPairs(row,ref){
     var list=ref?[['Reference',ref]]:[];
+    if(row&&Object.prototype.hasOwnProperty.call(CONTACT_WORD,row.kind)) row=contactDetail(row);   /* 01 Dec 2026, Vendors part 3: a note's or a mark's row in his words */
     Object.keys(row||{}).forEach(function(k){ var v=rowValue(k,row[k]); if(v!=='') list.push([rowKey(k),v]); });
     return list;
   }
@@ -6827,6 +6875,17 @@ export const OWNER_JS = `
   /* 12 Nov 2026 (his Approve review): ticking a card and tapping Confirm is already the second look, so a batch of approvals goes on Confirm. The Sheet asks
      only when a Reject is among them: a rejected row a site order made is written onto that order, and that is asked first. */
   function apConfirm(go,A,R){
+    /* 01 Dec 2026 (the Vendors plan, Part 3): THE NAME CHECK AGAIN, on the device that approves, before anything books. A card whose note holds a name or place from the vault is refused with why and goes no
+       further (the rest go); with the vault shut a note cannot be read, so nothing is decided and the picks stay until it is open. A card with no words is read by nothing. */
+    var said=A.map(function(g){ var v='ok'; g.drafts.forEach(function(d){ var x=noteVerdict(draftNote(d)); if(x==='hit'||(x==='shut'&&v!=='hit')) v=x; }); return v; });
+    if(said.indexOf('shut')>=0){ apDone={error:NOTE_SHUT_SAID}; drawMaker(); return Promise.resolve(); }
+    var struck=said.filter(function(v){ return v==='hit'; }).length;
+    A=A.filter(function(g,i){
+      if(said[i]!=='hit') return true;
+      g.drafts.forEach(function(d){ apRefused[d.id]={why:NOTE_NAME_SAID, fix:'Reject it, then send the note again without the name or place.'}; });
+      delete apPick[g.lead.id]; return false;
+    });
+    if(!A.length&&!R.length){ apDone={a:0, r:0, refused:struck}; drawMaker(); return Promise.resolve(); }
     var n=A.length+R.length, extra=[];
     if(A.length){ extra.push(el('p','amb-section apsheet apsheet--a',A.length+' to approve')); A.forEach(function(g){ g.drafts.forEach(function(d){ extra.push(deskAskRow(d)); }); }); }
     if(R.length){ extra.push(el('p','amb-section apsheet apsheet--r',R.length+' to reject')); R.forEach(function(g){ g.drafts.forEach(function(d){ extra.push(deskAskRow(d)); }); }); }
@@ -6844,7 +6903,7 @@ export const OWNER_JS = `
         refused.forEach(function(r){ var k=lead[r.id]||r.id, said={why:noBook(r.error||''), fix:r.fix||''}; hit[k]=1;
           (grp[r.id]?grp[r.id].drafts:[{id:r.id}]).forEach(function(d){ apRefused[d.id]=said; }); });
         var a=A.filter(function(g){ return !hit[g.lead.id]&&went[g.lead.id]==='approved'; }).length, rj=R.filter(function(g){ return !hit[g.lead.id]&&went[g.lead.id]==='rejected'; }).length;
-        apDone={a:a, r:rj, refused:Object.keys(hit).length};
+        apDone={a:a, r:rj, refused:Object.keys(hit).length+struck};
         apPick={};
       },function(error){ apDone={error:error.message}; }).then(function(){ makerBusy=false; return loadMaker(); });
     });
@@ -6904,6 +6963,7 @@ export const OWNER_JS = `
             var many=Object.keys((d.row||{}).tiers||{}).length>1;
             tierSets(d).forEach(function(s){ var p=el('p','amb-task__text aptier'), was=tierWas(d,s); if(many) p.appendChild(document.createTextNode(s.code+' ')); p.appendChild(nBook(s.product)); p.appendChild(document.createTextNode(' '+tierWord(s.v)+(was?', was '+was:''))); card.appendChild(p); });
           }
+          else if(contactKind(d)){ contactLines(d).forEach(function(line){ card.appendChild(el('p','amb-task__text apsays',line)); }); }   /* 01 Dec 2026, Vendors part 3: a note or a delivery mark says what it files, by its words */
           else if(noFigure(d)){ if(d.reasoning) card.appendChild(el('p','amb-task__text apsays',firstSentence(d.reasoning))); }
           else {
             var bl=el('p','amb-task__text apline');
@@ -7757,8 +7817,29 @@ export const OWNER_JS = `
   var ENTRY_WORD={SELL:'Sale', BUY:'Purchase', AMEND:'Correction', TIER:'Their %',REPAY:'Repayment', RENAME:'Name or place change', REDEEM:'Reward', PRICE:'Price change', PLACE:'Map placement', PARTNER:'Partner', OBS:'Reminder', GIFT:'Gift', COUNT:'Stock count', ADDID:'New customer', LOAN:'Loan', EDIT:'Edit'};
   /* 11 Nov 2026: an edit of the market is named by its kind and, for a point, the figures he sent */
   var MARKET_WORD={marketOff:'Market move off', marketOn:'Market move on', anchor:'Median point'};
+  /* 01 Dec 2026 (the Vendors plan, Part 3): a note on a party and a delivery mark on a lot are Approve's Note and Delivery, as the canvas's journal says them (one word a spot) */
+  var CONTACT_WORD={partyNote:'Note', lotMark:'Delivery'};
+  function contactKind(d){ var r=d&&d.collection==='edit'&&d.row; return r&&Object.prototype.hasOwnProperty.call(CONTACT_WORD,r.kind)?r.kind:''; }
+  /* what the card says of one: a mark's lot and what it says of the delivery, a note's follow-up day, then the words as sent */
+  function contactLines(d){
+    var r=d.row||{}, out=[];
+    if(r.kind==='lotMark') out.push([r.lot, typeof r.onTime==='boolean'?(r.onTime?'on time':'late'):'', r.quality!=null?'quality '+r.quality+' of 5':'', +r.short>0?units(r.short)+' short':''].filter(Boolean).join(', '));
+    else if(r.next) out.push('Follow up on '+fmtWhen(r.next));
+    if(r.note) out.push(r.note);
+    return out;
+  }
+  /* its Details list holds no kind and no how (camel-case keys are no word of his) and no order date (its moment says the day), and says Follow up and Units short for next and short */
+  function contactDetail(row){
+    var c=Object.assign({},row); delete c.kind; delete c.how; delete c.date;
+    if(c.next){ c.followUp=c.next; } delete c.next;
+    if(c.short!=null){ c.unitsShort=c.short; } delete c.short;
+    return c;
+  }
+  /* the words a draft carries for the vault to read: a note's, a mark's, a refund edit's (Ask E) */
+  function draftNote(d){ var r=d&&d.collection==='edit'&&d.row; return r&&typeof r.note==='string'?r.note:''; }
   function entryWord(e){
     var p=e&&e.payload;
+    if(p&&p.mode==='edit'&&Object.prototype.hasOwnProperty.call(CONTACT_WORD,p.kind)) return CONTACT_WORD[p.kind];
     if(p&&p.mode==='edit'&&Object.prototype.hasOwnProperty.call(MARKET_WORD,p.kind)) return MARKET_WORD[p.kind]+(p.kind==='anchor'&&+p.q>0&&+p.price>0?', '+units(+p.q)+', '+rm(+p.price):'');
     return ENTRY_WORD[e&&e.type]||(e&&e.type)||'Entry';
   }

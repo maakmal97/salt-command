@@ -1,0 +1,337 @@
+/* test/contact-log.mjs: VENDORS PART 3, THE CONTACT LOG (docs/plan-vendors.html, 01 Dec 2026): a NOTE on a party and a delivery MARK on a lot, two more kinds of the `edit` entry, each approved
+ * and each appending ONE row to the Book's `contacts` and writing nothing else. Each check is red under its own mutation (test/contact-log.mutations.json):
+ *   W   the Worker's makerEdit: each refusal (money, rid, a field it has no place for, the words, the party, the follow-up day, the lot, the lot's vendor by owner code, quality, units short,
+ *       on time, an empty mark, no moment), and a good note and mark build their entry and draft
+ *   D   the drafter: the same check, the row it drafts (the contacts row and its kind, the day the Kuala Lumpur day of its moment), a read with no lots refuses a mark
+ *   F   the Book's tap, which the fold shares: the plan refuses what the drafter let past (a rid, money, a lot of another vendor, a bucket, a row with no moment); a row is appended with its `at`, two like notes
+ *       on one day stay two rows, no contacts row carries a rid, a replay books once (the tap, and the fold's own batch run twice), purchases and sales are the same byte for byte after, `contacts` is in
+ *       EDIT_PURE, and a contact edit excuses no row lost from another list
+ *   R   the rows are what Part 2's readings read: a mark's units short and quality, a note's day
+ *   M   the master: the no-reply follow-up list and the PRICING snapshot are equal on a book with the new rows and without
+ *   N   the device's name check (stmt/owner.js): a vault name's word and a place as a phrase are refused, a place's single common word passes, a note waits while the vault is shut, a mark with no words
+ *       needs no vault, the check runs on a refund edit's note (Ask E) and again on Approve before it books
+ * Invented codes, invented vault names and places in every fixture. */
+import { readFileSync } from "node:fs";
+import { dirname, resolve, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { objectState } from "./orderbook-harness.mjs";
+import { frozenBook, FROZEN_MASTER } from "./frozen.mjs";
+import { Book, tapDiffer } from "../src/book.js";
+import POSITION_ENGINE from "../engine/position.mjs";
+import { richOwnerPage, byAct, unlockPage, enter } from "./maker-act.mjs";
+import { openMaster } from "../tools/payload.mjs";
+import { pricingSnapshot } from "../tools/book.mjs";
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const J = JSON.stringify;
+const V = "v1581", AT_STAMP = "01 Dec 2026, 10:00 KL";
+const AT = (h, m = 0) => "2031-03-02T" + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":00.000Z";
+const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
+
+export async function run({ ok, pageWork }) {
+  const { draftRow } = await import("../src/drafter.js");
+  const { makerEdit, vendorReading } = await import("../src/maker-inputs.js");
+  const R = await import("../src/book-read.js");
+  const ENG = await import("../engine/apply.mjs");
+  const FOLD = await import(pathToFileURL(join(REPO, "tools", "fold.mjs")).href + "?contactlog");
+  const { nextRid } = await import("../tools/rid.mjs"), { sortBook } = await import("../tools/sort-ledger.mjs");
+  const E = POSITION_ENGINE;
+
+  /* the frozen book with three invented vendors: VX9-AAA (its lot p901 was sold by its resale account VX9-AAA-R), VY9-BBB (p902) */
+  const fb = () => {
+    const b = frozenBook(); b.roster.push("VX9-AAA", "VX9-AAA-R", "VY9-BBB"); b.STATED_STOCK = 10;
+    b.purchases.push(
+      { rid: "p901", supplier: "VX9-AAA-R", product: "salt", date: "2031-01-01", qty: 20, total: 1000, cash: 1000, status: "paid", receivedQty: 20, receivedOn: "2031-01-04", expectedOn: "2031-01-03", note: "invented lot one" },
+      { rid: "p902", supplier: "VY9-BBB", product: "salt", date: "2031-01-02", qty: 10, total: 520, cash: 520, status: "paid", receivedQty: 10, receivedOn: "2031-01-05", note: "invented lot two" });
+    b.customerRefunds = (b.customerRefunds || []).concat([{ party: "VX9-AAA", amount: 12, since: "2031-01-01", note: "invented refund" }]);
+    return b;
+  };
+  const derived = { OPEN: { v: V, at: "2026-12-01T01:00:00.000Z", count: 0, byKey: {} }, TERMS: { creditDays: 7 }, REWARD: { stated: {} }, STOCK: { today: "2026-12-01", books: {} } };
+  const pricing = { v: V, floors: { salt: { 1: 60 } }, sizes: [0.5, 1] };
+  const bookOf = async (b = fb()) => {
+    const B = new Book(objectState(), {}); let n = 0;
+    B.clock = () => "2026-12-01T10:00:" + String(10 + (n++ % 50)).padStart(2, "0") + ".000Z";
+    const call = async (path, init) => { const r = await B.fetch(new Request("https://book" + path, init)); return { status: r.status, ...(await r.json()) }; };
+    await B.fetch(new Request("https://book/load", { method: "POST", body: J({ rev: "r", book: b, pricing, derived, v: V, stamped: AT_STAMP }) }));
+    return { B, call, tap: (items) => call("/tap", { method: "POST", body: J({ items, day: "2031-03-02", v: V }) }), read: (q = "") => call("/read" + q) };
+  };
+  const item = (id, row) => ({ id, status: "approved", collection: "edit", row });
+  const contactsOf = (r) => r.rows.contacts || [];
+  const readBook = async (A) => R.bookOf({ ...(await A.read()), source: "book", rev: 1, derivedRev: 1 });
+
+  const NOTE = { at: AT(17), kind: "partyNote", party: "VX9-AAA", note: "Rang about December supply.", next: "2031-03-20" };
+  const MARK = { at: AT(18), kind: "lotMark", party: "VX9-AAA", lot: "p901", onTime: false, quality: 4, short: 3, note: "two sacks wet" };
+  const A0 = await bookOf(), fresh = await readBook(A0);
+  const safe = (f) => { try { return f(); } catch (e) { return { error: "threw: " + e.message, skip: "threw: " + e.message }; } };
+  const err = (body, book = fresh) => { try { return makerEdit(body, book).error || ""; } catch (e) { return "threw: " + e.message; } };   /* a check the code under test breaks is red, never a crash of the run */
+  const holds = (list, re) => list.filter(([, b]) => !re.test(err(b))).map(([n]) => n);
+
+  /* W: the Worker's check */
+  const goodNote = safe(() => makerEdit(NOTE, fresh)), goodMark = safe(() => makerEdit(MARK, fresh));
+  ok(goodNote.entry && goodNote.entry.type === "EDIT" && goodNote.entry.party === "VX9-AAA" && goodNote.entry.payload.mode === "edit" && goodNote.entry.payload.kind === "partyNote" && goodNote.draft.collection === "edit"
+    && goodMark.entry && goodMark.entry.payload.lot === "p901" && goodMark.entry.payload.rid === undefined && goodMark.draft.collection === "edit",
+  "W1: a good note and a good mark build their entry (an EDIT of the party, the mark's lot named as lot) and draft as the collection edit: " + J([goodNote.error, goodMark.error]));
+
+  const money = [];
+  for (const k of ["cash", "units", "total", "price"]) { money.push(["note " + k, { ...NOTE, [k]: 5 }]); money.push(["mark " + k, { ...MARK, [k]: 5 }]); }
+  const moneyBad = holds(money, /no cash, units, total or price/);
+  ok(moneyBad.length === 0, "W2: a note or a mark carrying any cash, units, total or price is refused, each of the eight bodies: " + J(moneyBad));
+
+  const ridBad = holds([["note rid", { ...NOTE, rid: "p901" }], ["mark rid", { ...MARK, rid: "p901" }], ["mark rid null", { ...MARK, rid: null }]], /never carries a rid/);
+  ok(ridBad.length === 0, "W3: a rid is refused on a note and on a mark, null as well: " + J(ridBad));
+
+  const extraBad = holds([["note colour", { ...NOTE, colour: "red" }], ["note lot", { ...NOTE, lot: "p901" }], ["mark next", { ...MARK, next: "2031-03-20" }], ["mark colour", { ...MARK, colour: 1 }],
+    ["note date", { ...NOTE, date: "2031-03-02" }], ["mark how", { ...MARK, how: "delivery" }]], /carries only/);
+  ok(extraBad.length === 0, "W4: a field a note or a mark has no place for is refused, a day or a kind of its own included: " + J(extraBad));
+
+  const long300 = "x".repeat(300), words = [["note 301", { ...NOTE, note: "x".repeat(301) }], ["mark 301", { ...MARK, note: "x".repeat(301) }], ["note number", { ...NOTE, note: 5 }]];
+  ok(holds(words, /300 characters at most/).length === 0 && !err({ ...NOTE, note: long300 }) && !err({ ...MARK, note: long300 }),
+    "W5: a note over 300 characters (or not text) is refused on a note and a mark, and 300 stands: " + J(holds(words, /300 characters at most/)));
+  const noWords = holds([["note empty", { ...NOTE, note: "   " }], ["note missing", { at: NOTE.at, kind: "partyNote", party: "VX9-AAA" }]], /needs its words/);
+  ok(noWords.length === 0, "W5: a note with no words is refused: " + J(noWords));
+
+  const partyBad = holds([["off the roster", { ...NOTE, party: "NOPE-1" }], ["a resale account", { ...NOTE, party: "VX9-AAA-R" }], ["not text", { ...NOTE, party: 5 }], ["a mark off the roster", { ...MARK, party: "NOPE-1" }],
+    ["a mark from a resale account", { ...MARK, party: "VX9-AAA-R" }]], /Choose a party on the roster/);
+  ok(partyBad.length === 0, "W6: a party off the roster, a resale account (a bucket) or not a code is refused: " + J(partyBad));
+
+  const dayBad = holds([["word", { ...NOTE, next: "tomorrow" }], ["day 30 of February", { ...NOTE, next: "2031-02-30" }], ["a number", { ...NOTE, next: 20310320 }]], /real date/);
+  ok(dayBad.length === 0 && !err({ ...NOTE, next: null }) && !err({ at: NOTE.at, kind: "partyNote", party: "VX9-AAA", note: "no day" }),
+    "W7: a follow-up day that is not a real day is refused, and none (or null) stands: " + J(dayBad));
+
+  const lotBad = holds([["no lot", { ...MARK, lot: undefined }], ["an unknown lot", { ...MARK, lot: "p999" }], ["a sale's rid", { ...MARK, lot: frozenBook().sales[0].rid }], ["a lot not text", { ...MARK, lot: 901 }]], /Choose a purchase lot the book holds/);
+  ok(lotBad.length === 0, "W8: a lot that is not a purchase of the book is refused (none, unknown, a sale's rid, not text): " + J(lotBad));
+
+  const owner = [["p901 marked from VX9-AAA, whose resale account sold it", MARK], ["p902 marked from VY9-BBB", { ...MARK, party: "VY9-BBB", lot: "p902", short: 0 }]];
+  const wrong = [["p902 from VX9-AAA", { ...MARK, lot: "p902", short: 1 }], ["p901 from VY9-BBB", { ...MARK, party: "VY9-BBB" }]];
+  ok(owner.every(([, b]) => !err(b)) && holds(wrong, /another vendor/).length === 0 && /Choose a party/.test(err({ ...MARK, party: "VX9-AAA-R" })),
+    "W9: the lot is checked by owner code: p901, sold by VX9-AAA-R, is marked from VX9-AAA and from no other page, and not from the resale account's own: " + J({ ok: owner.map(([n, b]) => [n, err(b)]), bad: holds(wrong, /another vendor/) }));
+
+  const qBad = holds([0, 6, 2.5, "4", -1, true].map((q, i) => ["quality " + J(q) + " (" + i + ")", { ...MARK, quality: q }]), /whole number from 1 to 5/);
+  ok(qBad.length === 0 && !err({ ...MARK, quality: 1 }) && !err({ ...MARK, quality: 5 }), "W10: a quality outside 1 to 5, not whole or not a number is refused, 1 and 5 stand: " + J(qBad));
+
+  const sBad = holds([["negative", { ...MARK, short: -1 }], ["infinite", { ...MARK, short: Infinity }], ["not a number", { ...MARK, short: NaN }], ["text", { ...MARK, short: "3" }], ["over the lot's 20", { ...MARK, short: 21 }]], /nothing up to the lot's units/);
+  ok(sBad.length === 0 && !err({ ...MARK, short: 20 }) && !err({ ...MARK, short: 0 }), "W11: units short that are negative, not finite, not a figure or over the lot's units are refused; 0 and the whole lot stand: " + J(sBad));
+
+  const tBad = holds([["yes", { ...MARK, onTime: "yes" }], ["one", { ...MARK, onTime: 1 }]], /On time is yes or no/);
+  ok(tBad.length === 0 && !err({ ...MARK, onTime: true }) && !err({ ...MARK, onTime: false }) && !err({ ...MARK, onTime: null }), "W12: an on time that is not a boolean is refused; true, false and null (not given) stand: " + J(tBad));
+
+  const bareMark = { at: MARK.at, kind: "lotMark", party: "VX9-AAA", lot: "p901" };
+  ok(/says something/.test(err(bareMark)) && /says something/.test(err({ ...bareMark, note: "  " })) && !err({ ...bareMark, quality: 3 }) && !err({ ...bareMark, note: "late" }) && !err({ ...bareMark, short: 0 }),
+    "W13: a mark that says nothing (no on time, quality, units short or words) is refused; any one of them stands: " + err(bareMark));
+
+  ok(/canonical request timestamp/.test(err({ ...NOTE, at: undefined })) && /canonical request timestamp/.test(err({ ...MARK, at: "yesterday" })), "W14: a note or a mark with no canonical moment is refused");
+
+  /* the twin guard of a refund edit is not borrowed: a refund edit waiting for the same party does not hold a note back */
+  ok(!safe(() => makerEdit(NOTE, fresh, [{ at: AT(1), payload: { mode: "edit", party: "VX9-AAA", since: "2031-01-01", amount: 5 } }])).error, "W15: a refund edit waiting for the party does not hold a note back (no twin guard stands, each note is its own row)");
+
+  /* D: the drafter */
+  const draft = (body, book = fresh) => safe(() => draftRow(E.editEntry(body), book));
+  /* an entry as a laptop's queue could hold it, every key kept (editEntry drops the ones it does not know) */
+  const draftRaw = (body, book = fresh) => { const { at, ...pay } = body; return safe(() => draftRow({ at, type: "EDIT", party: body.party, qty: null, total: null, status: "edit", raw: "hand-made", payload: { mode: "edit", ...pay } }, book)); };
+  const dn = draft(NOTE), dm = draft(MARK);
+  ok(dn.collection === "edit" && J(dn.row) === J({ kind: "partyNote", date: "2031-03-03", party: "VX9-AAA", how: "note", next: "2031-03-20", note: "Rang about December supply.", at: NOTE.at })
+    && J(dm.row) === J({ kind: "lotMark", date: "2031-03-03", party: "VX9-AAA", how: "delivery", lot: "p901", onTime: false, quality: 4, short: 3, note: "two sacks wet", at: MARK.at })
+    && dn.flags.length === 0 && /Files a note on VX9-AAA/.test(dn.reasoning) && /Files a delivery mark on p901 from VX9-AAA/.test(dm.reasoning),
+  "D1: a note and a mark draft as the collection edit, the row the contacts row in key order beside its kind, the day the Kuala Lumpur day of its moment (17:00 on the 2nd is the 3rd): " + J([dn.row, dm.row]));
+  const dBad = [["money", { ...MARK, cash: 5 }, /no cash, units, total or price/], ["a rid", { ...NOTE, rid: "p901" }, /never carries a rid/], ["the lot's vendor", { ...MARK, lot: "p902", short: 0 }, /another vendor/],
+    ["off the roster", { ...NOTE, party: "NOPE-1" }, /Choose a party/], ["a long note", { ...NOTE, note: "x".repeat(301) }, /300 characters/], ["a quality", { ...MARK, quality: 9 }, /1 to 5/], ["short over", { ...MARK, short: 99 }, /nothing up to/]]
+    .filter(([, b, re]) => !(draftRaw(b).skip && re.test(draftRaw(b).skip))).map(([n]) => n);
+  ok(dBad.length === 0, "D2: the drafter runs the same check and skips what fails, with the reason: " + J(dBad));
+  const noLots = { ...fresh, purchases: undefined };
+  ok(draft(NOTE, noLots).collection === "edit" && /could not be checked/.test(draft(MARK, noLots).skip || "") && draft({ ...NOTE, at: "no" }).skip, "D3: a read that carries no lots refuses a mark rather than let it through unchecked, a note needs no lots, and a note with no moment is skipped: " + J(draft(MARK, noLots).skip));
+
+  /* F: the Book's tap and the fold */
+  const A = await bookOf(), before = await A.read();
+  const sales0 = J(before.rows.sales), purch0 = J(before.rows.purchases);
+  const idNote = NOTE.at, idMark = MARK.at;
+  const t1 = await A.tap([item(idNote, dn.row), item(idMark, dm.row)]);
+  const after = await A.read(), cs = contactsOf(after).filter((c) => c.at === idNote || c.at === idMark);
+  ok(t1.ok && t1.booked.length === 2 && cs.length === 2
+    && J(cs.find((c) => c.at === idNote)) === J({ date: "2031-03-03", party: "VX9-AAA", how: "note", next: "2031-03-20", note: "Rang about December supply.", at: idNote })
+    && J(cs.find((c) => c.at === idMark)) === J({ date: "2031-03-03", party: "VX9-AAA", how: "delivery", lot: "p901", onTime: false, quality: 4, short: 3, note: "two sacks wet", at: idMark }),
+  "F1: a note and a mark are each appended to the contact log with their own `at`, the row without its kind: " + J(cs));
+  ok(J(after.rows.purchases) === purch0 && J(after.rows.sales) === sales0 && contactsOf(after).length === contactsOf(before).length + 2 && J(after.rows.customerRefunds) === J(before.rows.customerRefunds),
+    "F2: purchases and sales are the same byte for byte after, no refund moves, and the log has grown by the two rows");
+  ok(contactsOf(after).every((c) => !("rid" in c)) && after.rows.purchases.filter((p) => p.rid === "p901").length === 1 && after.rows.purchases.every((p) => !("how" in p)),
+    "F3: no contacts row carries a rid, and p901 itself is still one row, untouched");
+  const t2 = await A.tap([item(idNote, dn.row)]);
+  ok(t2.ok && t2.booked[0].again === true && contactsOf(await A.read()).filter((c) => c.at === idNote).length === 1, "F4: the same note tapped again is the same booking, one row");
+
+  /* two like notes on one day stay two rows */
+  const twinA = E.contactDraftRow(AT(19), { kind: "partyNote", party: "VX9-AAA", note: "Same words." }), twinB = E.contactDraftRow(AT(19, 5), { kind: "partyNote", party: "VX9-AAA", note: "Same words." });
+  const t3 = await A.tap([item(AT(19), twinA), item(AT(19, 5), twinB)]);
+  const likes = contactsOf(await A.read()).filter((c) => c.note === "Same words.");
+  ok(t3.ok && likes.length === 2 && likes[0].date === likes[1].date && likes[0].at !== likes[1].at, "F5: two like notes on one day stay two rows, told apart by their `at`: " + J(likes));
+
+  /* the fold's own batch, run twice: one row */
+  const staged = { ok: true, count: 2, approved: [item(AT(17), dn.row), item(AT(18), dm.row)] }, notes = { version: "v9999", rows: { [AT(17)]: {}, [AT(18)]: {} } };
+  const ctx = Object.assign(Object.create(FOLD.planCtx), { nextRid, sortBook });
+  const base = fb(), once = ENG.applyBatch(base, staged, notes, ctx), twice = once.ok ? ENG.applyBatch(once.book, staged, notes, ctx) : once;
+  const rowsOf = (r) => (r.book.contacts || []).filter((c) => c.at === AT(17) || c.at === AT(18));
+  ok(once.ok && twice.ok && rowsOf(once).length === 2 && rowsOf(twice).length === 2 && J(twice.book.purchases) === J(base.purchases) && J(twice.book.sales) === J(base.sales) && J(base.contacts) === J(frozenBook().contacts),
+    "F6: a replay books once: the fold's batch run on its own result leaves two rows, the purchases and sales unchanged, and the book handed in untouched: " + J([once.problems, twice.problems]));
+
+  /* the fold's plan refuses what a drafter let past, and books nothing */
+  const hand = (over) => ({ ...dn.row, ...over }), handMark = (over) => ({ ...dm.row, ...over });
+  const bad = [["a rid on a note", hand({ rid: "p901" })], ["a rid on a mark", handMark({ rid: "p901" })], ["cash on a note", hand({ cash: 5 })], ["units on a mark", handMark({ units: 2 })], ["a lot of another vendor", handMark({ lot: "p902" })],
+    ["a resale account as the party", handMark({ party: "VX9-AAA-R" })], ["a party off the roster", hand({ party: "NOPE-1" })], ["no moment", hand({ at: "no" })], ["a kind and a how that disagree", hand({ how: "delivery" })],
+    ["units short over the lot", handMark({ short: 99 })], ["a quality of 9", handMark({ quality: 9 })], ["a long note", hand({ note: "x".repeat(301) })], ["a follow-up day that is not a day", hand({ next: "2031-02-30" })]];
+  const B2 = await bookOf(), pre = contactsOf(await B2.read()).length, refusals = [];
+  for (const [i, [name, row]] of bad.entries()) { const r = await B2.tap([item(AT(5, i), row)]); refusals.push([name, r.status, J(r.refused || "")]); }
+  const stuck = refusals.filter(([, s, w]) => s !== 409 || !w.includes("why"));
+  ok(stuck.length === 0 && contactsOf(await B2.read()).length === pre, "F7: the fold's plan refuses each of " + bad.length + " rows the drafter might have let past, saying why, and books nothing: " + J(stuck));
+
+  /* EDIT_PURE carries the log, and a contact edit excuses no row lost elsewhere */
+  const a1 = { sales: [], purchases: [], contacts: [{ date: "2031-03-03", party: "VX9-AAA", how: "note", next: null, note: "x", at: AT(17) }] }, b1 = { sales: [], purchases: [], contacts: [] };
+  ok(tapDiffer({ book: a1 }, { book: b1 }, [{ rids: [], coll: "edit" }], true).includes("contacts") && tapDiffer({ book: a1 }, { book: a1 }, [{ rids: [], coll: "edit" }], true).length === 0 && tapDiffer({ book: a1 }, { book: b1 }, [{ rids: [], coll: "sales" }], true).includes("contacts") === false,
+    "F8: the tap check compares the contact log when an edit was folded (a row that went missing is named) and not otherwise");
+  {
+    const { prepare } = await import("../src/book.js");
+    const S = await bookOf(); await S.tap([item(AT(17), dn.row)]);
+    const snap = S.B.state.storage.sql.exec("SELECT v, stamped FROM snap").toArray()[0], evs = S.B.events();
+    const view = S.B.viewOf(S.B.events()); view.book.customerRefunds.shift();
+    const { PRICING, ...rest } = view.derived;
+    const lost = await prepare(view.book, PRICING, { v: snap.v, stamped: snap.stamped, derived: rest });
+    let e1 = null; try { S.B.load(lost, "t", { folded: evs.map((e) => e.draft_id), pure: false, strict: true }); } catch (e) { e1 = e.message; }
+    ok(/compaction refused/.test(e1 || ""), "F9: a compaction that loses a refund beside a folded note is refused, the note excusing no row gone from another list: " + e1);
+  }
+
+  /* R: Part 2's readings read the rows as filed */
+  {
+    const rdg = vendorReading(await readBook(A), "VX9-AAA", "2031-03-10");
+    const nt = (rdg.notes || []).find((c) => c.at === idNote), mk = (rdg.notes || []).find((c) => c.at === idMark);
+    ok(rdg.vendor === true && nt && nt.next === "2031-03-20" && nt.note === "Rang about December supply." && mk && mk.lot === "p901" && mk.quality === 4 && rdg.deliveries.all.short === 3 && rdg.deliveries.all.quality === 4 && rdg.deliveries.all.marked === 1,
+      "R1: the vendor's reading carries the note and the mark as filed, and its deliveries count the mark's 3 units short and its quality 4: " + J([nt, mk, rdg.deliveries.all]));
+  }
+
+  /* M: the master's follow-up list and the PRICING snapshot, with the new rows and without */
+  {
+    const { w } = await openMaster(process.env.SALT_MASTER || FROZEN_MASTER, { before: (win) => { win.Date.now = () => Date.parse("2026-12-01T04:00:00Z"); } });
+    try {
+      const followUp = () => JSON.parse(String(w.eval("JSON.stringify(observations().all.filter(function(o){return o.id==='cust:noreply';}))")));
+      const allIds = () => JSON.parse(String(w.eval("JSON.stringify(observations().all.map(function(o){return [o.id,o.title];}))")));
+      w.eval("contacts.push({date:'2020-01-01',party:'CM4-SK',how:'call',outcome:'noreply',next:null,note:''});");
+      const f0 = followUp(), ids0 = allIds(), px0 = J(pricingSnapshot(w));
+      /* dated in the past, as a no-reply row would be, so only the outcome sets them apart */
+      w.eval("contacts.push({date:'2020-02-02',party:'VX9-AAA',how:'note',next:'2031-03-20',note:'Rang about December supply.',at:'2031-03-02T17:00:00.000Z'});"
+        + "contacts.push({date:'2020-02-03',party:'VX9-AAA',how:'delivery',lot:'p901',onTime:false,quality:4,short:3,note:'two sacks wet',at:'2031-03-02T18:00:00.000Z'});");
+      const f1 = followUp(), ids1 = allIds(), px1 = J(pricingSnapshot(w));
+      ok(f0.length === 1 && f0[0].ev.length === 3 && J(f1) === J(f0) && J(ids1) === J(ids0) && px1 === px0 && px0.length > 1000,
+        "M1: the no-reply follow-up list (its three rows: the book's two and one more), every other observation and the PRICING snapshot are equal on a book with a note and a mark and without: " + J([f0.length, f1.length, ids0.length, ids1.length, px0 === px1]));
+    } finally { w.close(); }
+  }
+
+  /* N: the device's name check, on the owner page in jsdom */
+  const SHUT = "Open the vault to check the words.", NAMED = "A name or place from your vault is in the note.";
+  const edits = (p) => p.posts.filter((x) => x.route === "/all/maker/inputs/edit").map((x) => x.body);
+  const open = async (extra = {}) => {
+    const p = await richOwnerPage({ pageWork, slip: true, probe: true, bare: true, extra: (route, body) => (route === "/all/maker/inputs/edit" ? (body && body.at === AT(22) ? { refuse: "A follow-up day is a real date in YYYY-MM-DD." } : { ok: true, queued: true }) : route === "/all/maker/drafts/decide-many" ? { ok: true, decided: [], refused: [] } : undefined), ...extra });
+    await p.work.quiet();
+    p.send = (body) => p.w.__owner("sendEdit(" + J(body) + ")");
+    p.words = (text) => p.w.__owner("noteVerdict(" + J(text) + ")");
+    return p;
+  };
+  let p = await open();
+  try {
+    const shutNote = await p.send({ kind: "partyNote", party: "VX9-AAA", note: "Rang about December supply." });
+    const bareMarkSent = await p.send({ kind: "lotMark", party: "VX9-AAA", lot: "p901", onTime: true });
+    ok(shutNote === SHUT && edits(p).length === 1 && edits(p)[0].kind === "lotMark" && bareMarkSent === "" && (await p.words("")) === "ok" && (await p.words("  ")) === "ok" && (await p.words("hello")) === "shut",
+      "N1: with the vault shut a note with words waits with 'Open the vault to check the words' and sends nothing, a mark with no words needs no vault and goes: " + J([shutNote, bareMarkSent, edits(p).length]));
+    /* the real unlock: the fixture vault holds "Invented Person (Pudu)" and the place "Invented Lane" */
+    await unlockPage(p.w, p.work, p.slipPass);
+    const named = await p.send({ kind: "partyNote", party: "VX9-AAA", note: "Spoke to PERSON about December." });
+    const place = await p.send({ kind: "partyNote", party: "VX9-AAA", note: "Meeting at pudu on Friday." });
+    const clean = await p.send({ kind: "partyNote", party: "VX9-AAA", note: "Gas at RM 52 a unit from December if we take 30 units.", next: "2031-03-20", at: AT(20) });
+    ok(named === NAMED && place === NAMED && clean === "" && edits(p).length === 2 && edits(p)[1].at === AT(20) && !J([named, place]).toLowerCase().includes("person") && !J([named, place]).toLowerCase().includes("pudu"),
+      "N2: with the vault open (the real unlock) a vault name's word, case folded, and a place are refused with words that name neither, nothing is sent; a clean note goes with its own moment: " + J([named, place, clean, edits(p).length]));
+    /* the rules, on a vault of our own: a name by any word of three letters or more, a place as a whole phrase */
+    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Ng Quill Bee (Marlowe Heights)'},places:{'VZ9-ZZZ':{addr:'Lot 9, Jalan Suria Dua'}},slip:null}");
+    const v = async (text) => p.words(text);
+    const hits = ["saw bee today", "rang zaphod", "RANG ZAPHOD", "Quill said yes", "ng quill", "the marlowe heights depot", "Lot 9, JALAN suria dua, Friday", "marlowe  HEIGHTS"], passes = ["rang ng", "marlowe alone", "heights alone", "jalan only", "jalan suria", "lot 9", "marlowe or heights", "zap", "a quil"];
+    const hitBad = [], passBad = [];
+    for (const x of hits) if ((await v(x)) !== "hit") hitBad.push(x);
+    for (const x of passes) if ((await v(x)) !== "ok") passBad.push(x);
+    ok(hitBad.length === 0, "N3: a name is matched on any of its words of three letters or more (case folded), a place as a whole phrase, in the locality and in the address: " + J(hitBad));
+    ok(passBad.length === 0, "N3: a name's word of two letters, a place's single common word and a part of a word pass: " + J(passBad));
+    /* a refund edit's note (Ask E) */
+    const refundBody = { kind: "refundPaid", party: "CX1-ZED", since: "2031-01-01", amount: 40, paidOn: "2031-03-03" };
+    const nameNote = await p.send({ ...refundBody, note: "Zaphod returned it" }), okNote = await p.send({ ...refundBody, note: "returned in cash", at: AT(21) });
+    ok(nameNote === NAMED && okNote === "" && edits(p).length === 3 && edits(p)[2].note === "returned in cash" && edits(p)[2].at === AT(21),
+      "N4: a refund edit's note is read the same way before it leaves: a name's word is refused and nothing is sent, a clean note goes: " + J([nameNote, okNote, edits(p).length]));
+    /* a Desk refusal comes back as the page's plain words, never thrown */
+    const refusedWords = await p.send({ kind: "partyNote", party: "VX9-AAA", note: "Gas from December.", next: "2031-03-20", at: AT(22) });
+    ok(refusedWords === "Pick a real day to follow up on." && edits(p).length === 4, "N4: when the Desk refuses what was sent, sendEdit answers with the page's plain words: " + J(refusedWords));
+    /* N6: every refusal of the contact log a person can reach says something of its own, never the general sentence and never the retired word */
+    const ctxF = { roster: fresh.state.roster, purchases: fresh.purchases }, bareM = { kind: "lotMark", party: "VX9-AAA", lot: "p901" };
+    const raws = [{ ...NOTE, note: "x".repeat(301) }, { ...NOTE, note: " " }, { ...NOTE, next: "x" }, { ...NOTE, party: "NOPE-1" }, { ...MARK, lot: "p999" }, { ...MARK, lot: "p902", short: 1 }, { ...MARK, onTime: "x" }, { ...MARK, quality: 9 }, { ...MARK, short: 99 }, bareM]
+      .map(({ at, ...f }) => E.contactFault(f, ctxF)).concat([E.contactFault({ ...bareM, quality: 3 }, { roster: ctxF.roster, purchases: null })]);
+    const general = await p.w.__owner("plainRefusal('zz unknown words')"), said = [];
+    for (const r of raws) said.push(await p.w.__owner("plainRefusal(" + J(r) + ")"));
+    ok(raws.every(Boolean) && said.every((x, i) => x && x !== general && !/supplier/i.test(x)) && new Set(said).size === said.length, "N6: each refusal of the contact log has its own plain sentence on Salt Admin, none the general one or the word supplier: " + J(said.map((x, i) => x === general ? "GENERAL: " + raws[i] : x)));
+  } catch (e) { ok(false, "N stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
+
+  /* N4b: the refund card reads its edit through the same check before it sends (Ask E): the page's own check is swapped for one that refuses, then for one that lets it by */
+  p = await richOwnerPage({ pageWork, bare: true, probe: true,
+    inputsAnswer: (j) => ({ ...j, catalog: { ...j.catalog, openRefunds: [{ party: "CX1-ZED", since: "2026-10-01", amount: 40 }], editWaiting: [] } }),
+    extra: (route) => (route === "/all/maker/inputs/edit" ? { ok: true, queued: true } : undefined) });
+  try {
+    await p.work.quiet();
+    enter(p.d, "customers", "accounts"); await p.work.quiet();
+    const acct = [...p.d.querySelectorAll("#rlist [data-u]")].find((c) => (c.querySelector(".acode") || {}).textContent === "CX1-ZED");
+    acct.querySelector('[data-act="acct.open"]').click(); await p.work.quiet(); await p.work.quiet();
+    const tap = async (n) => { for (let i = 0; i < n; i++) { const b = p.d.querySelector('[data-act="acct.refund"][data-key$=":refundPaid"]'); if (b) b.click(); await p.work.quiet(); await p.work.quiet(); } };
+    const say = () => t(p.d.querySelector("section.arefund [role=status]"));
+    await p.w.__owner("editWords=function(b){ window.__read=(window.__read||[]).concat([b.kind]); return " + J(NAMED) + "; }");
+    await tap(2);
+    const heldSay = say(), heldPosts = edits(p).length;
+    await p.w.__owner("editWords=function(b){ window.__read=(window.__read||[]).concat([b.kind]); return ''; }");
+    await tap(2);
+    ok(heldSay === NAMED && heldPosts === 0 && edits(p).length === 1 && edits(p)[0].kind === "refundPaid" && J(await p.w.__owner("window.__read")) === J(["refundPaid", "refundPaid"]),
+      "N4: the refund card reads its edit through the page's name check before it sends: when the check refuses nothing is sent and its words stand on the card, when it lets it by the edit goes: " + J([heldSay, heldPosts, edits(p).length]));
+  } catch (e) { ok(false, "N4b stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
+
+  /* N5: Approve runs the check again, on the device that approves */
+  const dr = (id, kind, row) => ({ id, status: "pending", collection: "edit", party: row.party, entry: { type: "EDIT", party: row.party, at: id, payload: { mode: "edit", kind, party: row.party } }, row, flags: [], reasoning: "Files it." });
+  const noteRow = (at, note, next) => ({ kind: "partyNote", date: "2031-03-03", party: "VX9-AAA", how: "note", next: next || null, note, at });
+  const D_NAMED = dr(AT(10), "partyNote", noteRow(AT(10), "Spoke to Zaphod about December.")), D_CLEAN = dr(AT(11), "partyNote", noteRow(AT(11), "Gas at RM 52 a unit from December.", "2031-03-20"));
+  const D_MARK = dr(AT(12), "lotMark", { kind: "lotMark", date: "2031-03-03", party: "VX9-AAA", how: "delivery", lot: "p901", onTime: false, quality: 4, short: 3, note: "", at: AT(12) });
+  const D_REFUND = dr(AT(13), "refundPaid", { kind: "refundPaid", party: "CX1-ZED", since: "2031-01-01", amount: 40, paidOn: "2031-03-03", note: "Zaphod returned it" });
+  const drafts = [D_NAMED, D_CLEAN, D_MARK, D_REFUND];
+  const approveOpen = async () => {
+    const q = await open({ review: (j) => ({ ...j, orders: [], drafts: drafts.map((d) => JSON.parse(J(d))), queue: [], trips: [], sameDay: [], rows: [] }) });
+    const go = async (n) => { n.click(); await q.work.quiet(); };
+    await go(byAct(q.d, "nav.orders")); await go(byAct(q.d, "part.orders.approve"));
+    q.card = (id) => q.d.querySelector('[data-maker-card="draft:' + id + '"]');
+    q.pick = (id) => go(byAct(q.card(id), "draft.approve"));
+    q.confirm = () => go(byAct(q.d.getElementById("apBar"), "approve.confirm"));
+    q.many = () => q.posts.filter((x) => x.route === "/all/maker/drafts/decide-many").map((x) => x.body);
+    q.ownVault = async () => { await q.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Ng Quill (Marlowe Heights)'},places:{},slip:null}"); };
+    return q;
+  };
+  p = await approveOpen();
+  try {
+    const cn = p.card(D_NAMED.id), cm = p.card(D_MARK.id);
+    ok(t(cn.querySelector(".apverb")) === "Note" && t(cn.querySelector(".apparty")) === "VX9-AAA" && t(cn.querySelector(".apsays")) === "Spoke to Zaphod about December."
+      && t(p.card(D_CLEAN.id).querySelector(".apverb")) === "Note" && /Follow up on 20 Mar 2031/.test(t(p.card(D_CLEAN.id))) && t(cm.querySelector(".apverb")) === "Delivery" && t(cm.querySelector(".apsays")) === "p901, late, quality 4 of 5, 3 units short"
+      && !/partyNote|lotMark|Order date|[^a-z]How[^a-z]/.test(t(cn) + " " + t(cm) + " " + t(p.card(D_CLEAN.id))) && /Lot\s*p901/.test(t(cm)) && /Units short\s*3/.test(t(cm)) && /Follow up\s*20 Mar 2031/.test(t(p.card(D_CLEAN.id))),
+    "N5: Approve's cards say Note and Delivery, name the party by its code, and say what the note or mark carries (the mark's lot, late, quality, units short; the note's follow-up day and words): " + J([t(cn), t(cm)]));
+    /* vault shut: a card with words cannot be read, nothing is decided and the pick stays; a mark with no words needs no vault */
+    await p.pick(D_NAMED.id); await p.pick(D_CLEAN.id); await p.confirm();
+    ok(p.many().length === 0 && t(p.d.querySelector("#makerDrafts .apdone")).includes(SHUT) && t(p.d.querySelector("#apBar .apbar__line")) === "2 to approve",
+      "N5: with the vault shut Confirm decides nothing, says 'Open the vault to check the words', and keeps the picks: " + J([p.many(), t(p.d.querySelector("#makerDrafts .apdone")), t(p.d.querySelector("#apBar .apbar__line"))]));
+    await p.pick(D_NAMED.id); await p.pick(D_CLEAN.id);   /* un-tick both */
+    await p.pick(D_MARK.id); await p.confirm();
+    ok(p.many().length === 1 && J(p.many()[0]) === J({ approve: [D_MARK.id], reject: [] }), "N5: a mark with no words is decided with the vault shut: " + J(p.many()));
+  } catch (e) { ok(false, "N5 shut stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
+  p = await approveOpen();
+  try {
+    await unlockPage(p.w, p.work, p.slipPass); await p.ownVault();
+    for (const d of [D_NAMED, D_CLEAN, D_REFUND]) await p.pick(d.id);
+    await p.confirm();
+    const many = p.many();
+    const gone = (id) => { const c = p.card(id); return c ? (c.querySelector(".aprefused__why") || {}).textContent || "" : ""; };
+    ok(many.length === 1 && J(many[0]) === J({ approve: [D_CLEAN.id], reject: [] }) && /A name or place from your vault is in the note/.test(gone(D_NAMED.id)) && /A name or place from your vault is in the note/.test(gone(D_REFUND.id)) && gone(D_CLEAN.id) === "",
+      "N5: with the vault open Approve reads each note again: a note and a refund edit's note holding a name are refused on their cards with why and decided by nothing, the clean one goes: " + J([many, gone(D_NAMED.id), gone(D_REFUND.id)]));
+    ok(!/zaphod/i.test(gone(D_NAMED.id) + gone(D_REFUND.id)), "N5: and the refusal never says what matched");
+  } catch (e) { ok(false, "N5 open stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
+}

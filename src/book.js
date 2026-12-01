@@ -215,7 +215,7 @@ const TAP_PURE = ["STATED_STOCK", "PROD_OPENING", "COUNTS", "COUNT_ON", "loans",
 /* S5: and, when a roster entry or a rename was among the folded, what the road writes: the roster, the associates and partners, the places and the starting %s (a rename re-keys sales and purchases too, already compared) */
 const ROSTER_PURE = ["roster", "associates", "partners", "PLACED", "TIER_OF", "INTRODUCTIONS"];   /* INTRODUCTIONS: an Add ID files a referee's first week (R3, Fable's review) */
 /* S5f-5: and, when an edit entry was among the folded, the refunds it marked paid or took off (a refund carries no rid, so it is keyed by its content: an edit is the one entry that changes or removes rows of such a list, and the strict load below allows exactly that many rows to go) */
-const EDIT_PURE = ["customerRefunds", "MARKET"];   /* 11 Nov 2026: and his market switch and re-anchored points */
+const EDIT_PURE = ["customerRefunds", "MARKET", "contacts"];   /* 11 Nov 2026: and his market switch and re-anchored points; 01 Dec 2026, Vendors part 3: and the contact log's one row a note or a delivery mark */
 /* THE TAP CHECK: the view as it stood before a load against the view after it, for the entries the load folded. If the fold and the tap run one law the view does not move.
    Always the rows the entries minted; and, when the batch was nothing but entries (`pure`), every list and document but the notes and the watermark (stock, counts, loans). Names only. */
 export function tapDiffer(pre, post, folded, pure) {
@@ -358,7 +358,7 @@ export class Book {
         for (const e of done) sql.exec("UPDATE booked SET folded_at = ? WHERE seq = ?", at, e.seq);
         movedBy = done.flatMap((e) => { const fx = e.effects ? JSON.parse(e.effects) : null; return ((fx && fx.renames) || []).map((rn) => ({ pairs: rn.pairs || [] })); });   /* in booked order */
         const rest = evs.filter((e) => !done.includes(e)), post = this.viewOf(rest);
-        tap = { folded: done.length, open: rest.length, edits: done.filter((e) => JSON.parse(e.item).collection === "edit").length, stuck: post.stuck.map((s) => s.id), clash,
+        tap = { folded: done.length, open: rest.length, edits: done.filter((e) => { const it = JSON.parse(e.item); return it.collection === "edit" && !["partyNote", "lotMark"].includes((it.row || {}).kind); }).length, stuck: post.stuck.map((s) => s.id), clash,
           differ: done.length ? tapDiffer(pre, post, done.map((e) => ({ rids: JSON.parse(e.rids), coll: JSON.parse(e.item).collection, fx: e.effects ? JSON.parse(e.effects) : null })), !!opts.pure && !rest.length) : [] };
       }
       /* 25 Nov 2026: A RENAME MOVES ROWS THAT CARRY NO RID. A roster code, an associate, a partner: a list of plain codes is keyed by its content, so a rename this load folds takes the

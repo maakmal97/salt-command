@@ -522,7 +522,8 @@ function partnerEntry({at,code,raw}){
 }
 /* S5f-5 (Ask A): A HAND EDIT OF THE LEDGER HE APPROVES, for the two common ones the flip would otherwise leave to the laptop: a refund the book still owes marked paid (`refundPaid`, with the day it went back), and a stale
    refund taken off (`refundRemove`). A refund has no id of its own, so it is named by the three things it carries (party, since, amount) and must be the ONE open refund those name. It moves no stock and no sale. */
-function editEntry({at,kind,party,since,amount,paidOn=null,note=null,raw}){
+function editEntry({at,kind,party,since,amount,paidOn=null,note=null,raw,next,lot,onTime,quality,short}){
+  if(CONTACT_KINDS.includes(kind))return contactEntry({at,kind,party,note,next,lot,onTime,quality,short,raw});
   return {at,type:'EDIT',party,qty:null,total:null,status:'edit',
     raw:raw===undefined?(kind==='refundPaid'?'Mark paid: the RM '+amount+' refund to '+party+' of '+since+', returned on '+paidOn:'Remove the RM '+amount+' refund to '+party+' of '+since+' from the book'):raw,
     payload:{mode:'edit',kind,party,since,amount,...(paidOn?{paidOn}:{}),...(note?{note}:{})}};
@@ -544,6 +545,63 @@ function klDayOf(at){const t=Date.parse(at);return isFinite(t)?new Date(t+8*36e5
 function editRefunds(list,p){
   return (list||[]).map((r,i)=>[r,i]).filter(([r])=>r&&!r.paidOn&&r.party===p.party&&r.since===p.since&&+r.amount===+p.amount);
 }
+/* 01 DEC 2026, THE CONTACT LOG (docs/plan-vendors.html, Part 3): A NOTE on a party and a MARK on a lot's delivery, two more kinds of the `edit` entry, each appending ONE row to the
+   Book's `contacts` and writing nothing else. A note is {date, party, how:'note', next, note, at}; a mark is {date, party, how:'delivery', lot, onTime, quality, short, note, at}, the keys he gave.
+   A mark names its lot as `lot`, never `rid`: the Book keys any row that carries a rid by it across every list, so a mark holding p063 would stand in for p063 itself. They carry no cash, units, total or
+   price. `null` is a key not given. contactFault is the ONE check: the Worker's makerEdit, the drafter and the fold's plan each call it over the book they hold, so the three cannot drift. The party is
+   the owner code (never a resale account's -R), and a mark's lot must be a purchase whose vendor, by owner code, is that party (p062, sold by CM4-TO-R, is marked from CM4-TO). A row carries its `at`, so two
+   like notes on one day stay two rows, and the fold files one `at` once. ctx = {roster, purchases}; purchases null means the lots were not read. */
+const CONTACT_KINDS=['partyNote','lotMark'];
+const CONTACT_WORDS=300;
+const CONTACT_MONEY=/^(cash|units?|qty|kg|total|price|rate|amount|rm|cost|freight|delivery|paid|paidOn|owed|settledRM|deliveredQty|movedUnits|receivedQty)$/i;
+function contactEntry({at,kind,party,note,next,lot,onTime,quality,short,raw}){
+  const mark=kind==='lotMark',given=v=>v!==undefined&&v!==null;
+  return {at,type:'EDIT',party,qty:null,total:null,status:'edit',
+    raw:raw===undefined?(mark?'Delivery of '+lot+' from '+party:'Note on '+party):raw,
+    payload:Object.assign({mode:'edit',kind,party},mark&&given(lot)?{lot}:{},given(note)?{note:typeof note==='string'?note.trim():note}:{},
+      !mark&&given(next)?{next}:{},mark&&given(onTime)?{onTime}:{},mark&&given(quality)?{quality}:{},mark&&given(short)?{short}:{})};
+}
+function contactFault(p,ctx){
+  const kind=p&&p.kind,mark=kind==='lotMark',word=mark?'A delivery mark':'A note',given=v=>v!==undefined&&v!==null;
+  if(!CONTACT_KINDS.includes(kind))return String(kind)+' is not a note or a delivery mark.';
+  const keys=Object.keys(p).filter(k=>k!=='mode'&&k!=='kind'&&given(p[k]));
+  if(Object.keys(p).includes('rid'))return word+' never carries a rid; a mark names its lot as lot.';
+  if(keys.some(k=>CONTACT_MONEY.test(k)))return word+' carries no cash, units, total or price.';
+  const own=mark?['party','lot','onTime','quality','short','note']:['party','next','note'];
+  if(keys.some(k=>!own.includes(k)))return word+' carries only its party, its words and '+(mark?'its lot, on time, quality and units short':'a follow-up day')+'.';
+  const roster=(ctx&&ctx.roster)||[];
+  if(typeof p.party!=='string'||!roster.includes(p.party)||isBucket(p.party))return "Choose a party on the roster, by its own code and not a resale account's.";
+  const words=given(p.note)?p.note:'';
+  if(given(p.note)&&(typeof p.note!=='string'||p.note.length>CONTACT_WORDS))return 'A note is text of '+CONTACT_WORDS+' characters at most.';
+  if(!mark){
+    if(!words.trim())return 'A note needs its words.';
+    if(given(p.next)&&!(typeof p.next==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(p.next)&&isFinite(Date.parse(p.next+'T00:00:00Z'))&&new Date(p.next+'T00:00:00Z').toISOString().slice(0,10)===p.next))return 'A follow-up day is a real date in YYYY-MM-DD.';
+  }else{
+    const lots=ctx&&ctx.purchases;
+    if(!Array.isArray(lots))return 'The lots on the book could not be read, so the mark could not be checked.';
+    const lot=typeof p.lot==='string'&&p.lot?lots.find(x=>x&&x.rid===p.lot):null;
+    if(!lot)return 'Choose a purchase lot the book holds.';
+    if(ownerCode(lot.supplier)!==p.party)return "That lot was bought from another vendor. Mark it from that vendor's page.";
+    if(given(p.onTime)&&typeof p.onTime!=='boolean')return 'On time is yes or no.';
+    if(given(p.quality)&&!(typeof p.quality==='number'&&Number.isInteger(p.quality)&&p.quality>=1&&p.quality<=5))return 'Quality is a whole number from 1 to 5.';
+    if(given(p.short)&&!(typeof p.short==='number'&&Number.isFinite(p.short)&&p.short>=0&&p.short<=(+lot.qty||0)))return "Units short is a figure from nothing up to the lot's units.";
+    if(!given(p.onTime)&&!given(p.quality)&&!given(p.short)&&!words.trim())return 'A delivery mark says something: on time, quality, units short or a note.';
+  }
+  return '';
+}
+/* the contacts row an entry files: the day is the Kuala Lumpur day of its moment, the keys only those he gave, never a rid and never the kind */
+function contactRow(p,at){
+  const mark=p.kind==='lotMark',words=typeof p.note==='string'?p.note.trim():'',date=klDayOf(at);
+  if(!mark)return {date,party:p.party,how:'note',next:p.next||null,note:words,at};
+  const row={date,party:p.party,how:'delivery',lot:p.lot};
+  if(typeof p.onTime==='boolean')row.onTime=p.onTime;
+  if(p.quality!=null)row.quality=p.quality;
+  if(p.short!=null)row.short=p.short;
+  row.note=words;row.at=at;
+  return row;
+}
+/* the draft's row (the kind beside the contacts row, so the fold can tell which check to run); the fold files contactRow of it */
+function contactDraftRow(at,p){return Object.assign({kind:p.kind},contactRow(p,at));}
 function renameEntry({at,from,to,geo=null,raw}){
   return {at,type:'RENAME',party:from,qty:null,total:null,status:'rename',
     raw:raw===undefined?'Amend ID: re-key '+from+' to '+to+' wherever the book names it':raw,
@@ -2133,7 +2191,7 @@ function renameInBook(book,pairs){
   walk(book);return n;
 }
 
-return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,partnerGate:partnerGate,overMedian:overMedian,friendDay:friendDay,friendRow:friendRow,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
+return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,partnerGate:partnerGate,overMedian:overMedian,friendDay:friendDay,friendRow:friendRow,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,CONTACT_KINDS:CONTACT_KINDS,CONTACT_WORDS:CONTACT_WORDS,contactFault:contactFault,contactRow:contactRow,contactDraftRow:contactDraftRow,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
         txDeferUnits:txDeferUnits,txPendUnits:txPendUnits,txPendUnitsRaw:txPendUnitsRaw,txPendRM:txPendRM,txStat:txStat,txDates:txDates,txGoods:txGoods,closeGoods:closeGoods,
         poRecvUnits:poRecvUnits,poCash:poCash,poLive:poLive,poOwed:poOwed,poRate:poRate,poOpenUnits:poOpenUnits,supplierLosses:supplierLosses,poStat:poStat,provRate:provRate,saleProvRate:saleProvRate,saleLadder:saleLadder,saleProvSince:saleProvSince,SALE_FULL_DAYS:SALE_FULL_DAYS,
         daysBetween:daysBetween,dayAge:dayAge,walk:walk,lotAlloc:lotAlloc,stockBasis:stockBasis,latestCogs:latestCogs,lotRate:lotRate,lotLead:lotLead,lotMark:lotMark,lotShort:lotShort,lotOnTime:lotOnTime,vendorStats:vendorStats,vendorDeliveries:vendorDeliveries,coverStats:coverStats,restockPlan:restockPlan,commitments:commitments,LIGHT_DAYS:LIGHT_DAYS,restockLight:restockLight,restockSupply:restockSupply,

@@ -1,0 +1,331 @@
+[
+  {
+    "name": "W3 a rid is let through",
+    "file": "engine/position.mjs",
+    "find": "if(Object.keys(p).includes('rid'))return word+' never carries a rid; a mark names its lot as lot.';",
+    "replace": "if(false)return word+' never carries a rid; a mark names its lot as lot.';"
+  },
+  {
+    "name": "W2 money keys let through",
+    "file": "engine/position.mjs",
+    "find": "if(keys.some(k=>CONTACT_MONEY.test(k)))return word+' carries no cash, units, total or price.';",
+    "replace": "if(false)return word+' carries no cash, units, total or price.';"
+  },
+  {
+    "name": "W2 price is not a money key",
+    "file": "engine/position.mjs",
+    "find": "|total|price|rate|",
+    "replace": "|total|rate|"
+  },
+  {
+    "name": "W4 a field with no place is let through",
+    "file": "engine/position.mjs",
+    "find": "if(keys.some(k=>!own.includes(k)))return",
+    "replace": "if(false)return"
+  },
+  {
+    "name": "W6 a party off the roster",
+    "file": "engine/position.mjs",
+    "find": "||!roster.includes(p.party)||isBucket(p.party))return",
+    "replace": "||isBucket(p.party))return"
+  },
+  {
+    "name": "W6 a resale account as the party",
+    "file": "engine/position.mjs",
+    "find": "!roster.includes(p.party)||isBucket(p.party))return",
+    "replace": "!roster.includes(p.party))return"
+  },
+  {
+    "name": "W5 301 characters stand",
+    "file": "engine/position.mjs",
+    "find": "p.note.length>CONTACT_WORDS))return",
+    "replace": "p.note.length>CONTACT_WORDS+1))return"
+  },
+  {
+    "name": "W5 words that are not text",
+    "file": "engine/position.mjs",
+    "find": "(typeof p.note!=='string'||p.note.length>CONTACT_WORDS)",
+    "replace": "(p.note.length>CONTACT_WORDS)"
+  },
+  {
+    "name": "W5 a note with no words",
+    "file": "engine/position.mjs",
+    "find": "if(!words.trim())return 'A note needs its words.';",
+    "replace": "if(false)return 'A note needs its words.';"
+  },
+  {
+    "name": "W7 a day that is not a day (30 February)",
+    "file": "engine/position.mjs",
+    "find": "&&new Date(p.next+'T00:00:00Z').toISOString().slice(0,10)===p.next))return",
+    "replace": "))return"
+  },
+  {
+    "name": "W8 any lot will do",
+    "file": "engine/position.mjs",
+    "find": "lots.find(x=>x&&x.rid===p.lot)",
+    "replace": "lots.find(x=>x)"
+  },
+  {
+    "name": "W9 the lot's vendor read as written, not by owner code",
+    "file": "engine/position.mjs",
+    "find": "if(ownerCode(lot.supplier)!==p.party)return",
+    "replace": "if(lot.supplier!==p.party)return"
+  },
+  {
+    "name": "W9 the lot's vendor not asked",
+    "file": "engine/position.mjs",
+    "find": "if(ownerCode(lot.supplier)!==p.party)return \"That lot was bought from another vendor. Mark it from that vendor's page.\";",
+    "replace": "if(false)return \"That lot was bought from another vendor. Mark it from that vendor's page.\";"
+  },
+  {
+    "name": "W12 on time of any kind",
+    "file": "engine/position.mjs",
+    "find": "if(given(p.onTime)&&typeof p.onTime!=='boolean')return",
+    "replace": "if(false)return"
+  },
+  {
+    "name": "W10 a quality of 6",
+    "file": "engine/position.mjs",
+    "find": "p.quality>=1&&p.quality<=5))return",
+    "replace": "p.quality>=1&&p.quality<=6))return"
+  },
+  {
+    "name": "W10 a quality not whole",
+    "file": "engine/position.mjs",
+    "find": "typeof p.quality==='number'&&Number.isInteger(p.quality)&&",
+    "replace": "typeof p.quality==='number'&&"
+  },
+  {
+    "name": "W11 units short below nought",
+    "file": "engine/position.mjs",
+    "find": "p.short>=0&&p.short<=(+lot.qty||0)",
+    "replace": "p.short>=-1&&p.short<=(+lot.qty||0)"
+  },
+  {
+    "name": "W11 units short over the lot",
+    "file": "engine/position.mjs",
+    "find": "p.short>=0&&p.short<=(+lot.qty||0)",
+    "replace": "p.short>=0"
+  },
+  {
+    "name": "W13 a mark that says nothing",
+    "file": "engine/position.mjs",
+    "find": "if(!given(p.onTime)&&!given(p.quality)&&!given(p.short)&&!words.trim())return",
+    "replace": "if(false)return"
+  },
+  {
+    "name": "F1 a mark short dropped from the row",
+    "file": "engine/position.mjs",
+    "find": "if(p.short!=null)row.short=p.short;",
+    "replace": "if(false)row.short=p.short;"
+  },
+  {
+    "name": "D1 the row's day is the UTC day",
+    "file": "engine/position.mjs",
+    "find": "date=klDayOf(at);",
+    "replace": "date=String(at).slice(0,10);"
+  },
+  {
+    "name": "D1 the draft row carries no kind",
+    "file": "engine/position.mjs",
+    "find": "function contactDraftRow(at,p){return Object.assign({kind:p.kind},contactRow(p,at));}",
+    "replace": "function contactDraftRow(at,p){return contactRow(p,at);}"
+  },
+  {
+    "name": "W1 a mark names its lot as rid",
+    "file": "engine/position.mjs",
+    "find": "mark&&given(lot)?{lot}:{}",
+    "replace": "mark&&given(lot)?{rid:lot}:{}"
+  },
+  {
+    "name": "F7 the plan does not run the check",
+    "file": "engine/apply.mjs",
+    "find": ": E.contactFault(said, { roster: book.roster || [], purchases: book.purchases || [] });",
+    "replace": ": \"\";"
+  },
+  {
+    "name": "F7 the plan does not ask the row's kind",
+    "file": "engine/apply.mjs",
+    "find": "how !== (r.kind === \"lotMark\" ? \"delivery\" : \"note\")",
+    "replace": "false"
+  },
+  {
+    "name": "F1 the plan files the draft row whole",
+    "file": "engine/apply.mjs",
+    "find": "entry.contact = E.contactRow(said, at);",
+    "replace": "entry.contact = { ...r };"
+  },
+  {
+    "name": "F6 a replay is filed again",
+    "file": "engine/apply.mjs",
+    "find": "if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr });",
+    "replace": "book.contacts.push({ ...cr });"
+  },
+  {
+    "name": "F8 the contact log is not compared when an edit folds",
+    "file": "src/book.js",
+    "find": "const EDIT_PURE = [\"customerRefunds\", \"MARKET\", \"contacts\"];",
+    "replace": "const EDIT_PURE = [\"customerRefunds\", \"MARKET\"];"
+  },
+  {
+    "name": "F9 a contact edit excuses a row lost elsewhere",
+    "file": "src/book.js",
+    "find": "&& ![\"partyNote\", \"lotMark\"].includes((it.row || {}).kind)",
+    "replace": "&& true"
+  },
+  {
+    "name": "W1 a note or a mark goes the refund edit's road",
+    "file": "src/maker-inputs.js",
+    "find": "if (object(body) && POSITION_ENGINE.CONTACT_KINDS.includes(body.kind)) return makerContact(body, book);",
+    "replace": "if (false) return makerContact(body, book);"
+  },
+  {
+    "name": "W14 a note with no moment",
+    "file": "src/maker-inputs.js",
+    "find": "if (!timestamp(body.at)) return { error: \"A note or a mark needs its canonical request timestamp.\" };",
+    "replace": ""
+  },
+  {
+    "name": "D1 the drafter does not know a note",
+    "file": "src/drafter.js",
+    "find": "if (pay.mode === \"edit\" && POSITION_ENGINE.CONTACT_KINDS.includes(pay.kind)) return contactEditRow(entry, pay, book);",
+    "replace": "/* mutated */"
+  },
+  {
+    "name": "D3 a read with no lots checks against none",
+    "file": "src/drafter.js",
+    "find": "purchases: Array.isArray(book.purchases) ? book.purchases : null",
+    "replace": "purchases: book.purchases || []"
+  },
+  {
+    "name": "M1 a row with no outcome is a no-reply follow-up",
+    "find": "k.outcome==='noreply'&&k.date&&dbet(k.date)>=3",
+    "replace": "k.date&&dbet(k.date)>=3"
+  },
+  {
+    "name": "N1 a shut vault reads every note as clean",
+    "file": "stmt/owner.js",
+    "find": "if(!makerVault) return 'shut';",
+    "replace": "if(!makerVault) return 'ok';"
+  },
+  {
+    "name": "N3 a name matched on any word, short ones too",
+    "file": "stmt/owner.js",
+    "find": "if(w.length>=3&&have[w]) hit=true;",
+    "replace": "if(have[w]) hit=true;"
+  },
+  {
+    "name": "N3 a name matched on words of four letters or more",
+    "file": "stmt/owner.js",
+    "find": "if(w.length>=3&&have[w]) hit=true;",
+    "replace": "if(w.length>=4&&have[w]) hit=true;"
+  },
+  {
+    "name": "N3 the words not case folded",
+    "file": "stmt/owner.js",
+    "find": "String(text==null?'':text).toLowerCase().split(",
+    "replace": "String(text==null?'':text).split("
+  },
+  {
+    "name": "N3 a place matched on any one of its words",
+    "file": "stmt/owner.js",
+    "find": "return t.length>0&&flat.indexOf(' '+t.join(' ')+' ')>=0; }",
+    "replace": "return t.some(function(w){ return have[w]; }); }"
+  },
+  {
+    "name": "N2 a locality not read",
+    "file": "stmt/owner.js",
+    "find": "if(where.toLowerCase()!=='to be confirmed'&&phrase(where)) hit=true;",
+    "replace": "if(false) hit=true;"
+  },
+  {
+    "name": "N3 an address not read",
+    "file": "stmt/owner.js",
+    "find": "if(e&&typeof e.addr==='string'&&phrase(e.addr)) hit=true;",
+    "replace": "if(false) hit=true;"
+  },
+  {
+    "name": "N2 the check says nothing",
+    "file": "stmt/owner.js",
+    "find": "return v==='shut'?NOTE_SHUT_SAID:v==='hit'?NOTE_NAME_SAID:'';",
+    "replace": "return '';"
+  },
+  {
+    "name": "N2 sendEdit does not check",
+    "file": "stmt/owner.js",
+    "find": "var held=editWords(body); if(held) return held;",
+    "replace": "var held=''; if(held) return held;"
+  },
+  {
+    "name": "N4 sendEdit throws the Desk's refusal away",
+    "file": "stmt/owner.js",
+    "find": "catch(error){ return error.message; }",
+    "replace": "catch(error){ return ''; }"
+  },
+  {
+    "name": "N4 the refund card does not check its edit",
+    "file": "stmt/owner.js",
+    "find": "var held=editWords(body); if(held){ answer.textContent=held; return; }",
+    "replace": "var held=''; if(held){ answer.textContent=held; return; }"
+  },
+  {
+    "name": "N5 Approve decides with the vault shut",
+    "file": "stmt/owner.js",
+    "find": "if(said.indexOf('shut')>=0){",
+    "replace": "if(false){"
+  },
+  {
+    "name": "N5 Approve books a note holding a name",
+    "file": "stmt/owner.js",
+    "find": "if(said[i]!=='hit') return true;",
+    "replace": "return true;"
+  },
+  {
+    "name": "N5 Approve reads no draft's words",
+    "file": "stmt/owner.js",
+    "find": "return r&&typeof r.note==='string'?r.note:''; }",
+    "replace": "return ''; }"
+  },
+  {
+    "name": "N5 a note and a mark are both Edit",
+    "file": "stmt/owner.js",
+    "find": "var CONTACT_WORD={partyNote:'Note', lotMark:'Delivery'};",
+    "replace": "var CONTACT_WORD={partyNote:'Edit', lotMark:'Edit'};"
+  },
+  {
+    "name": "N5 a note's follow-up day is not said",
+    "file": "stmt/owner.js",
+    "find": "else if(r.next) out.push('Follow up on '+fmtWhen(r.next));",
+    "replace": "else if(false) out.push('Follow up on '+fmtWhen(r.next));"
+  },
+  {
+    "name": "N5 a mark's quality is not said",
+    "file": "stmt/owner.js",
+    "find": "r.quality!=null?'quality '+r.quality+' of 5':'', ",
+    "replace": ""
+  },
+  {
+    "name": "N6 a refusal with no plain words",
+    "file": "stmt/owner.js",
+    "find": "'On time is yes or no.':'Choose on time or late.',",
+    "replace": ""
+  },
+  {
+    "name": "N6 a refusal that names the retired word",
+    "file": "stmt/owner.js",
+    "find": "'Quality is a whole number from 1 to 5.':'Choose a quality from 1 to 5.',",
+    "replace": "'Quality is a whole number from 1 to 5.':'Ask the supplier for a quality from 1 to 5.',"
+  },
+  {
+    "name": "N5 Approve's Details name the kind, the how and the order date",
+    "file": "stmt/owner.js",
+    "find": "delete c.kind; delete c.how; delete c.date;",
+    "replace": ""
+  },
+  {
+    "name": "N5 Approve's Details say Next and Short",
+    "file": "stmt/owner.js",
+    "find": "if(c.next){ c.followUp=c.next; } delete c.next;",
+    "replace": ""
+  }
+]

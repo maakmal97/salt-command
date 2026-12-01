@@ -1201,10 +1201,25 @@ export function makerMarket(body, book, pending = []) {
   return proposed(POSITION_ENGINE.marketEditEntry({ at: body.at, kind: "anchor", product, q, price, why: side ? why : null }), book);
 }
 
+/* 01 DEC 2026, THE CONTACT LOG (the Vendors plan, Part 3): a note on a party (`partyNote`) or a delivery mark on a lot (`lotMark`), the two new kinds of the `edit` entry; each files one row of `contacts` and nothing else.
+   The check is the engine's contactFault, the one the drafter and the fold run too: any cash, units, total, price or rid, a note over 300 characters, a code off the roster or a resale account's, a lot that is not a
+   purchase of this party by owner code (p062, sold by CM4-TO-R, is marked from CM4-TO), a quality outside 1 to 5, units short over the lot's, an on time that is not yes or no, a follow-up day that is not a real day. A body
+   carries no day of its own (it is the day of its moment) and no twin guard stands: each note is its own row, and the same request is the request claim's to answer once. Whether the words hold a name is the device's
+   to say, against the vault (stmt/owner.js, noteVerdict); the Worker has no vault and sees only these words. */
+export function makerContact(body, book) {
+  if (!timestamp(body.at)) return { error: "A note or a mark needs its canonical request timestamp." };
+  if (!ready(book)) return { error: "The Desk mirror is being seeded." };
+  const { at, ...fields } = body;
+  const fault = POSITION_ENGINE.contactFault(fields, { roster: book.state.roster || [], purchases: Array.isArray(book.purchases) ? book.purchases : null });
+  if (fault) return { error: fault };
+  return proposed(POSITION_ENGINE.editEntry({ at, ...fields }), book);
+}
+
 /* S5f-5 (Ask A): a hand edit of one open refund, for Salt Admin's refund card: marked paid on a day, or removed as stale. The refund is named by party, since and amount (it has no id), drafted through the drafter's own
    `edit` branch, which checks it is the ONE open refund those pick out when the Book's read carries the refunds. Nothing is queued twice: an edit of the same refund already waiting is a twin. */
 export function makerEdit(body, book, pending = []) {
   if (object(body) && POSITION_ENGINE.MARKET_KINDS.includes(body.kind)) return makerMarket(body, book, pending);
+  if (object(body) && POSITION_ENGINE.CONTACT_KINDS.includes(body.kind)) return makerContact(body, book);
   const keys = ["at", "kind", "party", "since", "amount", "paidOn", "note"];
   if (!object(body) || Object.keys(body).some((key) => !keys.includes(key))) return { error: "A refund edit carries only its timestamp, kind, party, day, amount, the day it was paid and a note." };
   if (!timestamp(body.at)) return { error: "A refund edit needs its canonical request timestamp." };

@@ -100,7 +100,8 @@ export async function run({ ok }) {
     let e1 = null; try { S.B.load(loseSale, "t", { folded: evs.map((e) => e.draft_id), pure: true, strict: true }); } catch (e) { e1 = e.message; }
     ok(/compaction refused/.test(e1 || "") && /\"gone\":[1-9]/.test(e1 || ""), "with an edit in the batch a compaction that also loses a sale is still refused whole: " + e1);
     const { COLLECTIONS } = await import("../src/book.js");
-    const spare = COLLECTIONS.find((k) => !["sales", "purchases", "loans", "customerRefunds"].includes(k) && (S.B.viewOf(S.B.events()).book[k] || []).length > 0);
+    /* 01 Dec 2026, Vendors part 3: the contact log is compared when an edit is folded (EDIT_PURE), so it is no longer a list nothing compares; the spare list is the first with rows that nothing compares */
+    const spare = COLLECTIONS.find((k) => !["sales", "purchases", "loans", "customerRefunds", "contacts"].includes(k) && (S.B.viewOf(S.B.events()).book[k] || []).length > 0);
     const loseSpare = await mkP((b) => { b[spare].shift(); });
     let e3 = null; try { S.B.load(loseSpare, "t", { folded: evs.map((e) => e.draft_id), pure: true, strict: true }); } catch (e) { e3 = e.message; }
     ok(!!spare && /compaction refused/.test(e3 || "") && /\"gone\":[1-9]/.test(e3 || "") && !/"differ":\[[^\]]/.test(e3 || ""), "a row lost from a list nothing compares is refused by the row-loss guard alone, edit or no edit: " + e3);

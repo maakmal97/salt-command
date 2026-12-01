@@ -428,7 +428,8 @@ function describe(item) {
     case "lostDemand": return `LOST SALE ${r.kg} unit ${r.product}${r.party ? " to " + r.party : ""} on ${r.date}: ${r.why}`;
     case "roster": if (r.partner) return `PARTNER ${r.code}: pays their partner price`; return `${APPOINTS[r.kind] ? "APPOINT" : "REGISTER"} ${r.code} as ${r.kind}${r.parent ? " under " + r.parent : ""}${r.tiers ? " at " + Object.entries(r.tiers).map(([p, t]) => p + " " + t).join(", ") : ""}`;
     case "rename": return `RENAME ${r.from} to ${r.to}`;
-    case "edit": return r.kind === "refundPaid" ? `MARK PAID the RM ${r.amount} refund to ${r.party} of ${r.since}, returned ${r.paidOn}` : `REMOVE the RM ${r.amount} refund to ${r.party} of ${r.since}`;
+    case "edit": if (E.CONTACT_KINDS.includes(r.kind)) return r.kind === "lotMark" ? `DELIVERY MARK on ${r.lot} from ${r.party}` : `NOTE on ${r.party}`;   /* 01 Dec 2026, Vendors part 3: no words of the note, they stay in the row */
+      return r.kind === "refundPaid" ? `MARK PAID the RM ${r.amount} refund to ${r.party} of ${r.since}, returned ${r.paidOn}` : `REMOVE the RM ${r.amount} refund to ${r.party} of ${r.since}`;
     case "place": return `PLACE ${Object.keys(r.places || {}).join(", ")} on the map`;
     case "tierset": return `THEIR % ${Object.entries(r.tiers || {}).map(([c, t]) => c + " " + Object.entries(t || {}).map(([p, v]) => p + " " + sayLift(v)).join(" ")).join(", ")}`;
     case "priceset": return `SET THE BOARD for ${r.product}${Object.keys(r.prices || {}).length ? ": " + Object.entries(r.prices).map(([q, p]) => `${q} unit at RM${p}`).join(", ") : ""}${(r.hide || []).length ? `, hiding ${r.hide.join(", ")} unit` : ""}`;
@@ -914,6 +915,16 @@ export function planBatch(book, staged, notes, ctx) {
       if (r.kind === "anchor" && !(+r.q > 0 && +r.x > 0 && isFinite(+r.x) && +r.price > 0)) { out.refused.push({ id: it.id, why: "a Median point names its size, its price and its multiple" }); continue; }
       entry.market = Object.assign({ kind: r.kind, product: r.product, from: r.from, at: r.at }, r.kind === "anchor" ? { q: +r.q, x: +r.x, price: +r.price } : {}, r.outside ? { outside: r.outside } : {});
       entry.does.push(r.kind === "anchor" ? `re-anchor the ${r.product} Median at ${r.q} unit to RM ${r.price} (${(+r.x).toFixed(4)} times the COGS Floor) from ${r.from}` : `switch the ${r.product} market move ${r.kind === "marketOn" ? "on" : "off"} from ${r.from}`);
+    } else if (it.collection === "edit" && E.CONTACT_KINDS.includes(r.kind)) {
+      /* 01 Dec 2026, Vendors part 3 (the contact log): a note on a party or a delivery mark on a lot, ONE row appended to `contacts`, nothing else moved. The same check the Worker and the drafter ran
+         (E.contactFault) is run again over the book it folds into, since a lot can be re-keyed or a code retired between the draft and the fold. The row's day is the day of its moment, and a rid
+         is refused whatever the row says. */
+      const { how, date, at, ...said } = r;
+      const fault = !E.klDayOf(at) || how !== (r.kind === "lotMark" ? "delivery" : "note") ? "A contact row carries its kind, its day and its moment."
+        : E.contactFault(said, { roster: book.roster || [], purchases: book.purchases || [] });
+      if (fault) { out.refused.push({ id: it.id, why: fault }); continue; }
+      entry.contact = E.contactRow(said, at);
+      entry.does.push(r.kind === "lotMark" ? `file a delivery mark on ${r.lot} from ${r.party} in the contact log` : `file a note on ${r.party} in the contact log`);
     } else if (it.collection === "edit") {
       /* S5f-5: a hand edit of one open refund (Ask A). It is checked against the book it folds into, since the refund can be paid, removed or closed between the draft and the fold. */
       const hit = E.editRefunds(book.customerRefunds, r);
@@ -1303,6 +1314,11 @@ function bookItem(book, it, c) {
       const list = mk.kind === "anchor" ? (M.anchors = M.anchors || []) : (M.switch = M.switch || []);
       if (!list.some((x) => x && x.at === mk.at))
         list.push(mk.kind === "anchor" ? Object.assign({ q: mk.q, x: mk.x, price: mk.price, from: mk.from, at: mk.at }, mk.outside ? { outside: mk.outside } : {}) : { on: mk.kind === "marketOn", from: mk.from, at: mk.at });
+    }
+    else if (it.contact) {   /* 01 Dec 2026, Vendors part 3: one row of the contact log, filed once by its moment; a re-run finds it filed and does nothing */
+      const cr = it.contact;
+      book.contacts = book.contacts || [];
+      if (!book.contacts.some((x) => x && x.at === cr.at && x.how === cr.how && x.party === cr.party)) book.contacts.push({ ...cr });
     }
     else if (it.edit) {   /* S5f-5: one open refund, named by party, since and amount; a re-run finds it paid or gone and does nothing */
       const ed = it.edit, hit = E.editRefunds(book.customerRefunds, ed);

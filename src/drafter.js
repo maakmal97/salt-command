@@ -849,6 +849,23 @@ export function queueSaleFault(entry) {
   if (typeof entry.at === "string" && entry.at.slice(0, 10) < QUEUE_SALE_SINCE) return null;
   return entry.orderId || entry.makerRequest ? null : QUEUE_SALE_REFUSAL;
 }
+/* 01 DEC 2026, THE CONTACT LOG (the Vendors plan, Part 3): a note on a party or a delivery mark on a lot (an `edit` row; engine/position.mjs contactFault, contactDraftRow). The row is the contacts row the fold files
+   (the kind beside it), keyed by its `at`, never by a rid; the check is the engine's own, the one the Worker ran, and the fold runs it again on the book it folds into. It moves no stock, no sale and no cash. A read that
+   carries no lots cannot check a mark's lot, so a mark is refused there rather than let through unchecked. */
+export function contactEditRow(entry, pay, book) {
+  const E = POSITION_ENGINE;
+  if (!E.klDayOf(entry.at)) return { skip: "a note or a mark needs the moment it was asked for" };
+  const fault = E.contactFault(pay, { roster: (book.state && book.state.roster) || [], purchases: Array.isArray(book.purchases) ? book.purchases : null });
+  if (fault) return { skip: fault };
+  const mark = pay.kind === "lotMark", row = E.contactDraftRow(entry.at, pay);
+  return {
+    collection: "edit",
+    row,
+    flags: [],
+    reasoning: mark ? `Files a delivery mark on ${pay.lot} from ${pay.party} in the contact log. It moves no stock, no sale and no cash on a row.`
+      : `Files a note on ${pay.party} in the contact log${pay.next ? `, to follow up on ${pay.next}` : ""}. It moves no stock, no sale and no cash on a row.`,
+  };
+}
 /* 11 NOV 2026, THE PRICE BAND'S VERSION 2: HIS MARKET SWITCH AND A RE-ANCHORED MEDIAN POINT (an `edit` row; engine/position.mjs marketEditEntry).
    The day it takes effect from is the KL day he asked. A point is struck off the snapshot: its multiple is his price over the COGS Floor at the size
    (floorBase, what every point is a multiple of), so the row he approves holds the multiple; the flag says what the walk then quotes there and
@@ -1642,6 +1659,7 @@ export function draftRow(entry, book) {
   /* S5f-5 (Ask A): A HAND EDIT OF ONE OPEN REFUND, marked paid or taken off. It moves no stock, no sale and no cash on a row; it is named by party, since and amount and must be the one open refund those pick out (the fold
      checks again against the book it folds into). With the mirror read the refunds are not in the book, so only the Book's read can check it here, and the flag says so when it cannot. */
   if (pay.mode === "edit" && POSITION_ENGINE.MARKET_KINDS.includes(pay.kind)) return marketEditRow(entry, pay, book);
+  if (pay.mode === "edit" && POSITION_ENGINE.CONTACT_KINDS.includes(pay.kind)) return contactEditRow(entry, pay, book);
   if (pay.mode === "edit") {
     if (!["refundPaid", "refundRemove"].includes(pay.kind)) return { skip: `${pay.kind} is not an edit this desk drafts` };
     if (typeof pay.party !== "string" || !pay.party || typeof pay.since !== "string" || !(+pay.amount > 0)) return { skip: "an edit names the refund by its party, its day and its amount" };

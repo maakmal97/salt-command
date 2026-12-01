@@ -53870,5 +53870,10 @@ await (async () => {
   await (await import("./vendor-readings.mjs")).run({ ok });
 })();
 
+section("01 Dec 2026: Vendors part 3: the contact log, a note and a delivery mark as edits he approves, one contacts row each and nothing else moved, the name check on the device on sending and on Approve");
+await (async () => {
+  await (await import("./contact-log.mjs")).run({ ok, pageWork });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
