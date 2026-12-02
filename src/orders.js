@@ -34,7 +34,7 @@ import { creditFor } from "./credit.js";
 import { TEST_USERS } from "../stmt/testusers.js";
 import { reasonOf, outsideBand, bandRefusal, markOf, markOk } from "../engine/oneoff.mjs";
 import { expectFault } from "../engine/expect.mjs";
-import { rm, chargeOf, priceOf, advanceOf, acceptEntry, siteTwins, twinCandidates, klDate, onFault, dayOf, onLive, tripOf, tripLines, floorRefusal, ackRowWanted, stageAgainst, redateWanted, keyOnBook, jobEntry, againEntry, keyGivenBack,
+import { rm, chargeOf, priceOf, advanceOf, acceptEntry, siteTwins, twinCandidates, klDate, onFault, dayOf, onLive, tripOf, tripLines, floorRefusal, ackRowWanted, stageAgainst, redateWanted, jobEntry, againEntry, keyGivenBack,
   handoverTap, receivedTap, cashTap, restateTap, lowerTap, pastRoom, againRoomOrder, claimRows, claimOrderFlight, claimEntry,
   stageAt, keyAfter, closedKey, ledgerKeyOf, partyOnBook, bucketFor, termsFromRow, settledFromRow, rowOut, rowFor, ridLive, rowKeyFor } from "../engine/stages.mjs";
 export { orderKeyFor, partyOnBook, ledgerKeyOf, pendingEntry, payEntry, claimEntry, handoverEntry, redateFrom, closeEntry, closedKey, cancelEntry,
@@ -1658,6 +1658,13 @@ export async function againOrder(env, id, body, by, now, mirror) {
  *   pass that drafted it before the yes knew its id) is spent on that row now, and the approvals are returned for
  *   the caller to follow (afterApproval);
  *   an Accept whose row is approved but whose order was never told (the mark or the move failed) is told again. */
+/* whether a desk-made entry's row is on the book for the minute's pass: OPEN lists it, or a live sale under its key that is its own row by rid, or open */
+const rowReady = (bk, pay) => {
+  const k = pay && pay.orderKey, PE = POSITION_ENGINE;
+  if (!k) return false;
+  if (((bk.state && bk.state.OPEN && bk.state.OPEN.byKey) || {})[k]) return true;
+  return (bk.sales || []).some((s) => s && !s.cancelled && PE.ovKey(s) === k && (pay.rid ? s.rid === pay.rid : PE.openable(PE.ledgerRow(s, "S", "salt"))));
+};
 export async function deskPass(env, now, mirror) {
   const db = env.SALT_LEDGER;
   if (!db) return { ok: true, queued: 0 };
@@ -1674,12 +1681,13 @@ export async function deskPass(env, now, mirror) {
   let queued = 0; const dropped = [], approved = offered.slice(); let bk = null;
   for (const p of pres.filter((x) => !x.entry_at)) {
     const entry = JSON.parse(p.entry);
-    /* an amendment the desk made itself (cash taken, 11.12) waits for its row exactly as a stage the site made does */
-    /* 02 Dec 2026 (CA3-KP's Change, refused "still being drafted" for two minutes after an Accept): THE ROW IS ON THE BOOK WHEN THE BOOK'S SALES HOLD IT
-       (keyOnBook), not only once the derived OPEN document lists it, which waits for the chain's export after every approval */
+    /* an amendment the desk made itself (cash taken, 11.12) waits for its row.
+       02 Dec 2026 (CA3-KP's Change, refused "still being drafted" for two minutes after an Accept): THE ROW IS ON THE BOOK WHEN THE BOOK'S SALES HOLD IT,
+       not only once the derived OPEN document lists it, which waits for the chain's export after every approval. A sale under the key counts when it is
+       the entry's own row (its rid) or, with no rid, an open one: a closed hand-typed twin under the key holds the entry as before (Opus's review) */
     if (p.stage !== "ack") {
       if (bk === null) bk = (await mirror().catch(() => null)) || {};
-      if (!keyOnBook(bk, entry.payload.orderKey)) continue;
+      if (!rowReady(bk, entry.payload)) continue;
     }
     /* 18 Nov 2026 (Fable's review): one entry that cannot be queued (a refusal that persists) is said and left for the next pass, and the
        rest of the pass goes on: the acks, the settle, and the drafter its caller runs */

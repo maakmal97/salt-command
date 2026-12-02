@@ -4,6 +4,8 @@
  *   H1  the desk pass queues a waiting change whose row the Book's sales hold though OPEN does not list it
  *   H2  a change whose row is on neither still waits, queued nothing
  *   H3  a cancelled sale under the key is no row: the change still waits
+ *   H4  a closed hand-typed twin under the key, no rid on the entry, is no row of the order's: the change still waits (Opus's review)
+ *   H5  the order's own row by its rid counts, settled or not
  * Every assertion is red under its own mutation (test/change-hold.mutations.json). */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -22,7 +24,7 @@ export async function run({ ok }) {
   const key = POSITION_ENGINE.ovKey(row);
   const order = { id: "20261202104758-zzzzzz", u: "u1", code: CODE, qty: 0.5, total: 70, delivery: 0, paid: 0, moved: 0, ledgerKey: key, status: "ready", mode: "collect" };
 
-  const pass = async (sales) => {
+  const pass = async (sales, rid) => {
     const db = new DatabaseSync(":memory:");
     for (const f of readdirSync(join(REPO, "migrations")).filter((x) => /^\d+_.*\.sql$/.test(x)).sort()) db.exec(readFileSync(join(REPO, "migrations", f), "utf8"));
     const D1 = { prepare(sql) { const st = db.prepare(sql);
@@ -32,6 +34,7 @@ export async function run({ ok }) {
     const at = new Date("2026-12-02T10:48:26.109Z");
     const entry = S.amendEntry(order, CODE, { qty: 0.5, total: 74, delivery: 0 }, { qty: 0.5, total: 70, delivery: 0 }, at);
     entry.orderId = order.id;
+    entry.payload.rid = rid || null;
     const id = order.id + "|amend|" + at.toISOString();
     db.prepare("INSERT INTO preapproval (id,order_id,u,stage,hash,shown,entry,status,tapped_by,at) VALUES (?,?,?,?,?,?,?,'waiting',?,?)")
       .run(id, order.id, "u1", "amend", "h", "{}", JSON.stringify(entry), "owner", at.toISOString());
@@ -48,6 +51,12 @@ export async function run({ ok }) {
     "H1: a change whose row the Book's sales hold is queued in the minute, though OPEN does not list the row yet: " + JSON.stringify(h1));
   const h2 = await pass([]);
   ok(h2.queued === 0 && h2.entryAt === null, "H2: a change whose row is on neither the sales nor OPEN still waits: " + JSON.stringify(h2));
-  const h3 = await pass([Object.assign({}, row, { cancelled: true })]);
-  ok(h3.queued === 0 && h3.entryAt === null, "H3: a cancelled sale under the key is no row, so the change still waits: " + JSON.stringify(h3));
+  const h3 = await pass([Object.assign({}, row, { cancelled: true })]), h3r = await pass([Object.assign({}, row, { cancelled: true })], "s901");
+  ok(h3.queued === 0 && h3.entryAt === null && h3r.queued === 0 && h3r.entryAt === null,
+    "H3: a cancelled sale under the key is no row, even the order's own by its rid, so the change still waits: " + JSON.stringify([h3, h3r]));
+  const closed = Object.assign({}, row, { rid: "s777", road: undefined, cash: 70, deliveredQty: 0.5, paidOn: DAY, deliveredOn: DAY });
+  const h4 = await pass([closed]);
+  ok(h4.queued === 0 && h4.entryAt === null, "H4: a closed hand-typed twin under the key is not the order's row, so the change still waits: " + JSON.stringify(h4));
+  const h5 = await pass([Object.assign({}, closed, { rid: "s901" })], "s901");
+  ok(h5.queued === 1 && h5.entryAt !== null, "H5: the order's own row by its rid counts, settled or not: " + JSON.stringify(h5));
 }

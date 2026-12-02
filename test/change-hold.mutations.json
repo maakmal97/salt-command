@@ -2,13 +2,31 @@
  {
   "name": "the desk pass waits for OPEN alone",
   "file": "src/orders.js",
-  "find": "      if (!keyOnBook(bk, entry.payload.orderKey)) continue;",
-  "replace": "      if (!((bk.state && bk.state.OPEN && bk.state.OPEN.byKey) || {})[entry.payload.orderKey]) continue;"
+  "find": "  return (bk.sales || []).some((s) => s && !s.cancelled && PE.ovKey(s) === k && (pay.rid ? s.rid === pay.rid : PE.openable(PE.ledgerRow(s, \"S\", \"salt\"))));",
+  "replace": "  return false;"
  },
  {
   "name": "the desk pass queues without its row",
   "file": "src/orders.js",
-  "find": "      if (!keyOnBook(bk, entry.payload.orderKey)) continue;",
+  "find": "      if (!rowReady(bk, entry.payload)) continue;",
   "replace": "      if (false) continue;"
+ },
+ {
+  "name": "the desk pass counts a cancelled sale",
+  "file": "src/orders.js",
+  "find": "s && !s.cancelled && PE.ovKey(s) === k",
+  "replace": "s && PE.ovKey(s) === k"
+ },
+ {
+  "name": "the desk pass counts any live sale under the key",
+  "file": "src/orders.js",
+  "find": "(pay.rid ? s.rid === pay.rid : PE.openable(PE.ledgerRow(s, \"S\", \"salt\")))",
+  "replace": "true"
+ },
+ {
+  "name": "the desk pass ignores the rid",
+  "file": "src/orders.js",
+  "find": "(pay.rid ? s.rid === pay.rid : PE.openable(PE.ledgerRow(s, \"S\", \"salt\")))",
+  "replace": "PE.openable(PE.ledgerRow(s, \"S\", \"salt\"))"
  }
 ]
