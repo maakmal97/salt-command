@@ -12728,7 +12728,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1582","d":"02 Dec 2026","t":"THE ORDERS ARE BACKED UP EVERY HOUR, A STAGE NO LONGER SEES TWIN ROWS, AND THE ORDERS COUNT MATCHES ITS LIST","n":["<b>THE ORDERS ARE BACKED UP.</b> Every hour at minute 20 the Desk asks the Counter for its whole order book, seals it so nothing on Cloudflare can open it, and files it for the day; thirty days are kept and the laptop opens any hour. An emptied or rolled-back order book is never filed over a good copy. The 09:00 digest says when an hour failed, was skipped or fell.","<b>NO MORE &quot;MATCHES 2 ROWS&quot;.</b> A stage or an amendment reads its row off the Book&#39;s own sales, so a sale just tapped and not yet in the open list is no longer added twice and refused. Left open by choice: a hand-typed closed twin under the same key before the order&#39;s row lands, and the reconcile and desk pass, which still wait on the open list (they hold, never refuse).","<b>THE ORDERS COUNT MATCHES ITS LIST.</b> On Salt Admin the Orders number on the bar counts open orders only, as the list files them, so an order written off on the book but still ready on the Counter is no longer counted. Done and Ended carry no number; To do and Open keep theirs. No Counter side: the Counter&#39;s Orders tabs (All, Open, To pay, Done) are the customer&#39;s and untouched."]}];
+const evolution=[{"v":"v1583","d":"02 Dec 2026","t":"A CHANGE RIGHT AFTER AN ACCEPT NO LONGER WAITS MINUTES","n":["<b>NO MORE &quot;STILL BEING DRAFTED&quot; FOR MINUTES.</b> A change of an order's figures made just after its Accept reaches Approve within the minute, once the Book holds the order's row, instead of waiting two to five minutes for the open-order list to refresh. Until then a second change of that order was refused.","<b>A CLOSED SALE UNDER THE SAME NAME IS NEVER TAKEN FOR THE ORDER'S ROW.</b> Only the order's own row, or an open one, lets the change through."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -12895,7 +12895,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='02 Dec 2026, 11:08 KL';
+const LAST_UPDATED='02 Dec 2026, 19:43 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

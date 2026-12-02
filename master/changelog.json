@@ -1,5 +1,14 @@
 [
  {
+  "v": "v1583",
+  "d": "02 Dec 2026",
+  "t": "A CHANGE RIGHT AFTER AN ACCEPT NO LONGER WAITS MINUTES",
+  "n": [
+   "<b>NO MORE &quot;STILL BEING DRAFTED&quot; FOR MINUTES.</b> A change of an order's figures made just after its Accept reaches Approve within the minute, once the Book holds the order's row, instead of waiting two to five minutes for the open-order list to refresh. Until then a second change of that order was refused.",
+   "<b>A CLOSED SALE UNDER THE SAME NAME IS NEVER TAKEN FOR THE ORDER'S ROW.</b> Only the order's own row, or an open one, lets the change through."
+  ]
+ },
+ {
   "v": "v1582",
   "d": "02 Dec 2026",
   "t": "THE ORDERS ARE BACKED UP EVERY HOUR, A STAGE NO LONGER SEES TWIN ROWS, AND THE ORDERS COUNT MATCHES ITS LIST",

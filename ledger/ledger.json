@@ -1,6 +1,6 @@
 {
- "v": "v1582",
- "stamped": "02 Dec 2026, 11:08 KL",
+ "v": "v1583",
+ "stamped": "02 Dec 2026, 19:43 KL",
  "source": "master/salt_command.html",
  "ledger": {
   "PRODUCTS": {
@@ -31414,10 +31414,10 @@
      "suggest": null
     }
    },
-   "v": "v1582"
+   "v": "v1583"
   },
   "OPEN": {
-   "at": "2026-12-02T03:09:56.798Z",
+   "at": "2026-12-02T11:44:24.641Z",
    "count": 13,
    "byKey": {
     "CM4-SK|2026-12-01|840": {
@@ -31695,7 +31695,7 @@
     "rice": "2026-12-01",
     "salt": "2026-11-23"
    },
-   "v": "v1582"
+   "v": "v1583"
   },
   "TERMS": {
    "ceiling": 250,
@@ -31703,7 +31703,7 @@
    "lockDays": 4,
    "lateResetRepeat": 3,
    "lateWindowDays": 90,
-   "v": "v1582"
+   "v": "v1583"
   },
   "REWARD": {
    "stated": {
@@ -31721,7 +31721,7 @@
      }
     }
    },
-   "v": "v1582"
+   "v": "v1583"
   },
   "STOCK": {
    "today": "2026-12-02",
@@ -31772,7 +31772,7 @@
      "heat": "neutral"
     }
    },
-   "v": "v1582"
+   "v": "v1583"
   }
  }
 }
