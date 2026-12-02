@@ -34,7 +34,7 @@ import { creditFor } from "./credit.js";
 import { TEST_USERS } from "../stmt/testusers.js";
 import { reasonOf, outsideBand, bandRefusal, markOf, markOk } from "../engine/oneoff.mjs";
 import { expectFault } from "../engine/expect.mjs";
-import { rm, chargeOf, priceOf, advanceOf, acceptEntry, siteTwins, twinCandidates, klDate, onFault, dayOf, onLive, tripOf, tripLines, floorRefusal, ackRowWanted, stageAgainst, jobEntry, againEntry, keyGivenBack,
+import { rm, chargeOf, priceOf, advanceOf, acceptEntry, siteTwins, twinCandidates, klDate, onFault, dayOf, onLive, tripOf, tripLines, floorRefusal, ackRowWanted, stageAgainst, keyOnBook, jobEntry, againEntry, keyGivenBack,
   handoverTap, receivedTap, cashTap, restateTap, lowerTap, pastRoom, againRoomOrder, claimRows, claimOrderFlight, claimEntry,
   stageAt, keyAfter, closedKey, ledgerKeyOf, partyOnBook, bucketFor, termsFromRow, settledFromRow, rowOut, rowFor, ridLive, rowKeyFor } from "../engine/stages.mjs";
 export { orderKeyFor, partyOnBook, ledgerKeyOf, pendingEntry, payEntry, claimEntry, handoverEntry, redateFrom, closeEntry, closedKey, cancelEntry,
@@ -1005,9 +1005,8 @@ async function stagePreview(env, o, stage, entry, mirror) {
   /* 20 Nov 2026 (order import): an older sale's order changes on the book, never from here */
   if (isImported(o) && stage === "amend") return { ok: false, status: 409, error: IMPORTED_SAYS };
   const book = await (mirror ? mirror() : readBook(db));
-  const open = (book.state && book.state.OPEN && book.state.OPEN.byKey) || {};
   let rd = null;
-  if (!open[entry.payload.orderKey] && o.queued && o.queued.redate) {
+  if (!keyOnBook(book, entry.payload.orderKey) && o.queued && o.queued.redate) {   /* 02 Dec 2026: the book's sales, not the OPEN snapshot alone */
     const pending = await queuedAt(env, o.queued.redate);
     if (pending) rd = { entry: JSON.stringify(pending), status: "pending" };
     else rd = await db.prepare("SELECT entry,status FROM draft WHERE entry LIKE ?1 AND entry LIKE '%\"redate\":true%' ORDER BY id DESC LIMIT 1")
@@ -1672,13 +1671,13 @@ export async function deskPass(env, now, mirror) {
   /* 05 Oct 2026 (Negotiate): an offer they took, followed, and one they declined or he withdrew, let go */
   const offered = await offerPass(env, now, mirror);
   if (!pres.length) return Object.assign({ ok: true, queued: 0 }, offered.length ? { approved: offered } : {});
-  let queued = 0; const dropped = [], approved = offered.slice(); let open = null;
+  let queued = 0; const dropped = [], approved = offered.slice(); let bk = null;
   for (const p of pres.filter((x) => !x.entry_at)) {
     const entry = JSON.parse(p.entry);
     /* an amendment the desk made itself (cash taken, 11.12) waits for its row exactly as a stage the site made does */
     if (p.stage !== "ack") {
-      if (!open) { const bk = await mirror().catch(() => null); open = (bk && bk.state && bk.state.OPEN && bk.state.OPEN.byKey) || {}; }
-      if (!open[entry.payload.orderKey]) continue;
+      if (!bk) bk = (await mirror().catch(() => null)) || {};
+      if (!keyOnBook(bk, entry.payload.orderKey)) continue;   /* 02 Dec 2026: the book's sales, not the OPEN snapshot alone */
     }
     /* 18 Nov 2026 (Fable's review): one entry that cannot be queued (a refusal that persists) is said and left for the next pass, and the
        rest of the pass goes on: the acks, the settle, and the drafter its caller runs */

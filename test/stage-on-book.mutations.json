@@ -1,0 +1,38 @@
+[
+ {
+  "name": "keyOnBook reads the OPEN snapshot alone",
+  "file": "engine/stages.mjs",
+  "find": "return !!open[key] || ((book && book.sales) || []).some((s) => s && !s.cancelled && POSITION_ENGINE.ovKey(s) === key);",
+  "replace": "return !!open[key];"
+ },
+ {
+  "name": "keyOnBook counts a cancelled sale",
+  "file": "engine/stages.mjs",
+  "find": "((book && book.sales) || []).some((s) => s && !s.cancelled && POSITION_ENGINE.ovKey(s) === key)",
+  "replace": "((book && book.sales) || []).some((s) => s && POSITION_ENGINE.ovKey(s) === key)"
+ },
+ {
+  "name": "keyOnBook ignores OPEN",
+  "file": "engine/stages.mjs",
+  "find": "return !!open[key] || ((book",
+  "replace": "return false || ((book"
+ },
+ {
+  "name": "stageAgainst's own branch reads OPEN alone",
+  "file": "engine/stages.mjs",
+  "find": "  if (!keyOnBook(book, entry.payload.orderKey)) {",
+  "replace": "  if (!(((book.state && book.state.OPEN && book.state.OPEN.byKey) || {})[entry.payload.orderKey])) {"
+ },
+ {
+  "name": "stageAgainst's redate branch reads OPEN alone",
+  "file": "engine/stages.mjs",
+  "find": "    if (!keyOnBook(book, was)) {",
+  "replace": "    if (!(((book.state && book.state.OPEN && book.state.OPEN.byKey) || {})[was])) {"
+ },
+ {
+  "name": "ackRowWanted reads OPEN alone",
+  "file": "engine/stages.mjs",
+  "find": ": !keyOnBook(book, entry.payload.orderKey);",
+  "replace": ": !(((book.state && book.state.OPEN && book.state.OPEN.byKey) || {})[entry.payload.orderKey]);"
+ }
+]

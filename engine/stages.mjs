@@ -576,16 +576,22 @@ export function floorRefusal(price, fl, qty) {
    or null, both read by the caller (ackRowWanted says whether the second is needed). Returns { ok, against, waits } or the
    refusal. The book is never changed. */
 const NO_ROW = (r, imported) => imported ? ({ ok: false, status: 409, error: "an older sale's order changes on the book, not here" }) : ({ ok: false, status: 409, error: "its pending row " + (r ? "was rejected" : "is not drafted yet") + ", so there is no row for this to amend" });
-export const ackRowWanted = (book, entry, rd) => {
-  const open = (book.state && book.state.OPEN && book.state.OPEN.byKey) || {};
-  return rd && rd.status !== "rejected" ? !open[JSON.parse(rd.entry).payload.orderKey] : !open[entry.payload.orderKey];
+/* 02 Dec 2026 (CR4-KB's rice line, refused at Bill: "matches 2 rows on the book"): A ROW IS ON THE BOOK WHEN THE BOOK'S SALES HOLD IT, not only
+   when the OPEN snapshot lists it. OPEN is derived (the Desk's open rows at the Book's derived revision): it lags a row the tap booked into the
+   Book at once, and it never lists a row paid and handed over in full. Read alone, a stage was drafted against the book with its Accept row
+   added a second time, and the drafter refused the twin. A live sale under the key is the row; a cancelled one is not. */
+export const keyOnBook = (book, key) => {
+  if (!key) return false;
+  const open = (book && book.state && book.state.OPEN && book.state.OPEN.byKey) || {};
+  return !!open[key] || ((book && book.sales) || []).some((s) => s && !s.cancelled && POSITION_ENGINE.ovKey(s) === key);
 };
+export const ackRowWanted = (book, entry, rd) =>
+  rd && rd.status !== "rejected" ? !keyOnBook(book, JSON.parse(rd.entry).payload.orderKey) : !keyOnBook(book, entry.payload.orderKey);
 export function stageAgainst(book, entry, rd, ackRow, imported) {
-  const open = (book.state && book.state.OPEN && book.state.OPEN.byKey) || {};
   if (rd && rd.status !== "rejected") {
     const re = JSON.parse(rd.entry), was = re.payload.orderKey, day = re.payload.fields.date;
     let base = book;
-    if (!open[was]) {
+    if (!keyOnBook(book, was)) {
       if (!ackRow || ackRow.status === "rejected") return NO_ROW(ackRow, imported);
       base = withPending(book, JSON.parse(ackRow.row));
     }
@@ -595,7 +601,7 @@ export function stageAgainst(book, entry, rd, ackRow, imported) {
     op.byKey = Object.assign({}, op.byKey || {}); delete op.byKey[was]; st.OPEN = op;
     return { ok: true, waits: true, against: withPending(Object.assign({}, base, { sales, state: st }), Object.assign({}, row, { date: day })) };
   }
-  if (!open[entry.payload.orderKey]) {
+  if (!keyOnBook(book, entry.payload.orderKey)) {
     if (!ackRow || ackRow.status === "rejected") return NO_ROW(ackRow, imported);
     return { ok: true, waits: true, against: withPending(book, JSON.parse(ackRow.row)) };
   }

@@ -53693,5 +53693,10 @@ await (async () => {
   await (await import("./associate-stand-down.mjs")).run({ ok });
 })();
 
+section("02 Dec 2026: a row is on the book when the book's sales hold it, so a stage never drafts its Accept row twice");
+await (async () => {
+  await (await import("./stage-on-book.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
