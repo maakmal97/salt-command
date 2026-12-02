@@ -1039,6 +1039,12 @@ export function draftRow(entry, book) {
         return { skip: "the mirror carries no open-order snapshot, so the target row cannot be confirmed. Reseed the mirror and it will draft" };
       }
       t = open.byKey[key];
+      /* 02 Dec 2026 (Fable's review of the Bill fix): OPEN is derived and lags a row the tap booked into the Book at once, so a row it does not
+         list yet is read off the book's own sales by its key, the same sole live row findRow names (twins still refused), and only while open */
+      if (!t) {
+        const found = findRow(book, key), lr = found.row && !found.row.cancelled ? POSITION_ENGINE.ledgerRow(found.row, found.collection === "purchases" ? "B" : "S", "salt") : null;
+        if (lr && POSITION_ENGINE.openable(lr)) t = Object.assign(lr, { key: POSITION_ENGINE.ovKey(found.row) });
+      }
       if (!t) {
         return { skip: `no OPEN order on the book matches ${key}. It has been settled or cancelled since the phone listed it, or it was folded already` };
       }

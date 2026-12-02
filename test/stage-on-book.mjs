@@ -6,6 +6,7 @@
  *   O3  a cancelled sale under the key is no row: the pending row is still wanted
  *   O4  OPEN alone still counts, as before
  *   O5  an early handover's redate over a row OPEN does not list moves that one row, never a twin
+ *   O6  the drafter's own lookup for a Cancellation, a Fulfilment or a Modification by key reads the book's sales when OPEN lags (Fable's review)
  * Every assertion is red under its own mutation (test/stage-on-book.mutations.json). */
 import POSITION_ENGINE from "../engine/position.mjs";
 
@@ -38,4 +39,16 @@ export async function run({ ok }) {
   const ag2 = S.stageAgainst(book, { payload: { orderKey: POSITION_ENGINE.ovKey(Object.assign({}, rice, { date: "2026-12-03" })) } }, rd, pending, false);
   const all = ag2.ok ? ag2.against.sales.filter((s) => s.trip === "t1").length : -1;
   ok(ag2.ok && all === 1 && ag2.against.sales[0].date === "2026-12-03", "O5: the redate moves the one row OPEN does not list, never a twin (got " + all + ")");
+
+  const { draftRow } = await import("../src/drafter.js");
+  const full = { sales: [rice], purchases: [], state: { roster: [CODE], PRODUCTS: { salt: {}, rice: {} }, OPEN: { byKey: {} } } };
+  const order = { id: "20261202002551-zzzzzz", u: "u1", code: CODE, product: "rice", qty: 4, total: 32, delivery: 0, paid: 0, moved: 0, ledgerKey: key,
+    history: [{ status: "cancelled", by: "desk" }], payments: [], status: "cancelled", at: "2026-12-02T00:25:51Z", queued: {} };
+  const ce = S.jobEntry("cancel", order, CODE, null, new Date("2026-12-02T05:00:00Z"));
+  const dc = draftRow(ce, full);
+  ok(ce.payload.kind === "Cancellation" && !ce.payload.rid && !dc.skip, "O6: a Cancellation by key drafts against the row OPEN does not list yet (" + (dc.skip || "drafted") + ")");
+  const twin = { sales: [rice, Object.assign({}, rice, { rid: "s902" })], purchases: [], state: full.state };
+  ok(!!draftRow(ce, twin).skip, "O6: and twins under the key are still refused, never guessed");
+  const settled = { sales: [Object.assign({}, rice, { cash: 32, deliveredQty: 4 })], purchases: [], state: full.state };
+  ok(!!draftRow(ce, settled).skip, "O6: and a row paid and handed over in full is no open row to amend");
 }

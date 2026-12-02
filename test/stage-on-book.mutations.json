@@ -34,5 +34,17 @@
   "file": "engine/stages.mjs",
   "find": ": !keyOnBook(book, entry.payload.orderKey);",
   "replace": ": !(((book.state && book.state.OPEN && book.state.OPEN.byKey) || {})[entry.payload.orderKey]);"
+ },
+ {
+  "name": "the drafter's key lookup reads OPEN alone",
+  "file": "src/drafter.js",
+  "find": "if (lr && POSITION_ENGINE.openable(lr)) t = Object.assign(lr, { key: POSITION_ENGINE.ovKey(found.row) });",
+  "replace": "if (false) t = lr;"
+ },
+ {
+  "name": "the drafter's key lookup takes a row not open",
+  "file": "src/drafter.js",
+  "find": "if (lr && POSITION_ENGINE.openable(lr)) t =",
+  "replace": "if (lr) t ="
  }
 ]
