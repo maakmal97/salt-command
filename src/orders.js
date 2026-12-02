@@ -34,7 +34,7 @@ import { creditFor } from "./credit.js";
 import { TEST_USERS } from "../stmt/testusers.js";
 import { reasonOf, outsideBand, bandRefusal, markOf, markOk } from "../engine/oneoff.mjs";
 import { expectFault } from "../engine/expect.mjs";
-import { rm, chargeOf, priceOf, advanceOf, acceptEntry, siteTwins, twinCandidates, klDate, onFault, dayOf, onLive, tripOf, tripLines, floorRefusal, ackRowWanted, stageAgainst, redateWanted, jobEntry, againEntry, keyGivenBack,
+import { rm, chargeOf, priceOf, advanceOf, acceptEntry, siteTwins, twinCandidates, klDate, onFault, dayOf, onLive, tripOf, tripLines, floorRefusal, ackRowWanted, stageAgainst, redateWanted, keyOnBook, jobEntry, againEntry, keyGivenBack,
   handoverTap, receivedTap, cashTap, restateTap, lowerTap, pastRoom, againRoomOrder, claimRows, claimOrderFlight, claimEntry,
   stageAt, keyAfter, closedKey, ledgerKeyOf, partyOnBook, bucketFor, termsFromRow, settledFromRow, rowOut, rowFor, ridLive, rowKeyFor } from "../engine/stages.mjs";
 export { orderKeyFor, partyOnBook, ledgerKeyOf, pendingEntry, payEntry, claimEntry, handoverEntry, redateFrom, closeEntry, closedKey, cancelEntry,
@@ -1671,13 +1671,15 @@ export async function deskPass(env, now, mirror) {
   /* 05 Oct 2026 (Negotiate): an offer they took, followed, and one they declined or he withdrew, let go */
   const offered = await offerPass(env, now, mirror);
   if (!pres.length) return Object.assign({ ok: true, queued: 0 }, offered.length ? { approved: offered } : {});
-  let queued = 0; const dropped = [], approved = offered.slice(); let open = null;
+  let queued = 0; const dropped = [], approved = offered.slice(); let bk = null;
   for (const p of pres.filter((x) => !x.entry_at)) {
     const entry = JSON.parse(p.entry);
     /* an amendment the desk made itself (cash taken, 11.12) waits for its row exactly as a stage the site made does */
+    /* 02 Dec 2026 (CA3-KP's Change, refused "still being drafted" for two minutes after an Accept): THE ROW IS ON THE BOOK WHEN THE BOOK'S SALES HOLD IT
+       (keyOnBook), not only once the derived OPEN document lists it, which waits for the chain's export after every approval */
     if (p.stage !== "ack") {
-      if (!open) { const bk = await mirror().catch(() => null); open = (bk && bk.state && bk.state.OPEN && bk.state.OPEN.byKey) || {}; }
-      if (!open[entry.payload.orderKey]) continue;
+      if (bk === null) bk = (await mirror().catch(() => null)) || {};
+      if (!keyOnBook(bk, entry.payload.orderKey)) continue;
     }
     /* 18 Nov 2026 (Fable's review): one entry that cannot be queued (a refusal that persists) is said and left for the next pass, and the
        rest of the pass goes on: the acks, the settle, and the drafter its caller runs */

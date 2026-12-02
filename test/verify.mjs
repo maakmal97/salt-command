@@ -53698,5 +53698,10 @@ await (async () => {
   await (await import("./stage-on-book.mjs")).run({ ok });
 })();
 
+section("02 Dec 2026: a change tapped after an Accept is queued once the Book's sales hold its row, never held for the OPEN export");
+await (async () => {
+  await (await import("./change-hold.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

@@ -1,0 +1,14 @@
+[
+ {
+  "name": "the desk pass waits for OPEN alone",
+  "file": "src/orders.js",
+  "find": "      if (!keyOnBook(bk, entry.payload.orderKey)) continue;",
+  "replace": "      if (!((bk.state && bk.state.OPEN && bk.state.OPEN.byKey) || {})[entry.payload.orderKey]) continue;"
+ },
+ {
+  "name": "the desk pass queues without its row",
+  "file": "src/orders.js",
+  "find": "      if (!keyOnBook(bk, entry.payload.orderKey)) continue;",
+  "replace": "      if (false) continue;"
+ }
+]
