@@ -151,8 +151,8 @@ export async function runBookExport(env, now = new Date()) {
    with its CREATE TABLE and rows its columns long; ev, ord and meta among them. It hashes each table, seals the bytes it received to the
    backup's public key (the same primitives and info string, so tools/backup-open.mjs opens it with the same private half), files the lot as
    orderexport/<Kuala Lumpur date>.json, each hour overwriting the day's file, and reads it back for size before the hour counts. The newest
-   30 days stay. The result is KV orderexport:last; a failed or skipped hour is also KV orderexport:fault, which no good hour clears, so the
-   next 09:00 digest hears of it however many good hours follow. With no bucket it does nothing; with no public key or no road to the Counter
+   30 days stay. The result is KV orderexport:last; a failed or skipped hour is also KV orderexport:fault, and a fall also
+   orderexport:fell, which no good hour clears, so the next 09:00 digest hears of them however many good hours follow. With no bucket it does nothing; with no public key or no road to the Counter
    it records why and files nothing. NOTHING OF THE ANSWER IS ECHOED: an error is one of this file's own sentences (never a parse message, a
    thrown message or the Counter's body), the clear header holds table names and totals only, and no field of the answer becomes a key or a
    path. */
@@ -160,7 +160,8 @@ export const ORDEREXPORT_CRON = "20 * * * *";        /* minute 20: off the Count
 export const ORDEREXPORT_PREFIX = "orderexport/";
 export const ORDEREXPORT_LAST = "orderexport:last";
 export const ORDEREXPORT_FAULT = "orderexport:fault";   /* the newest hour that failed, was skipped or filed a fall: {at, error, filed?} */
-export const ORDEREXPORT_FAULT_MS = 24 * 3600000;     /* a fault this young is said at 09:00: each one is heard once, at the next digest */
+export const ORDEREXPORT_FELL = "orderexport:fell";     /* the newest hour that refused or filed a fall, which no other fault overwrites */
+export const ORDEREXPORT_FAULT_MS = 24 * 3600000;     /* a fault or fall this young is said at 09:00: the newest of each, at the next digest */
 export const ORDEREXPORT_CAP = 16 * 1048576;          /* an estimate of what fits the Worker's 128 MB beside the parse, the seal and the base64 */
 export const ORDEREXPORT_FRESH_MS = 10 * 60000;       /* a dump stamped further than this from the Desk's clock is stale or replayed */
 export const ORDEREXPORT_CORE = ["ev", "ord", "meta"]; /* a minimum, not a list: a table added later passes through */
@@ -207,7 +208,7 @@ export async function orderTableHashes(tables) {
    copy before it (more than ORDEREXPORT_FALL_ROWS and more than a tenth) is a fall, read against that copy's metadata. Within a day the
    hour is a failed one and the day's earlier copy stays. The day's first hour (no file for the day yet) is read against the newest earlier
    day's copy and files all the same, so nothing stops past the day, while that copy stays as it is. Either way the hour is
-   KV orderexport:fault, which the next 09:00 digest says whatever good hours follow (finding of 02 Dec 2026: a refusal cleared at the
+   KV orderexport:fault and orderexport:fell, which the next 09:00 digest says whatever hours follow (finding of 02 Dec 2026: a refusal cleared at the
    Kuala Lumpur day's end was heard of only between 00:20 and 08:20). */
 export const ORDEREXPORT_FALL_ROWS = 20;
 export function orderFall(meta, rows) {
@@ -247,10 +248,11 @@ async function readCapped(r, cap) {
 export async function runOrderExport(env, now = new Date(), clock = Date.now) {
   if (!env.BACKUP) return { ok: false, skipped: true, why: "no bucket bound" };
   const at = now.toISOString();
-  const record = async (last) => {
+  const record = async (last, fall) => {
     try {
       if (env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_LAST, JSON.stringify(last));
       if (env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FAULT, JSON.stringify({ at, error: last.error || last.why }));
+      if (fall && env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FELL, JSON.stringify({ at, error: last.error }));
     } catch (ignored) { /* the cron's log line still says it */ }
     return last;
   };
@@ -274,7 +276,7 @@ export async function runOrderExport(env, now = new Date(), clock = Date.now) {
     let fellSince = null;
     if (today) {
       const fell = orderFall(today.customMetadata, rows);
-      if (fell) throw new Error(fell + " than this day's earlier copy; the earlier copy kept");
+      if (fell) throw Object.assign(new Error(fell + " than this day's earlier copy; the earlier copy kept"), { fall: true });
     } else {
       const prior = await dayBefore(env.BACKUP, key), fell = prior && orderFall(prior.head.customMetadata, rows);
       if (fell) fellSince = fell + " than the copy of " + dayWords(prior.day) + "; this hour filed all the same, that copy kept";
@@ -289,20 +291,33 @@ export async function runOrderExport(env, now = new Date(), clock = Date.now) {
     const pruned = await prune(env.BACKUP, key, ORDEREXPORT_PREFIX);
     const last = { ok: true, at, key, bytes, rows, dumpAt, frozen, ms, pruned };
     if (fellSince && env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FAULT, JSON.stringify({ at, error: fellSince, filed: true }));
+    if (fellSince && env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_FELL, JSON.stringify({ at, filed: true, error: fellSince }));
     if (env.SALT_QUEUE) await env.SALT_QUEUE.put(ORDEREXPORT_LAST, JSON.stringify(last));
     return last;
   } catch (e) {
-    return record({ ok: false, at, error: said(e) });
+    return record({ ok: false, at, error: said(e) }, !!(e && e.fall));
   }
 }
 
 /* M1: the morning digest's question for the orders. Silent with no bucket, as the backup's; else a sentence when a binding the job needs is
    missing (read here, so an old good record cannot hide it), when it never ran, when its last hour failed or was skipped, when its last
    good hour is more than three hours old, or when an hour in the 24 before the digest failed, was skipped or filed a fall, however many
-   good hours came after it (orderexport:fault). It runs hourly, so three hours is two ticks missed, and a stop is heard of at the next 09:00. */
+   good hours came after it (orderexport:fault, the newest). A fall in those 24 hours is said first, from its own key (orderexport:fell),
+   so a failed hour after it cannot hide it (finding of 02 Dec 2026). It runs hourly, so three hours is two ticks missed, and a stop is
+   heard of at the next 09:00. */
 export const ORDEREXPORT_STALE_MS = 3 * 3600000;
 export async function orderExportAlarm(env, now = new Date()) {
   if (!env.SALT_QUEUE || !env.BACKUP) return null;
+  const heard = async (k) => {
+    let f = null; try { f = await env.SALT_QUEUE.get(k, "json"); } catch (e) { /* unreadable: the rest still speaks */ }
+    const ft = f ? Date.parse(f.at) : NaN;
+    return Number.isFinite(ft) && now.getTime() - ft <= ORDEREXPORT_FAULT_MS ? "an order export " + (f.filed ? "filed a fall" : "failed") + " at " + klWhen(ft) + ": " + (f.error || "no reason recorded") : null;
+  };
+  const fall = await heard(ORDEREXPORT_FELL), state = (await orderExportNow(env, now)) || (await heard(ORDEREXPORT_FAULT));
+  return [...new Set([fall, state].filter(Boolean))].join("; and ") || null;
+}
+/* the bindings and the last hour: a sentence, else null */
+async function orderExportNow(env, now) {
   if (!env.BACKUP_PUBLIC_JWK) return "the order export has no public key to seal with";
   if (!env.STMT_SITE || !env.STMT_DESK_KEY) return "the order export has no road to the Counter";
   let last = null; try { last = await env.SALT_QUEUE.get(ORDEREXPORT_LAST, "json"); } catch (e) { /* unreadable reads as never run */ }
@@ -310,10 +325,6 @@ export async function orderExportAlarm(env, now = new Date()) {
   if (!last.ok) return "the last order export failed: " + (last.error || last.why || "no reason recorded");
   const t = Date.parse(last.at);
   if (!Number.isFinite(t) || now.getTime() - t > ORDEREXPORT_STALE_MS) return "the last good order export is more than 3 hours old";
-  let f = null; try { f = await env.SALT_QUEUE.get(ORDEREXPORT_FAULT, "json"); } catch (e) { /* unreadable: the record above has spoken */ }
-  const ft = f ? Date.parse(f.at) : NaN;
-  if (Number.isFinite(ft) && now.getTime() - ft <= ORDEREXPORT_FAULT_MS)
-    return "an order export " + (f.filed ? "filed a fall" : "failed") + " at " + klWhen(ft) + ": " + (f.error || "no reason recorded");
   return null;
 }
 

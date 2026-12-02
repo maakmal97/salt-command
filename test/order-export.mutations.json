@@ -26,7 +26,7 @@
  {
   "name": "a failed hour is not recorded",
   "file": "src/backup.js",
-  "find": "    return record({ ok: false, at, error: said(e) });",
+  "find": "    return record({ ok: false, at, error: said(e) }, !!(e && e.fall));",
   "replace": "    return { ok: false, at, error: said(e) };"
  },
  {

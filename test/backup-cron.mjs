@@ -155,14 +155,23 @@ export async function run({ ok }) {
     "a book that fell at 10:20 and was filed as good hours from 00:20 the next day still makes the 09:00 digest worth sending, and the copy from before the fall stays: " + J({ alarm: alarmOf(hA), kept: metaA }));
   /* the fall refused at 10:20 and the book back at 11:20, then good hours to 08:20: only the fault can speak */
   const hB = await hours([["2026-10-24T01:20:00Z", 100], ["2026-10-24T02:20:00Z", 5], ["2026-10-24T03:20:00Z", 100], ["2026-10-24T16:20:00Z", 100], ["2026-10-25T00:20:00Z", 100]]);
-  const hB2 = await hours([["2026-10-24T05:20:00Z", "down"], ["2026-10-24T06:20:00Z", 100], ["2026-10-25T00:20:00Z", 100]]);
+  /* the down hour is 09:20, the first after a digest, so its fault is 23h40m old at the next: the window's lower edge (Fable re-check, 02 Dec 2026) */
+  const hB2 = await hours([["2026-10-24T01:20:00Z", "down"], ["2026-10-24T02:20:00Z", 100], ["2026-10-25T00:20:00Z", 100]]);
   ok(said(hB, /^order export alarm: an order export failed at 24 Oct 2026 10:20 MYT: the order book holds 95 fewer orders than this day's earlier copy; the earlier copy kept$/)
-    && said(hB2, /^order export alarm: an order export failed at 24 Oct 2026 13:20 MYT: the Counter answered http 503$/),
+    && said(hB2, /^order export alarm: an order export failed at 24 Oct 2026 09:20 MYT: the Counter answered http 503$/),
     "an hour refused for a fall, or failed, with good hours after it, is still said at the next 09:00, with its Kuala Lumpur time and its reason: " + J([alarmOf(hB), alarmOf(hB2)]));
   /* good to 23:20, the book fallen at 00:20 the next day, the day's first hour */
   const hC = await hours([["2026-10-24T15:20:00Z", 100], ["2026-10-24T16:20:00Z", 5], ["2026-10-25T00:20:00Z", 5]]);
   ok(said(hC, /^order export alarm: an order export filed a fall at 25 Oct 2026 00:20 MYT: the order book holds 95 fewer orders than the copy of 24 Oct 2026; this hour filed all the same, that copy kept$/),
     "a fall first seen at the day's first hour, across midnight, is filed and said at the next 09:00: " + J(alarmOf(hC)));
+  /* M1, Opus re-check of 02 Dec 2026: A FALL IS NOT HIDDEN BY A FAILED HOUR AFTER IT. A fall filed at 00:20, a 503 at 03:20, good at 08:20;
+     and a fall refused at 10:20, good at 11:20, a 503 at 15:20, good hours to 08:20. Each digest names the fall first, then the 503. */
+  const hE = await hours([["2026-10-24T15:20:00Z", 100], ["2026-10-24T16:20:00Z", 5], ["2026-10-24T19:20:00Z", "down"], ["2026-10-25T00:20:00Z", 5]]);
+  ok(said(hE, /^order export alarm: an order export filed a fall at 25 Oct 2026 00:20 MYT: the order book holds 95 fewer orders than the copy of 24 Oct 2026; this hour filed all the same, that copy kept; and an order export failed at 25 Oct 2026 03:20 MYT: the Counter answered http 503$/),
+    "a fall filed at the day's first hour and a failed hour after it are both said at 09:00, the fall first: " + J(alarmOf(hE)));
+  const hF = await hours([["2026-10-24T01:20:00Z", 100], ["2026-10-24T02:20:00Z", 5], ["2026-10-24T03:20:00Z", 100], ["2026-10-24T07:20:00Z", "down"], ["2026-10-25T00:20:00Z", 100]]);
+  ok(said(hF, /^order export alarm: an order export failed at 24 Oct 2026 10:20 MYT: the order book holds 95 fewer orders than this day's earlier copy; the earlier copy kept; and an order export failed at 24 Oct 2026 15:20 MYT: the Counter answered http 503$/),
+    "a fall refused within the day, a good hour, then a failed hour: the 09:00 digest still names the fall, and the failed hour after it: " + J(alarmOf(hF)));
   /* failed at 08:20 on 24 Oct, said by that morning's digest 40 minutes later; good hours since */
   const hD = await hours([["2026-10-24T00:20:00Z", "down"], ["2026-10-24T01:20:00Z", 100], ["2026-10-25T00:20:00Z", 100]]);
   ok(hD.pushes.length === 0 && !alarmOf(hD), "a fault more than 24 hours old, which the morning before already heard, is not said again: " + J(hD.logs.slice(0, 3)));

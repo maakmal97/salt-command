@@ -106,8 +106,11 @@ skipped (with its reason), when it never ran, when the Desk has no public key or
 more than three hours old. It stays silent until a bucket is bound.
 
 A failed, skipped or fallen hour is also KV `orderexport:fault` (`{at, error}`, and `filed: true` for a fall filed at the day's first
-hour), which no good hour clears. The digest pushes when that fault is within the 24 hours before it: "an order export failed at
-24 Oct 2026 10:20 MYT: <reason>", or "filed a fall at". So each fault is said once, at the next 09:00, however many good hours follow.
+hour), which no good hour clears; each hour overwrites it, so it holds the newest. A fall, refused or filed, is also KV `orderexport:fell`,
+which only a later fall overwrites. The digest pushes when any hour in the 24 before it failed, was skipped or fell: "an order export
+failed at 24 Oct 2026 10:20 MYT: <reason>", or "filed a fall at". It names the newest fall first, then the newest other fault or the last
+hour's state, joined by "; and ", one sentence when they are the same hour. So the newest fall and the newest other fault are each said
+at the next 09:00, however many hours follow; an older fault of the same kind in those 24 hours is not named, though the push rings.
 
 ### What a deploy changes
 
@@ -121,6 +124,14 @@ the old Counter and records "the Counter answered http 404"; the next :20 files,
 failed hour. A deploy landing shortly before 09:00, with no :20 tick yet, makes that digest push "the order export has never run"; the
 next :20 clears it. The 16 MB cap and the Counter object's memory at that size are estimates: after the first good hour, read `bytes`
 and `ms` from `orderexport:last` and write the measured figures here.
+
+Proved on workerd, 02 Dec 2026 (the design note's precondition; the suite's node:sqlite cannot prove it): a throwaway Worker in the
+temp folder bound the real `OrderBook` from `stmt/orderbook.js` as a SQLite Durable Object (compatibility date 2026-09-21, wrangler
+4.168.0, workerd 1.20261123.1), run by `wrangler dev` with local state only, no live binding, and asked it for `dump` as the Counter's
+`/desk/orders/dump` does. It answered 200 twice: `sqlite_master` named the nine tables the object makes (acl, behind, ev,
+fixture_account, fixture_thread, meta, ord, pool, thr, 0 rows each) and `pragma_table_info` read every column; no index, trigger or view.
+Local dev adds one more table, `__miniflare_do_name` (2 columns, 1 row), which passes the Desk's checks; the live object is not known to
+hold it. `frozen` was true, as for any book not yet moved in. The live platform's own answer is first read at the first :20 after the deploy.
 
 ### Opening one, and the drill
 

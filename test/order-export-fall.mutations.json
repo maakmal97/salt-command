@@ -2,7 +2,7 @@
  {
   "name": "the guard is not asked",
   "file": "src/backup.js",
-  "find": "      if (fell) throw new Error(fell + \" than this day's earlier copy; the earlier copy kept\");\n",
+  "find": "      if (fell) throw Object.assign(new Error(fell + \" than this day's earlier copy; the earlier copy kept\"), { fall: true });\n",
   "replace": ""
  },
  {
@@ -38,8 +38,8 @@
  {
   "name": "the fallen hour is filed before it is refused",
   "file": "src/backup.js",
-  "find": "      if (fell) throw new Error(fell + \" than this day's earlier copy; the earlier copy kept\");\n",
-  "replace": "      if (fell) { await env.BACKUP.put(key, \"fallen\"); throw new Error(fell + \" than this day's earlier copy; the earlier copy kept\"); }\n"
+  "find": "      if (fell) throw Object.assign(new Error(fell + \" than this day's earlier copy; the earlier copy kept\"), { fall: true });\n",
+  "replace": "      if (fell) { await env.BACKUP.put(key, \"fallen\"); throw Object.assign(new Error(fell + \" than this day's earlier copy; the earlier copy kept\"), { fall: true }); }\n"
  },
  {
   "name": "the file carries no counts for the guard",
