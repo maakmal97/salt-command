@@ -34,7 +34,7 @@ import { creditFor } from "./credit.js";
 import { TEST_USERS } from "../stmt/testusers.js";
 import { reasonOf, outsideBand, bandRefusal, markOf, markOk } from "../engine/oneoff.mjs";
 import { expectFault } from "../engine/expect.mjs";
-import { rm, chargeOf, priceOf, advanceOf, acceptEntry, siteTwins, twinCandidates, klDate, onFault, dayOf, onLive, tripOf, tripLines, floorRefusal, ackRowWanted, stageAgainst, jobEntry, againEntry, keyGivenBack,
+import { rm, chargeOf, priceOf, advanceOf, acceptEntry, siteTwins, twinCandidates, klDate, onFault, dayOf, onLive, tripOf, tripLines, floorRefusal, ackRowWanted, stageAgainst, redateWanted, jobEntry, againEntry, keyGivenBack,
   handoverTap, receivedTap, cashTap, restateTap, lowerTap, pastRoom, againRoomOrder, claimRows, claimOrderFlight, claimEntry,
   stageAt, keyAfter, closedKey, ledgerKeyOf, partyOnBook, bucketFor, termsFromRow, settledFromRow, rowOut, rowFor, ridLive, rowKeyFor } from "../engine/stages.mjs";
 export { orderKeyFor, partyOnBook, ledgerKeyOf, pendingEntry, payEntry, claimEntry, handoverEntry, redateFrom, closeEntry, closedKey, cancelEntry,
@@ -1005,9 +1005,8 @@ async function stagePreview(env, o, stage, entry, mirror) {
   /* 20 Nov 2026 (order import): an older sale's order changes on the book, never from here */
   if (isImported(o) && stage === "amend") return { ok: false, status: 409, error: IMPORTED_SAYS };
   const book = await (mirror ? mirror() : readBook(db));
-  const open = (book.state && book.state.OPEN && book.state.OPEN.byKey) || {};
   let rd = null;
-  if (!open[entry.payload.orderKey] && o.queued && o.queued.redate) {
+  if (redateWanted(book, entry, o)) {   /* 02 Dec 2026: the book's sales, not the OPEN snapshot alone */
     const pending = await queuedAt(env, o.queued.redate);
     if (pending) rd = { entry: JSON.stringify(pending), status: "pending" };
     else rd = await db.prepare("SELECT entry,status FROM draft WHERE entry LIKE ?1 AND entry LIKE '%\"redate\":true%' ORDER BY id DESC LIMIT 1")

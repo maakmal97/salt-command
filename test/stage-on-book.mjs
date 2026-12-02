@@ -6,6 +6,7 @@
  *   O3  a cancelled sale under the key is no row: the pending row is still wanted
  *   O4  OPEN alone still counts, as before
  *   O5  an early handover's redate over a row OPEN does not list moves that one row, never a twin
+ *   O7  a stage's preview reads the order's redate only while its row is not on the book under the stage's key (Fable's re-check)
  *   O6  the drafter's own lookup for a Cancellation, a Fulfilment or a Modification by key reads the book's sales when OPEN lags (Fable's review)
  * Every assertion is red under its own mutation (test/stage-on-book.mutations.json). */
 import POSITION_ENGINE from "../engine/position.mjs";
@@ -51,4 +52,10 @@ export async function run({ ok }) {
   ok(!!draftRow(ce, twin).skip, "O6: and twins under the key are still refused, never guessed");
   const settled = { sales: [Object.assign({}, rice, { cash: 32, deliveredQty: 4 })], purchases: [], state: full.state };
   ok(!!draftRow(ce, settled).skip, "O6: and a row paid and handed over in full is no open row to amend");
+
+  const moved = Object.assign({}, rice, { date: "2026-12-03" }), mk = POSITION_ENGINE.ovKey(moved), withRd = { queued: { redate: "2026-12-02T03:00:00.000Z" } };
+  const booked = { sales: [moved], state: { OPEN: { byKey: {} } } }, notYet = { sales: [rice], state: { OPEN: { byKey: {} } } };
+  ok(S.redateWanted(booked, { payload: { orderKey: mk } }, withRd) === false, "O7: a redate already booked under the stage's key is not read again, so no twin is rebuilt");
+  ok(S.redateWanted(notYet, { payload: { orderKey: mk } }, withRd) === true && S.redateWanted(notYet, { payload: { orderKey: mk } }, { queued: {} }) === false,
+    "O7: a redate not yet booked is read, and an order with none reads nothing");
 }

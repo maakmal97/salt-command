@@ -585,6 +585,9 @@ export const keyOnBook = (book, key) => {
   const open = (book && book.state && book.state.OPEN && book.state.OPEN.byKey) || {};
   return !!open[key] || ((book && book.sales) || []).some((s) => s && !s.cancelled && POSITION_ENGINE.ovKey(s) === key);
 };
+/* whether a stage's preview reads the order's early-handover redate: only while its row is not on the book under the stage's key (Fable's re-check:
+   a redate already booked, read again, rebuilt the redated row beside itself and the drafter refused the twin) */
+export const redateWanted = (book, entry, o) => !keyOnBook(book, entry.payload.orderKey) && !!(o && o.queued && o.queued.redate);
 export const ackRowWanted = (book, entry, rd) =>
   rd && rd.status !== "rejected" ? !keyOnBook(book, JSON.parse(rd.entry).payload.orderKey) : !keyOnBook(book, entry.payload.orderKey);
 export function stageAgainst(book, entry, rd, ackRow, imported) {
