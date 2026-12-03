@@ -60,6 +60,8 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 /* ---- Admin: Fable's review of 17 Nov 2026 ---- */
 /* the page's old status line is empty at rest; Ambient's panes take the screen to its foot only when nothing visible stands after the split (item 2) */
 #rmsg:empty { margin: 0; min-height: 0; }
+/* the Shop status line, when it holds words: loose in the screen, so below 960px it takes the gutter the blocks take (from 960px the work shell's pane carries it) */
+@container amb (max-width: 959px) { #rmsg:not(:empty) { padding-inline: var(--amb-space-4); } }
 /* the glance heads the queue's pane (item 3): its own section head, two tiles across, Receivables across both */
 .nglancebox { display: grid; gap: var(--amb-space-3); }
 .nglancebox > .amb-tiles { padding-inline: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -99,6 +101,10 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 .repay-left { margin: 0; }
 /* the form's description under its heading, and its status line */
 .maker-input > .msg, .recpane > section > .msg, #makerInputs .msg { margin: 0; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+/* the stack that carries a loose line in Record (the loading line, a refusal, Try again): a pill stays its own width; the gutter is the stack's */
+.mwait { justify-items: start; }
+/* below 960px, the first block of each place sits under the status row, as a place's headline does (Record, Shop, Orders' empty stages, Payments, Ledger) */
+@container amb (max-width: 959px) { .adm .aplace > .amb-head { margin-bottom: var(--amb-pane-gap); } }
 .hsplit .msg:empty, #oShop .msg:empty, #oRecord .msg:empty { display: none; }
 /* the way back to the menu, below the two columns; from 960px the menu stands beside the form */
 @container amb (min-width: 960px) { #makerFormBack { display: none; } }
@@ -356,7 +362,7 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 /* ---- Salt Admin: Orders, Payments, Group orders, the Ledger check and the open order (place G) ---- */
 /* the queue is a grid of groups; its notes and its Show more stand in the stack's rhythm. The record's wrappers stand aside so its foot is the last thing of its stack. */
 .ordlist { display: grid; gap: var(--amb-pane-gap); min-width: 0; align-content: start; }
-.ordlist > .amb-empty { padding-block: var(--amb-space-6); }
+.ordlist > .amb-empty { padding-block: var(--amb-space-6); margin: 0; }
 .ordlist > .amb-pill { justify-self: start; }
 #makerReview, #makerReview > .maker-card { display: contents; }
 .ordopen:empty { display: none; }

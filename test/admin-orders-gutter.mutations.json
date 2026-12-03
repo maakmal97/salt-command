@@ -1,0 +1,20 @@
+[
+ {
+  "name": "the loading stack stops keeping its pill its own width",
+  "file": "stmt/statement-css.js",
+  "find": ".mwait { justify-items: start; }",
+  "replace": ".mwait { justify-items: end; }"
+ },
+ {
+  "name": "the place head loses its gap under the status row below 960px",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .aplace > .amb-head { margin-bottom: var(--amb-pane-gap); }",
+  "replace": ".adm .aplace > .amb-head { margin-bottom: 0; }"
+ },
+ {
+  "name": "the Shop status line loses the gutter below 960px",
+  "file": "stmt/statement-css.js",
+  "find": "#rmsg:not(:empty) { padding-inline: var(--amb-space-4); }",
+  "replace": "#rmsg:not(:empty) { padding-inline: 0; }"
+ }
+]

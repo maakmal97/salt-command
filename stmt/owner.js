@@ -4287,6 +4287,7 @@ export const OWNER_JS = `
     [].slice.call(box.children).forEach(function(n){
       if(n.hasAttribute('data-formmenu')) list.appendChild(n); else if(n.hasAttribute('data-form')) pane.appendChild(n);
     });
+    pane.insertBefore(back,pane.firstChild);   /* the way back stands in the pane's stack, so it has the gutter below 960px */
     applyRepay(); applyAmend(); applyTip();
     catalog=catalog||{};
     menuCount('repayment',(catalog.loans||[]).length);
@@ -4322,12 +4323,13 @@ export const OWNER_JS = `
   }
   async function loadMakerInputs(){
     var box=document.getElementById('makerInputs'); if(!box||box.hasAttribute('data-read')) return; box.setAttribute('data-read','');
-    var note=el('p','msg','Reading.'); note.setAttribute('role','status'); box.appendChild(note);
+    /* 2 Dec 2026: a loose line stands in no gutter below 960px, so the loading line, a refusal, Try again and the way back stand in a stack that carries it */
+    var wait=el('div','amb-stack mwait'), note=el('p','msg','Reading.'); note.setAttribute('role','status'); wait.appendChild(note); box.appendChild(wait);
     try{
       var context=await refs('/all/maker/inputs');
       makerRecovery(box);
       if(!Array.isArray(context.products)||!context.products.length) throw new Error('The Desk is not ready. Try again in a minute.');
-      note.remove();
+      wait.remove();
       var countFrom=box.children.length;
       var product=makerTilesIn(box,['Book','record.count.book'],context.products.map(bookItem));
       var date=makerField(box,['Counted on','record.count.date'],'date',''), qty=makerField(box,['On the shelf','record.count.units'],'number','', '0.01');
@@ -4842,8 +4844,8 @@ export const OWNER_JS = `
       }
       makerOtherInputs(box,catalog,refreshMakerTradeCatalog);
       recordMenu(box,note,catalog);
-    }catch(error){ refusal(note,error); note.dataset.retry='true';
-      makerButton(box,['Try again','record.retry'],function(){ box.removeAttribute('data-read'); while(box.children.length) box.lastChild.remove(); loadMakerInputs(); }); }
+    }catch(error){ if(!wait.isConnected) box.prepend(wait); refusal(note,error); note.dataset.retry='true';
+      makerButton(wait,['Try again','record.retry'],function(){ box.removeAttribute('data-read'); while(box.children.length) box.lastChild.remove(); loadMakerInputs(); }); }
     finally{ sweep(); }
   }
   /* v1377, ORDER AS THEM (his answer A of 02 Nov 2026): their own page, opened by the master as View as them opens it, with ordering live
