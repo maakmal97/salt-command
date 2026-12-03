@@ -9709,8 +9709,8 @@ await (async () => {
   const payTxt = readFileSync(join(REPO, "stmt", "pay.js"), "utf8");
   ok(!/[0-9]{5}/.test(payTxt) && PAY_ACCOUNTS.length >= 10 && PAY_ACCOUNTS.every(a => a.key && a.name) && !/https?:/.test(payTxt),
     "the shipped stmt/pay.js holds no run of five digits, names every account, and carries no address");
-  ok(PAY_ACCOUNTS.some(a => a.key === "tngbiz" && a.qr) && PAY_ACCOUNTS.some(a => a.jompay) && PAY_ACCOUNTS.some(a => a.transfer && !a.qr),
-    "it carries the Touch 'n Go Business code, a JomPAY biller and a transfer-only account");
+  ok(PAY_ACCOUNTS.some(a => a.key === "tngbiz" && a.qr) && PAY_ACCOUNTS.some(a => a.jompay) && PAY_ACCOUNTS.some(a => a.key === "wise" && a.qr && a.transfer),
+    "it carries the Touch 'n Go Business code, a JomPAY biller and Wise on both the code and the transfer (Wise takes QR, his word of 04 Dec 2026)");
   if (mastersPresent()) ok(payJs() === payTxt, "stmt/pay.js is what the pay master produces (run tools/paysync.mjs --sync if this fails)");
   else okOff(true, "the pay master is not on this machine, so stmt/pay.js goes unchecked against it");
 
@@ -9791,13 +9791,13 @@ await (async () => {
     "acknowledged from the desk, with the delivery charge typed there (v502, moved to the acknowledgement at v694); with no push key on the site the wake is reported as not configured, not thrown");
   b = await (await stmtWorker.fetch(sj("/desk/orders/" + un + "/" + id, { status: "ready" }, D), senv)).json();
   ok(b.ok && b.order.status === "ready" && b.order.delivery === 12, "ready to deliver, and the charge set at the acknowledgement stands");
-  ok((await stmtWorker.fetch(sj("/orders/" + id + "/method", { method: "qr", account: "wise" }, S), senv)).status === 400
+  ok((await stmtWorker.fetch(sj("/orders/" + id + "/method", { method: "jompay", account: "wise" }, S), senv)).status === 400
     && (await stmtWorker.fetch(sj("/orders/" + id + "/method", { method: "paypal" }, S), senv)).status === 400
     && (await stmtWorker.fetch(sj("/orders/" + id + "/method", { method: "transfer", account: "nope" }, S), senv)).status === 400,
     "a rail the account does not run, a rail the site does not offer, and an account off the list are all refused");
   b = await (await stmtWorker.fetch(sj("/orders/" + id + "/method", { method: "transfer", account: "wise" }, S), senv)).json();
   ok(b.ok && b.order.method === "transfer" && b.order.account === "wise" && b.order.status === "ready",
-    "DuitNow Transfer to the transfer-only account is recorded on the order");
+    "DuitNow Transfer to Wise is recorded on the order");
   b = await (await stmtWorker.fetch(sj("/orders/" + id + "/method", { method: "tngbiz" }, S), senv)).json();
   ok(b.ok && b.order.method === "tngbiz" && b.order.account === "tngbiz", "and the Touch 'n Go Business code names its own account");
   r = await stmtWorker.fetch(sj("/push/subscribe", { endpoint: "https://push.example/abc" }, S), senv);

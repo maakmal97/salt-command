@@ -127,8 +127,13 @@ export async function run({ ok, KV }) {
     "the route answers the accounts the sheet offers, no-store, suspended spay and the key nokey left out: " + Object.keys(a).join());
   ok(a.maybank && Object.keys(a.maybank).join() === "rows,number" && !("qr" in a.maybank) && !("bank" in a.maybank) && a.maybank.rows.join("") === QRM.qrMatrix(store[0].payload).map((r) => r.join("")).join("") && a.maybank.number === DIG("8880", "0000", "0001"),
     "an account on the qr and transfer rails answers the code's modules (rows of 0 and 1, never its payload) and the number (the bank's name is the page's own), and never the JomPAY pair its rails lack though the file holds one: " + hide(JSON.stringify(a.maybank)).slice(0, 100));
-  ok(a.wise && Object.keys(a.wise).join() === "number" && a.wise.number === DIG("8880", "0000", "0002"),
-    "an account on the transfer rail alone answers the number and no code, whatever payload the file holds: " + hide(JSON.stringify(a.wise)));
+  /* Wise takes QR (his word of 04 Dec 2026), so it answers its code beside its number. No account in stmt/pay.js is on the transfer rail
+     alone now, so that rule is held on the rails with Wise's code rail off, as they stood before */
+  ok(a.wise && Object.keys(a.wise).join() === "rows,number" && a.wise.number === DIG("8880", "0000", "0002"),
+    "Wise, on the qr and transfer rails, answers its code's modules and its number: " + hide(JSON.stringify(a.wise)).slice(0, 100));
+  const tOnly = PC.shapeAccounts(PC.cleanList(store), PAY_ACCOUNTS.map((x) => (x.key === "wise" ? Object.assign({}, x, { qr: false }) : x))).wise;
+  ok(tOnly && Object.keys(tOnly).join() === "number" && tOnly.number === DIG("8880", "0000", "0002"),
+    "an account on the transfer rail alone answers the number and no code, whatever payload the file holds: " + hide(JSON.stringify(tOnly)));
   ok(a.instapay && Object.keys(a.instapay).join() === "rows,number,biller,ref1" && a.instapay.biller === "88803" && a.instapay.ref1 === DIG("8880", "0000", "0004", "9"),
     "an account that runs JomPAY answers the biller code and Ref-1 beside its code and number: " + hide(JSON.stringify(a.instapay)).slice(0, 120));
   const lone = mkEnv(qr(new Response(dataJs([A("instapay", { payload: pl("0003", "INVENTED THREE"), acct: DIG("8880", "0000", "0003"), bank: "Instapay", biller: "88803" })])), stateOf({})));

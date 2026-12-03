@@ -431,9 +431,17 @@ export async function run({ ok, okOff, pageWork, KV }) {
     const wRows = [...WN.d.querySelectorAll("#payBody .payref > .amb-plate__row")], wNote = WN.d.getElementById("payNote");
     const wiseNote = !!wNote && wRows[1] === wNote && wNote.tagName === "DIV" && tx(wNote.querySelector(".amb-plate__label")) === "Note" && tx(wNote.querySelector(".amb-plate__value")) === WISE.note;
     WN.pick("ambank");
-    ok(!!WISE && /DuitNow Transfer only/.test(WISE.note || "") && wiseNote && !WN.d.getElementById("payNote"),
+    ok(!!WISE && WISE.note === "Not from HSBC, Alliance Bank or AEON Bank." && wiseNote && !WN.d.getElementById("payNote"),
       "Wise's note stands as a plain row after its account number, and AmBank, with none, shows no note: " + JSON.stringify([!!WISE && WISE.note, wRows.map((r) => r.id), !!WN.d.getElementById("payNote")]));
     WN.d.getElementById("payX").click();
+    /* and on Scan a code (Wise takes QR, his word of 04 Dec 2026): no account number is shown there, and the note still stands, the first row over the amount and the reference */
+    const WQ = await openPage({ numbers: { wise: { rows: MAYROWS, number: NUMBER } } });
+    WQ.open(); WQ.way("qr"); WQ.pick("wise");
+    const qNote = WQ.d.getElementById("payNote"), qRows = [...WQ.d.querySelectorAll("#payBody .payref > .amb-plate__row")];
+    ok(!!WQ.d.querySelector("#payBody .paycode") && !WQ.d.getElementById("payAcctNo") && !!qNote && qRows[0] === qNote && qNote.tagName === "DIV" && tx(qNote.querySelector(".amb-plate__value")) === WISE.note
+      && qRows.map((r) => tx(r.querySelector(".amb-plate__label"))).join() === "Note,Amount,Reference",
+      "on Scan a code Wise's note stands too, a plain row over the amount and the reference, with the code drawn and no account number shown: " + JSON.stringify(qRows.map((r) => r.id)));
+    WQ.d.getElementById("payX").click();
 
     /* with a canvas the same modules are painted onto it and the code stands as a PNG picture a long press can save; Save offers the file */
     const C1 = await openPage({ numbers: BASE, canvas: true, share: "ok" });

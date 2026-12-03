@@ -9,11 +9,11 @@ export const PAY_ACCOUNTS = [
   "key": "wise",
   "name": "Wise",
   "bank": "Wise",
-  "qr": false,
+  "qr": true,
   "transfer": true,
   "jompay": false,
   "maintenance": false,
-  "note": "DuitNow Transfer only. Not from HSBC, Alliance Bank or AEON Bank."
+  "note": "Not from HSBC, Alliance Bank or AEON Bank."
  },
  {
   "key": "maybank",
