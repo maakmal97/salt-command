@@ -254,6 +254,10 @@ worktrees sit in `.worktrees\`, Claude's in `.claude\worktrees\`.
 - **Re-merge only on overlap** (09 Oct 2026): before merging, compare `git diff --name-only` of base..origin/master with
   base..head; no shared file and no version bump merges as built (`--match-head-commit`), a shared file or a bump re-merges once,
   when the moderator calls it. Phone folds touch only `ledger/*`, `master/*`, `public/desk.html` and `public/rev.json`.
+- **No second suite for a clean merge** (his word of 04 Dec 2026): when origin has moved since the suite last ran green on my tree, and
+  the new commits touch no file my change touches (a Book export or a phone fold: `ledger/*`, `master/*`, `public/*`, `statements/*`) and
+  bring no version bump, merge them, run `node tools/gate.mjs` on the merged tree and push; the suite is not run again, since CI tests the
+  pushed sha. A shared file, a version bump or any doubt runs the check its kind needs.
 - **Recycling a landed worktree** (his standing yes of 09 Oct 2026): `git status --porcelain` empty and either an empty
   `git diff --stat <branch> origin/master` or `git cherry origin/master <branch>` with no `+` line; unlink the `node_modules`
   junction with `[System.IO.Directory]::Delete(path, $false)`, recycle, `git worktree prune`, `git branch -D`, delete the remote
