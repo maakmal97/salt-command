@@ -752,7 +752,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 /* ---- Table: figures in columns; a stack of labelled lines where there is no room ---- */
 .amb-table { width: 100%; border-collapse: collapse; font-size: var(--amb-text-subhead); font-variant-numeric: tabular-nums; }
 .amb-table th { padding: var(--amb-space-2) var(--amb-space-3) var(--amb-space-2) 0; border-bottom: 1px solid var(--amb-line-field); font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-align: left; text-transform: uppercase; color: var(--amb-ink-2); }
-.amb-table td { padding: 10px var(--amb-space-3) 10px 0; border-bottom: 1px solid var(--amb-line); vertical-align: top; }
+.amb-table td { padding: var(--amb-cell-y, 10px) var(--amb-space-3) var(--amb-cell-y, 10px) 0; border-bottom: 1px solid var(--amb-line); vertical-align: top; }
 .amb-table .is-num { text-align: right; padding-right: 0; }
 /* 0.7.42, G22: a column of words after a column of figures is spaced from it, in every table. A figure stands flush to its right edge, so the words
    after it would touch it: a cell that follows a figure and is not one takes 16px at its start. Where the table stacks the cells are lines, which pad nothing.
@@ -763,9 +763,14 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 /* what a table of figures adds: a caption that says what it shows, a row's own heading, a totals
    row under a heavier rule, and a second line in a cell (a reason, or which way a figure moved) */
 .amb-table caption { padding: 0 0 var(--amb-space-2); font-size: var(--amb-text-subhead); font-weight: 700; line-height: 1.3; text-align: left; caption-side: top; }
-.amb-table tbody th, .amb-table tfoot th { padding: 10px var(--amb-space-3) 10px 0; border-bottom: 1px solid var(--amb-line); font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; color: inherit; vertical-align: top; }
+.amb-table tbody th, .amb-table tfoot th { padding: var(--amb-cell-y, 10px) var(--amb-space-3) var(--amb-cell-y, 10px) 0; border-bottom: 1px solid var(--amb-line); font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; color: inherit; vertical-align: top; }
 .amb-table tfoot th, .amb-table tfoot td { border-top: 2px solid var(--amb-line-field); border-bottom: 0; font-weight: 700; }
 .amb-table__sub { display: block; font-size: var(--amb-text-footnote); font-weight: 500; line-height: 1.35; white-space: normal; }
+/* 0.7.49: a figure keeps to one line in every table, a total in the foot too, with its code where a cell writes one (RM 123,456.00). Only a
+   figures table held it before, and where an app's columns ran short "RM" broke from its sum. A second line under a figure (amb-table__sub,
+   above) still wraps, and where the table stacks its label still wraps in its own 7.5rem */
+.amb-table td.is-num, .amb-table tfoot .is-num { white-space: nowrap; }
+.amb-table td.is-num:not(.amb-table__lead)::before { white-space: normal; }
 /* the financial table: the unit is in the heading, so a cell holds a figure and a figure never wraps */
 .amb-table--figures thead th { vertical-align: bottom; }
 .amb-table--figures td.is-num { white-space: nowrap; }
@@ -782,6 +787,9 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack tr { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--amb-line); }
   .amb-table--stack td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--amb-space-2); padding: 0; border: 0; }
   .amb-table--stack td::before { content: attr(data-label); font-size: var(--amb-text-caption); font-weight: 600; color: var(--amb-ink-2); }
+  /* 0.7.49: a second line in a stacked cell stands under its figure or words, not under the label (it was the grid's next item, so it took the
+     label's column) */
+  .amb-table--stack:not(.amb-table--figures) td > .amb-table__sub { grid-column: 2; }
   .amb-table--stack .is-num { text-align: left; }
   .amb-table--stack :is(th, td).is-num + :is(th, td) { padding-left: 0; }
   /* 0.7.47: a meter alone on its line stands level with its label, not at the line's top */
@@ -790,6 +798,9 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack caption { padding-bottom: var(--amb-space-3); border-bottom: 1px solid var(--amb-line-field); font-size: var(--amb-text-callout); }
   .amb-table--stack tbody th, .amb-table--stack tfoot th { display: block; padding: 0 0 2px; border: 0; }
   .amb-table--stack tfoot th { font-weight: 700; }
+  /* 0.7.49: a reference alone in its cell (no second line under it) has its 44px inside its own line, so the line after it no longer covers the
+     foot of its box; the line above is the row's own padding */
+  .amb-table--stack tr > :is(th, td):has(.amb-ref):not(:has(.amb-table__sub)) { padding-block: calc((var(--amb-tap) - 1lh) / 2); }
   /* the last part of a section leaves the closing rule to the section after it */
   .amb-sec > .amb-stack:last-child > .amb-table--stack:last-child > tbody:last-child > tr:last-child { border-bottom: 0; }
   .amb-sec > .amb-stack:last-child > .amb-room:last-child > .amb-table--stack:last-child > tbody:last-child > tr:last-child { border-bottom: 0; }
@@ -820,12 +831,22 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table--even th.is-num { width: 7rem; }
 .amb-table--even th.is-day { width: 7.5rem; }
 .amb-table--even td.is-day { white-space: nowrap; }
+/* 0.7.49: a figure or a day after a figure keeps its own 7rem or 7.5rem, and its column adds the 16px that stands it off the figure before (G22):
+   7rem was its whole column, so the 16px left 96px, and "RM 123,456.00" (98px) broke in two (Salt Admin's associates, Introduced after Sold). Now
+   every figure has 7rem, which holds "RM 999,999.00" on one line. Where the table stacks its heads take no width, as before */
+.amb-table--even :where(th.is-num) + th.is-num { width: calc(7rem + var(--amb-space-4)); }
+.amb-table--even :where(th.is-num) + th.is-day { width: calc(7.5rem + var(--amb-space-4)); }
 /* what a fixed column cannot widen to hold, it breaks (a reference or a code of a hundred characters would run over into the next column or past a pane's edge); a figure and a day keep to one line */
 .amb-table--even :is(th, td):not(.is-num, .is-day) { overflow-wrap: anywhere; }
 /* a reference that opens its record (an order's number, an account's code) in a line of a table: the accent's words, never a pill, since a
    pill on every line is noise; its box is 44px each way for a thumb, its words level with the other words of the line */
 .amb-ref { -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; min-width: var(--amb-tap); min-height: var(--amb-tap); margin-block: calc((1lh - var(--amb-tap)) / 2); padding: 0; border: 0; background: none; color: var(--amb-accent); font: inherit; font-weight: 600; text-align: left; cursor: pointer; touch-action: manipulation; }
 @media (hover: hover) { .amb-ref:hover { text-decoration: underline; text-underline-offset: 3px; } }
+/* 0.7.49: a line of a table holding a reference is 44px or more. The reference's margin keeps its box out of the line's height, so a bare line (one
+   line in each cell) was 10 + 21 + 10px and the box ran past it into the lines above and below. Every cell of such a line takes half of 44px less a
+   line above and below it (11.5px at 15px type, never less than its 10px), so the line is the box's 44px and its words stay level. Where the table
+   stacks its cells pad nothing and the stack's own rule pads the reference's line */
+.amb-table tr:has(.amb-ref) { --amb-cell-y: max(10px, calc((var(--amb-tap) - 1lh) / 2)); }
 /* a register's group row is a part's title, not a caption: in a register a caption-type row read as a second head row under the column heads
    (Fable's review of 01 Dec 2026). G19's caption type stays for a figures table, a statement's blocks */
 .amb-table--stack:not(.amb-table--figures) tr.amb-table__group > th { padding-top: var(--amb-space-5); font-size: var(--amb-text-subhead); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--amb-ink); }
