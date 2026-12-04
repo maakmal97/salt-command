@@ -1,0 +1,38 @@
+[
+ {
+  "name": "J1 the rule that holds at jsdom's 1024px width asks 1025px, as a narrower window would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (min-width: 1024px) { #w1024 { order: 1; } }",
+  "replace": "@media (min-width: 1025px) { #w1024 { order: 1; } }"
+ },
+ {
+  "name": "J2 the rule that fails at jsdom's 1024px width asks 1024px, as a wider window would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (min-width: 1025px) { #w1025 { order: 1; } }",
+  "replace": "@media (min-width: 1024px) { #w1025 { order: 1; } }"
+ },
+ {
+  "name": "J3 the rule that holds at jsdom's 768px height asks 769px, as a shorter window would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (min-height: 768px) { #h768 { order: 1; } }",
+  "replace": "@media (min-height: 769px) { #h768 { order: 1; } }"
+ },
+ {
+  "name": "J4 the rule that fails at jsdom's 768px height asks 768px, as a taller window would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (min-height: 769px) { #h769 { order: 1; } }",
+  "replace": "@media (min-height: 768px) { #h769 { order: 1; } }"
+ },
+ {
+  "name": "J5 the hover rule asks no hover, as a phone would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (hover: hover) { #hover { order: 1; } }",
+  "replace": "@media (hover: none) { #hover { order: 1; } }"
+ },
+ {
+  "name": "J6 the pointer rule asks a coarse pointer, as a phone would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (pointer: fine) { #fine { order: 1; } }",
+  "replace": "@media (pointer: coarse) { #fine { order: 1; } }"
+ }
+]

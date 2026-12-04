@@ -51286,6 +51286,11 @@ await (async () => {
   await (await import("./counter-tablet.mjs")).run({ ok });
 })();
 
+section("04 Dec 2026: jsdom 31's own answers the re-aimed checks lean on, pinned: a 1024x768 window with hover and a fine pointer, var() resolved, a zero as 0px, no focus under a hidden ancestor, no matchMedia");
+await (async () => {
+  await (await import("./jsdom-answers.mjs")).run({ ok });
+})();
+
 section("The Counter's stamp: GET /account/stamp answers what tells an account moved, on the account's own session, and nothing sealed (R1, 19 Oct 2026)");
 await (async () => {
   await (await import("./counter-stamp-route.mjs")).run({ ok });

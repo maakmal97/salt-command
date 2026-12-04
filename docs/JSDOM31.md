@@ -110,7 +110,9 @@ const atWidth = (h, px) => h.replace(/@media\s*([^{]+)\{/g, (m, q) => (holds(q, 
 const dom = new JSDOM(atWidth(html, 375));   // the cascade jsdom runs is now the page's own at 375
 ```
 
-Only width features are handled; a query on height, hover or orientation is left to jsdom's 1024x768 fine-pointer answer.
+Only width features are handled; a query on height, hover or orientation is left to jsdom's 1024x768 fine-pointer answer. Those answers are pinned
+by `test/jsdom-answers.mjs` (section "04 Dec 2026: jsdom 31's own answers"), with var(), a zero as `0px`, focus under a hidden ancestor and the
+missing `matchMedia`, and jsdom is pinned at exactly 31.0.1 in `package.json`: a jsdom that answers otherwise turns that section red first.
 
 ### 5.2 The token move (sentinel): does the computed value follow the token
 
@@ -330,5 +332,5 @@ Risks it named: ledger or statement drift (hashes; rollback is reverting the bum
 - Retire `tools/jsdom-fast.mjs` and `test/jsdom-fast.mjs`: on 31 it buys nothing. Needs its own plan; prove with the timed with/without run first.
 - Repack the suite's costs (`node tools/suite-split.mjs --write-costs`): 31 moves per-section costs (Admin and Counter sections about a third cheaper), so shards are now unbalanced.
   Deliberately kept out of this lane so CI after differs from CI before by jsdom alone.
-- `window.matchMedia` is still a stub in `tools/payload.mjs:79`; if jsdom adds it, check the stub is not shadowing a better answer.
+- `window.matchMedia` is still a stub in `tools/payload.mjs:79`; if jsdom adds it (the canary section's last check turns red), check the stub is not shadowing a better answer.
 - Fill the pending column of section 6 after landing and record it in the standing table.
