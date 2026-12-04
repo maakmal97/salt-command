@@ -42114,8 +42114,11 @@ section("24 Sep 2026: a chosen pill on the Counter is a brass hairline, not a fi
 await (async () => {
   /* L50 of the Counter study: the month strip's own comment says "the chosen one is brass: no filled badge", and
      decision 5 keeps the fill for the one button that books; the chosen month and the chosen mode were filled brass.
-     Read off the real strips a signed-in page draws. Since jsdom 31 (04 Dec 2026) a fill reads its var() resolved, as in Chromium, so a
-     fill is brass when it moves with the brass tokens, each set on the chosen control to a colour nothing else uses. */
+     Read off the real strips a signed-in page draws. Under Ambient the Counter defines no brass token, and since jsdom 31 (04 Dec 2026) a
+     fill reads its var() resolved, as in Chromium, so what is proved is that each chosen control is filled by Ambient's own fill token for
+     it and by nothing the Counter sets: the field's well under the month's input, the pill under the pressed segment option, each moved on
+     its control to a colour nothing else uses, the fill following it with no image painted over it. A fill the Counter sets itself, a
+     literal brass or any token not Ambient's, stays put when the token moves and turns the check red. */
   const { landingPage: lpQ } = await import("../stmt/page.js");
   const CQ = await import("../tools/stmt-crypto.mjs");
   const { webcrypto: wcQ } = await import("node:crypto");
@@ -42145,15 +42148,18 @@ await (async () => {
     /* S4 4.3: the way is chosen in the order sheet, by the system's pressed ghost */
     /* S7 7.3: the month filter was the system's tab strip; since 28 Oct 2026 it is a select in a settings row, the chosen month its selected option */
     const chosen = [d.querySelector("#mfil select"), [...d.querySelectorAll('#osheet button[aria-pressed="true"]')].find((b) => /collect|Deliver/.test(b.textContent))];
-    const BRASS = [["--salt-brass", "rgb(1, 2, 3)"], ["--salt-brass-soft", "rgb(4, 5, 6)"]];
-    const look = chosen.map((b) => { if (!b) return null;
-      for (const [n, v] of BRASS) b.style.setProperty(n, v);
-      const c = w.getComputedStyle(b), fill = [c.background, c.backgroundColor, c.backgroundImage].join(" "), ink = c.color;
-      for (const [n] of BRASS) b.style.removeProperty(n);
-      return { fill, ink, brass: BRASS.some(([, v]) => fill.includes(v)) }; });
+    /* each control's fill token in Ambient's own rule (.amb-input in its field, .amb-segment__opt pressed), in the order of `chosen` */
+    const FILL = [["--amb-well", "rgb(1, 2, 3)"], ["--amb-pill", "rgb(4, 5, 6)"]];
+    const look = chosen.map((b, i) => { if (!b) return null;
+      const [n, v] = FILL[i], ink = w.getComputedStyle(b).color, bare = w.getComputedStyle(b).backgroundColor;
+      b.style.setProperty(n, v);
+      const c = w.getComputedStyle(b), fill = c.backgroundColor, image = c.backgroundImage;
+      b.style.removeProperty(n);
+      return { token: n, bare, fill, image, ink, ambient: fill === v && bare !== v && image === "none" }; });
     ok(chosen.every(Boolean) && chosen[0].selectedOptions[0].textContent === "All" && chosen[1].textContent === "I will collect",
       "the fixture draws a chosen month (All) and a chosen way (I will collect) to measure");
-    ok(look.every((x) => x && !x.brass), "neither chosen control is filled brass: " + JSON.stringify(look.map((x) => x && x.fill)));
+    ok(look.every((x) => x && x.ambient), "neither chosen control is filled brass: each is filled by Ambient's own token for it, the fill moving with the token and nothing painted over it: "
+      + JSON.stringify(look.map((x) => x && [x.token, x.bare, x.fill, x.image])));
     /* the hairline itself is the rig's to see: jsdom resolves a border's colour but draws nothing, so whether the line shows is read in Chromium */
     /* 16 Nov 2026, the move to Ambient (the red fix): the month is Ambient's input in its field, the way its segment option, pressed */
     ok(look[0] && chosen[0].classList.contains("amb-input") && chosen[0].closest(".amb-field")

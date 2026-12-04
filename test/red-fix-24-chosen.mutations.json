@@ -6,15 +6,15 @@
   "replace": "sel.className='amb-inp'; sel.setAttribute('data-mf-select','');"
  },
  {
-  "name": "the chosen way is filled brass (04 Dec 2026, jsdom 31)",
+  "name": "the chosen way is filled a literal brass, not Ambient's pill (04 Dec 2026, jsdom 31 review)",
   "file": "stmt/page.js",
   "find": "const PAGE_CSS = ``;",
-  "replace": "const PAGE_CSS = `.amb-segment__opt[aria-pressed=\"true\"]{background:var(--salt-brass) !important}`;"
+  "replace": "const PAGE_CSS = `#osheet .amb-segment__opt[aria-pressed=\"true\"]{background:#c5a059}`;"
  },
  {
-  "name": "the chosen month is filled brass (04 Dec 2026, jsdom 31)",
+  "name": "the chosen month is filled a literal brass, not Ambient's well (04 Dec 2026, jsdom 31 review)",
   "file": "stmt/page.js",
   "find": "const PAGE_CSS = ``;",
-  "replace": "const PAGE_CSS = `#mfil select{background:var(--salt-brass) !important}`;"
+  "replace": "const PAGE_CSS = `#mfil select{background:#c5a059}`;"
  }
 ]

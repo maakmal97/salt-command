@@ -127,9 +127,12 @@ const moves = (host, name, el, prop, to = /color$/i.test(prop) ? "rgb(1, 2, 3)" 
 };
 ```
 
-The brass sentinel (`test/verify.mjs:42148`): set `--salt-brass` to `rgb(1, 2, 3)` and `--salt-brass-soft` to `rgb(4, 5, 6)` on the control, read
-`[c.background, c.backgroundColor, c.backgroundImage].join(" ")`, remove them, and require that the fill does not contain either sentinel.
-Without the sentinel, `!/brass/.test(fill)` is always true.
+The chosen controls' fill (`test/verify.mjs`, "24 Sep 2026: a chosen pill on the Counter"): move the token the fill must come FROM, never one it
+must not. A first re-aim moved `--salt-brass` and required the fill not to follow it; the served Counter defines no brass token, so the sentinel
+existed only as the check's own write and a literal `#c5a059` fill passed (the second review). Now each control's Ambient fill token, `--amb-well`
+under the month's `.amb-input` and `--amb-pill` under the pressed `.amb-segment__opt`, is set on it to `rgb(1, 2, 3)` or `rgb(4, 5, 6)`, and its
+`backgroundColor` must follow with `backgroundImage` `none`: a fill the Counter sets itself, a literal colour or any token not Ambient's, is red.
+Without any sentinel, `!/brass/.test(fill)` is always true.
 
 For a sheet's placement (`test/counter-tablet.mjs`): read twice, with and without every `--amb-*` token of the page set to a length nothing else uses
 (`901 + i` px), and require the two reads to differ:
@@ -299,6 +302,8 @@ push, measure after, and record the whole session. The session started as one na
 
 The first Opus max review (the heap-crash session's) of the nineteen re-aims; settled in this session (verified from the commits):
 - HIGH 1, the brass hairline check vacuous (`verify.mjs:42148`): re-aimed by the sentinel move, proved red by its two PAGE_CSS mutations (1eb697a0).
+  The second review found that move vacuous too (the Counter defines no brass token; a literal `#c5a059` passed): re-aimed to Ambient's own fill
+  tokens and proved red by a literal brass fill on each control (5.2).
 - MEDIUM 2, Ghosts lost its radius proof (`.navlink.salt-ghost{border-radius:100px}` passed): radius read with `--salt-radius-pill` moved to 13px, G7 and G8 (1eb697a0).
 - MEDIUM 3, `test/no-scrollbars.mjs:41` let `scrollbar-width:initial !important` through: unset/initial exempt only when not important (`getPropertyPriority`), B5 (1eb697a0).
 - LOW 7, no-scrollbars B4.1 reads the overflow longhands (1eb697a0).
