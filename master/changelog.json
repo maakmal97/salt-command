@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1584",
+  "d": "04 Dec 2026",
+  "t": "A PARTNER PAYS THEIR OWN PRICE, EARNS REWARD ONLY OVER THE MEDIAN, AND CARRIES THE PARTNER TITLE",
+  "n": [
+   "<b>A PARTNER PAYS THEIR OWN PRICE.</b> On every book a partner pays their own schedule, never under COGS: salt from RM 80 a unit at 1 unit to RM 60 a unit at 12.5 units in a straight line (RM 40 for 0.5 unit), oil RM 8, rice RM 5, candy RM 45 and gas RM 70 a unit, each up to the book's own step. At 12.5 salt units that is RM 750 where the Floor is RM 900. Every road holds a partner's own order to that price, not the Floor: a figure under it is asked in partner words, and the loss is said when it is under cost.",
+   "<b>AN ORDER FOR A FRIEND KEEPS THE FLOOR.</b> A partner's order for a friend books to their resale account and is held to the Floor, as every other customer's is: one under it is asked once, and stands marked with his reason when he agrees.",
+   "<b>REWARD ONLY OVER THE MEDIAN.</b> Every salt sale now carries the day's Median Price at its size. From 04 Dec 2026 a partner's own, resale and first-week referee orders count toward their reward only when above that Median, and then in full; at the Median or under it, nothing. Accept promises no unit under it. Earlier orders stand, and the units already earned stand.",
+   "<b>THE PARTNER TITLE.</b> On the Desk and Salt Admin a partner reads Partner, after the Co-Founder and above the numbered associates, with no rank. The Desk's first Associates figure is renamed Network, and a partner's card shows the orders left out under the Median. The Counter shows no level."
+  ]
+ },
+ {
   "v": "v1583",
   "d": "02 Dec 2026",
   "t": "A CHANGE RIGHT AFTER AN ACCEPT NO LONGER WAITS MINUTES",

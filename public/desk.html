@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    whenever the queue held anything, so an acknowledged, refused or stuck entry went every ten
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. */
-var SALT_BUILD_ID="19f0113b9efb06a4";
+var SALT_BUILD_ID="ccc50d1a66d75c33";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -455,6 +455,12 @@ th.l,td.l{position:sticky;left:0;}
 .ncol:last-child::before{right:50%;}
 .ncol:only-child::before{display:none;}
 .nstem{border-left:1px solid var(--line);width:0;}
+/* 04 Dec 2026 (the partner's title): under about 600px the tree breaks its row after each standing, the co-founder, then the partners, then the
+   associates in even pairs; wider, the row runs on as before */
+.nbreak{display:none;flex-basis:100%;height:0;}
+@media (max-width:600px){.nbreak{display:block;}}
+/* and the co-founder standing alone there joins nothing beside him, so his half connector goes (Fable's re-check) */
+@media (max-width:600px){.ncol:has(+ .nbreak):first-child::before{display:none;}}
 /* ===== Ledger card-per-order (v69). Two type sizes only: body 13px, label 11px. ===== */
 /* v465: A TABLE, NOT A STACK OF CARDS. Thirteen tracks shared by the heading, every order line and
    every step line, so the eye reads down a column the way it does in a sheet.
@@ -5949,7 +5955,7 @@ const LADDER_BY={
 };
 
 const TIER_RULE={
-  /* 18 Oct 2026, HIS DECISION: SALT'S SET PRICE IS THE MINIMUM ANY NON-PARTNER PAYS, a multiple of the Floor on his four points
+  /* 18 Oct 2026, HIS DECISION: SALT'S SET PRICE IS THE MINIMUM ANY NON-PARTNER PAYS (a partner pays his own schedule, `partner`, since 04 Dec 2026), a multiple of the Floor on his four points
      (`points`, [size, multiple]; 2.5 at half a unit, 2 at one, 1.67 at 6.25, 1.33 at 12.5 until 10 Nov 2026, 1.2 times those since), sliding in the log of size between
      them and flat beyond the ends. A customer's figure is a % on it (-0.3 to +0.3 since his decision of 21 Oct 2026, held in TIER_OF), applied inside the walk
      (the engine's driftWalk); nothing automatic prices. `drift` stays as the marker that makes salt a per-customer book, and
@@ -5977,12 +5983,19 @@ const TIER_RULE={
      add, held between `min` and `max`, and the move goes `step` a day at most towards it. `stand`: margin a day falling `weeks` weeks
      running while the move is up holds the move at nought or under for `hold` days, and says so. His switch and his re-anchored points are
      the book's MARKET document, set only by entries he approves. */
+  /* 04 DEC 2026, HIS DECISION: A PARTNER PAYS HIS OWN SCHEDULE, NEVER UNDER COGS, ON EVERY BOOK. Each book's `partner` is {rates:[[size, RM a unit],
+     ...]}, a STRAIGHT LINE IN SIZE between its points and flat beyond both ends (one point is flat everywhere). A partner's order total at a size
+     is the higher of that rate times the size and COGS there (purchase and freight, never the Floor's unpaid share), each rounded UP to the book's
+     own grid (the engine's partnerTotal). A rule with no `partner` keeps the Floor, as every book did from 18 Oct 2026, and the suite fails a book
+     without one, so a new book states its figure. A change is a version: this file, then node tools/engine.mjs --sync. */
   salt:{drift:true, ceilingX:3,
         /* 28 NOV 2026, HIS DECISION: THREE REFERENCE CURVES, RM a unit at per, scaled with the typed supplier's price like the Ceiling (the engine's
-           bandCurves): -100% the low curve (RM 50 at half a unit to RM 750 at 12.5, under the Floor where it falls there; a partner still pays the
-           Floor), 0% the Median (RM 70 to RM 1,000) and +100% the Ceiling (RM 90 to RM 1,250), each a unit falling in the log of size. points left
-           with them: his re-anchored points (the MARKET document) are struck into the median curve at their sizes. */
+           bandCurves): -100% the low curve (RM 50 at half a unit to RM 750 at 12.5, under the Floor where it falls there), 0% the Median (RM 70 to
+           RM 1,000) and +100% the Ceiling (RM 90 to RM 1,250), each a unit falling in the log of size. points left with them: his re-anchored points
+           (the MARKET document) are struck into the median curve at their sizes. A partner pays his own schedule below, never these curves. */
         band:{ceiling:{supplier:{units:12.5, total:700}, per:56, rates:[[0.5,180],[12.5,100]]}, median:{rates:[[0.5,140],[12.5,80]]}, low:{rates:[[0.5,100],[12.5,60]]}},
+        /* 04 Dec 2026, his decision: RM 80 a unit at 1 unit to RM 60 at 12.5, a straight line in size, flat beyond both ends (half a unit RM 40) */
+        partner:{rates:[[1,80],[12.5,60]]},
         /* 11 Nov 2026, his word: "Always start a stranger at +30%": a new ID that names no figure starts here (the fold), and the guest board shows it */
         start:0.3,
         /* 13 Nov 2026 (Fable): only an Add ID stamped at or after the moment the start shipped takes it; one approved before, still open in the Book's view, keeps 0% */
@@ -6017,19 +6030,19 @@ const TIER_RULE={
   /* 22 OCT 2026, HIS DECISION: THEIR % ON EVERY BOOK. A stated board carries `pct`, and `shares` are what -30% (low) and +30% (high)
      make of his typed board at the smallest rung and the largest, sliding in the log of size (the engine's shareAt); salt's proportions
      to start, his answer that day, so 0% is still his board for everybody. */
-  oil:{pct:true, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"10":130,"20":240,"30":330,"40":400,"50":450}, rungs:[10,20,30,40,50], ceilingX:3, grid:{min:10, step:10, max:50}},
+  oil:{pct:true, partner:{rates:[[10,8]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"10":130,"20":240,"30":330,"40":400,"50":450}, rungs:[10,20,30,40,50], ceilingX:3, grid:{min:10, step:10, max:50}},
   /* 23 SEP 2026, HIS INSTRUCTION: candy and rice are single tier too, stated a unit. Candy RM60 a unit under 10,
      RM55 from 10 to 29 (his answer that day), RM50 from 30. Rice RM8 a unit, RM7 from 5, RM6 from 10. A size
      between rungs is its rung's rate times the size, which is what a rate a unit means; both books round to the
      ringgit (LADDER_BY) so a rate of RM8 is not rounded to a ten. */
-  candy:{pct:true, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":60,"10":550,"30":1500}, rungs:[1,10,30], ceilingX:3, grid:{min:1, step:1, max:50}},
+  candy:{pct:true, partner:{rates:[[1,45]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":60,"10":550,"30":1500}, rungs:[1,10,30], ceilingX:3, grid:{min:1, step:1, max:50}},
   /* 05 OCT 2026, HIS DECISION: each stated board is held between its floor, COGS times the size, and a ceiling of
      `ceilingX` times that floor, capped down to the book's grid. Three times the floor on every book (18 Oct 2026, his decision;
      oil and candy were twice, rice two and a half). A typed price inside the band does not move. */
-  rice:{pct:true, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":8,"5":35,"10":60}, rungs:[1,5,10], ceilingX:3, grid:{min:1, step:1, max:100}},
+  rice:{pct:true, partner:{rates:[[1,5]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":8,"5":35,"10":60}, rungs:[1,5,10], ceilingX:3, grid:{min:1, step:1, max:100}},
   /* 27 OCT 2026, HIS WORD: gas RM75 a unit on a cost of RM50 (1.5 times), bought in ones, the board at 1 and any more by Negotiate. PrEP, opened
      the same day, was removed entirely as a product on his word of 10 Nov 2026. */
-  gas:{pct:true, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":75}, rungs:[1], ceilingX:3, grid:{min:1, step:1, max:20}}
+  gas:{pct:true, partner:{rates:[[1,70]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":75}, rungs:[1], ceilingX:3, grid:{min:1, step:1, max:20}}
 };
 
 const SHRINK_ATTRIB=1;
@@ -6636,6 +6649,23 @@ function r3Of(book,s){
   const off=standDown(book.sales,link.by);
   return off&&s.date>=off?null:link.by;
 }
+/* 04 DEC 2026, HIS DECISION: A PARTNER'S ROW COUNTS TOWARD HIS REWARD ONLY OVER THE DAY'S MEDIAN. From the scheme's partner.since (REWARD.stated.salt
+   .partner, a day), a row read for a partner (his own, his -R resale, or a referee's in its first week for him, on its own stamp) counts only when its
+   goods sit STRICTLY over the Median stamped on it at its own size (medRM, medQty: the drafter's stamp, the pricing engine's medianAt); at the Median
+   exactly it counts nothing. A row dated before the day stands, and so does an undated row, an old one; a row dated on or after it with no stamp, or a
+   stamp at another size, counts nothing (fail closed). partnerGate is null when the scheme names no day or the party is no partner, and overMedian
+   then passes every row. */
+function partnerGate(book,id){
+  const state=book&&book.state||{},R=state.REWARD,P=R&&R.stated&&R.stated.salt&&R.stated.salt.partner;
+  if(!P||typeof P.since!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(P.since))return null;
+  return (state.partners||[]).includes(id)?{since:P.since}:null;
+}
+function medStamped(row){return !!row&&+row.medRM>0&&Math.abs(+row.medQty-+row.qty)<=0.0004;}
+function overMedian(gate,row){
+  if(!gate)return true;
+  if(!row||typeof row.date!=='string'||!row.date||row.date<gate.since)return true;
+  return medStamped(row)&&+row.total>+row.medRM+0.005;
+}
 function rewardWalk(book,id,today){
   const product='salt',state=book&&book.state||{},scheme=rewardScheme(book,product);
   if(!scheme)return null;
@@ -6651,7 +6681,7 @@ function rewardWalk(book,id,today){
   const upTo=rewardRid(open.upTo),pend=new Set(Array.isArray(open.pend)?open.pend:[]),on=open.on||scheme.since;
   /* 30 Nov 2026, his answers: from an associate's stand-down (standDown) no row counts toward their step, so what they hold stands */
   const off=standDown(book.sales,id);
-  const rows=[];
+  const rows=[],gate=partnerGate(book,id),gated=[],unstamped=[];
   (book.sales||[]).forEach(s=>{
     /* R3: a referee's first-week order counts here as their own would, a priced order only, with no stamp of theirs: no promise was made to this
        associate at its Accept, and what he gave under the referee's price is not netted off this associate's unit (Fable's review) */
@@ -6671,6 +6701,8 @@ function rewardWalk(book,id,today){
     }else{
       if(!d.fullPaid||!d.pOn)return;
       let rm=+s.total||0,q=+s.qty||0;
+      /* 04 Dec 2026: a partner's row counts only over the day's Median (partnerGate, overMedian); goodwill rows above are no price and stand */
+      if(!overMedian(gate,s)){(medStamped(s)?gated:unstamped).push(s.rid);return;}
       if(s.rebate){rm=Math.max(0,rm-(+s.settledRM||0));q=Math.max(0,q-(s.rebateKg!=null?+s.rebateKg:q));if(rm<0.009&&q<1e-9)return;}
       const uc=txUnitCost(s,averageCost),held=+s.rwdRate>0&&+s.rwdRate<uc?+s.rwdRate:uc;   /* the Accept-day rate a promise was made at (rwdRate) */
       day=d.pOn;margin=rm-q*held;
@@ -6693,7 +6725,7 @@ function rewardWalk(book,id,today){
   return {earned:+open.earned+crossings.length,open:{earned:+open.earned,share:+open.share,upTo:open.upTo,on,rm:openRM},
     rows:rows.length,counted,progress,times:scheme.times,step:now?now.step:null,rate:now?now.rate:null,
     next:now&&now.step>0?Math.max(0,Math.min(1,+(progress/now.step).toFixed(4))):null,crossings,given,
-    r3:{rows:rows.filter(r=>r.r3).length,by:rows.reduce((m,r)=>{if(r.r3)m[r.r3]=(m[r.r3]||0)+1;return m;},{})}};
+    r3:{rows:rows.filter(r=>r.r3).length,by:rows.reduce((m,r)=>{if(r.r3)m[r.r3]=(m[r.r3]||0)+1;return m;},{})},...(gate?{gated,unstamped}:{})};
 }
 /* THE STATED OPENING (20 Oct 2026, his answer to Ask 3): what the count before the switch reads for a party, taken once and written
    into REWARD_OPEN by tools/reward-open.mjs at the switch, and by the fold the day a customer becomes an associate. earned is the old
@@ -6764,7 +6796,7 @@ function rewardIsAssociate(state,allSales,id){
    payments on time since, a delay still open that day counting though it was settled later, a late on the same day pausing, and the row's
    own prompt payment counting in the run. A pause keeps progress and never resets it. A gift, a redemption, a reward or loyal row and a
    written-off row count nothing. Every `every` units crosses once; one big order may cross twice. An associate, a partner, a supplier and
-   a -R bucket do not walk (Ask 1): they have the associate reward, or pay the Floor. Nothing prices from it. null before the switch. */
+   a -R bucket do not walk (Ask 1): they have the associate reward, or pay their partner price. Nothing prices from it. null before the switch. */
 function loyalScheme(book){
   const R=(book&&book.state||{}).REWARD,L=R&&R.stated&&R.stated.salt&&R.stated.salt.loyal||{};
   return +L.every>0&&typeof L.since==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(L.since)?{every:+L.every,since:L.since}:null;
@@ -7017,12 +7049,12 @@ function addIdEntry({at,code,kind,parent=null,rev=null,geo=null,tiers=null,unit=
     raw:raw===undefined?'Add '+code+' to the roster as '+kind+(parent?' under '+parent:''):raw,
     payload:{mode:'addid',code,kind,parent,rev,note,geo,tiers,...(unit?{unit}:{}),...(introducer?{introducer}:{})}};
 }
-/* 09 Oct 2026, his decision: A PARTNER IS AN ASSOCIATE WHO PAYS COST. One name-free entry naming a code already on the roster; the
+/* 09 Oct 2026, his decision: A PARTNER IS AN ASSOCIATE ON HIS OWN PRICE (cost then; since 04 Dec 2026 their partner price, their own schedule, never under COGS). One name-free entry naming a code already on the roster; the
    drafter makes it a roster row carrying partner:true, which the fold files in `partners` and, if they are no associate yet,
    appoints them on the R2 stream with their -R account, so every associate property comes with the standing. */
 function partnerEntry({at,code,raw}){
   return {at,type:'PARTNER',party:code,qty:null,total:null,status:'partner',
-    raw:raw===undefined?'Make '+code+' a partner: pays the Floor, keeps every associate property':raw,
+    raw:raw===undefined?'Make '+code+' a partner: pays their partner price, keeps every associate property':raw,
     payload:{mode:'partner',code}};
 }
 /* S5f-5 (Ask A): A HAND EDIT OF THE LEDGER HE APPROVES, for the two common ones the flip would otherwise leave to the laptop: a refund the book still owes marked paid (`refundPaid`, with the day it went back), and a stale
@@ -8507,7 +8539,7 @@ function renameInBook(book,pairs){
   walk(book);return n;
 }
 
-return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
+return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,partnerGate:partnerGate,overMedian:overMedian,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
         txDeferUnits:txDeferUnits,txPendUnits:txPendUnits,txPendUnitsRaw:txPendUnitsRaw,txPendRM:txPendRM,txStat:txStat,txDates:txDates,txGoods:txGoods,closeGoods:closeGoods,
         poRecvUnits:poRecvUnits,poCash:poCash,poLive:poLive,poOwed:poOwed,poRate:poRate,poOpenUnits:poOpenUnits,supplierLosses:supplierLosses,poStat:poStat,provRate:provRate,saleProvRate:saleProvRate,saleLadder:saleLadder,saleProvSince:saleProvSince,SALE_FULL_DAYS:SALE_FULL_DAYS,
         daysBetween:daysBetween,dayAge:dayAge,walk:walk,lotAlloc:lotAlloc,stockBasis:stockBasis,latestCogs:latestCogs,coverStats:coverStats,restockPlan:restockPlan,commitments:commitments,LIGHT_DAYS:LIGHT_DAYS,restockLight:restockLight,restockSupply:restockSupply,
@@ -8868,7 +8900,8 @@ function costTotal(q,C,P,eff,opts){
 /* 18 OCT 2026, HIS DECISION: THE FLOOR IS THE ORDER TOTAL ROUNDED UP TO THE NEXT RM 5 (P.floorTo, RULES.floorTo, 5; the one
    fallback below is for a hand-built policy that carries none). costTotal above is COGS times the size to the sen and nothing
    else: it is what a COST reader measures (margin on cost, a break-even rate, a probe that must stay straight-line in the
-   buying rate). floorTotal is what a PRICE reader refuses, lifts, quotes a partner or boards against. A total a hair over a
+   buying rate). floorTotal is what a PRICE reader refuses, lifts or boards against, and what a partner pays only on a book whose rule
+   names no schedule (partnerTotal, 04 Dec 2026). A total a hair over a
    multiple of five by floating point (35.0000001) stays there, so the up-round never lifts an exact RM 35 to RM 40. */
 const FLOOR_TO_FALLBACK=5;
 function floorTotal(q,C,P,eff,opts){
@@ -8879,8 +8912,8 @@ function floorTotal(q,C,P,eff,opts){
 }
 /* 10 NOV 2026, HIS ANSWER "FLOOR FIRST, SET AND CEILING TO BE DETERMINED": the COGS Floor, COGS times the size up to the next RM 5,
    as floorTotal was for every book until that day. The Set Price's multiples and the Ceiling are struck on THIS, so a Floor that
-   carries the non-revenue share moves the Floor and what a partner pays and no customer's price, except one it would leave under
-   the Floor. Equal to floorTotal on a book whose stack has no floorEx. */
+   carries the non-revenue share moves the Floor and no customer's price, except one it would leave under the Floor (a partner's
+   price reads COGS and his schedule, never the share, since 04 Dec 2026). Equal to floorTotal on a book whose stack has no floorEx. */
 function floorBase(q,C,P){return floorTotal(q,C,P,C.effEx!=null?C.effEx:C.eff);}
 /* The reference prices at any size. The floor is exact, because rounding a floor down would put
    it under itself; the ask rounds UP to the ten, which is the house rule. MARGIN IS STRUCK ON THE
@@ -9041,7 +9074,7 @@ function setMultiple(q,R){
 /* a held % is a number from -0.3 to +0.3 (his decision of 21 Oct 2026); anything else is not one */
 const LIFT_MIN=-0.3, LIFT_MAX=0.3;
 /* ============ 10 NOV 2026, HIS DECISION: ONE PRICE BAND FOR SALT (docs/plan-salt-price-band.html, version 1) ============
-   A rule carrying `band` runs Their % from -100% (the Floor, what a partner pays) through 0% (the Median Price, the Set Price renamed in
+   A rule carrying `band` runs Their % from -100% (the Floor) through 0% (the Median Price, the Set Price renamed in
    copy) to +100% (the Ceiling), in even percentage steps: bandTop below. Its Ceiling is a curve struck on a TYPED anchor, the supplier's
    price for a 12.5-unit lot a unit, never COGS: bandCeiling. A rule with no band keeps -30% to +30% and `ceilingX` times the Floor.
    liftRange is the one place the range is read. driftOk(v, R) asks whether v is a % on R's book; with NO rule it takes the widest
@@ -9138,7 +9171,7 @@ function driftWalk(sizes,C,P,pct){
   /* 11 NOV 2026, THE PRICE BAND'S VERSION 2, THE MARKET MOVE (his answers B and of 11 Nov 2026): P.market is the day's move in points of the scale
      (the snapshot's marketOf, -0.15 to +0.2), read on a band alone. The Median moves to that place between the Floor and the Ceiling, walked by the
      same laws on a path of its own; a customer's % is then a place between the Floor, the MOVED Median and the Ceiling (his answer: their % rides
-     on it), so -100% stays the Floor and +100% the Ceiling, and a partner, quoted the Floor apart from this walk, never moves. */
+     on it), so -100% stays the Floor and +100% the Ceiling, and a partner, quoted his own schedule apart from this walk (partnerTotal), never moves. */
   const mk=band&&typeof P.market==='number'&&isFinite(P.market)?Math.max(BAND_MIN,Math.min(BAND_MAX,P.market)):0;
   /* 13 NOV 2026, THE PRICE BAND'S VERSION 3, THE PRICE TEST (his answer G and of 11 Nov 2026; his answer of 13 Nov 2026, RM 5): P.test {q, rm} moves the
      Median at that one size by rm ringgit, riding on the day's move; the walk's running state is left as it was untested, so no other size moves, and their % rides on the tested Median there */
@@ -9181,8 +9214,8 @@ function driftWalk(sizes,C,P,pct){
       if(tested){const lu=cv?Math.min(loB,s.untested):lo,u=step(rP,mP,bandTop(s.untested,lu,hi,k),lu);rP=u.rate;mP=u.mg;}else{rP=x.rate;mP=x.mg;}p=x.p;
       /* THE % NEVER CROSSES THE MEDIAN, AND -100% IS THE FLOOR ITSELF (10 Nov 2026). The place is struck on the Median as quoted, which is rounded, so
          the % path's running rate can sit a hair under the Median's own where the Ceiling holds the Median: a lift is then held at the Median or over
-         it, size by size (a discount cannot pass it: its target, its rate and its margin are each the Median's or less). And the margin lift is not the Floor's business: at -100% the price is the Floor, what a
-         partner pays, on any cost; on his three curves (28 Nov 2026) it is the low curve, which may sit under the Floor. */
+         it, size by size (a discount cannot pass it: its target, its rate and its margin are each the Median's or less). And the margin lift is not the Floor's business: at -100% the price is the Floor,
+         on any cost; on his three curves (28 Nov 2026) it is the low curve, which may sit under the Floor. */
       if(band)p=k<=BAND_MIN+1e-9?lw:k>0?Math.max(p,s.p):p;}
     return Object.assign({q:q,floor:+fl.toFixed(2),ceiling:+(band?hi:ceil).toFixed(2),set:s.p,p:p,d:k},cv?{low:Math.min(loB,s.p)}:{},Math.abs(mk)>1e-9||tested?{plain:s0.p}:{},Math.abs(mk)>1e-9?{market:mk}:{},tested?{test:tk}:{});
   });
@@ -9345,14 +9378,39 @@ function fixedWalk(sizes,C,P,d){
     return {q:r.q,p:p};
   });
 }
-/* 06 OCT 2026, HIS DECISION: A PARTNER PAYS THE FLOOR. d is 'partner' for a party the book names in `partners`, and the price at
-   every size on every book is floorTotal itself: COGS times the size, no profit, and (18 Oct 2026) up to the next RM 5 like
-   the Floor everyone is held to. It is NOT recomputed anywhere else, so it equals floorTotal, the snapshot's floors and the
-   drafter's floor at every size. */
+/* ============ 04 DEC 2026, HIS DECISION: A PARTNER PAYS HIS OWN SCHEDULE, NEVER UNDER COGS ============
+   R.partner.rates is his schedule on a book, [[size, RM a unit]], typed in TIER_RULE. partnerRate is the rate at q: a STRAIGHT LINE IN
+   SIZE between two points (not the log of size the band's curves take), flat beyond the first and the last, and one point flat
+   everywhere, so salt's RM 80 at 1 unit and RM 60 at 12.5 make half a unit RM 40 and 2.5 units RM 77.39 a unit. Null where the rule
+   names no schedule, or a point is not a positive size with a positive rate. */
+function partnerRate(R,q){
+  const S=R&&R.partner;if(!S||!Array.isArray(S.rates)||!S.rates.length||!(q>0))return null;
+  const pts=S.rates.map(x=>Array.isArray(x)?[+x[0],+x[1]]:[NaN,NaN]);
+  if(pts.some(x=>!(x[0]>0&&isFinite(x[0]))||!(x[1]>0&&isFinite(x[1]))))return null;
+  pts.sort((a,b)=>a[0]-b[0]);
+  if(q<=pts[0][0])return pts[0][1];
+  for(let i=0;i<pts.length-1;i++){
+    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);}
+  }
+  return pts[pts.length-1][1];
+}
+/* what a partner pays for q: the higher of his schedule (partnerRate times the size) and COGS there (costTotal: the purchase and its
+   freight, never the Floor's unpaid share), each rounded UP to the book's own grid, P.LADDER.round.to (salt's RM 5, oil's RM 10, the
+   ringgit on candy, rice and gas). A rule with no schedule keeps the Floor, floorTotal, the rule from 18 Oct 2026 to 04 Dec 2026. */
+function partnerTotal(q,C,P){
+  const r=partnerRate(P&&P.tierRule,q);
+  if(r==null)return +floorTotal(q,C,P).toFixed(2);
+  const to=P.LADDER.round.to, up=v=>Math.ceil(v/to-1e-9)*to;
+  return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);
+}
+/* 04 DEC 2026, HIS DECISION: A PARTNER PAYS HIS SCHEDULE. d is 'partner' for a party the book names in `partners`, and the price at
+   every size on every book is partnerTotal: his schedule, never under COGS, on the book's grid, and the Floor where the rule names no
+   schedule (it was the Floor, RM 5 up, from 18 Oct 2026, and cost to the sen from 06 Oct). It is NOT recomputed anywhere else, so
+   quoteGrid, the snapshot's cards, cardAt and the Counter's sealed list all read it. */
 function quoteAt(q,C,P,d){
   const R=P.tierRule;if(!R||!(q>0))return null;
   const F=floorTotal(q,C,P);
-  if(d==='partner')return +F.toFixed(2);
+  if(d==='partner')return partnerTotal(q,C,P);
   if(R.fixed){const w=fixedWalk(walkSizes(R,[q]),C,P,d),x=w.find(r=>Math.abs(r.q-q)<0.009),t=x?x.p:null;
     return t==null||!isFinite(t)?null:+cardPrice(null,F,t,true).toFixed(2);}
   /* 28 Nov 2026: on his three curves a discount may sit under the Floor (down to the low curve), so the walk's price stands unlifted there */
@@ -9427,13 +9485,22 @@ function quoteOff(snap,code,qty){
   try{const v=quoteAt(qty,costStack(I.cost),I.policy,d);return v!=null&&isFinite(v)&&v>0?v:null;}
   catch(e){return null;}
 }
+/* 04 DEC 2026, HIS DECISION: THE DAY'S MEDIAN AT A SIZE, READ OFF THE PRICING SNAPSHOT: quoteAt at nought on the snapshot's own inputs, its policy
+   carrying the day's market move and price test, on a book whose rule is a Set Price (`drift`, salt); null otherwise. The drafter stamps it on every
+   salt sale (medRM, medQty, as it stamps listRM), and a partner's row counts toward his reward only over it (the position engine's overMedian). */
+function medianAt(pricing,product,qty){
+  const snap=pricing&&pricing.byProduct&&pricing.byProduct[product],I=snap&&snap.inputs;
+  if(!I||!I.cost||!I.policy||!I.policy.tierRule||!I.policy.tierRule.drift||!(qty>0))return null;
+  try{const v=quoteAt(qty,costStack(I.cost),I.policy,0);return v!=null&&isFinite(v)&&v>0?v:null;}
+  catch(e){return null;}
+}
 
-return {cardAt:cardAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderMarkup,ladderMargin:ladderMargin,ladderCogs:ladderCogs,
+return {cardAt:cardAt,medianAt:medianAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderMarkup,ladderMargin:ladderMargin,ladderCogs:ladderCogs,
         ladderRound:ladderRound,ladderWalk:ladderWalk,ladderAsk:ladderAsk,lotCost:lotCost,
         floorTotal:floorTotal,floorBase:floorBase,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
         setMultiple:setMultiple,withPoints:withPoints,driftOk:driftOk,pctBook:pctBook,driftMultiple:driftMultiple,shareAt:shareAt,LIFT_MIN:LIFT_MIN,LIFT_MAX:LIFT_MAX,
         liftRange:liftRange,rangeSay:rangeSay,unitOf:unitOf,unitOk:unitOk,bandCeiling:bandCeiling,bandCurves:bandCurves,curveRate:curveRate,bandTop:bandTop,bandPct:bandPct,driftWalk:driftWalk,driftAt:driftAt,autoDrift:autoDrift,suggestPct:suggestPct,suggestWhy:suggestWhy,
-        gridOf:gridOf,gridSizes:gridSizes,onGrid:onGrid,walkSizes:walkSizes,fixedWalk:fixedWalk,quoteAt:quoteAt,quoteGrid:quoteGrid};
+        gridOf:gridOf,gridSizes:gridSizes,onGrid:onGrid,walkSizes:walkSizes,fixedWalk:fixedWalk,partnerRate:partnerRate,partnerTotal:partnerTotal,quoteAt:quoteAt,quoteGrid:quoteGrid};
 })();
 /* ==== END ENGINE pricing ==== */
 /* ==== ENGINE snapshot: generated from engine/snapshot.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
@@ -9988,7 +10055,7 @@ function fiveTiers(C,p,cost){
   return R?PRICING_ENGINE.fiveTiers(sizes,cost(),policy(C,p)):null;
 }
 
-/* S1c-iii: THE CARDS AND THE DRIFT. Whose account a code is, who is a person, who pays cost, and what each customer is quoted.
+/* S1c-iii: THE CARDS AND THE DRIFT. Whose account a code is, who is a person, who is a partner, and what each customer is quoted.
    Added to C: B.roster, B.partners, B.tierOf (the held % lifts, TIER_OF), B.prodOrder; R.RULES and R.PROFILE_RULE; and two hooks the desk
    fills and a Worker may leave out: C.memo(key,f), the render's cache (none: made fresh). */
 const viaMemo=(C,k,f)=>C.memo?C.memo(k,f):f();
@@ -10077,11 +10144,11 @@ function tierCustomers(C){
   return Object.keys(rev).sort((a,b)=>rev[b]-rev[a]).concat(rest);
 }
 function cost(C,p){const o=C.over||{cost:null,shrink:null};return viaMemo(C,'pxCost|'+p+'|'+o.cost+'|'+o.shrink,()=>PRICING_ENGINE.costStack(inputs(C,p)));}
-/* a named customer's price at any size: a partner the Floor (RM 5 up); a stated board the board; a drift book the Set Price moved by their drift */
+/* a named customer's price at any size: a partner his own schedule, never under COGS (04 Dec 2026); a stated board the board; a drift book the Set Price moved by their drift */
 function cardQuote(C,p,code,q){
   if(!(q>0))return null;
   const o=C.over||{cost:null,shrink:null},K=cost(C,p),P=policy(C,p);   /* 11 Nov 2026: the policy's rule is his points over the rule's, and it carries the day's move */
-  if(isPartner(C,code))return PRICING_ENGINE.quoteAt(q,K,P,'partner');   // 06 Oct 2026, his decision: a partner pays cost; 18 Oct 2026, the Floor, rounded up to the next RM 5
+  if(isPartner(C,code))return PRICING_ENGINE.quoteAt(q,K,P,'partner');   // 04 Dec 2026, his decision: a partner pays his schedule, never under COGS (the engine's partnerTotal); the Floor before
   const row=viaMemo(C,'tierAt|'+p+'|'+q+'|'+o.cost+'|'+o.shrink,()=>PRICING_ENGINE.fiveTierAt(q,K,P));
   if(row&&row.fixed){const dr=pctBook(C,p)?driftS(C,p,code):null;return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}
   if(row&&row.drift){const dr=driftS(C,p,code);return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}
@@ -12958,7 +13025,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1583","d":"02 Dec 2026","t":"A CHANGE RIGHT AFTER AN ACCEPT NO LONGER WAITS MINUTES","n":["<b>NO MORE &quot;STILL BEING DRAFTED&quot; FOR MINUTES.</b> A change of an order's figures made just after its Accept reaches Approve within the minute, once the Book holds the order's row, instead of waiting two to five minutes for the open-order list to refresh. Until then a second change of that order was refused.","<b>A CLOSED SALE UNDER THE SAME NAME IS NEVER TAKEN FOR THE ORDER'S ROW.</b> Only the order's own row, or an open one, lets the change through."]}];
+const evolution=[{"v":"v1584","d":"04 Dec 2026","t":"A PARTNER PAYS THEIR OWN PRICE, EARNS REWARD ONLY OVER THE MEDIAN, AND CARRIES THE PARTNER TITLE","n":["<b>A PARTNER PAYS THEIR OWN PRICE.</b> On every book a partner pays their own schedule, never under COGS: salt from RM 80 a unit at 1 unit to RM 60 a unit at 12.5 units in a straight line (RM 40 for 0.5 unit), oil RM 8, rice RM 5, candy RM 45 and gas RM 70 a unit, each up to the book's own step. At 12.5 salt units that is RM 750 where the Floor is RM 900. Every road holds a partner's own order to that price, not the Floor: a figure under it is asked in partner words, and the loss is said when it is under cost.","<b>AN ORDER FOR A FRIEND KEEPS THE FLOOR.</b> A partner's order for a friend books to their resale account and is held to the Floor, as every other customer's is: one under it is asked once, and stands marked with his reason when he agrees.","<b>REWARD ONLY OVER THE MEDIAN.</b> Every salt sale now carries the day's Median Price at its size. From 04 Dec 2026 a partner's own, resale and first-week referee orders count toward their reward only when above that Median, and then in full; at the Median or under it, nothing. Accept promises no unit under it. Earlier orders stand, and the units already earned stand.","<b>THE PARTNER TITLE.</b> On the Desk and Salt Admin a partner reads Partner, after the Co-Founder and above the numbered associates, with no rank. The Desk's first Associates figure is renamed Network, and a partner's card shows the orders left out under the Median. The Counter shows no level."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13125,7 +13192,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='02 Dec 2026, 19:43 KL';
+const LAST_UPDATED='04 Dec 2026, 21:43 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -14599,9 +14666,10 @@ function boundaryScan(){
   pricedSales.forEach(s=>{const p=txPrice(s);if(!(p>0))return;
     const c=txUnitCost(s,wavgBuy),m=(p-c)/p*100,need=floorTotal(s.qty),under=txGoods(s)<need-0.009;
     if(m>=0.009&&!under)return;
-    /* 10 Nov 2026: a partner pays the Floor by rule 5, so a partner's sale at or over the Floor is the rule kept, never a breach */
+    /* 04 Dec 2026, his decision: a partner pays his own schedule, never under COGS, which may sit under the Floor, so a partner's OWN sale at or
+       over its own cost is his price kept, never a breach, wherever the Floor sits; his -R resale keeps the Floor, at or over it the rule kept */
     /* the review's finding: only AT cost; a partner's sale under its own lot's cost is a loss and stays a breach */
-    if(!under&&m>-0.5&&isPartner(s.customer))return;
+    if(m>-0.5&&isPartner(s.customer)&&(!under||!isResellAcct(s.customer)))return;
     const gap=Math.max(0,need-txGoods(s));
     const open=txStat(s).order!=='Completed'&&txStat(s).order!=='In-Kind';
     if(m>=0.009&&!open){closedN++;closedRM+=gap;return;}
@@ -14633,8 +14701,13 @@ function boundaryScan(){
      against an oil cost base and produced a confident, meaningless breach. */
   pSales(PROD).forEach(s=>{
     if(s.cancelled||txStat(s).order!=='Pending')return;
-    const fl=floorTotal(s.qty); if(!(fl>0)||!(s.total>0))return;
+    /* 04 Dec 2026, his decision (Fable's review): a partner's OWN pending order is held to his own price at its size, his schedule and never under
+       COGS (the drafter's heldFor, the desk's cardQuote), and named in his words; his -R resale and everyone else are measured on the Floor, as before */
+    const own=isPartner(s.customer)&&!isResellAcct(s.customer),pc=own?cardQuote(s.customer,+s.qty):null,held=pc>0;
+    const fl=held?pc:floorTotal(s.qty); if(!(fl>0)||!(s.total>0))return;
     const gap=+(fl-s.total).toFixed(2); if(gap<=0.009)return;
+    if(held){add('watch','Pending under partner price',s.customer,fmt0(s.total)+' for '+units(s.qty)+', '+fmt0(gap)+' under their '+fmt0(fl)+' partner price',
+      'nothing has moved, so this is the cheapest moment to reprice it; their partner price is their schedule at this size, never under COGS');return;}
     add('watch','Pending under floor',s.customer,
       fmt0(s.total)+' for '+units(s.qty)+', '+fmt0(gap)+' under the '+fmt0(fl)+' floor',
       'nothing has moved, so this is the cheapest moment to reprice it; measured on replacement cost, not on the lot, because no lot has been drawn');});
@@ -18054,7 +18127,7 @@ function phonePayloadBuild(){
         }).filter(Boolean).sort((a,b)=>((b.due==null?-1e9:b.due)-(a.due==null?-1e9:a.due)));
       }catch(e){}
       try{
-        out.network=networkStats().map(r=>({id:r.id,kind:r.kind,rank:r.rNum||null,stars:r.starN,
+        out.network=networkStats().map(r=>({id:r.id,kind:r.kind,partner:!!r.partner,rank:r.rNum||null,stars:r.starN,
           made:+(+r.total).toFixed(2),bought:+(+r.direct).toFixed(2),soldFor:+(+r.indirect).toFixed(2),brought:+(+r.r3).toFixed(2),
           referred:(r.referrals||[]).length,earned:+(+r.earned).toFixed(2),applied:rebateApplied(r.id),departed:isDeparted(r.id)}));
       /* v616: toNext and band left this list. An associate's distance to the next unit is MARGIN since v616,
@@ -18871,8 +18944,8 @@ function observations(){
   if(eff!=null&&isFinite(eff)){
     const breach=D.filter(s=>{
       const q=+s.qty||0,tot=+s.total||0; if(!(q>0)||!(tot>0))return false;
-      /* 12 Nov 2026: a goodwill row (a reward unit at cost) is no price, and a partner pays the Floor of the day by rule (rule 5), so
-         a Floor raised since (the non-revenue share of 10 Nov 2026) moves their next order by itself; neither is a sale under floor */
+      /* 12 Nov 2026: a goodwill row (a reward unit at cost) is no price; 04 Dec 2026: and a partner's own row is his schedule, never under
+         COGS, which may sit under the Floor by his decision, so neither is a sale under floor */
       if(s.goodwill||(isPartner(s.customer)&&!isResellAcct(s.customer)&&!s.oneOff))return false;   /* their -R resale and a typed one-off stay in (Fable) */
       /* v596, HIS REPORT OF 12 SEP 2026: the filter still used the band formula v280 retired, while the evidence below
          prints floorTotal, so a sale over the ladder's floor passed as under it and read 'short RM -147'. One floor
@@ -20847,7 +20920,10 @@ const REWARD={
   stated:{salt:{margin:500, associate:{margin:470, r3Hurdle:1.2, times:10, since:'2026-10-20'},
     /* HIS RULE OF 20 OCT 2026: THE LOYALTY UNIT. A customer earns 1 unit at cost for every `every` (20) salt units bought at or above their
        own price, paid in full, from since, everyone at nought; a late payment or a write-off pauses it (the engine's loyaltyWalk) */
-    loyal:{every:20, since:'2026-10-21'}}}
+    loyal:{every:20, since:'2026-10-21'},
+    /* 04 DEC 2026, HIS DECISION: FROM since, A PARTNER'S ROW COUNTS TOWARD HIS REWARD ONLY OVER THE DAY'S MEDIAN stamped on it at its size (the engine's
+       partnerGate and overMedian); before it every row stands. The session that bumps sets the day, Kuala Lumpur's, of the version */
+    partner:{since:'2026-12-04'}}}
 };
 /* ============ THE REWARD, v616 FOR ASSOCIATES AND v618 FOR CUSTOMERS ============
      what counts   every priced order on the party's own code and -R account, R1 and R2 together because
@@ -20880,11 +20956,18 @@ function rewardSchemeWords(prod){
   const w=rewardWalkOf(null);
   if(w&&w.step!=null){const d=String(w.since);return {walk:true,
     unit:'every '+w.times+' units’ landed cost of margin, '+fmt0(w.step)+' today',
+    partner:partnerRuleWords(),
     window:'paid in full, from '+(+d.slice(8))+' '+MAP_MON[+d.slice(5,7)-1]+' '+d.slice(0,4),
     r3:'For the reward, the orders of a customer they introduce count here in that customer’s first '+nDays(POSITION_ENGINE.R3_DAYS)+', at full margin, and none after.'};}
   return {walk:false,unit:'every '+fmt0(rewardUnitMargin(prod,'associate'))+' of an associate’s margin, '+fmt0(rewardUnitMargin(prod))+' of a customer’s',
     window:'whole ledger',
     r3:'For the reward, the margin on every order of each customer they introduced counts in the same pool, one step down only, against a hurdle '+rewardR3Hurdle(prod)+' times higher, since each of those orders also counts for its own customer.'};
+}
+/* 04 DEC 2026 (Fable's whole-diff review): THE PARTNER RULE IN THE SCHEME'S WORDS, where the scheme names its day (REWARD.stated.salt.partner.since,
+   the engine's partnerGate): from then a partner's own, resale and R3 orders count only over the day's Median; null with no day */
+function partnerRuleWords(){
+  const P=REWARD.stated.salt&&REWARD.stated.salt.partner,d=P&&typeof P.since==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(P.since)?P.since:null;
+  return d?'from '+(+d.slice(8))+' '+MAP_MON[+d.slice(5,7)-1]+' '+d.slice(0,4)+', a partner’s own, resale and R3 orders count only over the day’s Median':null;
 }
 /* 21 OCT 2026: WHAT COUNTS FOR A CUSTOMER, in his words; null before the loyalty unit's switch */
 function loyalRuleTxt(){const s=REWARD.stated.salt&&REWARD.stated.salt.loyal;return s?'a unit at cost per '+s.every+' units at their price, paused by a late payment or a write-off':null;}
@@ -20892,7 +20975,7 @@ function loyalRuleTxt(){const s=REWARD.stated.salt&&REWARD.stated.salt.loyal;ret
    and today's step alone (no opening read). The book the engine reads is the live one, as networkStats always read the live rows. */
 function rewardBookView(){
   return {sales,purchases,state:{REWARD,REWARD_OPEN:typeof REWARD_OPEN!=='undefined'?REWARD_OPEN:{},PRODUCTS,PROD_OPENING,
-    associates:typeof associates!=='undefined'?associates:[],INTRODUCTIONS,PEOPLE,R0_NETWORK:typeof R0_NETWORK!=='undefined'?R0_NETWORK:null}};
+    associates:typeof associates!=='undefined'?associates:[],partners:typeof partners!=='undefined'?partners:[],INTRODUCTIONS,PEOPLE,R0_NETWORK:typeof R0_NETWORK!=='undefined'?R0_NETWORK:null}};
 }
 function rewardWalkOf(id){
   if(!rewards(PROD)||!REWARD.stated[PROD]||!REWARD.stated[PROD].associate)return null;   /* the walk is salt's, gated on the book's own field (v781) */
@@ -21022,14 +21105,17 @@ function networkStats(){
        referred (R3). The old count took only R2 downstreams for a non-R0 associate,
        so a pure referrer like CS6-PER read "0" despite having introduced a buyer. */
     const conns=isR0?refs.length:(ds.size+refs.length);
-    return {id,kind:isR0?'R0':'R2',direct,indirect,r3,referrals:refs,dsN:conns,connKind:isR0?'referred':(ds.size&&refs.length?'linked':refs.length?'referred':'end cust'),
+    return {id,kind:isR0?'R0':'R2',partner:!isR0&&isPartner(id),direct,indirect,r3,referrals:refs,dsN:conns,connKind:isR0?'referred':(ds.size&&refs.length?'linked':refs.length?'referred':'end cust'),
       dsResell:resellN,total:direct+indirect,share,starN,
       earned,toNext,unit,marginMine:bm.mine.margin,nMine:bm.mine.n,marginIntro:bm.intro.margin,nIntro:bm.intro.n,r3x,marginTotal:pooled,
-      walk:walk&&!walk.error?{openRM:walk.open.rm,on:walk.open.on,rows:walk.rows,counted:walk.counted,r3:walk.r3?walk.r3.rows:0}:null};   /* r3: first-week orders of their referees counted (plan version 6), a count */
+      walk:walk&&!walk.error?{openRM:walk.open.rm,on:walk.open.on,rows:walk.rows,counted:walk.counted,r3:walk.r3?walk.r3.rows:0,
+        ...(Array.isArray(walk.gated)?{gated:walk.gated.length,unstamped:(walk.unstamped||[]).length}:{})}:null};   /* 04 Dec 2026: a partner's orders the gate left out, counts */   /* r3: first-week orders of their referees counted (plan version 6), a count */
   });
-  // R0 first, then by total made-you
-  out.sort((a,b)=>{if(a.kind==='R0'&&b.kind!=='R0')return -1;if(b.kind==='R0'&&a.kind!=='R0')return 1;return b.total-a.total;});
-  let n=0;out.forEach(o=>{if(o.kind!=='R0')o.rNum=++n;});
+  /* 04 Dec 2026, his decision: R0 first, then the partners, then the rest, each by total made-you; a partner carries the title and no rank, so
+     the #n ranks run over the associates alone */
+  const tier=o=>o.kind==='R0'?0:o.partner?1:2;
+  out.sort((a,b)=>tier(a)-tier(b)||b.total-a.total);
+  let n=0;out.forEach(o=>{if(tier(o)===2)o.rNum=++n;});
   return out;
 }
 function custBadges(){const m={};pricedSales.filter(s=>isPerson(s.customer)).forEach(s=>{if(!m[s.customer])m[s.customer]={id:s.customer,n:0,margin:0,last:s.date};const o=m[s.customer];o.n++;o.margin+=s.total-s.qty*costOf(s);if(s.date>o.last)o.last=s.date;});const arr=Object.values(m);const mg=arr.map(c=>c.margin).filter(x=>x>0).sort((a,b)=>b-a);const q=mg.length?mg[Math.max(0,Math.ceil(mg.length/4)-1)]:Infinity;const out={};arr.forEach(c=>{const rec=dbet(c.last);let tier=null;if(rec>30)tier={l:'Dormant',c:'bdorm'};else if(c.n>=3&&rec<=14)tier={l:'Loyal',c:'bloyal'};else if(c.n>=2&&rec<=21)tier={l:'Regular',c:'breg'};else if(c.n===1&&rec<=14)tier={l:'New',c:'bnew'};out[c.id]={tier,hi:c.margin>0&&c.margin>=q};});return out;}
@@ -21544,7 +21630,8 @@ function canRedeem(id){return !isDeparted(id);}
 /* PRINCIPAL. The founding partner is not a bigger associate, he is a different tier: he
    opened the network the rest of it hangs off. He carries his own title, held by him
    alone, and no R-number, because a rank number invites comparison with a bench he does
-   not sit on. Everyone else remains an Associate, ranked #1, #2 by contribution. */
+   not sit on. Since 04 Dec 2026 (his decision) a partner carries the title Partner and no rank either, set between him and the bench; everyone else
+   remains an Associate, ranked #1, #2 by contribution. */
 const PRINCIPAL_TITLE='Co-Founder';
 function isPrincipal(r){return (r&&r.kind==='R0');}
 function partnerBadge(r){
@@ -21554,8 +21641,8 @@ function partnerBadge(r){
     else if(r.starN>0)p+=` <span class="starpill s${r.starN}" title="${r.starN}-star by revenue share">${'&#9733;'.repeat(r.starN)} ${r.starN}&#8209;star</span>`;
     return p;
   }
-  const lvl='#'+(r.rNum||1);
-  let out=`<span class="rtag">Associate &middot; ${lvl}</span>`;
+  /* 04 Dec 2026, his decision: a partner carries the title Partner and no rank */
+  let out=r.partner?`<span class="rtag">Partner</span>`:`<span class="rtag">Associate &middot; #${r.rNum||1}</span>`;
   if(typeof DIAMOND!=='undefined'&&DIAMOND.indexOf(r.id)>=0){
     out+=' <span class="gem" title="Diamond: top partner, awarded on a special basis">&#9670; Diamond</span>';
   } else if(r.starN>0){
@@ -21619,6 +21706,8 @@ function resellerCard(r){
   const rewardTbl=r.unit==null?'':r.walk?`<table class="salt-table" style="margin-top:10px"><thead><tr><th class="l salt-table__label">Margin toward the next unit</th><th>Orders</th><th>Margin</th></tr></thead><tbody>
     <tr><td class="l salt-table__label">Carried at the switch <span style="color:var(--dim)">${esc(r.walk.on)}</span></td><td></td><td>${fmt0(r.walk.openRM)}</td></tr>
     <tr><td class="l salt-table__label">Own buying and resale, paid in full since <span style="color:var(--dim)">R1 + R2</span></td><td>${r.walk.rows}</td><td>${fmt0(r.walk.counted)}</td></tr>
+    ${r.walk.gated!=null?`<tr><td class="l salt-table__label">Left out, at or under the day’s Median</td><td>${r.walk.gated}</td><td></td></tr>`:''}
+    ${r.walk.unstamped?`<tr><td class="l salt-table__label">Left out, no Median on the row</td><td>${r.walk.unstamped}</td><td></td></tr>`:''}
     <tr class="tot"><td class="l salt-table__label">Toward the next, ${rewardRuleTxt(PROD,'associate')}</td><td>${r.walk.rows}</td><td>${fmt0(r.marginTotal)}</td></tr>
   </tbody></table>
   <table class="salt-table" style="margin-top:8px"><thead><tr><th class="l salt-table__label">Units</th><th>Earned</th><th>Taken</th><th>Left</th><th>To the next</th></tr></thead><tbody>
@@ -21670,12 +21759,12 @@ function resellerCard(r){
 function tabNetwork(){
   const ns=networkStats();
   if(!ns.length)return `<h1>Associates</h1><div class="insight salt-insight">No associates yet; one appears when a customer refers a buyer or sells on your behalf.</div>`;
-  // tree: You -> all associates (R0 marked distinctly by colour, same 'Associate' term)
+  // tree: You -> the co-founder, the partners and the associates (R0 marked distinctly by colour)
   /* the node's second line is a RANK by contribution (#1, #2 ...), not a revenue
      stream. It used to read R1/R2, which collided head-on with the R1/R2/R3 stream
      labels in the cards below; "#n" keeps the ordering without the false meaning.
      The founder stays R0, which is a role, not a rank. */
-  /* ONE tier of reporting, two of standing. Everyone hangs directly off you -- the
+  /* ONE tier of reporting, three of standing (the co-founder, the partners since 04 Dec 2026, the associates). Everyone hangs directly off you: the
      Co-Founder is not above the associates in the chain of business, and drawing him as
      their parent would wrongly imply their trade runs through him. He is set APART
      instead: first on the left, and raised on a shorter stem so his standing reads at a
@@ -21686,12 +21775,15 @@ function tabNetwork(){
      and in the partner chart. A figure lives once per view. */
   const node=(x,bc,title)=>`<div style="background:var(--card2);border:1px solid ${bc};border-radius:10px;padding:8px 12px;text-align:center;min-width:96px"><div class="mono" style="font-size:12px;color:var(--ink)">${ID(x.id)}</div><div style="font-size:10.5px;color:${bc};font-weight:700;letter-spacing:.4px">${title}</div></div>`;
   const stem=(inner,h)=>`<div class="ncol"><div class="nstem" style="height:${h}px"></div>${inner}</div>`;
-  const prin=ns.filter(isPrincipal), bench=ns.filter(x=>!isPrincipal(x));
-  const cols=prin.map(x=>stem(node(x,'var(--gold)',(isDeparted(x.id)?PRINCIPAL_TITLE.toUpperCase()+' &middot; DEPARTED':PRINCIPAL_TITLE.toUpperCase())),12))
-    .concat(bench.map(x=>stem(node(x,'var(--vio)','ASSOCIATE &middot; #'+(x.rNum||1)),48))) // set lower on a longer stem
-    .join('');
+  /* 04 Dec 2026, his decision: the partners stand between the co-founder and the associates, labelled PARTNER with no rank, on a stem between theirs */
+  const prin=ns.filter(isPrincipal), pals=ns.filter(x=>!isPrincipal(x)&&x.partner), bench=ns.filter(x=>!isPrincipal(x)&&!x.partner);
+  /* each standing its own run of columns, a break between them that only a narrow screen shows (.nbreak) */
+  const cols=[prin.map(x=>stem(node(x,'var(--gold)',(isDeparted(x.id)?PRINCIPAL_TITLE.toUpperCase()+' &middot; DEPARTED':PRINCIPAL_TITLE.toUpperCase())),12)).join(''),
+    pals.map(x=>stem(node(x,'var(--vio)','PARTNER'),30)).join(''),
+    bench.map(x=>stem(node(x,'var(--vio)','ASSOCIATE &middot; #'+(x.rNum||1)),48)).join('')] // set lower on a longer stem
+    .filter(Boolean).join('<div class="nbreak" aria-hidden="true"></div>');
   const vac=PEOPLE.roles.filter(r=>!r.holder);
-  const dep=prin.filter(x=>isDeparted(x.id)).concat(bench.filter(x=>isDeparted(x.id)));
+  const dep=prin.filter(x=>isDeparted(x.id)).concat(pals.filter(x=>isDeparted(x.id)),bench.filter(x=>isDeparted(x.id)));
   /* 11 Nov 2026, his answer "one line": a departure and a vacancy were a card each above the figures. They are settled facts,
      said once under the tree; the tree still marks the departed founder on his own node. */
   const gone=dep.map(x=>ID(x.id)+' left '+departOf(x.id).since);
@@ -21714,7 +21806,7 @@ function tabNetwork(){
   const nDs=ns.reduce((a,x)=>a+(x.dsResell||0),0);                       // end customers sold to on your behalf
   const nRef=ns.reduce((a,x)=>a+((x.referrals&&x.referrals.length)||0),0);// customers introduced
   const summary=`<div class="kpis k4" style="margin-top:6px">
-    <div class="kpi salt-kpi"><div class="l salt-kpi__label">Partners</div><div class="v salt-kpi__value">${ns.length}</div><div class="n salt-kpi__note">${ns.filter(isPrincipal).length?`1 ${PRINCIPAL_TITLE.toLowerCase()} &middot; `:''}${ns.filter(x=>!isPrincipal(x)).length} associate${ns.filter(x=>!isPrincipal(x)).length===1?'':'s'}</div></div>
+    <div class="kpi salt-kpi"><div class="l salt-kpi__label">Network</div><div class="v salt-kpi__value">${ns.length}</div><div class="n salt-kpi__note">${[prin.length?`${prin.length} ${PRINCIPAL_TITLE.toLowerCase()}`:'',pals.length?`${pals.length} partner${pals.length===1?'':'s'}`:'',`${bench.length} associate${bench.length===1?'':'s'}`].filter(Boolean).join(', ')}</div></div>
     <div class="kpi salt-kpi"><div class="l salt-kpi__label">Bought from you</div><div class="v salt-kpi__value">${fmt0(tR1)}</div><div class="n salt-kpi__note">their own orders &middot; R1</div></div>
     <div class="kpi salt-kpi g"><div class="l salt-kpi__label">Sold for you</div><div class="v salt-kpi__value">${fmt0(tR2)}</div><div class="n salt-kpi__note">${nDs} onward ${nDs===1?'sale':'sales'} &middot; R2</div></div>
     <div class="kpi salt-kpi p"><div class="l salt-kpi__label">Margin brought in</div><div class="v salt-kpi__value">${fmt0(tIntro)}</div><div class="n salt-kpi__note">${nRef} introduced, every order &middot; R3</div></div>
@@ -21772,7 +21864,8 @@ function tabNetwork(){
       ${(RW=>!RW?`<span class="nchip" style="color:var(--dim)">no reward on this book</span>`:`<span class="nchip ngold" id="nwRwUnit">${RW.unit}</span>
       <span class="nop">&rarr;</span>
       <span class="nchip ng">one whole free unit</span>
-      <span class="nchip" style="color:var(--dim)" id="nwRwWin">${RW.window} &middot; written-off orders earn nothing</span>`)(rewardSchemeWords(PROD))}
+      <span class="nchip" style="color:var(--dim)" id="nwRwWin">${RW.window} &middot; written-off orders earn nothing</span>${RW.partner?`
+      <span class="nchip" style="color:var(--dim)" id="nwRwPartner">${RW.partner}</span>`:''}`)(rewardSchemeWords(PROD))}
     </div>
     <div class="neq">
       <span class="nchip nv">R1 Bought</span>
@@ -22994,7 +23087,7 @@ function tabPricing(){
       ${sSZ.map(q=>{const L=priceLadder(q);const cogs=L.cogs,fl=L.floor.total,g=L.marginX;const raw=g!=null?fl/(1-g):null;
         return `<tr><td class="l salt-table__label">${units(q)}</td><td class="mono">${fmt(cogs)}</td><td class="mono">+${fmt(fl-cogs)}</td><td class="mono"><b>${fmt(fl)}</b></td><td class="mono">${g!=null?(g*100).toFixed(1)+'%':NIL}</td><td class="mono">${raw!=null?fmt(raw):NIL}</td><td class="mono"><b>${fmt0(L.ask.total)}</b>${L.ask.lawStepped?' <span class="iref">stepped</span>':''}</td></tr>`;}).join('')}
     </tbody></table></div>
-    <div class="dsc" style="margin-top:8px">${sC.rule==='latestCogs'?`COGS is ${fmt(sC.landed)} a unit off ${sC.latest&&sC.latest.lots?newestUnits(sC.latest.units):'the latest purchase'}, quote plus freight; the Floor is ${sC.floorEx!=null?`${fmt(sC.floorEx)} a unit, COGS plus ${(sC.nrs*100).toFixed(1)}% for the units that left unpaid${nrsWhen(sC)},`:'that'} times the size, up to the next RM 5; it earns nothing${sC.floorEx!=null?(TIER_RULE[PROD]&&TIER_RULE[PROD].band?(TIER_RULE[PROD].band.median?', and the three curves below are struck on the price your supplier quotes':', the Median Price is struck on COGS and the Ceiling on the price your supplier quotes'):', and the Median Price and the Ceiling are struck on COGS'):' and carries no leak'}.`:`COGS is ${fmt(sC.landed)} a unit landed; the leak adds ${((sC.shrink/(1-sC.shrink))*100).toFixed(1)}% of it, so the floor is ${fmt(sC.effEx)} a unit and earns nothing.`} ${driftBook(PROD)&&TIER_RULE[PROD].band&&TIER_RULE[PROD].band.median?(()=>{const B=TIER_RULE[PROD].band,ends=(r)=>{const p=(r||[]).slice().sort((x,y)=>x[0]-y[0]);return p.length?`${fmt(p[0][1])} a unit at ${units(p[0][0])} to ${fmt(p[p.length-1][1])} at ${units(p[p.length-1][0])}`:NIL;};return `Three curves set the price, each a rate a unit falling in the log of size and moving with your supplier's 12.5-unit price: -100% from ${ends(B.low.rates)}, the Median Price from ${ends(B.median.rates)} and the Ceiling from ${ends(B.ceiling.rates)}, each order total down to the RM 5. A customer's % is a place between them; the Median Price and the Ceiling are held over the Floor, a discount may go under it, and a partner pays the Floor.`;})():driftBook(PROD)?(()=>{const pts=(TIER_RULE[PROD].points||[]).slice().sort((x,y)=>x[0]-y[0]),p0=pts[0],p1=pts[pts.length-1];return `The Median Price is the Floor times a multiple sliding in the log of size from ${p0?p0[1]:NIL} at ${p0?units(p0[0]):NIL} to ${p1?p1[1]:NIL} at ${p1?units(p1[0]):NIL}, down to the RM 5, lifted so its margin never falls under a smaller size's, and held between the Floor and ${TIER_RULE[PROD].ceilingX} times it. A customer's % lifts the multiple at every size. The margin columns are the old derived price, for reference.`;})():TIER_RULE[PROD]?`The Median Price is the one price he typed for the size, held between the Floor and ${TIER_RULE[PROD].ceilingX} times it.`:'The ask is rounded up to the ten, then may step down to keep the rate from rising with size, never below its floor.'}</div>
+    <div class="dsc" style="margin-top:8px">${sC.rule==='latestCogs'?`COGS is ${fmt(sC.landed)} a unit off ${sC.latest&&sC.latest.lots?newestUnits(sC.latest.units):'the latest purchase'}, quote plus freight; the Floor is ${sC.floorEx!=null?`${fmt(sC.floorEx)} a unit, COGS plus ${(sC.nrs*100).toFixed(1)}% for the units that left unpaid${nrsWhen(sC)},`:'that'} times the size, up to the next RM 5; it earns nothing${sC.floorEx!=null?(TIER_RULE[PROD]&&TIER_RULE[PROD].band?(TIER_RULE[PROD].band.median?', and the three curves below are struck on the price your supplier quotes':', the Median Price is struck on COGS and the Ceiling on the price your supplier quotes'):', and the Median Price and the Ceiling are struck on COGS'):' and carries no leak'}.`:`COGS is ${fmt(sC.landed)} a unit landed; the leak adds ${((sC.shrink/(1-sC.shrink))*100).toFixed(1)}% of it, so the floor is ${fmt(sC.effEx)} a unit and earns nothing.`} ${driftBook(PROD)&&TIER_RULE[PROD].band&&TIER_RULE[PROD].band.median?(()=>{const B=TIER_RULE[PROD].band,ends=(r)=>{const p=(r||[]).slice().sort((x,y)=>x[0]-y[0]);return p.length?`${fmt(p[0][1])} a unit at ${units(p[0][0])} to ${fmt(p[p.length-1][1])} at ${units(p[p.length-1][0])}`:NIL;};return `Three curves set the price, each a rate a unit falling in the log of size and moving with your supplier's 12.5-unit price: -100% from ${ends(B.low.rates)}, the Median Price from ${ends(B.median.rates)} and the Ceiling from ${ends(B.ceiling.rates)}, each order total down to the RM 5. A customer's % is a place between them; the Median Price and the Ceiling are held over the Floor, a discount may go under it, and a partner pays their own schedule, never under COGS.`;})():driftBook(PROD)?(()=>{const pts=(TIER_RULE[PROD].points||[]).slice().sort((x,y)=>x[0]-y[0]),p0=pts[0],p1=pts[pts.length-1];return `The Median Price is the Floor times a multiple sliding in the log of size from ${p0?p0[1]:NIL} at ${p0?units(p0[0]):NIL} to ${p1?p1[1]:NIL} at ${p1?units(p1[0]):NIL}, down to the RM 5, lifted so its margin never falls under a smaller size's, and held between the Floor and ${TIER_RULE[PROD].ceilingX} times it. A customer's % lifts the multiple at every size. The margin columns are the old derived price, for reference.`;})():TIER_RULE[PROD]?`The Median Price is the one price he typed for the size, held between the Floor and ${TIER_RULE[PROD].ceilingX} times it.`:'The ask is rounded up to the ten, then may step down to keep the rate from rising with size, never below its floor.'}</div>
     ${sFlat>=2?`<div class="insight salt-insight" style="border-left-color:var(--gold)"><b>The taper stops at ${units(LD.at.hi)}, so ${sFlat} of the ${sSZ.length} printed sizes carry the same ${sHi.markupX.toFixed(2)}x.</b></div>`
       :''}`;})()}
     ${marketPanels()}

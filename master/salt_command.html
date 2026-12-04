@@ -12820,7 +12820,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1583","d":"02 Dec 2026","t":"A CHANGE RIGHT AFTER AN ACCEPT NO LONGER WAITS MINUTES","n":["<b>NO MORE &quot;STILL BEING DRAFTED&quot; FOR MINUTES.</b> A change of an order's figures made just after its Accept reaches Approve within the minute, once the Book holds the order's row, instead of waiting two to five minutes for the open-order list to refresh. Until then a second change of that order was refused.","<b>A CLOSED SALE UNDER THE SAME NAME IS NEVER TAKEN FOR THE ORDER'S ROW.</b> Only the order's own row, or an open one, lets the change through."]}];
+const evolution=[{"v":"v1584","d":"04 Dec 2026","t":"A PARTNER PAYS THEIR OWN PRICE, EARNS REWARD ONLY OVER THE MEDIAN, AND CARRIES THE PARTNER TITLE","n":["<b>A PARTNER PAYS THEIR OWN PRICE.</b> On every book a partner pays their own schedule, never under COGS: salt from RM 80 a unit at 1 unit to RM 60 a unit at 12.5 units in a straight line (RM 40 for 0.5 unit), oil RM 8, rice RM 5, candy RM 45 and gas RM 70 a unit, each up to the book's own step. At 12.5 salt units that is RM 750 where the Floor is RM 900. Every road holds a partner's own order to that price, not the Floor: a figure under it is asked in partner words, and the loss is said when it is under cost.","<b>AN ORDER FOR A FRIEND KEEPS THE FLOOR.</b> A partner's order for a friend books to their resale account and is held to the Floor, as every other customer's is: one under it is asked once, and stands marked with his reason when he agrees.","<b>REWARD ONLY OVER THE MEDIAN.</b> Every salt sale now carries the day's Median Price at its size. From 04 Dec 2026 a partner's own, resale and first-week referee orders count toward their reward only when above that Median, and then in full; at the Median or under it, nothing. Accept promises no unit under it. Earlier orders stand, and the units already earned stand.","<b>THE PARTNER TITLE.</b> On the Desk and Salt Admin a partner reads Partner, after the Co-Founder and above the numbered associates, with no rank. The Desk's first Associates figure is renamed Network, and a partner's card shows the orders left out under the Median. The Counter shows no level."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -12987,7 +12987,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='02 Dec 2026, 19:43 KL';
+const LAST_UPDATED='04 Dec 2026, 21:43 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
