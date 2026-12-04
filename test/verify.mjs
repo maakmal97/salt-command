@@ -49341,12 +49341,12 @@ await (async () => {
   await (await import("./vault-filed-locality.mjs")).run({ ok });
 })();
 
-section("S1: the fold replays 20 staged batches, fixed at the one of 24 Oct 2026, byte-equal to the fold before the booking law moved");
+section("S1: applyBatch folds 20 staged batches of git history: the book it is given untouched, no batch altered, a replay refused, a count dated by ctx");
 await (async () => {
   await (await import("./fold-replay.mjs")).run({ ok });
 })();
 
-section("S1b: the order-stage entries live in engine/stages.mjs, and every tap queues what it queued before");
+section("S1b: the order-stage entries live in engine/stages.mjs, and every tap reaches the queue or the pre-approvals");
 await (async () => {
   await (await import("./engine-stages.mjs")).run({ ok });
 })();

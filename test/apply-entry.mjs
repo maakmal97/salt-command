@@ -1,6 +1,6 @@
 /* test/apply-entry.mjs: S1d of the Book plan. applyEntry books ONE planned entry, and (S1d-ii, 18 Oct 2026) applyInto is those entries booked in EVENT ORDER: a count stands and
-   only the moves after it change it, a rename applies where it stands, the roll note is one a product for the batch, and a trip books whole or not at all. The replay of the
-   staged batches (test/fold-replay.mjs) holds that no past fold moved. */
+   only the moves after it change it, a rename applies where it stands, the roll note is one a product for the batch, and a trip books whole or not at all. S1 (test/fold-replay.mjs)
+   drives applyBatch over twenty real staged batches. */
 import { execFileSync } from "node:child_process";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

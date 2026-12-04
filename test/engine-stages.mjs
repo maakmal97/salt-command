@@ -1,45 +1,20 @@
-/* test/engine-stages.mjs: S1b of the Book plan. THE ORDER STAGES' ENTRIES MOVE TO engine/stages.mjs, WHAT A TAP QUEUES DOES NOT. src/orders.js as it
-   stood before the lift (OLD_ORDERS, read with git show into a temp dir, its engine copies with it) and the working src/orders.js are driven
-   side by side over the same frozen book, one world each, the clock pinned: for every open order in the frozen book the handovers (full, part,
-   close, the same again, the early one that redates its row), the payment they recorded, a claim of theirs (Received, not found, on the book
-   already), cash, an amendment (above, under the floor), and the reconcile's job for each stage; Accept at the placed total and at a total he
-   sets, and under the floor; and a claim against the account row by row. What each returns, every preapproval, draft, queued entry and post to
-   the site must be byte-equal. The pure functions are also called on frozen inputs, and the module's boundaries are asserted. */
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync, readFileSync, readdirSync } from "node:fs";
-import { tmpdir } from "node:os";
+/* test/engine-stages.mjs: S1b of the Book plan. THE ORDER STAGES' ENTRIES LIVE IN engine/stages.mjs. The working src/orders.js is driven over
+   the frozen book, the clock pinned: for every open order in the frozen book the handovers (full, part, close, the same again, the early one
+   that redates its row), the payment they recorded, a claim of theirs (Received, not found, on the book already), cash, an amendment (above,
+   under the floor), and the reconcile's job for each stage; Accept at the placed total and at a total he sets, and under the floor; and a
+   claim against the account row by row. Each reaches the queue or the pre-approvals as it should; the pure functions are called on frozen
+   inputs; the module's boundaries are asserted.
+   04 Dec 2026 (his answer: history-only checks go): the byte-equality of src/orders.js before the lift (f61c5504) against the lift
+   (35ebb39e), both read from git, is gone. Nothing here reads git now, so a shallow clone runs it too. */
+import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { readBook } from "../tools/book.mjs";
 import { buildSeed } from "../tools/d1.mjs";
 
-export const OLD_ORDERS = "f61c5504";
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const git = (...a) => execFileSync("git", a, { cwd: REPO, encoding: "utf8", maxBuffer: 1 << 28 });
 const at = (p) => pathToFileURL(join(REPO, p)).href;
-
-/* 9 Nov 2026, his question "can S1b be solved?": THE PROOF IS OF THE LIFT, SO BOTH SIDES ARE READ FROM GIT. The lift (35ebb39e) moved the
-   entries without changing one; the working src/orders.js has changed what a tap does by design since (cash past what is owed, v1272, and
-   later), so comparing the working copy with the code before the lift went red on 27 Oct and could never go green again, and in CI's shallow
-   clone the section skips itself. The byte-equality is now OLD_ORDERS against LIFT, each its own copies of the engine files it reads; the
-   working src/orders.js still drives every behavioural check below it. */
-export const LIFT = "35ebb39e";
-/* src/orders.js as it stood at a commit, its relative imports made absolute; the engine files it reads (position, pricing and, from the lift,
-   stages) are that commit's copies, so a change to the working engine/position.mjs shows up as a difference rather than moving both sides */
-function oldFiles(dir, sha, tag) {
-  const eng = (f, edit = (t) => t) => { const p = join(dir, tag + "-" + f); writeFileSync(p, edit(git("show", sha + ":engine/" + f))); return pathToFileURL(p).href; };
-  const pos = eng("position.mjs"), pri = eng("pricing.mjs");
-  const hasStages = git("ls-tree", "--name-only", sha, "engine/").split("\n").includes("engine/stages.mjs");
-  const stg = hasStages ? eng("stages.mjs", (t) => t.replace(/from "\.\/position\.mjs"/g, `from "${pos}"`).replace(/from "\.\.\/src\/([^"]+)"/g, (_, p) => `from "${at("src/" + p)}"`)) : null;
-  const text = git("show", sha + ":src/orders.js")
-    .replace(/from "\.\.\/engine\/position\.mjs"/g, `from "${pos}"`).replace(/from "\.\.\/engine\/pricing\.mjs"/g, `from "${pri}"`)
-    .replace(/from "\.\.\/engine\/stages\.mjs"/g, () => `from "${stg}"`)
-    .replace(/from "\.\/([^"]+)"/g, (_, p) => `from "${at("src/" + p)}"`);
-  const file = join(dir, "orders-" + tag + ".mjs");
-  writeFileSync(file, text);
-  return pathToFileURL(file).href;
-}
 
 class Store {
   values = new Map();
@@ -90,20 +65,16 @@ function mockSite(orders, claims) {
 const deepFreeze = (o) => { if (o && typeof o === "object" && !Object.isFrozen(o)) { Object.freeze(o); for (const v of Object.values(o)) deepFreeze(v); } return o; };
 
 export async function run({ ok }) {
-  if (git("rev-parse", "--is-shallow-repository").trim() === "true") { ok(true, "S1b: no history in this clone (shallow): the lift is proved on the laptop"); return; }
-  const dir = mkdtempSync(join(tmpdir(), "engstages-"));
   const realDate = globalThis.Date;
   try {
-    const OLD = await import(oldFiles(dir, OLD_ORDERS, "old"));
-    const LIFTED = await import(oldFiles(dir, LIFT, "lift"));
     const NEW = await import(at("src/orders.js") + "?stages");
     const S = await import(at("engine/stages.mjs") + "?direct");
     const D = await import(at("src/drafter.js"));
     const E = (await import(at("engine/position.mjs"))).default;
     const src = await readBook();
     const ledger = JSON.parse(JSON.stringify(src.ledger));
-    /* 20 Oct 2026: the lift predates the associate reward, so its parity is taken with the reward's switch off; what the reward adds to a
-       preview (his reading and the word) is the reward's own and is left out of the comparison (test/assoc-reward-verdict.mjs proves it) */
+    /* 20 Oct 2026: the world runs with the associate reward's switch off, as these checks were written; what the reward adds to a preview
+       (his reading and the word) is the reward's own (test/assoc-reward-verdict.mjs proves it) */
     if (ledger.REWARD && ledger.REWARD.stated && ledger.REWARD.stated.salt && ledger.REWARD.stated.salt.associate) delete ledger.REWARD.stated.salt.associate.since;
     const seedSql = buildSeed({ v: src.version, stamped: ledger.stamped || null, ledger }).sql;
     const migrations = join(REPO, "migrations");
@@ -267,36 +238,16 @@ export async function run({ ok }) {
     const redateOrder = rIdx >= 0 ? mkOrder(rows[rIdx], 90, { wantBy: "2026-10-20" }) : null;
 
     globalThis.Date = FixedDate;
-    const results = { old: [], lift: [], neu: [] };
-    for (const [key, M] of [["old", OLD], ["lift", LIFTED], ["neu", NEW]]) {
-      CLOCK = RealDate.UTC(2026, 9, 16, 3, 0, 0);
-      const out = [];
-      for (let i = 0; i < orders.length; i++) out.push({ name: "order " + rows[i].rid, ...(await onOrder(M, orders[i], rows[i])) });
-      if (redateOrder) out.push({ name: "redate", ...(await redate(M, redateOrder)) });
-      out.push({ name: "accept", ...(await accept(M)) });
-      out.push({ name: "claims", ...(await claims(M)) });
-      results[key] = out;
-    }
+    CLOCK = RealDate.UTC(2026, 9, 16, 3, 0, 0);
+    const worlds = [];
+    for (let i = 0; i < orders.length; i++) worlds.push({ name: "order " + rows[i].rid, ...(await onOrder(NEW, orders[i], rows[i])) });
+    if (redateOrder) worlds.push({ name: "redate", ...(await redate(NEW, redateOrder)) });
+    worlds.push({ name: "accept", ...(await accept(NEW)) });
+    worlds.push({ name: "claims", ...(await claims(NEW)) });
     globalThis.Date = realDate;
 
-    /* ---- byte-equal, step by step: before the lift against the lift ---- */
-    let steps = 0, equal = 0;
-    const bad = [];
-    for (let i = 0; i < results.old.length; i++) {
-      const a = results.old[i], b = results.lift[i];
-      for (let j = 0; j < Math.max(a.log.length, b.log.length); j++) {
-        steps++;
-        const x = a.log[j], y = b.log[j];
-        /* 22 Oct 2026, his word: every customer is separate, so the card's note names their price and no longer describes it; set aside here and only here */
-        const note = (t) => typeof t === "string" ? t.replace(/their (?:card|price) at [0-9.]+ unit|the board, one price for everybody(?: at [0-9.]+ unit)?/g, "NOTE") : t;
-        if (x && y && x.tag === y.tag && note(x.res) === note(y.res) && note(x.dump) === note(y.dump)) equal++;
-        else if (bad.length < 5) bad.push(a.name + " / " + (x && x.tag));
-      }
-    }
-    ok(steps > 300 && equal === steps, `S1b: ${equal} of ${steps} stage steps at the lift (${LIFT}) return and queue byte-equal to src/orders.js before it (${results.old.length} worlds)${bad.length ? ": " + bad.join(", ") : ""}`);
-
-    /* the proof is not vacuous: the stages did make the entries, on the new side */
-    const all = results.neu.flatMap((r) => r.log.map((s) => ({ ...s, world: r.name })));
+    /* the stages make the entries */
+    const all = worlds.flatMap((r) => r.log.map((s) => ({ ...s, world: r.name })));
     const said = (tag, re) => all.some((s) => s.tag.startsWith(tag) && re.test(s.dump.replace(/\\"/g, '"')));
     const saidRes = (tag, re) => all.some((s) => s.tag.startsWith(tag) && re.test(s.res));
     const kinds = [["handed full", /"figures":\{"units":\d/], ["handed close", /"close":true/], ["received their payment", /"figures":\{"amount":10\}/], ["reconcile move", /"status":"Handover"/], ["reconcile close", /"status":"Close"/], ["cash", /"counter":true/],
@@ -311,6 +262,12 @@ export async function run({ ok }) {
     ok(said("accept set salt 1", new RegExp('"total":' + (fl1 + 5) + ',"status":"Pending"')) && !said("accept placed salt 1", new RegExp('"total":' + (fl1 + 5) + ',"status":"Pending"'))
       && saidRes("accept under salt 1", /"underFloor":true/) && saidRes("preview set bad", /the price has to be a figure above nothing/) && saidRes("accept raise", /these terms need their yes/),
       "S1b: Accept drafts the pending row at the total he sets (and the placed one at the placed total), and refuses one under the floor, not a figure, or a raise");
+    /* the frozen book knows no floor exactly at these sizes, so the world above meets only the first refusal; the second, a price under a
+       floor known exactly, is read off engine/stages.mjs's floorRefusal itself: under by a cent refused in the floor's words, on it taken */
+    const exact = { floor: 60, at: 1, exact: true };
+    const fr = [S.floorRefusal(59.99, exact, 1), S.floorRefusal(60, exact, 1), S.floorRefusal(59.996, exact, 1), S.floorRefusal(null, exact, 1)];
+    ok(fr[0] && fr[0].underFloor === true && fr[0].status === 409 && /is under the floor of /.test(fr[0].error) && fr[1] === null && fr[2] === null && fr[3] === null,
+      "S1b: a price under a floor known exactly is refused in the floor's words, and one on it, within half a cent, or none at all is taken: " + JSON.stringify(fr.map((x) => x && x.error)));
     ok(JSON.parse(all.find((s) => s.tag === "preview set salt 1").res).quote === fl1 + 5 && JSON.parse(all.find((s) => s.tag === "preview placed salt 1").res).quote === +(fl1 * 1.6).toFixed(2),
       "S1b: the preview at a total he sets quotes that total, the placed one the placed total");
     const k1 = JSON.parse(all.find((s) => s.tag === "claim preview k1").res);
@@ -350,5 +307,5 @@ export async function run({ ok }) {
     const stmt = readdirSync(join(REPO, "stmt")).filter((f) => /\.js$/.test(f)).filter((f) => importsStages.test(readFileSync(join(REPO, "stmt", f), "utf8")));
     const eng = readFileSync(join(REPO, "tools", "engine.mjs"), "utf8");
     ok(!stmt.length && !/stages\.mjs/.test(eng), "S1b: nothing under stmt/ imports engine/stages.mjs and tools/engine.mjs does not carry it into the master");
-  } finally { globalThis.Date = realDate; rmSync(dir, { recursive: true, force: true }); }
+  } finally { globalThis.Date = realDate; }
 }

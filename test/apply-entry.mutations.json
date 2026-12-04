@@ -70,5 +70,11 @@
   "file": "engine/apply.mjs",
   "find": "  if (newest && newest > (book.QUEUE_COMMITTED || \"\")) book.QUEUE_COMMITTED = newest;\n  sortBook(book);\n  return { book, plan: p, folded, newest, moves, renames };",
   "replace": "  sortBook(book);\n  return { book, plan: p, folded, newest, moves, renames };"
+ },
+ {
+  "name": "the roll is skipped",
+  "file": "engine/apply.mjs",
+  "find": "for (const prod of Object.keys(byProd)) {",
+  "replace": "for (const prod of []) {"
  }
 ]

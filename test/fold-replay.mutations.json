@@ -6,12 +6,6 @@
   "replace": "const book = book0, st = structuredClone(staged);"
  },
  {
-  "name": "the roll is skipped",
-  "file": "engine/apply.mjs",
-  "find": "for (const prod of Object.keys(byProd)) {",
-  "replace": "for (const prod of []) {"
- },
- {
   "name": "a new row's rid is minted twice over",
   "file": "engine/apply.mjs",
   "find": "it.append === \"sales\" ? \"s\" : \"p\")(1);",
@@ -54,6 +48,12 @@
   "replace": "} finally { }"
  },
  {
+  "name": "the working fold books a copy, not the caller's book",
+  "file": "tools/fold.mjs",
+  "find": "const r = ENGINE_APPLY.applyInto(book, p, staged, notes,",
+  "replace": "const r = ENGINE_APPLY.applyInto(structuredClone(book), p, staged, notes,"
+ },
+ {
   "name": "the window ends at an older batch",
   "file": "test/fold-replay.mjs",
   "find": "export function batches(n = 20, end = WINDOW_END) {",
@@ -64,47 +64,5 @@
   "file": "test/fold-replay.mjs",
   "find": "try { bs = batches(20); } catch (e) { bs = []; }",
   "replace": "try { bs = batches(19); } catch (e) { bs = []; }"
- },
- {
-  "name": "a % off is read as a lift",
-  "file": "test/fold-replay.mjs",
-  "find": "(dir === \"off\" ? -1 : 1)",
-  "replace": "(dir === \"off\" ? 1 : 1)"
- },
- {
-  "name": "the working fold's figure is not carried",
-  "file": "test/fold-replay.mjs",
-  "find": "p + \" TIERSET \" + figure(d, +n))",
-  "replace": "p + \" TIERSET \")"
- },
- {
-  "name": "the old fold's figure is not carried",
-  "file": "test/fold-replay.mjs",
-  "find": "p + \" TIERSET \" + +v)",
-  "replace": "p + \" TIERSET \")"
- },
- {
-  "name": "the old fold's TIER prefix is not read",
-  "file": "test/fold-replay.mjs",
-  "find": "/\\b(?:TIER|THEIR %) (?=",
-  "replace": "/\\b(?:THEIR %) (?="
- },
- {
-  "name": "the old fold's \"tier to\" is not read",
-  "file": "test/fold-replay.mjs",
-  "find": "\n  .replace(/\\b([a-z]+) tier to TIERSET/g, \"$1 figure to TIERSET\")\n",
-  "replace": "\n"
- },
- {
-  "name": "a count's note keeps its old word",
-  "file": "test/fold-replay.mjs",
-  "find": ".replace(/, a drift of /g, \", a difference of \")",
-  "replace": ""
- },
- {
-  "name": "the working fold's road is read as a difference",
-  "file": "test/fold-replay.mjs",
-  "find": "\n  .replace(/,(\\\\)?\"road(\\\\)?\":(\\\\)?\"(?:site|admin|desk|fold)(\\\\)?\"/g, \"\");",
-  "replace": ";"
  }
 ]
