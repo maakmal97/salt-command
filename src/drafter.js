@@ -537,7 +537,8 @@ export function leastFor(book, product, qty) {
    to, marked `held: "partner"`, and `trueFloor` the Floor itself. His -R account keeps the Floor (a resale is to an end buyer), and so does
    everyone else; so does he where the pricing snapshot, which trails the book, does not name him a partner too, or his card cannot be read.
    05 DEC 2026, HIS DECISION: A PARTNER'S ORDER FOR A FRIEND IS AT THE MIDDLE PRICE. His -R account, on a row dated from the scheme's friend day
-   (POSITION_ENGINE.friendDay; `day` the row's date, else today in Kuala Lumpur), is held to the middle price at its size (the pricing engine's
+   (POSITION_ENGINE.friendDay; `day` the row's date, today in Kuala Lumpur when none is given, and null for a row with no date, an old row, which
+   keeps the Floor as friendRow reads it), is held to the middle price at its size (the pricing engine's
    friendAt: the Median Price on salt, a stated board's own price), never under the Floor, marked `held: "friend"`, `trueFloor` the Floor itself;
    a partner is one the book or the snapshot names (partnerResale, the higher side). Before the day, with no day named, or where the price cannot be
    read, his -R keeps the Floor. */
@@ -547,8 +548,8 @@ export function heldFor(book, product, qty, code, day) {
   if (!fl || typeof code !== "string") return fl;
   const owner = POSITION_ENGINE.ownerCode(code);
   if (POSITION_ENGINE.isBucket(code)) {
-    const fd = POSITION_ENGINE.friendDay(book && book.state), on = typeof day === "string" && day ? day : klToday();
-    if (!fd || on < fd || !partnerResale(book, product, code)) return fl;
+    const fd = POSITION_ENGINE.friendDay(book && book.state), on = day === undefined ? klToday() : day;
+    if (!fd || typeof on !== "string" || !on || on < fd || !partnerResale(book, product, code)) return fl;
     const mid = PRICING_ENGINE.friendAt(book.pricing, product || "salt", qty);
     return isNum(mid) && mid > 0 ? Object.assign({}, fl, { floor: +Math.max(mid, fl.floor).toFixed(2), held: "friend", trueFloor: fl.floor }) : fl;
   }
@@ -576,7 +577,7 @@ export function priceFor(book, product, qty, party, day) {
 }
 /* the mark a row's figure is held to, for the one-off flag's words: "partner" on a partner's own account, held to his price at every size;
    "friend" on his -R from the friend day, read on the row's own date (05 Dec 2026) */
-const heldOf =(book, row) => { const h = row && heldFor(book, row.product || "salt", +row.qty, row.customer, row.date || undefined); return h && h.held ? h.held : null; };
+const heldOf =(book, row) => { const h = row && heldFor(book, row.product || "salt", +row.qty, row.customer, row.date || null); return h && h.held ? h.held : null; };
 
 /* ---- what a party pays: flag 2 below and the card's "usual" read this one copy (S11 11.1) ---- */
 /* Only rows that actually MOVED count as history. A pending row is an intention: nothing was
@@ -696,7 +697,7 @@ export function flagsFor(entry, row, book, priced) {
         AND IT NAMES WHICH FLOOR. RM10 separates delivered from collected where RM50 used to,
         so "the floor" now reads as one thing when it is two. */
   /* 04 Dec 2026 (his decision): a partner's own row is held to his partner price at every size (heldFor), and says so */
-  const fl = isSale ? heldFor(book, p, qty, row.customer, row.date || undefined) : null;
+  const fl = isSale ? heldFor(book, p, qty, row.customer, row.date || null) : null;
   if (fl && isNum(total) && total < fl.floor - 0.005) {
     /* v502: ONE FLOOR; since 05 Oct 2026 it is COGS times the size, no leak in it. Delivery is a figure on the order,
        taken out of the total before this comparison, and his time is not charged. */

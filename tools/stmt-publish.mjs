@@ -157,7 +157,7 @@ export async function planPublish(root, key, now, existingKeys, storedIssue, pri
   }
   const buildId = key ? (opts && opts.buildId || readDeskBuildId()) : null;
   if (key && !BUILD_ID_RE.test(buildId)) throw new Error("the Desk build id is invalid; live statements were not sealed");
-  const r = await liveRecords(root, key, now, pricing, (opts && opts.cards) || null, buildId, (opts && opts.supply) || null, admins);
+  const r = await liveRecords(root, key, now, pricing, (opts && opts.cards) || null, buildId, (opts && opts.supply) || null, admins, (opts && opts.friendDay) || null);
   for (const code of Object.keys(admins)) {
     if (!r.records.some((rec) => rec.u === users[code])) throw new Error("Admin code " + code + " has no publishable account record");
   }
@@ -439,13 +439,15 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
      way tools/d1.mjs --seed already does in the step before this one. About ten seconds. A dry run
      skips it, and so does --no-prices, and the records then go up without a list. */
   /* a failed read of the restock dates (readExpected) drops every date from the lists for this hour; the lights still go up */
-  let pricing = null, assoc = null, supply = null, lastLights = null; const cards = {};
+  let pricing = null, assoc = null, supply = null, lastLights = null, friendDay = null; const cards = {};
   if (!dry && !argv.includes("--no-prices") && key) {
     const { readBook, associateSnapshot } = await import("./book.mjs");
     /* v691: one window, two readings. The associates' report card comes off the same desk the
        prices do, so a card and a price can never be from different states of the book. */
     const rb = await readBook();
     pricing = rb.ledger.PRICING;
+    /* 05 Dec 2026 (his decision): the scheme's friend day, off the same window, from which a partner's list carries his friend figures */
+    friendDay = POSITION_ENGINE.friendDay({ REWARD: rb.ledger.REWARD });
     /* F4: the restock light of each book, sealed with each customer's list: the shelf and the commitments off this window, the
        restock date from the store */
     try {
@@ -480,7 +482,7 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
     } catch (e) { console.log("::warning::no customer cards: " + e.message); }
   }
   const plan = await planPublish(root, key, new Date(), existing, storedIssue, pricing, assoc,
-    { noRetire, cards, supply, issueUnread, buildId: key ? readDeskBuildId() : null });
+    { noRetire, cards, supply, issueUnread, friendDay, buildId: key ? readDeskBuildId() : null });
   if (noRetire) console.log("--no-retire: every list, board and roster is refreshed; no account is retired");
   if (!plan.latest) { console.log("no statement set to publish; normal for a build with no issue in it"); return; }
 

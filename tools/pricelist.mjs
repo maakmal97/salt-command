@@ -107,15 +107,20 @@ export function supplyLights(raw, expected, today) {
 /* 05 Dec 2026, HIS DECISION: A PARTNER'S ORDER FOR A FRIEND BOOKS AT THE MIDDLE PRICE, the day's Median on salt (a drift book) and the board's stated
    price on oil, candy, rice and gas, which is quoteAt at nought on every book. The Counter prices nothing itself, so a partner's sealed list carries
    it beside his own: `friend`, the same sizes as the entry and the engine's quoteGrid at nought. Only a partner's list has one; any other list, and
-   its stamp, are what they were. */
+   its stamp, are what they were. Only from the scheme's friend day (`friendDay`, REWARD.stated.salt.partner.friend, which the publish reads off
+   the master), so the list never quotes a friend's figure the Desk does not yet hold a friend's order to (Opus's review); a size with no price at
+   nought is left out, never a crash that stops every account's publish. */
 function friendBlock(C, P, qs) {
-  const sizes = qs.map((q) => ({ q, price: +PRICING_ENGINE.quoteAt(q, C, P, 0).toFixed(2) })).filter((r) => isFinite(r.price) && r.price > 0);
+  const at = (q) => { const v = PRICING_ENGINE.quoteAt(q, C, P, 0); return typeof v === "number" && isFinite(v) && v > 0 ? +v.toFixed(2) : null; };
+  const sizes = qs.map((q) => ({ q, price: at(q) })).filter((r) => r.price != null);
   const grid = PRICING_ENGINE.quoteGrid(C, P, 0);
   return sizes.length ? Object.assign({ sizes }, grid ? { grid } : {}) : null;
 }
 
-export function priceList(code, book, pricing, now, supply) {
+export function priceList(code, book, pricing, now, supply, friendDay) {
   const week = weekOf(now);
+  const friendOn = typeof friendDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(friendDay)
+    && new Date(new Date(now || Date.now()).getTime() + 8 * 36e5).toISOString().slice(0, 10) >= friendDay;
   const sizes = (pricing && pricing.sizes) || [];
   const products = book.PROD_ORDER || Object.keys(book.PRODUCTS || { salt: 1 });
   const out = { at: new Date(now || Date.now()).toISOString(), week, since: since(book.sales, code), products: [], soon: [] };
@@ -149,7 +154,7 @@ export function priceList(code, book, pricing, now, supply) {
          the book's min to its max, so the page quotes any quantity off the list and works nothing out. A snapshot carrying no
          drift for them (one taken before this) sends the board alone. No cost and no drift parameter travels, only prices. */
       const dr = snap.lift && Object.prototype.hasOwnProperty.call(snap.lift, code) ? snap.lift[code] : null;
-      const frD = partner ? friendBlock(C, P, rowsD.map((r) => r.q)) : null;
+      const frD = partner && friendOn ? friendBlock(C, P, rowsD.map((r) => r.q)) : null;
       const gridD = typeof dr === "number" || dr === "partner" ? PRICING_ENGINE.quoteGrid(C, P, dr) : null;
       out.products.push(Object.assign({ product: p, name, unit: (book.PRODUCTS && book.PRODUCTS[p] && book.PRODUCTS[p].unit) || "unit",
         basis: "card", sizes: rowsD }, gridD ? { grid: gridD } : {},
@@ -179,7 +184,7 @@ export function priceList(code, book, pricing, now, supply) {
     if (!rows.length) { out.soon.push({ product: p, name }); continue; }
     /* 05 Oct 2026: a stated board's grid, the same for everybody, the engine's quoteGrid; a level-priced book has none */
     const gridF = PRICING_ENGINE.quoteGrid(C, P, partner ? "partner" : heldF);
-    const frF = partner ? friendBlock(C, P, rows.map((r) => r.q)) : null;
+    const frF = partner && friendOn ? friendBlock(C, P, rows.map((r) => r.q)) : null;
     out.products.push(Object.assign({
       product: p,
       name,
@@ -258,8 +263,8 @@ async function main() {
   if (!code) { console.error("usage: node tools/pricelist.mjs --show <CODE>"); process.exit(2); }
   const book = JSON.parse(readFileSync(join(REPO, "ledger", "book.json"), "utf8"));
   const { readBook } = await import("./book.mjs");
-  const pricing = (await readBook()).ledger.PRICING;
-  const list = priceList(code, book, pricing, new Date());
+  const L = (await readBook()).ledger, pricing = L.PRICING;
+  const list = priceList(code, book, pricing, new Date(), null, POSITION_ENGINE.friendDay({ REWARD: L.REWARD }));
   console.log(code + ", as at " + list.at);
   for (const p of list.products) {
     console.log("\n" + p.name + (p.basis === "board" ? ": the stated board, the same for everybody" : ": their own price"));

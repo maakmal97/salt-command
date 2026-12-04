@@ -522,7 +522,7 @@ async function placedTerms(env, o, body, at, orders, mirror) {
   if (pr.price == null && Math.abs(qty - (+o.qty || 0)) > 0.0004) {
     const book = await (mirror ? mirror() : readBook(env.SALT_LEDGER));
     /* 05 Dec 2026 (his decision): a partner's order for a friend refills at the friend price (the drafter's priceFor), never his partner price */
-    const card = priceFor(book, o.product || "salt", qty, partyOnBook(o, o.code)).card;
+    const card = priceFor(book, o.product || "salt", qty, partyOnBook(o, o.code), dayOf(o, at)).card;   /* on the row's day (Opus's review) */
     if (!(Number.isFinite(+card) && +card > 0)) return { error: "type your price for the goods first" };
     pr.price = +(+card).toFixed(2); refilled = true;
   }

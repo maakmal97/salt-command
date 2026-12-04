@@ -893,9 +893,10 @@ export function restateTap(o, at, body, ctx) {
     /* 04 Dec 2026 (his decision): a partner's own order is held to his partner price at every size (the drafter's heldFor), read on the row's
        own account where the book holds the row (Fable's review: a row moved to his -R account or to another party is held as it stands), else on
        the order's: one for a friend books to his -R account and keeps the Floor. 05 Dec 2026 (his decision): his -R row dated from the scheme's
-       friend day is held to the middle price (heldFor's "friend"), read on the row's own date, else today's */
+       friend day is held to the middle price (heldFor's "friend"), read on the row's own date; a row not on the book yet on the day its Accept
+       dated it (Opus's review), and an undated row as an old one */
     const onRow = orderRow(book, o);
-    const fl = heldFor(book, o.product || "salt", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code), onRow && onRow.date ? onRow.date : undefined);
+    const fl = heldFor(book, o.product || "salt", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code), onRow ? (onRow.date || null) : dayOf(o, o.ack ? new Date(o.ack) : at));
     if (!fl || !fl.exact) return { status: 409, error: "no floor is known at " + figs.qty + " unit, so no price can be set on it" };
     const band = bandFor(book, o.product || "salt", figs.qty);
     out = outsideBand(figs.total, fl, band);

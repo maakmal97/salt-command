@@ -1034,7 +1034,7 @@ export function liveFor(invented, party, now, user) {
    the records go up as issued and no live document is written, and the caller says so.
    `pricing` (06 Sep 2026) is the desk's PRICING snapshot; given, each record also carries the
    customer's price list for the week, sealed under the same key (tools/pricelist.mjs). */
-export async function liveRecords(root, key, now, pricing, cards, buildId, supply, admins) {
+export async function liveRecords(root, key, now, pricing, cards, buildId, supply, admins, friendDay) {
   let latest = null;
   for (const d of readdirSync(root).filter(x => /^\d{4}-\d{2}$/.test(x)).sort()) {
     if (existsSync(join(root, d, "_kv"))) latest = d;
@@ -1088,7 +1088,7 @@ export async function liveRecords(root, key, now, pricing, cards, buildId, suppl
         live++;
       }
       if (pricing && !isAdmin) {
-        const list = priceList(code, book, pricing, now, supply);
+        const list = priceList(code, book, pricing, now, supply, friendDay);   /* 05 Dec 2026: a partner's friend figures from the friend day */
         /* S4 4.1: its stamp, a digest of its figures, sealed inside and in the clear beside it for Place to be checked against */
         list.digest = priceDigest(list, key, rec.u);
         /* V5b2: the ceiling on what is owed at once, sealed with the list and outside its stamp (the desk decides at

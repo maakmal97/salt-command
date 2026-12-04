@@ -131,6 +131,14 @@ export async function run({ ok, skip }) {
     && DR.heldFor(book, "salt", 12.5, PA + "-R").held === "friend",
     "his -R account from the friend day is held to the Median, RM 1,140 at 12.5 over a Floor of RM 900 and RM 145 at 1 unit; before the day and with no day the Floor; a stranger's -R the Floor; his own account his partner price; with no day given it reads today: "
       + J([H(PA + "-R"), H(PA + "-R", 12.5, "2026-11-09").floor, H(SA + "-R").floor, H(PA).floor]));
+  /* Opus's review: never under the Floor. Where a share lifts the Floor (90%: RM 1,425 at 12.5) the Median is lifted with it, since quoteAt is
+     never under the Floor, and the hold follows; an undated row is an old one and keeps the Floor, as friendRow reads it */
+  const costHi = costIn(60, 0.9), KH = E.costStack(costHi), bookHi = JSON.parse(J(book));
+  Object.assign(bookHi.pricing.byProduct.salt, { inputs: { cost: costHi, policy: P }, floors: Object.fromEntries(sizes.map((q) => [String(q), { floor: E.floorTotal(q, KH, P) }])) });
+  const hHi = DR.heldFor(bookHi, "salt", 12.5, PA + "-R", "2026-11-20");
+  ok(E.floorTotal(12.5, KH, P) === 1425 && hHi.floor === 1425 && hHi.held === "friend" && hHi.trueFloor === 1425
+    && DR.heldFor(book, "salt", 12.5, PA + "-R", null).floor === 900 && !DR.heldFor(book, "salt", 12.5, PA + "-R", null).held,
+    "where a share lifts the Floor to RM 1,425 a friend's order is held there, still marked a friend's; a row with no date keeps the Floor: " + J([hHi, DR.heldFor(book, "salt", 12.5, PA + "-R", null)]));
   const pF = DR.priceFor(book, "salt", 12.5, PA + "-R", "2026-11-20"), pO = DR.priceFor(book, "salt", 12.5, PA, "2026-11-20"), pB = DR.priceFor(book, "salt", 12.5, PA + "-R", "2026-11-09");
   ok(pF.card === 1140 && pF.friend === true && pO.card === 750 && !pO.friend && pB.card === 750,
     "priceFor quotes RM 1,140 on his -R from the friend day, his card of RM 750 on his own account, and his card before the friend day: " + J([pF, pO, pB]));
@@ -194,6 +202,7 @@ export async function run({ ok, skip }) {
       deliveredQty: 12.5, deliveredOn: "2026-10-01", paidOn: "2026-10-01" });
     setState("roster", roster); setState("partners", partners); setState("associates", partners.concat([SA])); setState("PRICING", PRICING);
     setState("OPEN", { byKey: {}, position: {} }); setState("REWARD", scheme(FDAY));
+    setState("REWARD_OPEN", { [PA]: { earned: 0, share: 0.5, upTo: "s0", on: "2026-11-20" } });   /* carried halfway to a step of RM 600 (10 units at RM 60) */
     db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
     const sent = [];
     const skv = new Store(), dkv = new Store();
@@ -224,6 +233,9 @@ export async function run({ ok, skip }) {
 
     /* at the friend price, not asked: the row books to his -R account unmarked, the preview says what it is held to */
     const f1 = await place("PA", 12.5, 1140, { forFriend: true }), pv1 = await call("/orders/" + f1.id + "/preview", {});
+    const rw1 = (pv1.j.reward && pv1.j.reward.order) || {};
+    ok(pv1.status === 200 && pv1.j.rwd === "cross" && rw1.friend === true && !rw1.under && rw1.margin === 390 && rw1.reaches === true,
+      "Accept reads his order for a friend at the Median on his -R account: it adds RM 390 toward his step, crosses it, and says it is a friend's: " + J({ rwd: pv1.j.rwd, order: rw1, e: pv1.j.error }));
     ok(pv1.status === 200 && pv1.j.row && pv1.j.row.customer === PA + "-R" && pv1.j.row.total === 1140 && pv1.j.row.oneOff === undefined
       && J(pv1.j.held) === J({ rm: 1140, mark: "friend", under: false }) && pv1.j.card === 1140,
       "his order for a friend at RM 1,140 for 12.5 is not asked: it drafts on his -R account unmarked, held to RM 1,140 and not under it, the card his friend price: "
@@ -286,7 +298,26 @@ export async function run({ ok, skip }) {
     w.eval("sales.push(" + J(pd("s99921", P1 + "-R", 95)) + "," + J(pd("s99922", P1 + "-R", 100)) + "," + J(pd("s99923", P1, 100)) + ");recompute();");
     const sw = rd("networkStats().filter(function(r){return r.id===" + J(P1) + ";}).map(function(r){return r.walk;})")[0];
     const html = String(w.eval("tabNetwork()")), card = html.split('<details class="rcard">').find((c) => c.includes('rname">' + P1 + "<")) || "";
-    ok(!!sw && sw.gatedFriend === 1 && sw.gated >= 1 && card.includes("Left out, a friend’s order under the day’s Median</td><td>1</td>"),
+    ok(!!sw && sw.gatedFriend === 1 && sw.gated === 1 && card.includes("Left out, a friend’s order under the day’s Median</td><td>1</td>"),
       "a partner's card counts his order for a friend under the Median on its own row, apart from his own at the Median: " + J({ walk: sw }));
+    /* the fold: a unit whose order for a friend now sits under the Median is flagged STALE in the friend's words */
+    const { frozenBook } = await import("./frozen.mjs");
+    const ENG = await import("../engine/apply.mjs"), { nextRid } = await import("../tools/rid.mjs"), { sortBook } = await import("../tools/sort-ledger.mjs");
+    const { pathToFileURL } = await import("node:url");
+    const FOLD = await import(pathToFileURL(join(REPO, "tools", "fold.mjs")).href + "?partnerfriend");
+    const REWARD = rd("REWARD");
+    const ctxOf = (reward) => Object.create(FOLD.planCtx, { nextRid: { value: nextRid }, sortBook: { value: sortBook }, reward: { value: reward }, today: { value: after } });
+    const b = frozenBook();
+    b.roster.push("CP9-ZED", "CP9-ZED-R"); b.associates.push("CP9-ZED"); b.partners = (b.partners || []).concat(["CP9-ZED"]);
+    const top = Math.max(...b.sales.map((s) => PE.rewardRid(s.rid))), F = "s" + (top + 1);
+    b.REWARD_OPEN["CP9-ZED"] = { earned: 0, share: 0, upTo: "s" + top, on: "2026-10-20" };
+    b.sales.push({ rid: F, customer: "CP9-ZED-R", product: "salt", date: after, qty: 12.5, total: 995, cost: 625, cash: 995, deliveredQty: 12.5, deliveredOn: after, paidOn: after, medRM: 1000, medQty: 12.5 },
+      { rid: "s" + (top + 2), customer: "CP9-ZED", product: "salt", qty: 1, total: 50, cost: 50, cash: 0, settledRM: 50, rebate: true, rebateKg: 1, goodwill: true, deliveredQty: 0, date: after, rewardOf: F, auto: true });
+    const T = after + "T05:00:00.000Z";
+    const res = ENG.applyBatch(b, { ok: true, count: 1, approved: [{ id: T, status: "approved", collection: "sales", row: { product: "salt", customer: "CP9-ZED", date: after, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 } }] },
+      { version: "v9999", rows: { [T]: { note: "note " + T } } }, ctxOf(REWARD));
+    const stale = res.ok ? res.moves.filter((x) => typeof x === "string" && /^STALE/.test(x)) : ["refused: " + J(res.problems || res.refused)];
+    ok(stale.includes("STALE reward on s" + (top + 2) + ": the walk no longer earns it (its order sits under the day's Median, which counts nothing for a partner's order for a friend); remove the row in ledger/book.json, never cancel it"),
+      "a unit whose order for a friend sits RM 5 under the day's Median is flagged STALE in the friend's words: " + J(stale));
   }
 }

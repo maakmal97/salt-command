@@ -126,5 +126,29 @@
   "name": "the card shows no friend's order left out",
   "find": "${r.walk.gatedFriend?`<tr><td class=\"l salt-table__label\">Left out, a friend’s order under the day’s Median</td><td>${r.walk.gatedFriend}</td><td></td></tr>`:''}",
   "replace": ""
+ },
+ {
+  "name": "Accept's verdict reads his own account on a friend's order",
+  "file": "src/orders.js",
+  "find": ", med: med0, day: rowDay, party: partyOnBook(agreed, code) }) : { cross: false };",
+  "replace": ", med: med0, day: rowDay }) : { cross: false };"
+ },
+ {
+  "name": "Accept's reading reads his own account on a friend's order",
+  "file": "src/orders.js",
+  "find": "day: d.row && d.row.date, med: med0, party: partyOnBook(agreed, code) }) : null,",
+  "replace": "day: d.row && d.row.date, med: med0 }) : null,"
+ },
+ {
+  "name": "the fold's STALE line names a friend's order as his own",
+  "file": "engine/apply.mjs",
+  "find": "(rid) => (walk.gatedFriend || []).includes(rid)",
+  "replace": "(rid) => false"
+ },
+ {
+  "name": "an undated -R row is held to the friend price",
+  "file": "src/drafter.js",
+  "find": "if (!fd || typeof on !== \"string\" || !on || on < fd || !partnerResale(book, product, code)) return fl;",
+  "replace": "if (!fd || on < fd || !partnerResale(book, product, code)) return fl;"
  }
 ]

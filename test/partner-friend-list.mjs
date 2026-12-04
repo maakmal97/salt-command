@@ -8,6 +8,8 @@
    3. A non-partner's list has no `friend` anywhere, and its digest is the HMAC over the old three-element figures, computed apart here.
    4. A partner's digest moves when one friend figure, or the friend grid, moves.
    5. priceSteps of a partner's list is the same with the friend blocks taken off.
+   6. Only from the scheme's friend day (Opus's review): the master names one, the publish reads it off the same window, and with no day, or a day
+      still to come, a partner's list carries no friend block and its stamp is the old one.
    Every code is read off the book and never printed. Mutations: test/partner-friend-list.mutations.json. */
 import { createHmac } from "node:crypto";
 
@@ -19,12 +21,13 @@ export async function run({ ok }) {
   const { ledger, dom } = await readBook();
   const book = { PRODUCTS: ledger.PRODUCTS, PROD_ORDER: ledger.PROD_ORDER, sales: ledger.sales };
   const snap = ledger.PRICING, now = Date.now();
+  const PE = (await import("../engine/position.mjs")).default, FD = PE.friendDay({ REWARD: ledger.REWARD });
   const partners = (snap.byProduct.salt && snap.byProduct.salt.partners) || [];
   const mine = partners[0];
   ok(partners.length > 0 && Object.keys(snap.byProduct).length >= 5, "the book names a partner and prices five books: " + partners.length + " partners, " + Object.keys(snap.byProduct).length + " books");
 
   /* 1. a partner's friend block is the engine at nought, figure for figure */
-  const list = PL.priceList(mine, book, snap, now);
+  const list = PL.priceList(mine, book, snap, now, null, FD);
   let n = 0, off = 0, offGrid = 0, missing = 0, qsOff = 0;
   for (const p of list.products) {
     const s = snap.byProduct[p.product], C = E.costStack(s.inputs.cost), P = s.inputs.policy;
@@ -55,7 +58,7 @@ export async function run({ ok }) {
 
   /* 3. a non-partner's list is untouched: no friend, and the digest is the old HMAC over the old three-element figures */
   const plain = Object.keys(snap.byProduct.salt.cards || {}).filter((c) => !partners.includes(c) && (snap.byProduct.salt.cards[c] || []).length);
-  const other = plain[0], PLN = PL.priceList(other, book, snap, now);
+  const other = plain[0], PLN = PL.priceList(other, book, snap, now, null, FD);
   const old = (l, key, u) => createHmac("sha256", String(key)).update("prices\n" + u + "\n" + J(l.products.map((p) => [p.product, p.sizes.map((r) => [r.q, r.price]),
     p.grid ? [p.grid.min, p.grid.step, p.grid.max, p.grid.p].concat(p.grid.multiples || p.grid.only ? [p.grid.multiples || null, p.grid.only || null] : []) : null]))).digest("hex");
   ok(!!other && PLN.products.length >= 5 && PLN.products.every((p) => !("friend" in p)) && !/"friend"/.test(J(PLN)) && PL.priceDigest(PLN, "k", "u1") === old(PLN, "k", "u1"),
@@ -77,4 +80,10 @@ export async function run({ ok }) {
   ok(J(PL.priceSteps(list)) === J(PL.priceSteps(bare)) && Object.keys(PL.priceSteps(list)).length >= 5,
     "priceSteps of a partner's list is the same with the friend blocks deleted: " + J(PL.priceSteps(list)));
   try { dom && dom.window && dom.window.close(); } catch (e) { /* the desk's window is closed where it can be */ }
+  /* 6. only from the friend day */
+  const none = PL.priceList(mine, book, snap, now, null, null), later = PL.priceList(mine, book, snap, now, null, "2999-01-01");
+  const src = (await import("node:fs")).readFileSync(new URL("../tools/stmt-publish.mjs", import.meta.url), "utf8");
+  ok(typeof FD === "string" && /^\d{4}-\d{2}-\d{2}$/.test(FD) && !/"friend"/.test(J(none)) && !/"friend"/.test(J(later))
+    && PL.priceDigest(none, "k", "u1") === old(none, "k", "u1") && /friendDay = POSITION_ENGINE\.friendDay\(\{ REWARD: rb\.ledger\.REWARD \}\)/.test(src),
+    "the master names the friend day and the publish reads it off its own window; with no day, or one still to come, a partner's list has no friend block and the old stamp: " + J({ FD }));
 }

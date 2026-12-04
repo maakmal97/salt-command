@@ -1257,9 +1257,9 @@ export function makerLedgerAmendment(body, book, undoCtx = null) {
     const acct = !sale ? null : af.stream === "R2" && af.assoc ? POSITION_ENGINE.bookR2({}, "customer", af.assoc, null).customer
       : row.rev === "R2" && !af.assoc ? af.party || POSITION_ENGINE.ownerCode(row.customer) : af.party || row.customer;
     /* 05 Dec 2026 (his decision): a partner's -R row from the friend day is held to the friend price, read on the row's date as it will stand */
-    const onDay = typeof af.date === "string" && af.date ? af.date : (row.date || undefined);
+    const onDay = typeof af.date === "string" && af.date ? af.date : (row.date || null);
     const heldOn = (code, qty, day) => !!(heldFor(book, row.product || "salt", qty, code, day) || {}).held;
-    const moved = sale && acct !== row.customer && (heldOn(row.customer, +row.qty, row.date || undefined) || heldOn(acct, f.qty != null ? +f.qty : +row.qty, onDay));
+    const moved = sale && acct !== row.customer && (heldOn(row.customer, +row.qty, row.date || null) || heldOn(acct, f.qty != null ? +f.qty : +row.qty, onDay));
     if (sale && body.undo === undefined && (f.qty != null || f.total != null || moved) && !row.goodwill && !row.rebate && !row.waived) {
       const q = f.qty != null ? +f.qty : +row.qty, t = f.total != null ? +f.total : +row.total;
       const fl = heldFor(book, row.product || "salt", q, acct, onDay);

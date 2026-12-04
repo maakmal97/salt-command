@@ -40,5 +40,17 @@
   "file": "tools/pricelist.mjs",
   "find": "{ min: p.grid.min, step: p.grid.step, max: p.grid.max }",
   "replace": "{ min: p.grid.min, step: p.grid.step, max: p.grid.max, friend: p.friend ? 1 : undefined }"
+ },
+ {
+  "name": "a partner's list carries the friend block before the friend day",
+  "file": "tools/pricelist.mjs",
+  "find": "      const frD = partner && friendOn ? friendBlock(",
+  "replace": "      const frD = partner ? friendBlock("
+ },
+ {
+  "name": "a partner's stated board carries the friend block before the friend day",
+  "file": "tools/pricelist.mjs",
+  "find": "    const frF = partner && friendOn ? friendBlock(",
+  "replace": "    const frF = partner ? friendBlock("
  }
 ]
