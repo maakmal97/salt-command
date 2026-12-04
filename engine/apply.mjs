@@ -1061,14 +1061,22 @@ function assocFold(book, eb, code, day, touched, c, unitMoves) {
   rewardFollow(book, code, walk.crossings, mine, touched, day, c, unitMoves, "reward", (rid) => (walk.gated || []).includes(rid)
     ? "its order sits at or under the day's Median, which counts nothing for a partner" : (walk.unstamped || []).includes(rid)
     ? "its order carries no Median stamp at its size, which counts nothing for a partner"
-    /* Fable's re-check: an earlier order of theirs fell to the gate, so this one's crossing went with it */
-    : (walk.gated || []).length || (walk.unstamped || []).length ? "an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step"
+    /* Fable's re-checks: an earlier order of theirs fell to the gate, so this one's crossing went with it, said only where the walk with the gate off
+       still crosses on this order (every order at his partner price is gated, so a gated row alone says nothing of why this one stopped) */
+    : ((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid)
+    ? "an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step"
     : "its payment was undone");
   /* a loyalty unit raised while they were a customer still goes with its order (Fable's review): the delivery alone, no walk to flag it by */
   rewardFollow(book, code, null, (s) => !!(s && s.rewardOf && s.loyal && E.ownerCode(s.customer) === code), touched, day, c, unitMoves, "loyalty");
 }
 /* 04 Dec 2026: a row carries the day's Median at its own size (medRM, medQty; the drafter's stamp) */
 const stampedAt = (s) => !!s && +s.medRM > 0 && Math.abs(+s.medQty - +s.qty) <= 0.0004;
+/* Fable's re-check: whether the walk with the gate off (no party named a partner) still crosses on this order, read only when a STALE line is said */
+function crossesUngated(eb, code, rid) {
+  const off = Object.assign({}, eb, { state: Object.assign({}, eb.state, { partners: [] }) });
+  const w = E.rewardWalk(off, code);
+  return !!w && !w.error && (w.crossings || []).some((x) => x.rid === rid);
+}
 /* Fable's review: a row read for a partner's walk (his own, his -R resale, a referee's in its first week for him), priced, dated on or after the
    scheme's partner day, with no Median stamp at its size: what the walk lists as `unstamped` once paid, said here from the row's mint */
 function unstampedFor(eb, gate, code, s) {
@@ -1184,7 +1192,9 @@ function bookItem(book, it, c) {
       const back = it.dir !== "BUY" && f && Number.isInteger(it.pay.undo) && it.target.amend ? (it.target.amend[it.pay.undo] || {}).medWas : null;
       if (back && prodOf(it.target) === "salt" && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) {
         it.target.medRM = +back.medRM; it.target.medQty = +back.medQty;
-        if (last && last.kind === "Correction" && (it.target.medRM !== had.medRM || it.target.medQty !== had.medQty)) last.medWas = had;
+        /* only a stamp the row held is kept (Fable's re-check): a row with none would write keys holding undefined, which the Book's canon reads as
+           null and JSON drops, so its tap check and a strict load would part */
+        if (last && last.kind === "Correction" && had.medRM != null && (it.target.medRM !== had.medRM || it.target.medQty !== had.medQty)) last.medWas = had;
       } else if (it.dir !== "BUY" && (f && (f.qty != null || f.product != null || f.party != null) || mod) && it.target.medRM != null && c.pricing) {
         if (prodOf(it.target) !== "salt") { delete it.target.medRM; delete it.target.medQty; }
         else if (!(Math.abs(+it.target.medQty - +it.target.qty) <= 0.0004)) {

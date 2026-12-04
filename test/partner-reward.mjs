@@ -226,4 +226,14 @@ export async function run({ ok }) {
   const stale2 = movesOf(eb2, T9, { customer: "CP9-ZED", date: after2, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 });
   ok(crossedOnce && !crossesNow && stale2.some((x) => x === "STALE reward on s" + (top2 + 3) + ": the walk no longer earns it (an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step); remove the row in ledger/book.json, never cancel it"),
     "a later order's unit that crossed only with an earlier order now at the Median is flagged STALE saying the earlier one counts nothing: " + J({ crossedOnce, crossesNow, stale: stale2.filter((x) => /^STALE/.test(x)) }));
+  /* Fable's re-check: a routine order at his partner price is gated, so a unit whose own order's payment was undone still says so: the walk with
+     the gate off no longer crosses on it either */
+  const eb3 = fresh(), top3 = Math.max(...eb3.sales.map((s) => E.rewardRid(s.rid))), G = "s" + (top3 + 1), U = "s" + (top3 + 2);
+  eb3.sales.push({ rid: G, customer: "CP9-ZED", product: "salt", date: after, qty: 12.5, total: 1000, cost: 625, cash: 1000, deliveredQty: 12.5, deliveredOn: after, paidOn: after, medRM: 1000, medQty: 12.5 },
+    { rid: U, customer: "CP9-ZED", product: "salt", date: after2, qty: 12.5, total: 2000, cost: 625, cash: 0, deliveredQty: 12.5, deliveredOn: after2, medRM: 1000, medQty: 12.5 },
+    { rid: "s" + (top3 + 3), customer: "CP9-ZED", product: "salt", qty: 1, total: 50, cost: 50, cash: 0, settledRM: 50, rebate: true, rebateKg: 1, goodwill: true, deliveredQty: 0, date: after2, rewardOf: U, auto: true });
+  const gatedNow = (E.rewardWalk(engineBook(eb3, REWARD), "CP9-ZED").gated || []).includes(G);
+  const stale3 = movesOf(eb3, after2 + "T07:00:00.000Z", { customer: "CP9-ZED", date: after2, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 });
+  ok(gatedNow && stale3.some((x) => x === "STALE reward on s" + (top3 + 3) + ": the walk no longer earns it (its payment was undone); remove the row in ledger/book.json, never cancel it"),
+    "beside a routine order at his price, a unit whose own order's payment was undone says so, not that an earlier order counts nothing: " + J({ gatedNow, stale: stale3.filter((x) => /^STALE/.test(x)) }));
 }

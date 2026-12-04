@@ -82,5 +82,17 @@
   "file": "engine/apply.mjs",
   "find": "      if (back && prodOf(it.target) === \"salt\" && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) {",
   "replace": "      if (back && c.pricing && it.target.medRM != null && prodOf(it.target) === \"salt\" && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) {"
+ },
+ {
+  "name": "an undo writes an empty medWas",
+  "file": "engine/apply.mjs",
+  "find": "last.kind === \"Correction\" && had.medRM != null && (it.target.medRM !== had.medRM",
+  "replace": "last.kind === \"Correction\" && (it.target.medRM !== had.medRM"
+ },
+ {
+  "name": "the restore needs a stamp on the row",
+  "file": "engine/apply.mjs",
+  "find": "      if (back && prodOf(it.target) === \"salt\" && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) {",
+  "replace": "      if (back && it.target.medRM != null && prodOf(it.target) === \"salt\" && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) {"
  }
 ]

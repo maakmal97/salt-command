@@ -74,7 +74,7 @@ export async function run({ ok }) {
   const row = (rid, more) => Object.assign({ rid, customer: "CX1-ZED", product: "salt", date: "2031-01-02", qty: 1, total: 150, cash: 0, deliveredQty: 0, medRM: 999, medQty: 1 }, more);
   const bare = row("s9106");
   delete bare.medRM; delete bare.medQty;
-  fb.sales.push(row("s9101"), row("s9102"), row("s9103"), row("s9104"), row("s9105"), bare, row("s9107"), row("s9108"));
+  fb.sales.push(row("s9101"), row("s9102"), row("s9103"), row("s9104"), row("s9105"), bare, row("s9107"), row("s9108"), row("s9109"));
   const restate = (id, rid, fields, more) => ({ id, status: "approved", collection: "sales", amends: rid, amendKind: "Correction", row: {},
     entry: { at: id, payload: Object.assign({ mode: "amend", kind: "Correction", direction: "SELL", date: "2031-01-03", fields }, more || {}) } });
   /* Fable's review: a Modification restates the size too (newQty), so it takes the Median for the new size as a Correction does */
@@ -109,4 +109,19 @@ export async function run({ ok }) {
   const back3 = (res3.ok ? res3.book.sales.find((s) => s.rid === "s9108") : null) || {};
   ok(res3.ok && back3.qty === 1 && back3.medRM === 999 && back3.medQty === 1,
     "with no snapshot to hand the undo still puts back RM 999 at 1 unit: " + J(res3.ok ? [back3.qty, back3.medRM, back3.medQty] : res3.problems || res3.refused));
+  /* Fable's re-check: a size Correction folded where the snapshot reads no Median deletes the stamp; its undo puts the stamp back and writes no
+     empty medWas on its own step, so the row reads the same through the Book's canon as through JSON (its tap check and a strict load agree) */
+  const { canon } = await import("../src/book.js");
+  const ctxBare = Object.create(FOLD.planCtx, { nextRid: { value: nextRid }, sortBook: { value: sortBook }, reward: { value: null }, today: { value: "2031-01-09" },
+    pricing: { value: { v: "v900", byProduct: { salt: { cards: {} } } } } });
+  const r4 = res.ok ? ENG.applyBatch(JSON.parse(J(res.book)), { ok: true, count: 1, approved: [restate("2031-01-04T03:00:00.000Z", "s9109", { qty: 2, total: 260 }, { date: "2031-01-04" })] },
+    { version: "v9999", rows: {} }, ctxBare) : { ok: false, problems: ["the first fold failed"] };
+  const s9 = (r4.ok ? r4.book.sales.find((s) => s.rid === "s9109") : null) || {}, ui9 = s9.amend ? s9.amend.length - 1 : -1;
+  const r5 = r4.ok ? ENG.applyBatch(JSON.parse(J(r4.book)), { ok: true, count: 1, approved: [restate("2031-01-05T01:00:00.000Z", "s9109", { qty: 1, total: 150 }, { date: "2031-01-05", undo: ui9 })] },
+    { version: "v9999", rows: {} }, ctx) : { ok: false, problems: ["the deleting fold failed"] };
+  const s9b = (r5.ok ? r5.book.sales.find((s) => s.rid === "s9109") : null) || {};
+  ok(r4.ok && s9.qty === 2 && !("medRM" in s9) && J(s9.amend[ui9].medWas) === J({ medRM: 999, medQty: 1 }) && r5.ok && s9b.qty === 1 && s9b.medRM === 999 && s9b.medQty === 1
+    && canon(s9b) === canon(JSON.parse(J(s9b))),
+    "an undo of a Correction that deleted the stamp puts back RM 999 at 1 unit and writes no empty medWas, the row the same through canon and through JSON: "
+      + J({ deleted: r4.ok ? [s9.qty, s9.medRM, s9.amend && s9.amend[ui9].medWas] : r4.problems, undone: r5.ok ? [s9b.qty, s9b.medRM, s9b.amend && s9b.amend[s9b.amend.length - 1].medWas] : r5.problems || r5.refused }));
 }
