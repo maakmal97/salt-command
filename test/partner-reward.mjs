@@ -215,4 +215,15 @@ export async function run({ ok }) {
   const stale = movesOf(gb, T8, { customer: "CP9-ZED", date: after, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 });
   ok(stale.some((x) => x === "STALE reward on s" + (top + 2) + ": the walk no longer earns it (its order sits at or under the day's Median, which counts nothing for a partner); remove the row in ledger/book.json, never cancel it"),
     "a unit whose order sits at the day's Median is flagged STALE naming the Median, never a payment undone: " + J(stale.filter((x) => /^STALE/.test(x))));
+  /* Fable's re-check: an EARLIER order of his falls to the gate, so a later order's unit no longer crosses; the line says the earlier one counts nothing */
+  const after2 = new Date(Date.parse(after + "T00:00:00Z") + 864e5).toISOString().slice(0, 10), T9 = after2 + "T06:00:00.000Z";
+  const eb2 = fresh(), top2 = Math.max(...eb2.sales.map((s) => E.rewardRid(s.rid))), A = "s" + (top2 + 1), B = "s" + (top2 + 2);
+  eb2.sales.push({ rid: A, customer: "CP9-ZED", product: "salt", date: after, qty: 12.5, total: 1000, cost: 625, cash: 1000, deliveredQty: 12.5, deliveredOn: after, paidOn: after, medRM: 1000, medQty: 12.5 },
+    { rid: B, customer: "CP9-ZED", product: "salt", date: after2, qty: 12.5, total: 1005, cost: 625, cash: 1005, deliveredQty: 12.5, deliveredOn: after2, paidOn: after2, medRM: 1000, medQty: 12.5 },
+    { rid: "s" + (top2 + 3), customer: "CP9-ZED", product: "salt", qty: 1, total: 50, cost: 50, cash: 0, settledRM: 50, rebate: true, rebateKg: 1, goodwill: true, deliveredQty: 0, date: after2, rewardOf: B, auto: true });
+  const crossedOnce = (E.rewardWalk(engineBook(eb2, ungatedScheme), "CP9-ZED").crossings || []).some((x) => x.rid === B);
+  const crossesNow = (E.rewardWalk(engineBook(eb2, REWARD), "CP9-ZED").crossings || []).some((x) => x.rid === B);
+  const stale2 = movesOf(eb2, T9, { customer: "CP9-ZED", date: after2, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 });
+  ok(crossedOnce && !crossesNow && stale2.some((x) => x === "STALE reward on s" + (top2 + 3) + ": the walk no longer earns it (an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step); remove the row in ledger/book.json, never cancel it"),
+    "a later order's unit that crossed only with an earlier order now at the Median is flagged STALE saying the earlier one counts nothing: " + J({ crossedOnce, crossesNow, stale: stale2.filter((x) => /^STALE/.test(x)) }));
 }

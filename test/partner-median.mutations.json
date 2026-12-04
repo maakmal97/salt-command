@@ -68,13 +68,19 @@
  {
   "name": "an undone size Correction re-stamps today's Median",
   "file": "engine/apply.mjs",
-  "find": "        else if (back && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) { it.target.medRM = +back.medRM; it.target.medQty = +back.medQty; }\n",
+  "find": "        it.target.medRM = +back.medRM; it.target.medQty = +back.medQty;\n",
   "replace": ""
  },
  {
   "name": "a Correction keeps no stamp it replaced",
   "file": "engine/apply.mjs",
-  "find": "        if (last && last.kind === \"Correction\" && (it.target.medRM !== had.medRM || it.target.medQty !== had.medQty)) last.medWas = had;\n",
-  "replace": ""
+  "find": "          else { delete it.target.medRM; delete it.target.medQty; }\n        }\n        if (last && last.kind === \"Correction\" && (it.target.medRM !== had.medRM || it.target.medQty !== had.medQty)) last.medWas = had;\n",
+  "replace": "          else { delete it.target.medRM; delete it.target.medQty; }\n        }\n"
+ },
+ {
+  "name": "the undo puts back nothing with no snapshot to hand",
+  "file": "engine/apply.mjs",
+  "find": "      if (back && prodOf(it.target) === \"salt\" && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) {",
+  "replace": "      if (back && c.pricing && it.target.medRM != null && prodOf(it.target) === \"salt\" && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) {"
  }
 ]

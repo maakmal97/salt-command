@@ -102,4 +102,11 @@ export async function run({ ok }) {
   ok(res.ok && s8.medRM === med(2) && step8 && J(step8.medWas) === J({ medRM: 999, medQty: 1 }) && res2.ok && back.qty === 1 && back.medRM === 999 && back.medQty === 1,
     "a Correction to 2 units keeps the stamp it replaced on its step, and its undo puts back RM 999 at 1 unit, never today's Median for 1 unit (RM " + med(1) + "): "
       + J({ step: step8 && step8.medWas, undone: res2.ok ? [back.qty, back.medRM, back.medQty] : res2.problems || res2.refused }));
+  /* Fable's re-check: the undo puts the stamp back with no snapshot to hand, the re-stamp's own guard aside */
+  const ctxNo = Object.create(FOLD.planCtx, { nextRid: { value: nextRid }, sortBook: { value: sortBook }, reward: { value: null }, today: { value: "2031-01-09" }, pricing: { value: null } });
+  const res3 = res.ok ? ENG.applyBatch(JSON.parse(J(res.book)), { ok: true, count: 1, approved: [restate("2031-01-04T02:00:00.000Z", "s9108", { qty: 1, total: 150 }, { date: "2031-01-04", undo: ui })] },
+    { version: "v9999", rows: {} }, ctxNo) : { ok: false, problems: ["the first fold failed"] };
+  const back3 = (res3.ok ? res3.book.sales.find((s) => s.rid === "s9108") : null) || {};
+  ok(res3.ok && back3.qty === 1 && back3.medRM === 999 && back3.medQty === 1,
+    "with no snapshot to hand the undo still puts back RM 999 at 1 unit: " + J(res3.ok ? [back3.qty, back3.medRM, back3.medQty] : res3.problems || res3.refused));
 }

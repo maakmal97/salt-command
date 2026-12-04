@@ -1060,7 +1060,10 @@ function assocFold(book, eb, code, day, touched, c, unitMoves) {
   /* and a unit whose order the gate now leaves out says why (Fable's review), never that its payment was undone */
   rewardFollow(book, code, walk.crossings, mine, touched, day, c, unitMoves, "reward", (rid) => (walk.gated || []).includes(rid)
     ? "its order sits at or under the day's Median, which counts nothing for a partner" : (walk.unstamped || []).includes(rid)
-    ? "its order carries no Median stamp at its size, which counts nothing for a partner" : "its payment was undone");
+    ? "its order carries no Median stamp at its size, which counts nothing for a partner"
+    /* Fable's re-check: an earlier order of theirs fell to the gate, so this one's crossing went with it */
+    : (walk.gated || []).length || (walk.unstamped || []).length ? "an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step"
+    : "its payment was undone");
   /* a loyalty unit raised while they were a customer still goes with its order (Fable's review): the delivery alone, no walk to flag it by */
   rewardFollow(book, code, null, (s) => !!(s && s.rewardOf && s.loyal && E.ownerCode(s.customer) === code), touched, day, c, unitMoves, "loyalty");
 }
@@ -1176,11 +1179,14 @@ function bookItem(book, it, c) {
          or on a restated total alone, it stands; a row no longer salt loses it. A row with no stamp stays without. The step that moved it keeps what
          it replaced (medWas, beside `was` as the one-off mark's oneOffWas is), so an undo of that step puts the stamp it had back (Fable's review) */
       const mod = !!it.pay && it.pay.kind === "Modification";
-      if (it.dir !== "BUY" && (f && (f.qty != null || f.product != null || f.party != null) || mod) && it.target.medRM != null && c.pricing) {
-        const had = { medRM: it.target.medRM, medQty: it.target.medQty }, last = it.target.amend && it.target.amend[it.target.amend.length - 1];
-        const back = f && Number.isInteger(it.pay.undo) && it.target.amend ? (it.target.amend[it.pay.undo] || {}).medWas : null;
+      const had = { medRM: it.target.medRM, medQty: it.target.medQty }, last = it.target.amend && it.target.amend[it.target.amend.length - 1];
+      /* an undo of the step that moved the stamp puts back the one it replaced, whether or not the row holds a stamp now or a snapshot is to hand (Fable's re-check) */
+      const back = it.dir !== "BUY" && f && Number.isInteger(it.pay.undo) && it.target.amend ? (it.target.amend[it.pay.undo] || {}).medWas : null;
+      if (back && prodOf(it.target) === "salt" && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) {
+        it.target.medRM = +back.medRM; it.target.medQty = +back.medQty;
+        if (last && last.kind === "Correction" && (it.target.medRM !== had.medRM || it.target.medQty !== had.medQty)) last.medWas = had;
+      } else if (it.dir !== "BUY" && (f && (f.qty != null || f.product != null || f.party != null) || mod) && it.target.medRM != null && c.pricing) {
         if (prodOf(it.target) !== "salt") { delete it.target.medRM; delete it.target.medQty; }
-        else if (back && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) { it.target.medRM = +back.medRM; it.target.medQty = +back.medQty; }
         else if (!(Math.abs(+it.target.medQty - +it.target.qty) <= 0.0004)) {
           const med = PRICING_ENGINE.medianAt(c.pricing, "salt", +it.target.qty);
           if (med != null && isFinite(med) && med > 0) { it.target.medRM = +(+med).toFixed(2); it.target.medQty = +it.target.qty; }

@@ -146,5 +146,11 @@
   "file": "tools/book.mjs",
   "find": "  const r = reader(w)(\"JSON.stringify({stated:REWARD.stated})\");",
   "replace": "  const r = reader(w)(\"JSON.stringify({stated:Object.assign({},REWARD.stated,{salt:Object.assign({},REWARD.stated.salt,{partner:undefined})})})\");"
+ },
+ {
+  "name": "a unit after an earlier order fell to the gate is said to have lost its payment",
+  "file": "engine/apply.mjs",
+  "find": "    : (walk.gated || []).length || (walk.unstamped || []).length ? \"an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step\"\n",
+  "replace": ""
  }
 ]
