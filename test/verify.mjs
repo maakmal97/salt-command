@@ -17162,10 +17162,12 @@ await (async () => {
   /* the two drawings sized to the window drew for 232px more than a standing rail leaves them, names at half size */
   const { openMaster: om84 } = await import("../tools/payload.mjs");
   /* 04 Dec 2026 (jsdom 31): jsdom now applies width queries, at a fixed 1024px window as Chromium does at 1024px (where the Sections
-     button stands), so the laptop is read as the master with each width it asks answered for a 1440px window */
+     button stands), so the laptop is read as the master with each width it asks answered for a 1440px window; a width or height feature
+     in any other form refuses the master, and an env() with no fallback is read at an inset of 0 (test/jsdom-answers.mjs, Fable's review) */
+  const { envAtZero: envAt84, answeredOnly: answered84 } = await import("./jsdom-answers.mjs");
   const lap84 = join(REPO, "test", "tmp", "v684-laptop.html");
   mkdirSync(dirname(lap84), { recursive: true });
-  writeFileSync(lap84, readFileSync(FROZEN_MASTER, "utf8").replace(/@media([^{]*)\{/g, (m, q) => "@media" + q.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g,
+  writeFileSync(lap84, envAt84(answered84(readFileSync(FROZEN_MASTER, "utf8"), "the v684 laptop in test/verify.mjs")).replace(/@media([^{]*)\{/g, (m, q) => "@media" + q.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g,
     (f, k, v) => ((k === "min" ? 1440 >= +v : 1440 <= +v) ? "(min-width: 0px)" : "(max-width: 0px)")) + "{"));
   const { w: w84 } = await om84(lap84);
   try {
@@ -40636,8 +40638,11 @@ await (async () => {
     return fs.length > 0 && fs.every((f) => { const x = /^\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)$/.exec(f); return !!x && (x[1] === "min" ? W >= +x[2] : W <= +x[2]); });
   });
   /* 04 Dec 2026 (jsdom 31): jsdom now answers a width query for its own fixed 1024px window, so a width the page is read at is answered
-     for that width in every query, a width that does not hold there written as one no window holds */
-  const at = (html, W) => html.replace(/@media\s*([^{]+)\{/g, (m, q) => (holds(q, W) ? "@media all{"
+     for that width in every query, a width that does not hold there written as one no window holds; a width or height feature in any other
+     form refuses the page, and an env() with no fallback is read at an inset of 0, so a gutter written as calc(16px + env(...)) reads 16px
+     as in Chromium, not 0px (test/jsdom-answers.mjs, Fable's review) */
+  const { envAtZero: envAtPF, answeredOnly: answeredPF } = await import("./jsdom-answers.mjs");
+  const at = (html, W) => envAtPF(answeredPF(html, "at in the Phone frame section")).replace(/@media\s*([^{]+)\{/g, (m, q) => (holds(q, W) ? "@media all{"
     : "@media " + q.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g, (f, k, v) => ((k === "min" ? W >= +v : W <= +v) ? "(min-width: 0px)" : "(max-width: 0px)")) + "{"));
   const read = (html, W) => {
     const dom = new JD(at(html, W)), d = dom.window.document, cs = (e, p) => (e ? dom.window.getComputedStyle(e).getPropertyValue(p) : "none");

@@ -58,5 +58,11 @@
   "file": "stmt/page.js",
   "find": "const PAGE_CSS = ``;",
   "replace": "const PAGE_CSS = `@media (min-width: 720px){#paySheet{border-radius:32px}}`;"
+ },
+ {
+  "name": "the pay sheet's phone width is asked in range syntax, which no rewrite answers (04 Dec 2026, Fable's review)",
+  "file": "stmt/page.js",
+  "find": "const PAGE_CSS = ``;",
+  "replace": "const PAGE_CSS = `@media (width < 720px){#paySheet{max-width:300px}}`;"
  }
 ]

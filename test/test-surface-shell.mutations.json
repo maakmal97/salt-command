@@ -21,5 +21,6 @@
  {"name":"the tabs stay on the desk","file":"stmt/statement-css.js","find":".amb-segment.ts-tabs { display: none; }","replace":".amb-segment.ts-tabs { }"},
  {"name":"a move is not the system's pill","file":"stmt/testsurface.js","find":"'<button type=\"button\" class=\"amb-pill amb-pill--quiet\" id=\"tsAll\">'","replace":"'<button type=\"button\" class=\"ts-pill\" id=\"tsAll\">'"},
  {"name":"17 Nov 2026: the hidden view does not stand from 1080px","file":"stmt/statement-css.js","find":".ts-views iframe[hidden] { display: block !important; }","replace":".ts-views iframe[hidden] { display: none; }"},
- {"name":"17 Nov 2026: the shell's own rule paints a literal colour","file":"stmt/statement-css.js","find":".ts-acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); }","replace":".ts-acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); color: #123456; }"}
+ {"name":"17 Nov 2026: the shell's own rule paints a literal colour","file":"stmt/statement-css.js","find":".ts-acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); }","replace":".ts-acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); color: #123456; }"},
+ {"name":"04 Dec 2026: the shell's moves are spaced in range syntax from 1080px, which no rewrite answers (Fable's review)","file":"stmt/statement-css.js","find":".ts-acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); }","replace":".ts-acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); } @media (width >= 1080px) { .ts-acts { gap: 1px; } }"}
 ]

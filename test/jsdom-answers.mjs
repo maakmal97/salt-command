@@ -8,28 +8,60 @@
  * answers with no check turning red. This section pins each in a bare window with a stylesheet, so it turns red first and names the
  * checks to read again; package.json pins jsdom at exactly 31.0.1 for the same reason.
  *
- * Proved red: test/jsdom-answers.mutations.json moves each media query in CANARY across the line jsdom 31 answers it at, one at a time.
- * The other four facts are falsified only by a different jsdom, so they carry no mutation: run by hand against jsdom 30.1.1 (04 Dec 2026),
- * the var(), zero-length and focus checks were red there (it returned a var() as its text, wrote a zero in minmax() and in a shorthand
- * carrying a var() as 0, and focused a control under a hidden ancestor), as were the four media checks (it answered no media feature).
- * No jsdom at hand has a matchMedia of its own, so that check is proved by none. */
+ * Fable's review of the lane (04 Dec 2026) added the colour scheme, motion, forced colours, the media types, the Desk's rail query and
+ * env() with and without a fallback, and the two guards below, which every width rewrite now runs.
+ *
+ * Proved red: test/jsdom-answers.mutations.json moves each media query in CANARY across the line jsdom 31 answers it at, and gives the
+ * fallback-less env() a fallback, one at a time. The other four facts are falsified only by a different jsdom, so they carry no mutation:
+ * run by hand against jsdom 30.1.1 (04 Dec 2026), the var(), zero-length and focus checks were red there (it returned a var() as its text,
+ * wrote a zero in minmax() and in a shorthand carrying a var() as 0, and focused a control under a hidden ancestor), as were every media
+ * feature check and the env() check (it answered no media feature and returned an env() as its text); its print and screen answers were
+ * 31's, so that check is proved by its own two mutations alone. No jsdom at hand has a matchMedia of its own, so that check is proved by none. */
 import { JSDOM } from "jsdom";
+
+/* THE WIDTH REWRITES' TWO GUARDS (Fable's review, 04 Dec 2026), run by all four rewrites named above.
+   `envAtZero`: jsdom 31 computes a declaration holding an env() with no fallback to its initial value (pinned below), so a 16px gutter
+   written as calc(16px + env(safe-area-inset-left)) read as no gutter where Chromium draws 16px. Each env() with no fallback is given
+   `, 0px`, so it computes as Chromium does at an inset of 0; only a hyphenated name is matched, so a page script's env(x) is never touched.
+   `answeredOnly`: a rewrite answers `(min|max)-width: Npx` and leaves `(min|max)-height: Npx` to jsdom's 768px window, pinned below; any
+   other feature on the window's size or shape (range syntax, an em, rem or calc() length, device-width, aspect-ratio, orientation) would be
+   answered for jsdom's 1024x768 with no check knowing, so the rewrite throws on the page instead, naming each such feature. */
+export const envAtZero = (text) => text.replace(/\benv\(\s*([a-z]+(?:-[a-z]+)+)\s*\)/gi, "env($1, 0px)");
+const GEOMETRY = /width|height|aspect-ratio|orientation/i, PLAIN = /^\s*(min|max)-(width|height)\s*:\s*[\d.]+px\s*$/i;
+const groups = (q) => { const out = []; let depth = 0, from = 0;
+  for (let i = 0; i < q.length; i++) { if (q[i] === "(") { if (depth++ === 0) from = i + 1; } else if (q[i] === ")" && depth > 0 && --depth === 0) out.push(q.slice(from, i)); }
+  return out; };
+export const unanswered = (text) => [...new Set([...text.matchAll(/@media\s*([^{]+)\{/g)]
+  .flatMap((m) => groups(m[1]).filter((f) => GEOMETRY.test(f) && !PLAIN.test(f)).map((f) => "(" + f.trim() + ")")))];
+export const answeredOnly = (text, who) => { const u = unanswered(text);
+  if (u.length) throw new Error(who + ": a width or height feature no rewrite answers, so jsdom would answer it for 1024x768: " + u.join(" | "));
+  return text; };
 
 /* each media rule sets `order: 1` on its own element only while its query holds; every element starts at `order: 0`, so a query that
    fails reads 0 and a dead read (an empty string) fails both ways */
-export const CANARY = `#w1024, #w1025, #h768, #h769, #hover, #fine { order: 0; }
+export const CANARY = `#w1024, #w1025, #h768, #h769, #hover, #fine, #light, #motion, #forced, #print, #screen, #notCoarse { order: 0; }
 @media (min-width: 1024px) { #w1024 { order: 1; } }
 @media (min-width: 1025px) { #w1025 { order: 1; } }
 @media (min-height: 768px) { #h768 { order: 1; } }
 @media (min-height: 769px) { #h769 { order: 1; } }
 @media (hover: hover) { #hover { order: 1; } }
 @media (pointer: fine) { #fine { order: 1; } }
+@media (prefers-color-scheme: light) { #light { order: 1; } }
+@media (prefers-reduced-motion: no-preference) { #motion { order: 1; } }
+@media (forced-colors: none) { #forced { order: 1; } }
+@media print { #print { order: 1; } }
+@media screen { #screen { order: 1; } }
+@media not all and (pointer: coarse) { #notCoarse { order: 1; } }
 :root { --canary-len: 13px; }
 #tok { padding-left: var(--canary-len); }
-#zero { padding: var(--canary-len) var(--canary-len) var(--canary-len) 0; grid-template-columns: minmax(0, 1fr) auto; }`;
+#zero { padding: var(--canary-len) var(--canary-len) var(--canary-len) 0; grid-template-columns: minmax(0, 1fr) auto; }
+#envBare { padding-left: calc(16px + env(safe-area-inset-left)); }
+#envFall { padding-left: calc(16px + env(safe-area-inset-left, 0px)); }`;
 
 const BODY = '<div id="w1024"></div><div id="w1025"></div><div id="h768"></div><div id="h769"></div><div id="hover"></div><div id="fine"></div>'
-  + '<div id="tok"></div><div id="zero"></div><div hidden><p><button id="inHidden">hidden</button></p></div><button id="shown">shown</button>';
+  + '<div id="light"></div><div id="motion"></div><div id="forced"></div><div id="print"></div><div id="screen"></div><div id="notCoarse"></div>'
+  + '<div id="tok"></div><div id="zero"></div><div id="envBare"></div><div id="envFall"></div>'
+  + '<div hidden><p><button id="inHidden">hidden</button></p></div><button id="shown">shown</button>';
 
 export async function run({ ok }) {
   const dom = new JSDOM("<!doctype html><html><head><style>" + CANARY + "</style></head><body>" + BODY + "</body></html>");
@@ -45,6 +77,17 @@ export async function run({ ok }) {
       "jsdom 31 answers (hover: hover) as a laptop: the served Counter's and Salt Admin's 6 (hover: hover) blocks apply in every read the width rewrites make, phones included, and the Desk's (hover:none) block never does: " + cs("hover", "order"));
     ok(cs("fine", "order") === "1",
       "jsdom 31 answers (pointer: fine) as a laptop: in every openMaster window, the v684 laptop's included, the Desk's rail rule under (min-width: 861px), not all and (pointer: coarse) holds and its (max-width: 860px) and (pointer: coarse) block does not, whatever width is answered: " + cs("fine", "order"));
+    ok(cs("notCoarse", "order") === "1",
+      "jsdom 31 holds not all and (pointer: coarse): the Desk's rail rule (min-width: 861px), not all and (pointer: coarse) holds through this branch at any width a rewrite answers, so a Desk read at a phone's width finds the rail sticky as on a laptop, never as on a touch phone: " + cs("notCoarse", "order"));
+    ok(cs("light", "order") === "1",
+      "jsdom 31 answers (prefers-color-scheme: light): every Counter, Salt Admin and Desk read is the light scheme, the served pages' (prefers-color-scheme: dark) block off, so a colour a check reads (the chosen controls' well and pill among them) is the light one: " + cs("light", "order"));
+    ok(cs("motion", "order") === "1",
+      "jsdom 31 answers (prefers-reduced-motion: no-preference): the served pages' (prefers-reduced-motion: reduce) block and the Desk's 11 stay off and its (prefers-reduced-motion: no-preference) block applies, so every read is with full motion: " + cs("motion", "order"));
+    ok(cs("forced", "order") === "1",
+      "jsdom 31 answers (forced-colors: none): the served pages' 13 (forced-colors: active) blocks and the Desk's 1 stay off in every read, so no check reads a system colour (GrayText, Canvas) in place of a token: " + cs("forced", "order"));
+    const media = [cs("print", "order"), cs("screen", "order")];
+    ok(media[0] === "0" && media[1] === "1",
+      "jsdom 31 is a screen and not print: a rule under print never applies in a read and a rule under screen always does: " + JSON.stringify(media));
 
     /* a var() read resolved, and moving with its token when the token is set on the element to a length nothing else uses */
     const tok = cs("tok", "padding-left");
@@ -57,6 +100,10 @@ export async function run({ ok }) {
     const zero = [cs("zero", "padding-left"), cs("zero", "grid-template-columns")];
     ok(zero[0] === "0px" && zero[1] === "minmax(0px, 1fr) auto",
       "jsdom 31 writes a zero length as 0px, in a shorthand carrying a var() and inside minmax() too (30.1.1 wrote 0 in both): S7 polish Rewards' 0px cells, the Phone frame's 0px rows and the Actions recipe's 66px minmax(0px, 1fr) lean on it: " + JSON.stringify(zero));
+
+    const env = [cs("envBare", "padding-left"), cs("envFall", "padding-left")];
+    ok(env[0] === "0px" && env[1] === "16px",
+      "jsdom 31 computes a declaration holding an env() with no fallback to its initial value, and one with a fallback as Chromium does (30.1.1 returned the text): calc(16px + env(safe-area-inset-left)) reads 0px where Chromium draws 16px, so every width rewrite gives such an env() a 0px fallback (envAtZero) and the Phone frame's no-gutter checks can see a gutter written that way: " + JSON.stringify(env));
 
     /* focus asked of a control under a hidden ancestor, then of a shown one (the control: focus works at all), then of the hidden one again */
     const before = d.activeElement;
