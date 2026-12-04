@@ -211,7 +211,7 @@ export function runShard(suite, name, blocks, line = () => {}, env = {}, root = 
     };
     const eat = (d) => { buf += d; let i; while ((i = buf.indexOf("\n")) >= 0) { each(buf.slice(0, i).replace(/\r$/, "")); buf = buf.slice(i + 1); } };
     p.stdout.on("data", eat); p.stderr.on("data", eat);
-    p.on("close", (code) => { if (buf) each(buf); rmSync(file, { force: true }); done({ code, res }); });
+    p.on("close", (code, signal) => { if (buf) each(buf); rmSync(file, { force: true }); done({ code, signal, res }); });
   });
 }
 
@@ -261,6 +261,34 @@ export function partShards(shard, argv, cores, cost) {
   return pack(unitsOf(shard.blocks).units, jobsFor(argv, cores), cost);
 }
 
+/* WHAT A SHARD'S OUTPUT SAYS ALOUD (04 Dec 2026). A failing check, a skip and an error line are printed under the section that
+   was running, cut to 50 characters. V8's own words when a shard runs out of heap ("FATAL ERROR: ... JavaScript heap out of
+   memory") were not among them, and a dead shard was named only as a number, so two crashes that day read as a stack frame
+   under half a title. shardSays is the line printed for a line of output, or null; deadShard is the line for a shard that never
+   reached its totals, naming its exit and its last section in full. */
+export function shardSays(name, last, l) {
+  if (!(/^\s*(FAIL|SKIP)/.test(l) || /Error|at file:/.test(l) || /FATAL ERROR|heap out of memory/i.test(l))) return null;
+  return `  [${name}] ${last ? last.slice(0, 50) + ": " : ""}${l.trim()}`;
+}
+export function deadShard(name, last, code, signal = null) {
+  return `  [${name}] did not finish (exit ${code ?? signal}), in its section: ${last || "none started"}`;
+}
+/* one shard of a run: its section titles timed into `times`, what shardSays picks said, and a dead shard named */
+export function shardRun(suite, name, bl, times = {}, say = console.log, root = REPO) {
+  let last = null, lastAt = Date.now();
+  const titles = new Set(bl.map((b) => b.title));
+  const line = (l) => {
+    if (titles.has(l)) { const now = Date.now(); if (last) times[last] = now - lastAt; last = l; lastAt = now; return; }
+    const s = shardSays(name, last, l);
+    if (s) say(s);
+  };
+  return runShard(suite, name, bl, line, {}, root).then(({ code, signal, res }) => {
+    if (last) times[last] = Date.now() - lastAt;
+    if (!res) say(deadShard(name, last, code, signal));
+    return { name, code, res, n: bl.length };
+  });
+}
+
 /* what test/suite-costs.json holds: the sections verify.mjs has now, in its order, each in whole tens of milliseconds */
 export function costsFrom(blocks, times) {
   const out = {};
@@ -307,16 +335,7 @@ if (isMain) {
     + ` ${p.shards.map((s) => (s.load / 1000).toFixed(0)).join(", ")} s estimated` + (part ? `; this is part ${part.i}, ${want} sections` : ""));
 
   const times = {};
-  const run = (name, bl) => {
-    let last = null, lastAt = Date.now();
-    const titles = new Set(bl.map((b) => b.title));
-    const line = (l) => {
-      if (titles.has(l)) { const now = Date.now(); if (last) times[last] = now - lastAt; last = l; lastAt = now; return; }
-      if (/^\s*(FAIL|SKIP)/.test(l) || /Error|at file:/.test(l)) console.log(`  [${name}] ${last ? last.slice(0, 50) + ": " : ""}${l.trim()}`);
-    };
-    return runShard({ prelude, footer }, name, bl, line)
-      .then(({ code, res }) => { if (last) times[last] = Date.now() - lastAt; return { name, code, res, n: bl.length }; });
-  };
+  const run = (name, bl) => shardRun({ prelude, footer }, name, bl, times);
 
   /* Build the frozen master copy ONCE in the orchestrator so shards inherit SALT_MASTER & SALT_BOOK */
   await import("../test/frozen.mjs");

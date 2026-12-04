@@ -11826,6 +11826,29 @@ await (async () => {
   rmSync(hroot, { recursive: true, force: true });
   ok(S.HEAP_MB === 2048 && hsaw.includes("heap --max-old-space-size=2048"), "a shard runs under a 2 GB heap, the one runShard hands it: " + JSON.stringify({ HEAP_MB: S.HEAP_MB, hsaw }));
 
+  /* 04 Dec 2026: a shard that runs out of heap says so. V8's own line is printed under the section that was running, and a shard
+     that never reached its totals is named with its exit and its last section in full, where two crashes that day read only as a
+     stack frame under 50 characters of a title. Each check proved red by its own mutation (./suite-dead-shard.mutations.json). */
+  const longT = "13 Oct 2026: B5 of #62, the Desk is a dashboard: no control on the second half of its views writes the book";
+  const fatal = "FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory";
+  const says = [S.shardSays("3", longT, fatal), S.shardSays("3", longT, "<--- Last few GCs --->"), S.shardSays("3", longT, "  FAIL  a check")];
+  ok(says[0] === "  [3] " + longT.slice(0, 50) + ": " + fatal && says[1] === null && says[2] === "  [3] " + longT.slice(0, 50) + ": FAIL  a check",
+    "V8's fatal line is said under the section that was running, beside a failing check, and its other output is not: " + JSON.stringify(says));
+  const dead = S.deadShard("3", longT, 134);
+  ok(dead === "  [3] did not finish (exit 134), in its section: " + longT && S.deadShard("0", null, 1).endsWith("in its section: none started")
+     && S.deadShard("3", longT, null, "SIGABRT").includes("(exit SIGABRT)"),
+    "a shard that never reached its totals is named with its exit, or the signal that killed it, and its last section in full: " + dead);
+  /* and a run's own shard, through shardRun in a root of its own: a section that dies as V8 does on an empty heap (the fatal
+     line on stderr, exit 134) is said twice, the line under its title and the shard as dead in it, and nothing else */
+  const droot = mkdtempSync(join(os.tmpdir(), "salt-dead-")), dsaid = [];
+  mkdirSync(join(droot, "test"));
+  const dblock = { k: 0, title: longT, text: "process.stderr.write(" + JSON.stringify(longT + "\n" + fatal + "\n") + "); process.exit(134);" };
+  const dres = await S.shardRun({ prelude: "", footer: "" }, "dead-" + process.pid, [dblock], {}, (l) => dsaid.push(l), droot);
+  rmSync(droot, { recursive: true, force: true });
+  const dn = "dead-" + process.pid;
+  ok(dres.res === null && JSON.stringify(dsaid) === JSON.stringify(["  [" + dn + "] " + longT.slice(0, 50) + ": " + fatal, "  [" + dn + "] did not finish (exit 134), in its section: " + longT]),
+    "a shard that dies of an empty heap says V8's line under its section and is named dead in it, in full: " + JSON.stringify(dsaid));
+
   /* every suite step asks for three, and the file reaches the runner; cloud-commit.yml holds two since 01 Dec 2026, job
      suite-early beside chain and job suite after it, of which a run starts one on the sha chain proved (that section's table),
      and ci.yml's job notes runs the Notes sections alone, in place of job tests, on a change touching only Notes */
