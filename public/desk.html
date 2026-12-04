@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    whenever the queue held anything, so an acknowledged, refused or stuck entry went every ten
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. */
-var SALT_BUILD_ID="b3ada78ac20d4646";
+var SALT_BUILD_ID="53e6d4f10faa51aa";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -6654,16 +6654,28 @@ function r3Of(book,s){
    goods sit STRICTLY over the Median stamped on it at its own size (medRM, medQty: the drafter's stamp, the pricing engine's medianAt); at the Median
    exactly it counts nothing. A row dated before the day stands, and so does an undated row, an old one; a row dated on or after it with no stamp, or a
    stamp at another size, counts nothing (fail closed). partnerGate is null when the scheme names no day or the party is no partner, and overMedian
-   then passes every row. */
+   then passes every row.
+   05 DEC 2026, HIS DECISION: A PARTNER'S ORDER FOR A FRIEND IS AT THE MEDIAN, AND COUNTS AT IT. From the scheme's partner.friend (a day, friendDay),
+   a row on his own -R account (friendRow: the bucket's owner is the partner himself, dated on or after that day) counts AT OR OVER the Median
+   stamped on it at its size; his own rows and a referee's stay strictly over it. With no friend day named, every row reads as before. */
+const DAY_RE=/^\d{4}-\d{2}-\d{2}$/;
+function friendDay(state){
+  const R=state&&state.REWARD,P=R&&R.stated&&R.stated.salt&&R.stated.salt.partner;
+  return P&&typeof P.friend==='string'&&DAY_RE.test(P.friend)?P.friend:null;
+}
 function partnerGate(book,id){
   const state=book&&book.state||{},R=state.REWARD,P=R&&R.stated&&R.stated.salt&&R.stated.salt.partner;
-  if(!P||typeof P.since!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(P.since))return null;
-  return (state.partners||[]).includes(id)?{since:P.since}:null;
+  if(!P||typeof P.since!=='string'||!DAY_RE.test(P.since))return null;
+  return (state.partners||[]).includes(id)?{since:P.since,friend:friendDay(state),id}:null;
+}
+function friendRow(gate,row){
+  return !!gate&&!!gate.friend&&!!row&&isBucket(row.customer)&&ownerCode(row.customer)===gate.id&&typeof row.date==='string'&&row.date>=gate.friend;
 }
 function medStamped(row){return !!row&&+row.medRM>0&&Math.abs(+row.medQty-+row.qty)<=0.0004;}
 function overMedian(gate,row){
   if(!gate)return true;
   if(!row||typeof row.date!=='string'||!row.date||row.date<gate.since)return true;
+  if(friendRow(gate,row))return medStamped(row)&&+row.total>=+row.medRM-0.005;
   return medStamped(row)&&+row.total>+row.medRM+0.005;
 }
 function rewardWalk(book,id,today){
@@ -6681,7 +6693,7 @@ function rewardWalk(book,id,today){
   const upTo=rewardRid(open.upTo),pend=new Set(Array.isArray(open.pend)?open.pend:[]),on=open.on||scheme.since;
   /* 30 Nov 2026, his answers: from an associate's stand-down (standDown) no row counts toward their step, so what they hold stands */
   const off=standDown(book.sales,id);
-  const rows=[],gate=partnerGate(book,id),gated=[],unstamped=[];
+  const rows=[],gate=partnerGate(book,id),gated=[],unstamped=[],gatedFriend=[];
   (book.sales||[]).forEach(s=>{
     /* R3: a referee's first-week order counts here as their own would, a priced order only, with no stamp of theirs: no promise was made to this
        associate at its Accept, and what he gave under the referee's price is not netted off this associate's unit (Fable's review) */
@@ -6702,7 +6714,7 @@ function rewardWalk(book,id,today){
       if(!d.fullPaid||!d.pOn)return;
       let rm=+s.total||0,q=+s.qty||0;
       /* 04 Dec 2026: a partner's row counts only over the day's Median (partnerGate, overMedian); goodwill rows above are no price and stand */
-      if(!overMedian(gate,s)){(medStamped(s)?gated:unstamped).push(s.rid);return;}
+      if(!overMedian(gate,s)){(medStamped(s)?gated:unstamped).push(s.rid);if(medStamped(s)&&friendRow(gate,s))gatedFriend.push(s.rid);return;}
       if(s.rebate){rm=Math.max(0,rm-(+s.settledRM||0));q=Math.max(0,q-(s.rebateKg!=null?+s.rebateKg:q));if(rm<0.009&&q<1e-9)return;}
       const uc=txUnitCost(s,averageCost),held=+s.rwdRate>0&&+s.rwdRate<uc?+s.rwdRate:uc;   /* the Accept-day rate a promise was made at (rwdRate) */
       day=d.pOn;margin=rm-q*held;
@@ -6725,7 +6737,7 @@ function rewardWalk(book,id,today){
   return {earned:+open.earned+crossings.length,open:{earned:+open.earned,share:+open.share,upTo:open.upTo,on,rm:openRM},
     rows:rows.length,counted,progress,times:scheme.times,step:now?now.step:null,rate:now?now.rate:null,
     next:now&&now.step>0?Math.max(0,Math.min(1,+(progress/now.step).toFixed(4))):null,crossings,given,
-    r3:{rows:rows.filter(r=>r.r3).length,by:rows.reduce((m,r)=>{if(r.r3)m[r.r3]=(m[r.r3]||0)+1;return m;},{})},...(gate?{gated,unstamped}:{})};
+    r3:{rows:rows.filter(r=>r.r3).length,by:rows.reduce((m,r)=>{if(r.r3)m[r.r3]=(m[r.r3]||0)+1;return m;},{})},...(gate?{gated,unstamped,gatedFriend}:{})};
 }
 /* THE STATED OPENING (20 Oct 2026, his answer to Ask 3): what the count before the switch reads for a party, taken once and written
    into REWARD_OPEN by tools/reward-open.mjs at the switch, and by the fold the day a customer becomes an associate. earned is the old
@@ -8539,7 +8551,7 @@ function renameInBook(book,pairs){
   walk(book);return n;
 }
 
-return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,partnerGate:partnerGate,overMedian:overMedian,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
+return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,partnerGate:partnerGate,overMedian:overMedian,friendDay:friendDay,friendRow:friendRow,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
         txDeferUnits:txDeferUnits,txPendUnits:txPendUnits,txPendUnitsRaw:txPendUnitsRaw,txPendRM:txPendRM,txStat:txStat,txDates:txDates,txGoods:txGoods,closeGoods:closeGoods,
         poRecvUnits:poRecvUnits,poCash:poCash,poLive:poLive,poOwed:poOwed,poRate:poRate,poOpenUnits:poOpenUnits,supplierLosses:supplierLosses,poStat:poStat,provRate:provRate,saleProvRate:saleProvRate,saleLadder:saleLadder,saleProvSince:saleProvSince,SALE_FULL_DAYS:SALE_FULL_DAYS,
         daysBetween:daysBetween,dayAge:dayAge,walk:walk,lotAlloc:lotAlloc,stockBasis:stockBasis,latestCogs:latestCogs,coverStats:coverStats,restockPlan:restockPlan,commitments:commitments,LIGHT_DAYS:LIGHT_DAYS,restockLight:restockLight,restockSupply:restockSupply,
@@ -9494,8 +9506,18 @@ function medianAt(pricing,product,qty){
   try{const v=quoteAt(qty,costStack(I.cost),I.policy,0);return v!=null&&isFinite(v)&&v>0?v:null;}
   catch(e){return null;}
 }
+/* 05 DEC 2026, HIS DECISION: A PARTNER'S ORDER FOR A FRIEND IS AT THE MIDDLE PRICE. quoteAt at nought on the snapshot's own inputs on any book with a
+   tier rule: on salt, a Set Price book, the day's Median (medianAt's figure); on a stated board (oil, candy, rice, gas), which has no Median, the
+   board's own price at nought. null where the book cannot be priced. The drafter holds a partner's -R row to it from the scheme's friend day. */
+function friendAt(pricing,product,qty){
+  const snap=pricing&&pricing.byProduct&&pricing.byProduct[product],I=snap&&snap.inputs;
+  if(!I||!I.cost||!I.policy||!I.policy.tierRule||!(qty>0))return null;
+  let v=null;
+  try{v=quoteAt(qty,costStack(I.cost),I.policy,0);}catch(e){return null;}
+  return v!=null&&isFinite(v)&&v>0?v:null;
+}
 
-return {cardAt:cardAt,medianAt:medianAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderMarkup,ladderMargin:ladderMargin,ladderCogs:ladderCogs,
+return {cardAt:cardAt,medianAt:medianAt,friendAt:friendAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderMarkup,ladderMargin:ladderMargin,ladderCogs:ladderCogs,
         ladderRound:ladderRound,ladderWalk:ladderWalk,ladderAsk:ladderAsk,lotCost:lotCost,
         floorTotal:floorTotal,floorBase:floorBase,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
         setMultiple:setMultiple,withPoints:withPoints,driftOk:driftOk,pctBook:pctBook,driftMultiple:driftMultiple,shareAt:shareAt,LIFT_MIN:LIFT_MIN,LIFT_MAX:LIFT_MAX,
@@ -10153,6 +10175,11 @@ function cardQuote(C,p,code,q){
   if(row&&row.fixed){const dr=pctBook(C,p)?driftS(C,p,code):null;return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}
   if(row&&row.drift){const dr=driftS(C,p,code);return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}
   return null;}
+/* 05 Dec 2026, his decision: a partner's order for a friend at any size, the middle price: quoteAt at nought, the Median Price on a drift book and
+   the board's own price on a stated board (the pricing engine's friendAt reads the same off the snapshot) */
+function friendQuote(C,p,q){
+  if(!(q>0))return null;
+  const v=PRICING_ENGINE.quoteAt(q,cost(C,p),policy(C,p),0);return v!=null&&isFinite(v)&&v>0?v:null;}
 
 /* a book's moved figures, the Worker's road: the walk is made here, and nothing else is read */
 function ctxFor(B,R,prod,today,over){
@@ -10198,7 +10225,7 @@ return {pSales,pPurch,openingFor,countedFor,posInputs,stockCost,hiddenFor,setPri
   inputs,policy,fiveTiers,figures,
   ruleFor,shelfAt,marketCover,marketPace,marketWalk,marketOf,marketK,marketHeat,marketWhy,marketReplay,priceReading,marketScore,switchOn,
   habitOf,habits,habitMap,sizeWarn,winBack,newBuyers,testOf,testReading,calendarLift,
-  ownerOf,isResellAcct,isPerson,pbPriced,isPartner,lateOf,buyerProfile,driftBook,pctBook,driftSignals,driftOfNow,driftOf,suggestOf,tierCustomers,cost,cardQuote,pricing};
+  ownerOf,isResellAcct,isPerson,pbPriced,isPartner,lateOf,buyerProfile,driftBook,pctBook,driftSignals,driftOfNow,driftOf,suggestOf,tierCustomers,cost,cardQuote,friendQuote,pricing};
 })();
 
 /* ==== END ENGINE snapshot ==== */
@@ -13040,7 +13067,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1584","d":"04 Dec 2026","t":"A PARTNER PAYS THEIR OWN PRICE, EARNS REWARD ONLY OVER THE MEDIAN, AND CARRIES THE PARTNER TITLE","n":["<b>A PARTNER PAYS THEIR OWN PRICE.</b> On every book a partner pays their own schedule, never under COGS: salt from RM 80 a unit at 1 unit to RM 60 a unit at 12.5 units in a straight line (RM 40 for 0.5 unit), oil RM 8, rice RM 5, candy RM 45 and gas RM 70 a unit, each up to the book's own step. At 12.5 salt units that is RM 750 where the Floor is RM 900. Every road holds a partner's own order to that price, not the Floor: a figure under it is asked in partner words, and the loss is said when it is under cost.","<b>AN ORDER FOR A FRIEND KEEPS THE FLOOR.</b> A partner's order for a friend books to their resale account and is held to the Floor, as every other customer's is: one under it is asked once, and stands marked with his reason when he agrees.","<b>REWARD ONLY OVER THE MEDIAN.</b> Every salt sale now carries the day's Median Price at its size. From 04 Dec 2026 a partner's own, resale and first-week referee orders count toward their reward only when above that Median, and then in full; at the Median or under it, nothing. Accept promises no unit under it. Earlier orders stand, and the units already earned stand.","<b>THE PARTNER TITLE.</b> On the Desk and Salt Admin a partner reads Partner, after the Co-Founder and above the numbered associates, with no rank. The Desk's first Associates figure is renamed Network, and a partner's card shows the orders left out under the Median. The Counter shows no level."]}];
+const evolution=[{"v":"v1585","d":"05 Dec 2026","t":"A PARTNER'S ORDER FOR A FRIEND IS AT THE MEDIAN PRICE, AND COUNTS AT IT","n":["<b>A FRIEND PAYS THE MIDDLE PRICE.</b> From 05 Dec 2026 a partner's order for a friend books at the day's Median Price on salt and at the board's own price on oil, candy, rice and gas: today RM 130 for 1 unit of salt and RM 1,020 for 12.5, oil RM 130 for 10, candy RM 60 for 1, rice RM 8 for 1 and gas RM 75 for 1. His own orders stay at their partner price, and everyone else is as before.","<b>THE COUNTER QUOTES IT.</b> When a partner chooses a friend on the order sheet, it quotes and places the friend's figures, Order again and a group order included; his own figures before he chooses and for himself. No new word on the Counter.","<b>UNDER IT, ASKED ONCE.</b> A figure under their friend price is asked once and stands marked with his reason, on Accept, an amendment, a Correction and Salt Admin's Record; an order placed earlier from his own list for a friend is asked the same way. Rows dated before 05 Dec 2026 keep the Floor.","<b>THE REWARD.</b> From 05 Dec 2026 a partner's order for a friend counts toward his reward at or over the day's Median; his own orders and his referees' still count only over it. A partner's card shows a friend's order left out under the Median on its own row."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13207,7 +13234,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='04 Dec 2026, 21:43 KL';
+const LAST_UPDATED='05 Dec 2026, 01:48 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -14719,10 +14746,16 @@ function boundaryScan(){
     /* 04 Dec 2026, his decision (Fable's review): a partner's OWN pending order is held to his own price at its size, his schedule and never under
        COGS (the drafter's heldFor, the desk's cardQuote), and named in his words; his -R resale and everyone else are measured on the Floor, as before */
     const own=isPartner(s.customer)&&!isResellAcct(s.customer),pc=own?cardQuote(s.customer,+s.qty):null,held=pc>0;
-    const fl=held?pc:floorTotal(s.qty); if(!(fl>0)||!(s.total>0))return;
+    /* 05 Dec 2026, his decision: and his -R order for a friend, dated from the scheme's friend day, is held to the middle price at its size, the
+       Median Price (a stated board: its own price), never under the Floor; one dated before the day is measured on the Floor, as before */
+    const fd=POSITION_ENGINE.friendDay({REWARD}),fr=!own&&!!fd&&isResellAcct(s.customer)&&isPartner(s.customer)&&typeof s.date==='string'&&s.date>=fd;
+    const pf=fr?friendQuote(+s.qty):null,friend=pf>0;
+    const fl=held?pc:friend?Math.max(pf,floorTotal(s.qty)):floorTotal(s.qty); if(!(fl>0)||!(s.total>0))return;
     const gap=+(fl-s.total).toFixed(2); if(gap<=0.009)return;
     if(held){add('watch','Pending under partner price',s.customer,fmt0(s.total)+' for '+units(s.qty)+', '+fmt0(gap)+' under their '+fmt0(fl)+' partner price',
       'nothing has moved, so this is the cheapest moment to reprice it; their partner price is their schedule at this size, never under COGS');return;}
+    if(friend){add('watch','Pending under friend price',s.customer,fmt0(s.total)+' for '+units(s.qty)+', '+fmt0(gap)+' under their '+fmt0(fl)+' friend price',
+      'nothing has moved, so this is the cheapest moment to reprice it; their friend price is '+(driftBook(PROD)?'the day’s Median Price':'the board’s price')+' at this size');return;}
     add('watch','Pending under floor',s.customer,
       fmt0(s.total)+' for '+units(s.qty)+', '+fmt0(gap)+' under the '+fmt0(fl)+' floor',
       'nothing has moved, so this is the cheapest moment to reprice it; measured on replacement cost, not on the lot, because no lot has been drawn');});
@@ -20937,8 +20970,11 @@ const REWARD={
        own price, paid in full, from since, everyone at nought; a late payment or a write-off pauses it (the engine's loyaltyWalk) */
     loyal:{every:20, since:'2026-10-21'},
     /* 04 DEC 2026, HIS DECISION: FROM since, A PARTNER'S ROW COUNTS TOWARD HIS REWARD ONLY OVER THE DAY'S MEDIAN stamped on it at its size (the engine's
-       partnerGate and overMedian); before it every row stands. The session that bumps sets the day, Kuala Lumpur's, of the version */
-    partner:{since:'2026-12-04'}}}
+       partnerGate and overMedian); before it every row stands. The session that bumps sets the day, Kuala Lumpur's, of the version.
+       05 DEC 2026, HIS DECISION: FROM friend, A PARTNER'S ORDER FOR A FRIEND (his -R account) IS HELD TO THE MIDDLE PRICE AT ITS SIZE (the Median
+       Price on salt, the board's own price on a stated board: the drafter's heldFor, the desk's friendQuote) AND COUNTS AT OR OVER THE DAY'S MEDIAN
+       (the engine's friendDay, friendRow); his own and R3 orders stay strictly over. Set by the bumping session, Kuala Lumpur's day of the version */
+    partner:{since:'2026-12-04',friend:'2026-12-05'}}}
 };
 /* ============ THE REWARD, v616 FOR ASSOCIATES AND v618 FOR CUSTOMERS ============
      what counts   every priced order on the party's own code and -R account, R1 and R2 together because
@@ -20982,7 +21018,10 @@ function rewardSchemeWords(prod){
    the engine's partnerGate): from then a partner's own, resale and R3 orders count only over the day's Median; null with no day */
 function partnerRuleWords(){
   const P=REWARD.stated.salt&&REWARD.stated.salt.partner,d=P&&typeof P.since==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(P.since)?P.since:null;
-  return d?'from '+(+d.slice(8))+' '+MAP_MON[+d.slice(5,7)-1]+' '+d.slice(0,4)+', a partner’s own, resale and R3 orders count only over the day’s Median':null;
+  const day=x=>(+x.slice(8))+' '+MAP_MON[+x.slice(5,7)-1]+' '+x.slice(0,4),f=POSITION_ENGINE.friendDay({REWARD});
+  /* 05 Dec 2026, his decision: from the friend day an order for a friend counts at the Median too */
+  if(d&&f)return 'from '+day(d)+', a partner’s own and R3 orders count only over the day’s Median, and from '+day(f)+' an order for a friend at or over it';
+  return d?'from '+day(d)+', a partner’s own, resale and R3 orders count only over the day’s Median':null;
 }
 /* 21 OCT 2026: WHAT COUNTS FOR A CUSTOMER, in his words; null before the loyalty unit's switch */
 function loyalRuleTxt(){const s=REWARD.stated.salt&&REWARD.stated.salt.loyal;return s?'a unit at cost per '+s.every+' units at their price, paused by a late payment or a write-off':null;}
@@ -21124,7 +21163,7 @@ function networkStats(){
       dsResell:resellN,total:direct+indirect,share,starN,
       earned,toNext,unit,marginMine:bm.mine.margin,nMine:bm.mine.n,marginIntro:bm.intro.margin,nIntro:bm.intro.n,r3x,marginTotal:pooled,
       walk:walk&&!walk.error?{openRM:walk.open.rm,on:walk.open.on,rows:walk.rows,counted:walk.counted,r3:walk.r3?walk.r3.rows:0,
-        ...(Array.isArray(walk.gated)?{gated:walk.gated.length,unstamped:(walk.unstamped||[]).length}:{})}:null};   /* 04 Dec 2026: a partner's orders the gate left out, counts */   /* r3: first-week orders of their referees counted (plan version 6), a count */
+        ...(Array.isArray(walk.gated)?{gated:walk.gated.length-(walk.gatedFriend||[]).length,gatedFriend:(walk.gatedFriend||[]).length,unstamped:(walk.unstamped||[]).length}:{})}:null};   /* 04 Dec 2026: a partner's orders the gate left out, counts */   /* r3: first-week orders of their referees counted (plan version 6), a count */
   });
   /* 04 Dec 2026, his decision: R0 first, then the partners, then the rest, each by total made-you; a partner carries the title and no rank, so
      the #n ranks run over the associates alone */
@@ -21722,6 +21761,7 @@ function resellerCard(r){
     <tr><td class="l salt-table__label">Carried at the switch <span style="color:var(--dim)">${esc(r.walk.on)}</span></td><td></td><td>${fmt0(r.walk.openRM)}</td></tr>
     <tr><td class="l salt-table__label">Own buying and resale, paid in full since <span style="color:var(--dim)">R1 + R2</span></td><td>${r.walk.rows}</td><td>${fmt0(r.walk.counted)}</td></tr>
     ${r.walk.gated!=null?`<tr><td class="l salt-table__label">Left out, at or under the day’s Median</td><td>${r.walk.gated}</td><td></td></tr>`:''}
+    ${r.walk.gatedFriend?`<tr><td class="l salt-table__label">Left out, a friend’s order under the day’s Median</td><td>${r.walk.gatedFriend}</td><td></td></tr>`:''}
     ${r.walk.unstamped?`<tr><td class="l salt-table__label">Left out, no Median on the row</td><td>${r.walk.unstamped}</td><td></td></tr>`:''}
     <tr class="tot"><td class="l salt-table__label">Toward the next, ${rewardRuleTxt(PROD,'associate')}</td><td>${r.walk.rows}</td><td>${fmt0(r.marginTotal)}</td></tr>
   </tbody></table>
@@ -22513,6 +22553,8 @@ function pbOwnRate(code,prod){const rows=pbOrders(code,prod).map(s=>(s.total)/s.
    lowers it (the cap is retired, engine's cardPrice), so their own rate is not read here. A typed board is quoted to everybody. */
 function isPartner(code){return SNAPSHOT_ENGINE.isPartner(snapCtx(),code);}
 function cardQuote(code,q){return SNAPSHOT_ENGINE.cardQuote(snapCtx(),PROD,code,q);}
+/* 05 Dec 2026, his decision: a partner's order for a friend at a size, the middle price (the snapshot engine's friendQuote) */
+function friendQuote(q){return SNAPSHOT_ENGINE.friendQuote(snapCtx(),PROD,q);}
 /* each size is the customer's card price for it, the Median Price lifted by their % or the typed board */
 function pbPrices(code){
   return shownSizes(PROD).slice().sort((a,b)=>a-b).map(q=>({q,price:cardQuote(code,q)})).filter(x=>x.price!=null);}
