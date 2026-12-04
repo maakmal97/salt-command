@@ -52,5 +52,11 @@
   "file": "stmt/page.js",
   "find": "const PAGE_CSS = ``;",
   "replace": "const PAGE_CSS = `@media (min-width:720px){dialog.amb-sheet{max-width:560px}}`;"
+ },
+ {
+  "name": "the pay sheet restates the card's radius as its own 32px (04 Dec 2026, jsdom 31)",
+  "file": "stmt/page.js",
+  "find": "const PAGE_CSS = ``;",
+  "replace": "const PAGE_CSS = `@media (min-width: 720px){#paySheet{border-radius:32px}}`;"
  }
 ]

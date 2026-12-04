@@ -8184,8 +8184,11 @@ await (async () => {
     const refG = wG.getComputedStyle(ref);
     for (const p of SAME) if (cs[p] !== refG[p] && !(c === "obsbtn" && p === "letterSpacing")) bad.push(`${c}.${p} ${cs[p]} vs ${refG[p]}`);
     const ink = moved(g, [["--salt-ghost-tone", "rgb(10, 11, 12)"]], (s) => s.color), tap = moved(g, [["--salt-tap", "51px"]], (s) => s.minHeight + " x " + s.minWidth);
+    /* the radius too: compared resolved, a desk rule restating the pill's own 100px read the same as the recipe's token */
+    const rad = moved(g, [["--salt-radius-pill", "13px"]], (s) => s.borderRadius);
     if (ink !== "rgb(10, 11, 12)") bad.push(`${c} ink ${ink} under another tone`);
     if (tap !== "51px x 51px") bad.push(`${c} tap ${tap} under a 51px token`);
+    if (rad !== "13px") bad.push(`${c} radius ${rad} under a 13px token`);
   }
   ok(bad.length === 0, `every desk ghost draws the recipe's ink, tap, radius, case and weight (differs: ${bad.join(" | ") || "none"})`);
   const tone = (c) => moved(make(c + " salt-ghost"), [["--salt-brass", "rgb(1, 2, 3)"], ["--salt-mist", "rgb(4, 5, 6)"]], (s) => s.getPropertyValue("--salt-ghost-tone").trim());
@@ -42111,7 +42114,8 @@ section("24 Sep 2026: a chosen pill on the Counter is a brass hairline, not a fi
 await (async () => {
   /* L50 of the Counter study: the month strip's own comment says "the chosen one is brass: no filled badge", and
      decision 5 keeps the fill for the one button that books; the chosen month and the chosen mode were filled brass.
-     Read off the real strips a signed-in page draws. jsdom does not resolve var(), so the token names are compared. */
+     Read off the real strips a signed-in page draws. Since jsdom 31 (04 Dec 2026) a fill reads its var() resolved, as in Chromium, so a
+     fill is brass when it moves with the brass tokens, each set on the chosen control to a colour nothing else uses. */
   const { landingPage: lpQ } = await import("../stmt/page.js");
   const CQ = await import("../tools/stmt-crypto.mjs");
   const { webcrypto: wcQ } = await import("node:crypto");
@@ -42141,12 +42145,16 @@ await (async () => {
     /* S4 4.3: the way is chosen in the order sheet, by the system's pressed ghost */
     /* S7 7.3: the month filter was the system's tab strip; since 28 Oct 2026 it is a select in a settings row, the chosen month its selected option */
     const chosen = [d.querySelector("#mfil select"), [...d.querySelectorAll('#osheet button[aria-pressed="true"]')].find((b) => /collect|Deliver/.test(b.textContent))];
-    const look = chosen.map((b) => { const c = b && w.getComputedStyle(b);
-      return c ? { fill: [c.background, c.backgroundColor, c.backgroundImage].join(" "), ink: c.color } : null; });
+    const BRASS = [["--salt-brass", "rgb(1, 2, 3)"], ["--salt-brass-soft", "rgb(4, 5, 6)"]];
+    const look = chosen.map((b) => { if (!b) return null;
+      for (const [n, v] of BRASS) b.style.setProperty(n, v);
+      const c = w.getComputedStyle(b), fill = [c.background, c.backgroundColor, c.backgroundImage].join(" "), ink = c.color;
+      for (const [n] of BRASS) b.style.removeProperty(n);
+      return { fill, ink, brass: BRASS.some(([, v]) => fill.includes(v)) }; });
     ok(chosen.every(Boolean) && chosen[0].selectedOptions[0].textContent === "All" && chosen[1].textContent === "I will collect",
       "the fixture draws a chosen month (All) and a chosen way (I will collect) to measure");
-    ok(look.every((x) => x && !/brass/.test(x.fill)), "neither chosen control is filled brass: " + JSON.stringify(look.map((x) => x && x.fill)));
-    /* the hairline itself is the rig's to see: jsdom reads a border drawn in a token as transparent */
+    ok(look.every((x) => x && !x.brass), "neither chosen control is filled brass: " + JSON.stringify(look.map((x) => x && x.fill)));
+    /* the hairline itself is the rig's to see: jsdom resolves a border's colour but draws nothing, so whether the line shows is read in Chromium */
     /* 16 Nov 2026, the move to Ambient (the red fix): the month is Ambient's input in its field, the way its segment option, pressed */
     ok(look[0] && chosen[0].classList.contains("amb-input") && chosen[0].closest(".amb-field")
       && chosen[1].classList.contains("amb-segment__opt") && chosen[1].getAttribute("aria-pressed") === "true",

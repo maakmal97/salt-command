@@ -61,21 +61,28 @@ export async function run({ ok }) {
     : "@media " + q.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g, (f, k, v) => ((k === "min" ? px >= +v : px <= +v) ? "(min-width: 0px)" : "(max-width: 0px)")) + "{"));
   const PLACE = ["position", "top", "right", "bottom", "left", "width", "max-width", "max-height", "transform", "border-radius"];
   const placed = (win, el) => { const c = win.getComputedStyle(el); return PLACE.map((p) => p + ":" + c.getPropertyValue(p)).join(" "); };
+  /* 04 Dec 2026 (jsdom 31, as Chromium): a placement reads its var() resolved, so two sheets read alike even when one restates the system's
+     length as its own; each is read again with every token of the page set on it to a length nothing else uses, and a sheet the system's rule
+     places moves with them */
+  const TOKENS = [...new Set([...html.matchAll(/(--amb-[\w-]+)\s*:/g)].map((m) => m[1]))];
+  const placedMoved = (win, el) => { TOKENS.forEach((n, i) => el.style.setProperty(n, (901 + i) + "px")); const v = placed(win, el); TOKENS.forEach((n) => el.style.removeProperty(n)); return v; };
 
   /* THE TWO PAGES PLACE A SHEET ALIKE: a sheet of the customer's and a sheet of his read the same placement at a phone, a portrait tablet, a landscape tablet and a laptop */
   {
     const WIDTHS = [375, 768, 861, 1000, 1280], owner = landingPage("", "tablet-nonce", { master: "fixture-master", accounts: [] });
     const rows = WIDTHS.map((px) => {
       const a = new JSDOM(atWidth(html, px)), b = new JSDOM(atWidth(owner, px));
-      const r = { px, customer: placed(a.window, a.window.document.getElementById("paySheet")), his: placed(b.window, b.window.document.getElementById("vaultSheet")) };   /* 15 Nov 2026: his look Sheet is gone; the unlock Sheet is his */
+      const cs = a.window.document.getElementById("paySheet"), hs = b.window.document.getElementById("vaultSheet");   /* 15 Nov 2026: his look Sheet is gone; the unlock Sheet is his */
+      const r = { px, customer: placed(a.window, cs), his: placed(b.window, hs), customerMoved: placedMoved(a.window, cs), hisMoved: placedMoved(b.window, hs) };
       a.window.close(); b.window.close();
       return r;
     });
     /* 16 Nov 2026, the move to Ambient (place D): both pages' Sheets are the system's dialog, so they are placed alike by its own rule: from the foot of a phone, a card in the middle from 720px */
     const at768 = rows.find((r) => r.px === 768).customer;
+    const apart = rows.filter((r) => r.customer !== r.his || r.customerMoved !== r.hisMoved);
     /* 16 Nov 2026, Ambient 0.7.7: from 720px a Sheet is Ambient's card in the middle of the window, 480px wide (his 560px of 11 Oct 2026 becomes Ambient's 480) */
-    ok(rows.every((r) => r.customer === r.his) && /position:fixed/.test(at768) && /max-width:480px/.test(at768) && !/\.salt-sheet:not/.test(html),
-      "a sheet of the customer's and one of his are placed alike at 375, 768, 861, 1000 and 1280px, by the system's own dialog rule and no rule of the page's (the card from 720px is Ambient's, which jsdom does not read): " + JSON.stringify(rows.filter((r) => r.customer !== r.his)));
+    ok(apart.length === 0 && rows.every((r) => r.customerMoved !== r.customer) && /position:fixed/.test(at768) && /max-width:480px/.test(at768) && !/\.salt-sheet:not/.test(html),
+      "a sheet of the customer's and one of his are placed alike at 375, 768, 861, 1000 and 1280px, with the system's tokens as they are and moved, by the system's own dialog rule and no rule of the page's: " + JSON.stringify(apart));
   }
 
   /* THE ORDER SHEET'S TILES ARE TWO UP, and at 768px a dialog holds them: in a sheet as wide as the screen each was 364px, in a dialog of 560px each is 280px at most */
