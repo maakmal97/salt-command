@@ -236,6 +236,19 @@
   card wherever that is under the Floor. `boundaryScan` raises no
   Margin floor row for a partner's own row at or over its own cost, and lists his own Pending order under his price as "Pending under partner price". The words everywhere are "their partner
   price": a partner "pays their partner price". `test/partner-held.mjs`, and the words' guard in `test/partner.mjs`.
+- **A partner's order for a friend is at the Median Price** (his decision of 05 Dec 2026; this supersedes D6 above from its day). From the day in
+  `REWARD.stated.salt.partner.friend` (the master's `REWARD`, beside `partner.since`; the version's Kuala Lumpur day; the engine's `friendDay`), his -R
+  account is held to the middle price at the row's size: the day's Median Price on salt, a stated board's own price at nought on oil, candy, rice and gas
+  (the pricing engine's `friendAt`, quoteAt at nought on the snapshot; the snapshot engine's `friendQuote` on the Desk), never under the Floor. `heldFor(book,
+  product, qty, code, day)` marks it `held: "friend"` with `trueFloor` the Floor, read on the row's own date (Accept on the row's day, restateTap and
+  ledger-amend on the row's date as it will stand, the drafter's flag 3 on the row's); before the day, with no day named, or where the price cannot be read
+  it keeps the Floor, and so does a stranger's -R. `priceFor` (`src/drafter.js`) is the one quote where no figure is typed: the friend price on his -R, else
+  the owner's card; Accept's card, a resize's refill and the Counter's amendment read it, so a friend's order is never refilled at his partner price. The
+  words are "their friend price" (`engine/oneoff.mjs` `heldWords`): asked once under it, standing marked with his reason; `underFloor` only under the Floor
+  itself. Salt Admin's sale reading takes `stream` ("R2" reads the -R account). A partner's sealed list carries the friend figures as each book's `friend`
+  block (`tools/pricelist.mjs`, in the digest only where present), and the Counter's sheet quotes and places them when he chooses a friend, with no new
+  word. An order placed from his own list for a friend is asked once at Accept. `boundaryScan` names his -R Pending order from the day under the friend
+  price as "Pending under friend price"; the Margin floor block keeps the Floor. `test/partner-friend.mjs`, `test/partner-friend-list.mjs`.
 - **Every salt sale carries the day's Median** (his decision of 04 Dec 2026). `src/drafter.js` `listStamp` stamps `medRM` and `medQty` beside `listRM` and `listQty`: the Median Price at the row's size
   on the day it is drafted, the engine's `medianAt(pricing, product, qty)` off the snapshot's policy (the day's move and any price test in it); a purchase and any other product carry none. The fold
   (`engine/apply.mjs`) re-stamps a restated size, by a Correction or a Modification, on its own day; the same size, a restated total alone and a restated party keep the stamp. A Correction that moves
@@ -344,6 +357,12 @@
   `partner.since` to the Worker. Known limit: no date records when a party became a partner, so the gate reads today's list, with two effects (Fable's whole-diff
   review): an associate made a partner after the day loses from the walk his rows from the day on at or under their Median, so a unit already raised
   on them turns STALE at his next salt fold; and a customer made a partner opens on the old, ungated count (`rewardOpening`). `test/partner-reward.mjs`.
+  **From `partner.friend` (05 Dec 2026, his decision) his order for a friend counts AT OR OVER the Median**: the engine's `friendRow(gate, row)` (his own -R,
+  the bucket's owner the partner himself, dated on or after the friend day) passes `overMedian` at `total >= medRM - 0.005`; his own and his referees' rows
+  stay strictly over. The walk returns `gatedFriend` (a friend's row left out under the Median) beside `gated`; `rewardReading` reads the account the order
+  books to (`opts.party`, which Accept passes as `partyOnBook`) and marks `order.friend`; the fold's STALE line says "under the day's Median, which counts
+  nothing for a partner's order for a friend"; the Desk's card shows "Left out, a friend's order under the day's Median" on its own row, and the scheme's
+  words name the friend day.
 - **The title "Partner"** (his decision of 04 Dec 2026): on the Desk and Salt Admin only, never the Counter (a customer never sees a level, D11). The Desk's network (`networkStats`, the associate
   table, the tree) lists the Co-Founder, then the partners, then the numbered associates; a partner carries the badge "Partner" and no rank number (`rNum` only for the rest), and the tree labels him
   PARTNER between the two; under about 600px the tree breaks its row after each standing (`.nbreak`), so the co-founder stands alone, the partners together and the

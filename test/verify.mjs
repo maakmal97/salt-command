@@ -49195,6 +49195,26 @@ await (async () => {
   /* its mutations: ./partner-title.mutations.json */
   await (await import("./partner-title.mjs")).run({ ok });
 })();
+section("05 Dec 2026: a partner's order for a friend is at the Median Price, and counts at it");
+await (async () => {
+  /* its mutations: ./partner-friend.mutations.json */
+  await (await import("./partner-friend.mjs")).run({ ok, skip: skipOff });
+})();
+section("05 Dec 2026: a partner's price list carries the friend's middle price, stamped");
+await (async () => {
+  /* its mutations: ./partner-friend-list.mutations.json */
+  await (await import("./partner-friend-list.mjs")).run({ ok });
+})();
+section("05 Dec 2026: a partner's order for a friend is quoted and placed at the friend's figure on Salt Counter");
+await (async () => {
+  /* its mutations: ./counter-friend-price.mutations.json */
+  await (await import("./counter-friend-price.mjs")).run({ ok, pageWork });
+})();
+section("05 Dec 2026: Salt Admin and the Counter's maker read a partner's order for a friend, in the friend price's words");
+await (async () => {
+  /* its mutations: ./admin-friend-words.mutations.json */
+  await (await import("./admin-friend-words.mjs")).run({ ok, pageWork });
+})();
 section("10 Nov 2026: salt's Floor carries the non-revenue salt, measured live, and the Set Price and the Ceiling stay on COGS");
 await (async () => {
   await (await import("./floor-nrs.mjs")).run({ ok });

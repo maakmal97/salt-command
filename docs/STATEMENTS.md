@@ -2774,6 +2774,10 @@ His yes to Asks A to J (relayed by the moderator, 25 Oct 2026), canvas Salt Admi
   it, wears the chip "Under the Median, not counted" (`order.under`). The Counter Worker's one-tap agree (`stmt/maker.js` `asPlaced`, `sheetFollow`) waits for him when the preview's `held.under` is
   true or the preview carries no `held`, never reading a flag's words.
   **The Counter carries nothing of it**: a customer never sees a level (D11), a partner's price reaches him only as a figure on the sealed list, and the reward stays "cross" or "given" with no figure.
+  **A partner's order for a friend** (his decision of 05 Dec 2026): his sealed list carries, on each product, `friend: {sizes, grid}`, the middle price
+  (`tools/pricelist.mjs`; the digest appends it as a fourth element only where present, so no other list's stamp moves), and the order sheet quotes and
+  places those figures when he chooses a friend, his own otherwise, with no new word. Salt Admin reads "their friend price" in the refusals, the Floor tile
+  and the ask, its Record reading sends `stream: 'R2'` on an R2 sale, and the Median chip's hint says a friend's order counts at or over the Median.
 - **This customer and the associate reward on the account** (Ask B), read by the account's roster code: `GET /all/maker/customer-of/<code>` and
   `/all/maker/reward-of/<code>` (the Counter relays to the Desk's `/_internal/maker/customer-of|reward-of/<code>`, behind Access and the bridge key, GET
   only; `makerCustomerReadingOf`, `makerRewardReadingOf`). A code is one dash, so a bucket (-R) and a username are refused. Nothing prices from either.
