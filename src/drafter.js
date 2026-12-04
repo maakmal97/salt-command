@@ -1542,8 +1542,8 @@ export function draftRow(entry, book) {
      product to figure (18 Oct 2026: a % on the Set Price; 21 Oct 2026: -0.3 to +0.3), a null clearing a product's figure. Codes, products and
      numbers only; the book's rule says which products take one. */
   /* 09 Oct 2026, his decision: A PARTNER IS AN ASSOCIATE ON HIS OWN PRICE (cost then; since 04 Dec 2026 their partner price, their own schedule, never under COGS). The row is a roster row for someone already on the roster: the fold
-     appoints them on the R2 stream with their -R account if they are no associate yet, and files them in `partners`, which the
-     engine quotes at the floor. No name travels; the code is the whole of it. */
+     appoints them on the R2 stream with their -R account if they are no associate yet, and files them in `partners`, whom the
+     engine quotes their own schedule, never under COGS. No name travels; the code is the whole of it. */
   if (pay.mode === "partner") {
     const code = String(pay.code || "").trim().toUpperCase();
     const roster = (book.state && book.state.roster) || [];

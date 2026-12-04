@@ -151,5 +151,23 @@
   "file": "stmt/owner.js",
   "find": "pl.add(aLine('Pays their partner price'));",
   "replace": "pl.add(aLine('Pays the Floor'));"
+ },
+ {
+  "name": "the drafter's comment says the engine quotes a partner at the floor again",
+  "file": "src/drafter.js",
+  "find": "whom the\n     engine quotes their own schedule, never under COGS. No name travels",
+  "replace": "which the\n     engine quotes at the floor. No name travels"
+ },
+ {
+  "name": "the words guard reads line by line again",
+  "file": "test/partner.mjs",
+  "find": "    t = t.replace(/\\n[ \\t]*\\*(?!\\/)[ \\t]?/g, \"\\n\").replace(/\\s+/g, \" \");",
+  "replace": "    t = t;"
+ },
+ {
+  "name": "the words guard reads the master's BOOK block",
+  "file": "test/partner.mjs",
+  "find": "if (a >= 0 && b > a) t = t.slice(0, a) + t.slice(b);",
+  "replace": "if (false) t = t.slice(0, a) + t.slice(b);"
  }
 ]
