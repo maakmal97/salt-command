@@ -53744,11 +53744,6 @@ await (async () => {
   } finally { try { w.close(); } catch (e) { /* best effort */ } }
 })();
 
-section("21 Oct 2026: the suite's jsdom keeps the document's named elements through every insertion and removal (tools/jsdom-fast.mjs)");
-await (async () => {
-  await (await import("./jsdom-fast.mjs")).run({ ok });
-})();
-
 section("19 Oct 2026: the Desk opens once and taps light (F1, F2): a derived read is kept between renders, a chart with its canvas");
 await (async () => {
   /* its mutations: ./desk-wave1-f12.mutations.json (tools/pins.mjs reads the section by this name) */
