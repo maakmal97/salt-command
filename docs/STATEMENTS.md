@@ -2767,6 +2767,10 @@ His yes to Asks A to J (relayed by the moderator, 25 Oct 2026), canvas Salt Admi
 - **Their % and Make partner moved from Record > Pricing onto the account** (Ask A): a book a tab, the suggestion and why, a stepper in whole steps of 5
   from -30% to +30% (Ask G), their prices off `/all/maker/drift-preview`, Send at that % only once it differs, Use the suggestion, Set back to 0; Make
   partner asks once. Both send the same tier-set and partner inputs, for Approve. Record > Pricing keeps Printed sizes.
+- **A partner on Salt Admin and the Counter** (his decision of 04 Dec 2026, `docs/DESK.md` "A partner pays his own schedule, never under COGS"): `partner` joins `ASSOC_FIELDS` and the account row in
+  `tools/book.mjs`, and `stmt/owner.js` marks "Partner" first in the sub-line of an associate's row and card; its words read "their partner price" where a figure is under it (the two refusal regexes take
+  both words, the Floor's and the partner's), and an order a partner's reward does not count, its total not over the Median stamped on it, wears the chip "Under the Median, not counted" (`order.under`).
+  **The Counter carries nothing of it**: a customer never sees a level (D11), a partner's price reaches him only as a figure on the sealed list, and the reward stays "cross" or "given" with no figure.
 - **This customer and the associate reward on the account** (Ask B), read by the account's roster code: `GET /all/maker/customer-of/<code>` and
   `/all/maker/reward-of/<code>` (the Counter relays to the Desk's `/_internal/maker/customer-of|reward-of/<code>`, behind Access and the bridge key, GET
   only; `makerCustomerReadingOf`, `makerRewardReadingOf`). A code is one dash, so a bucket (-R) and a username are refused. Nothing prices from either.
@@ -2880,7 +2884,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `acct.message` | Accounts row for money owed (key: the username) | Opens their thread under Messages. |
 | `acct.open` | Accounts, the row's text or the table's code, one each (key: a: and the username) | Opens that account's card. |
 | `acct.open-card` | Accounts row with nothing to do but look (key: the username) | Opens that account's card, as a tap on the row does. |
-| `acct.partner` | Account card, Partner (key: the code) | Makes them a partner on a second tap within four seconds: a name-free partner entry for review; a partner pays the Floor. |
+| `acct.partner` | Account card, Partner (key: the code) | Makes them a partner on a second tap within four seconds: a name-free partner entry for review; a partner pays his own schedule, never under COGS (since 04 Dec 2026, his decision). |
 | `acct.pct.book` | Account card, Their % (key: the book) | Shows that book's %. |
 | `acct.pct.clear` | Account card, Their % (key: the code) | Sends their % back to 0, the Median Price, for review. |
 | `acct.pct.send` | Account card, Their % (key: the code) | Sends their % at the slider's figure for review; off while it is what is set. |
