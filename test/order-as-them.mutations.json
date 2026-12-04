@@ -20,7 +20,7 @@
  {"name": "a delivery is agreed at no charge", "file": "stmt/maker.js", "find": "  if (o.mode === \"deliver\") return { accepted: false, why: \"Set its delivery charge under Orders to agree it.\" };\n", "replace": ""},
  {"name": "a row that differs reads as agreed", "file": "stmt/maker.js", "find": "    if (ac.approved) return pv.prepay ? { accepted: true, prepay: true } : { accepted: true };", "replace": "    if (ac.ok) return pv.prepay ? { accepted: true, prepay: true } : { accepted: true };"},
  {"name": "a refused Accept refuses the Place", "file": "stmt/maker.js", "find": "    return { accepted: false, why: oneSentence(error && error.message || error) };\n  }\n}", "replace": "    throw error;\n  }\n}"},
- {"name": "a row under the Floor is agreed blind", "file": "stmt/maker.js", "find": "    if ((pv.flags || []).some((f) => /under the Floor/.test(String(f)))) return", "replace": "    if (false) return"},
+ {"name": "a row under the Floor is agreed blind", "file": "stmt/maker.js", "find": "    if (heldUnder(pv)) return", "replace": "    if (false) return"},
  {"name": "paid in advance is not said", "file": "stmt/maker.js", "find": "    if (ac.approved) return pv.prepay ? { accepted: true, prepay: true } : { accepted: true };", "replace": "    if (ac.approved) return { accepted: true };"},
  {"name": "a lost answer is not settled by the order", "file": "stmt/maker.js", "find": "    try { const now = reread ? await reread() : null;", "replace": "    try { const now = null;"},
  {"name": "a replay of an agreed order says nothing", "file": "stmt/maker.js", "find": ": result.order.status !== \"placed\" ? { accepted: true } : null)", "replace": ": null)"},
@@ -36,5 +36,8 @@
  {"name": "a replay of a done sale says only agreed", "file": "stmt/maker.js", "find": "result.order.status === \"done\" ? { accepted: true, handed: true, paid: true } : ", "replace": ""},
  {"name": "a replay does not finish the handover", "file": "stmt/maker.js", "find": "      if (handNow && agreed && agreed.accepted && !agreed.handed)", "replace": "      if (handNow && agreed && agreed.accepted && !agreed.handed && !result.again)"},
  {"name": "the cash that landed is not said", "file": "stmt/maker.js", "find": "    paid = true;\n", "replace": ""},
- {"name": "a done handover is tapped again", "file": "stmt/maker.js", "find": "    if (+ord.qty - (+ord.moved || 0) > 0.0004) await deskCall(env, \"/_internal/maker/orders/\" + o.id + \"/handed\"", "replace": "    if (true) await deskCall(env, \"/_internal/maker/orders/\" + o.id + \"/handed\""}
+ {"name": "a done handover is tapped again", "file": "stmt/maker.js", "find": "    if (+ord.qty - (+ord.moved || 0) > 0.0004) await deskCall(env, \"/_internal/maker/orders/\" + o.id + \"/handed\"", "replace": "    if (true) await deskCall(env, \"/_internal/maker/orders/\" + o.id + \"/handed\""},
+ {"name": "a preview with no held figure is agreed blind", "file": "stmt/maker.js", "find": "const heldUnder = (pv) => !(pv && pv.held && typeof pv.held === \"object\" && pv.held.under === false);", "replace": "const heldUnder = (pv) => !!(pv && pv.held && pv.held.under === true);"},
+ {"name": "the gate reads the Floor's words again", "file": "stmt/maker.js", "find": "    if (heldUnder(pv)) return", "replace": "    if ((pv.flags || []).some((f) => /under the Floor/.test(String(f)))) return"},
+ {"name": "a partner's order is said under today's Floor", "file": "stmt/maker.js", "find": "const heldSays = (pv) => (pv && pv.held && pv.held.mark === \"partner\" ? \"their partner price\" : \"today's Floor\");", "replace": "const heldSays = (pv) => \"today's Floor\";"}
 ]

@@ -2618,7 +2618,11 @@ export const OWNER_JS = `
       note('the quote is '+(quote==null?'not read':rm(quote))+(result.cardNote?' · '+noBook(result.cardNote):''))));
     if(margin==null) tiles.appendChild(kpiTile('mist','Your margin','-',note('no cost on this book')));
     else tiles.appendChild(kpiTile(margin.rm>0.004?'verdigris':'ember','Your margin',rm(margin.rm),note((result.cost&&typeof result.cost.total==='number'?'on '+rm(result.cost.total)+' cost · ':'')+margin.pct+'%')));
+    /* 04 Dec 2026 (Fable's review): a partner's own order is held to their partner price, not the Floor (the preview's held), so the tile reads that */
+    var held=result.held&&result.held.mark==='partner'&&typeof result.held.rm==='number'?result.held.rm:null;
     if(floor==null) tiles.appendChild(kpiTile('mist','Floor','-',note('no floor for this size')));
+    else if(held!=null) tiles.appendChild(kpiTile(quote!=null&&quote>=held-0.004?'verdigris':'ember','Floor',rm(floor),
+      note(quote!=null&&quote>=held-0.004?'the quote meets their partner price of '+rm(held):'the quote is under their partner price of '+rm(held))));
     else tiles.appendChild(kpiTile(quote!=null&&quote>=floor-0.004?'verdigris':'ember','Floor',rm(floor),
       note(quote!=null&&quote>=floor-0.004?'the quote clears it':'the quote is under it')));
     if(usual==null) tiles.appendChild(kpiTile('mist','Their usual','-',note('no priced order yet')));

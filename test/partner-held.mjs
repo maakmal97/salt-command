@@ -1,19 +1,24 @@
 /* test/partner-held.mjs: his decision of 04 Dec 2026, A PARTNER'S PRICE IS HELD TO THEIR OWN, NOT THE FLOOR. A partner pays his schedule, never
-   under COGS (test/partner.mjs), and at a size where that sits under the Floor a figure on his own account is held to it: the drafter's heldFor
-   is the Floor lowered to his card there, marked `held: "partner"`, and every road that held him to the Floor reads it. His -R account keeps the
-   Floor (a resale is to an end buyer), and so does everyone else.
-   1. heldFor: his own account at 12.5 units is held to RM 750 under a Floor of RM 900; his -R account, a stranger and a customer whose card sits
-      under the Floor (-100%) are held to the Floor; at 1 unit his card is over the Floor, which then holds.
+   under COGS (test/partner.mjs), and a figure on his own account is held to it at every size, over the Floor as well as under it (Fable's review):
+   the drafter's heldFor is his card, marked `held: "partner"` with the Floor beside it (`trueFloor`), and every road that held him to the Floor
+   reads it. His -R account keeps the Floor (a resale is to an end buyer), and so does everyone else.
+   1. heldFor: his own account is held to RM 750 at 12.5 under a Floor of RM 900, RM 80 at 1 unit over a Floor of RM 75, and his schedule off the
+      board; his -R account, a stranger and a customer whose card sits under the Floor (-100%) keep the Floor; so does a partner the snapshot does
+      not name yet, one whose card cannot be read, and one the book no longer names.
    2. The drafter's flags: RM 750 for 12.5 on COGS of RM 60 a unit draws no flag 3 or 4 for him; RM 745 is under their partner price by RM 5 in
-      his words; RM 750 is RM 150 under the Floor for a stranger and for his -R account.
-   3. The refusals' words: under his held figure the ask and floorRefusal name their partner price, and the One-off flag does too.
+      his words, and so is RM 77 for 1 unit over the Floor; RM 750 is RM 150 under the Floor for a stranger and for his -R account.
+   3. The refusals: under his held figure the ask and floorRefusal name their partner price, the ask saying a loss only under what the order
+      costs, and the One-off flag names it too; their `floor` is the Floor itself and his figure is `held`.
    4. Salt Admin's sale reading and ledger-amend's refusal: his own row at RM 750 reads and corrects clean, RM 745 is under their partner price,
-      a stranger's and his -R row's RM 750 stay under the Floor.
+      a stranger's and his -R row's RM 750 stay under the Floor; a Correction moving his row's account alone is checked as it will stand.
    5. The Desk's boundaryScan: his own open sale under the Floor and over its own cost is no Margin floor row, under its own cost it is a breach,
-      and his -R resale and a stranger's sale under the Floor are named.
+      and his -R resale and a stranger's sale under the Floor are named; his own Pending order is measured against his price, in his words.
    6. Through both Workers (the real migrated schema, node:sqlite): Accept of his order at RM 750 for 12.5 is not asked, drafts no mark and no
-      flag, and his yes approves it; RM 745 is asked by RM 5 in his words; a stranger at RM 750 is asked by RM 150; an agreed order amended to
-      RM 750 (restateTap) is filed unasked and RM 745 is asked; the Counter's own amendment to 12.5 units at his card is relayed to the site.
+      flag, his yes approves it, and the preview says what the goods are held to; his order listed under his price says it is under; RM 745 is
+      asked by RM 5 in his words; a stranger at RM 750 and his order for a friend are asked by RM 150; an agreed order amended to RM 750
+      (restateTap) is filed unasked and RM 745 is asked, while a row of his on his -R account and a friend's order with no row are held to the
+      Floor; the Counter's own amendment to 12.5 units at his card is relayed to the site, one for a friend is refused; an offer he made at his
+      price and taken once a costlier lot moved it is refused in his words, or in the Floor's where the -100% post holds it.
    Every code, username and order id is invented. Mutations: test/partner-held.mutations.json. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -38,7 +43,8 @@ export async function run({ ok, skip }) {
   const RULE = Object.assign({}, R0, { band: Object.assign({}, R0.band, { ceiling: Object.assign({}, R0.band.ceiling, { supplier: { units: 12.5, total: 800 } }) }) });
   const P = { LADDER: { ...RULES.LADDER }, floorTo: RULES.RULES.floorTo, minPerUnit: 0, timePerOrder: 0, lotFloor: {}, tierRule: RULE, boardSizes: R0.rungs };
   const cost = costIn(60, 0.2), K = E.costStack(cost), sizes = [1, 2, 6.25, 12.5];
-  const PA = "CP1-ZED", PB = "CP2-ZED", PC = "CP3-ZED", PD = "CP4-ZED", SA = "CS1-ZED", SB = "CS2-ZED", SL = "CS3-ZED", partners = [PA, PB, PC, PD];
+  const PA = "CP1-ZED", PB = "CP2-ZED", PC = "CP3-ZED", PD = "CP4-ZED", PQ = "CP5-ZED", PR = "CP6-ZED", SA = "CS1-ZED", SB = "CS2-ZED", SL = "CS3-ZED";
+  const partners = [PA, PB, PC, PD, PQ, PR];
   const cards = {}, lift = {};
   for (const c of partners) { cards[c] = sizes.map((q) => [q, E.quoteAt(q, K, P, "partner")]); lift[c] = "partner"; }
   for (const c of [SA, SB]) { cards[c] = sizes.map((q) => [q, E.quoteAt(q, K, P, 0)]); lift[c] = 0; }
@@ -55,16 +61,40 @@ export async function run({ ok, skip }) {
     "the fixture: the Floor RM 900 at 12.5, his price RM 750 there, RM 445 at 6.25 and RM 80 at 1 unit over a Floor of RM 75, the -100% post RM 855: "
       + J({ floor: DR.floorFor(book, "salt", 12.5), partner: cards[PA], least: DR.leastFor(book, "salt", 12.5) }));
 
-  /* 1. heldFor */
+  /* the snapshot as it stands at a cost a unit and a supplier's price for 12.5, every card struck on it: a costlier lot moves his price */
+  const pricingAt = (c, sup) => {
+    const RX = Object.assign({}, R0, { band: Object.assign({}, R0.band, { ceiling: Object.assign({}, R0.band.ceiling, { supplier: { units: 12.5, total: sup } }) }) });
+    const PX = Object.assign({}, P, { tierRule: RX }), cx = costIn(c, 0.2), KX = E.costStack(cx), cardsX = {};
+    for (const code of partners) cardsX[code] = sizes.map((q) => [q, E.quoteAt(q, KX, PX, "partner")]);
+    for (const code of [SA, SB]) cardsX[code] = sizes.map((q) => [q, E.quoteAt(q, KX, PX, 0)]);
+    cardsX[SL] = sizes.map((q) => [q, E.quoteAt(q, KX, PX, -1)]);
+    return { v: PRICING.v, takenAt: PRICING.takenAt, profileRule: PRICING.profileRule, byProduct: { salt: { stockCost: c,
+      floors: Object.fromEntries(sizes.map((q) => [String(q), { floor: E.floorTotal(q, KX, PX) }])), inputs: { cost: cx, policy: PX }, sizes, cards: cardsX, partners: partners.slice(), lift } } };
+  };
+
+  /* 1. heldFor: his own account at every size, over the Floor as well as under it, and off the board his schedule as cardAt quotes it */
   const H = (c, q = 12.5) => DR.heldFor(book, "salt", q, c);
-  ok(H(PA).floor === 750 && H(PA).held === "partner" && H(PA).exact === true && H(PA + "-R").floor === 900 && !H(PA + "-R").held && H(SA).floor === 900 && !H(SA).held
-    && H(SL).floor === 900 && !H(SL).held && H(PA, 1).floor === 75 && !H(PA, 1).held && H(null).floor === 900,
-    "his own account at 12.5 is held to his RM 750; his -R account, a stranger and a customer whose card sits under the Floor keep the Floor of RM 900; at 1 unit his card is over the Floor, which holds: "
-      + J([H(PA), H(PA + "-R").floor, H(SA).floor, H(SL).floor, H(PA, 1)]));
+  ok(H(PA).floor === 750 && H(PA).held === "partner" && H(PA).trueFloor === 900 && H(PA).exact === true && H(PA + "-R").floor === 900 && !H(PA + "-R").held
+    && H(SA).floor === 900 && !H(SA).held && H(SL).floor === 900 && !H(SL).held && H(PA, 1).floor === 80 && H(PA, 1).held === "partner" && H(PA, 1).trueFloor === 75
+    && H(PA, 3).floor === 230 && H(PA, 25).floor === 1500 && H(null).floor === 900,
+    "his own account is held to his price at every size, RM 750 at 12.5 under a Floor of RM 900 and RM 80 at 1 unit over a Floor of RM 75, and off the board his schedule (RM 230 at 3 units, flat past 12.5 at RM 1,500 for 25); his -R account, a stranger and a customer whose card sits under the Floor keep the Floor: "
+      + J([H(PA), H(PA + "-R").floor, H(SA).floor, H(SL).floor, H(PA, 1), H(PA, 3).floor, H(PA, 25).floor]));
+  /* Fable's review: the book and the snapshot must both name him, and his card must be read. CQ1-ZED is a partner the snapshot does not name yet (it
+     carries his old -100% card), CQ2-ZED one with no card on it, CQ3-ZED one the snapshot names and the book no longer does */
+  const QA = "CQ1-ZED", QB = "CQ2-ZED", QC = "CQ3-ZED", bookX = JSON.parse(J(book));
+  bookX.state.partners.push(QA, QB); bookX.state.roster.push(QA, QB, QC);
+  Object.assign(bookX.pricing.byProduct.salt, { partners: bookX.pricing.byProduct.salt.partners.concat([QB, QC]) });
+  Object.assign(bookX.pricing.byProduct.salt.cards, { [QA]: cards[SL].slice(), [QC]: cards[PA].slice() });
+  Object.assign(bookX.pricing.byProduct.salt.lift, { [QA]: -1, [QC]: "partner" });
+  const HX = (c) => DR.heldFor(bookX, "salt", 12.5, c);
+  ok(HX(QA).floor === 900 && !HX(QA).held && HX(QB).floor === 900 && !HX(QB).held && HX(QC).floor === 900 && !HX(QC).held && HX(PA).floor === 750 && HX(PA).held === "partner",
+    "his price holds only where the book and the snapshot both name him a partner and his card is read: one the snapshot does not name yet, one with no card and one the book no longer names keep the Floor of RM 900, never a hold of RM 0: "
+      + J([HX(QA), HX(QB), HX(QC)]));
 
   /* 2. THE DRAFTER'S FLAGS */
-  const flagsOf = (party, total) => (DR.draftRow({ at: "2026-11-21T01:00:00.000Z", payload: { mode: "new", product: "salt", direction: "SELL", party, qty: 12.5, total, cash: 0, kg: 0, date: "2026-11-21" } }, book).flags || [])
+  const flagsAt = (party, qty, total) => (DR.draftRow({ at: "2026-11-21T01:00:00.000Z", payload: { mode: "new", product: "salt", direction: "SELL", party, qty, total, cash: 0, kg: 0, date: "2026-11-21" } }, book).flags || [])
     .filter((f) => /Floor|partner price|loses money/.test(f));
+  const flagsOf = (party, total) => flagsAt(party, 12.5, total);
   const fA = flagsOf(PA, 750), fA5 = flagsOf(PA, 745), fS = flagsOf(SA, 750), fR = flagsOf(PA + "-R", 750);
   ok(fA.length === 0, "RM 750 for 12.5 units on his own account, COGS RM 60 a unit, draws no flag 3 or 4: " + J(fA));
   ok(fA5.some((f) => f.startsWith("RM 745 for the goods is RM 5 under their partner price of RM 750:")) && !fA5.some((f) => /under the Floor/.test(f)),
@@ -72,14 +102,27 @@ export async function run({ ok, skip }) {
   ok(fS.some((f) => f.startsWith("RM 750 for the goods is RM 150 under the Floor of RM 900")) && fR.some((f) => f.startsWith("RM 750 for the goods is RM 150 under the Floor of RM 900"))
     && !fS.concat(fR).some((f) => /partner price/.test(f)),
     "a stranger's RM 750 and his -R account's are RM 150 under the Floor of RM 900: " + J([fS, fR]));
+  const fA1 = flagsAt(PA, 1, 77), fS1 = flagsAt(SA, 1, 77);
+  ok(fA1.some((f) => f.startsWith("RM 77 for the goods is RM 3 under their partner price of RM 80:")) && !fA1.some((f) => /under the Floor/.test(f)) && fS1.length === 0,
+    "over the Floor of RM 75 at 1 unit his RM 77 is RM 3 under their partner price of RM 80, in his words, and a stranger's RM 77 draws nothing: " + J([fA1, fS1]));
 
   /* 3. THE REFUSALS' WORDS */
   const out5 = ONE.outsideBand(745, H(PA), DR.bandFor(book, "salt", 12.5)), ask5 = ONE.bandRefusal(out5, H(PA), 12.5), fr5 = ST.floorRefusal(745, H(PA), 12.5);
-  ok(out5 && out5.side === "under" && out5.by === 5 && ask5.error === "RM 5 under their partner price of RM 750 at 12.5 unit. Give a reason and it stands as a one-off."
+  ok(out5 && out5.side === "under" && out5.by === 5 && ask5.error === "RM 5 under their partner price of RM 750 at 12.5 unit: a loss of RM 5 on this order. Give a reason and it stands as a one-off."
     && fr5 && fr5.error === "RM 745 is under their partner price of RM 750 at 12.5 unit, so it cannot be set"
     && ONE.oneOffFlag({ why: "A sample", side: "under", by: 5 }, "partner") === "One-off: RM 5 under their partner price, his reason: A sample."
     && ONE.oneOffFlag({ why: "A sample", side: "under", by: 5 }) === "One-off: RM 5 under the Floor, his reason: A sample.",
-    "under his held figure the ask, floorRefusal and the One-off flag name their partner price; with no mark the Floor's words stand: " + J([ask5.error, fr5 && fr5.error]));
+    "under his held figure the ask, floorRefusal and the One-off flag name their partner price, RM 745 being a loss of RM 5 at 12.5 units where his price is what the order costs; with no mark the Floor's words stand: " + J([ask5.error, fr5 && fr5.error]));
+  /* Fable's review: under his price and over what the order costs is no loss; and over the Floor, under his price, is asked as well */
+  const out6 = ONE.outsideBand(440, H(PA, 6.25), DR.bandFor(book, "salt", 6.25)), ask6 = out6 && ONE.bandRefusal(out6, H(PA, 6.25), 6.25);
+  const out1 = ONE.outsideBand(77, H(PA, 1), DR.bandFor(book, "salt", 1)), ask1 = out1 && ONE.bandRefusal(out1, H(PA, 1), 1);
+  ok(ask6 && ask6.error === "RM 5 under their partner price of RM 445 at 6.25 unit. Give a reason and it stands as a one-off."
+    && ask1 && ask1.error === "RM 3 under their partner price of RM 80 at 1 unit. Give a reason and it stands as a one-off.",
+    "RM 440 for 6.25 units, RM 65 over what they cost, is asked with no loss said, and RM 77 for 1 unit, over the Floor of RM 75 and under his RM 80, is asked too: " + J([ask6 && ask6.error, ask1 && ask1.error]));
+  const askS = ONE.bandRefusal(ONE.outsideBand(750, H(SA), DR.bandFor(book, "salt", 12.5)), H(SA), 12.5);
+  ok(ask5.underFloor === true && ask5.floor && ask5.floor.rm === 900 && ask5.held && ask5.held.rm === 750 && ask5.held.mark === "partner"
+    && fr5.floor && fr5.floor.rm === 900 && fr5.held && fr5.held.rm === 750 && fr5.held.mark === "partner" && askS.floor.rm === 900 && askS.held === undefined,
+    "a refusal under his price carries the Floor itself, RM 900, and his figure beside it as held, RM 750; a stranger's carries the Floor and no held figure: " + J([ask5.floor, ask5.held, fr5.floor, fr5.held, askS.floor]));
 
   /* 4. SALT ADMIN'S SALE READING AND LEDGER-AMEND */
   const read = (party, total) => (MI.makerTradeReading({ direction: "sale", product: "salt", party, qty: 12.5, total, date: "2026-11-21" }, book).floor || {});
@@ -96,21 +139,40 @@ export async function run({ ok, skip }) {
     && aS.error === "RM 750.00 is under the floor of RM 900.00 at 12.5 unit, so it cannot be set" && aR.error === aS.error,
     "a Correction of his own row to RM 750 is drafted with no floor flag, RM 745 is refused under their partner price, and a stranger's or his -R row's RM 750 under the floor: "
       + J([aA.error || "drafted", aA5.error, aS.error, aR.error]));
+  /* Fable's review: a Correction that moves his row's account is checked as the row will stand, against its new holder, even with no new figure */
+  const move = (rid, fields) => MI.makerLedgerAmendment({ at: "2026-11-22T01:00:00.000Z", rid, kind: "Correction", date: "2026-11-22", fields }, amBook);
+  const mS = move("s9001", { party: SA }), mR = move("s9001", { party: PA + "-R" }), mS7 = move("s9001", { party: SA, total: 750 }), mB = move("s9001", { party: PB }), mT = move("s9002", { party: SB });
+  ok(mS.error === "RM 760.00 is under the floor of RM 900.00 at 12.5 unit, so it cannot be set" && mR.error === mS.error
+    && mS7.error === "RM 750.00 is under the floor of RM 900.00 at 12.5 unit, so it cannot be set" && !mB.error && !!mB.draft && !mT.error && !!mT.draft,
+    "his RM 760 row moved to a stranger or to his -R account, alone or at RM 750, is refused under the Floor; moved to another partner it is held to that partner's price and drafted; a stranger's row moves as before: "
+      + J([mS.error, mR.error, mS7.error, mB.error || "drafted", mT.error || "drafted"]));
 
   /* 5. THE DESK'S boundaryScan, on the frozen master: four open sales of 12.5 units, each costing RM 700 (RM 56 a unit) */
   {
     const { openMaster } = await import("../tools/payload.mjs");
     const { w } = await openMaster(process.env.SALT_MASTER || undefined);
     const rd = (e) => JSON.parse(String(w.eval("JSON.stringify(" + e + ")")));
+    /* and four Pending orders of 12.5 (Fable's review): his own at his price, his own RM 5 under it, his -R resale and a stranger at his price */
     const scan = rd(`(function(){
       roster.push('CP9-ZED','CP9-ZED-R','CP8-ZED','CS9-ZED');partners.push('CP9-ZED','CP8-ZED');associates.push('CP9-ZED','CP8-ZED');
-      const row=(rid,c,total)=>({rid:rid,customer:c,date:'2026-10-14',qty:12.5,total:total,cost:700,cash:0,deliveredQty:12.5,deliveredOn:'2026-10-14'});
-      sales.push(row('s99901','CP9-ZED',750),row('s99902','CP8-ZED',650),row('s99903','CP9-ZED-R',750),row('s99904','CS9-ZED',750));
       setProd('salt');recompute();
-      return {floor:floorTotal(12.5),rows:boundaryScan().filter(function(x){return x.rule==='Margin floor'&&/^C[PS][89]-ZED/.test(x.who);}).map(function(x){return [x.who,x.sev];})};})()`);
+      const pc=cardQuote('CP9-ZED',12.5);
+      const row=(rid,c,total)=>({rid:rid,customer:c,date:'2026-10-14',qty:12.5,total:total,cost:700,cash:0,deliveredQty:12.5,deliveredOn:'2026-10-14'});
+      const pend=(rid,c,total)=>({rid:rid,customer:c,date:'2026-10-15',qty:12.5,total:total,cash:0,deliveredQty:0});
+      sales.push(row('s99901','CP9-ZED',750),row('s99902','CP8-ZED',650),row('s99903','CP9-ZED-R',750),row('s99904','CS9-ZED',750),
+        pend('s99905','CP9-ZED',pc),pend('s99906','CP8-ZED',pc-5),pend('s99907','CP9-ZED-R',pc),pend('s99908','CS9-ZED',pc));
+      recompute();
+      const all=boundaryScan();
+      return {floor:floorTotal(12.5),pc:pc,rows:all.filter(function(x){return x.rule==='Margin floor'&&/^C[PS][89]-ZED/.test(x.who);}).map(function(x){return [x.who,x.sev];}),
+        pend:all.filter(function(x){return /^Pending under/.test(x.rule)&&/^C[PS][89]-ZED/.test(x.who);}).map(function(x){return [x.who,x.rule,x.what];})};})()`);
     const sev = (who) => (scan.rows.find((x) => x[0] === who) || [null, null])[1];
     ok(scan.floor > 750 && !scan.rows.some((x) => x[0] === "CP9-ZED") && sev("CP8-ZED") === "breach" && sev("CP9-ZED-R") === "watch" && sev("CS9-ZED") === "watch",
-      "boundaryScan: his own open sale under the Floor and over its own cost is no Margin floor row, under its own cost it is a breach, and his -R resale and a stranger's sale under the Floor are named: " + J(scan));
+      "boundaryScan: his own open sale under the Floor and over its own cost is no Margin floor row, under its own cost it is a breach, and his -R resale and a stranger's sale under the Floor are named: " + J(scan.rows));
+    const pr = (who) => scan.pend.filter((x) => x[0] === who);
+    ok(scan.pc > 0 && scan.pc < scan.floor - 0.5 && pr("CP9-ZED").length === 0 && pr("CP8-ZED").length === 1 && pr("CP8-ZED")[0][1] === "Pending under partner price"
+      && /5 under their .*partner price$/.test(pr("CP8-ZED")[0][2]) && pr("CP9-ZED-R").length === 1 && pr("CP9-ZED-R")[0][1] === "Pending under floor"
+      && pr("CS9-ZED").length === 1 && pr("CS9-ZED")[0][1] === "Pending under floor",
+      "boundaryScan's Pending: his own order at his price (under the Floor) is not listed, RM 5 under it is named under their partner price, and his -R resale and a stranger at his price are under the Floor: " + J({ floor: scan.floor, pc: scan.pc, pend: scan.pend }));
   }
 
   /* 6. THROUGH BOTH WORKERS */
@@ -118,7 +180,7 @@ export async function run({ ok, skip }) {
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { if (skip) skip("node:sqlite is unavailable here, so the held figure was not driven through the Workers"); return; }
   const O = await import("../stmt/orders.js");
-  const { deskPass, amendOrder } = await import("../src/orders.js");
+  const { deskPass, amendOrder, takeOffer } = await import("../src/orders.js");
   const PE = (await import("../engine/position.mjs")).default;
   const { orderBook } = await import("./orderbook-harness.mjs");
   const { Store } = await import("./maker-order-controls.mjs");
@@ -129,7 +191,8 @@ export async function run({ ok, skip }) {
     const mk = (a) => ({ async run() { const r = st.run(...a); return { meta: { changes: Number(r.changes || 0) } }; },
       async first() { const r = st.get(...a); return r === undefined ? null : r; }, async all() { return { results: st.all(...a) }; } });
     const self = mk([]); self.bind = (...a) => mk(a); return self; } };
-  const WHO = { PA: [PA, "cpab-cdef"], PB: [PB, "cpbb-cdef"], PC: [PC, "cpcb-cdef"], PD: [PD, "cpdb-cdef"], SA: [SA, "csab-cdef"], SB: [SB, "csbb-cdef"] };
+  const WHO = { PA: [PA, "cpab-cdef"], PB: [PB, "cpbb-cdef"], PC: [PC, "cpcb-cdef"], PD: [PD, "cpdb-cdef"], PQ: [PQ, "cpqb-cdef"], PR: [PR, "cprb-cdef"],
+    SA: [SA, "csab-cdef"], SB: [SB, "csbb-cdef"] };
   const setState = (k, doc) => db.prepare("INSERT OR REPLACE INTO state (key,doc) VALUES (?,?)").run(k, JSON.stringify(doc));
   let seq = 0;
   const seed = (collection, doc) => db.prepare("INSERT INTO entry (collection,seq,hash,doc) VALUES (?,?,?,?)").run(collection, seq++, "h" + seq, JSON.stringify(doc));
@@ -161,7 +224,7 @@ export async function run({ ok, skip }) {
   };
   let n = 0;
   const rid = () => ("partnerHeldTap" + (++n) + "0".repeat(20)).slice(0, 24);
-  const place = async (who, qty, total) => (await O.placeOrder(senv, WHO[who][1], { product: "salt", qty, mode: "collect", place: "", unit: total / qty, total, week: "", rid: rid() })).order;
+  const place = async (who, qty, total, extra) => (await O.placeOrder(senv, WHO[who][1], Object.assign({ product: "salt", qty, mode: "collect", place: "", unit: total / qty, total, week: "", rid: rid() }, extra || {}))).order;
   const orderOf = async (id) => (await O.allOrders(senv, true)).find((x) => x.id === id);
   const drafts = () => db.prepare("SELECT id,status,row,flags,entry FROM draft ORDER BY id").all().map((d) => ({ ...d, row: JSON.parse(d.row || "{}"), flags: JSON.parse(d.flags || "[]"), entry: JSON.parse(d.entry || "{}") }));
   const draftOf = (id) => drafts().filter((d) => d.entry && d.entry.orderId === id).pop() || null;
@@ -174,8 +237,17 @@ export async function run({ ok, skip }) {
   const pv = await call("/orders/" + a.id + "/preview", { total: 750 });
   ok(pv.status === 200 && pv.j.row && pv.j.row.total === 750 && pv.j.row.oneOff === undefined && floorish(pv.j.flags).length === 0 && pv.j.floor && pv.j.floor.rm === 900,
     "Accept's preview of his order at RM 750 for 12.5 units is not asked, carries no mark and no floor flag, and still shows the Floor of RM 900: " + J({ st: pv.status, e: pv.j.error, row: pv.j.row, flags: pv.j.flags, floor: pv.j.floor }));
+  /* Fable's review: the preview says what the goods are held to and whether they sit under it, which the Counter's one-tap agree and Salt Admin read */
+  const a2 = await place("PA", 12.5, 745), pvL = await call("/orders/" + a2.id + "/preview", {});
+  const s0 = await place("SB", 12.5, 1145), pvS0 = await call("/orders/" + s0.id + "/preview", {});
+  ok(J(pv.j.held) === J({ rm: 750, mark: "partner", under: false }) && pvL.status === 200 && J(pvL.j.held) === J({ rm: 750, mark: "partner", under: true })
+    && floorish(pvL.j.flags).some((f) => f.startsWith("RM 745 for the goods is RM 5 under their partner price of RM 750:")) && J(pvS0.j.held) === J({ rm: 900, mark: null, under: false }),
+    "his preview at RM 750 says it is held to his RM 750 and not under it; his order listed at RM 745 says it is under, flag 3 in his words; a stranger's says the Floor: "
+      + J([pv.j.held, pvL.status, pvL.j.held, pvL.j.flags, pvS0.j.held]));
   const pv5 = await call("/orders/" + a.id + "/preview", { total: 745 }), pv5W = await call("/orders/" + a.id + "/preview", { total: 745, oneOff: WHY });
-  ok(pv5.status === 409 && pv5.j.error === "RM 5 under their partner price of RM 750 at 12.5 unit. Give a reason and it stands as a one-off." && pv5.j.outside && pv5.j.outside.by === 5
+  ok(pv5.j.floor && pv5.j.floor.rm === 900 && J(pv5.j.held) === J({ rm: 750, mark: "partner", under: true }),
+    "his ask at RM 745 carries the Floor itself, RM 900, and his RM 750 as held: " + J([pv5.j.floor, pv5.j.held]));
+  ok(pv5.status === 409 && pv5.j.error === "RM 5 under their partner price of RM 750 at 12.5 unit: a loss of RM 5 on this order. Give a reason and it stands as a one-off." && pv5.j.outside && pv5.j.outside.by === 5
     && pv5W.status === 200 && pv5W.j.row && pv5W.j.row.oneOff && pv5W.j.row.oneOff.by === 5 && (pv5W.j.flags || []).includes("One-off: RM 5 under their partner price, his reason: " + WHY + "."),
     "RM 745 is asked by RM 5 in his words, and with a reason stands as a one-off whose flag names their partner price: " + J([pv5.status, pv5.j.error, pv5W.status, pv5W.j.flags]));
   const ac = await call("/orders/" + a.id + "/accept", { total: 750, delivery: 0, hash: pv.j.hash });
@@ -187,6 +259,10 @@ export async function run({ ok, skip }) {
   const pvS = await call("/orders/" + s.id + "/preview", { total: 750 });
   ok(pvS.status === 409 && pvS.j.error === "RM 150 under the Floor of RM 900 at 12.5 unit: a loss of RM 150 on this order. Give a reason and it stands as a one-off." && pvS.j.underFloor === true,
     "a stranger's order typed at RM 750 for 12.5 is still asked by RM 150 under the Floor: " + J([pvS.status, pvS.j.error]));
+  /* his order for a friend books to his -R account and keeps the Floor (D6) */
+  const fo = await place("PA", 12.5, 1140, { forFriend: true }), pvF = await call("/orders/" + fo.id + "/preview", { total: 750 });
+  ok(fo.forFriend === true && pvF.status === 409 && pvF.j.error === "RM 150 under the Floor of RM 900 at 12.5 unit: a loss of RM 150 on this order. Give a reason and it stands as a one-off." && pvF.j.held === undefined,
+    "his order for a friend typed at RM 750 for 12.5 is asked by RM 150 under the Floor, his -R account's: " + J([fo.forFriend, pvF.status, pvF.j.error]));
 
   /* restateTap: an agreed order of his amended to RM 750 is filed unasked; RM 745 is asked first, by RM 5 in his words; a stranger's to RM 750 by RM 150 */
   const agreed = async (who, r) => {
@@ -202,7 +278,7 @@ export async function run({ ok, skip }) {
   const rs = await call("/orders/" + b.id + "/restate", { total: 750 });
   await deskPass(denv, new Date());
   const dB = draftOf(b.id);
-  ok(rs5.status === 409 && rs5.j.error === "RM 5 under their partner price of RM 750 at 12.5 unit. Give a reason and it stands as a one-off." && asked5
+  ok(rs5.status === 409 && rs5.j.error === "RM 5 under their partner price of RM 750 at 12.5 unit: a loss of RM 5 on this order. Give a reason and it stands as a one-off." && asked5
     && rs.status === 200 && dB && dB.entry.payload.fields && dB.entry.payload.fields.total === 750 && !("oneOff" in dB.entry.payload) && floorish(dB.flags).length === 0,
     "his agreed order amended to RM 745 is asked by RM 5 in his words and nothing is filed; to RM 750 it is filed unasked, unmarked and with no floor flag: "
       + J({ r5: [rs5.status, rs5.j.error], r: [rs.status, rs.j.error], d: dB && [dB.entry.payload.fields, dB.flags] }));
@@ -225,4 +301,40 @@ export async function run({ ok, skip }) {
   const relayed = sent.slice(before).filter((x) => x.includes("/" + c.id + "/replace"));
   ok(am.code !== "amendPrices" && relayed.length === 1 && /"total":750\b/.test(relayed[0]),
     "his own amendment on the Counter to 12.5 units is priced at his card, RM 750, held to that and not the -100% post, and relayed to the site: " + J({ code: am.code, e: am.error, relayed: relayed.length }));
+  /* Fable's review: the amendment is read as it will stand, so one that makes it an order for a friend keeps the Floor and his card is refused there */
+  const c2 = await place("PC", 6.25, 450);
+  const before2 = sent.length;
+  const am2 = await amendOrder(denv, c2.id, { u: WHO.PC[1], product: "salt", qty: 12.5, mode: "collect", forFriend: true, rid: rid() });
+  ok(am2.code === "amendPrices" && sent.slice(before2).filter((x) => x.includes("/" + c2.id + "/replace")).length === 0,
+    "his amendment on the Counter that makes it an order for a friend is read on his -R account, so his card of RM 750 is under its Floor and nothing is relayed: " + J({ code: am2.code, e: am2.error }));
+
+  /* restateTap reads the row's own account: a row of his on his -R account is held to the Floor; a friend's order whose row is not on the book yet reads the order's */
+  const bR = await agreed("PB", { rid: "s9104", customer: PB + "-R", date: "2026-11-06", qty: 12.5, total: 1140, cash: 0 });
+  const rsR = await call("/orders/" + bR.id + "/restate", { total: 750 });
+  const fr = await place("PD", 12.5, 1135, { forFriend: true });
+  await O.deskMove(senv, WHO.PD[1], fr.id, { status: "acknowledged", mode: "collect" });
+  await O.deskMove(senv, WHO.PD[1], fr.id, { mark: { ledgerKey: PE.ovKey({ customer: PD + "-R", date: "2026-11-07", qty: 12.5, total: 1135, product: "salt" }), ack: "2026-11-07T01:00:00.000Z" } });
+  const rsF = await call("/orders/" + fr.id + "/restate", { total: 750 });
+  const S150 = "RM 150 under the Floor of RM 900 at 12.5 unit: a loss of RM 150 on this order. Give a reason and it stands as a one-off.";
+  ok(rsR.status === 409 && rsR.j.error === S150 && !preOf(bR.id, "amend") && rsF.status === 409 && rsF.j.error === S150 && !preOf(fr.id, "amend"),
+    "his order whose row stands on his -R account, and his order for a friend with no row on the book yet, amended to RM 750 are asked by RM 150 under the Floor: " + J([rsR.status, rsR.j.error, rsF.status, rsF.j.error]));
+
+  /* an offer he made at his price, taken after a costlier lot moved it (Fable's review): the unasked road holds the take to his price, in his words, the
+     Floor itself beside it; where the -100% post sits under his price it holds the take to that, which is the Floor's, never his */
+  const offerTaken = async (who, c, sup) => {
+    setState("PRICING", PRICING);
+    const o = await place(who, 12.5, 700), pvO = await call("/orders/" + o.id + "/preview", { total: 750 });
+    const of = await call("/orders/" + o.id + "/offer", { total: 750, delivery: 0, hash: pvO.j.offerHash, rid: rid() });
+    setState("PRICING", pricingAt(c, sup));
+    const tk = await O.customerMove(senv, WHO[who][1], o.id, "take", { rid: rid() });
+    const r = await takeOffer(denv, o.id);
+    setState("PRICING", PRICING);
+    return { offered: of.status, took: tk && tk.error ? tk.error : "taken", status: r.status, error: r.error, floor: r.floor, held: r.held };
+  };
+  const tE = await offerTaken("PQ", 62, 800), tF = await offerTaken("PR", 64, 725);
+  ok(tE.offered === 200 && tE.status === 409 && tE.error === "RM 750 is under their partner price of RM 775 at 12.5 unit, so it cannot be set" && tE.floor && tE.floor.rm === 930
+    && J(tE.held) === J({ rm: 775, mark: "partner", under: true }),
+    "taken once a lot at RM 62 a unit puts his price at RM 775, his offer at RM 750 is refused in his words, with the Floor (RM 930) beside his figure: " + J(tE));
+  ok(tF.offered === 200 && tF.status === 409 && tF.error === "RM 750 is under the floor of RM 775 at 12.5 unit, so it cannot be set" && tF.floor && tF.floor.rm === 775 && tF.held === undefined,
+    "taken once his price is RM 800 and the -100% post RM 775, it is held to the post, in the Floor's words and with no held figure: " + J(tF));
 }

@@ -565,15 +565,17 @@ export function withCredit(entry, credit) {
 export const rowPaidFor = (o, row) => +Math.max(0, POSITION_ENGINE.txPaid(row) - (+(o && o.credit) || 0)).toFixed(2);
 /* never under the floor at this size: the one line no price he sets goes under (rule 5). A price is set only against the
    floor AT this size: none known, or only a carded size below it (an older snapshot), and no price can be set on it. `fl` is
-   the drafter's floorFor answer, or its heldFor answer (04 Dec 2026: a partner's own figure is held to his partner price where that sits
-   under the Floor, `held` "partner", and the words name it); null when no price is set, or the price holds. */
+   the drafter's floorFor answer, or its heldFor answer (04 Dec 2026: a partner's own figure is held to his partner price at every size,
+   `held` "partner", and the words name it, the refusal's `floor` staying the Floor itself and his figure `held` beside it, Fable's review);
+   null when no price is set, or the price holds. */
 export function floorRefusal(price, fl, qty) {
   if (price != null && (!fl || !fl.exact))
     return { ok: false, status: 409, underFloor: true, floor: fl ? { rm: fl.floor, at: fl.at, exact: false } : null,
       error: "no floor is known at " + qty + " unit, so no price can be set on it: accept it at theirs" };
   if (price != null && price < fl.floor - 0.005)
-    return { ok: false, status: 409, underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact },
-      error: rm(price) + " is under " + (fl.held === "partner" ? "their partner price" : "the floor") + " of " + rm(fl.floor) + " at " + qty + " unit, so it cannot be set" };
+    return Object.assign({ ok: false, status: 409, underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact },
+      error: rm(price) + " is under " + (fl.held === "partner" ? "their partner price" : "the floor") + " of " + rm(fl.floor) + " at " + qty + " unit, so it cannot be set" },
+      fl.held === "partner" ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: fl.floor, mark: "partner", under: true } } : {});
   return null;
 }
 
@@ -877,9 +879,11 @@ export function restateTap(o, at, body, ctx) {
   let out = null, mark;   /* mark undefined: the row's one-off mark is left as it is */
   const undoing = !!body && body.undo !== undefined;
   if (figs.qty !== was.qty || figs.total !== was.total) {
-    /* 04 Dec 2026 (his decision): a partner's own order is held to his partner price where that sits under the Floor (the drafter's heldFor);
-       an order for a friend books to his -R account and keeps the Floor */
-    const fl = heldFor(book, o.product || "salt", figs.qty, partyOnBook(o, o.code));
+    /* 04 Dec 2026 (his decision): a partner's own order is held to his partner price at every size (the drafter's heldFor), read on the row's
+       own account where the book holds the row (Fable's review: a row moved to his -R account or to another party is held as it stands), else on
+       the order's: one for a friend books to his -R account and keeps the Floor */
+    const onRow = orderRow(book, o);
+    const fl = heldFor(book, o.product || "salt", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code));
     if (!fl || !fl.exact) return { status: 409, error: "no floor is known at " + figs.qty + " unit, so no price can be set on it" };
     const band = bandFor(book, o.product || "salt", figs.qty);
     out = outsideBand(figs.total, fl, band);

@@ -18,10 +18,11 @@ export async function run({ ok }) {
     orderOf("20261007090003-dlv", { sheet: "sh2", status: "done", history: [{ at: new Date().toISOString(), status: "acknowledged", by: "desk" }] }), orderOf("20261007090004-dlv", { sheet: "sh2" }),
     /* and one whose first line was agreed on another day: another day's trip, so the next line asks its own charge */
     orderOf("20261007090005-dlv", { sheet: "sh3", status: "ready", history: [{ at: "2026-10-01T01:00:00.000Z", status: "acknowledged", by: "desk" }] }), orderOf("20261007090006-dlv", { sheet: "sh3" })] };
-  const preview = (body) => ({ cost: { unit: 80, total: 160, source: "purchase" },
+  let pvOver = null;   /* 04 Dec 2026: a preview's own figures laid over these, for a partner's held price */
+  const preview = (body) => Object.assign({ cost: { unit: 80, total: 160, source: "purchase" },
     ok: true, quote: body.total, delivery: body.delivery, hash: "h-" + (posts.filter((p) => p.kind === "preview").length), row: { qty: 2, total: body.total },
     card: 190, cardNote: null, floor: { rm: 150, at: 2, exact: true }, margin: { rm: 40, pct: 21 },
-    usual: { who: "CX1-AB", rate: 95, orders: 4, uniform: true, off: false, dir: 0, far: false }, flags: ["Check the quantity"], prepay: true, owedWith: 300, ceiling: 250, late: { run: 1, need: 3 } });
+    usual: { who: "CX1-AB", rate: 95, orders: 4, uniform: true, off: false, dir: 0, far: false }, flags: ["Check the quantity"], prepay: true, owedWith: 300, ceiling: 250, late: { run: 1, need: 3 } }, pvOver || {});
   const browser = new JSDOM(landingPage("", "fixture", { master: "local-master", accounts: [] }), {
     url: "https://counter.fixture.test/all", runScripts: "dangerously", pretendToBeVisual: true,
     beforeParse(window) {
@@ -154,5 +155,23 @@ export async function run({ ok }) {
     const after = "20261007090004-dlv";
     ok(!!card(after) && !feeSel(after), "Plan version 3, part 3d: a line whose sheet's first line is agreed already still asks no charge, the trip's one delivery riding that line: " + !!feeSel(after));
     ok(!!card("20261007090006-dlv") && !!feeSel("20261007090006-dlv"), "Plan version 3, part 3d (Fable's review): a line whose sheet's first line was agreed on another day asks its own charge, that being another day's trip");
+
+    /* 04 Dec 2026 (Fable's review): a partner's own order is held to their partner price, so the Floor tile reads the preview's held figure: RM 200
+       meets it under a Floor of RM 250, with no ember; RM 195 is under it, in ember and in his words */
+    const own = "20261007090006-dlv";
+    pvOver = { floor: { rm: 250, at: 2, exact: true }, held: { rm: 200, mark: "partner", under: false } };
+    choose(own, "0");
+    await until(() => accept(own));
+    const fl1 = tile(own, "Floor"), d1 = fl1 && fl1.querySelector(".amb-tile__delta");
+    const meets = !!d1 && d1.textContent === "the quote meets their partner price of RM 200.00" && d1.classList.contains("amb-pos")
+      && fl1.querySelector(".amb-tile__figure").textContent === "RM 250.00";
+    const said1 = d1 ? d1.textContent + " " + d1.className : "no tile";
+    total(own).value = "195"; fire(total(own), "input"); fire(total(own), "change");
+    await until(() => accept(own) && previews(own).some((p) => p.body.total === 195));
+    const d2 = tile(own, "Floor") && tile(own, "Floor").querySelector(".amb-tile__delta");
+    ok(meets && !!d2 && d2.textContent === "the quote is under their partner price of RM 200.00" && d2.classList.contains("amb-neg"),
+      "A partner's own order is held to their partner price: at RM 200, under a Floor of RM 250, the Floor tile says the quote meets it, with no ember; at RM 195 it is under it, in ember: "
+        + said1 + " | " + (d2 ? d2.textContent + " " + d2.className : "no tile"));
+    pvOver = null;
   } finally { browser.window.close(); }
 }

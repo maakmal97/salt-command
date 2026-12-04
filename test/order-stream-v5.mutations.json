@@ -15,5 +15,8 @@
  {"name": "a line off the trip has its charge refused", "file": "src/orders.js", "find": "    if (oneDay && leadHere && lead.id !== o.id && (+agreed.delivery || 0) > 0.004)", "replace": "    if (leadHere && lead.id !== o.id && (+agreed.delivery || 0) > 0.004)"},
  {"name": "a site row says approving it approves the trip", "file": "src/drafter.js", "find": "    row.trip ? (entry && entry.orderId ? (carryRM", "replace": "    row.trip ? (false ? (carryRM"},
  {"name": "a site trip at no delivery is flagged", "file": "src/drafter.js", "find": "  if (!fault && flags && !site && !sibs", "replace": "  if (!fault && flags && !sibs"},
- {"name": "a first line with no row here still carries the charge", "file": "src/orders.js", "find": "    let leadHere = lead.id === o.id || lead.status === \"placed\";", "replace": "    let leadHere = true;"}
+ {"name": "a first line with no row here still carries the charge", "file": "src/orders.js", "find": "    let leadHere = lead.id === o.id || lead.status === \"placed\";", "replace": "    let leadHere = true;"},
+ {"name": "a sheet's line under what it is held to is agreed blind", "file": "stmt/maker.js", "find": "      if (heldUnder(pv)) {", "replace": "      if (false) {"},
+ {"name": "a sheet's line whose preview names no held figure is agreed blind", "file": "stmt/maker.js", "find": "const heldUnder = (pv) => !(pv && pv.held && typeof pv.held === \"object\" && pv.held.under === false);", "replace": "const heldUnder = (pv) => !!(pv && pv.held && pv.held.under === true);"},
+ {"name": "a sheet's line under his partner price is said under today's Floor", "file": "stmt/maker.js", "find": "const heldSays = (pv) => (pv && pv.held && pv.held.mark === \"partner\" ? \"their partner price\" : \"today's Floor\");", "replace": "const heldSays = (pv) => \"today's Floor\";"}
 ]

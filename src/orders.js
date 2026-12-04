@@ -429,8 +429,8 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
      it on the row and says it in the flags, so the digest his yes answers holds it. A row offered again keeps the reason its rejected draft
      carried, read against the band as it stands. An offer they took is never asked (`unasked`: he was asked when he made it). 17 Nov 2026 (his
      word): a book with no band is asked the same way under its Floor; an order agreed at what they placed (no price typed) is not read here at all. */
-  /* 04 Dec 2026 (his decision): what a figure on this order is held to: his partner price on a partner's own order where that sits under the
-     Floor (the drafter's heldFor), else the Floor; an order for a friend books to his -R account and keeps the Floor. The card shows fl, the Floor */
+  /* 04 Dec 2026 (his decision): what a figure on this order is held to: his partner price on a partner's own order, at every size (the drafter's
+     heldFor), else the Floor; an order for a friend books to his -R account and keeps the Floor. The card shows fl, the Floor, and `held` beside it */
   const held = heldFor(book, product, qty, partyOnBook(agreed, code));
   const typed = price != null ? price : (ctx && ctx.again && why ? goods : null);
   let out = typed != null ? outsideBand(typed, held, bandFor(book, product, qty)) : null;
@@ -484,6 +484,9 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
     quote: goods, asked: +(+o.total).toFixed(2), set: price != null, delivery: agreed.delivery, cost,
     margin: cost && goods > 0 ? { rm: +(goods - cost.total).toFixed(2), pct: +((goods - cost.total) / goods * 100).toFixed(1) } : null,
     floor: fl ? { rm: fl.floor, at: fl.at, exact: fl.exact } : null,
+    /* 04 Dec 2026 (Fable's review): what the goods are held to beside the Floor, his partner price on a partner's own order and else the Floor, and
+       whether they sit under it: the Counter's one-tap agree reads `under` (stmt/maker.js), never a flag's words, and Salt Admin's Floor tile the figure */
+    held: held ? { rm: held.floor, mark: held.held || null, under: goods < held.floor - 0.005 } : { rm: null, mark: null, under: false },
     usual: usualFor(book, d.row), told: toldOf(o), pricing, prepay: adv.prepay, owedWith: adv.owedWith, ceiling: adv.ceiling, late: adv.late || null,
     reward: product === "salt" ? rewardReading(book, code, { qty, goods, unitCost: priced0.cost, day: d.row && d.row.date, med: med0 }) : null, rwd: rc.cross ? "cross" : null,
     loyal: product === "salt" ? loyalReading(book, code, { qty, goods, card: card0, today: today0 }) : null,
@@ -990,8 +993,9 @@ export async function amendOrder(env, id, body) {
   const quoted = cardAt(book.pricing, owner, body.product, body.qty).card;
   const floor = floorFor(book, body.product, body.qty);
   /* 28 Nov 2026: on salt's three curves their card may sit under the Floor, held to the lower of it and the -100% post (leastFor); 04 Dec 2026: and
-     a partner's own order to the lower of that and his partner price (the drafter's heldFor), an order for a friend keeping the Floor */
-  const own = heldFor(book, body.product, body.qty, partyOnBook(found.order, owner));
+     a partner's own order to the lower of that and his partner price (the drafter's heldFor), read on the order as it will stand (Fable's review:
+     the replacement books by its own forFriend), an order for a friend keeping the Floor */
+  const own = heldFor(book, body.product, body.qty, partyOnBook({ forFriend: body.forFriend === true }, owner));
   const least = own ? Math.min(leastFor(book, body.product, body.qty), own.floor) : leastFor(book, body.product, body.qty);
   if (!Number.isFinite(quoted) || !(quoted > 0) || !floor || floor.exact !== true || quoted < least - 0.009)
     return { ok: false, status: 409, error: "this size has no current card above the floor", code: "amendPrices" };

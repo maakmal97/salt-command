@@ -120,12 +120,13 @@ export async function run({ ok }) {
   const U = "oatg-trip", OWNER = { email: "maakmal97@icloud.com" };
   await kv.put("u:" + U, J({ prices: { digest: "dg" } }));
   const calls = [];
-  let refuse = null;
+  let refuse = null, heldOf = {};
   Object.assign(env, { COUNTER_MAKER_KEY: "k".repeat(32), DESK_MAKER: { fetch: async (req) => {
     const path = new URL(req.url).pathname, body = req.method === "POST" ? await req.json() : null, id = path.split("/")[4], verb = path.split("/").pop();
     calls.push([verb, id, body]);
     if (refuse && refuse === id && verb === "accept") return new Response(J({ ok: false, error: "The Desk refused it. More words." }), { status: 409 });
-    return new Response(J(verb === "preview" ? { ok: true, hash: "h-" + id, flags: [] } : { ok: true, approved: true }), { status: 200 });
+    /* 04 Dec 2026: the preview says what the goods are held to and whether they sit under it (`held`), which the sheet's one tap reads */
+    return new Response(J(verb === "preview" ? { ok: true, hash: "h-" + id, flags: [], held: id in heldOf ? heldOf[id] : { rm: 95, mark: null, under: false } } : { ok: true, approved: true }), { status: 200 });
   } } });
   const realF = globalThis.fetch;
   const call = async (path, b) => { globalThis.fetch = async () => new Response("", { status: 201 });
@@ -166,4 +167,21 @@ export async function run({ ok }) {
   refuse = null;
   ok(m4.status === 200 && m4.j.approved === true && m4.j.sheet && m4.j.sheet[0].accepted === false && m4.j.sheet[0].why === "The Desk refused it.",
     "M4 a line the Desk refuses says why in one sentence, and the first line's Agree stands: " + J(m4.j.sheet));
+  /* 04 Dec 2026 (Fable's review): the sheet's one tap reads the preview's held.under, never a flag's words: a line held under a partner's own price
+     stays Placed and says so in his words, and a line whose preview says nothing of what it is held to stays Placed too */
+  const U3 = "oati-trip";
+  await kv.put("u:" + U3, J({ prices: { digest: "dg" } }));
+  const S4 = "gggggggggggggggghhhhhhhhhhhhhhhh";
+  const [k1, k2, k3] = byId([(await call("/all/maker/customers/" + U3 + "/orders", line("salt", { sheet: S4 }))).j.order,
+    (await call("/all/maker/customers/" + U3 + "/orders", line("oil", { sheet: S4 }))).j.order,
+    (await call("/all/maker/customers/" + U3 + "/orders", line("rice", { sheet: S4 }))).j.order]);
+  heldOf[k2.id] = { rm: 105, mark: "partner", under: true };
+  heldOf[k3.id] = undefined;
+  calls.length = 0;
+  const m5 = await call("/all/maker/orders/" + k1.id + "/accept", { total: 100, delivery: 15, hash: "h-k" });
+  const said5 = (id) => ((m5.j.sheet || []).find((x) => x.id === id) || {});
+  ok(m5.status === 200 && m5.j.approved === true && said5(k2.id).accepted === false && said5(k2.id).why === "Its price is under their partner price, so agree it on its own."
+    && said5(k3.id).accepted === false && said5(k3.id).why === "Its price is under today's Floor, so agree it on its own."
+    && !calls.some((x) => x[0] === "accept" && (x[1] === k2.id || x[1] === k3.id)),
+    "M5 a sheet's line held under a partner's own price stays Placed and says so in his words, and one whose preview names no held figure stays Placed too: " + J([m5.j.sheet, calls.map((x) => x[0] + ":" + x[1])]));
 }

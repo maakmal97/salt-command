@@ -88,5 +88,17 @@
     "file": "stmt/owner.js",
     "find": "        var group=((makerData&&makerData.orders)||[]).filter(function(o){ return order.sheet",
     "replace": "        var group=open.filter(function(o){ return order.sheet"
+  },
+  {
+    "name": "the Floor tile reads no held figure",
+    "file": "stmt/owner.js",
+    "find": "var held=result.held&&result.held.mark==='partner'&&typeof result.held.rm==='number'?result.held.rm:null;",
+    "replace": "var held=null;"
+  },
+  {
+    "name": "the Floor tile is ember at his partner price",
+    "file": "stmt/owner.js",
+    "find": "else if(held!=null) tiles.appendChild(kpiTile(quote!=null&&quote>=held-0.004?'verdigris':'ember','Floor',rm(floor),",
+    "replace": "else if(held!=null) tiles.appendChild(kpiTile('ember','Floor',rm(floor),"
   }
 ]

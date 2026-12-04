@@ -33,15 +33,20 @@ export function outsideBand(total, fl, band) {
   return null;
 }
 /** The refusal that asks: by how much, and what it means in ringgit. `underFloor` stays on the under side, for the readers that knew it.
- *  04 Dec 2026 (his decision): a partner's own figure is held to his partner price where that sits under the Floor (the drafter's heldFor,
- *  `fl.held` "partner"), and the words name it; under it is not a loss by itself, his price being over COGS. */
+ *  04 Dec 2026 (his decision): a partner's own figure is held to his partner price at every size (the drafter's heldFor, `fl.held` "partner"),
+ *  and the words name it. Under it is a loss only where the figure is also under what the order costs (`fl.cost`, COGS at the size, which at 12.5
+ *  units is his price itself), and then the words say the loss (Fable's review). `floor` stays the Floor itself and his figure is `held`. */
 export function bandRefusal(out, fl, qty) {
-  const error = out.side === "under" && fl && fl.held === "partner"
-    ? rm(out.by) + " under their partner price of " + rm(out.floor) + " at " + qty + " unit. Give a reason and it stands as a one-off."
+  const partner = out.side === "under" && !!fl && fl.held === "partner";
+  const typed = +(out.floor - out.by).toFixed(2);
+  const loss = partner && typeof fl.cost === "number" && Number.isFinite(fl.cost) && typed < fl.cost - 0.005 ? +(fl.cost - typed).toFixed(2) : null;
+  const error = partner
+    ? rm(out.by) + " under their partner price of " + rm(out.floor) + " at " + qty + " unit" + (loss != null ? ": a loss of " + rm(loss) + " on this order" : "") + ". Give a reason and it stands as a one-off."
     : out.side === "under"
     ? rm(out.by) + " under the Floor of " + rm(out.floor) + " at " + qty + " unit: a loss of " + rm(out.by) + " on this order. Give a reason and it stands as a one-off."
     : rm(out.by) + " over the Ceiling of " + rm(out.ceiling) + " at " + qty + " unit. Give a reason and it stands as a one-off.";
   return Object.assign({ ok: false, status: 409 }, out.side === "under" ? { underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact } } : {},
+    partner ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: out.floor, mark: "partner", under: true } } : {},
     { outside: { side: out.side, by: out.by, floor: out.floor, ceiling: out.ceiling }, error });
 }
 

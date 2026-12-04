@@ -105,7 +105,8 @@ export async function run({ ok }) {
     const path = new URL(req.url).pathname, body = req.method === "POST" ? await req.json() : null;
     timeline.push(["desk", path.split("/").pop(), body]);
     if (/\/accept$/.test(path) && onAccept) return onAccept(path.split("/")[path.split("/").length - 2]);
-    const out = /\/preview$/.test(path) ? Object.assign({ ok: true, hash: "h".repeat(64), flags: [] }, pvExtra) : /\/accept$/.test(path) ? verdict : { ok: false, error: "not this fake's" };
+    /* 04 Dec 2026: the Desk's preview says what the goods are held to and whether they sit under it (`held`), which his one-tap agree reads */
+    const out = /\/preview$/.test(path) ? Object.assign({ ok: true, hash: "h".repeat(64), flags: [], held: { rm: 95, mark: null, under: false } }, pvExtra) : /\/accept$/.test(path) ? verdict : { ok: false, error: "not this fake's" };
     return new Response(JSON.stringify(out), { status: out.ok ? 200 : 409 });
   } } });
   const place2 = async (body) => {
@@ -136,10 +137,26 @@ export async function run({ ok }) {
   /* Fable's review of version 2, on a third account, as the second holds five open orders by now */
   U2 = "oatc-thre";
   await kv.put("u:" + U2, JSON.stringify({ prices: { digest: "as-them-list" } }));
-  pvExtra = { flags: ["RM 90 for the goods is RM 5 under the Floor of RM 95 at 1 unit: the Floor is the goods at COGS, rounded up to the next RM 5."] };
+  pvExtra = { flags: ["RM 90 for the goods is RM 5 under the Floor of RM 95 at 1 unit: the Floor is the goods at COGS, rounded up to the next RM 5."], held: { rm: 95, mark: null, under: true } };
   const j13 = await place2(line());
   ok(j13.agreed && j13.agreed.accepted === false && /under today's Floor/.test(j13.agreed.why) && !timeline.some((x) => x[1] === "accept"),
     "A13 a row the preview flags under the Floor is never agreed blind: no Accept is sent and it waits for him: " + JSON.stringify([j13.agreed, timeline]));
+  /* 04 Dec 2026 (Fable's review): the gate reads the preview's held.under, never a flag's words. A partner's own order listed under his price, whose
+     flag names their partner price, is never agreed blind either and says so in his words; a preview that says nothing of what it is held to (a Desk
+     not yet updated) waits too. On an account of their own, as the third holds its orders */
+  const U3 = U2;
+  U2 = "oatc-held";
+  await kv.put("u:" + U2, JSON.stringify({ prices: { digest: "as-them-list" } }));
+  pvExtra = { flags: ["RM 745 for the goods is RM 5 under their partner price of RM 750: their schedule at this size, never under COGS (RM 750 for this order)."], held: { rm: 750, mark: "partner", under: true } };
+  const j13b = await place2(line());
+  const t13b = timeline.slice();
+  pvExtra = { held: undefined };
+  const j13c = await place2(line());
+  ok(j13b.agreed && j13b.agreed.accepted === false && j13b.agreed.why === "Its list price is under their partner price, so agree it under Orders." && !t13b.some((x) => x[1] === "accept")
+    && j13c.agreed && j13c.agreed.accepted === false && !timeline.some((x) => x[1] === "accept"),
+    "A13b a partner's own order the preview holds under their partner price is never agreed blind and says so in his words, and a preview that says nothing of what it is held to waits too: "
+      + JSON.stringify([j13b.agreed, j13c.agreed, t13b, timeline]));
+  U2 = U3;
   pvExtra = { prepay: true };
   const j14 = await place2(line());
   ok(j14.agreed && j14.agreed.accepted === true && j14.agreed.prepay === true, "A14 a verdict of paid in advance rides back with the agreement: " + JSON.stringify(j14.agreed));

@@ -5,6 +5,11 @@ import { allOrders, deskSeen, placeOrder, customerView, RID_RE, onBook, allPools
    he chose for it where the line asked none, so the trip's rows are drafted on one day. A line that does not agree says why and stays Placed. */
 const sheetLines = (o, orders) => (o && o.mode === "deliver" && o.sheet ? (orders || []).filter((x) => x && x.u === o.u && x.sheet === o.sheet && x.mode === "deliver"
   && !["cancelled", "declined"].includes(x.status)).sort((a, b) => String(a.id).localeCompare(String(b.id))) : []);
+/* 04 Dec 2026 (Fable's review): A ROW UNDER WHAT ITS ACCOUNT IS HELD TO IS NEVER AGREED BLIND (rule 5). The Desk's preview says so in `held.under`
+   (the Floor, or a partner's own price on his own order), never in a flag's words, which name a partner's price apart; a preview with no `held`
+   (a Desk not yet updated) is read as under, so the order waits for him. heldSays names what it is under, in his words */
+const heldUnder = (pv) => !(pv && pv.held && typeof pv.held === "object" && pv.held.under === false);
+const heldSays = (pv) => (pv && pv.held && pv.held.mark === "partner" ? "their partner price" : "today's Floor");
 async function sheetFollow(env, o, slot) {
   const lines = sheetLines(o, await allOrders(env, true));
   if (lines.length < 2 || lines[0].id !== o.id) return null;
@@ -13,7 +18,7 @@ async function sheetFollow(env, o, slot) {
     try {
       const body = Object.assign({ total: +f.total, delivery: 0 }, slot && !f.slot && !f.wantBy ? { slot } : {});
       const pv = await deskCall(env, "/_internal/maker/orders/" + f.id + "/preview", "POST", body);
-      if ((pv.flags || []).some((x) => /under the Floor/.test(String(x)))) { out.push({ id: f.id, accepted: false, why: "Its price is under today's Floor, so agree it on its own." }); continue; }
+      if (heldUnder(pv)) { out.push({ id: f.id, accepted: false, why: "Its price is under " + heldSays(pv) + ", so agree it on its own." }); continue; }
       const ac = await deskCall(env, "/_internal/maker/orders/" + f.id + "/accept", "POST", Object.assign({}, body, { hash: pv.hash }));
       out.push(ac.approved ? { id: f.id, accepted: true } : { id: f.id, accepted: false, why: ac.differs ? "Its row differs, so it waits under Approve." : "Its row is being drafted." });
     } catch (error) { out.push({ id: f.id, accepted: false, why: oneSentence(error && error.message || error) }); }
@@ -509,7 +514,7 @@ async function asPlaced(env, o, reread) {
   if (o.mode === "deliver") return { accepted: false, why: "Set its delivery charge under Orders to agree it." };
   try {
     const pv = await deskCall(env, "/_internal/maker/orders/" + o.id + "/preview", "POST", {});
-    if ((pv.flags || []).some((f) => /under the Floor/.test(String(f)))) return { accepted: false, why: "Its list price is under today's Floor, so agree it under Orders." };
+    if (heldUnder(pv)) return { accepted: false, why: "Its list price is under " + heldSays(pv) + ", so agree it under Orders." };
     const ac = await deskCall(env, "/_internal/maker/orders/" + o.id + "/accept", "POST", { hash: pv.hash });
     if (ac.approved) return pv.prepay ? { accepted: true, prepay: true } : { accepted: true };
     return { accepted: false, why: ac.differs ? "Its row differs from the price you saw, so it waits under Approve." : "Its row is being drafted, so it is agreed once it lands." };

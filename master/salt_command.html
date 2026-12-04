@@ -14490,8 +14490,13 @@ function boundaryScan(){
      against an oil cost base and produced a confident, meaningless breach. */
   pSales(PROD).forEach(s=>{
     if(s.cancelled||txStat(s).order!=='Pending')return;
-    const fl=floorTotal(s.qty); if(!(fl>0)||!(s.total>0))return;
+    /* 04 Dec 2026, his decision (Fable's review): a partner's OWN pending order is held to his own price at its size, his schedule and never under
+       COGS (the drafter's heldFor, the desk's cardQuote), and named in his words; his -R resale and everyone else are measured on the Floor, as before */
+    const own=isPartner(s.customer)&&!isResellAcct(s.customer),pc=own?cardQuote(s.customer,+s.qty):null,held=pc>0;
+    const fl=held?pc:floorTotal(s.qty); if(!(fl>0)||!(s.total>0))return;
     const gap=+(fl-s.total).toFixed(2); if(gap<=0.009)return;
+    if(held){add('watch','Pending under partner price',s.customer,fmt0(s.total)+' for '+units(s.qty)+', '+fmt0(gap)+' under their '+fmt0(fl)+' partner price',
+      'nothing has moved, so this is the cheapest moment to reprice it; their partner price is their schedule at this size, never under COGS');return;}
     add('watch','Pending under floor',s.customer,
       fmt0(s.total)+' for '+units(s.qty)+', '+fmt0(gap)+' under the '+fmt0(fl)+' floor',
       'nothing has moved, so this is the cheapest moment to reprice it; measured on replacement cost, not on the lot, because no lot has been drawn');});

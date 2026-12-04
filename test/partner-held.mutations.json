@@ -6,7 +6,7 @@
   "replace": "  return fl;"
  },
  {
-  "name": "heldFor lowers a non-partner too, whose card sits under the Floor",
+  "name": "heldFor holds a party the snapshot still names a partner and the book no longer does",
   "file": "src/drafter.js",
   "find": "  if (!((book.state && book.state.partners) || []).includes(owner)) return fl;\n",
   "replace": ""
@@ -14,8 +14,8 @@
  {
   "name": "heldFor lowers his -R account too",
   "file": "src/drafter.js",
-  "find": "  if (POSITION_ENGINE.isBucket(code)) return fl;\n  const card = PRICING_ENGINE.cardAt(book.pricing, owner",
-  "replace": "  const card = PRICING_ENGINE.cardAt(book.pricing, owner"
+  "find": "  if (POSITION_ENGINE.isBucket(code)) return fl;\n  const snap = book.pricing",
+  "replace": "  const snap = book.pricing"
  },
  {
   "name": "Accept reads the Floor again",
@@ -32,7 +32,7 @@
  {
   "name": "restateTap reads the Floor again",
   "file": "engine/stages.mjs",
-  "find": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, partyOnBook(o, o.code));",
+  "find": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code));",
   "replace": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, null);"
  },
  {
@@ -44,7 +44,7 @@
  {
   "name": "ledger-amend's refusal reads the Floor again",
   "file": "src/maker-inputs.js",
-  "find": "      const fl = heldFor(book, row.product || \"salt\", q, f.party == null && f.stream == null && f.assoc == null ? row.customer : null);",
+  "find": "      const fl = heldFor(book, row.product || \"salt\", q, !moves ? row.customer : f.stream == null && f.assoc == null ? f.party : null);",
   "replace": "      const fl = heldFor(book, row.product || \"salt\", q, null);"
  },
  {
@@ -61,8 +61,8 @@
  {
   "name": "the ask names the Floor and a loss under his partner price",
   "file": "engine/oneoff.mjs",
-  "find": "  const error = out.side === \"under\" && fl && fl.held === \"partner\"",
-  "replace": "  const error = out.side === \"under\" && false"
+  "find": "  const partner = out.side === \"under\" && !!fl && fl.held === \"partner\";",
+  "replace": "  const partner = false;"
  },
  {
   "name": "floorRefusal names the floor under his partner price",
@@ -105,5 +105,141 @@
   "file": "src/maker-inputs.js",
   "find": "\" is under \" + (fl.held === \"partner\" ? \"their partner price\" : \"the floor\") + \" of RM \"",
   "replace": "\" is under the floor of RM \""
+ },
+ {
+  "name": "heldFor holds his card only under the Floor again",
+  "file": "src/drafter.js",
+  "find": "  return isNum(card) && card > 0 ? Object.assign({}, fl, { floor: +(+card).toFixed(2), held: \"partner\", trueFloor: fl.floor }) : fl;",
+  "replace": "  return isNum(card) && card > 0 && card < fl.floor - 0.005 ? Object.assign({}, fl, { floor: +(+card).toFixed(2), held: \"partner\", trueFloor: fl.floor }) : fl;"
+ },
+ {
+  "name": "heldFor takes his card where the snapshot does not name him a partner",
+  "file": "src/drafter.js",
+  "find": "  if (!((snap && snap.partners) || []).includes(owner)) return fl;\n",
+  "replace": ""
+ },
+ {
+  "name": "heldFor holds to a card it cannot read, at RM 0",
+  "file": "src/drafter.js",
+  "find": "  return isNum(card) && card > 0 ? Object.assign(",
+  "replace": "  return true ? Object.assign("
+ },
+ {
+  "name": "the ask says no loss under what the order costs",
+  "file": "engine/oneoff.mjs",
+  "find": "(loss != null ? \": a loss of \" + rm(loss) + \" on this order\" : \"\")",
+  "replace": "(\"\")"
+ },
+ {
+  "name": "the ask's loss is read against his price, not what the order costs",
+  "file": "engine/oneoff.mjs",
+  "find": "typed < fl.cost - 0.005 ? +(fl.cost - typed).toFixed(2) : null;",
+  "replace": "typed < out.floor - 0.005 ? +(out.floor - typed).toFixed(2) : null;"
+ },
+ {
+  "name": "the ask's floor is his price, not the Floor",
+  "file": "engine/oneoff.mjs",
+  "find": "    partner ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: out.floor, mark: \"partner\", under: true } } : {},",
+  "replace": "    partner ? { held: { rm: out.floor, mark: \"partner\", under: true } } : {},"
+ },
+ {
+  "name": "the ask carries no held figure",
+  "file": "engine/oneoff.mjs",
+  "find": "    partner ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: out.floor, mark: \"partner\", under: true } } : {},",
+  "replace": "    partner ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact } } : {},"
+ },
+ {
+  "name": "floorRefusal's floor is his price, not the Floor",
+  "file": "engine/stages.mjs",
+  "find": "      fl.held === \"partner\" ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: fl.floor, mark: \"partner\", under: true } } : {});",
+  "replace": "      fl.held === \"partner\" ? { held: { rm: fl.floor, mark: \"partner\", under: true } } : {});"
+ },
+ {
+  "name": "floorRefusal carries no held figure",
+  "file": "engine/stages.mjs",
+  "find": "      fl.held === \"partner\" ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: fl.floor, mark: \"partner\", under: true } } : {});",
+  "replace": "      fl.held === \"partner\" ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact } } : {});"
+ },
+ {
+  "name": "the preview says nothing of what the goods are held to",
+  "file": "src/orders.js",
+  "find": "    held: held ? { rm: held.floor, mark: held.held || null, under: goods < held.floor - 0.005 } : { rm: null, mark: null, under: false },\n",
+  "replace": ""
+ },
+ {
+  "name": "the preview's under reads the Floor, not what the goods are held to",
+  "file": "src/orders.js",
+  "find": "under: goods < held.floor - 0.005 }",
+  "replace": "under: !!fl && goods < fl.floor - 0.005 }"
+ },
+ {
+  "name": "the Counter's amendment reads the order before the change",
+  "file": "src/orders.js",
+  "find": "partyOnBook({ forFriend: body.forFriend === true }, owner)",
+  "replace": "partyOnBook(found.order, owner)"
+ },
+ {
+  "name": "the Counter's amendment reads the bare code",
+  "file": "src/orders.js",
+  "find": "partyOnBook({ forFriend: body.forFriend === true }, owner)",
+  "replace": "owner"
+ },
+ {
+  "name": "restateTap reads the order's tick, not the row's account",
+  "file": "engine/stages.mjs",
+  "find": "onRow ? onRow.customer : partyOnBook(o, o.code)",
+  "replace": "partyOnBook(o, o.code)"
+ },
+ {
+  "name": "restateTap reads the bare code for an order whose row is not on the book",
+  "file": "engine/stages.mjs",
+  "find": "onRow ? onRow.customer : partyOnBook(o, o.code)",
+  "replace": "onRow ? onRow.customer : o.code"
+ },
+ {
+  "name": "Accept reads the bare code, not the party on the book",
+  "file": "src/orders.js",
+  "find": "  const held = heldFor(book, product, qty, partyOnBook(agreed, code));",
+  "replace": "  const held = heldFor(book, product, qty, code);"
+ },
+ {
+  "name": "a take held to the -100% post keeps his partner words",
+  "file": "src/orders.js",
+  "find": "Object.assign({}, held, { floor: bnd.low, held: null })",
+  "replace": "Object.assign({}, held, { floor: bnd.low })"
+ },
+ {
+  "name": "a take is held to the Floor, not his price",
+  "file": "src/orders.js",
+  "find": "  const flHeld = held && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;",
+  "replace": "  const flHeld = fl && bnd && Number.isFinite(bnd.low) && bnd.low < fl.floor ? Object.assign({}, fl, { floor: bnd.low, held: null }) : fl;"
+ },
+ {
+  "name": "a Correction moving his row's account alone is not checked",
+  "file": "src/maker-inputs.js",
+  "find": "(f.qty != null || f.total != null || stood)",
+  "replace": "(f.qty != null || f.total != null)"
+ },
+ {
+  "name": "a Correction is read on the row's old account",
+  "file": "src/maker-inputs.js",
+  "find": "!moves ? row.customer : f.stream == null && f.assoc == null ? f.party : null",
+  "replace": "row.customer"
+ },
+ {
+  "name": "a Correction moving his row to another partner is held to the Floor",
+  "file": "src/maker-inputs.js",
+  "find": "!moves ? row.customer : f.stream == null && f.assoc == null ? f.party : null",
+  "replace": "!moves ? row.customer : null"
+ },
+ {
+  "name": "a partner's own Pending order is measured on the Floor again",
+  "find": "const own=isPartner(s.customer)&&!isResellAcct(s.customer),pc=own?cardQuote(s.customer,+s.qty):null,held=pc>0;",
+  "replace": "const own=false,pc=null,held=false;"
+ },
+ {
+  "name": "a partner's Pending order under his price is named under the floor",
+  "find": "    if(held){add('watch','Pending under partner price',",
+  "replace": "    if(false){add('watch','Pending under partner price',"
  }
 ]

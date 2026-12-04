@@ -530,19 +530,23 @@ export function leastFor(book, product, qty) {
 }
 
 /* 04 Dec 2026, HIS DECISION: WHAT A FIGURE TYPED FOR THIS ACCOUNT IS HELD TO AT A SIZE. floorFor's answer, the Floor, except a partner's own
-   account: his price is his schedule, never under COGS (the engine's partnerTotal, read off the snapshot as his card through cardAt), and where
-   that sits under the Floor his figure is held to it instead, marked `held: "partner"`, so his own price is never asked as under the Floor. His
-   -R account keeps the Floor (a resale is to an end buyer), and so does everyone else. `floor` is the figure held to; floorFor is the Floor. */
+   account, held to his card at EVERY size, over the Floor as well as under it (Fable's review: a figure under his own price is asked, in his
+   words): his price is his schedule, never under COGS (the engine's partnerTotal, read off the snapshot as his card through cardAt, which off the
+   board and past its last size quotes his schedule as it stands, flat beyond it), so the hold never falls under cost. `floor` is the figure held
+   to, marked `held: "partner"`, and `trueFloor` the Floor itself. His -R account keeps the Floor (a resale is to an end buyer), and so does
+   everyone else; so does he where the pricing snapshot, which trails the book, does not name him a partner too, or his card cannot be read. */
 export function heldFor(book, product, qty, code) {
   const fl = floorFor(book, product, qty);
   if (!fl || typeof code !== "string") return fl;
   const owner = POSITION_ENGINE.ownerCode(code);
   if (!((book.state && book.state.partners) || []).includes(owner)) return fl;
   if (POSITION_ENGINE.isBucket(code)) return fl;
+  const snap = book.pricing && book.pricing.byProduct && book.pricing.byProduct[product || "salt"];
+  if (!((snap && snap.partners) || []).includes(owner)) return fl;
   const card = PRICING_ENGINE.cardAt(book.pricing, owner, product || "salt", qty).card;
-  return isNum(card) && card > 0 && card < fl.floor - 0.005 ? Object.assign({}, fl, { floor: +(+card).toFixed(2), held: "partner" }) : fl;
+  return isNum(card) && card > 0 ? Object.assign({}, fl, { floor: +(+card).toFixed(2), held: "partner", trueFloor: fl.floor }) : fl;
 }
-/* the mark a row's figure is held to, for the one-off flag's words: "partner" on a partner's own account where his price sits under the Floor */
+/* the mark a row's figure is held to, for the one-off flag's words: "partner" on a partner's own account, held to his price at every size */
 const heldOf = (book, row) => { const h = row && heldFor(book, row.product || "salt", +row.qty, row.customer); return h && h.held ? h.held : null; };
 
 /* ---- what a party pays: flag 2 below and the card's "usual" read this one copy (S11 11.1) ---- */
@@ -662,7 +666,7 @@ export function flagsFor(entry, row, book, priced) {
         change rather than a caption on it.
         AND IT NAMES WHICH FLOOR. RM10 separates delivered from collected where RM50 used to,
         so "the floor" now reads as one thing when it is two. */
-  /* 04 Dec 2026 (his decision): a partner's own row is held to his partner price where that sits under the Floor (heldFor), and says so */
+  /* 04 Dec 2026 (his decision): a partner's own row is held to his partner price at every size (heldFor), and says so */
   const fl = isSale ? heldFor(book, p, qty, row.customer) : null;
   if (fl && isNum(total) && total < fl.floor - 0.005) {
     /* v502: ONE FLOOR; since 05 Oct 2026 it is COGS times the size, no leak in it. Delivery is a figure on the order,

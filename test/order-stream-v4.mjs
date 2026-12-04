@@ -85,7 +85,7 @@ export async function run({ ok }) {
   await kv.put("u:" + U, J({ prices: { digest: "dg" } }));
   Object.assign(env, { COUNTER_MAKER_KEY: "k".repeat(32), DESK_MAKER: { fetch: async (req) => {
     const path = new URL(req.url).pathname;
-    const out = /\/preview$/.test(path) ? { ok: true, hash: "h".repeat(64), flags: [] } : { ok: true, approved: true };
+    const out = /\/preview$/.test(path) ? { ok: true, hash: "h".repeat(64), flags: [], held: { rm: null, mark: null, under: false } } : { ok: true, approved: true };
     return new Response(J(out), { status: 200 });
   } } });
   const realF = globalThis.fetch;
