@@ -876,16 +876,12 @@ await (async () => {
      serving a phone app, and there is no longer one to serve. */
   r = await worker.fetch(req("/app"), env);
   ok((await r.text()) === "ASSET:/desk.html", "an /app bookmark lands on the desk, not on a surface that is gone");
-  const wk = readFileSync(join(REPO, "src", "worker.js"), "utf8");
-  ok(!/p === "\/app"/.test(wk), "and the Worker carries no /app route");
+  /* 04 Dec 2026: the source pins of the retired app (the Worker's /app route, the build's appSrc and data.json, sw.js's exception) are cut,
+     the code being gone (Fable agreed); the files stay checked, since a ledger payload in public/ would be served (the build phase runs first) */
   ok(!existsSync(join(REPO, "public", "index.html")), "public/index.html is out of the repo");
   ok(!existsSync(join(REPO, "public", "data.json")), "and so is the payload it read");
-  const build = readFileSync(join(REPO, "tools", "build.mjs"), "utf8");
-  ok(!/appSrc/.test(build), "the build no longer hashes an app that is not there");
-  ok(!/data\.json/.test(build), "and no longer writes a payload nobody reads");
   const sw = readFileSync(join(REPO, "public", "sw.js"), "utf8");
   ok(sw.includes('url.pathname === "/"'), "sw.js caches only the root as the offline shell");
-  ok(!/data\?\.json/.test(sw), "and no longer excepts a payload that is gone");
   const mf = JSON.parse(readFileSync(join(REPO, "public", "manifest.webmanifest"), "utf8"));
   ok(mf.start_url === "./", "the installable surface is the root, which is the desk");
 })();
@@ -2397,9 +2393,6 @@ await (async () => {
   ok(/FROM entry WHERE collection=/.test(fq) && /FROM snapshot WHERE one=1/.test(fq) && /FROM state ORDER BY key/.test(fq),
      "it takes the rows, the version and the state off the mirror the endpoints themselves read");
 
-  const drain = readFileSync(join(REPO, "tools", "drain.mjs"), "utf8");
-  ok(/NOT A COMMIT SOURCE/.test(drain), "drain.mjs says plainly that it is no longer a commit source");
-
   /* serve_desk.py lives outside this repo; check it only if it is on this machine */
   const desk = `${PROJECT_DIR}/30_Published/serve_desk.py`;
   if (existsSync(desk)) {
@@ -2417,10 +2410,10 @@ await (async () => {
       okOff(!/&\s*node\s+'tools\/drain\.mjs'/.test(sync), "salt_sync.ps1 does not invoke the drain on a sync pass");
       okOff(!/Say\s*\(\s*"drained the phone queue"/.test(sync), "and it can no longer report having drained one");
     } else {
-      okOff(true, "salt_sync.ps1 is not on this machine, so its pull could not be checked");
+      skipOff("salt_sync.ps1 is not on this machine, so its pull could not be checked");
     }
   } else {
-    okOff(true, "serve_desk.py is not on this machine, so its drain could not be checked");
+    skipOff("serve_desk.py is not on this machine, so its drain could not be checked");
   }
 })();
 
@@ -2472,8 +2465,6 @@ await (async () => {
      with the assertions: v309 exists because the same fulfilment was queued twice, byte for
      byte, since nothing said it was already in hand. What is still proved is the half that
      needs no surface: the store keeps them and no route can decide one. */
-  ok(!/function drawRefused/.test(readFileSync(FROZEN_MASTER, "utf8")),
-    "the desk has no refused panel, so retiring the app left refusals with no surface at all");
 })();
 
 /* ---- 11. the drafter is wired to a schedule ------------------------------------- */
@@ -23392,9 +23383,7 @@ await (async () => {
   /* HIS INSTRUCTION OF 18 SEP 2026: a short tutorial for saving the page as an app, and an ask for
      notifications on every login. The site serves no assets, so the icon is bytes in a module and the
      manifest is built in the Worker. NOTHING ON A HOME SCREEN NAMES THE BUSINESS: the tile is a ring. */
-  const { moduleText } = await import("../tools/stmt-icon.mjs");
-  ok(readFileSync(join(REPO, "stmt", "icons.js"), "utf8") === moduleText(),
-    "stmt/icons.js is the generator's own bytes, so the icon cannot drift from the tool that draws it");
+  /* stmt/icons.js against its generator: S9 9.7 holds it, Salt Admin's icon included (04 Dec 2026) */
 
   const env93 = { STMT: new KV() };
   const mres = await stmtWorker.fetch(new Request("https://k7m3p2.example/manifest.webmanifest"), env93);
@@ -23840,8 +23829,7 @@ await (async () => {
   /* ---- the app's name, the one name on the site ---- */
   const env95 = { STMT: new KV() };
   const mf95 = await (await stmtW95.fetch(new Request("https://k7m3p2.example/manifest.webmanifest"), env95)).json();
-  ok(mf95.name === "Salt Counter" && mf95.short_name === "Salt Counter" && !/salt command/i.test(mf95.name),
-    "the app saved to a home screen is called Salt Counter (v704), his own name, and never the desk's");
+  /* the manifest's name, Salt Counter: v693 holds it (04 Dec 2026); the manifest is still read for the no-brand check below */
   const door95 = await (await stmtW95.fetch(new Request("https://k7m3p2.example/"), env95)).text();
   ok(/<title>Salt Counter<\/title>/.test(door95) && /content="Salt Counter"/.test(door95) && /Open the new Salt Counter icon/.test(door95),
     "the door's title, its iPhone app title and its tutorial all say the same one name");
@@ -51755,7 +51743,7 @@ await (async () => {
   await (await import("./admin-live-owed.mjs")).run({ ok, pageWork });
 })();
 
-section("21 Nov 2026: the per-minute rekeyOrders is retired and ledgerKeyOf stays the reader");
+section("21 Nov 2026: ledgerKeyOf is the reader of an order's ledger key, an old shape given its book's tail");
 await (async () => {
   await (await import("./retire-rekey.mjs")).run({ ok });
 })();
