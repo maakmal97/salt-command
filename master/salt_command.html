@@ -9255,8 +9255,17 @@ function quoteOff(snap,code,qty){
   try{const v=quoteAt(qty,costStack(I.cost),I.policy,d);return v!=null&&isFinite(v)&&v>0?v:null;}
   catch(e){return null;}
 }
+/* 04 DEC 2026, HIS DECISION: THE DAY'S MEDIAN AT A SIZE, READ OFF THE PRICING SNAPSHOT: quoteAt at nought on the snapshot's own inputs, its policy
+   carrying the day's market move and price test, on a book whose rule is a Set Price (`drift`, salt); null otherwise. The drafter stamps it on every
+   salt sale (medRM, medQty, as it stamps listRM), and a partner's row counts toward his reward only over it (the position engine's overMedian). */
+function medianAt(pricing,product,qty){
+  const snap=pricing&&pricing.byProduct&&pricing.byProduct[product],I=snap&&snap.inputs;
+  if(!I||!I.cost||!I.policy||!I.policy.tierRule||!I.policy.tierRule.drift||!(qty>0))return null;
+  try{const v=quoteAt(qty,costStack(I.cost),I.policy,0);return v!=null&&isFinite(v)&&v>0?v:null;}
+  catch(e){return null;}
+}
 
-return {cardAt:cardAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderMarkup,ladderMargin:ladderMargin,ladderCogs:ladderCogs,
+return {cardAt:cardAt,medianAt:medianAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderMarkup,ladderMargin:ladderMargin,ladderCogs:ladderCogs,
         ladderRound:ladderRound,ladderWalk:ladderWalk,ladderAsk:ladderAsk,lotCost:lotCost,
         floorTotal:floorTotal,floorBase:floorBase,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
         setMultiple:setMultiple,withPoints:withPoints,driftOk:driftOk,pctBook:pctBook,driftMultiple:driftMultiple,shareAt:shareAt,LIFT_MIN:LIFT_MIN,LIFT_MAX:LIFT_MAX,

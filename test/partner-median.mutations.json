@@ -1,0 +1,50 @@
+[
+ {
+  "name": "the drafter's stamp is dropped",
+  "file": "src/drafter.js",
+  "find": "  if (med != null && isFinite(med) && med > 0) { row.medRM = +(+med).toFixed(2); row.medQty = +row.qty; }\n",
+  "replace": ""
+ },
+ {
+  "name": "the Median is read off a policy with the day's move left out",
+  "file": "engine/pricing.mjs",
+  "find": "try{const v=quoteAt(qty,costStack(I.cost),I.policy,0);return v!=null&&isFinite(v)&&v>0?v:null;}",
+  "replace": "try{const v=quoteAt(qty,costStack(I.cost),Object.assign({},I.policy,{market:null}),0);return v!=null&&isFinite(v)&&v>0?v:null;}"
+ },
+ {
+  "name": "medianAt reads a stated board too",
+  "file": "engine/pricing.mjs",
+  "find": "if(!I||!I.cost||!I.policy||!I.policy.tierRule||!I.policy.tierRule.drift||!(qty>0))return null;",
+  "replace": "if(!I||!I.cost||!I.policy||!I.policy.tierRule||!(qty>0))return null;"
+ },
+ {
+  "name": "an oil sale is stamped with salt's Median",
+  "file": "src/drafter.js",
+  "find": "  if (!row || (row.product || \"salt\") !== \"salt\" || !(+row.qty > 0)) return row;",
+  "replace": "  if (!row || !(+row.qty > 0)) return row;"
+ },
+ {
+  "name": "the fold skips the re-stamp at a new size",
+  "file": "engine/apply.mjs",
+  "find": "        else if (!(Math.abs(+it.target.medQty - +it.target.qty) <= 0.0004)) {",
+  "replace": "        else if (false) {"
+ },
+ {
+  "name": "the fold overwrites the stamp at the same size",
+  "file": "engine/apply.mjs",
+  "find": "        else if (!(Math.abs(+it.target.medQty - +it.target.qty) <= 0.0004)) {",
+  "replace": "        else if (true) {"
+ },
+ {
+  "name": "a row moved to oil keeps a Median",
+  "file": "engine/apply.mjs",
+  "find": "        if (prodOf(it.target) !== \"salt\") { delete it.target.medRM; delete it.target.medQty; }",
+  "replace": "        if (false) { delete it.target.medRM; delete it.target.medQty; }"
+ },
+ {
+  "name": "the fold stamps a row that had none",
+  "file": "engine/apply.mjs",
+  "find": "(f.qty != null || f.product != null || f.party != null) && it.target.medRM != null && c.pricing) {",
+  "replace": "(f.qty != null || f.product != null || f.party != null) && c.pricing) {"
+ }
+]

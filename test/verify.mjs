@@ -49111,6 +49111,11 @@ await (async () => {
   /* its mutations: ./partner-held.mutations.json */
   await (await import("./partner-held.mjs")).run({ ok, skip: skipOff });
 })();
+section("04 Dec 2026: every salt sale carries the day's Median");
+await (async () => {
+  /* its mutations: ./partner-median.mutations.json */
+  await (await import("./partner-median.mjs")).run({ ok });
+})();
 section("10 Nov 2026: salt's Floor carries the non-revenue salt, measured live, and the Set Price and the Ceiling stay on COGS");
 await (async () => {
   await (await import("./floor-nrs.mjs")).run({ ok });

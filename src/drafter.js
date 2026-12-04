@@ -406,7 +406,10 @@ export function costFor(book, product) {
 /* THEIR PRICE ON THE ROW (the associate reward, 20 Oct 2026, his rule 4): from the reward's switch, every salt sale carries what their own
    card says for its size (listRM) and that size (listQty), read off the PRICING snapshot (the engine's cardAt, the figure the Accept preview
    showed unless a % or a lot moved between the two) and never a figure carried on the entry. It prices nothing: the walk reads it as the
-   discount he gave under their price, his information only. A partner's card is the Floor. No card, no stamp. */
+   discount he gave under their price, his information only. A partner's card is his own schedule, never under COGS (04 Dec 2026). No card, no
+   stamp. 04 Dec 2026 (his decision): beside it, under the same conditions, the day's Median at its size (medRM, medQty, the engine's medianAt off
+   the same snapshot), on every salt sale whoever buys it, so a party made partner later is never failed for want of one: a partner's row counts
+   toward his reward only over it (the position engine's overMedian). */
 /* 13 Nov 2026 (Fable): a new statement customer naming no salt figure is started by the fold at the rule's `start` (engine/apply.mjs `fresh`), so the
    Approve card says so; read off the PRICING snapshot's rule, nothing on the entry */
 export function startLine(book, roster, code, kind, pay, at) {
@@ -423,6 +426,8 @@ export function listStamp(row, book, listed) {
   /* 13 Nov 2026: a site order carries the total its sealed list quoted at Place; their price is the lower of that and the card today */
   const card = card0 != null && +listed > 0 ? Math.min(card0, +listed) : card0;
   if (card != null && isFinite(card) && card > 0) { row.listRM = +(+card).toFixed(2); row.listQty = +row.qty; }
+  const med = PRICING_ENGINE.medianAt(book && book.pricing, "salt", +row.qty);
+  if (med != null && isFinite(med) && med > 0) { row.medRM = +(+med).toFixed(2); row.medQty = +row.qty; }
   return row;
 }
 export function cogsFor(book, product, onOrBefore) {

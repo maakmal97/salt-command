@@ -1148,6 +1148,17 @@ function bookItem(book, it, c) {
         if (prodOf(it.target) === "salt" && card != null && isFinite(card) && card > 0) { it.target.listRM = +(was != null ? Math.min(card, was) : +card).toFixed(2); it.target.listQty = +it.target.qty; }
         else { delete it.target.listRM; delete it.target.listQty; }
       }
+      /* 04 Dec 2026 (his decision): and the day's Median it was stamped with (medRM, medQty): a restated size takes the Median for the new size off
+         the same snapshot; at the same size, on a restated party, or on a restated total alone, it stands; a row no longer salt loses it. A row
+         with no stamp stays without */
+      if (it.dir !== "BUY" && f && (f.qty != null || f.product != null || f.party != null) && it.target.medRM != null && c.pricing) {
+        if (prodOf(it.target) !== "salt") { delete it.target.medRM; delete it.target.medQty; }
+        else if (!(Math.abs(+it.target.medQty - +it.target.qty) <= 0.0004)) {
+          const med = PRICING_ENGINE.medianAt(c.pricing, "salt", +it.target.qty);
+          if (med != null && isFinite(med) && med > 0) { it.target.medRM = +(+med).toFixed(2); it.target.medQty = +it.target.qty; }
+          else { delete it.target.medRM; delete it.target.medQty; }
+        }
+      }
     } else if (it.append === "sales" || it.append === "purchases") {
       const row = { ...src.row };
       /* 05 OCT 2026: A NEW SALE KEEPS THE DRAFTER'S COST. The drafter costs a sale at COGS off the latest purchase on or
