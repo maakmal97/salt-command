@@ -20751,11 +20751,18 @@ function rewardSchemeWords(prod){
   const w=rewardWalkOf(null);
   if(w&&w.step!=null){const d=String(w.since);return {walk:true,
     unit:'every '+w.times+' units’ landed cost of margin, '+fmt0(w.step)+' today',
+    partner:partnerRuleWords(),
     window:'paid in full, from '+(+d.slice(8))+' '+MAP_MON[+d.slice(5,7)-1]+' '+d.slice(0,4),
     r3:'For the reward, the orders of a customer they introduce count here in that customer’s first '+nDays(POSITION_ENGINE.R3_DAYS)+', at full margin, and none after.'};}
   return {walk:false,unit:'every '+fmt0(rewardUnitMargin(prod,'associate'))+' of an associate’s margin, '+fmt0(rewardUnitMargin(prod))+' of a customer’s',
     window:'whole ledger',
     r3:'For the reward, the margin on every order of each customer they introduced counts in the same pool, one step down only, against a hurdle '+rewardR3Hurdle(prod)+' times higher, since each of those orders also counts for its own customer.'};
+}
+/* 04 DEC 2026 (Fable's whole-diff review): THE PARTNER RULE IN THE SCHEME'S WORDS, where the scheme names its day (REWARD.stated.salt.partner.since,
+   the engine's partnerGate): from then a partner's own, resale and R3 orders count only over the day's Median; null with no day */
+function partnerRuleWords(){
+  const P=REWARD.stated.salt&&REWARD.stated.salt.partner,d=P&&typeof P.since==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(P.since)?P.since:null;
+  return d?'from '+(+d.slice(8))+' '+MAP_MON[+d.slice(5,7)-1]+' '+d.slice(0,4)+', a partner’s own, resale and R3 orders count only over the day’s Median':null;
 }
 /* 21 OCT 2026: WHAT COUNTS FOR A CUSTOMER, in his words; null before the loyalty unit's switch */
 function loyalRuleTxt(){const s=REWARD.stated.salt&&REWARD.stated.salt.loyal;return s?'a unit at cost per '+s.every+' units at their price, paused by a late payment or a write-off':null;}
@@ -20896,7 +20903,8 @@ function networkStats(){
     return {id,kind:isR0?'R0':'R2',partner:!isR0&&isPartner(id),direct,indirect,r3,referrals:refs,dsN:conns,connKind:isR0?'referred':(ds.size&&refs.length?'linked':refs.length?'referred':'end cust'),
       dsResell:resellN,total:direct+indirect,share,starN,
       earned,toNext,unit,marginMine:bm.mine.margin,nMine:bm.mine.n,marginIntro:bm.intro.margin,nIntro:bm.intro.n,r3x,marginTotal:pooled,
-      walk:walk&&!walk.error?{openRM:walk.open.rm,on:walk.open.on,rows:walk.rows,counted:walk.counted,r3:walk.r3?walk.r3.rows:0}:null};   /* r3: first-week orders of their referees counted (plan version 6), a count */
+      walk:walk&&!walk.error?{openRM:walk.open.rm,on:walk.open.on,rows:walk.rows,counted:walk.counted,r3:walk.r3?walk.r3.rows:0,
+        ...(Array.isArray(walk.gated)?{gated:walk.gated.length,unstamped:(walk.unstamped||[]).length}:{})}:null};   /* 04 Dec 2026: a partner's orders the gate left out, counts */   /* r3: first-week orders of their referees counted (plan version 6), a count */
   });
   /* 04 Dec 2026, his decision: R0 first, then the partners, then the rest, each by total made-you; a partner carries the title and no rank, so
      the #n ranks run over the associates alone */
@@ -21493,6 +21501,8 @@ function resellerCard(r){
   const rewardTbl=r.unit==null?'':r.walk?`<table class="salt-table" style="margin-top:10px"><thead><tr><th class="l salt-table__label">Margin toward the next unit</th><th>Orders</th><th>Margin</th></tr></thead><tbody>
     <tr><td class="l salt-table__label">Carried at the switch <span style="color:var(--dim)">${esc(r.walk.on)}</span></td><td></td><td>${fmt0(r.walk.openRM)}</td></tr>
     <tr><td class="l salt-table__label">Own buying and resale, paid in full since <span style="color:var(--dim)">R1 + R2</span></td><td>${r.walk.rows}</td><td>${fmt0(r.walk.counted)}</td></tr>
+    ${r.walk.gated!=null?`<tr><td class="l salt-table__label">Left out, at or under the day’s Median</td><td>${r.walk.gated}</td><td></td></tr>`:''}
+    ${r.walk.unstamped?`<tr><td class="l salt-table__label">Left out, no Median on the row</td><td>${r.walk.unstamped}</td><td></td></tr>`:''}
     <tr class="tot"><td class="l salt-table__label">Toward the next, ${rewardRuleTxt(PROD,'associate')}</td><td>${r.walk.rows}</td><td>${fmt0(r.marginTotal)}</td></tr>
   </tbody></table>
   <table class="salt-table" style="margin-top:8px"><thead><tr><th class="l salt-table__label">Units</th><th>Earned</th><th>Taken</th><th>Left</th><th>To the next</th></tr></thead><tbody>
@@ -21649,7 +21659,8 @@ function tabNetwork(){
       ${(RW=>!RW?`<span class="nchip" style="color:var(--dim)">no reward on this book</span>`:`<span class="nchip ngold" id="nwRwUnit">${RW.unit}</span>
       <span class="nop">&rarr;</span>
       <span class="nchip ng">one whole free unit</span>
-      <span class="nchip" style="color:var(--dim)" id="nwRwWin">${RW.window} &middot; written-off orders earn nothing</span>`)(rewardSchemeWords(PROD))}
+      <span class="nchip" style="color:var(--dim)" id="nwRwWin">${RW.window} &middot; written-off orders earn nothing</span>${RW.partner?`
+      <span class="nchip" style="color:var(--dim)" id="nwRwPartner">${RW.partner}</span>`:''}`)(rewardSchemeWords(PROD))}
     </div>
     <div class="neq">
       <span class="nchip nv">R1 Bought</span>

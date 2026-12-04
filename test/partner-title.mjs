@@ -3,7 +3,8 @@
    and numbers only the rest; his badge reads Partner with no number; the tree draws the partners between the co-founder and the associates, each
    labelled PARTNER; and the first KPI reads Network, "1 co-founder, 2 partners, N associates".
    On the frozen master, with an invented second partner who has sold nothing, so a sort by total alone would put him last. Every code made up for
-   it is invented. Mutations: test/partner-title.mutations.json. */
+   it is invented. The scheme states the partner rule from its day (REWARD.stated.salt.partner.since) under What counts, and why, and a partner's
+   card counts the orders the walk left out at or under the day's Median and with no Median on the row. Mutations: test/partner-title.mutations.json. */
 export async function run({ ok }) {
   const { openMaster } = await import("../tools/payload.mjs");
   const { w } = await openMaster(process.env.SALT_MASTER || undefined);
@@ -59,4 +60,20 @@ export async function run({ ok }) {
   const net = rd("phonePayload().people.network.map(function(r){return [r.id,r.partner];})");
   ok(net.length === ns.length && net.filter((r) => r[1] === true).map((r) => r[0]).sort().join() === pals.map((r) => r.id).sort().join() && net.every((r) => typeof r[1] === "boolean"),
     "the phone's network rows carry partner, true for the two partners and false for the rest: " + J(net.filter((r) => r[1])));
+  /* Fable's whole-diff review: the scheme states the partner rule where it names its day, beside the window under What counts, and why, and a
+     partner's card counts the orders the walk left out at or under the day's Median, and with no Median on the row, from its gated and unstamped.
+     The frozen book's partner, who has an opening, gets two invented rows paid in full the day after the partner day: one at its stamped Median, one
+     with no stamp */
+  const pDay = rd("REWARD.stated.salt.partner.since"), dd = String(pDay).split("-"), mon = rd("MAP_MON")[+dd[1] - 1];
+  const after = new Date(Date.parse(pDay + "T00:00:00Z") + 864e5).toISOString().slice(0, 10), P1 = pals.find((r) => r.id !== "CP8-ZED").id;
+  const paid = (rid, extra) => Object.assign({ rid, customer: P1, product: "salt", date: after, qty: 1, total: 100, cost: 50, cash: 100, deliveredQty: 1, deliveredOn: after, paidOn: after }, extra);
+  w.eval("sales.push(" + J(paid("s99971", { medRM: 100, medQty: 1 })) + "," + J(paid("s99972", {})) + ");recompute();");
+  const words = rd("rewardSchemeWords('salt')"), html4 = String(w.eval("tabNetwork()"));
+  const sw = rd("networkStats().filter(function(r){return r.id===" + J(P1) + ";}).map(function(r){return r.walk;})")[0];
+  const card = html4.split('<details class="rcard">').find((c) => c.includes('rname">' + P1 + "<")) || "";
+  const rule = "from " + (+dd[2]) + " " + mon + " " + dd[0] + ", a partner’s own, resale and R3 orders count only over the day’s Median";
+  ok(!!words && words.partner === rule && html4.includes('id="nwRwPartner">' + rule + "</span>") && !!sw && sw.gated === 1 && sw.unstamped === 1
+    && card.includes("Left out, at or under the day’s Median</td><td>1</td>") && card.includes("Left out, no Median on the row</td><td>1</td>"),
+    "What counts, and why states the partner rule from its day, and the partner's card counts one order left out at the Median and one with no Median on the row: "
+      + J({ words: words && words.partner, walk: sw, rows: (card.match(/Left out[^<]*<\/td><td>\d+/g) || []) }));
 }

@@ -63,5 +63,40 @@
   "name": "the co-founder's stub connector is drawn alone at narrow width",
   "find": "@media (max-width:600px){.ncol:has(+ .nbreak):first-child::before{display:none;}}",
   "replace": "@media (max-width:1px){.ncol:has(+ .nbreak):first-child::before{display:none;}}"
+ },
+ {
+  "name": "the scheme's words leave out the partner rule",
+  "find": "    partner:partnerRuleWords(),\n",
+  "replace": ""
+ },
+ {
+  "name": "What counts, and why leaves out the partner rule",
+  "find": "id=\"nwRwPartner\">${RW.partner}</span>",
+  "replace": "id=\"nwRwPartner\"></span>"
+ },
+ {
+  "name": "the partner rule's words lose its day",
+  "find": "return d?'from '+(+d.slice(8))+' '+MAP_MON[+d.slice(5,7)-1]+' '+d.slice(0,4)+', a partner",
+  "replace": "return d?'a partner"
+ },
+ {
+  "name": "a partner's card counts nothing left out at or under the Median",
+  "find": "{gated:walk.gated.length,",
+  "replace": "{gated:0,"
+ },
+ {
+  "name": "a partner's card counts no row with no Median",
+  "find": "unstamped:(walk.unstamped||[]).length}",
+  "replace": "unstamped:0}"
+ },
+ {
+  "name": "the card's row for orders at or under the Median goes",
+  "find": "    ${r.walk.gated!=null?`",
+  "replace": "    ${false?`"
+ },
+ {
+  "name": "the card's row for orders with no Median goes",
+  "find": "    ${r.walk.unstamped?`",
+  "replace": "    ${false?`"
  }
 ]
