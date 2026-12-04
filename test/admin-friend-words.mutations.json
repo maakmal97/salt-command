@@ -54,6 +54,18 @@
   "replace": "          ask.stream='R2';\n"
  },
  {
+  "name": "the price fill sends no date",
+  "file": "stmt/owner.js",
+  "find": "          if(tradeDate.value) ask.date=tradeDate.value;\n",
+  "replace": "\n"
+ },
+ {
+  "name": "a change of date does not fill the price again",
+  "file": "stmt/owner.js",
+  "find": "tradeAssoc,tradeDate,direction].forEach(function(c){ c.addEventListener('change',fillPrice); });",
+  "replace": "tradeAssoc,direction].forEach(function(c){ c.addEventListener('change',fillPrice); });"
+ },
+ {
   "name": "the reading box never asks as R2",
   "file": "stmt/owner.js",
   "find": "{ ask.party=tradeAssoc.value; ask.stream='R2'; } }",

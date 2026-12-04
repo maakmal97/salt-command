@@ -53,7 +53,8 @@ export async function run({ ok, pageWork }) {
     byAct(d, "nav.orders").click(); await ap.work.quiet(); byAct(d, "part.orders.approve").click(); await ap.work.quiet();
     const c = d.querySelector('#makerDrafts [data-maker-card="draft:' + flagged.id + '"]');
     const lines = c ? [...c.querySelectorAll(":scope > .amb-task__flags .apflag")].map((x) => x.textContent.trim()) : [];
-    ok(J(lines) === J(["RM 1135 for the goods is RM 5 under their friend price of RM 1140."]), "the Approve card asks on a price under a friend price, as it does under the Floor: " + J(lines));
+    ok(flagged.flags.length === 1 && J(lines) === J([flagged.flags[0].split(": ")[0] + "."]) && /under their friend price of RM 1140[.]$/.test(lines[0] || ""),
+      "the Approve card asks on the drafter's own flag under a friend price (src/drafter.js), as it does under the Floor: " + J([flagged.flags, lines]));
   } finally { ap.w.close(); }
 
   /* 3 */
@@ -125,6 +126,12 @@ export async function run({ ok, pageWork }) {
     const r2 = book().at(-1);
     ok(picked && !!own && own.party === "AX1-ZED" && !("stream" in own) && !!r2 && r2.party === "AX1-ZED" && r2.stream === "R2",
       "Record's price fill asks the reading on the associate with stream R2 for an R2 sale, and with no stream for a sale of his own: " + J([picked, own, r2]));
+    /* a date before the friend day prices on that date, and a change of date fills again */
+    const before = book().length;
+    await put("record.trade.date", "2026-11-05");
+    const dated = book().at(-1);
+    ok(!("date" in r2) && book().length > before && !!dated && dated.date === "2026-11-05" && dated.stream === "R2",
+      "Record's price fill sends the form's date, so a sale dated before the friend day is priced as the Desk holds it, and a change of date asks again: " + J([r2, dated, book().length - before]));
     /* the reading box: a total is typed */
     await put("record.trade.total", "1135");
     const boxAsk = asked.filter((b) => b.total === 1135);

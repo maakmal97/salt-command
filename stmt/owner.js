@@ -4472,13 +4472,15 @@ export const OWNER_JS = `
           var got=null, ask={direction:'sale',product:productCtl.value,qty:Number(qtyCtl.value),party:who};
           /* 05 Dec 2026 (his decision): an R2 sale books to the associate's resale account, so the Desk reads the price on that account, the friend price from the day the master names */
           if(tradeStream.value==='R2') ask.stream='R2';
+          /* 05 Dec 2026 (Opus's review): the row's own date prices it, so a sale dated before the friend day is filled at the partner's card, as the Desk holds the row, never the Median */
+          if(tradeDate.value) ask.date=tradeDate.value;
           try{ got=(await refs('/all/maker/trade-reading',ask)).reading; }catch(error){ got=null; }
           if(t!==ticket||own||!totalCtl.isConnected) return;
           if(!got||!got.card){ clear(); return; }
           totalCtl.value=String(got.card.rm); totalCtl.setAttribute('data-their','');
           totalCtl.dispatchEvent(new Event('change',{bubbles:true}));
         }
-        [productCtl,qtyCtl,tradeParty,tradeStream,tradeAssoc,direction].forEach(function(c){ c.addEventListener('change',fillPrice); });
+        [productCtl,qtyCtl,tradeParty,tradeStream,tradeAssoc,tradeDate,direction].forEach(function(c){ c.addEventListener('change',fillPrice); });
         tradeParty.addEventListener('input',fillPrice);
         return {fill:fillPrice, mine:function(v){ own=!!v; if(v) totalCtl.removeAttribute('data-their'); }};
       }
