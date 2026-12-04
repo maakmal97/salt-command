@@ -83,7 +83,10 @@ export async function run({ ok }) {
   /* 6. only from the friend day */
   const none = PL.priceList(mine, book, snap, now, null, null), later = PL.priceList(mine, book, snap, now, null, "2999-01-01");
   const src = (await import("node:fs")).readFileSync(new URL("../tools/stmt-publish.mjs", import.meta.url), "utf8");
+  const ms = (await import("node:fs")).readFileSync(new URL("../tools/make_statements.mjs", import.meta.url), "utf8");
   ok(typeof FD === "string" && /^\d{4}-\d{2}-\d{2}$/.test(FD) && !/"friend"/.test(J(none)) && !/"friend"/.test(J(later))
-    && PL.priceDigest(none, "k", "u1") === old(none, "k", "u1") && /friendDay = POSITION_ENGINE\.friendDay\(\{ REWARD: rb\.ledger\.REWARD \}\)/.test(src),
+    && PL.priceDigest(none, "k", "u1") === old(none, "k", "u1") && /friendDay = POSITION_ENGINE\.friendDay\(\{ REWARD: rb\.ledger\.REWARD \}\)/.test(src)
+    && /admins, \(opts && opts\.friendDay\) \|\| null\);/.test(src) && /issueUnread, friendDay, buildId/.test(src)
+    && /priceList\(code, book, pricing, now, supply, friendDay\)/.test(ms) && /supply, admins, friendDay\) \{/.test(ms),
     "the master names the friend day and the publish reads it off its own window; with no day, or one still to come, a partner's list has no friend block and the old stamp: " + J({ FD }));
 }

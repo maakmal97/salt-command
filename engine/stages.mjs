@@ -848,6 +848,8 @@ export const amendHolds = (d, book) => !!d && (d.status === "pending" || (d.stat
 const openOnly = (d, book) => !!d && d.status === "approved" && !committedBy(d, book) && heldOpen(book, d.id);
 /** Amend after Accept (06 Oct 2026): one Correction restating size, goods and delivery. ctx: { book, room, earlier: the order's
  *  Amendment drafts ({id, status, committed_at}, read by amendHolds against this book), live: a yes waiting on an amendment or null }. */
+/* the moment an order was agreed (Opus's re-check): the site keeps it on the order's `queued.ack`, the mark his yes writes */
+const ackOf = (o) => (o && o.queued && typeof o.queued.ack === "string" && o.queued.ack) || (o && typeof o.ack === "string" && o.ack) || null;
 export function restateTap(o, at, body, ctx) {
   const { book, room, earlier, live } = ctx;
   /* his answer of 17 Oct 2026: a completed order keeps Amend; figures that leave it owing open it again on the site */
@@ -896,7 +898,7 @@ export function restateTap(o, at, body, ctx) {
        friend day is held to the middle price (heldFor's "friend"), read on the row's own date; a row not on the book yet on the day its Accept
        dated it (Opus's review), and an undated row as an old one */
     const onRow = orderRow(book, o);
-    const fl = heldFor(book, o.product || "salt", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code), onRow ? (onRow.date || null) : dayOf(o, o.ack ? new Date(o.ack) : at));
+    const fl = heldFor(book, o.product || "salt", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code), onRow ? (onRow.date || null) : dayOf(o, ackOf(o) ? new Date(ackOf(o)) : at));
     if (!fl || !fl.exact) return { status: 409, error: "no floor is known at " + figs.qty + " unit, so no price can be set on it" };
     const band = bandFor(book, o.product || "salt", figs.qty);
     out = outsideBand(figs.total, fl, band);

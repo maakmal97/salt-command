@@ -32,7 +32,7 @@
  {
   "name": "restateTap reads the Floor again",
   "file": "engine/stages.mjs",
-  "find": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code), onRow ? (onRow.date || null) : dayOf(o, o.ack ? new Date(o.ack) : at));",
+  "find": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code), onRow ? (onRow.date || null) : dayOf(o, ackOf(o) ? new Date(ackOf(o)) : at));",
   "replace": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, null);"
  },
  {

@@ -170,6 +170,13 @@ export async function run({ ok, skip }) {
     && rP.card && rP.card.rm === 1140 && rX.error === "Choose R2 or R3.",
     "the sale reading on his R2 quotes the friend price, RM 1,140, and reads RM 1,135 under it; his own sale reads his partner price; a stranger's R2 the Floor; his R2 before the friend day his card and the Floor; an unknown stream is refused: "
       + J([rR.card, rR.floor, rO.card, rS.floor, rB.card, rP.card, rX]));
+  /* Opus's review: an R2 reading's history is his resale account's alone; his own reads his own and his resales together, as before */
+  const paidS = (rid, customer, total) => ({ rid, customer, product: "salt", date: "2026-11-15", qty: 12.5, total, cost: 750, cash: total, deliveredQty: 12.5, deliveredOn: "2026-11-15", paidOn: "2026-11-15" });
+  const hBook = Object.assign({}, book, { sales: [paidS("s9401", PA, 750), paidS("s9402", PA + "-R", 1140)] });
+  const hR = MI.makerTradeReading({ direction: "sale", product: "salt", party: PA, qty: 12.5, total: 1140, date: "2026-11-21", stream: "R2" }, hBook).history;
+  const hO = MI.makerTradeReading({ direction: "sale", product: "salt", party: PA, qty: 12.5, total: 750, date: "2026-11-21" }, hBook).history;
+  ok(!!hR && hR.count === 1 && hR.median === 91.2 && hR.offMedianPct === 0 && !!hO && hO.count === 2,
+    "an R2 sale's reading reads its history off his resale account alone (RM 91.20 a unit, the friend price on par), his own sale off both as before: " + J([hR, hO && hO.count]));
   const rowS = (rid, customer, date) => ({ rid, customer, product: "salt", date, qty: 12.5, total: 1200, cash: 0, deliveredQty: 0 });
   const amBook = Object.assign({}, book, { sales: [rowS("s9301", PA + "-R", "2026-11-21"), rowS("s9302", PA + "-R", "2026-11-05")] });
   const amend = (rid, total) => MI.makerLedgerAmendment({ at: "2026-11-22T01:00:00.000Z", rid, kind: "Correction", date: "2026-11-22", fields: { total } }, amBook);
@@ -257,6 +264,13 @@ export async function run({ ok, skip }) {
     const o4 = await place("PA", 12.5, 750), pv4 = await call("/orders/" + o4.id + "/preview", {});
     ok(pv4.status === 200 && pv4.j.row && pv4.j.row.customer === PA && pv4.j.row.total === 750 && J(pv4.j.held) === J({ rm: 750, mark: "partner", under: false }),
       "his own order at his price of RM 750 is not asked and is held to it: " + J({ st: pv4.status, e: pv4.j.error, held: pv4.j.held }));
+    /* restateTap on an agreed friend's order of the second partner: from the friend day RM 1,005 is asked under their friend price */
+    const ro = (await O.placeOrder(senv, WHO.PC[1], { product: "salt", qty: 12.5, mode: "collect", place: "", unit: 1010 / 12.5, total: 1010, week: "", rid: rid(), forFriend: true })).order;
+    await O.deskMove(senv, WHO.PC[1], ro.id, { status: "acknowledged", mode: "collect" });
+    await O.deskMove(senv, WHO.PC[1], ro.id, { mark: { ledgerKey: PE.ovKey({ customer: PC + "-R", date: "2026-11-20", qty: 12.5, total: 1010, product: "salt" }), ack: "2026-11-20T01:00:00.000Z" } });
+    const rsB = await call("/orders/" + ro.id + "/restate", { total: 1005 });
+    ok(rsB.status === 409 && rsB.j.error === "RM 135 under their friend price of RM 1140 at 12.5 unit. Give a reason and it stands as a one-off.",
+      "an agreed order for a friend amended to RM 1,005 is asked by RM 135 under their friend price: " + J([rsB.status, rsB.j.error]));
     /* the Counter's amendment: made one for a friend at 12.5 it is relayed at the friend price, RM 1,140; his own at his card, RM 750 */
     const c5 = await place("PC", 6.25, 445), c5F = await place("PC", 6.25, 445);
     const before = sent.length;

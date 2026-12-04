@@ -404,7 +404,9 @@ export function makerTradeReading(body, book) {
         + fl.floor + (fl.nrs ? ", which is COGS plus " + (+(fl.nrs * 100).toFixed(1)) + "% for the units that left unpaid, times the size, rounded up to the next RM 5." : ", which is COGS times the size rounded up to the next RM 5.") : null };
   }
   if (typeof body.party === "string" && code(body.party, book.state.roster || [])) {
-    const who = POSITION_ENGINE.ownerCode(body.party), rates = theirRates(book, who, body.product);
+    /* 05 Dec 2026 (Opus's review): an R2 sale's history is the resale account's alone, so a friend's order at the friend price is read against
+       what his resales paid, never against his own buying at his partner price */
+    const who = body.stream === "R2" ? POSITION_ENGINE.ownerCode(body.party) + POSITION_ENGINE.BUCKET_SFX : POSITION_ENGINE.ownerCode(body.party), rates = theirRates(book, who, body.product);
     if (rates.length) {
       const mid = rates.length % 2 ? rates[(rates.length - 1) / 2] : (rates[rates.length / 2 - 1] + rates[rates.length / 2]) / 2;
       reading.history = { count: rates.length, median: +mid.toFixed(2), low: +rates[0].toFixed(2), high: +rates[rates.length - 1].toFixed(2),

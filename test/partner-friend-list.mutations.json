@@ -52,5 +52,17 @@
   "file": "tools/pricelist.mjs",
   "find": "    const frF = partner && friendOn ? friendBlock(",
   "replace": "    const frF = partner ? friendBlock("
+ },
+ {
+  "name": "the statements publish hands the list no friend day",
+  "file": "tools/make_statements.mjs",
+  "find": "priceList(code, book, pricing, now, supply, friendDay);",
+  "replace": "priceList(code, book, pricing, now, supply);"
+ },
+ {
+  "name": "the publish hands liveRecords no friend day",
+  "file": "tools/stmt-publish.mjs",
+  "find": "admins, (opts && opts.friendDay) || null);",
+  "replace": "admins);"
  }
 ]

@@ -150,5 +150,17 @@
   "file": "src/drafter.js",
   "find": "if (!fd || typeof on !== \"string\" || !on || on < fd || !partnerResale(book, product, code)) return fl;",
   "replace": "if (!fd || on < fd || !partnerResale(book, product, code)) return fl;"
+ },
+ {
+  "name": "an R2 reading's history mixes his own buying",
+  "file": "src/maker-inputs.js",
+  "find": "const who = body.stream === \"R2\" ? POSITION_ENGINE.ownerCode(body.party) + POSITION_ENGINE.BUCKET_SFX : POSITION_ENGINE.ownerCode(body.party), rates",
+  "replace": "const who = POSITION_ENGINE.ownerCode(body.party), rates"
+ },
+ {
+  "name": "restateTap holds an agreed friend's order to the Floor",
+  "file": "engine/stages.mjs",
+  "find": "onRow ? (onRow.date || null) : dayOf(o, ackOf(o) ? new Date(ackOf(o)) : at));",
+  "replace": "onRow ? (onRow.date || null) : \"2000-01-01\");"
  }
 ]
