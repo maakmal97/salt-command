@@ -53881,5 +53881,10 @@ await (async () => {
   await (await import("./expected-day.mjs")).run({ ok, pageWork });
 })();
 
+section("01 Dec 2026: Vendors part 5a: the party page frame, row builder, list drawer and rate tile are lifted out of the account card with a side, and the account card and Customers' list draw as they did before the lift");
+await (async () => {
+  await (await import("./party-lift.mjs")).run({ ok, pageWork });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

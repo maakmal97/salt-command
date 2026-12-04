@@ -468,14 +468,13 @@ export const OWNER_JS = `
      ledger of the standing (locked out, opened and how, marked sent, notifications) and, when a line of theirs waits, the way to it. Then Sign-in, the
      ways in on one card: Send a sign-in link filled, Show a code, View as them, Order for them and Copy password two by two, Sign out everywhere asking
      once. The Sent tick goes (his yes to Ask F): Mark as sent while it is not, and Marked sent in the ledger once it is. */
-  function acctFig(a){
-    var t=a.t||{}, s=acctState(a);
-    if(a.test||a.account===false) return null;
-    if(a.flag==='owes') return {word:'They owe', fig:rmShort(t.owed), hot:!!s.late};
-    if(a.flag==='refund') return {word:'Their credit', fig:rmShort(t.refund), hot:true};   /* 27 Oct 2026: an open refund is their credit */
-    if(a.flag==='goods') return {word:'You owe them', fig:units(Math.round((+t.toGet||0)*100)/100), hot:false};
-    if(a.flag==='pend') return {word:'Agreed', fig:rmShort(t.pend), hot:false};
-    return {word:'Owed', fig:'Nil', hot:false};
+  /* 06 Dec 2026 (Vendors part 5a): THE BIG FIGURE'S ORDER OF CASES IS A SIDE'S DATA. acctFig's cases are now the customer's table (SIDES.customer.cases, below), read by partyFig, which both sides call: the first case whose
+     test holds gives the word and figure, and hot is ember. partyFig takes the head's state (s) so it is worked out once. */
+  function partyFig(side, a, s){
+    var S=SIDES[side], t=a.t||{};
+    if(S.nofig(a)) return null;
+    for(var i=0;i<S.cases.length;i++) if(S.cases[i][0](a)) return S.cases[i][1](a, t, s);
+    return null;
   }
   /* a button made by makerButton on an action row of a group: the button and its Discard each a row of the list, the Discard standing only while it is shown */
   function aActBtn(group, label, action, onSuccess, danger){
@@ -483,56 +482,98 @@ export const OWNER_JS = `
     aAct(b, danger); aAct(cancel); group.add(b); group.add(cancel); return b;
   }
   function acctLine(L, k, v){ var r=aLine(k, v); r.setAttribute('data-line',k); L.add(r); return r; }
-  function acctCard(a){
-    /* 16 Nov 2026, THE MOVE TO AMBIENT (place H): THE ACCOUNT IN AMBIENT'S PARTS. Its head is the code over where it stands (a chip for the state, its age, the username) and what is owed,
-       then where it stands as a settings group, their messages a row that goes there, Sign-in as action rows, what prices them and what they hold, their sign-ins and devices,
-       and, in ember and alone in their group, Copy password and Sign out everywhere, each asking on the Sheet first. The one main action, Send a sign-in link, is the foot of the
-       pane. Every control keeps its act. */
-    var u=a.username, none=a.account===false, why='No account yet';
-    var c=el('section','oacct scard'); c.setAttribute('data-acct', u);
-    var head=el('div','asec ahead'), s=acctState(a), f=acctFig(a), line=el('p','ahead__line');
-    head.appendChild(whoTag(el('h2','amb-section'+(a.test?'':' ahead__code'),a.test?testName(a):(a.code||u)),a.test?'':a.code));
+  /* 06 Dec 2026, THE PARTY PAGE (Vendors part 5a, docs/plan-vendors.html Part 5): THE ACCOUNT CARD'S FRAME IS LIFTED OUT, so a vendor's page is drawn by the same function as a customer's.
+     partyPage(side, a) draws the head (the code over where it stands, and the big figure), then each slot of the side's own order (SIDES[side].order), then the end group and, last, the one pill at the foot.
+     A slot is drawn by PARTY_SLOT's shared function (Where it stands, Loans) or by the side's own (SIDES[side].slots); each takes (c, a, ctx), appends its group to the card c and keeps what a later slot needs
+     on ctx (the card, the side, the side's view of a, and the redraw of Where it stands). The Orders, Notes and Also a groups of the plan are shared slots added to PARTY_SLOT by the parts that draw them.
+     Every word, test and case a side owns is in its table (SIDES, beside FILTER); acctCard is the customer's way in, partyPage('customer', a), and draws exactly as it did. */
+  /* 16 Nov 2026, THE MOVE TO AMBIENT (place H): THE ACCOUNT IN AMBIENT'S PARTS. Its head is the code over where it stands (a chip for the state, its age, the username) and what is owed,
+     then where it stands as a settings group, their messages a row that goes there, Sign-in as action rows, what prices them and what they hold, their sign-ins and devices,
+     and, in ember and alone in their group, Copy password and Sign out everywhere, each asking on the Sheet first. The one main action, Send a sign-in link, is the foot of the
+     pane. Every control keeps its act. */
+  function partyPage(side, a){
+    var S=SIDES[side], v=S.view(a), ctx={a:a, S:S, v:v};
+    var c=el('section',S.card); c.setAttribute(S.keyAttr, v.id); ctx.c=c;
+    var head=el('div','asec ahead'), s=v.state, f=partyFig(side, a, s), line=el('p','ahead__line');
+    head.appendChild(whoTag(el('h2','amb-section'+(v.plain?'':' ahead__code'),v.title),v.code));
     line.appendChild(el('span','amb-chip ahead__kind'+(s.sev==='now'?' amb-chip--neg':s.sev==='soon'?' amb-chip--warn':''),s.word));
     if(s.age) line.appendChild(el('span','nage'+(s.late?' amb-neg nage--late':''),s.age));
-    line.appendChild(el('span','un',u));
+    line.appendChild(el('span','un',v.under));
     head.appendChild(line);
     if(f){ var fb=amb.node(amb.stat(f.word,f.fig)); fb.classList.add('ahead__fig'); if(f.hot) fb.querySelector('.amb-stat__value').classList.add('amb-neg'); head.appendChild(fb); }
-    if(differsLine(a)){ var dl=el('p','amb-field__hint ahead__differs',differsLine(a)); dl.setAttribute('data-differs',''); head.appendChild(dl); }   /* 20 Nov 2026: their page is the sealed one */
+    if(v.hint){ var dl=el('p','amb-field__hint ahead__differs',v.hint); dl.setAttribute('data-differs',''); head.appendChild(dl); }   /* 20 Nov 2026: their page is the sealed one */
     c.appendChild(head);
+    S.order.forEach(function(k){ (PARTY_SLOT[k]||S.slots[k])(c, a, ctx); });
+    /* the one main action and its answer are the pane's foot, pinned at the foot of the open account */
+    var afoot=el('div','amb-foot afoot');
+    afoot.appendChild(S.pill(a, ctx));
+    /* what ends or removes, last and alone in its group */
+    var endList=aGroup(null,'aend'); S.end(a, endList, ctx); ctx.gn=endList.foot('');
+    ctx.gn.className='amb-settings__foot anote'; ctx.gn.setAttribute('role','status');
+    c.appendChild(endList); c.appendChild(afoot);
+    return c;
+  }
+  /* Where it stands: a group of read rows, the side's rows drawn again when its state moves (ctx.standDraw), then the side's one line under it */
+  function partyStand(c, a, ctx){
     var stand=aGroup(null,'astand'); stand.setAttribute('aria-label','Where it stands');
     function standRow(k, v, hot){ var r=aLine(k, v, hot); r.setAttribute('data-line',k); stand.add(r); return r; }
     function standDraw(){
       stand.list.textContent='';
-      if(a.test){ standRow('Practice','Nothing recorded'); return; }
-      if(none){ standRow('Account','Next update'); return; }
-      if(a.locked) standRow('Locked out',a.locked.until?'until '+hm(a.locked.until):'now',true);
-      standRow('Opened',a.seen&&a.seen.opens?dayMon(a.seen.last)+(howOf(a.seen)?' '+howOf(a.seen):''):'Not yet');
-      if(a.sent) standRow('Marked sent',dayMon(a.sent));
-      if(a.alerts) standRow('Notifications','On');
+      ctx.S.stand(a, standRow);
     }
+    ctx.standDraw=standDraw;
     standDraw();
+    ctx.S.standFoot(a, stand);
+    c.appendChild(stand);
+  }
+  /* Loans and reward: the Desk's loans with this party, read by drawBooks; the section stands only for a party the side says holds them (v.loans) */
+  function partyLoans(c, a, ctx){
+    /* 14 OCT 2026 (his decision): everything related to a customer is on their card, so their loans and their reward stand here, read from the Desk's catalogue */
+    var books=el('section','asec abooks'); books.setAttribute('data-loans', ctx.v.id); books.setAttribute('aria-label','Loans and reward');
+    if(ctx.v.loans){ c.appendChild(books); drawBooks(books, a); }
+  }
+  var PARTY_SLOT={stand:partyStand, loans:partyLoans};
+  /* THE CUSTOMER'S SIDE of the party page: its view for the head, its rows of Where it stands, its own groups (their line waiting, Sign-in, what prices them, their sign-ins), the end group's two rows, and the foot's pill */
+  function acctView(a){
+    var u=a.username, none=a.account===false;
+    return {id:u, title:a.test?testName(a):(a.code||u), code:a.test?'':a.code, plain:!!a.test, state:acctState(a), under:u, hint:differsLine(a), loans:!none&&!a.test&&!!a.code};
+  }
+  function acctStand(a, standRow){
+    var none=a.account===false;
+    if(a.test){ standRow('Practice','Nothing recorded'); return; }
+    if(none){ standRow('Account','Next update'); return; }
+    if(a.locked) standRow('Locked out',a.locked.until?'until '+hm(a.locked.until):'now',true);
+    standRow('Opened',a.seen&&a.seen.opens?dayMon(a.seen.last)+(howOf(a.seen)?' '+howOf(a.seen):''):'Not yet');
+    if(a.sent) standRow('Marked sent',dayMon(a.sent));
+    if(a.alerts) standRow('Notifications','On');
+  }
+  function acctStandFoot(a, stand){
+    var none=a.account===false;
     if(a.test) stand.foot('A practice account. Nothing it does is recorded.').classList.add('atot');
     else if(none) stand.foot(waitLine()).classList.add('atot');
-    c.appendChild(stand);
+  }
+  function acctSlotThread(c, a, ctx){
+    var u=a.username;
     var th=(makerThreads||[]).filter(function(x){ return x.u===u&&!x.test&&makerThreadAsked(x); })[0];
     if(th){
       /* their line waiting for his reply: a row that goes to the thread */
       var last=th.msgs[th.msgs.length-1], tl=aGroup(null,'athread'), rp=aOpens('Their messages','Waiting '+ageOf(last.at),'acct.reply',u);
       rp.addEventListener('click', function(){ showPlace('customers','messages',{fresh:true, push:true}); openMakerThread(u); }); tl.add(rp); c.appendChild(tl);
     }
+  }
+  function acctSlotSign(c, a, ctx){
+    var u=a.username, none=a.account===false, why='No account yet', standDraw=ctx.standDraw;
     var sign=aGroup('Sign-in','asign'); sign.setAttribute('aria-label','Sign-in');
     var mark=aBtn('Mark as sent','amb-action','acct.sent');
     var pn=sign.foot(''); pn.className='amb-settings__foot anote'; pn.setAttribute('role','status');
-    var gn=null;
+    ctx.pn=pn;
     var hob=aBtn('Show a code','amb-action','acct.show-code'), open=aBtn('View as them','amb-action','acct.view-as'), orderFor=aBtn('Order for them','amb-action','acct.order-for');
     var pwb=aBtn('Copy password','amb-action amb-action--danger','acct.password'), sob=aBtn('Sign out everywhere','amb-action amb-action--danger','acct.signout-all');
     sob.classList.add('asignout');
     [hob, open, orderFor, mark].forEach(function(b){ sign.add(b); });
+    ctx.pwb=pwb; ctx.sob=sob;
     [hob, open, orderFor, pwb, sob].forEach(function(b){ if(none){ b.disabled=true; b.title=why; } });
     if(!none&&!a.pwMaster){ pwb.disabled=true; pwb.title='Password not stored yet.'; }
-    /* the one main action and its answer are the pane's foot, pinned at the foot of the open account */
-    var afoot=el('div','amb-foot afoot');
-    afoot.appendChild(sendPill(a, pn, function(){ standDraw(); markShow(); }));
     hob.addEventListener('click', function(){ if(!none) showHandover(a, hob); });
     /* S9 9.5: View as them, their own page, read only */
     open.addEventListener('click', function(){ openAcct(a); });
@@ -559,13 +600,13 @@ export const OWNER_JS = `
       if(!await ownerAsk(sob,'acct.signout-all:'+u,{title:'Sign out everywhere?', go:'Sign out everywhere', keep:'Not now',
         say:['Every phone, link, code and alert on this account ends. A new link or a code signs them back in.']})) return;
       sob.disabled=true; sob.textContent='Signing out...';
-      try{ var j=await refs('/all/signout', {u:u, keep:await linkId(u)}); gn.textContent=endedLine(j); gn.className='amb-settings__foot anote'; }
-      catch(e){ gn.textContent='Could not sign out: '+e.message; gn.className='amb-settings__foot anote bad amb-neg'; }
+      try{ var j=await refs('/all/signout', {u:u, keep:await linkId(u)}); ctx.gn.textContent=endedLine(j); ctx.gn.className='amb-settings__foot anote'; }
+      catch(e){ ctx.gn.textContent='Could not sign out: '+e.message; ctx.gn.className='amb-settings__foot anote bad amb-neg'; }
       sob.textContent='Sign out everywhere'; sob.disabled=false;
       loadStory(a);
     });
     function markShow(){ var off=!!a.sent||none||!!a.test; mark.hidden=off; mark.parentNode.hidden=off; }
-    markShow();
+    markShow(); ctx.markShow=markShow;
     mark.addEventListener('click', async function(){
       mark.disabled=true;
       try{
@@ -575,18 +616,22 @@ export const OWNER_JS = `
       mark.disabled=false;
     });
     c.appendChild(sign);
+  }
+  function acctSlotMore(c, a, ctx){
+    var u=a.username, none=a.account===false;
     if(!none&&!a.test&&a.code){ var more=el('div','amore'); c.appendChild(more); acctMore(more, a); }
-    /* 14 OCT 2026 (his decision): everything related to a customer is on their card, so their loans and their reward stand here, read from the Desk's catalogue */
-    var books=el('section','asec abooks'); books.setAttribute('data-loans', u); books.setAttribute('aria-label','Loans and reward');
-    if(!none&&!a.test&&a.code){ c.appendChild(books); drawBooks(books, a); }
+  }
+  function acctSlotStory(c, a, ctx){
+    var u=a.username, none=a.account===false;
     var sty=el('section','asec astory'); sty.setAttribute('data-story', u); sty.setAttribute('aria-label','Sign-ins');
     if(!none){ c.appendChild(sty); drawStory(sty, a); loadStory(a); }
-    /* what ends or removes, last and alone in its group */
-    var endList=aGroup(null,'aend'); endList.add(pwb); endList.add(sob); gn=endList.foot('');
-    gn.className='amb-settings__foot anote'; gn.setAttribute('role','status');
-    c.appendChild(endList); c.appendChild(afoot);
-    return c;
   }
+  function acctPill(a, ctx){ return sendPill(a, ctx.pn, function(){ ctx.standDraw(); ctx.markShow(); }); }
+  function acctEnd(a, endList, ctx){
+    var pwb=ctx.pwb, sob=ctx.sob;
+    endList.add(pwb); endList.add(sob);
+  }
+  function acctCard(a){ return partyPage('customer', a); }
   /* 26 OCT 2026 (canvas Salt Admin Customers, P3 and P4; his yes to Asks A, B and G): WHAT PRICES A CUSTOMER STANDS ON THEIR CARD. Their % moved here from
      Record: a book a choice, the suggestion and why, a stepper in whole steps of 5 from the book's low to its high (his alone; nothing sets it but his Send, and it goes to
      Approve), their prices at that % off the Desk (drift-preview) against the Floor, Send at that % only once it differs from what is set, Use the
@@ -774,20 +819,29 @@ export const OWNER_JS = `
     if(w.bigger&&+w.bigger.less30>0){ var bw=aLine('A '+(+w.bigger.q)+'-unit lot earns '+rmShort(+w.bigger.less30)+' less a month'); bw.setAttribute('data-warn','bigger'); L.add(bw); }
     if(w.tenOff&&+w.tenOff.less30>0){ var tw=aLine('10% off costs '+rmShort(+w.tenOff.less30)+' a month'); tw.setAttribute('data-warn','tenOff'); L.add(tw); }
   }
+  /* 06 Dec 2026 (Vendors part 5a): THE RATE TILE, lifted out of paintCust: Ambient's tile (amb-tile, its label and figure) with its spark line, amb-tile__spark, one point to a rate across a 120 by 36 box, the lowest at the foot and the
+     highest at the top. o: {rates (numbers, two or more, oldest first), label, figure, aria}; the side names the classes beside Ambient's (SIDES[side].tile + '__tiles', '__tile' and '__spark'). Ambient has no script for the spark, only its
+     class on an svg, so the polyline is drawn here as it always was. */
+  function rateTile(side, o){
+    var p=SIDES[side].tile, rates=o.rates, lo=Math.min.apply(null,rates), hi=Math.max.apply(null,rates), span=hi-lo||1;
+    var NS='http://www.w3.org/2000/svg', svg=document.createElementNS(NS,'svg'), tile=el('div','amb-tiles '+p+'__tiles'), tl=el('div','amb-tile '+p+'__tile');
+    svg.setAttribute('viewBox','0 0 120 36'); svg.setAttribute('preserveAspectRatio','none'); svg.setAttribute('class','amb-tile__spark '+p+'__spark');
+    svg.setAttribute('role','img'); svg.setAttribute('aria-label',o.aria);
+    var pl=document.createElementNS(NS,'polyline');
+    pl.setAttribute('points',rates.map(function(x,i){ return (i*120/(rates.length-1)).toFixed(1)+','+(32-(x-lo)/span*28).toFixed(1); }).join(' '));
+    svg.appendChild(pl);
+    tl.appendChild(el('span','amb-tile__label',o.label)); tl.appendChild(el('span','amb-tile__figure',o.figure)); tl.appendChild(svg); tile.appendChild(tl);
+    return tile;
+  }
   function paintCust(box, r){
     box.textContent='';
     if(!r||r.reading||!r.customer||r.error){ box.hidden=true; return; }
     box.hidden=false;
     acctHead(box,'This customer');
     if(r.rates&&r.rates.length>1){
-      var lo=Math.min.apply(null,r.rates.map(function(x){ return x.rate; })), hi=Math.max.apply(null,r.rates.map(function(x){ return x.rate; })), span=hi-lo||1;
-      var NS='http://www.w3.org/2000/svg', svg=document.createElementNS(NS,'svg'), tile=el('div','amb-tiles acust__tiles'), tl=el('div','amb-tile acust__tile');
-      svg.setAttribute('viewBox','0 0 120 36'); svg.setAttribute('preserveAspectRatio','none'); svg.setAttribute('class','amb-tile__spark acust__spark');
-      svg.setAttribute('role','img'); svg.setAttribute('aria-label','Their price a unit, '+r.rates.map(function(x){ return rmShort(x.rate); }).join(', '));
-      var pl=document.createElementNS(NS,'polyline');
-      pl.setAttribute('points',r.rates.map(function(x,i){ return (i*120/(r.rates.length-1)).toFixed(1)+','+(32-(x.rate-lo)/span*28).toFixed(1); }).join(' '));
-      svg.appendChild(pl);
-      tl.appendChild(el('span','amb-tile__label','Last '+r.rates.length+' rates')); tl.appendChild(el('span','amb-tile__figure',rmShort(lo)+' to '+rmShort(hi))); tl.appendChild(svg); tile.appendChild(tl); box.appendChild(tile);
+      var rates=r.rates.map(function(x){ return x.rate; });
+      box.appendChild(rateTile('customer',{rates:rates, label:'Last '+rates.length+' rates', figure:rmShort(Math.min.apply(null,rates))+' to '+rmShort(Math.max.apply(null,rates)),
+        aria:'Their price a unit, '+rates.map(function(x){ return rmShort(x); }).join(', ')}));
     }
     var y=r.loyal||{}, share=Math.max(0,Math.min(100,Math.round((+y.units||0)/(+y.every||20)*100)));
     box.appendChild(meterRow('Loyalty', (+y.units||0)+' of '+(y.every||20)+' units, they see '+share+'%', share));
@@ -958,6 +1012,27 @@ export const OWNER_JS = `
     locked:function(a){ return !!a.locked; },
     none:function(a){ return a.account===false; }
   };
+  /* 06 Dec 2026 (Vendors part 5a): THE TWO SIDES OF A PARTY, as tables the lifted functions read. A side is data: the words it says, the tests it applies and the groups it draws, never a copy of a function. The customer's is
+     here; the vendor's comes with the Vendors place. partyPage reads card, keyAttr, view, nofig, cases, stand, standFoot, order, slots, pill and end; partyList box, find, bar, filters, get, set, mark, pool, ready, hay, head, none and
+     state; partyRow state, who, id, also, way, act, opened and open; rateTile tile. The big figure's cases are in the order the first that holds wins (acctFig's, until 5a). */
+  var SIDES={customer:{
+    card:'oacct scard', keyAttr:'data-acct', view:acctView, nofig:function(a){ return a.test||a.account===false; },
+    cases:[
+      [function(a){ return a.flag==='owes'; }, function(a, t, s){ return {word:'They owe', fig:rmShort(t.owed), hot:!!s.late}; }],
+      [function(a){ return a.flag==='refund'; }, function(a, t){ return {word:'Their credit', fig:rmShort(t.refund), hot:true}; }],   /* 27 Oct 2026: an open refund is their credit */
+      [function(a){ return a.flag==='goods'; }, function(a, t){ return {word:'You owe them', fig:units(Math.round((+t.toGet||0)*100)/100), hot:false}; }],
+      [function(a){ return a.flag==='pend'; }, function(a, t){ return {word:'Agreed', fig:rmShort(t.pend), hot:false}; }],
+      [function(){ return true; }, function(){ return {word:'Owed', fig:'Nil', hot:false}; }]
+    ],
+    stand:acctStand, standFoot:acctStandFoot, order:['stand','thread','sign','more','loans','story'],
+    slots:{thread:acctSlotThread, sign:acctSlotSign, more:acctSlotMore, story:acctSlotStory}, pill:acctPill, end:acctEnd,
+    box:function(){ return rlist; }, find:function(){ return rq; }, bar:'#afil button[data-f]', filters:FILTER, get:function(){ return aFilter; }, set:function(v){ aFilter=v; }, mark:filterMark,
+    pool:function(){ return sheet?sheetRows:OWNER.accounts; }, ready:function(){ return !!sheet; }, hay:function(a){ return (a.code||'')+' '+a.username; },
+    head:function(pool){ countSent(); drawALead(pool); }, none:'Nothing matches that.',
+    state:acctState, who:function(a){ return a.test?testName(a):(a.code||a.username); }, id:function(a){ return a.username; }, also:function(a){ return a.test?'':', '+a.username; },
+    way:acctWay, act:'acct.open', opened:function(){ return aOpen; }, open:function(id){ openCard(id); },
+    tile:'acust'
+  }};
   /* HOW AN OPEN CAME: the road markSeen recorded. Stage 3's hand-over records qr (his counter's code, scanned), copy (a
      customer's own, copied across) and code (typed), and key where it was one word for the first two; a road this
      page does not know says no road, and only an open with none at all, from before v827 when the password was the
@@ -1019,25 +1094,30 @@ export const OWNER_JS = `
     var at={'data-act':act}; if(key!=null&&key!=='') at['data-key']=String(key);
     return amb.node(amb.setting(name, value, at));
   }
-  function acctRowNodes(a){
-    var s=acctState(a), who=a.test?testName(a):(a.code||a.username), li=el('li','amb-row arow'), mv=null;
-    var tail=el('li','oask'); tail.setAttribute('data-rowof',a.username); tail.setAttribute('role','status');
-    var c={_body:tail, _grow:function(){}, _add:function(b){ if(!mv){ mv=b; if(!mv.getAttribute('data-key')) mv.setAttribute('data-key',a.username); } }};
-    li.setAttribute('data-u',a.username);
+  /* 06 Dec 2026 (Vendors part 5a): A ROW IS ONE BUILDER WITH A SIDE: its code, one line (the side's state word, its age and its sum, the largest first within a group), and one small pill, the side's way (SIDES[side].way). A tap on the
+     row's text opens the page (S.open); the pill is held on c, the row's own box (c._add puts it in the trail, c.pill() reads it back), and its answer stands under the row as the tail. The customer's way is below. */
+  function acctWay(a, s, c){
     if(s.act==='message'&&a.username){ var ms=aPill('Message','acct.message',a.username,true,true); ms.addEventListener('click', function(){ showPlace('customers','messages',{fresh:true, push:true}); openMakerThread(a.username); }); c._add(ms); }
-    else if(s.act==='send'){ c._add(linkButton(a, noteOf(c))); mv.className='amb-pill amb-pill--sm amb-pill--quiet'; }
+    else if(s.act==='send'){ c._add(linkButton(a, noteOf(c))); c.pill().className='amb-pill amb-pill--sm amb-pill--quiet'; }
     else if(s.act==='show') acctShow(a, c);
     else { var op=aPill('Open','acct.open-card',a.username,true,true); op.addEventListener('click', function(){ openCard(a.username); }); c._add(op); }
-    var open=actOn(el('button','amb-row__main arow__open'),'acct.open','a:'+a.username); open.type='button';
+  }
+  function partyRow(side, a){
+    var S=SIDES[side], s=S.state(a), who=S.who(a), id=S.id(a), li=el('li','amb-row arow'), mv=null;
+    var tail=el('li','oask'); tail.setAttribute('data-rowof',id); tail.setAttribute('role','status');
+    var c={_body:tail, _grow:function(){}, _add:function(b){ if(!mv){ mv=b; if(!mv.getAttribute('data-key')) mv.setAttribute('data-key',id); } }, pill:function(){ return mv; }};
+    li.setAttribute('data-u',id);
+    S.way(a, s, c);
+    var open=actOn(el('button','amb-row__main arow__open'),S.act,'a:'+id); open.type='button';
     var tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub');
     ti.appendChild(whoTag(el('span','acode',who),who)); tx.appendChild(ti);
     sub.appendChild(el('span',s.sev==='now'||s.late?'amb-neg':null,s.word));
     if(s.age) sub.appendChild(document.createTextNode(', '+s.age));
     if(+s.rm>0.004){ sub.appendChild(document.createTextNode(', ')); sub.appendChild(el('span',s.mine?'amb-neg':null,rmShort(s.rm))); }
     tx.appendChild(sub); open.appendChild(tx);
-    open.setAttribute('aria-label', s.word+(s.age?', '+s.age:'')+': '+who+(a.test?'':', '+a.username)+(s.rm?', '+rmShort(s.rm):''));
-    if(aOpen===a.username){ open.setAttribute('aria-current','true'); li.setAttribute('aria-current','true'); }
-    open.addEventListener('click', function(){ openCard(a.username); });
+    open.setAttribute('aria-label', s.word+(s.age?', '+s.age:'')+': '+who+S.also(a)+(s.rm?', '+rmShort(s.rm):''));
+    if(S.opened()===id){ open.setAttribute('aria-current','true'); li.setAttribute('aria-current','true'); }
+    open.addEventListener('click', function(){ S.open(id); });
     li.appendChild(open);
     if(mv){ var tr=el('span','amb-row__trail'); tr.appendChild(mv); li.appendChild(tr); }
     /* the tail is shown only while it holds an answer or the guest list: the note under the Send button fills as it is tapped */
@@ -1088,26 +1168,27 @@ export const OWNER_JS = `
     else box.textContent='Nothing is owed either way, and every account has its sign-in.';
     wrap.hidden=!sheet;
   }
-  function drawRoster(){
-    if(!OWNER) return;
-    var q=(rq.value||'').toLowerCase().replace(/\\s+/g,''), f=FILTER[aFilter]||FILTER.all;
+  /* 06 Dec 2026 (Vendors part 5a): THE LIST IS ONE DRAWER WITH A SIDE. The side gives the parties (S.pool), the find box and what it matches (S.find, S.hay), the counted filters (S.filters, the bar S.bar, the one chosen S.get and S.set,
+     marked by S.mark), the notice over the list (S.head), and each party's state (S.state), whose now, soon and watch are the groups To do, Pending and FYI, the largest sum first; each row is partyRow's. The one drawn is Customers' (drawRoster). */
+  function partyList(side){
+    var S=SIDES[side], rlist=S.box(), q=(S.find().value||'').toLowerCase().replace(/\\s+/g,''), f=S.filters[S.get()]||S.filters.all;
     /* 17 Nov 2026, the move to Ambient (Fable's review, item 3): the pane's head (notice, find, count) stays; the groups are drawn afresh */
     [].slice.call(rlist.children).forEach(function(c){ if(!c.classList.contains('afhead')) rlist.removeChild(c); });
-    var pool=sheet?sheetRows:OWNER.accounts;
+    var pool=S.pool();
     /* each filter counts its accounts beside its word, and one with none is dimmed and cannot be chosen; the one in use is let go when none is left in it */
-    [].slice.call(document.querySelectorAll('#afil button[data-f]')).forEach(function(x){
-      var k=x.getAttribute('data-f'), n=pool.filter(FILTER[k]||FILTER.all).length, c=x.querySelector('.amb-segment__count');
-      if(c) c.textContent=sheet?String(n):'';
+    [].slice.call(document.querySelectorAll(S.bar)).forEach(function(x){
+      var k=x.getAttribute('data-f'), n=pool.filter(S.filters[k]||S.filters.all).length, c=x.querySelector('.amb-segment__count');
+      if(c) c.textContent=S.ready()?String(n):'';
       if(k!=='all'&&!n) x.setAttribute('aria-disabled','true'); else x.removeAttribute('aria-disabled'); });   /* dimmed, as Ambient says it: aria-disabled with its count at 0 */
-    if(aFilter!=='all'&&!pool.some(FILTER[aFilter])){ aFilter='all'; f=FILTER.all; filterMark(); }
+    if(S.get()!=='all'&&!pool.some(S.filters[S.get()])){ S.set('all'); f=S.filters.all; S.mark(); }
     var hits=pool.filter(function(a){
-      return f(a)&&(!q||((a.code||'')+' '+a.username).toLowerCase().replace(/\\s+/g,'').indexOf(q)>=0);
+      return f(a)&&(!q||S.hay(a).toLowerCase().replace(/\\s+/g,'').indexOf(q)>=0);
     });
-    countSent(); drawALead(pool);
-    if(!hits.length){ rlist.appendChild(el('p','amb-empty','Nothing matches that.')); return; }
-    var rm=function(a){ var s=acctState(a); return +s.rm||0; }, groups=[];
+    S.head(pool);
+    if(!hits.length){ rlist.appendChild(el('p','amb-empty',S.none)); return; }
+    var rm=function(a){ var s=S.state(a); return +s.rm||0; }, groups=[];
     SEVS.forEach(function(s){
-      var group=hits.map(function(a, i){ return [a, i]; }).filter(function(x){ return acctState(x[0]).sev===s[0]; })
+      var group=hits.map(function(a, i){ return [a, i]; }).filter(function(x){ return S.state(x[0]).sev===s[0]; })
         .sort(function(x, y){ return (rm(y[0])-rm(x[0]))||(x[1]-y[1]); }).map(function(x){ return x[0]; });
       if(group.length) groups.push({sev:s[0], head:s[1], rows:group});
     });
@@ -1115,9 +1196,13 @@ export const OWNER_JS = `
       var sec=el('section','agroup'), list=el('ul','amb-list amb-list--ruled');
       sec.setAttribute('data-sev',g.sev); sec.setAttribute('aria-label',g.head);
       sec.appendChild(el('h2','amb-section',g.head));
-      g.rows.forEach(function(a){ acctRowNodes(a).forEach(function(n){ list.appendChild(n); }); });
+      g.rows.forEach(function(a){ partyRow(side, a).forEach(function(n){ list.appendChild(n); }); });
       sec.appendChild(list); rlist.appendChild(sec);
     });
+  }
+  function drawRoster(){
+    if(!OWNER) return;
+    partyList('customer');
   }
   function filterMark(){
     [].slice.call(document.querySelectorAll('#afil button[data-f]')).forEach(function(x){

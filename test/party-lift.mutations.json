@@ -1,0 +1,368 @@
+[
+  {
+    "name": "the card's key attribute is the customer's",
+    "file": "stmt/owner.js",
+    "find": "c.setAttribute(S.keyAttr, v.id); ctx.c=c;",
+    "replace": "c.setAttribute('data-acct', v.id); ctx.c=c;"
+  },
+  {
+    "name": "the card's class is the customer's",
+    "file": "stmt/owner.js",
+    "find": "var c=el('section',S.card);",
+    "replace": "var c=el('section','oacct scard');"
+  },
+  {
+    "name": "the head's code loses its mark",
+    "file": "stmt/owner.js",
+    "find": "head.appendChild(whoTag(el('h2','amb-section'+(v.plain?'':' ahead__code'),v.title),v.code));",
+    "replace": "head.appendChild(whoTag(el('h2','amb-section'+' ahead__code',v.title),v.code));"
+  },
+  {
+    "name": "the head names no one under its state",
+    "file": "stmt/owner.js",
+    "find": "line.appendChild(el('span','un',v.under));",
+    "replace": "line.appendChild(el('span','un',''));"
+  },
+  {
+    "name": "the head's hint is left out",
+    "file": "stmt/owner.js",
+    "find": "var dl=el('p','amb-field__hint ahead__differs',v.hint);",
+    "replace": "var dl=el('p','amb-field__hint ahead__differs','');"
+  },
+  {
+    "name": "the slots are drawn in the reverse of the side's order",
+    "file": "stmt/owner.js",
+    "find": "S.order.forEach(function(k){ (PARTY_SLOT[k]||S.slots[k])(c, a, ctx); });",
+    "replace": "S.order.slice().reverse().forEach(function(k){ (PARTY_SLOT[k]||S.slots[k])(c, a, ctx); });"
+  },
+  {
+    "name": "the foot stands before the end group",
+    "file": "stmt/owner.js",
+    "find": "c.appendChild(endList); c.appendChild(afoot);",
+    "replace": "c.appendChild(afoot); c.appendChild(endList);"
+  },
+  {
+    "name": "the foot's pill is the side's no more",
+    "file": "stmt/owner.js",
+    "find": "afoot.appendChild(S.pill(a, ctx));",
+    "replace": "afoot.appendChild(el('span'));"
+  },
+  {
+    "name": "the end group's line is no status",
+    "file": "stmt/owner.js",
+    "find": "ctx.gn.setAttribute('role','status');",
+    "replace": "ctx.gn.setAttribute('role','note');"
+  },
+  {
+    "name": "the end group is the side's no more",
+    "file": "stmt/owner.js",
+    "find": "var endList=aGroup(null,'aend'); S.end(a, endList, ctx);",
+    "replace": "var endList=aGroup(null,'aend');"
+  },
+  {
+    "name": "the big figure is drawn for a party with none",
+    "file": "stmt/owner.js",
+    "find": "if(S.nofig(a)) return null;",
+    "replace": ""
+  },
+  {
+    "name": "the big figure's last case answers first",
+    "file": "stmt/owner.js",
+    "find": "for(var i=0;i<S.cases.length;i++) if(S.cases[i][0](a)) return S.cases[i][1](a, t, s);",
+    "replace": "for(var i=S.cases.length-1;i>=0;i--) if(S.cases[i][0](a)) return S.cases[i][1](a, t, s);"
+  },
+  {
+    "name": "goods to hand over is no case of the big figure",
+    "file": "stmt/owner.js",
+    "find": "[function(a){ return a.flag==='goods'; },",
+    "replace": "[function(a){ return a.flag==='goodz'; },"
+  },
+  {
+    "name": "the big figure's state is not the head's",
+    "file": "stmt/owner.js",
+    "find": "return S.cases[i][1](a, t, s);",
+    "replace": "return S.cases[i][1](a, t, {});"
+  },
+  {
+    "name": "Where it stands is named otherwise",
+    "file": "stmt/owner.js",
+    "find": "stand.setAttribute('aria-label','Where it stands');",
+    "replace": "stand.setAttribute('aria-label','Where it stood');"
+  },
+  {
+    "name": "the side's line under Where it stands is dropped",
+    "file": "stmt/owner.js",
+    "find": "ctx.S.standFoot(a, stand);",
+    "replace": ""
+  },
+  {
+    "name": "Where it stands is redrawn onto its old rows",
+    "file": "stmt/owner.js",
+    "find": "      stand.list.textContent='';\n      ctx.S.stand(a, standRow);",
+    "replace": "      ctx.S.stand(a, standRow);"
+  },
+  {
+    "name": "Where it stands is not offered to a later slot to redraw",
+    "file": "stmt/owner.js",
+    "find": "ctx.standDraw=standDraw;",
+    "replace": ""
+  },
+  {
+    "name": "Loans stands for every party",
+    "file": "stmt/owner.js",
+    "find": "if(ctx.v.loans){ c.appendChild(books); drawBooks(books, a); }",
+    "replace": "if(true){ c.appendChild(books); drawBooks(books, a); }"
+  },
+  {
+    "name": "Loans is keyed by the customer's username",
+    "file": "stmt/owner.js",
+    "find": "books.setAttribute('data-loans', ctx.v.id);",
+    "replace": "books.setAttribute('data-loans', a.username);"
+  },
+  {
+    "name": "the customer's view says every party holds loans",
+    "file": "stmt/owner.js",
+    "find": "loans:!none&&!a.test&&!!a.code};",
+    "replace": "loans:true};"
+  },
+  {
+    "name": "the customer's groups are drawn with Loans after their sign-ins",
+    "file": "stmt/owner.js",
+    "find": "order:['stand','thread','sign','more','loans','story'],",
+    "replace": "order:['stand','thread','sign','more','story','loans'],"
+  },
+  {
+    "name": "the customer's line waiting is no slot",
+    "file": "stmt/owner.js",
+    "find": "order:['stand','thread','sign','more','loans','story'],",
+    "replace": "order:['stand','sign','more','loans','story'],"
+  },
+  {
+    "name": "the customer's end group takes no Copy password",
+    "file": "stmt/owner.js",
+    "find": "endList.add(pwb); endList.add(sob);",
+    "replace": "endList.add(sob);"
+  },
+  {
+    "name": "the groups' largest sum is last",
+    "file": "stmt/owner.js",
+    "find": ".sort(function(x, y){ return (rm(y[0])-rm(x[0]))||(x[1]-y[1]); })",
+    "replace": ".sort(function(x, y){ return (rm(x[0])-rm(y[0]))||(x[1]-y[1]); })"
+  },
+  {
+    "name": "a group's head is left out",
+    "file": "stmt/owner.js",
+    "find": "      sec.appendChild(el('h2','amb-section',g.head));\n      g.rows.forEach(function(a){ partyRow(side, a)",
+    "replace": "      sec.appendChild(el('h2','amb-section',''));\n      g.rows.forEach(function(a){ partyRow(side, a)"
+  },
+  {
+    "name": "the old groups are kept under the new",
+    "file": "stmt/owner.js",
+    "find": "[].slice.call(rlist.children).forEach(function(c){ if(!c.classList.contains('afhead')) rlist.removeChild(c); });",
+    "replace": ""
+  },
+  {
+    "name": "the notice over the list is the side's no more",
+    "file": "stmt/owner.js",
+    "find": "    S.head(pool);\n",
+    "replace": ""
+  },
+  {
+    "name": "no hit says the customer's words",
+    "file": "stmt/owner.js",
+    "find": "rlist.appendChild(el('p','amb-empty',S.none)); return; }",
+    "replace": "rlist.appendChild(el('p','amb-empty','Nothing matches that.')); return; }"
+  },
+  {
+    "name": "a filter is counted beside each word before the side is ready",
+    "file": "stmt/owner.js",
+    "find": "if(c) c.textContent=S.ready()?String(n):'';",
+    "replace": "if(c) c.textContent=String(n);"
+  },
+  {
+    "name": "the filters are the customer's",
+    "file": "stmt/owner.js",
+    "find": "n=pool.filter(S.filters[k]||S.filters.all).length",
+    "replace": "n=pool.filter(FILTER[k]||FILTER.all).length"
+  },
+  {
+    "name": "an empty filter is not dimmed",
+    "file": "stmt/owner.js",
+    "find": "if(k!=='all'&&!n) x.setAttribute('aria-disabled','true'); else x.removeAttribute('aria-disabled'); });",
+    "replace": "x.removeAttribute('aria-disabled'); });"
+  },
+  {
+    "name": "an emptied filter is kept",
+    "file": "stmt/owner.js",
+    "find": "if(S.get()!=='all'&&!pool.some(S.filters[S.get()])){ S.set('all'); f=S.filters.all; S.mark(); }",
+    "replace": "if(false){ S.set('all'); f=S.filters.all; S.mark(); }"
+  },
+  {
+    "name": "a filter let go is not marked",
+    "file": "stmt/owner.js",
+    "find": "S.set('all'); f=S.filters.all; S.mark(); }",
+    "replace": "S.set('all'); f=S.filters.all; }"
+  },
+  {
+    "name": "the chosen filter narrows nothing",
+    "file": "stmt/owner.js",
+    "find": "f=S.filters[S.get()]||S.filters.all;\n    /* 17 Nov 2026",
+    "replace": "f=S.filters.all;\n    /* 17 Nov 2026"
+  },
+  {
+    "name": "a find keeps its spaces",
+    "file": "stmt/owner.js",
+    "find": "q=(S.find().value||'').toLowerCase().replace(/\\\\s+/g,''), f=S.filters",
+    "replace": "q=(S.find().value||'').toLowerCase(), f=S.filters"
+  },
+  {
+    "name": "a find reads the customer's box",
+    "file": "stmt/owner.js",
+    "find": "var S=SIDES[side], rlist=S.box(), q=(S.find().value||'')",
+    "replace": "var S=SIDES[side], rlist=S.box(), q=(rq.value||'')"
+  },
+  {
+    "name": "a find matches the customer's code and username",
+    "file": "stmt/owner.js",
+    "find": "S.hay(a).toLowerCase()",
+    "replace": "((a.code||'')+' '+a.username).toLowerCase()"
+  },
+  {
+    "name": "the parties are the customer's",
+    "file": "stmt/owner.js",
+    "find": "var pool=S.pool();",
+    "replace": "var pool=(sheet?sheetRows:OWNER.accounts);"
+  },
+  {
+    "name": "a party's state is the customer's",
+    "file": "stmt/owner.js",
+    "find": "return S.state(x[0]).sev===s[0]; })",
+    "replace": "return acctState(x[0]).sev===s[0]; })"
+  },
+  {
+    "name": "a row names no party",
+    "file": "stmt/owner.js",
+    "find": "    li.setAttribute('data-u',id);\n    S.way(a, s, c);",
+    "replace": "    S.way(a, s, c);"
+  },
+  {
+    "name": "a row's text carries the customer's act",
+    "file": "stmt/owner.js",
+    "find": "arow__open'),S.act,'a:'+id)",
+    "replace": "arow__open'),'acct.open','a:'+id)"
+  },
+  {
+    "name": "a row's tail is named for the customer's username",
+    "file": "stmt/owner.js",
+    "find": "tail.setAttribute('data-rowof',id);",
+    "replace": "tail.setAttribute('data-rowof',a.username);"
+  },
+  {
+    "name": "a row's reading name adds the customer's username",
+    "file": "stmt/owner.js",
+    "find": "+': '+who+S.also(a)+",
+    "replace": "+': '+who+', '+a.username+"
+  },
+  {
+    "name": "a row marks the customer's open account",
+    "file": "stmt/owner.js",
+    "find": "if(S.opened()===id){",
+    "replace": "if(aOpen===id){"
+  },
+  {
+    "name": "a tap on a row's text opens the customer's account",
+    "file": "stmt/owner.js",
+    "find": "open.addEventListener('click', function(){ S.open(id); });",
+    "replace": "open.addEventListener('click', function(){ openCard(id); });"
+  },
+  {
+    "name": "a row's one way is the side's no more",
+    "file": "stmt/owner.js",
+    "find": "    S.way(a, s, c);\n    var open=",
+    "replace": "    var open="
+  },
+  {
+    "name": "the tiles box is the customer's",
+    "file": "stmt/owner.js",
+    "find": "tile=el('div','amb-tiles '+p+'__tiles')",
+    "replace": "tile=el('div','amb-tiles acust__tiles')"
+  },
+  {
+    "name": "the tile is the customer's",
+    "file": "stmt/owner.js",
+    "find": "tl=el('div','amb-tile '+p+'__tile');",
+    "replace": "tl=el('div','amb-tile acust__tile');"
+  },
+  {
+    "name": "the spark is the customer's",
+    "file": "stmt/owner.js",
+    "find": "svg.setAttribute('class','amb-tile__spark '+p+'__spark');",
+    "replace": "svg.setAttribute('class','amb-tile__spark acust__spark');"
+  },
+  {
+    "name": "the spark's lowest point is not at the foot",
+    "file": "stmt/owner.js",
+    "find": "(32-(x-lo)/span*28).toFixed(1)",
+    "replace": "(32-(x-lo)/span*27).toFixed(1)"
+  },
+  {
+    "name": "the spark names no rates",
+    "file": "stmt/owner.js",
+    "find": "svg.setAttribute('aria-label',o.aria);",
+    "replace": "svg.setAttribute('aria-label','');"
+  },
+  {
+    "name": "the tile's label is left out",
+    "file": "stmt/owner.js",
+    "find": "tl.appendChild(el('span','amb-tile__label',o.label));",
+    "replace": "tl.appendChild(el('span','amb-tile__label',''));"
+  },
+  {
+    "name": "the tile's figure runs high to low",
+    "file": "stmt/owner.js",
+    "find": "figure:rmShort(Math.min.apply(null,rates))+' to '+rmShort(Math.max.apply(null,rates)),",
+    "replace": "figure:rmShort(Math.max.apply(null,rates))+' to '+rmShort(Math.min.apply(null,rates)),"
+  },
+  {
+    "name": "one rate draws a tile",
+    "file": "stmt/owner.js",
+    "find": "if(r.rates&&r.rates.length>1){\n      var rates=",
+    "replace": "if(r.rates&&r.rates.length>0){\n      var rates="
+  },
+  {
+    "name": "the account card is drawn by a kept copy of partyPage",
+    "file": "stmt/owner.js",
+    "find": "function acctCard(a){ return partyPage('customer', a); }",
+    "replace": "function acctCard(a){ return (PARTY_SLOT.page0||(PARTY_SLOT.page0=partyPage))('customer', a); }"
+  },
+  {
+    "name": "the list is drawn by a kept copy of partyList",
+    "file": "stmt/owner.js",
+    "find": "    partyList('customer');\n  }",
+    "replace": "    (PARTY_SLOT.list0||(PARTY_SLOT.list0=partyList))('customer');\n  }"
+  },
+  {
+    "name": "a row is drawn by a kept copy of partyRow",
+    "file": "stmt/owner.js",
+    "find": "g.rows.forEach(function(a){ partyRow(side, a).forEach(",
+    "replace": "g.rows.forEach(function(a){ (PARTY_SLOT.row0||(PARTY_SLOT.row0=partyRow))(side, a).forEach("
+  },
+  {
+    "name": "the tile is drawn by a kept copy of rateTile",
+    "file": "stmt/owner.js",
+    "find": "box.appendChild(rateTile('customer',{rates:rates,",
+    "replace": "box.appendChild((PARTY_SLOT.tile0||(PARTY_SLOT.tile0=rateTile))('customer',{rates:rates,"
+  },
+  {
+    "name": "a function of the lift is declared twice",
+    "file": "stmt/owner.js",
+    "find": "  function partyStand(c, a, ctx){",
+    "replace": "  function partyStand(c, a, ctx){ return 0; }\n  function partyStand(c, a, ctx){"
+  },
+  {
+    "name": "the customer's page declares a name of the lift",
+    "file": "stmt/page.js",
+    "find": "  function ambIcon(name,cls){",
+    "replace": "  function rateTile(){}\n  function ambIcon(name,cls){"
+  }
+]

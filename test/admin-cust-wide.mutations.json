@@ -18,9 +18,9 @@
     "replace": ""
   },
   {
-    "name": "the text opens the account",
+    "name": "the text opens the account (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
     "file": "stmt/owner.js",
-    "find": "    open.addEventListener('click', function(){ openCard(a.username); });\n    li.appendChild(open);",
+    "find": "    open.addEventListener('click', function(){ S.open(id); });\n    li.appendChild(open);",
     "replace": "    li.appendChild(open);"
   },
   {

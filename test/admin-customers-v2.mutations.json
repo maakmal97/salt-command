@@ -37,10 +37,10 @@
     "replace": "sub.appendChild(el('span',s.late?'amb-neg':null,s.word));"
   },
   {
-    "name": "C2 the way is the large pill",
+    "name": "C2 the way is the large pill (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
     "file": "stmt/owner.js",
-    "find": "c._add(linkButton(a, noteOf(c))); mv.className='amb-pill amb-pill--sm amb-pill--quiet';",
-    "replace": "c._add(linkButton(a, noteOf(c))); mv.className='amb-pill';"
+    "find": "c._add(linkButton(a, noteOf(c))); c.pill().className='amb-pill amb-pill--sm amb-pill--quiet';",
+    "replace": "c._add(linkButton(a, noteOf(c))); c.pill().className='amb-pill';"
   },
   {
     "name": "C2 a group stands in a glass card",
@@ -61,10 +61,10 @@
     "replace": "    return [tail, li];\n  }\n  /* Show, for an ID"
   },
   {
-    "name": "C3 a row names no account",
+    "name": "C3 a row names no account (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
     "file": "stmt/owner.js",
-    "find": "    li.setAttribute('data-u',a.username);\n    if(s.act==='message'",
-    "replace": "    if(s.act==='message'"
+    "find": "    li.setAttribute('data-u',id);\n    S.way(a, s, c);",
+    "replace": "    S.way(a, s, c);"
   },
   {
     "name": "C3 a row is not Ambient's row",

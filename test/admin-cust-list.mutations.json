@@ -1,8 +1,8 @@
 [
  {
-  "name": "1 the username in the reading name",
+  "name": "1 the username in the reading name (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
   "file": "stmt/owner.js",
-  "find": "+(a.test?'':', '+a.username)+",
+  "find": "+S.also(a)+",
   "replace": "+"
  },
  {
@@ -36,10 +36,10 @@
   "replace": ""
  },
  {
-  "name": "the way is the filled pill, never the small quiet one",
+  "name": "the way is the filled pill, never the small quiet one (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
   "file": "stmt/owner.js",
-  "find": "c._add(linkButton(a, noteOf(c))); mv.className='amb-pill amb-pill--sm amb-pill--quiet';",
-  "replace": "c._add(linkButton(a, noteOf(c))); mv.className='salt-pill';"
+  "find": "c._add(linkButton(a, noteOf(c))); c.pill().className='amb-pill amb-pill--sm amb-pill--quiet';",
+  "replace": "c._add(linkButton(a, noteOf(c))); c.pill().className='salt-pill';"
  },
  {
   "name": "5 the row's way opens the account too",
@@ -48,9 +48,9 @@
   "replace": "if(!mv){ mv=b; b.addEventListener('click', function(){ openCard(a.username); }); if(!mv.getAttribute('data-key'))"
  },
  {
-  "name": "5 the row's text opens",
+  "name": "5 the row's text opens (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
   "file": "stmt/owner.js",
-  "find": "    open.addEventListener('click', function(){ openCard(a.username); });\n",
+  "find": "    open.addEventListener('click', function(){ S.open(id); });\n",
   "replace": ""
  },
  {
@@ -60,9 +60,9 @@
   "replace": "[\"none\", \"No account yet\"]];"
  },
  {
-  "name": "6 a count beside each",
+  "name": "6 a count beside each (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
   "file": "stmt/owner.js",
-  "find": "if(c) c.textContent=sheet?String(n):'';",
+  "find": "if(c) c.textContent=S.ready()?String(n):'';",
   "replace": "if(c) c.textContent='';"
  },
  {
@@ -102,10 +102,10 @@
   "replace": "'<div class=\"aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES"
  },
  {
-  "name": "a row text carries no act",
+  "name": "a row text carries no act (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
   "file": "stmt/owner.js",
-  "find": "    var open=actOn(el('button','amb-row__main arow__open'),'acct.open','a:'+a.username); open.type='button';",
-  "replace": "    var open=actOn(el('button','amb-row__main arow__open'),'acct.open','a:'+a.username); open.type='button'; open.removeAttribute('data-act');"
+  "find": "    var open=actOn(el('button','amb-row__main arow__open'),S.act,'a:'+id); open.type='button';",
+  "replace": "    var open=actOn(el('button','amb-row__main arow__open'),S.act,'a:'+id); open.type='button'; open.removeAttribute('data-act');"
  },
  {
   "name": "6 the accounts' filters are a Segment, not Ambient's menu (22 Nov 2026, the place head)",

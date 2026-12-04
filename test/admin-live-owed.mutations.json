@@ -42,9 +42,9 @@
     "replace": "[0]||{}; t.owed=+m.owed||0; t.toGet=+m.toGet||0; t.pend=+m.pend||0; }"
   },
   {
-    "name": "O2: the card never says their page differs",
+    "name": "O2: the card never says their page differs (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
     "file": "stmt/owner.js",
-    "find": "    if(differsLine(a)){ var dl=",
+    "find": "    if(v.hint){ var dl=",
     "replace": "    if(false){ var dl="
   },
   {
