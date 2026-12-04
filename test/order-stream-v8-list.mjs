@@ -136,6 +136,9 @@ export async function run({ ok, pageWork }) {
     ok(fold(p).getAttribute("aria-expanded") === "false" && earlierRows(p).length === 0, "7b the fold shuts again");
 
     /* ---- 7c ---- */
+    /* 04 Dec 2026 (jsdom 31, as Chromium): a control in a hidden place takes no focus, so Account is entered, as a customer does, before its
+       Full statement is opened and the focus is asked back */
+    p.d.querySelector('button[data-t="stmt"]').click(); await p.settle();
     const out = p.d.getElementById("out");
     ok(!out.querySelector('[data-lines="orders"]') && !out.querySelector("tr[data-g]"), "7c Account has no order lines");
     ok(p.d.getElementById("mfil").hidden && !p.d.querySelector("#out select"), "7c Account has no month filter");

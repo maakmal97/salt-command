@@ -128,8 +128,11 @@ export async function run({ ok, pageWork }) {
     const phone = { position: cs(foot).position, pill: pill && pill.classList.contains("amb-pill--block"), shut: /\.amb \[hidden\] \{ display: none !important; \}/.test(css), payfoot: /\.payfoot/.test(css) };
     ok(phone.position === "sticky" && phone.pill && phone.shut && !phone.payfoot,
       "the foot sticks by Ambient's own rule, a hidden foot is shut by Ambient's, and the page carries no foot rule of its own: " + JSON.stringify(phone));
-    const tap = { pill: pill ? cs(pill).minHeight : "(none)", more: more ? cs(more).minHeight : "(none)" };
-    ok(tap.pill === "var(--amb-pill-h)" && tap.more === "var(--amb-tap)",
+    /* 04 Dec 2026 (jsdom 31, as Chromium): a size reads its var() resolved, so each holds Ambient's token when its height moves with it, the
+       token set on the control to a size nothing else uses, and stands 44px at least */
+    const moves = (e, tok) => { if (!e) return false; e.style.setProperty(tok, "51px"); const v = cs(e).minHeight; e.style.removeProperty(tok); return v === "51px"; };
+    const tap = { pill: pill ? cs(pill).minHeight : "(none)", more: more ? cs(more).minHeight : "(none)", pillToken: moves(pill, "--amb-pill-h"), moreToken: moves(more, "--amb-tap") };
+    ok(tap.pillToken && tap.moreToken && parseFloat(tap.pill) >= 44 && parseFloat(tap.more) >= 44,
       "a tap is 44px both ways: the Pay and the pill that opens the rest hold Ambient's own sizes: " + JSON.stringify(tap));
 
     /* ---- 5 again: exactly three lines draw no fold, and four read 1 more */

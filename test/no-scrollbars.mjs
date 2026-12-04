@@ -36,8 +36,11 @@ function drawsBack(rules) {
   return rules.filter((r) => {
     const own = !r.q && ((r.sel === "*" && r.style.length === 1) || (r.sel === "::-webkit-scrollbar"));
     if (own) return false;
-    const w = r.style.getPropertyValue("scrollbar-width");
-    return (w && w !== "none") || r.style.getPropertyValue("scrollbar-color") || r.style.getPropertyValue("scrollbar-gutter") || /::-webkit-scrollbar/.test(r.sel) && !/display:\s*none/.test(r.style.cssText);
+    /* 04 Dec 2026 (jsdom 31, as Chromium): `all: unset` is read as every longhand unset, the scrollbar's among them; a value put back to
+       its initial one (unset, initial) draws no bar, so it is not one set */
+    const set = (p) => { const v = r.style.getPropertyValue(p); return /^(unset|initial)$/.test(v) ? "" : v; };
+    const w = set("scrollbar-width");
+    return (w && w !== "none") || set("scrollbar-color") || set("scrollbar-gutter") || /::-webkit-scrollbar/.test(r.sel) && !/display:\s*none/.test(r.style.cssText);
   }).map((r) => r.sel + "{" + r.style.cssText + "}");
 }
 
@@ -61,6 +64,7 @@ export async function run({ ok }) {
   const css = (rules, s) => rules.filter((r) => r.sel === s).map((r) => r.style.cssText).join(" ");
   ok(/overflow-y: auto/.test(css(desk, ".rail")) && /overflow-x: auto/.test(css(desk, ".tscroll")),
     "B4.1 the Desk's rail and its sliding tables still scroll: " + J([css(desk, ".rail"), css(desk, ".tscroll")]));
-  const col = admin.filter((r) => r.sel === ".amb-screen" && !r.q).map((r) => r.style.cssText).join(" ");
-  ok(/overflow-y: auto/.test(col), "B4.2 Salt Admin's screen, the one box that scrolls in his shell, still scrolls: " + col);
+  /* 04 Dec 2026 (jsdom 31, as Chromium): the rule's text folds overflow-x and overflow-y into `overflow: hidden auto`, so the longhand is read */
+  const screen = admin.filter((r) => r.sel === ".amb-screen" && !r.q), col = screen.map((r) => r.style.cssText).join(" ");
+  ok(screen.some((r) => r.style.getPropertyValue("overflow-y") === "auto"), "B4.2 Salt Admin's screen, the one box that scrolls in his shell, still scrolls: " + col);
 }

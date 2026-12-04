@@ -8126,12 +8126,18 @@ await (async () => {
   const acts = [...doc.querySelectorAll(".act")];
   ok(acts.length > 0 && acts.every((e) => e.classList.contains("salt-action") && e.style.getPropertyValue("--salt-sev")), `every action card is a .salt-action with its severity set (${acts.length} cards)`);
   const c0 = acts[0];
-  ok(cs(c0, "gridTemplateColumns") === "66px minmax(0, 1fr) auto auto" && cs(c0, "borderRadius") === "var(--salt-radius-sm)", `the card's grid and radius come from the recipe (${cs(c0, "gridTemplateColumns")}, ${cs(c0, "borderRadius")})`);
-  ok(/var\(--salt-sev/.test(cs(c0.querySelector(".actk"), "color")), "the kind reads the severity variable");
+  /* 04 Dec 2026 (jsdom 31, as Chromium): a computed value has its var() substituted and a 0 length reads 0px, so a value reads a variable when it
+     moves with it: `moves(host, name, el, prop)` sets the variable on the host to a colour or length nothing else uses and reads el's prop */
+  const moves = (host, name, el, prop, to = /color$/i.test(prop) ? "rgb(1, 2, 3)" : "7px") => {
+    const was = host.style.getPropertyValue(name); host.style.setProperty(name, to);
+    const v = cs(el, prop); if (was) host.style.setProperty(name, was); else host.style.removeProperty(name); return v === to;
+  };
+  ok(cs(c0, "gridTemplateColumns") === "66px minmax(0px, 1fr) auto auto" && moves(c0, "--salt-radius-sm", c0, "borderRadius"), `the card's grid and radius come from the recipe (${cs(c0, "gridTemplateColumns")}, ${cs(c0, "borderRadius")})`);
+  ok(moves(c0, "--salt-sev", c0.querySelector(".actk"), "color"), "the kind reads the severity variable");
   const bar = doc.querySelector(".act .actbar");
-  ok(!!bar && cs(bar, "height") === "4px" && /var\(--salt-sev/.test(cs(bar.querySelector("i"), "background")), "the bar is the recipe's 4px and its fill reads the severity variable");
+  ok(!!bar && cs(bar, "height") === "4px" && moves(bar.closest(".act"), "--salt-sev", bar.querySelector("i"), "backgroundColor"), "the bar is the recipe's 4px and its fill reads the severity variable");
   const chips = [...doc.querySelectorAll(".act .rchip")];
-  const unbound = chips.filter((c) => { const v = /var\((--[\w-]+)/.exec(cs(c, "color")); return !v || !c.closest(".act").style.getPropertyValue(v[1]); });
+  const unbound = chips.filter((c) => { const card = c.closest(".act"); return ![...card.style].filter((p) => p.startsWith("--")).some((p) => moves(card, p, c, "color")); });
   ok(chips.length > 0 && unbound.length === 0, `every rule chip reads a severity variable its card sets (${chips.length} chips, ${unbound.length} unbound)`);
   ok(!/class="[^"]*\bsalt-journal\b/.test(mA.slice(0, mA.indexOf("<style>")) + mA.slice(mA.indexOf("</style>"))), "the desk draws no Journal entry markup, so the Journal recipe has nothing to carry");
 })();
@@ -8168,18 +8174,24 @@ await (async () => {
   const dG = wG.document;
   const make = (c) => { const e = dG.createElement("button"); e.className = c; dG.body.appendChild(e); return e; };
   const SAME = ["color", "minHeight", "minWidth", "borderRadius", "textTransform", "fontWeight", "cursor", "letterSpacing"];
-  const refG = wG.getComputedStyle(make("salt-ghost"));
+  /* 04 Dec 2026 (jsdom 31, as Chromium): a computed value has its var() substituted, so a value reads a token when it moves with it (the token
+     set on the element itself, to a value nothing else uses), and each ghost is held to a bare .salt-ghost given the same tone, its ink the tone */
+  const moved = (e, vars, read) => { for (const [n, v] of vars) e.style.setProperty(n, v); const got = read(wG.getComputedStyle(e)); for (const [n] of vars) e.style.removeProperty(n); return got; };
   const bad = [];
   for (const c of GH) {
-    const cs = wG.getComputedStyle(make(c + " salt-ghost"));
+    const g = make(c + " salt-ghost"), cs = wG.getComputedStyle(g), ref = make("salt-ghost");
+    ref.style.setProperty("--salt-ghost-tone", cs.getPropertyValue("--salt-ghost-tone"));
+    const refG = wG.getComputedStyle(ref);
     for (const p of SAME) if (cs[p] !== refG[p] && !(c === "obsbtn" && p === "letterSpacing")) bad.push(`${c}.${p} ${cs[p]} vs ${refG[p]}`);
-    if (cs.minHeight !== "var(--salt-tap)" || cs.minWidth !== "var(--salt-tap)") bad.push(`${c} tap ${cs.minHeight} x ${cs.minWidth}`);
+    const ink = moved(g, [["--salt-ghost-tone", "rgb(10, 11, 12)"]], (s) => s.color), tap = moved(g, [["--salt-tap", "51px"]], (s) => s.minHeight + " x " + s.minWidth);
+    if (ink !== "rgb(10, 11, 12)") bad.push(`${c} ink ${ink} under another tone`);
+    if (tap !== "51px x 51px") bad.push(`${c} tap ${tap} under a 51px token`);
   }
   ok(bad.length === 0, `every desk ghost draws the recipe's ink, tap, radius, case and weight (differs: ${bad.join(" | ") || "none"})`);
-  const tone = (c) => wG.getComputedStyle(make(c + " salt-ghost")).getPropertyValue("--salt-ghost-tone").trim();
-  ok(tone("ubtn") === "var(--salt-brass)" && ["navlink", "obsbtn", "updchip"].every((c) => tone(c) === "var(--salt-mist)"), "an Undo or Clear binds the recipe's tone to brass; the others keep its mist");
+  const tone = (c) => moved(make(c + " salt-ghost"), [["--salt-brass", "rgb(1, 2, 3)"], ["--salt-mist", "rgb(4, 5, 6)"]], (s) => s.getPropertyValue("--salt-ghost-tone").trim());
+  ok(tone("ubtn") === "rgb(1, 2, 3)" && ["navlink", "obsbtn", "updchip"].every((c) => tone(c) === "rgb(4, 5, 6)"), "an Undo or Clear binds the recipe's tone to brass; the others keep its mist");
   const press = make("updchip salt-ghost"); press.setAttribute("aria-pressed", "true");
-  ok(wG.getComputedStyle(press).color === "var(--salt-salt)", "a chip with aria-pressed=true reads the recipe's pressed ink");
+  ok(moved(press, [["--salt-salt", "rgb(7, 8, 9)"]], (s) => s.color) === "rgb(7, 8, 9)", "a chip with aria-pressed=true reads the recipe's pressed ink");
   /* the update panel's chips say which is chosen through aria-pressed, which the recipe reads, and move it with the choice */
   const rid = wG.eval("(sales.filter(function(s){return !s.cancelled&&s.rid;})[0]||{}).rid");
   ok(!!rid, "a sale exists to open the update panel on");
@@ -8237,10 +8249,13 @@ await (async () => {
       [].forEach.call(t.querySelectorAll('thead th'),function(c){out.heads++;var s=getComputedStyle(c);
         if(s.textTransform!=='uppercase'||s.fontWeight!=='500')out.badHead.push(c.textContent.trim().slice(0,12)+':'+s.textTransform+'/'+s.fontWeight);
         if(s.position!=='sticky'&&!c.classList.contains('hs'))out.sticky.push('th');});
+      /* 04 Dec 2026 (jsdom 31, as Chromium): a colour reads its var() resolved, so the ink is the token when it moves with it, set on the table to a colour nothing else uses */
+      t.style.setProperty('--salt-mist-light','rgb(1, 2, 3)');
       [].forEach.call(t.querySelectorAll('td.salt-table__label'),function(c){var s=getComputedStyle(c),tot=c.parentNode.classList.contains('tot');
         if(tot)out.tots++;else out.labels++;
-        if(s.textAlign!=='left'||(s.color!=='var(--salt-mist-light)'&&!c.parentNode.classList.contains('grp'))||s.fontWeight!=='500'||s.whiteSpace!=='normal')(tot?out.badTot:out.badLabel).push(c.textContent.trim().slice(0,12)+':'+s.textAlign+'/'+s.color+'/'+s.fontWeight+'/'+s.whiteSpace);
-        if(c.classList.contains('l')&&s.position!=='sticky')out.sticky.push('td.l');});});
+        if(s.textAlign!=='left'||(s.color!=='rgb(1, 2, 3)'&&!c.parentNode.classList.contains('grp'))||s.fontWeight!=='500'||s.whiteSpace!=='normal')(tot?out.badTot:out.badLabel).push(c.textContent.trim().slice(0,12)+':'+s.textAlign+'/'+s.color+'/'+s.fontWeight+'/'+s.whiteSpace);
+        if(c.classList.contains('l')&&s.position!=='sticky')out.sticky.push('td.l');});
+      t.style.removeProperty('--salt-mist-light');});
     out.plain=document.querySelectorAll('table:not(.salt-table):not(.appop table)').length;return out;})())`));
   ok(q.heads > 20 && q.labels > 50 && q.tots > 3, `the cascade was read on real tables (${q.heads} heads, ${q.labels} label cells, ${q.tots} total-row labels)`);
   ok(q.badHead.length === 0 && q.badLabel.length === 0 && q.badTot.length === 0, `every head is mist caps in the recipe's weight and every label cell is left, in its ink, in the recipe's weight (${[...q.badHead, ...q.badLabel, ...q.badTot].slice(0, 3).join(" | ") || "none out"})`);
@@ -17143,11 +17158,17 @@ await (async () => {
 
   /* the two drawings sized to the window drew for 232px more than a standing rail leaves them, names at half size */
   const { openMaster: om84 } = await import("../tools/payload.mjs");
-  const { w: w84 } = await om84();
+  /* 04 Dec 2026 (jsdom 31): jsdom now applies width queries, at a fixed 1024px window as Chromium does at 1024px (where the Sections
+     button stands), so the laptop is read as the master with each width it asks answered for a 1440px window */
+  const lap84 = join(REPO, "test", "tmp", "v684-laptop.html");
+  mkdirSync(dirname(lap84), { recursive: true });
+  writeFileSync(lap84, readFileSync(FROZEN_MASTER, "utf8").replace(/@media([^{]*)\{/g, (m, q) => "@media" + q.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g,
+    (f, k, v) => ((k === "min" ? 1440 >= +v : 1440 <= +v) ? "(min-width: 0px)" : "(max-width: 0px)")) + "{"));
+  const { w: w84 } = await om84(lap84);
   try {
     /* 13 Oct 2026, his report: on a laptop the Sections button showed, and a click only frosted the page over a rail
-       already standing. The system's orb recipe, later in the file, drew it over the hidden state; jsdom holds no
-       media query, so what it computes is a laptop's */
+       already standing. The system's orb recipe, later in the file, drew it over the hidden state; what is computed
+       here is a laptop's */
     const nb84 = String(w84.eval("getComputedStyle(document.getElementById('navbtn')).display"));
     ok(nb84 === "none", "where no touch screen's menu holds, the Sections button is not drawn, the orb's own display included: " + nb84);
     Object.defineProperty(w84, "innerWidth", { value: 832, configurable: true });
@@ -17155,7 +17176,7 @@ await (async () => {
     w84.eval("MAP_VIEW=null;switchTab('map');");
     const drawn = String(w84.eval("(function(){var s=document.querySelector('.sec.on svg[viewBox]');return s?s.getAttribute('viewBox'):'none';})()"));
     ok(/^0 0 572 \d+$/.test(drawn), "the Coverage map is drawn for the page column, not the window, so a desktop's names keep their size: " + drawn);
-  } finally { try { w84.close(); } catch (e) { /* best effort */ } }
+  } finally { try { w84.close(); } catch (e) { /* best effort */ } rmSync(lap84, { force: true }); }
 
   /* the menu closes when its layout ends with it open, or the frost stays over a rail with no button to close it */
   const tmp84 = join(REPO, "test", "tmp", "v684-menu.html");
@@ -40611,11 +40632,14 @@ await (async () => {
     const fs = one.split(/\band\b/).map((s) => s.trim()).filter(Boolean);
     return fs.length > 0 && fs.every((f) => { const x = /^\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)$/.exec(f); return !!x && (x[1] === "min" ? W >= +x[2] : W <= +x[2]); });
   });
-  const at = (html, W) => html.replace(/@media\s*([^{]+)\{/g, (m, q) => (holds(q, W) ? "@media all{" : m));
+  /* 04 Dec 2026 (jsdom 31): jsdom now answers a width query for its own fixed 1024px window, so a width the page is read at is answered
+     for that width in every query, a width that does not hold there written as one no window holds */
+  const at = (html, W) => html.replace(/@media\s*([^{]+)\{/g, (m, q) => (holds(q, W) ? "@media all{"
+    : "@media " + q.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g, (f, k, v) => ((k === "min" ? W >= +v : W <= +v) ? "(min-width: 0px)" : "(max-width: 0px)")) + "{"));
   const read = (html, W) => {
     const dom = new JD(at(html, W)), d = dom.window.document, cs = (e, p) => (e ? dom.window.getComputedStyle(e).getPropertyValue(p) : "none");
     /* Home's two stacks, a list of rows in the first section, and Orders' list, as the page draws them (17 Nov 2026, the move to Ambient (the third red fix): Ambient's
-       stack, list and row, whose gap is its token, which jsdom leaves unresolved, so the one token is what is read) */
+       stack, list and row, whose gap is its token; 04 Dec 2026, jsdom 31 resolves it as Chromium does, so the gap is Ambient's token when it moves with it) */
     const x = d.createElement("div");
     x.innerHTML = '<div class="amb-split"><div class="amb-stack"><div><ul class="amb-list amb-list--ruled"><li class="amb-row">a</li><li class="amb-row">b</li></ul></div><div>c</div></div>'
       + '<div class="amb-stack"><div>d</div></div></div><div class="olist"><ul class="amb-list amb-list--ruled"><li class="amb-row">e</li><li class="amb-row">f</li></ul></div>';
@@ -40625,6 +40649,7 @@ await (async () => {
       door: cs(q("#gate"), "padding-left") + "|" + cs(q("#gate"), "padding-right"),
       roster: q("#roster") ? cs(q("#roster"), "margin-top") + "|" + cs(q("#roster"), "padding-bottom") : "",
       hcol: [cs(cols[0], "display"), cs(cols[0], "gap"), cs(cols[0].lastElementChild, "margin-bottom"), cs(cols[1], "margin-top")].join("|"),
+      gapTok: (() => { cols[0].style.setProperty("--amb-space-4", "17px"); const g = cs(cols[0], "gap"); cols[0].style.removeProperty("--amb-space-4"); return g === "17px"; })(),
       rows: [...x.querySelectorAll(".amb-split .amb-row")].slice(0, 2).map((r) => cs(r, "margin-bottom")).join("|"),
       orows: [...x.querySelectorAll(".olist .amb-row")].map((r) => cs(r, "margin-bottom")).join("|") };
     dom.window.close();
@@ -40641,12 +40666,13 @@ await (async () => {
     "on a phone the body keeps no gutter of the page's own, the Counter's shell no room of its own for a bar, and the door adds nothing beside: " + JSON.stringify(phone));
   ok(phoneOwn.roster.split("|").every(nil) && phoneOwn.body.join() === phone.body.join(),
     "and Salt Admin's shell starts at the body's edge with no room of its own for a bar either: " + JSON.stringify(phoneOwn));
-  ok(phone.hcol === "grid|var(--amb-space-4)|0|0" && /^(0px\|)+0px$/.test(phone.rows) && /^(0px\|)+0px$/.test(phone.orows),
+  const [hDisplay, hGap, ...hAfter] = phone.hcol.split("|");
+  ok(hDisplay === "grid" && /^\d+(\.\d+)?px$/.test(hGap) && phone.gapTok && hAfter.every(nil) && /^(0px\|)+0px$/.test(phone.rows) && /^(0px\|)+0px$/.test(phone.orows),
     "Home's sections stand one gap apart, Ambient's token, each stack's, with nothing after the last, and a list's last row, on Home or in Orders, keeps no margin of its own: "
     + JSON.stringify(phone));
   /* 5 Nov 2026 (the frame): from 1080px Salt Admin's shell is the frame, the screen tall, no padding under it (its 24px margin is the frame's height) */
   ok(desk.body.every(nil) && nil(desk.shell) && desk.door.split("|").every(nil) && deskOwn.roster.split("|").every(nil)
-    && desk.hcol === phone.hcol && desk.rows === phone.rows && desk.orows === phone.orows,
+    && desk.hcol === phone.hcol && desk.gapTok === phone.gapTok && desk.rows === phone.rows && desk.orows === phone.orows,
     "from 1080px nothing moves: the body keeps no gutter, the shells none of their own, the door adds nothing, Salt Admin with no margin above, and the stacks and rows stand as on a phone: " + JSON.stringify({ desk, roster: deskOwn.roster }));
 })();
 
@@ -41410,9 +41436,10 @@ await (async () => {
       const W = dom.window, a = W.document.getElementById("acct"), cs = W.getComputedStyle(a);
       return { display: cs.display, dir: cs.flexDirection, tracks: cs.gridTemplateColumns.split(/\s+(?![^(]*\))/).filter(Boolean).length,
         kids: [...a.children].map((n) => n.tagName.toLowerCase() + (n.id ? "#" + n.id : "." + n.className.split(" ")[0])).join(" "),
-        /* jsdom keeps a shorthand as written, so each road to a column is read, and order, which moves auto-placement */
+        /* every road to a column (grid-area, grid-column, grid-column-start) ends in the column's two longhands, read as Chromium computes them
+           (04 Dec 2026: jsdom 31 writes a computed grid-area whole, "auto / 1 / auto / -1"), and order, which moves auto-placement */
         placed: [...a.children].map((n) => { const c = W.getComputedStyle(n);
-          return (c.gridArea || c.gridColumn || (c.gridColumnStart !== "auto" && c.gridColumnStart) || "auto") + "/" + (c.order || "0"); }).join(" ") };
+          return c.gridColumnStart + (c.gridColumnEnd !== "auto" ? " / " + c.gridColumnEnd : "") + "/" + (c.order || "0"); }).join(" ") };
     } finally { dom.window.close(); }
   };
   /* 16 Nov 2026, the move to Ambient (the red fix): the served sheet is the site layer's plain CSS, so a block's brace stands a space off its query, and Account is Ambient's stack, a grid of one track */
@@ -41521,14 +41548,18 @@ await (async () => {
        what is read is that every cell stands the system's one padding, so no column is pushed against its neighbour, and that the stacked cells say what they hold */
     /* 01 Dec 2026 (purposeful tables): a line is brief, what it was its own heading (a th scope row) with its date, size and ringgit the labelled cells. Ambient's one rule for the start of a cell
        is read: nothing at the start of a cell that follows the heading or words, and the 16px of G22 (var(--amb-space-4)) at the start of one that follows a figure, the ringgit after the size */
+    /* 04 Dec 2026 (jsdom 31, as Chromium): a padding reads its var() resolved and a zero as 0px, so the 16px is read as Ambient's token by
+       moving with it: the token is set on the table to 17px, a size nothing else uses, while the cells are read, and nothing else is 0px */
+    const tbl = D.querySelector("#pCard .amb-table");
+    if (tbl) tbl.style.setProperty("--amb-space-4", "17px");
     const cells = [...D.querySelectorAll("#pCard .amb-table th, #pCard .amb-table td")], padOf = (c) => (c ? W.getComputedStyle(c).paddingLeft : "none");
-    const want = (c) => (c.previousElementSibling && c.previousElementSibling.classList.contains("is-num") ? "var(--amb-space-4)" : "0");
+    const want = (c) => (c.previousElementSibling && c.previousElementSibling.classList.contains("is-num") ? "17px" : "0px");
     const off = cells.filter((c) => padOf(c) !== want(c)).map((c) => c.textContent + ":" + padOf(c));
     const head = [...D.querySelectorAll("#pCard .amb-table thead th")].map((c) => c.textContent).join("|"), line = [...D.querySelectorAll("#pCard .amb-table tbody td")].map((c) => c.getAttribute("data-label") + ":" + c.textContent).join(" | ");
     const title = [...D.querySelectorAll("#pCard .amb-table tbody th[scope=row]")].map((c) => c.textContent).join("|"), body = (l) => D.querySelector('#pCard .amb-table tbody td[data-label="' + l + '"]');
     ok(cells.length === 8 && off.length === 0 && D.querySelector("#pCard table.amb-table.amb-table--stack") && head === "Date|What|Size|RM"
       && line === "Date:2026-09-12 | Size:2.5 units | RM:RM 270.00" && title === "Through you"
-      && padOf(body("Date")) === "0" && padOf(body("Size")) === "0" && padOf(body("RM")) === "var(--amb-space-4)" && padOf(D.querySelector("#pCard .amb-table tbody th[scope=row]")) === "0" && padOf(D.querySelector("#pCard .amb-table thead th:last-child")) === "var(--amb-space-4)",
+      && padOf(body("Date")) === "0px" && padOf(body("Size")) === "0px" && padOf(body("RM")) === "17px" && padOf(D.querySelector("#pCard .amb-table tbody th[scope=row]")) === "0px" && padOf(D.querySelector("#pCard .amb-table thead th:last-child")) === "17px",
       "the card's line is its own heading and three labelled cells, none at the start of a cell after the heading or words and 16px at the start of the ringgit after the size, no column pushed: " + JSON.stringify([head, title, line, off]));
   } finally { W.close(); }
 })();

@@ -37,7 +37,9 @@ export async function run({ ok }) {
   const open = (state, width) => {
     const posts = [], timers = [];
     let page = T.testShell("ns", state);
-    if (width) page = page.replace(/@media\s*\(min-width:\s*(\d+)px\)\s*\{/g, (m, px) => (width >= +px ? "@media all{" : m));
+    /* 04 Dec 2026 (jsdom 31): jsdom now answers a width query for its own fixed 1024px window, so every width feature is answered for the width read */
+    if (width) page = page.replace(/@media\s*([^{]+)\{/g, (m, q) => "@media " + q.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g,
+      (f, k, v) => ((k === "min" ? width >= +v : width <= +v) ? "(min-width: 0px)" : "(max-width: 0px)")) + "{");
     const dom = new JSDOM(page, { url: "https://site.test/all/test", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
       win.fetch = async (path, init) => { posts.push([String(path), JSON.parse(init.body)]); return { ok: true, status: 200, json: async () => ({ ok: true }) }; };
       const st = win.setTimeout.bind(win);
@@ -92,7 +94,12 @@ export async function run({ ok }) {
        measures, a pill the primary pill's); the widths follow from the words and the pills' padding, measured in a browser at 390 and 1440 in the shots */
     const tok = (n) => +((new RegExp("--amb-" + n + ":\\s*(\\d+)px").exec(html) || [])[1] || 0);
     const controls = [...A.d.querySelectorAll("button, a")];
-    const hOf = (e) => { const m = /^var\(--amb-([\w-]+)\)$/.exec(A.w.getComputedStyle(e).minHeight); return m ? tok(m[1]) : 0; };
+    /* 04 Dec 2026 (jsdom 31, as Chromium): a height reads its var() resolved, so the token a control's height is, is the one of that size it moves
+       with when set on the control to a size nothing else uses */
+    const sized = [...html.matchAll(/--amb-([\w-]+):\s*(\d+)px/g)].map((m) => [m[1], +m[2]]);
+    const hOf = (e) => { const px = parseFloat(A.w.getComputedStyle(e).minHeight);
+      const n = sized.filter(([, v]) => v === px).map(([k]) => k).find((k) => { e.style.setProperty("--amb-" + k, "97px"); const moved = A.w.getComputedStyle(e).minHeight === "97px"; e.style.removeProperty("--amb-" + k); return moved; });
+      return n ? tok(n) : 0; };
     const short = controls.filter((e) => hOf(e) < 44).map((e) => e.id || e.textContent);
     ok(tok("tap") === 44 && controls.length >= 9 && short.length === 0, "Every control is 44px at least: " + JSON.stringify([tok("tap"), tok("pill-h"), controls.length, short]));
   } finally { A.close(); }
