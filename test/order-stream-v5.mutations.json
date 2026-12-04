@@ -18,5 +18,5 @@
  {"name": "a first line with no row here still carries the charge", "file": "src/orders.js", "find": "    let leadHere = lead.id === o.id || lead.status === \"placed\";", "replace": "    let leadHere = true;"},
  {"name": "a sheet's line under what it is held to is agreed blind", "file": "stmt/maker.js", "find": "      if (heldUnder(pv)) {", "replace": "      if (false) {"},
  {"name": "a sheet's line whose preview names no held figure is agreed blind", "file": "stmt/maker.js", "find": "const heldUnder = (pv) => !(pv && pv.held && typeof pv.held === \"object\" && pv.held.under === false);", "replace": "const heldUnder = (pv) => !!(pv && pv.held && pv.held.under === true);"},
- {"name": "a sheet's line under his partner price is said under today's Floor", "file": "stmt/maker.js", "find": "const heldSays = (pv) => (pv && pv.held && pv.held.mark === \"partner\" ? \"their partner price\" : \"today's Floor\");", "replace": "const heldSays = (pv) => \"today's Floor\";"}
+ {"name": "a sheet's line under his partner price is said under today's Floor", "file": "stmt/maker.js", "find": "const heldSays = (pv) => { const mark = pv && pv.held && pv.held.mark; return mark === \"partner\" ? \"their partner price\" : mark === \"friend\" ? \"their friend price\" : \"today's Floor\"; };", "replace": "const heldSays = (pv) => \"today's Floor\";"}
 ]

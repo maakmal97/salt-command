@@ -92,7 +92,7 @@
   {
     "name": "the Floor tile reads no held figure",
     "file": "stmt/owner.js",
-    "find": "var held=result.held&&result.held.mark==='partner'&&typeof result.held.rm==='number'?result.held.rm:null;",
+    "find": "held=heldMark&&typeof result.held.rm==='number'?result.held.rm:null;",
     "replace": "var held=null;"
   },
   {

@@ -1471,9 +1471,10 @@ export const OWNER_JS = `
     if(s.indexOf('a sale of theirs on the book')===0&&s.indexOf(' is on that day at that figure, and the book keeps one row of it a day: ')>0) return 'Another sale of theirs that day is already at that figure, and the book keeps one row a day at one figure. Choose another figure.';
     left=/^This row can still take RM ([0-9][0-9,]*[.][0-9]+)/.exec(s);
     if(left) return 'This row can only take RM '+left[1]+' more.';
-    floor=/^RM ([0-9][0-9,]*[.]?[0-9]*) is under (the floor|their partner price) of RM ([0-9][0-9,]*[.]?[0-9]*) at ([0-9][0-9.]*) unit, so it cannot be set$/.exec(s);
-    /* 04 Dec 2026: a partner's own figure is held to his partner price, and the server says so (engine/stages.mjs floorRefusal) */
-    if(floor) return 'RM '+floor[1]+' is below '+(floor[2]==='the floor'?'the Floor':'their partner price')+' of RM '+floor[3]+' for '+floor[4]+' unit'+(Number(floor[4])===1?'':'s')+'. Enter RM '+floor[3]+' or more.';
+    floor=/^RM ([0-9][0-9,]*[.]?[0-9]*) is under (the floor|their partner price|their friend price) of RM ([0-9][0-9,]*[.]?[0-9]*) at ([0-9][0-9.]*) unit, so it cannot be set$/.exec(s);
+    /* 04 Dec 2026: a partner's own figure is held to his partner price, and the server says so (engine/stages.mjs floorRefusal).
+       05 Dec 2026 (his decision): his order for a friend is held to their friend price, the middle price at its size, and is read the same way */
+    if(floor) return 'RM '+floor[1]+' is below '+(floor[2]==='the floor'?'the Floor':floor[2]==='their friend price'?'their friend price':'their partner price')+' of RM '+floor[3]+' for '+floor[4]+' unit'+(Number(floor[4])===1?'':'s')+'. Enter RM '+floor[3]+' or more.';
     return REFUSAL_GENERAL;
   }
   /* an Error for a refused move: the plain sentence is its message, the server's words .raw, and the status and the whole answer are kept for the code that reads them */
@@ -2623,10 +2624,12 @@ export const OWNER_JS = `
     if(margin==null) tiles.appendChild(kpiTile('mist','Your margin','-',note('no cost on this book')));
     else tiles.appendChild(kpiTile(margin.rm>0.004?'verdigris':'ember','Your margin',rm(margin.rm),note((result.cost&&typeof result.cost.total==='number'?'on '+rm(result.cost.total)+' cost · ':'')+margin.pct+'%')));
     /* 04 Dec 2026 (Fable's review): a partner's own order is held to their partner price, not the Floor (the preview's held), so the tile reads that */
-    var held=result.held&&result.held.mark==='partner'&&typeof result.held.rm==='number'?result.held.rm:null;
+    /* 05 Dec 2026 (his decision): a partner's order for a friend is held to their friend price, the middle price at its size, and the tile says so in those words */
+    var heldMark=result.held&&(result.held.mark==='partner'||result.held.mark==='friend')?result.held.mark:null, heldName=heldMark==='friend'?'their friend price':'their partner price',
+        held=heldMark&&typeof result.held.rm==='number'?result.held.rm:null;
     if(floor==null) tiles.appendChild(kpiTile('mist','Floor','-',note('no floor for this size')));
     else if(held!=null) tiles.appendChild(kpiTile(quote!=null&&quote>=held-0.004?'verdigris':'ember','Floor',rm(floor),
-      note(quote!=null&&quote>=held-0.004?'the quote meets their partner price of '+rm(held):'the quote is under their partner price of '+rm(held))));
+      note(quote!=null&&quote>=held-0.004?'the quote meets '+heldName+' of '+rm(held):'the quote is under '+heldName+' of '+rm(held))));
     else tiles.appendChild(kpiTile(quote!=null&&quote>=floor-0.004?'verdigris':'ember','Floor',rm(floor),
       note(quote!=null&&quote>=floor-0.004?'the quote clears it':'the quote is under it')));
     if(usual==null) tiles.appendChild(kpiTile('mist','Their usual','-',note('no priced order yet')));
@@ -4466,8 +4469,10 @@ export const OWNER_JS = `
           var auto=totalCtl.hasAttribute('data-their'), clear=function(){ if(auto){ totalCtl.value=''; totalCtl.removeAttribute('data-their'); totalCtl.dispatchEvent(new Event('change',{bubbles:true})); } };
           if(own) return;
           if(direction.value!=='sale'||!productCtl.value||!(Number(qtyCtl.value)>0)||!knownParty(who)){ clear(); return; }
-          var got=null;
-          try{ got=(await refs('/all/maker/trade-reading',{direction:'sale',product:productCtl.value,qty:Number(qtyCtl.value),party:who})).reading; }catch(error){ got=null; }
+          var got=null, ask={direction:'sale',product:productCtl.value,qty:Number(qtyCtl.value),party:who};
+          /* 05 Dec 2026 (his decision): an R2 sale books to the associate's resale account, so the Desk reads the price on that account, the friend price from the day the master names */
+          if(tradeStream.value==='R2') ask.stream='R2';
+          try{ got=(await refs('/all/maker/trade-reading',ask)).reading; }catch(error){ got=null; }
           if(t!==ticket||own||!totalCtl.isConnected) return;
           if(!got||!got.card){ clear(); return; }
           totalCtl.value=String(got.card.rm); totalCtl.setAttribute('data-their','');
@@ -4485,7 +4490,9 @@ export const OWNER_JS = `
         readingBox.hidden=false; readingLine('Reading.');
         var ask={direction:direction.value,product:tradeProduct.value,qty:Number(tradeQty.value),total:Number(tradeTotal.value)};
         if(tradeDate.value)ask.date=tradeDate.value;
-        if(isSale){ if(knownParty(tradeParty.value)&&tradeStream.value!=='R2')ask.party=tradeParty.value; }
+        if(isSale){ if(knownParty(tradeParty.value)&&tradeStream.value!=='R2')ask.party=tradeParty.value;
+          /* 05 Dec 2026 (his decision): an R2 sale is read on the associate's resale account, which carries the friend price (src/maker-inputs.js makerTradeReading) */
+          else if(tradeStream.value==='R2'&&knownParty(tradeAssoc.value)){ ask.party=tradeAssoc.value; ask.stream='R2'; } }
         else if(carriage.value!=='')ask.freight=Number(carriage.value);
         try{
           var got=(await refs('/all/maker/trade-reading',ask)).reading;
@@ -5499,7 +5506,7 @@ export const OWNER_JS = `
     box.appendChild(o.under?chip('mist','Under the Median, not counted'):o.reaches?chip('brass','Reaches a reward'):o.paid?chip('mist','Counted, paid'):chip('mist',rm(o.short)+' short'));
     box.appendChild(meterRow('Next reward', (order.ledgerKey?String(order.ledgerKey).split('|')[0]+' ':'')+rm(r.progress)+(add?' + '+rm(add):'')+' of '+r.times+' units’ cost', Math.round((r.progress+add)/r.step*100)));
     /* 04 Dec 2026 (Fable's review): under the Median no unit joins the order, so the note says why it counts for nothing and not how a unit is paid */
-    box.appendChild(el('p','amb-field__hint orwdnote',o.under?'A partner’s order counts only over the day’s Median.':'Margin past '+r.times+' units at landed cost ('+rm(r.step)+' at '+rm(r.rate)+' today). Once paid, 1 unit joins this order at cost, one delivery: '
+    box.appendChild(el('p','amb-field__hint orwdnote',o.under?(o.friend?'A partner’s order for a friend counts at or over the day’s Median.':'A partner’s order counts only over the day’s Median.'):'Margin past '+r.times+' units at landed cost ('+rm(r.step)+' at '+rm(r.rate)+' today). Once paid, 1 unit joins this order at cost, one delivery: '
       +rm(r.rate)+', less '+rm(r.given)+' given under their Median Price since the last reward, '+rm(r.net)+' net. Salt only.'));
   }
   /* 21 Oct 2026 (the loyalty plan's This customer card, canvas V55): ON A CUSTOMER'S SALT ORDER, his page only, read once an order by its ledgerKey
@@ -6716,7 +6723,7 @@ export const OWNER_JS = `
   }
   /* THE LINES THAT ASK A DECISION, two at most and in his words: what the customer will owe against the ceiling when the card raises it, then the drafter's flags that
      ask one (under the floor or under their partner price, a refund opens, stock below zero, a twin). Every flag stands in Details whatever is drawn here. */
-  var AP_ASK=[[/under the floor|under their partner price|loses money/i,'floor'],[/refund|overpaid|more than the order is owed|more than it is worth/i,'refund'],
+  var AP_ASK=[[/under the floor|under their partner price|under their friend price|loses money/i,'floor'],[/refund|overpaid|more than the order is owed|more than it is worth/i,'refund'],
     [/inventory the book puts at|owed out|unmeetable|a count of this book/i,'stock'],[/on the book by party, date, size and total/i,'twin'],
     [/^The Median at .* goes from/i,'median'],[/^Outside the band/i,'band']];
   function sentenceCase(s){

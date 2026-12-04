@@ -308,19 +308,19 @@
  {
   "name": "the refusal regex takes only the Floor",
   "file": "stmt/owner.js",
-  "find": "is under (the floor|their partner price) of RM",
+  "find": "is under (the floor|their partner price|their friend price) of RM",
   "replace": "is under (the floor) of RM"
  },
  {
   "name": "a partner refusal reads as the Floor",
   "file": "stmt/owner.js",
-  "find": "(floor[2]==='the floor'?'the Floor':'their partner price')",
+  "find": "(floor[2]==='the floor'?'the Floor':floor[2]==='their friend price'?'their friend price':'their partner price')",
   "replace": "'the Floor'"
  },
  {
   "name": "the Approve ask misses their partner price",
   "file": "stmt/owner.js",
-  "find": "/under the floor|under their partner price|loses money/i",
+  "find": "/under the floor|under their partner price|under their friend price|loses money/i",
   "replace": "/under the floor|loses money/i"
  },
  {
@@ -356,7 +356,7 @@
  {
   "name": "the Median note stays the unit's",
   "file": "stmt/owner.js",
-  "find": "o.under?'A partner’s order counts only over the day’s Median.':'Margin past '",
+  "find": "o.under?(o.friend?'A partner’s order for a friend counts at or over the day’s Median.':'A partner’s order counts only over the day’s Median.'):'Margin past '",
   "replace": "'Margin past '"
  },
  {

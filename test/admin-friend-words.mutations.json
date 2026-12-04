@@ -1,0 +1,86 @@
+[
+ {
+  "name": "the refusal regex drops the friend price",
+  "file": "stmt/owner.js",
+  "find": "is under (the floor|their partner price|their friend price) of RM",
+  "replace": "is under (the floor|their partner price) of RM"
+ },
+ {
+  "name": "a friend refusal reads as the partner price",
+  "file": "stmt/owner.js",
+  "find": ":floor[2]==='their friend price'?'their friend price':'their partner price')",
+  "replace": ":'their partner price')"
+ },
+ {
+  "name": "the Approve card does not ask under a friend price",
+  "file": "stmt/owner.js",
+  "find": "|under their friend price|loses money/i,'floor']",
+  "replace": "|loses money/i,'floor']"
+ },
+ {
+  "name": "the Floor tile does not read a friend mark",
+  "file": "stmt/owner.js",
+  "find": "result.held&&(result.held.mark==='partner'||result.held.mark==='friend')?result.held.mark:null",
+  "replace": "result.held&&result.held.mark==='partner'?result.held.mark:null"
+ },
+ {
+  "name": "the Floor tile names a friend price as the partner price",
+  "file": "stmt/owner.js",
+  "find": "heldName=heldMark==='friend'?'their friend price':'their partner price'",
+  "replace": "heldName='their partner price'"
+ },
+ {
+  "name": "the reward hint never says friend",
+  "file": "stmt/owner.js",
+  "find": "o.under?(o.friend?'A partner’s order for a friend counts",
+  "replace": "o.under?(false?'A partner’s order for a friend counts"
+ },
+ {
+  "name": "the reward hint says friend for every order",
+  "file": "stmt/owner.js",
+  "find": "o.under?(o.friend?'A partner’s order for a friend counts",
+  "replace": "o.under?(true?'A partner’s order for a friend counts"
+ },
+ {
+  "name": "the price fill never asks as R2",
+  "file": "stmt/owner.js",
+  "find": "          if(tradeStream.value==='R2') ask.stream='R2';\n",
+  "replace": "\n"
+ },
+ {
+  "name": "the price fill asks as R2 for every sale",
+  "file": "stmt/owner.js",
+  "find": "          if(tradeStream.value==='R2') ask.stream='R2';\n",
+  "replace": "          ask.stream='R2';\n"
+ },
+ {
+  "name": "the reading box never asks as R2",
+  "file": "stmt/owner.js",
+  "find": "{ ask.party=tradeAssoc.value; ask.stream='R2'; } }",
+  "replace": "{ ask.party=tradeAssoc.value; } }"
+ },
+ {
+  "name": "the reading box asks on no associate for an R2 sale",
+  "file": "stmt/owner.js",
+  "find": "else if(tradeStream.value==='R2'&&knownParty(tradeAssoc.value)){",
+  "replace": "else if(false&&tradeStream.value==='R2'&&knownParty(tradeAssoc.value)){"
+ },
+ {
+  "name": "the sheet-follow does not name a friend price",
+  "file": "stmt/maker.js",
+  "find": "mark === \"friend\" ? \"their friend price\" : \"today's Floor\"",
+  "replace": "mark === \"friend\" ? \"today's Floor\" : \"today's Floor\""
+ },
+ {
+  "name": "the sheet-follow names a friend price as the partner price",
+  "file": "stmt/maker.js",
+  "find": "return mark === \"partner\" ? \"their partner price\" :",
+  "replace": "return mark === \"partner\" || mark === \"friend\" ? \"their partner price\" :"
+ },
+ {
+  "name": "the owner's script travels on every page",
+  "file": "stmt/page.js",
+  "find": "(owner ? String(GEO_ENGINE.haversineKm)",
+  "replace": "(true ? String(GEO_ENGINE.haversineKm)"
+ }
+]

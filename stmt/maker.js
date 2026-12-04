@@ -9,7 +9,8 @@ const sheetLines = (o, orders) => (o && o.mode === "deliver" && o.sheet ? (order
    (the Floor, or a partner's own price on his own order), never in a flag's words, which name a partner's price apart; a preview with no `held`
    (a Desk not yet updated) is read as under, so the order waits for him. heldSays names what it is under, in his words */
 const heldUnder = (pv) => !(pv && pv.held && typeof pv.held === "object" && pv.held.under === false);
-const heldSays = (pv) => (pv && pv.held && pv.held.mark === "partner" ? "their partner price" : "today's Floor");
+/* 05 Dec 2026 (his decision): a partner's order for a friend is held to their friend price, the middle price at its size */
+const heldSays = (pv) => { const mark = pv && pv.held && pv.held.mark; return mark === "partner" ? "their partner price" : mark === "friend" ? "their friend price" : "today's Floor"; };
 async function sheetFollow(env, o, slot) {
   const lines = sheetLines(o, await allOrders(env, true));
   if (lines.length < 2 || lines[0].id !== o.id) return null;
