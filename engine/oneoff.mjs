@@ -35,18 +35,20 @@ export function outsideBand(total, fl, band) {
 /** The refusal that asks: by how much, and what it means in ringgit. `underFloor` stays on the under side, for the readers that knew it.
  *  04 Dec 2026 (his decision): a partner's own figure is held to his partner price at every size (the drafter's heldFor, `fl.held` "partner"),
  *  and the words name it. Under it is a loss only where the figure is also under what the order costs (`fl.cost`, COGS at the size, which at 12.5
- *  units is his price itself), and then the words say the loss (Fable's review). `floor` stays the Floor itself and his figure is `held`. */
+ *  units is his price itself), and then the words say the loss (Fable's review). `floor` stays the Floor itself and his figure is `held`.
+ *  05 Dec 2026 (his decision): a partner's order for a friend, on his -R account from the scheme's friend day, is held to the middle price
+ *  (`fl.held` "friend", the Median Price at its size, a stated board's own price), named "their friend price" the same way. */
 export function bandRefusal(out, fl, qty) {
-  const partner = out.side === "under" && !!fl && fl.held === "partner";
+  const partner = out.side === "under" && !!fl && !!heldWords(fl.held) ? fl.held : null;
   const typed = +(out.floor - out.by).toFixed(2);
   const loss = partner && typeof fl.cost === "number" && Number.isFinite(fl.cost) && typed < fl.cost - 0.005 ? +(fl.cost - typed).toFixed(2) : null;
   const error = partner
-    ? rm(out.by) + " under their partner price of " + rm(out.floor) + " at " + qty + " unit" + (loss != null ? ": a loss of " + rm(loss) + " on this order" : "") + ". Give a reason and it stands as a one-off."
+    ? rm(out.by) + " under " + heldWords(partner) + " of " + rm(out.floor) + " at " + qty + " unit" + (loss != null ? ": a loss of " + rm(loss) + " on this order" : "") + ". Give a reason and it stands as a one-off."
     : out.side === "under"
     ? rm(out.by) + " under the Floor of " + rm(out.floor) + " at " + qty + " unit: a loss of " + rm(out.by) + " on this order. Give a reason and it stands as a one-off."
     : rm(out.by) + " over the Ceiling of " + rm(out.ceiling) + " at " + qty + " unit. Give a reason and it stands as a one-off.";
   const r = Object.assign({ ok: false, status: 409 }, out.side === "under" ? { underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact } } : {},
-    partner ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: out.floor, mark: "partner", under: true } } : {},
+    partner ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: out.floor, mark: partner, under: true } } : {},
     { outside: { side: out.side, by: out.by, floor: out.floor, ceiling: out.ceiling }, error });
   /* Fable's re-check: `underFloor` rides only on an ask under the Floor itself, never on one under his partner price and over the Floor */
   if (partner && !(typed < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;
@@ -57,7 +59,10 @@ export function bandRefusal(out, fl, qty) {
 export const markOf = (out, why) => ({ why, side: out.side, by: out.by });
 export const markOk = (m) => !!m && typeof m === "object" && !Array.isArray(m) && Object.keys(m).sort().join() === "by,side,why"
   && lineOk(m.why) && (m.side === "under" || m.side === "over") && typeof m.by === "number" && Number.isFinite(m.by) && m.by > 0 && m.by <= 1000000;
+/** The words a held mark names: "partner" his partner price (04 Dec 2026), "friend" the middle price a partner's order for a friend is held to
+ *  (05 Dec 2026); null for the Floor itself. The one copy the refusals and the one-off line read. */
+export const heldWords = (mark) => (mark === "partner" ? "their partner price" : mark === "friend" ? "their friend price" : null);
 /** The line the Approve card and his yes's digest carry beside the row. `held` is the drafter's heldFor mark for the row's account at its size:
- *  "partner" names his partner price on the under side (04 Dec 2026). */
-export const oneOffFlag = (m, held) => "One-off: " + rm(m.by) + (m.side === "under" ? (held === "partner" ? " under their partner price" : " under the Floor") : " over the Ceiling") + ", his reason: " + m.why.replace(/[.]+$/, "") + ".";
+ *  "partner" names his partner price on the under side (04 Dec 2026), "friend" the friend price (05 Dec 2026). */
+export const oneOffFlag = (m, held) => "One-off: " + rm(m.by) + (m.side === "under" ? (heldWords(held) ? " under " + heldWords(held) : " under the Floor") : " over the Ceiling") + ", his reason: " + m.why.replace(/[.]+$/, "") + ".";
 export const ONE_OFF_CLEARED = "No longer outside its price, so the one-off mark comes off this row.";

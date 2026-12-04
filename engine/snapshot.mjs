@@ -649,6 +649,11 @@ function cardQuote(C,p,code,q){
   if(row&&row.fixed){const dr=pctBook(C,p)?driftS(C,p,code):null;return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}
   if(row&&row.drift){const dr=driftS(C,p,code);return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}
   return null;}
+/* 05 Dec 2026, his decision: a partner's order for a friend at any size, the middle price: quoteAt at nought, the Median Price on a drift book and
+   the board's own price on a stated board (the pricing engine's friendAt reads the same off the snapshot) */
+function friendQuote(C,p,q){
+  if(!(q>0))return null;
+  const v=PRICING_ENGINE.quoteAt(q,cost(C,p),policy(C,p),0);return v!=null&&isFinite(v)&&v>0?v:null;}
 
 /* a book's moved figures, the Worker's road: the walk is made here, and nothing else is read */
 function ctxFor(B,R,prod,today,over){
@@ -694,7 +699,7 @@ return {pSales,pPurch,openingFor,countedFor,posInputs,stockCost,hiddenFor,setPri
   inputs,policy,fiveTiers,figures,
   ruleFor,shelfAt,marketCover,marketPace,marketWalk,marketOf,marketK,marketHeat,marketWhy,marketReplay,priceReading,marketScore,switchOn,
   habitOf,habits,habitMap,sizeWarn,winBack,newBuyers,testOf,testReading,calendarLift,
-  ownerOf,isResellAcct,isPerson,pbPriced,isPartner,lateOf,buyerProfile,driftBook,pctBook,driftSignals,driftOfNow,driftOf,suggestOf,tierCustomers,cost,cardQuote,pricing};
+  ownerOf,isResellAcct,isPerson,pbPriced,isPartner,lateOf,buyerProfile,driftBook,pctBook,driftSignals,driftOfNow,driftOf,suggestOf,tierCustomers,cost,cardQuote,friendQuote,pricing};
 })();
 
 export default SNAPSHOT_ENGINE;

@@ -154,7 +154,8 @@ export async function run({ ok }) {
   const guarded = ["engine", "src", "stmt"].flatMap(filesIn).concat(["tools/pricelist.mjs", "master/salt_command.html"]);
   /* the master under test is the run's own copy where it has one (SALT_MASTER), as openMaster reads it */
   const pathOf = (f) => (f === "master/salt_command.html" && process.env.SALT_MASTER ? process.env.SALT_MASTER : ROOT + f);
-  const OLD = /\bpays? (?:the Floor|cost|the partner price)\b|\bpartner(?:'s)? (?:card |price )?is the Floor\b|\bquot\w* (?:\w+ ){0,3}at (?:the floor|cost)\b/i;
+  /* 05 Dec 2026: and never "pays the friend price"; the words are "their friend price" */
+  const OLD = /\bpays? (?:the Floor|cost|the partner price|the friend price)\b|\bpartner(?:'s)? (?:card |price )?is the Floor\b|\bquot\w* (?:\w+ ){0,3}at (?:the floor|cost)\b/i;
   /* Fable's review: a file is read as one run of text, its lines joined (a comment's leading * dropped) so a phrase over two lines is read, and the
      master's BOOK block, his rows and their notes, is data and is left out */
   const cutBook = (t) => { const a = t.indexOf("/* ==== BOOK: generated from"), b = t.indexOf("/* ==== END BOOK ==== */"); return a >= 0 && b > a ? t.slice(0, a) + t.slice(b) : t; };

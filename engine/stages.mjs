@@ -9,7 +9,7 @@
  * import it. The digest (stageDigest) and the drafter (draftRow) stay in src/drafter.js, which this reads for withPending, heldFor and bandFor. */
 import POSITION_ENGINE from "./position.mjs";
 import { withPending, heldFor, bandFor } from "../src/drafter.js";
-import { reasonOf, outsideBand, bandRefusal, markOf, markOk } from "./oneoff.mjs";
+import { reasonOf, outsideBand, bandRefusal, markOf, markOk, heldWords } from "./oneoff.mjs";
 
 /* ---- WORDS AND FIGURES THE STAGES SHARE ------------------------------------------------------------------------------- */
 export const rm = (n) => "RM " + (Math.abs(n - Math.round(n)) < 0.005 ? String(Math.round(n)) : n.toFixed(2));
@@ -84,9 +84,12 @@ export function rewardReading(book, code, opts = {}) {
   const paid = !!row && E.txDates(row).fullPaid;
   /* 04 Dec 2026 (his decision): a partner's order counts only over the day's Median (the engine's overMedian): a row by rid on its own stamp, an order at
      Accept on the Median and the day handed in (opts.med, opts.day; with no day it is read as on the day, the safe side). Under it, it reaches nothing and
-     adds no margin */
+     adds no margin. 05 Dec 2026 (his decision): an order for a friend, on his -R account from the scheme's friend day, counts at or over the Median
+     (the engine's friendRow): the probe carries the account the order books to (opts.party, else the code read), and the order says it is one (friend) */
   const gate = E.partnerGate(book, owner);
-  const under = !!gate && !E.overMedian(gate, row || { date: typeof opts.day === "string" && opts.day ? opts.day : gate.since, qty, total: goods, medRM: opts.med, medQty: qty });
+  const probe = row || { customer: typeof opts.party === "string" && opts.party ? opts.party : code, date: typeof opts.day === "string" && opts.day ? opts.day : (gate ? gate.since : null),
+    qty, total: goods, medRM: opts.med, medQty: qty };
+  const under = !!gate && !E.overMedian(gate, probe), friend = !!gate && E.friendRow(gate, probe);
   const own = row && row.cost != null && row.qty > 0 ? E.txUnitCost(row) : null, promised = row && +row.rwdRate > 0 ? +row.rwdRate : null;
   /* a row stamped at Accept is measured at the lesser of its own cost and the rate the promise was made at, so a lot landing after Accept never clears it */
   const unitCost = own != null ? (promised != null && promised < own ? promised : own) : promised != null ? promised : +opts.unitCost > 0 ? +opts.unitCost : walk.rate;
@@ -94,7 +97,7 @@ export function rewardReading(book, code, opts = {}) {
   const before = walk.progress;   /* a paid row is in it already, so its margin is not added */
   const reaches = !paid && before + margin >= step - 0.005;
   out.order = Object.assign({ rid: row ? row.rid : null, margin, paid, step, rate: two(unitCost), reaches: reaches && !under, short: paid ? 0 : two(Math.max(0, step - before - margin)) },
-    under ? { under: true } : {});
+    under ? { under: true } : {}, friend ? { friend: true } : {});
   return out;
 }
 /* THE LOYALTY UNIT AT AN ORDER (his rule of 20 Oct 2026, docs/plan-loyalty-unit.html): a customer's walk (the engine's loyaltyWalk) and, for one
@@ -121,7 +124,7 @@ export function loyalReading(book, code, opts = {}) {
 /* the verdict at Accept: { cross, step, rate } for an associate, the step it is promised at; { cross, loyal } for a customer's loyalty unit
    (opts: their card at the size, and today, Kuala Lumpur's day) */
 export function rewardCrossOf(book, code, qty, goods, unitCost, opts = {}) {
-  const r = rewardReading(book, code, { qty, goods, unitCost, med: opts.med, day: opts.day });
+  const r = rewardReading(book, code, { qty, goods, unitCost, med: opts.med, day: opts.day, party: opts.party });
   if (r.associate) return !r.error && !r.departed && r.order && r.order.reaches ? { cross: true, step: r.order.step, rate: r.order.rate } : { cross: false };
   const l = loyalReading(book, code, { qty, goods, card: opts.card, today: opts.today });
   return l.walks && l.order && l.order.reaches ? { cross: true, loyal: true } : { cross: false };
@@ -569,7 +572,8 @@ export const rowPaidFor = (o, row) => +Math.max(0, POSITION_ENGINE.txPaid(row) -
 /* never under the floor at this size: the one line no price he sets goes under (rule 5). A price is set only against the
    floor AT this size: none known, or only a carded size below it (an older snapshot), and no price can be set on it. `fl` is
    the drafter's floorFor answer, or its heldFor answer (04 Dec 2026: a partner's own figure is held to his partner price at every size,
-   `held` "partner", and the words name it, the refusal's `floor` staying the Floor itself and his figure `held` beside it, Fable's review);
+   `held` "partner", and the words name it, the refusal's `floor` staying the Floor itself and his figure `held` beside it, Fable's review;
+   05 Dec 2026: and a partner's order for a friend to the middle price, `held` "friend", "their friend price", oneoff.mjs's heldWords);
    null when no price is set, or the price holds. */
 export function floorRefusal(price, fl, qty) {
   if (price != null && (!fl || !fl.exact))
@@ -577,10 +581,10 @@ export function floorRefusal(price, fl, qty) {
       error: "no floor is known at " + qty + " unit, so no price can be set on it: accept it at theirs" };
   if (price != null && price < fl.floor - 0.005) {
     const r = Object.assign({ ok: false, status: 409, underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact },
-      error: rm(price) + " is under " + (fl.held === "partner" ? "their partner price" : "the floor") + " of " + rm(fl.floor) + " at " + qty + " unit, so it cannot be set" },
-      fl.held === "partner" ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: fl.floor, mark: "partner", under: true } } : {});
-    /* Fable's re-check: `underFloor` rides only on a refusal under the Floor itself, never on one under his partner price and over the Floor */
-    if (fl.held === "partner" && !(price < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;
+      error: rm(price) + " is under " + (heldWords(fl.held) || "the floor") + " of " + rm(fl.floor) + " at " + qty + " unit, so it cannot be set" },
+      heldWords(fl.held) ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: fl.floor, mark: fl.held, under: true } } : {});
+    /* Fable's re-check: `underFloor` rides only on a refusal under the Floor itself, never on one under his partner or friend price and over the Floor */
+    if (heldWords(fl.held) && !(price < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;
     return r;
   }
   return null;
@@ -888,9 +892,10 @@ export function restateTap(o, at, body, ctx) {
   if (figs.qty !== was.qty || figs.total !== was.total) {
     /* 04 Dec 2026 (his decision): a partner's own order is held to his partner price at every size (the drafter's heldFor), read on the row's
        own account where the book holds the row (Fable's review: a row moved to his -R account or to another party is held as it stands), else on
-       the order's: one for a friend books to his -R account and keeps the Floor */
+       the order's: one for a friend books to his -R account and keeps the Floor. 05 Dec 2026 (his decision): his -R row dated from the scheme's
+       friend day is held to the middle price (heldFor's "friend"), read on the row's own date, else today's */
     const onRow = orderRow(book, o);
-    const fl = heldFor(book, o.product || "salt", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code));
+    const fl = heldFor(book, o.product || "salt", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code), onRow && onRow.date ? onRow.date : undefined);
     if (!fl || !fl.exact) return { status: 409, error: "no floor is known at " + figs.qty + " unit, so no price can be set on it" };
     const band = bandFor(book, o.product || "salt", figs.qty);
     out = outsideBand(figs.total, fl, band);

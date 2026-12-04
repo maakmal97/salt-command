@@ -535,13 +535,24 @@ export function leastFor(book, product, qty) {
    words): his price is his schedule, never under COGS (the engine's partnerTotal, read off the snapshot as his card through cardAt, which off the
    board and past its last size quotes his schedule as it stands, flat beyond it), so the hold never falls under cost. `floor` is the figure held
    to, marked `held: "partner"`, and `trueFloor` the Floor itself. His -R account keeps the Floor (a resale is to an end buyer), and so does
-   everyone else; so does he where the pricing snapshot, which trails the book, does not name him a partner too, or his card cannot be read. */
-export function heldFor(book, product, qty, code) {
+   everyone else; so does he where the pricing snapshot, which trails the book, does not name him a partner too, or his card cannot be read.
+   05 DEC 2026, HIS DECISION: A PARTNER'S ORDER FOR A FRIEND IS AT THE MIDDLE PRICE. His -R account, on a row dated from the scheme's friend day
+   (POSITION_ENGINE.friendDay; `day` the row's date, else today in Kuala Lumpur), is held to the middle price at its size (the pricing engine's
+   friendAt: the Median Price on salt, a stated board's own price), never under the Floor, marked `held: "friend"`, `trueFloor` the Floor itself;
+   a partner is one the book or the snapshot names (partnerResale, the higher side). Before the day, with no day named, or where the price cannot be
+   read, his -R keeps the Floor. */
+export const klToday = () => new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
+export function heldFor(book, product, qty, code, day) {
   const fl = floorFor(book, product, qty);
   if (!fl || typeof code !== "string") return fl;
   const owner = POSITION_ENGINE.ownerCode(code);
+  if (POSITION_ENGINE.isBucket(code)) {
+    const fd = POSITION_ENGINE.friendDay(book && book.state), on = typeof day === "string" && day ? day : klToday();
+    if (!fd || on < fd || !partnerResale(book, product, code)) return fl;
+    const mid = PRICING_ENGINE.friendAt(book.pricing, product || "salt", qty);
+    return isNum(mid) && mid > 0 ? Object.assign({}, fl, { floor: +Math.max(mid, fl.floor).toFixed(2), held: "friend", trueFloor: fl.floor }) : fl;
+  }
   if (!((book.state && book.state.partners) || []).includes(owner)) return fl;
-  if (POSITION_ENGINE.isBucket(code)) return fl;
   const snap = book.pricing && book.pricing.byProduct && book.pricing.byProduct[product || "salt"];
   if (!((snap && snap.partners) || []).includes(owner)) return fl;
   const card = PRICING_ENGINE.cardAt(book.pricing, owner, product || "salt", qty).card;
@@ -555,8 +566,17 @@ export function partnerResale(book, product, code) {
   const owner = POSITION_ENGINE.ownerCode(code), snap = book && book.pricing && book.pricing.byProduct && book.pricing.byProduct[product || "salt"];
   return ((book && book.state && book.state.partners) || []).includes(owner) || ((snap && snap.partners) || []).includes(owner);
 }
-/* the mark a row's figure is held to, for the one-off flag's words: "partner" on a partner's own account, held to his price at every size */
-const heldOf =(book, row) => { const h = row && heldFor(book, row.product || "salt", +row.qty, row.customer); return h && h.held ? h.held : null; };
+/* 05 Dec 2026 (his decision): WHAT AN ORDER IS PRICED AT WHERE NO FIGURE IS TYPED, on the account it books to: a partner's order for a friend the
+   middle price heldFor holds it to (friendAt, never under the Floor), else the owner's own card (cardAt). The Accept card, a resize's refill and the
+   Counter's amendment read this one copy, so a friend's order is never refilled at his partner price */
+export function priceFor(book, product, qty, party, day) {
+  const h = heldFor(book, product, qty, party, day);
+  if (h && h.held === "friend") return { card: h.floor, cardNote: "their friend price at " + qty + " unit", friend: true };
+  return PRICING_ENGINE.cardAt(book && book.pricing, POSITION_ENGINE.ownerCode(party), product || "salt", qty);
+}
+/* the mark a row's figure is held to, for the one-off flag's words: "partner" on a partner's own account, held to his price at every size;
+   "friend" on his -R from the friend day, read on the row's own date (05 Dec 2026) */
+const heldOf =(book, row) => { const h = row && heldFor(book, row.product || "salt", +row.qty, row.customer, row.date || undefined); return h && h.held ? h.held : null; };
 
 /* ---- what a party pays: flag 2 below and the card's "usual" read this one copy (S11 11.1) ---- */
 /* Only rows that actually MOVED count as history. A pending row is an intention: nothing was
@@ -676,7 +696,7 @@ export function flagsFor(entry, row, book, priced) {
         AND IT NAMES WHICH FLOOR. RM10 separates delivered from collected where RM50 used to,
         so "the floor" now reads as one thing when it is two. */
   /* 04 Dec 2026 (his decision): a partner's own row is held to his partner price at every size (heldFor), and says so */
-  const fl = isSale ? heldFor(book, p, qty, row.customer) : null;
+  const fl = isSale ? heldFor(book, p, qty, row.customer, row.date || undefined) : null;
   if (fl && isNum(total) && total < fl.floor - 0.005) {
     /* v502: ONE FLOOR; since 05 Oct 2026 it is COGS times the size, no leak in it. Delivery is a figure on the order,
        taken out of the total before this comparison, and his time is not charged. */
@@ -691,6 +711,8 @@ export function flagsFor(entry, row, book, priced) {
        the Floor alone and says only what it is made of. */
     const costs = isNum(fl.cost) ? `the order costs RM ${round(fl.cost)} to take out: ${made}; the Floor is that${fl.nrs ? ` plus ${+(fl.nrs * 100).toFixed(1)}% for the units that left unpaid,` : ""} rounded up to the next RM 5` : `the Floor is ${made}, rounded up to the next RM 5`;
     if (fl.held === "partner") flags.push(`RM ${round(total)} for the goods is RM ${round(fl.floor - total)} under their partner price of RM ${round(fl.floor)}: their schedule at this size, never under COGS${isNum(fl.cost) ? ` (RM ${round(fl.cost)} for this order)` : ""}.`);
+    /* 05 Dec 2026 (his decision): a partner's order for a friend, held to the middle price at its size */
+    else if (fl.held === "friend") flags.push(`RM ${round(total)} for the goods is RM ${round(fl.floor - total)} under their friend price of RM ${round(fl.floor)}: ${PRICING_ENGINE.medianAt(book.pricing, p, qty) != null ? "the Median Price" : "the board's price"} at this size${total < fl.trueFloor - 0.005 ? `, and under the Floor of RM ${round(fl.trueFloor)}` : ""}.`);
     else flags.push(`RM ${round(total)} for the goods is RM ${round(fl.floor - total)} under the Floor of RM ${round(fl.floor)}${at}: ${costs}.`);
   }
 
@@ -1027,7 +1049,7 @@ export function draftRow(entry, book) {
       }
 
       if (revival) flags.push(`Revives a cancelled ${isSale ? "order" : "lot"}: ${round(target.qty)} unit for RM ${round(target.total)} is on the book again.`);
-      if (pay.oneOff) flags.push(oneOffFlag(pay.oneOff, isSale ? heldOf(book, { customer: bookedAfter || after.party || target.customer, product, qty: +after.qty }) : null));
+      if (pay.oneOff) flags.push(oneOffFlag(pay.oneOff, isSale ? heldOf(book, { customer: bookedAfter || after.party || target.customer, product, qty: +after.qty, date: after.date || target.date }) : null));
       else if (pay.oneOff === null && target.oneOff) flags.push(ONE_OFF_CLEARED);
       if (undone) for (const n of undoNotes(book, target, undone)) flags.push(n);
 

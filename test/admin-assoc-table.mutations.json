@@ -374,8 +374,8 @@
  {
   "name": "the Desk words a partner's refusal otherwise",
   "file": "engine/stages.mjs",
-  "find": "(fl.held === \"partner\" ? \"their partner price\" : \"the floor\") + \" of \" + rm(fl.floor)",
-  "replace": "(fl.held === \"partner\" ? \"the partner floor\" : \"the floor\") + \" of \" + rm(fl.floor)"
+  "find": "(heldWords(fl.held) || \"the floor\") + \" of \" + rm(fl.floor)",
+  "replace": "(heldWords(fl.held) ? \"the partner floor\" : \"the floor\") + \" of \" + rm(fl.floor)"
  },
  {
   "name": "the drafter words a partner's flag otherwise",

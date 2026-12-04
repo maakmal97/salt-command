@@ -1058,7 +1058,9 @@ function assocFold(book, eb, code, day, touched, c, unitMoves) {
   if (gate && touched && touched.rid && unstampedFor(eb, gate, code, touched))
     c.moves.push(`partner: ${touched.rid} of ${E.ownerCode(touched.customer)} carries no Median stamp at its size, so it counts nothing toward ${code}'s reward`);
   /* and a unit whose order the gate now leaves out says why (Fable's review), never that its payment was undone */
-  rewardFollow(book, code, walk.crossings, mine, touched, day, c, unitMoves, "reward", (rid) => (walk.gated || []).includes(rid)
+  rewardFollow(book, code, walk.crossings, mine, touched, day, c, unitMoves, "reward", (rid) => (walk.gatedFriend || []).includes(rid)
+    /* 05 Dec 2026 (his decision): an order for a friend, from the friend day, counts at or over the Median, so only one under it falls */
+    ? "its order sits under the day's Median, which counts nothing for a partner's order for a friend" : (walk.gated || []).includes(rid)
     ? "its order sits at or under the day's Median, which counts nothing for a partner" : (walk.unstamped || []).includes(rid)
     ? "its order carries no Median stamp at its size, which counts nothing for a partner"
     /* Fable's re-checks: an earlier order of theirs fell to the gate, so this one's crossing went with it, said only where the walk with the gate off

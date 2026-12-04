@@ -2,7 +2,7 @@
  {
   "name": "the gate is out of the walk",
   "file": "engine/position.mjs",
-  "find": "      if(!overMedian(gate,s)){(medStamped(s)?gated:unstamped).push(s.rid);return;}\n",
+  "find": "      if(!overMedian(gate,s)){(medStamped(s)?gated:unstamped).push(s.rid);if(medStamped(s)&&friendRow(gate,s))gatedFriend.push(s.rid);return;}\n",
   "replace": ""
  },
  {
@@ -38,8 +38,8 @@
  {
   "name": "the gate falls on non-partners",
   "file": "engine/position.mjs",
-  "find": "  return (state.partners||[]).includes(id)?{since:P.since}:null;",
-  "replace": "  return {since:P.since};"
+  "find": "  return (state.partners||[]).includes(id)?{since:P.since,friend:friendDay(state),id}:null;",
+  "replace": "  return {since:P.since,friend:friendDay(state),id};"
  },
  {
   "name": "a referee's first-week row is not gated",
@@ -50,8 +50,8 @@
  {
   "name": "his reading ignores the gate",
   "file": "engine/stages.mjs",
-  "find": "  const under = !!gate && !E.overMedian(gate, row || {",
-  "replace": "  const under = false && !E.overMedian(gate, row || {"
+  "find": "  const under = !!gate && !E.overMedian(gate, probe), friend",
+  "replace": "  const under = false && !E.overMedian(gate, probe), friend"
  },
  {
   "name": "an order under the Median still adds its margin",
@@ -62,14 +62,14 @@
  {
   "name": "the verdict hands his reading no Median",
   "file": "engine/stages.mjs",
-  "find": "  const r = rewardReading(book, code, { qty, goods, unitCost, med: opts.med, day: opts.day });",
-  "replace": "  const r = rewardReading(book, code, { qty, goods, unitCost });"
+  "find": "  const r = rewardReading(book, code, { qty, goods, unitCost, med: opts.med, day: opts.day, party: opts.party });",
+  "replace": "  const r = rewardReading(book, code, { qty, goods, unitCost, party: opts.party });"
  },
  {
   "name": "Accept passes no Median",
   "file": "src/orders.js",
-  "find": "{ card: card0, today: today0, med: med0, day: rowDay }",
-  "replace": "{ card: card0, today: today0, day: rowDay }"
+  "find": "{ card: card0, today: today0, med: med0, day: rowDay, party: partyOnBook(agreed, code) }",
+  "replace": "{ card: card0, today: today0, day: rowDay, party: partyOnBook(agreed, code) }"
  },
  {
   "name": "the Desk's walk reads no partners",
@@ -126,20 +126,20 @@
  {
   "name": "a unit the gate leaves out is said to have lost its payment",
   "file": "engine/apply.mjs",
-  "find": "\"reward\", (rid) => (walk.gated || []).includes(rid)",
-  "replace": "\"reward\", (rid) => false && (walk.gated || []).includes(rid)"
+  "find": ": (walk.gated || []).includes(rid)\n    ? \"its order sits at or under the day's Median",
+  "replace": ": false && (walk.gated || []).includes(rid)\n    ? \"its order sits at or under the day's Median"
  },
  {
   "name": "the preview's reading takes no Median",
   "file": "src/orders.js",
-  "find": "day: d.row && d.row.date, med: med0 })",
-  "replace": "day: d.row && d.row.date })"
+  "find": "day: d.row && d.row.date, med: med0, party: partyOnBook(agreed, code) })",
+  "replace": "day: d.row && d.row.date, party: partyOnBook(agreed, code) })"
  },
  {
   "name": "a reading with no day stands as before the day",
   "file": "engine/stages.mjs",
-  "find": "opts.day : gate.since, qty",
-  "replace": "opts.day : \"1970-01-01\", qty"
+  "find": "opts.day : (gate ? gate.since : null),",
+  "replace": "opts.day : \"1970-01-01\","
  },
  {
   "name": "the derived REWARD document drops the partner day",

@@ -1,10 +1,11 @@
 import POSITION_ENGINE from "../engine/position.mjs";
 import PRICING_ENGINE from "../engine/pricing.mjs";
-import { costFor, cogsFor, newestUnits, floorFor, heldFor, theirRates, recentRates, draftRow, findRow, checkCorrection, reviving, undoNotes } from "./drafter.js";
+import { costFor, cogsFor, newestUnits, floorFor, heldFor, priceFor, theirRates, recentRates, draftRow, findRow, checkCorrection, reviving, undoNotes } from "./drafter.js";
 import { cardAt, rowRoom, siteWords } from "./orders.js";
 import { rewardReading, loyalReading } from "../engine/stages.mjs";
 import { rowFigures, moveRow } from "./approve-figures.js";
 import { AGREED_ON_SITE } from "../engine/stages.mjs";
+import { heldWords } from "../engine/oneoff.mjs";
 
 /* note and settle are free prose a row carries about itself, so they stay on the Desk */
 const DESK_ONLY_FIELDS = ["note", "settle"];
@@ -348,9 +349,10 @@ export function makerCoverPlan(body, book, pending = []) {
    the margin over COGS, the floor with a refusal-style line when the goods are under it, and the party's recent prices on
    this book. A purchase is never measured with a seller's ruler: its cost a unit sits against the current COGS, no margin. */
 export function makerTradeReading(body, book) {
-  const keys = ["direction", "product", "party", "qty", "total", "freight", "date"];
+  const keys = ["direction", "product", "party", "qty", "total", "freight", "date", "stream"];
   if (!object(body) || Object.keys(body).some((key) => !keys.includes(key))) return { error: "Unsupported reading fields." };
   if (!["sale", "purchase"].includes(body.direction)) return { error: "Choose sale or purchase." };
+  if (body.stream !== undefined && body.stream !== null && !(body.direction === "sale" && ["R2", "R3"].includes(body.stream))) return { error: "Choose R2 or R3." };
   if (!ready(book)) return { error: "The Desk mirror is being seeded." };
   if (!active(body.product, book)) return { error: "Choose an active product." };
   /* 27 Oct 2026, his word: the sale form fills their price once who and the units are chosen, so a sale's reading may come without a total and is then their price alone */
@@ -359,9 +361,12 @@ export function makerTradeReading(body, book) {
   if (body.freight !== undefined && body.freight !== null && !figure(body.freight)) return { error: "Send a freight figure." };
   if (body.date !== undefined && body.date !== null && body.date !== "" && !date(body.date)) return { error: "Send a real date in YYYY-MM-DD." };
   const sale = body.direction === "sale", qty = body.qty;
-  /* their price at this size: the engine's cardAt over the pricing snapshot, read and never worked out here (rule 5); a partner's is his own schedule, never under COGS */
+  /* their price at this size: the engine's cardAt over the pricing snapshot, read and never worked out here (rule 5); a partner's is his own schedule, never under COGS.
+     05 Dec 2026 (his decision): read on the account the sale books to, an R2 to the associate's resale account as Record books it, so a partner's sale for
+     a friend reads the friend price, the middle price at its size (the drafter's priceFor and heldFor), from the scheme's friend day */
   const who = sale && typeof body.party === "string" && code(body.party, book.state.roster || []) ? POSITION_ENGINE.ownerCode(body.party) : null;
-  const theirs = who ? cardAt(book.pricing, who, body.product, qty) : null;
+  const acct = who ? (body.stream === "R2" ? who + POSITION_ENGINE.BUCKET_SFX : body.party) : null, onDay = typeof body.date === "string" && body.date ? body.date : undefined;
+  const theirs = who ? priceFor(book, body.product, qty, acct, onDay) : null;
   const card = theirs && theirs.card != null && Number.isFinite(+theirs.card) ? { rm: +theirs.card, note: theirs.cardNote } : null;
   if (priceOnly) return { direction: "sale", product: body.product, qty, card };
   const goods = POSITION_ENGINE.txGoods({ total: body.total });
@@ -384,15 +389,17 @@ export function makerTradeReading(body, book) {
       belowCost: qty > 0 && goods / qty < c.cost };
   }
   /* 04 Dec 2026 (his decision): a partner's own sale is held to his partner price at every size (the drafter's heldFor), and
-     the warning names it; the Floor shown stays the true one, and his -R account keeps it */
+     the warning names it; the Floor shown stays the true one. 05 Dec 2026 (his decision): his -R account, from the friend day, to the friend price */
   const floor0 = floorFor(book, body.product, qty);
   if (floor0) {
-    const fl = heldFor(book, body.product, qty, sale && typeof body.party === "string" ? body.party : null) || floor0;
+    const fl = heldFor(book, body.product, qty, sale && typeof body.party === "string" ? (acct || body.party) : null, onDay) || floor0;
     const under = goods < fl.floor - 0.005;
     reading.floor = { rm: floor0.floor, at: floor0.at, exact: floor0.exact, nrs: floor0.nrs || null, under,
       short: under ? +(fl.floor - goods).toFixed(2) : 0,
       warn: under && fl.held === "partner" ? "RM " + (+goods.toFixed(2)) + " for the goods is RM " + (+(fl.floor - goods).toFixed(2)) + " under their partner price of RM "
         + fl.floor + ", their schedule at this size, never under COGS."
+        : under && fl.held === "friend" ? "RM " + (+goods.toFixed(2)) + " for the goods is RM " + (+(fl.floor - goods).toFixed(2)) + " under their friend price of RM "
+        + fl.floor + ", " + (PRICING_ENGINE.medianAt(book.pricing, body.product, qty) != null ? "the Median Price" : "the board's price") + " at this size."
         : under ? "RM " + (+goods.toFixed(2)) + " for the goods is RM " + (+(fl.floor - goods).toFixed(2)) + " under the Floor of RM "
         + fl.floor + (fl.nrs ? ", which is COGS plus " + (+(fl.nrs * 100).toFixed(1)) + "% for the units that left unpaid, times the size, rounded up to the next RM 5." : ", which is COGS times the size rounded up to the next RM 5.") : null };
   }
@@ -1249,13 +1256,15 @@ export function makerLedgerAmendment(body, book, undoCtx = null) {
     const af = checked.after || {};
     const acct = !sale ? null : af.stream === "R2" && af.assoc ? POSITION_ENGINE.bookR2({}, "customer", af.assoc, null).customer
       : row.rev === "R2" && !af.assoc ? af.party || POSITION_ENGINE.ownerCode(row.customer) : af.party || row.customer;
-    const heldOn = (code, qty) => !!(heldFor(book, row.product || "salt", qty, code) || {}).held;
-    const moved = sale && acct !== row.customer && (heldOn(row.customer, +row.qty) || heldOn(acct, f.qty != null ? +f.qty : +row.qty));
+    /* 05 Dec 2026 (his decision): a partner's -R row from the friend day is held to the friend price, read on the row's date as it will stand */
+    const onDay = typeof af.date === "string" && af.date ? af.date : (row.date || undefined);
+    const heldOn = (code, qty, day) => !!(heldFor(book, row.product || "salt", qty, code, day) || {}).held;
+    const moved = sale && acct !== row.customer && (heldOn(row.customer, +row.qty, row.date || undefined) || heldOn(acct, f.qty != null ? +f.qty : +row.qty, onDay));
     if (sale && body.undo === undefined && (f.qty != null || f.total != null || moved) && !row.goodwill && !row.rebate && !row.waived) {
       const q = f.qty != null ? +f.qty : +row.qty, t = f.total != null ? +f.total : +row.total;
-      const fl = heldFor(book, row.product || "salt", q, acct);
+      const fl = heldFor(book, row.product || "salt", q, acct, onDay);
       if (fl && fl.exact && t < fl.floor - 0.005)
-        return { error: "RM " + t.toFixed(2) + " is under " + (fl.held === "partner" ? "their partner price" : "the floor") + " of RM " + (+fl.floor).toFixed(2) + " at " + q + " unit, so it cannot be set" };
+        return { error: "RM " + t.toFixed(2) + " is under " + (heldWords(fl.held) || "the floor") + " of RM " + (+fl.floor).toFixed(2) + " at " + q + " unit, so it cannot be set" };
     }
   } else {
     if (body.fields !== undefined) return { error: "A movement or cancellation carries no row patch." };

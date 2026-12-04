@@ -23,7 +23,7 @@
 import { sendPush } from "./push.js";
 import { boundOf, boundOk, onItsWay, landedBy } from "./way.js";
 import { wayBound, versionToken, snapshotWithSource, tokenFrom, BookDown, BOOK_TOKEN } from "./book-read.js";
-import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, heldFor, partnerResale, bandFor, leastFor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
+import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, heldFor, priceFor, partnerResale, bandFor, leastFor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { admitInput, admitInputs } from "./input-admission.js";
 import { makerRequestFingerprint } from "./maker-request.js";
@@ -430,8 +430,10 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
      carried, read against the band as it stands. An offer they took is never asked (`unasked`: he was asked when he made it). 17 Nov 2026 (his
      word): a book with no band is asked the same way under its Floor; an order agreed at what they placed (no price typed) is not read here at all. */
   /* 04 Dec 2026 (his decision): what a figure on this order is held to: his partner price on a partner's own order, at every size (the drafter's
-     heldFor), else the Floor; an order for a friend books to his -R account and keeps the Floor. The card shows fl, the Floor, and `held` beside it */
-  const held = heldFor(book, product, qty, partyOnBook(agreed, code));
+     heldFor), else the Floor; an order for a friend books to his -R account and keeps the Floor. The card shows fl, the Floor, and `held` beside it.
+     05 Dec 2026 (his decision): from the scheme's friend day an order for a friend is held to the middle price at its size (heldFor's "friend", the
+     Median Price, a stated board's own price), read on the row's day */
+  const held = heldFor(book, product, qty, partyOnBook(agreed, code), rowDay);
   /* Fable's whole-diff review (his decision): his order for a friend books to his -R account, which keeps the Floor, while the list it was placed
      from, or the card a new size refills it with (placedTerms), is his partner price: such goods under the Floor are read as typed, so they are
      asked once in the Floor's words and stand marked with his reason, never booked under it unasked */
@@ -470,7 +472,8 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
   /* 04 Dec 2026 (his decision): and the day's Median at the size, read off the snapshot as the drafter stamps it, with the row's day: a partner's order
      counts toward his reward only over it (the engine's overMedian), so under it his Accept promises nothing */
   const med0 = product === "salt" ? PRICING_ENGINE.medianAt(book.pricing, "salt", qty) : null;
-  const rc = product === "salt" && priced0.cost != null ? rewardCrossOf(book, code, qty, goods, priced0.cost, { card: card0, today: today0, med: med0, day: rowDay }) : { cross: false };
+  /* 05 Dec 2026 (his decision): read on the account the row books to, so an order for a friend counts at or over the Median (the engine's friendRow) */
+  const rc = product === "salt" && priced0.cost != null ? rewardCrossOf(book, code, qty, goods, priced0.cost, { card: card0, today: today0, med: med0, day: rowDay, party: partyOnBook(agreed, code) }) : { cross: false };
   if (rc.cross && rc.loyal) { entry.rwd = "cross"; entry.rwdLoyal = true; }
   else if (rc.cross) { entry.rwd = "cross"; entry.rwdStep = rc.step; entry.rwdRate = rc.rate; }
   const d = draftRow(entry, book);
@@ -492,13 +495,13 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
        whether they sit under it: the Counter's one-tap agree reads `under` (stmt/maker.js), never a flag's words, and Salt Admin's Floor tile the figure */
     held: held ? { rm: held.floor, mark: held.held || null, under: goods < held.floor - 0.005 } : { rm: null, mark: null, under: false },
     usual: usualFor(book, d.row), told: toldOf(o), pricing, prepay: adv.prepay, owedWith: adv.owedWith, ceiling: adv.ceiling, late: adv.late || null,
-    reward: product === "salt" ? rewardReading(book, code, { qty, goods, unitCost: priced0.cost, day: d.row && d.row.date, med: med0 }) : null, rwd: rc.cross ? "cross" : null,
+    reward: product === "salt" ? rewardReading(book, code, { qty, goods, unitCost: priced0.cost, day: d.row && d.row.date, med: med0, party: partyOnBook(agreed, code) }) : null, rwd: rc.cross ? "cross" : null,
     loyal: product === "salt" ? loyalReading(book, code, { qty, goods, card: card0, today: today0 }) : null,
     winBack: product === "salt" ? winBackOf(book.pricing, code, qty, card0) : null,
     hash: await stageDigest("ack", entry, d, pricing) },
     credit > 0.004 ? { credit } : {},   /* 27 Oct 2026: their credit, named only when some is spent */
     entry.payload.second ? { second: true } : {},   /* plan version 3: a second sale keyed apart from an equal one today, named on the card */
-    cardAt(book.pricing, code, product, qty));
+    priceFor(book, product, qty, partyOnBook(agreed, code), rowDay));   /* 05 Dec 2026: their card, or the friend price on a partner's order for a friend */
 }
 /* the reason a rejected pending row carried, for the row offered again; none where its entry held no one-off mark */
 const keptWhy = (d) => { const m = d && d.entry && d.entry.payload && d.entry.payload.oneOff; return markOk(m) ? m.why : null; };
@@ -518,7 +521,8 @@ async function placedTerms(env, o, body, at, orders, mirror) {
   let refilled = false;
   if (pr.price == null && Math.abs(qty - (+o.qty || 0)) > 0.0004) {
     const book = await (mirror ? mirror() : readBook(env.SALT_LEDGER));
-    const card = cardAt(book.pricing, o.code, o.product || "salt", qty).card;
+    /* 05 Dec 2026 (his decision): a partner's order for a friend refills at the friend price (the drafter's priceFor), never his partner price */
+    const card = priceFor(book, o.product || "salt", qty, partyOnBook(o, o.code)).card;
     if (!(Number.isFinite(+card) && +card > 0)) return { error: "type your price for the goods first" };
     pr.price = +(+card).toFixed(2); refilled = true;
   }
@@ -994,14 +998,16 @@ export async function amendOrder(env, id, body) {
   /* S5f-4: with the Book as the source its data is not the build's version (a code-only version moves no data), so the two are not compared; only a book that carries no version at all is "updating" */
   if (!revision || !/^[a-f0-9]{16}$/.test(revision.id || "") || !book.version || (!BOOK_TOKEN.test(String(book.version)) && book.version !== revision.v))
     return { ok: false, status: 409, error: "the Desk mirror is updating", code: "amendPrices" };
-  const quoted = cardAt(book.pricing, owner, body.product, body.qty).card;
   const floor = floorFor(book, body.product, body.qty);
   /* 28 Nov 2026: on salt's three curves their card may sit under the Floor, held to the lower of it and the -100% post (leastFor); 04 Dec 2026: and
      a partner's own order to the lower of that and his partner price (the drafter's heldFor), read on the order as it will stand (Fable's review:
      the replacement books by its own forFriend), an order for a friend keeping the Floor */
   const party = partyOnBook({ forFriend: body.forFriend === true }, owner), own = heldFor(book, body.product, body.qty, party);
+  /* 05 Dec 2026 (his decision): the replacement is quoted on the account it books to, his card, or on a partner's order for a friend the friend
+     price (the drafter's priceFor), and held there */
+  const quoted = priceFor(book, body.product, body.qty, party).card;
   /* Fable's whole-diff review (his decision): and one for a friend of a partner to the Floor itself, never the -100% post under it, his -R account
-     keeping the Floor while his card is his partner price */
+     keeping the Floor while his card is his partner price; 05 Dec 2026: from the friend day it is quoted at the friend price, never under the Floor */
   const least = floor && partnerResale(book, body.product, party) ? floor.floor
     : own ? Math.min(leastFor(book, body.product, body.qty), own.floor) : leastFor(book, body.product, body.qty);
   if (!Number.isFinite(quoted) || !(quoted > 0) || !floor || floor.exact !== true || quoted < least - 0.009)

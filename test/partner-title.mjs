@@ -71,7 +71,10 @@ export async function run({ ok }) {
   const words = rd("rewardSchemeWords('salt')"), html4 = String(w.eval("tabNetwork()"));
   const sw = rd("networkStats().filter(function(r){return r.id===" + J(P1) + ";}).map(function(r){return r.walk;})")[0];
   const card = html4.split('<details class="rcard">').find((c) => c.includes('rname">' + P1 + "<")) || "";
-  const rule = "from " + (+dd[2]) + " " + mon + " " + dd[0] + ", a partner’s own, resale and R3 orders count only over the day’s Median";
+  /* 05 Dec 2026 (his decision): from the scheme's friend day the words name the friend rule too (test/partner-friend.mjs proves it) */
+  const fDay = rd("REWARD.stated.salt.partner.friend"), fd = fDay ? String(fDay).split("-") : null;
+  const rule = fd ? "from " + (+dd[2]) + " " + mon + " " + dd[0] + ", a partner’s own and R3 orders count only over the day’s Median, and from " + (+fd[2]) + " " + rd("MAP_MON")[+fd[1] - 1] + " " + fd[0] + " an order for a friend at or over it"
+    : "from " + (+dd[2]) + " " + mon + " " + dd[0] + ", a partner’s own, resale and R3 orders count only over the day’s Median";
   ok(!!words && words.partner === rule && html4.includes('id="nwRwPartner">' + rule + "</span>") && !!sw && sw.gated === 1 && sw.unstamped === 1
     && card.includes("Left out, at or under the day’s Median</td><td>1</td>") && card.includes("Left out, no Median on the row</td><td>1</td>"),
     "What counts, and why states the partner rule from its day, and the partner's card counts one order left out at the Median and one with no Median on the row: "

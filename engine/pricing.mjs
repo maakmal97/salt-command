@@ -940,8 +940,18 @@ function medianAt(pricing,product,qty){
   try{const v=quoteAt(qty,costStack(I.cost),I.policy,0);return v!=null&&isFinite(v)&&v>0?v:null;}
   catch(e){return null;}
 }
+/* 05 DEC 2026, HIS DECISION: A PARTNER'S ORDER FOR A FRIEND IS AT THE MIDDLE PRICE. quoteAt at nought on the snapshot's own inputs on any book with a
+   tier rule: on salt, a Set Price book, the day's Median (medianAt's figure); on a stated board (oil, candy, rice, gas), which has no Median, the
+   board's own price at nought. null where the book cannot be priced. The drafter holds a partner's -R row to it from the scheme's friend day. */
+function friendAt(pricing,product,qty){
+  const snap=pricing&&pricing.byProduct&&pricing.byProduct[product],I=snap&&snap.inputs;
+  if(!I||!I.cost||!I.policy||!I.policy.tierRule||!(qty>0))return null;
+  let v=null;
+  try{v=quoteAt(qty,costStack(I.cost),I.policy,0);}catch(e){return null;}
+  return v!=null&&isFinite(v)&&v>0?v:null;
+}
 
-return {cardAt:cardAt,medianAt:medianAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderMarkup,ladderMargin:ladderMargin,ladderCogs:ladderCogs,
+return {cardAt:cardAt,medianAt:medianAt,friendAt:friendAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderMarkup,ladderMargin:ladderMargin,ladderCogs:ladderCogs,
         ladderRound:ladderRound,ladderWalk:ladderWalk,ladderAsk:ladderAsk,lotCost:lotCost,
         floorTotal:floorTotal,floorBase:floorBase,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
         setMultiple:setMultiple,withPoints:withPoints,driftOk:driftOk,pctBook:pctBook,driftMultiple:driftMultiple,shareAt:shareAt,LIFT_MIN:LIFT_MIN,LIFT_MAX:LIFT_MAX,
