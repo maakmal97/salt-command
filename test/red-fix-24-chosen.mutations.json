@@ -28,5 +28,11 @@
   "file": "stmt/page.js",
   "find": "const PAGE_CSS = ``;",
   "replace": "const PAGE_CSS = `#mfil{--amb-well:#c5a059}`;"
+ },
+ {
+  "name": "Ambient's own pill becomes its accent (04 Dec 2026, Fable's review)",
+  "file": "stmt/statement-css.js",
+  "find": "--amb-pill: var(--amb-on-light, var(--amb-l-pill)) var(--amb-on-dark, var(--amb-d-pill));",
+  "replace": "--amb-pill: var(--amb-accent);"
  }
 ]

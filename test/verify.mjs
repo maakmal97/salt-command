@@ -42167,17 +42167,23 @@ await (async () => {
     rd.querySelectorAll("[style]").forEach((e) => e.removeAttribute("style"));
     const ambQ = rd.createElement("style"); ambQ.textContent = tokQ + cssQ; rd.head.appendChild(ambQ);
     const refFill = (i) => { const e = rd.querySelector('[data-fill-ref="' + i + '"]'); return e ? ref.window.getComputedStyle(e).backgroundColor : "(none)"; };
+    /* Fable's review (04 Dec 2026): Ambient's own fill is not yet "not brass", since an Ambient whose pill were its accent would pass; so each
+       fill must also differ from Ambient's accent, resolved on the same control in that copy (painted with var(--amb-accent), read, put back) */
+    const refAccent = (i) => { const e = rd.querySelector('[data-fill-ref="' + i + '"]'); if (!e) return "(none)";
+      e.style.backgroundColor = "var(--amb-accent)"; const a = ref.window.getComputedStyle(e).backgroundColor; e.removeAttribute("style"); return a; };
     const look = chosen.map((b, i) => { if (!b) return null;
-      const [n, v] = FILL[i], ink = w.getComputedStyle(b).color, bare = w.getComputedStyle(b).backgroundColor, alone = refFill(i);
+      const [n, v] = FILL[i], ink = w.getComputedStyle(b).color, bare = w.getComputedStyle(b).backgroundColor, alone = refFill(i), accent = refAccent(i);
       b.style.setProperty(n, v);
       const c = w.getComputedStyle(b), fill = c.backgroundColor, image = c.backgroundImage;
       b.style.removeProperty(n);
-      return { token: n, bare, alone, fill, image, ink, ambient: fill === v && bare !== v && image === "none" && bare === alone }; });
+      return { token: n, bare, alone, accent, fill, image, ink, ambient: fill === v && bare !== v && image === "none" && bare === alone }; });
     ref.window.close();
     ok(chosen.every(Boolean) && chosen[0].selectedOptions[0].textContent === "All" && chosen[1].textContent === "I will collect",
       "the fixture draws a chosen month (All) and a chosen way (I will collect) to measure");
     ok(look.every((x) => x && x.ambient), "neither chosen control is filled brass: each is filled by Ambient's own token for it, at the value Ambient's sheet alone gives it, the fill moving with the token and nothing painted over it: "
       + JSON.stringify(look.map((x) => x && [x.token, x.bare, x.alone, x.fill, x.image])));
+    ok(look.every((x) => x && /^rgb/.test(x.accent) && x.bare !== x.accent), "and neither is filled with Ambient's accent, so an Ambient whose well or pill became its accent is caught too: "
+      + JSON.stringify(look.map((x) => x && [x.token, x.bare, x.accent])));
     /* the hairline itself is the rig's to see: jsdom resolves a border's colour but draws nothing, so whether the line shows is read in Chromium */
     /* 16 Nov 2026, the move to Ambient (the red fix): the month is Ambient's input in its field, the way its segment option, pressed */
     ok(look[0] && chosen[0].classList.contains("amb-input") && chosen[0].closest(".amb-field")
