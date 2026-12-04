@@ -2767,8 +2767,8 @@ His yes to Asks A to J (relayed by the moderator, 25 Oct 2026), canvas Salt Admi
 - **Their % and Make partner moved from Record > Pricing onto the account** (Ask A): a book a tab, the suggestion and why, a stepper in whole steps of 5
   from -30% to +30% (Ask G), their prices off `/all/maker/drift-preview`, Send at that % only once it differs, Use the suggestion, Set back to 0; Make
   partner asks once. Both send the same tier-set and partner inputs, for Approve. Record > Pricing keeps Printed sizes.
-- **A partner on Salt Admin and the Counter** (his decision of 04 Dec 2026, `docs/DESK.md` "A partner pays his own schedule, never under COGS"): `partner` joins `ASSOC_FIELDS` and the account row in
-  `tools/book.mjs`, and `stmt/owner.js` marks "Partner" first in the sub-line of an associate's row in the associates table, and puts the chip "Partner" last on the account card's head line, after its
+- **A partner on Salt Admin and the Counter** (his decision of 04 Dec 2026, `docs/DESK.md` "A partner pays his own schedule, never under COGS"): `tools/book.mjs` changes only the associates
+  snapshot's row: `partner` joins `ASSOC_FIELDS` and each associate's row in `associateSnapshot`; `stmt/owner.js` marks "Partner" first in the sub-line of an associate's row in the associates table, and puts the chip "Partner" last on the account card's head line, after its
   state, age and username; its words read "their partner price" (a partner "pays their partner price") where a figure is under it (the two refusal regexes take both words, the Floor's and the
   partner's), the Accept card's Floor tile reads the preview's `held` (no ember when the quote meets his figure), and an order a partner's reward does not count, its total not over the Median stamped on
   it, wears the chip "Under the Median, not counted" (`order.under`). The Counter Worker's one-tap agree (`stmt/maker.js` `asPlaced`, `sheetFollow`) waits for him when the preview's `held.under` is

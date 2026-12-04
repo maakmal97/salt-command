@@ -63,7 +63,7 @@ Per-product configuration, all driven off `PROD_IDS`:
 | `stockCostFor(p)` | the inventory rate per product, **derived from that product's lots** since 26 Sep 2026: the walk's `stockCost` (engine `stockBasis`), the stock allocated newest-first onto the received lots at their goods rate, the opening beyond them. `PROD_STOCK_COST` and salt's `STOCK_COST` are gone; nothing is typed. |
 | `QUOTES` | product to a function over the two quote globals; see section 8 |
 | `LADDER_BY` | per-product overrides merged onto the base `LADDER`, read by `ladderFor` |
-| `TIER_RULE` | the pricing rule per product: salt's Median Price (`drift`, `points`, `ceilingX`, `suggest`, `presets`) or a stated board (`fixed`, `rungs`, `grid`, `ceilingX`). There are no price levels and no `TIER_NAMES` (18 Oct 2026). |
+| `TIER_RULE` | the pricing rule per product: salt's Median Price (`drift`, `points`, `ceilingX`, `suggest`, `presets`) or a stated board (`fixed`, `rungs`, `grid`, `ceilingX`), and on every book `partner`, a partner's schedule (`partner.rates`, `[[size, RM a unit], ...]`, read by the engine's `partnerTotal`; his decision of 04 Dec 2026), which the suite requires of every entry. There are no price levels and no `TIER_NAMES` (18 Oct 2026). |
 | `RULES.creditUnits` | retail and associate credit caps per product, read by `creditCapFor` |
 | `RULES.reorderUnits` | the typed reorder point, now only the fallback for a book with no demand; `reorderFor` reads the measured one from `restockFor` (24 Sep 2026) |
 | `PRICE_ENGINE.anchors` | the cost-ladder anchor prices per product, with a derive-from-default fallback in `anchorsFor` |

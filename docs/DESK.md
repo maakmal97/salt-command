@@ -211,7 +211,7 @@
   both ends (so 0.5 unit is RM 40); oil RM 8, rice RM 5, candy RM 45, gas RM 70 a unit, flat. `partnerTotal(q, C, P)` is the engine's one reader, through `quoteAt` and `quoteGrid` with `d` of
   `'partner'`, so the desk's `cardQuote`, the price list and the Counter's sealed list follow with no plumbing (`policy()` carries `tierRule` whole). A change is one line in `rules.mjs`,
   `node tools/engine.mjs --sync` and a version. **A book with no schedule keeps the Floor** (`floorTotal`), and the suite fails a `TIER_RULE` entry without one. `floors[q]` and the drafter's
-  `floorFor(q).floor` stay the Floor and are no longer the partner's figure. Today at 12.5 salt units a partner pays MYR 750 against a Floor of MYR 900. **Set from the phone** (his decision of 09 Oct
+  `floorFor(q).floor` stay the Floor and are no longer the partner's figure. On 04 Dec 2026 at 12.5 salt units a partner pays RM 750 against a Floor of RM 900. **Set from the phone** (his decision of 09 Oct
   2026): the Their % card's Make partner queues `partnerEntry` (`mode: 'partner'`, the code alone, not an Add ID so the
   pair vault's gate does not meet it); the drafter returns a `roster` row with `partner: true` and `kind: 'reseller'`;
   the fold files the code in `partners` and appoints an associate with their -R account if they are none, so a partner
@@ -341,7 +341,9 @@
   Under a partner introducer a referee's first-week row takes the same test: `r3For`'s `counts` (his card) reads it, an order at Accept on its size, goods and Median, and the fold's R3 line says "but
   at or under the day's Median at its size" (or "with no Median stamp at its size") "it counts nothing toward Y's step". A unit whose order the gate now leaves out is flagged STALE naming the Median,
   never "its payment was undone". The Desk's `rewardBookView` carries `partners` so its own walk gates the same way, and the derived `REWARD` document (`tools/book.mjs` `rewardSnapshot`) carries
-  `partner.since` to the Worker. Known limit: no date records when a party became a partner, so the gate reads today's list. `test/partner-reward.mjs`.
+  `partner.since` to the Worker. Known limit: no date records when a party became a partner, so the gate reads today's list, with two effects (Fable's whole-diff
+  review): an associate made a partner after the day loses from the walk his rows from the day on at or under their Median, so a unit already raised
+  on them turns STALE at his next salt fold; and a customer made a partner opens on the old, ungated count (`rewardOpening`). `test/partner-reward.mjs`.
 - **The title "Partner"** (his decision of 04 Dec 2026): on the Desk and Salt Admin only, never the Counter (a customer never sees a level, D11). The Desk's network (`networkStats`, the associate
   table, the tree) lists the Co-Founder, then the partners, then the numbered associates; a partner carries the badge "Partner" and no rank number (`rNum` only for the rest), and the tree labels him
   PARTNER between the two; under about 600px the tree breaks its row after each standing (`.nbreak`), so the co-founder stands alone, the partners together and the
