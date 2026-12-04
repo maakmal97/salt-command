@@ -79,13 +79,19 @@ export function rewardReading(book, code, opts = {}) {
   const qty = row ? +row.qty : +opts.qty, goods = row ? E.txGoods(row) : +opts.goods;
   if (!(qty > 0) || !Number.isFinite(goods) || (row && (row.product || "salt") !== "salt")) return out;
   const paid = !!row && E.txDates(row).fullPaid;
+  /* 04 Dec 2026 (his decision): a partner's order counts only over the day's Median (the engine's overMedian): a row by rid on its own stamp, an order at
+     Accept on the Median and the day handed in (opts.med, opts.day; with no day it is read as on the day, the safe side). Under it, it reaches nothing and
+     adds no margin */
+  const gate = E.partnerGate(book, owner);
+  const under = !!gate && !E.overMedian(gate, row || { date: typeof opts.day === "string" && opts.day ? opts.day : gate.since, qty, total: goods, medRM: opts.med, medQty: qty });
   const own = row && row.cost != null && row.qty > 0 ? E.txUnitCost(row) : null, promised = row && +row.rwdRate > 0 ? +row.rwdRate : null;
   /* a row stamped at Accept is measured at the lesser of its own cost and the rate the promise was made at, so a lot landing after Accept never clears it */
   const unitCost = own != null ? (promised != null && promised < own ? promised : own) : promised != null ? promised : +opts.unitCost > 0 ? +opts.unitCost : walk.rate;
-  const margin = two(goods - qty * unitCost), step = row && +row.rwdStep > 0 ? Math.min(+row.rwdStep, walk.step) : walk.step;
+  const margin = under ? 0 : two(goods - qty * unitCost), step = row && +row.rwdStep > 0 ? Math.min(+row.rwdStep, walk.step) : walk.step;
   const before = walk.progress;   /* a paid row is in it already, so its margin is not added */
   const reaches = !paid && before + margin >= step - 0.005;
-  out.order = { rid: row ? row.rid : null, margin, paid, step, rate: two(unitCost), reaches, short: paid ? 0 : two(Math.max(0, step - before - margin)) };
+  out.order = Object.assign({ rid: row ? row.rid : null, margin, paid, step, rate: two(unitCost), reaches: reaches && !under, short: paid ? 0 : two(Math.max(0, step - before - margin)) },
+    under ? { under: true } : {});
   return out;
 }
 /* THE LOYALTY UNIT AT AN ORDER (his rule of 20 Oct 2026, docs/plan-loyalty-unit.html): a customer's walk (the engine's loyaltyWalk) and, for one
@@ -112,7 +118,7 @@ export function loyalReading(book, code, opts = {}) {
 /* the verdict at Accept: { cross, step, rate } for an associate, the step it is promised at; { cross, loyal } for a customer's loyalty unit
    (opts: their card at the size, and today, Kuala Lumpur's day) */
 export function rewardCrossOf(book, code, qty, goods, unitCost, opts = {}) {
-  const r = rewardReading(book, code, { qty, goods, unitCost });
+  const r = rewardReading(book, code, { qty, goods, unitCost, med: opts.med, day: opts.day });
   if (r.associate) return !r.error && !r.departed && r.order && r.order.reaches ? { cross: true, step: r.order.step, rate: r.order.rate } : { cross: false };
   const l = loyalReading(book, code, { qty, goods, card: opts.card, today: opts.today });
   return l.walks && l.order && l.order.reaches ? { cross: true, loyal: true } : { cross: false };

@@ -100,6 +100,23 @@ function r3Of(book,s){
   const off=standDown(book.sales,link.by);
   return off&&s.date>=off?null:link.by;
 }
+/* 04 DEC 2026, HIS DECISION: A PARTNER'S ROW COUNTS TOWARD HIS REWARD ONLY OVER THE DAY'S MEDIAN. From the scheme's partner.since (REWARD.stated.salt
+   .partner, a day), a row read for a partner (his own, his -R resale, or a referee's in its first week for him, on its own stamp) counts only when its
+   goods sit STRICTLY over the Median stamped on it at its own size (medRM, medQty: the drafter's stamp, the pricing engine's medianAt); at the Median
+   exactly it counts nothing. A row dated before the day stands, and so does an undated row, an old one; a row dated on or after it with no stamp, or a
+   stamp at another size, counts nothing (fail closed). partnerGate is null when the scheme names no day or the party is no partner, and overMedian
+   then passes every row. */
+function partnerGate(book,id){
+  const state=book&&book.state||{},R=state.REWARD,P=R&&R.stated&&R.stated.salt&&R.stated.salt.partner;
+  if(!P||typeof P.since!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(P.since))return null;
+  return (state.partners||[]).includes(id)?{since:P.since}:null;
+}
+function medStamped(row){return !!row&&+row.medRM>0&&Math.abs(+row.medQty-+row.qty)<=0.0004;}
+function overMedian(gate,row){
+  if(!gate)return true;
+  if(!row||typeof row.date!=='string'||!row.date||row.date<gate.since)return true;
+  return medStamped(row)&&+row.total>+row.medRM+0.005;
+}
 function rewardWalk(book,id,today){
   const product='salt',state=book&&book.state||{},scheme=rewardScheme(book,product);
   if(!scheme)return null;
@@ -115,7 +132,7 @@ function rewardWalk(book,id,today){
   const upTo=rewardRid(open.upTo),pend=new Set(Array.isArray(open.pend)?open.pend:[]),on=open.on||scheme.since;
   /* 30 Nov 2026, his answers: from an associate's stand-down (standDown) no row counts toward their step, so what they hold stands */
   const off=standDown(book.sales,id);
-  const rows=[];
+  const rows=[],gate=partnerGate(book,id),gated=[],unstamped=[];
   (book.sales||[]).forEach(s=>{
     /* R3: a referee's first-week order counts here as their own would, a priced order only, with no stamp of theirs: no promise was made to this
        associate at its Accept, and what he gave under the referee's price is not netted off this associate's unit (Fable's review) */
@@ -135,6 +152,8 @@ function rewardWalk(book,id,today){
     }else{
       if(!d.fullPaid||!d.pOn)return;
       let rm=+s.total||0,q=+s.qty||0;
+      /* 04 Dec 2026: a partner's row counts only over the day's Median (partnerGate, overMedian); goodwill rows above are no price and stand */
+      if(!overMedian(gate,s)){(medStamped(s)?gated:unstamped).push(s.rid);return;}
       if(s.rebate){rm=Math.max(0,rm-(+s.settledRM||0));q=Math.max(0,q-(s.rebateKg!=null?+s.rebateKg:q));if(rm<0.009&&q<1e-9)return;}
       const uc=txUnitCost(s,averageCost),held=+s.rwdRate>0&&+s.rwdRate<uc?+s.rwdRate:uc;   /* the Accept-day rate a promise was made at (rwdRate) */
       day=d.pOn;margin=rm-q*held;
@@ -157,7 +176,7 @@ function rewardWalk(book,id,today){
   return {earned:+open.earned+crossings.length,open:{earned:+open.earned,share:+open.share,upTo:open.upTo,on,rm:openRM},
     rows:rows.length,counted,progress,times:scheme.times,step:now?now.step:null,rate:now?now.rate:null,
     next:now&&now.step>0?Math.max(0,Math.min(1,+(progress/now.step).toFixed(4))):null,crossings,given,
-    r3:{rows:rows.filter(r=>r.r3).length,by:rows.reduce((m,r)=>{if(r.r3)m[r.r3]=(m[r.r3]||0)+1;return m;},{})}};
+    r3:{rows:rows.filter(r=>r.r3).length,by:rows.reduce((m,r)=>{if(r.r3)m[r.r3]=(m[r.r3]||0)+1;return m;},{})},...(gate?{gated,unstamped}:{})};
 }
 /* THE STATED OPENING (20 Oct 2026, his answer to Ask 3): what the count before the switch reads for a party, taken once and written
    into REWARD_OPEN by tools/reward-open.mjs at the switch, and by the fold the day a customer becomes an associate. earned is the old
@@ -1971,7 +1990,7 @@ function renameInBook(book,pairs){
   walk(book);return n;
 }
 
-return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
+return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,partnerGate:partnerGate,overMedian:overMedian,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
         txDeferUnits:txDeferUnits,txPendUnits:txPendUnits,txPendUnitsRaw:txPendUnitsRaw,txPendRM:txPendRM,txStat:txStat,txDates:txDates,txGoods:txGoods,closeGoods:closeGoods,
         poRecvUnits:poRecvUnits,poCash:poCash,poLive:poLive,poOwed:poOwed,poRate:poRate,poOpenUnits:poOpenUnits,supplierLosses:supplierLosses,poStat:poStat,provRate:provRate,saleProvRate:saleProvRate,saleLadder:saleLadder,saleProvSince:saleProvSince,SALE_FULL_DAYS:SALE_FULL_DAYS,
         daysBetween:daysBetween,dayAge:dayAge,walk:walk,lotAlloc:lotAlloc,stockBasis:stockBasis,latestCogs:latestCogs,coverStats:coverStats,restockPlan:restockPlan,commitments:commitments,LIGHT_DAYS:LIGHT_DAYS,restockLight:restockLight,restockSupply:restockSupply,

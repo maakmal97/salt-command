@@ -1046,6 +1046,9 @@ function assocFold(book, eb, code, day, touched, c, unitMoves) {
     book.sales.push(row);
     c.moves.push(`reward unit: ${row.rid}, 1 unit to ${code} at RM ${cost}, for ${cr.rid}`);
   }
+  /* 04 Dec 2026 (his decision): a partner's row on or after the day with no Median stamp at its size counts nothing, and the fold says so */
+  if (touched && touched.rid && (walk.unstamped || []).includes(touched.rid))
+    c.moves.push(`partner: ${touched.rid} of ${E.ownerCode(touched.customer)} carries no Median stamp at its size, so it counts nothing toward ${code}'s reward`);
   rewardFollow(book, code, walk.crossings, mine, touched, day, c, unitMoves, "reward");
   /* a loyalty unit raised while they were a customer still goes with its order (Fable's review): the delivery alone, no walk to flag it by */
   rewardFollow(book, code, null, (s) => !!(s && s.rewardOf && s.loyal && E.ownerCode(s.customer) === code), touched, day, c, unitMoves, "loyalty");

@@ -463,7 +463,10 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
   if (listed != null) entry.payload.listed = listed;
   const today0 = new Date(now.getTime() + 8 * 36e5).toISOString().slice(0, 10), cardT = product === "salt" ? cardAt(book.pricing, code, product, qty).card : null,
     card0 = cardT != null && listed != null ? Math.min(cardT, listed) : cardT;
-  const rc = product === "salt" && priced0.cost != null ? rewardCrossOf(book, code, qty, goods, priced0.cost, { card: card0, today: today0 }) : { cross: false };
+  /* 04 Dec 2026 (his decision): and the day's Median at the size, read off the snapshot as the drafter stamps it, with the row's day: a partner's order
+     counts toward his reward only over it (the engine's overMedian), so under it his Accept promises nothing */
+  const med0 = product === "salt" ? PRICING_ENGINE.medianAt(book.pricing, "salt", qty) : null;
+  const rc = product === "salt" && priced0.cost != null ? rewardCrossOf(book, code, qty, goods, priced0.cost, { card: card0, today: today0, med: med0, day: rowDay }) : { cross: false };
   if (rc.cross && rc.loyal) { entry.rwd = "cross"; entry.rwdLoyal = true; }
   else if (rc.cross) { entry.rwd = "cross"; entry.rwdStep = rc.step; entry.rwdRate = rc.rate; }
   const d = draftRow(entry, book);
@@ -482,7 +485,7 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
     margin: cost && goods > 0 ? { rm: +(goods - cost.total).toFixed(2), pct: +((goods - cost.total) / goods * 100).toFixed(1) } : null,
     floor: fl ? { rm: fl.floor, at: fl.at, exact: fl.exact } : null,
     usual: usualFor(book, d.row), told: toldOf(o), pricing, prepay: adv.prepay, owedWith: adv.owedWith, ceiling: adv.ceiling, late: adv.late || null,
-    reward: product === "salt" ? rewardReading(book, code, { qty, goods, unitCost: priced0.cost, day: d.row && d.row.date }) : null, rwd: rc.cross ? "cross" : null,
+    reward: product === "salt" ? rewardReading(book, code, { qty, goods, unitCost: priced0.cost, day: d.row && d.row.date, med: med0 }) : null, rwd: rc.cross ? "cross" : null,
     loyal: product === "salt" ? loyalReading(book, code, { qty, goods, card: card0, today: today0 }) : null,
     winBack: product === "salt" ? winBackOf(book.pricing, code, qty, card0) : null,
     hash: await stageDigest("ack", entry, d, pricing) },

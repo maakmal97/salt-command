@@ -8,5 +8,5 @@
  {"name":"the mark without the cross","file":"src/drafter.js","find":"  if (entry && entry.rwd === \"cross\" && entry.rwdLoyal === true && dir === \"SELL\") row.rwdLoyal = true;","replace":"  if (entry && entry.rwdLoyal === true && dir === \"SELL\") row.rwdLoyal = true;"},
  {"name":"the return leg reads a loyal cross as an associate's","file":"engine/stages.mjs","find":"const r = row.rwdLoyal ? loyalReading(book, row.customer, { rid: row.rid, today }) : rewardReading(book, row.customer, { rid: row.rid });","replace":"const r = rewardReading(book, row.customer, { rid: row.rid });"},
  {"name":"Accept stamps no loyal mark","file":"src/orders.js","find":"  if (rc.cross && rc.loyal) { entry.rwd = \"cross\"; entry.rwdLoyal = true; }","replace":"  if (rc.cross && rc.loyal) { entry.rwd = \"cross\"; }"},
- {"name":"Accept reads no card","file":"src/orders.js","find":"rewardCrossOf(book, code, qty, goods, priced0.cost, { card: card0, today: today0 })","replace":"rewardCrossOf(book, code, qty, goods, priced0.cost, { today: today0 })"}
+ {"name":"Accept reads no card","file":"src/orders.js","find":"rewardCrossOf(book, code, qty, goods, priced0.cost, { card: card0, today: today0, med: med0, day: rowDay })","replace":"rewardCrossOf(book, code, qty, goods, priced0.cost, { today: today0, med: med0, day: rowDay })"}
 ]

@@ -1,0 +1,90 @@
+[
+ {
+  "name": "the gate is out of the walk",
+  "file": "engine/position.mjs",
+  "find": "      if(!overMedian(gate,s)){(medStamped(s)?gated:unstamped).push(s.rid);return;}\n",
+  "replace": ""
+ },
+ {
+  "name": "a row at the Median exactly counts",
+  "file": "engine/position.mjs",
+  "find": "  return medStamped(row)&&+row.total>+row.medRM+0.005;",
+  "replace": "  return medStamped(row)&&+row.total>=+row.medRM-0.005;"
+ },
+ {
+  "name": "an unstamped row counts",
+  "file": "engine/position.mjs",
+  "find": "  return medStamped(row)&&+row.total>+row.medRM+0.005;",
+  "replace": "  return !medStamped(row)||+row.total>+row.medRM+0.005;"
+ },
+ {
+  "name": "a stamp at another size counts",
+  "file": "engine/position.mjs",
+  "find": "function medStamped(row){return !!row&&+row.medRM>0&&Math.abs(+row.medQty-+row.qty)<=0.0004;}",
+  "replace": "function medStamped(row){return !!row&&+row.medRM>0;}"
+ },
+ {
+  "name": "the day is ignored",
+  "file": "engine/position.mjs",
+  "find": "  if(!row||typeof row.date!=='string'||!row.date||row.date<gate.since)return true;",
+  "replace": "  if(!row)return true;"
+ },
+ {
+  "name": "an undated row is judged",
+  "file": "engine/position.mjs",
+  "find": "  if(!row||typeof row.date!=='string'||!row.date||row.date<gate.since)return true;",
+  "replace": "  if(!row||(typeof row.date==='string'&&row.date<gate.since))return true;"
+ },
+ {
+  "name": "the gate falls on non-partners",
+  "file": "engine/position.mjs",
+  "find": "  return (state.partners||[]).includes(id)?{since:P.since}:null;",
+  "replace": "  return {since:P.since};"
+ },
+ {
+  "name": "a referee's first-week row is not gated",
+  "file": "engine/position.mjs",
+  "find": "      if(!overMedian(gate,s)){",
+  "replace": "      if(!r3&&!overMedian(gate,s)){"
+ },
+ {
+  "name": "his reading ignores the gate",
+  "file": "engine/stages.mjs",
+  "find": "  const under = !!gate && !E.overMedian(gate, row || {",
+  "replace": "  const under = false && !E.overMedian(gate, row || {"
+ },
+ {
+  "name": "an order under the Median still adds its margin",
+  "file": "engine/stages.mjs",
+  "find": "  const margin = under ? 0 : two(goods - qty * unitCost),",
+  "replace": "  const margin = two(goods - qty * unitCost),"
+ },
+ {
+  "name": "the verdict hands his reading no Median",
+  "file": "engine/stages.mjs",
+  "find": "  const r = rewardReading(book, code, { qty, goods, unitCost, med: opts.med, day: opts.day });",
+  "replace": "  const r = rewardReading(book, code, { qty, goods, unitCost });"
+ },
+ {
+  "name": "Accept passes no Median",
+  "file": "src/orders.js",
+  "find": "{ card: card0, today: today0, med: med0, day: rowDay }",
+  "replace": "{ card: card0, today: today0, day: rowDay }"
+ },
+ {
+  "name": "the Desk's walk reads no partners",
+  "find": "partners:typeof partners!=='undefined'?partners:[],INTRODUCTIONS",
+  "replace": "INTRODUCTIONS"
+ },
+ {
+  "name": "the master names no partner day",
+  "find": "    partner:{since:",
+  "replace": "    partnerOff:{since:"
+ },
+ {
+  "name": "the fold says nothing of an unstamped row",
+  "file": "engine/apply.mjs",
+  "find": "    c.moves.push(`partner: ${touched.rid} of",
+  "replace": "    void (`partner: ${touched.rid} of"
+ }
+]
