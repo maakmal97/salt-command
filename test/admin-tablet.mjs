@@ -1,7 +1,7 @@
 /* test/admin-tablet.mjs: SALT ADMIN USES THE WIDTH (12 Oct 2026, Phase 6 of the Salt Admin redesign, his decision 9 of 11 Oct: "Tablet: two panes and the drawer from
  * 860 px (a landscape iPad), the app bar kept until 1080, the rail from 1080").
  *
- * jsdom applies no media query, so what is proved here is the page's own stylesheet read as rules, by query and selector, and the owner page's markup. The page's
+ * jsdom 31 answers media queries only for a fixed 1024x768 window, so what is proved here is the page's own stylesheet read as rules, by query and selector, and the owner page's markup. The page's
  * measured behaviour (panes side by side from 860px, the rail from 1080px, a sticky pane's foot above the App bar, 44px targets, no sideways scroll, on both themes) is
  * the Chromium probe's, and its numbers are in the pull request. The stylesheet is the customer's too (stmt/page.js PAGE_CSS), so a rule of this phase that is not under
  * .adm is a rule the customer's page is handed. Every assertion was proved red by its own mutation (test/admin-tablet.mutations.json, run with tools/section.mjs).

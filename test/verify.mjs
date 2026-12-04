@@ -8032,7 +8032,7 @@ await (async () => {
   }
   ok(inl.length === 0, `no inline style on a field paints its material or sets it under 16px (found ${inl.join(" | ") || "none"})`);
   /* 09 Oct 2026: a field with no inner padding of its own sat its text on the brass edge; the drift box and the map's two
-     dates take 10px, read off the cascade in the desk's own window (jsdom applies no width query: this is the desktop) */
+     dates take 10px, read off the cascade in the desk's own window (jsdom 31 answers width queries for its fixed 1024x768 window, so this is read as the desk under 1080px) */
   {
     const { openMaster: omF } = await import("../tools/payload.mjs");
     const { w: wF } = await omF(process.env.SALT_MASTER || undefined);
@@ -17120,8 +17120,8 @@ await (async () => {
   /* HIS INSTRUCTION OF 17 SEP 2026, on the desk in a desktop browser: the navigation bar on the left does not collapse. The
      menu was keyed on the window's width alone, so a desktop window at 860px or narrower lost the rail. 16 NOV 2026, HIS ANSWER
      (one way on every Salt surface): under 1080px the Desk's places are the bar at the screen's foot, as Salt Admin's and the
-     Counter's, at every pointer, and the rail floats from the orb for this device's theme and alerts; from 1080px it stands. jsdom applies no
-     media query, so this reads the rules as the master carries them, both layers; the widths were measured in Chromium
+     Counter's, at every pointer, and the rail floats from the orb for this device's theme and alerts; from 1080px it stands. jsdom 31 answers media
+     queries only for a fixed 1024x768 window, so this reads the rules as the master carries them, both layers; the widths were measured in Chromium
      with a mouse at 380 to 1280px and a finger at 375, 820 and 1024px. */
   const m84 = readFileSync(FROZEN_MASTER, "utf8");
   const css84 = m84.slice(m84.indexOf("<style>"), m84.indexOf("</style>")).replace(/\/\*[\s\S]*?\*\//g, "");
@@ -40625,8 +40625,8 @@ await (async () => {
 section("Phone frame (28 Sep 2026): under 1080px the Counter and Salt Admin keep 16px on every side, each safe area added, clear the App bar by the same 16px, and Home's sections stand one gap apart with no row's margin after a list; from 1080px nothing moves");
 await (async () => {
   /* HIS C2 OF 28 SEP 2026, with pay terms V2: "when it is on a phone, the margin and buffer for the screen are all treated
-     equally, and the app maximises the use of the screen". jsdom runs the cascade (specificity, then order) but applies no
-     width query, so the page is read at a width by making each width query that holds there `all`: what is proved is
+     equally, and the app maximises the use of the screen". jsdom runs the cascade (specificity, then order) but answers width
+     queries only for its fixed 1024x768 window, so the page is read at a width by answering every width feature for it: what is proved is
      which rule WINS at that width, the fault a phone block placed before the rule it overrides would hide (Salt Admin's
      own .gate.adm rule came after the first draft's). The geometry itself was measured in the Browser pane at 375px. */
   const { landingPage: lp } = await import("../stmt/page.js");

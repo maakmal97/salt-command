@@ -4,8 +4,8 @@
  * under the bar; the invoice lines under it show three and fold the rest behind "N more"; with nothing to pay now no foot is drawn.
  * Every rule of the pay terms holds as it did: the V5 stages (a locked account greys the rest of Home and leaves To pay now live), D7 and
  * D8 (every Pay opens the one sheet, asked on return), ember for what they owe. Every assertion observes a signed-in page's window, its
- * markup and the cascade jsdom runs (it applies no width query, so the phone is read as it stands and the desktop by rewriting its width
- * query to `all`, as the phone-frame section does). The geometry itself, a pill wholly above the bar at 375 by 812, 375 by 667 and 768 by
+ * markup and the cascade jsdom runs (jsdom 31 answers width queries for its own fixed 1024x768 window, so the page is read as that
+ * window, and another width by answering every width feature for it, as the phone-frame section does). The geometry itself, a pill wholly above the bar at 375 by 812, 375 by 667 and 768 by
  * 1024 in both themes, is measured in a real browser and recorded in the pull request. Each check below was proved red by its own mutation
  * (test/home-pay-foot.mutations.json, run with tools/section.mjs). Every code, name and password here is invented.
  *   1  the markup: the foot is last in Home, after both columns, drawn hidden and empty

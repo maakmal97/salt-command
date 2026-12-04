@@ -1,8 +1,8 @@
 /* test/counter-tablet.mjs: THE COUNTER ON A TABLET (12 Oct 2026, Phase 7d of the Counter redesign, his yes of 11 Oct 2026, item 9: "768 to 1079 is tidied: sheets as centred 560px
  * dialogs below 860, the drawer from 860, list beside order from 860 (the same breakpoints as /all); 2-up tiles in the order sheet at 768").
  *
- * jsdom applies no media query, so this reads the page's own stylesheet as rules, by query and selector, and the cascade at a width by rewriting each query that holds there to
- * `all`. The stylesheet is Salt Admin's too (stmt/page.js PAGE_CSS), whose own tablet rules are all under .adm (test/admin-tablet.mjs): the customer's carry none, and name only
+ * jsdom 31 answers media queries for a fixed 1024x768 window, so this reads the page's own stylesheet as rules, by query and selector, and the cascade at a width by answering every
+ * width feature for it (`atWidth`). The stylesheet is Salt Admin's too (stmt/page.js PAGE_CSS), whose own tablet rules are all under .adm (test/admin-tablet.mjs): the customer's carry none, and name only
  * what the customer's page draws. Where a rule lands on screen (a dialog 560px wide and centred at 768, the drawer from 861, the list beside the order, the open order's foot above
  * the App bar at 1024x768, no sideways scroll, 44px targets) is the Chromium probe's, and its numbers are in the pull request. Each assertion was proved red by its own mutations
  * (test/counter-tablet.mutations.json, run with tools/section.mjs).
@@ -51,7 +51,7 @@ export async function run({ ok }) {
     "the customer's page writes no tablet rule: its Sheets are the system's dialog and the list beside the open order is the system's split of panes from 960px, and none is under .adm (" + ours.length
       + " rules; missing: " + (missing.join(" | ") || "none") + "; waiting for the rail: " + (rail.join(" | ") || "none") + "; under .adm: " + (under.join(" | ") || "none") + ")");
 
-  /* THE CASCADE A WIDTH READS. jsdom applies no width query, so a page's html is rewritten so that every query that holds at a width reads `all` (the phone frame's section does the same),
+  /* THE CASCADE A WIDTH READS. jsdom answers width queries only for its fixed 1024x768 window, so a page's html is rewritten so that every width query is answered for the width read (the phone frame's section does the same),
      and the cascade jsdom runs is then the page's own at that width: a rule, its specificity and the system's rule it beats. */
   const holds = (q, px) => q.split(",").some((one) => { const fs = one.split(/\band\b/).map((s) => s.trim()).filter(Boolean);
     return fs.length > 0 && fs.every((f) => { const x = /^\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)$/.exec(f); return !!x && (x[1] === "min" ? px >= +x[2] : px <= +x[2]); }); });
