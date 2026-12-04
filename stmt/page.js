@@ -3088,8 +3088,8 @@ const CLIENT_JS = `
   /* 24 Sep 2026: what can be ordered is a product with a priced size. The list sends none without one now, and an
      older sealed list still can: its first size was read unguarded, and the throw blanked the whole tab. */
   function sold(){ return ((prices&&prices.products)||[]).filter(function(x){ return x.sizes&&x.sizes.length; }); }
-  /* 05 Dec 2026 (his decision): A PARTNER'S ORDER FOR A FRIEND IS AT THE MIDDLE PRICE. The sealed list of a partner carries, beside a
-     product's own sizes and grid, the figures for a friend (friend: {sizes, grid}); nobody else's list has the key. A sheet whose order
+  /* 05 Dec 2026 (his decision): AN ORDER FOR A FRIEND MAY CARRY ITS OWN FIGURES. A sealed list may carry, beside a
+     product's own sizes and grid, the figures for a friend (friend: {sizes, grid}); most lists have no such key. A sheet whose order
      is for a friend reads those, as a view of the entry, and still reads figures off the list: nothing is calculated here, and the
      Prices page, the steppers and the bar stay his own. Chosen "me", or not yet chosen, or a list with no friend block: his own. */
   function forWho(P,ff){
