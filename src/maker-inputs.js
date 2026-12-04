@@ -1240,16 +1240,17 @@ export function makerLedgerAmendment(body, book, undoCtx = null) {
     /* 17 Oct 2026 (Fable's review): NEVER UNDER THE FLOOR, on this road as on an order's Amend (restateTap): a change of a sale's units or price
        is refused under the floor at its size, where one is known; a gift, a rebate and a waived row are priced at nothing by design */
     const f = body.fields;
-    /* 04 Dec 2026 (Fable's review): a Correction that moves the row's account (its party, stream or associate) is checked too where the row stood
-       on a partner's hold, with no change of units or price, so his own figure never walks onto a stranger's or a -R row under the Floor */
-    const moves = f.party != null || f.stream != null || f.assoc != null;
-    const stood = sale && moves && !!(heldFor(book, row.product || "salt", +row.qty, row.customer) || {}).held;
-    if (sale && body.undo === undefined && (f.qty != null || f.total != null || stood) && !row.goodwill && !row.rebate && !row.waived) {
-      /* 04 Dec 2026 (his decision): a partner's own row is held to his partner price at every size (the drafter's heldFor). The row is checked as it
-         will stand, against its new holder: a move to another party is held to what that party is held to, one of its stream or associate to the
-         Floor, the safe side */
+    /* 04 Dec 2026 (his decision; Fable's reviews): THE ROW IS CHECKED AS IT WILL STAND, ON THE ACCOUNT IT WILL BOOK TO, read off the correction's own
+       result (checkCorrection's `after`) by the drafter's rule: an R2 with an associate books to that associate's resale account whoever the end
+       buyer is; an R2 cleared books to its buyer, else back to the associate; anything else, an R3 included, to its buyer. It is checked whenever its
+       units or price change or that account is not the row's, against that account's figure: a partner's own account held to his partner price at
+       every size (the drafter's heldFor), every other account to the Floor */
+    const af = checked.after || {};
+    const acct = !sale ? null : af.stream === "R2" && af.assoc ? POSITION_ENGINE.bookR2({}, "customer", af.assoc, null).customer
+      : row.rev === "R2" && !af.assoc ? af.party || POSITION_ENGINE.ownerCode(row.customer) : af.party || row.customer;
+    if (sale && body.undo === undefined && (f.qty != null || f.total != null || acct !== row.customer) && !row.goodwill && !row.rebate && !row.waived) {
       const q = f.qty != null ? +f.qty : +row.qty, t = f.total != null ? +f.total : +row.total;
-      const fl = heldFor(book, row.product || "salt", q, !moves ? row.customer : f.stream == null && f.assoc == null ? f.party : null);
+      const fl = heldFor(book, row.product || "salt", q, acct);
       if (fl && fl.exact && t < fl.floor - 0.005)
         return { error: "RM " + t.toFixed(2) + " is under " + (fl.held === "partner" ? "their partner price" : "the floor") + " of RM " + (+fl.floor).toFixed(2) + " at " + q + " unit, so it cannot be set" };
     }

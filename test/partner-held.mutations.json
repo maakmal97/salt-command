@@ -44,7 +44,7 @@
  {
   "name": "ledger-amend's refusal reads the Floor again",
   "file": "src/maker-inputs.js",
-  "find": "      const fl = heldFor(book, row.product || \"salt\", q, !moves ? row.customer : f.stream == null && f.assoc == null ? f.party : null);",
+  "find": "      const fl = heldFor(book, row.product || \"salt\", q, acct);",
   "replace": "      const fl = heldFor(book, row.product || \"salt\", q, null);"
  },
  {
@@ -215,22 +215,22 @@
   "replace": "  const flHeld = fl && bnd && Number.isFinite(bnd.low) && bnd.low < fl.floor ? Object.assign({}, fl, { floor: bnd.low, held: null }) : fl;"
  },
  {
-  "name": "a Correction moving his row's account alone is not checked",
+  "name": "a Correction moving a row's account alone is not checked",
   "file": "src/maker-inputs.js",
-  "find": "(f.qty != null || f.total != null || stood)",
+  "find": "(f.qty != null || f.total != null || acct !== row.customer)",
   "replace": "(f.qty != null || f.total != null)"
  },
  {
   "name": "a Correction is read on the row's old account",
   "file": "src/maker-inputs.js",
-  "find": "!moves ? row.customer : f.stream == null && f.assoc == null ? f.party : null",
-  "replace": "row.customer"
+  "find": "      const fl = heldFor(book, row.product || \"salt\", q, acct);",
+  "replace": "      const fl = heldFor(book, row.product || \"salt\", q, row.customer);"
  },
  {
   "name": "a Correction moving his row to another partner is held to the Floor",
   "file": "src/maker-inputs.js",
-  "find": "!moves ? row.customer : f.stream == null && f.assoc == null ? f.party : null",
-  "replace": "!moves ? row.customer : null"
+  "find": "      const fl = heldFor(book, row.product || \"salt\", q, acct);",
+  "replace": "      const fl = heldFor(book, row.product || \"salt\", q, acct !== row.customer ? null : acct);"
  },
  {
   "name": "a partner's own Pending order is measured on the Floor again",
@@ -241,5 +241,23 @@
   "name": "a partner's Pending order under his price is named under the floor",
   "find": "    if(held){add('watch','Pending under partner price',",
   "replace": "    if(false){add('watch','Pending under partner price',"
+ },
+ {
+  "name": "an R2's account is read as its end buyer",
+  "file": "src/maker-inputs.js",
+  "find": "af.stream === \"R2\" && af.assoc ? POSITION_ENGINE.bookR2({}, \"customer\", af.assoc, null).customer",
+  "replace": "false ? null"
+ },
+ {
+  "name": "an R2 cleared stays on the resale account",
+  "file": "src/maker-inputs.js",
+  "find": "row.rev === \"R2\" && !af.assoc ? af.party || POSITION_ENGINE.ownerCode(row.customer)",
+  "replace": "row.rev === \"R2\" && !af.assoc ? row.customer"
+ },
+ {
+  "name": "a stream or associate named reads the Floor, as before",
+  "file": "src/maker-inputs.js",
+  "find": ": af.party || row.customer;",
+  "replace": ": f.stream != null || f.assoc != null ? null : af.party || row.customer;"
  }
 ]
