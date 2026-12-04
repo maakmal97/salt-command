@@ -268,28 +268,46 @@ for (const s of sels) { let t = performance.now(); for (let i = 0; i < 30; i++) 
 
 ## 6. Measured result
 
-Baseline taken before landing, on jsdom 30.1.1 (04 Dec 2026). The jsdom 31.0.1 column is filled after landing, from named run ids.
+All verified, 04 Dec 2026: jsdom 30.1.1 at ffb922b6 against jsdom 31.0.1 at cd99051c (landed 10:36 UTC). "Resolved" means the two ranges do not overlap.
 
-| Measure | 30.1.1 baseline | n | Label | 31.0.1 |
+### 6.1 The result
+
+| Measure | 30.1.1 | 31.0.1 | Change | Verdict |
 |---|---|---|---|---|
-| CI ci.yml wall, median (range) | 418 s (359 to 473) | 8 push runs | verified | pending (after landing) |
-| CI Tests sum (3 jobs), median (range) | 976 s (798 to 1,078) | 8 | verified | pending (after landing) |
-| CI verify job, median | 23 s | 8 | verified | pending (after landing) |
-| CI npm ci, median | 8 s | pooled over jobs of 8 runs | verified | pending (after landing) |
-| CI dispatch 1 on ffb922b6 (run id ending 201999) wall, Tests sum | 423 s, 984 s | 1 | verified | pending (after landing) |
-| CI dispatch 2 on ffb922b6 (run id ending 208173) wall, Tests sum | 450 s, 1,030 s | 1 | verified | pending (after landing) |
-| cloud-commit chain job, median (range) | 371 s (355 to 403) | 5 publish-only dispatches | verified | pending (after landing) |
-| chain jsdom steps, sum | 346 s | 5 | verified | pending (after landing) |
-| chain Export the Book | 92 s | 5 | verified | pending (after landing) |
-| chain Publish the statements, median (range) | 254 s (244 to 275) | 5 | verified | pending (after landing) |
-| Workers Builds build, median (range) | 125.5 s (104 to 151) | 6 builds | verified | pending (after landing) |
-| Workers Builds GATE OK, median (range) | 95.7 s (77.4 to 117.2) | 6 | verified | pending (after landing) |
-| Workers Builds npm ci, median (range) | 10 s (8 to 14) | 6 | verified | pending (after landing) |
+| CI ci.yml wall, median (range) | 422.5 s (359 to 473), n=10 | 335 s (324 to 340), n=3 | -20.7% | resolved |
+| CI Tests, the three parts summed, median (range) | 987.5 s (798 to 1,078), n=10 | 701 s (686 to 721), n=3 | -29.0% | resolved |
+| CI verify job, median | 23.5 s (18 to 28) | 18 s (18 to 31) | | not resolved |
+| CI npm ci per job, median | 8 s (40 jobs) | 6.5 s (12 jobs) | -1.5 s | small |
+| Local suite wall, quiet laptop, four shards | 632.1 s | 426.8 s | -32.5% | n=1 a side |
+| Local per-section CPU, summed over 1,048 sections | 2,343 s | 1,561 s | -33.4% | n=1 a side |
+| of which Salt Admin and Counter (243 sections) | 983 s | 520 s | -47.1% | n=1 a side |
+| of which the other 805 sections | 1,360 s | 1,041 s | -23.5% | n=1 a side |
+| Workers Builds build | 125.5 s (104 to 151), n=6 | 106 s, n=1 | -15.5% | not resolved |
+| Workers Builds GATE OK | 95.7 s (77.4 to 117.2), n=6 | 81.3 s, n=1 | -15.0% | not resolved |
+| Workers Builds npm ci | 10 s (8 to 14), 128 packages | 8 s, 119 packages | | n=1 |
+| Selector micro-benchmark (12k nodes, 9 selectors) | 110 to 120 ms | 16 to 17 ms | 6.6x to 7.4x | n=1 a run |
+| jsdom-fast on 31, one Desk section, CPU median | without the patch 12.0 s | with it 12.8 s | none | n=2 each: it buys nothing |
+| Deploy-chain outputs hashed (`ab-outputs.mjs`) | 134 | 134 | identical | |
+| `standing.mjs --offline` | | | identical but its tree line | |
+| Full suite | 13,775 passed | 13,792 passed, 0 failed | +17 checks | |
 
-Gaps, said plainly: the deploy-gated chain steps (Fold, Gate, Extract the ledger, Engine prices) have no recent baseline, because only one push run in the last 40 succeeded
-and the rest were publish dispatches. Their after-figure will come from the next natural chain run.
+Local runs (the quiet turn): A at ffb922b6 in a worktree on the main checkout's jsdom 30.1.1, B at the final tree in its own jsdom 31.0.1, B1 A1 A2 B2
+one after another, a sampler logging every node, Chromium, Edge and Excel process every 20 s. A2 (992 s wall, 3,183 s CPU) and B2 (759 s, 2,760 s) are discounted:
+another session's mutation lanes and suite shards ran beside them. A1 had about 9 s of other CPU beside it, B1 about 80 s (an Ambient shoot).
+Pending: the cloud-commit chain after-figure, from the next natural publish run's "Export the Book" and "Publish the statements" steps (before: 92 s and 254 s
+median, 244 to 275, n=5); the deploy-gated chain steps (Fold, Gate, Extract the ledger, Engine prices) have no recent baseline (only one push run in the last
+40 succeeded; the rest were publish dispatches).
 
-Figures already measured with both versions, before landing (the other session, one shared laptop, so a loaded laptop; n=1 per side unless stated; estimate):
+### 6.2 Why the forecast was wrong, and the lesson
+
+Fable forecast -5 to -8% CPU and -3 to -6% wall, from the other session's A/B on a loaded laptop (-5.7% CPU). On a quiet laptop the gain is -33%, and CI agrees
+(-29% Tests, -21% wall). Under load the Desk's cold-open sections rose and hid the gain: per-section CPU time is steadier than wall time under contention,
+but not immune (shared cores, cache and turbo inflate it; A2's and B2's CPU rose by a third beside another session's jobs). Take one quiet pair, with a sampler
+proving it quiet, before forecasting from an A/B.
+
+### 6.3 Before landing, on a loaded laptop (kept for 6.2)
+
+The heap-crash session's figures, n=1 a side unless stated:
 
 | Measure | 30.1.1 | 31.0.1 | Change |
 |---|---|---|---|
@@ -302,9 +320,7 @@ Figures already measured with both versions, before landing (the other session, 
 | `npm ci` | 8 to 10 s | not measured | Fable expected under 1 s of change (assumption) |
 
 Fable's expectation before measuring (estimate): suite CPU -5 to -8% on a quiet laptop, wall -3 to -6% of about 9 min; CI Tests sum -5 to -8%, wall 0 to -8%,
-possibly unresolved against a runner spread of about 15%; deploy steps no change beyond 1 s a step; the 31 cost: `getComputedStyle` now substitutes `var()` and evaluates media.
-Planned local method after landing: ABBA on one moderator turn on a quiet laptop, median of two a side; primary per-section CPU, Admin and Counter subset; secondary wall.
-The after-measure follows the plan; its numbers are not in this file until they are measured.
+possibly unresolved against a runner spread of about 15%; deploy steps no change beyond 1 s a step. All of it was beaten (6.1, 6.2).
 
 ## 7. How this upgrade was run
 
@@ -323,7 +339,9 @@ push, measure after, and record the whole session. The session started as one na
 | Second Opus max review of the applied findings, the lock and the re-aims' leanings; two re-checks | Opus | max | 1,054 s, then 186 s and 84 s; about 351k tokens |
 | Its findings and Fable's test-side findings applied, each mutation proved red | Opus (one agent, resumed) | xhigh | 834 s, 161 s, 479 s; about 333k tokens; heavy turns 2b and 2c |
 | Fable's whole-diff review | Fable 5.2, read-only | high | 446 s, about 192k tokens; usage then Fable weekly 19%, all models 22% |
-| Full `npm test`, gate, local ABBA, landing, measure after | the session | | pending |
+| Quiet turn: six manifests, full suite (the Full check), gate, standing on both trees, jsdom-fast four runs, A1 A2 B2 | the session (`turn3.sh`, a sampler) | | 51 minutes, after one restart: a range-syntax mutation crashed its section (a throw) and `tools/section.mjs` counts a crash as proving nothing, so the guard now fails a check |
+| Landing: a fast-forward push of 18 commits on the moderator's turn; CI and Workers Builds read back; two CI dispatches after | the session | | push 10:36 UTC; CI green, Workers Builds GATE OK |
+| The shared node_modules swap and these results (a Notes push) | the session | | after Building Partner Pricing's all-clear |
 
 ### Opus review (max) findings and how each was settled
 
@@ -381,4 +399,4 @@ re-aims and the canary red on 30.1.1, then `npm ci` with the same all-clear); th
 - Repack the suite's costs (`node tools/suite-split.mjs --write-costs`): 31 moves per-section costs (Admin and Counter sections about a third cheaper), so shards are now unbalanced.
   Deliberately kept out of this lane so CI after differs from CI before by jsdom alone.
 - `window.matchMedia` is still a stub in `tools/payload.mjs:79`; if jsdom adds it (the canary section's last check turns red), check the stub is not shadowing a better answer.
-- Fill the pending column of section 6 after landing and record it in the standing table.
+- The cloud-commit chain's after-figure (6.1, pending): read the next natural publish run with `measure.mjs chain --last 1` and add it to 6.1.
