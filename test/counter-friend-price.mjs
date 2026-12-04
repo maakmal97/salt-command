@@ -7,18 +7,23 @@
  *   2  an associate whose list has no friend block places his own figure either way
  *   3  a 409 (prices moved) with a friend block reads the line again at the friend's figure, and Place then sends it
  *   4  the sheet's text, for a friend, carries no Median, partner or level
- *   5  Order again on a friend's order quotes the friend's figure, on Home and on the order's screen; on his own order, his own */
-import { open, LIST, ord, done, ago, grid, txt, until, startAt } from "./counter-b-kit.mjs";
+ *   5  Order again on a friend's order quotes the friend's figure, on Home and on the order's screen; on his own order, his own
+ *   6  and places it: the body sent when a friend's order is placed again, and the Join of a group order for a friend, are at the friend's figure;
+ *      the amend sheet of a friend's order quotes it
+ *   7  the choice does not outlive its sheet: after a friend's order is closed in Change order, the next order asks who it is for and quotes his own
+ *   8  choosing a friend never drops a size only his own figures hold: switching back to me, or a group order, still quotes it */
+import { open, LIST, ord, done, ago, grid, txt, until, startAt, kl } from "./counter-b-kit.mjs";
 import * as C from "../tools/stmt-crypto.mjs";
 
 const gridAt = (rate) => { const g = grid(); return Object.assign({}, g, { p: g.p.map((_, i) => +((0.5 + i * 0.25) * (0.5 + i * 0.25 <= 5 ? rate : rate - 2)).toFixed(2)) }); };
 /* the list with the friend block on salt: his own 100 a unit, the friend's 90 */
-const friendList = (digest = "d".repeat(64), own = 100, fr = 90) => {
+const friendList = (digest = "d".repeat(64), own = 100, fr = 90, thin = false) => {
   const l = LIST(); l.digest = digest;
   const salt = l.products[0];
   salt.sizes = [{ q: 1, price: own }, { q: 2.5, price: own * 2.5 }, { q: 5, price: own * 5 }, { q: 10, price: own * 9.8 }];
   salt.grid = gridAt(own);
   salt.friend = { sizes: [{ q: 1, price: fr }, { q: 2.5, price: fr * 2.5 }, { q: 5, price: fr * 5 }, { q: 10, price: fr * 9.8 }], grid: gridAt(fr) };
+  if (thin) salt.friend = { sizes: [{ q: 1, price: fr }, { q: 2.5, price: fr * 2.5 }], grid: null };   /* the friend block lacks the 10 unit size his own list holds */
   return l;
 };
 const rmOf = (n) => "RM " + Number(n).toFixed(2);
@@ -27,6 +32,7 @@ export async function run({ ok, pageWork }) {
   const pages = [];
   const mk = async (o) => { const p = await open(Object.assign({ ok, pageWork }, o)); pages.push(p); return p; };
   const toSheet = async (p) => { p.d.querySelector('button[data-t="order"]').click(); await p.settle(); await startAt(p, "salt", 1); };
+  const toSheetAt = async (p, q) => { p.d.querySelector('button[data-t="order"]').click(); await p.settle(); await startAt(p, "salt", q); };
   const pickFor = async (p, k) => { const b = p.d.querySelector('#osheet [data-k="for:' + k + '"]'); if (!b) throw new Error("no Who for choice"); b.click(); await p.settle(); };
   const foot = (p) => txt(p.d.querySelector("#osheet .ototal"));
   const lineAmt = (p) => txt(p.d.querySelector("#osheet [data-sheet-lines] .amb-row"));
@@ -116,5 +122,69 @@ export async function run({ ok, pageWork }) {
     await R.settle();
     const nMy = await note("my1");
     ok(nFr.includes("90.00") && nMy.includes("100.00"), "5 an order's own screen quotes Order again at RM 90.00 for the friend's order and RM 100.00 for his own: " + JSON.stringify([nFr, nMy]));
+
+    /* ---- 6: the body sent when a friend's order is placed again, a group order joined for a friend, and the amend sheet's quote */
+    const tile = [...R.d.querySelectorAll("[data-hagain]")].find((t) => txt(t).includes("90.00"));
+    R.d.querySelector('button[data-t="home"]') && R.d.querySelector('button[data-t="home"]').click();
+    const b0 = R.st.posts.length;
+    tile.click(); await R.settle();
+    const goAgain = R.d.getElementById("oPlace") || null;
+    if (goAgain) { goAgain.click(); await R.settle(); }
+    const pa = R.st.posts[b0];
+    ok(!!goAgain && R.st.posts.length === b0 + 1 && pa.forFriend === true && pa.total === 90 && pa.unit === 90 && pa.qty === 1,
+      "6 Order again on a friend's order sends the friend's RM 90.00, for a friend: " + JSON.stringify(R.st.posts.slice(b0)));
+    const joins = [];
+    const poolOn = (p, pool) => {
+      const real = p.w.fetch;
+      p.w.fetch = async (path, init) => {
+        const u = String(path), m = (init && init.method) || "GET", r = (x) => ({ ok: true, status: 200, json: async () => x });
+        if (u === "/pools" && m === "GET") return r({ ok: true, pools: [pool] });
+        if (u.startsWith("/pools/") && u.endsWith("/join") && m === "POST") { joins.push(JSON.parse(init.body)); return r({ ok: true, order: { id: "20261204050000-jjjj" } }); }
+        return real(path, init);
+      };
+    };
+    const pool = (q) => ({ id: "p20261204000000-aaaa", kind: "pool", product: "salt", q, target: 20, state: "open", unitsIn: 4, joined: null, closesOn: kl(5) });
+    const G = await mk({ assoc: true, list: friendList() });
+    poolOn(G, pool(2.5)); await G.tick();
+    G.d.querySelector("[data-pool-join]").click(); await G.settle();
+    await pickFor(G, 1);
+    G.d.getElementById("oGo").click(); await G.settle();
+    G.d.getElementById("oPlace").click(); await G.settle();
+    ok(joins.length === 1 && joins[0].forFriend === true && joins[0].q === 2.5 && joins[0].total === 225 && joins[0].unit === 90,
+      "6 a group order joined for a friend sends the friend's RM 225.00 and RM 90.00 a unit: " + JSON.stringify(joins));
+    const AM = await mk({ assoc: true, list: friendList(), orders: [ord("am1", "placed", ago(1), { qty: 1, total: 90, forFriend: true })] });
+    AM.d.querySelector('button[data-t="order"]').click(); await AM.settle();
+    AM.d.querySelector('#pOrder [data-row="am1"]').click(); await until(() => AM.d.querySelector('#pOrder .oscreen[data-order="am1"]'), 60);
+    const chg = [...AM.d.querySelectorAll("#pOrder .oscreen button")].find((b) => /Change order/.test(b.textContent));
+    chg.click(); await AM.settle();
+    const figs = [...AM.d.querySelectorAll("#osheet .amb-option__figure")].map((x) => txt(x));
+    ok(figs.length > 0 && figs.includes("RM 90.00") && !figs.includes("RM 100.00"),
+      "6 the amend sheet of a friend's order quotes the friend's RM 90.00 a unit, never his own: " + JSON.stringify(figs));
+
+    /* ---- 7: the choice does not outlive its sheet */
+    AM.d.querySelector('#osheet [data-k="close"]').click(); await AM.settle();
+    await startAt(AM, "salt", 1);
+    const asked = AM.d.querySelector('#osheet [data-k^="for:"][aria-pressed="true"]');
+    ok(!asked && !AM.d.getElementById("oPlace") && foot(AM).includes("100.00") && !foot(AM).includes("90.00"),
+      "7 after a friend's order is closed in Change order, the next order asks who it is for and quotes his own RM 100.00 until he chooses: " + JSON.stringify([!!asked, foot(AM)]));
+    await pickFor(AM, 1);
+    ok(foot(AM).includes("90.00"), "7 and choosing a friend then quotes RM 90.00: " + foot(AM));
+
+    /* ---- 8: a size only his own figures hold stays through the choice of a friend */
+    const T = await mk({ assoc: true, list: friendList(undefined, 100, 90, true) });
+    await toSheetAt(T, 10);
+    await pickFor(T, 1);
+    await pickFor(T, 0);
+    ok(foot(T).includes("980.00"), "8 a basket line of 10 units, which the friend figures do not price, is still his own RM 980.00 after choosing a friend and then me: " + foot(T));
+    const joins8 = joins.length;
+    const T2 = await mk({ assoc: true, list: friendList(undefined, 100, 90, true) });
+    poolOn(T2, pool(10)); await T2.tick();
+    T2.d.querySelector("[data-pool-join]").click(); await T2.settle();
+    await pickFor(T2, 1);
+    await pickFor(T2, 0);
+    T2.d.getElementById("oGo").click(); await T2.settle();
+    const pl = T2.d.getElementById("oPlace"); if (pl) { pl.click(); await T2.settle(); }
+    ok(!!pl && joins.length === joins8 + 1 && joins[joins8].q === 10 && joins[joins8].total === 980 && joins[joins8].forFriend === false,
+      "8 a group order of 10 units, chosen for a friend and then for me, still joins at his own RM 980.00: " + JSON.stringify(joins.slice(joins8)));
   } finally { for (const p of pages) p.close(); }
 }

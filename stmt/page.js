@@ -3231,7 +3231,7 @@ const CLIENT_JS = `
   function oSoldHas(p,q,ff){ var P=soldFor(!!ff).filter(function(x){ return x.product===p; })[0];
     return !!P&&(q==null||priceAt(P,q)!=null); }
   /* a size the sheet may hold: priced, or past the grid's max for a price to be asked */
-  function oCanPick(p,q){ var ff=ffNow(), P=soldFor(ff).filter(function(x){ return x.product===p; })[0]; return oSoldHas(p,q,ff)||!!P&&overMax(P,q); }
+  function oCanPick(p,q,ff){ if(ff===undefined) ff=ffNow(); var P=soldFor(ff).filter(function(x){ return x.product===p; })[0]; return oSoldHas(p,q,ff)||!!P&&overMax(P,q); }
   /* a sheet of the system: a native dialog carrying the Counter's mood, named by its title; shown modal, or open where the browser has no modal. A tap on the
      scrim (the dialog's own box, outside what it holds) and Escape are the page's own dismissal, never the script's close, so a sheet that must wait can */
   /* 16 Nov 2026 (place D): the account's own Sheets are native dialogs the page's HTML carries (ambSheet), put up and away here: hidden stays the
@@ -3328,6 +3328,7 @@ const CLIENT_JS = `
     if(!osh) return;
     dropPlaced(false);
     var s=osh; osh=null; draft.step=''; draft.check=null; draft.amend=''; draft.pool=''; draft.src='';
+    draft.forFriend=null;   /* 05 Dec 2026: who it was for is asked afresh by the next sheet, never carried past this one */
     s.wrap.parentNode.removeChild(s.wrap);
     behind();
     bkDrop('o');
@@ -3773,7 +3774,8 @@ const CLIENT_JS = `
     if(!S.length){ B.appendChild(el('p','lead',noOrderLine())); return; }
     /* V4b: a size no longer on the list leaves the sheet; with one product on the list a size is always chosen, as before */
     if(!draft.pick) draft.pick={};
-    Object.keys(draft.pick).forEach(function(k){ if(!oCanPick(k,draft.pick[k])) delete draft.pick[k]; });
+    /* 05 Dec 2026: a size leaves the sheet only when neither reading of the list prices it, so choosing a friend never drops what his own figures hold; quotes() skips what the chosen reading cannot price */
+    Object.keys(draft.pick).forEach(function(k){ if(!oCanPick(k,draft.pick[k],false)&&!oCanPick(k,draft.pick[k],true)) delete draft.pick[k]; });
     if(draft.amend&&S.length===1&&!picked()) draft.pick[S[0].product]=String(S[0].sizes[0].q);
     /* S4 4.7: AN ASSOCIATE IS ASKED WHO IT IS FOR, FIRST (v702's tick, which was the last field and easy to pass). Nothing is
        chosen for them: Review waits for the answer, and every order asks again. Nobody else is asked. */

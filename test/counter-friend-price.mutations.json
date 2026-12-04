@@ -46,5 +46,35 @@
   "file": "stmt/page.js",
   "find": "    var P=soldFor(!!(assoc&&o.forFriend)).filter(function(x){ return x.product===o.product; })[0], a=oAgainOf(o);",
   "replace": "    var P=soldFor(false).filter(function(x){ return x.product===o.product; })[0], a=oAgainOf(o);"
+ },
+ {
+  "name": "a closed sheet keeps who it was for",
+  "file": "stmt/page.js",
+  "find": "    draft.forFriend=null;   /* 05 Dec 2026: who it was for is asked afresh by the next sheet, never carried past this one */\n",
+  "replace": ""
+ },
+ {
+  "name": "choosing a friend drops a size only his own figures hold",
+  "file": "stmt/page.js",
+  "find": "if(!oCanPick(k,draft.pick[k],false)&&!oCanPick(k,draft.pick[k],true)) delete draft.pick[k];",
+  "replace": "if(!oCanPick(k,draft.pick[k])) delete draft.pick[k];"
+ },
+ {
+  "name": "Order again opens the sheet for me whoever the order was for",
+  "file": "stmt/page.js",
+  "find": "    if(assoc) draft.forFriend=a.forFriend;",
+  "replace": "    if(assoc) draft.forFriend=false;"
+ },
+ {
+  "name": "the amend sheet is not for a friend",
+  "file": "stmt/page.js",
+  "find": "      draft.forFriend=!!amend.forFriend; draft.say=''; draft.noteOpen=false;",
+  "replace": "      draft.forFriend=false; draft.say=''; draft.noteOpen=false;"
+ },
+ {
+  "name": "a group order's Join does not say it is for a friend",
+  "file": "stmt/page.js",
+  "find": "rid:l.rid,forFriend:!!(assoc&&c.forFriend)};",
+  "replace": "rid:l.rid,forFriend:false};"
  }
 ]
