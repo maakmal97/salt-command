@@ -1749,29 +1749,34 @@ export const OWNER_JS = `
      and Approve's Confirm runs it again over every draft that carries a note or a reason (reasonWords reads an order's reasons on sending). sendEdit(body) posts a note, a mark or a refund edit to the Desk and answers '' once sent, else the words that refused it.
      It mints an at only when the body has none: a caller that pins its own (the refund card keeps its at across taps) has it kept, so a retry of the same request is one request to the Desk and files one row; a caller that
      does not pin one files a new row on every call. Part 5's Add a note and Part 7's Rate the delivery keep theirs until their send is answered.
-     The review of 01 Dec 2026: every combining mark is dropped, in any script, so a name in a script whose vowel signs are marks is read as one word; a refusal names the field it is in, Note or Reason. */
+     The review of 01 Dec 2026: every combining mark is dropped, in any script, so a name in a script whose vowel signs are marks is read as one word; a refusal names the field it is in, Note or Reason.
+     Out of this check, by the re-check of 01 Dec 2026: the lines a customer is shown (a Decline's or a Cancel's Tell them why, his messages on an order). They go to the order on the site
+     through the Desk's siteWords and never to the Book, and reading them here would hold every reply while the vault is shut, as it is whenever the page has been hidden; whether they are read is his call. */
   var NOTE_NAME_SAID='A name or place from your vault is in the note.', REASON_NAME_SAID='A name or place from your vault is in the reason.', NOTE_SHUT_SAID='Open the vault to check the words.';
   function noteTokens(text){ return String(text==null?'':text).normalize('NFKD').replace(/\\p{M}/gu,'').toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(Boolean); }
   function noteVerdict(text){
     var words=noteTokens(text);
     if(!words.length) return 'ok';
     if(!makerVault) return 'shut';
-    var have={}, flat=' '+words.join(' ')+' ', hit=false, names=makerVault.names||{}, places=makerVault.places||{};
+    /* a word holding a figure (a lot, a house, a block or a postcode number) and a lone letter (a block's) are left out of an address part, and of the note it is matched against, the same way */
+    function bare(ws){ return ws.filter(function(w){ return !/\\p{N}/u.test(w)&&!/^[a-z]$/.test(w); }); }
+    var have={}, flat=' '+words.join(' ')+' ', flatN=' '+bare(words).join(' ')+' ', hit=false, names=makerVault.names||{}, places=makerVault.places||{};
     words.forEach(function(w){ have[w]=true; });
     function phrase(p){ var t=noteTokens(p); return t.length>0&&flat.indexOf(' '+t.join(' ')+' ')>=0; }
+    /* a name's word is counted before its marks are dropped and matched once they are: a name of two consonants in a script whose vowels are marks counts as the three letters it is written in */
     Object.keys(names).forEach(function(code){
       var v=names[code]; if(typeof v!=='string') return;
       var cut=v.lastIndexOf(' ('), kept=cut>0&&v.charAt(v.length-1)===')', name=kept?v.slice(0,cut):v, where=kept?v.slice(cut+2,-1):'';
-      noteTokens(name).forEach(function(w){ if(w.length>=3&&have[w]) hit=true; });
+      name.normalize('NFC').split(/[^\\p{L}\\p{M}\\p{N}]+/u).forEach(function(r){ var w=noteTokens(r).join(''); if(r.length>=3&&have[w]) hit=true; });
       if(where.toLowerCase()!=='to be confirmed'&&phrase(where)) hit=true;
     });
     /* an address is read whole and by each of its comma parts of two words or more (a street typed alone would leak it); a part of one word is often a common one, and passes.
-       A word of figures alone (a lot, a house or a postcode number) is left out of a part before its words are counted and matched (the review of 01 Dec 2026): a part "No. 12"
-       or "Lot 9" is then one word and passes, and a part "99999 Kelvra Dunmo" is matched by its place typed alone */
+       A part's words are its bare ones (above), matched against the note's bare words (the review of 01 Dec 2026): a part "No. 12", "No. 12A", "Lot 9" or "Block B-12-3" is then
+       one word and passes, a part "99999 Kelvra Dunmo" is matched by its place typed alone, and a part "No. 12 Drevin Orlen" typed in full is matched, its figure and all */
     Object.keys(places).forEach(function(code){
       var e=places[code]; if(!e||typeof e.addr!=='string') return;
       if(phrase(e.addr)) hit=true;
-      e.addr.split(',').forEach(function(part){ var t=noteTokens(part).filter(function(w){ return !/^\\p{N}+$/u.test(w); }); if(t.length>=2&&flat.indexOf(' '+t.join(' ')+' ')>=0) hit=true; });
+      e.addr.split(',').forEach(function(part){ var t=bare(noteTokens(part)); if(t.length>=2&&flatN.indexOf(' '+t.join(' ')+' ')>=0) hit=true; });
     });
     return hit?'hit':'ok';
   }

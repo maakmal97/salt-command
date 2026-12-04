@@ -211,14 +211,14 @@
   {
     "name": "N3 a name matched on any word, short ones too",
     "file": "stmt/owner.js",
-    "find": "if(w.length>=3&&have[w]) hit=true;",
+    "find": "if(r.length>=3&&have[w]) hit=true;",
     "replace": "if(have[w]) hit=true;"
   },
   {
     "name": "N3 a name matched on words of four letters or more",
     "file": "stmt/owner.js",
-    "find": "if(w.length>=3&&have[w]) hit=true;",
-    "replace": "if(w.length>=4&&have[w]) hit=true;"
+    "find": "if(r.length>=3&&have[w]) hit=true;",
+    "replace": "if(r.length>=4&&have[w]) hit=true;"
   },
   {
     "name": "N3 the words not case folded",
@@ -337,7 +337,7 @@
   {
     "name": "N3 an address read whole only",
     "file": "stmt/owner.js",
-    "find": "e.addr.split(',').forEach(function(part){ var t=noteTokens(part).filter(function(w){ return !/^\\\\p{N}+$/u.test(w); }); if(t.length>=2&&flat.indexOf(' '+t.join(' ')+' ')>=0) hit=true; });",
+    "find": "e.addr.split(',').forEach(function(part){ var t=bare(noteTokens(part)); if(t.length>=2&&flatN.indexOf(' '+t.join(' ')+' ')>=0) hit=true; });",
     "replace": ""
   },
   {
@@ -349,8 +349,8 @@
   {
     "name": "N3 an address part of one word is read",
     "file": "stmt/owner.js",
-    "find": "if(t.length>=2&&flat.indexOf(' '+t.join(' ')+' ')>=0) hit=true;",
-    "replace": "if(t.length>=1&&flat.indexOf(' '+t.join(' ')+' ')>=0) hit=true;"
+    "find": "if(t.length>=2&&flatN.indexOf(' '+t.join(' ')+' ')>=0) hit=true;",
+    "replace": "if(t.length>=1&&flatN.indexOf(' '+t.join(' ')+' ')>=0) hit=true;"
   },
   {
     "name": "N5 Approve reads no note's words",
@@ -426,14 +426,38 @@
   {
     "name": "N3 the figures kept in an address part",
     "file": "stmt/owner.js",
-    "find": ".filter(function(w){ return !/^\\\\p{N}+$/u.test(w); })",
-    "replace": ""
+    "find": "return !/\\\\p{N}/u.test(w)&&!/^[a-z]$/.test(w);",
+    "replace": "return !/^[a-z]$/.test(w);"
   },
   {
     "name": "N3 only the Latin accents dropped",
     "file": "stmt/owner.js",
     "find": ".replace(/\\\\p{M}/gu,'')",
     "replace": ".replace(/[\\\\u0300-\\\\u036f]/g,'')"
+  },
+  {
+    "name": "N3 an address part matched against the note with its figures in",
+    "file": "stmt/owner.js",
+    "find": "flatN.indexOf(' '+t.join(' ')+' ')",
+    "replace": "flat.indexOf(' '+t.join(' ')+' ')"
+  },
+  {
+    "name": "N3 only a word of figures alone left out of an address part",
+    "file": "stmt/owner.js",
+    "find": "!/\\\\p{N}/u.test(w)",
+    "replace": "!/^\\\\p{N}+$/u.test(w)"
+  },
+  {
+    "name": "N3 a lone letter kept in an address part",
+    "file": "stmt/owner.js",
+    "find": "&&!/^[a-z]$/.test(w)",
+    "replace": ""
+  },
+  {
+    "name": "N3 a name's letters counted once its marks are dropped",
+    "file": "stmt/owner.js",
+    "find": "if(r.length>=3&&have[w]) hit=true;",
+    "replace": "if(w.length>=3&&have[w]) hit=true;"
   },
   {
     "name": "F3 a filed mark carries its lot as a rid",

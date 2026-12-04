@@ -267,18 +267,20 @@ export async function run({ ok, pageWork }) {
     ok(named === NAMED && place === NAMED && clean === "" && edits(p).length === 2 && edits(p)[1].at === AT(20) && !J([named, place]).toLowerCase().includes("person") && !J([named, place]).toLowerCase().includes(where),
       "N2: with the vault open (the real unlock) a vault name's word, case folded, and a place are refused with words that name neither, nothing is sent; a clean note goes with its own moment: " + J([named, place, clean, edits(p).length]));
     /* the rules, on a vault of our own: a name by any word of three letters or more, a place as a whole phrase. Every word invented (the review of 01 Dec 2026: no real street);
-       VZ7-XXX is an invented name in Tamil script, whose vowel signs and virama are combining marks, and VZ9-ZZZ's address has parts of a word and a figure ("Lot 9", "No. 12") and a postcode */
-    const TAMIL = "\u0bb8\u0bca\u0bb0\u0bcd\u0bb5\u0bbf\u0b95\u0bcd";
-    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)','VZ7-XXX':'" + TAMIL + "'},places:{'VZ9-ZZZ':{addr:'Lot 9, No. 12, Drevin Vemaro Quolth, 99999 Kelvra Dunmo, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'}},slip:null}");
+       VZ7-XXX is an invented name in Tamil script, whose vowel signs and virama are combining marks, and VZ9-ZZZ's address has parts of a word and a figure ("Lot 9", "No. 12") and a postcode.
+       The re-check of 01 Dec 2026: VZ6-WWW is an invented Tamil name of two consonants (four characters, two once its marks are dropped), and its address has a figure between a part's
+       words ("No. 12 Drevin Orlen"), a house number with a letter ("No. 12A") and a block with a lone letter ("Block B-12-3") */
+    const TAMIL = "\u0bb8\u0bca\u0bb0\u0bcd\u0bb5\u0bbf\u0b95\u0bcd", TAMIL2 = "\u0b9e\u0bca\u0bb4\u0bc1";
+    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)','VZ7-XXX':'" + TAMIL + "','VZ6-WWW':'" + TAMIL2 + "'},places:{'VZ9-ZZZ':{addr:'Lot 9, No. 12, Drevin Vemaro Quolth, 99999 Kelvra Dunmo, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'},'VZ6-WWW':{addr:'No. 12A, Block B-12-3, No. 12 Drevin Orlen'}},slip:null}");
     const v = async (text) => p.words(text);
     const hits = ["saw bee today", "rang zaphod", "RANG ZAPHOD", "Quill said yes", "xe quill", "the bukit orlen depot", "Lot 9, DREVIN vemaro quolth, Friday", "bukit  ORLEN", "rang zoe", "ZOE", "Vormak said", "v\u00f6rmak", "the tembaro depot", "to orlenburg", "Drevin Vemaro Quolth", "near Tanjung Varo",
-        "near kelvra dunmo", "the 99999 Kelvra Dunmo store", "rang " + TAMIL + " today"],
-      passes = ["rang xe", "bukit alone", "orlen alone", "drevin only", "drevin vemaro", "zurvania", "quolth", "bukit or orlen", "zap", "a quil", "zo", "vorm", "at lot 9 today", "lot 9 arrived wet", "order no 12 short", "kelvra alone"];
+        "near kelvra dunmo", "the 99999 Kelvra Dunmo store", "rang " + TAMIL + " today", "dropped at No 12 Drevin Orlen", "rang " + TAMIL2 + " today"],
+      passes = ["rang xe", "bukit alone", "orlen alone", "drevin only", "drevin vemaro", "zurvania", "quolth", "bukit or orlen", "zap", "a quil", "zo", "vorm", "at lot 9 today", "lot 9 arrived wet", "order no 12 short", "kelvra alone", "order no 12a short", "block b lift broken"];
     const hitBad = [], passBad = [];
     for (const x of hits) if ((await v(x)) !== "hit") hitBad.push(x);
     for (const x of passes) if ((await v(x)) !== "ok") passBad.push(x);
-    ok(hitBad.length === 0, "N3: a name is matched on any of its words of three letters or more (case folded, an accent typed or not, a name in a script whose vowels are marks), a place as a whole phrase in the locality, an address whole or by each comma part of two words or more, a postcode's figures left out of its part: " + J(hitBad));
-    ok(passBad.length === 0, "N3: a name's word of two letters, a place's single common word, a part of an address of one word (\"Lot 9\" and \"No. 12\" are one word once their figures are left out), a part of a part and a part of a word pass: " + J(passBad));
+    ok(hitBad.length === 0, "N3: a name is matched on any of its words of three letters or more (case folded, an accent typed or not, a name in a script whose vowels are marks), a name of two consonants counted before its marks are dropped, a place as a whole phrase in the locality, an address whole or by each comma part of two words or more, a postcode's figures left out of its part, and a part with a figure between its words matched on both sides without it: " + J(hitBad));
+    ok(passBad.length === 0, "N3: a name's word of two letters, a place's single common word, a part of an address of one word (\"Lot 9\", \"No. 12\", \"No. 12A\" and \"Block B-12-3\" are one word once a word holding a figure and a lone letter are left out), a part of a part and a part of a word pass: " + J(passBad));
     /* a refund edit's note (Ask E) */
     const refundBody = { kind: "refundPaid", party: "CX1-ZED", since: "2031-01-01", amount: 40, paidOn: "2031-03-03" };
     const nameNote = await p.send({ ...refundBody, note: "Zaphod returned it" }), okNote = await p.send({ ...refundBody, note: "returned in cash", at: AT(21) });
