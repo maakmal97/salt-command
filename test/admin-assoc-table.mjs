@@ -12,8 +12,16 @@
  *   7  a book opened stays open when the part is drawn again and the others stay folded; a book shut again stays shut
  *   8  a book with a reward and a book with nobody have no toggle: their group row is plain words
  *   9  an associate who is away takes the second ink on every cell, and no opacity dims the row below 4.5:1
+ * 04 Dec 2026 (his decision, the partner price: Step 7, Salt Admin): THE TITLE PARTNER AND ITS WORDS. A partner stands after the Co-Founder and above the numbered
+ * associates with no rank, and a partner's price is his own schedule, never under cost; Salt Admin says so, and the Counter shows nothing of it (D11):
+ *  10  the snapshot carries `partner` on every associate row, true only where the desk's networkStats says so (tools/book.mjs, ASSOC_FIELDS)
+ *  11  a partner's row opens its sub-line with Partner, carries no rank, and stands after the Co-Founder and above the associates whatever order it is sent in
+ *  12  a partner's account card wears Partner first on its head and says they pay their own partner price, never under cost; another account wears nothing
+ *  13  the Desk's refusal under a partner's price reads in plain words with both figures, as the Floor's does; the Approve card asks on it as on the Floor
+ *  14  an associate order under the day's Median reads Under the Median, not counted, before it reads paid; a paid order over it still reads Counted, paid
  * Drawn by the maker harness (test/maker-act.mjs). */
-import { richOwnerPage, enter } from "./maker-act.mjs";
+import { richOwnerPage, enter, byAct, cardOf, changeSheet } from "./maker-act.mjs";
+import { ASSOC_FIELDS, associateSnapshot } from "../tools/book.mjs";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const J = JSON.stringify;
@@ -100,4 +108,103 @@ export async function run({ ok, pageWork }) {
     ok(/\.atable tr\.off > th, \.atable tr\.off > td \{ color: var\(--amb-ink-2\); \}/.test(css) && !/\.atable tr\.off \{[^}]*opacity/.test(css) && gone.classList.contains("off"),
       "an associate who is away takes the second ink on every cell, and no opacity dims the row: " + (css.match(/\.atable tr\.off[^}]*\}/g) || []).join(" "));
   } finally { p.w.close(); }
+
+  /* 10 */
+  {
+    const rowsIn = [{ id: "CX2-PRT", kind: "R1", partner: true, rNum: null, direct: 100, indirect: 40, r3: 0, share: 3, starN: 2, unit: null, referrals: [] },
+      { id: "CX5-ASC", kind: "R1", partner: false, rNum: 3, direct: 10, indirect: 4, r3: 0, share: 1, starN: 0, unit: null, referrals: [] }];
+    const w = { eval: (code) => code === "PROD_ORDER" ? ["salt"] : code === "tieredBooks()" ? ["salt"] : code === "PROD" ? "salt" : /^PRODUCTS/.test(code) ? "Salt"
+      : code.indexOf("networkStats") >= 0 ? new Function("networkStats", "return " + code)(() => rowsIn) : undefined };
+    const rows = associateSnapshot(w).products[0].rows;
+    ok(ASSOC_FIELDS.includes("partner") && rows.length === 2 && J(rows.map((r) => r.partner)) === J([true, false]) && rows.every((r) => Object.keys(r).every((k) => ASSOC_FIELDS.includes(k))) && rows[0].rank === null,
+      "the snapshot's associate rows carry partner, true only for the partner, no rank for him, and every field is on the whitelist: " + J(rows.map((r) => [r.id, r.partner, r.rank])));
+  }
+  /* 11 */
+  const named = await richOwnerPage({ pageWork, assocAnswer: (j) => ({ ...j, products: [{ product: "salt", rows: [
+    { id: "CX5-ASC", rank: 1, stars: 1, bought: 10, soldFor: 4, introduced: 0, share: 1 },
+    { id: "CX2-PRT", partner: true, rank: null, stars: 2, bought: 100, soldFor: 40, introduced: 0, share: 3 },
+    { id: "CX1-ZED", founder: true, rank: 1, stars: 3, bought: 2480, soldFor: 1150, introduced: 640, share: 12 },
+    { id: "CX6-PRT", partner: true, departed: true, rank: null, bought: 5, soldFor: 0, introduced: 0, share: 2 }] }] }) });
+  try {
+    const d = named.d;
+    await named.work.quiet();
+    enter(d, "customers", "associates"); await named.work.quiet();
+    const trs = [...d.querySelectorAll('#clist tbody[data-book="salt"] tr:not(.amb-table__group)')];
+    const line = (tr) => [t(tr.querySelector("th .acode")), t(tr.querySelector("th .amb-table__sub"))];
+    ok(J(trs.map(line)) === J([["CX1-ZED", "★★★ · Founder"], ["CX2-PRT", "Partner · ★★"], ["CX6-PRT", "Partner · Away"], ["CX5-ASC", "★"]]) && !trs.some((tr) => /#\d/.test(t(tr))),
+      "a partner stands after the Co-Founder and above the associates, sent in any order, Partner first in the sub-line before the stars or Away, and no rank anywhere: " + J(trs.map(line)));
+  } finally { named.w.close(); }
+  /* 12 */
+  const card = await richOwnerPage({ pageWork, inputsAnswer: (j) => ({ ...j, catalog: { ...j.catalog,
+    products: [{ product: "salt", drift: true, saleReady: true, driftMin: -100, driftMax: 100, driftUnit: "band" }],
+    driftCustomers: ["CX3-ZED", "CX4-ZED"], partners: ["CX3-ZED"], partnerWaiting: [], driftCards: [] } }) });
+  try {
+    const d = card.d, tap = async (e) => { if (e) e.click(); await card.work.quiet(); await card.work.quiet(); };
+    await card.work.quiet();
+    enter(d, "customers", "accounts"); await card.work.quiet();
+    const open = async (code) => { await tap([...d.querySelectorAll("#rlist [data-u]")].find((c) => t(c.querySelector(".acode")) === code).querySelector('[data-act="acct.open"]')); return d.querySelector("#aopen .oacct"); };
+    let a = await open("CX3-ZED");
+    const mark = a && a.querySelector(".ahead__line > :first-child"), words = a ? t(a.querySelector(".apct__partner")) + " | " + t(a.querySelector(".apart")) : "";
+    ok(!!mark && mark.classList.contains("ahead__partner") && t(mark) === "Partner" && a.querySelectorAll(".ahead__partner").length === 1
+      && /Pays their partner price/.test(t(a.querySelector(".apct__partner"))) && /Pays their partner price on every book, never under cost\./.test(t(a.querySelector(".apart"))) && !/Floor/.test(words),
+    "a partner's account wears Partner first on its head and says they pay their partner price, never under cost, with no Floor in it: " + words);
+    a = await open("CX4-ZED");
+    const make = a && byAct(a, "acct.partner", "CX4-ZED");
+    ok(!!a && !a.querySelector(".ahead__partner") && !!make && /Pays their partner price on every book, never under cost\./.test(t(a.querySelector(".apart"))) && !/Floor/.test(t(a.querySelector(".apart"))),
+      "another account wears no Partner mark, and what Make partner would do is said as their partner price: " + (a && t(a.querySelector(".apart"))));
+    await tap(make); await tap(make);
+    const said = a && a.querySelector(".apart .aanswer");
+    ok(!!said && t(said) === "Sent. They pay their partner price once you approve it.", "the answer to Make partner says they pay their partner price: " + (said && t(said)));
+  } finally { card.w.close(); }
+  /* 13 */
+  const base = { u: "abcd-efgh", product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [] };
+  const sheet = await richOwnerPage({ pageWork, review: (j) => { for (const o of j.orders) if (o.id === "ord-r1") Object.assign(o, { qty: 3, total: 300 }); return j; } });
+  try {
+    const d = sheet.d, part = async (name) => { byAct(d, "part.orders." + name).click(); await sheet.work.quiet(); };
+    byAct(d, "nav.orders").click(); await sheet.work.quiet();
+    await part("open"); const r = byAct(d, "order.open", "ord-r1"); if (r) r.click(); await sheet.work.quiet();
+    const say = () => (cardOf(d, "ord-r1").querySelector("[data-maker-say]") || { textContent: "" }).textContent;
+    sheet.refuse["/all/maker/orders/ord-r1/restate"] = "RM 100 is under their partner price of RM 285 at 3 unit, so it cannot be set";
+    await changeSheet(sheet, cardOf(d, "ord-r1"), { total: 100 });
+    const partnerWords = say();
+    sheet.refuse["/all/maker/orders/ord-r1/restate"] = "RM 100 is under the floor of RM 285 at 3 unit, so it cannot be set";
+    await changeSheet(sheet, cardOf(d, "ord-r1"), { total: 100 });
+    const floorWords = say();
+    ok(/RM 100 is below their partner price of RM 285 for 3 units[.] Enter RM 285 or more[.]/.test(partnerWords) && !/The Counter could not do that/.test(partnerWords)
+      && /RM 100 is below the Floor of RM 285 for 3 units[.] Enter RM 285 or more[.]/.test(floorWords),
+    "the refusal under a partner's price names both figures in plain words, and the Floor's still reads as the Floor: " + J([partnerWords, floorWords]));
+  } finally { sheet.w.close(); }
+  /* the Approve card's ask, as the Desk's flag words it (src/drafter.js, flag 3) */
+  const flagged = { id: "2026-12-04T13:10:00.000Z", status: "pending", collection: "sales", party: "CX3-ZED", product: "salt", qty: 12.5, total: 700,
+    entry: { at: "2026-12-04T13:10:00.000Z", type: "SELL", party: "CX3-ZED", makerRequest: "f".repeat(64) }, row: { qty: 12.5, total: 700 }, cost: { total: 600 }, margin: { rm: 100, pct: 14 },
+    flags: ["RM 700 for the goods is RM 50 under their partner price of RM 750: their schedule at this size, never under COGS (RM 600 for this order)."] };
+  const ap = await richOwnerPage({ pageWork, review: (j) => ({ ...j, drafts: [flagged], queue: [] }) });
+  try {
+    const d = ap.d;
+    await ap.work.quiet();
+    byAct(d, "nav.orders").click(); await ap.work.quiet(); byAct(d, "part.orders.approve").click(); await ap.work.quiet();
+    const c = d.querySelector('#makerDrafts [data-maker-card="draft:' + flagged.id + '"]');
+    const lines = c ? [...c.querySelectorAll(":scope > .amb-task__flags .apflag")].map((x) => x.textContent.trim()) : [];
+    ok(J(lines) === J(["RM 700 for the goods is RM 50 under their partner price of RM 750."]), "the Approve card asks on a price under a partner's price, as it does under the Floor: " + J(lines));
+  } finally { ap.w.close(); }
+  /* 14 */
+  const mk = (id, key) => ({ ...base, id, status: "acknowledged", qty: 1, total: 100, mode: "collect", at: "2026-12-10T02:00:00.000Z", ledgerKey: key });
+  const reading = (order) => ({ ok: true, reading: { associate: true, departed: false, times: 10, rate: 58, step: 580, progress: 300, next: 0.52, given: 20, net: 38, unit: null, order } });
+  const routes = {
+    ["/all/maker/reward/" + encodeURIComponent("PX1-ZED|2026-12-10|100")]: reading({ rid: "s1", margin: 0, paid: true, step: 580, reaches: false, short: 0, under: true }),
+    ["/all/maker/reward/" + encodeURIComponent("PX2-ZED|2026-12-10|100")]: reading({ rid: "s2", margin: 0, paid: false, step: 580, reaches: false, short: 280, under: true }),
+    ["/all/maker/reward/" + encodeURIComponent("PX3-ZED|2026-12-10|100")]: reading({ rid: "s3", margin: 70, paid: true, step: 580, reaches: false, short: 0 })
+  };
+  const rw = await richOwnerPage({ pageWork, review: (j) => ({ ...j, orders: (j.orders || []).concat([mk("ord-u1", "PX1-ZED|2026-12-10|100"), mk("ord-u2", "PX2-ZED|2026-12-10|100"), mk("ord-u3", "PX3-ZED|2026-12-10|100")]) }),
+    extra: (route) => routes[route] });
+  try {
+    const d = rw.d, click = async (e) => { if (e) e.click(); await rw.work.quiet(); };
+    await rw.work.quiet();
+    const chipOf = (id) => { const c = rw.card(id), r = c && c.querySelector("[data-reward]"); return r && !r.hidden ? t(r.querySelector(":scope > .amb-chip")) : null; };
+    await click(byAct(d, "nav.orders")); await click(byAct(d, "part.orders.open"));
+    const got = [];
+    for (const id of ["ord-u1", "ord-u2", "ord-u3"]) { await click(byAct(d, "order.open", id)); got.push(chipOf(id)); }
+    ok(J(got) === J(["Under the Median, not counted", "Under the Median, not counted", "Counted, paid"]),
+      "an order under the day's Median reads Under the Median, not counted whether paid or not, before the paid state, and a paid order over it still reads Counted, paid: " + J(got));
+  } finally { rw.w.close(); }
 }

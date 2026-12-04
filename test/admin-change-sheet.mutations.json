@@ -110,7 +110,7 @@
  {
   "name": "a below-Floor refusal does not fall back to the generic sentence",
   "file": "stmt/owner.js",
-  "find": "if(floor) return 'RM '+floor[1]+' is below the Floor of RM '+floor[2]+' for '+floor[3]+' unit'+(Number(floor[3])===1?'':'s')+'. Enter RM '+floor[2]+' or more.';",
+  "find": "if(floor) return 'RM '+floor[1]+' is below '+(floor[2]==='the floor'?'the Floor':'their partner price')+' of RM '+floor[3]+' for '+floor[4]+' unit'+(Number(floor[4])===1?'':'s')+'. Enter RM '+floor[3]+' or more.';",
   "replace": "if(floor) return REFUSAL_GENERAL;"
  },
  {

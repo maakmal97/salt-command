@@ -620,6 +620,9 @@ export const OWNER_JS = `
   function drawMore(box, a, cat){
     box.textContent='';
     var code=a.code, partner=(cat.partners||[]).indexOf(code)>=0, waiting=(cat.partnerWaiting||[]).indexOf(code)>=0;
+    /* 04 Dec 2026 (his decision): the title Partner is the first mark on the head of the account, ahead of its state, once the catalog says who is one */
+    var hl=partner&&box.closest?(box.closest('.oacct')||document).querySelector('.ahead__line'):null;
+    if(hl&&!hl.querySelector('.ahead__partner')) hl.insertBefore(el('span','amb-chip ahead__partner','Partner'),hl.firstChild);
     var books=(cat.products||[]).filter(function(x){ return x.drift; }).map(function(x){ return x.product; });
     if(books.length&&(cat.driftCustomers||[]).indexOf(code)>=0) box.appendChild(pctSection(a, cat, books, partner));
     var cust=el('section','asec acust'), rwd=el('section','asec arwd'); cust.setAttribute('aria-label','This customer'); rwd.setAttribute('aria-label','Associate reward');
@@ -671,7 +674,7 @@ export const OWNER_JS = `
   function pctSection(a, cat, books, partner){
     var s=el('section','asec apct'); s.setAttribute('aria-label','Their %');
     s.appendChild(el('h2','amb-section','Their %'));
-    if(partner){ var pl=aGroup(null,'apct__partner'); pl.add(aLine('Pays the Floor')); pl.foot('A partner has no % to set.'); s.appendChild(pl); return s; }
+    if(partner){ var pl=aGroup(null,'apct__partner'); pl.add(aLine('Pays their partner price')); pl.foot('A partner has no % to set.'); s.appendChild(pl); return s; }
     var code=a.code, st=pctOn[code]||(pctOn[code]={book:books[0], pct:{}});
     if(books.indexOf(st.book)<0) st.book=books[0];
     var tabs=el('div','amb-segment apct__books'+(books.length>4?' amb-segment--wrap':'')); tabs.setAttribute('role','group'); tabs.setAttribute('aria-label','Book');
@@ -815,15 +818,15 @@ export const OWNER_JS = `
     s.appendChild(el('h2','amb-section','Partner'));
     var list=aGroup(null,'apart__list'); s.appendChild(list);
     var st=aLine('Status', partner?'Partner':waiting?'Waiting under Approve':'Not a partner'); list.add(st);
-    if(partner||waiting){ list.foot('Pays the Floor on every book.'); return s; }
-    var answer=list.foot('Pays the Floor on every book.'); answer.setAttribute('role','status'); answer.classList.add('aanswer');
+    if(partner||waiting){ list.foot('Pays their partner price on every book, never under cost.'); return s; }
+    var answer=list.foot('Pays their partner price on every book, never under cost.'); answer.setAttribute('role','status'); answer.classList.add('aanswer');
     var armed=null, at=null, sig='', b=aActBtn(list,['Make partner','acct.partner',a.code],async function(send){
       if(!armed){ b.textContent='Tap again to confirm'; armed=setTimeout(function(){ armed=null; b.textContent='Make partner'; }, 4000); return; }
       clearTimeout(armed); armed=null; b.textContent='Make partner';
       var body={code:a.code}, check=JSON.stringify(body);
       if(check!==sig){ sig=check; at=new Date().toISOString(); }
       body.at=at;
-      try{ await send('/all/maker/inputs/partner',body); answer.textContent='Sent. They pay the Floor once you approve it.'; loadMaker(); }
+      try{ await send('/all/maker/inputs/partner',body); answer.textContent='Sent. They pay their partner price once you approve it.'; loadMaker(); }
       catch(error){ refusal(answer,error); }
     },function(){ at=null; sig=''; });
     b.classList.add('apart__go');
@@ -1468,8 +1471,9 @@ export const OWNER_JS = `
     if(s.indexOf('a sale of theirs on the book')===0&&s.indexOf(' is on that day at that figure, and the book keeps one row of it a day: ')>0) return 'Another sale of theirs that day is already at that figure, and the book keeps one row a day at one figure. Choose another figure.';
     left=/^This row can still take RM ([0-9][0-9,]*[.][0-9]+)/.exec(s);
     if(left) return 'This row can only take RM '+left[1]+' more.';
-    floor=/^RM ([0-9][0-9,]*[.]?[0-9]*) is under the floor of RM ([0-9][0-9,]*[.]?[0-9]*) at ([0-9][0-9.]*) unit, so it cannot be set$/.exec(s);
-    if(floor) return 'RM '+floor[1]+' is below the Floor of RM '+floor[2]+' for '+floor[3]+' unit'+(Number(floor[3])===1?'':'s')+'. Enter RM '+floor[2]+' or more.';
+    floor=/^RM ([0-9][0-9,]*[.]?[0-9]*) is under (the floor|their partner price) of RM ([0-9][0-9,]*[.]?[0-9]*) at ([0-9][0-9.]*) unit, so it cannot be set$/.exec(s);
+    /* 04 Dec 2026: a partner's own figure is held to his partner price, and the server says so (engine/stages.mjs floorRefusal) */
+    if(floor) return 'RM '+floor[1]+' is below '+(floor[2]==='the floor'?'the Floor':'their partner price')+' of RM '+floor[3]+' for '+floor[4]+' unit'+(Number(floor[4])===1?'':'s')+'. Enter RM '+floor[3]+' or more.';
     return REFUSAL_GENERAL;
   }
   /* an Error for a refused move: the plain sentence is its message, the server's words .raw, and the status and the whole answer are kept for the code that reads them */
@@ -5491,7 +5495,8 @@ export const OWNER_JS = `
     if(r.unit){ box.appendChild(el('p','amb-field__hint orwdnote',r.unit.delivered?'1 reward unit on this delivery, '+rm(r.unit.net)+' net.'
       :'1 reward unit raised: it goes with '+(+order.moved>=(+order.qty||0)-0.0004?'their next salt delivery':'this delivery')+', '+rm(r.unit.net)+' net.')); return; }
     var o=r.order||{margin:0,reaches:false,short:Math.max(0,r.step-r.progress)}, add=o.paid?0:(+o.margin||0);
-    box.appendChild(o.reaches?chip('brass','Reaches a reward'):o.paid?chip('mist','Counted, paid'):chip('mist',rm(o.short)+' short'));
+    /* 04 Dec 2026: a partner's order under the day's Median counts toward nothing, paid or not, so the chip says so before the paid state is read */
+    box.appendChild(o.under?chip('mist','Under the Median, not counted'):o.reaches?chip('brass','Reaches a reward'):o.paid?chip('mist','Counted, paid'):chip('mist',rm(o.short)+' short'));
     box.appendChild(meterRow('Next reward', (order.ledgerKey?String(order.ledgerKey).split('|')[0]+' ':'')+rm(r.progress)+(add?' + '+rm(add):'')+' of '+r.times+' units’ cost', Math.round((r.progress+add)/r.step*100)));
     box.appendChild(el('p','amb-field__hint orwdnote','Margin past '+r.times+' units at landed cost ('+rm(r.step)+' at '+rm(r.rate)+' today). Once paid, 1 unit joins this order at cost, one delivery: '
       +rm(r.rate)+', less '+rm(r.given)+' given under their Median Price since the last reward, '+rm(r.net)+' net. Salt only.'));
@@ -6710,7 +6715,7 @@ export const OWNER_JS = `
   }
   /* THE LINES THAT ASK A DECISION, two at most and in his words: what the customer will owe against the ceiling when the card raises it, then the drafter's flags that
      ask one (under the floor, a refund opens, stock below zero, a twin). Every flag stands in Details whatever is drawn here. */
-  var AP_ASK=[[/under the floor|loses money/i,'floor'],[/refund|overpaid|more than the order is owed|more than it is worth/i,'refund'],
+  var AP_ASK=[[/under the floor|under their partner price|loses money/i,'floor'],[/refund|overpaid|more than the order is owed|more than it is worth/i,'refund'],
     [/inventory the book puts at|owed out|unmeetable|a count of this book/i,'stock'],[/on the book by party, date, size and total/i,'twin'],
     [/^The Median at .* goes from/i,'median'],[/^Outside the band/i,'band']];
   function sentenceCase(s){
@@ -8859,8 +8864,11 @@ export const OWNER_JS = `
       } else gh.textContent=words;
       g.appendChild(gh); body.appendChild(g);
       if(!p.rows.length){ var nr=el('tr','amb-table__none'), nd=el('td',null,'Nobody on this book yet.'); nd.colSpan=ASSOC_HEADS.length; nr.appendChild(nd); body.appendChild(nr); }
-      p.rows.forEach(function(r){
+      /* 04 Dec 2026 (his decision): the title Partner stands after Co-Founder and above the numbered associates, with no rank; the Desk sends the rows so, and the order is kept here too, each kind in the order sent */
+      var kind=function(r){ return r.founder?0:r.partner?1:2; };
+      p.rows.map(function(r, i){ return [r, i]; }).sort(function(x, y){ return kind(x[0])-kind(y[0])||x[1]-y[1]; }).map(function(x){ return x[0]; }).forEach(function(r){
         var tr=el('tr',r.departed?'off':null), th=el('th'), marks=[];
+        if(r.partner) marks.push('Partner');
         if(r.stars) marks.push(new Array(r.stars+1).join('★')); if(r.founder) marks.push('Founder'); if(r.departed) marks.push('Away');
         th.setAttribute('scope','row'); th.appendChild(assocCode(r.id,'assoc.open-row'));
         if(marks.length) th.appendChild(el('span','amb-table__sub',marks.join(' · ')));
