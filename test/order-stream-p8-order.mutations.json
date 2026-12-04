@@ -6,7 +6,7 @@
  {"name":"A5 the tile's size is not focused","file":"stmt/page.js","find":"stepTo(product,+q,false);\n    try{ S.val.focus({preventScroll:true}); }catch(e){}","replace":"stepTo(product,+q,false);"},
  {"name":"A6 the way is not said on landing","file":"stmt/page.js","find":"placeShow('prices',true); wayDraw();","replace":"placeShow('prices',true);"},
  {"name":"B1 the sheet keeps its sizes","file":"stmt/page.js","find":"    if(!draft.amend) sheetLines(B);\n    else S.forEach","replace":"    if(false) sheetLines(B);\n    else S.forEach"},
- {"name":"B2 the sheet is filled with a size","file":"stmt/page.js","find":"      if(!picked()&&amend){ var S0=sold(), P0=","replace":"      if(!picked()){ var S0=sold(), P0="},
+ {"name":"B2 the sheet is filled with a size","file":"stmt/page.js","find":"      if(!picked()&&amend){ var S0=soldFor(ffNow()), P0=","replace":"      if(!picked()){ var S0=soldFor(ffNow()), P0="},
  {"name":"B3 the way's Change keeps an old size","file":"stmt/page.js","find":"function(){ pickBasket(); sheetOpen(null,null,row);","replace":"function(){ sheetOpen(null,null,row);"},
  {"name":"B4 no Done on the way alone","file":"stmt/page.js","find":"    if(!draft.amend&&!draft.pool&&!quotes().length){ var dn=","replace":"    if(false){ var dn="},
  {"name":"B5 the units line is not said","file":"stmt/page.js","find":"    B.appendChild(el('p','amb-field__hint',tw('sh.unitsOn')));\n","replace":""},

@@ -3088,6 +3088,16 @@ const CLIENT_JS = `
   /* 24 Sep 2026: what can be ordered is a product with a priced size. The list sends none without one now, and an
      older sealed list still can: its first size was read unguarded, and the throw blanked the whole tab. */
   function sold(){ return ((prices&&prices.products)||[]).filter(function(x){ return x.sizes&&x.sizes.length; }); }
+  /* 05 Dec 2026 (his decision): A PARTNER'S ORDER FOR A FRIEND IS AT THE MIDDLE PRICE. The sealed list of a partner carries, beside a
+     product's own sizes and grid, the figures for a friend (friend: {sizes, grid}); nobody else's list has the key. A sheet whose order
+     is for a friend reads those, as a view of the entry, and still reads figures off the list: nothing is calculated here, and the
+     Prices page, the steppers and the bar stay his own. Chosen "me", or not yet chosen, or a list with no friend block: his own. */
+  function forWho(P,ff){
+    var F=ff&&P&&P.friend;
+    return F&&F.sizes&&F.sizes.length?Object.assign({},P,{sizes:F.sizes, grid:F.grid||null}):P;
+  }
+  function ffNow(){ return !!(assoc&&draft.forFriend); }
+  function soldFor(ff){ return sold().map(function(P){ return forWho(P,ff); }); }
   /* 05 Oct 2026: ANY AMOUNT AT ITS AUTOMATIC PRICE. A product's grid (from min in steps to max, a price a point, sealed with
      the list) prices any amount on it; a board size off the grid reads its own row. The page calculates nothing: every
      figure is read off the list, and past the grid's max there is no price, only Negotiate. */
@@ -3143,8 +3153,9 @@ const CLIENT_JS = `
      is product to size, and these are its lines in the list's order, each priced off the list */
   function quotes(){
     var out=[];
-    ((prices&&prices.products)||[]).forEach(function(p){
-      var q=draft.pick&&Object.prototype.hasOwnProperty.call(draft.pick,p.product)?draft.pick[p.product]:null;
+    var ffq=ffNow();
+    ((prices&&prices.products)||[]).forEach(function(p0){
+      var p=forWho(p0,ffq), q=draft.pick&&Object.prototype.hasOwnProperty.call(draft.pick,p.product)?draft.pick[p.product]:null;
       if(q==null||!p.sizes) return;
       var t=priceAt(p,q);
       if(t!=null) out.push({p:p, q:+q, total:t, unit:+(t/q).toFixed(2)});
@@ -3217,10 +3228,10 @@ const CLIENT_JS = `
     if(draft.mode!=='collect'&&draft.mode!=='deliver') return null;
     return {mode:draft.mode, place:draft.place!=null?String(draft.place):''};
   }
-  function oSoldHas(p,q){ var P=sold().filter(function(x){ return x.product===p; })[0];
+  function oSoldHas(p,q,ff){ var P=soldFor(!!ff).filter(function(x){ return x.product===p; })[0];
     return !!P&&(q==null||priceAt(P,q)!=null); }
   /* a size the sheet may hold: priced, or past the grid's max for a price to be asked */
-  function oCanPick(p,q){ var P=sold().filter(function(x){ return x.product===p; })[0]; return oSoldHas(p,q)||!!P&&overMax(P,q); }
+  function oCanPick(p,q){ var ff=ffNow(), P=soldFor(ff).filter(function(x){ return x.product===p; })[0]; return oSoldHas(p,q,ff)||!!P&&overMax(P,q); }
   /* a sheet of the system: a native dialog carrying the Counter's mood, named by its title; shown modal, or open where the browser has no modal. A tap on the
      scrim (the dialog's own box, outside what it holds) and Escape are the page's own dismissal, never the script's close, so a sheet that must wait can */
   /* 16 Nov 2026 (place D): the account's own Sheets are native dialogs the page's HTML carries (ambSheet), put up and away here: hidden stays the
@@ -3272,14 +3283,14 @@ const CLIENT_JS = `
     draft.startPlace=sp;   /* except the saved spot a To your last place or an Order again names */
     draft.ownSlot=amend&&amend.slot&&amend.slotSpan?{slot:amend.slot, span:amend.slotSpan}:null;
     var U=oUsual();
-    if(product&&oSoldHas(product,q)){ draft.pick={}; draft.pick[product]=String(q); }
+    if(product&&oSoldHas(product,q,ffNow())){ draft.pick={}; draft.pick[product]=String(q); }
     else {
       /* V4b: what was picked last time stays while the list still sells it; a sheet with nothing on it opens, as before,
          on the product they order most at their usual size, else its first size, else the list's first */
       var K=draft.pick||{}; draft.pick={};
       Object.keys(K).forEach(function(k){ if(oCanPick(k,K[k])) draft.pick[k]=K[k]; });
-      if(!picked()&&amend){ var S0=sold(), P0=(U&&S0.filter(function(x){ return x.product===U.product; })[0])||S0[0];
-        draft.pick[P0.product]=String(U&&U.product===P0.product&&oSoldHas(U.product,U.q)?U.q:P0.sizes[0].q); }
+      if(!picked()&&amend){ var S0=soldFor(ffNow()), P0=(U&&S0.filter(function(x){ return x.product===U.product; })[0])||S0[0];
+        draft.pick[P0.product]=String(U&&U.product===P0.product&&oSoldHas(U.product,U.q,ffNow())?U.q:P0.sizes[0].q); }
     }
     /* the way and the place are the last order's, and the hint says so while the place is still that one */
     /* 11 Nov 2026 (his answer "Always ask"): the way and the place are what was chosen on this page for this order (a sheet, Home's
@@ -3756,7 +3767,7 @@ const CLIENT_JS = `
   }
   function drawForm(){
     sheetHead(tw(draft.pool?'hp.h':draft.amend?'ord.amend':'sh.new'));
-    var S=sold(), B=osh.body, ff=!!(assoc&&draft.forFriend);
+    var ff=ffNow(), S=soldFor(ff), B=osh.body;
     if(draft.amend){ var original=oFind(draft.amend); S=S.filter(function(p){ return original&&p.product===original.product; }); }
     /* a list that came back with nothing priced (a 409, then Change) leaves nothing to pick: the Order tab's own line */
     if(!S.length){ B.appendChild(el('p','lead',noOrderLine())); return; }
@@ -3982,6 +3993,7 @@ const CLIENT_JS = `
     var moved=false, gone=false;
     c.lines.filter(function(l){ return !l.placed; }).forEach(function(l){
       var P=(fresh.products||[]).filter(function(x){ return x.product===l.product&&x.sizes&&x.sizes.length; })[0];
+      P=forWho(P,!!(assoc&&c.forFriend));   /* 05 Dec 2026: a friend's line is read again at the friend's figure */
       var zt=P?priceAt(P,l.q):null;
       if(l.over&&P&&overMax(P,l.q)){ l.gone=false; l.was=null; return; }
       if(zt==null){ l.gone=true; l.was=null; gone=true; return; }
@@ -4644,13 +4656,13 @@ const CLIENT_JS = `
      over in full whose size is still on their list, never a withdrawn, declined or group order, and nothing where nothing is ordered
      from here (his read-only view, the overdue gate) */
   function oAgainOk(o){
-    return !!o&&!ro()&&!hold&&!hidePrices&&movedAll(o)&&o.status!=='cancelled'&&o.status!=='declined'&&!o.pool&&oSoldHas(o.product,o.qty);
+    return !!o&&!ro()&&!hold&&!hidePrices&&movedAll(o)&&o.status!=='cancelled'&&o.status!=='declined'&&!o.pool&&oSoldHas(o.product,o.qty,!!(assoc&&o.forFriend));
   }
   function oAgainOf(o){ return {product:o.product, q:o.qty, mode:o.mode==='deliver'?'deliver':'collect', place:o.mode==='deliver'?String(o.place||''):'', forFriend:!!o.forFriend, id:o.id}; }
   /* on the order's screen: one small pill, and today's figure off the list, never what it came to then */
   function oAgain(o){
     var w=el('div','oagain'); if(!oAgainOk(o)) return w;
-    var P=sold().filter(function(x){ return x.product===o.product; })[0], a=oAgainOf(o);
+    var P=soldFor(!!(assoc&&o.forFriend)).filter(function(x){ return x.product===o.product; })[0], a=oAgainOf(o);
     var b=el('button','amb-pill amb-pill--sm',tw('oa.again')); b.type='button'; b.setAttribute('data-again',o.id);
     b.addEventListener('click',function(){ againOpen(a,b); });
     w.appendChild(b);
@@ -5091,7 +5103,7 @@ const CLIENT_JS = `
       if(o.status==='placed'&&!hold&&!(o.price&&o.price.state==='taken')){
         var amend=el('button','amb-action',tw('ord.amend')); amend.type='button';
         amend.addEventListener('click',function(){
-          if(!oSoldHas(o.product,o.qty)){ tapSaid(o,'amend',tw('ord.amendMissing')); oDraw(); return; }
+          if(!oSoldHas(o.product,o.qty,!!(assoc&&o.forFriend))){ tapSaid(o,'amend',tw('ord.amendMissing')); oDraw(); return; }
           sheetOpen(o.product,o.qty,amend,o);
         });
         var la=el('li'); la.appendChild(amend); ul.appendChild(la);
@@ -6462,7 +6474,7 @@ const CLIENT_JS = `
     /* S7 7.4: a row opens the check, so nothing here is a radio; nothing of the book in an attribute: the tap reads the row from its own
        closure (S7R-2 of the stage 7 review). The size under the mark is said in its unit and the price a figure (C19, 29 Sep 2026) */
     box.appendChild(hList(list.slice(0,4).map(function(a){
-      var P=sold().filter(function(x){ return x.product===a.product; })[0], z={price:priceAt(P,a.q)};
+      var P=soldFor(!!(assoc&&a.forFriend)).filter(function(x){ return x.product===a.product; })[0], z={price:priceAt(P,a.q)};
       var b=hRow({attrs:{'data-hagain':'1'}, thumb:markThumb(a.product), title:unitsOf(a.q,P.unit),
         sub:a.start?rm(z.price):tw('ha.'+(a.mode==='deliver'?'deliv':'coll')+(a.forFriend?'F':''),{rm:rm(z.price), p:a.place})});
       b.querySelector('.amb-row__sub').classList.add('mono');   /* 16 Nov 2026 (the red fix): the price is a figure, and figures are mono (C19) */

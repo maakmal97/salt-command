@@ -1,0 +1,50 @@
+[
+ {
+  "name": "the friend view is never taken: every sheet reads his own figures",
+  "file": "stmt/page.js",
+  "find": "    return F&&F.sizes&&F.sizes.length?Object.assign({},P,{sizes:F.sizes, grid:F.grid||null}):P;",
+  "replace": "    return P;"
+ },
+ {
+  "name": "the sheet's quotes ignore who it is for, so Place sends his own total",
+  "file": "stmt/page.js",
+  "find": "      var p=forWho(p0,ffq), q=draft.pick",
+  "replace": "      var p=forWho(p0,false), q=draft.pick"
+ },
+ {
+  "name": "who it is for reads true before it is chosen and for me",
+  "file": "stmt/page.js",
+  "find": "  function ffNow(){ return !!(assoc&&draft.forFriend); }",
+  "replace": "  function ffNow(){ return !!assoc; }"
+ },
+ {
+  "name": "a friend with no friend block is cut below his own figure",
+  "file": "stmt/page.js",
+  "find": "    return F&&F.sizes&&F.sizes.length?Object.assign({},P,{sizes:F.sizes, grid:F.grid||null}):P;",
+  "replace": "    return F&&F.sizes&&F.sizes.length?Object.assign({},P,{sizes:F.sizes, grid:F.grid||null}):ff&&P?Object.assign({},P,{sizes:P.sizes.map(function(z){ return {q:z.q, price:+(z.price*0.9).toFixed(2)}; }), grid:null}):P;"
+ },
+ {
+  "name": "a re-quote after a 409 reads his own figure for a friend's line",
+  "file": "stmt/page.js",
+  "find": "      P=forWho(P,!!(assoc&&c.forFriend));",
+  "replace": "      P=forWho(P,false);"
+ },
+ {
+  "name": "the sheet names the decision in words",
+  "file": "stmt/page.js",
+  "find": "    B.appendChild(el('p','amb-field__hint',tw('sh.unitsOn')));\n  }\n  /* the sheet opened from the basket",
+  "replace": "    B.appendChild(el('p','amb-field__hint',ff0()?'At the Median Price':tw('sh.unitsOn')));\n  }\n  function ff0(){ return ffNow(); }\n  /* the sheet opened from the basket"
+ },
+ {
+  "name": "Home's Order again tile quotes his own figure on a friend's order",
+  "file": "stmt/page.js",
+  "find": "      var P=soldFor(!!(assoc&&a.forFriend)).filter(function(x){ return x.product===a.product; })[0], z={price:priceAt(P,a.q)};",
+  "replace": "      var P=soldFor(false).filter(function(x){ return x.product===a.product; })[0], z={price:priceAt(P,a.q)};"
+ },
+ {
+  "name": "an order's screen quotes Order again at his own figure on a friend's order",
+  "file": "stmt/page.js",
+  "find": "    var P=soldFor(!!(assoc&&o.forFriend)).filter(function(x){ return x.product===o.product; })[0], a=oAgainOf(o);",
+  "replace": "    var P=soldFor(false).filter(function(x){ return x.product===o.product; })[0], a=oAgainOf(o);"
+ }
+]
