@@ -250,6 +250,10 @@ th.l,td.l{position:sticky;left:0;}
 .ncol:last-child::before{right:50%;}
 .ncol:only-child::before{display:none;}
 .nstem{border-left:1px solid var(--line);width:0;}
+/* 04 Dec 2026 (the partner's title): under about 600px the tree breaks its row after each standing, the co-founder, then the partners, then the
+   associates in even pairs; wider, the row runs on as before */
+.nbreak{display:none;flex-basis:100%;height:0;}
+@media (max-width:600px){.nbreak{display:block;}}
 /* ===== Ledger card-per-order (v69). Two type sizes only: body 13px, label 11px. ===== */
 /* v465: A TABLE, NOT A STACK OF CARDS. Thirteen tracks shared by the heading, every order line and
    every step line, so the eye reads down a column the way it does in a sheet.
@@ -17916,7 +17920,7 @@ function phonePayloadBuild(){
         }).filter(Boolean).sort((a,b)=>((b.due==null?-1e9:b.due)-(a.due==null?-1e9:a.due)));
       }catch(e){}
       try{
-        out.network=networkStats().map(r=>({id:r.id,kind:r.kind,rank:r.rNum||null,stars:r.starN,
+        out.network=networkStats().map(r=>({id:r.id,kind:r.kind,partner:!!r.partner,rank:r.rNum||null,stars:r.starN,
           made:+(+r.total).toFixed(2),bought:+(+r.direct).toFixed(2),soldFor:+(+r.indirect).toFixed(2),brought:+(+r.r3).toFixed(2),
           referred:(r.referrals||[]).length,earned:+(+r.earned).toFixed(2),applied:rebateApplied(r.id),departed:isDeparted(r.id)}));
       /* v616: toNext and band left this list. An associate's distance to the next unit is MARGIN since v616,
@@ -21411,7 +21415,8 @@ function canRedeem(id){return !isDeparted(id);}
 /* PRINCIPAL. The founding partner is not a bigger associate, he is a different tier: he
    opened the network the rest of it hangs off. He carries his own title, held by him
    alone, and no R-number, because a rank number invites comparison with a bench he does
-   not sit on. Everyone else remains an Associate, ranked #1, #2 by contribution. */
+   not sit on. Since 04 Dec 2026 (his decision) a partner carries the title Partner and no rank either, set between him and the bench; everyone else
+   remains an Associate, ranked #1, #2 by contribution. */
 const PRINCIPAL_TITLE='Co-Founder';
 function isPrincipal(r){return (r&&r.kind==='R0');}
 function partnerBadge(r){
@@ -21537,12 +21542,12 @@ function resellerCard(r){
 function tabNetwork(){
   const ns=networkStats();
   if(!ns.length)return `<h1>Associates</h1><div class="insight salt-insight">No associates yet; one appears when a customer refers a buyer or sells on your behalf.</div>`;
-  // tree: You -> all associates (R0 marked distinctly by colour, same 'Associate' term)
+  // tree: You -> the co-founder, the partners and the associates (R0 marked distinctly by colour)
   /* the node's second line is a RANK by contribution (#1, #2 ...), not a revenue
      stream. It used to read R1/R2, which collided head-on with the R1/R2/R3 stream
      labels in the cards below; "#n" keeps the ordering without the false meaning.
      The founder stays R0, which is a role, not a rank. */
-  /* ONE tier of reporting, two of standing. Everyone hangs directly off you -- the
+  /* ONE tier of reporting, three of standing (the co-founder, the partners since 04 Dec 2026, the associates). Everyone hangs directly off you: the
      Co-Founder is not above the associates in the chain of business, and drawing him as
      their parent would wrongly imply their trade runs through him. He is set APART
      instead: first on the left, and raised on a shorter stem so his standing reads at a
@@ -21555,10 +21560,11 @@ function tabNetwork(){
   const stem=(inner,h)=>`<div class="ncol"><div class="nstem" style="height:${h}px"></div>${inner}</div>`;
   /* 04 Dec 2026, his decision: the partners stand between the co-founder and the associates, labelled PARTNER with no rank, on a stem between theirs */
   const prin=ns.filter(isPrincipal), pals=ns.filter(x=>!isPrincipal(x)&&x.partner), bench=ns.filter(x=>!isPrincipal(x)&&!x.partner);
-  const cols=prin.map(x=>stem(node(x,'var(--gold)',(isDeparted(x.id)?PRINCIPAL_TITLE.toUpperCase()+' &middot; DEPARTED':PRINCIPAL_TITLE.toUpperCase())),12))
-    .concat(pals.map(x=>stem(node(x,'var(--vio)','PARTNER'),30)))
-    .concat(bench.map(x=>stem(node(x,'var(--vio)','ASSOCIATE &middot; #'+(x.rNum||1)),48))) // set lower on a longer stem
-    .join('');
+  /* each standing its own run of columns, a break between them that only a narrow screen shows (.nbreak) */
+  const cols=[prin.map(x=>stem(node(x,'var(--gold)',(isDeparted(x.id)?PRINCIPAL_TITLE.toUpperCase()+' &middot; DEPARTED':PRINCIPAL_TITLE.toUpperCase())),12)).join(''),
+    pals.map(x=>stem(node(x,'var(--vio)','PARTNER'),30)).join(''),
+    bench.map(x=>stem(node(x,'var(--vio)','ASSOCIATE &middot; #'+(x.rNum||1)),48)).join('')] // set lower on a longer stem
+    .filter(Boolean).join('<div class="nbreak" aria-hidden="true"></div>');
   const vac=PEOPLE.roles.filter(r=>!r.holder);
   const dep=prin.filter(x=>isDeparted(x.id)).concat(pals.filter(x=>isDeparted(x.id)),bench.filter(x=>isDeparted(x.id)));
   /* 11 Nov 2026, his answer "one line": a departure and a vacancy were a card each above the figures. They are settled facts,

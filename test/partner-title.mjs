@@ -33,4 +33,27 @@ export async function run({ ok }) {
   const want = "1 co-founder, 2 partners, " + rest.length + " associate" + (rest.length === 1 ? "" : "s");
   ok(!!kpi && kpi[1] === "Network" && +kpi[2] === ns.length && kpi[3] === want,
     "the first KPI reads Network, " + ns.length + ", with \"" + want + "\": " + J(kpi && kpi.slice(1)));
+
+  /* Fable's review: under about 600px the tree breaks its row after each standing (a .nbreak only a narrow screen shows), so the co-founder stands
+     alone, the partners together and the associates in even pairs; the stylesheet shows it at 600px and under only */
+  const seq = [...html.matchAll(/(CO-FOUNDER(?: &middot; DEPARTED)?|PARTNER|ASSOCIATE &middot; #\d+)<\/div>|class="nbreak"/g)]
+    .map((m) => (m[0] === 'class="nbreak"' ? "BREAK" : m[1].replace(/ &middot; .*$/, "").replace(/^ASSOCIATE.*/, "ASSOCIATE")));
+  const css = String(w.eval("Array.from(document.querySelectorAll('style')).map(function(s){return s.textContent;}).join('\\n')"));
+  ok(J(seq.slice(0, 5)) === J(["CO-FOUNDER", "BREAK", "PARTNER", "PARTNER", "BREAK"]) && seq.slice(5).every((x) => x === "ASSOCIATE") && seq.length === ns.length + 2
+    && /\.nbreak\{display:none;flex-basis:100%;height:0;\}/.test(css) && /@media \(max-width:600px\)\{\.nbreak\{display:block;\}\}/.test(css),
+    "the tree breaks its row after the co-founder and after the partners, a break only a screen of 600px or under shows: " + J(seq));
+  /* Fable's review: the co-founder is never drawn a partner, even where he is one (networkStats' !isR0), and the tree and the KPI's note stand */
+  w.eval("partners.push(" + J(r0[0].id) + ");recompute();");
+  const r0p = rd("networkStats().filter(function(r){return r.kind==='R0';}).map(function(r){return r.partner;})");
+  const html2 = String(w.eval("tabNetwork()")), kpi2 = /salt-kpi__note">([^<]*)<\/div>/.exec(html2);
+  ok(J(r0p) === J([false]) && (html2.match(/PARTNER<\/div>/g) || []).length === 2 && !!kpi2 && kpi2[1] === want,
+    "the co-founder made a partner too is no partner on the page: networkStats marks him none, the tree draws the same two PARTNER nodes and the note reads the same: " + J({ r0p, note: kpi2 && kpi2[1] }));
+  /* Fable's review: a partner who has left is named under the tree with the rest who have */
+  w.eval("PEOPLE.departed.push({id:'CP8-ZED',since:'01 Nov 2026'});recompute();");
+  const stand = String(w.eval("(function(){var d=document.createElement('div');d.innerHTML=tabNetwork();var s=d.querySelector('#nwStand');return s?s.textContent:'';})()"));
+  ok(/\bCP8-ZED left 01 Nov 2026\b/.test(stand), "a partner who has left is named under the tree: " + J(stand));
+  /* Fable's review: the phone's network rows carry the partner mark */
+  const net = rd("phonePayload().people.network.map(function(r){return [r.id,r.partner];})");
+  ok(net.length === ns.length && net.filter((r) => r[1] === true).map((r) => r[0]).sort().join() === pals.map((r) => r.id).sort().join() && net.every((r) => typeof r[1] === "boolean"),
+    "the phone's network rows carry partner, true for the two partners and false for the rest: " + J(net.filter((r) => r[1])));
 }

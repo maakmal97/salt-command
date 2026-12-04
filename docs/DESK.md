@@ -340,7 +340,8 @@
   `partner.since` to the Worker. Known limit: no date records when a party became a partner, so the gate reads today's list. `test/partner-reward.mjs`.
 - **The title "Partner"** (his decision of 04 Dec 2026): on the Desk and Salt Admin only, never the Counter (a customer never sees a level, D11). The Desk's network (`networkStats`, the associate
   table, the tree) lists the Co-Founder, then the partners, then the numbered associates; a partner carries the badge "Partner" and no rank number (`rNum` only for the rest), and the tree labels him
-  PARTNER between the two. The Desk's KPI that counted the whole network is renamed "Network" (it read "Partners"); its note counts what the book holds, "1 co-founder, 2 partners, 10 associates" on
+  PARTNER between the two; under about 600px the tree breaks its row after each standing (`.nbreak`), so the co-founder stands alone, the partners together and the
+  associates in even pairs. The phone's network rows (`phonePayload`) carry `partner`. The Desk's KPI that counted the whole network is renamed "Network" (it read "Partners"); its note counts what the book holds, "1 co-founder, 2 partners, 10 associates" on
   the live book of 04 Dec 2026. Salt Admin reads `partner` from `ASSOC_FIELDS` (`tools/book.mjs`): its associates table marks "Partner" first in a row's sub-line, the account card puts the chip
   "Partner" last on its head line, and an order under the Median wears the chip "Under the Median, not counted". `test/partner-title.mjs`, `test/admin-assoc-table.mjs`.
 - **The verdict and his reading** (`engine/stages.mjs` `rewardReading`, `rewardCrossOf`, `rwdOf`): Accept stamps `entry.rwd` "cross" and

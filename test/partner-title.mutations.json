@@ -33,5 +33,30 @@
   "name": "the KPI note counts no partners",
   "find": "pals.length?`${pals.length} partner${pals.length===1?'':'s'}`:'',",
   "replace": "'',"
+ },
+ {
+  "name": "the tree breaks no row between standings",
+  "find": "    .filter(Boolean).join('<div class=\"nbreak\" aria-hidden=\"true\"></div>');",
+  "replace": "    .filter(Boolean).join('');"
+ },
+ {
+  "name": "no narrow screen shows the break",
+  "find": "@media (max-width:600px){.nbreak{display:block;}}",
+  "replace": "@media (max-width:1px){.nbreak{display:block;}}"
+ },
+ {
+  "name": "the co-founder is drawn a partner",
+  "find": "partner:!isR0&&isPartner(id),",
+  "replace": "partner:isPartner(id),"
+ },
+ {
+  "name": "a partner who has left is not named under the tree",
+  "find": ".concat(pals.filter(x=>isDeparted(x.id)),bench.filter(x=>isDeparted(x.id)));",
+  "replace": ".concat(bench.filter(x=>isDeparted(x.id)));"
+ },
+ {
+  "name": "the phone's network rows carry no partner",
+  "find": "partner:!!r.partner,",
+  "replace": ""
  }
 ]
