@@ -6,7 +6,7 @@
    the Floor, and every book names one.
    1. Every TIER_RULE entry names a schedule of positive sizes and rates, so a new book states its figure.
    2. His figures where COGS is under them: salt RM 40, 80, 120, 160, 195, 230, 300, 370, 445 and 750 from half a unit to 12.5 (RM 80 a unit at
-      1 unit to RM 60 at 12.5), oil RM 8 a unit, candy RM 45, rice RM 5 and gas RM 70.
+      1 unit to RM 60 at 12.5) and RM 1,500 for 25 (flat past 12.5), oil RM 8 a unit, candy RM 45, rice RM 5 and gas RM 70.
    3. COGS holds it up, on the book's own grid: gas at RM 54.67 a unit for 5 units is RM 274 under a schedule below COGS (the ringgit), not the
       Floor's RM 275; oil at RM 7.20 for 10 is RM 80 (its ten), not RM 75; salt at RM 70 a unit is RM 875 at 12.5, over his RM 750; and the
       Floor's unpaid share moves none of it (salt at RM 59.20 with the share of 28 Nov 2026: the Floor RM 895, the partner RM 750).
@@ -18,9 +18,9 @@
 import { FROZEN_BOOK } from "./frozen.mjs";
 import fs from "node:fs";
 
-/* his figures, the order total at each size where COGS is under the schedule (the plan's expected-partner.json, its schedule column) */
+/* his figures, the order total at each size where COGS is under the schedule: his schedule of 04 Dec 2026, worked to each book's grid */
 const SCHEDULE = {
-  salt: [[0.5, 40], [1, 80], [1.5, 120], [2, 160], [2.5, 195], [3, 230], [4, 300], [5, 370], [6.25, 445], [12.5, 750]],
+  salt: [[0.5, 40], [1, 80], [1.5, 120], [2, 160], [2.5, 195], [3, 230], [4, 300], [5, 370], [6.25, 445], [12.5, 750], [25, 1500]],
   oil: [[10, 80], [20, 160], [30, 240], [40, 320], [50, 400]],
   candy: [[1, 45], [5, 225], [10, 450], [20, 900], [30, 1350]],
   rice: [[1, 5], [5, 25], [10, 50]],
@@ -50,9 +50,10 @@ export async function run({ ok }) {
     const i = p.findIndex((x) => x[0] > q), a = p[i - 1], b = p[i];
     return a[1] + (b[1] - a[1]) * (q - a[0]) / (b[0] - a[0]);
   };
+  const sched = (P) => (P.tierRule && P.tierRule.partner && Array.isArray(P.tierRule.partner.rates) ? P.tierRule.partner.rates : null);
   const want = (q, C, P) => {
-    const to = P.LADDER.round.to, up = (v) => Math.ceil(v / to - 1e-9) * to;
-    return Math.max(up(rateOf(P.tierRule.partner.rates, q) * q), up(E.costTotal(q, C, P)));
+    const to = P.LADDER.round.to, up = (v) => Math.ceil(v / to - 1e-9) * to, r = sched(P);
+    return r ? Math.max(up(rateOf(r, q) * q), up(E.costTotal(q, C, P))) : E.floorTotal(q, C, P);
   };
 
   /* 1. EVERY BOOK NAMES A SCHEDULE */
@@ -68,13 +69,13 @@ export async function run({ ok }) {
     if (!rows.length) toff++;
     table[p] = rows.map(([q, x]) => { tn++; const v = E.quoteAt(q, K(LOW[p]), pol(p), "partner"); if (v !== x) toff++; return v; });
   }
-  ok(tn === 27 && toff === 0,
-    "his figures where COGS is under them, each up to the book's own grid: salt RM 40, 80, 120, 160, 195, 230, 300, 370, 445 and 750 from half a unit to 12.5 (RM 80 a unit at 1 unit to RM 60 at 12.5, a straight line in size, flat beyond), oil RM 8 a unit, candy RM 45, rice RM 5 and gas RM 70: " + J(table));
+  ok(tn === 28 && toff === 0,
+    "his figures where COGS is under them, each up to the book's own grid: salt RM 40, 80, 120, 160, 195, 230, 300, 370, 445 and 750 from half a unit to 12.5 (RM 80 a unit at 1 unit to RM 60 at 12.5, a straight line in size) and RM 1,500 for 25 (flat beyond both ends), oil RM 8 a unit, candy RM 45, rice RM 5 and gas RM 70: " + J(table));
 
   /* 3. COGS HOLDS IT UP, ON THE BOOK'S OWN GRID, AND THE SHARE MOVES NONE OF IT */
-  const under = (p, rate) => Object.assign({}, TR[p], { partner: { rates: [[TR[p].partner.rates[0][0], rate]] } });
-  const gas = E.quoteAt(5, K(54.6667), pol("gas", under("gas", 50)), "partner"), gasF = E.floorTotal(5, K(54.6667), pol("gas"));
-  const oil = E.quoteAt(10, K(7.2), pol("oil", under("oil", 7)), "partner"), oilF = E.floorTotal(10, K(7.2), pol("oil"));
+  const under = (p, at, rate) => Object.assign({}, TR[p], { partner: { rates: [[at, rate]] } });   /* a schedule under COGS, on a copy */
+  const gas = E.quoteAt(5, K(54.6667), pol("gas", under("gas", 1, 50)), "partner"), gasF = E.floorTotal(5, K(54.6667), pol("gas"));
+  const oil = E.quoteAt(10, K(7.2), pol("oil", under("oil", 10, 7)), "partner"), oilF = E.floorTotal(10, K(7.2), pol("oil"));
   const salt70 = E.quoteAt(12.5, K(70), pol("salt"), "partner");
   const salt59 = E.quoteAt(12.5, K(59.2, 0.2094), pol("salt"), "partner"), salt59F = E.floorTotal(12.5, K(59.2, 0.2094), pol("salt"));
   ok(gas === 274 && gasF === 275 && oil === 80 && oilF === 75 && salt70 === 875 && salt59 === 750 && salt59F === 895,
@@ -89,7 +90,7 @@ export async function run({ ok }) {
   }
   const broken = [{}, { rates: [] }, { rates: [[0, 80]] }, { rates: [[1, -5]] }, { rates: [["x", 80]] }, { rates: [[1, 80], [12.5, NaN]] }, { rates: [1, 80] }]
     .map((S) => E.quoteAt(1, K(59.2, 0.2094), pol("salt", Object.assign({}, TR.salt, { partner: S })), "partner"));
-  ok(fn === 27 && foff === 0 && broken.every((v) => v === 75) && E.floorTotal(1, K(59.2, 0.2094), pol("salt")) === 75,
+  ok(fn === 28 && foff === 0 && broken.every((v) => v === 75) && E.floorTotal(1, K(59.2, 0.2094), pol("salt")) === 75,
     "a rule with no schedule, or a broken one, keeps the Floor, RM 5 up and carrying the unpaid share, as every book did from 18 Oct 2026: " + J({ fn, foff, broken }));
 
   /* 5. THE GRID IS quoteAt AT EVERY POINT, AND EACH IS THE RULE */
@@ -100,7 +101,7 @@ export async function run({ ok }) {
     g.p.forEach((x, i) => { const q = g.min + i * g.step; gn++;
       if (x !== E.quoteAt(q, C, P0, "partner")) goff++;
       if (x !== want(q, C, P0)) gwant++;
-      if (x > Math.ceil(rateOf(P0.tierRule.partner.rates, q) * q / P0.LADDER.round.to - 1e-9) * P0.LADDER.round.to) held++; });
+      if (sched(P0) && x > Math.ceil(rateOf(sched(P0), q) * q / P0.LADDER.round.to - 1e-9) * P0.LADDER.round.to) held++; });
   }
   ok(gn > 600 && goff === 0 && gwant === 0 && held > 50,
     "quoteGrid is quoteAt at every grid point of every book, on three costs, and each is his schedule or COGS, the higher, on the book's grid (COGS holding it up at " + held + " of them): " + J({ gn, goff, gwant }));

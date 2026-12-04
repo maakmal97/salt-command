@@ -36,6 +36,12 @@
   "replace": ""
  },
  {
+  "name": "the line runs on past 12.5 units instead of holding flat (25 units RM 1,250, held up by COGS, not RM 1,500)",
+  "file": "engine/pricing.mjs",
+  "find": "  return pts[pts.length-1][1];\n}\n/* what a partner pays for q",
+  "replace": "  if(pts.length>1){const a=pts[pts.length-2],b=pts[pts.length-1];return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);}\n  return pts[pts.length-1][1];\n}\n/* what a partner pays for q"
+ },
+ {
   "name": "salt's RM 80 at 1 unit becomes RM 85",
   "file": "engine/rules.mjs",
   "find": "partner:{rates:[[1,80],[12.5,60]]}",
