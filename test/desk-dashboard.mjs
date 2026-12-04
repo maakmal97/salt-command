@@ -73,6 +73,12 @@ async function open() {
           still = inFlight === 0 ? still + 1 : 0;
         }
       }
+      /* THE CHART WAITERS ARE LET GO (04 Dec 2026). jsdom never fetches assets/chart.umd.js, so ensureChart's queue (chartWait)
+         never flushes and every render adds its draws to it, each holding its canvas and, through the canvas, the whole part it
+         was drawn in. On the map and ledger parts that was 61 MB a press, 1.25 GB over the second half of the views, which a
+         shard's late heap took over its 2 GB cap (2 of 7 runs on 04 Dec 2026). No Chart is set in this file, so no waiter
+         would ever run: emptying the queue changes nothing a check reads. */
+      w.eval("if(chartWait)chartWait.length=0");
     };
     /* one entry this device holds and the Worker has not confirmed: the recovery panel offers it Send and Discard */
     w.eval("qSyncState='server';qReceipts=new Set();qSentThrough=qSentAtLoad='2000-01-01T00:00:00.000Z';queue=" + JSON.stringify([

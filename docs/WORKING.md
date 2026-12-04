@@ -97,7 +97,9 @@ measurement of the desk.
   the suite starves the event loop and a timer-based close never runs. A script using `openMaster`
   outside the suite must `opened.clear()`. A section driving the Workbench waits about 200 ms
   before `w.close()`, or the record's own save answers into a closed document. Probe the heap by
-  forcing GC per section, never by reading `heapUsed` raw.
+  forcing GC per section, never by reading `heapUsed` raw. jsdom never loads `assets/chart.umd.js`, so in a desk
+  window with no `Chart` set `chartWait` keeps every render's part alive (61 MB a render on the map and ledger
+  parts, 04 Dec 2026): a section that renders many times lets the waiters go, as `settle` in `test/desk-dashboard.mjs` does.
 - The suite rewrites `public/desk.html` and `public/rev.json`: restore
   `public/` from HEAD afterwards.
 - **One section on its own**, for red proofs in seconds: `node tools/section.mjs "<title prefix>"`
