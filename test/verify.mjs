@@ -34511,13 +34511,16 @@ await (async () => {
   const W = dom.window, D = W.document;
   const wait = async (f) => { for (let i = 0; i < 200 && !f(); i++) await new Promise((r) => setTimeout(r, 25)); };
   const onOrder = () => !D.getElementById("pOrder").hidden && D.getElementById("pStmt").hidden;
-  const signIn = async () => {
+  /* 04 Dec 2026: no order is open after the first sign-in, so waiting for an opened one ran the loop to its cap (6.4 s) every run;
+     it waits for the read the sign-in makes. The second waits for the order it opens. Each check red under its own mutation
+     (./s12-banner-lapse.mutations.json). */
+  const signIn = async (done) => {
     D.getElementById("pw").value = pass;
     D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
-    await wait(() => D.getElementById("pOrder").querySelector("[data-order]"));
+    await wait(done);
   };
   try {
-    await signIn();
+    await signIn(() => st.reads > 0);
     D.querySelector('#tabs button[data-t="stmt"]').click();
     st.lapsed = true;
     await st.listen({ data: { salt: "news", order: A } });
@@ -34527,7 +34530,7 @@ await (async () => {
     D.getElementById("lapseGo").click();
     await new Promise((r) => setTimeout(r, 50));
     const reads = st.reads;
-    await signIn();
+    await signIn(() => D.getElementById("pOrder").querySelector("[data-order]"));
     await wait(() => st.scrolled.length);
     ok(st.reads > reads && onOrder() && JSON.stringify(st.scrolled) === JSON.stringify([A]),
       "after Continue and the sign-in, the orders are read afresh and the one the banner was about is opened: "
