@@ -1,0 +1,109 @@
+[
+ {
+  "name": "heldFor loses its partner branch: everyone is held to the Floor",
+  "file": "src/drafter.js",
+  "find": "  if (!((book.state && book.state.partners) || []).includes(owner)) return fl;",
+  "replace": "  return fl;"
+ },
+ {
+  "name": "heldFor lowers a non-partner too, whose card sits under the Floor",
+  "file": "src/drafter.js",
+  "find": "  if (!((book.state && book.state.partners) || []).includes(owner)) return fl;\n",
+  "replace": ""
+ },
+ {
+  "name": "heldFor lowers his -R account too",
+  "file": "src/drafter.js",
+  "find": "  if (POSITION_ENGINE.isBucket(code)) return fl;\n  const card = PRICING_ENGINE.cardAt(book.pricing, owner",
+  "replace": "  const card = PRICING_ENGINE.cardAt(book.pricing, owner"
+ },
+ {
+  "name": "Accept reads the Floor again",
+  "file": "src/orders.js",
+  "find": "  const held = heldFor(book, product, qty, partyOnBook(agreed, code));",
+  "replace": "  const held = fl;"
+ },
+ {
+  "name": "the Counter's amendment is held to the -100% post and the Floor again",
+  "file": "src/orders.js",
+  "find": "  const least = own ? Math.min(leastFor(book, body.product, body.qty), own.floor) : leastFor(book, body.product, body.qty);",
+  "replace": "  const least = leastFor(book, body.product, body.qty);"
+ },
+ {
+  "name": "restateTap reads the Floor again",
+  "file": "engine/stages.mjs",
+  "find": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, partyOnBook(o, o.code));",
+  "replace": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, null);"
+ },
+ {
+  "name": "Salt Admin's sale reading reads the Floor again",
+  "file": "src/maker-inputs.js",
+  "find": "    const fl = heldFor(book, body.product, qty, sale && typeof body.party === \"string\" ? body.party : null) || floor0;",
+  "replace": "    const fl = floor0;"
+ },
+ {
+  "name": "ledger-amend's refusal reads the Floor again",
+  "file": "src/maker-inputs.js",
+  "find": "      const fl = heldFor(book, row.product || \"salt\", q, f.party == null && f.stream == null && f.assoc == null ? row.customer : null);",
+  "replace": "      const fl = heldFor(book, row.product || \"salt\", q, null);"
+ },
+ {
+  "name": "the drafter's flag 3 reads the Floor again",
+  "file": "src/drafter.js",
+  "find": "  const fl = isSale ? heldFor(book, p, qty, row.customer) : null;",
+  "replace": "  const fl = isSale ? heldFor(book, p, qty, null) : null;"
+ },
+ {
+  "name": "boundaryScan exempts a partner only at or over the Floor again",
+  "find": "    if(m>-0.5&&isPartner(s.customer)&&(!under||!isResellAcct(s.customer)))return;",
+  "replace": "    if(!under&&m>-0.5&&isPartner(s.customer))return;"
+ },
+ {
+  "name": "the ask names the Floor and a loss under his partner price",
+  "file": "engine/oneoff.mjs",
+  "find": "  const error = out.side === \"under\" && fl && fl.held === \"partner\"",
+  "replace": "  const error = out.side === \"under\" && false"
+ },
+ {
+  "name": "floorRefusal names the floor under his partner price",
+  "file": "engine/stages.mjs",
+  "find": "\" is under \" + (fl.held === \"partner\" ? \"their partner price\" : \"the floor\") + \" of \" + rm(fl.floor)",
+  "replace": "\" is under the floor of \" + rm(fl.floor)"
+ },
+ {
+  "name": "the One-off flag names the Floor under his partner price",
+  "file": "engine/oneoff.mjs",
+  "find": "(held === \"partner\" ? \" under their partner price\" : \" under the Floor\")",
+  "replace": "\" under the Floor\""
+ },
+ {
+  "name": "a new row's One-off flag is told no held mark",
+  "file": "src/drafter.js",
+  "find": "    oneOffFlags.push(oneOffFlag(row.oneOff, heldOf(book, row)));",
+  "replace": "    oneOffFlags.push(oneOffFlag(row.oneOff));"
+ },
+ {
+  "name": "a Correction's One-off flag is told no held mark",
+  "file": "src/drafter.js",
+  "find": "if (pay.oneOff) flags.push(oneOffFlag(pay.oneOff, isSale ? heldOf(",
+  "replace": "if (pay.oneOff) flags.push(oneOffFlag(pay.oneOff, false ? heldOf("
+ },
+ {
+  "name": "flag 3 names the Floor under his partner price",
+  "file": "src/drafter.js",
+  "find": "    if (fl.held === \"partner\") flags.push(",
+  "replace": "    if (false) flags.push("
+ },
+ {
+  "name": "the sale reading names the Floor under his partner price",
+  "file": "src/maker-inputs.js",
+  "find": "warn: under && fl.held === \"partner\" ?",
+  "replace": "warn: under && false ?"
+ },
+ {
+  "name": "ledger-amend's refusal names the floor under his partner price",
+  "file": "src/maker-inputs.js",
+  "find": "\" is under \" + (fl.held === \"partner\" ? \"their partner price\" : \"the floor\") + \" of RM \"",
+  "replace": "\" is under the floor of RM \""
+ }
+]

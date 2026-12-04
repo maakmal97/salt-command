@@ -524,6 +524,22 @@ export function leastFor(book, product, qty) {
   return b && isNum(b.low) ? Math.min(b.low, fl.floor) : fl.floor;
 }
 
+/* 04 Dec 2026, HIS DECISION: WHAT A FIGURE TYPED FOR THIS ACCOUNT IS HELD TO AT A SIZE. floorFor's answer, the Floor, except a partner's own
+   account: his price is his schedule, never under COGS (the engine's partnerTotal, read off the snapshot as his card through cardAt), and where
+   that sits under the Floor his figure is held to it instead, marked `held: "partner"`, so his own price is never asked as under the Floor. His
+   -R account keeps the Floor (a resale is to an end buyer), and so does everyone else. `floor` is the figure held to; floorFor is the Floor. */
+export function heldFor(book, product, qty, code) {
+  const fl = floorFor(book, product, qty);
+  if (!fl || typeof code !== "string") return fl;
+  const owner = POSITION_ENGINE.ownerCode(code);
+  if (!((book.state && book.state.partners) || []).includes(owner)) return fl;
+  if (POSITION_ENGINE.isBucket(code)) return fl;
+  const card = PRICING_ENGINE.cardAt(book.pricing, owner, product || "salt", qty).card;
+  return isNum(card) && card > 0 && card < fl.floor - 0.005 ? Object.assign({}, fl, { floor: +(+card).toFixed(2), held: "partner" }) : fl;
+}
+/* the mark a row's figure is held to, for the one-off flag's words: "partner" on a partner's own account where his price sits under the Floor */
+const heldOf = (book, row) => { const h = row && heldFor(book, row.product || "salt", +row.qty, row.customer); return h && h.held ? h.held : null; };
+
 /* ---- what a party pays: flag 2 below and the card's "usual" read this one copy (S11 11.1) ---- */
 /* Only rows that actually MOVED count as history. A pending row is an intention: nothing was
    paid and nothing went out, so it is not evidence of what a party pays. This matters here
@@ -641,7 +657,8 @@ export function flagsFor(entry, row, book, priced) {
         change rather than a caption on it.
         AND IT NAMES WHICH FLOOR. RM10 separates delivered from collected where RM50 used to,
         so "the floor" now reads as one thing when it is two. */
-  const fl = isSale ? floorFor(book, p, qty) : null;
+  /* 04 Dec 2026 (his decision): a partner's own row is held to his partner price where that sits under the Floor (heldFor), and says so */
+  const fl = isSale ? heldFor(book, p, qty, row.customer) : null;
   if (fl && isNum(total) && total < fl.floor - 0.005) {
     /* v502: ONE FLOOR; since 05 Oct 2026 it is COGS times the size, no leak in it. Delivery is a figure on the order,
        taken out of the total before this comparison, and his time is not charged. */
@@ -655,7 +672,8 @@ export function flagsFor(entry, row, book, priced) {
        Floor for the comparison and the exact cost (costTotal) where it says what the order costs. The carded-size road holds
        the Floor alone and says only what it is made of. */
     const costs = isNum(fl.cost) ? `the order costs RM ${round(fl.cost)} to take out: ${made}; the Floor is that${fl.nrs ? ` plus ${+(fl.nrs * 100).toFixed(1)}% for the units that left unpaid,` : ""} rounded up to the next RM 5` : `the Floor is ${made}, rounded up to the next RM 5`;
-    flags.push(`RM ${round(total)} for the goods is RM ${round(fl.floor - total)} under the Floor of RM ${round(fl.floor)}${at}: ${costs}.`);
+    if (fl.held === "partner") flags.push(`RM ${round(total)} for the goods is RM ${round(fl.floor - total)} under their partner price of RM ${round(fl.floor)}: their schedule at this size, never under COGS${isNum(fl.cost) ? ` (RM ${round(fl.cost)} for this order)` : ""}.`);
+    else flags.push(`RM ${round(total)} for the goods is RM ${round(fl.floor - total)} under the Floor of RM ${round(fl.floor)}${at}: ${costs}.`);
   }
 
   /* 4. BELOW COST. Separate from the floor because it is a different fact and the book has
@@ -991,7 +1009,7 @@ export function draftRow(entry, book) {
       }
 
       if (revival) flags.push(`Revives a cancelled ${isSale ? "order" : "lot"}: ${round(target.qty)} unit for RM ${round(target.total)} is on the book again.`);
-      if (pay.oneOff) flags.push(oneOffFlag(pay.oneOff));
+      if (pay.oneOff) flags.push(oneOffFlag(pay.oneOff, isSale ? heldOf(book, { customer: bookedAfter || after.party || target.customer, product, qty: +after.qty }) : null));
       else if (pay.oneOff === null && target.oneOff) flags.push(ONE_OFF_CLEARED);
       if (undone) for (const n of undoNotes(book, target, undone)) flags.push(n);
 
@@ -1973,7 +1991,7 @@ export function draftRow(entry, book) {
   if (pay.oneOff != null) {
     if (dir !== "SELL" || !markOk(pay.oneOff)) return { skip: dir === "SELL" ? "the one-off mark on this entry is not one the desk makes" : "a one-off marks a sale's price, and this entry is a purchase" };
     row.oneOff = { why: pay.oneOff.why, side: pay.oneOff.side, by: pay.oneOff.by };
-    oneOffFlags.push(oneOffFlag(row.oneOff));
+    oneOffFlags.push(oneOffFlag(row.oneOff, heldOf(book, row)));
   }
 
   /* v606: THE RATE AND THE MARGIN ARE BOTH STRUCK ON THE GOODS, on his ruling of 12 Sep 2026

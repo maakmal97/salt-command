@@ -11,7 +11,7 @@
  },
  {
   "name": "F2.1 a partner at the Floor is a breach again",
-  "find": "    if(!under&&m>-0.5&&isPartner(s.customer))return;",
+  "find": "    if(m>-0.5&&isPartner(s.customer)&&(!under||!isResellAcct(s.customer)))return;",
   "replace": ""
  },
  {
@@ -136,8 +136,8 @@
  },
  {
   "name": "F2.2 a partner's loss is exempt too",
-  "find": "    if(!under&&m>-0.5&&isPartner(s.customer))return;",
-  "replace": "    if(!under&&isPartner(s.customer))return;"
+  "find": "    if(m>-0.5&&isPartner(s.customer)&&(!under||!isResellAcct(s.customer)))return;",
+  "replace": "    if(isPartner(s.customer)&&(!under||!isResellAcct(s.customer)))return;"
  },
  {
   "name": "P2.6 a thirteenth lot is taken",

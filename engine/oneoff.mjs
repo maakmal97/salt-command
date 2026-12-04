@@ -32,9 +32,13 @@ export function outsideBand(total, fl, band) {
   if (ceiling != null && total > ceiling + 0.005) return { side: "over", by: +(total - ceiling).toFixed(2), floor, ceiling };
   return null;
 }
-/** The refusal that asks: by how much, and what it means in ringgit. `underFloor` stays on the under side, for the readers that knew it. */
+/** The refusal that asks: by how much, and what it means in ringgit. `underFloor` stays on the under side, for the readers that knew it.
+ *  04 Dec 2026 (his decision): a partner's own figure is held to his partner price where that sits under the Floor (the drafter's heldFor,
+ *  `fl.held` "partner"), and the words name it; under it is not a loss by itself, his price being over COGS. */
 export function bandRefusal(out, fl, qty) {
-  const error = out.side === "under"
+  const error = out.side === "under" && fl && fl.held === "partner"
+    ? rm(out.by) + " under their partner price of " + rm(out.floor) + " at " + qty + " unit. Give a reason and it stands as a one-off."
+    : out.side === "under"
     ? rm(out.by) + " under the Floor of " + rm(out.floor) + " at " + qty + " unit: a loss of " + rm(out.by) + " on this order. Give a reason and it stands as a one-off."
     : rm(out.by) + " over the Ceiling of " + rm(out.ceiling) + " at " + qty + " unit. Give a reason and it stands as a one-off.";
   return Object.assign({ ok: false, status: 409 }, out.side === "under" ? { underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact } } : {},
@@ -45,6 +49,7 @@ export function bandRefusal(out, fl, qty) {
 export const markOf = (out, why) => ({ why, side: out.side, by: out.by });
 export const markOk = (m) => !!m && typeof m === "object" && !Array.isArray(m) && Object.keys(m).sort().join() === "by,side,why"
   && lineOk(m.why) && (m.side === "under" || m.side === "over") && typeof m.by === "number" && Number.isFinite(m.by) && m.by > 0 && m.by <= 1000000;
-/** The line the Approve card and his yes's digest carry beside the row. */
-export const oneOffFlag = (m) => "One-off: " + rm(m.by) + (m.side === "under" ? " under the Floor" : " over the Ceiling") + ", his reason: " + m.why.replace(/[.]+$/, "") + ".";
+/** The line the Approve card and his yes's digest carry beside the row. `held` is the drafter's heldFor mark for the row's account at its size:
+ *  "partner" names his partner price on the under side (04 Dec 2026). */
+export const oneOffFlag = (m, held) => "One-off: " + rm(m.by) + (m.side === "under" ? (held === "partner" ? " under their partner price" : " under the Floor") : " over the Ceiling") + ", his reason: " + m.why.replace(/[.]+$/, "") + ".";
 export const ONE_OFF_CLEARED = "No longer outside its price, so the one-off mark comes off this row.";

@@ -6,9 +6,9 @@
  * PURE. No env, KV, D1, fetch or clock: the order, the book, the drafts the caller read and the moment all come in as arguments,
  * and nothing it is handed is changed. The Worker (src/orders.js) reads, calls these, and queues; what a tap queues is what it
  * queued before. It is NOT in tools/engine.mjs's list, so the master's ENGINE block does not carry it, and nothing under stmt/ may
- * import it. The digest (stageDigest) and the drafter (draftRow) stay in src/drafter.js, which this reads for withPending and floorFor. */
+ * import it. The digest (stageDigest) and the drafter (draftRow) stay in src/drafter.js, which this reads for withPending, heldFor and bandFor. */
 import POSITION_ENGINE from "./position.mjs";
-import { withPending, floorFor, bandFor } from "../src/drafter.js";
+import { withPending, heldFor, bandFor } from "../src/drafter.js";
 import { reasonOf, outsideBand, bandRefusal, markOf, markOk } from "./oneoff.mjs";
 
 /* ---- WORDS AND FIGURES THE STAGES SHARE ------------------------------------------------------------------------------- */
@@ -559,14 +559,15 @@ export function withCredit(entry, credit) {
 export const rowPaidFor = (o, row) => +Math.max(0, POSITION_ENGINE.txPaid(row) - (+(o && o.credit) || 0)).toFixed(2);
 /* never under the floor at this size: the one line no price he sets goes under (rule 5). A price is set only against the
    floor AT this size: none known, or only a carded size below it (an older snapshot), and no price can be set on it. `fl` is
-   the drafter's floorFor answer; null when no price is set, or the price holds. */
+   the drafter's floorFor answer, or its heldFor answer (04 Dec 2026: a partner's own figure is held to his partner price where that sits
+   under the Floor, `held` "partner", and the words name it); null when no price is set, or the price holds. */
 export function floorRefusal(price, fl, qty) {
   if (price != null && (!fl || !fl.exact))
     return { ok: false, status: 409, underFloor: true, floor: fl ? { rm: fl.floor, at: fl.at, exact: false } : null,
       error: "no floor is known at " + qty + " unit, so no price can be set on it: accept it at theirs" };
   if (price != null && price < fl.floor - 0.005)
     return { ok: false, status: 409, underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact },
-      error: rm(price) + " is under the floor of " + rm(fl.floor) + " at " + qty + " unit, so it cannot be set" };
+      error: rm(price) + " is under " + (fl.held === "partner" ? "their partner price" : "the floor") + " of " + rm(fl.floor) + " at " + qty + " unit, so it cannot be set" };
   return null;
 }
 
@@ -870,7 +871,9 @@ export function restateTap(o, at, body, ctx) {
   let out = null, mark;   /* mark undefined: the row's one-off mark is left as it is */
   const undoing = !!body && body.undo !== undefined;
   if (figs.qty !== was.qty || figs.total !== was.total) {
-    const fl = floorFor(book, o.product || "salt", figs.qty);
+    /* 04 Dec 2026 (his decision): a partner's own order is held to his partner price where that sits under the Floor (the drafter's heldFor);
+       an order for a friend books to his -R account and keeps the Floor */
+    const fl = heldFor(book, o.product || "salt", figs.qty, partyOnBook(o, o.code));
     if (!fl || !fl.exact) return { status: 409, error: "no floor is known at " + figs.qty + " unit, so no price can be set on it" };
     const band = bandFor(book, o.product || "salt", figs.qty);
     out = outsideBand(figs.total, fl, band);

@@ -23,7 +23,7 @@
 import { sendPush } from "./push.js";
 import { boundOf, boundOk, onItsWay, landedBy } from "./way.js";
 import { wayBound, versionToken, snapshotWithSource, tokenFrom, BookDown, BOOK_TOKEN } from "./book-read.js";
-import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, bandFor, leastFor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
+import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, heldFor, bandFor, leastFor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { admitInput, admitInputs } from "./input-admission.js";
 import { makerRequestFingerprint } from "./maker-request.js";
@@ -429,13 +429,16 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
      it on the row and says it in the flags, so the digest his yes answers holds it. A row offered again keeps the reason its rejected draft
      carried, read against the band as it stands. An offer they took is never asked (`unasked`: he was asked when he made it). 17 Nov 2026 (his
      word): a book with no band is asked the same way under its Floor; an order agreed at what they placed (no price typed) is not read here at all. */
+  /* 04 Dec 2026 (his decision): what a figure on this order is held to: his partner price on a partner's own order where that sits under the
+     Floor (the drafter's heldFor), else the Floor; an order for a friend books to his -R account and keeps the Floor. The card shows fl, the Floor */
+  const held = heldFor(book, product, qty, partyOnBook(agreed, code));
   const typed = price != null ? price : (ctx && ctx.again && why ? goods : null);
-  let out = typed != null ? outsideBand(typed, fl, bandFor(book, product, qty)) : null;
-  if (out && !why) { if (!(ctx && ctx.unasked)) return bandRefusal(out, fl, qty); out = null; }
+  let out = typed != null ? outsideBand(typed, held, bandFor(book, product, qty)) : null;
+  if (out && !why) { if (!(ctx && ctx.unasked)) return bandRefusal(out, held, qty); out = null; }
   /* 28 Nov 2026: their yes to an offer (`unasked`: anything he typed was asked when he made it) may carry their own card, which on salt's three
      curves sits down to the -100% post, under the Floor; it is held to the lower of the two there */
   const bnd = ctx && ctx.unasked ? bandFor(book, product, qty) : null;
-  const flHeld = fl && bnd && Number.isFinite(bnd.low) && bnd.low < fl.floor ? Object.assign({}, fl, { floor: bnd.low }) : fl;
+  const flHeld = held && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;
   const under = out ? null : floorRefusal(price, flHeld, qty);   /* never under the floor at this size (rule 5), engine/stages.mjs */
   if (under) return under;
   if (out) entry.payload.oneOff = markOf(out, why);
@@ -983,8 +986,10 @@ export async function amendOrder(env, id, body) {
     return { ok: false, status: 409, error: "the Desk mirror is updating", code: "amendPrices" };
   const quoted = cardAt(book.pricing, owner, body.product, body.qty).card;
   const floor = floorFor(book, body.product, body.qty);
-  /* 28 Nov 2026: on salt's three curves their card may sit under the Floor, held to the lower of it and the -100% post (leastFor) */
-  const least = leastFor(book, body.product, body.qty);
+  /* 28 Nov 2026: on salt's three curves their card may sit under the Floor, held to the lower of it and the -100% post (leastFor); 04 Dec 2026: and
+     a partner's own order to the lower of that and his partner price (the drafter's heldFor), an order for a friend keeping the Floor */
+  const own = heldFor(book, body.product, body.qty, partyOnBook(found.order, owner));
+  const least = own ? Math.min(leastFor(book, body.product, body.qty), own.floor) : leastFor(book, body.product, body.qty);
   if (!Number.isFinite(quoted) || !(quoted > 0) || !floor || floor.exact !== true || quoted < least - 0.009)
     return { ok: false, status: 409, error: "this size has no current card above the floor", code: "amendPrices" };
   Object.assign(replacement, { total: quoted, unit: +(quoted / body.qty).toFixed(2), buildId: revision.id });

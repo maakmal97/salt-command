@@ -86,13 +86,13 @@
  {
   "name": "the drafted row carries no mark",
   "file": "src/drafter.js",
-  "find": "    oneOffFlags.push(oneOffFlag(row.oneOff));",
-  "replace": "    oneOffFlags.push(oneOffFlag(row.oneOff)); delete row.oneOff;"
+  "find": "    oneOffFlags.push(oneOffFlag(row.oneOff, heldOf(book, row)));",
+  "replace": "    oneOffFlags.push(oneOffFlag(row.oneOff, heldOf(book, row))); delete row.oneOff;"
  },
  {
   "name": "the drafted row's card has no One-off flag",
   "file": "src/drafter.js",
-  "find": "    oneOffFlags.push(oneOffFlag(row.oneOff));",
+  "find": "    oneOffFlags.push(oneOffFlag(row.oneOff, heldOf(book, row)));",
   "replace": ""
  },
  {
@@ -176,8 +176,8 @@
  {
   "name": "the amendment's card has no One-off flag",
   "file": "src/drafter.js",
-  "find": "if (pay.oneOff) flags.push(oneOffFlag(pay.oneOff));",
-  "replace": "if (false) flags.push(oneOffFlag(pay.oneOff));"
+  "find": "if (pay.oneOff) flags.push(oneOffFlag(pay.oneOff, ",
+  "replace": "if (false) flags.push(oneOffFlag(pay.oneOff, "
  },
  {
   "name": "the amendment's card does not say the mark comes off",

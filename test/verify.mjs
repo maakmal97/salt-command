@@ -49106,6 +49106,11 @@ section("04 Dec 2026: a partner pays his schedule, never under COGS, on every bo
 await (async () => {
   await (await import("./partner.mjs")).run({ ok });
 })();
+section("04 Dec 2026: a partner's price is held to their own, not the Floor");
+await (async () => {
+  /* its mutations: ./partner-held.mutations.json */
+  await (await import("./partner-held.mjs")).run({ ok, skip: skipOff });
+})();
 section("10 Nov 2026: salt's Floor carries the non-revenue salt, measured live, and the Set Price and the Ceiling stay on COGS");
 await (async () => {
   await (await import("./floor-nrs.mjs")).run({ ok });

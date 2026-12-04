@@ -14427,9 +14427,10 @@ function boundaryScan(){
   pricedSales.forEach(s=>{const p=txPrice(s);if(!(p>0))return;
     const c=txUnitCost(s,wavgBuy),m=(p-c)/p*100,need=floorTotal(s.qty),under=txGoods(s)<need-0.009;
     if(m>=0.009&&!under)return;
-    /* 10 Nov 2026: a partner pays the Floor by rule 5, so a partner's sale at or over the Floor is the rule kept, never a breach */
+    /* 04 Dec 2026, his decision: a partner pays his own schedule, never under COGS, which may sit under the Floor, so a partner's OWN sale at or
+       over its own cost is his price kept, never a breach, wherever the Floor sits; his -R resale keeps the Floor, at or over it the rule kept */
     /* the review's finding: only AT cost; a partner's sale under its own lot's cost is a loss and stays a breach */
-    if(!under&&m>-0.5&&isPartner(s.customer))return;
+    if(m>-0.5&&isPartner(s.customer)&&(!under||!isResellAcct(s.customer)))return;
     const gap=Math.max(0,need-txGoods(s));
     const open=txStat(s).order!=='Completed'&&txStat(s).order!=='In-Kind';
     if(m>=0.009&&!open){closedN++;closedRM+=gap;return;}
@@ -18699,8 +18700,8 @@ function observations(){
   if(eff!=null&&isFinite(eff)){
     const breach=D.filter(s=>{
       const q=+s.qty||0,tot=+s.total||0; if(!(q>0)||!(tot>0))return false;
-      /* 12 Nov 2026: a goodwill row (a reward unit at cost) is no price, and a partner pays the Floor of the day by rule (rule 5), so
-         a Floor raised since (the non-revenue share of 10 Nov 2026) moves their next order by itself; neither is a sale under floor */
+      /* 12 Nov 2026: a goodwill row (a reward unit at cost) is no price; 04 Dec 2026: and a partner's own row is his schedule, never under
+         COGS, which may sit under the Floor by his decision, so neither is a sale under floor */
       if(s.goodwill||(isPartner(s.customer)&&!isResellAcct(s.customer)&&!s.oneOff))return false;   /* their -R resale and a typed one-off stay in (Fable) */
       /* v596, HIS REPORT OF 12 SEP 2026: the filter still used the band formula v280 retired, while the evidence below
          prints floorTotal, so a sale over the ladder's floor passed as under it and read 'short RM -147'. One floor

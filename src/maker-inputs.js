@@ -1,6 +1,6 @@
 import POSITION_ENGINE from "../engine/position.mjs";
 import PRICING_ENGINE from "../engine/pricing.mjs";
-import { costFor, cogsFor, newestUnits, floorFor, theirRates, recentRates, draftRow, findRow, checkCorrection, reviving, undoNotes } from "./drafter.js";
+import { costFor, cogsFor, newestUnits, floorFor, heldFor, theirRates, recentRates, draftRow, findRow, checkCorrection, reviving, undoNotes } from "./drafter.js";
 import { cardAt, rowRoom, siteWords } from "./orders.js";
 import { rewardReading, loyalReading } from "../engine/stages.mjs";
 import { rowFigures, moveRow } from "./approve-figures.js";
@@ -383,12 +383,17 @@ export function makerTradeReading(body, book) {
       pct: price > 0 ? +((goods / qty - c.cost) / (goods / qty) * 100).toFixed(4) : null,
       belowCost: qty > 0 && goods / qty < c.cost };
   }
-  const fl = floorFor(book, body.product, qty);
-  if (fl) {
+  /* 04 Dec 2026 (his decision): a partner's own sale is held to his partner price where that sits under the Floor (the drafter's heldFor), and
+     the warning names it; the Floor shown stays the true one, and his -R account keeps it */
+  const floor0 = floorFor(book, body.product, qty);
+  if (floor0) {
+    const fl = heldFor(book, body.product, qty, sale && typeof body.party === "string" ? body.party : null) || floor0;
     const under = goods < fl.floor - 0.005;
-    reading.floor = { rm: fl.floor, at: fl.at, exact: fl.exact, nrs: fl.nrs || null, under,
+    reading.floor = { rm: floor0.floor, at: floor0.at, exact: floor0.exact, nrs: floor0.nrs || null, under,
       short: under ? +(fl.floor - goods).toFixed(2) : 0,
-      warn: under ? "RM " + (+goods.toFixed(2)) + " for the goods is RM " + (+(fl.floor - goods).toFixed(2)) + " under the Floor of RM "
+      warn: under && fl.held === "partner" ? "RM " + (+goods.toFixed(2)) + " for the goods is RM " + (+(fl.floor - goods).toFixed(2)) + " under their partner price of RM "
+        + fl.floor + ", their schedule at this size, never under COGS."
+        : under ? "RM " + (+goods.toFixed(2)) + " for the goods is RM " + (+(fl.floor - goods).toFixed(2)) + " under the Floor of RM "
         + fl.floor + (fl.nrs ? ", which is COGS plus " + (+(fl.nrs * 100).toFixed(1)) + "% for the units that left unpaid, times the size, rounded up to the next RM 5." : ", which is COGS times the size rounded up to the next RM 5.") : null };
   }
   if (typeof body.party === "string" && code(body.party, book.state.roster || [])) {
@@ -1236,9 +1241,12 @@ export function makerLedgerAmendment(body, book, undoCtx = null) {
        is refused under the floor at its size, where one is known; a gift, a rebate and a waived row are priced at nothing by design */
     const f = body.fields;
     if (sale && body.undo === undefined && (f.qty != null || f.total != null) && !row.goodwill && !row.rebate && !row.waived) {
-      const q = f.qty != null ? +f.qty : +row.qty, t = f.total != null ? +f.total : +row.total, fl = floorFor(book, row.product || "salt", q);
+      /* 04 Dec 2026 (his decision): a partner's own row is held to his partner price where that sits under the Floor (the drafter's heldFor); a
+         correction that moves the row's account (its party, stream or associate) is held to the Floor, the safe side */
+      const q = f.qty != null ? +f.qty : +row.qty, t = f.total != null ? +f.total : +row.total;
+      const fl = heldFor(book, row.product || "salt", q, f.party == null && f.stream == null && f.assoc == null ? row.customer : null);
       if (fl && fl.exact && t < fl.floor - 0.005)
-        return { error: "RM " + t.toFixed(2) + " is under the floor of RM " + (+fl.floor).toFixed(2) + " at " + q + " unit, so it cannot be set" };
+        return { error: "RM " + t.toFixed(2) + " is under " + (fl.held === "partner" ? "their partner price" : "the floor") + " of RM " + (+fl.floor).toFixed(2) + " at " + q + " unit, so it cannot be set" };
     }
   } else {
     if (body.fields !== undefined) return { error: "A movement or cancellation carries no row patch." };
