@@ -1,0 +1,37 @@
+[
+ {
+  "name": "networkStats marks no partner",
+  "find": "partner:!isR0&&isPartner(id),",
+  "replace": "partner:false,"
+ },
+ {
+  "name": "a partner is numbered",
+  "find": "  let n=0;out.forEach(o=>{if(tier(o)===2)o.rNum=++n;});",
+  "replace": "  let n=0;out.forEach(o=>{if(tier(o)!==0)o.rNum=++n;});"
+ },
+ {
+  "name": "a partner sorts below an associate",
+  "find": "  const tier=o=>o.kind==='R0'?0:o.partner?1:2;",
+  "replace": "  const tier=o=>o.kind==='R0'?0:o.partner?3:2;"
+ },
+ {
+  "name": "the badge numbers a partner",
+  "find": "  let out=r.partner?`<span class=\"rtag\">Partner</span>`:",
+  "replace": "  let out=false?`<span class=\"rtag\">Partner</span>`:"
+ },
+ {
+  "name": "the tree draws a partner as an associate",
+  "find": "pals=ns.filter(x=>!isPrincipal(x)&&x.partner), bench=ns.filter(x=>!isPrincipal(x)&&!x.partner);",
+  "replace": "pals=[], bench=ns.filter(x=>!isPrincipal(x));"
+ },
+ {
+  "name": "the KPI label reverts to Partners",
+  "find": "salt-kpi__label\">Network</div>",
+  "replace": "salt-kpi__label\">Partners</div>"
+ },
+ {
+  "name": "the KPI note counts no partners",
+  "find": "pals.length?`${pals.length} partner${pals.length===1?'':'s'}`:'',",
+  "replace": "'',"
+ }
+]

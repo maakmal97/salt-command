@@ -20887,14 +20887,16 @@ function networkStats(){
        referred (R3). The old count took only R2 downstreams for a non-R0 associate,
        so a pure referrer like CS6-PER read "0" despite having introduced a buyer. */
     const conns=isR0?refs.length:(ds.size+refs.length);
-    return {id,kind:isR0?'R0':'R2',direct,indirect,r3,referrals:refs,dsN:conns,connKind:isR0?'referred':(ds.size&&refs.length?'linked':refs.length?'referred':'end cust'),
+    return {id,kind:isR0?'R0':'R2',partner:!isR0&&isPartner(id),direct,indirect,r3,referrals:refs,dsN:conns,connKind:isR0?'referred':(ds.size&&refs.length?'linked':refs.length?'referred':'end cust'),
       dsResell:resellN,total:direct+indirect,share,starN,
       earned,toNext,unit,marginMine:bm.mine.margin,nMine:bm.mine.n,marginIntro:bm.intro.margin,nIntro:bm.intro.n,r3x,marginTotal:pooled,
       walk:walk&&!walk.error?{openRM:walk.open.rm,on:walk.open.on,rows:walk.rows,counted:walk.counted,r3:walk.r3?walk.r3.rows:0}:null};   /* r3: first-week orders of their referees counted (plan version 6), a count */
   });
-  // R0 first, then by total made-you
-  out.sort((a,b)=>{if(a.kind==='R0'&&b.kind!=='R0')return -1;if(b.kind==='R0'&&a.kind!=='R0')return 1;return b.total-a.total;});
-  let n=0;out.forEach(o=>{if(o.kind!=='R0')o.rNum=++n;});
+  /* 04 Dec 2026, his decision: R0 first, then the partners, then the rest, each by total made-you; a partner carries the title and no rank, so
+     the #n ranks run over the associates alone */
+  const tier=o=>o.kind==='R0'?0:o.partner?1:2;
+  out.sort((a,b)=>tier(a)-tier(b)||b.total-a.total);
+  let n=0;out.forEach(o=>{if(tier(o)===2)o.rNum=++n;});
   return out;
 }
 function custBadges(){const m={};pricedSales.filter(s=>isPerson(s.customer)).forEach(s=>{if(!m[s.customer])m[s.customer]={id:s.customer,n:0,margin:0,last:s.date};const o=m[s.customer];o.n++;o.margin+=s.total-s.qty*costOf(s);if(s.date>o.last)o.last=s.date;});const arr=Object.values(m);const mg=arr.map(c=>c.margin).filter(x=>x>0).sort((a,b)=>b-a);const q=mg.length?mg[Math.max(0,Math.ceil(mg.length/4)-1)]:Infinity;const out={};arr.forEach(c=>{const rec=dbet(c.last);let tier=null;if(rec>30)tier={l:'Dormant',c:'bdorm'};else if(c.n>=3&&rec<=14)tier={l:'Loyal',c:'bloyal'};else if(c.n>=2&&rec<=21)tier={l:'Regular',c:'breg'};else if(c.n===1&&rec<=14)tier={l:'New',c:'bnew'};out[c.id]={tier,hi:c.margin>0&&c.margin>=q};});return out;}
@@ -21419,8 +21421,8 @@ function partnerBadge(r){
     else if(r.starN>0)p+=` <span class="starpill s${r.starN}" title="${r.starN}-star by revenue share">${'&#9733;'.repeat(r.starN)} ${r.starN}&#8209;star</span>`;
     return p;
   }
-  const lvl='#'+(r.rNum||1);
-  let out=`<span class="rtag">Associate &middot; ${lvl}</span>`;
+  /* 04 Dec 2026, his decision: a partner carries the title Partner and no rank */
+  let out=r.partner?`<span class="rtag">Partner</span>`:`<span class="rtag">Associate &middot; #${r.rNum||1}</span>`;
   if(typeof DIAMOND!=='undefined'&&DIAMOND.indexOf(r.id)>=0){
     out+=' <span class="gem" title="Diamond: top partner, awarded on a special basis">&#9670; Diamond</span>';
   } else if(r.starN>0){
@@ -21551,12 +21553,14 @@ function tabNetwork(){
      and in the partner chart. A figure lives once per view. */
   const node=(x,bc,title)=>`<div style="background:var(--card2);border:1px solid ${bc};border-radius:10px;padding:8px 12px;text-align:center;min-width:96px"><div class="mono" style="font-size:12px;color:var(--ink)">${ID(x.id)}</div><div style="font-size:10.5px;color:${bc};font-weight:700;letter-spacing:.4px">${title}</div></div>`;
   const stem=(inner,h)=>`<div class="ncol"><div class="nstem" style="height:${h}px"></div>${inner}</div>`;
-  const prin=ns.filter(isPrincipal), bench=ns.filter(x=>!isPrincipal(x));
+  /* 04 Dec 2026, his decision: the partners stand between the co-founder and the associates, labelled PARTNER with no rank, on a stem between theirs */
+  const prin=ns.filter(isPrincipal), pals=ns.filter(x=>!isPrincipal(x)&&x.partner), bench=ns.filter(x=>!isPrincipal(x)&&!x.partner);
   const cols=prin.map(x=>stem(node(x,'var(--gold)',(isDeparted(x.id)?PRINCIPAL_TITLE.toUpperCase()+' &middot; DEPARTED':PRINCIPAL_TITLE.toUpperCase())),12))
+    .concat(pals.map(x=>stem(node(x,'var(--vio)','PARTNER'),30)))
     .concat(bench.map(x=>stem(node(x,'var(--vio)','ASSOCIATE &middot; #'+(x.rNum||1)),48))) // set lower on a longer stem
     .join('');
   const vac=PEOPLE.roles.filter(r=>!r.holder);
-  const dep=prin.filter(x=>isDeparted(x.id)).concat(bench.filter(x=>isDeparted(x.id)));
+  const dep=prin.filter(x=>isDeparted(x.id)).concat(pals.filter(x=>isDeparted(x.id)),bench.filter(x=>isDeparted(x.id)));
   /* 11 Nov 2026, his answer "one line": a departure and a vacancy were a card each above the figures. They are settled facts,
      said once under the tree; the tree still marks the departed founder on his own node. */
   const gone=dep.map(x=>ID(x.id)+' left '+departOf(x.id).since);
@@ -21579,7 +21583,7 @@ function tabNetwork(){
   const nDs=ns.reduce((a,x)=>a+(x.dsResell||0),0);                       // end customers sold to on your behalf
   const nRef=ns.reduce((a,x)=>a+((x.referrals&&x.referrals.length)||0),0);// customers introduced
   const summary=`<div class="kpis k4" style="margin-top:6px">
-    <div class="kpi salt-kpi"><div class="l salt-kpi__label">Partners</div><div class="v salt-kpi__value">${ns.length}</div><div class="n salt-kpi__note">${ns.filter(isPrincipal).length?`1 ${PRINCIPAL_TITLE.toLowerCase()} &middot; `:''}${ns.filter(x=>!isPrincipal(x)).length} associate${ns.filter(x=>!isPrincipal(x)).length===1?'':'s'}</div></div>
+    <div class="kpi salt-kpi"><div class="l salt-kpi__label">Network</div><div class="v salt-kpi__value">${ns.length}</div><div class="n salt-kpi__note">${[prin.length?`${prin.length} ${PRINCIPAL_TITLE.toLowerCase()}`:'',pals.length?`${pals.length} partner${pals.length===1?'':'s'}`:'',`${bench.length} associate${bench.length===1?'':'s'}`].filter(Boolean).join(', ')}</div></div>
     <div class="kpi salt-kpi"><div class="l salt-kpi__label">Bought from you</div><div class="v salt-kpi__value">${fmt0(tR1)}</div><div class="n salt-kpi__note">their own orders &middot; R1</div></div>
     <div class="kpi salt-kpi g"><div class="l salt-kpi__label">Sold for you</div><div class="v salt-kpi__value">${fmt0(tR2)}</div><div class="n salt-kpi__note">${nDs} onward ${nDs===1?'sale':'sales'} &middot; R2</div></div>
     <div class="kpi salt-kpi p"><div class="l salt-kpi__label">Margin brought in</div><div class="v salt-kpi__value">${fmt0(tIntro)}</div><div class="n salt-kpi__note">${nRef} introduced, every order &middot; R3</div></div>

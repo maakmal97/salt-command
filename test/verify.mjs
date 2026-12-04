@@ -49190,6 +49190,11 @@ await (async () => {
   /* its mutations: ./partner-reward.mutations.json */
   await (await import("./partner-reward.mjs")).run({ ok });
 })();
+section("04 Dec 2026: a partner carries the title, not a rank, on the Desk's Associates page");
+await (async () => {
+  /* its mutations: ./partner-title.mutations.json */
+  await (await import("./partner-title.mjs")).run({ ok });
+})();
 section("10 Nov 2026: salt's Floor carries the non-revenue salt, measured live, and the Set Price and the Ceiling stay on COGS");
 await (async () => {
   await (await import("./floor-nrs.mjs")).run({ ok });
