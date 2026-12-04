@@ -1,0 +1,38 @@
+[
+ {
+  "name": "A1 the card's first column is 70px, not the recipe's 66px (04 Dec 2026, jsdom 31)",
+  "file": "master/salt_command.html",
+  "find": "grid-template-columns: 66px minmax(0, 1fr) auto auto;",
+  "replace": "grid-template-columns: 70px minmax(0, 1fr) auto auto;"
+ },
+ {
+  "name": "A2 the card's radius is a restated 12px, not the recipe's token (04 Dec 2026, jsdom 31)",
+  "file": "master/salt_command.html",
+  "find": "border-radius: var(--salt-radius-sm);\n  padding: 13px 16px;",
+  "replace": "border-radius: 12px;\n  padding: 13px 16px;"
+ },
+ {
+  "name": "A3 the kind reads brass, not the severity variable (04 Dec 2026, jsdom 31)",
+  "file": "master/salt_command.html",
+  "find": "text-transform: uppercase;\n  color: var(--salt-sev);\n  padding-top: 3px;",
+  "replace": "text-transform: uppercase;\n  color: var(--salt-brass);\n  padding-top: 3px;"
+ },
+ {
+  "name": "A4 the bar's fill reads brass, not the severity variable (04 Dec 2026, jsdom 31)",
+  "file": "master/salt_command.html",
+  "find": "border-radius: 99px; background: var(--salt-sev); opacity: 0.6;",
+  "replace": "border-radius: 99px; background: var(--salt-brass); opacity: 0.6;"
+ },
+ {
+  "name": "A5 a rule chip reads the old --sev, which no card sets (04 Dec 2026, jsdom 31)",
+  "file": "master/salt_command.html",
+  "find": "color:var(--salt-sev,var(--dim));border:1px solid var(--salt-sev,var(--line))",
+  "replace": "color:var(--sev,var(--dim));border:1px solid var(--salt-sev,var(--line))"
+ },
+ {
+  "name": "A6 the bar is 6px, not the recipe's 4px (04 Dec 2026, jsdom 31)",
+  "file": "master/salt_command.html",
+  "find": "grid-column: 1 / -1;\n  height: 4px;",
+  "replace": "grid-column: 1 / -1;\n  height: 6px;"
+ }
+]

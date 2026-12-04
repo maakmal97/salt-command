@@ -1,3 +1,5 @@
 [
- {"name":"the Coverage map is drawn for the window, not the page column","find":"return (m&&m.clientWidth)||(((typeof window","replace":"return (((typeof window"}
+ {"name":"the Coverage map is drawn for the window, not the page column","find":"return (m&&m.clientWidth)||(((typeof window","replace":"return (((typeof window"},
+ {"name":"V2 the orb's recipe draws the Sections button on a laptop (04 Dec 2026, jsdom 31)","find":".navbtn,.navbtn.salt-orb{display:none;}","replace":".navbtn{display:none;}"},
+ {"name":"V3 the floating menu holds to 1440px (04 Dec 2026, jsdom 31)","find":"@media(max-width:1079.98px){\n  .navbtn,.navbtn.salt-orb{display:grid;}","replace":"@media(max-width:1440px){\n  .navbtn,.navbtn.salt-orb{display:grid;}"}
 ]
