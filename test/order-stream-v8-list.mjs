@@ -196,5 +196,11 @@ export async function run({ ok, pageWork }) {
     const withB = await units2(oilDoc.body), without = await units2(oilDoc.body.replace(/ data-b="[0-9-]+"/g, ""));
     ok(!!withB && withB === without && withB !== uSalt,
       "7d a line with no data-b falls back to its drawing");
+    /* 04 Dec 2026: a coin drawn as its shape alone carries no letter, and the year card reads that drawing by its shape (yearMark's no-letter branch,
+       which the lettered drawing above never reaches) */
+    const noB = oilDoc.body.replace(/ data-b="[0-9-]+"/g, ""), bareBody = noB.replace(/<text class="amb-thumb__letter"[^>]*>[^<]*<\/text>/g, "");
+    const bare = await units2(bareBody);
+    ok(bareBody !== noB && !/<text\b/.test(bareBody) && bare === withB,
+      "7d a line with no data-b and a drawing with no letter falls back to its shape: " + JSON.stringify({ letterTaken: bareBody !== noB, same: bare === withB }));
   } finally { for (const p of pages) p.close(); }
 }
