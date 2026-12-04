@@ -18,7 +18,7 @@ export async function run({ ok }) {
   const O = await import("../src/orders.js");
   const { JSDOM } = await import("jsdom");
   const { envAtZero, answeredOnly } = await import("./jsdom-answers.mjs");
-  const until =async (f, n = 100) => { for (let i = 0; i < n && !f(); i++) await new Promise((r) => setTimeout(r, 10)); return f(); };
+  const until = async (f, n = 100) => { for (let i = 0; i < n && !f(); i++) await new Promise((r) => setTimeout(r, 10)); return f(); };
 
   /* ---- 1: the route */
   const s = await surface();

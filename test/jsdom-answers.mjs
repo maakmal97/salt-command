@@ -27,7 +27,7 @@ import { JSDOM } from "jsdom";
    other feature on the window's size or shape (range syntax, an em, rem or calc() length, device-width, aspect-ratio, orientation) would be
    answered for jsdom's 1024x768 with no check knowing, so the rewrite throws on the page instead, naming each such feature. */
 export const envAtZero = (text) => text.replace(/\benv\(\s*([a-z]+(?:-[a-z]+)+)\s*\)/gi, "env($1, 0px)");
-const GEOMETRY = /width|height|aspect-ratio|orientation/i, PLAIN = /^\s*(min|max)-(width|height)\s*:\s*[\d.]+px\s*$/i;
+const GEOMETRY = /width|height|aspect-ratio|orientation/i, PLAIN = /^\s*(min|max)-(width|height)\s*:\s*[\d.]+px\s*$/;   /* case-sensitive, as the four rewrites are: `(MIN-WIDTH: 720PX)` is refused, not passed unanswered */
 const groups = (q) => { const out = []; let depth = 0, from = 0;
   for (let i = 0; i < q.length; i++) { if (q[i] === "(") { if (depth++ === 0) from = i + 1; } else if (q[i] === ")" && depth > 0 && --depth === 0) out.push(q.slice(from, i)); }
   return out; };

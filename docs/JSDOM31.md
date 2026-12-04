@@ -324,15 +324,15 @@ push, measure after, and record the whole session. The session started as one na
 ### Opus review (max) findings and how each was settled
 
 The first Opus max review (the heap-crash session's) of the nineteen re-aims; settled in this session (verified from the commits):
-- HIGH 1, the brass hairline check vacuous (`verify.mjs:42148`): re-aimed by the sentinel move, proved red by its two PAGE_CSS mutations (1eb697a0).
+- HIGH 1, the brass hairline check vacuous (`verify.mjs:42148`): re-aimed by the sentinel move, proved red by its two PAGE_CSS mutations (the tightening commit).
   The second review found that move vacuous too (the Counter defines no brass token; a literal `#c5a059` passed): re-aimed to Ambient's own fill
   tokens and proved red by a literal brass fill on each control (5.2).
-- MEDIUM 2, Ghosts lost its radius proof (`.navlink.salt-ghost{border-radius:100px}` passed): radius read with `--salt-radius-pill` moved to 13px, G7 and G8 (1eb697a0).
-- MEDIUM 3, `test/no-scrollbars.mjs:41` let `scrollbar-width:initial !important` through: unset/initial exempt only when not important (`getPropertyPriority`), B5 (1eb697a0).
-- LOW 7, no-scrollbars B4.1 reads the overflow longhands (1eb697a0).
+- MEDIUM 2, Ghosts lost its radius proof (`.navlink.salt-ghost{border-radius:100px}` passed): radius read with `--salt-radius-pill` moved to 13px, G7 and G8 (the tightening commit).
+- MEDIUM 3, `test/no-scrollbars.mjs:41` let `scrollbar-width:initial !important` through: unset/initial exempt only when not important (`getPropertyPriority`), B5 (the tightening commit).
+- LOW 7, no-scrollbars B4.1 reads the overflow longhands (the tightening commit).
 - Sweep of the reviewer's 50 `getComputedStyle` sites: one more weak check, `test/counter-tablet.mjs:77` (radius and max-height compared as resolved values), now read again
-  with every `--amb-*` token moved (1eb697a0). Two vacuous checks in all.
-- LOW 4: the hand proofs filed as manifests (158e81f0): Actions A1 to A6, Ghosts G1 to G6, Tables T1 and T2, v684 V2 and V3, Home's pay foot tap heights, Account's column placement.
+  with every `--amb-*` token moved (the tightening commit). Two vacuous checks in all.
+- LOW 4: the hand proofs filed as manifests (the manifests commit): Actions A1 to A6, Ghosts G1 to G6, Tables T1 and T2, v684 V2 and V3, Home's pay foot tap heights, Account's column placement.
   12 manifests re-run, 161 mutations, all red; every-mutation-needle green.
 - LOW 5 and 6, stale comments and docs (the words step). LOW 8, a quiet-laptop re-measure: section 6.
 - Not a finding: the 7d check (a coin drawn with no letter) was added by the heap-crash session after a mutation there went unnoticed since about 22 Nov; its mutation of
