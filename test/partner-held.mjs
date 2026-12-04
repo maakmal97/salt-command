@@ -4,7 +4,8 @@
    reads it. His -R account keeps the Floor (a resale is to an end buyer), and so does everyone else.
    1. heldFor: his own account is held to RM 750 at 12.5 under a Floor of RM 900, RM 80 at 1 unit over a Floor of RM 75, and his schedule off the
       board; his -R account, a stranger and a customer whose card sits under the Floor (-100%) keep the Floor; so does a partner the snapshot does
-      not name yet, one whose card cannot be read, and one the book no longer names.
+      not name yet, one whose card cannot be read, and one the book no longer names. partnerResale names a -R account whose owner the book or the snapshot
+      names a partner, never his own account or a stranger's -R.
    2. The drafter's flags: RM 750 for 12.5 on COGS of RM 60 a unit draws no flag 3 or 4 for him; RM 745 is under their partner price by RM 5 in
       his words, and so is RM 77 for 1 unit over the Floor; RM 750 is RM 150 under the Floor for a stranger and for his -R account.
    3. The refusals: under his held figure the ask and floorRefusal name their partner price, the ask saying a loss only under what the order
@@ -18,7 +19,10 @@
       asked by RM 5 in his words; a stranger at RM 750 and his order for a friend are asked by RM 150; an agreed order amended to RM 750
       (restateTap) is filed unasked and RM 745 is asked, while a row of his on his -R account and a friend's order with no row are held to the
       Floor; the Counter's own amendment to 12.5 units at his card is relayed to the site, one for a friend is refused; an offer he made at his
-      price and taken once a costlier lot moved it is refused in his words, or in the Floor's where the -100% post holds it.
+      price and taken once a costlier lot moved it is refused in his words, or in the Floor's where the -100% post holds it. At the live supplier's price
+      (RM 700 for 12.5, the -100% post RM 750): his order for a friend placed at his list with no figure typed is asked by RM 150 under the Floor and with
+      his reason approved marked; one placed at 2 units and made 10 with no figure is asked on his card refilled at RM 645, by RM 75, and taken marked; the
+      Counter's amendment making one for a friend is held to the Floor itself, while his own is relayed at his card.
    Every code, username and order id is invented. Mutations: test/partner-held.mutations.json. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -90,6 +94,12 @@ export async function run({ ok, skip }) {
   ok(HX(QA).floor === 900 && !HX(QA).held && HX(QB).floor === 900 && !HX(QB).held && HX(QC).floor === 900 && !HX(QC).held && HX(PA).floor === 750 && HX(PA).held === "partner",
     "his price holds only where the book and the snapshot both name him a partner and his card is read: one the snapshot does not name yet, one with no card and one the book no longer names keep the Floor of RM 900, never a hold of RM 0: "
       + J([HX(QA), HX(QB), HX(QC)]));
+  /* Fable's whole-diff review: a -R account is a partner's resale where either the book or the snapshot names its owner, the safe side, since his
+     list may still be his partner price; never his own account, nor a stranger's -R */
+  const PRS = (c) => DR.partnerResale(bookX, "salt", c);
+  ok(PRS(PA + "-R") && PRS(QA + "-R") && PRS(QC + "-R") && !PRS(PA) && !PRS(SA + "-R") && !PRS(null),
+    "a partner's -R account is his resale where the book or the snapshot names him, either one, and never his own account or a stranger's -R: "
+      + J({ PA: PRS(PA + "-R"), QA: PRS(QA + "-R"), QC: PRS(QC + "-R"), own: PRS(PA), stranger: PRS(SA + "-R") }));
 
   /* 2. THE DRAFTER'S FLAGS */
   const flagsAt = (party, qty, total) => (DR.draftRow({ at: "2026-11-21T01:00:00.000Z", payload: { mode: "new", product: "salt", direction: "SELL", party, qty, total, cash: 0, kg: 0, date: "2026-11-21" } }, book).flags || [])
@@ -363,4 +373,42 @@ export async function run({ ok, skip }) {
     "taken once a lot at RM 62 a unit puts his price at RM 775, his offer at RM 750 is refused in his words, with the Floor (RM 930) beside his figure: " + J(tE));
   ok(tF.offered === 200 && tF.status === 409 && tF.error === "RM 750 is under the floor of RM 775 at 12.5 unit, so it cannot be set" && tF.floor && tF.floor.rm === 775 && tF.held === undefined,
     "taken once his price is RM 800 and the -100% post RM 775, it is held to the post, in the Floor's words and with no held figure: " + J(tF));
+
+  /* Fable's whole-diff review (his decision): HIS ORDER FOR A FRIEND NEVER BOOKS UNDER THE FLOOR UNASKED. At the live supplier's price, RM 700 for 12.5,
+     the -100% post is RM 750, his price RM 750 and the Floor RM 900; one sealed list serves his own orders and his orders for a friend */
+  setState("PRICING", pricingAt(60, 700));
+  /* placed at his list with no figure typed: read as typed, so asked once in the Floor's words; with his reason it stands marked and his yes approves it */
+  const fl1 = await place("PA", 12.5, 750, { forFriend: true });
+  const pvF1 = await call("/orders/" + fl1.id + "/preview", {}), pvF1W = await call("/orders/" + fl1.id + "/preview", { oneOff: WHY });
+  const acF1 = await call("/orders/" + fl1.id + "/accept", { delivery: 0, hash: pvF1W.j.hash, oneOff: WHY });
+  const dF1 = draftOf(fl1.id), mF1 = dF1 && dF1.row.oneOff;
+  ok(pvF1.status === 409 && pvF1.j.error === S150 && pvF1W.status === 200 && pvF1W.j.row && pvF1W.j.row.oneOff && pvF1W.j.row.oneOff.by === 150
+    && (pvF1W.j.flags || []).includes("One-off: RM 150 under the Floor, his reason: " + WHY + ".") && acF1.status === 200 && acF1.j.approved === true
+    && dF1 && dF1.status === "approved" && dF1.row.customer === PA + "-R" && dF1.row.total === 750 && !!mF1 && mF1.side === "under" && mF1.by === 150 && mF1.why === WHY,
+    "his order for a friend placed at his list of RM 750 for 12.5, no figure typed, is asked by RM 150 under the Floor; with his reason his yes approves it on his -R account, marked: "
+      + J({ pv: [pvF1.status, pvF1.j.error], pvW: [pvF1W.status, pvF1W.j.row && pvF1W.j.row.oneOff], ac: [acF1.status, acF1.j.error, acF1.j.approved], d: dF1 && [dF1.status, dF1.row.customer, dF1.row.total, mF1] }));
+  /* placed at 2 units at his list (RM 160, over the Floor of RM 145 there) and made 10 with no figure: the card refilled at the new size, RM 645 under
+     a Floor of RM 720, is read as typed, asked in the Floor's words, and his offer for their yes goes with his reason, which the row they take carries */
+  const fl2 = await place("PA", 2, 160, { forFriend: true });
+  const pvF2 = await call("/orders/" + fl2.id + "/preview", { qty: 10 }), pvF2W = await call("/orders/" + fl2.id + "/preview", { qty: 10, oneOff: WHY });
+  const ofF2 = await call("/orders/" + fl2.id + "/offer", { qty: 10, delivery: 0, hash: pvF2W.j.offerHash, oneOff: WHY, rid: rid() });
+  await O.customerMove(senv, WHO.PA[1], fl2.id, "take", { rid: rid() });
+  const tkF2 = await takeOffer(denv, fl2.id), dF2 = draftOf(fl2.id), mF2 = dF2 && dF2.row.oneOff;
+  ok(pvF2.status === 409 && pvF2.j.error === "RM 75 under the Floor of RM 720 at 10 unit: a loss of RM 75 on this order. Give a reason and it stands as a one-off." && pvF2W.status === 200
+    && pvF2W.j.needsYes === true && pvF2W.j.row && pvF2W.j.row.total === 645 && pvF2W.j.row.oneOff && pvF2W.j.row.oneOff.by === 75 && ofF2.status === 200 && tkF2.approved === true
+    && dF2 && dF2.row.customer === PA + "-R" && dF2.row.qty === 10 && dF2.row.total === 645 && !!mF2 && mF2.by === 75 && mF2.why === WHY,
+    "his order for a friend made 10 units with no figure takes his card refilled at RM 645, asked by RM 75 under the Floor of RM 720; his offer with his reason, once taken, books it marked: "
+      + J({ pv: [pvF2.status, pvF2.j.error], pvW: [pvF2W.status, pvF2W.j.error, pvF2W.j.row && pvF2W.j.row.total], of: [ofF2.status, ofF2.j.error], tk: [tkF2.status, tkF2.error, tkF2.approved], d: dF2 && [dF2.row.qty, dF2.row.total, mF2] }));
+  /* the Counter's own amendment: his order made 12.5 units is relayed at his card, RM 750, held to his price; made one for a friend it is held to the
+     Floor itself, not the -100% post of RM 750, so nothing is relayed */
+  const c3 = await place("PC", 6.25, 445), c3F = await place("PC", 6.25, 445);
+  const before3 = sent.length;
+  const am3 = await amendOrder(denv, c3.id, { u: WHO.PC[1], product: "salt", qty: 12.5, mode: "collect", rid: rid() });
+  const am3F = await amendOrder(denv, c3F.id, { u: WHO.PC[1], product: "salt", qty: 12.5, mode: "collect", forFriend: true, rid: rid() });
+  const rel3 = sent.slice(before3);
+  ok(am3.code !== "amendPrices" && rel3.filter((x) => x.includes("/" + c3.id + "/replace") && /"total":750\b/.test(x)).length === 1
+    && am3F.code === "amendPrices" && rel3.filter((x) => x.includes("/" + c3F.id + "/replace")).length === 0,
+    "at the live supplier's price his own amendment to 12.5 units is relayed at his card of RM 750, and one that makes it an order for a friend is held to the Floor of RM 900, so nothing is relayed: "
+      + J({ own: [am3.code, am3.error], friend: [am3F.code, am3F.error], relayed: rel3.length }));
+  setState("PRICING", PRICING);
 }

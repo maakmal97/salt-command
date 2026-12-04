@@ -547,8 +547,16 @@ export function heldFor(book, product, qty, code) {
   const card = PRICING_ENGINE.cardAt(book.pricing, owner, product || "salt", qty).card;
   return isNum(card) && card > 0 ? Object.assign({}, fl, { floor: +(+card).toFixed(2), held: "partner", trueFloor: fl.floor }) : fl;
 }
+/* 04 Dec 2026 (Fable's whole-diff review, his decision): A PARTNER'S -R ACCOUNT KEEPS THE FLOOR, so nothing books under it unasked. One sealed list
+   serves his own orders and his orders for a friend, and from about 6 units his card, his partner price, is under the Floor. True where `code` is a
+   -R account whose owner the book or the pricing snapshot, which trails it, names a partner: either one, the safe side */
+export function partnerResale(book, product, code) {
+  if (typeof code !== "string" || !POSITION_ENGINE.isBucket(code)) return false;
+  const owner = POSITION_ENGINE.ownerCode(code), snap = book && book.pricing && book.pricing.byProduct && book.pricing.byProduct[product || "salt"];
+  return ((book && book.state && book.state.partners) || []).includes(owner) || ((snap && snap.partners) || []).includes(owner);
+}
 /* the mark a row's figure is held to, for the one-off flag's words: "partner" on a partner's own account, held to his price at every size */
-const heldOf = (book, row) => { const h = row && heldFor(book, row.product || "salt", +row.qty, row.customer); return h && h.held ? h.held : null; };
+const heldOf =(book, row) => { const h = row && heldFor(book, row.product || "salt", +row.qty, row.customer); return h && h.held ? h.held : null; };
 
 /* ---- what a party pays: flag 2 below and the card's "usual" read this one copy (S11 11.1) ---- */
 /* Only rows that actually MOVED count as history. A pending row is an intention: nothing was

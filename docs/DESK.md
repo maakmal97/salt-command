@@ -229,7 +229,11 @@
   stand, on the account it will book to by the drafter's rule (an R2 with an associate on that associate's resale account whoever the end buyer, an R2 cleared on its buyer or the associate, an R3
   and any other row on its buyer), whenever its units or price change, or its account changes with a partner's own account on either side (a row mis-booked
   between two other accounts, strangers or -R accounts, is put right as before). **His -R (resale) account and every non-partner keep the Floor exactly as before (D6)**: his order for a friend
-  books to his -R account, so a figure for it is asked as under the Floor, and the Counter's amendment that makes an order of his one for a friend is refused at his card. `boundaryScan` raises no
+  books to his -R account, so a figure for it is asked as under the Floor. One sealed list serves his own orders and his orders for a friend, and from about 6 units his card is under the
+  Floor, so goods for a friend with no figure typed (his list, or his card refilled at a new size) are read as typed where they are under it (Fable's whole-diff review, his decision):
+  asked once in the Floor's words, they stand marked with his reason, and are never booked under it unasked (`partnerResale` in `src/drafter.js`, read in `previewAck`, so on Accept, the
+  preview and his offer for their yes). The Counter's amendment that makes an order of his one for a friend is held to the Floor itself, never the -100% post under it, so it is refused at his
+  card wherever that is under the Floor. `boundaryScan` raises no
   Margin floor row for a partner's own row at or over its own cost, and lists his own Pending order under his price as "Pending under partner price". The words everywhere are "their partner
   price": a partner "pays their partner price". `test/partner-held.mjs`, and the words' guard in `test/partner.mjs`.
 - **Every salt sale carries the day's Median** (his decision of 04 Dec 2026). `src/drafter.js` `listStamp` stamps `medRM` and `medQty` beside `listRM` and `listQty`: the Median Price at the row's size

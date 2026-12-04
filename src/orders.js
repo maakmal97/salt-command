@@ -23,7 +23,7 @@
 import { sendPush } from "./push.js";
 import { boundOf, boundOk, onItsWay, landedBy } from "./way.js";
 import { wayBound, versionToken, snapshotWithSource, tokenFrom, BookDown, BOOK_TOKEN } from "./book-read.js";
-import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, heldFor, bandFor, leastFor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
+import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, heldFor, partnerResale, bandFor, leastFor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { admitInput, admitInputs } from "./input-admission.js";
 import { makerRequestFingerprint } from "./maker-request.js";
@@ -432,7 +432,11 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
   /* 04 Dec 2026 (his decision): what a figure on this order is held to: his partner price on a partner's own order, at every size (the drafter's
      heldFor), else the Floor; an order for a friend books to his -R account and keeps the Floor. The card shows fl, the Floor, and `held` beside it */
   const held = heldFor(book, product, qty, partyOnBook(agreed, code));
-  const typed = price != null ? price : (ctx && ctx.again && why ? goods : null);
+  /* Fable's whole-diff review (his decision): his order for a friend books to his -R account, which keeps the Floor, while the list it was placed
+     from, or the card a new size refills it with (placedTerms), is his partner price: such goods under the Floor are read as typed, so they are
+     asked once in the Floor's words and stand marked with his reason, never booked under it unasked */
+  const friendUnder = price == null && !!held && goods < held.floor - 0.005 && partnerResale(book, product, partyOnBook(agreed, code));
+  const typed = price != null ? price : ((ctx && ctx.again && why) || friendUnder ? goods : null);
   let out = typed != null ? outsideBand(typed, held, bandFor(book, product, qty)) : null;
   if (out && !why) { if (!(ctx && ctx.unasked)) return bandRefusal(out, held, qty); out = null; }
   /* 28 Nov 2026: their yes to an offer (`unasked`: anything he typed was asked when he made it) may carry their own card, which on salt's three
@@ -995,8 +999,11 @@ export async function amendOrder(env, id, body) {
   /* 28 Nov 2026: on salt's three curves their card may sit under the Floor, held to the lower of it and the -100% post (leastFor); 04 Dec 2026: and
      a partner's own order to the lower of that and his partner price (the drafter's heldFor), read on the order as it will stand (Fable's review:
      the replacement books by its own forFriend), an order for a friend keeping the Floor */
-  const own = heldFor(book, body.product, body.qty, partyOnBook({ forFriend: body.forFriend === true }, owner));
-  const least = own ? Math.min(leastFor(book, body.product, body.qty), own.floor) : leastFor(book, body.product, body.qty);
+  const party = partyOnBook({ forFriend: body.forFriend === true }, owner), own = heldFor(book, body.product, body.qty, party);
+  /* Fable's whole-diff review (his decision): and one for a friend of a partner to the Floor itself, never the -100% post under it, his -R account
+     keeping the Floor while his card is his partner price */
+  const least = floor && partnerResale(book, body.product, party) ? floor.floor
+    : own ? Math.min(leastFor(book, body.product, body.qty), own.floor) : leastFor(book, body.product, body.qty);
   if (!Number.isFinite(quoted) || !(quoted > 0) || !floor || floor.exact !== true || quoted < least - 0.009)
     return { ok: false, status: 409, error: "this size has no current card above the floor", code: "amendPrices" };
   Object.assign(replacement, { total: quoted, unit: +(quoted / body.qty).toFixed(2), buildId: revision.id });

@@ -26,8 +26,8 @@
  {
   "name": "the Counter's amendment is held to the -100% post and the Floor again",
   "file": "src/orders.js",
-  "find": "  const least = own ? Math.min(leastFor(book, body.product, body.qty), own.floor) : leastFor(book, body.product, body.qty);",
-  "replace": "  const least = leastFor(book, body.product, body.qty);"
+  "find": "    : own ? Math.min(leastFor(book, body.product, body.qty), own.floor) : leastFor(book, body.product, body.qty);",
+  "replace": "    : leastFor(book, body.product, body.qty);"
  },
  {
   "name": "restateTap reads the Floor again",
@@ -307,5 +307,41 @@
   "file": "src/maker-inputs.js",
   "find": "row.rev === \"R2\" && !af.assoc ? af.party || POSITION_ENGINE.ownerCode(row.customer)",
   "replace": "row.rev === \"R2\" && !af.assoc ? POSITION_ENGINE.ownerCode(row.customer)"
+ },
+ {
+  "name": "a partner's order for a friend under the Floor books unasked, placed at his list or refilled at a new size",
+  "file": "src/orders.js",
+  "find": "((ctx && ctx.again && why) || friendUnder ? goods : null)",
+  "replace": "(ctx && ctx.again && why ? goods : null)"
+ },
+ {
+  "name": "a resize refills the card at the size placed, not the new one",
+  "file": "src/orders.js",
+  "find": "const card = cardAt(book.pricing, o.code, o.product || \"salt\", qty).card;",
+  "replace": "const card = cardAt(book.pricing, o.code, o.product || \"salt\", +o.qty).card;"
+ },
+ {
+  "name": "the Counter's amendment for a partner's friend is held to the -100% post under the Floor",
+  "file": "src/orders.js",
+  "find": "const least = floor && partnerResale(book, body.product, party) ? floor.floor",
+  "replace": "const least = floor && partnerResale(book, body.product, party) ? Math.min(leastFor(book, body.product, body.qty), floor.floor)"
+ },
+ {
+  "name": "partnerResale misses a -R account the snapshot alone names",
+  "file": "src/drafter.js",
+  "find": " || ((snap && snap.partners) || []).includes(owner);\n}",
+  "replace": ";\n}"
+ },
+ {
+  "name": "partnerResale misses a -R account the book alone names",
+  "file": "src/drafter.js",
+  "find": "  return ((book && book.state && book.state.partners) || []).includes(owner) || ((snap",
+  "replace": "  return ((snap"
+ },
+ {
+  "name": "partnerResale reads a partner's own account as his resale",
+  "file": "src/drafter.js",
+  "find": "  if (typeof code !== \"string\" || !POSITION_ENGINE.isBucket(code)) return false;",
+  "replace": "  if (typeof code !== \"string\") return false;"
  }
 ]
