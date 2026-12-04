@@ -217,15 +217,24 @@
   the fold files the code in `partners` and appoints an associate with their -R account if they are none, so a partner
   keeps every associate property. The desk shows the standing at once and the card reads waiting under Approve. The book names two partners, CM4-TO and CA2-SEN.
   `test/partner-control.mjs`, `test/partner.mjs`.
-- **A partner is held to his own figure, not the Floor** (his decision of 04 Dec 2026). Every road holds a partner's own row to his own price, above or below it: Accept, the Counter's amendment,
-  `restateTap`, Salt Admin's readings (`src/maker-inputs.js`, the sale reading and ledger-amend), the drafter's flags 3 and 4 and the Desk's `boundaryScan`. The one reader is the drafter's
-  `heldFor(book, product, qty, code)`: `floorFor`'s answer, and for an owner in `state.partners` (a bucket excepted) the figure lowered to the partner price where that sits under the Floor, marked
-  `held: 'partner'`. A figure under it is asked in partner words ("under their partner price of RM x") and says the loss when it is under COGS. **His -R (resale) account and every non-partner keep
-  the Floor exactly as before**, so an order for a friend at his own list price is asked as under the Floor. Off the grid and past its maximum his schedule applies; a card that cannot be read gives
-  the Floor. `boundaryScan` raises no Margin floor row for a partner's own row at or over its own cost. `test/partner-held.mjs`.
+- **A partner is held to his own figure, not the Floor** (his decision of 04 Dec 2026). Every road holds a partner's own row to his own price at every size, over the Floor as well as under it:
+  Accept, the Counter's amendment, `restateTap`, Salt Admin's readings (`src/maker-inputs.js`, the sale reading and ledger-amend), the drafter's flags 3 and 4 and the Desk's `boundaryScan`. The one
+  reader is the drafter's `heldFor(book, product, qty, code)`: `floorFor`'s answer, and for an owner in `state.partners` (a bucket excepted) whom the pricing snapshot names a partner too, his card at
+  the size, marked `held: 'partner'` with the Floor itself kept as `trueFloor`. His card is never under COGS, so the hold never is; off the board and past its last size it is his schedule as
+  `cardAt` quotes it; a card that cannot be read, or a snapshot that does not name him yet, gives the Floor. A figure under it is asked in partner words ("under their partner price of RM x", a loss
+  said only when it is also under what the order costs), between the Floor and his card as well; the refusal keeps `floor.rm` the Floor itself and puts his figure in `held`, and `underFloor` rides
+  only on a figure under the Floor itself. Accept's preview answers `held: {rm, mark, under}` beside the Floor: the Counter's one-tap agree (`stmt/maker.js` `asPlaced`, `sheetFollow`) waits for him
+  whenever `held.under` is true or a preview carries no `held` (a Desk not yet updated), never on a flag's words, and Salt Admin's Floor tile reads the figure (no ember at his price). `restateTap`
+  reads the row's own account where the book holds the row, else the order's; the Counter's amendment reads the order as it will stand. A Correction on Salt Admin is checked as the row will
+  stand, on the account it will book to by the drafter's rule (an R2 with an associate on that associate's resale account whoever the end buyer, an R2 cleared on its buyer or the associate, an R3
+  and any other row on its buyer), whenever its units, price or that account change. **His -R (resale) account and every non-partner keep the Floor exactly as before (D6)**: his order for a friend
+  books to his -R account, so a figure for it is asked as under the Floor, and the Counter's amendment that makes an order of his one for a friend is refused at his card. `boundaryScan` raises no
+  Margin floor row for a partner's own row at or over its own cost, and lists his own Pending order under his price as "Pending under partner price". The words everywhere are "their partner
+  price": a partner "pays their partner price". `test/partner-held.mjs`, and the words' guard in `test/partner.mjs`.
 - **Every salt sale carries the day's Median** (his decision of 04 Dec 2026). `src/drafter.js` `listStamp` stamps `medRM` and `medQty` beside `listRM` and `listQty`: the Median Price at the row's size
   on the day it is drafted, the engine's `medianAt(pricing, product, qty)` off the snapshot's policy (the day's move and any price test in it); a purchase and any other product carry none. The fold
-  (`engine/apply.mjs`) re-stamps a restated size on its own day; the same size, a restated total alone and a restated party keep the stamp. `test/partner-median.mjs`.
+  (`engine/apply.mjs`) re-stamps a restated size, by a Correction or a Modification, on its own day; the same size, a restated total alone and a restated party keep the stamp. A Correction that moves
+  the stamp keeps the one it replaced on its step as `medWas` (beside `was`, as the one-off mark's `oneOffWas` is), so an undo of that step puts it back. `test/partner-median.mjs`.
 - **NRV is the Median Price on a book that has one, the stated price on a board** (IAS 2.6): the least a customer but a
   partner is quoted at 0%, so the IAS 2.9 test can bind; the Ceiling is never the basis, nor a customer's discount (21 Oct 2026).
 - **There are no price levels** (removed 18 Oct 2026). `TIER_NAMES`, the `fiveTiers` multiples branch, `levelAt`,
@@ -320,15 +329,19 @@
   and `loyal.since`; the day of the version that shipped it), a partner's own row, his -R row, or a first-week referee row (R3) he introduces counts in `rewardWalk` only when its total is strictly
   above the `medRM` stamped on it at its size (`medQty` equal to its qty), and then in full; the step is unchanged. At the Median exactly, nothing. The engine's `partnerGate(book, id)` is null where the
   scheme names no day or the party is no partner; `overMedian(gate, row)` is true for a row dated before the day (it stands as booked: CM4-TO's two reward units stand) and otherwise needs the
-  stamp. **A row on or after the day with no stamp at its size counts nothing (fail closed)**; the walk returns `gated` and `unstamped` rids, and the fold's move line says "carries no Median stamp at its
-  size, so it counts nothing". An undated row is an old row and stands; goodwill rows are unchanged. `rewardReading` and `rewardCrossOf` (`engine/stages.mjs`) take `opts.med` and `opts.day`: a gated order
-  returns `under: true`, reaches nothing and adds no margin, and `src/orders.js` Accept passes `medianAt(book.pricing, 'salt', qty)` and the row's day, so Accept promises no unit on an order under the
-  Median (no `rwd`, no `rwdStep`). The Desk's `rewardBookView` carries `partners` so its own walk gates the same way. Known limit: no date records when a party became a partner, so the gate reads
-  today's list. `test/partner-reward.mjs`.
+  stamp. **A row on or after the day with no stamp at its size counts nothing (fail closed)**; the walk returns `gated` and `unstamped` rids (paid rows), and the fold says so from the row's mint, paid
+  or not: "partner: sN of X carries no Median stamp at its size, so it counts nothing toward Y's reward". An undated row is an old row and stands; goodwill rows are unchanged. `rewardReading` and
+  `rewardCrossOf` (`engine/stages.mjs`) take `opts.med` and `opts.day` (no day is read as on the day): a gated order returns `under: true`, reaches nothing and adds no margin, even where what he carries
+  is past a step that fell, and `src/orders.js` Accept passes `medianAt(book.pricing, 'salt', qty)` and the row's day, so Accept promises no unit on an order under the Median (no `rwd`, no `rwdStep`).
+  Under a partner introducer a referee's first-week row takes the same test: `r3For`'s `counts` (his card) reads it, an order at Accept on its size, goods and Median, and the fold's R3 line says "but
+  at or under the day's Median at its size" (or "with no Median stamp at its size") "it counts nothing toward Y's step". A unit whose order the gate now leaves out is flagged STALE naming the Median,
+  never "its payment was undone". The Desk's `rewardBookView` carries `partners` so its own walk gates the same way, and the derived `REWARD` document (`tools/book.mjs` `rewardSnapshot`) carries
+  `partner.since` to the Worker. Known limit: no date records when a party became a partner, so the gate reads today's list. `test/partner-reward.mjs`.
 - **The title "Partner"** (his decision of 04 Dec 2026): on the Desk and Salt Admin only, never the Counter (a customer never sees a level, D11). The Desk's network (`networkStats`, the associate
-  table, the tree) lists the Co-Founder, then the partners, then the numbered associates; a partner carries the badge "Partner" and no rank number (`rNum` only for the rest). The Desk's KPI that counted
-  the whole network is renamed "Network" (it read "Partners"), its note "1 co-founder, 2 partners, 13 associates". Salt Admin's account rows read `partner` from `ASSOC_FIELDS` (`tools/book.mjs`) and
-  mark "Partner" first in the sub-line, and an order under the Median wears the chip "Under the Median, not counted".
+  table, the tree) lists the Co-Founder, then the partners, then the numbered associates; a partner carries the badge "Partner" and no rank number (`rNum` only for the rest), and the tree labels him
+  PARTNER between the two. The Desk's KPI that counted the whole network is renamed "Network" (it read "Partners"); its note counts what the book holds, "1 co-founder, 2 partners, 10 associates" on
+  the live book of 04 Dec 2026. Salt Admin reads `partner` from `ASSOC_FIELDS` (`tools/book.mjs`): its associates table marks "Partner" first in a row's sub-line, the account card puts the chip
+  "Partner" last on its head line, and an order under the Median wears the chip "Under the Median, not counted". `test/partner-title.mjs`, `test/admin-assoc-table.mjs`.
 - **The verdict and his reading** (`engine/stages.mjs` `rewardReading`, `rewardCrossOf`, `rwdOf`): Accept stamps `entry.rwd` "cross" and
   `rwdStep` when the order's margin on the walk's PAID progress reaches today's step; both digests name the word only when set. The return leg
   (`tellSite`) marks "given" once a reward row names the order's row, terminal, and clears a cross another order or an undone payment took away,
@@ -1463,7 +1476,8 @@ repeats outright; build the Restock planner and Month ahead (Cash on hand not bu
      in `quoteAt` and `quoteGrid` with `d` of `'partner'`. A book with no schedule keeps the Floor. The snapshot's `floors[q]` and the drafter's `floorFor(q).floor` stay the Floor. A partner has no % to set:
      the Their % card names them and sets nothing, and a test that walks every customer leaves them out. A partner is an associate: set from the card's Make partner (a name-free `partner` entry, drafted as a
      `roster` row with `partner`, so no migration), which the fold files in `partners` and, if they are none yet, appoints on R2 with their -R account; `docs/DESK.md`, "A partner pays his own schedule, never
-     under COGS". Every road holds a partner's own row to that price and not the Floor (the drafter's `heldFor`); his -R account and every non-partner keep the Floor.
+     under COGS". Every road holds a partner's own row to that price at every size, over the Floor as well as under it, and not the Floor (the drafter's `heldFor`), in the words "their partner
+     price"; his -R account and every non-partner keep the Floor.
    - **AN ASSOCIATE'S REWARD STEPS WITH LANDED COST** (his rules of 20 Oct 2026, salt only): one unit per `times` (10) units' COGS of
      margin on their own buying and resale, counted once an order is PAID IN FULL (the engine's `rewardWalk`), over the stated openings of the
      switch (`REWARD_OPEN` in the book, written once by `tools/reward-open.mjs`; `REWARD.stated.salt.associate.since`), so nothing they held moved;
