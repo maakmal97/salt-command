@@ -214,5 +214,173 @@
   "file": "stmt/statement-css.js",
   "find": ".atable tr.off > th, .atable tr.off > td { color: var(--amb-ink-2); }",
   "replace": ".atable tr.off { opacity: .6; }"
+ },
+ {
+  "name": "the snapshot drops partner from its rows",
+  "file": "tools/book.mjs",
+  "find": "            partner: !!r.partner,",
+  "replace": "            "
+ },
+ {
+  "name": "partner is off the whitelist",
+  "file": "tools/book.mjs",
+  "find": "[\"id\", \"founder\", \"partner\", \"rank\"",
+  "replace": "[\"id\", \"founder\", \"rank\""
+ },
+ {
+  "name": "the Partner mark is dropped",
+  "file": "stmt/owner.js",
+  "find": "if(r.partner) marks.push('Partner');",
+  "replace": ""
+ },
+ {
+  "name": "the Partner mark stands after the stars",
+  "file": "stmt/owner.js",
+  "find": "if(r.partner) marks.push('Partner');\n        if(r.stars) marks.push(new Array(r.stars+1).join('★'));",
+  "replace": "if(r.stars) marks.push(new Array(r.stars+1).join('★'));\n        if(r.partner) marks.push('Partner');"
+ },
+ {
+  "name": "every row is marked Partner",
+  "file": "stmt/owner.js",
+  "find": "if(r.partner) marks.push('Partner');",
+  "replace": "marks.push('Partner');"
+ },
+ {
+  "name": "the rows are not ordered by title",
+  "file": "stmt/owner.js",
+  "find": ".sort(function(x, y){ return kind(x[0])-kind(y[0])||x[1]-y[1]; })",
+  "replace": ".sort(function(x, y){ return x[1]-y[1]; })"
+ },
+ {
+  "name": "a partner is ordered below an associate",
+  "file": "stmt/owner.js",
+  "find": "return r.founder?0:r.partner?1:2;",
+  "replace": "return r.founder?0:r.partner?3:2;"
+ },
+ {
+  "name": "the Co-Founder is ordered with the partners",
+  "file": "stmt/owner.js",
+  "find": "return r.founder?0:r.partner?1:2;",
+  "replace": "return r.founder?1:r.partner?1:2;"
+ },
+ {
+  "name": "the account's head carries no Partner",
+  "file": "stmt/owner.js",
+  "find": "hl.appendChild(el('span','amb-chip ahead__partner','Partner'));",
+  "replace": "0;"
+ },
+ {
+  "name": "the account's Partner stands first",
+  "file": "stmt/owner.js",
+  "find": "hl.appendChild(el('span','amb-chip ahead__partner','Partner'));",
+  "replace": "hl.insertBefore(el('span','amb-chip ahead__partner','Partner'),hl.firstChild);"
+ },
+ {
+  "name": "every account wears Partner",
+  "file": "stmt/owner.js",
+  "find": "hl=partner&&card?",
+  "replace": "hl=card?"
+ },
+ {
+  "name": "the partner's % line says the Floor",
+  "file": "stmt/owner.js",
+  "find": "pl.add(aLine('Pays their partner price'));",
+  "replace": "pl.add(aLine('Pays the Floor'));"
+ },
+ {
+  "name": "the partner's status foot says the Floor",
+  "file": "stmt/owner.js",
+  "find": "var answer=list.foot('A partner pays their partner price on every book, never under cost.');",
+  "replace": "var answer=list.foot('Pays the Floor on every book.');"
+ },
+ {
+  "name": "the partner's foot says the Floor",
+  "file": "stmt/owner.js",
+  "find": "if(partner||waiting){ list.foot('Pays their partner price on every book, never under cost.'); return s; }",
+  "replace": "if(partner||waiting){ list.foot('Pays the Floor on every book.'); return s; }"
+ },
+ {
+  "name": "Make partner's answer says the Floor",
+  "file": "stmt/owner.js",
+  "find": "answer.textContent='Sent. They pay their partner price once you approve it.';",
+  "replace": "answer.textContent='Sent. They pay the Floor once you approve it.';"
+ },
+ {
+  "name": "the refusal regex takes only the Floor",
+  "file": "stmt/owner.js",
+  "find": "is under (the floor|their partner price) of RM",
+  "replace": "is under (the floor) of RM"
+ },
+ {
+  "name": "a partner refusal reads as the Floor",
+  "file": "stmt/owner.js",
+  "find": "(floor[2]==='the floor'?'the Floor':'their partner price')",
+  "replace": "'the Floor'"
+ },
+ {
+  "name": "the Approve ask misses their partner price",
+  "file": "stmt/owner.js",
+  "find": "/under the floor|under their partner price|loses money/i",
+  "replace": "/under the floor|loses money/i"
+ },
+ {
+  "name": "the Median chip is dropped",
+  "file": "stmt/owner.js",
+  "find": "o.under?chip('mist','Under the Median, not counted'):o.reaches?",
+  "replace": "o.reaches?"
+ },
+ {
+  "name": "the Median chip reads after the paid state",
+  "file": "stmt/owner.js",
+  "find": "box.appendChild(o.under?chip('mist','Under the Median, not counted'):o.reaches?chip('brass','Reaches a reward'):o.paid?chip('mist','Counted, paid'):chip('mist',rm(o.short)+' short'));",
+  "replace": "box.appendChild(o.reaches?chip('brass','Reaches a reward'):o.paid?chip('mist','Counted, paid'):o.under?chip('mist','Under the Median, not counted'):chip('mist',rm(o.short)+' short'));"
+ },
+ {
+  "name": "every paid order reads under the Median",
+  "file": "stmt/owner.js",
+  "find": "o.under?chip('mist','Under the Median, not counted')",
+  "replace": "(o.under||o.paid)?chip('mist','Under the Median, not counted')"
+ },
+ {
+  "name": "the head's mark has no guard against a second draw",
+  "file": "stmt/owner.js",
+  "find": "if(hl&&!hl.querySelector('.ahead__partner'))",
+  "replace": "if(hl)"
+ },
+ {
+  "name": "a catalog with no card marks the first head in the page",
+  "file": "stmt/owner.js",
+  "find": "var card=box.closest&&box.closest('.oacct'),",
+  "replace": "var card=box.closest&&(box.closest('.oacct')||document),"
+ },
+ {
+  "name": "the Median note stays the unit's",
+  "file": "stmt/owner.js",
+  "find": "o.under?'A partner’s order counts only over the day’s Median.':'Margin past '",
+  "replace": "'Margin past '"
+ },
+ {
+  "name": "a partner's rank is drawn",
+  "file": "stmt/owner.js",
+  "find": "if(r.partner) marks.push('Partner');",
+  "replace": "if(r.partner) marks.push('Partner #'+r.rank);"
+ },
+ {
+  "name": "the owner's script travels on every page",
+  "file": "stmt/page.js",
+  "find": "(owner ? String(GEO_ENGINE.haversineKm)",
+  "replace": "(true ? String(GEO_ENGINE.haversineKm)"
+ },
+ {
+  "name": "the Desk words a partner's refusal otherwise",
+  "file": "engine/stages.mjs",
+  "find": "(fl.held === \"partner\" ? \"their partner price\" : \"the floor\") + \" of \" + rm(fl.floor)",
+  "replace": "(fl.held === \"partner\" ? \"the partner floor\" : \"the floor\") + \" of \" + rm(fl.floor)"
+ },
+ {
+  "name": "the drafter words a partner's flag otherwise",
+  "file": "src/drafter.js",
+  "find": "under their partner price of RM ${round(fl.floor)}",
+  "replace": "below their partner price of RM ${round(fl.floor)}"
  }
 ]

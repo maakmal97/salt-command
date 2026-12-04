@@ -388,7 +388,7 @@ export function pricingSnapshot(w) {
  * 2026: "Rewards remains solely for salt", and associates "can see all but just on the sales progress"):
  * both cards loop every book, and `reward` is filled only on a book the desk's own tieredBooks() names,
  * salt where the window has none, and is null on every other, whatever networkStats says. */
-export const ASSOC_FIELDS = ["id", "founder", "rank", "bought", "soldFor", "onward", "introduced",
+export const ASSOC_FIELDS = ["id", "founder", "partner", "rank", "bought", "soldFor", "onward", "introduced",
   "referred", "share", "stars", "departed", "reward"];
 export const REWARD_FIELDS = ["earned", "taken", "left", "next", "held", "r3"];   /* r3: how many first-week orders of people they brought in counted, a count (plan version 6) */
 export function associateSnapshot(w) {
@@ -411,6 +411,7 @@ export function associateSnapshot(w) {
           return {
             id: r.id,
             founder: r.kind === 'R0',
+            partner: !!r.partner,   /* 04 Dec 2026: the title Partner, after the Co-Founder and ahead of the numbered associates, with no rank (the desk's networkStats) */
             rank: r.rNum || null,
             bought: +(+r.direct).toFixed(2),
             soldFor: +(+r.indirect).toFixed(2),
