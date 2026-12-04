@@ -1,0 +1,7 @@
+[
+ {"name":"the guard is never installed","file":"test/no-lookup.mjs","find":"if (dns.lookup.noLookup !== true) {","replace":"if (false) {"},
+ {"name":"the guard passes every name to the real lookup","file":"test/no-lookup.mjs","find":"    if (lookupAllowed(host)) return real.call(this, host, options, callback);","replace":"    return real.call(this, host, options, callback);"},
+ {"name":"localhost is refused too","file":"test/no-lookup.mjs","find":"return /^localhost$/i.test(h) || net.isIP","replace":"return false && net.isIP"},
+ {"name":"the refusal does not say whose it is","file":"test/no-lookup.mjs","find":"new Error(`getaddrinfo ENOTFOUND ${host} (${NO_LOOKUP})`)","replace":"new Error(`getaddrinfo ENOTFOUND ${host}`)"},
+ {"name":"the refusal comes late","file":"test/no-lookup.mjs","find":"    process.nextTick(callback, err);","replace":"    setTimeout(callback, 3000, err);"}
+]

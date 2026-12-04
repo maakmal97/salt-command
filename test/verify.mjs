@@ -6,6 +6,7 @@
  * No network, no browser: `npm test` runs it in a couple of seconds.
  */
 import { FROZEN_BOOK, FROZEN_MASTER, LIVE_BOOK, LIVE_MASTER, liveEnv } from "./frozen.mjs";   /* first, so SALT_BOOK and SALT_MASTER are set before any tool reads them */
+import "./no-lookup.mjs";   /* 04 Dec 2026: no DNS lookup of a fixture host; each failed only after 3 to 11 s on the laptop */
 import { execFileSync, spawnSync } from "node:child_process";
 import { DATA_DIR, PROJECT_DIR, prodOrder } from "../tools/book.mjs";
 import { createHash } from "node:crypto";
@@ -49349,6 +49350,12 @@ section("04 Dec 2026: the four times of day stay retired, Tide or no Tide: no cl
 await (async () => {
   /* its mutations: ./times-of-day.mutations.json */
   await (await import("./times-of-day.mjs")).run({ ok, REPO, FROZEN_MASTER });
+})();
+
+section("04 Dec 2026: the suite looks up no name: a fixture host fails at once with ENOTFOUND, through a lookup, a socket and fetch");
+await (async () => {
+  /* its mutations: ./no-lookup.mutations.json */
+  await (await import("./no-lookup-check.mjs")).run({ ok });
 })();
 
 section("S1c-i: the pricing rule tables live in engine/rules.mjs");
