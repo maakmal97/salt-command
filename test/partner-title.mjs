@@ -42,6 +42,9 @@ export async function run({ ok }) {
   ok(J(seq.slice(0, 5)) === J(["CO-FOUNDER", "BREAK", "PARTNER", "PARTNER", "BREAK"]) && seq.slice(5).every((x) => x === "ASSOCIATE") && seq.length === ns.length + 2
     && /\.nbreak\{display:none;flex-basis:100%;height:0;\}/.test(css) && /@media \(max-width:600px\)\{\.nbreak\{display:block;\}\}/.test(css),
     "the tree breaks its row after the co-founder and after the partners, a break only a screen of 600px or under shows: " + J(seq));
+  /* Fable's re-check: there the co-founder stands alone, so his half connector, which would join nothing, is not drawn (measured in Chromium) */
+  ok(/@media \(max-width:600px\)\{\.ncol:has\(\+ \.nbreak\):first-child::before\{display:none;\}\}/.test(css),
+    "a screen of 600px or under draws no connector stub beside the co-founder standing alone");
   /* Fable's review: the co-founder is never drawn a partner, even where he is one (networkStats' !isR0), and the tree and the KPI's note stand */
   w.eval("partners.push(" + J(r0[0].id) + ");recompute();");
   const r0p = rd("networkStats().filter(function(r){return r.kind==='R0';}).map(function(r){return r.partner;})");

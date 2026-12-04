@@ -254,6 +254,8 @@ th.l,td.l{position:sticky;left:0;}
    associates in even pairs; wider, the row runs on as before */
 .nbreak{display:none;flex-basis:100%;height:0;}
 @media (max-width:600px){.nbreak{display:block;}}
+/* and the co-founder standing alone there joins nothing beside him, so his half connector goes (Fable's re-check) */
+@media (max-width:600px){.ncol:has(+ .nbreak):first-child::before{display:none;}}
 /* ===== Ledger card-per-order (v69). Two type sizes only: body 13px, label 11px. ===== */
 /* v465: A TABLE, NOT A STACK OF CARDS. Thirteen tracks shared by the heading, every order line and
    every step line, so the eye reads down a column the way it does in a sheet.

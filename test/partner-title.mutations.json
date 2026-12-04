@@ -58,5 +58,10 @@
   "name": "the phone's network rows carry no partner",
   "find": "partner:!!r.partner,",
   "replace": ""
+ },
+ {
+  "name": "the co-founder's stub connector is drawn alone at narrow width",
+  "find": "@media (max-width:600px){.ncol:has(+ .nbreak):first-child::before{display:none;}}",
+  "replace": "@media (max-width:1px){.ncol:has(+ .nbreak):first-child::before{display:none;}}"
  }
 ]
