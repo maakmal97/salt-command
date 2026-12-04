@@ -106,7 +106,7 @@ export async function run({ ok, pageWork }) {
     const failOpen = await Worker.fetch(new Request("https://k7m3p2.example/open", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ u: CUST, password }) }), { STMT: { ...store, get: async (k, ...a) => { if (k === "maint") throw new Error("KV"); return sget(k, ...a); }, put: store.put.bind(store), delete: store.delete.bind(store), list: store.list.bind(store) } }, {})
       .catch((error) => ({ status: 0, thrown: error.message }));
-    ok(failPage.status === 200 && !/<div id="doorMaint"[^>]*hidden/.test(failBody) && /Back at \d\d:\d\d/.test(failBody) && (await isMaint(failOpen)),
+    ok(failPage.status === 200 && !/<div id="doorMaint"[^>]*hidden/.test(failBody) && /Back (?:on \d{1,2} [A-Z][a-z]{2} \d{4} )?at \d\d:\d\d</.test(failBody) && (await isMaint(failOpen)),
       "a switch that cannot be read is read as on for a minute: the door carries the notice and a sign-in is refused, never a raw error and never open: "
       + JSON.stringify({ page: failPage.status, thrown: failPage.thrown, open: failOpen.status, openThrown: failOpen.thrown }));
     await store.put("maint", JSON.stringify({ until: new Date(Date.now() - 1000).toISOString() }));
