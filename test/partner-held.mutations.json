@@ -301,5 +301,11 @@
   "file": "src/maker-inputs.js",
   "find": "(heldOn(row.customer, +row.qty) || heldOn(acct, f.qty != null ? +f.qty : +row.qty))",
   "replace": "(heldOn(row.customer, +row.qty))"
+ },
+ {
+  "name": "an R2 cleared lands on the associate, never its end buyer",
+  "file": "src/maker-inputs.js",
+  "find": "row.rev === \"R2\" && !af.assoc ? af.party || POSITION_ENGINE.ownerCode(row.customer)",
+  "replace": "row.rev === \"R2\" && !af.assoc ? POSITION_ENGINE.ownerCode(row.customer)"
  }
 ]

@@ -151,7 +151,7 @@ export async function run({ ok, skip }) {
   const R2 = (r) => Object.assign(r, { rev: "R2" });
   const mvBook = Object.assign({}, book, { sales: [row("s9001", PA), row("s9002", SA), R2(row("s9004", PB + "-R")), R2(row("s9005", PA + "-R")),
     Object.assign(row("s9006", PA), { total: 750 }), Object.assign(row("s9007", PA), { qty: 1, total: 85 }), R2(Object.assign(row("s9008", PA + "-R"), { qty: 1, total: 75 })),
-    Object.assign(row("s9009", SA), { qty: 1, total: 77 }), Object.assign(row("s9010", SA), { total: 1140 })] });
+    Object.assign(row("s9009", SA), { qty: 1, total: 77 }), Object.assign(row("s9010", SA), { total: 1140 }), R2(Object.assign(row("s9011", SA + "-R"), { qty: 1, total: 77, downstream: PA }))] });
   const move = (rid, fields) => MI.makerLedgerAmendment({ at: "2026-11-22T01:00:00.000Z", rid, kind: "Correction", date: "2026-11-22", fields }, mvBook);
   const said = (m) => m.error || (m.draft ? "drafted" : J(m));
   const U900 = (t) => "RM " + t + ".00 is under the floor of RM 900.00 at 12.5 unit, so it cannot be set", U80 = (t) => "RM " + t + ".00 is under their partner price of RM 80.00 at 1 unit, so it cannot be set";
@@ -169,6 +169,9 @@ export async function run({ ok, skip }) {
   ok(!r3.error && !!r3.draft && r3a.error === U80(77) && t77.error === U80(77) && cleared.error === U80(75) && onto.error === U80(77),
     "an R3 leaves the row on his account, so a referrer named on his RM 750 row is drafted and RM 77 for 1 unit is under their partner price of RM 80 as it is alone; his R2 cleared lands on his own account, under his price at RM 75; a stranger's RM 77 moved onto him is under it: "
       + J([r3, r3a, t77, cleared, onto].map(said)));
+  /* Fable's re-check: an R2 with an end buyer, cleared, lands on that buyer, here him, whose price holds it */
+  const toBuyer = move("s9011", { stream: null, assoc: null });
+  ok(toBuyer.error === U80(77), "a stranger's R2 whose end buyer is him, cleared, lands on his own account and RM 77 for 1 unit is under their partner price: " + said(toBuyer));
 
   /* 5. THE DESK'S boundaryScan, on the frozen master: four open sales of 12.5 units, each costing RM 700 (RM 56 a unit) */
   {

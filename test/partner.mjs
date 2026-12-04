@@ -157,9 +157,9 @@ export async function run({ ok }) {
   const OLD = /\bpays? (?:the Floor|cost|the partner price)\b|\bpartner(?:'s)? (?:card |price )?is the Floor\b|\bquot\w* (?:\w+ ){0,3}at (?:the floor|cost)\b/i;
   /* Fable's review: a file is read as one run of text, its lines joined (a comment's leading * dropped) so a phrase over two lines is read, and the
      master's BOOK block, his rows and their notes, is data and is left out */
+  const cutBook = (t) => { const a = t.indexOf("/* ==== BOOK: generated from"), b = t.indexOf("/* ==== END BOOK ==== */"); return a >= 0 && b > a ? t.slice(0, a) + t.slice(b) : t; };
   const saidIn = (name, text) => {
-    let t = text;
-    if (name === "master/salt_command.html") { const a = t.indexOf("/* ==== BOOK: generated from"), b = t.indexOf("/* ==== END BOOK ==== */"); if (a >= 0 && b > a) t = t.slice(0, a) + t.slice(b); }
+    let t = name === "master/salt_command.html" ? cutBook(text) : text;
     t = t.replace(/\n[ \t]*\*(?!\/)[ \t]?/g, "\n").replace(/\s+/g, " ");
     const out = [], re = new RegExp(OLD.source, "gi");
     for (let m = re.exec(t); m; m = re.exec(t)) out.push(name + ": ..." + t.slice(Math.max(0, m.index - 30), m.index + m[0].length + 10) + "...");
@@ -167,8 +167,10 @@ export async function run({ ok }) {
   };
   const said = guarded.flatMap((f) => saidIn(f, fs.readFileSync(pathOf(f), "utf8")));
   const probe = saidIn("master/salt_command.html", "/* a partner pays the\n   Floor */\n/* ==== BOOK: generated from ledger/book.json */ {\"note\":\"pays the Floor\"} /* ==== END BOOK ==== */\n");
-  ok(probe.length === 1 && /pays the Floor \*\//.test(probe[0]),
-    "the words guard reads a phrase over two lines and leaves the master's BOOK block out: " + J(probe));
+  /* Fable's re-check: and the cut finds the master's own markers, so the master read is shorter than the file; a marker renamed turns this red */
+  const masterText = fs.readFileSync(pathOf("master/salt_command.html"), "utf8"), masterCut = cutBook(masterText);
+  ok(probe.length === 1 && /pays the Floor \*\//.test(probe[0]) && masterCut.length < masterText.length - 1000,
+    "the words guard reads a phrase over two lines and leaves the master's BOOK block out, the master's own cut " + (masterText.length - masterCut.length) + " characters: " + J(probe));
   ok(guarded.length > 20 && guarded.includes("master/salt_command.html") && guarded.includes("src/maker-inputs.js") && guarded.includes("stmt/owner.js") && said.length === 0,
     "no file the Desk, the Workers, Salt Admin's page or the price list run says a partner pays the Floor, cost or the partner price, or is quoted at the Floor or cost, the Desk's master included: " + J({ files: guarded.length, said }));
 }

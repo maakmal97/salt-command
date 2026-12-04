@@ -167,7 +167,13 @@
  {
   "name": "the words guard reads the master's BOOK block",
   "file": "test/partner.mjs",
-  "find": "if (a >= 0 && b > a) t = t.slice(0, a) + t.slice(b);",
-  "replace": "if (false) t = t.slice(0, a) + t.slice(b);"
+  "find": "return a >= 0 && b > a ? t.slice(0, a) + t.slice(b) : t;",
+  "replace": "return t;"
+ },
+ {
+  "name": "the words guard misses the master's BOOK marker",
+  "file": "test/partner.mjs",
+  "find": "t.indexOf(\"/* ==== BOOK: generated from\")",
+  "replace": "t.indexOf(\"/* ==== BOOKS: generated from\")"
  }
 ]
