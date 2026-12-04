@@ -162,5 +162,11 @@
   "file": "engine/stages.mjs",
   "find": "onRow ? (onRow.date || null) : dayOf(o, ackOf(o) ? new Date(ackOf(o)) : at));",
   "replace": "onRow ? (onRow.date || null) : \"2000-01-01\");"
+ },
+ {
+  "name": "a Correction's flag reads its row as undated",
+  "file": "src/drafter.js",
+  "find": "for (const f of flagsFor(entry, synth, book, priced, after.date || target.date || null)) flags.push(f);",
+  "replace": "for (const f of flagsFor(entry, synth, book, priced)) flags.push(f);"
  }
 ]

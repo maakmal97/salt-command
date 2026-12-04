@@ -150,6 +150,13 @@ export async function run({ ok, skip }) {
   ok(fF.length === 0 && fF5.some((f) => f === "RM 1135 for the goods is RM 5 under their friend price of RM 1140: the Median Price at this size.")
     && fF8.some((f) => f === "RM 800 for the goods is RM 340 under their friend price of RM 1140: the Median Price at this size, and under the Floor of RM 900.") && fB0.length === 0,
     "flag 3 on his -R from the friend day: none at the Median, RM 5 under it in the friend's words, and under the Floor said too; before the friend day RM 1,000 is over the Floor and draws nothing: " + J([fF, fF5, fF8, fB0]));
+  /* Fable's whole-diff review: a Correction of his -R row restates it on the row's own day, so flag 3 names the friend price; before the day the Floor */
+  const cBook = Object.assign({}, book, { sales: [{ rid: "s9501", customer: PA + "-R", product: "salt", date: "2026-11-21", qty: 12.5, total: 1200, cash: 0, deliveredQty: 0 },
+    { rid: "s9502", customer: PA + "-R", product: "salt", date: "2026-11-05", qty: 12.5, total: 1200, cash: 0, deliveredQty: 0 }] });
+  const cFlags = (rid) => (DR.draftRow({ at: "c-" + rid, payload: { mode: "amend", kind: "Correction", rid, fields: { total: 1000 } } }, cBook).flags || []).filter((f) => /Floor|friend price/.test(f));
+  const cA = cFlags("s9501"), cB = cFlags("s9502");
+  ok(cA.some((f) => f === "RM 1000 for the goods is RM 140 under their friend price of RM 1140: the Median Price at this size.") && cB.length === 0,
+    "a Correction of his -R row from the friend day to RM 1,000 is flagged RM 140 under their friend price; the same row before the day, over the Floor, draws nothing: " + J([cA, cB]));
   const out5 = ONE.outsideBand(1135, H(PA + "-R"), DR.bandFor(book, "salt", 12.5)), ask5 = ONE.bandRefusal(out5, H(PA + "-R"), 12.5), fr5 = ST.floorRefusal(1135, H(PA + "-R"), 12.5);
   const out8 = ONE.outsideBand(750, H(PA + "-R"), DR.bandFor(book, "salt", 12.5)), ask8 = ONE.bandRefusal(out8, H(PA + "-R"), 12.5);
   ok(ask5.error === "RM 5 under their friend price of RM 1140 at 12.5 unit. Give a reason and it stands as a one-off." && ask5.underFloor === undefined

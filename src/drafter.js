@@ -632,7 +632,9 @@ export function usualFor(book, row) {
 }
 
 /* ---- the comparisons an entry cannot make against itself --------------------------- */
-export function flagsFor(entry, row, book, priced) {
+/* `onDay` (05 Dec 2026, Fable's whole-diff review): the day a Correction or a Modification leaves the row on, for the hold alone, where the row
+   handed in carries no date of its own (its synth carries none, so the replay test below never matches the row it restates) */
+export function flagsFor(entry, row, book, priced, onDay) {
   const flags = [];
   const p = prodOf(row);
   const qty = row.qty;
@@ -697,7 +699,7 @@ export function flagsFor(entry, row, book, priced) {
         AND IT NAMES WHICH FLOOR. RM10 separates delivered from collected where RM50 used to,
         so "the floor" now reads as one thing when it is two. */
   /* 04 Dec 2026 (his decision): a partner's own row is held to his partner price at every size (heldFor), and says so */
-  const fl = isSale ? heldFor(book, p, qty, row.customer, row.date || null) : null;
+  const fl = isSale ? heldFor(book, p, qty, row.customer, row.date || onDay || null) : null;
   if (fl && isNum(total) && total < fl.floor - 0.005) {
     /* v502: ONE FLOOR; since 05 Oct 2026 it is COGS times the size, no leak in it. Delivery is a figure on the order,
        taken out of the total before this comparison, and his time is not charged. */
@@ -1009,7 +1011,7 @@ export function draftRow(entry, book) {
            other surface: s151, RM 130 with RM 30 delivery, read "19.3% above" a RM 109 median its RM 100 of goods sits under */
         if (isNum(after.delivery) && after.delivery > 0.005) synth.delivery = +after.delivery;
         if (product !== "salt") synth.product = product;
-        for (const f of flagsFor(entry, synth, book, priced)) flags.push(f);
+        for (const f of flagsFor(entry, synth, book, priced, after.date || target.date || null)) flags.push(f);
       }
       /* THE EFFECTIVE FIGURES, NOT THE RAW FIELDS. txPaid is cash plus what was settled in
          kind, and txEffDeliv folds the settled and advanced units in; raw cash misses every
@@ -1131,7 +1133,7 @@ export function draftRow(entry, book) {
       const synth = { qty: newQty, total: newTotal, cash: t.cash, deliveredQty: t.mv || 0 };
       synth[isSale ? "customer" : "supplier"] = t.p;
       if (product !== "salt") synth.product = product;
-      const flags = isSale ? flagsFor(entry, synth, book, priced) : [];
+      const flags = isSale ? flagsFor(entry, synth, book, priced, t.d || null) : [];
       if (newTotal < (t.cash || 0) - 0.005) {
         flags.push(`The new total of RM ${round(newTotal)} is less than the RM ${round(t.cash || 0)} already paid against this order.`);
       }
