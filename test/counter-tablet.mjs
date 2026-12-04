@@ -1,8 +1,8 @@
 /* test/counter-tablet.mjs: THE COUNTER ON A TABLET (12 Oct 2026, Phase 7d of the Counter redesign, his yes of 11 Oct 2026, item 9: "768 to 1079 is tidied: sheets as centred 560px
  * dialogs below 860, the drawer from 860, list beside order from 860 (the same breakpoints as /all); 2-up tiles in the order sheet at 768").
  *
- * jsdom applies no media query, so this reads the page's own stylesheet as rules, by query and selector, and the cascade at a width by rewriting each query that holds there to
- * `all`. The stylesheet is Salt Admin's too (stmt/page.js PAGE_CSS), whose own tablet rules are all under .adm (test/admin-tablet.mjs): the customer's carry none, and name only
+ * jsdom 31 answers media queries for a fixed 1024x768 window, so this reads the page's own stylesheet as rules, by query and selector, and the cascade at a width by answering every
+ * width feature for it (`atWidth`). The stylesheet is Salt Admin's too (stmt/page.js PAGE_CSS), whose own tablet rules are all under .adm (test/admin-tablet.mjs): the customer's carry none, and name only
  * what the customer's page draws. Where a rule lands on screen (a dialog 560px wide and centred at 768, the drawer from 861, the list beside the order, the open order's foot above
  * the App bar at 1024x768, no sideways scroll, 44px targets) is the Chromium probe's, and its numbers are in the pull request. Each assertion was proved red by its own mutations
  * (test/counter-tablet.mutations.json, run with tools/section.mjs).
@@ -14,6 +14,7 @@
 import { JSDOM } from "jsdom";
 import { landingPage, SITE_STYLE as PG_SITE_STYLE } from "../stmt/page.js";
 import { startAt } from "./counter-b-kit.mjs";
+import { envAtZero, answeredOnly } from "./jsdom-answers.mjs";
 
 export async function run({ ok }) {
   const html = landingPage("abcd-efgh", "tablet-nonce", null);
@@ -51,28 +52,39 @@ export async function run({ ok }) {
     "the customer's page writes no tablet rule: its Sheets are the system's dialog and the list beside the open order is the system's split of panes from 960px, and none is under .adm (" + ours.length
       + " rules; missing: " + (missing.join(" | ") || "none") + "; waiting for the rail: " + (rail.join(" | ") || "none") + "; under .adm: " + (under.join(" | ") || "none") + ")");
 
-  /* THE CASCADE A WIDTH READS. jsdom applies no width query, so a page's html is rewritten so that every query that holds at a width reads `all` (the phone frame's section does the same),
+  /* THE CASCADE A WIDTH READS. jsdom answers width queries only for its fixed 1024x768 window, so a page's html is rewritten so that every width query is answered for the width read (the phone frame's section does the same),
      and the cascade jsdom runs is then the page's own at that width: a rule, its specificity and the system's rule it beats. */
   const holds = (q, px) => q.split(",").some((one) => { const fs = one.split(/\band\b/).map((s) => s.trim()).filter(Boolean);
     return fs.length > 0 && fs.every((f) => { const x = /^\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)$/.exec(f); return !!x && (x[1] === "min" ? px >= +x[2] : px <= +x[2]); }); });
-  const atWidth = (h, px) => h.replace(/@media\s*([^{]+)\{/g, (m, q) => (holds(q, px) ? "@media all{" : m));
+  /* 04 Dec 2026 (jsdom 31): jsdom now answers a width query for its own fixed 1024px window, so every width feature is answered for the width read,
+     one that fails there written as one no window holds (at 375 the 720px card had stood in for the foot sheet Chromium draws); a width or height
+     feature in any other form refuses the page, and an env() with no fallback is read at an inset of 0 (test/jsdom-answers.mjs, Fable's review) */
+  const atWidth = (h, px) => envAtZero(answeredOnly(h, "atWidth in test/counter-tablet.mjs", ok)).replace(/@media\s*([^{]+)\{/g, (m, q) => (holds(q, px) ? "@media all{"
+    : "@media " + q.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g, (f, k, v) => ((k === "min" ? px >= +v : px <= +v) ? "(min-width: 0px)" : "(max-width: 0px)")) + "{"));
   const PLACE = ["position", "top", "right", "bottom", "left", "width", "max-width", "max-height", "transform", "border-radius"];
   const placed = (win, el) => { const c = win.getComputedStyle(el); return PLACE.map((p) => p + ":" + c.getPropertyValue(p)).join(" "); };
+  /* 04 Dec 2026 (jsdom 31, as Chromium): a placement reads its var() resolved, so two sheets read alike even when one restates the system's
+     length as its own; each is read again with every token of the page set on it to a length nothing else uses, and a sheet the system's rule
+     places moves with them */
+  const TOKENS = [...new Set([...html.matchAll(/(--amb-[\w-]+)\s*:/g)].map((m) => m[1]))];
+  const placedMoved = (win, el) => { TOKENS.forEach((n, i) => el.style.setProperty(n, (901 + i) + "px")); const v = placed(win, el); TOKENS.forEach((n) => el.style.removeProperty(n)); return v; };
 
   /* THE TWO PAGES PLACE A SHEET ALIKE: a sheet of the customer's and a sheet of his read the same placement at a phone, a portrait tablet, a landscape tablet and a laptop */
   {
     const WIDTHS = [375, 768, 861, 1000, 1280], owner = landingPage("", "tablet-nonce", { master: "fixture-master", accounts: [] });
     const rows = WIDTHS.map((px) => {
       const a = new JSDOM(atWidth(html, px)), b = new JSDOM(atWidth(owner, px));
-      const r = { px, customer: placed(a.window, a.window.document.getElementById("paySheet")), his: placed(b.window, b.window.document.getElementById("vaultSheet")) };   /* 15 Nov 2026: his look Sheet is gone; the unlock Sheet is his */
+      const cs = a.window.document.getElementById("paySheet"), hs = b.window.document.getElementById("vaultSheet");   /* 15 Nov 2026: his look Sheet is gone; the unlock Sheet is his */
+      const r = { px, customer: placed(a.window, cs), his: placed(b.window, hs), customerMoved: placedMoved(a.window, cs), hisMoved: placedMoved(b.window, hs) };
       a.window.close(); b.window.close();
       return r;
     });
     /* 16 Nov 2026, the move to Ambient (place D): both pages' Sheets are the system's dialog, so they are placed alike by its own rule: from the foot of a phone, a card in the middle from 720px */
     const at768 = rows.find((r) => r.px === 768).customer;
+    const apart = rows.filter((r) => r.customer !== r.his || r.customerMoved !== r.hisMoved);
     /* 16 Nov 2026, Ambient 0.7.7: from 720px a Sheet is Ambient's card in the middle of the window, 480px wide (his 560px of 11 Oct 2026 becomes Ambient's 480) */
-    ok(rows.every((r) => r.customer === r.his) && /position:fixed/.test(at768) && /max-width:480px/.test(at768) && !/\.salt-sheet:not/.test(html),
-      "a sheet of the customer's and one of his are placed alike at 375, 768, 861, 1000 and 1280px, by the system's own dialog rule and no rule of the page's (the card from 720px is Ambient's, which jsdom does not read): " + JSON.stringify(rows.filter((r) => r.customer !== r.his)));
+    ok(apart.length === 0 && rows.every((r) => r.customerMoved !== r.customer) && /position:fixed/.test(at768) && /max-width:480px/.test(at768) && !/\.salt-sheet:not/.test(html),
+      "a sheet of the customer's and one of his are placed alike at 375, 768, 861, 1000 and 1280px, with the system's tokens as they are and moved, by the system's own dialog rule and no rule of the page's: " + JSON.stringify(apart));
   }
 
   /* THE ORDER SHEET'S TILES ARE TWO UP, and at 768px a dialog holds them: in a sheet as wide as the screen each was 364px, in a dialog of 560px each is 280px at most */

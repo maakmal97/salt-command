@@ -21,5 +21,7 @@
  {"name":"the fold counts one too many","file":"stmt/page.js","find":"tw('inv.more',{n:rest.length})","replace":"tw('inv.more',{n:rest.length+1})"},
  {"name":"the fold does not open the rest","file":"stmt/page.js","find":"rest.forEach(function(r){ r.hidden=!invMoreOpen; }); });","replace":"});"},
  {"name":"a redraw shuts an open fold","file":"stmt/page.js","find":"if(i>=HOME_LINES){ r.hidden=!invMoreOpen;","replace":"if(i>=HOME_LINES){ r.hidden=true;"},
- {"name":"the fold is not a pill","file":"stmt/page.js","find":"var mb=el('button','amb-pill amb-pill--quiet amb-pill--sm',tw('inv.more',{n:rest.length}));","replace":"var mb=el('button','btn',tw('inv.more',{n:rest.length}));"}
+ {"name":"the fold is not a pill","file":"stmt/page.js","find":"var mb=el('button','amb-pill amb-pill--quiet amb-pill--sm',tw('inv.more',{n:rest.length}));","replace":"var mb=el('button','btn',tw('inv.more',{n:rest.length}));"},
+ {"name":"the Pay's height is a restated 48px, not Ambient's pill height (04 Dec 2026, jsdom 31)","file":"stmt/page.js","find":"const PAGE_CSS = ``;","replace":"const PAGE_CSS = `#homeFoot .amb-pill{min-height:48px}`;"},
+ {"name":"the fold's height is a restated 44px, not Ambient's tap (04 Dec 2026, jsdom 31)","file":"stmt/page.js","find":"const PAGE_CSS = ``;","replace":"const PAGE_CSS = `#invMore{min-height:44px}`;"}
 ]

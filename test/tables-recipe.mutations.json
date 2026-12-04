@@ -1,0 +1,14 @@
+[
+ {
+  "name": "T1 a label cell's ink is a restated mist-light, not the token (04 Dec 2026, jsdom 31)",
+  "file": "master/salt_command.html",
+  "find": ".salt-table .salt-table__label { text-align: left; color: var(--salt-mist-light);",
+  "replace": ".salt-table .salt-table__label { text-align: left; color: #a6afb5;"
+ },
+ {
+  "name": "T2 a label cell's ink is mist, not mist-light (04 Dec 2026, jsdom 31)",
+  "file": "master/salt_command.html",
+  "find": ".salt-table .salt-table__label { text-align: left; color: var(--salt-mist-light);",
+  "replace": ".salt-table .salt-table__label { text-align: left; color: var(--salt-mist);"
+ }
+]

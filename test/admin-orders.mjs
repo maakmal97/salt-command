@@ -61,7 +61,7 @@ function day(state) {
   };
 }
 const shown = (el) => { for (let e = el; e && e.id !== "roster"; e = e.parentElement) if (e.hidden) return false; return !!el; };
-/* the owner page's own stylesheet, read as rules (jsdom applies no media query, so a rule is looked up by its query and selector) */
+/* the owner page's own stylesheet, read as rules (jsdom 31 answers media queries only for a fixed 1024x768 window, so a rule is looked up by its query and selector) */
 function ownerCss() {
   const html = landingPage("", "orders-nonce", { master: "fixture-master", accounts: [] });
   /* 16 Nov 2026, the move to Ambient (0.7.9): the page serves no salt-ds stylesheet, so its whole style is read; the old slice by the salt-ds length cut a

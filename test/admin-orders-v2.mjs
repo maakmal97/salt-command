@@ -37,7 +37,7 @@ const ROW = { rid: "s182", party: "CX2-ZED", product: "oil", date: "2026-10-06",
 const owedLate = { party: "CX1-ZED", rm: 100, since: "2026-10-01", due: ago(72), rows: [{ rid: "s1", key: "k1", product: "salt" }] };
 const shown = (el) => { for (let e = el; e && e.id !== "roster"; e = e.parentElement) if (e.hidden) return false; return !!el; };
 /* a width of 1100px: the table is drawn, an open order fills the page */
-/* the owner page's own stylesheet read as rules, by selector (jsdom applies no layout, so a width is proved as the rule that sets it) */
+/* the owner page's own stylesheet read as rules, by selector (jsdom does no layout and answers width queries only for a fixed 1024x768 window, so a width is proved as the rule that sets it) */
 function pageRules() {
   const html = landingPage("", "ord2-nonce", { master: "fixture-master", accounts: [] });
   const css = (html.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [, ""])[1].slice((FONT_FACE_CSS + STATEMENT_CSS + SITE_RECIPES).length);

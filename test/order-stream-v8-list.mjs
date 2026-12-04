@@ -136,6 +136,9 @@ export async function run({ ok, pageWork }) {
     ok(fold(p).getAttribute("aria-expanded") === "false" && earlierRows(p).length === 0, "7b the fold shuts again");
 
     /* ---- 7c ---- */
+    /* 04 Dec 2026 (jsdom 31, as Chromium): a control in a hidden place takes no focus, so Account is entered, as a customer does, before its
+       Full statement is opened and the focus is asked back */
+    p.d.querySelector('button[data-t="stmt"]').click(); await p.settle();
     const out = p.d.getElementById("out");
     ok(!out.querySelector('[data-lines="orders"]') && !out.querySelector("tr[data-g]"), "7c Account has no order lines");
     ok(p.d.getElementById("mfil").hidden && !p.d.querySelector("#out select"), "7c Account has no month filter");
@@ -193,5 +196,11 @@ export async function run({ ok, pageWork }) {
     const withB = await units2(oilDoc.body), without = await units2(oilDoc.body.replace(/ data-b="[0-9-]+"/g, ""));
     ok(!!withB && withB === without && withB !== uSalt,
       "7d a line with no data-b falls back to its drawing");
+    /* 04 Dec 2026: a coin drawn as its shape alone carries no letter, and the year card reads that drawing by its shape (yearMark's no-letter branch,
+       which the lettered drawing above never reaches) */
+    const noB = oilDoc.body.replace(/ data-b="[0-9-]+"/g, ""), bareBody = noB.replace(/<text class="amb-thumb__letter"[^>]*>[^<]*<\/text>/g, "");
+    const bare = await units2(bareBody);
+    ok(bareBody !== noB && !/<text\b/.test(bareBody) && bare === withB,
+      "7d a line with no data-b and a drawing with no letter falls back to its shape: " + JSON.stringify({ letterTaken: bareBody !== noB, same: bare === withB }));
   } finally { for (const p of pages) p.close(); }
 }

@@ -22,7 +22,10 @@ function rules(doc) {
   const at = (q, s) => media.filter((m) => m.q === q).flatMap((m) => m.rules).filter((r) => sel(r) === s).map((r) => r.style.cssText).join(" ");
   const top = (s) => all.filter((r) => r.selectorText && sel(r) === s).map((r) => r.style.cssText).join(" ");
   const anywhere = (re) => media.filter((m) => m.rules.some((r) => re.test(r.selectorText))).map((m) => m.q);
-  return { at, top, anywhere };
+  /* 04 Dec 2026 (jsdom 31, as Chromium): a rule's text folds longhands into shorthands (grid-column and grid-row into grid-area) and writes a 0
+     length as 0px, so a declaration is read by its longhand, the value the rules under that query and selector give it */
+  const val = (q, s, p) => media.filter((m) => m.q === q).flatMap((m) => m.rules).filter((r) => sel(r) === s).map((r) => r.style.getPropertyValue(p)).filter(Boolean).join(" ");
+  return { at, top, anywhere, val };
 }
 /* a scroll box of its own: a scrollTop held to its range, and scrollTo recorded */
 function scrollBox(node, room) {
@@ -35,13 +38,14 @@ function scrollBox(node, room) {
 export async function run({ ok }) {
   const { w } = await openMaster();
   try {
-    const d = w.document, { at, top, anywhere } = rules(d), Q = "(min-width:1080px)";
+    const d = w.document, { at, top, anywhere, val } = rules(d), Q = "(min-width:1080px)";
     /* D1 */
     const side = at(Q, ".salt-frame--side"), rail = at(Q, ".salt-frame--side > .salt-rail"), col = at(Q, ".salt-frame__col");
-    ok(/grid-template-rows: minmax\(0,\s*1fr\)/.test(side) && /grid-row: 1/.test(rail),
+    const ONE = /^minmax\(0(px)?,\s*1fr\)$/, colOf = (p) => val(Q, ".salt-frame__col", p);
+    ok(ONE.test(val(Q, ".salt-frame--side", "grid-template-rows")) && val(Q, ".salt-frame--side > .salt-rail", "grid-row-start") === "1",
       "D1.1 the side form is one row, the rail its full height beside the column, never under a bar's row: " + J([side, rail]));
     /* 16 Nov 2026, his answer ("slide under the bar", salt-ds 1.33.0): the column is one cell, the bar laid over the scroll box's top, which fills it */
-    ok(/grid-column: 2/.test(col) && /align-self: stretch/.test(col) && /display: grid/.test(col) && /grid-template: minmax\(0(px)?, 1fr\) \/ minmax\(0(px)?, 1fr\)/.test(col) && /min-height: 0/.test(col),
+    ok(colOf("grid-column-start") === "2" && colOf("align-self") === "stretch" && colOf("display") === "grid" && ONE.test(colOf("grid-template-rows")) && ONE.test(colOf("grid-template-columns")) && /^0(px)?$/.test(colOf("min-height")),
       "D1.2 the column right of the rail is one cell the frame's height: " + col);
     ok(/grid-area: 1 \/ 1/.test(at(Q, ".salt-frame__col > .salt-frame__bar")) && /align-self: start/.test(at(Q, ".salt-frame__col > .salt-frame__bar")) && /grid-area: 1 \/ 1/.test(at(Q, ".salt-frame__col > .salt-frame__main")),
       "D1.3 in the column the bar lies over the scroll box's top and the scroll box fills it, so what scrolls slides under the bar: " + J([at(Q, ".salt-frame__col > .salt-frame__bar"), at(Q, ".salt-frame__col > .salt-frame__main")]));

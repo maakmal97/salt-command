@@ -1,0 +1,80 @@
+[
+ {
+  "name": "J1 the rule that holds at jsdom's 1024px width asks 1025px, as a narrower window would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (min-width: 1024px) { #w1024 { order: 1; } }",
+  "replace": "@media (min-width: 1025px) { #w1024 { order: 1; } }"
+ },
+ {
+  "name": "J2 the rule that fails at jsdom's 1024px width asks 1024px, as a wider window would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (min-width: 1025px) { #w1025 { order: 1; } }",
+  "replace": "@media (min-width: 1024px) { #w1025 { order: 1; } }"
+ },
+ {
+  "name": "J3 the rule that holds at jsdom's 768px height asks 769px, as a shorter window would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (min-height: 768px) { #h768 { order: 1; } }",
+  "replace": "@media (min-height: 769px) { #h768 { order: 1; } }"
+ },
+ {
+  "name": "J4 the rule that fails at jsdom's 768px height asks 768px, as a taller window would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (min-height: 769px) { #h769 { order: 1; } }",
+  "replace": "@media (min-height: 768px) { #h769 { order: 1; } }"
+ },
+ {
+  "name": "J5 the hover rule asks no hover, as a phone would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (hover: hover) { #hover { order: 1; } }",
+  "replace": "@media (hover: none) { #hover { order: 1; } }"
+ },
+ {
+  "name": "J6 the pointer rule asks a coarse pointer, as a phone would answer it (04 Dec 2026, jsdom 31 review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (pointer: fine) { #fine { order: 1; } }",
+  "replace": "@media (pointer: coarse) { #fine { order: 1; } }"
+ },
+ {
+  "name": "J7 the env() with no fallback is given one, as a jsdom that knew the inset at 0 would compute it (04 Dec 2026, Fable's review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "#envBare { padding-left: calc(16px + env(safe-area-inset-left)); }",
+  "replace": "#envBare { padding-left: calc(16px + env(safe-area-inset-left, 0px)); }"
+ },
+ {
+  "name": "J8 the light rule asks the dark scheme, as a dark device would answer it (04 Dec 2026, Fable's review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (prefers-color-scheme: light) { #light { order: 1; } }",
+  "replace": "@media (prefers-color-scheme: dark) { #light { order: 1; } }"
+ },
+ {
+  "name": "J9 the full-motion rule asks reduced motion, as a device set to reduce would answer it (04 Dec 2026, Fable's review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (prefers-reduced-motion: no-preference) { #motion { order: 1; } }",
+  "replace": "@media (prefers-reduced-motion: reduce) { #motion { order: 1; } }"
+ },
+ {
+  "name": "J10 the no-forced-colours rule asks forced colours, as a high-contrast device would answer it (04 Dec 2026, Fable's review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media (forced-colors: none) { #forced { order: 1; } }",
+  "replace": "@media (forced-colors: active) { #forced { order: 1; } }"
+ },
+ {
+  "name": "J11 the print rule asks a screen, as printing would answer the other way (04 Dec 2026, Fable's review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media print { #print { order: 1; } }",
+  "replace": "@media screen { #print { order: 1; } }"
+ },
+ {
+  "name": "J12 the screen rule asks print, as printing would answer it (04 Dec 2026, Fable's review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media screen { #screen { order: 1; } }",
+  "replace": "@media print { #screen { order: 1; } }"
+ },
+ {
+  "name": "J13 the Desk's rail branch asks not a fine pointer, as a laptop answers it false (04 Dec 2026, Fable's review)",
+  "file": "test/jsdom-answers.mjs",
+  "find": "@media not all and (pointer: coarse) { #notCoarse { order: 1; } }",
+  "replace": "@media not all and (pointer: fine) { #notCoarse { order: 1; } }"
+ }
+]

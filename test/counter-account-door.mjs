@@ -1,8 +1,8 @@
 /* test/counter-account-door.mjs: ACCOUNT LEADS WITH THIS DEVICE, AND THE DOOR NAMES THE APP (Phase 7d part 2 of the Salt Admin and Counter
  * redesign, his yes of 11 Oct 2026, the plan's section 7 items 7 and 8, and Fable's notes on #133).
  *
- * Every assertion observes a signed-in page's window in jsdom: its markup, the requests its fetch saw and the cascade jsdom runs (no width
- * query; the gap, Sign out's position and the two themes are measured in a real browser and recorded in the pull request). Each check
+ * Every assertion observes a signed-in page's window in jsdom: its markup, the requests its fetch saw and the cascade jsdom runs (width queries
+ * answered for its fixed 1024x768 window only; the gap, Sign out's position and the two themes are measured in a real browser and recorded in the pull request). Each check
  * below was proved red by its own mutation (test/counter-account-door.mutations.json, run with tools/section.mjs). Every code, name and
  * password is invented.
  *   1  Account reads Messages, then This device, then the statement under its own heading, from the rendered DOM; the statement's parts

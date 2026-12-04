@@ -10,5 +10,17 @@
   "file": "stmt/page.js",
   "find": "<div id=\"acct\" class=\"acct amb-stack\">",
   "replace": "<div id=\"acct\" class=\"acct\">"
+ },
+ {
+  "name": "the glance spans one column, not both (04 Dec 2026, jsdom 31)",
+  "file": "stmt/statement-css.js",
+  "find": "#aGlance { grid-column: 1 / -1; }",
+  "replace": "#aGlance { grid-column: 1; }"
+ },
+ {
+  "name": "Messages is placed in the first column, by grid-area (04 Dec 2026, jsdom 31)",
+  "file": "stmt/statement-css.js",
+  "find": ".ahelp { grid-column: 2; }",
+  "replace": ".ahelp { grid-area: auto / 1; }"
  }
 ]

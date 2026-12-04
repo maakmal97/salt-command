@@ -135,9 +135,13 @@ measurement of the desk.
   `xref` and every table offset on its own `<n> 0 obj`; a JPEG's `FFD8` and `FFD9`. A screenshot
   proves nothing. From jsdom 30.1.0 a closed window keeps its document: prove `close()` by the
   timers it stops, with an open window as the control.
-- **jsdom's `getComputedStyle` runs the cascade but applies no width query** (only `all` and
-  `screen`), so a phone rule reads as absent. Read a width by rewriting each width query that holds
-  there to `@media all` (the phone frame's section, 28 Sep 2026). It also lets a LATER shorthand beat
+- **jsdom 31 answers media queries for a fixed 1024x768 window, fine pointer and hover** (04 Dec
+  2026; pointer, hover and height stay a laptop's; redefining `innerWidth` changes nothing in CSS, but page scripts still
+  read it, so every `openMaster` window is the Desk under 1080px; jsdom 30 applied no width query at all). To read a width, answer every width feature for
+  it, a holding one as `(min-width: 0px)` and a failing one as `(max-width: 0px)` (`at` in the phone
+  frame's section, `atWidth` in `test/counter-tablet.mjs`); turning only holding queries into `all`
+  leaves `(max-width:1079.98px)` live at 1180 or 1440. jsdom 31 resolves `var()` and folds a rule's longhands into shorthands
+  as Chromium does (`min-height:0;min-width:0` becomes a bogus `min-size: 0px`), so read a rule by its longhand. jsdom's cascade also lets a LATER shorthand beat
   an earlier, more specific longhand (`margin:0 0 8px` over `…:last-child{margin-bottom:0}`), which
   no browser does: undo a shorthand with a shorthand, or measure in the Browser pane.
 - **Salt Admin shows one part at a time, and jsdom ignores `hidden` in `querySelector` and `click()`** (11 Oct 2026, the five places). A test that only needs a control finds it with `byAct` after entering its place (`enter()` in `test/maker-act.mjs`); a test of what a part SHOWS asks whether any ancestor up to `#roster` is `hidden` (`shown()` in `test/admin-places.mjs`), and of what it READS counts the fetches the entry made (`drawn()` logs them). A page that installs `fetch` after `new JSDOM(...)` and taps at once finds its own first read of the sheet still in flight and skipped: flush the microtasks first, never a `setTimeout` (the suite counts those). A history step is awaited by polling the address, never a pause, and a missing control is a failed check, never a crash.

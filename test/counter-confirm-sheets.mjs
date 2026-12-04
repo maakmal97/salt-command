@@ -6,8 +6,8 @@
  * now opens the system's Sheet over the page, restating what is lost (the order by its mark, size, word and figure; the link by its day,
  * its state and what it has done) with one danger action and a ghost that keeps it. The danger action sends the request the confirm let
  * through, the same body and the same id; nothing is sent before it. The order limit is said in words off the code's own limit. Every
- * assertion observes a signed-in page's window in jsdom: its markup, the requests its fetch saw and the cascade jsdom runs (no width
- * query; the 44 px and the two themes are measured in a real browser and recorded in the pull request). Each check below was proved red
+ * assertion observes a signed-in page's window in jsdom: its markup, the requests its fetch saw and the cascade jsdom runs (width queries
+ * answered for its fixed 1024x768 window only; the 44 px and the two themes are measured in a real browser and recorded in the pull request). Each check below was proved red
  * by its own mutation (test/counter-confirm-sheets.mutations.json, run with tools/section.mjs). Every code, name and password is invented.
  *   1  no native dialog: confirm, alert and prompt throw and count, and not one is called across every flow below
  *   2  each of the three controls opens its Sheet (a labelled dialog the focus is in) and sends nothing yet

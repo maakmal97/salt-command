@@ -42,6 +42,12 @@
   "replace": ".rail{scrollbar-width:thin;position:sticky;top:22px;"
  },
  {
+  "name": "B5 the Desk rail puts the bar back by an important initial width (04 Dec 2026, jsdom 31)",
+  "file": "master/salt_command.html",
+  "find": ".rail{position:sticky;top:22px;",
+  "replace": ".rail{scrollbar-width:initial !important;position:sticky;top:22px;"
+ },
+ {
   "name": "B3.1 the Desk tables draw a WebKit bar",
   "file": "master/salt_command.html",
   "find": ".tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}",
