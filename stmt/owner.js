@@ -3182,7 +3182,7 @@ export const OWNER_JS = `
   /* a Correction field and an amendment kind in his words (glossary 5.2) */
   var FIELDW={product:'Book', stream:'Resale route', qty:'Units', total:'Price', cash:'Cash', deliveredQty:'Units delivered', receivedQty:'Units received', cost:'Cost',
     settledRM:'Settled (RM)', settledKg:'Settled (units)', rebateKg:'Reward (units)', delivery:'Delivery', freight:'Freight', coverUnits:'Reward used (units)', coverRM:'Reward used (RM)',
-    date:'Order date', agreedOn:'Agreed on', paidOn:'Paid on', deliveredOn:'Delivered on', receivedOn:'Received on', cancelledOn:'Cancelled on', unpriced:'Unpriced', cancelled:'Cancelled',
+    date:'Order date', agreedOn:'Agreed on', paidOn:'Paid on', deliveredOn:'Delivered on', receivedOn:'Received on', cancelledOn:'Cancelled on', expectedOn:'Expected on', unpriced:'Unpriced', cancelled:'Cancelled',
     pending:'Pending', inTransit:'In transit', defaulted:'Defaulted', rebate:'Reward', goodwill:'Goodwill', party:'Who', assoc:'Associate', downstream:'Their customer',
     orderCode:'Order code', settle:'Settlement', note:'Note', handover:'Handover'};
   function fieldWord(f){ return FIELDW[f]||f; }

@@ -29,6 +29,7 @@ import { boundOf, unfolded } from "./way.js";
 import { runBackup, backupAlarm, runBookExport, bookExportAlarm, BACKUP_CRON, runOrderExport, orderExportAlarm, ORDEREXPORT_CRON } from "./backup.js";
 import { klDate, readRuns, exportLanded, chainBusy, askPace, askVerdict, exportReason } from "./day-export.js";
 import { approveFigures } from "./approve-figures.js";
+import { restockAfterApproval } from "./expected-day.js";
 import { sendPush, listSubs } from "./push.js";
 import { deskImport, deskUnimport, listOrders, listClaims, listThreads, threadRelay, slipRelay, pinRelay, moveOrder, ordersWaiting, nudgeOrders, tickRead, reconcileOrders, tellSite, tieOut, tieOutKept, deskRidStamp, TIEOUT_KEY, tellWaiting, lowerOrder, bulletinRelay, expectedRelay, quotesRelay, calendarRelay, rejectedOnOrder, previewOrder, dropQueued, acceptOrder, offerOrder, withdrawOffer, takeOffer, amendOrder, ackOnApproval, deskPass, handedOrder, cashOrder, restateOrder, receivedOrder, againOrder, againOf, dropMode, notFoundOrder, notFoundClaim, claimPreview, rowRoom, ledgerKeyOf, rowFor, rowIndex, claimReceived, findClaim, fixtureClaimPreview, siteWords, findOrder, queueSale, queueResourceTrades, wakeAdmin, ADMIN_ON, tellAdmin } from "./orders.js";
 import { makerKeyMatches, makerOrderFault, makerStockCount, makerCommunicationFault, fixtureCheck } from "./maker.js";
@@ -532,6 +533,10 @@ async function afterApproval(env, ctx, ids, hold = false) {
       if (pre) moved.push(Object.assign({ id }, await ackOnApproval(env, pre)));
     } catch (e) { console.log("after approval of " + id + ": " + String((e && e.message) || e)); }
   }
+  /* 05 Dec 2026 (Vendors part 4, his answer to Ask B): a purchase approved with an expected day, or a correction of one, sets its book's restock date to the earliest day
+     expected among the book's lots still to arrive. HERE, because every approval ends here whichever road then books the row (the tap, the minute net, the fold); the
+     date is asked of the approval and never fails it (src/expected-day.js). Nothing clears it, and a date typed on Enter later stands. */
+  await restockAfterApproval(env, ids, (why) => wantPublish(env, why));
   /* S6 (flag book_outbox, shipped off): a booked sale tells its order now, not at the next fold. After the batch of decide-many, not after each card. */
   if (!hold) outboxAfter(env, ctx);
   return moved;

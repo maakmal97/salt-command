@@ -1975,6 +1975,8 @@ export function draftRow(entry, book) {
     row.supplier = party;
     /* v503: the trip for this lot, typed per purchase; beside the total, so the lot rate stays the goods */
     if (isNum(pay.freight) && pay.freight > 0.005) row.freight = round(pay.freight);
+    /* 05 Dec 2026 (Vendors part 4): the day he expects the lot, optional; checked below, once the order's day is known */
+    if (pay.expectedOn != null && pay.expectedOn !== "") row.expectedOn = pay.expectedOn;
     row.status = paidInFull ? "paid" : (cash > 0.005 ? "part" : "unpaid");
     /* PENDING PURCHASES MUST CARRY pending:true, and this was found by folding one.
        poLive() excludes a lot by THIS FLAG, not by any status string, so a purchase written
@@ -1991,6 +1993,15 @@ export function draftRow(entry, book) {
      carries the day it was agreed and is pending: it counts nowhere until something moves. */
   row.date = pay.date || null;
   if (!row.date) return { skip: nothingMoved ? "the order carries no date, and dating it is a judgement" : "something moved on this entry but it carries no date, and dating it is a judgement" };
+  /* 05 Dec 2026 (Vendors part 4), THE EXPECTED DAY: a lot's alone (the `more` bag reaches a sale's row too, so a sale carrying one is refused here as well), a real
+     day, never before the order's, and only while the lot is still to arrive: a lot received in full on its order has no day ahead of it to give. The Worker's
+     trade check, the laptop's queue and the correction road all end here or in the engine's correctionFaults, so the rule is read in one place on each road. */
+  if (dir !== "BUY" && (row.expectedOn != null || (pay.expectedOn != null && pay.expectedOn !== ""))) return { skip: "an expected day is a lot's, never a sale's" };
+  if (row.expectedOn != null) {
+    if (!DATE_RE.test(String(row.expectedOn))) return { skip: `the expected day is not a date in YYYY-MM-DD: ${row.expectedOn}` };
+    if (String(row.expectedOn) < String(row.date)) return { skip: `the expected day, ${row.expectedOn}, is before the order's day, ${row.date}` };
+    if (deliveredInFull) return { skip: "this lot is received in full on its order, so it has no expected day to give: an expected day is for a lot still to arrive" };
+  }
   if (!nothingMoved) {
     if (dir === "SELL") {
       row.deliveredQty = moved;
@@ -2092,6 +2103,7 @@ export function draftRow(entry, book) {
     nothingMoved
       ? `Nothing was paid and nothing moved, so the row is PENDING, dated ${row.date} as the day it was agreed: it draws no stock and books no revenue until something moves.`
       : `${paidInFull ? "Paid in full" : `RM ${round(cash)} of RM ${round(owed)} paid`} and ${deliveredInFull ? "delivered in full" : `${moved} of ${qty} unit moved`} on ${row.date}.`,
+    dir === "BUY" && row.expectedOn ? `Expected ${row.expectedOn}; on approval the book's restock date follows the earliest day expected among its lots still to arrive.` : "",
     "Drafted from the queued entry; the figures come from the mirror and the desk's own pricing snapshot, and nothing is committed until this is approved."
   ].filter(Boolean);
 

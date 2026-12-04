@@ -1,0 +1,308 @@
+[
+  {
+    "name": "the day dropped from the queued entry's payload",
+    "file": "engine/position.mjs",
+    "find": "...(trip?{trip}:{}),...(expectedOn?{expectedOn}:{})}};",
+    "replace": "...(trip?{trip}:{})}};"
+  },
+  {
+    "name": "the key always on the payload, null when none",
+    "file": "engine/position.mjs",
+    "find": "...(expectedOn?{expectedOn}:{})}};",
+    "replace": "...{expectedOn}}};"
+  },
+  {
+    "name": "the entry's text silent on the day",
+    "file": "engine/position.mjs",
+    "find": "+(expectedOn?', expected '+expectedOn:'')+",
+    "replace": "+"
+  },
+  {
+    "name": "the entry's text always names a day",
+    "file": "engine/position.mjs",
+    "find": "(expectedOn?', expected '+expectedOn:'')",
+    "replace": "(', expected '+expectedOn)"
+  },
+  {
+    "name": "the day not a correctable key",
+    "file": "engine/position.mjs",
+    "find": "'receivedOn','cancelledOn','expectedOn'];",
+    "replace": "'receivedOn','cancelledOn'];"
+  },
+  {
+    "name": "a sale given a day by a correction",
+    "file": "engine/position.mjs",
+    "find": "if(isSale)out.push('an expected day is a lot\\'s, never a sale\\'s');",
+    "replace": "if(false)out.push('an expected day is a lot\\'s, never a sale\\'s');"
+  },
+  {
+    "name": "a wholly received lot given a day",
+    "file": "engine/position.mjs",
+    "find": "if(+after.qty>0&&poRecvUnits(bare)>=+after.qty-0.0001)out.push(",
+    "replace": "if(false)out.push("
+  },
+  {
+    "name": "a day before the order's day accepted by a correction",
+    "file": "engine/position.mjs",
+    "find": "if(after.date&&String(f.expectedOn)<String(after.date))out.push(",
+    "replace": "if(false)out.push("
+  },
+  {
+    "name": "the day a row already carries read as a new one",
+    "file": "engine/position.mjs",
+    "find": "else if(f.expectedOn!==null&&f.expectedOn!==row.expectedOn){",
+    "replace": "else if(f.expectedOn!==null){"
+  },
+  {
+    "name": "clearing a day refused on a lot that has landed",
+    "file": "engine/position.mjs",
+    "find": "else if(f.expectedOn!==null&&f.expectedOn!==row.expectedOn){",
+    "replace": "else if(f.expectedOn!==row.expectedOn){"
+  },
+  {
+    "name": "poLive reading the day",
+    "file": "engine/position.mjs",
+    "find": "return !p.pending&&!p.defaulted&&!p.cancelled;}",
+    "replace": "return !p.pending&&!p.defaulted&&!p.cancelled&&!p.expectedOn;}"
+  },
+  {
+    "name": "latestCogs passing over a lot that carries a day",
+    "file": "engine/position.mjs",
+    "find": "if(onOrBefore&&d&&d>onOrBefore)return;",
+    "replace": "if(onOrBefore&&d&&d>onOrBefore)return;if(p.expectedOn)return;"
+  },
+  {
+    "name": "a Goods received that drops the day as the lot lands",
+    "file": "engine/apply.mjs",
+    "find": "if (row.receivedQty >= row.qty - 0.0001) delete row.inTransit; else row.inTransit = true;",
+    "replace": "if (row.receivedQty >= row.qty - 0.0001) { delete row.inTransit; delete row.expectedOn; } else row.inTransit = true;"
+  },
+  {
+    "name": "a Correction that does not name the day drops it",
+    "file": "engine/apply.mjs",
+    "find": "for (const k of PLAIN) {\n      if (!asked(k)) continue;",
+    "replace": "for (const k of PLAIN) {\n      if (!asked(k)) { if (k === \"expectedOn\") delete row[k]; continue; }"
+  },
+  {
+    "name": "a sale's day left out of the drafter's refusal when the entry names it",
+    "file": "src/drafter.js",
+    "find": "(row.expectedOn != null || (pay.expectedOn != null && pay.expectedOn !== \"\"))) return { skip: \"an expected day is a lot's, never a sale's\" };",
+    "replace": "(row.expectedOn != null)) return { skip: \"an expected day is a lot's, never a sale's\" };"
+  },
+  {
+    "name": "a sale's day left out of the drafter's refusal when the `more` bag carries it",
+    "file": "src/drafter.js",
+    "find": "(row.expectedOn != null || (pay.expectedOn != null && pay.expectedOn !== \"\"))) return { skip: \"an expected day is a lot's, never a sale's\" };",
+    "replace": "((pay.expectedOn != null && pay.expectedOn !== \"\"))) return { skip: \"an expected day is a lot's, never a sale's\" };"
+  },
+  {
+    "name": "the day not put on the row",
+    "file": "src/drafter.js",
+    "find": "if (pay.expectedOn != null && pay.expectedOn !== \"\") row.expectedOn = pay.expectedOn;",
+    "replace": "void 0;"
+  },
+  {
+    "name": "an unreal day accepted by the drafter",
+    "file": "src/drafter.js",
+    "find": "if (!DATE_RE.test(String(row.expectedOn))) return { skip: `the expected day is not a date in YYYY-MM-DD: ${row.expectedOn}` };",
+    "replace": "void 0;"
+  },
+  {
+    "name": "a day before the order's accepted by the drafter",
+    "file": "src/drafter.js",
+    "find": "if (String(row.expectedOn) < String(row.date)) return { skip:",
+    "replace": "if (false) return { skip:"
+  },
+  {
+    "name": "a lot received in full on its order given a day",
+    "file": "src/drafter.js",
+    "find": "if (deliveredInFull) return { skip: \"this lot is received in full on its order",
+    "replace": "if (false) return { skip: \"this lot is received in full on its order"
+  },
+  {
+    "name": "the draft's reasoning silent on the day",
+    "file": "src/drafter.js",
+    "find": "dir === \"BUY\" && row.expectedOn ? `Expected",
+    "replace": "false ? `Expected"
+  },
+  {
+    "name": "the draft's reasoning always names a day",
+    "file": "src/drafter.js",
+    "find": "dir === \"BUY\" && row.expectedOn ? `Expected",
+    "replace": "dir === \"BUY\" ? `Expected"
+  },
+  {
+    "name": "the drafter's COGS skipping a lot that carries a day",
+    "file": "src/drafter.js",
+    "find": "const lots = (book.purchases || []).concat(book.draftLots || []).filter((x) => prodOf(x) === p);",
+    "replace": "const lots = (book.purchases || []).concat(book.draftLots || []).filter((x) => prodOf(x) === p && !x.expectedOn);"
+  },
+  {
+    "name": "a sale's day not told so",
+    "file": "src/maker-inputs.js",
+    "find": "if (sale && object(body) && body.expectedOn !== undefined) return {",
+    "replace": "if (false) return {"
+  },
+  {
+    "name": "an extra book's day not carried",
+    "file": "src/maker-inputs.js",
+    "find": "...(extra.expectedOn === undefined ? {} : { expectedOn: extra.expectedOn }),",
+    "replace": "/* none */"
+  },
+  {
+    "name": "an extra book's day not a key it may carry",
+    "file": "src/maker-inputs.js",
+    "find": "\"second\", \"cover\", \"expectedOn\"].includes(key)",
+    "replace": "\"second\", \"cover\"].includes(key)"
+  },
+  {
+    "name": "the day not carried to the entry",
+    "file": "src/maker-inputs.js",
+    "find": "...(body.expectedOn ? { expectedOn: body.expectedOn } : {}),",
+    "replace": "...{},"
+  },
+  {
+    "name": "an unreal day accepted by the Worker",
+    "file": "src/maker-inputs.js",
+    "find": "if (body.expectedOn !== undefined && body.expectedOn !== null && !date(body.expectedOn))",
+    "replace": "if (false)"
+  },
+  {
+    "name": "a purchase's day not a key it may carry",
+    "file": "src/maker-inputs.js",
+    "find": ": [\"freight\", \"expectedOn\"]);",
+    "replace": ": [\"freight\"]);"
+  },
+  {
+    "name": "the field named by its key on the page",
+    "file": "stmt/owner.js",
+    "find": "cancelledOn:'Cancelled on', expectedOn:'Expected on',",
+    "replace": "cancelledOn:'Cancelled on',"
+  },
+  {
+    "name": "a lot wholly received counted as still to arrive",
+    "file": "src/expected-day.js",
+    "find": "!(+p.qty > 0 && POSITION_ENGINE.poRecvUnits(p) >= +p.qty - 0.0001)",
+    "replace": "true"
+  },
+  {
+    "name": "a cancelled and a defaulted lot counted",
+    "file": "src/expected-day.js",
+    "find": "!p.cancelled && !p.defaulted && ",
+    "replace": ""
+  },
+  {
+    "name": "a day that has passed kept",
+    "file": "src/expected-day.js",
+    "find": "day && day >= today && Date.parse",
+    "replace": "day && Date.parse"
+  },
+  {
+    "name": "a day more than a year ahead kept",
+    "file": "src/expected-day.js",
+    "find": " && Date.parse(day) - Date.parse(today) <= YEAR_MS",
+    "replace": ""
+  },
+  {
+    "name": "the latest day taken, not the earliest",
+    "file": "src/expected-day.js",
+    "find": "(best === null || day < best)",
+    "replace": "(best === null || day > best)"
+  },
+  {
+    "name": "another book's lots counted",
+    "file": "src/expected-day.js",
+    "find": "if (productOf(p) !== product || !toArrive(p)) continue;",
+    "replace": "if (!toArrive(p)) continue;"
+  },
+  {
+    "name": "a correction of another field touching a book",
+    "file": "src/expected-day.js",
+    "find": "if (!changes.some((c) => c && c.field === \"expectedOn\")) continue;",
+    "replace": ""
+  },
+  {
+    "name": "a purchase with no day touching its book",
+    "file": "src/expected-day.js",
+    "find": "if (!d.amends) { if (dayOf(d.row.expectedOn)) out.add(productOf(d.row)); continue; }",
+    "replace": "if (!d.amends) { out.add(productOf(d.row)); continue; }"
+  },
+  {
+    "name": "corrections not read as touching a book",
+    "file": "src/expected-day.js",
+    "find": "const changes = Array.isArray(d.row.changes) ? d.row.changes : [];",
+    "replace": "const changes = [];"
+  },
+  {
+    "name": "the book a lot moved to not touched",
+    "file": "src/expected-day.js",
+    "find": "if (moved && typeof moved.to === \"string\") out.add(moved.to);",
+    "replace": "void 0;"
+  },
+  {
+    "name": "a correction's day not laid over its lot",
+    "file": "src/expected-day.js",
+    "find": ".map((p) => (set.has(p.rid) ? { ...p, expectedOn: set.get(p.rid) } : p))",
+    "replace": ""
+  },
+  {
+    "name": "an approved new lot the Book does not hold not counted",
+    "file": "src/expected-day.js",
+    "find": "(d) => !d.amends && !(Array.isArray(d.row.rids) && d.row.rids.some((r) => held.has(r)))",
+    "replace": "(d) => false"
+  },
+  {
+    "name": "an approved new lot the Book holds counted twice",
+    "file": "src/expected-day.js",
+    "find": "!(Array.isArray(d.row.rids) && d.row.rids.some((r) => held.has(r)))",
+    "replace": "true"
+  },
+  {
+    "name": "a book the snapshot does not hold written",
+    "file": "src/expected-day.js",
+    "find": ".filter((product) => !known || known.includes(product))",
+    "replace": ""
+  },
+  {
+    "name": "the Kuala Lumpur day read as the UTC one",
+    "file": "src/expected-day.js",
+    "find": "new Date(now.getTime() + KL_MS).toISOString()",
+    "replace": "new Date(now.getTime()).toISOString()"
+  },
+  {
+    "name": "the date never asked of the site",
+    "file": "src/expected-day.js",
+    "find": "const r = await expectedRelay(env, \"POST\", { product: day.product, on: day.on });",
+    "replace": "const r = { ok: true };"
+  },
+  {
+    "name": "the publish never asked for",
+    "file": "src/expected-day.js",
+    "find": "if (r && r.ok) { if (typeof want === \"function\") await want(\"restock date\"); }",
+    "replace": "if (r && r.ok) { void 0; }"
+  },
+  {
+    "name": "a failure fails the approval",
+    "file": "src/expected-day.js",
+    "find": "catch (e) { console.log(\"restock date from an approval FAILED: \" + String((e && e.message) || e)); return []; }",
+    "replace": "catch (e) { throw e; }"
+  },
+  {
+    "name": "the draft query taking every collection",
+    "file": "src/expected-day.js",
+    "find": "AND collection='purchases' AND id IN (SELECT value FROM json_each(?1))",
+    "replace": "AND id IN (SELECT value FROM json_each(?1))"
+  },
+  {
+    "name": "an approval that never asks for the date",
+    "file": "src/worker.js",
+    "find": "await restockAfterApproval(env, ids, (why) => wantPublish(env, why));",
+    "replace": "void 0;"
+  },
+  {
+    "name": "a date typed on the Desk never relayed to the site",
+    "file": "src/worker.js",
+    "find": "const r = await expectedRelay(env, \"POST\", b);",
+    "replace": "const r = { ok: true };"
+  }
+]

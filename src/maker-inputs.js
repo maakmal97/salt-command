@@ -39,7 +39,9 @@ export function makerTradeEntry(operation, body, book, trip = null, pending = []
   if (!["sale", "purchase"].includes(operation)) return { error: "Choose sale or purchase." };
   const sale = operation === "sale";
   const fields = ["at", "product", "party", "date", "qty", "total", "cash", "movedUnits", "handover", "second"]
-    .concat(sale ? ["delivery", "assoc", "stream", "downstream", "cover"] : ["freight"]);
+    .concat(sale ? ["delivery", "assoc", "stream", "downstream", "cover"] : ["freight", "expectedOn"]);
+  /* 05 Dec 2026 (Vendors part 4): the expected day is a purchase's alone; a sale that carries one is told so, not left to the general refusal */
+  if (sale && object(body) && body.expectedOn !== undefined) return { error: "An expected day belongs to a purchase, never a sale." };
   if (!object(body) || Object.keys(body).some((key) => !fields.includes(key)))
     return { error: "Unsupported trade input fields." };
   if (!timestamp(body.at)) return { error: "A trade needs its canonical request timestamp." };
@@ -62,6 +64,8 @@ export function makerTradeEntry(operation, body, book, trip = null, pending = []
   const carry = sale ? "delivery" : "freight";
   if (body[carry] !== undefined && !figure(body[carry]))
     return { error: "Carriage must be a finite, non-negative number." };
+  if (body.expectedOn !== undefined && body.expectedOn !== null && !date(body.expectedOn))
+    return { error: "The expected day is a real date in YYYY-MM-DD." };
   if (body.handover !== undefined && body.handover !== null && !POSITION_ENGINE.HANDOVER.includes(body.handover))
     return { error: "Handover is delivered, collected or not stated." };
   const assoc = body.assoc || null, stream = body.stream || null, downstream = body.downstream || null;
@@ -108,6 +112,7 @@ export function makerTradeEntry(operation, body, book, trip = null, pending = []
     date: body.date, qty: body.qty, total: body.total, cash: body.cash, movedUnits: body.movedUnits,
     delivery: sale ? body.delivery ?? 0 : 0, freight: sale ? 0 : body.freight ?? 0,
     handover: body.handover ?? null, assoc, stream, downstream, second: body.second ?? null, trip,
+    ...(body.expectedOn ? { expectedOn: body.expectedOn } : {}),
     ...(cover ? { more: { coverUnits: cover.units, coverRM: cover.rm }, coverFree: cover.free } : {})
   });
   const roles = [
@@ -141,7 +146,7 @@ export function makerTradeBatch(operation, body, book, pending = [], registratio
   const start = Date.parse(first.at);
   for (const [i, extra] of extras.entries()) {
     if (!object(extra) || Object.keys(extra).some((key) =>
-      !["product", "qty", "total", "cash", "movedUnits", "second", "cover"].includes(key)))
+      !["product", "qty", "total", "cash", "movedUnits", "second", "cover", "expectedOn"].includes(key)))
       return { error: "An extra book carries only its book, units, goods, cash, movement and booked-twin confirmation." };
     if (products.includes(extra.product)) return { error: "Choose each book once." };
     products.push(extra.product);
@@ -152,6 +157,7 @@ export function makerTradeBatch(operation, body, book, pending = [], registratio
       qty: extra.qty, total: extra.total, cash: extra.cash, movedUnits: extra.movedUnits,
       handover: first.handover ?? null, [operation === "sale" ? "delivery" : "freight"]: 0,
       ...(extra.cover === undefined ? {} : { cover: extra.cover }),
+      ...(extra.expectedOn === undefined ? {} : { expectedOn: extra.expectedOn }),   /* 05 Dec 2026 (Vendors part 4): each book's own expected day, never the first's */
       ...(r2 ? { assoc: first.assoc, stream: "R2", downstream: first.downstream ?? null } : {}),
       ...(extra.second == null ? {} : { second: extra.second })
     });

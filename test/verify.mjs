@@ -3251,7 +3251,8 @@ await (async () => {
     /* v503: thirty-three. freight joined, the trip a lot cost, typed per purchase. */
     /* v620: thirty-five. coverUnits and coverRM joined, the reward a sale spent covering a lower margin. */
     /* 16 Oct 2026 (plan 3): thirty-six. trip joined, set by These are one order alone, so a buyer's same-day rows become one order. */
-    ok(E.CORRECTABLE.length === 36, `thirty-six attributes are editable, found ${E.CORRECTABLE.length}`);
+    /* 05 Dec 2026, Vendors part 4: thirty-seven. expectedOn joined, the day a purchase is expected: refused on a sale, set only while the lot is still to arrive, kept after it lands. */
+    ok(E.CORRECTABLE.length === 37, `thirty-seven attributes are editable, found ${E.CORRECTABLE.length}`);
     ok(E.CORRECTABLE.includes('handover'), 'handover is one of them');
     ok(Array.isArray(E.HANDOVER) && E.HANDOVER.join(',') === 'delivered,collected',
        `handover takes two values, found ${JSON.stringify(E.HANDOVER)}`);
@@ -53873,6 +53874,11 @@ await (async () => {
 section("01 Dec 2026: Vendors part 3: the contact log, a note and a delivery mark as edits he approves, one contacts row each and nothing else moved, the name check on the device on sending and on Approve");
 await (async () => {
   await (await import("./contact-log.mjs")).run({ ok, pageWork });
+})();
+
+section("01 Dec 2026: Vendors part 4: the expected day on a purchase, refused on a sale and offered only while the lot is still to arrive, kept after it lands, and an approval of one sets its book's restock date to the earliest day among the lots still to arrive");
+await (async () => {
+  await (await import("./expected-day.mjs")).run({ ok, pageWork });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);

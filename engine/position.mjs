@@ -448,7 +448,7 @@ function inputResource(entry,book){
   return reward.error?reward:{resource:'reward:'+spend.product+':'+spend.party,amount:spend.units,available:reward.held};
 }
 function tradeEntry({at,product,direction,party,date,qty,total,cash,movedUnits,delivery=0,freight=0,
-  handover=null,assoc=null,stream=null,downstream=null,note=null,second=null,more=null,coverFree=null,trip=null,raw}){
+  handover=null,assoc=null,stream=null,downstream=null,note=null,second=null,more=null,coverFree=null,trip=null,expectedOn=null,raw}){
   const booking={customer:party};
   if(direction==='SELL'&&assoc&&stream==='R2')bookR2(booking,'customer',assoc,downstream);
   const state=txStat({total,qty,cash,delivery,deliveredQty:movedUnits});
@@ -457,13 +457,13 @@ function tradeEntry({at,product,direction,party,date,qty,total,cash,movedUnits,d
     raw:raw===undefined?(direction==='SELL'?'Sell ':'Buy ')+qty+' unit '+product
       +(direction==='SELL'?' to ':' from ')+booking.customer+' for RM'+total+' on '+date
       +(delivery>0.009?' plus RM'+delivery+' delivery':'')+(freight>0.009?' plus RM'+freight+' freight':'')
-      +(handover?', '+handover:'')+', RM'+cash+' cash, '+movedUnits+' unit moved → '+state.order
+      +(handover?', '+handover:'')+(expectedOn?', expected '+expectedOn:'')+', RM'+cash+' cash, '+movedUnits+' unit moved → '+state.order
       +(assoc?(stream==='R2'?' (R2 via ':' (R3 referred by ')+assoc+')':'')
       +(downstream?', end buyer '+downstream:'')
       +(more&&more.coverUnits>0?', covered by '+more.coverUnits+' unit reward, RM'+more.coverRM:''):raw,
     payload:{mode:'new',product,direction,party,newId:null,date,qty,total,delivery,freight,cash,
       kg:movedUnits,assoc,stream,downstream,kind:null,orderCode:null,linkTo:null,note,
-      handover,second,more,coverFree,...(trip?{trip}:{})}};
+      handover,second,more,coverFree,...(trip?{trip}:{}),...(expectedOn?{expectedOn}:{})}};
 }
 /* a Whiteboard tip's id: its family, then codes, dates and figures (a decimal total included) */
 const TIP_ID=/^[a-z]{2,8}(?::[A-Za-z0-9.-]{1,24}){1,5}$/;
@@ -1600,7 +1600,9 @@ const CORRECT_NUM_NN=['total','cash','deliveredQty','receivedQty','cost',
   'settledRM','settledKg','rebateKg','delivery',
   'freight',    /* v503: the trip for a lot, RM, typed per purchase, beside the total */
   'coverUnits','coverRM'];   /* v620: reward spent covering a lower margin on a sale he marks, units and the RM they cover at cost */
-const CORRECT_DATE=['date','agreedOn','paidOn','deliveredOn','receivedOn','cancelledOn'];
+/* 05 Dec 2026 (Vendors part 4): `expectedOn` is the day a purchase is expected, a lot's alone (correctionFaults refuses it on a sale, on a lot that would be
+   wholly received and before the order's day). It is KEPT after the lot lands, so on time reads off the dates (lotOnTime); no cost reader names it. */
+const CORRECT_DATE=['date','agreedOn','paidOn','deliveredOn','receivedOn','cancelledOn','expectedOn'];
 const CORRECT_BOOL=['unpriced','cancelled','pending','inTransit','defaulted','rebate','goodwill'];
 const CORRECT_CODE=['party','assoc','downstream'];
 /* v373: handover says WHO MOVED THE GOODS, 'delivered' when he drove and 'collected' when
@@ -1683,6 +1685,14 @@ function correctionFaults(row,fields,isSale){
   /* 16 Oct 2026 (plan 3): a trip is the desk's own id, and only a sale rides one */
   if(f.trip!=null&&(!isSale||!TRIP_RE.test(String(f.trip))))
     out.push('a trip is the desk\'s own id on a sale, never '+f.trip);
+  /* 05 Dec 2026 (Vendors part 4): THE EXPECTED DAY IS A LOT'S, SET WHILE IT IS STILL TO ARRIVE. A sale never carries one. A day is set or changed only on a lot
+     that, as the correction leaves it, is not wholly received (a landed lot is never given a day ahead of it), and never before the order's day. Clearing one is
+     always allowed, and a day the row already carries is no change, so a lot that has landed keeps its day through every other correction. */
+  if(f.expectedOn!==undefined){
+    if(isSale)out.push('an expected day is a lot\'s, never a sale\'s');
+    else if(f.expectedOn!==null&&f.expectedOn!==row.expectedOn){
+      if(+after.qty>0&&poRecvUnits(bare)>=+after.qty-0.0001)out.push('the lot would be wholly received, so it has no expected day to set: an expected day is for a lot still to arrive');
+      if(after.date&&String(f.expectedOn)<String(after.date))out.push('the expected day, '+f.expectedOn+', is before the order\'s day, '+after.date);}}
   if(after.cancelledOn&&after.cancelled!==true)
     out.push('the corrected row would carry a cancelled-on date of '+after.cancelledOn+' without being cancelled: clear the date, or cancel the row with it');
   if(after.cancelled===true&&after.cancelledOn&&after.date&&after.cancelledOn<after.date)
