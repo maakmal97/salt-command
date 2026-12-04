@@ -69,6 +69,8 @@ A green suite after an upgrade is not proof: every re-aimed or untouched check t
   A trial worktree gets its own node_modules, never a link.
 - `stmt-publish --dry` skips jsdom: a dry run proves nothing about jsdom. Prove the deploy chain by hashing outputs (5.5).
 - A JSON file under `docs/` makes a Notes push Full. Keep measured results in `docs/*.md` only.
+- No run of ten digits in any tracked text file (the leak scan in "Phase 7b: the pay sheet asks the bank first" reads it as an account number): an Actions
+  run id is eleven digits, so name a run by its sha or the last six digits. The scan reads tracked files only, so a new file passes until it is committed.
 - Never time a red tree: the first 31 run's 403 s wall was with 19 sections failing (a failing section ends early).
 - Wall time on a shared laptop is noisy: local A/B wall differed 0.7% (606.7 vs 611.1 s) while summed CPU differed 5.7%. Judge by per-section CPU
   (`SALT_SECTION_LOG`) and, on CI, the sum of the three Tests steps; wall is secondary.
@@ -270,8 +272,8 @@ Baseline taken before landing, on jsdom 30.1.1 (04 Dec 2026). The jsdom 31.0.1 c
 | CI Tests sum (3 jobs), median (range) | 976 s (798 to 1,078) | 8 | verified | pending (after landing) |
 | CI verify job, median | 23 s | 8 | verified | pending (after landing) |
 | CI npm ci, median | 8 s | pooled over jobs of 8 runs | verified | pending (after landing) |
-| CI dispatch 47298201999 wall, Tests sum | 423 s, 984 s | 1 | verified | pending (after landing) |
-| CI dispatch 47298208173 wall, Tests sum | 450 s, 1,030 s | 1 | verified | pending (after landing) |
+| CI dispatch 1 on ffb922b6 (run id ending 201999) wall, Tests sum | 423 s, 984 s | 1 | verified | pending (after landing) |
+| CI dispatch 2 on ffb922b6 (run id ending 208173) wall, Tests sum | 450 s, 1,030 s | 1 | verified | pending (after landing) |
 | cloud-commit chain job, median (range) | 371 s (355 to 403) | 5 publish-only dispatches | verified | pending (after landing) |
 | chain jsdom steps, sum | 346 s | 5 | verified | pending (after landing) |
 | chain Export the Book | 92 s | 5 | verified | pending (after landing) |
