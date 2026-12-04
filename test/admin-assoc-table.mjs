@@ -16,7 +16,7 @@
  * associates with no rank, and a partner's price is his own schedule, never under cost; Salt Admin says so, and the Counter shows nothing of it (D11):
  *  10  the snapshot carries `partner` on every associate row, true only where the desk's networkStats says so (tools/book.mjs, ASSOC_FIELDS)
  *  11  a partner's row opens its sub-line with Partner, carries no rank, and stands after the Co-Founder and above the associates whatever order it is sent in
- *  12  a partner's account card wears Partner first on its head and says they pay their own partner price, never under cost; another account wears nothing
+ *  12  a partner's account card wears Partner last on its head and says they pay their own partner price, never under cost; another account wears nothing
  *  13  the Desk's refusal under a partner's price reads in plain words with both figures, as the Floor's does; the Approve card asks on it as on the Floor
  *  14  an associate order under the day's Median reads Under the Median, not counted, before it reads paid and says why in one line; a paid order over it still reads Counted, paid
  *  15  the customer's page and the door carry no partner word and no Median chip: the owner's script travels only on his route (D11)
@@ -184,8 +184,9 @@ export async function run({ ok, pageWork }) {
     await open("CX4-ZED"); draw("document.createElement('div')", "CX4-ZED"); await card.work.quiet();
     ok(before === 1 && twice === 1 && d.querySelectorAll("#aopen .ahead__partner").length === 0,
       "the head is marked once however often the catalog is drawn, and a catalog drawn with no card behind it marks no account's head: " + J([before, twice, d.querySelectorAll("#aopen .ahead__partner").length]));
-    await open("CX4-ZED");
-    await tap(make); await tap(make);
+    a = await open("CX4-ZED");
+    const make2 = a && byAct(a, "acct.partner", "CX4-ZED");
+    await tap(make2); await tap(make2);
     const said = a && a.querySelector(".apart .aanswer");
     ok(!!said && t(said) === "Sent. They pay their partner price once you approve it.", "the answer to Make partner says they pay their partner price: " + (said && t(said)));
   } finally { card.w.close(); }
