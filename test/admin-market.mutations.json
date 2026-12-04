@@ -21,6 +21,7 @@
  {"name":"a point's outside reason is not listed","file":"stmt/owner.js","find":"(p.outside?'. Outside the band: '+p.outside.why:'')","replace":"''"},
  {"name":"the catalogue offers sizes past 12.5","file":"src/maker-inputs.js","find":"q <= 12.5 + 1e-9 &&","replace":"q <= 100 &&"},
  {"name":"the catalogue reads no points","file":"src/maker-inputs.js","find":"(Array.isArray(doc.anchors) ? doc.anchors : [])","replace":"[]"},
+ {"name":"the catalogue answers a point on a book with none","file":"src/maker-inputs.js","find":"(Array.isArray(doc.anchors) ? doc.anchors : [])","replace":"(Array.isArray(doc.anchors) ? doc.anchors : [{ q: 1, price: 1 }])"},
  {"name":"the catalogue drops the outside reason","file":"src/maker-inputs.js","find":"...(a.outside && typeof a.outside.why === \"string\" ? { outside: { side: a.outside.side, why: a.outside.why } } : {})","replace":"...{}"},
  {"name":"the catalogue reads no market","file":"src/maker-inputs.js","find":"market: m && typeof m === \"object\" ? {","replace":"market: null ? {"},
  {"name":"the market edits waiting take any edit","file":"src/maker-inputs.js","find":"entry.payload.mode === \"edit\" && POSITION_ENGINE.MARKET_KINDS.includes(entry.payload.kind))\n      .map((entry) => ({ kind","replace":"entry.payload.mode === \"edit\")\n      .map((entry) => ({ kind"},
