@@ -123,5 +123,10 @@
   "file": "engine/pricing.mjs",
   "find": "const d=(snap.partners||[]).includes(code)?\"partner\":R&&R.drift?held:R&&R.pct&&held!=null?held:0;",
   "replace": "const d=R&&R.drift?held:R&&R.pct&&held!=null?held:0;"
+ },
+ {
+  "name": "the Desk's policy carries no partner schedule",
+  "find": "    tierRule:ruleFor(C,p),",
+  "replace": "    tierRule:(r=>r&&Object.assign({},r,{partner:undefined}))(ruleFor(C,p)),"
  }
 ]

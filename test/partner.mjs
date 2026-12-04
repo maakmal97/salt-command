@@ -137,8 +137,10 @@ export async function run({ ok }) {
     const least = (q) => { const r = E.driftAt(q, C, P, 0); return r && r.low != null ? r.low : E.floorTotal(q, C, P); };
     if (!o || o.sizes.some((x) => x.price < least(x.q) - 0.006)) moved++;
   }
-  ok(frozenBooks.length >= 5 && n > 20 && offEngine === 0,
-    "on the frozen book the engine quotes the partner his schedule or COGS, the higher, at every rung of every book: " + offEngine + " of " + n + " off, on " + frozenBooks.length + " books");
+  /* Fable's re-check: want() falls back to the Floor on a policy with no schedule, so each book's policy as the Desk's snapshot carries it must name his schedule */
+  const unnamed = frozenBooks.filter((p) => !sched(snap.byProduct[p].inputs.policy));
+  ok(frozenBooks.length >= 5 && n > 20 && offEngine === 0 && frozenBooks.every((p) => sched(snap.byProduct[p].inputs.policy)),
+    "on the frozen book each book's policy names his schedule, and the engine quotes the partner it or COGS, the higher, at every rung of every book: " + offEngine + " of " + n + " off, on " + frozenBooks.length + " books, unnamed " + J(unnamed));
   ok(offDesk === 0 && offCard === 0, "and so do the desk's card and cardAt, an off-board size too: " + J({ offDesk, offCard }));
   ok(offList === 0 && offGrid === 0, "and a partner's sealed list and grid: " + offList + " sizes, " + offGrid + " grid points off");
   ok(moved === 0, "an associate who is no partner is still quoted off the board, never under the floor (on salt, never under the low curve since 28 Nov 2026): " + moved + " books wrong");
