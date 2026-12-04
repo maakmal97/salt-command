@@ -407,7 +407,9 @@ re-aims and the canary red on 30.1.1, then `npm ci` with the same all-clear); th
 
 - Retire `tools/jsdom-fast.mjs` and `test/jsdom-fast.mjs`: done 04 Dec 2026 (its import and `JSDOM_MODE` gone from `tools/payload.mjs`, its section and
   manifest removed). The deploy outputs hash identical with and without it: `ab-outputs.mjs`, 134 of 134, the main checkout at 1e132cf4 with the patch
-  in place (`JSDOM_MODE` "fast") against this lane's tree without it, both on 31.0.1.
+  in place (`JSDOM_MODE` "fast") against this lane's tree without it, both on 31.0.1. Full suite on the one tree (1e132cf4), summed per-section CPU over 1,052
+  sections: 1,671.9 s with the patch, 1,629.5 s without (-2.5%, n=1 each; about 70 s of another session's Edge shoot ran beside the run with it, 7 s beside the
+  one without). Against the upgrade's quiet B1 (a93ac6b3) the run without it read +4.2%: that is v1584's larger tree, not the retirement.
 - Repack the suite's costs (`node tools/suite-split.mjs --write-costs`): 31 moves per-section costs (Admin and Counter sections about a third cheaper), so shards are now unbalanced.
   Kept out of the upgrade so CI after differed from CI before by jsdom alone; done 04 Dec 2026 in the jsdom-fast lane, from a quiet full run after the retirement.
 - `window.matchMedia` is still a stub in `tools/payload.mjs:77`; if jsdom adds it (the canary section's last check turns red), check the stub is not shadowing a better answer.
