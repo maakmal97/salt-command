@@ -50,7 +50,7 @@
  {
   "name": "the drafter's flag 3 reads the Floor again",
   "file": "src/drafter.js",
-  "find": "  const fl = isSale ? heldFor(book, p, qty, row.customer, row.date || null) : null;",
+  "find": "  const fl = isSale ? heldFor(book, p, qty, row.customer, row.date || onDay || null) : null;",
   "replace": "  const fl = isSale ? heldFor(book, p, qty, null) : null;"
  },
  {
