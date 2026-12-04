@@ -40,7 +40,7 @@ export async function run({ ok }) {
     let page = T.testShell("ns", state);
     /* 04 Dec 2026 (jsdom 31): jsdom now answers a width query for its own fixed 1024px window, so every width feature is answered for the width read;
        a width or height feature in any other form refuses the page, and an env() with no fallback is read at an inset of 0 (test/jsdom-answers.mjs, Fable's review) */
-    if (width) page = envAtZero(answeredOnly(page, "open in test/test-surface-shell.mjs")).replace(/@media\s*([^{]+)\{/g, (m, q) => "@media " + q.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g,
+    if (width) page = envAtZero(answeredOnly(page, "open in test/test-surface-shell.mjs", ok)).replace(/@media\s*([^{]+)\{/g, (m, q) => "@media " + q.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g,
       (f, k, v) => ((k === "min" ? width >= +v : width <= +v) ? "(min-width: 0px)" : "(max-width: 0px)")) + "{");
     const dom = new JSDOM(page, { url: "https://site.test/all/test", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
       win.fetch = async (path, init) => { posts.push([String(path), JSON.parse(init.body)]); return { ok: true, status: 200, json: async () => ({ ok: true }) }; };

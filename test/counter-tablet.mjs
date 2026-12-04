@@ -59,7 +59,7 @@ export async function run({ ok }) {
   /* 04 Dec 2026 (jsdom 31): jsdom now answers a width query for its own fixed 1024px window, so every width feature is answered for the width read,
      one that fails there written as one no window holds (at 375 the 720px card had stood in for the foot sheet Chromium draws); a width or height
      feature in any other form refuses the page, and an env() with no fallback is read at an inset of 0 (test/jsdom-answers.mjs, Fable's review) */
-  const atWidth = (h, px) => envAtZero(answeredOnly(h, "atWidth in test/counter-tablet.mjs")).replace(/@media\s*([^{]+)\{/g, (m, q) => (holds(q, px) ? "@media all{"
+  const atWidth = (h, px) => envAtZero(answeredOnly(h, "atWidth in test/counter-tablet.mjs", ok)).replace(/@media\s*([^{]+)\{/g, (m, q) => (holds(q, px) ? "@media all{"
     : "@media " + q.replace(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g, (f, k, v) => ((k === "min" ? px >= +v : px <= +v) ? "(min-width: 0px)" : "(max-width: 0px)")) + "{"));
   const PLACE = ["position", "top", "right", "bottom", "left", "width", "max-width", "max-height", "transform", "border-radius"];
   const placed = (win, el) => { const c = win.getComputedStyle(el); return PLACE.map((p) => p + ":" + c.getPropertyValue(p)).join(" "); };

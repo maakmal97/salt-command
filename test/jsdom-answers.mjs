@@ -33,9 +33,12 @@ const groups = (q) => { const out = []; let depth = 0, from = 0;
   return out; };
 export const unanswered = (text) => [...new Set([...text.matchAll(/@media\s*([^{]+)\{/g)]
   .flatMap((m) => groups(m[1]).filter((f) => GEOMETRY.test(f) && !PLAIN.test(f)).map((f) => "(" + f.trim() + ")")))];
-export const answeredOnly = (text, who) => { const u = unanswered(text);
-  if (u.length) throw new Error(who + ": a width or height feature no rewrite answers, so jsdom would answer it for 1024x768: " + u.join(" | "));
-  return text; };
+/* given the section's `ok`, an unanswered feature is a failed check (red), not a throw (a crash, which tools/section.mjs counts as proving nothing) */
+export const answeredOnly = (text, who, ok) => { const u = unanswered(text);
+  if (!u.length) return text;
+  const say = who + ": a width or height feature no rewrite answers, so jsdom would answer it for 1024x768: " + u.join(" | ");
+  if (ok) { ok(false, say); return text; }
+  throw new Error(say); };
 
 /* each media rule sets `order: 1` on its own element only while its query holds; every element starts at `order: 0`, so a query that
    fails reads 0 and a dead read (an empty string) fails both ways */
