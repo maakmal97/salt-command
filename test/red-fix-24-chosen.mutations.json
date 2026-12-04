@@ -16,5 +16,17 @@
   "file": "stmt/page.js",
   "find": "const PAGE_CSS = ``;",
   "replace": "const PAGE_CSS = `#mfil select{background:#c5a059}`;"
+ },
+ {
+  "name": "the order sheet gives Ambient's pill a brass value of its own (04 Dec 2026, jsdom 31 second review)",
+  "file": "stmt/page.js",
+  "find": "const PAGE_CSS = ``;",
+  "replace": "const PAGE_CSS = `#osheet{--amb-pill:#c5a059}`;"
+ },
+ {
+  "name": "the month filter gives Ambient's well a brass value of its own (04 Dec 2026, jsdom 31 second review)",
+  "file": "stmt/page.js",
+  "find": "const PAGE_CSS = ``;",
+  "replace": "const PAGE_CSS = `#mfil{--amb-well:#c5a059}`;"
  }
 ]

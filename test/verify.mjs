@@ -42118,7 +42118,9 @@ await (async () => {
      fill reads its var() resolved, as in Chromium, so what is proved is that each chosen control is filled by Ambient's own fill token for
      it and by nothing the Counter sets: the field's well under the month's input, the pill under the pressed segment option, each moved on
      its control to a colour nothing else uses, the fill following it with no image painted over it. A fill the Counter sets itself, a
-     literal brass or any token not Ambient's, stays put when the token moves and turns the check red. */
+     literal brass or any token not Ambient's, stays put when the token moves and turns the check red. And since a token moved on the control
+     hides any value the Counter gives that token above it (the second review), the fill before the move must equal the same control's fill in
+     a copy of this document carrying Ambient's sheet alone: a Counter rule giving the well or the pill a value of its own turns it red too. */
   const { landingPage: lpQ } = await import("../stmt/page.js");
   const CQ = await import("../tools/stmt-crypto.mjs");
   const { webcrypto: wcQ } = await import("node:crypto");
@@ -42150,16 +42152,27 @@ await (async () => {
     const chosen = [d.querySelector("#mfil select"), [...d.querySelectorAll('#osheet button[aria-pressed="true"]')].find((b) => /collect|Deliver/.test(b.textContent))];
     /* each control's fill token in Ambient's own rule (.amb-input in its field, .amb-segment__opt pressed), in the order of `chosen` */
     const FILL = [["--amb-well", "rgb(1, 2, 3)"], ["--amb-pill", "rgb(4, 5, 6)"]];
+    /* the same document with Ambient's sheet alone: every <style> emptied, no inline style, then Ambient's tokens and parts as the page carries
+       them (AMB_TOKENS and AMB_CSS), the <html> element and its attributes as the page has them now; each control found again by a mark */
+    const { AMB_TOKENS: tokQ, AMB_CSS: cssQ } = await import("../stmt/statement-css.js");
+    chosen.forEach((b, i) => b && b.setAttribute("data-fill-ref", String(i)));
+    const ref = new JDQ("<!DOCTYPE html>" + d.documentElement.outerHTML), rd = ref.window.document;
+    chosen.forEach((b) => b && b.removeAttribute("data-fill-ref"));
+    rd.querySelectorAll("style").forEach((s) => { s.textContent = ""; });
+    rd.querySelectorAll("[style]").forEach((e) => e.removeAttribute("style"));
+    const ambQ = rd.createElement("style"); ambQ.textContent = tokQ + cssQ; rd.head.appendChild(ambQ);
+    const refFill = (i) => { const e = rd.querySelector('[data-fill-ref="' + i + '"]'); return e ? ref.window.getComputedStyle(e).backgroundColor : "(none)"; };
     const look = chosen.map((b, i) => { if (!b) return null;
-      const [n, v] = FILL[i], ink = w.getComputedStyle(b).color, bare = w.getComputedStyle(b).backgroundColor;
+      const [n, v] = FILL[i], ink = w.getComputedStyle(b).color, bare = w.getComputedStyle(b).backgroundColor, alone = refFill(i);
       b.style.setProperty(n, v);
       const c = w.getComputedStyle(b), fill = c.backgroundColor, image = c.backgroundImage;
       b.style.removeProperty(n);
-      return { token: n, bare, fill, image, ink, ambient: fill === v && bare !== v && image === "none" }; });
+      return { token: n, bare, alone, fill, image, ink, ambient: fill === v && bare !== v && image === "none" && bare === alone }; });
+    ref.window.close();
     ok(chosen.every(Boolean) && chosen[0].selectedOptions[0].textContent === "All" && chosen[1].textContent === "I will collect",
       "the fixture draws a chosen month (All) and a chosen way (I will collect) to measure");
-    ok(look.every((x) => x && x.ambient), "neither chosen control is filled brass: each is filled by Ambient's own token for it, the fill moving with the token and nothing painted over it: "
-      + JSON.stringify(look.map((x) => x && [x.token, x.bare, x.fill, x.image])));
+    ok(look.every((x) => x && x.ambient), "neither chosen control is filled brass: each is filled by Ambient's own token for it, at the value Ambient's sheet alone gives it, the fill moving with the token and nothing painted over it: "
+      + JSON.stringify(look.map((x) => x && [x.token, x.bare, x.alone, x.fill, x.image])));
     /* the hairline itself is the rig's to see: jsdom resolves a border's colour but draws nothing, so whether the line shows is read in Chromium */
     /* 16 Nov 2026, the move to Ambient (the red fix): the month is Ambient's input in its field, the way its segment option, pressed */
     ok(look[0] && chosen[0].classList.contains("amb-input") && chosen[0].closest(".amb-field")

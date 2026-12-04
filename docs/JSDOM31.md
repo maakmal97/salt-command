@@ -134,7 +134,9 @@ must not. A first re-aim moved `--salt-brass` and required the fill not to follo
 existed only as the check's own write and a literal `#c5a059` fill passed (the second review). Now each control's Ambient fill token, `--amb-well`
 under the month's `.amb-input` and `--amb-pill` under the pressed `.amb-segment__opt`, is set on it to `rgb(1, 2, 3)` or `rgb(4, 5, 6)`, and its
 `backgroundColor` must follow with `backgroundImage` `none`: a fill the Counter sets itself, a literal colour or any token not Ambient's, is red.
-Without any sentinel, `!/brass/.test(fill)` is always true.
+A token moved on the element hides any value the page gives that token above it (`#osheet{--amb-pill:#c5a059}` passed: the re-check), so the fill
+before the move must also equal the same control's fill in a copy of the document with Ambient's sheet alone (every `<style>` emptied, no inline
+style, `AMB_TOKENS` and `AMB_CSS` added, the `<html>` attributes kept). Without any sentinel, `!/brass/.test(fill)` is always true.
 
 For a sheet's placement (`test/counter-tablet.mjs`): read twice, with and without every `--amb-*` token of the page set to a length nothing else uses
 (`901 + i` px), and require the two reads to differ:
