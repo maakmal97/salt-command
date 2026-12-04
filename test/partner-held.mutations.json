@@ -259,5 +259,29 @@
   "file": "src/maker-inputs.js",
   "find": ": af.party || row.customer;",
   "replace": ": f.stream != null || f.assoc != null ? null : af.party || row.customer;"
+ },
+ {
+  "name": "the ask says underFloor over the Floor",
+  "file": "engine/oneoff.mjs",
+  "find": "  if (partner && !(typed < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;\n",
+  "replace": ""
+ },
+ {
+  "name": "the ask drops underFloor under the Floor too",
+  "file": "engine/oneoff.mjs",
+  "find": "  if (partner && !(typed < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;\n",
+  "replace": "  if (partner) delete r.underFloor;\n"
+ },
+ {
+  "name": "floorRefusal says underFloor over the Floor",
+  "file": "engine/stages.mjs",
+  "find": "    if (fl.held === \"partner\" && !(price < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;\n",
+  "replace": ""
+ },
+ {
+  "name": "floorRefusal drops underFloor under the Floor too",
+  "file": "engine/stages.mjs",
+  "find": "    if (fl.held === \"partner\" && !(price < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;\n",
+  "replace": "    if (fl.held === \"partner\") delete r.underFloor;\n"
  }
 ]

@@ -575,10 +575,14 @@ export function floorRefusal(price, fl, qty) {
   if (price != null && (!fl || !fl.exact))
     return { ok: false, status: 409, underFloor: true, floor: fl ? { rm: fl.floor, at: fl.at, exact: false } : null,
       error: "no floor is known at " + qty + " unit, so no price can be set on it: accept it at theirs" };
-  if (price != null && price < fl.floor - 0.005)
-    return Object.assign({ ok: false, status: 409, underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact },
+  if (price != null && price < fl.floor - 0.005) {
+    const r = Object.assign({ ok: false, status: 409, underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact },
       error: rm(price) + " is under " + (fl.held === "partner" ? "their partner price" : "the floor") + " of " + rm(fl.floor) + " at " + qty + " unit, so it cannot be set" },
       fl.held === "partner" ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: fl.floor, mark: "partner", under: true } } : {});
+    /* Fable's re-check: `underFloor` rides only on a refusal under the Floor itself, never on one under his partner price and over the Floor */
+    if (fl.held === "partner" && !(price < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;
+    return r;
+  }
   return null;
 }
 

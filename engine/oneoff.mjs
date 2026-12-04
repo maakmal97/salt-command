@@ -45,9 +45,12 @@ export function bandRefusal(out, fl, qty) {
     : out.side === "under"
     ? rm(out.by) + " under the Floor of " + rm(out.floor) + " at " + qty + " unit: a loss of " + rm(out.by) + " on this order. Give a reason and it stands as a one-off."
     : rm(out.by) + " over the Ceiling of " + rm(out.ceiling) + " at " + qty + " unit. Give a reason and it stands as a one-off.";
-  return Object.assign({ ok: false, status: 409 }, out.side === "under" ? { underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact } } : {},
+  const r = Object.assign({ ok: false, status: 409 }, out.side === "under" ? { underFloor: true, floor: { rm: fl.floor, at: fl.at, exact: fl.exact } } : {},
     partner ? { floor: { rm: fl.trueFloor != null ? fl.trueFloor : fl.floor, at: fl.at, exact: fl.exact }, held: { rm: out.floor, mark: "partner", under: true } } : {},
     { outside: { side: out.side, by: out.by, floor: out.floor, ceiling: out.ceiling }, error });
+  /* Fable's re-check: `underFloor` rides only on an ask under the Floor itself, never on one under his partner price and over the Floor */
+  if (partner && !(typed < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;
+  return r;
 }
 
 /** The mark a row carries, and whether a value is one: exactly why, side and by. */

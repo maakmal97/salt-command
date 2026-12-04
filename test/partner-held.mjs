@@ -123,6 +123,12 @@ export async function run({ ok, skip }) {
   ok(ask5.underFloor === true && ask5.floor && ask5.floor.rm === 900 && ask5.held && ask5.held.rm === 750 && ask5.held.mark === "partner"
     && fr5.floor && fr5.floor.rm === 900 && fr5.held && fr5.held.rm === 750 && fr5.held.mark === "partner" && askS.floor.rm === 900 && askS.held === undefined,
     "a refusal under his price carries the Floor itself, RM 900, and his figure beside it as held, RM 750; a stranger's carries the Floor and no held figure: " + J([ask5.floor, ask5.held, fr5.floor, fr5.held, askS.floor]));
+  /* Fable's re-check: underFloor rides only on a refusal under the Floor itself; RM 77 for 1 unit is under his RM 80 and over the Floor of RM 75 */
+  const fr1 = ST.floorRefusal(77, H(PA, 1), 1);
+  ok(ask5.underFloor === true && fr5.underFloor === true && ask1 && ask1.underFloor === undefined && ask1.floor.rm === 75 && ask1.held.rm === 80
+    && fr1 && fr1.status === 409 && fr1.underFloor === undefined && fr1.floor.rm === 75 && fr1.held.rm === 80,
+    "a refusal under his price and over the Floor carries no underFloor, the Floor of RM 75 and his RM 80 beside it; one under the Floor itself carries it: "
+      + J({ ask1: ask1 && [ask1.underFloor, ask1.floor, ask1.held], fr1: fr1 && [fr1.underFloor, fr1.floor, fr1.held] }));
 
   /* 4. SALT ADMIN'S SALE READING AND LEDGER-AMEND */
   const read = (party, total) => (MI.makerTradeReading({ direction: "sale", product: "salt", party, qty: 12.5, total, date: "2026-11-21" }, book).floor || {});
