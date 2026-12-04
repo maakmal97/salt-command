@@ -10980,12 +10980,15 @@ await (async () => {
   try { gate = { code: 0, out: exG(process.execPath, [join(REPO, "tools", "gate.mjs")], { cwd: REPO, encoding: "utf8", stdio: "pipe", env: { ...process.env, SALT_MASTER: MG } }) }; }
   catch (e) { gate = { code: e.status, out: String(e.stdout || "") }; }
   ok(gate.code === 1 && /FAIL  the book in the master is ledger\/book\.json/.test(gate.out) && !/public\/ is what this master builds/.test(gate.out), "a master whose book block is not the file fails the gate there, and the build check never runs");
-  /* green, proved to print: v522 shipped a gate whose main-module check failed on Linux, so it printed nothing and passed */
-  /* the Build section above rebuilt public/ from the FROZEN master; the gate's last check compares it with the LIVE one, so build it from the live master first (this also leaves public/ as committed) */
-  exG(process.execPath, [join(REPO, "tools", "build.mjs")], { cwd: REPO, stdio: "pipe", env: liveEnv() });
-  let green;
-  try { green = { code: 0, out: exG(process.execPath, [join(REPO, "tools", "gate.mjs")], { cwd: REPO, encoding: "utf8", stdio: "pipe", env: liveEnv() }) }; } catch (e) { green = { code: e.status, out: String(e.stdout || "") }; }
-  ok(green.code === 0 && (green.out.match(/^  ok    /gm) || []).length >= 10 && /GATE OK in \d/.test(green.out), "on the real master the gate runs every check, says so, and passes (" + (green.out.match(/^  ok    /gm) || []).length + " checks)");
+  /* 04 Dec 2026: the green run of the whole gate on the real master is cut from the suite (the extract in jsdom and two builds, 60 to
+     150 s under a shard's load). The run above proves the gate runs as the main module and prints (v522 shipped one that printed nothing
+     and passed on Linux); the gate runs whole where it guards a deploy, in cloud-commit.yml's Gate and in tools/update.mjs after the
+     suite, which is held here (its mutations: ./update-gate.mutations.json), and Workers Builds runs it before its deploy; ci.yml's verify job runs twelve
+     of its checks on every push. */
+  const upd522 = readFileSync(join(REPO, "tools", "update.mjs"), "utf8");
+  const testAt522 = upd522.indexOf('sh("npm", ["test"])'), gateAt522 = upd522.indexOf('sh("node", ["tools/gate.mjs"])'), deployAt522 = upd522.indexOf('sh("npx", ["wrangler", "deploy"])');
+  ok(testAt522 > 0 && gateAt522 > testAt522 && deployAt522 > gateAt522 && /\.code !== 0\) \{ fail\("the gate failed: nothing deploys"\); process\.exit\(1\); \}/.test(upd522),
+    "tools/update.mjs runs the whole gate after the suite and before it deploys, and stops on a failure: " + JSON.stringify({ testAt522, gateAt522, deployAt522 }));
   rmG(dirG, { recursive: true, force: true });
   const wf = readFileSync(join(REPO, ".github", "workflows", "cloud-commit.yml"), "utf8");
   const gateAt = wf.indexOf("- name: Gate\n"), deployAt = wf.indexOf("- name: Deploy\n"), suiteAt = wf.indexOf("- name: The full suite, after the phone is live"), stmtAt = wf.indexOf("- name: Publish the statements, live");

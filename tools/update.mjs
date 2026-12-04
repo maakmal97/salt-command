@@ -10,7 +10,7 @@
  *   2  drain       KV -> 10_Data/salt_queue_cloud.json          (skip with --no-drain)
  *   3  queues      what is still pending, on BOTH queues, and the replay check
  *   4  build       master -> public/desk.html, then whether there is anything to ship
- *   5  test        the smoke suite
+ *   5  test        the suite, then the whole gate (tools/gate.mjs) before anything deploys
  *   6  deploy      only when the phone does not serve rev.json's id and .deployed.json does not name it
  *   6b mirror      the D1 store against the desk's version       (skip with --no-mirror)
  *   7  version     git add, commit, push                        (skip with --no-push)
@@ -306,6 +306,10 @@ step(5, "test");
 if (DRY) ok("skipped (dry run)");
 else if (IDLE) ok("skipped: nothing to ship");
 else if (sh("npm", ["test"]).code !== 0) { fail("tests failed"); process.exit(1); }
+/* 04 Dec 2026: AND THE WHOLE GATE, after the suite and before the deploy. Until then the suite ran the gate green inside itself (v522),
+   which was this road's only gate; that run is cut from the suite (60 to 150 s under a shard's load), so the gate runs here, where it guards
+   what deploys, skipped on a dry or idle run as the suite is. */
+else if (sh("node", ["tools/gate.mjs"]).code !== 0) { fail("the gate failed: nothing deploys"); process.exit(1); }
 
 /* ---- 6. deploy -------------------------------------------------------------------- */
 step(6, "deploy");
