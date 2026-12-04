@@ -1,0 +1,5 @@
+[
+ {"name":"a clock script returns to the master","find":"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">","replace":"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><script src=\"design/salt-time.js\"></script>"},
+ {"name":"a time-of-day rule returns to the desk's layer","file":"design/desk.css","find":"   THE DESK IN THE SALT IDENTITY (v472, 02 Sep 2026). A LAST-WINS LAYER, as v213 and v281","replace":"   THE DESK IN THE SALT IDENTITY (v472, 02 Sep 2026). A LAST-WINS LAYER, as v213 and v281 */ :root[data-time=\"dusk\"]{} /*"},
+ {"name":"the clock file is looked for under another name","file":"test/times-of-day.mjs","find":"export const CLOCK_FILE = \"salt-time.js\";","replace":"export const CLOCK_FILE = \"desk.css\";"}
+]

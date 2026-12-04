@@ -49342,6 +49342,12 @@ await (async () => {
   await (await import("./engine-stages.mjs")).run({ ok });
 })();
 
+section("04 Dec 2026: the four times of day stay retired, Tide or no Tide: no clock machinery in the master or the design, and no design/salt-time.js");
+await (async () => {
+  /* its mutations: ./times-of-day.mutations.json */
+  await (await import("./times-of-day.mjs")).run({ ok, REPO, FROZEN_MASTER });
+})();
+
 section("S1c-i: the pricing rule tables live in engine/rules.mjs");
 await (async () => {
   await (await import("./engine-rules.mjs")).run({ ok });
