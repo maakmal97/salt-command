@@ -1688,11 +1688,16 @@ function correctionFaults(row,fields,isSale){
   /* 05 Dec 2026 (Vendors part 4): THE EXPECTED DAY IS A LOT'S, SET WHILE IT IS STILL TO ARRIVE. A sale never carries one. A day is set or changed only on a lot
      that, as the correction leaves it, is not wholly received (a landed lot is never given a day ahead of it), and never before the order's day. Clearing one is
      always allowed, and a day the row already carries is no change, so a lot that has landed keeps its day through every other correction. */
-  if(f.expectedOn!==undefined){
-    if(isSale)out.push('an expected day is a lot\'s, never a sale\'s');
-    else if(f.expectedOn!==null&&f.expectedOn!==row.expectedOn){
+  if(f.expectedOn!==undefined&&isSale)out.push('an expected day is a lot\'s, never a sale\'s');
+  else if(!isSale){
+    const setting=f.expectedOn!==undefined&&f.expectedOn!==null&&f.expectedOn!==row.expectedOn;
+    if(setting){
       if(+after.qty>0&&poRecvUnits(bare)>=+after.qty-0.0001)out.push('the lot would be wholly received, so it has no expected day to set: an expected day is for a lot still to arrive');
-      if(after.date&&String(f.expectedOn)<String(after.date))out.push('the expected day, '+f.expectedOn+', is before the order\'s day, '+after.date);}}
+      /* review of 05 Dec 2026: a lot the correction leaves cancelled or never delivered will not arrive, and the wholly-received test above strips the cancelled flag and sees a defaulted lot as nothing received */
+      if(after.cancelled===true)out.push('the lot would be cancelled, so it has no expected day to set: an expected day is for a lot still to arrive');
+      if(after.defaulted===true)out.push('the lot would be never delivered, so it has no expected day to set: an expected day is for a lot still to arrive');}
+    /* the day the corrected row carries, set now or kept, is never before the order's day, so a correction moving the order's day past a day already there is refused as one setting a day before it is */
+    if((setting||f.date!==undefined)&&after.expectedOn&&after.date&&String(after.expectedOn)<String(after.date))out.push('the expected day, '+after.expectedOn+', is before the order\'s day, '+after.date);}
   if(after.cancelledOn&&after.cancelled!==true)
     out.push('the corrected row would carry a cancelled-on date of '+after.cancelledOn+' without being cancelled: clear the date, or cancel the row with it');
   if(after.cancelled===true&&after.cancelledOn&&after.date&&after.cancelledOn<after.date)
@@ -2109,7 +2114,7 @@ function vaultPendingOk(record,publicWord=()=>false){
     'stream','associate','assoc','downstream','trip','level','tier','unit','form','direction','amount','loan','rid','movedUnits','fields','sameDay','handover',
     'cost','settledRM','settledKg','rebateKg','coverUnits','coverRM','agreedOn','paidOn','deliveredOn','receivedOn',
     'id','until','cancelledOn','unpriced','cancelled','pending','inTransit','defaulted','rebate','goodwill','hide','orderCode','second','extras','cover',
-    'shares','rids','undo','introducer','expect'];   /* introducer: R3, the associate whose join link brought a customer in (plan version 6); expect: a lot's lower cash names the cash it was read with (25 Nov 2026) */
+    'shares','rids','undo','introducer','expect','expectedOn'];   /* introducer: R3, the associate whose join link brought a customer in (plan version 6); expect: a lot's lower cash names the cash it was read with (25 Nov 2026); expectedOn: the day a purchase is expected, a date or null and never prose, on a Correction's fields, a purchase and an extra book (05 Dec 2026, Vendors part 4 review) */
   const enumWords=['customer','supplier','reseller','referral','downstream','bucket','cash','goods','in','out',
     'SELL','BUY','Correction','Fulfilment','Cancellation','Payment','Receipt','Default','R1','R2','R3','salt','oil','candy','rice','gas','delivered','collected',
     'Ambassador','Titanium','Platinum','Gold','Silver','A','T1','T2','T3','T4','small','mid','big','pct','band'];   /* band: the unit a salt % travels with since the price band (10 Nov 2026) */
@@ -2129,7 +2134,7 @@ function vaultPendingOk(record,publicWord=()=>false){
       ||key==='orderCode'&&/^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(v);
     if(key==='hide')return house&&Array.isArray(v)&&v.length<=50&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>0);
     if(key==='extras')return /\/inputs\/(sale|purchase)$/.test(record.path)&&Array.isArray(v)&&v.length>0&&v.length<=19
-      &&v.every(n=>object(n)&&Object.keys(n).every(k=>['product','qty','total','cash','movedUnits','second','cover'].includes(k))
+      &&v.every(n=>object(n)&&Object.keys(n).every(k=>['product','qty','total','cash','movedUnits','second','cover','expectedOn'].includes(k))
         &&safe(n,'trade'));
     /* 16 Oct 2026 (plan 3): an order of several books, its payment kept with the split he read and its join with the rows it joins */
     if(key==='shares')return /\/inputs\/trip-pay$/.test(record.path)&&Array.isArray(v)&&v.length>0&&v.length<=20

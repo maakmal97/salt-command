@@ -2620,7 +2620,9 @@ async function makerRegistrationApprovalFault(env, current) {
  * publishes the statements (rule 8), and a stage_only run is the one to ask for: it shares the chain's lock, so it never
  * publishes an older checkout over a newer one. It is never sent while a run waits in the group (cloudCommitWaiting): a
  * newer pending run replaces the older, and a push run replaced by it would lose its deploy. What a sealed statement or list reads from outside git asks for one here:
- *   - a write road marks KV `publish:wanted` {at, reason} (wantPublish): today the restock date, /expected;
+ *   - a write road marks KV `publish:wanted` {at, reason} (wantPublish): today the restock date, written by /expected (the Desk's Enter)
+ *     and, since Vendors part 4 (05 Dec 2026), by an approval of a purchase that carries an expected day or a correction of one
+ *     (afterApproval, then restockAfterApproval in src/expected-day.js, which marks it only when the site took the date);
  *   - the Kuala Lumpur day asks once between 00:05 and 03:00 MYT, since the drift (days since the last order, the oldest
  *     overdue), the restock date's lapse and the week line move with the day alone. Outside that window it asks nothing, so a
  *     missed window waits for the four-a-day net in cloud-commit.yml, 00:23 and 06:23 MYT among them.

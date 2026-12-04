@@ -402,7 +402,7 @@ reads, and what moves it:
 |---|---|---|
 | The rows, roster, tiers and drifts held, `TERMS`, `RULES`, the ladder and boards, `_users.json` and the issue's `_kv` | git: `ledger/book.json`, the master, `statements/` | the push: a version moves `public/rev.json`, and a statements path is on the push paths |
 | Site orders, claims and messages | the Counter's order book | nothing: none is sealed, and an order reaches a list once it is a row on the book, so through git |
-| The restock date | the Counter's KV `expected`, written only through the desk's `/expected` | the desk marks KV `publish:wanted`, and its minute cron dispatches |
+| The restock date | the Counter's KV `expected`, written only through the desk's `/expected`: by the Desk's Enter, and since Vendors part 4 (05 Dec 2026) by an approval of a purchase that carries an expected day or a correction of one (`restockAfterApproval`) | the desk marks KV `publish:wanted`, and its minute cron dispatches |
 | The day: the drift's days since the last order and oldest overdue, the restock date's lapse (`restockSupply`), the week line, `pay`'s `late` | the clock | the desk's minute cron asks once a Kuala Lumpur day, 00:05 to 03:00 MYT; the page counts `late` and the hold, hide and lock stages on its own day besides |
 | A guest link minted or approved since the last publish | the Counter's KV `g:` | nothing: every link reads the one `guestboard` |
 

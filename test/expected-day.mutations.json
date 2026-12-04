@@ -32,7 +32,7 @@
   {
     "name": "a sale given a day by a correction",
     "file": "engine/position.mjs",
-    "find": "if(isSale)out.push('an expected day is a lot\\'s, never a sale\\'s');",
+    "find": "if(f.expectedOn!==undefined&&isSale)out.push('an expected day is a lot\\'s, never a sale\\'s');",
     "replace": "if(false)out.push('an expected day is a lot\\'s, never a sale\\'s');"
   },
   {
@@ -44,20 +44,20 @@
   {
     "name": "a day before the order's day accepted by a correction",
     "file": "engine/position.mjs",
-    "find": "if(after.date&&String(f.expectedOn)<String(after.date))out.push(",
+    "find": "if((setting||f.date!==undefined)&&after.expectedOn&&after.date&&String(after.expectedOn)<String(after.date))out.push(",
     "replace": "if(false)out.push("
   },
   {
     "name": "the day a row already carries read as a new one",
     "file": "engine/position.mjs",
-    "find": "else if(f.expectedOn!==null&&f.expectedOn!==row.expectedOn){",
-    "replace": "else if(f.expectedOn!==null){"
+    "find": "const setting=f.expectedOn!==undefined&&f.expectedOn!==null&&f.expectedOn!==row.expectedOn;",
+    "replace": "const setting=f.expectedOn!==undefined&&f.expectedOn!==null;"
   },
   {
     "name": "clearing a day refused on a lot that has landed",
     "file": "engine/position.mjs",
-    "find": "else if(f.expectedOn!==null&&f.expectedOn!==row.expectedOn){",
-    "replace": "else if(f.expectedOn!==row.expectedOn){"
+    "find": "const setting=f.expectedOn!==undefined&&f.expectedOn!==null&&f.expectedOn!==row.expectedOn;",
+    "replace": "const setting=f.expectedOn!==undefined&&f.expectedOn!==row.expectedOn;"
   },
   {
     "name": "poLive reading the day",
@@ -176,7 +176,7 @@
   {
     "name": "the field named by its key on the page",
     "file": "stmt/owner.js",
-    "find": "cancelledOn:'Cancelled on', expectedOn:'Expected on',",
+    "find": "cancelledOn:'Cancelled on', expectedOn:'Expected',",
     "replace": "cancelledOn:'Cancelled on',"
   },
   {
@@ -304,5 +304,88 @@
     "file": "src/worker.js",
     "find": "const r = await expectedRelay(env, \"POST\", b);",
     "replace": "const r = { ok: true };"
+  },
+  {
+    "name": "an order's day moved past the day the lot carries not refused",
+    "file": "engine/position.mjs",
+    "find": "if((setting||f.date!==undefined)&&after.expectedOn",
+    "replace": "if((setting)&&after.expectedOn"
+  },
+  {
+    "name": "every correction held to the day the lot carries",
+    "file": "engine/position.mjs",
+    "find": "if((setting||f.date!==undefined)&&after.expectedOn",
+    "replace": "if(after.expectedOn"
+  },
+  {
+    "name": "a lot the correction leaves cancelled given a day",
+    "file": "engine/position.mjs",
+    "find": "if(after.cancelled===true)out.push('the lot would be cancelled",
+    "replace": "if(false)out.push('the lot would be cancelled"
+  },
+  {
+    "name": "a lot the correction leaves never delivered given a day",
+    "file": "engine/position.mjs",
+    "find": "if(after.defaulted===true)out.push('the lot would be never delivered",
+    "replace": "if(false)out.push('the lot would be never delivered"
+  },
+  {
+    "name": "the field worded Expected on, not Expected",
+    "file": "stmt/owner.js",
+    "find": "cancelledOn:'Cancelled on', expectedOn:'Expected',",
+    "replace": "cancelledOn:'Cancelled on', expectedOn:'Expected on',"
+  },
+  {
+    "name": "the Desk's change history without a word for the day",
+    "find": "cancelledOn:'Cancelled on',expectedOn:'Expected',",
+    "replace": "cancelledOn:'Cancelled on',"
+  },
+  {
+    "name": "the save check not listing the day (the engine's)",
+    "file": "engine/position.mjs",
+    "find": "'introducer','expect','expectedOn'];",
+    "replace": "'introducer','expect'];"
+  },
+  {
+    "name": "the save check not letting an extra book carry the day (the engine's)",
+    "file": "engine/position.mjs",
+    "find": "'second','cover','expectedOn'].includes(k)",
+    "replace": "'second','cover'].includes(k)"
+  },
+  {
+    "name": "the save check taking prose in the day (the engine's)",
+    "file": "engine/position.mjs",
+    "find": "if(typeof v==='string')return offset&&key==='rid'",
+    "replace": "if(typeof v==='string')return key==='expectedOn'||offset&&key==='rid'"
+  },
+  {
+    "name": "the save check not listing the day (the page's copy)",
+    "file": "stmt/maker-geo.js",
+    "find": "'introducer','expect','expectedOn'];",
+    "replace": "'introducer','expect'];"
+  },
+  {
+    "name": "the save check not letting an extra book carry the day (the page's copy)",
+    "file": "stmt/maker-geo.js",
+    "find": "'second','cover','expectedOn'].includes(k)",
+    "replace": "'second','cover'].includes(k)"
+  },
+  {
+    "name": "the save check taking prose in the day (the page's copy)",
+    "file": "stmt/maker-geo.js",
+    "find": "if(typeof v==='string')return offset&&key==='rid'",
+    "replace": "if(typeof v==='string')return key==='expectedOn'||offset&&key==='rid'"
+  },
+  {
+    "name": "an approval of one book also writing the other's date",
+    "file": "src/expected-day.js",
+    "find": "if (!d.amends) { if (dayOf(d.row.expectedOn)) out.add(productOf(d.row)); continue; }",
+    "replace": "if (!d.amends) { if (dayOf(d.row.expectedOn)) { out.add(productOf(d.row)); out.add(productOf(d.row) === \"salt\" ? \"oil\" : \"salt\"); } continue; }"
+  },
+  {
+    "name": "a publish asked for a date the site refused",
+    "file": "src/expected-day.js",
+    "find": "if (r && r.ok) { if (typeof want === \"function\") await want(\"restock date\"); }",
+    "replace": "if (true) { if (typeof want === \"function\") await want(\"restock date\"); }"
   }
 ]

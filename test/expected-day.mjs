@@ -7,11 +7,14 @@
  *       in full on its order is refused its day (the Worker, an extra book, the drafter), a lot part or not at all received is not; E6 a day before the order's day is refused, the day itself stands
  *   C   the correction road (the Change sheet's): C1 a purchase takes a Correction setting a day, which the draft shows as a change; C2 a sale is refused one, by the engine's one ruler and by the
  *       fold's writer; C3 a lot that is wholly received is refused a new day, may have its day cleared, and a correction that leaves a day as it stands is no change; C4 a day before the order's is
- *       refused; C5 a correction that lands the lot while it sets a day is refused as the lot will stand;
- *       C6 the catalogue offers the day as an optional date field; C7 Salt Admin says Expected on, never the key
- *   K   kept: a Goods received and a Correction of the units received leave the day on the row and the lot wholly received (K1 the fold's writer, K2 the Book's tap)
+ *       refused, and so is a correction moving the order's day past a day the lot carries (C4b, C4c: only a correction of the order's day or the day is held to it); C5 a correction that lands the lot while
+ *       it sets a day is refused as the lot will stand; C8 a lot the correction leaves cancelled takes no new day, C8b nor one left never delivered (review of 05 Dec 2026);
+ *       C6 the catalogue offers the day as an optional date field; C7 Salt Admin says Expected, never the key (the canvas's word, review of 05 Dec 2026)
+ *   V   the save check the device sends through (the engine's vaultPendingOk), review of 05 Dec 2026: V1 a Correction setting or clearing the day, V2 a purchase with one, V3 an extra book with one, V4 prose refused
+ *   D   the same on the page's own copy (stmt/maker-geo.js): D1..D3 as V1..V4 through makerGeo.pendingOk, D4 and D4b the real road, Record's Correct a row, sending the day and clearing it until a post leaves the page
+ *   K   kept: a Goods received and a Correction of the units received leave the day on the row and the lot wholly received (K1 the fold's writer, K2 the Book's tap); K1c the Desk's History draws a correction of it as Expected
  *   R   the restock date: R1..R8 the pure rule over a book (earliest among the lots still to arrive, that book only, a landed, cancelled or defaulted lot left out, a pending purchase order counted,
- *       a day passed or more than a year ahead giving way to the next, an approved correction's day laid over its lot, an approved new lot the Book does not hold yet counted once); R9..R18 the
+ *       a day passed or more than a year ahead giving way to the next, an approved correction's day laid over its lot, an approved new lot the Book does not hold yet counted once); R9..R18 (R17 dropped, review of 05 Dec 2026: it read source text) the
  *       Worker over a real D1 and Book and a stand-in for the Counter's own store, which keeps a day by the site's own rules: an approved purchase sets it, a second with a later day leaves the
  *       earliest, a changed day moves it, a cleared day gives the next, a book alone, nothing for a sale or a purchase with no day, decide-many once an approval, the publish asked for, a date
  *       typed on the Desk stands until the next approval writes its own, and a site that refuses or cannot be reached never fails the approval; R5b today is the Kuala Lumpur day
@@ -146,17 +149,86 @@ export async function run({ ok, pageWork }) {
     "C3c: a day the landed lot already carries is no change, so is not refused as new, and any other day is: " + J(E.correctionFaults(landed, { expectedOn: "2031-01-04" }, false)));
   const cEarly = amend("p902", { expectedOn: "2031-01-04" });
   ok(/before the order's day/.test(cEarly.error || "") && amend("p902", { expectedOn: "2031-01-05" }).draft, "C4: a Correction to a day before the lot's order day is refused, its own day stands: " + J(cEarly.error));
+  /* 05 Dec 2026, Vendors part 4 review: the order's day moved past the day the lot already carries is refused as one setting a day before the order's is, and a lot the correction leaves cancelled
+     or never delivered takes no new day (the wholly-received test strips the cancelled flag and reads a defaulted lot as nothing received) */
+  const lotD = { rid: "p950", supplier: "VX9-AAA", product: "salt", date: "2031-03-01", qty: 10, total: 500, cash: 0, pending: true, expectedOn: "2031-03-10" };
+  const pastDay = E.correctionFaults(lotD, { date: "2031-03-15" }, false);
+  ok(pastDay.some((w) => /before the order's day/.test(w)) && E.correctionFaults(lotD, { date: "2031-03-10" }, false).length === 0 && E.correctionFaults(lotD, { date: "2031-03-05" }, false).length === 0
+    && /before the order's day/.test(amend("p902", { date: "2031-01-25" }).error || "") && !!amend("p902", { date: "2031-01-19" }).draft,
+    "C4b: a Correction moving the order's day past the day the lot carries is refused (by the ruler and by the Correction's road), the day itself and one before it stand: " + J([pastDay, amend("p902", { date: "2031-01-25" }).error]));
+  ok(E.correctionFaults({ ...lotD, date: "2031-03-20" }, { qty: 12 }, false).length === 0 && E.correctionFaults({ ...lotD, date: "2031-03-20" }, { expectedOn: "2031-03-10" }, false).length === 0,
+    "C4c: a row whose order day already stands past its day takes a Correction of anything else, and one that leaves the day as it stands, so only a correction of the order's day or the day is held to it: " + J(E.correctionFaults({ ...lotD, date: "2031-03-20" }, { qty: 12 }, false)));
+  const lotP = { rid: "p902", supplier: "VX9-AAA", product: "salt", date: "2031-01-05", qty: 10, total: 520, cash: 0, status: "unpaid", pending: true, expectedOn: "2031-01-20" };
+  const lotX = { ...lotP, cancelled: true, cancelledOn: "2031-01-08", expectedOn: undefined }, lotN = { ...lotP, pending: false, cash: 520, status: "paid", receivedQty: 0, defaulted: true, expectedOn: undefined };
+  const toCancel = E.correctionFaults(lotP, { cancelled: true, cancelledOn: "2031-01-08", expectedOn: "2031-02-01" }, false), onCancelled = E.correctionFaults(lotX, { expectedOn: "2031-02-01" }, false);
+  ok(toCancel.some((w) => /would be cancelled/.test(w)) && onCancelled.some((w) => /would be cancelled/.test(w)) && E.correctionFaults(lotP, { cancelled: true, cancelledOn: "2031-01-08" }, false).length === 0 && E.correctionFaults(lotX, { expectedOn: null }, false).length === 0
+    && /would be cancelled/.test(amend("p902", { cancelled: true, cancelledOn: "2031-01-08", expectedOn: "2031-02-01" }).error || ""),
+    "C8: a lot the correction leaves cancelled takes no new day (one cancelled by this correction, one already cancelled, and by the Correction's road), while cancelling it alone, or clearing its day, is allowed: " + J([toCancel, onCancelled]));
+  const toDefault = E.correctionFaults(lotP, { defaulted: true, expectedOn: "2031-02-01" }, false), onDefaulted = E.correctionFaults(lotN, { expectedOn: "2031-02-01" }, false);
+  ok(toDefault.some((w) => /never delivered/.test(w)) && onDefaulted.some((w) => /never delivered/.test(w)) && E.correctionFaults(lotN, { expectedOn: null }, false).length === 0 && E.correctionFaults(lotN, { note: "chased" }, false).length === 0,
+    "C8b: a lot the correction leaves never delivered takes no new day (one defaulted by this correction, one already so), while clearing its day or correcting something else is allowed: " + J([toDefault, onDefaulted]));
   const lands = E.correctionFaults({ ...landed, receivedQty: 5, expectedOn: undefined }, { receivedQty: 20, expectedOn: "2031-02-01" }, false);
   ok(lands.some((w) => /wholly received/.test(w)) && E.correctionFaults({ ...landed, receivedQty: 5 }, { receivedQty: 10, expectedOn: "2031-02-01" }, false).length === 0,
     "C5: a Correction that lands the lot while it sets a day is refused as the lot will stand, and one that leaves it part received is not: " + J(lands));
   const cat = safe(() => makerInputCatalog(fresh));
   ok((cat.correctionFields || []).some((f) => f.field === "expectedOn" && f.kind === "date" && !f.required), "C6: the catalogue offers the day as an optional date field, which the Change sheet draws: " + J((cat.correctionFields || []).filter((f) => f.field === "expectedOn")));
 
-  /* the Change sheet and Record's Correct a row draw the field in his words: the page the owner is served says Expected on, never the key */
+  /* the Change sheet and Record's Correct a row draw the field in his words: the page the owner is served says Expected, never the key.
+     05 Dec 2026, Vendors part 4 review: the word is Expected, as the settled canvas draws it (ChangeSheet and LogSheet) and the plan's One word a spot has it, not Expected on: the card, the sheet and Approve
+     read one table (FIELDW), so Part 7 draws the Change sheet from it with the word the canvas has. */
   { const { richOwnerPage } = await import("./maker-act.mjs"), p = await richOwnerPage({ pageWork, probe: true, bare: true });
     try { await p.work.quiet(); const said = p.w.__owner("fieldWord")("expectedOn"), other = p.w.__owner("fieldWord")("receivedOn");
-      ok(said === "Expected on" && other === "Received on", "C7: Salt Admin says Expected on for the field, as it says Received on for its sibling, and never the key: " + J([said, other])); }
+      ok(said === "Expected" && other === "Received on", "C7: Salt Admin says Expected for the field, as the canvas has it and as it says Received on for its sibling, and never the key: " + J([said, other])); }
     finally { p.w.close(); } }
+
+  /* V and D: THE DEVICE KEEPS WHAT IT SENDS (05 Dec 2026, Vendors part 4 review, high). Every Send on Salt Admin is saved first through the save check, `makerSave` (stmt/owner.js), which is the engine's
+   * `vaultPendingOk`; the copy the page loads is `stmt/maker-geo.js`, generated from the master. It did not list `expectedOn`, so the page refused to send the day at all, on a Correction, a purchase and an
+   * extra book alike ("This saved entry cannot be sent. Discard it."), and the checks of the Worker road (E7) and the Correction road (C1) never met it, since each calls the Worker or the engine directly.
+   * V reads the engine's own function and is aimed at engine/position.mjs; D reads the page's copy and drives Record's Correct a row on the real page, aimed at stmt/maker-geo.js. */
+  const rec = (path, body) => ({ path, body });
+  const fix = (fields) => rec("/all/maker/inputs/ledger-amend", { at: ID(9), rid: "p902", kind: "Correction", date: "2031-03-02", fields });
+  const buyRec = (patch = {}) => rec("/all/maker/inputs/purchase", { at: ID(1), product: "salt", party: "SX1-ZED", date: "2031-03-02", qty: 10, total: 520, cash: 0, movedUnits: 0, ...patch });
+  const oilExtra = (day) => ({ product: "oil", qty: 5, total: 100, cash: 0, movedUnits: 0, ...(day === undefined ? {} : { expectedOn: day }) });
+  const PROSE = "next week or so";
+  const readSaved = (keeps) => ({
+    set: keeps(fix({ expectedOn: "2031-03-20" })), clear: keeps(fix({ expectedOn: null })), control: keeps(fix({ receivedOn: "2031-03-20" })),
+    buy: keeps(buyRec({ expectedOn: "2031-03-20" })), buyNone: keeps(buyRec()), extra: keeps(buyRec({ extras: [oilExtra("2031-03-25")] })), extraNone: keeps(buyRec({ extras: [oilExtra()] })),
+    proseFix: keeps(fix({ expectedOn: PROSE })), proseBuy: keeps(buyRec({ expectedOn: PROSE })), proseExtra: keeps(buyRec({ extras: [oilExtra(PROSE)] })) });
+  const sv = readSaved((r) => { try { return E.vaultPendingOk(JSON.parse(J(r)), () => false); } catch (e) { return "threw: " + e.message; } });
+  ok(sv.set === true && sv.clear === true && sv.control === true, "V1: the save check keeps a Correction that sets the day and one that clears it, as it keeps one of the day's sibling, receivedOn: " + J([sv.set, sv.clear, sv.control]));
+  ok(sv.buy === true && sv.buyNone === true, "V2: and a purchase that carries a day, as a purchase with none: " + J([sv.buy, sv.buyNone]));
+  ok(sv.extra === true && sv.extraNone === true, "V3: and an extra book that carries its own day, as one with none: " + J([sv.extra, sv.extraNone]));
+  ok(sv.proseFix === false && sv.proseBuy === false && sv.proseExtra === false, "V4: and refuses prose in the day on a Correction, a purchase and an extra book, so a name cannot ride in it (rule 2): " + J([sv.proseFix, sv.proseBuy, sv.proseExtra]));
+
+  { const { richOwnerPage, byAct, enter } = await import("./maker-act.mjs");
+    const p = await richOwnerPage({ pageWork, probe: true, bare: true, inputsAnswer: (j) => ({ ...j, catalog: { ...j.catalog,
+      correctionFields: [...j.catalog.correctionFields, { field: "expectedOn", kind: "date", required: false }],
+      rows: [...j.catalog.rows, { rid: "row-2", party: "SX1-ZED", product: "oil", date: "2026-09-02", qty: 3, total: 90, direction: "BUY" }] } }) });
+    try {
+      await p.work.quiet();
+      const dv = readSaved((r) => { try { return p.w.__owner("makerGeo").pendingOk(JSON.parse(J(r)), () => false); } catch (e) { return "threw: " + e.message; } });
+      ok(dv.set === true && dv.clear === true && dv.control === true, "D1: the check Salt Admin's page saves a Send through keeps a Correction that sets the day and one that clears it: " + J([dv.set, dv.clear, dv.control]));
+      ok(dv.buy === true && dv.buyNone === true && dv.extra === true && dv.extraNone === true, "D2: and a purchase and an extra book that carry a day, as those with none (Log a purchase and Add a book send them, Part 6): " + J([dv.buy, dv.buyNone, dv.extra, dv.extraNone]));
+      ok(dv.proseFix === false && dv.proseBuy === false && dv.proseExtra === false, "D3: and refuses prose in the day on all three, on the page's own copy: " + J([dv.proseFix, dv.proseBuy, dv.proseExtra]));
+      /* the real road: Record's Correct a row, a purchase's row, Expected, a day, Add, Send; then Clear it, Send. A Send that the save check refuses throws before anything leaves the page */
+      const d = p.d, quiet = () => p.work.quiet(), posts = () => p.posts.filter((x) => x.route === "/all/maker/inputs/ledger-amend");
+      const form = () => d.querySelector('#makerInputs section.maker-input[data-form="correct-a-row"]');
+      const choose = async (sel, v) => { sel.value = v; sel.dispatchEvent(new p.w.Event("change", { bubbles: true })); await quiet(); };
+      enter(d, "record"); await quiet();
+      await choose(byAct(form(), "record.amend.row"), "row-2"); await choose(byAct(form(), "record.amend.field"), "expectedOn");
+      const offered = [...byAct(form(), "record.amend.field").options].map((o) => o.textContent);
+      byAct(form(), "record.amend.value").value = "2026-09-20"; byAct(form(), "record.amend.add-change").click(); await quiet();
+      byAct(form(), "record.amend.send").click(); await quiet();
+      const first = posts().slice(), kept = p.w.localStorage.getItem("saltMakerPending:/all/maker/inputs/ledger-amend");
+      ok(first.length === 1 && first[0].body.rid === "row-2" && first[0].body.kind === "Correction" && J(first[0].body.fields) === J({ expectedOn: "2026-09-20" }) && kept === null && offered.includes("Expected"),
+        "D4: on the real page, Record's Correct a row sends a purchase's day (Expected, a day, Add, Send), the Desk confirms it and nothing is left kept on the device: " + J([offered, first.map((x) => x.body), kept]));
+      await choose(byAct(form(), "record.amend.row"), "row-2"); await choose(byAct(form(), "record.amend.field"), "expectedOn");
+      byAct(form(), "record.amend.clear-field").click(); await quiet();
+      byAct(form(), "record.amend.send").click(); await quiet();
+      const second = posts().slice(first.length);
+      ok(second.length === 1 && second[0].body.rid === "row-2" && J(second[0].body.fields) === J({ expectedOn: null }) && p.w.localStorage.getItem("saltMakerPending:/all/maker/inputs/ledger-amend") === null,
+        "D4b: and Clear it sends the day cleared the same way: " + J(second.map((x) => x.body)));
+    } finally { p.w.close(); } }
 
   /* K: kept after the lot lands */
   const lot0 = { rid: "p902", supplier: "VX9-AAA", product: "salt", date: "2031-01-05", qty: 10, total: 520, cash: 0, status: "unpaid", pending: true, expectedOn: "2031-01-20" };
@@ -166,6 +238,12 @@ export async function run({ ok, pageWork }) {
     "K1: a Goods received and a Correction of the units received leave the day on the lot, now wholly received: " + J([kRecv.err || [kRecv.expectedOn, E.poRecvUnits(kRecv)], kFix.err || [kFix.expectedOn, E.poRecvUnits(kFix)]]));
   const kSet = kept({ kind: "Correction", fields: { expectedOn: "2031-01-26" } });
   ok(kSet.expectedOn === "2031-01-26" && /expectedOn 2031-01-20 to 2031-01-26/.test(kSet.mod || ""), "K1b: a Correction of the day writes it and leaves its old day in the row's trail: " + J([kSet.err || kSet.expectedOn, kSet.mod]));
+  /* 05 Dec 2026, Vendors part 4 review: the Desk's History for a row draws the field in its word, not the key, once a correction of the day is applied (the table is MOD_LABEL in the master) */
+  { const { openMaster } = await import("../tools/payload.mjs"), { w: dw } = await openMaster();
+    try { const html = String(dw.eval("modHtml(" + J(kSet.mod || "") + ",'2031-01-12')"));
+      ok(/<i>Expected<\/i>/.test(html) && !/expectedOn/.test(html) && /2031-01-20/.test(html) && /2031-01-26/.test(html),
+        "K1c: the Desk draws a correction of the day as Expected, the old day then the new, and never the key: " + html); }
+    finally { if (dw.close) dw.close(); } }
   const A1 = await bookOf();
   { const item = (r) => ({ id: r.entry.at, status: "approved", collection: r.draft.collection, amends: r.draft.amends, amendKind: r.draft.amendKind, row: r.draft.row, entry: r.entry });
     const rcpt = safe(() => makerLedgerAmendment({ at: ID(20), rid: "p902", kind: "Receipt", date: "2031-03-02", movedUnits: 10 }, fresh)), t = await A1.tap([item(rcpt)]);
@@ -307,9 +385,8 @@ export async function run({ ok, pageWork }) {
   const late = await D.restockAfterApproval(Wk.env, [idk], null, new Date(T(10) + "T17:00:00.000Z")), early0 = await D.restockAfterApproval(Wk.env, [idk], null, new Date(T(10) + "T15:00:00.000Z"));
   ok(J(late) === J([{ product: "salt", on: T(20), ok: true }]) && J(early0) === J([{ product: "salt", on: T(10), ok: true }]),
     "R5b: today is the Kuala Lumpur day: at 01:00 on the 11th there the 10th is past and gives way to the next day, at 23:00 on the 10th it stands: " + J([late, early0]));
-  const worker0 = readFileSync(join(REPO, "src", "worker.js"), "utf8");
-  ok(/await restockAfterApproval\(env, ids, \(why\) => wantPublish\(env, why\)\);/.test(worker0) && (worker0.match(/restockAfterApproval\(/g) || []).length === 1,
-    "R17: the date is asked for in afterApproval alone, the one place every approval passes, and nowhere else in the Worker");
+  /* R17 (05 Dec 2026, review): it read the text of src/worker.js to say the date is asked in afterApproval alone, which proves nothing a run does. DROPPED. What it stood for is proved by driving the
+     Worker: R9 (a tap approves once and the site is asked once), R10 and R11 (the next approvals ask once each) and R15 (decide-many asks once for each approval it decides) would each see a second ask or none. */
 
   /* P: pricing stays still */
   const NOW = new Date("2026-12-04T04:00:00Z");
