@@ -18,13 +18,37 @@
  *  11  a partner's row opens its sub-line with Partner, carries no rank, and stands after the Co-Founder and above the associates whatever order it is sent in
  *  12  a partner's account card wears Partner first on its head and says they pay their own partner price, never under cost; another account wears nothing
  *  13  the Desk's refusal under a partner's price reads in plain words with both figures, as the Floor's does; the Approve card asks on it as on the Floor
- *  14  an associate order under the day's Median reads Under the Median, not counted, before it reads paid; a paid order over it still reads Counted, paid
+ *  14  an associate order under the day's Median reads Under the Median, not counted, before it reads paid and says why in one line; a paid order over it still reads Counted, paid
+ *  15  the customer's page and the door carry no partner word and no Median chip: the owner's script travels only on his route (D11)
+ *  The Desk's own sentences (the refusal, the drafter's flag) are made by the Desk's functions here, never typed, so a change to its words turns 13 red.
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, enter, byAct, cardOf, changeSheet } from "./maker-act.mjs";
 import { ASSOC_FIELDS, associateSnapshot } from "../tools/book.mjs";
+import { floorRefusal } from "../engine/stages.mjs";
+import { landingPage } from "../stmt/page.js";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const J = JSON.stringify;
+
+/* the drafter's own flag for a partner's price under his schedule (src/drafter.js, flag 3), off a small book of one partner: salt at RM 60 a unit, his price RM 750 for 12.5 */
+async function partnerFlag() {
+  const E = (await import("../engine/pricing.mjs")).default, RULES = (await import("../engine/rules.mjs")).default, DR = await import("../src/drafter.js");
+  const c = 60, cost = { prod: "salt", lockOn: false, lockState: { state: "none", lock: null }, lockBase: null, over: { cost: null, shrink: null },
+    lot: { qty: 12.5, total: c * 12.5, rate: c, date: "2026-11-20" }, quoteRate: c, repl: c, freightRate: 0, meanLot: 12.5, leak: null,
+    costBasis: { freightPerTrip: { rm: 0 }, txnPerDelivery: { rm: 0 }, deliveredShare: { v: 0 } }, attrib: 1, shrinkRate: 0, avgDel: { n: 0, mean: 0 },
+    costRule: { kind: "latestCogs" }, latest: { quote: c * 12.5, freight: 0, units: 12.5, rate: c }, nrs: { share: 0.2 } };
+  const R0 = RULES.TIER_RULE.salt, RULE = Object.assign({}, R0, { band: Object.assign({}, R0.band, { ceiling: Object.assign({}, R0.band.ceiling, { supplier: { units: 12.5, total: 800 } }) }) });
+  const P = { LADDER: { ...RULES.LADDER }, floorTo: RULES.RULES.floorTo, minPerUnit: 0, timePerOrder: 0, lotFloor: {}, tierRule: RULE, boardSizes: R0.rungs };
+  const K = E.costStack(cost), sizes = [1, 2, 6.25, 12.5], PA = "CP1-ZED";
+  const book = { version: "v900", sales: [], purchases: [{ rid: "p9001", supplier: "SP1-ZED", product: "salt", date: "2026-11-20", receivedOn: "2026-11-20", qty: 12.5, total: 750, cash: 750, receivedQty: 12.5 }],
+    pricing: { v: "v900", takenAt: "2026-11-20T00:00:00.000Z", profileRule: { smallUpTo: 1, bigFrom: 3 }, byProduct: { salt: { stockCost: c,
+      floors: Object.fromEntries(sizes.map((q) => [String(q), { floor: E.floorTotal(q, K, P) }])), inputs: { cost, policy: P }, sizes,
+      cards: { [PA]: sizes.map((q) => [q, E.quoteAt(q, K, P, "partner")]) }, partners: [PA], lift: { [PA]: "partner" } } } },
+    state: { roster: [PA, PA + "-R"], associates: [PA], partners: [PA], PRODUCTS: { salt: { name: "Salt" } }, OPEN: { byKey: {}, position: {} } } };
+  const flags = (DR.draftRow({ at: "2026-11-21T01:00:00.000Z", payload: { mode: "new", product: "salt", direction: "SELL", party: PA, qty: 12.5, total: 700, cash: 0, kg: 0, date: "2026-11-21" } }, book).flags || [])
+    .filter((f) => /partner price/.test(f));
+  return flags;
+}
 
 export async function run({ ok, pageWork }) {
   const p = await richOwnerPage({ pageWork, assocAnswer: (j) => ({ ...j, products: [
@@ -122,7 +146,7 @@ export async function run({ ok, pageWork }) {
   /* 11 */
   const named = await richOwnerPage({ pageWork, assocAnswer: (j) => ({ ...j, products: [{ product: "salt", rows: [
     { id: "CX5-ASC", rank: 1, stars: 1, bought: 10, soldFor: 4, introduced: 0, share: 1 },
-    { id: "CX2-PRT", partner: true, rank: null, stars: 2, bought: 100, soldFor: 40, introduced: 0, share: 3 },
+    { id: "CX2-PRT", partner: true, rank: 2, stars: 2, bought: 100, soldFor: 40, introduced: 0, share: 3 },
     { id: "CX1-ZED", founder: true, rank: 1, stars: 3, bought: 2480, soldFor: 1150, introduced: 640, share: 12 },
     { id: "CX6-PRT", partner: true, departed: true, rank: null, bought: 5, soldFor: 0, introduced: 0, share: 2 }] }] }) });
   try {
@@ -135,7 +159,7 @@ export async function run({ ok, pageWork }) {
       "a partner stands after the Co-Founder and above the associates, sent in any order, Partner first in the sub-line before the stars or Away, and no rank anywhere: " + J(trs.map(line)));
   } finally { named.w.close(); }
   /* 12 */
-  const card = await richOwnerPage({ pageWork, inputsAnswer: (j) => ({ ...j, catalog: { ...j.catalog,
+  const card = await richOwnerPage({ pageWork, probe: true, inputsAnswer: (j) => ({ ...j, catalog: { ...j.catalog,
     products: [{ product: "salt", drift: true, saleReady: true, driftMin: -100, driftMax: 100, driftUnit: "band" }],
     driftCustomers: ["CX3-ZED", "CX4-ZED"], partners: ["CX3-ZED"], partnerWaiting: [], driftCards: [] } }) });
   try {
@@ -144,14 +168,23 @@ export async function run({ ok, pageWork }) {
     enter(d, "customers", "accounts"); await card.work.quiet();
     const open = async (code) => { await tap([...d.querySelectorAll("#rlist [data-u]")].find((c) => t(c.querySelector(".acode")) === code).querySelector('[data-act="acct.open"]')); return d.querySelector("#aopen .oacct"); };
     let a = await open("CX3-ZED");
-    const mark = a && a.querySelector(".ahead__line > :first-child"), words = a ? t(a.querySelector(".apct__partner")) + " | " + t(a.querySelector(".apart")) : "";
-    ok(!!mark && mark.classList.contains("ahead__partner") && t(mark) === "Partner" && a.querySelectorAll(".ahead__partner").length === 1
+    const mark = a && a.querySelector(".ahead__line > :last-child"), first = a && a.querySelector(".ahead__line > :first-child"), words = a ? t(a.querySelector(".apct__partner")) + " | " + t(a.querySelector(".apart")) : "";
+    ok(!!mark && mark.classList.contains("ahead__partner") && t(mark) === "Partner" && !first.classList.contains("ahead__partner") && a.querySelectorAll(".ahead__partner").length === 1
       && /Pays their partner price/.test(t(a.querySelector(".apct__partner"))) && /Pays their partner price on every book, never under cost\./.test(t(a.querySelector(".apart"))) && !/Floor/.test(words),
-    "a partner's account wears Partner first on its head and says they pay their partner price, never under cost, with no Floor in it: " + words);
+    "a partner's account wears Partner last on its head, so the state, age and username stay where they were, and says they pay their partner price, never under cost, with no Floor in it: " + words);
     a = await open("CX4-ZED");
     const make = a && byAct(a, "acct.partner", "CX4-ZED");
-    ok(!!a && !a.querySelector(".ahead__partner") && !!make && /Pays their partner price on every book, never under cost\./.test(t(a.querySelector(".apart"))) && !/Floor/.test(t(a.querySelector(".apart"))),
+    ok(!!a && !a.querySelector(".ahead__partner") && !!make && /A partner pays their partner price on every book, never under cost\./.test(t(a.querySelector(".apart"))) && !/Floor/.test(t(a.querySelector(".apart"))),
       "another account wears no Partner mark, and what Make partner would do is said as their partner price: " + (a && t(a.querySelector(".apart"))));
+    /* the head is marked once however often the catalog is drawn, and a catalog drawn with no card behind it marks no other account's head (the guard and the card's lookup) */
+    const draw = (box, code) => card.w.__owner("(function(){ var a=OWNER.accounts.filter(function(x){ return x.code==='" + code + "'; })[0]; drawMore(" + box + ", a, {partners:['" + code + "'],products:[]}); return 1; })()");
+    await open("CX3-ZED"); const before = d.querySelectorAll("#aopen .ahead__partner").length;
+    draw("document.querySelector('#aopen .amore')", "CX3-ZED"); draw("document.querySelector('#aopen .amore')", "CX3-ZED"); await card.work.quiet();
+    const twice = d.querySelectorAll("#aopen .ahead__partner").length;
+    await open("CX4-ZED"); draw("document.createElement('div')", "CX4-ZED"); await card.work.quiet();
+    ok(before === 1 && twice === 1 && d.querySelectorAll("#aopen .ahead__partner").length === 0,
+      "the head is marked once however often the catalog is drawn, and a catalog drawn with no card behind it marks no account's head: " + J([before, twice, d.querySelectorAll("#aopen .ahead__partner").length]));
+    await open("CX4-ZED");
     await tap(make); await tap(make);
     const said = a && a.querySelector(".apart .aanswer");
     ok(!!said && t(said) === "Sent. They pay their partner price once you approve it.", "the answer to Make partner says they pay their partner price: " + (said && t(said)));
@@ -164,20 +197,21 @@ export async function run({ ok, pageWork }) {
     byAct(d, "nav.orders").click(); await sheet.work.quiet();
     await part("open"); const r = byAct(d, "order.open", "ord-r1"); if (r) r.click(); await sheet.work.quiet();
     const say = () => (cardOf(d, "ord-r1").querySelector("[data-maker-say]") || { textContent: "" }).textContent;
-    sheet.refuse["/all/maker/orders/ord-r1/restate"] = "RM 100 is under their partner price of RM 285 at 3 unit, so it cannot be set";
+    const fl = { floor: 285, at: 3, exact: true }, desk = { partner: floorRefusal(100, { ...fl, held: "partner", trueFloor: 300 }, 3).error, floor: floorRefusal(100, fl, 3).error };
+    sheet.refuse["/all/maker/orders/ord-r1/restate"] = desk.partner;
     await changeSheet(sheet, cardOf(d, "ord-r1"), { total: 100 });
     const partnerWords = say();
-    sheet.refuse["/all/maker/orders/ord-r1/restate"] = "RM 100 is under the floor of RM 285 at 3 unit, so it cannot be set";
+    sheet.refuse["/all/maker/orders/ord-r1/restate"] = desk.floor;
     await changeSheet(sheet, cardOf(d, "ord-r1"), { total: 100 });
     const floorWords = say();
-    ok(/RM 100 is below their partner price of RM 285 for 3 units[.] Enter RM 285 or more[.]/.test(partnerWords) && !/The Counter could not do that/.test(partnerWords)
-      && /RM 100 is below the Floor of RM 285 for 3 units[.] Enter RM 285 or more[.]/.test(floorWords),
-    "the refusal under a partner's price names both figures in plain words, and the Floor's still reads as the Floor: " + J([partnerWords, floorWords]));
+    ok(/partner price/.test(desk.partner) && /floor/.test(desk.floor) && /^RM 100(?:[.]00)? is below their partner price of RM 285(?:[.]00)? for 3 units[.] Enter RM 285(?:[.]00)? or more[.]/.test(partnerWords) && !/The Counter could not do that/.test(partnerWords)
+      && /^RM 100(?:[.]00)? is below the Floor of RM 285(?:[.]00)? for 3 units[.] Enter RM 285(?:[.]00)? or more[.]/.test(floorWords),
+    "the Desk's own refusal under a partner's price (engine/stages.mjs floorRefusal) names both figures in plain words, and the Floor's still reads as the Floor: " + J([desk, partnerWords, floorWords]));
   } finally { sheet.w.close(); }
-  /* the Approve card's ask, as the Desk's flag words it (src/drafter.js, flag 3) */
+  /* the Approve card's ask, as the drafter's own flag words it (src/drafter.js, flag 3, made by partnerFlag above) */
   const flagged = { id: "2026-12-04T13:10:00.000Z", status: "pending", collection: "sales", party: "CX3-ZED", product: "salt", qty: 12.5, total: 700,
     entry: { at: "2026-12-04T13:10:00.000Z", type: "SELL", party: "CX3-ZED", makerRequest: "f".repeat(64) }, row: { qty: 12.5, total: 700 }, cost: { total: 600 }, margin: { rm: 100, pct: 14 },
-    flags: ["RM 700 for the goods is RM 50 under their partner price of RM 750: their schedule at this size, never under COGS (RM 600 for this order)."] };
+    flags: await partnerFlag() };
   const ap = await richOwnerPage({ pageWork, review: (j) => ({ ...j, drafts: [flagged], queue: [] }) });
   try {
     const d = ap.d;
@@ -185,7 +219,7 @@ export async function run({ ok, pageWork }) {
     byAct(d, "nav.orders").click(); await ap.work.quiet(); byAct(d, "part.orders.approve").click(); await ap.work.quiet();
     const c = d.querySelector('#makerDrafts [data-maker-card="draft:' + flagged.id + '"]');
     const lines = c ? [...c.querySelectorAll(":scope > .amb-task__flags .apflag")].map((x) => x.textContent.trim()) : [];
-    ok(J(lines) === J(["RM 700 for the goods is RM 50 under their partner price of RM 750."]), "the Approve card asks on a price under a partner's price, as it does under the Floor: " + J(lines));
+    ok(flagged.flags.length === 1 && J(lines) === J(["RM 700 for the goods is RM 50 under their partner price of RM 750."]), "the Approve card asks on a price under a partner's price, as it does under the Floor: " + J(lines));
   } finally { ap.w.close(); }
   /* 14 */
   const mk = (id, key) => ({ ...base, id, status: "acknowledged", qty: 1, total: 100, mode: "collect", at: "2026-12-10T02:00:00.000Z", ledgerKey: key });
@@ -202,9 +236,16 @@ export async function run({ ok, pageWork }) {
     await rw.work.quiet();
     const chipOf = (id) => { const c = rw.card(id), r = c && c.querySelector("[data-reward]"); return r && !r.hidden ? t(r.querySelector(":scope > .amb-chip")) : null; };
     await click(byAct(d, "nav.orders")); await click(byAct(d, "part.orders.open"));
-    const got = [];
+    const got = [], note = (id) => t(rw.card(id).querySelector("[data-reward] .orwdnote"));
     for (const id of ["ord-u1", "ord-u2", "ord-u3"]) { await click(byAct(d, "order.open", id)); got.push(chipOf(id)); }
+    const notes = ["ord-u1", "ord-u2", "ord-u3"].map(note);
+    ok(notes[0] === "A partner’s order counts only over the day’s Median." && notes[1] === notes[0] && /^Margin past 10 units/.test(notes[2]) && !/Once paid/.test(notes[0]),
+      "under the Median the note says why it counts for nothing, not how a unit is paid; an order over it keeps the unit's note: " + J(notes));
     ok(J(got) === J(["Under the Median, not counted", "Under the Median, not counted", "Counted, paid"]),
       "an order under the day's Median reads Under the Median, not counted whether paid or not, before the paid state, and a paid order over it still reads Counted, paid: " + J(got));
   } finally { rw.w.close(); }
+  /* 15 */
+  const seen = [landingPage("abcd-efgh", "check-nonce", null), landingPage("", "check-nonce", null)];
+  ok(seen.every((h) => h.length > 1000 && !/partner/i.test(h) && !/Under the Median/.test(h)) && /partner/i.test(landingPage("", "check-nonce", { master: "x", accounts: [] })),
+    "the customer's page and the door carry no partner word and no Median chip, while his own page does: " + J(seen.map((h) => (h.match(/partner/gi) || []).length)));
 }

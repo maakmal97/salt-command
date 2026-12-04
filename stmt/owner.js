@@ -620,9 +620,9 @@ export const OWNER_JS = `
   function drawMore(box, a, cat){
     box.textContent='';
     var code=a.code, partner=(cat.partners||[]).indexOf(code)>=0, waiting=(cat.partnerWaiting||[]).indexOf(code)>=0;
-    /* 04 Dec 2026 (his decision): the title Partner is the first mark on the head of the account, ahead of its state, once the catalog says who is one */
-    var hl=partner&&box.closest?(box.closest('.oacct')||document).querySelector('.ahead__line'):null;
-    if(hl&&!hl.querySelector('.ahead__partner')) hl.insertBefore(el('span','amb-chip ahead__partner','Partner'),hl.firstChild);
+    /* 04 Dec 2026 (his decision of 04 Dec 2026, the account card): the title Partner is the last mark on the head's line, after its state, age and username, so what is drawn does not move when the catalog arrives; no card, no chip */
+    var card=box.closest&&box.closest('.oacct'), hl=partner&&card?card.querySelector('.ahead__line'):null;
+    if(hl&&!hl.querySelector('.ahead__partner')) hl.appendChild(el('span','amb-chip ahead__partner','Partner'));
     var books=(cat.products||[]).filter(function(x){ return x.drift; }).map(function(x){ return x.product; });
     if(books.length&&(cat.driftCustomers||[]).indexOf(code)>=0) box.appendChild(pctSection(a, cat, books, partner));
     var cust=el('section','asec acust'), rwd=el('section','asec arwd'); cust.setAttribute('aria-label','This customer'); rwd.setAttribute('aria-label','Associate reward');
@@ -819,7 +819,7 @@ export const OWNER_JS = `
     var list=aGroup(null,'apart__list'); s.appendChild(list);
     var st=aLine('Status', partner?'Partner':waiting?'Waiting under Approve':'Not a partner'); list.add(st);
     if(partner||waiting){ list.foot('Pays their partner price on every book, never under cost.'); return s; }
-    var answer=list.foot('Pays their partner price on every book, never under cost.'); answer.setAttribute('role','status'); answer.classList.add('aanswer');
+    var answer=list.foot('A partner pays their partner price on every book, never under cost.'); answer.setAttribute('role','status'); answer.classList.add('aanswer');
     var armed=null, at=null, sig='', b=aActBtn(list,['Make partner','acct.partner',a.code],async function(send){
       if(!armed){ b.textContent='Tap again to confirm'; armed=setTimeout(function(){ armed=null; b.textContent='Make partner'; }, 4000); return; }
       clearTimeout(armed); armed=null; b.textContent='Make partner';
@@ -5498,7 +5498,8 @@ export const OWNER_JS = `
     /* 04 Dec 2026: a partner's order under the day's Median counts toward nothing, paid or not, so the chip says so before the paid state is read */
     box.appendChild(o.under?chip('mist','Under the Median, not counted'):o.reaches?chip('brass','Reaches a reward'):o.paid?chip('mist','Counted, paid'):chip('mist',rm(o.short)+' short'));
     box.appendChild(meterRow('Next reward', (order.ledgerKey?String(order.ledgerKey).split('|')[0]+' ':'')+rm(r.progress)+(add?' + '+rm(add):'')+' of '+r.times+' units’ cost', Math.round((r.progress+add)/r.step*100)));
-    box.appendChild(el('p','amb-field__hint orwdnote','Margin past '+r.times+' units at landed cost ('+rm(r.step)+' at '+rm(r.rate)+' today). Once paid, 1 unit joins this order at cost, one delivery: '
+    /* 04 Dec 2026 (Fable's review): under the Median no unit joins the order, so the note says why it counts for nothing and not how a unit is paid */
+    box.appendChild(el('p','amb-field__hint orwdnote',o.under?'A partner’s order counts only over the day’s Median.':'Margin past '+r.times+' units at landed cost ('+rm(r.step)+' at '+rm(r.rate)+' today). Once paid, 1 unit joins this order at cost, one delivery: '
       +rm(r.rate)+', less '+rm(r.given)+' given under their Median Price since the last reward, '+rm(r.net)+' net. Salt only.'));
   }
   /* 21 Oct 2026 (the loyalty plan's This customer card, canvas V55): ON A CUSTOMER'S SALT ORDER, his page only, read once an order by its ledgerKey
@@ -6714,7 +6715,7 @@ export const OWNER_JS = `
     return [total!=null?rm(total):'', f.handover==='collected'||f.handover==='delivered'?f.handover:'', cash?'paid cash':''].filter(Boolean).join(', ');
   }
   /* THE LINES THAT ASK A DECISION, two at most and in his words: what the customer will owe against the ceiling when the card raises it, then the drafter's flags that
-     ask one (under the floor, a refund opens, stock below zero, a twin). Every flag stands in Details whatever is drawn here. */
+     ask one (under the floor or under their partner price, a refund opens, stock below zero, a twin). Every flag stands in Details whatever is drawn here. */
   var AP_ASK=[[/under the floor|under their partner price|loses money/i,'floor'],[/refund|overpaid|more than the order is owed|more than it is worth/i,'refund'],
     [/inventory the book puts at|owed out|unmeetable|a count of this book/i,'stock'],[/on the book by party, date, size and total/i,'twin'],
     [/^The Median at .* goes from/i,'median'],[/^Outside the band/i,'band']];

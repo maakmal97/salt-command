@@ -266,20 +266,20 @@
  {
   "name": "the account's head carries no Partner",
   "file": "stmt/owner.js",
-  "find": "hl.insertBefore(el('span','amb-chip ahead__partner','Partner'),hl.firstChild);",
+  "find": "hl.appendChild(el('span','amb-chip ahead__partner','Partner'));",
   "replace": "0;"
  },
  {
-  "name": "the account's Partner stands last",
+  "name": "the account's Partner stands first",
   "file": "stmt/owner.js",
-  "find": "hl.insertBefore(el('span','amb-chip ahead__partner','Partner'),hl.firstChild);",
-  "replace": "hl.appendChild(el('span','amb-chip ahead__partner','Partner'));"
+  "find": "hl.appendChild(el('span','amb-chip ahead__partner','Partner'));",
+  "replace": "hl.insertBefore(el('span','amb-chip ahead__partner','Partner'),hl.firstChild);"
  },
  {
   "name": "every account wears Partner",
   "file": "stmt/owner.js",
-  "find": "var hl=partner&&box.closest?",
-  "replace": "var hl=box.closest?"
+  "find": "hl=partner&&card?",
+  "replace": "hl=card?"
  },
  {
   "name": "the partner's % line says the Floor",
@@ -290,7 +290,7 @@
  {
   "name": "the partner's status foot says the Floor",
   "file": "stmt/owner.js",
-  "find": "var answer=list.foot('Pays their partner price on every book, never under cost.');",
+  "find": "var answer=list.foot('A partner pays their partner price on every book, never under cost.');",
   "replace": "var answer=list.foot('Pays the Floor on every book.');"
  },
  {
@@ -340,5 +340,47 @@
   "file": "stmt/owner.js",
   "find": "o.under?chip('mist','Under the Median, not counted')",
   "replace": "(o.under||o.paid)?chip('mist','Under the Median, not counted')"
+ },
+ {
+  "name": "the head's mark has no guard against a second draw",
+  "file": "stmt/owner.js",
+  "find": "if(hl&&!hl.querySelector('.ahead__partner'))",
+  "replace": "if(hl)"
+ },
+ {
+  "name": "a catalog with no card marks the first head in the page",
+  "file": "stmt/owner.js",
+  "find": "var card=box.closest&&box.closest('.oacct'),",
+  "replace": "var card=box.closest&&(box.closest('.oacct')||document),"
+ },
+ {
+  "name": "the Median note stays the unit's",
+  "file": "stmt/owner.js",
+  "find": "o.under?'A partner’s order counts only over the day’s Median.':'Margin past '",
+  "replace": "'Margin past '"
+ },
+ {
+  "name": "a partner's rank is drawn",
+  "file": "stmt/owner.js",
+  "find": "if(r.partner) marks.push('Partner');",
+  "replace": "if(r.partner) marks.push('Partner #'+r.rank);"
+ },
+ {
+  "name": "the owner's script travels on every page",
+  "file": "stmt/page.js",
+  "find": "(owner ? String(GEO_ENGINE.haversineKm)",
+  "replace": "(true ? String(GEO_ENGINE.haversineKm)"
+ },
+ {
+  "name": "the Desk words a partner's refusal otherwise",
+  "file": "engine/stages.mjs",
+  "find": "(fl.held === \"partner\" ? \"their partner price\" : \"the floor\") + \" of \" + rm(fl.floor)",
+  "replace": "(fl.held === \"partner\" ? \"the partner floor\" : \"the floor\") + \" of \" + rm(fl.floor)"
+ },
+ {
+  "name": "the drafter words a partner's flag otherwise",
+  "file": "src/drafter.js",
+  "find": "under their partner price of RM ${round(fl.floor)}",
+  "replace": "below their partner price of RM ${round(fl.floor)}"
  }
 ]
