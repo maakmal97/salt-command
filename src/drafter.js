@@ -1541,7 +1541,7 @@ export function draftRow(entry, book) {
   /* v643, HIS DECISIONS OF 15 SEP 2026: EACH CUSTOMER'S HELD FIGURE, one customer or several, one for each product, code to
      product to figure (18 Oct 2026: a % on the Set Price; 21 Oct 2026: -0.3 to +0.3), a null clearing a product's figure. Codes, products and
      numbers only; the book's rule says which products take one. */
-  /* 09 Oct 2026, his decision: A PARTNER IS AN ASSOCIATE ON HIS OWN PRICE (cost then; since 04 Dec 2026 the partner price, his own schedule, never under COGS). The row is a roster row for someone already on the roster: the fold
+  /* 09 Oct 2026, his decision: A PARTNER IS AN ASSOCIATE ON HIS OWN PRICE (cost then; since 04 Dec 2026 their partner price, their own schedule, never under COGS). The row is a roster row for someone already on the roster: the fold
      appoints them on the R2 stream with their -R account if they are no associate yet, and files them in `partners`, which the
      engine quotes at the floor. No name travels; the code is the whole of it. */
   if (pay.mode === "partner") {
@@ -1557,7 +1557,7 @@ export function draftRow(entry, book) {
       collection: "roster",
       row: { code, kind: "reseller", parent: null, note: null, partner: true },
       flags: [],
-      reasoning: `Makes ${code} a PARTNER. A partner pays the partner price: every quote to them, on every book, is their own schedule at the size, never under COGS, and Their % sets nothing for them.`
+      reasoning: `Makes ${code} a PARTNER. A partner pays their partner price: every quote to them, on every book, is their own schedule at the size, never under COGS, and Their % sets nothing for them.`
         + (isAssoc ? " They are an associate already, so nothing is appointed twice." : ` They are no associate yet, so this APPOINTS them on the R2 stream${resell && !roster.includes(resell) ? `, and ${resell} joins the roster as their resell account` : ""}: the associate credit cap, hurdles and bench come with it.`)
         + " It moves no stock and no cash, and carries no name.",
     };

@@ -126,7 +126,7 @@ export function priceList(code, book, pricing, now, supply) {
        still coming. A fixed ladder says so on its own rows, so the signal travels with the data
        rather than being looked up a second time here. */
     const fixedBoard = (snap.ladder || []).some((r) => r && r.fixed);
-    const partner = (snap.partners || []).includes(code);   // a partner pays the partner price, his own schedule and never under COGS, on every book (04 Dec 2026; cost from 06 Oct 2026)
+    const partner = (snap.partners || []).includes(code);   // a partner pays their partner price, their own schedule and never under COGS, on every book (04 Dec 2026; cost from 06 Oct 2026)
     /* 05 OCT 2026, HIS DECISION: A DRIFT BOOK (salt's Set Price and drift) IS PRICED FROM THE DESK'S OWN CARDS, the snapshot's
        cardQuote for this customer at every size the board shows, which already carries their drift, the walk and the floor.
        Nothing is worked out here, and no level travels: the list says card. A customer with no card on it is coming soon. */

@@ -6585,7 +6585,7 @@ function rewardIsAssociate(state,allSales,id){
    payments on time since, a delay still open that day counting though it was settled later, a late on the same day pausing, and the row's
    own prompt payment counting in the run. A pause keeps progress and never resets it. A gift, a redemption, a reward or loyal row and a
    written-off row count nothing. Every `every` units crosses once; one big order may cross twice. An associate, a partner, a supplier and
-   a -R bucket do not walk (Ask 1): they have the associate reward, or pay the partner price. Nothing prices from it. null before the switch. */
+   a -R bucket do not walk (Ask 1): they have the associate reward, or pay their partner price. Nothing prices from it. null before the switch. */
 function loyalScheme(book){
   const R=(book&&book.state||{}).REWARD,L=R&&R.stated&&R.stated.salt&&R.stated.salt.loyal||{};
   return +L.every>0&&typeof L.since==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(L.since)?{every:+L.every,since:L.since}:null;
@@ -6838,12 +6838,12 @@ function addIdEntry({at,code,kind,parent=null,rev=null,geo=null,tiers=null,unit=
     raw:raw===undefined?'Add '+code+' to the roster as '+kind+(parent?' under '+parent:''):raw,
     payload:{mode:'addid',code,kind,parent,rev,note,geo,tiers,...(unit?{unit}:{}),...(introducer?{introducer}:{})}};
 }
-/* 09 Oct 2026, his decision: A PARTNER IS AN ASSOCIATE ON HIS OWN PRICE (cost then; since 04 Dec 2026 the partner price, his own schedule, never under COGS). One name-free entry naming a code already on the roster; the
+/* 09 Oct 2026, his decision: A PARTNER IS AN ASSOCIATE ON HIS OWN PRICE (cost then; since 04 Dec 2026 their partner price, their own schedule, never under COGS). One name-free entry naming a code already on the roster; the
    drafter makes it a roster row carrying partner:true, which the fold files in `partners` and, if they are no associate yet,
    appoints them on the R2 stream with their -R account, so every associate property comes with the standing. */
 function partnerEntry({at,code,raw}){
   return {at,type:'PARTNER',party:code,qty:null,total:null,status:'partner',
-    raw:raw===undefined?'Make '+code+' a partner: pays the partner price, keeps every associate property':raw,
+    raw:raw===undefined?'Make '+code+' a partner: pays their partner price, keeps every associate property':raw,
     payload:{mode:'partner',code}};
 }
 /* S5f-5 (Ask A): A HAND EDIT OF THE LEDGER HE APPROVES, for the two common ones the flip would otherwise leave to the laptop: a refund the book still owes marked paid (`refundPaid`, with the day it went back), and a stale

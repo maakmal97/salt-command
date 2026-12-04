@@ -74,7 +74,7 @@
   {
     "name": "the preview takes a partner",
     "file": "src/maker-inputs.js",
-    "find": "  if ((book.state.partners || []).includes(who)) return { error: \"A partner pays the partner price and has no %.\" };\n",
+    "find": "  if ((book.state.partners || []).includes(who)) return { error: \"A partner pays their partner price and has no %.\" };\n",
     "replace": ""
   },
   {

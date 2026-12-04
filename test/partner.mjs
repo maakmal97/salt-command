@@ -14,8 +14,8 @@
    5. quoteGrid is quoteAt at every grid point of every book, on three costs, and each is the rule read apart from the engine.
    6. On the frozen book the engine, the desk's cardQuote, cardAt (an off-board size too) and the partner's sealed list and grid are that price
       at every rung of every book; an associate who is no partner is still quoted off the board, never under the least.
-   7. The words: no file under engine/, src/ or stmt/ (Salt Admin's page aside, worded with its own step), the price list or the Desk's master
-      says a partner pays the Floor.
+   7. The words: no file under engine/, src/ or stmt/ (Salt Admin's page included), the price list or the Desk's master
+      says a partner pays the Floor or cost, and each says "pays their partner price", never "pays the partner price".
    A failure names a count or a figure, never a code. Mutations: test/partner.mutations.json. */
 import { FROZEN_BOOK } from "./frozen.mjs";
 import fs from "node:fs";
@@ -147,16 +147,16 @@ export async function run({ ok }) {
   ok(offList === 0 && offGrid === 0, "and a partner's sealed list and grid: " + offList + " sizes, " + offGrid + " grid points off");
   ok(moved === 0, "an associate who is no partner is still quoted off the board, never under the floor (on salt, never under the low curve since 28 Nov 2026): " + moved + " books wrong");
 
-  /* 7. THE WORDS (plan step 5; Fable's review): no file the Desk, the two Workers or the price list run says a partner pays the Floor, the Desk's own
-     master included. Salt Admin's page (stmt/owner.js) is worded with its own step, and joins this list there */
-  const ROOT = import.meta.dirname + "/../", SKIP = ["stmt/owner.js"];
+  /* 7. THE WORDS (plan step 5; Fable's reviews): no file the Desk, the two Workers, Salt Admin's page or the price list run says a partner pays the
+     Floor or cost, the Desk's own master included; and every one says "pays their partner price", Salt Admin's words, never "pays the partner price" */
+  const ROOT = import.meta.dirname + "/../";
   const filesIn = (dir) => fs.readdirSync(ROOT + dir).filter((f) => /\.m?js$/.test(f)).map((f) => dir + "/" + f);
-  const guarded = ["engine", "src", "stmt"].flatMap(filesIn).filter((f) => !SKIP.includes(f)).concat(["tools/pricelist.mjs", "master/salt_command.html"]);
+  const guarded = ["engine", "src", "stmt"].flatMap(filesIn).concat(["tools/pricelist.mjs", "master/salt_command.html"]);
   /* the master under test is the run's own copy where it has one (SALT_MASTER), as openMaster reads it */
   const pathOf = (f) => (f === "master/salt_command.html" && process.env.SALT_MASTER ? process.env.SALT_MASTER : ROOT + f);
-  const OLD = /\bpays? (?:the Floor|cost)\b|\bpartner(?:'s)? (?:card |price )?is the Floor\b/i;
+  const OLD = /\bpays? (?:the Floor|cost|the partner price)\b|\bpartner(?:'s)? (?:card |price )?is the Floor\b/i;
   const said = [];
   for (const f of guarded) fs.readFileSync(pathOf(f), "utf8").split("\n").forEach((l, i) => { if (OLD.test(l)) said.push(f + ":" + (i + 1)); });
-  ok(guarded.length > 20 && guarded.includes("master/salt_command.html") && guarded.includes("src/maker-inputs.js") && said.length === 0,
-    "no file the Desk, the Workers or the price list run says a partner pays the Floor, the Desk's master included: " + J({ files: guarded.length, said }));
+  ok(guarded.length > 20 && guarded.includes("master/salt_command.html") && guarded.includes("src/maker-inputs.js") && guarded.includes("stmt/owner.js") && said.length === 0,
+    "no file the Desk, the Workers, Salt Admin's page or the price list run says a partner pays the Floor, cost or the partner price, the Desk's master included: " + J({ files: guarded.length, said }));
 }

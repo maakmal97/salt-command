@@ -132,12 +132,24 @@
  {
   "name": "Salt Admin's % refusal says a partner pays the Floor again",
   "file": "src/maker-inputs.js",
-  "find": "return { error: \"A partner pays the partner price and has no %.\" };",
+  "find": "return { error: \"A partner pays their partner price and has no %.\" };",
   "replace": "return { error: \"A partner pays the Floor and has no %.\" };"
  },
  {
   "name": "the Desk's Pricing words say a partner pays the Floor again",
   "find": "a discount may go under it, and a partner pays their own schedule, never under COGS.",
   "replace": "a discount may go under it, and a partner pays the Floor."
+ },
+ {
+  "name": "Salt Admin's % refusal says the partner price again, not theirs",
+  "file": "src/maker-inputs.js",
+  "find": "return { error: \"A partner pays their partner price and has no %.\" };",
+  "replace": "return { error: \"A partner pays the partner price and has no %.\" };"
+ },
+ {
+  "name": "Salt Admin's page says a partner pays the Floor again",
+  "file": "stmt/owner.js",
+  "find": "pl.add(aLine('Pays their partner price'));",
+  "replace": "pl.add(aLine('Pays the Floor'));"
  }
 ]

@@ -426,7 +426,7 @@ function describe(item) {
     case "loan": return `${r.direction === "in" ? "BORROW" : "LEND"} ${r.form === "cash" ? "RM " + r.valueRM + " in cash" : r.valueKg + " unit " + (r.product || "salt")} ${r.direction === "in" ? "from" : "to"} ${r.party} on ${r.date}`;
     case "repayment": return `REPAY ${r.form === "cash" ? "RM " + r.rm : r.kg + " unit " + (r.product || "salt")} ${r.direction === "in" ? "to" : "from"} ${r.party} on loan ${r.loan}, ${r.date}${r.settles ? ", settling it" : ""}`;
     case "lostDemand": return `LOST SALE ${r.kg} unit ${r.product}${r.party ? " to " + r.party : ""} on ${r.date}: ${r.why}`;
-    case "roster": if (r.partner) return `PARTNER ${r.code}: pays the partner price`; return `${APPOINTS[r.kind] ? "APPOINT" : "REGISTER"} ${r.code} as ${r.kind}${r.parent ? " under " + r.parent : ""}${r.tiers ? " at " + Object.entries(r.tiers).map(([p, t]) => p + " " + t).join(", ") : ""}`;
+    case "roster": if (r.partner) return `PARTNER ${r.code}: pays their partner price`; return `${APPOINTS[r.kind] ? "APPOINT" : "REGISTER"} ${r.code} as ${r.kind}${r.parent ? " under " + r.parent : ""}${r.tiers ? " at " + Object.entries(r.tiers).map(([p, t]) => p + " " + t).join(", ") : ""}`;
     case "rename": return `RENAME ${r.from} to ${r.to}`;
     case "edit": return r.kind === "refundPaid" ? `MARK PAID the RM ${r.amount} refund to ${r.party} of ${r.since}, returned ${r.paidOn}` : `REMOVE the RM ${r.amount} refund to ${r.party} of ${r.since}`;
     case "place": return `PLACE ${Object.keys(r.places || {}).join(", ")} on the map`;
@@ -834,7 +834,7 @@ export function planBatch(book, staged, notes, ctx) {
       if (fresh) for (const p of driftBooks()) { const st = ruleOf(p).band && ruleOf(p).start; const sf = ruleOf(p).startFrom; if (typeof st === "number" && !(p in rt) && !(sf && Date.parse((it.entry && it.entry.at) || it.id) < Date.parse(sf))) { rtKept[p] = st; started.push(p); } }
       if (started.length) entry.does.push(`start ${r.code} at ${started.map((p) => sayLift(rtKept[p]) + " on " + p).join(" and ")}, where a new customer starts`);
       entry.roster = { code: r.code, register: !onRoster, appoint: appoints, resell: resell && !(book.roster || []).includes(resell) ? resell : null, geo: r.geo || null, tiers: Object.keys(rtKept).length ? rtKept : null, partner };
-      if (partner) entry.does.push(`make ${r.code} a partner: they pay the partner price, their own schedule and never under COGS, on every book; they keep every associate property`);
+      if (partner) entry.does.push(`make ${r.code} a partner: they pay their partner price, their own schedule and never under COGS, on every book; they keep every associate property`);
       if (entry.roster.register) entry.does.push(`append ${r.code} to the roster (the directory is not touched)`);
       if (r.geo) entry.does.push(`file ${r.code} as a point on the map, about a kilometre, where its place was found`);
       if (STATEMENT_KINDS.includes(r.kind)) entry.does.push(`give ${r.code} a statement username if they have none, kept for life, on the next free spare account where there is one`);
@@ -1259,7 +1259,7 @@ function bookItem(book, it, c) {
           book.INTRODUCTIONS.push({ by: rr.intro.by, customer: rr.code, since: rr.intro.since, days: rr.intro.days,
             note: `R3 by join link: ${rr.code}'s orders placed in the ${rr.intro.days} days from ${rr.intro.since} count toward ${rr.intro.by}'s reward step once paid in full.` });
       }
-      if (rr.partner) {   // 09 Oct 2026: a partner, who pays the partner price (his own schedule, never under COGS, since 04 Dec 2026)
+      if (rr.partner) {   // 09 Oct 2026: a partner, who pays their partner price (their own schedule, never under COGS, since 04 Dec 2026)
         book.partners = book.partners || [];
         if (!book.partners.includes(rr.code)) book.partners.push(rr.code);
       }
