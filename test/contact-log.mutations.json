@@ -211,14 +211,14 @@
   {
     "name": "N3 a name matched on any word, short ones too",
     "file": "stmt/owner.js",
-    "find": "if(r.length>=3&&have[w]) hit=true;",
+    "find": "if((r.length>=3||w.length>=3)&&have[w]) hit=true;",
     "replace": "if(have[w]) hit=true;"
   },
   {
     "name": "N3 a name matched on words of four letters or more",
     "file": "stmt/owner.js",
-    "find": "if(r.length>=3&&have[w]) hit=true;",
-    "replace": "if(r.length>=4&&have[w]) hit=true;"
+    "find": "if((r.length>=3||w.length>=3)&&have[w]) hit=true;",
+    "replace": "if((r.length>=4||w.length>=4)&&have[w]) hit=true;"
   },
   {
     "name": "N3 the words not case folded",
@@ -337,7 +337,7 @@
   {
     "name": "N3 an address read whole only",
     "file": "stmt/owner.js",
-    "find": "e.addr.split(',').forEach(function(part){ var t=bare(noteTokens(part)); if(t.length>=2&&flatN.indexOf(' '+t.join(' ')+' ')>=0) hit=true; });",
+    "find": "e.addr.split(',').forEach(function(part){ var all=noteTokens(part), t=bare(all), against=t.length<all.length?flatN:flat; if(t.length>=2&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true; if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true; });",
     "replace": ""
   },
   {
@@ -349,8 +349,8 @@
   {
     "name": "N3 an address part of one word is read",
     "file": "stmt/owner.js",
-    "find": "if(t.length>=2&&flatN.indexOf(' '+t.join(' ')+' ')>=0) hit=true;",
-    "replace": "if(t.length>=1&&flatN.indexOf(' '+t.join(' ')+' ')>=0) hit=true;"
+    "find": "if(t.length>=2&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true;",
+    "replace": "if(t.length>=1&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true;"
   },
   {
     "name": "N5 Approve reads no note's words",
@@ -438,8 +438,8 @@
   {
     "name": "N3 an address part matched against the note with its figures in",
     "file": "stmt/owner.js",
-    "find": "flatN.indexOf(' '+t.join(' ')+' ')",
-    "replace": "flat.indexOf(' '+t.join(' ')+' ')"
+    "find": "against=t.length<all.length?flatN:flat;",
+    "replace": "against=flat;"
   },
   {
     "name": "N3 only a word of figures alone left out of an address part",
@@ -456,8 +456,32 @@
   {
     "name": "N3 a name's letters counted once its marks are dropped",
     "file": "stmt/owner.js",
-    "find": "if(r.length>=3&&have[w]) hit=true;",
+    "find": "if((r.length>=3||w.length>=3)&&have[w]) hit=true;",
     "replace": "if(w.length>=3&&have[w]) hit=true;"
+  },
+  {
+    "name": "N3 a name's letters counted only before its marks are dropped",
+    "file": "stmt/owner.js",
+    "find": "if((r.length>=3||w.length>=3)&&have[w]) hit=true;",
+    "replace": "if(r.length>=3&&have[w]) hit=true;"
+  },
+  {
+    "name": "N3 an address part matched against the note's bare words though it dropped none",
+    "file": "stmt/owner.js",
+    "find": "against=t.length<all.length?flatN:flat;",
+    "replace": "against=flatN;"
+  },
+  {
+    "name": "N3 an address part of three words or more not read whole",
+    "file": "stmt/owner.js",
+    "find": "if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true;",
+    "replace": ""
+  },
+  {
+    "name": "N3 an address part read whole only at four words or more",
+    "file": "stmt/owner.js",
+    "find": "if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true;",
+    "replace": "if(all.length>=4&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true;"
   },
   {
     "name": "F3 a filed mark carries its lot as a rid",
