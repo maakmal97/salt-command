@@ -509,7 +509,7 @@ async function placedTerms(env, o, body, at, orders, mirror) {
   const pr = priceOf(body);
   if (pr.error) return pr;
   /* 18 Nov 2026 (the owner's decision): a changed size with no figure typed refills the goods with THEIR price for the new size, read off the pricing
-     snapshot by the engine's cardAt (the figure a new order of that size by them would get; a partner's is the Floor), never worked out here (rule 5);
+     snapshot by the engine's cardAt (the figure a new order of that size by them would get; a partner's is his own schedule, never under COGS), never worked out here (rule 5);
      no price at that size is refused, and a figure typed stands */
   let refilled = false;
   if (pr.price == null && Math.abs(qty - (+o.qty || 0)) > 0.0004) {

@@ -128,5 +128,16 @@
   "name": "the Desk's policy carries no partner schedule",
   "find": "    tierRule:ruleFor(C,p),",
   "replace": "    tierRule:(r=>r&&Object.assign({},r,{partner:undefined}))(ruleFor(C,p)),"
+ },
+ {
+  "name": "Salt Admin's % refusal says a partner pays the Floor again",
+  "file": "src/maker-inputs.js",
+  "find": "return { error: \"A partner pays the partner price and has no %.\" };",
+  "replace": "return { error: \"A partner pays the Floor and has no %.\" };"
+ },
+ {
+  "name": "the Desk's Pricing words say a partner pays the Floor again",
+  "find": "a discount may go under it, and a partner pays their own schedule, never under COGS.",
+  "replace": "a discount may go under it, and a partner pays the Floor."
  }
 ]

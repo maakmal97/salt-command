@@ -359,7 +359,7 @@ export function makerTradeReading(body, book) {
   if (body.freight !== undefined && body.freight !== null && !figure(body.freight)) return { error: "Send a freight figure." };
   if (body.date !== undefined && body.date !== null && body.date !== "" && !date(body.date)) return { error: "Send a real date in YYYY-MM-DD." };
   const sale = body.direction === "sale", qty = body.qty;
-  /* their price at this size: the engine's cardAt over the pricing snapshot, read and never worked out here (rule 5); a partner's is the Floor */
+  /* their price at this size: the engine's cardAt over the pricing snapshot, read and never worked out here (rule 5); a partner's is his own schedule, never under COGS */
   const who = sale && typeof body.party === "string" && code(body.party, book.state.roster || []) ? POSITION_ENGINE.ownerCode(body.party) : null;
   const theirs = who ? cardAt(book.pricing, who, body.product, qty) : null;
   const card = theirs && theirs.card != null && Number.isFinite(+theirs.card) ? { rm: +theirs.card, note: theirs.cardNote } : null;
@@ -664,13 +664,13 @@ export function makerUndo(book, rid, ctx = {}) {
 /** 22 Oct 2026, HIS WORD: THEIR % SHOWN LIVE before it goes to Approve. Salt Admin's Their % form asks this as he types, a read that writes
     nothing: one customer's price on one book at the board's printed sizes and their usual size (the median of their priced rows there), now
     (their held %, or nought) and at the % typed, beside the Floor and the Ceiling, every figure the engine's quoteAt and floorTotal over the
-    pricing snapshot, which the drafter and the price list read. A partner pays the Floor and has no %; a supplier and a bucket have none. */
+    pricing snapshot, which the drafter and the price list read. A partner pays the partner price and has no %; a supplier and a bucket have none. */
 export function makerDriftPreview(book, who, product, pct) {
   if (!ready(book)) return { error: "The Desk mirror is being seeded." };
   if (!active(product, book)) return { error: "Choose an active product." };
   if (!code(who, book.state.roster || []) || POSITION_ENGINE.isBucket(who) || !driftCustomerCode(who))
     return { error: "Choose a customer on the roster." };
-  if ((book.state.partners || []).includes(who)) return { error: "A partner pays the Floor and has no %." };
+  if ((book.state.partners || []).includes(who)) return { error: "A partner pays the partner price and has no %." };
   const snap = book.pricing?.byProduct?.[product], I = snap?.inputs, rule = I?.policy?.tierRule;
   if (!PRICING_ENGINE.pctBook(rule) || !I.cost) return { error: "This book takes no %." };
   if (!PRICING_ENGINE.driftOk(pct, rule)) return { error: "Choose a % from " + PRICING_ENGINE.rangeSay(rule).pct + "." };
@@ -950,7 +950,7 @@ export function makerPartner(body, book, pending = []) {
     return { error: body.code + " is already waiting under Approve as a partner.", twin: true };
   const bucket = POSITION_ENGINE.appointBucket("reseller", body.code);
   return proposed(POSITION_ENGINE.partnerEntry({ at: body.at, code: body.code,
-    raw: "Make " + body.code + " a partner: pays the Floor, keeps every associate property"
+    raw: "Make " + body.code + " a partner: pays the partner price, keeps every associate property"
       + ((book.state.associates || []).includes(body.code) ? "" : ", appointed an associate on the R2 stream with " + bucket + " as their resell account") }), book);
 }
 
