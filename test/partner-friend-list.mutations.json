@@ -2,8 +2,8 @@
  {
   "name": "the friend block is quoted at the partner price, not at nought",
   "file": "tools/pricelist.mjs",
-  "find": "price: +PRICING_ENGINE.quoteAt(q, C, P, 0).toFixed(2) }))",
-  "replace": "price: +PRICING_ENGINE.quoteAt(q, C, P, \"partner\").toFixed(2) }))"
+  "find": "const v = PRICING_ENGINE.quoteAt(q, C, P, 0); return typeof v",
+  "replace": "const v = PRICING_ENGINE.quoteAt(q, C, P, \"partner\"); return typeof v"
  },
  {
   "name": "the friend grid is the partner grid, not the grid at nought",
@@ -26,13 +26,13 @@
  {
   "name": "a non-partner's drift book is given a friend block",
   "file": "tools/pricelist.mjs",
-  "find": "const frD = partner ? friendBlock(",
+  "find": "const frD = partner && friendOn ? friendBlock(",
   "replace": "const frD = true ? friendBlock("
  },
  {
   "name": "a non-partner's stated board is given a friend block",
   "file": "tools/pricelist.mjs",
-  "find": "const frF = partner ? friendBlock(",
+  "find": "const frF = partner && friendOn ? friendBlock(",
   "replace": "const frF = true ? friendBlock("
  },
  {

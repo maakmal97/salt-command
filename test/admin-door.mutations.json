@@ -176,7 +176,7 @@
  {
   "name": "2b the publish hands liveRecords no admins",
   "file": "tools/stmt-publish.mjs",
-  "find": "(opts && opts.supply) || null, admins);",
+  "find": "(opts && opts.supply) || null, admins, (opts && opts.friendDay) || null);",
   "replace": "(opts && opts.supply) || null);"
  },
  {

@@ -32,7 +32,7 @@
  {
   "name": "his -R is held to the friend price before the friend day",
   "file": "src/drafter.js",
-  "find": "if (!fd || on < fd || !partnerResale(book, product, code)) return fl;",
+  "find": "if (!fd || typeof on !== \"string\" || !on || on < fd || !partnerResale(book, product, code)) return fl;",
   "replace": "if (!fd || !partnerResale(book, product, code)) return fl;"
  },
  {
@@ -80,7 +80,7 @@
  {
   "name": "a resize refills at his card on a friend's order",
   "file": "src/orders.js",
-  "find": "const card = priceFor(book, o.product || \"salt\", qty, partyOnBook(o, o.code)).card;",
+  "find": "const card = priceFor(book, o.product || \"salt\", qty, partyOnBook(o, o.code), dayOf(o, at)).card;",
   "replace": "const card = cardAt(book.pricing, o.code, o.product || \"salt\", qty).card;"
  },
  {
@@ -104,7 +104,7 @@
  {
   "name": "ledger-amend reads a -R row on today, not its date",
   "file": "src/maker-inputs.js",
-  "find": "const onDay = typeof af.date === \"string\" && af.date ? af.date : (row.date || undefined);",
+  "find": "const onDay = typeof af.date === \"string\" && af.date ? af.date : (row.date || null);",
   "replace": "const onDay = undefined;"
  },
  {

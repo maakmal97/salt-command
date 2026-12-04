@@ -32,7 +32,7 @@
  {
   "name": "restateTap reads the Floor again",
   "file": "engine/stages.mjs",
-  "find": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code), onRow && onRow.date ? onRow.date : undefined);",
+  "find": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, onRow ? onRow.customer : partyOnBook(o, o.code), onRow ? (onRow.date || null) : dayOf(o, o.ack ? new Date(o.ack) : at));",
   "replace": "    const fl = heldFor(book, o.product || \"salt\", figs.qty, null);"
  },
  {
@@ -50,7 +50,7 @@
  {
   "name": "the drafter's flag 3 reads the Floor again",
   "file": "src/drafter.js",
-  "find": "  const fl = isSale ? heldFor(book, p, qty, row.customer, row.date || undefined) : null;",
+  "find": "  const fl = isSale ? heldFor(book, p, qty, row.customer, row.date || null) : null;",
   "replace": "  const fl = isSale ? heldFor(book, p, qty, null) : null;"
  },
  {
@@ -287,20 +287,20 @@
  {
   "name": "a move between two strangers is checked again",
   "file": "src/maker-inputs.js",
-  "find": "const moved = sale && acct !== row.customer && (heldOn(row.customer, +row.qty, row.date || undefined) || heldOn(acct, f.qty != null ? +f.qty : +row.qty, onDay));",
+  "find": "const moved = sale && acct !== row.customer && (heldOn(row.customer, +row.qty, row.date || null) || heldOn(acct, f.qty != null ? +f.qty : +row.qty, onDay));",
   "replace": "const moved = sale && acct !== row.customer;"
  },
  {
   "name": "a move reads only the account after",
   "file": "src/maker-inputs.js",
-  "find": "(heldOn(row.customer, +row.qty, row.date || undefined) || heldOn(acct, f.qty != null ? +f.qty : +row.qty, onDay))",
+  "find": "(heldOn(row.customer, +row.qty, row.date || null) || heldOn(acct, f.qty != null ? +f.qty : +row.qty, onDay))",
   "replace": "(heldOn(acct, f.qty != null ? +f.qty : +row.qty, onDay))"
  },
  {
   "name": "a move reads only the account before",
   "file": "src/maker-inputs.js",
-  "find": "(heldOn(row.customer, +row.qty, row.date || undefined) || heldOn(acct, f.qty != null ? +f.qty : +row.qty, onDay))",
-  "replace": "(heldOn(row.customer, +row.qty, row.date || undefined))"
+  "find": "(heldOn(row.customer, +row.qty, row.date || null) || heldOn(acct, f.qty != null ? +f.qty : +row.qty, onDay))",
+  "replace": "(heldOn(row.customer, +row.qty, row.date || null))"
  },
  {
   "name": "an R2 cleared lands on the associate, never its end buyer",
@@ -317,8 +317,8 @@
  {
   "name": "a resize refills the card at the size placed, not the new one",
   "file": "src/orders.js",
-  "find": "const card = priceFor(book, o.product || \"salt\", qty, partyOnBook(o, o.code)).card;",
-  "replace": "const card = priceFor(book, o.product || \"salt\", +o.qty, partyOnBook(o, o.code)).card;"
+  "find": "const card = priceFor(book, o.product || \"salt\", qty, partyOnBook(o, o.code), dayOf(o, at)).card;",
+  "replace": "const card = priceFor(book, o.product || \"salt\", +o.qty, partyOnBook(o, o.code), dayOf(o, at)).card;"
  },
  {
   "name": "the Counter's amendment for a partner's friend is held to the -100% post under the Floor",
