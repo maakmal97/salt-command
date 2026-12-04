@@ -227,7 +227,8 @@
   whenever `held.under` is true or a preview carries no `held` (a Desk not yet updated), never on a flag's words, and Salt Admin's Floor tile reads the figure (no ember at his price). `restateTap`
   reads the row's own account where the book holds the row, else the order's; the Counter's amendment reads the order as it will stand. A Correction on Salt Admin is checked as the row will
   stand, on the account it will book to by the drafter's rule (an R2 with an associate on that associate's resale account whoever the end buyer, an R2 cleared on its buyer or the associate, an R3
-  and any other row on its buyer), whenever its units, price or that account change. **His -R (resale) account and every non-partner keep the Floor exactly as before (D6)**: his order for a friend
+  and any other row on its buyer), whenever its units or price change, or its account changes with a partner's own account on either side (a row mis-booked
+  between two other accounts, strangers or -R accounts, is put right as before). **His -R (resale) account and every non-partner keep the Floor exactly as before (D6)**: his order for a friend
   books to his -R account, so a figure for it is asked as under the Floor, and the Counter's amendment that makes an order of his one for a friend is refused at his card. `boundaryScan` raises no
   Margin floor row for a partner's own row at or over its own cost, and lists his own Pending order under his price as "Pending under partner price". The words everywhere are "their partner
   price": a partner "pays their partner price". `test/partner-held.mjs`, and the words' guard in `test/partner.mjs`.

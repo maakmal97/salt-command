@@ -217,7 +217,7 @@
  {
   "name": "a Correction moving a row's account alone is not checked",
   "file": "src/maker-inputs.js",
-  "find": "(f.qty != null || f.total != null || acct !== row.customer)",
+  "find": "(f.qty != null || f.total != null || moved)",
   "replace": "(f.qty != null || f.total != null)"
  },
  {
@@ -283,5 +283,23 @@
   "file": "engine/stages.mjs",
   "find": "    if (fl.held === \"partner\" && !(price < (fl.trueFloor != null ? fl.trueFloor : fl.floor) - 0.005)) delete r.underFloor;\n",
   "replace": "    if (fl.held === \"partner\") delete r.underFloor;\n"
+ },
+ {
+  "name": "a move between two strangers is checked again",
+  "file": "src/maker-inputs.js",
+  "find": "const moved = sale && acct !== row.customer && (heldOn(row.customer, +row.qty) || heldOn(acct, f.qty != null ? +f.qty : +row.qty));",
+  "replace": "const moved = sale && acct !== row.customer;"
+ },
+ {
+  "name": "a move reads only the account after",
+  "file": "src/maker-inputs.js",
+  "find": "(heldOn(row.customer, +row.qty) || heldOn(acct, f.qty != null ? +f.qty : +row.qty))",
+  "replace": "(heldOn(acct, f.qty != null ? +f.qty : +row.qty))"
+ },
+ {
+  "name": "a move reads only the account before",
+  "file": "src/maker-inputs.js",
+  "find": "(heldOn(row.customer, +row.qty) || heldOn(acct, f.qty != null ? +f.qty : +row.qty))",
+  "replace": "(heldOn(row.customer, +row.qty))"
  }
 ]

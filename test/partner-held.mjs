@@ -147,7 +147,7 @@ export async function run({ ok, skip }) {
       + J([aA.error || "drafted", aA5.error, aS.error, aR.error]));
   /* Fable's reviews: a Correction is checked as the row will stand, on the account it will book to by the drafter's rule (an R2 with an associate
      on that associate's resale account, whoever the end buyer; an R2 cleared on its buyer, else the associate; anything else, an R3 included, on its
-     buyer), whenever its units, its price or that account change, against that account's figure */
+     buyer), whenever its units or its price change, or its account changes with a partner's own account on either side, against that account's figure */
   const R2 = (r) => Object.assign(r, { rev: "R2" });
   const mvBook = Object.assign({}, book, { sales: [row("s9001", PA), row("s9002", SA), R2(row("s9004", PB + "-R")), R2(row("s9005", PA + "-R")),
     Object.assign(row("s9006", PA), { total: 750 }), Object.assign(row("s9007", PA), { qty: 1, total: 85 }), R2(Object.assign(row("s9008", PA + "-R"), { qty: 1, total: 75 })),
@@ -156,10 +156,10 @@ export async function run({ ok, skip }) {
   const said = (m) => m.error || (m.draft ? "drafted" : J(m));
   const U900 = (t) => "RM " + t + ".00 is under the floor of RM 900.00 at 12.5 unit, so it cannot be set", U80 = (t) => "RM " + t + ".00 is under their partner price of RM 80.00 at 1 unit, so it cannot be set";
   const mS = move("s9001", { party: SA }), mR = move("s9001", { party: PA + "-R" }), mS7 = move("s9001", { party: SA, total: 750 }), mB = move("s9001", { party: PB });
-  const mT = move("s9002", { party: SB }), mT2 = move("s9010", { party: SB });
-  ok(mS.error === U900(760) && mR.error === mS.error && mS7.error === U900(750) && !mB.error && !!mB.draft && mT.error === U900(760) && !mT2.error && !!mT2.draft,
-    "a row moved to another account is checked there: his RM 760 moved to a stranger or his -R account, alone or at RM 750, is under the Floor; to another partner it is held to that partner's price and drafted; a stranger's RM 760 moved to another is under the Floor, his RM 1,140 moves: "
-      + J([mS, mR, mS7, mB, mT, mT2].map(said)));
+  const mT = move("s9002", { party: SB });
+  ok(mS.error === U900(760) && mR.error === mS.error && mS7.error === U900(750) && !mB.error && !!mB.draft && !mT.error && !!mT.draft,
+    "his RM 760 row moved to a stranger or to his -R account, alone or at RM 750, is refused under the Floor; moved to another partner it is held to that partner's price and drafted; a stranger's row moves as before: "
+      + J([mS, mR, mS7, mB, mT].map(said)));
   const r2B = move("s9004", { party: PA, total: 750 }), r2A = move("s9005", { party: PA, total: 750 }), r2On = move("s9001", { stream: "R2", assoc: PA });
   ok(r2B.error === U900(750) && r2A.error === U900(750) && r2On.error === U900(760),
     "an R2 row stays on the associate's resale account whoever its end buyer is: one on another associate's account or his own, named for him at RM 750, is under the Floor; his own row made his R2 books to his -R account and is under the Floor there: "

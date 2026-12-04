@@ -1243,12 +1243,15 @@ export function makerLedgerAmendment(body, book, undoCtx = null) {
     /* 04 Dec 2026 (his decision; Fable's reviews): THE ROW IS CHECKED AS IT WILL STAND, ON THE ACCOUNT IT WILL BOOK TO, read off the correction's own
        result (checkCorrection's `after`) by the drafter's rule: an R2 with an associate books to that associate's resale account whoever the end
        buyer is; an R2 cleared books to its buyer, else back to the associate; anything else, an R3 included, to its buyer. It is checked whenever its
-       units or price change or that account is not the row's, against that account's figure: a partner's own account held to his partner price at
-       every size (the drafter's heldFor), every other account to the Floor */
+       units or price change, against that account's figure: a partner's own account held to his partner price at every size (the drafter's heldFor),
+       every other account to the Floor. A change of account alone is checked only where the hold changes with it, the account before or after being a
+       partner's own (Fable's review): a row mis-booked between two other accounts, strangers or -R accounts, is put right as it always was */
     const af = checked.after || {};
     const acct = !sale ? null : af.stream === "R2" && af.assoc ? POSITION_ENGINE.bookR2({}, "customer", af.assoc, null).customer
       : row.rev === "R2" && !af.assoc ? af.party || POSITION_ENGINE.ownerCode(row.customer) : af.party || row.customer;
-    if (sale && body.undo === undefined && (f.qty != null || f.total != null || acct !== row.customer) && !row.goodwill && !row.rebate && !row.waived) {
+    const heldOn = (code, qty) => !!(heldFor(book, row.product || "salt", qty, code) || {}).held;
+    const moved = sale && acct !== row.customer && (heldOn(row.customer, +row.qty) || heldOn(acct, f.qty != null ? +f.qty : +row.qty));
+    if (sale && body.undo === undefined && (f.qty != null || f.total != null || moved) && !row.goodwill && !row.rebate && !row.waived) {
       const q = f.qty != null ? +f.qty : +row.qty, t = f.total != null ? +f.total : +row.total;
       const fl = heldFor(book, row.product || "salt", q, acct);
       if (fl && fl.exact && t < fl.floor - 0.005)
