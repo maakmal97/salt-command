@@ -21,7 +21,8 @@ measured result. Find them with `git log --oneline --grep=jsdom` (hashes are not
   full suite green: 13,776 passed, 0 failed, 1,048 sections (verified), then handed over at about 16:15 MYT.
 - `tools/jsdom-fast.mjs` still applies on 31 and buys nothing: 31 clears the named-element cache only when one of the five named elements
   (embed, form, iframe, img, object) enters or leaves (`Node-impl.js:147-186`); 30.1.1 cleared it on every insertion. Verified by reading the code;
-  a timed with/without run (`SALT_JSDOM_STOCK=1`) was planned and its result is not in the sources. Kept in this version; retiring is a follow-up.
+  a timed with/without run (`SALT_JSDOM_STOCK=1`) read 12.0 s of CPU without it and 12.8 s with it (6.1). Kept in this version; retired with its section
+  on 04 Dec 2026 in a lane of its own (section 8).
 - jsdom reaches deploy outputs only through `openMaster` and `readBook`: `tools/ledger.mjs:179`, `foldcall.mjs:335`, `stmt-publish.mjs:440-470`, `standing.mjs:141`,
   `d1.mjs:254` (the D1 seed, `cloud-commit.yml:622`), `reward-open.mjs:59`, `pricelist.mjs:244`; `gate.mjs` through `ledger.mjs --check` (fail-closed).
   `make_statements` and `build` use none. No chain tool reads computed style, media or focus (Fable, verified by reading): the Desk's `setProd` is `PROD` plus `recompute`.
@@ -48,7 +49,7 @@ measured result. Find them with `git log --oneline --grep=jsdom` (hashes are not
 
 ### 2.2 Still true on 31
 
-- `window.matchMedia` is still undefined. The stub at `tools/payload.mjs:79` still answers page scripts; only CSS is evaluated, at 1024x768.
+- `window.matchMedia` is still undefined. The stub at `tools/payload.mjs:77` still answers page scripts; only CSS is evaluated, at 1024x768.
 - No subresource loads without `resources`; `settle` in `test/desk-dashboard.mjs` still lets the chart waiters go.
 - No sized `@container` rule ever applies, named or not (30.1.1 and 31.0.1 alike; `lib/jsdom/living/css/match/container.js` holds a container query only
   when it has none). The served sheets carry 54 (40 in AMB_CSS, 14 in SITE_CSS), so every read leaves Ambient's `@container amb (min-width: 960px)` and
@@ -75,6 +76,8 @@ A green suite after an upgrade is not proof: every re-aimed or untouched check t
 - A JSON file under `docs/` makes a Notes push Full. Keep measured results in `docs/*.md` only.
 - No run of ten digits in any tracked text file (the leak scan in "Phase 7b: the pay sheet asks the bank first" reads it as an account number): an Actions
   run id is eleven digits, so name a run by its sha or the last six digits. The scan reads tracked files only, so a new file passes until it is committed.
+- Take a baseline over a wide window, never the last few runs: the chain's publish steps fall in two groups (fast and slow) on either jsdom, and a
+  baseline of five slow runs showed a gain that was not there (6.1). Look at the spread before reading a median.
 - Never time a red tree: the first 31 run's 403 s wall was with 19 sections failing (a failing section ends early).
 - Wall time on a shared laptop is noisy: local A/B wall differed 0.7% (606.7 vs 611.1 s) while summed CPU differed 5.7%. Judge by per-section CPU
   (`SALT_SECTION_LOG`) and, on CI, the sum of the three Tests steps; wall is secondary.
@@ -83,7 +86,7 @@ A green suite after an upgrade is not proof: every re-aimed or untouched check t
 - Workers Builds: the MCP builds tool reports zero. Read through the Cloudflare API: `/accounts/{a}/builds/workers/e85618c353ad4fd6b009cf57e05f0842/builds`,
   logs at `/builds/builds/{uuid}/logs`. Watch paths exclude `docs/*` and `test/*` but not `package*.json`, so the jsdom push builds.
 - Master moving under `verify.mjs` means re-merge and run Full again.
-- A later jsdom may stop `jsdom-fast` applying: `test/jsdom-fast.mjs:11` says so (it fails safe, jsdom is then left as it ships).
+- `jsdom-fast` (retired 04 Dec 2026) failed safe on a jsdom it did not fit: a later upgrade no longer needs to check it.
 
 ## 3. Tips
 
@@ -285,6 +288,9 @@ All verified, 04 Dec 2026: jsdom 30.1.1 at ffb922b6 against jsdom 31.0.1 at cd99
 | Workers Builds build | 125.5 s (104 to 151), n=6 | 106 s, n=1 | -15.5% | not resolved |
 | Workers Builds GATE OK | 95.7 s (77.4 to 117.2), n=6 | 81.3 s, n=1 | -15.0% | not resolved |
 | Workers Builds npm ci | 10 s (8 to 14), 128 packages | 8 s, 119 packages | | n=1 |
+| Chain "Export the Book" (publish), median (range) | 84 s (50 to 97), n=26 | 71 s (71 to 96), n=3 | | no change shown |
+| Chain "Publish the statements", median (range) | 240.5 s (164 to 284), n=26 | 215 s (214 to 275), n=3 | | no change shown |
+| Chain "Gate" (deploy-gated, push run) | no recent baseline | 70 s, n=1 | | n=1 |
 | Selector micro-benchmark (12k nodes, 9 selectors) | 110 to 120 ms | 16 to 17 ms | 6.6x to 7.4x | n=1 a run |
 | jsdom-fast on 31, one Desk section, CPU median | without the patch 12.0 s | with it 12.8 s | none | n=2 each: it buys nothing |
 | Deploy-chain outputs hashed (`ab-outputs.mjs`) | 134 | 134 | identical | |
@@ -294,9 +300,13 @@ All verified, 04 Dec 2026: jsdom 30.1.1 at ffb922b6 against jsdom 31.0.1 at cd99
 Local runs (the quiet turn): A at ffb922b6 in a worktree on the main checkout's jsdom 30.1.1, B at the final tree in its own jsdom 31.0.1, B1 A1 A2 B2
 one after another, a sampler logging every node, Chromium, Edge and Excel process every 20 s. A2 (992 s wall, 3,183 s CPU) and B2 (759 s, 2,760 s) are discounted:
 another session's mutation lanes and suite shards ran beside them. A1 had about 9 s of other CPU beside it, B1 about 80 s (an Ambient shoot).
-Pending: the cloud-commit chain after-figure, from the next natural publish run's "Export the Book" and "Publish the statements" steps (before: 92 s and 254 s
-median, 244 to 275, n=5); the deploy-gated chain steps (Fold, Gate, Extract the ledger, Engine prices) have no recent baseline (only one push run in the last
-40 succeeded; the rest were publish dispatches).
+The chain rows (read 04 Dec 2026, 23:21 MYT, `measure.mjs chain --last 30`): before, the 26 of the 27 runs on 30.1.1 among those 30 that ran
+both steps, at four shas, run 03 to 04 Dec 2026; after, three runs at 1e132cf4 on 31.0.1, the master push run (ending 125419) and two dispatches (ending 336249 and 809978; the
+chain job holds one concurrency slot, so they did not overlap). On 30.1.1 the two steps fall in two groups whatever the tree: 12 fast runs (Export 50 to 72 s,
+Publish 164 to 218 s) and 14 slow (82 to 97 s, 237 to 284 s). The three runs on 31.0.1 land in the same two groups (two fast, one slow). Verdict: no change
+shown; the gap between the two groups is far wider than any jsdom effect these runs could show. The first reading of these rows took the last five dispatches before the upgrade as the baseline: all five
+were slow, so it showed -22.8% and -15.4%. An Opus review caught it (2.4). "Engine prices as page" took 0 s on the push run. The deploy-gated steps (Fold, Gate, Extract the
+ledger, Engine prices) still have no baseline: only one push run in the 40 before the upgrade succeeded.
 
 ### 6.2 Why the forecast was wrong, and the lesson
 
@@ -391,12 +401,15 @@ the gate, a local ABBA; Fable reviews the whole diff with the identity hashes; l
 checkout, read back 31.0.1; measure after with Haiku on named run ids; record the result here (Notes push), the standing table, lane renamed 999.
 Risks it named: ledger or statement drift (hashes; rollback, corrected by its own review: revert the whole merge, not the bump alone, which would leave the
 re-aims and the canary red on 30.1.1, then `npm ci` with the same all-clear); the shared node_modules swap; a re-aim proving nothing; Workers Builds failing silently
-(read its log by API); noise larger than the effect (say "not resolved"); master moving under `verify.mjs`; a later jsdom stopping the jsdom-fast patch applying.
+(read its log by API); noise larger than the effect (say "not resolved"); master moving under `verify.mjs`; a later jsdom stopping the jsdom-fast patch applying (moot since its retirement on 04 Dec 2026).
 
 ## 8. Follow-ups
 
-- Retire `tools/jsdom-fast.mjs` and `test/jsdom-fast.mjs`: on 31 it buys nothing. Needs its own plan; prove with the timed with/without run first.
+- Retire `tools/jsdom-fast.mjs` and `test/jsdom-fast.mjs`: done 04 Dec 2026 (its import and `JSDOM_MODE` gone from `tools/payload.mjs`, its section and
+  manifest removed). The deploy outputs hash identical with and without it: `ab-outputs.mjs`, 134 of 134, the main checkout at 1e132cf4 with the patch
+  in place (`JSDOM_MODE` "fast") against this lane's tree without it, both on 31.0.1.
 - Repack the suite's costs (`node tools/suite-split.mjs --write-costs`): 31 moves per-section costs (Admin and Counter sections about a third cheaper), so shards are now unbalanced.
-  Deliberately kept out of this lane so CI after differs from CI before by jsdom alone.
-- `window.matchMedia` is still a stub in `tools/payload.mjs:79`; if jsdom adds it (the canary section's last check turns red), check the stub is not shadowing a better answer.
-- The cloud-commit chain's after-figure (6.1, pending): read the next natural publish run with `measure.mjs chain --last 1` and add it to 6.1.
+  Kept out of the upgrade so CI after differed from CI before by jsdom alone; pending in the jsdom-fast lane, from a quiet full run after the retirement.
+- `window.matchMedia` is still a stub in `tools/payload.mjs:77`; if jsdom adds it (the canary section's last check turns red), check the stub is not shadowing a better answer.
+- The cloud-commit chain's after-figure: in 6.1 since 04 Dec 2026. No change shown: the publish steps fall in two groups on either version.
+- The method of this upgrade is the Claude skill `dep-upgrade` since 04 Dec 2026, with `measure.mjs` generalised as its `ci-times.mjs`; this file stays the worked example.
