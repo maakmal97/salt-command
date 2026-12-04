@@ -426,7 +426,8 @@ export function listStamp(row, book, listed) {
   /* 13 Nov 2026: a site order carries the total its sealed list quoted at Place; their price is the lower of that and the card today */
   const card = card0 != null && +listed > 0 ? Math.min(card0, +listed) : card0;
   if (card != null && isFinite(card) && card > 0) { row.listRM = +(+card).toFixed(2); row.listQty = +row.qty; }
-  const med = PRICING_ENGINE.medianAt(book && book.pricing, "salt", +row.qty);
+  /* a sale's only, never a purchase's (Fable's review): the drafter calls this for every new row, and a lot carries no Median */
+  const med = row.supplier ? null : PRICING_ENGINE.medianAt(book && book.pricing, "salt", +row.qty);
   if (med != null && isFinite(med) && med > 0) { row.medRM = +(+med).toFixed(2); row.medQty = +row.qty; }
   return row;
 }

@@ -83,6 +83,19 @@ export async function run({ ok }) {
   const bk2 = book(SINCE, rows.concat([pend("s120", 1000), pend("s121", 1005)]));
   ok(xAt.cross === false && xOver.cross === true && rwdOf(bk2, bk2.sales.find((s) => s.rid === "s120"), "cross") === null && rwdOf(bk2, bk2.sales.find((s) => s.rid === "s121"), "cross") === undefined,
     "the verdict takes the Median and the day through: none at the Median, cross over it, and on the return leg a cross that fell under is cleared while one over it stands: " + J([xAt, xOver]));
+  /* Fable's review: RM 485 carried past a step fallen to RM 400 after a cheaper lot (RM 40 a unit, landed after his rows): an order at the Median
+     adds nothing, so it reaches nothing, though what he carries is past the step */
+  const LOT40 = { rid: "p2", product: "salt", date: "2026-12-06", receivedOn: "2026-12-06", qty: 50, total: 2000, cash: 2000 };
+  const bkC = Object.assign({}, bk, { purchases: [LOT50, LOT40] }), wC = E.rewardWalk(bkC, PA);
+  const cAt = rewardReading(bkC, PA, { qty: 12.5, goods: 1000, unitCost: 40, med: 1000, day: "2026-12-07" }).order || {};
+  const xC = rewardCrossOf(bkC, PA, 12.5, 1000, 40, { med: 1000, day: "2026-12-07" });
+  ok(wC && wC.step === 400 && wC.progress === 485 && cAt.under === true && cAt.margin === 0 && cAt.reaches === false && xC.cross === false,
+    "carried RM 485 past a step fallen to RM 400, his order at the Median still reaches nothing, and the verdict promises nothing: " + J({ step: wC && wC.step, progress: wC && wC.progress, cAt, xC }));
+  /* Fable's review: his referee's first-week row and order are read against the Median too, for the R3 words on his card */
+  const r3Row = (rid) => (rewardReading(bk, RF, { rid }).r3For || {});
+  const r3Ord = (goods) => (rewardReading(bk, RF, { qty: 12.5, goods, unitCost: 50, med: 1000, day: "2026-12-05" }).r3For || {});
+  ok(r3Row("s108").by === PA && r3Row("s108").counts === false && r3Row("s109").counts === true && r3Ord(1000).counts === false && r3Ord(1005).counts === true,
+    "his referee's first-week row under the Median (s108) and an order at it count nothing toward him; s109 and an order RM 5 over count: " + J([r3Row("s108"), r3Row("s109").counts, r3Ord(1000).counts, r3Ord(1005).counts]));
 
   /* 3. ACCEPT, through the Desk's preview on a mirror: COGS RM 60 a unit with the Floor carrying 20%, his opening 90% of a RM 600 step */
   {
@@ -108,6 +121,9 @@ export async function run({ ok }) {
       && vOver.ok && vOver.rwd === "cross" && vOver.row && vOver.row.rwdStep === 600,
       "his Accept at the day's Median (RM 1,000 at 12.5) promises nothing, no word and no rwdStep; RM 5 over it, the cross and the RM 600 step: "
         + J({ m, at: vAt.ok ? [vAt.rwd, vAt.row.rwdStep, vAt.row.medRM, vAt.reward && vAt.reward.order] : vAt.error, over: vOver.ok ? [vOver.rwd, vOver.row.rwdStep] : vOver.error }));
+    /* Fable's review: and the preview's own reading of the order over the Median, which his card draws, reaches, unmarked */
+    ok(vOver.ok && vOver.reward && vOver.reward.order && vOver.reward.order.reaches === true && vOver.reward.order.under === undefined,
+      "the preview's reading of his order RM 5 over the Median reaches the step, unmarked: " + J(vOver.ok ? vOver.reward && vOver.reward.order : vOver.error));
   }
 
   /* 4 and 5: THE DESK, THE FROZEN BOOK AND THE LIVE BOOK */
@@ -116,6 +132,10 @@ export async function run({ ok }) {
   const rd = (x) => JSON.parse(String(w.eval("JSON.stringify(" + x + ")")));
   const REWARD = rd("REWARD"), day = REWARD && REWARD.stated && REWARD.stated.salt && REWARD.stated.salt.partner && REWARD.stated.salt.partner.since;
   ok(typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day), "the master's REWARD names the day a partner's row is first read against the Median: " + J(day));
+  /* Fable's review: the derived REWARD document the Worker reads (tools/book.mjs rewardSnapshot, written into the ledger extract) carries it */
+  const { rewardSnapshot } = await import("../tools/book.mjs");
+  const snapR = rewardSnapshot(w), snapDay = snapR && snapR.stated && snapR.stated.salt && snapR.stated.salt.partner && snapR.stated.salt.partner.since;
+  ok(!!day && snapDay === day, "the derived REWARD document carries the partner day as the master names it: " + J({ day, snapDay }));
   const after = day ? new Date(Date.parse(day + "T00:00:00Z") + 864e5).toISOString().slice(0, 10) : "2099-01-01";
   const deskP = (book0) => (book0.partners || [])[0];
   const P0 = deskP(JSON.parse(readFileSync(FROZEN_BOOK, "utf8")));
@@ -136,10 +156,11 @@ export async function run({ ok }) {
   const notes = (id) => ({ version: "v9999", rows: { [id]: { note: "note " + id } } });
   const dayBefore = day ? new Date(Date.parse(day + "T00:00:00Z") - 864e5).toISOString().slice(0, 10) : "2026-12-03";
   const checkBook = (name, raw) => {
-    const b = before(raw), out = { name, partners: (b.partners || []).length, same: 0, gated: 0, stale: 0, folded: 0 };
+    const b = before(raw), out = { name, partners: (b.partners || []).length, same: 0, counted: 0, gated: 0, stale: 0, folded: 0 };
     for (const p of b.partners || []) {
       const gw = E.rewardWalk(engineBook(b, REWARD), p), uw = E.rewardWalk(engineBook(b, ungatedScheme), p);
-      if (gw && uw && (gw.error ? gw.error === uw.error : gw.earned === uw.earned && J(gw.crossings) === J(uw.crossings))) out.same++;
+      if (gw && uw && !gw.error && gw.earned === uw.earned && gw.counted === uw.counted && J(gw.crossings) === J(uw.crossings)) out.same++;
+      out.counted += gw && !gw.error ? gw.counted : 0;
       out.gated += ((gw && gw.gated) || []).length + ((gw && gw.unstamped) || []).length;
       const res = ENG.applyBatch(JSON.parse(J(b)), { ok: true, count: 1, approved: [sell(dayBefore + "T01:00:00.000Z", { customer: p, date: dayBefore, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0 })] },
         notes(dayBefore + "T01:00:00.000Z"), ctxOf(REWARD));
@@ -148,9 +169,14 @@ export async function run({ ok }) {
     }
     return out;
   };
-  const fz = checkBook("frozen", JSON.parse(readFileSync(FROZEN_BOOK, "utf8"))), lv = checkBook("live", JSON.parse(readFileSync(LIVE_BOOK, "utf8")));
-  ok([fz, lv].every((x) => x.partners > 0 && x.same === x.partners && x.gated === 0 && x.stale === 0 && x.folded === x.partners),
-    "on the frozen and the live book, their rows before the day, each partner's earned and crossings are the ungated walk's, nothing is gated, and a fold pass raises no STALE: " + J([fz, lv]));
+  /* Fable's review: the frozen book ends on 15 Oct 2026, so its partner had nothing counted; its copy gains an invented row of his after his opening
+     and before the day, unstamped, paid in full and over a step, which counts under the rule and which a gate read before the day would leave out */
+  const frozen = JSON.parse(readFileSync(FROZEN_BOOK, "utf8")), fp = (frozen.partners || [])[0];
+  frozen.sales.push({ rid: "s99961", customer: fp, product: "salt", date: "2026-11-15", qty: 12.5, total: 2000, cost: 750, cash: 2000, deliveredQty: 12.5, deliveredOn: "2026-11-15", paidOn: "2026-11-15" });
+  const fz = checkBook("frozen", frozen), lv = checkBook("live", JSON.parse(readFileSync(LIVE_BOOK, "utf8")));
+  for (const x of [fz, lv])
+    ok(x.partners > 0 && x.counted > 0 && x.same === x.partners && x.gated === 0 && x.stale === 0 && x.folded === x.partners,
+      "on the " + x.name + " book, its rows before the day, each partner's earned, counted and crossings are the ungated walk's, nothing is gated, and a fold pass raises no STALE: " + J(x));
 
   /* a fold touching a partner's unstamped row after the day says it counts nothing */
   const fb = frozenBook();
@@ -161,4 +187,32 @@ export async function run({ ok }) {
   const line = said.ok ? said.moves.find((x) => typeof x === "string" && x.startsWith("partner: ")) : null;
   ok(!!line && /of CP9-ZED carries no Median stamp at its size, so it counts nothing toward CP9-ZED's reward/.test(line),
     "a fold that books a partner's row after the day with no Median stamp says it counts nothing: " + J(said.ok ? line : said.problems));
+
+  /* Fable's review: said from the row's mint, paid or not; a referee's first-week row under a partner introducer is read against the Median in the
+     R3 line, and said unstamped for him too; and a unit whose order the gate now leaves out names the Median, never a payment undone */
+  const fresh = () => {
+    const b = frozenBook();
+    b.roster.push("CP9-ZED", "CP9-ZED-R", "CR9-ZED"); b.associates.push("CP9-ZED"); b.partners = (b.partners || []).concat(["CP9-ZED"]);
+    b.REWARD_OPEN["CP9-ZED"] = { earned: 0, share: 0, upTo: "s" + Math.max(...b.sales.map((s) => E.rewardRid(s.rid))), on: "2026-10-20" };
+    b.INTRODUCTIONS = (b.INTRODUCTIONS || []).concat([{ by: "CP9-ZED", customer: "CR9-ZED", since: after, days: 7 }]);
+    return b;
+  };
+  const movesOf = (b, id, row) => { const r = ENG.applyBatch(b, { ok: true, count: 1, approved: [sell(id, row)] }, notes(id), ctxOf(REWARD)); return r.ok ? r.moves.filter((x) => typeof x === "string") : ["refused: " + J(r.problems || r.refused)]; };
+  const T5 = after + "T02:00:00.000Z", T6 = after + "T03:00:00.000Z", T7 = after + "T04:00:00.000Z", T8 = after + "T05:00:00.000Z";
+  const unpaid = movesOf(fresh(), T5, { customer: "CP9-ZED", date: after, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0 });
+  ok(unpaid.some((x) => /^partner: s\d+ of CP9-ZED carries no Median stamp at its size, so it counts nothing toward CP9-ZED's reward$/.test(x)),
+    "a partner's unstamped row after the day is said to count nothing from its mint, before it is paid: " + J(unpaid.filter((x) => /^(partner|R3)/.test(x))));
+  const r3At = movesOf(fresh(), T6, { customer: "CR9-ZED", date: after, qty: 12.5, total: 1000, cost: 625, cash: 0, deliveredQty: 0, medRM: 1000, medQty: 12.5 });
+  const r3Bare = movesOf(fresh(), T7, { customer: "CR9-ZED", date: after, qty: 12.5, total: 1000, cost: 625, cash: 0, deliveredQty: 0 });
+  ok(r3At.some((x) => /^R3: s\d+ of CR9-ZED is in their first week from \d{4}-\d{2}-\d{2}, but at or under the day's Median at its size it counts nothing toward CP9-ZED's step$/.test(x))
+    && !r3At.some((x) => /counts toward CP9-ZED's step once paid/.test(x))
+    && r3Bare.some((x) => /^R3: s\d+ of CR9-ZED is in their first week from \d{4}-\d{2}-\d{2}, but with no Median stamp at its size it counts nothing toward CP9-ZED's step$/.test(x))
+    && r3Bare.some((x) => /^partner: s\d+ of CR9-ZED carries no Median stamp at its size, so it counts nothing toward CP9-ZED's reward$/.test(x)),
+    "his referee's first-week row at the Median is said to count nothing toward him, and one with no stamp says so and is said unstamped for him: " + J([r3At, r3Bare].map((m) => m.filter((x) => /^(partner|R3)/.test(x)))));
+  const gb = fresh(), top = Math.max(...gb.sales.map((s) => E.rewardRid(s.rid)));
+  gb.sales.push({ rid: "s" + (top + 1), customer: "CP9-ZED", product: "salt", date: after, qty: 12.5, total: 1000, cost: 625, cash: 1000, deliveredQty: 12.5, deliveredOn: after, paidOn: after, medRM: 1000, medQty: 12.5 },
+    { rid: "s" + (top + 2), customer: "CP9-ZED", product: "salt", qty: 1, total: 50, cost: 50, cash: 0, settledRM: 50, rebate: true, rebateKg: 1, goodwill: true, deliveredQty: 0, date: after, rewardOf: "s" + (top + 1), auto: true });
+  const stale = movesOf(gb, T8, { customer: "CP9-ZED", date: after, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 });
+  ok(stale.some((x) => x === "STALE reward on s" + (top + 2) + ": the walk no longer earns it (its order sits at or under the day's Median, which counts nothing for a partner); remove the row in ledger/book.json, never cancel it"),
+    "a unit whose order sits at the day's Median is flagged STALE naming the Median, never a payment undone: " + J(stale.filter((x) => /^STALE/.test(x))));
 }

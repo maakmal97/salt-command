@@ -44,7 +44,37 @@
  {
   "name": "the fold stamps a row that had none",
   "file": "engine/apply.mjs",
-  "find": "(f.qty != null || f.product != null || f.party != null) && it.target.medRM != null && c.pricing) {",
-  "replace": "(f.qty != null || f.product != null || f.party != null) && c.pricing) {"
+  "find": "|| mod) && it.target.medRM != null && c.pricing) {",
+  "replace": "|| mod) && c.pricing) {"
+ },
+ {
+  "name": "a salt purchase carries the Median",
+  "file": "src/drafter.js",
+  "find": "  const med = row.supplier ? null : PRICING_ENGINE.medianAt(",
+  "replace": "  const med = PRICING_ENGINE.medianAt("
+ },
+ {
+  "name": "the stamp leaves the day's price test out",
+  "file": "engine/pricing.mjs",
+  "find": "try{const v=quoteAt(qty,costStack(I.cost),I.policy,0);return v!=null&&isFinite(v)&&v>0?v:null;}",
+  "replace": "try{const v=quoteAt(qty,costStack(I.cost),Object.assign({},I.policy,{test:null}),0);return v!=null&&isFinite(v)&&v>0?v:null;}"
+ },
+ {
+  "name": "a Modification keeps the old size's stamp",
+  "file": "engine/apply.mjs",
+  "find": "(f && (f.qty != null || f.product != null || f.party != null) || mod) && it.target.medRM != null && c.pricing) {",
+  "replace": "(f && (f.qty != null || f.product != null || f.party != null)) && it.target.medRM != null && c.pricing) {"
+ },
+ {
+  "name": "an undone size Correction re-stamps today's Median",
+  "file": "engine/apply.mjs",
+  "find": "        else if (back && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) { it.target.medRM = +back.medRM; it.target.medQty = +back.medQty; }\n",
+  "replace": ""
+ },
+ {
+  "name": "a Correction keeps no stamp it replaced",
+  "file": "engine/apply.mjs",
+  "find": "        if (last && last.kind === \"Correction\" && (it.target.medRM !== had.medRM || it.target.medQty !== had.medQty)) last.medWas = had;\n",
+  "replace": ""
  }
 ]

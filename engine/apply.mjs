@@ -1023,7 +1023,13 @@ function rewardFold(book, it, c, unitMoves) {
   const link = assoc ? E.r3Link(eb.state, code) : null;
   const near = link && typeof touched.date === "string" && touched.date < new Date(Date.parse(E.r3Until(link) + "T00:00:00Z") + 30 * 864e5).toISOString().slice(0, 10);
   if (link && near && !E.r3In(link, touched.date)) c.moves.push(`R3: ${touched.rid || "this order"} of ${code} is dated ${touched.date || "nowhere"}, outside their first week from ${link.since}, so it counts nothing for ${link.by}`);
-  else if (link && others.includes(link.by)) c.moves.push(`R3: ${touched.rid || "this order"} of ${code} is in their first week from ${link.since}, so it counts toward ${link.by}'s step once paid in full`);
+  else if (link && others.includes(link.by)) {
+    /* 04 Dec 2026 (Fable's review): under a partner introducer, from the scheme's partner day, a first-week row counts only over the day's Median
+       stamped on it at its size (the engine's overMedian), and the line says so */
+    const nil = !E.overMedian(E.partnerGate(eb, link.by), touched);
+    c.moves.push(nil ? `R3: ${touched.rid || "this order"} of ${code} is in their first week from ${link.since}, but ${stampedAt(touched) ? "at or under the day's Median at its size" : "with no Median stamp at its size"} it counts nothing toward ${link.by}'s step`
+      : `R3: ${touched.rid || "this order"} of ${code} is in their first week from ${link.since}, so it counts toward ${link.by}'s step once paid in full`);
+  }
   if (!assoc || !E.rewardIsAssociate(eb.state, eb.sales, code)) { loyalFold(book, eb, code, day, touched, c, unitMoves); for (const by of others) assocFold(book, eb, by, day, touched, c, unitMoves); return; }
   assocFold(book, eb, code, day, touched, c, unitMoves);
   for (const by of others) assocFold(book, eb, by, day, touched, c, unitMoves);
@@ -1046,12 +1052,26 @@ function assocFold(book, eb, code, day, touched, c, unitMoves) {
     book.sales.push(row);
     c.moves.push(`reward unit: ${row.rid}, 1 unit to ${code} at RM ${cost}, for ${cr.rid}`);
   }
-  /* 04 Dec 2026 (his decision): a partner's row on or after the day with no Median stamp at its size counts nothing, and the fold says so */
-  if (touched && touched.rid && (walk.unstamped || []).includes(touched.rid))
+  /* 04 Dec 2026 (his decision): a partner's row on or after the day with no Median stamp at its size counts nothing, and the fold says so from
+     its mint, paid or not (Fable's review): his own, his -R resale, or a referee's in its first week for him */
+  const gate = E.partnerGate(eb, code);
+  if (gate && touched && touched.rid && unstampedFor(eb, gate, code, touched))
     c.moves.push(`partner: ${touched.rid} of ${E.ownerCode(touched.customer)} carries no Median stamp at its size, so it counts nothing toward ${code}'s reward`);
-  rewardFollow(book, code, walk.crossings, mine, touched, day, c, unitMoves, "reward");
+  /* and a unit whose order the gate now leaves out says why (Fable's review), never that its payment was undone */
+  rewardFollow(book, code, walk.crossings, mine, touched, day, c, unitMoves, "reward", (rid) => (walk.gated || []).includes(rid)
+    ? "its order sits at or under the day's Median, which counts nothing for a partner" : (walk.unstamped || []).includes(rid)
+    ? "its order carries no Median stamp at its size, which counts nothing for a partner" : "its payment was undone");
   /* a loyalty unit raised while they were a customer still goes with its order (Fable's review): the delivery alone, no walk to flag it by */
   rewardFollow(book, code, null, (s) => !!(s && s.rewardOf && s.loyal && E.ownerCode(s.customer) === code), touched, day, c, unitMoves, "loyalty");
+}
+/* 04 Dec 2026: a row carries the day's Median at its own size (medRM, medQty; the drafter's stamp) */
+const stampedAt = (s) => !!s && +s.medRM > 0 && Math.abs(+s.medQty - +s.qty) <= 0.0004;
+/* Fable's review: a row read for a partner's walk (his own, his -R resale, a referee's in its first week for him), priced, dated on or after the
+   scheme's partner day, with no Median stamp at its size: what the walk lists as `unstamped` once paid, said here from the row's mint */
+function unstampedFor(eb, gate, code, s) {
+  if (!s || prodOf(s) !== "salt" || s.rewardOf || s.loyal || s.goodwill || s.cancelled) return false;
+  if (typeof s.date !== "string" || !s.date || s.date < gate.since || stampedAt(s)) return false;
+  return E.ownerCode(s.customer) === code || E.r3Of(eb, s) === code;
 }
 function loyalFold(book, eb, code, day, touched, c, unitMoves) {
   if (((book.PEOPLE || {}).departed || []).some((p) => p && p.id === code)) return;
@@ -1152,15 +1172,21 @@ function bookItem(book, it, c) {
         else { delete it.target.listRM; delete it.target.listQty; }
       }
       /* 04 Dec 2026 (his decision): and the day's Median it was stamped with (medRM, medQty): a restated size takes the Median for the new size off
-         the same snapshot; at the same size, on a restated party, or on a restated total alone, it stands; a row no longer salt loses it. A row
-         with no stamp stays without */
-      if (it.dir !== "BUY" && f && (f.qty != null || f.product != null || f.party != null) && it.target.medRM != null && c.pricing) {
+         the same snapshot, by a Correction or a Modification (Fable's review: newQty is a restated size too); at the same size, on a restated party,
+         or on a restated total alone, it stands; a row no longer salt loses it. A row with no stamp stays without. The step that moved it keeps what
+         it replaced (medWas, beside `was` as the one-off mark's oneOffWas is), so an undo of that step puts the stamp it had back (Fable's review) */
+      const mod = !!it.pay && it.pay.kind === "Modification";
+      if (it.dir !== "BUY" && (f && (f.qty != null || f.product != null || f.party != null) || mod) && it.target.medRM != null && c.pricing) {
+        const had = { medRM: it.target.medRM, medQty: it.target.medQty }, last = it.target.amend && it.target.amend[it.target.amend.length - 1];
+        const back = f && Number.isInteger(it.pay.undo) && it.target.amend ? (it.target.amend[it.pay.undo] || {}).medWas : null;
         if (prodOf(it.target) !== "salt") { delete it.target.medRM; delete it.target.medQty; }
+        else if (back && +back.medRM > 0 && Math.abs(+back.medQty - +it.target.qty) <= 0.0004) { it.target.medRM = +back.medRM; it.target.medQty = +back.medQty; }
         else if (!(Math.abs(+it.target.medQty - +it.target.qty) <= 0.0004)) {
           const med = PRICING_ENGINE.medianAt(c.pricing, "salt", +it.target.qty);
           if (med != null && isFinite(med) && med > 0) { it.target.medRM = +(+med).toFixed(2); it.target.medQty = +it.target.qty; }
           else { delete it.target.medRM; delete it.target.medQty; }
         }
+        if (last && last.kind === "Correction" && (it.target.medRM !== had.medRM || it.target.medQty !== had.medQty)) last.medWas = had;
       }
     } else if (it.append === "sales" || it.append === "purchases") {
       const row = { ...src.row };

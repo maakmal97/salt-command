@@ -51,19 +51,22 @@ function r3Weeks(book, owner, walk) {
       return { code: E.ownerCode(e.customer), since: e.since, last, orders: (walk && walk.r3 && walk.r3.by && walk.r3.by[E.ownerCode(e.customer)]) || 0 }; })
     .filter((w, i, all) => w.orders > 0 || w.since === all.reduce((m, x) => (x.since > m ? x.since : m), ""));
 }
-/* a referee's order: whose first week it counts in, for his card (codes, behind Access) */
-export function r3For(book, code, rid, day) {
+/* a referee's order: whose first week it counts in, for his card (codes, behind Access). 04 Dec 2026 (Fable's review): under a partner introducer,
+   from the scheme's partner day, it counts only over the day's Median at its size (the engine's overMedian): a row on its own stamp, an order not
+   yet rowed on its size, goods and the Median handed in (`order`) */
+export function r3For(book, code, rid, day, order) {
   const E = POSITION_ENGINE, state = book.state || {}, link = E.r3Link(state, code);
   if (!link) return null;
   const row = rid ? (book.sales || []).find((s) => s && s.rid === rid) : null;
   const end = E.r3Until(link), last = new Date(Date.parse(end + "T00:00:00Z") - 864e5).toISOString().slice(0, 10);
-  const probe = row || (typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) ? { customer: code, date: day } : null);   /* an order not yet rowed: its Pending day */
-  return { by: link.by, since: link.since, last, counts: probe ? E.r3Of(book, probe) === link.by : null };
+  const probe = row || (typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) ? Object.assign({ customer: code, date: day }, order || {}) : null);   /* an order not yet rowed: its Pending day */
+  return { by: link.by, since: link.since, last, counts: probe ? E.r3Of(book, probe) === link.by && E.overMedian(E.partnerGate(book, link.by), probe) : null };
 }
 export function rewardReading(book, code, opts = {}) {
   const E = POSITION_ENGINE, owner = E.ownerCode(code);
   const acc = E.rewardAccount(book, owner);
-  if (!acc.associate) return { associate: false, r3For: r3For(book, owner, opts.rid || null, opts.day || null) };
+  if (!acc.associate) return { associate: false, r3For: r3For(book, owner, opts.rid || null, opts.day || null,
+    +opts.qty > 0 && Number.isFinite(+opts.goods) ? { qty: +opts.qty, total: +opts.goods, medRM: opts.med, medQty: +opts.qty } : null) };
   /* 30 Nov 2026 (his answers; Fable's review): a stood-down associate earns nothing more (the engine's standDown), so no order of theirs is
      read toward a unit or promised one at Accept (rewardCrossOf), and Salt Admin draws no meter for them */
   const off = E.standDown(book.sales, owner);
