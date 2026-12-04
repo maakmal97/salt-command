@@ -104,6 +104,16 @@ export function supplyLights(raw, expected, today) {
   return out;
 }
 
+/* 05 Dec 2026, HIS DECISION: A PARTNER'S ORDER FOR A FRIEND BOOKS AT THE MIDDLE PRICE, the day's Median on salt (a drift book) and the board's stated
+   price on oil, candy, rice and gas, which is quoteAt at nought on every book. The Counter prices nothing itself, so a partner's sealed list carries
+   it beside his own: `friend`, the same sizes as the entry and the engine's quoteGrid at nought. Only a partner's list has one; any other list, and
+   its stamp, are what they were. */
+function friendBlock(C, P, qs) {
+  const sizes = qs.map((q) => ({ q, price: +PRICING_ENGINE.quoteAt(q, C, P, 0).toFixed(2) })).filter((r) => isFinite(r.price) && r.price > 0);
+  const grid = PRICING_ENGINE.quoteGrid(C, P, 0);
+  return sizes.length ? Object.assign({ sizes }, grid ? { grid } : {}) : null;
+}
+
 export function priceList(code, book, pricing, now, supply) {
   const week = weekOf(now);
   const sizes = (pricing && pricing.sizes) || [];
@@ -139,9 +149,11 @@ export function priceList(code, book, pricing, now, supply) {
          the book's min to its max, so the page quotes any quantity off the list and works nothing out. A snapshot carrying no
          drift for them (one taken before this) sends the board alone. No cost and no drift parameter travels, only prices. */
       const dr = snap.lift && Object.prototype.hasOwnProperty.call(snap.lift, code) ? snap.lift[code] : null;
+      const frD = partner ? friendBlock(C, P, rowsD.map((r) => r.q)) : null;
       const gridD = typeof dr === "number" || dr === "partner" ? PRICING_ENGINE.quoteGrid(C, P, dr) : null;
       out.products.push(Object.assign({ product: p, name, unit: (book.PRODUCTS && book.PRODUCTS[p] && book.PRODUCTS[p].unit) || "unit",
         basis: "card", sizes: rowsD }, gridD ? { grid: gridD } : {},
+        frD ? { friend: frD } : {},
         (supply && supply[p]) ? { supply: { light: supply[p].light, by: supply[p].by || null } } : {}));
       continue;
     }
@@ -167,6 +179,7 @@ export function priceList(code, book, pricing, now, supply) {
     if (!rows.length) { out.soon.push({ product: p, name }); continue; }
     /* 05 Oct 2026: a stated board's grid, the same for everybody, the engine's quoteGrid; a level-priced book has none */
     const gridF = PRICING_ENGINE.quoteGrid(C, P, partner ? "partner" : heldF);
+    const frF = partner ? friendBlock(C, P, rows.map((r) => r.q)) : null;
     out.products.push(Object.assign({
       product: p,
       name,
@@ -174,7 +187,7 @@ export function priceList(code, book, pricing, now, supply) {
       /* a stated board is the same for everybody, so it is neither their rate nor a level (27 Sep 2026: "yours" went with the cap) */
       basis: heldF ? "card" : "board",
       sizes: rows
-    }, gridF ? { grid: gridF } : {}, (supply && supply[p]) ? { supply: { light: supply[p].light, by: supply[p].by || null } } : {}));
+    }, gridF ? { grid: gridF } : {}, frF ? { friend: frF } : {}, (supply && supply[p]) ? { supply: { light: supply[p].light, by: supply[p].by || null } } : {}));
   }
   return out;
 }
@@ -187,9 +200,12 @@ export function priceList(code, book, pricing, now, supply) {
 /* V3's cap left the stamp with the cap (V5b2, 29 Sep 2026), so a list that carried one re-quotes once. */
 /* 05 Oct 2026 (any quantity at an automatic price): THE STAMP COVERS THE GRID, every point's price and its min, step and max,
    so an order at any quantity is checked at Place exactly as one at a board size is, and a moved grid re-quotes (409). */
+/* 05 Dec 2026: a partner's `friend` block (the middle price, see friendBlock) is stamped too, as a fourth element of its product's figures, only where the
+   product has one, so every other list's digest is the one it always was. */
 export function priceDigest(list, secret, username) {
-  const figures = ((list && list.products) || []).map((p) => [p.product, (p.sizes || []).map((r) => [r.q, r.price]),
-    p.grid ? [p.grid.min, p.grid.step, p.grid.max, p.grid.p].concat(p.grid.multiples || p.grid.only ? [p.grid.multiples || null, p.grid.only || null] : []) : null]);
+  const gridFigs = (g) => (g ? [g.min, g.step, g.max, g.p].concat(g.multiples || g.only ? [g.multiples || null, g.only || null] : []) : null);
+  const figures = ((list && list.products) || []).map((p) => [p.product, (p.sizes || []).map((r) => [r.q, r.price]), gridFigs(p.grid)]
+    .concat(p.friend ? [[(p.friend.sizes || []).map((r) => [r.q, r.price]), gridFigs(p.friend.grid)]] : []));
   return createHmac("sha256", String(secret)).update("prices\n" + username + "\n" + JSON.stringify(figures)).digest("hex");
 }
 /* THE STEPS IN THE CLEAR, beside the stamp: each product's {min, step, max}, no price, so the Counter's Worker refuses a

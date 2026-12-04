@@ -1,0 +1,44 @@
+[
+ {
+  "name": "the friend block is quoted at the partner price, not at nought",
+  "file": "tools/pricelist.mjs",
+  "find": "price: +PRICING_ENGINE.quoteAt(q, C, P, 0).toFixed(2) }))",
+  "replace": "price: +PRICING_ENGINE.quoteAt(q, C, P, \"partner\").toFixed(2) }))"
+ },
+ {
+  "name": "the friend grid is the partner grid, not the grid at nought",
+  "file": "tools/pricelist.mjs",
+  "find": "const grid = PRICING_ENGINE.quoteGrid(C, P, 0);",
+  "replace": "const grid = PRICING_ENGINE.quoteGrid(C, P, \"partner\");"
+ },
+ {
+  "name": "the digest leaves the friend block out",
+  "file": "tools/pricelist.mjs",
+  "find": "    .concat(p.friend ? [[(p.friend.sizes || []).map((r) => [r.q, r.price]), gridFigs(p.friend.grid)]] : []));",
+  "replace": "    .concat([]));"
+ },
+ {
+  "name": "the digest always appends a fourth element",
+  "file": "tools/pricelist.mjs",
+  "find": "gridFigs(p.friend.grid)]] : []));",
+  "replace": "gridFigs(p.friend.grid)]] : [null]));"
+ },
+ {
+  "name": "a non-partner's drift book is given a friend block",
+  "file": "tools/pricelist.mjs",
+  "find": "const frD = partner ? friendBlock(",
+  "replace": "const frD = true ? friendBlock("
+ },
+ {
+  "name": "a non-partner's stated board is given a friend block",
+  "file": "tools/pricelist.mjs",
+  "find": "const frF = partner ? friendBlock(",
+  "replace": "const frF = true ? friendBlock("
+ },
+ {
+  "name": "the steps in the clear name the friend block",
+  "file": "tools/pricelist.mjs",
+  "find": "{ min: p.grid.min, step: p.grid.step, max: p.grid.max }",
+  "replace": "{ min: p.grid.min, step: p.grid.step, max: p.grid.max, friend: p.friend ? 1 : undefined }"
+ }
+]
