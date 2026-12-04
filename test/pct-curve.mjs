@@ -5,7 +5,8 @@
    2. The walk on that curve: at half a unit (nothing smaller walked) -30% is the Floor times 2 down to the RM 5; no price under the Floor or over
       the Ceiling; 0% is the Set Price board to the ringgit; quoteGrid and quoteAt walk one path.
    3. Oil, candy and rice take a % (`pct`): his board at 0%, -30% 80% of it at the smallest rung and 90% at the largest, +30% 120% and 109%, down to
-      the book's step, held between the Floor and the Ceiling, the rate never rising with size; quoteGrid equals quoteAt; a partner the Floor.
+      the book's step, held between the Floor and the Ceiling, the rate never rising with size; quoteGrid equals quoteAt; a partner his own
+      schedule, never under COGS, whatever the % (04 Dec 2026).
    4. The gates follow: pctBook names all four books; the catalog offers every book; Add ID and the tier-set road take a % on oil; the price list
       quotes a held % on a board as a card and nought as the board.
    5. The live preview: makerDriftPreview reads now at their held % and at the typed one, both the engine's quoteAt on the snapshot, with the
@@ -84,7 +85,9 @@ export async function run({ ok }) {
       b + ": quoteGrid and quoteAt walk one path at every %");
     check(PCTS.every((k) => gs.every((q, i) => { const p = Qb(q, k); return p >= Fb(q) - 0.009 && p <= 3 * Fb(q) + 0.009 && (!i || p / q <= Qb(gs[i - 1], k) / gs[i - 1] + 1e-9); })),
       b + ": never under the Floor or over the Ceiling, and the rate never rises with size, at every %");
-    check(gs.every((q) => Qb(q, "partner") === Fb(q)), b + ": a partner pays the Floor whatever the %");
+    /* 04 Dec 2026: a partner pays his own schedule (one rate a unit on a board), or COGS where that is higher, each up to the book's step */
+    const own = (q) => Math.max(Math.ceil(R.partner.rates[0][1] * q / to - 1e-9) * to, Math.ceil(E.costTotal(q, Kb, Pb) / to - 1e-9) * to);
+    check(gs.every((q) => Qb(q, "partner") === own(q)) && R.partner.rates.length === 1, b + ": a partner pays his own schedule, never under COGS, whatever the %");
   }
   { const { P: Ph, K: Kh } = boardP("oil", 11), Fh = E.floorTotal(10, Kh, Ph);
     check(E.quoteAt(10, Kh, Ph, 0) === 130 && E.quoteAt(10, Kh, Ph, -0.3) === Math.ceil(Fh / 10 - 1e-9) * 10 && Fh > 104,

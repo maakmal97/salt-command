@@ -267,7 +267,7 @@ const LADDER_BY={
 };
 
 const TIER_RULE={
-  /* 18 Oct 2026, HIS DECISION: SALT'S SET PRICE IS THE MINIMUM ANY NON-PARTNER PAYS, a multiple of the Floor on his four points
+  /* 18 Oct 2026, HIS DECISION: SALT'S SET PRICE IS THE MINIMUM ANY NON-PARTNER PAYS (a partner pays his own schedule, `partner`, since 04 Dec 2026), a multiple of the Floor on his four points
      (`points`, [size, multiple]; 2.5 at half a unit, 2 at one, 1.67 at 6.25, 1.33 at 12.5 until 10 Nov 2026, 1.2 times those since), sliding in the log of size between
      them and flat beyond the ends. A customer's figure is a % on it (-0.3 to +0.3 since his decision of 21 Oct 2026, held in TIER_OF), applied inside the walk
      (the engine's driftWalk); nothing automatic prices. `drift` stays as the marker that makes salt a per-customer book, and
@@ -295,12 +295,19 @@ const TIER_RULE={
      add, held between `min` and `max`, and the move goes `step` a day at most towards it. `stand`: margin a day falling `weeks` weeks
      running while the move is up holds the move at nought or under for `hold` days, and says so. His switch and his re-anchored points are
      the book's MARKET document, set only by entries he approves. */
+  /* 04 DEC 2026, HIS DECISION: A PARTNER PAYS HIS OWN SCHEDULE, NEVER UNDER COGS, ON EVERY BOOK. Each book's `partner` is {rates:[[size, RM a unit],
+     ...]}, a STRAIGHT LINE IN SIZE between its points and flat beyond both ends (one point is flat everywhere). A partner's order total at a size
+     is the higher of that rate times the size and COGS there (purchase and freight, never the Floor's unpaid share), each rounded UP to the book's
+     own grid (the engine's partnerTotal). A rule with no `partner` keeps the Floor, as every book did from 18 Oct 2026, and the suite fails a book
+     without one, so a new book states its figure. A change is a version: this file, then node tools/engine.mjs --sync. */
   salt:{drift:true, ceilingX:3,
         /* 28 NOV 2026, HIS DECISION: THREE REFERENCE CURVES, RM a unit at per, scaled with the typed supplier's price like the Ceiling (the engine's
-           bandCurves): -100% the low curve (RM 50 at half a unit to RM 750 at 12.5, under the Floor where it falls there; a partner still pays the
-           Floor), 0% the Median (RM 70 to RM 1,000) and +100% the Ceiling (RM 90 to RM 1,250), each a unit falling in the log of size. points left
-           with them: his re-anchored points (the MARKET document) are struck into the median curve at their sizes. */
+           bandCurves): -100% the low curve (RM 50 at half a unit to RM 750 at 12.5, under the Floor where it falls there), 0% the Median (RM 70 to
+           RM 1,000) and +100% the Ceiling (RM 90 to RM 1,250), each a unit falling in the log of size. points left with them: his re-anchored points
+           (the MARKET document) are struck into the median curve at their sizes. A partner pays his own schedule below, never these curves. */
         band:{ceiling:{supplier:{units:12.5, total:700}, per:56, rates:[[0.5,180],[12.5,100]]}, median:{rates:[[0.5,140],[12.5,80]]}, low:{rates:[[0.5,100],[12.5,60]]}},
+        /* 04 Dec 2026, his decision: RM 80 a unit at 1 unit to RM 60 at 12.5, a straight line in size, flat beyond both ends (half a unit RM 40) */
+        partner:{rates:[[1,80],[12.5,60]]},
         /* 11 Nov 2026, his word: "Always start a stranger at +30%": a new ID that names no figure starts here (the fold), and the guest board shows it */
         start:0.3,
         /* 13 Nov 2026 (Fable): only an Add ID stamped at or after the moment the start shipped takes it; one approved before, still open in the Book's view, keeps 0% */
@@ -335,19 +342,19 @@ const TIER_RULE={
   /* 22 OCT 2026, HIS DECISION: THEIR % ON EVERY BOOK. A stated board carries `pct`, and `shares` are what -30% (low) and +30% (high)
      make of his typed board at the smallest rung and the largest, sliding in the log of size (the engine's shareAt); salt's proportions
      to start, his answer that day, so 0% is still his board for everybody. */
-  oil:{pct:true, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"10":130,"20":240,"30":330,"40":400,"50":450}, rungs:[10,20,30,40,50], ceilingX:3, grid:{min:10, step:10, max:50}},
+  oil:{pct:true, partner:{rates:[[10,8]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"10":130,"20":240,"30":330,"40":400,"50":450}, rungs:[10,20,30,40,50], ceilingX:3, grid:{min:10, step:10, max:50}},
   /* 23 SEP 2026, HIS INSTRUCTION: candy and rice are single tier too, stated a unit. Candy RM60 a unit under 10,
      RM55 from 10 to 29 (his answer that day), RM50 from 30. Rice RM8 a unit, RM7 from 5, RM6 from 10. A size
      between rungs is its rung's rate times the size, which is what a rate a unit means; both books round to the
      ringgit (LADDER_BY) so a rate of RM8 is not rounded to a ten. */
-  candy:{pct:true, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":60,"10":550,"30":1500}, rungs:[1,10,30], ceilingX:3, grid:{min:1, step:1, max:50}},
+  candy:{pct:true, partner:{rates:[[1,45]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":60,"10":550,"30":1500}, rungs:[1,10,30], ceilingX:3, grid:{min:1, step:1, max:50}},
   /* 05 OCT 2026, HIS DECISION: each stated board is held between its floor, COGS times the size, and a ceiling of
      `ceilingX` times that floor, capped down to the book's grid. Three times the floor on every book (18 Oct 2026, his decision;
      oil and candy were twice, rice two and a half). A typed price inside the band does not move. */
-  rice:{pct:true, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":8,"5":35,"10":60}, rungs:[1,5,10], ceilingX:3, grid:{min:1, step:1, max:100}},
+  rice:{pct:true, partner:{rates:[[1,5]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":8,"5":35,"10":60}, rungs:[1,5,10], ceilingX:3, grid:{min:1, step:1, max:100}},
   /* 27 OCT 2026, HIS WORD: gas RM75 a unit on a cost of RM50 (1.5 times), bought in ones, the board at 1 and any more by Negotiate. PrEP, opened
      the same day, was removed entirely as a product on his word of 10 Nov 2026. */
-  gas:{pct:true, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":75}, rungs:[1], ceilingX:3, grid:{min:1, step:1, max:20}}
+  gas:{pct:true, partner:{rates:[[1,70]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":75}, rungs:[1], ceilingX:3, grid:{min:1, step:1, max:20}}
 };
 
 const SHRINK_ATTRIB=1;

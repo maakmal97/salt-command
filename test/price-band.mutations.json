@@ -286,5 +286,11 @@
   "file": "engine/position.mjs",
   "find": "if(!Array.isArray(v)&&map.has(k)){v[map.get(k)]=v[k];delete v[k];n++;}",
   "replace": "if(false){v[map.get(k)]=v[k];delete v[k];n++;}"
+ },
+ {
+  "name": "3: a partner is the band's -100% again, not his schedule",
+  "file": "engine/pricing.mjs",
+  "find": "if(d==='partner')return partnerTotal(q,C,P);",
+  "replace": "if(d==='partner')return +F.toFixed(2);"
  }
 ]

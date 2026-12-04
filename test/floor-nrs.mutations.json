@@ -106,5 +106,17 @@
    "file": "engine/pricing.mjs",
    "find": "band?bandTop(s.p,lw,hi,k):R.ends?",
    "replace": "band?bandTop(s.p,up(fb),hi,k):R.ends?"
+ },
+ {
+  "name": "2: a partner pays the Floor again, so the share moves his price",
+  "file": "engine/pricing.mjs",
+  "find": "if(d==='partner')return partnerTotal(q,C,P);",
+  "replace": "if(d==='partner')return +F.toFixed(2);"
+ },
+ {
+  "name": "2: his guard reads the Floor, so the share lifts a partner over his schedule",
+  "file": "engine/pricing.mjs",
+  "find": "return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);",
+  "replace": "return +Math.max(up(r*q),up(floorTotal(q,C,P))).toFixed(2);"
  }
 ]

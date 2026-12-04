@@ -6,7 +6,7 @@
    2. Over the grid, for every % in use and several costs: the margin in ringgit never falls, no price is under the Floor or over the Ceiling, a
       % of nought or more is never under the Set Price and a negative one never over it, the quoted rate never rises by a grid step or more, a % lifts the points it should.
    3. THE MARGIN LIFT IS PATH DEPENDENT, so quoteGrid and quoteAt must walk one path: quoteGrid(...).p[i] is quoteAt(min + i*step) for every %
-      and every grid point, on a made-up cost and on the desk's own, and a partner is floorTotal at every one.
+      and every grid point, on a made-up cost and on the desk's own, and a partner is his own schedule, never under COGS, at every one (04 Dec 2026).
    4. A % is -0.3 to +0.3 (driftOk, LIFT_MIN and LIFT_MAX; his decision of 21 Oct 2026, it was 0 to 2), and nothing automatic prices: customers
       with a long late, a write-off or a perfect record are quoted the Set Price, an old held drift (-0.7) is read as none, and the snapshot
       carries the map as \`lift\`, never \`drift\`, with the suggestion beside it. A negative % quotes under the Set Price, never under the
@@ -106,7 +106,11 @@ export async function run({ ok }) {
   const rise = (() => { const w = E.driftWalk(qs, Cof(58), P, 0); let mx = 0; w.forEach((r, i) => { if (i) mx = Math.max(mx, (r.p / r.q - w[i - 1].p / w[i - 1].q) * r.q); }); return mx; })();
   ok(rise > 0 && rise < to, "and the rate does rise between some quarters, by under one step of the grid over the size (the law is on the exact rate): " + rise.toFixed(3));
 
-  /* 3. quoteGrid IS quoteAt AT EVERY POINT, for every %, and a partner is the Floor */
+  /* 3. quoteGrid IS quoteAt AT EVERY POINT, for every %, and a partner is his own schedule (04 Dec 2026): RM 80 a unit at 1 unit to RM 60 at 12.5,
+     a straight line in size and flat beyond, or COGS where that is higher, each up to the RM 5 */
+  const partnerWant = (q, C, PX) => { const r = PX.tierRule.partner.rates, a = r[0], b = r[r.length - 1];
+    const rate = q <= a[0] ? a[1] : q >= b[0] ? b[1] : a[1] + (b[1] - a[1]) * (q - a[0]) / (b[0] - a[0]);
+    return Math.max(Math.ceil(rate * q / to - 1e-9) * to, Math.ceil(E.costTotal(q, C, PX) / to - 1e-9) * to); };
   const { w } = await openMaster(undefined, { before: pinClock });
   const snap0 = pricingSnapshot(w), S0 = snap0.byProduct.salt, K = E.costStack(S0.inputs.cost), PP = S0.inputs.policy;
   let disagree = 0, partnerOff = 0, pts = 0;
@@ -116,10 +120,10 @@ export async function run({ ok }) {
       g.p.forEach((x, i) => { pts++; if (x !== E.quoteAt(g.min + i * g.step, C, PX, pct)) disagree++; });
     }
     const gp = E.quoteGrid(C, PX, "partner");
-    gp.p.forEach((x, i) => { const q = gp.min + i * gp.step; if (x !== E.floorTotal(q, C, PX) || E.quoteAt(q, C, PX, "partner") !== x) partnerOff++; });
+    gp.p.forEach((x, i) => { const q = gp.min + i * gp.step; if (x !== partnerWant(q, C, PX) || E.quoteAt(q, C, PX, "partner") !== x) partnerOff++; });
   }
   ok(pts === 9 * (3 * 399 + E.gridSizes(E.gridOf(PP.tierRule)).length) && disagree === 0 && partnerOff === 0,
-    "quoteGrid(...).p[i] is quoteAt at that size for every % in {-100, -50, -30, -10, 0, 10, 30, 50, 100} and all 399 grid points (the desk's own 49 to 12.5 units since 28 Nov 2026), on made-up costs and the desk's own, and a partner is floorTotal at every one: " + JSON.stringify({ pts, disagree, partnerOff }));
+    "quoteGrid(...).p[i] is quoteAt at that size for every % in {-100, -50, -30, -10, 0, 10, 30, 50, 100} and all 399 grid points (the desk's own 49 to 12.5 units since 28 Nov 2026), on made-up costs and the desk's own, and a partner is his own schedule or COGS, the higher, at every one: " + JSON.stringify({ pts, disagree, partnerOff }));
 
   /* 4. A % IS -0.3 TO +0.3, AND NOTHING AUTOMATIC PRICES */
   const OIL = RULES_MOD.TIER_RULE.oil;

@@ -346,7 +346,8 @@ function costTotal(q,C,P,eff,opts){
 /* 18 OCT 2026, HIS DECISION: THE FLOOR IS THE ORDER TOTAL ROUNDED UP TO THE NEXT RM 5 (P.floorTo, RULES.floorTo, 5; the one
    fallback below is for a hand-built policy that carries none). costTotal above is COGS times the size to the sen and nothing
    else: it is what a COST reader measures (margin on cost, a break-even rate, a probe that must stay straight-line in the
-   buying rate). floorTotal is what a PRICE reader refuses, lifts, quotes a partner or boards against. A total a hair over a
+   buying rate). floorTotal is what a PRICE reader refuses, lifts or boards against, and what a partner pays only on a book whose rule
+   names no schedule (partnerTotal, 04 Dec 2026). A total a hair over a
    multiple of five by floating point (35.0000001) stays there, so the up-round never lifts an exact RM 35 to RM 40. */
 const FLOOR_TO_FALLBACK=5;
 function floorTotal(q,C,P,eff,opts){
@@ -357,8 +358,8 @@ function floorTotal(q,C,P,eff,opts){
 }
 /* 10 NOV 2026, HIS ANSWER "FLOOR FIRST, SET AND CEILING TO BE DETERMINED": the COGS Floor, COGS times the size up to the next RM 5,
    as floorTotal was for every book until that day. The Set Price's multiples and the Ceiling are struck on THIS, so a Floor that
-   carries the non-revenue share moves the Floor and what a partner pays and no customer's price, except one it would leave under
-   the Floor. Equal to floorTotal on a book whose stack has no floorEx. */
+   carries the non-revenue share moves the Floor and no customer's price, except one it would leave under the Floor (a partner's
+   price reads COGS and his schedule, never the share, since 04 Dec 2026). Equal to floorTotal on a book whose stack has no floorEx. */
 function floorBase(q,C,P){return floorTotal(q,C,P,C.effEx!=null?C.effEx:C.eff);}
 /* The reference prices at any size. The floor is exact, because rounding a floor down would put
    it under itself; the ask rounds UP to the ten, which is the house rule. MARGIN IS STRUCK ON THE
@@ -519,7 +520,7 @@ function setMultiple(q,R){
 /* a held % is a number from -0.3 to +0.3 (his decision of 21 Oct 2026); anything else is not one */
 const LIFT_MIN=-0.3, LIFT_MAX=0.3;
 /* ============ 10 NOV 2026, HIS DECISION: ONE PRICE BAND FOR SALT (docs/plan-salt-price-band.html, version 1) ============
-   A rule carrying `band` runs Their % from -100% (the Floor, what a partner pays) through 0% (the Median Price, the Set Price renamed in
+   A rule carrying `band` runs Their % from -100% (the Floor) through 0% (the Median Price, the Set Price renamed in
    copy) to +100% (the Ceiling), in even percentage steps: bandTop below. Its Ceiling is a curve struck on a TYPED anchor, the supplier's
    price for a 12.5-unit lot a unit, never COGS: bandCeiling. A rule with no band keeps -30% to +30% and `ceilingX` times the Floor.
    liftRange is the one place the range is read. driftOk(v, R) asks whether v is a % on R's book; with NO rule it takes the widest
@@ -616,7 +617,7 @@ function driftWalk(sizes,C,P,pct){
   /* 11 NOV 2026, THE PRICE BAND'S VERSION 2, THE MARKET MOVE (his answers B and of 11 Nov 2026): P.market is the day's move in points of the scale
      (the snapshot's marketOf, -0.15 to +0.2), read on a band alone. The Median moves to that place between the Floor and the Ceiling, walked by the
      same laws on a path of its own; a customer's % is then a place between the Floor, the MOVED Median and the Ceiling (his answer: their % rides
-     on it), so -100% stays the Floor and +100% the Ceiling, and a partner, quoted the Floor apart from this walk, never moves. */
+     on it), so -100% stays the Floor and +100% the Ceiling, and a partner, quoted his own schedule apart from this walk (partnerTotal), never moves. */
   const mk=band&&typeof P.market==='number'&&isFinite(P.market)?Math.max(BAND_MIN,Math.min(BAND_MAX,P.market)):0;
   /* 13 NOV 2026, THE PRICE BAND'S VERSION 3, THE PRICE TEST (his answer G and of 11 Nov 2026; his answer of 13 Nov 2026, RM 5): P.test {q, rm} moves the
      Median at that one size by rm ringgit, riding on the day's move; the walk's running state is left as it was untested, so no other size moves, and their % rides on the tested Median there */
@@ -659,8 +660,8 @@ function driftWalk(sizes,C,P,pct){
       if(tested){const lu=cv?Math.min(loB,s.untested):lo,u=step(rP,mP,bandTop(s.untested,lu,hi,k),lu);rP=u.rate;mP=u.mg;}else{rP=x.rate;mP=x.mg;}p=x.p;
       /* THE % NEVER CROSSES THE MEDIAN, AND -100% IS THE FLOOR ITSELF (10 Nov 2026). The place is struck on the Median as quoted, which is rounded, so
          the % path's running rate can sit a hair under the Median's own where the Ceiling holds the Median: a lift is then held at the Median or over
-         it, size by size (a discount cannot pass it: its target, its rate and its margin are each the Median's or less). And the margin lift is not the Floor's business: at -100% the price is the Floor, what a
-         partner pays, on any cost; on his three curves (28 Nov 2026) it is the low curve, which may sit under the Floor. */
+         it, size by size (a discount cannot pass it: its target, its rate and its margin are each the Median's or less). And the margin lift is not the Floor's business: at -100% the price is the Floor,
+         on any cost; on his three curves (28 Nov 2026) it is the low curve, which may sit under the Floor. */
       if(band)p=k<=BAND_MIN+1e-9?lw:k>0?Math.max(p,s.p):p;}
     return Object.assign({q:q,floor:+fl.toFixed(2),ceiling:+(band?hi:ceil).toFixed(2),set:s.p,p:p,d:k},cv?{low:Math.min(loB,s.p)}:{},Math.abs(mk)>1e-9||tested?{plain:s0.p}:{},Math.abs(mk)>1e-9?{market:mk}:{},tested?{test:tk}:{});
   });
@@ -823,14 +824,39 @@ function fixedWalk(sizes,C,P,d){
     return {q:r.q,p:p};
   });
 }
-/* 06 OCT 2026, HIS DECISION: A PARTNER PAYS THE FLOOR. d is 'partner' for a party the book names in `partners`, and the price at
-   every size on every book is floorTotal itself: COGS times the size, no profit, and (18 Oct 2026) up to the next RM 5 like
-   the Floor everyone is held to. It is NOT recomputed anywhere else, so it equals floorTotal, the snapshot's floors and the
-   drafter's floor at every size. */
+/* ============ 04 DEC 2026, HIS DECISION: A PARTNER PAYS HIS OWN SCHEDULE, NEVER UNDER COGS ============
+   R.partner.rates is his schedule on a book, [[size, RM a unit]], typed in TIER_RULE. partnerRate is the rate at q: a STRAIGHT LINE IN
+   SIZE between two points (not the log of size the band's curves take), flat beyond the first and the last, and one point flat
+   everywhere, so salt's RM 80 at 1 unit and RM 60 at 12.5 make half a unit RM 40 and 2.5 units RM 77.39 a unit. Null where the rule
+   names no schedule, or a point is not a positive size with a positive rate. */
+function partnerRate(R,q){
+  const S=R&&R.partner;if(!S||!Array.isArray(S.rates)||!S.rates.length||!(q>0))return null;
+  const pts=S.rates.map(x=>Array.isArray(x)?[+x[0],+x[1]]:[NaN,NaN]);
+  if(pts.some(x=>!(x[0]>0&&isFinite(x[0]))||!(x[1]>0&&isFinite(x[1]))))return null;
+  pts.sort((a,b)=>a[0]-b[0]);
+  if(q<=pts[0][0])return pts[0][1];
+  for(let i=0;i<pts.length-1;i++){
+    if(q<pts[i+1][0]){const a=pts[i],b=pts[i+1];return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);}
+  }
+  return pts[pts.length-1][1];
+}
+/* what a partner pays for q: the higher of his schedule (partnerRate times the size) and COGS there (costTotal: the purchase and its
+   freight, never the Floor's unpaid share), each rounded UP to the book's own grid, P.LADDER.round.to (salt's RM 5, oil's RM 10, the
+   ringgit on candy, rice and gas). A rule with no schedule keeps the Floor, floorTotal, the rule from 18 Oct 2026 to 04 Dec 2026. */
+function partnerTotal(q,C,P){
+  const r=partnerRate(P&&P.tierRule,q);
+  if(r==null)return +floorTotal(q,C,P).toFixed(2);
+  const to=P.LADDER.round.to, up=v=>Math.ceil(v/to-1e-9)*to;
+  return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);
+}
+/* 04 DEC 2026, HIS DECISION: A PARTNER PAYS HIS SCHEDULE. d is 'partner' for a party the book names in `partners`, and the price at
+   every size on every book is partnerTotal: his schedule, never under COGS, on the book's grid, and the Floor where the rule names no
+   schedule (it was the Floor, RM 5 up, from 18 Oct 2026, and cost to the sen from 06 Oct). It is NOT recomputed anywhere else, so
+   quoteGrid, the snapshot's cards, cardAt and the Counter's sealed list all read it. */
 function quoteAt(q,C,P,d){
   const R=P.tierRule;if(!R||!(q>0))return null;
   const F=floorTotal(q,C,P);
-  if(d==='partner')return +F.toFixed(2);
+  if(d==='partner')return partnerTotal(q,C,P);
   if(R.fixed){const w=fixedWalk(walkSizes(R,[q]),C,P,d),x=w.find(r=>Math.abs(r.q-q)<0.009),t=x?x.p:null;
     return t==null||!isFinite(t)?null:+cardPrice(null,F,t,true).toFixed(2);}
   /* 28 Nov 2026: on his three curves a discount may sit under the Floor (down to the low curve), so the walk's price stands unlifted there */
@@ -911,6 +937,6 @@ return {cardAt:cardAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderM
         floorTotal:floorTotal,floorBase:floorBase,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
         setMultiple:setMultiple,withPoints:withPoints,driftOk:driftOk,pctBook:pctBook,driftMultiple:driftMultiple,shareAt:shareAt,LIFT_MIN:LIFT_MIN,LIFT_MAX:LIFT_MAX,
         liftRange:liftRange,rangeSay:rangeSay,unitOf:unitOf,unitOk:unitOk,bandCeiling:bandCeiling,bandCurves:bandCurves,curveRate:curveRate,bandTop:bandTop,bandPct:bandPct,driftWalk:driftWalk,driftAt:driftAt,autoDrift:autoDrift,suggestPct:suggestPct,suggestWhy:suggestWhy,
-        gridOf:gridOf,gridSizes:gridSizes,onGrid:onGrid,walkSizes:walkSizes,fixedWalk:fixedWalk,quoteAt:quoteAt,quoteGrid:quoteGrid};
+        gridOf:gridOf,gridSizes:gridSizes,onGrid:onGrid,walkSizes:walkSizes,fixedWalk:fixedWalk,partnerRate:partnerRate,partnerTotal:partnerTotal,quoteAt:quoteAt,quoteGrid:quoteGrid};
 })();
 export default PRICING_ENGINE;

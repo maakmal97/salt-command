@@ -1,7 +1,8 @@
 /* test/floor-nrs.mjs: his decision of 10 Nov 2026. SALT'S FLOOR CARRIES THE NON-REVENUE SALT, MEASURED LIVE, AND THE SET PRICE AND
    THE CEILING STAY ON COGS ("Floor first, Set and Ceiling to be determined").
    1. A stack given a share has a Floor rate of COGS times (1 + share); costTotal and effEx stay COGS; a stack given none is as it was.
-   2. The Set Price and the Ceiling at every size of salt's grid are the same with a share as without; the Floor and the partner move.
+   2. The Set Price and the Ceiling at every size of salt's grid are the same with a share as without; the Floor moves, and a partner's price,
+      his own schedule never under COGS since 04 Dec 2026, does not.
    3. A discount the new Floor overtakes is held at the Floor, never under it.
    4. nrsShare counts the count shortfall, gifts and rewards with reward cover, and written off, over the units paid for; a unit
       settled in kind is paid for; a cancelled row and another book's row count nowhere; each category is the rule's own switch.
@@ -38,20 +39,21 @@ export async function run({ ok }) {
     "a stack with no share, a nought or a negative one has no Floor rate of its own and floors at COGS: " + JSON.stringify([Object.keys(C0).includes("floorEx"), E.floorTotal(1, C0, P)]));
   ok(E.floorTotal(1, C2, P, 40) === 40, "a rate a caller states still wins: " + E.floorTotal(1, C2, P, 40));
 
-  /* 2. THE SET PRICE AND THE CEILING DO NOT MOVE; THE FLOOR AND THE PARTNER DO */
+  /* 2. THE SET PRICE AND THE CEILING DO NOT MOVE; THE FLOOR DOES, AND A PARTNER'S PRICE DOES NOT (his schedule over COGS, 04 Dec 2026) */
   const grid = E.gridSizes(E.gridOf(R)).filter((q) => q <= 25);
   const w0 = E.driftWalk(grid, C0, P, 0), w2 = E.driftWalk(grid, C2, P, 0);
-  let setMoved = 0, ceilMoved = 0, floorSame = 0, partnerOff = 0;
+  let setMoved = 0, ceilMoved = 0, floorSame = 0, partnerMoved = 0;
   w2.forEach((x, i) => {
     if (x.set !== w0[i].set || x.p !== w0[i].p) setMoved++;
     if (x.ceiling !== w0[i].ceiling) ceilMoved++;
     if (x.floor !== E.floorTotal(x.q, C2, P) || x.floor === w0[i].floor) floorSame++;
-    if (E.quoteAt(x.q, C2, P, "partner") !== E.floorTotal(x.q, C2, P)) partnerOff++;
+    if (E.quoteAt(x.q, C2, P, "partner") !== E.quoteAt(x.q, C0, P, "partner")) partnerMoved++;
   });
   ok(grid.length === 99 && setMoved === 0 && ceilMoved === 0,
     "at every one of salt's grid sizes to 25 the Set Price and the Ceiling with a share are those without: " + JSON.stringify({ n: grid.length, setMoved, ceilMoved }));
-  ok(floorSame === 0 && partnerOff === 0 && E.quoteAt(1, C2, P, "partner") === 60 && E.quoteAt(1, C0, P, "partner") === 50 && E.quoteAt(1, C2, P, 0) === 120,
-    "the walk reports the new Floor, a partner pays it, and a stranger still pays the Set Price: " + JSON.stringify({ floorSame, partnerOff, partner: [E.quoteAt(1, C0, P, "partner"), E.quoteAt(1, C2, P, "partner")], set: E.quoteAt(1, C2, P, 0) }));
+  const C5 = stack(0.5), pt = [E.quoteAt(1, C0, P, "partner"), E.quoteAt(1, C2, P, "partner"), E.quoteAt(12.5, C2, P, "partner"), E.quoteAt(12.5, C5, P, "partner"), E.floorTotal(12.5, C5, P)];
+  ok(floorSame === 0 && partnerMoved === 0 && JSON.stringify(pt) === "[80,80,750,750,940]" && E.quoteAt(1, C2, P, 0) === 120,
+    "the walk reports the new Floor, the share moves no partner's price (his schedule over COGS of RM 50: RM 80 for 1 unit, RM 750 for 12.5 under a share of 0.5 whose Floor is RM 940), and a stranger still pays the Set Price: " + JSON.stringify({ floorSame, partnerMoved, partner: pt, set: E.quoteAt(1, C2, P, 0) }));
 
   /* 10 Nov 2026: salt's Ceiling is now the band's curve, on the supplier's price, so it cannot move with the share; a rule with no band still strikes
      its Ceiling and a held % on the COGS Floor, with a share or without */

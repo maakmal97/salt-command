@@ -1,7 +1,8 @@
 /* test/salt-curves.mjs: his decisions of 28 Nov 2026. SALT IS PRICED ON THREE REFERENCE CURVES AND QUOTED TO 12.5 UNITS.
    1. Each curve is RM a unit at the band's `per`, scaled with the typed supplier's price (RM 700 for 12.5): -100% the low curve (RM 50 at half a
       unit to RM 750 at 12.5), the Median (RM 70 to RM 1,000) and the Ceiling (RM 90 to RM 1,250), each order total down to RM 5.
-   2. -100% is the low curve at every size and may sit under the Floor; a partner still pays the Floor; the quote is never lifted to the Floor there.
+   2. -100% is the low curve at every size and may sit under the Floor, the quote never lifted to the Floor there; a partner pays his own
+      schedule apart from the curves, never under COGS (04 Dec 2026).
    3. On every % and grid size: on RM 5, a discount never under the low curve, the Median and a lift never under the Floor, a lift never under the
       Median and a discount never over it, never falling as the % rises, the quoted rate never rising by a step.
    4. The curves move with the supplier's price, in proportion.
@@ -31,13 +32,13 @@ export async function run({ ok }) {
   ok(J(posts) === "[[50,70,90],[750,1000,1250]]" && !R.points,
     "his three curves at the supplier's RM 700 for 12.5: -100%, the Median and the Ceiling are RM 50, 70 and 90 at half a unit and RM 750, 1,000 and 1,250 at 12.5, with no multiple of COGS left: " + J(posts));
 
-  /* 2. -100% IS THE LOW CURVE, UNDER THE FLOOR WHERE IT FALLS THERE; A PARTNER PAYS THE FLOOR */
+  /* 2. -100% IS THE LOW CURVE, UNDER THE FLOOR WHERE IT FALLS THERE; A PARTNER PAYS HIS OWN SCHEDULE (04 Dec 2026), RM 750 FOR 12.5 OVER COGS OF RM 740 */
   const grid = E.gridSizes(E.gridOf(R));
   const lowEnd = grid.every((q) => at(q, -1).p === at(q, 0).low);
   const f125 = E.floorTotal(12.5, C, P);
-  ok(lowEnd && f125 === 895 && E.quoteAt(12.5, C, P, -1) === 750 && E.quoteAt(12.5, C, P, "partner") === 895 && E.quoteGrid(C, P, -1).p[grid.length - 1] === 750,
-    "-100% is the low curve at every grid size, RM 750 at 12.5 under its Floor of RM 895 and quoted unlifted, while a partner pays the Floor: "
-      + J([lowEnd, f125, E.quoteAt(12.5, C, P, -1), E.quoteAt(12.5, C, P, "partner")]));
+  ok(lowEnd && f125 === 895 && E.quoteAt(12.5, C, P, -1) === 750 && E.costTotal(12.5, C, P) === 740 && E.quoteAt(12.5, C, P, "partner") === 750 && E.quoteGrid(C, P, -1).p[grid.length - 1] === 750,
+    "-100% is the low curve at every grid size, RM 750 at 12.5 under its Floor of RM 895 and quoted unlifted, while a partner pays his own schedule, RM 750 over COGS of RM 740, never the Floor: "
+      + J([lowEnd, f125, E.quoteAt(12.5, C, P, -1), E.costTotal(12.5, C, P), E.quoteAt(12.5, C, P, "partner")]));
 
   /* 3. THE LAWS, on three costs and every 5% */
   const law = { cells: 0, five: 0, underLow: 0, underFloor: 0, below: 0, above: 0, falls: 0, rate: 0 };
@@ -80,7 +81,7 @@ export async function run({ ok }) {
   const book = { pricing: { byProduct: { salt: { floors: {}, inputs: { cost: costIn(59.2, 0.2094), policy: P } } } } };
   const b125 = DR.bandFor(book, "salt", 12.5), f = DR.floorFor(book, "salt", 12.5);
   const least = [0.5, 1, 2, 12.5].map((q) => DR.leastFor(book, "salt", q));
-  ok(JSON.stringify(least) === "[40,75,145,750]", "the least a customer's own card may be is the lower of the Floor and the -100% post: the Floor under about 5 units (a partner's card), the low curve at 12.5: " + JSON.stringify(least));
+  ok(JSON.stringify(least) === "[40,75,145,750]", "the least a customer's own card may be is the lower of the Floor and the -100% post: the Floor under about 5 units, the low curve at 12.5: " + JSON.stringify(least));
   ok(b125 && b125.low === 750 && b125.ceiling === 1250 && f && f.floor === 895,
     "the drafter's band at 12.5 carries the -100% post (RM 750) beside the Ceiling (RM 1,250), under the Floor of RM 895: " + J([b125, f && f.floor]));
 }

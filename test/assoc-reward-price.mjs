@@ -3,7 +3,7 @@
  *   1  the drafter stamps a salt sale from the switch with their own card at its size (listRM) and that size (listQty), off PRICING
  *   2  a sale dated before the switch and an oil sale carry no stamp
  *   3  an R2 resale, booked to the -R account, carries the associate's own card
- *   4  a partner's stamp is the Floor at that size, so what they pay at the Floor gives nought
+ *   4  a partner's stamp is his own price at that size, his schedule never under COGS (04 Dec 2026; it was the Floor), read off the snapshot
  *   5  the fold stamps a restated size again, for the new size, off the same snapshot; a row with no stamp stays without
  *   6  the Worker's cardAt is the engine's: the one copy the drafter, the fold and every quote read
  *   7  and the fold tool itself carries the extract's pricing snapshot to the re-stamp */
@@ -44,8 +44,10 @@ export async function run({ ok }) {
     "an R2 resale on the -R account carries the associate's own card: " + JSON.stringify(r2.row && [r2.row.customer, r2.row.listRM]));
   /* 4 */
   const pr = partner && listStamp({ customer: partner, product: "salt", qty: 1, date: "2031-01-02", total: 1 }, book);
-  const floor = ((book.pricing.byProduct.salt.floors || {})["1"] || {}).floor;
-  ok(!!pr && pr.listRM === floor && floor > 0, "a partner's stamp is the Floor: " + JSON.stringify([pr && pr.listRM, floor]));
+  const sp = book.pricing.byProduct.salt, own = PRICING_ENGINE.quoteAt(1, PRICING_ENGINE.costStack(sp.inputs.cost), sp.inputs.policy, "partner");
+  const floor = ((sp.floors || {})["1"] || {}).floor;
+  ok(!!pr && pr.listRM === own && own === 80 && floor > 0 && floor !== own,
+    "a partner's stamp is his own price, RM 80 for 1 unit (his schedule over COGS), not the Floor: " + JSON.stringify([pr && pr.listRM, own, floor]));
   /* 5: the fold, on the frozen book, restates a stamped row from 1 unit to 2 */
   const ENG = await import("../engine/apply.mjs"), { nextRid } = await import("../tools/rid.mjs"), { sortBook } = await import("../tools/sort-ledger.mjs");
   const FOLD = await import(pathToFileURL(join(REPO, "tools", "fold.mjs")).href + "?assocprice");

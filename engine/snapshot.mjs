@@ -551,7 +551,7 @@ function fiveTiers(C,p,cost){
   return R?PRICING_ENGINE.fiveTiers(sizes,cost(),policy(C,p)):null;
 }
 
-/* S1c-iii: THE CARDS AND THE DRIFT. Whose account a code is, who is a person, who pays cost, and what each customer is quoted.
+/* S1c-iii: THE CARDS AND THE DRIFT. Whose account a code is, who is a person, who is a partner, and what each customer is quoted.
    Added to C: B.roster, B.partners, B.tierOf (the held % lifts, TIER_OF), B.prodOrder; R.RULES and R.PROFILE_RULE; and two hooks the desk
    fills and a Worker may leave out: C.memo(key,f), the render's cache (none: made fresh). */
 const viaMemo=(C,k,f)=>C.memo?C.memo(k,f):f();
@@ -640,11 +640,11 @@ function tierCustomers(C){
   return Object.keys(rev).sort((a,b)=>rev[b]-rev[a]).concat(rest);
 }
 function cost(C,p){const o=C.over||{cost:null,shrink:null};return viaMemo(C,'pxCost|'+p+'|'+o.cost+'|'+o.shrink,()=>PRICING_ENGINE.costStack(inputs(C,p)));}
-/* a named customer's price at any size: a partner the Floor (RM 5 up); a stated board the board; a drift book the Set Price moved by their drift */
+/* a named customer's price at any size: a partner his own schedule, never under COGS (04 Dec 2026); a stated board the board; a drift book the Set Price moved by their drift */
 function cardQuote(C,p,code,q){
   if(!(q>0))return null;
   const o=C.over||{cost:null,shrink:null},K=cost(C,p),P=policy(C,p);   /* 11 Nov 2026: the policy's rule is his points over the rule's, and it carries the day's move */
-  if(isPartner(C,code))return PRICING_ENGINE.quoteAt(q,K,P,'partner');   // 06 Oct 2026, his decision: a partner pays cost; 18 Oct 2026, the Floor, rounded up to the next RM 5
+  if(isPartner(C,code))return PRICING_ENGINE.quoteAt(q,K,P,'partner');   // 04 Dec 2026, his decision: a partner pays his schedule, never under COGS (the engine's partnerTotal); the Floor before
   const row=viaMemo(C,'tierAt|'+p+'|'+q+'|'+o.cost+'|'+o.shrink,()=>PRICING_ENGINE.fiveTierAt(q,K,P));
   if(row&&row.fixed){const dr=pctBook(C,p)?driftS(C,p,code):null;return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}
   if(row&&row.drift){const dr=driftS(C,p,code);return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}

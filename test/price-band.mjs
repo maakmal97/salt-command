@@ -3,9 +3,10 @@
       RM 100 at 12.5 and RM 83.93 at 100 at an anchor of RM 56, the order total down to RM 5, never under the Floor; it moves with the anchor
       and not with COGS; a rule with no band keeps ceilingX times the COGS Floor.
    2. The Median Price is what it was: the band moves no figure of it at any grid size.
-   3. Their % on salt runs -100% (the Floor, what a partner pays) through 0% (the Median) to +100% (the Ceiling) in even percentage steps
+   3. Their % on salt runs -100% (the Floor) through 0% (the Median) to +100% (the Ceiling) in even percentage steps
       (bandTop, read back by bandPct), down to RM 5, never under the Floor or over the Ceiling, never falling as the % rises; quoteGrid and
       quoteAt walk one path. A stated board keeps -30% to +30%, and each book's range is read off its rule (liftRange, driftOk, rangeSay).
+      A partner is quoted apart from the band, his own schedule (04 Dec 2026), never its -100%.
    4. The switch's carry-over has left (11 Nov 2026, his Approve of the carried figures booked at seq 187): the rule holds no table and the
       engine no reader of one, so a figure equal to one held on the old curve is read, set, drafted, folded and renamed like any other.
    5. The gates: a salt figure travels as unit "band" and one sent as "pct" is the old form; the tier-set road, the preview and the catalog
@@ -84,9 +85,10 @@ export async function run({ ok }) {
   const at1 = [-1, -0.5, -0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.5, 1].map((k) => E.quoteAt(1, C, P, k));
   ok(JSON.stringify(at1) === JSON.stringify([65, 85, 95, 105, 110, 120, 120, 125, 130, 140, 175]),
     "at 1 unit the scale quotes RM 65, 85, 95, 105, 110, 120, 120, 125, 130, 140 and 175, each place down to RM 5: " + JSON.stringify(at1));
-  ok(board.every((q) => E.quoteAt(q, C, P, -1) === E.quoteAt(q, C, P, "partner") && E.quoteAt(q, C, P, -1) === E.floorTotal(q, C, P)) && board.every((q) => E.quoteAt(q, C, P, 1) === ceil(q)),
-    "-100% is the Floor, what a partner pays, and +100% is the Ceiling, at every board size: "
-      + JSON.stringify(board.map((q) => [q, E.quoteAt(q, C, P, -1), E.quoteAt(q, C, P, 1)])));
+  ok(board.every((q) => E.quoteAt(q, C, P, -1) === E.floorTotal(q, C, P)) && board.every((q) => E.quoteAt(q, C, P, 1) === ceil(q))
+    && JSON.stringify(board.map((q) => E.quoteAt(q, C, P, "partner"))) === "[40,80,120,160,195,230,300,370,445,750]",
+    "-100% is the Floor and +100% is the Ceiling, at every board size, and a partner is quoted apart from the band, his own schedule over COGS of RM 50 (04 Dec 2026): "
+      + JSON.stringify(board.map((q) => [q, E.quoteAt(q, C, P, -1), E.quoteAt(q, C, P, 1), E.quoteAt(q, C, P, "partner")])));
   const pcts = []; for (let k = -100; k <= 100; k += 5) pcts.push(k / 100);
   const to25 = grid.filter((q) => q <= 25);
   let out = 0, falls = 0, offGrid = 0;

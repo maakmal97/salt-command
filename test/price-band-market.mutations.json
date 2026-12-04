@@ -226,5 +226,11 @@
   "file": "tools/pricelist.mjs",
   "find": "typeof P.tierRule.start === \"number\" ? P.tierRule.start : 0) }))",
   "replace": "typeof P.tierRule.start === \"number\" ? 0 : 0) }))"
+ },
+ {
+  "name": "1: a partner pays the Floor again, not his schedule",
+  "file": "engine/pricing.mjs",
+  "find": "if(d==='partner')return partnerTotal(q,C,P);",
+  "replace": "if(d==='partner')return +F.toFixed(2);"
  }
 ]

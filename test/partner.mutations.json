@@ -1,0 +1,121 @@
+[
+ {
+  "name": "the guard is dropped: COGS no longer holds a partner up",
+  "file": "engine/pricing.mjs",
+  "find": "return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);",
+  "replace": "return +up(r*q).toFixed(2);"
+ },
+ {
+  "name": "the guard reads the Floor, not COGS",
+  "file": "engine/pricing.mjs",
+  "find": "return +Math.max(up(r*q),up(costTotal(q,C,P))).toFixed(2);",
+  "replace": "return +Math.max(up(r*q),up(floorTotal(q,C,P))).toFixed(2);"
+ },
+ {
+  "name": "the schedule rounds to the nearest step, not up (5 units RM 365, 2 units RM 155)",
+  "file": "engine/pricing.mjs",
+  "find": "const to=P.LADDER.round.to, up=v=>Math.ceil(v/to-1e-9)*to;\n  return +Math.max(",
+  "replace": "const to=P.LADDER.round.to, up=v=>Math.round(v/to)*to;\n  return +Math.max("
+ },
+ {
+  "name": "a partner is rounded to the Floor's RM 5 on every book, not the book's own grid",
+  "file": "engine/pricing.mjs",
+  "find": "const to=P.LADDER.round.to, up=v=>Math.ceil(v/to-1e-9)*to;\n  return +Math.max(",
+  "replace": "const to=P.floorTo, up=v=>Math.ceil(v/to-1e-9)*to;\n  return +Math.max("
+ },
+ {
+  "name": "salt's line is drawn in the log of size (2.5 units RM 185)",
+  "file": "engine/pricing.mjs",
+  "find": "return a[1]+(b[1]-a[1])*(q-a[0])/(b[0]-a[0]);",
+  "replace": "return a[1]+(b[1]-a[1])*Math.log(q/a[0])/Math.log(b[0]/a[0]);"
+ },
+ {
+  "name": "the line runs on under 1 unit instead of holding flat (half a unit RM 45)",
+  "file": "engine/pricing.mjs",
+  "find": "  if(q<=pts[0][0])return pts[0][1];\n",
+  "replace": ""
+ },
+ {
+  "name": "salt's RM 80 at 1 unit becomes RM 85",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[1,80],[12.5,60]]}",
+  "replace": "partner:{rates:[[1,85],[12.5,60]]}"
+ },
+ {
+  "name": "salt's RM 60 at 12.5 becomes RM 65",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[1,80],[12.5,60]]}",
+  "replace": "partner:{rates:[[1,80],[12.5,65]]}"
+ },
+ {
+  "name": "oil's RM 8 a unit becomes RM 9",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[10,8]]}",
+  "replace": "partner:{rates:[[10,9]]}"
+ },
+ {
+  "name": "candy's RM 45 a unit becomes RM 50",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[1,45]]}",
+  "replace": "partner:{rates:[[1,50]]}"
+ },
+ {
+  "name": "rice's RM 5 a unit becomes RM 6",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[1,5]]}",
+  "replace": "partner:{rates:[[1,6]]}"
+ },
+ {
+  "name": "gas's RM 70 a unit becomes RM 75",
+  "file": "engine/rules.mjs",
+  "find": "partner:{rates:[[1,70]]}",
+  "replace": "partner:{rates:[[1,75]]}"
+ },
+ {
+  "name": "gas names no schedule",
+  "file": "engine/rules.mjs",
+  "find": "  gas:{pct:true, partner:{rates:[[1,70]]}, shares:",
+  "replace": "  gas:{pct:true, shares:"
+ },
+ {
+  "name": "a rule with no schedule quotes COGS on its grid, not the Floor",
+  "file": "engine/pricing.mjs",
+  "find": "if(r==null)return +floorTotal(q,C,P).toFixed(2);",
+  "replace": "if(r==null)return +(Math.ceil(costTotal(q,C,P)/P.LADDER.round.to-1e-9)*P.LADDER.round.to).toFixed(2);"
+ },
+ {
+  "name": "a broken schedule is read as one",
+  "file": "engine/pricing.mjs",
+  "find": "  if(pts.some(x=>!(x[0]>0&&isFinite(x[0]))||!(x[1]>0&&isFinite(x[1]))))return null;\n",
+  "replace": ""
+ },
+ {
+  "name": "quoteAt quotes a partner the Floor again",
+  "file": "engine/pricing.mjs",
+  "find": "if(d==='partner')return partnerTotal(q,C,P);",
+  "replace": "if(d==='partner')return +F.toFixed(2);"
+ },
+ {
+  "name": "quoteGrid's partner branch quotes the Floor",
+  "file": "engine/pricing.mjs",
+  "find": "if(d==='partner')ps=qs.map(q=>quoteAt(q,C,P,d));",
+  "replace": "if(d==='partner')ps=qs.map(q=>floorTotal(q,C,P));"
+ },
+ {
+  "name": "the desk's own engine quotes a partner the Floor",
+  "find": "if(d==='partner')return partnerTotal(q,C,P);",
+  "replace": "if(d==='partner')return +F.toFixed(2);"
+ },
+ {
+  "name": "the sealed list quotes a partner the Floor",
+  "file": "tools/pricelist.mjs",
+  "find": "if (partner) return { q, price: PRICING_ENGINE.quoteAt(q, C, P, \"partner\") };",
+  "replace": "if (partner) return { q, price: PRICING_ENGINE.floorTotal(q, C, P) };"
+ },
+ {
+  "name": "cardAt's off-board quote takes a partner for a customer",
+  "file": "engine/pricing.mjs",
+  "find": "const d=(snap.partners||[]).includes(code)?\"partner\":R&&R.drift?held:R&&R.pct&&held!=null?held:0;",
+  "replace": "const d=R&&R.drift?held:R&&R.pct&&held!=null?held:0;"
+ }
+]

@@ -1,7 +1,8 @@
 /* test/price-band-market.mjs: the price band's version 2, THE MARKET (docs/plan-salt-price-band.html Steps 3 and 4 and "Dependable"; his answer B of
    10 Nov 2026 and his answers of 11 Nov 2026).
    1. The move inside the walk: the Median goes to a place mk on the band, walked by the same laws; a customer's % rides on the moved Median (his
-      answer), so -100% is the Floor and +100% the Ceiling under any move, a partner pays the Floor, and the rate never rises with size.
+      answer), so -100% is the Floor and +100% the Ceiling under any move, a partner pays his own schedule under any move (04 Dec 2026), and
+      the rate never rises with size.
    2. The walk of the move: supply off the one plain cover at the start of each day (his answer), 5 points a day at most towards the target, held
       -15 to +20; the pace said and never priced (acts false); his switch off is nought that day and on again climbs from nought; the stand-down;
       a sale dated today moves nothing until tomorrow; nought before the rule's since; the reason in his words.
@@ -44,8 +45,8 @@ export async function run({ ok }) {
     "the move puts the Median at its place on the band, down to RM 5: RM 120 at 1 unit is RM " + m15.p + " at +15 and RM " + mDn.p + " at -10, the plain Median said beside it");
   const moves = [-0.15, -0.05, 0.05, 0.2], pcts = [-0.5, -0.1, 0.1, 0.3];
   const ends = moves.every((mk) => grid.every((q) => { const fl = E.driftAt(q, K, pol(mk), -1), ce = E.driftAt(q, K, pol(mk), 1); return fl.p === fl.floor && ce.p === E.driftAt(q, K, pol(null), 1).p; }));
-  ok(ends && moves.every((mk) => E.quoteAt(3, K, pol(mk), "partner") === E.floorTotal(3, K, pol(null))),
-    "-100% is the Floor and +100% the Ceiling under every move, at every grid size, and a partner pays the Floor: the ends never move");
+  ok(ends && E.quoteAt(3, K, pol(null), "partner") === 230 && moves.every((mk) => E.quoteAt(3, K, pol(mk), "partner") === 230),
+    "-100% is the Floor and +100% the Ceiling under every move, at every grid size, and a partner pays his own schedule, RM 230 for 3 units, under every move: the ends never move");
   const rides = moves.every((mk) => pcts.every((k) => grid.every((q) => { const w = E.driftAt(q, K, pol(mk), k); return k > 0 ? w.p >= w.set - 1e-9 : w.p <= w.set + 1e-9; })))
     && E.driftAt(1, K, pol(0.15), 0.1).p > E.driftAt(1, K, pol(null), 0.1).p && E.driftAt(1, K, pol(-0.1), -0.1).p < E.driftAt(1, K, pol(null), -0.1).p;
   ok(rides, "their % rides on the moved Median (his answer): a lift is never under the moved Median and a discount never over it, and a customer on +10% or -10% moves with the market");

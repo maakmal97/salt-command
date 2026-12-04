@@ -58,5 +58,11 @@
     "file": "src/drafter.js",
     "find": "return b && isNum(b.low) ? Math.min(b.low, fl.floor) : fl.floor;",
     "replace": "return b && isNum(b.low) ? b.low : fl.floor;"
+  },
+  {
+    "name": "2: a partner pays the Floor again, not his schedule",
+    "file": "engine/pricing.mjs",
+    "find": "if(d==='partner')return partnerTotal(q,C,P);",
+    "replace": "if(d==='partner')return +F.toFixed(2);"
   }
 ]

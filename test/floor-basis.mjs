@@ -1,7 +1,9 @@
 /* test/floor-basis.mjs: his decision of 18 Oct 2026 (Part 1 of the pricing basis). THE FLOOR IS THE ORDER TOTAL ROUNDED UP TO THE NEXT
-   RM 5, THE CEILING IS THREE TIMES IT ON EVERY BOOK, AND A PARTNER PAYS THE FLOOR.
+   RM 5, AND THE CEILING IS THREE TIMES IT ON EVERY BOOK. A PARTNER PAID THE FLOOR until 04 Dec 2026, and still does on a book whose rule names
+   no schedule (his own schedule, never under COGS, is test/partner.mjs).
    1. floorTotal is costTotal up to the next RM 5 and never down; costTotal is the total to the sen; the multiple is the policy's.
-   2. The partner's quote, the snapshot's floors and the drafter's floor are floorTotal at every size of every book, and a partner's grid too.
+   2. The snapshot's floors and the drafter's floor are floorTotal at every size of every book, and so are a partner's quote and grid where the
+      rule names no schedule; a partner's sealed list is the engine's partner price.
    3. ceilingX is 3 on salt, oil, candy and rice, and a typed board is held to three times the floor on the book's own grid; salt's own Ceiling is
       the band's curve since 10 Nov 2026 (test/price-band.mjs), its ceilingX kept for a rule with no band.
    4. salt's grid is the five, oil's stays the ten, candy's and rice's the ringgit.
@@ -49,7 +51,8 @@ export async function run({ ok }) {
   ok(E.floorTotal(1, cogs(64), ten) === 70 && E.floorTotal(1, cogs(64), P) === 65 && RULES.RULES.floorTo === 5,
     "the multiple is the policy's floorTo, and RULES states RM 5: " + JSON.stringify([E.floorTotal(1, cogs(64), ten), E.floorTotal(1, cogs(64), P), RULES.RULES.floorTo]));
 
-  /* 2. THE PARTNER, THE SNAPSHOT AND THE DRAFTER AGREE WITH floorTotal AT EVERY SIZE OF EVERY BOOK */
+  /* 2. THE SNAPSHOT AND THE DRAFTER AGREE WITH floorTotal AT EVERY SIZE OF EVERY BOOK, AND SO DOES A PARTNER WHERE THE RULE NAMES NO SCHEDULE
+     (04 Dec 2026: where it names one he pays it, never under COGS, test/partner.mjs) */
   const { w } = await openMaster(process.env.SALT_MASTER || undefined);
   const book = JSON.parse(fs.readFileSync(FROZEN_BOOK, "utf8"));
   const snap = pricingSnapshot(w), partner = (book.partners || [])[0];
@@ -57,23 +60,25 @@ export async function run({ ok }) {
   let pn = 0, offPartner = 0, offGridPartner = 0, offSnap = 0, offDrafter = 0, offList = 0;
   for (const p of books) {
     const s = snap.byProduct[p], C = E.costStack(s.inputs.cost), PP = s.inputs.policy, R = PP.tierRule;
+    const bare = Object.assign({}, R); delete bare.partner;
+    const PN = Object.assign({}, PP, { tierRule: bare });   /* the book's rule with no schedule */
     const qs = Object.keys(s.floors).map(Number).concat(R.rungs);
     for (const q of qs) {
       pn++;
       const F = E.floorTotal(q, C, PP);
-      if (E.quoteAt(q, C, PP, "partner") !== F) offPartner++;
+      if (E.quoteAt(q, C, PN, "partner") !== F) offPartner++;
       if (s.floors[q] && s.floors[q].floor !== F) offSnap++;
       const fx = floorFor({ pricing: snap }, p, q);
       if (!fx || fx.floor !== F) offDrafter++;
     }
-    const g = E.quoteGrid(C, PP, "partner");
-    g.p.forEach((x, i) => { if (x !== E.floorTotal(g.min + i * g.step, C, PP)) offGridPartner++; });
+    const g = E.quoteGrid(C, PN, "partner");
+    g.p.forEach((x, i) => { if (x !== E.floorTotal(g.min + i * g.step, C, PN)) offGridPartner++; });
     const pl = priceList(partner, book, snap, Date.now()).products.find((x) => x.product === p);
-    pl.sizes.forEach((x) => { if (x.price !== E.floorTotal(x.q, C, PP)) offList++; });
-    pl.grid.p.forEach((x, i) => { if (x !== E.floorTotal(pl.grid.min + i * pl.grid.step, C, PP)) offList++; });
+    pl.sizes.forEach((x) => { if (x.price !== E.quoteAt(x.q, C, PP, "partner")) offList++; });
+    pl.grid.p.forEach((x, i) => { if (x !== E.quoteAt(pl.grid.min + i * pl.grid.step, C, PP, "partner")) offList++; });
   }
-  ok(pn > 40 && offPartner === 0 && offGridPartner === 0, "the partner's quote and grid are floorTotal, the RM 5 Floor, at every size of every book: " + JSON.stringify({ pn, offPartner, offGridPartner }));
-  ok(offSnap === 0 && offDrafter === 0 && offList === 0, "and the snapshot's floors, the drafter's floor and the partner's sealed list are that same figure: " + JSON.stringify({ offSnap, offDrafter, offList }));
+  ok(pn > 40 && offPartner === 0 && offGridPartner === 0, "where a book's rule names no schedule the partner's quote and grid are floorTotal, the RM 5 Floor, at every size of every book: " + JSON.stringify({ pn, offPartner, offGridPartner }));
+  ok(offSnap === 0 && offDrafter === 0 && offList === 0, "the snapshot's floors and the drafter's floor are that same figure, and the partner's sealed list is the engine's partner price: " + JSON.stringify({ offSnap, offDrafter, offList }));
 
   /* 3. THE CEILING IS THREE TIMES THE FLOOR ON EVERY BOOK: the rule's number, the page's, and the engine holding a huge typed price to it */
   ok(books.every((p) => RULES.TIER_RULE[p].ceilingX === 3 && JSON.parse(String(w.eval("JSON.stringify(TIER_RULE." + p + ".ceilingX)"))) === 3),

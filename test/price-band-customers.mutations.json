@@ -178,5 +178,11 @@
     "file": "src/orders.js",
     "find": "now: +(+pay).toFixed(2), since",
     "replace": "now: +(+now).toFixed(2), since"
+  },
+  {
+    "name": "C7 a partner pays the Floor again, not his schedule",
+    "file": "engine/pricing.mjs",
+    "find": "if(d==='partner')return partnerTotal(q,C,P);",
+    "replace": "if(d==='partner')return +F.toFixed(2);"
   }
 ]

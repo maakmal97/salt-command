@@ -1,6 +1,6 @@
 /* test/floor-nrs-anchor.mjs: his answer H of 10 Nov 2026, built 11 Nov. THE FLOOR'S UNPAID SHARE IS RE-MEASURED ONLY WHEN HE STATES THE
-   SHELF OR THE COST: a count, a recorded loss or a landed lot. Trading between those days moves nothing, so the Floor, the partner's
-   price and a salt discount (a place between the Median and that Floor) stand still.
+   SHELF OR THE COST: a count, a recorded loss or a landed lot. Trading between those days moves nothing, so the Floor, the -100% place
+   and a salt discount (a place between the Median and that Floor) stand still (a partner's price reads no share since 04 Dec 2026).
    1. With nothing after the anchor the reading is the live one, and it says its day and what measured it.
    2. A handover, a gift, a write-off and a later part of a handover dated on or after the anchor move nothing; nor a cancelled row's units;
       nor units taken back or a handover undone on or after it (Fable's review).
@@ -152,7 +152,7 @@ export async function run({ ok }) {
   const quotes = (s) => { const K = E.costStack(s.inputs.cost), P = s.inputs.policy; return [1, 3, 6.25, 12.5].map((q) => [E.floorTotal(q, K, P), E.quoteAt(q, K, P, -0.5), E.quoteAt(q, K, P, -1)]); };
   ok(n0 && n0.at === anchor && /^\d{4}-\d{2}-\d{2}$/.test(anchor) && n1 && JSON.stringify(n1) === JSON.stringify(n0)
     && JSON.stringify(salt1.floors) === JSON.stringify(salt0.floors) && JSON.stringify(quotes(salt1)) === JSON.stringify(quotes(salt0)),
-    "on the frozen book, measured at " + anchor + ", 3 units sold and handed over on " + next + " move no salt floor, no -50% price and no partner's price: " + JSON.stringify({ n0, n1 }));
+    "on the frozen book, measured at " + anchor + ", 3 units sold and handed over on " + next + " move no salt floor, no -50% price and no -100% price: " + JSON.stringify({ n0, n1 }));
   const counted = (b) => { b.COUNTS = (b.COUNTS || []).concat([{ date: "2026-10-15", product: "salt", qty: b.STATED_STOCK, was: b.STATED_STOCK, drift: 0 }]); return pricingFromBook(b, NOW).byProduct.salt.inputs.cost.nrs; };
   const n2 = counted(add(frozen(), next, 3)), n3 = counted(frozen());
   ok(n2 && n3 && n2.at === "2026-10-15" && n2.by === "count" && n3.at === "2026-10-15" && Math.abs(n2.paid - (n3.paid + 3)) < 0.011 && n2.shortfall === n0.shortfall && n2.share < n3.share,

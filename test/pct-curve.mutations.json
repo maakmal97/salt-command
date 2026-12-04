@@ -142,5 +142,11 @@
     "file": "stmt/maker-geo.js",
     "find": "'mid','big','pct','band'];",
     "replace": "'mid','big','pct'];"
+  },
+  {
+    "name": "3: a partner on a board pays the Floor again, not his schedule",
+    "file": "engine/pricing.mjs",
+    "find": "if(d==='partner')return partnerTotal(q,C,P);",
+    "replace": "if(d==='partner')return +F.toFixed(2);"
   }
 ]

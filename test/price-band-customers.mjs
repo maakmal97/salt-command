@@ -120,8 +120,9 @@ export async function run({ ok }) {
   const gL = (k) => E.quoteGrid(K2, pol({ q: 1, rm: -5 }), k), gL0 = (k) => E.quoteGrid(K2, pol(null), k);
   ok([0.3, -0.3, 0.6].every((k) => sizes.every((q, i) => i === i1 || gL(k).p[i] === gL0(k).p[i])),
     "C7 a test RM 5 down at 1 unit leaves every other size at its price under any %, so the walk's state never feels it");
-  ok(sizes.every((q, i) => i === i1 || gK.p[i] === gK0.p[i]) && gK.p[i1] >= gK0.p[i1] && E.quoteAt(1, K2, pol({ q: 1, rm: 5 }), "partner") === E.quoteAt(1, K2, pol(null), "partner"),
-    "C7 their % rides on the tested Median at 1 unit and nowhere else, and a partner pays the Floor: " + J([gK0.p[i1], gK.p[i1]]));
+  ok(sizes.every((q, i) => i === i1 || gK.p[i] === gK0.p[i]) && gK.p[i1] >= gK0.p[i1] && E.quoteAt(1, K2, pol({ q: 1, rm: 5 }), "partner") === E.quoteAt(1, K2, pol(null), "partner")
+    && E.quoteAt(1, K2, pol(null), "partner") === 80,
+    "C7 their % rides on the tested Median at 1 unit and nowhere else, and a partner pays his own schedule, RM 80 for 1 unit, the test aside (04 Dec 2026): " + J([gK0.p[i1], gK.p[i1], E.quoteAt(1, K2, pol(null), "partner")]));
 
   /* C8 */
   const trBook = book({ sales: sales.concat([sale("TT1-TT", "2026-10-06", 1, 125), sale("TT1-TT", "2026-10-07", 1, 125), sale("TT2-TT", "2026-10-13", 1, 115)]) });

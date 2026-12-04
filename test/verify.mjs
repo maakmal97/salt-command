@@ -49102,7 +49102,7 @@ section("27 Oct 2026: gas is the fifth book and PrEP is removed (10 Nov 2026), t
 await (async () => {
   await (await import("./gas-prep-books.mjs")).run({ ok });
 })();
-section("06 Oct 2026: a partner pays cost, the Floor (RM 5 up since 18 Oct 2026) on every book, nobody else's price moved");
+section("04 Dec 2026: a partner pays his schedule, never under COGS, on every book");
 await (async () => {
   await (await import("./partner.mjs")).run({ ok });
 })();
@@ -49118,7 +49118,7 @@ section("25 Nov 2026: a small lot does not set the Floor: a lot under its book's
 await (async () => {
   await (await import("./floor-small-lot.mjs")).run({ ok });
 })();
-section("18 Oct 2026: the Floor rounds up to the next RM 5, the Ceiling is three times it on every book, the partner pays the Floor");
+section("18 Oct 2026: the Floor rounds up to the next RM 5, the Ceiling is three times it on every book, a partner with no schedule pays the Floor");
 await (async () => {
   await (await import("./floor-basis.mjs")).run({ ok });
 })();

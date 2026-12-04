@@ -8,5 +8,6 @@
  {"name":"the fold stamps an unstamped row","file":"engine/apply.mjs","find":"&& it.target.listRM != null && c.pricing) {","replace":"&& c.pricing) {"},
  {"name":"the batch drops the snapshot","file":"engine/apply.mjs","find":"today: ctx.today || null, pricing: ctx.pricing || null });","replace":"today: ctx.today || null });"},
  {"name":"the fold tool drops the snapshot","file":"tools/fold.mjs","find":"today: TODAY, pricing: planCtx.pricing }","replace":"today: TODAY }"},
- {"name":"the Worker prices its own card","file":"src/orders.js","find":"{ return PRICING_ENGINE.cardAt(pricing, code, product, qty); }","replace":"{ return { card: null, cardNote: \"\" }; }"}
+ {"name":"the Worker prices its own card","file":"src/orders.js","find":"{ return PRICING_ENGINE.cardAt(pricing, code, product, qty); }","replace":"{ return { card: null, cardNote: \"\" }; }"},
+ {"name":"4: the desk's engine stamps a partner the Floor again","find":"if(d==='partner')return partnerTotal(q,C,P);","replace":"if(d==='partner')return +F.toFixed(2);"}
 ]

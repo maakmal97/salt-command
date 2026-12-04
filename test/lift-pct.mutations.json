@@ -262,5 +262,11 @@
   "file": "engine/apply.mjs",
   "find": "rt[rtOld[0]]), true));",
   "replace": "rt[rtOld[0]])));"
+ },
+ {
+  "name": "3: a partner's grid is the Floor again, not his schedule",
+  "file": "engine/pricing.mjs",
+  "find": "if(d==='partner')ps=qs.map(q=>quoteAt(q,C,P,d));",
+  "replace": "if(d==='partner')ps=qs.map(q=>floorTotal(q,C,P));"
  }
 ]

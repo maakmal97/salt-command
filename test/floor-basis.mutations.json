@@ -36,13 +36,13 @@
   "replace": "if(named!=null&&named>t)t=named;\n  return Math.ceil(t/5)*5;"
  },
  {
-  "name": "the partner is quoted the cost to the sen again, not the Floor",
+  "name": "a partner on a book with no schedule is quoted the cost to the sen again, not the Floor",
   "file": "engine/pricing.mjs",
-  "find": "if(d==='partner')return +F.toFixed(2);",
-  "replace": "if(d==='partner')return +costTotal(q,C,P).toFixed(2);"
+  "find": "if(r==null)return +floorTotal(q,C,P).toFixed(2);",
+  "replace": "if(r==null)return +costTotal(q,C,P).toFixed(2);"
  },
  {
-  "name": "the partner's sealed list is the cost to the sen, not the Floor",
+  "name": "the partner's sealed list is the cost to the sen, not his price",
   "file": "tools/pricelist.mjs",
   "find": "if (partner) return { q, price: PRICING_ENGINE.quoteAt(q, C, P, \"partner\") };",
   "replace": "if (partner) return { q, price: PRICING_ENGINE.costTotal(q, C, P) };"
