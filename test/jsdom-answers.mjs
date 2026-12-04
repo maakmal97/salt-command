@@ -59,11 +59,15 @@ export const CANARY = `#w1024, #w1025, #h768, #h769, #hover, #fine, #light, #mot
 #tok { padding-left: var(--canary-len); }
 #zero { padding: var(--canary-len) var(--canary-len) var(--canary-len) 0; grid-template-columns: minmax(0, 1fr) auto; }
 #envBare { padding-left: calc(16px + env(safe-area-inset-left)); }
-#envFall { padding-left: calc(16px + env(safe-area-inset-left, 0px)); }`;
+#envFall { padding-left: calc(16px + env(safe-area-inset-left, 0px)); }
+#box { container: amb / inline-size; width: 500px; }
+#cSized, #cNamed { order: 0; }
+@container (min-width: 0px) { #cSized { order: 1; } }
+@container amb (min-width: 0px) { #cNamed { order: 1; } }`;
 
 const BODY = '<div id="w1024"></div><div id="w1025"></div><div id="h768"></div><div id="h769"></div><div id="hover"></div><div id="fine"></div>'
   + '<div id="light"></div><div id="motion"></div><div id="forced"></div><div id="print"></div><div id="screen"></div><div id="notCoarse"></div>'
-  + '<div id="tok"></div><div id="zero"></div><div id="envBare"></div><div id="envFall"></div>'
+  + '<div id="tok"></div><div id="zero"></div><div id="envBare"></div><div id="envFall"></div><div id="box"><div id="cSized"></div><div id="cNamed"></div></div>'
   + '<div hidden><p><button id="inHidden">hidden</button></p></div><button id="shown">shown</button>';
 
 export async function run({ ok }) {
@@ -107,6 +111,13 @@ export async function run({ ok }) {
     const env = [cs("envBare", "padding-left"), cs("envFall", "padding-left")];
     ok(env[0] === "0px" && env[1] === "16px",
       "jsdom 31 computes a declaration holding an env() with no fallback to its initial value, and one with a fallback as Chromium does (30.1.1 returned the text): calc(16px + env(safe-area-inset-left)) reads 0px where Chromium draws 16px, so every width rewrite gives such an env() a 0px fallback (envAtZero) and the Phone frame's no-gutter checks can see a gutter written that way: " + JSON.stringify(env));
+
+    /* 04 Dec 2026 (the Opus review of the guard): the guard scans @media only, because jsdom applies no sized @container rule at all,
+       30.1.1 and 31.0.1 alike (lib/jsdom/living/css/match/container.js holds a container query only when it has no query); a fact only
+       another jsdom can falsify, so no mutation: a jsdom that applies them turns this check red first */
+    const cq = [cs("cSized", "order"), cs("cNamed", "order")];
+    ok(cq[0] === "0" && cq[1] === "0",
+      "jsdom 31 (as 30.1.1) applies no sized @container rule, named or not, where Chromium applies one inside a sized container: the served sheets' 54 such rules (40 in AMB_CSS, 14 in SITE_CSS, counted 04 Dec 2026, mostly @container amb (min-width: 960px) and (max-width: 959px)) are off in every read, so no check reads them; when this turns red the width rewrites must answer @container too: " + JSON.stringify(cq));
 
     /* focus asked of a control under a hidden ancestor, then of a shown one (the control: focus works at all), then of the hidden one again */
     const before = d.activeElement;

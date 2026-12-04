@@ -50,6 +50,10 @@ measured result. Find them with `git log --oneline --grep=jsdom` (hashes are not
 
 - `window.matchMedia` is still undefined. The stub at `tools/payload.mjs:79` still answers page scripts; only CSS is evaluated, at 1024x768.
 - No subresource loads without `resources`; `settle` in `test/desk-dashboard.mjs` still lets the chart waiters go.
+- No sized `@container` rule ever applies, named or not (30.1.1 and 31.0.1 alike; `lib/jsdom/living/css/match/container.js` holds a container query only
+  when it has none). The served sheets carry 54 (40 in AMB_CSS, 14 in SITE_CSS), so every read leaves Ambient's `@container amb (min-width: 960px)` and
+  `(max-width: 959px)` layouts off where Chromium applies one. The width guard scans `@media` only for that reason; the canary pins it, and when it turns red
+  the rewrites must answer `@container` too.
 
 ### 2.3 The vacuous-check trap (the most important lesson)
 
