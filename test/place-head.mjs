@@ -54,7 +54,8 @@ export async function run({ ok, pageWork }) {
   ok(d.querySelectorAll("#aBarLive, #aBarHours, #aApprove").length === 3 && d.getElementById("mHome").contains(d.getElementById("aBarLive")), "the ids the bar reads are Needs you's, once each");
   /* H4 */
   ok(!d.querySelector("#roster > .amb-appbar") && !d.getElementById("oAdd") && !/nav\.add/.test(owner), "his page has no app bar and no +: Record is one tap in the dock");
-  ok(!!d.querySelector('#roster .place[data-m="record"][data-act="nav.record"]'), "and Record stands in the dock and the rail");
+  /* 05 Dec 2026, Vendors part 5b: Vendors took Record's slot in the dock and the rail (its tag), and Record is reached by its address until Part 8 */
+  ok(!!d.querySelector('#roster .place[data-m="vendors"][data-act="nav.vendors"]') && !d.querySelector('#roster .place[data-m="record"]'), "and Vendors stands in the dock and the rail, Record in neither");
   /* H5 */
   const kinds = d.getElementById("nKinds"), afil = d.getElementById("afil");
   ok(kinds && afil && [kinds, afil].every((m) => m.matches(".amb-filter__menu[hidden]") && !m.closest(".amb-head") && m.parentNode.matches(".amb-filter")
@@ -137,10 +138,11 @@ export async function run({ ok, pageWork }) {
       "taking another part shows All again, so a kind chosen on To do never narrows Pending: " + both);
     await p.click(byAct(D, "part.needs.todo"));
     const aps = [...D.querySelectorAll("#roster [data-approve]")];
-    ok(aps.length === 5 && aps.every((a) => !a.hidden && /^Approve, \d+ to approve$/.test(a.getAttribute("aria-label")) && !a.querySelector("[data-approve-n]").hidden && /^\d+$/.test(a.querySelector("[data-approve-n]").textContent)),
+    /* 05 Dec 2026, Vendors part 5b: the page draws six places, each with its head (Vendors beside Record, which left the rail but not the page), so each count of the places is six */
+    ok(aps.length === 6 && aps.every((a) => !a.hidden && /^Approve, \d+ to approve$/.test(a.getAttribute("aria-label")) && !a.querySelector("[data-approve-n]").hidden && /^\d+$/.test(a.querySelector("[data-approve-n]").textContent)),
       "Approve is said on every place with the rows that wait, never hidden: " + JSON.stringify(aps.map((a) => [a.hidden, a.querySelector("[data-approve-n]").textContent])));
     const words = () => [...D.querySelectorAll("#roster [data-ledger] .aled__word")].map((w) => w.classList.contains("amb-status__word"));
-    ok(words().length === 5 && words().every((w) => w === false), "until a check is read Ledger keeps its word on a phone too: " + JSON.stringify(words()));
+    ok(words().length === 6 && words().every((w) => w === false), "until a check is read Ledger keeps its word on a phone too: " + JSON.stringify(words()));
     const live = D.getElementById("aBarLive");
     ok(live.matches(".amb-status__live") && live.querySelector(".amb-chip__dot") && live.textContent === "Live" && !live.querySelector(".amb-status__word"), "Live is a dot and its word, which every phone draws: " + live.outerHTML.slice(0, 120));
     const hb = D.getElementById("aBarHours"), lab = hb.querySelector(".amb-status__label");
@@ -152,7 +154,7 @@ export async function run({ ok, pageWork }) {
   try {
     await q.work.quiet();
     const words = [...q.d.querySelectorAll("#roster [data-ledger] .aled__word")].map((w) => w.classList.contains("amb-status__word"));
-    ok(words.length === 5 && words.every(Boolean), "once the tick says it, Ledger's word is one a phone does without: " + JSON.stringify(words));
+    ok(words.length === 6 && words.every(Boolean), "once the tick says it, Ledger's word is one a phone does without: " + JSON.stringify(words));
     await q.click(byAct(q.d, "nav.shop"));
     ok(!q.d.querySelector("#oShop [data-heat]").hidden && [...q.d.querySelectorAll("#roster [data-heat]")].every((c) => !c.hidden), "while salt's supply is tight every place says so, Settings too");
   } finally { q.w.close(); }
@@ -160,7 +162,7 @@ export async function run({ ok, pageWork }) {
   try {
     await z.work.quiet();
     const ns = [...z.d.querySelectorAll("#roster [data-approve-n]")];
-    ok(ns.length === 5 && ns.every((n) => n.textContent === "0" && n.hasAttribute("data-zero") && !n.closest("[data-approve]").hidden), "with nothing waiting Approve says 0, greyed, on every place: " + JSON.stringify(ns.map((n) => n.textContent)));
+    ok(ns.length === 6 && ns.every((n) => n.textContent === "0" && n.hasAttribute("data-zero") && !n.closest("[data-approve]").hidden), "with nothing waiting Approve says 0, greyed, on every place: " + JSON.stringify(ns.map((n) => n.textContent)));
   } finally { z.w.close(); }
   process.off("unhandledRejection", swallow);
 }

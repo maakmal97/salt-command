@@ -26,20 +26,20 @@
  {
   "name": "Record's strip is a salt-ds slider (16 Nov 2026)",
   "file": "stmt/page.js",
-  "find": "<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES",
-  "replace": "<div class=\"salt-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES"
+  "find": "<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "<div class=\"salt-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
  },
  {
   "name": "Customers has no strip (16 Nov 2026)",
   "file": "stmt/page.js",
-  "find": "p === \"shop\" || p === \"record\" || p === \"customers\" || p === \"needs\"\n  ?",
-  "replace": "p === \"shop\" || p === \"record\" || p === \"needs\"\n  ?"
+  "find": "p === \"shop\" || p === \"record\" || p === \"customers\" || p === \"needs\" || p === \"vendors\"\n  ?",
+  "replace": "p === \"shop\" || p === \"record\" || p === \"needs\" || p === \"vendors\"\n  ?"
  },
  {
   "name": "Shop's parts wrap (16 Nov 2026; 22 Nov 2026: they slide on one row)",
   "file": "stmt/page.js",
-  "find": "amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES",
-  "replace": "amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES"
+  "find": "amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
  },
  {
   "name": "Orders' parts are a salt-ds slider (16 Nov 2026)",

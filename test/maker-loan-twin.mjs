@@ -46,7 +46,7 @@ async function ownerLoan(wd, pageWork) {
     }
   });
   answerSheets(dom.window, asked, () => answer);   /* a twin is put to him on the page's Sheet (Phase 2c); each is answered as it comes up */
-  dom.window.document.querySelector('button[data-act="nav.record"]').click(); await work.quiet();
+  /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView); await work.quiet();
   const section = [...dom.window.document.querySelectorAll("#makerInputs .maker-input")]
     .find((s) => s.querySelector("h3")?.textContent === "Loan");
   const set = (label, value) => { if (tileGroup(section, label)) tile(section, label, value); else field(section, label).value = value; };

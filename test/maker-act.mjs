@@ -13,6 +13,7 @@ import { landingPage, PSHAPE } from "../stmt/page.js";
 import * as C from "../tools/stmt-crypto.mjs";
 import { slipSeal } from "../tools/seed-vault.mjs";
 import { installSockets } from "./live-fakes.mjs";
+import { vendorAnswer } from "./vendor-fixtures.mjs";
 
 /* ONE SLIP KEY, as the vault holds it (12 Oct 2026, Phase 2b): an ECDH P-256 pair whose private half is sealed under an invented passphrase exactly as the vault seals
    it (PBKDF2 150,000 rounds, AES-GCM), and a four-byte JPEG sealed to its public half by the laptop's own slipSeal. Made once and kept, since the key takes a moment. */
@@ -74,6 +75,12 @@ export function byAct(root, act, key) {
   if (!all.length && act === "part.orders.payments" && key === undefined) {
     const doc = root.ownerDocument || root, w = doc.defaultView;
     return { click() { w.location.hash = "#orders/payments"; w.dispatchEvent(new w.Event("hashchange")); }, getAttribute: (k) => (k === "data-act" ? act : null), address: "#orders/payments" };
+  }
+  /* 05 Dec 2026 (Vendors part 5b): Record left the rail (Vendors took its slot); its place and its parts stand in the page and are reached by address (#record, #record/entry) until Part 8, so an older check that enters Record
+     goes the way a person does, by the address, and a control the page does not draw any more is that address */
+  if (!all.length && key === undefined && (act === "nav.record" || /^part\.record\./.test(act))) {
+    const doc = root.ownerDocument || root, w = doc.defaultView, part = act === "nav.record" ? "" : "/" + act.slice("part.record.".length);
+    return { click() { w.location.hash = "#record" + part; w.dispatchEvent(new w.Event("hashchange")); }, getAttribute: (k) => (k === "data-act" ? act : null), address: "#record" + part };
   }
   if (key === undefined) return all[0] || null;
   const holds = (e) => ACT_KEYS.some((k) => e.getAttribute(k) === String(key));
@@ -182,10 +189,11 @@ export function cardOf(doc, id) {
 export const CONTROLS = 'button, input:not([type="hidden"]), select, textarea, summary, a[href], [role="button"], [role="tab"]';
 /* his page: the roster shell, the ended screen, the one control of his in a customer's view, the sheet that shows a code, the look Sheet, the
    yes or no Sheet an order card asks on, and the Sheet of the one unlock */
-export const OWNER_ROOTS = "#roster, #aEnded, #lock, .salt-sheet.ho, .amb-sheet.ho, #lookSheet, #ynSheet, #vaultSheet";
+/* 05 Dec 2026, Vendors part 5b: the Vendors place's own sheets (Price history, Spend, Add a note) are audited with the rest */
+export const OWNER_ROOTS = "#roster, #aEnded, #lock, .salt-sheet.ho, .amb-sheet.ho, #lookSheet, #ynSheet, #vaultSheet, .amb-sheet.vsheet";
 /* 17 Nov 2026, the move to Ambient (the third red fix): Approve's cards are article.amb-task, a link or join row li.amb-row.glrow, a Sheet dialog.amb-sheet; the salt-era names stay beside */
-const CARDS = ".maker-card, .maker-input, .maker-extra-trade, .maker-reward, .maker-offer, .oacct, [data-need], .glink, .salt-sheet, .amb-sheet, article.amb-task, li.amb-row.glrow, li.glpanel, nav, #afil";
-const PANELS = "#mHome, #oOrders, #oCustomers, #oRecord, #oShop, #oAccts, #oLinks, #oCards, #aEnded, #lock";
+const CARDS = ".maker-card, .maker-input, .maker-extra-trade, .maker-reward, .maker-offer, .oacct, .ovendor, [data-need], .glink, .salt-sheet, .amb-sheet, article.amb-task, li.amb-row.glrow, li.glpanel, nav, #afil";
+const PANELS = "#mHome, #oOrders, #oCustomers, #oVendors, #oRecord, #oShop, #oAccts, #oLinks, #oCards, #aEnded, #lock";
 const where = (c) => {
   const at = c.closest(CARDS) || c.closest(PANELS);
   const key = at && ACT_KEYS.map((k) => at.getAttribute(k)).find(Boolean);
@@ -305,6 +313,9 @@ export async function richOwnerPage({ pageWork, failInputs = false, hash = "", r
     if (route.startsWith("/all/maker/customer-reading/")) return { ok: true, reading: { customer: true, code: "CX1-ZED", rates: [{ date: "2026-10-01", rate: 100 }, { date: "2026-10-08", rate: 110 }],
       unitNow: 110, highest: 110, cadence: { every: 7, orders: 2, last: "2026-10-08" }, dueIn: 1, loyal: { units: 3, every: 20, earned: 0, paused: false, why: null, order: null, unit: null },
       cost: 58, held: 0, suggest: { pct: 0.1, why: "" }, gain: null, pair: false } };
+    /* 05 Dec 2026 (Vendors part 5b): the Vendors place's two readings, a list of six vendors and a page for each, from test/vendor-fixtures.mjs */
+    const vend = vendorAnswer(route);
+    if (vend) return vend;
     if (route === "/all/maker/ledger") return { ok: true, version: 1, orders: 0, open: [], pending: [], recent: [] };
     if (route === "/all/maker/offsets") return { ok: true, offers: [{ code: "AX1-ZED", units: 1, rm: 100, saleDate: "2026-10-01", rid: "off-1" }] };
     if (route === "/all/maker/claims") return via(claims)({ ok: true, claims: [{ id: "c-1", u: U1, amount: 50, state: "waiting", slip: "s-1" },
@@ -399,6 +410,19 @@ export async function drawEverything(p) {
   await click(byAct(d, "acct.open", U1));
   await click(byAct(d.getElementById("aopen"), "acct.show-code"));
   await click(byAct(d.getElementById("aopen"), "acct.order-for"));
+  /* 05 Dec 2026 (Vendors part 5b): the Vendors place, its list, a vendor's page, its three sheets (Price history, Spend, Add a note), a vendor that is also a customer, and Compare, each audited as it stands */
+  await click(byAct(d, "nav.vendors"));
+  p.snap("Vendors, the list");
+  await click(byAct(d, "vend.open", "a:SP2-LUM"));
+  p.snap("a vendor's page");
+  await click(byAct(d, "vend.history", "SP2-LUM")); p.snap("Price history, a sheet"); await click(byAct(d, "vend.sheet-close"));
+  await click(byAct(d, "vend.spend", "SP2-LUM")); p.snap("Spend, a sheet"); await click(byAct(d, "vend.sheet-close"));
+  await click(byAct(d, "vend.note", "SP2-LUM")); p.snap("Add a note, a sheet"); await click(byAct(d, "vend.sheet-close"));
+  await click(byAct(d, "vend.open", "a:CX1-ZED"));
+  p.snap("a vendor that is also a customer");
+  await click(byAct(d, "part.vendors.compare"));
+  p.snap("Compare");
+  await click(byAct(d, "part.vendors.vendors"));
   /* a stranger's link */
   await click(byAct(d, "nav.needs"));
   await click(byAct(d, "need.show-link", U2));

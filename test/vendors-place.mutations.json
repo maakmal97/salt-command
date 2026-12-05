@@ -1,0 +1,758 @@
+[
+  {
+    "name": "R1 Record is back in the rail",
+    "file": "stmt/page.js",
+    "find": "[\"customers\", \"Customers\"], [\"vendors\", \"Vendors\"], [\"shop\", \"Settings\"]];",
+    "replace": "[\"customers\", \"Customers\"], [\"vendors\", \"Vendors\"], [\"record\", \"Record\"], [\"shop\", \"Settings\"]];"
+  },
+  {
+    "name": "R1 Vendors wears the shop's icon",
+    "file": "stmt/page.js",
+    "find": "customers: \"people\", vendors: \"tag\",",
+    "replace": "customers: \"people\", vendors: \"store\","
+  },
+  {
+    "name": "R2 Compare comes first in the tab row",
+    "file": "stmt/page.js",
+    "find": "vendors: [[\"vendors\", \"Vendors\"], [\"compare\", \"Compare\"]],",
+    "replace": "vendors: [[\"compare\", \"Compare\"], [\"vendors\", \"Vendors\"]],"
+  },
+  {
+    "name": "R3 the rail counts every vendor, not the ones To do",
+    "file": "stmt/owner.js",
+    "find": "setCount('vendors', pool.filter(function(v){ return v.state==='now'; }).length);",
+    "replace": "setCount('vendors', pool.length);"
+  },
+  {
+    "name": "R4 the address #record opens nothing",
+    "file": "stmt/owner.js",
+    "find": "customers:['customers',''], vendors:['vendors',''], record:['record',''], shop:['shop',''],",
+    "replace": "customers:['customers',''], vendors:['vendors',''], shop:['shop',''],"
+  },
+  {
+    "name": "L1 the notice's words say receive",
+    "file": "stmt/owner.js",
+    "find": "if(pay>0.004) bits.push([rmShort(pay),' to pay']);",
+    "replace": "if(pay>0.004) bits.push([rmShort(pay),' to receive']);"
+  },
+  {
+    "name": "L1 the notice joins every figure with a semicolon",
+    "file": "stmt/owner.js",
+    "find": "box.appendChild(document.createTextNode(i===bits.length-1?' and ':'; '));",
+    "replace": "box.appendChild(document.createTextNode('; '));"
+  },
+  {
+    "name": "L1 the notice's figures are not bold",
+    "file": "stmt/owner.js",
+    "find": "box.appendChild(el('b',null,x[0])); box.appendChild(document.createTextNode(x[1]));",
+    "replace": "box.appendChild(document.createTextNode(x[0])); box.appendChild(document.createTextNode(x[1]));"
+  },
+  {
+    "name": "L2 quiet leaves out a vendor with no lot",
+    "file": "stmt/owner.js",
+    "find": "quiet:function(v){ return v.quiet==null||v.quiet>=30; }",
+    "replace": "quiet:function(v){ return v.quiet>=30; }"
+  },
+  {
+    "name": "L2 On order leaves out goods on the way",
+    "file": "stmt/owner.js",
+    "find": "onorder:function(v){ return v.onOrder>0||v.onWay>0; },",
+    "replace": "onorder:function(v){ return v.onOrder>0; },"
+  },
+  {
+    "name": "L3 To pay takes every vendor",
+    "file": "stmt/owner.js",
+    "find": "topay:function(v){ return v.toPay>0; },",
+    "replace": "topay:function(v){ return v.toPay>=0; },"
+  },
+  {
+    "name": "L3 Late takes every vendor",
+    "file": "stmt/owner.js",
+    "find": "late:function(v){ return v.late>0; },",
+    "replace": "late:function(v){ return v.late>=0; },"
+  },
+  {
+    "name": "L3 the filter menu names the customer's bar",
+    "file": "stmt/owner.js",
+    "find": "bar:'#vfil button[data-f]', filters:VFILTER,",
+    "replace": "bar:'#afil button[data-f]', filters:VFILTER,"
+  },
+  {
+    "name": "L4 every vendor stands in FYI",
+    "file": "stmt/owner.js",
+    "find": "var v=vFlat(a), s={sev:v.state||'watch', word:'', age:'', rm:0, late:false, act:'open'};",
+    "replace": "var v=vFlat(a), s={sev:'watch', word:'', age:'', rm:0, late:false, act:'open'};"
+  },
+  {
+    "name": "L5 a lot that is late says no day",
+    "file": "stmt/owner.js",
+    "find": "s.age=L.length?units(L[0].qty)+' due '+fmtWhen(L[0].expectedOn)+(v.late>1?', '+(v.late-1)+' more':''):'';",
+    "replace": "s.age=L.length?units(L[0].qty):'';"
+  },
+  {
+    "name": "L5 the books follow a hyphen, not a dot",
+    "file": "stmt/owner.js",
+    "find": "return text+(books?' \\\\u00b7 '+books:'');",
+    "replace": "return text+(books?' - '+books:'');"
+  },
+  {
+    "name": "L5 a vendor owed is called Owing",
+    "file": "stmt/owner.js",
+    "find": "s.word=v.toPay>0?'To pay':'Goods short'; s.rm=v.toPay;",
+    "replace": "s.word=v.toPay>0?'Owing':'Goods short'; s.rm=v.toPay;"
+  },
+  {
+    "name": "L5 a row's other sums are left off",
+    "file": "stmt/owner.js",
+    "find": "if(more.length) text='; '+more.join('; ');",
+    "replace": "if(more.length) text='';"
+  },
+  {
+    "name": "L5 a quiet vendor loses its day",
+    "file": "stmt/owner.js",
+    "find": "s.word='Quiet'; s.age='since '+fmtWhen(v.lastBought);",
+    "replace": "s.word='Quiet'; s.age='';"
+  },
+  {
+    "name": "L6 the row's pill says Buy",
+    "file": "stmt/owner.js",
+    "find": "var b=aPill('Log a purchase','vend.log',a.code,true,true);",
+    "replace": "var b=aPill('Buy','vend.log',a.code,true,true);"
+  },
+  {
+    "name": "L6 the row's text opens another act",
+    "file": "stmt/owner.js",
+    "find": "way:vendorWay, act:'vend.open',",
+    "replace": "way:vendorWay, act:'vend.view',"
+  },
+  {
+    "name": "L7 the foot counts parties",
+    "file": "stmt/owner.js",
+    "find": "n.textContent=vList?pool.length+(pool.length===1?' vendor':' vendors'):'Reading.';",
+    "replace": "n.textContent=vList?pool.length+(pool.length===1?' vendor':' parties'):'Reading.';"
+  },
+  {
+    "name": "L8 typing in the find field draws nothing",
+    "file": "stmt/owner.js",
+    "find": "document.getElementById('vq').addEventListener('input', drawVendorList);",
+    "replace": ""
+  },
+  {
+    "name": "L8 the find field matches nothing",
+    "file": "stmt/owner.js",
+    "find": "pool:function(){ return vList?vList.vendors:[]; }, ready:function(){ return !!vList; }, hay:function(v){ return v.code; },",
+    "replace": "pool:function(){ return vList?vList.vendors:[]; }, ready:function(){ return !!vList; }, hay:function(v){ return ''; },"
+  },
+  {
+    "name": "L9 a row draws its books as chips",
+    "file": "stmt/owner.js",
+    "find": "if(S.tail) sub.appendChild(document.createTextNode(S.tail(a, s)));",
+    "replace": "if(S.tail){ sub.appendChild(document.createTextNode(S.tail(a, s))); (a.books||[]).forEach(function(b){ sub.appendChild(bookChip(b)); }); }"
+  },
+  {
+    "name": "P1 the way back says Back",
+    "file": "stmt/owner.js",
+    "find": "back:{act:'vend.back', to:'vendors', word:'All vendors'}, page:vendorPane,",
+    "replace": "back:{act:'vend.back', to:'vendors', word:'Back'}, page:vendorPane,"
+  },
+  {
+    "name": "P2 the head draws no chip for a book",
+    "file": "stmt/owner.js",
+    "find": "chips:(a.books||[]).map(bookChip)};",
+    "replace": "chips:[]};"
+  },
+  {
+    "name": "P2 the freight hint is taken for a customer's page differing",
+    "file": "stmt/owner.js",
+    "find": "hint:vendorFreight(a), hintKey:'data-freight', loans:false,",
+    "replace": "hint:vendorFreight(a), loans:false,"
+  },
+  {
+    "name": "P3 Deliveries come before Prices",
+    "file": "stmt/owner.js",
+    "find": "order:['stand','orders','prices','deliveries','notes','vloans','also'],",
+    "replace": "order:['stand','orders','deliveries','prices','notes','vloans','also'],"
+  },
+  {
+    "name": "P4 Where it stands draws a row that holds nothing",
+    "file": "stmt/owner.js",
+    "find": "var x=s[k[0]]; if(!x||!(+x.rm>0.004)) return;",
+    "replace": "var x=s[k[0]]; if(!x) return;"
+  },
+  {
+    "name": "P4 a vendor with nothing says nothing",
+    "file": "stmt/owner.js",
+    "find": "stand.foot('Nothing is owed either way and nothing is on order.').classList.add('atot');",
+    "replace": "stand.foot('').classList.add('atot');"
+  },
+  {
+    "name": "P5 To pay is red whatever its lots",
+    "file": "stmt/owner.js",
+    "find": "return {word:'To pay', fig:rmShort(a.stands.toPay.rm), hot:!!s.late}; }],",
+    "replace": "return {word:'To pay', fig:rmShort(a.stands.toPay.rm), hot:true}; }],"
+  },
+  {
+    "name": "P5 On the way reads the money on order",
+    "file": "stmt/owner.js",
+    "find": "[function(a){ return +(a.stands.onWay||{}).rm>0.004; }, function(a){ return {word:'On the way', fig:rmShort(a.stands.onWay.rm), hot:false}; }],",
+    "replace": "[function(a){ return +(a.stands.onOrder||{}).rm>0.004; }, function(a){ return {word:'On the way', fig:rmShort(a.stands.onWay.rm), hot:false}; }],"
+  },
+  {
+    "name": "P5 Owed back is the last but one",
+    "file": "stmt/owner.js",
+    "find": "[function(){ return true; }, function(){ return {word:'To pay', fig:'Nil', hot:false}; }]",
+    "replace": "[function(){ return true; }, function(){ return {word:'To pay', fig:'None', hot:false}; }]"
+  },
+  {
+    "name": "P6 the freight of a lot waiting under Approve is counted",
+    "file": "stmt/owner.js",
+    "find": "if(!l.waiting&&l.stage!=='ended'&&l.stage!=='done'&&pick(l)) sum+=+l.freight||0;",
+    "replace": "if(l.stage!=='ended'&&l.stage!=='done'&&pick(l)) sum+=+l.freight||0;"
+  },
+  {
+    "name": "P6 the freight of an ended lot is counted",
+    "file": "stmt/owner.js",
+    "find": "if(!l.waiting&&l.stage!=='ended'&&l.stage!=='done'&&pick(l)) sum+=+l.freight||0;",
+    "replace": "if(!l.waiting&&l.stage!=='done'&&pick(l)) sum+=+l.freight||0;"
+  },
+  {
+    "name": "P7 the Orders row is called Orders",
+    "file": "stmt/owner.js",
+    "find": "var row=aOpens('Their orders', o.value, o.act, o.key);",
+    "replace": "var row=aOpens('Orders', o.value, o.act, o.key);"
+  },
+  {
+    "name": "P7 the Orders row counts the orders done as finished",
+    "file": "stmt/owner.js",
+    "find": "if(o.done) bits.push(o.done+' done');",
+    "replace": "if(o.done) bits.push(o.done+' finished');"
+  },
+  {
+    "name": "P8 the Orders row opens Customers",
+    "file": "stmt/owner.js",
+    "find": "function ordersFor(code){ showPlace('orders','todo',{fresh:true,push:true}); }",
+    "replace": "function ordersFor(code){ showPlace('customers','accounts',{fresh:true,push:true}); }"
+  },
+  {
+    "name": "P9 Log a purchase opens a sale",
+    "file": "stmt/owner.js",
+    "find": "{pick:['record.trade.direction','purchase']},",
+    "replace": "{pick:['record.trade.direction','sale']},"
+  },
+  {
+    "name": "P9 Log a purchase leaves the vendor out",
+    "file": "stmt/owner.js",
+    "find": "{set:['record.trade.party',code]}]); }",
+    "replace": "]); }"
+  },
+  {
+    "name": "P10 a tile of seventeen lots says no range",
+    "file": "stmt/owner.js",
+    "find": "else if(p.lots>2){ note='RM '+vTwo(p.rateLow)",
+    "replace": "else if(p.lots>20){ note='RM '+vTwo(p.rateLow)"
+  },
+  {
+    "name": "P10 the spark leaves its first rate out",
+    "file": "stmt/owner.js",
+    "find": "var t=rateTile('vendor',{rates:rates, label:",
+    "replace": "var t=rateTile('vendor',{rates:rates.slice(1), label:"
+  },
+  {
+    "name": "P10 each book has its own container of tiles",
+    "file": "stmt/owner.js",
+    "find": "P.forEach(function(p){ tiles.appendChild(vendorTile(p).firstChild); }); sec.appendChild(tiles); }",
+    "replace": "P.forEach(function(p){ sec.appendChild(vendorTile(p)); }); }"
+  },
+  {
+    "name": "P10 a tile's label drops its book",
+    "file": "stmt/owner.js",
+    "find": "label:vCap(p.book)+', newest lot a unit',",
+    "replace": "label:'Newest lot a unit',"
+  },
+  {
+    "name": "P11 a tier reads to the end",
+    "file": "stmt/owner.js",
+    "find": "word=!next?units(from)+' and over':to>from?from+' to '+units(to):units(from);",
+    "replace": "word=units(from);"
+  },
+  {
+    "name": "P11 the quote is not said to be read only",
+    "file": "stmt/owner.js",
+    "find": "g.foot('Set on the Desk; read only here.'); sec.appendChild(g);",
+    "replace": "g.foot(''); sec.appendChild(g);"
+  },
+  {
+    "name": "P12 the cost is headed Costs",
+    "file": "stmt/owner.js",
+    "find": "var cg=aGroup('Cost a unit now','acost');",
+    "replace": "var cg=aGroup('Costs','acost');"
+  },
+  {
+    "name": "P13 Price history says Last lots",
+    "file": "stmt/owner.js",
+    "find": "hr=aOpens('Price history', 'Last '+vLots(most),",
+    "replace": "hr=aOpens('Price history', 'Last lots',"
+  },
+  {
+    "name": "P13 Spend says in, not since",
+    "file": "stmt/owner.js",
+    "find": "rmShort(total)+' since '+V_MON[",
+    "replace": "rmShort(total)+' in '+V_MON["
+  },
+  {
+    "name": "P14 a tile of one lot says nothing of its lot",
+    "file": "stmt/owner.js",
+    "find": "else note=vLots(p.lots)+', '+units(p.units);",
+    "replace": "else note='';"
+  },
+  {
+    "name": "P14 a book with no lot says None yet",
+    "file": "stmt/owner.js",
+    "find": "if(p.rateNow==null) note='Not landed yet';",
+    "replace": "if(p.rateNow==null) note='None yet';"
+  },
+  {
+    "name": "P15 the bars run newest first",
+    "file": "stmt/owner.js",
+    "find": "var lots=p.history.slice(0,8).reverse(), top=",
+    "replace": "var lots=p.history.slice(0,8), top="
+  },
+  {
+    "name": "P15 the scale steps by sevens",
+    "file": "stmt/owner.js",
+    "find": "[1,2,2.5,5,10].map(function(m){ return m*mag; })",
+    "replace": "[1,3,7,10].map(function(m){ return m*mag; })"
+  },
+  {
+    "name": "P16 the figures leave the lot's day out",
+    "file": "stmt/owner.js",
+    "find": "th=el('th',null,(l.rid||'')+', '+fmtWhen(l.date))",
+    "replace": "th=el('th',null,(l.rid||''))"
+  },
+  {
+    "name": "P17 a book chosen in the sheet draws the same book",
+    "file": "stmt/owner.js",
+    "find": "b.addEventListener('click', function(){ cur=p.book; draw(); }); seg.appendChild(b);",
+    "replace": "b.addEventListener('click', function(){ draw(); }); seg.appendChild(b);"
+  },
+  {
+    "name": "P18 Close gives no focus back",
+    "file": "stmt/owner.js",
+    "find": "try{ if(from&&from.isConnected) from.focus(); }catch(e){}",
+    "replace": ""
+  },
+  {
+    "name": "P19 the sheet shows the last nine lots",
+    "file": "stmt/owner.js",
+    "find": "var lots=p.history.slice(0,8).reverse(), top=",
+    "replace": "var lots=p.history.slice(0,10).reverse(), top="
+  },
+  {
+    "name": "P20 a month leaves its freight out",
+    "file": "stmt/owner.js",
+    "find": "'Goods '+rmShort(m.goods)+', freight '+rmShort(m.freight)",
+    "replace": "'Goods '+rmShort(m.goods)"
+  },
+  {
+    "name": "P20 the share is headed Shares",
+    "file": "stmt/owner.js",
+    "find": "var g=aGroup('Share of each book\\\\u2019s buying','ashare');",
+    "replace": "var g=aGroup('Shares','ashare');"
+  },
+  {
+    "name": "P21 Deliveries opens on the last 90 days",
+    "file": "stmt/owner.js",
+    "find": "var days=D.days||90, now=vWin[key]||'all';",
+    "replace": "var days=D.days||90, now=vWin[key]||'recent';"
+  },
+  {
+    "name": "P21 the hint reads every vendor with a lead",
+    "file": "stmt/owner.js",
+    "find": "if(t.lead===0&&t.leadOf>0) box.appendChild(",
+    "replace": "if(t.leadOf>0) box.appendChild("
+  },
+  {
+    "name": "P22 the segment reads all time whatever is chosen",
+    "file": "stmt/owner.js",
+    "find": "var t=D[vWin[key]||'all']||{}, ul=el('ul','amb-list amb-list--ruled');",
+    "replace": "var t=D.all||{}, ul=el('ul','amb-list amb-list--ruled');"
+  },
+  {
+    "name": "P23 the segment chooses the last 90 days whatever is tapped",
+    "file": "stmt/owner.js",
+    "find": "b.addEventListener('click', function(){ vWin[key]=w[0]; draw(); });",
+    "replace": "b.addEventListener('click', function(){ vWin[key]='recent'; draw(); });"
+  },
+  {
+    "name": "P24 a vendor timed on nothing says Not timed",
+    "file": "stmt/owner.js",
+    "find": "line('On time','No lot timed yet',null)",
+    "replace": "line('On time','Not timed',null)"
+  },
+  {
+    "name": "P24 a vendor with nothing ordered draws a meter",
+    "file": "stmt/owner.js",
+    "find": "ul.appendChild(sp==null?line('Short','No units ordered',null):line(",
+    "replace": "ul.appendChild(sp==null?line('Short','No units ordered',null,0):line("
+  },
+  {
+    "name": "P25 a mark says it was made on Salt Admin",
+    "file": "stmt/owner.js",
+    "find": "by:mark?'You, on Goods received':'You, on Salt Admin'};",
+    "replace": "by:'You, on Salt Admin'};"
+  },
+  {
+    "name": "P25 the journal is a plain list",
+    "file": "stmt/owner.js",
+    "find": "var box=el('div','amb-stack'), ol=el('ol','amb-journal');",
+    "replace": "var box=el('div','amb-stack'), ol=el('ol','amb-list');"
+  },
+  {
+    "name": "P26 notes stand in the order they come",
+    "file": "stmt/owner.js",
+    "find": ".slice().sort(function(x, y){ return String(y.at||y.date||'').localeCompare(String(x.at||x.date||'')); }).map(function(n){",
+    "replace": ".map(function(n){"
+  },
+  {
+    "name": "P27 the note field holds three thousand characters",
+    "file": "stmt/owner.js",
+    "find": "ta.rows=4; ta.maxLength=300;",
+    "replace": "ta.rows=4; ta.maxLength=3000;"
+  },
+  {
+    "name": "P27 the shut notice says locked",
+    "file": "stmt/owner.js",
+    "find": "amb.notice('Open it to check the words for names.',false,'Vault shut.')",
+    "replace": "amb.notice('Open it to check the words for names.',false,'Locked.')"
+  },
+  {
+    "name": "P28 a note with words goes with the vault shut",
+    "file": "stmt/owner.js",
+    "find": "send.disabled=!words||v!=='ok';",
+    "replace": "send.disabled=!words||v==='hit';"
+  },
+  {
+    "name": "P29 a Send forced past the held button skips the sender",
+    "file": "stmt/owner.js",
+    "find": "var said=await sendEdit(body2);",
+    "replace": "var said=''; try{ await refs('/all/maker/inputs/edit',Object.assign({at:new Date().toISOString()},body2)); }catch(e){ said=e.message; }"
+  },
+  {
+    "name": "P30 the lock does not reach the open sheet",
+    "file": "stmt/owner.js",
+    "find": "if(vSh&&vSh.paint) vSh.paint();",
+    "replace": ""
+  },
+  {
+    "name": "P31 the refusal does not tell him to take the name out",
+    "file": "stmt/owner.js",
+    "find": "err.textContent=v==='hit'?NOTE_NAME_SAID+' Names stay on this device: take it out to send.':'';",
+    "replace": "err.textContent=v==='hit'?NOTE_NAME_SAID:'';"
+  },
+  {
+    "name": "P33 a clean note is held as in error",
+    "file": "stmt/owner.js",
+    "find": "lab.classList.toggle('is-error',v==='hit');",
+    "replace": "lab.classList.toggle('is-error',true);"
+  },
+  {
+    "name": "P34 the follow-up day is sent as when",
+    "file": "stmt/owner.js",
+    "find": "if(next.value) body2.next=next.value;",
+    "replace": "if(next.value) body2.when=next.value;"
+  },
+  {
+    "name": "P34 a note is sent as a delivery mark",
+    "file": "stmt/owner.js",
+    "find": "var body2={kind:'partyNote', party:a.code,",
+    "replace": "var body2={kind:'lotMark', party:a.code,"
+  },
+  {
+    "name": "P35 the sheet stays open once the note is sent",
+    "file": "stmt/owner.js",
+    "find": "if(ctx&&ctx.said&&ctx.said.isConnected) ctx.said.textContent=vSaid;\n      vSheetShut();",
+    "replace": "if(ctx&&ctx.said&&ctx.said.isConnected) ctx.said.textContent=vSaid;"
+  },
+  {
+    "name": "P36 a refused note closes its sheet",
+    "file": "stmt/owner.js",
+    "find": "if(said){ say.textContent=said; paint(); return; }",
+    "replace": "if(said){ vSheetShut(); return; }"
+  },
+  {
+    "name": "P37 a loan with something left is a plain row",
+    "file": "stmt/owner.js",
+    "find": "if(left){ var go=aOpens(name,",
+    "replace": "if(!left){ var go=aOpens(name,"
+  },
+  {
+    "name": "P38 a loan row opens nothing",
+    "file": "stmt/owner.js",
+    "find": "go.addEventListener('click', function(){ repayFor(l.rid); }); g.add(go); }",
+    "replace": "g.add(go); }"
+  },
+  {
+    "name": "P39 Lend or borrow opens the gift form",
+    "file": "stmt/owner.js",
+    "find": "formFor('loan','entry',[{set:['record.loan.party',a.code]}]);",
+    "replace": "formFor('gift','entry',[{set:['record.loan.party',a.code]}]);"
+  },
+  {
+    "name": "P40 a vendor with no loan says nothing",
+    "file": "stmt/owner.js",
+    "find": "if(!mine.length) g.add(aLine('With '+a.code,'None'));",
+    "replace": ""
+  },
+  {
+    "name": "P41 every vendor is also a customer",
+    "file": "stmt/owner.js",
+    "find": "if(!a.alsoCustomer) return null;",
+    "replace": ""
+  },
+  {
+    "name": "P42 Also a customer is headed Customer",
+    "file": "stmt/owner.js",
+    "find": "var g=aGroup('Both sides','aalso'),",
+    "replace": "var g=aGroup('Customer','aalso'),"
+  },
+  {
+    "name": "P43 Also a customer opens no card",
+    "file": "stmt/owner.js",
+    "find": "showPlace('customers','accounts',{fresh:true,push:true}); openCard(acct.username); } }};",
+    "replace": "showPlace('customers','accounts',{fresh:true,push:true}); } }};"
+  },
+  {
+    "name": "P44 the end group holds no map row",
+    "file": "stmt/owner.js",
+    "find": "endList.add(rn); endList.add(pl);",
+    "replace": "endList.add(rn);"
+  },
+  {
+    "name": "P44 the foot's pill is not full width",
+    "file": "stmt/owner.js",
+    "find": "var b=aBtn('Log a purchase','amb-pill amb-pill--block apill','vend.log',a.code);",
+    "replace": "var b=aBtn('Log a purchase','amb-pill apill','vend.log',a.code);"
+  },
+  {
+    "name": "P45 Change a name opens the map form",
+    "file": "stmt/owner.js",
+    "find": "formFor('change-a-name-or-place','customers',",
+    "replace": "formFor('place-on-the-map','customers',"
+  },
+  {
+    "name": "P46 Place on the map opens the name form",
+    "file": "stmt/owner.js",
+    "find": "formFor('place-on-the-map','customers',[{set:['record.place.party',a.code]}]);",
+    "replace": "formFor('change-a-name-or-place','customers',[{set:['record.place.party',a.code]}]);"
+  },
+  {
+    "name": "P47 the foot's pill opens nothing",
+    "file": "stmt/owner.js",
+    "find": "var b=aBtn('Log a purchase','amb-pill amb-pill--block apill','vend.log',a.code);\n    b.addEventListener('click', function(){ purchaseFor(a.code); });",
+    "replace": "var b=aBtn('Log a purchase','amb-pill amb-pill--block apill','vend.log',a.code);"
+  },
+  {
+    "name": "P48 a row's pill opens Log a purchase for no one",
+    "file": "stmt/owner.js",
+    "find": "b.addEventListener('click', function(){ purchaseFor(a.code); });\n    c._add(b);",
+    "replace": "b.addEventListener('click', function(){ purchaseFor(''); });\n    c._add(b);"
+  },
+  {
+    "name": "P49 the first tab leaves a vendor's page open",
+    "file": "stmt/owner.js",
+    "find": "if(t&&vOpen&&tp.getAttribute('data-place')==='vendors'&&t.getAttribute('data-part')==='vendors') partyOpen('vendor', null);",
+    "replace": ""
+  },
+  {
+    "name": "C1 Compare names no lowest lot",
+    "file": "stmt/owner.js",
+    "find": "+(low&&n>1?'; '+low.code+'\\\\u2019s newest lot is the lowest a unit.':'.')));",
+    "replace": "+'.'));"
+  },
+  {
+    "name": "C1 the book tabs do not wrap",
+    "file": "stmt/owner.js",
+    "find": "var seg=el('div','amb-segment amb-segment--wrap'); seg.setAttribute('role','group'); seg.setAttribute('aria-label','Book');\n    books.forEach(function(b){\n      var t=",
+    "replace": "var seg=el('div','amb-segment'); seg.setAttribute('role','group'); seg.setAttribute('aria-label','Book');\n    books.forEach(function(b){\n      var t="
+  },
+  {
+    "name": "C2 the newest lot reads the median",
+    "file": "stmt/owner.js",
+    "find": "['Newest lot',function(r){ return r.rateNow==null?'None':vTwo(r.rateNow); }],",
+    "replace": "['Newest lot',function(r){ return r.rateMedian==null?'None':vTwo(r.rateMedian); }],"
+  },
+  {
+    "name": "C2 the units read the lots",
+    "file": "stmt/owner.js",
+    "find": "['Units',function(r){ return vNum(r.units); }],",
+    "replace": "['Units',function(r){ return vNum(r.lots); }],"
+  },
+  {
+    "name": "C2 a lead of nothing says None",
+    "file": "stmt/owner.js",
+    "find": "['Lead time',function(r){ return r.lead==null?'None':r.lead+' d'; }],",
+    "replace": "['Lead time',function(r){ return !r.lead?'None':r.lead+' d'; }],"
+  },
+  {
+    "name": "C2 last bought keeps its year",
+    "file": "stmt/owner.js",
+    "find": "function vShort(day){ var s=fmtWhen(day), t=vList&&vList.today?fmtWhen(vList.today):''; return t&&s.slice(-4)===t.slice(-4)?s.slice(0,-5):s; }",
+    "replace": "function vShort(day){ return fmtWhen(day); }"
+  },
+  {
+    "name": "C3 a book chosen on Compare draws the same book",
+    "file": "stmt/owner.js",
+    "find": "t.addEventListener('click', function(){ vBook=b; drawCompare(); }); seg.appendChild(t);",
+    "replace": "t.addEventListener('click', function(){ drawCompare(); }); seg.appendChild(t);"
+  },
+  {
+    "name": "C4 a vendor's code carries no mark in the head",
+    "file": "stmt/owner.js",
+    "find": "th.appendChild(whoTag(el('span','acode',r.code),r.code));",
+    "replace": "th.appendChild(el('span','acode',r.code));"
+  },
+  {
+    "name": "N1 New vendor says Add a vendor",
+    "file": "stmt/page.js",
+    "find": "newRow(\"New vendor\", \"vend.new\")",
+    "replace": "newRow(\"Add a vendor\", \"vend.new\")"
+  },
+  {
+    "name": "N1 the new row draws no plus",
+    "file": "stmt/page.js",
+    "find": "<span class=\"amb-action__icon\">' + AMB.glyph(\"plus\", \"sm\") + \"</span>\" + word",
+    "replace": "<span class=\"amb-action__icon\"></span>' + word"
+  },
+  {
+    "name": "N2 New vendor sets the Role to Customer",
+    "file": "stmt/owner.js",
+    "find": "document.querySelector('[data-act=\"vend.new\"]').addEventListener('click', function(){ newParty('supplier'); });",
+    "replace": "document.querySelector('[data-act=\"vend.new\"]').addEventListener('click', function(){ newParty('customer'); });"
+  },
+  {
+    "name": "N2 the Role's word is Supplier",
+    "file": "stmt/owner.js",
+    "find": "{value:'supplier',label:'Vendor'},",
+    "replace": "{value:'supplier',label:'Supplier'},"
+  },
+  {
+    "name": "N3 New customer sets the Role to Vendor",
+    "file": "stmt/owner.js",
+    "find": "document.querySelector('[data-act=\"acct.new\"]').addEventListener('click', function(){ newParty('customer'); });",
+    "replace": "document.querySelector('[data-act=\"acct.new\"]').addEventListener('click', function(){ newParty('supplier'); });"
+  },
+  {
+    "name": "N3 the form is not opened",
+    "file": "stmt/owner.js",
+    "find": "f.kind.value=kind; f.kind.dispatchEvent(new Event('change',{bubbles:true}));\n    openForm('new-customer');\n  }",
+    "replace": "f.kind.value=kind; f.kind.dispatchEvent(new Event('change',{bubbles:true}));\n  }"
+  },
+  {
+    "name": "M1 a filter is chosen without partyFilter",
+    "file": "stmt/owner.js",
+    "find": "partyFilter('vendor', b.getAttribute('data-f'));",
+    "replace": "{ vFilter=b.getAttribute('data-f'); drawVendorList(); }"
+  },
+  {
+    "name": "M2 the list's rows are a lookalike copy",
+    "file": "stmt/owner.js",
+    "find": "g.rows.forEach(function(a){ partyRow(side, a).forEach(function(n){ list.appendChild(n); }); });",
+    "replace": "g.rows.forEach(function(a){ var li=el('li','amb-row arow'); li.setAttribute('data-u',S.id(a)); li.textContent=S.who(a); list.appendChild(li); });"
+  },
+  {
+    "name": "M3 the page is a lookalike copy",
+    "file": "stmt/owner.js",
+    "find": "hold.replaceWith(partyPage('vendor', r));",
+    "replace": "hold.replaceWith(el('section','ovendor scard'));"
+  },
+  {
+    "name": "M3 the tile is drawn with the customer's side",
+    "file": "stmt/owner.js",
+    "find": "var t=rateTile('vendor',{rates:rates,",
+    "replace": "var t=rateTile('customer',{rates:rates,"
+  },
+  {
+    "name": "M4 Orders is the vendor's own copy",
+    "file": "stmt/owner.js",
+    "find": "order:['stand','orders','prices','deliveries','notes','vloans','also'],\n    slots:{prices:vendorPrices,",
+    "replace": "order:['stand','vorders','prices','deliveries','notes','vloans','also'],\n    slots:{vorders:function(c, a, ctx){ partyOrders(c, a, ctx); }, prices:vendorPrices,"
+  },
+  {
+    "name": "M5 the account card draws the orders group",
+    "file": "stmt/owner.js",
+    "find": "order:['stand','thread','sign','more','loans','story'],",
+    "replace": "order:['stand','orders','thread','sign','more','loans','story'],"
+  },
+  {
+    "name": "D7 the empty vendor's line names a book",
+    "file": "stmt/owner.js",
+    "find": "stand.foot('Nothing is owed either way and nothing is on order.').classList.add('atot');",
+    "replace": "stand.foot('Nothing is owed either way and no oil is on order.').classList.add('atot');"
+  },
+  {
+    "name": "D7 a sheet's hint names a book",
+    "file": "stmt/owner.js",
+    "find": "'Each lot\\\\u2019s own price and freight over the units received; a lot on order or on the way has no rate yet.'",
+    "replace": "'Each lot\\\\u2019s own price and freight over the units received; a lot of rice on order has no rate yet.'"
+  },
+  {
+    "name": "D1 the Orders row carries no act",
+    "file": "stmt/owner.js",
+    "find": "var row=aOpens('Their orders', o.value, o.act, o.key);",
+    "replace": "var row=aOpens('Their orders', o.value, '', o.key);"
+  },
+  {
+    "name": "D1 both windows of Deliveries carry one key",
+    "file": "stmt/owner.js",
+    "find": "var b=aBtn(w[1],'amb-segment__opt','vend.window',w[0]);",
+    "replace": "var b=aBtn(w[1],'amb-segment__opt','vend.window','all');"
+  },
+  {
+    "name": "D1 the figures summary carries no act",
+    "file": "stmt/owner.js",
+    "find": "det.appendChild(actOn(el('summary',null,'The figures'),'vend.figures'));",
+    "replace": "det.appendChild(el('summary',null,'The figures'));"
+  },
+  {
+    "name": "D2 a button draws a class no layer has",
+    "file": "stmt/owner.js",
+    "find": "add=aBtn('Add a note','amb-action','vend.note',a.code);",
+    "replace": "add=aBtn('Add a note','amb-action vend-card','vend.note',a.code);"
+  },
+  {
+    "name": "D2 a hook is no longer drawn",
+    "file": "stmt/owner.js",
+    "find": "box=el('div','adelbox')",
+    "replace": "box=el('div')"
+  },
+  {
+    "name": "D3 the site layer carries a rule for a hook nothing draws",
+    "file": "stmt/statement-css.js",
+    "find": ".acust__tiles, .avend__tiles { margin: 0; }",
+    "replace": ".acust__tiles, .avend__tiles, #vghost { margin: 0; }"
+  },
+  {
+    "name": "D3 the narrow rule that hides the list is gone",
+    "file": "stmt/statement-css.js",
+    "find": "#oVend.open .afind, #oVend.open #vlist, ",
+    "replace": ""
+  },
+  {
+    "name": "D4 the page is not hidden before it is opened",
+    "file": "stmt/statement-css.js",
+    "find": "#oVend:not(.open) #vside, ",
+    "replace": ""
+  },
+  {
+    "name": "D5 the way back is 20px high",
+    "file": "stmt/statement-css.js",
+    "find": ".aback { justify-self: start; }",
+    "replace": ".aback { justify-self: start; min-height: 20px; height: 20px; }"
+  },
+  {
+    "name": "D6 the tiles are given 3000px",
+    "file": "stmt/statement-css.js",
+    "find": ".acust__tiles, .avend__tiles { margin: 0; }",
+    "replace": ".acust__tiles, .avend__tiles { margin: 0; width: 3000px; }"
+  }
+]

@@ -36,7 +36,7 @@ export async function run({ ok, pageWork }) {
     p.tap = async (act, key) => { const c = byAct(d, act, key); if (c) c.click(); await p.work.quiet(); return !!c; };
     p.bar = () => d.getElementById("unsentBar");
     p.where = () => {
-      const place = (d.querySelector('.amb-tabbar .place[aria-current="page"]') || { getAttribute: () => "" }).getAttribute("data-m");
+      const place = (d.querySelector('.amb-tabbar .place[aria-current="page"]') || { getAttribute: () => ((d.querySelector('.aparts [aria-pressed="true"]') || { parentNode: { getAttribute: () => "" } }).parentNode.getAttribute("data-place")) }).getAttribute("data-m");   /* 05 Dec 2026, Vendors part 5b: Record has no button in the rail, so with none marked the place is the one whose part is pressed */
       const strip = d.querySelector('.aparts[data-place="' + place + '"]');
       const part = strip && (strip.querySelector('[aria-selected="true"], [aria-pressed="true"]') || { getAttribute: () => "" }).getAttribute("data-part");
       return place + (part ? "/" + part : "");

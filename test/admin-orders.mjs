@@ -114,7 +114,7 @@ export async function run({ ok, pageWork }) {
     p.retained = () => [...d.querySelectorAll("#makerInputs section[data-formmenu]")].filter(shown).map((s) => s.querySelector("h3").textContent);
     p.tap = async (act, key) => { const c = byAct(d, act, key); if (c) c.click(); await p.work.quiet(); return !!c; };
     p.where = () => {
-      const place = (d.querySelector('.amb-tabbar .place[aria-current="page"]') || { getAttribute: () => "" }).getAttribute("data-m");
+      const place = (d.querySelector('.amb-tabbar .place[aria-current="page"]') || { getAttribute: () => ((d.querySelector('.aparts [aria-pressed="true"]') || { parentNode: { getAttribute: () => "" } }).parentNode.getAttribute("data-place")) }).getAttribute("data-m");   /* 05 Dec 2026, Vendors part 5b: Record has no button in the rail, so with none marked the place is the one whose part is pressed */
       /* 2 Nov 2026 (Orders on the canvas): Payments, Group, Ledger and Approve have no tab in the Segment, so their part is the address's */
       const part = (d.querySelector('.aparts[data-place="' + place + '"] [aria-selected="true"], .aparts[data-place="' + place + '"] [aria-pressed="true"]') || { getAttribute: () => (p.w.location.hash.split("/")[1] || "") }).getAttribute("data-part");
       return place + (part ? "/" + part : "");
@@ -463,15 +463,19 @@ export async function run({ ok, pageWork }) {
      so the one tap is Record's own button in the dock and the rail, which stands on every place */
   p = await open();
   try {
-    const d = p.d, rec = d.querySelector('#roster .amb-tabbar .place[data-m="record"]'), { at, top } = ownerCss();
-    ok(!d.getElementById("oAdd") && !byAct(d, "nav.add") && !d.querySelector("#roster > .amb-appbar") && !!rec && rec.tagName === "BUTTON" && rec.getAttribute("data-act") === "nav.record"
-      && rec.getAttribute("aria-label") === "Record" && !!rec.querySelector("svg") && byAct(d, "nav.record") === rec,
-    "no + orb stands on Salt Admin: Record is one button in the dock, found by its act and named by a label: " + (rec && rec.outerHTML.slice(0, 200)));
+    /* 05 Dec 2026, Vendors part 5b: Record left the dock and the rail, and Vendors took its slot (its tag, its own count); Record is entered by its address, #record, until Part 8 moves its forms, so the one
+       dock button that stands on every place is Vendors', and Record is the place he is in with no button marked */
+    const d = p.d, rec = d.querySelector('#roster .amb-tabbar .place[data-m="vendors"]'), { at, top } = ownerCss();
+    ok(!d.getElementById("oAdd") && !byAct(d, "nav.add") && !d.querySelector("#roster > .amb-appbar") && !!rec && rec.tagName === "BUTTON" && rec.getAttribute("data-act") === "nav.vendors"
+      && /^Vendors(, \d+ waiting)?$/.test(rec.getAttribute("aria-label")) && !!rec.querySelector("svg") && byAct(d, "nav.vendors") === rec && !d.querySelector('#roster .amb-tabbar .place[data-m="record"]'),
+    "no + orb stands on Salt Admin: Vendors is one button in the dock, found by its act and named by a label, and Record has none: " + (rec && rec.outerHTML.slice(0, 200)));
     const there = [];
     for (const place of ["needs", "orders", "customers", "shop"]) { await p.tap("nav." + place); there.push(shown(rec)); }
     ok(there.length === 4 && there.every(Boolean), "it stands on Needs you, Orders, Customers and Settings: " + there.join());
+    await p.tap("nav.vendors");
+    ok(shown(rec) && rec.getAttribute("aria-current") === "page", "and on Vendors it is the place he is in, marked");
     await p.tap("nav.record");
-    ok(shown(rec) && rec.getAttribute("aria-current") === "page", "and on Record it is the place he is in, marked");
+    ok(!d.querySelector('#roster .amb-tabbar .place[aria-current="page"]') && p.where() === "record/entry", "and on Record, entered by its address, no button of the rail is marked: " + p.where());
     await p.tap("nav.needs");
     p.posts.length = 0;
     await p.tap("nav.record");

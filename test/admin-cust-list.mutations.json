@@ -98,8 +98,8 @@
  {
   "name": "the parts are not Ambient segment (22 Nov 2026, the place head: the customers' parts still draw, as a plain group)",
   "file": "stmt/page.js",
-  "find": "'<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES",
-  "replace": "'<div class=\"aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES"
+  "find": "'<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "'<div class=\"aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
  },
  {
   "name": "a row text carries no act (re-aimed 05 Dec 2026, Vendors part 5a: the line moved with the lift)",
@@ -128,7 +128,7 @@
  {
   "name": "6 the filter stands before the find field (22 Nov 2026, the place head)",
   "file": "stmt/page.js",
-  "find": "'<div class=\"afind\"><div class=\"amb-search\">'",
-  "replace": "'<div class=\"afind\"><div class=\"amb-filter\"></div><div class=\"amb-search\">'"
+  "find": "'<div class=\"afind\"><div class=\"amb-search\">' + AMB.glyph(\"search\", \"sm\")\n        + '<input class=\"amb-input mono\" id=\"rq\"",
+  "replace": "'<div class=\"afind\"><div class=\"amb-filter\"></div><div class=\"amb-search\">' + AMB.glyph(\"search\", \"sm\")\n        + '<input class=\"amb-input mono\" id=\"rq\""
  }
 ]

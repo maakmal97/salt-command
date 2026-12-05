@@ -62,6 +62,7 @@ export const OWNER_JS = `
   var PLACE_READ={
     needs:function(){ drawNeeds(); readNeeds(); },
     orders:function(){ loadMaker(); loadMakerClaims(); },
+    vendors:function(){ loadVendors(); },
     record:function(){ loadMakerInputs(); }
   };
   var PART_READ={
@@ -101,7 +102,7 @@ export const OWNER_JS = `
   function addrFor(place, part){ var p=PARTS[place]; return '#'+place+(part&&p&&part!==p[0]?'/'+part:''); }
   /* THE ADDRESSES. A place and a part have one each, #orders and #orders/ready; the old ones stay as addresses, each to where its
      section went: #maker is Orders, #more is Shop, #accounts and #links are those parts of Customers, #cards the associates' report card. */
-  var ADDR={needs:['needs',''], orders:['orders',''], customers:['customers',''], record:['record',''], shop:['shop',''],
+  var ADDR={needs:['needs',''], orders:['orders',''], customers:['customers',''], vendors:['vendors',''], record:['record',''], shop:['shop',''],
     maker:['orders',''], more:['shop',''], accounts:['customers','accounts'], links:['customers','links'], cards:['customers','associates']};
   /* 17 Oct 2026: Approve moved from Record to Orders, as the Desk's Order book took it; the old address #record/approve lands there */
   /* 18 Nov 2026 (his answer D): Group orders is a part of Settings; its old address under Orders lands there */
@@ -498,10 +499,11 @@ export const OWNER_JS = `
     head.appendChild(whoTag(el('h2','amb-section'+(v.plain?'':' ahead__code'),v.title),v.code));
     line.appendChild(el('span','amb-chip ahead__kind'+(s.sev==='now'?' amb-chip--neg':s.sev==='soon'?' amb-chip--warn':''),s.word));
     if(s.age) line.appendChild(el('span','nage'+(s.late?' amb-neg nage--late':''),s.age));
+    (v.chips||[]).forEach(function(n){ line.appendChild(n); });   /* 05 Dec 2026 (Vendors part 5b): a vendor's books are chips on its head, their marks kept off its row */
     line.appendChild(el('span','un',v.under));
     head.appendChild(line);
     if(f){ var fb=amb.node(amb.stat(f.word,f.fig)); fb.classList.add('ahead__fig'); if(f.hot) fb.querySelector('.amb-stat__value').classList.add('amb-neg'); head.appendChild(fb); }
-    if(v.hint){ var dl=el('p','amb-field__hint ahead__differs',v.hint); dl.setAttribute('data-differs',''); head.appendChild(dl); }   /* 20 Nov 2026: their page is the sealed one */
+    if(v.hint){ var dl=el('p','amb-field__hint ahead__differs',v.hint); dl.setAttribute(v.hintKey||'data-differs',''); head.appendChild(dl); }   /* 20 Nov 2026: their page is the sealed one */
     c.appendChild(head);
     S.order.forEach(function(k){ (PARTY_SLOT[k]||S.slots[k])(c, a, ctx); });
     /* the one main action and its answer are the pane's foot, pinned at the foot of the open account */
@@ -825,6 +827,7 @@ export const OWNER_JS = `
   function rateTile(side, o){
     var p=SIDES[side].tile, rates=o.rates, tile=el('div','amb-tiles '+p+'__tiles'), tl=el('div','amb-tile '+p+'__tile');
     tl.appendChild(el('span','amb-tile__label',o.label)); tl.appendChild(el('span','amb-tile__figure',o.figure));
+    if(o.note) tl.appendChild(el('span','amb-tile__delta '+(o.tone||'amb-muted'),o.note));   /* 05 Dec 2026 (Vendors part 5b): its range, or its move from the lot before, under the figure (o.tone amb-pos for a fall) */
     /* a spark is a line between points: under two rates there is none to draw (the divide by the count less one would be nought), and the tile stands with its label and figure alone */
     if(rates.length>1){
       var lo=Math.min.apply(null,rates), hi=Math.max.apply(null,rates), span=hi-lo||1;
@@ -1121,6 +1124,7 @@ export const OWNER_JS = `
     sub.appendChild(el('span',s.sev==='now'||s.late?'amb-neg':null,s.word));
     if(s.age) sub.appendChild(document.createTextNode(', '+s.age));
     if(+s.rm>0.004){ sub.appendChild(document.createTextNode(', ')); sub.appendChild(el('span',s.mine?'amb-neg':null,rmShort(s.rm))); }
+    if(S.tail) sub.appendChild(document.createTextNode(S.tail(a, s)));   /* 05 Dec 2026 (Vendors part 5b): what a side says after the sum, a vendor's other sums, its lots and its books */
     tx.appendChild(sub); open.appendChild(tx);
     open.setAttribute('aria-label', s.word+(s.age?', '+s.age:'')+': '+who+S.also(a)+(s.rm?', '+rmShort(s.rm):''));
     if(S.opened()===id){ open.setAttribute('aria-current','true'); li.setAttribute('aria-current','true'); }
@@ -1253,6 +1257,507 @@ export const OWNER_JS = `
   }
   /* the open account: its way back, then the account's card, which ends in the one main action, pinned at the pane's foot */
   function openCard(u){ partyOpen('customer', u); }
+  /* ====== VENDORS (05 Dec 2026, Vendors part 5b, docs/plan-vendors.html "The Vendors place": the mirror of Customers, drawn by the same functions) ======
+     Vendors is the place in Record's slot of the rail: the list of vendors (Part 2's GET /all/maker/vendors) and, beside it from 960px and in its place below, a vendor's page
+     (GET /all/maker/vendor-of/<CODE>), both through partyList, partyRow, partyOpen and partyPage with the side vendor; and Compare, a book's vendors a column. A vendor is a roster code
+     and is never a name here: the code, and with Show names the name on this device. A row's pill and the page's foot are Log a purchase, which until Part 6 opens Record's purchase form
+     (purchaseFor is the one place Part 6 changes). Nothing here prices or books: a note goes to the Desk as a partyNote edit through the one sender (sendEdit) and waits under Approve. */
+  var vFilter='all', vOpen=null, vList=null, vBusy=false, vBook=null, vWin={}, vSaid='';
+  var VFILTER={
+    all:function(){ return true; },
+    topay:function(v){ return v.toPay>0; },
+    onorder:function(v){ return v.onOrder>0||v.onWay>0; },
+    late:function(v){ return v.late>0; },
+    quiet:function(v){ return v.quiet==null||v.quiet>=30; }
+  };
+  var V_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function vCap(b){ var k=String(b||''); return k.charAt(0).toUpperCase()+k.slice(1); }
+  function vLots(n){ return n+(n===1?' lot':' lots'); }
+  function vMonth(m){ var p=String(m||'').split('-'); return V_MON[(+p[1]||1)-1]+' '+p[0]; }
+  function vNum(n){ return (Number(n)||0).toLocaleString('en-MY',{maximumFractionDigits:2}); }
+  function vTwo(n){ return (Number(n)||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  /* a page's reading drawn the list's way: the row's own figures, so one state function serves the list and the page */
+  function vFlat(a){
+    if(a.toPay!==undefined) return a;
+    var s=a.stands||{}, o=a.orders||{}, rmOf=function(k){ return +(s[k]&&s[k].rm)||0; };
+    return {code:a.code, books:a.books||[], state:a.state, toPay:rmOf('toPay'), onWay:rmOf('onWay'), onOrder:rmOf('onOrder'), owedBack:rmOf('owedBack'), late:a.late||0, waiting:a.waiting||0,
+      open:o.open||0, done:o.done||0, ended:o.ended||0, lastBought:a.lastBought||null, quiet:a.quiet==null?null:a.quiet};
+  }
+  /* WHERE A VENDOR STANDS, a word, an age and a sum (partyRow's line): Late (the oldest lot's units and its day), To pay, Goods short, On the way, On order, Owed back, Quiet, or the last lot's day */
+  function vLateLots(v){
+    return (vList&&vList.lots||[]).filter(function(l){ return l.code===v.code&&l.word==='Late'&&!l.waiting; })
+      .sort(function(x, y){ return String(x.expectedOn||'').localeCompare(String(y.expectedOn||'')); });
+  }
+  function vendorState(a){
+    var v=vFlat(a), s={sev:v.state||'watch', word:'', age:'', rm:0, late:false, act:'open'};
+    if(v.late>0){
+      var L=vLateLots(v); s.word='Late'; s.late=true;
+      s.age=L.length?units(L[0].qty)+' due '+fmtWhen(L[0].expectedOn)+(v.late>1?', '+(v.late-1)+' more':''):'';
+    }
+    else if(v.state==='now'){ s.word=v.toPay>0?'To pay':'Goods short'; s.rm=v.toPay; }
+    else if(v.state==='soon'){
+      if(v.onWay>0){ s.word='On the way'; s.rm=v.onWay; }
+      else if(v.onOrder>0){ s.word='On order'; s.rm=v.onOrder; }
+      else s.word='Goods part received';
+    }
+    else if(v.owedBack>0){ s.word='Owed back'; s.rm=v.owedBack; }
+    else if(v.lastBought&&v.quiet!=null&&v.quiet>=30){ s.word='Quiet'; s.age='since '+fmtWhen(v.lastBought); }
+    else if(v.lastBought){ s.word='Last lot'; s.age=fmtWhen(v.lastBought); }
+    else s.word='No lot yet';
+    if(v.late>0&&v.toPay>0) s.rm=v.toPay;
+    return s;
+  }
+  /* what stands after the sum on a row's second line: the other sums it holds, else its lots, then its books ("To pay, RM 152; RM 480 on order · Oil, Gas") */
+  function vendorTail(a, s){
+    var v=vFlat(a), lead=v.toPay>0&&s.rm===v.toPay?'toPay':s.word==='On the way'?'onWay':s.word==='On order'?'onOrder':'', more=[];
+    [['toPay',' to pay'],['onWay',' on the way'],['onOrder',' on order']].forEach(function(k){ if(k[0]!==lead&&v[k[0]]>0) more.push(rmShort(v[k[0]])+k[1]); });
+    var text='';
+    if(more.length) text='; '+more.join('; ');
+    else if(lead==='onWay'||lead==='onOrder') text=', '+vLots(v.open);
+    else if(s.word==='Last lot'||s.word==='Quiet') text=', '+vLots(v.open+v.done+v.ended);
+    var books=(v.books||[]).map(vCap).join(', ');
+    return text+(books?' \\u00b7 '+books:'');
+  }
+  /* the one pill of a row, Log a purchase, keyed by the code; its answer stands under the row as every row's does */
+  function vendorWay(a, s, c){
+    var b=aPill('Log a purchase','vend.log',a.code,true,true);
+    b.setAttribute('aria-label','Log a purchase from '+a.code);
+    b.addEventListener('click', function(){ purchaseFor(a.code); });
+    c._add(b);
+  }
+  /* the notice at the head of the list, one sentence, money first: what is to pay, what is on order and what is on the way */
+  function drawVLead(pool){
+    var wrap=document.getElementById('vlead'), box=document.getElementById('vleadT'); if(!box) return;
+    var pay=0, order=0, way=0;
+    pool.forEach(function(v){ pay+=+v.toPay||0; order+=+v.onOrder||0; way+=+v.onWay||0; });
+    box.textContent='';
+    var bits=[];
+    if(pay>0.004) bits.push([rmShort(pay),' to pay']);
+    if(order>0.004) bits.push([rmShort(order),' on order']);
+    if(way>0.004) bits.push([rmShort(way),' on the way']);
+    bits.forEach(function(x, i){
+      if(i) box.appendChild(document.createTextNode(i===bits.length-1?' and ':'; '));
+      box.appendChild(el('b',null,x[0])); box.appendChild(document.createTextNode(x[1]));
+    });
+    if(bits.length) box.appendChild(document.createTextNode('.'));
+    else box.textContent='Nothing is to pay and nothing is on order.';
+    wrap.hidden=!vList;
+  }
+  function vendorHead(pool){
+    drawVLead(pool);
+    var n=document.getElementById('vcount'); if(n) n.textContent=vList?pool.length+(pool.length===1?' vendor':' vendors'):'Reading.';
+    /* the rail's count is the vendors To do (a lot late, short or unpaid) */
+    setCount('vendors', pool.filter(function(v){ return v.state==='now'; }).length);
+  }
+  function drawVendorList(){ if(OWNER) partyList('vendor'); }
+  function drawVendors(){ drawVendorList(); drawCompare(); }
+  async function loadVendors(quiet){
+    if(vBusy) return;
+    vBusy=true;
+    try{
+      var j=await refs('/all/maker/vendors');
+      vList=j.reading||null;
+      drawVendors();
+      if(vOpen) partyOpen('vendor', vOpen);
+    }catch(e){ if(quiet!==true) sayFail(e,'The vendors could not be read: '); }
+    finally{ vBusy=false; }
+  }
+  /* the page's own reading, by code: asked each time a page opens (a note or a lot changes it), and drawn where the page's place was held */
+  function vendorPane(box, row){
+    var hold=el('p','amb-empty','Reading.'); hold.setAttribute('role','status'); box.appendChild(hold);
+    var code=row.code; vSaid='';
+    refs('/all/maker/vendor-of/'+encodeURIComponent(code)).then(function(j){
+      if(!hold.isConnected||vOpen!==code) return;
+      var r=j.reading;
+      if(!r||r.vendor!==true){ hold.textContent='That code is no vendor yet.'; return; }
+      hold.replaceWith(partyPage('vendor', r));
+    },function(e){ if(hold.isConnected) hold.textContent='Could not read it: '+e.message; });
+  }
+  /* THE VENDOR'S PAGE, a slot at a time. The head: the code, a chip for where it stands, a chip for each book it sells, and the big figure with its freight said beside it, never folded in */
+  function vendorFreight(a){
+    var f=a.figure; if(!f||f.key==='owedBack') return '';
+    var pick={toPay:function(l){ return l.recv>0.0001&&l.oweRM>0; }, onWay:function(l){ return l.cash>0.004&&l.oweUnits>0.004; }, onOrder:function(l){ return l.cash<=0.004&&l.recv<=0.0001; }}[f.key];
+    var sum=0; (a.lots||[]).forEach(function(l){ if(!l.waiting&&l.stage!=='ended'&&l.stage!=='done'&&pick(l)) sum+=+l.freight||0; });
+    return sum>0.004?'Goods only; freight '+rmShort(sum)+' more.':'';
+  }
+  function vendorView(a){
+    return {id:a.code, title:a.code, code:a.code, plain:false, state:vendorState(a), under:'', hint:vendorFreight(a), hintKey:'data-freight', loans:false,
+      chips:(a.books||[]).map(bookChip)};
+  }
+  /* Where it stands draws only the rows that hold something, as the account card does */
+  function vendorStand(a, standRow){
+    var s=a.stands||{};
+    [['onOrder','On order'],['onWay','On the way'],['toPay','To pay'],['owedBack','Owed back'],['writtenOff','Written off']].forEach(function(k){
+      var x=s[k[0]]; if(!x||!(+x.rm>0.004)) return;
+      standRow(k[1], rmShort(x.rm)+', '+vLots(x.lots||0)+(k[0]==='onWay'&&+x.units>0?', '+units(x.units)+' to come':''));
+    });
+  }
+  function vendorStandFoot(a, stand){
+    var s=a.stands||{};
+    if(!['onOrder','onWay','toPay','owedBack','writtenOff'].some(function(k){ return s[k]&&+s[k].rm>0.004; })) stand.foot('Nothing is owed either way and nothing is on order.').classList.add('atot');
+  }
+  /* Orders, Notes and Also a: the groups both pages draw, one function each, the side saying what is in them (S.orders, S.notes, S.addNote, S.also) */
+  function partyOrders(c, a, ctx){
+    var o=ctx.S.orders(a), g=aGroup('Orders','aorders'); g.setAttribute('aria-label','Orders');
+    var row=aOpens('Their orders', o.value, o.act, o.key); row.addEventListener('click', o.open); g.add(row);
+    o.acts.forEach(function(x){ var b=aBtn(x[0],'amb-action',x[1],o.key); b.addEventListener('click', x[2]); g.add(b); });
+    c.appendChild(g);
+  }
+  function vendorOrders(a){
+    var o=a.orders||{}, bits=[];
+    if(o.open) bits.push(o.open+' open');
+    if(o.done) bits.push(o.done+' done');
+    if(o.ended) bits.push(o.ended+' ended');
+    return {value:bits.length?bits.join(', '):'None yet', act:'vend.orders', key:a.code, open:function(){ ordersFor(a.code); },
+      acts:[['Log a purchase','vend.orders-log',function(){ purchaseFor(a.code); }]]};
+  }
+  /* a note's or a mark's words, as the journal says them: the day he gave and the words as sent; a mark says what it found of the delivery first */
+  function vendorNotes(a){
+    return (a.notes||[]).slice().sort(function(x, y){ return String(y.at||y.date||'').localeCompare(String(x.at||x.date||'')); }).map(function(n){
+      var mark=n.how==='delivery', text=[];
+      if(mark){
+        var bits=[];
+        if(typeof n.onTime==='boolean') bits.push(n.onTime?'On time':'Late');
+        if(n.quality!=null) bits.push(n.quality+' of 5');
+        if(n.short!=null) bits.push(+n.short>0?units(n.short)+' short':'none short');
+        if(bits.length) text.push(bits.join(', ')+'.');
+      }
+      if(n.note) text.push(n.note+(/[.!?]$/.test(n.note)?'':'.'));
+      if(!mark&&n.next) text.push('Follow up on '+fmtWhen(n.next)+'.');
+      return {at:n.at||n.date, ref:mark?n.lot:a.code, kind:mark?'Delivery':'Note', text:text.join(' '), by:mark?'You, on Goods received':'You, on Salt Admin'};
+    });
+  }
+  function partyNotes(c, a, ctx){
+    var sec=el('section','asec anotes'); sec.setAttribute('aria-label','Notes'); sec.appendChild(el('h2','amb-section','Notes'));
+    var list=ctx.S.notes(a);
+    if(list.length){
+      var box=el('div','amb-stack'), ol=el('ol','amb-journal');
+      list.forEach(function(n){
+        var li=el('li','amb-journal__entry'), meta=el('p','amb-journal__meta'), t=document.createElement('time');
+        t.setAttribute('datetime',String(n.at||'')); t.textContent=fmtWhen(n.at);
+        meta.appendChild(t); meta.appendChild(el('span','amb-journal__ref',n.ref)); meta.appendChild(el('span','amb-journal__kind',n.kind));
+        li.appendChild(meta); li.appendChild(el('p','amb-journal__text',n.text)); li.appendChild(el('span','amb-journal__by',n.by));
+        ol.appendChild(li);
+      });
+      box.appendChild(ol); sec.appendChild(box);
+    }
+    var g=aGroup(null,'anoteact'), add=aBtn('Add a note','amb-action','vend.note',a.code);
+    g.add(add); var said=g.foot(vSaid); said.setAttribute('role','status'); said.setAttribute('data-note-said',''); ctx.said=said;
+    add.addEventListener('click', function(){ ctx.S.addNote(a, add, ctx); });
+    sec.appendChild(g); c.appendChild(sec);
+  }
+  function partyAlso(c, a, ctx){
+    var x=ctx.S.alsoRow(a); if(!x) return;
+    var g=aGroup('Both sides','aalso'), row=aOpens(x.word, x.value, x.act, x.key); row.addEventListener('click', x.open); g.add(row); c.appendChild(g);
+  }
+  PARTY_SLOT.orders=partyOrders; PARTY_SLOT.notes=partyNotes; PARTY_SLOT.also=partyAlso;
+  /* Prices: a tile a book (the newest lot's own rate a unit, its range or its move from the lot before, the last six as its spark), the live quote where this vendor holds it, the book's cost now,
+     and two rows that open a sheet. A lot's own price and freight over the units received is never the book's cost, which is the Desk's reading and says so. */
+  function vendorTile(p){
+    var rates=p.spark||[], note, tone='';
+    if(p.rateNow==null) note='Not landed yet';
+    else if(p.lots>2){ note='RM '+vTwo(p.rateLow)+' to '+vTwo(p.rateHigh)+' over '+p.lots+' lots'; }
+    else if(p.lots===2&&rates.length===2){ var d=Math.round((rates[1]-rates[0])*100)/100; note=d===0?'The same as the lot before':rmShort(Math.abs(d))+(d<0?' under':' over')+' the lot before'; tone=d<0?'amb-pos':''; }
+    else note=vLots(p.lots)+', '+units(p.units);
+    var t=rateTile('vendor',{rates:rates, label:vCap(p.book)+', newest lot a unit', figure:p.rateNow==null?'None':rmShort(p.rateNow), note:note, tone:tone,
+      aria:'A lot\\u2019s own price a unit, '+rates.map(function(x){ return rmShort(x); }).join(', ')});
+    t.setAttribute('data-book',p.book);
+    return t;
+  }
+  function vendorPrices(c, a, ctx){
+    var P=a.prices||[]; if(!P.length&&!(a.spend&&a.spend.months&&a.spend.months.length)) return;
+    var sec=el('section','asec aprices'); sec.setAttribute('aria-label','Prices'); sec.appendChild(el('h2','amb-section','Prices'));
+    if(P.length){ var tiles=el('div','amb-tiles avend__tiles'); P.forEach(function(p){ tiles.appendChild(vendorTile(p).firstChild); }); sec.appendChild(tiles); }
+    P.filter(function(p){ return p.quote&&p.quote.tiers&&p.quote.tiers.length; }).forEach(function(p){
+      var g=aGroup('Quote now, '+p.book.toLowerCase(),'aquote'); g.setAttribute('data-book',p.book);
+      p.quote.tiers.forEach(function(t, i, all){
+        var next=all[i+1], from=+t.qty, to=next?+next.qty-1:0, word=!next?units(from)+' and over':to>from?from+' to '+units(to):units(from);   /* a tier runs to the one above it: 1 to 19 units, 20 units and over */
+        g.add(aLine(word, t.rate==null?'':rmShort(t.rate)+' a unit'));
+      });
+      g.foot('Set on the Desk; read only here.'); sec.appendChild(g);
+    });
+    var cost=P.filter(function(p){ return p.costNow!=null; });
+    if(cost.length){
+      var cg=aGroup('Cost a unit now','acost');
+      cost.forEach(function(p){ var r=aLine(vCap(p.book), rmShort(p.costNow)); r.setAttribute('data-book',p.book); cg.add(r); });
+      cg.foot('The book\\u2019s cost from the trade reading, not this vendor\\u2019s price.'); sec.appendChild(cg);
+    }
+    var sh=aGroup(null,'asheets'), hist=P.filter(function(p){ return p.history&&p.history.length; }), months=(a.spend&&a.spend.months)||[];
+    if(hist.length){ var most=Math.max.apply(null,hist.map(function(p){ return p.history.length; })), hr=aOpens('Price history', 'Last '+vLots(most), 'vend.history', a.code); hr.addEventListener('click', function(){ historySheet(a, hr); }); sh.add(hr); }
+    if(months.length){
+      var total=months.reduce(function(s, m){ return s+(+m.goods||0)+(+m.freight||0); }, 0), sr=aOpens('Spend', rmShort(total)+' since '+V_MON[(+months[months.length-1].month.slice(5,7)||1)-1], 'vend.spend', a.code);
+      sr.addEventListener('click', function(){ spendSheet(a, sr); }); sh.add(sr);
+    }
+    if(hist.length||months.length) sec.appendChild(sh);
+    c.appendChild(sec);
+  }
+  /* Deliveries: a segment, the last 90 days or all time; Lead time, On time and Short (meters), Quality, and the lots cancelled or never delivered; and the hint when most leads are nothing */
+  function vendorDeliveries(c, a, ctx){
+    var D=a.deliveries||{}, sec=el('section','asec adeliveries'); sec.setAttribute('aria-label','Deliveries'); sec.appendChild(el('h2','amb-section','Deliveries'));
+    var seg=el('div','amb-segment'), box=el('div','adelbox'), key=a.code;
+    seg.setAttribute('role','group'); seg.setAttribute('aria-label','Over');
+    var days=D.days||90, now=vWin[key]||'all';
+    [['recent','Last '+days+' days'],['all','All time']].forEach(function(w){
+      var b=aBtn(w[1],'amb-segment__opt','vend.window',w[0]); b.setAttribute('aria-pressed',w[0]===now?'true':'false');
+      b.addEventListener('click', function(){ vWin[key]=w[0]; draw(); });   /* the segment presses its own option (Ambient's script) */
+      seg.appendChild(b);
+    });
+    function line(title, sub, amount, meter){
+      var li=el('li','amb-row'+(meter!=null?' amb-row--meter':'')), tx=el('span','amb-row__text');
+      tx.appendChild(el('span','amb-row__title',title)); if(sub) tx.appendChild(el('span','amb-row__sub',sub)); li.appendChild(tx);
+      if(meter!=null){ var p=el('progress','amb-meter'); p.max=100; p.value=Math.max(0,Math.min(100,meter)); p.setAttribute('aria-label',title+(sub?', '+sub:'')); li.appendChild(p); }
+      else if(amount!=null){ var tr=el('span','amb-row__trail'); tr.appendChild(el('span','amb-row__amount',amount)); li.appendChild(tr); }
+      li.setAttribute('data-line',title); return li;
+    }
+    function draw(){
+      var t=D[vWin[key]||'all']||{}, ul=el('ul','amb-list amb-list--ruled');
+      box.textContent='';
+      ul.appendChild(line('Lead time','Median days, ordered to goods received',t.lead==null?'None':vNum(t.lead)+' d'));
+      var pct=t.timed>0?Math.round(t.onTime/t.timed*100):null;
+      ul.appendChild(pct==null?line('On time','No lot timed yet',null):line('On time',t.onTime+' of '+vLots(t.timed)+', '+pct+'%',null,pct));
+      var sp=t.ordered>0?Math.round((+t.short||0)/t.ordered*1000)/10:null;
+      ul.appendChild(sp==null?line('Short','No units ordered',null):line('Short',vNum(t.short||0)+' of '+units(t.ordered)+' ordered',null,sp));
+      ul.appendChild(t.quality==null?line('Quality','No lot marked yet',null):line('Quality','Over '+(t.marked||0)+((t.marked||0)===1?' marked lot':' marked lots'),t.quality+' of 5'));
+      var bad=(t.cancelled||0)+(t.never||0);
+      ul.appendChild(line('Cancelled or never delivered',bad?bad+' of '+vLots(t.lots||0):'None of '+vLots(t.lots||0),null));
+      box.appendChild(ul);
+      if(t.lead===0&&t.leadOf>0) box.appendChild(el('p','amb-field__hint','Lead time reads short: most lots were logged the day they landed.'));
+    }
+    draw(); sec.appendChild(seg); sec.appendChild(box); c.appendChild(sec);
+  }
+  /* Loans: the loans with this code, each a row that opens Record's repayment while any is left, and Lend or borrow, Record's loan form with this code in it */
+  function vendorLoans(c, a, ctx){
+    var sec=el('section','asec abooks'); sec.setAttribute('aria-label','Loans'); sec.setAttribute('data-loans',a.code); sec.appendChild(el('h2','amb-section','Loans'));
+    var g=aGroup(null,'aloans'), mine=a.loans||[];
+    mine.forEach(function(l){
+      var cash=l.form==='cash', fmt=cash?rm:units, name=(l.direction==='in'?'Borrowed':'Lent')+(cash?'':' stock')+(l.date?', '+fmtWhen(l.date):''), left=+l.remaining>0.004;
+      if(left){ var go=aOpens(name, fmt(l.remaining)+' left', 'vend.repay', l.rid); go.setAttribute('data-loan',l.rid); go.addEventListener('click', function(){ repayFor(l.rid); }); g.add(go); }
+      else { var done=aLine(name,'Repaid'); done.setAttribute('data-loan',l.rid||''); g.add(done); }
+    });
+    if(!mine.length) g.add(aLine('With '+a.code,'None'));
+    var lend=aBtn('Lend or borrow','amb-action','vend.loan',a.code); lend.addEventListener('click', function(){ formFor('loan','entry',[{set:['record.loan.party',a.code]}]); }); g.add(lend);
+    sec.appendChild(g); c.appendChild(sec);
+  }
+  function vendorAlso(a){
+    if(!a.alsoCustomer) return null;
+    var acct=(OWNER&&OWNER.accounts||[]).filter(function(x){ return x.username&&x.code===a.code; })[0], st=acct?acctState(acct):null;
+    return {word:'Also a customer', value:st?st.word+(+st.rm>0.004?' '+rmShort(st.rm):''):'No account yet', act:'vend.also', key:a.code,
+      open:function(){ if(acct){ showPlace('customers','accounts',{fresh:true,push:true}); openCard(acct.username); } }};
+  }
+  function vendorEnd(a, endList, ctx){
+    var rn=aBtn('Change a name or place','amb-action','vend.rename',a.code), pl=aBtn('Place on the map','amb-action','vend.place',a.code);
+    rn.addEventListener('click', function(){ formFor('change-a-name-or-place','customers',[{set:['record.amend-id.party',a.code]}]); });
+    pl.addEventListener('click', function(){ formFor('place-on-the-map','customers',[{set:['record.place.party',a.code]}]); });
+    endList.add(rn); endList.add(pl);
+  }
+  function vendorPill(a, ctx){
+    var b=aBtn('Log a purchase','amb-pill amb-pill--block apill','vend.log',a.code);
+    b.addEventListener('click', function(){ purchaseFor(a.code); });
+    return b;
+  }
+  /* WHERE A TAP GOES. Orders found by a code, and Log a purchase, are Parts 7 and 6: until then Orders opens, and Record's purchase form opens with the vendor in it (the sale-or-purchase form, Type Purchase) */
+  function ordersFor(code){ showPlace('orders','todo',{fresh:true,push:true}); }
+  function purchaseFor(code){ formFor('sale-or-purchase','entry',[{pick:['record.trade.direction','purchase']},{set:['record.trade.party',code]}]); }
+  /* Record's forms reached by address (#record) until Part 8: a form is wanted by its slug and filled once Record's forms stand, as a loan's repayment is */
+  var formWant=null, addWant=null;
+  function applyForm(){
+    var w=formWant; if(!w) return;
+    var form=document.querySelector('#makerInputs [data-form="'+w.slug+'"]'); if(!form) return;
+    formWant=null;
+    (w.fills||[]).forEach(function(f){
+      if(f.pick){ var t=form.querySelector('[data-act="'+f.pick[0]+'"][data-key="'+f.pick[1]+'"]'); if(t) t.click(); }
+      if(f.set){
+        var c=form.querySelector('[data-act="'+f.set[0]+'"]');
+        if(c){ c.value=f.set[1]; c.dispatchEvent(new Event('input',{bubbles:true})); c.dispatchEvent(new Event('change',{bubbles:true})); }
+      }
+    });
+    openForm(w.slug);
+  }
+  function formFor(slug, part, fills){ formWant={slug:slug, fills:fills||[]}; showPlace('record',part,{fresh:true,push:true}); applyForm(); }
+  /* New vendor and New customer: the one Add ID form (Record's New customer) with its Role set; the stored kind of a vendor stays supplier */
+  function applyAdd(){
+    if(!addWant) return;
+    var f=joinForm; if(!f||!f.kind.isConnected) return;
+    var kind=addWant; addWant=null;
+    f.kind.value=kind; f.kind.dispatchEvent(new Event('change',{bubbles:true}));
+    openForm('new-customer');
+  }
+  function newParty(kind){ addWant=kind; showPlace('record','customers',{fresh:true,push:true}); applyAdd(); }
+  /* a sheet of this place: the system's native dialog, its head with the title and Close, a body and a foot; one at a time, and Close gives focus back to what opened it */
+  var vSh=null;
+  function vSheetShut(){
+    if(!vSh) return;
+    var from=vSh.from;
+    try{ if(vSh.box.close) vSh.box.close(); }catch(e){}
+    vSh.box.remove(); vSh=null;
+    try{ if(from&&from.isConnected) from.focus(); }catch(e){}
+  }
+  function vSheetOpen(title, from, withFoot){
+    vSheetShut();
+    var box=sheetNode('vSheet','vsheet','vShT'); if(sheetOwn) sheetOwn(box);
+    var head=el('div','amb-sheet__head'), body=el('div','amb-sheet__body'), foot=withFoot?el('div','amb-sheet__foot'):null, ttl=el('h2','amb-sheet__title',title), x=el('button','amb-circle');
+    ttl.id='vShT'; x.type='button'; x.setAttribute('aria-label','Close'); actOn(x,'vend.sheet-close'); x.appendChild(ambIcon('close'));
+    head.appendChild(ttl); head.appendChild(x); box.appendChild(head); box.appendChild(body); if(foot) box.appendChild(foot);
+    x.addEventListener('click', vSheetShut);
+    box.addEventListener('keydown', function(e){ if(e.key==='Escape'){ e.stopPropagation(); vSheetShut(); } });
+    sheetShow(box, vSheetShut);
+    vSh={box:box, body:body, foot:foot, from:from, paint:null};
+    try{ box.focus({preventScroll:true}); }catch(e){}
+    return vSh;
+  }
+  /* a figure's axis for the chart: the top of the scale is a round number over the highest rate, in five steps, so the bars stand against marks he can read */
+  function vScale(max){
+    var raw=(max||1)/5, mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)), step=[1,2,2.5,5,10].map(function(m){ return m*mag; }).filter(function(s){ return s>=raw-1e-9; })[0]||10*mag;
+    return {top:step*5, step:step};
+  }
+  /* Price history: one book's last lots as bars, a bar a lot oldest first, each lot's own rate; the figures stand beside them in a table, since a bar does not say its number */
+  function historySheet(a, from){
+    var sh=vSheetOpen('Price history, '+a.code, from), P=(a.prices||[]).filter(function(p){ return p.history&&p.history.length; }), body=sh.body;
+    var cur=P[0]&&P[0].book;
+    function draw(){
+      body.textContent='';
+      if(P.length>1){
+        var seg=el('div','amb-segment'); seg.setAttribute('role','group'); seg.setAttribute('aria-label','Book');
+        P.forEach(function(p){
+          var b=aBtn('','amb-segment__opt','vend.history-book',p.book); b.appendChild(bookChip(p.book)); b.setAttribute('aria-pressed',p.book===cur?'true':'false');
+          b.addEventListener('click', function(){ cur=p.book; draw(); }); seg.appendChild(b);
+        });
+        body.appendChild(seg);
+      }
+      var p=P.filter(function(x){ return x.book===cur; })[0], stack=el('div','amb-stack'); if(!p){ body.appendChild(el('p','amb-empty','No lot has landed yet.')); return; }
+      var lots=p.history.slice(0,8).reverse(), top=vScale(Math.max.apply(null,lots.map(function(l){ return +l.rate||0; }))), NS='http://www.w3.org/2000/svg';
+      var fig=el('figure','amb-chart'), cap=el('figcaption','amb-chart__title',vCap(p.book)+' a unit, by lot, RM '), plot=el('div','amb-chart__plot'), scale=el('ol','amb-chart__scale'), axis=el('ol','amb-chart__axis');
+      cap.appendChild(el('span','amb-chart__note','the last '+lots.length+(lots.length===1?' lot':' lots')));
+      scale.setAttribute('aria-hidden','true'); axis.setAttribute('aria-hidden','true');
+      for(var i=5;i>=0;i--) scale.appendChild(el('li',null,String(Math.round(top.step*i*100)/100)));
+      var svg=document.createElementNS(NS,'svg'), g=document.createElementNS(NS,'g');
+      svg.setAttribute('class','amb-chart__marks'); svg.setAttribute('viewBox','0 0 '+lots.length+' 10'); svg.setAttribute('preserveAspectRatio','none'); svg.setAttribute('aria-hidden','true');
+      g.setAttribute('transform','translate(0 10) scale(1 -1)');
+      lots.forEach(function(l, k){
+        var r=document.createElementNS(NS,'rect'); r.setAttribute('class','amb-series-1'); r.setAttribute('x',String(k+0.2)); r.setAttribute('y','0'); r.setAttribute('width','0.6'); r.setAttribute('height',String(Math.round((+l.rate||0)/top.top*1000)/100));
+        g.appendChild(r); axis.appendChild(el('li',null,String(l.rid||'')));
+      });
+      svg.appendChild(g); plot.appendChild(scale); plot.appendChild(svg); plot.appendChild(axis);
+      var det=el('details','amb-chart__figures'), tbl=el('table','amb-table'), tb=el('tbody');
+      det.open=true; det.appendChild(actOn(el('summary',null,'The figures'),'vend.figures'));
+      tbl.innerHTML='<thead><tr><th scope="col">Lot</th><th scope="col" class="is-num">A unit, RM</th></tr></thead>';
+      lots.forEach(function(l){ var tr=el('tr'), th=el('th',null,(l.rid||'')+', '+fmtWhen(l.date)), td=el('td','is-num',vTwo(l.rate)); th.setAttribute('scope','row'); tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr); });
+      tbl.appendChild(tb); det.appendChild(tbl);
+      fig.appendChild(cap); fig.appendChild(plot); fig.appendChild(det);
+      fig.appendChild(el('p','amb-basis','Each lot\\u2019s own price and freight over the units received; a lot on order or on the way has no rate yet.'));
+      stack.appendChild(fig); body.appendChild(stack);
+    }
+    draw();
+  }
+  /* Spend: by month, goods and freight apart, and this vendor's share of what each book bought */
+  function spendSheet(a, from){
+    var sh=vSheetOpen('Spend, '+a.code, from), body=sh.body, months=(a.spend&&a.spend.months)||[], share=(a.spend&&a.spend.share)||{}, ul=el('ul','amb-list amb-list--ruled');
+    months.forEach(function(m){
+      var li=el('li','amb-row'), tx=el('span','amb-row__text'), tr=el('span','amb-row__trail');
+      li.setAttribute('data-month',m.month);
+      tx.appendChild(el('span','amb-row__title',vMonth(m.month))); tx.appendChild(el('span','amb-row__sub','Goods '+rmShort(m.goods)+', freight '+rmShort(m.freight)));
+      tr.appendChild(el('span','amb-row__amount',rmShort((+m.goods||0)+(+m.freight||0)))); li.appendChild(tx); li.appendChild(tr); ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    var books=Object.keys(share);
+    if(books.length){
+      var g=aGroup('Share of each book\\u2019s buying','ashare');
+      books.forEach(function(b){ var r=aLine(vCap(b), (share[b]==null?'None':vNum(share[b])+'% of units')); r.setAttribute('data-book',b); g.add(r); });
+      body.appendChild(g);
+    }
+  }
+  /* Add a note: the words are read against the vault on this device as he types, and again on Send and on Approve; with the vault shut nothing is sent, and the refusal never says what matched */
+  function noteSheet(a, from, ctx){
+    var sh=vSheetOpen('Add a note, '+a.code, from, true), body=sh.body, foot=sh.foot;
+    var gate=amb.node(amb.notice('Open it to check the words for names.',false,'Vault shut.')), open=aBtn('Open the vault','amb-pill amb-pill--sm','vend.note-vault'), acts=el('span','amb-notice__acts');
+    acts.appendChild(open); gate.querySelector('span').appendChild(acts); open.addEventListener('click', function(){ vaultAsk(open); });
+    var lab=el('label','amb-field'), ta=actOn(el('textarea','amb-input'),'vend.note-text',a.code), hint=el('span','amb-field__hint'), err=el('span','amb-field__error');
+    ta.rows=4; ta.maxLength=300; ta.setAttribute('autocomplete','off');
+    lab.appendChild(el('span','amb-field__label','Note')); lab.appendChild(ta); lab.appendChild(hint); lab.appendChild(err);
+    var nl=el('label','amb-field'), next=actOn(el('input','amb-input'),'vend.note-next',a.code);
+    next.type='date'; nl.appendChild(el('span','amb-field__label','Follow up on')); nl.appendChild(next); nl.appendChild(el('span','amb-field__hint','Optional. The day shows on the note.'));
+    var send=aBtn('Send','amb-pill amb-pill--block','vend.note-send',a.code), say=el('p','amb-field__hint'); say.setAttribute('role','status');
+    foot.appendChild(send); foot.appendChild(say); foot.appendChild(el('p','amb-field__hint','It waits under Approve, where the words are checked again.'));
+    body.appendChild(gate); body.appendChild(lab); body.appendChild(nl);
+    function paint(){
+      var v=noteVerdict(ta.value), words=ta.value.trim().length>0;
+      gate.hidden=!!makerVault; lab.classList.toggle('is-error',v==='hit'); if(v==='hit') ta.setAttribute('aria-invalid','true'); else ta.removeAttribute('aria-invalid');
+      err.textContent=v==='hit'?NOTE_NAME_SAID+' Names stay on this device: take it out to send.':''; err.hidden=v!=='hit';
+      hint.textContent=v==='hit'?'':(makerVault?'Checked against the vault on this device. ':'')+ta.value.length+' of 300 characters.'; hint.hidden=v==='hit';
+      send.disabled=!words||v!=='ok';
+    }
+    sh.paint=paint; ta.addEventListener('input', paint); paint();
+    send.addEventListener('click', async function(){
+      if(send.disabled) return;
+      send.disabled=true; say.textContent='Sending.';
+      var body2={kind:'partyNote', party:a.code, note:ta.value.trim()}; if(next.value) body2.next=next.value;
+      var said=await sendEdit(body2);
+      if(said){ say.textContent=said; paint(); return; }
+      vSaid='Sent. It waits under Approve.'; if(ctx&&ctx.said&&ctx.said.isConnected) ctx.said.textContent=vSaid;
+      vSheetShut();
+    });
+  }
+  /* Compare: a book chosen by its tab, a vendor a column and the measures down the side, so a book's vendors read across at 390; read from the list's own reading, so nothing is read again */
+  var V_NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+  function vShort(day){ var s=fmtWhen(day), t=vList&&vList.today?fmtWhen(vList.today):''; return t&&s.slice(-4)===t.slice(-4)?s.slice(0,-5):s; }
+  function drawCompare(){
+    var box=document.getElementById('vCompare'); if(!box) return;
+    box.textContent='';
+    var C=(vList&&vList.compare)||{}, books=Object.keys(C);
+    if(!vList){ box.appendChild(el('p','amb-empty','Reading.')); return; }
+    if(!books.length){ box.appendChild(el('p','amb-empty','No vendor has landed a lot yet.')); return; }
+    if(books.indexOf(vBook)<0) vBook=books[0];
+    var rows=C[vBook], low=rows.filter(function(r){ return r.rateNow!=null; }).sort(function(x, y){ return x.rateNow-y.rateNow; })[0];
+    var n=rows.length;
+    box.appendChild(el('p','amb-lead',vCap(vBook)+' from '+(n<V_NUM.length?V_NUM[n]:n)+(n===1?' vendor':' vendors')+(low&&n>1?'; '+low.code+'\\u2019s newest lot is the lowest a unit.':'.')));
+    var seg=el('div','amb-segment amb-segment--wrap'); seg.setAttribute('role','group'); seg.setAttribute('aria-label','Book');
+    books.forEach(function(b){
+      var t=aBtn('','amb-segment__opt','vend.compare-book',b); t.appendChild(bookChip(b)); t.setAttribute('aria-pressed',b===vBook?'true':'false');
+      t.addEventListener('click', function(){ vBook=b; drawCompare(); }); seg.appendChild(t);
+    });
+    var stack=el('div','amb-stack'), tbl=el('table','amb-table'), cap=el('caption',null,vCap(vBook)+' by vendor, a unit in RM'), head=el('tr'), tb=el('tbody');
+    var corner=el('th'); corner.setAttribute('scope','col'); corner.appendChild(el('span','amb-vh','Measure')); head.appendChild(corner);
+    rows.forEach(function(r){ var th=el('th','is-num'); th.setAttribute('scope','col'); th.appendChild(whoTag(el('span','acode',r.code),r.code)); head.appendChild(th); });
+    var th0=el('thead'); th0.appendChild(head); tbl.appendChild(cap); tbl.appendChild(th0);
+    [['Newest lot',function(r){ return r.rateNow==null?'None':vTwo(r.rateNow); }],
+     ['Median',function(r){ return r.rateMedian==null?'None':vTwo(r.rateMedian); }],
+     ['Lots',function(r){ return String(r.lots); }],
+     ['Units',function(r){ return vNum(r.units); }],
+     ['Lead time',function(r){ return r.lead==null?'None':r.lead+' d'; }],
+     ['On time',function(r){ return r.timed>0?Math.round(r.onTime/r.timed*100)+'%':'None'; }],
+     ['Last bought',function(r){ return r.last?vShort(r.last):'None'; }]].forEach(function(m){
+      var tr=el('tr'), th=el('th',null,m[0]); th.setAttribute('scope','row'); tr.setAttribute('data-measure',m[0]); tr.appendChild(th);
+      rows.forEach(function(r){ var td=el('td','is-num',m[1](r)); td.setAttribute('data-code',r.code); tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb); stack.appendChild(seg); stack.appendChild(tbl);
+    stack.appendChild(el('p','amb-basis','A lot\\u2019s own price and freight over the units received, never the book\\u2019s cost.'+' Lead time reads 0 d for lots logged the day they landed.'));
+    box.appendChild(stack);
+  }
+  SIDES.vendor={
+    card:'ovendor scard', keyAttr:'data-vendor', view:vendorView, nofig:function(a){ return !a.stands; },
+    cases:[
+      [function(a){ return +(a.stands.toPay||{}).rm>0.004; }, function(a, t, s){ return {word:'To pay', fig:rmShort(a.stands.toPay.rm), hot:!!s.late}; }],
+      [function(a){ return +(a.stands.onWay||{}).rm>0.004; }, function(a){ return {word:'On the way', fig:rmShort(a.stands.onWay.rm), hot:false}; }],
+      [function(a){ return +(a.stands.onOrder||{}).rm>0.004; }, function(a){ return {word:'On order', fig:rmShort(a.stands.onOrder.rm), hot:false}; }],
+      [function(a){ return +(a.stands.owedBack||{}).rm>0.004; }, function(a){ return {word:'Owed back', fig:rmShort(a.stands.owedBack.rm), hot:false}; }],
+      [function(){ return true; }, function(){ return {word:'To pay', fig:'Nil', hot:false}; }]
+    ],
+    stand:vendorStand, standFoot:vendorStandFoot, order:['stand','orders','prices','deliveries','notes','vloans','also'],
+    slots:{prices:vendorPrices, deliveries:vendorDeliveries, vloans:vendorLoans}, pill:vendorPill, end:vendorEnd,
+    orders:vendorOrders, notes:vendorNotes, addNote:noteSheet, alsoRow:vendorAlso,
+    box:function(){ return document.getElementById('vlist'); }, find:function(){ return document.getElementById('vq'); }, bar:'#vfil button[data-f]', filters:VFILTER,
+    get:function(){ return vFilter; }, set:function(v){ vFilter=v; }, draw:drawVendorList,
+    pool:function(){ return vList?vList.vendors:[]; }, ready:function(){ return !!vList; }, hay:function(v){ return v.code; },
+    head:vendorHead, none:'Nothing matches that.',
+    state:vendorState, who:function(v){ return v.code; }, id:function(v){ return v.code; }, also:function(){ return ''; }, tail:vendorTail,
+    way:vendorWay, act:'vend.open', opened:function(){ return vOpen; }, open:function(id){ partyOpen('vendor', id); },
+    place:function(){ return document.getElementById('oVend'); }, pane:function(){ return document.getElementById('vopen'); }, empty:function(){ return document.getElementById('vnone'); },
+    scroller:function(){ return document.getElementById('vside'); },
+    look:function(id){ return vList&&vList.vendors.filter(function(v){ return v.code===id; })[0]; }, setOpen:function(v){ vOpen=v; },
+    back:{act:'vend.back', to:'vendors', word:'All vendors'}, page:vendorPane,
+    tile:'avend'
+  };
   /* an account as it opens (S9 9.3) */
   function acctPane(box, a){ box.appendChild(acctCard(a)); }
   /* 15 Nov 2026 (Ambient 0.7.2): the count on a place's tab, through the page's tabCount: its figure, hidden at nought, and the tab's name */
@@ -1822,6 +2327,7 @@ export const OWNER_JS = `
     [].forEach.call(document.querySelectorAll('[data-vault-gate]'),makerVaultDraw);
     [].forEach.call(document.querySelectorAll('[data-pin-gate]'),function(b){ if(b._draw) b._draw(); });
     kmRepaint();
+    if(vSh&&vSh.paint) vSh.paint();   /* 05 Dec 2026 (Vendors part 5b): an open note sheet reads the lock again */
     var state=document.getElementById('vaultState'), on=document.getElementById('vaultOn'), off=document.getElementById('vaultOff');
     if(state) state.textContent=makerVault?'Open on this phone':'Locked';
     if(on) on.hidden=!!makerVault;
@@ -3687,7 +4193,7 @@ export const OWNER_JS = `
     var id=makerForm('customers');id.appendChild(el('h3','amb-section','New customer'));
     id.appendChild(el('p','msg','The name and place are locked on this phone before anything is sent; only a short code travels.'));
     parent.appendChild(id);
-    var idKind=makerTilesIn(id,['Role','record.add-id.role'],[{value:'customer',label:'Customer'},{value:'supplier',label:'Supplier'},
+    var idKind=makerTilesIn(id,['Role','record.add-id.role'],[{value:'customer',label:'Customer'},{value:'supplier',label:'Vendor'},
       {value:'reseller',label:'Associate who resells'},{value:'referral',label:'Associate who introduces'},
       {value:'downstream',label:'Customer of an associate'},{value:'bucket',label:'Associate’s resale account'}]);
     var idParentItems=(catalog.associates||[]).map(function(item){return {value:item.code,label:item.code};});
@@ -4472,7 +4978,7 @@ export const OWNER_JS = `
       if(n.hasAttribute('data-formmenu')) list.appendChild(n); else if(n.hasAttribute('data-form')) pane.appendChild(n);
     });
     pane.insertBefore(back,pane.firstChild);   /* the way back stands in the pane's stack, so it has the gutter below 960px */
-    applyRepay(); applyAmend(); applyTip();
+    applyRepay(); applyAmend(); applyTip(); applyForm(); applyAdd();
     catalog=catalog||{};
     menuCount('repayment',(catalog.loans||[]).length);
     menuCount('rewards',(catalog.rewards||[]).filter(function(offer){ return offer.action; }).length);
@@ -9361,13 +9867,14 @@ export const OWNER_JS = `
   /* a place, an item on More, or a way back: one listener for the whole of his page */
   roster.addEventListener('click', function(ev){
     var bk=ev.target.closest('button[data-back]');
-    if(bk){ var way=bk.getAttribute('data-back'); if(way==='accounts') openCard(null); else if(way==='orders') closeOrder(); else if(way==='claims'){ if(makerClaimOpen) makerClaimToggle(makerClaimOpen); } else if(way==='form') closeForm(); return; }
+    if(bk){ var way=bk.getAttribute('data-back'); if(way==='accounts') openCard(null); else if(way==='vendors') partyOpen('vendor', null); else if(way==='orders') closeOrder(); else if(way==='claims'){ if(makerClaimOpen) makerClaimToggle(makerClaimOpen); } else if(way==='form') closeForm(); return; }
     var b=ev.target.closest('button[data-m]'); if(b){ var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened){ closeOrder(); return; } showPlace(mm, b.getAttribute('data-p')||(mm===placeNow?partNow:''), {fresh:true,push:true}); return; }
     var k=ev.target.closest('button[data-chip]');
     if(k){ if(k.getAttribute('aria-disabled')!=='true') nPick(k.getAttribute('data-chip')); return; }
     var t=ev.target.closest('button[data-part]'), tp=t&&(t.closest('[data-place]')||t.parentNode);
     /* 2 Nov 2026: the Accounts tab, tapped while an account is open, returns to the list, as the way back does */
     if(t&&aOpen&&tp.getAttribute('data-place')==='customers'&&t.getAttribute('data-part')==='accounts') openCard(null);
+    if(t&&vOpen&&tp.getAttribute('data-place')==='vendors'&&t.getAttribute('data-part')==='vendors') partyOpen('vendor', null);   /* 05 Dec 2026 (Vendors part 5b): the same for Vendors' first tab */
     if(t) showPlace(tp.getAttribute('data-place'), t.getAttribute('data-part'), {push:true});
   });
   /* Approve, Orders' one main action (the bar's Approve until 15 Nov 2026) */
@@ -9378,9 +9885,16 @@ export const OWNER_JS = `
     var b=ev.target.closest('button[data-f]'); if(b&&b.getAttribute('aria-disabled')!=='true') filterBy(b.getAttribute('data-f'));
   });
   rq.addEventListener('input', drawRoster);
+  /* 05 Dec 2026 (Vendors part 5b): Vendors' filter and find, and the two rows that add a party */
+  document.getElementById('vfil').addEventListener('click', function(ev){
+    var b=ev.target.closest('button[data-f]'); if(b&&b.getAttribute('aria-disabled')!=='true') partyFilter('vendor', b.getAttribute('data-f'));
+  });
+  document.getElementById('vq').addEventListener('input', drawVendorList);
+  document.querySelector('[data-act="vend.new"]').addEventListener('click', function(){ newParty('supplier'); });
+  document.querySelector('[data-act="acct.new"]').addEventListener('click', function(){ newParty('customer'); });
   showPlace('needs','',{fresh:true});
   /* the home itself needs the account list and the links: Needs you is read off both (S9 9.1) */
-  if(!TESTING){ loadSheet(); loadLinks(); }
+  if(!TESTING){ loadSheet(); loadLinks(); loadVendors(true); }
   /* an address he opened the page on (#orders, #customers/links, the old #maker): the place it names, over the home */
   if(location.hash){
     var first=addrOf(location.hash);

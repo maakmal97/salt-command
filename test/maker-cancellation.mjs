@@ -97,7 +97,7 @@ export async function run({ ok, pageWork }) {
     const editor = () => [...doc.querySelectorAll("#makerInputs .maker-input")]
       .find((s) => s.querySelector("h3")?.textContent === "Correct a row");
     const change = (node, value) => { node.value = value; node.dispatchEvent(new window.Event("change", { bubbles: true })); };
-    doc.querySelector('[data-act="nav.record"]').click();
+    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
     if (!await work.quiet() || !editor()) throw new Error("Cancellation editor did not load.");
     const ed = editor(), row = field(ed, "Which row");
     const cash = field(ed, "RM"), units = field(ed, "Units");

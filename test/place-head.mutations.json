@@ -26,8 +26,8 @@
  {
   "name": "the other places' parts wrap",
   "file": "stmt/page.js",
-  "find": "'<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES",
-  "replace": "'<div class=\"amb-segment amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES"
+  "find": "'<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "'<div class=\"amb-segment amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
  },
  {
   "name": "Needs you loses Pending",

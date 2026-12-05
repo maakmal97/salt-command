@@ -8,8 +8,8 @@
  {
   "name": "the other places' parts are segments again",
   "file": "stmt/page.js",
-  "find": "amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES",
-  "replace": "amb-segment amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES"
+  "find": "amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "amb-segment amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
  },
  {
   "name": "the filters' menus are drawn as tabs",
@@ -302,8 +302,8 @@
  {
   "name": "a place's parts wrap again (the other places, Settings among them)",
   "file": "stmt/page.js",
-  "find": "amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES",
-  "replace": "amb-segment amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES"
+  "find": "amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "amb-segment amb-segment--tabs amb-segment--slide amb-segment--wrap aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
  },
  {
   "name": "the tabs' foot has a margin of its own again",

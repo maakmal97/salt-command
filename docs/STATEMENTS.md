@@ -3024,8 +3024,41 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `nav.customers` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Customers, on its Accounts. |
 | `nav.needs` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Needs you. |
 | `nav.orders` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Orders, on the first stage with something waiting (Placed when none), reading the orders and the claims again. |
-| `nav.record` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Record, on Entry. |
+| `nav.vendors` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Vendors, on its list, reading the vendors again. It took Record's slot and its tag on 05 Dec 2026; Record is reached by its address, #record, until Part 8. |
 | `nav.shop` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Shop, on Hours. |
+| `part.vendors.vendors` | The strip under Vendors (tab: Vendors) | Shows the vendors' list, and the page of the one he opens beside it from 960px, in its place below that. |
+| `part.vendors.compare` | The strip under Vendors (tab: Compare) | Shows a book's vendors side by side, a vendor a column. |
+| `acct.new` | Customers, the head of the accounts' list, under the notice (05 Dec 2026, the twin of New vendor) | Opens Record's New customer form with its Role set to Customer. Sends nothing. |
+| `vend.new` | Vendors, the head of the list, under the notice | Opens Record's New customer form (the Add ID form) with its Role set to Vendor; the kind it stores stays supplier. Sends nothing. |
+| `vend.find` | Vendors | Finds a vendor by a code (the name too, with Show names), spaces ignored. |
+| `vend.filter.menu` | Show, the pull-down beside the find field at the head of Vendors | Opens or shuts the menu of filters. Reads and sends nothing. |
+| `vend.filter-all` | Vendors, the Show menu beside the find field | Shows every vendor. |
+| `vend.filter-topay` | Vendors, the Show menu beside the find field | Shows the vendors with a lot received and money still to pay. |
+| `vend.filter-onorder` | Vendors, the Show menu beside the find field | Shows the vendors with goods on order or on the way. |
+| `vend.filter-late` | Vendors, the Show menu beside the find field | Shows the vendors with a lot past its expected day and nothing received. |
+| `vend.filter-quiet` | Vendors, the Show menu beside the find field | Shows the vendors nothing has been bought from in 30 days. |
+| `vend.open` | Vendors, a row's text (key: a: and the code) | Opens that vendor's page beside the list from 960px, in the list's place below it. |
+| `vend.back` | A vendor's page, the way back below 960px | Returns to the list, All vendors. |
+| `vend.log` | Vendors, a row's pill and the foot of a vendor's page (key: the code) | Log a purchase from that vendor. Until Part 6 moves it into a sheet it opens Record's Sale or purchase form with the vendor in it. Sends nothing. |
+| `vend.orders` | A vendor's page, Orders, Their orders (key: the code) | Opens Orders, where Part 7 finds the vendor's orders by its code. Reads what Orders reads. |
+| `vend.orders-log` | A vendor's page, Orders, the action row (key: the code) | Log a purchase, as the foot's pill does. |
+| `vend.history` | A vendor's page, Prices, Price history (key: the code) | Opens the sheet of the last eight lots a book, a bar a lot. Reads nothing more. |
+| `vend.history-book` | Price history, the book tabs (key: the book) | Draws that book's lots. |
+| `vend.figures` | Price history, The figures | Shows or hides the table of the lots' figures beside the bars. |
+| `vend.spend` | A vendor's page, Prices, Spend (key: the code) | Opens the sheet of what was bought by month, goods and freight apart, and this vendor's share of each book. |
+| `vend.window` | A vendor's page, Deliveries, the segment (key: recent or all) | Reads the last 90 days or all time. |
+| `vend.note` | A vendor's page, Notes, Add a note (key: the code) | Opens the sheet that writes a note on the vendor. |
+| `vend.note-text` | Add a note, the sheet's Note field (key: the code) | The words of the note, read against the vault on this device as they are typed. |
+| `vend.note-next` | Add a note, Follow up on (key: the code) | The day to follow up on, optional; it shows on the note. |
+| `vend.note-vault` | Add a note, the Vault shut notice | Asks for the password in the one Sheet, so the words can be checked for names. |
+| `vend.note-send` | Add a note, Send (key: the code) | Sends one partyNote edit to the Desk (the code, the words, the follow-up day), refused on this device if the words hold a name or place from the vault; it waits under Approve, where the words are checked again. |
+| `vend.sheet-close` | Every sheet of Vendors | Closes the sheet, sending nothing, and gives focus back to what opened it. |
+| `vend.repay` | A vendor's page, Loans, a loan with something left (key: the loan's rid) | Opens Record's Repayment form with that loan chosen. |
+| `vend.loan` | A vendor's page, Loans, Lend or borrow (key: the code) | Opens Record's Loan form with the vendor chosen. |
+| `vend.also` | A vendor's page, Both sides, Also a customer (key: the code) | Opens that customer's account card under Customers. |
+| `vend.rename` | A vendor's page, the end group (key: the code) | Opens Record's Change a name or place form with the vendor chosen. |
+| `vend.place` | A vendor's page, the end group (key: the code) | Opens Record's Place on the map form with the vendor chosen. |
+| `vend.compare-book` | Vendors > Compare, the book tabs (key: the book) | Draws that book's vendors, a column each. |
 | `need.agree` | Needs you card for an order placed | Opens that order's full card in Orders, where the delivery charge and the window are asked. Books nothing. |
 | `need.reply` | Needs you card for a message asked | Opens that thread (an order's question, the order's card). Sends nothing. |
 | `need.review` | Needs you card for an order with several payments waiting, or a step to send again | Opens that order's card. Books nothing. |

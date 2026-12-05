@@ -21,17 +21,21 @@ export async function run({ ok, pageWork }) {
     ok(!d.querySelector("#roster > .amb-appbar") && !d.querySelector("#roster .amb-appbar, #roster .amb-circle") && !d.getElementById("oAdd") && !byAct(d, "nav.add")
       && !d.getElementById("oAddRail") && !byAct(d, "rail.add") && !/#oAdd\b/.test(css) && !/nav\.add/.test(html),
       "there is no + on his page: no app bar, no circle, no #oAdd, no nav.add act (page or script), no rail button, and no rule of the page's placing one");
-    /* 2 */
-    const rec = d.querySelector('#roster .amb-tabbar .place[data-m="record"]');
-    ok(!!rec && rec.getAttribute("data-act") === "nav.record" && /Record/.test(rec.textContent),
-      "Record stands in the dock, one tap from every place: " + (rec && rec.outerHTML.slice(0, 120)));
+    /* 2. 05 Dec 2026, Vendors part 5b: Record left the dock and the rail, and Vendors took its slot, so it is Vendors that is one tap from every place; Record is entered by its address (#record) until Part 8 */
+    const rec = d.querySelector('#roster .amb-tabbar .place[data-m="vendors"]');
+    ok(!!rec && rec.getAttribute("data-act") === "nav.vendors" && /Vendors/.test(rec.textContent) && !d.querySelector('#roster .amb-tabbar .place[data-m="record"]'),
+      "Vendors stands in the dock, one tap from every place, and Record has no button there: " + (rec && rec.outerHTML.slice(0, 120)));
     const from = [];
     for (const place of ["needs", "orders", "customers", "shop"]) {
       await click(byAct(d, "nav." + place));
-      await click(byAct(d, "nav.record"));
-      const strip = d.querySelector('.aparts[data-place="record"] [data-part="entry"]');
-      from.push(rec.getAttribute("aria-current") === "page" && !d.querySelector('[data-in="record"]').hidden && !!strip && strip.getAttribute("aria-pressed") === "true");
+      await click(byAct(d, "nav.vendors"));
+      const strip = d.querySelector('.aparts[data-place="vendors"] [data-part="vendors"]');
+      from.push(rec.getAttribute("aria-current") === "page" && !d.querySelector('[data-in="vendors"]').hidden && !!strip && strip.getAttribute("aria-pressed") === "true");
     }
-    ok(from.length === 4 && from.every(Boolean), "a tap on Record from Needs you, Orders, Customers or Settings opens Record on Entry: " + J(from));
+    ok(from.length === 4 && from.every(Boolean), "a tap on Vendors from Needs you, Orders, Customers or Settings opens Vendors on its list: " + J(from));
+    await click(byAct(d, "nav.record"));
+    const entry = d.querySelector('.aparts[data-place="record"] [data-part="entry"]');
+    ok(!d.querySelector('[data-in="record"]').hidden && !!entry && entry.getAttribute("aria-pressed") === "true" && !d.querySelector('#roster .amb-tabbar .place[aria-current="page"]'),
+      "and Record's address opens Record on Entry, with no button of the rail marked");
   } finally { p.w.close(); }
 }

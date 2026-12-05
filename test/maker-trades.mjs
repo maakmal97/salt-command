@@ -124,7 +124,7 @@ export async function ownerTrade(wd, pageWork, cover, forge, rows) {
     }
   });
   answerSheets(dom.window, [], () => true);   /* a twin is put to him on the page's Sheet (Phase 2c) and answered yes as it comes up */
-  dom.window.document.querySelector('button[data-act="nav.record"]').click(); await work.quiet();
+  /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView); await work.quiet();
   const section = [...dom.window.document.querySelectorAll("#makerInputs .maker-input")]
     .find((s) => s.querySelector("h3")?.textContent === "Sale or purchase");
   button(section, "Add a book").click(); await work.quiet();
@@ -146,7 +146,7 @@ export async function ownerTrade(wd, pageWork, cover, forge, rows) {
   /* a body posted as the page posts one: through its own fetch to the same route, answered by the same bridge and Worker */
   const post = async (path, input) => { const r = await dom.window.fetch(path, { method: "POST", body: JSON.stringify(input) }); return { status: r.status, json: await r.json() }; };
   const refresh = async () => {   /* the page reads the review again on coming to Orders, and the form is as he left it on coming back to Record */
-    for (const place of ["orders", "record"]) { dom.window.document.querySelector('button[data-act="nav.' + place + '"]').click(); await work.quiet(); }
+    for (const place of ["orders", "record"]) { if (place === "record") ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window); else dom.window.document.querySelector('button[data-act="nav.' + place + '"]').click(); await work.quiet(); }   /* 05 Dec 2026, Vendors part 5b: Record has no button in the rail, so it is entered by its address */
   };
   const pick = async (rid) => { const e = section.querySelector('[data-act="record.trade.edit"]'); e.value = rid; e.dispatchEvent(new dom.window.Event("change", { bubbles: true })); await work.quiet(); };
   return { dom, section, sent, work, change, send, post, pick, refresh, lose: () => { loseAnswer = true; } };
@@ -260,14 +260,14 @@ export async function run({ ok, pageWork }) {
   });
   answerSheets(dom.window, [], () => true);
   try {
-    dom.window.document.querySelector('button[data-act="nav.record"]').click(); await work.quiet();
+    ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView); await work.quiet();
     const section = [...dom.window.document.querySelectorAll("#makerInputs .maker-input")].find((s) => s.querySelector("h3")?.textContent === "Sale or purchase");
     const button = (root, label) => [...root.querySelectorAll("button")].find((e) => e.textContent === label);
     /* 03 Nov 2026 (rule 1): the form sends no new sale, so the body it used to send for this two-book sale is posted to the same route through the page's own fetch,
        the booked oil twin named as his yes on the Sheet named it. The bridge, the Worker and the drafter are the ones that ran. The page's own review then shows the trip. */
     const post = async (path, input) => { const r = await dom.window.fetch(path, { method: "POST", body: JSON.stringify(input) }); return { status: r.status, json: await r.json() }; };
     const placed = await postAgreeing(post, "/all/maker/inputs/sale", formSale(AT, { cash: 170, extras: [{ product: "oil", qty: 2, total: 30, cash: 30, movedUnits: 2 }] }));
-    for (const place of ["orders", "record"]) { dom.window.document.querySelector('button[data-act="nav.' + place + '"]').click(); await work.quiet(); }   /* the page reads the review again on coming to Orders */
+    for (const place of ["orders", "record"]) { if (place === "record") ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window); else dom.window.document.querySelector('button[data-act="nav.' + place + '"]').click(); await work.quiet(); }   /* 05 Dec 2026, Vendors part 5b: Record has no button in the rail, so it is entered by its address */   /* the page reads the review again on coming to Orders */
     const rows = deviceWorld.drafts();
     ok(placed.status === 200 && rows.length === 2 && rows[0].row.delivery === 40 && rows[1].row.product === "oil" && !rows[1].row.delivery
       && rows[1].row.qty === 2 && rows[1].row.cash === 30 && rows[1].row.deliveredQty === 2 && rows[1].entry.payload.second === "s900",

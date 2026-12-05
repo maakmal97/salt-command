@@ -101,7 +101,7 @@ async function ownerPage(wd, { loseAppointmentAnswer = false, retained = [] } = 
       await new Promise((resolve) => setTimeout(resolve, 10));
     return predicate();
   };
-  dom.window.document.querySelector('button[data-act="nav.record"]').click();
+  /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView);
   const loaded = await waitFor(() => [...dom.window.document.querySelectorAll("#makerInputs .maker-input h3")]
     .some((heading) => heading.textContent === "Make an associate"));
   return { dom, requests, waitFor, loaded, pass, get catalog(){return catalog;} };

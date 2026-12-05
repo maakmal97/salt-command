@@ -467,7 +467,7 @@ export async function run({ ok, worker, handleMaker }) {
     });
     try {
       const doc = dom.window.document;
-      doc.querySelector('[data-act="nav.record"]').click();
+      /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
       for (let i = 0; i < 100 && !doc.querySelector("#makerQueueReview .maker-queue-action"); i++)
         await new Promise((resolve) => setTimeout(resolve, 5));
       const action = doc.querySelector("#makerQueueReview .maker-queue-action");
@@ -526,7 +526,7 @@ export async function run({ ok, worker, handleMaker }) {
   });
   try {
     const doc = emptyDom.window.document;
-    doc.querySelector('[data-act="nav.record"]').click();
+    ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
     for (let i = 0; i < 100 && !doc.querySelector("#makerQueueReview .rnone"); i++)
       await new Promise((resolve) => setTimeout(resolve, 5));
     ok(doc.querySelector("#makerQueueReview .rnone")?.textContent === "Nothing is waiting for the Desk."

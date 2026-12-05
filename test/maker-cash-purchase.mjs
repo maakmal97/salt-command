@@ -163,7 +163,7 @@ export async function run({ ok }) {
     const settle = async (n) => { await until(() => posts.length >= n); await pause(); };
     const isRid = (value) => /^[0-9a-f]{32}$/.test(value);
     /* 11 Oct 2026: the cards are in Orders and the ledger-row editor in Record, so both places are entered */
-    doc.querySelector('[data-act="nav.record"]').click();
+    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
     doc.querySelector('[data-act="nav.orders"]').click();
     /* plan 5 (16 Oct 2026): Bank and Cash are two tiles over one amount. 17 Nov 2026: re-aimed to the Change sheet (plan v2): payBy() opens the card's Change row, types
        the figure into Received now, picks the road and taps Send the change, as he does; payBtn() is the Change row while the card is live (held cash shuts it) */

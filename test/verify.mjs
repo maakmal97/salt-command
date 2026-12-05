@@ -50719,7 +50719,7 @@ await (async () => {
     const doc = admin.window.document, { cardOf, answerSheets, tile, unlockPage } = await import("./maker-act.mjs");
     answerSheets(admin.window, deviceSheets, () => deviceConflictChoice);
     /* 11 Oct 2026: the orders are Orders, the Desk's rows and the forms Record, so both are entered */
-    doc.querySelector('[data-act="nav.record"]').click();
+    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
     doc.querySelector('[data-act="nav.orders"]').click();
     for (let i = 0; i < 100 && !doc.querySelector("#makerDrafts .maker-card"); i++) await new Promise((resolve) => setTimeout(resolve, 10));
     /* a card is drawn for the order opened alone (Phase 1c): open the placed one, as he does from its row */
@@ -50741,7 +50741,7 @@ await (async () => {
       { ...o0, id: "20260929120000-ca05", status: "ready", moved: 1 }, { ...o0, id: "20260929120000-ca06", status: "declined" },
       { ...o0, id: "20260929120000-ca07", status: "cancelled" }, { ...o0, id: "20260929120000-ca08", status: "placed" });
     /* 2 Nov 2026 (Customers on the canvas, the Orders list has no Refresh since ec45bfca): leaving Orders and entering it again reads the orders afresh */
-    doc.querySelector('[data-act="nav.record"]').click(); doc.querySelector('[data-act="nav.orders"]').click();
+    ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView); doc.querySelector('[data-act="nav.orders"]').click();
     for (let i = 0; i < 100 && !doc.querySelector('#makerOrderList [data-order$="ca01"]'); i++) await new Promise((resolve) => setTimeout(resolve, 10));
     /* a closed order has a card with its figures and no Cancel (it had none at all before Phase 1c: false is as null was) */
     const cancelOf = (suffix) => { const c = cardOf(doc, "20260929120000-" + suffix);
@@ -50752,7 +50752,7 @@ await (async () => {
       "Maker offers Cancel on an acknowledged or ready order, paid or not, unless claimed, closed or handed over");
     extraReviewOrders.length = 0;
     /* 2 Nov 2026 (Customers on the canvas, the Orders list has no Refresh since ec45bfca): leaving Orders and entering it again reads the orders afresh */
-    doc.querySelector('[data-act="nav.record"]').click(); doc.querySelector('[data-act="nav.orders"]').click();
+    ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView); doc.querySelector('[data-act="nav.orders"]').click();
     for (let i = 0; i < 100 && doc.querySelector('#makerOrderList [data-order$="ca01"]'); i++) await new Promise((resolve) => setTimeout(resolve, 10));
     cardOf(doc, "20260929120000-makr");
     cards = doc.querySelectorAll("#makerReview .maker-card, #makerDrafts .maker-card");   /* the redraw replaced the cards read above */
@@ -53888,6 +53888,11 @@ await (async () => {
 section("01 Dec 2026: Vendors part 5a: the party page frame, row builder, list drawer and rate tile are lifted out of the account card with a side, and the account card and Customers' list draw as they did before the lift");
 await (async () => {
   await (await import("./party-lift.mjs")).run({ ok, pageWork });
+})();
+
+section("01 Dec 2026: Vendors part 5b: the Vendors place, its list, a vendor's page, its Compare, the rail's five places and New vendor, drawn by the same functions as Customers, display only");
+await (async () => {
+  await (await import("./vendors-place.mjs")).run({ ok, pageWork });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);

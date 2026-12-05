@@ -174,7 +174,7 @@ export async function run({ ok }) {
       for (let i = 0; i < 200 && !predicate(); i++) await new Promise((resolve) => setTimeout(resolve, 10));
       return !!predicate();
     };
-    doc.querySelector('[data-act="nav.record"]').click();
+    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
     await until(() => doc.querySelector("#makerInputs .maker-input"));
     const heads = [...doc.querySelectorAll("#makerInputs .maker-input h3")].map((h) => h.textContent);
     const buttons = [...doc.querySelectorAll("#makerInputs button")].map((b) => b.textContent);

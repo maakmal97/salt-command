@@ -89,7 +89,7 @@ async function owner(wd, pageWork) {
       work = pageWork(win);
     }
   });
-  dom.window.document.querySelector('[data-act="nav.record"]').click(); await work.quiet();
+  /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView); await work.quiet();
   const set = (root, name, value) => {
     if (tileGroup(root, name)) { tile(root, name, value); return; }   /* a few, fixed choices are tiles, and a tap on one is the change */
     const node = field(root, name); node.value = value;

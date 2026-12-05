@@ -26,8 +26,8 @@
  {
   "name": "G3 the tab says Shop",
   "file": "stmt/page.js",
-  "find": "[\"record\", \"Record\"], [\"shop\", \"Settings\"]];",
-  "replace": "[\"record\", \"Record\"], [\"shop\", \"Shop\"]];"
+  "find": "[\"vendors\", \"Vendors\"], [\"shop\", \"Settings\"]];",
+  "replace": "[\"vendors\", \"Vendors\"], [\"shop\", \"Shop\"]];"
  },
  {
   "name": "G3 the hero says Shop",

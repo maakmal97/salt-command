@@ -660,7 +660,9 @@ function noticeCard(b) {
    and loaded from nowhere; the key is the ring with a keyhole its home-screen icon carries (9.7). */
 /* 11 OCT 2026, HIS DECISION: FIVE PLACES, Needs you, Orders, Customers, Record and Shop. "Maker" is retired on screen. A place but Needs you has
    its parts, each [the id its address and its sections carry, its word], drawn as the system's tab strip; the first opens with the place. */
-const ADMIN_PLACES = [["needs", "Needs you"], ["orders", "Orders"], ["customers", "Customers"], ["record", "Record"], ["shop", "Settings"]];   /* 18 Nov 2026, his answer: his fifth place is Settings (Shop is the Counter's buying page); its id, hash and acts stay shop */
+/* 05 Dec 2026 (Vendors part 5b, docs/plan-vendors.html): VENDORS TAKES RECORD'S SLOT IN THE RAIL, its icon Ambient's tag (his call of 01 Dec 2026), its two parts Vendors and Compare. Record leaves the rail; its place, its parts and its forms stay
+   in the page and reachable by address (#record) until Part 8 moves each form to its home. ADMIN_WORD names every place of the page, the rail's or not, for a strip's own name. */
+const ADMIN_PLACES = [["needs", "Needs you"], ["orders", "Orders"], ["customers", "Customers"], ["vendors", "Vendors"], ["shop", "Settings"]];   /* 18 Nov 2026, his answer: his fifth place is Settings (Shop is the Counter's buying page); its id, hash and acts stay shop */
 /* THE TEST SURFACE (his answers of 18 Oct 2026): Salt Admin on the practice accounts draws four places, Needs you, Orders, Payments and
    Chat; the last two open a part (the third field), and Record, Shop, the account list, the links, Approve, Group and Ledger are not drawn */
 const TEST_PLACES = [["needs", "Needs you"], ["orders", "Orders"], ["orders", "Payments", "payments"], ["customers", "Chat", "messages"]];
@@ -668,10 +670,12 @@ const TEST_PARTS = { orders: ["todo", "open", "done", "ended", "payments"], cust
 /* a place's rail button: data-p names the part a test place opens */
 const placeBtn = (cls, inner) => ([m, w, p]) => '<button type="button" class="' + cls + ' place" data-m="' + m + '"' + (p ? ' data-p="' + p + '"' : "")
   + ' data-act="nav.' + (p || m) + '" aria-label="' + w + '" data-word="' + w + '">' + inner(m, w, p) + "</button>";
+const ADMIN_WORD = { needs: "Needs you", orders: "Orders", customers: "Customers", vendors: "Vendors", record: "Record", shop: "Settings" };
 const ADMIN_PARTS = {
   needs: [["todo", "To do"], ["pending", "Pending"], ["fyi", "FYI"]],
   orders: [["todo", "To do"], ["open", "Open"], ["done", "Done"], ["ended", "Ended"], ["approve", "Approve"], ["payments", "Payments they sent"], ["ledger", "Ledger check"]],
   customers: [["accounts", "Accounts"], ["messages", "Messages"], ["links", "Links"], ["associates", "Associates"]],
+  vendors: [["vendors", "Vendors"], ["compare", "Compare"]],
   record: [["entry", "Entry"], ["customers", "Customers"], ["pricing", "Pricing"]],
   shop: [["hours", "Hours"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["practice", "Practice"], ["device", "This device"]]
 };
@@ -694,8 +698,8 @@ const adminParts = (p, test) => test && !TEST_PARTS[p] && p !== "needs" ? ""
   /* 25 Oct 2026 (his Shop canvas): Shop's four parts are a text tab row on the nav recipe, as Needs you's kinds; the acts, ids and aria-selected as every strip's */
   /* 16 Nov 2026, the move to Ambient (place I): Record's three parts and Shop's six are Ambient's Segment (three or four, one row; six, wrapping), a part pressed not selected, the count of what
      waits unsent beside Record's; the acts, ids and addresses as every strip's */
-  : p === "shop" || p === "record" || p === "customers" || p === "needs"
-  ? '<div class="amb-segment amb-segment--tabs amb-segment--slide aparts" role="group" aria-label="' + ADMIN_PLACES.filter((x) => x[0] === p)[0][1] + '" data-place="' + p + '">'
+  : p === "shop" || p === "record" || p === "customers" || p === "needs" || p === "vendors"
+  ? '<div class="amb-segment amb-segment--tabs amb-segment--slide aparts" role="group" aria-label="' + ADMIN_WORD[p] + '" data-place="' + p + '">'
     + ADMIN_PARTS[p].filter(([k]) => !test || !TEST_PARTS[p] || TEST_PARTS[p].includes(k)).map(([k, w]) => '<button type="button" class="amb-segment__opt" data-part="' + k + '" data-act="part.' + p + "." + k
     + '" aria-pressed="' + (k === ADMIN_PARTS[p][0][0] ? "true" : "false") + '">' + w + (p === "record" || p === "needs" ? '<span class="amb-segment__count" hidden></span>' : "") + "</button>").join("") + "</div>"
   : "";
@@ -707,8 +711,11 @@ const aFilter = (id, label, opts, key, act, cls, endward) => '<div class="amb-fi
   + '<div class="amb-filter__menu" id="' + id + '" role="group" aria-label="' + label + '" hidden>' + opts.map(([k, w], i) => '<button type="button" class="amb-filter__opt' + (cls ? " " + cls : "") + '" ' + key + '="' + k + '" data-act="' + act + (act === "need.kind" ? "." : "-") + k
     + '" aria-pressed="' + (i ? "false" : "true") + '">' + AMB.glyph("check") + '<span class="amb-filter__word">' + w + '</span><span class="amb-segment__count' + (cls ? " " + cls + "__n" : "") + '"></span></button>').join("") + "</div></div>";
 const ADMIN_FILTERS = [["all", "All"], ["unsent", "Not sent"], ["unopened", "Not opened"], ["owes", "They owe"], ["locked", "Locked out"], ["none", "No account"]];
+/* 05 Dec 2026 (Vendors part 5b): Vendors' filters, counted as Customers' are (stmt/owner.js SIDES.vendor), and the row at the head of each list that adds one, Ambient's action row with the plus (the twin of the other: New vendor, New customer) */
+const VENDOR_FILTERS = [["all", "All"], ["topay", "To pay"], ["onorder", "On order"], ["late", "Late"], ["quiet", "Quiet"]];
+const newRow = (word, act) => '<div class="amb-settings"><ul class="amb-settings__list"><li><button type="button" class="amb-action" data-act="' + act + '"><span class="amb-action__icon">' + AMB.glyph("plus", "sm") + "</span>" + word + "</button></li></ul></div>";
 /* 15 Nov 2026, the move to Ambient (0.7.2): each place is an Ambient glyph and its word on the tab bar */
-const ADMIN_GLYPH = { needs: "inbox", orders: "doc", customers: "people", record: "edit", shop: "store" };
+const ADMIN_GLYPH = { needs: "inbox", orders: "doc", customers: "people", vendors: "tag", record: "edit", shop: "store" };
 /* S7 7.1 (his D11 of 24 Sep 2026): THE CUSTOMER'S PLACES, in the order the bar draws them. Each is [the id its panel and
    its buttons carry, its word, its address]: Home opens first, and Rewards is an associate's alone. The ids are the
    tabs' own (stmt, order, card), so every road that named a tab still names its place. */
@@ -832,6 +839,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         /* 22 Nov 2026 (the place head): the filters narrow the accounts, so their menu stands beside the find field at the head of the list */
         + '<div class="amb-split amb-split--panes asplit"><div id="rlist" class="amb-stack alist"><div class="afhead">'
         + '<div class="amb-notice alead" id="alead" hidden>' + AMB.glyph("info") + '<span id="aleadT"></span></div>'
+        + newRow("New customer", "acct.new")   /* 05 Dec 2026 (Vendors part 5b): the twin of New vendor, Record's Add ID form with its Role set to Customer */
         + '<div class="afind"><div class="amb-search">' + AMB.glyph("search", "sm")
         + '<input class="amb-input mono" id="rq" type="search" autocapitalize="none" autocorrect="off" '
         + 'spellcheck="false" placeholder="A code or a username" aria-label="Find an account" data-act="acct.find"></div>' + aFilter("afil", "Show", ADMIN_FILTERS, "data-f", "acct.filter", "", true) + '</div>'
@@ -864,6 +872,23 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + '<p class="amb-field__hint" id="ccount"></p>'
         + '<div id="clist" class="amb-stack"></div>'
         + "</div>"
+        + "</div></div>"
+        /* 05 Dec 2026 (Vendors part 5b, docs/plan-vendors.html, the canvas settled on 01 Dec 2026): VENDORS, the mirror of Customers. Its first part is the list and the vendor's page beside it from 960px and in the list's place below it (the same
+           two panes, drawn by the same functions, stmt/owner.js partyList and partyOpen with the side vendor); its second, Compare, a book's vendors a column. The notice leads, then New vendor, the find field and the filters, counted. */
+        + '<div id="oVendors" class="aplace amb-place" data-in="vendors" hidden>'
+        + aHero("Vendors") + aHead(adminParts("vendors", test), { acts: !test })
+        + '<div class="abody amb-place">'
+        + '<div id="oVend" class="amb-place" data-in="vendors.vendors">'
+        + '<div class="amb-split amb-split--panes asplit"><div id="vlist" class="amb-stack alist"><div class="afhead">'
+        + '<div class="amb-notice alead" id="vlead" hidden>' + AMB.glyph("info") + '<span id="vleadT"></span></div>'
+        + newRow("New vendor", "vend.new")
+        + '<div class="afind"><div class="amb-search">' + AMB.glyph("search", "sm")
+        + '<input class="amb-input mono" id="vq" type="search" autocapitalize="none" autocorrect="off" '
+        + 'spellcheck="false" placeholder="A code" aria-label="Find a vendor" data-act="vend.find"></div>' + aFilter("vfil", "Show", VENDOR_FILTERS, "data-f", "vend.filter", "", true) + '</div>'
+        + '<p class="amb-field__hint" id="vcount"></p></div></div><div id="vside" class="amb-stack">'
+        + '<div class="amb-settings" id="vnone"><h3 class="amb-settings__head">No vendor open</h3><ul class="amb-settings__list"><li><div class="amb-setting"><span class="amb-setting__name">Choose a vendor.</span></div></li></ul></div><div id="vopen" hidden></div></div></div>'
+        + "</div>"
+        + '<div id="vCompare" class="amb-place" data-in="vendors.compare"></div>'
         + "</div></div>"
         /* RECORD: his own entries, the forms, which the Desk checks and holds for review before they change the book. The Desk's rows waiting for
            him and the entries the server holds are Approve, under Orders (17 Oct 2026, as the Desk's Order book took it). */

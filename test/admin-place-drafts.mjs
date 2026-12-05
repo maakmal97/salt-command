@@ -26,7 +26,7 @@ export async function run({ ok, pageWork }) {
   const held = async () => {
     const p = await open();
     await p.work.quiet();
-    p.d.querySelector('[data-act="nav.record"]').click(); await p.work.quiet();
+    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(p.d.defaultView); await p.work.quiet();
     p.d.querySelector('[data-act="part.record.customers"]').click(); await p.work.quiet();
     await unlockPage(p.w, p.work, fix.pass);
     const add = p.form("New customer"), amend = p.form("Change a name or place"), place = p.form("Place on the map");

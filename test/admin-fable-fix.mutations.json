@@ -56,8 +56,8 @@
  {
   "name": "the find head is no head of the accounts' pane",
   "file": "stmt/page.js",
-  "find": "<div class=\"afhead\">",
-  "replace": "<div class=\"afhd\">"
+  "find": "id=\"rlist\" class=\"amb-stack alist\"><div class=\"afhead\">",
+  "replace": "id=\"rlist\" class=\"amb-stack alist\"><div class=\"afhd\">"
  },
  {
   "name": "a draw of the accounts removes the pane's head",

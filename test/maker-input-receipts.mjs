@@ -114,7 +114,7 @@ export async function run({ ok, pageWork }) {
     const saved = () => win.localStorage.getItem("saltMakerPending:" + route);
     const values = (body) => { const copy = { ...body }; delete copy.at; return JSON.stringify(copy); };
     try {
-      if (item.card) await onCard(doc, work); else doc.querySelector('button[data-act="nav.record"]').click();
+      /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ if (item.card) await onCard(doc, work); else ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
       await waitFor(() => !!button());
       await work.quiet();
       edit(false);

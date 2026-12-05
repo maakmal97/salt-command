@@ -114,7 +114,7 @@ export async function run({ ok, pageWork }) {
     p.counts = (bar) => Object.fromEntries([...d.querySelectorAll(bar + " [data-count]")].map((e) => [e.getAttribute("data-count"), e.textContent]));
     p.tap = async (act, key) => { const c = byAct(d, act, key); if (c) c.click(); await p.work.quiet(); return !!c; };
     p.where = () => {
-      const place = (d.querySelector('.amb-tabbar .place[aria-current="page"]') || { getAttribute: () => "" }).getAttribute("data-m");
+      const place = (d.querySelector('.amb-tabbar .place[aria-current="page"]') || { getAttribute: () => ((d.querySelector('.aparts [aria-pressed="true"]') || { parentNode: { getAttribute: () => "" } }).parentNode.getAttribute("data-place")) }).getAttribute("data-m");   /* 05 Dec 2026, Vendors part 5b: Record has no button in the rail, so with none marked the place is the one whose part is pressed */
       /* 2 Nov 2026 (Orders on the canvas): Approve and Payments have no tab in the Segment; the part showing is the one whose section is in view */
       const seen = (k) => { const s = d.querySelector('[data-in="orders.' + k + '"]'); for (let e = s; e && e.id !== "roster"; e = e.parentElement) if (e.hidden) return false; return !!s; };
       const part = (d.querySelector('.aparts[data-place="' + place + '"] [aria-selected="true"], .aparts[data-place="' + place + '"] [aria-pressed="true"]') || { getAttribute: () => (place === "orders" ? ["approve", "payments", "group", "ledger"].find(seen) || "" : "") }).getAttribute("data-part");
@@ -237,9 +237,10 @@ export async function run({ ok, pageWork }) {
     /* 4. THE COUNTS ON THE BARS */
     const rail = p.counts(".amb-tabbar"), bar = p.counts(".amb-tabbar");
     /* 2 Dec 2026: the declined ord-x1, waiting on his send again, stands in To do but is closed, so Orders still counts nine (his rule of 3 Nov 2026: every open order) */
-    ok(same(rail, { needs: "17", orders: "9", customers: "2", record: "", shop: "" }) && same(rail, bar) && +rail.needs === p.todo(),
+    /* 05 Dec 2026, Vendors part 5b: Vendors took Record's slot, and its count is the vendors To do (the fixture's two, one with a lot late and one with money to pay) */
+    ok(same(rail, { needs: "17", orders: "9", customers: "2", vendors: "2", shop: "" }) && same(rail, bar) && +rail.needs === p.todo(),
       "Needs you counts the To do cards (his own work among them), Orders the open orders (not ended or completed), Customers the threads asked and the links waiting, "
-      + "Record and Shop none, the same on the rail and on the bar, and no practice item in any: " + JSON.stringify([rail, bar]));
+      + "Vendors the vendors To do, Shop none, the same on the rail and on the bar, and no practice item in any: " + JSON.stringify([rail, bar]));
     ok(same([...d.querySelectorAll("#nGlance .nkpi")].map((k) => [k.getAttribute("data-glance"), k.querySelector(".amb-tile__label").textContent]), [["ready", "Ready"], ["approve", "To approve"], ["owed", "Receivables"]])
       && d.querySelector("#nGlance").classList.contains("amb-tiles") && [...d.querySelectorAll("#nGlance a.amb-tile")].length === 3 && d.querySelector('[data-glance="owed"] .amb-tile__figure').textContent === "RM 600"
       && !!d.querySelector('[data-glance="owed"] progress.amb-meter') && !d.querySelector("#nGlance [data-glance=stock], #nGlance [data-glance=lot], #nGlance [class*=salt-]"),

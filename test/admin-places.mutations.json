@@ -6,10 +6,10 @@
   "replace": "[\"orders\", \"Maker\"], [\"customers\", \"Customers\"]"
  },
  {
-  "name": "Record and Customers swap places",
+  "name": "Vendors and Customers swap places",
   "file": "stmt/page.js",
-  "find": "[\"customers\", \"Customers\"], [\"record\", \"Record\"]",
-  "replace": "[\"record\", \"Record\"], [\"customers\", \"Customers\"]"
+  "find": "[\"customers\", \"Customers\"], [\"vendors\", \"Vendors\"]",
+  "replace": "[\"vendors\", \"Vendors\"], [\"customers\", \"Customers\"]"
  },
  {
   "name": "Orders loses its Ended part",
@@ -38,14 +38,14 @@
  {
   "name": "a strip is no longer Ambient's Segment",
   "file": "stmt/page.js",
-  "find": "<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES",
-  "replace": "<div class=\"amb-segmen amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES"
+  "find": "<div class=\"amb-segment amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "<div class=\"amb-segmen amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
  },
  {
   "name": "a strip is no group",
   "file": "stmt/page.js",
-  "find": "amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES",
-  "replace": "amb-segment--slide aparts\" aria-label=\"' + ADMIN_PLACES"
+  "find": "amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "amb-segment--slide aparts\" aria-label=\"' + ADMIN_WORD[p]"
  },
  {
   "name": "a part's option is a tab",
@@ -386,8 +386,8 @@
  {
   "name": "a strip no longer slides",
   "file": "stmt/page.js",
-  "find": "amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES",
-  "replace": "amb-segment--tabs aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES"
+  "find": "amb-segment--tabs amb-segment--slide aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]",
+  "replace": "amb-segment--tabs aparts\" role=\"group\" aria-label=\"' + ADMIN_WORD[p]"
  },
  {
   "name": "Needs you has no strip",

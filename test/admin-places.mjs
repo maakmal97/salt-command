@@ -16,8 +16,10 @@ import { landingPage, SITE_STYLE } from "../stmt/page.js";
 import { SITE_CSS } from "../stmt/statement-css.js";
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
-const PLACES = ["needs", "orders", "customers", "record", "shop"];
-const LABELS = ["Needs you", "Orders", "Customers", "Record", "Settings"];
+/* 05 Dec 2026, Vendors part 5b: Vendors took Record's slot in the rail, so the rail is five places and the page holds six (Record stays, reached by its address until Part 8); PLACES are the places the page holds, RAIL and LABELS the rail's */
+const PLACES = ["needs", "orders", "customers", "vendors", "record", "shop"];
+const RAIL = ["needs", "orders", "customers", "vendors", "shop"];
+const LABELS = ["Needs you", "Orders", "Customers", "Vendors", "Settings"];
 const PARTS = {
   /* 22 Nov 2026 (the place head): Needs you has parts, its groups, and opens on To do */
   needs: [["todo", "To do"], ["pending", "Pending"], ["fyi", "FYI"]],
@@ -25,11 +27,12 @@ const PARTS = {
      address, and Group orders is a part of Settings */
   orders: [["todo", "To do"], ["open", "Open"], ["done", "Done"], ["ended", "Ended"], ["approve", "Approve"], ["payments", "Payments they sent"], ["ledger", "Ledger check"]],
   customers: [["accounts", "Accounts"], ["messages", "Messages"], ["links", "Links"], ["associates", "Associates"]],
+  vendors: [["vendors", "Vendors"], ["compare", "Compare"]],
   record: [["entry", "Entry"], ["customers", "Customers"], ["pricing", "Pricing"]],
   shop: [["hours", "Hours"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["practice", "Practice"], ["device", "This device"]]
 };
 /* the sections that stand for a place or a part, and so show or do not */
-const IDS = ["mHome", "oOrders", "oCustomers", "oRecord", "oShop", "makerOrderList", "makerReview", "makerClaims", "makerPools", "oAccts", "makerChatList", "oLinks",
+const IDS = ["mHome", "oOrders", "oCustomers", "oVendors", "oVend", "vCompare", "oRecord", "oShop", "makerOrderList", "makerReview", "makerClaims", "makerPools", "oAccts", "makerChatList", "oLinks",
   "oCards", "oLedger", "makerDrafts", "makerQueueReview", "makerInputs", "makerSchedule", "makerBulletin", "mTest", "oLook", "makerMarket", "makerCalendar"];
 const SHOWS = {
   needs: "mHome", "needs/todo": "mHome", "needs/pending": "mHome", "needs/fyi": "mHome",   /* 22 Nov 2026 (the place head): a part of Needs you draws its group in the one list, so the sections that show are the place's alone */
@@ -38,6 +41,7 @@ const SHOWS = {
   "orders/approve": "oOrders makerDrafts makerQueueReview", "orders/ledger": "oOrders oLedger",
   "customers/accounts": "oCustomers oAccts", "customers/messages": "oCustomers makerChatList", "customers/links": "oCustomers oLinks",
   "customers/associates": "oCustomers oCards",
+  "vendors/vendors": "oVendors oVend", "vendors/compare": "oVendors vCompare",
   "record/entry": "oRecord makerInputs", "record/customers": "oRecord makerInputs",
   "record/pricing": "oRecord makerInputs",
   "shop/hours": "oShop makerSchedule", "shop/market": "oShop makerMarket", "shop/calendar": "oShop makerCalendar", "shop/notice": "oShop makerBulletin", "shop/group": "oShop makerPools", "shop/practice": "oShop mTest", "shop/device": "oShop oLook"
@@ -71,6 +75,8 @@ async function drawn(opts) {
   const where = () => {
     const place = [...p.d.querySelectorAll(".place[aria-current='page']")].map((b) => b.getAttribute("data-m"));
     const part = [...p.d.querySelectorAll(".aparts button[aria-selected='true'], .aparts button[aria-pressed='true']")].map((b) => b.parentNode.getAttribute("data-place") + "/" + b.getAttribute("data-part"));
+    /* 05 Dec 2026, Vendors part 5b: Record has no button in the rail, so a place with none marked is the one whose part is pressed */
+    if (!place.length && part.length) place.push(part[0].split("/")[0]);
     /* 2 Nov 2026: a part with no tab in the Segment (Approve, Payments, Group, Ledger) is the address's */
     if (!part.length && new Set(place).size === 1 && place[0] === "orders") {
       const here = ["approve", "payments", "group", "ledger"].find((k) => shown(p.d.querySelector('[data-in="orders.' + k + '"]')));
@@ -92,9 +98,9 @@ export async function run({ ok, pageWork }) {
   try {
     /* 1. THE FIVE PLACES */
     const bar = (sel) => [...d.querySelectorAll(sel + " .place[data-m]")].map((b) => b.getAttribute("data-m") + ":" + b.textContent.replace(/\d+$/, "").trim());
-    const want = PLACES.map((m, i) => m + ":" + LABELS[i]);
+    const want = RAIL.map((m, i) => m + ":" + LABELS[i]);
     ok(same(bar(".amb-tabbar"), want) && same(bar(".amb-tabbar"), want),
-      "Salt Admin has five places, Needs you, Orders, Customers, Record and Settings, in the App bar and the Desk rail: " + JSON.stringify([bar(".amb-tabbar"), bar(".amb-tabbar")]));
+      "Salt Admin has five places, Needs you, Orders, Customers, Vendors and Settings, in the App bar and the Desk rail, and Record has none: " + JSON.stringify([bar(".amb-tabbar"), bar(".amb-tabbar")]));
     ok(!/Maker/.test([...d.querySelectorAll(".place, #roster h1, #roster h2, #roster .eyebrow")].map((e) => e.textContent).join(" ")),
       "and none of its items, headings or eyebrows says Maker, a name that is retired on screen");
 
@@ -104,8 +110,8 @@ export async function run({ ok, pageWork }) {
     const form = (place) => { const s = stripsOf(place); return s.length ? s.flatMap((x) => [...x.querySelectorAll("button")]).map((b) => b.getAttribute("data-part") + ":" + b.firstChild.textContent + ":" + b.getAttribute("data-act")) : null; };
     const wantParts = (place) => (place === "orders" ? PARTS[place].slice(0, 4) : PARTS[place]).map(([k, t]) => k + ":" + t + ":part." + place + "." + k);
     /* 22 Nov 2026 (the place head): Needs you has a strip too, five in all, each in its place's head */
-    ok(strips.length === 5 && PLACES.every((m) => same(form(m), wantParts(m))),
-      "Needs you, Orders, Customers, Record and Shop each have their parts in order, each tab with its act: " + JSON.stringify(PLACES.map(form)));
+    ok(strips.length === 6 && PLACES.every((m) => same(form(m), wantParts(m))),
+      "Needs you, Orders, Customers, Vendors, Record and Shop each have their parts in order, each tab with its act: " + JSON.stringify(PLACES.map(form)));
     /* 20 Oct 2026 (Counter Batch C): Customers' parts are the system's slider (26 Oct 2026, the tight one); Record's three left it on 25 Oct 2026 (his Ask A) */
     /* 25 Oct 2026 (Salt Admin Shop, Orders and Record): Shop's four, Orders' two rows and Record's three are the Nav bar's text tabs, as Needs you's kinds */
     /* 2 Nov 2026: Orders' four parts are one Segment, as Customers' */

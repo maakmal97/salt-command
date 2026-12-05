@@ -129,7 +129,7 @@ export async function run({ ok }) {
   };
   try {
     const doc = dom.window.document;
-    doc.querySelector('button[data-act="nav.record"]').click();
+    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
     check(await waitFor(() => [...doc.querySelectorAll("#makerInputs .maker-input h3")]
       .some((heading) => heading.textContent === "New customer")), "the generated Counter page opens Add ID");
     const section = [...doc.querySelectorAll("#makerInputs .maker-input")]
