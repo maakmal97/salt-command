@@ -1,6 +1,6 @@
 [
  {
-  "name": "1 the username in the reading name (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
+  "name": "1 the username in the reading name (re-aimed 05 Dec 2026, Vendors part 5a: the line moved with the lift)",
   "file": "stmt/owner.js",
   "find": "+S.also(a)+",
   "replace": "+"
@@ -36,7 +36,7 @@
   "replace": ""
  },
  {
-  "name": "the way is the filled pill, never the small quiet one (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
+  "name": "the way is the filled pill, never the small quiet one (re-aimed 05 Dec 2026, Vendors part 5a: the line moved with the lift)",
   "file": "stmt/owner.js",
   "find": "c._add(linkButton(a, noteOf(c))); c.pill().className='amb-pill amb-pill--sm amb-pill--quiet';",
   "replace": "c._add(linkButton(a, noteOf(c))); c.pill().className='salt-pill';"
@@ -48,7 +48,7 @@
   "replace": "if(!mv){ mv=b; b.addEventListener('click', function(){ openCard(a.username); }); if(!mv.getAttribute('data-key'))"
  },
  {
-  "name": "5 the row's text opens (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
+  "name": "5 the row's text opens (re-aimed 05 Dec 2026, Vendors part 5a: the line moved with the lift)",
   "file": "stmt/owner.js",
   "find": "    open.addEventListener('click', function(){ S.open(id); });\n",
   "replace": ""
@@ -60,7 +60,7 @@
   "replace": "[\"none\", \"No account yet\"]];"
  },
  {
-  "name": "6 a count beside each (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
+  "name": "6 a count beside each (re-aimed 05 Dec 2026, Vendors part 5a: the line moved with the lift)",
   "file": "stmt/owner.js",
   "find": "if(c) c.textContent=S.ready()?String(n):'';",
   "replace": "if(c) c.textContent='';"
@@ -72,10 +72,10 @@
   "replace": "x.removeAttribute('aria-disabled'); });"
  },
  {
-  "name": "a filter chosen is ignored",
+  "name": "a filter chosen is ignored (re-aimed 05 Dec 2026, Vendors part 5a review round 1: the line moved with the lift of partyFilter)",
   "file": "stmt/owner.js",
-  "find": "    aFilter=FILTER[f]?f:'all';\n    filterMark();",
-  "replace": "    aFilter='all';\n    filterMark();"
+  "find": "    S.set(S.filters[f]?f:'all');\n    partyMark(side);",
+  "replace": "    S.set('all');\n    partyMark(side);"
  },
  {
   "name": "7 past its term",
@@ -102,7 +102,7 @@
   "replace": "'<div class=\"aparts\" role=\"group\" aria-label=\"' + ADMIN_PLACES"
  },
  {
-  "name": "a row text carries no act (re-aimed 06 Dec 2026, Vendors part 5a: the line moved with the lift)",
+  "name": "a row text carries no act (re-aimed 05 Dec 2026, Vendors part 5a: the line moved with the lift)",
   "file": "stmt/owner.js",
   "find": "    var open=actOn(el('button','amb-row__main arow__open'),S.act,'a:'+id); open.type='button';",
   "replace": "    var open=actOn(el('button','amb-row__main arow__open'),S.act,'a:'+id); open.type='button'; open.removeAttribute('data-act');"

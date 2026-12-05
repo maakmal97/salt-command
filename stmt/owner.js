@@ -468,7 +468,7 @@ export const OWNER_JS = `
      ledger of the standing (locked out, opened and how, marked sent, notifications) and, when a line of theirs waits, the way to it. Then Sign-in, the
      ways in on one card: Send a sign-in link filled, Show a code, View as them, Order for them and Copy password two by two, Sign out everywhere asking
      once. The Sent tick goes (his yes to Ask F): Mark as sent while it is not, and Marked sent in the ledger once it is. */
-  /* 06 Dec 2026 (Vendors part 5a): THE BIG FIGURE'S ORDER OF CASES IS A SIDE'S DATA. acctFig's cases are now the customer's table (SIDES.customer.cases, below), read by partyFig, which both sides call: the first case whose
+  /* 05 Dec 2026 (Vendors part 5a): THE BIG FIGURE'S ORDER OF CASES IS A SIDE'S DATA. acctFig's cases are now the customer's table (SIDES.customer.cases, below), read by partyFig, which both sides call: the first case whose
      test holds gives the word and figure, and hot is ember. partyFig takes the head's state (s) so it is worked out once. */
   function partyFig(side, a, s){
     var S=SIDES[side], t=a.t||{};
@@ -482,7 +482,7 @@ export const OWNER_JS = `
     aAct(b, danger); aAct(cancel); group.add(b); group.add(cancel); return b;
   }
   function acctLine(L, k, v){ var r=aLine(k, v); r.setAttribute('data-line',k); L.add(r); return r; }
-  /* 06 Dec 2026, THE PARTY PAGE (Vendors part 5a, docs/plan-vendors.html Part 5): THE ACCOUNT CARD'S FRAME IS LIFTED OUT, so a vendor's page is drawn by the same function as a customer's.
+  /* 05 Dec 2026, THE PARTY PAGE (Vendors part 5a, docs/plan-vendors.html Part 5): THE ACCOUNT CARD'S FRAME IS LIFTED OUT, so a vendor's page is drawn by the same function as a customer's.
      partyPage(side, a) draws the head (the code over where it stands, and the big figure), then each slot of the side's own order (SIDES[side].order), then the end group and, last, the one pill at the foot.
      A slot is drawn by PARTY_SLOT's shared function (Where it stands, Loans) or by the side's own (SIDES[side].slots); each takes (c, a, ctx), appends its group to the card c and keeps what a later slot needs
      on ctx (the card, the side, the side's view of a, and the redraw of Where it stands). The Orders, Notes and Also a groups of the plan are shared slots added to PARTY_SLOT by the parts that draw them.
@@ -819,18 +819,22 @@ export const OWNER_JS = `
     if(w.bigger&&+w.bigger.less30>0){ var bw=aLine('A '+(+w.bigger.q)+'-unit lot earns '+rmShort(+w.bigger.less30)+' less a month'); bw.setAttribute('data-warn','bigger'); L.add(bw); }
     if(w.tenOff&&+w.tenOff.less30>0){ var tw=aLine('10% off costs '+rmShort(+w.tenOff.less30)+' a month'); tw.setAttribute('data-warn','tenOff'); L.add(tw); }
   }
-  /* 06 Dec 2026 (Vendors part 5a): THE RATE TILE, lifted out of paintCust: Ambient's tile (amb-tile, its label and figure) with its spark line, amb-tile__spark, one point to a rate across a 120 by 36 box, the lowest at the foot and the
-     highest at the top. o: {rates (numbers, two or more, oldest first), label, figure, aria}; the side names the classes beside Ambient's (SIDES[side].tile + '__tiles', '__tile' and '__spark'). Ambient has no script for the spark, only its
+  /* 05 Dec 2026 (Vendors part 5a): THE RATE TILE, lifted out of paintCust: Ambient's tile (amb-tile, its label and figure) with its spark line, amb-tile__spark, one point to a rate across a 120 by 36 box, the lowest at the foot and the
+     highest at the top. o: {rates (numbers, oldest first; the spark is drawn from two rates, and one or none leaves the tile with its label and figure alone), label, figure, aria}; the side names the classes beside Ambient's (SIDES[side].tile + '__tiles', '__tile' and '__spark'). Ambient has no script for the spark, only its
      class on an svg, so the polyline is drawn here as it always was. */
   function rateTile(side, o){
-    var p=SIDES[side].tile, rates=o.rates, lo=Math.min.apply(null,rates), hi=Math.max.apply(null,rates), span=hi-lo||1;
-    var NS='http://www.w3.org/2000/svg', svg=document.createElementNS(NS,'svg'), tile=el('div','amb-tiles '+p+'__tiles'), tl=el('div','amb-tile '+p+'__tile');
-    svg.setAttribute('viewBox','0 0 120 36'); svg.setAttribute('preserveAspectRatio','none'); svg.setAttribute('class','amb-tile__spark '+p+'__spark');
-    svg.setAttribute('role','img'); svg.setAttribute('aria-label',o.aria);
-    var pl=document.createElementNS(NS,'polyline');
-    pl.setAttribute('points',rates.map(function(x,i){ return (i*120/(rates.length-1)).toFixed(1)+','+(32-(x-lo)/span*28).toFixed(1); }).join(' '));
-    svg.appendChild(pl);
-    tl.appendChild(el('span','amb-tile__label',o.label)); tl.appendChild(el('span','amb-tile__figure',o.figure)); tl.appendChild(svg); tile.appendChild(tl);
+    var p=SIDES[side].tile, rates=o.rates, tile=el('div','amb-tiles '+p+'__tiles'), tl=el('div','amb-tile '+p+'__tile');
+    tl.appendChild(el('span','amb-tile__label',o.label)); tl.appendChild(el('span','amb-tile__figure',o.figure));
+    /* a spark is a line between points: under two rates there is none to draw (the divide by the count less one would be nought), and the tile stands with its label and figure alone */
+    if(rates.length>1){
+      var lo=Math.min.apply(null,rates), hi=Math.max.apply(null,rates), span=hi-lo||1;
+      var NS='http://www.w3.org/2000/svg', svg=document.createElementNS(NS,'svg'), pl=document.createElementNS(NS,'polyline');
+      svg.setAttribute('viewBox','0 0 120 36'); svg.setAttribute('preserveAspectRatio','none'); svg.setAttribute('class','amb-tile__spark '+p+'__spark');
+      svg.setAttribute('role','img'); svg.setAttribute('aria-label',o.aria);
+      pl.setAttribute('points',rates.map(function(x,i){ return (i*120/(rates.length-1)).toFixed(1)+','+(32-(x-lo)/span*28).toFixed(1); }).join(' '));
+      svg.appendChild(pl); tl.appendChild(svg);
+    }
+    tile.appendChild(tl);
     return tile;
   }
   function paintCust(box, r){
@@ -1012,9 +1016,9 @@ export const OWNER_JS = `
     locked:function(a){ return !!a.locked; },
     none:function(a){ return a.account===false; }
   };
-  /* 06 Dec 2026 (Vendors part 5a): THE TWO SIDES OF A PARTY, as tables the lifted functions read. A side is data: the words it says, the tests it applies and the groups it draws, never a copy of a function. The customer's is
-     here; the vendor's comes with the Vendors place. partyPage reads card, keyAttr, view, nofig, cases, stand, standFoot, order, slots, pill and end; partyList box, find, bar, filters, get, set, mark, pool, ready, hay, head, none and
-     state; partyRow state, who, id, also, way, act, opened and open; rateTile tile. The big figure's cases are in the order the first that holds wins (acctFig's, until 5a). */
+  /* 05 Dec 2026 (Vendors part 5a): THE TWO SIDES OF A PARTY, as tables the lifted functions read. A side is data: the words it says, the tests it applies and the groups it draws, never a copy of a function. The customer's is
+     here; the vendor's comes with the Vendors place. partyPage reads card, keyAttr, view, nofig, cases, stand, standFoot, order, slots, pill and end; partyList box, find, bar, filters, get, set, draw, pool, ready, hay, head, none and
+     state; partyFilter and partyMark filters, bar, get, set and draw; partyRow state, who, id, also, way, act, opened and open; partyOpen look, pane, empty, place, scroller, box, opened, setOpen, back and page; rateTile tile. The big figure's cases are in the order the first that holds wins (acctFig's, until 5a). */
   var SIDES={customer:{
     card:'oacct scard', keyAttr:'data-acct', view:acctView, nofig:function(a){ return a.test||a.account===false; },
     cases:[
@@ -1026,11 +1030,14 @@ export const OWNER_JS = `
     ],
     stand:acctStand, standFoot:acctStandFoot, order:['stand','thread','sign','more','loans','story'],
     slots:{thread:acctSlotThread, sign:acctSlotSign, more:acctSlotMore, story:acctSlotStory}, pill:acctPill, end:acctEnd,
-    box:function(){ return rlist; }, find:function(){ return rq; }, bar:'#afil button[data-f]', filters:FILTER, get:function(){ return aFilter; }, set:function(v){ aFilter=v; }, mark:filterMark,
+    box:function(){ return rlist; }, find:function(){ return rq; }, bar:'#afil button[data-f]', filters:FILTER, get:function(){ return aFilter; }, set:function(v){ aFilter=v; }, draw:drawRoster,
     pool:function(){ return sheet?sheetRows:OWNER.accounts; }, ready:function(){ return !!sheet; }, hay:function(a){ return (a.code||'')+' '+a.username; },
     head:function(pool){ countSent(); drawALead(pool); }, none:'Nothing matches that.',
     state:acctState, who:function(a){ return a.test?testName(a):(a.code||a.username); }, id:function(a){ return a.username; }, also:function(a){ return a.test?'':', '+a.username; },
-    way:acctWay, act:'acct.open', opened:function(){ return aOpen; }, open:function(id){ openCard(id); },
+    way:acctWay, act:'acct.open', opened:function(){ return aOpen; }, open:function(id){ partyOpen('customer', id); },
+    place:function(){ return oAccts; }, pane:function(){ return aopen; }, empty:function(){ return document.getElementById('anone'); }, scroller:function(){ return document.getElementById('aside'); },
+    look:function(id){ return (sheet&&sheet[id])||OWNER.accounts.filter(function(x){ return x.username===id; })[0]; }, setOpen:function(v){ aOpen=v; },
+    back:{act:'acct.back', to:'accounts', word:'All accounts'}, page:acctPane,
     tile:'acust'
   }};
   /* HOW AN OPEN CAME: the road markSeen recorded. Stage 3's hand-over records qr (his counter's code, scanned), copy (a
@@ -1094,7 +1101,7 @@ export const OWNER_JS = `
     var at={'data-act':act}; if(key!=null&&key!=='') at['data-key']=String(key);
     return amb.node(amb.setting(name, value, at));
   }
-  /* 06 Dec 2026 (Vendors part 5a): A ROW IS ONE BUILDER WITH A SIDE: its code, one line (the side's state word, its age and its sum, the largest first within a group), and one small pill, the side's way (SIDES[side].way). A tap on the
+  /* 05 Dec 2026 (Vendors part 5a): A ROW IS ONE BUILDER WITH A SIDE: its code, one line (the side's state word, its age and its sum, the largest first within a group), and one small pill, the side's way (SIDES[side].way). A tap on the
      row's text opens the page (S.open); the pill is held on c, the row's own box (c._add puts it in the trail, c.pill() reads it back), and its answer stands under the row as the tail. The customer's way is below. */
   function acctWay(a, s, c){
     if(s.act==='message'&&a.username){ var ms=aPill('Message','acct.message',a.username,true,true); ms.addEventListener('click', function(){ showPlace('customers','messages',{fresh:true, push:true}); openMakerThread(a.username); }); c._add(ms); }
@@ -1168,8 +1175,8 @@ export const OWNER_JS = `
     else box.textContent='Nothing is owed either way, and every account has its sign-in.';
     wrap.hidden=!sheet;
   }
-  /* 06 Dec 2026 (Vendors part 5a): THE LIST IS ONE DRAWER WITH A SIDE. The side gives the parties (S.pool), the find box and what it matches (S.find, S.hay), the counted filters (S.filters, the bar S.bar, the one chosen S.get and S.set,
-     marked by S.mark), the notice over the list (S.head), and each party's state (S.state), whose now, soon and watch are the groups To do, Pending and FYI, the largest sum first; each row is partyRow's. The one drawn is Customers' (drawRoster). */
+  /* 05 Dec 2026 (Vendors part 5a): THE LIST IS ONE DRAWER WITH A SIDE. The side gives the parties (S.pool), the find box and what it matches (S.find, S.hay), the counted filters (S.filters, the bar S.bar, the one chosen S.get and S.set,
+     marked by partyMark; chosen by partyFilter), the notice over the list (S.head), and each party's state (S.state), whose now, soon and watch are the groups To do, Pending and FYI, the largest sum first; each row is partyRow's. The one drawn is Customers' (drawRoster). */
   function partyList(side){
     var S=SIDES[side], rlist=S.box(), q=(S.find().value||'').toLowerCase().replace(/\\s+/g,''), f=S.filters[S.get()]||S.filters.all;
     /* 17 Nov 2026, the move to Ambient (Fable's review, item 3): the pane's head (notice, find, count) stays; the groups are drawn afresh */
@@ -1180,7 +1187,7 @@ export const OWNER_JS = `
       var k=x.getAttribute('data-f'), n=pool.filter(S.filters[k]||S.filters.all).length, c=x.querySelector('.amb-segment__count');
       if(c) c.textContent=S.ready()?String(n):'';
       if(k!=='all'&&!n) x.setAttribute('aria-disabled','true'); else x.removeAttribute('aria-disabled'); });   /* dimmed, as Ambient says it: aria-disabled with its count at 0 */
-    if(S.get()!=='all'&&!pool.some(S.filters[S.get()])){ S.set('all'); f=S.filters.all; S.mark(); }
+    if(S.get()!=='all'&&!pool.some(S.filters[S.get()])){ S.set('all'); f=S.filters.all; partyMark(side); }
     var hits=pool.filter(function(a){
       return f(a)&&(!q||S.hay(a).toLowerCase().replace(/\\s+/g,'').indexOf(q)>=0);
     });
@@ -1204,39 +1211,48 @@ export const OWNER_JS = `
     if(!OWNER) return;
     partyList('customer');
   }
-  function filterMark(){
-    [].slice.call(document.querySelectorAll('#afil button[data-f]')).forEach(function(x){
-      x.setAttribute('aria-pressed', x.getAttribute('data-f')===aFilter?'true':'false'); });
+  /* 05 Dec 2026 (Vendors part 5a, review round 1): CHOOSING A FILTER IS ONE FUNCTION WITH A SIDE. partyMark presses the side's bar (S.bar) at the one chosen (S.get); partyFilter takes the choice (S.set, an unknown name falling back to
+     all), marks it and has the side draw its list again (S.draw). filterBy is the customer's way in, as acctCard is for the page; a filter let go by partyList is marked by partyMark too. */
+  function partyMark(side){
+    var S=SIDES[side];
+    [].slice.call(document.querySelectorAll(S.bar)).forEach(function(x){
+      x.setAttribute('aria-pressed', x.getAttribute('data-f')===S.get()?'true':'false'); });
   }
-  function filterBy(f){
-    aFilter=FILTER[f]?f:'all';
-    filterMark();
-    drawRoster();
+  function partyFilter(side, f){
+    var S=SIDES[side];
+    S.set(S.filters[f]?f:'all');
+    partyMark(side);
+    S.draw();
   }
-  /* the way back from an open account, below 960px where it takes the list's place: one pill named for where it goes */
-  function acctBack(){
-    var b=aBtn('','amb-pill amb-pill--quiet amb-pill--sm aback','acct.back'); b.setAttribute('data-back','accounts');
-    b.appendChild(ambIcon('back','amb-icon--sm')); b.appendChild(document.createTextNode(' All accounts')); b.setAttribute('aria-label','All accounts'); return b;
+  function filterBy(f){ partyFilter('customer', f); }
+  /* the way back from an open party, below 960px where it takes the list's place: one pill named for where it goes (the side's S.back: its act, the place data-back names, its words) */
+  function partyBack(side){
+    var B=SIDES[side].back, b=aBtn('','amb-pill amb-pill--quiet amb-pill--sm aback',B.act); b.setAttribute('data-back',B.to);
+    b.appendChild(ambIcon('back','amb-icon--sm')); b.appendChild(document.createTextNode(' '+B.word)); b.setAttribute('aria-label',B.word); return b;
   }
-  /* the open account: its way back, then the account's card, which ends in the one main action, pinned at the pane's foot */
-  function openCard(u){
-    var a=u&&((sheet&&sheet[u])||OWNER.accounts.filter(function(x){ return x.username===u; })[0]);
-    aOpen=a?u:null;
-    oAccts.classList.toggle('open', !!a);
-    aopen.hidden=!a; aopen.textContent='';
-    var none=document.getElementById('anone'); if(none) none.hidden=!!a;
-    [].slice.call(rlist.querySelectorAll('[data-u]')).forEach(function(r){
-      if(r.getAttribute('data-u')===aOpen) r.setAttribute('aria-current','true'); else r.removeAttribute('aria-current'); });
+  /* 05 Dec 2026 (Vendors part 5a, review round 1): OPENING A PARTY IS ONE FUNCTION WITH A SIDE, so the page beside the list from 960px, and in its place below it, is the same for both. The side gives the party's own record (S.look), the
+     place that holds both panes (S.place, whose class open shows the page), the pane for the page and the pane that says none is open (S.pane, S.empty), the list's box whose open row is marked (S.box), what is open (S.opened, S.setOpen),
+     the way back (S.back) and the page itself (S.page, drawn through partyPage), and the pane that is taken to its top (S.scroller). openCard is the customer's way in, partyOpen('customer', u). */
+  function partyOpen(side, u){
+    var S=SIDES[side], a=u&&S.look(u), pane=S.pane(), none=S.empty();
+    S.setOpen(a?u:null);
+    S.place().classList.toggle('open', !!a);
+    pane.hidden=!a; pane.textContent='';
+    if(none) none.hidden=!!a;
+    [].slice.call(S.box().querySelectorAll('[data-u]')).forEach(function(r){
+      if(r.getAttribute('data-u')===S.opened()) r.setAttribute('aria-current','true'); else r.removeAttribute('aria-current'); });
     if(!a) return;
-    var back=acctBack();
-    aopen.appendChild(back);
-    acctPane(aopen, a);
-    /* below 960px the account takes the list's place with its way back showing, so he is taken to the top of it; from 960px the panes scroll apart, so only the pane's own top */
+    var back=partyBack(side);
+    pane.appendChild(back);
+    S.page(pane, a);
+    /* below 960px the party takes the list's place with its way back showing, so he is taken to the top of it; from 960px the panes scroll apart, so only the pane's own top */
     try{
       if(window.getComputedStyle(back).display!=='none') pageTop();
-      else { var side=document.getElementById('aside'); if(side) side.scrollTop=0; }
+      else { var sc=S.scroller(); if(sc) sc.scrollTop=0; }
     }catch(e){}
   }
+  /* the open account: its way back, then the account's card, which ends in the one main action, pinned at the pane's foot */
+  function openCard(u){ partyOpen('customer', u); }
   /* an account as it opens (S9 9.3) */
   function acctPane(box, a){ box.appendChild(acctCard(a)); }
   /* 15 Nov 2026 (Ambient 0.7.2): the count on a place's tab, through the page's tabCount: its figure, hidden at nought, and the tab's name */

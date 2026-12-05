@@ -194,13 +194,13 @@
   {
     "name": "an emptied filter is kept",
     "file": "stmt/owner.js",
-    "find": "if(S.get()!=='all'&&!pool.some(S.filters[S.get()])){ S.set('all'); f=S.filters.all; S.mark(); }",
-    "replace": "if(false){ S.set('all'); f=S.filters.all; S.mark(); }"
+    "find": "if(S.get()!=='all'&&!pool.some(S.filters[S.get()])){ S.set('all'); f=S.filters.all; partyMark(side); }",
+    "replace": "if(false){ S.set('all'); f=S.filters.all; partyMark(side); }"
   },
   {
     "name": "a filter let go is not marked",
     "file": "stmt/owner.js",
-    "find": "S.set('all'); f=S.filters.all; S.mark(); }",
+    "find": "S.set('all'); f=S.filters.all; partyMark(side); }",
     "replace": "S.set('all'); f=S.filters.all; }"
   },
   {
@@ -364,5 +364,257 @@
     "file": "stmt/page.js",
     "find": "  function ambIcon(name,cls){",
     "replace": "  function rateTile(){}\n  function ambIcon(name,cls){"
+  },
+  {
+    "name": "a tap opens a party and does not keep it open",
+    "file": "stmt/owner.js",
+    "find": "S.setOpen(a?u:null);",
+    "replace": ""
+  },
+  {
+    "name": "the open party is the customer's to keep",
+    "file": "stmt/owner.js",
+    "find": "S.setOpen(a?u:null);",
+    "replace": "aOpen=a?u:null;"
+  },
+  {
+    "name": "the place is not opened",
+    "file": "stmt/owner.js",
+    "find": "S.place().classList.toggle('open', !!a);",
+    "replace": ""
+  },
+  {
+    "name": "the place opened is the customer's",
+    "file": "stmt/owner.js",
+    "find": "S.place().classList.toggle('open', !!a);",
+    "replace": "oAccts.classList.toggle('open', !!a);"
+  },
+  {
+    "name": "the pane is not emptied before a page",
+    "file": "stmt/owner.js",
+    "find": "pane.hidden=!a; pane.textContent='';",
+    "replace": "pane.hidden=!a;"
+  },
+  {
+    "name": "the pane stays up for no party",
+    "file": "stmt/owner.js",
+    "find": "pane.hidden=!a; pane.textContent='';",
+    "replace": "pane.hidden=false; pane.textContent='';"
+  },
+  {
+    "name": "the pane is the customer's",
+    "file": "stmt/owner.js",
+    "find": "pane=S.pane(),",
+    "replace": "pane=aopen,"
+  },
+  {
+    "name": "the prompt beside the list stays",
+    "file": "stmt/owner.js",
+    "find": "if(none) none.hidden=!!a;",
+    "replace": ""
+  },
+  {
+    "name": "the prompt is the customer's",
+    "file": "stmt/owner.js",
+    "find": "none=S.empty();",
+    "replace": "none=document.getElementById('anone');"
+  },
+  {
+    "name": "a row stays marked once another opens",
+    "file": "stmt/owner.js",
+    "find": "else r.removeAttribute('aria-current'); });\n    if(!a) return;",
+    "replace": "else void 0; });\n    if(!a) return;"
+  },
+  {
+    "name": "the open row is not marked",
+    "file": "stmt/owner.js",
+    "find": "if(r.getAttribute('data-u')===S.opened()) r.setAttribute('aria-current','true');",
+    "replace": "if(r.getAttribute('data-u')===S.opened()) void 0;"
+  },
+  {
+    "name": "the rows marked are the customer's",
+    "file": "stmt/owner.js",
+    "find": "[].slice.call(S.box().querySelectorAll('[data-u]'))",
+    "replace": "[].slice.call(rlist.querySelectorAll('[data-u]'))"
+  },
+  {
+    "name": "the row marked is the customer's open one",
+    "file": "stmt/owner.js",
+    "find": "if(r.getAttribute('data-u')===S.opened()) r.setAttribute",
+    "replace": "if(r.getAttribute('data-u')===aOpen) r.setAttribute"
+  },
+  {
+    "name": "the party's record is the customer's",
+    "file": "stmt/owner.js",
+    "find": "a=u&&S.look(u),",
+    "replace": "a=u&&((sheet&&sheet[u])||OWNER.accounts.filter(function(x){ return x.username===u; })[0]),"
+  },
+  {
+    "name": "the page is the customer's",
+    "file": "stmt/owner.js",
+    "find": "    S.page(pane, a);",
+    "replace": "    acctPane(pane, a);"
+  },
+  {
+    "name": "no page is drawn in the pane",
+    "file": "stmt/owner.js",
+    "find": "    S.page(pane, a);\n",
+    "replace": "\n"
+  },
+  {
+    "name": "no way back is put in the pane",
+    "file": "stmt/owner.js",
+    "find": "    pane.appendChild(back);\n",
+    "replace": "\n"
+  },
+  {
+    "name": "the pane taken to its top is the customer's",
+    "file": "stmt/owner.js",
+    "find": "var sc=S.scroller();",
+    "replace": "var sc=document.getElementById('aside');"
+  },
+  {
+    "name": "the page's top is taken from 960px too",
+    "file": "stmt/owner.js",
+    "find": "if(window.getComputedStyle(back).display!=='none') pageTop();",
+    "replace": "if(true) pageTop();"
+  },
+  {
+    "name": "the pane's top is taken below 960px too",
+    "file": "stmt/owner.js",
+    "find": "if(window.getComputedStyle(back).display!=='none') pageTop();",
+    "replace": "if(false) pageTop();"
+  },
+  {
+    "name": "a tap on a row is opened by a kept copy of partyOpen",
+    "file": "stmt/owner.js",
+    "find": "open:function(id){ partyOpen('customer', id); },",
+    "replace": "open:function(id){ (PARTY_SLOT.open0||(PARTY_SLOT.open0=partyOpen))('customer', id); },"
+  },
+  {
+    "name": "the way back's act is the customer's",
+    "file": "stmt/owner.js",
+    "find": "aback',B.act);",
+    "replace": "aback','acct.back');"
+  },
+  {
+    "name": "the way back's destination is the customer's",
+    "file": "stmt/owner.js",
+    "find": "b.setAttribute('data-back',B.to);",
+    "replace": "b.setAttribute('data-back','accounts');"
+  },
+  {
+    "name": "the way back's words are the customer's",
+    "file": "stmt/owner.js",
+    "find": "document.createTextNode(' '+B.word)",
+    "replace": "document.createTextNode(' All accounts')"
+  },
+  {
+    "name": "the way back's name is the customer's",
+    "file": "stmt/owner.js",
+    "find": "b.setAttribute('aria-label',B.word); return b;",
+    "replace": "b.setAttribute('aria-label','All accounts'); return b;"
+  },
+  {
+    "name": "the way back has no glyph",
+    "file": "stmt/owner.js",
+    "find": "b.appendChild(ambIcon('back','amb-icon--sm')); b.appendChild(document.createTextNode(' '+B.word));",
+    "replace": "b.appendChild(document.createTextNode(' '+B.word));"
+  },
+  {
+    "name": "the way back is a text link",
+    "file": "stmt/owner.js",
+    "find": "'amb-pill amb-pill--quiet amb-pill--sm aback',B.act",
+    "replace": "'aback',B.act"
+  },
+  {
+    "name": "the bar pressed is the customer's",
+    "file": "stmt/owner.js",
+    "find": "[].slice.call(document.querySelectorAll(S.bar)).forEach(function(x){\n      x.setAttribute('aria-pressed',",
+    "replace": "[].slice.call(document.querySelectorAll('#afil button[data-f]')).forEach(function(x){\n      x.setAttribute('aria-pressed',"
+  },
+  {
+    "name": "the filter pressed is the customer's",
+    "file": "stmt/owner.js",
+    "find": "x.getAttribute('data-f')===S.get()?'true':'false'",
+    "replace": "x.getAttribute('data-f')===aFilter?'true':'false'"
+  },
+  {
+    "name": "the chosen filter is not pressed",
+    "file": "stmt/owner.js",
+    "find": "x.getAttribute('data-f')===S.get()?'true':'false'",
+    "replace": "x.getAttribute('data-f')===S.get()?'false':'false'"
+  },
+  {
+    "name": "an unknown filter falls to the wrong one",
+    "file": "stmt/owner.js",
+    "find": "S.set(S.filters[f]?f:'all');",
+    "replace": "S.set(S.filters[f]?f:'odd');"
+  },
+  {
+    "name": "the filter chosen is not set",
+    "file": "stmt/owner.js",
+    "find": "S.set(S.filters[f]?f:'all');\n    partyMark(side);",
+    "replace": "\n    partyMark(side);"
+  },
+  {
+    "name": "the filter chosen is set as the customer's",
+    "file": "stmt/owner.js",
+    "find": "S.set(S.filters[f]?f:'all');",
+    "replace": "aFilter=S.filters[f]?f:'all';"
+  },
+  {
+    "name": "the filter chosen is not pressed on the bar",
+    "file": "stmt/owner.js",
+    "find": "S.set(S.filters[f]?f:'all');\n    partyMark(side);",
+    "replace": "S.set(S.filters[f]?f:'all');"
+  },
+  {
+    "name": "the list is not drawn again for a filter",
+    "file": "stmt/owner.js",
+    "find": "partyMark(side);\n    S.draw();",
+    "replace": "partyMark(side);"
+  },
+  {
+    "name": "the list drawn again is the customer's",
+    "file": "stmt/owner.js",
+    "find": "    S.draw();",
+    "replace": "    drawRoster();"
+  },
+  {
+    "name": "a filter let go is marked on the customer's bar",
+    "file": "stmt/owner.js",
+    "find": "S.set('all'); f=S.filters.all; partyMark(side); }",
+    "replace": "S.set('all'); f=S.filters.all; partyMark('customer'); }"
+  },
+  {
+    "name": "a filter is chosen by a kept copy of partyFilter",
+    "file": "stmt/owner.js",
+    "find": "function filterBy(f){ partyFilter('customer', f); }",
+    "replace": "function filterBy(f){ (PARTY_SLOT.filter0||(PARTY_SLOT.filter0=partyFilter))('customer', f); }"
+  },
+  {
+    "name": "a tile of one rate draws a line of NaN",
+    "file": "stmt/owner.js",
+    "find": "    if(rates.length>1){\n      var lo=",
+    "replace": "    if(true){\n      var lo="
+  },
+  {
+    "name": "a tile of one rate is no tile",
+    "file": "stmt/owner.js",
+    "find": "    tile.appendChild(tl);\n    return tile;",
+    "replace": "    if(rates.length>1) tile.appendChild(tl);\n    return tile;"
+  },
+  {
+    "name": "a tile of two rates draws no line",
+    "file": "stmt/owner.js",
+    "find": "    if(rates.length>1){\n      var lo=",
+    "replace": "    if(rates.length>2){\n      var lo="
+  },
+  {
+    "name": "a function of the opener is declared twice",
+    "file": "stmt/owner.js",
+    "find": "  function partyBack(side){",
+    "replace": "  function partyBack(side){ return 0; }\n  function partyBack(side){"
   }
 ]

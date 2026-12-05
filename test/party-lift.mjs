@@ -1,20 +1,21 @@
-/* test/party-lift.mjs: VENDORS PART 5a, THE SHARED PARTY PAGE LIFTED OUT OF THE ACCOUNT CARD (docs/plan-vendors.html, Part 5 and its Risk "the account card's code is lifted into a shared frame"; 06 Dec 2026).
- * stmt/owner.js draws a customer through four functions that take a side: partyPage (the card's frame: head and big figure, Where it stands, the side's own groups in the order its table gives, Loans, the end
- * group, one pill at the foot), partyRow (a list's row), partyList (the list: counted filters, find, groups by what waits on him) and rateTile (Ambient's tile with its spark line). Nothing vendor-specific is
- * drawn in 5a: the account card and Customers' list draw EXACTLY as they did before the lift, and the Vendors place (5b) is drawn by the same four with its own side. Each check is red under its own
+/* test/party-lift.mjs: VENDORS PART 5a, THE SHARED PARTY PAGE LIFTED OUT OF THE ACCOUNT CARD (docs/plan-vendors.html, Part 5 and its Risk "the account card's code is lifted into a shared frame"; 05 Dec 2026, with its review round 1 of the same day).
+ * stmt/owner.js draws a customer through six functions that take a side: partyPage (the card's frame: head and big figure, Where it stands, the side's own groups in the order its table gives, Loans, the end
+ * group, one pill at the foot), partyRow (a list's row), partyList (the list: counted filters, find, groups by what waits on him), partyOpen (a row's tap: the page beside the list from 960px, in its place below it,
+ * with its way back, partyBack), partyFilter (choosing a filter, marked by partyMark) and rateTile (Ambient's tile with its spark line). Nothing vendor-specific is
+ * drawn in 5a: the account card and Customers' list draw EXACTLY as they did before the lift, and the Vendors place (5b) is drawn by the same functions with its own side. Each check is red under its own
  * mutation (test/party-lift.mutations.json):
  *   L0  the cases the driver draws are the baseline's, every one a real draw (the list in eleven states, a card for each of twelve accounts, Mark as sent), so an empty draw on both sides is never an equal pair
- *   L1  Customers' list draws as before the lift: its rows, groups, notice, count and filters, in every state the list is found in, a filter let go once its accounts are gone included
+ *   L1  Customers' list draws as before the lift: its rows, groups, notice, count and filters (pressed as chosen), in every state the list is found in, a filter let go once its accounts are gone included
  *   L2  the account card draws as before the lift, for every kind of account (owing, no account, locked, not sent, practice, a refund, a partner, an associate, goods to hand over, one whose page differs),
- *       and the card Mark as sent redraws
+ *       opened as a tap on its row opens it (the pane, its way back, the row marked open, the prompt beside the list gone), and the card Mark as sent redraws
  *   L3  the rate tile of This customer draws as before: Ambient's tile, label and figure, its spark a polyline whose points the test works out from the rates itself, and no tile for one rate
- *   F1  the account card is drawn by partyPage with the side customer, the list by partyList, each row by partyRow and the tile by rateTile: the page's own bindings are wrapped and its draws read (F1a the card,
- *       F1b the list, F1c each row, F1d the tile), so a lookalike copy left on the customer side, which draws the same, is never called and turns this red
- *   F2  a side is data: a second side registered in the table is drawn by the same functions in its own classes, words, groups and order (F2a the page, F2b the list, F2c a row, F2d the tile), so a
- *       customer's word, class or test hard-coded into a function turns this red
+ *   F1  the account card is drawn by partyPage with the side customer, the list by partyList, each row by partyRow, the tile by rateTile, a tap on a row by partyOpen and a filter by partyFilter: the page's own bindings
+ *       are wrapped and its draws read (F1a the card, F1b the list, F1c each row, F1d the tile, F1e the open, F1f the filter), so a lookalike copy left on the customer side, which draws the same, is never called and turns this red
+ *   F2  a side is data: a second side registered in the table is drawn by the same functions in its own classes, words, groups and order (F2a the page, F2b the list, F2c a row, F2d the tile, F2e the open and its
+ *       way back, F2f the filter), so a customer's word, class, test or box hard-coded into a function turns this red
  *   F3  the names the lift adds are each declared once, in stmt/owner.js, and clash with nothing the customer's page declares, which carries none of them
  * The baseline is test/fixtures/party-lift.snap.json: the DOM of each case as the code drew it BEFORE the lift (commit 339af6a8), written by this file's own driver under PARTY_LIFT_WRITE=1 with that commit's
- * stmt/owner.js in place, never by hand. A later part that changes the account card on purpose regenerates it in its own commit, saying why. The clock is frozen (a Date that never moves), so an age reads the
+ * stmt/owner.js in place, never by hand. A run under that variable writes the file and then FAILS on purpose (it checks nothing), so it can never read green. A later part that changes the account card on purpose regenerates it in its own commit, saying why. The clock is frozen (a Date that never moves), so an age reads the
  * same on every day. Every code and figure is invented. */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -125,7 +126,10 @@ const PROBE = `(function(){
   var holder=document.createElement('div'); holder.id='probebox';
   holder.innerHTML='<div class="afhead"><div id="probebar"><button data-f="all"><span class="amb-segment__count"></span></button><button data-f="odd"><span class="amb-segment__count"></span></button><button data-f="none"><span class="amb-segment__count"></span></button></div></div>';
   document.body.appendChild(holder);
-  var kept='all', typed={value:''}, marks=0, drawn=0, ready=true, tapped=[];
+  /* the place the list and the open page share, its two panes, a pane to scroll, and a stylesheet the test fills to say "from 960px" (the way back hidden) */
+  var placeEl=document.createElement('div'), noneEl=document.createElement('div'), paneEl=document.createElement('div'), scrollEl={scrollTop:0}, styleEl=document.createElement('style');
+  placeEl.id='probeplace'; noneEl.id='probenone'; paneEl.id='probepane'; paneEl.hidden=true; placeEl.appendChild(noneEl); placeEl.appendChild(paneEl); document.body.appendChild(placeEl); document.head.appendChild(styleEl);
+  var kept='all', typed={value:''}, drawn=0, redrawn=0, ready=true, tapped=[], opened='P2';
   var pool=[{n:'1',code:'PX1-AAA',sev:'soon',word:'Waits',rm:5},{n:'2',code:'PX2-AAA',sev:'now',word:'Late',rm:30},{n:'3',code:'PX3-AAA',sev:'now',word:'Late',rm:70},{n:'4',code:'PX4-AAA',sev:'watch',word:'Quiet',rm:0}];
   SIDES.probe={
     card:'oprobe scard', keyAttr:'data-probe', nofig:function(a){ return !!a.hidefig; },
@@ -135,19 +139,25 @@ const PROBE = `(function(){
     order:['stand','probeown','loans'], slots:{probeown:function(c, a, ctx){ var g=aGroup('Probe group','aprobe'); g.add(aLine('Own line', ctx.v.id)); c.appendChild(g); }},
     pill:function(a, ctx){ var b=el('button','amb-pill amb-pill--block','Probe pill'); b.type='button'; return b; }, end:function(a, endList, ctx){ endList.add(el('span',null,'End row')); },
     box:function(){ return document.getElementById('probebox'); }, find:function(){ return typed; }, bar:'#probebar button[data-f]',
-    filters:{all:function(){ return true; }, odd:function(a){ return /[13]$/.test(a.n); }, none:function(){ return false; }}, get:function(){ return kept; }, set:function(v){ kept=v; }, mark:function(){ marks++; },
+    filters:{all:function(){ return true; }, odd:function(a){ return /[13]$/.test(a.n); }, none:function(){ return false; }}, get:function(){ return kept; }, set:function(v){ kept=v; }, draw:function(){ redrawn++; partyList('probe'); },
     pool:function(){ return pool; }, ready:function(){ return ready; }, hay:function(a){ return a.code+' '+a.word; }, head:function(){ drawn++; }, none:'Nothing here.',
     state:function(a){ return {sev:a.sev, word:a.word, age:'', rm:a.rm}; }, who:function(a){ return a.code; }, id:function(a){ return 'P'+a.n; }, also:function(a){ return ' / probe'; },
-    way:function(a, s, c){ var b=el('button','amb-pill amb-pill--sm','Go'); b.type='button'; c._add(b); }, act:'probe.open', opened:function(){ return 'P2'; }, open:function(id){ tapped.push(id); }, tile:'aprobe'
+    way:function(a, s, c){ var b=el('button','amb-pill amb-pill--sm','Go'); b.type='button'; c._add(b); }, act:'probe.open', opened:function(){ return opened; }, open:function(id){ tapped.push(id); }, tile:'aprobe',
+    place:function(){ return placeEl; }, pane:function(){ return paneEl; }, empty:function(){ return noneEl; }, scroller:function(){ return scrollEl; },
+    look:function(id){ return pool.filter(function(a){ return 'P'+a.n===id; })[0]; }, setOpen:function(v){ opened=v; },
+    back:{act:'probe.back', to:'probes', word:'All probes'}, page:function(box, a){ box.appendChild(partyPage('probe', a)); }
   };
-  window.__probe={ find:function(v){ typed.value=v; }, kept:function(){ return kept; }, keep:function(v){ kept=v; }, marks:function(){ return marks; }, drawn:function(){ return drawn; }, ready:function(v){ ready=v; }, tapped:function(){ return tapped.slice(); }, box:holder };
+  window.__probe={ find:function(v){ typed.value=v; }, kept:function(){ return kept; }, keep:function(v){ kept=v; }, drawn:function(){ return drawn; }, redrawn:function(){ return redrawn; }, ready:function(v){ ready=v; }, tapped:function(){ return tapped.slice(); }, box:holder,
+    pressed:function(){ return [].map.call(holder.querySelectorAll('#probebar button'), function(b){ return b.getAttribute('aria-pressed')||''; }); },
+    place:placeEl, pane:paneEl, none:noneEl, scroll:scrollEl, opened:function(){ return opened; }, wide:function(on){ styleEl.textContent=on?'.aback{display:none}':''; } };
   return 'registered';
 })()`;
 /* the page's bindings wrapped, each call logged with the side it was given and what it returned */
 const SPY = `(function(){
   var log=window.__spy=[];
-  function wrap(name, f){ return function(){ var r=f.apply(this, arguments); log.push({fn:name, side:arguments[0], ret:r}); return r; }; }
+  function wrap(name, f){ return function(){ var r=f.apply(this, arguments); log.push({fn:name, side:arguments[0], arg:arguments[1], ret:r}); return r; }; }
   partyPage=wrap('partyPage', partyPage); partyList=wrap('partyList', partyList); partyRow=wrap('partyRow', partyRow); rateTile=wrap('rateTile', rateTile);
+  partyOpen=wrap('partyOpen', partyOpen); partyFilter=wrap('partyFilter', partyFilter); pageTop=wrap('pageTop', pageTop);
   return 'on';
 })()`;
 const sparkPoints = (rates) => { const lo = Math.min(...rates), hi = Math.max(...rates), span = hi - lo || 1; return rates.map((x, i) => (i * 120 / (rates.length - 1)).toFixed(1) + "," + (32 - (x - lo) / span * 28).toFixed(1)).join(" "); };
@@ -158,7 +168,7 @@ export async function run({ ok, pageWork }) {
   if (process.env.PARTY_LIFT_WRITE) {
     mkdirSync(dirname(SNAP), { recursive: true });
     writeFileSync(SNAP, J(out, null, 1) + "\n");
-    ok(true, "WRITTEN: " + Object.keys(out).length + " cases to " + SNAP);
+    ok(false, "baseline written, not checked: " + Object.keys(out).length + " cases to " + SNAP + " (PARTY_LIFT_WRITE is set, so this section never passes)");
     return;
   }
   const base = JSON.parse(readFileSync(SNAP, "utf8")), d = p.d, w = p.w;
@@ -200,6 +210,11 @@ export async function run({ ok, pageWork }) {
   const tiles = calls(log1, "rateTile");
   ok(tiles.length === 1 && tiles[0].side === "customer" && tiles[0].ret === d.querySelector("#aopen .acust .amb-tiles") && !!tiles[0].ret.parentNode,
     "F1d the tile of This customer is drawn by rateTile with the side customer, and what it returns is the tile on the page: " + J(log1.map((c) => c.fn + ":" + c.side)));
+  /* the same tap, read as an open: partyOpen with the side customer, the pane its page and way back, and what partyPage returned standing in the pane */
+  const opens = calls(log1, "partyOpen"), aopen = d.getElementById("aopen"), backs = aopen.querySelectorAll("button[data-back]");
+  ok(opens.length === 1 && opens[0].side === "customer" && opens[0].arg === "abcd-efgh" && !!pages.length && aopen.contains(pages[0].ret) && aopen.firstElementChild === backs[0] && backs.length === 1
+    && backs[0].getAttribute("data-back") === "accounts" && backs[0].getAttribute("data-act") === "acct.back" && aopen.children.length === 2,
+  "F1e a tap on a row opens its account through partyOpen with the side customer, the pane holding the way back and the page partyPage returned: " + J(log1.map((c) => c.fn + ":" + c.side + ":" + (typeof c.arg === "string" ? c.arg : ""))));
   spy();
   const q = d.getElementById("rq"); q.value = "cx"; q.dispatchEvent(new w.Event("input", { bubbles: true })); await p.work.quiet();
   const log2 = spy(), lists = calls(log2, "partyList"), rowCalls = calls(log2, "partyRow"), onPage = [...d.querySelectorAll("#rlist li[data-u]")];
@@ -208,6 +223,14 @@ export async function run({ ok, pageWork }) {
   ok(onPage.length > 3 && rowCalls.length === onPage.length && rowCalls.every((c) => c.side === "customer") && rowCalls.every((c) => onPage.includes(c.ret[0]) && c.ret[1].classList.contains("oask")),
     "F1c each row of the list is drawn by partyRow with the side customer, and what it returns is the row and its tail on the page: " + rowCalls.length + " calls for " + onPage.length + " rows");
   q.value = ""; q.dispatchEvent(new w.Event("input", { bubbles: true })); await p.work.quiet();
+  /* F1f: a filter chosen on the bar is chosen by partyFilter with the side customer, which has partyList draw the list again */
+  spy();
+  d.querySelector('#afil button[data-f="owes"]').click(); await p.work.quiet();
+  const log3 = spy(), picks = calls(log3, "partyFilter"), lists3 = calls(log3, "partyList");
+  ok(picks.length === 1 && picks[0].side === "customer" && picks[0].arg === "owes" && lists3.length === 1 && lists3[0].side === "customer" && log3.findIndex((c) => c.fn === "partyList") < log3.findIndex((c) => c.fn === "partyFilter")
+    && d.querySelector('#afil button[data-f="owes"]').getAttribute("aria-pressed") === "true" && d.querySelector('#afil button[data-f="all"]').getAttribute("aria-pressed") === "false",
+  "F1f choosing a filter calls partyFilter with the side customer, which draws the list through partyList and presses the chosen one: " + J(log3.map((c) => c.fn + ":" + c.side + ":" + (typeof c.arg === "string" ? c.arg : ""))));
+  d.querySelector('#afil button[data-f="all"]').click(); await p.work.quiet();
 
   /* F2: a second side, drawn by the same functions */
   w.__owner(PROBE); spy();
@@ -241,7 +264,7 @@ export async function run({ ok, pageWork }) {
   pr.keep("odd"); V("partyList('probe')");
   const odd = secs().flatMap(rowsIn).sort();
   pr.keep("none"); V("partyList('probe')");
-  const letGo = pr.kept(), marks = pr.marks(), afterLetGo = secs().flatMap(rowsIn).length;
+  const letGo = pr.kept(), pressedAt = pr.pressed(), afterLetGo = secs().flatMap(rowsIn).length;
   pr.keep("all"); pr.find("px3"); V("partyList('probe')");
   const one = secs().flatMap(rowsIn);
   pr.find("quiet"); V("partyList('probe')");
@@ -250,8 +273,8 @@ export async function run({ ok, pageWork }) {
   const none = box().querySelector("p.amb-empty"), noGroups = secs().length;
   pr.find(""); pr.ready(false); V("partyList('probe')");
   const blank = [...box().querySelectorAll("#probebar .amb-segment__count")].map((c) => c.textContent); pr.ready(true);
-  ok(J(odd) === J(["P1", "P3"]) && letGo === "all" && marks === 1 && afterLetGo === 4 && J(one) === J(["P3"]) && J(byWord) === J(["P4"]) && J(blank) === J(["", "", ""]) && !!none && t(none) === "Nothing here." && noGroups === 0 && box().querySelector(".afhead") && !!box().querySelector("#probebar"),
-    "F2b the chosen filter narrows, an emptied one is let go and marked, a find narrows by what the side matches (its code, its word), counts stay blank until the side is ready, and a list with no hit says the side's own word: " + J([odd, letGo, marks, one, byWord, blank, none && t(none)]));
+  ok(J(odd) === J(["P1", "P3"]) && letGo === "all" && J(pressedAt) === J(["true", "false", "false"]) && afterLetGo === 4 && J(one) === J(["P3"]) && J(byWord) === J(["P4"]) && J(blank) === J(["", "", ""]) && !!none && t(none) === "Nothing here." && noGroups === 0 && box().querySelector(".afhead") && !!box().querySelector("#probebar"),
+    "F2b the chosen filter narrows, an emptied one is let go and marked, a find narrows by what the side matches (its code, its word), counts stay blank until the side is ready, and a list with no hit says the side's own word: " + J([odd, letGo, pressedAt, one, byWord, blank, none && t(none)]));
   /* a row */
   const row = V("partyRow('probe', {n:'7', code:'PX7-AAA', sev:'soon', word:'Waits', rm:12})"), pill = row[0].querySelector(".amb-row__trail button");
   row[0].querySelector(".arow__open").click();
@@ -265,14 +288,57 @@ export async function run({ ok, pageWork }) {
   ok(rt.className === "amb-tiles aprobe__tiles" && rt.firstElementChild.className === "amb-tile aprobe__tile" && t(rt.querySelector(".amb-tile__label")) === "Probe label" && t(rt.querySelector(".amb-tile__figure")) === "Probe figure"
     && rsvg.getAttribute("class") === "amb-tile__spark aprobe__spark" && rsvg.getAttribute("aria-label") === "Probe aria" && rsvg.querySelector("polyline").getAttribute("points") === pw && pw === "0.0,32.0 40.0,4.0 80.0,18.0 120.0,18.0",
   "F2d rateTile draws a second side's tile in its own classes, words and a polyline of the rates it is given: " + rt.outerHTML.slice(0, 300));
+  /* under two rates there is no line to draw: the tile stands with its label and figure, and no point is nought over nought; two rates draw the line between them */
+  const one1 = V("rateTile('probe', {rates:[7], label:'Lone label', figure:'Lone figure', aria:'Lone aria'})"), none0 = V("rateTile('probe', {rates:[], label:'No label', figure:'No figure', aria:'No aria'})"), two2 = V("rateTile('probe', {rates:[3,8], label:'Pair label', figure:'Pair figure', aria:'Pair aria'})");
+  const tkids = (n) => J([...(n.firstElementChild ? n.firstElementChild.children : [])].map((e) => e.getAttribute("class")));
+  ok(one1.className === "amb-tiles aprobe__tiles" && !!one1.firstElementChild && one1.firstElementChild.className === "amb-tile aprobe__tile" && tkids(one1) === J(["amb-tile__label", "amb-tile__figure"])
+    && t(one1.querySelector(".amb-tile__label")) === "Lone label" && t(one1.querySelector(".amb-tile__figure")) === "Lone figure" && !one1.querySelector("svg, polyline") && !/NaN|Infinity/.test(one1.outerHTML)
+    && !!none0.firstElementChild && tkids(none0) === J(["amb-tile__label", "amb-tile__figure"]) && !none0.querySelector("svg, polyline") && !/NaN|Infinity/.test(none0.outerHTML)
+    && tkids(two2) === J(["amb-tile__label", "amb-tile__figure", "amb-tile__spark aprobe__spark"]) && two2.querySelector("polyline").getAttribute("points") === sparkPoints([3, 8]) && sparkPoints([3, 8]) === "0.0,32.0 120.0,4.0",
+  "F2d' one rate, or none, draws the tile with its label and figure and no spark (never a point of NaN), and two rates draw the line between them: " + one1.outerHTML.slice(0, 200) + " | " + two2.outerHTML.slice(0, 200));
+
+  /* F2e: a tap on a row opens a party, over the probe's own place, panes, list and way back */
+  const live = (n) => [...box().querySelectorAll("li[data-u]")].filter((r) => r.getAttribute("aria-current") === "true").map((r) => r.getAttribute("data-u"));
+  V("partyList('probe')");
+  const before = J([pr.place.classList.contains("open"), pr.pane.hidden, pr.none.hidden, live()]);
+  pr.scroll.scrollTop = 50; pr.wide(true); spy();
+  V("partyOpen('probe', 'P3')");
+  const logWide = spy(), scrolledWide = pr.scroll.scrollTop, backB = pr.pane.firstElementChild, pageB = pr.pane.children[1];
+  pr.scroll.scrollTop = 50; pr.wide(false);
+  V("partyOpen('probe', 'P1')");
+  const logNarrow = spy(), scrolledNarrow = pr.scroll.scrollTop;
+  V("partyOpen('probe', 'P3')");
+  const openNow = J([pr.place.classList.contains("open"), pr.pane.hidden, pr.none.hidden, live(), pr.opened(), pr.pane.children.length]);
+  ok(before === J([false, true, false, ["P2"]]) && openNow === J([true, false, true, ["P3"], "P3", 2]) && backB.tagName === "BUTTON" && backB.className === "amb-pill amb-pill--quiet amb-pill--sm aback" && backB.getAttribute("data-act") === "probe.back"
+    && backB.getAttribute("data-back") === "probes" && backB.getAttribute("aria-label") === "All probes" && t(backB) === "All probes" && !!backB.querySelector(".amb-icon--sm") && !backB.hasAttribute("data-key")
+    && pageB.tagName === "SECTION" && pageB.className === "oprobe scard" && pageB.getAttribute("data-probe") === "P-PX3-AAA" && !pageB.hasAttribute("data-acct")
+    && scrolledWide === 0 && !logWide.some((c) => c.fn === "pageTop") && scrolledNarrow === 50 && logNarrow.filter((c) => c.fn === "pageTop").length === 1,
+  "F2e partyOpen opens a second side's party: its place open, its pane holding the way back in the side's act, destination and words and then the side's page, the prompt hidden, only that party's row marked, the side's own pane taken to its top from 960px and the page's top below it: " + before + " -> " + openNow);
+  /* a party let go, or one the side does not know, closes the page and leaves nothing marked */
+  V("partyOpen('probe', null)");
+  const closedNull = J([pr.place.classList.contains("open"), pr.pane.hidden, pr.pane.children.length, pr.none.hidden, live(), pr.opened()]);
+  V("partyOpen('probe', 'P3')"); V("partyOpen('probe', 'P99')");
+  const closedUnknown = J([pr.place.classList.contains("open"), pr.pane.hidden, pr.pane.children.length, pr.none.hidden, live(), pr.opened()]);
+  ok(closedNull === J([false, true, 0, false, [], null]) && closedUnknown === closedNull,
+  "F2e' partyOpen with no party, or one the side does not know, closes the page: its place shut, its pane hidden and empty, the prompt shown, no row marked, nothing open: " + closedNull + " / " + closedUnknown);
+
+  /* F2f: choosing a filter, over the probe's own bar and list */
+  pr.keep("all"); pr.find(""); V("partyList('probe')");
+  const redraw0 = pr.redrawn();
+  V("partyFilter('probe', 'odd')");
+  const pickedOdd = J([pr.kept(), pr.pressed(), secs().flatMap(rowsIn).sort(), pr.redrawn() - redraw0]);
+  V("partyFilter('probe', 'no-such-filter')");
+  const pickedOther = J([pr.kept(), pr.pressed(), secs().flatMap(rowsIn).sort(), pr.redrawn() - redraw0]);
+  ok(pickedOdd === J(["odd", ["false", "true", "false"], ["P1", "P3"], 1]) && pickedOther === J(["all", ["true", "false", "false"], ["P1", "P2", "P3", "P4"], 2]),
+  "F2f partyFilter takes the side's filter by name and an unknown name as all, presses the side's bar at the one chosen, and has the side draw its list again (S.draw): " + pickedOdd + " then " + pickedOther);
 
   /* F3: the names the lift adds, each declared once, and none on the customer's page */
   const own = readFileSync(join(REPO, "stmt", "owner.js"), "utf8"), pg = readFileSync(join(REPO, "stmt", "page.js"), "utf8");
-  const FN = ["partyFig", "partyPage", "partyStand", "partyLoans", "partyRow", "partyList", "rateTile", "acctView", "acctStand", "acctStandFoot", "acctSlotThread", "acctSlotSign", "acctSlotMore", "acctSlotStory", "acctPill", "acctEnd", "acctWay"];
+  const FN = ["partyFig", "partyPage", "partyStand", "partyLoans", "partyRow", "partyList", "partyOpen", "partyBack", "partyFilter", "partyMark", "rateTile", "acctView", "acctStand", "acctStandFoot", "acctSlotThread", "acctSlotSign", "acctSlotMore", "acctSlotStory", "acctPill", "acctEnd", "acctWay"];
   const VAR = ["SIDES", "PARTY_SLOT"];
   const decl = (src, n) => (src.match(new RegExp("(^|[^A-Za-z0-9_$.])(function\\s+" + n + "\\s*\\(|(var|let|const)\\s+" + n + "\\b|" + n + "\\s*=[^=>])", "gm")) || []).length;
   const bad = [...FN, ...VAR].filter((n) => decl(own, n) !== 1 || decl(pg, n) !== 0);
   const customer = landingPage("aaaa-bbbb", "n1", null);
   const onCustomer = [...FN, ...VAR].filter((n) => customer.includes(n));
-  ok(!bad.length && !onCustomer.length && FN.length + VAR.length === 19, "F3 the " + (FN.length + VAR.length) + " names the lift adds are each declared once in stmt/owner.js, none in stmt/page.js, and none travels to a customer's page: " + J([bad, onCustomer]));
+  ok(!bad.length && !onCustomer.length && FN.length + VAR.length === 23, "F3 the " + (FN.length + VAR.length) + " names the lift adds are each declared once in stmt/owner.js, none in stmt/page.js, and none travels to a customer's page: " + J([bad, onCustomer]));
 }
