@@ -49,6 +49,16 @@ const report = (condition, label, detail = "") => {
   if (!condition) failures++;
 };
 
+/* 05 Dec 2026, Vendors part 5b: Vendors took Record's slot in the rail, so Record is entered by its address, #record, as a person types it, until Part 8; every other place is tapped in the bar */
+async function enter(page, place) {
+  if (place === "record") {
+    await page.evaluate(() => { location.hash = "#record"; });
+    await page.waitForSelector('[data-act="part.record.entry"]:visible');
+    return;
+  }
+  await page.locator(`[data-act="nav.${place}"]:visible`).last().click();
+}
+
 /* the tiles of a form: each face at least 44px both ways, and the radio (or tick) over the whole tile so a tap anywhere on it lands on the control */
 const tiles = (page, title, scope = "") => page.evaluate(([title, scope]) => {
   const form = [...document.querySelectorAll("#makerInputs .maker-input")].find((s) => s.querySelector("h3")?.textContent === title);
@@ -77,7 +87,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", isMobile: width < 600, hasTouch: width < 600 });
     await page.addInitScript(() => localStorage.setItem("salt-look", "tide"));
     await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "domcontentloaded" });
-    await page.locator('[data-act="nav.record"]:visible').last().click();
+    await enter(page, "record");
     await page.locator('[data-act="part.record.entry"]:visible').first().click();
     await page.waitForSelector('[data-act="record.form"]');
     const wide = width >= 860;
@@ -172,11 +182,11 @@ try {
     await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "domcontentloaded" });
     const views = [], look = async (label) => { await page.waitForTimeout(120); views.push([label, await foot(page)]); };
     await look("start");
-    for (const place of ["needs", "orders", "customers", "record", "shop"]) {
-      await page.locator(`[data-act="nav.${place}"]:visible`).last().click();
+    for (const place of ["needs", "orders", "customers", "vendors", "record", "shop"]) {
+      await enter(page, place);
       await look(place);
     }
-    await page.locator('[data-act="nav.record"]:visible').last().click();
+    await enter(page, "record");
     for (const part of ["approve", "entry", "customers", "pricing"]) {
       await page.locator(`[data-act="part.record.${part}"]:visible`).first().click();
       await look(`record/${part}`);
@@ -194,7 +204,7 @@ try {
     /* the same measure under a rule that breaks it is red: the bar lifted off the foot, and a page wider than the phone */
     for (const [name, css, place] of [["a lifted bar", ".salt-appbar{bottom:24px!important}", "record"], ["a page wider than the phone", "#oRecord{min-width:1200px!important}", "record"],
       ...(app ? [["a document shorter than the screen", "html[data-app] body{min-height:0!important}", "needs"]] : [])]) {
-      await page.locator(`[data-act="nav.${place}"]:visible`).last().click();
+      await enter(page, place);
       const style = await page.addStyleTag({ content: css });
       await page.waitForTimeout(250);
       const m = await foot(page);
