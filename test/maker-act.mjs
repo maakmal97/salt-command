@@ -384,10 +384,10 @@ export async function richOwnerPage({ pageWork, failInputs = false, hash = "", r
 export async function drawEverything(p) {
   const { d, work, card, click, type } = p;
   await work.quiet();
-  /* an extra book on Record's Entry */
+  /* Record's Entry */
   await click(byAct(d, "nav.record"));
   await click(byAct(d, "part.record.entry"));
-  await click(byAct(d, "record.trade.add-book"));
+  /* 05 Dec 2026, Vendors part 6: an extra book is drawn by the Log a purchase sheet, audited in the Vendors block below, since Record's form no longer holds Add a book */
   /* Orders > Approve (Phase 2c): the Desk's rows are the Approve card and the queue is a fold, shut and counted; Approve, Reject and a held entry's Withdraw each ask on the page's Sheet, let go with Keep.
      The group order's Close and the notice's Set and Clear ask on it too, each below where its own part is entered. */
   await click(byAct(d, "nav.orders")); await click(byAct(d, "part.orders.approve"));
@@ -418,6 +418,14 @@ export async function drawEverything(p) {
   await click(byAct(d, "vend.history", "SP2-LUM")); p.snap("Price history, a sheet"); await click(byAct(d, "vend.sheet-close"));
   await click(byAct(d, "vend.spend", "SP2-LUM")); p.snap("Spend, a sheet"); await click(byAct(d, "vend.sheet-close"));
   await click(byAct(d, "vend.note", "SP2-LUM")); p.snap("Add a note, a sheet"); await click(byAct(d, "vend.sheet-close"));
+  /* 05 Dec 2026, Vendors part 6: Log a purchase, a sheet, with an extra book added (its Expected shown), and again with an entry kept on this phone, whose card stands above the form */
+  await click(byAct(d, "vend.log", "SP2-LUM")); p.snap("Log a purchase, a sheet");
+  await click(byAct(d.getElementById("vSheet"), "record.trade.add-book")); p.snap("Log a purchase, with another book");
+  await click(byAct(d, "vend.sheet-close"));
+  p.w.localStorage.setItem("saltMakerPending:/all/maker/inputs/purchase", JSON.stringify({ path: "/all/maker/inputs/purchase", body: { at: "2026-10-11T08:00:00.000Z", product: "salt", party: "SP2-LUM", date: "2026-10-11", qty: 2, total: 100, cash: 0, movedUnits: 0, handover: null, freight: 0 } }));
+  await click(byAct(d, "vend.log", "SP2-LUM")); p.snap("Log a purchase, with an entry kept on this phone");
+  await click(byAct(d, "vend.sheet-close"));
+  p.w.localStorage.removeItem("saltMakerPending:/all/maker/inputs/purchase");
   await click(byAct(d, "vend.open", "a:CX1-ZED"));
   p.snap("a vendor that is also a customer");
   await click(byAct(d, "part.vendors.compare"));

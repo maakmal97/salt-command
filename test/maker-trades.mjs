@@ -88,7 +88,7 @@ async function decide(doc, work, approve) {
    03 Nov 2026 (his decision, Record records no new sale): with no row chosen the form is a purchase, so this page types a two-book PURCHASE. A new sale is posted with post(), the
    body the form used to send, straight to the same route through the page's own fetch, so the real bridge and Worker still run. rows are sale rows added to the catalog, for a check
    that changes one (pick(rid) chooses it under Row). */
-export async function ownerTrade(wd, pageWork, cover, forge, rows) {
+export async function ownerTrade(wd, pageWork, cover, forge, rows, vendor = "CX1-ZED") {
   const sent = [];
   let work, loseAnswer = false, tick = Date.parse(AT);
   const dom = new JSDOM(landingPage("", "trade-nonce", { master: "fixture-master", accounts: [] }), {
@@ -127,29 +127,38 @@ export async function ownerTrade(wd, pageWork, cover, forge, rows) {
   /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView); await work.quiet();
   const section = [...dom.window.document.querySelectorAll("#makerInputs .maker-input")]
     .find((s) => s.querySelector("h3")?.textContent === "Sale or purchase");
-  button(section, "Add a book").click(); await work.quiet();
-  for (const [label, value] of Object.entries({ Date: "2099-10-05", Units: "1",
-    "Price": "130", "Cash paid": "0", "Handed over": "1",
-    "Freight": "0" })) mainField(section, label).value = value;   /* a purchase's carriage is Freight, and a multi-book purchase carries none */
-  /* 27 Oct 2026: Who is a typed field over a datalist, empty until chosen (it was a select that began on the first code) */
-  { const who = field(section, "Who"); who.value = "CX1-ZED"; }   /* no event: the price does not fill itself under the figures this harness types */
-  tile(section, "Handover", "delivered");
-  const extra = section.querySelector(".maker-extra-trade");
-  for (const [label, value] of Object.entries({ Units: "2", "Price": "30",
-    "Cash paid": "0", "Handed over": "2" })) field(extra, label).value = value;
+  /* 05 Dec 2026, Vendors part 6: a new purchase is the Log a purchase sheet. Record's pill, with the vendor typed under Who (no event: the price does not fill itself), opens it, and the two books are typed
+     into the sheet under its own names: Ordered on, Price, RM, Paid now, RM, Goods received now and Freight, RM. section stays Record's form, which the sale's held controls and a row's change still use */
+  { const who = field(section, "Who"); who.value = vendor; }
+  button(section, "Log a purchase").click(); await work.quiet(); await work.quiet();
+  const sheet = dom.window.document.getElementById("vSheet");
+  button(sheet, "Add a book").click(); await work.quiet();
+  for (const [label, value] of Object.entries({ "Ordered on": "2099-10-05", Units: "1",
+    "Price, RM": "130", "Paid now, RM": "0", "Goods received now": "1",
+    "Freight, RM": "0" })) mainField(sheet, label).value = value;   /* a purchase's carriage is Freight, and a multi-book purchase carries none */
+  tile(sheet, "Handover", "delivered");
+  const extra = sheet.querySelector(".maker-extra-trade");
+  for (const [label, value] of Object.entries({ Units: "2", "Price, RM": "30",
+    "Paid now, RM": "0", "Goods received now": "2" })) field(extra, label).value = value;
   const change = (label, value) => {
     if (tileGroup(section, label)) { tile(section, label, value); return; }   /* a few, fixed choices are tiles, and a tap on one is the change */
     const control = field(section, label); control.value = value;
     control.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
   };
-  const send = async () => { (button(section, "Record the purchase") || button(section, "Record the sale")).click(); await work.quiet(); };
+  const send = async () => { button(sheet, "Send").click(); await work.quiet(); };
+  /* a figure or a choice of the sheet changed as a person changes it: its input and change events */
+  const sheetChange = (label, value) => {
+    if (tileGroup(sheet, label)) { tile(sheet, label, value); return; }
+    const control = field(sheet, label); control.value = value;
+    control.dispatchEvent(new dom.window.Event("input", { bubbles: true })); control.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  };
   /* a body posted as the page posts one: through its own fetch to the same route, answered by the same bridge and Worker */
   const post = async (path, input) => { const r = await dom.window.fetch(path, { method: "POST", body: JSON.stringify(input) }); return { status: r.status, json: await r.json() }; };
   const refresh = async () => {   /* the page reads the review again on coming to Orders, and the form is as he left it on coming back to Record */
     for (const place of ["orders", "record"]) { if (place === "record") ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window); else dom.window.document.querySelector('button[data-act="nav.' + place + '"]').click(); await work.quiet(); }   /* 05 Dec 2026, Vendors part 5b: Record has no button in the rail, so it is entered by its address */
   };
   const pick = async (rid) => { const e = section.querySelector('[data-act="record.trade.edit"]'); e.value = rid; e.dispatchEvent(new dom.window.Event("change", { bubbles: true })); await work.quiet(); };
-  return { dom, section, sent, work, change, send, post, pick, refresh, lose: () => { loseAnswer = true; } };
+  return { dom, section, sheet, sent, work, change, sheetChange, send, post, pick, refresh, lose: () => { loseAnswer = true; } };
 }
 
 function foldRows(wd) {
@@ -274,31 +283,36 @@ export async function run({ ok, pageWork }) {
       "multi-book sale route: independent second-book figures, with the booked oil twin named, go through the real bridge/drafter " +
         JSON.stringify({ rows: rows.map((r) => r.row), placed, calls: deviceWorld.calls }));
     const approve = button(dom.window.document, "Approve both");
-    ok(approve && /Two books, one trip/.test(dom.window.document.body.textContent) && /one tap/.test(section.textContent),
+    /* 05 Dec 2026, Vendors part 6: the sentence "approved in one tap" stood under Add a book on Record's form, which left it for the Log a purchase sheet; the trip decision is held on the Approve card */
+    ok(approve && /Two books, one trip/.test(dom.window.document.body.textContent),
       "multi-book owner review: the actual page labels the trip decision and shows the waiting siblings");
     if (approve) await decide(dom.window.document, work, approve);
     ok(!!approve && deviceWorld.drafts().length === 2 && deviceWorld.drafts().every((r) => r.status === "approved"),
       "multi-book owner tap: the generated Approve trip button decides both actual drafts");
-    button(section, "Add a book")?.click(); await work.quiet();
-    const extra = section.querySelector(".maker-extra-trade");
-    button(section, "Remove this book")?.click();   /* 27 Oct 2026 (Record's forms as settings rows): the danger row's words */
-    ok(extra && !section.querySelector(".maker-extra-trade"),
+    /* 05 Dec 2026, Vendors part 6: a new purchase is the Log a purchase sheet, which Record's pill (Who typed, as before) opens; its fields are named as the sheet names them
+       (Ordered on, Price, RM, Paid now, RM, Goods received now, Freight, RM), and Send is its pill */
+    field(section, "Who").value = "CX1-ZED";
+    button(section, "Log a purchase").click(); await work.quiet(); await work.quiet();
+    const sheet = dom.window.document.getElementById("vSheet");
+    button(sheet, "Add a book")?.click(); await work.quiet();
+    const extra = sheet.querySelector(".maker-extra-trade");
+    button(sheet, "Remove this book")?.click();   /* 27 Oct 2026 (Record's forms as settings rows): the danger row's words */
+    ok(extra && !sheet.querySelector(".maker-extra-trade"),
       "multi-book owner removal: Remove book actually removes its fields from the submitted trade");
     await work.quiet();
-    tile(section, "Type", "purchase");
-    button(section, "Add a book")?.click(); await work.quiet();
-    const buyExtra = section.querySelector(".maker-extra-trade");
+    button(sheet, "Add a book")?.click(); await work.quiet();
+    const buyExtra = sheet.querySelector(".maker-extra-trade");
     if (buyExtra) {
-      /* 27 Oct 2026: by name, as everywhere in this file (Freight is the purchase's Delivery); 03 Nov 2026: Who and the handover are typed here, no sale having typed them first */
-      field(section, "Who").value = "CX1-ZED"; tile(section, "Handover", "delivered");
-      [["Date", "2099-10-05"], ["Units", "1"], ["Price", "130"], ["Cash paid", "130"], ["Handed over", "1"], ["Freight", "0"]].forEach(([label, value]) => { mainField(section, label).value = value; });
-      [["Units", "2"], ["Price", "30"], ["Cash paid", "30"], ["Handed over", "2"]].forEach(([label, value]) => { field(buyExtra, label).value = value; });
-      button(section, "Record the purchase").click(); await work.quiet();
+      /* 27 Oct 2026: by name, as everywhere in this file (Freight is the purchase's Delivery); 03 Nov 2026: the handover is typed here, no sale having typed it first */
+      tile(sheet, "Handover", "delivered");
+      [["Ordered on", "2099-10-05"], ["Units", "1"], ["Price, RM", "130"], ["Paid now, RM", "130"], ["Goods received now", "1"], ["Freight, RM", "0"]].forEach(([label, value]) => { mainField(sheet, label).value = value; });
+      [["Units", "2"], ["Price, RM", "30"], ["Paid now, RM", "30"], ["Goods received now", "2"]].forEach(([label, value]) => { field(buyExtra, label).value = value; });
+      button(sheet, "Send").click(); await work.quiet();
     }
     const lots = deviceWorld.drafts().filter((r) => r.collection === "purchases");
     ok(lots.length === 2 && lots.every((r) => r.status === "pending" && !r.row.trip && !r.row.delivery)
       && lots[0].row.receivedQty === 1 && lots[1].row.product === "oil" && lots[1].row.receivedQty === 2,
-      "multi-book owner purchase: actual controls send two native lots with separate units and no customer trip " + JSON.stringify([lots.map((r) => r.row), section.querySelector('[role="status"]')?.textContent]));
+      "multi-book owner purchase: actual controls send two native lots with separate units and no customer trip " + JSON.stringify([lots.map((r) => r.row), sheet.querySelector('[role="status"]')?.textContent]));
     ok(E.vaultPendingOk({ path: "/all/maker/inputs/sale", body: body() })
       && !E.vaultPendingOk({ path: "/all/maker/inputs/sale", body: body({ extras: [{ ...body().extras[0], note: "unchecked prose" }] }) }),
       "multi-book device recovery: the whole safe batch is retainable and an extra cannot hide prose");
@@ -336,8 +350,8 @@ export async function run({ ok, pageWork }) {
   try {
     lostPage.lose(); await lostPage.send();
     const saved = lostPage.dom.window.localStorage.getItem("saltMakerPending:/all/maker/inputs/purchase");
-    field(lostPage.section, "Price").value = "999";
-    field(lostPage.section, "Price").dispatchEvent(new lostPage.dom.window.Event("input", { bubbles: true }));
+    field(lostPage.sheet, "Price, RM").value = "999";
+    field(lostPage.sheet, "Price, RM").dispatchEvent(new lostPage.dom.window.Event("input", { bubbles: true }));
     await lostPage.send();
     const requests = lostPage.sent.filter((s) => s.path.endsWith("/purchase"));
     ok(saved && requests.length === 2 && requests[0].bytes === requests[1].bytes && lostWorld.drafts().length === 2
@@ -422,13 +436,10 @@ export async function run({ ok, pageWork }) {
       error: "Choose an associate on the roster. Register a new associate under Salt Admin > Add ID first, then pick the code.",
       plain: "Choose an associate from the list. A new one is added under Record, New customer, first." }
   ]) {
-    const refusedWorld = world(), page = await ownerTrade(refusedWorld, pageWork, undefined, scenario.field === "Who" ? "CZ9-ZED" : undefined);
+    const refusedWorld = world(), page = await ownerTrade(refusedWorld, pageWork, undefined, scenario.field === "Who" ? "CZ9-ZED" : undefined, undefined, scenario.field === "Who" ? "CZ9-ZED" : "CX1-ZED");   /* 05 Dec 2026, Vendors part 6: the vendor a purchase is logged for is fixed when the sheet opens, so the forged code is the vendor the sheet is opened for */
     try {
       let answer = null;
       if (scenario.direction === "purchase") {
-        const forged = page.dom.window.document.createElement("option");
-        forged.value = "CZ9-ZED"; forged.textContent = "CZ9-ZED";
-        field(page.section, scenario.field).value = forged.value;   /* Who is typed: no option to add */
         await page.send();
       } else {
         /* 03 Nov 2026 (rule 1): a sale is no longer typed into the form, so the forged body the form would have built is posted to the same route; the Worker's refusal and
@@ -440,7 +451,7 @@ export async function run({ ok, pageWork }) {
       const request = page.sent.find((s) => s.path.endsWith("/" + scenario.direction));
       const counts = ["maker_request", "input_admission", "input_admission_source", "draft"]
         .map((table) => refusedWorld.sqlite.prepare("SELECT COUNT(*) AS n FROM " + table).get().n);
-      const status = page.section.querySelector('[role="status"]');
+      const status = page.sheet.querySelector('[role="status"]');
       ok(request && (scenario.field === "Their customer" ? request.body.downstream
         : scenario.field === "Which associate" ? request.body.assoc : request.body.party) === "CZ9-ZED"
         && refusedWorld.calls.includes("/_internal/maker/inputs/" + scenario.direction)

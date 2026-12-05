@@ -2547,7 +2547,7 @@ their phone in. The publish counts the free spares into the `sheet` record (`spa
 Salt Admin's Needs you shows one FYI card, Accounts, when fewer than `POOL_LOW` (10) are left; the fold says the same after a binding that leaves
 fewer (`poolNote`), with the line that makes `POOL_SIZE` (50) again. **Record's new sale is retired** (his answer of 03 Nov 2026, "Remove it
 now"): with no row chosen, Record's Sale or purchase form records a purchase alone and says a new sale is placed on their own page (Order for
-them, with Handed over and paid now); a sale's row still changes there; Gift, Redeem, loans and the stock count stay. The server's
+them, with Handed over and paid now; since 05 Dec 2026, Vendors part 6, its pill is Log a purchase and opens that sheet for the vendor typed under Who, and Record draws no purchase field while no row is chosen); a sale's row still changes there; Gift, Redeem, loans and the stock count stay. The server's
 `/inputs/sale` road stays, unreached from Salt Admin, as recovery, as the raw queue does.
 
 **Join by link** (plan version 5, his answers E, E1 and E2 of 02 Nov 2026; `stmt/join.js`). An associate asks for a join link for one person
@@ -2821,6 +2821,15 @@ His yes to Asks A to J (relayed by the moderator, 25 Oct 2026), canvas Salt Admi
   bridge key, GET only, and never under `/all/test`. `vendorList` and `vendorReading` (`src/maker-inputs.js`, their shapes in the header above them) read the Book with the lots
   drafted and not yet approved carried as waiting (`withDraftLots`) and the contact log (`bookOf`, `withContacts`); a resale account's lot is its owner's, codes and figures
   only, no name or place, and each answer carries the Book's revision. Salt Admin draws them from Part 5.
+- **Log a purchase** (the Vendors plan, Part 6, 05 Dec 2026): the purchase half of Record's Sale or purchase form is a sheet, drawn by one function (`purchaseSheet`, `stmt/owner.js`),
+  opened from a vendor's row pill, the vendor page's Orders group and its foot with the vendor filled in and fixed, and from Record's pill (act `record.trade.send`) for the vendor typed under Who,
+  which sends nothing itself. Its fields are Record's in the canvas's order (Book, Units, Price, Freight, Paid now, Goods received now, Handover, Ordered on), each keeping the act it had, and Expected
+  (`record.trade.expected`), drawn only while goods received now is less than the units; an added book carries its own (`record.trade.extra-expected`). Send posts `/all/maker/inputs/purchase` with the
+  body Record's form sent, key for key, plus `expectedOn` after `freight` (left out when empty or hidden), and keeps it on the phone under `saltMakerPending:/all/maker/inputs/purchase` until the Desk
+  confirms it, as before, so an entry the old form kept sends from the sheet; a kept purchase's card, Resend, Update and send and Discard, is drawn in the sheet (`makerRecovery` with a path filter) and
+  Record's Entry draws and counts none, while the banner and the Soon card on Needs you open the sheet. An expected day before the day ordered is refused on the sheet, since the drafter would skip the lot.
+  Its reading is the trade reading's, the lot a unit against the book's cost now, a read that never holds Send. Nothing paid and nothing received books a purchase order, paid only books it on the way,
+  goods received books it landed (the drafter's rule, unchanged). Checks: `test/log-purchase.mjs`.
 - **Messages**: a thread is a settings row (5 Nov 2026), Waiting under To do and Answered under FYI, Reply only on one waiting, the list a 640px column until a thread opens beside it; the open thread is the system's Thread and Bubble.
 - **Links**: a link is Needs you's card under Waiting on you, Standing link, Made by associates and Older links, Opens in the figure's place; its address,
   QR and moves open under it.
@@ -3039,9 +3048,9 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `vend.filter-quiet` | Vendors, the Show menu beside the find field | Shows the vendors nothing has been bought from in 30 days. |
 | `vend.open` | Vendors, a row's text (key: a: and the code) | Opens that vendor's page beside the list from 960px, in the list's place below it. |
 | `vend.back` | A vendor's page, the way back below 960px | Returns to the list, All vendors. |
-| `vend.log` | Vendors, a row's pill and the foot of a vendor's page (key: the code) | Log a purchase from that vendor. Until Part 6 moves it into a sheet it opens Record's Sale or purchase form with the vendor in it. Sends nothing. |
+| `vend.log` | Vendors, a row's pill and the foot of a vendor's page (key: the code) | Log a purchase from that vendor: opens the Log a purchase sheet with the vendor filled in and fixed. Sends nothing itself. |
 | `vend.orders` | A vendor's page, Orders, Their orders (key: the code) | Opens Orders, where Part 7 finds the vendor's orders by its code. Reads what Orders reads. |
-| `vend.orders-log` | A vendor's page, Orders, the action row (key: the code) | Log a purchase, as the foot's pill does. |
+| `vend.orders-log` | A vendor's page, Orders, the action row (key: the code) | Log a purchase, as the foot's pill does: the same sheet. |
 | `vend.history` | A vendor's page, Prices, Price history (key: the code) | Opens the sheet of the last eight lots a book, a bar a lot. Reads nothing more. |
 | `vend.history-book` | Price history, the book tabs (key: the book) | Draws that book's lots. |
 | `vend.figures` | Price history, The figures | Shows or hides the table of the lots' figures beside the bars. |
@@ -3294,44 +3303,44 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `record.tip.for` | Record, tips | How long: seven or thirty days, or dismiss. |
 | `record.tip.send` | Record, tips | Hushes the tip. |
 | `record.tip.tip` | Record, tips | The tip to hush. |
-| `record.trade.add-book` | Record, sale or purchase | Adds another book to the same trip. |
+| `record.trade.add-book` | Log a purchase | Adds another book to the same purchase (its own units, price, paid now, goods received now and Expected). |
 | `record.trade.associate` | Record, sale or purchase | The associate. |
-| `record.trade.book` | Record, sale or purchase | The book. |
-| `record.trade.cash` | Record, sale or purchase | The cash recorded, in RM. With a row open, more than the book holds goes as a Fulfilment of the difference; less is refused on a sale (Undo under History) and, on a purchase lot, asked first and sent as a Correction of `cash`, which the Desk holds while money is on its way to the lot (`makerAmendmentRoom`, 25 Nov 2026). |
+| `record.trade.book` | Record, sale or purchase; Log a purchase | The book. |
+| `record.trade.cash` | Record, sale or purchase; Log a purchase (Paid now, RM) | The cash recorded, in RM. With a row open, more than the book holds goes as a Fulfilment of the difference; less is refused on a sale (Undo under History) and, on a purchase lot, asked first and sent as a Correction of `cash`, which the Desk holds while money is on its way to the lot (`makerAmendmentRoom`, 25 Nov 2026). |
 | `record.trade.cover` | Record, sale or purchase | Takes the reward cover offered on this book. |
 | `record.trade.cover-retry` | Record, sale or purchase | Reads the cover again after a failed read. |
-| `record.trade.date` | Record, sale or purchase | The date. |
-| `record.trade.delivery` | Record, sale or purchase | The delivery charge, or the freight on a purchase. |
+| `record.trade.date` | Record, sale or purchase; Log a purchase (Ordered on) | The date. |
+| `record.trade.delivery` | Record, sale or purchase; Log a purchase (Freight, RM) | The delivery charge, or the freight on a purchase. |
 | `record.trade.direction` | Record, sale or purchase | Sale or purchase. |
 | `record.trade.end-customer` | Record, sale or purchase | The end customer on an R2 sale, optional. |
-| `record.trade.extra-book` | Record, sale or purchase, an extra book (key: extra<n>) | The extra book. |
-| `record.trade.extra-cash` | Record, sale or purchase, an extra book (key: extra<n>) | Its cash recorded, in RM. |
-| `record.trade.extra-cover` | Record, sale or purchase, an extra book (key: extra<n>) | Takes the reward cover offered on it. |
-| `record.trade.extra-cover-retry` | Record, sale or purchase, an extra book (key: extra<n>) | Reads its cover again. |
-| `record.trade.extra-moved` | Record, sale or purchase, an extra book (key: extra<n>) | Its units moved. |
-| `record.trade.extra-moved.down` | Record, sale or purchase, an extra book (key: extra<n>) | Steps its units moved one size down. |
-| `record.trade.extra-moved.up` | Record, sale or purchase, an extra book (key: extra<n>) | Steps its units moved one size up. |
-| `record.trade.extra-total` | Record, sale or purchase, an extra book (key: extra<n>) | Its goods total, in RM. |
-| `record.trade.extra-units` | Record, sale or purchase, an extra book (key: extra<n>) | Its units. |
-| `record.trade.extra-units.down` | Record, sale or purchase, an extra book (key: extra<n>) | Steps its units one size down. |
-| `record.trade.extra-units.up` | Record, sale or purchase, an extra book (key: extra<n>) | Steps its units one size up. |
-| `record.trade.handover` | Record, sale or purchase | Collected or delivered. |
-| `record.trade.moved` | Record, sale or purchase | The units moved. |
-| `record.trade.moved.down` | Record, sale or purchase | Steps the units moved one size down. |
-| `record.trade.moved.up` | Record, sale or purchase | Steps the units moved one size up. |
+| `record.trade.expected` | Log a purchase | Expected: the day the goods are expected, optional; drawn only while goods received now is less than the units, and sent as `expectedOn` (left out when empty or hidden). |
+| `record.trade.extra-book` | Log a purchase, an extra book (key: extra<n>) | The extra book. |
+| `record.trade.extra-cash` | Log a purchase, an extra book (key: extra<n>) | Its paid now, in RM. |
+| `record.trade.extra-expected` | Log a purchase, an extra book (key: extra<n>) | Its Expected day, drawn while its goods received now is less than its units. |
+| `record.trade.extra-moved` | Log a purchase, an extra book (key: extra<n>) | Its goods received now. |
+| `record.trade.extra-moved.down` | Log a purchase, an extra book (key: extra<n>) | Steps its goods received now one size down. |
+| `record.trade.extra-moved.up` | Log a purchase, an extra book (key: extra<n>) | Steps its goods received now one size up. |
+| `record.trade.extra-total` | Log a purchase, an extra book (key: extra<n>) | Its goods total, in RM. |
+| `record.trade.extra-units` | Log a purchase, an extra book (key: extra<n>) | Its units. |
+| `record.trade.extra-units.down` | Log a purchase, an extra book (key: extra<n>) | Steps its units one size down. |
+| `record.trade.extra-units.up` | Log a purchase, an extra book (key: extra<n>) | Steps its units one size up. |
+| `record.trade.handover` | Record, sale or purchase; Log a purchase | Collected or delivered. |
+| `record.trade.moved` | Record, sale or purchase; Log a purchase (Goods received now) | The units moved. |
+| `record.trade.moved.down` | Record, sale or purchase; Log a purchase | Steps the units moved one size down. |
+| `record.trade.moved.up` | Record, sale or purchase; Log a purchase | Steps the units moved one size up. |
 | `record.trade.party` | Record, sale or purchase | The party. |
-| `record.trade.remove-book` | Record, sale or purchase, an extra book (key: extra<n>) | Removes the extra book. |
-| `record.trade.send` | Record, sale or purchase | Records the trade for review (Record the sale); with a row open, Record the change sends what differs as a Correction and what moved since as a Fulfilment, or Reopen this sale. |
+| `record.trade.remove-book` | Log a purchase, an extra book (key: extra<n>) | Removes the extra book. |
+| `record.trade.send` | Record, sale or purchase; Log a purchase | On Record with no row open it is Log a purchase and opens the sheet for the vendor chosen under Who, sending nothing; with a row open, Record the change sends what differs as a Correction and what moved since as a Fulfilment, or Reopen this sale. In the Log a purchase sheet it is Send: posts `/all/maker/inputs/purchase`, kept on the phone until the Desk confirms it. |
 | `record.trade.edit` | Record, sale or purchase | Row: New, or a recorded row, which fills the form to change it (27 Oct 2026). The row is read again as it opens, and filled again if it moved since the page opened while nothing has been typed; Record reads it again before sending and sends nothing on a row that moved, and its Fulfilment names the paid and moved figures it was worked out on (`expect {cash, movedUnits}`), which the Desk refuses on a row that moved, a kept retry included (`makerFreshRows`, `makerLedgerAmendment`; his answer "Re-read rows", 25 Nov 2026). Correct a row reads its row again when one is chosen or opened from Needs you. |
 | `record.trade.find` | Record, sale or purchase | Find: narrows Row to the rows whose reference, code, book or date holds what is typed, says how many, and opens a reference typed whole or the one row left (25 Nov 2026). |
 | `record.trade.other` | Record, sale or purchase | Other fields, with a row open: opens Correct a row on it, at a Correction. |
 | `record.trade.cancel` | Record, sale or purchase | Cancel this sale, with a row open; asks once, then sends a Cancellation. |
 | `ledger.open` | Orders > Ledger | A row's reference: opens the row in the sale form. |
 | `record.trade.stream` | Record, sale or purchase | No associate, R2 resell or R3 refer. |
-| `record.trade.total` | Record, sale or purchase | The goods total, in RM. |
-| `record.trade.units` | Record, sale or purchase | The units. |
-| `record.trade.units.down` | Record, sale or purchase | Steps the units one size down. |
-| `record.trade.units.up` | Record, sale or purchase | Steps the units one size up. |
+| `record.trade.total` | Record, sale or purchase; Log a purchase (Price, RM) | The goods total, in RM. |
+| `record.trade.units` | Record, sale or purchase; Log a purchase | The units. |
+| `record.trade.units.down` | Record, sale or purchase; Log a purchase | Steps the units one size down. |
+| `record.trade.units.up` | Record, sale or purchase; Log a purchase | Steps the units one size up. |
 | `refusal.details` | Under any refusal the Counter or the Desk gave in its own words | Opens the server's own words under the plain sentence. |
 | `row.proposed` | Any card showing a row, one for each (key: the row's id, or preview) | Opens the row's reference (a Desk row's) and its figures as a list of names and values, never JSON. |
 | `row.details` | A row of the book as an order under Orders (key: row:<rid>) | Opens the row and its day, and the order of several books it rides on. |

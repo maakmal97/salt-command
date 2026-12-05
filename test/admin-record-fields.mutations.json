@@ -38,8 +38,8 @@
  {
   "name": "a Segment option loses its tile's key",
   "file": "stmt/owner.js",
-  "find": "var b=actOn(el('button','amb-segment__opt',item.label),L[1],(L[2]?L[2]+'-':'')+(String(item.value)===''?'none':item.value));",
-  "replace": "var b=actOn(el('button','amb-segment__opt',item.label),L[1],String(item.value));"
+  "find": "var b=actOn(el('button','amb-segment__opt',item.mark?null:item.label),L[1],(L[2]?L[2]+'-':'')+(String(item.value)===''?'none':item.value));",
+  "replace": "var b=actOn(el('button','amb-segment__opt',item.mark?null:item.label),L[1],String(item.value));"
  },
  {
   "name": "a Segment is not a group",
@@ -92,25 +92,25 @@
  {
   "name": "Add a book stays a ghost",
   "file": "stmt/owner.js",
-  "find": "b.className='amb-action'+(danger?' amb-action--danger':''); b.textContent=words;",
-  "replace": "b.className='salt-ghost'+(danger?' amb-action--danger':''); b.textContent=words;"
+  "find": "var b=actOn(el('button','amb-action'+(danger?' amb-action--danger':''),label),act,key); b.type='button'; return b;",
+  "replace": "var b=actOn(el('button','salt-ghost'+(danger?' amb-action--danger':''),label),act,key); b.type='button'; return b;"
  },
  {
   "name": "Remove this book is not a danger row",
   "file": "stmt/owner.js",
-  "find": "        },false),'Remove this book',row.appendChild(sGroup(null,'maker-remove')).list,true);",
-  "replace": "        },false),'Remove this book',row.appendChild(sGroup(null,'maker-remove')).list,false);"
+  "find": "var rm1=sAction('Remove this book','record.trade.remove-book',null,true);",
+  "replace": "var rm1=sAction('Remove this book','record.trade.remove-book',null,false);"
  },
  {
-  "name": "the trip's line is a plain message",
+  "name": "Add a book is a pill, not an action row",
   "file": "stmt/owner.js",
-  "find": "tripNote=el('p','amb-field__hint','Same buyer, same day;",
-  "replace": "tripNote=el('p','msg','Same buyer, same day;"
+  "find": "add=sAction('Add a book','record.trade.add-book')",
+  "replace": "add=actOn(el('button','amb-pill','Add a book'),'record.trade.add-book')"
  },
  {
   "name": "the empty segment option is keyed by nothing",
   "file": "stmt/owner.js",
-  "find": "(L[2]?L[2]+'-':'')+(String(item.value)===''?'none':item.value));\n        b.type='button'; b.setAttribute('data-value',String(item.value)); b.setAttribute('aria-pressed','false');",
-  "replace": "(L[2]?L[2]+'-':'')+item.value);\n        b.type='button'; b.setAttribute('data-value',String(item.value)); b.setAttribute('aria-pressed','false');"
+  "find": "(L[2]?L[2]+'-':'')+(String(item.value)===''?'none':item.value));\n        if(item.mark) b.appendChild(bookChip(item.mark));",
+  "replace": "(L[2]?L[2]+'-':'')+item.value);\n        if(item.mark) b.appendChild(bookChip(item.mark));"
  }
 ]

@@ -47,8 +47,8 @@ export async function run({ ok, pageWork }) {
     const dir = () => { const c = A("record.trade.direction"); return c && (c.closest(".amb-segment") || c); };
     const note = f && f.querySelector("[data-new-sale]");
     ok(!!f && !!note && !note.hidden && /new sale is placed on their own page/.test(t(note)) && !!typeRow() && typeRow().hidden && dir().value === "purchase"
-      && t(A("record.trade.send")) === "Record the purchase",
-      "R1 with no row chosen, Record's form records a purchase alone, Type hidden, and says a new sale is placed on their own page: " + J([!!f, note && t(note), A("record.trade.direction") && dir().value, t(A("record.trade.send"))]));
+      && t(A("record.trade.send")) === "Log a purchase",   /* 05 Dec 2026, Vendors part 6: with no row chosen the pill is Log a purchase, which opens the sheet */
+      "R1 with no row chosen, Record's form starts a purchase alone (its pill is Log a purchase), Type hidden, and says a new sale is placed on their own page: " + J([!!f, note && t(note), A("record.trade.direction") && dir().value, t(A("record.trade.send"))]));
     const pick = A("record.trade.edit"); pick.value = "row-1"; pick.dispatchEvent(new w.Event("change", { bubbles: true })); await p.work.quiet();
     ok(note.hidden && !typeRow().hidden && dir().value === "sale" && t(A("record.trade.send")) === "Record the change",
       "R2 a sale's row chosen under Row still changes in it, Type shown as Sale: " + J([note.hidden, dir().value, t(A("record.trade.send"))]));

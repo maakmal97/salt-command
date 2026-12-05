@@ -66,10 +66,10 @@
     "replace": "readingLine(got.floor.warn,false);"
   },
   {
-    "name": "a purchase on the form shows the sale's margin lines",
+    "name": "a purchase in the Log a purchase sheet is read as a sale (re-aimed 06 Dec 2026, Vendors part 6, from Record's reading)",
     "file": "stmt/owner.js",
-    "find": "if(!isSale){",
-    "replace": "if(false){"
+    "find": "var ask={direction:'purchase',product:tBook.value,",
+    "replace": "var ask={direction:'sale',product:tBook.value,"
   },
   {
     "name": "the reading ignores the sale's date",

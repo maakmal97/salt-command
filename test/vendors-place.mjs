@@ -230,9 +230,11 @@ export async function run({ ok, pageWork }) {
     ok(onOrders, "P8 the Orders row opens Orders, where Part 7 finds the vendor's orders by its code");
     await toVendors(p); await openVendor(p, "SP2-LUM");
     await press(p, byAct(pageOf(p), "vend.orders-log", "SP2-LUM")); await p.work.quiet();
-    const form = d.querySelector('#makerInputs [data-form="sale-or-purchase"]'), who = d.querySelector('[data-act="record.trade.party"]'), purchase = d.querySelector('[data-act="record.trade.direction"][data-key="purchase"]');
-    ok(!!form && !form.hidden && who.value === "SP2-LUM" && purchase.getAttribute("aria-pressed") === "true" && !d.getElementById("oRecord").hidden,
-      "P9 Log a purchase opens Record's purchase form with the vendor in it, until Part 6 moves it to a sheet: " + (who && who.value));
+    /* 05 Dec 2026, Vendors part 6: Log a purchase opens its sheet with the vendor filled in and fixed, over the Vendors place, which stays where it was (the sheet's own checks are test/log-purchase.mjs) */
+    const lp = d.getElementById("vSheet");
+    ok(!!lp && lp.open !== false && t(lp.querySelector(".amb-sheet__title")) === "Log a purchase" && t(lp.querySelector(".amb-setting__value")) === "SP2-LUM" && !d.getElementById("oVendors").hidden && d.getElementById("oRecord").hidden,
+      "P9 Log a purchase opens its sheet with the vendor in it, over the Vendors place: " + (lp && t(lp.querySelector(".amb-setting__value"))));
+    await press(p, byAct(d, "vend.sheet-close"));
     await toVendors(p); await openVendor(p, "SP2-LUM");
   }
 
@@ -457,11 +459,16 @@ export async function run({ ok, pageWork }) {
     const placeWho = d.querySelector('[data-act="record.place.party"]');
     ok(!d.querySelector('#makerInputs [data-form="place-on-the-map"]').hidden && !!placeWho && placeWho.value === "SP2-LUM", "P46 Place on the map opens Record's form with the vendor chosen, by address: " + (placeWho ? J(placeWho.value) : "no select"));
     await toVendors(p); await openVendor(p, "SP2-LUM");
+    /* 05 Dec 2026, Vendors part 6: the foot's pill and a row's pill open the one sheet (it was Record's form), each with its own vendor fixed */
     await press(p, byAct(pageOf(p).querySelector(".afoot"), "vend.log", "SP2-LUM"));
-    ok(!d.querySelector('#makerInputs [data-form="sale-or-purchase"]').hidden && d.querySelector('[data-act="record.trade.party"]').value === "SP2-LUM", "P47 the foot's pill and a row's pill open the same Log a purchase");
+    const lpFoot = d.getElementById("vSheet");
+    ok(!!lpFoot && t(lpFoot.querySelector(".amb-sheet__title")) === "Log a purchase" && t(lpFoot.querySelector(".amb-setting__value")) === "SP2-LUM", "P47 the foot's pill and a row's pill open the same Log a purchase");
+    await press(p, byAct(d, "vend.sheet-close"));
     await toVendors(p);
     await press(p, byAct(d.getElementById("vlist"), "vend.log", "SD5-NOR"));
-    ok(d.querySelector('[data-act="record.trade.party"]').value === "SD5-NOR" && !d.querySelector('#makerInputs [data-form="sale-or-purchase"]').hidden, "P48 a row's pill opens Log a purchase for that vendor: " + d.querySelector('[data-act="record.trade.party"]').value);
+    const lpRow = d.getElementById("vSheet");
+    ok(!!lpRow && t(lpRow.querySelector(".amb-setting__value")) === "SD5-NOR" && d.querySelectorAll("#vSheet").length === 1, "P48 a row's pill opens Log a purchase for that vendor: " + (lpRow && t(lpRow.querySelector(".amb-setting__value"))));
+    await press(p, byAct(d, "vend.sheet-close"));
     await toVendors(p); await openVendor(p, "SP2-LUM");
     await press(p, byAct(d, "part.vendors.vendors"));
     ok(!d.getElementById("oVend").classList.contains("open") && d.getElementById("vopen").hidden && !d.getElementById("vnone").hidden && !d.querySelector("#vlist [aria-current]"),

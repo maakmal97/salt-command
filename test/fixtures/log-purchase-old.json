@@ -1,0 +1,183 @@
+{
+ "source": "stmt/owner.js at 03b81052 (Vendors part 5b), Record's Sale or purchase form with no row chosen and Type Purchase, each input set typed into it in jsdom as a person types it (the maker harness's richOwnerPage, a git archive of that commit) and the body it posted kept, the stamp apart; the six bodies and the kept entry were regenerated this way on 06 Dec 2026 and equal this file",
+ "sets": [
+  {
+   "inputs": {
+    "name": "an order: nothing paid, nothing received",
+    "product": "salt",
+    "date": "2026-11-25",
+    "qty": "50",
+    "total": "380",
+    "freight": "6",
+    "cash": "0",
+    "moved": "0",
+    "handover": ""
+   },
+   "body": {
+    "product": "salt",
+    "party": "SP2-LUM",
+    "date": "2026-11-25",
+    "qty": 50,
+    "total": 380,
+    "cash": 0,
+    "movedUnits": 0,
+    "handover": null,
+    "freight": 6,
+    "at": "2026-12-05T04:15:56.063Z"
+   },
+   "posts": 1
+  },
+  {
+   "inputs": {
+    "name": "paid only, on the way",
+    "product": "oil",
+    "date": "2026-11-25",
+    "qty": "12.5",
+    "total": "95",
+    "freight": "0",
+    "cash": "40",
+    "moved": "0",
+    "handover": ""
+   },
+   "body": {
+    "product": "oil",
+    "party": "SP2-LUM",
+    "date": "2026-11-25",
+    "qty": 12.5,
+    "total": 95,
+    "cash": 40,
+    "movedUnits": 0,
+    "handover": null,
+    "freight": 0,
+    "at": "2026-12-05T04:15:57.362Z"
+   },
+   "posts": 1
+  },
+  {
+   "inputs": {
+    "name": "goods received, landed",
+    "product": "salt",
+    "date": "2026-11-25",
+    "qty": "20",
+    "total": "1100",
+    "freight": "12.5",
+    "cash": "1112.5",
+    "moved": "20",
+    "handover": "delivered"
+   },
+   "body": {
+    "product": "salt",
+    "party": "SP2-LUM",
+    "date": "2026-11-25",
+    "qty": 20,
+    "total": 1100,
+    "cash": 1112.5,
+    "movedUnits": 20,
+    "handover": "delivered",
+    "freight": 12.5,
+    "at": "2026-12-05T04:15:58.561Z"
+   },
+   "posts": 1
+  },
+  {
+   "inputs": {
+    "name": "part received, collected",
+    "product": "salt",
+    "date": "2026-11-25",
+    "qty": "10",
+    "total": "520",
+    "freight": "0",
+    "cash": "100",
+    "moved": "4",
+    "handover": "collected"
+   },
+   "body": {
+    "product": "salt",
+    "party": "SP2-LUM",
+    "date": "2026-11-25",
+    "qty": 10,
+    "total": 520,
+    "cash": 100,
+    "movedUnits": 4,
+    "handover": "collected",
+    "freight": 0,
+    "at": "2026-12-05T04:15:59.561Z"
+   },
+   "posts": 1
+  },
+  {
+   "inputs": {
+    "name": "a cleared freight and cash",
+    "product": "oil",
+    "date": "2026-11-25",
+    "qty": "4",
+    "total": "30",
+    "freight": "",
+    "cash": "",
+    "moved": "0",
+    "handover": ""
+   },
+   "body": {
+    "product": "oil",
+    "party": "SP2-LUM",
+    "date": "2026-11-25",
+    "qty": 4,
+    "total": 30,
+    "cash": null,
+    "movedUnits": 0,
+    "handover": null,
+    "freight": null,
+    "at": "2026-12-05T04:16:00.916Z"
+   },
+   "posts": 1
+  },
+  {
+   "inputs": {
+    "name": "two books",
+    "product": "salt",
+    "date": "2026-11-25",
+    "qty": "10",
+    "total": "520",
+    "freight": "5",
+    "cash": "0",
+    "moved": "0",
+    "handover": "",
+    "extras": [
+     {
+      "product": "oil",
+      "qty": "2",
+      "total": "30",
+      "cash": "30",
+      "moved": "2"
+     }
+    ]
+   },
+   "body": {
+    "product": "salt",
+    "party": "SP2-LUM",
+    "date": "2026-11-25",
+    "qty": 10,
+    "total": 520,
+    "cash": 0,
+    "movedUnits": 0,
+    "handover": null,
+    "freight": 5,
+    "extras": [
+     {
+      "product": "oil",
+      "qty": 2,
+      "total": 30,
+      "cash": 30,
+      "movedUnits": 2
+     }
+    ],
+    "at": "2026-12-05T04:16:02.119Z"
+   },
+   "posts": 1
+  }
+ ],
+ "kept": {
+  "key": "saltMakerPending:/all/maker/inputs/purchase",
+  "text": "{\"path\":\"/all/maker/inputs/purchase\",\"body\":{\"product\":\"salt\",\"party\":\"SP2-LUM\",\"date\":\"2026-11-25\",\"qty\":50,\"total\":380,\"cash\":0,\"movedUnits\":0,\"handover\":null,\"freight\":6,\"at\":\"2026-12-05T04:16:03.398Z\"}}"
+ }
+}

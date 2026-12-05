@@ -1,0 +1,362 @@
+[
+  {
+    "name": "A1 a row's pill opens the sheet for another vendor",
+    "file": "stmt/owner.js",
+    "find": "b.addEventListener('click', function(){ purchaseFor(a.code, b); });\n    c._add(b);",
+    "replace": "b.addEventListener('click', function(){ purchaseFor('SP2-LUM', b); });\n    c._add(b);"
+  },
+  {
+    "name": "A1 the Orders group's row opens the sheet for another vendor",
+    "file": "stmt/owner.js",
+    "find": "function(ev){ purchaseFor(a.code, ev&&ev.currentTarget); }",
+    "replace": "function(ev){ purchaseFor('SD5-NOR', ev&&ev.currentTarget); }"
+  },
+  {
+    "name": "A1 the page's foot pill opens nothing",
+    "file": "stmt/owner.js",
+    "find": "b.addEventListener('click', function(){ purchaseFor(a.code, b); });\n    return b;",
+    "replace": "return b;"
+  },
+  {
+    "name": "A1b Close leaves the sheet standing",
+    "file": "stmt/owner.js",
+    "find": "vSh.box.remove(); vSh=null;",
+    "replace": "vSh=null;"
+  },
+  {
+    "name": "A2 Record's pill opens no sheet",
+    "file": "stmt/owner.js",
+    "find": "tradeAnswer.textContent=''; purchaseSheet(tradeParty.value, send.button);",
+    "replace": "tradeAnswer.textContent='';"
+  },
+  {
+    "name": "A2 Record's pill opens the sheet for a code the list does not hold",
+    "file": "stmt/owner.js",
+    "find": "if(!knownParty(tradeParty.value)){ tradeAnswer.textContent='Choose who from the list.'; return; }\n        tradeAnswer.textContent=''; purchaseSheet",
+    "replace": "if(false){ tradeAnswer.textContent='Choose who from the list.'; return; }\n        tradeAnswer.textContent=''; purchaseSheet"
+  },
+  {
+    "name": "A3 Record's form keeps a new purchase's fields showing",
+    "file": "stmt/owner.js",
+    "find": "var bare=!tradeEditing&&direction.value==='purchase';",
+    "replace": "var bare=false;"
+  },
+  {
+    "name": "A4 Record's fields stay hidden with a row open",
+    "file": "stmt/owner.js",
+    "find": "(c.closest('.amb-field')||c).hidden=bare;",
+    "replace": "(c.closest('.amb-field')||c).hidden=true;"
+  },
+  {
+    "name": "B1 Freight and Paid now swap places",
+    "file": "stmt/owner.js",
+    "find": "var tFreight=makerField(body,['Freight, RM','record.trade.delivery'],'number','0','0.01'), tCash=makerField(body,['Paid now, RM','record.trade.cash'],'number','0','0.01');",
+    "replace": "var tCash=makerField(body,['Paid now, RM','record.trade.cash'],'number','0','0.01'), tFreight=makerField(body,['Freight, RM','record.trade.delivery'],'number','0','0.01');"
+  },
+  {
+    "name": "B1 Paid now is Cash paid again",
+    "file": "stmt/owner.js",
+    "find": "makerField(body,['Paid now, RM','record.trade.cash'],'number','0','0.01');\n    var tMoved",
+    "replace": "makerField(body,['Cash paid','record.trade.cash'],'number','0','0.01');\n    var tMoved"
+  },
+  {
+    "name": "B2 Paid now loses Record's act",
+    "file": "stmt/owner.js",
+    "find": "tCash=makerField(body,['Paid now, RM','record.trade.cash']",
+    "replace": "tCash=makerField(body,['Paid now, RM','record.trade.paid']"
+  },
+  {
+    "name": "B3 Paid now is a stepper",
+    "file": "stmt/owner.js",
+    "find": "tCash=makerField(body,['Paid now, RM','record.trade.cash'],'number','0','0.01');",
+    "replace": "tCash=makerWheel(body,['Paid now, RM','record.trade.cash'],0,0);"
+  },
+  {
+    "name": "B4 the sheet starts with no day ordered",
+    "file": "stmt/owner.js",
+    "find": "makerField(body,['Ordered on','record.trade.date'],'date',tripToday())",
+    "replace": "makerField(body,['Ordered on','record.trade.date'],'date','')"
+  },
+  {
+    "name": "B4 freight starts empty",
+    "file": "stmt/owner.js",
+    "find": "makerField(body,['Freight, RM','record.trade.delivery'],'number','0','0.01')",
+    "replace": "makerField(body,['Freight, RM','record.trade.delivery'],'number','','0.01')"
+  },
+  {
+    "name": "B5 Send is no block pill",
+    "file": "stmt/owner.js",
+    "find": "send.classList.add('amb-pill--block'); foot.appendChild(send);",
+    "replace": "foot.appendChild(send);"
+  },
+  {
+    "name": "C1 a lot is never wholly received",
+    "file": "stmt/owner.js",
+    "find": "return Number(moved.value||0)>=Number(qty.value||0)-0.00005;",
+    "replace": "return false;"
+  },
+  {
+    "name": "C2 Expected's hint names no book",
+    "file": "stmt/owner.js",
+    "find": "dueNote.textContent='Optional; sets '+tBook.value+'",
+    "replace": "dueNote.textContent='Optional. '+'"
+  },
+  {
+    "name": "C3 expectedOn goes while the field is hidden",
+    "file": "stmt/owner.js",
+    "find": "if(!wholly(tMoved,tQty)&&tDue.value) b.expectedOn=tDue.value;",
+    "replace": "if(tDue.value) b.expectedOn=tDue.value;"
+  },
+  {
+    "name": "C3 expectedOn goes empty",
+    "file": "stmt/owner.js",
+    "find": "if(!wholly(tMoved,tQty)&&tDue.value) b.expectedOn=tDue.value;",
+    "replace": "if(!wholly(tMoved,tQty)) b.expectedOn=tDue.value;"
+  },
+  {
+    "name": "C4 an extra book's day goes while its field is hidden",
+    "file": "stmt/owner.js",
+    "find": "if(!wholly(x.moved,x.qty)&&x.due.value) input.expectedOn=x.due.value;",
+    "replace": "if(x.due.value) input.expectedOn=x.due.value;"
+  },
+  {
+    "name": "C4 an extra book takes the first book's day",
+    "file": "stmt/owner.js",
+    "find": "input.expectedOn=x.due.value;",
+    "replace": "input.expectedOn=tDue.value;"
+  },
+  {
+    "name": "C4 an extra book carries no day",
+    "file": "stmt/owner.js",
+    "find": "if(!wholly(x.moved,x.qty)&&x.due.value) input.expectedOn=x.due.value;\n        return input;",
+    "replace": "return input;"
+  },
+  {
+    "name": "C5 a day before the day ordered is sent",
+    "file": "stmt/owner.js",
+    "find": "x.expectedOn&&b.date&&x.expectedOn<b.date",
+    "replace": "false"
+  },
+  {
+    "name": "C5 an added book's day before the day ordered is not read",
+    "file": "stmt/owner.js",
+    "find": "[b].concat(b.extras||[]).some(",
+    "replace": "[b].some("
+  },
+  {
+    "name": "E10 the twin question is never asked",
+    "file": "stmt/owner.js",
+    "find": "if(twin&&!(confirmed&&confirmed[index])&&await ownerAsk(send.button,'twin:trade'",
+    "replace": "if(false&&twin&&!(confirmed&&confirmed[index])&&await ownerAsk(send.button,'twin:trade'"
+  },
+  {
+    "name": "E10 the confirmed twin is not carried",
+    "file": "stmt/owner.js",
+    "find": "if(Number(index)===0) b.second=confirmed[index];",
+    "replace": "if(Number(index)===0) b.second=undefined;"
+  },
+  {
+    "name": "E10 the twin question says Record",
+    "file": "stmt/owner.js",
+    "find": "title:'Log this purchase again?'",
+    "replace": "title:'Record this purchase again?'"
+  },
+  {
+    "name": "E11 a twin refused is kept on the phone",
+    "file": "stmt/owner.js",
+    "find": "if(error.detail.twin){makerClear(path);cancel.hidden=true;}",
+    "replace": "if(error.detail.twin){cancel.hidden=true;}"
+  },
+  {
+    "name": "E11 the Desk's words are not said under Send",
+    "file": "stmt/owner.js",
+    "find": "        refusal(say,error);\n        var twin=",
+    "replace": "        var twin="
+  },
+  {
+    "name": "D1 the handover goes as an empty word",
+    "file": "stmt/owner.js",
+    "find": "handover:tWay.value||null};",
+    "replace": "handover:tWay.value};"
+  },
+  {
+    "name": "D1 a cleared freight goes as nought",
+    "file": "stmt/owner.js",
+    "find": "b.freight=tFreight.value===''?null:Number(tFreight.value);",
+    "replace": "b.freight=tFreight.value===''?0:Number(tFreight.value);"
+  },
+  {
+    "name": "D1 the vendor leads the body",
+    "file": "stmt/owner.js",
+    "find": "var b={product:tBook.value,party:code,date:tDate.value,",
+    "replace": "var b={party:code,product:tBook.value,date:tDate.value,"
+  },
+  {
+    "name": "D2 expectedOn stands before the figures",
+    "file": "stmt/owner.js",
+    "find": "var b={product:tBook.value,party:code,date:tDate.value,qty:",
+    "replace": "var b={product:tBook.value,party:code,date:tDate.value,expectedOn:undefined,qty:"
+  },
+  {
+    "name": "D3 a purchase is posted to the sale's route",
+    "file": "stmt/owner.js",
+    "find": "await send(PURCHASE_PATH,b);",
+    "replace": "await send('/all/maker/inputs/sale',b);"
+  },
+  {
+    "name": "E1 Send keeps nothing on the phone",
+    "file": "stmt/owner.js",
+    "find": "await send(PURCHASE_PATH,b);",
+    "replace": "await refs(PURCHASE_PATH,b);"
+  },
+  {
+    "name": "E2 a confirmed send says less",
+    "file": "stmt/owner.js",
+    "find": "el('p','amb-lead','Sent. It waits under Approve.')",
+    "replace": "el('p','amb-lead','Sent.')"
+  },
+  {
+    "name": "E2 a sent purchase leaves the form standing",
+    "file": "stmt/owner.js",
+    "find": "sig=''; body.textContent=''; foot.hidden=true;",
+    "replace": "sig=''; foot.hidden=true;"
+  },
+  {
+    "name": "E2 a sent purchase leaves its foot standing",
+    "file": "stmt/owner.js",
+    "find": "body.textContent=''; foot.hidden=true;\n      var done=",
+    "replace": "body.textContent='';\n      var done="
+  },
+  {
+    "name": "E2b a sent purchase does not read the vendors again",
+    "file": "stmt/owner.js",
+    "find": "body.appendChild(done);\n      loadVendors(true);",
+    "replace": "body.appendChild(done);"
+  },
+  {
+    "name": "E3 the kept entry's card is not drawn in the sheet",
+    "file": "stmt/owner.js",
+    "find": "makerRecovery(body, function(path){ return path===PURCHASE_PATH; });",
+    "replace": ""
+  },
+  {
+    "name": "E4 Resend sends the entry with a fresh stamp",
+    "file": "stmt/owner.js",
+    "find": "var answer=await refs(saved.path,saved.body);",
+    "replace": "var answer=await refs(saved.path,Object.assign({},saved.body,{at:new Date().toISOString()}));"
+  },
+  {
+    "name": "E5 Discard leaves the entry kept",
+    "file": "stmt/owner.js",
+    "find": "retainedCancel(ynTag(button,'retained:'+path),'If the Desk already took it, it stays.',function(){ makerClear(path);gone(); });",
+    "replace": "retainedCancel(ynTag(button,'retained:'+path),'If the Desk already took it, it stays.',function(){ gone(); });"
+  },
+  {
+    "name": "E6 a different purchase is sent over a kept one",
+    "file": "stmt/owner.js",
+    "find": "if(saved&&JSON.stringify(saved.body)!==JSON.stringify(pending.body)){",
+    "replace": "if(false&&saved&&JSON.stringify(saved.body)!==JSON.stringify(pending.body)){"
+  },
+  {
+    "name": "E7 Record draws a card for a kept purchase",
+    "file": "stmt/owner.js",
+    "find": "(want?want(path):path!==PURCHASE_PATH)",
+    "replace": "(want?want(path):true)"
+  },
+  {
+    "name": "E7 Record's Entry counts a kept purchase",
+    "file": "stmt/owner.js",
+    "find": "if(u.path===PURCHASE_PATH) return; var p=retainedPart(u.path);",
+    "replace": "var p=retainedPart(u.path);"
+  },
+  {
+    "name": "E8 the banner is not drawn over Vendors",
+    "file": "stmt/owner.js",
+    "find": "vendors:'oVendors',record:'oRecord'",
+    "replace": "record:'oRecord'"
+  },
+  {
+    "name": "E9 a kept purchase opens Record, not its sheet",
+    "file": "stmt/owner.js",
+    "find": "if(u.path===PURCHASE_PATH){ purchaseSheet(u.who, null); return; }",
+    "replace": ""
+  },
+  {
+    "name": "E9 the Soon card on Needs you opens Record, not the sheet",
+    "file": "stmt/owner.js",
+    "find": "mainButton(c,'Open','need.unsent','u:'+u.path, function(){ unsentOpen(u); })",
+    "replace": "mainButton(c,'Open','need.unsent','u:'+u.path, function(){ showPlace('record','entry',{fresh:true,push:true}); })"
+  },
+  {
+    "name": "F1 cash and goods received swap in the body",
+    "file": "stmt/owner.js",
+    "find": "cash:tCash.value===''?null:Number(tCash.value),movedUnits:tMoved.value===''?null:Number(tMoved.value),handover",
+    "replace": "cash:tMoved.value===''?null:Number(tMoved.value),movedUnits:tCash.value===''?null:Number(tCash.value),handover"
+  },
+  {
+    "name": "F2 the foot calls a landed lot ordered",
+    "file": "stmt/owner.js",
+    "find": "'Goods received: it books as landed, and waits under Approve.'",
+    "replace": "'Goods received: it books as ordered, and waits under Approve.'"
+  },
+  {
+    "name": "G1 the reading is asked as a sale",
+    "file": "stmt/owner.js",
+    "find": "var ask={direction:'purchase',product:tBook.value,",
+    "replace": "var ask={direction:'sale',product:tBook.value,"
+  },
+  {
+    "name": "G1 the reading is asked without the freight",
+    "file": "stmt/owner.js",
+    "find": "if(tFreight.value!=='') ask.freight=Number(tFreight.value);",
+    "replace": ""
+  },
+  {
+    "name": "G1 the reading's first row says buy",
+    "file": "stmt/owner.js",
+    "find": "sRead('This lot a unit'",
+    "replace": "sRead('This buy a unit'"
+  },
+  {
+    "name": "G2 a change of book is not read again",
+    "file": "stmt/owner.js",
+    "find": "[tBook,tQty,tTotal,tFreight,tDate].forEach(function(c){ c.addEventListener('input',readIt);",
+    "replace": "[tQty,tTotal,tFreight,tDate].forEach(function(c){ c.addEventListener('input',readIt);"
+  },
+  {
+    "name": "G3 a reading in flight holds Send",
+    "file": "stmt/owner.js",
+    "find": "async function submit(confirmed, send){\n      if(busy) return;",
+    "replace": "async function submit(confirmed, send){\n      if(busy||rdFoot.textContent==='Reading.') return;"
+  },
+  {
+    "name": "G4 a refused reading holds Send",
+    "file": "stmt/owner.js",
+    "find": "async function submit(confirmed, send){\n      if(busy) return;",
+    "replace": "async function submit(confirmed, send){\n      if(busy||/^Reading not available/.test(rdFoot.textContent)) return;"
+  },
+  {
+    "name": "G4 a refused reading says nothing of it",
+    "file": "stmt/owner.js",
+    "find": "refusal(rdFoot,error,'Reading not available. ')",
+    "replace": "refusal(rdFoot,error,'')"
+  },
+  {
+    "name": "H1 Add a book carries no act",
+    "file": "stmt/owner.js",
+    "find": "add=sAction('Add a book','record.trade.add-book')",
+    "replace": "add=sAction('Add a book','')"
+  },
+  {
+    "name": "H2 Expected is under 44px",
+    "file": "stmt/owner.js",
+    "find": "dueNote=el('span','amb-field__hint'); tDue.parentNode.appendChild(dueNote);",
+    "replace": "dueNote=el('span','amb-field__hint'); tDue.parentNode.appendChild(dueNote); tDue.style.minHeight='20px';"
+  },
+  {
+    "name": "H3 the price field is wider than the screen",
+    "file": "stmt/owner.js",
+    "find": "tTotal.parentNode.appendChild(el('span','amb-field__hint',",
+    "replace": "tTotal.style.width='5000px'; tTotal.parentNode.appendChild(el('span','amb-field__hint',"
+  }
+]

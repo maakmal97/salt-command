@@ -7,7 +7,7 @@
  *   3  the books stay typed tags, four up; a legend about one book ends in that book's typed tag, never its drawn mark
  *   4  every figure is set in mono and to the right
  *   5  a form's one pill crosses its foot on a phone and stands 240px at its right edge from 860px
- *   6  the sale's trip: Add a book is an action row, an added book's Remove this book a danger row, and the trip's line the grey line under them
+ *   6  the trip: Add a book is an action row, an added book's Remove this book a danger row (in the Log a purchase sheet since 05 Dec 2026, which draws no line under them)
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, byAct, enter, tileGroup } from "./maker-act.mjs";
 
@@ -69,13 +69,17 @@ export async function run({ ok, pageWork }) {
     ok(!!send && send.parentElement.parentElement === trade && send.parentElement.classList.contains("amb-foot") && send.classList.contains("amb-pill") && send.classList.contains("amb-pill--block") && !send.classList.contains("amb-pill--quiet"),
       "a form's one pill is its amb-foot, a block pill and never a quiet one");
     /* 6 */
-    const addBook = byAct(trade, "record.trade.add-book");
-    const before = addBook && [addBook.className, t(addBook), addBook.parentElement.tagName, addBook.parentElement.parentElement.classList.contains("amb-settings__list"), t(addBook.closest(".amb-settings").nextElementSibling), addBook.closest(".amb-settings").nextElementSibling.className];
+    /* 05 Dec 2026, Vendors part 6: Add a book left Record's form for the Log a purchase sheet (test/log-purchase.mjs holds the rest of it), so the trip is read there: Add a book an action row in a list, an added book's
+       fields, its Remove this book a danger row; the sheet draws no line under them (the sale's trip sentence went with the sale) */
+    byAct(trade, "record.trade.party").value = "CX1-ZED";
+    byAct(trade, "record.trade.send").click(); await quiet(); await quiet();
+    const sheet = d.getElementById("vSheet"), addBook = byAct(sheet, "record.trade.add-book");
+    const before = addBook && [addBook.className, t(addBook), addBook.parentElement.tagName, addBook.parentElement.parentElement.classList.contains("amb-settings__list")];
     addBook.click(); await quiet();
-    const remove = byAct(trade, "record.trade.remove-book");
-    ok(J(before) === J(["amb-action", "Add a book", "LI", true, "Same buyer, same day; delivery charged once; approved in one tap.", "amb-field__hint"])
+    const remove = byAct(sheet, "record.trade.remove-book");
+    ok(J(before) === J(["amb-action", "Add a book", "LI", true]) && !byAct(trade, "record.trade.add-book")
       && !!remove && remove.classList.contains("amb-action--danger") && t(remove) === "Remove this book" && remove.parentElement.parentElement.classList.contains("amb-settings__list")
-      && !!rowOf(trade, "record.trade.extra-units"),
-      "the trip: Add a book an action in a list, the trip's line the hint under it, an added book's fields and Remove this book a danger action: " + J([before, remove && remove.className]));
+      && !!rowOf(sheet, "record.trade.extra-units"),
+      "the trip: Add a book an action in a list (in the Log a purchase sheet), an added book's fields and Remove this book a danger action: " + J([before, remove && remove.className]));
   } finally { p.w.close(); }
 }

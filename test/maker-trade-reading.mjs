@@ -147,10 +147,12 @@ export async function run({ ok, pageWork }) {
       page.change("Price", "300"); await page.work.quiet();
       ok(!box.querySelector("p.msg.bad") && /Goods RM 300[.]00/.test(text()) && !box.querySelector(".reading-bad"),
         "trade reading page: a price at or over the floor draws no warning " + text());
-      await page.pick(""); await page.work.quiet();   /* New: a purchase */
-      page.change("Units", "100"); page.change("Price", "4400"); page.change("Freight", "200"); await page.work.quiet();
-      ok(!/margin/i.test(text()) && !/Floor/.test(text()) && JSON.stringify(row("This buy, a unit")) === JSON.stringify(["RM 46.00", "RM 4.00 above the current cost."]),
-        "trade reading page: a purchase shows its cost a unit against the current cost and no margin " + text());
+      /* 05 Dec 2026, Vendors part 6: a new purchase is read in the Log a purchase sheet, which asks the same route for the same reading: its rows are This lot a unit and Cost a unit now, and the sentence under
+         them says how far the lot stands from the book's cost now (the engine's figure, RM 4.00 above), with no margin and no floor */
+      page.sheetChange("Units", "100"); page.sheetChange("Price, RM", "4400"); page.sheetChange("Freight, RM", "200"); await page.work.quiet();
+      const rd = page.sheet.querySelector(".lp-reading"), rdText = rd.textContent, rdRows = [...rd.querySelectorAll(".amb-setting")].map((r) => [r.querySelector(".amb-setting__name").textContent, r.querySelector(".amb-setting__value").textContent]);
+      ok(!rd.hidden && !/margin/i.test(rdText) && !/Floor/.test(rdText) && JSON.stringify(rdRows) === JSON.stringify([["This lot a unit", "RM 46.00"], ["Cost a unit now, salt", "RM 42.00"]]) && /RM 4[.]00 above the book.s cost now[.]/.test(rd.querySelector(".amb-settings__foot").textContent),
+        "trade reading page: a purchase shows its cost a unit against the book's cost now and no margin " + rdText);
     } finally { page.dom.window.close(); }
   } finally { wd.sqlite.close(); }
 }

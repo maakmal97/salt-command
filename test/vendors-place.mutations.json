@@ -234,16 +234,16 @@
     "replace": "function ordersFor(code){ showPlace('customers','accounts',{fresh:true,push:true}); }"
   },
   {
-    "name": "P9 Log a purchase opens a sale",
+    "name": "P9 Log a purchase opens Record's place and no sheet (re-aimed 05 Dec 2026, Vendors part 6, from opening a sale)",
     "file": "stmt/owner.js",
-    "find": "{pick:['record.trade.direction','purchase']},",
-    "replace": "{pick:['record.trade.direction','sale']},"
+    "find": "function purchaseFor(code, from){ purchaseSheet(code, from); }",
+    "replace": "function purchaseFor(code, from){ showPlace('record','entry',{fresh:true,push:true}); }"
   },
   {
-    "name": "P9 Log a purchase leaves the vendor out",
+    "name": "P9 Log a purchase leaves the vendor out (re-aimed 05 Dec 2026, Vendors part 6)",
     "file": "stmt/owner.js",
-    "find": "{set:['record.trade.party',code]}]); }",
-    "replace": "]); }"
+    "find": "function purchaseFor(code, from){ purchaseSheet(code, from); }",
+    "replace": "function purchaseFor(code, from){ purchaseSheet('', from); }"
   },
   {
     "name": "P10 a tile of seventeen lots says no range",
@@ -548,14 +548,14 @@
   {
     "name": "P47 the foot's pill opens nothing",
     "file": "stmt/owner.js",
-    "find": "var b=aBtn('Log a purchase','amb-pill amb-pill--block apill','vend.log',a.code);\n    b.addEventListener('click', function(){ purchaseFor(a.code); });",
+    "find": "var b=aBtn('Log a purchase','amb-pill amb-pill--block apill','vend.log',a.code);\n    b.addEventListener('click', function(){ purchaseFor(a.code, b); });",
     "replace": "var b=aBtn('Log a purchase','amb-pill amb-pill--block apill','vend.log',a.code);"
   },
   {
     "name": "P48 a row's pill opens Log a purchase for no one",
     "file": "stmt/owner.js",
-    "find": "b.addEventListener('click', function(){ purchaseFor(a.code); });\n    c._add(b);",
-    "replace": "b.addEventListener('click', function(){ purchaseFor(''); });\n    c._add(b);"
+    "find": "b.addEventListener('click', function(){ purchaseFor(a.code, b); });\n    c._add(b);",
+    "replace": "b.addEventListener('click', function(){ purchaseFor('', b); });\n    c._add(b);"
   },
   {
     "name": "P49 the first tab leaves a vendor's page open",

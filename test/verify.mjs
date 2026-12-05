@@ -50781,17 +50781,20 @@ await (async () => {
     /* 25 Oct 2026 (Record redesign P4): found by their acts, since the resale choice now stands before Who */
     const tradeControl = (act) => tradeSection.querySelector('[data-act="record.trade.' + act + '"]');
     /* 03 Nov 2026 (his decision: Record records no new sale, a new sale is placed on the customer's own page): with no row chosen the form records a purchase, so the typed figures go to the purchase operation */
-    tile(tradeSection, "Type", "purchase");
-    tile(tradeSection, "Book", "salt");
+    /* 05 Dec 2026, Vendors part 6: a new purchase is the Log a purchase sheet; Record's pill (its act kept) opens it for the vendor typed under Who, and the sheet's Send posts the same body */
     tradeControl("party").value = "CX1-AB";
-    tradeControl("date").value = "2026-10-01";
-    tradeControl("units").value = "1";
-    tradeControl("total").value = "100";
-    tradeControl("cash").value = "0";
-    tradeControl("moved").value = "0";
-    tile(tradeSection, "Handover", "");
-    tradeControl("delivery").value = "0";
-    [...tradeSection.querySelectorAll("button")].find((button) => button.textContent === "Record the purchase").click();
+    [...tradeSection.querySelectorAll("button")].find((button) => button.textContent === "Log a purchase").click();
+    for (let i = 0; i < 100 && !doc.querySelector('#vSheet [data-act="record.trade.total"]'); i++) await new Promise((resolve) => setTimeout(resolve, 10));
+    const purchaseSheet = doc.getElementById("vSheet"), sheetControl = (act) => purchaseSheet.querySelector('[data-act="' + act + '"]');
+    tile(purchaseSheet, "Book", "salt");
+    sheetControl("record.trade.date").value = "2026-10-01";
+    sheetControl("record.trade.units").value = "1";
+    sheetControl("record.trade.total").value = "100";
+    sheetControl("record.trade.cash").value = "0";
+    sheetControl("record.trade.moved").value = "0";
+    tile(purchaseSheet, "Handover", "");
+    sheetControl("record.trade.delivery").value = "0";
+    sheetControl("record.trade.send").click();
     for (let i = 0; i < 100 && !adminCalls.some((call) => call.route === "/all/maker/inputs/purchase"); i++)
       await new Promise((resolve) => setTimeout(resolve, 10));
     const sentSale = adminCalls.find((call) => call.route === "/all/maker/inputs/purchase");
@@ -53894,6 +53897,11 @@ await (async () => {
 section("01 Dec 2026: Vendors part 5b: the Vendors place, its list, a vendor's page, its Compare, the rail's five places and New vendor, drawn by the same functions as Customers, display only");
 await (async () => {
   await (await import("./vendors-place.mjs")).run({ ok, pageWork });
+})();
+
+section("01 Dec 2026: Vendors part 6: Log a purchase, the purchase half of Record's trade form in a sheet, its body Record's plus expectedOn, kept under the same key until the Desk confirms it");
+await (async () => {
+  await (await import("./log-purchase.mjs")).run({ ok, pageWork });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);

@@ -195,26 +195,23 @@ export async function run({ ok, pageWork }) {
     /* a sale or purchase: the direction names the route and the key of the carriage, the book and the handover are the body's */
     const trade = p.form("Sale or purchase");
     p.type(byAct(trade, "record.trade.party"), "CX1-ZED");   /* 27 Oct 2026: Who is typed, no longer a select that began on the first code */
-    p.type(byAct(trade, "record.trade.date"), "2026-10-02"); p.type(byAct(trade, "record.trade.units"), "1"); p.type(byAct(trade, "record.trade.total"), "100");
-    p.type(byAct(trade, "record.trade.delivery"), "10");
-    /* 03 Nov 2026 (his decision: Record records no new sale; rule 2): a purchase is what the form sends, its carriage Freight; Type taken to Sale sends nothing at all, and the Associate
-       tiles (a resale's or an introduction's stream) belong to a sale alone, which the form no longer sends, so the check that they sent R2 and R3 is dropped (the sale route's attribution is held in test/maker-trades.mjs) */
-    for (const direction of tileValues(trade, "Type")) {
-      tile(trade, "Type", direction);
-      const body = await send("/all/maker/inputs/" + direction, trade, "record.trade.send");
-      if (direction === "sale") { if (body !== null) failed.push("trade sale was sent " + JSON.stringify(body)); }
-      else check("trade " + direction, body, { party: "CX1-ZED", freight: 10 });
-    }
+    /* 05 Dec 2026, Vendors part 6: a new purchase is the Log a purchase sheet. Record's pill (its act kept) opens it for the vendor typed under Who, and the sheet's own tiles and fields send the body (its sent state
+       replaces its fields, so each send opens the sheet afresh). A sale's type still sends nothing from Record. */
+    const buy = async (set) => {
+      byAct(trade, "record.trade.send").click(); await p.work.quiet(); await p.work.quiet();
+      const sheet = p.d.getElementById("vSheet");
+      p.type(byAct(sheet, "record.trade.date"), "2026-10-02"); p.type(byAct(sheet, "record.trade.units"), "1"); p.type(byAct(sheet, "record.trade.total"), "100"); p.type(byAct(sheet, "record.trade.delivery"), "10");
+      if (set) set(sheet);
+      return sends(p, "/all/maker/inputs/purchase", sheet, "record.trade.send");
+    };
+    tile(trade, "Type", "sale");
+    { const body = await sends(p, "/all/maker/inputs/sale", trade, "record.trade.send"); if (body !== null) failed.push("trade sale was sent " + JSON.stringify(body)); }
     tile(trade, "Type", "purchase");
-    for (const book of tileValues(trade, "Book")) {
-      tile(trade, "Book", book);
-      check("trade book " + book, await send("/all/maker/inputs/purchase", trade, "record.trade.send"), { product: book });
-    }
-    for (const handover of tileValues(trade, "Handover")) {
-      tile(trade, "Handover", handover);
-      check("trade handover '" + handover + "'", await send("/all/maker/inputs/purchase", trade, "record.trade.send"), { handover: handover || null });
-    }
-    tile(trade, "Handover", "");
+    check("trade purchase", await buy(), { party: "CX1-ZED", freight: 10 });
+    byAct(trade, "record.trade.send").click(); await p.work.quiet(); await p.work.quiet();
+    const books = tileValues(p.d.getElementById("vSheet"), "Book"), handovers = tileValues(p.d.getElementById("vSheet"), "Handover");
+    for (const book of books) check("trade book " + book, await buy((sheet) => tile(sheet, "Book", book)), { product: book });
+    for (const handover of handovers) check("trade handover '" + handover + "'", await buy((sheet) => tile(sheet, "Handover", handover)), { handover: handover || null });
     /* a loan: in kind or cash, borrowed or lent, and the book only for goods */
     const loan = p.form("Loan");
     p.w.localStorage.removeItem("saltMakerPending:/all/maker/inputs/loan");   /* the harness keeps a loan unsent on this device; a new one is sent beside it */

@@ -53,20 +53,22 @@ export async function run({ ok, pageWork }) {
 
     /* a */
     const after = (x, y) => !!x && !!y && (x.compareDocumentPosition(y) & 4) === 4;
-    const seq = [A("record.trade.edit"), A("record.trade.direction"), tileGroup(f, "Book"), A("record.trade.party"), A("record.trade.date"), A("record.trade.units"), A("record.trade.total"), A("record.trade.add-book")];
+    /* 05 Dec 2026, Vendors part 6: Add a book left Record's form for the Log a purchase sheet (test/log-purchase.mjs), so the order ends at Price and the tail follows it; with no row chosen the pill is Log a purchase */
+    const seq = [A("record.trade.edit"), A("record.trade.direction"), tileGroup(f, "Book"), A("record.trade.party"), A("record.trade.date"), A("record.trade.units"), A("record.trade.total")];
     const tail = f.querySelector(".maker-trade-tail"), tailNames = tail ? [...tail.children].map((c) => t(c.querySelector(".amb-field__label"))) : [];   /* 16 Nov 2026, the move to Ambient (place I): the tail is Ambient's fields */
-    ok(seq.every((x, i) => !!x && (i === 0 || after(seq[i - 1], x))) && !!tail && after(seq[7], tail) && J(tailNames) === J(["Handover", "Freight", "Handed over", "Cash paid"])
+    ok(seq.every((x, i) => !!x && (i === 0 || after(seq[i - 1], x))) && !!tail && after(seq[6], tail) && J(tailNames) === J(["Handover", "Freight", "Handed over", "Cash paid"])
       /* 5 Nov 2026 (the pane): the pill is the form's pinned foot, a child of the form */
-      && after(tail, A("record.trade.send")) && pill() === "Record the purchase" && A("record.trade.send").parentElement.parentElement === f && A("record.trade.send").parentElement.matches(".mfoot")
+      && after(tail, A("record.trade.send")) && pill() === "Log a purchase" && A("record.trade.send").parentElement.parentElement === f && A("record.trade.send").parentElement.matches(".mfoot")
       && !f.querySelector(":scope > .amb-field [data-act='record.trade.cash'], :scope > .amb-field [data-act='record.trade.moved']"),
-      "the form stands in his order: Row, Type, Book, Who, Date, Units, Price, Add a book, then Handover, Freight (a sale's Delivery), Handed over and Cash paid in one tail list, then Record the purchase (the pill with no row chosen, 03 Nov 2026): "
+      "the form stands in his order: Row, Type, Book, Who, Date, Units, Price, then Handover, Freight (a sale's Delivery), Handed over and Cash paid in one tail list, then Log a purchase (the pill with no row chosen, 03 Nov 2026; Add a book left for the sheet, 05 Dec 2026): "
         + J([seq.map((x) => !!x), tailNames, pill()]));
 
     /* 03 Nov 2026 (his decision: Record records no new sale; rule 2 with a note for the owner): from here to the end of b and c the form is held with its Type forced to Sale, which it still takes
        and then refuses to send (test/order-stream-v6.mjs R3), because the pill's follow, the wheels and their price fill are the code that runs there; every change of a sale's row, d to g, is unaffected */
     const typeTap = async (v) => { const b = byAct(f, "record.trade.direction", v); if (b) b.click(); await quiet(); return pill(); };
     const asPurchase = await typeTap("purchase"), asSale = await typeTap("sale");
-    ok(asPurchase === "Record the purchase" && asSale === "Record the sale", "the pill follows the Type: Record the purchase, then Record the sale again: " + J([asPurchase, asSale]));
+    /* 05 Dec 2026, Vendors part 6: with no row chosen a purchase's pill is Log a purchase (it opens the sheet), a sale's still Record the sale */
+    ok(asPurchase === "Log a purchase" && asSale === "Record the sale", "the pill follows the Type: Log a purchase, then Record the sale again: " + J([asPurchase, asSale]));
 
     /* b */
     const who = A("record.trade.party"), list = f.querySelector("#makerWhoList"), units = A("record.trade.units"), moved = A("record.trade.moved");
