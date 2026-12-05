@@ -18371,8 +18371,9 @@ await (async () => {
     const D = win.document;
     const places = (sel) => [...D.querySelectorAll(sel + " .place[data-m]")].map((b) => b.getAttribute("data-m")).join(",");
     /* 15 Nov 2026, the move to Ambient: one tab bar, which Ambient stands up as the rail from 960px */
-    ok(places(".amb-tabbar") === "needs,orders,customers,record,shop" && D.querySelectorAll(".place[data-m]").length === 5,
-      "five places, Needs you, Orders, Customers, Record and Shop (Maker is retired on screen), on the one tab bar: " + JSON.stringify(places(".amb-tabbar")));
+    /* 05 Dec 2026, Vendors part 5b: Vendors took Record's slot in the rail (Record is entered by #record until Part 8), so the five are Needs you, Orders, Customers, Vendors and Shop; the count stays 5 */
+    ok(places(".amb-tabbar") === "needs,orders,customers,vendors,shop" && D.querySelectorAll(".place[data-m]").length === 5,
+      "five places, Needs you, Orders, Customers, Vendors and Shop (Maker is retired on screen), on the one tab bar: " + JSON.stringify(places(".amb-tabbar")));
     const current = () => [...new Set([...D.querySelectorAll(".place[aria-current='page']")].map((b) => b.getAttribute("data-m")))].join(",");
     ok(current() === "needs", "Needs you is the place he opens on: " + current());
     ok(await until(() => [...D.querySelectorAll('[data-count="needs"]')].every((x) => x.textContent === "3")),

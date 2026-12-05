@@ -3030,7 +3030,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `part.vendors.compare` | The strip under Vendors (tab: Compare) | Shows a book's vendors side by side, a vendor a column. |
 | `acct.new` | Customers, the head of the accounts' list, under the notice (05 Dec 2026, the twin of New vendor) | Opens Record's New customer form with its Role set to Customer. Sends nothing. |
 | `vend.new` | Vendors, the head of the list, under the notice | Opens Record's New customer form (the Add ID form) with its Role set to Vendor; the kind it stores stays supplier. Sends nothing. |
-| `vend.find` | Vendors | Finds a vendor by a code (the name too, with Show names), spaces ignored. |
+| `vend.find` | Vendors | Finds a vendor by a code, spaces ignored. It matches the code alone, as Customers' find matches a code or a username; a name is not searched. |
 | `vend.filter.menu` | Show, the pull-down beside the find field at the head of Vendors | Opens or shuts the menu of filters. Reads and sends nothing. |
 | `vend.filter-all` | Vendors, the Show menu beside the find field | Shows every vendor. |
 | `vend.filter-topay` | Vendors, the Show menu beside the find field | Shows the vendors with a lot received and money still to pay. |

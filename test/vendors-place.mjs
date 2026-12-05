@@ -10,7 +10,14 @@
  *   N   New vendor and New customer: the one Add ID form with its Role set, the Role's word Vendor, the two rows twins
  *   M   the mirror by function: the page, the list, each row, the open, the filter and the tile are drawn by the customer's own functions, and Orders, Notes and Also a by the shared slots
  *   D   the display audits extended to Vendors: the act audit and the table of acts, the recipes worn (no class Ambient and the site's layer lack), the dead-rule audit, the 44px rule on every control, and the measure
- *       at 390, 1180, 1440 and 1920 (the page beside the list from 960px, in its place below it, nothing wider than the screen) */
+ *       at 390, 1180, 1440 and 1920 (the page beside the list from 960px, in its place below it, nothing wider than the screen), in the list and a page, the three sheets and Compare
+ * The page is handed the roster alone ({code, username}), as the live one is, and Record's catalogue holds the vendors and the vendor's loan, so a form opened from a vendor's page is checked filled.
+ * WHERE THE BUILD DIFFERS FROM THE CANVAS (review round 1, 05 Dec 2026; the canvas boards in System/Code/Artifacts/vendors-canvas):
+ *   - Compare's basis line stops at the lot's own price and freight and the lead time's note: the canvas adds "Cost a unit now, <book>: RM x, from the trade reading.", which Part 2's list reading does not carry (the book's cost
+ *     is on a vendor's page, Prices); it waits for a field on the list's compare, a change to src/maker-inputs.js that is Part 2's.
+ *   - Compare's column for a vendor with a lot still on order (the canvas draws SD5-NOR there, "1 open", "0 of 12.5", "Late") is not drawn: Part 2 lists in Compare only vendors who have landed a lot, so the fixture's compare
+ *     holds none that has not, and a vendor's lots in flight stand on its own page and in the list.
+ *   - The canvas's "Offset what each owes" row under Also a customer is Part 8's; Also a customer says what the account owes as the customer's card says it ("They owe RM 100"), as the canvas does. */
 import { richOwnerPage, byAct, enter, actAudit, docActs } from "./maker-act.mjs";
 import { landingPage } from "../stmt/page.js";
 import { AMB_CSS, SITE_CSS } from "../stmt/statement-css.js";
@@ -19,7 +26,9 @@ import { JSDOM } from "jsdom";
 
 const J = JSON.stringify;
 const NOW = Date.parse("2026-12-05T04:00:00.000Z");
-const frozen = (w) => { const Real = w.Date; w.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }; };
+/* the clock is frozen at NOW; a check that needs time to pass between two taps moves it (05 Dec 2026, Vendors part 5b review round 1: a pinned moment is only proved pinned once the clock has moved between the taps) */
+let clock = NOW;
+const frozen = (w) => { const Real = w.Date; w.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(clock); } static now() { return clock; } }; };
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const sparkPoints = (rates) => { const lo = Math.min(...rates), hi = Math.max(...rates), span = hi - lo || 1; return rates.map((x, i) => (i * 120 / (rates.length - 1)).toFixed(1) + "," + (32 - (x - lo) / span * 28).toFixed(1)).join(" "); };
 const clone = (x) => JSON.parse(J(x));
@@ -33,10 +42,15 @@ const SPY = `(function(){
   return 'on';
 })()`;
 
+/* the roster as the live page is handed it: {code, username} and nothing else (stmt/worker.js roster()), so an account's standing is the sheet's row of that username, read once the page is open (review round 1: the page was
+   handed whole sheet rows here, which it never has, and Also a customer read its state off them) */
+const rosterOnly = (landing) => (a, b, o) => landing(a, b, { ...o, accounts: (o.accounts || []).map((x) => ({ code: x.code, username: x.username })) });
+/* Record's catalogue holds the vendors' codes and the vendor's loan beside the customers', as the Desk's would, so a form opened from a vendor's page is filled with it chosen (review round 1: it was filled with nothing and no check said so) */
+const vendorCatalogue = (j) => { j.catalog.parties.push("SP2-LUM", "SD5-NOR", "SA1-KOV"); j.catalog.loans.push({ rid: "loan-v1", party: "SP2-LUM", remaining: 5, form: "cash" }); return j; };
 /* the page as drawn for this section: a frozen clock, the vendors' readings, and any page or list a case replaces */
 const open = async (pageWork, o = {}) => {
   const over = { list: o.list || null, pages: o.pages || {} };
-  const p = await richOwnerPage({ pageWork, probe: true, before: frozen, landing: o.landing,
+  const p = await richOwnerPage({ pageWork, probe: true, before: frozen, landing: rosterOnly(o.landing || landingPage), inputsAnswer: vendorCatalogue, sheetAnswer: o.sheetAnswer,
     extra: (route, body) => {
       if (o.extra) { const r = o.extra(route, body); if (r !== undefined) return r; }
       if (route === "/all/maker/vendors" && over.list) return { ok: true, reading: over.list };
@@ -230,6 +244,9 @@ export async function run({ ok, pageWork }) {
       && J(tiles.map((x) => t(x.querySelector(".amb-tile__delta")))) === J(["RM 7.00 to 8.00 over 17 lots", "RM 15.33 under the lot before"]) && !tiles[0].querySelector(".amb-tile__delta").classList.contains("amb-pos") && tiles[1].querySelector(".amb-tile__delta").classList.contains("amb-pos")
       && J(sparks) === J([sparkPoints([7.4, 7.5, 8, 7.8, 7.6, 7.6]), sparkPoints([70, 54.67])]),
     "P10 Prices draws a tile a book: the newest lot's own rate, its range over the lots or its move from the lot before, and the last six lots as its spark: " + J(tiles.map((x) => t(x))));
+    /* the book rides on the tile that is drawn, not on the wrapper rateTile returns and vendorPrices drops (review round 1) */
+    ok(J(tiles.map((x) => x.getAttribute("data-book"))) === J(["oil", "gas"]) && pr.querySelectorAll("[data-book].amb-tile").length === 2,
+      "P10b each tile of Prices carries its book on itself, data-book: " + J(tiles.map((x) => x.getAttribute("data-book"))));
     const q = pr.querySelectorAll(".aquote"), qg = q[0];
     ok(q.length === 1 && t(qg.querySelector("h3")) === "Quote now, oil" && J(lines(qg, ".amb-setting")) === J(["1 to 19 unitsRM 7.60 a unit", "20 units and overRM 7.40 a unit"]) && t(qg.querySelector(".amb-settings__foot")) === "Set on the Desk; read only here.",
       "P11 the live quote's tiers stand read only where this vendor holds the book's quote (oil, not gas): " + J(lines(pr, ".aquote .amb-setting")));
@@ -363,6 +380,34 @@ export async function run({ ok, pageWork }) {
       "P36 a note the Desk refuses stays in its sheet with the Desk's words in plain form, Send free to try again, and the page says nothing was sent: " + said);
     q.w.close();
   }
+  {
+    /* the request's moment is pinned (review round 1): the Desk files one row for one moment, so a Send whose answer was lost and is tapped again is the same request and files one row; the clock moves between the taps,
+       so a moment minted afresh by each tap would differ */
+    const q = await open(pageWork);
+    try {
+      await toVendors(q); await openVendor(q, "SP2-LUM");
+      await q.w.__owner("makerVault={base:null,names:{},places:{},slip:null}; makerVaultNotify();");
+      const posts = () => q.posts.filter((x) => x.route === "/all/maker/inputs/edit"), sheetOf = () => q.d.getElementById("vSheet");
+      const note = async (words) => { await press(q, byAct(pageOf(q), "vend.note", "SP2-LUM")); type(q, byAct(sheetOf(), "vend.note-text", "SP2-LUM"), words); return sheetOf(); };
+      let sh = await note("Gas at RM 52 a unit from December"), send = byAct(sh, "vend.note-send", "SP2-LUM");
+      q.fail.add("/all/maker/inputs/edit");   /* the Desk is not reached: the answer is lost, as a relay timeout loses it, after the request left */
+      await press(q, send);
+      const first = posts().map((x) => x.body.at), kept = !!sheetOf() && byAct(sheetOf(), "vend.note-send", "SP2-LUM").disabled === false;
+      clock = NOW + 90000; q.fail.delete("/all/maker/inputs/edit");
+      await press(q, byAct(sheetOf(), "vend.note-send", "SP2-LUM"));
+      const both = posts().map((x) => x.body.at);
+      ok(first.length === 1 && both.length === 2 && both[0] === both[1] && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(both[0]) && kept && !sheetOf(),
+        "P50 a Send whose answer was lost and is tapped again posts the same moment, so the Desk files one note: " + J(both) + " (the clock then " + new Date(clock).toISOString() + ")");
+      /* the words changed after a lost answer are another request, and a note opened after one was answered is another: each takes its own moment */
+      clock = NOW + 180000; q.fail.add("/all/maker/inputs/edit");
+      sh = await note("Gas at RM 52 a unit from December"); await press(q, byAct(sh, "vend.note-send", "SP2-LUM"));
+      clock = NOW + 270000; type(q, byAct(sheetOf(), "vend.note-text", "SP2-LUM"), "Gas at RM 53 a unit from December"); q.fail.delete("/all/maker/inputs/edit");
+      await press(q, byAct(sheetOf(), "vend.note-send", "SP2-LUM"));
+      const later = posts().map((x) => x.body.at);
+      ok(later.length === 4 && later[2] !== later[3] && later[2] !== both[0] && later[3] !== both[0] && later[3] === new Date(NOW + 270000).toISOString(),
+        "P51 words changed after a lost answer are a new request with a new moment, and a note opened after one was sent has its own: " + J(later));
+    } finally { clock = NOW; q.w.close(); }
+  }
 
   /* Loans, Also a customer and the end group */
   {
@@ -372,19 +417,31 @@ export async function run({ ok, pageWork }) {
       "P37 Loans lists the loans with this code, a row that opens its repayment while any is left and a plain row once repaid, and Lend or borrow: " + J(rowsL));
     await press(p, byAct(lo, "vend.repay", "loan-v1"));
     const pick = d.querySelector('[data-act="record.repay.loan"]');
-    ok(!d.getElementById("oRecord").hidden && !!pick && pick.value === "loan-1" === false && !d.querySelector('#makerInputs [data-form="repayment"]').hidden, "P38 a loan row opens Record's repayment form, as the account card's does");
+    ok(!d.getElementById("oRecord").hidden && !!pick && pick.value === "loan-v1" && !d.querySelector('#makerInputs [data-form="repayment"]').hidden, "P38 a loan row opens Record's repayment form with that loan chosen, as the account card's does: " + (pick ? J(pick.value) : "no select"));
     await toVendors(p); await openVendor(p, "SP2-LUM");
     await press(p, byAct(pageOf(p), "vend.loan", "SP2-LUM"));
     const party = d.querySelector('[data-act="record.loan.party"]');
-    ok(!d.querySelector('#makerInputs [data-form="loan"]').hidden && !!party, "P39 Lend or borrow opens Record's loan form by address until Part 8");
+    ok(!d.querySelector('#makerInputs [data-form="loan"]').hidden && !!party && party.value === "SP2-LUM", "P39 Lend or borrow opens Record's loan form with the vendor chosen, by address until Part 8: " + (party ? J(party.value) : "no select"));
     await toVendors(p); await openVendor(p, "SA1-KOV");
     ok(t(pageOf(p).querySelector(".aloans")) === "With SA1-KOVNoneLend or borrow", "P40 a vendor with no loan says None: " + t(pageOf(p).querySelector(".aloans")));
     await openVendor(p, "SP2-LUM");
     ok(!pageOf(p).querySelector(".aalso"), "P41 a vendor that is no customer draws no Also a customer row");
     await openVendor(p, "CX1-ZED");
     const also = pageOf(p).querySelector(".aalso"), ak = [...pageOf(p).children].map((c) => ["ahead", "astand", "aorders", "aprices", "adeliveries", "anotes", "abooks", "aalso", "aend", "afoot"].find((k) => c.classList.contains(k)));
-    ok(!!also && t(also.querySelector("h3")) === "Both sides" && /^Also a customerOwed/.test(t(byAct(also, "vend.also", "CX1-ZED"))) && ak.indexOf("aalso") === ak.indexOf("abooks") + 1,
-      "P42 a vendor that is also a customer draws Also a customer after Loans, the account's state its value: " + t(also));
+    /* the page is handed the roster alone ({code, username}), as the live one is, so the value can only be read off the sheet's row: an account that owes RM 100 says They owe RM 100, as the canvas and the customer's own card say it */
+    const rosterShaped = await V("OWNER.accounts.length>0&&OWNER.accounts.every(function(x){ return Object.keys(x).sort().join('+')==='code+username'; })");
+    ok(!!also && t(also.querySelector("h3")) === "Both sides" && t(byAct(also, "vend.also", "CX1-ZED")) === "Also a customerThey owe RM 100" && ak.indexOf("aalso") === ak.indexOf("abooks") + 1 && rosterShaped === true,
+      "P42 a vendor that is also a customer draws Also a customer after Loans, with what the account owes as the customer's card says it, read off the sheet's row though the page holds only the roster (" + rosterShaped + "): " + t(also));
+    {
+      /* an account that owes nothing says its state, read off the sheet's row too: Opened once it has been, and what the customer's card says of a credit he holds */
+      const standing = async (patch) => {
+        const q = await open(pageWork, { sheetAnswer: (j) => ({ ...j, accounts: j.accounts.map((a) => (a.code === "CX1-ZED" ? { ...a, ...patch } : a)) }) });
+        try { await toVendors(q); await openVendor(q, "CX1-ZED"); return t(byAct(pageOf(q), "vend.also", "CX1-ZED")); } finally { q.w.close(); }
+      };
+      const said = [await standing({ flag: "clear", t: { owed: 0, toGet: 0, refund: 0, pend: 0 } }), await standing({ flag: "refund", t: { owed: 0, toGet: 0, refund: 20, pend: 0 } })];
+      ok(J(said) === J(["Also a customerOpened", "Also a customerTheir credit RM 20"]),
+        "P42c Also a customer says the account's state when nothing is owed (Opened) and the customer's own words for what stands (Their credit RM 20), each read off the sheet's row of a page holding only the roster: " + J(said));
+    }
     await V("openCard(null)");   /* the account card an earlier check opened is let go, so the tap is the one that opens it */
     await press(p, byAct(also, "vend.also", "CX1-ZED"));
     ok(!d.getElementById("oCustomers").hidden && !!d.querySelector('#aopen [data-acct="abcd-efgh"]'), "P43 Also a customer opens the account card of that code, one code, two pages");
@@ -394,10 +451,11 @@ export async function run({ ok, pageWork }) {
       && foot.classList.contains("amb-foot") && pageOf(p).lastElementChild === foot && foot.querySelector("button").classList.contains("amb-pill--block"),
     "P44 the end group holds Change a name or place and Place on the map, and the foot's one pill is Log a purchase");
     await press(p, byAct(end, "vend.rename")); const amendWho = d.querySelector('[data-act="record.amend-id.party"]');
-    ok(!d.querySelector('#makerInputs [data-form="change-a-name-or-place"]').hidden && !!amendWho, "P45 Change a name or place opens Record's form by address");
+    ok(!d.querySelector('#makerInputs [data-form="change-a-name-or-place"]').hidden && !!amendWho && amendWho.value === "SP2-LUM", "P45 Change a name or place opens Record's form with the vendor chosen, by address: " + (amendWho ? J(amendWho.value) : "no select"));
     await toVendors(p); await openVendor(p, "SP2-LUM");
     await press(p, byAct(pageOf(p).querySelector(".aend"), "vend.place"));
-    ok(!d.querySelector('#makerInputs [data-form="place-on-the-map"]').hidden, "P46 Place on the map opens Record's form by address");
+    const placeWho = d.querySelector('[data-act="record.place.party"]');
+    ok(!d.querySelector('#makerInputs [data-form="place-on-the-map"]').hidden && !!placeWho && placeWho.value === "SP2-LUM", "P46 Place on the map opens Record's form with the vendor chosen, by address: " + (placeWho ? J(placeWho.value) : "no select"));
     await toVendors(p); await openVendor(p, "SP2-LUM");
     await press(p, byAct(pageOf(p).querySelector(".afoot"), "vend.log", "SP2-LUM"));
     ok(!d.querySelector('#makerInputs [data-form="sale-or-purchase"]').hidden && d.querySelector('[data-act="record.trade.party"]').value === "SP2-LUM", "P47 the foot's pill and a row's pill open the same Log a purchase");
@@ -415,15 +473,18 @@ export async function run({ ok, pageWork }) {
   await toVendors(p, "compare");
   {
     const box = d.getElementById("vCompare"), head = () => [...box.querySelectorAll("thead th")].map((x) => t(x)), body = () => [...box.querySelectorAll("tbody tr")].map((r) => [t(r.querySelector("th")), ...[...r.querySelectorAll("td")].map((x) => t(x))]);
-    ok(!box.hidden && t(box.querySelector(".amb-lead")) === "Salt from three vendors; SA1-KOV’s newest lot is the lowest a unit." && J([...box.querySelectorAll(".amb-segment__opt")].map((b) => t(b) + ":" + b.getAttribute("aria-pressed"))) === J(["Salt:true", "Oil:false"])
+    ok(!box.hidden && t(box.querySelector(".amb-lead")) === "Salt from two vendors; SA1-KOV’s newest lot is the lowest a unit." && J([...box.querySelectorAll(".amb-segment__opt")].map((b) => t(b) + ":" + b.getAttribute("aria-pressed"))) === J(["Salt:true", "Oil:false"])
       && !!box.querySelector(".amb-segment--wrap") && !!box.querySelector(".amb-segment__opt .amb-chip.amb-kind-1"),
     "C1 Compare chooses a book by its tab, a chip each, and leads with a sentence naming the lowest newest lot: " + t(box.querySelector(".amb-lead")));
-    ok(J(head()) === J(["Measure", "SA1-KOV", "SF4-DAL", "SD5-NOR"]) && t(box.querySelector("caption")) === "Salt by vendor, a unit in RM"
-      && J(body()) === J([["Newest lot", "53.00", "64.00", "None"], ["Median", "52.00", "62.00", "None"], ["Lots", "32", "2", "1"], ["Units", "1,280", "37", "0"], ["Lead time", "0 d", "1 d", "None"], ["On time", "97%", "100%", "None"], ["Last bought", "18 Nov", "08 Jul", "10 Nov"]]),
+    ok(J(head()) === J(["Measure", "SA1-KOV", "SF4-DAL"]) && t(box.querySelector("caption")) === "Salt by vendor, a unit in RM"
+      && J(body()) === J([["Newest lot", "53.00", "64.00"], ["Median", "52.00", "62.00"], ["Lots", "32", "2"], ["Units", "1,280", "37"], ["Lead time", "0 d", "1 d"], ["On time", "97%", "100%"], ["Last bought", "18 Nov", "08 Jul"]]),
     "C2 the table is transposed: a vendor a column, the measures down the side, so a book's vendors read across: " + J(body()));
     await press(p, byAct(box, "vend.compare-book", "oil"));
-    ok(J(head()) === J(["Measure", "SP2-LUM"]) && t(box.querySelector(".amb-lead")) === "Oil from one vendor." && t(box.querySelector("caption")) === "Oil by vendor, a unit in RM" && body()[0][1] === "7.60" && byAct(box, "vend.compare-book", "oil").getAttribute("aria-pressed") === "true",
+    ok(J(head()) === J(["Measure", "SP2-LUM", "SM3-RIV"]) && t(box.querySelector(".amb-lead")) === "Oil from two vendors; SP2-LUM’s newest lot is the lowest a unit." && t(box.querySelector("caption")) === "Oil by vendor, a unit in RM" && body()[0][1] === "7.60" && byAct(box, "vend.compare-book", "oil").getAttribute("aria-pressed") === "true",
       "C3 another book's tab draws that book's vendors alone: " + J(head()));
+    /* a vendor that landed lots with no ordered day logged has no lead time and no timed lots: None for each, never null d or NaN% */
+    ok(J(body().filter((r) => /^(Lead time|On time)$/.test(r[0]))) === J([["Lead time", "0 d", "None"], ["On time", "88%", "None"]]),
+      "C5 a vendor whose landed lots carry no ordered day says None for Lead time and On time: " + J(body().filter((r) => /^(Lead time|On time)$/.test(r[0]))));
     ok(!!box.querySelector("thead .acode[data-who]") && !!box.querySelector(".amb-basis") && box.querySelector("table").classList.contains("amb-table"), "C4 the vendors' codes carry their mark for Show names and the table says what it reads");
     await press(p, byAct(box, "vend.compare-book", "salt"));
   }
@@ -514,18 +575,29 @@ export async function run({ ok, pageWork }) {
       await openVendor(q, "SP2-LUM");
       const after = { list: shown(dd.getElementById("vlist")), side: shown(dd.getElementById("vside")), find: shown(dd.getElementById("vq")), back: shown(dd.querySelector("#vopen .aback")), page: shown(dd.querySelector("#vopen .ovendor .ahead")) };
       const wide = width >= 960;
-      const controls = [...dd.querySelectorAll("#oVendors " + TARGETS.split(", ").join(", #oVendors "))].filter(shown), tall = controls.filter((c) => { const cs = ww.getComputedStyle(c), h = px(cs.minHeight), hh = px(cs.height); return !(h >= 44 || hh >= 44); });
-      /* nothing is given a width wider than the screen or scrolls sideways: no vendor part has a fixed width past the width read, an overflow-x of auto or scroll, or a table wider than its box */
-      const wides = [...dd.querySelectorAll("#oVendors *")].filter((n) => { const cs = ww.getComputedStyle(n); return px(cs.width) > width || px(cs.minWidth) > width || /auto|scroll/.test(cs.overflowX) && !n.classList.contains("amb-segment"); }).map((n) => n.tagName + "." + n.className);
-      seen[width] = { wide, before, after, tall: tall.map((c) => c.getAttribute("data-act") || c.tagName), wides, controls: controls.length, panes: disp("#oVend .amb-split") };
+      /* a view's controls and widths (review round 1: every view, the three sheets and Compare as well as the list and a page): each control shown inside the scope is 44px by the system's own rule, and nothing in it is given a width
+         wider than the screen or scrolls sideways (no fixed width past the width read, an overflow-x of auto or scroll, or a table wider than its box) */
+      const measure = (scope) => {
+        const controls = [...dd.querySelectorAll(TARGETS.split(", ").map((x) => scope + " " + x).join(", "))].filter(shown);
+        const tall = controls.filter((c) => { const cs = ww.getComputedStyle(c), h = px(cs.minHeight), hh = px(cs.height); return !(h >= 44 || hh >= 44); }).map((c) => c.getAttribute("data-act") || c.tagName);
+        const wides = [...dd.querySelectorAll(scope + " *")].filter((n) => { const cs = ww.getComputedStyle(n); return px(cs.width) > width || px(cs.minWidth) > width || /auto|scroll/.test(cs.overflowX) && !n.classList.contains("amb-segment"); }).map((n) => n.tagName + "." + n.className);
+        return { controls: controls.length, tall, wides };
+      };
+      const views = { page: measure("#oVendors") };
+      for (const [name, act] of [["note", "vend.note"], ["history", "vend.history"], ["spend", "vend.spend"]]) {
+        await press(q, byAct(pageOf(q), act, "SP2-LUM")); views[name] = measure("#vSheet"); await press(q, byAct(dd.getElementById("vSheet"), "vend.sheet-close"));
+      }
+      await toVendors(q, "compare"); views.compare = measure("#oVendors");
+      seen[width] = { wide, before, after, views, tall: Object.values(views).flatMap((v) => v.tall), wides: Object.values(views).flatMap((v) => v.wides), controls: views.page.controls, panes: disp("#oVend .amb-split") };
     } finally { q.w.close(); }
   }
   ok([390, 1180, 1440, 1920].every((x) => { const s = seen[x]; return s.wide ? s.before.list && s.before.side && s.after.list && s.after.side && s.after.page && !s.after.back : s.before.list && !s.before.side && !s.after.list && s.after.side && s.after.back && s.after.page; }),
     "D4 the vendor's page stands beside the list from 960px (1180, 1440 and 1920) with no way back, and in the list's place below it (390) with one: " + J(Object.fromEntries(Object.entries(seen).map(([k, s]) => [k, [s.before, s.after]]))));
-  ok([390, 1180, 1440, 1920].every((x) => seen[x].controls > 10 && seen[x].tall.length === 0),
-    "D5 every control of the Vendors place is 44px high by the system's own rule at 390, 1180, 1440 and 1920: " + J(Object.fromEntries(Object.entries(seen).map(([k, s]) => [k, s.controls + " controls, short: " + J(s.tall)]))));
+  ok([390, 1180, 1440, 1920].every((x) => { const v = seen[x].views; return v.page.controls > 10 && v.note.controls >= 5 && v.history.controls >= 3 && v.spend.controls >= 1 && v.compare.controls >= 3 && seen[x].tall.length === 0; }),
+    "D5 every control of the Vendors place, its list and a vendor's page, its three sheets (Close, the book tabs, The figures, Note, Follow up on, Send, Open the vault) and Compare, is 44px high by the system's own rule at 390, 1180, 1440 and 1920: "
+    + J(Object.fromEntries(Object.entries(seen).map(([k, s]) => [k, Object.entries(s.views).map(([n, v]) => n + " " + v.controls).join(", ") + "; short: " + J(s.tall)]))));
   ok([390, 1180, 1440, 1920].every((x) => seen[x].wides.length === 0),
-    "D6 nothing in the Vendors place is given a width past the screen or scrolls sideways at 390, 1180, 1440 and 1920: " + J(Object.fromEntries(Object.entries(seen).map(([k, s]) => [k, s.wides]))));
+    "D6 nothing in the Vendors place, its sheets and Compare included, is given a width past the screen or scrolls sideways at 390, 1180, 1440 and 1920: " + J(Object.fromEntries(Object.entries(seen).map(([k, s]) => [k, s.wides]))));
   p.w.close();
 }
 const document_focus = (d) => d.activeElement;

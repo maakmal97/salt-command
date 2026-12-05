@@ -754,5 +754,125 @@
     "file": "stmt/statement-css.js",
     "find": ".acust__tiles, .avend__tiles { margin: 0; }",
     "replace": ".acust__tiles, .avend__tiles { margin: 0; width: 3000px; }"
+  },
+  {
+    "name": "P10b the book rides on the wrapper the page drops",
+    "file": "stmt/owner.js",
+    "find": "t.firstChild.setAttribute('data-book',p.book);",
+    "replace": "t.setAttribute('data-book',p.book);"
+  },
+  {
+    "name": "P42 Also a customer reads the roster entry, which has no standing",
+    "file": "stmt/owner.js",
+    "find": "full=acct&&sheet&&sheet[acct.username], st=full?",
+    "replace": "full=acct, st=full?"
+  },
+  {
+    "name": "P42 Also a customer says Owed, not what they owe",
+    "file": "stmt/owner.js",
+    "find": "f&&f.fig!=='Nil'?f.word+' '+f.fig:st?st.word:'Reading'",
+    "replace": "st?st.word+(+st.rm>0.004?' '+rmShort(st.rm):''):'Reading'"
+  },
+  {
+    "name": "P42 the section hands the page whole sheet rows, not the roster",
+    "file": "test/vendors-place.mjs",
+    "find": "landing: rosterOnly(o.landing || landingPage)",
+    "replace": "landing: o.landing || landingPage"
+  },
+  {
+    "name": "P42c an account with nothing owed says Reading",
+    "file": "stmt/owner.js",
+    "find": "st?st.word:'Reading'",
+    "replace": "'Reading'"
+  },
+  {
+    "name": "P42c a credit is not said in the customer's words",
+    "file": "stmt/owner.js",
+    "find": "f&&f.fig!=='Nil'?",
+    "replace": "f&&f.word==='They owe'?"
+  },
+  {
+    "name": "P38 the loan is not chosen in the repayment form",
+    "file": "stmt/owner.js",
+    "find": "if(pick){ pick.value=repayWant; pick.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "replace": "if(pick){ pick.dispatchEvent(new Event('change',{bubbles:true})); }"
+  },
+  {
+    "name": "P39 Lend or borrow opens the loan form with nobody chosen",
+    "file": "stmt/owner.js",
+    "find": "formFor('loan','entry',[{set:['record.loan.party',a.code]}])",
+    "replace": "formFor('loan','entry',[])"
+  },
+  {
+    "name": "P45 Change a name or place opens with nobody chosen",
+    "file": "stmt/owner.js",
+    "find": "formFor('change-a-name-or-place','customers',[{set:['record.amend-id.party',a.code]}])",
+    "replace": "formFor('change-a-name-or-place','customers',[])"
+  },
+  {
+    "name": "P46 Place on the map opens with nobody chosen",
+    "file": "stmt/owner.js",
+    "find": "formFor('place-on-the-map','customers',[{set:['record.place.party',a.code]}])",
+    "replace": "formFor('place-on-the-map','customers',[])"
+  },
+  {
+    "name": "P50 a Send mints a new moment on every tap",
+    "file": "stmt/owner.js",
+    "find": "var check=JSON.stringify(body2); if(check!==sig){ sig=check; at=new Date().toISOString(); }",
+    "replace": "var check=JSON.stringify(body2); at=new Date().toISOString();"
+  },
+  {
+    "name": "P51 words changed after a lost answer keep the old moment",
+    "file": "stmt/owner.js",
+    "find": "var check=JSON.stringify(body2); if(check!==sig){",
+    "replace": "var check=JSON.stringify(body2); if(!sig){"
+  },
+  {
+    "name": "P51 the moment is kept across sheets, so a later note with the same words is the first one again",
+    "file": "stmt/owner.js",
+    "find": "    var at=null, sig='';\n    send.addEventListener('click', async function(){\n      if(send.disabled) return;\n      send.disabled=true; say.textContent='Sending.';\n      var body2={kind:'partyNote', party:a.code, note:ta.value.trim()}; if(next.value) body2.next=next.value;\n      var check=JSON.stringify(body2); if(check!==sig){ sig=check; at=new Date().toISOString(); }\n      body2.at=at;\n",
+    "replace": "    send.addEventListener('click', async function(){\n      if(send.disabled) return;\n      send.disabled=true; say.textContent='Sending.';\n      var body2={kind:'partyNote', party:a.code, note:ta.value.trim()}; if(next.value) body2.next=next.value;\n      var check=JSON.stringify(body2); if(check!==window.__nsig){ window.__nsig=check; window.__nat=new Date().toISOString(); }\n      body2.at=window.__nat;\n"
+  },
+  {
+    "name": "C5 an unknown lead time says null d",
+    "file": "stmt/owner.js",
+    "find": "['Lead time',function(r){ return r.lead==null?'None':r.lead+' d'; }],",
+    "replace": "['Lead time',function(r){ return r.lead+' d'; }],"
+  },
+  {
+    "name": "C5 no timed lot says NaN%",
+    "file": "stmt/owner.js",
+    "find": "['On time',function(r){ return r.timed>0?Math.round(r.onTime/r.timed*100)+'%':'None'; }],",
+    "replace": "['On time',function(r){ return Math.round(r.onTime/r.timed*100)+'%'; }],"
+  },
+  {
+    "name": "D5 a sheet's Close is 20px high",
+    "file": "stmt/statement-css.js",
+    "find": ".aback { justify-self: start; }",
+    "replace": ".aback { justify-self: start; } .vsheet .amb-circle { min-height: 20px; height: 20px; }"
+  },
+  {
+    "name": "D5 Send in the note's sheet is 20px high",
+    "file": "stmt/statement-css.js",
+    "find": ".aback { justify-self: start; }",
+    "replace": ".aback { justify-self: start; } .vsheet .amb-pill--block { min-height: 20px; height: 20px; }"
+  },
+  {
+    "name": "D5 Compare's book tab is 20px high",
+    "file": "stmt/statement-css.js",
+    "find": ".aback { justify-self: start; }",
+    "replace": ".aback { justify-self: start; } .amb-segment--wrap .amb-segment__opt { min-height: 20px; height: 20px; }"
+  },
+  {
+    "name": "D6 a sheet's body is given 3000px",
+    "file": "stmt/statement-css.js",
+    "find": ".aback { justify-self: start; }",
+    "replace": ".aback { justify-self: start; } .vsheet .amb-sheet__body { width: 3000px; }"
+  },
+  {
+    "name": "D6 Compare's tabs are given 3000px",
+    "file": "stmt/statement-css.js",
+    "find": ".aback { justify-self: start; }",
+    "replace": ".aback { justify-self: start; } .amb-segment--wrap { width: 3000px; }"
   }
 ]

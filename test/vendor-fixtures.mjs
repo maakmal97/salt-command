@@ -24,10 +24,14 @@ export const VENDOR_LIST = {
   compare: {
     salt: [
       { code: "SA1-KOV", rateNow: 53, rateMedian: 52, lots: 32, units: 1280, lead: 0, leadOf: 30, onTime: 29, timed: 30, last: "2026-11-18" },
-      { code: "SF4-DAL", rateNow: 64, rateMedian: 62, lots: 2, units: 37, lead: 1, leadOf: 2, onTime: 2, timed: 2, last: "2026-07-08" },
-      { code: "SD5-NOR", rateNow: null, rateMedian: null, lots: 1, units: 0, lead: null, leadOf: 0, onTime: 0, timed: 0, last: "2026-11-10" }
+      { code: "SF4-DAL", rateNow: 64, rateMedian: 62, lots: 2, units: 37, lead: 1, leadOf: 2, onTime: 2, timed: 2, last: "2026-07-08" }
     ],
-    oil: [{ code: "SP2-LUM", rateNow: 7.6, rateMedian: 7.5, lots: 17, units: 340, lead: 0, leadOf: 15, onTime: 15, timed: 17, last: "2026-11-22" }]
+    /* Compare lists only vendors who have landed a lot (Part 2: vendorList keeps a vendor with a landed lot), so SD5-NOR, whose one lot is still on order, is on the list and not here (review round 1); SM3-RIV landed lots
+       whose ordered day was never logged, so its lead time and on time are unknown, which a landed vendor can be and a rate of none cannot */
+    oil: [
+      { code: "SP2-LUM", rateNow: 7.6, rateMedian: 7.5, lots: 17, units: 340, lead: 0, leadOf: 15, onTime: 15, timed: 17, last: "2026-11-22" },
+      { code: "SM3-RIV", rateNow: 8.1, rateMedian: 8, lots: 5, units: 150, lead: null, leadOf: 0, onTime: 0, timed: 0, last: "2026-11-30" }
+    ]
   },
   totals: { toPay: 152, onOrder: 1530 }
 };

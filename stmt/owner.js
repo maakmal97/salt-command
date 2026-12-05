@@ -1461,7 +1461,7 @@ export const OWNER_JS = `
     else note=vLots(p.lots)+', '+units(p.units);
     var t=rateTile('vendor',{rates:rates, label:vCap(p.book)+', newest lot a unit', figure:p.rateNow==null?'None':rmShort(p.rateNow), note:note, tone:tone,
       aria:'A lot\\u2019s own price a unit, '+rates.map(function(x){ return rmShort(x); }).join(', ')});
-    t.setAttribute('data-book',p.book);
+    t.firstChild.setAttribute('data-book',p.book);   /* on the tile itself: vendorPrices draws the tile and drops the wrapper rateTile returns */
     return t;
   }
   function vendorPrices(c, a, ctx){
@@ -1538,10 +1538,13 @@ export const OWNER_JS = `
     var lend=aBtn('Lend or borrow','amb-action','vend.loan',a.code); lend.addEventListener('click', function(){ formFor('loan','entry',[{set:['record.loan.party',a.code]}]); }); g.add(lend);
     sec.appendChild(g); c.appendChild(sec);
   }
+  /* Also a customer: OWNER.accounts is the roster alone, {code, username}, with no sent, seen, flag or sum on it, so the account's standing is read from the sheet's row of that username, as SIDES.customer.look reads it
+     (05 Dec 2026, Vendors part 5b, review round 1: read off the roster entry it always said Not sent); until the sheet is read there is no standing to tell, and the row says it is reading.
+     What stands between them is said as the customer's own card says it, They owe RM 100 (the canvas), by partyFig; an account with nothing owed or held says its state, Opened, Not sent, Locked. */
   function vendorAlso(a){
     if(!a.alsoCustomer) return null;
-    var acct=(OWNER&&OWNER.accounts||[]).filter(function(x){ return x.username&&x.code===a.code; })[0], st=acct?acctState(acct):null;
-    return {word:'Also a customer', value:st?st.word+(+st.rm>0.004?' '+rmShort(st.rm):''):'No account yet', act:'vend.also', key:a.code,
+    var acct=(OWNER&&OWNER.accounts||[]).filter(function(x){ return x.username&&x.code===a.code; })[0], full=acct&&sheet&&sheet[acct.username], st=full?acctState(full):null, f=full?partyFig('customer',full,st):null;
+    return {word:'Also a customer', value:!acct?'No account yet':f&&f.fig!=='Nil'?f.word+' '+f.fig:st?st.word:'Reading', act:'vend.also', key:a.code,
       open:function(){ if(acct){ showPlace('customers','accounts',{fresh:true,push:true}); openCard(acct.username); } }};
   }
   function vendorEnd(a, endList, ctx){
@@ -1687,10 +1690,15 @@ export const OWNER_JS = `
       send.disabled=!words||v!=='ok';
     }
     sh.paint=paint; ta.addEventListener('input', paint); paint();
+    /* the request's moment is pinned while its words are unchanged (the Desk files one row for one moment, so a Send whose answer was lost and is tapped again is the same request); a sheet is one note, so a note sent
+       and a next one opened have each their own (05 Dec 2026, Vendors part 5b, review round 1; the sender's rule above) */
+    var at=null, sig='';
     send.addEventListener('click', async function(){
       if(send.disabled) return;
       send.disabled=true; say.textContent='Sending.';
       var body2={kind:'partyNote', party:a.code, note:ta.value.trim()}; if(next.value) body2.next=next.value;
+      var check=JSON.stringify(body2); if(check!==sig){ sig=check; at=new Date().toISOString(); }
+      body2.at=at;
       var said=await sendEdit(body2);
       if(said){ say.textContent=said; paint(); return; }
       vSaid='Sent. It waits under Approve.'; if(ctx&&ctx.said&&ctx.said.isConnected) ctx.said.textContent=vSaid;
