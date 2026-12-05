@@ -1590,7 +1590,8 @@ export const OWNER_JS = `
     var tDate=makerDayStep(makerField(body,['Ordered on','record.trade.date'],'date',tripToday()));
     var tDue=makerField(body,['Expected','record.trade.expected'],'date',''), dueNote=el('span','amb-field__hint'); tDue.parentNode.appendChild(dueNote);
     /* Expected is asked while the lot is still to arrive and never once it has landed, so a landed lot is not given a day ahead of it; a figure typed and then hidden is not sent */
-    function wholly(moved, qty){ return Number(moved.value||0)>=Number(qty.value||0)-0.00005; }
+    /* the drafter's own tolerance (src/drafter.js deliveredInFull, 0.005 of a unit): a lot within it of full is wholly received there, and the Desk refuses an expected day for it */
+    function wholly(moved, qty){ return Number(moved.value||0)>=Number(qty.value||0)-0.005; }
     function dueDraw(){ tDue.parentNode.hidden=wholly(tMoved,tQty); dueNote.textContent='Optional; sets '+tBook.value+'\\u2019s restock date on the Counter.'; }
     var rd=sGroup('The reading','lp-reading'), rdFoot=sFoot(''), rev=0; rd.appendChild(rdFoot); rd.hidden=true; body.appendChild(rd);
     async function readIt(){
@@ -3481,14 +3482,17 @@ export const OWNER_JS = `
     var changed=function(){if(!pending||!makerSaved(pending.path))pending=null;};
     parent.addEventListener('input',changed); parent.addEventListener('change',changed);
     var send=function(path,body,intent){
+      var fresh=!pending;   /* 06 Dec 2026 (Vendors part 6, review): a refusal below, before anything is sent, must not leave this tap's body in pending, which would be sent as it stood once the older entry is discarded */
       if(!pending) pending={path:path,body:JSON.parse(JSON.stringify(body))};
       if(pending.path!==path) return Promise.reject(new Error('An entry is half sent. Send it again or discard it first.'));
       if(path.indexOf('/all/maker/inputs/')===0){
         var saved=makerSaved(path);
         if(saved&&JSON.stringify(saved.body)!==JSON.stringify(pending.body)){
           var metadata=function(value){var copy=Object.assign({},value);['at','vault','addrVault','pair'].forEach(function(key){delete copy[key];});return JSON.stringify(copy);};
-          if(!intent||!saved.body.pair||metadata(saved.body)!==metadata(pending.body))
+          if(!intent||!saved.body.pair||metadata(saved.body)!==metadata(pending.body)){
+            if(fresh) pending=null;
             return Promise.reject(new Error('An entry is half sent. Send it again or discard it first.'));
+          }
         }
         if(intent){pending.base=intent.base;pending.desired=intent.desired;}
         makerSave(pending);
@@ -3624,8 +3628,12 @@ export const OWNER_JS = `
           if(hero&&bar.previousElementSibling!==hero) hero.parentNode.insertBefore(bar, hero.nextSibling);
           if(!n) return;
           var one=n===1, c=bannerCard({sev:'soon', kind:'rows', word:'Unsent', key:'unsent', at:list[0].at, act:'unsent.open', who:n+' unsent '+(one?'entry':'entries'), what:'on this phone',
-            why:one?unsentSaid(list[0])+' Open it to send it again, update it or discard it.':'They were sent from this phone and not confirmed. Open them to send them again, update them or discard them.',
-            open:function(){ unsentOpen(list[0]); }, keepOpen:true});
+            why:one?unsentSaid(list[0])+(list[0].path===PURCHASE_PATH?' Open it to send it again or discard it.':' Open it to send it again, update it or discard it.'):'They were sent from this phone and not confirmed. Open them to send them again, update them or discard them.',
+            open:function(){
+              /* 06 Dec 2026 (Vendors part 6, review): a kept purchase lives in its sheet and every other kind on Record, so with both kept the oldest's home would hide the other: Needs you holds a card for each */
+              var homes={}; list.forEach(function(k){ homes[k.path===PURCHASE_PATH?'sheet':'record']=true; });
+              if(Object.keys(homes).length>1) showPlace('needs','',{fresh:true,push:true}); else unsentOpen(list[0]);
+            }, keepOpen:true});
           c.removeAttribute('data-need'); c.removeAttribute('data-kind');
           bar.appendChild(c);
         }catch(e){}
@@ -3642,6 +3650,8 @@ export const OWNER_JS = `
           if(!headed[part]){ headed[part]=true; var head=el('h2','amb-section ghead unsent-head','Unsent'); head.setAttribute('data-in','record.'+part); head.setAttribute('data-formmenu',''); parent.appendChild(head); }
           var section=makerForm(part);section.classList.add('unsent');section.setAttribute('data-key',path.split('/').pop());section.setAttribute('data-formmenu','');section.appendChild(el('h3','sr','Unsent entry'));
           try{ body=(JSON.parse(localStorage.getItem(key))||{}).body||{}; }catch(e){}
+          /* 06 Dec 2026 (Vendors part 6, review): Update and send reads the entry's sealed name or place afresh, so an entry with none (a purchase, which never holds one) has nothing to update and the sheet does not offer it; Record's cards keep it as they were */
+          var noUpdate=!!want&&!(body.pair||body.vault||body.addrVault);
           /* 16 Nov 2026, the move to Ambient (end pass): an unsent entry is Ambient's task, as Needs you's card is: its kind and age and the state's chip, the title its one button
              (the whole card is its tap, site.css), the book's chip before the code, the sum as the one figure, Resend its one pill; the second choices wait in the card opened */
           var word=unsentWord(u), card=el('article','amb-task amb-task--warn ntask unsent-card'), head2=el('div','amb-task__head'), kind=el('span','amb-task__kind nkind',word.charAt(0).toUpperCase()+word.slice(1));
@@ -3662,7 +3672,7 @@ export const OWNER_JS = `
           tap.addEventListener('click',function(){ shut(open.hidden); });
           var status=makerStatus(open), ways=el('div','amb-settings unsent-ways'), waysList=el('ul','amb-settings__list'); ways.appendChild(waysList);
           parent.appendChild(section);
-          try{saved=makerSaved(path);status.textContent=unsentSaid(u)+' Send it again, or update it first.';}
+          try{saved=makerSaved(path);status.textContent=unsentSaid(u)+(noUpdate?' Send it again, or discard it.':' Send it again, or update it first.');}
           catch(error){refusal(status,error);}
           /* an unsent name or place opens on the one unlock before it is sent again or updated; any other entry needs none */
           if(saved&&saved.body&&(saved.body.pair||saved.body.vault||saved.body.addrVault))makerVaultGate(open);
@@ -3694,6 +3704,7 @@ export const OWNER_JS = `
               refusal(status,error);shut(true);}
           };
           ['Resend','Update and send','Discard'].forEach(function(label,index){
+            if(index===1&&noUpdate) return;
             var act=['record.retained.retry','record.retained.review','record.retained.cancel'][index], button=index?aAct(aBtn(label,'',act),index===2):aPill(label,act,undefined,true);
             if(!index) button.setAttribute('aria-label','Send again');
             button.onclick=async function(){

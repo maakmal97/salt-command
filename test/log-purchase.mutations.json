@@ -92,7 +92,7 @@
   {
     "name": "C1 a lot is never wholly received",
     "file": "stmt/owner.js",
-    "find": "return Number(moved.value||0)>=Number(qty.value||0)-0.00005;",
+    "find": "return Number(moved.value||0)>=Number(qty.value||0)-0.005;",
     "replace": "return false;"
   },
   {
@@ -276,7 +276,7 @@
     "replace": "record:'oRecord'"
   },
   {
-    "name": "E9 a kept purchase opens Record, not its sheet",
+    "name": "E3 a lone kept purchase's banner opens Record, not its sheet",
     "file": "stmt/owner.js",
     "find": "if(u.path===PURCHASE_PATH){ purchaseSheet(u.who, null); return; }",
     "replace": ""
@@ -342,10 +342,10 @@
     "replace": "refusal(rdFoot,error,'')"
   },
   {
-    "name": "H1 Add a book carries no act",
+    "name": "H1 Remove this book carries no act",
     "file": "stmt/owner.js",
-    "find": "add=sAction('Add a book','record.trade.add-book')",
-    "replace": "add=sAction('Add a book','')"
+    "find": "sAction('Remove this book','record.trade.remove-book',null,true)",
+    "replace": "sAction('Remove this book','',null,true)"
   },
   {
     "name": "H2 Expected is under 44px",
@@ -358,5 +358,65 @@
     "file": "stmt/owner.js",
     "find": "tTotal.parentNode.appendChild(el('span','amb-field__hint',",
     "replace": "tTotal.style.width='5000px'; tTotal.parentNode.appendChild(el('span','amb-field__hint',"
+  },
+  {
+    "name": "H1 Remove this book carries an act the table of acts lacks",
+    "file": "stmt/owner.js",
+    "find": "sAction('Remove this book','record.trade.remove-book',null,true)",
+    "replace": "sAction('Remove this book','record.trade.drop-book',null,true)"
+  },
+  {
+    "name": "C2b a lot short of full by 0.00005 only is received (the old line, not the drafter's)",
+    "file": "stmt/owner.js",
+    "find": "return Number(moved.value||0)>=Number(qty.value||0)-0.005;",
+    "replace": "return Number(moved.value||0)>=Number(qty.value||0)-0.00005;"
+  },
+  {
+    "name": "C2b a lot 0.05 short of full is received",
+    "file": "stmt/owner.js",
+    "find": "return Number(moved.value||0)>=Number(qty.value||0)-0.005;",
+    "replace": "return Number(moved.value||0)>=Number(qty.value||0)-0.05;"
+  },
+  {
+    "name": "E3 Update and send is drawn on a kept purchase's card",
+    "file": "stmt/owner.js",
+    "find": "            if(index===1&&noUpdate) return;\n",
+    "replace": ""
+  },
+  {
+    "name": "E3b the card still says to update it first",
+    "file": "stmt/owner.js",
+    "find": "(noUpdate?' Send it again, or discard it.':' Send it again, or update it first.')",
+    "replace": "' Send it again, or update it first.'"
+  },
+  {
+    "name": "E3b the banner still says to update a kept purchase",
+    "file": "stmt/owner.js",
+    "find": "(list[0].path===PURCHASE_PATH?' Open it to send it again or discard it.':' Open it to send it again, update it or discard it.')",
+    "replace": "' Open it to send it again, update it or discard it.'"
+  },
+  {
+    "name": "E7 Record's cards lose Update and send too",
+    "file": "stmt/owner.js",
+    "find": "var noUpdate=!!want&&!(body.pair||body.vault||body.addrVault);",
+    "replace": "var noUpdate=!(body.pair||body.vault||body.addrVault);"
+  },
+  {
+    "name": "E8b the banner opens the oldest's home, a loan's Record, with a purchase kept too",
+    "file": "stmt/owner.js",
+    "find": "if(Object.keys(homes).length>1) showPlace('needs','',{fresh:true,push:true}); else unsentOpen(list[0]);",
+    "replace": "unsentOpen(list[0]);"
+  },
+  {
+    "name": "E3 the banner opens Needs you even for a purchase kept alone",
+    "file": "stmt/owner.js",
+    "find": "if(Object.keys(homes).length>1) showPlace(",
+    "replace": "if(true) showPlace("
+  },
+  {
+    "name": "E6b a half-sent refusal leaves the tap's body in the button",
+    "file": "stmt/owner.js",
+    "find": "            if(fresh) pending=null;\n",
+    "replace": ""
   }
 ]

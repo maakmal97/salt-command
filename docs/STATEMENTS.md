@@ -2824,12 +2824,15 @@ His yes to Asks A to J (relayed by the moderator, 25 Oct 2026), canvas Salt Admi
 - **Log a purchase** (the Vendors plan, Part 6, 05 Dec 2026): the purchase half of Record's Sale or purchase form is a sheet, drawn by one function (`purchaseSheet`, `stmt/owner.js`),
   opened from a vendor's row pill, the vendor page's Orders group and its foot with the vendor filled in and fixed, and from Record's pill (act `record.trade.send`) for the vendor typed under Who,
   which sends nothing itself. Its fields are Record's in the canvas's order (Book, Units, Price, Freight, Paid now, Goods received now, Handover, Ordered on), each keeping the act it had, and Expected
-  (`record.trade.expected`), drawn only while goods received now is less than the units; an added book carries its own (`record.trade.extra-expected`). Send posts `/all/maker/inputs/purchase` with the
+  (`record.trade.expected`), drawn only while goods received now is less than the units (the drafter's own tolerance, 0.005 of a unit, decides when a lot is wholly received); an added book carries its own (`record.trade.extra-expected`). Send posts `/all/maker/inputs/purchase` with the
   body Record's form sent, key for key, plus `expectedOn` after `freight` (left out when empty or hidden), and keeps it on the phone under `saltMakerPending:/all/maker/inputs/purchase` until the Desk
-  confirms it, as before, so an entry the old form kept sends from the sheet; a kept purchase's card, Resend, Update and send and Discard, is drawn in the sheet (`makerRecovery` with a path filter) and
-  Record's Entry draws and counts none, while the banner and the Soon card on Needs you open the sheet. An expected day before the day ordered is refused on the sheet, since the drafter would skip the lot.
+  confirms it, as before, so an entry the old form kept sends from the sheet; a kept purchase's card, Resend and Discard, is drawn in the sheet (`makerRecovery` with a path filter; Update and send is not drawn there, since it reads a sealed name or place, which a purchase never holds) and
+  Record's Entry draws and counts none, while the banner and the Soon card on Needs you open the sheet (the banner opens Needs you when a purchase and another kind are both kept, where each has its own card).
+  A send the Desk refuses as half sent, because an older entry is kept, leaves no body of that tap behind in the button, so the next Send, once the older entry is discarded, sends what the sheet then holds. An expected day before the day ordered is refused on the sheet, since the drafter would skip the lot.
   Its reading is the trade reading's, the lot a unit against the book's cost now, a read that never holds Send. Nothing paid and nothing received books a purchase order, paid only books it on the way,
-  goods received books it landed (the drafter's rule, unchanged). Checks: `test/log-purchase.mjs`.
+  goods received books it landed (the drafter's rule, unchanged). **Owed to Part 8** (found in Part 6's review, 06 Dec 2026): a vendor whose Add ID still waits under Approve is not on the Vendors list, which reads the Book's roster,
+  so Record's Who is today the one way to log a purchase for it, and Part 8 retires Record. It needs a way in: list the pending vendors under Vendors marked as waiting under Approve, or offer Log a purchase from New vendor's sent state
+  (the catalogue's parties already hold a pending Add ID, so the sheet itself needs no change). Checks: `test/log-purchase.mjs`.
 - **Messages**: a thread is a settings row (5 Nov 2026), Waiting under To do and Answered under FYI, Reply only on one waiting, the list a 640px column until a thread opens beside it; the open thread is the system's Thread and Bubble.
 - **Links**: a link is Needs you's card under Waiting on you, Standing link, Made by associates and Older links, Opens in the figure's place; its address,
   QR and moves open under it.
