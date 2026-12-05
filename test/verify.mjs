@@ -50990,7 +50990,11 @@ await (async () => {
       "loan, repayment, gift and reward forms send their typed ledger fields to the corresponding Desk constructors");
     doc.querySelector('button[data-m="customers"]').click();
     for (let i = 0; i < 100 && !doc.querySelector('#rlist [data-u]'); i++) await new Promise((resolve) => setTimeout(resolve, 10));
-    doc.querySelector('#rlist [data-u] [data-act="acct.open"]').click();
+    /* 05 Dec 2026, Vendors part 5a review round 1: the row is checked before it is clicked, so a row that opens through another act is a failed check here and never a crash on a missing node */
+    const rowOpen = doc.querySelector('#rlist [data-u] [data-act="acct.open"]');
+    ok(!!rowOpen, "an account row opens its account through its own act, acct.open");
+    if (!rowOpen) throw new Error("no account row opens through acct.open");
+    rowOpen.click();
     /* 17 Nov 2026, the move to Ambient (the older reds): the cost reads "CostRM 56.00" in text; a row's open is its own button;  */
     const forThem = doc.querySelector('#aopen [data-act="acct.order-for"]');
     ok(!!forThem && /Order for them/.test(forThem.textContent), "an open account offers Order for them");
