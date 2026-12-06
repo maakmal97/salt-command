@@ -1,0 +1,46 @@
+SALT_PERF, build f8b8584bfef9848f, since 2026-12-06T03:35:18.266Z: 9 renders, 150 recomputes, 0 long tasks
+renders by reason: 6 switchTab@desk#perf:25120:337; 1 vaultLoad@desk#perf:24323:5; 1 expLoad@desk#perf:22081:65; 1 bookFetch@desk#perf:13462:9
+the last 43, at ms after the open, kind, ms:
+     902  recompute     334
+    1236  render        233  (22 recomputes, 51 ms)  switchTab@desk#perf:25120:337, a tap
+    1840  recompute       2
+    1880  recompute       1
+    1896  recompute       1
+    1937  recompute       1
+    1953  recompute     294
+   15261  recompute       2
+   15264  recompute       1
+   15267  recompute       0
+   15268  recompute       0
+   15269  recompute     239
+   15599  render         71  (12 recomputes, 30 ms)  vaultLoad@desk#perf:24323:5
+   15722  render        165  (22 recomputes, 36 ms)  expLoad@desk#perf:22081:65
+   16489  recompute       5
+   16536  recompute       2
+   16551  recompute       1
+   16585  recompute       1
+   16600  recompute     246
+   28454  render        185  (22 recomputes, 41 ms)  bookFetch@desk#perf:13462:9
+   45713  render         48  (3 recomputes, 43 ms)  switchTab@desk#perf:25120:337, a tap
+   45784  recompute      27
+   45812  recompute       0
+   46635  render         61  (13 recomputes, 29 ms)  switchTab@desk#perf:25120:337, a tap
+   46723  recompute      24
+   46765  recompute       1
+   47484  render         39  (8 recomputes, 33 ms)  switchTab@desk#perf:25120:337, a tap
+   47550  recompute      27
+   47584  recompute       2
+   47593  recompute       0
+   47596  recompute       0
+   47597  recompute       1
+   47599  recompute       1
+   47600  recompute     270
+   48699  render         41  (11 recomputes, 28 ms)  switchTab@desk#perf:25120:337, a tap
+   48832  recompute       1
+   48834  recompute       0
+   48835  recompute       1
+   48836  recompute       2
+   48839  recompute      23
+   49782  render         41  (3 recomputes, 25 ms)  switchTab@desk#perf:25120:337, a tap
+   49840  recompute      25
+   49881  recompute       1
