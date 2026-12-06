@@ -10,7 +10,7 @@
  *   A6  items 11, 15, 16 and 20: the hours chip a 44px hit area; from 960px what stands before the split takes the panes' edge and the second pane's group and foot its width;
  *       a part of his decision stands a section gap under the Steps
  * Drawn by the maker harness (test/maker-act.mjs). */
-import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, wakeForms } from "./maker-act.mjs";
 import { readFileSync } from "node:fs";
 import { landingPage, SITE_STYLE } from "../stmt/page.js";
 
@@ -35,8 +35,9 @@ export async function run({ ok, pageWork }) {
     ok(bar.hidden && !bar.classList.contains("amb-savebar"), "and when the choice is cleared the bar is hidden and no save bar again: " + bar.className);
 
     /* A2 */
-    ok(/<div id="oRecord" class="aplace amb-place" data-in="record" hidden>/.test(page) && /<div class="abody amb-place"><section id="makerInputs" class="amb-place"/.test(page),
-      "Record's place, its body and its forms are each an amb-place, the chain Ambient's panes need");
+    /* 06 Dec 2026, Vendors part 8: Record is retired, so no place of the chain holds forms: the forms stand in one sheet, a dialog on the body outside every place */
+    ok(!/id="oRecord"/.test(page) && !/id="makerInputs"/.test(page) && !!d.getElementById("mfSheet") && d.getElementById("mfSheet").tagName === "DIALOG" && d.getElementById("mfSheet").parentElement === d.body && !!d.querySelector("#mfSheet > .amb-sheet__body#makerInputs"),
+      "the page draws no Record place, and the forms' sheet is a dialog on the body holding the forms, so no chain of places carries them");
 
     /* A3 */
     const needsSplit = d.querySelector("#mHome .nsplit"), first = needsSplit && needsSplit.children[0];
@@ -68,12 +69,12 @@ export async function run({ ok, pageWork }) {
     ok(/<button type="button" class="amb-pill amb-pill--quiet" id="aApprove"/.test(page), "the hero's Approve is a quiet pill");
 
     /* A5 */
-    enter(d, "record", "entry"); await p.work.quiet();
-    const rec = d.querySelector("#makerFormGrid .recnone"), cardOf = (e) => e && e.querySelector(":scope > h3.amb-settings__head + ul.amb-settings__list > li > .amb-setting > .amb-setting__name");
-    ok(!!rec && rec.classList.contains("amb-settings") && t(cardOf(rec)) === "Choose a form to open it here." && /<div class="amb-settings rnone panenone"><h3 class="amb-settings__head">No card open<\/h3>/.test(page)
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
+    const cardOf = (e) => e && e.querySelector(":scope > h3.amb-settings__head + ul.amb-settings__list > li > .amb-setting > .amb-setting__name");
+    ok(/<div class="amb-settings rnone panenone"><h3 class="amb-settings__head">No card open<\/h3>/.test(page)
       && /<div class="amb-settings" id="anone"><h3 class="amb-settings__head">No account open<\/h3>/.test(page),
-    "Record's, Needs you's and Customers' empty panes are a head over a one-row card, as Shop's is");
-    ok(!d.querySelector("#nopen:not([hidden])") && d.getElementById("aopen").hidden && !d.querySelector("#makerFormGrid.open"), "and nothing opens by itself in any of them");
+    "Needs you's and Customers' empty panes are a head over a one-row card, as Shop's is (06 Dec 2026, Vendors part 8: Record's went with its panes)");
+    ok(!d.querySelector("#nopen:not([hidden])") && d.getElementById("aopen").hidden && !d.getElementById("makerFormGrid"), "and nothing opens by itself in either");
 
     /* A6 */
     /* 22 Nov 2026 (the place head): the shop's state is Ambient's amb-status__state, a quiet button a tap wide and tall; the layer writes no rule for it */

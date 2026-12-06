@@ -274,9 +274,11 @@ export async function run({ ok, pageWork }) {
       && sum.classList.contains("amb-pill") && sum.classList.contains("amb-pill--quiet") && !!raw && raw.textContent === e1.raw && n1.querySelector("details").open === false,
     "the sentence is drawn first, then a Details control, shut, that holds the server's own words: " + n1.textContent);
     let every = [];
+    /* 06 Dec 2026, Vendors part 8: no screen says supplier in any case, so Details holds the server's words with a vendor said for a supplier (the error keeps them as sent) */
+    const asDrawn = (s) => s.replace(/\bSupplier(s?)\b/g, "Vendor$1").replace(/\bsupplier(s?)\b/g, "vendor$1");
     for (const m of [...MAPPED, ...GENERAL]) {
       const e = await refuseWith({ ok: false, error: m }, 400), n = draw(e), r = n.querySelector("details > .rraw");
-      if (!e || e.message !== plain(m) || e.raw !== m || !r || r.textContent !== m || n.firstChild.textContent !== plain(m) || n.querySelectorAll("details").length !== 1) every.push(m);
+      if (!e || e.message !== plain(m) || e.raw !== m || !r || r.textContent !== asDrawn(m) || n.firstChild.textContent !== plain(m) || n.querySelectorAll("details").length !== 1) every.push(m);
     }
     ok(every.length === 0, "all " + (MAPPED.length + GENERAL.length) + " messages are drawn as their sentence with Details holding the original, once each: " + JSON.stringify(every.slice(0, 3)));
     const lead = p.d.createElement("p"); p.d.body.appendChild(lead);

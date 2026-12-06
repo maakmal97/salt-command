@@ -92,8 +92,8 @@
  {
   "name": "Group orders is no part of Settings",
   "file": "stmt/page.js",
-  "find": "[\"notice\", \"Notice\"], [\"group\", \"Group orders\"], [\"practice\", \"Practice\"],",
-  "replace": "[\"notice\", \"Notice\"], [\"practice\", \"Practice\"],"
+  "find": "[\"notice\", \"Notice\"], [\"group\", \"Group orders\"], [\"pricing\", \"Pricing\"], [\"practice\", \"Practice\"],",
+  "replace": "[\"notice\", \"Notice\"], [\"pricing\", \"Pricing\"], [\"practice\", \"Practice\"],"
  },
  {
   "name": "the group section shows under Orders' old address",

@@ -3,6 +3,7 @@ import { JSDOM } from "jsdom";
 import { webcrypto } from "node:crypto";
 import { landingPage } from "../stmt/page.js";
 
+import { wakeForms } from "./maker-act.mjs";
 const OWNER = { email: "maakmal97@icloud.com" };
 const KEY = "counter-queue-withdrawal-test-key-0123456789";
 
@@ -467,7 +468,7 @@ export async function run({ ok, worker, handleMaker }) {
     });
     try {
       const doc = dom.window.document;
-      /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
+      /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(doc);
       for (let i = 0; i < 100 && !doc.querySelector("#makerQueueReview .maker-queue-action"); i++)
         await new Promise((resolve) => setTimeout(resolve, 5));
       const action = doc.querySelector("#makerQueueReview .maker-queue-action");
@@ -526,7 +527,7 @@ export async function run({ ok, worker, handleMaker }) {
   });
   try {
     const doc = emptyDom.window.document;
-    ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
+    await wakeForms(doc);
     for (let i = 0; i < 100 && !doc.querySelector("#makerQueueReview .rnone"); i++)
       await new Promise((resolve) => setTimeout(resolve, 5));
     ok(doc.querySelector("#makerQueueReview .rnone")?.textContent === "Nothing is waiting for the Desk."

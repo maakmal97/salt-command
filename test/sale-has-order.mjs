@@ -190,7 +190,7 @@ export async function run({ ok, pageWork }) {
   }
   /* P2 */
   if (pageWork) {
-    const { richOwnerPage, enter } = await import("./maker-act.mjs");
+    const { richOwnerPage, enter, wakeForms } = await import("./maker-act.mjs");
     const KEEP = "saltMakerPending:/all/maker/inputs/sale";
     const kept = { path: "/all/maker/inputs/sale", body: { at: "2026-11-20T06:00:00.000Z", product: "salt", party: "CX2-ZED", date: "2026-11-20", qty: 5, total: 58, cash: 0, movedUnits: 0, handover: null, delivery: 0 } };
     for (const [words, gone] of [[SALE_ORDER_FOR_THEM, true], ["That input is already being recorded. Retry the original request.", false]]) {
@@ -198,7 +198,7 @@ export async function run({ ok, pageWork }) {
       try {
         await p.work.quiet();
         p.refuse["/all/maker/inputs/sale"] = words;
-        enter(p.d, "record"); await p.work.quiet();
+        /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(p.d, p.work);
         const go = p.d.querySelector('#makerInputs section.unsent[data-key="sale"] [data-act="record.retained.retry"]');
         if (go) { go.click(); await p.work.quiet(); }
         const left = p.w.localStorage.getItem(KEEP);

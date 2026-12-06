@@ -20,8 +20,8 @@
  {
   "name": "Shop loses its Practice part",
   "file": "stmt/page.js",
-  "find": "[\"group\", \"Group orders\"], [\"practice\", \"Practice\"], [\"device\", \"This device\"]]",
-  "replace": "[\"group\", \"Group orders\"], [\"device\", \"This device\"]]"
+  "find": "[\"group\", \"Group orders\"], [\"pricing\", \"Pricing\"], [\"practice\", \"Practice\"], [\"device\", \"This device\"]]",
+  "replace": "[\"group\", \"Group orders\"], [\"pricing\", \"Pricing\"], [\"device\", \"This device\"]]"
  },
  {
   "name": "the look row shows under Hours",
@@ -32,8 +32,8 @@
  {
   "name": "Shop loses its This device part",
   "file": "stmt/page.js",
-  "find": "[\"group\", \"Group orders\"], [\"practice\", \"Practice\"], [\"device\", \"This device\"]]",
-  "replace": "[\"group\", \"Group orders\"], [\"practice\", \"Practice\"]]"
+  "find": "[\"group\", \"Group orders\"], [\"pricing\", \"Pricing\"], [\"practice\", \"Practice\"], [\"device\", \"This device\"]]",
+  "replace": "[\"group\", \"Group orders\"], [\"pricing\", \"Pricing\"], [\"practice\", \"Practice\"]]"
  },
  {
   "name": "a strip is no longer Ambient's Segment",
@@ -112,24 +112,6 @@
   "file": "stmt/page.js",
   "find": "<section id=\"oApprove\" class=\"amb-stack\" data-in=\"orders.approve\" aria-label=\"Rows to approve\">",
   "replace": "<section id=\"oApprove\" class=\"amb-stack\" data-in=\"record.entry\" aria-label=\"Rows to approve\">"
- },
- {
-  "name": "the Their % form moves to Entry",
-  "file": "stmt/owner.js",
-  "find": "var houseSection=makerForm('pricing');",
-  "replace": "var houseSection=makerForm('entry');"
- },
- {
-  "name": "Add ID moves to Pricing",
-  "file": "stmt/owner.js",
-  "find": "var id=makerForm('customers');",
-  "replace": "var id=makerForm('pricing');"
- },
- {
-  "name": "a form shows in no part",
-  "file": "stmt/owner.js",
-  "find": "section.setAttribute('data-in','record.'+part); return section; }",
-  "replace": "return section; }"
  },
  {
   "name": "the practice accounts show under Hours",
@@ -252,18 +234,6 @@
   "replace": "orders:function(){ loadMaker(); loadMakerClaims(); loadMakerThreads(false); },"
  },
  {
-  "name": "Record reads the review twice",
-  "file": "stmt/owner.js",
-  "find": "record:function(){ loadMakerInputs(); }",
-  "replace": "record:function(){ loadMakerInputs(); loadMaker(); }"
- },
- {
-  "name": "Record does not read the forms",
-  "file": "stmt/owner.js",
-  "find": "record:function(){ loadMakerInputs(); }",
-  "replace": "record:function(){ }"
- },
- {
   "name": "Group does not read the pools",
   "file": "stmt/owner.js",
   "find": "'shop.group':function(){ loadMakerPools(); },",
@@ -360,16 +330,10 @@
   "replace": "showPlace(mm, b.getAttribute('data-p')||'', {fresh:true,push:true}); return; }"
  },
  {
-  "name": "the old #record/approve address lands on Entry",
+  "name": "the old #record/approve address lands on Vendors",
   "file": "stmt/owner.js",
-  "find": "var PART_ADDR={'record/approve':['orders','approve'], 'orders/group':['shop','group']};",
-  "replace": "var PART_ADDR={'orders/group':['shop','group']};"
- },
- {
-  "name": "Approve stays on Record's strip",
-  "file": "stmt/page.js",
-  "find": "record: [[\"entry\", \"Entry\"]",
-  "replace": "record: [[\"approve\", \"Approve\"], [\"entry\", \"Entry\"]"
+  "find": "'record/approve':['orders','approve'], 'record/customers':['customers','accounts'], 'record/pricing':['shop','pricing'], ",
+  "replace": "'record/customers':['customers','accounts'], 'record/pricing':['shop','pricing'], "
  },
  {
   "name": "Orders' Approve reads nothing when entered",
@@ -392,13 +356,25 @@
  {
   "name": "Needs you has no strip",
   "file": "stmt/page.js",
-  "find": "p === \"shop\" || p === \"record\" || p === \"customers\" || p === \"needs\"",
-  "replace": "p === \"shop\" || p === \"record\" || p === \"customers\""
+  "find": "p === \"shop\" || p === \"customers\" || p === \"needs\" || p === \"vendors\"",
+  "replace": "p === \"shop\" || p === \"customers\" || p === \"vendors\""
  },
  {
   "name": "Needs you loses its FYI part",
   "file": "stmt/page.js",
   "find": "needs: [[\"todo\", \"To do\"], [\"pending\", \"Pending\"], [\"fyi\", \"FYI\"]],",
   "replace": "needs: [[\"todo\", \"To do\"], [\"pending\", \"Pending\"]],"
+ },
+ {
+  "name": "the old #record/pricing address lands on Vendors",
+  "file": "stmt/owner.js",
+  "find": "'record/pricing':['shop','pricing'], ",
+  "replace": ""
+ },
+ {
+  "name": "Settings has no Pricing part",
+  "file": "stmt/page.js",
+  "find": "[\"group\", \"Group orders\"], [\"pricing\", \"Pricing\"], [\"practice\", \"Practice\"]",
+  "replace": "[\"group\", \"Group orders\"], [\"practice\", \"Practice\"]"
  }
 ]

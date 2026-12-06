@@ -200,7 +200,7 @@ export async function run({ ok, pageWork }) {
   ok(sv.extra === true && sv.extraNone === true, "V3: and an extra book that carries its own day, as one with none: " + J([sv.extra, sv.extraNone]));
   ok(sv.proseFix === false && sv.proseBuy === false && sv.proseExtra === false, "V4: and refuses prose in the day on a Correction, a purchase and an extra book, so a name cannot ride in it (rule 2): " + J([sv.proseFix, sv.proseBuy, sv.proseExtra]));
 
-  { const { richOwnerPage, byAct, enter } = await import("./maker-act.mjs");
+  { const { richOwnerPage, byAct, enter, wakeForms } = await import("./maker-act.mjs");
     const p = await richOwnerPage({ pageWork, probe: true, bare: true, inputsAnswer: (j) => ({ ...j, catalog: { ...j.catalog,
       correctionFields: [...j.catalog.correctionFields, { field: "expectedOn", kind: "date", required: false }],
       rows: [...j.catalog.rows, { rid: "row-2", party: "SX1-ZED", product: "oil", date: "2026-09-02", qty: 3, total: 90, direction: "BUY" }] } }) });
@@ -214,7 +214,7 @@ export async function run({ ok, pageWork }) {
       const d = p.d, quiet = () => p.work.quiet(), posts = () => p.posts.filter((x) => x.route === "/all/maker/inputs/ledger-amend");
       const form = () => d.querySelector('#makerInputs section.maker-input[data-form="correct-a-row"]');
       const choose = async (sel, v) => { sel.value = v; sel.dispatchEvent(new p.w.Event("change", { bubbles: true })); await quiet(); };
-      enter(d, "record"); await quiet();
+      /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
       await choose(byAct(form(), "record.amend.row"), "row-2"); await choose(byAct(form(), "record.amend.field"), "expectedOn");
       const offered = [...byAct(form(), "record.amend.field").options].map((o) => o.textContent);
       byAct(form(), "record.amend.value").value = "2026-09-20"; byAct(form(), "record.amend.add-change").click(); await quiet();

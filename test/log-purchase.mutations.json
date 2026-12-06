@@ -24,16 +24,10 @@
     "replace": "vSh=null;"
   },
   {
-    "name": "A2 Record's pill opens no sheet",
+    "name": "A2 the Change a row pill says nothing with no row chosen",
     "file": "stmt/owner.js",
-    "find": "tradeAnswer.textContent=''; purchaseSheet(tradeParty.value, send.button);",
-    "replace": "tradeAnswer.textContent='';"
-  },
-  {
-    "name": "A2 Record's pill opens the sheet for a code the list does not hold",
-    "file": "stmt/owner.js",
-    "find": "if(!knownParty(tradeParty.value)){ tradeAnswer.textContent='Choose who from the list.'; return; }\n        tradeAnswer.textContent=''; purchaseSheet",
-    "replace": "if(false){ tradeAnswer.textContent='Choose who from the list.'; return; }\n        tradeAnswer.textContent=''; purchaseSheet"
+    "find": "        tradeAnswer.textContent='Choose a row to change first.';",
+    "replace": "        tradeAnswer.textContent='';"
   },
   {
     "name": "A3 Record's form keeps a new purchase's fields showing",
@@ -50,26 +44,26 @@
   {
     "name": "B1 Freight and Paid now swap places",
     "file": "stmt/owner.js",
-    "find": "var tFreight=makerField(body,['Freight, RM','record.trade.delivery'],'number','0','0.01'), tCash=makerField(body,['Paid now, RM','record.trade.cash'],'number','0','0.01');",
-    "replace": "var tCash=makerField(body,['Paid now, RM','record.trade.cash'],'number','0','0.01'), tFreight=makerField(body,['Freight, RM','record.trade.delivery'],'number','0','0.01');"
+    "find": "var tFreight=makerField(body,['Freight, RM','record.trade.delivery'],'number','0','0.01'), tCash=makerField(body,[WORD.paidNow,'record.trade.cash'],'number','0','0.01');",
+    "replace": "var tCash=makerField(body,[WORD.paidNow,'record.trade.cash'],'number','0','0.01'), tFreight=makerField(body,['Freight, RM','record.trade.delivery'],'number','0','0.01');"
   },
   {
     "name": "B1 Paid now is Cash paid again",
     "file": "stmt/owner.js",
-    "find": "makerField(body,['Paid now, RM','record.trade.cash'],'number','0','0.01');\n    var tMoved",
+    "find": "makerField(body,[WORD.paidNow,'record.trade.cash'],'number','0','0.01');\n    var tMoved",
     "replace": "makerField(body,['Cash paid','record.trade.cash'],'number','0','0.01');\n    var tMoved"
   },
   {
     "name": "B2 Paid now loses Record's act",
     "file": "stmt/owner.js",
-    "find": "tCash=makerField(body,['Paid now, RM','record.trade.cash']",
-    "replace": "tCash=makerField(body,['Paid now, RM','record.trade.paid']"
+    "find": "tCash=makerField(body,[WORD.paidNow,'record.trade.cash']",
+    "replace": "tCash=makerField(body,[WORD.paidNow,'record.trade.paid']"
   },
   {
     "name": "B3 Paid now is a stepper",
     "file": "stmt/owner.js",
-    "find": "tCash=makerField(body,['Paid now, RM','record.trade.cash'],'number','0','0.01');",
-    "replace": "tCash=makerWheel(body,['Paid now, RM','record.trade.cash'],0,0);"
+    "find": "tCash=makerField(body,[WORD.paidNow,'record.trade.cash'],'number','0','0.01');",
+    "replace": "tCash=makerWheel(body,[WORD.paidNow,'record.trade.cash'],0,0);"
   },
   {
     "name": "B4 the sheet starts with no day ordered",
@@ -260,20 +254,14 @@
   {
     "name": "E7 Record draws a card for a kept purchase",
     "file": "stmt/owner.js",
-    "find": "(want?want(path):path!==PURCHASE_PATH)",
+    "find": "(want?want(path):path!==PURCHASE_PATH&&!!retainedForm(path))",
     "replace": "(want?want(path):true)"
-  },
-  {
-    "name": "E7 Record's Entry counts a kept purchase",
-    "file": "stmt/owner.js",
-    "find": "if(u.path===PURCHASE_PATH) return; var p=retainedPart(u.path);",
-    "replace": "var p=retainedPart(u.path);"
   },
   {
     "name": "E8 the banner is not drawn over Vendors",
     "file": "stmt/owner.js",
-    "find": "vendors:'oVendors',record:'oRecord'",
-    "replace": "record:'oRecord'"
+    "find": "customers:'oCustomers',vendors:'oVendors',shop:'oShop'}[placeNow]",
+    "replace": "customers:'oCustomers',shop:'oShop'}[placeNow]"
   },
   {
     "name": "E3 a lone kept purchase's banner opens Record, not its sheet",
@@ -326,14 +314,14 @@
   {
     "name": "G3 a reading in flight holds Send",
     "file": "stmt/owner.js",
-    "find": "async function submit(confirmed, send){\n      if(busy) return;",
-    "replace": "async function submit(confirmed, send){\n      if(busy||rdFoot.textContent==='Reading.') return;"
+    "find": "async function purchaseSubmit(confirmed, send){\n      if(busy) return;",
+    "replace": "async function purchaseSubmit(confirmed, send){\n      if(busy||rdFoot.textContent==='Reading.') return;"
   },
   {
     "name": "G4 a refused reading holds Send",
     "file": "stmt/owner.js",
-    "find": "async function submit(confirmed, send){\n      if(busy) return;",
-    "replace": "async function submit(confirmed, send){\n      if(busy||/^Reading not available/.test(rdFoot.textContent)) return;"
+    "find": "async function purchaseSubmit(confirmed, send){\n      if(busy) return;",
+    "replace": "async function purchaseSubmit(confirmed, send){\n      if(busy||/^Reading not available/.test(rdFoot.textContent)) return;"
   },
   {
     "name": "G4 a refused reading says nothing of it",

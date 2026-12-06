@@ -1,7 +1,7 @@
 import { JSDOM } from "jsdom";
 import { webcrypto } from "node:crypto";
 import { vaultDecrypt } from "../tools/seed-vault.mjs";
-import { answerSheets, unlockPage } from "./maker-act.mjs";
+import { answerSheets, unlockPage, wakeForms } from "./maker-act.mjs";
 
 export async function run({ ok, html, record, transport, pageWork }) {
   const saved=JSON.stringify(record),calls=[];
@@ -25,7 +25,7 @@ export async function run({ ok, html, record, transport, pageWork }) {
   let dom=boot();
   try{
     const doc=dom.window.document;
-    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);await work.quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(doc, work);
     const recovery=[...doc.querySelectorAll("#makerInputs .maker-input")]
       .find(section=>section.querySelector("h3")?.textContent==="Unsent entry");
     ok(!!recovery&&!saved.includes("Zora")&&!saved.includes("name-pass"),
@@ -47,7 +47,7 @@ export async function run({ ok, html, record, transport, pageWork }) {
       &&!dom.window.localStorage.getItem("saltMakerPending:"+record.path),
       "Counter reload unlocks and sends the original request byte-shape unchanged, clearing storage only on confirmed completion");
     dom.window.close();dom=boot();
-    ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView);await work.quiet();
+    await wakeForms(dom.window.document, work);
     const reviewed=[...dom.window.document.querySelectorAll("#makerInputs .maker-input")]
       .find(section=>section.querySelector("h3")?.textContent==="Unsent entry");
     if(!reviewed){ok(false,"reloaded Counter exposes conflict review for its retained encrypted intent");return;}
@@ -62,7 +62,7 @@ export async function run({ ok, html, record, transport, pageWork }) {
       &&!dom.window.localStorage.getItem("saltMakerPending:"+record.path),
       "reloaded Counter explicitly reviews encrypted intent against the latest pair, preserving remote entries under a new request identity");
     dom.window.close();dom=boot();
-    ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView);await work.quiet();
+    await wakeForms(dom.window.document, work);
     const cancelled=[...dom.window.document.querySelectorAll("#makerInputs .maker-input")]
       .find(section=>section.querySelector("h3")?.textContent==="Unsent entry");
     const cancel=[...(cancelled?.querySelectorAll("button")||[])].find(button=>button.textContent==="Discard");

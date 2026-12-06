@@ -74,20 +74,21 @@ export async function run({ ok, pageWork }) {
     const d = dom.window.document;
     await work.quiet();
     /* 25 Oct 2026 (Record redesign P1, his Ask A): Record's three left the slider for the Nav bar's text tabs (test/admin-record-menu.mjs) */
-    const rec = d.querySelector('.aparts[data-place="record"]');
+    /* 06 Dec 2026, Vendors part 8: Record is retired; its Pricing part is Settings' (a strip of eight, sliding), and its old addresses land on the new homes */
+    const rec = d.querySelector('.aparts[data-place="shop"]');
     /* 16 Nov 2026, the move to Ambient (the red fix): every strip of Salt Admin is Ambient's Segment (amb-segment, its options amb-segment__opt, the chosen one aria-pressed); there is no thumb, no --n and no --i,
        and no salt-ds slider, tab bar or pill left */
     const pressedOf = (g) => [...g.querySelectorAll("button")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.getAttribute("data-part") || b.getAttribute("data-chip"));
     const ambSeg = (g) => !!g && g.classList.contains("amb-segment") && !/salt-/.test(g.className) && [...g.querySelectorAll("button")].every((b) => b.classList.contains("amb-segment__opt") && !/salt-/.test(b.className));
     const picked = () => pressedOf(rec).join();
     ok(ambSeg(rec) && rec.querySelectorAll("button").length >= 3,
-      "Salt Admin's Record strip is Ambient's Segment, never the slider or pills: " + (rec && rec.className));
+      "Salt Admin's Settings strip, which holds Record's Pricing, is Ambient's Segment, never the slider or pills: " + (rec && rec.className));
     const go = async (h) => { dom.window.location.hash = h; dom.window.dispatchEvent(new dom.window.HashChangeEvent("hashchange")); await work.quiet(); };
     await go("#record/pricing");
     const g1 = picked();
     await go("#record/customers");
-    const g2 = picked();
-    ok(g1 === "pricing" && g2 === "customers", "and the part entered is the option pressed, Pricing then Customers: " + J([g1, g2]));
+    const cStrip = d.querySelector('.aparts[data-place="customers"]'), g2 = cStrip ? pressedOf(cStrip).join() : "no strip";
+    ok(g1 === "pricing" && g2 === "accounts", "and the part entered is the option pressed: #record/pricing presses Pricing on Settings and #record/customers Accounts on Customers: " + J([g1, g2]));
     /* 25 Oct 2026 (canvas Salt Admin Customers): Customers' parts are the slider, the tight one; its thumb follows a part, and a hidden option takes no column */
     const cu = d.querySelector('.aparts[data-place="customers"]');
     ok(ambSeg(cu) && cu.querySelectorAll("button").length >= 2,

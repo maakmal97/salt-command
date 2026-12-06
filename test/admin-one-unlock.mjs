@@ -16,7 +16,7 @@
  *      IndexedDB by the unlock or the lock, and what a send keeps for a retry is ciphertext and codes; every key is imported or derived non-extractable and none is exported
  * Drawn by the maker harness (test/maker-act.mjs), which seals the invented names, places and slip key under one invented password. */
 import { webcrypto } from "node:crypto";
-import { richOwnerPage, byAct, slipFixture, unlockPage } from "./maker-act.mjs";
+import { richOwnerPage, byAct, slipFixture, unlockPage, wakeForms } from "./maker-act.mjs";
 
 const U1 = "abcd-efgh", CLAIM = U1 + ":c-1", WRONG = "invented-wrong-pass", AT = "2026-10-11T09:00:00.000Z";
 const PLAIN = ["Invented Person", "Invented Lane", "Invented base", "Zed Tester", "Amended Tester"];
@@ -92,13 +92,13 @@ export async function run({ ok, pageWork }) {
 
   /* A. LOCKED */
   await p.tap("nav.orders"); await p.tap("part.orders.payments");
-  await p.tap("claim.open", CLAIM);
+  if (!p.claim()) await p.tap("claim.open", CLAIM);   /* 06 Dec 2026, Vendors part 8: the forms are woken in place, not by a visit to Record that shut the claim, so it may stand open already */
   let card = p.claim();
   /* 1 Nov 2026: a locked slip says Unlock names and places to see the slip on this phone (it began Locked. and ran to two sentences) */
   ok(!!card && /Unlock names and places to see the slip on this phone[.]/.test(card.textContent) && card.querySelectorAll('[data-act="vault.unlock"]').length === 1 && !card.querySelector('[data-act="claim.slip"]')
     && ownFields(d).length === 0 && !card.querySelector("input[type=password]") && readsOf(p, "/all/maker/vault/key") === 0 && !p.wire.some((w) => w.startsWith("/all/maker/slips/")),
     "locked, a claim's slip says to unlock and offers the one Unlock, with no field of its own, and asks the Counter for neither the key nor the slip: " + (card && card.textContent.slice(-120)));
-  await p.tap("nav.record"); await p.tap("part.record.customers");
+  await wakeForms(p.d, p.work);   /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one */
   const forms = { "Add ID": p.form("New customer"), "Amend ID": p.form("Change a name or place"), "Place on the map": p.form("Place on the map"), "An unsent entry": p.unsent() };
   ok(ownFields(d).length === 0 && [...d.querySelectorAll("#roster input[type=password]")].length === 0 && d.querySelectorAll("#vaultSheet input[type=password]").length === 1
     && [...d.querySelectorAll('[data-act$=".passphrase"]')].map((c) => c.getAttribute("data-act")).join() === "vault.passphrase",
@@ -164,7 +164,7 @@ export async function run({ ok, pageWork }) {
 
   /* the right one, from the claim's card in Orders */
   await p.tap("nav.orders"); await p.tap("part.orders.payments");
-  await p.tap("claim.open", CLAIM);
+  if (!p.claim()) await p.tap("claim.open", CLAIM);   /* 06 Dec 2026, Vendors part 8: the forms are woken in place, not by a visit to Record that shut the claim, so it may stand open already */
   card = p.claim();
   const reads1 = { names: readsOf(p, "/all/maker/vault"), addr: readsOf(p, "/all/maker/vault/addr"), key: readsOf(p, "/all/maker/vault/key") };
   ok(/Unlock names and places to see the slip on this phone[.]/.test(card?.textContent) && p.names().length === 0, "after a wrong password the claim's slip still says to unlock");
@@ -193,7 +193,7 @@ export async function run({ ok, pageWork }) {
   ok(p.state() === "Open on this phone" && p.names().length > 0, "the page unlocks again after a lock");
 
   /* Record: every place now reads the one unlock */
-  await p.tap("nav.record"); await p.tap("part.record.customers");
+  await wakeForms(p.d, p.work);   /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one */
   const f2 = { add: p.form("New customer"), amend: p.form("Change a name or place"), place: p.form("Place on the map"), unsent: p.unsent() };
   ok(p.gates().length >= 4 && p.gates().every((g) => /^Names and places are open/.test(g.textContent) && !g.querySelector('[data-act="vault.unlock"]')),
     "every place that asked for a password reads the one unlock: each gate says so and none offers an Unlock");
@@ -264,8 +264,8 @@ export async function run({ ok, pageWork }) {
   /* C. LOCK. A page hidden, ended(), a lapse and Lock each, on a page open on a name, a place, the key and a picture */
   const locked = async (name, trigger) => {
     const q = await open();
-    await q.tap("nav.record"); await q.tap("part.record.customers");
-    await q.tap("nav.orders"); await q.tap("part.orders.payments"); await q.tap("claim.open", CLAIM);
+    await wakeForms(q.d, q.work);   /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one */
+    await q.tap("nav.orders"); await q.tap("part.orders.payments"); if (!q.claim()) await q.tap("claim.open", CLAIM);   /* 06 Dec 2026, Vendors part 8: it may stand open already */
     await q.unlockFrom(q.ask(q.claim()), PASS);
     const was = q.names().length > 0 && !!q.claim()?.querySelector('[data-act="claim.slip"]') && q.urls.made.length === 1 && q.urls.revoked.length === 0 && q.state() === "Open on this phone"
       && q.gates().every((g) => /^Names and places are open/.test(g.textContent));

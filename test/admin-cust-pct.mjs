@@ -9,7 +9,7 @@
  *   6  Make partner asks once: the first tap sends nothing, the second sends the partner entry
  *   7  Record > Pricing keeps Printed sizes and has no Their % or partner form
  * Drawn by the maker harness (test/maker-act.mjs). */
-import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, openForm } from "./maker-act.mjs";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const J = JSON.stringify;
@@ -104,8 +104,9 @@ export async function run({ ok, pageWork }) {
     ok(first === 0 && said === "Tap again to confirm" && p.posts.length === 1 && p.posts[0].route === "/all/maker/inputs/partner" && p.posts[0].body.code === "CX1-ZED",
       "Make partner asks once, then sends the partner entry: " + J([first, said, p.posts]));
     /* 7 */
-    enter(d, "record", "pricing"); await p.work.quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; Printed sizes is a row of Settings, Pricing, which opens its form in the forms' sheet */
+    await openForm(p, "printed-sizes");
     ok(!d.querySelector('[data-act^="record.drift"]') && !d.querySelector('[data-act^="record.partner"]') && !!d.querySelector('[data-act="record.house.send"]'),
-      "Record > Pricing keeps Printed sizes and has no Their % or partner form");
+      "Settings > Pricing keeps Printed sizes and has no Their % or partner form");
   } finally { p.w.close(); }
 }

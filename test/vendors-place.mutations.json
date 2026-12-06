@@ -26,8 +26,8 @@
   {
     "name": "R4 the address #record opens nothing",
     "file": "stmt/owner.js",
-    "find": "customers:['customers',''], vendors:['vendors',''], record:['record',''], shop:['shop',''],",
-    "replace": "customers:['customers',''], vendors:['vendors',''], shop:['shop',''],"
+    "find": "vendors:['vendors',''], record:['vendors',''], shop:['shop',''],",
+    "replace": "vendors:['vendors',''], record:['record',''], shop:['shop',''],"
   },
   {
     "name": "L1 the notice's words say receive",
@@ -332,8 +332,8 @@
   {
     "name": "P17 a book chosen in the sheet draws the same book",
     "file": "stmt/owner.js",
-    "find": "b.addEventListener('click', function(){ cur=p.book; draw(); }); seg.appendChild(b);",
-    "replace": "b.addEventListener('click', function(){ draw(); }); seg.appendChild(b);"
+    "find": "b.addEventListener('click', function(){ cur=p.book; drawHistory(); }); seg.appendChild(b);",
+    "replace": "b.addEventListener('click', function(){ drawHistory(); }); seg.appendChild(b);"
   },
   {
     "name": "P18 Close gives no focus back",
@@ -380,20 +380,20 @@
   {
     "name": "P23 the segment chooses the last 90 days whatever is tapped",
     "file": "stmt/owner.js",
-    "find": "b.addEventListener('click', function(){ vWin[key]=w[0]; draw(); });",
-    "replace": "b.addEventListener('click', function(){ vWin[key]='recent'; draw(); });"
+    "find": "b.addEventListener('click', function(){ vWin[key]=w[0]; delDraw(); });",
+    "replace": "b.addEventListener('click', function(){ vWin[key]='recent'; delDraw(); });"
   },
   {
     "name": "P24 a vendor timed on nothing says Not timed",
     "file": "stmt/owner.js",
-    "find": "line('On time','No lot timed yet',null)",
-    "replace": "line('On time','Not timed',null)"
+    "find": "delLine('On time','No lot timed yet',null)",
+    "replace": "delLine('On time','Not timed',null)"
   },
   {
     "name": "P24 a vendor with nothing ordered draws a meter",
     "file": "stmt/owner.js",
-    "find": "ul.appendChild(sp==null?line('Short','No units ordered',null):line(",
-    "replace": "ul.appendChild(sp==null?line('Short','No units ordered',null,0):line("
+    "find": "ul.appendChild(sp==null?delLine('Short','No units ordered',null):delLine(",
+    "replace": "ul.appendChild(sp==null?delLine('Short','No units ordered',null,0):delLine("
   },
   {
     "name": "P25 a mark says it was made on Salt Admin",
@@ -476,7 +476,7 @@
   {
     "name": "P36 a refused note closes its sheet",
     "file": "stmt/owner.js",
-    "find": "if(said){ say.textContent=said; paint(); return; }",
+    "find": "if(said){ say.textContent=said; notePaint(); return; }",
     "replace": "if(said){ vSheetShut(); return; }"
   },
   {
@@ -494,8 +494,8 @@
   {
     "name": "P39 Lend or borrow opens the gift form",
     "file": "stmt/owner.js",
-    "find": "formFor('loan','entry',[{set:['record.loan.party',a.code]}]);",
-    "replace": "formFor('gift','entry',[{set:['record.loan.party',a.code]}]);"
+    "find": "formFor('loan',[{set:['record.loan.party',a.code]}]); }); g.add(lend);",
+    "replace": "formFor('gift',[{set:['record.loan.party',a.code]}]); }); g.add(lend);"
   },
   {
     "name": "P40 a vendor with no loan says nothing",
@@ -524,8 +524,8 @@
   {
     "name": "P44 the end group holds no map row",
     "file": "stmt/owner.js",
-    "find": "endList.add(rn); endList.add(pl);",
-    "replace": "endList.add(rn);"
+    "find": "    endList.add(rn); endList.add(pl);\n  }\n  function vendorPill(a, ctx){",
+    "replace": "    endList.add(rn);\n  }\n  function vendorPill(a, ctx){"
   },
   {
     "name": "P44 the foot's pill is not full width",
@@ -536,14 +536,14 @@
   {
     "name": "P45 Change a name opens the map form",
     "file": "stmt/owner.js",
-    "find": "formFor('change-a-name-or-place','customers',",
-    "replace": "formFor('place-on-the-map','customers',"
+    "find": "formFor('change-a-name-or-place',[{set:['record.amend-id.party',a.code]}]); });\n    pl.addEventListener",
+    "replace": "formFor('place-on-the-map',[{set:['record.amend-id.party',a.code]}]); });\n    pl.addEventListener"
   },
   {
     "name": "P46 Place on the map opens the name form",
     "file": "stmt/owner.js",
-    "find": "formFor('place-on-the-map','customers',[{set:['record.place.party',a.code]}]);",
-    "replace": "formFor('change-a-name-or-place','customers',[{set:['record.place.party',a.code]}]);"
+    "find": "formFor('place-on-the-map',[{set:['record.place.party',a.code]}]); });\n    endList.add(rn); endList.add(pl);\n  }\n  function vendorPill",
+    "replace": "formFor('change-a-name-or-place',[{set:['record.place.party',a.code]}]); });\n    endList.add(rn); endList.add(pl);\n  }\n  function vendorPill"
   },
   {
     "name": "P47 the foot's pill opens nothing",
@@ -644,8 +644,8 @@
   {
     "name": "N3 the form is not opened",
     "file": "stmt/owner.js",
-    "find": "f.kind.value=kind; f.kind.dispatchEvent(new Event('change',{bubbles:true}));\n    openForm('new-customer');\n  }",
-    "replace": "f.kind.value=kind; f.kind.dispatchEvent(new Event('change',{bubbles:true}));\n  }"
+    "find": "function newParty(kind){ addWant=kind; formWake('new-customer'); applyAdd(); }",
+    "replace": "function newParty(kind){ addWant=kind; }"
   },
   {
     "name": "M1 a filter is chosen without partyFilter",
@@ -680,8 +680,8 @@
   {
     "name": "M5 the account card draws the orders group",
     "file": "stmt/owner.js",
-    "find": "order:['stand','thread','sign','more','loans','story'],",
-    "replace": "order:['stand','orders','thread','sign','more','loans','story'],"
+    "find": "order:['stand','thread','sign','more','loans','give','story'],",
+    "replace": "order:['stand','orders','thread','sign','more','loans','give','story'],"
   },
   {
     "name": "D7 the empty vendor's line names a book",
@@ -800,20 +800,20 @@
   {
     "name": "P39 Lend or borrow opens the loan form with nobody chosen",
     "file": "stmt/owner.js",
-    "find": "formFor('loan','entry',[{set:['record.loan.party',a.code]}])",
-    "replace": "formFor('loan','entry',[])"
+    "find": "formFor('loan',[{set:['record.loan.party',a.code]}]); }); g.add(lend);",
+    "replace": "formFor('loan',[]); }); g.add(lend);"
   },
   {
     "name": "P45 Change a name or place opens with nobody chosen",
     "file": "stmt/owner.js",
-    "find": "formFor('change-a-name-or-place','customers',[{set:['record.amend-id.party',a.code]}])",
-    "replace": "formFor('change-a-name-or-place','customers',[])"
+    "find": "formFor('change-a-name-or-place',[{set:['record.amend-id.party',a.code]}]); });\n    pl.addEventListener",
+    "replace": "formFor('change-a-name-or-place',[]); });\n    pl.addEventListener"
   },
   {
     "name": "P46 Place on the map opens with nobody chosen",
     "file": "stmt/owner.js",
-    "find": "formFor('place-on-the-map','customers',[{set:['record.place.party',a.code]}])",
-    "replace": "formFor('place-on-the-map','customers',[])"
+    "find": "formFor('place-on-the-map',[{set:['record.place.party',a.code]}]); });\n    endList.add(rn); endList.add(pl);\n  }\n  function vendorPill",
+    "replace": "formFor('place-on-the-map',[]); });\n    endList.add(rn); endList.add(pl);\n  }\n  function vendorPill"
   },
   {
     "name": "P50 a Send mints a new moment on every tap",

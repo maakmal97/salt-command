@@ -11,7 +11,8 @@ import { makerTradeBatch } from "../src/maker-inputs.js";
 import { plan } from "../tools/fold.mjs";
 import E from "../engine/position.mjs";
 import { openMaster } from "../tools/payload.mjs";
-import { answerSheets, tile, tileGroup } from "./maker-act.mjs";
+import { answerSheets, tile, tileGroup, wakeForms } from "./maker-act.mjs";
+import { VENDOR_LIST } from "./vendor-fixtures.mjs";
 
 const AT = "2099-10-05T01:00:00.000Z";
 const body = (patch = {}) => ({ at: AT, product: "salt", party: "CX1-ZED", date: "2099-10-05",
@@ -88,6 +89,8 @@ async function decide(doc, work, approve) {
    03 Nov 2026 (his decision, Record records no new sale): with no row chosen the form is a purchase, so this page types a two-book PURCHASE. A new sale is posted with post(), the
    body the form used to send, straight to the same route through the page's own fetch, so the real bridge and Worker still run. rows are sale rows added to the catalog, for a check
    that changes one (pick(rid) chooses it under Row). */
+/* 06 Dec 2026, Vendors part 8: the list Vendors draws, with a row for the code a purchase is logged for (the sheet opens from that vendor's row), a copy of a vendor's row under that code when the list has none */
+const vendorsFor = (code) => { const l = JSON.parse(JSON.stringify(VENDOR_LIST)); if (!l.vendors.some((v) => v.code === code)) l.vendors.push({ ...l.vendors.find((v) => v.code === "CX1-ZED"), code }); return l; };
 export async function ownerTrade(wd, pageWork, cover, forge, rows, vendor = "CX1-ZED") {
   const sent = [];
   let work, loseAnswer = false, tick = Date.parse(AT);
@@ -117,6 +120,7 @@ export async function ownerTrade(wd, pageWork, cover, forge, rows, vendor = "CX1
         }
         return new Response(JSON.stringify(String(path) === "/all/maker/review"
           ? { ok: true, orders: [], drafts: wd.drafts(), refused: [] }
+          : String(path) === "/all/maker/vendors" ? { ok: true, reading: vendorsFor(vendor) }   /* 06 Dec 2026, Vendors part 8: the vendors list, whose row opens Log a purchase */
           : { ok: true, accounts: [], orders: [], drafts: [], claims: [], threads: [],
             pools: [], config: null, status: { open: true } }));
       };
@@ -124,13 +128,14 @@ export async function ownerTrade(wd, pageWork, cover, forge, rows, vendor = "CX1
     }
   });
   answerSheets(dom.window, [], () => true);   /* a twin is put to him on the page's Sheet (Phase 2c) and answered yes as it comes up */
-  /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView); await work.quiet();
+  /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(dom.window.document, work);
   const section = [...dom.window.document.querySelectorAll("#makerInputs .maker-input")]
     .find((s) => s.querySelector("h3")?.textContent === "Sale or purchase");
   /* 05 Dec 2026, Vendors part 6: a new purchase is the Log a purchase sheet. Record's pill, with the vendor typed under Who (no event: the price does not fill itself), opens it, and the two books are typed
      into the sheet under its own names: Ordered on, Price, RM, Paid now, RM, Goods received now and Freight, RM. section stays Record's form, which the sale's held controls and a row's change still use */
-  { const who = field(section, "Who"); who.value = vendor; }
-  button(section, "Log a purchase").click(); await work.quiet(); await work.quiet();
+  /* 06 Dec 2026, Vendors part 8: Record is retired, so the sheet opens from the vendor's row on Vendors' list, its pill (the vendor's code is on VENDOR_LIST) */
+  dom.window.document.querySelector('button[data-act="nav.vendors"]').click(); await work.quiet(); await work.quiet();
+  dom.window.document.querySelector('#vlist [data-act="vend.log"][data-key="' + vendor + '"]').click(); await work.quiet(); await work.quiet();
   const sheet = dom.window.document.getElementById("vSheet");
   button(sheet, "Add a book").click(); await work.quiet();
   for (const [label, value] of Object.entries({ "Ordered on": "2099-10-05", Units: "1",
@@ -155,7 +160,7 @@ export async function ownerTrade(wd, pageWork, cover, forge, rows, vendor = "CX1
   /* a body posted as the page posts one: through its own fetch to the same route, answered by the same bridge and Worker */
   const post = async (path, input) => { const r = await dom.window.fetch(path, { method: "POST", body: JSON.stringify(input) }); return { status: r.status, json: await r.json() }; };
   const refresh = async () => {   /* the page reads the review again on coming to Orders, and the form is as he left it on coming back to Record */
-    for (const place of ["orders", "record"]) { if (place === "record") ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window); else dom.window.document.querySelector('button[data-act="nav.' + place + '"]').click(); await work.quiet(); }   /* 05 Dec 2026, Vendors part 5b: Record has no button in the rail, so it is entered by its address */
+    for (const place of ["orders", "vendors"]) { dom.window.document.querySelector('button[data-act="nav.' + place + '"]').click(); await work.quiet(); }   /* 06 Dec 2026, Vendors part 8: Record is retired; the page leaves Orders for Vendors, the place in its slot, and the form is read where it stands */
   };
   const pick = async (rid) => { const e = section.querySelector('[data-act="record.trade.edit"]'); e.value = rid; e.dispatchEvent(new dom.window.Event("change", { bubbles: true })); await work.quiet(); };
   return { dom, section, sheet, sent, work, change, sheetChange, send, post, pick, refresh, lose: () => { loseAnswer = true; } };
@@ -260,6 +265,7 @@ export async function run({ ok, pageWork }) {
       win.TextEncoder = TextEncoder; win.TextDecoder = TextDecoder; win.scrollTo = () => {};
       win.fetch = (path, init = {}) => String(path).startsWith("/all/maker/inputs") || String(path).startsWith("/all/maker/drafts/")
         ? deviceWorld.call(String(path), init.body ? JSON.parse(init.body) : undefined)
+        : String(path) === "/all/maker/vendors" ? Promise.resolve(new Response(JSON.stringify({ ok: true, reading: VENDOR_LIST })))   /* 06 Dec 2026, Vendors part 8: the vendors list, whose row opens Log a purchase */
         : String(path) === "/all/maker/review"
           ? Promise.resolve(new Response(JSON.stringify({ ok: true, orders: [], drafts: deviceWorld.drafts(), refused: [] })))
           : Promise.resolve(new Response(JSON.stringify({ ok: true, accounts: [], orders: [], drafts: [], claims: [], threads: [],
@@ -269,14 +275,14 @@ export async function run({ ok, pageWork }) {
   });
   answerSheets(dom.window, [], () => true);
   try {
-    ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView); await work.quiet();
+    await wakeForms(dom.window.document, work);
     const section = [...dom.window.document.querySelectorAll("#makerInputs .maker-input")].find((s) => s.querySelector("h3")?.textContent === "Sale or purchase");
     const button = (root, label) => [...root.querySelectorAll("button")].find((e) => e.textContent === label);
     /* 03 Nov 2026 (rule 1): the form sends no new sale, so the body it used to send for this two-book sale is posted to the same route through the page's own fetch,
        the booked oil twin named as his yes on the Sheet named it. The bridge, the Worker and the drafter are the ones that ran. The page's own review then shows the trip. */
     const post = async (path, input) => { const r = await dom.window.fetch(path, { method: "POST", body: JSON.stringify(input) }); return { status: r.status, json: await r.json() }; };
     const placed = await postAgreeing(post, "/all/maker/inputs/sale", formSale(AT, { cash: 170, extras: [{ product: "oil", qty: 2, total: 30, cash: 30, movedUnits: 2 }] }));
-    for (const place of ["orders", "record"]) { if (place === "record") ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window); else dom.window.document.querySelector('button[data-act="nav.' + place + '"]').click(); await work.quiet(); }   /* 05 Dec 2026, Vendors part 5b: Record has no button in the rail, so it is entered by its address */   /* the page reads the review again on coming to Orders */
+    for (const place of ["orders", "vendors"]) { dom.window.document.querySelector('button[data-act="nav.' + place + '"]').click(); await work.quiet(); }   /* 06 Dec 2026, Vendors part 8: Record is retired; the page leaves Orders for Vendors */
     const rows = deviceWorld.drafts();
     ok(placed.status === 200 && rows.length === 2 && rows[0].row.delivery === 40 && rows[1].row.product === "oil" && !rows[1].row.delivery
       && rows[1].row.qty === 2 && rows[1].row.cash === 30 && rows[1].row.deliveredQty === 2 && rows[1].entry.payload.second === "s900",
@@ -291,8 +297,9 @@ export async function run({ ok, pageWork }) {
       "multi-book owner tap: the generated Approve trip button decides both actual drafts");
     /* 05 Dec 2026, Vendors part 6: a new purchase is the Log a purchase sheet, which Record's pill (Who typed, as before) opens; its fields are named as the sheet names them
        (Ordered on, Price, RM, Paid now, RM, Goods received now, Freight, RM), and Send is its pill */
-    field(section, "Who").value = "CX1-ZED";
-    button(section, "Log a purchase").click(); await work.quiet(); await work.quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired, so the sheet opens from the vendor's row, its pill, on Vendors' list */
+    dom.window.document.querySelector('button[data-act="nav.vendors"]').click(); await work.quiet(); await work.quiet();
+    dom.window.document.querySelector('#vlist [data-act="vend.log"][data-key="CX1-ZED"]').click(); await work.quiet(); await work.quiet();
     const sheet = dom.window.document.getElementById("vSheet");
     button(sheet, "Add a book")?.click(); await work.quiet();
     const extra = sheet.querySelector(".maker-extra-trade");
@@ -422,19 +429,19 @@ export async function run({ ok, pageWork }) {
   for (const scenario of [
     { name: "buyer", direction: "sale", field: "Who",
       error: "Choose a buyer on the roster. Register a new buyer under Salt Admin > Add ID first, then pick the code.",
-      plain: "Choose a customer from the list. A new customer is added under Record, New customer, first." },
+      plain: "Choose a customer from the list. A new customer is added with New customer, at the head of Customers, first." },
     { name: "supplier", direction: "purchase", field: "Who",
       error: "Choose a supplier on the roster. Register a new supplier under Salt Admin > Add ID first, then pick the code.",
-      plain: "Choose a supplier from the list. A new supplier is added under Record, New customer, first." },
+      plain: "Choose a vendor from the list. A new vendor is added with New vendor, at the head of Vendors, first." },
     { name: "end buyer", direction: "sale", stream: "R2", field: "Their customer",
       error: "Choose an end buyer on the roster, or leave End customer as Not named. Register a new end buyer under Salt Admin > Add ID first, then pick the code.",
-      plain: "Choose their customer from the list, or leave it as Not named. A new customer is added under Record, New customer, first." },
+      plain: "Choose their customer from the list, or leave it as Not named. A new customer is added with New customer, at the head of Customers, first." },
     { name: "referrer", direction: "sale", stream: "R3", field: "Which associate",
       error: "Choose a referrer on the roster. Register a new referrer under Salt Admin > Add ID first, then pick the code.",
-      plain: "Choose who introduced the buyer from the list. A new one is added under Record, New customer, first." },
+      plain: "Choose who introduced the buyer from the list. A new one is added with New customer, at the head of Customers, first." },
     { name: "associate", direction: "sale", stream: "R2", field: "Which associate",
       error: "Choose an associate on the roster. Register a new associate under Salt Admin > Add ID first, then pick the code.",
-      plain: "Choose an associate from the list. A new one is added under Record, New customer, first." }
+      plain: "Choose an associate from the list. A new one is added with New customer, at the head of Customers, first." }
   ]) {
     const refusedWorld = world(), page = await ownerTrade(refusedWorld, pageWork, undefined, scenario.field === "Who" ? "CZ9-ZED" : undefined, undefined, scenario.field === "Who" ? "CZ9-ZED" : "CX1-ZED");   /* 05 Dec 2026, Vendors part 6: the vendor a purchase is logged for is fixed when the sheet opens, so the forged code is the vendor the sheet is opened for */
     try {
@@ -456,7 +463,7 @@ export async function run({ ok, pageWork }) {
         : scenario.field === "Which associate" ? request.body.assoc : request.body.party) === "CZ9-ZED"
         && refusedWorld.calls.includes("/_internal/maker/inputs/" + scenario.direction)
         && (answer ? answer.status >= 400 && answer.json.error === scenario.error
-          : status.firstChild.textContent === scenario.plain && status.querySelector(".rraw").textContent === scenario.error)
+          : status.firstChild.textContent === scenario.plain && status.querySelector(".rraw").textContent === scenario.error.replace(/supplier/g, "vendor"))   /* 06 Dec 2026, Vendors part 8: the Desk's words in Details pass the word table, which says vendor, never supplier, on any screen; the Worker's own text (scenario.error, below) is unchanged */
         && counts.every((n) => n === 0) && refusedWorld.puts.length === 0,
         "trade unknown " + scenario.name + ": forged generated-owner input reaches the real bridge/Worker, shows precise Add ID guidance and writes no queue, draft or admission " +
           JSON.stringify({ request, calls: refusedWorld.calls, counts, answer: answer || status.textContent }));

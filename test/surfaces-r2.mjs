@@ -13,7 +13,7 @@
  *   A2  a redraw of an account while This customer is still being read draws it once the read lands (the new box waited for nothing)
  * Invented codes only. */
 import { openMaster } from "../tools/payload.mjs";
-import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, wakeForms } from "./maker-act.mjs";
 
 const J = JSON.stringify;
 
@@ -72,7 +72,7 @@ export async function run({ ok, pageWork }) {
     try {
       const d = p.d, quiet = async () => { await p.work.quiet(); await p.work.quiet(); };
       await quiet();
-      enter(d, "record"); await quiet();
+      /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
       const retry = byAct(d, "record.retry"), before = p.wire.filter((x) => x.startsWith("/all/maker/inputs GET")).length;
       p.fail.delete("/all/maker/inputs");
       if (retry) retry.click();

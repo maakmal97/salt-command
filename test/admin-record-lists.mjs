@@ -6,7 +6,7 @@
  *   3  Repayment says what is left on the loan chosen, its figure at the right, and follows the choice
  *   4  the page's rules: the cards stack with room between, and a hidden Discard stays hidden
  * Drawn by the maker harness (test/maker-act.mjs). */
-import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, wakeForms } from "./maker-act.mjs";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const J = JSON.stringify;
@@ -20,7 +20,7 @@ export async function run({ ok, pageWork }) {
   try {
     await p.work.quiet();
     const d = p.d, quiet = () => p.work.quiet();
-    enter(d, "record"); await quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
     const form = (slug) => d.querySelector('#makerInputs section.maker-input[data-form="' + slug + '"]');
     /* 1 */
     const card = (code) => form("rewards").querySelector('[data-reward-holder="' + code + '"]');

@@ -22,7 +22,7 @@
  *     afresh, a purchase holds none, and it could only answer that the entry cannot be sent (decided in review round 1 of Part 6; E3 and E3b hold it, E7 that Record's cards keep Update and send).
  * The page is the maker harness's with the vendors' readings (test/vendor-fixtures.mjs); every code and figure is invented. */
 import { readFileSync } from "node:fs";
-import { richOwnerPage, byAct, enter, tile, tileGroup, tileValue, answerSheets, actAudit, docActs } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, tile, tileGroup, tileValue, answerSheets, actAudit, docActs, wakeForms, formSheetOpen } from "./maker-act.mjs";
 import { world, ownerTrade } from "./maker-trades.mjs";
 import { landingPage } from "../stmt/page.js";
 
@@ -74,7 +74,7 @@ const strip = (b, ...drop) => { const c = JSON.parse(J(b)); delete c.at; for (co
 export async function run({ ok, pageWork }) {
   /* a block that stops on an error (a click on a control its own failed check found missing, a node that is not there) says so as a failed check, and the run goes on to the blocks after it and ends with its totals;
      nothing is hidden by it: the error is the failed check's evidence, and a green run has none */
-  const guarded = async (name, body) => { try { await body(); } catch (e) { ok(false, "block " + name + " stopped on an error: " + (e && e.message)); } };
+  const guarded = async (name, body) => { try { await body(); } catch (e) { ok(false, "block " + name + " stopped on an error: " + (e && e.stack)); } };
   /* ---- A: where it opens ---- */
   await guarded("A", async () => {
     const p = await open(pageWork), d = p.d;
@@ -91,24 +91,21 @@ export async function run({ ok, pageWork }) {
       await press(p, byAct(d, "vend.sheet-close"));
       await press(p, byAct(pageEl.querySelector(".afoot"), "vend.log", "SP2-LUM")); const fromFoot = read(sheet(p));
       ok(J(fromRow) === J(["Log a purchase", "SD5-NOR", "SD5-NOR", false, 1]) && J(fromOrders) === J(["Log a purchase", "SP2-LUM", "SP2-LUM", false, 1]) && J(fromFoot) === J(["Log a purchase", "SP2-LUM", "SP2-LUM", false, 1])
-        && !d.getElementById("oVendors").hidden && d.getElementById("oRecord").hidden,
+        && !d.getElementById("oVendors").hidden && !d.getElementById("oRecord"),
       "A1 the sheet opens from a vendor row's pill, from the Orders group and from the page's foot, each with that vendor filled in and fixed (no field to choose one), one sheet at a time, over the Vendors place: " + J([fromRow, fromOrders, fromFoot]));
       await press(p, byAct(d, "vend.sheet-close"));
       ok(!d.getElementById("vSheet"), "A1b Close takes the sheet away");
-      /* Record: its pill, with a vendor under Who, opens the same sheet; an unknown code opens none */
-      enter(d, "record"); await q2(p);
+      /* 06 Dec 2026, Vendors part 8: Record is retired, and Change a row (its sale-or-purchase form) is only for a row: its pill opens no sheet, sends nothing and says to choose a row, since a new purchase is this sheet and opens from a vendor's row */
+      await wakeForms(d, p.work);
       const form = d.querySelector('#makerInputs section.maker-input[data-form="sale-or-purchase"]'), who = byAct(form, "record.trade.party"), pill = byAct(form, "record.trade.send");
       const fields = ["record.trade.book", "record.trade.date", "record.trade.units", "record.trade.total", "record.trade.delivery", "record.trade.handover", "record.trade.moved", "record.trade.cash"]
         .map((a) => { const c = byAct(form, a); const w = c.closest(".amb-field") || c.closest("fieldset") || c; return !!c && w.hidden; });
-      who.value = "ZZ9-NONE"; await press(p, pill);
-      const none = [!!sheet(p), t(form.querySelector(":scope > p[role=status]"))];
       who.value = "SP2-LUM"; await press(p, pill);
-      const fromRecord = read(sheet(p));
-      ok(t(pill) === "Log a purchase" && J(none) === J([false, "Choose who from the list."]) && J(fromRecord) === J(["Log a purchase", "SP2-LUM", "SP2-LUM", false, 1]) && p.posts.filter((x) => /\/inputs\/(purchase|sale)$/.test(x.route)).length === 0,
-        "A2 Record's pill (its act kept) opens the sheet for the vendor typed under Who, refuses a code the list does not hold, and sends nothing itself: " + J([t(pill), none, fromRecord]));
+      const none = [!!sheet(p), t(form.querySelector(":scope > p[role=status]"))];
+      ok(t(pill) === "Record the change" && J(none) === J([false, "Choose a row to change first."]) && p.posts.filter((x) => /\/inputs\/(purchase|sale)$/.test(x.route)).length === 0,
+        "A2 the Change a row form's pill (its act kept) opens no sheet for a vendor typed under Who and sends nothing: it says to choose a row first: " + J([t(pill), none]));
       ok(fields.every(Boolean) && !byAct(form, "record.trade.add-book") && !form.querySelector(".maker-extra-trade") && !form.querySelector(".maker-reading:not([hidden])"),
-        "A3 Record's form draws none of a new purchase's fields and holds no Add a book: " + J(fields));
-      await press(p, byAct(d, "vend.sheet-close"));
+        "A3 the Change a row form draws none of a new purchase's fields and holds no Add a book: " + J(fields));
       /* with a row open to change, the fields stand again and the pill is the change's */
       const pick = byAct(form, "record.trade.edit"); pick.value = "row-1"; fire(p, pick); await q2(p);
       const shown = ["record.trade.units", "record.trade.total", "record.trade.cash"].map((a) => { const c = byAct(form, a); return !(c.closest(".amb-field") || c).hidden; });
@@ -330,21 +327,22 @@ export async function run({ ok, pageWork }) {
     /* Record's Entry, the banner over Vendors and the Soon card on Needs you */
     const p5 = await open(pageWork, { retained: [[OLD.kept.key, OLD.kept.text]] });
     try {
-      enter(p5.d, "record"); await q2(p5);
-      const cards = [...p5.d.querySelectorAll("#makerInputs section.maker-input.unsent")].map((c) => c.getAttribute("data-key")), cnt = p5.d.querySelector('.aparts[data-place="record"] [data-part="entry"] .amb-segment__count');
+      /* 06 Dec 2026, Vendors part 8: Record is retired; a kept loan is drawn above its own form, in the forms' sheet, which the card's Open opens, and a kept purchase is drawn in no form of it */
+      await wakeForms(p5.d, p5.work);
+      const cards = [...p5.d.querySelectorAll("#makerInputs section.maker-input.unsent")].map((c) => c.getAttribute("data-key"));
       const loanWays = ["record.retained.retry", "record.retained.review", "record.retained.cancel"].map((a) => !!byAct(p5.d.querySelector('#makerInputs section.maker-input.unsent[data-key="loan"]') || p5.d, a));
-      ok(cards.length > 0 && !cards.includes("purchase") && cards.includes("loan") && t(cnt) === String(cards.length) && J(loanWays) === J([true, true, true]),
-        "E7 Record's Entry draws and counts no card for a kept purchase (it stands in its sheet), while another kept entry (a loan) is drawn and counted there, with Resend, Update and send and Discard as it was: " + J([cards, t(cnt), loanWays]));
+      ok(cards.length > 0 && !cards.includes("purchase") && cards.includes("loan") && J(loanWays) === J([true, true, true]),
+        "E7 the forms' sheet draws no card for a kept purchase (it stands in its own sheet), while another kept entry (a loan) is drawn there, with Resend, Update and send and Discard as it was: " + J([cards, loanWays]));
       await toVendors(p5);
       const bar = p5.d.getElementById("unsentBar");
       ok(!bar.hidden && bar.parentElement === p5.d.getElementById("oVendors") && /unsent entr/.test(t(bar)),
         "E8 the banner stands over the Vendors place, under its head, as it does over every other place: " + J([bar.hidden, bar.parentElement && bar.parentElement.id]));
       /* a purchase and a loan are both kept: the banner's Open, taken to the oldest's home, would hide the other, so it opens Needs you, where each has its card (a purchase kept alone opens its sheet: E3) */
       await press(p5, bar.querySelector('[data-act="unsent.open"]'));
-      const here = [!p5.d.getElementById("mHome").hidden, p5.d.getElementById("oVendors").hidden, p5.d.getElementById("oRecord").hidden, !!sheet(p5)];
+      const here = [!p5.d.getElementById("mHome").hidden, p5.d.getElementById("oVendors").hidden, !formSheetOpen(p5.d), !!sheet(p5)];
       const both = [ROUTE, "/all/maker/inputs/loan"].map((r) => !!byAct(p5.d, "need.unsent", "u:" + r));
       ok(J(here) === J([true, true, true, false]) && J(both) === J([true, true]),
-        "E8b with a purchase and a loan both kept, the banner's Open goes to Needs you, no sheet and no Record, where the purchase and the loan each have their card: " + J([here, both]));
+        "E8b with a purchase and a loan both kept, the banner's Open goes to Needs you, no sheet and no form, where the purchase and the loan each have their card: " + J([here, both]));
       enter(p5.d, "needs"); await q2(p5);
       const soon = byAct(p5.d, "need.unsent", "u:" + ROUTE);
       await press(p5, soon);

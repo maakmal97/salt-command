@@ -2,7 +2,7 @@
  * Vendors takes Record's slot in Salt Admin's rail (Ambient's tag), with two parts, Vendors and Compare. The list and a vendor's page are drawn by the SAME functions as Customers' (stmt/owner.js partyList, partyRow,
  * partyOpen, partyFilter, partyPage, rateTile) with the side vendor; Orders, Notes and Also a are shared slots. Every figure comes from Part 2's two readings (test/vendor-fixtures.mjs, invented codes). Display only:
  * nothing here prices, books or sends but one note, a partyNote edit through the one sender, which waits under Approve. Each check is red under its own mutation (test/vendors-place.mutations.json).
- *   R   the rail: five places in order with the tag on Vendors and none for Record, the two parts, #record and its forms still reachable by address, the rail's count the vendors To do
+ *   R   the rail: five places in order with the tag on Vendors and none for Record, the two parts, #record landing on Vendors, the rail's count the vendors To do
  *   L   the list: the notice, the counted filters and what each narrows to, the groups, a row's line and its one pill, the foot, the find field, book marks kept off a row
  *   P   a vendor's page: its head (state chip, a chip a book, the big figure and its freight), the groups in order, Where it stands holding only what it holds, the figure's order of cases, Orders, Prices (tiles,
  *       quote, cost, Price history's last eight and Spend's months), Deliveries' two windows, Notes newest first and Add a note with its name check, Loans, Also a customer, the end group and the one pill
@@ -18,7 +18,7 @@
  *   - Compare's column for a vendor with a lot still on order (the canvas draws SD5-NOR there, "1 open", "0 of 12.5", "Late") is not drawn: Part 2 lists in Compare only vendors who have landed a lot, so the fixture's compare
  *     holds none that has not, and a vendor's lots in flight stand on its own page and in the list.
  *   - The canvas's "Offset what each owes" row under Also a customer is Part 8's; Also a customer says what the account owes as the customer's card says it ("They owe RM 100"), as the canvas does. */
-import { richOwnerPage, byAct, enter, actAudit, docActs } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, actAudit, docActs, formSheetOpen } from "./maker-act.mjs";
 import { landingPage } from "../stmt/page.js";
 import { AMB_CSS, SITE_CSS } from "../stmt/statement-css.js";
 import { VENDOR_LIST, VENDOR_PAGES, V_TODAY } from "./vendor-fixtures.mjs";
@@ -95,15 +95,13 @@ export async function run({ ok, pageWork }) {
   ok(!!count && count.textContent === "2" && !count.hidden && /Vendors/.test(vend.getAttribute("aria-label") || ""),
     "R3 the rail's count on Vendors is the vendors To do, the two with a lot late or money to pay: " + (count ? count.textContent + "/" + count.hidden : "none"));
   {
-    /* Record is reached by its address until Part 8: #record opens its place and reads its forms, #record/customers its part, with the way each form was opened by */
+    /* 06 Dec 2026, Vendors part 8: Record is retired; its address lands on Vendors (test/record-retired.mjs C holds each old address), and #vendors/compare is the place's second part */
     w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); await p.work.quiet(); await p.work.quiet();
-    const recShown = !d.getElementById("oRecord").hidden, forms = [...d.querySelectorAll("#makerInputs [data-form]")].map((f) => f.getAttribute("data-form"));
-    w.location.hash = "#record/customers"; w.dispatchEvent(new w.Event("hashchange")); await p.work.quiet();
-    const custOn = d.querySelector('.aparts[data-place="record"] [data-part="customers"]').getAttribute("aria-pressed") === "true";
+    const landed = !d.getElementById("oVendors").hidden && d.querySelector('.aparts[data-place="vendors"] [data-part="vendors"]').getAttribute("aria-pressed") === "true" && !d.getElementById("oRecord");
     w.location.hash = "#vendors/compare"; w.dispatchEvent(new w.Event("hashchange")); await p.work.quiet();
     const cmp = d.querySelector('.aparts[data-place="vendors"] [data-part="compare"]');
-    ok(recShown && forms.includes("sale-or-purchase") && forms.includes("new-customer") && forms.includes("loan") && custOn && !d.getElementById("oVendors").hidden && cmp.getAttribute("aria-pressed") === "true",
-      "R4 #record still opens Record's place and its forms and #record/customers its part, with Vendors in the rail and #vendors/compare its second part: " + J(forms));
+    ok(landed && !d.getElementById("oVendors").hidden && cmp.getAttribute("aria-pressed") === "true",
+      "R4 #record lands on Vendors, on its list, the page holding no Record place, and #vendors/compare is its second part");
   }
   await toVendors(p);
 
@@ -233,7 +231,7 @@ export async function run({ ok, pageWork }) {
     await press(p, byAct(pageOf(p), "vend.orders-log", "SP2-LUM")); await p.work.quiet();
     /* 05 Dec 2026, Vendors part 6: Log a purchase opens its sheet with the vendor filled in and fixed, over the Vendors place, which stays where it was (the sheet's own checks are test/log-purchase.mjs) */
     const lp = d.getElementById("vSheet");
-    ok(!!lp && lp.open !== false && t(lp.querySelector(".amb-sheet__title")) === "Log a purchase" && t(lp.querySelector(".amb-setting__value")) === "SP2-LUM" && !d.getElementById("oVendors").hidden && d.getElementById("oRecord").hidden,
+    ok(!!lp && lp.open !== false && t(lp.querySelector(".amb-sheet__title")) === "Log a purchase" && t(lp.querySelector(".amb-setting__value")) === "SP2-LUM" && !d.getElementById("oVendors").hidden && !d.getElementById("oRecord"),
       "P9 Log a purchase opens its sheet with the vendor in it, over the Vendors place: " + (lp && t(lp.querySelector(".amb-setting__value"))));
     await press(p, byAct(d, "vend.sheet-close"));
     await toVendors(p); await openVendor(p, "SP2-LUM");
@@ -420,11 +418,11 @@ export async function run({ ok, pageWork }) {
       "P37 Loans lists the loans with this code, a row that opens its repayment while any is left and a plain row once repaid, and Lend or borrow: " + J(rowsL));
     await press(p, byAct(lo, "vend.repay", "loan-v1"));
     const pick = d.querySelector('[data-act="record.repay.loan"]');
-    ok(!d.getElementById("oRecord").hidden && !!pick && pick.value === "loan-v1" && !d.querySelector('#makerInputs [data-form="repayment"]').hidden, "P38 a loan row opens Record's repayment form with that loan chosen, as the account card's does: " + (pick ? J(pick.value) : "no select"));
-    await toVendors(p); await openVendor(p, "SP2-LUM");
+    ok(formSheetOpen(d) && !!pick && pick.value === "loan-v1" && !d.querySelector('#makerInputs [data-form="repayment"]').hidden, "P38 a loan row opens the Repayment form, in the forms' sheet, with that loan chosen, as the account card's does (06 Dec 2026, Vendors part 8: Record is retired): " + (pick ? J(pick.value) : "no select"));
+    await press(p, byAct(d, "record.form-back")); await toVendors(p); await openVendor(p, "SP2-LUM");
     await press(p, byAct(pageOf(p), "vend.loan", "SP2-LUM"));
     const party = d.querySelector('[data-act="record.loan.party"]');
-    ok(!d.querySelector('#makerInputs [data-form="loan"]').hidden && !!party && party.value === "SP2-LUM", "P39 Lend or borrow opens Record's loan form with the vendor chosen, by address until Part 8: " + (party ? J(party.value) : "no select"));
+    ok(!d.querySelector('#makerInputs [data-form="loan"]').hidden && formSheetOpen(d) && !!party && party.value === "SP2-LUM", "P39 Lend or borrow opens the Loan form, in the forms' sheet, with the vendor chosen: " + (party ? J(party.value) : "no select"));
     await toVendors(p); await openVendor(p, "SA1-KOV");
     ok(t(pageOf(p).querySelector(".aloans")) === "With SA1-KOVNoneLend or borrow", "P40 a vendor with no loan says None: " + t(pageOf(p).querySelector(".aloans")));
     await openVendor(p, "SP2-LUM");
@@ -454,11 +452,11 @@ export async function run({ ok, pageWork }) {
       && foot.classList.contains("amb-foot") && pageOf(p).lastElementChild === foot && foot.querySelector("button").classList.contains("amb-pill--block"),
     "P44 the end group holds Change a name or place and Place on the map, and the foot's one pill is Log a purchase");
     await press(p, byAct(end, "vend.rename")); const amendWho = d.querySelector('[data-act="record.amend-id.party"]');
-    ok(!d.querySelector('#makerInputs [data-form="change-a-name-or-place"]').hidden && !!amendWho && amendWho.value === "SP2-LUM", "P45 Change a name or place opens Record's form with the vendor chosen, by address: " + (amendWho ? J(amendWho.value) : "no select"));
-    await toVendors(p); await openVendor(p, "SP2-LUM");
+    ok(!d.querySelector('#makerInputs [data-form="change-a-name-or-place"]').hidden && !!amendWho && amendWho.value === "SP2-LUM", "P45 Change a name or place opens its form, in the forms' sheet, with the vendor chosen (06 Dec 2026, Vendors part 8: Record is retired): " + (amendWho ? J(amendWho.value) : "no select"));
+    await press(p, byAct(d, "record.form-back")); await toVendors(p); await openVendor(p, "SP2-LUM");
     await press(p, byAct(pageOf(p).querySelector(".aend"), "vend.place"));
     const placeWho = d.querySelector('[data-act="record.place.party"]');
-    ok(!d.querySelector('#makerInputs [data-form="place-on-the-map"]').hidden && !!placeWho && placeWho.value === "SP2-LUM", "P46 Place on the map opens Record's form with the vendor chosen, by address: " + (placeWho ? J(placeWho.value) : "no select"));
+    ok(!d.querySelector('#makerInputs [data-form="place-on-the-map"]').hidden && !!placeWho && placeWho.value === "SP2-LUM", "P46 Place on the map opens its form, in the forms' sheet, with the vendor chosen: " + (placeWho ? J(placeWho.value) : "no select"));
     await toVendors(p); await openVendor(p, "SP2-LUM");
     /* 05 Dec 2026, Vendors part 6: the foot's pill and a row's pill open the one sheet (it was Record's form), each with its own vendor fixed */
     await press(p, byAct(pageOf(p).querySelector(".afoot"), "vend.log", "SP2-LUM"));
@@ -507,11 +505,11 @@ export async function run({ ok, pageWork }) {
     "N1 New vendor heads Vendors' list and New customer Customers', the same action row with its plus, after the notice: " + t(vrow) + " / " + t(crow));
     await press(p, vrow);
     const form = () => d.querySelector('#makerInputs [data-form="new-customer"]'), role = (k) => d.querySelector('[data-act="record.add-id.role"][data-key="' + k + '"]');
-    ok(!d.getElementById("oRecord").hidden && !!form() && !form().hidden && role("supplier").checked === true && role("customer").checked === false && t(role("supplier").closest("label")) === "Vendor" && !/Supplier/.test(t(form().querySelector("fieldset.maker-tiles, .mrow"))),
-      "N2 New vendor opens Record's Add ID form with its Role set to Vendor, the stored kind still supplier, and the Role's word is Vendor, never Supplier: " + t(role("supplier").closest("label")));
-    await toVendors(p); enter(d, "customers", "accounts"); await p.work.quiet();
+    ok(formSheetOpen(d) && !!form() && !form().hidden && role("supplier").checked === true && role("customer").checked === false && t(role("supplier").closest("label")) === "Vendor" && !/Supplier/.test(t(form().querySelector("fieldset.maker-tiles, .mrow"))),
+      "N2 New vendor opens the Add ID form, in the forms' sheet, with its Role set to Vendor, the stored kind still supplier, and the Role's word is Vendor, never Supplier: " + t(role("supplier").closest("label")));
+    await press(p, byAct(d, "record.form-back")); await toVendors(p); enter(d, "customers", "accounts"); await p.work.quiet();
     await press(p, d.querySelector('#rlist [data-act="acct.new"]'));
-    ok(!form().hidden && role("customer").checked === true && role("supplier").checked === false && !d.getElementById("oRecord").hidden,
+    ok(!form().hidden && role("customer").checked === true && role("supplier").checked === false && formSheetOpen(d),
       "N3 New customer opens the same form with its Role set to Customer");
     const roles = [...d.querySelectorAll('[data-act="record.add-id.role"]')].map((r) => r.getAttribute("data-key") + ":" + t(r.closest("label")));
     ok(roles.includes("supplier:Vendor") && !roles.some((r) => /Supplier/.test(r)), "N4 no choice of the Role says Supplier: " + J(roles));

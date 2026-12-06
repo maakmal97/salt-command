@@ -12,7 +12,7 @@
  *   7  the maker's sheet-follow says what a held order is under in his words, "their friend price", and a partner's and the Floor's unchanged
  *   8  the customer's page and the door carry no friend price: the owner's script travels only on his route (D11)
  * The Desk's own sentences (the refusal) are made by the Desk's functions here, never typed. Drawn by the maker harness (test/maker-act.mjs). */
-import { richOwnerPage, enter, byAct, cardOf, changeSheet, tileGroup } from "./maker-act.mjs";
+import { richOwnerPage, enter, byAct, cardOf, changeSheet, tileGroup, wakeForms } from "./maker-act.mjs";
 import { floorRefusal } from "../engine/stages.mjs";
 import { landingPage } from "../stmt/page.js";
 import { readFileSync } from "node:fs";
@@ -107,7 +107,7 @@ export async function run({ ok, pageWork }) {
   try {
     await rp.work.quiet();
     const d = rp.d, w = rp.w, quiet = () => rp.work.quiet();
-    enter(d, "record"); await quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, rp.work);
     const f = d.querySelector('#makerInputs section.maker-input[data-form="sale-or-purchase"]');
     const A = (a) => byAct(f, a);
     const fire = (c, type) => c.dispatchEvent(new w.Event(type, { bubbles: true }));

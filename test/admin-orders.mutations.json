@@ -270,66 +270,6 @@
   "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button has no name\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at m === \"record\" changed a button that is no longer drawn and turned nothing red; re-aimed at Vendors' button. Vendors' tab carries a count, and the count's drawing (tabCount) names a tab from its data-word, so the button drawn with no name has no word either (with the label alone gone the count put it back, and nothing turned red)"
  },
  {
-  "name": "a form is shown at the menu",
-  "file": "stmt/owner.js",
-  "find": "n.hidden=!here||n.getAttribute('data-form')!==fOpen;",
-  "replace": "n.hidden=!here;"
- },
- {
-  "name": "a form open hides the menu",
-  "file": "stmt/owner.js",
-  "find": "else if(n.hasAttribute('data-formmenu')) n.hidden=!here;",
-  "replace": "else if(n.hasAttribute('data-formmenu')) n.hidden=!here||!!fOpen;"
- },
- {
-  "name": "the way back stays when no form is open",
-  "file": "stmt/owner.js",
-  "find": "else n.hidden=!here||!fOpen;",
-  "replace": "else n.hidden=!here;"
- },
- {
-  "name": "the menu once hidden never comes back",
-  "file": "stmt/owner.js",
-  "find": "var here=!n.hasAttribute('data-in')||!n.hidden;",
-  "replace": "var here=!n.hidden;"
- },
- {
-  "name": "a retained input shows in a part that is not its own",
-  "file": "stmt/owner.js",
-  "find": "var here=!n.hasAttribute('data-in')||!n.hidden;",
-  "replace": "var here=true;"
- },
- {
-  "name": "a retained input stays while a form is open",
-  "file": "stmt/owner.js",
-  "find": "section.setAttribute('data-key',path.split('/').pop());section.setAttribute('data-formmenu','');",
-  "replace": "section.setAttribute('data-key',path.split('/').pop());"
- },
- {
-  "name": "a row opens the wrong form",
-  "file": "stmt/owner.js",
-  "find": "row.addEventListener('click', function(){ openForm(slug); });",
-  "replace": "row.addEventListener('click', function(){ openForm('gift'); });"
- },
- {
-  "name": "a row opens no form",
-  "file": "stmt/owner.js",
-  "find": "row.addEventListener('click', function(){ openForm(slug); });",
-  "replace": "row.addEventListener('click', function(){});"
- },
- {
-  "name": "the menu leaves a form out",
-  "file": "stmt/owner.js",
-  "find": "if(part==='entry') entryRows[slug]=li; else (lists[part].firstChild",
-  "replace": "if(part==='entry'){ if(slug!=='gift') entryRows[slug]=li; } else (lists[part].firstChild"
- },
- {
-  "name": "the menu lists every form under Entry",
-  "file": "stmt/owner.js",
-  "find": "part=form.getAttribute('data-in').replace('record.','');",
-  "replace": "part='entry';"
- },
- {
   "name": "the stock count is not named",
   "file": "stmt/owner.js",
   "find": "countForm.appendChild(el('h3','amb-section','Stock count'));",
@@ -340,30 +280,6 @@
   "file": "stmt/owner.js",
   "find": "    fOpen=slug; sweep();\n",
   "replace": "    fOpen=slug; sweep(); refs('/all/maker/inputs').catch(function(){});\n"
- },
- {
-  "name": "the way back does nothing on a form",
-  "file": "stmt/owner.js",
-  "find": "else if(way==='form') closeForm(); return; }",
-  "replace": "else if(way==='form'){} return; }"
- },
- {
-  "name": "Back leaves him off the row he came from",
-  "file": "stmt/owner.js",
-  "find": "[data-key=\"'+was+'\"]'); if(row&&row.focus) row.focus(); }catch(x){}",
-  "replace": "[data-key=\"'+was+'\"]'); }catch(x){}"
- },
- {
-  "name": "an open form does not take the focus",
-  "file": "stmt/owner.js",
-  "find": "var back=document.getElementById('makerFormBack');\n      back.focus();",
-  "replace": "var back=document.getElementById('makerFormBack');"
- },
- {
-  "name": "the way back is not named for the part",
-  "file": "stmt/owner.js",
-  "find": "amb.circle('All forms','back',{'data-back':'form'})",
-  "replace": "amb.circle('Back','back',{'data-back':'form'})"
  },
  {
   "name": "the owner's script names a variable the customer page names a function",
@@ -450,76 +366,10 @@
   "replace": ""
  },
  {
-  "name": "a form open leaves the grid unmarked",
-  "file": "stmt/owner.js",
-  "find": "if(grid) grid.classList.toggle('open', !!fOpen);",
-  "replace": "if(grid) grid.classList.toggle('open', false);"
- },
- {
-  "name": "the menu is put out of the way by the sweep while a form is open",
-  "file": "stmt/owner.js",
-  "find": "else if(n.hasAttribute('data-formmenu')) n.hidden=!here;",
-  "replace": "else if(n.hasAttribute('data-formmenu')) n.hidden=!here||!!fOpen;"
- },
- {
-  "name": "the row of the form open is not marked",
-  "file": "stmt/owner.js",
-  "find": "if(fOpen&&r.getAttribute('data-key')===fOpen) r.setAttribute('aria-current','true'); else r.removeAttribute('aria-current'); });",
-  "replace": "r.removeAttribute('aria-current'); });"
- },
- {
-  "name": "the forms are left outside the pane",
-  "file": "stmt/owner.js",
-  "find": "if(n.hasAttribute('data-formmenu')) list.appendChild(n); else if(n.hasAttribute('data-form')) pane.appendChild(n);",
-  "replace": "if(n.hasAttribute('data-formmenu')) list.appendChild(n);"
- },
- {
-  "name": "the menu and the retained input are left outside the list",
-  "file": "stmt/owner.js",
-  "find": "if(n.hasAttribute('data-formmenu')) list.appendChild(n); else if(n.hasAttribute('data-form')) pane.appendChild(n);",
-  "replace": "if(n.hasAttribute('data-form')) pane.appendChild(n);"
- },
- {
-  "name": "a form open does not take the menu's place below 960px",
-  "file": "stmt/statement-css.js",
-  "find": "@container amb (max-width: 959px) { .recgrid.open .reclist, .recnone { display: none; } }",
-  "replace": "@container amb (max-width: 959px) { .recgrid.open .reclist, .recnone { display: block; } }"
- },
- {
-  "name": "the pane's invitation is drawn beside a form open",
-  "file": "stmt/statement-css.js",
-  "find": ".recgrid.open .recnone { display: none; }",
-  "replace": ".recgrid.open .recnone { display: block; }"
- },
- {
-  "name": "the menu and the form are not Ambient's panes",
-  "file": "stmt/owner.js",
-  "find": "el('div','amb-split amb-split--panes recgrid')",
-  "replace": "el('div','recgrid')"
- },
- {
-  "name": "the way back still shows beside the menu",
-  "file": "stmt/statement-css.js",
-  "find": "@container amb (min-width: 960px) { #makerFormBack { display: none; } }",
-  "replace": "@container amb (min-width: 960px) { #makerFormBack { display: inline-flex; } }"
- },
- {
   "name": "a count is doubled",
   "file": "stmt/owner.js",
   "find": "Object.prototype.hasOwnProperty.call(n,st)) n[st]++;",
   "replace": "Object.prototype.hasOwnProperty.call(n,st)) n[st]+=2;"
- },
- {
-  "name": "the page lays out the pane again",
-  "file": "stmt/statement-css.js",
-  "find": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); }",
-  "replace": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); } .adm .recpane { overflow-y: auto; }"
- },
- {
-  "name": "the page lays out the grid again",
-  "file": "stmt/statement-css.js",
-  "find": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); }",
-  "replace": ".adm .maker-queue-action { min-width: var(--amb-tap); min-height: var(--amb-tap); } .adm .recgrid { display: grid; }"
  },
  {
   "name": "an order stands in two stages",
@@ -576,12 +426,6 @@
   "replace": ""
  },
  {
-  "name": "every Entry row says Open again",
-  "file": "stmt/owner.js",
-  "find": "var row=sOpen(MENU_NAME[slug]||name,'','record.form',slug)",
-  "replace": "var row=sOpen((MENU_NAME[slug]||name)+' Open','','record.form',slug)"
- },
- {
   "name": "a reward offset is listed as a customer's",
   "file": "stmt/owner.js",
   "find": "kind=offer.associate===false?'customer':'reward'",
@@ -592,12 +436,6 @@
   "file": "stmt/owner.js",
   "find": "parent.appendChild(offsets);",
   "replace": "parent.appendChild(offsets);offsets.appendChild(el('p','msg','One unit off the oldest unpaid order of someone holding a reward.'));"
- },
- {
-  "name": "the second Record heading returns over the forms",
-  "file": "stmt/page.js",
-  "find": "aria-label=\"Record\"></section>",
-  "replace": "aria-label=\"Record\"><h2>Record</h2></section>"
  },
  {
   "name": "the offset button says Send the offset again",
@@ -634,12 +472,6 @@
   "file": "stmt/owner.js",
   "find": "    return d?'Deliver':o.mode==='collect'?",
   "replace": "    return o.status==='placed'?'To decide':d?'Deliver':o.mode==='collect'?"
- },
- {
-  "name": "Entry's forms are not grouped in his order",
-  "file": "stmt/owner.js",
-  "find": "['Everyday',['sale-or-purchase','repayment','stock-count']]",
-  "replace": "['Everyday',['repayment','sale-or-purchase','stock-count']]"
  },
  {
   "name": "a tap on Orders keeps the card open",
@@ -700,5 +532,23 @@
   "file": "stmt/owner.js",
   "find": "payload.qty=Number(quantity.value); payload.mode=termsMode;",
   "replace": ""
+ },
+ {
+  "name": "leaving the place leaves the form open",
+  "file": "stmt/owner.js",
+  "find": "    if(moved2) fOpen=null;",
+  "replace": "    if(false) fOpen=null;"
+ },
+ {
+  "name": "the forms' sheet is not titled by its home's word",
+  "file": "stmt/owner.js",
+  "find": "if(box&&fOpen){ var tt=document.getElementById('mfT'); if(tt) tt.textContent=formTitle(fOpen); }",
+  "replace": ""
+ },
+ {
+  "name": "a form open is not the only one shown",
+  "file": "stmt/owner.js",
+  "find": "n.hidden=n.hasAttribute('data-form')?n.getAttribute('data-form')!==fOpen:n.getAttribute('data-formof')!==fOpen||!fOpen;",
+  "replace": "n.hidden=false;"
  }
 ]

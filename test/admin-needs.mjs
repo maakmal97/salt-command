@@ -19,7 +19,7 @@
  *   9  the 5-second read: only while Needs you or Orders shows and the page is visible, no read twice at once, nothing drawn when nothing
  *      changed, a part he has begun on left alone, a tap in flight kept
  * Drawn by the maker harness (test/maker-act.mjs), whose hooks change what each read answers. */
-import { richOwnerPage, byAct, cardOf } from "./maker-act.mjs";
+import { richOwnerPage, byAct, cardOf, formSheetOpen } from "./maker-act.mjs";
 import { SITE_RECIPES, AMB_CSS } from "../stmt/statement-css.js";
 import worker from "../src/worker.js";
 import { handleMaker } from "../stmt/maker.js";
@@ -272,7 +272,7 @@ export async function run({ ok, pageWork }) {
     /* 27 Oct 2026: a row is changed in the sale form, so an owed card opens it, filled with that row, its pill Record the change */
     const form = d.querySelector('#makerInputs [data-form="sale-or-purchase"]'), pick = form && form.querySelector('[data-act="record.trade.edit"]');
     const pickSend = form && form.querySelector('[data-act="record.trade.send"]');
-    ok(p.where() === "record/entry" && form && !form.hidden && pick && pick.value === "row-1" && pickSend && pickSend.textContent === "Record the change" && pickSend.disabled === false,
+    ok(p.where() === "needs/todo" && form && !form.hidden && formSheetOpen(d) && pick && pick.value === "row-1" && pickSend && pickSend.textContent === "Record the change" && pickSend.disabled === false,
       "Handover on a row with no site order opens the sale form on that row, its pill Record the change: " + JSON.stringify([p.where(), form && form.hidden, pick && pick.value, pickSend && pickSend.textContent]));
     /* 27 Oct 2026: the sale form reads their price on opening (a read by POST), which books nothing */
     const booked = () => p.posts.filter((x) => !/\/trade-reading$/.test(x.route));

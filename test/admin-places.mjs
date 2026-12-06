@@ -16,8 +16,8 @@ import { landingPage, SITE_STYLE } from "../stmt/page.js";
 import { SITE_CSS } from "../stmt/statement-css.js";
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
-/* 05 Dec 2026, Vendors part 5b: Vendors took Record's slot in the rail, so the rail is five places and the page holds six (Record stays, reached by its address until Part 8); PLACES are the places the page holds, RAIL and LABELS the rail's */
-const PLACES = ["needs", "orders", "customers", "vendors", "record", "shop"];
+/* 05 Dec 2026, Vendors part 5b: Vendors took Record's slot in the rail; 06 Dec 2026, Vendors part 8: Record is retired, so the page holds the five places the rail draws; PLACES are the places the page holds, RAIL and LABELS the rail's */
+const PLACES = ["needs", "orders", "customers", "vendors", "shop"];
 const RAIL = ["needs", "orders", "customers", "vendors", "shop"];
 const LABELS = ["Needs you", "Orders", "Customers", "Vendors", "Settings"];
 const PARTS = {
@@ -28,12 +28,11 @@ const PARTS = {
   orders: [["todo", "To do"], ["open", "Open"], ["done", "Done"], ["ended", "Ended"], ["approve", "Approve"], ["payments", "Payments they sent"], ["ledger", "Ledger check"]],
   customers: [["accounts", "Accounts"], ["messages", "Messages"], ["links", "Links"], ["associates", "Associates"]],
   vendors: [["vendors", "Vendors"], ["compare", "Compare"]],
-  record: [["entry", "Entry"], ["customers", "Customers"], ["pricing", "Pricing"]],
-  shop: [["hours", "Hours"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["practice", "Practice"], ["device", "This device"]]
+  shop: [["hours", "Hours"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["pricing", "Pricing"], ["practice", "Practice"], ["device", "This device"]]   /* 06 Dec 2026, Vendors part 8: Pricing came from Record */
 };
 /* the sections that stand for a place or a part, and so show or do not */
-const IDS = ["mHome", "oOrders", "oCustomers", "oVendors", "oVend", "vCompare", "oRecord", "oShop", "makerOrderList", "makerReview", "makerClaims", "makerPools", "oAccts", "makerChatList", "oLinks",
-  "oCards", "oLedger", "makerDrafts", "makerQueueReview", "makerInputs", "makerSchedule", "makerBulletin", "mTest", "oLook", "makerMarket", "makerCalendar"];
+const IDS = ["mHome", "oOrders", "oCustomers", "oVendors", "oVend", "vCompare", "oShop", "makerOrderList", "makerReview", "makerClaims", "makerPools", "oAccts", "makerChatList", "oLinks",
+  "oCards", "oLedger", "makerDrafts", "makerQueueReview", "makerSchedule", "makerBulletin", "mTest", "oLook", "makerMarket", "makerCalendar"];
 const SHOWS = {
   needs: "mHome", "needs/todo": "mHome", "needs/pending": "mHome", "needs/fyi": "mHome",   /* 22 Nov 2026 (the place head): a part of Needs you draws its group in the one list, so the sections that show are the place's alone */
   "orders/todo": "oOrders makerOrderList makerReview", "orders/open": "oOrders makerOrderList makerReview",
@@ -42,16 +41,7 @@ const SHOWS = {
   "customers/accounts": "oCustomers oAccts", "customers/messages": "oCustomers makerChatList", "customers/links": "oCustomers oLinks",
   "customers/associates": "oCustomers oCards",
   "vendors/vendors": "oVendors oVend", "vendors/compare": "oVendors vCompare",
-  "record/entry": "oRecord makerInputs", "record/customers": "oRecord makerInputs",
-  "record/pricing": "oRecord makerInputs",
-  "shop/hours": "oShop makerSchedule", "shop/market": "oShop makerMarket", "shop/calendar": "oShop makerCalendar", "shop/notice": "oShop makerBulletin", "shop/group": "oShop makerPools", "shop/practice": "oShop mTest", "shop/device": "oShop oLook"
-};
-/* the forms of Record, by the part each belongs to (the page also draws an Unsent entry for the loan this device kept) */
-const FORMS = {
-  /* 27 Oct 2026: a retained input is read by its heading, a menu row by its name, three words at most (Reopen an order, Name or place, Map point) */
-  entry: ["Unsent entry", "Sale or purchase", "Repayment", "Stock count", "Gift", "Loan", "Rewards", "Offsets"],   /* 27 Oct 2026, his word: Correct a row and Reopen are reached from the sale form, no row of a menu */
-  customers: ["New customer", "Make an associate", "Name or place", "Map point"],
-  pricing: ["Printed sizes", "Desk reminders"]   /* Their % and Partner on the account card since 26 Oct 2026; his Ask G orders the rest */
+  "shop/hours": "oShop makerSchedule", "shop/market": "oShop makerMarket", "shop/calendar": "oShop makerCalendar", "shop/notice": "oShop makerBulletin", "shop/group": "oShop makerPools", "shop/pricing": "oShop", "shop/practice": "oShop mTest", "shop/device": "oShop oLook"
 };
 /* what each entry reads, by route: the place on tapping its item, the part on tapping its tab */
 /* 06 Dec 2026, Vendors part 7: Orders reads the purchases too, the vendors' list reading its lots are drawn from */
@@ -111,8 +101,8 @@ export async function run({ ok, pageWork }) {
     const form = (place) => { const s = stripsOf(place); return s.length ? s.flatMap((x) => [...x.querySelectorAll("button")]).map((b) => b.getAttribute("data-part") + ":" + b.firstChild.textContent + ":" + b.getAttribute("data-act")) : null; };
     const wantParts = (place) => (place === "orders" ? PARTS[place].slice(0, 4) : PARTS[place]).map(([k, t]) => k + ":" + t + ":part." + place + "." + k);
     /* 22 Nov 2026 (the place head): Needs you has a strip too, five in all, each in its place's head */
-    ok(strips.length === 6 && PLACES.every((m) => same(form(m), wantParts(m))),
-      "Needs you, Orders, Customers, Vendors, Record and Shop each have their parts in order, each tab with its act: " + JSON.stringify(PLACES.map(form)));
+    ok(strips.length === 5 && PLACES.every((m) => same(form(m), wantParts(m))),
+      "Needs you, Orders, Customers, Vendors and Settings each have their parts in order (Settings' Pricing came from Record), each tab with its act: " + JSON.stringify(PLACES.map(form)));
     /* 20 Oct 2026 (Counter Batch C): Customers' parts are the system's slider (26 Oct 2026, the tight one); Record's three left it on 25 Oct 2026 (his Ask A) */
     /* 25 Oct 2026 (Salt Admin Shop, Orders and Record): Shop's four, Orders' two rows and Record's three are the Nav bar's text tabs, as Needs you's kinds */
     /* 2 Nov 2026: Orders' four parts are one Segment, as Customers' */
@@ -154,19 +144,9 @@ export async function run({ ok, pageWork }) {
     }
     const wrong = Object.keys(SHOWS).filter((k) => seen[k] !== SHOWS[k]);
     ok(wrong.length === 0, "each part shows its own sections and no other, and only its own place's: " + JSON.stringify(wrong.map((k) => [k, seen[k]])));
-    /* a part shows a menu of its forms by name, and a retained input above it; a form is shown when its row is tapped (test/admin-orders.mjs) */
-    const formsIn = (part) => {
-      const kept = [...d.querySelectorAll("#makerInputs .maker-input")].filter(shown).map((f) => (f.querySelector("h3") || {}).textContent);
-      const rows = [...d.querySelectorAll('#makerMenu [data-act="record.form"]')].filter(shown).map((r) => r.querySelector(".amb-setting__name").textContent);   /* 27 Oct 2026 (Record in the language of Shop's This device): a menu row is a settings row, its name the label, three words at most */
-      return kept.concat(rows);
-    };
-    const byPart = {};
-    await p.tap("nav.record");
-    for (const part of ["entry", "customers", "pricing"]) { await p.tap("part.record." + part); byPart[part] = formsIn(part); }
-    /* 27 Oct 2026: the two forms off the menu are still built, reached from the sale form (Other fields, a cancelled row's Reopen) */
-    const every = [...d.querySelectorAll("#makerInputs .maker-input")].filter((f) => !["correct-a-row", "reopen-a-cancelled-order"].includes(f.getAttribute("data-form"))).length;
-    ok(same(byPart, FORMS) && Object.values(byPart).flat().length === every && !!d.querySelector('#makerInputs [data-form="correct-a-row"]'),
-      "each form of Record is named in the menu of one part, Entry, Customers or Pricing, and in no other, a retained input above it: " + JSON.stringify(byPart) + " of " + every);
+    /* 06 Dec 2026, Vendors part 8: Record is retired, so no place shows a menu of forms: the forms stand in the forms' sheet, shut, until a home opens one (test/record-retired.mjs holds each home) */
+    ok(!d.getElementById("oRecord") && !d.getElementById("makerMenu") && d.querySelectorAll("#makerInputs [data-form]").length === 0 && !shown(d.getElementById("makerInputs")),
+      "no place shows a menu of forms and the forms' sheet is shut and holds no form until a home opens one");
 
     /* 5. ORDERS BY STAGE */
     await p.tap("nav.orders");
@@ -201,7 +181,7 @@ export async function run({ ok, pageWork }) {
     await p.tap("nav.shop");
     const addresses = { "#maker": "orders orders/todo", "#more": "shop shop/hours", "#accounts": "customers customers/accounts",
       "#links": "customers customers/links", "#cards": "customers customers/associates", "#needs": "needs needs/todo", "#needs/pending": "needs needs/pending", "#needs/fyi": "needs needs/fyi", "#orders/ready": "orders orders/open",
-      "#record/pricing": "record record/pricing", "#record/approve": "orders orders/approve", "#customers/messages": "customers customers/messages", "#orders/nowhere": "orders orders/todo" };
+      "#record": "vendors vendors/vendors", "#record/entry": "vendors vendors/vendors", "#record/customers": "customers customers/accounts", "#record/pricing": "shop shop/pricing", "#record/approve": "orders orders/approve", "#customers/messages": "customers customers/messages", "#orders/nowhere": "orders orders/todo" };
     const got = {};
     for (const hash of Object.keys(addresses)) got[hash] = await go(hash);
     const badAddr = Object.keys(addresses).filter((h) => got[h] !== addresses[h]);
@@ -212,10 +192,10 @@ export async function run({ ok, pageWork }) {
     /* each event moves him on its own: the address is set without one, then the one event is fired by hand */
     w.history.replaceState(null, "", "#record/pricing"); w.dispatchEvent(new w.PopStateEvent("popstate")); await p.work.quiet(); const viaPop = p.where();
     w.history.replaceState(null, "", "#shop"); w.dispatchEvent(new w.HashChangeEvent("hashchange")); await p.work.quiet(); const viaHash = p.where();
-    ok(viaPop === "record record/pricing" && viaHash === "shop shop/hours", "Back and Forward (popstate) and an address typed in (hashchange) each move him on their own: " + JSON.stringify([viaPop, viaHash]));
+    ok(viaPop === "shop shop/pricing" && viaHash === "shop shop/hours", "Back and Forward (popstate) and an address typed in (hashchange) each move him on their own: " + JSON.stringify([viaPop, viaHash]));
     const at = async (hash) => { const q = await drawn({ pageWork, hash }); try { return [q.where(), q.w.location.hash, q.gets()]; } finally { q.w.close(); } };
     const [a1, a2, a3, a4] = [await at("#maker"), await at("#record/pricing"), await at("#cards"), await at("#record/approve")];
-    ok(a1[0] === "orders orders/todo" && a1[1] === "#orders" && a2[0] === "record record/pricing" && a2[1] === "#record/pricing"
+    ok(a1[0] === "orders orders/todo" && a1[1] === "#orders" && a2[0] === "shop shop/pricing" && a2[1] === "#shop/pricing"
       && a3[0] === "customers customers/associates" && a3[1] === "#customers/associates" && a4[0] === "orders orders/approve" && a4[1] === "#orders/approve",
     "a page opened on an address is on the place and part it names, and its address is the new one; the old #record/approve is Orders > Approve: " + JSON.stringify([a1, a2, a3, a4]));
 
@@ -255,8 +235,8 @@ export async function run({ ok, pageWork }) {
       await step("part.customers.associates", reads("assoc"));
       await step("part.customers.accounts", reads());
       await step("part.customers.associates", reads());
-      await step("nav.record", reads("inputs", "offsets"));
-      for (const part of ["entry", "customers", "pricing"]) await step("part.record." + part, reads());
+      /* 06 Dec 2026, Vendors part 8: Record is retired; Settings' Pricing reads nothing on entering (a form reads its catalogue when its row opens it) */
+      await step("nav.shop", reads("hours", "points")); await step("part.shop.pricing", reads());
       await step("nav.orders", reads("review", "claims", "vendors"));
       /* 2 Nov 2026: Approve has no control in the Segment (the bar's Approve is fresh and reads the place too), so its address is what is typed in: it reads its own part alone */
       { r.log.length = 0; const e = fires(r.w, "hashchange"); r.w.location.hash = "#orders/approve"; await e; await r.work.quiet(); entry.push(["#orders/approve", r.gets(), reads("review")]); }

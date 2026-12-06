@@ -9,7 +9,7 @@ import { queueSale, queueResourceTrades } from "../src/orders.js";
 import { admitInputs } from "../src/input-admission.js";
 import E from "../engine/position.mjs";
 import { world } from "./maker-trades.mjs";
-import { tile, tileGroup } from "./maker-act.mjs";
+import { tile, tileGroup, wakeForms } from "./maker-act.mjs";
 
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const seal = (text) => ({ v: 1, salt: Buffer.alloc(16, 1).toString("base64"),
@@ -89,7 +89,7 @@ async function owner(wd, pageWork) {
       work = pageWork(win);
     }
   });
-  /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView); await work.quiet();
+  /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(dom.window.document, work);
   const set = (root, name, value) => {
     if (tileGroup(root, name)) { tile(root, name, value); return; }   /* a few, fixed choices are tiles, and a tap on one is the change */
     const node = field(root, name); node.value = value;

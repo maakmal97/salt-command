@@ -13,7 +13,7 @@ import { makerInputCatalog, makerLedgerAmendment } from "../src/maker-inputs.js"
 import { readBook } from "../tools/book.mjs";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { buildSeed } from "../tools/d1.mjs";
-import { tileValues } from "./maker-act.mjs";
+import { tileValues, wakeForms } from "./maker-act.mjs";
 
 class Store {
   values = new Map();
@@ -178,14 +178,14 @@ export async function run({ ok }) {
     const editor = () => [...doc.querySelectorAll("#makerInputs .maker-input")].find((s) => s.querySelector("h3").textContent === "Correct a row");
     const press = (root, text) => [...root.querySelectorAll("button")].find((b) => b.textContent === text).click();
     const change = (node, value) => { node.value = value; node.dispatchEvent(new window.Event("change", { bubbles: true })); };
-    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(doc);
     await until(() => editor());
     const ed = editor(), rowSel = fieldIn(ed, "Which row");
     const kinds = () => tileValues(ed, "What to do").join(",");
     change(rowSel, "row-default-01");
     const defaultKinds = kinds(), defaultLabel = rowSel.options[rowSel.selectedIndex].textContent;
     change(rowSel, "row-open-0001");
-    ok(defaultKinds === "Correction" && /, defaulted$/.test(defaultLabel) && kinds().split(",").length === 6,
+    ok(defaultKinds === "Correction" && /, defaulted$/.test(defaultLabel) && kinds() === "Correction,Fulfilment,Cancellation",   /* 06 Dec 2026, Vendors part 8: an open lot keeps three kinds; Payment, Receipt and Default are its card's (Money paid, Goods received, Never delivered) */
       "a defaulted row is marked and offers a Correction only; an open lot keeps its kinds: " + defaultKinds + " / " + defaultLabel + " / " + kinds());
 
     change(fieldIn(ed, "What to change"), "orderCode");

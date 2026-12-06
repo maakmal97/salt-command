@@ -13,6 +13,7 @@ import { makerInputCatalog, makerLedgerAmendment } from "../src/maker-inputs.js"
 import { reviving, draftRow } from "../src/drafter.js";
 import { readBook } from "../tools/book.mjs";
 import { buildSeed } from "../tools/d1.mjs";
+import { wakeForms } from "./maker-act.mjs";
 class Store {
   values = new Map();
   async get(key, type) { const v = this.values.get(key) ?? null; return v === null || type !== "json" ? v : JSON.parse(v); }
@@ -172,7 +173,7 @@ export async function run({ ok }) {
     const pause = (ms = 40) => new Promise((resolve) => setTimeout(resolve, ms));
     const section = () => [...doc.querySelectorAll("#makerInputs .maker-input")].find((s) => s.querySelector("h3").textContent === "Reopen a cancelled order");
     const press = (root, text) => [...root.querySelectorAll("button")].find((b) => b.textContent === text).click();
-    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(doc);
     await until(() => section());
     const sec = section(), select = sec.querySelector("select");
     ok(select && [...select.options].map((o) => o.value).join(",") === "rv-a",

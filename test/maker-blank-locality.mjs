@@ -5,7 +5,7 @@ import { JSDOM } from "jsdom";
 import { landingPage } from "../stmt/page.js";
 import { handleMaker } from "../stmt/maker.js";
 import worker from "../src/worker.js";
-import { tile, unlockPage } from "./maker-act.mjs";
+import { tile, unlockPage, wakeForms } from "./maker-act.mjs";
 
 export async function run({ ok, pageWork }) {
   const pass = "invented-vault-pass", key = "blank-locality-fixture-capability";
@@ -92,7 +92,7 @@ export async function run({ ok, pageWork }) {
       }
     });
     try {
-      /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView);
+      /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(dom.window.document, work);
       if (!await work.quiet()) throw new Error("Maker inputs did not settle.");
       const section = [...dom.window.document.querySelectorAll("#makerInputs .maker-input")]
         .find((s) => s.querySelector("h3").textContent === "New customer");

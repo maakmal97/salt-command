@@ -9,7 +9,7 @@
  *   B  a tap that fails after the pair is prepared leaves a draft with no plain places map in it, Place on the map's included (its locality is not on the list)
  *   C  the lock (Lock, and a page hidden) lets all three drafts go, having held them until then
  * Drawn by the maker harness (test/maker-act.mjs), which seals the invented names, places and slip key under one invented password. */
-import { richOwnerPage, byAct, slipFixture, unlockPage } from "./maker-act.mjs";
+import { richOwnerPage, byAct, slipFixture, unlockPage, wakeForms } from "./maker-act.mjs";
 
 export async function run({ ok, pageWork }) {
   const fix = await slipFixture();
@@ -26,8 +26,7 @@ export async function run({ ok, pageWork }) {
   const held = async () => {
     const p = await open();
     await p.work.quiet();
-    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(p.d.defaultView); await p.work.quiet();
-    p.d.querySelector('[data-act="part.record.customers"]').click(); await p.work.quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(p.d, p.work);
     await unlockPage(p.w, p.work, fix.pass);
     const add = p.form("New customer"), amend = p.form("Change a name or place"), place = p.form("Place on the map");
     p.refuse["/all/maker/inputs/add-id"] = "The Desk is busy."; p.refuse["/all/maker/inputs/amend-id"] = "The Desk is busy.";

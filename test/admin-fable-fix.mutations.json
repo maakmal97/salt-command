@@ -24,16 +24,16 @@
   "replace": "#rmsg:empty { margin: 16px 0 0; min-height: 1.4em; }"
  },
  {
-  "name": "Record's place is no amb-place",
-  "file": "stmt/page.js",
-  "find": "<div id=\"oRecord\" class=\"aplace amb-place\" data-in=\"record\" hidden>",
-  "replace": "<div id=\"oRecord\" class=\"aplace\" data-in=\"record\" hidden>"
+  "name": "the forms' sheet is not a dialog on the body",
+  "file": "stmt/owner.js",
+  "find": "    document.body.appendChild(box);\n    return box;",
+  "replace": "    roster.appendChild(box);\n    return box;"
  },
  {
-  "name": "Record's forms are no amb-place",
-  "file": "stmt/page.js",
-  "find": "<section id=\"makerInputs\" class=\"amb-place\"",
-  "replace": "<section id=\"makerInputs\""
+  "name": "the forms' sheet's body is no #makerInputs",
+  "file": "stmt/owner.js",
+  "find": "ttl.id='mfT'; body.id='makerInputs';",
+  "replace": "ttl.id='mfT'; body.id='makerForms';"
  },
  {
   "name": "the glance stands before the split again",
@@ -106,12 +106,6 @@
   "file": "stmt/page.js",
   "find": "<div class=\"amb-settings\" id=\"anone\"><h3 class=\"amb-settings__head\">No account open</h3><ul class=\"amb-settings__list\"><li><div class=\"amb-setting\"><span class=\"amb-setting__name\">Choose an account.</span></div></li></ul></div>",
   "replace": "<p class=\"amb-empty\" id=\"anone\">Choose an account.</p>"
- },
- {
-  "name": "Record's empty pane is a bare line again",
-  "file": "stmt/owner.js",
-  "find": "var none=sGroup('No form open','rnone recnone'); none.list.appendChild(sLi(sRead('Choose a form to open it here.'))); pane.appendChild(none);",
-  "replace": "pane.appendChild(el('p','amb-prose rnone recnone','Choose a form to open it here.'));"
  },
  {
   "name": "the hours chip (Ambient's status state) is no 44px hit area (22 Nov 2026, the place head)",

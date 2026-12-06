@@ -11,7 +11,7 @@
  *   g  when the Correction's post fails, the next tap posts the Correction again and then the Fulfilment
  *   h  the Desk's reading of a sale with no total is only its price (direction, book, units, card), and the card is the engine's cardAt figure for that customer and size
  * Drawn by the maker harness (test/maker-act.mjs). */
-import { richOwnerPage, byAct, enter, tileGroup } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, tileGroup, wakeForms } from "./maker-act.mjs";
 import { fixturePricing } from "./maker-trade-reading.mjs";
 import { makerTradeReading } from "../src/maker-inputs.js";
 import { cardAt } from "../src/orders.js";
@@ -40,7 +40,7 @@ export async function run({ ok, pageWork }) {
   try {
     await p.work.quiet();
     const d = p.d, w = p.w, quiet = () => p.work.quiet();
-    enter(d, "record"); await quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
     const f = d.querySelector('#makerInputs section.maker-input[data-form="sale-or-purchase"]');
     const A = (a, k) => byAct(f, a, k);
     const fire = (c, type) => c.dispatchEvent(new w.Event(type, { bubbles: true }));
@@ -58,17 +58,17 @@ export async function run({ ok, pageWork }) {
     const tail = f.querySelector(".maker-trade-tail"), tailNames = tail ? [...tail.children].map((c) => t(c.querySelector(".amb-field__label"))) : [];   /* 16 Nov 2026, the move to Ambient (place I): the tail is Ambient's fields */
     ok(seq.every((x, i) => !!x && (i === 0 || after(seq[i - 1], x))) && !!tail && after(seq[6], tail) && J(tailNames) === J(["Handover", "Freight", "Handed over", "Cash paid"])
       /* 5 Nov 2026 (the pane): the pill is the form's pinned foot, a child of the form */
-      && after(tail, A("record.trade.send")) && pill() === "Log a purchase" && A("record.trade.send").parentElement.parentElement === f && A("record.trade.send").parentElement.matches(".mfoot")
+      && after(tail, A("record.trade.send")) && pill() === "Record the change" && A("record.trade.send").parentElement.parentElement === f && A("record.trade.send").parentElement.matches(".mfoot")
       && !f.querySelector(":scope > .amb-field [data-act='record.trade.cash'], :scope > .amb-field [data-act='record.trade.moved']"),
-      "the form stands in his order: Row, Type, Book, Who, Date, Units, Price, then Handover, Freight (a sale's Delivery), Handed over and Cash paid in one tail list, then Log a purchase (the pill with no row chosen, 03 Nov 2026; Add a book left for the sheet, 05 Dec 2026): "
+      "the form stands in his order: Row, Type, Book, Who, Date, Units, Price, then Handover, Freight (a sale's Delivery), Handed over and Cash paid in one tail list, then Record the change (06 Dec 2026, Vendors part 8: the form only changes a row, so its pill is that whatever is chosen; it was Log a purchase with no row chosen from 03 Nov 2026, and a new purchase is the Log a purchase sheet since 05 Dec 2026): "
         + J([seq.map((x) => !!x), tailNames, pill()]));
 
     /* 03 Nov 2026 (his decision: Record records no new sale; rule 2 with a note for the owner): from here to the end of b and c the form is held with its Type forced to Sale, which it still takes
        and then refuses to send (test/order-stream-v6.mjs R3), because the pill's follow, the wheels and their price fill are the code that runs there; every change of a sale's row, d to g, is unaffected */
     const typeTap = async (v) => { const b = byAct(f, "record.trade.direction", v); if (b) b.click(); await quiet(); return pill(); };
     const asPurchase = await typeTap("purchase"), asSale = await typeTap("sale");
-    /* 05 Dec 2026, Vendors part 6: with no row chosen a purchase's pill is Log a purchase (it opens the sheet), a sale's still Record the sale */
-    ok(asPurchase === "Log a purchase" && asSale === "Record the sale", "the pill follows the Type: Log a purchase, then Record the sale again: " + J([asPurchase, asSale]));
+    /* 06 Dec 2026, Vendors part 8: the form only changes a row; a new purchase is the Log a purchase sheet and a new sale is Order for them, so its pill is Record the change whatever the Type (it followed the Type until now: Log a purchase, Record the sale) */
+    ok(asPurchase === "Record the change" && asSale === "Record the change", "the pill is Record the change whatever the Type, never Log a purchase or Record the sale: " + J([asPurchase, asSale]));
 
     /* b */
     const who = A("record.trade.party"), list = f.querySelector("#makerWhoList"), units = A("record.trade.units"), moved = A("record.trade.moved");
@@ -147,11 +147,9 @@ export async function run({ ok, pageWork }) {
     enter(d, "orders"); await quiet();
     w.__owner("amendFor('row-4')"); await quiet();
     const viaAmend = [A("record.trade.edit").value, pill(), shown(f)];
-    const heads = [...d.querySelectorAll('#makerMenu [data-in="record.entry"] > .amb-settings > .amb-settings__head')].map(t);
     ok(!!open && t(open) === "row-1" && J(viaLedger) === J(["row-1", "Record the change", true]) && J(viaAmend) === J(["row-4", "Record the change", true])
-      && J(heads) === J(["Everyday", "Now and then"])
       && J(more) === J(["Other fields"]) && J(fixAt) === J(["row-1", true, false]),
-      "a Ledger row's reference and amendFor open the sale form on that row, Record's menu has no Fixing group, and Other fields (to Correct a row) sits under the form and opens Correct a row on that row: " + J([viaLedger, viaAmend, more, fixAt, heads]));
+      "a Ledger row's reference and amendFor open the sale form on that row, and Other fields (to Correct a row) sits under the form and opens Correct a row on that row: " + J([viaLedger, viaAmend, more, fixAt]));
 
     /* g */
     await choose("row-1");

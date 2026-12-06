@@ -11,7 +11,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { byAct, richOwnerPage, drawEverything } from "./maker-act.mjs";
+import { byAct, richOwnerPage, drawEverything, wakeForms } from "./maker-act.mjs";
 
 const REPO = join(import.meta.dirname, "..");
 const strip = (c) => c.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -106,8 +106,8 @@ export async function run({ ok, pageWork }) {
     ok(!own.some(([sel]) => /\.abar\b|\.salt-deskbar|\.cbar\b|\.chead\b|\.crtitle|\.crbrand|\.salt-rail|\.salt-appbar/.test(sel)), "and none of the old bar, rail or header is styled");
     const od = new JSDOM(landingPage("", "nct", { master: "fixture-master", accounts: [] })).window.document;
     const heroes = [...od.querySelectorAll("#roster > main > [data-in] > header.amb-hero")].map((h) => h.querySelector(".amb-hero__title").textContent);
-    /* 05 Dec 2026, Vendors part 5b: Vendors stands before Record, which keeps its place on the page though it left the rail */
-    ok(JSON.stringify(heroes) === JSON.stringify(["Needs you", "Orders", "Customers", "Vendors", "Record", "Settings"]) && !od.querySelector("#roster .salt-deskbar, #roster .salt-rail")
+    /* 05 Dec 2026, Vendors part 5b: Vendors stood before Record, which kept its place on the page though it left the rail; 06 Dec 2026, Vendors part 8: Record is retired, so the page holds five */
+    ok(JSON.stringify(heroes) === JSON.stringify(["Needs you", "Orders", "Customers", "Vendors", "Settings"]) && !od.querySelector("#roster .salt-deskbar, #roster .salt-rail")
       && ![...od.querySelectorAll("#roster .amb-hero")].some((e) => /Salt Admin/.test(e.textContent)) && od.querySelectorAll("#roster h1.sr").length === 0,
       "each of his places opens with its hero, the place's name its title, and no bar, rail or brand repeated over each: " + JSON.stringify(heroes));
     const cd = new JSDOM(landingPage("abcd-efgh", "nct", null)).window.document, hero = cd.querySelector("#tabs > main > header.amb-hero");
@@ -180,16 +180,14 @@ export async function run({ ok, pageWork }) {
     let bad = [], seen = 0, sels = 0, selBad = [];
     const audit = () => { seen += d.querySelectorAll(".lbl, .amb-field__label").length; bad.push(...labelsBad(d));
       for (const x of d.querySelectorAll("select")) { sels++; if (!x.classList.contains("salt-field__select") && !x.classList.contains("amb-input")) selBad.push(x.getAttribute("data-act") || x.className); } };
-    await click(byAct(d, "nav.record")); await click(byAct(d, "part.record.entry"));
-    const forms = [...d.querySelectorAll('[data-act="record.form"]')].length;
-    for (let i = 0; i < forms; i++) {
-      const back = d.getElementById("makerFormBack"); if (back && !back.hidden) back.click();
-      const r = [...d.querySelectorAll('[data-act="record.form"]')][i]; if (r) { await click(r); audit(); }
-    }
-    ok(forms >= 10 && seen >= 25 && bad.length === 0, `every label on Record's ${forms} forms is the system's Field label, and every legend its label modifier (${seen} read; bare: ${bad.slice(0, 3).join(" | ") || "none"})`);
+    /* 06 Dec 2026, Vendors part 8: Record is retired; its forms stand in the forms' sheet, all drawn once by the first home that opens one, so one audit reads every form */
+    await wakeForms(d, work);
+    const forms = [...d.querySelectorAll("#makerInputs [data-form]")].length;
+    audit();
+    ok(forms >= 10 && seen >= 25 && bad.length === 0, `every label on the forms' sheet's ${forms} forms is the system's Field label, and every legend its label modifier (${seen} read; bare: ${bad.slice(0, 3).join(" | ") || "none"})`);
     /* 18 Oct 2026: a select is the system's, so its open list is the Desk's slate under salt ink (.salt-field__select option) and never the well this page once set */
     ok(sels >= 10 && selBad.length === 0 && !SITE_ALL.some(([sel]) => /(^|[\s>+~,])option\b/.test(sel)),
-      `every select on Record's forms wears Ambient's input, whose open list is the device's own, and the page sets no list colour of its own (${sels} read; bare: ${selBad.slice(0, 3).join(" ") || "none"})`);
+      `every select on the forms' sheet's forms wears Ambient's input, whose open list is the device's own, and the page sets no list colour of its own (${sels} read; bare: ${selBad.slice(0, 3).join(" ") || "none"})`);
 
     /* a book on a row wears the Product tag, the book's mark in it and no word for the book (his word of 12 Oct 2026), its hue the book's own accent token, and no style attribute (the Counter's policy refuses one) */
     await click(byAct(d, "nav.orders")); await click(byAct(d, "part.orders.approve"));

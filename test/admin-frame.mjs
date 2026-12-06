@@ -23,7 +23,7 @@
  * that: Ambient's rules as carried, his shell wearing it, and nothing of the old frame left (paneFit, --salt-pane-h, --salt-frame-h, the foot's
  * place under 1080px, data-footed). The places' records keep their present markup (F2.2, F5, F7 to F10) until their builders draw the splits.
  * Every assertion is red under its own mutation (test/admin-frame.mutations.json). Every code and word is invented. */
-import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, wakeForms, openForm } from "./maker-act.mjs";
 import { ownerCss } from "./admin-tablet.mjs";
 import { JSDOM } from "jsdom";
 import { AMB_CSS, AMB_JS } from "../stmt/statement-css.js";
@@ -78,7 +78,7 @@ export async function run({ ok, pageWork }) {
     const chainOf = (sp) => { const out = []; let e = sp.parentElement; while (e && !e.classList.contains("amb-screen")) { out.push(e); e = e.parentElement; } return out; };
     const splits = [...d.querySelectorAll("#roster .amb-split--panes")], bad = splits.filter((sp) => { const c = chainOf(sp); return !c.length || c.length > 3 || c.some((e) => !e.classList.contains("amb-place")) || sp.classList.contains("amb-place"); }).map((sp) => sp.id || sp.className);
     const after = splits.filter((sp) => [...sp.parentElement.children].slice([...sp.parentElement.children].indexOf(sp) + 1).some((x) => !x.hidden && !x.hasAttribute("data-in"))).map((sp) => sp.id || sp.className);
-    ok(splits.length === 7 && !bad.length && !after.length && d.querySelector("#nlist").parentElement.contains(d.getElementById("nStock")) && d.querySelector("#oRecord").classList.contains("amb-place"),   /* 17 Nov 2026, the move to Ambient (Fable's review, item 1): Record is a place of the chain too, so its forms' panes take the screen */
+    ok(splits.length === 7 && !bad.length && !after.length && d.querySelector("#nlist").parentElement.contains(d.getElementById("nStock")),   /* 17 Nov 2026, the move to Ambient (Fable's review, item 1): Record was a place of the chain too; 06 Dec 2026, Vendors part 8: it is retired, its forms are one sheet */
       /* 05 Dec 2026, Vendors part 5b: the vendors' list and a vendor's page are one more split of panes, in the same chain of places, so seven */
       "F2.3 every split of panes on his page (Needs you, Orders, Payments, accounts, messages, vendors, Shop's hours) stands in a chain of places from the screen, none a place itself, nothing shown after it: " + J({ n: splits.length, bad, after }));
     const css = html.replace(/<script[\s\S]*?<\/script>/g, "");
@@ -149,11 +149,10 @@ export async function run({ ok, pageWork }) {
       ok(!!of && of.classList.contains("amb-foot") && !!of.querySelector(".amb-pill") && !of.closest(".odecide, .ordend")
         && !!oc.querySelector(".odecide") && !of.querySelector('[data-act="order.decline"]') && !!oc.querySelector('.ordend [data-act="order.decline"]'),
         "F8 an order's stage pill is the card's foot, last and outside the two columns; Decline the order stays in the ends: " + (of ? of.className + " " + of.textContent.slice(0, 40) : "no card"));
-      enter(d, "record", "entry"); await p.work.quiet();
-      await click(byAct(d, "record.form", "sale-or-purchase"));
-      const send = byAct(d, "record.trade.send"), mf = send && send.parentElement;
-      ok(!!mf && mf.classList.contains("amb-foot") && mf.parentElement.matches("section.maker-input") && mf.parentElement.closest(".recpane.amb-stack") !== null,
-        "F9.1 a Record form's one pill is its amb-foot, a child of the form, in the pane's stack: " + (mf ? mf.className : "none"));
+      /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await openForm(p, "gift");   /* 06 Dec 2026, Vendors part 8: Gift is a row of the account card, opening its sheet */
+      const send = byAct(d, "record.gift.send"), mf = send && send.parentElement;
+      ok(!!mf && mf.classList.contains("amb-foot") && mf.parentElement.matches("section.maker-input") && mf.parentElement.closest(".amb-sheet__body") !== null,
+        "F9.1 a form's one pill is its amb-foot, a child of the form, in the forms' sheet's body: " + (mf ? mf.className : "none"));
       const loan = byAct(d, "record.loan.send");
       ok(!!loan && loan.parentElement.classList.contains("amb-foot") && [...d.querySelectorAll(".mfoot .amb-pill--quiet:not([hidden]), .mfoot .salt-ghost:not([hidden])")].length === 0,
         "F9.2 every form's pill is its foot (the loan's too), and no ghost but a half-sent Discard stands in a foot");

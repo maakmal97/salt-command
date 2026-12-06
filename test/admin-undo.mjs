@@ -28,7 +28,7 @@ import { NEWS } from "../stmt/sw.js";
 import { approveFigures } from "../src/approve-figures.js";
 import { plan } from "../tools/fold.mjs";
 import POSITION_ENGINE from "../engine/position.mjs";
-import { richOwnerPage, byAct, changeSheet } from "./maker-act.mjs";
+import { richOwnerPage, byAct, changeSheet, wakeForms } from "./maker-act.mjs";
 
 const J = JSON.stringify, E = POSITION_ENGINE;
 const D = "2026-10-15", D0 = "2026-10-02";
@@ -434,7 +434,7 @@ export async function run({ ok, pageWork }) {
       : /^\/all\/maker\/orders\/[0-9]{14}-[a-z0-9]+\/restate$/.test(route) ? { ok: true, draft: "x", status: "pending" } : undefined });
   try {
     await pc.work.quiet();
-    byAct(pc.d, "nav.record").click(); await pc.work.quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(pc.d, pc.work);
     const ed = [...pc.d.querySelectorAll("#makerInputs section.maker-input")].find((x) => x.querySelector("h3").textContent === "Correct a row");
     const put = (c, v) => { c.value = v; c.dispatchEvent(new pc.w.Event("input", { bubbles: true })); c.dispatchEvent(new pc.w.Event("change", { bubbles: true })); };
     put(byAct(ed, "record.amend.row"), "row-1"); put(byAct(ed, "record.amend.field"), "qty"); put(byAct(ed, "record.amend.value"), "3");

@@ -74,8 +74,9 @@ export async function run({ ok, pageWork }) {
       /* 16 Nov 2026, the move to Ambient (place H): the one filled pill is the pane's foot, the ends a settings group of two danger actions with the answer as its foot */
       const pills = [...acct.querySelectorAll(".amb-pill--block")].filter((b) => !b.hidden);
       const end = acct.querySelector(":scope > .amb-settings.aend"), acts = end ? [...end.querySelectorAll("button")].map((b) => b.getAttribute("data-act")) : [];
-      ok(pills.length === 1 && pills[0].getAttribute("data-act") === "acct.signin-link" && J(acts) === J(["acct.password", "acct.signout-all"])
-        && [...end.querySelectorAll("button")].every((b) => b.matches(".amb-action--danger")) /* 5 Nov 2026 (the pane): after the ends' list and its answer comes only the pinned foot, Send a sign-in link */
+      /* 06 Dec 2026, Vendors part 8: the end group also holds Change a name or place and Place on the map, plain rows ahead of the two ember rows, which stay last */
+      ok(pills.length === 1 && pills[0].getAttribute("data-act") === "acct.signin-link" && J(acts) === J(["acct.rename", "acct.place", "acct.password", "acct.signout-all"])
+        && [...end.querySelectorAll("button")].every((b, i) => b.matches(".amb-action--danger") === (i >= 2)) /* 5 Nov 2026 (the pane): after the ends' list and its answer comes only the pinned foot, Send a sign-in link */
         && !!end && end.lastElementChild.matches("p.anote") && end.nextElementSibling === acct.lastElementChild && acct.lastElementChild.matches(".amb-foot.afoot"),
         "V8: the account holds one filled pill, Send a sign-in link, and Copy password and Sign out everywhere are ember rows in its last list: " + J([pills.map(t), acts]));
       const asked = []; let yes = false; answerSheets(p.w, asked, () => yes);

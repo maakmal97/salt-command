@@ -18,7 +18,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { frozenBook } from "./frozen.mjs";
-import { richOwnerPage, byAct, enter, unlockPage } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, unlockPage, wakeForms } from "./maker-act.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const shown = (el) => { for (let e = el; e && e.id !== "roster"; e = e.parentElement) if (e.hidden) return false; return !!el; };
@@ -50,7 +50,7 @@ export async function run({ ok, pageWork }) {
     const sec = p.d.getElementById("makerMarket"), other = p.d.getElementById("makerBulletin");
     const here = shown(sec), notHere = !shown(other);
     enter(p.d, "shop", "notice"); await p.work.quiet();
-    ok(!!tab && tabs.join() === "hours:Hours,market:Market,calendar:Calendar,notice:Notice,group:Group orders,practice:Practice,device:This device" && here && notHere && !shown(sec),
+    ok(!!tab && tabs.join() === "hours:Hours,market:Market,calendar:Calendar,notice:Notice,group:Group orders,pricing:Pricing,practice:Practice,device:This device" && here && notHere && !shown(sec),
       "Shop has a Market tab beside Hours and Notice, and its section shows in that part alone: " + tabs.join());
   }
 
@@ -176,7 +176,7 @@ export async function run({ ok, pageWork }) {
   {
     const p = await richOwnerPage({ pageWork, inputsAnswer: (j) => { j.catalog.products = [{ product: "salt", drift: true, driftMin: -100, driftMax: 100, driftPresets: [{ name: "Median Price", value: 0 }, { name: "+20%", value: 0.2 }, { name: "+30%", value: 0.3 }] }]; return j; } });
     await p.work.quiet();
-    enter(p.d, "record", "customers"); await p.work.quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(p.d, p.work);
     /* 18 Nov 2026 (his word): the starting % is a switch and a slider in whole % */
     const range = (d) => d.querySelector('input[data-act="record.add-id.drift"]'), on = (d) => d.querySelector('input[data-act="record.add-id.drift-on"]');
     const line = p.d.querySelector(".ostart30"), opened = [on(p.d).checked, range(p.d).value];
@@ -184,7 +184,7 @@ export async function run({ ok, pageWork }) {
     const said = range(p.d).closest(".amb-slider").querySelector(".amb-slider__value").textContent;
     ok(opened[0] === true && opened[1] === "30" && line && line.textContent === "Starts at +30%." && range(p.d).value === "0" && said === "Median Price", "the Starting % is +30% unless he picks another, with the line 'Starts at +30%.', and the Median Price stays his to choose: " + JSON.stringify([opened, said]));
     const q = await richOwnerPage({ pageWork, inputsAnswer: (j) => { j.catalog.products = [{ product: "salt", drift: true, driftMin: -100, driftMax: 100, driftPresets: [{ name: "Median Price", value: 0 }, { name: "+30%", value: 0.3 }] }]; return j; } });
-    await q.work.quiet(); enter(q.d, "record", "customers"); await q.work.quiet();
+    await q.work.quiet(); /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(q.d, q.work);
     ok(on(q.d).checked && range(q.d).value === "30", "the form opens on +30%: " + JSON.stringify([on(q.d).checked, range(q.d).value]));
     /* the join link's Add them keeping +30% is drawn in test/order-stream-v7-ui.mjs (U4c), where a sealed join is opened */
   }

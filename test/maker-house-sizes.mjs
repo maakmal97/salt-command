@@ -84,8 +84,9 @@ export async function run({ ok, KV, worker, handleMaker, REPO }) {
     && owner_js.includes("makerButton(houseSection,['Send the sizes','record.house.send']") && owner_js.includes("'/all/maker/inputs/house-sizes',body")
     && owner_js.includes("if(error.status===400&&path==='/all/maker/inputs/house-sizes'){makerClear(path);pending=null;cancel.hidden=true;}"),
     "the Salt Admin carries a Printed board sizes control whose retained request is a valid record and clears on a 400");
+  /* 06 Dec 2026, Vendors part 8: Record's menu is retired, so the stretch of source this reads ends where the forms are dressed for the forms' sheet, which stands where recordMenu stood */
   ok(!/[\\`]/.test(owner_js.slice(owner_js.indexOf("A6: the Desk's Make it the house board"),
-    owner_js.indexOf("makerOtherInputs(box,catalog,refreshMakerTradeCatalog);\n      recordMenu(box,note,catalog);\n    }catch"))),
+    owner_js.indexOf("makerOtherInputs(box,catalog,refreshMakerTradeCatalog);\n      formsDress(box);\n"))),
     "the control's source holds no backtick and no backslash, as a template literal needs");
 
   /* 5. the route: owner, bridge, Desk, a real queue and drafter */

@@ -51,7 +51,8 @@ export async function run({ ok }) {
   /* 22 Nov 2026 (the place head): each place's hero holds its title alone and its head follows it; the status is the head's second row, whose three first children say Live, the time and the state */
   const heads = heroes.map((h) => h.nextElementSibling), chips = heads.map((h) => h && h.querySelector(":scope > div.amb-status > button.amb-status__state[data-barhours][data-act='bar.hours'][hidden]"));
   /* 05 Dec 2026, Vendors part 5b: the page draws six places, each with its head (Vendors beside Record, which left the rail but not the page), so each count of the places is six */
-  ok(heroes.length === 6 && heroes.every((h) => h.matches(".amb-hero--title") && h.children.length === 1 && h.firstElementChild.matches("h1.amb-hero__title")) && heads.every((h) => !!h && h.matches("div.amb-head"))
+  /* 06 Dec 2026, Vendors part 8: Record is retired and has no place on the page, so each count of the places is five */
+  ok(heroes.length === 5 && heroes.every((h) => h.matches(".amb-hero--title") && h.children.length === 1 && h.firstElementChild.matches("h1.amb-hero__title")) && heads.every((h) => !!h && h.matches("div.amb-head"))
     && heads.every((h) => !!h.querySelector(":scope > div.amb-status > span.amb-status__live[data-barlive] + span.amb-status__time[data-clock]")) && chips.every(Boolean),
     "every place's head carries the status under its title: the live word and the clock, then the shop's state, a button hidden until it has a word, and the hero holds the title alone: " + heroes.length);
   ok(chips.every(Boolean) && !d0.querySelector("[data-wide]") && d0.querySelectorAll('[id="aBarHours"]').length === 1 && d0.querySelector("#mHome > .amb-head > .amb-status > #aBarHours") === chips[0]
@@ -75,8 +76,8 @@ export async function run({ ok }) {
     const D = dom.window.document, all = [...D.querySelectorAll("#roster [data-barhours]")], hero = D.getElementById("aBarHours"), lives = [...D.querySelectorAll("#roster [data-barlive]")];
     const same = () => all.every((c) => c.textContent === hero.textContent && c.hidden === hero.hidden && c.className === hero.className && c.getAttribute("aria-label") === hero.getAttribute("aria-label"));
     /* 22 Nov 2026 (the place head): the live line and the state are Ambient's amb-status parts, a dot and its word each, in the same words in every place */
-    ok(lives.length === 6 && lives.every((l) => l.className === "amb-status__live abarlive on" && l.textContent === "Live" && l.firstElementChild.classList.contains("amb-chip__dot")), "every bar reads Live while his reads reach the Counter: " + JSON.stringify(lives.map((l) => l.textContent)));
-    ok(all.length === 6 && !hero.hidden && /^Open to /.test(hero.textContent) && same() && hero.classList.contains("amb-status__state") && !hero.classList.contains("amb-chip") && !!hero.querySelector(".amb-chip__dot"),
+    ok(lives.length === 5 && lives.every((l) => l.className === "amb-status__live abarlive on" && l.textContent === "Live" && l.firstElementChild.classList.contains("amb-chip__dot")), "every bar reads Live while his reads reach the Counter: " + JSON.stringify(lives.map((l) => l.textContent)));
+    ok(all.length === 5 && !hero.hidden && /^Open to /.test(hero.textContent) && same() && hero.classList.contains("amb-status__state") && !hero.classList.contains("amb-chip") && !!hero.querySelector(".amb-chip__dot"),
       "and the shop's state in the same words in every place: " + JSON.stringify(all.map((c) => [c.hidden, c.textContent])));
     status = { open: false, source: "manual", nextChange: new Date(Date.now() + 3600000).toISOString(), nextOpen: new Date(Date.now() + 3600000).toISOString() };
     await again();

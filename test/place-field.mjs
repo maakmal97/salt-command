@@ -10,7 +10,7 @@ import { webcrypto } from "node:crypto";
 import { PLACE_LINK_JS } from "../stmt/place-link.js";
 import { MAKER_GEO_JS } from "../stmt/maker-geo.js";
 import { openMaster } from "../tools/payload.mjs";
-import { richOwnerPage, byAct } from "./maker-act.mjs";
+import { richOwnerPage, byAct, wakeForms } from "./maker-act.mjs";
 
 const J = JSON.stringify;
 const near = (r, lat, lng, tol = 1e-5) => !!r && Math.abs(r.lat - lat) <= tol && Math.abs(r.lng - lng) <= tol;
@@ -71,7 +71,7 @@ export async function run({ ok, pageWork }) {
   try {
     await p.work.quiet();
     const click = async (e) => { if (e) e.click(); await p.work.quiet(); };
-    await click(byAct(p.d, "nav.record")); await click(byAct(p.d, "part.record.customers"));
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(p.d, p.work);
     const where = byAct(p.d, "record.add-id.link"), locality = byAct(p.d, "record.add-id.place");
     const fire = async (kind) => { where.dispatchEvent(new p.w.Event(kind, { bubbles: true })); await p.work.quiet(); };
     where.value = "3.1579, 101.7118"; await fire("change");

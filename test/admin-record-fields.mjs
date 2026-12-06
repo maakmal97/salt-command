@@ -9,7 +9,7 @@
  *   5  a form's one pill crosses its foot on a phone and stands 240px at its right edge from 860px
  *   6  the trip: Add a book is an action row, an added book's Remove this book a danger row (in the Log a purchase sheet since 05 Dec 2026, which draws no line under them)
  * Drawn by the maker harness (test/maker-act.mjs). */
-import { richOwnerPage, byAct, enter, tileGroup } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, tileGroup, wakeForms } from "./maker-act.mjs";
 
 const J = JSON.stringify;
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
@@ -19,7 +19,7 @@ export async function run({ ok, pageWork }) {
   try {
     await p.work.quiet();
     const d = p.d, quiet = () => p.work.quiet();
-    enter(d, "record"); await quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
     const form = (slug) => d.querySelector('#makerInputs section.maker-input[data-form="' + slug + '"]');
     const trade = form("sale-or-purchase"), gift = form("gift"), add = form("new-customer"), loan = form("loan");
     const forms = [...d.querySelectorAll("#makerInputs section.maker-input[data-form]")];
@@ -71,8 +71,8 @@ export async function run({ ok, pageWork }) {
     /* 6 */
     /* 05 Dec 2026, Vendors part 6: Add a book left Record's form for the Log a purchase sheet (test/log-purchase.mjs holds the rest of it), so the trip is read there: Add a book an action row in a list, an added book's
        fields, its Remove this book a danger row; the sheet draws no line under them (the sale's trip sentence went with the sale) */
-    byAct(trade, "record.trade.party").value = "CX1-ZED";
-    byAct(trade, "record.trade.send").click(); await quiet(); await quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired, so the sheet opens from the vendor's row, its pill, on Vendors' list */
+    byAct(d, "nav.vendors").click(); await quiet(); await quiet(); byAct(d.getElementById("vlist"), "vend.log", "SD5-NOR").click(); await quiet(); await quiet();
     const sheet = d.getElementById("vSheet"), addBook = byAct(sheet, "record.trade.add-book");
     const before = addBook && [addBook.className, t(addBook), addBook.parentElement.tagName, addBook.parentElement.parentElement.classList.contains("amb-settings__list")];
     addBook.click(); await quiet();

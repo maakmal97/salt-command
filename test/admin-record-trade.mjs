@@ -6,7 +6,7 @@
  *   3  the reward cover is one ticked row: the use in words, what they hold under it, the figure at the right
  *   4  the page's rules: a reading row and the cover one line each, the figure never cut
  * Drawn by the maker harness (test/maker-act.mjs), answering the reading and the cover itself. Invented codes and figures. */
-import { richOwnerPage, byAct, enter, tileGroup, tile } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, tileGroup, tile, wakeForms } from "./maker-act.mjs";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const J = JSON.stringify;
@@ -19,7 +19,7 @@ export async function run({ ok, pageWork }) {
   try {
     await p.work.quiet();
     const d = p.d, quiet = () => p.work.quiet();
-    enter(d, "record"); await quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
     const trade = d.querySelector('#makerInputs section.maker-input[data-form="sale-or-purchase"]');
     const set = async (act, v) => { const f = byAct(trade, act); f.value = v; f.dispatchEvent(new d.defaultView.Event("input", { bubbles: true })); f.dispatchEvent(new d.defaultView.Event("change", { bubbles: true })); await quiet(); };
     /* 1 */

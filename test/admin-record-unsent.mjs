@@ -6,7 +6,7 @@
  *   3  a tap on the card opens it and a second shuts it, its state spoken
  *   4  the page's rules: beside the menu the card keeps the phone's columns and pill at every width, and opened its second choices lie two up
  * Drawn by the maker harness (test/maker-act.mjs), which keeps one loan unsent on the phone. */
-import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, wakeForms } from "./maker-act.mjs";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const J = JSON.stringify;
@@ -19,15 +19,15 @@ export async function run({ ok, pageWork }) {
   try {
     await p.work.quiet();
     const d = p.d, quiet = () => p.work.quiet();
-    enter(d, "record"); await quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
     const sec = (k) => d.querySelector('#makerInputs section.unsent[data-key="' + k + '"]');
     /* 16 Nov 2026, the move to Ambient (end pass): the card is Ambient's task, as Needs you's is: a head (kind, age, chip), the title, the figure, the way on */
     const shape = (s) => { const c = s && s.querySelector("article.unsent-card"); return c ? [...c.children].map((x) => x.classList.contains("amb-task__head") ? "head" : x.classList.contains("amb-task__title") ? "title" : x.classList.contains("amb-task__figures") ? "fig" : x.classList.contains("amb-task__acts") ? "go" : x.className) : null; };
     /* 1 */
-    const heads = [...d.querySelectorAll("#makerInputs .unsent-head")].map((h) => [h.getAttribute("data-in"), t(h)]);
+    const heads = [...d.querySelectorAll("#makerInputs .unsent-head")].map((h) => [h.getAttribute("data-formof"), t(h)]);   /* 06 Dec 2026, Vendors part 8: Record is retired, so each kept entry is shown with its own form (data-formof), under one Unsent head a form */
     const saleCard = sec("sale") && sec("sale").querySelector("article.unsent-card");
     const tag = saleCard && saleCard.querySelector(".need-tap .amb-chip");
-    ok(J(heads) === J([["record.entry", "Unsent"]]) && !!d.querySelector("#makerInputs h2.amb-section.unsent-head")   /* 27 Oct 2026: the head is one word, the tab says where */ && ["sale", "stock-count"].every((k) => J(shape(sec(k))) === J(k === "sale" ? ["head", "title", "fig", "go"] : ["head", "title", "go"])) && J(shape(sec("loan"))).includes("head")
+    ok(J(heads.map((h) => h[0]).sort()) === J(["loan", "sale-or-purchase", "stock-count"]) && heads.every((h) => h[1] === "Unsent") && !!d.querySelector("#makerInputs h2.amb-section.unsent-head")   /* 27 Oct 2026: the head is one word, the tab says where */ && ["sale", "stock-count"].every((k) => J(shape(sec(k))) === J(k === "sale" ? ["head", "title", "fig", "go"] : ["head", "title", "go"])) && J(shape(sec("loan"))).includes("head")
       && saleCard.classList.contains("amb-task") && saleCard.classList.contains("amb-task--warn") && /^Sale · \d+ (min|h|d)$/.test(t(saleCard.querySelector(".nkind"))) && t(saleCard.querySelector(".amb-chip--warn")) === "Unsent"
       && !!tag && /\bamb-kind-1\b/.test(tag.className) && t(saleCard.querySelector(".need-who--code")) === "CX2-ZED" && /RM 58/.test(t(saleCard.querySelector(".nfig")))
       && t(sec("stock-count").querySelector(".need-who")) === "Unsent stock count" && !sec("stock-count").querySelector(".nfig"),

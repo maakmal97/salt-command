@@ -63,8 +63,9 @@ export async function run({ ok, pageWork }) {
       /* 5 Nov 2026 (the pane, his answer B): Send a sign-in link, the one pill, is the card's pinned foot, its last child, after the ends */
       && a.querySelectorAll(".salt-pill").length === 0 && a.lastElementChild.matches(".amb-foot.afoot") && a.lastElementChild.querySelector(".apill").getAttribute("data-act") === "acct.signin-link"
       && a.lastElementChild.children.length === 1 && a.lastElementChild.firstElementChild.classList.contains("amb-pill--block")
-      && J(endActs) === J(["acct.password", "acct.signout-all"]) && aend.querySelector("li:last-child > button").classList.contains("asignout")
-      && [...aend.querySelectorAll("button")].every((b) => b.classList.contains("amb-action") && b.classList.contains("amb-action--danger"))
+      /* 06 Dec 2026, Vendors part 8: the end group also holds Change a name or place and Place on the map, plain rows ahead of the two ember rows, which stay last */
+      && J(endActs) === J(["acct.rename", "acct.place", "acct.password", "acct.signout-all"]) && aend.querySelector("li:last-child > button").classList.contains("asignout")
+      && [...aend.querySelectorAll("button")].every((b, i) => b.classList.contains("amb-action") && b.classList.contains("amb-action--danger") === (i >= 2))
       && !!(sign.compareDocumentPosition(aend) & 4) && !a.querySelector('input[type="checkbox"]') && t(byAct(sign, "acct.show-code")) === "Show a code",
       "Sign-in is rows with Send a sign-in link its one pill, Copy password and Sign out everywhere last, in ember, no checkbox: " + J([acts, endActs]));
     /* 2 Nov 2026: both ember rows ask on the Sheet first, and send nothing before the yes; Not now ends it */

@@ -20,10 +20,10 @@ export async function run({ ok, pageWork }) {
       && fig.some(([, s]) => s && +s[0] > 0) && ["shop"].every((k) => { const c = tab(k).querySelector(".amb-tab__count"); return !c || (c.hidden && !c.textContent && tab(k).getAttribute("aria-label") === tab(k).getAttribute("data-word")); }),
       "Needs you, Orders, Customers and Vendors carry their figures on their tabs, each tab named with what waits, and Shop none: " + JSON.stringify(fig));
     /* 22 Nov 2026 (the place head): Approve stood in Orders' hero alone; it is now the status row's, on every place, named with the rows and saying their count */
-    const PLACES = ["mHome", "oOrders", "oCustomers", "oVendors", "oRecord", "oShop"];   /* 05 Dec 2026, Vendors part 5b: six places each carry the status row */
+    const PLACES = ["mHome", "oOrders", "oCustomers", "oVendors", "oShop"];   /* 05 Dec 2026, Vendors part 5b: six places each carried the status row; 06 Dec 2026, Vendors part 8: Record is retired, so five */
     const aps = PLACES.map((id) => d.querySelector("#" + id + " > .amb-head > .amb-status > .amb-status__end > button.amb-pill[data-approve][data-act='bar.approve']"));
     const ap = d.getElementById("aApprove"), cnt = (b) => b && b.querySelector("[data-approve-n]");
-    ok(aps.every(Boolean) && d.querySelectorAll("[data-approve]").length === 6 && d.querySelectorAll('[id="aApprove"]').length === 1 && ap === aps[0] && !d.querySelector("header.amb-hero [data-approve]")
+    ok(aps.every(Boolean) && d.querySelectorAll("[data-approve]").length === 5 && d.querySelectorAll('[id="aApprove"]').length === 1 && ap === aps[0] && !d.querySelector("header.amb-hero [data-approve]")
       && aps.every((b) => !b.hidden && b.getAttribute("aria-label") === "Approve, 2 to approve" && cnt(b).textContent === "2" && !cnt(b).hasAttribute("data-zero")),
       "Approve ends every place's status row, named with the rows to approve (a trip's rows as one) and saying their count, its id Needs you's alone: " + JSON.stringify(aps.map((b) => b && [b.hidden, b.getAttribute("aria-label"), cnt(b).textContent])));
     /* a tap from a place other than Orders: the same Approve is on all five */
@@ -43,7 +43,7 @@ export async function run({ ok, pageWork }) {
   try {
     await q.work.quiet();
     const all = [...q.d.querySelectorAll("[data-approve]")], n = (b) => b.querySelector("[data-approve-n]");
-    ok(all.length === 6 && all.every((b) => !b.hidden && b.getAttribute("aria-label") === "Approve" && n(b).textContent === "0" && n(b).hasAttribute("data-zero")),
+    ok(all.length === 5 && all.every((b) => !b.hidden && b.getAttribute("aria-label") === "Approve" && n(b).textContent === "0" && n(b).hasAttribute("data-zero")),
       "and with no rows waiting it is never hidden: it reads Approve and 0, greyed, on every place: " + JSON.stringify(all.map((b) => [b.hidden, b.getAttribute("aria-label"), n(b).textContent])));
   } finally { try { q.w.close(); } catch (e) { } }
 }

@@ -26,9 +26,9 @@ export async function run({ ok, pageWork }) {
   const dom0 = new JSDOM(owner), d0 = dom0.window.document;
   /* T1 */
   /* 22 Nov 2026 (the place head): Settings' parts slide on one row like the others, none wraps; the filters left the navigation and are pull-down menus, never a row of pills or tabs */
-  const strips = ["orders", "customers", "record", "shop"].map((p) => d0.querySelector('#roster .aparts[data-place="' + p + '"]'));
+  const strips = ["orders", "customers", "shop"].map((p) => d0.querySelector('#roster .aparts[data-place="' + p + '"]'));
   ok(strips.every((s) => s && s.classList.contains("amb-segment") && s.classList.contains("amb-segment--tabs") && s.classList.contains("amb-segment--slide") && !s.classList.contains("amb-segment--wrap")),
-    "the parts of Orders, Customers, Record and Settings each ask to be tabs and slide on one row, none wrapping, Settings' too: " + JSON.stringify(strips.map((s) => s && s.className)));
+    "the parts of Orders, Customers and Settings (Record is retired, 06 Dec 2026, Vendors part 8) each ask to be tabs and slide on one row, none wrapping, Settings' too: " + JSON.stringify(strips.map((s) => s && s.className)));
   const filters = [d0.getElementById("nKinds"), d0.getElementById("afil")];
   ok(filters.every((f) => f && f.classList.contains("amb-filter__menu") && !f.classList.contains("amb-segment") && !f.classList.contains("amb-segment--tabs") && !f.classList.contains("amb-segment--wrap") && !f.closest(".aparts")),
     "Needs you's kinds and Customers' filters are pull-down menus, neither tabs nor a row of pills, so the two never look alike: " + JSON.stringify(filters.map((f) => f && f.className)));
@@ -50,8 +50,8 @@ export async function run({ ok, pageWork }) {
   /* 22 Nov 2026 (the place head): the pair moved out of the hero's cluster into the status row's end, on every place and every width */
   const heads = [...d0.querySelectorAll("#roster .amb-place > .amb-head")], ends = heads.map((h) => h.querySelector(":scope > .amb-status > .amb-status__end"));
   const pair = (c) => c && c.children.length === 2 && c.children[0].matches("button.amb-pill[data-ledger][data-act='bar.ledger']") && c.children[1].matches("button.amb-pill[data-approve][data-act='bar.approve']");
-  /* 05 Dec 2026, Vendors part 5b: the page draws six places, each with its head (Vendors beside Record, which left the rail but not the page), so each count of the places is six */
-  ok(heads.length === 6 && ends.every(pair), "every place's status row ends in Ledger check, then Approve: " + JSON.stringify(ends.map((c) => c && c.children.length)));
+  /* 05 Dec 2026, Vendors part 5b: the page drew six places, each with its head (Vendors beside Record, which left the rail but not the page); 06 Dec 2026, Vendors part 8: Record is retired, so each count of the places is five */
+  ok(heads.length === 5 && ends.every(pair), "every place's status row ends in Ledger check, then Approve: " + JSON.stringify(ends.map((c) => c && c.children.length)));
   ok(!/data-wide/.test(owner) && ends.every((c) => c && !c.hasAttribute("data-wide") && !c.children[1].hidden) && !d0.querySelector("#roster .amb-hero .amb-cluster")
     && d0.querySelectorAll("#aApprove").length === 1 && !!d0.querySelector("#mHome #aApprove"),
     "on every width Approve is drawn and never hidden, nothing shows on a wide screen alone, no hero holds a cluster, and the id the bar reads is Needs you's alone");
@@ -66,9 +66,9 @@ export async function run({ ok, pageWork }) {
     "Orders has no More list: its parts are the four stages, and no row stands for Payments, Group or Ledger");
   const sp = [...d0.querySelectorAll('.aparts[data-place="shop"] [data-part]')].map((b) => b.getAttribute("data-part"));
   const pools = d0.getElementById("makerPools");
-  ok(sp.join() === "hours,market,calendar,notice,group,practice,device" && !!pools && pools.closest("[data-in]").getAttribute("data-in") === "shop.group" && !!pools.closest("#oShop") && !pools.closest("#oOrders")
+  ok(sp.join() === "hours,market,calendar,notice,group,pricing,practice,device" && !!pools && pools.closest("[data-in]").getAttribute("data-in") === "shop.group" && !!pools.closest("#oShop") && !pools.closest("#oOrders")
     && d0.querySelector('.aparts[data-place="shop"] [data-part="group"]').textContent === "Group orders",
-    "Group orders is a part of Settings, between Notice and Practice, and its section stands there: " + sp.join());
+    "Group orders is a part of Settings, between Notice and Pricing (Pricing came from Record on 06 Dec 2026), and its section stands there: " + sp.join());
   ok(!!d0.querySelector('#oOrders section[data-in="orders.payments"] #makerClaims') && !!d0.querySelector('#oOrders #oLedger[data-in="orders.ledger"]'),
     "Payments they sent and the Ledger check keep their parts under Orders, each at its address");
   dom0.window.close();
@@ -111,7 +111,7 @@ export async function run({ ok, pageWork }) {
     const state = () => leds.map((b) => [!b.querySelector("[data-ledger-ok]").hidden, b.querySelector("[data-ledger-n]").hidden ? "" : b.querySelector("[data-ledger-n]").textContent, b.getAttribute("aria-label")]);
     const all = (tick, n, say) => state().every((s) => s[0] === tick && s[1] === n && s[2] === say);
     /* T5 */
-    ok(leds.length === 6 && all(true, "", "Ledger check: every order matches the book"), "while the last check found every site order matching its row, each bar shows the tick and no count: " + JSON.stringify(state()[2]));
+    ok(leds.length === 5 && all(true, "", "Ledger check: every order matches the book"), "while the last check found every site order matching its row, each bar shows the tick and no count: " + JSON.stringify(state()[2]));
     /* T6 */
     tie = { ok: true, clean: false, faults: [{ order: "o-1", rid: "s901", what: ["total"] }, { order: "o-2", rid: "s902", what: ["qty"] }], waiting: [], orders: 3, v: 1544, at: "2026-11-18T08:00:00Z" };
     await p.click(byAct(D, "nav.customers")); await p.click(byAct(D, "nav.record")); await p.click(byAct(D, "nav.customers"));
@@ -122,7 +122,7 @@ export async function run({ ok, pageWork }) {
     ok(cur() === "orders" && !D.getElementById("oLedger").hidden && D.getElementById("oSplit").hidden && p.w.location.hash === "#orders/ledger" && /Order and book/.test(D.getElementById("led-tie").textContent),
       "a tap on Customers' Ledger check opens the Ledger check under Orders, at its address: " + JSON.stringify([cur(), p.w.location.hash]));
     const pressed = () => [...D.querySelectorAll("#roster [data-ledger]")].map((b) => b.getAttribute("aria-pressed"));
-    ok(pressed().length === 6 && pressed().every((v) => v === "true"), "while the Ledger check is open every bar's indicator is pressed, so the bar says where he is: " + JSON.stringify(pressed()));
+    ok(pressed().length === 5 && pressed().every((v) => v === "true"), "while the Ledger check is open every bar's indicator is pressed, so the bar says where he is: " + JSON.stringify(pressed()));
     ok(all(false, "2", "Ledger check: 2 differences between the orders and the book"), "and once that read finds two differences each bar shows the count and no tick: " + JSON.stringify(state()[0]));
     tie = { ok: true, clean: false, faults: [{ order: "o-1", rid: "s901", what: ["total"] }], waiting: [], orders: 3, v: 1544, at: "2026-11-18T08:00:00Z" };
     await p.click(byAct(D, "ledger.tieout"));
@@ -133,12 +133,12 @@ export async function run({ ok, pageWork }) {
     ok(all(false, "", "Ledger check: not checked yet"), "a check that could not be read shows the word alone, never a tick: " + JSON.stringify(state()[1]));
     /* 22 Nov 2026 (the place head): Approve is never hidden, on Needs you and Orders as on the rest, and its count span says the rows that wait */
     const aps = [...D.querySelectorAll("#roster [data-approve]")];
-    ok(aps.length === 6 && aps.every((a) => !a.hidden && /^Approve, \d+ to approve$/.test(a.getAttribute("aria-label")) && /^[1-9]\d*$/.test(a.querySelector("[data-approve-n]").textContent) && !a.querySelector("[data-approve-n]").hasAttribute("data-zero")),
+    ok(aps.length === 5 && aps.every((a) => !a.hidden && /^Approve, \d+ to approve$/.test(a.getAttribute("aria-label")) && /^[1-9]\d*$/.test(a.querySelector("[data-approve-n]").textContent) && !a.querySelector("[data-approve-n]").hasAttribute("data-zero")),
       "with rows waiting, Approve stands in every place's status row and names their count: " + JSON.stringify(aps.map((a) => [a.hidden, a.getAttribute("aria-label"), a.querySelector("[data-approve-n]").textContent])));
-    await p.click(byAct(D, "nav.record"));
-    await p.click(D.querySelector("#oRecord > .amb-head [data-approve]"));
-    ok(cur() === "orders" && !D.getElementById("oApprove").hidden && p.w.location.hash === "#orders/approve", "and a tap on Record's opens Approve: " + JSON.stringify([cur(), p.w.location.hash]));
-    ok(pressed().length === 6 && pressed().every((v) => v === "false"), "and off the Ledger check no indicator is pressed: " + JSON.stringify(pressed()));
+    await p.click(byAct(D, "nav.vendors"));   /* 06 Dec 2026, Vendors part 8: Record is retired; the place in its slot is Vendors */
+    await p.click(D.querySelector("#oVendors > .amb-head [data-approve]"));
+    ok(cur() === "orders" && !D.getElementById("oApprove").hidden && p.w.location.hash === "#orders/approve", "and a tap on Vendors' opens Approve: " + JSON.stringify([cur(), p.w.location.hash]));
+    ok(pressed().length === 5 && pressed().every((v) => v === "false"), "and off the Ledger check no indicator is pressed: " + JSON.stringify(pressed()));
     /* T7 */
     await p.click(byAct(D, "nav.shop")); await p.click(byAct(D, "part.shop.group"));
     const sec = D.querySelector('#oShop [data-in="shop.group"]');
@@ -155,7 +155,7 @@ export async function run({ ok, pageWork }) {
   try {
     await q.work.quiet();
     const aps = [...q.d.querySelectorAll("#roster [data-approve]")];
-    ok(aps.length === 6 && aps.every((a) => !a.hidden && a.getAttribute("aria-label") === "Approve" && a.querySelector("[data-approve-n]").textContent === "0" && a.querySelector("[data-approve-n]").hasAttribute("data-zero")),
+    ok(aps.length === 5 && aps.every((a) => !a.hidden && a.getAttribute("aria-label") === "Approve" && a.querySelector("[data-approve-n]").textContent === "0" && a.querySelector("[data-approve-n]").hasAttribute("data-zero")),
       "with no row waiting, Approve still stands on every place, saying a grey 0: " + JSON.stringify(aps.map((a) => [a.hidden, a.querySelector("[data-approve-n]").textContent])));
     const b = q.d.querySelector("#roster [data-ledger]");
     ok(b.querySelector("[data-ledger-ok]").hidden && b.querySelector("[data-ledger-n]").hidden && b.getAttribute("aria-label") === "Ledger check: not checked yet", "and with no tie-out on file Ledger check is its word alone");

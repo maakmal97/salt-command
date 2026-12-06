@@ -103,9 +103,9 @@ export async function run({ ok, pageWork }) {
   let p = await at("#row/s901");
   try {
     const f = p.d.querySelector('#makerInputs section.maker-input[data-form="sale-or-purchase"]'), pick = f && byAct(f, "record.trade.edit");
-    const shownF = (() => { for (let e = f; e && e.id !== "roster"; e = e.parentElement) if (e.hidden) return false; return !!f; })();
+    const shownF = (() => { for (let e = f; e && e.tagName !== "BODY"; e = e.parentElement) if (e.hidden) return false; return !!f; })();
     const hist = p.w.history.length, addr = p.w.location.hash;
-    ok(!!pick && pick.value === "s901" && shownF && addr === "#record" && !/row/.test(addr),
+    ok(!!pick && pick.value === "s901" && shownF && addr === "#needs" && !/row/.test(addr),   /* 06 Dec 2026, Vendors part 8: Record is retired, so the form opens in the forms' sheet over the place he was on and the address is that place's */
       "A1 #row/<rid> opens that row in the sale form, its own address replaced so Back leaves it: " + J([pick && pick.value, shownF, addr, hist]));
   } finally { p.w.close(); }
   p = await at("#acct/CX1-ZED");
@@ -120,7 +120,7 @@ export async function run({ ok, pageWork }) {
   p = await at("#tip/tip-1");
   try {
     const f = p.d.querySelector('#makerInputs section.maker-input[data-form="desk-reminders"]'), pick = f && byAct(f, "record.tip.tip");
-    ok(!!pick && pick.value === "tip-1" && p.w.__owner("fOpen") === "desk-reminders" && p.w.__owner("placeNow+'/'+partNow") === "record/pricing",
+    ok(!!pick && pick.value === "tip-1" && p.w.__owner("fOpen") === "desk-reminders" && p.w.__owner("placeNow+'/'+partNow") === "needs/todo",
       "A3 #tip/<id> opens Desk reminders with that reminder chosen: " + J([pick && pick.value, p.w.__owner("fOpen"), p.w.__owner("placeNow+'/'+partNow")]));
   } finally { p.w.close(); }
   p = await at("#row/zz9");

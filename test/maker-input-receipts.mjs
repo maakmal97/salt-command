@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { landingPage } from "../stmt/page.js";
 import { MAKER_GEO_JS } from "../stmt/maker-geo.js";
 import { makerGeoText } from "../tools/maker-geosync.mjs";
-import { tile, tileGroup, byAct, enter } from "./maker-act.mjs";
+import { tile, tileGroup, byAct, enter, wakeForms } from "./maker-act.mjs";
 
 const context = {
   ok: true, products: ["salt"],
@@ -114,7 +114,7 @@ export async function run({ ok, pageWork }) {
     const saved = () => win.localStorage.getItem("saltMakerPending:" + route);
     const values = (body) => { const copy = { ...body }; delete copy.at; return JSON.stringify(copy); };
     try {
-      /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ if (item.card) await onCard(doc, work); else ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
+      /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ if (item.card) await onCard(doc, work); else await wakeForms(doc, work);
       await waitFor(() => !!button());
       await work.quiet();
       edit(false);

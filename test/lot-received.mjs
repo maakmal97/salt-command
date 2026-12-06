@@ -29,7 +29,7 @@ import { buildSeed } from "../tools/d1.mjs";
 import { readBook } from "../tools/book.mjs";
 import { draftRow } from "../src/drafter.js";
 import { plan } from "../tools/fold.mjs";
-import { richOwnerPage, byAct } from "./maker-act.mjs";
+import { richOwnerPage, byAct, wakeForms } from "./maker-act.mjs";
 
 const J = JSON.stringify, E = POSITION_ENGINE;
 const D = "2026-11-20", AMEND = "/all/maker/inputs/ledger-amend";
@@ -136,7 +136,7 @@ export async function run({ ok, pageWork }) {
   } });
   try {
     await p.work.quiet();
-    byAct(p.d, "nav.record").click(); await p.work.quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(p.d, p.work);
     const ed = [...p.d.querySelectorAll("#makerInputs section.maker-input")].find((x) => x.querySelector("h3") && x.querySelector("h3").textContent === "Correct a row");
     const put = (c, v) => { c.value = v; c.dispatchEvent(new p.w.Event("input", { bubbles: true })); c.dispatchEvent(new p.w.Event("change", { bubbles: true })); };
     const send = async (rid, field, value) => {

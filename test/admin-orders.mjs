@@ -1,4 +1,4 @@
-/* test/admin-orders.mjs: ORDERS ARE A LIST AND A DETAIL, AND RECORD IS A MENU (11 Oct 2026, Phase 1c; docs/STATEMENTS.md "His places").
+/* test/admin-orders.mjs: ORDERS ARE A LIST AND A DETAIL, AND A FORM IS A SHEET (11 Oct 2026, Phase 1c; 06 Dec 2026, Vendors part 8: Record is retired, its menu of forms with it; docs/STATEMENTS.md "His places").
  *
  * Every part of Orders is a list of rows (the system's Inbox row), a row opens that order's card, today's card with every control and
  * request it had, beside the list from 860px and in its place below it; a customer's question on an order is a To do card on Needs you;
@@ -15,7 +15,7 @@
  * Drawn by the maker harness (test/maker-act.mjs), whose hooks change what each read answers. */
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
-import { richOwnerPage, byAct, cardOf } from "./maker-act.mjs";
+import { richOwnerPage, byAct, cardOf, openForm, wakeForms, formSheetOpen, closeFormSheet } from "./maker-act.mjs";
 import { landingPage } from "../stmt/page.js";
 import { FONT_FACE_CSS, STATEMENT_CSS, SITE_RECIPES, SITE_CSS } from "../stmt/statement-css.js";
 
@@ -24,13 +24,6 @@ const NOW = Date.now(), ago = (h) => new Date(NOW - h * 3600000).toISOString();
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ROUTES = { review: "/all/maker/review", claims: "/all/maker/claims", threads: "/all/maker/threads", hours: "/all/maker/hours", bulletin: "/all/maker/bulletin",
   sheet: "/all/sheet", links: "/all/refs", inputs: "/all/maker/inputs" };
-/* Record's forms by name, the part each is in, in the order the page draws them */
-const MENU = {
-  /* 27 Oct 2026: a menu row's name, three words at most; the form keeps its own heading */
-  entry: ["Sale or purchase", "Repayment", "Stock count", "Gift", "Loan", "Rewards", "Offsets"],   /* 27 Oct 2026, his word: Correct a row and Reopen are no rows of the menu; the sale form reaches them */
-  customers: ["New customer", "Make an associate", "Name or place", "Map point"],
-  pricing: ["Printed sizes", "Desk reminders"]   /* 26 Oct 2026: Their % and Partner moved to the account card; his Ask G orders the rest (25 Oct 2026) */
-};
 const order = (id, status, patch = {}) => ({ id, u: U1, product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [], mode: "collect", qty: 1, total: 100, status, ...patch });
 
 /* the busy day, with an age on each order, a practice order, a question on an agreed-and-ready order and one on a closed order */
@@ -60,7 +53,7 @@ function day(state) {
     return j;
   };
 }
-const shown = (el) => { for (let e = el; e && e.id !== "roster"; e = e.parentElement) if (e.hidden) return false; return !!el; };
+const shown = (el) => { for (let e = el; e && e.id !== "roster" && e.tagName !== "BODY"; e = e.parentElement) if (e.hidden) return false; return !!el; };   /* 06 Dec 2026, Vendors part 8: the forms' sheet stands on the body, outside the roster */
 /* the owner page's own stylesheet, read as rules (jsdom 31 answers media queries only for a fixed 1024x768 window, so a rule is looked up by its query and selector) */
 function ownerCss() {
   const html = landingPage("", "orders-nonce", { master: "fixture-master", accounts: [] });
@@ -109,9 +102,9 @@ export async function run({ ok, pageWork }) {
     p.tick = async () => { const t = p.live()[0]; if (t) t.f(); await p.work.quiet(); return !!t; };
     p.counts = () => Object.fromEntries([...d.querySelectorAll(".amb-tabbar [data-count]")].map((e) => [e.getAttribute("data-count"), e.textContent]));
     p.needs = () => [...d.querySelectorAll("#nlist [data-need]")].map((c) => c.getAttribute("data-need"));
-    p.menu = () => [...d.querySelectorAll('#makerMenu [data-act="record.form"]')].filter(shown).map((r) => r.querySelector(".amb-setting__name").textContent);   /* 27 Oct 2026 (Record in the language of Shop's This device): a menu row is a settings row, its name the label, three words at most */
+    p.menu = () => [];   /* 06 Dec 2026, Vendors part 8: Record's menu of forms is retired; a form is a sheet opened from its home (openForm) */
     p.formsOpen = () => [...d.querySelectorAll("#makerInputs section.maker-input[data-form]")].filter(shown).map((s) => s.getAttribute("data-form"));
-    p.retained = () => [...d.querySelectorAll("#makerInputs section[data-formmenu]")].filter(shown).map((s) => s.querySelector("h3").textContent);
+    p.retained = () => [...d.querySelectorAll("#makerInputs section[data-formof]")].filter(shown).map((s) => s.querySelector("h3").textContent);
     p.tap = async (act, key) => { const c = byAct(d, act, key); if (c) c.click(); await p.work.quiet(); return !!c; };
     p.where = () => {
       const place = (d.querySelector('.amb-tabbar .place[aria-current="page"]') || { getAttribute: () => ((d.querySelector('.aparts [aria-pressed="true"]') || { parentNode: { getAttribute: () => "" } }).parentNode.getAttribute("data-place")) }).getAttribute("data-m");   /* 05 Dec 2026, Vendors part 5b: Record has no button in the rail, so with none marked the place is the one whose part is pressed */
@@ -475,16 +468,15 @@ export async function run({ ok, pageWork }) {
     await p.tap("nav.vendors");
     /* 06 Dec 2026, Vendors part 7 review round 2: Record's check said where its tap opened (Record on Entry); Vendors' says it too (its list), so a tap from the dock that opens the wrong part is red here */
     ok(shown(rec) && rec.getAttribute("aria-current") === "page" && p.where() === "vendors/vendors", "and on Vendors it is the place he is in, marked, opened on its list: " + p.where());
-    await p.tap("nav.record");
-    ok(!d.querySelector('#roster .amb-tabbar .place[aria-current="page"]') && p.where() === "record/entry", "and on Record, entered by its address, no button of the rail is marked: " + p.where());
+    /* 06 Dec 2026, Vendors part 8: Record is retired; its address lands on Vendors, the place in its slot, whose button is marked */
     await p.tap("nav.needs");
     p.posts.length = 0;
     await p.tap("nav.record");
-    ok(p.where() === "record/entry" && same(p.menu(), MENU.entry) && p.formsOpen().length === 0 && p.posts.length === 0 && p.reads.includes(ROUTES.inputs),
-      "a tap on it opens Record on Entry, the menu of entries with no form open, sending nothing: " + p.where() + " " + JSON.stringify(p.menu()));
-    await p.tap("record.form", "gift");
-    await p.tap("nav.shop"); await p.tap("nav.record");
-    ok(p.where() === "record/entry" && p.formsOpen().length === 0 && same(p.menu(), MENU.entry), "and a form left open comes back as the menu: " + p.where() + JSON.stringify([p.formsOpen(), p.menu()]));
+    ok(p.where() === "vendors/vendors" && rec.getAttribute("aria-current") === "page" && !d.getElementById("oRecord") && !d.querySelector('.aparts[data-place="record"]') && p.posts.length === 0,
+      "the old address of Record lands on Vendors, its list, with no Record place, strip or form menu left in the page: " + p.where());
+    await openForm(p, "gift");
+    await p.tap("nav.shop"); await p.tap("nav.vendors");
+    ok(p.formsOpen().length === 0 && !formSheetOpen(d), "and a form left open is shut by leaving its place: " + JSON.stringify(p.formsOpen()));
     /* 15 Nov 2026, the move to Ambient: Ambient placed the app bar's circle; 22 Nov 2026 (the place head): there is none to place, so the page's layer holds no rule of one,
        no rail button of its own, and no act of a + anywhere */
     const orb = top(".adm #oAdd")[0] || "", wide = at("(min-width:1080px)", ".adm #oAdd")[0] || "";
@@ -492,31 +484,12 @@ export async function run({ ok, pageWork }) {
       "no rule of the page's layer places a +, the rail has none, and no control carries the retired act: " + [orb, wide].join(" "));
   } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
 
-  /* 8. RECORD'S FORMS ARE A MENU: a row for each form, one form at a time, the form itself moved and never drawn again */
+  /* 8. A FORM IS A SHEET (06 Dec 2026, Vendors part 8: Record, its menu of forms and its panes are retired). Each form is drawn once, by the function that always drew it, into the forms' sheet and shown there alone from
+     its home's row; the offers of Offsets, what was typed in a form, the stock count's controls and a retained input's section are what they were */
   p = await open();
   try {
-    const d = p.d, LABEL = { entry: "Entry", customers: "Customers", pricing: "Pricing" };
-    await p.tap("nav.record");
-    const seen = {};
-    for (const part of ["entry", "customers", "pricing"]) { await p.tap("part.record." + part); seen[part] = [p.menu(), p.formsOpen(), p.retained()]; }
-    ok(same(seen, { entry: [MENU.entry, [], ["Unsent entry"]], customers: [MENU.customers, [], []], pricing: [MENU.pricing, [], []] }),
-      "Entry, Customers and Pricing are each a menu of their forms by name, no form shown, and the retained input kept on Entry: " + JSON.stringify(seen));
-    /* 18 Oct 2026 (clarity part 4): Entry's forms stand in three groups by how often they are used, each under a small eyebrow, and every row keeps its slug */
-    const lst = d.querySelector('#makerMenu .formlist[data-in="record.entry"]');
-    /* 27 Oct 2026: each group is a settings head over its own settings list, the rows inside it */
-    /* 16 Nov 2026, the move to Ambient (place I): a group is div.amb-settings, its head h3 then its list of rows */
-    const groups = lst ? [...lst.children].flatMap((n) => n.classList.contains("amb-settings") ? ["# " + n.querySelector(".amb-settings__head").textContent, ...[...n.querySelectorAll(".amb-settings__list > li > button")].map((r) => r.querySelector(".amb-setting__name").textContent + "=" + r.getAttribute("data-key"))] : ["? " + n.className]) : [];
-    ok(same(groups, ["# Everyday", "Sale or purchase=sale-or-purchase", "Repayment=repayment", "Stock count=stock-count", "# Now and then", "Gift=gift", "Loan=loan", "Rewards=rewards", "Offsets=offsets"]),   /* 27 Oct 2026, his word: Fixing is gone, and Correct a row and Reopen are no rows of the menu (the sale form reaches them) */
-    "Entry's menu is Everyday and Now and then, each a settings head over its own list of forms in that order, every row keeping its slug: " + JSON.stringify(groups));
-    const rows = [...d.querySelectorAll('#makerMenu [data-act="record.form"]')], kept = d.querySelector("#makerInputs section[data-formmenu]"), menuEl = d.getElementById("makerMenu");
-    ok(rows.length === 13 && rows.every((r) => r.tagName === "BUTTON" && r.classList.contains("amb-setting") && r.parentElement.tagName === "LI" && /^[a-z0-9-]+$/.test(r.getAttribute("data-key")) && !/Open/.test(r.textContent))
-      && new Set(rows.map((r) => r.getAttribute("data-key"))).size === 13 && !!kept && !!(kept.compareDocumentPosition(menuEl) & 4),
-    "a row is the system's settings row in a settings list (27 Oct 2026; it was the Inbox row), named by its act and a key of its own, below the retained input: " + rows.map((r) => r.getAttribute("data-key")).join());
-    /* 14 Oct 2026 (Record): the title and its lead stand once; Offsets are two lists, never one, each offer one row with one Add */
-    ok(d.querySelectorAll("#oRecord h1").length === 1 && (d.getElementById("oRecord").textContent.match(/Each waits for your approval under Orders > Approve/g) || []).length === 1
-      && !d.querySelector("#makerInputs > h2") && !d.querySelector('#oApprove > h2') && !/Rows to approve/.test(d.getElementById("oRecord").textContent),
-    "Record's title and lead are drawn once: no second Record heading over the forms, no Rows to approve heading under the part strip");
-    await p.tap("record.form", "offsets");
+    const d = p.d;
+    await openForm(p, "offsets");
     const offs = d.querySelector('#makerInputs [data-form="offsets"]'), lists = offs ? [...offs.querySelectorAll("[data-offers]")] : [];
     const kinds = Object.fromEntries(lists.map((l) => [l.getAttribute("data-offers"), [...l.querySelectorAll(".maker-offer")].length]));
     const oneRow = offs && offs.querySelector(".maker-offer");
@@ -525,82 +498,24 @@ export async function run({ ok, pageWork }) {
       && same([...oneRow.querySelectorAll("button")].filter((b) => !b.hidden).map((b) => b.textContent), ["Add"]) && oneRow.querySelector("button").getAttribute("data-act") === "record.offset.send"
       && !/Send the offset/.test(offs.textContent) && !!offs.querySelector('[data-offers="customer"] .rnone'),
     "Offsets are two lists, customer and associate reward, with no instruction paragraph; the Counter's offers (all rewards) stand in the reward list as one row with one Add, and the customer list says none: " + JSON.stringify(kinds));
-    await p.tap("record.form-back");
-    const bad = [], gridOpen = () => d.getElementById("makerFormGrid").classList.contains("open");
-    for (const part of ["entry", "customers", "pricing"]) {
-      await p.tap("part.record." + part);
-      for (const name of MENU[part]) {
-        /* 27 Oct 2026: the row is a settings row named in three words at most; three forms keep a longer heading of their own */
-        const row = [...d.querySelectorAll('#makerMenu [data-act="record.form"]')].filter(shown).find((r) => r.querySelector(".amb-setting__name").textContent === name);
-        if (!row) { bad.push(name + " (no row: " + p.where() + " " + JSON.stringify(p.menu()) + ")"); continue; }
-        const slug = row.getAttribute("data-key");
-        p.posts.length = 0; p.reads.length = 0;
-        row.click(); await p.work.quiet();
-        const back = d.getElementById("makerFormBack"), form = d.querySelector('#makerInputs [data-form="' + slug + '"]');
-        if (!(same(p.formsOpen(), [slug]) && form.querySelector("h3").textContent === ({ "Reopen an order": "Reopen a cancelled order", "Name or place": "Change a name or place", "Map point": "Place on the map" }[name] || name) && same(p.menu(), MENU[part]) && gridOpen() && row.getAttribute("aria-current") === "true"
-          && d.querySelectorAll('#makerMenu [aria-current="true"]').length === 1 && shown(back)
-          && back.getAttribute("aria-label") === "All forms" && back.classList.contains("amb-circle") && back.getAttribute("data-act") === "record.form-back" && p.posts.length === 0 && p.reads.length === 0 && d.activeElement === back)) bad.push(name);
-        back.click(); await p.work.quiet();
-        if (!(p.formsOpen().length === 0 && same(p.menu(), MENU[part]) && !gridOpen() && !row.hasAttribute("aria-current") && !shown(back) && d.activeElement === row)) bad.push(name + " (back)");
-      }
-    }
-    ok(bad.length === 0, "each of the 13 forms on a menu opens alone from its row and no other form shows, its row marked and the grid open, a way back (an Orb named All forms, 2 Nov 2026), nothing read or sent, and Back returns him to the row: " + JSON.stringify(bad));
-    await p.tap("part.record.entry");
-    await p.tap("record.form", "sale-or-purchase");
-    const units = byAct(d, "record.trade.units"), form = units.closest("section");
+    ok(same(p.formsOpen(), ["offsets"]) && formSheetOpen(d) && d.getElementById("mfT").textContent === "Offsets", "the form open is the one shown, in the forms' sheet, titled by its home's word: " + JSON.stringify(p.formsOpen()));
+    await closeFormSheet(p);
+    await openForm(p, "gift");
+    const units = byAct(d, "record.gift.units"), form = units.closest("section");
     units.value = "7"; units.dispatchEvent(new p.w.Event("input", { bubbles: true }));
-    await p.tap("record.form-back");
-    await p.tap("record.form", "sale-or-purchase");
-    ok(byAct(d, "record.trade.units") === units && units.closest("section") === form && units.value === "7" && form.getAttribute("data-form") === "sale-or-purchase",
+    await closeFormSheet(p);
+    /* 06 Dec 2026, Vendors part 8: the forms are read once, by the first home that opens one; opening a form that stands reads the inputs no more and sends nothing (Record's menu held this as "opening a form reads nothing") */
+    p.posts.length = 0; p.reads.length = 0;
+    await openForm(p, "gift");
+    ok(!p.reads.includes(ROUTES.inputs) && p.posts.length === 0, "opening a form that stands, from its home's row, reads the inputs no more and sends nothing: " + JSON.stringify([p.reads, p.posts.length]));
+    ok(byAct(d, "record.gift.units") === units && units.closest("section") === form && units.value === "7" && form.getAttribute("data-form") === "gift",
       "a form is the same node when opened again, what was typed in it kept: " + units.value);
-    /* from 860px the menu stands beside the form, so another form is opened straight from its row, with no Back between: the first is hidden, not drawn again */
-    await p.tap("record.form", "gift");
-    ok(same(p.formsOpen(), ["gift"]) && gridOpen() && byAct(d, "record.form", "gift").getAttribute("aria-current") === "true" && !byAct(d, "record.form", "sale-or-purchase").hasAttribute("aria-current")
-      && form.hidden && units.value === "7", "another form opens straight from the menu, the first held as it was: " + JSON.stringify(p.formsOpen()) + " " + units.value);
-    await p.tap("record.form", "sale-or-purchase");
-    ok(byAct(d, "record.trade.units") === units && units.closest("section") === form && units.value === "7" && same(p.formsOpen(), ["sale-or-purchase"]),
-      "and coming back to the first finds the same node with what was typed in it: " + units.value);
-    ok(!!byAct(d, "record.count.send").closest('section[data-form="stock-count"]') && !!byAct(d, "record.retained.retry").closest("section[data-formmenu]"),
+    ok(!!byAct(d, "record.count.send").closest('section[data-form="stock-count"]') && !!byAct(d, "record.retained.retry").closest("section[data-formof]"),
       "the stock count's controls stand in a form of their own and a retained input's in its section, moved and not rebuilt");
-    await p.tap("record.form-back");
-    await p.tap("record.form", "gift");
-    await p.tap("part.record.customers"); await p.tap("part.record.entry");
-    ok(p.formsOpen().length === 0 && same(p.menu(), MENU.entry) && !shown(d.getElementById("makerFormBack")), "leaving the part closes the form open: " + JSON.stringify(p.formsOpen()));
-    await p.tap("record.form", "gift");
-    await p.tap("nav.orders"); await p.tap("nav.record"); await p.tap("part.record.entry");
-    ok(p.formsOpen().length === 0 && same(p.menu(), MENU.entry), "so does leaving the place: " + JSON.stringify(p.formsOpen()));
-
-    /* 16 Nov 2026, the move to Ambient (the proofs): THE MENU AND THE FORM ARE AMBIENT'S PANES. The grid is amb-split amb-split--panes (it stacks below 960px by Ambient's own rule),
-       the menu and the retained input in the list, every form and the invitation in the pane; the page lays out neither, and says only what Ambient lacks: the form open takes the
-       menu's place below 960px, the invitation goes while a form is open, and the way back shows below 960px alone */
-    {
-      const grid = d.getElementById("makerFormGrid"), list = grid && grid.querySelector(".reclist"), pane = grid && grid.querySelector(".recpane");
-      const forms = [...d.querySelectorAll("#makerInputs section[data-form]")];
-      ok(!!grid && grid.classList.contains("amb-split") && grid.classList.contains("amb-split--panes") && !!list && !!pane && list.parentElement === grid && pane.parentElement === grid,
-        "the menu and the form stand in Ambient's panes, amb-split amb-split--panes with a list and a pane: " + (grid && grid.className));
-      ok(forms.length >= 13 && forms.every((f) => f.parentElement === pane) && !!pane.querySelector(".recnone") && !!list.querySelector("#makerMenu") && !!list.querySelector("section[data-formmenu]") && !d.querySelector("#makerInputs > section[data-form], #makerInputs > #makerMenu"),
-        "every form and the invitation are in the pane and the menu with the retained input in the list, none left outside the grid: " + forms.filter((f) => f.parentElement !== pane).length + " outside");
-      const rules = siteRules(), decl = (at, sel) => rules.filter((r) => r[0] === at && r[1] === sel).map((r) => r[2]);
-      ok(decl("@container amb (max-width: 959px)", ".recgrid.open .reclist").some((x) => /display:\s*none/.test(x)) && decl("@container amb (max-width: 959px)", ".recnone").some((x) => /display:\s*none/.test(x)),
-        "below 960px a form open takes the menu's place: the menu, and the invitation, are not drawn (container rule in design/site.css): " + JSON.stringify(rules.filter((r) => /recgrid\.open|recnone/.test(r[1]))));
-      ok(decl("", ".recgrid.open .recnone").some((x) => /display:\s*none/.test(x)), "a form open takes the invitation away at every width (a pane holding a form needs no invitation)");
-      ok(decl("@container amb (min-width: 960px)", "#makerFormBack").some((x) => /display:\s*none/.test(x)) && !rules.some((r) => r[1] === "#makerFormBack" && r[0] !== "@container amb (min-width: 960px)" && /display:\s*(inline|flex|block|grid)/.test(r[2])),
-        "from 960px the menu stands beside the form, so the way back is not drawn, and no other rule draws it");
-      const mine = rules.filter(([, sel]) => /(^|[ >])\.(recgrid|recpane)(\.[\w-]+)*(:not\([^)]*\))*$/.test(sel.replace(/^\.adm /, "")) && !/\.recgrid\.open/.test(sel));
-      const lays = mine.filter(([, , body]) => /(^|[;\s])(display|overflow|overflow-y|overflow-x|grid-template-columns|grid-template|height|max-height|position|gap|align-items)\s*:/.test(body));
-      ok(lays.length === 0, "the page lays out neither the grid nor the pane: its own rules name them and set no display, overflow, columns or height: " + JSON.stringify(lays));
-      /* 2 Dec 2026, the 390 gutter: below 960px a loose line's stack keeps its pill its own width, the first head of a place stands 16px-token clear of the status row, and the Shop status line takes the gutter (design/site.css) */
-      ok(decl("", ".mwait").some((x) => /justify-items:\s*start/.test(x)) && decl("@container amb (max-width: 959px)", ".adm .aplace > .amb-head").some((x) => /margin-bottom:\s*var\(--amb-pane-gap\)/.test(x))
-        && decl("@container amb (max-width: 959px)", "#rmsg:not(:empty)").some((x) => /padding-inline:\s*var\(--amb-space-4\)/.test(x)),
-        "below 960px the loading stack keeps its pill its own width, the place head stands over its first block, and the status line takes the gutter (design/site.css): " + JSON.stringify(rules.filter((r) => /mwait|aplace > \.amb-head|rmsg/.test(r[1]))));
-    }
-    /* 16 Nov 2026, the move to Ambient (the proofs): the form's sweep brings back a menu that was hidden, since nothing else hides it (it names no place of its own) */
-    {
-      const menu = d.getElementById("makerMenu");
-      menu.hidden = true;
-      await p.tap("part.record.customers");
-      ok(!menu.hidden && same(p.menu(), MENU.customers), "a menu hidden is shown again by the next sweep, since it names no place that could hide it: " + JSON.stringify(p.menu()));
-    }
+    await closeFormSheet(p);
+    await openForm(p, "gift");
+    await p.tap("nav.orders");
+    ok(p.formsOpen().length === 0 && !formSheetOpen(d), "leaving the place closes the form open: " + JSON.stringify(p.formsOpen()));
   } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
 
   /* 9. THE OWNER'S SCRIPT IS SPLICED INTO THE CUSTOMER PAGE'S SCOPE (stmt/page.js splices it in at the end of the page script): a name it declares at the top is a name the

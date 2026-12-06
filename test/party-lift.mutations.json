@@ -128,14 +128,14 @@
   {
     "name": "the customer's groups are drawn with Loans after their sign-ins",
     "file": "stmt/owner.js",
-    "find": "order:['stand','thread','sign','more','loans','story'],",
-    "replace": "order:['stand','thread','sign','more','story','loans'],"
+    "find": "order:['stand','thread','sign','more','loans','give','story'],",
+    "replace": "order:['stand','thread','sign','more','story','give','loans'],"
   },
   {
     "name": "the customer's line waiting is no slot",
     "file": "stmt/owner.js",
-    "find": "order:['stand','thread','sign','more','loans','story'],",
-    "replace": "order:['stand','sign','more','loans','story'],"
+    "find": "order:['stand','thread','sign','more','loans','give','story'],",
+    "replace": "order:['stand','sign','more','loans','give','story'],"
   },
   {
     "name": "the customer's end group takes no Copy password",

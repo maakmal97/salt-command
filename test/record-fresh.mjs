@@ -16,7 +16,7 @@
  *   C2  and when Record's Other fields opens it on a row
  *   R6  Correct a row's refusal as moved never writes into the row Record has open, so Record's check before sending still sees the row moved
  * Drawn by the maker harness (test/maker-act.mjs), whose rows answer from `stage`, as the Desk's would after a fold. */
-import { richOwnerPage, byAct, answerSheets } from "./maker-act.mjs";
+import { richOwnerPage, byAct, answerSheets, wakeForms } from "./maker-act.mjs";
 import { makerLedgerAmendment } from "../src/maker-inputs.js";
 import { readBook } from "../tools/book.mjs";
 
@@ -86,7 +86,7 @@ export async function run({ ok, pageWork }) {
   const status = () => t(f.querySelector(":scope > p[role=status]"));
   try {
     await quiet();
-    byAct(d, "nav.record").click(); await quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
     f = d.querySelector('#makerInputs section.maker-input[data-form="sale-or-purchase"]');
     const asked = []; answerSheets(w, asked, () => true);
 

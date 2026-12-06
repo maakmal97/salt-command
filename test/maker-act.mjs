@@ -76,8 +76,9 @@ export function byAct(root, act, key) {
     const doc = root.ownerDocument || root, w = doc.defaultView;
     return { click() { w.location.hash = "#orders/payments"; w.dispatchEvent(new w.Event("hashchange")); }, getAttribute: (k) => (k === "data-act" ? act : null), address: "#orders/payments" };
   }
-  /* 05 Dec 2026 (Vendors part 5b): Record left the rail (Vendors took its slot); its place and its parts stand in the page and are reached by address (#record, #record/entry) until Part 8, so an older check that enters Record
-     goes the way a person does, by the address, and a control the page does not draw any more is that address */
+  /* 05 Dec 2026 (Vendors part 5b): Record left the rail (Vendors took its slot); 06 Dec 2026 (Vendors part 8): Record is retired, and its address lands on the new home (#record and #record/entry on Vendors,
+     #record/customers on Customers, #record/pricing on Settings, Pricing), so an older check that names nav.record or part.record.* goes the way a person does, by the address, and finds where it lands; a form is opened
+     from its own home by openForm below */
   if (!all.length && key === undefined && (act === "nav.record" || /^part\.record\./.test(act))) {
     const doc = root.ownerDocument || root, w = doc.defaultView, part = act === "nav.record" ? "" : "/" + act.slice("part.record.".length);
     return { click() { w.location.hash = "#record" + part; w.dispatchEvent(new w.Event("hashchange")); }, getAttribute: (k) => (k === "data-act" ? act : null), address: "#record" + part };
@@ -86,6 +87,60 @@ export function byAct(root, act, key) {
   const holds = (e) => ACT_KEYS.some((k) => e.getAttribute(k) === String(key));
   return all.find((c) => { for (let e = c; e && e !== root; e = e.parentElement) if (holds(e)) return true; return false; }) || null;
 }
+
+/* 06 Dec 2026, Vendors part 8: RECORD IS RETIRED, SO A FORM IS OPENED FROM ITS OWN HOME, as he opens it. openForm(p, slug, o) taps the row that opens the form in the forms' sheet and returns the form's section:
+     new-customer      Customers' list head, New customer (o.vendor: Vendors' list head, New vendor)
+     stock-count       Needs you, Stock by book, Count the shelf
+     printed-sizes, desk-reminders   Settings, Pricing
+     gift, rewards, offsets, make-an-associate, loan, change-a-name-or-place, place-on-the-map   the account card (o.user, a username), its own row
+     repayment         the account card's loan row (o.loan, the loan's rid)
+     sale-or-purchase  the address #row/<rid> (o.row), Ledger check's own road to Change a row
+     correct-a-row     Change a row's Other fields (o.row)
+     reopen-a-cancelled-order   the cancelled row's card under Ended (o.row)
+   o.vendorPage (a code) taps the loan row on that vendor's page instead of an account card. The form's section is #makerInputs [data-form=slug], whether or not it is shown. */
+export const FORM_ROW = { gift: "acct.gift", rewards: "acct.rewards", offsets: "acct.offsets", "make-an-associate": "acct.associate", loan: "acct.loan", "change-a-name-or-place": "acct.rename", "place-on-the-map": "acct.place" };
+export async function openForm(p, slug, o = {}) {
+  const { d, w, work } = p, q = () => work.quiet();
+  const tap = async (act, key, root = d) => { const c = byAct(root, act, key); if (!c) throw new Error("openForm " + slug + ": no " + act + (key === undefined ? "" : " " + key) + " to tap"); c.click(); await q(); return c; };
+  const card = async () => {
+    await tap("nav.customers"); await tap("part.customers.accounts");
+    const open = d.getElementById("aopen");
+    if (!open.querySelector("[data-acct]") || (o.user && !open.querySelector('[data-acct="' + o.user + '"]'))) await tap("acct.open", o.user || "abcd-efgh");
+    await q();
+    return d.getElementById("aopen");
+  };
+  const address = async (hash) => { w.location.hash = hash; w.dispatchEvent(new w.Event("hashchange")); await q(); await q(); };
+  if (slug === "new-customer") { if (o.vendor) { await tap("nav.vendors"); await tap("vend.new"); } else { await tap("nav.customers"); await tap("acct.new"); } }
+  else if (slug === "stock-count") { await tap("nav.needs"); await tap("need.count"); }
+  else if (slug === "printed-sizes" || slug === "desk-reminders") { await tap("nav.shop"); await tap("part.shop.pricing"); await tap(slug === "printed-sizes" ? "shop.sizes" : "shop.reminders"); }
+  else if (slug === "repayment") {
+    if (o.vendorPage) { await tap("nav.vendors"); await tap("vend.open", "a:" + o.vendorPage); await tap("vend.repay", o.loan, d.getElementById("vopen")); }
+    else { const c = await card(); await tap("acct.repay", o.loan, c); }
+  }
+  else if (slug === "loan" && o.vendorPage) { await tap("nav.vendors"); await tap("vend.open", "a:" + o.vendorPage); await tap("vend.loan", o.vendorPage, d.getElementById("vopen")); }
+  else if (FORM_ROW[slug]) { const c = await card(); await tap(FORM_ROW[slug], undefined, c); }
+  else if (slug === "sale-or-purchase") await address("#row/" + o.row);   /* the Desk's own road to a row: an address, whose rid is a book rid (s901, p059, l12) */
+  else if (slug === "correct-a-row") { await address("#row/" + o.row); await tap("record.trade.other"); }
+  else if (slug === "reopen-a-cancelled-order") { await tap("nav.orders"); await tap("part.orders.ended"); await tap("order.open", "row:" + o.row); await tap("order.reopen", o.row); }
+  else throw new Error("openForm: no home is known for " + slug);
+  await q();
+  return d.querySelector('#makerInputs [data-form="' + slug + '"]');
+}
+/* a check of what a form does, not of where it opens, wakes the forms as a person's first tap on any home does (here New customer at the head of Customers' list, which draws every form once into the forms' sheet) and
+   shuts the sheet, leaving each form in #makerInputs to be read where it stands, shown or not */
+export async function wakeForms(d, work) {
+  /* a page whose own clock is real (the older Counter maker checks keep none of the harness's) is waited for by the clock */
+  const quiet = async () => { if (work && work.quiet) await work.quiet(); else for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 25)); };
+  const c = byAct(d, "acct.new"); if (!c) throw new Error("wakeForms: no New customer to tap");
+  c.click(); await quiet();
+  const b = byAct(d, "record.form-back"); if (b) { b.click(); await quiet(); }
+}
+/* Stock by book's figures, as the Desk's stock read gives them (a book each, the light the Desk judged), so Needs you draws the row that opens the Stock count */
+export const STOCK_ANSWER = { ok: true, today: "2026-12-05", books: { salt: { shelf: 40, commit: 4, free: 36, transit: 0, coverDays: null, light: "green" }, oil: { shelf: 6, commit: 2, free: 4, transit: 10, coverDays: 9, light: "amber" } }, by: {} };
+/* the forms' sheet: the dialog, its title, whether it is up, and Close */
+export const formSheet = (d) => d.getElementById("mfSheet");
+export const formSheetOpen = (d) => { const b = formSheet(d); return !!b && !b.hidden; };
+export async function closeFormSheet(p) { const c = byAct(p.d, "record.form-back"); if (c) { c.click(); await p.work.quiet(); } }
 
 /* 17 Nov 2026 (the order-changes plan, version 2): THE CHANGE SHEET. Opens an open card's Change row and fills the fields named in o (qty, total, delivery, way,
    point, handed, rest, paid, by), then, unless o.go is false, taps Send the change. Returns the Sheet. Older checks drove the retired controls (the Handed over
@@ -190,10 +245,11 @@ export const CONTROLS = 'button, input:not([type="hidden"]), select, textarea, s
 /* his page: the roster shell, the ended screen, the one control of his in a customer's view, the sheet that shows a code, the look Sheet, the
    yes or no Sheet an order card asks on, and the Sheet of the one unlock */
 /* 05 Dec 2026, Vendors part 5b: the Vendors place's own sheets (Price history, Spend, Add a note) are audited with the rest */
-export const OWNER_ROOTS = "#roster, #aEnded, #lock, .salt-sheet.ho, .amb-sheet.ho, #lookSheet, #ynSheet, #vaultSheet, .amb-sheet.vsheet";
+/* 06 Dec 2026, Vendors part 8: the forms' sheet (Record's forms, each opened from its home) is audited with the rest */
+export const OWNER_ROOTS = "#roster, #aEnded, #lock, .salt-sheet.ho, .amb-sheet.ho, #lookSheet, #ynSheet, #vaultSheet, .amb-sheet.vsheet, .amb-sheet.msheet";
 /* 17 Nov 2026, the move to Ambient (the third red fix): Approve's cards are article.amb-task, a link or join row li.amb-row.glrow, a Sheet dialog.amb-sheet; the salt-era names stay beside */
 const CARDS = ".maker-card, .maker-input, .maker-extra-trade, .maker-reward, .maker-offer, .oacct, .ovendor, [data-need], .glink, .salt-sheet, .amb-sheet, article.amb-task, li.amb-row.glrow, li.glpanel, nav, #afil";
-const PANELS = "#mHome, #oOrders, #oCustomers, #oVendors, #oRecord, #oShop, #oAccts, #oLinks, #oCards, #aEnded, #lock";
+const PANELS = "#mHome, #oOrders, #oCustomers, #oVendors, #oShop, #oAccts, #oLinks, #oCards, #aEnded, #lock";
 const where = (c) => {
   const at = c.closest(CARDS) || c.closest(PANELS);
   const key = at && ACT_KEYS.map((k) => at.getAttribute(k)).find(Boolean);
@@ -384,9 +440,8 @@ export async function richOwnerPage({ pageWork, failInputs = false, hash = "", r
 export async function drawEverything(p) {
   const { d, work, card, click, type } = p;
   await work.quiet();
-  /* Record's Entry */
-  await click(byAct(d, "nav.record"));
-  await click(byAct(d, "part.record.entry"));
+  /* 06 Dec 2026, Vendors part 8: Record is retired; its forms stand in the forms' sheet, drawn once on the first home that opens one, so a form opened from its home is the whole of them for the audit */
+  await openForm(p, "gift"); p.snap("the forms' sheet, Gift open"); await closeFormSheet(p);
   /* 05 Dec 2026, Vendors part 6: an extra book is drawn by the Log a purchase sheet, audited in the Vendors block below, since Record's form no longer holds Add a book */
   /* Orders > Approve (Phase 2c): the Desk's rows are the Approve card and the queue is a fold, shut and counted; Approve, Reject and a held entry's Withdraw each ask on the page's Sheet, let go with Keep.
      The group order's Close and the notice's Set and Clear ask on it too, each below where its own part is entered. */
@@ -516,7 +571,7 @@ export async function auditStates({ pageWork }) {
     states.push(["the turn done", actAudit(p.d)]);
   } finally { p.w.close(); }
   /* 06 Dec 2026, Vendors part 7: a day with purchases on Orders and Needs you (test/vendor-fixtures.mjs ORDERS_LIST): Needs you's purchase cards, a purchase's card and its three sheets, each audited as it stands */
-  const pu = await richOwnerPage({ pageWork, extra: (route) => (route === "/all/maker/vendors" ? { ok: true, reading: ORDERS_LIST } : undefined) });
+  const pu = await richOwnerPage({ pageWork, extra: (route) => (route === "/all/maker/vendors" ? { ok: true, reading: ORDERS_LIST } : route === "/all/maker/stock" ? STOCK_ANSWER : undefined) });
   try {
     await pu.work.quiet(); await pu.work.quiet();
     states.push(["Needs you with purchases", actAudit(pu.d)]);
@@ -525,7 +580,20 @@ export async function auditStates({ pageWork }) {
     const c70 = await lotCard("lot:p070", "todo"); states.push(["a purchase's card", actAudit(pu.d)]);
     await sheetOf(c70, "lot.pill", "Goods received, a sheet"); await sheetOf(c70, "lot.change", "Change, a sheet");
     await sheetOf(await lotCard("lot:p071", "todo"), "lot.pill", "Money paid, a sheet");
+    /* 06 Dec 2026, Vendors part 8: Needs you's Stock by book has the Stock count's row (Count the shelf), and a purchase cancelled with nothing paid or received has Reopen the order under Ended */
+    states.push(["a cancelled purchase's card under Ended, with Reopen the order", (await lotCard("lot:p077", "ended"), actAudit(pu.d))]);
   } finally { pu.w.close(); }
+  /* 06 Dec 2026, Vendors part 8: a vendor sent from New vendor offers Log a purchase for its code, since its Add ID waits under Approve and Vendors' list does not hold it yet */
+  const nv = await richOwnerPage({ pageWork, slip: true });
+  try {
+    await nv.work.quiet();
+    const form = await openForm(nv, "new-customer", { vendor: true });
+    await unlockPage(nv.w, nv.work, nv.slipPass);
+    const put = (act, v) => { const c = byAct(form, act); c.value = v; c.dispatchEvent(new nv.w.Event("input", { bubbles: true })); c.dispatchEvent(new nv.w.Event("change", { bubbles: true })); };
+    put("record.add-id.name", "Zed Tester"); put("record.add-id.place", "Pudu");
+    byAct(form, "record.add-id.send").click(); await nv.work.quiet(); await nv.work.quiet(); await nv.work.quiet();
+    states.push(["New vendor sent, offering Log a purchase for its code", actAudit(nv.d)]);
+  } finally { nv.w.close(); }
   /* an order with no row on the book, its rejected steps covered by one Not needed: a card of its own, so the busy page's lists stay as they were */
   const w = await richOwnerPage({ pageWork, review: (j) => ({ ...j, orders: [{ ...placed, id: "ord-w1", status: "declined", mode: "collect", qty: 1, total: 100, again: ["ack", "move"], againWhole: true }] }) });
   try {
@@ -583,8 +651,8 @@ export async function auditStates({ pageWork }) {
   const q = await richOwnerPage({ pageWork, failInputs: true });
   try {
     await q.work.quiet();
-    await q.click(byAct(q.d, "nav.record"));
-    states.push(["a Record that could not be read", actAudit(q.d)]);
+    await q.click(byAct(q.d, "nav.customers")); await q.click(byAct(q.d, "acct.new"));
+    states.push(["the forms' sheet when the forms could not be read", actAudit(q.d)]);
   } finally { q.w.close(); }
   /* plan 3 (16 Oct 2026): an order of several books, its split read, and a buyer's same-day rows offered as one (test/admin-trips.mjs proves what each does) */
   const line = (rid, product, qty, total) => ({ rid, product, qty, total, delivery: 0, paid: 0, owed: total, handed: 0, left: qty, waiting: 0, open: true });

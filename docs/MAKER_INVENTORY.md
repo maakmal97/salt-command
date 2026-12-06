@@ -78,8 +78,8 @@ items. A roster registration's association is not permission to accept a Linked 
 
 Six per-control probes (appointment, cancellation, drift, queue, registration, reward) were retired on
 12 Oct 2026, his word, after the redesign rebuilt their screens. Salt Admin's tap targets are measured
-in a real browser by `node tools/maker-forms-geometry.mjs` (Record's forms and Shop's hours, Night and
-Tide, the saved app) and by each redesign phase's whole-page probe, its numbers in the PR body
+in a real browser by `node tools/maker-forms-geometry.mjs` (since 06 Dec 2026, Vendors part 8: the forms' sheet opened from each form's home, and each
+home's own row, at 390, 1180, 1440 and 1920; its hours and bar-foot readings read Salt classes the page no longer draws and were dropped) and by each redesign phase's whole-page probe, its numbers in the PR body
 (#151, #153, #154: 0 targets under 44px).
 
 ## Retirement gates

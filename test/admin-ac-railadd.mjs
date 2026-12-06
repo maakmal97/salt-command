@@ -33,9 +33,11 @@ export async function run({ ok, pageWork }) {
       from.push(rec.getAttribute("aria-current") === "page" && !d.querySelector('[data-in="vendors"]').hidden && !!strip && strip.getAttribute("aria-pressed") === "true");
     }
     ok(from.length === 4 && from.every(Boolean), "a tap on Vendors from Needs you, Orders, Customers or Settings opens Vendors on its list: " + J(from));
+    /* 06 Dec 2026, Vendors part 8: Record is retired; its address lands on Vendors, on its list, with the button of the rail that stands there marked */
+    await click(byAct(d, "nav.needs"));
     await click(byAct(d, "nav.record"));
-    const entry = d.querySelector('.aparts[data-place="record"] [data-part="entry"]');
-    ok(!d.querySelector('[data-in="record"]').hidden && !!entry && entry.getAttribute("aria-pressed") === "true" && !d.querySelector('#roster .amb-tabbar .place[aria-current="page"]'),
-      "and Record's address opens Record on Entry, with no button of the rail marked");
+    const entry = d.querySelector('.aparts[data-place="vendors"] [data-part="vendors"]');
+    ok(!d.querySelector('[data-in="record"]') && !d.getElementById("oRecord") && !d.querySelector('[data-in="vendors"]').hidden && !!entry && entry.getAttribute("aria-pressed") === "true" && rec.getAttribute("aria-current") === "page",
+      "and Record's old address opens Vendors on its list, the page holding no Record place");
   } finally { p.w.close(); }
 }

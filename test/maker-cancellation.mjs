@@ -7,7 +7,7 @@ import { handleMaker } from "../stmt/maker.js";
 import { landingPage } from "../stmt/page.js";
 import { readBook } from "../tools/book.mjs";
 import { buildSeed } from "../tools/d1.mjs";
-import { tile, tileValue } from "./maker-act.mjs";
+import { tile, tileValue, wakeForms } from "./maker-act.mjs";
 
 class Store {
   values = new Map();
@@ -97,7 +97,7 @@ export async function run({ ok, pageWork }) {
     const editor = () => [...doc.querySelectorAll("#makerInputs .maker-input")]
       .find((s) => s.querySelector("h3")?.textContent === "Correct a row");
     const change = (node, value) => { node.value = value; node.dispatchEvent(new window.Event("change", { bubbles: true })); };
-    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(doc, work);
     if (!await work.quiet() || !editor()) throw new Error("Cancellation editor did not load.");
     const ed = editor(), row = field(ed, "Which row");
     const cash = field(ed, "RM"), units = field(ed, "Units");

@@ -2027,27 +2027,40 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   (`docs/DESIGN.md`). The suite reads `PAGE_CSS` for a restated recipe, for every text colour at 4.5:1 on obsidian, slate and a card's glass on both themes,
   for a font under 11px and for a control under 44px, and draws Salt Admin on its busiest day to read every label, link, card, table and tag. No route, body,
   request id or send changed.
-- **Record is a menu of forms, and one + orb opens it** (Phase 1c, 11 Oct 2026, his decision 9): Entry, Customers and Pricing each show a menu, a
-  row for every form of the part by name (`record.form`, key the form's heading as a slug), in the order the page draws them. **Since 27 Oct 2026 a row is a
-  settings row in a settings list, as Shop's This device draws one** (his answers: forms, menus and words in its language): its name in three words at most
-  (`MENU_NAME`: Reopen an order, Name or place, Map point; the form keeps its longer heading and its key), a count where its read holds one, the chevron;
-  the line saying what a form is for (`FORM_WHAT`) stands once in the form under its heading. Record's lead is for a screen reader only, as Shop's is.
-  Entry (**grouped by use, 18 Oct 2026, each group a settings head over its own list since 27 Oct**: Everyday, Sale or purchase, Repayment, Stock count; Now and then, Gift, Loan, Rewards, Offsets; Fixing, Correct a row, Reopen a cancelled order;
-  a form not listed follows them), Customers (Add ID, Appoint existing customer, Amend ID, Map placement), Pricing (Their %, Tips, Printed
-  board sizes). A row opens **that form alone, in the menu's place**, with a way back at the head (`record.form-back`, an Orb named All forms) that returns him
-  to the row he came from. **The form is the node it was, moved and never drawn again**: its fields, its retained send and its request ids are
-  untouched, shown and hidden by `sweep` from `fOpen` (the form open, a slug), so what he has typed survives Back and opening another form.
-  The count's controls are a form of their own now (Stock count). A **Retained input stays on the menu**, above the rows, and below 860px goes while a form
-  is open. Opening a form reads and sends nothing. Leaving the part or the place closes the form. **The + orb** (retired 22 Nov 2026 by the place head, his word: Record is one tap in the dock and the rail; it was `nav.add`, `#oAdd`, the system's raised
-  orb) stands over every place but Record, 16px above the App bar on a phone and in the corner from 1080px, under the bar and the sheets; it opens
-  Record on Entry, the menu of entries. The room under the last section on a phone is the orb's. No route, body, request id or retained send changed.
-  **The form open is a pane** (Phase 4a, 12 Oct 2026, `test/admin-orders.mjs` section 4b, its mutations in `test/admin-orders.mutations.json`): the menu and a
-  retained input are one column (`.reclist`) and the forms the pane beside it (`.recpane`), both in `#makerFormGrid`, the nodes moved into them by
-  `recordMenu` and never drawn again, so a half-typed form survives Back and another form. **From 860px** the menu stays beside the form open (its row marked
-  `aria-current`, the grid carrying `open`), another form opens straight from its row with no Back between, the pane is sticky and scrolls inside itself
-  (between 860 and 1080px its height gives up the App bar's, as Orders' card does), Record widens for its forms (the rows to approve, under Orders, keep their 600px column)
-  and the way back is not drawn. **Below 860px** the form open takes the menu's place and has its way back, and the pane's invitation to choose one is not
-  drawn. `sweep` no longer hides the menu while a form is open: the CSS decides by width, as it does for Orders.
+- **Record is retired, and each of its forms is a sheet opened from its home** (the Vendors plan, Part 8, 06 Dec 2026, `docs/plan-vendors.html` "Record retired"; `test/record-retired.mjs`). Record was a place of
+  three parts (Entry, Customers, Pricing), each a menu of forms with one form open beside it (Phase 1c, 11 Oct 2026, and the pane of Phase 4a), and the + orb opened it until 22 Nov 2026. None of that stands: no place, strip, part,
+  menu, grid, way back or act of it (`part.record.*`, `record.form` are gone from the table), and the rail draws five places. **The forms are one copy each**, drawn once by the functions that always drew them
+  (`loadMakerInputs`, `makerOtherInputs`, `makerForm`) into the **forms' sheet** (`formSheetBuild`: one native dialog, `#mfSheet`, on the body, its head the form's title and Close, its body `#makerInputs`), where `sweep`
+  shows the one named by `fOpen` (a form's slug) and the entries kept on this phone for it (`data-formof`). A form is the node it was: what he typed, its retained send and its request ids survive Close and another form.
+  The forms are read and drawn on the first tap that opens one (`formWake`, then `loadMakerInputs`, reading `/all/maker/inputs` once); every control of every form keeps its act and its key (the `record.*` names
+  outlive the place, as `shop.*` outlived Shop), and every body goes to its route byte for byte (`test/record-retired.mjs` B). A form's title is its home's word (`FORM_TITLE`: Stock count, Gift, Loan, Repayment, Rewards, Offsets,
+  Make an associate, Name or place, Map point, New customer or New vendor by its Role, Change a row, Correct a row, Reopen an order, Printed sizes, Desk reminders); its own heading is read aloud and not drawn; the line saying
+  what it is for stands once under it (`FORM_WHAT`). Leaving the place, Close (`record.form-back`), the scrim and Escape shut it; an address that moves him shuts it.
+  **Where each form opens** (`formFor(slug, fills)` fills what the home knows, a party's code, a loan, a row):
+  - Stock count: Needs you, Stock by book, one row under the list, **Count the shelf** (`need.count`), which is a decision of this part, the plan naming "Count" for it.
+  - Gift, Rewards, Offsets, Make an associate: the account card's group **Give and set** (`acct.gift`, `acct.rewards`, `acct.offsets`, `acct.associate`, each keyed by the code); Offsets and Rewards list every holder and every offer, so
+    they open whole, and Offsets stands on the customer's card alone, since an offset sets a customer's reward or units against an order (a decision of this part; a vendor has none).
+  - Loan and Repayment: Loans on either page: **Lend or borrow** (`acct.loan`, `vend.loan`) and a loan's row (`acct.repay`, `vend.repay`).
+  - Change a name or place, Place on the map: the end group of either page (`acct.rename`, `acct.place`, `vend.rename`, `vend.place`).
+  - New customer: the head of Customers' list (`acct.new`); with its Role set to Vendor, **New vendor** at the head of Vendors' list (`vend.new`), titled New vendor. A vendor sent from it offers **Log a purchase** for its code
+    (`vend.log-new`) at once, since its Add ID waits under Approve and Vendors' list reads the Book's roster (owed to this part by Part 6's review).
+  - Printed sizes and Desk reminders: **Settings, Pricing** (`part.shop.pricing`, a part after Group orders; `shop.sizes`, `shop.reminders`), and a Noticed card's Hide (`tipFor`).
+  - Change a row (the Sale or purchase form, which now only changes a row): a row's reference on Ledger check (`ledger.open`), `#row/<rid>`, an owed card with no site order, and **Other fields** on a purchase's Change sheet
+    (`lot.other`), which shuts that sheet and opens it on the lot's row. Its **Other fields** (`record.trade.other`) open Correct a row. This is where a lowered Paid now (a Correction naming the cash it was read with, his answer of
+    25 Nov 2026), a lot's day, book, vendor and day received are changed, which Part 7's review owed a home: one copy of the form, the money road unchanged. The form starts no entry: a new purchase is Log a purchase
+    and a new sale is Order for them, so with no row chosen its pill (Record the change) says to choose a row. Its older new-sale controls (the price fill, the reward cover, the attribution) are latent code a person
+    cannot reach, kept with their sections until a later part sweeps them.
+  - Reopen an order: **Reopen the order** (`order.reopen`) on a cancelled row's card, or a purchase's cancelled with nothing paid or received, under Ended.
+  **The old addresses land on the new homes**: `#record` and `#record/entry` on Vendors, `#record/customers` on Customers, `#record/pricing` on Settings, Pricing, `#record/approve` on Orders, Approve; `#row/<rid>` and
+  `#tip/<id>` open Change a row and Desk reminders over the place he was on, replacing their own address with its.
+  **An entry kept on this phone and not confirmed** (`RETAINED_FORM`, `retainedForm`) is drawn above its own form in the forms' sheet (`makerRecovery`, with Resend, Update and send and Discard) and opens there from the banner and
+  the Soon card on Needs you (`unsentOpen`); with entries for more than one home the banner goes to Needs you, where each has a card. A customer's % and a partner have no form of their own, so their kept entry opens that account;
+  a kept purchase opens Log a purchase.
+  **The words**: one table, `WORD` (stmt/owner.js), holds the act's words both sides share (Money received and Money paid, Handed over and Goods received, Payment received and Payment made, Cancel the order, Never delivered, Paid now,
+  Goods received now, Log a purchase, Vendor); Approve's `AP_WORD`, a purchase's pills, sheets and rows read it, so a card, a sheet and Approve say one act one way. **No screen says "supplier" in any case**: the Desk's words that
+  reach a screen (a refusal's Details, an Approve flag) pass `noBook`, which says vendor, and the stored kind and the Desk's key stay `supplier`. Retired with Correct a row's purchase kinds: "Paid the supplier", Goods received as a
+  choice and "Nothing arrived" (Payment, Receipt and Default are the purchase card's: Money paid, Goods received, Never delivered); Correct a row keeps Change the figures, Record goods or cash moved and Cancel the order. The five
+  refusals that sent him to "Record, New customer" now send him to **New vendor, or New customer, at the head of its list**.
 - **Record on the Salt Commodities system** (25 Oct 2026, his canvas Salt Admin Record and his answers to its Asks A to N, K declined;
   `test/admin-record-*.mjs`, each with its mutations). **The parts** are the Nav bar's text tab row (`ADMIN_NAVS`, never the slider), the count of what waits
   unsent on this phone in a part beside its word (`unsentParts`). **A form's row** is its name, one line saying what it is for (`FORM_WHAT`), a count where the
@@ -2086,8 +2099,8 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   switches, Opens and Closes rows, and rows for Add hours, Same as, Copy to other days, Remove this date and Discard changes; the points a
   row each, New point a Code and a Place row; Help a list. The override that holds the shop for now is Hold as, a Segment of Closed and Open
   (`hours.override-state`, keyed `false` and `true`), over a field that says **Closed until**, or Open until when Open is chosen, in Kuala Lumpur time. What is sent is what it was: `{schedule: {days}}`, then
-  `{manual: {open, until}}` or `{clearManual: true}`. `tools/maker-forms-geometry.mjs` measures the pane, every form's tiles, the size grid and the hours table in a
-  real browser at 1280 and 375px, and proves a 20px tile red.
+  `{manual: {open, until}}` or `{clearManual: true}`. `tools/maker-forms-geometry.mjs` measured the pane, every form's tiles, the size grid and the hours table in a
+  real browser at 1280 and 375px, and proved a 20px tile red; since 06 Dec 2026 (Vendors part 8) it measures the forms' sheet and each home's row at 390, 1180, 1440 and 1920 and proves a 20px control red, and the hours table is no longer read.
   **The bar of five places stands on the screen's foot** (12 Oct 2026, his iPhone report that on Record it did not; `test/admin-bar-foot.mjs`, its mutations in
   `test/admin-bar-foot.mutations.json`): the system's `.salt-appbar` is `position: fixed` against the screen's left, right and bottom, a child of the shell
   (`#roster`), and no rule of the page frames it, the shell, the body and the root carrying no transform, filter, perspective, containment, will-change or container.
@@ -2100,8 +2113,8 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   app** (`html[data-app] body{min-height:100vh;min-height:var(--app-h,100vh)}` under 1080px, in the shared PAGE_CSS, so the customer's page has it too): the head script
   (`LOOK_HEAD`) marks the root `data-app` when `navigator.standalone` is true (the iPhone's alone; Android's installed pages are not marked) and sets `--app-h` to the screen's
   height, the longer side upright and the shorter lying down, again on a turn; the viewport units are not used, none being known to reach the screen's foot there.
-  The body is border-box, so its padding adds no scroll. **Unverified here (iOS is not reproducible on the laptop): his iPhone is the proof.** `tools/maker-forms-geometry.mjs` reads the bar's
-  bottom against the visible viewport on every place, Record's four parts and each of its forms, at 375 and 768, Night and Tide, as a browser and as the saved app (the
+  The body is border-box, so its padding adds no scroll. **Unverified here (iOS is not reproducible on the laptop): his iPhone is the proof.** `tools/maker-forms-geometry.mjs` read the bar's
+  bottom (until 06 Dec 2026, Vendors part 8, which dropped the reading, the Salt classes it read being gone) against the visible viewport on every place, Record's four parts and each of its forms, at 375 and 768, Night and Tide, as a browser and as the saved app (the
   phone's `navigator.standalone` set), with the page not scrolling sideways, the last control clear of the bar and, in the saved app, the document the screen tall and a short
   place scrolling by no more than a pixel, and proves a lifted bar, a page wider than the phone and a document shorter than the screen red.
 - **The test accounts show every feature a customer sees** (29 Sep 2026, his instruction), so he can try any of them
@@ -2822,17 +2835,15 @@ His yes to Asks A to J (relayed by the moderator, 25 Oct 2026), canvas Salt Admi
   drafted and not yet approved carried as waiting (`withDraftLots`) and the contact log (`bookOf`, `withContacts`); a resale account's lot is its owner's, codes and figures
   only, no name or place, and each answer carries the Book's revision. Salt Admin draws them from Part 5.
 - **Log a purchase** (the Vendors plan, Part 6, 05 Dec 2026): the purchase half of Record's Sale or purchase form is a sheet, drawn by one function (`purchaseSheet`, `stmt/owner.js`),
-  opened from a vendor's row pill, the vendor page's Orders group and its foot with the vendor filled in and fixed, and from Record's pill (act `record.trade.send`) for the vendor typed under Who,
-  which sends nothing itself. Its fields are Record's in the canvas's order (Book, Units, Price, Freight, Paid now, Goods received now, Handover, Ordered on), each keeping the act it had, and Expected
+  opened from a vendor's row pill, the vendor page's Orders group and its foot with the vendor filled in and fixed (and, since Part 8, from a sent New vendor), as Record's pill once did for the vendor typed under Who. Its fields are Record's in the canvas's order (Book, Units, Price, Freight, Paid now, Goods received now, Handover, Ordered on), each keeping the act it had, and Expected
   (`record.trade.expected`), drawn only while goods received now is less than the units (the drafter's own tolerance, 0.005 of a unit, decides when a lot is wholly received); an added book carries its own (`record.trade.extra-expected`). Send posts `/all/maker/inputs/purchase` with the
   body Record's form sent, key for key, plus `expectedOn` after `freight` (left out when empty or hidden), and keeps it on the phone under `saltMakerPending:/all/maker/inputs/purchase` until the Desk
   confirms it, as before, so an entry the old form kept sends from the sheet; a kept purchase's card, Resend and Discard, is drawn in the sheet (`makerRecovery` with a path filter; Update and send is not drawn there, since it reads a sealed name or place, which a purchase never holds) and
   Record's Entry draws and counts none, while the banner and the Soon card on Needs you open the sheet (the banner opens Needs you when a purchase and another kind are both kept, where each has its own card).
   A send the Desk refuses as half sent, because an older entry is kept, leaves no body of that tap behind in the button, so the next Send, once the older entry is discarded, sends what the sheet then holds. An expected day before the day ordered is refused on the sheet, since the drafter would skip the lot.
   Its reading is the trade reading's, the lot a unit against the book's cost now, a read that never holds Send. Nothing paid and nothing received books a purchase order, paid only books it on the way,
-  goods received books it landed (the drafter's rule, unchanged). **Owed to Part 8** (found in Part 6's review, 06 Dec 2026): a vendor whose Add ID still waits under Approve is not on the Vendors list, which reads the Book's roster,
-  so Record's Who is today the one way to log a purchase for it, and Part 8 retires Record. It needs a way in: list the pending vendors under Vendors marked as waiting under Approve, or offer Log a purchase from New vendor's sent state
-  (the catalogue's parties already hold a pending Add ID, so the sheet itself needs no change). Checks: `test/log-purchase.mjs`.
+  goods received books it landed (the drafter's rule, unchanged). **Settled in Part 8** (06 Dec 2026): a vendor whose Add ID waits under Approve is not on the Vendors list, which reads the Book's roster, so New vendor's sent state offers Log a purchase for its code (`vend.log-new`);
+  the catalogue's parties already hold a pending Add ID, so the sheet itself needed no change. Checks: `test/log-purchase.mjs`.
 - **Orders, both sides** (the Vendors plan, Part 7, 06 Dec 2026): Orders draws the lots of the vendors' list reading beside the sales, stored apart, and a purchase's card is the sale's own
   (`orderCard` given a lot by `lotOrder`), whose controls post only `/all/maker/inputs/ledger-amend` with the lot's rid or `/all/maker/inputs/edit` (the `lot.*` acts below). Review round 1
   (06 Dec 2026): To do files its purchases ahead of its sales, as the canvas OrdersPhone draws them; Done's line says the money its sales brought in as settled and its purchases apart, never adding
@@ -2842,9 +2853,8 @@ His yes to Asks A to J (relayed by the moderator, 25 Oct 2026), canvas Salt Admi
   its Retry, and forgotten by the next read that gets through; a log whose read failed is read again on Orders' tick. **Deviations from the canvas, recorded for him**: PurchasePhone and
   OrdersWide1180 draw the lot's own moves in its Order log (New purchase, Payment made), as a sale's log is its History, but the one read of a row's moves (`/all/maker/undo`, `makerUndo`) refuses
   a purchase's rid and the list reading carries none, so the log holds the delivery marks and the notes alone until a read serves a lot's moves; and the card's band says Ordered and the day where
-  the canvas says Paid, since the reading carries no day paid. **Owed to Part 8** (found in Part 7's review, 06 Dec 2026): Record's Correct a row can lower a lot's cash paid (a Correction naming
-  the cash it was read with, his answer of 25 Nov 2026) and correct its date, book, vendor or received day; the card's Change sheet (Paid now, Goods received, Units, Price, Freight, Expected) has
-  no home for these, so Part 8 carries them into it, or asks him, before Record retires. Checks: `test/orders-both.mjs`.
+  the canvas says Paid, since the reading carries no day paid. **Settled in Part 8** (06 Dec 2026, a decision of that part, the plan leaving it open): Correct a row's lowered cash paid (a Correction naming the cash it was read with, his answer of 25 Nov 2026) and its change of a lot's
+  date, book, vendor or day received are Change a row's, one copy of the form, opened from the Change sheet's **Other fields** row (`lot.other`) on the lot's row; no new road for money. Checks: `test/orders-both.mjs`.
 - **Messages**: a thread is a settings row (5 Nov 2026), Waiting under To do and Answered under FYI, Reply only on one waiting, the list a 640px column until a thread opens beside it; the open thread is the system's Thread and Bubble.
 - **Links**: a link is Needs you's card under Waiting on you, Standing link, Made by associates and Older links, Opens in the figure's place; its address,
   QR and moves open under it.
@@ -2858,7 +2868,7 @@ His yes to Asks A to J (relayed by the moderator, 25 Oct 2026), canvas Salt Admi
   `acct.open-row-way`) are gone, and its Send and Show now do what the card's did (the table's Send used to open the account). A group is a head over one list (To do,
   Pending, FYI), a move's answer or the guest list stands under its row. With nothing open the table takes the page's width (the column of 440px and its invitation
   are for an open account only). **The way back from an open record is one Orb** (`backOrb`, a chevron named for where it goes): All accounts (`acct.back`) and
-  All forms (`record.form-back`); the open order has none of its own (canvas V35). The Accounts tab, tapped while an account is open, returns to the list. The
+  the Close of the forms' sheet (`record.form-back`, since Part 8; it was All forms); the open order has none of its own (canvas V35). The Accounts tab, tapped while an account is open, returns to the list. The
   line over the list is one sentence, money first. Associates' and Their %'s tables are the rows table with their word columns left.
 
 ### Salt Admin A to C (20 and 21 Oct 2026, plan `docs/plan-counter-admin-ac.html`)
@@ -2961,7 +2971,14 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `acct.pct.send` | Account card, Their % (key: the code) | Sends their % at the slider's figure for review; off while it is what is set. |
 | `acct.pct.suggest` | Account card, Their % | Sets the slider to the engine's suggested %; it sends nothing. |
 | `acct.pct.value` | Account card, Their % | The slider (Ambient 0.7.29, his word of 18 Nov 2026), the book's range in steps of 5, its figure said beside its label; their prices show once it rests; it sends nothing. |
-| `acct.repay` | Account card, Loans (key: the loan rid) | Opens Record's Repayment form with that loan chosen. |
+| `acct.repay` | Account card, Loans (key: the loan rid) | Opens the Repayment form, in the forms' sheet, with that loan chosen. |
+| `acct.loan` | Account card, Loans, Lend or borrow (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Loan form with this code in it. |
+| `acct.gift` | Account card, Give and set, Gift (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Gift form with this code in it. |
+| `acct.rewards` | Account card, Give and set, Rewards (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Rewards form, which lists who holds a reward and gives it or takes it off what they owe. |
+| `acct.offsets` | Account card, Give and set, Offsets (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Offsets form, the units that can come off an order they already have. |
+| `acct.associate` | Account card, Give and set, Make an associate (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Make an associate form with this customer chosen. |
+| `acct.rename` | Account card, the end group (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Change a name or place form with this code chosen. |
+| `acct.place` | Account card, the end group (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Place on the map form with this code chosen. |
 | `acct.order-for` | Account card | Opens an order for them, at the head of Orders. |
 | `acct.password` | Account card | Asks on the Sheet (2 Nov 2026), then opens their sealed password straight to the clipboard, never into the page. |
 | `acct.reply` | Account card, their waiting line (key: the username) | Opens their thread under Messages. |
@@ -3048,7 +3065,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `nav.customers` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Customers, on its Accounts. |
 | `nav.needs` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Needs you. |
 | `nav.orders` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Orders, on the first stage with something waiting (Placed when none), reading the orders and the claims again. |
-| `nav.vendors` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Vendors, on its list, reading the vendors again. It took Record's slot and its tag on 05 Dec 2026; Record is reached by its address, #record, until Part 8. |
+| `nav.vendors` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Vendors, on its list, reading the vendors again. It took Record's slot and its tag on 05 Dec 2026; Record is retired (06 Dec 2026, Vendors part 8) and its address lands here. |
 | `nav.shop` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Shop, on Hours. |
 | `part.vendors.vendors` | The strip under Vendors (tab: Vendors) | Shows the vendors' list, and the page of the one he opens beside it from 960px, in its place below that. |
 | `part.vendors.compare` | The strip under Vendors (tab: Compare) | Shows a book's vendors side by side, a vendor a column. |
@@ -3064,6 +3081,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `vend.open` | Vendors, a row's text (key: a: and the code) | Opens that vendor's page beside the list from 960px, in the list's place below it. |
 | `vend.back` | A vendor's page, the way back below 960px | Returns to the list, All vendors. |
 | `vend.log` | Vendors, a row's pill and the foot of a vendor's page (key: the code) | Log a purchase from that vendor: opens the Log a purchase sheet with the vendor filled in and fixed. Sends nothing itself. |
+| `vend.log-new` | The New vendor sheet, once its Add ID is sent: Log a purchase (key: the new code), 06 Dec 2026 (Vendors part 8) | Shuts the form and opens Log a purchase for that code, whose Add ID waits under Approve and is not yet on Vendors' list. Sends nothing itself. |
 | `vend.orders` | A vendor's page, Orders, Their orders (key: the code) | Opens Orders, where Part 7 finds the vendor's orders by its code. Reads what Orders reads. |
 | `vend.orders-log` | A vendor's page, Orders, the action row (key: the code) | Log a purchase, as the foot's pill does: the same sheet. |
 | `vend.history` | A vendor's page, Prices, Price history (key: the code) | Opens the sheet of the last eight lots a book, a bar a lot. Reads nothing more. |
@@ -3077,14 +3095,16 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `vend.note-vault` | Add a note, the Vault shut notice | Asks for the password in the one Sheet, so the words can be checked for names. |
 | `vend.note-send` | Add a note, Send (key: the code) | Sends one partyNote edit to the Desk (the code, the words, the follow-up day), refused on this device if the words hold a name or place from the vault; it waits under Approve, where the words are checked again. |
 | `vend.sheet-close` | Every sheet of Vendors | Closes the sheet, sending nothing, and gives focus back to what opened it. |
-| `vend.repay` | A vendor's page, Loans, a loan with something left (key: the loan's rid) | Opens Record's Repayment form with that loan chosen. |
-| `vend.loan` | A vendor's page, Loans, Lend or borrow (key: the code) | Opens Record's Loan form with the vendor chosen. |
+| `vend.repay` | A vendor's page, Loans, a loan with something left (key: the loan's rid) | Opens the Repayment form with that loan chosen. |
+| `vend.loan` | A vendor's page, Loans, Lend or borrow (key: the code) | Opens the Loan form with the vendor chosen. |
 | `vend.also` | A vendor's page, Both sides, Also a customer (key: the code) | Opens that customer's account card under Customers. |
-| `vend.rename` | A vendor's page, the end group (key: the code) | Opens Record's Change a name or place form with the vendor chosen. |
-| `vend.place` | A vendor's page, the end group (key: the code) | Opens Record's Place on the map form with the vendor chosen. |
+| `vend.rename` | A vendor's page, the end group (key: the code) | Opens the Change a name or place form with the vendor chosen. |
+| `vend.place` | A vendor's page, the end group (key: the code) | Opens the Place on the map form with the vendor chosen. |
 | `vend.compare-book` | Vendors > Compare, the book tabs (key: the book) | Draws that book's vendors, a column each. |
 | `lot.pill` | A purchase's card, the stage's one pill at its foot (key: the lot's rid), 06 Dec 2026 (Vendors part 7) | Goods received while goods are due, opening that sheet; Money paid once they are in and money is owed, opening that sheet. Sends nothing itself. |
 | `lot.change` | A purchase's card, the stage's Change row (key: the rid) | Opens the one Change sheet. Sends nothing itself. |
+| `lot.other` | A purchase's Change sheet, Other fields (key: the rid), 06 Dec 2026 (Vendors part 8) | Shuts the sheet and opens Change a row on the lot's row, where a lowered Paid now, the day, the book, the vendor or the day received is changed. Sends nothing itself. |
+| `order.reopen` | A cancelled order's card under Ended: a row of the book, or a purchase cancelled with nothing paid or received (key: the rid), 06 Dec 2026 (Vendors part 8) | Opens the Reopen an order form with that row chosen. Sends nothing itself. |
 | `lot.cancel` | A purchase's card, the ember rows at its end, while nothing has been received (key: the rid) | Cancel the order: asks on the Sheet, then posts `/all/maker/inputs/ledger-amend` {at, rid, kind Cancellation, date}; it waits under Approve. |
 | `lot.never` | A purchase's card, the ember rows at its end, while nothing has been received (key: the rid) | Never delivered: asks on the Sheet, then posts `/all/maker/inputs/ledger-amend` {at, rid, kind Default, date}; it waits under Approve. |
 | `lot.note` | A purchase's card, its Order log (key: the rid) | Add a note: opens the vendor page's note sheet for the lot's vendor (a partyNote with its follow-up day). |
@@ -3123,7 +3143,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `need.withdraw` | Needs you's Pending card for an offer of his waiting on their yes (key: f:<order>) | Asks once on the card; Yes sends the order card's own withdraw with its request id (22 Oct 2026). |
 | `need.fix` | Needs you card for an entry that did not get through | Opens Orders > Approve, where it is mended. Sends nothing. |
 | `need.check` | Needs you card for queue keys the Desk could not read | Opens Orders > Approve. Sends nothing. |
-| `need.unsent` | Needs you card for an entry kept on this phone and not confirmed | Opens it on Record, to send again, update or discard. |
+| `need.unsent` | Needs you card for an entry kept on this phone and not confirmed | Opens the entry's own form in the forms' sheet, its card above the form, to send again, update or discard; a kept customer's % or partner, which have no form, opens that account; a kept purchase opens Log a purchase. |
+| `need.count` | Needs you, Stock by book, under its list: Count the shelf, 06 Dec 2026 (Vendors part 8) | Opens the Stock count form in the forms' sheet. Sends nothing itself. |
 | `need.hours` | Needs you's open card for an override of the hours (a Watch card has no control on the list) | Opens Shop > Hours. |
 | `need.notice` | Needs you's open card for the notice set (a Watch card has no control on the list) | Opens Shop > Notice. |
 | `need.owed-message` | Needs you's Pending card for money owed past term, the party having an account | Opens their thread under Customers > Messages. Sends nothing. |
@@ -3245,9 +3266,6 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `part.orders.done` | The Segment under Orders (tab: Done) | Shows the orders handed over and closed, a month to a head. |
 | `part.orders.ended` | The Segment under Orders (tab: Ended) | Shows the declined, cancelled and written-off orders that wait on nothing, a month to a head. |
 | `bar.ledger` | Every place's hero, Ledger check, beside Approve (Orders' alone on a phone), with a tick while the Desk's last tie-out was clean and the count of differences while it was not | Goes to Orders > Ledger check (`#orders/ledger`), the mini ledger: Open orders, Pending orders, the latest 20 orders and Check now. It runs no check itself. |
-| `part.record.customers` | The strip under Record (tab: Customers) | Shows the menu of the forms that add, change or place a customer, one form at a time. |
-| `part.record.entry` | The strip under Record (tab: Entry) | Shows the menu of the forms for a count, a sale or purchase, a loan, a gift, a repayment, a reward, an offset, a correction and a revival, one form at a time. |
-| `part.record.pricing` | The strip under Record (tab: Pricing) | Shows the menu of the forms for a customer's %, the printed board sizes and the tips, one form at a time. |
 | `part.shop.hours` | The strip under Shop (tab: Hours) | Shows the operating hours and the collection points, reading both. |
 | `part.shop.market` | The strip under Shop (tab: Market) | Shows the market move, its switch, the Median points and the re-anchor form, reading the catalogue (11 Nov 2026, the price band version 2). |
 | `part.shop.calendar` | The strip under Shop (tab: Calendar) | Shows his calendar of marks and the form that adds one, reading the Counter's list (13 Nov 2026, the price band version 3). |
@@ -3258,6 +3276,9 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `calendar.remove` | Shop > Calendar, a mark's row | Removes that mark at once (`POST /all/maker/calendar {remove: id}`). |
 | `part.shop.notice` | The strip under Shop (tab: Notice) | Shows the notice, reading it. |
 | `part.shop.group` | The strip under Settings (tab: Group orders; under Orders' More until 18 Nov 2026, and `#orders/group` still lands here) | Shows the group orders, reading them. |
+| `part.shop.pricing` | The strip under Settings (tab: Pricing), 06 Dec 2026 (Vendors part 8; Record's Pricing part, and `#record/pricing` lands here) | Shows the two forms that were Record's Pricing part, one row each, reading nothing. |
+| `shop.sizes` | Settings > Pricing, Printed sizes | Opens the Printed sizes form in the forms' sheet. Sends nothing itself. |
+| `shop.reminders` | Settings > Pricing, Desk reminders | Opens the Desk reminders form in the forms' sheet. Sends nothing itself. |
 | `part.shop.practice` | The strip under Shop (tab: Practice) | Shows the two practice accounts. |
 | `part.shop.device` | The strip under Shop (tab: This device) | Shows this device's Look, Night or Tide for Salt Admin, reading nothing. |
 | `points.add` | Collection points, New point, Add point | Adds the point typed to the list, unsaved. |
@@ -3307,8 +3328,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `record.count.date` | Record, stock count | The day counted. |
 | `record.count.send` | Record, stock count | Records the count. |
 | `record.count.units` | Record, stock count | The units counted. |
-| `record.form` | Record, the menu of Entry, Customers and Pricing (key: the form's name as a slug) | Opens that form alone, in the pane beside the menu from 860px and in the menu's place below it, with a way back. Reads and sends nothing. |
-| `record.form-back` | The head of an open Record form | Closes the form and returns to the menu, to the row it came from. Nothing typed is lost. |
+| `record.form-back` | The head of the forms' sheet (the circle named Close) | Closes the sheet and gives focus back to the row that opened it. Nothing typed is lost: the form is the node it was and is shown again as it was. |
 | `record.gift.book` | Record, gift | The book. |
 | `record.gift.date` | Record, gift | The date. |
 | `record.gift.handover` | Record, gift | Not stated, collected or delivered. |
@@ -3383,7 +3403,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `record.trade.find` | Record, sale or purchase | Find: narrows Row to the rows whose reference, code, book or date holds what is typed, says how many, and opens a reference typed whole or the one row left (25 Nov 2026). |
 | `record.trade.other` | Record, sale or purchase | Other fields, with a row open: opens Correct a row on it, at a Correction. |
 | `record.trade.cancel` | Record, sale or purchase | Cancel this sale, with a row open; asks once, then sends a Cancellation. |
-| `ledger.open` | Orders > Ledger | A row's reference: opens the row in the sale form. |
+| `ledger.open` | Orders > Ledger | A row's reference: opens the row in Change a row, in the forms' sheet. |
 | `record.trade.stream` | Record, sale or purchase | No associate, R2 resell or R3 refer. |
 | `record.trade.total` | Record, sale or purchase; Log a purchase (Price, RM) | The goods total, in RM. |
 | `record.trade.units` | Record, sale or purchase; Log a purchase | The units. |
@@ -3418,7 +3438,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `trip.pay-split` | An order of several books (key: the trip) | Asks the Desk to split the payment oldest first, and shows the split. |
 | `undo.history` | An agreed order's card, each line of an order of several books, and Correct a row (key: order:<id>, line:<row> or row:<row>) | Reads the sale's History from the Desk, its booked moves newest first (plan 4). Once read, the newest move carries Undo, when nothing waits on the row: it asks on the page's Sheet, with Now and After, then sends the undo, a Correction naming the step, or a site order's own restate for a change of its terms. |
 | `undo.fold` | The same cards, the head of their History fold, What happened, step by step (key: as `undo.history`) | Opens or shuts the fold, the customer order screen's own; opening it the first time reads the History, as `undo.history` does. |
-| `unsent.open` | The banner over every place, while an entry waits unconfirmed on this phone | Goes to Record, on the part of the oldest such entry, where its Unsent entry section stands. |
+| `unsent.open` | The banner over every place, while an entry waits unconfirmed on this phone | Opens the form of the oldest such entry in the forms' sheet, its Unsent entry section above the form; with entries for more than one home it goes to Needs you, where each has its own card. |
 | `vault.cancel` | The one unlock's Sheet | Closes it and sends nothing; whatever was typed is cleared. |
 | `vault.close` | Same Sheet | Closes it, as Not now does. |
 | `vault.lock` | Shop, This device, Names and places, once open; a claim card's slip, once drawn (key: the username and claim id) | Locks the one unlock: every key, name, place and slip picture is let go. |

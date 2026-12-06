@@ -50700,6 +50700,8 @@ await (async () => {
             rows: [{ rid: "editor-sale", party: "CX1-AB", product: "salt", date: "2026-09-01", qty: 2, total: 200, open: true }],
             correctionFields: [{ field: "qty", kind: "number", required: true }, { field: "cash", kind: "number", required: true }]
           } }
+          : route === "/all/maker/vendors" ? { ok: true, reading: { version: 1, today: "2026-12-05", lots: [], compare: {}, totals: { toPay: 0, onOrder: 0 },   /* 06 Dec 2026, Vendors part 8: the vendors list the sheet opens from */
+            vendors: [{ code: "CX1-AB", books: ["salt"], state: "watch", toPay: 0, onWay: 0, onOrder: 0, owedBack: 0, open: 0, done: 0, ended: 0, late: 0, waiting: 0, lastBought: null, quiet: null, alsoCustomer: false }] } }
           : route === "/all/maker/customers/abcd-efgh/orders" ? { ok: true, order: { id: "20260929120000-foru" } }
           : route === "/all/maker/review" ? { ok: true,
           orders: [{ id: "20260929120000-makr", u: "abcd-efgh", product: "salt", qty: 1, total: 100, status: "placed" }, ...extraReviewOrders],
@@ -50717,10 +50719,10 @@ await (async () => {
     }
   });
   try {
-    const doc = admin.window.document, { cardOf, answerSheets, tile, unlockPage } = await import("./maker-act.mjs");
+    const doc = admin.window.document, { cardOf, answerSheets, tile, unlockPage, wakeForms } = await import("./maker-act.mjs");
     answerSheets(admin.window, deviceSheets, () => deviceConflictChoice);
     /* 11 Oct 2026: the orders are Orders, the Desk's rows and the forms Record, so both are entered */
-    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and each form is read where it stands */ await wakeForms(doc);
     doc.querySelector('[data-act="nav.orders"]').click();
     for (let i = 0; i < 100 && !doc.querySelector("#makerDrafts .maker-card"); i++) await new Promise((resolve) => setTimeout(resolve, 10));
     /* a card is drawn for the order opened alone (Phase 1c): open the placed one, as he does from its row */
@@ -50742,7 +50744,7 @@ await (async () => {
       { ...o0, id: "20260929120000-ca05", status: "ready", moved: 1 }, { ...o0, id: "20260929120000-ca06", status: "declined" },
       { ...o0, id: "20260929120000-ca07", status: "cancelled" }, { ...o0, id: "20260929120000-ca08", status: "placed" });
     /* 2 Nov 2026 (Customers on the canvas, the Orders list has no Refresh since ec45bfca): leaving Orders and entering it again reads the orders afresh */
-    ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView); doc.querySelector('[data-act="nav.orders"]').click();
+    doc.querySelector('[data-act="nav.vendors"]').click(); await new Promise((resolve) => setTimeout(resolve, 20)); doc.querySelector('[data-act="nav.orders"]').click();   /* 06 Dec 2026, Vendors part 8: Record is retired; Orders is left for Vendors, the place in its slot */
     for (let i = 0; i < 100 && !doc.querySelector('#makerOrderList [data-order$="ca01"]'); i++) await new Promise((resolve) => setTimeout(resolve, 10));
     /* a closed order has a card with its figures and no Cancel (it had none at all before Phase 1c: false is as null was) */
     const cancelOf = (suffix) => { const c = cardOf(doc, "20260929120000-" + suffix);
@@ -50753,7 +50755,7 @@ await (async () => {
       "Maker offers Cancel on an acknowledged or ready order, paid or not, unless claimed, closed or handed over");
     extraReviewOrders.length = 0;
     /* 2 Nov 2026 (Customers on the canvas, the Orders list has no Refresh since ec45bfca): leaving Orders and entering it again reads the orders afresh */
-    ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView); doc.querySelector('[data-act="nav.orders"]').click();
+    doc.querySelector('[data-act="nav.vendors"]').click(); await new Promise((resolve) => setTimeout(resolve, 20)); doc.querySelector('[data-act="nav.orders"]').click();   /* 06 Dec 2026, Vendors part 8: Record is retired; Orders is left for Vendors, the place in its slot */
     for (let i = 0; i < 100 && doc.querySelector('#makerOrderList [data-order$="ca01"]'); i++) await new Promise((resolve) => setTimeout(resolve, 10));
     cardOf(doc, "20260929120000-makr");
     cards = doc.querySelectorAll("#makerReview .maker-card, #makerDrafts .maker-card");   /* the redraw replaced the cards read above */
@@ -50782,8 +50784,10 @@ await (async () => {
     const tradeControl = (act) => tradeSection.querySelector('[data-act="record.trade.' + act + '"]');
     /* 03 Nov 2026 (his decision: Record records no new sale, a new sale is placed on the customer's own page): with no row chosen the form records a purchase, so the typed figures go to the purchase operation */
     /* 05 Dec 2026, Vendors part 6: a new purchase is the Log a purchase sheet; Record's pill (its act kept) opens it for the vendor typed under Who, and the sheet's Send posts the same body */
-    tradeControl("party").value = "CX1-AB";
-    [...tradeSection.querySelectorAll("button")].find((button) => button.textContent === "Log a purchase").click();
+    /* 06 Dec 2026, Vendors part 8: Record is retired, so the sheet opens from the vendor's row on Vendors' list, its pill */
+    doc.querySelector('[data-act="nav.vendors"]').click();
+    for (let i = 0; i < 100 && !doc.querySelector('#vlist [data-act="vend.log"][data-key="CX1-AB"]'); i++) await new Promise((resolve) => setTimeout(resolve, 10));
+    doc.querySelector('#vlist [data-act="vend.log"][data-key="CX1-AB"]').click();
     for (let i = 0; i < 100 && !doc.querySelector('#vSheet [data-act="record.trade.total"]'); i++) await new Promise((resolve) => setTimeout(resolve, 10));
     const purchaseSheet = doc.getElementById("vSheet"), sheetControl = (act) => purchaseSheet.querySelector('[data-act="' + act + '"]');
     tile(purchaseSheet, "Book", "salt");
@@ -51535,11 +51539,6 @@ await (async () => {
 section("22 Oct 2026: from 860px a Needs you card opens beside the list, the card in full over the order's or the account's own");
 await (async () => {
   await (await import("./admin-needs-pane.mjs")).run({ ok, pageWork });
-})();
-
-section("25 Oct 2026: Salt Admin Record, P1: the parts a text tab row with what waits unsent, each form a row with its line and its count");
-await (async () => {
-  await (await import("./admin-record-menu.mjs")).run({ ok, pageWork });
 })();
 
 section("25 Oct 2026: Salt Admin Record, P2: an entry unsent on this phone is Needs you's card, Resend its one pill, its second choices in the card opened");
@@ -53907,6 +53906,11 @@ await (async () => {
 section("01 Dec 2026: Vendors part 7: Orders for both sides, a purchase drawn by the sale's own order card and posting only ledger-amend or edit, counted filters, the side word last, Needs you's purchase cards, the rail's count of both sides, and the tap refusing a stale payment on a lot");
 await (async () => {
   await (await import("./orders-both.mjs")).run({ ok, pageWork });
+})();
+
+section("01 Dec 2026: Vendors part 8: Record retired, every form a sheet opened from its new home with its acts, keys and body kept, the old addresses landing on the new homes, no jump to Record left, a kept entry opening its form, and one word table with no supplier, no Paid the supplier, no Nothing arrived and no refusal naming Record");
+await (async () => {
+  await (await import("./record-retired.mjs")).run({ ok, pageWork });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);

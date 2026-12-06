@@ -5,7 +5,7 @@
  *   2  Change a name or place shows the code after the change, and says unchanged where the name and place keep it
  *   3  the page's rules: the line one ledger row, its code in mono, never drawn while empty
  * Drawn by the maker harness (test/maker-act.mjs). Nothing here is sent. */
-import { richOwnerPage, byAct, enter, tile } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, tile, wakeForms } from "./maker-act.mjs";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const J = JSON.stringify;
@@ -15,7 +15,7 @@ export async function run({ ok, pageWork }) {
   try {
     await p.work.quiet();
     const d = p.d, quiet = () => p.work.quiet(), W = d.defaultView;
-    enter(d, "record", "customers"); await quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
     const form = (slug) => d.querySelector('#makerInputs section.maker-input[data-form="' + slug + '"]');
     const type = async (f, act, v) => { const x = byAct(f, act); x.value = v; x.dispatchEvent(new W.Event("input", { bubbles: true })); await quiet(); };
     const code = (f) => { const box = f.querySelector(".codeline"); return box.hidden ? null : [t(box.querySelector(".amb-setting__name")), t(box.querySelector(".codeline__code"))]; };

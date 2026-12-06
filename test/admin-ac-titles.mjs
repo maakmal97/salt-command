@@ -11,9 +11,10 @@ export async function run({ ok }) {
   const d = new JSDOM(landingPage("", "ntitle", { master: "fixture-master", accounts: [] })).window.document;
   const hs = [...d.querySelectorAll("#roster h1")];
   /* 05 Dec 2026, Vendors part 5b: Vendors stands before Record, which left the rail but keeps its place on the page, so six places each open with their hero */
-  ok(JSON.stringify(hs.map((h) => h.textContent)) === JSON.stringify(["Needs you", "Orders", "Customers", "Vendors", "Record", "Settings"])
+  /* 06 Dec 2026, Vendors part 8: Record is retired and has no place on the page, so the five places each open with their hero */
+  ok(JSON.stringify(hs.map((h) => h.textContent)) === JSON.stringify(["Needs you", "Orders", "Customers", "Vendors", "Settings"])
     && hs.every((h) => h.classList.contains("amb-hero__title") && !h.classList.contains("sr") && h.parentElement.matches("#roster > main > [data-in] > header.amb-hero.amb-mesh")),
-    "each of his six places opens with its hero, the place's name its drawn title: " + JSON.stringify(hs.map((h) => [h.textContent, h.className])));
+    "each of his five places opens with its hero, the place's name its drawn title: " + JSON.stringify(hs.map((h) => [h.textContent, h.className])));
   const css = [...d.querySelectorAll("style")].map((s) => s.textContent).join("\n");
   const srs = css.match(/(^|[\n}])\s*\.sr\s*\{[^}]*\}/g) || [];
   ok(srs.length >= 1 && srs.every((r) => /position:\s*absolute/.test(r) && /width:\s*1px/.test(r) && /clip:\s*rect\(0 0 0 0\)/.test(r)),

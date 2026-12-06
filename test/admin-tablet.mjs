@@ -13,7 +13,7 @@
  *   7  Shop's hours fit a phone of 320 to 371px
  * Every code, name and amount is invented. */
 import { JSDOM } from "jsdom";
-import { richOwnerPage, byAct, drawEverything } from "./maker-act.mjs";
+import { richOwnerPage, byAct, drawEverything, wakeForms } from "./maker-act.mjs";
 import { landingPage, SITE_STYLE } from "../stmt/page.js";
 import { SITE_CSS, AMB_CSS } from "../stmt/statement-css.js";
 
@@ -117,12 +117,11 @@ export async function run({ ok, pageWork }) {
     try {
       await p.work.quiet();
       const page = p.d, tap = async (act, key) => { const c = byAct(page, act, key); if (c) c.click(); await p.work.quiet(); return !!c; };
-      await tap("nav.record");
+      await wakeForms(page, p.work);   /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one */
       /* 27 Oct 2026 (Record's forms as settings rows): a Record form's fields are rows of its lists (settings rows, full width, none marked short), so what the mark and the two-up rule cover is the fields that keep their label above them,
          the cards' and sheets' (drawn here by drawEverything); the form itself is held to its rows */
       const record = [];
-      for (const [part, slug] of [["entry", "sale-or-purchase"], ["customers", "new-customer"]]) {
-        await tap("part.record." + part); await tap("record.form", slug);
+      for (const slug of ["sale-or-purchase", "new-customer"]) {
         const form = page.querySelector('section.maker-input[data-form="' + slug + '"]');
         if (form) record.push(form);
       }

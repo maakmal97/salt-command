@@ -3,7 +3,7 @@ import { webcrypto } from "node:crypto";
 import { landingPage } from "../stmt/page.js";
 import { runDrafter } from "../src/drafter.js";
 import { world } from "./maker-trades.mjs";
-import { answerSheets, tile, tileGroup } from "./maker-act.mjs";
+import { answerSheets, tile, tileGroup, wakeForms } from "./maker-act.mjs";
 
 /* A loan sent twice books once (the admin stress triage of 11 Oct 2026, row 6). Salt Admin's Borrow or lend keeps its
    values after "Sent for review", so a second tap is a new input under a fresh request moment; the Desk route now refuses
@@ -46,7 +46,7 @@ async function ownerLoan(wd, pageWork) {
     }
   });
   answerSheets(dom.window, asked, () => answer);   /* a twin is put to him on the page's Sheet (Phase 2c); each is answered as it comes up */
-  /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView); await work.quiet();
+  /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(dom.window.document, work);
   const section = [...dom.window.document.querySelectorAll("#makerInputs .maker-input")]
     .find((s) => s.querySelector("h3")?.textContent === "Loan");
   const set = (label, value) => { if (tileGroup(section, label)) tile(section, label, value); else field(section, label).value = value; };

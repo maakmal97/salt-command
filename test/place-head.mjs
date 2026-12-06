@@ -23,7 +23,7 @@ export async function run({ ok, pageWork }) {
   const css = SITE_STYLE.replace(/\s+/g, " ");
   const owner = landingPage("", "phead", { master: "", accounts: [] });
   const dom = new JSDOM(owner), d = dom.window.document;
-  const places = ["mHome", "oOrders", "oCustomers", "oRecord", "oShop"].map((id) => d.getElementById(id));
+  const places = ["mHome", "oOrders", "oCustomers", "oVendors", "oShop"].map((id) => d.getElementById(id));
   /* H1 */
   const heroes = places.map((p) => p && p.querySelector(":scope > header.amb-hero"));
   ok(heroes.every((h) => h && h.classList.contains("amb-hero--title") && h.children.length === 1 && h.children[0].matches("h1.amb-hero__title")),
@@ -140,10 +140,10 @@ export async function run({ ok, pageWork }) {
     await p.click(byAct(D, "part.needs.todo"));
     const aps = [...D.querySelectorAll("#roster [data-approve]")];
     /* 05 Dec 2026, Vendors part 5b: the page draws six places, each with its head (Vendors beside Record, which left the rail but not the page), so each count of the places is six */
-    ok(aps.length === 6 && aps.every((a) => !a.hidden && /^Approve, \d+ to approve$/.test(a.getAttribute("aria-label")) && !a.querySelector("[data-approve-n]").hidden && /^\d+$/.test(a.querySelector("[data-approve-n]").textContent)),
+    ok(aps.length === 5 && aps.every((a) => !a.hidden && /^Approve, \d+ to approve$/.test(a.getAttribute("aria-label")) && !a.querySelector("[data-approve-n]").hidden && /^\d+$/.test(a.querySelector("[data-approve-n]").textContent)),
       "Approve is said on every place with the rows that wait, never hidden: " + JSON.stringify(aps.map((a) => [a.hidden, a.querySelector("[data-approve-n]").textContent])));
     const words = () => [...D.querySelectorAll("#roster [data-ledger] .aled__word")].map((w) => w.classList.contains("amb-status__word"));
-    ok(words().length === 6 && words().every((w) => w === false), "until a check is read Ledger keeps its word on a phone too: " + JSON.stringify(words()));
+    ok(words().length === 5 && words().every((w) => w === false), "until a check is read Ledger keeps its word on a phone too: " + JSON.stringify(words()));
     const live = D.getElementById("aBarLive");
     ok(live.matches(".amb-status__live") && live.querySelector(".amb-chip__dot") && live.textContent === "Live" && !live.querySelector(".amb-status__word"), "Live is a dot and its word, which every phone draws: " + live.outerHTML.slice(0, 120));
     const hb = D.getElementById("aBarHours"), lab = hb.querySelector(".amb-status__label");
@@ -155,7 +155,7 @@ export async function run({ ok, pageWork }) {
   try {
     await q.work.quiet();
     const words = [...q.d.querySelectorAll("#roster [data-ledger] .aled__word")].map((w) => w.classList.contains("amb-status__word"));
-    ok(words.length === 6 && words.every(Boolean), "once the tick says it, Ledger's word is one a phone does without: " + JSON.stringify(words));
+    ok(words.length === 5 && words.every(Boolean), "once the tick says it, Ledger's word is one a phone does without: " + JSON.stringify(words));
     await q.click(byAct(q.d, "nav.shop"));
     ok(!q.d.querySelector("#oShop [data-heat]").hidden && [...q.d.querySelectorAll("#roster [data-heat]")].every((c) => !c.hidden), "while salt's supply is tight every place says so, Settings too");
   } finally { q.w.close(); }
@@ -163,7 +163,7 @@ export async function run({ ok, pageWork }) {
   try {
     await z.work.quiet();
     const ns = [...z.d.querySelectorAll("#roster [data-approve-n]")];
-    ok(ns.length === 6 && ns.every((n) => n.textContent === "0" && n.hasAttribute("data-zero") && !n.closest("[data-approve]").hidden), "with nothing waiting Approve says 0, greyed, on every place: " + JSON.stringify(ns.map((n) => n.textContent)));
+    ok(ns.length === 5 && ns.every((n) => n.textContent === "0" && n.hasAttribute("data-zero") && !n.closest("[data-approve]").hidden), "with nothing waiting Approve says 0, greyed, on every place: " + JSON.stringify(ns.map((n) => n.textContent)));
   } finally { z.w.close(); }
   process.off("unhandledRejection", swallow);
 }

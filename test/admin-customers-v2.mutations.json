@@ -8,8 +8,8 @@
   {
     "name": "C1 Customers is not a Segment",
     "file": "stmt/page.js",
-    "find": "p === \"shop\" || p === \"record\" || p === \"customers\"",
-    "replace": "p === \"shop\" || p === \"record\""
+    "find": "p === \"shop\" || p === \"customers\" || p === \"needs\" || p === \"vendors\"",
+    "replace": "p === \"shop\" || p === \"needs\" || p === \"vendors\""
   },
   {
     "name": "C1 the old address #cards lands nowhere",
@@ -158,10 +158,10 @@
     "replace": "if(way==='accounts') void 0;"
   },
   {
-    "name": "C6 Record's back is named for nothing",
+    "name": "C6 the forms' sheet's way back is named for nothing",
     "file": "stmt/owner.js",
-    "find": "amb.circle('All forms','back',{'data-back':'form'})",
-    "replace": "amb.circle('Back','back',{'data-back':'form'})"
+    "find": "x.type='button'; x.setAttribute('aria-label','Close'); x.setAttribute('data-back','form');",
+    "replace": "x.type='button'; x.setAttribute('aria-label','Back'); x.setAttribute('data-back','form');"
   },
   {
     "name": "C6 the account's back is named for nothing (re-aimed 05 Dec 2026, Vendors part 5a review round 1: the line moved with the lift of partyBack)",

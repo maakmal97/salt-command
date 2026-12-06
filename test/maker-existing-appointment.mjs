@@ -8,7 +8,7 @@ import E from "../engine/position.mjs";
 import { apply, mintUsernames, plan } from "../tools/fold.mjs";
 import { makerAppointmentClaim } from "../src/maker-request.js";
 import { world } from "./maker-trades.mjs";
-import { tile, tileValues } from "./maker-act.mjs";
+import { tile, tileValues, wakeForms } from "./maker-act.mjs";
 import { contentKey, wrapKey } from "../tools/stmt-crypto.mjs";
 
 const OWNER = { email: "maakmal97@icloud.com" };
@@ -101,7 +101,7 @@ async function ownerPage(wd, { loseAppointmentAnswer = false, retained = [] } = 
       await new Promise((resolve) => setTimeout(resolve, 10));
     return predicate();
   };
-  /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(dom.window.document.defaultView);
+  /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(dom.window.document);
   const loaded = await waitFor(() => [...dom.window.document.querySelectorAll("#makerInputs .maker-input h3")]
     .some((heading) => heading.textContent === "Make an associate"));
   return { dom, requests, waitFor, loaded, pass, get catalog(){return catalog;} };

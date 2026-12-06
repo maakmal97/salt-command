@@ -85,12 +85,12 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 
 /* ---- Record and Shop (Salt Admin) ---- */
 /* the wrappers a place draws into stand aside, so what they hold is the stack's own children and a foot stays the last thing of its stack */
-#makerNowCard, #makerNow, #makerSchedule, #makerPoints, #makerMarket, #makerCalendar, #makerBulletin, .apoints-sec, #mHelp, .recpane > section.maker-input:not([hidden]) { display: contents; }
+#makerNowCard, #makerNow, #makerSchedule, #makerPoints, #makerMarket, #makerCalendar, #makerBulletin, .apoints-sec, #mHelp { display: contents; }
 .hsplit > .amb-stack > section.apoints-sec > h2 { margin-block: var(--amb-space-3) 0; }
 /* a form's lines stand in the stack's rhythm */
-.maker-fields, .maker-cancellation, .maker-edit, .maker-edit-hist, .maker-reading, .maker-trade-attribution, .maker-trade-tail, .maker-extra-books, .maker-extra-trade, .maker-rewards, .maker-offers, .maker-changes, .maker-edit-more, .amform, .amout, .maker-lock, .anotice-acts, .maker-cover-row { display: grid; gap: var(--amb-space-4); min-width: 0; }
+.maker-id-log, .maker-fields, .maker-cancellation, .maker-edit, .maker-edit-hist, .maker-reading, .maker-trade-attribution, .maker-trade-tail, .maker-extra-books, .maker-extra-trade, .maker-rewards, .maker-offers, .maker-changes, .maker-edit-more, .amform, .amout, .maker-lock, .anotice-acts, .maker-cover-row { display: grid; gap: var(--amb-space-4); min-width: 0; }
 .maker-extra-trade { padding: var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); }
-.maker-fields:empty, .maker-cancellation:empty, .maker-edit-hist:empty, .maker-edit-more:empty, .maker-offers:empty, .maker-rewards:empty, .maker-changes:empty, .apoints-found:empty, .anotice-lines:empty { display: none; }
+.maker-id-log:empty, .maker-fields:empty, .maker-cancellation:empty, .maker-edit-hist:empty, .maker-edit-more:empty, .maker-offers:empty, .maker-rewards:empty, .maker-changes:empty, .apoints-found:empty, .anotice-lines:empty { display: none; }
 .maker-cover-row:not(:has(.maker-cover:not([hidden]), button:not([hidden]))) { display: none; }
 .anotice-acts:not(:has(button:not([hidden]))) { display: none; }
 .apoints-act { display: flex; flex-wrap: wrap; gap: var(--amb-space-3); }
@@ -100,18 +100,14 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 .reading-bad { color: var(--amb-neg); }
 .repay-left { margin: 0; }
 /* the form's description under its heading, and its status line */
-.maker-input > .msg, .recpane > section > .msg, #makerInputs .msg { margin: 0; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
-/* the stack that carries a loose line in Record (the loading line, a refusal, Try again): a pill stays its own width; the gutter is the stack's */
+.maker-input > .msg, #makerInputs .msg { margin: 0; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+/* the forms' sheet (06 Dec 2026, Vendors part 8): a form's foot spans the sheet's body, since it bleeds into a page's gutter and a sheet's body has none, and would scroll the body sideways */
+.msheet .amb-foot { margin-inline: 0; padding-inline: 0; }
+/* the stack that carries a loose line in the forms' sheet (the loading line, a refusal, Try again): a pill stays its own width; the gutter is the stack's */
 .mwait { justify-items: start; }
 /* below 960px, the first block of each place sits under the status row, as a place's headline does (Record, Shop, Orders' empty stages, Payments, Ledger) */
 @container amb (max-width: 959px) { .adm .aplace > .amb-head { margin-bottom: var(--amb-pane-gap); } }
-.hsplit .msg:empty, #oShop .msg:empty, #oRecord .msg:empty { display: none; }
-/* the way back to the menu, below the two columns; from 960px the menu stands beside the form */
-@container amb (min-width: 960px) { #makerFormBack { display: none; } }
-@container amb (max-width: 959px) { .recgrid.open .reclist, .recnone { display: none; } }
-.recgrid.open .recnone { display: none; }
-/* a menu row names the form, the count of what it holds at the right */
-.mfig:empty { display: none; }
+.hsplit .msg:empty, #oShop .msg:empty { display: none; }
 /* a list of found places stands under its field only while it holds one */
 .apoints-found { margin: 0; }
 /* the form's status and the mood of a read-only row */

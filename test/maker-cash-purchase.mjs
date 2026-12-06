@@ -4,7 +4,7 @@
    and Default from the ledger editor, each sending only its own figure to the Desk's native ledger amendment; a sale
    row never offers them. Driven through the verified owner, the private capability and the actual owner script. */
 import { webcrypto } from "node:crypto";
-import { cardOf, tile, tileValues } from "./maker-act.mjs";
+import { cardOf, tile, tileValues, wakeForms } from "./maker-act.mjs";
 import { JSDOM } from "jsdom";
 import desk from "../src/worker.js";
 import counter from "../stmt/worker.js";
@@ -163,7 +163,7 @@ export async function run({ ok }) {
     const settle = async (n) => { await until(() => posts.length >= n); await pause(); };
     const isRid = (value) => /^[0-9a-f]{32}$/.test(value);
     /* 11 Oct 2026: the cards are in Orders and the ledger-row editor in Record, so both places are entered */
-    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(doc);
     doc.querySelector('[data-act="nav.orders"]').click();
     /* plan 5 (16 Oct 2026): Bank and Cash are two tiles over one amount. 17 Nov 2026: re-aimed to the Change sheet (plan v2): payBy() opens the card's Change row, types
        the figure into Received now, picks the road and taps Send the change, as he does; payBtn() is the Change row while the card is live (held cash shuts it) */
@@ -215,28 +215,9 @@ export async function run({ ok }) {
     const sellKinds = kinds();
     rowSel.value = "lot-buy-0001"; rowSel.dispatchEvent(new window.Event("change", { bubbles: true }));
     const buyKinds = kinds();
-    ok(sellKinds === "Correction,Fulfilment,Cancellation" && buyKinds === "Correction,Fulfilment,Cancellation,Payment,Receipt,Default",
-      "A purchase lot offers Payment, Receipt and Default; a sale row never does: " + sellKinds + " / " + buyKinds);
-    const sendLot = async (kind, cash, units, n) => {
-      const ed = editor(), rs = fieldIn(ed, "Which row");
-      if (rs.value !== "lot-buy-0001") { rs.value = "lot-buy-0001"; rs.dispatchEvent(new window.Event("change", { bubbles: true })); }
-      tile(ed, "What to do", kind);
-      fieldIn(ed, "RM").value = cash; fieldIn(ed, "Units").value = units;
-      [...ed.querySelectorAll("button")].find((b) => b.textContent === "Send the correction").click();
-      await settle(n);
-      return posts[n - 1] || { path: null, body: {} };
-    };
-    const pay = await sendLot("Payment", "120", "7", 7);
-    ok(pay.path === "/all/maker/inputs/ledger-amend" && pay.body.rid === "lot-buy-0001" && pay.body.kind === "Payment"
-      && pay.body.cash === 120 && !Object.hasOwn(pay.body, "movedUnits") && !Object.hasOwn(pay.body, "fields"),
-      "Payment on a lot sends the cash alone, never units or field changes: " + JSON.stringify(pay));
-    const receipt = await sendLot("Receipt", "120", "7", 8);
-    ok(receipt.body.kind === "Receipt" && receipt.body.rid === "lot-buy-0001" && receipt.body.movedUnits === 7
-      && !Object.hasOwn(receipt.body, "cash") && !Object.hasOwn(receipt.body, "fields"),
-      "Receipt on a lot sends the units alone, never cash: " + JSON.stringify(receipt));
-    const def = await sendLot("Default", "120", "7", 9);
-    ok(def.body.kind === "Default" && def.body.rid === "lot-buy-0001" && !Object.hasOwn(def.body, "cash")
-      && !Object.hasOwn(def.body, "movedUnits") && !Object.hasOwn(def.body, "fields"),
-      "Default on a lot sends neither cash nor units: " + JSON.stringify(def));
+    /* 06 Dec 2026, Vendors part 8: Payment, Receipt and Default left Correct a row with "Paid the supplier", "Goods received" as a choice and "Nothing arrived"; a purchase's own card holds them (Money paid, Goods received, Never delivered),
+       and what each posts (a Payment the cash alone, a Receipt the units alone, a Default neither) is held by test/orders-both.mjs C5b, which drives the card's controls and reads each body */
+    ok(sellKinds === "Correction,Fulfilment,Cancellation" && buyKinds === "Correction,Fulfilment,Cancellation",
+      "A purchase lot offers the sale's three kinds and no Payment, Receipt or Default: " + sellKinds + " / " + buyKinds);
   } finally { browser.window.close(); }
 }

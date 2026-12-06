@@ -37,10 +37,10 @@
   "note": "06 Dec 2026, Vendors part 7 review round 2 (the class swept): was \"a tap on Record in the dock opens Settings\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, and re-aimed this section's checks at Vendors but not this mutation, which then changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button"
  },
  {
-  "name": "Record opens on a part that is not Entry",
-  "file": "stmt/page.js",
-  "find": "record: [[\"entry\", \"Entry\"]",
-  "replace": "record: [[\"customers\", \"Customers\"], [\"entry\", \"Entry\"]"
+  "name": "Record's old address opens a place that is not Vendors",
+  "file": "stmt/owner.js",
+  "find": "vendors:['vendors',''], record:['vendors',''], shop:['shop','']",
+  "replace": "vendors:['vendors',''], record:['customers',''], shop:['shop','']"
  },
  {
   "name": "Vendors' dock button names another act",

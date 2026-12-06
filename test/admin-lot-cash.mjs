@@ -26,7 +26,7 @@ import { makerAmendmentRoom } from "../src/maker-inputs.js";
 import { applyAmend } from "../engine/apply.mjs";
 import { plan } from "../tools/fold.mjs";
 import POSITION_ENGINE from "../engine/position.mjs";
-import { richOwnerPage, byAct, enter, answerSheets } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, answerSheets, wakeForms } from "./maker-act.mjs";
 
 const J = JSON.stringify, E = POSITION_ENGINE;
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
@@ -90,7 +90,7 @@ export async function run({ ok, pageWork }) {
   try {
     await p.work.quiet();
     const d = p.d, w = p.w, quiet = () => p.work.quiet();
-    enter(d, "record"); await quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
     const f = d.querySelector('#makerInputs section.maker-input[data-form="sale-or-purchase"]');
     const A = (a, k) => byAct(f, a, k);
     const fire = (c, type) => c.dispatchEvent(new w.Event(type, { bubbles: true }));

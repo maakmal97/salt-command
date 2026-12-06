@@ -9,7 +9,7 @@
  *   3  the hours: a table, its head naming the three columns, a row for each weekday in order, a control in each cell named for its day and its column, a closed day's times shut
  *   4  the hours sent: the weekly hours and the override (closed, open, and back to the weekly hours) in the bodies they always had, and the field that names what the override does
  * Drawn by the maker harness (test/maker-act.mjs). */
-import { richOwnerPage, byAct } from "./maker-act.mjs";
+import { richOwnerPage, byAct, wakeForms } from "./maker-act.mjs";
 import { unitsOf } from "../stmt/page.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -36,7 +36,7 @@ export async function run({ ok, pageWork }) {
   /* 1 AND 2. THE PRINTED SIZES */
   let p = await open();
   try {
-    await p.tap("nav.record");
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(p.d, p.work);
     const form = p.form("Printed sizes");
     /* 16 Nov 2026, the move to Ambient (place I): the sizes are a settings group, a switch a size, ticked while it is printed */
     const group = form && form.querySelector(".maker-sizes.amb-settings");

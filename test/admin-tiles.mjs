@@ -9,7 +9,7 @@
  *   3  a tap moves the choice and a group drawn again keeps it while it is offered; a group in a shut form (a supplier's level) shuts every tile
  *   4  each tile, tapped and sent through the form's own button, puts the value its select did into the body of the request the form always sent
  * Drawn by the maker harness (test/maker-act.mjs), whose inputsAnswer says what Record's forms are told. */
-import { richOwnerPage, byAct, tile, tileGroup, tileValue, tileValues } from "./maker-act.mjs";
+import { richOwnerPage, byAct, tile, tileGroup, tileValue, tileValues, wakeForms } from "./maker-act.mjs";
 import { landingPage } from "../stmt/page.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -63,7 +63,7 @@ export async function run({ ok, pageWork }) {
     p.form = (name) => [...p.d.querySelectorAll("#makerInputs section.maker-input")].find((s) => s.querySelector("h3").textContent === name) || null;
     p.type = (control, value) => { control.value = value; control.dispatchEvent(new p.w.Event("input", { bubbles: true })); control.dispatchEvent(new p.w.Event("change", { bubbles: true })); };
     p.post = (route) => (p.posts.filter((x) => x.route === route).at(-1) || {}).body;
-    await p.tap("nav.record");
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(p.d, p.work);
     return p;
   };
 
@@ -104,7 +104,7 @@ export async function run({ ok, pageWork }) {
     ok(legends.length === sets.length && legends.every((l) => l.classList.contains("amb-field__label") && l.textContent.length > 0)
       && sets.every((g) => g.classList.contains("amb-options")),
     "each group is Ambient's Choice fieldset, named by a legend in the field's own label style");
-  } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
+  } catch (e) { ok(false, "a section stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 
   /* 2. A TILE IS THE CONTROL */
   p = await open();
@@ -146,7 +146,7 @@ export async function run({ ok, pageWork }) {
     tile(p.form("Sale or purchase"), "Handover", "delivered");
     ok(same(one, ["collected"]) && same(checked(), ["delivered"]) && group.value === "delivered",
       "one tile is chosen at a time, and the group answers .value as the select did: " + group.value);
-  } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
+  } catch (e) { ok(false, "a section stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 
   /* 3. A TAP, A GROUP DRAWN AGAIN, A SHUT GROUP */
   p = await open();
@@ -174,7 +174,7 @@ export async function run({ ok, pageWork }) {
     const shut = [startOn.disabled, startPct.disabled];
     role("customer");
     ok(same(shut, [true, true]) && !startOn.disabled && !startPct.disabled, "a supplier has no starting %, so its switch and slider are shut, and open again for a customer: " + shut.join());
-  } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
+  } catch (e) { ok(false, "a section stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 
   /* 4. EACH TILE SENDS WHAT ITS SELECT DID */
   p = await open();
@@ -197,8 +197,10 @@ export async function run({ ok, pageWork }) {
     p.type(byAct(trade, "record.trade.party"), "CX1-ZED");   /* 27 Oct 2026: Who is typed, no longer a select that began on the first code */
     /* 05 Dec 2026, Vendors part 6: a new purchase is the Log a purchase sheet. Record's pill (its act kept) opens it for the vendor typed under Who, and the sheet's own tiles and fields send the body (its sent state
        replaces its fields, so each send opens the sheet afresh). A sale's type still sends nothing from Record. */
+    /* 06 Dec 2026, Vendors part 8: Record is retired, so the sheet opens from the vendor's row on Vendors' list, its pill (CX1-ZED is on the vendors fixture, and on the catalogue) */
+    const openSheet = async () => { byAct(p.d, "nav.vendors").click(); await p.work.quiet(); await p.work.quiet(); byAct(p.d.getElementById("vlist"), "vend.log", "CX1-ZED").click(); await p.work.quiet(); await p.work.quiet(); };
     const buy = async (set) => {
-      byAct(trade, "record.trade.send").click(); await p.work.quiet(); await p.work.quiet();
+      await openSheet();
       const sheet = p.d.getElementById("vSheet");
       p.type(byAct(sheet, "record.trade.date"), "2026-10-02"); p.type(byAct(sheet, "record.trade.units"), "1"); p.type(byAct(sheet, "record.trade.total"), "100"); p.type(byAct(sheet, "record.trade.delivery"), "10");
       if (set) set(sheet);
@@ -208,7 +210,7 @@ export async function run({ ok, pageWork }) {
     { const body = await sends(p, "/all/maker/inputs/sale", trade, "record.trade.send"); if (body !== null) failed.push("trade sale was sent " + JSON.stringify(body)); }
     tile(trade, "Type", "purchase");
     check("trade purchase", await buy(), { party: "CX1-ZED", freight: 10 });
-    byAct(trade, "record.trade.send").click(); await p.work.quiet(); await p.work.quiet();
+    await openSheet();
     const books = tileValues(p.d.getElementById("vSheet"), "Book"), handovers = tileValues(p.d.getElementById("vSheet"), "Handover");
     for (const book of books) check("trade book " + book, await buy((sheet) => tile(sheet, "Book", book)), { product: book });
     for (const handover of handovers) check("trade handover '" + handover + "'", await buy((sheet) => tile(sheet, "Handover", handover)), { handover: handover || null });
@@ -242,7 +244,7 @@ export async function run({ ok, pageWork }) {
       check("gift handover '" + handover + "'", await send("/all/maker/inputs/gift", gift, "record.gift.send"), { handover: handover || null });
     }
     ok(failed.length === 0, "the count, the sale and purchase, the loan and the gift send, for every tile, the value its select sent: " + JSON.stringify(failed));
-  } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
+  } catch (e) { ok(false, "a section stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 
   p = await open();
   try {
@@ -265,8 +267,8 @@ export async function run({ ok, pageWork }) {
       check("correct " + kind, await send("/all/maker/inputs/ledger-amend", editor, "record.amend.send"), { kind, rid: "row-1" });
     }
     p.type(byAct(editor, "record.amend.row"), "row-2");
-    ok(same(tileValues(editor, "What to do"), ["Correction", "Fulfilment", "Cancellation", "Payment", "Receipt", "Default"]) && tileValue(editor, "What to do") === "Cancellation",
-      "a purchase lot offers its own kinds as tiles and keeps the one chosen while it is offered: " + tileValues(editor, "What to do").join());
+    ok(same(tileValues(editor, "What to do"), ["Correction", "Fulfilment", "Cancellation"]) && tileValue(editor, "What to do") === "Cancellation",   /* 06 Dec 2026, Vendors part 8: Payment, Receipt and Default are a purchase's card's */
+      "a purchase lot offers the same three kinds as tiles and keeps the one chosen while it is offered: " + tileValues(editor, "What to do").join());
     tile(editor, "What to do", "Correction");
     const values = [["unpriced", ["true", "false"]], ["stream", ["R2", "R3"]], ["handover", ["delivered", "collected"]], ["product", ["salt", "oil"]]];
     for (const [field, offered] of values) {
@@ -306,5 +308,5 @@ export async function run({ ok, pageWork }) {
     tile(newCustomer, "Role", "bucket");
     check("a resale account", await send("/all/maker/inputs/add-id", newCustomer, "record.add-id.send"), { kind: "bucket", parent: "CA1-ZED", code: "CA1-ZED-R", tiers: null, vault: null });
     ok(failed.length === 0, "the correction, the level, the hush, the appointment and the resale account send, for every tile, the value their selects sent: " + JSON.stringify(failed));
-  } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
+  } catch (e) { ok(false, "a section stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 }

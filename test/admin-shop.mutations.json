@@ -98,8 +98,8 @@
  {
   "name": "the wrappers do not stand aside",
   "file": "stmt/statement-css.js",
-  "find": "#makerNowCard, #makerNow, #makerSchedule, #makerPoints, #makerMarket, #makerCalendar, #makerBulletin, .apoints-sec, #mHelp, .recpane > section.maker-input:not([hidden]) { display: contents; }",
-  "replace": ".recpane > section.maker-input:not([hidden]) { display: contents; }"
+  "find": "#makerNowCard, #makerNow, #makerSchedule, #makerPoints, #makerMarket, #makerCalendar, #makerBulletin, .apoints-sec, #mHelp { display: contents; }",
+  "replace": ".apoints-never { display: contents; }"
  },
  {
   "name": "the open day is not marked current",

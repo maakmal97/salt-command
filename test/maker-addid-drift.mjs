@@ -7,7 +7,7 @@ import { makerInputCatalog } from "../src/maker-inputs.js";
 import { handleMaker } from "../stmt/maker.js";
 import { landingPage } from "../stmt/page.js";
 import { contentKey, wrapKey } from "../tools/stmt-crypto.mjs";
-import { tile } from "./maker-act.mjs";
+import { tile, wakeForms } from "./maker-act.mjs";
 
 export async function run({ ok }) {
   const check = ok || ((condition, message) => { if (!condition) throw new Error(message); });
@@ -129,7 +129,7 @@ export async function run({ ok }) {
   };
   try {
     const doc = dom.window.document;
-    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(doc);
     check(await waitFor(() => [...doc.querySelectorAll("#makerInputs .maker-input h3")]
       .some((heading) => heading.textContent === "New customer")), "the generated Counter page opens Add ID");
     const section = [...doc.querySelectorAll("#makerInputs .maker-input")]

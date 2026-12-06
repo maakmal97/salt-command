@@ -18,7 +18,7 @@
  *   U9  the Desk's refusal of a locality not on its lists says so in plain words too
  * Drawn by the maker harness (test/maker-act.mjs). */
 import fs from "fs";
-import { richOwnerPage, byAct } from "./maker-act.mjs";
+import { richOwnerPage, byAct, wakeForms } from "./maker-act.mjs";
 import { mapsOpen, mapsKind, placeSearch } from "../stmt/place.js";
 import { handleMaker } from "../stmt/maker.js";
 import { MAKER_GEO_JS } from "../stmt/maker-geo.js";
@@ -179,7 +179,7 @@ export async function run({ ok, pageWork }) {
     byAct(p.d, "points.here").click(); await p.work.quiet();
     ok(place().value === "3.07380, 101.72550" && asked.length === 1 && asked[0].maximumAge === 0 && /Your location/.test(t(p.d.querySelector(".apoints-picked"))),
       "U5 Use my location reads the phone once, fresh, and puts its point in Place as two figures: " + JSON.stringify([place().value, asked]));
-    byAct(p.d, "nav.record").click(); await p.work.quiet(); byAct(p.d, "part.record.customers").click(); await p.work.quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(p.d, p.work);
     const form = (title) => [...p.d.querySelectorAll("#makerInputs section.maker-input")].find((s) => s.querySelector("h3").textContent === title) || null;
     const fields = [["New customer", "record.add-id.link", "makerIdLinkFound"], ["Change a name or place", "record.amend-id.link", "makerAmendLinkFound"], ["Place on the map", "record.place.link", "makerPlaceLinkFound"]];
     const seen = fields.map(([title, act, id]) => { const f = form(title), i = f && byAct(f, act), h = f && byAct(f, act.replace(/[.]link$/, ".link.here"));
@@ -201,7 +201,7 @@ export async function run({ ok, pageWork }) {
   try {
     await q.work.quiet();
     const click = async (e) => { if (e) e.click(); await q.work.quiet(); };
-    await click(byAct(q.d, "nav.record")); await click(byAct(q.d, "part.record.customers"));
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(q.d, q.work);
     const pf = [...q.d.querySelectorAll("#makerInputs section.maker-input")].find((s) => s.querySelector("h3").textContent === "Place on the map");
     await click(pf && byAct(pf, "vault.unlock")); const pass = byAct(q.d, "vault.passphrase"); if (pass) pass.value = q.slipPass; await click(byAct(q.d, "vault.open"));
     const who = pf && byAct(pf, "record.place.party"), link = pf && byAct(pf, "record.place.link");

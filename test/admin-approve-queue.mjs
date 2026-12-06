@@ -14,7 +14,7 @@
  * maker-communications.mjs, maker-input-receipts.mjs and the admin section of test/verify.mjs). Drawn by the maker harness (test/maker-act.mjs). */
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
-import { richOwnerPage, byAct } from "./maker-act.mjs";
+import { richOwnerPage, byAct, openForm } from "./maker-act.mjs";
 import { landingPage, SITE_STYLE } from "../stmt/page.js";
 import { AMB_CSS, SITE_CSS } from "../stmt/statement-css.js";
 
@@ -187,7 +187,7 @@ export async function run({ ok, pageWork }) {
       "and its two entries are drawn inside it, so a shut fold hides them from the eye and reads nothing away");
     sum.click(); await p.work.quiet();
     ok(fold.open === true, "a tap on its summary opens it");
-    await p.tap("nav.record"); await p.tap("nav.orders"); await p.tap("part.orders.approve");
+    await p.tap("nav.vendors"); await p.tap("nav.orders"); await p.tap("part.orders.approve");   /* 06 Dec 2026, Vendors part 8: Record is retired, so the place left and returned from is Vendors */
     ok(d.getElementById("makerQueue") === fold && fold.open === true && !!byAct(d.getElementById("makerQueueReview"), "queue.withdraw", "q-1"),
       "and a redraw of the entries leaves it open: it is the fold, not the entries, that he set");
     sum.click(); await p.work.quiet();
@@ -414,7 +414,7 @@ export async function run({ ok, pageWork }) {
       }
       return base(path, init);
     };
-    await p.tap("nav.record"); await p.tap("part.record.entry"); await p.tap("record.form", "gift");
+    await openForm(p, "gift");   /* 06 Dec 2026, Vendors part 8: Gift is a row on the account card, opening its sheet */
     const send = () => byAct(d, "record.gift.send"), status = () => send().closest(".maker-input").querySelector("[role=status]").textContent;
     send().click(); await p.work.quiet();
     ok(p.title() === "Record this gift again?" && /You already recorded a gift like this/.test(p.sheet().textContent)

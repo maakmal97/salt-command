@@ -16,6 +16,7 @@ import { readBook } from "../tools/book.mjs";
 import { buildSeed } from "../tools/d1.mjs";
 import { tmpdir } from "node:os";
 
+import { wakeForms } from "./maker-act.mjs";
 class Store {
   values = new Map();
   async get(key, type) { const v = this.values.get(key) ?? null; return v === null || type !== "json" ? v : JSON.parse(v); }
@@ -174,7 +175,7 @@ export async function run({ ok }) {
       for (let i = 0; i < 200 && !predicate(); i++) await new Promise((resolve) => setTimeout(resolve, 10));
       return !!predicate();
     };
-    /* 05 Dec 2026, Vendors part 5b: Record left the rail (Vendors took its slot), so it is entered by its address, #record, as a person types it */ ((w) => { w.location.hash = "#record"; w.dispatchEvent(new w.Event("hashchange")); })(doc.defaultView);
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row at the head of Customers wakes them and the form is read where it stands */ await wakeForms(doc);
     await until(() => doc.querySelector("#makerInputs .maker-input"));
     const heads = [...doc.querySelectorAll("#makerInputs .maker-input h3")].map((h) => h.textContent);
     const buttons = [...doc.querySelectorAll("#makerInputs button")].map((b) => b.textContent);

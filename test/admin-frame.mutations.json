@@ -126,10 +126,10 @@
   "replace": "host=el('div','mfoot');"
  },
  {
-  "name": "F9.1 Record's form pane is not a pane",
+  "name": "F9.1 the forms' sheet has no body for a form's foot",
   "file": "stmt/owner.js",
-  "find": "pane=el('div','amb-stack recpane')",
-  "replace": "pane=el('div','recpane')"
+  "find": "var head=el('div','amb-sheet__head'), body=el('div','amb-sheet__body'), ttl=el('h2','amb-sheet__title',''), x=el('button','amb-circle');",
+  "replace": "var head=el('div','amb-sheet__head'), body=el('div','amb-sheet__bodyx'), ttl=el('h2','amb-sheet__title',''), x=el('button','amb-circle');"
  },
  {
   "name": "F10.1 Set the notice is not a foot",

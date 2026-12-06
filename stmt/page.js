@@ -660,8 +660,9 @@ function noticeCard(b) {
    and loaded from nowhere; the key is the ring with a keyhole its home-screen icon carries (9.7). */
 /* 11 OCT 2026, HIS DECISION: FIVE PLACES, Needs you, Orders, Customers, Record and Shop. "Maker" is retired on screen. A place but Needs you has
    its parts, each [the id its address and its sections carry, its word], drawn as the system's tab strip; the first opens with the place. */
-/* 05 Dec 2026 (Vendors part 5b, docs/plan-vendors.html): VENDORS TAKES RECORD'S SLOT IN THE RAIL, its icon Ambient's tag (his call of 01 Dec 2026), its two parts Vendors and Compare. Record leaves the rail; its place, its parts and its forms stay
-   in the page and reachable by address (#record) until Part 8 moves each form to its home. ADMIN_WORD names every place of the page, the rail's or not, for a strip's own name. */
+/* 05 Dec 2026 (Vendors part 5b, docs/plan-vendors.html): VENDORS TAKES RECORD'S SLOT IN THE RAIL, its icon Ambient's tag (his call of 01 Dec 2026), its two parts Vendors and Compare. 06 Dec 2026 (Vendors part 8): Record is retired; each
+   of its forms is a sheet (stmt/owner.js formSheetBuild) opened from its home, and the old addresses land on the new homes (#record and #record/entry on Vendors, #record/customers on Customers, #record/pricing on Settings, Pricing).
+   ADMIN_WORD names every place of the page for a strip's own name. */
 const ADMIN_PLACES = [["needs", "Needs you"], ["orders", "Orders"], ["customers", "Customers"], ["vendors", "Vendors"], ["shop", "Settings"]];   /* 18 Nov 2026, his answer: his fifth place is Settings (Shop is the Counter's buying page); its id, hash and acts stay shop */
 /* THE TEST SURFACE (his answers of 18 Oct 2026): Salt Admin on the practice accounts draws four places, Needs you, Orders, Payments and
    Chat; the last two open a part (the third field), and Record, Shop, the account list, the links, Approve, Group and Ledger are not drawn */
@@ -670,14 +671,13 @@ const TEST_PARTS = { orders: ["todo", "open", "done", "ended", "payments"], cust
 /* a place's rail button: data-p names the part a test place opens */
 const placeBtn = (cls, inner) => ([m, w, p]) => '<button type="button" class="' + cls + ' place" data-m="' + m + '"' + (p ? ' data-p="' + p + '"' : "")
   + ' data-act="nav.' + (p || m) + '" aria-label="' + w + '" data-word="' + w + '">' + inner(m, w, p) + "</button>";
-const ADMIN_WORD = { needs: "Needs you", orders: "Orders", customers: "Customers", vendors: "Vendors", record: "Record", shop: "Settings" };
+const ADMIN_WORD = { needs: "Needs you", orders: "Orders", customers: "Customers", vendors: "Vendors", shop: "Settings" };
 const ADMIN_PARTS = {
   needs: [["todo", "To do"], ["pending", "Pending"], ["fyi", "FYI"]],
   orders: [["todo", "To do"], ["open", "Open"], ["done", "Done"], ["ended", "Ended"], ["approve", "Approve"], ["payments", "Payments they sent"], ["ledger", "Ledger check"]],
   customers: [["accounts", "Accounts"], ["messages", "Messages"], ["links", "Links"], ["associates", "Associates"]],
   vendors: [["vendors", "Vendors"], ["compare", "Compare"]],
-  record: [["entry", "Entry"], ["customers", "Customers"], ["pricing", "Pricing"]],
-  shop: [["hours", "Hours"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["practice", "Practice"], ["device", "This device"]]
+  shop: [["hours", "Hours"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["pricing", "Pricing"], ["practice", "Practice"], ["device", "This device"]]   /* 06 Dec 2026 (Vendors part 8): Pricing, Printed sizes and Desk reminders, came from Record */
 };
 /* 2 Nov 2026 (his Orders canvas, his answers of 31 Oct 2026): THE PARTS ARE ONE SEGMENT OF FOUR, To do, Open, Done and Ended, To do carrying the count of what waits
    on him; Open lists Agreed, Ready and Out or paid each under its own head. Approve has no control of its own: the bar's Approve reaches it, and #orders/approve still opens it.
@@ -698,10 +698,10 @@ const adminParts = (p, test) => test && !TEST_PARTS[p] && p !== "needs" ? ""
   /* 25 Oct 2026 (his Shop canvas): Shop's four parts are a text tab row on the nav recipe, as Needs you's kinds; the acts, ids and aria-selected as every strip's */
   /* 16 Nov 2026, the move to Ambient (place I): Record's three parts and Shop's six are Ambient's Segment (three or four, one row; six, wrapping), a part pressed not selected, the count of what
      waits unsent beside Record's; the acts, ids and addresses as every strip's */
-  : p === "shop" || p === "record" || p === "customers" || p === "needs" || p === "vendors"
+  : p === "shop" || p === "customers" || p === "needs" || p === "vendors"
   ? '<div class="amb-segment amb-segment--tabs amb-segment--slide aparts" role="group" aria-label="' + ADMIN_WORD[p] + '" data-place="' + p + '">'
     + ADMIN_PARTS[p].filter(([k]) => !test || !TEST_PARTS[p] || TEST_PARTS[p].includes(k)).map(([k, w]) => '<button type="button" class="amb-segment__opt" data-part="' + k + '" data-act="part.' + p + "." + k
-    + '" aria-pressed="' + (k === ADMIN_PARTS[p][0][0] ? "true" : "false") + '">' + w + (p === "record" || p === "needs" ? '<span class="amb-segment__count" hidden></span>' : "") + "</button>").join("") + "</div>"
+    + '" aria-pressed="' + (k === ADMIN_PARTS[p][0][0] ? "true" : "false") + '">' + w + (p === "needs" ? '<span class="amb-segment__count" hidden></span>' : "") + "</button>").join("") + "</div>"
   : "";
 /* PHASE 1b: Needs you's kind chips. They filter the one list and read nothing; each is a control with an act of its own, need.kind.<kind> */
 /* 06 Dec 2026 (Vendors part 7, the canvas NeedsPhone): and Purchases, the lots that wait on him, beside Orders */
@@ -718,7 +718,7 @@ const VENDOR_FILTERS = [["all", "All"], ["topay", "To pay"], ["onorder", "On ord
 const ORDER_SIDES = [["all", "All"], ["sales", "Sales"], ["purchases", "Purchases"]];
 const newRow = (word, act) => '<div class="amb-settings"><ul class="amb-settings__list"><li><button type="button" class="amb-action" data-act="' + act + '"><span class="amb-action__icon">' + AMB.glyph("plus", "sm") + "</span>" + word + "</button></li></ul></div>";
 /* 15 Nov 2026, the move to Ambient (0.7.2): each place is an Ambient glyph and its word on the tab bar */
-const ADMIN_GLYPH = { needs: "inbox", orders: "doc", customers: "people", vendors: "tag", record: "edit", shop: "store" };
+const ADMIN_GLYPH = { needs: "inbox", orders: "doc", customers: "people", vendors: "tag", shop: "store" };
 /* S7 7.1 (his D11 of 24 Sep 2026): THE CUSTOMER'S PLACES, in the order the bar draws them. Each is [the id its panel and
    its buttons carry, its word, its address]: Home opens first, and Rewards is an associate's alone. The ids are the
    tabs' own (stmt, order, card), so every road that named a tab still names its place. */
@@ -896,15 +896,6 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + "</div>"
         + '<div id="vCompare" class="amb-place" data-in="vendors.compare"></div>'
         + "</div></div>"
-        /* RECORD: his own entries, the forms, which the Desk checks and holds for review before they change the book. The Desk's rows waiting for
-           him and the entries the server holds are Approve, under Orders (17 Oct 2026, as the Desk's Order book took it). */
-        /* 17 Nov 2026, the move to Ambient (Fable's review, items 1 and 2): Record is a chain of places like the others, so its hero rests as Needs you's does and its forms' two panes take the screen */
-        + '<div id="oRecord" class="aplace amb-place" data-in="record" hidden>'
-        + aHero("Record") + aHead(adminParts("record", test), { acts: !test })
-        + '<p class="amb-vh">Your own entries. Each waits for your approval under Orders &gt; Approve.</p>'
-        + '<div class="abody amb-place">'
-        + '<section id="makerInputs" class="amb-place" data-in="record.entry record.customers record.pricing" aria-label="Record"></section>'
-        + "</div></div>"
         /* SHOP: the counter itself. The practice accounts are the two he opens to try the customer's page. */
         + '<div id="oShop" class="aplace amb-place" data-in="shop" hidden>'
         + aHero("Settings") + aHead(adminParts("shop", test), { acts: !test })
@@ -931,6 +922,12 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + '<section class="amb-stack" data-in="shop.group" aria-labelledby="makerPoolsTitle"><h2 class="amb-section" id="makerPoolsTitle">Group orders</h2>'
         + '<p class="amb-field__hint">Customers join a bulk order, and each order comes to you to agree when you close it.</p>'
         + '<div id="makerPools" class="amb-stack" aria-live="polite"></div></section>'
+        /* 06 Dec 2026 (Vendors part 8, Record retired): Pricing, the two forms that were Record's Pricing part, each one row opening its sheet (stmt/owner.js formFor): the sizes the printed price list prints, and a Desk reminder hidden for a while */
+        + '<div class="amb-stack" data-in="shop.pricing"><h2 id="makerPricingTitle" class="amb-vh">Pricing</h2>'
+        + '<div class="amb-settings"><ul class="amb-settings__list">'
+        + '<li><button type="button" class="amb-setting" data-act="shop.sizes"><span class="amb-setting__name">Printed sizes</span>' + AMB.glyph("next", "sm") + "</button></li>"
+        + '<li><button type="button" class="amb-setting" data-act="shop.reminders"><span class="amb-setting__name">Desk reminders</span>' + AMB.glyph("next", "sm") + "</button></li>"
+        + '</ul><p class="amb-settings__foot">Sizes on the printed price list, and a reminder the Desk shows, hidden for a while. No price moves.</p></div></div>'
         + '<div id="mTest" class="mtest amb-stack" data-in="shop.practice"></div>'
         /* 15 Nov 2026: This device holds the one unlock and his notifications; light and dark follow the device (his answer of 14 Nov 2026) */
         + '<div id="oLook" class="amb-stack" data-in="shop.device"><h2 id="oLookTitle" class="amb-vh">This device</h2>'

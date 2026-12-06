@@ -2,12 +2,12 @@
  * red under its own mutation (test/admin-record-correct.mutations.json):
  *   1  the row is chosen by its reference, who and when; the row chosen stands as a card under the choice (its reference, units and day; its typed book and who; its
  *      total at the right), and with none chosen no card is drawn
- *   2  What to do is tiles carrying what each does under its words, the form's three opening notes gone into them; a purchase's row offers its six, each with its own
+ *   2  What to do is tiles carrying what each does under its words, the form's three opening notes gone into them; a purchase's row offers the same three (06 Dec 2026, Vendors part 8: its Payment, Receipt and Default are its card's), each with its own
  *   3  the changes made ready are a ledger of the field and its new value, under Ready to send
  *   4  Reopen a cancelled order names the order the same way and stands its card under the choice
  *   5  the page's rules: the card one height (76px), its lines one line each, a move of History one line with its Undo at the right
  * Drawn by the maker harness (test/maker-act.mjs). */
-import { richOwnerPage, byAct, enter, tileGroup } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, tileGroup, wakeForms } from "./maker-act.mjs";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const J = JSON.stringify;
@@ -18,7 +18,7 @@ export async function run({ ok, pageWork }) {
   try {
     await p.work.quiet();
     const d = p.d, quiet = () => p.work.quiet();
-    enter(d, "record"); await quiet();
+    /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(d, p.work);
     const ed = d.querySelector('#makerInputs section.maker-input[data-form="correct-a-row"]');
     const pick = byAct(ed, "record.amend.row"), card = ed.querySelector(".rowcard");
     const choose = async (sel, v) => { sel.value = v; sel.dispatchEvent(new d.defaultView.Event("change", { bubbles: true })); await quiet(); };
@@ -36,9 +36,9 @@ export async function run({ ok, pageWork }) {
     await choose(pick, "row-2");
     const buy = tiles();
     ok(J(sale) === J([["Correction", "Change the figures", "Restate what was typed on the row."], ["Fulfilment", "Record goods or cash moved", "What was handed over or paid."], ["Cancellation", "Cancel the order", "Only while nothing has moved."]])
-      && J(buy.map((x) => x[0])) === J(["Correction", "Fulfilment", "Cancellation", "Payment", "Receipt", "Default"]) && buy.every((x) => x[2])
+      && J(buy.map((x) => x[0])) === J(["Correction", "Fulfilment", "Cancellation"])   /* 06 Dec 2026, Vendors part 8: Payment, Receipt and Default left with "Paid the supplier", "Goods received" as a choice and "Nothing arrived"; a purchase's own card holds them */ && buy.every((x) => x[2])
       && ![...ed.children].some((c) => c.matches("p.msg") && /Change the figures|Goods or cash moved|Cancel the order/.test(c.textContent)),
-      "What to do is tiles each saying what it does, the three opening notes gone into them, a purchase's six each with its own: " + J([sale, buy.map((x) => x[2])]));
+      "What to do is tiles each saying what it does, the three opening notes gone into them, a purchase's three (Payment, Receipt and Default are its card's since 06 Dec 2026) each with its own: " + J([sale, buy.map((x) => x[2])]));
     /* 3 */
     await choose(pick, "row-1");
     const field = byAct(ed, "record.amend.field"), value = () => byAct(ed, "record.amend.value");

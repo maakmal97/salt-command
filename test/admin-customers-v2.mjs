@@ -14,7 +14,7 @@
  *   C8  the lead over the list is one sentence, money first
  *   C9  every other table here is the rows table with its word columns left: Associates, and Their % beside the prices
  * Drawn by the maker harness (test/maker-act.mjs); the wide drawing answers matchMedia as a window of 1100px. */
-import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
+import { richOwnerPage, byAct, enter, openForm, formSheet, formSheetOpen } from "./maker-act.mjs";
 
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 const J = JSON.stringify;
@@ -87,14 +87,13 @@ export async function run({ ok, pageWork }) {
     await p.click(byAct(d, "part.customers.accounts"));
     ok(was && d.getElementById("aopen").hidden && !d.getElementById("oAccts").classList.contains("open") && d.querySelector('.aparts[data-place="customers"] [aria-pressed="true"]').getAttribute("data-part") === "accounts",
       "the Accounts tab, tapped while an account is open, returns to the list");
-    /* C6, Record's form and the open order */
-    enter(d, "record", "entry"); await p.work.quiet();
-    await p.click(byAct(d, "record.form", "sale-or-purchase"));
-    const fb = d.getElementById("makerFormBack");
-    ok(!!fb && fb.classList.contains("amb-circle") && fb.getAttribute("aria-label") === "All forms" && fb.getAttribute("data-back") === "form" && fb.getAttribute("data-act") === "record.form-back" && t(fb) === "" && !!fb.querySelector('svg use[href="#amb-back"]'),   /* 16 Nov 2026, the move to Ambient (place I): the way back is Ambient's circle */
-      "Record's open form has the way back, a circle named All forms");
+    /* C6, a form's sheet and the open order (06 Dec 2026, Vendors part 8: Record is retired; its forms stand in one sheet, Close its way back) */
+    await openForm(p, "gift");
+    const fb = byAct(d, "record.form-back");
+    ok(!!fb && fb.classList.contains("amb-circle") && fb.getAttribute("aria-label") === "Close" && fb.getAttribute("data-back") === "form" && fb.getAttribute("data-act") === "record.form-back" && t(fb) === "" && !!fb.querySelector('svg use[href="#amb-close"]') && formSheetOpen(d),
+      "the open form is a sheet with its way back, a circle named Close, in the sheet's head");
     await p.click(fb);
-    ok(d.querySelector('#makerInputs [data-form="sale-or-purchase"]').hidden, "and it returns to the menu");
+    ok(d.querySelector('#makerInputs [data-form="gift"]').hidden && !formSheetOpen(d), "and it closes the sheet");
     ok(!d.querySelector("#makerReview [data-back]") && !byAct(d, "order.back"), "the open order draws no way back of its own, the rail's Orders closes it");
     /* C8 */
     enter(d, "customers", "accounts"); await p.work.quiet();
