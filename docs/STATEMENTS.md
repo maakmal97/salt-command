@@ -2862,9 +2862,9 @@ His yes to Asks A to J (relayed by the moderator, 25 Oct 2026), canvas Salt Admi
   a purchase's rid and the list reading carries none, so the log holds the delivery marks and the notes alone until a read serves a lot's moves; and the card's band says Ordered and the day where
   the canvas says Paid, since the reading carries no day paid. **Settled in Part 8** (06 Dec 2026, a decision of that part, the plan leaving it open): Correct a row's lowered cash paid (a Correction naming the cash it was read with, his answer of 25 Nov 2026) and its change of a lot's
   date, book, vendor or day received are Change a row's, one copy of the form, opened from the Change sheet's **Other fields** row (`lot.other`) on the lot's row; no new road for money. Checks: `test/orders-both.mjs`.
-- **The contact log and the expected day, on the routes** (the Vendors plan, Parts 3 and 4, 01 and 05 Dec 2026). Two kinds of the existing `edit` entry go to `POST /all/maker/inputs/edit`, behind the same locks: `{kind: "partyNote", party, note, next?, at}` (a note on a roster code) and `{kind: "lotMark", party, lot, onTime?, quality?, short?, note?, at}` (a delivery mark on a purchase lot, by the lot's `rid` named as `lot` and the vendor's owner code as `party`). Each waits under Approve, whose card names the party or the lot and never the note's words, and is filed by the fold as one row of the contact log (`contacts`, keyed by its `at`, never by a `rid`); one check, `contactFault`, runs in the Worker, the drafter and the fold, and its refusals are in `docs/DESK.md`, "The Vendors plan on the Desk". `POST /all/maker/inputs/purchase` accepts `expectedOn` (the day the goods are expected, a real date, optional; each added book carries its own) and `/all/maker/inputs/ledger-amend`'s Correction may set or clear it on a lot still to arrive; a sale carries none. Salt Admin sends a note through `sendEdit` after the name check on the device, on sending and again on Approve. A purchase's Goods received sheet may send a mark with its Receipt (`lot.goods-send`).
+- **The contact log and the expected day, on the routes** (the Vendors plan, Parts 3 and 4, 01 and 05 Dec 2026). Two kinds of the existing `edit` entry go to `POST /all/maker/inputs/edit`, behind the same locks: `{kind: "partyNote", party, note, next?, at}` (a note on a roster code) and `{kind: "lotMark", party, lot, onTime?, quality?, short?, note?, at}` (a delivery mark on a purchase lot, by the lot's `rid` named as `lot` and the vendor's owner code as `party`). Each waits under Approve, where the Desk's own line names the party or the lot and never the note's words, while the card shows the words as sent (the mark's lot and what it says, the note's follow-up day and words), which are read against the vault again there (`draftWords`); each is filed by the fold as one row of the contact log (`contacts`, keyed by its `at`, never by a `rid`); one check, `contactFault`, runs in the Worker, the drafter and the fold, and its refusals are in `docs/DESK.md`, "The Vendors plan on the Desk". `POST /all/maker/inputs/purchase` accepts `expectedOn` (the day the goods are expected, a real date, optional; each added book carries its own) and `/all/maker/inputs/ledger-amend`'s Correction may set or clear it on a lot still to arrive; a sale carries none. Salt Admin sends a note through `sendEdit` after the name check on the device, on sending and again on Approve. A purchase's Goods received sheet may send a mark with its Receipt (`lot.goods-send`).
 - **The party page, the Vendors place and the account card's mirror** (the Vendors plan, Parts 5a, 5b and 9, 05 to 07 Dec 2026; `docs/plan-vendors.html` "The Vendors place" and "One idea, two sides"; checks `test/party-lift.mjs`, `test/vendors-place.mjs`, `test/customers-mirror.mjs`). A party is a roster code seen from one side, and its page is drawn by one function, `partyPage(side, a)` in `stmt/owner.js`, the side being data in the `SIDES` table (`SIDES.customer`, `SIDES.vendor`: the words, tests, cases and groups it owns), never a copy: the list by `partyList`, a row by `partyRow`, a tap on a row by `partyOpen` (the page beside the list from 960px, in the list's place below it with its way back), a filter by `partyFilter`, a rate tile by `rateTile`. The head and the big figure come first (`partyFig`, the first case whose test holds), then each slot of the side's order, then the end group and the one pill at the foot. The shared slots are `PARTY_SLOT.stand` (Where it stands), `loans`, `orders`, `notes` and `also`; a side's own are in its `slots`. **A vendor's page** runs Where it stands, Orders, Prices, Deliveries, Notes, Loans, Also a customer, the end group, the foot; **the account card** runs Where it stands, their line waiting, Orders, Sign-in, what prices them (Their %, This customer, Partner), Notes, Loans and reward, Give and set, Sign-ins, Also a vendor, the end group, the foot (the canvas AccountPhone and AccountWide1180). **Vendors**, the rail's fourth place (Ambient's tag, in Record's old slot), has two parts, Vendors (the list from `GET /all/maker/vendors`) and Compare, with New vendor at the head of its list (the Add ID form with its Role Vendor) and New customer at the head of Customers'. A vendor is a code: its name is the vault's, shown on this device with Show names.
-  **Orders, Notes and Also a are the three groups both pages draw**, one function each, the side saying what is in them. *Orders* holds the row (`ordersWord`: "2 open, 17 done"), which opens Orders found by the code (`ordersFor`: the find field set to the code, in the first part holding one of its orders), and the way to start an order: Log a purchase on a vendor's page, **Order for them** on the card (`acct.order-for`, moved here from Sign-in in Part 9 with its act kept, off with its reason, No account yet, for an ID with no account; a practice account has no code to count against, so its group holds that action alone). The card's row counts the code's sales as Orders files them (`acctOrderCount`: the rail's rule of 3 Nov 2026, counted with no cut where Orders lists fifty of a closed stage; a practice order, another party's order and a purchase are never counted) and says Not read yet until the orders are read; it is drawn again in place when they are (`acctLive`). *Notes* is Ambient's journal of the code's contacts rows, newest first (`journalRows`), and Add a note (`vend.note`, `acct.note`), which opens one sheet (`noteSheet`) and sends one `partyNote` edit through the one sender, refused on this device when the words hold a name or place from the vault, the answer standing on the page it was sent from only; a vendor's page draws the notes and delivery marks of its reading, the card the notes of This customer's reading (one read of `customer-of` serves both, and a read that failed is said where the journal stands). *Also a* is one row under Both sides that opens the other page, one code and two pages: Also a customer on a vendor's page (`vend.also`) opens the account card, and Also a vendor on the card (`acct.also`) opens the vendor's page, drawn only for a code the vendors' list holds and put in or taken away in place when that list is read.
+  **Orders, Notes and Also a are the three groups both pages draw**, one function each, the side saying what is in them. *Orders* holds the row (`ordersWord`: "2 open, 17 done"), which opens Orders found by the code (`ordersFor`: the find field set to the code, in the first part holding one of its orders), and the way to start an order: Log a purchase on a vendor's page, **Order for them** on the card (`acct.order-for`, moved here from Sign-in in Part 9 with its act kept, off with its reason, No account yet, for an ID with no account; a practice account has no code to count against, so its group holds that action alone). The card's row counts the code's sales as Orders files them (`acctOrderCount`: the rail's rule of 3 Nov 2026, counted with no cut where Orders lists fifty of a closed stage; a practice order, another party's order and a purchase are never counted) and says Not read yet until the orders are read; it is drawn again in place when they are (`acctLive`). *Notes* is Ambient's journal of the code's contacts rows, newest first (`journalRows`), and Add a note (`vend.note`, `acct.note`), which opens one sheet (`noteSheet`) and sends one `partyNote` edit through the one sender, refused on this device when the words hold a name or place from the vault, the answer standing on the page it was sent from only; a vendor's page draws the notes and delivery marks of its reading, the card the notes of This customer's reading (one read of `customer-of` serves both, and a read that failed is said where the journal stands). *Also a* is one row under Both sides that opens the other page, one code and two pages: Also a customer on a vendor's page (`vend.also`) opens the account card, and Also a vendor on the card (`acct.also`) opens the vendor's page, drawn only for a code the vendors' list holds and put in or taken away in place when that list is read. **A canvas row left undrawn, for him to decide** (found in Part 9's review, 07 Dec 2026): AccountPhone, AccountWide1180, VendorsWide1180 and VendorsWide1440 draw an action, Offset what each owes, under Both sides. Neither page draws it: the plan's text and the Part 9 brief do not name it, and netting what each side owes the other would move money, so it needs its own form and the money road, which no part has asked for.
 - **Messages**: a thread is a settings row (5 Nov 2026), Waiting under To do and Answered under FYI, Reply only on one waiting, the list a 640px column until a thread opens beside it; the open thread is the system's Thread and Bubble.
 - **Links**: a link is Needs you's card under Waiting on you, Standing link, Made by associates and Older links, Opens in the figure's place; its address,
   QR and moves open under it.
@@ -2946,14 +2946,14 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
   `makerButton`, `makerClaimButton`, `makerField`, `addSelect`, and the group order's `field`) take their label as
   `[words, act, key]`, so the words and the act sit side by side and a change of words moves nothing else. A control made by hand
   calls `actOn`; the owner's static markup in `page.js` carries the attribute itself.
-- **The retained-input Cancel.** `makerButton` draws a hidden Cancel retained input beside every button, used by the Record
-  forms. Its act is its button's act and `.cancel-retained` (`record.loan.send.cancel-retained`). They are not tabulated below.
+- **The retained-input Cancel.** `makerButton` draws a hidden Cancel retained input beside every button, used by the forms of the forms' sheet
+  (Record's forms until Part 8). Its act is its button's act and `.cancel-retained` (`record.loan.send.cancel-retained`). They are not tabulated below.
 - **A test finds a control by** `byAct(root, act, key)` in `test/maker-act.mjs`: the control with that act, and with a key,
   inside the card or list item that carries it. Tests written before this still find controls by their words; the redesign's third
   phase moves them to acts.
 - **The guard.** The suite's section "Salt Admin: every control carries a stable data-act" draws the owner page with the richest
   fixture the maker harness has (orders at every stage, an account claim with a slip, links waiting, an account card open, the hand-over sheet,
-  every Record form, a chat, a group order, the notice, the hours, a turn of sending links) and fails on a control with no act, on
+  every form of the forms' sheet, a chat, a group order, the notice, the hours, a turn of sending links) and fails on a control with no act, on
   two with one act in one card, and on this table naming an act the page does not draw or leaving out one it does (a window's hour is
   the one pattern: `order.window-<hh>`). A new control gets its act and its row here in the same change.
 
@@ -3082,8 +3082,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `nav.shop` | The tab bar of his places, which stands up as the rail from 960px (one act each, drawn once since 15 Nov 2026) | Opens Shop, on Hours. |
 | `part.vendors.vendors` | The strip under Vendors (tab: Vendors) | Shows the vendors' list, and the page of the one he opens beside it from 960px, in its place below that. |
 | `part.vendors.compare` | The strip under Vendors (tab: Compare) | Shows a book's vendors side by side, a vendor a column. |
-| `acct.new` | Customers, the head of the accounts' list, under the notice (05 Dec 2026, the twin of New vendor) | Opens Record's New customer form with its Role set to Customer. Sends nothing. |
-| `vend.new` | Vendors, the head of the list, under the notice | Opens Record's New customer form (the Add ID form) with its Role set to Vendor; the kind it stores stays supplier. Sends nothing. |
+| `acct.new` | Customers, the head of the accounts' list, under the notice (05 Dec 2026, the twin of New vendor) | Opens the New customer sheet with its Role set to Customer. Sends nothing. |
+| `vend.new` | Vendors, the head of the list, under the notice | Opens the New customer sheet (the Add ID form, titled New vendor) with its Role set to Vendor; the kind it stores stays supplier. Sends nothing. |
 | `vend.find` | Vendors | Finds a vendor by a code, spaces ignored. It matches the code alone, as Customers' find matches a code or a username; a name is not searched. |
 | `vend.filter.menu` | Show, the pull-down beside the find field at the head of Vendors | Opens or shuts the menu of filters. Reads and sends nothing. |
 | `vend.filter-all` | Vendors, the Show menu beside the find field | Shows every vendor. |
@@ -3181,8 +3181,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `need.kind.payments` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the payments they say they sent. Reads nothing. |
 | `need.kind.rows` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the Desk rows, the entries that did not get through and the entries kept unsent on this phone. Reads nothing. |
 | `need.link-approve` | Same card | Approves the link, which then opens. |
-| `need.owed-hand` | Needs you card for goods paid for and not handed over (key: the row's rid) | Opens that site order's card at its handover, or Record's Correct a row on that row as goods or cash moved. Books nothing. |
-| `need.owed-pay` | Needs you card for money owed past term (key: the customer's code) | Opens the oldest such row's site order at Money received, or Record's Correct a row on that row as goods or cash moved. Books nothing. |
+| `need.owed-hand` | Needs you card for goods paid for and not handed over (key: the row's rid) | Opens that site order's card at its handover, or Change a row on that row as goods or cash moved. Books nothing. |
+| `need.owed-pay` | Needs you card for money owed past term (key: the customer's code) | Opens the oldest such row's site order at Money received, or Change a row on that row as goods or cash moved. Books nothing. |
 | `need.retry` | The banner over Needs you's title when a read failed | Reads every source again, the ones that failed among them; the banner goes once all get through. |
 | `need.link-decline` | Same card | Declines the link, which stays shut. |
 | `bar.hours` | Every place's hero, its glass hours chip (Needs you's alone on a phone; the bar's until 15 Nov 2026) | Goes to Shop hours, at the shop held for now (20 Oct 2026, his yes: no toggle in the bar). |
@@ -3309,126 +3309,126 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `pool.target` | Group orders | The target, in units. |
 | `queue.details` | Server-held entry card (key: the entry id) | Opens the entry's reference, when it was sent and its state, as a list of names and values. |
 | `queue.withdraw` | Server-held entry card (key: the entry id) | Withdraws the uploaded entry, or finishes a withdrawal begun. |
-| `record.add-id.drift` | Record, Add ID, one for each book with a Median Price (key: the book) | The starting % (18 Nov 2026, his word): a slider over the book's own range in steps of 5, a preset's name said where it rests on one; disabled while it is not set. |
-| `record.add-id.drift-on` | Record, Add ID, one for each book with a Median Price (key: the book) | Set a starting %: a switch, off for Not set. |
-| `record.add-id.link` | Record, Add ID | The one place field: words searched on OpenStreetMap, a Google Maps, Waze or Apple Maps link, or two figures, read on this device (a short link opened on the Worker). |
-| `record.add-id.link.here` | Record, Add ID, under the map link | Use my location: this phone's point put in the field as two figures. |
-| `record.add-id.name` | Record, Add ID | The name, which never leaves this device in the clear. |
-| `record.add-id.parent` | Record, Add ID | The parent or associate, for a downstream buyer or a resale account. |
-| `record.add-id.place` | Record, Add ID | The locality, from the official list. |
-| `record.add-id.role` | Record, Add ID | Customer, supplier, reseller, referral, downstream buyer or resale account. |
-| `record.add-id.send` | Record, Add ID | Encrypts on this device and sends the ID for review. |
-| `record.amend-id.link` | Record, Amend ID | The one place field: a search, a Google Maps, Waze or Apple Maps link, or two figures. |
-| `record.amend-id.link.here` | Record, Amend ID, under the map link | Use my location: this phone's point put in the field as two figures. |
-| `record.amend-id.name` | Record, Amend ID | The new name, kept on this device. |
-| `record.amend-id.party` | Record, Amend ID | The party to re-key. |
-| `record.amend-id.place` | Record, Amend ID | The new locality. |
-| `record.amend-id.send` | Record, Amend ID | Encrypts on this device and sends the re-key for review. |
-| `record.amend.add-change` | Record, amend a ledger row | Adds that field change to the request. |
-| `record.amend.cash` | Record, amend a ledger row | The RM moved. |
-| `record.amend.clear-field` | Record, amend a ledger row | Clears an optional field in the request. |
-| `record.amend.date` | Record, amend a ledger row | The day recorded. |
-| `record.amend.field` | Record, amend a ledger row | The field a Correction changes. Never cash, Settled RM or units handed over: those change on Record (a payment or a handover adds, Undo takes back, a lot's cash is set lower on Record with the cash it was read with), and the Desk refuses them on this road (25 Nov 2026, his answers). A lot's units received stay here, a lot having no Undo, and go with the units the row was read with (`expect {receivedQty}`, read as `poRecvUnits` reads them: a lot stored with none has received its whole qty unless in transit, so a clear is refused), which the Desk, the drafter, the fold's plan and the writer check, so a Receipt approved while it waits refuses it, and the Desk holds it while a Receipt waits on the lot, and a Receipt while it waits (`makerAmendmentRoom`; engine/expect.mjs `recvOf`, 25 Nov 2026). A lot paid in full with no cash figure keeps what it paid as its cash when its price moves, either way, and keeps its paid day; the payment that makes a lot paid in full again stamps that day (engine/apply.mjs). |
-| `record.amend.kind` | Record, amend a ledger row | Correction, Fulfilment, Cancellation or, on a purchase lot, Payment, Receipt or Default. |
-| `record.amend.row` | Record, amend a ledger row | The ledger row. |
-| `record.amend.send` | Record, amend a ledger row | Sends the amendment for review. |
-| `record.amend.units` | Record, amend a ledger row | The units moved. |
-| `record.amend.value` | Record, amend a ledger row | The value it is set to. |
-| `record.appoint.customer` | Record, appoint existing customer | The existing customer. |
-| `record.appoint.role` | Record, appoint existing customer | The appointment role. |
-| `record.appoint.send` | Record, appoint existing customer | Sends the appointment for review. |
-| `record.count.book` | Record, stock count | The book counted. |
-| `record.count.date` | Record, stock count | The day counted. |
-| `record.count.send` | Record, stock count | Records the count. |
-| `record.count.units` | Record, stock count | The units counted. |
+| `record.add-id.drift` | New customer sheet (New vendor when its Role is Vendor; from Customers' list or Vendors' list), one for each book with a Median Price (key: the book) | The starting % (18 Nov 2026, his word): a slider over the book's own range in steps of 5, a preset's name said where it rests on one; disabled while it is not set. |
+| `record.add-id.drift-on` | New customer sheet (New vendor when its Role is Vendor; from Customers' list or Vendors' list), one for each book with a Median Price (key: the book) | Set a starting %: a switch, off for Not set. |
+| `record.add-id.link` | New customer sheet (New vendor when its Role is Vendor; from Customers' list or Vendors' list) | The one place field: words searched on OpenStreetMap, a Google Maps, Waze or Apple Maps link, or two figures, read on this device (a short link opened on the Worker). |
+| `record.add-id.link.here` | New customer sheet (New vendor when its Role is Vendor; from Customers' list or Vendors' list), under the map link | Use my location: this phone's point put in the field as two figures. |
+| `record.add-id.name` | New customer sheet (New vendor when its Role is Vendor; from Customers' list or Vendors' list) | The name, which never leaves this device in the clear. |
+| `record.add-id.parent` | New customer sheet (New vendor when its Role is Vendor; from Customers' list or Vendors' list) | The parent or associate, for a downstream buyer or a resale account. |
+| `record.add-id.place` | New customer sheet (New vendor when its Role is Vendor; from Customers' list or Vendors' list) | The locality, from the official list. |
+| `record.add-id.role` | New customer sheet (New vendor when its Role is Vendor; from Customers' list or Vendors' list) | Customer, Vendor, Associate who resells, Associate who introduces, Customer of an associate or Associate’s resale account (the stored kind of Vendor stays supplier). |
+| `record.add-id.send` | New customer sheet (New vendor when its Role is Vendor; from Customers' list or Vendors' list) | Encrypts on this device and sends the ID for review. |
+| `record.amend-id.link` | Name or place sheet (from the end group of an account card or a vendor page) | The one place field: a search, a Google Maps, Waze or Apple Maps link, or two figures. |
+| `record.amend-id.link.here` | Name or place sheet (from the end group of an account card or a vendor page), under the map link | Use my location: this phone's point put in the field as two figures. |
+| `record.amend-id.name` | Name or place sheet (from the end group of an account card or a vendor page) | The new name, kept on this device. |
+| `record.amend-id.party` | Name or place sheet (from the end group of an account card or a vendor page) | The party to re-key. |
+| `record.amend-id.place` | Name or place sheet (from the end group of an account card or a vendor page) | The new locality. |
+| `record.amend-id.send` | Name or place sheet (from the end group of an account card or a vendor page) | Encrypts on this device and sends the re-key for review. |
+| `record.amend.add-change` | Correct a row sheet (from Other fields in Change a row) | Adds that field change to the request. |
+| `record.amend.cash` | Correct a row sheet (from Other fields in Change a row) | The RM moved. |
+| `record.amend.clear-field` | Correct a row sheet (from Other fields in Change a row) | Clears an optional field in the request. |
+| `record.amend.date` | Correct a row sheet (from Other fields in Change a row) | The day recorded. |
+| `record.amend.field` | Correct a row sheet (from Other fields in Change a row) | The field a Correction changes. Never cash, Settled RM or units handed over: those change in Change a row (a payment or a handover adds, Undo takes back, a lot's cash is set lower in Change a row with the cash it was read with), and the Desk refuses them on this road (25 Nov 2026, his answers). A lot's units received stay here, a lot having no Undo, and go with the units the row was read with (`expect {receivedQty}`, read as `poRecvUnits` reads them: a lot stored with none has received its whole qty unless in transit, so a clear is refused), which the Desk, the drafter, the fold's plan and the writer check, so a Receipt approved while it waits refuses it, and the Desk holds it while a Receipt waits on the lot, and a Receipt while it waits (`makerAmendmentRoom`; engine/expect.mjs `recvOf`, 25 Nov 2026). A lot paid in full with no cash figure keeps what it paid as its cash when its price moves, either way, and keeps its paid day; the payment that makes a lot paid in full again stamps that day (engine/apply.mjs). |
+| `record.amend.kind` | Correct a row sheet (from Other fields in Change a row) | Correction, Fulfilment or Cancellation (a lot's payment, receipt and default are not offered here: they are the purchase card's Money paid, Goods received and Never delivered; since Part 8, 06 Dec 2026). |
+| `record.amend.row` | Correct a row sheet (from Other fields in Change a row) | The ledger row. |
+| `record.amend.send` | Correct a row sheet (from Other fields in Change a row) | Sends the amendment for review. |
+| `record.amend.units` | Correct a row sheet (from Other fields in Change a row) | The units moved. |
+| `record.amend.value` | Correct a row sheet (from Other fields in Change a row) | The value it is set to. |
+| `record.appoint.customer` | Make an associate sheet (from Give and set on a customer's card) | The existing customer. |
+| `record.appoint.role` | Make an associate sheet (from Give and set on a customer's card) | The appointment role. |
+| `record.appoint.send` | Make an associate sheet (from Give and set on a customer's card) | Sends the appointment for review. |
+| `record.count.book` | Stock count sheet (from Count the shelf on Needs you) | The book counted. |
+| `record.count.date` | Stock count sheet (from Count the shelf on Needs you) | The day counted. |
+| `record.count.send` | Stock count sheet (from Count the shelf on Needs you) | Records the count. |
+| `record.count.units` | Stock count sheet (from Count the shelf on Needs you) | The units counted. |
 | `record.form-back` | The head of the forms' sheet (the circle named Close) | Closes the sheet and gives focus back to the row that opened it. Nothing typed is lost: the form is the node it was and is shown again as it was. |
-| `record.gift.book` | Record, gift | The book. |
-| `record.gift.date` | Record, gift | The date. |
-| `record.gift.handover` | Record, gift | Not stated, collected or delivered. |
-| `record.gift.party` | Record, gift | The party. |
-| `record.gift.send` | Record, gift | Sends the gift for review. |
-| `record.gift.units` | Record, gift | The units. |
-| `record.house.book` | Record, printed board sizes | The book. |
-| `record.house.send` | Record, printed board sizes | Sends the sizes for review. |
-| `record.house.size` | Record, printed board sizes (key: the size) | Ticks a size tile the board prints. |
-| `record.loan.amount` | Record, borrow or lend | The units or RM. |
-| `record.loan.book` | Record, borrow or lend | The book, for an in-kind loan. |
-| `record.loan.date` | Record, borrow or lend | The date. |
-| `record.loan.direction` | Record, borrow or lend | Borrow or lend. |
-| `record.loan.form` | Record, borrow or lend | In kind or cash. |
-| `record.loan.party` | Record, borrow or lend | The party. |
-| `record.loan.send` | Record, borrow or lend | Sends the loan for review. |
-| `record.offset.date` | Record, automatic offsets | The date. |
-| `record.offset.send` | Record, automatic offsets, one for each offer (key: the row id) | Sends that offset for review. |
-| `record.place.link` | Record, map placement | The one place field for a new point: a search, a map link, or two figures. |
-| `record.place.link.here` | Record, a filed place, under the map link | Use my location: this phone's point put in the field as two figures. |
-| `record.place.locality` | Record, map placement | The locality. |
-| `record.place.party` | Record, map placement | The party with a filed point. |
-| `record.place.send` | Record, map placement | Queues the placement. |
+| `record.gift.book` | Gift sheet (from Give and set on a customer's card) | The book. |
+| `record.gift.date` | Gift sheet (from Give and set on a customer's card) | The date. |
+| `record.gift.handover` | Gift sheet (from Give and set on a customer's card) | Not stated, collected or delivered. |
+| `record.gift.party` | Gift sheet (from Give and set on a customer's card) | The party. |
+| `record.gift.send` | Gift sheet (from Give and set on a customer's card) | Sends the gift for review. |
+| `record.gift.units` | Gift sheet (from Give and set on a customer's card) | The units. |
+| `record.house.book` | Printed sizes sheet (from Settings, Pricing) | The book. |
+| `record.house.send` | Printed sizes sheet (from Settings, Pricing) | Sends the sizes for review. |
+| `record.house.size` | Printed sizes sheet (from Settings, Pricing; key: the size) | Ticks a size tile the board prints. |
+| `record.loan.amount` | Loan sheet (from Lend or borrow on an account card or a vendor page) | The units or RM. |
+| `record.loan.book` | Loan sheet (from Lend or borrow on an account card or a vendor page) | The book, for an in-kind loan. |
+| `record.loan.date` | Loan sheet (from Lend or borrow on an account card or a vendor page) | The date. |
+| `record.loan.direction` | Loan sheet (from Lend or borrow on an account card or a vendor page) | Borrow or lend. |
+| `record.loan.form` | Loan sheet (from Lend or borrow on an account card or a vendor page) | In kind or cash. |
+| `record.loan.party` | Loan sheet (from Lend or borrow on an account card or a vendor page) | The party. |
+| `record.loan.send` | Loan sheet (from Lend or borrow on an account card or a vendor page) | Sends the loan for review. |
+| `record.offset.date` | Offsets sheet (from Give and set on a customer's card) | The date. |
+| `record.offset.send` | Offsets sheet (from Give and set on a customer's card), one for each offer (key: the row id) | Sends that offset for review. |
+| `record.place.link` | Map point sheet (from the end group of an account card or a vendor page) | The one place field for a new point: a search, a map link, or two figures. |
+| `record.place.link.here` | Map point sheet (from the end group of an account card or a vendor page), under the map link | Use my location: this phone's point put in the field as two figures. |
+| `record.place.locality` | Map point sheet (from the end group of an account card or a vendor page) | The locality. |
+| `record.place.party` | Map point sheet (from the end group of an account card or a vendor page) | The party with a filed point. |
+| `record.place.send` | Map point sheet (from the end group of an account card or a vendor page) | Queues the placement. |
 | `record.queue-toggle` | Orders > Approve, the summary of the server-held queue, which is shut until it is tapped and carries its count | Opens or shuts the queue of entries the server holds. |
-| `record.redeem.date` | Record, reward redemption | The date. |
-| `record.redeem.read` | Record, reward redemption | Reads the reward offers again. |
-| `record.redeem.send` | Record, reward redemption, one for each holder (key: data-reward-holder) | Redeems or offsets that holder's reward for review. |
-| `record.repay.amount` | Record, repayment | The amount. |
-| `record.repay.date` | Record, repayment | The date. |
-| `record.repay.loan` | Record, repayment | The open loan. |
-| `record.repay.send` | Record, repayment | Sends the repayment for review. |
-| `record.retained.cancel` | Record, retained input | Cancels the retained request on this device. |
-| `record.retained.open` | Record, an unsent entry's card (key: its route's last word) | Opens or shuts the card: the sentence, the one unlock where it holds a name or place, Update and send and Discard. Sends nothing. |
-| `record.retained.retry` | Record, retained input | Sends the retained request unchanged. |
-| `record.retained.review` | Record, retained input | Starts a new request on the vault as it stands. |
-| `record.retry` | Record, when the Desk could not be read | Reads the inputs again. |
-| `record.revive.date` | Record, revive a cancelled row | The day recorded. |
-| `record.revive.row` | Record, revive a cancelled row | The cancelled row. |
-| `record.revive.send` | Record, revive a cancelled row | Sends the revival for review. |
-| `record.tip.for` | Record, tips | How long: seven or thirty days, or dismiss. |
-| `record.tip.send` | Record, tips | Hushes the tip. |
-| `record.tip.tip` | Record, tips | The tip to hush. |
-| `record.trade.add-book` | Log a purchase | Adds another book to the same purchase (its own units, price, paid now, goods received now and Expected). |
-| `record.trade.associate` | Record, sale or purchase | The associate. |
-| `record.trade.book` | Record, sale or purchase; Log a purchase | The book. |
-| `record.trade.cash` | Record, sale or purchase; Log a purchase (Paid now, RM) | The cash recorded, in RM. With a row open, more than the book holds goes as a Fulfilment of the difference; less is refused on a sale (Undo under History) and, on a purchase lot, asked first and sent as a Correction of `cash`, which the Desk holds while money is on its way to the lot (`makerAmendmentRoom`, 25 Nov 2026). |
-| `record.trade.cover` | Record, sale or purchase | Takes the reward cover offered on this book. |
-| `record.trade.cover-retry` | Record, sale or purchase | Reads the cover again after a failed read. |
-| `record.trade.date` | Record, sale or purchase; Log a purchase (Ordered on) | The date. |
-| `record.trade.delivery` | Record, sale or purchase; Log a purchase (Freight, RM) | The delivery charge, or the freight on a purchase. |
-| `record.trade.direction` | Record, sale or purchase | Sale or purchase. |
-| `record.trade.end-customer` | Record, sale or purchase | The end customer on an R2 sale, optional. |
-| `record.trade.expected` | Log a purchase | Expected: the day the goods are expected, optional; drawn only while goods received now is less than the units, and sent as `expectedOn` (left out when empty or hidden). |
-| `record.trade.extra-book` | Log a purchase, an extra book (key: extra<n>) | The extra book. |
-| `record.trade.extra-cash` | Log a purchase, an extra book (key: extra<n>) | Its paid now, in RM. |
-| `record.trade.extra-expected` | Log a purchase, an extra book (key: extra<n>) | Its Expected day, drawn while its goods received now is less than its units. |
-| `record.trade.extra-moved` | Log a purchase, an extra book (key: extra<n>) | Its goods received now. |
-| `record.trade.extra-moved.down` | Log a purchase, an extra book (key: extra<n>) | Steps its goods received now one size down. |
-| `record.trade.extra-moved.up` | Log a purchase, an extra book (key: extra<n>) | Steps its goods received now one size up. |
-| `record.trade.extra-total` | Log a purchase, an extra book (key: extra<n>) | Its goods total, in RM. |
-| `record.trade.extra-units` | Log a purchase, an extra book (key: extra<n>) | Its units. |
-| `record.trade.extra-units.down` | Log a purchase, an extra book (key: extra<n>) | Steps its units one size down. |
-| `record.trade.extra-units.up` | Log a purchase, an extra book (key: extra<n>) | Steps its units one size up. |
-| `record.trade.handover` | Record, sale or purchase; Log a purchase | Collected or delivered. |
-| `record.trade.moved` | Record, sale or purchase; Log a purchase (Goods received now) | The units moved. |
-| `record.trade.moved.down` | Record, sale or purchase; Log a purchase | Steps the units moved one size down. |
-| `record.trade.moved.up` | Record, sale or purchase; Log a purchase | Steps the units moved one size up. |
-| `record.trade.party` | Record, sale or purchase | The party. |
-| `record.trade.remove-book` | Log a purchase, an extra book (key: extra<n>) | Removes the extra book. |
-| `record.trade.send` | Record, sale or purchase; Log a purchase | On Record with no row open it is Log a purchase and opens the sheet for the vendor chosen under Who, sending nothing; with a row open, Record the change sends what differs as a Correction and what moved since as a Fulfilment, or Reopen this sale. In the Log a purchase sheet it is Send: posts `/all/maker/inputs/purchase`, kept on the phone until the Desk confirms it. |
-| `record.trade.edit` | Record, sale or purchase | Row: New, or a recorded row, which fills the form to change it (27 Oct 2026). The row is read again as it opens, and filled again if it moved since the page opened while nothing has been typed; Record reads it again before sending and sends nothing on a row that moved, and its Fulfilment names the paid and moved figures it was worked out on (`expect {cash, movedUnits}`), which the Desk refuses on a row that moved, a kept retry included (`makerFreshRows`, `makerLedgerAmendment`; his answer "Re-read rows", 25 Nov 2026). Correct a row reads its row again when one is chosen or opened from Needs you. |
-| `record.trade.find` | Record, sale or purchase | Find: narrows Row to the rows whose reference, code, book or date holds what is typed, says how many, and opens a reference typed whole or the one row left (25 Nov 2026). |
-| `record.trade.other` | Record, sale or purchase | Other fields, with a row open: opens Correct a row on it, at a Correction. |
-| `record.trade.cancel` | Record, sale or purchase | Cancel this sale, with a row open; asks once, then sends a Cancellation. |
+| `record.redeem.date` | Rewards sheet (from Give and set on a customer's card) | The date. |
+| `record.redeem.read` | Rewards sheet (from Give and set on a customer's card) | Reads the reward offers again. |
+| `record.redeem.send` | Rewards sheet (from Give and set on a customer's card), one for each holder (key: data-reward-holder) | Redeems or offsets that holder's reward for review. |
+| `record.repay.amount` | Repayment sheet (from a loan's row on an account card or a vendor page) | The amount. |
+| `record.repay.date` | Repayment sheet (from a loan's row on an account card or a vendor page) | The date. |
+| `record.repay.loan` | Repayment sheet (from a loan's row on an account card or a vendor page) | The open loan. |
+| `record.repay.send` | Repayment sheet (from a loan's row on an account card or a vendor page) | Sends the repayment for review. |
+| `record.retained.cancel` | The forms' sheet, an unsent entry's card above its own form (or in Unsent, for a route with no form) | Cancels the retained request on this device. |
+| `record.retained.open` | The forms' sheet and Unsent, an unsent entry's card (key: its route's last word) | Opens or shuts the card: the sentence, the one unlock where it holds a name or place, Update and send and Discard. Sends nothing. |
+| `record.retained.retry` | The forms' sheet, an unsent entry's card above its own form (or in Unsent, for a route with no form) | Sends the retained request unchanged. |
+| `record.retained.review` | The forms' sheet, an unsent entry's card above its own form (or in Unsent, for a route with no form) | Starts a new request on the vault as it stands. |
+| `record.retry` | The forms' sheet, when the Desk could not be read | Reads the inputs again. |
+| `record.revive.date` | Reopen an order sheet (from Reopen the order on a cancelled row or a cancelled purchase) | The day recorded. |
+| `record.revive.row` | Reopen an order sheet (from Reopen the order on a cancelled row or a cancelled purchase) | The cancelled row. |
+| `record.revive.send` | Reopen an order sheet (from Reopen the order on a cancelled row or a cancelled purchase) | Sends the revival for review. |
+| `record.tip.for` | Desk reminders sheet (from Settings, Pricing or a Noticed card's Hide) | How long: seven or thirty days, or dismiss. |
+| `record.tip.send` | Desk reminders sheet (from Settings, Pricing or a Noticed card's Hide) | Hushes the tip. |
+| `record.tip.tip` | Desk reminders sheet (from Settings, Pricing or a Noticed card's Hide) | The tip to hush. |
+| `record.trade.add-book` | Log a purchase sheet (from Vendors' list or a vendor's page) | Adds another book to the same purchase (its own units, price, paid now, goods received now and Expected). |
+| `record.trade.associate` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The associate. |
+| `record.trade.book` | Log a purchase sheet (from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The book. |
+| `record.trade.cash` | Log a purchase sheet (Paid now, RM; from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The cash recorded, in RM. With a row open, more than the book holds goes as a Fulfilment of the difference; less is refused on a sale (Undo under History) and, on a purchase lot, asked first and sent as a Correction of `cash`, which the Desk holds while money is on its way to the lot (`makerAmendmentRoom`, 25 Nov 2026). |
+| `record.trade.cover` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Takes the reward cover offered on this book. |
+| `record.trade.cover-retry` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Reads the cover again after a failed read. |
+| `record.trade.date` | Log a purchase sheet (Ordered on; from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The date. |
+| `record.trade.delivery` | Log a purchase sheet (Freight, RM; from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The delivery charge, or the freight on a purchase. |
+| `record.trade.direction` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Sale or purchase. |
+| `record.trade.end-customer` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The end customer on an R2 sale, optional. |
+| `record.trade.expected` | Log a purchase sheet (from Vendors' list or a vendor's page) | Expected: the day the goods are expected, optional; drawn only while goods received now is less than the units, and sent as `expectedOn` (left out when empty or hidden). |
+| `record.trade.extra-book` | Log a purchase sheet (from Vendors' list or a vendor's page), an extra book (key: extra<n>) | The extra book. |
+| `record.trade.extra-cash` | Log a purchase sheet (from Vendors' list or a vendor's page), an extra book (key: extra<n>) | Its paid now, in RM. |
+| `record.trade.extra-expected` | Log a purchase sheet (from Vendors' list or a vendor's page), an extra book (key: extra<n>) | Its Expected day, drawn while its goods received now is less than its units. |
+| `record.trade.extra-moved` | Log a purchase sheet (from Vendors' list or a vendor's page), an extra book (key: extra<n>) | Its goods received now. |
+| `record.trade.extra-moved.down` | Log a purchase sheet (from Vendors' list or a vendor's page), an extra book (key: extra<n>) | Steps its goods received now one size down. |
+| `record.trade.extra-moved.up` | Log a purchase sheet (from Vendors' list or a vendor's page), an extra book (key: extra<n>) | Steps its goods received now one size up. |
+| `record.trade.extra-total` | Log a purchase sheet (from Vendors' list or a vendor's page), an extra book (key: extra<n>) | Its goods total, in RM. |
+| `record.trade.extra-units` | Log a purchase sheet (from Vendors' list or a vendor's page), an extra book (key: extra<n>) | Its units. |
+| `record.trade.extra-units.down` | Log a purchase sheet (from Vendors' list or a vendor's page), an extra book (key: extra<n>) | Steps its units one size down. |
+| `record.trade.extra-units.up` | Log a purchase sheet (from Vendors' list or a vendor's page), an extra book (key: extra<n>) | Steps its units one size up. |
+| `record.trade.handover` | Log a purchase sheet (from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Collected or delivered. |
+| `record.trade.moved` | Log a purchase sheet (Goods received now; from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The units moved. |
+| `record.trade.moved.down` | Log a purchase sheet (from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Steps the units moved one size down. |
+| `record.trade.moved.up` | Log a purchase sheet (from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Steps the units moved one size up. |
+| `record.trade.party` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The party. |
+| `record.trade.remove-book` | Log a purchase sheet (from Vendors' list or a vendor's page), an extra book (key: extra<n>) | Removes the extra book. |
+| `record.trade.send` | Log a purchase sheet (from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | In Change a row it is Record the change, which sends what differs as a Correction and what moved since as a Fulfilment, or Reopen this sale on a cancelled row; with no row chosen it sends nothing and says to choose one (Part 8, 06 Dec 2026: the form starts no entry). In the Log a purchase sheet it is Send: posts `/all/maker/inputs/purchase`, kept on the phone until the Desk confirms it. |
+| `record.trade.edit` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Row: a recorded row, which fills the form to change it (27 Oct 2026; since Part 8 its first choice is Choose a row, which starts nothing, a new purchase being Log a purchase and a new sale Order for them). The row is read again as it opens, and filled again if it moved since the page opened while nothing has been typed; Change a row reads it again before sending and sends nothing on a row that moved, and its Fulfilment names the paid and moved figures it was worked out on (`expect {cash, movedUnits}`), which the Desk refuses on a row that moved, a kept retry included (`makerFreshRows`, `makerLedgerAmendment`; his answer "Re-read rows", 25 Nov 2026). Correct a row reads its row again when one is chosen or opened from Needs you. |
+| `record.trade.find` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Find: narrows Row to the rows whose reference, code, book or date holds what is typed, says how many, and opens a reference typed whole or the one row left (25 Nov 2026). |
+| `record.trade.other` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Other fields, with a row open: opens Correct a row on it, at a Correction. |
+| `record.trade.cancel` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Cancel this sale, with a row open; asks once, then sends a Cancellation. |
 | `ledger.open` | Orders > Ledger | A row's reference: opens the row in Change a row, in the forms' sheet. |
-| `record.trade.stream` | Record, sale or purchase | No associate, R2 resell or R3 refer. |
-| `record.trade.total` | Record, sale or purchase; Log a purchase (Price, RM) | The goods total, in RM. |
-| `record.trade.units` | Record, sale or purchase; Log a purchase | The units. |
-| `record.trade.units.down` | Record, sale or purchase; Log a purchase | Steps the units one size down. |
-| `record.trade.units.up` | Record, sale or purchase; Log a purchase | Steps the units one size up. |
+| `record.trade.stream` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | No associate, R2 resell or R3 refer. |
+| `record.trade.total` | Log a purchase sheet (Price, RM; from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The goods total, in RM. |
+| `record.trade.units` | Log a purchase sheet (from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The units. |
+| `record.trade.units.down` | Log a purchase sheet (from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Steps the units one size down. |
+| `record.trade.units.up` | Log a purchase sheet (from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | Steps the units one size up. |
 | `refusal.details` | Under any refusal the Counter or the Desk gave in its own words | Opens the server's own words under the plain sentence. |
 | `row.proposed` | Any card showing a row, one for each (key: the row's id, or preview) | Opens the row's reference (a Desk row's) and its figures as a list of names and values, never JSON. |
 | `row.details` | A row of the book as an order under Orders (key: row:<rid>) | Opens the row and its day, and the order of several books it rides on. |
 | `row.hand-units` | A row of the book as an order (key: the row) | The units to hand over; what is left by default, fewer for a part. |
-| `row.handover` | A row of the book as an order (key: the row) | Sends a handover of those units through Record's own input, a Fulfilment for approval. |
+| `row.handover` | A row of the book as an order (key: the row) | Sends a handover of those units through the ledger-amend input (`/all/maker/inputs/ledger-amend`), a Fulfilment for approval. |
 | `row.pay-amount` | A row of the book as an order (key: the row) | What they paid, cash or bank, in RM; what is owed by default. |
-| `row.pay` | A row of the book as an order (key: the row) | Sends the payment through Record's own input, a Fulfilment for approval. |
+| `row.pay` | A row of the book as an order (key: the row) | Sends the payment through the ledger-amend input (`/all/maker/inputs/ledger-amend`), a Fulfilment for approval. |
 | `row.cancel-rest` | A row of the book as an order with goods out and some left (key: the row) | Asks, then sends one Correction closing it at what was handed over, at the Desk's figure for that; anything paid above it opens as a refund. |
 | `row.change-units` | A row of the book as an order (key: the row) | The order's units, to change. |
 | `row.change-total` | A row of the book as an order (key: the row) | The goods' price, to change. |
@@ -3444,7 +3444,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `orders.side-purchases` | Orders, the Show menu | Shows the purchases alone, counted for the part in view. |
 | `trip.details` | An order of several books, or a buyer's same-day rows, under Orders (key: trip:<id> or day:<rows>) | Opens the order's id, day and rows. |
 | `trip.hand-units` | An order of several books (key: the row) | The units of that line to hand over; full by default, fewer for a part. |
-| `trip.handover` | An order of several books (key: the trip) | Sends one handover a line through Record's own input, each line its own request; a line the Desk refuses holds only itself. |
+| `trip.handover` | An order of several books (key: the trip) | Sends one handover a line through the ledger-amend input, each line its own request; a line the Desk refuses holds only itself. |
 | `trip.join` | A buyer's same-day rows with no trip (key: their rows) | These are one order: one Correction a row setting one trip, the delivery left on its row. |
 | `trip.pay` | An order of several books, once the split is read (key: the trip) | Sends the payment with the split he was shown; the Desk refuses it whole if the split moved or a share is past what its row can take. |
 | `trip.pay-amount` | An order of several books (key: the trip) | What they paid for the order, cash or bank, in RM. |
