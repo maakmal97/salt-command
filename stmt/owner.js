@@ -541,7 +541,7 @@ export const OWNER_JS = `
   /* THE CUSTOMER'S SIDE of the party page: its view for the head, its rows of Where it stands, its own groups (their line waiting, Sign-in, what prices them, their sign-ins), the end group's two rows, and the foot's pill */
   function acctView(a){
     var u=a.username, none=a.account===false;
-    return {id:u, title:a.test?testName(a):(a.code||u), code:a.test?'':a.code, plain:!!a.test, state:acctState(a), under:u, hint:differsLine(a), loans:!none&&!a.test&&!!a.code, notes:!a.test&&!!a.code};
+    return {id:u, title:a.test?testName(a):(a.code||u), code:a.test?'':a.code, plain:!!a.test, state:acctState(a), under:u, hint:differsLine(a), loans:!none&&!a.test&&!!a.code, notes:!a.test&&!!a.code&&!/-R$/.test(a.code)};   /* 07 Dec 2026 (review): a resale account (-R) has no notes of its own, the Desk refusing to read or file one under it (its words stand under its owner's code), so its card draws none */
   }
   function acctStand(a, standRow){
     var none=a.account===false;
@@ -647,24 +647,25 @@ export const OWNER_JS = `
      sender the vendor's page uses; Also a vendor the one row, standing only for a code the vendors' list holds, which opens that vendor's page. */
   /* the orders of an account as Orders files them: the same reading (makerData) and the same rules, the code found as the find field finds it, counted with no cut, where Orders lists fifty of a closed stage. open is every order not
      yet done or ended (the rail's rule of 3 Nov 2026, ordOpenCount: a site order open by its status and filed in To do or Open, a row, a trip or a day of the book not done or ended); a closed order that waits on him is counted as the
-     stage it closed in. A purchase is no order of theirs. null until the orders are read */
+     stage it closed in. A purchase is no order of theirs. null until the orders are read. 07 Dec 2026 (Vendors part 9, review): the owner's code is compared WHOLE, a resale account (-R) counted with its owner, so a code that
+     begins another's is never counted with it (Orders' find field matches a part of a code, as it always did) */
   function acctOrderCount(code){
     var m=makerData; if(!m||!code) return null;
-    var n={open:0, done:0, ended:0}, key=function(x){ return String(x||'').toLowerCase().replace(/\\s+/g,''); }, want=key(code);
+    var n={open:0, done:0, ended:0}, own=function(x){ return String(x||'').toLowerCase().replace(/\\s+/g,'').replace(/-r$/,''); }, want=own(code);
     (m.orders||[]).forEach(function(o){
       var f=ordFiled(o);
-      if(o.test||!f||key(codeOfParty({order:o})).indexOf(want)<0) return;
+      if(o.test||!f||own(codeOfParty({order:o}))!==want) return;
       if(ordOpen(o)&&(f==='todo'||f==='open')) n.open++; else if(orderPartsOf(o)==='orders.done') n.done++; else n.ended++;
     });
     [].concat(m.rows||[], m.trips||[], m.sameDay||[]).forEach(function(g){
-      if(key(g.party).indexOf(want)<0) return;
+      if(own(g.party)!==want) return;
       if(g.stage==='done') n.done++; else if(g.stage==='ended') n.ended++; else n.open++;
     });
     return n;
   }
   function acctOrders(a){
     var has=!a.test&&!!a.code, n=has?acctOrderCount(a.code):null;
-    return {value:has?(n?ordersWord(n):'Not read yet'):null, act:'acct.orders', key:has?a.code:'', open:function(){ ordersFor(a.code); },
+    return {value:has?(n?ordersWord(n):'Not read yet'):null, act:'acct.orders', key:has?a.code:'', open:function(){ ordersFor(a.code,'sales'); },
       acts:[['Order for them','acct.order-for',function(){ makerForAccount(a); }, a.account===false?'No account yet':'']]};
   }
   /* the code's notes are read with This customer, as the card's prices are (GET /all/maker/customer-of/<CODE>, which carries the contacts rows of how note); a read that failed is said in the journal's place */
@@ -680,8 +681,8 @@ export const OWNER_JS = `
     return {word:'Also a vendor', value:sum?rmShort(v[sum[0]])+sum[1]:vendorState(v).word, act:'acct.also', key:a.code,
       open:function(){ showPlace('vendors','vendors',{fresh:true,push:true}); partyOpen('vendor', a.code); }};
   }
-  /* the open card's two rows that rest on a reading which may be read after the card is drawn (the orders, and the vendors' list): the Orders row's figure said again in place, and Also a vendor put in before the end group or taken
-     away, as that reading says. Called when either is read. */
+  /* the open card's two rows that rest on a reading which may be read after the card is drawn (the orders, and the vendors' list): the Orders row's figure said again in place, and Also a vendor put in before the end group, taken
+     away or its figure said again, as that reading says. Called when either is read. */
   function acctLive(){
     var card=document.querySelector('#aopen .oacct'); if(!card) return;
     var S=SIDES.customer, a=S.look(card.getAttribute('data-acct')); if(!a) return;
@@ -690,6 +691,7 @@ export const OWNER_JS = `
     var now=S.alsoRow(a), was=card.querySelector('.aalso');
     if(!now&&was) was.remove();
     else if(now&&!was){ var hold=el('div'); partyAlso(hold, a, {S:S}); card.insertBefore(hold.firstChild, card.querySelector('.aend')); }
+    else if(now&&was){ var av=was.querySelector('[data-act="'+now.act+'"] .amb-setting__value'); if(av&&av.textContent!==now.value) av.textContent=now.value; }   /* 07 Dec 2026 (review): the figure is said again where the lot moved on (on order, on the way, to pay) */
   }
   /* 06 Dec 2026 (Vendors part 8, Record retired): WHAT HE GIVES OR SETS ON A CUSTOMER sits on their card, one row a form, each opening that form in the forms' sheet with this code in it: Gift (stock at cost),
      Rewards (what they hold, given or taken off what they owe), Offsets (units off an order they already have) and Make an associate. The form is the one that sends; a row sends nothing. */
@@ -1508,7 +1510,7 @@ export const OWNER_JS = `
   }
   function vendorOrders(a){
     var o=a.orders||{};
-    return {value:ordersWord(o), act:'vend.orders', key:a.code, open:function(){ ordersFor(a.code); },
+    return {value:ordersWord(o), act:'vend.orders', key:a.code, open:function(){ ordersFor(a.code,'purchases'); },
       acts:[[WORD.logPurchase,'vend.orders-log',function(ev){ purchaseFor(a.code, ev&&ev.currentTarget); }]]};
   }
   /* a note's or a mark's words, as the journal says them: the day he gave and the words as sent; a mark says what it found of the delivery first */
@@ -1670,10 +1672,11 @@ export const OWNER_JS = `
   }
   /* WHERE A TAP GOES. 06 Dec 2026 (Vendors part 7): Orders found by the code, both sides, in the first part that holds one of its orders (To do, else Open, Done or Ended, else To do), the find field
      saying the code. Log a purchase opens its sheet (Part 6) */
-  function ordersFor(code){
-    var q=document.getElementById('oq'), c=String(code||''), has=function(k){ return Object.keys(ordEntries).some(function(id){ var e=ordEntries[id]; return e.parts==='orders.'+k&&codeOfParty(e)===c; }); };
+  function ordersFor(code, side){
+    var q=document.getElementById('oq'), c=String(code||''), sd=ORD_SIDES[side]?side:'all', has=function(k){ return Object.keys(ordEntries).some(function(id){ var e=ordEntries[id]; return e.parts==='orders.'+k&&codeOfParty(e)===c&&ORD_SIDES[sd](e); }); };
     if(q) q.value=c; ordQ=c.toLowerCase().replace(/\\s+/g,''); if(makerData) drawMaker();
     showPlace('orders',['todo','open','done','ended'].filter(has)[0]||'todo',{fresh:true,push:true});
+    ordSideTake(sd);   /* 07 Dec 2026 (review): the side it was tapped from (the card's sales, a vendor's purchases), so a filter chosen on Orders never hides the list it opens; taken once the place is in view, since a draw while another place's part is in view lets a filter go (ordSidePaint) */
   }
   /* ====== LOG A PURCHASE (05 Dec 2026, Vendors part 6, docs/plan-vendors.html "Log a purchase", the canvas LogSheet) ======
      THE PURCHASE HALF OF RECORD'S TRADE FORM, MOVED INTO A SHEET. It opens from a vendor's row pill, the page's Orders group and its foot, with the vendor filled in and fixed (Record's pill opens it for the vendor chosen under

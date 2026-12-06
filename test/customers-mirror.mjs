@@ -11,11 +11,11 @@
  *   G1  the groups: the shared groups stand in the vendor page's order on both pages, and the card's own in the canvas's order (Orders after their line waiting, Notes after what prices them, Also a vendor before the end group)
  *   F1  one frame: the card is drawn by partyPage with the side customer and its Orders, Notes and Also by the shared slots, which are the one function each, never a copy on the customer's side
  *   O1  the Orders group: its row and Order for them, the act kept and gone from Sign-in, Order for them opening their page as before, off with its reason for an ID with no account, and a practice account's group holding the action alone
- *   O2  the counts: open, done and ended as Orders files them, none cut (Orders lists fifty a closed stage), a practice order, another customer's, another party's row and a purchase never counted; "None yet" for none
- *   O3  the row opens Orders found by the code, in the first part that holds one of its orders
- *   O4  a card drawn before the orders are read says so, and says the figures once they are; Also a vendor comes with the vendors' list and goes with it
+ *   O2  the counts: open, done and ended as Orders files them, none cut (Orders lists fifty a closed stage), a practice order, another customer's, another party's row and a purchase never counted; "None yet" for none; the code compared whole (O2d, Part 9's review: a code that begins with it is not counted, its resale account is)
+ *   O3  the row opens Orders found by the code, in the first part that holds one of its orders, on the side of the row (O3b and O3c, Part 9's review: Sales from the card, Purchases from a vendor's page, whatever side was chosen there)
+ *   O4  a card drawn before the orders are read says so, and says the figures once they are; Also a vendor comes with the vendors' list, says its new figure in place when the lot moves on (O4d) and goes with it
  *   N1  Notes: newest first, each its day, its code, its kind and its follow-up day, from the one read of This customer; a code that is no customer still shows its notes; a read that failed is said and Add a note stays; no notes
- *       on a practice account
+ *       on a practice account and none on a resale account (N1g, Part 9's review)
  *   N2  Add a note: the sheet, the vault shut and open, a name refused as he types and by the sender, one partyNote edit with the code, the words, the day and its moment, the answer on the card it was sent from only
  *   A1  Also a vendor: only for a vendor, what stands between you and it (to pay, else on the way, else on order, else owed back, else its state), its place in the card, opening that vendor's page, and Also a customer opening the card
  *   D1  the measure: the card, its Orders and Notes drawn as each width sees it, 390, 1180, 1440 and 1920: every control is 44px by the system's own rule and nothing is given a width past the screen
@@ -110,8 +110,9 @@ export async function run({ ok, pageWork }) {
     const a = read("CQ5-EEE"), r = read("CM6-FFF"), n = read("CZ7-NIL"), s = read("SX1-AAA"), off = read("ZZ9-NONE"), bucket = read("CM6-FFF-R");
     ok(J(a.notes.map((x) => [x.how, x.at])) === J([["note", "2026-11-26T08:00:00.000Z"], ["note", "2026-11-02T10:00:00.000Z"]]) && !J(a.notes).includes("a mark on a lot") && !J(a.notes).includes("said hello"),
       "S1a This customer's reading carries the code's notes, of how note alone, newest first: a delivery mark is a lot's and the Desk's own message is no note: " + J(a.notes.map((x) => [x.how, x.at])));
-    ok(J(Object.keys(a.notes[0]).sort()) === J(["at", "date", "how", "next", "note"]) && !("party" in a.notes[0]) && !("lot" in a.notes[0]) && a.notes[0].next === "2026-12-05",
-      "S1b a note carries its own fields only, never its party: " + J(Object.keys(a.notes[0])));
+    /* 07 Dec 2026 (review): a reading that carried no notes fails this check, it does not throw */
+    ok(!!a.notes[0] && J(Object.keys(a.notes[0]).sort()) === J(["at", "date", "how", "next", "note"]) && !("party" in a.notes[0]) && !("lot" in a.notes[0]) && a.notes[0].next === "2026-12-05",
+      "S1b a note carries its own fields only, never its party: " + J(a.notes[0] && Object.keys(a.notes[0])));
     ok(J(r.notes.map((x) => x.note)) === J(["a resale account's words"]) && J(s.notes.map((x) => x.note)) === J(["a vendor's words"]) && J(n.notes) === J([]) && a.customer === false && n.customer === false,
       "S1c a resale account's note stands under its owner's code, a code that is no customer still carries its notes (this one a vendor's), and a code with none carries an empty list: " + J([r.notes.length, s.notes.length, n.notes]));
     ok(off.error === "Choose a party on the roster." && !("notes" in off) && bucket.error === "Name the account by its code." && !("notes" in bucket),
@@ -173,10 +174,12 @@ export async function run({ ok, pageWork }) {
     ok(!!g && t(g.querySelector("h3")) === "Orders" && g.querySelectorAll("li").length === 2 && !!rowO && rowO.classList.contains("amb-setting") && t(rowO.querySelector(".amb-setting__name")) === "Their orders" && !!rowO.querySelector("svg")
       && !!forO && t(forO) === "Order for them" && forO.classList.contains("amb-action") && forO.tagName === "BUTTON" && forO.disabled === false && g.getAttribute("aria-label") === "Orders",
     "O1a the Orders group is the vendor page's: the row Their orders with its chevron and Order for them as an action row, keyed by the code: " + t(g));
-    ok(!byAct(sign, "acct.order-for") && J([...sign.querySelectorAll("button")].map((b) => b.getAttribute("data-act"))) === J(["acct.show-code", "acct.view-as", "acct.sent"]) && forO.closest(".asign") === null,
-      "O1b Order for them is gone from Sign-in, which holds Show a code and View as them (and Mark as sent, hidden once sent), and its act is the group's, acct.order-for: " + J([...sign.querySelectorAll("button")].map((b) => b.getAttribute("data-act"))));
+    /* 07 Dec 2026 (review): a card with no Order for them, or no Sign-in, fails this check, it does not throw */
+    const signActs = sign ? [...sign.querySelectorAll("button")].map((b) => b.getAttribute("data-act")) : [];
+    ok(!!sign && !!forO && !byAct(sign, "acct.order-for") && J(signActs) === J(["acct.show-code", "acct.view-as", "acct.sent"]) && forO.closest(".asign") === null,
+      "O1b Order for them is gone from Sign-in, which holds Show a code and View as them (and Mark as sent, hidden once sent), and its act is the group's, acct.order-for: " + J(signActs));
     V("window.__for=[]; makerForAccount=function(a){ window.__for.push(a.username); };");
-    await press(p, forO);
+    if (forO) await press(p, forO);
     ok(J(w.__for) === J([U1]), "O1c Order for them opens the account it was drawn for through makerForAccount, as it did from Sign-in: " + J(w.__for));
     /* the card of an ID with no account offers the action off, with its reason, and counts the orders of its code all the same */
     await openAccount(p, U2);
@@ -207,6 +210,29 @@ export async function run({ ok, pageWork }) {
     await openAccount(p, U1);
   }
 
+  /* ---- O2d and N1g: a code is compared whole, and a resale account has no notes (07 Dec 2026, Part 9's review) ----
+     CX1-ZEDX begins with CX1-ZED and is another customer's, so its order and its row are never counted on CX1-ZED's card; CX1-ZED-R is CX1-ZED's resale account, whose order and row are counted with its owner's; and the
+     card of CX1-ZED-R draws no Notes, the Desk refusing to read or file one under a resale account (S1d), so it would say Their notes could not be read for good */
+  {
+    const U5 = "mnpq-rstu", U6 = "vwxy-z234";
+    const roster = [{ code: "CX1-ZEDX", username: U5 }, { code: "CX1-ZED-R", username: U6 }];
+    const q = await open(pageWork, {
+      landing: (a, b, o2) => landingPage(a, b, { ...o2, accounts: [...(o2.accounts || []), ...roster] }),
+      sheetAnswer: (j) => ({ ...j, accounts: [...j.accounts, ...roster.map((r) => ({ ...r, account: true, t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear", seen: { opens: 0 }, sent: null }))] }),
+      review: (j) => ({ ...j, orders: [...ORDERS, mk("c-z1", "placed", { u: U5 }), mk("c-z2", "placed", { u: U6 })], rows: [...ROWS, row("s906", "CX1-ZEDX", "confirmed"), row("s907", "CX1-ZED-R", "confirmed")] })
+    });
+    try {
+      await toCustomers(q);
+      const said = async (u, code) => { const opened = await openAccount(q, u); const r = opened && byAct(card(q), "acct.orders", code); return r ? t(r.querySelector(".amb-setting__value")) : "(no card)"; };
+      const own = await said(U1, "CX1-ZED"), longer = await said(U5, "CX1-ZEDX");
+      ok(own === "6 open, 62 done, 5 ended" && longer === "2 open",
+        "O2d the code is compared whole: CX1-ZEDX's order and row are no part of CX1-ZED's count, which does hold its resale account's order and row (two more open), and CX1-ZEDX's own card counts its two: " + J([own, longer]));
+      const opened = await openAccount(q, U6), c = card(q);
+      ok(opened === true && !!c && c.getAttribute("data-acct") === U6 && !c.querySelector(".anotes") && !byAct(c, "acct.note") && !!c.querySelector(".aorders"),
+        "N1g a resale account's card draws no Notes and no Add a note (its words stand under its owner's code, and the Desk would refuse the read and the note), and still draws its Orders: " + J([opened, c && kids(c)]));
+    } finally { q.w.close(); }
+  }
+
   /* ---- O3: the jump ---- */
   {
     await toCustomers(p); await openAccount(p, U1);
@@ -214,6 +240,25 @@ export async function run({ ok, pageWork }) {
     const part = d.querySelector('.aparts[data-place="orders"] [data-part="todo"]'), q = d.getElementById("oq"), found = await V("ordQ");
     ok(!d.getElementById("oOrders").hidden && d.querySelector('.place[data-m="orders"]').getAttribute("aria-current") === "page" && q.value === "CX1-ZED" && found === "cx1-zed" && part.getAttribute("aria-pressed") === "true",
       "O3 the Orders row opens Orders with the code in the find field, in To do, where the first of its orders is: " + J([q.value, found, part.getAttribute("aria-pressed")]));
+  }
+
+  /* ---- O3b: the side it opens on (07 Dec 2026, Part 9's review) ---- */
+  {
+    const picked = (code) => V("Object.keys(ordEntries).map(function(k){ return ordEntries[k]; }).filter(function(e){ return e.parts==='orders.'+partNow&&codeOfParty(e)==='" + code + "'&&ordPick(e); }).map(function(e){ return e.lot?'purchase':'sale'; })");
+    enter(d, "orders", "todo"); await settle(p);
+    V("ordSideTake('purchases')");   /* Purchases was chosen on Orders: the card's Their orders is their sales, so the list it opens must not be the purchases */
+    await toCustomers(p); await openAccount(p, U1);
+    await press(p, byAct(card(p), "acct.orders", "CX1-ZED"));
+    const fromCard = { side: await V("ordSide"), part: await V("partNow"), picked: await picked("CX1-ZED"), pressed: (d.querySelector('#ofil button[aria-pressed="true"]') || { getAttribute: () => "" }).getAttribute("data-f") };
+    ok(fromCard.side === "sales" && fromCard.pressed === "sales" && fromCard.part === "todo" && fromCard.picked.length > 0 && fromCard.picked.every((x) => x === "sale"),
+      "O3b the card's Their orders opens Orders on Sales whatever side was chosen there, and the list holds the customer's sales: " + J(fromCard));
+    enter(d, "orders", "todo"); await settle(p);
+    V("ordSideTake('sales')");   /* and Sales on Orders: a vendor's Their orders is their purchases */
+    await toVendors(p); await openVendor(p, "CX1-ZED");
+    await press(p, byAct(vpage(p), "vend.orders", "CX1-ZED"));
+    const fromVendor = { side: await V("ordSide"), part: await V("partNow"), picked: await picked("CX1-ZED"), pressed: (d.querySelector('#ofil button[aria-pressed="true"]') || { getAttribute: () => "" }).getAttribute("data-f") };
+    ok(fromVendor.side === "purchases" && fromVendor.pressed === "purchases" && fromVendor.part === "open" && fromVendor.picked.length > 0 && fromVendor.picked.every((x) => x === "purchase"),
+      "O3c a vendor page's Their orders opens Orders on Purchases whatever side was chosen there, in the first part holding one of its purchases (Open, though a sale of the same code waits in To do): " + J(fromVendor));
   }
 
   /* ---- O4: read after the card is drawn ---- */
@@ -230,6 +275,10 @@ export async function run({ ok, pageWork }) {
     V("drawVendors()"); await settle(p);   /* the list is read again, as on its tick: the row is neither doubled nor moved */
     ok(!!also && also.nextElementSibling === after.querySelector(".aend") && t(byAct(also, "acct.also", "CX1-ZED")) === "Also a vendorRM 900 on order" && after.querySelectorAll(".aalso").length === 1 && after.querySelector(".aalso") === also,
       "O4b Also a vendor comes when the vendors' list is read, once, in its place before the end group, and stays one when the list is read again: " + (also ? t(also) : "none") + " x" + after.querySelectorAll(".aalso").length);
+    /* the row says its figure again where the lot moved on: the lot paid for and on order comes to be owed money (07 Dec 2026, review) */
+    V("vList=Object.assign({}, vList, {vendors: vList.vendors.map(function(v){ return v.code==='CX1-ZED'?Object.assign({}, v, {toPay: 120, onWay: 0, onOrder: 0}):v; })}); drawVendors();"); await settle(p);
+    ok(!!card(p).querySelector(".aalso") && t(byAct(card(p).querySelector(".aalso"), "acct.also", "CX1-ZED")) === "Also a vendorRM 120 to pay" && card(p).querySelectorAll(".aalso").length === 1,
+      "O4d the Also a vendor row says its new figure in place when the vendors' list is read again and the lot has moved on: " + t(card(p).querySelector(".aalso")));
     /* and goes when the list no longer holds the code */
     V("vList=Object.assign({}, vList, {vendors: vList.vendors.filter(function(v){ return v.code!=='CX1-ZED'; })}); drawVendors();"); await settle(p);
     ok(!card(p).querySelector(".aalso"), "O4c Also a vendor goes when the list no longer holds the code");
@@ -327,9 +376,9 @@ export async function run({ ok, pageWork }) {
         const r = await open(pageWork, { list });
         try { await toCustomers(r); await openAccount(r, U1); return t(byAct(card(r), "acct.also", "CX1-ZED")); } finally { r.w.close(); }
       };
-      const said = [await stand({ toPay: 10, onWay: 20, onOrder: 30, owedBack: 40 }), await stand({ toPay: 0, onWay: 20, onOrder: 30, owedBack: 40 }), await stand({ toPay: 0, onWay: 0, onOrder: 0, owedBack: 40 }),
+      const said = [await stand({ toPay: 10, onWay: 20, onOrder: 30, owedBack: 40 }), await stand({ toPay: 0, onWay: 20, onOrder: 30, owedBack: 40 }), await stand({ toPay: 0, onWay: 0, onOrder: 30, owedBack: 40 }), await stand({ toPay: 0, onWay: 0, onOrder: 0, owedBack: 40 }),
         await stand({ toPay: 0, onWay: 0, onOrder: 0, owedBack: 0, state: "watch", open: 0, late: 0 })];
-      ok(J(said) === J(["Also a vendorRM 10 to pay", "Also a vendorRM 20 on the way", "Also a vendorRM 40 owed back", "Also a vendorLast lot"]),
+      ok(J(said) === J(["Also a vendorRM 10 to pay", "Also a vendorRM 20 on the way", "Also a vendorRM 30 on order", "Also a vendorRM 40 owed back", "Also a vendorLast lot"]),
         "A1c what stands is to pay, else on the way, else on order, else owed back, else the vendor's own state: " + J(said));
       await toCustomers(q); await openAccount(q, U1);
       await press(q, byAct(card(q), "acct.also", "CX1-ZED"));
