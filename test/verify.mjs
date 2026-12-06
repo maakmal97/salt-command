@@ -50532,9 +50532,11 @@ await (async () => {
     const cancellationWaiting = await editCall({ at: "2026-09-29T19:06:00.000Z", rid: editSale.rid,
       kind: "Cancellation", date: "2026-09-29" });
     /* re-aimed 25 Nov 2026 (his answer): Correct a row sets no cash on this road, which moves on Record, so it is refused before any room is read */
+    /* re-aimed 07 Dec 2026, Fable's whole-diff review of the Vendors version, round 2: Record is retired (Vendors part 8), so the refusal names the
+       order's Change sheet and Change a row (test/record-retired.mjs F6); its mutation: ./counter-maker-bridge.mutations.json */
     const correctionMoneyWhy = (await correctionMoney.json()).error || "";
-    ok(correctionMoney.status === 400 && /change on Record/.test(correctionMoneyWhy) && cancellationWaiting.status === 409,
-      "a correction sets no cash on Salt Admin's road (Record moves it), and cancellation waits for pending money decisions: " + correctionMoneyWhy);
+    ok(correctionMoney.status === 400 && /change on the order's Change sheet or Change a row/.test(correctionMoneyWhy) && cancellationWaiting.status === 409,
+      "a correction sets no cash on Salt Admin's road (a payment moves it, from the order's Change sheet or Change a row), and cancellation waits for pending money decisions: " + correctionMoneyWhy);
     const cancelRow = { ...editSale, rid: "editor-cancel", total: 100 };
     const movedRow = { ...editSale, rid: "editor-moved", deliveredQty: 1 };
     countDb.prepare("INSERT INTO entry(collection,seq,doc,hash) VALUES (?,?,?,?)").run("sales", 2, JSON.stringify(cancelRow), cancelRow.rid);
