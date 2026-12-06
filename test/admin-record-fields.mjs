@@ -23,6 +23,8 @@ export async function run({ ok, pageWork }) {
     const form = (slug) => d.querySelector('#makerInputs section.maker-input[data-form="' + slug + '"]');
     const trade = form("sale-or-purchase"), gift = form("gift"), add = form("new-customer"), loan = form("loan");
     const forms = [...d.querySelectorAll("#makerInputs section.maker-input[data-form]")];
+    /* 06 Dec 2026, Vendors part 8, review round 2: the forms' sheet holds the sheet's Unsent, a form of no field (its card is the kept entry of a customer's %, a partner, an order's payment or join), beside the fifteen forms Record had; the count is the fifteen and the one */
+    const own = forms.filter((f) => f.getAttribute("data-form") !== "unsent");
     /* 16 Nov 2026, the move to Ambient (place I): a field is Ambient's field, its label over its control; a choice of two or three plain words a Segment; the books a Choice
        with their chips; a wheel the stepper over values; the form's one pill the amb-foot */
     /* 1 */
@@ -32,9 +34,9 @@ export async function run({ ok, pageWork }) {
     const names = forms.flatMap((f) => [...f.querySelectorAll(".amb-field__label")].map(t)).filter(Boolean);
     ok(J(giftRows.map(read)) === J([["LABEL", "Who", true, true], ["LABEL", "Date", true, true], ["LABEL", "Units", true, true]])
       && giftRows[1].nextElementSibling === giftRows[2] && giftRows[2].nextElementSibling === rowOf(gift, "record.gift.handover")
-      && forms.length === 15 && forms.every((f) => !f.querySelector(".maker-field, .salt-settings__row, .salt-field__input")) && names.length >= 30 && names.every((n) => n.split(" ").length <= 3),
+      && own.length === 15 && forms.length === 16 && forms.every((f) => !f.querySelector(".maker-field, .salt-settings__row, .salt-field__input")) && names.length >= 30 && names.every((n) => n.split(" ").length <= 3),
       "a field or a dropdown is Ambient's field, its label over its control, Gift's Date, Units and Handover one after another under the books, no form draws a settings row or a salt field, every name three words at most: "
-        + J([giftRows.map(read), forms.filter((f) => f.querySelector(".maker-field, .salt-settings__row")).map((f) => f.getAttribute("data-form")), names.filter((n) => n.split(" ").length > 3)]));
+        + J([forms.length, own.length, giftRows.map(read), forms.filter((f) => f.querySelector(".maker-field, .salt-settings__row")).map((f) => f.getAttribute("data-form")), names.filter((n) => n.split(" ").length > 3)]));
     /* 2 */
     const seg = (f, act) => { const r = rowOf(f, act); const s = r && r.querySelector(".amb-segment"); return s ? [t(r.querySelector(".amb-field__label")), s.getAttribute("role"), [...s.children].map((b) => [t(b), b.getAttribute("role"), b.getAttribute("data-key"), b.getAttribute("aria-pressed")])] : null; };
     const type = seg(trade, "record.trade.direction"), hand = seg(trade, "record.trade.handover"), of = seg(loan, "record.loan.form");

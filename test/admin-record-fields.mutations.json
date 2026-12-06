@@ -60,10 +60,10 @@
   "replace": "if(on) cur=v; }); };"
  },
  {
-  "name": "the books are drawn marks again",
+  "name": "the books are plain words, not chips (re-aimed 06 Dec 2026, Vendors part 8, review round 2: it called bookMark, retired in Place G, so the page threw and no check was red)",
   "file": "stmt/owner.js",
   "find": "if(item.mark) title.appendChild(bookChip(item.mark)); else title.textContent=item.label;",
-  "replace": "if(item.mark) title.appendChild(bookMark(item.mark,28)); else title.textContent=item.label;"
+  "replace": "if(item.mark) title.textContent=item.label; else title.textContent=item.label;"
  },
  {
   "name": "a figure is not in the Ambient input",

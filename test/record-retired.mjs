@@ -9,7 +9,8 @@
  *   B   what each form posts is what it posted: the route and the body, key for key, from the form opened at its new home, its acts and keys kept
  *   C   the old addresses land where the plan says (#record and #record/entry on Vendors, #record/customers on Customers, #record/pricing on Settings, Pricing, #record/approve on Approve), #row/<rid> and #tip/<id> open their forms
  *   D   no jump to Record is left: no place, strip, part, menu or act of it in the page, no showPlace to it in the script, and the rail draws five places
- *   E   a kept entry opens its form: the banner and the Soon card open the form of the entry in the forms' sheet with its card above it, an entry with no form of its own opens its account, a purchase opens Log a purchase
+ *   E   a kept entry opens its form: the banner and the Soon card open the form of the entry in the forms' sheet with its card above it; an entry with no form of its own (a customer's %, a partner, an order's payment or join) opens the sheet's
+ *       Unsent, which holds only its card, Resend and Discard, says what it is, shows its amount and offers no Update and send, and the sentences say the same; Resend posts the kept body unchanged; a purchase opens Log a purchase
  *   F   the words: Correct a row offers Change the figures, Record goods or cash moved and Cancel the order and no Payment, Receipt or Default; the five refusals that sent him to Record send him to New vendor or New customer; no screen
  *       says "supplier" in any case, "Paid the supplier", "Nothing arrived", "Received" alone on a purchase, or Record as a place
  *   G   the acts: every new control carries an act in the table of docs/STATEMENTS.md, the table no longer holds the menu's, and the forms' sheet is audited with the rest
@@ -313,10 +314,11 @@ export async function run({ ok, pageWork }) {
     } finally { p1.w.close(); }
     /* 06 Dec 2026 (Vendors part 8, review round 1): a customer's % and Set back to 0, Make partner, an order's payment and These are one order have no form of their own. A kept entry of each was drawn
        nowhere (Record's menu drew it; the account and the order's card never did), so it had no Resend, Update and send or Discard and every later send on its route was refused as half sent. Each
-       now opens the forms' sheet's Unsent, a form of no field, with the entry's card above it. The bodies are the ones the sends make (tier-set: Their % on the account; partner: Make partner; trip-pay and
-       trip-join: an order of several books' payment and These are one order). */
-    const NOFORM = { "tier-set": { code: "CX1-ZED", product: "salt", tier: 0.1, unit: "band" }, partner: { code: "CX1-ZED" }, "trip-pay": { trip: "t1", amount: 100, split: [{ rid: "s901", share: 100 }] },
-      "trip-join": { date: "2026-10-09", rids: ["s901", "s902"] } };
+       now opens the forms' sheet's Unsent, a form of no field, with the entry's card above it. The bodies are the ones the sends make, key for key (tier-set: Their % on the account; partner: Make partner; trip-pay
+       and trip-join: an order of several books' payment and These are one order: tripPayBlock keeps {at, trip, date, amount, shares: [{rid, rm}]}); round 2 had trip-pay's as {trip, amount, split}, which the page's
+       own guard refuses, so its Resend could not have been proved on it. */
+    const NOFORM = { "tier-set": { code: "CX1-ZED", product: "salt", tier: 0.1, unit: "band" }, partner: { code: "CX1-ZED" },
+      "trip-pay": { trip: "t1", date: "2026-10-09", amount: 100, shares: [{ rid: "s901", rm: 60 }, { rid: "s902", rm: 40 }] }, "trip-join": { date: "2026-10-09", rids: ["s901", "s902"] } };
     const cardOfKind = (p, k) => p.d.querySelector('#makerInputs section.unsent[data-key="' + k + '"]');
     const waysOf = (sec) => (sec ? [...sec.querySelectorAll("button")].map((b) => b.getAttribute("data-act")).filter((a) => /retained/.test(a)).join() : null);
     const seenNoForm = {};
@@ -383,6 +385,65 @@ export async function run({ ok, pageWork }) {
     };
     const stuck = await free(false), freed = await free(true);
     ok(stuck[0] && stuck[1] === 0 && stuck[2] && freed[0] && freed[1] === 1 && !freed[2], "E3e while a Their % is kept a fresh one posts nothing and says it is half sent, and once its card's Discard has cleared it the same tap posts one tier-set: " + J([stuck, freed]));
+    /* 06 Dec 2026 (Vendors part 8, review round 2): the words say what each is and what its card offers. An entry of no form holds nothing to update, so the banner's sentence and the Soon card's (read from 860px, in the
+       card beside the list) say send it again or discard it and never update it; each is named for what it is (an order's payment and join read Entry) and an order's payment shows its amount. */
+    const wideOn = (w) => { w.matchMedia = (q) => ({ matches: /min-width:\s*960px/.test(q) && !/max-width/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {} }); };
+    const WORD = { "tier-set": "price setting", partner: "partner", "trip-pay": "order payment", "trip-join": "order join" };
+    const said = {};
+    for (const [k, body] of Object.entries(NOFORM)) {
+      const p8 = await open(pageWork, { retained: [entry(k, body)], bare: true, before: wideOn });
+      try {
+        const banner = p8.d.getElementById("unsentBar").querySelector(".amb-notice__title").nextSibling.textContent;
+        byAct(p8.d, "nav.needs").click(); await p8.work.quiet();
+        const soon = byAct(p8.d, "need.open", "u:/all/maker/inputs/" + k); if (soon) { soon.click(); await p8.work.quiet(); }
+        const why = t(p8.d.querySelector("#nopen .npane__why"));
+        byAct(p8.d, "unsent.open").click(); await p8.work.quiet();
+        const card = cardOfKind(p8, k);
+        said[k] = { banner, why, kind: t(card && card.querySelector(".amb-task__kind")), tap: card && card.querySelector(".need-tap").getAttribute("aria-label"), fig: t(card && card.querySelector(".nfig")) };
+      } finally { p8.w.close(); }
+    }
+    const sentence = (k) => new RegExp("^An? " + WORD[k] + " you sent on 09 Oct 2026, 13:00 was not confirmed[.] Open it to send it again or discard it[.]$");
+    const wordsBad = Object.entries(said).filter(([k, v]) => !(sentence(k).test(v.banner) && sentence(k).test(v.why) && v.kind.toLowerCase().startsWith(WORD[k]) && v.tap.startsWith("Unsent " + WORD[k]) && (k === "trip-pay" ? /100/.test(v.fig) : v.fig === "")));
+    ok(wordsBad.length === 0 && Object.keys(said).length === 4, "E3f a kept Their %, partner, order payment and order join are named for what they are on their card, the banner's sentence and the Soon card's say send it again or discard it and never update it, and an order's payment shows its amount: " + J(wordsBad.length ? wordsBad : Object.keys(said)));
+    /* several: the banner says update only when one of them can be updated (a loan's form can, an entry of no form cannot) */
+    const bannerOf = async (retained) => { const pb = await open(pageWork, { retained, bare: true }); try { return pb.d.getElementById("unsentBar").querySelector(".amb-notice__title").nextSibling.textContent; } finally { pb.w.close(); } };
+    const noneToUpdate = await bannerOf([entry("tier-set", NOFORM["tier-set"]), entry("trip-join", NOFORM["trip-join"])]), someToUpdate = await bannerOf([entry("tier-set", NOFORM["tier-set"]), entry("loan", kinds.loan[1])]);
+    ok(noneToUpdate === "They were sent from this phone and not confirmed. Open them to send them again or discard them." && someToUpdate === "They were sent from this phone and not confirmed. Open them to send them again, update them or discard them.",
+      "E3g the banner over several kept entries says update them only when one of them has something to update: " + J([noneToUpdate, someToUpdate]));
+    /* Resend on the card of an entry of no form posts the entry as it was kept, once (a lost answer is sent again, never rebuilt, so the Desk reads one send), clears it, its card and the banner, and shuts the sheet */
+    const resent = {};
+    for (const [k, body] of Object.entries(NOFORM)) {
+      const p9 = await open(pageWork, { retained: [entry(k, body)], bare: true });
+      try {
+        const kept = JSON.parse(p9.w.localStorage.getItem(KEEP + k)).body;
+        byAct(p9.d, "unsent.open").click(); await p9.work.quiet();
+        const send = byAct(cardOfKind(p9, k), "record.retained.retry"); p9.posts.length = 0;
+        if (send) { send.click(); await settle(p9); }
+        const sent = p9.posts.filter((x) => x.route === "/all/maker/inputs/" + k);
+        resent[k] = [sent.length, J(sent[0] && sent[0].body) === J(kept), p9.w.localStorage.getItem(KEEP + k), !cardOfKind(p9, k), formSheetOpen(p9.d), p9.d.getElementById("unsentBar").hidden];
+      } finally { p9.w.close(); }
+    }
+    ok(Object.keys(resent).length === 4 && Object.values(resent).every((x) => J(x) === J([1, true, null, true, false, true])), "E3h Resend on a kept Their %, partner, order payment and order join posts the kept body unchanged, once, then clears the entry, its card and the banner and shuts the sheet: " + J(resent));
+    /* the last card gone shuts the sheet, and focus goes back to the banner's Open: drawn again when an entry was kept while the sheet was up, and else the place's head (the banner has nothing left to say) */
+    const focusSeen = {};
+    const p10 = await open(pageWork, { retained: [entry("tier-set", NOFORM["tier-set"])], bare: true });
+    try {
+      const op = byAct(p10.d, "unsent.open"); op.focus(); op.click(); await p10.work.quiet();
+      const discard = byAct(cardOfKind(p10, "tier-set"), "record.retained.cancel"); if (discard) { discard.click(); await settle(p10); }
+      const head = p10.d.querySelector("#mHome > .amb-lead") || p10.d.querySelector("#mHome > .amb-head") || p10.d.querySelector("#mHome > .amb-hero");   /* the place's head, as the banner stands under it: its lead line first */
+      focusSeen.head = [!!head, p10.d.activeElement === head, !formSheetOpen(p10.d), p10.d.getElementById("unsentBar").hidden];
+      const at = p10.d.activeElement; focusSeen.at = [head && head.tagName + "." + head.className, at && at.tagName + "." + at.className + "#" + at.id];   /* what was meant and what holds it, for a red run */
+    } finally { p10.w.close(); }
+    const p11 = await open(pageWork, { retained: [entry("tier-set", NOFORM["tier-set"])], bare: true });
+    try {
+      const op = byAct(p11.d, "unsent.open"); op.focus(); op.click(); await p11.work.quiet();
+      const [lk, lv] = entry("loan", kinds.loan[1]); p11.w.localStorage.setItem(lk, lv); p11.w.__owner("unsentPaint()");   /* an entry kept while the sheet is up: the banner is drawn again, its Open a new button */
+      const discard = byAct(cardOfKind(p11, "tier-set"), "record.retained.cancel"); if (discard) { discard.click(); await settle(p11); }
+      const now = byAct(p11.d, "unsent.open");
+      focusSeen.banner = [!!now, !op.isConnected, now !== op, p11.d.activeElement === now, !formSheetOpen(p11.d), !p11.d.getElementById("unsentBar").hidden];
+    } finally { p11.w.close(); }
+    ok(J(focusSeen.head) === J([true, true, true, true]) && J(focusSeen.banner) === J([true, true, true, true, true, true]),
+      "E3i the last card gone (Resend or Discard) shuts the sheet and gives focus back to where the opener is now: the rebuilt banner's Open while the banner stands, else the place's head: " + J(focusSeen));
     /* a kept purchase opens Log a purchase */
     const p3 = await open(pageWork, { retained: [entry("purchase", { product: "salt", party: "SP2-LUM", date: "2026-12-01", qty: 2, total: 20, cash: 0, movedUnits: 0, handover: null, freight: 0 })], bare: true });
     try {

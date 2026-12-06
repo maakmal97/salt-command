@@ -3641,16 +3641,17 @@ export const OWNER_JS = `
       function makerClear(path){localStorage.removeItem('saltMakerPending:'+path);unsentPaint();}
       /* ---- THE UNSENT ENTRIES (PHASE 4c, 12 Oct 2026, the plan's retained-send words) -------------------------------------------------
          An entry that left this page and was not confirmed is kept on this phone, whole, until the Desk confirms it or he discards it (makerSave, above). He should not
-         have to open Record to learn that one waits: a banner over every place says how many and opens them, and each is a Soon card on Needs you. Both only READ the
-         phone's own storage and send nothing; Send again, Update and send and Discard stay Record's, on the entry's own section, exactly as they were. */
+         have to open its form to learn that one waits: a banner over every place says how many and opens them, and each is a Soon card on Needs you. Both only READ the
+         phone's own storage and send nothing; Resend, Update and send and Discard are on the entry's own card, in the forms' sheet above its form (06 Dec 2026, Vendors part 8: Record is retired), exactly as they were. */
       var UNSENT_WORD={'add-id':'new customer','appoint-existing':'appointment','amend-id':'change of name or place','place':'map placement','stock-count':'stock count','sale':'sale','purchase':'purchase',
-        'tier-set':'price setting','partner':'partner','house-sizes':'set of printed sizes','hush':'reminder','loan':'loan','repay':'repayment','gift':'gift','redeem':'reward','ledger-amend':'correction','offset':'offset'};
-      /* what one kept entry is, from its storage key: never a name or a place, which a kept entry holds only sealed; a record that will not read is still an entry */
+        'tier-set':'price setting','partner':'partner','house-sizes':'set of printed sizes','hush':'reminder','loan':'loan','repay':'repayment','gift':'gift','redeem':'reward','ledger-amend':'correction','offset':'offset',
+        'trip-pay':'order payment','trip-join':'order join'};   /* 06 Dec 2026 (Vendors part 8, review round 2): an order's payment and its join are named, their Unsent card being the only place that says which they are */
+      /* what one kept entry is, from its storage key: never a name or a place, which a kept entry holds only sealed (sealed says only that it does); a record that will not read is still an entry */
       function unsentRead(storageKey){
         var path=storageKey.slice('saltMakerPending:'.length), body=null;
         try{ var saved=JSON.parse(localStorage.getItem(storageKey)); body=saved&&saved.body&&typeof saved.body==='object'?saved.body:null; }catch(e){}
         var code=body?String(body.party||body.code||body.from||''):'';
-        return {path:path, key:path.split('/').pop(), at:body?isoAt(body.at):'', who:/^[A-Z]+[0-9]+-[A-Z0-9-]+$/.test(code)?code:''};
+        return {path:path, key:path.split('/').pop(), at:body?isoAt(body.at):'', who:/^[A-Z]+[0-9]+-[A-Z0-9-]+$/.test(code)?code:'', sealed:!!(body&&(body.pair||body.vault||body.addrVault))};
       }
       /* every entry kept on this phone, the oldest first */
       function unsentList(){
@@ -3659,6 +3660,9 @@ export const OWNER_JS = `
         return list.sort(function(a,b){ var x=a.at||'~', y=b.at||'~'; return x<y?-1:x>y?1:(a.path<b.path?-1:1); });
       }
       function unsentWord(u){ return UNSENT_WORD[u.key]||'entry'; }
+      /* whether the entry's card offers no Update and send: a purchase and an entry of no form of its own hold no name or place unless it is sealed, so they have nothing to update. The card's controls, the banner's sentence
+         and the Soon card's all read this one rule (06 Dec 2026, Vendors part 8, review round 2), so what is said is what is offered */
+      function unsentNoUpdate(u){ return (u.path===PURCHASE_PATH||retainedForm(u.path)===UNSENT_FORM)&&!u.sealed; }
       function unsentSaid(u){
         var w=unsentWord(u);
         return (/^[aeiou]/.test(w)?'An ':'A ')+w+' you sent'+(u.at?' on '+fmtWhen(u.at):'')+' was not confirmed.';
@@ -3678,11 +3682,11 @@ export const OWNER_JS = `
           bar.textContent=''; bar.hidden=!n;
           /* 16 Nov 2026 (the move to Ambient): the banner stands under the hero of the place he is in, as Ambient's Notice does */
           /* 22 Nov 2026 (the place head): under the head and its headline, so nothing stands between the title and the head */
-          var hostId={needs:'mHome',orders:'oOrders',customers:'oCustomers',vendors:'oVendors',shop:'oShop'}[placeNow], host=hostId&&document.getElementById(hostId), hero=host&&(host.querySelector(':scope > .amb-lead')||host.querySelector(':scope > .amb-head')||host.querySelector(':scope > .amb-hero'));
+          var hero=placeHead();
           if(hero&&bar.previousElementSibling!==hero) hero.parentNode.insertBefore(bar, hero.nextSibling);
           if(!n) return;
           var one=n===1, c=bannerCard({sev:'soon', kind:'rows', word:'Unsent', key:'unsent', at:list[0].at, act:'unsent.open', who:n+' unsent '+(one?'entry':'entries'), what:'on this phone',
-            why:one?unsentSaid(list[0])+(list[0].path===PURCHASE_PATH?' Open it to send it again or discard it.':' Open it to send it again, update it or discard it.'):'They were sent from this phone and not confirmed. Open them to send them again, update them or discard them.',
+            why:one?unsentSaid(list[0])+(unsentNoUpdate(list[0])?' Open it to send it again or discard it.':' Open it to send it again, update it or discard it.'):'They were sent from this phone and not confirmed. Open them to send them again'+(list.every(unsentNoUpdate)?' or ':', update them or ')+'discard them.',
             open:function(){
               /* 06 Dec 2026 (Vendors part 6, review): a kept purchase lives in its sheet and every other kind in the forms' sheet, so with two homes kept (a purchase and a form, or two forms) the oldest's home would hide the other: Needs you holds a card for each */
               var homes={}; list.forEach(function(k){ homes[k.path===PURCHASE_PATH?'sheet':retainedForm(k.path)]=true; });
@@ -3705,7 +3709,7 @@ export const OWNER_JS = `
           var section=makerForm();section.classList.add('unsent');section.setAttribute('data-key',path.split('/').pop());section.setAttribute('data-formof',part);section.appendChild(el('h3','sr','Unsent entry'));
           try{ body=(JSON.parse(localStorage.getItem(key))||{}).body||{}; }catch(e){}
           /* 06 Dec 2026 (Vendors part 6, review): Update and send reads the entry's sealed name or place afresh, so an entry with none (a purchase, which never holds one) has nothing to update and the sheet does not offer it; Record's cards keep it as they were */
-          var noUpdate=(!!want||part===UNSENT_FORM)&&!(body.pair||body.vault||body.addrVault);   /* an entry of no form holds no name or place, so it has nothing to update (Part 8, review round 1) */
+          var noUpdate=unsentNoUpdate(u);   /* an entry of no form holds no name or place, so it has nothing to update (Part 8, review rounds 1 and 2: the rule the banner's and the Soon card's sentences read) */
           /* 16 Nov 2026, the move to Ambient (end pass): an unsent entry is Ambient's task, as Needs you's card is: its kind and age and the state's chip, the title its one button
              (the whole card is its tap, site.css), the book's chip before the code, the sum as the one figure, Resend its one pill; the second choices wait in the card opened */
           var word=unsentWord(u), card=el('article','amb-task amb-task--warn ntask unsent-card'), head2=el('div','amb-task__head'), kind=el('span','amb-task__kind nkind',word.charAt(0).toUpperCase()+word.slice(1));
@@ -3717,7 +3721,8 @@ export const OWNER_JS = `
           tap.setAttribute('aria-label','Unsent '+word+(u.who?' for '+u.who:'')+(age?', '+age:''));
           head2.appendChild(kind); head2.appendChild(el('span','amb-chip amb-chip--warn','Unsent')); card.appendChild(head2);
           title.appendChild(tap); card.appendChild(title);
-          if(+body.total>0.004){ var figs=el('div','amb-task__figures'), fig=amb.node(amb.stat('Amount',rmShort(body.total))); fig.classList.add('nfig'); figs.appendChild(fig); card.appendChild(figs); }
+          var sum=+body.total>0.004?+body.total:+body.amount;   /* an order's payment carries its amount, every other entry its total (Part 8, review round 2) */
+          if(sum>0.004){ var figs=el('div','amb-task__figures'), fig=amb.node(amb.stat('Amount',rmShort(sum))); fig.classList.add('nfig'); figs.appendChild(fig); card.appendChild(figs); }
           card.appendChild(go);
           section.appendChild(card);
           var open=el('div','unsent-open'); open.hidden=true; section.appendChild(open);
@@ -3798,7 +3803,7 @@ export const OWNER_JS = `
   }
   /* 06 Dec 2026 (Vendors part 8, Record retired): a form is a section the forms' sheet shows alone (data-form, its slug, set by formsDress), at its home's tap; an entry kept on this phone
      is shown with the form it belongs to (data-formof), found by the last word of its route. A customer's % and a partner have no form of their own: they are sent from the account, so their kept
-     entries open that account. A kept purchase stands in Log a purchase's sheet. */
+     entries (and an order's payment and join, sent from the order) stand in the sheet's Unsent, below. A kept purchase stands in Log a purchase's sheet. */
   function makerForm(){ return el('section','maker-input amb-stack'); }
   var RETAINED_FORM={'add-id':'new-customer','appoint-existing':'make-an-associate','amend-id':'change-a-name-or-place','place':'place-on-the-map','stock-count':'stock-count','sale':'sale-or-purchase',
     'house-sizes':'printed-sizes','hush':'desk-reminders','loan':'loan','repay':'repayment','gift':'gift','redeem':'rewards','ledger-amend':'sale-or-purchase','offset':'offsets'};
@@ -5177,8 +5182,21 @@ export const OWNER_JS = `
     try{ var box=document.getElementById('mfSheet'); if(box&&box.focus) box.focus({preventScroll:true}); }catch(x){}
   }
   var fFrom=null;
+  /* the head of the place he is in, its title and headline: the Unsent banner stands under it, and it takes the focus when the control that opened a sheet is gone */
+  function placeHead(){
+    var hostId={needs:'mHome',orders:'oOrders',customers:'oCustomers',vendors:'oVendors',shop:'oShop'}[placeNow], host=hostId&&document.getElementById(hostId);
+    return host&&(host.querySelector(':scope > .amb-lead')||host.querySelector(':scope > .amb-head')||host.querySelector(':scope > .amb-hero'))||null;
+  }
+  /* a control drawn again while the sheet was up (the Unsent banner's Open, rebuilt by the last Resend or Discard) is found again by its act and key; with none left, the place's head (06 Dec 2026, Vendors part 8, review round 2) */
+  function formBack(old){
+    var act=old.getAttribute('data-act'), key=old.getAttribute('data-key')||'', head=null, same=act?[].filter.call(document.querySelectorAll('[data-act="'+act+'"]'),function(n){ return (n.getAttribute('data-key')||'')===key; })[0]:null;
+    if(same) return same;
+    head=placeHead(); if(head&&!head.hasAttribute('tabindex')) head.setAttribute('tabindex','-1');
+    return head;
+  }
   function closeForm(){
     var was=fOpen; fOpen=null; sweep();
+    if(fFrom&&!fFrom.isConnected) fFrom=formBack(fFrom);
     try{ if(fFrom&&fFrom.isConnected&&fFrom.focus) fFrom.focus(); }catch(x){} fFrom=null;
   }
   async function loadMakerInputs(){
@@ -9370,11 +9388,12 @@ export const OWNER_JS = `
     return item('watch','watch','Tests','x:suite', isoAt(r.seenAt), {who:'Desk', title:'Desk tests red after '+v, what:'Desk tests red after '+v, counts:false,
       why:noBook(r.why||'')+(rows.length>1?' Earlier red runs: '+(rows.length-1)+'.':''), open:wide()?function(){}:null});
   }
-  /* an entry kept on this phone and not confirmed (Phase 4c): Soon, his own work; its Open is Record, on the entry's own section, where Send again, Update and send and Discard are */
+  /* an entry kept on this phone and not confirmed (Phase 4c): Soon, his own work; its Open is the form of the entry in the forms' sheet (06 Dec 2026, Vendors part 8: Record is retired), the sheet's Unsent for an entry of no
+     form, or Log a purchase for a purchase, where its card holds Resend, Update and send (when it has a name or place to update) and Discard */
   function unsentNeed(u){
     var w=unsentWord(u);
     return item('now','rows','Unsent','u:'+u.path, u.at, {who:u.who||'This phone', what:w.charAt(0).toUpperCase()+w.slice(1),
-      why:unsentSaid(u)+' Open it to send it again, update it or discard it.', open:function(){ unsentOpen(u); }}, function(c){ mainButton(c,'Open','need.unsent','u:'+u.path, function(){ unsentOpen(u); }); });
+      why:unsentSaid(u)+(unsentNoUpdate(u)?' Open it to send it again or discard it.':' Open it to send it again, update it or discard it.'), open:function(){ unsentOpen(u); }}, function(c){ mainButton(c,'Open','need.unsent','u:'+u.path, function(){ unsentOpen(u); }); });
   }
   function threadNeed(t){
     var last=t.msgs[t.msgs.length-1];

@@ -50759,7 +50759,8 @@ await (async () => {
     for (let i = 0; i < 100 && doc.querySelector('#makerOrderList [data-order$="ca01"]'); i++) await new Promise((resolve) => setTimeout(resolve, 10));
     cardOf(doc, "20260929120000-makr");
     cards = doc.querySelectorAll("#makerReview .maker-card, #makerDrafts .maker-card");   /* the redraw replaced the cards read above */
-    ok(doc.querySelector("#makerInputs .maker-input h3").textContent === "Stock count"
+    /* 06 Dec 2026, Vendors part 8, review round 2: the forms' sheet draws the sheet's Unsent, a form of no field, before the rest, so the first form read is the first one after it (the count's, as it was) */
+    ok([...doc.querySelectorAll("#makerInputs .maker-input h3")].filter((heading) => heading.textContent !== "Unsent")[0]?.textContent === "Stock count"
       && ["Sale or purchase", "Loan", "Repayment", "Gift", "Rewards", "New customer", "Change a name or place", "Place on the map"]
         .every((title) => [...doc.querySelectorAll("#makerInputs .maker-input h3")].some((heading) => heading.textContent === title))
       && ![...doc.querySelectorAll("#makerInputs .maker-input h3")].some((heading) => heading.textContent === "Their %" || heading.textContent === "Partner"),

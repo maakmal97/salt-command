@@ -13,9 +13,9 @@
  {"name": "needs you lists no unsent entries", "file": "stmt/owner.js", "find": "    unsentList().forEach(function(u){ L.push(unsentNeed(u)); });\n", "replace": ""},
  {"name": "a card is Pending, not To do", "file": "stmt/owner.js", "find": "return item('now','rows','Unsent','u:'+u.path", "replace": "return item('soon','rows','Unsent','u:'+u.path"},
  {"name": "a card is under Orders", "file": "stmt/owner.js", "find": "return item('now','rows','Unsent','u:'+u.path", "replace": "return item('now','orders','Unsent','u:'+u.path"},
- {"name": "the card's pane carries no sentence", "file": "stmt/owner.js", "find": "why:unsentSaid(u)+' Open it to send it again, update it or discard it.', open:function(){ unsentOpen(u); }}", "replace": "open:function(){ unsentOpen(u); }}"},
+ {"name": "the card's pane carries no sentence", "file": "stmt/owner.js", "find": "why:unsentSaid(u)+(unsentNoUpdate(u)?' Open it to send it again or discard it.':' Open it to send it again, update it or discard it.'), open:function(){ unsentOpen(u); }}", "replace": "open:function(){ unsentOpen(u); }}"},
  {"name": "the card's Open is another act", "file": "stmt/owner.js", "find": "mainButton(c,'Open','need.unsent','u:'+u.path,", "replace": "mainButton(c,'Open','need.open2','u:'+u.path,"},
- {"name": "a card never names the party", "file": "stmt/owner.js", "find": "who:/^[A-Z]+[0-9]+-[A-Z0-9-]+$/.test(code)?code:''}", "replace": "who:''}"},
+ {"name": "a card never names the party", "file": "stmt/owner.js", "find": "who:/^[A-Z]+[0-9]+-[A-Z0-9-]+$/.test(code)?code:'', sealed:", "replace": "who:'', sealed:"},
  {"name": "the sentence says A before a vowel", "file": "stmt/owner.js", "find": "return (/^[aeiou]/.test(w)?'An ':'A ')+w+' you sent'", "replace": "return 'A '+w+' you sent'"},
  {"name": "the sentence leaves out the day", "file": "stmt/owner.js", "find": "' you sent'+(u.at?' on '+fmtWhen(u.at):'')+' was not confirmed.'", "replace": "' you sent was not confirmed.'"},
  {"name": "the entry's own section says something else (re-aimed 06 Dec 2026, Vendors part 6 review: a kept purchase's card has its own sentence)", "file": "stmt/owner.js", "find": "status.textContent=unsentSaid(u)+(noUpdate?' Send it again, or discard it.':' Send it again, or update it first.')", "replace": "status.textContent='This entry was retained. Send it again, or update it first.'"}

@@ -463,7 +463,7 @@ export async function run({ ok, pageWork }) {
         : scenario.field === "Which associate" ? request.body.assoc : request.body.party) === "CZ9-ZED"
         && refusedWorld.calls.includes("/_internal/maker/inputs/" + scenario.direction)
         && (answer ? answer.status >= 400 && answer.json.error === scenario.error
-          : status.firstChild.textContent === scenario.plain && status.querySelector(".rraw").textContent === scenario.error.replace(/supplier/g, "vendor"))   /* 06 Dec 2026, Vendors part 8: the Desk's words in Details pass the word table, which says vendor, never supplier, on any screen; the Worker's own text (scenario.error, below) is unchanged */
+          : status.firstChild.textContent === scenario.plain && status.querySelector(".rraw").textContent === scenario.error.replace(/ under Salt Admin > Add ID/, " with New customer or New vendor").replace(/supplier/g, "vendor"))   /* 06 Dec 2026, Vendors part 8: the Desk's words in Details pass the word table, which says vendor, never supplier, on any screen, and (review round 2) sends him to New customer or New vendor, never to Add ID; the Worker's own text (scenario.error, below) is unchanged */
         && counts.every((n) => n === 0) && refusedWorld.puts.length === 0,
         "trade unknown " + scenario.name + ": forged generated-owner input reaches the real bridge/Worker, shows precise Add ID guidance and writes no queue, draft or admission " +
           JSON.stringify({ request, calls: refusedWorld.calls, counts, answer: answer || status.textContent }));

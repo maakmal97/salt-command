@@ -2056,8 +2056,11 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   **An entry kept on this phone and not confirmed** (`RETAINED_FORM`, `retainedForm`) is drawn above its own form in the forms' sheet (`makerRecovery`, with Resend, Update and send and Discard) and opens there from the banner and
   the Soon card on Needs you (`unsentOpen`); with entries for more than one home the banner goes to Needs you, where each has a card. A customer's % (and Set back to 0), a partner, an order's payment and These are one order
   have no form of their own, so any kept route `RETAINED_FORM` does not name stands in the sheet's **Unsent** (`UNSENT_FORM`, a form of no field, titled Unsent): its cards, Resend and Discard (no Update and send, which holds no
-  name to update), drawn afresh each time it opens so an entry kept after the forms were read has its card, and the sheet shuts when its last card goes. Before round 1 of Part 8's review those four had no card anywhere, and every
-  later send on their route was refused as half sent. A kept purchase opens Log a purchase.
+  name to update), drawn afresh each time it opens so an entry kept after the forms were read has its card, and the sheet shuts when its last card goes, focus going to the banner's Open where one is drawn again (found by its act)
+  and else to the place's head (`formBack`). Before round 1 of Part 8's review those four had no card anywhere, and every later send on their route was refused as half sent. **The card says what it offers**: one rule,
+  `unsentNoUpdate` (a purchase, or an entry of no form, holding nothing sealed), decides the card's Update and send, the banner's sentence and the Soon card's, which say *Open it to send it again or discard it* where there is
+  nothing to update (the banner over several says *update them* only when one of them can be updated); an order's payment and join read *Order payment* and *Order join* (`UNSENT_WORD`), and a payment shows its amount. A kept
+  purchase opens Log a purchase.
   **The words**: one table, `WORD` (stmt/owner.js), holds the act's words both sides share (Money received and Money paid, Handed over and Goods received, Payment received and Payment made, Cancel the order, Never delivered, Paid now,
   Goods received now, Handover, Log a purchase, Vendor), and test/record-retired.mjs F5 holds that every word of it is read as `WORD.<key>` and stands as its own quoted literal nowhere else; Approve's `AP_WORD`, a purchase's pills,
   sheets and rows read it, so a card, a sheet and Approve say one act one way. **No screen says "supplier" in any case**: the Desk's words that
@@ -3506,8 +3509,8 @@ Still open: his yes is *Accept* on the Desk, *Agree* here.
 place, the Action recipe at Soon, act `unsent.open`) says how many (*1 unsent entry*, *3 unsent entries*) and opens them, and each is a Soon card on Needs you under
 the Rows chip (key `u:<route>`, counted in the line under the title, who by code when the entry names a customer and *This phone* when it names nobody). Both
 sentences are the plan's: *A loan you sent on 10 Oct 2026, 16:00 was not confirmed. Open it to send it again, update it or discard it.*, the day in Kuala Lumpur
-time; the entry's own section in Record says the same, then *Send it again, or update it first*. **Open goes to Record, on the part the oldest entry belongs to**
-(`retainedPart`), where its Unsent entry section stands with Send again, Update and send and Discard, which are Record's alone. **Both only read the phone's
+time; the entry's own section in Record says the same, then *Send it again, or update it first*. **Open goes to the form of the oldest entry in the forms' sheet**
+(`unsentOpen`; Record is retired, 06 Dec 2026), where its Unsent entry card stands with Resend, Update and send and Discard. **Both only read the phone's
 storage and send nothing**; `makerButton`'s send, its caches and completion hooks, `vaultPendingOk` and `makerBusy` are untouched. A record that will not read is
 still one entry he can see and discard. The banner repaints when a place is shown and when an entry is cleared (`makerClear`), the cards at each draw of Needs
 you. `test/admin-unsent.mjs`.

@@ -380,14 +380,14 @@
   {
     "name": "E3b the banner still says to update a kept purchase",
     "file": "stmt/owner.js",
-    "find": "(list[0].path===PURCHASE_PATH?' Open it to send it again or discard it.':' Open it to send it again, update it or discard it.')",
+    "find": "(unsentNoUpdate(list[0])?' Open it to send it again or discard it.':' Open it to send it again, update it or discard it.')",
     "replace": "' Open it to send it again, update it or discard it.'"
   },
   {
     "name": "E7 Record's cards lose Update and send too",
     "file": "stmt/owner.js",
-    "find": "var noUpdate=(!!want||part===UNSENT_FORM)&&!(body.pair||body.vault||body.addrVault);",
-    "replace": "var noUpdate=!(body.pair||body.vault||body.addrVault);"
+    "find": "function unsentNoUpdate(u){ return (u.path===PURCHASE_PATH||retainedForm(u.path)===UNSENT_FORM)&&!u.sealed; }",
+    "replace": "function unsentNoUpdate(u){ return !u.sealed; }"
   },
   {
     "name": "E8b the banner opens the oldest's home, a loan's Record, with a purchase kept too",

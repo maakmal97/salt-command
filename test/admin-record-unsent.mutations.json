@@ -1,7 +1,7 @@
 [
  {"name":"no heading over the unsent cards","file":"stmt/owner.js","find":"if(!headed[part]){ headed[part]=true; if(part!==UNSENT_FORM){ var head=","replace":"if(false){ headed[part]=true; if(part!==UNSENT_FORM){ var head="},
  {"name":"the card loses its book's chip","file":"stmt/owner.js","find":"if(typeof body.product==='string'&&body.product) tap.appendChild(bookChip(body.product));","replace":""},
- {"name":"the figure is left off the card","file":"stmt/owner.js","find":"if(+body.total>0.004){ var figs=","replace":"if(false){ var figs="},
+ {"name":"the figure is left off the card","file":"stmt/owner.js","find":"if(sum>0.004){ var figs=","replace":"if(false){ var figs="},
  {"name":"the kind has no age","file":"stmt/owner.js","find":"var age=u.at?ageOf(u.at):''; if(age){","replace":"var age=u.at?ageOf(u.at):''; if(false){"},
  {"name":"the pill keeps its old words","file":"stmt/owner.js","find":"['Resend','Update and send','Discard'].forEach(","replace":"['Send again','Update and send','Discard'].forEach("},
  {"name":"Discard does not refuse in its colour","file":"stmt/owner.js","find":"index?aAct(aBtn(label,'',act),index===2)","replace":"index?aAct(aBtn(label,'',act),false)"},
