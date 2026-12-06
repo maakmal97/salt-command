@@ -2641,11 +2641,13 @@ export const OWNER_JS = `
        (the re-check of 01 Dec 2026, round 2: a note "kelvra 3 varo" is not a part "Kelvra Varo"): a part "No. 12", "No. 12A", "Lot 9" or "Block B-12-3" is then one word and passes,
        a part "99999 Kelvra Dunmo" is matched by its place typed alone, and a part "No. 12 Drevin Orlen" typed with another house number by its street.
        By all its words, figures in, three or more, against the note's own words (round 2): a part "Drevin QX2/24" has one bare word, and typed in full is matched this way.
-       A part of two words, a figure or a letter among them, still passes ("Lot 9", "No. 12A"), as designed. */
+       A part of two words, a figure or a letter among them, still passes ("Lot 9", "No. 12A"), as designed.
+       His answer A06 of 06 Dec 2026: a part that opens with No is read whole without it too, three words or more, so its house number and street typed without the No ("5 Mirrod QX7/31",
+       "12 Drevin Orlen") are refused as the full line is; a house number and one word ("7 Quorra") still pass. Run over every note and reason in the Book against the laptop's vault first: it refused none. */
     Object.keys(places).forEach(function(code){
       var e=places[code]; if(!e||typeof e.addr!=='string') return;
       if(phrase(e.addr)) hit=true;
-      e.addr.split(',').forEach(function(part){ var all=noteTokens(part), t=bare(all), against=t.length<all.length?flatN:flat; if(t.length>=2&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true; if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true; });
+      e.addr.split(',').forEach(function(part){ var all=noteTokens(part), t=bare(all), against=t.length<all.length?flatN:flat; if(t.length>=2&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true; if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true; if(all[0]==='no'&&all.length>=4&&flat.indexOf(' '+all.slice(1).join(' ')+' ')>=0) hit=true; });
     });
     return hit?'hit':'ok';
   }

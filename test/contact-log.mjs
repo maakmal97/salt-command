@@ -271,9 +271,10 @@ export async function run({ ok, pageWork }) {
        The re-check of 01 Dec 2026: VZ6-WWW is an invented Tamil name of two consonants (four characters, two once its marks are dropped), and its address has a figure between a part's
        words ("No. 12 Drevin Orlen"), a house number with a letter ("No. 12A") and a block with a lone letter ("Block B-12-3").
        Round 2 of the re-check: VZ6-WWW's address gains a street whose identifying word holds figures ("Drevin QX2/24", one bare word, matched whole), and VZ5-VVV is an invented
-       name of two Hangul syllables (two characters, five letters once folded) */
+       name of two Hangul syllables (two characters, five letters once folded).
+       His answer A06 of 06 Dec 2026: VZ5-VVV's address has parts that open with No, one whose street's identifying word holds figures ("No 5 Mirrod QX7/31") and one of a house number and one word ("No 7 Quorra") */
     const TAMIL = "\u0bb8\u0bca\u0bb0\u0bcd\u0bb5\u0bbf\u0b95\u0bcd", TAMIL2 = "\u0b9e\u0bca\u0bb4\u0bc1", HANGUL2 = "\ubd64\ub7ed";
-    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)','VZ7-XXX':'" + TAMIL + "','VZ6-WWW':'" + TAMIL2 + "','VZ5-VVV':'" + HANGUL2 + "'},places:{'VZ9-ZZZ':{addr:'Lot 9, No. 12, Drevin Vemaro Quolth, 99999 Kelvra Dunmo, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'},'VZ6-WWW':{addr:'No. 12A, Block B-12-3, No. 12 Drevin Orlen, Drevin QX2/24'}},slip:null}");
+    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)','VZ7-XXX':'" + TAMIL + "','VZ6-WWW':'" + TAMIL2 + "','VZ5-VVV':'" + HANGUL2 + "'},places:{'VZ9-ZZZ':{addr:'Lot 9, No. 12, Drevin Vemaro Quolth, 99999 Kelvra Dunmo, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'},'VZ6-WWW':{addr:'No. 12A, Block B-12-3, No. 12 Drevin Orlen, Drevin QX2/24'},'VZ5-VVV':{addr:'No 5 Mirrod QX7/31, No 7 Quorra'}},slip:null}");
     const v = async (text) => p.words(text);
     const hits = ["saw bee today", "rang zaphod", "RANG ZAPHOD", "Quill said yes", "xe quill", "the bukit orlen depot", "Lot 9, DREVIN vemaro quolth, Friday", "bukit  ORLEN", "rang zoe", "ZOE", "Vormak said", "v\u00f6rmak", "the tembaro depot", "to orlenburg", "Drevin Vemaro Quolth", "near Tanjung Varo",
         "near kelvra dunmo", "the 99999 Kelvra Dunmo store", "rang " + TAMIL + " today", "dropped at No 12 Drevin Orlen", "rang " + TAMIL2 + " today",
@@ -284,6 +285,12 @@ export async function run({ ok, pageWork }) {
     for (const x of passes) if ((await v(x)) !== "ok") passBad.push(x);
     ok(hitBad.length === 0, "N3: a name is matched on any of its words of three letters or more (case folded, an accent typed or not, a name in a script whose vowels are marks), a name of two consonants counted before its marks are dropped, a name of two syllables counted once they fold into five letters, a place as a whole phrase in the locality, an address whole or by each comma part of two words or more, a postcode's figures left out of its part, a part with a figure between its words matched on both sides without it (typed with another house number too), and a part of three words or more matched whole, figures in, so a street whose identifying word holds figures is refused typed in full: " + J(hitBad));
     ok(passBad.length === 0, "N3: a name's word of two letters, a place's single common word, a part of an address of one word (\"Lot 9\", \"No. 12\", \"No. 12A\" and \"Block B-12-3\" are one word once a word holding a figure and a lone letter are left out), a part of a part, a part of a word, and a part's words with a figure between them in the note where the part holds none, pass: " + J(passBad));
+    /* his answer A06 of 06 Dec 2026: a part that opens with No is read whole without it too, three words or more, so a house number and its street typed without the No are refused
+       (the street's identifying word holding figures, or two words), and a house number with one word passes */
+    const a06Hits = ["dropped at 5 Mirrod QX7/31", "left it at 12 drevin orlen"], a06Passes = ["7 quorra crates"], a06Bad = [];
+    for (const x of a06Hits) if ((await v(x)) !== "hit") a06Bad.push("hit " + x);
+    for (const x of a06Passes) if ((await v(x)) !== "ok") a06Bad.push("pass " + x);
+    ok(a06Bad.length === 0, "N3, his answer A06: an address part that opens with No, read whole without it at three words or more, refuses its house number and street typed without the No, and a house number with one word passes: " + J(a06Bad));
     /* a refund edit's note (Ask E) */
     const refundBody = { kind: "refundPaid", party: "CX1-ZED", since: "2031-01-01", amount: 40, paidOn: "2031-03-03" };
     const nameNote = await p.send({ ...refundBody, note: "Zaphod returned it" }), okNote = await p.send({ ...refundBody, note: "returned in cash", at: AT(21) });
