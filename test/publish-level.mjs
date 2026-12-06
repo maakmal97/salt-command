@@ -21,12 +21,19 @@
  *   L8  (review round 1) a failed delete is read back: a get's 404 goes on, a get that fails otherwise stops before any write
  *   L9  a level check that throws publishes in full and records no level, though nothing moved
  *   L10 nothing planted in the level's bulk answer, its stderr, a value it holds, or the clear's, read-back's or put's errors reaches the log
- *   L11 a restock date or a last light that does not parse is said by a fixed class, never its value
+ *   L11 a restock date or a last light that does not parse is said by a fixed class, never its value; (Fable's review) a failure whose
+ *       [ERROR] wrangler coloured, split by escape codes, is said in wrangler's words
+ *   L12 (Fable's review) the keys beside the account records are read back, once, as they were put: one lost or another value after a
+ *       bulk put that exited 0 leaves the run green and records no level, so the run after it publishes and records; a read-back that
+ *       fails records no level, said by a fixed class and nothing planted in it
+ *   L13 (Fable's review) a run whose account record reads back as a later publish's records no level
  *   P1  (`priced`, its own section) a priced run whose restock dates and stock lights did not read names both and records no level
  *   P2  a priced run records the dates its lists carry, moved after the check, so the run after it stands down
  *   P3  a priced run whose restock light did not read records no level
  *   P4  the tripwire: a priced run's every read of a store is a level input or a named non-input
  *   P5  a priced run whose supply, associates' report or cards did not read records no level
+ *   P6  (Fable's review) a priced run that records its level reads back every key it put beside the account records, the guest board
+ *       among them
  * Every assertion is red under its own mutation (test/publish-level.mutations.json, test/publish-level-priced.mutations.json). */
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -323,6 +330,57 @@ export async function run({ ok }) {
     ok(l11.lines.length === 3 && l11.lines.slice(0, 2).every((l) => /did not read, .*: reason parse$/.test(l)) && /: fetch failed$/.test(l11.lines[2])
       && !l11.lines.join("\n").includes(PLANT) && named.join() === "the restock dates,the stock lights,the restock dates",
       "L11: a restock date or a last light that does not parse is said by a fixed class, never its value, and wrangler's own failure in its words: " + shown(l11.lines));
+    /* Fable's review: wrangler colours its [ERROR] line even into a pipe, splitting "[ERROR]" with escape codes (tools/cloudflare.mjs) */
+    const coloured = () => Object.assign(new Error("Command failed"), { status: 1, stdout: "",
+      stderr: "\x1b[31mX \x1b[41;31m[\x1b[41;97mERROR\x1b[41;31m]\x1b[0m fetch failed\n" });
+    const l11c = await heard(() => P.readExpected(() => { throw coloured(); }, []));
+    ok(l11c.lines.length === 1 && /^::warning::the restock dates did not read, .*: fetch failed$/.test(l11c.lines[0]),
+      "L11: a failure whose [ERROR] wrangler coloured, split by escape codes, is said in wrangler's words, not the fixed class: " + shown(l11c.lines));
+
+    /* ---- L12: the keys beside the account records (here the issue, the sheet and the roster), read back once as they were put. A
+       bulk put that exits 0 having lost one, or with another value standing, leaves the run green with no level ---- */
+    const afterPut = (w, change) => (inner) => (cmd, argv, o) => {
+      const answer = inner(cmd, argv, o);
+      if (argv.includes("bulk") && argv.includes("put")) change(w.site);
+      return answer;
+    };
+    const w16 = world();
+    const r18 = await publish(P, root, out, w16, { wrap: afterPut(w16, (s) => s.delete("roster")) }), left18 = w16.site.has(P.LEVEL_KEY);
+    const r19 = await publish(P, root, out, w16);
+    ok(r18.said.includes("returned") && !left18 && r18.said.includes(NO_LEVEL("1 key(s) beside the account records did not read back as written"))
+      && r19.said.includes("returned") && r19.calls.includes("kv bulk put") && r19.said.some((l) => /^recorded this run's level/.test(l)),
+      "L12: a key beside the account records lost by a bulk put that exited 0 leaves the run green with no level, so the run after it publishes and records: "
+      + shown(r18.said.filter((l) => /level/.test(l))) + " / " + JSON.stringify({ left18 }));
+    const w17 = world();
+    const r20 = await publish(P, root, out, w17, { wrap: afterPut(w17, (s) => s.set("sheet", "{}")) });
+    ok(r20.said.includes("returned") && !w17.site.has(P.LEVEL_KEY) && r20.said.includes(NO_LEVEL("1 key(s) beside the account records did not read back as written")),
+      "L12: a key beside the account records holding another value than the one put records no level: " + shown(r20.said.filter((l) => /level/.test(l))));
+    const w18 = world(), besideRead = (op, keys) => op === "kv bulk get" && keys.includes("roster");
+    const r21 = await publish(P, root, out, w18, { fail: (op, arg, keys) => besideRead(op, keys) ? planted() : null });
+    ok(r21.said.includes("returned") && !w18.site.has(P.LEVEL_KEY) && !r21.said.join("\n").includes(PLANT)
+      && r21.said.includes("::warning::the keys beside the account records did not read back (reason wrangler-exit), so this run records no level")
+      && r21.said.includes(NO_LEVEL("the keys beside the account records did not read back")),
+      "L12: a read-back of the keys beside the account records that fails records no level, said by a fixed class and nothing planted in it: "
+      + shown(r21.said.filter((l) => l.includes(PLANT) || /level|read back/.test(l))));
+
+    /* ---- L13: a run whose account record reads back as a later publish's, its live statement stamped a minute after ours. A live
+       statement needs rows on the book, so the first account here is one the frozen book carries (its code only) ---- */
+    const E = (await import("../engine/position.mjs")).default;
+    const liveCode = JSON.parse(readFileSync(FROZEN_BOOK, "utf8")).sales.map((s) => s.customer).find((c) => c && !E.isBucket(c));
+    const w19 = world();
+    const later = afterPut(w19, (s) => {
+      const r = JSON.parse(s.get("u:aaaa-bbbb"));
+      r.live = Object.assign({}, r.live, { at: new Date(Date.parse(r.live.at) + 6e4).toISOString() });
+      s.set("u:aaaa-bbbb", JSON.stringify(r));
+    });
+    writeFileSync(join(root, "_users.json"), JSON.stringify({ [liveCode]: "aaaa-bbbb", "CZ9-BBB": "cccc-dddd" }));
+    let r22;
+    try { r22 = await publish(P, root, out, w19, { key: K, wrap: later }); }
+    finally { writeFileSync(join(root, "_users.json"), JSON.stringify(USERS)); }
+    ok(r22.said.includes("returned") && r22.said.some((l) => /^read back 2 real account records from the store, 1 of them already replaced by a later publish$/.test(l))
+      && r22.said.includes(NO_LEVEL("1 account record(s) already replaced by a later publish")) && !w19.site.has(P.LEVEL_KEY),
+      "L13: a run whose account record reads back as a later publish's records no level, since the store then holds that run's content: "
+      + shown(r22.said.filter((l) => /level|read back/.test(l))));
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
@@ -345,9 +403,15 @@ export async function priced({ ok }) {
       if (!moved && argv.includes("bulk")) { moved = true; wb.site.set("expected", '{"salt":"2026-12-12"}'); }
       return answer;
     } });
+    const rbReads = wb.reads, rbPut = readFileSync(join(out, "put.json"), "utf8");
     const rc = await publish(P, root, out, wb, { args: ["--no-retire"], key: K });
     ok(moved && rb.calls.includes("kv key get expected") && rb.said.some((l) => /^recorded this run's level/.test(l)) && rc.said.includes("returned") && rc.calls.join() === "kv bulk get",
       "P2: a priced run records the dates its lists carry, moved after the check, so the run after it stands down: " + rc.calls.join());
+    /* ---- P6 (Fable's review): that run, which recorded its level, read back every key it put beside the account records ---- */
+    const besidePut = JSON.parse(rbPut).map((x) => x.key).filter((k) => !k.startsWith("u:")).sort().join();
+    const besideBack = rbReads.filter((r) => r.op === "kv bulk get" && r.after && !r.key.startsWith("u:")).map((r) => r.key).sort().join();
+    ok(besideBack === besidePut && besideBack.split(",").includes("guestboard") && besideBack.split(",").includes("issue"),
+      "P6: a priced run that records its level reads back every key it put beside the account records, the guest board among them: " + besideBack + " of " + besidePut);
     const wc = world({ expected: '{"salt":"2026-12-10"}' });
     const rd = await publish(P, root, out, wc, { args: ["--no-retire"], key: K, lit: () => { throw new Error("no light"); } });
     ok(rd.said.includes("returned") && rd.calls.includes("kv bulk put") && !wc.site.has(P.LEVEL_KEY) && rd.said.includes(NO_LEVEL("the restock light did not read")),

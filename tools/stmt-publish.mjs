@@ -99,9 +99,11 @@ export function usersMap(root) {
 
 /** Everything the publish would do, as data: the puts, the deletes and what it found. */
 /* WHAT A FAILED READ OF THE SITE'S STORE SAYS IN THE PUBLIC LOG (step 0.3, review round 1): wrangler's own [ERROR] line where it
-   gave one, else a fixed class read as bulkProcessFault reads one, since a value that did not parse is quoted by V8's own message */
+   gave one, else a fixed class read as bulkProcessFault reads one, since a value that did not parse is quoted by V8's own message.
+   The colour codes go before the test, as wranglerSaid strips them (Fable's review): wrangler colours that line even into a pipe,
+   splitting "[ERROR]", so in CI a raw test missed it and said the fixed class where wrangler had given its words */
 export function readFault(e) {
-  const streams = String((e && e.stderr) || "") + "\n" + String((e && e.stdout) || "");
+  const streams = (String((e && e.stderr) || "") + "\n" + String((e && e.stdout) || "")).replace(/\x1b\[[0-9;]*m/g, "");
   return /\[ERROR\]/.test(streams) ? wranglerSaid(e) : "reason " + (e instanceof SyntaxError ? "parse" : bulkProcessFault(e).kind);
 }
 /** F4: the restock dates he set, KV `expected`; none set is {}, and an unreadable store says so and shows lights with no date.
@@ -453,9 +455,10 @@ function listKeys(prefix, run = execFileSync) {
    down, and nothing is sealed or written. What it reads beside its inputs moves no part: the u:, fail: and sent: lists (the
    retirement's), the last stock lights (the wake's) and its own writes, read back.
    A RUN IS GOOD ONLY ONCE IT HAS READ BACK IN FULL. The level is deleted before the first write and written after the last, so a
-   run that stops between leaves none; a run that could not read what it publishes from, or sealed an account under a wrong
-   key, writes none. It writes the store's parts as the publish itself read them, so a date moved between the check and the
-   publish is the next run's to publish.
+   run that stops between leaves none; a run that could not read what it publishes from, sealed an account under a wrong key,
+   read an account record back as a later publish's, or whose keys beside the records (the issue, the sheet, the roster, the
+   boards, the fixtures) do not read back as written (Fable's review, recordLevel), writes none. It writes the store's parts as
+   the publish itself read them, so a date moved between the check and the publish is the next run's to publish.
    THE CODE is every file the publish loads, found by following its imports from this file, the late ones (`import("...")`)
    included, read by TypeScript's own parser, so a comment, a string or a regex neither hides nor invents one, and a file
    imported later is followed the day it is imported. A late import of no fixed path, or a file that does not read or parse,
@@ -572,9 +575,10 @@ export const testsPart = (texts) => sha(JSON.stringify(TEST_USERS.map((t) => {
   return typeof x === "string" && x.indexOf("{") >= 0 ? x.slice(x.indexOf("{")) : null;
 })));
 /** the level and the store's inputs in one bulk read, each key to its text or null; null when the store does not answer in that
-    shape, said by a fixed class and nothing of the answer */
-export function readStoreInputs(keys, outDir, run = execFileSync) {
-  const said = (kind) => { console.log("::warning::the level and the store's inputs did not read (reason " + kind + "), so this run publishes in full"); return null; };
+    shape, said by a fixed class and nothing of the answer, in `say`'s words (the level's, or the read-back's: recordLevel) */
+const LEVEL_UNREAD = (kind) => "the level and the store's inputs did not read (reason " + kind + "), so this run publishes in full";
+export function readStoreInputs(keys, outDir, run = execFileSync, say = LEVEL_UNREAD) {
+  const said = (kind) => { console.log("::warning::" + say(kind)); return null; };
   mkdirSync(outDir, { recursive: true });
   const keyFile = join(outDir, "level-keys.json");
   writeFileSync(keyFile, JSON.stringify(keys));
@@ -623,12 +627,29 @@ export function clearLevel(run = execFileSync) {
     return false;
   }
 }
+/* THE KEYS BESIDE THE ACCOUNT RECORDS, READ BACK (step 0.3, Fable's review). The issue, the sheet, the roster, the boards, the report
+   card, the reminder's list, the lights and the fixtures ride the bulk put with the records and were never read back, so one that
+   did not land while wrangler exited 0 stood until an input moved, up to a Kuala Lumpur day. Read once, in one bulk read, against
+   what was put: "" when every one reads back as written, else why not, by a count or a fixed class and nothing of the answer. Once,
+   with no wait: a read that answers an older value records no level, and the next run publishes in full. */
+function unlanded(besides, outDir, run) {
+  if (!besides.length) return "";
+  const got = readStoreInputs(besides.map((x) => x.key), outDir, run,
+    (kind) => "the keys beside the account records did not read back (reason " + kind + "), so this run records no level");
+  if (!got) return "the keys beside the account records did not read back";
+  const off = besides.filter((x) => got.get(x.key) !== x.value).length;
+  return off ? off + " key(s) beside the account records did not read back as written" : "";
+}
 /** a good run's level, written after its last write: the parts it read, with the store's as the publish itself used them; none,
-    and said, when a read failed, an account is sealed under a wrong key or a part is unknown; a level that does not land is said */
-export function recordLevel(level, store, unread, wrongKey, run = execFileSync, outDir) {
+    and said, when a read failed, an account is sealed under a wrong key, an account record read back as a later publish's
+    (`superseded`: the store then holds that run's content, Fable's review), a part is unknown, or a key beside the records
+    (`besides`, the puts that are not u:) does not read back as written, which only a run that would record its level reads;
+    a level that does not land is said */
+export function recordLevel(level, store, unread, wrongKey, run = execFileSync, outDir, { superseded = 0, besides = [] } = {}) {
   const parts = Object.assign({}, level.parts, store), unknown = LEVEL_PARTS.filter((p) => !parts[p]);
   const why = unread.length ? unread.join(", ") + " did not read" : wrongKey ? "an account is sealed under another key"
-    : unknown.length ? "unknown: " + unknown.join(", ") : "";
+    : superseded ? superseded + " account record(s) already replaced by a later publish"
+    : unknown.length ? "unknown: " + unknown.join(", ") : unlanded(besides, outDir, run);
   if (why) { console.log("this run records no level (" + why + "), so the next run publishes in full"); return false; }
   const file = join(outDir, "level.json");
   writeFileSync(file, JSON.stringify(Object.fromEntries(LEVEL_PARTS.map((p) => [p, parts[p]]))));
@@ -675,10 +696,11 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
      restock dates and lights), cards (the associates' report and one card per roster code, off that same window), seal (the plan:
      every record sealed), fixtures (the account gaps, the guest board, each test account's fixture read from the store, and the
      files written), write (the level cleared, the bulk put and the stock wake), read-back (the account records read again), desk
-     (the desk's own keys, the retirement and the level written). The line is printed by a dry run (which ends at fixtures), by a
-     run that stands down (which ends at level), by a failed read-back (which ends at read-back)
-     and by a finished run, and by no other stop: the early returns (no store, no statement set, nothing publishable), the other
-     process.exit paths and a throw print none. A phase a run skips (no master opened on a dry or unpriced run) reads 0.0 s. */
+     (the desk's own keys, the retirement, the keys beside the account records read back and the level written). The line is
+     printed by a dry run (which ends at fixtures), by a run that stands down (which ends at level), by a failed read-back (which
+     ends at read-back) and by a finished run, and by no other stop: the early returns (no store, no statement set, nothing
+     publishable), the other process.exit paths and a throw print none. A phase a run skips (no master opened on a dry or
+     unpriced run) reads 0.0 s. */
   const phases = phaseTimer(clock);
   const phaseLine = () => console.log(phases.line("publish phases"));
 
@@ -832,7 +854,9 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
      USERNAME when an ID is registered and stops; the record behind it is made on the laptop at an
      issue, so anybody added between issues had an address and nothing behind it. Two were in that
      state when this was written, silently. This run cannot mint one (the content key and the master
-     are laptop-only, deliberately), so it says who, on every run, and names the one command. */
+     are laptop-only, deliberately), so it says who, on every run that publishes, and names the one command. A run whose inputs
+     did not move stands down before this line (Counter A step 0.3), so it is said at least once a Kuala Lumpur day, as the day
+     moves the level, and no longer on every run; so are the stale records (above) and the usernames with no code (below). */
   try {
     const { accountGaps } = await import("./stmt-account.mjs");
     const bookNow2 = JSON.parse(readFileSync(join(REPO, "ledger", "book.json"), "utf8"));
@@ -936,9 +960,11 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
     console.log("retired " + plan.deletes.length + " key(s)");
   }
   /* step 0.3: the level after the last write, for a good run alone, with the store's parts as this run read them: the issue it
-     wrote, the dates its lists carry (the check's, where no light read them), each test account's record as its fixture read it */
+     wrote, the dates its lists carry (the check's, where no light read them), each test account's record as its fixture read it;
+     none for a run whose account records read back as a later publish's, or whose keys beside them do not (Fable's review) */
   recordLevel(level, { restock: priced ? (expUsed ? restockPart(expUsed) : level.parts.restock) : "unpriced",
-    issue: issuePart(plan.issued), tests: testsPart(tested) }, issueUnread ? unread.concat("the issue") : unread, plan.wrongKey.length > 0, run, outDir);
+    issue: issuePart(plan.issued), tests: testsPart(tested) }, issueUnread ? unread.concat("the issue") : unread, plan.wrongKey.length > 0, run, outDir,
+    { superseded: accountCheck.superseded, besides: plan.puts.filter((record) => !String(record.key || "").startsWith("u:")) });
   phases.lap("desk");
   phaseLine();
 

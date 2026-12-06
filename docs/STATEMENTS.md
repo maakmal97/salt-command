@@ -1634,27 +1634,35 @@ the test accounts, the statements, the code (every file it loads, found by its i
 (retiring, priced, and the key: none, or whether it opens the newest issue's first record). None moved: it says
 so and stops, sealing and writing nothing. Otherwise it deletes the level before its first write and writes it
 after its last, and only for a run that read back in full, read everything it publishes from and sealed under the
-right key, so a run that stopped between leaves none and the next run publishes in full. The first run on a store
-with no level says `no level is held from a good run`, then `recorded this run's level`. **A hand repair of the
-site's store deletes `publish-level` first**, so the next run publishes in full over it:
+right key, so a run that stopped between leaves none and the next run publishes in full. Read back in full means
+every key it wrote (Fable's review, 06 Dec 2026): every real account record as written, none of them a later
+publish's (the store would then hold that run's content), and the keys beside them (the issue, `sheet`, `roster`,
+`guestboard`, `assoc`, `remind`, `stocklights`, the fixtures), read once in one bulk read and each as written. One
+that is not keeps the run green and records no level, so a key wrangler dropped while it exited 0 is written again
+by the next run, not left until an input moves. The first run on a store with no level says
+`no level is held from a good run`, then `recorded this run's level`. **A hand repair of the site's store
+deletes `publish-level` first**, so the next run publishes in full over it:
 ```
 npx wrangler kv key delete --remote --binding STMT publish-level -c wrangler.stmt.jsonc
 ```
-Two things move with it. A wrong `STMT_KEY` set alone still turns the next run red, since the key is proved on
-one record before a run may stand down (`keyOpens`), not left for the next run whose inputs moved. And his test
+Three things move with it. A wrong `STMT_KEY` set alone still turns the next run red, since the key is proved on
+one record before a run may stand down (`keyOpens`), not left for the next run whose inputs moved. His test
 accounts' fixtures, drawn relative to the run's time, are rebuilt only when an input moves, which the day does
 once a Kuala Lumpur day: a case placed "55 minutes ago" can read up to about a day old, where the four-a-day net
-kept it within about 6 hours (estimate). A new input joins the level ("What asks for a publish", above).
+kept it within about 6 hours (estimate). And the warnings a publish says of what it carries (a roster code with no
+account and the `stmt-account.mjs --mint` to run, records with no username, a username with no code) are said on
+every run that publishes, so at least once a Kuala Lumpur day, no longer on every run: a run that stands down stops
+before them. A new input joins the level ("What asks for a publish", above).
 
 `node tools/stmt-publish.mjs --dry <dir>` writes the bulk files and touches nothing. Each wrangler
 call is a process, so it reads as little as it can (fold 5.5, 26 Sep 2026): the three lists that feed
 only the retirement not at all under `--no-retire`, and no guest link, since every link reads the one
 `guestboard` (18 Oct 2026). Every intended real account is verified by a separate bulk read, falling
 back to individual reads with a warning if the bulk read fails or has an invalid shape. With up to a
-hundred accounts, a scheduled run that publishes spawns fifteen processes (counted off the code, 06 Dec
-2026): the level's read, its clear and its write, the issue, the restock dates and the last lights, the
-three test accounts' records, the bulk put, the real-account verification, and the desk's two keys put
-and read back. One that stands down spawns one.
+hundred accounts, a scheduled run that publishes and records its level spawns sixteen processes (counted
+off the code, 06 Dec 2026): the level's read, its clear and its write, the issue, the restock dates and the
+last lights, the three test accounts' records, the bulk put, the real-account verification, the desk's two
+keys put and read back, and the keys beside the account records read back. One that stands down spawns one.
 
 Both steps stand down while `wrangler.stmt.jsonc` still carries `PLACEHOLDER_STMT_KV_ID`, so
 the site does not exist until the store does. The one-time setup, in **Command Prompt** from

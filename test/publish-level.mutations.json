@@ -36,7 +36,7 @@
  {"name":"L6: a read that failed is passed over","file":"tools/stmt-publish.mjs","find":"const why = unread.length ? unread.join(\", \") + \" did not read\" : wrongKey","replace":"const why = false ? unread.join(\", \") + \" did not read\" : wrongKey"},
  {"name":"L6: a test account that did not read is not named","file":"tools/stmt-publish.mjs","find":"} catch (e) { unread.push(\"a test account\"); console.log(","replace":"} catch (e) { console.log("},
  {"name":"L6: the store's issue that did not read is not named","file":"tools/stmt-publish.mjs","find":"issueUnread ? unread.concat(\"the issue\") : unread","replace":"unread"},
- {"name":"L6: a wrong key is passed over","file":"tools/stmt-publish.mjs","find":"plan.wrongKey.length > 0, run, outDir);","replace":"false, run, outDir);"},
+ {"name":"L6: a wrong key is passed over","file":"tools/stmt-publish.mjs","find":"plan.wrongKey.length > 0, run, outDir,","replace":"false, run, outDir,"},
  {"name":"L7: the test accounts recorded are the check's, not the fixture's","file":"tools/stmt-publish.mjs","find":"issue: issuePart(plan.issued), tests: testsPart(tested) }","replace":"issue: issuePart(plan.issued), tests: level.parts.tests }"},
  {"name":"L1: a key is not proved on a record","file":"tools/stmt-publish.mjs","find":"JSON.parse(await decryptWith(await contentKey(key, rec.u), rec.env));","replace":"await contentKey(key, rec.u);"},
  {"name":"L1: a key that does not open reads as one that does","file":"tools/stmt-publish.mjs","find":"} catch (e) { return \"shut\"; }","replace":"} catch (e) { return \"opens\"; }"},
@@ -54,5 +54,13 @@
  {"name":"L11: the restock dates' warning says the value's parse error","file":"tools/stmt-publish.mjs","find":"\"::warning::the restock dates did not read, so lights go up with no date this run: \" + readFault(e)","replace":"\"::warning::the restock dates did not read, so lights go up with no date this run: \" + wranglerSaid(e)"},
  {"name":"L11: the last lights' warning says the value's parse error","file":"tools/stmt-publish.mjs","find":"\"::warning::the last stock lights did not read, so no light change is woken this run: \" + readFault(e)","replace":"\"::warning::the last stock lights did not read, so no light change is woken this run: \" + wranglerSaid(e)"},
  {"name":"L11: a fault with no wrangler line is said in V8's words","file":"tools/stmt-publish.mjs","find":": \"reason \" + (e instanceof SyntaxError ? \"parse\" : bulkProcessFault(e).kind);","replace":": wranglerSaid(e);"},
- {"name":"L11: wrangler's own words are not said","file":"tools/stmt-publish.mjs","find":"return /\\[ERROR\\]/.test(streams) ? wranglerSaid(e) :","replace":"return false ? wranglerSaid(e) :"}
+ {"name":"L11: wrangler's own words are not said","file":"tools/stmt-publish.mjs","find":"return /\\[ERROR\\]/.test(streams) ? wranglerSaid(e) :","replace":"return false ? wranglerSaid(e) :"},
+ {"name":"L11, Fable's review: a coloured [ERROR] line is tested raw","file":"tools/stmt-publish.mjs","find":".replace(/\\x1b\\[[0-9;]*m/g, \"\");","replace":";"},
+ {"name":"L12: the keys beside the account records are not read back","file":"tools/stmt-publish.mjs","find":"besides: plan.puts.filter((record) => !String(record.key || \"\").startsWith(\"u:\")) });","replace":"besides: [] });"},
+ {"name":"L12: a key beside the account records is looked for, not compared","file":"tools/stmt-publish.mjs","find":"got.get(x.key) !== x.value","replace":"got.get(x.key) == null"},
+ {"name":"L12: the count of keys that did not read back is passed over","file":"tools/stmt-publish.mjs","find":"return off ? off + \" key(s) beside the account records did not read back as written\" : \"\";","replace":"return \"\";"},
+ {"name":"L12: a read-back that fails counts as landed","file":"tools/stmt-publish.mjs","find":"if (!got) return \"the keys beside the account records did not read back\";","replace":"if (!got) return \"\";"},
+ {"name":"L12: the read-back's failure says the level's words","file":"tools/stmt-publish.mjs","find":"const got = readStoreInputs(besides.map((x) => x.key), outDir, run,\n    (kind) => \"the keys beside the account records did not read back (reason \" + kind + \"), so this run records no level\");","replace":"const got = readStoreInputs(besides.map((x) => x.key), outDir, run);"},
+ {"name":"L13: the call passes no record read back as a later publish's","file":"tools/stmt-publish.mjs","find":"{ superseded: accountCheck.superseded,","replace":"{ superseded: 0,"},
+ {"name":"L13: a record read back as a later publish's is passed over","file":"tools/stmt-publish.mjs","find":"    : superseded ? superseded + \" account record(s) already replaced by a later publish\"\n","replace":""}
 ]

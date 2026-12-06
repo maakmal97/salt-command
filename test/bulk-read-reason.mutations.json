@@ -376,5 +376,11 @@
   "file": "tools/stmt-publish.mjs",
   "find": "  phases.lap(\"level\");\n",
   "replace": ""
+ },
+ {
+  "name": "step 0.3, Fable's review: the keys beside the account records are not read back",
+  "file": "tools/stmt-publish.mjs",
+  "find": "besides: plan.puts.filter((record) => !String(record.key || \"\").startsWith(\"u:\")) });",
+  "replace": "besides: [] });"
  }
 ]

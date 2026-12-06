@@ -208,9 +208,10 @@ export async function run({ ok }) {
     const sec = (n) => n + ".0 s", phased = (o, total) => "publish phases: " + Object.entries(o).map(([k, n]) => k + " " + sec(n)).concat("total " + sec(total)).join(", ");
     /* an unpriced run opens no master and reads no restock date, so those three laps hold nothing; the level and the store's inputs are
        read once (level, step 0.3), the issue once (setup), each test account's fixture once, the level cleared and the bulk put (write),
-       the desk's two keys put and read back and the level written (desk) */
-    const greenAt = { level: 1, setup: 1, book: 0, restock: 0, cards: 0, seal: 0, fixtures: T, write: 2, "read-back": 1, desk: 5 };
-    ok(green.includes("returned") && phasesOf(green).join() === phased(greenAt, 10 + T) && green.indexOf(phasesOf(green)[0]) === green.length - 2,
+       the desk's two keys put and read back, the keys beside the account records read back (step 0.3, Fable's review) and the level
+       written (desk) */
+    const greenAt = { level: 1, setup: 1, book: 0, restock: 0, cards: 0, seal: 0, fixtures: T, write: 2, "read-back": 1, desk: 6 };
+    ok(green.includes("returned") && phasesOf(green).join() === phased(greenAt, 11 + T) && green.indexOf(phasesOf(green)[0]) === green.length - 2,
       "B4: a publish says each phase in one line, last, in the order it ran them, each holding the wrangler reads its name says: " + phasesOf(green).join(" | "));
     const reads = Number((red.join("\n").match(/after (\d+) reads/) || [])[1]);
     ok(red.includes("threw exit 1") && reads > 1 && phasesOf(red).join() === phased({ level: 1, setup: 1, book: 0, restock: 0, cards: 0, seal: 0, fixtures: T, write: 2, "read-back": reads }, 4 + T + reads)
@@ -218,7 +219,8 @@ export async function run({ ok }) {
       "B4: a publish whose read-back fails says the phases it ran, up to the read-back, and not the desk's: " + phasesOf(red).join(" | "));
     ok(dry.includes("returned") && phasesOf(dry).join() === phased({ level: 0, setup: 0, book: 0, restock: 0, cards: 0, seal: 0, fixtures: 0 }, 0),
       "B4: a dry run says the phases it ran, which stop at the fixtures: " + phasesOf(dry).join(" | "));
-    ok(fell.includes("returned") && phasesOf(fell).join() === phased({ ...greenAt, "read-back": 3 }, 12 + T),
+    /* where every bulk read fails, the read-back of the keys beside the account records fails too, so no level is written (desk 5) */
+    ok(fell.includes("returned") && phasesOf(fell).join() === phased({ ...greenAt, "read-back": 3, desk: 5 }, 12 + T),
       "B4: the fallback's single reads fall in the read-back, which is where they run: " + phasesOf(fell).join(" | "));
     ok(fell.includes("returned") && fell.filter((l) => l === line("wrangler-exit", { status: 1 })).length === 1
       && !fell.some((l) => /did not verify every record; checking/.test(l)),
