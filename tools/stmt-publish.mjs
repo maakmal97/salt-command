@@ -19,6 +19,7 @@
  * proves it. It stands down while wrangler.stmt.jsonc still carries the placeholder store id.
  */
 import { wranglerSaid, againIfLapsed } from "./cloudflare.mjs";
+import { phaseTimer } from "./phases.mjs";
 import { TEST_USERS } from "../stmt/testfix.js";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -344,26 +345,50 @@ export async function confirmAccountWrites(expected, read, sleep, waits = ACCOUN
   }
   return { ok: check.ok, checked: expected.length, missing: check.missing, mismatched: check.mismatched, superseded, reads };
 }
-function readAccountWrites(expected, outDir, run = execFileSync) {
+/* WHY THE BULK READ FELL BACK (Counter A, step 0.1, 06 Dec 2026). It fell back on every run and threw its reason away, so nothing
+   said what the answer looked like. The log is PUBLIC and a parse or wrangler error can quote the answer, so the warning is built
+   from `seen` alone: one word of this fixed list and integers (the exit status, the answer's length, the keys that came back of
+   the keys asked, the keys absent). Never wrangler's words, an error's message, a key or any text of the store's answer: the thrown
+   error is not read at all. wrangler-exit: the process failed; parse: no JSON object in its answer, or one that does not parse;
+   shape: the answer parsed but holds none of the keys asked (wrapped, or another shape); missing: some keys asked are absent;
+   value: a record that is neither text nor null; other: anything else. */
+export const BULK_FAULTS = ["wrangler-exit", "parse", "shape", "missing", "value", "other"];
+export function bulkFallbackWarning(seen) {
+  const kind = BULK_FAULTS.includes(seen.kind) ? seen.kind : "other";
+  const n = (x) => Number.isInteger(x) && x >= 0 ? String(x) : "none";
+  return "::warning::the account bulk read did not verify every record (reason " + kind + ", exit status " + n(seen.status)
+    + ", answer " + n(seen.chars) + " chars, " + n(seen.keys) + " keys back of " + n(seen.asked) + " asked, " + n(seen.absent)
+    + " absent); checking each account record separately";
+}
+export function readAccountWrites(expected, outDir, run = execFileSync) {
   const actual = new Map(), keyFile = join(outDir, "account-keys.json");
   for (let i = 0; i < expected.length; i += 100) {
     const part = expected.slice(i, i + 100);
     writeFileSync(keyFile, JSON.stringify(part.map((record) => record.key)));
+    const seen = { kind: null, status: null, chars: null, keys: null, asked: part.length, absent: null };
+    const bad = (kind) => { seen.kind = kind; return new Error(kind); };
     try {
-      const raw = String(wrangler(["kv", "bulk", "get", keyFile, "--remote", "--binding", "STMT"], {}, run));
+      let raw;
+      try { raw = String(wrangler(["kv", "bulk", "get", keyFile, "--remote", "--binding", "STMT"], {}, run)); }
+      catch (e) { seen.status = e && e.status; seen.kind = "wrangler-exit"; throw e; }
+      seen.status = 0; seen.chars = raw.length;
       const start = raw.indexOf("{");
-      if (start < 0) throw new Error("bulk read returned no JSON object");
-      const values = JSON.parse(raw.slice(start));
-      if (!values || typeof values !== "object" || Array.isArray(values)) throw new Error("bulk read returned an invalid shape");
+      if (start < 0) throw bad("parse");
+      let values;
+      try { values = JSON.parse(raw.slice(start)); } catch (e) { seen.kind = "parse"; throw e; }
+      if (!values || typeof values !== "object" || Array.isArray(values)) throw bad("shape");
+      seen.keys = Object.keys(values).length;
+      seen.absent = part.filter((record) => !Object.hasOwn(values, record.key)).length;
+      if (seen.absent === part.length) throw bad("shape");
       for (const record of part) {
-        if (!Object.hasOwn(values, record.key)) throw new Error("bulk read omitted a requested record");
+        if (!Object.hasOwn(values, record.key)) throw bad("missing");
         const entry = values[record.key];
         const value = entry && typeof entry === "object" ? entry.value : entry;
-        if (value !== null && typeof value !== "string") throw new Error("bulk read returned an invalid record");
+        if (value !== null && typeof value !== "string") throw bad("value");
         actual.set(record.key, value);
       }
     } catch (e) {
-      console.log("::warning::the account bulk read did not verify every record; checking each account record separately");
+      console.log(bulkFallbackWarning(seen));
       for (const record of part) {
         try {
           actual.set(record.key, String(wrangler(
@@ -400,14 +425,20 @@ export async function fixtureEntry(recText, now = new Date()) {
 }
 
 /* `run` spawns every wrangler call and `out` is where the bulk files go; the suite hands in its own, and `lit` the lights it
-   wants this run to read (the frozen book's are all green) */
+   wants this run to read (the frozen book's are all green), `clock` the phase timer's (the suite's to replace) */
 export async function main(argv = process.argv, { run = execFileSync, out = join(REPO, "statements", ".publish"),
-  sleep = (ms) => new Promise((r) => setTimeout(r, ms)), lit = (s) => s } = {}) {
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms)), lit = (s) => s, clock } = {}) {
   const dryAt = argv.indexOf("--dry");
   const dry = dryAt >= 0;
   const outDir = dry ? resolve(argv[dryAt + 1] || out) : out;
   const root = process.env.SALT_STATEMENTS_DIR || join(REPO, "statements");
   const key = (process.env.STMT_KEY || "").trim();   /* trimmed at every door, as make_statements does (08 Sep 2026) */
+  /* Counter A, step 0.1 (06 Dec 2026): each phase is timed and said in one line at the end, so one live run says where the minutes
+     go: setup (the store's lists and issue), export (the Desk's book opened and its cards drawn), seal (the plan, the fixtures and
+     the files), write (the bulk put and the stock wake), read-back (the account records read again), desk (the desk's own keys
+     and the retirement). A run that stops early prints the phases it ran. */
+  const phases = phaseTimer(clock);
+  const phaseLine = () => console.log(phases.line("publish phases"));
 
   if (!dry && /PLACEHOLDER_STMT_KV_ID/.test(readFileSync(CONFIG, "utf8"))) {
     console.log("the statements store is not created yet (placeholder id in wrangler.stmt.jsonc); nothing published");
@@ -434,6 +465,7 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
       }
     }
   }
+  phases.lap("setup");
   /* THE PRICE LIST NEEDS THE DESK'S PRICING SNAPSHOT, which only the desk can produce: pxInputs and
      pxPolicy are the desk's contribution to the engine, so the master is opened in jsdom here, the
      way tools/d1.mjs --seed already does in the step before this one. About ten seconds. A dry run
@@ -481,6 +513,7 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
       }
     } catch (e) { console.log("::warning::no customer cards: " + e.message); }
   }
+  phases.lap("export");
   const plan = await planPublish(root, key, new Date(), existing, storedIssue, pricing, assoc,
     { noRetire, cards, supply, issueUnread, friendDay, buildId: key ? readDeskBuildId() : null });
   if (noRetire) console.log("--no-retire: every list, board and roster is refreshed; no account is retired");
@@ -571,6 +604,7 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
   writeFileSync(delFile, JSON.stringify(plan.deletes));
   const usersFile = join(outDir, "users.json");
   writeFileSync(usersFile, JSON.stringify(plan.users));
+  phases.lap("seal");
   /* COUNT THE RECORDS, NOT THE KEYS. This said puts.length - 1, which was right when `issue` was
      the only key in the plan that is not a record; `sheet` and `roster` joined it and the line has
      over-reported by two ever since, saying 39 where it publishes 37. It is the line he reads to
@@ -582,18 +616,21 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
     + (plan.newIssue ? ", a new issue (" + plan.issued + "), attempt counters cleared" : "")
     + ", " + plan.spares.length + " of them spare account(s) free for the next Add ID");
   if (plan.unmatched.length) console.log("::warning::no code in _users.json for: " + plan.unmatched.join(", "));
-  if (dry) { console.log("wrote " + putFile + ", " + delFile + " and " + usersFile); return; }
+  if (dry) { console.log("wrote " + putFile + ", " + delFile + " and " + usersFile); phaseLine(); return; }
 
   wrangler(["kv", "bulk", "put", putFile, "--remote", "--binding", "STMT"], { stdio: "inherit" }, run);
   /* the lights are written, so a turn is woken now, before any read-back could stop the run and lose it */
   if (supply) await stockWake(lastLights, stockLights(supply));
+  phases.lap("write");
   const accountRecords = plan.puts.filter((record) => String(record.key || "").startsWith("u:")
     && !TEST_USERS.includes(String(record.key).slice(2)));
   const accountCheck = await confirmAccountWrites(accountRecords, (recs) => readAccountWrites(recs, outDir, run), sleep);
+  phases.lap("read-back");
   if (!accountCheck.ok) {
     console.error("::error::the bulk publish did not read back every real account record: "
       + accountCheck.missing + " missing, " + accountCheck.mismatched + " mismatched, "
       + accountCheck.checked + " checked, after " + accountCheck.reads + " reads.");
+    phaseLine();
     process.exit(1);
   }
   console.log("read back " + accountCheck.checked + " real account records from the store"
@@ -621,6 +658,8 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
     wrangler(["kv", "bulk", "delete", delFile, "--remote", "--binding", "STMT", "--force"], { stdio: "inherit" }, run);
     console.log("retired " + plan.deletes.length + " key(s)");
   }
+  phases.lap("desk");
+  phaseLine();
 
   /* THE KEY MISMATCH IS REPORTED AFTER THE PUBLISH, NOT INSTEAD OF IT. The monthly statements open
      under the customer's own password whatever the deploy's secret is, so refusing to publish would

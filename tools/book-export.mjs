@@ -20,6 +20,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { fetchBookSource } from "./book-source.mjs";
 import { writeBookFile } from "./booksync.mjs";
+import { phaseTimer } from "./phases.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DERIVED_KEYS = ["PRICING", "OPEN", "TERMS", "REWARD", "STOCK"];
@@ -55,17 +56,20 @@ export function blankNotes(book, day, tapped) {
 }
 const chunk = (o, n) => { const k = Object.keys(o), out = []; for (let i = 0; i < k.length; i += n) out.push(Object.fromEntries(k.slice(i, i + n).map((x) => [x, o[x]]))); return out; };
 
-/** The export. `run(cmd, args)` runs a laptop tool in the checkout (replaced by the suite); `root` is the checkout. Answers {ok, rev, rows, notes, derived, steps[]} or {ok: false, step, error}. */
-export async function exportBook({ base, env, root = REPO, day = false, fetchImpl = fetch, run = (cmd, args) => execFileSync(process.execPath, [join(root, "tools", cmd), ...args], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }), now = new Date(), tries = 3, wait = 2000 } = {}) {
-  const steps = [], fail = (step, error) => ({ ok: false, step, error: String(error).slice(0, 300), steps });
+/** The export. `run(cmd, args)` runs a laptop tool in the checkout (replaced by the suite); `root` is the checkout. Answers {ok, rev, rows, notes, derived, steps[], phases} or {ok: false, step, error, steps, phases}; `phases` is the one line that times each phase (Counter A, step 0.1: compact, fetch, notes, write, derive, derived), `clock` the suite's to replace. */
+export async function exportBook({ base, env, root = REPO, day = false, fetchImpl = fetch, run = (cmd, args) => execFileSync(process.execPath, [join(root, "tools", cmd), ...args], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }), now = new Date(), tries = 3, wait = 2000, clock } = {}) {
+  const timer = phaseTimer(clock), steps = [], lap = (name) => timer.lap(name);
+  const fail = (step, error) => { lap(step + " (failed)"); return { ok: false, step, error: String(error).slice(0, 300), steps, phases: timer.line("Book export phases") }; };
   const kl = new Date(now.getTime() + 8 * 36e5).toISOString().slice(0, 10);
   if (day) {
     const c = await postBook(base, env, "/book/compact", {}, { fetchImpl, tries, wait });
     if (!c.ok) return fail("compact", c.body && c.body.error || "HTTP " + c.status);
     steps.push("compacted " + (c.body.compacted || 0) + ", marked " + (c.body.closed || 0));
+    lap("compact");
   }
   let got = await fetchBookSource(base, env, { view: true, fetchImpl, tries, wait });
   if (got.error) return fail("fetch", got.error);
+  lap("fetch");
   /* the notes first: they move the revision once, and the documents below are computed for the revision the export leaves */
   /* only on the day's run: a row an open entry holds is not in the base yet, and a note can be written only into the base (after the compaction above) */
   const notes = day ? blankNotes(got.book, kl, got.tapped || []) : {};
@@ -77,11 +81,14 @@ export async function exportBook({ base, env, root = REPO, day = false, fetchImp
   }
   steps.push("notes written for " + written + " rows");
   if (written) { got = await fetchBookSource(base, env, { view: true, fetchImpl, tries, wait }); if (got.error) return fail("fetch", got.error); }
+  lap("notes");
   if (!Number.isInteger(got.rev)) return fail("fetch", "the Book answered no revision");
   const bookFile = join(root, "ledger", "book.json");
   writeBookFile(got.book, bookFile);
   steps.push("wrote the book at revision " + got.rev + " (" + (got.book.sales || []).length + " sales, " + (got.book.purchases || []).length + " purchases)");
+  lap("write");
   try { run("booksync.mjs", ["--sync"]); run("ledger.mjs", []); } catch (e) { return fail("derive", (e && e.stderr) || (e && e.message) || e); }
+  lap("derive");
   const ledgerFile = join(root, "ledger", "ledger.json");
   if (!existsSync(ledgerFile)) return fail("derive", "ledger.mjs wrote no ledger/ledger.json");
   const ext = JSON.parse(readFileSync(ledgerFile, "utf8")), derived = {};
@@ -91,15 +98,22 @@ export async function exportBook({ base, env, root = REPO, day = false, fetchImp
   if (!d.ok && !(d.status === 409 && d.body && d.body.stale)) return fail("derived", d.body && d.body.error || "HTTP " + d.status);
   steps.push(d.ok ? "the derived documents are for revision " + got.rev + " (" + d.body.changed + " changed)" : "the Book already holds newer derived documents");
   if (env.GITHUB_ENV) appendFileSync(env.GITHUB_ENV, "SALT_BOOK_REV=" + got.rev + "\n");
-  return { ok: true, day, rev: got.rev, rows: (got.book.sales || []).length + (got.book.purchases || []).length, notes: written, derived: Object.keys(derived).length, steps };
+  lap("derived");
+  return { ok: true, day, rev: got.rev, rows: (got.book.sales || []).length + (got.book.purchases || []).length, notes: written, derived: Object.keys(derived).length, steps, phases: timer.line("Book export phases") };
+}
+
+/** What the run says: the log's two lines (the verdict, then the phases) and the step summary's text. Counts, codes and seconds only; the log is public. */
+export function exportReport(r) {
+  const said = r.ok ? "Book export: rev " + r.rev + ", " + r.rows + " rows, " + r.notes + " notes, " + r.derived + " documents; " + r.steps.join("; ") : "Book export FAILED at " + r.step + ": " + r.error;
+  return { lines: [r.ok ? said : "::error::" + said, r.phases], summary: "\n### Book export\n" + said + "\n" + r.phases + "\n" };
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const base = process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev";
   const r = await exportBook({ base, env: process.env, day: process.argv.includes("--day") });
-  const said = r.ok ? "Book export: rev " + r.rev + ", " + r.rows + " rows, " + r.notes + " notes, " + r.derived + " documents; " + r.steps.join("; ") : "Book export FAILED at " + r.step + ": " + r.error;
-  console.log(r.ok ? said : "::error::" + said);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "\n### Book export\n" + said + "\n");
+  const report = exportReport(r);
+  for (const l of report.lines) console.log(l);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report.summary);
   process.exit(r.ok ? 0 : 1);
 }

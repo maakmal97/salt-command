@@ -53842,5 +53842,10 @@ await (async () => {
   await (await import("./change-hold.mjs")).run({ ok });
 })();
 
+section("06 Dec 2026: Counter A step 0.1: the publish says why its bulk read fell back, by a fixed reason class, and times each phase");
+await (async () => {
+  await (await import("./bulk-read-reason.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

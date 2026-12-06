@@ -1,0 +1,218 @@
+[
+ {
+  "name": "the warning quotes the error's own message",
+  "file": "tools/stmt-publish.mjs",
+  "find": "console.log(bulkFallbackWarning(seen));",
+  "replace": "console.log(bulkFallbackWarning(seen) + \" \" + (e && e.message));"
+ },
+ {
+  "name": "a wrangler failure is named other",
+  "file": "tools/stmt-publish.mjs",
+  "find": "seen.kind = \"wrangler-exit\";",
+  "replace": "seen.kind = \"other\";"
+ },
+ {
+  "name": "an answer that does not parse is named other",
+  "file": "tools/stmt-publish.mjs",
+  "find": "seen.kind = \"parse\"; throw e;",
+  "replace": "seen.kind = \"other\"; throw e;"
+ },
+ {
+  "name": "an answer with no object is named other",
+  "file": "tools/stmt-publish.mjs",
+  "find": "if (start < 0) throw bad(\"parse\");",
+  "replace": "if (start < 0) throw bad(\"other\");"
+ },
+ {
+  "name": "an answer holding none of the keys is not shape",
+  "file": "tools/stmt-publish.mjs",
+  "find": "if (seen.absent === part.length) throw bad(\"shape\");",
+  "replace": "if (false) throw bad(\"shape\");"
+ },
+ {
+  "name": "an absent key is named other",
+  "file": "tools/stmt-publish.mjs",
+  "find": "if (!Object.hasOwn(values, record.key)) throw bad(\"missing\");",
+  "replace": "if (!Object.hasOwn(values, record.key)) throw bad(\"other\");"
+ },
+ {
+  "name": "a record of no sort is named other",
+  "file": "tools/stmt-publish.mjs",
+  "find": "throw bad(\"value\");",
+  "replace": "throw bad(\"other\");"
+ },
+ {
+  "name": "any status is printed as it came",
+  "file": "tools/stmt-publish.mjs",
+  "find": "const n = (x) => Number.isInteger(x) && x >= 0 ? String(x) : \"none\";",
+  "replace": "const n = (x) => x !== null && x !== undefined ? String(x) : \"none\";"
+ },
+ {
+  "name": "the exit status is dropped",
+  "file": "tools/stmt-publish.mjs",
+  "find": "seen.status = e && e.status;",
+  "replace": "seen.status = null;"
+ },
+ {
+  "name": "the answer's length is dropped",
+  "file": "tools/stmt-publish.mjs",
+  "find": "seen.status = 0; seen.chars = raw.length;",
+  "replace": "seen.status = 0;"
+ },
+ {
+  "name": "the keys that came back are not counted",
+  "file": "tools/stmt-publish.mjs",
+  "find": "seen.keys = Object.keys(values).length;",
+  "replace": "seen.keys = null;"
+ },
+ {
+  "name": "the keys absent are not counted",
+  "file": "tools/stmt-publish.mjs",
+  "find": "seen.absent = part.filter((record) => !Object.hasOwn(values, record.key)).length;",
+  "replace": "seen.absent = 0;"
+ },
+ {
+  "name": "a verified answer is stored as nothing",
+  "file": "tools/stmt-publish.mjs",
+  "find": "        actual.set(record.key, value);\n      }\n    } catch (e) {",
+  "replace": "        actual.set(record.key, null);\n      }\n    } catch (e) {"
+ },
+ {
+  "name": "the fallback reads one key for every record",
+  "file": "tools/stmt-publish.mjs",
+  "find": "[\"kv\", \"key\", \"get\", \"--remote\", \"--binding\", \"STMT\", record.key],\n            { stdio: [\"ignore\", \"pipe\", \"pipe\"] }, run)));",
+  "replace": "[\"kv\", \"key\", \"get\", \"--remote\", \"--binding\", \"STMT\", \"u:aaaa-bbbb\"],\n            { stdio: [\"ignore\", \"pipe\", \"pipe\"] }, run)));"
+ },
+ {
+  "name": "the publish's timer ignores the suite's clock",
+  "file": "tools/stmt-publish.mjs",
+  "find": "const phases = phaseTimer(clock);",
+  "replace": "const phases = phaseTimer();"
+ },
+ {
+  "name": "no setup lap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  phases.lap(\"setup\");\n",
+  "replace": ""
+ },
+ {
+  "name": "no export lap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  phases.lap(\"export\");\n",
+  "replace": ""
+ },
+ {
+  "name": "no seal lap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  phases.lap(\"seal\");\n",
+  "replace": ""
+ },
+ {
+  "name": "no write lap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  phases.lap(\"write\");\n",
+  "replace": ""
+ },
+ {
+  "name": "no read-back lap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  phases.lap(\"read-back\");\n",
+  "replace": ""
+ },
+ {
+  "name": "no desk lap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  phases.lap(\"desk\");\n",
+  "replace": ""
+ },
+ {
+  "name": "a finished publish prints no phases",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  phases.lap(\"desk\");\n  phaseLine();\n",
+  "replace": "  phases.lap(\"desk\");\n"
+ },
+ {
+  "name": "a failed read-back prints no phases",
+  "file": "tools/stmt-publish.mjs",
+  "find": "    phaseLine();\n    process.exit(1);",
+  "replace": "    process.exit(1);"
+ },
+ {
+  "name": "a dry run prints no phases",
+  "file": "tools/stmt-publish.mjs",
+  "find": "phaseLine(); return; }",
+  "replace": "return; }"
+ },
+ {
+  "name": "the timer's laps run from the start",
+  "file": "tools/phases.mjs",
+  "find": "last = now; },",
+  "replace": "},"
+ },
+ {
+  "name": "the timer drops its total",
+  "file": "tools/phases.mjs",
+  "find": ".concat(\"total \" + (total / 1000).toFixed(1) + \" s\")",
+  "replace": ""
+ },
+ {
+  "name": "no compact lap",
+  "file": "tools/book-export.mjs",
+  "find": "    lap(\"compact\");\n",
+  "replace": ""
+ },
+ {
+  "name": "no fetch lap",
+  "file": "tools/book-export.mjs",
+  "find": "  lap(\"fetch\");\n",
+  "replace": ""
+ },
+ {
+  "name": "no notes lap",
+  "file": "tools/book-export.mjs",
+  "find": "  lap(\"notes\");",
+  "replace": ""
+ },
+ {
+  "name": "no write lap in the export",
+  "file": "tools/book-export.mjs",
+  "find": "  lap(\"write\");\n",
+  "replace": ""
+ },
+ {
+  "name": "no derive lap",
+  "file": "tools/book-export.mjs",
+  "find": "  lap(\"derive\");\n",
+  "replace": ""
+ },
+ {
+  "name": "no derived lap",
+  "file": "tools/book-export.mjs",
+  "find": "  lap(\"derived\");\n",
+  "replace": ""
+ },
+ {
+  "name": "a failed step is not named in the line",
+  "file": "tools/book-export.mjs",
+  "find": "lap(step + \" (failed)\");",
+  "replace": "lap(step);"
+ },
+ {
+  "name": "the export's timer ignores the suite's clock",
+  "file": "tools/book-export.mjs",
+  "find": "const timer = phaseTimer(clock),",
+  "replace": "const timer = phaseTimer(),"
+ },
+ {
+  "name": "the report leaves the phases out of the log",
+  "file": "tools/book-export.mjs",
+  "find": "lines: [r.ok ? said : \"::error::\" + said, r.phases],",
+  "replace": "lines: [r.ok ? said : \"::error::\" + said],"
+ },
+ {
+  "name": "the report leaves the phases out of the summary",
+  "file": "tools/book-export.mjs",
+  "find": "said + \"\\n\" + r.phases + \"\\n\" };",
+  "replace": "said + \"\\n\" };"
+ }
+]
