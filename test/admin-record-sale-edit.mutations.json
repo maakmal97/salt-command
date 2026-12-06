@@ -5,7 +5,7 @@
  {"name":"b: Who is a search box","file":"stmt/owner.js","find":"tradeParty.type='text'; whoList.id=","replace":"tradeParty.type='search'; whoList.id="},
  {"name":"b: Units starts at a half","file":"stmt/owner.js","find":"for(q=1;q<=100;q++) a.push(q/4);","replace":"for(q=2;q<=100;q++) a.push(q/4);"},
  {"name":"b: the wheel stops at 199","file":"stmt/owner.js","find":"for(q=26;q<=200;q++) a.push(q);","replace":"for(q=26;q<=199;q++) a.push(q);"},
- {"name":"b: Handed over starts at one","file":"stmt/owner.js","find":"makerWheel(tradeSection,['Handed over','record.trade.moved'],0,0)","replace":"makerWheel(tradeSection,['Handed over','record.trade.moved'],1,0)"},
+ {"name":"b: Handed over starts at one","file":"stmt/owner.js","find":"makerWheel(tradeSection,[WORD.handedOver,'record.trade.moved'],0,0)","replace":"makerWheel(tradeSection,[WORD.handedOver,'record.trade.moved'],1,0)"},
  {"name":"b: an off-wheel figure is not added","file":"stmt/owner.js","find":"if(list.indexOf(t)<0){ list.push(t);","replace":"if(false&&list.indexOf(t)<0){ list.push(t);"},
  {"name":"c: their price is not marked","file":"stmt/owner.js","find":"totalCtl.value=String(got.card.rm); totalCtl.setAttribute('data-their','');","replace":"totalCtl.value=String(got.card.rm);"},
  {"name":"c: a typed price is overwritten","file":"stmt/owner.js","find":"own=totalCtl.value!==''; totalCtl.removeAttribute('data-their'); if(!own) fillPrice(); });","replace":"own=false; totalCtl.removeAttribute('data-their'); fillPrice(); });"},

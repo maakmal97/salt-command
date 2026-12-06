@@ -500,6 +500,13 @@ export async function run({ ok, pageWork }) {
     "Offsets are two lists, customer and associate reward, with no instruction paragraph; the Counter's offers (all rewards) stand in the reward list as one row with one Add, and the customer list says none: " + JSON.stringify(kinds));
     ok(same(p.formsOpen(), ["offsets"]) && formSheetOpen(d) && d.getElementById("mfT").textContent === "Offsets", "the form open is the one shown, in the forms' sheet, titled by its home's word: " + JSON.stringify(p.formsOpen()));
     await closeFormSheet(p);
+    /* 06 Dec 2026, Vendors part 8, review round 1: the sheet's focus, which the menu's own checks held and which went with them: a form opened from a focused row puts focus in the forms' sheet, and Close gives it back to that row */
+    {
+      const row = byAct(d, "acct.gift"); row.focus(); row.click(); await p.work.quiet();
+      const box = d.getElementById("mfSheet"), inside = !!box && box.contains(d.activeElement);
+      await closeFormSheet(p);
+      ok(!!row && formSheetOpen(d) === false && inside && d.activeElement === row, "opening a form from its focused row puts focus in the forms' sheet, and Close gives it back to the row that opened it: " + JSON.stringify([inside, d.activeElement && (d.activeElement.getAttribute("data-act") || d.activeElement.tagName)]));
+    }
     await openForm(p, "gift");
     const units = byAct(d, "record.gift.units"), form = units.closest("section");
     units.value = "7"; units.dispatchEvent(new p.w.Event("input", { bubbles: true }));
@@ -516,6 +523,14 @@ export async function run({ ok, pageWork }) {
     await openForm(p, "gift");
     await p.tap("nav.orders");
     ok(p.formsOpen().length === 0 && !formSheetOpen(d), "leaving the place closes the form open: " + JSON.stringify(p.formsOpen()));
+    /* 2 Dec 2026, the 390 gutter, kept 06 Dec 2026 (Vendors part 8, review round 1: it went with the menu block it stood in, though its three rules are live for every place: the loading stack in the forms' sheet, the place head
+       and the Shop status line): below 960px a loose line's stack keeps its pill its own width, the first head of a place stands 16px-token clear of the status row, and the Shop status line takes the gutter (design/site.css) */
+    {
+      const rules = siteRules(), decl = (at, sel) => rules.filter((r) => r[0] === at && r[1] === sel).map((r) => r[2]);
+      ok(decl("", ".mwait").some((x) => /justify-items:\s*start/.test(x)) && decl("@container amb (max-width: 959px)", ".adm .aplace > .amb-head").some((x) => /margin-bottom:\s*var\(--amb-pane-gap\)/.test(x))
+        && decl("@container amb (max-width: 959px)", "#rmsg:not(:empty)").some((x) => /padding-inline:\s*var\(--amb-space-4\)/.test(x)),
+        "below 960px the loading stack keeps its pill its own width, the place head stands over its first block, and the status line takes the gutter (design/site.css): " + JSON.stringify(rules.filter((r) => /mwait|aplace > \.amb-head|rmsg/.test(r[1]))));
+    }
   } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
 
   /* 9. THE OWNER'S SCRIPT IS SPLICED INTO THE CUSTOMER PAGE'S SCOPE (stmt/page.js splices it in at the end of the page script): a name it declares at the top is a name the

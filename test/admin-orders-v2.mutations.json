@@ -50,7 +50,7 @@
  {
   "name": "a book row's Way is its id",
   "file": "stmt/owner.js",
-  "find": "f.way={confirmed:'Agreed',ready:'Ready',paid:'Out',done:'Handed over'}[st]||(r.cancelled?'Cancelled':r.writtenOff?'Written off':'Closed');",
+  "find": "f.way={confirmed:'Agreed',ready:'Ready',paid:'Out',done:WORD.handedOver}[st]||(r.cancelled?'Cancelled':r.writtenOff?'Written off':'Closed');",
   "replace": "f.way=r.rid;"
  },
  {

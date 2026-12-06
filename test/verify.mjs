@@ -51174,7 +51174,7 @@ await (async () => {
   await (await import("./refund-credit-p5.mjs")).run({ ok });
 })();
 
-section("Salt Admin: Orders open by stage, a list beside the order, and Record a menu");
+section("Salt Admin: Orders open by stage, a list beside the order, and a form as a sheet");
 await (async () => {
   await (await import("./admin-orders.mjs")).run({ ok, pageWork });
 })();

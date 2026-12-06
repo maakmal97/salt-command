@@ -254,7 +254,7 @@
   {
     "name": "E7 Record draws a card for a kept purchase",
     "file": "stmt/owner.js",
-    "find": "(want?want(path):path!==PURCHASE_PATH&&!!retainedForm(path))",
+    "find": "(want?want(path):path!==PURCHASE_PATH)",
     "replace": "(want?want(path):true)"
   },
   {
@@ -386,7 +386,7 @@
   {
     "name": "E7 Record's cards lose Update and send too",
     "file": "stmt/owner.js",
-    "find": "var noUpdate=!!want&&!(body.pair||body.vault||body.addrVault);",
+    "find": "var noUpdate=(!!want||part===UNSENT_FORM)&&!(body.pair||body.vault||body.addrVault);",
     "replace": "var noUpdate=!(body.pair||body.vault||body.addrVault);"
   },
   {

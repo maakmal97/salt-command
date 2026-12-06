@@ -134,14 +134,14 @@
  {
   "name": "the trade's collected handover sends another word",
   "file": "stmt/owner.js",
-  "find": "var handover=makerTilesIn(tradeSection,['Handover','record.trade.handover'],[{value:'',label:'Not yet'},{value:'collected',label:'Collected'}",
-  "replace": "var handover=makerTilesIn(tradeSection,['Handover','record.trade.handover'],[{value:'',label:'Not yet'},{value:'picked',label:'Collected'}"
+  "find": "var handover=makerTilesIn(tradeSection,[WORD.handover,'record.trade.handover'],[{value:'',label:'Not yet'},{value:'collected',label:'Collected'}",
+  "replace": "var handover=makerTilesIn(tradeSection,[WORD.handover,'record.trade.handover'],[{value:'',label:'Not yet'},{value:'picked',label:'Collected'}"
  },
  {
   "name": "the gift's collected handover sends another word",
   "file": "stmt/owner.js",
-  "find": "var giftHandover=makerTilesIn(gift,['Handover','record.gift.handover'],[{value:'',label:'Not yet'},{value:'collected',label:'Collected'}",
-  "replace": "var giftHandover=makerTilesIn(gift,['Handover','record.gift.handover'],[{value:'',label:'Not yet'},{value:'picked',label:'Collected'}"
+  "find": "var giftHandover=makerTilesIn(gift,[WORD.handover,'record.gift.handover'],[{value:'',label:'Not yet'},{value:'collected',label:'Collected'}",
+  "replace": "var giftHandover=makerTilesIn(gift,[WORD.handover,'record.gift.handover'],[{value:'',label:'Not yet'},{value:'picked',label:'Collected'}"
  },
  {
   "name": "a resale sends another stream",

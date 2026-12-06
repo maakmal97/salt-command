@@ -8,8 +8,8 @@
  {
   "name": "a tenth head",
   "file": "stmt/owner.js",
-  "find": "['Handed over','n'],['Stage','']];",
-  "replace": "['Handed over','n'],['Stage',''],['Extra','']];"
+  "find": "[WORD.handedOver,'n'],['Stage','']];",
+  "replace": "[WORD.handedOver,'n'],['Stage',''],['Extra','']];"
  },
  {
   "name": "the table stands in no late room",
@@ -110,7 +110,7 @@
  {
   "name": "handed over stands left",
   "file": "stmt/owner.js",
-  "find": "['Handed over','n']",
-  "replace": "['Handed over','']"
+  "find": "[WORD.handedOver,'n']",
+  "replace": "[WORD.handedOver,'']"
  }
 ]

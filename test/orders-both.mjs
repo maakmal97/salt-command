@@ -389,7 +389,7 @@ export async function run({ ok, pageWork }) {
       /* review round 2 (H2): Change stays, so its sheet holds what the pill would have sent: nothing before Approve refuses a second Receipt on the same rid. p070's Receipt of 12.5 units waits */
       await openRow(p, "lot:p070", "todo"); await press(p, byAct(cardOf(d, "lot:p070"), "lot.change"));
       const sh = sheet(p), L = sh ? labels(sh) : [], heldSaid = sh ? t(sh.querySelector(".amb-sheet__body [data-lot-held]")) : "";
-      ok(J(L) === J(["Units", "Price, RM", "Freight, RM", "Expected"]) && heldSaid === "A move on this purchase waits under Approve. Decide it there first to change Paid now or Goods received.",
+      ok(J(L) === J(["Units", "Price, RM", "Freight, RM", "Expected"]) && heldSaid === "A move on this purchase waits under Approve. Decide it there first to change Paid now, Goods received or the other fields.",   /* 06 Dec 2026, Vendors part 8, review round 1: Other fields is held too, the notice says so */
         "H2 the Change sheet of a lot whose move waits under Approve draws Units, Price, Freight and Expected, not Paid now or Goods received, and says why: " + J({ L, heldSaid }));
       const from = p.posts.length;
       if (sh) { put(p, byAct(sh, "lot.change-goods"), "12.5"); put(p, byAct(sh, "lot.change-paid"), "100"); await press(p, byAct(sh, "lot.change-send")); }
@@ -398,6 +398,12 @@ export async function run({ ok, pageWork }) {
       const sent = posts(p, from).map((x) => { const b = { ...x.body }; delete b.at; return [x.route, b]; });
       ok(none === 0 && firstSaid === "Change a figure first." && J(sent) === J([[AMEND, { rid: "p070", kind: "Correction", date: TODAY, fields: { freight: 7 } }]]),
         "H2 and its Send sends no Receipt and no Payment, whatever a held field holds: the goods and the money alone send nothing, and with a term changed the Correction goes alone: " + J({ none, firstSaid, sent }));
+      /* 06 Dec 2026, Vendors part 8, review round 1 (H2c): Other fields opens Change a row, where cash paid and units received are sent again as a Fulfilment, the road this sheet shuts while a move waits, so it is not offered here either; a lot with no move waiting offers it */
+      const heldOther = !!(sh && byAct(sh, "lot.other"));
+      if (sh) { await press(p, byAct(sh, "vend.sheet-close")); }
+      await openRow(p, "lot:p073", "todo"); await press(p, byAct(cardOf(d, "lot:p073"), "lot.change"));
+      const sh73 = sheet(p), freeOther = !!(sh73 && byAct(sh73, "lot.other"));
+      ok(!!sh && !heldOther && freeOther, "H2c the Change sheet of a lot whose move waits under Approve offers no Other fields, and a lot with none waiting offers it: " + J({ heldOther, freeOther }));
     } finally { p.w.close(); }
   });
 

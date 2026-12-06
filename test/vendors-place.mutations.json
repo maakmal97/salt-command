@@ -116,7 +116,7 @@
   {
     "name": "L6 the row's pill says Buy",
     "file": "stmt/owner.js",
-    "find": "var b=aPill('Log a purchase','vend.log',a.code,true,true);",
+    "find": "var b=aPill(WORD.logPurchase,'vend.log',a.code,true,true);",
     "replace": "var b=aPill('Buy','vend.log',a.code,true,true);"
   },
   {
@@ -530,8 +530,8 @@
   {
     "name": "P44 the foot's pill is not full width",
     "file": "stmt/owner.js",
-    "find": "var b=aBtn('Log a purchase','amb-pill amb-pill--block apill','vend.log',a.code);",
-    "replace": "var b=aBtn('Log a purchase','amb-pill apill','vend.log',a.code);"
+    "find": "var b=aBtn(WORD.logPurchase,'amb-pill amb-pill--block apill','vend.log',a.code);",
+    "replace": "var b=aBtn(WORD.logPurchase,'amb-pill apill','vend.log',a.code);"
   },
   {
     "name": "P45 Change a name opens the map form",
@@ -548,8 +548,8 @@
   {
     "name": "P47 the foot's pill opens nothing",
     "file": "stmt/owner.js",
-    "find": "var b=aBtn('Log a purchase','amb-pill amb-pill--block apill','vend.log',a.code);\n    b.addEventListener('click', function(){ purchaseFor(a.code, b); });",
-    "replace": "var b=aBtn('Log a purchase','amb-pill amb-pill--block apill','vend.log',a.code);"
+    "find": "var b=aBtn(WORD.logPurchase,'amb-pill amb-pill--block apill','vend.log',a.code);\n    b.addEventListener('click', function(){ purchaseFor(a.code, b); });",
+    "replace": "var b=aBtn(WORD.logPurchase,'amb-pill amb-pill--block apill','vend.log',a.code);"
   },
   {
     "name": "P48 a row's pill opens Log a purchase for no one",
@@ -632,7 +632,7 @@
   {
     "name": "N2 the Role's word is Supplier",
     "file": "stmt/owner.js",
-    "find": "{value:'supplier',label:'Vendor'},",
+    "find": "{value:'supplier',label:WORD.vendor},",
     "replace": "{value:'supplier',label:'Supplier'},"
   },
   {

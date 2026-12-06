@@ -275,7 +275,8 @@ export async function run({ ok, pageWork }) {
     "the sentence is drawn first, then a Details control, shut, that holds the server's own words: " + n1.textContent);
     let every = [];
     /* 06 Dec 2026, Vendors part 8: no screen says supplier in any case, so Details holds the server's words with a vendor said for a supplier (the error keeps them as sent) */
-    const asDrawn = (s) => s.replace(/\bSupplier(s?)\b/g, "Vendor$1").replace(/\bsupplier(s?)\b/g, "vendor$1");
+    /* 06 Dec 2026, Vendors part 8 review round 1: and "under Salt Admin > Add ID", a place that is New customer or New vendor now, is said so (noAddId) */
+    const asDrawn = (s) => s.replace(/ under Salt Admin > Add ID/g, " with New customer or New vendor").replace(/\bSupplier(s?)\b/g, "Vendor$1").replace(/\bsupplier(s?)\b/g, "vendor$1");
     for (const m of [...MAPPED, ...GENERAL]) {
       const e = await refuseWith({ ok: false, error: m }, 400), n = draw(e), r = n.querySelector("details > .rraw");
       if (!e || e.message !== plain(m) || e.raw !== m || !r || r.textContent !== asDrawn(m) || n.firstChild.textContent !== plain(m) || n.querySelectorAll("details").length !== 1) every.push(m);

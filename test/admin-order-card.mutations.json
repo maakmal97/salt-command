@@ -62,8 +62,8 @@
  {
   "name": "Cancel order stands in the body of the card",
   "file": "stmt/owner.js",
-  "find": "var can=aActBtn(tail,['Cancel the order','order.cancel']",
-  "replace": "var can=aActBtn(card,['Cancel the order','order.cancel']"
+  "find": "var can=aActBtn(tail,[WORD.cancelOrder,'order.cancel']",
+  "replace": "var can=aActBtn(card,[WORD.cancelOrder,'order.cancel']"
  },
  {
   "name": "Ready stands in the body of the card",

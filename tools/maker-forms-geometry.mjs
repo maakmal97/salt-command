@@ -4,13 +4,15 @@
  *
  * Run: node tools/maker-forms-geometry.mjs   (no build needed: the page is served from stmt/page.js)
  * Playwright is loaded from SALT_PW or the local Salt DS tool environment; from a worktree, SALT_PW=C:/Users/maakm/Claude/Code/salt-ds/.ds-sync/node_modules.
- * Slow: it opens fifteen forms at four widths. */
+ * Slow: it opens fifteen forms at four widths and measures eight homes' rows. A run of 06 Dec 2026 (review round 1 of Part 8) is told in the version's notes.
+ * Not measured here: Log a purchase for a vendor just sent (vend.log-new), a row drawn only after New vendor's Add ID is sent, which needs the vault unlocked; it is an Ambient action row (amb-action), as the rows measured here are. */
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { landingPage } from "../stmt/page.js";
 import { contentKey, wrapKey } from "./stmt-crypto.mjs";
+import { ORDERS_LIST, vendorAnswer } from "../test/vendor-fixtures.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PW_ROOT = process.env.SALT_PW || resolve(REPO, "..", "salt-ds", ".ds-sync", "node_modules");
@@ -30,6 +32,8 @@ const catalog = {
   houseBoards: { salt: { sizes: [0.5, 1, 2.5, 5, 10, 12.5], hidden: [2.5] }, oil: { sizes: [1, 5], hidden: [] } }
 };
 const stock = { ok: true, today: "2026-12-05", books: { salt: { shelf: 40, commit: 4, free: 36, transit: 0, coverDays: null, light: "green" }, oil: { shelf: 6, commit: 2, free: 4, transit: 10, coverDays: 9, light: "amber" } }, by: {} };
+/* a sale cancelled with nothing paid or handed over, under Ended, whose card has Reopen the order (the catalog's revivable row s902) */
+const ended = { rid: "s902", party: "CX1-ZED", product: "salt", date: "2026-09-02", key: "CX1-ZED|2026-09-02|100|s902", qty: 1, total: 100, delivery: 0, paid: 0, owed: 0, handed: 0, left: 0, waiting: 0, stage: "ended", cancelled: true };
 const accounts = [{ username: "abcd-efgh", code: "CX1-ZED", account: true, t: { owed: 100, toGet: 0, refund: 0, pend: 0 }, flag: "owes", seen: { opens: 1, last: ISO, how: "link" }, sent: ISO, issued: "2026-10-01" }];
 const hours = { ok: true, config: { schedule: { days: [null, { open: "09:00", close: "17:00" }, { open: "09:00", close: "17:00" }, null, null, null, null] }, manual: null }, status: { open: true, source: "schedule" } };
 const html = landingPage("", "maker-forms-geometry", { master: "fixture-master", accounts: accounts.map((a) => ({ code: a.code, username: a.username })) });
@@ -37,7 +41,8 @@ const server = createServer((req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
   if (path === "/") { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(html); return; }
   const value = path === "/open" ? adminOpen : path === "/all/maker/inputs" ? { ok: true, products: ["salt", "oil"], catalog } : path === "/all/maker/stock" ? stock
-    : path === "/all/sheet" ? { ok: true, accounts } : path === "/all/maker/review" ? { ok: true, orders: [], drafts: [], refused: [], rows: [] } : path === "/all/maker/hours" ? hours : path === "/all/maker/offsets" ? { ok: true, offers: [] }
+    : path === "/all/sheet" ? { ok: true, accounts } : path === "/all/maker/review" ? { ok: true, orders: [], drafts: [], refused: [], rows: [ended] }
+    : path === "/all/maker/vendors" ? { ok: true, reading: ORDERS_LIST } : path.startsWith("/all/maker/vendor-of/") ? vendorAnswer(path) : path === "/all/maker/hours" ? hours : path === "/all/maker/offsets" ? { ok: true, offers: [] }
       : { ok: true, accounts: [], orders: [], drafts: [], refs: [], tiers: [] };
   res.writeHead(200, { "content-type": "application/json" });
   res.end(JSON.stringify(value));
@@ -73,7 +78,8 @@ const HOMES = [
   ["change-a-name-or-place", async (p) => { await account(p); await tap(p, "acct.rename", "CX1-ZED"); }],
   ["place-on-the-map", async (p) => { await account(p); await tap(p, "acct.place", "CX1-ZED"); }],
   ["sale-or-purchase", async (p) => { await p.evaluate(() => { location.hash = "#needs"; }); await p.evaluate(() => { location.hash = "#row/s901"; }); }],
-  ["correct-a-row", async (p) => { await p.evaluate(() => { location.hash = "#needs"; }); await p.evaluate(() => { location.hash = "#row/s901"; }); await settle(p); await tap(p, "record.trade.other"); }]
+  ["correct-a-row", async (p) => { await p.evaluate(() => { location.hash = "#needs"; }); await p.evaluate(() => { location.hash = "#row/s901"; }); await settle(p); await tap(p, "record.trade.other"); }],
+  ["reopen-a-cancelled-order", async (p) => { await tap(p, "nav.orders"); await tap(p, "part.orders.ended"); await settle(p); await tap(p, "order.open", "row:s902"); await settle(p); await tap(p, "order.reopen", "s902"); }]
 ];
 async function account(page) {
   await tap(page, "nav.customers"); await tap(page, "part.customers.accounts"); await settle(page);
@@ -85,7 +91,12 @@ const ROWS = [
   ["Vendors' head", async (p) => { await tap(p, "nav.vendors"); }, ["vend.new"]],
   ["Needs you, Stock by book", async (p) => { await tap(p, "nav.needs"); await settle(p); }, ["need.count"]],
   ["Settings, Pricing", async (p) => { await tap(p, "nav.shop"); await tap(p, "part.shop.pricing"); }, ["shop.sizes", "shop.reminders"]],
-  ["the account card", async (p) => { await account(p); }, ["acct.gift", "acct.rewards", "acct.offsets", "acct.associate", "acct.loan", "acct.rename", "acct.place", "acct.repay"]]
+  ["the account card", async (p) => { await account(p); }, ["acct.gift", "acct.rewards", "acct.offsets", "acct.associate", "acct.loan", "acct.rename", "acct.place", "acct.repay"]],
+  /* 06 Dec 2026 (review round 1 of Part 8): the rows the first reading of this tool left out. A vendor's page: Lend or borrow, the end group's two rows and Log a purchase; a cancelled order's card under Ended: Reopen the order;
+     a purchase's Change sheet: Other fields (closed after it is read) */
+  ["a vendor's page", async (p) => { await tap(p, "nav.vendors"); await settle(p); await tap(p, "vend.open", "a:SP2-LUM"); await settle(p); await settle(p); }, ["vend.loan", "vend.rename", "vend.place", "vend.log"]],
+  ["Ended, a cancelled order's card", async (p) => { await tap(p, "nav.orders"); await tap(p, "part.orders.ended"); await settle(p); await tap(p, "order.open", "row:s902"); await settle(p); }, ["order.reopen"]],
+  ["a purchase's Change sheet", async (p) => { await tap(p, "nav.orders"); await tap(p, "part.orders.todo"); await settle(p); await tap(p, "order.open", "lot:p071"); await settle(p); await tap(p, "lot.change", "p071"); await settle(p); }, ["lot.other"], async (p) => { await tap(p, "vend.sheet-close"); await settle(p); }]
 ];
 const measureRows = (page, acts) => page.evaluate((acts) => {
   const seen = [], bad = [], missing = [];
@@ -139,9 +150,10 @@ try {
       const down = await page.evaluate(() => document.getElementById("mfSheet").hidden);
       if (!down) report(false, `${width}px ${slug}: Close shuts the sheet`);
     }
-    for (const [name, go, acts] of ROWS) {
+    for (const [name, go, acts, after] of ROWS) {
       await go(page); await settle(page); await settle(page);
       const m = await measureRows(page, acts);
+      if (after) await after(page);
       report(m.missing.length === 0 && m.bad.length === 0 && !m.overflow && m.seen.length === acts.length, `${width}px ${name}: its form's row${acts.length > 1 ? "s" : ""} (${acts.join(", ")}) a 44px target, the page inside the screen`, JSON.stringify(m));
     }
     /* the measure is proved red: the same read under a rule that makes a control 20px high (a copy of the page that allows a style tag) finds it */

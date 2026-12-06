@@ -275,6 +275,11 @@ export async function run({ ok, pageWork }) {
       /* the layer the page is served with holds no rule for the retired menu, pane, grid or way back, which the page no longer draws */
       const css = [...d.querySelectorAll("style")].map((s) => s.textContent).join("\n");
       ok(css.length > 20000 && !/\.(recgrid|recpane|reclist|recnone|mfig|formmenu|formlist|formrow)\b|makerFormBack/.test(css), "D3 the page's own layer holds no rule for Record's menu, pane, grid or way back (" + css.length + " characters read)");
+      /* 06 Dec 2026 (review round 1, D4): the forms' sheet draws an empty status line (p.msg, role status) in each form, and an empty one takes no room in its stack, as #oRecord's rule held before the sheet; a line with words is drawn */
+      await wakeForms(d, p.work);
+      const lines = [...d.querySelectorAll("#makerInputs section[data-form] p.msg")], emptyLines = lines.filter((m) => m.textContent === ""), told = lines.find((m) => m.textContent !== "");
+      ok(emptyLines.length >= 8 && emptyLines.every((m) => p.w.getComputedStyle(m).display === "none") && !!told && told.textContent !== "" && p.w.getComputedStyle(told).display !== "none",
+        "D4 an empty status line in a form of the forms' sheet takes no room, and a line with words is drawn (" + emptyLines.length + " empty of " + lines.length + "): " + J(emptyLines.slice(0, 3).map((m) => p.w.getComputedStyle(m).display)));
     } finally { p.w.close(); }
   });
 
@@ -306,12 +311,78 @@ export async function run({ ok, pageWork }) {
       byAct(p1.d, "unsent.open").click(); await p1.work.quiet();
       ok(sheetNow(p1).forms === "loan" && sheetNow(p1).open, "E2 the banner over every place, with one entry kept, opens that entry's form: " + J(sheetNow(p1)));
     } finally { p1.w.close(); }
-    /* a customer's % and a partner have no form of their own: their account opens */
-    const p2 = await open(pageWork, { retained: [entry("tier-set", { code: "CX1-ZED", product: "salt", value: 0.1 })], bare: true });
+    /* 06 Dec 2026 (Vendors part 8, review round 1): a customer's % and Set back to 0, Make partner, an order's payment and These are one order have no form of their own. A kept entry of each was drawn
+       nowhere (Record's menu drew it; the account and the order's card never did), so it had no Resend, Update and send or Discard and every later send on its route was refused as half sent. Each
+       now opens the forms' sheet's Unsent, a form of no field, with the entry's card above it. The bodies are the ones the sends make (tier-set: Their % on the account; partner: Make partner; trip-pay and
+       trip-join: an order of several books' payment and These are one order). */
+    const NOFORM = { "tier-set": { code: "CX1-ZED", product: "salt", tier: 0.1, unit: "band" }, partner: { code: "CX1-ZED" }, "trip-pay": { trip: "t1", amount: 100, split: [{ rid: "s901", share: 100 }] },
+      "trip-join": { date: "2026-10-09", rids: ["s901", "s902"] } };
+    const cardOfKind = (p, k) => p.d.querySelector('#makerInputs section.unsent[data-key="' + k + '"]');
+    const waysOf = (sec) => (sec ? [...sec.querySelectorAll("button")].map((b) => b.getAttribute("data-act")).filter((a) => /retained/.test(a)).join() : null);
+    const seenNoForm = {};
+    for (const [k, body] of Object.entries(NOFORM)) {
+      const p2 = await open(pageWork, { retained: [entry(k, body)], bare: true });
+      try {
+        byAct(p2.d, "nav.needs").click(); await p2.work.quiet();
+        const soon = byAct(p2.d, "need.unsent", "u:/all/maker/inputs/" + k); if (soon) { soon.click(); await p2.work.quiet(); }
+        const a = [sheetNow(p2), !!cardOfKind(p2, k) && shownIn(cardOfKind(p2, k)), waysOf(cardOfKind(p2, k))];
+        await closeFormSheet(p2);
+        byAct(p2.d, "unsent.open").click(); await p2.work.quiet();
+        const b = [sheetNow(p2), !!cardOfKind(p2, k) && shownIn(cardOfKind(p2, k)), waysOf(cardOfKind(p2, k))];
+        seenNoForm[k] = { soon: !!soon, a, b, head: p2.d.querySelectorAll('#makerInputs .unsent-head[data-formof="unsent"]').length };
+      } finally { p2.w.close(); }
+    }
+    const noFormBad = Object.entries(seenNoForm).filter(([, v]) => !(v.soon && v.head === 0 && [v.a, v.b].every(([sh, shown, ways]) => sh.open && sh.forms === "unsent" && sh.title === "Unsent" && shown && ways === "record.retained.open,record.retained.retry,record.retained.cancel")));
+    ok(noFormBad.length === 0 && Object.keys(seenNoForm).length === 4, "E3 a kept Their %, partner, order payment and order join each has a card in the forms' sheet's Unsent, opened by the Soon card on Needs you and by the banner, with Resend and Discard (no Update and send, which holds nothing to update) and no Unsent head over it, the sheet being titled Unsent: " + J(noFormBad.length ? noFormBad : Object.keys(seenNoForm)));
+    /* an entry kept after the forms were read (a send whose answer was lost, this session) is drawn when Unsent opens, not left to the next page load */
+    const p4 = await open(pageWork, { bare: true });
     try {
-      byAct(p2.d, "unsent.open").click(); await p2.work.quiet();
-      ok(!formSheetOpen(p2.d) && p2.w.__owner("placeNow") === "customers" && !!p2.d.querySelector('#aopen [data-acct="abcd-efgh"]'), "E3 a kept customer's % opens that customer's account, where its Send stands: " + p2.w.__owner("placeNow"));
-    } finally { p2.w.close(); }
+      await wakeForms(p4.d, p4.work);
+      const before = !!cardOfKind(p4, "partner");
+      const [kk, vv] = entry("partner", NOFORM.partner); p4.w.localStorage.setItem(kk, vv); p4.w.__owner("unsentPaint()");
+      byAct(p4.d, "unsent.open").click(); await p4.work.quiet();
+      const first = [sheetNow(p4), !!cardOfKind(p4, "partner") && shownIn(cardOfKind(p4, "partner")), p4.d.querySelectorAll("#makerInputs section.unsent").length];
+      await closeFormSheet(p4); byAct(p4.d, "unsent.open").click(); await p4.work.quiet();
+      ok(!before && first[0].forms === "unsent" && first[0].open && first[1] && first[2] === 1 && p4.d.querySelectorAll("#makerInputs section.unsent").length === 1,
+        "E3b an entry kept after the forms were read has its card when the banner opens Unsent, and opening it again draws the card once and not twice: " + J([before, first, p4.d.querySelectorAll("#makerInputs section.unsent").length]));
+    } finally { p4.w.close(); }
+    /* two kept entries of no form share the one Unsent: the banner opens that sheet with both cards, not Needs you */
+    const p5 = await open(pageWork, { retained: [entry("tier-set", NOFORM["tier-set"]), entry("trip-join", NOFORM["trip-join"])], bare: true });
+    try {
+      byAct(p5.d, "unsent.open").click(); await p5.work.quiet();
+      const cards = [...p5.d.querySelectorAll("#makerInputs section.unsent")].filter(shownIn).map((c) => c.getAttribute("data-key")).sort();
+      ok(sheetNow(p5).forms === "unsent" && sheetNow(p5).open && J(cards) === J(["tier-set", "trip-join"]), "E3c two kept entries of no form are one home: the banner opens Unsent with both cards: " + J([sheetNow(p5), cards]));
+    } finally { p5.w.close(); }
+    /* Discard on each clears its entry, its card, the banner and the sheet (the last card gone, a sheet of no field has nothing to show), and sends nothing */
+    const dropped = {};
+    for (const [k, body] of Object.entries(NOFORM)) {
+      const p6 = await open(pageWork, { retained: [entry(k, body)], bare: true });
+      try {
+        byAct(p6.d, "unsent.open").click(); await p6.work.quiet();
+        const gone = byAct(cardOfKind(p6, k), "record.retained.cancel"); if (gone) { gone.click(); await settle(p6); }
+        dropped[k] = [p6.w.localStorage.getItem(KEEP + k), !cardOfKind(p6, k), formSheetOpen(p6.d), p6.d.getElementById("unsentBar").hidden, p6.posts.length];
+      } finally { p6.w.close(); }
+    }
+    ok(Object.values(dropped).every((x) => x[0] === null && x[1] && !x[2] && x[3] && x[4] === 0) && Object.keys(dropped).length === 4, "E3d Discard clears a kept Their %, partner, payment or join, its card and the banner, shuts the sheet that has nothing left to show, and sends nothing: " + J(dropped));
+    /* the dead end: while a Their % is kept, a fresh Their % posts nothing and the account says it is half sent; once Discard clears it, the same tap posts */
+    const pct = (j) => catalogue({ ...j, catalog: { ...j.catalog, products: [{ product: "salt", drift: true, saleReady: true, driftMin: -100, driftMax: 100, driftUnit: "band" }], driftCustomers: ["CX1-ZED"], partners: [], partnerWaiting: [],
+      driftCards: [{ code: "CX1-ZED", product: "salt", held: true, value: -0.1, current: -0.1, suggest: -0.15, why: "good record" }] } });
+    const pctExtra = (route) => route === "/all/maker/customer-of/CX1-ZED" ? { ok: true, reading: { customer: true, code: "CX1-ZED", rates: [{ rate: 120 }], unitNow: 110, highest: 120, cadence: { every: 9, orders: 4 }, dueIn: 2, loyal: { units: 7, every: 20, paused: false }, cost: 56, held: -0.1, suggest: { pct: -0.15, why: "good record" } } }
+      : /^\/all\/maker\/drift-preview\//.test(route) ? { ok: true, preview: { code: "CX1-ZED", held: -0.1, pct: -0.1, rows: [{ q: 1, now: 110, at: 100, floor: 60, usual: true }] } } : extra(route);
+    const free = async (discard) => {
+      const p7 = await open(pageWork, { retained: [entry("tier-set", { code: "CX1-ZED", product: "salt", tier: 0.1, unit: "band", at: "2026-10-09T05:00:00.000Z" })], bare: true, inputsAnswer: pct, extra: pctExtra });
+      try {
+        if (discard) { byAct(p7.d, "unsent.open").click(); await p7.work.quiet(); const g = byAct(cardOfKind(p7, "tier-set"), "record.retained.cancel"); if (g) { g.click(); await settle(p7); } }
+        byAct(p7.d, "nav.customers").click(); await p7.work.quiet(); byAct(p7.d, "part.customers.accounts").click(); await p7.work.quiet();
+        byAct(p7.d, "acct.open", "abcd-efgh").click(); await settle(p7);
+        p7.posts.length = 0;
+        const clear = byAct(p7.d.getElementById("aopen"), "acct.pct.clear", "CX1-ZED"); if (clear) { clear.click(); await settle(p7); }
+        const say = t(p7.d.querySelector("#aopen .apct__answer"));
+        return [!!clear, posted(p7, "/all/maker/inputs/tier-set").length, /half sent/.test(say), say];
+      } finally { p7.w.close(); }
+    };
+    const stuck = await free(false), freed = await free(true);
+    ok(stuck[0] && stuck[1] === 0 && stuck[2] && freed[0] && freed[1] === 1 && !freed[2], "E3e while a Their % is kept a fresh one posts nothing and says it is half sent, and once its card's Discard has cleared it the same tap posts one tier-set: " + J([stuck, freed]));
     /* a kept purchase opens Log a purchase */
     const p3 = await open(pageWork, { retained: [entry("purchase", { product: "salt", party: "SP2-LUM", date: "2026-12-01", qty: 2, total: 20, cash: 0, movedUnits: 0, handover: null, freight: 0 })], bare: true });
     try {
@@ -348,8 +419,9 @@ export async function run({ ok, pageWork }) {
         sayings.push([route, t(f.querySelector('[role="status"]'))]);
         await closeFormSheet(p);
       }
-      const refusalsOk = sayings.every(([route, said]) => !/Record|supplier/i.test(said) && (route === "vendors" ? /New vendor, at the head of Vendors/.test(said) && /vendor/.test(said) : /New customer, at the head of Customers/.test(said)));
-      ok(refusalsOk, "F2 the five refusals that sent him to Record, New customer send him to New vendor or New customer at the head of its list, and none names Record or a supplier: " + J(sayings));
+      /* 06 Dec 2026, review round 1: Details, the Worker's own words, no longer names Salt Admin > Add ID, a place that is New customer or New vendor now */
+      const refusalsOk = sayings.every(([route, said]) => !/Record|supplier|Salt Admin|Add ID/i.test(said) && /with New customer or New vendor first/.test(said) && (route === "vendors" ? /New vendor, at the head of Vendors/.test(said) && /vendor/.test(said) : /New customer, at the head of Customers/.test(said)));
+      ok(refusalsOk, "F2 the five refusals that sent him to Record, New customer send him to New vendor or New customer at the head of its list, none names Record, a supplier or Salt Admin > Add ID, and Details says New customer or New vendor: " + J(sayings));
       /* the sweep: every place, every sheet and the Approve list */
       const text = [];
       /* what a person can read: the page's text with its script and its style left out (the script holds the code's own words, supplier among them) */
@@ -384,6 +456,14 @@ export async function run({ ok, pageWork }) {
         "F4b Approve says a payment on a purchase Payment made and its receipt Goods received, the words of the card and the sheet, never Paid the supplier or Received alone: " + J(approve.map((x) => x.slice(0, 90))));
       ok(lotWords.includes("Goods received") && lotWords.includes("Money paid") && !lotWords.some((w) => w === "Received" || /^Received( |$)/.test(w)),
         "F4 a purchase's pills, rows, Needs you cards and sheets say Goods received or Money paid, never Received alone (" + lotWords.length + " read): " + J([...new Set(lotWords)].slice(0, 12)));
+      /* 06 Dec 2026, review round 1 (F5): THE TABLE IS THE ONE PLACE. Every word of WORD is read by the page (WORD.<key>) and stands as its own quoted literal nowhere else, an object key (the Desk's own word for a lot) apart, so a card, a sheet and Approve cannot say one act two ways;
+         the refusal that sent him to a purchase says Log a purchase, the table's word */
+      const table = (/var WORD=\{([\s\S]*?)\};/.exec(OWNER_JS) || [, ""])[1], rest = OWNER_JS.replace(table, "");
+      const entries = [...table.matchAll(/([A-Za-z]+):'([^']+)'/g)].map((m) => [m[1], m[2]]);
+      const unread = entries.filter(([k]) => !new RegExp("WORD[.]" + k + "\\b").test(rest)).map(([k]) => k);
+      const stray = entries.filter(([, w]) => new RegExp("'" + w.replace(/[^A-Za-z0-9 ]/g, "[$&]") + "'(?!\\s*:)").test(rest)).map(([, w]) => w);
+      ok(entries.length >= 14 && unread.length === 0 && stray.length === 0 && !/Record a purchase first/.test(OWNER_JS) && /Log a purchase first\./.test(OWNER_JS),
+        "F5 every word of the word table is read by the page and stands as its own quoted literal nowhere else, and the refusal that wants a cost says Log a purchase first (" + entries.length + " words): " + J({ unread, stray }));
     } finally { p.w.close(); }
   });
 

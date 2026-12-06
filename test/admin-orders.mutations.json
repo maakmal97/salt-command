@@ -550,5 +550,29 @@
   "file": "stmt/owner.js",
   "find": "n.hidden=n.hasAttribute('data-form')?n.getAttribute('data-form')!==fOpen:n.getAttribute('data-formof')!==fOpen||!fOpen;",
   "replace": "n.hidden=false;"
+ },
+ {
+  "name": "the old address of Record lands on Needs you",
+  "file": "stmt/owner.js",
+  "find": "record:['vendors',''], shop:['shop','']",
+  "replace": "record:['needs',''], shop:['shop','']"
+ },
+ {
+  "name": "opening a form that stands reads the forms again",
+  "file": "stmt/owner.js",
+  "find": "if(!box||box.hasAttribute('data-read')) return; box.setAttribute('data-read','');",
+  "replace": "if(!box) return; box.setAttribute('data-read','');"
+ },
+ {
+  "name": "Close gives focus back to nothing",
+  "file": "stmt/owner.js",
+  "find": "try{ if(fFrom&&fFrom.isConnected&&fFrom.focus) fFrom.focus(); }catch(x){} fFrom=null;",
+  "replace": "fFrom=null;"
+ },
+ {
+  "name": "a form opened keeps focus on the row behind the sheet",
+  "file": "stmt/owner.js",
+  "find": "try{ var box=document.getElementById('mfSheet'); if(box&&box.focus) box.focus({preventScroll:true}); }catch(x){}",
+  "replace": ""
  }
 ]

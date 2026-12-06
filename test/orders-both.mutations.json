@@ -268,5 +268,11 @@
     "file": "stmt/owner.js",
     "find": "var sec=el('section','amb-stack olotlog')",
     "replace": "var sec=el('section','amb-stack olotlog lotwrap')"
+  },
+  {
+    "name": "H2c a lot whose move waits under Approve is still offered Other fields",
+    "file": "stmt/owner.js",
+    "find": "    if(!held) b.appendChild(othG);",
+    "replace": "    b.appendChild(othG);"
   }
 ]

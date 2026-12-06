@@ -7,7 +7,7 @@
  {"name": "the banner is not repainted on a place", "file": "stmt/owner.js", "find": "    say('');\n    unsentPaint();\n", "replace": "    say('');\n"},
  {"name": "the banner stands inside Needs you alone", "file": "stmt/page.js", "find": "+ '<div id=\"unsentBar\" class=\"amb-stack\" hidden></div>'", "replace": "+ '<div id=\"unsentBar\" class=\"amb-stack\" hidden data-in=\"needs\"></div>'"},
  {"name": "reading the phone's store changes it", "file": "stmt/owner.js", "find": "try{ var saved=JSON.parse(localStorage.getItem(storageKey)); body=", "replace": "try{ localStorage.setItem(storageKey, localStorage.getItem(storageKey)+' '); var saved=JSON.parse(localStorage.getItem(storageKey)); body="},
- {"name": "Open goes to one form whatever the entry is", "file": "stmt/owner.js", "find": "if(slug) formFor(slug,[]); else if(u.who) acctFor(u.who);", "replace": "if(slug) formFor('gift',[]); else if(u.who) acctFor(u.who);"},
+ {"name": "Open goes to one form whatever the entry is", "file": "stmt/owner.js", "find": "if(slug===UNSENT_FORM) unsentRedraw(); formFor(slug,[]);", "replace": "if(slug===UNSENT_FORM) unsentRedraw(); formFor('gift',[]);"},
  {"name": "the newest is listed first", "file": "stmt/owner.js", "find": "return x<y?-1:x>y?1:(a.path<b.path?-1:1);", "replace": "return x>y?-1:x<y?1:(a.path<b.path?-1:1);"},
  {"name": "a record that will not read is not counted", "file": "stmt/owner.js", "find": "list.push(unsentRead(k)); }); }catch(e){}", "replace": "var r=unsentRead(k); if(r.at) list.push(r); }); }catch(e){}"},
  {"name": "needs you lists no unsent entries", "file": "stmt/owner.js", "find": "    unsentList().forEach(function(u){ L.push(unsentNeed(u)); });\n", "replace": ""},

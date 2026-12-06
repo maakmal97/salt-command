@@ -41,7 +41,7 @@ export const OWNER_JS = `
      stand in the same spot (Money received and Money paid, Handed over and Goods received, Payment received and Payment made, Handover and Goods received on Approve); the buyer of a purchase is a Vendor on every
      screen, never a supplier, a word that stays only as the stored kind and the Desk's own key. Received stands alone on no purchase (a sale's sheet uses it for money). */
   var WORD={vendor:'Vendor', logPurchase:'Log a purchase', newSale:'New sale', newPurchase:'New purchase', moneyReceived:'Money received', moneyPaid:'Money paid', paidNow:'Paid now, RM', paymentReceived:'Payment received',
-    paymentMade:'Payment made', handedOver:'Handed over', goodsReceived:'Goods received', goodsReceivedNow:'Goods received now', handover:'Handover', cancelOrder:'Cancel the order', writeOff:'Write off', neverDelivered:'Never delivered'};
+    paymentMade:'Payment made', handedOver:'Handed over', goodsReceived:'Goods received', goodsReceivedNow:'Goods received now', handover:'Handover', cancelOrder:'Cancel the order', neverDelivered:'Never delivered'};
   /* ---- THE FIVE PLACES (his decision of 11 Oct 2026) ------------------------------------------------------
      Needs you, Orders, Customers, Record and Shop (06 Dec 2026, Vendors part 8: Record is retired, Vendors took its slot and Settings is Shop). A place but Needs you has parts, a strip of the system's tabs; the markup
      (stmt/page.js) says which place and part each section shows in, in data-in, and this decides what is on screen, what each read
@@ -1340,7 +1340,7 @@ export const OWNER_JS = `
   }
   /* the one pill of a row, Log a purchase, keyed by the code; its answer stands under the row as every row's does */
   function vendorWay(a, s, c){
-    var b=aPill('Log a purchase','vend.log',a.code,true,true);
+    var b=aPill(WORD.logPurchase,'vend.log',a.code,true,true);
     b.setAttribute('aria-label','Log a purchase from '+a.code);
     b.addEventListener('click', function(){ purchaseFor(a.code, b); });
     c._add(b);
@@ -1453,7 +1453,7 @@ export const OWNER_JS = `
     if(o.done) bits.push(o.done+' done');
     if(o.ended) bits.push(o.ended+' ended');
     return {value:bits.length?bits.join(', '):'None yet', act:'vend.orders', key:a.code, open:function(){ ordersFor(a.code); },
-      acts:[['Log a purchase','vend.orders-log',function(ev){ purchaseFor(a.code, ev&&ev.currentTarget); }]]};
+      acts:[[WORD.logPurchase,'vend.orders-log',function(ev){ purchaseFor(a.code, ev&&ev.currentTarget); }]]};
   }
   /* a note's or a mark's words, as the journal says them: the day he gave and the words as sent; a mark says what it found of the delivery first */
   function vendorNotes(a){
@@ -1598,7 +1598,7 @@ export const OWNER_JS = `
     endList.add(rn); endList.add(pl);
   }
   function vendorPill(a, ctx){
-    var b=aBtn('Log a purchase','amb-pill amb-pill--block apill','vend.log',a.code);
+    var b=aBtn(WORD.logPurchase,'amb-pill amb-pill--block apill','vend.log',a.code);
     b.addEventListener('click', function(){ purchaseFor(a.code, b); });
     return b;
   }
@@ -1618,7 +1618,7 @@ export const OWNER_JS = `
      books: the Desk's drafter does, and a lot with nothing paid and nothing received is a purchase order, paid only is on the way, goods received is landed. */
   function purchaseFor(code, from){ purchaseSheet(code, from); }
   async function purchaseSheet(code, from){
-    var sh=vSheetOpen('Log a purchase', from, true), box=sh.box, body=sh.body, foot=sh.foot, cat=null, failed=null, wait=el('p','amb-empty','Reading.');
+    var sh=vSheetOpen(WORD.logPurchase, from, true), box=sh.box, body=sh.body, foot=sh.foot, cat=null, failed=null, wait=el('p','amb-empty','Reading.');
     body.appendChild(wait);
     try{
       var j=await refs('/all/maker/inputs'); cat=j&&j.catalog;
@@ -1628,7 +1628,7 @@ export const OWNER_JS = `
     wait.remove();
     if(failed){ refusal(body.appendChild(el('p','amb-field__hint')),failed); foot.hidden=true; return; }
     makerRecovery(body, function(path){ return path===PURCHASE_PATH; });
-    var vg=sGroup(null,'lp-vendor'), vrow=sRead('Vendor',null);
+    var vg=sGroup(null,'lp-vendor'), vrow=sRead(WORD.vendor,null);
     vrow.appendChild(whoTag(el('span','amb-setting__value',code||'None'),code)); vg.list.appendChild(sLi(vrow)); body.appendChild(vg);
     var books=cat.products.filter(function(i){ return i.purchaseReady; }).map(function(i){ return bookItem(i.product); });
     if(!code||!books.length){ body.appendChild(el('p','amb-field__hint',!code?'This entry names no vendor that can be read. Discard it.':'No book is ready to buy yet.')); foot.hidden=true; return; }
@@ -1636,7 +1636,7 @@ export const OWNER_JS = `
     var tTotal=makerField(body,['Price, RM','record.trade.total'],'number','','0.01'); tTotal.parentNode.appendChild(el('span','amb-field__hint','The lot\\u2019s total, freight apart.'));
     var tFreight=makerField(body,['Freight, RM','record.trade.delivery'],'number','0','0.01'), tCash=makerField(body,[WORD.paidNow,'record.trade.cash'],'number','0','0.01');
     var tMoved=makerWheel(body,[WORD.goodsReceivedNow,'record.trade.moved'],0,0);
-    var tWay=makerTilesIn(body,['Handover','record.trade.handover'],[{value:'',label:'Not yet'},{value:'collected',label:'Collected'},{value:'delivered',label:'Delivered'}]);
+    var tWay=makerTilesIn(body,[WORD.handover,'record.trade.handover'],[{value:'',label:'Not yet'},{value:'collected',label:'Collected'},{value:'delivered',label:'Delivered'}]);
     var tDate=makerDayStep(makerField(body,['Ordered on','record.trade.date'],'date',tripToday()));
     var tDue=makerField(body,['Expected','record.trade.expected'],'date',''), dueNote=el('span','amb-field__hint'); tDue.parentNode.appendChild(dueNote);
     /* Expected is asked while the lot is still to arrive and never once it has landed, so a landed lot is not given a day ahead of it; a figure typed and then hidden is not sent */
@@ -2116,8 +2116,8 @@ export const OWNER_JS = `
     'An attribution needs an associate and its stream.':'Choose the associate and how they were involved.',
     "Register the associate's resale account first.":'Their resale account is not set up yet. Make them an associate first.',
     'An R2 sale names its associate as the party.':'Book a resale under the associate.',
-    'This product has no inventory cost yet. Record the lot first.':'This book has no cost yet. Record a purchase first.',
-    'This book has no inventory cost yet.':'This book has no cost yet. Record a purchase first.',
+    'This product has no inventory cost yet. Record the lot first.':'This book has no cost yet. Log a purchase first.',
+    'This book has no inventory cost yet.':'This book has no cost yet. Log a purchase first.',
     'Cover is a choice, never a typed reward figure.':'Choose reward cover; an amount cannot be typed.',
     'No reward cover is available for this sale. Read the offer again.':'No reward is available for this sale. Read the offer again.',
     'A row with this party, date, units and total is already booked. Confirm a separate order.':'The same sale is already on the book.',
@@ -2296,7 +2296,7 @@ export const OWNER_JS = `
     var detail,summary;
     if(!node||!error||!error.raw||!node.appendChild) return node;
     detail=el('details','rdet'); summary=actOn(el('summary','amb-pill amb-pill--sm amb-pill--quiet','Details'),'refusal.details');
-    detail.appendChild(summary); detail.appendChild(el('p','rraw',noBook(error.raw))); node.appendChild(detail);
+    detail.appendChild(summary); detail.appendChild(el('p','rraw',noBook(noAddId(error.raw)))); node.appendChild(detail);
     return node;
   }
   /* a refusal on a line: its words, a lead before them and a tail after, and Details when the server gave words */
@@ -3194,7 +3194,7 @@ export const OWNER_JS = `
      or price and sorts nothing; it draws what it is given, a book as its mark and a customer as its code. An order the site has not yet put on the book is under Orders, not here. */
   /* 16 Nov 2026 (the move to Ambient, place G): THE THREE TABLES ARE AMBIENT'S, one set of nine columns, each cell carrying its column's heading (data-label), so under 720px a row is a stack of labelled
      lines and the table never scrolls sideways; a figure stands right (is-num). */
-  var LEDGER_COLS=[['Order',''],['Date',''],['Customer',''],['Book',''],['Units','n'],['Total','n'],['Owed','n'],['Handed over','n'],['Stage','']];
+  var LEDGER_COLS=[['Order',''],['Date',''],['Customer',''],['Book',''],['Units','n'],['Total','n'],['Owed','n'],[WORD.handedOver,'n'],['Stage','']];
   var LEDGER_TABLES=[['open','Open orders','No open orders.'],['pending','Pending orders','No pending orders.'],['recent','Latest 20 orders','No orders on the book.']];
   /* 01 Dec 2026 (Fable's plan and review): where there is no room a line is brief (Ambient's amb-table--brief): the order's reference its title, what is owed the
      one figure, then a line of the date, the customer, the book and the stage, with no label since their words say what they are, then a line of the total and
@@ -3663,12 +3663,13 @@ export const OWNER_JS = `
         var w=unsentWord(u);
         return (/^[aeiou]/.test(w)?'An ':'A ')+w+' you sent'+(u.at?' on '+fmtWhen(u.at):'')+' was not confirmed.';
       }
-      /* Open: the form the entry belongs to, in the forms' sheet, where its card stands above the form (06 Dec 2026, Vendors part 8: Record is retired); a purchase opens Log a purchase; a customer's % or a
-         partner, which have no form, open their account, where the Send that kept them stands */
+      /* Open: the form the entry belongs to, in the forms' sheet, where its card stands above the form (06 Dec 2026, Vendors part 8: Record is retired); a purchase opens Log a purchase; an entry with no form of
+         its own (a customer's %, a partner, an order's payment or its join) opens the sheet's Unsent, which holds no field and only its card, Resend and Discard (Part 8, review round 1). That card is drawn afresh on
+         each open, so an entry kept after the forms were read has its card too */
       function unsentOpen(u){
         if(u.path===PURCHASE_PATH){ purchaseSheet(u.who, null); return; }   /* 05 Dec 2026 (Vendors part 6): a kept purchase is opened where it was made, the sheet, with its card above the form */
         var slug=retainedForm(u.path);
-        if(slug) formFor(slug,[]); else if(u.who) acctFor(u.who); else showPlace('customers','accounts',{fresh:true,push:true});
+        if(slug===UNSENT_FORM) unsentRedraw(); formFor(slug,[]);
       }
       function unsentPaint(){
         try{
@@ -3684,7 +3685,7 @@ export const OWNER_JS = `
             why:one?unsentSaid(list[0])+(list[0].path===PURCHASE_PATH?' Open it to send it again or discard it.':' Open it to send it again, update it or discard it.'):'They were sent from this phone and not confirmed. Open them to send them again, update them or discard them.',
             open:function(){
               /* 06 Dec 2026 (Vendors part 6, review): a kept purchase lives in its sheet and every other kind in the forms' sheet, so with two homes kept (a purchase and a form, or two forms) the oldest's home would hide the other: Needs you holds a card for each */
-              var homes={}; list.forEach(function(k){ homes[k.path===PURCHASE_PATH?'sheet':retainedForm(k.path)||'account:'+k.who]=true; });
+              var homes={}; list.forEach(function(k){ homes[k.path===PURCHASE_PATH?'sheet':retainedForm(k.path)]=true; });
               if(Object.keys(homes).length>1) showPlace('needs','',{fresh:true,push:true}); else unsentOpen(list[0]);
             }, keepOpen:true});
           c.removeAttribute('data-need'); c.removeAttribute('data-kind');
@@ -3696,15 +3697,15 @@ export const OWNER_JS = `
          sentence, the one unlock where the entry holds a name or a place, and the second choices, Update and send and Discard; a refusal opens it to say why. */
       function makerRecovery(parent,want){
         /* 05 Dec 2026 (Vendors part 6): a purchase kept on this phone is Log a purchase's, its card drawn in that sheet by this same function (want says which paths a caller draws); the forms' sheet draws every other kind that has a form (06 Dec 2026, Vendors part 8: each card is shown with its form, data-formof) */
-        var keys=Object.keys(localStorage).filter(function(key){ var path=key.slice('saltMakerPending:'.length); return key.indexOf('saltMakerPending:')===0&&(want?want(path):path!==PURCHASE_PATH&&!!retainedForm(path)); }), headed={};
+        var keys=Object.keys(localStorage).filter(function(key){ var path=key.slice('saltMakerPending:'.length); return key.indexOf('saltMakerPending:')===0&&(want?want(path):path!==PURCHASE_PATH); }), headed={};
         keys.sort(function(a,b){ var x=unsentRead(a).at||'~', y=unsentRead(b).at||'~'; return x<y?-1:x>y?1:(a<b?-1:1); });
         keys.forEach(function(key){
           var path=key.slice('saltMakerPending:'.length),saved,part=retainedForm(path)||'purchase',u=unsentRead(key),body={};
-          if(!headed[part]){ headed[part]=true; var head=el('h2','amb-section ghead unsent-head','Unsent'); head.setAttribute('data-formof',part); parent.appendChild(head); }
+          if(!headed[part]){ headed[part]=true; if(part!==UNSENT_FORM){ var head=el('h2','amb-section ghead unsent-head','Unsent'); head.setAttribute('data-formof',part); parent.appendChild(head); } }   /* the Unsent sheet is titled Unsent already */
           var section=makerForm();section.classList.add('unsent');section.setAttribute('data-key',path.split('/').pop());section.setAttribute('data-formof',part);section.appendChild(el('h3','sr','Unsent entry'));
           try{ body=(JSON.parse(localStorage.getItem(key))||{}).body||{}; }catch(e){}
           /* 06 Dec 2026 (Vendors part 6, review): Update and send reads the entry's sealed name or place afresh, so an entry with none (a purchase, which never holds one) has nothing to update and the sheet does not offer it; Record's cards keep it as they were */
-          var noUpdate=!!want&&!(body.pair||body.vault||body.addrVault);
+          var noUpdate=(!!want||part===UNSENT_FORM)&&!(body.pair||body.vault||body.addrVault);   /* an entry of no form holds no name or place, so it has nothing to update (Part 8, review round 1) */
           /* 16 Nov 2026, the move to Ambient (end pass): an unsent entry is Ambient's task, as Needs you's card is: its kind and age and the state's chip, the title its one button
              (the whole card is its tap, site.css), the book's chip before the code, the sum as the one figure, Resend its one pill; the second choices wait in the card opened */
           var word=unsentWord(u), card=el('article','amb-task amb-task--warn ntask unsent-card'), head2=el('div','amb-task__head'), kind=el('span','amb-task__kind nkind',word.charAt(0).toUpperCase()+word.slice(1));
@@ -3721,7 +3722,7 @@ export const OWNER_JS = `
           section.appendChild(card);
           var open=el('div','unsent-open'); open.hidden=true; section.appendChild(open);
           var shut=function(on){ open.hidden=!on; tap.setAttribute('aria-expanded',on?'true':'false'); };
-          var gone=function(){ section.remove(); if(!parent.querySelector('.maker-input.unsent[data-formof="'+part+'"]')){ var h=parent.querySelector('.unsent-head[data-formof="'+part+'"]'); if(h) h.remove(); } };
+          var gone=function(){ section.remove(); if(!parent.querySelector('.maker-input.unsent[data-formof="'+part+'"]')){ var h=parent.querySelector('.unsent-head[data-formof="'+part+'"]'); if(h) h.remove(); if(part===UNSENT_FORM&&fOpen===UNSENT_FORM) closeForm(); } };   /* the last card gone, the sheet of no field has nothing to show */
           tap.addEventListener('click',function(){ shut(open.hidden); });
           var status=makerStatus(open), ways=el('div','amb-settings unsent-ways'), waysList=el('ul','amb-settings__list'); ways.appendChild(waysList);
           parent.appendChild(section);
@@ -3788,10 +3789,6 @@ export const OWNER_JS = `
   function sAction(label,act,key,danger){
     var b=actOn(el('button','amb-action'+(danger?' amb-action--danger':''),label),act,key); b.type='button'; return b;
   }
-  function sOpen(name,value,act,key){
-    var b=actOn(el('button','amb-setting'),act,key); b.type='button'; b.appendChild(el('span','amb-setting__name',name)); if(value!=null) b.appendChild(el('span','amb-setting__value',value));
-    b.appendChild(amb.node(amb.glyph('next','sm'))); return b;
-  }
   /* a field of a Shop form: label above, the native control in the Ambient input */
   function sField(label,control,hint){
     var f=el('label','amb-field'); f.appendChild(el('span','amb-field__label',label)); f.appendChild(control); if(hint) f.appendChild(el('span','amb-field__hint',hint)); return f;
@@ -3805,7 +3802,16 @@ export const OWNER_JS = `
   function makerForm(){ return el('section','maker-input amb-stack'); }
   var RETAINED_FORM={'add-id':'new-customer','appoint-existing':'make-an-associate','amend-id':'change-a-name-or-place','place':'place-on-the-map','stock-count':'stock-count','sale':'sale-or-purchase',
     'house-sizes':'printed-sizes','hush':'desk-reminders','loan':'loan','repay':'repayment','gift':'gift','redeem':'rewards','ledger-amend':'sale-or-purchase','offset':'offsets'};
-  function retainedForm(path){ var k=String(path).split('/').pop(); return Object.prototype.hasOwnProperty.call(RETAINED_FORM,k)?RETAINED_FORM[k]:''; }
+  /* every other kept route (Their % and Set back to 0, Make partner, an order's payment, These are one order, and any later one) has no form: its card stands in the sheet's Unsent, which has no field. A purchase is no form's: '' */
+  var UNSENT_FORM='unsent';
+  function retainedForm(path){ var k=String(path).split('/').pop(); return Object.prototype.hasOwnProperty.call(RETAINED_FORM,k)?RETAINED_FORM[k]:k==='purchase'?'':UNSENT_FORM; }
+  /* the Unsent sheet's cards, drawn afresh from what this phone keeps: a form's card is drawn when the forms are read, and an entry kept after that is read by the next open */
+  function unsentRedraw(){
+    var box=document.getElementById('makerInputs'); if(!box||!box.hasAttribute('data-read')||!box.querySelector('[data-form="'+UNSENT_FORM+'"]')) return;
+    [].forEach.call(box.querySelectorAll('[data-formof="'+UNSENT_FORM+'"]'), function(n){ n.remove(); });
+    makerRecovery(box, function(path){ return retainedForm(path)===UNSENT_FORM; });
+    sweep();
+  }
   /* 12 Oct 2026 (PHASE 4a): OPTION TILES for the few, fixed choices of a form (a book, a direction, a handover, a kind, a role, a level, yes or no): the system's
      Option recipe, a real radio each, so the group is one tab stop, the arrows move the choice and a tile is 44px. The group is a fieldset that answers where the
      select it replaces did: .value is the tile chosen ('' when none is), .disabled is the fieldset's own and shuts every tile, the radios' change bubbles to it,
@@ -3999,10 +4005,10 @@ export const OWNER_JS = `
     settledRM:'Settled (RM)', settledKg:'Settled (units)', rebateKg:'Reward (units)', delivery:'Delivery', freight:'Freight', coverUnits:'Reward used (units)', coverRM:'Reward used (RM)',
     date:'Order date', agreedOn:'Agreed on', paidOn:'Paid on', deliveredOn:'Delivered on', receivedOn:'Received on', cancelledOn:'Cancelled on', expectedOn:'Expected', unpriced:'Unpriced', cancelled:'Cancelled',
     pending:'Pending', inTransit:'In transit', defaulted:'Defaulted', rebate:'Reward', goodwill:'Goodwill', party:'Who', assoc:'Associate', downstream:'Their customer',
-    orderCode:'Order code', settle:'Settlement', note:'Note', handover:'Handover'};
+    orderCode:'Order code', settle:'Settlement', note:'Note', handover:WORD.handover};
   function fieldWord(f){ return FIELDW[f]||f; }
   /* 06 Dec 2026 (Vendors part 8): Payment, Receipt and Default left Correct a row with Paid the supplier, Goods received as a choice and Nothing arrived: a purchase's own card holds them (Money paid, Goods received, Never delivered, Part 7) */
-  var KINDW={Correction:'Change the figures', Fulfilment:'Record goods or cash moved', Cancellation:'Cancel the order'};
+  var KINDW={Correction:'Change the figures', Fulfilment:'Record goods or cash moved', Cancellation:WORD.cancelOrder};
   /* 25 Oct 2026 (Record redesign P5, his Ask F): what each choice does, under its words on its tile (the three notes the form opened with, and one for each of a purchase's) */
   var KINDD={Correction:'Restate what was typed on the row.', Fulfilment:'What was handed over or paid.', Cancellation:'Only while nothing has moved.'};
   function makerStatus(parent){
@@ -4157,7 +4163,7 @@ export const OWNER_JS = `
     parent.appendChild(gift);
     var giftParty=addSelect(gift,['Who','record.gift.party'],partyItems), giftProduct=makerTilesIn(gift,['Book','record.gift.book'],productItems);
     var giftDate=makerField(gift,['Date','record.gift.date'],'date',today), giftQty=makerField(gift,['Units','record.gift.units'],'number','1');
-    var giftHandover=makerTilesIn(gift,['Handover','record.gift.handover'],[{value:'',label:'Not yet'},{value:'collected',label:'Collected'},{value:'delivered',label:'Delivered'}]);
+    var giftHandover=makerTilesIn(gift,[WORD.handover,'record.gift.handover'],[{value:'',label:'Not yet'},{value:'collected',label:'Collected'},{value:'delivered',label:'Delivered'}]);
     var giftStatus=makerStatus(gift);
     makerButton(gift,['Send the gift','record.gift.send'],async function(send){
       var body={at:new Date().toISOString(),product:giftProduct.value,code:giftParty.value,date:giftDate.value,
@@ -4397,7 +4403,7 @@ export const OWNER_JS = `
     var id=makerForm();id.appendChild(el('h3','amb-section','New customer'));
     id.appendChild(el('p','msg','The name and place are locked on this phone before anything is sent; only a short code travels.'));
     parent.appendChild(id);
-    var idKind=makerTilesIn(id,['Role','record.add-id.role'],[{value:'customer',label:'Customer'},{value:'supplier',label:'Vendor'},
+    var idKind=makerTilesIn(id,['Role','record.add-id.role'],[{value:'customer',label:'Customer'},{value:'supplier',label:WORD.vendor},
       {value:'reseller',label:'Associate who resells'},{value:'referral',label:'Associate who introduces'},
       {value:'downstream',label:'Customer of an associate'},{value:'bucket',label:'Associate’s resale account'}]);
     var idParentItems=(catalog.associates||[]).map(function(item){return {value:item.code,label:item.code};});
@@ -5089,9 +5095,9 @@ export const OWNER_JS = `
       },null,true);
       makerAskTag(order,dec,'decline');
     }else if((order.status==='acknowledged'||order.status==='ready')&&!order.closed&&!(+order.claimed>0)&&!(+order.moved>0)){
-      var can=aActBtn(tail,['Cancel the order','order.cancel'],function(){
+      var can=aActBtn(tail,[WORD.cancelOrder,'order.cancel'],function(){
         var why=makerWhy(order);
-        makerAsk(order,can,'cancel',{title:'Cancel this order?', go:'Cancel the order', keep:'Keep the order', extra:why.nodes,
+        makerAsk(order,can,'cancel',{title:'Cancel this order?', go:WORD.cancelOrder, keep:'Keep the order', extra:why.nodes,
           say:[+order.paid>0?rm(+order.paid)+' is paid on it, so a refund to the customer opens for you to return.':'Nothing is paid on it.'],
           yes:function(){ makerMove(order,Object.assign({status:'cancelled'},why.note()),'Order cancelled.'); }});
       },null,true);
@@ -5134,11 +5140,11 @@ export const OWNER_JS = `
     'correct-a-row':'Restate, record what moved, or cancel.','reopen-a-cancelled-order':'Only if nothing was paid or handed over.',
     'new-customer':'Name and place locked on this phone first.','make-an-associate':'Their name and place stay as they are.','change-a-name-or-place':'The code changes only with them.',
     'place-on-the-map':'Keep the filed point, or file a new link.',
-    'printed-sizes':'Sizes on the printed price list.','desk-reminders':'Hide a reminder for a while.'};
+    'printed-sizes':'Sizes on the printed price list.','desk-reminders':'Hide a reminder for a while.','unsent':'Sent from this phone and not confirmed.'};
   /* a form's title is its home's word, three words at most; the sheet's head says it, so the form's own heading is read aloud and not drawn */
   var FORM_TITLE={'sale-or-purchase':'Change a row','reopen-a-cancelled-order':'Reopen an order','change-a-name-or-place':'Name or place','place-on-the-map':'Map point','new-customer':'New customer',
     'stock-count':'Stock count','repayment':'Repayment','gift':'Gift','loan':'Loan','rewards':'Rewards','offsets':'Offsets','correct-a-row':'Correct a row','make-an-associate':'Make an associate',
-    'printed-sizes':'Printed sizes','desk-reminders':'Desk reminders'};
+    'printed-sizes':'Printed sizes','desk-reminders':'Desk reminders','unsent':'Unsent'};
   function formTitle(slug){ return slug==='new-customer'&&joinForm&&joinForm.kind&&joinForm.kind.value==='supplier'?'New vendor':FORM_TITLE[slug]||slug; }
   function formsDress(box){
     [].slice.call(box.querySelectorAll('section.maker-input')).forEach(function(form){
@@ -5181,6 +5187,8 @@ export const OWNER_JS = `
     var wait=el('div','amb-stack mwait'), note=el('p','msg','Reading.'); note.setAttribute('role','status'); wait.appendChild(note); box.appendChild(wait);
     try{
       var context=await refs('/all/maker/inputs');
+      /* the sheet's Unsent: a form of no field, dressed with the rest (formsDress), where a kept entry of no form of its own has its card (06 Dec 2026, Vendors part 8, review round 1) */
+      var unsentForm=makerForm(); unsentForm.appendChild(el('h3','sr','Unsent')); box.appendChild(unsentForm);
       makerRecovery(box);
       if(!Array.isArray(context.products)||!context.products.length) throw new Error('The Desk is not ready. Try again in a minute.');
       wait.remove();
@@ -5219,8 +5227,8 @@ export const OWNER_JS = `
       var tradeDate=makerDayStep(makerField(tradeSection,['Date','record.trade.date'],'date','')), tradeQty=makerWheel(tradeSection,['Units','record.trade.units'],1);
       var tradeTotal=makerField(tradeSection,['Price','record.trade.total'],'number','','0.01');
       var tradeCash=makerField(tradeSection,['Cash paid','record.trade.cash'],'number','0','0.01');
-      var tradeMoved=makerWheel(tradeSection,['Handed over','record.trade.moved'],0,0);
-      var handover=makerTilesIn(tradeSection,['Handover','record.trade.handover'],[{value:'',label:'Not yet'},{value:'collected',label:'Collected'},{value:'delivered',label:'Delivered'}]);
+      var tradeMoved=makerWheel(tradeSection,[WORD.handedOver,'record.trade.moved'],0,0);
+      var handover=makerTilesIn(tradeSection,[WORD.handover,'record.trade.handover'],[{value:'',label:'Not yet'},{value:'collected',label:'Collected'},{value:'delivered',label:'Delivered'}]);
       var carriage=makerField(tradeSection,['Delivery','record.trade.delivery'],'number','0','0.01');
       var attribution=el('div','maker-trade-attribution'); tradeSection.appendChild(attribution);   /* 27 Oct 2026: in the form first, so its rows are the form's; moved before Who below */
       var tradeStream=makerTilesIn(attribution,['Associate','record.trade.stream'],[{value:'',label:'No'},{value:'R2',label:'Resells',aria:'They resell'},{value:'R3',label:'Referred',aria:'They introduced the buyer'}]);
@@ -5833,7 +5841,7 @@ export const OWNER_JS = `
       /* a row of the book: the buyer's code, its book and units, the Desk's figures. Its way is a word, never the row's id. */
       var r=e.row;
       f.tags=[r.product]; f.code=r.party; f.who=r.party; f.units=units(r.qty);
-      f.way={confirmed:'Agreed',ready:'Ready',paid:'Out',done:'Handed over'}[st]||(r.cancelled?'Cancelled':r.writtenOff?'Written off':'Closed');
+      f.way={confirmed:'Agreed',ready:'Ready',paid:'Out',done:WORD.handedOver}[st]||(r.cancelled?'Cancelled':r.writtenOff?'Written off':'Closed');
       f.why=r.waiting>0?'Waits under Approve':r.reward?REWARD_WORD[r.reward]:'';
       f.total=(+r.total||0)+(+r.delivery||0); f.owed=+r.owed||0;
       f.age=st==='done'||st==='ended'?ordDay(e):r.date?fmtWhen(r.date):'Undated';
@@ -6895,7 +6903,7 @@ export const OWNER_JS = `
         });
       }else if(order.status==='ready'&&Number(order.moved||0)<Number(order.qty)-0.0004){
         /* Counter Batch A: where it waits, and Change point while goods are still to hand over */
-        stageOf('Handover');
+        stageOf(WORD.handover);
         if(order.mode==='collect'&&!order.point) stage.appendChild(el('p','msg maker-point-at','No collection point named.'));
         /* 17 Nov 2026 (the order-changes plan, version 2, his answer 8): the stage keeps its one pill, every unit handed over; part of them, a finish at
            fewer, and another point are the Change sheet's, which sends each by the same road */
@@ -6914,8 +6922,8 @@ export const OWNER_JS = `
       if(!againAck&&(order.status==='acknowledged'||order.status==='ready')&&(claimsWaiting||(order.imported!==true&&order.status==='ready'&&cashHeld))){
         /* 15 Oct 2026: MONEY RECEIVED IS ONE BLOCK, in the order the money comes: their claim answered, a payment into the bank, then cash at the handover (Ready only).
            Since 16 Oct 2026 the bank and the cash are one amount and two tiles (makerPayControl). 2 Nov 2026: a part of his decision, its claims rows */
-        var money=part(null,'omoney'), moneyHead=el('h2','amb-section','Money received'), claims=aGroup(null,'oclaims');
-        money.setAttribute('aria-label','Money received');
+        var money=part(null,'omoney'), moneyHead=el('h2','amb-section',WORD.moneyReceived), claims=aGroup(null,'oclaims');
+        money.setAttribute('aria-label',WORD.moneyReceived);
         moneyHead.setAttribute('data-sect','money'); moneyHead.tabIndex=-1; money.appendChild(moneyHead); money.appendChild(claims);
         (order.payments||[]).filter(function(payment){ return payment.claim==='waiting'; }).forEach(function(payment){
           /* a claim above what the order still owes is money he recorded another way: the Desk's Received, already recorded */
@@ -6977,7 +6985,7 @@ export const OWNER_JS = `
   /* a send that landed: the sheet shuts, and the answer stands on the card once the orders are read again */
   function lotDone(o,said){ vSheetShut(); Promise.resolve(loadMaker()).then(function(){ makerSay('lot:'+o.rid,said); }); }
   var LOT_CHIP={'Late':['ember','Late'],'Goods short':['copper','Goods short'],'Goods received, unpaid':['copper','To pay'],'Ordered':['brass','Ordered'],'On the way':['brass','On the way'],
-    'Goods part received':['brass','Goods part received'],'Goods received and paid':['verdigris','Goods received'],'Cancelled':['mist','Cancelled'],'Never delivered':['mist','Never delivered']};
+    'Goods part received':['brass','Goods part received'],'Goods received and paid':['verdigris',WORD.goodsReceived],'Cancelled':['mist','Cancelled'],'Never delivered':['mist',WORD.neverDelivered]};
   function lotLateDays(o){ return o.expectedOn?Math.round((Date.parse(tripToday())-Date.parse(o.expectedOn))/864e5):0; }
   /* THE BAND, THE STEPS AND THE BILL: the Counter's own band (oBandOf) with the lot's state and the side as chips beside its rid, the day it was ordered (or its goods received) and the day expected,
      and a foot of the book's mark with its units and the vendor's code; the steps Ordered, Paid and Goods received; the Bill */
@@ -7003,7 +7011,7 @@ export const OWNER_JS = `
     }
     lotStepOf('done','Ordered',lotDay(o.date),'Done','pos');
     lotStepOf(paid?'done':inAll?'now':'','Paid',paid?'':+o.cash>0.004?'RM '+stepRm(o.cash)+'/'+stepRm(o.total):'',paid?'Done':inAll?'Now':'',paid?'pos':inAll?'warn':'').setAttribute('data-step','paid');
-    lotStepOf(inAll?'done':'now','Goods received',inAll&&o.receivedOn?lotDay(o.receivedOn):'',inAll?'Done':late?'Late':'Now',inAll?'pos':late?'neg':'warn').setAttribute('data-step','goods');
+    lotStepOf(inAll?'done':'now',WORD.goodsReceived,inAll&&o.receivedOn?lotDay(o.receivedOn):'',inAll?'Done':late?'Late':'Now',inAll?'pos':late?'neg':'warn').setAttribute('data-step','goods');
     return ol;
   }
   /* the Bill opens on the sale's two meter rows, Goods received and Paid, while the lot is in play, then Goods, Freight, Total, Paid, and To pay (the engine's oweRM, its freight said beside it) or Settled */
@@ -7018,7 +7026,7 @@ export const OWNER_JS = `
     if(o.expectedOn&&lotLive(o)&&+o.oweUnits>0.004){ var dl=lotLateDays(o); R.push({k:'Expected', v:fmtWhen(o.expectedOn)+(dl>0?', '+dl+' d late':''), vcls:dl>0?'amb-neg':'', at:['data-expected','']}); }
     if(lotLive(o)){
       var p=paceOf({qty:+o.qty||0, total:+o.total||0, delivery:0, moved:+o.recv||0},owe);
-      if(p) lead=paceMeterRows(o,p,['Goods received','Paid'],[paceNum(p.moved)+' of '+units(p.qty),rmShort(p.paid)+' of '+rmShort(p.whole)],[paceNum(p.moved)+' of '+paceNum(p.qty)+' units received',rmShort(p.paid)+' of '+rmShort(p.whole)+' paid']);
+      if(p) lead=paceMeterRows(o,p,[WORD.goodsReceived,'Paid'],[paceNum(p.moved)+' of '+units(p.qty),rmShort(p.paid)+' of '+rmShort(p.whole)],[paceNum(p.moved)+' of '+paceNum(p.qty)+' units received',rmShort(p.paid)+' of '+rmShort(p.whole)+' paid']);
     }
     var bill=oBillOf('Bill',R,lead); bill.setAttribute('data-lot',o.rid); return bill;
   }
@@ -7126,7 +7134,7 @@ export const OWNER_JS = `
     /* review round 2: WHILE A MOVE ON IT WAITS UNDER APPROVE the sheet holds its money and its goods. Nothing before Approve refuses a second Receipt on the same rid (makerAmendmentRoom holds one back only
        behind a Correction of units received), so Paid now and Goods received are not drawn, and never sent, until that move is decided there; the terms stay open (lotHeld, as on the card) */
     var held=lotHeld(o)>0;
-    if(held){ var hw=el('p','amb-field__hint maker-facts','A move on this purchase waits under Approve. Decide it there first to change Paid now or Goods received.'); hw.setAttribute('data-lot-held',''); b.appendChild(hw); }
+    if(held){ var hw=el('p','amb-field__hint maker-facts','A move on this purchase waits under Approve. Decide it there first to change Paid now, Goods received or the other fields.'); hw.setAttribute('data-lot-held',''); b.appendChild(hw); }
     var cash=makerField(b,[WORD.paidNow,'lot.change-paid',o.rid],'number','');
     cash.placeholder='0'; cash.closest('.amb-field').appendChild(el('span','amb-field__hint',rm(o.cash)+' paid; '+rm(o.oweRM)+' to pay'+(f>0.004?'; freight '+rm(f)+' apart':'')+'.'));
     var got=makerWheel(b,['Goods received, of '+units(o.qty),'lot.change-goods',o.rid],recv,0);
@@ -7143,7 +7151,9 @@ export const OWNER_JS = `
     /* 06 Dec 2026 (Vendors part 8, Record retired; owed to this part by Part 7's review): what this sheet has no field for, a lowered Paid now (a Correction naming the cash it was read with, his answer of 25 Nov 2026),
        the day, the book, the vendor or the day received, is the Change a row sheet, the one function that changes any row of the book; Other fields opens it on this lot's row */
     var oth=sAction('Other fields','lot.other',o.rid); oth.addEventListener('click',function(){ vSheetShut(); amendFor(o.rid); });
-    var othG=sGroup(null); othG.list.appendChild(sLi(oth)); othG.appendChild(sFoot('The day, the book, the vendor, a lowered Paid now, or what moved since.')); b.appendChild(othG);
+    var othG=sGroup(null); othG.list.appendChild(sLi(oth)); othG.appendChild(sFoot('The day, the book, the vendor, a lowered Paid now, or what moved since.'));
+    /* round 1 of Part 8's review: Change a row sends cash paid and units received again, the road the held sheet shuts above, so while a move waits under Approve Other fields is not offered either */
+    if(!held) b.appendChild(othG);
     var send=aBtn('Send','amb-pill amb-pill--block','lot.change-send',o.rid);
     S.foot.appendChild(send); S.foot.appendChild(S.say); S.foot.appendChild(el('p','amb-field__hint','It waits under Approve.'));
     send.addEventListener('click',async function(){
@@ -7391,7 +7401,7 @@ export const OWNER_JS = `
   function tripPayBlock(card,t,key){
     var pay=el('div','maker-fields trippay'), said=el('p','msg'), shown=el('div','tripsplit'), rec=null;
     said.setAttribute('role','status');
-    card.appendChild(el('h3','amb-section','Money received'));
+    card.appendChild(el('h3','amb-section',WORD.moneyReceived));
     var held=tripRead[t.trip];
     var amount=makerField(pay,['Paid, RM, cash or bank','trip.pay-amount',t.trip],'number',held?held.amount:'');
     function drop(){ shown.textContent=''; if(rec){ var c=rec.nextSibling; if(c&&c.getAttribute&&c.getAttribute('data-act')==='trip.pay.cancel-retained'&&c.hidden) c.remove(); rec.remove(); rec=null; } }
@@ -7670,7 +7680,7 @@ export const OWNER_JS = `
     var t=moveBits(m,handover), u=m.undone?', undone':'';
     return (u?t.slice(0,t.length-u.length):t)+(m.date?', '+fmtWhen(m.date):'')+u;
   }
-  function moveStepKind(m){ return m.cash?'Payment':m.kg?'Handover':({Correction:'Correction',Modification:'Size and price',Cancellation:'Cancellation'})[m.kind]||'Step'; }
+  function moveStepKind(m){ return m.cash?'Payment':m.kg?WORD.handover:({Correction:'Correction',Modification:'Size and price',Cancellation:'Cancellation'})[m.kind]||'Step'; }
   function undoGo(h){
     var u=h.undo, a=u.after;
     if(u.kind==='terms') return 'Undo: '+h.rid+' at '+rm(a.total);
@@ -7921,7 +7931,7 @@ export const OWNER_JS = `
     var tb=el('table','amb-table amb-table--even apnow'), hd=el('tr'), body=el('tbody'), thead=el('thead');
     [['',''],['Now','col'],['After','col']].forEach(function(h,i){ var th=el('th',i?'is-num':'',h[0]); if(h[1]) th.setAttribute('scope','col'); hd.appendChild(th); });
     thead.appendChild(hd); tb.appendChild(thead);
-    [['Paid',rm(fg.now.paid),rm(fg.after.paid)],['Owed',rm(fg.now.owed),rm(fg.after.owed)],['Handed over',handedFig(fg.now),handedFig(fg.after),', units']].forEach(function(r){
+    [['Paid',rm(fg.now.paid),rm(fg.after.paid)],['Owed',rm(fg.now.owed),rm(fg.after.owed)],[WORD.handedOver,handedFig(fg.now),handedFig(fg.after),', units']].forEach(function(r){
       var tr=el('tr'), th=el('th','',r[0]); th.setAttribute('scope','row'); if(r[3]) th.appendChild(el('span','amb-vh',r[3])); tr.appendChild(th);
       tr.appendChild(el('td','is-num',r[1]));
       var td=el('td','is-num');
@@ -8924,6 +8934,8 @@ export const OWNER_JS = `
   /* 06 Dec 2026 (Vendors part 8, the word table): THE WORDS OF THE DESK THAT REACH A SCREEN pass here, the book's name never said and a vendor never a supplier in any case (the Desk's own sentences keep the word, the stored kind stays supplier);
      a refusal's Details, an Approve line and a flag are drawn through it */
   function noBook(text){ return String(noBookOf(text)).replace(/\\bSupplier(s?)\\b/g,'Vendor$1').replace(/\\bsupplier(s?)\\b/g,'vendor$1'); }
+  /* 06 Dec 2026 (Vendors part 8, review round 1): the Desk's five refusals that send him to Add ID say "Salt Admin > Add ID", a place that is New customer or New vendor now; Details says so too, the Worker's own words (src/maker-inputs.js, read by every client of it) left as they are */
+  function noAddId(text){ return String(text==null?'':text).replace(/ under Salt Admin > Add ID/g,' with New customer or New vendor'); }
   function noBookOf(text){
     return String(text==null?'':text).replace(BOOKS,function(w,k,at,all){ var before=all.slice(0,at); return /\\bthe\\s+$/i.test(before)?'book':/(^|[.!?]\\s)$/.test(before)?'The book':'the book'; });
   }
@@ -9491,7 +9503,7 @@ export const OWNER_JS = `
   function goodsNeed(r){
     return item('now','orders','To hand over','g:'+r.rid, r.date||'', {who:r.party, head:'Hand over to ', mark:r.product, what:units(r.units)+' paid, not handed over',
       why:r.date?'Ordered '+fmtWhen(r.date)+'.':'', open:function(){ owedGo(r,'[data-amend]'); }}, function(c){
-      var b=pill(['Handover','need.owed-hand',r.rid]); b.addEventListener('click', function(){ owedGo(r,'[data-amend]'); }); c._add(b);
+      var b=pill([WORD.handover,'need.owed-hand',r.rid]); b.addEventListener('click', function(){ owedGo(r,'[data-amend]'); }); c._add(b);
     });
   }
   /* the Watch cards: an override in force, a notice set. 15 Oct 2026 (plan 1, part 5): THE DESK'S OWN COUNT IS NO CARD. "The Desk shows 4 for you" named

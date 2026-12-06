@@ -2054,13 +2054,17 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   **The old addresses land on the new homes**: `#record` and `#record/entry` on Vendors, `#record/customers` on Customers, `#record/pricing` on Settings, Pricing, `#record/approve` on Orders, Approve; `#row/<rid>` and
   `#tip/<id>` open Change a row and Desk reminders over the place he was on, replacing their own address with its.
   **An entry kept on this phone and not confirmed** (`RETAINED_FORM`, `retainedForm`) is drawn above its own form in the forms' sheet (`makerRecovery`, with Resend, Update and send and Discard) and opens there from the banner and
-  the Soon card on Needs you (`unsentOpen`); with entries for more than one home the banner goes to Needs you, where each has a card. A customer's % and a partner have no form of their own, so their kept entry opens that account;
-  a kept purchase opens Log a purchase.
+  the Soon card on Needs you (`unsentOpen`); with entries for more than one home the banner goes to Needs you, where each has a card. A customer's % (and Set back to 0), a partner, an order's payment and These are one order
+  have no form of their own, so any kept route `RETAINED_FORM` does not name stands in the sheet's **Unsent** (`UNSENT_FORM`, a form of no field, titled Unsent): its cards, Resend and Discard (no Update and send, which holds no
+  name to update), drawn afresh each time it opens so an entry kept after the forms were read has its card, and the sheet shuts when its last card goes. Before round 1 of Part 8's review those four had no card anywhere, and every
+  later send on their route was refused as half sent. A kept purchase opens Log a purchase.
   **The words**: one table, `WORD` (stmt/owner.js), holds the act's words both sides share (Money received and Money paid, Handed over and Goods received, Payment received and Payment made, Cancel the order, Never delivered, Paid now,
-  Goods received now, Log a purchase, Vendor); Approve's `AP_WORD`, a purchase's pills, sheets and rows read it, so a card, a sheet and Approve say one act one way. **No screen says "supplier" in any case**: the Desk's words that
+  Goods received now, Handover, Log a purchase, Vendor), and test/record-retired.mjs F5 holds that every word of it is read as `WORD.<key>` and stands as its own quoted literal nowhere else; Approve's `AP_WORD`, a purchase's pills,
+  sheets and rows read it, so a card, a sheet and Approve say one act one way. **No screen says "supplier" in any case**: the Desk's words that
   reach a screen (a refusal's Details, an Approve flag) pass `noBook`, which says vendor, and the stored kind and the Desk's key stay `supplier`. Retired with Correct a row's purchase kinds: "Paid the supplier", Goods received as a
   choice and "Nothing arrived" (Payment, Receipt and Default are the purchase card's: Money paid, Goods received, Never delivered); Correct a row keeps Change the figures, Record goods or cash moved and Cancel the order. The five
-  refusals that sent him to "Record, New customer" now send him to **New vendor, or New customer, at the head of its list**.
+  refusals that sent him to "Record, New customer" now send him to **New vendor, or New customer, at the head of its list**, and their Details, which is the Worker's own sentence ("under Salt Admin > Add ID"), says "with New customer or New vendor"
+  (`noAddId`; the Worker's words in src/maker-inputs.js stay as they are, since every client of the Worker reads them, and a change of them is a Full-kind change of its own).
 - **Record on the Salt Commodities system** (25 Oct 2026, his canvas Salt Admin Record and his answers to its Asks A to N, K declined;
   `test/admin-record-*.mjs`, each with its mutations). **The parts** are the Nav bar's text tab row (`ADMIN_NAVS`, never the slider), the count of what waits
   unsent on this phone in a part beside its word (`unsentParts`). **A form's row** is its name, one line saying what it is for (`FORM_WHAT`), a count where the
@@ -3143,7 +3147,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `need.withdraw` | Needs you's Pending card for an offer of his waiting on their yes (key: f:<order>) | Asks once on the card; Yes sends the order card's own withdraw with its request id (22 Oct 2026). |
 | `need.fix` | Needs you card for an entry that did not get through | Opens Orders > Approve, where it is mended. Sends nothing. |
 | `need.check` | Needs you card for queue keys the Desk could not read | Opens Orders > Approve. Sends nothing. |
-| `need.unsent` | Needs you card for an entry kept on this phone and not confirmed | Opens the entry's own form in the forms' sheet, its card above the form, to send again, update or discard; a kept customer's % or partner, which have no form, opens that account; a kept purchase opens Log a purchase. |
+| `need.unsent` | Needs you card for an entry kept on this phone and not confirmed | Opens the entry's own form in the forms' sheet, its card above the form, to send again, update or discard; a kept customer's %, partner, order payment or order join, which have no form, opens the sheet's Unsent with its card; a kept purchase opens Log a purchase. |
 | `need.count` | Needs you, Stock by book, under its list: Count the shelf, 06 Dec 2026 (Vendors part 8) | Opens the Stock count form in the forms' sheet. Sends nothing itself. |
 | `need.hours` | Needs you's open card for an override of the hours (a Watch card has no control on the list) | Opens Shop > Hours. |
 | `need.notice` | Needs you's open card for the notice set (a Watch card has no control on the list) | Opens Shop > Notice. |
