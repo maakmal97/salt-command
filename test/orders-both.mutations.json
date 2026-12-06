@@ -210,6 +210,36 @@
     "replace": "if(false) return;   /* review round 1"
   },
   {
+    "name": "H2 the Change sheet draws Paid now and Goods received while a move waits (review round 2)",
+    "file": "stmt/owner.js",
+    "find": "    if(held) [cash,got].forEach(function(c){ c.closest('.amb-field').hidden=true; });\n",
+    "replace": ""
+  },
+  {
+    "name": "H2 the Change sheet does not say why its money and goods are held (review round 2)",
+    "file": "stmt/owner.js",
+    "find": "hw.setAttribute('data-lot-held',''); b.appendChild(hw); }",
+    "replace": "hw.setAttribute('data-lot-held',''); }"
+  },
+  {
+    "name": "H2 a Send sends the goods and the money a hidden field holds (review round 2)",
+    "file": "stmt/owner.js",
+    "find": "if(held){ up=false; down=false; pay=0; }",
+    "replace": "if(false){ up=false; down=false; pay=0; }"
+  },
+  {
+    "name": "H2 a held sheet sends no terms either (review round 2)",
+    "file": "stmt/owner.js",
+    "find": "if(held){ up=false; down=false; pay=0; }",
+    "replace": "if(held){ up=false; down=false; pay=0; fields={}; terms=false; }"
+  },
+  {
+    "name": "H2 every lot's Change sheet holds its money and goods, a move waiting or not (review round 2)",
+    "file": "stmt/owner.js",
+    "find": "var held=lotHeld(o)>0;",
+    "replace": "var held=true;"
+  },
+  {
     "name": "T1 the fold forgets what a payment was measured on",
     "file": "engine/apply.mjs",
     "find": "if (r.cash != null && Number.isFinite(+r.cash)) entry.pay.drafted = +r.cash;",

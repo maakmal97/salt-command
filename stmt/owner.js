@@ -7151,9 +7151,14 @@ export const OWNER_JS = `
      that does not land; what landed is not sent again. Money over what is to pay now waits for a change of terms to be approved, as on a sale. */
   function lotChange(o,from){
     var S=lotSheet('Change',o,from), b=S.body, f=+o.freight||0, recv=+o.recv||0, gone={};
+    /* review round 2: WHILE A MOVE ON IT WAITS UNDER APPROVE the sheet holds its money and its goods. Nothing before Approve refuses a second Receipt on the same rid (makerAmendmentRoom holds one back only
+       behind a Correction of units received), so Paid now and Goods received are not drawn, and never sent, until that move is decided there; the terms stay open (lotHeld, as on the card) */
+    var held=lotHeld(o)>0;
+    if(held){ var hw=el('p','amb-field__hint maker-facts','A move on this purchase waits under Approve. Decide it there first to change Paid now or Goods received.'); hw.setAttribute('data-lot-held',''); b.appendChild(hw); }
     var cash=makerField(b,['Paid now, RM','lot.change-paid',o.rid],'number','');
     cash.placeholder='0'; cash.closest('.amb-field').appendChild(el('span','amb-field__hint',rm(o.cash)+' paid; '+rm(o.oweRM)+' to pay'+(f>0.004?'; freight '+rm(f)+' apart':'')+'.'));
     var got=makerWheel(b,['Goods received, of '+units(o.qty),'lot.change-goods',o.rid],recv,0);
+    if(held) [cash,got].forEach(function(c){ c.closest('.amb-field').hidden=true; });
     var qty=makerWheel(b,['Units','lot.change-units',o.rid],+o.qty||0);
     var tot=makerField(b,['Price, RM','lot.change-total',o.rid],'number',(+o.total||0).toFixed(2));
     tot.closest('.amb-field').appendChild(el('span','amb-field__hint','The lot\\u2019s total, freight apart.'));
@@ -7173,6 +7178,7 @@ export const OWNER_JS = `
       if(fr.value!==''&&Math.abs(fv-f)>0.004) fields.freight=fv;
       if(!dueBox.hidden&&due.value!==(o.expectedOn||'')) fields.expectedOn=due.value||null;
       var terms=Object.keys(fields).length>0, up=got.value!==''&&g>recv+0.0004, down=got.value!==''&&g<recv-0.0004;
+      if(held){ up=false; down=false; pay=0; }   /* review round 2: held, whatever a hidden field holds */
       if(!(pay>=0)){ S.say.textContent='Paid now is a figure, more than nothing. Nothing was sent.'; return; }
       if(!terms&&!up&&!down&&!(pay>0)){ S.say.textContent='Change a figure first.'; return; }
       if(terms&&!gone.terms&&pay>(+o.oweRM||0)+0.004){ S.say.textContent='The change waits for your Approve, so pay more than the '+rm(o.oweRM)+' to pay now once it is approved. Nothing was sent.'; return; }

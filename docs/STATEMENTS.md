@@ -2837,7 +2837,8 @@ His yes to Asks A to J (relayed by the moderator, 25 Oct 2026), canvas Salt Admi
   (`orderCard` given a lot by `lotOrder`), whose controls post only `/all/maker/inputs/ledger-amend` with the lot's rid or `/all/maker/inputs/edit` (the `lot.*` acts below). Review round 1
   (06 Dec 2026): To do files its purchases ahead of its sales, as the canvas OrdersPhone draws them; Done's line says the money its sales brought in as settled and its purchases apart, never adding
   the two; a lot with a move waiting under Approve (a pending row amending its rid, which the review read holds, since the inputs route drafts it before it answers) says Waits under Approve on its
-  row and its card, offers no pill and no move, is not counted his to pay and draws no Needs you card; a read of the purchases that fails is said after Orders' lead and on Needs you's banner, with
+  row and its card, offers no pill and no move, is not counted his to pay and draws no Needs you card, and (review round 2) its Change sheet holds Paid now and Goods received, drawing and
+  sending neither until that move is decided, its terms still open, since nothing before Approve refuses a second Receipt on the same rid; a read of the purchases that fails is said after Orders' lead and on Needs you's banner, with
   its Retry, and forgotten by the next read that gets through; a log whose read failed is read again on Orders' tick. **Deviations from the canvas, recorded for him**: PurchasePhone and
   OrdersWide1180 draw the lot's own moves in its Order log (New purchase, Payment made), as a sale's log is its History, but the one read of a row's moves (`/all/maker/undo`, `makerUndo`) refuses
   a purchase's rid and the list reading carries none, so the log holds the delivery marks and the notes alone until a read serves a lot's moves; and the card's band says Ordered and the day where
@@ -3102,8 +3103,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `lot.pay-cash` | Money paid, the sheet (key: the rid) | Paid now, RM: what is to pay at first, the freight said beside it. |
 | `lot.pay-on` | Money paid | Paid on, today at first. |
 | `lot.pay-send` | Money paid, Send (key: the rid) | Posts a Payment ({at, rid, kind Payment, date, cash}) to `/all/maker/inputs/ledger-amend`; it waits under Approve. |
-| `lot.change-paid` | Change, the sheet (key: the rid) | Paid now, RM, empty at first: a Payment. |
-| `lot.change-goods` | Change (key: the rid) | Goods received, of the lot's units: more is a Receipt of the difference, less a Correction of the units received naming the units it was read with (expect). |
+| `lot.change-paid` | Change, the sheet (key: the rid) | Paid now, RM, empty at first: a Payment. Not drawn, and never sent, while a move on the lot waits under Approve (review round 2). |
+| `lot.change-goods` | Change (key: the rid) | Goods received, of the lot's units: more is a Receipt of the difference, less a Correction of the units received naming the units it was read with (expect). Not drawn, and never sent, while a move on the lot waits under Approve (review round 2). |
 | `lot.change-goods.down` | Change | Steps the units received one size down. |
 | `lot.change-goods.up` | Change | Steps the units received one size up. |
 | `lot.change-units` | Change (key: the rid) | Units: a Correction of qty. |
@@ -3112,7 +3113,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `lot.change-total` | Change (key: the rid) | Price, RM, the lot's total, freight apart: a Correction of total. |
 | `lot.change-freight` | Change (key: the rid) | Freight, RM: a Correction of freight. |
 | `lot.change-expected` | Change (key: the rid) | Expected, shown while the lot is not wholly received: a Correction of expectedOn, emptied to clear it. |
-| `lot.change-send` | Change, Send (key: the rid) | Posts, in order and stopping at the first refused, a Correction of the terms changed, the goods (a Receipt or a Correction of units received) and a Payment, each to `/all/maker/inputs/ledger-amend` with the lot's rid; what landed is not sent again. |
+| `lot.change-send` | Change, Send (key: the rid) | Posts, in order and stopping at the first refused, a Correction of the terms changed, the goods (a Receipt or a Correction of units received) and a Payment, each to `/all/maker/inputs/ledger-amend` with the lot's rid; what landed is not sent again. While a move on the lot waits under Approve it sends the terms alone (review round 2). |
 | `need.agree` | Needs you card for an order placed | Opens that order's full card in Orders, where the delivery charge and the window are asked. Books nothing. |
 | `need.reply` | Needs you card for a message asked | Opens that thread (an order's question, the order's card). Sends nothing. |
 | `need.review` | Needs you card for an order with several payments waiting, or a step to send again | Opens that order's card. Books nothing. |

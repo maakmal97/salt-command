@@ -25,6 +25,7 @@
  *   N2  the rail's Orders count is every open order on both sides (Ask A); Needs you's lead says what is to pay
  *   N3  a read of the purchases that failed is said on Orders' lead and Needs you's banner, and forgotten when a read gets through (review round 1)
  *   H1  a lot with a move waiting under Approve says so on its row and its card, offers no pill and no move, is not his to pay, and draws no Needs you card (review round 1)
+ *   H2  and its Change sheet, which stays, holds Paid now and Goods received while that move waits, drawing neither and sending neither whatever they hold, its terms open (review round 2)
  *   T1  the tap: a payment on a lot measured before other money reached the lot is refused at Approve by payFault, through the Book's own tap (bookEntry, planBatch)
  *   D1  the act audit takes the purchase card and its sheets; D2, D3 every control of them 44px by the system's rule and nothing wider than the screen at 390, 1180, 1440 and 1920; D4 the recipes worn,
  *       every class Ambient's, the site layer's, the sale card's own or a named hook
@@ -385,6 +386,18 @@ export async function run({ ok, pageWork }) {
         && !card71.pill && card71.change && card71.said === "A move on this purchase waits under Approve. Decide it there first." && pill73 && J(needs) === J(["lot:p073"]),
       "H1 a lot with a move waiting under Approve says so on its row in place of its reason and draws no move, its card says why and offers no pill (Change stays), its money is not his to pay, and Needs you draws no card for it; a lot with none is as it was: "
         + J({ r71, r70, r73, lead, card71, pill73, needs }));
+      /* review round 2 (H2): Change stays, so its sheet holds what the pill would have sent: nothing before Approve refuses a second Receipt on the same rid. p070's Receipt of 12.5 units waits */
+      await openRow(p, "lot:p070", "todo"); await press(p, byAct(cardOf(d, "lot:p070"), "lot.change"));
+      const sh = sheet(p), L = sh ? labels(sh) : [], heldSaid = sh ? t(sh.querySelector(".amb-sheet__body [data-lot-held]")) : "";
+      ok(J(L) === J(["Units", "Price, RM", "Freight, RM", "Expected"]) && heldSaid === "A move on this purchase waits under Approve. Decide it there first to change Paid now or Goods received.",
+        "H2 the Change sheet of a lot whose move waits under Approve draws Units, Price, Freight and Expected, not Paid now or Goods received, and says why: " + J({ L, heldSaid }));
+      const from = p.posts.length;
+      if (sh) { put(p, byAct(sh, "lot.change-goods"), "12.5"); put(p, byAct(sh, "lot.change-paid"), "100"); await press(p, byAct(sh, "lot.change-send")); }
+      const none = posts(p, from).length, firstSaid = sh ? t(sh.querySelector('.amb-sheet__foot [role="status"]')) : "";
+      if (sh) { put(p, byAct(sh, "lot.change-freight"), "7"); await press(p, byAct(sh, "lot.change-send")); }
+      const sent = posts(p, from).map((x) => { const b = { ...x.body }; delete b.at; return [x.route, b]; });
+      ok(none === 0 && firstSaid === "Change a figure first." && J(sent) === J([[AMEND, { rid: "p070", kind: "Correction", date: TODAY, fields: { freight: 7 } }]]),
+        "H2 and its Send sends no Receipt and no Payment, whatever a held field holds: the goods and the money alone send nothing, and with a term changed the Correction goes alone: " + J({ none, firstSaid, sent }));
     } finally { p.w.close(); }
   });
 
