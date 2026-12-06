@@ -1,12 +1,16 @@
 /* test/bulk-read-reason.mjs: 06 Dec 2026, Counter A step 0.1. THE PUBLISH SAYS WHY ITS BULK READ FELL BACK, BY A FIXED REASON CLASS, AND TIMES EACH PHASE.
  * The account bulk read fell back to a read a key on every run and threw its reason away; the run log is PUBLIC, so the reason is a word of a fixed list
  * and integers, never wrangler's output, a key, a value or any text of the store's answer (a parse or wrangler error can quote it).
- *   B1  the warning names each failure kind: wrangler-exit (with its exit status), parse (no object, and one that does not parse), shape, missing, value
- *   B2  a status that is not an integer reads "none", and nothing planted in an error, its streams, a key or a value reaches the log
- *   B3  the fallback still reads each record, and an answer that verifies warns of nothing
- *   B4  one phases line per publish: setup, export, seal, write, read-back, desk; a read-back that fails prints the phases it ran
+ *   B1  the warning names each failure kind: wrangler-exit (with its exit status), buffer (Node cut the answer off, its partial length kept), signal, spawn,
+ *       parse (no object, and one that does not parse), shape, missing, value
+ *   B2  a status that is not an integer and a signal that is not a signal's name read "none", a throwing getter cannot break the fallback, and nothing planted in
+ *       an error, its streams, a key or a value reaches the log
+ *   B3  the fallback still reads each record, an answer that verifies warns of nothing, and the bulk get's stderr is piped so wrangler's words cannot reach the log
+ *   B4  one phases line per publish: setup, book, restock, cards, seal, fixtures, write, read-back, desk, each lap holding the wrangler reads its name says (the
+ *       clock counts spawns); a read-back that fails prints the phases it ran
  *   B5  the bulk read's warning reaches the publish's own log (the old words are gone)
  *   B6  the Book export times compact, fetch, notes, write, derive and derived in one line, and a failing step ends it, named
+ *   B7  the export's report goes to the log line by line and to the step summary's file when the run has one, and to no file when it has none
  * Every assertion is red under its own mutation (test/bulk-read-reason.mutations.json). */
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -14,8 +18,9 @@ import { tmpdir } from "node:os";
 
 const PLANT = "sk-live-PLANTED-7f3a9c";
 const ASKED = [{ key: "u:aaaa-bbbb", value: "v1" }, { key: "u:cccc-dddd", value: "v2" }];
-const line = (kind, status, chars, keys, absent) => "::warning::the account bulk read did not verify every record (reason " + kind + ", exit status " + status
-  + ", answer " + chars + " chars, " + keys + " keys back of 2 asked, " + absent + " absent); checking each account record separately";
+const line = (kind, o = {}) => "::warning::the account bulk read did not verify every record (reason " + kind + ", exit status " + (o.status ?? "none")
+  + ", signal " + (o.signal ?? "none") + ", answer " + (o.chars ?? "none") + " chars, stderr " + (o.errs ?? "none") + " chars, " + (o.keys ?? "none")
+  + " keys back of 2 asked, " + (o.absent ?? "none") + " absent); checking each account record separately";
 
 export async function run({ ok }) {
   const P = await import("../tools/stmt-publish.mjs");
@@ -26,19 +31,27 @@ export async function run({ ok }) {
   try {
     /* ---- B1, B2, B3: readAccountWrites against a wrangler that answers as told ---- */
     const attempt = (answer) => {
-      const lines = [], was = console.log, spawned = [];
+      const lines = [], was = console.log, spawned = [], bulk = [];
       console.log = (...m) => lines.push(m.join(" "));
       let got = null;
       try {
-        got = P.readAccountWrites(ASKED, tmp, (cmd, argv) => {
+        got = P.readAccountWrites(ASKED, tmp, (cmd, argv, opts) => {
           spawned.push(argv.slice(argv.indexOf("kv")).join(" "));
-          if (argv.includes("bulk")) { if (answer instanceof Error) throw answer; return answer; }
+          if (argv.includes("bulk")) { bulk.push(opts); if (answer instanceof Error) throw answer; return answer; }
           return "one-by-one:" + argv[argv.length - 1];
         });
       } finally { console.log = was; }
-      return { lines, got, spawned, warns: lines.filter((l) => /^::warning::the account bulk read/.test(l)) };
+      return { lines, got, spawned, bulk, warns: lines.filter((l) => /^::warning::the account bulk read/.test(l)) };
     };
     const exit7 = attempt(Object.assign(new Error("Command failed: npx wrangler kv bulk get " + PLANT), { status: 7, stderr: "X [ERROR] " + PLANT, stdout: PLANT }));
+    const BIG = 1048576, buffer = attempt(Object.assign(new Error("spawnSync npx ENOBUFS " + PLANT), { code: "ENOBUFS", signal: "SIGTERM", status: null, stdout: PLANT + "z".repeat(BIG), stderr: "" }));
+    const killed = attempt(Object.assign(new Error("killed " + PLANT), { status: null, signal: "SIGKILL", stdout: "", stderr: PLANT }));
+    const noStart = attempt(Object.assign(new Error("spawn " + PLANT), { code: "ENOENT", status: null, signal: null })), noRight = attempt(Object.assign(new Error("spawn " + PLANT), { code: "EACCES", status: null }));
+    const both = attempt(Object.assign(new Error("both " + PLANT), { status: 1, signal: "SIGTERM" }));
+    const planted = attempt(Object.assign(new Error("odd " + PLANT), { code: PLANT, status: 3 }));
+    const trap = Object.assign(new Error("trap " + PLANT), { signal: "SIGTERM", code: "ENOBUFS" });
+    Object.defineProperty(trap, "status", { get() { throw new Error(PLANT); } });
+    const trapped = attempt(trap);
     const exitStr = attempt(Object.assign(new Error("boom " + PLANT), { status: PLANT, signal: PLANT }));
     const noObject = "banner " + PLANT, noObjectAt = attempt(noObject);
     const broken = '{"u:aaaa-bbbb": ' + PLANT + "}", brokenAt = attempt(broken);
@@ -47,25 +60,41 @@ export async function run({ ok }) {
     const odd = JSON.stringify({ "u:aaaa-bbbb": { value: { s: PLANT } }, "u:cccc-dddd": null }), oddAt = attempt(odd);
     const good = attempt("\n" + JSON.stringify({ "u:aaaa-bbbb": "v1", "u:cccc-dddd": { value: "v2" } }, null, 2));
 
-    ok(exit7.warns.length === 1 && exit7.warns[0] === line("wrangler-exit", 7, "none", "none", "none"),
-      "B1: a wrangler that exits non-zero is named wrangler-exit, with its exit status and no answer: " + exit7.warns.join(" | "));
-    ok(noObjectAt.warns.length === 1 && noObjectAt.warns[0] === line("parse", 0, noObject.length, "none", "none"),
+    ok(exit7.warns.length === 1 && exit7.warns[0] === line("wrangler-exit", { status: 7, chars: PLANT.length, errs: ("X [ERROR] " + PLANT).length }),
+      "B1: a wrangler that exits non-zero is named wrangler-exit, with its exit status and the lengths of its streams: " + exit7.warns.join(" | "));
+    ok(buffer.warns.length === 1 && buffer.warns[0] === line("buffer", { signal: "SIGTERM", chars: PLANT.length + BIG, errs: 0 }),
+      "B1: an answer Node cut off at its buffer (ENOBUFS, status none) is named buffer, with the signal and the length it had reached: " + buffer.warns.join(" | "));
+    ok(killed.warns.length === 1 && killed.warns[0] === line("signal", { signal: "SIGKILL", chars: 0, errs: PLANT.length }),
+      "B1: a process ended by a signal, with no status, is named signal, with the signal's name: " + killed.warns.join(" | "));
+    ok(noStart.warns.length === 1 && noStart.warns[0] === line("spawn") && noRight.warns.length === 1 && noRight.warns[0] === line("spawn"),
+      "B1: a process that did not start (ENOENT, EACCES) is named spawn: " + noStart.warns.concat(noRight.warns).join(" | "));
+    ok(both.warns.length === 1 && both.warns[0] === line("wrangler-exit", { status: 1, signal: "SIGTERM" }),
+      "B1: a process that exited with a status is wrangler-exit even when a signal's name is on the error: " + both.warns.join(" | "));
+    ok(planted.warns.length === 1 && planted.warns[0] === line("wrangler-exit", { status: 3 }),
+      "B1: a code of no kind the list knows leaves the class at wrangler-exit: " + planted.warns.join(" | "));
+    ok(noObjectAt.warns.length === 1 && noObjectAt.warns[0] === line("parse", { status: 0, chars: noObject.length }),
       "B1: an answer with no JSON object in it is parse, with its length: " + noObjectAt.warns.join(" | "));
-    ok(brokenAt.warns.length === 1 && brokenAt.warns[0] === line("parse", 0, broken.length, "none", "none"),
+    ok(brokenAt.warns.length === 1 && brokenAt.warns[0] === line("parse", { status: 0, chars: broken.length }),
       "B1: an answer that does not parse is parse, with its length: " + brokenAt.warns.join(" | "));
-    ok(wrappedAt.warns.length === 1 && wrappedAt.warns[0] === line("shape", 0, wrapped.length, 1, 2),
+    ok(wrappedAt.warns.length === 1 && wrappedAt.warns[0] === line("shape", { status: 0, chars: wrapped.length, keys: 1, absent: 2 }),
       "B1: an object that holds none of the keys asked is shape, with the keys that came back and the keys absent: " + wrappedAt.warns.join(" | "));
-    ok(partAt.warns.length === 1 && partAt.warns[0] === line("missing", 0, part.length, 2, 1),
+    ok(partAt.warns.length === 1 && partAt.warns[0] === line("missing", { status: 0, chars: part.length, keys: 2, absent: 1 }),
       "B1: an object that holds some of the keys asked is missing, with one key absent: " + partAt.warns.join(" | "));
-    ok(oddAt.warns.length === 1 && oddAt.warns[0] === line("value", 0, odd.length, 2, 0),
+    ok(oddAt.warns.length === 1 && oddAt.warns[0] === line("value", { status: 0, chars: odd.length, keys: 2, absent: 0 }),
       "B1: a record that is neither text nor null is value: " + oddAt.warns.join(" | "));
-    ok(exitStr.warns.length === 1 && exitStr.warns[0] === line("wrangler-exit", "none", "none", "none", "none"),
-      "B2: an exit status that is not an integer reads none, whatever text it carries: " + exitStr.warns.join(" | "));
-    const everything = [exit7, exitStr, noObjectAt, brokenAt, wrappedAt, partAt, oddAt, good].flatMap((r) => r.lines).join("\n");
+    ok(exitStr.warns.length === 1 && exitStr.warns[0] === line("wrangler-exit"),
+      "B2: an exit status that is not an integer and a signal that is not a signal's name read none, whatever text they carry: " + exitStr.warns.join(" | "));
+    ok(trapped.warns.length === 1 && trapped.warns[0] === line("wrangler-exit") && trapped.spawned.length === 3 && trapped.got.get("u:aaaa-bbbb") === "one-by-one:u:aaaa-bbbb",
+      "B2: an error that throws when it is read cannot break the fallback, and is named wrangler-exit: " + trapped.warns.join(" | ") + " " + trapped.spawned.length);
+    const everything = [exit7, buffer, killed, noStart, noRight, both, planted, trapped, exitStr, noObjectAt, brokenAt, wrappedAt, partAt, oddAt, good].flatMap((r) => r.lines).join("\n");
     ok(!/sk-live|PLANTED|7f3a9c|u:aaaa|cccc-dddd|banner/.test(everything) && everything.length > 0,
       "B2: nothing planted in an error's message, its streams, an answer, a key or a value reaches the log: " + everything.slice(0, 200));
     ok(good.warns.length === 0 && good.got.get("u:aaaa-bbbb") === "v1" && good.got.get("u:cccc-dddd") === "v2" && good.spawned.length === 1,
       "B3: an answer that verifies warns of nothing and costs the one spawn: " + good.warns.join(" | ") + " " + good.spawned.length);
+    ok([good, exit7, buffer].every((r) => r.bulk.length === 1 && Array.isArray(r.bulk[0].stdio) && r.bulk[0].stdio.join() === "ignore,pipe,pipe"),
+      "B3: the bulk get's stderr is piped, never inherited, so wrangler's own words cannot reach the public log: " + JSON.stringify(exit7.bulk));
+    ok(buffer.got.get("u:cccc-dddd") === "one-by-one:u:cccc-dddd" && buffer.spawned.length === 3,
+      "B3: a buffer overrun still falls back to reading each record by itself: " + buffer.spawned.join(" | "));
     ok(exit7.got.get("u:aaaa-bbbb") === "one-by-one:u:aaaa-bbbb" && exit7.got.get("u:cccc-dddd") === "one-by-one:u:cccc-dddd" && exit7.spawned.length === 3,
       "B3: the fallback still reads each record by itself: " + exit7.spawned.join(" | "));
 
@@ -97,13 +126,16 @@ export async function run({ ok }) {
         throw new Error("the stub does not know " + op);
       };
     };
+    /* the clock counts wrangler spawns, a second each, so a lap's length is the number of reads its phase held: which phase a read falls in is proved, not read off the source */
     const publish = async (bulk, args = ["--no-prices", "--no-retire"]) => {
+      let spawns = 0;
+      const drive = store(bulk), counted = (cmd, argv, opts) => { spawns++; return drive(cmd, argv, opts); };
       const was = { SALT_STATEMENTS_DIR: process.env.SALT_STATEMENTS_DIR, STMT_KEY: process.env.STMT_KEY };
       const log = console.log, err = console.error, exit = process.exit, said = [];
       process.env.SALT_STATEMENTS_DIR = root; delete process.env.STMT_KEY;
       console.log = console.error = (...m) => said.push(m.join(" "));
       process.exit = (c) => { throw new Error("exit " + c); };
-      try { await P.main(["node", "stmt-publish.mjs", ...args], { run: store(bulk), out, sleep: () => Promise.resolve(), clock: tick() }); said.push("returned"); }
+      try { await P.main(["node", "stmt-publish.mjs", ...args], { run: counted, out, sleep: () => Promise.resolve(), clock: () => spawns * 1000 }); said.push("returned"); }
       catch (e) { said.push("threw " + e.message); }
       finally {
         console.log = log; console.error = err; process.exit = exit;
@@ -113,15 +145,21 @@ export async function run({ ok }) {
     };
     const phasesOf = (said) => said.filter((l) => /^publish phases: /.test(l));
     const green = await publish("text"), fell = await publish("fails"), red = await publish("stale"), dry = await publish("text", ["--no-prices", "--dry", join(tmp, "dry")]);
-    ok(green.includes("returned") && phasesOf(green).join() === "publish phases: setup 1.0 s, export 1.0 s, seal 1.0 s, write 1.0 s, read-back 1.0 s, desk 1.0 s, total 6.0 s"
-      && green.indexOf(phasesOf(green)[0]) === green.length - 2,
-      "B4: a publish says each phase in one line, last, in the order it ran them: " + phasesOf(green).join(" | "));
-    ok(red.includes("threw exit 1") && phasesOf(red).join() === "publish phases: setup 1.0 s, export 1.0 s, seal 1.0 s, write 1.0 s, read-back 1.0 s, total 5.0 s"
+    const { TEST_USERS } = await import("../stmt/testfix.js"), T = TEST_USERS.length;
+    const sec = (n) => n + ".0 s", phased = (o, total) => "publish phases: " + Object.entries(o).map(([k, n]) => k + " " + sec(n)).concat("total " + sec(total)).join(", ");
+    /* an unpriced run opens no master and reads no restock date, so those three laps hold nothing; the issue is read once (setup), each test account's fixture once, the bulk put once, the desk's two keys put and read back */
+    const greenAt = { setup: 1, book: 0, restock: 0, cards: 0, seal: 0, fixtures: T, write: 1, "read-back": 1, desk: 4 };
+    ok(green.includes("returned") && phasesOf(green).join() === phased(greenAt, 7 + T) && green.indexOf(phasesOf(green)[0]) === green.length - 2,
+      "B4: a publish says each phase in one line, last, in the order it ran them, each holding the wrangler reads its name says: " + phasesOf(green).join(" | "));
+    const reads = Number((red.join("\n").match(/after (\d+) reads/) || [])[1]);
+    ok(red.includes("threw exit 1") && reads > 1 && phasesOf(red).join() === phased({ setup: 1, book: 0, restock: 0, cards: 0, seal: 0, fixtures: T, write: 1, "read-back": reads }, 2 + T + reads)
       && red.findIndex((l) => /^::error::the bulk publish did not read back/.test(l)) < red.indexOf(phasesOf(red)[0]),
       "B4: a publish whose read-back fails says the phases it ran, up to the read-back, and not the desk's: " + phasesOf(red).join(" | "));
-    ok(dry.includes("returned") && phasesOf(dry).join() === "publish phases: setup 1.0 s, export 1.0 s, seal 1.0 s, total 3.0 s",
-      "B4: a dry run says the phases it ran, which stop at the seal: " + phasesOf(dry).join(" | "));
-    ok(fell.includes("returned") && fell.filter((l) => l === line("wrangler-exit", 1, "none", "none", "none")).length === 1
+    ok(dry.includes("returned") && phasesOf(dry).join() === phased({ setup: 0, book: 0, restock: 0, cards: 0, seal: 0, fixtures: 0 }, 0),
+      "B4: a dry run says the phases it ran, which stop at the fixtures: " + phasesOf(dry).join(" | "));
+    ok(fell.includes("returned") && phasesOf(fell).join() === phased({ ...greenAt, "read-back": 3 }, 9 + T),
+      "B4: the fallback's single reads fall in the read-back, which is where they run: " + phasesOf(fell).join(" | "));
+    ok(fell.includes("returned") && fell.filter((l) => l === line("wrangler-exit", { status: 1 })).length === 1
       && !fell.some((l) => /did not verify every record; checking/.test(l)),
       "B5: the bulk read's warning reaches the publish's own log with its reason class, and the old words are gone: " + fell.filter((l) => /bulk read/.test(l)).join(" | "));
 
@@ -151,10 +189,19 @@ export async function run({ ok }) {
     const cut = await exportBook({ ...common, day: true, fetchImpl: desk("/book/derived"), clock: tick() });
     ok(!cut.ok && cut.step === "derived" && cut.phases === "Book export phases: compact 1.0 s, fetch 1.0 s, notes 1.0 s, write 1.0 s, derive 1.0 s, derived (failed) 1.0 s, total 6.0 s",
       "B6: a step that fails ends the line, named: " + cut.phases);
-    const { exportReport } = await import("../tools/book-export.mjs");
+    const { exportReport, emitReport } = await import("../tools/book-export.mjs");
     const rep = exportReport(full), repCut = exportReport(cut);
     ok(rep.lines.length === 2 && rep.lines[1] === full.phases && /^Book export: rev 7, /.test(rep.lines[0]) && rep.summary.includes(full.phases)
       && repCut.lines[1] === cut.phases && /^::error::Book export FAILED at derived: /.test(repCut.lines[0]) && repCut.summary.includes(cut.phases),
       "B6: the run's log and step summary carry the phases line, a failed run's too: " + JSON.stringify(rep.lines.slice(1)));
+    /* B7: what the CLI does with the report, driven with a log and a file of its own */
+    const emit = (r, env) => { const logged = [], appended = []; emitReport(r, env, (l) => logged.push(l), (path, text) => appended.push([path, text])); return { logged, appended }; };
+    const withFile = emit(full, { GITHUB_STEP_SUMMARY: "summary.md" }), failedWithFile = emit(cut, { GITHUB_STEP_SUMMARY: "summary.md" }), noFile = emit(full, {});
+    ok(withFile.logged.length === 2 && withFile.logged.join("\n") === rep.lines.join("\n") && withFile.appended.length === 1 && withFile.appended[0][0] === "summary.md" && withFile.appended[0][1] === rep.summary,
+      "B7: the report goes to the log line by line and the summary to the step summary's file: " + JSON.stringify(withFile));
+    ok(failedWithFile.logged.join("\n") === repCut.lines.join("\n") && failedWithFile.appended.length === 1 && failedWithFile.appended[0][1] === repCut.summary,
+      "B7: a failed run's report goes out the same way: " + JSON.stringify(failedWithFile.logged));
+    ok(noFile.logged.length === 2 && noFile.appended.length === 0,
+      "B7: a run with no step summary file logs and appends to none: " + JSON.stringify(noFile));
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }

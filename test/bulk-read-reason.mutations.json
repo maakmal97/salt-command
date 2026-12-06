@@ -6,10 +6,88 @@
   "replace": "console.log(bulkFallbackWarning(seen) + \" \" + (e && e.message));"
  },
  {
-  "name": "a wrangler failure is named other",
+  "name": "a process failure is named other",
   "file": "tools/stmt-publish.mjs",
-  "find": "seen.kind = \"wrangler-exit\";",
-  "replace": "seen.kind = \"other\";"
+  "find": "? \"signal\" : \"wrangler-exit\";",
+  "replace": "? \"signal\" : \"other\";"
+ },
+ {
+  "name": "a process failure is not recorded",
+  "file": "tools/stmt-publish.mjs",
+  "find": "catch (e) { Object.assign(seen, bulkProcessFault(e)); throw e; }",
+  "replace": "catch (e) { throw e; }"
+ },
+ {
+  "name": "an answer cut off at Node's buffer is named wrangler-exit",
+  "file": "tools/stmt-publish.mjs",
+  "find": "code === \"ENOBUFS\" ? \"buffer\"",
+  "replace": "false ? \"buffer\""
+ },
+ {
+  "name": "a process ended by a signal is named wrangler-exit",
+  "file": "tools/stmt-publish.mjs",
+  "find": "!Number.isInteger(status) && typeof signal === \"string\" && SIGNAL_NAME.test(signal) ? \"signal\"",
+  "replace": "false ? \"signal\""
+ },
+ {
+  "name": "a signal names the class even when the process exited with a status",
+  "file": "tools/stmt-publish.mjs",
+  "find": "!Number.isInteger(status) && typeof signal === \"string\"",
+  "replace": "typeof signal === \"string\""
+ },
+ {
+  "name": "a process that did not start is named wrangler-exit",
+  "file": "tools/stmt-publish.mjs",
+  "find": "code === \"ENOENT\" || code === \"EACCES\" ? \"spawn\"",
+  "replace": "false ? \"spawn\""
+ },
+ {
+  "name": "only ENOENT is a failed start",
+  "file": "tools/stmt-publish.mjs",
+  "find": "code === \"ENOENT\" || code === \"EACCES\" ? \"spawn\"",
+  "replace": "code === \"ENOENT\" ? \"spawn\""
+ },
+ {
+  "name": "the exit status is dropped",
+  "file": "tools/stmt-publish.mjs",
+  "find": "return { kind, status, signal, chars: len(e.stdout), errs: len(e.stderr) };",
+  "replace": "return { kind, status: null, signal, chars: len(e.stdout), errs: len(e.stderr) };"
+ },
+ {
+  "name": "the signal is dropped",
+  "file": "tools/stmt-publish.mjs",
+  "find": "return { kind, status, signal, chars: len(e.stdout), errs: len(e.stderr) };",
+  "replace": "return { kind, status, signal: null, chars: len(e.stdout), errs: len(e.stderr) };"
+ },
+ {
+  "name": "the partial answer's length is dropped",
+  "file": "tools/stmt-publish.mjs",
+  "find": "return { kind, status, signal, chars: len(e.stdout), errs: len(e.stderr) };",
+  "replace": "return { kind, status, signal, chars: null, errs: len(e.stderr) };"
+ },
+ {
+  "name": "wrangler's stderr length is dropped",
+  "file": "tools/stmt-publish.mjs",
+  "find": "return { kind, status, signal, chars: len(e.stdout), errs: len(e.stderr) };",
+  "replace": "return { kind, status, signal, chars: len(e.stdout), errs: null };"
+ },
+ {
+  "name": "any signal is printed as it came",
+  "file": "tools/stmt-publish.mjs",
+  "find": "const signal = typeof seen.signal === \"string\" && SIGNAL_NAME.test(seen.signal) ? seen.signal : \"none\";",
+  "replace": "const signal = seen.signal || \"none\";"
+ },
+ {
+  "name": "an error that throws when read breaks the fallback",
+  "file": "tools/stmt-publish.mjs",
+  "find": "catch (readError) { return { kind: \"wrangler-exit\", status: null, signal: null, chars: null, errs: null }; }",
+  "replace": "catch (readError) { throw readError; }"
+ },
+ {
+  "name": "the bulk get's stderr is inherited again",
+  "file": "tools/stmt-publish.mjs",
+  "find": "\"--binding\", \"STMT\"], { stdio: [\"ignore\", \"pipe\", \"pipe\"] }, run)); }",
+  "replace": "\"--binding\", \"STMT\"], {}, run)); }"
  },
  {
   "name": "an answer that does not parse is named other",
@@ -46,12 +124,6 @@
   "file": "tools/stmt-publish.mjs",
   "find": "const n = (x) => Number.isInteger(x) && x >= 0 ? String(x) : \"none\";",
   "replace": "const n = (x) => x !== null && x !== undefined ? String(x) : \"none\";"
- },
- {
-  "name": "the exit status is dropped",
-  "file": "tools/stmt-publish.mjs",
-  "find": "seen.status = e && e.status;",
-  "replace": "seen.status = null;"
  },
  {
   "name": "the answer's length is dropped",
@@ -96,9 +168,21 @@
   "replace": ""
  },
  {
-  "name": "no export lap",
+  "name": "no book lap",
   "file": "tools/stmt-publish.mjs",
-  "find": "  phases.lap(\"export\");\n",
+  "find": "  phases.lap(\"book\");\n",
+  "replace": ""
+ },
+ {
+  "name": "no restock lap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  phases.lap(\"restock\");\n",
+  "replace": ""
+ },
+ {
+  "name": "no cards lap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  phases.lap(\"cards\");\n",
   "replace": ""
  },
  {
@@ -106,6 +190,18 @@
   "file": "tools/stmt-publish.mjs",
   "find": "  phases.lap(\"seal\");\n",
   "replace": ""
+ },
+ {
+  "name": "no fixtures lap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  phases.lap(\"fixtures\");\n",
+  "replace": ""
+ },
+ {
+  "name": "the fixtures lap is taken before their reads",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  if (!dry) for (const t of TEST_USERS) {\n",
+  "replace": "  phases.lap(\"fixtures\");\n  if (!dry) for (const t of TEST_USERS) {\n"
  },
  {
   "name": "no write lap",
@@ -214,5 +310,23 @@
   "file": "tools/book-export.mjs",
   "find": "said + \"\\n\" + r.phases + \"\\n\" };",
   "replace": "said + \"\\n\" };"
+ },
+ {
+  "name": "the report's lines are not logged",
+  "file": "tools/book-export.mjs",
+  "find": "for (const l of report.lines) log(l);",
+  "replace": ""
+ },
+ {
+  "name": "the summary is not appended",
+  "file": "tools/book-export.mjs",
+  "find": "if (env.GITHUB_STEP_SUMMARY) append(env.GITHUB_STEP_SUMMARY, report.summary);",
+  "replace": ""
+ },
+ {
+  "name": "the summary is appended to a file the run does not have",
+  "file": "tools/book-export.mjs",
+  "find": "if (env.GITHUB_STEP_SUMMARY) append(",
+  "replace": "if (true) append("
  }
 ]

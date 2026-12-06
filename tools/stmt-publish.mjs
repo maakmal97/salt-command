@@ -347,30 +347,45 @@ export async function confirmAccountWrites(expected, read, sleep, waits = ACCOUN
 }
 /* WHY THE BULK READ FELL BACK (Counter A, step 0.1, 06 Dec 2026). It fell back on every run and threw its reason away, so nothing
    said what the answer looked like. The log is PUBLIC and a parse or wrangler error can quote the answer, so the warning is built
-   from `seen` alone: one word of this fixed list and integers (the exit status, the answer's length, the keys that came back of
-   the keys asked, the keys absent). Never wrangler's words, an error's message, a key or any text of the store's answer: the thrown
-   error is not read at all. wrangler-exit: the process failed; parse: no JSON object in its answer, or one that does not parse;
-   shape: the answer parsed but holds none of the keys asked (wrapped, or another shape); missing: some keys asked are absent;
+   from `seen` alone: one word of this fixed list, integers (the exit status, the answer's length, stderr's length,
+   the keys that came back of the keys asked, the keys absent) and a signal's name when it has the shape of one. Never wrangler's
+   words, an error's message, a key or any text of the store's answer: an error is read for its code, status, signal and the
+   LENGTH of its streams, nothing of what they say. Of the process: buffer: Node cut the answer off at its buffer (code ENOBUFS,
+   execFileSync's default 1 MiB, status none); signal: the process was ended by one; spawn: it did not start (ENOENT, EACCES);
+   wrangler-exit: it exited with a status, or none of these. Of the answer: parse: no JSON object in it, or one that does not
+   parse; shape: it parsed but holds none of the keys asked (wrapped, or another shape); missing: some keys asked are absent;
    value: a record that is neither text nor null; other: anything else. */
-export const BULK_FAULTS = ["wrangler-exit", "parse", "shape", "missing", "value", "other"];
+export const BULK_FAULTS = ["wrangler-exit", "buffer", "signal", "spawn", "parse", "shape", "missing", "value", "other"];
+const SIGNAL_NAME = /^SIG[A-Z0-9]{2,10}$/;
+export function bulkProcessFault(e) {
+  try {
+    const len = (x) => typeof x === "string" || Buffer.isBuffer(x) ? x.length : null;
+    const code = e.code, status = e.status, signal = e.signal;
+    const kind = code === "ENOBUFS" ? "buffer" : code === "ENOENT" || code === "EACCES" ? "spawn"
+      : !Number.isInteger(status) && typeof signal === "string" && SIGNAL_NAME.test(signal) ? "signal" : "wrangler-exit";
+    return { kind, status, signal, chars: len(e.stdout), errs: len(e.stderr) };
+  } catch (readError) { return { kind: "wrangler-exit", status: null, signal: null, chars: null, errs: null }; }
+}
 export function bulkFallbackWarning(seen) {
   const kind = BULK_FAULTS.includes(seen.kind) ? seen.kind : "other";
   const n = (x) => Number.isInteger(x) && x >= 0 ? String(x) : "none";
+  const signal = typeof seen.signal === "string" && SIGNAL_NAME.test(seen.signal) ? seen.signal : "none";
   return "::warning::the account bulk read did not verify every record (reason " + kind + ", exit status " + n(seen.status)
-    + ", answer " + n(seen.chars) + " chars, " + n(seen.keys) + " keys back of " + n(seen.asked) + " asked, " + n(seen.absent)
-    + " absent); checking each account record separately";
+    + ", signal " + signal + ", answer " + n(seen.chars) + " chars, stderr " + n(seen.errs) + " chars, " + n(seen.keys)
+    + " keys back of " + n(seen.asked) + " asked, " + n(seen.absent) + " absent); checking each account record separately";
 }
 export function readAccountWrites(expected, outDir, run = execFileSync) {
   const actual = new Map(), keyFile = join(outDir, "account-keys.json");
   for (let i = 0; i < expected.length; i += 100) {
     const part = expected.slice(i, i + 100);
     writeFileSync(keyFile, JSON.stringify(part.map((record) => record.key)));
-    const seen = { kind: null, status: null, chars: null, keys: null, asked: part.length, absent: null };
+    const seen = { kind: null, status: null, signal: null, chars: null, errs: null, keys: null, asked: part.length, absent: null };
     const bad = (kind) => { seen.kind = kind; return new Error(kind); };
     try {
       let raw;
-      try { raw = String(wrangler(["kv", "bulk", "get", keyFile, "--remote", "--binding", "STMT"], {}, run)); }
-      catch (e) { seen.status = e && e.status; seen.kind = "wrangler-exit"; throw e; }
+      /* stderr is piped, not inherited: wrangler can quote the head of the answer when it fails, and this log is public */
+      try { raw = String(wrangler(["kv", "bulk", "get", keyFile, "--remote", "--binding", "STMT"], { stdio: ["ignore", "pipe", "pipe"] }, run)); }
+      catch (e) { Object.assign(seen, bulkProcessFault(e)); throw e; }
       seen.status = 0; seen.chars = raw.length;
       const start = raw.indexOf("{");
       if (start < 0) throw bad("parse");
@@ -434,9 +449,13 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
   const root = process.env.SALT_STATEMENTS_DIR || join(REPO, "statements");
   const key = (process.env.STMT_KEY || "").trim();   /* trimmed at every door, as make_statements does (08 Sep 2026) */
   /* Counter A, step 0.1 (06 Dec 2026): each phase is timed and said in one line at the end, so one live run says where the minutes
-     go: setup (the store's lists and issue), export (the Desk's book opened and its cards drawn), seal (the plan, the fixtures and
-     the files), write (the bulk put and the stock wake), read-back (the account records read again), desk (the desk's own keys
-     and the retirement). A run that stops early prints the phases it ran. */
+     go: setup (the store's lists and issue), book (the Desk's master opened in jsdom), restock (the two wrangler reads of the
+     restock dates and lights), cards (the associates' report and one card per roster code, off that same window), seal (the plan:
+     every record sealed), fixtures (the account gaps, the guest board, each test account's fixture read from the store, and the
+     files written), write (the bulk put and the stock wake), read-back (the account records read again), desk (the desk's own keys
+     and the retirement). The line is printed by a dry run (which ends at fixtures), by a failed read-back (which ends at read-back)
+     and by a finished run, and by no other stop: the early returns (no store, no statement set, nothing publishable), the other
+     process.exit paths and a throw print none. A phase a run skips (no master opened on a dry or unpriced run) reads 0.0 s. */
   const phases = phaseTimer(clock);
   const phaseLine = () => console.log(phases.line("publish phases"));
 
@@ -471,15 +490,20 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
      way tools/d1.mjs --seed already does in the step before this one. About ten seconds. A dry run
      skips it, and so does --no-prices, and the records then go up without a list. */
   /* a failed read of the restock dates (readExpected) drops every date from the lists for this hour; the lights still go up */
-  let pricing = null, assoc = null, supply = null, lastLights = null, friendDay = null; const cards = {};
-  if (!dry && !argv.includes("--no-prices") && key) {
-    const { readBook, associateSnapshot } = await import("./book.mjs");
+  let pricing = null, assoc = null, supply = null, lastLights = null, friendDay = null, rb = null; const cards = {};
+  /* three guards on one condition, a lap after each (Counter A, step 0.1), so every lap is reached whether or not the run is priced */
+  const priced = !dry && !argv.includes("--no-prices") && key;
+  if (priced) {
+    const { readBook } = await import("./book.mjs");
     /* v691: one window, two readings. The associates' report card comes off the same desk the
        prices do, so a card and a price can never be from different states of the book. */
-    const rb = await readBook();
+    rb = await readBook();
     pricing = rb.ledger.PRICING;
     /* 05 Dec 2026 (his decision): the scheme's friend day, off the same window, from which a partner's list carries his friend figures */
     friendDay = POSITION_ENGINE.friendDay({ REWARD: rb.ledger.REWARD });
+  }
+  phases.lap("book");
+  if (priced) {
     /* F4: the restock light of each book, sealed with each customer's list: the shelf and the commitments off this window, the
        restock date from the store */
     try {
@@ -489,6 +513,10 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
       if (!supply) console.log("::warning::the restock light did not read, so no list carries one this run");
       else lastLights = readStockLights(run);
     } catch (e) { console.log("::warning::no restock light: " + e.message); }
+  }
+  phases.lap("restock");
+  if (priced) {
+    const { associateSnapshot } = await import("./book.mjs");
     try { assoc = associateSnapshot(rb.w); } catch (e) { console.log("::warning::no associates snapshot: " + e.message); }
     /* v706: and one card per associate, off the SAME window, so a card and a price can never be
        struck from different states of the book. One per associate, not one per account: only an
@@ -513,9 +541,10 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
       }
     } catch (e) { console.log("::warning::no customer cards: " + e.message); }
   }
-  phases.lap("export");
+  phases.lap("cards");
   const plan = await planPublish(root, key, new Date(), existing, storedIssue, pricing, assoc,
     { noRetire, cards, supply, issueUnread, friendDay, buildId: key ? readDeskBuildId() : null });
+  phases.lap("seal");
   if (noRetire) console.log("--no-retire: every list, board and roster is refreshed; no account is retired");
   if (!plan.latest) { console.log("no statement set to publish; normal for a build with no issue in it"); return; }
 
@@ -604,7 +633,7 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
   writeFileSync(delFile, JSON.stringify(plan.deletes));
   const usersFile = join(outDir, "users.json");
   writeFileSync(usersFile, JSON.stringify(plan.users));
-  phases.lap("seal");
+  phases.lap("fixtures");
   /* COUNT THE RECORDS, NOT THE KEYS. This said puts.length - 1, which was right when `issue` was
      the only key in the plan that is not a record; `sheet` and `roster` joined it and the line has
      over-reported by two ever since, saying 39 where it publishes 37. It is the line he reads to

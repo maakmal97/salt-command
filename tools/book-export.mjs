@@ -102,18 +102,22 @@ export async function exportBook({ base, env, root = REPO, day = false, fetchImp
   return { ok: true, day, rev: got.rev, rows: (got.book.sales || []).length + (got.book.purchases || []).length, notes: written, derived: Object.keys(derived).length, steps, phases: timer.line("Book export phases") };
 }
 
-/** What the run says: the log's two lines (the verdict, then the phases) and the step summary's text. Counts, codes and seconds only; the log is public. */
+/** What the run says: the log's two lines (the verdict, then the phases) and the step summary's text. The phases line holds fixed names and seconds only; the verdict of a failed run carries the step's error as it always did, cut to 300 characters. */
 export function exportReport(r) {
   const said = r.ok ? "Book export: rev " + r.rev + ", " + r.rows + " rows, " + r.notes + " notes, " + r.derived + " documents; " + r.steps.join("; ") : "Book export FAILED at " + r.step + ": " + r.error;
   return { lines: [r.ok ? said : "::error::" + said, r.phases], summary: "\n### Book export\n" + said + "\n" + r.phases + "\n" };
+}
+/** Says it: each line to the log, and the summary to the step summary's file when the run has one. `log` and `append` are the suite's to replace. */
+export function emitReport(r, env = process.env, log = console.log, append = appendFileSync) {
+  const report = exportReport(r);
+  for (const l of report.lines) log(l);
+  if (env.GITHUB_STEP_SUMMARY) append(env.GITHUB_STEP_SUMMARY, report.summary);
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const base = process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev";
   const r = await exportBook({ base, env: process.env, day: process.argv.includes("--day") });
-  const report = exportReport(r);
-  for (const l of report.lines) console.log(l);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report.summary);
+  emitReport(r);
   process.exit(r.ok ? 0 : 1);
 }
