@@ -1,5 +1,21 @@
 [
  {
+  "v": "v1586",
+  "d": "07 Dec 2026",
+  "t": "VENDORS: A PLACE FOR EVERYONE YOU BUY FROM, AND RECORD IS RETIRED",
+  "n": [
+   "<b>FIVE PLACES.</b> Salt Admin's rail holds Needs you, Orders, Customers, Vendors and Settings. Vendors takes Record's slot: everyone you buy from by code, New vendor at its head, as New customer now heads Customers.",
+   "<b>A VENDOR'S PAGE.</b> To pay, else On the way, else On order first; Where it stands, Price history of the last eight lots, deliveries on time, late and short, notes, and Compare across a book's vendors.",
+   "<b>LOG A PURCHASE.</b> A sheet from a vendor's row, page or foot, with the day the goods are expected. Approving one sets its book's restock date to the earliest day still to arrive. A pending lot never moves cost.",
+   "<b>ORDERS FOR BOTH SIDES.</b> Sales and purchases on the one order card with one Change sheet, counted filters for each side, purchase cards on Needs you (Overdue, Due, To pay) and the rail counting both. A payment on a lot measured before other money reached it is refused.",
+   "<b>NOTES AND DELIVERY MARKS.</b> A note on a customer or vendor, and a mark on a delivery (on time or late, quality, units short), go to Approve as edits: one contacts row each, no figure moved. Each is read against the vault on sending and on Approve.",
+   "<b>RECORD RETIRED.</b> Each of its forms is a sheet opened from the page it acts on; its old addresses land on the new homes. No word on Salt Admin names Record or says supplier.",
+   "<b>THE ACCOUNT CARD.</b> Orders, Notes and Also a vendor, drawn by the vendor page's own slots; Order for them moved into Orders.",
+   "<b>A REASON WAITS FOR THE VAULT.</b> A one-off or take-back card on Approve now waits for the vault to open, as a note does, and a reason holding a name is refused.",
+   "<b>A06 AND A07 SHIP HERE.</b> An address part opening with No, Lot or Unit is read without its house word too, so its number and street typed bare are refused. A name's word of two Chinese characters or more is counted against a note, a rare false hold accepted."
+  ]
+ },
+ {
   "v": "v1585",
   "d": "05 Dec 2026",
   "t": "A PARTNER'S ORDER FOR A FRIEND IS AT THE MEDIAN PRICE, AND COUNTS AT IT",
