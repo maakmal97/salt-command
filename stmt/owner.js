@@ -1539,8 +1539,8 @@ export const OWNER_JS = `
     add.addEventListener('click', function(){ ctx.S.addNote(a, add, ctx); });
     sec.appendChild(g);
     /* the journal stands over the group. A side that has its notes in hand (the vendor's page, from its reading) answers a list; one that reads them as the card is drawn (the account card's, from This customer's reading)
-       answers none and hands them to put when they are read, or null when they could not be, which is said in the journal's place */
-    function put(list){
+       answers none and hands them to putNotes when they are read, or null when they could not be, which is said in the journal's place */
+    function putNotes(list){
       [].forEach.call(sec.querySelectorAll(':scope > .amb-stack, :scope > .anote'), function(n){ n.remove(); });
       if(list===null){ sec.insertBefore(el('p','amb-field__hint anote bad amb-neg','Their notes could not be read.'), g); return; }
       if(!list.length) return;
@@ -1555,8 +1555,8 @@ export const OWNER_JS = `
       box.appendChild(ol); sec.insertBefore(box, g);
     }
     c.appendChild(sec);
-    var got=ctx.S.notes(a, put);
-    if(got) put(got);
+    var got=ctx.S.notes(a, putNotes);
+    if(got) putNotes(got);
   }
   function partyAlso(c, a, ctx){
     var x=ctx.S.alsoRow(a); if(!x) return;
