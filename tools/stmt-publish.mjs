@@ -16,14 +16,16 @@
  * exactly as issued: the site works, and the live document is absent until the secret exists. The
  * Counter draws no sealed issue in its place (C13 and C15, 29 Sep 2026): the account says it will
  * show after the next update. `--dry <dir>` writes the bulk files and touches nothing remote, which is how the suite
- * proves it. It stands down while wrangler.stmt.jsonc still carries the placeholder store id.
+ * proves it. It stands down while wrangler.stmt.jsonc still carries the placeholder store id, and when nothing it reads has
+ * moved since its last good run (Counter A, step 0.3: levelCheck, below).
  */
 import { wranglerSaid, againIfLapsed } from "./cloudflare.mjs";
 import { phaseTimer } from "./phases.mjs";
 import { TEST_USERS } from "../stmt/testfix.js";
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { dirname, resolve, join } from "node:path";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from "node:fs";
+import { dirname, resolve, join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { liveRecords, siteBaseUrl, partyTotals, reviewFlag, klToday } from "./make_statements.mjs";
 import POSITION_ENGINE from "../engine/position.mjs";
@@ -95,12 +97,16 @@ export function usersMap(root) {
 }
 
 /** Everything the publish would do, as data: the puts, the deletes and what it found. */
-/** F4: the restock dates he set, KV `expected`; none set is {}, and an unreadable store says so and shows lights with no date. */
-export function readExpected(run = execFileSync) {
-  try { const t = String(againIfLapsed(() => wrangler(["kv", "key", "get", "--remote", "--binding", "STMT", "expected"], { stdio: ["ignore", "pipe", "pipe"] }, run)));
-    const j = JSON.parse(t.slice(t.indexOf("{"))); return j && typeof j === "object" ? j : {}; }
+/** F4: the restock dates he set, KV `expected`; none set is {}, and an unreadable store says so and shows lights with no date.
+    `unread` (step 0.3) is told of a read that failed, so the run records no level. */
+const expectedOf = (t) => { const j = JSON.parse(t.slice(t.indexOf("{"))); return j && typeof j === "object" ? j : {}; };
+export function readExpected(run = execFileSync, unread = null) {
+  try { return expectedOf(String(againIfLapsed(() => wrangler(["kv", "key", "get", "--remote", "--binding", "STMT", "expected"], { stdio: ["ignore", "pipe", "pipe"] }, run)))); }
   catch (e) {
-    if (!/ - 404:/.test(wranglerSaid(e))) console.log("::warning::the restock dates did not read, so lights go up with no date this run: " + wranglerSaid(e));
+    if (!/ - 404:/.test(wranglerSaid(e))) {
+      console.log("::warning::the restock dates did not read, so lights go up with no date this run: " + wranglerSaid(e));
+      if (unread) unread.push("the restock dates");
+    }
     return {};
   }
 }
@@ -115,12 +121,15 @@ export const stockLights = (supply) => Object.fromEntries(Object.entries(supply 
 export function stockTurned(prev, now) {
   return Object.entries(now || {}).some(([p, l]) => LIGHT_RANK[l] >= LIGHT_RANK.amber && prev && prev[p] in LIGHT_RANK && LIGHT_RANK[l] > LIGHT_RANK[prev[p]]);
 }
-/* the last publish's lights; none yet, or a store that does not read, is null and nothing is compared */
-export function readStockLights(run = execFileSync) {
+/* the last publish's lights; none yet, or a store that does not read, is null and nothing is compared; `unread` as readExpected's */
+export function readStockLights(run = execFileSync, unread = null) {
   try { const t = String(againIfLapsed(() => wrangler(["kv", "key", "get", "--remote", "--binding", "STMT", "stocklights"], { stdio: ["ignore", "pipe", "pipe"] }, run)));
     const j = JSON.parse(t.slice(t.indexOf("{"))); return j && typeof j === "object" ? j : null; }
   catch (e) {
-    if (!/ - 404:/.test(wranglerSaid(e))) console.log("::warning::the last stock lights did not read, so no light change is woken this run: " + wranglerSaid(e));
+    if (!/ - 404:/.test(wranglerSaid(e))) {
+      console.log("::warning::the last stock lights did not read, so no light change is woken this run: " + wranglerSaid(e));
+      if (unread) unread.push("the stock lights");
+    }
     return null;
   }
 }
@@ -428,6 +437,174 @@ function listKeys(prefix, run = execFileSync) {
   return i < 0 ? [] : JSON.parse(t.slice(i)).map(k => String(k.name));
 }
 
+/* ---- A RUN WHOSE INPUTS DID NOT MOVE STANDS DOWN (Counter A, step 0.3, 06 Dec 2026; his answer A05) -----------------------
+   A second approval's dispatch, a re-dispatch or the clock paid the master in jsdom and the whole read-back to write what the
+   last run wrote. So before any work the publish asks whether anything it reads has moved since its last GOOD run: the build,
+   the Book's revision, the day, the restock dates, the issue, the test accounts, the statements, the code that builds them, and
+   how it runs (retiring, priced, keyed). Each is a digest and the set is the LEVEL, kept in the site's own store under
+   LEVEL_KEY, so a new store holds none. Nothing moved: the run stands down, and nothing is sealed or written.
+   A RUN IS GOOD ONLY ONCE IT HAS READ BACK IN FULL. The level is deleted before the first write and written after the last, so a
+   run that stops between leaves none; a run that could not read what it publishes from, or sealed an account under a wrong
+   key, writes none. It writes the store's parts as the publish itself read them, so a date moved between the check and the
+   publish is the next run's to publish.
+   THE CODE is every file the publish loads, found by following its imports from this file, the late ones (`import("...")`)
+   included, read by TypeScript's own parser, so a comment, a string or a regex neither hides nor invents one, and a file
+   imported later is followed the day it is imported. A late import of no fixed path, or a file that does not read or parse,
+   leaves the code unknown, and an unknown part never matches. A package is its pinned version (package-lock.json), node's
+   own modules node's version, and the two wrangler configs say where the publish writes.
+   The log names which parts moved, from LEVEL_PARTS, and nothing of the level itself, a KV answer. To make the next run publish
+   in full whatever moved (a store repaired by hand, say), delete LEVEL_KEY from the site's store. */
+export const LEVEL_KEY = "publish-level";
+export const LEVEL_PARTS = ["build", "book", "day", "restock", "issue", "tests", "statements", "code", "mode"];
+const sha = (x) => createHash("sha256").update(x).digest("hex");
+const shaOf = (file, read) => { try { return sha(read(file)); } catch (e) { return null; } };
+const whole = (o) => Object.values(o).some((v) => v == null) ? null : sha(JSON.stringify(o));
+/* the laptop's own files beside the statements (.gitignore), so no digest of a secret goes into the store */
+const LAPTOP_ONLY = /^(?:_secrets\.json|_passwords\.json|_send_.*\.html)$/;
+/** every file under the statements root, [path, digest], but the publish's own output and the laptop's own files */
+export function statementFiles(root, outDir, read = readFileSync) {
+  const out = [], own = resolve(outDir);
+  const walk = (dir) => {
+    for (const name of readdirSync(dir).sort()) {
+      const p = join(dir, name);
+      if (LAPTOP_ONLY.test(name) || resolve(p) === own) continue;
+      if (statSync(p).isDirectory()) walk(p);
+      else out.push([relative(root, p).split(sep).join("/"), sha(read(p))]);
+    }
+  };
+  walk(root);
+  return out;
+}
+let TS = null;
+const IMPORTS = new Map();   /* a module's imports by the digest of its bytes: the same bytes are parsed once a process */
+/* what a module imports, static, re-exported and late (import(), require()), each {spec}; a late one of no fixed path, and a
+   module that does not parse, each a {fault} */
+function importsOf(text) {
+  const sf = TS.createSourceFile("m.mjs", text, TS.ScriptTarget.Latest, true, TS.ScriptKind.JS), out = [];
+  if ((sf.parseDiagnostics || []).length) out.push({ fault: "does not parse" });
+  const visit = (n) => {
+    if ((TS.isImportDeclaration(n) || TS.isExportDeclaration(n)) && n.moduleSpecifier) {
+      out.push(TS.isStringLiteralLike(n.moduleSpecifier) ? { spec: n.moduleSpecifier.text } : { fault: "an import of no fixed path" });
+    } else if (TS.isCallExpression(n) && (n.expression.kind === TS.SyntaxKind.ImportKeyword || (TS.isIdentifier(n.expression) && n.expression.text === "require"))) {
+      const a = n.arguments[0];
+      out.push(a && TS.isStringLiteralLike(a) ? { spec: a.text }
+        : { fault: "a late import of no fixed path, line " + (sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1) });
+    }
+    TS.forEachChild(n, visit);
+  };
+  visit(sf);
+  return out;
+}
+/** every file the publish loads, from `entry` along its imports, the late ones included, each [path from the repo, digest], and
+    what could not be followed; a package or one of node's own modules is not followed (the code part holds their versions) */
+export async function codeFiles(entry = fileURLToPath(import.meta.url), read = readFileSync) {
+  TS = TS || (await import("typescript")).default;
+  const files = new Map(), faults = [], rel = (f) => relative(REPO, f).split(sep).join("/");
+  const visit = (file) => {
+    if (files.has(file)) return;
+    let bytes;
+    try { bytes = read(file); } catch (e) { faults.push(rel(file) + " does not read"); return; }
+    const h = sha(bytes);
+    files.set(file, h);
+    if (!IMPORTS.has(h)) IMPORTS.set(h, importsOf(String(bytes)));
+    for (const s of IMPORTS.get(h)) {
+      if (s.fault) faults.push(rel(file) + ": " + s.fault);
+      else if (/^(?:\.{1,2}\/|\/|file:)/.test(s.spec)) visit(fileURLToPath(new URL(s.spec, pathToFileURL(file))));
+    }
+  };
+  visit(resolve(entry));
+  return { files: [...files].map(([f, h]) => [rel(f), h]).sort((a, b) => (a[0] < b[0] ? -1 : 1)), faults };
+}
+/** the parts of the level this checkout and this run hold; one that does not read is null, and never matches */
+export async function localParts({ root, outDir, key, noRetire, prices, now = new Date(), read = readFileSync, entry, env = process.env } = {}) {
+  const at = (...p) => join(REPO, ...p);
+  let statements = null, code = null;
+  try { statements = sha(JSON.stringify(statementFiles(root, outDir, read))); } catch (e) { statements = null; }
+  const walked = await codeFiles(entry, read);
+  if (walked.faults.length) console.log("::warning::the publish's code was not followed whole (" + walked.faults.slice(0, 3).join("; ") + "), so this run publishes in full and records no level");
+  else code = whole({ files: JSON.stringify(walked.files), lock: shaOf(at("package-lock.json"), read), node: process.version,
+    site: shaOf(CONFIG, read), desk: shaOf(at("wrangler.jsonc"), read), base: env.SALT_BASE_URL || "" });
+  return {
+    build: whole({ rev: shaOf(at("public", "rev.json"), read), master: shaOf(env.SALT_MASTER || at("master", "salt_command.html"), read) }),
+    book: whole({ rev: env.SALT_BOOK_REV || "", book: shaOf(env.SALT_BOOK || at("ledger", "book.json"), read) }),
+    day: sha(klToday(now)), statements, code,
+    mode: sha(JSON.stringify({ retire: !noRetire, prices: !!prices, keyed: !!key })),
+  };
+}
+/* the store's parts: the restock dates as the publish parses them, the issue, each test account's record as its fixture reads it */
+export const restockPart = (dates) => sha(JSON.stringify(dates));
+export const issuePart = (issue) => sha(JSON.stringify(String(issue == null ? "" : issue).trim() || null));
+export const testsPart = (texts) => sha(JSON.stringify(TEST_USERS.map((t) => {
+  const x = texts && texts[t];
+  return typeof x === "string" && x.indexOf("{") >= 0 ? x.slice(x.indexOf("{")) : null;
+})));
+/** the level and the store's inputs in one bulk read, each key to its text or null; null when the store does not answer in that
+    shape, said by a fixed class and nothing of the answer */
+export function readStoreInputs(keys, outDir, run = execFileSync) {
+  const said = (kind) => { console.log("::warning::the level and the store's inputs did not read (reason " + kind + "), so this run publishes in full"); return null; };
+  mkdirSync(outDir, { recursive: true });
+  const keyFile = join(outDir, "level-keys.json");
+  writeFileSync(keyFile, JSON.stringify(keys));
+  let raw, values;
+  try {
+    raw = String(againIfLapsed(() => wrangler(["kv", "bulk", "get", keyFile, "--remote", "--binding", "STMT"],
+      { stdio: ["ignore", "pipe", "pipe"] }, run)));
+  } catch (e) { return said(bulkProcessFault(e).kind); }
+  try { values = JSON.parse(raw.slice(raw.indexOf("{"))); } catch (e) { return said("parse"); }
+  if (!values || typeof values !== "object" || Array.isArray(values)
+    || !keys.every((k) => Object.hasOwn(values, k) && (values[k] === null || typeof values[k] === "string"))) return said("shape");
+  return new Map(keys.map((k) => [k, values[k]]));
+}
+/** the level now against the last good run's, before any work: {parts, read, held, moved}; `moved` names every part that differs
+    or is unknown, all of them when no level is held */
+export async function levelCheck({ root, outDir, run = execFileSync, key, noRetire, prices, now = new Date(), read = readFileSync, entry, env = process.env } = {}) {
+  const parts = await localParts({ root, outDir, key, noRetire, prices, now, read, entry, env });
+  const got = readStoreInputs([LEVEL_KEY, "expected", "issue", ...TEST_USERS.map((t) => "u:" + t)], outDir, run);
+  parts.restock = !(prices && key) ? "unpriced" : null;
+  parts.issue = parts.tests = null;
+  if (got) {
+    if (prices && key) {
+      try { parts.restock = restockPart(got.get("expected") == null ? {} : expectedOf(got.get("expected"))); } catch (e) { parts.restock = null; }
+    }
+    parts.issue = issuePart(got.get("issue"));
+    parts.tests = testsPart(Object.fromEntries(TEST_USERS.map((t) => [t, got.get("u:" + t)])));
+  }
+  let held = null;
+  try { held = got && got.get(LEVEL_KEY) ? JSON.parse(got.get(LEVEL_KEY)) : null; } catch (e) { held = null; }
+  if (!held || typeof held !== "object" || Array.isArray(held)) held = null;
+  return { parts, read: !!got, held: !!held, moved: LEVEL_PARTS.filter((p) => !parts[p] || !held || held[p] !== parts[p]) };
+}
+/** the level goes before the first write, so a run that stops before its last leaves none; none held (404) is nothing to clear */
+export function clearLevel(run = execFileSync) {
+  try {
+    againIfLapsed(() => wrangler(["kv", "key", "delete", "--remote", "--binding", "STMT", LEVEL_KEY], { stdio: ["ignore", "pipe", "pipe"] }, run));
+    return true;
+  } catch (e) {
+    if (/ - 404:/.test(wranglerSaid(e))) return true;
+    console.error("::error::the level was not cleared before the write (reason " + bulkProcessFault(e).kind + "), so nothing is written this run and the next run publishes");
+    return false;
+  }
+}
+/** a good run's level, written after its last write: the parts it read, with the store's as the publish itself used them; none,
+    and said, when a read failed, an account is sealed under a wrong key or a part is unknown; a level that does not land is said */
+export function recordLevel(level, store, unread, wrongKey, run = execFileSync, outDir) {
+  const parts = Object.assign({}, level.parts, store), unknown = LEVEL_PARTS.filter((p) => !parts[p]);
+  const why = unread.length ? unread.join(", ") + " did not read" : wrongKey ? "an account is sealed under another key"
+    : unknown.length ? "unknown: " + unknown.join(", ") : "";
+  if (why) { console.log("this run records no level (" + why + "), so the next run publishes in full"); return false; }
+  const file = join(outDir, "level.json");
+  writeFileSync(file, JSON.stringify(Object.fromEntries(LEVEL_PARTS.map((p) => [p, parts[p]]))));
+  try {
+    againIfLapsed(() => wrangler(["kv", "key", "put", LEVEL_KEY, "--path", file, "--remote", "--binding", "STMT"],
+      { stdio: ["ignore", "pipe", "pipe"] }, run));
+  } catch (e) {
+    console.log("::warning::the level was not written (reason " + bulkProcessFault(e).kind + "), so the next run publishes in full");
+    return false;
+  }
+  console.log("recorded this run's level: the next run whose inputs have not moved stands down");
+  return true;
+}
+
 /* ---- HIS TEST ACCOUNTS' FIXTURES (29 Sep 2026, his instruction that they show every feature) ----------------------
    The publish writes a test account's record no more than it did (v689); it writes BESIDE it, at testfix:<username>, an
    invented account holding a case of every feature a customer sees in that account's state (tools/testfix.mjs), sealed
@@ -445,20 +622,22 @@ export async function fixtureEntry(recText, now = new Date()) {
 }
 
 /* `run` spawns every wrangler call and `out` is where the bulk files go; the suite hands in its own, and `lit` the lights it
-   wants this run to read (the frozen book's are all green), `clock` the phase timer's (the suite's to replace) */
+   wants this run to read (the frozen book's are all green), `clock` the phase timer's, `now` the level's day (the suite's to pin) */
 export async function main(argv = process.argv, { run = execFileSync, out = join(REPO, "statements", ".publish"),
-  sleep = (ms) => new Promise((r) => setTimeout(r, ms)), lit = (s) => s, clock } = {}) {
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms)), lit = (s) => s, clock, now } = {}) {
   const dryAt = argv.indexOf("--dry");
   const dry = dryAt >= 0;
   const outDir = dry ? resolve(argv[dryAt + 1] || out) : out;
   const root = process.env.SALT_STATEMENTS_DIR || join(REPO, "statements");
   const key = (process.env.STMT_KEY || "").trim();   /* trimmed at every door, as make_statements does (08 Sep 2026) */
   /* Counter A, step 0.1 (06 Dec 2026): each phase is timed and said in one line at the end, so one live run says where the minutes
-     go: setup (the store's lists and issue), book (the Desk's master opened in jsdom), restock (the two wrangler reads of the
+     go: level (step 0.3: the code followed and the level and the store's inputs read, in one bulk read), setup (the store's lists
+     and issue), book (the Desk's master opened in jsdom), restock (the two wrangler reads of the
      restock dates and lights), cards (the associates' report and one card per roster code, off that same window), seal (the plan:
      every record sealed), fixtures (the account gaps, the guest board, each test account's fixture read from the store, and the
-     files written), write (the bulk put and the stock wake), read-back (the account records read again), desk (the desk's own keys
-     and the retirement). The line is printed by a dry run (which ends at fixtures), by a failed read-back (which ends at read-back)
+     files written), write (the level cleared, the bulk put and the stock wake), read-back (the account records read again), desk
+     (the desk's own keys, the retirement and the level written). The line is printed by a dry run (which ends at fixtures), by a
+     run that stands down (which ends at level), by a failed read-back (which ends at read-back)
      and by a finished run, and by no other stop: the early returns (no store, no statement set, nothing publishable), the other
      process.exit paths and a throw print none. A phase a run skips (no master opened on a dry or unpriced run) reads 0.0 s. */
   const phases = phaseTimer(clock);
@@ -471,6 +650,25 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
   /* the three lists feed only the retirement, so the scheduled run, which retires nothing, does not
      spawn them (fold 5.5, 26 Sep 2026); the puts never read them */
   const noRetire = argv.includes("--no-retire");
+  /* STEP 0.3: THE LEVEL FIRST, before any work (levelCheck): nothing it reads has moved since its last good run, and the run stands
+     down having sealed and written nothing. A check that throws is a run that cannot tell, so it publishes in full and records no
+     level. `unread` names each read the publish makes after it that failed, `tested` each test account's record as the fixture read it. */
+  const unread = [], tested = {};
+  let level = null;
+  if (!dry) {
+    try { level = await levelCheck({ root, outDir, run, key, noRetire, prices: !argv.includes("--no-prices"), now }); }
+    catch (e) {
+      console.log("::warning::the level was not worked out (reason other), so this run publishes in full and records no level");
+      level = { parts: {}, read: false, held: false, moved: LEVEL_PARTS.slice() };
+    }
+  }
+  phases.lap("level");
+  if (level && !level.moved.length) {
+    console.log("nothing the publish reads has moved since its last good run (" + LEVEL_PARTS.join(", ") + "), so nothing is sealed or written");
+    phaseLine();
+    return;
+  }
+  if (level && level.read) console.log(level.held ? "moved since the publish's last good run: " + level.moved.join(", ") : "no level is held from a good run, so this run publishes in full");
   let existing = [], storedIssue = null, issueUnread = false;
   if (!dry) {
     if (!noRetire) existing = [...listKeys("u:", run), ...listKeys("fail:", run), ...listKeys("sent:", run)];
@@ -495,7 +693,7 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
      way tools/d1.mjs --seed already does in the step before this one. About ten seconds. A dry run
      skips it, and so does --no-prices, and the records then go up without a list. */
   /* a failed read of the restock dates (readExpected) drops every date from the lists for this hour; the lights still go up */
-  let pricing = null, assoc = null, supply = null, lastLights = null, friendDay = null, rb = null; const cards = {};
+  let pricing = null, assoc = null, supply = null, lastLights = null, friendDay = null, rb = null, expUsed; const cards = {};
   /* three guards on one condition, a lap after each (Counter A, step 0.1), so every lap is reached whether or not the run is priced */
   const priced = !dry && !argv.includes("--no-prices") && key;
   if (priced) {
@@ -514,10 +712,11 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
     try {
       const { supplySnapshot } = await import("./book.mjs"), { supplyLights } = await import("./pricelist.mjs");
       const raw = supplySnapshot(rb.w);
-      supply = raw ? lit(supplyLights(raw, readExpected(run), klToday(new Date()))) : null;
+      if (raw) expUsed = readExpected(run, unread);
+      supply = raw ? lit(supplyLights(raw, expUsed, klToday(new Date()))) : null;
       if (!supply) console.log("::warning::the restock light did not read, so no list carries one this run");
-      else lastLights = readStockLights(run);
-    } catch (e) { console.log("::warning::no restock light: " + e.message); }
+      else lastLights = readStockLights(run, unread);
+    } catch (e) { unread.push("the restock light"); console.log("::warning::no restock light: " + e.message); }
   }
   phases.lap("restock");
   if (priced) {
@@ -629,9 +828,10 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
       let recText = null;
       try { recText = String(againIfLapsed(() => wrangler(["kv", "key", "get", "--remote", "--binding", "STMT", "u:" + t], { stdio: ["ignore", "pipe", "pipe"] }, run))); }
       catch (e) { if (!/ - 404:/.test(wranglerSaid(e))) throw e; }
+      tested[t] = recText;
       const fx = await fixtureEntry(recText && recText.indexOf("{") >= 0 ? recText.slice(recText.indexOf("{")) : null);
       if (fx) { plan.puts.push(fx); console.log("and test account " + t + "'s fixture, every feature a customer sees"); }
-    } catch (e) { console.log("::warning::test account " + t + "'s fixture was not written: " + String((e && e.message) || e)); }
+    } catch (e) { unread.push("a test account"); console.log("::warning::test account " + t + "'s fixture was not written: " + String((e && e.message) || e)); }
   }
   const putFile = join(outDir, "put.json"), delFile = join(outDir, "delete.json");
   writeFileSync(putFile, JSON.stringify(plan.puts));
@@ -652,6 +852,8 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
   if (plan.unmatched.length) console.log("::warning::no code in _users.json for: " + plan.unmatched.join(", "));
   if (dry) { console.log("wrote " + putFile + ", " + delFile + " and " + usersFile); phaseLine(); return; }
 
+  /* step 0.3: the level goes before the first write, or nothing is written (clearLevel) */
+  if (!clearLevel(run)) process.exit(1);
   wrangler(["kv", "bulk", "put", putFile, "--remote", "--binding", "STMT"], { stdio: "inherit" }, run);
   /* the lights are written, so a turn is woken now, before any read-back could stop the run and lose it */
   if (supply) await stockWake(lastLights, stockLights(supply));
@@ -692,6 +894,10 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
     wrangler(["kv", "bulk", "delete", delFile, "--remote", "--binding", "STMT", "--force"], { stdio: "inherit" }, run);
     console.log("retired " + plan.deletes.length + " key(s)");
   }
+  /* step 0.3: the level after the last write, for a good run alone, with the store's parts as this run read them: the issue it
+     wrote, the dates its lists carry (the check's, where no light read them), each test account's record as its fixture read it */
+  recordLevel(level, { restock: priced ? (expUsed ? restockPart(expUsed) : level.parts.restock) : "unpriced",
+    issue: issuePart(plan.issued), tests: testsPart(tested) }, issueUnread ? unread.concat("the issue") : unread, plan.wrongKey.length > 0, run, outDir);
   phases.lap("desk");
   phaseLine();
 

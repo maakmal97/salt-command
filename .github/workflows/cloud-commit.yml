@@ -288,7 +288,10 @@ jobs:
       #          fixed that day and left the same shape of bug in place for the next trigger
       #          nobody thought of. A rule that says WHAT IS EXCLUDED cannot go stale when a
       #          trigger is added. The one exclusion is the key probe, whose whole purpose is one
-      #          cheap call and then stop.
+      #          cheap call and then stop. And inside the step, a run in which nothing the publish
+      #          reads has moved since its last good run (Counter A step 0.3, 06 Dec 2026, his
+      #          answer A05): the step runs, reads the level first and stands down, sealing and
+      #          writing nothing. Still what is excluded, never a list of triggers.
       - name: What this run does
         id: plan
         # the day-export rule reads this run's own list of runs and jobs (permissions: actions: read)
@@ -708,6 +711,15 @@ jobs:
       # publish retires an account whose record the newest issue does not carry, and that judgement
       # belongs to a deploy he made, not to a clock. A partial or botched issue read would otherwise
       # retire accounts twelve times a day instead of once. Writing is scheduled; retiring is not.
+      # THIS STEP READS AND RECORDS THE LEVEL (Counter A step 0.3, 06 Dec 2026, his answer A05). Before any work
+      # tools/stmt-publish.mjs reads the level of its last good run from the site's own store (key publish-level) beside
+      # the level now: the build, the Book's revision (SALT_BOOK_REV and the book that `Export the Book to the checkout for
+      # the publish` wrote), the day, the restock dates, the issue, the test accounts, the statements, every file it loads by
+      # following its imports (the late ones included), and how it runs. Nothing moved: it says so, prints its phases and
+      # stops, nothing sealed or written. Otherwise it clears the level before its first write and records it after its
+      # last, only for a run that read back in full, so a run that stopped between leaves none and the next publishes. The
+      # log names which parts moved, never a value. Deleting that key makes the next run publish in full. A CHANGE HERE
+      # NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand, twice, and read this step's log.
       - name: Publish the statements, live
         if: steps.plan.outputs.publish == '1'
         # BOUNDED (05 Oct 2026, his word): the publish takes under a minute; v1022's run hung here

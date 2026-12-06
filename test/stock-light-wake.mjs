@@ -90,8 +90,10 @@ export async function wiring({ ok, run55, wr55, site0, K55 }) {
       && s2.get("stocklights") === turned,
       "a publish that turns a light green to amber posts the stock tag once and keeps the new lights: " + JSON.stringify({ posts, kept: s2.get("stocklights") }));
 
-    /* and the publish after it, the light held amber */
+    /* and the publish after it, the light held amber; the level dropped first (Counter A step 0.3), so it publishes and compares rather
+       than standing down with nothing moved */
     posts.length = 0;
+    s2.delete((await import("../tools/stmt-publish.mjs")).LEVEL_KEY);
     const said3 = await run55(["--no-retire"], wr55(s2, new Map(), []), K55, undefined, turn);
     ok(said3.includes("returned") && posts.length === 0, "the publish after, the light held amber, posts nothing: " + JSON.stringify(posts));
   } finally {

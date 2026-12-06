@@ -370,5 +370,11 @@
   "file": "tools/stmt-publish.mjs",
   "find": "return run(\"npx\", [\"wrangler\", ...args],\n    { cwd: REPO, encoding: \"utf8\", stdio: [\"ignore\", \"pipe\", \"inherit\"], shell: true, maxBuffer: WRANGLER_MAX_BUFFER, ...opts });",
   "replace": "return run(\"npx\", [\"wrangler\", ...args],\n    { cwd: REPO, encoding: \"utf8\", stdio: [\"ignore\", \"pipe\", \"inherit\"], shell: true, ...opts });"
+ },
+ {
+  "name": "step 0.3: no level lap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "  phases.lap(\"level\");\n",
+  "replace": ""
  }
 ]

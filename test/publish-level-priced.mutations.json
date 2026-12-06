@@ -1,0 +1,8 @@
+[
+ {"name":"P1: readExpected names no failed read","file":"tools/stmt-publish.mjs","find":"      if (unread) unread.push(\"the restock dates\");\n","replace":""},
+ {"name":"P1: readStockLights names no failed read","file":"tools/stmt-publish.mjs","find":"      if (unread) unread.push(\"the stock lights\");\n","replace":""},
+ {"name":"P1: the restock dates are read with no list of what failed","file":"tools/stmt-publish.mjs","find":"if (raw) expUsed = readExpected(run, unread);","replace":"if (raw) expUsed = readExpected(run);"},
+ {"name":"P1: the last lights are read with no list of what failed","file":"tools/stmt-publish.mjs","find":"else lastLights = readStockLights(run, unread);","replace":"else lastLights = readStockLights(run);"},
+ {"name":"P2: the dates recorded are the check's, not the ones the lists carry","file":"tools/stmt-publish.mjs","find":"restock: priced ? (expUsed ? restockPart(expUsed) : level.parts.restock) : \"unpriced\",","replace":"restock: priced ? level.parts.restock : \"unpriced\","},
+ {"name":"P3: a restock light that did not read is not named","file":"tools/stmt-publish.mjs","find":"} catch (e) { unread.push(\"the restock light\"); console.log(","replace":"} catch (e) { console.log("}
+]

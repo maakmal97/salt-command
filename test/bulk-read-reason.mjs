@@ -6,7 +6,7 @@
  *   B2  a status that is not an integer and a signal that is not a signal's name read "none", a throwing getter cannot break the fallback, and nothing planted in
  *       an error, its streams, a key or a value reaches the log
  *   B3  the fallback still reads each record, an answer that verifies warns of nothing, and the bulk get's stderr is piped so wrangler's words cannot reach the log
- *   B4  one phases line per publish: setup, book, restock, cards, seal, fixtures, write, read-back, desk, each lap holding the wrangler reads its name says (the
+ *   B4  one phases line per publish: level (step 0.3), setup, book, restock, cards, seal, fixtures, write, read-back, desk, each lap holding the wrangler reads its name says (the
  *       clock counts spawns); a read-back that fails prints the phases it ran
  *   B5  the bulk read's warning reaches the publish's own log (the old words are gone)
  *   B6  the Book export times compact, fetch, notes, write, derive and derived in one line, and a failing step ends it, named
@@ -172,8 +172,10 @@ export async function run({ ok }) {
       const site = new Map([["issue", "2026-09-01"]]), desk = new Map();
       return (cmd, argv) => {
         const a = argv.slice(argv[1] === "-c" ? 3 : 1), s = a.includes("SALT_QUEUE") ? desk : site, op = a.slice(0, 3).join(" "), [arg] = bare(a);
-        if (op === "kv key get") { if (!s.has(arg)) throw Object.assign(new Error("404"), { status: 1, stderr: " - 404: Not Found" }); return s.get(arg); }
+        /* a key the store does not hold, in wrangler's own words (step 0.3: anything else is a failed read, and a run with one records no level) */
+        if (op === "kv key get") { if (!s.has(arg)) throw Object.assign(new Error("404"), { status: 1, stderr: "X [ERROR] get failed - 404: Not Found" }); return s.get(arg); }
         if (op === "kv key put") { s.set(arg, readFileSync(a[a.indexOf("--path") + 1], "utf8")); return ""; }
+        if (op === "kv key delete") { s.delete(arg); return ""; }   /* step 0.3: the level, cleared before the write */
         const file = JSON.parse(readFileSync(arg, "utf8"));
         if (op === "kv bulk put") { for (const x of file) s.set(x.key, x.value); return ""; }
         if (op === "kv bulk get") {
@@ -204,17 +206,19 @@ export async function run({ ok }) {
     const green = await publish("text"), fell = await publish("fails"), red = await publish("stale"), dry = await publish("text", ["--no-prices", "--dry", join(tmp, "dry")]);
     const { TEST_USERS } = await import("../stmt/testfix.js"), T = TEST_USERS.length;
     const sec = (n) => n + ".0 s", phased = (o, total) => "publish phases: " + Object.entries(o).map(([k, n]) => k + " " + sec(n)).concat("total " + sec(total)).join(", ");
-    /* an unpriced run opens no master and reads no restock date, so those three laps hold nothing; the issue is read once (setup), each test account's fixture once, the bulk put once, the desk's two keys put and read back */
-    const greenAt = { setup: 1, book: 0, restock: 0, cards: 0, seal: 0, fixtures: T, write: 1, "read-back": 1, desk: 4 };
-    ok(green.includes("returned") && phasesOf(green).join() === phased(greenAt, 7 + T) && green.indexOf(phasesOf(green)[0]) === green.length - 2,
+    /* an unpriced run opens no master and reads no restock date, so those three laps hold nothing; the level and the store's inputs are
+       read once (level, step 0.3), the issue once (setup), each test account's fixture once, the level cleared and the bulk put (write),
+       the desk's two keys put and read back and the level written (desk) */
+    const greenAt = { level: 1, setup: 1, book: 0, restock: 0, cards: 0, seal: 0, fixtures: T, write: 2, "read-back": 1, desk: 5 };
+    ok(green.includes("returned") && phasesOf(green).join() === phased(greenAt, 10 + T) && green.indexOf(phasesOf(green)[0]) === green.length - 2,
       "B4: a publish says each phase in one line, last, in the order it ran them, each holding the wrangler reads its name says: " + phasesOf(green).join(" | "));
     const reads = Number((red.join("\n").match(/after (\d+) reads/) || [])[1]);
-    ok(red.includes("threw exit 1") && reads > 1 && phasesOf(red).join() === phased({ setup: 1, book: 0, restock: 0, cards: 0, seal: 0, fixtures: T, write: 1, "read-back": reads }, 2 + T + reads)
+    ok(red.includes("threw exit 1") && reads > 1 && phasesOf(red).join() === phased({ level: 1, setup: 1, book: 0, restock: 0, cards: 0, seal: 0, fixtures: T, write: 2, "read-back": reads }, 4 + T + reads)
       && red.findIndex((l) => /^::error::the bulk publish did not read back/.test(l)) < red.indexOf(phasesOf(red)[0]),
       "B4: a publish whose read-back fails says the phases it ran, up to the read-back, and not the desk's: " + phasesOf(red).join(" | "));
-    ok(dry.includes("returned") && phasesOf(dry).join() === phased({ setup: 0, book: 0, restock: 0, cards: 0, seal: 0, fixtures: 0 }, 0),
+    ok(dry.includes("returned") && phasesOf(dry).join() === phased({ level: 0, setup: 0, book: 0, restock: 0, cards: 0, seal: 0, fixtures: 0 }, 0),
       "B4: a dry run says the phases it ran, which stop at the fixtures: " + phasesOf(dry).join(" | "));
-    ok(fell.includes("returned") && phasesOf(fell).join() === phased({ ...greenAt, "read-back": 3 }, 9 + T),
+    ok(fell.includes("returned") && phasesOf(fell).join() === phased({ ...greenAt, "read-back": 3 }, 12 + T),
       "B4: the fallback's single reads fall in the read-back, which is where they run: " + phasesOf(fell).join(" | "));
     ok(fell.includes("returned") && fell.filter((l) => l === line("wrangler-exit", { status: 1 })).length === 1
       && !fell.some((l) => /did not verify every record; checking/.test(l)),

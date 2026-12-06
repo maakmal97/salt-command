@@ -24907,6 +24907,7 @@ await (async () => {
       if (op === "kv key list") { const p = a[a.indexOf("--prefix") + 1]; return "banner\n" + JSON.stringify([...s.keys()].filter((k) => k.startsWith(p)).map((name) => ({ name }))); }
       if (op === "kv key get") { if (!s.has(arg)) throw Object.assign(new Error("404"), { status: 1 }); return s.get(arg); }
       if (op === "kv key put") { s.set(arg, readFileSync(a[a.indexOf("--path") + 1], "utf8")); return ""; }
+      if (op === "kv key delete") { s.delete(arg); return ""; }   /* Counter A step 0.3: the level, cleared before the write */
       const file = JSON.parse(readFileSync(arg, "utf8"));
       if (op === "kv bulk put") { for (const x of file) s.set(x.key, x.value); return ""; }
       if (op === "kv bulk delete") { for (const k of file) s.delete(k); return ""; }
@@ -24957,8 +24958,10 @@ await (async () => {
     ok(saidP.includes("returned") && boards.join() === "guestboard" && gb && gb.products.length > 0 && !("introducer" in gb) && !("levels" in gb),
       "the priced hourly run writes the one guest board and no board per link, per level or per introducer, and no level names: "
       + boards.join() + " " + saidP.slice(-1));
-    ok(cP.filter((c) => c === "kv bulk get").length === 1 && gets(cP) === 0 && lists(cP) === 0 && cP.length === 12 && cP.includes("kv key get expected") && cP.includes("kv key get stocklights") && cP.includes("kv key get u:0000-0000") && cP.includes("kv key get u:0000-0001") && cP.includes("kv key get u:0000-0002"),
-      "in twelve spawns, the restock dates and the last stock lights among them: one bulk read for account verification, no read of the links at all, no list, and each test account's record read for its fixture: " + cP.join());
+    /* Counter A step 0.3 (06 Dec 2026): and the level's one bulk read before any work and its delete before the write; this stub's
+       wrangler answers a missing key with no 404 in its words, so every run here reads as a failed read and records no level */
+    ok(cP.filter((c) => c === "kv bulk get").length === 2 && cP.filter((c) => c === "kv key delete").length === 1 && gets(cP) === 0 && lists(cP) === 0 && cP.length === 14 && cP.includes("kv key get expected") && cP.includes("kv key get stocklights") && cP.includes("kv key get u:0000-0000") && cP.includes("kv key get u:0000-0001") && cP.includes("kv key get u:0000-0002"),
+      "in fourteen spawns, the restock dates and the last stock lights among them: the level's one bulk read and its delete, one bulk read for account verification, no read of the links at all, no list, and each test account's record read for its fixture: " + cP.join());
 
     /* ---- 03 Oct 2026, run 37122717841: the account read-back meets KV's eventual consistency ----
        The store answers the account records' bulk read with what it held BEFORE the put for the first `lag` reads (or
@@ -53845,6 +53848,16 @@ await (async () => {
 section("06 Dec 2026: Counter A step 0.1: the publish says why its bulk read fell back, by a fixed reason class, and times each phase");
 await (async () => {
   await (await import("./bulk-read-reason.mjs")).run({ ok });
+})();
+
+section("06 Dec 2026: Counter A step 0.3: a publish whose inputs did not move stands down, and only a good run leaves a level");
+await (async () => {
+  await (await import("./publish-level.mjs")).run({ ok });
+})();
+
+section("06 Dec 2026: Counter A step 0.3, priced: the level holds the dates the lists carry, and none when a read failed");
+await (async () => {
+  await (await import("./publish-level.mjs")).priced({ ok });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
