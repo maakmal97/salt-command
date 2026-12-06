@@ -2640,15 +2640,18 @@ export const OWNER_JS = `
     /* an address is read whole and by each of its comma parts (a street typed alone would leak it), two ways; a part of one word is often a common one, and passes.
        By its bare words (above), two or more (the review of 01 Dec 2026), matched against the note's bare words when the part dropped a word and against its own words when it dropped none
        (the re-check of 01 Dec 2026, round 2: a note "kelvra 3 varo" is not a part "Kelvra Varo"): a part "No. 12", "No. 12A", "Lot 9" or "Block B-12-3" is then one word and passes,
-       a part "99999 Kelvra Dunmo" is matched by its place typed alone, and a part "No. 12 Drevin Orlen" typed with another house number by its street.
+       a part "99999 Kelvra Dunmo" is matched by its place typed alone, and a part "No. 12 Drevin Orlen" typed with No and another house number by its street.
        By all its words, figures in, three or more, against the note's own words (round 2): a part "Drevin QX2/24" has one bare word, and typed in full is matched this way.
        A part of two words, a figure or a letter among them, still passes ("Lot 9", "No. 12A"), as designed.
-       His answer A06 of 06 Dec 2026: a part that opens with No is read whole without it too, three words or more, so its house number and street typed without the No ("5 Mirrod QX7/31",
-       "12 Drevin Orlen") are refused as the full line is; a house number and one word ("7 Quorra") still pass. Run over every note and reason in the Book against the laptop's vault first: it refused none. */
+       His answer A06 of 06 Dec 2026, swept to its class by the review of 07 Dec 2026: a part that opens with a house word, No, Lot or Unit, is read without it two more ways.
+       Whole, three words or more, so its house number and street typed without the house word ("5 Mirrod QX7/31", "12 Drevin Orlen", "8 Jalvek Orvik", "3A-12 Menvar Quolt") are refused
+       as the full line is; and by its street's bare words, two or more, against the note's as above, so the street typed alone or with another house number ("Drevin Orlen",
+       "14 Drevin Orlen") is refused as a part with no house word is. A house number and one word ("7 Quorra") still passes, and so does a street of one bare word typed alone
+       ("Mirrod QX7/31"). Block is no house word: the lone letter after it would refuse a unit's number typed alone ("B-12-3"). */
     Object.keys(places).forEach(function(code){
       var e=places[code]; if(!e||typeof e.addr!=='string') return;
       if(phrase(e.addr)) hit=true;
-      e.addr.split(',').forEach(function(part){ var all=noteTokens(part), t=bare(all), against=t.length<all.length?flatN:flat; if(t.length>=2&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true; if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true; if(all[0]==='no'&&all.length>=4&&flat.indexOf(' '+all.slice(1).join(' ')+' ')>=0) hit=true; });
+      e.addr.split(',').forEach(function(part){ var all=noteTokens(part), house=all[0]==='no'||all[0]==='lot'||all[0]==='unit', t=bare(all), against=t.length<all.length?flatN:flat; if(t.length>=2&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true; if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true; if(house&&all.length>=4&&flat.indexOf(' '+all.slice(1).join(' ')+' ')>=0) hit=true; if(house&&t.length>=3&&against.indexOf(' '+t.slice(1).join(' ')+' ')>=0) hit=true; });
     });
     return hit?'hit':'ok';
   }

@@ -337,7 +337,7 @@
   {
     "name": "N3 an address read whole only",
     "file": "stmt/owner.js",
-    "find": "e.addr.split(',').forEach(function(part){ var all=noteTokens(part), t=bare(all), against=t.length<all.length?flatN:flat; if(t.length>=2&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true; if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true; if(all[0]==='no'&&all.length>=4&&flat.indexOf(' '+all.slice(1).join(' ')+' ')>=0) hit=true; });",
+    "find": "e.addr.split(',').forEach(function(part){ var all=noteTokens(part), house=all[0]==='no'||all[0]==='lot'||all[0]==='unit', t=bare(all), against=t.length<all.length?flatN:flat; if(t.length>=2&&against.indexOf(' '+t.join(' ')+' ')>=0) hit=true; if(all.length>=3&&flat.indexOf(' '+all.join(' ')+' ')>=0) hit=true; if(house&&all.length>=4&&flat.indexOf(' '+all.slice(1).join(' ')+' ')>=0) hit=true; if(house&&t.length>=3&&against.indexOf(' '+t.slice(1).join(' ')+' ')>=0) hit=true; });",
     "replace": ""
   },
   {
@@ -556,16 +556,16 @@
     "replace": ""
   },
   {
-    "name": "N3 A06 a part that opens with No is not read whole without it",
+    "name": "N3 A06 a part that opens with a house word is not read whole without it",
     "file": "stmt/owner.js",
-    "find": "if(all[0]==='no'&&all.length>=4&&flat.indexOf(' '+all.slice(1).join(' ')+' ')>=0) hit=true;",
+    "find": "if(house&&all.length>=4&&flat.indexOf(' '+all.slice(1).join(' ')+' ')>=0) hit=true;",
     "replace": ""
   },
   {
-    "name": "N3 A06 a part read whole without its No at two words after it",
+    "name": "N3 A06 a part read whole without its house word at two words after it",
     "file": "stmt/owner.js",
-    "find": "if(all[0]==='no'&&all.length>=4&&",
-    "replace": "if(all[0]==='no'&&all.length>=3&&"
+    "find": "if(house&&all.length>=4&&",
+    "replace": "if(house&&all.length>=3&&"
   },
   {
     "name": "N3 A07 a name's word of two Han characters not counted",
@@ -578,5 +578,41 @@
     "file": "stmt/owner.js",
     "find": "/^\\\\p{sc=Han}{2,}$/u",
     "replace": "/^\\\\p{sc=Han}{1,}$/u"
+  },
+  {
+    "name": "N3 A06 swept: No the only house word",
+    "file": "stmt/owner.js",
+    "find": "house=all[0]==='no'||all[0]==='lot'||all[0]==='unit'",
+    "replace": "house=all[0]==='no'"
+  },
+  {
+    "name": "N3 A06 swept: Lot no house word",
+    "file": "stmt/owner.js",
+    "find": "||all[0]==='lot'",
+    "replace": ""
+  },
+  {
+    "name": "N3 A06 swept: Unit no house word",
+    "file": "stmt/owner.js",
+    "find": "||all[0]==='unit'",
+    "replace": ""
+  },
+  {
+    "name": "N3 A06 swept: Block a house word",
+    "file": "stmt/owner.js",
+    "find": "house=all[0]==='no'||all[0]==='lot'||all[0]==='unit'",
+    "replace": "house=all[0]==='no'||all[0]==='lot'||all[0]==='unit'||all[0]==='block'"
+  },
+  {
+    "name": "N3 a street after its house word not read",
+    "file": "stmt/owner.js",
+    "find": "if(house&&t.length>=3&&against.indexOf(' '+t.slice(1).join(' ')+' ')>=0) hit=true;",
+    "replace": ""
+  },
+  {
+    "name": "N3 a street of one bare word after its house word read",
+    "file": "stmt/owner.js",
+    "find": "if(house&&t.length>=3&&",
+    "replace": "if(house&&t.length>=2&&"
   }
 ]

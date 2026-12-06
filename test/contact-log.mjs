@@ -273,25 +273,34 @@ export async function run({ ok, pageWork }) {
        Round 2 of the re-check: VZ6-WWW's address gains a street whose identifying word holds figures ("Drevin QX2/24", one bare word, matched whole), and VZ5-VVV is an invented
        name of two Hangul syllables (two characters, five letters once folded).
        His answer A06 of 06 Dec 2026: VZ5-VVV's address has parts that open with No, one whose street's identifying word holds figures ("No 5 Mirrod QX7/31") and one of a house number and one word ("No 7 Quorra").
-       His answer A07 of 06 Dec 2026: VZ4-UUU is an invented name of a word of two Han characters and a word of one */
+       His answer A07 of 06 Dec 2026: VZ4-UUU is an invented name of a word of two Han characters and a word of one.
+       The review of 07 Dec 2026: VZ5-VVV's address gains parts that open with Lot and Unit ("Lot 8 Jalvek Orvik", "Unit 3A-12 Menvar Quolt"), A06 swept to its class, and one that opens
+       with Block ("Block 7 Fennic Ulvar"), no house word, so a part with a figure between its words is still matched by its bare words alone */
     const TAMIL = "\u0bb8\u0bca\u0bb0\u0bcd\u0bb5\u0bbf\u0b95\u0bcd", TAMIL2 = "\u0b9e\u0bca\u0bb4\u0bc1", HANGUL2 = "\ubd64\ub7ed", HAN2 = "\u9f98\u9f49", HAN1 = "\u9ef7";
-    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)','VZ7-XXX':'" + TAMIL + "','VZ6-WWW':'" + TAMIL2 + "','VZ5-VVV':'" + HANGUL2 + "','VZ4-UUU':'" + HAN2 + " " + HAN1 + "'},places:{'VZ9-ZZZ':{addr:'Lot 9, No. 12, Drevin Vemaro Quolth, 99999 Kelvra Dunmo, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'},'VZ6-WWW':{addr:'No. 12A, Block B-12-3, No. 12 Drevin Orlen, Drevin QX2/24'},'VZ5-VVV':{addr:'No 5 Mirrod QX7/31, No 7 Quorra'}},slip:null}");
+    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)','VZ7-XXX':'" + TAMIL + "','VZ6-WWW':'" + TAMIL2 + "','VZ5-VVV':'" + HANGUL2 + "','VZ4-UUU':'" + HAN2 + " " + HAN1 + "'},places:{'VZ9-ZZZ':{addr:'Lot 9, No. 12, Drevin Vemaro Quolth, 99999 Kelvra Dunmo, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'},'VZ6-WWW':{addr:'No. 12A, Block B-12-3, No. 12 Drevin Orlen, Drevin QX2/24'},'VZ5-VVV':{addr:'No 5 Mirrod QX7/31, No 7 Quorra, Lot 8 Jalvek Orvik, Unit 3A-12 Menvar Quolt, Block 7 Fennic Ulvar'}},slip:null}");
     const v = async (text) => p.words(text);
     const hits = ["saw bee today", "rang zaphod", "RANG ZAPHOD", "Quill said yes", "xe quill", "the bukit orlen depot", "Lot 9, DREVIN vemaro quolth, Friday", "bukit  ORLEN", "rang zoe", "ZOE", "Vormak said", "v\u00f6rmak", "the tembaro depot", "to orlenburg", "Drevin Vemaro Quolth", "near Tanjung Varo",
         "near kelvra dunmo", "the 99999 Kelvra Dunmo store", "rang " + TAMIL + " today", "dropped at No 12 Drevin Orlen", "rang " + TAMIL2 + " today",
-        "at drevin qx2/24", "dropped at No 12A Drevin Orlen", "rang " + HANGUL2 + " today"],
+        "at drevin qx2/24", "dropped at No 12A Drevin Orlen", "rang " + HANGUL2 + " today", "at block 9 fennic ulvar"],
       passes = ["rang xe", "bukit alone", "orlen alone", "drevin only", "drevin vemaro", "zurvania", "quolth", "bukit or orlen", "zap", "a quil", "zo", "vorm", "at lot 9 today", "lot 9 arrived wet", "order no 12 short", "kelvra alone", "order no 12a short", "block b lift broken", "tanjung 3 varo"];
     const hitBad = [], passBad = [];
     for (const x of hits) if ((await v(x)) !== "hit") hitBad.push(x);
     for (const x of passes) if ((await v(x)) !== "ok") passBad.push(x);
-    ok(hitBad.length === 0, "N3: a name is matched on any of its words of three letters or more (case folded, an accent typed or not, a name in a script whose vowels are marks), a name of two consonants counted before its marks are dropped, a name of two syllables counted once they fold into five letters, a place as a whole phrase in the locality, an address whole or by each comma part of two words or more, a postcode's figures left out of its part, a part with a figure between its words matched on both sides without it (typed with another house number too), and a part of three words or more matched whole, figures in, so a street whose identifying word holds figures is refused typed in full: " + J(hitBad));
+    ok(hitBad.length === 0, "N3: a name is matched on any of its words of three letters or more (case folded, an accent typed or not, a name in a script whose vowels are marks), a name of two consonants counted before its marks are dropped, a name of two syllables counted once they fold into five letters, a place as a whole phrase in the locality, an address whole or by each comma part of two words or more, a postcode's figures left out of its part, a part with a figure between its words matched on both sides without it (typed with its house word and another house number too), and a part of three words or more matched whole, figures in, so a street whose identifying word holds figures is refused typed in full: " + J(hitBad));
     ok(passBad.length === 0, "N3: a name's word of two letters, a place's single common word, a part of an address of one word (\"Lot 9\", \"No. 12\", \"No. 12A\" and \"Block B-12-3\" are one word once a word holding a figure and a lone letter are left out), a part of a part, a part of a word, and a part's words with a figure between them in the note where the part holds none, pass: " + J(passBad));
     /* his answer A06 of 06 Dec 2026: a part that opens with No is read whole without it too, three words or more, so a house number and its street typed without the No are refused
-       (the street's identifying word holding figures, or two words), and a house number with one word passes */
-    const a06Hits = ["dropped at 5 Mirrod QX7/31", "left it at 12 drevin orlen"], a06Passes = ["7 quorra crates"], a06Bad = [];
+       (the street's identifying word holding figures, or two words), and a house number with one word passes.
+       The review of 07 Dec 2026 swept it to its class: Lot and Unit are house words as No is; Block is not, so a unit's number after it typed alone passes */
+    const a06Hits = ["dropped at 5 Mirrod QX7/31", "left it at 12 drevin orlen", "dropped at 8 jalvek orvik", "3a-12 menvar quolt tap leaking"], a06Passes = ["7 quorra crates", "b-12-3 tap leaking"], a06Bad = [];
     for (const x of a06Hits) if ((await v(x)) !== "hit") a06Bad.push("hit " + x);
     for (const x of a06Passes) if ((await v(x)) !== "ok") a06Bad.push("pass " + x);
-    ok(a06Bad.length === 0, "N3, his answer A06: an address part that opens with No, read whole without it at three words or more, refuses its house number and street typed without the No, and a house number with one word passes: " + J(a06Bad));
+    ok(a06Bad.length === 0, "N3, his answer A06: an address part that opens with a house word (No, Lot or Unit), read whole without it at three words or more, refuses its house number and street typed without the house word; a house number with one word, and a unit's number after Block, pass: " + J(a06Bad));
+    /* the review of 07 Dec 2026: after its house word a part is read by its street's bare words, two or more, so the street typed alone or with another house number is refused
+       as a part with no house word is, and a street of one bare word passes */
+    const streetHits = ["at drevin orlen", "left at 14 drevin orlen", "at jalvek orvik", "menvar quolt gate"], streetPasses = ["quorra crates arrived"], streetBad = [];
+    for (const x of streetHits) if ((await v(x)) !== "hit") streetBad.push("hit " + x);
+    for (const x of streetPasses) if ((await v(x)) !== "ok") streetBad.push("pass " + x);
+    ok(streetBad.length === 0, "N3, a street after its house word: an address part that opens with No, Lot or Unit refuses its street's bare words, two or more, typed alone or with another house number, and a street of one word passes: " + J(streetBad));
     /* his answer A07 of 06 Dec 2026: a name's word of two Han characters is counted, and a word of one is not */
     const a07Bad = [];
     if ((await v("rang " + HAN2 + " today")) !== "hit") a07Bad.push("hit, a word of two");
