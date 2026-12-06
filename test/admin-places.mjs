@@ -54,7 +54,8 @@ const FORMS = {
   pricing: ["Printed sizes", "Desk reminders"]   /* Their % and Partner on the account card since 26 Oct 2026; his Ask G orders the rest */
 };
 /* what each entry reads, by route: the place on tapping its item, the part on tapping its tab */
-const ROUTES = { review: "/all/maker/review", claims: "/all/maker/claims", pools: "/all/maker/pools", inputs: "/all/maker/inputs", offsets: "/all/maker/offsets",
+/* 06 Dec 2026, Vendors part 7: Orders reads the purchases too, the vendors' list reading its lots are drawn from */
+const ROUTES = { review: "/all/maker/review", claims: "/all/maker/claims", pools: "/all/maker/pools", inputs: "/all/maker/inputs", offsets: "/all/maker/offsets", vendors: "/all/maker/vendors",
   hours: "/all/maker/hours", points: "/all/maker/points", ledger: "/all/maker/ledger", bulletin: "/all/maker/bulletin", threads: "/all/maker/threads", assoc: "/all/assoc" };
 const reads = (...names) => names.map((n) => ROUTES[n]).sort();
 
@@ -244,9 +245,9 @@ export async function run({ ok, pageWork }) {
       await step("part.shop.practice", reads());
       await step("part.shop.device", reads());
       await step("part.shop.hours", reads("hours", "points"));
-      await step("nav.orders", reads("review", "claims"));
+      await step("nav.orders", reads("review", "claims", "vendors"));
       for (const part of ["open", "done", "ended", "payments", "todo"]) await step("part.orders." + part, reads());
-      await step("nav.orders", reads("review", "claims"));
+      await step("nav.orders", reads("review", "claims", "vendors"));
       await step("part.orders.ledger", reads("ledger"));
       await step("nav.customers", reads());
       await step("part.customers.messages", reads("threads"));
@@ -256,7 +257,7 @@ export async function run({ ok, pageWork }) {
       await step("part.customers.associates", reads());
       await step("nav.record", reads("inputs", "offsets"));
       for (const part of ["entry", "customers", "pricing"]) await step("part.record." + part, reads());
-      await step("nav.orders", reads("review", "claims"));
+      await step("nav.orders", reads("review", "claims", "vendors"));
       /* 2 Nov 2026: Approve has no control in the Segment (the bar's Approve is fresh and reads the place too), so its address is what is typed in: it reads its own part alone */
       { r.log.length = 0; const e = fires(r.w, "hashchange"); r.w.location.hash = "#orders/approve"; await e; await r.work.quiet(); entry.push(["#orders/approve", r.gets(), reads("review")]); }
       const off = entry.filter(([, got, want]) => !same(got, want));

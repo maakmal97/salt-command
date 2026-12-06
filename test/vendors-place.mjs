@@ -49,7 +49,8 @@ const rosterOnly = (landing) => (a, b, o) => landing(a, b, { ...o, accounts: (o.
 const vendorCatalogue = (j) => { j.catalog.parties.push("SP2-LUM", "SD5-NOR", "SA1-KOV"); j.catalog.loans.push({ rid: "loan-v1", party: "SP2-LUM", remaining: 5, form: "cash" }); return j; };
 /* the page as drawn for this section: a frozen clock, the vendors' readings, and any page or list a case replaces */
 const open = async (pageWork, o = {}) => {
-  const over = { list: o.list || null, pages: o.pages || {} };
+  /* 06 Dec 2026, Vendors part 7: the harness's own list carries no lot now (test/vendor-fixtures.mjs VENDOR_LIST_BARE), so this section is handed VENDOR_LIST itself, whose lots its rows' lines read */
+  const over = { list: o.list || VENDOR_LIST, pages: o.pages || {} };
   const p = await richOwnerPage({ pageWork, probe: true, before: frozen, landing: rosterOnly(o.landing || landingPage), inputsAnswer: vendorCatalogue, sheetAnswer: o.sheetAnswer,
     extra: (route, body) => {
       if (o.extra) { const r = o.extra(route, body); if (r !== undefined) return r; }

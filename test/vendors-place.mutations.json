@@ -230,8 +230,8 @@
   {
     "name": "P8 the Orders row opens Customers",
     "file": "stmt/owner.js",
-    "find": "function ordersFor(code){ showPlace('orders','todo',{fresh:true,push:true}); }",
-    "replace": "function ordersFor(code){ showPlace('customers','accounts',{fresh:true,push:true}); }"
+    "find": "showPlace('orders',['todo','open','done','ended'].filter(has)[0]||'todo',{fresh:true,push:true});",
+    "replace": "showPlace('customers','accounts',{fresh:true,push:true});"
   },
   {
     "name": "P9 Log a purchase opens Record's place and no sheet (re-aimed 05 Dec 2026, Vendors part 6, from opening a sale)",

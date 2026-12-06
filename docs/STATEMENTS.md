@@ -3071,6 +3071,37 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `vend.rename` | A vendor's page, the end group (key: the code) | Opens Record's Change a name or place form with the vendor chosen. |
 | `vend.place` | A vendor's page, the end group (key: the code) | Opens Record's Place on the map form with the vendor chosen. |
 | `vend.compare-book` | Vendors > Compare, the book tabs (key: the book) | Draws that book's vendors, a column each. |
+| `lot.pill` | A purchase's card, the stage's one pill at its foot (key: the lot's rid), 06 Dec 2026 (Vendors part 7) | Goods received while goods are due, opening that sheet; Money paid once they are in and money is owed, opening that sheet. Sends nothing itself. |
+| `lot.change` | A purchase's card, the stage's Change row (key: the rid) | Opens the one Change sheet. Sends nothing itself. |
+| `lot.cancel` | A purchase's card, the ember rows at its end, while nothing has been received (key: the rid) | Cancel the order: asks on the Sheet, then posts `/all/maker/inputs/ledger-amend` {at, rid, kind Cancellation, date}; it waits under Approve. |
+| `lot.never` | A purchase's card, the ember rows at its end, while nothing has been received (key: the rid) | Never delivered: asks on the Sheet, then posts `/all/maker/inputs/ledger-amend` {at, rid, kind Default, date}; it waits under Approve. |
+| `lot.note` | A purchase's card, its Order log (key: the rid) | Add a note: opens the vendor page's note sheet for the lot's vendor (a partyNote with its follow-up day). |
+| `lot.vendor` | A purchase's card, This vendor (key: the rid) | Opens the vendor's page under Vendors. |
+| `lot.goods-units` | Goods received, the sheet (key: the rid) | Goods received now, all still to come at first. |
+| `lot.goods-units.down` | Goods received | Steps the units received one size down. |
+| `lot.goods-units.up` | Goods received | Steps the units received one size up. |
+| `lot.goods-on` | Goods received | Goods received on, today at first. |
+| `lot.goods-ontime` | Goods received, Rate the delivery (key: the rid and yes or no) | On time or Late, none chosen at first; optional. |
+| `lot.goods-quality` | Goods received, Rate the delivery (key: the rid and the stars) | Quality, one to five stars, none chosen at first; optional. |
+| `lot.goods-short` | Goods received, Rate the delivery (key: the rid) | Units short, nought at first; optional. |
+| `lot.goods-short.down` | Goods received | Steps the units short one size down. |
+| `lot.goods-short.up` | Goods received | Steps the units short one size up. |
+| `lot.goods-note` | Goods received, Rate the delivery (key: the rid) | A line about the delivery, read against the vault on this device before it is sent. |
+| `lot.goods-send` | Goods received, Send (key: the rid) | Posts the Receipt ({at, rid, kind Receipt, date, movedUnits}) to `/all/maker/inputs/ledger-amend`, then, once it has landed, a mark with anything in it to `/all/maker/inputs/edit` as a lotMark (its lot, never a rid), through the one sender and its name check; a line holding a vault name, or words with the vault shut, holds the whole Send. |
+| `lot.pay-cash` | Money paid, the sheet (key: the rid) | Paid now, RM: what is to pay at first, the freight said beside it. |
+| `lot.pay-on` | Money paid | Paid on, today at first. |
+| `lot.pay-send` | Money paid, Send (key: the rid) | Posts a Payment ({at, rid, kind Payment, date, cash}) to `/all/maker/inputs/ledger-amend`; it waits under Approve. |
+| `lot.change-paid` | Change, the sheet (key: the rid) | Paid now, RM, empty at first: a Payment. |
+| `lot.change-goods` | Change (key: the rid) | Goods received, of the lot's units: more is a Receipt of the difference, less a Correction of the units received naming the units it was read with (expect). |
+| `lot.change-goods.down` | Change | Steps the units received one size down. |
+| `lot.change-goods.up` | Change | Steps the units received one size up. |
+| `lot.change-units` | Change (key: the rid) | Units: a Correction of qty. |
+| `lot.change-units.down` | Change | Steps the units one size down. |
+| `lot.change-units.up` | Change | Steps the units one size up. |
+| `lot.change-total` | Change (key: the rid) | Price, RM, the lot's total, freight apart: a Correction of total. |
+| `lot.change-freight` | Change (key: the rid) | Freight, RM: a Correction of freight. |
+| `lot.change-expected` | Change (key: the rid) | Expected, shown while the lot is not wholly received: a Correction of expectedOn, emptied to clear it. |
+| `lot.change-send` | Change, Send (key: the rid) | Posts, in order and stopping at the first refused, a Correction of the terms changed, the goods (a Receipt or a Correction of units received) and a Payment, each to `/all/maker/inputs/ledger-amend` with the lot's rid; what landed is not sent again. |
 | `need.agree` | Needs you card for an order placed | Opens that order's full card in Orders, where the delivery charge and the window are asked. Books nothing. |
 | `need.reply` | Needs you card for a message asked | Opens that thread (an order's question, the order's card). Sends nothing. |
 | `need.review` | Needs you card for an order with several payments waiting, or a step to send again | Opens that order's card. Books nothing. |
@@ -3099,6 +3130,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `need.kind.all` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows every card again. Reads nothing. |
 | `need.kind.messages` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the messages asked. Reads nothing. |
 | `need.kind.orders` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the orders. Reads nothing. |
+| `need.kind.purchases` | Show, the menu at the head of Needs you's list, 06 Dec 2026 (Vendors part 7) | Shows only the purchases that wait on him: Overdue, Due and To pay. Reads nothing. |
+| `need.lot` | Needs you card for a purchase (key: lot: and the rid), 06 Dec 2026 (Vendors part 7) | The card's own pill: Goods received or Money paid, opening that sheet of the purchase's card. Sends nothing itself. |
 | `need.kind.payments` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the payments they say they sent. Reads nothing. |
 | `need.kind.rows` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the Desk rows, the entries that did not get through and the entries kept unsent on this phone. Reads nothing. |
 | `need.link-approve` | Same card | Approves the link, which then opens. |
@@ -3359,6 +3392,11 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `row.cancel` | A row of the book as an order, nothing handed over (key: the row) | Asks, then sends a Cancellation for approval; anything paid opens as a refund. |
 | `ledger.tieout` | Orders > Ledger, under Order and book | Check now: asks the Desk to tie every site order to its row again, and shows what it found. |
 | `orders.more` | Under Done or Ended, past fifty orders (key: the stage) | Shows fifty more. |
+| `orders.find` | Orders, the find field at the head of the list, 06 Dec 2026 (Vendors part 7) | Finds an order by a code on either side, a customer's or a vendor's, case and spaces aside. Reads nothing. |
+| `orders.side.menu` | Show, the pull-down beside Orders' find field | Opens or shuts the menu of sides. Reads and sends nothing. |
+| `orders.side-all` | Orders, the Show menu | Shows both sides, counted for the part in view. |
+| `orders.side-sales` | Orders, the Show menu | Shows the sales alone, counted for the part in view. |
+| `orders.side-purchases` | Orders, the Show menu | Shows the purchases alone, counted for the part in view. |
 | `trip.details` | An order of several books, or a buyer's same-day rows, under Orders (key: trip:<id> or day:<rows>) | Opens the order's id, day and rows. |
 | `trip.hand-units` | An order of several books (key: the row) | The units of that line to hand over; full by default, fewer for a part. |
 | `trip.handover` | An order of several books (key: the trip) | Sends one handover a line through Record's own input, each line its own request; a line the Desk refuses holds only itself. |

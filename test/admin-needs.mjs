@@ -338,12 +338,13 @@ export async function run({ ok, pageWork }) {
   try {
     /* 22 Nov 2026 (the place head): the kinds are Ambient's pull-down filter at the head of the list (div.nkinds > div.amb-filter), its menu #nKinds; they count the cards of the part shown (To do on entering) */
     const d = p.d, chips = [...d.querySelectorAll("#nKinds button[data-chip]")], pill = d.querySelector("div.nkinds > div.amb-filter > button.amb-filter__btn");
-    ok(chips.map((b) => t(b.querySelector(".amb-filter__word"))).join() === "All,Orders,Payments,Messages,Rows,Accounts" && chips.every((b) => /^need[.]kind[.]/.test(b.getAttribute("data-act")) && b.classList.contains("amb-filter__opt") && b.classList.contains("nkopt") && b.hasAttribute("aria-pressed"))
+    /* 06 Dec 2026, Vendors part 7: Purchases joined the kinds, beside Orders (the canvas NeedsPhone); with no purchase waiting it says 0 and is dimmed, drawn still */ 
+    ok(chips.map((b) => t(b.querySelector(".amb-filter__word"))).join() === "All,Orders,Purchases,Payments,Messages,Rows,Accounts" && chips.every((b) => /^need[.]kind[.]/.test(b.getAttribute("data-act")) && b.classList.contains("amb-filter__opt") && b.classList.contains("nkopt") && b.hasAttribute("aria-pressed"))
       && chips[0].getAttribute("aria-pressed") === "true" && d.getElementById("nKinds").matches("div.amb-filter__menu[role=group]") && !!pill && pill.getAttribute("data-act") === "need.kind.menu" && pill.getAttribute("aria-controls") === "nKinds" && t(pill) === "Show All"
       && !d.querySelector(".nchips") && !d.getElementById("nJump") && !d.getElementById("nJumpMenu") && !d.querySelector("[data-act^='need.jump']"),
-    "the kinds are All, Orders, Payments, Messages, Rows and Accounts, the choices of Ambient's pull-down filter (a pill reading Show and the kind, a menu of six), each with its act, All pressed, and no Jump to beside them");
-    ok(same(chips.map((b) => b.querySelector(".nkopt__n").textContent), ["17", "6", "3", "1", "3", "4"]) && chips.every((b) => b.querySelector(".amb-segment__count")),
-      "each kind carries its count of the cards of To do, the part shown, practice apart (17 in all: 6 orders, 3 payments, 1 message, 3 rows, 4 accounts): " + chips.map((b) => b.textContent).join());
+    "the kinds are All, Orders, Purchases, Payments, Messages, Rows and Accounts, the choices of Ambient's pull-down filter (a pill reading Show and the kind, a menu of seven), each with its act, All pressed, and no Jump to beside them");
+    ok(same(chips.map((b) => b.querySelector(".nkopt__n").textContent), ["17", "6", "0", "3", "1", "3", "4"]) && chips.every((b) => b.querySelector(".amb-segment__count")),
+      "each kind carries its count of the cards of To do, the part shown, practice apart (17 in all: 6 orders, no purchase, 3 payments, 1 message, 3 rows, 4 accounts): " + chips.map((b) => b.textContent).join());
     p.reads.length = 0;
     const KO = ["all", "orders", "payments", "messages", "rows", "accounts"], visible = (dd) => [...dd.querySelectorAll("#nKinds button")].filter((b) => b.getAttribute("aria-disabled") !== "true").map((b) => b.getAttribute("data-chip"));
     ok(same(visible(d), KO), "with a card of every kind, every kind is on: " + visible(d));
@@ -356,7 +357,7 @@ export async function run({ ok, pageWork }) {
     ok(Object.values(kinds).every((v) => !v.startsWith("BAD")), "each choice shows its own kind of card and no other: " + JSON.stringify(kinds));
     ok(p.reads.length === 0 && p.posts.length === 0, "and filtering reads and sends nothing: " + JSON.stringify(p.reads));
     await p.tap("need.kind.rows");
-    ok([...d.querySelectorAll("#nKinds button")].map((b) => b.getAttribute("aria-pressed")).join() === "false,false,false,false,true,false" && t(pill) === "Show Rows", "the kind he tapped is the one pressed, and the pill names it");
+    ok([...d.querySelectorAll("#nKinds button")].map((b) => b.getAttribute("aria-pressed")).join() === "false,false,false,false,false,true,false" && t(pill) === "Show Rows"   /* 06 Dec 2026, Vendors part 7: seven kinds, Purchases third */, "the kind he tapped is the one pressed, and the pill names it");
     /* the filter draws its chosen choice ticked from aria-pressed, so the mark is only as good as that selector */
     const SELECTED = '.amb-filter__opt[aria-pressed="true"]';
     ok(AMB_CSS.includes(SELECTED + " > .amb-icon { visibility: visible; }") && same([...d.querySelectorAll("#nKinds button")].filter((b) => b.matches(SELECTED)).map((b) => b.getAttribute("data-chip")), ["rows"]),
@@ -369,7 +370,7 @@ export async function run({ ok, pageWork }) {
     function shownCards() { return [...d.querySelectorAll("#nlist > section.ngroup:not([hidden]) [data-need]")]; }
     await p.tap("need.kind.all");
     d.defaultView.location.hash = "#needs/fyi"; await new Promise((r) => setTimeout(r, 20)); await p.work.quiet();
-    ok(same(chips.map((b) => [b.getAttribute("data-chip"), b.querySelector(".nkopt__n").textContent, b.getAttribute("aria-pressed")]), [["all", "2", "true"], ["orders", "", "false"], ["payments", "", "false"], ["messages", "", "false"], ["rows", "0", "false"], ["accounts", "0", "false"]])
+    ok(same(chips.map((b) => [b.getAttribute("data-chip"), b.querySelector(".nkopt__n").textContent, b.getAttribute("aria-pressed")]), [["all", "2", "true"], ["orders", "", "false"], ["purchases", "0", "false"], ["payments", "", "false"], ["messages", "", "false"], ["rows", "0", "false"], ["accounts", "0", "false"]])
       && same(shownCards().map((c) => c.getAttribute("data-need")), WATCH_KEYS),
     "on FYI the kinds count FYI's cards: its two cards are of no menu kind, so All says 2, a kind holding practice cards alone says no figure (never a 0 beside cards), a kind with nothing says 0, and the filter is All again: " + chips.map((b) => b.textContent).join());
     d.defaultView.location.hash = "#needs"; await new Promise((r) => setTimeout(r, 20)); await p.work.quiet();
@@ -382,7 +383,8 @@ export async function run({ ok, pageWork }) {
     const d = p.d, kinds = new Set(p.cards().filter((c) => c.getAttribute("data-sev") === "now").map((c) => c.getAttribute("data-kind")));
     const tabs = [...d.querySelectorAll("#nKinds button")];
     ok(!kinds.has("messages") && same(visible2(d), ["all", ...["orders", "payments", "messages", "rows", "accounts"].filter((k) => kinds.has(k))]) && !visible2(d).includes("messages")
-      && tabs.length === 6 && tabs.every((b) => !b.hidden) && tabs.find((b) => b.getAttribute("data-chip") === "messages").getAttribute("aria-disabled") === "true" && tabs.every((b) => !b.disabled),
+      && tabs.length === 7 && tabs.every((b) => !b.hidden)   /* 06 Dec 2026, Vendors part 7: seven kinds, Purchases among them */
+      && tabs.find((b) => b.getAttribute("data-chip") === "messages").getAttribute("aria-disabled") === "true" && tabs.every((b) => !b.disabled),
     "with no message waiting the Messages choice is disabled and still drawn, and each other kind present in To do stays on: " + visible2(d));
   } finally { p.w.close(); }
   function visible2(dd) { return [...dd.querySelectorAll("#nKinds button")].filter((b) => b.getAttribute("aria-disabled") !== "true").map((b) => b.getAttribute("data-chip")); }
@@ -497,8 +499,9 @@ export async function run({ ok, pageWork }) {
     ok(p.live().length === 1, "Needs you sets one read every 5 seconds: " + JSON.stringify(p.intervals.map((i) => i.ms)));
     p.reads.length = 0;
     await p.tick();
-    ok(same([...p.reads].sort(), [ROUTES.review, ROUTES.claims, ROUTES.threads, ROUTES.hours, ROUTES.bulletin, ROUTES.sheet, ROUTES.links, ROUTES.inputs, "/all/maker/stock", "/all/joins"].sort()),
-      "a tick on Needs you reads the orders and rows, the claims, the threads, the hours, the notice, the accounts, the links, the join links, what is owed and (22 Oct 2026, Stock by book) the stock, each once: " + JSON.stringify(p.reads));
+    /* 06 Dec 2026, Vendors part 7: and the purchases, the vendors' list reading Needs you draws its purchase cards from */
+    ok(same([...p.reads].sort(), [ROUTES.review, ROUTES.claims, ROUTES.threads, ROUTES.hours, ROUTES.bulletin, ROUTES.sheet, ROUTES.links, ROUTES.inputs, "/all/maker/stock", "/all/joins", "/all/maker/vendors"].sort()),
+      "a tick on Needs you reads the orders and rows, the claims, the threads, the hours, the notice, the accounts, the links, the join links, what is owed, (22 Oct 2026, Stock by book) the stock and (06 Dec 2026) the purchases, each once: " + JSON.stringify(p.reads));
 
     /* nothing drawn when nothing changed */
     const kept = { c: p.card("o:ord-p1"), s: p.card("l:w1"), r: d.querySelector("#makerOrderList .ordrow"), status: d.getElementById("makerReviewStatus").textContent };
@@ -533,7 +536,8 @@ export async function run({ ok, pageWork }) {
     byAct(p.d, "nav.orders").click(); await p.work.quiet();
     ok(p.live().length === 1, "Orders reads every 5 seconds too");
     p.reads.length = 0; await p.tick();
-    ok(same([...p.reads].sort(), [ROUTES.claims, ROUTES.review].sort()), "and what it reads is the orders and the claims, nothing of the rest: " + JSON.stringify(p.reads));
+    /* 06 Dec 2026, Vendors part 7: and the purchases, which Orders draws beside the sales */
+    ok(same([...p.reads].sort(), [ROUTES.claims, ROUTES.review, "/all/maker/vendors"].sort()), "and what it reads is the orders, the claims and the purchases, nothing of the rest: " + JSON.stringify(p.reads));
     byAct(p.d, "nav.needs").click(); await p.work.quiet();
     p.hide(true);
     ok(p.live().length === 0, "a hidden page stops it");

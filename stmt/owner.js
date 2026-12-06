@@ -65,6 +65,8 @@ export const OWNER_JS = `
     vendors:function(){ loadVendors(); },
     record:function(){ loadMakerInputs(); }
   };
+  /* 06 Dec 2026 (Vendors part 7): Orders reads the purchases too, the vendors' list reading its lots are drawn from */
+  var ordersRead=PLACE_READ.orders; PLACE_READ.orders=function(){ ordersRead(); readLots(); };
   var PART_READ={
     'orders.approve':function(){ loadMaker(); },
     'orders.ledger':function(){ loadLedger(); },
@@ -1351,15 +1353,30 @@ export const OWNER_JS = `
   function drawVendorList(){ if(OWNER) partyList('vendor'); }
   function drawVendors(){ drawVendorList(); drawCompare(); }
   async function loadVendors(quiet){
-    if(vBusy) return;
+    if(vBusy||(quiet===true&&lotsReading)) return;   /* 06 Dec 2026 (Vendors part 7): a quiet read while Orders' or Needs you's read of the same is out waits for that one */
     vBusy=true;
     try{
       var j=await refs('/all/maker/vendors');
       vList=j.reading||null;
       drawVendors();
       if(vOpen) partyOpen('vendor', vOpen);
+      lotsLanded();
     }catch(e){ if(quiet!==true) sayFail(e,'The vendors could not be read: '); }
     finally{ vBusy=false; }
+  }
+  /* 06 Dec 2026 (Vendors part 7): ORDERS AND NEEDS YOU DRAW THE LOTS of this same reading, so it is read again where they are read: on entering Orders and on its tick, with Needs you's read and on its tick.
+     A read on a tick starts none while another is out or he is in the middle of something on Orders (a field in use, a tap on its way), as the orders' own read does; Orders and Needs you are drawn again only
+     when the lots they draw have changed, and the Vendors place's list with them. */
+  var lotsReading=false, lotSig='[]';
+  function lotsLanded(){ var s=JSON.stringify(ordLots()); if(s===lotSig) return; lotSig=s; drawMaker(); drawNeeds(); }
+  function readLots(poll){
+    if(TESTING||vBusy||lotsReading) return Promise.resolve();
+    if(poll===true&&placeNow==='orders'&&(makerBusy||lotBusy||dirty.makerReview)) return Promise.resolve();
+    lotsReading=true;
+    return refs('/all/maker/vendors').then(function(j){
+      var r=j&&j.reading||null; if(JSON.stringify(r)===JSON.stringify(vList)) return;
+      vList=r; drawVendors(); lotsLanded();
+    },function(){}).then(function(){ lotsReading=false; });
   }
   /* the page's own reading, by code: asked each time a page opens (a note or a lot changes it), and drawn where the page's place was held */
   function vendorPane(box, row){
@@ -1557,8 +1574,13 @@ export const OWNER_JS = `
     b.addEventListener('click', function(){ purchaseFor(a.code, b); });
     return b;
   }
-  /* WHERE A TAP GOES. Orders found by a code is Part 7's: until then Orders opens. Log a purchase opens its sheet (Part 6) */
-  function ordersFor(code){ showPlace('orders','todo',{fresh:true,push:true}); }
+  /* WHERE A TAP GOES. 06 Dec 2026 (Vendors part 7): Orders found by the code, both sides, in the first part that holds one of its orders (To do, else Open, Done or Ended, else To do), the find field
+     saying the code. Log a purchase opens its sheet (Part 6) */
+  function ordersFor(code){
+    var q=document.getElementById('oq'), c=String(code||''), has=function(k){ return Object.keys(ordEntries).some(function(id){ var e=ordEntries[id]; return e.parts==='orders.'+k&&codeOfParty(e)===c; }); };
+    if(q) q.value=c; ordQ=c.toLowerCase().replace(/\\s+/g,''); if(makerData) drawMaker();
+    showPlace('orders',['todo','open','done','ended'].filter(has)[0]||'todo',{fresh:true,push:true});
+  }
   /* ====== LOG A PURCHASE (05 Dec 2026, Vendors part 6, docs/plan-vendors.html "Log a purchase", the canvas LogSheet) ======
      THE PURCHASE HALF OF RECORD'S TRADE FORM, MOVED INTO A SHEET. It opens from a vendor's row pill, the page's Orders group and its foot, with the vendor filled in and fixed (Record's pill opens it for the vendor chosen under
      Who), and holds Record's purchase fields in the order the canvas draws them: Book, Units, Price, Freight, Paid now, Goods received now, Handover, Ordered on, and one new, Expected, shown only while the lot is not wholly
@@ -4993,6 +5015,7 @@ export const OWNER_JS = `
      the order, his on the right and theirs on the left, his quick replies above the box, and Save this line and No reply needed as rows under it. Send sends
      what the fold's Send sent, the order's move with his message, and nothing is sent empty. The fold Answer is gone: the box stands in view. */
   function ordMessages(card,order){
+    if(isLot(order)) return;   /* 06 Dec 2026 (Vendors part 7): a purchase has no thread; its log is ordNext's */
     var lines=((order&&order.msgs)||[]).filter(function(m){ return m&&m.text; }).map(function(m){
       var his=m.by==='desk'; return bubble(his?'mine':'theirs',m.text,(his?'You, ':'They wrote, ')+fmtWhen(m.at),'',false);
     });
@@ -5025,7 +5048,8 @@ export const OWNER_JS = `
      ends the order is an ember row at the card's end, last, alone in its list */
   function ordEnd(card,order){
     var tail=aGroup(null,'ordend');
-    if(order.status==='placed'){
+    if(isLot(order)) lotEnd(tail,order);   /* 06 Dec 2026 (Vendors part 7): a purchase ends as Cancel the order or Never delivered, the two ember rows */
+    else if(order.status==='placed'){
       var dec=aActBtn(tail,['Decline the order','order.decline'],function(){
         var why=makerWhy(order);
         makerAsk(order,dec,'decline',{title:'Decline this order?', go:'Decline the order', keep:'Keep the order', extra:why.nodes,
@@ -5056,10 +5080,13 @@ export const OWNER_JS = `
   }
   /* WHERE NEXT: This customer opens their account on Customers; the Order log is the order's History fold (historyBlock), its summary a row */
   function ordNext(card,order,withLog){
-    var list=aGroup(null,'onext');
-    var who=actOn(el('button','amb-setting ocustrow'),'order.customer',order.id); who.type='button';
-    who.appendChild(el('span','amb-setting__name','This customer')); who.appendChild(el('span','amb-setting__value',codeByUser(order.u))); who.appendChild(amb.node(amb.glyph('next','sm')));
-    who.addEventListener('click',function(){ showPlace('customers','accounts',{fresh:true,push:true}); openCard(order.u); });
+    var list=aGroup(null,'onext'), lot=isLot(order);
+    /* 06 Dec 2026 (Vendors part 7): a purchase's is This vendor, opening the vendor's page under Vendors, and its log (lotLog) stands above it, as the canvas draws it */
+    if(lot) lotLog(card,order);
+    var who=actOn(el('button','amb-setting ocustrow'),lot?'lot.vendor':'order.customer',lot?order.rid:order.id); who.type='button';
+    who.appendChild(el('span','amb-setting__name',lot?'This vendor':'This customer')); who.appendChild(whoTag(el('span','amb-setting__value',lot?order.code:codeByUser(order.u)),lot?order.code:'')); who.appendChild(amb.node(amb.glyph('next','sm')));
+    if(lot) who.addEventListener('click',function(){ showPlace('vendors','vendors',{fresh:true,push:true}); partyOpen('vendor',order.code); });
+    else who.addEventListener('click',function(){ showPlace('customers','accounts',{fresh:true,push:true}); openCard(order.u); });
     list.add(who);
     card.appendChild(list);
     /* 16 Nov 2026 (Ambient, place G): the Order log is the Journal under its own fold, a count beside its name */
@@ -5755,12 +5782,31 @@ export const OWNER_JS = `
   var ORD_WORD={todo:'To do',open:'Open',done:'Done',ended:'Ended'};
   var ORD_NONE={todo:'Nothing waits on you.',open:'No open orders.',done:'No done orders.',ended:'No ended orders.'};
   var ORD_MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  /* 06 Dec 2026 (Vendors part 7, docs/plan-vendors.html "Orders, both sides"; the canvas OrdersPhone, OrdersWide1180, PurchasePhone, GoodsSheet, ChangeSheet and NeedsPhone, settled with him on 01 Dec 2026):
+     ORDERS HOLDS BOTH SIDES, DRAWN TOGETHER AND STORED APART. A sale is a site order or a row of the book, as before; a purchase is a lot of the Book, read off the vendors' list reading (vList, GET
+     /all/maker/vendors, Part 2) and never put into the order book. A lot waiting under Approve is Approve's, as a row to approve is, and is not listed. A lot is the entry lot:<rid>, filed in the part its
+     reading names: To do (Late, Goods short, Goods received, unpaid), Open (Ordered, On the way, Goods part received), Done (Goods received and paid) and Ended (Cancelled, Never delivered); in Open each
+     stands under a head a step, Ordered beside Agreed, On the way beside Ready and Goods part received beside Out or paid. Every figure is the Desk's: this page adds up no lot. */
+  ORD_HEAD.ordered='Ordered'; ORD_HEAD.onway='On the way'; ORD_HEAD.partin='Goods part received';
+  var LOT_OPEN={'Ordered':'ordered','On the way':'onway','Goods part received':'partin'};
+  function ordLots(){ return ((vList&&vList.lots)||[]).filter(function(l){ return !!l&&typeof l.rid==='string'&&!!l.rid&&!l.waiting&&Object.prototype.hasOwnProperty.call(ORD_WORD,l.stage); }); }
+  function lotStageOf(l){ return l.stage==='open'?LOT_OPEN[l.word]||'ordered':l.stage==='todo'?'lottodo':l.stage; }
+  /* a lot as the order card is given it: its own reading, keyed lot:<rid>, carrying its side */
+  function lotOrder(l){ var o=Object.assign({},l); o.id='lot:'+l.rid; o.side='purchase'; return o; }
+  function isLot(o){ return !!o&&o.side==='purchase'; }
+  /* a lot still in play: To do or Open, booked with its rid (Done and Ended are read only) */
+  function lotLive(l){ return !!l&&!!l.rid&&(l.stage==='todo'||l.stage==='open'); }
+  /* the side's word, the last of a row's second line (his call of 01 Dec 2026: the reason first, Sale or Purchase last, no chip) */
+  function ordSideWord(e){ return e&&e.lot?'Purchase':'Sale'; }
+  /* a day as a row says it, the year left off when it is this year's */
+  function lotDay(d){ var s=fmtWhen(d), now=fmtWhen(tripToday()); return s&&now&&s.slice(-4)===now.slice(-4)?s.slice(0,-5):s; }
   function ordWide(){ return !!(window.matchMedia&&window.matchMedia('(min-width:1080px)').matches); }
   function bookWord(p){ var k=String(p||'').toLowerCase().replace(/[^a-z]/g,''); return k.charAt(0).toUpperCase()+k.slice(1); }
   /* the moment a done or ended order is filed under: its stage's own, else the day it was placed; a row of the book has its date */
   function ordStamp(e){
     var o=e.order;
     if(o){ var h=(o.history||[]).filter(function(x){ return x&&x.status===o.status&&x.at; }).pop(); return (h&&h.at)||o.at||''; }
+    if(e.lot) return e.lot.closedOn||e.lot.date||'';   /* 06 Dec 2026 (Vendors part 7): a lot is filed under the day it closed, else the day it was ordered */
     var g=e.row||e.trip||e.day; return (g&&g.date)||'';
   }
   function ordYM(s){
@@ -5811,6 +5857,17 @@ export const OWNER_JS = `
       f.tags=g.lines.map(function(l){ return l.product; }); f.code=g.party; f.who=g.party; f.way=e.trip?'One order':'Same day'; f.why=e.trip?'':'Not one order';
       f.total=g.lines.reduce(function(s,l){ return s+(+l.total||0)+(+l.delivery||0); },0); f.owed=+g.owed||0;
       f.age=st==='done'||st==='ended'?ordDay(e):g.date?fmtWhen(g.date):'Undated';
+    }else if(e.lot){
+      /* 06 Dec 2026 (Vendors part 7): A LOT, as its reading says it. To do says why it waits on him first (Late, in the loss colour, Goods short, To pay); Open what is still to come, under the head that says
+         its stage; Done and Ended their word and day. Its move is the card's stage pill, Goods received while goods are due and Money paid once they are in and money is owed, and its pace is the sale's */
+      var l=e.lot, recv=+l.recv||0, qty=+l.qty||0;
+      f.tags=[l.book]; f.code=l.code; f.who=l.code; f.total=+l.total||0; f.owed=+l.oweRM||0; f.units=units(qty);
+      if(st==='lottodo'){
+        f.why=l.word==='Goods received, unpaid'?'To pay':l.word;
+        f.age=l.word==='Late'?units(l.oweUnits)+' due '+lotDay(l.expectedOn):l.word==='Goods short'?units(l.short)+' short':f.owed<f.total-0.004?rmShort(f.owed)+' of '+rmShort(f.total):'';
+      }else if(st==='done'||st==='ended'){ f.way=st==='done'?'Goods received':l.word; f.age=ordDay(e); }
+      else{ if(st==='onway') f.units=units(l.oweUnits); if(st==='partin') f.units=paceNum(recv)+' of '+units(qty); f.age=l.expectedOn?'expected '+lotDay(l.expectedOn):''; }
+      if(lotLive(l)){ f.move=+l.oweUnits>0.004?'Goods received':f.owed>0.004?'Money paid':''; var lp=paceOf({qty:qty,total:f.total,delivery:0,moved:recv},f.owed); if(lp&&lp.draw) f.pace=lp; }
     }else{ f.code=e.id; f.why='Waiting on you'; }
     if(st==='paid') f.late=ordLateAge(f.who||f.code,f.owed);
     var owes=st==='paid'&&f.owed>0.004?'owes '+rmShort(f.owed):'';
@@ -5822,9 +5879,12 @@ export const OWNER_JS = `
       :f.placed?['Placed',(f.way?f.way.toLowerCase()+' ':'')+f.units,f.age].filter(Boolean).join(' · ')
       :[wu,owes?(f.late?f.late+' late':owes):f.age].filter(Boolean).join(' · ');
     f.subTone=f.why||f.placed?'why':owes&&f.late?'late':'';
+    if(e.lot&&st==='lottodo'&&e.lot.word==='Late') f.subTone='late';   /* 06 Dec 2026 (Vendors part 7): a lot past its expected day says Late in the loss colour */
     f.aria=[f.code,f.tags.map(bookWord).join(', '),f.way,f.units,f.cell,rmShort(f.total)].filter(Boolean).join(', ');
     /* 30 Nov 2026 (the pace): the link says each measure that is strictly part; a measure at nothing or at its whole says nothing, the row's own words carry it */
-    if(f.pace){ var say=paceSay(o,f.pace); f.aria+=(f.pace.goods==='part'?', '+say.goods:'')+(f.pace.money==='part'?', '+say.paid:''); }
+    if(f.pace){ var say=o?paceSay(o,f.pace):{goods:paceNum(f.pace.moved)+' of '+paceNum(f.pace.qty)+' units received', paid:rmShort(f.pace.paid)+' of '+rmShort(f.pace.whole)+' paid'}; f.aria+=(f.pace.goods==='part'?', '+say.goods:'')+(f.pace.money==='part'?', '+say.paid:''); }
+    /* 06 Dec 2026 (Vendors part 7, his call of 01 Dec 2026): Orders holds both sides, so a row's second line ends with Sale or Purchase, the reason first, and its link says the side first */
+    f.side=ordSideWord(e); f.aria=f.side+', '+f.aria;
     return f;
   }
   /* the pace in words, a clause each: what is collected (or delivered) and what is paid, as the link and the order card's two meters say them */
@@ -5863,7 +5923,9 @@ export const OWNER_JS = `
     row.setAttribute('data-rowof',e.id);
     var open=el('a','amb-row__main ordrow'); open.setAttribute('href','#orders'); open.setAttribute('data-order',e.id); actOn(open,'order.open',e.id); open.setAttribute('aria-label',f.aria);
     if(f.tags[0]) open.appendChild(markThumb(f.tags[0],'md'));
-    var tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub'+(f.subTone==='late'?' amb-neg':f.subTone==='why'?' ordwhy':''),f.sub);
+    var tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub ordsides'+(f.subTone==='late'?' amb-neg':f.subTone==='why'?' ordwhy':''));
+    /* 06 Dec 2026 (Vendors part 7): the side stands last and never gives way to the ellipsis, which the words before it take (design/site.css .ordsides) */
+    sub.appendChild(el('span','ordsub__what',f.sub)); sub.appendChild(el('span','ordsub__side',' · '+f.side));
     ti.appendChild(whoTag(el('span','ocode',f.code),f.who)); ordTagNodes(f,ti); tx.appendChild(ti); tx.appendChild(sub); if(f.pace) tx.appendChild(paceNode(f.pace)); open.appendChild(tx);
     row.appendChild(open);
     var tr=el('span','amb-row__trail'); tr.appendChild(el('span','amb-row__amount',rmShort(f.total)));
@@ -5898,7 +5960,8 @@ export const OWNER_JS = `
       else{ var mo=ordMonth(e); putGroup('m:'+mo,mo||'Undated',e); }
     });
     out.forEach(function(g){ if(g.sheet) g.rows.sort(function(a,b){ return String(a.id).localeCompare(String(b.id)); }); });
-    var rank=function(g){ return g.sheet?9:part==='open'?['confirmed','ready','paid'].indexOf(g.key.slice(6)):0; };
+    /* 06 Dec 2026 (Vendors part 7): Open's heads go a step at a time, a purchase's beside a sale's: Ordered and Agreed, On the way and Ready, Goods part received and Out or paid */
+    var rank=function(g){ return g.sheet?9:part==='open'?['ordered','confirmed','onway','ready','partin','paid'].indexOf(g.key.slice(6)):0; };
     return out.map(function(g,i){ return [rank(g),i,g]; }).sort(function(a,b){ return a[0]-b[0]||a[1]-b[1]; }).map(function(x){ return x[2]; });
   }
   function ordListGroup(part,g){
@@ -5919,6 +5982,8 @@ export const OWNER_JS = `
     return '';
   }
   function ordMoveTap(e,main){
+    /* 06 Dec 2026 (Vendors part 7): a lot's move on its row opens the card's own sheet for it, Goods received or Money paid, which sends what the card's pill sends */
+    if(e.lot){ var mv=document.querySelector('#makerOrderList [data-rowof="'+e.id+'"] [data-act="order.move"]'); if(main==='Goods received') lotGoods(lotOrder(e.lot),mv); else lotPay(lotOrder(e.lot),mv); return; }
     var o=e.order; delete ordNote[e.id];
     if(!o){ openOrder(e.id); return; }
     /* 2 Nov 2026: the box stands in view on the card, so Message opens the order at it */
@@ -5951,13 +6016,16 @@ export const OWNER_JS = `
      A stage with nothing in it says nothing here, its list's own line saying so. */
   function ordLead(st,list){
     var n=list.length, plural=function(k,w){ return k+' '+w+(k===1?'':'s'); }, sum=function(a,f){ return a.reduce(function(s,e){ return s+(f(e)||0); },0); };
-    var due=function(e){ var o=e.order, r=e.row, g=e.trip||e.day; return o?(+o.total||0)+(+o.delivery||0):r?(+r.total||0)+(+r.delivery||0):g?+g.owed||0:0; };
+    var due=function(e){ var o=e.order, r=e.row, g=e.trip||e.day; return e.lot?+e.lot.total||0:o?(+o.total||0)+(+o.delivery||0):r?(+r.total||0)+(+r.delivery||0):g?+g.owed||0:0; };
     var owed=function(e){ var o=e.order, r=e.row, g=e.trip||e.day; return o?Math.max(0,ordDue(o)):r?+r.owed||0:g?+g.owed||0:0; };
     /* 2 Nov 2026 (his Orders canvas): To do is every order that waits on him, one sentence, money first: what waits on his Agree or Received, and what rides on their yes */
     if(st==='todo'){
       var held=list.filter(function(e){ return e.order&&makerAccHeld(e.order)&&e.order.price.state==='offered'; });
       var mine=sum(list,function(e){ var o=e.order; if(!o||held.indexOf(e)>=0) return 0; return o.status==='placed'?due(e):ordPays(o).reduce(function(s,p){ return s+(+p.amount||0); },0); });
       var theirs=sum(held,function(e){ var f=e.order.price.offer||{}; return (+f.total||0)+(+f.delivery||0); });
+      /* 06 Dec 2026 (Vendors part 7, the canvas OrdersPhone): and what is his to pay, the goods received on a lot and not paid (the engine's oweRM, freight outside it) */
+      var pay=sum(list,function(e){ var l=e.lot; return l&&+l.recv>0.0001?+l.oweRM||0:0; });
+      if(pay>0.004) return (mine>0.004?rmShort(mine)+' waits on you and ':'')+rmShort(pay)+' is yours to pay'+(theirs>0.004?'; '+rmShort(theirs)+' more on their yes':'')+'.';
       /* 3 Nov 2026: with both sums the count goes, so the line fits one line at 390 (no text wraps on Salt Admin) */
       return (mine>0.004?rmShort(mine)+' waits on you'+(theirs>0.004?'':' across '+plural(n,'order')):plural(n,'order')+(n===1?' waits':' wait')+' on you')+(theirs>0.004?', '+rmShort(theirs)+' more on their yes':'')+'.';
     }
@@ -5967,21 +6035,49 @@ export const OWNER_JS = `
          book row counts as the order does, and what is left ended on the book */
       var dec=list.filter(function(e){ return e.order&&e.order.status==='declined'&&!e.order.writtenOff; }).length;
       var wo=list.filter(function(e){ return (e.order&&e.order.writtenOff)||(e.row&&e.row.writtenOff); }).length;
-      var can=list.filter(function(e){ return (e.order&&e.order.status==='cancelled'&&!e.order.writtenOff)||(e.row&&e.row.cancelled&&!e.row.writtenOff); }).length;
-      var rest=n-dec-wo-can;
-      return plural(n,'ended order')+' shown'+(n?': '+[dec?dec+' declined':'',can?can+' cancelled':'',wo?wo+' written off':'',rest?rest+' closed on the book':''].filter(Boolean).join(', '):'')+'.';
+      var can=list.filter(function(e){ return (e.order&&e.order.status==='cancelled'&&!e.order.writtenOff)||(e.row&&e.row.cancelled&&!e.row.writtenOff)||(e.lot&&e.lot.word==='Cancelled'); }).length;
+      var never=list.filter(function(e){ return e.lot&&e.lot.word==='Never delivered'; }).length;   /* 06 Dec 2026 (Vendors part 7): a lot ends cancelled or never delivered */
+      var rest=n-dec-wo-can-never;
+      return plural(n,'ended order')+' shown'+(n?': '+[dec?dec+' declined':'',can?can+' cancelled':'',wo?wo+' written off':'',never?never+' never delivered':'',rest?rest+' closed on the book':''].filter(Boolean).join(', '):'')+'.';
     }
     /* Open: what is still owed on the orders in it, and how much of that is late (the buyer's account past its term) */
+    /* 06 Dec 2026 (Vendors part 7): the sales in it said so, then the purchases whose goods are still to come */
+    var sales=list.filter(function(e){ return !e.lot; }), lots=n-sales.length;
+    if(lots) return (sales.length?ordLead(st,sales).slice(0,-1)+'; ':'')+plural(lots,'purchase')+' to come.';
     var lateRM=sum(list,function(e){ return e.stage==='paid'&&ordLateAge(codeOfParty(e),owed(e))?owed(e):0; });
     return rmShort(sum(list,owed))+' owed on '+plural(n,'open order')+(lateRM>0.004?', '+rmShort(lateRM)+' of it late':'')+'.';
   }
-  function codeOfParty(e){ var o=e.order, g=e.row||e.trip||e.day; return o?codeOfUser(o.u)||codeByUser(o.u):g?g.party:''; }
+  function codeOfParty(e){ var o=e.order, g=e.row||e.trip||e.day; return e.lot?e.lot.code:o?codeOfUser(o.u)||codeByUser(o.u):g?g.party:''; }
   function paintOrdStatus(){
     var status=document.getElementById('makerReviewStatus'); if(!status) return;
     var list=Object.keys(ordEntries).map(function(k){ return ordEntries[k]; }).filter(function(e){ return e.parts==='orders.'+partNow; });
     status.hidden=!list.length;
     status.textContent=list.length?ordLead(partNow,list):'';
+    if(ordSidePaint()){ var ol=document.getElementById('makerOrderList'); if(ol) drawOrderList(ol,Object.keys(ordEntries).map(function(k){ return ordEntries[k]; })); }
   }
+  /* 06 Dec 2026 (Vendors part 7): FILTERS ALL, SALES AND PURCHASES, EACH COUNTED, UNDER THE STAGE TABS, and THE FIND FIELD TAKES ANY CODE ON EITHER SIDE. Each filter counts the orders of the part in view beside its word
+     (a practice order uncounted, as the stages count), and one with none is dimmed, as Customers' are; the one chosen is let go when the part in view holds none of it. The find matches a code, spaces ignored.
+     They narrow what is drawn and read nothing: the lists stay as they were read. ordSidePaint answers true when it let a filter go, so the list is drawn again. */
+  var ordSide='all', ordQ='';
+  var ORD_SIDES={all:function(){ return true; }, sales:function(e){ return !e.lot; }, purchases:function(e){ return !!e.lot; }};
+  function ordPick(e){
+    return (ORD_SIDES[ordSide]||ORD_SIDES.all)(e)&&(!ordQ||String(codeOfParty(e)||'').toLowerCase().replace(/\\s+/g,'').indexOf(ordQ)>=0);
+  }
+  function ordSideMark(){
+    [].forEach.call(document.querySelectorAll('#ofil button[data-f]'),function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-f')===ordSide?'true':'false'); });
+  }
+  function ordSidePaint(){
+    var pe=Object.keys(ordEntries).map(function(k){ return ordEntries[k]; }).filter(function(e){ return e.parts==='orders.'+partNow&&!(e.order&&e.order.test); });
+    [].forEach.call(document.querySelectorAll('#ofil button[data-f]'),function(b){
+      var k=b.getAttribute('data-f'), n=pe.filter(ORD_SIDES[k]||ORD_SIDES.all).length, c=b.querySelector('.amb-segment__count');
+      if(c) c.textContent=makerData?String(n):'';
+      if(k!=='all'&&!n) b.setAttribute('aria-disabled','true'); else b.removeAttribute('aria-disabled');
+    });
+    if(ordSide!=='all'&&makerData&&!pe.some(ORD_SIDES[ordSide])){ ordSide='all'; ordSideMark(); return true; }
+    return false;
+  }
+  function ordSideTake(k){ ordSide=ORD_SIDES[k]?k:'all'; ordSideMark(); if(makerData) drawMaker(); }
+  function ordFindTake(v){ ordQ=String(v||'').toLowerCase().replace(/\\s+/g,''); if(makerData) drawMaker(); }
   /* 2 Nov 2026: the count on To do is the orders that wait on him, and the one beside Payments they sent the payments they say they sent; a practice order is not counted, as the rail does not */
   /* 16 Nov 2026 (Ambient, place G): EACH OF THE FOUR STAGES SAYS HOW MANY ORDERS IT HOLDS, and one with none is dimmed as Ambient says it (aria-disabled, its count 0), the one in use never, so it stays
      read. Nothing is drawn until the orders are read.
@@ -6008,9 +6104,11 @@ export const OWNER_JS = `
      drawOrderList files them. Painted by drawCounts, which every read of the orders runs after the list; a practice order is not counted.
      2 Dec 2026: a site order open by its status is counted only when the list files it in To do or Open (ordFiled), so one written off on the book, listed under
      Ended, is not counted; a closed one that waits on him (a question unanswered, a send again) is listed in To do but, not being open, is not counted (his rule of 3 Nov 2026). */
+  /* 06 Dec 2026 (Vendors part 7, his answer to Ask A: "every open order on both sides, as your rule of 3 Nov 2026 reads"): and every lot the list files in To do or Open */
   function ordOpenCount(){
     var m=makerData||{}, live=function(g){ return !!g&&g.stage!=='done'&&g.stage!=='ended'; };
-    return (m.orders||[]).filter(function(o){ var f=ordFiled(o); return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length+[].concat(m.rows||[],m.trips||[],m.sameDay||[]).filter(live).length;
+    return ordLots().filter(lotLive).length
+      +(m.orders||[]).filter(function(o){ var f=ordFiled(o); return !o.test&&ordOpen(o)&&(f==='todo'||f==='open'); }).length+[].concat(m.rows||[],m.trips||[],m.sameDay||[]).filter(live).length;
   }
   function markOrderRows(){
     [].forEach.call(document.querySelectorAll('#makerOrderList [data-order], #makerOrderList [data-rowof]'), function(r){
@@ -6032,7 +6130,7 @@ export const OWNER_JS = `
     if(!e) return;
     root.appendChild(ordBack('orders','All orders','order.back'));
     /* 20 Oct 2026 (canvas V35): no back link; the rail or the app bar's Orders is the way back, a tap on it closing the order. 16 Nov 2026: below 960px the order takes the list's place and has a way back too */
-    if(e.order&&ordOpen(e.order)) orderCard(root,e.order,{parts:e.parts}); else if(e.row) rowCard(root,e); else if(e.trip) tripCard(root,e); else if(e.day) dayCard(root,e); else orderPlainCard(root,e);
+    if(e.order&&ordOpen(e.order)) orderCard(root,e.order,{parts:e.parts}); else if(e.lot) orderCard(root,lotOrder(e.lot),{parts:e.parts}); else if(e.row) rowCard(root,e); else if(e.trip) tripCard(root,e); else if(e.day) dayCard(root,e); else orderPlainCard(root,e);
     focusOrderAt();
   }
   /* the way back from an open record below 960px, where it takes the list's place: one pill named for where it goes (the panes stand side by side from 960px, and the pill is hidden there) */
@@ -6089,8 +6187,9 @@ export const OWNER_JS = `
     list.textContent='';
     /* 2 Nov 2026 (his Orders canvas): each part draws its groups; a part with nothing in it says so in one line. 16 Nov 2026 (Ambient, place G): a group is a head over Ambient's rows, the same at every width */
     ['todo','open','done','ended'].forEach(function(part){
-      var pe=entries.filter(function(e){ return e.parts==='orders.'+part; }), gs=ordGroups(part,pe);
-      if(!gs.length){ var none=el('p','amb-empty',ORD_NONE[part]); none.setAttribute('data-in','orders.'+part); list.appendChild(none); }
+      /* 06 Dec 2026 (Vendors part 7): the side chosen and the code found narrow what is drawn; a part they empty says so, Nothing here */
+      var all=entries.filter(function(e){ return e.parts==='orders.'+part; }), pe=all.filter(ordPick), gs=ordGroups(part,pe);
+      if(!gs.length){ var none=el('p','amb-empty',all.length?'Nothing here.':ORD_NONE[part]); none.setAttribute('data-in','orders.'+part); list.appendChild(none); }
       else gs.forEach(function(g){ list.appendChild(ordListGroup(part,g)); });
     });
     /* a done or ended part lists the orders with nothing asked of him (fifty at most) and every one that waits on him, which is never dropped; the note
@@ -6152,7 +6251,10 @@ export const OWNER_JS = `
     /* plan 3 (16 Oct 2026): an order of several books on the book is one card for all its lines; a buyer's same-day rows that could be one stand beside it */
     (makerData.trips||[]).forEach(function(t){ bookEntry('trip:'+t.trip,'trip',t); });
     (makerData.sameDay||[]).forEach(function(t){ bookEntry('day:'+t.rids.join('+'),'day',t); });
+    /* 06 Dec 2026 (Vendors part 7): and every lot of the Book, off the vendors' list reading, filed where its reading puts it; the list carries those closed in the last 30 days, each shown */
+    ordLots().forEach(function(l){ var st=lotStageOf(l); if(st==='done'||st==='ended') closedAll[st]=(closedAll[st]||0)+1; entries.push({id:'lot:'+l.rid, lot:l, stage:st, parts:'orders.'+l.stage, waits:false}); });
     ordEntries={}; entries.forEach(function(e){ ordEntries[e.id]=e; });
+    ordSidePaint();
     if(status) paintOrdStatus();
     ordClosedAll=closedAll; ordTripsError=makerData.tripsError||'';
     drawOrderList(list,entries);
@@ -6461,8 +6563,12 @@ export const OWNER_JS = `
   function oldSaleNote(){ return el('p','amb-field__hint maker-facts oldsale','An older sale: change it on the book.'); }
   /* the card of an open order: every control it had, on the order opened alone */
   function orderCard(root,order,opts){
-    var open=makerOpenOrders, inline=!!(opts&&opts.inline);
+    var open=makerOpenOrders, inline=!!(opts&&opts.inline), lot=isLot(order);
     {
+      /* 06 Dec 2026 (Vendors part 7, "One order card, with a side"): A PURCHASE IS DRAWN BY THIS FUNCTION, as a sale is. The order given is a sale, or a lot as lotOrder makes it (its side purchase), and the
+         card is the same frame in the same order for both: the band and the steps (orderHead or lotHead, each over the Counter's own band), the stage's part with its one Change row, the Bill, where next (This
+         customer or This vendor) and the log, what ends it in ember, last, and the stage's one pill at the foot. A purchase's part, Change row and pill are lotDecide's, its log and This vendor ordNext's and its two
+         ember rows ordEnd's, each of which sends only the Desk's /all/maker/inputs/ledger-amend (with the lot's rid) or /all/maker/inputs/edit (a mark or a note); a sale's are as they were. */
       /* 2 Nov 2026 (his Orders canvas, page 2, "The open order, both sides"; his answer 4 of 31 Oct and "accept all asks as recommended"): THE OPEN ORDER IS
          THE COUNTER'S CARD WITH HIS SIDE ADDED, on Shop's grid and in Shop's order, with no card around it: the state (the band and the Steps), what he reads
          (the four figures), what he sets as settings lists with its one filled pill, the record (the Bill, the messages), where next (This customer, the
@@ -6470,7 +6576,8 @@ export const OWNER_JS = `
       /* 2 Nov 2026: on Orders the card is in the part its row is in (To do, Open, Done, Ended, the entry's parts), never the stage's name, which v1376's
          four parts no longer carry, so the order he opened was swept hidden */
       var card=makerCard(root,order.id,'ocard'), acts=el('div','maker-foot__acts'), cashed=false; card.setAttribute('data-in',(opts&&opts.parts)||orderPartsOf(order));
-      orderHead(card,order);
+      card.setAttribute('data-side',lot?'purchase':'sale');
+      if(lot) lotHead(card,order); else orderHead(card,order);
       var dec=el('div','odecide'); card.insertBefore(dec,card.querySelector(':scope > .obill'));
       /* a part of his decision: its grey head, then what the stage draws into it */
       function part(name,cls){ var p=el('section','odecide__part amb-stack'+(cls?' '+cls:'')); if(name){ p.setAttribute('aria-label',name); p.appendChild(el('h2','amb-section',name)); } dec.appendChild(p); return p; }
@@ -6800,6 +6907,7 @@ export const OWNER_JS = `
         handed.setAttribute('data-handed-all','');
         }
       }
+      if(lot) lotDecide(order,{stageOf:stageOf, rows:stageRows, lead:lead});   /* 06 Dec 2026 (Vendors part 7): a purchase's part, its one Change row and its one pill */
       stageEnd();
       /* 17 Nov 2026 (the order-changes plan, version 2): a payment he records is the Change sheet's; Money received is drawn for what waits on him alone,
          their claims and cash held with its Undo */
@@ -6850,6 +6958,249 @@ export const OWNER_JS = `
       if(quoteStart) quoteStart();
       return card;
     }
+  }
+  /* ====== 06 DEC 2026, VENDORS PART 7: A PURCHASE'S SIDE OF THE ORDER CARD (docs/plan-vendors.html "Orders, both sides" and "The money road"; the canvas PurchasePhone, GoodsSheet and ChangeSheet) ======
+     orderCard draws a lot through these. Every figure is the list reading's (vendorList, src/maker-inputs.js), oweRM the engine's own, the total less what was paid with the freight outside it, said beside
+     the figure and never folded in; nothing here works out what a lot owes. WHAT A CONTROL SENDS, AND NOTHING ELSE (no new road for money): the pill, the Change sheet and the two ember rows post today's
+     /all/maker/inputs/ledger-amend with today's body, {at, rid, kind, date} and the cash, units or fields, the lot's rid always (a Receipt, a Payment, a Correction, a lower units received naming the units it
+     was read with as expect, a Cancellation or a Default); Rate the delivery and Add a note post /all/maker/inputs/edit, a lotMark or a partyNote, through the one sender, sendEdit, whose name check runs first.
+     The route itself runs makerAmendmentRoom over rowRoom whichever page posts, so a payment past what the lot can take, money on its way and an end while money is on its way are refused there, and at
+     Approve the tap's planBatch refuses a payment measured before other money reached the lot (payFault). A request's moment is pinned while its body is unchanged, so a Send whose answer was lost and is
+     tapped again is the same request to the Desk; each waits under Approve. */
+  var lotPins={}, lotLast=0, lotBusy=false, lotLogs={};
+  function lotMoment(){ var t=Date.now(); if(t<=lotLast) t=lotLast+1; lotLast=t; return new Date(t).toISOString(); }
+  function lotPost(path,body){
+    var k=path+' '+JSON.stringify(body), sent=Object.assign({at:lotPins[k]||(lotPins[k]=lotMoment())},body);
+    var go=path==='/all/maker/inputs/edit'?sendEdit(sent).then(function(said){ if(said) throw new Error(said); }):refs(path,sent);
+    return go.then(function(r){ delete lotPins[k]; return r; });
+  }
+  function lotAmend(o,kind,more,day){ return lotPost('/all/maker/inputs/ledger-amend',Object.assign({rid:o.rid, kind:kind, date:day||tripToday()},more||{})); }
+  /* a send that landed: the sheet shuts, and the answer stands on the card once the orders are read again */
+  function lotDone(o,said){ vSheetShut(); Promise.resolve(loadMaker()).then(function(){ makerSay('lot:'+o.rid,said); }); }
+  var LOT_CHIP={'Late':['ember','Late'],'Goods short':['copper','Goods short'],'Goods received, unpaid':['copper','To pay'],'Ordered':['brass','Ordered'],'On the way':['brass','On the way'],
+    'Goods part received':['brass','Goods part received'],'Goods received and paid':['verdigris','Goods received'],'Cancelled':['mist','Cancelled'],'Never delivered':['mist','Never delivered']};
+  function lotLateDays(o){ return o.expectedOn?Math.round((Date.parse(tripToday())-Date.parse(o.expectedOn))/864e5):0; }
+  /* THE BAND, THE STEPS AND THE BILL: the Counter's own band (oBandOf) with the lot's state and the side as chips beside its rid, the day it was ordered (or its goods received) and the day expected,
+     and a foot of the book's mark with its units and the vendor's code; the steps Ordered, Paid and Goods received; the Bill */
+  function lotHead(card,o){
+    var top=document.createDocumentFragment(), side=chip('steel','Purchase');
+    side.setAttribute('data-side',''); top.appendChild(stageChip(LOT_CHIP[o.word]||['mist',String(o.word||'')])); top.appendChild(document.createTextNode(' ')); top.appendChild(side);
+    var when=[el('span','omoment',o.receivedOn?'Goods received '+lotDay(o.receivedOn):'Ordered '+lotDay(o.date))];
+    if(o.expectedOn) when.push(' · ',el('span','oway','Expected '+lotDay(o.expectedOn)));
+    var head=oBandOf(o,{aria:'The order', chip:top, when:when, foot:[mtile(o.book,o.qty), whoTag(el('span','ogoods__who',o.code),o.code)]}), ref=head.querySelector('.oref');
+    head.classList.add('ohead'); if(ref) ref.textContent=o.rid;
+    card.appendChild(head);
+    if(o.stage!=='ended') card.appendChild(lotSteps(o));
+    card.appendChild(lotBill(o));
+  }
+  function lotSteps(o){
+    var ol=el('ol','amb-steps ordsteps'), inAll=+o.qty>0&&+o.recv>=+o.qty-0.0005, paid=!(+o.oweRM>0.004)&&+o.total>0, late=o.word==='Late';
+    ol.setAttribute('aria-label','Where the goods are');
+    function lotStepOf(state,name,text,word,tone){
+      var li=el('li','amb-step'+(state==='done'?' is-done':state==='now'?' is-now':'')); if(state==='now') li.setAttribute('aria-current','step');
+      li.appendChild(el('span','amb-step__title',name)); if(text) li.appendChild(el('span','amb-step__text',text));
+      if(word) li.appendChild(el('span','amb-chip'+(tone?' amb-chip--'+tone:''),word));
+      ol.appendChild(li); return li;
+    }
+    lotStepOf('done','Ordered',lotDay(o.date),'Done','pos');
+    lotStepOf(paid?'done':inAll?'now':'','Paid',paid?'':+o.cash>0.004?'RM '+stepRm(o.cash)+'/'+stepRm(o.total):'',paid?'Done':inAll?'Now':'',paid?'pos':inAll?'warn':'').setAttribute('data-step','paid');
+    lotStepOf(inAll?'done':'now','Goods received',inAll&&o.receivedOn?lotDay(o.receivedOn):'',inAll?'Done':late?'Late':'Now',inAll?'pos':late?'neg':'warn').setAttribute('data-step','goods');
+    return ol;
+  }
+  /* the Bill opens on the sale's two meter rows, Goods received and Paid, while the lot is in play, then Goods, Freight, Total, Paid, and To pay (the engine's oweRM, its freight said beside it) or Settled */
+  function lotBill(o){
+    var f=+o.freight||0, owe=+o.oweRM||0, R=[], ended=o.stage==='ended', lead=null;
+    R.push({k:'Goods', v:rm(o.total), sub:+o.qty>0?rm(+o.total/+o.qty)+' a unit':''});
+    R.push({k:'Freight', v:rm(f), sub:'said apart, not in the total', at:['data-freight','']});
+    R.push({k:'Total', v:rm(o.total), total:true, cls:'abtotal', at:['data-total','']});
+    R.push({k:'Paid', v:rm(o.cash), at:['data-paid','']});
+    if(!ended&&owe>0.004) R.push({k:'To pay', v:rm(owe), sub:f>0.004?'Freight '+rm(f)+' apart':'', due:true, vcls:'odue', cls:'obill--due', at:['data-topay','']});
+    else if(!ended) R.push({k:'Settled', v:rm(0), vcls:'osettled'});
+    if(o.expectedOn&&lotLive(o)&&+o.oweUnits>0.004){ var dl=lotLateDays(o); R.push({k:'Expected', v:fmtWhen(o.expectedOn)+(dl>0?', '+dl+' d late':''), vcls:dl>0?'amb-neg':'', at:['data-expected','']}); }
+    if(lotLive(o)){
+      var p=paceOf({qty:+o.qty||0, total:+o.total||0, delivery:0, moved:+o.recv||0},owe);
+      if(p) lead=paceMeterRows(o,p,['Goods received','Paid'],[paceNum(p.moved)+' of '+units(p.qty),rmShort(p.paid)+' of '+rmShort(p.whole)],[paceNum(p.moved)+' of '+paceNum(p.qty)+' units received',rmShort(p.paid)+' of '+rmShort(p.whole)+' paid']);
+    }
+    var bill=oBillOf('Bill',R,lead); bill.setAttribute('data-lot',o.rid); return bill;
+  }
+  /* THE STAGE'S PART, ITS ONE CHANGE ROW AND ITS ONE PILL: Goods received while goods are due, then Money paid once they are in and money is owed; a lot done or ended has neither */
+  function lotDecide(o,x){
+    if(!lotLive(o)) return;
+    var goods=+o.oweUnits>0.004, owes=+o.oweRM>0.004;
+    x.stageOf(goods?'Goods':'Money');
+    var ch=aActBtn(x.rows,['Change','lot.change',o.rid],function(){ lotChange(o,ch); });
+    ch.setAttribute('data-amend','');
+    if(!goods&&!owes) return;
+    var pill=makerButton(x.lead,[goods?'Goods received':'Money paid','lot.pill',o.rid],function(){ if(goods) lotGoods(o,pill); else lotPay(o,pill); },true);
+    pill.setAttribute('data-pill',goods?'goods':'money');
+  }
+  /* a sheet of the lot's: the system's sheet (vSheetOpen), the book's mark at its head, its status line under Send */
+  function lotSheet(title,o,from){
+    var sh=vSheetOpen(title+', '+o.rid,from,true), head=sh.box.querySelector('.amb-sheet__head'), say=el('p','amb-field__hint');
+    if(head) head.insertBefore(markThumb(o.book,'md'),head.firstChild);
+    sh.box.setAttribute('data-lot',o.rid); say.setAttribute('role','status');
+    return {sh:sh, body:sh.body, foot:sh.foot, say:say};
+  }
+  /* Quality, Ambient's rating: five stars, none chosen until he chooses */
+  function lotStars(parent,o){
+    var fs=el('fieldset','amb-rating'), sp=el('span','amb-rating__stars'), name='lotq'+(++tileSeq);
+    fs.appendChild(el('legend','amb-field__label','Quality'));
+    for(var i=1;i<=5;i++){
+      var lab=el('label','amb-rating__star'), r=actOn(el('input','amb-rating__input'),'lot.goods-quality',o.rid+'-'+i);
+      r.type='radio'; r.name=name; r.value=String(i);
+      lab.appendChild(r); lab.appendChild(ambIcon('star')); lab.appendChild(el('span','amb-vh',i+(i===1?' star':' stars'))); sp.appendChild(lab);
+    }
+    fs.appendChild(sp); parent.appendChild(fs);
+    Object.defineProperty(fs,'value',{get:function(){ var c=fs.querySelector('input:checked'); return c?c.value:''; }});
+    return fs;
+  }
+  /* GOODS RECEIVED, WITH RATE THE DELIVERY INSIDE IT (the canvas GoodsSheet): the units received now (all still to come at first) and the day, then on time, quality, units short and a line, each optional.
+     Send posts the Receipt first; once it has landed, a mark with anything in it goes as a lotMark through sendEdit, after the receipt; a line holding a name or place from the vault, or words while the
+     vault is shut, holds the whole Send before anything leaves. A Send again after the receipt landed sends the mark alone, the goods' fields then shut. */
+  function lotGoods(o,from){
+    var S=lotSheet('Goods received',o,from), b=S.body, today=tripToday(), gone=false;
+    var n=makerWheel(b,['Goods received now','lot.goods-units',o.rid],+o.oweUnits||0,0);
+    n.closest('.amb-field').appendChild(el('span','amb-field__hint','Of '+units(o.qty)+' ordered; '+(+o.recv>0.0001?units(o.recv)+' before.':'none before.')));
+    var on=makerField(b,['Goods received on','lot.goods-on',o.rid],'date',today);
+    var rg=sGroup('Rate the delivery','lot-rate'), exp=null;
+    if(o.expectedOn){ exp=sRead('Expected '+lotDay(o.expectedOn),''); exp.setAttribute('data-expected',''); rg.list.appendChild(sLi(exp)); }
+    rg.appendChild(sFoot('Each part is optional.')); b.appendChild(rg);
+    var time=makerTilesIn(b,['On time','lot.goods-ontime',o.rid],[{value:'yes',label:'On time'},{value:'no',label:'Late'}],true);
+    var stars=lotStars(b,o), short=makerWheel(b,['Units short','lot.goods-short',o.rid],0,0);
+    var lab=el('label','amb-field'), ta=actOn(el('textarea','amb-input'),'lot.goods-note',o.rid);
+    ta.rows=2; ta.maxLength=300; lab.appendChild(el('span','amb-field__label','Note')); lab.appendChild(ta); lab.appendChild(el('span','amb-field__hint','Checked for names on this device before it is sent.')); b.appendChild(lab);
+    var send=aBtn('Send','amb-pill amb-pill--block','lot.goods-send',o.rid), what=el('p','amb-field__hint');
+    S.foot.appendChild(send); S.foot.appendChild(S.say); S.foot.appendChild(what);
+    function mark(){
+      var m={}, q=stars.value, s=+short.value||0, w=ta.value.trim();
+      if(time.value) m.onTime=time.value==='yes';
+      if(q) m.quality=+q;
+      if(s>0) m.short=s;
+      if(w) m.note=w;
+      return Object.keys(m).length?m:null;
+    }
+    function goodsPaint(){
+      var d=o.expectedOn&&on.value?Math.round((Date.parse(on.value)-Date.parse(o.expectedOn))/864e5):null;
+      if(exp){ var ev=exp.querySelector('.amb-setting__value'); ev.textContent=d==null?'':d>0?d+' d late':'On time'; ev.classList.toggle('amb-neg',d>0); }
+      what.textContent=(+n.value>0&&+o.qty>0?units(+n.value)+' land at '+rm(+o.total/+o.qty)+' a unit; the goods'+(mark()?' and the mark':'')+' wait under Approve.':'');
+    }
+    [n,on,short,ta,time,stars].forEach(function(c){ c.addEventListener('input',goodsPaint); c.addEventListener('change',goodsPaint); }); goodsPaint();
+    send.addEventListener('click',async function(){
+      if(lotBusy||send.disabled) return;
+      var v=+n.value, m=mark();
+      if(!gone&&!(v>0&&v<=+o.oweUnits+0.0005)){ S.say.textContent='Goods received now is more than nothing and at most the '+units(o.oweUnits)+' still to come. Nothing was sent.'; return; }
+      var held=m&&m.note?editWords({note:m.note}):''; if(held){ S.say.textContent=held+' Nothing was sent.'; return; }
+      lotBusy=true; send.disabled=true; S.say.textContent='Sending.';
+      try{
+        if(!gone){ await lotAmend(o,'Receipt',{movedUnits:v},on.value||today); gone=true; [n,on].forEach(function(c){ c.disabled=true; }); }
+        if(m) await lotPost('/all/maker/inputs/edit',Object.assign({kind:'lotMark', party:o.code, lot:o.rid},m));
+        lotDone(o,m?'Sent. The goods and the mark wait under Approve.':'Sent. The goods wait under Approve.');
+      }catch(error){ refusal(S.say,error,gone?'The goods are sent; the mark is not: ':''); }
+      finally{ lotBusy=false; send.disabled=false; }
+    });
+  }
+  /* MONEY PAID (the pill once the goods are in and money is owed): what was paid now, the To pay at first, and the day; one Payment */
+  function lotPay(o,from){
+    var S=lotSheet('Money paid',o,from), f=+o.freight||0;
+    var cash=makerField(S.body,['Paid now, RM','lot.pay-cash',o.rid],'number',(+o.oweRM||0).toFixed(2));
+    cash.closest('.amb-field').appendChild(el('span','amb-field__hint',rm(o.cash)+' paid; '+rm(o.oweRM)+' to pay'+(f>0.004?'; freight '+rm(f)+' apart':'')+'.'));
+    var on=makerField(S.body,['Paid on','lot.pay-on',o.rid],'date',tripToday());
+    var send=aBtn('Send','amb-pill amb-pill--block','lot.pay-send',o.rid);
+    S.foot.appendChild(send); S.foot.appendChild(S.say); S.foot.appendChild(el('p','amb-field__hint','It waits under Approve.'));
+    send.addEventListener('click',async function(){
+      if(lotBusy||send.disabled) return;
+      var v=Math.round(Number(cash.value)*100)/100;
+      if(!(v>0)){ S.say.textContent='Type what was paid, more than nothing. Nothing was sent.'; return; }
+      lotBusy=true; send.disabled=true; S.say.textContent='Sending.';
+      try{ await lotAmend(o,'Payment',{cash:v},on.value||tripToday()); lotDone(o,'Sent. The payment waits under Approve.'); }
+      catch(error){ refusal(S.say,error); }
+      finally{ lotBusy=false; send.disabled=false; }
+    });
+  }
+  /* THE ONE CHANGE SHEET (the canvas ChangeSheet): Paid now, RM, Goods received, Units, Price, Freight and Expected (while not wholly received), each a field, as a sale's Change sheet holds a sale's. One Send
+     sends, in this order, a Correction of the terms changed, the goods (a Receipt of what is more, or a Correction of units received naming the units it was read with) and a Payment, stopping at the first
+     that does not land; what landed is not sent again. Money over what is to pay now waits for a change of terms to be approved, as on a sale. */
+  function lotChange(o,from){
+    var S=lotSheet('Change',o,from), b=S.body, f=+o.freight||0, recv=+o.recv||0, gone={};
+    var cash=makerField(b,['Paid now, RM','lot.change-paid',o.rid],'number','');
+    cash.placeholder='0'; cash.closest('.amb-field').appendChild(el('span','amb-field__hint',rm(o.cash)+' paid; '+rm(o.oweRM)+' to pay'+(f>0.004?'; freight '+rm(f)+' apart':'')+'.'));
+    var got=makerWheel(b,['Goods received, of '+units(o.qty),'lot.change-goods',o.rid],recv,0);
+    var qty=makerWheel(b,['Units','lot.change-units',o.rid],+o.qty||0);
+    var tot=makerField(b,['Price, RM','lot.change-total',o.rid],'number',(+o.total||0).toFixed(2));
+    tot.closest('.amb-field').appendChild(el('span','amb-field__hint','The lot\\u2019s total, freight apart.'));
+    var fr=makerField(b,['Freight, RM','lot.change-freight',o.rid],'number',f.toFixed(2));
+    var due=makerField(b,['Expected','lot.change-expected',o.rid],'date',o.expectedOn||''), dueBox=due.closest('.amb-field');
+    dueBox.appendChild(el('span','amb-field__hint',(o.expectedOn?'Was '+lotDay(o.expectedOn)+'; sets ':'Sets ')+o.book+'\\u2019s restock date on the Counter.'));
+    /* Expected is offered while the lot is not wholly received, by the drafter's own tolerance (0.005 of a unit), and never sent while hidden */
+    function lotDueDraw(){ dueBox.hidden=Number(got.value||0)>=Number(qty.value||0)-0.005; }
+    [got,qty].forEach(function(c){ c.addEventListener('input',lotDueDraw); c.addEventListener('change',lotDueDraw); }); lotDueDraw();
+    var send=aBtn('Send','amb-pill amb-pill--block','lot.change-send',o.rid);
+    S.foot.appendChild(send); S.foot.appendChild(S.say); S.foot.appendChild(el('p','amb-field__hint','It waits under Approve.'));
+    send.addEventListener('click',async function(){
+      if(lotBusy||send.disabled) return;
+      var fields={}, q=Number(qty.value), t=Number(tot.value), fv=Number(fr.value), g=Number(got.value), pay=cash.value===''?0:Math.round(Number(cash.value)*100)/100;
+      if(qty.value!==''&&Math.abs(q-(+o.qty||0))>0.0004) fields.qty=q;
+      if(tot.value!==''&&Math.abs(t-(+o.total||0))>0.004) fields.total=t;
+      if(fr.value!==''&&Math.abs(fv-f)>0.004) fields.freight=fv;
+      if(!dueBox.hidden&&due.value!==(o.expectedOn||'')) fields.expectedOn=due.value||null;
+      var terms=Object.keys(fields).length>0, up=got.value!==''&&g>recv+0.0004, down=got.value!==''&&g<recv-0.0004;
+      if(!(pay>=0)){ S.say.textContent='Paid now is a figure, more than nothing. Nothing was sent.'; return; }
+      if(!terms&&!up&&!down&&!(pay>0)){ S.say.textContent='Change a figure first.'; return; }
+      if(terms&&!gone.terms&&pay>(+o.oweRM||0)+0.004){ S.say.textContent='The change waits for your Approve, so pay more than the '+rm(o.oweRM)+' to pay now once it is approved. Nothing was sent.'; return; }
+      lotBusy=true; send.disabled=true; S.say.textContent='Sending.';
+      try{
+        var day=tripToday();
+        if(terms&&!gone.terms){ await lotAmend(o,'Correction',{fields:fields},day); gone.terms=true; }
+        if(up&&!gone.goods){ await lotAmend(o,'Receipt',{movedUnits:+(g-recv).toFixed(3)},day); gone.goods=true; }
+        if(down&&!gone.goods){ await lotAmend(o,'Correction',{fields:{receivedQty:g},expect:{receivedQty:+recv.toFixed(4)}},day); gone.goods=true; }
+        if(pay>0&&!gone.pay){ await lotAmend(o,'Payment',{cash:pay},day); gone.pay=true; }
+        lotDone(o,'Sent. The change waits under Approve.');
+      }catch(error){ refusal(S.say,error,gone.terms||gone.goods?'Part is sent; the rest is not: ':''); }
+      finally{ lotBusy=false; send.disabled=false; }
+    });
+  }
+  /* WHAT ENDS IT, LAST, IN EMBER: Cancel the order (a Cancellation) and Never delivered (a Default), while nothing has been received; each asks on the page's Sheet first. The Desk refuses either while
+     money is on its way to the lot, and what was paid on it is then owed back by the vendor */
+  function lotEnd(tail,o){
+    if(!lotLive(o)||+o.recv>0.0001) return;
+    [['Cancel the order','lot.cancel','Cancellation','Cancel this order?','It is cancelled.'],['Never delivered','lot.never','Default','Never delivered?','It ends as never delivered.']].forEach(function(x){
+      var b=aActBtn(tail,[x[0],x[1],o.rid],function(){
+        return ownerAsk(b,x[1]+':'+o.rid,{title:x[3], row:askRow(o.rid+' · '+o.code,rm(o.total),units(o.qty),markThumb(o.book,'md')),
+          say:[x[4]+' '+(+o.cash>0.004?rm(o.cash)+' paid on it is owed back by '+o.code+'.':'Nothing is paid on it.'),'It waits under Approve.'], go:x[0], keep:'Keep the order'})
+          .then(function(yes){ if(!yes) return; return lotAmend(o,x[2],null,tripToday()).then(function(){ lotDone(o,'Sent. It waits under Approve.'); },function(error){ makerSay('lot:'+o.rid,error.message,error); }); });
+      },null,true);
+      ynTag(b,x[1]+':'+o.rid);
+    });
+    if(+o.cash>0.004) tail.foot('Either leaves '+rm(o.cash)+' owed back by '+o.code+'.');
+  }
+  /* THE ORDER LOG: the delivery marks on this lot and the notes on its vendor since it was ordered, newest first, off the vendor's page reading (read once a vendor and again after a note), and Add a note,
+     the vendor page's own sheet (noteSheet: a partyNote with its follow-up day, the day kept in the note's next). A later mark, like Late's note, is a row here, so the card's controls stay three */
+  function lotLog(card,o){
+    var sec=el('section','amb-stack olotlog'), box=el('div','olotlog__list'), g=aGroup(null,'anoteact'), add=aBtn('Add a note','amb-action','lot.note',o.rid);
+    sec.setAttribute('aria-label','Order log'); sec.setAttribute('data-lotlog',o.rid); sec.appendChild(el('h2','amb-section','Order log')); sec.appendChild(box);
+    g.add(add); var said=g.foot(''); said.setAttribute('role','status'); sec.appendChild(g); card.appendChild(sec);
+    add.addEventListener('click',function(){ noteSheet({code:o.code},add,{said:said}); delete lotLogs[o.code]; });
+    lotLogPaint(box,o);
+    if(lotLogs[o.code]) return;
+    lotLogs[o.code]={reading:true};
+    refs('/all/maker/vendor-of/'+encodeURIComponent(o.code)).then(function(j){ var r=j&&j.reading; lotLogs[o.code]={notes:r&&r.vendor===true&&Array.isArray(r.notes)?r.notes:[]}; },function(){ lotLogs[o.code]={failed:true}; })
+      .then(function(){ [].forEach.call(document.querySelectorAll('[data-lotlog="'+o.rid+'"] .olotlog__list'),function(x){ lotLogPaint(x,o); }); });
+  }
+  function lotLogPaint(box,o){
+    box.textContent='';
+    var L=lotLogs[o.code];
+    if(!L||L.reading){ box.appendChild(el('p','amb-empty','Reading.')); return; }
+    if(L.failed){ box.appendChild(el('p','amb-empty','The log could not be read.')); return; }
+    var rows=vendorNotes({code:o.code, notes:L.notes.filter(function(n){ return n&&(n.how==='delivery'?n.lot===o.rid:n.how==='note'&&String(n.date||'')>=String(o.date||'')); })});
+    if(!rows.length){ box.appendChild(el('p','amb-empty','Nothing noted yet.')); return; }
+    var ol=el('ol','amb-journal');
+    rows.forEach(function(n){
+      var li=el('li','amb-journal__entry'), meta=el('p','amb-journal__meta'), t=document.createElement('time');
+      t.setAttribute('datetime',String(n.at||'')); t.textContent=fmtWhen(n.at);
+      meta.appendChild(t); meta.appendChild(el('span','amb-journal__ref',n.ref)); meta.appendChild(el('span','amb-journal__kind',n.kind));
+      li.appendChild(meta); li.appendChild(el('p','amb-journal__text',n.text)); li.appendChild(el('span','amb-journal__by',n.by)); ol.appendChild(li);
+    });
+    box.appendChild(ol);
   }
   /* ---- 16 OCT 2026, PLAN 3 OF docs/plans-counter-admin.html: ORDERS ACROSS SEVERAL BOOKS ----------------------------------------------------------
      CS6-PER's salt, oil and rice of 14 Oct were three cards, each handed over and paid on its own. An order of several books (a trip: one buyer, one day, one
@@ -8639,7 +8990,8 @@ export const OWNER_JS = `
   function item(sev, kind, word, key, at, o, tweak){
     /* 22 Oct 2026: rm, the money the card is about (its figure), and tap, the money tap it waits on (confirm or agree), which the Insight sums */
     var full=function(){ return Object.assign({sev:sev, kind:kind, word:word, key:key, at:at||''}, o); };
-    return {sev:sev, kind:kind, key:key, at:at||'', practice:!!o.practice, counts:o.counts!==false, n:needN++, rm:+o.rm>0?+o.rm:0, tap:o.tap||'', order:o.order||'', make:function(){
+    /* 06 Dec 2026 (Vendors part 7): a purchase's card ranks by what is to pay (sortRm) and draws its own figure (fig), never Amount */
+    return {sev:sev, kind:kind, key:key, at:at||'', practice:!!o.practice, counts:o.counts!==false, n:needN++, rm:+o.rm>0?+o.rm:+o.sortRm>0?+o.sortRm:0, tap:o.tap||'', order:o.order||'', make:function(){
       var c=needTask(full());
       if(tweak) tweak(c);
       return c;
@@ -8651,8 +9003,10 @@ export const OWNER_JS = `
     }, below:function(box){
       /* under it, the order's own card (its figures and its Agree inputs) or the account's */
       var ord=o.order&&(makerData&&makerData.orders||[]).filter(function(x){ return x.id===o.order; })[0], acc=o.u&&sheet&&sheet[o.u];
+      if(o.lot){ orderCard(box, lotOrder(o.lot), {inline:true, parts:'orders.'+o.lot.stage}); return; }   /* 06 Dec 2026 (Vendors part 7): a purchase's card, drawn by the order card's own function */
       if(ord&&ordOpen(ord)) orderCard(box, ord, {inline:true}); else if(acc) acctPane(box, acc);
     }, belowSig:function(){
+      if(o.lot) return JSON.stringify([key, o.lot]);
       var ord=o.order&&(makerData&&makerData.orders||[]).filter(function(x){ return x.id===o.order; })[0], acc=o.u&&sheet&&sheet[o.u];
       /* and the cash held on it, so its countdown, Undo and Retry are drawn as Orders draws them */
       return JSON.stringify([key, ord||null, acc||null, ord?[makerCashHeld[ord.id]||null, makerCashSaid[ord.id]||null]:null]);
@@ -8696,6 +9050,8 @@ export const OWNER_JS = `
     if(tap) tp.setAttribute('aria-label', o.word+': '+[(o.head||'')+(o.who||'')+(o.rest||''), o.what].filter(Boolean).join(', '));
     title.appendChild(tp); c.appendChild(title);
     if(+o.rm>0.004){ var f=el('div','amb-task__figures'), s=amb.node(amb.stat('Amount',rmShort(o.rm))); s.classList.add('nfig'); f.appendChild(s); c.appendChild(f); }
+    /* 06 Dec 2026 (Vendors part 7, the canvas NeedsPhone): a purchase's one figure says what it is, Goods due in units or To pay in RM */
+    if(o.fig){ var ff=el('div','amb-task__figures'), fs=amb.node(amb.stat(o.fig[0],o.fig[1])); fs.classList.add('nfig'); ff.appendChild(fs); c.appendChild(ff); }
     Object.defineProperty(c,'_body',{get:function(){ if(!bodyEl){ bodyEl=el('div','nbody'); c.insertBefore(bodyEl, go.parentNode===c?go:null); } return bodyEl; }, configurable:true});
     c._grow=function(){ c.classList.add('need--grow'); };
     c._add=function(b){
@@ -9240,6 +9596,25 @@ export const OWNER_JS = `
     });
     needSays(c,key);
   }
+  /* 06 Dec 2026 (Vendors part 7, "Needs you gains the purchase cards of To do, in the Action card's one shape"; the canvas NeedsPhone): A PURCHASE THAT WAITS ON HIM IS A CARD OF TO DO, its kind Purchase:
+     Overdue past its expected day with nothing received, Due when it is expected today, and To pay once its goods are in and money is owed, as a sale's card says its state (needTone: Overdue when late, else
+     Due). Its one figure says what is due, Goods due in units or To pay in RM (the engine's oweRM, freight outside it), and its one way is the card's own pill, Goods received or Money paid, opening that sheet. */
+  function lotNeeds(){
+    var today=tripToday(), out=[];
+    ordLots().forEach(function(l){
+      var goods=+l.oweUnits>0.004, owes=+l.oweRM>0.004, late=l.word==='Late', due=l.stage==='open'&&!(+l.recv>0.0001)&&l.expectedOn===today;
+      if(l.stage!=='todo'&&!due) return;
+      var key='lot:'+l.rid, pay=owes&&!goods;
+      out.push(item('now','purchases','Purchase',key, late&&l.expectedOn?l.expectedOn+'T00:00:00+08:00':'', {who:l.code, mark:l.book, late:late, lot:l, order:key,
+        fig:goods?['Goods due',units(l.oweUnits)]:owes?['To pay',rmShort(l.oweRM)]:null, sortRm:pay?+l.oweRM:0, tap:pay?'pay':'',
+        head:pay?'Pay ':'Goods from ', rest:pay?' '+rmShort(l.oweRM):', '+units(l.oweUnits),
+        what:late?'Overdue, expected '+fmtWhen(l.expectedOn):due?'Expected today':pay?'Goods received, '+rmShort(l.oweRM)+' to pay':l.word, open:orderOpener(key)}, function(c){
+        if(!goods&&!owes) return;   /* nothing due either way: its title opens it */
+        var b=pill([goods?'Goods received':'Money paid','need.lot',key]); b.addEventListener('click',function(){ if(goods) lotGoods(lotOrder(l),b); else lotPay(lotOrder(l),b); }); c._add(b);
+      }));
+    });
+    return out;
+  }
   /* every card there is, ranked: Now before Soon before Watch, a real one before a practice one, the oldest first, those with no age last */
   function needItems(){
     var L=[], real=sheetRows.filter(function(a){ return !a.test; }), orders=makerData&&makerData.orders||[];
@@ -9278,6 +9653,7 @@ export const OWNER_JS = `
       if(o.again&&o.again.length) L.push(item('now','orders','Order','a:'+o.id, o.at, {who:who, head:'Send ', rest:"'s order again", mark:o.product, what:orderWhat(o),
         why:'A step you rejected waits to be sent again.', practice:t, open:to, order:o.id}, function(c){ mainButton(c,'Review','need.review','a:'+o.id, to); }));
     });
+    lotNeeds().forEach(function(x){ L.push(x); });   /* 06 Dec 2026 (Vendors part 7) */
     waitingClaims().forEach(function(c){
       L.push(item('now','payments','Payment','c:'+c.u+':'+c.id, c.at, {who:codeByUser(c.u), head:'Confirm ', rest:"'s "+rm(c.amount), what:'Says they paid',
         practice:!!c.test, open:goPlace('orders','payments'), rm:+c.amount||0, tap:'confirm'}, function(card){ claimPayButton(card,c); }));
@@ -9374,10 +9750,13 @@ export const OWNER_JS = `
     var parts=[];
     if(!needsReady()) parts.push(['','Reading what needs you.']);
     else {
-      var conf=0, agree=0, todo=0, pend=0;
-      items.forEach(function(i){ if(!i.practice&&i.sev==='soon') pend++; if(i.practice||!i.counts||i.sev!=='now') return; todo++; if(i.tap==='confirm') conf+=i.rm; else if(i.tap==='agree') agree+=i.rm; });
+      var conf=0, agree=0, todo=0, pend=0, topay=0;
+      items.forEach(function(i){ if(!i.practice&&i.sev==='soon') pend++; if(i.practice||!i.counts||i.sev!=='now') return; todo++; if(i.tap==='confirm') conf+=i.rm; else if(i.tap==='agree') agree+=i.rm; else if(i.tap==='pay') topay+=i.rm; });
       var says=[conf>0.004?rmShort(conf)+' to confirm':'', agree>0.004?rmShort(agree)+' to agree':''].filter(Boolean);
-      if(says.length) parts.push([rmShort(conf+agree),' waits on your tap now: '+says.join(', ')+'.']);
+      /* 06 Dec 2026 (Vendors part 7, the canvas NeedsPhone): and what is his to pay, said after them, never added to them */
+      var pays=topay>0.004?rmShort(topay)+' to pay':'';
+      if(says.length) parts.push([rmShort(conf+agree),' waits on your tap now: '+says.join(', ')+(pays?'; '+pays:'')+'.']);
+      else if(pays) parts.push([rmShort(topay),' to pay now.']);
       else if(todo) parts.push([String(todo),todo===1?' thing waits on your tap now.':' things wait on your tap now.']);
       else if(pend&&!bad.length) parts.push([String(pend),' pending. Nothing waits on your tap now.']);   /* 18 Nov 2026: with cards under Pending the lead never says nothing needs him */
       else parts.push(['',bad.length?'Nothing in what could be read.':'Nothing needs you.']);
@@ -9587,6 +9966,7 @@ export const OWNER_JS = `
     needsReading=true;
     var sig0=tick?needSig():null;
     var jobs=TESTING?[loadMaker(true), loadMakerClaims(true), loadMakerThreads(true)]:[loadMaker(true), loadMakerClaims(true), loadMakerThreads(true), readShop(), loadOwed()];
+    if(!TESTING) jobs.push(readLots(true));   /* 06 Dec 2026 (Vendors part 7): and the purchases, which Needs you draws as cards of To do */
     /* the sheet and the links are read again once read, or once their read has failed, so a Retry reaches every read that did */
     if((sheet||nSrc.sheet)&&!sheetBusy) jobs.push(loadSheet(true));
     /* 13 Nov 2026 (the price band's version 3): the regulars who need a word and the week's new buyers, read with the Desk's catalogue once and on a Retry, never on the poll's tick; a failed read keeps what was read and says nothing (it is not what he waits on) */
@@ -9622,6 +10002,7 @@ export const OWNER_JS = `
     if(roster.hidden) return;
     if(placeNow==='needs') readNeeds(true, true);
     else { loadMaker(true); loadMakerClaims(true); }
+    if(placeNow==='orders') readLots(true);   /* 06 Dec 2026 (Vendors part 7): and the purchases, on Orders' tick (Needs you's read reads them with the rest) */
   }
   document.addEventListener('visibilitychange', function(){ needsWatch(); if(!document.hidden&&needsTimer!==null) tickPlace(); });
   /* ---- SPEED WAVE 2 L2 (21 Oct 2026): THE LIVE SOCKET, on /all/live past Access (the page's liveSocket, stmt/page.js). Each event is a kind, the
@@ -9991,6 +10372,11 @@ export const OWNER_JS = `
     var b=ev.target.closest('button[data-f]'); if(b&&b.getAttribute('aria-disabled')!=='true') partyFilter('vendor', b.getAttribute('data-f'));
   });
   document.getElementById('vq').addEventListener('input', drawVendorList);
+  /* 06 Dec 2026 (Vendors part 7): Orders' sides and its find */
+  document.getElementById('ofil').addEventListener('click', function(ev){
+    var b=ev.target.closest('button[data-f]'); if(b&&b.getAttribute('aria-disabled')!=='true') ordSideTake(b.getAttribute('data-f'));
+  });
+  document.getElementById('oq').addEventListener('input', function(ev){ ordFindTake(ev.target.value); });
   document.querySelector('[data-act="vend.new"]').addEventListener('click', function(){ newParty('supplier'); });
   document.querySelector('[data-act="acct.new"]').addEventListener('click', function(){ newParty('customer'); });
   showPlace('needs','',{fresh:true});

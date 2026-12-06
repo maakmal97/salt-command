@@ -83,9 +83,28 @@ export const VENDOR_PAGES = {
   "SF4-DAL": page("SF4-DAL", { books: ["salt"], lastBought: "2026-07-08", quiet: 150, orders: { open: 0, done: 2, ended: 0 } }),
   "SZ9-NEW": page("SZ9-NEW", {})
 };
+/* 06 Dec 2026, Vendors part 7: a lot of every kind the list reading names, for Orders and Needs you with both sides (test/orders-both.mjs, and the act audit's day with purchases in test/maker-act.mjs): To do (Late, To pay,
+   Goods short), Open (Ordered, On the way expected today, Goods part received), Done, Ended (Cancelled, Never delivered), and one waiting under Approve, which neither draws */
+export const ORDER_LOTS = [
+  lot({ rid: "p070", code: "SD5-NOR", qty: 12.5, total: 650, cash: 650, oweUnits: 12.5, expectedOn: "2026-11-24", stage: "todo", word: "Late", date: "2026-11-22" }),
+  lot({ rid: "p071", code: "SP2-LUM", book: "oil", qty: 20, total: 152, freight: 6, recv: 20, oweRM: 152, stage: "todo", word: "Goods received, unpaid", receivedOn: "2026-11-25", date: "2026-11-22" }),
+  lot({ rid: "p073", code: "SA1-KOV", qty: 10, total: 500, cash: 500, recv: 8, oweUnits: 2, short: 2, stage: "todo", word: "Goods short", date: "2026-11-18" }),
+  lot({ rid: "p072", code: "CX1-ZED", book: "rice", qty: 30, total: 900, oweRM: 900, oweUnits: 30, expectedOn: "2026-12-09", stage: "open", word: "Ordered", date: "2026-11-30" }),
+  lot({ rid: "p074", code: "SM3-RIV", book: "oil", qty: 40, total: 650, cash: 650, oweUnits: 40, expectedOn: V_TODAY, stage: "open", word: "On the way", date: "2026-11-28" }),
+  lot({ rid: "p075", code: "SP2-LUM", book: "gas", qty: 12, total: 600, cash: 300, recv: 4, oweUnits: 8, oweRM: 300, expectedOn: "2026-12-12", stage: "open", word: "Goods part received", date: "2026-11-26" }),
+  lot({ rid: "p076", code: "SA1-KOV", qty: 20, total: 1060, cash: 1060, recv: 20, stage: "done", word: "Goods received and paid", receivedOn: "2026-11-30", closedOn: "2026-11-30", date: "2026-11-29" }),
+  lot({ rid: "p077", code: "SF4-DAL", qty: 5, total: 300, stage: "ended", word: "Cancelled", closedOn: "2026-11-20", date: "2026-11-15" }),
+  lot({ rid: "p078", code: "SD5-NOR", qty: 3, total: 150, cash: 150, stage: "ended", word: "Never delivered", closedOn: "2026-11-21", date: "2026-11-10" }),
+  lot({ rid: null, draft: "2026-12-04T02:00:00.000Z", code: "SM3-RIV", qty: 6, total: 60, oweRM: 60, oweUnits: 6, stage: "open", word: "Ordered", waiting: true, date: "2026-12-04" })
+];
+export const ORDERS_LIST = { ...VENDOR_LIST, lots: ORDER_LOTS };
+/* 06 Dec 2026, Vendors part 7: ORDERS AND NEEDS YOU DRAW THE LOTS OF THIS LIST (both sides on one card, the purchases from here), so the list a section is given unless it asks for more carries the same vendors
+   and no lot: a section that draws Salt Admin for its sales finds Orders and Needs you holding its sales alone, as they did before the purchases joined them, and each of its checks reads what it was written
+   against. A section about purchases (test/orders-both.mjs) or about the Vendors place's own lines (test/vendors-place.mjs) is handed VENDOR_LIST, lots and all. */
+export const VENDOR_LIST_BARE = { ...VENDOR_LIST, lots: [] };
 /* the answer a route of Vendors is given, or undefined for any other route */
 export function vendorAnswer(route) {
-  if (route === "/all/maker/vendors") return { ok: true, reading: VENDOR_LIST };
+  if (route === "/all/maker/vendors") return { ok: true, reading: VENDOR_LIST_BARE };
   const m = /^\/all\/maker\/vendor-of\/(.+)$/.exec(route), code = m && decodeURIComponent(m[1]);
   return m ? (VENDOR_PAGES[code] ? { ok: true, reading: VENDOR_PAGES[code] } : { ok: true, reading: { vendor: false } }) : undefined;
 }

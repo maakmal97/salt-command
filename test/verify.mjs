@@ -53904,5 +53904,10 @@ await (async () => {
   await (await import("./log-purchase.mjs")).run({ ok, pageWork });
 })();
 
+section("01 Dec 2026: Vendors part 7: Orders for both sides, a purchase drawn by the sale's own order card and posting only ledger-amend or edit, counted filters, the side word last, Needs you's purchase cards and the rail's count of both sides");
+await (async () => {
+  await (await import("./orders-both.mjs")).run({ ok, pageWork });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

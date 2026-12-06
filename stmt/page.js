@@ -704,7 +704,8 @@ const adminParts = (p, test) => test && !TEST_PARTS[p] && p !== "needs" ? ""
     + '" aria-pressed="' + (k === ADMIN_PARTS[p][0][0] ? "true" : "false") + '">' + w + (p === "record" || p === "needs" ? '<span class="amb-segment__count" hidden></span>' : "") + "</button>").join("") + "</div>"
   : "";
 /* PHASE 1b: Needs you's kind chips. They filter the one list and read nothing; each is a control with an act of its own, need.kind.<kind> */
-const ADMIN_KINDS = [["all", "All"], ["orders", "Orders"], ["payments", "Payments"], ["messages", "Messages"], ["rows", "Rows"], ["accounts", "Accounts"]];
+/* 06 Dec 2026 (Vendors part 7, the canvas NeedsPhone): and Purchases, the lots that wait on him, beside Orders */
+const ADMIN_KINDS = [["all", "All"], ["orders", "Orders"], ["purchases", "Purchases"], ["payments", "Payments"], ["messages", "Messages"], ["rows", "Rows"], ["accounts", "Accounts"]];
 /* 22 Nov 2026 (the place head): a list's filter, Ambient's pull-down menu; each choice keeps its act and its key, its count painted by the owner's script */
 const aFilter = (id, label, opts, key, act, cls, endward) => '<div class="amb-filter' + (endward ? " amb-filter--end" : "") + '"><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter__btn" aria-expanded="false" aria-controls="' + id + '" data-act="' + act + '.menu">'
   + label + ' <span class="amb-filter__value">' + opts[0][1] + "</span>" + AMB.glyph("chevron") + "</button>"
@@ -713,6 +714,8 @@ const aFilter = (id, label, opts, key, act, cls, endward) => '<div class="amb-fi
 const ADMIN_FILTERS = [["all", "All"], ["unsent", "Not sent"], ["unopened", "Not opened"], ["owes", "They owe"], ["locked", "Locked out"], ["none", "No account"]];
 /* 05 Dec 2026 (Vendors part 5b): Vendors' filters, counted as Customers' are (stmt/owner.js SIDES.vendor), and the row at the head of each list that adds one, Ambient's action row with the plus (the twin of the other: New vendor, New customer) */
 const VENDOR_FILTERS = [["all", "All"], ["topay", "To pay"], ["onorder", "On order"], ["late", "Late"], ["quiet", "Quiet"]];
+/* 06 Dec 2026 (Vendors part 7): Orders holds both sides, so its filters under the stage tabs are All, Sales and Purchases, counted by the owner's script (stmt/owner.js ordSidePaint) */
+const ORDER_SIDES = [["all", "All"], ["sales", "Sales"], ["purchases", "Purchases"]];
 const newRow = (word, act) => '<div class="amb-settings"><ul class="amb-settings__list"><li><button type="button" class="amb-action" data-act="' + act + '"><span class="amb-action__icon">' + AMB.glyph("plus", "sm") + "</span>" + word + "</button></li></ul></div>";
 /* 15 Nov 2026, the move to Ambient (0.7.2): each place is an Ambient glyph and its word on the tab bar */
 const ADMIN_GLYPH = { needs: "inbox", orders: "doc", customers: "people", vendors: "tag", record: "edit", shop: "store" };
@@ -808,7 +811,10 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         /* 16 Nov 2026, the move to Ambient (place G): the orders are two panes, the queue (its groups, then More) and the record, which ends in its one main action as its foot;
            from 960px they stand side by side, below it the open order takes the list's place and has its way back */
         + '<div id="oSplit" class="amb-split amb-split--panes" data-in="orders.todo orders.open orders.done orders.ended" role="region" aria-label="Orders">'
-        + '<div class="amb-stack ordqueue"><div id="makerOrderList" class="ordlist"></div></div>'
+        /* 06 Dec 2026 (Vendors part 7, the canvas OrdersPhone): the queue's head is the find field, a code on either side, and Show, the filters All, Sales and Purchases, each counted */
+        + '<div class="amb-stack ordqueue"><div class="afind"><div class="amb-search">' + AMB.glyph("search", "sm")
+        + '<input class="amb-input mono" id="oq" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="A code, either side" aria-label="Find an order" data-act="orders.find"></div>'
+        + aFilter("ofil", "Show", ORDER_SIDES, "data-f", "orders.side", "", true) + '</div><div id="makerOrderList" class="ordlist"></div></div>'
         + '<div class="amb-stack ordrecord"><div class="amb-settings" id="ordnone"><h3 class="amb-settings__head">No order open</h3><ul class="amb-settings__list"><li><div class="amb-setting"><span class="amb-setting__name">Choose an order.</span></div></li></ul></div><div id="makerReview" class="ordopen"></div></div></div>'
         /* 16 Nov 2026 (the move to Ambient, place F): Approve is one stack of Ambient's approvals (stmt/owner.js drawDeskRows), a save bar over them once a card is
            chosen (apBarDraw), and the queue a fold shut by default, titled and counted */

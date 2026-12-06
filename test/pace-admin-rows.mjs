@@ -101,7 +101,8 @@ export async function run({ ok, pageWork }) {
   /* P8: the aria-label's clauses */
   ok(/, 2\.5 of 5 collected, RM 225 of RM 450 paid$/.test(label("ca7-salt")) && /, 20 of 50 collected, RM 225 of RM 450 paid$/.test(label("ca7-oil")) && /, 1 of 2 collected, RM 50 of RM 100 paid$/.test(label("ca7-gas")),
     "a measure that is part says so in the link's label, goods first: " + J([label("ca7-salt"), label("ca7-oil"), label("ca7-gas")]));
-  ok(label("out-unpaid") === "CX1-ZED, Salt, Out, 1 unit, owes RM 100, RM 100",
+  /* 06 Dec 2026, Vendors part 7: the link says the side first, Orders holding both sides; the clauses are as they were */
+  ok(label("out-unpaid") === "Sale, CX1-ZED, Salt, Out, 1 unit, owes RM 100, RM 100",
     "goods all out with nothing paid keeps the label it had, no clause for a measure at its whole or at nothing: " + label("out-unpaid"));
   ok(!/collected|delivered/.test(label("prepaid")) && !/ of RM /.test(label("prepaid")), "prepaid with nothing out adds no clause either: " + label("prepaid"));
 

@@ -1,0 +1,158 @@
+[
+  {
+    "name": "C1 a purchase is drawn by a lookalike of the card, not by orderCard",
+    "file": "stmt/owner.js",
+    "find": "else if(e.lot) orderCard(root,lotOrder(e.lot),{parts:e.parts});",
+    "replace": "else if(e.lot) (function(){ var o=lotOrder(e.lot), c=makerCard(root,o.id,'ocard'); c.setAttribute('data-side','purchase'); c.setAttribute('data-in',e.parts); lotHead(c,o); })();"
+  },
+  {
+    "name": "C2 the pill's two words are taken the wrong way round",
+    "file": "stmt/owner.js",
+    "find": "var goods=+o.oweUnits>0.004, owes=+o.oweRM>0.004;",
+    "replace": "var goods=+o.oweRM>0.004, owes=+o.oweUnits>0.004;"
+  },
+  {
+    "name": "C3 Expected stays once the lot would be wholly received",
+    "file": "stmt/owner.js",
+    "find": "function lotDueDraw(){ dueBox.hidden=Number(got.value||0)>=Number(qty.value||0)-0.005; }",
+    "replace": "function lotDueDraw(){ dueBox.hidden=false; }"
+  },
+  {
+    "name": "C4 the ember rows stay once goods are in",
+    "file": "stmt/owner.js",
+    "find": "if(!lotLive(o)||+o.recv>0.0001) return;",
+    "replace": "if(!lotLive(o)) return;"
+  },
+  {
+    "name": "C5a the card posts to another route",
+    "file": "stmt/owner.js",
+    "find": "return lotPost('/all/maker/inputs/ledger-amend',Object.assign(",
+    "replace": "return lotPost('/all/maker/inputs/purchase',Object.assign("
+  },
+  {
+    "name": "C5b a payment is sent without its rid",
+    "file": "stmt/owner.js",
+    "find": "try{ await lotAmend(o,'Payment',{cash:v},on.value||tripToday());",
+    "replace": "try{ await lotPost('/all/maker/inputs/ledger-amend',{kind:'Payment', date:on.value||tripToday(), cash:v});"
+  },
+  {
+    "name": "C5c a mark carries the lot as a rid",
+    "file": "stmt/owner.js",
+    "find": "Object.assign({kind:'lotMark', party:o.code, lot:o.rid},m)",
+    "replace": "Object.assign({kind:'lotMark', party:o.code, lot:o.rid, rid:o.rid},m)"
+  },
+  {
+    "name": "C6a the mark goes before the receipt",
+    "file": "stmt/owner.js",
+    "find": "if(!gone){ await lotAmend(o,'Receipt',{movedUnits:v},on.value||today);",
+    "replace": "if(m) await lotPost('/all/maker/inputs/edit',Object.assign({kind:'lotMark', party:o.code, lot:o.rid},m)); m=null; if(!gone){ await lotAmend(o,'Receipt',{movedUnits:v},on.value||today);"
+  },
+  {
+    "name": "C6b the goods leave before the line is read against the vault",
+    "file": "stmt/owner.js",
+    "find": "var held=m&&m.note?editWords({note:m.note}):''; if(held){ S.say.textContent=held+' Nothing was sent.'; return; }",
+    "replace": "var held='';"
+  },
+  {
+    "name": "C7 the Bill opens on no meter",
+    "file": "stmt/owner.js",
+    "find": "if(lotLive(o)){",
+    "replace": "if(false){"
+  },
+  {
+    "name": "C8 To pay folds the freight in",
+    "file": "stmt/owner.js",
+    "find": "R.push({k:'To pay', v:rm(owe),",
+    "replace": "R.push({k:'To pay', v:rm(owe+f),"
+  },
+  {
+    "name": "C9 the card's log takes every note and mark of the vendor",
+    "file": "stmt/owner.js",
+    "find": "n.how==='delivery'?n.lot===o.rid:n.how==='note'&&String(n.date||'')>=String(o.date||'')",
+    "replace": "true"
+  },
+  {
+    "name": "O1 Purchases counts and shows the sales",
+    "file": "stmt/owner.js",
+    "find": "purchases:function(e){ return !!e.lot; }",
+    "replace": "purchases:function(e){ return !e.lot; }"
+  },
+  {
+    "name": "O2 the side word comes first",
+    "file": "stmt/owner.js",
+    "find": "sub.appendChild(el('span','ordsub__what',f.sub)); sub.appendChild(el('span','ordsub__side',' · '+f.side));",
+    "replace": "sub.appendChild(el('span','ordsub__side',f.side+' · ')); sub.appendChild(el('span','ordsub__what',f.sub));"
+  },
+  {
+    "name": "O2b the side gives way to the ellipsis",
+    "file": "stmt/statement-css.js",
+    "find": ".ordsides > .ordsub__side { flex: none; white-space: pre; }",
+    "replace": ".ordsides > .ordsub__side { white-space: pre; }"
+  },
+  {
+    "name": "O3 Open's heads are not a step at a time",
+    "file": "stmt/owner.js",
+    "find": "['ordered','confirmed','onway','ready','partin','paid']",
+    "replace": "['confirmed','ready','paid']"
+  },
+  {
+    "name": "O4 the find takes no vendor's code",
+    "file": "stmt/owner.js",
+    "find": "return e.lot?e.lot.code:",
+    "replace": "return e.lot?'':"
+  },
+  {
+    "name": "O4b Their orders opens Orders with nothing found",
+    "file": "stmt/owner.js",
+    "find": "if(q) q.value=c; ordQ=c.toLowerCase()",
+    "replace": "if(q) q.value=c; ordQ=''; if(false) ordQ=c.toLowerCase()"
+  },
+  {
+    "name": "O5 a purchase row draws no pace",
+    "file": "stmt/owner.js",
+    "find": "if(lp&&lp.draw) f.pace=lp;",
+    "replace": "if(false) f.pace=lp;"
+  },
+  {
+    "name": "O6 To do's line leaves out what is his to pay",
+    "file": "stmt/owner.js",
+    "find": "var pay=sum(list,function(e){ var l=e.lot; return l&&+l.recv>0.0001?+l.oweRM||0:0; });",
+    "replace": "var pay=0;"
+  },
+  {
+    "name": "N1 a lot expected today draws no card",
+    "file": "stmt/owner.js",
+    "find": "l.expectedOn===today;",
+    "replace": "false;"
+  },
+  {
+    "name": "N2 the rail counts the sales alone",
+    "file": "stmt/owner.js",
+    "find": "return ordLots().filter(lotLive).length",
+    "replace": "return 0"
+  },
+  {
+    "name": "D1 the pill's act is not the table's",
+    "file": "stmt/owner.js",
+    "find": "'lot.pill',o.rid",
+    "replace": "'lot.pill-x',o.rid"
+  },
+  {
+    "name": "D2 a star is shorter than a finger",
+    "file": "stmt/owner.js",
+    "find": "var lab=el('label','amb-rating__star')",
+    "replace": "var lab=el('label','amb-rating__pip')"
+  },
+  {
+    "name": "D3 a sheet is wider than the screen",
+    "file": "stmt/owner.js",
+    "find": "sh.box.setAttribute('data-lot',o.rid);",
+    "replace": "sh.box.setAttribute('data-lot',o.rid); sh.body.style.minWidth='2400px';"
+  },
+  {
+    "name": "D4 the purchase's log wears a class no rule styles",
+    "file": "stmt/owner.js",
+    "find": "var sec=el('section','amb-stack olotlog')",
+    "replace": "var sec=el('section','amb-stack olotlog lotwrap')"
+  }
+]

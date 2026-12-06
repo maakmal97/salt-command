@@ -64,7 +64,8 @@ export async function run({ ok, pageWork }) {
   ok(kinds.closest(".nsplit") && kinds.closest(".amb-filter").parentNode.nextElementSibling === d.getElementById("nlist"), "the kinds' menu stands at the head of the list it narrows");
   ok(afil.closest("#rlist") && afil.closest(".afind") && afil.closest(".afind").querySelector(".amb-search #rq"), "the accounts' menu stands beside the find field, at the head of the accounts");
   ok(afil.parentNode.classList.contains("amb-filter--end") && !kinds.parentNode.classList.contains("amb-filter--end"), "the accounts' menu, at the end of its row, opens toward the start so it stays on the screen");
-  ok([...kinds.querySelectorAll("button")].map((b) => b.getAttribute("data-act")).join() === "need.kind.all,need.kind.orders,need.kind.payments,need.kind.messages,need.kind.rows,need.kind.accounts"
+  /* 06 Dec 2026, Vendors part 7: Purchases joined the kinds, beside Orders */
+  ok([...kinds.querySelectorAll("button")].map((b) => b.getAttribute("data-act")).join() === "need.kind.all,need.kind.orders,need.kind.purchases,need.kind.payments,need.kind.messages,need.kind.rows,need.kind.accounts"
     && [...afil.querySelectorAll("button")].map((b) => b.getAttribute("data-act")).join() === "acct.filter-all,acct.filter-unsent,acct.filter-unopened,acct.filter-owes,acct.filter-locked,acct.filter-none"
     && [kinds, afil].every((m) => m.querySelectorAll('[aria-pressed="true"]').length === 1 && m.querySelector('[aria-pressed="true"] .amb-filter__word').textContent === "All"),
     "each choice keeps its act, one is pressed, and its word is the pill's");

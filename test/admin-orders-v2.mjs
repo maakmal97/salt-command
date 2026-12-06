@@ -138,7 +138,8 @@ ok(!d.querySelector("#makerOrderList table") && d.querySelectorAll("#makerOrderL
     const out1 = byAct(d, "order.open", "ord-out1"), r1 = out1 && out1.closest(".ordcard");
     ok(!!r1 && out1.tagName === "A" && out1.classList.contains("amb-row__main") && r1.classList.contains("amb-row") && t(out1.querySelector(".ocode")) === "CX1-ZED"
       && /^Out · 1 unit · /.test(t(out1.querySelector(".amb-row__sub"))) && out1.querySelector(".amb-row__sub").classList.contains("amb-neg") && t(r1.querySelector(".amb-row__amount")) === "RM 100"
-      && /^CX1-ZED, Salt, Out, 1 unit, owes RM 100, RM 100$/.test(out1.getAttribute("aria-label")),
+      && /^Sale, CX1-ZED, Salt, Out, 1 unit, owes RM 100, RM 100$/.test(out1.getAttribute("aria-label"))   /* 06 Dec 2026, Vendors part 7: Orders holds both sides, so the link says the side first */
+      && / · Sale$/.test(t(out1.querySelector(".amb-row__sub"))),
     "an order is a row: the code the link that opens it, its way and units and what is still owed in the loss colour when late, the total: " + (r1 && t(r1)));
     const rid = d.querySelector('[data-act="order.open"][data-key="row:s182"]');
     ok(!!rid && /^Out/.test(t(rid.querySelector(".amb-row__sub"))) && [...d.querySelectorAll("#makerOrderList .ordcard")].every((c) => !/\bs[0-9]{3}\b/.test(t(c))),

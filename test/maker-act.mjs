@@ -13,7 +13,7 @@ import { landingPage, PSHAPE } from "../stmt/page.js";
 import * as C from "../tools/stmt-crypto.mjs";
 import { slipSeal } from "../tools/seed-vault.mjs";
 import { installSockets } from "./live-fakes.mjs";
-import { vendorAnswer } from "./vendor-fixtures.mjs";
+import { vendorAnswer, ORDERS_LIST } from "./vendor-fixtures.mjs";
 
 /* ONE SLIP KEY, as the vault holds it (12 Oct 2026, Phase 2b): an ECDH P-256 pair whose private half is sealed under an invented passphrase exactly as the vault seals
    it (PBKDF2 150,000 rounds, AES-GCM), and a four-byte JPEG sealed to its public half by the laptop's own slipSeal. Made once and kept, since the key takes a moment. */
@@ -515,6 +515,17 @@ export async function auditStates({ pageWork }) {
     await p.click(byAct(p.d, "need.turn-skip"));
     states.push(["the turn done", actAudit(p.d)]);
   } finally { p.w.close(); }
+  /* 06 Dec 2026, Vendors part 7: a day with purchases on Orders and Needs you (test/vendor-fixtures.mjs ORDERS_LIST): Needs you's purchase cards, a purchase's card and its three sheets, each audited as it stands */
+  const pu = await richOwnerPage({ pageWork, extra: (route) => (route === "/all/maker/vendors" ? { ok: true, reading: ORDERS_LIST } : undefined) });
+  try {
+    await pu.work.quiet(); await pu.work.quiet();
+    states.push(["Needs you with purchases", actAudit(pu.d)]);
+    const lotCard = async (id, part) => { enter(pu.d, "orders", part); await pu.work.quiet(); byAct(pu.d, "order.open", id).click(); await pu.work.quiet(); await pu.work.quiet(); return pu.d.querySelector('#makerReview [data-maker-card="' + id + '"]'); };
+    const sheetOf = async (c, act, name) => { byAct(c, act).click(); await pu.work.quiet(); states.push([name, actAudit(pu.d)]); byAct(pu.d, "vend.sheet-close").click(); await pu.work.quiet(); };
+    const c70 = await lotCard("lot:p070", "todo"); states.push(["a purchase's card", actAudit(pu.d)]);
+    await sheetOf(c70, "lot.pill", "Goods received, a sheet"); await sheetOf(c70, "lot.change", "Change, a sheet");
+    await sheetOf(await lotCard("lot:p071", "todo"), "lot.pill", "Money paid, a sheet");
+  } finally { pu.w.close(); }
   /* an order with no row on the book, its rejected steps covered by one Not needed: a card of its own, so the busy page's lists stay as they were */
   const w = await richOwnerPage({ pageWork, review: (j) => ({ ...j, orders: [{ ...placed, id: "ord-w1", status: "declined", mode: "collect", qty: 1, total: 100, again: ["ack", "move"], againWhole: true }] }) });
   try {

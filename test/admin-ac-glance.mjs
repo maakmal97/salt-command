@@ -95,10 +95,11 @@ export async function run({ ok, pageWork }) {
     ok(!!box && box.parentElement.nextElementSibling === d.getElementById("nlist") && !!box.closest(".amb-split--panes") && !!fbtn && fbtn.classList.contains("amb-pill") && fbtn.classList.contains("amb-pill--quiet") && fbtn.classList.contains("amb-pill--sm")
       && fbtn.getAttribute("aria-controls") === "nKinds" && fbtn.getAttribute("aria-expanded") === "false" && fbtn.getAttribute("data-act") === "need.kind.menu" && t(fbtn) === "Show All" && t(fbtn.querySelector(".amb-filter__value")) === "All"
       && !!fbtn.querySelector("svg") && menu.tagName === "DIV" && menu.classList.contains("amb-filter__menu") && menu.getAttribute("role") === "group" && menu.hidden
-      && tabs.length === 6 && tabs.every((b) => b.tagName === "BUTTON" && b.classList.contains("amb-filter__opt") && b.classList.contains("nkopt") && b.hasAttribute("data-chip") && b.hasAttribute("aria-pressed") && /^need\.kind\./.test(b.getAttribute("data-act"))
+      && tabs.length === 7 && tabs.every((b) => b.tagName === "BUTTON" && b.classList.contains("amb-filter__opt") && b.classList.contains("nkopt")   /* 06 Dec 2026, Vendors part 7: seven kinds, Purchases beside Orders */
+      && b.hasAttribute("data-chip") && b.hasAttribute("aria-pressed") && /^need\.kind\./.test(b.getAttribute("data-act"))
         && b.firstElementChild.tagName.toLowerCase() === "svg" && b.children[1].className === "amb-filter__word" && b.lastElementChild.className === "amb-segment__count nkopt__n")
       && !d.getElementById("nJump") && !d.querySelector(".nchips, .salt-jump, .salt-tabs--track, nav.nkinds .nchips"),
-      "the kinds are Ambient's pull-down filter at the head of the list: a pill reading Show and the kind chosen, a menu of six choices each a tick, its word and its count, and no strip of tabs and no Jump to: " + tabs.map(t).join(" | "));
+      "the kinds are Ambient's pull-down filter at the head of the list: a pill reading Show and the kind chosen, a menu of seven choices each a tick, its word and its count, and no strip of tabs and no Jump to: " + tabs.map(t).join(" | "));
     ok(/\.amb-filter__menu\[hidden\] \{ display: none; \}/.test(AMB_CSS) && /\.amb-filter__opt > \.amb-segment__count \{ margin-left: auto;/.test(AMB_CSS) && !/\.nchips/.test(css)
       && !/\.adm \.nkinds \.nchips/.test(css) && !/\.adm \.nktab\{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;[^}]*\}\s*\.adm \.nktab\[aria-selected/.test(css),
       "the menu opens and shuts by Ambient's own rule, the count stands at the end of its choice, and the old rules of the kinds' tabs and of their wrapped strip are gone");
