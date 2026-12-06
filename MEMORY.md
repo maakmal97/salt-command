@@ -175,6 +175,7 @@
 ## Counter maker
 - `/all/maker/*` is Counter Admin behind verified Access identity and the exact owner email; the Desk reaches it through `DESK_MAKER` with `COUNTER_MAKER_KEY`, and its name and place reads return ciphertext only.
 - Names and places are the D1 vault pair (`VAULT_STORE=pair`, v992; revision 1 bootstrapped 03 Oct 2026). Old KV is recovery material, not a safe rollback. `0016_vault_write_gate.sql` guards the writes; the gate reopened 03 Oct 2026 with no active writer and an empty outbox.
+- A Han name goes into the vault (`update-names-id`) with its surname and given name as separate words (Vendors, his answer A07, the review of 07 Dec 2026): Salt Admin's note check matches a Han word of two characters or more only as a word of its own, so a name stored as one run is refused only typed whole, and its given name typed alone passes. The vault held no Han name on 07 Dec 2026.
 - A customer amends through `POST /orders/<id>/amend`; Admin inputs stay under `/all/maker/inputs/*`. Maker order moves take an immutable `rid`; Cancel is allowed from Maker only while nothing is paid (05 Oct 2026).
 - A confirmed Add ID can be named by a Counter trade (08 Oct 2026, #86); the fold applies the Add ID first and refuses the batch without it.
 - Accepted: six Counter Admin controls (10 Oct 2026); #62 complete, the Desk only reads since v1104, accepted on phone and laptop (14 Oct 2026).
