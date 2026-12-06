@@ -338,7 +338,7 @@ export async function run({ ok, pageWork }) {
   try {
     /* 22 Nov 2026 (the place head): the kinds are Ambient's pull-down filter at the head of the list (div.nkinds > div.amb-filter), its menu #nKinds; they count the cards of the part shown (To do on entering) */
     const d = p.d, chips = [...d.querySelectorAll("#nKinds button[data-chip]")], pill = d.querySelector("div.nkinds > div.amb-filter > button.amb-filter__btn");
-    /* 06 Dec 2026, Vendors part 7: Purchases joined the kinds, beside Orders (the canvas NeedsPhone); with no purchase waiting it says 0 and is dimmed, drawn still */ 
+    /* 06 Dec 2026, Vendors part 7: Purchases joined the kinds, beside Orders (the canvas NeedsPhone); with no purchase waiting it says 0 and is dimmed, drawn still */
     ok(chips.map((b) => t(b.querySelector(".amb-filter__word"))).join() === "All,Orders,Purchases,Payments,Messages,Rows,Accounts" && chips.every((b) => /^need[.]kind[.]/.test(b.getAttribute("data-act")) && b.classList.contains("amb-filter__opt") && b.classList.contains("nkopt") && b.hasAttribute("aria-pressed"))
       && chips[0].getAttribute("aria-pressed") === "true" && d.getElementById("nKinds").matches("div.amb-filter__menu[role=group]") && !!pill && pill.getAttribute("data-act") === "need.kind.menu" && pill.getAttribute("aria-controls") === "nKinds" && t(pill) === "Show All"
       && !d.querySelector(".nchips") && !d.getElementById("nJump") && !d.getElementById("nJumpMenu") && !d.querySelector("[data-act^='need.jump']"),

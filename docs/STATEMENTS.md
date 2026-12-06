@@ -2833,6 +2833,17 @@ His yes to Asks A to J (relayed by the moderator, 25 Oct 2026), canvas Salt Admi
   goods received books it landed (the drafter's rule, unchanged). **Owed to Part 8** (found in Part 6's review, 06 Dec 2026): a vendor whose Add ID still waits under Approve is not on the Vendors list, which reads the Book's roster,
   so Record's Who is today the one way to log a purchase for it, and Part 8 retires Record. It needs a way in: list the pending vendors under Vendors marked as waiting under Approve, or offer Log a purchase from New vendor's sent state
   (the catalogue's parties already hold a pending Add ID, so the sheet itself needs no change). Checks: `test/log-purchase.mjs`.
+- **Orders, both sides** (the Vendors plan, Part 7, 06 Dec 2026): Orders draws the lots of the vendors' list reading beside the sales, stored apart, and a purchase's card is the sale's own
+  (`orderCard` given a lot by `lotOrder`), whose controls post only `/all/maker/inputs/ledger-amend` with the lot's rid or `/all/maker/inputs/edit` (the `lot.*` acts below). Review round 1
+  (06 Dec 2026): To do files its purchases ahead of its sales, as the canvas OrdersPhone draws them; Done's line says the money its sales brought in as settled and its purchases apart, never adding
+  the two; a lot with a move waiting under Approve (a pending row amending its rid, which the review read holds, since the inputs route drafts it before it answers) says Waits under Approve on its
+  row and its card, offers no pill and no move, is not counted his to pay and draws no Needs you card; a read of the purchases that fails is said after Orders' lead and on Needs you's banner, with
+  its Retry, and forgotten by the next read that gets through; a log whose read failed is read again on Orders' tick. **Deviations from the canvas, recorded for him**: PurchasePhone and
+  OrdersWide1180 draw the lot's own moves in its Order log (New purchase, Payment made), as a sale's log is its History, but the one read of a row's moves (`/all/maker/undo`, `makerUndo`) refuses
+  a purchase's rid and the list reading carries none, so the log holds the delivery marks and the notes alone until a read serves a lot's moves; and the card's band says Ordered and the day where
+  the canvas says Paid, since the reading carries no day paid. **Owed to Part 8** (found in Part 7's review, 06 Dec 2026): Record's Correct a row can lower a lot's cash paid (a Correction naming
+  the cash it was read with, his answer of 25 Nov 2026) and correct its date, book, vendor or received day; the card's Change sheet (Paid now, Goods received, Units, Price, Freight, Expected) has
+  no home for these, so Part 8 carries them into it, or asks him, before Record retires. Checks: `test/orders-both.mjs`.
 - **Messages**: a thread is a settings row (5 Nov 2026), Waiting under To do and Answered under FYI, Reply only on one waiting, the list a 640px column until a thread opens beside it; the open thread is the system's Thread and Bubble.
 - **Links**: a link is Needs you's card under Waiting on you, Standing link, Made by associates and Older links, Opens in the figure's place; its address,
   QR and moves open under it.

@@ -30,6 +30,12 @@
     "replace": "return lotPost('/all/maker/inputs/purchase',Object.assign("
   },
   {
+    "name": "C5a a purchase control also posts to a road outside the inputs (review round 1: the window counts every POST, not those under /all/maker/inputs/ or /orders/ alone)",
+    "file": "stmt/owner.js",
+    "find": "function lotAmend(o,kind,more,day){ return lotPost(",
+    "replace": "function lotAmend(o,kind,more,day){ refs('/all/maker/lot-copy',{rid:o.rid}).catch(function(){}); return lotPost("
+  },
+  {
     "name": "C5b a payment is sent without its rid",
     "file": "stmt/owner.js",
     "find": "try{ await lotAmend(o,'Payment',{cash:v},on.value||tripToday());",
@@ -70,6 +76,12 @@
     "file": "stmt/owner.js",
     "find": "n.how==='delivery'?n.lot===o.rid:n.how==='note'&&String(n.date||'')>=String(o.date||'')",
     "replace": "true"
+  },
+  {
+    "name": "C9b a log whose read failed is never read again on the tick",
+    "file": "stmt/owner.js",
+    "find": "function lotLogAgain(){",
+    "replace": "function lotLogAgain(){ return;"
   },
   {
     "name": "O1 Purchases counts and shows the sales",
@@ -116,8 +128,20 @@
   {
     "name": "O6 To do's line leaves out what is his to pay",
     "file": "stmt/owner.js",
-    "find": "var pay=sum(list,function(e){ var l=e.lot; return l&&+l.recv>0.0001?+l.oweRM||0:0; });",
+    "find": "var pay=sum(list,function(e){ var l=e.lot; return l&&+l.recv>0.0001&&!lotHeld(l)?+l.oweRM||0:0; });",
     "replace": "var pay=0;"
+  },
+  {
+    "name": "O7 To do files its purchases after its sales",
+    "file": "stmt/owner.js",
+    "find": "entries=lotsFirst.concat(entries);",
+    "replace": "entries=entries.concat(lotsFirst);"
+  },
+  {
+    "name": "O8 Done adds the money paid on a purchase to the money the sales brought in",
+    "file": "stmt/owner.js",
+    "find": "if(dLots) return (dSales.length?rmShort(sum(dSales,due))",
+    "replace": "if(dLots) return (dSales.length?rmShort(sum(dSales,due)+sum(list,function(e){ return e.lot?+e.lot.total||0:0; }))"
   },
   {
     "name": "N1 a lot expected today draws no card",
@@ -132,16 +156,70 @@
     "replace": "return 0"
   },
   {
+    "name": "N3 a failed read of the purchases is swallowed again",
+    "file": "stmt/owner.js",
+    "find": "var was=lotsFail; lotsFail=e?'Purchases could not be read.':'';",
+    "replace": "var was=lotsFail; lotsFail='';"
+  },
+  {
+    "name": "N3 Needs you's banner leaves the purchases out",
+    "file": "stmt/owner.js",
+    "find": ".concat(lotsFail?['purchases']:[])",
+    "replace": ".concat([])"
+  },
+  {
+    "name": "N3 Orders' lead leaves the failed read unsaid",
+    "file": "stmt/owner.js",
+    "find": "if(lotsFail){ status.hidden=false;",
+    "replace": "if(false){ status.hidden=false;"
+  },
+  {
+    "name": "N3 a tick's failed read of the purchases is swallowed",
+    "file": "stmt/owner.js",
+    "find": "},function(e){ lotsFailed(e); }).then(function(){ lotsReading=false; });",
+    "replace": "},function(){}).then(function(){ lotsReading=false; });"
+  },
+  {
+    "name": "H1 a lot's waiting move is matched by any purchase under Approve, not by its rid",
+    "file": "stmt/owner.js",
+    "find": "return !!d&&d.amends===rid;",
+    "replace": "return !!d&&d.collection==='purchases';"
+  },
+  {
+    "name": "H1 the row keeps its reason and its move while a move waits",
+    "file": "stmt/owner.js",
+    "find": "if(lotHeld(l)){ f.why='Waits under Approve'; f.move=''; }",
+    "replace": "if(false){ f.why='Waits under Approve'; f.move=''; }"
+  },
+  {
+    "name": "H1 the card offers its pill while a move waits",
+    "file": "stmt/owner.js",
+    "find": "if(lotHeld(o)){ var w=el(",
+    "replace": "if(false){ var w=el("
+  },
+  {
+    "name": "H1 To do counts a lot his to pay while its payment waits",
+    "file": "stmt/owner.js",
+    "find": "+l.recv>0.0001&&!lotHeld(l)?",
+    "replace": "+l.recv>0.0001?"
+  },
+  {
+    "name": "H1 Needs you draws a card for a lot whose move waits",
+    "file": "stmt/owner.js",
+    "find": "if(lotHeld(l)) return;   /* review round 1",
+    "replace": "if(false) return;   /* review round 1"
+  },
+  {
     "name": "T1 the fold forgets what a payment was measured on",
     "file": "engine/apply.mjs",
     "find": "if (r.cash != null && Number.isFinite(+r.cash)) entry.pay.drafted = +r.cash;",
     "replace": "if (false) entry.pay.drafted = +r.cash;"
   },
   {
-    "name": "D1 the pill's act is not the table's",
+    "name": "D1 This vendor's act is not the table's (review round 1: an act the D1 block never clicks, so the block runs to its own assertion)",
     "file": "stmt/owner.js",
-    "find": "'lot.pill',o.rid",
-    "replace": "'lot.pill-x',o.rid"
+    "find": "lot?'lot.vendor':'order.customer'",
+    "replace": "lot?'lot.vendor-x':'order.customer'"
   },
   {
     "name": "D2 a star is shorter than a finger",

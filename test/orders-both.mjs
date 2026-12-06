@@ -8,18 +8,23 @@
  *   C3  the Change sheet's fields in the canvas's order, the money ones plain inputs, and Expected shown while the lot is not wholly received and hidden once it would be
  *   C4  Cancel the order and Never delivered, the two ember rows, last, while nothing has been received, saying what is owed back
  *   C5  each control's route and body: the pill's two sheets, the Change sheet, the two ember rows and Add a note post ledger-amend with the lot's rid and today's keys, or edit with a mark or a note, and nothing else
+ *       (review round 1: C5a counts every POST the controls make, whatever its route, so a post to any other road turns it red)
  *   C6  Rate the delivery inside Goods received: the mark is sent after the receipt, through the one sender; a line holding a vault name, or words with the vault shut, holds the whole Send; a mark with no words needs no vault
  *   C7  the Bill: the two meter rows Goods received and Paid while the lot is in play, then Goods, Freight, Total, Paid and To pay or Settled; none for a lot done
  *   C8  To pay is the engine's oweRM, the freight said beside it and never folded in, on the Bill and the Money paid sheet
- *   C9  the card's log: the marks on this lot and the notes on its vendor since it was ordered, newest first, and Add a note
+ *   C9  the card's log: the marks on this lot and the notes on its vendor since it was ordered, newest first, and Add a note; C9b a log whose read failed is read again on Orders' tick (review round 1)
  *   O1  the filters All, Sales and Purchases, each counted for the part in view, and what each narrows the list to
  *   O2  each row's second line ends with Sale or Purchase after its reason, and its link says the side first; O2b the side is its own last span, kept whole while the words before it take the ellipsis
  *   O3  Open's heads a step at a time, a purchase's beside a sale's, a row under its head dropping the stage word; a lot waiting under Approve is not listed
  *   O4  the find field takes any code on either side; a vendor page's Their orders opens Orders found by its code
  *   O5  a purchase row carries the pace once goods or money has moved
  *   O6  To do's line says what is his to pay beside what waits on him; Open's the purchases to come
+ *   O7  To do files its purchases ahead of its sales, as the canvas OrdersPhone draws them (review round 1)
+ *   O8  Done's line sums the sales alone as settled and says its purchases apart, never adding money paid to money received (review round 1)
  *   N1  Needs you's purchase cards: Overdue past the expected day, Due when expected today, To pay once the goods are in, each in the Action card's one shape with its figure and the card's own pill
  *   N2  the rail's Orders count is every open order on both sides (Ask A); Needs you's lead says what is to pay
+ *   N3  a read of the purchases that failed is said on Orders' lead and Needs you's banner, and forgotten when a read gets through (review round 1)
+ *   H1  a lot with a move waiting under Approve says so on its row and its card, offers no pill and no move, is not his to pay, and draws no Needs you card (review round 1)
  *   T1  the tap: a payment on a lot measured before other money reached the lot is refused at Approve by payFault, through the Book's own tap (bookEntry, planBatch)
  *   D1  the act audit takes the purchase card and its sheets; D2, D3 every control of them 44px by the system's rule and nothing wider than the screen at 390, 1180, 1440 and 1920; D4 the recipes worn,
  *       every class Ambient's, the site layer's, the sale card's own or a named hook
@@ -46,7 +51,7 @@ const AMEND = "/all/maker/inputs/ledger-amend", EDIT = "/all/maker/inputs/edit";
 const VAULT = "makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}";
 const q2 = async (p) => { await p.work.quiet(); await p.work.quiet(); };
 const open = async (pageWork, o = {}) => {
-  const p = await richOwnerPage({ pageWork, probe: true, before: frozen, landing: o.landing,
+  const p = await richOwnerPage({ pageWork, probe: true, before: frozen, landing: o.landing, review: o.review,
     extra: (route, body) => {
       if (o.extra) { const r = o.extra(route, body); if (r !== undefined) return r; }
       if (route === "/all/maker/vendors") return { ok: true, reading: o.list || LIST };
@@ -151,6 +156,8 @@ export async function run({ ok, pageWork }) {
     const p = await open(pageWork), d = p.d;
     try {
       await p.w.__owner(VAULT);
+      /* review round 1: the window is every POST from here on, whatever its route, so C5a's "no other route" holds of all of them (the filter is for the two lists alone) */
+      const from = p.posts.length;
       const card = async (id, part) => { await openRow(p, id, part); return cardOf(d, id); };
       /* the pill: Goods received with a rating, and Money paid */
       await press(p, byAct(await card("lot:p070", "todo"), "lot.pill"));
@@ -170,7 +177,7 @@ export async function run({ ok, pageWork }) {
       /* Add a note, from the card's log */
       await press(p, byAct(await card("lot:p070", "todo"), "lot.note", "p070"));
       sh = sheet(p); put(p, byAct(sh, "vend.note-text"), "Lorry due Thursday."); await press(p, byAct(sh, "vend.note-send"));
-      const all = posts(p), amends = all.filter((x) => x.route === AMEND), edits = all.filter((x) => x.route === EDIT), others = all.filter((x) => x.route !== AMEND && x.route !== EDIT);
+      const all = p.posts.slice(from), amends = all.filter((x) => x.route === AMEND), edits = all.filter((x) => x.route === EDIT), others = all.filter((x) => x.route !== AMEND && x.route !== EDIT);
       const KEYS = ["at", "rid", "kind", "date", "cash", "movedUnits", "fields", "expect"];
       const shape = amends.map((x) => { const b = { ...x.body }; delete b.at; return b; });
       const want = [
@@ -222,6 +229,22 @@ export async function run({ ok, pageWork }) {
     } finally { p.w.close(); }
   });
 
+  /* review round 1: a log whose read failed said so until a reload or Add a note; Orders' tick reads it again */
+  await guarded("C9b", async () => {
+    let failing = true;
+    const p = await open(pageWork, { extra: (route) => (failing && route === "/all/maker/vendor-of/SD5-NOR" ? { refuse: "fixture: the vendor's page could not be read" } : undefined) });
+    try {
+      const log = () => t(p.d.querySelector('#makerReview [data-lotlog="p070"] .olotlog__list'));
+      await openRow(p, "lot:p070", "todo"); await q2(p);
+      const failed = log();
+      failing = false;
+      await p.w.__owner("tickPlace()"); await q2(p);
+      const again = log();
+      ok(failed === "The log could not be read." && /Called them; the lorry comes on Thursday\./.test(again) && !/could not be read/.test(again),
+        "C9b a purchase card's log whose read failed says so, and Orders' next tick reads it again and draws it: " + J({ failed, again }));
+    } finally { p.w.close(); }
+  });
+
   /* ---- O: the list ---- */
   await guarded("O1-O6", async () => {
     const p = await open(pageWork), d = p.d;
@@ -242,6 +265,10 @@ export async function run({ ok, pageWork }) {
       ok(sideOk && p70.sub === "Late · 12.5 units due 24 Nov · Purchase" && /amb-neg/.test(p70.tone) && p71.sub === "To pay · Purchase" && s1.sub === "Placed · collect 2 units · Sale"
         && p70.aria === "Purchase, SD5-NOR, Salt, 12.5 units, Late, RM 650",
       "O2 each row's second line ends with Sale or Purchase, once, after its reason (Late in the loss colour), and its link says the side first: " + J({ p70, p71: p71.sub, s1: s1.sub, sideOk }));
+      /* review round 1: the canvas OrdersPhone lists To do's purchases first, Late and To pay over the sales */
+      const todoIds = todo.map((r) => r.id);
+      ok(J(todoIds.slice(0, 3)) === J(["lot:p070", "lot:p071", "lot:p073"]) && todoIds.length === 10 && todoIds.slice(3).every((x) => !/^lot:/.test(x)),
+        "O7 To do files its purchases ahead of its sales, as the canvas OrdersPhone draws them: " + J(todoIds));
       /* the side never gives way: it is its own span, last, which the site layer keeps whole while the words before it take the ellipsis (a row is narrow at 390, and the side was cut off) */
       const subs = [...d.querySelectorAll("#makerOrderList li.ordcard .amb-row__sub")], cs = (n) => p.w.getComputedStyle(n);
       const pinned = subs.length > 0 && subs.every((s) => { const w = s.firstElementChild, sd = s.lastElementChild; return s.children.length === 2 && w.className === "ordsub__what" && sd.className === "ordsub__side"
@@ -277,6 +304,19 @@ export async function run({ ok, pageWork }) {
     } finally { p.w.close(); }
   });
 
+  /* review round 1: Done's settled figure is the sales' money received; a purchase done is money he paid out, said apart (a done sale of RM 200 beside p076's RM 1,060 read RM 1,260 settled) */
+  await guarded("O8", async () => {
+    const DONE = { rid: "s901", party: "CX1-ZED", product: "salt", qty: 2, total: 200, delivery: 0, owed: 0, stage: "done", date: "2026-11-28" };
+    const p = await open(pageWork, { review: (j) => ({ ...j, rows: [DONE] }) }), alone = await open(pageWork);
+    try {
+      await toOrders(p, "done"); await toOrders(alone, "done");
+      const both = t(p.d.getElementById("makerReviewStatus")), lots = t(alone.d.getElementById("makerReviewStatus"));
+      const shown = rows(p.d, "done").map((r) => r.id);
+      ok(both === "RM 200 settled on 1 done order shown; 1 purchase received and paid." && lots === "1 purchase received and paid." && J(shown.slice().sort()) === J(["lot:p076", "row:s901"]),
+        "O8 Done's line sums the sale alone as settled and says the purchase apart, never adding the RM 1,060 paid out to the RM 200 received: " + J({ both, lots, shown }));
+    } finally { p.w.close(); alone.w.close(); }
+  });
+
   /* ---- N: Needs you and the rail ---- */
   await guarded("N", async () => {
     const p = await open(pageWork), d = p.d;
@@ -296,6 +336,55 @@ export async function run({ ok, pageWork }) {
       let railBare = -1; try { railBare = +((bare.d.querySelector('[data-count="orders"]') || {}).textContent || 0); } finally { bare.w.close(); }
       ok(rail() - railBare === 6 && /RM 152 to pay/.test(lead),
         "N2 the rail's Orders count is every open order on both sides, the six lots in To do and Open on top of the sales (Ask A), and Needs you's lead says what is to pay: " + J({ withLots: rail(), sales: railBare, lead }));
+    } finally { p.w.close(); }
+  });
+
+  /* review round 1: a failed read of the purchases was swallowed, Orders and Needs you showing the sales alone with nothing said */
+  await guarded("N3", async () => {
+    let failing = true;
+    const p = await open(pageWork, { extra: (route) => (failing && route === "/all/maker/vendors" ? { refuse: "fixture: the Desk could not be reached" } : undefined) }), d = p.d;
+    try {
+      const banner = () => { const f = d.getElementById("nFail"); return f && !f.hidden ? t(f.querySelector(".nfail__what")) : ""; };
+      const needSaid = banner();
+      await toOrders(p, "todo");
+      const leadFail = t(d.getElementById("makerReviewStatus")), rowsFail = rows(d, "todo").map((r) => r.id);
+      failing = false;
+      await p.w.__owner("tickPlace()"); await q2(p);
+      const leadOk = t(d.getElementById("makerReviewStatus")), rowsOk = rows(d, "todo").map((r) => r.id), needOk = banner();
+      /* and a tick's read that fails after one got through: said again, the purchases last read still drawn */
+      failing = true;
+      await p.w.__owner("tickPlace()"); await q2(p);
+      const leadAgain = t(d.getElementById("makerReviewStatus")), lotsAgain = rows(d, "todo").filter((r) => /^lot:/.test(r.id)).length;
+      ok(needSaid === "Couldn't read purchases." && leadFail === "RM 930 waits on you, RM 110 more on their yes. Purchases could not be read." && rowsFail.every((x) => !/^lot:/.test(x))
+        && leadOk === "RM 930 waits on you and RM 152 is yours to pay; RM 110 more on their yes." && rowsOk.filter((x) => /^lot:/.test(x)).length === 3 && needOk === ""
+        && leadAgain === "RM 930 waits on you and RM 152 is yours to pay; RM 110 more on their yes. Purchases could not be read." && lotsAgain === 3,
+      "N3 a read of the purchases that failed is said on Needs you's banner and after Orders' lead, the next read that gets through forgets it and draws the purchases, and a tick's read that fails is said again: "
+        + J({ needSaid, leadFail, leadOk, needOk, leadAgain, lotsAgain, lots: rowsOk.filter((x) => /^lot:/.test(x)) }));
+    } finally { p.w.close(); }
+  });
+
+  /* review round 1: nothing said a move sent on a lot waited under Approve, so the pill stayed and invited the same send again */
+  await guarded("H1", async () => {
+    const amendOf = (id, rid, kind, party, product, qty, total, more) => ({ id, status: "pending", collection: "purchases", product, qty, total, amends: rid, amendKind: kind,
+      entry: { type: "BUY", party, date: TODAY, payload: { mode: "amend", direction: "BUY", rid, kind, date: TODAY, ...more } }, row: { rid, supplier: party, product, qty, total },
+      cost: { total: 0 }, flags: [] });
+    const waiting = [amendOf("2026-12-05T03:00:00.000Z", "p071", "Payment", "SP2-LUM", "oil", 20, 152, { cash: 152 }), amendOf("2026-12-05T03:01:00.000Z", "p070", "Receipt", "SD5-NOR", "salt", 12.5, 650, { movedUnits: 12.5 })];
+    const p = await open(pageWork, { review: (j) => ({ ...j, drafts: j.drafts.concat(waiting) }) }), d = p.d;
+    try {
+      await toOrders(p, "todo");
+      const row = (id) => { const r = rows(d, "todo").find((x) => x.id === id); const li = d.querySelector('#makerOrderList li.ordcard[data-rowof="' + id + '"]');
+        return r ? [r.sub, /amb-neg/.test(r.tone) ? "loss" : /ordwhy/.test(r.tone) ? "why" : "", li && li.querySelector('[data-act="order.move"]') ? t(li.querySelector('[data-act="order.move"]')) : "none"] : null; };
+      const r71 = row("lot:p071"), r70 = row("lot:p070"), r73 = row("lot:p073"), lead = t(d.getElementById("makerReviewStatus"));
+      const c71 = await openRow(p, "lot:p071", "todo"), said = c71 && c71.querySelector("[data-lot-held]");
+      const card71 = { pill: !!(c71 && c71.querySelector('[data-act="lot.pill"]')), change: !!(c71 && byAct(c71, "lot.change")), said: said ? t(said) : "" };
+      const c73 = await openRow(p, "lot:p073", "todo"), pill73 = !!(c73 && c73.querySelector('[data-act="lot.pill"]')) && !c73.querySelector("[data-lot-held]");
+      enter(d, "needs", "todo"); await q2(p);
+      const needs = ["lot:p070", "lot:p071", "lot:p073"].filter((k) => d.querySelector('#nlist [data-need="' + k + '"]'));
+      ok(J(r71) === J(["Waits under Approve · Purchase", "why", "none"]) && J(r70) === J(["Waits under Approve · 12.5 units due 24 Nov · Purchase", "why", "none"])
+        && J(r73) === J(["Goods short · 2 units short · Purchase", "why", "Goods received"]) && lead === "RM 930 waits on you, RM 110 more on their yes."
+        && !card71.pill && card71.change && card71.said === "A move on this purchase waits under Approve. Decide it there first." && pill73 && J(needs) === J(["lot:p073"]),
+      "H1 a lot with a move waiting under Approve says so on its row in place of its reason and draws no move, its card says why and offers no pill (Change stays), its money is not his to pay, and Needs you draws no card for it; a lot with none is as it was: "
+        + J({ r71, r70, r73, lead, card71, pill73, needs }));
     } finally { p.w.close(); }
   });
 

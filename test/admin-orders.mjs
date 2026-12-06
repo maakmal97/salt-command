@@ -167,7 +167,6 @@ export async function run({ ok, pageWork }) {
     ok(row && row.tagName === "A" && row.classList.contains("ordrow") && row.classList.contains("amb-row__main") && !!c3 && c3.classList.contains("amb-row") && c3.tagName === "LI"
       && !!row.querySelector(".amb-thumb") && !row.querySelector("svg.psym, .mtile")
       && /^CX1-ZED/.test(part("ord-p3", "ocode")) && part("ord-p3", "amb-row__amount") === "RM 100" && subOf("ord-p3") === "Placed · collect 1 unit · 26 h · Sale"   /* 06 Dec 2026, Vendors part 7: the second line ends with the side */
-     
       && row.querySelector(".amb-row__sub").classList.contains("ordwhy") && pillOf("ord-p3") === "Agree",
     "a row is Ambient's: the book's thumb, who by code, what it is and how long in the stronger ink while it waits on him, the figure, Agree its move: " + (row && row.textContent) + " " + pillOf("ord-p3"));
     ok(part("ord-p2", "amb-row__amount") === "RM 110" && /^Placed · deliver 1 unit/.test(subOf("ord-p2")) && / 1 h · Sale$/.test(subOf("ord-p2")),   /* 06 Dec 2026, Vendors part 7: the age, then the side last */
