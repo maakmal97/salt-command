@@ -13,6 +13,10 @@
  *   C7  the Bill: the two meter rows Goods received and Paid while the lot is in play, then Goods, Freight, Total, Paid and To pay or Settled; none for a lot done
  *   C8  To pay is the engine's oweRM, the freight said beside it and never folded in, on the Bill and the Money paid sheet
  *   C9  the card's log: the marks on this lot and the notes on its vendor since it was ordered, newest first, and Add a note; C9b a log whose read failed is read again on Orders' tick (review round 1)
+ *   C10 what a Send has sent is shut, its stepper with it, and what did not go stays open, so a Send again sends the rest alone and never says Sent of a change it did not send: the Change sheet's terms
+ *       and Goods received, raised or lowered, and the Goods received sheet's goods (Fable's whole-diff review, round 1, 07 Dec 2026)
+ *   C11 a lot received to a third place is read at four, so the Change sheet's lowered Goods received names the units the Desk holds and is drafted; a refusal as moved hands the sheet the Desk's
+ *       figure, so Send again sets them from it (Fable's whole-diff review, round 1, 07 Dec 2026)
  *   O1  the filters All, Sales and Purchases, each counted for the part in view, and what each narrows the list to
  *   O2  each row's second line ends with Sale or Purchase after its reason, and its link says the side first; O2b the side is its own last span, kept whole while the words before it take the ellipsis
  *   O3  Open's heads a step at a time, a purchase's beside a sale's, a row under its head dropping the stage word; a lot waiting under Approve is not listed
@@ -243,6 +247,87 @@ export async function run({ ok, pageWork }) {
       const again = log();
       ok(failed === "The log could not be read." && /Called them; the lorry comes on Thursday\./.test(again) && !/could not be read/.test(again),
         "C9b a purchase card's log whose read failed says so, and Orders' next tick reads it again and draws it: " + J({ failed, again }));
+    } finally { p.w.close(); }
+  });
+
+  /* 07 Dec 2026, Fable's whole-diff review of the Vendors version, round 1 (C10): a Send part of which landed left the sheet open with what went still to be typed over, so a second change of terms
+     typed there after the payment was refused was never sent and the run said Sent all the same. What a Send has sent is shut, the field and its stepper's two buttons, what did not go stays open,
+     and Send again sends the rest alone. The Goods received sheet shuts its goods and their stepper the same way (the class swept) */
+  await guarded("C10", async () => {
+    let payNo = true, markNo = true;
+    const p = await open(pageWork, { extra: (route, body) => (route === AMEND && body.kind === "Payment" && payNo ? { refuse: "fixture: the payment is refused" }
+      : route === EDIT && body.kind === "lotMark" && markNo ? { refuse: "fixture: the mark is refused" } : undefined) }), d = p.d;
+    try {
+      /* a control as a finger finds it: shut with its stepper's buttons, shut with a stepper still live, or open */
+      const shutOf = (sh, act) => { const c = byAct(sh, act), st = c && c.closest(".amb-stepper"); return !c ? "none" : c.disabled !== true ? "open" : st && [...st.querySelectorAll("button")].some((b) => !b.disabled) ? "stepper open" : "shut"; };
+      const said = (sh) => t(sh.querySelector('.amb-sheet__foot [role="status"]'));
+      const TERMS = ["lot.change-units", "lot.change-total", "lot.change-freight", "lot.change-expected"], ALL = [...TERMS, "lot.change-goods", "lot.change-paid"];
+      /* C10a: the terms, goods up and a payment on p072, the payment refused, then sent again */
+      await openRow(p, "lot:p072", "open"); await press(p, byAct(cardOf(d, "lot:p072"), "lot.change"));
+      let sh = sheet(p); const from = p.posts.length;
+      put(p, byAct(sh, "lot.change-units"), "35"); put(p, byAct(sh, "lot.change-total"), "1000"); put(p, byAct(sh, "lot.change-freight"), "10"); put(p, byAct(sh, "lot.change-expected"), "2026-12-10");
+      put(p, byAct(sh, "lot.change-goods"), "5"); put(p, byAct(sh, "lot.change-paid"), "100"); await press(p, byAct(sh, "lot.change-send"));
+      const part = said(sh), after = Object.fromEntries(ALL.map((a) => [a, shutOf(sh, a)]));
+      const upBtn = byAct(sh, "lot.change-units.up"); if (upBtn) await press(p, upBtn);
+      const units = byAct(sh, "lot.change-units").value;
+      payNo = false; await press(p, byAct(sh, "lot.change-send"));
+      const kinds = posts(p, from).map((x) => x.body.kind), closed = !sheet(p);
+      ok(/^Part is sent; the rest is not: /.test(part) && TERMS.every((a) => after[a] === "shut") && after["lot.change-goods"] === "shut" && after["lot.change-paid"] === "open" && !!upBtn && units === "35"
+        && J(kinds) === J(["Correction", "Receipt", "Payment", "Payment"]) && closed,
+      "C10a a Send whose payment was refused after its terms and goods landed shuts the four terms and Goods received, their steppers with them, so Units cannot be stepped off what went, leaves Paid now open, and Send again sends the payment alone: "
+        + J({ part, after, units, kinds, closed }));
+      /* C10b: a lowered Goods received and a payment on p075, the payment refused: the goods alone went */
+      payNo = true;
+      await openRow(p, "lot:p075", "open"); await press(p, byAct(cardOf(d, "lot:p075"), "lot.change"));
+      sh = sheet(p); const from2 = p.posts.length;
+      put(p, byAct(sh, "lot.change-goods"), "2"); put(p, byAct(sh, "lot.change-paid"), "50"); await press(p, byAct(sh, "lot.change-send"));
+      const downSaid = said(sh), down = Object.fromEntries(ALL.map((a) => [a, shutOf(sh, a)])), downKinds = posts(p, from2).map((x) => x.body.kind);
+      await press(p, byAct(d, "vend.sheet-close"));
+      ok(/^Part is sent; the rest is not: /.test(downSaid) && TERMS.every((a) => down[a] === "open") && down["lot.change-goods"] === "shut" && down["lot.change-paid"] === "open" && J(downKinds) === J(["Correction", "Payment"]),
+        "C10b a lowered Goods received that landed before its payment was refused shuts Goods received alone: the terms, which did not go, and Paid now stay open: " + J({ downSaid, down, downKinds }));
+      /* C10c: the Goods received sheet on p070, its mark refused after the receipt landed */
+      await openRow(p, "lot:p070", "todo"); await press(p, byAct(cardOf(d, "lot:p070"), "lot.pill"));
+      sh = sheet(p); const from3 = p.posts.length;
+      byAct(sh, "lot.goods-quality", "p070-4").click(); await press(p, byAct(sh, "lot.goods-send"));
+      const goodsSaid = said(sh), goods = { units: shutOf(sh, "lot.goods-units"), on: shutOf(sh, "lot.goods-on"), short: shutOf(sh, "lot.goods-short"), note: shutOf(sh, "lot.goods-note") };
+      const goodsKinds = posts(p, from3).map((x) => x.route + ":" + x.body.kind);
+      ok(/^The goods are sent; the mark is not: /.test(goodsSaid) && goods.units === "shut" && goods.on === "shut" && goods.short === "open" && goods.note === "open" && J(goodsKinds) === J([AMEND + ":Receipt", EDIT + ":lotMark"]),
+        "C10c the Goods received sheet whose mark was refused after its receipt landed shuts Goods received now, its stepper with it, and the day, and leaves the mark's fields open: " + J({ goodsSaid, goods, goodsKinds }));
+    } finally { p.w.close(); }
+  });
+
+  /* 07 Dec 2026, Fable's whole-diff review of the Vendors version, round 1 (C11): the list reading carried a lot's units received at two places while the Desk compares the units the Change sheet
+     names back with the lot's own at 0.0004, so a lot received to a third place was refused as moved on every Send, Send again resending the same figure. The reading carries four places (C11a,
+     through vendorList and the Desk's own check on what the sheet posts), and a refusal as moved hands the sheet the Desk's figure, so Send again sets them from it, as the refusal says (C11b) */
+  await guarded("C11a", async () => {
+    const M = await import("../src/maker-inputs.js");
+    const book = { sales: [], purchases: [{ rid: "p095", supplier: "SX9-ZED", product: "salt", date: "2026-11-20", qty: 10, total: 500, cash: 0, status: "unpaid", receivedQty: 2.125, receivedOn: "2026-11-21" }],
+      contacts: [], customerRefunds: [], draftLots: [], version: "book@1", pricing: null,
+      state: { roster: ["SX9-ZED"], PRODUCTS: { salt: {} }, PROD_ORDER: ["salt"], OPEN: { v: "v1585", at: "2026-12-01T01:00:00.000Z", count: 0, byKey: {} } } };
+    const list = M.vendorList(book, TODAY), lot = ((list && list.lots) || []).find((l) => l.rid === "p095") || {};
+    const p = await open(pageWork, { list }), d = p.d;
+    try {
+      await openRow(p, "lot:p095", "todo"); const card = cardOf(d, "lot:p095"); if (card) await press(p, byAct(card, "lot.change"));
+      const sh = sheet(p), from = p.posts.length;
+      if (sh) { put(p, byAct(sh, "lot.change-goods"), "2"); await press(p, byAct(sh, "lot.change-send")); }
+      const sent = posts(p, from).filter((x) => x.route === AMEND).map((x) => x.body), drafted = sent.length === 1 ? M.makerLedgerAmendment(sent[0], book) : { error: "sent " + sent.length };
+      ok(lot.recv === 2.125 && sent.length === 1 && J(sent[0].fields) === J({ receivedQty: 2 }) && J(sent[0].expect) === J({ receivedQty: 2.125 }) && !!drafted.entry && !drafted.error,
+        "C11a a lot received to a third place is read at four, and the Change sheet's lowered Goods received names the units it was read with as the Desk holds them, so the Desk drafts it rather than refuse it as moved: "
+          + J({ recv: lot.recv, sent: sent.map((b) => ({ fields: b.fields, expect: b.expect })), drafted: drafted.error || "drafted" }));
+    } finally { p.w.close(); }
+  });
+  await guarded("C11b", async () => {
+    const p = await open(pageWork, { extra: (route, body) => (route === AMEND && body.kind === "Correction" && body.expect && body.expect.receivedQty === 4
+      ? { refuse: "The lot's units received moved since it was read (5 unit, not 4). Send it again to set them from 5.", detail: { stale: true, received: 5 } } : undefined) }), d = p.d;
+    try {
+      await openRow(p, "lot:p075", "open"); await press(p, byAct(cardOf(d, "lot:p075"), "lot.change"));
+      const sh = sheet(p), from = p.posts.length;
+      put(p, byAct(sh, "lot.change-goods"), "2"); await press(p, byAct(sh, "lot.change-send"));
+      const first = t(sh.querySelector('.amb-sheet__foot [role="status"]'));
+      await press(p, byAct(sh, "lot.change-send"));
+      const sent = posts(p, from).filter((x) => x.route === AMEND).map((x) => ({ fields: x.body.fields, expect: x.body.expect }));
+      ok(J(sent) === J([{ fields: { receivedQty: 2 }, expect: { receivedQty: 4 } }, { fields: { receivedQty: 2 }, expect: { receivedQty: 5 } }]) && !sheet(p),
+        "C11b a lowered Goods received refused as moved takes the Desk's own figure, so Send again names the units the Desk now holds and goes: " + J({ first, sent }));
     } finally { p.w.close(); }
   });
 

@@ -7077,6 +7077,9 @@ export const OWNER_JS = `
     return go.then(function(r){ delete lotPins[k]; return r; });
   }
   function lotAmend(o,kind,more,day){ return lotPost('/all/maker/inputs/ledger-amend',Object.assign({rid:o.rid, kind:kind, date:day||tripToday()},more||{})); }
+  /* 07 Dec 2026 (Fable's whole-diff review of the Vendors version, round 1): WHAT A SEND HAS SENT IS SHUT, the field and its stepper's two buttons (Ambient's stepper steps a shut field), so a sheet
+     left open after part of its Send was refused shows only what went, and a Send again sends the rest alone */
+  function lotShut(c){ c.disabled=true; var st=c.closest('.amb-stepper'); if(st) [].forEach.call(st.querySelectorAll('button'),function(b){ b.disabled=true; }); }
   /* a send that landed: the sheet shuts, and the answer stands on the card once the orders are read again */
   function lotDone(o,said){ vSheetShut(); Promise.resolve(loadMaker()).then(function(){ makerSay('lot:'+o.rid,said); }); }
   var LOT_CHIP={'Late':['ember','Late'],'Goods short':['copper','Goods short'],'Goods received, unpaid':['copper','To pay'],'Ordered':['brass','Ordered'],'On the way':['brass','On the way'],
@@ -7196,7 +7199,7 @@ export const OWNER_JS = `
       var held=m&&m.note?editWords({note:m.note}):''; if(held){ S.say.textContent=held+' Nothing was sent.'; return; }
       lotBusy=true; send.disabled=true; S.say.textContent='Sending.';
       try{
-        if(!gone){ await lotAmend(o,'Receipt',{movedUnits:v},on.value||today); gone=true; [n,on].forEach(function(c){ c.disabled=true; }); }
+        if(!gone){ await lotAmend(o,'Receipt',{movedUnits:v},on.value||today); gone=true; [n,on].forEach(lotShut); }
         if(m) await lotPost('/all/maker/inputs/edit',Object.assign({kind:'lotMark', party:o.code, lot:o.rid},m));
         lotDone(o,m?'Sent. The goods and the mark wait under Approve.':'Sent. The goods wait under Approve.');
       }catch(error){ refusal(S.say,error,gone?'The goods are sent; the mark is not: ':''); }
@@ -7223,7 +7226,10 @@ export const OWNER_JS = `
   }
   /* THE ONE CHANGE SHEET (the canvas ChangeSheet): Paid now, RM, Goods received, Units, Price, Freight and Expected (while not wholly received), each a field, as a sale's Change sheet holds a sale's. One Send
      sends, in this order, a Correction of the terms changed, the goods (a Receipt of what is more, or a Correction of units received naming the units it was read with) and a Payment, stopping at the first
-     that does not land; what landed is not sent again. Money over what is to pay now waits for a change of terms to be approved, as on a sale. */
+     that does not land; what landed is not sent again. Money over what is to pay now waits for a change of terms to be approved, as on a sale.
+     07 Dec 2026 (Fable's whole-diff review of the Vendors version, round 1): what landed is shut (lotShut), the terms' four fields or Goods received, so a second change typed there after the rest was
+     refused can no longer be left unsent under a Send that says Sent; and units received refused as moved since they were read take the Desk's own figure (its received), so Send again sets them
+     from it, as the refusal says and as Correct a row does. */
   function lotChange(o,from){
     var S=lotSheet('Change',o,from), b=S.body, f=+o.freight||0, recv=+o.recv||0, gone={};
     /* review round 2: WHILE A MOVE ON IT WAITS UNDER APPROVE the sheet holds its money and its goods. Nothing before Approve refuses a second Receipt on the same rid (makerAmendmentRoom holds one back only
@@ -7266,12 +7272,15 @@ export const OWNER_JS = `
       lotBusy=true; send.disabled=true; S.say.textContent='Sending.';
       try{
         var day=tripToday();
-        if(terms&&!gone.terms){ await lotAmend(o,'Correction',{fields:fields},day); gone.terms=true; }
-        if(up&&!gone.goods){ await lotAmend(o,'Receipt',{movedUnits:+(g-recv).toFixed(3)},day); gone.goods=true; }
-        if(down&&!gone.goods){ await lotAmend(o,'Correction',{fields:{receivedQty:g},expect:{receivedQty:+recv.toFixed(4)}},day); gone.goods=true; }
+        if(terms&&!gone.terms){ await lotAmend(o,'Correction',{fields:fields},day); gone.terms=true; [qty,tot,fr,due].forEach(lotShut); }
+        if(up&&!gone.goods){ await lotAmend(o,'Receipt',{movedUnits:+(g-recv).toFixed(3)},day); gone.goods=true; lotShut(got); }
+        if(down&&!gone.goods){ await lotAmend(o,'Correction',{fields:{receivedQty:g},expect:{receivedQty:+recv.toFixed(4)}},day); gone.goods=true; lotShut(got); }
         if(pay>0&&!gone.pay){ await lotAmend(o,'Payment',{cash:pay},day); gone.pay=true; }
         lotDone(o,'Sent. The change waits under Approve.');
-      }catch(error){ refusal(S.say,error,gone.terms||gone.goods?'Part is sent; the rest is not: ':''); }
+      }catch(error){
+        if(error.detail&&error.detail.stale&&Number.isFinite(error.detail.received)) recv=+error.detail.received;
+        refusal(S.say,error,gone.terms||gone.goods?'Part is sent; the rest is not: ':'');
+      }
       finally{ lotBusy=false; send.disabled=false; }
     });
   }

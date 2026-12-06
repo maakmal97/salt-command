@@ -14,7 +14,9 @@ const JOIN_ONLY_FIELDS = ["trip"];
 /* 25 Nov 2026 (his answers): what is paid, settled or handed over moves on Record, a payment or a handover adding to it and Undo taking it
    back, so a move approved while a typed figure waits is never written over; Correct a row never offers them. A lot's cash set lower on Record
    is the one Correction that carries one, naming the cash it was read with (lotDown below). A lot's units received stay on Correct a row: a lot
-   has no Undo here, so it is the one road to lower a receipt typed too high */
+   has no Undo here, so it is the one road to lower a receipt typed too high.
+   07 Dec 2026 (Fable's whole-diff review of the Vendors version, round 1): Record is retired (Vendors part 8) and its trade form is Change a row, opened from Other fields on a purchase's
+   Change sheet, a row of Ledger check or #row/<rid>, so the refusals of this road name Change a row and the order's Change sheet, never Record */
 const RECORD_ONLY_FIELDS = ["cash", "settledRM", "deliveredQty"];
 const ONLY_SAID = "Only a lower cash paid or units received on a lot name the figure they were read with.";
 
@@ -391,11 +393,13 @@ function vendorLotStage(p, lr, today, marks) {
   if (none) return { stage: "open", word: lr.cash <= 0.004 ? "Ordered" : "On the way" };
   return { stage: "open", word: "Goods part received" };
 }
+/* 07 Dec 2026 (Fable's whole-diff review of the Vendors version, round 1): a lot's units received ride at four places, the places the Desk names them by, since the Change sheet names them
+   back as the units it was read with and the Desk compares them at 0.0004: at two places a lot received to a third place was refused as moved on every Send */
 function vendorLot(p, owner, waiting, today, marks) {
   const E = POSITION_ENGINE, lr = E.ledgerRow(p, "B", "salt"), st = vendorLotStage(p, lr, today, marks), ended = st.stage === "ended";
   const closed = [p.date, p.receivedOn, p.paidOn, p.cancelledOn, p.defaultedOn].map(dayStr).filter(Boolean).sort();
   return { rid: p.rid || null, draft: p._draft || null, code: owner, party: p.supplier, book: p.product || "salt", date: dayStr(p.date),
-    qty: +p.qty || 0, total: +p.total || 0, freight: +p.freight || 0, cash: lr.cash, recv: +E.poRecvUnits(p).toFixed(2),
+    qty: +p.qty || 0, total: +p.total || 0, freight: +p.freight || 0, cash: lr.cash, recv: +E.poRecvUnits(p).toFixed(4),
     oweRM: ended ? 0 : lr.oweRM || 0, oweUnits: ended ? 0 : lr.oweUnits || 0, expectedOn: dayStr(p.expectedOn), receivedOn: dayStr(p.receivedOn),
     rate: E.lotRate(p), lead: E.lotLead(p), short: E.lotShort(p, marks), onTime: E.lotOnTime(p, marks),
     closedOn: (st.stage === "done" || ended) && closed.length ? closed[closed.length - 1] : null, stage: st.stage, word: st.word, waiting };
@@ -1391,7 +1395,7 @@ export function makerLedgerAmendment(body, book, undoCtx = null) {
     return { error: "A lot's units received are set to a figure, 0 included: a lot with none reads as received in full, or nothing in transit." };
   if (lotDown || lotRecv) {
     const e = body.expect, now = POSITION_ENGINE.poCash(row), got = POSITION_ENGINE.poRecvUnits(row);
-    const cashSaid = "A lot's cash paid is lowered with Cash paid on Record, which sends the cash it was read with.";
+    const cashSaid = "A lot's cash paid is lowered with Cash paid on Change a row (Other fields, on the order's Change sheet), which sends the cash it was read with.";
     const recvSaid = "A lot's units received are set with the units it was read with. Read the row again.";
     if (!object(e)) return { error: lotDown ? cashSaid : recvSaid };
     if (Object.keys(e).some((k) => !(k === "cash" && lotDown || k === "receivedQty" && lotRecv))) return { error: ONLY_SAID };
@@ -1409,14 +1413,14 @@ export function makerLedgerAmendment(body, book, undoCtx = null) {
     const e = body.expect, paidNow = sale ? POSITION_ENGINE.txPaid(row) : POSITION_ENGINE.poCash(row);
     const movedNow = sale ? POSITION_ENGINE.txEffDeliv(row) : POSITION_ENGINE.poRecvUnits(row);
     if (!object(e) || Object.keys(e).sort().join() !== "cash,movedUnits" || !figure(e.cash) || !figure(e.movedUnits))
-      return { error: "A movement from Record names the paid and moved figures it was worked out on." };
+      return { error: "A movement from Change a row names the paid and moved figures it was worked out on." };
     if (Math.abs(paidNow - e.cash) > 0.005 || Math.abs(movedNow - e.movedUnits) > 0.0004)   /* half a cent: the page sends the figure to two places */
-      return { error: "This row moved since Record read it (paid RM " + (+paidNow).toFixed(2) + " and " + +(+movedNow).toFixed(4) + " unit moved, not RM "
+      return { error: "This row moved since Change a row read it (paid RM " + (+paidNow).toFixed(2) + " and " + +(+movedNow).toFixed(4) + " unit moved, not RM "
         + e.cash.toFixed(2) + " and " + +e.movedUnits.toFixed(4) + "), so nothing was sent. Open it again.", stale: true };
   } else if (body.expect !== undefined) return { error: ONLY_SAID };
   if (body.kind === "Correction" && body.undo === undefined && object(body.fields)
     && Object.keys(body.fields).some((field) => RECORD_ONLY_FIELDS.includes(field) && !(field === "cash" && lotDown)))
-    return { error: "Paid, settled and handed over figures change on Record: a payment or a handover adds to them, Undo takes one back, and a lot's cash paid is set lower there." };
+    return { error: "Paid, settled and handed over figures change on the order's Change sheet or Change a row: a payment or a handover adds to them, Undo takes one back, and a lot's cash paid is set lower with Cash paid on Change a row." };
   if (body.kind === "Correction") {
     if (body.cash !== undefined || body.movedUnits !== undefined || !object(body.fields)
       || !Object.keys(body.fields).length || Object.keys(body.fields).length > POSITION_ENGINE.CORRECTABLE.length

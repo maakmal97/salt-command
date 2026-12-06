@@ -38,8 +38,9 @@ export async function run({ ok, pageWork }) {
     const good = move("zd1", { cash: 20, movedUnits: 0, expect: { cash: 50, movedUnits: 1 } }), lot = move("zd2", { cash: 0, movedUnits: 1, expect: { cash: 100, movedUnits: 2 } });
     const paid = move("zd1", { cash: 20, movedUnits: 0, expect: { cash: 30, movedUnits: 1 } }), moved = move("zd2", { cash: 0, movedUnits: 1, expect: { cash: 100, movedUnits: 1 } });
     const shape = move("zd1", { cash: 20, movedUnits: 0, expect: { cash: 50 } }), none = move("zd1", { cash: 20, movedUnits: 0 });
+    /* 07 Dec 2026, Fable's whole-diff review of the Vendors version, round 1: Record is retired (Vendors part 8) and its form is Change a row, which the refusal now names (test/record-retired.mjs F6) */
     ok(good.entry && good.entry.payload.expect === undefined && lot.entry && lot.entry.payload.expect === undefined
-      && !paid.entry && paid.stale === true && /moved since Record read it \(paid RM 50\.00 and 1 unit moved, not RM 30\.00 and 1\), so nothing was sent/.test(paid.error || "")
+      && !paid.entry && paid.stale === true && /moved since Change a row read it \(paid RM 50\.00 and 1 unit moved, not RM 30\.00 and 1\), so nothing was sent/.test(paid.error || "")
       && !moved.entry && moved.stale === true && /2 unit moved, not RM 100\.00 and 1\)/.test(moved.error || "")
       && !shape.entry && /names the paid and moved figures it was worked out on/.test(shape.error || "") && none.entry,
       "D1: the Desk refuses Record's movement on a row whose figures moved since it was worked out, drafts it carrying nothing more when they hold, refuses another shape, and takes one naming none: "
@@ -59,7 +60,7 @@ export async function run({ ok, pageWork }) {
       }
       /* R8: the movement refused as moved after its change went */
       if (route === AMEND && body.kind === "Fulfilment" && body.cash === 77)
-        return { refuse: "This row moved since Record read it (paid RM 120.00 and 2 unit moved, not RM 100.00 and 2), so nothing was sent. Open it again.", detail: { stale: true } };
+        return { refuse: "This row moved since Change a row read it (paid RM 120.00 and 2 unit moved, not RM 100.00 and 2), so nothing was sent. Open it again.", detail: { stale: true } };   /* the Desk's words since 07 Dec 2026 */
       /* R6: Correct a row's units refused as moved, the Desk naming 4 */
       if (route === AMEND && body.fields && body.fields.receivedQty === 3.6)
         return { refuse: "The lot's units received moved since it was read (4 unit, not 3). Send it again to set them from 4.", detail: { stale: true, received: 4 } };

@@ -93,8 +93,9 @@ export async function run({ ok }) {
     const refused = [amend("zr7", { fields: { cash: 20 } }), amend("zr7", { fields: { cash: 80 } }), amend("zr8", { fields: { cash: 70 } }), amend("zr7", { fields: { cash: 20, total: 210 } }),
       amend("zr7", { fields: { settledRM: 30 } }), amend("zr7", { fields: { deliveredQty: 2 } }),
       amend("zr8", { fields: { cash: 40, settledRM: 5 }, expect: { cash: 50 } }), amend("zr8", { fields: { cash: null } })];
-    ok(refused.every((r) => !r.entry && /^Paid, settled and handed over figures change on Record/.test(r.error || "")),
-      "C2: a Correction setting what a row holds paid, settled or handed over is refused, naming Record, a lot's lower carrying another alike: " + J(refused.map((r) => r.error)));
+    /* 07 Dec 2026, Fable's whole-diff review of the Vendors version, round 1: Record is retired (Vendors part 8), so the refusal names the order's Change sheet and Change a row (test/record-retired.mjs F6) */
+    ok(refused.every((r) => !r.entry && /^Paid, settled and handed over figures change on the order's Change sheet or Change a row/.test(r.error || "")),
+      "C2: a Correction setting what a row holds paid, settled or handed over is refused, naming where they change, a lot's lower carrying another alike: " + J(refused.map((r) => r.error)));
 
     /* C3 */
     const lower = amend("zr8", { fields: { cash: 40 }, expect: { cash: 50 } }), recv = amend("zr8", { fields: { receivedQty: 1 }, expect: { receivedQty: 2 } });

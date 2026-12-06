@@ -274,5 +274,65 @@
     "file": "stmt/owner.js",
     "find": "    if(!held) b.appendChild(othG);",
     "replace": "    b.appendChild(othG);"
+  },
+  {
+    "name": "C10 the terms a Send sent stay open (Fable's whole-diff review, round 1)",
+    "file": "stmt/owner.js",
+    "find": "gone.terms=true; [qty,tot,fr,due].forEach(lotShut);",
+    "replace": "gone.terms=true;"
+  },
+  {
+    "name": "C10 Goods received raised by a Receipt that went stays open",
+    "file": "stmt/owner.js",
+    "find": "{movedUnits:+(g-recv).toFixed(3)},day); gone.goods=true; lotShut(got);",
+    "replace": "{movedUnits:+(g-recv).toFixed(3)},day); gone.goods=true;"
+  },
+  {
+    "name": "C10 Goods received lowered by a Correction that went stays open",
+    "file": "stmt/owner.js",
+    "find": "expect:{receivedQty:+recv.toFixed(4)}},day); gone.goods=true; lotShut(got);",
+    "replace": "expect:{receivedQty:+recv.toFixed(4)}},day); gone.goods=true;"
+  },
+  {
+    "name": "C10 a shut field's stepper still steps it",
+    "file": "stmt/owner.js",
+    "find": "var st=c.closest('.amb-stepper'); if(st) [].forEach.call(st.querySelectorAll('button'),function(b){ b.disabled=true; });",
+    "replace": ""
+  },
+  {
+    "name": "C10 Goods received now's stepper still steps it once its Receipt went",
+    "file": "stmt/owner.js",
+    "find": "gone=true; [n,on].forEach(lotShut);",
+    "replace": "gone=true; [n,on].forEach(function(c){ c.disabled=true; });"
+  },
+  {
+    "name": "C10 Paid now is shut with the goods, though the payment did not go",
+    "file": "stmt/owner.js",
+    "find": "{movedUnits:+(g-recv).toFixed(3)},day); gone.goods=true; lotShut(got);",
+    "replace": "{movedUnits:+(g-recv).toFixed(3)},day); gone.goods=true; lotShut(got); lotShut(cash);"
+  },
+  {
+    "name": "C10 the terms and Paid now are shut with a lowered Goods received, though neither went",
+    "file": "stmt/owner.js",
+    "find": "expect:{receivedQty:+recv.toFixed(4)}},day); gone.goods=true; lotShut(got);",
+    "replace": "expect:{receivedQty:+recv.toFixed(4)}},day); gone.goods=true; lotShut(got); [qty,tot,fr,due,cash].forEach(lotShut);"
+  },
+  {
+    "name": "C10 the mark's fields are shut with the goods, though the mark did not go",
+    "file": "stmt/owner.js",
+    "find": "gone=true; [n,on].forEach(lotShut);",
+    "replace": "gone=true; [n,on,short,ta].forEach(lotShut);"
+  },
+  {
+    "name": "C11a the list reading carries units received at two places",
+    "file": "src/maker-inputs.js",
+    "find": "recv: +E.poRecvUnits(p).toFixed(4),",
+    "replace": "recv: +E.poRecvUnits(p).toFixed(2),"
+  },
+  {
+    "name": "C11b a refusal as moved leaves the sheet on the units it read",
+    "file": "stmt/owner.js",
+    "find": "if(error.detail&&error.detail.stale&&Number.isFinite(error.detail.received)) recv=+error.detail.received;",
+    "replace": ""
   }
 ]

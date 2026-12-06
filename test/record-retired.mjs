@@ -12,7 +12,8 @@
  *   E   a kept entry opens its form: the banner and the Soon card open the form of the entry in the forms' sheet with its card above it; an entry with no form of its own (a customer's %, a partner, an order's payment or join) opens the sheet's
  *       Unsent, which holds only its card, Resend and Discard, says what it is, shows its amount and offers no Update and send, and the sentences say the same; Resend posts the kept body unchanged; a purchase opens Log a purchase
  *   F   the words: Correct a row offers Change the figures, Record goods or cash moved and Cancel the order and no Payment, Receipt or Default; the five refusals that sent him to Record send him to New vendor or New customer; no screen
- *       says "supplier" in any case, "Paid the supplier", "Nothing arrived", "Received" alone on a purchase, or Record as a place
+ *       says "supplier" in any case, "Paid the supplier", "Nothing arrived", "Received" alone on a purchase, or Record as a place; F6 (Fable's whole-diff review, round 1, 07 Dec 2026): the Desk's own four refusals on a
+ *       row's money and movement, which named Record, name Change a row and the order's Change sheet
  *   G   the acts: every new control carries an act in the table of docs/STATEMENTS.md, the table no longer holds the menu's, and the forms' sheet is audited with the rest
  * The page is the maker harness's (test/maker-act.mjs), every code and figure invented. */
 import { readFileSync } from "node:fs";
@@ -541,6 +542,25 @@ export async function run({ ok, pageWork }) {
       ok(entries.length >= 14 && unread.length === 0 && stray.length === 0 && !/Record a purchase first/.test(OWNER_JS) && /Log a purchase first\./.test(OWNER_JS),
         "F5 every word of the word table is read by the page and stands as its own quoted literal nowhere else, and the refusal that wants a cost says Log a purchase first (" + entries.length + " words): " + J({ unread, stray }));
     } finally { p.w.close(); }
+  });
+
+  /* 07 Dec 2026, Fable's whole-diff review of the Vendors version, round 1 (F6): the Desk's own refusals on a row's paid and moved figures still sent him to Record, which this version retires; Details
+     shows them word for word. Each is drawn from the Desk's road itself (src/maker-inputs.js makerLedgerAmendment) on an invented sale and lot: a lot's cash lowered with no figure it was read
+     with, a movement naming its figures in another shape, a movement on a row that moved since it was read, and a Correction setting what is settled */
+  await guarded("F6", async () => {
+    const { makerLedgerAmendment } = await import("../src/maker-inputs.js");
+    const book = { sales: [{ rid: "s95", customer: "CX9-ZED", product: "salt", date: "2026-11-20", qty: 2, total: 200, cash: 50, deliveredQty: 1, handover: "collected", delivery: 0 }],
+      purchases: [{ rid: "p96", supplier: "SX9-ZED", product: "salt", date: "2026-11-20", qty: 4, total: 200, cash: 100, status: "partial", receivedQty: 2, receivedOn: "2026-11-21" }],
+      contacts: [], customerRefunds: [], version: "book@1", pricing: null,
+      state: { roster: ["CX9-ZED", "SX9-ZED"], PRODUCTS: { salt: {} }, PROD_ORDER: ["salt"], OPEN: { v: "v1585", at: "2026-12-01T01:00:00.000Z", count: 0, byKey: {} } } };
+    let n = 0;
+    const said = (rid, kind, more) => (makerLedgerAmendment({ at: "2026-12-05T04:00:" + String(n++).padStart(2, "0") + ".000Z", rid, kind, date: "2026-12-05", ...more }, book).error || "drafted");
+    const got = { lower: said("p96", "Correction", { fields: { cash: 50 } }), shape: said("s95", "Fulfilment", { cash: 20, movedUnits: 0, expect: { cash: 50 } }),
+      moved: said("s95", "Fulfilment", { cash: 20, movedUnits: 0, expect: { cash: 30, movedUnits: 1 } }), settled: said("s95", "Correction", { fields: { settledRM: 30 } }) };
+    ok(/^A lot's cash paid is lowered with Cash paid on Change a row \(Other fields, on the order's Change sheet\)/.test(got.lower) && /^A movement from Change a row names the paid and moved figures/.test(got.shape)
+      && /^This row moved since Change a row read it \(paid RM 50\.00/.test(got.moved) && /^Paid, settled and handed over figures change on the order's Change sheet or Change a row: .*with Cash paid on Change a row\.$/.test(got.settled)
+      && Object.values(got).every((s) => !/\bRecord\b/.test(s)),
+    "F6 the Desk's four refusals on a row's money and movement name Change a row and the order's Change sheet, never Record: a lot's cash lowered with no figure read, a movement's figures in another shape, a row moved since it was read, a settled figure set: " + J(got));
   });
 
   /* ---- G: the acts ---- */
