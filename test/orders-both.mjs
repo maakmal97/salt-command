@@ -20,11 +20,15 @@
  *   O6  To do's line says what is his to pay beside what waits on him; Open's the purchases to come
  *   N1  Needs you's purchase cards: Overdue past the expected day, Due when expected today, To pay once the goods are in, each in the Action card's one shape with its figure and the card's own pill
  *   N2  the rail's Orders count is every open order on both sides (Ask A); Needs you's lead says what is to pay
+ *   T1  the tap: a payment on a lot measured before other money reached the lot is refused at Approve by payFault, through the Book's own tap (bookEntry, planBatch)
  *   D1  the act audit takes the purchase card and its sheets; D2, D3 every control of them 44px by the system's rule and nothing wider than the screen at 390, 1180, 1440 and 1920; D4 the recipes worn,
  *       every class Ambient's, the site layer's, the sale card's own or a named hook
  * Every code, figure and name is invented. */
 import { richOwnerPage, byAct, enter, actAudit, docActs } from "./maker-act.mjs";
 import { VENDOR_LIST_BARE, VENDOR_PAGES, ORDERS_LIST } from "./vendor-fixtures.mjs";
+import { objectState } from "./orderbook-harness.mjs";
+import { frozenBook } from "./frozen.mjs";
+import { Book } from "../src/book.js";
 import { landingPage } from "../stmt/page.js";
 
 const J = JSON.stringify;
@@ -293,6 +297,34 @@ export async function run({ ok, pageWork }) {
       ok(rail() - railBare === 6 && /RM 152 to pay/.test(lead),
         "N2 the rail's Orders count is every open order on both sides, the six lots in To do and Open on top of the sales (Ask A), and Needs you's lead says what is to pay: " + J({ withLots: rail(), sales: railBare, lead }));
     } finally { p.w.close(); }
+  });
+
+  /* ---- T: the tap refuses a stale payment on a lot ---- */
+  await guarded("T1", async () => {
+    const { makerLedgerAmendment } = await import("../src/maker-inputs.js");
+    const R = await import("../src/book-read.js");
+    const V = "v1585", ID = (n) => new Date(Date.UTC(2031, 2, 2, 10, 0, n)).toISOString();
+    const fb = () => { const b = frozenBook(); b.roster.push("VX9-AAA"); b.purchases.push({ rid: "p904", supplier: "VX9-AAA", product: "salt", date: "2031-03-01", qty: 10, total: 500, cash: 200, status: "partial", receivedQty: 10, receivedOn: "2031-03-01" }); return b; };
+    const derived = { OPEN: { v: V, at: "2026-12-01T01:00:00.000Z", count: 0, byKey: {} }, TERMS: { creditDays: 7 }, REWARD: { stated: {} }, STOCK: { today: "2026-12-01", books: {} } };
+    const pricing = { v: V, floors: { salt: { 1: 60 } }, sizes: [0.5, 1], byProduct: { salt: {}, oil: {}, candy: {}, rice: {} } };
+    const bookOf = async () => {
+      const B = new Book(objectState(), {}); let n = 0;
+      B.clock = () => "2026-12-01T10:00:" + String(10 + (n++ % 50)).padStart(2, "0") + ".000Z";
+      const call = async (path, init) => { const r = await B.fetch(new Request("https://book" + path, init)); return { status: r.status, ...(await r.json()) }; };
+      await B.fetch(new Request("https://book/load", { method: "POST", body: J({ rev: "r", book: fb(), pricing, derived, v: V, stamped: "06 Dec 2026, 10:00 KL" }) }));
+      return { call, tap: (items) => call("/tap", { method: "POST", body: J({ items, day: "2031-03-02", v: V }) }), read: () => call("/read") };
+    };
+    const A = await bookOf(), fresh = R.bookOf({ ...(await A.read()), source: "book", rev: 1, derivedRev: 1 });
+    const item = (r) => ({ id: r.entry.at, status: "approved", collection: r.draft.collection, amends: r.draft.amends, amendKind: r.draft.amendKind, row: r.draft.row, entry: r.entry });
+    /* two payments of RM 300 on the lot, each measured on it at RM 200 paid (the card's body, the Worker's own read): one booked first, the other then reaches a lot already paid in full */
+    const pay = (n) => makerLedgerAmendment({ at: ID(n), rid: "p904", kind: "Payment", date: "2031-03-02", cash: 300 }, fresh), a = pay(40), b = pay(41);
+    const first = await A.tap([item(a)]), second = await A.tap([item(b)]);
+    const C = await bookOf(), alone = await C.tap([item(b)]);
+    const lotNow = R.bookOf({ ...(await A.read()), source: "book", rev: 1, derivedRev: 1 }).purchases.find((x) => x.rid === "p904") || {};
+    ok(!a.error && !b.error && a.draft.row.cash === 200 && b.draft.row.cash === 200 && first.ok === true && second.ok !== true
+      && /RM 300 reached this row after the payment was measured \(RM 200 paid then, RM 500 now\)/.test(J(second.refused || second.error || "")) && lotNow.cash === 500 && alone.ok === true,
+    "T1 the tap refuses a payment on a lot measured before other money reached it: two RM 300 payments drafted at RM 200 paid, the first books and the second is refused by payFault through bookEntry and planBatch, the lot left at RM 500; the same payment alone books: "
+      + J({ a: a.error || a.draft.row.cash, first: first.ok, second: second.refused || second.error, lot: lotNow.cash, alone: alone.ok }));
   });
 
   /* ---- D: the display audits ---- */

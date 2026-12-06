@@ -132,6 +132,12 @@
     "replace": "return 0"
   },
   {
+    "name": "T1 the fold forgets what a payment was measured on",
+    "file": "engine/apply.mjs",
+    "find": "if (r.cash != null && Number.isFinite(+r.cash)) entry.pay.drafted = +r.cash;",
+    "replace": "if (false) entry.pay.drafted = +r.cash;"
+  },
+  {
     "name": "D1 the pill's act is not the table's",
     "file": "stmt/owner.js",
     "find": "'lot.pill',o.rid",
