@@ -95,9 +95,9 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    deploy never waits for the suite** (v522 stands): the run's verdict and the phone's notice
    (`suite-notice`) wait for both, and speak for the job that tested the sha chain proved. **The statements
    publish runs on every run but the `probe_key` dispatch, and stands down, sealing and writing nothing, in a run
-   where nothing it reads has moved since its last good run** (the level, `levelCheck` in `tools/stmt-publish.mjs`;
-   a run is good only once it has read back in full; his word of 06 Dec 2026): the rule names what is excluded,
-   never a list of triggers. A run that did not deploy passes `--no-retire`. **A publish follows a
+   where none of its inputs (the level's nine parts) has moved since its last good run** (`levelCheck` in
+   `tools/stmt-publish.mjs`; a run is good only once it has read back in full; his word of 06 Dec 2026): the
+   rule names what is excluded, never a list of triggers. A run that did not deploy passes `--no-retire`. **A publish follows a
    change, not the clock** (his choice of 10 Oct 2026): a version moves `public/rev.json`, and that push
    publishes; a desk write outside git (`/expected`) marks KV `publish:wanted`, and the desk's minute
    cron sends one `stage_only` dispatch for it, five minutes apart at most, as it does once each Kuala

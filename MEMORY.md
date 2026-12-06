@@ -180,6 +180,9 @@
 - Accepted: six Counter Admin controls (10 Oct 2026); #62 complete, the Desk only reads since v1104, accepted on phone and laptop (14 Oct 2026).
 - Open, ask him: positive owner-keyed places and service acceptance.
 
+## The statements publish's level (Counter A step 0.3, 06 Dec 2026)
+- Counter KV `publish-level` holds the level of the last good publish: nine digests, nothing of any value. A run whose inputs match it stands down; a new input joins it (`LEVEL_STORE_KEYS` in `tools/stmt-publish.mjs`). A hand repair of the Counter's store deletes it first, so the next run publishes in full: `npx wrangler kv key delete --remote --binding STMT publish-level -c wrangler.stmt.jsonc` (docs/STATEMENTS.md, "Publishing").
+
 ## Standing states from the release records (lifted 19 Nov 2026)
 - `ADMIN_DOOR` shipped EMPTY: Salt Admin opens by Access alone, as before (v1538). `ADMIN_DOOR` may now be turned on, on his yes, once he has signed in at the door once (v1540, maintenance is the notice at the door).
 - `SALT_BOOK_KEY` was ROTATED for the import (10 Nov 2026): one new value set on the Worker and in GitHub; the laptop kept no copy (the scratch file deleted). The next laptop import makes a fresh one the same way. `book-load.mjs` now sends `SALT_ACCESS_JWT`, so the laptop needs no service token.

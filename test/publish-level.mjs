@@ -4,7 +4,8 @@
  *   L1  nothing moved, no part moves; each input moving alone moves its part alone: the build (public/rev.json, the master), the Book (its
  *       revision, its file), the day, the restock dates, the store's issue, the test accounts (one remade, one made), the statements (a
  *       record's bytes, a file added), the code (a byte of a module the publish imports, of package-lock.json, of either wrangler config),
- *       how it runs (retiring; keyed); the publish's own output and the laptop's own files beside the statements are no input
+ *       how it runs (retiring; keyed; a key that does not open the newest issue's records); the publish's own output and the laptop's
+ *       own files beside the statements are no input
  *   L2  the code is every file reached by following the imports: tools/book.mjs, reached only by a late import, is hashed and a byte of it
  *       moves the code; a file newly imported is hashed with no list edited; a late import of no fixed path, an import of a file that is not
  *       there and a module that does not parse leave the code unknown, and an unknown part never matches; a comment, a string or a regex
@@ -12,12 +13,20 @@
  *   L3  through main: a first run, no level held and none to clear, publishes and records its level; the next, nothing moved, stands down
  *       in one read, sealing and writing nothing
  *   L4  a run that fails its read-back leaves no level, so the run after it publishes, its inputs moved back
- *   L5  a run whose bulk put fails leaves no level; a level that will not clear stops the run before any write
- *   L6  a run in which a read failed (a test account, the store's issue), or that sealed under a wrong key, records no level
+ *   L5  a run whose bulk put fails leaves no level; a level that will not clear (a failed delete, read back as held) stops the run before
+ *       any write
+ *   L6  a run in which a read failed (a test account, the store's issue), or that sealed under a wrong key, records no level; a key changed
+ *       alone after a good run never stands down
  *   L7  what is recorded is the store as the publish read it: a test account remade after the check is not moved again
+ *   L8  (review round 1) a failed delete is read back: a get's 404 goes on, a get that fails otherwise stops before any write
+ *   L9  a level check that throws publishes in full and records no level, though nothing moved
+ *   L10 nothing planted in the level's bulk answer, its stderr, a value it holds, or the clear's, read-back's or put's errors reaches the log
+ *   L11 a restock date or a last light that does not parse is said by a fixed class, never its value
  *   P1  (`priced`, its own section) a priced run whose restock dates and stock lights did not read names both and records no level
  *   P2  a priced run records the dates its lists carry, moved after the check, so the run after it stands down
  *   P3  a priced run whose restock light did not read records no level
+ *   P4  the tripwire: a priced run's every read of a store is a level input or a named non-input
+ *   P5  a priced run whose supply, associates' report or cards did not read records no level
  * Every assertion is red under its own mutation (test/publish-level.mutations.json, test/publish-level-priced.mutations.json). */
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -50,26 +59,35 @@ async function setup(tmp) {
   }
   return { root, issue, out: join(root, "out") };
 }
-/* the store as wrangler drives it: a key it does not hold answers wrangler's 404, as a delete of one does here; `fail(op, key, keys)`
-   answers a call with an error to throw, "stale" (a bulk read answering the records before the put) or nothing */
-const world = (init = {}) => ({ site: new Map(Object.entries(init)), desk: new Map(), calls: [] });
+/* the store as wrangler drives it: a get of a key it does not hold answers wrangler's 404, and a delete of one exits 0, as the REST
+   delete answers success (round 1: a delete's failure carries no 404 in wrangler's words); `fail(op, key, keys)` answers a call with
+   an error to throw, "stale" (a bulk read answering the records before the put), {answer} (text it prints) or nothing. Every read of
+   either store is kept in `reads` (P4): its key (a list's prefix), its call, and whether this run wrote that key before reading it */
+const world = (init = {}) => ({ site: new Map(Object.entries(init)), desk: new Map(), calls: [], reads: [], wrote: new Set() });
 const wranglerOf = (w, fail = () => null) => (cmd, argv) => {
-  const a = argv.slice(argv[1] === "-c" ? 3 : 1), s = a.includes("SALT_QUEUE") ? w.desk : w.site, op = a.slice(0, 3).join(" "), [arg] = bare(a);
-  const keys = op.startsWith("kv bulk") ? JSON.parse(readFileSync(arg, "utf8")) : null;
-  w.calls.push(keys ? op : op + " " + arg);
+  const a = argv.slice(argv[1] === "-c" ? 3 : 1), store = a.includes("SALT_QUEUE") ? "desk" : "site", s = w[store], op = a.slice(0, 3).join(" "), [arg] = bare(a);
+  const keys = op.startsWith("kv bulk") ? JSON.parse(readFileSync(arg, "utf8")) : null, prefix = op === "kv key list" ? a[a.indexOf("--prefix") + 1] : null;
+  w.calls.push(keys ? op : op + " " + (prefix || arg));
+  for (const k of op === "kv bulk get" ? keys : op === "kv key get" ? [arg] : prefix ? [prefix] : [])
+    w.reads.push({ store, op, key: k, call: w.calls.length - 1, after: w.wrote.has(store + " " + k) });
   const f = fail(op, arg, keys);
   if (f === "stale") return "\n" + JSON.stringify(Object.fromEntries(keys.map((k) => [k, "{}"])), null, 2);
+  if (f && typeof f.answer === "string") return f.answer;
   if (f) throw f;
+  const put = (k, v) => { s.set(k, v); w.wrote.add(store + " " + k); };
   if (op === "kv key get") { if (!s.has(arg)) throw notFound(); return s.get(arg); }
-  if (op === "kv key put") { s.set(arg, readFileSync(a[a.indexOf("--path") + 1], "utf8")); return ""; }
-  if (op === "kv key delete") { if (!s.has(arg)) throw notFound(); s.delete(arg); return ""; }
-  if (op === "kv bulk put") { for (const x of keys) s.set(x.key, x.value); return ""; }
+  if (op === "kv key put") { put(arg, readFileSync(a[a.indexOf("--path") + 1], "utf8")); return ""; }
+  if (op === "kv key delete") { s.delete(arg); return ""; }
+  if (op === "kv key list") return "banner\n" + JSON.stringify([...s.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })));
+  if (op === "kv bulk put") { for (const x of keys) put(x.key, x.value); return ""; }
+  if (op === "kv bulk delete") { for (const k of keys) s.delete(k); return ""; }
   if (op === "kv bulk get") return "\n" + JSON.stringify(Object.fromEntries(keys.map((k) => [k, s.has(k) ? s.get(k) : null])), null, 2);
   throw new Error("the stub does not know " + op);
 };
-/* the whole publish through main against a world, the level's day pinned; `wrap` wraps the stub */
-async function publish(P, root, out, w, { args = ["--no-prices", "--no-retire"], key = null, fail, wrap = (r) => r, now = NOW, lit } = {}) {
+/* the whole publish through main against a world, the level's day pinned; `wrap` wraps the stub, `book` is main's reader of the Book */
+async function publish(P, root, out, w, { args = ["--no-prices", "--no-retire"], key = null, fail, wrap = (r) => r, now = NOW, lit, book } = {}) {
   const said = [], from = w.calls.length;
+  w.reads = []; w.wrote = new Set();
   const was = { SALT_STATEMENTS_DIR: process.env.SALT_STATEMENTS_DIR, STMT_KEY: process.env.STMT_KEY, SALT_BOOK_REV: process.env.SALT_BOOK_REV };
   const log = console.log, err = console.error, exit = process.exit;
   process.env.SALT_STATEMENTS_DIR = root;
@@ -77,7 +95,7 @@ async function publish(P, root, out, w, { args = ["--no-prices", "--no-retire"],
   if (key) process.env.STMT_KEY = key; else delete process.env.STMT_KEY;
   console.log = console.error = (...m) => said.push(m.join(" "));
   process.exit = (c) => { throw new Error("exit " + c); };
-  try { await P.main(["node", "stmt-publish.mjs", ...args], { run: wrap(wranglerOf(w, fail)), out, sleep: () => Promise.resolve(), now, ...(lit ? { lit } : {}) }); said.push("returned"); }
+  try { await P.main(["node", "stmt-publish.mjs", ...args], { run: wrap(wranglerOf(w, fail)), out, sleep: () => Promise.resolve(), now, ...(lit ? { lit } : {}), ...(book ? { book } : {}) }); said.push("returned"); }
   catch (e) { said.push("threw " + e.message); }
   finally {
     console.log = log; console.error = err; process.exit = exit;
@@ -88,6 +106,15 @@ async function publish(P, root, out, w, { args = ["--no-prices", "--no-retire"],
 /* lines for a failed check's words, and never one carrying an address */
 const shown = (lines) => lines.filter((l) => !l.includes("://")).join(" | ");
 const NO_LEVEL = (why) => "this run records no level (" + why + "), so the next run publishes in full";
+/* what a call says, kept out of the section's output, beside what it answers */
+const heard = async (fn) => {
+  const log = console.log, err = console.error, lines = [];
+  console.log = console.error = (...m) => lines.push(m.join(" "));
+  try { return { value: await fn(), lines }; } finally { console.log = log; console.error = err; }
+};
+/* an invented marker, short enough that V8 quotes it whole in a parse error, planted where the public log must never reach */
+const PLANT = "Kq7Zp";
+const planted = () => Object.assign(new Error("Command failed " + PLANT), { status: 1, stdout: PLANT, stderr: "X [ERROR] " + PLANT + "\n" });
 
 export async function run({ ok }) {
   const P = await import("../tools/stmt-publish.mjs");
@@ -131,6 +158,7 @@ export async function run({ ok }) {
     await alone("a byte of the site's wrangler config", { read: bump(at("wrangler.stmt.jsonc")) }, "code");
     await alone("a byte of the desk's wrangler config", { read: bump(at("wrangler.jsonc")) }, "code");
     await alone("a run that retires", { noRetire: false }, "mode");
+    await alone("a key that does not open the newest issue's records", { key: "another-key" }, "mode");
     const unkeyed = await check({ key: "" });
     ok(unkeyed.moved.includes("mode"), "L1: a run with no key moves how it runs, so a key set later publishes: " + unkeyed.moved.join());
     writeFileSync(join(out, "put.json"), "[]");
@@ -178,10 +206,10 @@ export async function run({ ok }) {
     const r1 = await publish(P, root, out, w3), lvl1 = w3.site.get(P.LEVEL_KEY);
     ok(r1.said.includes("returned") && r1.said.includes("no level is held from a good run, so this run publishes in full") && r1.calls.includes("kv bulk put")
       && r1.calls.includes("kv key delete " + P.LEVEL_KEY) && typeof lvl1 === "string" && r1.said.some((l) => /^recorded this run's level/.test(l)),
-      "L3: a first run, no level held and none to clear (a 404), publishes and records its level after its last write: " + shown(r1.said.slice(-3)));
+      "L3: a first run, no level held and none to clear (its delete exits 0), publishes and records its level after its last write: " + shown(r1.said.slice(-3)));
     const r2 = await publish(P, root, out, w3);
     ok(r2.said.includes("returned") && r2.calls.join() === "kv bulk get" && w3.site.get(P.LEVEL_KEY) === lvl1
-      && r2.said.some((l) => l.startsWith("nothing the publish reads has moved since its last good run"))
+      && r2.said.some((l) => l.startsWith("none of the publish's inputs has moved since its last good run"))
       && r2.said.some((l) => /^publish phases: level \d+\.\d s, total \d+\.\d s$/.test(l)),
       "L3: the next run, nothing moved, stands down in one read, sealing and writing nothing, and says its phases: " + r2.calls.join() + " | " + shown(r2.said.slice(-2)));
 
@@ -226,6 +254,10 @@ export async function run({ ok }) {
     ok(r11.said.includes("threw exit 1") && r11.said.some((l) => /^::error::STMT_KEY here is not the key/.test(l)) && !left11
       && r11.said.includes(NO_LEVEL("an account is sealed under another key")) && r12.said.includes("returned") && r12.calls.includes("kv bulk put"),
       "L6: a run that sealed under a wrong key records no level, so the run with the right key publishes: " + JSON.stringify({ left11, r12: r12.calls.length }));
+    const lvl12 = w8.site.get(P.LEVEL_KEY), r12b = await publish(P, root, out, w8, { key: "another-key" });
+    ok(typeof lvl12 === "string" && r12b.said.includes("moved since the publish's last good run: mode") && r12b.said.includes("threw exit 1")
+      && r12b.said.some((l) => /^::error::STMT_KEY here is not the key/.test(l)) && !w8.site.has(P.LEVEL_KEY),
+      "L6: a key changed alone after a good run moves how it runs, so the run seals, fails red and leaves no level, never standing down: " + shown(r12b.said.filter((l) => /level|moved/.test(l))));
 
     /* ---- L7: a test account remade between the check and the fixture's read ---- */
     const w9 = world({ ["u:" + T0]: rec(1) });
@@ -238,6 +270,59 @@ export async function run({ ok }) {
     const r14 = await publish(P, root, out, w9);
     ok(remade && r13.said.some((l) => /^recorded this run's level/.test(l)) && r14.said.includes("returned") && r14.calls.join() === "kv bulk get",
       "L7: what is recorded is the store as the publish read it, a test account remade after the check, so the next run stands down: " + r14.calls.join());
+
+    /* ---- L8: a delete that fails is read back; none held goes on, and a get that fails other than a 404 stops before any write ---- */
+    const w13 = world();
+    const r15 = await publish(P, root, out, w13, { fail: (op) => op === "kv key delete" ? failed() : null });
+    ok(r15.said.includes("returned") && r15.calls.includes("kv key get " + P.LEVEL_KEY) && r15.calls.includes("kv bulk put") && w13.site.has(P.LEVEL_KEY),
+      "L8: a delete that fails, read back to a get's 404 (no level held), goes on, and the run publishes and records its level: " + r15.calls.filter((c) => c.includes(P.LEVEL_KEY)).join());
+    const w14 = world();
+    const r16 = await publish(P, root, out, w14, { fail: (op, arg) => op === "kv key delete" || (op === "kv key get" && arg === P.LEVEL_KEY) ? failed() : null });
+    ok(r16.said.includes("threw exit 1") && !r16.calls.includes("kv bulk put") && r16.said.some((l) => /^::error::the level was not cleared before the write \(reason wrangler-exit\)/.test(l)),
+      "L8: a delete that fails, read back by a get that fails other than a 404, stops the run before any write: " + r16.calls.filter((c) => !c.startsWith("kv key get u:")).join());
+
+    /* ---- L9: a level check that throws (here a day that does not read) publishes in full and records no level ---- */
+    const w15 = world();
+    await publish(P, root, out, w15);
+    const lvl15 = w15.site.get(P.LEVEL_KEY);
+    const r17 = await publish(P, root, out, w15, { now: { valueOf() { throw new Error("a day that does not read"); } } });
+    ok(typeof lvl15 === "string" && r17.said.includes("returned") && r17.calls.includes("kv bulk put") && !w15.site.has(P.LEVEL_KEY)
+      && r17.said.includes("::warning::the level was not worked out (reason other), so this run publishes in full and records no level")
+      && r17.said.includes(NO_LEVEL("unknown: build, book, day, statements, code, mode")),
+      "L9: a level check that throws, nothing moved since a good run, publishes in full and records no level: " + shown(r17.said.filter((l) => /level/.test(l))));
+
+    /* ---- L10: nothing planted in the level's bulk answer, its stderr, a value it holds, or the clear's, the read-back's or the
+       level's put's errors reaches the log, which is public ---- */
+    const levelRead = (op, keys) => op === "kv bulk get" && keys.includes(P.LEVEL_KEY);
+    const answering = (text) => (op, arg, keys) => levelRead(op, keys) ? { answer: text } : null;
+    const s1 = await publish(P, root, out, world(), { fail: (op, arg, keys) => levelRead(op, keys) ? planted() : null });
+    const s2 = await publish(P, root, out, world(), { fail: answering('\n{"' + P.LEVEL_KEY + '": ' + PLANT + "}") });
+    const s3 = await publish(P, root, out, world(), { fail: answering("\n" + JSON.stringify({ [P.LEVEL_KEY]: { v: PLANT } })) });
+    const s4 = await heard(() => P.levelCheck({ root, outDir: out, run: wranglerOf(world({ [P.LEVEL_KEY]: PLANT + "{", expected: '{"salt": ' + PLANT + "}" })),
+      key: K, noRetire: true, prices: true, now: NOW, env: ENV }));
+    const s5 = await publish(P, root, out, world(), { fail: (op, arg) => op === "kv key delete" || (op === "kv key get" && arg === P.LEVEL_KEY) ? planted() : null });
+    const s6 = await publish(P, root, out, world(), { fail: (op, arg) => op === "kv key put" && arg === P.LEVEL_KEY ? planted() : null });
+    const lines = [s1.said, s2.said, s3.said, s4.lines, s5.said, s6.said].flat(), has = (said, re) => said.some((l) => re.test(l));
+    ok(!lines.join("\n").includes(PLANT)
+      && has(s1.said, /^::warning::the level and the store's inputs did not read \(reason wrangler-exit\)/)
+      && has(s2.said, /^::warning::the level and the store's inputs did not read \(reason parse\)/)
+      && has(s3.said, /^::warning::the level and the store's inputs did not read \(reason shape\)/)
+      && s4.value.read && !s4.value.held && s4.value.parts.restock === null
+      && has(s5.said, /^::error::the level was not cleared before the write \(reason wrangler-exit\)/)
+      && has(s6.said, /^::warning::the level was not written \(reason wrangler-exit\)/),
+      "L10: nothing planted in the level's bulk answer, its stderr, a value it holds, or the clear's, the read-back's or the level's put's errors reaches the log: "
+      + shown(lines.filter((l) => l.includes(PLANT) || / \(reason /.test(l))));
+
+    /* ---- L11: a restock date or a last light that does not parse is a failed read, said by a fixed class and never its value; a
+       failure of wrangler's own is said in its words, as before ---- */
+    const named = [];
+    const l11 = await heard(() => {
+      P.readExpected(() => '{"salt": ' + PLANT + "}", named); P.readStockLights(() => '{"salt": ' + PLANT + "}", named);
+      P.readExpected(() => { throw failed(); }, named);
+    });
+    ok(l11.lines.length === 3 && l11.lines.slice(0, 2).every((l) => /did not read, .*: reason parse$/.test(l)) && /: fetch failed$/.test(l11.lines[2])
+      && !l11.lines.join("\n").includes(PLANT) && named.join() === "the restock dates,the stock lights,the restock dates",
+      "L11: a restock date or a last light that does not parse is said by a fixed class, never its value, and wrangler's own failure in its words: " + shown(l11.lines));
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
@@ -267,5 +352,37 @@ export async function priced({ ok }) {
     const rd = await publish(P, root, out, wc, { args: ["--no-retire"], key: K, lit: () => { throw new Error("no light"); } });
     ok(rd.said.includes("returned") && rd.calls.includes("kv bulk put") && !wc.site.has(P.LEVEL_KEY) && rd.said.includes(NO_LEVEL("the restock light did not read")),
       "P3: a priced run whose restock light did not read records no level: " + shown(rd.said.filter((l) => /level/.test(l))));
+
+    /* ---- P4: THE TRIPWIRE. A priced run that retires, so every road that reads a store is taken, reads each key of either store as
+       a level input (the keys of its first call, the level's one bulk read) or as one named here as no input. A read added outside
+       the level is red until its key joins the level (tools/stmt-publish.mjs, LEVEL_STORE_KEYS) or is named here, with the reason. */
+    const NOT_INPUTS = {
+      "a read-back, a key this run wrote before reading it (the account records, the desk's two keys)": (r) => r.after,
+      "the u:, fail: and sent: lists, which feed the retirement alone": (r) => r.store === "site" && r.op === "kv key list" && ["u:", "fail:", "sent:"].includes(r.key),
+      "the last stock lights, which feed the wake alone": (r) => r.store === "site" && r.op === "kv key get" && r.key === "stocklights",
+    };
+    const wt = world({ expected: '{"salt":"2026-12-10"}', issue: "2026-09-01" });
+    const rt = await publish(P, root, out, wt, { args: [], key: K });
+    const first = wt.reads.length ? wt.reads[0].call : -1, inputs = new Set(wt.reads.filter((r) => r.call === first && r.op === "kv bulk get").map((r) => r.key));
+    const why = (r) => Object.keys(NOT_INPUTS).find((n) => NOT_INPUTS[n](r)) || null;
+    const astray = wt.reads.filter((r) => !(r.store === "site" && inputs.has(r.key)) && !why(r));
+    ok(rt.said.includes("returned") && rt.calls[0] === "kv bulk get" && inputs.has(P.LEVEL_KEY) && rt.calls.includes("kv bulk put")
+      && Object.keys(NOT_INPUTS).every((n) => wt.reads.some((r) => why(r) === n)) && astray.length === 0,
+      "P4: a priced run's every read of a store is a level input or a named non-input (a read-back of its own write, the u:, fail: and sent: lists, the last stock lights): "
+      + (astray.map((r) => r.store + " " + r.op + " " + r.key).join(", ") || "none astray") + " of " + wt.reads.length + " reads");
+
+    /* ---- P5: a priced run whose supply, associates' report or cards did not read records no level, each named ---- */
+    const broken = (over) => async () => Object.assign({}, await import("../tools/book.mjs"), over);
+    const we = world({ expected: '{"salt":"2026-12-10"}' });
+    const re = await publish(P, root, out, we, { args: ["--no-retire"], key: K, book: broken({ supplySnapshot: () => null,
+      associateSnapshot: () => { throw new Error("no report"); }, customerCard: () => { throw new Error("no card"); } }) });
+    ok(re.said.includes("returned") && re.calls.includes("kv bulk put") && !we.site.has(P.LEVEL_KEY)
+      && re.said.includes(NO_LEVEL("the restock light, the associates' report, the customer cards did not read")),
+      "P5: a priced run whose supply, associates' report and customer cards did not read publishes, names each and records no level: " + shown(re.said.filter((l) => /level/.test(l))));
+    const wf = world({ expected: '{"salt":"2026-12-10"}' });
+    const rf = await publish(P, root, out, wf, { args: ["--no-retire"], key: K, book: broken({
+      associateSnapshot: () => ({ products: [{ product: "salt", rows: [{ id: "CZ9-AAA" }] }] }), associateCard: () => { throw new Error("no card"); } }) });
+    ok(rf.said.includes("returned") && rf.calls.includes("kv bulk put") && !wf.site.has(P.LEVEL_KEY) && rf.said.includes(NO_LEVEL("the associate cards did not read")),
+      "P5: a priced run whose associate cards did not read records no level: " + shown(rf.said.filter((l) => /level/.test(l))));
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }

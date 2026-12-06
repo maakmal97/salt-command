@@ -415,7 +415,13 @@ waits in the group** (`cloudCommitWaiting`: the workflow's runs, and the jobs of
 replaces it, so a pending push run, which deploys, re-seeds and retires, would be lost to a run that does none of those;
 the waiting run reads everything when it starts and publishes, so it covers the mark. GitHub unread, nothing is sent and
 the next minute asks again. A failed dispatch is logged and not retried: the next write or
-the four-a-day net publishes. **A new input outside git calls `wantPublish` at its write road.**
+the four-a-day net publishes. **A new input outside git calls `wantPublish` at its write road, and
+joins the level** (Counter A step 0.3; "Publishing", below): its key in `LEVEL_STORE_KEYS` in
+`tools/stmt-publish.mjs` (or its file in `localParts`), its part in `LEVEL_PARTS`, recorded as the run used
+it. One left out moves no part, so the run its own mark asks for reads nothing moved and stands down green,
+and what it moved waits unpublished for something else to move, up to a Kuala Lumpur day. On the store's side
+`test/publish-level.mjs` P4 is the tripwire: a priced run's every read of a store is a level input or a
+non-input it names (a read-back of its own write, the `u:`, `fail:` and `sent:` lists, `stocklights` for the wake).
 
 **The rule states what is EXCLUDED, not what it is on.** A list of events goes stale the moment a
 trigger is added, and that is exactly how this broke: it was gated on `deploy` alone, a bare
@@ -1620,14 +1626,35 @@ that one path alone, keyed and read-only, so `REQUIRE_ACCESS` "1" never withhold
 to `wrangler.stmt.jsonc` deploys with the push that carries it (it is on the push paths); only one not yet
 pushed needs the hand deploy. Without `STMT_KEY` in the cloud the records go up
 as issued and "Now" is simply absent; the step warns.
+
+**A run whose inputs did not move stands down** (Counter A step 0.3, his answer of 06 Dec 2026). Before any
+work the publish reads the level of its last good run, the site's KV `publish-level` (nine digests, nothing of
+any value), beside the level now: the build, the Book's revision and book, the day, the restock dates, the issue,
+the test accounts, the statements, the code (every file it loads, found by its imports) and how it runs
+(retiring, priced, and the key: none, or whether it opens the newest issue's first record). None moved: it says
+so and stops, sealing and writing nothing. Otherwise it deletes the level before its first write and writes it
+after its last, and only for a run that read back in full, read everything it publishes from and sealed under the
+right key, so a run that stopped between leaves none and the next run publishes in full. The first run on a store
+with no level says `no level is held from a good run`, then `recorded this run's level`. **A hand repair of the
+site's store deletes `publish-level` first**, so the next run publishes in full over it:
+```
+npx wrangler kv key delete --remote --binding STMT publish-level -c wrangler.stmt.jsonc
+```
+Two things move with it. A wrong `STMT_KEY` set alone still turns the next run red, since the key is proved on
+one record before a run may stand down (`keyOpens`), not left for the next run whose inputs moved. And his test
+accounts' fixtures, drawn relative to the run's time, are rebuilt only when an input moves, which the day does
+once a Kuala Lumpur day: a case placed "55 minutes ago" can read up to about a day old, where the four-a-day net
+kept it within about 6 hours (estimate). A new input joins the level ("What asks for a publish", above).
+
 `node tools/stmt-publish.mjs --dry <dir>` writes the bulk files and touches nothing. Each wrangler
-call is a process, so it reads as little as it can (fold 5.5, 26 Sep 2026): the guest links in one
-list and one `kv bulk get`, falling back to a get per link, with a warning, when that open-beta
-command does not answer as text; and the three lists that feed only the retirement not at all
-under `--no-retire`. Every intended real account is verified by a separate bulk read, falling
-back to individual reads with a warning if the bulk read fails or has an invalid shape. With eight
-links and up to a hundred accounts, the scheduled run spawns eleven processes, including the two
-test-account reads and the real-account verification.
+call is a process, so it reads as little as it can (fold 5.5, 26 Sep 2026): the three lists that feed
+only the retirement not at all under `--no-retire`, and no guest link, since every link reads the one
+`guestboard` (18 Oct 2026). Every intended real account is verified by a separate bulk read, falling
+back to individual reads with a warning if the bulk read fails or has an invalid shape. With up to a
+hundred accounts, a scheduled run that publishes spawns fifteen processes (counted off the code, 06 Dec
+2026): the level's read, its clear and its write, the issue, the restock dates and the last lights, the
+three test accounts' records, the bulk put, the real-account verification, and the desk's two keys put
+and read back. One that stands down spawns one.
 
 Both steps stand down while `wrangler.stmt.jsonc` still carries `PLACEHOLDER_STMT_KV_ID`, so
 the site does not exist until the store does. The one-time setup, in **Command Prompt** from
@@ -3692,4 +3719,5 @@ it.
   is its own state, `declined`: shut like a withdrawn link, and Not approved to the associate. A link
   may name its introducer, as his note only.
 - **What a customer sees is as fresh as the last publish**: price lists are sealed at publish time. A new input
-  to a sealed document that lives outside git calls `wantPublish` at its write road, or the lists go stale.
+  to a sealed document that lives outside git calls `wantPublish` at its write road and joins the publish's level
+  (`LEVEL_STORE_KEYS`), or the lists go stale.
