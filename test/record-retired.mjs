@@ -385,8 +385,8 @@ export async function run({ ok, pageWork }) {
     };
     const stuck = await free(false), freed = await free(true);
     ok(stuck[0] && stuck[1] === 0 && stuck[2] && freed[0] && freed[1] === 1 && !freed[2], "E3e while a Their % is kept a fresh one posts nothing and says it is half sent, and once its card's Discard has cleared it the same tap posts one tier-set: " + J([stuck, freed]));
-    /* 06 Dec 2026 (Vendors part 8, review round 2): the words say what each is and what its card offers. An entry of no form holds nothing to update, so the banner's sentence and the Soon card's (read from 860px, in the
-       card beside the list) say send it again or discard it and never update it; each is named for what it is (an order's payment and join read Entry) and an order's payment shows its amount. */
+    /* 06 Dec 2026 (Vendors part 8, review round 2): the words say what each is and what its card offers. An entry of no form holds nothing to update, so the banner's sentence and the Soon card's (read from 960px, in the
+       card beside the list) say send it again or discard it and never update it; each is named for what it is (an order's payment and join were each called Entry before this round) and an order's payment shows its amount. */
     const wideOn = (w) => { w.matchMedia = (q) => ({ matches: /min-width:\s*960px/.test(q) && !/max-width/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {} }); };
     const WORD = { "tier-set": "price setting", partner: "partner", "trip-pay": "order payment", "trip-join": "order join" };
     const said = {};
@@ -444,6 +444,21 @@ export async function run({ ok, pageWork }) {
     } finally { p11.w.close(); }
     ok(J(focusSeen.head) === J([true, true, true, true]) && J(focusSeen.banner) === J([true, true, true, true, true, true]),
       "E3i the last card gone (Resend or Discard) shuts the sheet and gives focus back to where the opener is now: the rebuilt banner's Open while the banner stands, else the place's head: " + J(focusSeen));
+    /* 07 Dec 2026 (Vendors part 8, review round 3): the one figure on a kept entry's card is RM: an entry's total (a sale) or an order's payment's amount. A loan's amount is units when the loan is of goods, and a
+       repayment's may be too, so a loan or a repayment draws no figure, and a loan of 5 units never reads as RM 5. */
+    const FIG = { "loan of goods": ["loan", { form: "salt", direction: "in", code: "CX1-ZED", date: "2026-10-01", amount: 5 }], "loan of cash": ["loan", { form: "cash", direction: "in", code: "CX1-ZED", date: "2026-10-01", amount: 500 }],
+      repayment: ["repay", { loan: "loan-1", date: "2026-10-04", amount: 3 }], sale: ["sale", { product: "salt", party: "CX2-ZED", date: "2026-10-01", qty: 5, total: 58 }], "order payment": ["trip-pay", NOFORM["trip-pay"]] };
+    const figs = {};
+    for (const [name, [k, body]] of Object.entries(FIG)) {
+      const p12 = await open(pageWork, { retained: [entry(k, body)], bare: true });
+      try {
+        byAct(p12.d, "unsent.open").click(); await p12.work.quiet();
+        const card = cardOfKind(p12, k);
+        figs[name] = [!!card && shownIn(card), t(card && card.querySelector(".nfig"))];
+      } finally { p12.w.close(); }
+    }
+    const figBad = Object.entries(figs).filter(([name, [shown, fig]]) => !(shown && (name === "sale" ? /58/.test(fig) : name === "order payment" ? /100/.test(fig) : fig === "")));
+    ok(figBad.length === 0 && Object.keys(figs).length === 5, "E3j a kept sale shows its total and an order's payment its amount, and a kept loan (of goods or of cash) or repayment, whose amount may be units, shows no figure, so units never read as RM: " + J(figBad.length ? figBad : figs));
     /* a kept purchase opens Log a purchase */
     const p3 = await open(pageWork, { retained: [entry("purchase", { product: "salt", party: "SP2-LUM", date: "2026-12-01", qty: 2, total: 20, cash: 0, movedUnits: 0, handover: null, freight: 0 })], bare: true });
     try {

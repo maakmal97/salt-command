@@ -3509,7 +3509,7 @@ Still open: his yes is *Accept* on the Desk, *Agree* here.
 place, the Action recipe at Soon, act `unsent.open`) says how many (*1 unsent entry*, *3 unsent entries*) and opens them, and each is a Soon card on Needs you under
 the Rows chip (key `u:<route>`, counted in the line under the title, who by code when the entry names a customer and *This phone* when it names nobody). Both
 sentences are the plan's: *A loan you sent on 10 Oct 2026, 16:00 was not confirmed. Open it to send it again, update it or discard it.*, the day in Kuala Lumpur
-time; the entry's own section in Record says the same, then *Send it again, or update it first*. **Open goes to the form of the oldest entry in the forms' sheet**
+time; the entry's own card in the forms' sheet says the same, then *Send it again, or update it first*, or *Send it again, or discard it* where there is nothing to update (a purchase, and an entry of no form of its own that holds no sealed name or place); its figure is RM, an entry's total or an order's payment, and a loan's or a repayment's amount, which may be units, draws none. **Open goes to the form of the oldest entry in the forms' sheet**
 (`unsentOpen`; Record is retired, 06 Dec 2026), where its Unsent entry card stands with Resend, Update and send and Discard. **Both only read the phone's
 storage and send nothing**; `makerButton`'s send, its caches and completion hooks, `vaultPendingOk` and `makerBusy` are untouched. A record that will not read is
 still one entry he can see and discard. The banner repaints when a place is shown and when an entry is cleared (`makerClear`), the cards at each draw of Needs

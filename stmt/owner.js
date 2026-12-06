@@ -3708,7 +3708,7 @@ export const OWNER_JS = `
           if(!headed[part]){ headed[part]=true; if(part!==UNSENT_FORM){ var head=el('h2','amb-section ghead unsent-head','Unsent'); head.setAttribute('data-formof',part); parent.appendChild(head); } }   /* the Unsent sheet is titled Unsent already */
           var section=makerForm();section.classList.add('unsent');section.setAttribute('data-key',path.split('/').pop());section.setAttribute('data-formof',part);section.appendChild(el('h3','sr','Unsent entry'));
           try{ body=(JSON.parse(localStorage.getItem(key))||{}).body||{}; }catch(e){}
-          /* 06 Dec 2026 (Vendors part 6, review): Update and send reads the entry's sealed name or place afresh, so an entry with none (a purchase, which never holds one) has nothing to update and the sheet does not offer it; Record's cards keep it as they were */
+          /* 06 Dec 2026 (Vendors part 6, review): Update and send reads the entry's sealed name or place afresh, so an entry with none (a purchase, which never holds one) has nothing to update and the sheet does not offer it */
           var noUpdate=unsentNoUpdate(u);   /* an entry of no form holds no name or place, so it has nothing to update (Part 8, review rounds 1 and 2: the rule the banner's and the Soon card's sentences read) */
           /* 16 Nov 2026, the move to Ambient (end pass): an unsent entry is Ambient's task, as Needs you's card is: its kind and age and the state's chip, the title its one button
              (the whole card is its tap, site.css), the book's chip before the code, the sum as the one figure, Resend its one pill; the second choices wait in the card opened */
@@ -3721,7 +3721,7 @@ export const OWNER_JS = `
           tap.setAttribute('aria-label','Unsent '+word+(u.who?' for '+u.who:'')+(age?', '+age:''));
           head2.appendChild(kind); head2.appendChild(el('span','amb-chip amb-chip--warn','Unsent')); card.appendChild(head2);
           title.appendChild(tap); card.appendChild(title);
-          var sum=+body.total>0.004?+body.total:+body.amount;   /* an order's payment carries its amount, every other entry its total (Part 8, review round 2) */
+          var sum=+body.total>0.004?+body.total:(u.key==='trip-pay'?+body.amount:0);   /* the figure is RM: an entry's total, and an order's payment its amount; a loan's or a repayment's amount may be units (a loan of goods), so no figure is drawn from it (Part 8, review round 3) */
           if(sum>0.004){ var figs=el('div','amb-task__figures'), fig=amb.node(amb.stat('Amount',rmShort(sum))); fig.classList.add('nfig'); figs.appendChild(fig); card.appendChild(figs); }
           card.appendChild(go);
           section.appendChild(card);
