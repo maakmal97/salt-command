@@ -272,9 +272,10 @@ export async function run({ ok, pageWork }) {
        words ("No. 12 Drevin Orlen"), a house number with a letter ("No. 12A") and a block with a lone letter ("Block B-12-3").
        Round 2 of the re-check: VZ6-WWW's address gains a street whose identifying word holds figures ("Drevin QX2/24", one bare word, matched whole), and VZ5-VVV is an invented
        name of two Hangul syllables (two characters, five letters once folded).
-       His answer A06 of 06 Dec 2026: VZ5-VVV's address has parts that open with No, one whose street's identifying word holds figures ("No 5 Mirrod QX7/31") and one of a house number and one word ("No 7 Quorra") */
-    const TAMIL = "\u0bb8\u0bca\u0bb0\u0bcd\u0bb5\u0bbf\u0b95\u0bcd", TAMIL2 = "\u0b9e\u0bca\u0bb4\u0bc1", HANGUL2 = "\ubd64\ub7ed";
-    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)','VZ7-XXX':'" + TAMIL + "','VZ6-WWW':'" + TAMIL2 + "','VZ5-VVV':'" + HANGUL2 + "'},places:{'VZ9-ZZZ':{addr:'Lot 9, No. 12, Drevin Vemaro Quolth, 99999 Kelvra Dunmo, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'},'VZ6-WWW':{addr:'No. 12A, Block B-12-3, No. 12 Drevin Orlen, Drevin QX2/24'},'VZ5-VVV':{addr:'No 5 Mirrod QX7/31, No 7 Quorra'}},slip:null}");
+       His answer A06 of 06 Dec 2026: VZ5-VVV's address has parts that open with No, one whose street's identifying word holds figures ("No 5 Mirrod QX7/31") and one of a house number and one word ("No 7 Quorra").
+       His answer A07 of 06 Dec 2026: VZ4-UUU is an invented name of a word of two Han characters and a word of one */
+    const TAMIL = "\u0bb8\u0bca\u0bb0\u0bcd\u0bb5\u0bbf\u0b95\u0bcd", TAMIL2 = "\u0b9e\u0bca\u0bb4\u0bc1", HANGUL2 = "\ubd64\ub7ed", HAN2 = "\u9f98\u9f49", HAN1 = "\u9ef7";
+    await p.w.__owner("makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill Bee (Bukit Orlen)','VZ8-YYY':'Zo\u00eb V\u00f6rmak (Tembaro)','VZ7-XXX':'" + TAMIL + "','VZ6-WWW':'" + TAMIL2 + "','VZ5-VVV':'" + HANGUL2 + "','VZ4-UUU':'" + HAN2 + " " + HAN1 + "'},places:{'VZ9-ZZZ':{addr:'Lot 9, No. 12, Drevin Vemaro Quolth, 99999 Kelvra Dunmo, Tanjung Varo, Zurvania'},'VZ8-YYY':{addr:'Orlenburg'},'VZ6-WWW':{addr:'No. 12A, Block B-12-3, No. 12 Drevin Orlen, Drevin QX2/24'},'VZ5-VVV':{addr:'No 5 Mirrod QX7/31, No 7 Quorra'}},slip:null}");
     const v = async (text) => p.words(text);
     const hits = ["saw bee today", "rang zaphod", "RANG ZAPHOD", "Quill said yes", "xe quill", "the bukit orlen depot", "Lot 9, DREVIN vemaro quolth, Friday", "bukit  ORLEN", "rang zoe", "ZOE", "Vormak said", "v\u00f6rmak", "the tembaro depot", "to orlenburg", "Drevin Vemaro Quolth", "near Tanjung Varo",
         "near kelvra dunmo", "the 99999 Kelvra Dunmo store", "rang " + TAMIL + " today", "dropped at No 12 Drevin Orlen", "rang " + TAMIL2 + " today",
@@ -291,6 +292,11 @@ export async function run({ ok, pageWork }) {
     for (const x of a06Hits) if ((await v(x)) !== "hit") a06Bad.push("hit " + x);
     for (const x of a06Passes) if ((await v(x)) !== "ok") a06Bad.push("pass " + x);
     ok(a06Bad.length === 0, "N3, his answer A06: an address part that opens with No, read whole without it at three words or more, refuses its house number and street typed without the No, and a house number with one word passes: " + J(a06Bad));
+    /* his answer A07 of 06 Dec 2026: a name's word of two Han characters is counted, and a word of one is not */
+    const a07Bad = [];
+    if ((await v("rang " + HAN2 + " today")) !== "hit") a07Bad.push("hit, a word of two");
+    if ((await v("rang " + HAN1 + " today")) !== "ok") a07Bad.push("pass, a word of one");
+    ok(a07Bad.length === 0, "N3, his answer A07: a name's word of two Han characters is counted against the note, and a word of one Han character is not: " + J(a07Bad));
     /* a refund edit's note (Ask E) */
     const refundBody = { kind: "refundPaid", party: "CX1-ZED", since: "2031-01-01", amount: 40, paidOn: "2031-03-03" };
     const nameNote = await p.send({ ...refundBody, note: "Zaphod returned it" }), okNote = await p.send({ ...refundBody, note: "returned in cash", at: AT(21) });

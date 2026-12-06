@@ -2629,11 +2629,12 @@ export const OWNER_JS = `
     words.forEach(function(w){ have[w]=true; });
     function phrase(p){ var t=noteTokens(p); return t.length>0&&flat.indexOf(' '+t.join(' ')+' ')>=0; }
     /* a name's word is counted when it has three letters before its marks are dropped or after, and matched once they are: a name of two consonants in a script whose vowels are marks counts as
-       the three letters it is written in, and a name of two syllables written one letter each that fold into more (the re-check of 01 Dec 2026, round 2) as the letters they fold into */
+       the three letters it is written in, and a name of two syllables written one letter each that fold into more (the re-check of 01 Dec 2026, round 2) as the letters they fold into.
+       His answer A07 of 06 Dec 2026: a word of two Han characters or more is counted too, a rare false hold accepted; a Han word is matched only when the note has it as a word of its own */
     Object.keys(names).forEach(function(code){
       var v=names[code]; if(typeof v!=='string') return;
       var cut=v.lastIndexOf(' ('), kept=cut>0&&v.charAt(v.length-1)===')', name=kept?v.slice(0,cut):v, where=kept?v.slice(cut+2,-1):'';
-      name.normalize('NFC').split(/[^\\p{L}\\p{M}\\p{N}]+/u).forEach(function(r){ var w=noteTokens(r).join(''); if((r.length>=3||w.length>=3)&&have[w]) hit=true; });
+      name.normalize('NFC').split(/[^\\p{L}\\p{M}\\p{N}]+/u).forEach(function(r){ var w=noteTokens(r).join(''); if((r.length>=3||w.length>=3||/^\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true; });
       if(where.toLowerCase()!=='to be confirmed'&&phrase(where)) hit=true;
     });
     /* an address is read whole and by each of its comma parts (a street typed alone would leak it), two ways; a part of one word is often a common one, and passes.

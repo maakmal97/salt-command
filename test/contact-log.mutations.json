@@ -211,14 +211,14 @@
   {
     "name": "N3 a name matched on any word, short ones too",
     "file": "stmt/owner.js",
-    "find": "if((r.length>=3||w.length>=3)&&have[w]) hit=true;",
+    "find": "if((r.length>=3||w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;",
     "replace": "if(have[w]) hit=true;"
   },
   {
     "name": "N3 a name matched on words of four letters or more",
     "file": "stmt/owner.js",
-    "find": "if((r.length>=3||w.length>=3)&&have[w]) hit=true;",
-    "replace": "if((r.length>=4||w.length>=4)&&have[w]) hit=true;"
+    "find": "if((r.length>=3||w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;",
+    "replace": "if((r.length>=4||w.length>=4||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;"
   },
   {
     "name": "N3 the words not case folded",
@@ -456,14 +456,14 @@
   {
     "name": "N3 a name's letters counted once its marks are dropped",
     "file": "stmt/owner.js",
-    "find": "if((r.length>=3||w.length>=3)&&have[w]) hit=true;",
-    "replace": "if(w.length>=3&&have[w]) hit=true;"
+    "find": "if((r.length>=3||w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;",
+    "replace": "if((w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;"
   },
   {
     "name": "N3 a name's letters counted only before its marks are dropped",
     "file": "stmt/owner.js",
-    "find": "if((r.length>=3||w.length>=3)&&have[w]) hit=true;",
-    "replace": "if(r.length>=3&&have[w]) hit=true;"
+    "find": "if((r.length>=3||w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;",
+    "replace": "if((r.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;"
   },
   {
     "name": "N3 an address part matched against the note's bare words though it dropped none",
@@ -566,5 +566,17 @@
     "file": "stmt/owner.js",
     "find": "if(all[0]==='no'&&all.length>=4&&",
     "replace": "if(all[0]==='no'&&all.length>=3&&"
+  },
+  {
+    "name": "N3 A07 a name's word of two Han characters not counted",
+    "file": "stmt/owner.js",
+    "find": "if((r.length>=3||w.length>=3||/^\\\\p{sc=Han}{2,}$/u.test(r))&&have[w]) hit=true;",
+    "replace": "if((r.length>=3||w.length>=3)&&have[w]) hit=true;"
+  },
+  {
+    "name": "N3 A07 a name's word of one Han character counted",
+    "file": "stmt/owner.js",
+    "find": "/^\\\\p{sc=Han}{2,}$/u",
+    "replace": "/^\\\\p{sc=Han}{1,}$/u"
   }
 ]
