@@ -328,5 +328,41 @@
   "file": "tools/book-export.mjs",
   "find": "if (env.GITHUB_STEP_SUMMARY) append(",
   "replace": "if (true) append("
+ },
+ {
+  "name": "step 0.2: the cap is Node default, 1 MiB (the old limit)",
+  "file": "tools/stmt-publish.mjs",
+  "find": "export const WRANGLER_MAX_BUFFER = 64 * 1024 * 1024;",
+  "replace": "export const WRANGLER_MAX_BUFFER = 1024 * 1024;"
+ },
+ {
+  "name": "step 0.2: the cap is set too low for 100 records of today largest",
+  "file": "tools/stmt-publish.mjs",
+  "find": "export const WRANGLER_MAX_BUFFER = 64 * 1024 * 1024;",
+  "replace": "export const WRANGLER_MAX_BUFFER = 8 * 1024 * 1024;"
+ },
+ {
+  "name": "step 0.2: the site wrangler call takes no cap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "stdio: [\"ignore\", \"pipe\", \"inherit\"], shell: true, maxBuffer: WRANGLER_MAX_BUFFER, ...opts });\n}\n/* the desk",
+  "replace": "stdio: [\"ignore\", \"pipe\", \"inherit\"], shell: true, ...opts });\n}\n/* the desk"
+ },
+ {
+  "name": "step 0.2: only the bulk get takes the cap, the single reads Node default",
+  "file": "tools/stmt-publish.mjs",
+  "find": "stdio: [\"ignore\", \"pipe\", \"inherit\"], shell: true, maxBuffer: WRANGLER_MAX_BUFFER, ...opts });\n}\n/* the desk",
+  "replace": "stdio: [\"ignore\", \"pipe\", \"inherit\"], shell: true, ...opts, maxBuffer: args.includes(\"bulk\") ? WRANGLER_MAX_BUFFER : undefined });\n}\n/* the desk"
+ },
+ {
+  "name": "step 0.2: the old parse, which took an entry wrapped as {value}",
+  "file": "tools/stmt-publish.mjs",
+  "find": "        const value = values[record.key];\n",
+  "replace": "        const entry = values[record.key];\n        const value = entry && typeof entry === \"object\" ? entry.value : entry;\n"
+ },
+ {
+  "name": "step 0.2: a null answer is refused",
+  "file": "tools/stmt-publish.mjs",
+  "find": "        if (value !== null && typeof value !== \"string\") throw bad(\"value\");",
+  "replace": "        if (typeof value !== \"string\") throw bad(\"value\");"
  }
 ]

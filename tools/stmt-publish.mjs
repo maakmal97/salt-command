@@ -257,15 +257,20 @@ export async function planPublish(root, key, now, existingKeys, storedIssue, pri
    repaired by hand. With shell:true Node quotes the argv array itself, so nothing in a path or a
    value becomes shell syntax. tools/d1.mjs and tools/drafts.mjs already do it this way.
    EVERY WRANGLER CALL IS ONE PROCESS, spawned by `run` (fold 5.5, 26 Sep 2026): execFileSync unless
-   main is handed another, which is how the suite counts the spawns against a store of its own. */
+   main is handed another, which is how the suite counts the spawns against a store of its own.
+   EVERY CALL TAKES THE WHOLE ANSWER (Counter A, step 0.2, 06 Dec 2026). execFileSync cuts a child's answer at 1 MiB unless told
+   otherwise, and the account bulk read's answer for 100 records was 1,215,386 chars (read live, 06 Dec 2026; a record runs to
+   84,614), so it was cut on every run and 100 single reads followed. The cap is 64 MiB: a buffer grows only as the answer
+   arrives, and it holds 100 records each seven times today's largest. An answer past it still falls back, reason buffer. */
+export const WRANGLER_MAX_BUFFER = 64 * 1024 * 1024;
 function wrangler(args, opts = {}, run = execFileSync) {
   return run("npx", ["wrangler", "-c", CONFIG, ...args],
-    { cwd: REPO, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], shell: true, ...opts });
+    { cwd: REPO, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], shell: true, maxBuffer: WRANGLER_MAX_BUFFER, ...opts });
 }
 /* the desk's own config (no -c), for the two keys this publish writes to the desk's store */
 function deskWrangler(args, opts = {}, run = execFileSync) {
   return run("npx", ["wrangler", ...args],
-    { cwd: REPO, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], shell: true, ...opts });
+    { cwd: REPO, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], shell: true, maxBuffer: WRANGLER_MAX_BUFFER, ...opts });
 }
 /* A DESK WRITE READS ITSELF BACK, the way the bulk put into the site's store already does
    (10 Sep 2026). It did not, and that is why stmt-users was absent from the desk's store from the
@@ -351,7 +356,7 @@ export async function confirmAccountWrites(expected, read, sleep, waits = ACCOUN
    the keys that came back of the keys asked, the keys absent) and a signal's name when it has the shape of one. Never wrangler's
    words, an error's message, a key or any text of the store's answer: an error is read for its code, status, signal and the
    LENGTH of its streams, nothing of what they say. Of the process: buffer: Node cut the answer off at its buffer (code ENOBUFS,
-   execFileSync's default 1 MiB, status none); signal: the process was ended by one; spawn: it did not start (ENOENT, EACCES);
+   past WRANGLER_MAX_BUFFER, status none); signal: the process was ended by one; spawn: it did not start (ENOENT, EACCES);
    wrangler-exit: it exited with a status, or none of these. Of the answer: parse: no JSON object in it, or one that does not
    parse; shape: it parsed but holds none of the keys asked (wrapped, or another shape); missing: some keys asked are absent;
    value: a record that is neither text nor null; other: anything else. */
@@ -397,8 +402,8 @@ export function readAccountWrites(expected, outDir, run = execFileSync) {
       if (seen.absent === part.length) throw bad("shape");
       for (const record of part) {
         if (!Object.hasOwn(values, record.key)) throw bad("missing");
-        const entry = values[record.key];
-        const value = entry && typeof entry === "object" ? entry.value : entry;
+        /* the remote store's shape, read live (26 Sep and 06 Dec 2026): each key asked to its text, or null; nothing else verifies */
+        const value = values[record.key];
         if (value !== null && typeof value !== "string") throw bad("value");
         actual.set(record.key, value);
       }
