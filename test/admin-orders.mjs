@@ -473,7 +473,8 @@ export async function run({ ok, pageWork }) {
     for (const place of ["needs", "orders", "customers", "shop"]) { await p.tap("nav." + place); there.push(shown(rec)); }
     ok(there.length === 4 && there.every(Boolean), "it stands on Needs you, Orders, Customers and Settings: " + there.join());
     await p.tap("nav.vendors");
-    ok(shown(rec) && rec.getAttribute("aria-current") === "page", "and on Vendors it is the place he is in, marked");
+    /* 06 Dec 2026, Vendors part 7 review round 2: Record's check said where its tap opened (Record on Entry); Vendors' says it too (its list), so a tap from the dock that opens the wrong part is red here */
+    ok(shown(rec) && rec.getAttribute("aria-current") === "page" && p.where() === "vendors/vendors", "and on Vendors it is the place he is in, marked, opened on its list: " + p.where());
     await p.tap("nav.record");
     ok(!d.querySelector('#roster .amb-tabbar .place[aria-current="page"]') && p.where() === "record/entry", "and on Record, entered by its address, no button of the rail is marked: " + p.where());
     await p.tap("nav.needs");

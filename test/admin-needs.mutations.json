@@ -138,10 +138,11 @@
   "replace": "makerThreadAsked(t); }).length);"
  },
  {
-  "name": "Record carries a count again",
+  "name": "Settings carries a count",
   "file": "stmt/owner.js",
   "find": "    setCount('orders', ordOpenCount());",
-  "replace": "    setCount('orders', ordOpenCount());\n    setCount('record', pendingRows().length);"
+  "replace": "    setCount('orders', ordOpenCount());\n    setCount('shop', 1);",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record carries a count again\"; Part 5b (2211ec20) took Record out of the rail (ADMIN_PLACES), so no element carries data-count=\"record\" and the mutation changed nothing drawn; re-aimed at Settings, a place the rail still draws whose count the check pins empty (tabCount draws nought as nothing, so the figure is over 0)"
  },
  {
   "name": "the lead counts a practice item",

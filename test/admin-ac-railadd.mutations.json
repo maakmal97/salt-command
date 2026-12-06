@@ -30,10 +30,11 @@
   "replace": "adm\" data-mood=\"lagoon\"><button type=\"button\" class=\"amb-pill\" id=\"oAdd\" data-act=\"nav.add\"></button>'"
  },
  {
-  "name": "a tap on Record in the dock opens Settings",
+  "name": "a tap on Vendors in the dock opens Settings",
   "file": "stmt/owner.js",
   "find": "var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
-  "replace": "var mm=b.getAttribute('data-m'); if(mm==='record') mm='shop'; if(mm==='orders'&&placeNow==='orders'&&ordOpened)"
+  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors') mm='shop'; if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "note": "06 Dec 2026, Vendors part 7 review round 2 (the class swept): was \"a tap on Record in the dock opens Settings\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, and re-aimed this section's checks at Vendors but not this mutation, which then changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button"
  },
  {
   "name": "Record opens on a part that is not Entry",
@@ -42,9 +43,10 @@
   "replace": "record: [[\"customers\", \"Customers\"], [\"entry\", \"Entry\"]"
  },
  {
-  "name": "Record's dock button names another act",
+  "name": "Vendors' dock button names another act",
   "file": "stmt/page.js",
   "find": "' data-act=\"nav.' + (p || m) + '\" aria-label=\"' + w + '\" data-word=\"' + w + '\">'",
-  "replace": "' data-act=\"nav.' + (p || m) + (m === \"record\" ? \"x\" : \"\") + '\" aria-label=\"' + w + '\" data-word=\"' + w + '\">'"
+  "replace": "' data-act=\"nav.' + (p || m) + (m === \"vendors\" ? \"x\" : \"\") + '\" aria-label=\"' + w + '\" data-word=\"' + w + '\">'",
+  "note": "06 Dec 2026, Vendors part 7 review round 2 (the class swept): was \"Record's dock button names another act\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, and re-aimed this section's checks at Vendors but not this mutation, which then changed a button that is no longer drawn and turned nothing red; re-aimed at Vendors' button"
  }
 ]

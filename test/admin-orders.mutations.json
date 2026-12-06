@@ -228,40 +228,46 @@
   "replace": "    if(roster.hidden&&placeNow==='needs') return;\n"
  },
  {
-  "name": "Record's dock button opens the wrong part",
+  "name": "Vendors' dock button opens the wrong part",
   "file": "stmt/owner.js",
   "find": "var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
-  "replace": "var mm=b.getAttribute('data-m'); if(mm==='record'&&placeNow!=='record'){ showPlace('record','customers',{fresh:true,push:true}); return; } if(mm==='orders'&&placeNow==='orders'&&ordOpened)"
+  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors'&&placeNow!=='vendors'){ showPlace('vendors','compare',{fresh:true,push:true}); return; } if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button opens the wrong part\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at data-m 'record' changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button, whose check now says the tap opens Vendors on its list"
  },
  {
-  "name": "Record's dock button opens nothing",
+  "name": "Vendors' dock button opens nothing",
   "file": "stmt/owner.js",
   "find": "var mm=b.getAttribute('data-m'); if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
-  "replace": "var mm=b.getAttribute('data-m'); if(mm==='record'&&placeNow!=='record') return; if(mm==='orders'&&placeNow==='orders'&&ordOpened)"
+  "replace": "var mm=b.getAttribute('data-m'); if(mm==='vendors'&&placeNow!=='vendors') return; if(mm==='orders'&&placeNow==='orders'&&ordOpened)",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button opens nothing\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at data-m 'record' changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button"
  },
  {
-  "name": "Record's dock button is not marked where he is",
+  "name": "Vendors' dock button is not marked where he is",
   "file": "stmt/owner.js",
   "find": "if(b.getAttribute('data-m')===placeNow&&(!b.getAttribute('data-p')||b.getAttribute('data-p')===partNow)) b.setAttribute('aria-current','page');",
-  "replace": "if(b.getAttribute('data-m')===placeNow&&b.getAttribute('data-m')!=='record'&&(!b.getAttribute('data-p')||b.getAttribute('data-p')===partNow)) b.setAttribute('aria-current','page');"
+  "replace": "if(b.getAttribute('data-m')===placeNow&&b.getAttribute('data-m')!=='vendors'&&(!b.getAttribute('data-p')||b.getAttribute('data-p')===partNow)) b.setAttribute('aria-current','page');",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button is not marked where he is\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at data-m 'record' changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button"
  },
  {
-  "name": "Record's dock button is hidden on Orders",
+  "name": "Vendors' dock button is hidden on Orders",
   "file": "stmt/owner.js",
   "find": "else b.removeAttribute('aria-current'); });",
-  "replace": "else b.removeAttribute('aria-current'); if(b.getAttribute('data-m')==='record') b.hidden=placeNow==='orders'; });"
+  "replace": "else b.removeAttribute('aria-current'); if(b.getAttribute('data-m')==='vendors') b.hidden=placeNow==='orders'; });",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button is hidden on Orders\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at data-m 'record' changed a button that no longer exists and turned nothing red; re-aimed at Vendors' button"
  },
  {
-  "name": "Record's dock button has no act",
+  "name": "Vendors' dock button has no act",
   "file": "stmt/page.js",
   "find": "' data-act=\"nav.' + (p || m) + '\" aria-label=\"",
-  "replace": "(m === \"record\" ? ' data-x=\"nav.' : ' data-act=\"nav.') + (p || m) + '\" aria-label=\""
+  "replace": "(m === \"vendors\" ? ' data-x=\"nav.' : ' data-act=\"nav.') + (p || m) + '\" aria-label=\"",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button has no act\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at m === \"record\" changed a button that is no longer drawn and turned nothing red; re-aimed at Vendors' button"
  },
  {
-  "name": "Record's dock button has no name",
+  "name": "Vendors' dock button has no name",
   "file": "stmt/page.js",
-  "find": "'\" aria-label=\"' + w + '\" data-word=\"'",
-  "replace": "'\" ' + (m === \"record\" ? \"\" : 'aria-label=\"' + w + '\" ') + 'data-word=\"'"
+  "find": "'\" aria-label=\"' + w + '\" data-word=\"' + w + '\">'",
+  "replace": "'\" ' + (m === \"vendors\" ? \"\" : 'aria-label=\"' + w + '\" data-word=\"' + w + '\"') + '>'",
+  "note": "06 Dec 2026, Vendors part 7 review round 2: was \"Record's dock button has no name\"; Part 5b (2211ec20) took Record out of the dock and the rail and gave Vendors its slot, so a mutation aimed at m === \"record\" changed a button that is no longer drawn and turned nothing red; re-aimed at Vendors' button. Vendors' tab carries a count, and the count's drawing (tabCount) names a tab from its data-word, so the button drawn with no name has no word either (with the label alone gone the count put it back, and nothing turned red)"
  },
  {
   "name": "a form is shown at the menu",
