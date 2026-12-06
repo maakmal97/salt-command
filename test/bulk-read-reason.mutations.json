@@ -330,13 +330,13 @@
   "replace": "if (true) append("
  },
  {
-  "name": "step 0.2: the cap is Node default, 1 MiB (the old limit)",
+  "name": "step 0.2: the cap is Node's default, 1 MiB (the old limit)",
   "file": "tools/stmt-publish.mjs",
   "find": "export const WRANGLER_MAX_BUFFER = 64 * 1024 * 1024;",
   "replace": "export const WRANGLER_MAX_BUFFER = 1024 * 1024;"
  },
  {
-  "name": "step 0.2: the cap is set too low for 100 records of today largest",
+  "name": "step 0.2: the cap is set too low for 100 records of today's largest",
   "file": "tools/stmt-publish.mjs",
   "find": "export const WRANGLER_MAX_BUFFER = 64 * 1024 * 1024;",
   "replace": "export const WRANGLER_MAX_BUFFER = 8 * 1024 * 1024;"
@@ -348,7 +348,7 @@
   "replace": "stdio: [\"ignore\", \"pipe\", \"inherit\"], shell: true, ...opts });\n}\n/* the desk"
  },
  {
-  "name": "step 0.2: only the bulk get takes the cap, the single reads Node default",
+  "name": "step 0.2: only the bulk get takes the cap, the single reads Node's default",
   "file": "tools/stmt-publish.mjs",
   "find": "stdio: [\"ignore\", \"pipe\", \"inherit\"], shell: true, maxBuffer: WRANGLER_MAX_BUFFER, ...opts });\n}\n/* the desk",
   "replace": "stdio: [\"ignore\", \"pipe\", \"inherit\"], shell: true, ...opts, maxBuffer: args.includes(\"bulk\") ? WRANGLER_MAX_BUFFER : undefined });\n}\n/* the desk"
@@ -364,5 +364,11 @@
   "file": "tools/stmt-publish.mjs",
   "find": "        if (value !== null && typeof value !== \"string\") throw bad(\"value\");",
   "replace": "        if (typeof value !== \"string\") throw bad(\"value\");"
+ },
+ {
+  "name": "step 0.2, round 1: the desk's wrangler call takes no cap",
+  "file": "tools/stmt-publish.mjs",
+  "find": "return run(\"npx\", [\"wrangler\", ...args],\n    { cwd: REPO, encoding: \"utf8\", stdio: [\"ignore\", \"pipe\", \"inherit\"], shell: true, maxBuffer: WRANGLER_MAX_BUFFER, ...opts });",
+  "replace": "return run(\"npx\", [\"wrangler\", ...args],\n    { cwd: REPO, encoding: \"utf8\", stdio: [\"ignore\", \"pipe\", \"inherit\"], shell: true, ...opts });"
  }
 ]

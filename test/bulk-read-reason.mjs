@@ -12,7 +12,8 @@
  *   B6  the Book export times compact, fetch, notes, write, derive and derived in one line, and a failing step ends it, named
  *   B7  the export's report goes to the log line by line and to the step summary's file when the run has one, and to no file when it has none
  *   B8  (step 0.2) the bulk read takes the whole answer: 100 records, each as long as the largest read live, through a real child process, verify in
- *       the one spawn, where Node's default 1 MiB cut it and 100 single reads followed; the single reads take the same cap
+ *       the one spawn, where Node's default 1 MiB cut it and 100 single reads followed; the single reads take the same cap, and so does the desk's
+ *       read-back, a value past 1 MiB reading back whole from a real child process
  *   B9  (step 0.2) the answer is read in the remote store's own shape, each key to its text or null: an entry wrapped as {value} is refused, reason value
  * Every assertion is red under its own mutation (test/bulk-read-reason.mutations.json). */
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
@@ -128,9 +129,24 @@ export async function run({ ok }) {
     ok(exit7.bulk.length === 1 && exit7.bulk[0].maxBuffer === P.WRANGLER_MAX_BUFFER && P.WRANGLER_MAX_BUFFER >= 64 * 1048576,
       "B8: the bulk get's buffer cap is the publish's own, 64 MiB, not Node's 1 MiB: " + exit7.bulk.map((o) => o.maxBuffer).join());
     const single = [];
-    P.readAccountWrites(ASKED, tmp, (cmd, argv, opts) => { if (argv.includes("bulk")) throw Object.assign(new Error("beta"), { status: 1 }); single.push(opts.maxBuffer); return "x"; });
+    {
+      /* the fallback's warning is this check's own, kept out of the section's output */
+      const was = console.log;
+      console.log = () => {};
+      try { P.readAccountWrites(ASKED, tmp, (cmd, argv, opts) => { if (argv.includes("bulk")) throw Object.assign(new Error("beta"), { status: 1 }); single.push(opts.maxBuffer); return "x"; }); }
+      finally { console.log = was; }
+    }
     ok(single.length === 2 && single.every((n) => n === P.WRANGLER_MAX_BUFFER),
       "B8: the fallback's single reads take the same cap, so a record past 1 MiB is not cut either: " + single.join());
+    /* the desk's read-back takes the cap too: its key read through a real child process that prints a value past 1 MiB, with no wait to retry on */
+    const deskValue = "d".repeat(1048576 + 4096), deskFile = join(tmp, "desk-answer.txt"), deskOpts = [];
+    writeFileSync(deskFile, deskValue + "\n");
+    const deskBack = P.deskReadBack("zz-desk", deskValue, (cmd, argv, opts) => {
+      deskOpts.push(opts.maxBuffer);
+      return execFileSync(process.execPath, ["-e", "process.stdout.write(require('fs').readFileSync(process.argv[1], 'utf8'))", deskFile], { ...opts, shell: false });
+    }, () => {}, []);
+    ok(deskBack === true && deskOpts.length === 1,
+      "B8: the desk's read-back takes the whole answer, a value past 1 MiB from a real child process reading back in the one read: " + deskBack + ", " + deskOpts.length + " reads");
     const wrappedValue = JSON.stringify({ "u:aaaa-bbbb": { value: "v1" }, "u:cccc-dddd": { value: "v2" } }, null, 2), wrappedValueAt = attempt(wrappedValue);
     const nulls = JSON.stringify({ "u:aaaa-bbbb": "v1", "u:cccc-dddd": null }, null, 2), nullsAt = attempt(nulls);
     ok(wrappedValueAt.warns.length === 1 && wrappedValueAt.warns[0] === line("value", { status: 0, chars: wrappedValue.length, keys: 2, absent: 0 })
