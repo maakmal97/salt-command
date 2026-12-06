@@ -16,6 +16,9 @@
  *   F3  the names the lift adds are each declared once, in stmt/owner.js, and clash with nothing the customer's page declares, which carries none of them
  * 05 Dec 2026, Vendors part 5b: the baseline was written again for ONE change made on purpose, Customers' list gaining New customer, the twin of New vendor, under its notice (the twelve cases of the list); proved by taking that
  * row out of the new file and reading the old one back, byte for byte, in all 37 cases.
+ * 07 Dec 2026, Vendors part 9: the baseline was written again for the account card's changes made on purpose, which touch the thirteen card cases and no other: Orders, Notes and Also a vendor groups drawn by the shared slots, and
+ * Order for them moved out of Sign-in into Orders with its act kept (and a key, the code, a practice account's none); proved by taking those three groups out of the new file and Order for them back into Sign-in, after View as them,
+ * and reading the old one back, byte for byte, in all 13 card cases, the other 24 cases being the old file's byte for byte.
  * The baseline is test/fixtures/party-lift.snap.json: the DOM of each case as the code drew it BEFORE the lift (commit 339af6a8), written by this file's own driver under PARTY_LIFT_WRITE=1 with that commit's
  * stmt/owner.js in place, never by hand. A run under that variable writes the file and then FAILS on purpose (it checks nothing), so it can never read green. A later part that changes the account card on purpose regenerates it in its own commit, saying why. The clock is frozen (a Date that never moves), so an age reads the
  * same on every day. Every code and figure is invented. */

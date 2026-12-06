@@ -5,7 +5,7 @@
  *   2  under it a ledger of the standing: opened and how, marked sent, notifications; locked out until when, in ember
  *   3  a line of theirs waiting stands in the head with Reply, which opens their thread
  *   4  Sign-in is its own card: Send a sign-in link first, then Show a code, View as them, Order for them and Copy password, Sign out everywhere last and
- *      the width of the card; no checkbox
+ *      the width of the card; no checkbox (07 Dec 2026, Vendors part 9: Order for them is in the Orders group now, not in Sign-in)
  *   5  the Sent tick is gone (Ask F): Mark as sent while it is not, which marks it and leaves a Marked sent line; none once it is
  *   6  an ID with no account says so in its head and offers nothing it cannot do
  *   7  the page's rules: the code and the figure never wrap, the head's figure in the mono face
@@ -59,7 +59,8 @@ export async function run({ ok, pageWork }) {
     /* 2 Nov 2026 (his Orders canvas, page 2): Sign-in is rows (Show a code, View as them, Order for them) with the one filled pill under them; Copy password and
        Sign out everywhere are danger rows alone in .aend at the card's end */
     const endActs = [...a.querySelectorAll(".aend button")].map((b) => b.getAttribute("data-act")), aend = a.querySelector(".amb-settings.aend");
-    ok(t(sign.querySelector("h3.amb-settings__head")) === "Sign-in" && J(acts) === J(["acct.show-code", "acct.view-as", "acct.order-for"])
+    /* 07 Dec 2026, Vendors part 9: Order for them moved out of Sign-in into the Orders group (test/customers-mirror.mjs holds where it stands and that its act is kept), so Sign-in's rows are Show a code and View as them */
+    ok(t(sign.querySelector("h3.amb-settings__head")) === "Sign-in" && J(acts) === J(["acct.show-code", "acct.view-as"])
       /* 5 Nov 2026 (the pane, his answer B): Send a sign-in link, the one pill, is the card's pinned foot, its last child, after the ends */
       && a.querySelectorAll(".salt-pill").length === 0 && a.lastElementChild.matches(".amb-foot.afoot") && a.lastElementChild.querySelector(".apill").getAttribute("data-act") === "acct.signin-link"
       && a.lastElementChild.children.length === 1 && a.lastElementChild.firstElementChild.classList.contains("amb-pill--block")

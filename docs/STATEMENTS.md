@@ -2986,7 +2986,10 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `acct.associate` | Account card, Give and set, Make an associate (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Make an associate form with this customer chosen. |
 | `acct.rename` | Account card, the end group (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Change a name or place form with this code chosen. |
 | `acct.place` | Account card, the end group (key: the code), 06 Dec 2026 (Vendors part 8) | Opens the Place on the map form with this code chosen. |
-| `acct.order-for` | Account card | Opens an order for them, at the head of Orders. |
+| `acct.order-for` | Account card, Orders, the action row (key: the code, none for a practice account), 07 Dec 2026 (Vendors part 9: moved from Sign-in, its act kept) | Order for them: opens their own page by the master with ordering live, so New order, Review and Place are theirs, at their sealed prices. Disabled, saying No account yet, while the ID has no account. |
+| `acct.orders` | Account card, Orders, Their orders (key: the code), 07 Dec 2026 (Vendors part 9) | Opens Orders with the code in the find field, in the first part that holds one of its orders, as a vendor's `vend.orders` does. The row says "1 open, 12 done" (open is To do and Open together), counted off the orders Orders reads with no cut, where Orders lists fifty a closed stage. |
+| `acct.note` | Account card, Notes, Add a note (key: the code), 07 Dec 2026 (Vendors part 9) | Opens the sheet that writes a note on the account's code, the vendor page's own sheet (its controls are the `vend.note-*` acts below). |
+| `acct.also` | Account card, Both sides, Also a vendor (key: the code), 07 Dec 2026 (Vendors part 9) | Opens that vendor's page under Vendors. Drawn only for a code the vendors' list holds (it was bought from, or added with the Vendor role). |
 | `acct.password` | Account card | Asks on the Sheet (2 Nov 2026), then opens their sealed password straight to the clipboard, never into the page. |
 | `acct.reply` | Account card, their waiting line (key: the username) | Opens their thread under Messages. |
 | `acct.sent` | Account card | Mark as sent: marks the account sent, while it is not. |

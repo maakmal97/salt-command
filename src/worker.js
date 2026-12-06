@@ -1150,8 +1150,9 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     if (!env.SALT_LEDGER) return json({ ok: false, error: "The Desk mirror is required." }, 503);
     const book = await readBook(env.SALT_LEDGER);
     if (!book.version) return json({ ok: false, error: "The mirror is being seeded." }, 503);
+    /* 07 Dec 2026 (Vendors part 9): This customer carries the code's notes, so its read has the contact log (the Book's read holds it already; the mirror's road reads it, withContacts) */
     const reading = ofAt[1] === "reward-of" ? makerRewardReadingOf(book, ofAt[2])
-      : makerCustomerReadingOf(book, ofAt[2], new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10));
+      : makerCustomerReadingOf(await withContacts(env.SALT_LEDGER, book), ofAt[2], new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10));
     return reading.error && reading.associate === undefined && reading.customer === undefined ? json({ ok: false, error: reading.error }, 400) : json({ ok: true, reading });
   }
   const vendorAt = /^\/_internal\/maker\/vendor-of\/([A-Z][A-Z0-9-]{2,24})$/.exec(p);

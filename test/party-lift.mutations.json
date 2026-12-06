@@ -120,22 +120,22 @@
     "replace": "books.setAttribute('data-loans', a.username);"
   },
   {
-    "name": "the customer's view says every party holds loans",
+    "name": "the customer's view says every party holds loans (re-aimed 07 Dec 2026, Vendors part 9: the line carries the notes flag after it)",
     "file": "stmt/owner.js",
-    "find": "loans:!none&&!a.test&&!!a.code};",
-    "replace": "loans:true};"
+    "find": "loans:!none&&!a.test&&!!a.code, notes:",
+    "replace": "loans:true, notes:"
   },
   {
-    "name": "the customer's groups are drawn with Loans after their sign-ins",
+    "name": "the customer's groups are drawn with Loans after their sign-ins (re-aimed 07 Dec 2026, Vendors part 9: the order gained Orders, Notes and Also a vendor)",
     "file": "stmt/owner.js",
-    "find": "order:['stand','thread','sign','more','loans','give','story'],",
-    "replace": "order:['stand','thread','sign','more','story','give','loans'],"
+    "find": "order:['stand','thread','orders','sign','more','notes','loans','give','story','also'],",
+    "replace": "order:['stand','thread','orders','sign','more','notes','story','give','loans','also'],"
   },
   {
-    "name": "the customer's line waiting is no slot",
+    "name": "the customer's line waiting is no slot (re-aimed 07 Dec 2026, Vendors part 9: the order gained Orders, Notes and Also a vendor)",
     "file": "stmt/owner.js",
-    "find": "order:['stand','thread','sign','more','loans','give','story'],",
-    "replace": "order:['stand','sign','more','loans','give','story'],"
+    "find": "order:['stand','thread','orders','sign','more','notes','loans','give','story','also'],",
+    "replace": "order:['stand','orders','sign','more','notes','loans','give','story','also'],"
   },
   {
     "name": "the customer's end group takes no Copy password",

@@ -91,7 +91,10 @@ const ROWS = [
   ["Vendors' head", async (p) => { await tap(p, "nav.vendors"); }, ["vend.new"]],
   ["Needs you, Stock by book", async (p) => { await tap(p, "nav.needs"); await settle(p); }, ["need.count"]],
   ["Settings, Pricing", async (p) => { await tap(p, "nav.shop"); await tap(p, "part.shop.pricing"); }, ["shop.sizes", "shop.reminders"]],
-  ["the account card", async (p) => { await account(p); }, ["acct.gift", "acct.rewards", "acct.offsets", "acct.associate", "acct.loan", "acct.rename", "acct.place", "acct.repay"]],
+  /* 07 Dec 2026 (Vendors part 9): and the account card's new rows, Their orders, Order for them (both in Orders), Add a note (in Notes) and Also a vendor (under Both sides, drawn once the vendors' list is read) */
+  ["the account card", async (p) => { await account(p); }, ["acct.gift", "acct.rewards", "acct.offsets", "acct.associate", "acct.loan", "acct.rename", "acct.place", "acct.repay", "acct.orders", "acct.order-for", "acct.note", "acct.also"]],
+  /* 07 Dec 2026 (Vendors part 9): Add a note opens the vendor page's sheet from the account card: its field, its day, Send, Open the vault (the vault is shut) and Close */
+  ["the account card's Add a note sheet", async (p) => { await account(p); await tap(p, "acct.note", "CX1-ZED"); await settle(p); }, ["vend.note-text", "vend.note-next", "vend.note-send", "vend.note-vault", "vend.sheet-close"], async (p) => { await tap(p, "vend.sheet-close"); await settle(p); }],
   /* 06 Dec 2026 (review round 1 of Part 8): the rows the first reading of this tool left out. A vendor's page: Lend or borrow, the end group's two rows and Log a purchase; a cancelled order's card under Ended: Reopen the order;
      a purchase's Change sheet: Other fields (closed after it is read) */
   ["a vendor's page", async (p) => { await tap(p, "nav.vendors"); await settle(p); await tap(p, "vend.open", "a:SP2-LUM"); await settle(p); await settle(p); }, ["vend.loan", "vend.rename", "vend.place", "vend.log"]],
@@ -170,6 +173,11 @@ try {
       await closeAny(q); await tap(q, "nav.shop"); await tap(q, "part.shop.pricing"); await settle(q);
       const rowsBad = await measureRows(q, ["shop.sizes", "shop.reminders"]);
       report(rowsBad.bad.length > 0, `${width}px independent 20px row mutation is red`, JSON.stringify(rowsBad.bad.slice(0, 2)));
+      /* 07 Dec 2026 (Vendors part 9): and the same rule on the note sheet's pill and Close makes them 20px high, which the sheet's measure finds */
+      await q.addStyleTag({ content: ".amb-pill, .amb-circle { min-height: 20px !important; height: 20px !important; padding-block: 0 !important; }" });
+      await account(q); await tap(q, "acct.note", "CX1-ZED"); await settle(q);
+      const sheetBad = await measureRows(q, ["vend.note-send", "vend.sheet-close"]);
+      report(sheetBad.bad.length > 0, `${width}px independent 20px note sheet mutation is red`, JSON.stringify(sheetBad.bad.slice(0, 2)));
       await probe.close();
     }
     report(rows.length === HOMES.length, `${width}px every form was opened from its home (${rows.length})`);

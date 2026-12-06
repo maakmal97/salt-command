@@ -678,10 +678,10 @@
     "replace": "order:['stand','vorders','prices','deliveries','notes','vloans','also'],\n    slots:{vorders:function(c, a, ctx){ partyOrders(c, a, ctx); }, prices:vendorPrices,"
   },
   {
-    "name": "M5 the account card draws the orders group",
+    "name": "M5 the account card draws the orders group twice (re-aimed 07 Dec 2026, Vendors part 9: the account card draws it once now, as Part 9 gave it)",
     "file": "stmt/owner.js",
-    "find": "order:['stand','thread','sign','more','loans','give','story'],",
-    "replace": "order:['stand','orders','thread','sign','more','loans','give','story'],"
+    "find": "order:['stand','thread','orders','sign','more','notes','loans','give','story','also'],",
+    "replace": "order:['stand','thread','orders','orders','sign','more','notes','loans','give','story','also'],"
   },
   {
     "name": "D7 the empty vendor's line names a book",
@@ -714,10 +714,10 @@
     "replace": "det.appendChild(el('summary',null,'The figures'));"
   },
   {
-    "name": "D2 a button draws a class no layer has",
+    "name": "D2 a button draws a class no layer has (re-aimed 07 Dec 2026, Vendors part 9: Add a note is drawn by the account card now too, so a class on it is one Customers draws; the foot's pill is the vendor page's alone)",
     "file": "stmt/owner.js",
-    "find": "add=aBtn('Add a note','amb-action','vend.note',a.code);",
-    "replace": "add=aBtn('Add a note','amb-action vend-card','vend.note',a.code);"
+    "find": "var b=aBtn(WORD.logPurchase,'amb-pill amb-pill--block apill','vend.log',a.code);",
+    "replace": "var b=aBtn(WORD.logPurchase,'amb-pill amb-pill--block apill vend-card','vend.log',a.code);"
   },
   {
     "name": "D2 a hook is no longer drawn",

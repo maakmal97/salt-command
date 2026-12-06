@@ -6,10 +6,10 @@
   "replace": "draftRoot.appendChild(card);"
  },
  {
-  "name": "Order for them takes View as them's act",
+  "name": "Order for them takes View as them's act (re-aimed 07 Dec 2026, Vendors part 9: the action is a row of the Orders group's acts now)",
   "file": "stmt/owner.js",
-  "find": "aBtn('Order for them','amb-action','acct.order-for')",
-  "replace": "aBtn('Order for them','amb-action','acct.view-as')"
+  "find": "['Order for them','acct.order-for',function(){ makerForAccount(a); }",
+  "replace": "['Order for them','acct.view-as',function(){ makerForAccount(a); }"
  },
  {
   "name": "an account row opens through no act (re-aimed 05 Dec 2026, Vendors part 5a: the line moved with the lift; review round 1: the replacement is a clean act and the section checks the row before it clicks it, where it had been a stray quote that stopped the page's script)",

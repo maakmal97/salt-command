@@ -299,9 +299,11 @@ export function makerRewardReadingOf(book, code) {
   const a = accountOwner(book, code);
   return a.error ? a : rewardReading(book, a.owner, { rid: null });
 }
+/* 07 Dec 2026 (Vendors part 9, the account card's Notes group): the code's notes (the contacts rows of how note, newest first, their own fields only) ride on this reading for every roster code, a customer or none, as the
+   vendor's page carries them: codes and the words he sent after the name check on his device, no name and no place. A delivery mark is a lot's and stands on the vendor's page alone. */
 export function makerCustomerReadingOf(book, code, today) {
   const a = accountOwner(book, code);
-  return a.error ? a : customerReadingFor(book, a.owner, null, today);
+  return a.error ? a : { ...customerReadingFor(book, a.owner, null, today), notes: contactRows((book.contacts || []).filter(object), a.owner, ["note"]) };
 }
 function customerReadingFor(book, owner, rid, today) {
   const loyal = loyalReading(book, owner, { rid, today });
@@ -471,6 +473,14 @@ export function vendorList(book, today) {
 }
 const NO_TALLY = { lots: 0, lead: null, leadOf: 0, onTime: 0, timed: 0, short: 0, ordered: 0, quality: null, marked: 0, cancelled: 0, never: 0 };
 const NOTE_KEYS = ["date", "how", "next", "note", "at", "lot", "onTime", "quality", "short"];
+/* 07 Dec 2026 (Vendors part 9): THE CONTACT LOG AS A PAGE READS IT, one function for both sides: this code's contacts rows of the kinds asked (a vendor's page reads a note and a delivery mark, the account card a note), newest first,
+   each carrying its own fields only (never its party, or the Desk's own messages). A resale account's rows are its owner's (ownerCode). */
+function contactRows(marks, code, hows) {
+  const E = POSITION_ENGINE;
+  return marks.filter((c) => hows.includes(c.how) && typeof c.party === "string" && E.ownerCode(c.party) === code)
+    .map((c) => Object.fromEntries(NOTE_KEYS.filter((k) => c[k] !== undefined).map((k) => [k, c[k]])))
+    .sort((x, y) => String(y.at || y.date || "").localeCompare(String(x.at || x.date || "")));
+}
 export function vendorReading(book, code, today) {
   const a = accountOwner(book, code);
   if (a.error) return a;
@@ -496,9 +506,7 @@ export function vendorReading(book, code, today) {
   const spend = { months: [...months.values()].sort((x, y) => (x.month < y.month ? 1 : -1)).slice(0, 12).map((r) => ({ month: r.month, goods: r2(r.goods), freight: r2(r.freight) })),
     share: Object.fromEntries(mine.map((r) => [r.book, r.share])) };
   const dv = E.vendorDeliveries(booked.map((e) => e.p), w.today, { key, marks: w.marks })[0];
-  const notes = w.marks.filter((c) => (c.how === "note" || c.how === "delivery") && typeof c.party === "string" && E.ownerCode(c.party) === code)
-    .map((c) => Object.fromEntries(NOTE_KEYS.filter((k) => c[k] !== undefined).map((k) => [k, c[k]])))
-    .sort((x, y) => String(y.at || y.date || "").localeCompare(String(x.at || x.date || "")));
+  const notes = contactRows(w.marks, code, ["note", "delivery"]);
   const loans = (book.state.loans || []).filter((l) => object(l) && typeof l.party === "string" && E.ownerCode(l.party) === code).map((l) => {
     const cash = l.form === "cash", paid = (l.repaid || []).reduce((s, part) => s + (+((cash ? part.rm : part.kg)) || 0), 0), value = +(cash ? +l.valueRM : +l.valueKg) || 0;
     return { rid: l.rid || null, party: l.party, date: l.date || null, product: l.product || "salt", form: cash ? "cash" : "salt", value: r2(value), repaid: r2(paid),

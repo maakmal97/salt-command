@@ -1,9 +1,9 @@
 [
   {
-    "name": "1 by code is the reading by key",
+    "name": "1 by code is the reading by key (re-aimed 07 Dec 2026, Vendors part 9: the line now carries the notes beside the reading)",
     "file": "src/maker-inputs.js",
-    "find": "  return a.error ? a : customerReadingFor(book, a.owner, null, today);",
-    "replace": "  return a.error ? a : customerReadingFor(book, a.owner, null, null);"
+    "find": "a.error ? a : { ...customerReadingFor(book, a.owner, null, today), notes:",
+    "replace": "a.error ? a : { ...customerReadingFor(book, a.owner, null, null), notes:"
   },
   {
     "name": "2 the reward by code",

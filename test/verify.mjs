@@ -53914,5 +53914,10 @@ await (async () => {
   await (await import("./record-retired.mjs")).run({ ok, pageWork });
 })();
 
+section("01 Dec 2026: Vendors part 9: the mirror on Customers, the account card's Orders, Notes and Also a vendor groups drawn by the vendor page's own slots, Order for them moved into Orders with its act, the code's notes read with This customer, and Add a note through the one sender with its name check");
+await (async () => {
+  await (await import("./customers-mirror.mjs")).run({ ok, pageWork });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

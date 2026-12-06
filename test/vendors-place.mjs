@@ -174,8 +174,10 @@ export async function run({ ok, pageWork }) {
     enter(d, "customers", "accounts"); await p.work.quiet(); spy();
     await press(p, byAct(d, "acct.open", "a:abcd-efgh"));
     const log3 = spy();
-    ok(calls(log3, "partyPage").length === 1 && calls(log3, "partyPage")[0].side === "customer" && calls(log3, "partyOpen")[0].side === "customer" && !log3.some((c) => c.fn.startsWith("slot:")),
-      "M5 the account card is drawn by the same partyPage with the side customer, and draws none of the new slots until Part 9: " + J(log3.map((c) => c.fn + ":" + c.side)));
+    /* 07 Dec 2026, Vendors part 9: the account card draws the three slots now, Orders, Notes and Also a vendor, each with the side customer (test/customers-mirror.mjs holds what they draw and that they are the vendor page's own functions) */
+    const slotsC = log3.filter((c) => c.fn.startsWith("slot:")).map((c) => c.fn + ":" + c.side);
+    ok(calls(log3, "partyPage").length === 1 && calls(log3, "partyPage")[0].side === "customer" && calls(log3, "partyOpen")[0].side === "customer" && J(slotsC) === J(["slot:orders:customer", "slot:notes:customer", "slot:also:customer"]),
+      "M5 the account card is drawn by the same partyPage with the side customer, and by the same three slots, Orders, Notes and Also, which Part 9 gave it: " + J(log3.map((c) => c.fn + ":" + c.side)));
     await toVendors(p);
   }
   await toVendors(p); await openVendor(p, "SP2-LUM");

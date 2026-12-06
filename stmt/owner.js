@@ -541,7 +541,7 @@ export const OWNER_JS = `
   /* THE CUSTOMER'S SIDE of the party page: its view for the head, its rows of Where it stands, its own groups (their line waiting, Sign-in, what prices them, their sign-ins), the end group's two rows, and the foot's pill */
   function acctView(a){
     var u=a.username, none=a.account===false;
-    return {id:u, title:a.test?testName(a):(a.code||u), code:a.test?'':a.code, plain:!!a.test, state:acctState(a), under:u, hint:differsLine(a), loans:!none&&!a.test&&!!a.code};
+    return {id:u, title:a.test?testName(a):(a.code||u), code:a.test?'':a.code, plain:!!a.test, state:acctState(a), under:u, hint:differsLine(a), loans:!none&&!a.test&&!!a.code, notes:!a.test&&!!a.code};
   }
   function acctStand(a, standRow){
     var none=a.account===false;
@@ -572,17 +572,16 @@ export const OWNER_JS = `
     var mark=aBtn('Mark as sent','amb-action','acct.sent');
     var pn=sign.foot(''); pn.className='amb-settings__foot anote'; pn.setAttribute('role','status');
     ctx.pn=pn;
-    var hob=aBtn('Show a code','amb-action','acct.show-code'), open=aBtn('View as them','amb-action','acct.view-as'), orderFor=aBtn('Order for them','amb-action','acct.order-for');
+    var hob=aBtn('Show a code','amb-action','acct.show-code'), open=aBtn('View as them','amb-action','acct.view-as');   /* 07 Dec 2026 (Vendors part 9): Order for them moved to the Orders group (acctOrders), its act kept */
     var pwb=aBtn('Copy password','amb-action amb-action--danger','acct.password'), sob=aBtn('Sign out everywhere','amb-action amb-action--danger','acct.signout-all');
     sob.classList.add('asignout');
-    [hob, open, orderFor, mark].forEach(function(b){ sign.add(b); });
+    [hob, open, mark].forEach(function(b){ sign.add(b); });
     ctx.pwb=pwb; ctx.sob=sob;
-    [hob, open, orderFor, pwb, sob].forEach(function(b){ if(none){ b.disabled=true; b.title=why; } });
+    [hob, open, pwb, sob].forEach(function(b){ if(none){ b.disabled=true; b.title=why; } });
     if(!none&&!a.pwMaster){ pwb.disabled=true; pwb.title='Password not stored yet.'; }
     hob.addEventListener('click', function(){ if(!none) showHandover(a, hob); });
     /* S9 9.5: View as them, their own page, read only */
     open.addEventListener('click', function(){ openAcct(a); });
-    orderFor.addEventListener('click', function(){ makerForAccount(a); });
     /* 2 Nov 2026: asked on the Sheet first, as every row in ember is; then opened and copied as before */
     pwb.addEventListener('click', async function(){
       if(none||!a.pwMaster) return;
@@ -642,6 +641,55 @@ export const OWNER_JS = `
       endList.add(rn); endList.add(pl);
     }
     endList.add(pwb); endList.add(sob);
+  }
+  /* 07 Dec 2026 (Vendors part 9, docs/plan-vendors.html "One idea, two sides"; the canvas AccountPhone and AccountWide1180): THE ACCOUNT CARD'S ORDERS, NOTES AND ALSO A VENDOR, the twins of the vendor page's, drawn by the same slots (PARTY_SLOT.orders, notes and also)
+     with the customer's side: Orders holds the row ("1 open, 12 done"), which opens Orders found by the code, and Order for them (moved here from Sign-in, its act kept); Notes the journal of the code's notes and Add a note, the one sheet and
+     sender the vendor's page uses; Also a vendor the one row, standing only for a code the vendors' list holds, which opens that vendor's page. */
+  /* the orders of an account as Orders files them: the same reading (makerData) and the same rules, the code found as the find field finds it, counted with no cut, where Orders lists fifty of a closed stage. open is every order not
+     yet done or ended (the rail's rule of 3 Nov 2026, ordOpenCount: a site order open by its status and filed in To do or Open, a row, a trip or a day of the book not done or ended); a closed order that waits on him is counted as the
+     stage it closed in. A purchase is no order of theirs. null until the orders are read */
+  function acctOrderCount(code){
+    var m=makerData; if(!m||!code) return null;
+    var n={open:0, done:0, ended:0}, key=function(x){ return String(x||'').toLowerCase().replace(/\\s+/g,''); }, want=key(code);
+    (m.orders||[]).forEach(function(o){
+      var f=ordFiled(o);
+      if(o.test||!f||key(codeOfParty({order:o})).indexOf(want)<0) return;
+      if(ordOpen(o)&&(f==='todo'||f==='open')) n.open++; else if(orderPartsOf(o)==='orders.done') n.done++; else n.ended++;
+    });
+    [].concat(m.rows||[], m.trips||[], m.sameDay||[]).forEach(function(g){
+      if(key(g.party).indexOf(want)<0) return;
+      if(g.stage==='done') n.done++; else if(g.stage==='ended') n.ended++; else n.open++;
+    });
+    return n;
+  }
+  function acctOrders(a){
+    var has=!a.test&&!!a.code, n=has?acctOrderCount(a.code):null;
+    return {value:has?(n?ordersWord(n):'Not read yet'):null, act:'acct.orders', key:has?a.code:'', open:function(){ ordersFor(a.code); },
+      acts:[['Order for them','acct.order-for',function(){ makerForAccount(a); }, a.account===false?'No account yet':'']]};
+  }
+  /* the code's notes are read with This customer, as the card's prices are (GET /all/maker/customer-of/<CODE>, which carries the contacts rows of how note); a read that failed is said in the journal's place */
+  function acctNotes(a, put){
+    readingOf('customer-of', a.code, function(r){ put(r&&r.error?null:journalRows(r&&r.notes, a.code)); });
+    return null;
+  }
+  /* Also a vendor: a code the vendors' list holds (it was bought from, or added with the Vendor role) says what stands between you and it, as a vendor's row does, and opens its page; none until that list is read */
+  function acctAlso(a){
+    var v=!a.test&&a.code&&vList?vList.vendors.filter(function(x){ return x.code===a.code; })[0]:null;
+    if(!v) return null;
+    var sum=[['toPay',' to pay'],['onWay',' on the way'],['onOrder',' on order'],['owedBack',' owed back']].filter(function(k){ return v[k[0]]>0.004; })[0];
+    return {word:'Also a vendor', value:sum?rmShort(v[sum[0]])+sum[1]:vendorState(v).word, act:'acct.also', key:a.code,
+      open:function(){ showPlace('vendors','vendors',{fresh:true,push:true}); partyOpen('vendor', a.code); }};
+  }
+  /* the open card's two rows that rest on a reading which may be read after the card is drawn (the orders, and the vendors' list): the Orders row's figure said again in place, and Also a vendor put in before the end group or taken
+     away, as that reading says. Called when either is read. */
+  function acctLive(){
+    var card=document.querySelector('#aopen .oacct'); if(!card) return;
+    var S=SIDES.customer, a=S.look(card.getAttribute('data-acct')); if(!a) return;
+    var o=S.orders(a), val=card.querySelector('.aorders [data-act="'+o.act+'"] .amb-setting__value');
+    if(val&&o.value!=null&&val.textContent!==o.value) val.textContent=o.value;
+    var now=S.alsoRow(a), was=card.querySelector('.aalso');
+    if(!now&&was) was.remove();
+    else if(now&&!was){ var hold=el('div'); partyAlso(hold, a, {S:S}); card.insertBefore(hold.firstChild, card.querySelector('.aend')); }
   }
   /* 06 Dec 2026 (Vendors part 8, Record retired): WHAT HE GIVES OR SETS ON A CUSTOMER sits on their card, one row a form, each opening that form in the forms' sheet with this code in it: Gift (stock at cost),
      Rewards (what they hold, given or taken off what they owe), Offsets (units off an order they already have) and Make an associate. The form is the one that sends; a row sends nothing. */
@@ -737,7 +785,7 @@ export const OWNER_JS = `
     /* 1 Nov 2026: a redraw while the read is out draws new boxes, and each waits for the read, so none is left hidden */
     if(ofReads[k]){ (ofWait[k]=ofWait[k]||[]).push(paint); return; }
     ofReads[k]={reading:true};
-    refs('/all/maker/'+kind+'/'+encodeURIComponent(code)).then(function(j){ ofReads[k]=j&&j.reading||{}; }, function(){ ofReads[k]={}; })
+    refs('/all/maker/'+kind+'/'+encodeURIComponent(code)).then(function(j){ ofReads[k]=j&&j.reading||{}; }, function(){ ofReads[k]={error:'The read failed.'}; })   /* 07 Dec 2026 (Vendors part 9): a read that failed says so, so Notes can tell it from a reading with none */
       .then(function(){ var r=ofReads[k], wait=ofWait[k]||[]; delete ofWait[k]; [paint].concat(wait).forEach(function(f){ f(r); }); delete r.reading; setTimeout(function(){ delete ofReads[k]; }, 60000); });
   }
   function pctSection(a, cat, books, partner){
@@ -1052,8 +1100,10 @@ export const OWNER_JS = `
       [function(a){ return a.flag==='pend'; }, function(a, t){ return {word:'Agreed', fig:rmShort(t.pend), hot:false}; }],
       [function(){ return true; }, function(){ return {word:'Owed', fig:'Nil', hot:false}; }]
     ],
-    stand:acctStand, standFoot:acctStandFoot, order:['stand','thread','sign','more','loans','give','story'],
+    /* 07 Dec 2026 (Vendors part 9): Orders after their line waiting, Notes after what prices them, Also a vendor before the end group, as the canvas AccountPhone draws them; each of the three is the shared slot of that name */
+    stand:acctStand, standFoot:acctStandFoot, order:['stand','thread','orders','sign','more','notes','loans','give','story','also'],
     slots:{thread:acctSlotThread, sign:acctSlotSign, more:acctSlotMore, give:acctSlotGive, story:acctSlotStory}, pill:acctPill, end:acctEnd,
+    orders:acctOrders, notes:acctNotes, noteAct:'acct.note', addNote:noteSheet, alsoRow:acctAlso,
     box:function(){ return rlist; }, find:function(){ return rq; }, bar:'#afil button[data-f]', filters:FILTER, get:function(){ return aFilter; }, set:function(v){ aFilter=v; }, draw:drawRoster,
     pool:function(){ return sheet?sheetRows:OWNER.accounts; }, ready:function(){ return !!sheet; }, hay:function(a){ return (a.code||'')+' '+a.username; },
     head:function(pool){ countSent(); drawALead(pool); }, none:'Nothing matches that.',
@@ -1370,7 +1420,7 @@ export const OWNER_JS = `
     setCount('vendors', pool.filter(function(v){ return v.state==='now'; }).length);
   }
   function drawVendorList(){ if(OWNER) partyList('vendor'); }
-  function drawVendors(){ drawVendorList(); drawCompare(); }
+  function drawVendors(){ drawVendorList(); drawCompare(); acctLive(); }
   async function loadVendors(quiet){
     if(vBusy||(quiet===true&&lotsReading)) return;   /* 06 Dec 2026 (Vendors part 7): a quiet read while Orders' or Needs you's read of the same is out waits for that one */
     vBusy=true;
@@ -1443,21 +1493,29 @@ export const OWNER_JS = `
   /* Orders, Notes and Also a: the groups both pages draw, one function each, the side saying what is in them (S.orders, S.notes, S.addNote, S.also) */
   function partyOrders(c, a, ctx){
     var o=ctx.S.orders(a), g=aGroup('Orders','aorders'); g.setAttribute('aria-label','Orders');
-    var row=aOpens('Their orders', o.value, o.act, o.key); row.addEventListener('click', o.open); g.add(row);
-    o.acts.forEach(function(x){ var b=aBtn(x[0],'amb-action',x[1],o.key); b.addEventListener('click', x[2]); g.add(b); });
+    /* 07 Dec 2026 (Vendors part 9): a side with no orders to count (a practice account has no code) draws its actions alone, and an action it cannot offer is shown and says why (x[3]) */
+    if(o.value!=null){ var row=aOpens('Their orders', o.value, o.act, o.key); row.addEventListener('click', o.open); g.add(row); }
+    o.acts.forEach(function(x){ var b=aBtn(x[0],'amb-action',x[1],o.key); if(x[3]){ b.disabled=true; b.title=x[3]; } b.addEventListener('click', x[2]); g.add(b); });
     c.appendChild(g);
   }
-  function vendorOrders(a){
-    var o=a.orders||{}, bits=[];
+  /* "2 open, 17 done": what a party's orders stand at, in the one wording both pages give the Orders row (07 Dec 2026, Vendors part 9: the account card's row says it as the vendor's page does) */
+  function ordersWord(o){
+    var bits=[];
     if(o.open) bits.push(o.open+' open');
     if(o.done) bits.push(o.done+' done');
     if(o.ended) bits.push(o.ended+' ended');
-    return {value:bits.length?bits.join(', '):'None yet', act:'vend.orders', key:a.code, open:function(){ ordersFor(a.code); },
+    return bits.length?bits.join(', '):'None yet';
+  }
+  function vendorOrders(a){
+    var o=a.orders||{};
+    return {value:ordersWord(o), act:'vend.orders', key:a.code, open:function(){ ordersFor(a.code); },
       acts:[[WORD.logPurchase,'vend.orders-log',function(ev){ purchaseFor(a.code, ev&&ev.currentTarget); }]]};
   }
   /* a note's or a mark's words, as the journal says them: the day he gave and the words as sent; a mark says what it found of the delivery first */
-  function vendorNotes(a){
-    return (a.notes||[]).slice().sort(function(x, y){ return String(y.at||y.date||'').localeCompare(String(x.at||x.date||'')); }).map(function(n){
+  function vendorNotes(a){ return journalRows(a.notes, a.code); }
+  /* 07 Dec 2026 (Vendors part 9): the journal's rows of a code's contacts, newest first, as either page says them (the vendor's page reads notes and delivery marks off its page, the account card notes off This customer's reading) */
+  function journalRows(notes, code){
+    return (notes||[]).slice().sort(function(x, y){ return String(y.at||y.date||'').localeCompare(String(x.at||x.date||'')); }).map(function(n){
       var mark=n.how==='delivery', text=[];
       if(mark){
         var bits=[];
@@ -1468,13 +1526,22 @@ export const OWNER_JS = `
       }
       if(n.note) text.push(n.note+(/[.!?]$/.test(n.note)?'':'.'));
       if(!mark&&n.next) text.push('Follow up on '+fmtWhen(n.next)+'.');
-      return {at:n.at||n.date, ref:mark?n.lot:a.code, kind:mark?'Delivery':'Note', text:text.join(' '), by:mark?'You, on Goods received':'You, on Salt Admin'};
+      return {at:n.at||n.date, ref:mark?n.lot:code, kind:mark?'Delivery':'Note', text:text.join(' '), by:mark?'You, on Goods received':'You, on Salt Admin'};
     });
   }
   function partyNotes(c, a, ctx){
+    if(ctx.v.notes===false) return;   /* 07 Dec 2026 (Vendors part 9): a practice account holds no code to write a note against */
     var sec=el('section','asec anotes'); sec.setAttribute('aria-label','Notes'); sec.appendChild(el('h2','amb-section','Notes'));
-    var list=ctx.S.notes(a);
-    if(list.length){
+    var g=aGroup(null,'anoteact'), add=aBtn('Add a note','amb-action',ctx.S.noteAct,a.code);
+    g.add(add); var said=g.foot(vSaid); said.setAttribute('role','status'); said.setAttribute('data-note-said',''); ctx.said=said;
+    add.addEventListener('click', function(){ ctx.S.addNote(a, add, ctx); });
+    sec.appendChild(g);
+    /* the journal stands over the group. A side that has its notes in hand (the vendor's page, from its reading) answers a list; one that reads them as the card is drawn (the account card's, from This customer's reading)
+       answers none and hands them to put when they are read, or null when they could not be, which is said in the journal's place */
+    function put(list){
+      [].forEach.call(sec.querySelectorAll(':scope > .amb-stack, :scope > .anote'), function(n){ n.remove(); });
+      if(list===null){ sec.insertBefore(el('p','amb-field__hint anote bad amb-neg','Their notes could not be read.'), g); return; }
+      if(!list.length) return;
       var box=el('div','amb-stack'), ol=el('ol','amb-journal');
       list.forEach(function(n){
         var li=el('li','amb-journal__entry'), meta=el('p','amb-journal__meta'), t=document.createElement('time');
@@ -1483,12 +1550,11 @@ export const OWNER_JS = `
         li.appendChild(meta); li.appendChild(el('p','amb-journal__text',n.text)); li.appendChild(el('span','amb-journal__by',n.by));
         ol.appendChild(li);
       });
-      box.appendChild(ol); sec.appendChild(box);
+      box.appendChild(ol); sec.insertBefore(box, g);
     }
-    var g=aGroup(null,'anoteact'), add=aBtn('Add a note','amb-action','vend.note',a.code);
-    g.add(add); var said=g.foot(vSaid); said.setAttribute('role','status'); said.setAttribute('data-note-said',''); ctx.said=said;
-    add.addEventListener('click', function(){ ctx.S.addNote(a, add, ctx); });
-    sec.appendChild(g); c.appendChild(sec);
+    c.appendChild(sec);
+    var got=ctx.S.notes(a, put);
+    if(got) put(got);
   }
   function partyAlso(c, a, ctx){
     var x=ctx.S.alsoRow(a); if(!x) return;
@@ -1933,7 +1999,7 @@ export const OWNER_JS = `
     ],
     stand:vendorStand, standFoot:vendorStandFoot, order:['stand','orders','prices','deliveries','notes','vloans','also'],
     slots:{prices:vendorPrices, deliveries:vendorDeliveries, vloans:vendorLoans}, pill:vendorPill, end:vendorEnd,
-    orders:vendorOrders, notes:vendorNotes, addNote:noteSheet, alsoRow:vendorAlso,
+    orders:vendorOrders, notes:vendorNotes, noteAct:'vend.note', addNote:noteSheet, alsoRow:vendorAlso,
     box:function(){ return document.getElementById('vlist'); }, find:function(){ return document.getElementById('vq'); }, bar:'#vfil button[data-f]', filters:VFILTER,
     get:function(){ return vFilter; }, set:function(v){ vFilter=v; }, draw:drawVendorList,
     pool:function(){ return vList?vList.vendors:[]; }, ready:function(){ return !!vList; }, hay:function(v){ return v.code; },
@@ -1947,7 +2013,7 @@ export const OWNER_JS = `
     tile:'avend'
   };
   /* an account as it opens (S9 9.3) */
-  function acctPane(box, a){ box.appendChild(acctCard(a)); }
+  function acctPane(box, a){ vSaid=''; box.appendChild(acctCard(a)); }   /* 07 Dec 2026 (Vendors part 9): the note's answer line belongs to the page it was sent from, as a vendor page's is cleared when it opens */
   /* 15 Nov 2026 (Ambient 0.7.2): the count on a place's tab, through the page's tabCount: its figure, hidden at nought, and the tab's name */
   function setCount(m, n){ [].slice.call(document.querySelectorAll('[data-count="'+m+'"]')).forEach(function(c){ tabCount(c,n); }); }
   /* ---- THE GUEST LINKS, on the same gated route -------------------------------------------
@@ -6284,6 +6350,7 @@ export const OWNER_JS = `
     ordClosedAll=closedAll; ordTripsError=makerData.tripsError||'';
     drawOrderList(list,entries);
     paintOrdCounts();
+    acctLive();   /* 07 Dec 2026 (Vendors part 9): the open account's Orders row counts what was just read */
     drawOrderPane();
     drawDeskRows(draftRoot,queueRoot,pendingRows);
     apBarDraw();
