@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    whenever the queue held anything, so an acknowledged, refused or stuck entry went every ten
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. */
-var SALT_BUILD_ID="371d2333d18a53f2";
+var SALT_BUILD_ID="de86dae5e9d19db9";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -15104,7 +15104,13 @@ function snapCtx(){return snapCtx._c||(snapCtx._c={
   fn:{lateOf(code){return lateOf(code);},buyerProfile(p,code){return buyerProfile(code,p);},driftOfNow(p,code){return driftOfNow(code,p);},driftOf(p,code){return driftOf(code,p);}},
   W:{get buyUnits(){return buyUnits;},get selfUse(){return selfUse;},get soldUnits(){return soldUnits;},get wavgBuy(){return wavgBuy;},get stockCost(){return stockCostFor(PROD);}}});}
 function posInputs(pr){return SNAPSHOT_ENGINE.posInputs(snapCtx(),pr||PROD);}
-function recompute(){
+/* 07 DEC 2026, W1-S1 S3: A BARE recompute() HOLDS ONE MEMO FOR ITS LENGTH (taskMemo, beside renderMemo). Outside a render its board walked
+   the market afresh on every ask, twelve walks for one recompute (the frozen book on 20 Nov 2026, in jsdom), and on his phone it cost 239
+   to 334 ms against 23 to 27 ms with a memo held. SALT_PERF wraps recompute by its name, so the held call runs the body, recomputeNow, and
+   never the name again: one bare recompute stays one timed entry. Inside a render it is a plain call. Nothing kept survives the call, as
+   nothing survives a render. */
+function recompute(){return taskMemo(recomputeNow);}
+function recomputeNow(){
   restockFor._c=null;   // the restock plan is read off this book, so it is dropped with it
   stockCostFor._c=null;   // and every book's inventory rate, read off the book as it now stands (26 Sep 2026)
   const W=POSITION_ENGINE.walk(posInputs());
@@ -15337,7 +15343,12 @@ function liveBooks(){return PROD_IDS.filter(p=>pSales(p).length||pPurch(p).lengt
 /* F1 (19 Oct 2026): the book in view is walked LAST, so its walk is already the one the page needs when the loop ends and the old
    closing recompute() (a second walk of that book, every call) is skipped; the answer keeps the books' order. If the loop
    throws, or the view's book is not live, the closing walk is made as before. */
-function eachBook(fn){const keep=PROD,live=liveBooks(),order=live.indexOf(keep)<0?live:live.filter(p=>p!==keep).concat([keep]),got={};
+/* 07 DEC 2026, W1-S1 S3: eachBook() HOLDS ONE MEMO ACROSS ITS BOOKS (taskMemo), as a render holds one when it counts the rail, so the rail's
+   count once the desk settles, bookBand and expLights outside a render read each book's market and cost stack once, not once an ask: one
+   bare allActions() walked the market 367 times, and held walks it once (the frozen book on 20 Nov 2026, in jsdom). A book's own walk is
+   never served to another, since every key names its book. Nothing kept survives the call, as nothing survives a render. */
+function eachBook(fn){return taskMemo(()=>eachBookNow(fn));}
+function eachBookNow(fn){const keep=PROD,live=liveBooks(),order=live.indexOf(keep)<0?live:live.filter(p=>p!==keep).concat([keep]),got={};
   let walked=false;
   try{order.forEach(p=>{PROD=p;recompute();walked=(p===keep);got[p]=fn(p);});}
   finally{PROD=keep;if(!walked)recompute();}
@@ -15346,13 +15357,20 @@ function eachBook(fn){const keep=PROD,live=liveBooks(),order=live.indexOf(keep)<
    badge) and approachSplit twenty times across four books: 2 and 20 calls, about 170 of its 230 ms, measured in jsdom.
    render() opens RENDER_MEMO and closes it in a finally, so a read inside one render is made once and reused, and a
    read outside a render (a tap, apLoad's or ordLoad's continuation, a chart drawn after the script loads, the suite, a
-   tool) computes fresh. Nothing inside a render changes the book, the vault, a filter or storage, and render() is
+   tool) computes fresh, except inside a bare recompute() or eachBook(), which holds the memo for its own length (taskMemo,
+   below, 07 Dec 2026). Nothing inside a render changes the book, the vault, a filter or storage, and render() is
    synchronous, so there is nothing to invalidate. NOTHING IN RENDER_MEMO SURVIVES THE RENDER, because actions() carries ID() text:
    names while the vault is open, and the lock is lockVault(); render(). (From F1, 19 Oct 2026, the To do list, the band and each book's approach
    list ALSO live in sessionMemo, below, against the whole of badgeKey including the vault, so a lock still never serves a name.) A reader whose answer moves with the book in
    view keys by PROD, as approachSplit does; allActions walks every book and puts PROD back, so it needs no key. */
 let RENDER_MEMO=null;
 function renderMemo(k,f){if(!RENDER_MEMO)return f();return (k in RENDER_MEMO)?RENDER_MEMO[k]:(RENDER_MEMO[k]=f());}
+/* 07 DEC 2026, W1-S1 S3: ONE BARE ENGINE TASK HOLDS THE RENDER'S MEMO FOR ITS LENGTH. taskMemo(f) runs f with RENDER_MEMO open when none
+   is: set before, dropped in a finally (a throw included), and only by the call that set it. Inside a render, the late draw pass or a task
+   already holding it, it is a plain call, so their memo is neither replaced nor dropped. Its two callers are recompute() and eachBook(),
+   so a bare one reads as a render reads: every key names its book, or (`all`, `bk`) reads every book or leaves the book in view out.
+   NOTHING KEPT SURVIVES THE CALL, as nothing survives a render: no figure is held past it, and no ID() text. */
+function taskMemo(f){if(RENDER_MEMO)return f();RENDER_MEMO={};try{return f();}finally{RENDER_MEMO=null;}}
 /* F1 (19 Oct 2026): OPEN ONCE. The render's memo dies with the render, so a chart drawn after the library loads, a second open of
    the same part and the rail all walked every book again for the same answer. sessionMemo keeps a derived read between renders
    against the whole of badgeKey (without the book in view, which each read names itself), and drops all of it the moment one
@@ -25168,9 +25186,19 @@ function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_
   try{if(window.PerformanceObserver&&(PerformanceObserver.supportedEntryTypes||[]).indexOf('longtask')>=0)
     new PerformanceObserver(l=>l.getEntries().forEach(e=>{P.n.long++;put({k:'long',t:Math.round(e.startTime),ms:Math.round(e.duration)});})).observe({type:'longtask',buffered:true});}catch(e){}
   window.SALT_PERF=P;
+  /* 07 DEC 2026, W1-S1 PART 1: WHAT THE NETWORK COST. The page's first byte and each same-origin read's start and length, in ms after the
+     open, paths only (no query, no header value), from the browser's own timing entries. It sizes the service worker's and the loaders'
+     cost on the phone in one reading. Guarded: where the browser has none the line says so. It draws, stores and sends nothing. */
+  const netLine=()=>{try{
+    const pe=performance,nav=(pe.getEntriesByType('navigation')||[])[0],o=location.origin;
+    const rs=(pe.getEntriesByType('resource')||[]).filter(e=>e.initiatorType==='fetch'&&String(e.name).indexOf(o+'/')===0)
+      .slice(-30).map(e=>new URL(e.name).pathname.replace(/^\//,'').replace(/^pins\/.*/,'pins')+' '+Math.round(e.startTime)+'+'+Math.round(e.duration));
+    return 'the network, ms after the open, start+length: first byte '+(nav&&nav.responseStart>0?Math.round(nav.responseStart):'not reported')+'; '+(rs.join('; ')||'no reads');
+  }catch(e){return 'the network: not reported';}};
   window.saltPerf=function(){
     return ['SALT_PERF, build '+(window.SALT_BUILD_ID||'unbuilt')+', since '+P.at+': '+P.n.render+' renders, '+P.n.recompute+' recomputes, '+P.n.long+' long tasks',
       'renders by reason: '+(Object.keys(P.why).sort((a,b)=>P.why[b]-P.why[a]).map(w=>P.why[w]+' '+w).join('; ')||'none'),
+      netLine(),
       'the last '+P.ring.length+', at ms after the open, kind, ms:']
       .concat(P.ring.map(e=>String(e.t).padStart(8)+'  '+e.k.padEnd(9)+String(e.ms).padStart(8)
         +(e.k==='render'?'  ('+e.rc+' recomputes, '+e.rcMs+' ms)':'')+(e.why?'  '+e.why:''))).join('\n');};
