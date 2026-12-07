@@ -17230,6 +17230,8 @@ await (async () => {
 })();
 section("S1 1.1: Salt Admin's link moves are POSTs, so Approve, Withdraw and Restore tapped on the page move the link");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 SEP 2026 (B01): moveLink called refs(path) with no body, refs sends a GET when it has none,
      and every move on a link is a POST-only route, so each tap came back 405 and nothing moved. The
      routes were always right, which is why this drives the RENDERED buttons against the real Worker. */
@@ -17248,7 +17250,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: "mp-s1-1", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: "mp-s1-1", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17326,6 +17328,8 @@ await (async () => {
 })();
 section("S1 1.13: Decline is its own state: shut, left out of Waiting on you, and Not approved to the associate");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 SEP 2026, HIS DECISION D13 (H13): Decline wrote approved:false, which is the pending state itself,
      so a declined link stayed under Waiting on you and the associate read "Waiting to be approved" for
      ever. Driven through his rendered Decline and the associate's rendered panel, against the real Worker. */
@@ -17347,7 +17351,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: "mp-s1-13", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: "mp-s1-13", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17407,6 +17411,8 @@ await (async () => {
 })();
 section("S1 1.21: Salt Admin's Review opens an account read only, with its orders and links from his gated route and no form");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 SEP 2026 (M22): an account he opens under the master has no session, because the owner does not
      order, so the page read no orders and drew "None yet." under a live order form and Notify me for
      every account, though Review says it opens the account as its own page. Driven end to end: his
@@ -17429,15 +17435,15 @@ await (async () => {
     card: Object.assign({ at: cardDoc.at }, await C.encryptWith(ck, JSON.stringify(cardDoc))) }));
   await kv.put("roster", JSON.stringify([{ code: "CX0-AA", username: u }]));
   const oid = "20260921010000-abcd", at = "2026-09-21T01:00:00Z";
-  await kv.put("order:" + u + ":" + oid, JSON.stringify({ id: oid, u, at, status: "acknowledged", product: "salt", qty: 1, total: 150, delivery: 0,
+  bk.book.append(null, u, oid, { kind: "copy", at, order: { id: oid, u, at, status: "acknowledged", product: "salt", qty: 1, total: 150, delivery: 0,
     mode: "collect", paid: 0, payments: [], moved: 0, movedOn: null, msgs: [{ at, by: "customer", text: "When can I collect" }, { at: "2026-09-21T02:00:00Z", by: "desk", text: "After six is fine" }],
-    history: [{ at, status: "placed", by: "customer" }, { at, status: "acknowledged", by: "desk" }] }));
+    history: [{ at, status: "placed", by: "customer" }, { at, status: "acknowledged", by: "desk" }] } }, null);
   const TEAM = "maakmal", AUD = "aud-s1-21", KID = "kid-s1-21";
   const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17514,6 +17520,8 @@ await (async () => {
 })();
 section("S1 1.22: a username with no account has Share, Copy, Sign-in and Open switched off, and his master on it is never a miss");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 SEP 2026 (M23): the Send card switched off Sign-in link alone on a username with no account, so
      Share and Copy message still handed over "Your account is ready to use", and Open account and the
      Review row still posted /open with his master. byMaster needs a record, so each such tap counted
@@ -17535,7 +17543,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17679,6 +17687,8 @@ await (async () => {
 })();
 section("S1 1.34: the Links panel lists the one standing link, an old level link reads as a standing link naming no level, and a withdrawn link is not waiting");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 SEP 2026 (L36, L37): the panel said "The five, one for each tier" over four tiers and warned "Only 4
      of the five are made" with every link made; Bronze's kept link was captioned "quote Bronze", a level
      the book no longer has, though it opens the stranger's board (stmt/refs.js); and a pending link the
@@ -17697,7 +17707,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: "mp-s1-34", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: "mp-s1-34", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17752,6 +17762,8 @@ await (async () => {
 })();
 section("S1 1.35: Salt Admin's Copy and Sign-in link say what really happened when the clipboard or the share sheet refuses");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 SEP 2026 (L38, L40): Copy message and Copy link called writeText without awaiting it, so a refused
      clipboard never reached the catch and the button said Copied over nothing; and Sign-in link read
      "Could not make one" when he only closed the share sheet, the link having been minted already.
@@ -17776,7 +17788,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17842,6 +17854,8 @@ await (async () => {
 })();
 section("S1 1.36: ticking Sent on a card moves the sent count at the top of Accounts");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 SEP 2026 (L39): "N of M sent" was counted when the panel drew and never again, so it sat on its
      first figure while he ticked his way down the list. Driven on his page against the real Worker. */
   const W = (await import("../stmt/worker.js")).default;
@@ -17857,7 +17871,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: "mp-s1-36", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: "mp-s1-36", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -17899,6 +17913,8 @@ await (async () => {
 })();
 section("S1 1.38: the associate's links box keeps its own note, so an order's Placed never shows under Your links");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 SEP 2026 (L42): the links box drew the order form's note, so after a placement "Placed. You will see
      it acknowledged below." sat under Your links, and a link that was not made wrote into the order
      form's. Driven on the associate's own page against the real Worker. */
@@ -17917,7 +17933,7 @@ await (async () => {
     env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })),
     prices: Object.assign({ at: priceDoc.at, week: day }, await C.encryptWith(ck, JSON.stringify(priceDoc))),
     card: Object.assign({ at: cardDoc.at }, await C.encryptWith(ck, JSON.stringify(cardDoc))) }));
-  const env = { STMT: kv };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const until = async (f) => { for (let i = 0; i < 200 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
   /* one short of the cap, so the panel offers Make a link */
@@ -17962,6 +17978,8 @@ await (async () => {
 })();
 section("S1 1.40: an associate with no sealed card yet still reaches their links");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* S3 fix: a session is filed under its hash, so the page's own orders read is a digest away, and the jsdom this
      laptop runs drops a closed window's document: each page is let finish that read before it is closed */
   /* 24 SEP 2026 (L44): the Card tab waited on a sealed card as well as the associate mark, and the links
@@ -17979,7 +17997,7 @@ await (async () => {
     return { u, pw };
   };
   const A = await mk(true), B = await mk(false);
-  const env = { STMT: kv };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const until = async (f) => { for (let i = 0; i < 200 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
   const wins = [];
@@ -18016,6 +18034,8 @@ await (async () => {
 })();
 section("S1 1.35 page: the associate's Copy link says Copy failed when the clipboard refuses");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 SEP 2026 (L38, the customer's page): Copy link under Your links called writeText without awaiting
      it, so a refused clipboard said Copied. Driven on the associate's page against the real Worker. */
   const W = (await import("../stmt/worker.js")).default;
@@ -18026,7 +18046,7 @@ await (async () => {
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s1-35p", u);
   await kv.put("u:" + u, JSON.stringify({ u, assoc: true, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })) }));
-  const env = { STMT: kv };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
   for (let i = 0; i < 2; i++) { const r = await RF.mintRef(env, { introducer: u, by: u, label: "" }); await RF.setRef(env, r.id, { approved: true }); }
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const until = async (f) => { for (let i = 0; i < 200 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
@@ -33554,6 +33574,8 @@ await (async () => {
 
 section("Fold 2.2: the re-seed skips a book the mirror already carries, and nothing drafts while the mirror has no snapshot");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* E11 OF THE STREAMLINING PLAN (26 Sep 2026). `snapshot.sha` hashed the raw extract, stamps and all, so it never
      matched and every deploy run seeded again: an import in which D1 answers no query. The hash is now the book
      without its stamps, an unchanged book is not seeded, and the seed takes the snapshot row out first and puts it
@@ -33649,7 +33671,7 @@ await (async () => {
     "and with the snapshot back the same entry drafts: " + JSON.stringify({ drafted: done.r.drafted, skipped: done.r.skipped, drafts: done.drafts }));
 
   /* AND THE ACCEPT PREVIEW ANSWERS 503, never a drafter's reason off a book in transition */
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U]: CODE }));
   const o = (await O.placeOrder(senv, U, { product: "salt", qty: 1, mode: "collect", unit: 90, total: 90, week: "" })).order;
   const preview = async (db) => {
@@ -33738,6 +33760,8 @@ await (async () => {
 })();
 section("S12 12.2: a wake carries the kind of news, sealed for the one phone that can read it, and each move of his names its own kind");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 SEP 2026, his decision D4. Nine different events drew one sentence, "Your order has an update", and the
      chase said it through the night. A kind now rides with the wake, encrypted per RFC 8291 (aes128gcm) under the
      keys the phone filed (12.1), so the push service carries bytes it cannot read and the lock screen says what
@@ -33795,7 +33819,7 @@ await (async () => {
   /* ---- the wake: a keyed phone reads its kind, a phone filed before its keys is woken as before ---- */
   const kv = new KV();
   const vp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const env = { STMT: kv, STMT_VAPID_PUBLIC_KEY: "pub", STMT_VAPID_SUBJECT: "mailto:a@b.test",
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_VAPID_PUBLIC_KEY: "pub", STMT_VAPID_SUBJECT: "mailto:a@b.test",
     STMT_VAPID_PRIVATE_JWK: JSON.stringify(await crypto.subtle.exportKey("jwk", vp.privateKey)) };
   const u = "m3n5-q7s9";
   await kv.put("push:" + u + ":keyed", JSON.stringify({ endpoint: "https://push.example/keyed", at: "2026-09-24T00:00:00Z", keys: her.keys }));
@@ -34018,6 +34042,8 @@ await (async () => {
 })();
 section("S12 12.3: the chase runs every hour from 08:00 to 22:00 from the day after the handover, only for goods received, paused on a claim, in its own words");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 SEP 2026, his decision D5. v700 chased every hour, day and night, from the first top of the hour
      after the handover, with "Your order has an update" when nothing had updated: a customer paying cash at
      the counter was asked again within minutes, and every hour of the night after. Driven through
@@ -34062,12 +34088,12 @@ await (async () => {
   };
   const kv = new KV();
   const vp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const env = { STMT: kv, STMT_VAPID_PUBLIC_KEY: "pub", STMT_VAPID_SUBJECT: "mailto:a@b.test",
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_VAPID_PUBLIC_KEY: "pub", STMT_VAPID_SUBJECT: "mailto:a@b.test",
     STMT_VAPID_PRIVATE_JWK: JSON.stringify(await crypto.subtle.exportKey("jwk", vp.privateKey)) };
   /* F10: each asked how it was already (rateAsk), so the ticks here wake for the chase alone */
   const ord = (u, id, at, over) => Object.assign({ id, u, at, status: "ready", product: "salt", qty: 2, unit: 100, total: 200,
     delivery: 0, mode: "collect", paid: 0, payments: [], moved: 2, movedOn: "2026-09-17", history: [], msgs: [], rateAsk: "2026-09-17T12:00:00Z" }, over);
-  const put = (o) => kv.put("order:" + o.u + ":" + o.id, JSON.stringify(o));
+  const put = (o) => bk.book.append(null, o.u, o.id, { kind: "copy", at: o.at, order: o }, null);
   /* held since the day before, two orders; handed over today; a claim waiting; paid for the share held; his test account */
   const A1 = ord("aaaa-1111", "20260915010000-aaa1", "2026-09-15T01:00:00Z"), A2 = ord("aaaa-1111", "20260916010000-aaa2", "2026-09-16T01:00:00Z");
   await put(A1); await put(A2);
@@ -34154,24 +34180,26 @@ await (async () => {
 
 section("S12 fix: a handover the return leg carries back starts the day's grace again, as one on Site orders does");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* S12-R1 and S12-C1, 24 Sep 2026: the return leg wrote movedOn only when it was empty, so the rest of an order
      taken at the counter and recorded on the desk kept the FIRST handover's day, and graceOver let the 18:00 chase
      ask for it that same evening. Driven through deskMove { ledger }, the road tellSite takes, on the real clock. */
   const O = await import("../stmt/orders.js");
-  const kv = new KV(), env = { STMT: kv };
+  const kv = new KV(), env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
   const u = "aaaa-1111", id = "20260920010000-abcd1234", key = "order:" + u + ":" + id;
-  await kv.put(key, JSON.stringify({ id, u, at: "2026-09-20T01:00:00Z", status: "acknowledged", product: "salt", qty: 5, unit: 100,
-    total: 500, delivery: 0, mode: "collect", paid: 0, payments: [], moved: 0, movedOn: null, history: [], msgs: [] }));
+  bk.book.append(null, u, id, { kind: "copy", at: "2026-09-20T01:00:00Z", order: { id, u, at: "2026-09-20T01:00:00Z", status: "acknowledged", product: "salt", qty: 5, unit: 100,
+    total: 500, delivery: 0, mode: "collect", paid: 0, payments: [], moved: 0, movedOn: null, history: [], msgs: [] } }, null);
   /* two of five handed over and paid for, weeks ago */
   await O.deskMove(env, u, id, { ledger: { paid: 200, moved: 2 } });
-  const first = JSON.parse(await kv.get(key));
+  const first = bk.book.order(u, id);
   first.movedOn = "2026-09-01";
-  await kv.put(key, JSON.stringify(first));
+  bk.book.append(null, u, id, { kind: "copy", at: new Date().toISOString(), order: first }, null);
   ok(!O.isAdvance(first) && (await O.toChase(env, "2026-09-02T02:00:00Z")).length === 0,
     "paid for the share they hold, nobody is chased: " + JSON.stringify({ paid: first.paid, moved: first.moved }));
   /* the rest goes out today, recorded on the desk, nothing more paid */
   await O.deskMove(env, u, id, { ledger: { moved: 5 } });
-  const after = JSON.parse(await kv.get(key));
+  const after = bk.book.order(u, id);
   const day = new Date(after.history[after.history.length - 1].at).toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" });
   const next = new Date(Date.parse(day + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
   const eve = (await O.toChase(env, day + "T10:00:00Z")).map((x) => x.u), morning = (await O.toChase(env, next + "T02:00:00Z")).map((x) => x.u);
@@ -35100,6 +35128,8 @@ await (async () => {
 
 section("S11 11.1: the card's preview drafts the pending row an Accept would make, against the mirror, and stores nothing");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS DECISION D6 OF 24 SEP 2026: his tap approves the ROW, so the row is on the card before his yes, drafted by
      the drafter from exactly the entry an Accept queues. The judges' list: never /draft-now?dry=1 drawn as the row. */
   let DatabaseSync = null;
@@ -35125,7 +35155,7 @@ await (async () => {
     .run("sales", i, "h" + i, JSON.stringify({ rid: "s90" + i, customer: CODE, date: d, qty: 1, total: 100, cash: 100, deliveredQty: 1, deliveredOn: d, paidOn: d })));
   setState("roster", [CODE]); setState("PRICING", PRICING); setState("OPEN", { byKey: {}, position: {} });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U]: CODE }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -35224,6 +35254,8 @@ await (async () => {
 
 section("S11 11.10: a customer's withdrawal drops the queued acknowledgement only while its row is pending, and nothing paid");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* THE STUDY'S F12, and the judges' list: a withdrawal before the row folded cost him an approval of a row for a
      dead order and then an approval of its Cancellation. It now drops the pending row, and ONLY a pending one: an
      approved row is never dropped by a withdrawal. */
@@ -35245,7 +35277,7 @@ await (async () => {
   setState("roster", [CODE]); setState("OPEN", { byKey: {}, position: {} });
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 56, floors: { "1": { floor: 80 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U]: CODE }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -35311,6 +35343,8 @@ await (async () => {
 
 section("S11 11.11: Accept approves the pending row in the desk Worker only on an exact match, and moves the order only then");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS DECISION D6 OF 24 SEP 2026, and the judges' list: no one-tap approval without the exact server-side match
      PROVED RED. Accept rechecks the preview, queues the row, and the drafter approves it where it drafts it only if
      the real draft equals the preview in every field, every flag and the pricing version. Anything different waits
@@ -35345,7 +35379,7 @@ await (async () => {
     const q = typeof v === "string" ? JSON.parse(v) : v;
     for (const e of q.queue || []) if (e.status === "Pending" && e.payload) e.payload.note = e.payload.note + " Changed on the way.";
     return t === "json" ? q : JSON.stringify(q); } }
-  const skv = new KV(), dkv = new TKV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new TKV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1, [U2]: C2 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -35429,6 +35463,8 @@ await (async () => {
 
 section("V5b2a (29 Sep 2026): the desk Worker decides at Accept that an order is paid in advance when what they owe at once with it is over RM 250, and his yes covers it");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const obk1 = HK.orderBook({});
   /* HIS ANSWERS OF 29 SEP 2026: RM 250 owed at once, across every book, for everyone. Fable's review of the plan: the Worker
      decides from the book and the site's own orders, never the phone; the verdict rides on the entry and in the digest, so
      applyPre matches only what he was shown, and the order is moved with it. Driven on the real schema as S11 11.11 is;
@@ -35478,7 +35514,7 @@ await (async () => {
   setState("roster", [C1, C2].concat(Object.values(CL))); setState("PRICING", PRICING); setState("OPEN", { byKey: {}, position: {} });
   setState("TERMS", { ceiling: 250, holdDays: 1, lockDays: 4, v: "v900" });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: obk1.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1, [U2]: C2, ...Object.fromEntries(Object.keys(CL).map((k) => [UL[k], CL[k]])) }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -35510,7 +35546,7 @@ await (async () => {
   ok(two2.prepay === false && PL.two.prepay === true, "two on time clear it when the sealed rule says two, and not when it says three: " + JSON.stringify([two2.prepay, PL.two.prepay]));
   /* one verdict a sheet: two small lines of a late customer both read in advance, and Accept moves the order with it */
   const sh = [await place(UL.once, 1, 10), await place(UL.once, 1, 10)];
-  for (const o of sh) { const k = "order:" + UL.once + ":" + o.id, v = JSON.parse(await skv.get(k)); v.sheet = "SHQ2"; await skv.put(k, JSON.stringify(v)); }
+  for (const o of sh) { const v = obk1.book.order(UL.once, o.id); v.sheet = "SHQ2"; obk1.book.append(null, UL.once, o.id, { kind: "copy", at: new Date().toISOString(), order: v }, null); }
   const pvS = await Promise.all(sh.map(async (o) => (await call("/orders/" + o.id + "/preview", {})).j));
   ok(pvS.every((p) => p.prepay === true && p.owedWith === pvS[0].owedWith), "a sheet is one verdict for lateness too: both lines read in advance at one figure: " + JSON.stringify(pvS.map((p) => [p.prepay, p.owedWith])));
   const one = await place(UL.once, 1, 10), pvO = (await call("/orders/" + one.id + "/preview", {})).j, acL = await call("/orders/" + one.id + "/accept", { hash: pvO.hash });
@@ -35547,7 +35583,7 @@ await (async () => {
 
   /* D. a sheet's earlier line counts before its own Accept moves it */
   const x = await place(U2, 1, 150), y = await place(U2, 1, 150);
-  for (const o of [x, y]) { const k = "order:" + U2 + ":" + o.id, v = JSON.parse(await skv.get(k)); v.sheet = "SHQ1"; v.mode = "deliver"; v.place = "by the old market"; await skv.put(k, JSON.stringify(v)); }
+  for (const o of [x, y]) { const v = obk1.book.order(U2, o.id); v.sheet = "SHQ1"; v.mode = "deliver"; v.place = "by the old market"; obk1.book.append(null, U2, o.id, { kind: "copy", at: new Date().toISOString(), order: v }, null); }
   const [first, second] = [x, y].sort((p, q) => (p.id < q.id ? -1 : 1));
   /* a delivery: the charge rides on the first line's card and the rest go at RM 0 (V4b.2) */
   const pv1 = await call("/orders/" + first.id + "/preview", { delivery: 20 }), pv2 = await call("/orders/" + second.id + "/preview", { delivery: 0 });
@@ -35596,6 +35632,8 @@ await (async () => {
 
 section("Step 2.1 (29 Sep 2026): the price he sets at Accept drafts that one order's row at it, never under the floor, his yes covering it, and moves nothing else");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS Q10 OF 28 SEP 2026: "Admin will be able to amend the order price at acknowledgement ... solely at acknowledgement of
      order. Not total repricing of the board." Up or down, never under the floor, the customer seeing the new total with what
      they placed it at beside it. Driven on the real schema as V5b2a is; every code, username and order id is invented. Each
@@ -35621,7 +35659,7 @@ await (async () => {
     .run("sales", seq++, "h" + seq, JSON.stringify({ rid: "s8" + seq, customer: C1, date: d, qty: 1, total: 100, cash: 100, deliveredQty: 1, deliveredOn: d, paidOn: d }));
   setState("roster", [C1]); setState("PRICING", PRICING); setState("OPEN", { byKey: {}, position: {} });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -35730,6 +35768,8 @@ await (async () => {
 
 section("Fold 2.1: the orders queue is one KV key an entry, read beside the old blob, pruned once committed, and the blob retired only empty");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* q:orders was one blob that three roads read, appended to and wrote back whole, and nothing took a folded stage
      out. An entry now takes q:orders:<at>; the blob is read and never appended to, the drafter prunes what is
      committed from both shapes, and `drain.mjs --retire-orders-blob` deletes the blob only once it is empty. Driven
@@ -35848,7 +35888,7 @@ await (async () => {
      the tap's moment and the site stamps the move a few milliseconds after it, so stageAt(order, "ack") is NOT the
      entry's `at` (measured 26 Sep 2026: 4 ms apart). What keeps a second Pending out is the mark, which names the
      entry's own moment, so the mark is what is pinned. */
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const denv = { SALT_QUEUE: kv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
   const call = async (path, body) => {
@@ -35880,6 +35920,8 @@ await (async () => {
 
 section("S11 11.12: Collected, Cash received and Received are a yes for a row not drafted yet, spent only if the row equals it");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS DECISION D6: each later stage is one tap. Before the first row lands it is a PRE-APPROVAL of that exact row,
      applied when the row is drafted and only if equal; the judges' list: a later stage never waits SILENTLY on the
      pending row, so the answer says it waits, in words the card can print. */
@@ -35910,7 +35952,7 @@ await (async () => {
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), draftId); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1, [U2]: C2 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -36016,6 +36058,8 @@ await (async () => {
 
 section("S11 11.13: a site-made row he rejects is written back to its order, and its move is offered again under a fresh entry");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS DECISION D6, and the study's F1: a Reject on a site-made draft dropped the entry while the order kept the
      mark that the ledger was told, so the order and the book parted for good. The rejection is written back to the
      order, and the same move is offered again: a fresh entry, a new draft id, approved only if equal. */
@@ -36051,7 +36095,7 @@ await (async () => {
     const q = typeof v === "string" ? JSON.parse(v) : v;
     for (const e of q.queue || []) if (e.status === "Pending" && e.payload) e.payload.note = e.payload.note + " Changed on the way.";
     return t === "json" ? q : JSON.stringify(q); } }
-  const skv = new KV(), dkv = new TKV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new TKV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1, [U2]: C2 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -36316,13 +36360,15 @@ await (async () => {
 
 section("S11 11.16: his wakes name the kind of act and never a code or an amount, and a new order is never titled by older news");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS DECISION (PLAN section 5): "New customer order", "A customer wrote", "A customer says they paid", "A customer
      cancelled", and never a code or an amount. A payment is what they SAY until he checks it. */
   const O = await import("../stmt/orders.js");
   const { nudgeOrders } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default, deskW = (await import("../src/worker.js")).default;
   const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", VAPID_PUBLIC_KEY: "pub", VAPID_SUBJECT: "mailto:a@b.test",
     VAPID_PRIVATE_JWK: JSON.stringify(await crypto.subtle.exportKey("jwk", kp.privateKey)),
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -38313,6 +38359,8 @@ await (async () => {
 
 section("S1 1.14: Approve asks before rejecting a row a site order made, and the rejection is told to the order");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 Sep 2026 (H14, the fallback he has not yet replaced). A rejection drops the entry from every
      queue and refuses its moment for good, while the order keeps the mark saying the ledger was told:
      the card went on saying "on the row this order made" about a row the book never took, and
@@ -38321,7 +38369,7 @@ await (async () => {
   const { reconcileOrders, listOrders } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const drafts = new Map();
   const D1 = { prepare(sql) {
     const s = sql.replace(/\s+/g, " ").trim(); let b = [];
@@ -38385,12 +38433,14 @@ await (async () => {
 
 section("S1 1.26: his own cancellation is noted in the ledger as his, and theirs as theirs");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 Sep 2026 (M27). The reconcile took only a DECLINE to be his, so an order he cancelled on the card
      reached the committed book as "Withdrawn on the statements site by the customer". */
   const O = await import("../stmt/orders.js");
   const { reconcileOrders } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const STATE = { OPEN: { byKey: {} } };
   const D1 = { prepare(sql) {
     const s = sql.replace(/\s+/g, " ").trim(); let b = [];
@@ -38428,6 +38478,8 @@ await (async () => {
 
 section("S1 1.27: a customer's line wakes him with its own words, that a customer wrote on an order");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 Sep 2026 (M28). The nudge wrote news only for a payment or a withdrawal, so a wake sent because
      a customer wrote read "New customer order" or "Salt Command is square": the wrong sentence about
      the right order, which is the case v760's own comment names. */
@@ -38435,7 +38487,7 @@ await (async () => {
   const { nudgeOrders } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
   const u = "abcd-efgh";
   const o = (await O.placeOrder(senv, u, { product: "salt", qty: 1, mode: "collect", unit: 100, total: 100, week: "" })).order;
@@ -38477,13 +38529,15 @@ await (async () => {
 
 section("S1 1.49: his banner asks him to acknowledge only an order not yet acknowledged");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 Sep 2026 (L53). The summary's `orders` counts placed AND acknowledged orders, and the banner
      titled every one of them "New customer order" and said "Open the desk to acknowledge it": about
      orders he had acknowledged already, which are rows since v766. */
   const O = await import("../stmt/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const d1 = { prepare: (q) => { const first = async () => (/COUNT\(\*\)/.test(q) ? { n: 0 } : null);
     const all = async () => ({ results: [] }); return { bind: () => ({ all, first, run: async () => ({}) }), all, first, run: async () => ({}) }; } };
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: d1, REQUIRE_ACCESS: "0", STMT_DESK_KEY: "desk-key",
@@ -38522,6 +38576,8 @@ await (async () => {
 
 section("S1 1.50: a status note passes siteWords on the desk's relay exactly as a message does");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 Sep 2026 (L54). The site files a status move's `note` on the order's history, which the
      customer's page reads, and the desk's relay checked only `message`. Latent while nothing sends a
      note; live the moment a decline carries a reason. Driven through the desk's own route, which is
@@ -38529,7 +38585,7 @@ await (async () => {
   const O = await import("../stmt/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const u = "abcd-efgh";
   await dkv.put("stmt-users", JSON.stringify({ [u]: "CC9-OKR" }));
   const denv = { SALT_QUEUE: dkv, SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", STMT_DESK_KEY: "desk-key",
@@ -38544,7 +38600,7 @@ await (async () => {
       headers: { "content-type": "application/json", "X-Salt-Key": "k-fixture" }, body: JSON.stringify(body) }), denv, ctx);
     return { status: r.status, j: await r.json() };
   };
-  const rec = async (id) => JSON.parse(await skv.get("order:" + u + ":" + id));
+  const rec = async (id) => bk.book.order(u, id);
   const o = (await O.placeOrder(senv, u, { product: "salt", qty: 1, mode: "collect", unit: 100, total: 100, week: "" })).order;
   const bad = await move(o.id, { status: "declined", note: "your Gold price is not available this week" });
   const after = await rec(o.id);
@@ -38636,26 +38692,28 @@ await (async () => {
 
 section("S11 11.6: his saved quick replies fill the answer box, and No reply needed lets a line stand without a word to them");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 Sep 2026 (PLAN 5; the study's F26: a "thanks" had to be answered to leave his card). A line of theirs
      can now be marked as needing no reply: the site keeps the moment of that line as `quiet`, bookkeeping that
      moves nothing, sends nothing and never reaches their page, and a later line waits again. Lines he answers
      often are kept on his device, checked by siteSafe before they are kept. */
   const O = await import("../stmt/orders.js");
-  const kv = new KV(), env = { STMT: kv };
+  const kv = new KV(), env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
   const u = "abcd-efgh";
   const o = (await O.placeOrder(env, u, { product: "salt", qty: 1, mode: "collect", unit: 100, total: 100, week: "" })).order;
   await O.deskMove(env, u, o.id, { status: "acknowledged", mode: "collect" });
   await O.customerMove(env, u, o.id, "say", { text: "thanks, see you then" });
-  const before = JSON.parse(await kv.get("order:" + u + ":" + o.id));
+  const before = bk.book.order(u, o.id);
   const r = await O.deskMove(env, u, o.id, { noReply: true });
-  const after = JSON.parse(await kv.get("order:" + u + ":" + o.id));
+  const after = bk.book.order(u, o.id);
   ok(O.awaitingAnswer(before) === true && O.awaitingAnswer(after) === false && after.msgs.length === before.msgs.length
     && after.status === before.status && after.history.length === before.history.length && !r.push && after.quiet === before.msgs[before.msgs.length - 1].at,
     "No reply needed answers their line with no line of his, no state and no wake: " + JSON.stringify({ before: O.awaitingAnswer(before), after: O.awaitingAnswer(after), quiet: after.quiet, push: r.push }));
   ok(!("quiet" in O.customerView(after)), "and it never reaches their page");
   await new Promise((r2) => setTimeout(r2, 5));   /* a later line is a later moment */
   await O.customerMove(env, u, o.id, "say", { text: "one more thing" });
-  const later = JSON.parse(await kv.get("order:" + u + ":" + o.id));
+  const later = bk.book.order(u, o.id);
   ok(O.awaitingAnswer(later) === true, "a later line of theirs waits for him again: " + JSON.stringify({ quiet: later.quiet, msgs: later.msgs.map((m) => m.at) }));
   const again = await O.deskMove(env, u, o.id, { message: "yes?" });
   const n = (await O.deskMove(env, u, o.id, { noReply: true })).order;
@@ -38664,6 +38722,8 @@ await (async () => {
 
 section("S11 11.7: Decline and Cancel take a reason, checked on the desk, which the customer reads as Not taken or Cancelled by us");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 Sep 2026 (PLAN 5; the study's F13: one tap, no reason, and the card vanished). The first tap opens the
      reasons; a second, once one is chosen, moves the order with it as the event's note. Their page says Not taken
      or Cancelled by us with that reason; one they withdrew reads Cancelled by you (S5 5.3). The reason is his and never reaches
@@ -38672,7 +38732,7 @@ await (async () => {
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
   const { cancelEntry } = await import("../src/orders.js");
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const u = "abcd-efgh";
   await dkv.put("stmt-users", JSON.stringify({ [u]: "CC9-OKR" }));
   const denv = { SALT_QUEUE: dkv, SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", STMT_DESK_KEY: "desk-key",
@@ -38694,7 +38754,7 @@ await (async () => {
   await move(can.id, { status: "cancelled", note: "Prices have changed" });
   const wd = await place();
   await O.customerMove(senv, u, wd.id, "cancel", {});
-  const rec = async (id) => JSON.parse(await skv.get("order:" + u + ":" + id));
+  const rec = async (id) => bk.book.order(u, id);
   const dR = await rec(dec.id), cR = await rec(can.id);
   ok(dR.history.slice(-1)[0].note === "Out of stock this week" && cR.history.slice(-1)[0].note === "Prices have changed" && cR.history.slice(-1)[0].by === "desk",
     "his reason rides on the event that ended the order, as one line: " + JSON.stringify([dR.history.slice(-1)[0], cR.history.slice(-1)[0]]));
@@ -38749,30 +38809,32 @@ await (async () => {
 
 section("S11 11.8: a handover with nothing paid is a Cash to record row, and Cash received marks the order paid in cash at once, so the chase stops");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 Sep 2026 (PLAN 5; the study: taking cash at the counter was about seven taps and typing on the Workbench,
      then Approve, the hourly chase running meanwhile). Goods out and nothing paid is a row of its own on Waiting on
      you; its one tap posts the cash to the desk Worker (POST orders/<id>/cash, the contract of 11.12), which moves
      the order as a cash event: paid at once, the chase stopped, and the desk's own Fulfilment, said as his. */
   const O = await import("../stmt/orders.js");
   const { payEntry } = await import("../src/orders.js");
-  const kv = new KV(), env = { STMT: kv };
+  const kv = new KV(), env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
   const u = "abcd-efgh";
   const o = (await O.placeOrder(env, u, { product: "salt", qty: 1, mode: "collect", unit: 100, total: 100, week: "" })).order;
   await O.deskMove(env, u, o.id, { status: "acknowledged", mode: "collect" });
   await O.deskMove(env, u, o.id, { handover: { units: 1 } });
   const later = new Date(Date.now() + 2 * 86400e3);
   later.setUTCHours(2, 0, 0, 0);   /* 10:00 in Kuala Lumpur, a chase slot, two days on */
-  const held = JSON.parse(await kv.get("order:" + u + ":" + o.id));
+  const held = bk.book.order(u, o.id);
   ok(O.isAdvance(held) && (await O.toChase(env, later)).some((c) => c.u === u), "the fixture holds goods out, nothing paid, and chased");
   const r = await O.deskMove(env, u, o.id, { cash: { amount: 100 } });
-  const paid = JSON.parse(await kv.get("order:" + u + ":" + o.id));
+  const paid = bk.book.order(u, o.id);
   const p = paid.payments.slice(-1)[0];
   ok(paid.paid === 100 && paid.status === "done" && p.by === "desk" && p.method === "cod" && !O.isAdvance(paid)
     && !(await O.toChase(env, later)).some((c) => c.u === u) && !O.claimWaits(paid),
     "Cash received pays it at once in cash, marked as his, the order completes and the chase stops: " + JSON.stringify({ paid: paid.paid, st: paid.status, p }));
   /* 27 Oct 2026, his word: cash past what is owed is taken now (test/cash-over.mjs); on an order paid and done, nothing more is */
   const over = await O.deskMove(env, u, o.id, { cash: { amount: 5 } });
-  ok(over.error && over.status === 409 && (JSON.parse(await kv.get("order:" + u + ":" + o.id))).paid === 100, "cash on an order paid and done is refused: " + over.error);
+  ok(over.error && over.status === 409 && (bk.book.order(u, o.id)).paid === 100, "cash on an order paid and done is refused: " + over.error);
   ok(O.wakes({ kind: "cash", at: "x" }, paid, true).k === "complete" && O.marksOf({ kind: "cash", at: "x" }, paid).every(([k]) => k !== O.LAST_THEIRS),
     "they are told it is complete, and his cash never marks a move of theirs");
   const placed = (await O.placeOrder(env, u, { product: "salt", qty: 1, mode: "collect", unit: 100, total: 100, week: "" })).order;
@@ -38810,6 +38872,8 @@ await (async () => {
 
 section("S11 11.9: Delivered part steps to a part of the handover, and Close at what was handed over restates a short order as a Correction");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 24 Sep 2026 (PLAN 5; the study's short-shipment-stuck: once a unit moved neither side could cancel and nothing
      amended the size, so a short delivery never completed, held an open slot and was chased for goods never
      sent). A close is a handover event that restates the order at what went: the size is the units handed over,
@@ -38818,7 +38882,7 @@ await (async () => {
   const O = await import("../stmt/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
   const { reconcileOrders, closeEntry, closedKey } = await import("../src/orders.js");
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const u = "abcd-efgh";
   const o = (await O.placeOrder(senv, u, { product: "salt", qty: 5, mode: "collect", unit: 100, total: 500, week: "" })).order;
   await O.deskMove(senv, u, o.id, { status: "acknowledged", mode: "collect" });
@@ -38827,7 +38891,7 @@ await (async () => {
   const zero = await O.deskMove(senv, u, o.id, { handover: { units: 0, close: true } });
   ok(zero.status === 400 && /cancel it instead/.test(zero.error), "a close at nothing is refused: " + zero.error);
   await O.deskMove(senv, u, o.id, { handover: { units: 2, close: true, total: 200 } });   /* the goods' total as the desk states it */
-  const c = JSON.parse(await skv.get("order:" + u + ":" + o.id));
+  const c = bk.book.order(u, o.id);
   ok(c.qty === 2 && c.total === 200 && c.moved === 2 && c.closed && c.closed.qty === 5 && c.closed.total === 500 && c.status === "acknowledged"
     && O.owedUnits(c) === 0 && O.dueOf(c) === 200 && /closed at 2 unit of the 5 ordered/.test(c.history.slice(-1)[0].note),
     "closing at 2 of 5 makes it an order of 2 at the rate agreed, the old size and total kept: " + JSON.stringify({ qty: c.qty, total: c.total, closed: c.closed, due: O.dueOf(c) }));
@@ -38851,7 +38915,7 @@ await (async () => {
   ok(rc.queued === 1 && q.length === 1 && e.status === "Close" && e.payload.kind === "Correction" && e.payload.orderKey === K0
     && f.qty === 2 && f.total === 200 && f.deliveredQty === 2 && f.handover === "collected" && /^\d{4}-\d{2}-\d{2}$/.test(f.deliveredOn),
     "the reconcile queues one Correction naming the row as it stands, stating the size, the total and the handover: " + JSON.stringify({ n: q.length, st: e.status, key: e.payload && e.payload.orderKey, f }));
-  const after = JSON.parse(await skv.get("order:" + u + ":" + o.id));
+  const after = bk.book.order(u, o.id);
   ok(after.ledgerKey === "CC9-OKR|2026-09-24|200" && closedKey(c) === after.ledgerKey && after.queued.close && after.queued.moved === 2
     && (await reconcileOrders(denv)).queued === 0,
     "the order then names the row by the total the close leaves, is marked told, and a second pass queues nothing: " + JSON.stringify({ key: after.ledgerKey, q: after.queued }));
@@ -38900,6 +38964,8 @@ await (async () => {
 
 section("S11 merge: Cash received is the site's own cash event, moving the ledger's mark by its figure, and no other road may send cash");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The two halves of stage 11 met here. The card's Cash received (11.8) was the site's cash event, whose Fulfilment the
      reconcile would queue; the Worker's (11.12) booked the desk's own Fulfilment behind a mark it raised through the book's
      ledger move. Merged, the site's cash event moves the ledger's mark BY THE AMOUNT: the desk's own entry is the one
@@ -38907,7 +38973,7 @@ await (async () => {
      mark, only the cash route, which books the row, may send it. */
   const O = await import("../stmt/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default, deskW = (await import("../src/worker.js")).default;
-  const kv = new KV(), senv = { STMT: kv, STMT_DESK_KEY: "desk-key" };
+  const kv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_DESK_KEY: "desk-key" };
   const u = "abcd-efgh";
   const o = (await O.placeOrder(senv, u, { product: "salt", qty: 2, mode: "collect", unit: 100, total: 200, week: "" })).order;
   await O.deskMove(senv, u, o.id, { status: "acknowledged", mode: "collect" });
@@ -38915,7 +38981,7 @@ await (async () => {
   await O.customerMove(senv, u, o.id, "method", { method: "tngbiz", account: "tngbiz" });
   await O.customerMove(senv, u, o.id, "pay", { amount: 30 });
   await O.deskMove(senv, u, o.id, { cash: { amount: 50 } });
-  const got = JSON.parse(await kv.get("order:" + u + ":" + o.id));
+  const got = bk.book.order(u, o.id);
   ok(got.paid === 50 && got.claimed === 30 && got.queued && got.queued.paid === 50 && O.orderWork(got).includes("claim") && !O.orderWork(got).includes("pay"),
     "his cash moves the ledger's mark by the cash alone, so their RM 30, a claim since S6, is still owed to the ledger as its own entry and his RM 50 is never queued twice: "
     + JSON.stringify({ paid: got.paid, queued: got.queued, work: O.orderWork(got) }));
@@ -38929,13 +38995,15 @@ await (async () => {
     while (tails.length) await tails.shift(); return r.status; };
   const said = await bare({ message: "Thank you" });
   const cashed = await bare({ cash: { amount: 20 } });
-  const after = JSON.parse(await kv.get("order:" + u + ":" + o.id));
+  const after = bk.book.order(u, o.id);
   ok(said === 200 && cashed === 400 && after.paid === 50 && after.queued.paid === 50,
     "the bare move route carries his line but refuses cash, which would move the mark with no row booked behind it: " + JSON.stringify({ said, cashed, paid: after.paid }));
 })();
 
 section("S11 merge: Close at what was handed over is a yes for its own Correction, spent only if equal, and offered again once he rejects it");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The card's 11.9 posts a close to the Worker's handed route (11.12) as {qty, close}. The site makes it a close, whose
      row is ONE Correction restating size and total (closeEntry); the route took his yes as the digest of a plain
      handover, which that row never equals, so every close waited under Approve unmarked, and a close at what was
@@ -38967,7 +39035,7 @@ await (async () => {
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), draftId); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -39023,6 +39091,8 @@ await (async () => {
 
 section("S11 merge: the card drives the real desk Worker, drawing the preview it answers and saying what each yes did");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The two halves of stage 11 were built apart: the card against a stand-in for the routes, the routes against no
      card. Here the card's fetch is the desk Worker itself, over a real D1 schema and the real site. The preview's
      cost, margin, floor and usual are objects, which the card read as bare figures, so it drew "no floor" on every
@@ -39048,7 +39118,7 @@ await (async () => {
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 56, floors: { "1": { floor: 80 }, "2": { floor: 150 } }, inputs: null, sizes: [1, 2],
     cards: { [C1]: [[1, 100], [2, 200]] } } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -39070,6 +39140,8 @@ await (async () => {
 
 section("S11 merge: a move whose row he rejected is offered again from its own card, under a fresh entry booked only if equal");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS DECISION D6: rejecting a site-made draft writes back to the order and offers the move again. The Worker offers
      it (11.13: `again` on GET /orders, the stage's own tap, POST /orders/<id>/again) and the card drew none of it, so a
      rejected row could only be read about. The card now offers each: a later move by its own ghost, and a pending row
@@ -39100,7 +39172,7 @@ await (async () => {
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), draftId); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -39150,6 +39222,8 @@ await (async () => {
 
 section("06 Oct 2026: a close under what they paid is one tap, its yes spent on its row, the answer and the card naming the refund");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Found in review (S11 fix): an order paid RM 300 and closed at 1 unit of 3 had nothing booking the RM 200 as money owed
      back, so the close waited under Approve. The fold raises that refund now (refundOnOverpay, test/close-refund.mjs), so
      the close files his yes like any other, the drafter spends it on the Correction, and the answer says what opens. */
@@ -39179,7 +39253,7 @@ await (async () => {
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), draftId); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -39212,6 +39286,8 @@ await (async () => {
 
 section("S11 fix: a yes for a stage the site makes is spent on its own row, never an older row of the same stage");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Found in review: Collected 3, tapped while an older handover row waited under Approve, spent its yes on that older
      row at the tap, marking it "differs"; the row he said yes to then waited unmarked. A yes the site's own stage
      answers is spent only on a row carrying the figures he was shown, and never tested at the tap. */
@@ -39241,7 +39317,7 @@ await (async () => {
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), draftId); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -39288,6 +39364,8 @@ await (async () => {
 
 section("S11 fix: a second cash tap before the first row lands books both, a yes carrying its own entry never voided");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Found in review: two Cash received taps on one order before its first row landed each raised what the site counts as
      paid, and the second yes voided the first while its Fulfilment was still unqueued, so only one reached the book. */
   let DatabaseSync = null;
@@ -39315,7 +39393,7 @@ await (async () => {
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const land = (draftId) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq });
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN); };
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -39340,6 +39418,8 @@ await (async () => {
 
 section("S11 fix: an Accept whose yes a fault left unspent, or whose order was never told, is settled and told again");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Found in review: a D1 fault while his yes was being spent left it waiting for good. His approval under Approve then
      moved nothing (only a yes marked "differs" was flipped), Accept answered "being drafted" for ever, and a withdrawal
      after the row landed queued no Cancellation, the order never having been marked. Now his approval spends a waiting
@@ -39368,7 +39448,7 @@ await (async () => {
   setState("roster", [C1]); setState("OPEN", { byKey: {}, position: {} });
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 56, floors: { "1": { floor: 80 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => {
@@ -39421,6 +39501,8 @@ await (async () => {
 
 section("S11 fix: a close he rejects gives the row back its name, and offered again moves it once more");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Found in review: the order took the name its close would leave when the close was QUEUED. Rejected, the close never
      landed, so every later stage waited for a row that would never exist, and the return leg could not find the row.
      A rejected close now gives the order back the key the row still carries; offered again, it moves it once more. */
@@ -39449,7 +39531,7 @@ await (async () => {
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const land = (draftId, over) => { const row = Object.assign(JSON.parse(db.prepare("SELECT row FROM draft WHERE id=?").get(draftId).row), { rid: "s99" + seq }, over || {});
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN); return key; };
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -39497,20 +39579,22 @@ await (async () => {
 
 section("S11 fix: a close's goods total is the desk's stated figure, which the site only checks and never works out");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Found in review: the site worked out a short close's goods total itself (the agreed total pro rata), the one place it
      priced anything, with two more copies of the formula in the desk Worker and the card. The figure is now the engine's
      closeGoods, shown by the card and sent by the Worker as a stated total, which the site checks lies between nothing and
      what was agreed and stores as it is. (Whether a short close charges that rate awaits his word.) */
   const O = await import("../stmt/orders.js");
   const PE = (await import("../engine/position.mjs")).default;
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const u = "abcd-efgh";
   const o = (await O.placeOrder(senv, u, { product: "salt", qty: 5, mode: "collect", unit: 100, total: 500, week: "" })).order;
   await O.deskMove(senv, u, o.id, { status: "acknowledged", mode: "collect" });
   const none = await O.deskMove(senv, u, o.id, { handover: { units: 2, close: true } });
   const over = await O.deskMove(senv, u, o.id, { handover: { units: 2, close: true, total: 600 } });
   const said = await O.deskMove(senv, u, o.id, { handover: { units: 2, close: true, total: 190 } });
-  const c = JSON.parse(await skv.get("order:" + u + ":" + o.id));
+  const c = bk.book.order(u, o.id);
   ok(none.status === 400 && over.status === 400 && said.ok !== false && c.qty === 2 && c.total === 190 && c.closed && c.closed.total === 500,
     "the site refuses a close with no stated total or one above what was agreed, and keeps the figure it is told: "
     + JSON.stringify({ none: none.status, over: over.status, total: c.total }));
@@ -39520,6 +39604,8 @@ await (async () => {
 
 section("S11 fix: an order whose Accept is given and waiting reads as that, never as a new order to accept again");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Found in review: an Accept whose row differed (or was still being drafted) left the order Placed, and the card drew it
      as a brand-new order, Accept open and counted in Waiting on you and Today, while its row also counted under Approve.
      GET /orders now says the yes is given (`yes`), and the card says where it waits and offers no second Accept. */
@@ -39535,7 +39621,7 @@ await (async () => {
       first() { const r = st.get(...a); return r === undefined ? null : r; }, all() { return { results: st.all(...a) }; } });
     const self = mk([]); self.bind = (...a) => mk(a); return self; } };
   const U1 = "abcd-efgh";
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: "CX1-AB" }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -39551,6 +39637,8 @@ await (async () => {
 
 section("S11 fix: a stage waiting on a row his yes approved says the fold is left, never to approve it under Approve");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Found in review: Collected tapped straight after Accept waited for the pending row with the words "approve it under
      Approve", but his yes had approved that row already and Approve no longer listed it; the card's own fallback said the
      same of a handover he had tapped. Now the wait says the row is approved and the next fold lands it, and the card sends
@@ -39576,7 +39664,7 @@ await (async () => {
   setState("roster", [C1]); setState("OPEN", { byKey: {}, position: {} });
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 56, floors: { "1": { floor: 80 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -53076,6 +53164,8 @@ await (async () => {
    Behaviour is the row written: the drafted row equals the row the drafter writes off a fresh read. Invented codes only. */
 section("Perf: a tick, a tap and its tail read the mirror once, and the row they write is the row a fresh read drafts");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the mirror's reads were not counted against the real schema"); return; }
@@ -53113,7 +53203,7 @@ await (async () => {
     "and a read that failed is read again on the next call, so a caller's catch keeps its meaning: " + JSON.stringify({ failed, reads: nF.state }));
 
   /* THE WORLD: two orders on the site, one acknowledged and owing its row, the mirror on the real schema */
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" }, DESK = { "content-type": "application/json", "X-Stmt-Desk": "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" }, DESK = { "content-type": "application/json", "X-Stmt-Desk": "desk-key" };
   await skv.put("u:" + U, JSON.stringify({ v: 1, issued: "2026-09-01", env: { v: 1, salt: "s", iv: "i", ct: "c" } }));
   /* 3 Nov 2026 (one order stream v3, his answer): two equal orders of one account rowed the same day are refused at Accept, the book keeping one row a
      key, so the order Accept is tapped on here is a different size from the one already rowed */
