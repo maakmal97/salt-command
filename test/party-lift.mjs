@@ -19,6 +19,9 @@
  * 07 Dec 2026, Vendors part 9: the baseline was written again for the account card's changes made on purpose, which touch the thirteen card cases and no other: Orders, Notes and Also a vendor groups drawn by the shared slots, and
  * Order for them moved out of Sign-in into Orders with its act kept (and a key, the code, a practice account's none); proved by taking those three groups out of the new file and Order for them back into Sign-in, after View as them,
  * and reading the old one back, byte for byte, in all 13 card cases, the other 24 cases being the old file's byte for byte.
+ * 07 Dec 2026, v1588 part 9 (review round 2): the baseline was written again for the find field's words changed on purpose, the accounts' placeholder "A code" (was "A code or a username")
+ * and its name "Find an account by code or username" (was "Find an account"), which touch the twelve cases of the list and no other; proved by putting the two old attributes back into the new
+ * file and reading the old one back, byte for byte, in all 37 cases.
  * The baseline is test/fixtures/party-lift.snap.json: the DOM of each case as the code drew it BEFORE the lift (commit 339af6a8), written by this file's own driver under PARTY_LIFT_WRITE=1 with that commit's
  * stmt/owner.js in place, never by hand. A run under that variable writes the file and then FAILS on purpose (it checks nothing), so it can never read green. A later part that changes the account card on purpose regenerates it in its own commit, saying why. The clock is frozen (a Date that never moves), so an age reads the
  * same on every day. Every code and figure is invented. */
