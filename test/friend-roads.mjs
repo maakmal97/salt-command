@@ -5,7 +5,9 @@
        to the Floor (RM 1,000 for 12.5 is not asked), its card his own price; the reward reads it as an older -R row, so at the Median nothing
        crosses and no reading names a friend.
    F2. A taken offer: his offer at the friend price, RM 1,140, once taken books to his -R account unmarked; his offer at RM 1,000 with his reason,
-       once taken, books marked RM 140 under their friend price. Not here: an offer taken after a costlier lot lifted the friend price, its own question.
+       once taken, books marked RM 140 under their friend price. Taken after a costlier lot lifts the friend price, the take is held, as every take,
+       to the lower of that and the -100% post: not refused, its row waits under Approve flagged under their friend price, never booked unasked. That
+       is what the road does today; whether a friend's take is held to the friend price, as his own take is to his price, is his question.
    F3. A Modification's flag: a Modification of his -R row dated from the friend day to RM 1,000 is flagged RM 140 under their friend price; the same
        row dated before the day, RM 1,000 over the Floor, draws nothing.
    F4. restateTap's fallback: an agreed order for a friend whose row is not on the book is read on the day its Accept dated it; agreed before the
@@ -42,6 +44,14 @@ export async function run({ ok, skip }) {
     byProduct: { salt: { stockCost: 60, floors: Object.fromEntries(sizes.map((q) => [String(q), { floor: E.floorTotal(q, K, P) }])), inputs: { cost, policy: P },
       sizes, cards, partners: partners.slice(), lift } } };
   const scheme = (friend) => ({ stated: { salt: { margin: 500, associate: { margin: 470, r3Hurdle: 1.2, times: 10, since: "2026-10-20" }, partner: { since: "2026-11-01", friend } } } });
+  /* the snapshot struck at a cost a unit and a supplier's price for 12.5, every card on it (test/partner-held.mjs): a costlier lot lifts the Median */
+  const pricingAt = (c, sup) => {
+    const RX = Object.assign({}, R0, { band: Object.assign({}, R0.band, { ceiling: Object.assign({}, R0.band.ceiling, { supplier: { units: 12.5, total: sup } }) }) });
+    const PX = Object.assign({}, P, { tierRule: RX }), cx = costIn(c, 0.2), KX = E.costStack(cx), cardsX = {};
+    for (const code of partners) cardsX[code] = sizes.map((q) => [q, E.quoteAt(q, KX, PX, "partner")]);
+    return { v: PRICING.v, takenAt: PRICING.takenAt, profileRule: PRICING.profileRule, byProduct: { salt: { stockCost: c,
+      floors: Object.fromEntries(sizes.map((q) => [String(q), { floor: E.floorTotal(q, KX, PX) }])), inputs: { cost: cx, policy: PX }, sizes, cards: cardsX, partners: partners.slice(), lift } } };
+  };
   const LOT = { rid: "p9001", supplier: "SP1-ZED", product: "salt", date: "2026-11-20", receivedOn: "2026-11-20", qty: 12.5, total: 750, cash: 750, receivedQty: 12.5 };
   const roster = partners.concat(partners.map((c) => c + "-R"));
 
@@ -130,15 +140,20 @@ export async function run({ ok, skip }) {
   ok(p2.status === 200 && !!p2.j.row && p2.j.row.date === YDAY && p2.j.rwd === null,
     "F1 at the Median, RM 1,140, carried halfway to his step, it crosses nothing, as his -R row before the friend day: " + J({ st: p2.status, e: p2.j.error, date: p2.j.row && p2.j.row.date, rwd: p2.j.rwd }));
 
-  /* F2. A TAKEN OFFER on his order for a friend, from the friend day: his offer raises what they placed, so it goes to them for their yes */
-  const offerTaken = async (who, placed, offer, why) => {
+  /* F2. A TAKEN OFFER on his order for a friend, from the friend day: his offer raises what they placed, so it goes to them for their yes; `lift`, a
+     cost a unit and a supplier's price the snapshot is struck at between his offer and their take */
+  const offerTaken = async (who, placed, offer, why, lift) => {
     const o = await place(who, 12.5, placed, { forFriend: true });
     if (!o) return { placed: false };
     const pv = await call("/orders/" + o.id + "/preview", Object.assign({ total: offer }, why ? { oneOff: why } : {}));
     const of = await call("/orders/" + o.id + "/offer", Object.assign({ total: offer, delivery: 0, hash: pv.j.offerHash, rid: rid() }, why ? { oneOff: why } : {}));
+    if (lift) setState("PRICING", pricingAt(lift[0], lift[1]));
     const tk = await O.customerMove(senv, WHO[who][1], o.id, "take", { rid: rid() });
     const r = await takeOffer(denv, o.id), d = draftOf(o.id);
+    if (lift) setState("PRICING", PRICING);
+    const ord = (await O.allOrders(senv, true)).find((x) => x.id === o.id) || {}, pre = preOf(o.id, "ack");
     return { preview: [pv.status, pv.j.error, pv.j.needsYes], offered: [of.status, of.j.error], took: tk && tk.error ? tk.error : "taken", take: [r.status, r.error, r.approved],
+      differs: r.differs === true, held: r.held || null, order: ord.status || null, pre: pre ? pre.status : null,
       d: d ? { status: d.status, customer: d.row.customer, total: d.row.total, oneOff: d.row.oneOff || null, flags: d.flags.filter((f) => /One-off|Floor|friend price/.test(f)) } : null };
   };
   const t1 = await offerTaken("PB", 1100, 1140);
@@ -150,6 +165,15 @@ export async function run({ ok, skip }) {
     && !!t2.d.oneOff && t2.d.oneOff.side === "under" && t2.d.oneOff.by === 140 && t2.d.oneOff.why === WHY
     && t2.d.flags.includes("One-off: RM 140 under their friend price, his reason: " + WHY + "."),
     "F2 his offer at RM 1,000 with his reason, once taken, books to his -R account marked RM 140 under their friend price, with his reason: " + J(t2));
+  /* the third case, as the road stands (Opus's review of 07 Dec 2026; the question is his): his offer at the friend price, RM 1,140, taken once a lot
+     at RM 90 a unit lifts the friend price and the Floor to RM 1,350. A take is held to the lower of what holds it and the -100% post, RM 855 here, so
+     it is not refused; its row is drafted at the offer, flagged under their friend price, and differs from the row his yes was shown */
+  const t3 = await offerTaken("PD", 1100, 1140, null, [90, 800]);
+  ok(!!t3.offered && t3.offered[0] === 200 && t3.took === "taken" && t3.take[0] === undefined && t3.take[2] === false && t3.differs && t3.pre === "differs"
+    && t3.order === "placed" && !!t3.d && t3.d.status === "pending" && t3.d.customer === PD + "-R" && t3.d.total === 1140 && t3.d.oneOff === null
+    && J(t3.d.flags) === J(["RM 1140 for the goods is RM 210 under their friend price of RM 1350: the Median Price at this size, and under the Floor of RM 1350."]),
+    "F2 his offer at RM 1,140, taken once a costlier lot lifts the friend price and the Floor to RM 1,350, is held to the -100% post and not refused: its row waits under Approve on his -R account, flagged RM 210 under their friend price, and the take approves nothing: "
+      + J(t3));
 
   /* F4. RESTATETAP'S FALLBACK: his order for a friend agreed yesterday at 09:00 in Kuala Lumpur, before the friend day, its row drafted and approved
      and not on the book yet (no fold has run), amended today */

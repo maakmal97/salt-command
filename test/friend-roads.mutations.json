@@ -36,6 +36,12 @@
   "replace": "{ orders: f.orders, unasked: true }, off.total, mirror, null);"
  },
  {
+  "name": "F2 a take on his order for a friend is held to their friend price, not the -100% post",
+  "file": "src/orders.js",
+  "find": "  const flHeld = held && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;",
+  "replace": "  const flHeld = held && held.held !== \"friend\" && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;"
+ },
+ {
   "name": "F3 a Modification's flag reads its row as undated",
   "file": "src/drafter.js",
   "find": "const flags = isSale ? flagsFor(entry, synth, book, priced, t.d || null) : [];",
