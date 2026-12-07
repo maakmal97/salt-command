@@ -920,7 +920,7 @@ a customer sees. `--no-prices` on the publish leaves the list out.
 `priceDigest` in `tools/pricelist.mjs`, keyed under `STMT_KEY` over the username and each product's sizes and
 prices, sealed inside the list and in the clear beside it as `prices.digest`. **Place carries the stamp of the
 list the page opened** (4.2): one that differs from the record's is answered 409 `prices moved` with the record's
-sealed list, after the request id and the order's own checks, on both roads. The page sends the field on every Place,
+sealed list, after the request id and the order's own checks. The page sends the field on every Place,
 empty included; a body with none is a page loaded before the stamp, which cannot re-quote, and places as it did. The
 site compares stamps; it prices nothing.
 
@@ -928,7 +928,8 @@ site compares stamps; it prices nothing.
 to D10 of 24 Sep 2026): every move an event appended under its id, the order the fold of its
 events, and the shared and chase marks beside them, one transaction a move, so no writer can erase
 another's. It was `order:<username>:<id>` in KV, read and written back whole by three writers, and
-the study of 24 Sep played six erasures through that; the suite replays them on both roads. Plaintext,
+the study of 24 Sep played six erasures through that; the suite replays them against the book, where none
+happens (S10 10.2). Plaintext,
 and the reason is stated in `stmt/orders.js`: it is written at runtime by the customer and the site
 holds no key to seal it with. It carries a size, a quoted total and a state; no name, no code.
 `/open` mints a **session** on a correct password (fifteen minutes; the page forgets it when it
@@ -971,58 +972,24 @@ can cancel then at no cost."
 
 **A RETRY LANDS ONCE** (24 Sep 2026). Every move the page sends carries a request id it mints per
 tap (per review, per payment, per line, per withdrawal, per rail; S10 10.4), kept with that move until
-it is recorded. On the KV road Place and I have paid are the ids honoured: the site files
-`rid:<username>:<rid>` for a day naming the order and answers a repeat with that order, changing
-nothing, best effort. On the object road every move is an event filed under its id for good
-(`stmt/orderbook.js`), so any repeat is found for certain. **Across the switch too**: the move-in files every
-live `rid:` key in the book, and in the week of reading both a placement's and a payment's id is filed at
-`rid:` as well, so a retry lands once whichever road it meets.
-**The order's own put decides the answer** on the KV road: what is written after it (the shared marks
-`last-placed`, `last-touched`, `last-said`, `last-theirs`, and the request id) is best effort, logged
-when KV refuses it, so a stored move never answers as a failure. A lost mark costs a wake, not a stage.
-In the order book the event, the order and the marks are one transaction.
+it is recorded. Every move is an event filed under its id for good (`stmt/orderbook.js`), so a repeat is
+found for certain and answered with the order as it stands, changing nothing. The event, the order and the
+shared marks (`last-placed`, `last-touched`, `last-said`, `last-theirs`) are one transaction, so a stored
+move never answers as a failure and no mark is lost.
 
-**THE SWITCH AND THE MOVE-IN (S10 10.3).** Since 04 Oct 2026 `wrangler.stmt.jsonc` ships `object` (10.5): the KV writes have stopped. `ORDER_STORE` in `wrangler.stmt.jsonc`: `object+kv` is the
-week of reading both (the book holds the orders and is the one writer of their KV keys: its alarm writes
-each order it changes a second later, moves inside a second as one write, and a write KV refuses again a
-second after; a read the book cannot answer is read from KV; a move it cannot take answers 503 and is
-written nowhere); `kv` is the old road and the way back, KV a second or so behind the book, and the alarm
-still writes what is pending after the flip (**after the old keys are deleted, `kv` is a way back only through
-`tools/orders-kv.mjs --restore <backup>`; the restored KV is the store as it stood at the flip to `object`, so a return to
-`kv` loses the moves since, and `ORDER_MOVE_IN` is raised on the return to `object`, not on the flip to `kv`**); `object` stops the KV writes. The first request after the deploy that sets it **moves the book in, once**: every KV
-order and the shared and chase marks copied in, then **a minute in which every move answers 503 "try
-again in a minute"** (reads from the copy), so a Worker still on the old code during the rollout is the
-only writer, then a second copy of whatever KV says differently, and moves are taken. KV is only read.
-A copy's id names `ORDER_MOVE_IN`'s generation, the pass and the order, so either pass run again appends
-nothing; raise the generation by one only to come back from `kv`, and it takes what the `kv` road wrote.
-**Forgetting that is safe**: every order the `kv` road writes while the book is bound marks KV
-`orderbook:road`, and the book's first request that finds a mark later than its own move-in moves in again,
-a round of the same generation (`<gen>@<mark>`). The book looks for the mark at once in a new instance, which
-every deploy makes, then once a minute while the instance is under fifteen minutes old (a rollout's tail),
-then once in fifteen minutes (`roadCheck`), so only a laptop's `wrangler dev` on the `kv` road is seen late. A KV record the book has already held is behind it, so the
-book keeps its own and writes it behind. Either pass takes the later of KV's and the book's shared and chase
-marks, and his test account unmade on the `kv` road is dropped from the book as well, so a return does not
-bring its orders back.
-**The hourly check** (the site's cron, `checkStores`) is the book's own: each KV order compared with what
-the book holds at that moment, and nothing written by the check. KV behind with the book's write on its way
-is `pending`; behind with nothing on its way is `repaired` (the write behind asked for again); **a record the
-book never held is `kvAhead` and left as it is**, the write behind leaving it too, since it is the only copy of
-somebody's move; `kvOnly` and `bookOnly` name an order one side lacks, and leave it. **While the book moves in
-the check stands down** and writes nothing, and a chase in that minute marks its slot on the KV road, which the end pass
-takes in. The result is kept at KV `orderbook:check` with `cleanSince`, the start of an unbroken run of hours
-with `repaired`, `kvAhead`, `kvOnly` and `bookOnly` all empty. **Seven days after `cleanSince` is a clean week**: then `ORDER_STORE` goes to `object` (10.5).
-**Retiring the old keys (10.5, built).** Under `object` the book writes no KV: `check` and `writeBehind` do nothing, arm no
-alarm, and clear any `behind` row left from the week of reading both, so nothing recreates a key (`retired()`; `kv` is not
-retired, its alarm still writes what was pending). The keyed, read-only `GET /desk/orders/store-check` (`X-Stmt-Desk`,
-`storeCompare`, the book's `compare`) puts every KV `order:`, `aclaim:` and `thr:` record to the book and writes nothing, not
-even `orderbook:check`: `same`, `pending` (the book has held it and moved past), `kvAhead` (a state the book never held),
-`kvOnly`, `bookOnly`, and `retired` (true only when the store is `object`). Like every request to the book it runs the
-move-in first, so a newer `orderbook:road` mark can start a move-in and its minute of 503s before it answers; it still
-writes no KV. **`tools/orders-kv.mjs`**, laptop only, needs `STMT_URL` and `STMT_DESK_KEY`: `--check` refuses unless
-`retired` is true and no record is `kvAhead` or `kvOnly`; `--restore <backup>` puts a backup's keys back (`kv bulk put`); `--backup` writes every value to `10_Data/orders_kv_backup_<date>.json` (gitignored);
-`--delete` runs the check and needs a backup under an hour old holding every key, then bulk-deletes ONLY `order:`,
-`aclaim:`, `thr:`, `last-placed`, `last-touched`, `last-said`, `last-theirs` and `orderbook:check`, through one allow-list (`allowed`)
-that every list and delete passes. No other prefix is touched. Not yet run against live.
+**ONE STORE, THE ORDER BOOK** (S10; the KV road retired by M1b on 07 Dec 2026, his word "Retire it then").
+Orders, claims, threads, group orders and the chase mark are in the book alone: the site reads and writes no
+order in KV, and the book reads no KV and sets no alarm. `ORDER_STORE` had been `object` since 04 Oct 2026
+(10.5); M1b took the switch out with the KV road, the move-in and its minute's freeze, the write behind and its
+`behind` table, the hourly check, the keyed store check and `tools/orders-kv.mjs`, since the old order keys
+(`order:`, `aclaim:`, `thr:`, `rid:`, `chased:`, the `last-` marks and `orderbook:`) were read gone from live KV
+on 07 Dec 2026 and nothing was left to move in or keep current. The book's constructor drops `behind` (empty
+live on 07 Dec 2026), and its three `movein:*` marks stay in `meta` for one version, so a rollback of that
+deploy serves at once (his answers A1 and A2). With no book bound, a move that words its own refusal says so,
+every other move answers busy and every read throws (`onBook`). The way back is the Desk's hourly sealed dump of
+every table (`docs/BACKUP.md`), restored into a scratch book by `tools/backup-open.mjs --drill`; a road putting
+one back into the live book is M6's (his answer A6). `test/kv-road-retired.mjs` proves each piece gone. The
+switch and the move-in as they stood: `docs/NOTES.md`.
 **The customer is handed a view, not the record**: their order list and every answer to a move of
 theirs carry `customerView` (`CUSTOMER_FIELDS`, a whitelist), never `ledgerKey`, `queued`, `sync` or `rateAsk`; `rowOn`, the day the
 key names, is read off it so the page can tell which part of To pay now is the order's; `rating` (F10) travels.
@@ -1193,8 +1160,7 @@ in cash is refused, cash being his to record. Each claim is queued as its own Fu
 claim's moment (`claimsToQueue`, `claimEntry`), and Approve neither approves nor rejects it: it is answered on its card.
 **A claim against the ACCOUNT** (S6 6.6) is for money owed on rows he entered on the desk, which have no order to claim
 on: `POST /account/claim` (or `/claims`) `{amount, method, account, rid}` on their session, its own record and never an
-order (`acl` in the order book, `aclaim:<username>:<id>` on KV, written behind and moved in as an order is, id `a` and the
-moment), riding beside the orders on their `GET /orders` as `claims` (`claimView`: `state`, and `claim` holding the same
+order (`acl` in the order book, id `a` and the moment), riding beside the orders on their `GET /orders` as `claims` (`claimView`: `state`, and `claim` holding the same
 word) and on the desk's as its own list (`GET /desk/claims`). A waiting one pauses the chase on every order of theirs.
 **A slip on a claim** (F13, 29 Sep 2026): either claim may carry `slip`, a sealed picture `{v: 1, epk, iv, ct}` made on
 their phone (the page's `slipSeal`, to the public half the site serves on their session at `GET /slip/key` from KV
@@ -1210,8 +1176,7 @@ Slip no longer kept after the 30 days.
 **His answer reaches them** (S6 11.14): Received wakes them "Payment received" (or complete); **Not found** files the
 claim's row rejected as `notfound` FIRST, under the id it has or will have, and drops it from every queue, then the site
 takes it as ONE event of the order book: the claim leaves `claimed` and its entry's name leaves the claim together, paid
-never having moved, and the wake says "Payment not found yet" (`notfound` in `NEWS`). **On the kv road Not found is
-refused** (`NOT_FOUND_ON_KV`), a figure that falls never being a read-modify-write. A claim not found is never offered again,
+never having moved, and the wake says "Payment not found yet" (`notfound` in `NEWS`). A claim not found is never offered again,
 and a Received on a claim whose row was filed not found is refused. **Received, on the book already** answers a claim
 that money he recorded another way covers (more than the order still owes, or than the account's rows owe): filed as
 `covered` the way Not found files it, one event, the claim received with paid unmoved, the wake Payment received. **A claim against the account is received row by
@@ -1432,8 +1397,8 @@ is not chased. **Paused while a claim waits** (`claimWaits`): a claim of theirs 
 his cash included once the return leg (v764) carries it to the order, and stage 11's Cash received when it lands.
 
 **How often.** One wake a slot per customer, not per order: two unpaid advances are one person's
-problem and one banner. The cap is the chase mark, `chased:<username>` in the order book (in KV on the
-`kv` road; `markChased` reads and writes it in one step), holding the slot's **hour bucket** (`hourOf`,
+problem and one banner. The cap is the chase mark, `chased:<username>` in the order book's `meta`
+(`markChased` reads and writes it in one step), holding the slot's **hour bucket** (`hourOf`,
 whole hours since the epoch), so a tick that fires twice inside one hour cannot chase twice. It lapses
 after two hours, so a customer who settles up leaves nothing behind and there is nothing to turn off.
 The test account `0000-0000` is skipped, because it is counted nowhere. Until S12 12.3 it was every
@@ -1450,7 +1415,7 @@ wake that was not needed look identical from outside.
 order whose units are all handed over (`handedAll`, never a part handover or a cancelled order), not rated and never
 asked, whose last handover (`movedOn`) is at least `RATE_AFTER` (2) days before today and under `RATE_UNTIL` (14), so an
 order from before F10 is never asked about. `markRateAsk` writes the ask on the order first, as its own event
-(`rateask`, one of the book's writes, refused while it moves in; `rateAsk` on the KV road), and only the call that
+(`rateask`, one of the book's writes, folded as `rateAsk`), and only the call that
 wrote it wakes: a tick firing twice asks once. One wake a customer a slot, kind `rate`, **How was your order?**,
 opening the newest order it asks about; the test accounts are skipped, and so is a customer owed a chase that slot
 (nothing written, so a later slot asks: the two banners share an order's tag and the later would replace "A payment is due"); the handler logs `rate: {slot, asked, quiet}`.
@@ -1467,8 +1432,7 @@ no entry, row or note reads it, and a rating queues no stage (`orderWork`). A wo
 
 **ONE THREAD AN ACCOUNT** (Step 7, his Q5 of 28 Sep 2026): a question about no one order. `{id: "thread", u, kind: "thread",
 at, msgs[], quiet?}`, folded in the order book from `tsay` and `tmark` events under oid `thread`, one row an account in
-its own table `thr`, written behind to `thr:<username>` in the week of reading both. The KV road has no reader: there a
-line is refused (`e.threadOff`, 503) and the read is empty. Routes: `GET` and `POST /thread` on their session (a line
+its own table `thr`. With no order book bound a line is refused (`e.threadOff`, 503) and the read is empty. Routes: `GET` and `POST /thread` on their session (a line
 under its device-minted `rid`, so a retry lands once), and `GET /orders` carries `thread` beside the orders (the orders,
 the claims and the thread read from the book in ONE round trip, the book's `mine` through `accountBook`, since 06 Oct 2026;
 it was three, every ten seconds for every open page); `GET
@@ -1516,8 +1480,7 @@ never titled by a payment's, and `public/sw.js` takes news as a title only in le
 a hidden page's tick reads nothing, and its return re-reads the account and the orders.
 For a closed page the site has its own Web Push pair. **The banner is a plain sentence of its kind, in his words** (S12
 12.2, his decision D4 of 24 Sep 2026; his sentences of 28 Sep 2026, Step 1b): each move sends `{k, o}`, a kind and the order's id, with the case its body is chosen by (`v`, `payCase`: owed, waiting on his Received, or paid) and, on his line or his reason at Decline or Cancel, his text (`t`, cut to 200, checked by `siteWords` on the desk), derived
-by `wakes` in `stmt/orders.js` off the event and the order it folded into, so the KV road and the order
-book send the same kind for the same move, sealed
+by `wakes` in `stmt/orders.js` off the event and the order it folded into, sealed
 for that one phone by `sealFor` in `stmt/push.js` (RFC 8291 aes128gcm, WebCrypto, one record), and
 the service worker at `/sw.js` shows the kind's title and body from `news.*` in `stmt/words.js`: confirmed (pay now on
 an order paid in advance, `prepay`; on credit otherwise, due at Ready), ready to collect or on its way, his line (`Counter says:`,
@@ -2154,9 +2117,10 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   once as a customer's does; a link it makes waits on him inside the fixture (its id holds an `l`, which no real link's
   can), never a `g:` record, which would wait in Salt Admin and outlive the account, and a link it withdraws is
   withdrawn there. None of its slips is filed. **Until the first publish seals a fixture, nothing real is made**: the
-  account is no associate, so Links answers the site's 404, and a claim is refused (`e.testSoon`). One KV value an
-  account, read and written whole: a tap may take a minute to show on another phone, and two at once may lose one,
-  which the next publish puts right. **Every order it places goes to its fixture** (`examplePlace`), on the customer's
+  account is no associate, so Links answers the site's 404, and a claim is refused (`e.testSoon`). Its links are one KV
+  value an account, read and written whole: a link may take a minute to show on another phone, and two at once may lose
+  one, which the next publish puts right; every other tap is written into the order book's fixture rows (`fixture_account`,
+  `fixture_thread`), and with no book bound it is refused (M1b, 07 Dec 2026). **Every order it places goes to its fixture** (`examplePlace`), on the customer's
   road and Salt Admin's, never the order book or `order:`; a stray real order from before is cleared by his Remove
   and Make (Ask 10). Making an account deletes its fixture, unmaking takes every account and every fixture, and the next
   publish seals new ones. **A feature a customer sees lands with its case**:
@@ -2484,8 +2448,8 @@ guards"). Measured on v1547, the banner took 5.8 s and the row 10.1 s, nearly al
   on its way, op `last` answers `pending` (stale after `RING_STALE_MS`). The nudge is sent after the ring.
 - **The Desk rings only what was not rung** (`src/orders.js` `nudgeOrders`, reading `rung` and `pending` through
   `orderMarks`): a kind rung moves its mark and sends nothing, and keeps `admin:on`; a kind not rung while a ring is
-  pending is held (no send, no mark moved); the rest rings as before, its fallback banner unchanged. The KV road and a
-  read that fell back carry no `rung`, so the Desk rings. The banner step runs beside the reconcile in `ordersPass`.
+  pending is held (no send, no mark moved); the rest rings as before, its fallback banner unchanged. A read that fell
+  back carries no `rung`, so the Desk rings. The banner step runs beside the reconcile in `ordersPass`.
 - **The nudge's pass reconciles the orders it names** and every order owing its pending row (`only`, read bounded by
   `nudgeIds`: order ids, at most 50; a missing or malformed body is a whole pass, an empty list a pass of none); a call
   during a pass adds its orders to the next (`passWant`), a whole call makes it whole. The minute stays whole. A nudge's
@@ -2630,7 +2594,7 @@ repayment, gift, reward redemption/oldest-advance offset, encrypted Add ID/Amend
 map placement. Existing customer order amendments use the customer's session at
 `POST /orders/<id>/amend`; the route is an atomic cancel-and-replace and refuses a lapsed session,
 identity/price fields, an acknowledged or reserved order, a stale sealed-list digest, replay, or a
-KV-only order store. Admin order review remains one flow for site orders and Desk drafts. Pricing is
+site with no order book bound. Admin order review remains one flow for site orders and Desk drafts. Pricing is
 set only for one order at preview/Accept; no board price or `PRICE_SET` is written.
 The bridge and matching secrets shipped with #30. Live owner-JWT acceptance is still unverified.
 Maker Chat/No reply needed and Notice shipped in #33, v993, with the complete deploy/publish
@@ -2767,15 +2731,16 @@ the result may already be recorded, not that the reply is known unsent.
 Polling runs only for an open, visible Chat.
 Test-account conversations are explicitly labelled and excluded from incumbent counts.
 With the existing OrderBook binding, all fixture-thread readers and customer/owner
-writers share an isolated `fixture_thread` SQLite table, on both object and KV roads.
+writers share an isolated `fixture_thread` SQLite table.
 Initialization is additive in the existing object's constructor; no D1 or Wrangler
 class migration is needed. Restarts preserve state. Publication identity uses the
 original account-wrap salt, publication time and ciphertext IV; newer publications
 reset the fixture, delayed older writes refuse, and repeated reads never reset replies.
-It has no real order/thread events, activity/chase marks or write-behind. Receipts
+It has no real order/thread events or activity/chase marks. Receipts
 are capped at 400 per fixture and retained until publication reset or account unmaking;
-capacity refuses rather than forgetting replay identity. Binding-less legacy customer
-fixtures retain their old KV semantics, but new owner fixture writes fail closed.
+capacity refuses rather than forgetting replay identity. With no binding, a practice
+account's move, change, claim and line are refused, as an owner's fixture write already
+was, and its KV fixture is left as sealed (M1b, 07 Dec 2026).
 Notice Set asks before notification and the server requires confirmation; Clear wakes
 nobody. An ambiguous Notice result retains its original intended body and requires a
 read before another explicit change, never an automatic transport replay. Readback
@@ -2786,14 +2751,13 @@ accepted by the owner.
 ### Group orders, the pool (his plan of 05 Oct 2026)
 
 He opens a group order for one product and size with a target in units; customers join at their own sealed list price for that
-size; he closes it, and each joined order goes on to the acknowledgement as any other. Mechanism, in the order book only (the
-KV road refuses it, `POOL_ON_KV`, as it does the account's thread):
+size; he closes it, and each joined order goes on to the acknowledgement as any other. Mechanism, in the order book only (with
+no book bound it is refused, `POOL_NO_BOOK`, as the account's thread is):
 
 - **Store.** `pool (u, oid, at, doc)` in the site's Durable Object, `u` empty, the oid a pool id `^p[0-9]{14}-[a-z0-9]{1,8}$`
   (`isPoolId`; `TABLE()` routes it). Events under the pool's id: `popen`, `pjoin`, `pclose` (`foldPool`). The doc is
   `{id, kind: "pool", at, product, q, target, closesOn?, state, closedAt?, closeLeft?, joins: [{u, oid, at}]}`. **The units in are
-  never stored**: `poolUnits` reads them live off the joined orders, a cancelled or declined join leaving at once. Nothing
-  writes a pool behind to KV.
+  never stored**: `poolUnits` reads them live off the joined orders, a cancelled or declined join leaving at once.
 - **A join is one step.** `pjoin` runs `decidePoolJoin` (`poolTwice`, `poolClosed`, `poolNone`; the closing day is the card's
   promise alone, only his Close shuts a pool) and then, in one `transactionSync`, appends the placement (under the request id's own event, so a retry lands once) and
   the join. The order is `decidePlace` with the pool set: collect, one order, no sheet, at the customer's own sealed price, the list's
@@ -3584,7 +3548,7 @@ paused and on cadence; Use it (`order.customer.use`) sends the suggestion as tie
 
 ### Live sockets (L2, Speed Wave 2, 21 Oct 2026)
 
-An open page holds one WebSocket to the order book (`GET /live` for a customer, `GET /all/live` for Salt Admin; the hibernation API, so the object sleeps between messages). Both answer 404 on the kv road, 426 without `Upgrade: websocket` and 403 unless `Origin` is the site's own, all before the book is asked. **Proof is at the handshake**: the customer's page offers the subprotocols `["stmt", <session>]`, the Worker reads that session as every route does (`sessionOfToken`, shared with `sessionUser`) and gives the book only the username, so the book never reads KV for a socket; the 101 echoes `stmt`. Salt Admin's proof is Access plus the exact owner email, as every `/all` road. Caps: 400 sockets, 8 an account (the oldest closed), 4 for the owner. After a move commits the book tells **kinds and ids only** (`order`, `claim`, `thread`, `pool`; the owner also gets `u`) to that account's sockets and the owner's, never another account's; a retry (`again`) and a no-op (`none`) tell nothing, and a socket past its session's life is closed at the next tell. A message from a socket only asks: the ping is answered, any other is a strike, and the third closes it 1008; nothing it sends reaches `run`. Log out, `/devices/signout` and both forms of `/all/signout` call op `unlive`, closing every socket of the account (a live device reconnects with the session it holds). The pages (`liveSocket` in `stmt/page.js`, used by `stmt/owner.js`): on hello the orders, thread, Needs you and Chat polls fall to a minute and stay as the net; an event re-reads once (debounced 250 ms, never two at once); on loss the polls return to 10 s, 2 s and 5 s and the socket is remade after 1, 2, 4 ... 30 s, three attempts without hello stopping until the page is shown; a ping every 45 s needs its pong within 5 s. The test surface keeps its 2 s poll and opens none. CSP stays `connect-src 'self'`. Tests: `test/live-counter.mjs`.
+An open page holds one WebSocket to the order book (`GET /live` for a customer, `GET /all/live` for Salt Admin; the hibernation API, so the object sleeps between messages). Both answer 404 with no order book bound, 426 without `Upgrade: websocket` and 403 unless `Origin` is the site's own, all before the book is asked. **Proof is at the handshake**: the customer's page offers the subprotocols `["stmt", <session>]`, the Worker reads that session as every route does (`sessionOfToken`, shared with `sessionUser`) and gives the book only the username, so the book never reads KV for a socket; the 101 echoes `stmt`. Salt Admin's proof is Access plus the exact owner email, as every `/all` road. Caps: 400 sockets, 8 an account (the oldest closed), 4 for the owner. After a move commits the book tells **kinds and ids only** (`order`, `claim`, `thread`, `pool`; the owner also gets `u`) to that account's sockets and the owner's, never another account's; a retry (`again`) and a no-op (`none`) tell nothing, and a socket past its session's life is closed at the next tell. A message from a socket only asks: the ping is answered, any other is a strike, and the third closes it 1008; nothing it sends reaches `run`. Log out, `/devices/signout` and both forms of `/all/signout` call op `unlive`, closing every socket of the account (a live device reconnects with the session it holds). The pages (`liveSocket` in `stmt/page.js`, used by `stmt/owner.js`): on hello the orders, thread, Needs you and Chat polls fall to a minute and stay as the net; an event re-reads once (debounced 250 ms, never two at once); on loss the polls return to 10 s, 2 s and 5 s and the socket is remade after 1, 2, 4 ... 30 s, three attempts without hello stopping until the page is shown; a ping every 45 s needs its pong within 5 s. The test surface keeps its 2 s poll and opens none. CSP stays `connect-src 'self'`. Tests: `test/live-counter.mjs`.
 
 ## Before committing
 
@@ -3676,7 +3640,7 @@ it.
   `reconcileOrders` is the one road that queues what the site makes (Accept and Cash received queue
   their own): the acknowledgement a **Pending** row (delivery beside its total), each claim of theirs ("I have sent it",
   never paid until his Received, S6; one against the account, for desk rows, is its own record, never an order,
-  `acl` in the book and `aclaim:` on KV) a **Fulfilment** that Approve cannot decide, a
+  `acl` in the book) a **Fulfilment** that Approve cannot decide, a
   handover a **Correction** stating the running total (rolling the shelf by the difference), a close at
   what was handed over a **Correction** restating size and total, a withdrawal a **Cancellation** (theirs,
   nothing paid, while the pending row is unapproved: the row dropped instead; an approved row never). The
@@ -3691,13 +3655,10 @@ it.
   its list, outside the stamp). A
   delivery's location never reaches a ledger note. The customer reads a whitelisted view of an order,
   never `ledgerKey`, `queued` or `sync`. **Every move is an event in the site's one Durable Object**
-  (`stmt/orderbook.js`) under a device-minted id, so a retry lands once and no writer erases another's;
-  `ORDER_STORE` is the switch (`object+kv` the week of reading both, `kv` the way back, `object` after a
-  clean week of KV `orderbook:check`). **Coming back from `kv`, raise `ORDER_MOVE_IN`**; forgotten, the `kv`
-  road's mark (`orderbook:road`) moves the book in again on its first request. **After `tools/orders-kv.mjs --delete`
-  the `kv` road is a way back only through `--restore <backup>`, and the restored KV is the store as it stood at the
-  flip to `object`, so a return to `kv` loses the moves since. `ORDER_MOVE_IN` is raised on the return to `object`,
-  not on the flip to `kv`.**
+  (`stmt/orderbook.js`) under a device-minted id, so a retry lands once and no writer erases another's.
+  **It is the one store**: the KV road, its switch `ORDER_STORE` and the move-in were retired by M1b on 07 Dec 2026,
+  the old order keys read gone from live KV that day, and the way back is the Desk's hourly sealed dump
+  (`docs/BACKUP.md`).
   Rejecting a draft a site order made is asked first and written onto that order, and its move is
   offered again under a fresh entry (the stage's own tap, or `/again`; `again` on `GET /orders`).
 - **An older sale is a site order, born told** (his yes of 20 Nov 2026): taken in once by `tools/orders-import.mjs` over the Desk's keyed `/orders/import`, dry first and on a clean tie-out only, already level with its row so nothing is booked twice and nobody is woken; found by its row's `rid`, changed on the book alone. Mechanism: `docs/STATEMENTS.md`.
@@ -3709,8 +3670,7 @@ it.
   a new book goes on the lists, and `LEVEL_WORDS` stays as a guard against a level word ever reaching a customer. **Malay is removed everywhere** (his decision of 05 Oct 2026): no table, switch or
   Malay list; the suite asserts none returns.
 - **And one thread an account** (Step 7, his Q5): Home's card and a row on Account open it in a Sheet; theirs 20 a
-  Kuala Lumpur day, his uncapped, the last 200 kept. **In the order book only** (`thr`, oid `thread`, written behind to
-  `thr:<username>`): the KV road refuses a line rather than keep a second copy. Read every 2 seconds only while open and
+  Kuala Lumpur day, his uncapped, the last 200 kept. **In the order book only** (`thr`, oid `thread`). Read every 2 seconds only while open and
   showing; his line wakes them as `message`, a tap opening `#thread`. The same rules as an order's: never a ledger note,
   his words through `siteWords`, every line escaped; a test account's lives in its fixture. **His Chat** is Salt Admin's:
   a thread whose last line is theirs counts in the desk's Waiting on you row, read with the orders.
@@ -3838,11 +3798,11 @@ it.
   customer holding goods unpaid (`isAdvance`) every hour from 08:00 to 22:00 Kuala Lumpur (`chaseSlot`) for three days from
   their oldest unpaid handover, then at 10:00, 14:00 and 18:00 (`chaseDue`), from
   the day after the handover (`graceOver`), paused while a claim of theirs waits (`claimWaits`), in its own words (`due`); one wake a slot per customer, capped by the chase
-  mark (`markChased`: in the order book, `chased:<username>` on the `kv` road); the test accounts are
+  mark (`markChased`: `chased:<username>` in the order book); the test accounts are
   skipped. The config ships with the job's push paths; an unpushed laptop change needs `npx wrangler
   deploy -c wrangler.stmt.jsonc`.
 - **A group order (the pool) is collect only and the Maker's tap closes it**: one product and size, a target in units,
-  in the order book only (the KV road refuses it). A join is one atomic step, an ordinary placement at the customer's own
+  in the order book only. A join is one atomic step, an ordinary placement at the customer's own
   sealed price plus the join (`pjoin`); the units in are read live off the joined orders, never stored. Opening wakes no
   phone, a card on Home only; reaching the target closes nothing. Close (`/all/maker/pools/<id>/close`) wakes each joiner
   once (`pool-closed`) and runs the Desk's own preview and accept on each order, a failure kept as `closeLeft`. The page

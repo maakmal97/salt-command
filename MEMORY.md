@@ -9,7 +9,7 @@
 ## Access
 - `REQUIRE_ACCESS` = `"1"` since 06 Oct 2026, `ACCESS_TEAM` `maakmal`, `ACCESS_AUD` `14a921e2…60fecf`: one owner Access application covers the Desk host and the Counter's `/all`; the CI service token `salt-desk-ci` reaches `/rev`, `/push/send`, `/book/load`, `/book/pitr` and `/book/window` only.
 - Since 04 Oct 2026 a hostname Access policy, set outside the repo's config, fronts the Desk Worker: an unauthenticated `/rev` answers 302.
-- `ORDER_STORE` is `"object"` since 04 Oct 2026 (#40); the old `q:orders` blob was retired on 04 Oct 2026.
+- The Counter's orders are in its order book alone (`stmt/orderbook.js`): `ORDER_STORE` was `"object"` from 04 Oct 2026 (#40), and M1b retired the KV order road, the switch and the move-in on 07 Dec 2026, the old order keys read gone from live KV that day; the way back is the Desk's hourly sealed dump (docs/BACKUP.md). The old `q:orders` blob was retired on 04 Oct 2026.
 - The maintenance guard exists in both Workers and QR Command (`MAINTENANCE_UNTIL`, an ISO UTC time; empty = off, the current value).
 - His switch on Salt Admin (Shop > Hours, Maintenance, 17 Nov 2026) holds the Counter alone at once without a deploy: Counter KV `maint` `{until}`, written by `/all/maker/maintenance`; the later of it and `MAINTENANCE_UNTIL` holds (docs/STATEMENTS.md "His maintenance switch").
 

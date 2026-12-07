@@ -71,7 +71,7 @@ The Counter's order book (a Durable Object with its own SQLite) had no copy of o
 which runs nothing else) the Desk Worker asks the Counter for the book's dump over its service binding with the desk key. The book
 answers every table its SQLite lists (SQLite's own and the platform's left out), so a table added later is in it with no code change;
 each with its `CREATE TABLE`, its columns and its rows in primary-key order, then its indexes. It is read in one synchronous pass, so it
-is one moment, and it reads only: no move-in, no alarm, no mark. The relay answers the desk key, on the binding's own host, by POST,
+is one moment, and it reads only: it writes and marks nothing. The relay answers the desk key, on the binding's own host, by POST,
 never cached, and hands the answer on unread. A name or value it cannot carry exactly (bytes, a quote in a name, a whole number past
 2^53) fails the whole dump, naming the table. The Counter and the Desk take one pattern for a table's name, capitals allowed, so a later
 table is never refused for its name; a virtual table (`CREATE VIRTUAL TABLE`, such as a full-text index) is refused every hour, loudly,
@@ -101,7 +101,8 @@ job, and leaves it only sealed. No route, log, KV value or page carries it; ever
 ### How it is heard of
 
 The result, good or bad, is KV `orderexport:last` on the Desk's namespace: on a good hour its key, the bytes the bucket confirmed, the
-row totals, whether the book was frozen mid move-in, and the round trip. The 09:00 digest pushes when the last hour failed or was
+row totals, `frozen`, and the round trip. `frozen` is false always since M1b (07 Dec 2026), when the move-in went with the KV
+order road; it stays in the dump so the Desk's check and the copies filed before read as they did, until M6 (his answer A3). The 09:00 digest pushes when the last hour failed or was
 skipped (with its reason), when it never ran, when the Desk has no public key or no road to the Counter, or when the last good hour is
 more than three hours old. It stays silent until a bucket is bound.
 
@@ -132,6 +133,8 @@ temp folder bound the real `OrderBook` from `stmt/orderbook.js` as a SQLite Dura
 fixture_account, fixture_thread, meta, ord, pool, thr, 0 rows each) and `pragma_table_info` read every column; no index, trigger or view.
 Local dev adds one more table, `__miniflare_do_name` (2 columns, 1 row), which passes the Desk's checks; the live object is not known to
 hold it. `frozen` was true, as for any book not yet moved in. The live platform's own answer is first read at the first :20 after the deploy.
+Since M1b (07 Dec 2026) the object makes eight tables: its constructor drops `behind`, the write behind's queue, empty live that day
+(`orderexport:last` at 17:20 MYT counted 0 rows in it), and `frozen` is a constant false, since nothing moves in.
 
 ### Opening one, and the drill
 
@@ -145,4 +148,4 @@ beside it, and prints each table's name and row count, never a row. `--out <file
 repo, deleted afterwards. `--drill` restores the dump into a scratch order book on the laptop (in memory, with no binding and no road
 out), asks it for its own dump and compares every table's hash, the indexes and its count of orders with the export's; it prints
 "DRILL: ... equal" or the table that differs. There is no restore road on the live Counter: putting a dump back into it is a later
-step's (M3) and a decision of his. The suite runs the same drill on every run (`test/backup-tools.mjs`).
+step's (M6, his answer A6 of 07 Dec 2026) and a decision of his. The suite runs the same drill on every run (`test/backup-tools.mjs`).

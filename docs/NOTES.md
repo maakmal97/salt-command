@@ -891,3 +891,62 @@ Twenty-six manifest entries named text the Desk no longer carries (test/mutation
 ## Superseded: the five price levels, the drift and the proposals, removed 18 Oct 2026
 
 On 18 Oct 2026 (his decisions, built as four parts on one branch) the Floor became the order total rounded up to the next RM 5, the Ceiling 3 times it on every book, and salt's Set Price the least any customer but a partner pays, with his own % per customer lifting it inside the walk and the engine only suggesting one. What that retired, and why it was kept until then: the five levels (Titanium to Bronze, v641 to v644, columns at multiples of the Floor from 1.0 to 2.5, with Ambassador paying the Floor by his word alone) and the legacy Tier I to III badge (the cost ladder's markup curves of v245 to v249 stay inside the engine as data, never shown); the stated Tier 1 of v564 to v656; the level per band (v670) and the four rules (v671) and the proposals that moved an unheld customer on their profile and the stock, with NRV read at the lowest level (v656); the Tiers card, Accept every suggestion, and a standing guest link and board per level; and Model B's drift, a number from -1 to +1 read off the record (`autoDrift`) so that a late payer was priced up, with presets Better, Standard and Higher. The reason each went is the same: a figure that moved a price without his word, and a word (a level, a drift) a customer or he had to learn. The code, the tests and the older wording are in git before 70a009ef; the profile (v666) and the late payer (V5c) stay, and now feed the suggestion and the card's good and bad only.
+
+## Superseded: the Counter's KV order road, the switch and the move-in (S10 10.3 to 10.5), retired 07 Dec 2026
+
+Moved from `docs/STATEMENTS.md`. M1b retired the KV order road on 07 Dec 2026 (his word "Retire it then"): the order book is the one store, and the old order keys were read gone from live KV that day. His laptop's KV backup of 05 Oct 2026 is kept (his answer A5), though nothing restores it now. This is the passage as it stood, the retry rule's KV halves included. The document's other KV-road sentences (the account claim written behind and moved in, Not found refused on the kv road, the rating ask, the thread and the group order refused there, the chase mark in KV, the wakes alike on both roads, the sockets' 404) were cut or reworded the same day; their wording is in git before M1b P7.
+
+**A RETRY LANDS ONCE** (24 Sep 2026). Every move the page sends carries a request id it mints per
+tap (per review, per payment, per line, per withdrawal, per rail; S10 10.4), kept with that move until
+it is recorded. On the KV road Place and I have paid are the ids honoured: the site files
+`rid:<username>:<rid>` for a day naming the order and answers a repeat with that order, changing
+nothing, best effort. On the object road every move is an event filed under its id for good
+(`stmt/orderbook.js`), so any repeat is found for certain. **Across the switch too**: the move-in files every
+live `rid:` key in the book, and in the week of reading both a placement's and a payment's id is filed at
+`rid:` as well, so a retry lands once whichever road it meets.
+**The order's own put decides the answer** on the KV road: what is written after it (the shared marks
+`last-placed`, `last-touched`, `last-said`, `last-theirs`, and the request id) is best effort, logged
+when KV refuses it, so a stored move never answers as a failure. A lost mark costs a wake, not a stage.
+In the order book the event, the order and the marks are one transaction.
+
+**THE SWITCH AND THE MOVE-IN (S10 10.3).** Since 04 Oct 2026 `wrangler.stmt.jsonc` ships `object` (10.5): the KV writes have stopped. `ORDER_STORE` in `wrangler.stmt.jsonc`: `object+kv` is the
+week of reading both (the book holds the orders and is the one writer of their KV keys: its alarm writes
+each order it changes a second later, moves inside a second as one write, and a write KV refuses again a
+second after; a read the book cannot answer is read from KV; a move it cannot take answers 503 and is
+written nowhere); `kv` is the old road and the way back, KV a second or so behind the book, and the alarm
+still writes what is pending after the flip (**after the old keys are deleted, `kv` is a way back only through
+`tools/orders-kv.mjs --restore <backup>`; the restored KV is the store as it stood at the flip to `object`, so a return to
+`kv` loses the moves since, and `ORDER_MOVE_IN` is raised on the return to `object`, not on the flip to `kv`**); `object` stops the KV writes. The first request after the deploy that sets it **moves the book in, once**: every KV
+order and the shared and chase marks copied in, then **a minute in which every move answers 503 "try
+again in a minute"** (reads from the copy), so a Worker still on the old code during the rollout is the
+only writer, then a second copy of whatever KV says differently, and moves are taken. KV is only read.
+A copy's id names `ORDER_MOVE_IN`'s generation, the pass and the order, so either pass run again appends
+nothing; raise the generation by one only to come back from `kv`, and it takes what the `kv` road wrote.
+**Forgetting that is safe**: every order the `kv` road writes while the book is bound marks KV
+`orderbook:road`, and the book's first request that finds a mark later than its own move-in moves in again,
+a round of the same generation (`<gen>@<mark>`). The book looks for the mark at once in a new instance, which
+every deploy makes, then once a minute while the instance is under fifteen minutes old (a rollout's tail),
+then once in fifteen minutes (`roadCheck`), so only a laptop's `wrangler dev` on the `kv` road is seen late. A KV record the book has already held is behind it, so the
+book keeps its own and writes it behind. Either pass takes the later of KV's and the book's shared and chase
+marks, and his test account unmade on the `kv` road is dropped from the book as well, so a return does not
+bring its orders back.
+**The hourly check** (the site's cron, `checkStores`) is the book's own: each KV order compared with what
+the book holds at that moment, and nothing written by the check. KV behind with the book's write on its way
+is `pending`; behind with nothing on its way is `repaired` (the write behind asked for again); **a record the
+book never held is `kvAhead` and left as it is**, the write behind leaving it too, since it is the only copy of
+somebody's move; `kvOnly` and `bookOnly` name an order one side lacks, and leave it. **While the book moves in
+the check stands down** and writes nothing, and a chase in that minute marks its slot on the KV road, which the end pass
+takes in. The result is kept at KV `orderbook:check` with `cleanSince`, the start of an unbroken run of hours
+with `repaired`, `kvAhead`, `kvOnly` and `bookOnly` all empty. **Seven days after `cleanSince` is a clean week**: then `ORDER_STORE` goes to `object` (10.5).
+**Retiring the old keys (10.5, built).** Under `object` the book writes no KV: `check` and `writeBehind` do nothing, arm no
+alarm, and clear any `behind` row left from the week of reading both, so nothing recreates a key (`retired()`; `kv` is not
+retired, its alarm still writes what was pending). The keyed, read-only `GET /desk/orders/store-check` (`X-Stmt-Desk`,
+`storeCompare`, the book's `compare`) puts every KV `order:`, `aclaim:` and `thr:` record to the book and writes nothing, not
+even `orderbook:check`: `same`, `pending` (the book has held it and moved past), `kvAhead` (a state the book never held),
+`kvOnly`, `bookOnly`, and `retired` (true only when the store is `object`). Like every request to the book it runs the
+move-in first, so a newer `orderbook:road` mark can start a move-in and its minute of 503s before it answers; it still
+writes no KV. **`tools/orders-kv.mjs`**, laptop only, needs `STMT_URL` and `STMT_DESK_KEY`: `--check` refuses unless
+`retired` is true and no record is `kvAhead` or `kvOnly`; `--restore <backup>` puts a backup's keys back (`kv bulk put`); `--backup` writes every value to `10_Data/orders_kv_backup_<date>.json` (gitignored);
+`--delete` runs the check and needs a backup under an hour old holding every key, then bulk-deletes ONLY `order:`,
+`aclaim:`, `thr:`, `last-placed`, `last-touched`, `last-said`, `last-theirs` and `orderbook:check`, through one allow-list (`allowed`)
+that every list and delete passes. No other prefix is touched. Not yet run against live.
