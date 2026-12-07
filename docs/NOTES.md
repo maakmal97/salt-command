@@ -117,7 +117,7 @@ because the failure above is silent and an exit code will not show it:
 Clearing up after one that did, in PowerShell:
 
 ```
-cd C:\Users\maakm\Claude\Code\salt-command
+cd $env:USERPROFILE\Claude\Code\salt-command
 Get-ChildItem .git -Recurse -Include *.lock,tmp_obj_* -Force | Remove-Item -Force
 git status
 git push

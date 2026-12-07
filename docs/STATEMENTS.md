@@ -1634,7 +1634,7 @@ the repo folder:
 1. Create the store, and paste the printed `id` into `wrangler.stmt.jsonc` in place of the
    placeholder:
    ```
-   cd /d C:\Users\maakm\Claude\Code\salt-command
+   cd /d %USERPROFILE%\Claude\Code\salt-command
    npx wrangler kv namespace create stmt -c wrangler.stmt.jsonc
    ```
 2. Mint the key, once, and keep the printed line:

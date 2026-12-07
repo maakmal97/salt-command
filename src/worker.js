@@ -1,4 +1,5 @@
-/* Salt Command Worker: the cloud stand-in for serve_desk.py.
+/* Salt Command Worker: the Desk's cloud Worker. It began as the cloud stand-in for the laptop's serve_desk.py, retired
+ * with the laptop's Names page on 07 Dec 2026 (M1b P7a).
  *
  * It speaks the exact HTTP contract the desk already uses, so the ported desk needs
  * almost no change: it pings /queue/ping, gets {ok:true, cloud:true}, enters "server"
@@ -466,9 +467,9 @@ async function readQueuePost(request) {
 
 /* DRAFT ON ARRIVAL (v304), and it exists because the cron alone loses the race.
  *
- * serve_desk.py drains the cloud queue to disk EVERY 60 SECONDS while the laptop is on, and
- * drain.mjs is a destructive read: it unions KV into salt_queue_cloud.json and CLEARS the keys.
- * So a fifteen-minute cron would almost never see an entry. Tested on 16 Aug rather than
+ * serve_desk.py (retired 07 Dec 2026) drained the cloud queue to disk EVERY 60 SECONDS while the laptop was on, and
+ * drain.mjs was then a destructive read: it unioned KV into salt_queue_cloud.json and CLEARED the keys.
+ * So a fifteen-minute cron would almost never have seen an entry. Tested on 16 Aug rather than
  * reasoned about: an entry posted at 14:41 was on disk and gone from KV by 14:52, and the cron
  * had nothing left to draft.
  *
@@ -2270,9 +2271,10 @@ async function handleGeoExpand(request) {
  *
  * The book now also lives in D1, seeded from the master by tools/d1.mjs. This serves it.
  *
- * IT IS A MIRROR AND IT SAYS SO IN EVERY RESPONSE. The Per-Crm01 master is still the source
- * of truth: the desk computes from its own arrays, the daily run still folds the queue into
- * the master, and nothing here writes. The direction flips only once the store is proven to
+ * IT IS A MIRROR AND IT SAYS SO IN EVERY RESPONSE. Since the flip of 10 Nov 2026 the Book is the
+ * source of truth and this mirror stands still, and the answer says so (08 Dec 2026). As written
+ * in v294: the master was the source of truth, the desk computed from its own arrays, the daily
+ * run folded the queue into the master, and nothing here writes. The direction flips only once the store is proven to
  * reproduce the desk's figures exactly, and until then a reader that quietly preferred this
  * endpoint would be reading a copy that can silently fall behind. `snapshot` carries the
  * desk version and the seed time so a caller can tell how far behind it is.
@@ -2297,7 +2299,7 @@ async function handleLedger(env, url) {
       const by = {};
       for (const r of (counts.results || [])) by[r.collection] = r.n;
       return json({ ok: true, seeded: true, snapshot: snap, counts: by,
-        source: "mirror of the Per-Crm01 master; that desk is still authoritative" });
+        source: "D1's mirror of the ledger, standing still since the flip of 10 Nov 2026; the Book is the source" });
     }
     if (rest === "state") {
       const rs = await env.SALT_LEDGER.prepare("SELECT key,doc FROM state ORDER BY key").all();
@@ -3236,7 +3238,7 @@ export default {
     // --- the desk's HTTP contract -------------------------------------------------
     if (p === "/queue/ping") {
       // cloud:true tells the ported desk to skip the 3s heartbeat and the /bye beacon,
-      // and to keep names device-local. writes:['queue'] mirrors serve_desk.py's shape.
+      // and to keep names device-local. writes:['queue'] keeps the shape the retired serve_desk.py answered.
       return json({ ok: true, cloud: true, writes: ["queue"] });
     }
     if (p === "/vault/maintenance") {

@@ -658,7 +658,8 @@ await (async () => {
   j = await r.json();
   ok(j.ok && j.seeded && j.snapshot.v === "v294", "GET /ledger returns the snapshot it was seeded from");
   ok(j.counts.sales === 1 && j.counts.purchases === 1, "and a count per collection");
-  ok(/still authoritative/.test(j.source || ""), "and says in every response that the master is the source");
+  ok(/mirror/.test(j.source || "") && /the Book is the source/.test(j.source || "") && !/Per-Crm01|authoritative/.test(j.source || ""),
+    "and says in every response that it is a mirror and the Book is the source, naming no retired project: " + JSON.stringify(j.source));
 
   r = await worker.fetch(req("/ledger/sales"), withDb(seeded));
   j = await r.json();
@@ -31144,7 +31145,7 @@ await (async () => {
     }
 
     /* ---- the chain on the order book, end to end: a stage each, the return leg, a rejection, and the chase ---- */
-    fresh("object"); await seedDesk();
+    fresh(); await seedDesk();
     const tok = await session(A), id = await agreed(tok, { qty: 2, total: 230, unit: 115 }, -600);
     const pend = deskQueue().find((e) => e.status === "Pending");
     await at(-500, () => cust("KUL", tok, "POST", "/orders/" + id + "/pay", { amount: 50 }));
@@ -46208,7 +46209,7 @@ await (async () => {
 
 section("F14: seed-vault --addr and pull-vault --addr: one passphrase for both envelopes, five fields sealed, the phone's entry wins");
 await (async () => {
-  /* F14: the laptop's road for the places, 10_Data\salt_addr.json, which is never committed and never opened by an agent: the
+  /* F14: the laptop's road for the places, the data home's salt_addr.json, which is never committed and never opened by an agent: the
      tools read it and print codes and counts. Driven on their pure parts, the reads handed in as the seed's own guard is.
      Proved red by mutation. */
   const S = await import("../tools/seed-vault.mjs"), P = await import("../tools/pull-vault.mjs");
@@ -46340,7 +46341,7 @@ await (async () => {
 section("F13: seed-vault --slip-key mints a pair proved to round-trip, sealed under the names' passphrase, never over a filed key");
 await (async () => {
   /* F13: the laptop's road for the slip key, driven on its pure parts, the reads handed in as the places' guard is. The key
-     is minted by him with his passphrase; nothing here touches KV or 10_Data. Proved red by mutation. */
+     is minted by him with his passphrase; nothing here touches KV or the data home. Proved red by mutation. */
   const S = await import("../tools/seed-vault.mjs"), P = await import("../tools/pull-vault.mjs");
   const { mkdtempSync } = await import("node:fs"), { tmpdir } = await import("node:os");
   const pass = "correct horse";
@@ -46385,7 +46386,7 @@ await (async () => {
     writeFileSync(f, "OLD");
     const to = S.keepAside(f);
     ok(none === null && !!to && !existsSync(f) && existsSync(to) && readFileSync(to, "utf8") === "OLD" && /salt_slipkey_was_.+\.json$/.test(to),
-      "F13: a copy in 10_Data is never overwritten: the old one is kept beside it under its own moment: " + String(to));
+      "F13: a copy in the data home is never overwritten: the old one is kept beside it under its own moment: " + String(to));
   } finally { rmSync(dir, { recursive: true, force: true }); }
   const pulled = await P.slipKeyPull(pass, () => live), pulledWrong = await P.slipKeyPull("another pass", () => live), pulledNone = await P.slipKeyPull(pass, () => { throw NOT_THERE; });
   ok(!!pulled.envelope && pulled.envelope.vault.ct === env.vault.ct && /did not open/.test(pulledWrong.error || "") && /holds no slip key/.test(pulledNone.error || ""),
@@ -47272,16 +47273,16 @@ await (async () => {
     correct(SY.rid, { total: 97, cash: 97 });
     db.prepare("INSERT INTO draft (id,status,collection,entry,row,reasoning,party,product,amends,amend_kind,drafter,drafted_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
       .run("2026-10-17T00:00:00.000Z", "pending", "sales", J({ at: "2026-10-17T00:00:00.000Z", orderId: SY.o.id, payload: { mode: "amend", kind: "Fulfilment" } }), "{}", "a move", SY.code, "salt", SY.rid, "Fulfilment", "test", "2026-10-17T00:00:00.000Z");
-    if (SZ) { const rz = saleOf(SZ.rid); rz.cash = 0; rz.amend = (rz.amend || []).concat([{ date: rz.date, kind: "Correction", cash: 0, kg: 0, note: "n", undoes: 1, took: { cash: 118 } }]); putRow(rz); }
+    const rz = saleOf(SZ.rid); rz.cash = 0; rz.amend = (rz.amend || []).concat([{ date: rz.date, kind: "Correction", cash: 0, kg: 0, note: "n", undoes: 1, took: { cash: 118 } }]); putRow(rz);
     reseed();
     restates.length = 0;
-    const ofrT18 = await tellSite(denv), sx = await orderOf(SX.o.id), sy = await orderOf(SY.o.id), sz = SZ ? await orderOf(SZ.o.id) : null;
+    const ofrT18 = await tellSite(denv), sx = await orderOf(SX.o.id), sy = await orderOf(SY.o.id), sz = await orderOf(SZ.o.id);
     db.prepare("DELETE FROM draft WHERE id=?").run("2026-10-17T00:00:00.000Z"); reseed();
     const ofrT19 = await tellSite(denv), sy2 = await orderOf(SY.o.id);
-    ok(!ofrT18.failed && sx.paid === 116 && sx.status === "done" && sy.total === 117 && (!SZ || (sz.paid === 0 && !restates.includes(SZ.o.id))) && !restates.includes(SX.o.id)
+    ok(!ofrT18.failed && sx.paid === 116 && sx.status === "done" && sy.total === 117 && sz.paid === 0 && !restates.includes(SZ.o.id) && !restates.includes(SX.o.id)
       && sy2.total === 97 && sy2.paid === 97,
       tag + ", a settled order is never restated to a twin's row, waits while a draft of its own is on its way, and takes an undo by its fix alone: "
-      + J({ failed: ofrT18.failed, sx: [sx.status, sx.paid], sy: [sy.total, sy2.total], sz: sz && sz.paid, restates }));
+      + J({ failed: ofrT18.failed, sx: [sx.status, sx.paid], sy: [sy.total, sy2.total], sz: sz.paid, restates }));
     /* 17 Oct 2026, HIS FLOW: what the book ended, the order ends. A row cancelled on the book cancels its agreed order and queues nothing; a row
        written off marks its order written off, out of every chase, and the write-off undone clears it */
     const EC = await agreed(20, { unit: 119, total: 119 }, false), EW = await agreed(21, { unit: 121, total: 121 }, true);

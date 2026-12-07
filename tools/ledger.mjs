@@ -301,11 +301,11 @@ for (const key of ["sales", "purchases", "loans", "contacts"]) {
    checked rather than assumed, against the actual directory on this machine: every name and
    place in salt_bio.json is searched for as a whole word. The directory is gitignored and
    never leaves the laptop, which is exactly why it is the right thing to check against. */
-/* THE DIRECTORY IS IN THE PROJECT FOLDER, NOT THE REPO (corrected 12 Sep 2026). This resolved
-   the bio relative to the master, which worked while the master lived beside it and has been
+/* THE DIRECTORY IS IN THE DATA HOME, NOT THE REPO (corrected 12 Sep 2026; the data home since 07 Dec 2026, M1b P5). This
+   resolved the bio relative to the master, which worked while the master lived beside it and has been
    wrong since the master moved into this repo on 20 Aug 2026: the path pointed at
    <repo>/10_Data, nothing was there, and the gate reported "not on this machine" and passed on
-   every run for three weeks. Hard rule 2 keeps salt_bio.json in the project folder deliberately,
+   every run for three weeks. Hard rule 2 keeps salt_bio.json in the data home deliberately,
    and DATA_DIR is the one place that knows where that is. BIO and the verdict are read at the top (M1b P5). */
 if (["salt_vault_files.lock","salt_vault_files.lock.recovery","salt_vault_files.journal"].some(file=>existsSync(resolve(DATA_DIR,file))))
   throw new Error("The local vault pair is locked or needs recovery; run pull-vault before the leak check.");

@@ -15,7 +15,8 @@
 	// still upload, serving no preview address.
 	"preview_urls": false,
 	// A Worker WITH static assets. The desk and its shell live in public/; the
-	// Worker code is the cloud stand-in for serve_desk.py, backed by KV. The Worker
+	// Worker code began as the cloud stand-in for the laptop's serve_desk.py (retired
+	// 07 Dec 2026), backed by KV. The Worker
 	// runs first on every request (run_worker_first), handles the /queue, /vault and
 	// /bio contract the desk already speaks, and hands everything else to the assets.
 	"assets": {

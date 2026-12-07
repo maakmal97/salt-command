@@ -2,8 +2,8 @@
  {
   "name": "a: the data home's default is the retired folder again",
   "file": "tools/book.mjs",
-  "find": "export const DATA_DIR = process.env.SALT_DATA || \"C:/Users/maakm/Claude/System/Code/Vault/salt\";",
-  "replace": "export const DATA_DIR = process.env.SALT_DATA || \"C:/Users/maakm/Claude/Projects/Personal/Commerce/Per-Crm01_Salt Business/10_Data\";"
+  "find": "export const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");",
+  "replace": "export const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"Projects\", \"Personal\", \"Commerce\", \"Per-Crm01_Salt Business\", \"10_Data\");"
  },
  {
   "name": "b: a laptop with no directory is let through, as before",
@@ -116,8 +116,8 @@
  {
   "name": "P7a: the project folder is named again",
   "file": "tools/book.mjs",
-  "find": "export const DATA_DIR = process.env.SALT_DATA || \"C:/Users/maakm/Claude/System/Code/Vault/salt\";",
-  "replace": "export const PROJECT_DIR = \"C:/Users/maakm/Claude/Projects/Personal/Commerce/Per-Crm01_Salt Business\";\nexport const DATA_DIR = process.env.SALT_DATA || \"C:/Users/maakm/Claude/System/Code/Vault/salt\";"
+  "find": "export const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");",
+  "replace": "export const PROJECT_DIR = join(homedir(), \"Claude\", \"Projects\", \"Personal\", \"Commerce\", \"Per-Crm01_Salt Business\");\nexport const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");"
  },
  {
   "name": "review: the refusal goes back to stderr, which the gate drops",
@@ -142,5 +142,11 @@
   "file": "tools/book.mjs",
   "find": "return Object.keys((j && j.bio) || {}).length; } catch (e) { return 0; } };",
   "replace": "return Object.keys((j && j.bio) || {}).length; } catch (e) { return 1; } };"
+ },
+ {
+  "name": "review 2: a comment in tools/book.mjs spells a user folder",
+  "file": "tools/book.mjs",
+  "find": "export const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");",
+  "replace": "/* it was C:/\u0055sers/someone/Claude/System/Code/Vault/salt */\nexport const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");"
  }
 ]

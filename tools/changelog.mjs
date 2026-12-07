@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* changelog.mjs — keep master/changelog.json in step with the master's evolution[0].
+/* changelog.mjs: keep master/changelog.json in step with the master's evolution[0].
  *
  * evolution[0] in the master is the current version, and several places read evolution[0].v for
  * the version chip, the menu payload and the downloaded price sheets. SINCE v803 THE ARRAY IS ONE

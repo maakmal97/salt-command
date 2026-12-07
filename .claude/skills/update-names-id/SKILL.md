@@ -14,7 +14,7 @@ opening it here, with the passphrase, in his own terminal.
 ## Where this may run, and where it must not
 
 - **A native Claude Code session on Windows, on the laptop, only.** The directory (`salt_bio.json`, in the data home
-  `C:\Users\maakm\Claude\System\Code\Vault\salt`, `DATA_DIR` in `tools/book.mjs`) exists nowhere else, by design.
+  `%USERPROFILE%\Claude\System\Code\Vault\salt`, `DATA_DIR` in `tools/book.mjs`) exists nowhere else, by design.
 - **Refuse from a cloud session**: there is no directory there to bring level. Say so and point him at the laptop.
 - **No git anywhere in this workflow.** Nothing here touches a repo file: the directory sits outside the repo and the vault
   is the D1 pair. If the session is a mounted sandbox (Cowork), refuse entirely per CLAUDE.md; but since this workflow never
@@ -40,8 +40,10 @@ opening it here, with the passphrase, in his own terminal.
 
 3. **Prove it landed.** The proof is the pull's own line (what it added and what it amended), then the name check, which reads
    the same directory: `node tools/ledger.mjs --check` prints "no real name or place from the directory appears in the master
-   (N checked, ...)". That N is the directory's count; the gate runs the same check, and suite section 1e scans with the same
-   file. Never print a name, or the pull's file, back into the conversation.
+   (N checked, ...)". N counts the distinct names and places left once the check drops words under three letters,
+   placeholders, words that collide with the desk's own and official area names, so it is not the directory's count; the gate
+   runs the same check, and suite section 1e scans with the same file. Never print a name, or the pull's file, back into the
+   conversation.
 
 4. **Close up.** Say it plainly: the name is in the vault, sealed, and in the laptop's directory; the desk shows it after the
    passphrase, hiding it again when the app leaves the foreground. Nothing was committed, because nothing in the repo changed.

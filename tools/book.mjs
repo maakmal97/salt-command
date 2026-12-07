@@ -8,7 +8,8 @@
 import { readFileSync } from "node:fs";
 import { openMaster } from "./payload.mjs";
 import { readBookFile } from "./booksync.mjs";   /* v777: the order is the book's, not this file's */
-import { resolve, dirname } from "node:path";
+import { resolve, dirname, join } from "node:path";
+import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -85,8 +86,9 @@ export const LEDGER_KEYS = Object.keys(LEDGER);
    went to System\Code\Vault\salt, which is the default here now; SALT_DATA still overrides it. Until
    this line moved, a process started without SALT_DATA looked in the retired folder, so the gate's
    name check said "not on this machine" and passed. "The data home" in a tool's words is this folder. The project folder's
-   own constant (PROJECT_DIR, SALT_PROJECT) went with the laptop's Names page (M1b P7a). */
-export const DATA_DIR = process.env.SALT_DATA || "C:/Users/maakm/Claude/System/Code/Vault/salt";
+   own constant (PROJECT_DIR, SALT_PROJECT) went with the laptop's Names page (M1b P7a). The default is built from the home
+   folder, so this file, in a public repo, spells no user folder (M1b review, 08 Dec 2026). */
+export const DATA_DIR = process.env.SALT_DATA || join(homedir(), "Claude", "System", "Code", "Vault", "salt");
 
 /* OFF THE LAPTOP (M1b P5, his word "make them stop loudly"): a machine that marks itself as CI (GitHub Actions sets CI and
    GITHUB_ACTIONS, Cloudflare Workers Builds sets CI and WORKERS_CI) or a cloud Claude session. Only there may a missing

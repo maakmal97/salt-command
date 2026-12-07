@@ -20,7 +20,7 @@ bound.
 ## How it was turned on (his terminal, in this order; the same for a rebuild)
 
 1. The bucket. `npx wrangler r2 bucket create salt-d1-backup`. If R2 is not enabled on the account, wrangler says so first.
-2. The key. `node tools/backup-key.mjs` asks for the vault passphrase (hidden, twice), writes `10_Data\salt_backupkey.json` and prints
+2. The key. `node tools/backup-key.mjs` asks for the vault passphrase (hidden, twice), writes the data home's `salt_backupkey.json` and prints
    the public half as one quoted line. Keep a copy of that file off the laptop's disk: it is ciphertext, and without it or the
    passphrase no backup can be opened.
 3. The config, in `wrangler.jsonc`, all three together (a test pins that the cron and the bucket arrive as a pair):

@@ -2409,7 +2409,8 @@ const worker = {
    * THE MARK IS THE SLOT'S HOUR ITSELF, not a timestamp to subtract from: `chased:<username>` holds
    * the hour bucket it was last woken in, so a tick that fires twice inside one hour cannot wake the
    * same person twice. It lives where the orders live, in the order book's meta, read and written in
-   * one step by markChased; the next slot's hour writes over it.
+   * one step by markChased; the next slot's hour writes over it, and every chase deletes the marks
+   * older than the hour before (op chase in stmt/orderbook.js), as their KV lapse once did.
    *
    * IT IS SILENT ON FAILURE BY DESIGN, like every other push path here, so the counts are LOGGED:
    * a wake that reaches nobody and a wake that was not needed look identical from outside.
