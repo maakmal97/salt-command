@@ -109,7 +109,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">Where the time goes</p><h2 class="amb-slide__title">Re-walking the whole book costs 305 ms of the open's 672 ms</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>The open's 672 ms of script on the laptop, by what it was doing, ms</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>The open's 672 ms of script on the laptop, by what it was doing, ms</caption>
 <thead><tr><th scope="col">Work</th><th scope="col" class="is-num">Time, ms</th><th scope="col">Where</th><th scope="col">Why it is waste</th></tr></thead><tbody>
 <tr><th scope="row">Re-walk the whole book</th><td class="is-num" data-label="Time, ms">305</td><td data-label="Where"><span><code>recompute</code>, then <code>buildPriceTiers</code>, <code>cappedBoard</code>, <code>floorTotal</code>, <code>pxPolicy</code>, the snapshot engine's <code>policy</code>, <code>marketOf</code>, <code>marketWalk</code> (269 of the 305)</span></td><td data-label="Why it is waste">Run afresh on every render. The book has not changed between two taps.</td></tr>
 <tr><th scope="row">Today's actions</th><td class="is-num" data-label="Time, ms">113</td><td data-label="Where"><span><code>tabToday</code>, <code>allActions</code>, <code>actions</code>, <code>forecast</code>, <code>coverStats</code>, <code>reorderFor</code></span></td><td data-label="Why it is waste">Each of five books works its forecast and cover out again.</td></tr>
@@ -125,7 +125,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">Where the time goes</p><h2 class="amb-slide__title">Thrown-away dates cost 170 ms and the chart's 72 ms is left alone</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>The open's script on the laptop, the rest of the profile, ms</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>The open's script on the laptop, the rest of the profile, ms</caption>
 <thead><tr><th scope="col">Work</th><th scope="col" class="is-num">Time, ms</th><th scope="col">Where</th><th scope="col">Why it is waste</th></tr></thead><tbody>
 <tr><th scope="row">Dates made and thrown away</th><td class="is-num" data-label="Time, ms">170</td><td data-label="Where"><span><code>isoOf</code>, <code>dayAt</code>, <code>addDays</code>, <code>movedIn</code> in the snapshot engine (inside the 305 ms of the book walk)</span></td><td data-label="Why it is waste"><span>A <code>Date</code> object per row per day of the walk.</span></td></tr>
 <tr><th scope="row">The chart</th><td class="is-num" data-label="Time, ms">72</td><td data-label="Where"><code>assets/chart.umd.js</code></td><td data-label="Why it is waste">None. Left alone.</td></tr>
@@ -389,7 +389,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">How each step is proved</p><h2 class="amb-slide__title">S1 takes the full suite, with each mutation proved on its own</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
 <thead><tr><th scope="col">Step</th><th scope="col">The check</th><th scope="col">Mutation that must go red</th><th scope="col">Run</th></tr></thead><tbody>
 <tr><th scope="row">S1</th><td data-label="The check"><span>In an <code>openMaster</code> window: tap every place twice, the second tap calls no builder; then for each of the 40 <code>render()</code> reasons, the next tap does rebuild. The built HTML of every place equals the HTML with the skip switched off.</span></td><td data-label="Mutation that must go red"><span>Drop the raise from one <code>render()</code> site; drop the theme, the part or <code>badgeKey</code> from the key; skip the part's loaders. One at a time.</span></td><td data-label="Run">Full suite</td></tr>
 </tbody></table>
@@ -403,7 +403,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">How each step is proved</p><h2 class="amb-slide__title">S2 takes the full suite, and a hand-made walk must show its row</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
 <thead><tr><th scope="col">Step</th><th scope="col">The check</th><th scope="col">Mutation that must go red</th><th scope="col">Run</th></tr></thead><tbody>
 <tr><th scope="row">S2</th><td data-label="The check"><span>After each way the book changes (a served Book applied, an overlay entry, an undo, an expected value, a product view) every place's HTML equals a cold page's. A row pushed, <code>recompute()</code> called by hand, then a render: the place shows the row.</span></td><td data-label="Mutation that must go red"><span>Remove one <code>bookDirty()</code> call, each on its own; keep the walk without its product; use the kept walk outside a render; leave the counter when an outside walk's result differs; raise it when the result is the same.</span></td><td data-label="Run">Full suite</td></tr>
 </tbody></table>
@@ -417,7 +417,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">How each step is proved</p><h2 class="amb-slide__title">S3, S6 and S4 are proved by byte-equal output and a counted open</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
 <thead><tr><th scope="col">Step</th><th scope="col">The check</th><th scope="col">Mutation that must go red</th><th scope="col">Run</th></tr></thead><tbody>
 <tr><th scope="row">S3, S6</th><td data-label="The check"><span>The whole pricing output of the engine before and after the change, on <code>test/fixtures/book-frozen.json</code> and on today's <code>ledger/book.json</code>, at three pinned days, is byte for byte equal (the pattern of <code>tools/pricing-parity.mjs</code> and <code>test/engine-stages.mjs</code>).</span></td><td data-label="Mutation that must go red">Key the walk's memo without the product; without the day. Return yesterday's day number from the table.</td><td data-label="Run">Full suite, Fable</td></tr>
 <tr><th scope="row">S4</th><td data-label="The check">A stubbed open counts renders: two at most before the open ends; a load that answers after the open renders at once; a load that never answers still gets the 1.2 s render.</td><td data-label="Mutation that must go red">Remove the 1.2 s cap; let one loader render during the open.</td><td data-label="Run">Full suite</td></tr>
@@ -432,7 +432,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">How each step is proved</p><h2 class="amb-slide__title">S7 is proved under a fake fetch, and a timing is never asserted</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>The check each step adds, and the mutation that must turn it red</caption>
 <thead><tr><th scope="col">Step</th><th scope="col">The check</th><th scope="col">Mutation that must go red</th><th scope="col">Run</th></tr></thead><tbody>
 <tr><th scope="row">S7</th><td data-label="The check">The service worker under a fake fetch: 304 serves the cache; 200 serves and stores the new page; offline and a slow network serve the cache.</td><td data-label="Mutation that must go red">Remove the cap; serve the cache before asking.</td><td data-label="Run">Its sections and the gate</td></tr>
 <tr><th scope="row">All</th><td data-label="The check"><span>The gate figures of the aim, from <code>tools/perf-baseline.mjs</code>, before and after, filed beside the baseline.</span></td><td data-label="Mutation that must go red">None: a timing is reported, never asserted in the suite (a loaded laptop would lie).</td><td data-label="Run">By hand, quiet laptop</td></tr>

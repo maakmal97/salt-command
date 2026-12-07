@@ -61,7 +61,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">The engine in scope</p><h2 class="amb-slide__title">The six leaves import nothing and carry 50 needles</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>Modules in scope, part 1 of 2: the leaves</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>Modules in scope, part 1 of 2: the leaves</caption>
 <thead><tr><th scope="col">Module</th><th scope="col" class="is-num">Size, bytes</th><th scope="col" class="is-num">Lines</th><th scope="col">Imports</th><th scope="col" class="is-num">Needles on its text</th></tr></thead><tbody>
 <tr><th scope="row">pinned</th><td class="is-num" data-label="Size, bytes">1,153</td><td class="is-num" data-label="Lines">9</td><td data-label="Imports">none</td><td class="is-num" data-label="Needles on its text">4</td></tr>
 <tr><th scope="row">rid</th><td class="is-num" data-label="Size, bytes">2,017</td><td class="is-num" data-label="Lines">31</td><td data-label="Imports">none</td><td class="is-num" data-label="Needles on its text">0</td></tr>
@@ -80,7 +80,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">The engine in scope</p><h2 class="amb-slide__title">Position is the largest module at 151,398 bytes and 153 needles</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>Modules in scope, part 2 of 2: the larger six</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>Modules in scope, part 2 of 2: the larger six</caption>
 <thead><tr><th scope="col">Module</th><th scope="col" class="is-num">Size, bytes</th><th scope="col" class="is-num">Lines</th><th scope="col">Imports</th><th scope="col" class="is-num">Needles on its text</th></tr></thead><tbody>
 <tr><th scope="row">pricing</th><td class="is-num" data-label="Size, bytes">71,459</td><td class="is-num" data-label="Lines">916</td><td data-label="Imports">none</td><td class="is-num" data-label="Needles on its text">85</td></tr>
 <tr><th scope="row">position</th><td class="is-num" data-label="Size, bytes">151,398</td><td class="is-num" data-label="Lines">1,952</td><td data-label="Imports">rules</td><td class="is-num" data-label="Needles on its text">153</td></tr>
@@ -137,7 +137,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">The hard parts</p><h2 class="amb-slide__title">The Desk calls the engine 140 ways, and 737 needles patch its JavaScript text</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>What the PDF missed, findings 1 and 2</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>What the PDF missed, findings 1 and 2</caption>
 <thead><tr><th scope="col">Finding</th><th scope="col">Why it matters</th><th scope="col">Where the plan answers it</th></tr></thead><tbody>
 <tr><th scope="row">1. The Desk calls the engine 140 ways, a row at a time</th><td data-label="Why it matters">"Thin wrappers so callers keep working" would turn every such call into a copy of a row across the boundary, slower than today</td><td data-label="Where the plan answers it">D4: the book is loaded into the engine once and a row is named by its number</td></tr>
 <tr><th scope="row">2. 737 mutation needles patch the engine's JavaScript text</th><td data-label="Why it matters">Your rule is that a check is proved red by a mutation before its green is trusted. Delete the JavaScript and 737 proofs have nothing to patch</td><td data-label="Where the plan answers it">D6 and each cut-over: every needle is moved to the Rust line and proved red again</td></tr>
@@ -152,7 +152,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">The hard parts</p><h2 class="amb-slide__title">Rust rounds, prints and computes differently from JavaScript</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>What the PDF missed, finding 3</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>What the PDF missed, finding 3</caption>
 <thead><tr><th scope="col">Finding</th><th scope="col">Why it matters</th><th scope="col">Where the plan answers it</th></tr></thead><tbody>
 <tr><th scope="row">3. Rust and JavaScript round differently</th><td data-label="Why it matters"><span>JavaScript's <code>toFixed</code> takes an exact tie away from zero, Rust's takes it to the even digit; <code>Math.round(-2.5)</code> is -2, Rust's is -3; a whole number prints as <code>5</code>, Rust's JSON writer prints <code>5.0</code>; <code>Math.pow</code> and <code>Math.log</code> can differ in the last digit</span></td><td data-label="Where the plan answers it">D2 and stage R3: a small module that is JavaScript's arithmetic exactly, tested on ten million values against Node</td></tr>
 </tbody></table>
@@ -166,7 +166,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">The hard parts</p><h2 class="amb-slide__title">The engine reaches outside itself, and language tables hide inside it</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>What the PDF missed, findings 4 and 5</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>What the PDF missed, findings 4 and 5</caption>
 <thead><tr><th scope="col">Finding</th><th scope="col">Why it matters</th><th scope="col">Where the plan answers it</th></tr></thead><tbody>
 <tr><th scope="row">4. The engine is not closed</th><td data-label="Why it matters"><span><code>apply</code> and <code>stages</code> import from <code>src/</code>, which imports the Book's readers; a crate cannot call back into a Worker</span></td><td data-label="Where the plan answers it">Stage R2, in JavaScript, before any Rust</td></tr>
 <tr><th scope="row">5. Seven comparisons and one date use the browser's language tables</th><td data-label="Why it matters"><span><code>localeCompare</code> and <code>toLocaleDateString</code> would mean shipping those tables inside the binary</span></td><td data-label="Where the plan answers it">Stage R2 replaces them in JavaScript first, proved equal on every value in the data</td></tr>
@@ -327,7 +327,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">The stages</p><h2 class="amb-slide__title">R0 must show the first five of ten things, in Node, the Worker and the page</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>The ten things R0 settles, 1 to 5</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>The ten things R0 settles, 1 to 5</caption>
 <thead><tr><th scope="col" class="is-num">No.</th><th scope="col">What R0 must show</th></tr></thead><tbody>
 <tr><th scope="row" class="is-num">1</th><td data-label="What R0 must show">A suite section passes in Node.</td></tr>
 <tr><th scope="row" class="is-num">2</th><td data-label="What R0 must show"><span>The Desk Worker runs under <code>wrangler dev</code> and a dry-run deploy, the engine ready at import time, start-up under Cloudflare's one second.</span></td></tr>
@@ -345,7 +345,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">The stages</p><h2 class="amb-slide__title">The other five settle browser compile, the binary's path to git and a needle's cost</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>The ten things R0 settles, 6 to 10</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>The ten things R0 settles, 6 to 10</caption>
 <thead><tr><th scope="col" class="is-num">No.</th><th scope="col">What R0 must show</th></tr></thead><tbody>
 <tr><th scope="row" class="is-num">6</th><td data-label="What R0 must show">Whether Chrome and Safari will compile a binary of the real expected size on the main thread at once (pad the spike to 700 KB), or the page's start must wait for it.</td></tr>
 <tr><th scope="row" class="is-num">7</th><td data-label="What R0 must show">The round trip of D6: a branch push, CI's binary pulled and committed, the gate green.</td></tr>

@@ -68,7 +68,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">The six mechanisms</p><h2 class="amb-slide__title">The outbox, the return leg and the tie-out each end inside one object</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>Mechanisms 1 to 3, which exist only because a row and its order live apart</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>Mechanisms 1 to 3, which exist only because a row and its order live apart</caption>
 <thead><tr><th scope="col">Mechanism</th><th scope="col">Where</th><th scope="col">What it guards against</th><th scope="col">After the move</th></tr></thead><tbody>
 <tr><th scope="row">1. The outbox and its drain</th><td data-label="Where"><span>Book table <code>outbox</code>, <code>src/outbox.js</code>, three Book routes</span></td><td data-label="What it guards against">A booked row whose order was never told</td><td data-label="After the move">One call inside the object, after D1 confirms the approval; the outbox row stays as its pending mark and the minute pass retries it</td></tr>
 <tr><th scope="row">2. The return leg</th><td data-label="Where"><span><code>tellSite</code>, <code>src/orders.js</code></span></td><td data-label="What it guards against">Ledger facts missing from an order</td><td data-label="After the move">A pass inside the object, kept for rows booked with no tap</td></tr>
@@ -84,7 +84,7 @@
 <header class="amb-slide__head"><p class="amb-slide__kicker">The six mechanisms</p><h2 class="amb-slide__title">The rid gate, the Desk's relay and the order nudge retire as well</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>Mechanisms 4 to 6</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>Mechanisms 4 to 6</caption>
 <thead><tr><th scope="col">Mechanism</th><th scope="col">Where</th><th scope="col">What it guards against</th><th scope="col">After the move</th></tr></thead><tbody>
 <tr><th scope="row">4. The rid gate</th><td data-label="Where"><span><code>stampable</code>, KV <code>orders:ridgate</code></span></td><td data-label="What it guards against">An order drifting off a re-keyed row; it holds ledger item 3B</td><td data-label="After the move">The order takes its row's rid inside the object, in the call that tells it</td></tr>
 <tr><th scope="row">5. The Desk's relay for orders</th><td data-label="Where"><span><code>site()</code>, the Counter's <code>/desk/*</code> for orders, claims and threads</span></td><td data-label="What it guards against">Nothing; it is the Desk's only road to an order</td><td data-label="After the move">The Desk reads its own object</td></tr>
@@ -178,7 +178,7 @@
 <section class="amb-slide"><div class="amb-slide__face">
 <header class="amb-slide__head"><p class="amb-slide__kicker">In sync, and not</p><h2 class="amb-slide__title">After M7 orders and rows are in sync, and both Workers read the same rows</h2></header>
 <div class="amb-slide__body"><div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>Pairs that this plan brings into sync</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>Pairs that this plan brings into sync</caption>
 <thead><tr><th scope="col">Pair</th><th scope="col">Today</th><th scope="col">After M7</th></tr></thead><tbody>
 <tr><th scope="row">An order and its ledger row</th><td data-label="Today">Two objects, joined by an outbox, a return leg and a minute pass; seconds to a minute apart</td><td data-label="After M7">One object. The order is told there straight after D1 confirms the approval. One write only once approvals live there too (Ask 3).</td></tr>
 <tr><th scope="row">What the Desk and the Counter each see of an order</th><td data-label="Today">The Desk asks the Counter</td><td data-label="After M7">Both read the same rows</td></tr>
@@ -190,7 +190,7 @@
 <section class="amb-slide"><div class="amb-slide__face">
 <header class="amb-slide__head"><p class="amb-slide__kicker">In sync, and not</p><h2 class="amb-slide__title">Two other pairs stay as they are: approvals with their rows, and statements</h2></header>
 <div class="amb-slide__body"><div class="amb-stack">
-<table class="amb-table amb-table--stack"><caption>Pairs that this plan leaves unchanged</caption>
+<table class="amb-table amb-table--even amb-table--stack"><caption>Pairs that this plan leaves unchanged</caption>
 <thead><tr><th scope="col">Pair</th><th scope="col">Today</th><th scope="col">After M7</th></tr></thead><tbody>
 <tr><th scope="row">An approval and the row it books</th><td data-label="Today"><span>D1 and the Book, joined by <code>bookTap</code> and the minute net <code>bookNet</code></span></td><td data-label="After M7">Unchanged. Ask 3 offers the follow-on.</td></tr>
 <tr><th scope="row">The ledger and the statement a customer reads</th><td data-label="Today">Sealed by the GitHub publish, minutes to hours behind; the live statement is withheld while the stamps differ</td><td data-label="After M7">Unchanged. Sealing needs keys the cloud does not hold. Ask 4.</td></tr>
