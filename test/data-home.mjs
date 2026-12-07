@@ -105,6 +105,18 @@ export async function run({ ok }) {
     ok(u2.status === 1 && /FAIL  laptop queue unreadable at/.test(u2.out) && u2.out.includes(join(qd, "salt_queue.json")) && !/PENDING/.test(u2.out) && !/Refusing to go on/.test(u2.out) && !/^3b  ACCOUNTS$/m.test(u2.out),
       "M1b P5 e: update.mjs stops on a queue file it cannot read, naming it, before the replay check: " + J([u2.status, u2.out.slice(-240)]));
 
+    /* H. THE LAPTOP'S NAMES PAGE IS RETIRED (M1b P7a): a name is filed on the phone and reaches the laptop by pull-vault alone. The
+       skill's words are proved red by hand on a copy of the checkout that carries .claude, which a mutation lane leaves out. */
+    ok(!("PROJECT_DIR" in B), "M1b P7a: tools/book.mjs names no project folder; the data home is the one place the laptop's data is named");
+    const skillPath = join(REPO, ".claude", "skills", "update-names-id", "SKILL.md");
+    if (!existsSync(skillPath)) console.log("  SKIP: the update-names-id skill is not in this copy of the checkout (a mutation lane leaves .claude out)");
+    else {
+      const skill = readFileSync(skillPath, "utf8");
+      ok(/node tools\/pull-vault\.mjs\n/.test(skill) && /\*\*The agent never asks for, receives, relays or stores the\s+passphrase, and it must never be\s+typed into the chat\.\*\*/.test(skill)
+        && !/serve_desk/.test(skill),
+        "M1b P7a: the update-names-id skill brings a name in by pull-vault, keeps the rule that the agent never asks for, receives, relays or stores the passphrase, and names no Names page");
+    }
+
     /* G. NO TOOL MAKES THE DATA HOME: each refuses a folder that is not there, naming it, and leaves it not there */
     const K = await import("../tools/backup-key.mjs"), PASS = "a passphrase for the suite only";
     const keyIn = await K.backupKeyRefusal(PASS, { dir: gone("key-check") });

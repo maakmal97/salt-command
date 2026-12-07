@@ -873,10 +873,9 @@ shown at all when a line was.
 
 `npx wrangler kv namespace create salt_queue`, paste the id into the `kv_namespaces` entry of `wrangler.jsonc`, deploy.
 The build adds only a PWA head, a service worker, a device id and cloud-mode copy.
-`/queue/ping` returns `cloud:true`. The laptop desk is `Open Salt Command.bat` in the project's
-`30_Published`: `serve_desk.py` serves this repo's master on port 8766 for Names & IDs and writes
-`10_Data`, nothing else. Its sync passes were retired on 16 Sep 2026 (a fourth deployer, rule 8);
-`salt_sync.ps1` is dormant. `npm run dev` does the preview half better.
+`/queue/ping` returns `cloud:true`. The laptop desk (`serve_desk.py`, Names & IDs on port 8766) is retired (07 Dec 2026,
+M1b P7a): a name is filed on the phone and reaches the laptop's directory by `node tools/pull-vault.mjs`. Its sync passes were
+retired on 16 Sep 2026 (a fourth deployer, rule 8), and `salt_sync.ps1` with it. `npm run dev` previews the desk.
 
 ## Desk Access boundary
 
@@ -1696,8 +1695,8 @@ sealed to the old; a lost one is put back by hand from the copy. **A name and ID
 phone files the name and place into the vault, encrypted on the device, before the ID is queued.
 **On the laptop run `node tools/pull-vault.mjs` before any seed**; the vault's spelling wins, and
 after a re-key take out the retired codes it brings back. When a fold finds a roster code the
-directory lacks, ask him for the name and the location before the ID commits, then write both to
-`10_Data\salt_bio.json`, seed the vault, and commit the statement username in
+directory lacks, ask him to file the name and the location on the phone (Amend ID) before the ID commits, then pull the
+vault into the data home's `salt_bio.json` (`node tools/pull-vault.mjs`), and commit the statement username in
 `statements/_users.json` (minted at registration, kept for life). The `-R` buckets are the
 exception. **An account is ready on day one** (D15): the laptop mints a pool of spare accounts
 (`tools/stmt-account.mjs --pool`), the fold binds the next free one at Add ID in `_users.json`, and

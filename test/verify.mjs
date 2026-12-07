@@ -8,7 +8,7 @@
 import { FROZEN_BOOK, FROZEN_MASTER, LIVE_BOOK, LIVE_MASTER, liveEnv } from "./frozen.mjs";   /* first, so SALT_BOOK and SALT_MASTER are set before any tool reads them */
 import "./no-lookup.mjs";   /* 04 Dec 2026: no DNS lookup of a fixture host; each failed only after 3 to 11 s on the laptop */
 import { execFileSync, spawnSync } from "node:child_process";
-import { DATA_DIR, PROJECT_DIR, prodOrder, nameScanVerdict, nameScanRefusal } from "../tools/book.mjs";
+import { DATA_DIR, prodOrder, nameScanVerdict, nameScanRefusal } from "../tools/book.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, lstatSync, unlinkSync, appendFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
@@ -2406,28 +2406,8 @@ await (async () => {
   ok(/FROM entry WHERE collection=/.test(fq) && /FROM snapshot WHERE one=1/.test(fq) && /FROM state ORDER BY key/.test(fq),
      "it takes the rows, the version and the state off the mirror the endpoints themselves read");
 
-  /* serve_desk.py lives outside this repo; check it only if it is on this machine */
-  const desk = `${PROJECT_DIR}/30_Published/serve_desk.py`;
-  if (existsSync(desk)) {
-    const py = readFileSync(desk, "utf8");
-    okOff(!/_run_sync\("-PullOnly"/.test(py), "serve_desk.py no longer drains the cloud queue on a timer");
-    okOff(!/next_drain/.test(py), "and the drain timer is gone rather than merely unused");
-    /* AND THE DRAIN INSIDE THE SYNC PASS, which the first removal missed entirely: the
-       timer went but salt_sync.ps1 still ran the drain on every pass, so the log kept
-       printing "drained the phone queue" and the road stayed open. */
-    const ps1 = `${PROJECT_DIR}/30_Published/salt_sync.ps1`;
-    if (existsSync(ps1)) {
-      const sync = readFileSync(ps1, "utf8");
-      /* the EXECUTABLE form, not the word: the comment explaining the removal names the
-         command, so a naive substring search would fail on the very text that documents it */
-      okOff(!/&\s*node\s+'tools\/drain\.mjs'/.test(sync), "salt_sync.ps1 does not invoke the drain on a sync pass");
-      okOff(!/Say\s*\(\s*"drained the phone queue"/.test(sync), "and it can no longer report having drained one");
-    } else {
-      skipOff("salt_sync.ps1 is not on this machine, so its pull could not be checked");
-    }
-  } else {
-    skipOff("serve_desk.py is not on this machine, so its drain could not be checked");
-  }
+  /* M1b P7a (07 Dec 2026): the laptop's Names page, serve_desk.py, and salt_sync.ps1 are retired, and with them the four checks
+     that could run only beside them; a name reaches the laptop by pull-vault alone (test/data-home.mjs) */
 })();
 
 /* ---- 10c. refused entries are visible, never approvable ------------------------- */

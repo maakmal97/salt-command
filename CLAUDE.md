@@ -27,8 +27,9 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    (one row per line), then `node tools/booksync.mjs --sync` and `node tools/ledger.mjs`, in that
    order (the extract reads the master). Nothing outside the master prices anything: two engines drift. A view never changes a pricing rule; report it.
 2. **Plaintext names never reach the cloud; the encrypted vault may.** `/bio` is answered but
-   dropped; `/vault` syncs only the AES-GCM envelope `{v,salt,iv,ct}`. `10_Data\salt_bio.json`,
-   `salt_vault.json`, `menu_secret.txt` and the queue files stay in the project folder. The suite
+   dropped; `/vault` syncs only the AES-GCM envelope `{v,salt,iv,ct}`. `salt_bio.json`, `salt_addr.json`, the vault pair, the
+   slip and backup keys and the queue files stay on the laptop, in the data home `C:\Users\maakm\Claude\System\Code\Vault\salt`
+   (`DATA_DIR` in `tools/book.mjs`), never in the repo. The suite
    searches the public desk, comments and version notes included, for every directory name and
    place: illustrate with codes and invented words.
 3. **Visibility follows the Actions minutes**: private while Pro's 3,000 a month last, public when they

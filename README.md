@@ -30,13 +30,13 @@ application, and its team and audience in `wrangler.jsonc`, before the first dep
 
 ## What lives where
 
-- `master/salt_command.html` is the desk itself and the ONLY editable source. What stayed behind
-  in Per-Crm01 is what must never be committed: the plaintext directory, the vault and the queue
-  files.
+- `master/salt_command.html` is the desk itself and the ONLY editable source. What must never be
+  committed lives on the laptop, in the data home (`DATA_DIR` in `tools/book.mjs`): the plaintext
+  directory, the vault pair, the keys and the queue files.
 - `public/` is everything served: the built desk, the service worker, the manifest, the icons,
   the headers. `public/desk.html` is committed on purpose (the data is meant to live in the
   repo) but is a build output, never hand-edited.
-- `src/worker.js` is the cloud stand-in for the laptop's `serve_desk.py`.
+- `src/worker.js` is the Desk's Worker (the laptop's own desk page, `serve_desk.py`, is retired).
 - `tools/` holds the build, the KV drain and the icon generator.
 - `test/verify.mjs` is the suite.
 

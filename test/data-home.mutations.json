@@ -3,7 +3,7 @@
   "name": "a: the data home's default is the retired folder again",
   "file": "tools/book.mjs",
   "find": "export const DATA_DIR = process.env.SALT_DATA || \"C:/Users/maakm/Claude/System/Code/Vault/salt\";",
-  "replace": "export const DATA_DIR = process.env.SALT_DATA || `${PROJECT_DIR}/10_Data`;"
+  "replace": "export const DATA_DIR = process.env.SALT_DATA || \"C:/Users/maakm/Claude/Projects/Personal/Commerce/Per-Crm01_Salt Business/10_Data\";"
  },
  {
   "name": "b: a laptop with no directory is let through, as before",
@@ -112,5 +112,11 @@
   "file": "tools/flip.mjs",
   "find": "writeFile: (f, text) => { if (!existsSync(dirname(f))) throw new Error(noDataHome(dirname(f)).join(\" \")); writeFileSync(f, text); },",
   "replace": "writeFile: (f, text) => { process.getBuiltinModule(\"node:fs\").mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); },"
+ },
+ {
+  "name": "P7a: the project folder is named again",
+  "file": "tools/book.mjs",
+  "find": "export const DATA_DIR = process.env.SALT_DATA || \"C:/Users/maakm/Claude/System/Code/Vault/salt\";",
+  "replace": "export const PROJECT_DIR = \"C:/Users/maakm/Claude/Projects/Personal/Commerce/Per-Crm01_Salt Business\";\nexport const DATA_DIR = process.env.SALT_DATA || \"C:/Users/maakm/Claude/System/Code/Vault/salt\";"
  }
 ]

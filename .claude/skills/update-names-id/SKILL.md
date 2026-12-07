@@ -1,77 +1,68 @@
 ---
 name: update-names-id
-description: Update Names & ID. The owner's workflow for putting a real name against a roster code and getting it onto the phone, encrypted. Opens the local desk for him, waits while he edits, then seeds the vault. Use when he says "update names", "add a name to an ID", "update Names & ID" or asks to seed the vault. Laptop only.
+description: Update Names & ID. The owner's workflow for a real name against a roster code. He files the name on the phone (Add ID, Amend ID), where it is sealed into the vault; the laptop then pulls the vault, so its directory, the gate and the suite's name scan know every name. Use when he says "update names", "add a name to an ID", "update Names & ID", "pull the names" or asks to seed the vault. Laptop only.
 ---
 
 # Update Names & ID
 
-The owner's two-hand workflow, written down 28 Aug 2026 on his instruction. He types the name;
-the agent does everything around it. The point of the shape is rule 2 of CLAUDE.md: **plaintext
-names never reach the cloud.** The name goes into `salt_bio.json` on the laptop, and only the
-AES-GCM ciphertext ever leaves, pushed by `tools/seed-vault.mjs`.
+The owner's workflow, written down 28 Aug 2026 on his instruction and rewritten on 07 Dec 2026 (M1b), when the laptop's Names
+page was retired. He types the name; the agent does everything around it. The point of the shape is rule 2
+of CLAUDE.md: **plaintext names never reach the cloud.** A name is filed on the phone and sealed there into the vault's AES-GCM
+ciphertext; the laptop's directory, `salt_bio.json` in the data home, is brought level by pulling that ciphertext down and
+opening it here, with the passphrase, in his own terminal.
 
 ## Where this may run, and where it must not
 
-- **A native Claude Code session on Windows, on the laptop, only.** The directory
-  (`salt_bio.json`) and `serve_desk.py` exist nowhere else, by design.
-- **Refuse from a cloud session**: there is no directory there to edit and nothing to serve.
-  Say so and point him at the laptop.
-- **No git anywhere in this workflow.** Nothing here touches a repo file: the directory sits
-  outside the repo and the vault is the D1 pair. If the session is a mounted sandbox (Cowork),
-  refuse entirely per CLAUDE.md; but since this workflow never runs git, the mount rule is
-  belt and braces, not the reason.
+- **A native Claude Code session on Windows, on the laptop, only.** The directory (`salt_bio.json`, in the data home
+  `C:\Users\maakm\Claude\System\Code\Vault\salt`, `DATA_DIR` in `tools/book.mjs`) exists nowhere else, by design.
+- **Refuse from a cloud session**: there is no directory there to bring level. Say so and point him at the laptop.
+- **No git anywhere in this workflow.** Nothing here touches a repo file: the directory sits outside the repo and the vault
+  is the D1 pair. If the session is a mounted sandbox (Cowork), refuse entirely per CLAUDE.md; but since this workflow never
+  runs git, the mount rule is belt and braces, not the reason.
 
 ## The steps
 
-0. **Pull first (v528).** Names filed on the phone sit in the cloud vault until they are pulled:
+1. **He files the name on the phone.** Add ID for a new party, Amend ID for a name or a place that changed, on the Desk. The
+   phone seals the name into the vault before the ID is queued (v528, v628). The agent does nothing here: wait for his word.
+   Silence is not done.
+
+2. **Pull, in his own terminal.** Tell him to run, in any PowerShell at the repo:
 
    ```
    node tools/pull-vault.mjs
    ```
 
-   It asks for the passphrase hidden and adds every code the directory lacks. Where the vault spells a
-   name differently it takes the vault's, because Amend ID on the phone writes there (v628), and keeps
-   the old spelling beside it as `was`. Skipping this and seeding would push the laptop's older
-   directory over them.
+   It asks for the passphrase itself, hidden, opens the vault here, and adds every code the directory lacks. Where the vault
+   spells a name differently it takes the vault's, because Amend ID on the phone writes there (v628), and keeps the old
+   spelling beside it as `was`. **The agent never asks for, receives, relays or stores the passphrase, and it must never be
+   typed into the chat.** That is why the agent does not run this command itself: the prompt has to reach his fingers, not a
+   transcript. (Unattended runs still work the old way, `SALT_VAULT_PASS` in the environment.)
 
-1. **Open the desk.** `serve_desk.py` is in the project folder, `Per-Crm01_Salt Business\30_Published\`.
-   Run it in the background (`python serve_desk.py`), read the port from its output, and give
-   him the local URL with one line: open **Names & IDs**, type the name against the code, Save.
-   Saving writes `salt_bio.json`. If `serve_desk.py` cannot be found, stop and ask where it is;
-   do not improvise a server.
+3. **Prove it landed.** The proof is the pull's own line (what it added and what it amended), then the name check, which reads
+   the same directory: `node tools/ledger.mjs --check` prints "no real name or place from the directory appears in the master
+   (N checked, ...)". That N is the directory's count; the gate runs the same check, and suite section 1e scans with the same
+   file. Never print a name, or the pull's file, back into the conversation.
 
-2. **Wait for his word.** He edits, the agent does nothing. Proceed only when he says it is
-   done. Silence is not done.
+4. **Close up.** Say it plainly: the name is in the vault, sealed, and in the laptop's directory; the desk shows it after the
+   passphrase, hiding it again when the app leaves the foreground. Nothing was committed, because nothing in the repo changed.
 
-3. **Seed the vault.** Tell him to run, in his own terminal (the serve_desk window or any
-   PowerShell at the repo):
+## Seeding the names: recovery only
 
-   ```
-   node tools/seed-vault.mjs
-   ```
-
-   The tool prompts for the passphrase itself, hidden, asked twice, and pushes only the
-   ciphertext to the vault pair in D1. **The agent never asks for, receives, relays or stores the
-   passphrase, and it must never be typed into the chat.** That is why the agent does not run
-   this command itself: the prompt has to reach his fingers, not a transcript. (Unattended runs
-   still work the old way, `SALT_VAULT_PASS` in the environment.)
-
-4. **Prove it landed.** The proof is the tool's own `SEEDED:` line ("versioned ciphertext pair confirmed at revision N"),
-   as for the places. The vault is behind Cloudflare Access, so a bare `curl` of `/vault` answers 302 to the
-   Access login and proves nothing. A failed push names its own fix in the tool's output (`npx wrangler whoami`,
-   the maintenance gate). Never print the envelope back into the conversation beyond the revision and the count the tool reported.
-
-5. **Close up.** Stop the `serve_desk.py` process if this workflow started it, unless he wants
-   the desk left up. Then say it plainly: the name is in the directory, the ciphertext is in
-   the cloud, and the desk shows it after the passphrase, hiding it again when the app leaves
-   the foreground. Nothing was committed, because nothing in the repo changed.
+`node tools/seed-vault.mjs` pushes the laptop's directory up as the names vault. Since the phone files every name, it serves one
+case alone: the cloud vault lost, and rebuilt from the laptop's copy. Pull first whenever the cloud vault is there, or the
+laptop's older directory would be pushed over what the phone filed. He runs it in his own terminal: the tool prompts for the
+passphrase itself, hidden, asked twice, and pushes only the ciphertext to the vault pair in D1, and the passphrase rule above
+holds word for word. The proof is its own `SEEDED:` line ("versioned ciphertext pair confirmed at revision N"). The vault is
+behind Cloudflare Access, so a bare `curl` of `/vault` answers 302 to the Access login and proves nothing. A failed push names
+its own fix in the tool's output (`npx wrangler whoami`, the maintenance gate). Never print the envelope back into the
+conversation beyond the revision and the count the tool reported.
 
 ## Places, the vault's second envelope (F14, 28 Sep 2026)
 
 The vault is two envelopes under one passphrase: names and places, both in the D1 vault pair (KV `vault` and `vault-addr` are recovery material only).
 A place is `{addr, lat, lng, src, at}` under the party's code, and his base point is `_base`. On the
 phone, Add ID and Amend ID file a place from a Maps or Waze link. On the laptop the places live in
-`10_Data\salt_addr.json`, `{updated, addr: {<code>: {...}, _base: {...}}}`, beside `salt_bio.json`
+the data home's `salt_addr.json`, `{updated, addr: {<code>: {...}, _base: {...}}}`, beside `salt_bio.json`
 and never in the repo. **The agent never opens `salt_addr.json`**: the tools read it, and they print
 codes and counts, never a place.
 
@@ -92,7 +83,7 @@ names and the places. **He mints it once**, in his own terminal: `node tools/see
 --slip-key`. It is refused unless the passphrase opens the live names vault, and while a key is
 already filed (a new one loses every slip sealed to the old). Its one `SEEDED:` line, printed only
 once the key, the copy and the Counter's public half have all landed, is the proof. `node tools/pull-vault.mjs --slip-key`
-proves the passphrase opens it and copies the ciphertext to `10_Data\salt_slipkey.json`. **The agent
+proves the passphrase opens it and copies the ciphertext to the data home's `salt_slipkey.json`. **The agent
 never opens that file either.**
 
 ## Why the passphrase step is his and stays his

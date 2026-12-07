@@ -72,7 +72,7 @@
 - **Title**: "Partner" on the Desk and Salt Admin only (no rank number, after Co-Founder, above the associates; on Salt Admin's account card the chip is last on the head line); the Desk's KPI is "Network", its note counting what the book holds ("1 co-founder, 2 partners, 10 associates" on 04 Dec 2026). Nothing on the Counter (D11). Detail: `docs/DESK.md`, "A partner pays his own schedule, never under COGS".
 
 ## S0b backup (live)
-- Live since v1251 (25 Oct 2026): `src/backup.js`, the backup cron and the morning alarm in `src/worker.js`, `tools/backup-key.mjs`, `tools/backup-open.mjs`, `docs/BACKUP.md`. R2 bucket `salt-d1-backup`, `BACKUP_PUBLIC_JWK`, schedule `30 18 * * *` (02:30 in Kuala Lumpur). The key is `10_Data\salt_backupkey.json` (minted 25 Oct 2026). Three suite sections (`backup`, `backup-cron`, `backup-tools`) hold the restore drill. Open: a copy of the key off the laptop's disk, his to keep.
+- Live since v1251 (25 Oct 2026): `src/backup.js`, the backup cron and the morning alarm in `src/worker.js`, `tools/backup-key.mjs`, `tools/backup-open.mjs`, `docs/BACKUP.md`. R2 bucket `salt-d1-backup`, `BACKUP_PUBLIC_JWK`, schedule `30 18 * * *` (02:30 in Kuala Lumpur). The key is `salt_backupkey.json` in the data home (minted 25 Oct 2026); a copy off the laptop is his to keep. Three suite sections (`backup`, `backup-cron`, `backup-tools`) hold the restore drill. Open: a copy of the key off the laptop's disk, his to keep.
 - **M1, the Counter's orders backed up** (since v1582, 02 Dec 2026): the Desk's cron `20 * * * *` pulls the OrderBook's dump over STMT_SITE, seals it with the backup key, files R2 `orderexport/<KL date>.json` (the day's file overwritten each hour, thirty kept), reads it back and writes KV `orderexport:last`; a fall keeps `orderexport:fell`, a failed hour `orderexport:fault`; the 09:00 digest names both. `tools/backup-open.mjs <file> --drill` opens it with his passphrase; his first open done 05 Dec 2026.
 - How each part of the Book (S0b to S6) went live, with its shas, runs and parity lines: `master/HISTORY-from-MEMORY.md`, "The Book's build record, S0b to S6". Mechanism: `docs/DESK.md`, "The Book: ..." and "The flip (S5f)".
 
@@ -134,6 +134,10 @@
 
 ## Retired surfaces
 - The phone app `public/index.html`, `public/data.json`, and the claude.ai mirror.
+- The laptop's Names page (`serve_desk.py`, `Open Salt Command.bat`) and `salt_sync.ps1`, retired 07 Dec 2026 (M1b P7a): a name is filed on the phone and reaches the laptop by `node tools/pull-vault.mjs` (the `update-names-id` skill).
+
+## The data home (07 Dec 2026)
+- The laptop's data lives in `C:\Users\maakm\Claude\System\Code\Vault\salt`, `DATA_DIR`'s default in `tools/book.mjs` since M1b P5 (`SALT_DATA` still overrides): the directory, the places, the vault pair, the slip and backup keys, the queue files, the flip's way back and the 05 Oct 2026 KV order backup (kept, A5). It moved there from the retired project folder on 07 Dec 2026. On the laptop a missing `salt_bio.json` refuses the gate's name check; off it (CI, Workers Builds, a cloud session) the check stands down. His copies off the laptop are his to keep.
 
 ## Endpoints
 - `GET /book/readcheck` (S3: the Book against the mirror, names only; CI token routes: `/rev`, `/push/send`, `/book/load`, `/book/pitr`, `/book/window`, `/book/readcheck`, `/book/ledger`, `/book/roster`)

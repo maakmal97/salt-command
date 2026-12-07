@@ -84,9 +84,8 @@ export const LEDGER_KEYS = Object.keys(LEDGER);
    THE DATA HOME MOVED ON 07 DEC 2026 (M1b P5): the project folder was retired and its nine data files
    went to System\Code\Vault\salt, which is the default here now; SALT_DATA still overrides it. Until
    this line moved, a process started without SALT_DATA looked in the retired folder, so the gate's
-   name check said "not on this machine" and passed. "The data home" in a tool's words is this folder. */
-export const PROJECT_DIR = process.env.SALT_PROJECT
-  || "C:/Users/maakm/Claude/Projects/Personal/Commerce/Per-Crm01_Salt Business";
+   name check said "not on this machine" and passed. "The data home" in a tool's words is this folder. The project folder's
+   own constant (PROJECT_DIR, SALT_PROJECT) went with the laptop's Names page (M1b P7a). */
 export const DATA_DIR = process.env.SALT_DATA || "C:/Users/maakm/Claude/System/Code/Vault/salt";
 
 /* OFF THE LAPTOP (M1b P5, his word "make them stop loudly"): a machine that marks itself as CI (GitHub Actions sets CI and
