@@ -11,10 +11,11 @@
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
+import { homedir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const QR_REPO = process.env.QR_REPO || "C:/Users/maakm/Claude/Code/qr-command";
+export const QR_REPO = process.env.QR_REPO || join(homedir(), "Claude", "Code", "qr-command");
 export const SOURCE = join(QR_REPO, "tools", "store.js");
 export const TARGET = join(REPO, "stmt", "paycrc.js");
 

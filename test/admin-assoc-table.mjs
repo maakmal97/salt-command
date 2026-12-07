@@ -1,5 +1,5 @@
 /* test/admin-assoc-table.mjs: THE ASSOCIATES AS ONE REGISTER (01 Dec 2026; his canvas comment on purposeful design, and his word that a book with no reward starts folded;
- * docs/handoff-tables-purpose.md, Fable's plan B). Tables that share their heads are one table: every book's associates stand in ONE table, one head, a <tbody> a book
+ * the hand-over of 01 Dec 2026 (in git history), Fable's plan B). Tables that share their heads are one table: every book's associates stand in ONE table, one head, a <tbody> a book
  * opened by its group row, six columns, and where there is no room a line is brief. Each check is red under its own mutation (test/admin-assoc-table.mutations.json):
  *   1  one table, one head of six, in a room, even (fixed columns, so opening a folded book moves none), whatever the books; the figures right
  *   2  a <tbody> a book, in the order sent, opened by a group row of the book's name, how many and, where no row has a reward, that there is none

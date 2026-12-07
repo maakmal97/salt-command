@@ -30,6 +30,7 @@ import { createServer } from "node:http";
 import { readFileSync, mkdirSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { resolve, dirname, join, extname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { homedir } from "node:os";
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 import { gzipSync, brotliCompressSync } from "node:zlib";
@@ -40,7 +41,7 @@ const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : arg
 const LABEL = opt("label", "base"), RUNS = +opt("runs", 3);
 const ONLY = String(opt("only", "desk,counter,qr")).split(",");
 const QR = resolve(opt("qr", process.env.QR_REPO || resolve(REPO, "..", "qr-command")));
-const PW_ROOT = process.env.SALT_PW || "C:/Users/maakm/Claude/Code/salt-ds/.ds-sync/node_modules";
+const PW_ROOT = process.env.SALT_PW || join(homedir(), "Claude", "Code", "salt-ds", ".ds-sync", "node_modules");
 const die = (m) => { console.error("perf-baseline: " + m); process.exit(2); };
 const med = (a) => { const s = a.filter((x) => x != null).sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
 const medObj = (list) => { const o = {}; for (const k of Object.keys(list[0])) o[k] = typeof list[0][k] === "number" ? med(list.map((x) => x[k])) : list[0][k]; return o; };
@@ -131,7 +132,7 @@ async function deskSurface() {
   const PUB = resolve(REPO, "public");
   const id = JSON.parse(readFileSync(join(PUB, "rev.json"), "utf8")).id;
   const state = { rev: id };
-  const API = /^\/(queue|vault|bio|bye|menu|qr|drafts|push|orders|stmt-users|draft-now|bulletin|slips|pins|threads|ledger|hush|expected|geo)(\/|$)/;
+  const API = /^\/(queue|vault|menu|qr|drafts|push|orders|stmt-users|draft-now|bulletin|slips|pins|threads|ledger|hush|expected|geo)(\/|$)/;
   const s = await serveDir(PUB, (p) => {
     if (p === "/" || p === "/desk") return { type: "text/html", body: readFileSync(join(PUB, "desk.html")) };
     if (p === "/rev" || p === "/rev.json") return { body: JSON.stringify({ id: state.rev }) };

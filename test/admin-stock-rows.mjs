@@ -1,4 +1,4 @@
-/* test/admin-stock-rows.mjs: STOCK BY BOOK AS A STATUS LIST (01 Dec 2026; his canvas comment on purposeful design, docs/handoff-tables-purpose.md, Fable's plan A).
+/* test/admin-stock-rows.mjs: STOCK BY BOOK AS A STATUS LIST (01 Dec 2026; his canvas comment on purposeful design, the hand-over of 01 Dec 2026 (in git history), Fable's plan A).
  * A book is ONE ROW saying whether it runs out before more arrives: its coin and name, the light the Desk judged as one toned word with why after it, the shelf the
  * one figure, the next lot under it, and the days of cover the one bar on a fixed four weeks. Free and Agreed are not shown. Each check is red under its own
  * mutation (test/admin-stock-rows.mutations.json):

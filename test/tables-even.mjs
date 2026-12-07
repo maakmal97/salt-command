@@ -1,8 +1,8 @@
 /* test/tables-even.mjs: TABLES THAT SHARE THEIR HEADS SHARE THEIR COLUMNS (01 Dec 2026; his canvas comment: "the tables have the same exact column headers, then they should not have
- * different widths, it does not make sense, and is not aligned. Applies throughout and entirely across Ambient", docs/handoff-tables-purpose.md). Where such tables follow each
+ * different widths, it does not make sense, and is not aligned. Applies throughout and entirely across Ambient", the hand-over of 01 Dec 2026, in git history). Where such tables follow each
  * other they are ONE table (the associates, test/admin-assoc-table.mjs; the Ledger check, test/admin-ledger-one-table.mjs); where something else must stand between them (a
  * card each, a month's select) each takes Ambient's amb-table--even, whose columns are fixed. The suite draws no layout engine, so the columns' left edges are measured in
- * Chromium outside it (docs/handoff-tables-purpose.md, the probes); what it holds is the structure that makes them meet. Each check is red under its own mutation
+ * Chromium outside it (the hand-over of 01 Dec 2026, in git history: the probes); what it holds is the structure that makes them meet. Each check is red under its own mutation
  * (test/tables-even.mutations.json):
  *   1  Approve's Now and After is Ambient's even table: the heads Now and After, the figures right, a row each for Paid, Owed and Handed over
  *   2  its Handed over row is named in words (the unit said to a reader, visually hidden) and its figures read 2.5 of 12.5, never "of 12.5 units"
