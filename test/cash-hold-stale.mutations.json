@@ -228,6 +228,18 @@
   "replace": "    }finally{drawMaker();if(held.done)makerSay(id,held.done);}"
  },
  {
+  "name": "Retry cash is drawn shut, Discard hold left live",
+  "file": "stmt/owner.js",
+  "find": "retry.disabled=held.busy;retry.setAttribute('data-maker-cash-retry','');",
+  "replace": "retry.disabled=true;retry.setAttribute('data-maker-cash-retry','');"
+ },
+ {
+  "name": "Discard hold is drawn shut once a refusal is said, Retry cash left live",
+  "file": "stmt/owner.js",
+  "find": "drop.disabled=held.busy;drop.setAttribute('data-maker-cash-discard','');",
+  "replace": "drop.disabled=held.busy||/Hold kept|could not|Not sent|sign-in/.test(makerCashSaid[order.id]||'');drop.setAttribute('data-maker-cash-discard','');"
+ },
+ {
   "name": "Discard hold: the hold is forgotten on an answer that is not stale",
   "file": "stmt/owner.js",
   "find": "      if(result.stale!==true) throw new Error(REFUSAL_GENERAL);\n",
