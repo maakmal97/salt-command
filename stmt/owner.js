@@ -2268,6 +2268,11 @@ export const OWNER_JS = `
     'the row has changed since the card drew it: look at it again before you send it':'The order changed since you opened it. Open it again.',
     'a yes of yours on this order is already on its way to its row':'Your yes on this order is already on its way.',
     'the mirror is being seeded: try again in a minute':'The Desk is catching up. Try again in a minute.',
+    /* 07 Dec 2026 (his answer A27): the Desk's refusals of Discard hold (engine/stages.mjs holdStale); the hold and its Retry cash stay */
+    'the order is still open, so its cash hold stands':'Hold kept: the order is still open.',
+    'money is on its way to this order, so its cash hold stands':'Hold kept: money is on its way to this order.',
+    'the cash is still being recorded: try again in a minute':'Hold kept: the cash is still being recorded. Try in a minute.',
+    'the book could not be read, so the cash hold stands: try again in a minute':'Hold kept: the book could not be read. Try in a minute.',
     /* 17 Nov 2026 (TA95-7J2): Change the order's own refusals (the Desk's restateTap, the order book's restate), which all fell to the general sentence */
     'the size has to be a figure above nothing':'Units must be above zero.',
     "the goods' price has to be a figure above nothing":'The price must be above zero.',
@@ -4905,6 +4910,29 @@ export const OWNER_JS = `
   }
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')makerCashFlush();});
   window.addEventListener('pagehide',function(){makerCashFlush();});
+  /* 07 Dec 2026 (his answer A27, docs/plan-combined.body.html row 1b): DISCARD HOLD. A hold sent on an order now closed asks the Desk whether it is stale (POST /hold
+     with the cash's own request id: the Desk reads, writes nothing and books nothing). Only on its yes is the hold forgotten on this device, its kept copy and
+     its entry, so the card's controls and the Orders poll come back. A refusal, a lost answer or an ended sign-in keeps the hold and its Retry cash. */
+  function makerCashDiscardAsk(order,opener){
+    var held=makerCashHeld[order.id]; if(!held) return;
+    makerAsk(order,opener,'cash-discard',{title:'Discard this cash hold?', go:'Discard it', keep:'Keep it',
+      say:[rm(held.amount)+' in cash, '+(held.confirmed?'recorded.':'not confirmed.'), 'Discarding records nothing.'],
+      yes:function(){ makerCashDiscard(order.id); }});
+  }
+  async function makerCashDiscard(id){
+    var held=makerCashHeld[id], rid='';
+    if(!held||held.busy||!held.sent) return;
+    try{ rid=JSON.parse(held.body).rid; }catch(e){ rid=''; }
+    held.busy=true;drawMaker();
+    try{
+      var result=await refs('/all/maker/orders/'+encodeURIComponent(id)+'/hold',{rid:rid});
+      if(result.stale!==true) throw new Error(REFUSAL_GENERAL);
+      localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];
+      held.done=result.recorded===true?'Discarded here. '+rm(held.amount)+' is recorded already.':'Discarded: '+rm(held.amount)+' in cash, not recorded.';
+    }catch(error){
+      makerCashSaid[id]=error.message;
+    }finally{held.busy=false;drawMaker();if(held.done)makerSay(id,held.done);}
+  }
   function makerCashControls(card,order){
     var held=makerCashHeld[order.id], note=el('p','amb-field__hint');
     note.setAttribute('role','status');note.setAttribute('data-maker-cash-status',order.id);
@@ -4923,6 +4951,12 @@ export const OWNER_JS = `
           return held.confirmed?loadMaker():makerCashGo(order.id);
         },false)); heldRows.add(retry);
         retry.disabled=held.busy;retry.setAttribute('data-maker-cash-retry','');
+        /* 07 Dec 2026 (his answer A27): on an order closed by his rule (done, cancelled or written off) a hold sent may be discarded, asked on the Sheet and
+           forgotten only on the Desk's word that it is stale (makerCashDiscard); an open or declined order's hold has Retry alone */
+        if(order.writtenOff||order.status==='done'||order.status==='cancelled'){
+          var drop=aAct(makerClaimButton(heldRows,['Discard hold','order.cash-discard'],function(b){ makerCashDiscardAsk(order,b); },false),true); heldRows.add(drop);
+          drop.disabled=held.busy;drop.setAttribute('data-maker-cash-discard',''); makerAskTag(order,drop,'cash-discard');
+        }
       }
     }else if(makerCashStorageError){
       card.querySelectorAll('button,input,select').forEach(function(node){node.disabled=true;});
@@ -7050,9 +7084,9 @@ export const OWNER_JS = `
       /* plan 4: an agreed order's History, and Undo on its newest move, as the Order log row beside This customer */
       ordNext(card,order,['acknowledged','ready','done'].indexOf(order.status)>=0);
       ordEnd(card,order);
-      /* cash held for the order shuts every control of the card, the reply's too, which is drawn after the cash block: its Undo or Retry alone stays live */
+      /* cash held for the order shuts every control of the card, the reply's too, which is drawn after the cash block: its Undo, Retry or Discard hold alone stays live */
       if(cashed&&(makerCashHeld[order.id]||makerCashStorageError)) [].forEach.call(card.querySelectorAll('button,input,select'),function(n){
-        if(!n.hasAttribute('data-maker-cash-undo')&&!n.hasAttribute('data-maker-cash-retry')) n.disabled=true; });
+        if(!n.hasAttribute('data-maker-cash-undo')&&!n.hasAttribute('data-maker-cash-retry')&&!n.hasAttribute('data-maker-cash-discard')) n.disabled=true; });
       makerCardFoot(card,acts,order.id,cashed,false);
       /* 16 Nov 2026 (Ambient, place G): the card's answer line and its acts stand in the record's one foot, over the stage's pill */
       var mfoot=card.querySelector(':scope > .maker-foot'); if(mfoot) lead.insertBefore(mfoot,lead.firstChild);

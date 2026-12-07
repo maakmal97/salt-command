@@ -56,6 +56,140 @@ export async function run({ ok, skip }) {
   ok(J(asked) === J([["CH1-ZED|2026-12-01|100", { at: "", payload: { rid: "s9801" } }], ["CH1-ZED|2026-12-02|100", null]]),
     "H1 the room is read by the order's key and its row's rid, the rid's row first, as Cash received reads it: " + J(asked));
 
+  /* ---- H4 TO H7. SALT ADMIN'S DISCARD HOLD, on the harness of test/maker-cash-undo.mjs: the owner page in jsdom on a fake clock and fake timers, a hold kept on
+     this device as a lost answer leaves it (restored as Retry cash), the review answering one order, and the Desk's answer to /hold chosen per case ---- */
+  const { JSDOM } = await import("jsdom");
+  const { webcrypto } = await import("node:crypto");
+  const { cashPage, cashAnswer } = await import("./maker-cash-undo.mjs");
+  const { byAct, cardOf } = await import("./maker-act.mjs");
+  const HID = "20261207100000-hw1", HRID = "0123456789abcdef0123456789abcdef", HKEY = "saltMakerCash:" + HID;
+  const KEPT = J({ v: 1, id: HID, body: J({ rid: HRID, amount: 50 }), beforePaid: 0, confirmed: false });
+  const answered = (body, status) => () => Response.json(body, { status: status || 200 });
+  const d0 = (doc, id) => { const e = doc.getElementById(id); return e ? e.textContent : null; };
+  const admin = async (patch, answer, kept) => {
+    const order = Object.assign({ id: HID, u: "abcd-efgh", product: "salt", qty: 1, total: 50, paid: 0, moved: 0, delivery: 0, status: "ready", mode: "collect",
+      history: [], payments: [], msgs: [] }, patch || {});
+    const posts = [], reads = [], intervals = [];
+    let now = 0;
+    const dom = new JSDOM(cashPage(), { url: "https://counter.fixture.test/all", runScripts: "dangerously", pretendToBeVisual: true,
+      beforeParse(w) {
+        w.localStorage.setItem(HKEY, kept || KEPT);
+        Object.defineProperty(w, "crypto", { value: webcrypto });
+        w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder; w.scrollTo = () => {};
+        w.Date.now = () => now;
+        w.setTimeout = () => 0; w.clearTimeout = () => {};
+        w.setInterval = (f) => { intervals.push({ f, off: false }); return intervals.length; };
+        w.clearInterval = (id) => { if (intervals[id - 1]) intervals[id - 1].off = true; };
+        w.fetch = async (path, init) => {
+          path = String(path);
+          if (init && init.method === "POST") { posts.push({ path, body: JSON.parse(init.body) }); return (answer || answered({ ok: true, stale: true, recorded: false }))(path); }
+          if (path === "/all/maker/review") { reads.push(now); return Response.json({ ok: true, drafts: [], orders: [order] }); }
+          return Response.json(cashAnswer(path));
+        };
+      } });
+    const w = dom.window, d = w.document;
+    const quiet = async () => { for (let i = 0; i < 40; i++) await Promise.resolve(); };
+    byAct(d, "nav.orders").click(); await quiet();
+    const card = () => cardOf(d, HID);
+    card(); await quiet();
+    const act = (a) => { const c = card(); return c ? byAct(c, a) : null; };
+    return { w, d, posts, reads, card, act, quiet,
+      tick: async () => { now += 60000; for (const t of intervals.slice()) if (!t.off) t.f(); await quiet(); await quiet(); },
+      kept: () => w.localStorage.getItem(HKEY),
+      note: () => (card()?.querySelector("[data-maker-cash-status]")?.textContent || ""),
+      said: () => (card()?.querySelector("[data-maker-say]")?.textContent || ""),
+      sheet: () => d.getElementById("ynSheet"),   /* the Sheet is taken out of the page when it comes down */
+      discard: async () => { const b = act("order.cash-discard"); if (b) b.click(); await quiet(); },
+      go: async () => { const b = d.getElementById("ynGo"); if (b) b.click(); await quiet(); await quiet(); },
+      shut: (a) => { const b = act(a); return !!b && b.disabled === true; } };
+  };
+  const shape = (p) => ({ retry: !!p.act("order.cash-retry"), discard: !!p.act("order.cash-discard") });
+  const seen = {};
+  for (const [name, patch] of [["written off", { writtenOff: WO }], ["done", { status: "done", paid: 50, moved: 1 }], ["cancelled", { status: "cancelled" }],
+    ["open", {}], ["declined", { status: "declined" }]]) {
+    const p = await admin(patch);
+    try {
+      const b = p.act("order.cash-discard");
+      seen[name] = Object.assign(shape(p), b ? { ember: b.matches(".amb-action.amb-action--danger") && !b.matches(".amb-pill"), inRows: !!b.closest(".ocashrows"), live: !b.disabled, words: b.textContent } : {},
+        name === "written off" ? { shut: p.shut("order.amend") && p.shut("order.handed") } : {});
+    } finally { p.w.close(); }
+  }
+  ok(["written off", "done", "cancelled"].every((k) => { const v = seen[k]; return v.retry && v.discard && v.ember && v.inRows && v.live && v.words === "Discard hold"; })
+    && seen["written off"].shut,
+    "H4 a hold restored on an order written off, done or cancelled draws Retry cash and Discard hold, an ember row of the held cash's list and live while the card is shut: " + J(seen));
+  ok(seen.open.retry && !seen.open.discard && seen.declined.retry && !seen.declined.discard,
+    "H4 a hold restored on an open or a declined order draws Retry cash and no Discard hold: " + J({ open: seen.open, declined: seen.declined }));
+
+  const h5 = await admin({ writtenOff: WO });
+  let h5a = null, h5b = null;
+  try {
+    const shutBefore = h5.shut("order.amend") && h5.shut("order.handed");
+    const readsHeld = h5.reads.length; await h5.tick(); const pollHeld = h5.reads.length - readsHeld;
+    await h5.discard();
+    const sheet = h5.sheet();
+    h5a = { posts: h5.posts.length, title: sheet && sheet.querySelector(".amb-sheet__title")?.textContent, lines: sheet ? [...sheet.querySelectorAll(".amb-sheet__body p")].map((x) => x.textContent) : [],
+      go: d0(h5.d, "ynGo"), keep: d0(h5.d, "ynKeep") };
+    await h5.go();
+    const readsFree = h5.reads.length; await h5.tick(); const pollFree = h5.reads.length - readsFree;
+    h5b = { posts: h5.posts, kept: h5.kept(), held: shape(h5), live: !h5.shut("order.amend") && !h5.shut("order.handed") && !!h5.act("order.amend") && !!h5.act("order.handed"),
+      said: h5.said(), note: h5.note(), shutBefore, pollHeld, pollFree };
+  } finally { h5.w.close(); }
+  ok(!!h5a && h5a.posts === 0 && h5a.title === "Discard this cash hold?" && J(h5a.lines) === J(["RM 50.00 in cash, not confirmed.", "Discarding records nothing."])
+    && h5a.go === "Discard it" && h5a.keep === "Keep it",
+    "H5 Discard hold asks on the Sheet first, sending nothing: Discard this cash hold?, RM 50.00 in cash, not confirmed., Discarding records nothing., Discard it or Keep it: " + J(h5a));
+  ok(!!h5b && J(h5b.posts) === J([{ path: "/all/maker/orders/" + HID + "/hold", body: { rid: HRID } }]),
+    "H5 Discard it sends one POST, to /hold with the hold's own request id, and none to /cash: " + J(h5b && h5b.posts));
+  ok(!!h5b && h5b.kept === null && !h5b.held.retry && !h5b.held.discard && h5b.shutBefore && h5b.live && h5b.said === "Discarded: RM 50.00 in cash, not recorded." && h5b.note === ""
+    && h5b.pollHeld === 0 && h5b.pollFree === 1,
+    "H5 on the Desk's stale the hold is gone from this device, the card's controls are live again, it says what went, and the Orders poll that the hold had stopped reads again: " + J(h5b));
+  const h5r = await admin({ status: "done", paid: 50, moved: 1 }, answered({ ok: true, stale: true, recorded: true }));
+  let h5rs = "";
+  try { await h5r.discard(); await h5r.go(); h5rs = [h5r.said(), h5r.kept()]; } finally { h5r.w.close(); }
+  ok(J(h5rs) === J(["Discarded here. RM 50.00 is recorded already.", null]),
+    "H5 where the Desk says the cash was recorded, the card says it was discarded here and RM 50.00 is recorded already: " + J(h5rs));
+
+  const refusals = [["409, the order still open", answered({ ok: false, error: OPEN }, 409), "Hold kept: the order is still open."],
+    ["409, money on its way", answered({ ok: false, error: ONWAY }, 409), "Hold kept: money is on its way to this order."],
+    ["409, the cash still being recorded", answered({ ok: false, error: RECORDING }, 409), "Hold kept: the cash is still being recorded. Try in a minute."],
+    ["503, the book not read", answered({ ok: false, error: UNREAD }, 503), "Hold kept: the book could not be read. Try in a minute."],
+    ["a lost answer", () => { throw new Error("fixture: the answer was lost"); }, "Not sent. Check the connection and try again."],
+    ["401, the sign-in ended", answered({ ok: false, error: "Admin access required" }, 401), "Your sign-in has ended."]];
+  const h6 = [];
+  for (const [name, answer, words] of refusals) {
+    const p = await admin({ writtenOff: WO }, answer);
+    try {
+      await p.discard(); await p.go();
+      const r = { name, posts: p.posts.map((x) => x.path.split("/").pop()), kept: p.kept() === KEPT, retry: !!p.act("order.cash-retry"), discard: !!p.act("order.cash-discard"),
+        note: p.note(), ended: p.d.body.classList.contains("ended") };
+      r.ok = J(r.posts) === J(["hold"]) && r.kept && r.retry && r.discard && r.note === words && r.ended === (name.indexOf("401") === 0);
+      h6.push(r);
+    } finally { p.w.close(); }
+  }
+  ok(h6.length === refusals.length && h6.every((r) => r.ok),
+    "H6 on a 409, a 503, a lost answer or a 401 the hold stays on this device byte for byte, Retry cash and Discard hold stand, and the card says why in plain words: " + J(h6.filter((r) => !r.ok).concat(h6.length ? [] : ["none run"])));
+
+  /* a hold whose cash the Desk confirmed, kept until a read includes it (Refresh cash): on a done order it may be discarded too, and the Sheet says it was recorded */
+  const h4c = await admin({ status: "done", paid: 50, moved: 1 }, null, J({ v: 1, id: HID, body: J({ rid: HRID, amount: 50 }), beforePaid: 50, confirmed: true }));
+  let h4cr = null;
+  try {
+    const refresh = h4c.act("order.cash-retry");
+    await h4c.discard(); const sheet = h4c.sheet();
+    h4cr = { refresh: refresh && refresh.textContent, discard: !!h4c.act("order.cash-discard"), lines: sheet ? [...sheet.querySelectorAll(".amb-sheet__body p")].map((x) => x.textContent) : [] };
+  } finally { h4c.w.close(); }
+  ok(!!h4cr && h4cr.refresh === "Refresh cash" && h4cr.discard && J(h4cr.lines) === J(["RM 50.00 in cash, recorded.", "Discarding records nothing."]),
+    "H4 a confirmed hold on a done order draws Refresh cash and Discard hold, and its Sheet says the RM 50.00 in cash was recorded: " + J(h4cr));
+
+  const h7 = await admin({ writtenOff: WO });
+  let h7r = null;
+  try {
+    await h7.discard(); const up = !!h7.sheet();
+    const keep = h7.d.getElementById("ynKeep"); if (keep) keep.click(); await h7.quiet();
+    await h7.discard(); const x = h7.d.getElementById("ynX"); if (x) x.click(); await h7.quiet();
+    h7r = { up, posts: h7.posts.length, kept: h7.kept() === KEPT, held: shape(h7), down: !h7.sheet() };
+  } finally { h7.w.close(); }
+  ok(!!h7r && h7r.up && h7r.posts === 0 && h7r.kept && h7r.held.retry && h7r.held.discard && h7r.down,
+    "H7 Keep it, or the Sheet's close, sends nothing and leaves the hold as it was: " + J(h7r));
+
   /* ---- H2 AND H3, THROUGH BOTH WORKERS: the Counter and its order book, the maker bridge and the Desk, the Desk's D1 the migrated schema on node:sqlite ---- */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }

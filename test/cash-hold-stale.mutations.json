@@ -106,5 +106,65 @@
   "file": "stmt/maker.js",
   "find": "    return json({ ok: true, stale: true, recorded: !kept.ok, test: true });",
   "replace": "    return json({ ok: true, stale: true, recorded: true, test: true });"
+ },
+ {
+  "name": "Discard hold: the key is removed before the Desk's answer",
+  "file": "stmt/owner.js",
+  "find": "    held.busy=true;drawMaker();\n    try{\n      var result=await refs('/all/maker/orders/'",
+  "replace": "    held.busy=true;localStorage.removeItem(MAKER_CASH_PREFIX+id);drawMaker();\n    try{\n      var result=await refs('/all/maker/orders/'"
+ },
+ {
+  "name": "Discard hold: the key is removed on a refusal",
+  "file": "stmt/owner.js",
+  "find": "    }catch(error){\n      makerCashSaid[id]=error.message;\n    }finally{held.busy=false;drawMaker();if(held.done)",
+  "replace": "    }catch(error){\n      localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];\n      makerCashSaid[id]=error.message;\n    }finally{held.busy=false;drawMaker();if(held.done)"
+ },
+ {
+  "name": "Discard hold is drawn on an open order",
+  "file": "stmt/owner.js",
+  "find": "        if(order.writtenOff||order.status==='done'||order.status==='cancelled'){\n          var drop=",
+  "replace": "        if(true){\n          var drop="
+ },
+ {
+  "name": "the shut card leaves Discard hold no exemption",
+  "file": "stmt/owner.js",
+  "find": "&&!n.hasAttribute('data-maker-cash-discard')) n.disabled=true;",
+  "replace": ") n.disabled=true;"
+ },
+ {
+  "name": "Discard hold sends at once, asking nothing",
+  "file": "stmt/owner.js",
+  "find": "function(b){ makerCashDiscardAsk(order,b); }",
+  "replace": "function(){ makerCashDiscard(order.id); }"
+ },
+ {
+  "name": "the hold's entry stays in memory on the Desk's stale",
+  "file": "stmt/owner.js",
+  "find": "localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];",
+  "replace": "localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashSaid[id];"
+ },
+ {
+  "name": "the recorded words swapped",
+  "file": "stmt/owner.js",
+  "find": "held.done=result.recorded===true?",
+  "replace": "held.done=result.recorded!==true?"
+ },
+ {
+  "name": "a refusal of the hold falls to the general sentence",
+  "file": "stmt/owner.js",
+  "find": "    'money is on its way to this order, so its cash hold stands':'Hold kept: money is on its way to this order.',\n",
+  "replace": ""
+ },
+ {
+  "name": "Discard hold sends the cash's whole body",
+  "file": "stmt/owner.js",
+  "find": "{rid:rid});\n      if(result.stale!==true)",
+  "replace": "JSON.parse(held.body));\n      if(result.stale!==true)"
+ },
+ {
+  "name": "the Sheet calls a confirmed hold not confirmed",
+  "file": "stmt/owner.js",
+  "find": "(held.confirmed?'recorded.':'not confirmed.')",
+  "replace": "'not confirmed.'"
  }
 ]

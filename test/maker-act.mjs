@@ -594,6 +594,16 @@ export async function auditStates({ pageWork }) {
     byAct(form, "record.add-id.send").click(); await nv.work.quiet(); await nv.work.quiet(); await nv.work.quiet();
     states.push(["New vendor sent, offering Log a purchase for its code", actAudit(nv.d)]);
   } finally { nv.w.close(); }
+  /* 07 Dec 2026 (his answer A27): a cash hold kept on this device for an order written off on the book, its answer never heard: Retry cash and Discard hold, then the Sheet Discard hold asks on */
+  const heldOff = { ...placed, id: "ord-wo1", status: "ready", mode: "collect", qty: 1, total: 50, writtenOff: ISO };
+  const ho = await richOwnerPage({ pageWork, review: (j) => ({ ...j, orders: [heldOff] }),
+    retained: [["saltMakerCash:ord-wo1", JSON.stringify({ v: 1, id: "ord-wo1", body: JSON.stringify({ rid: "0123456789abcdef0123456789abcdef", amount: 50 }), beforePaid: 0, confirmed: false })]] });
+  try {
+    await ho.work.quiet(); await ho.click(byAct(ho.d, "nav.orders")); ho.card("ord-wo1"); await ho.work.quiet();
+    states.push(["a cash hold on an order written off, with Discard hold", actAudit(ho.d)]);
+    await ho.click(byAct(ho.d, "order.cash-discard"));
+    states.push(["Discard hold, asking on the sheet", actAudit(ho.d)]);
+  } finally { ho.w.close(); }
   /* an order with no row on the book, its rejected steps covered by one Not needed: a card of its own, so the busy page's lists stay as they were */
   const w = await richOwnerPage({ pageWork, review: (j) => ({ ...j, orders: [{ ...placed, id: "ord-w1", status: "declined", mode: "collect", qty: 1, total: 100, again: ["ack", "move"], againWhole: true }] }) });
   try {

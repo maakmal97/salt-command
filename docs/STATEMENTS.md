@@ -2395,6 +2395,24 @@ prevents transport, and an unreadable retained record gates new cash explicitly.
 the Desk's twelve Cash Undo/flush parity behaviors,
 not an approved difference; Desk inputs remain until owner acceptance.
 
+**Discard hold** (07 Dec 2026, his answer A27): a hold sent and kept on this device, on an order done,
+cancelled or written off, adds the row Discard hold (`order.cash-discard`) under Retry cash or Refresh cash.
+It asks on the Sheet (Discard this cash hold?, the amount and whether it was confirmed, Discarding records
+nothing., Discard it or Keep it), then sends `POST /all/maker/orders/<id>/hold {rid}` with the cash's own
+request id. The Desk answers from `holdOrder` (`engine/stages.mjs` `holdStale`), read only as a preview is: it
+writes nothing to D1, KV or the Book and books nothing. A hold is stale only when the order is closed and no
+money is on its way by any road: nothing on its way to its row (`rowRoom`'s `on`, the row its rid names and the
+key the order names; no row on the book reads as nought), no claim of theirs waiting or claimed, no yes of his
+waiting or differing at pay or cash, and the cash's own request not mid-record (`maker_request` `order:<rid>` with
+no answer). Then `{ok, stale: true, recorded}` (recorded where that request holds its answer), and only then does
+the device forget the hold, its kept copy and its entry: the card's controls and the Orders poll come back, and
+the card says Discarded: RM x in cash, not recorded., or Discarded here. RM x is recorded already. A refusal is
+409 with a code (`open`, `onWay`, `recording`) or 503 (`unread`: a book that will not answer, never stale), said
+through the page's refusal table as Hold kept: ...; the hold and its Retry cash stay, as they do on a lost answer
+or an ended sign-in. A declined order's hold is not stale by his rule. A practice order's hold is answered on the
+Counter from its fixture (`exampleAction`), recorded where the order book holds a receipt under that id. The
+customer's page has no such control: cash is his. Checks: `test/cash-hold-stale.mjs`, H1 to H7.
+
 The only vault reads are the sealed name envelope (`GET /all/maker/vault`) and sealed places
 envelope (`GET /all/maker/vault/addr`), through their exact Desk read routes. Add ID and Amend ID
 derive codes and encrypt the name map on the device with the key the one unlock holds (Phase 4b); the bridge receives
@@ -3234,6 +3252,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.ask-keep` | Same sheet | Leaves the order as it was, sending nothing. |
 | `order.cancel` | Order card (key: the order id), acknowledged or ready | Asks on a sheet, with a reason, then cancels the order. |
 | `order.cash-retry` | Order card (key: the order id), when the answer was lost | Sends the same cash again, or refreshes the card. |
+| `order.cash-discard` | Order card (key: the order id), cash sent and held on an order done, cancelled or written off (07 Dec 2026, his answer A27) | Discard hold: asks on a sheet, then asks the Desk whether the hold is stale (`hold`, read only) and forgets it on this device only on its yes. Records nothing. |
 | `order.cash-undo` | Order card (key: the order id), while the cash is held | Undoes it, sending nothing. |
 | `order.claim-not-found` | Same card | Asks, on the Sheet, whether to answer that claim Not found. |
 | `order.claim-received` | Order card (key: the order id), one for each claim waiting (key: the claim's moment) | Asks, on the Sheet, whether to confirm the money they say they sent. |
