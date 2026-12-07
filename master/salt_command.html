@@ -19608,9 +19608,9 @@ function renderReveal(){
   <div id="idPanel" style="display:${idOpen?'block':'none'};position:fixed;top:0;right:0;height:100dvh;padding-top:var(--safetop);padding-bottom:var(--safebot);width:min(430px,92vw);z-index:80;text-align:left;overflow-y:auto;background:linear-gradient(180deg,var(--card2),var(--card)),var(--bg0);border-left:1px solid var(--line);padding:15px 16px;box-shadow:-18px 0 40px rgba(0,0,0,.45)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.3px">Names &amp; IDs</div><button id="idClose" aria-label="Close" style="background:none;border:none;color:var(--dim);font-size:19px;line-height:1;cursor:pointer">&times;</button></div>
     ${cloudMode()?`
-    <div class="note" style="margin:0 0 10px">Read only on this device. The directory is edited on the laptop, where it lives; this copy exists so a code on screen can be turned into a name when you need one.</div>
+    <div class="note" style="margin:0 0 10px">Read only on this device: names are filed on Salt Admin, by Add ID and Amend ID.</div>
     <div class="note warn" style="margin:0 0 10px;border-color:color-mix(in srgb,var(--salt-steel) 35%,transparent);background:color-mix(in srgb,var(--salt-steel) 8%,transparent)"><b>Encrypted.</b> Only the sealed envelope ever reaches this phone: the plaintext directory is refused at the server and never ships. The passphrase is typed here, used here, and never sent anywhere. Names hide themselves the moment the app leaves the foreground.
-      <br><b style="color:var(--amber)">The sealed file is reachable by anyone with the address.</b> Cloudflare Access is off by your decision, so the passphrase is the only thing between that file and a real name. Make it a long one.</div>
+      <br>Behind the Access login since 06 Oct 2026; the passphrase is the second lock.</div>
     <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
       ${namesShown()
         ? `<button id="vreveal" class="vbtn salt-pill salt-pill--sm" style="border-color:var(--vio);background:linear-gradient(135deg,var(--vio),var(--desk-vio-deep));color:var(--desk-on-solid)">Hide names</button>`
@@ -19618,7 +19618,7 @@ function renderReveal(){
            <button id="vrgo" class="vbtn salt-pill salt-pill--sm" style="border-color:var(--vio);background:transparent;color:var(--vio)"${vaultRevealBusy?' disabled':''}>${vaultRevealBusy?'Opening…':'Show names'}</button>`}
     </div>
     ${vaultRevealMsg?`<div style="font-size:12px;color:${/did not open|no vault|Enter the/.test(vaultRevealMsg)?'var(--crim)':'var(--mut)'};margin-bottom:7px">${esc(vaultRevealMsg)}</div>`:''}
-    ${!NAME_VAULT?'<div class="dsc" style="margin-bottom:8px">No vault has synced to this device yet. Seed it from the laptop with <b>tools/seed-vault.mjs</b>.</div>':''}
+    ${!NAME_VAULT?'<div class="dsc" style="margin-bottom:8px">No vault has synced to this device yet.</div>':''}
     `:`
     <div class="note" style="margin:0 0 10px">Read only. Names change through Amend ID on Salt Admin.</div>
     <div class="note warn" style="margin:0 0 10px;border-color:color-mix(in srgb,var(--salt-copper) 30%,transparent);background:color-mix(in srgb,var(--salt-copper) 8%,transparent)"><b>Not encrypted.</b> This is kept in salt_bio.json in the clear, by your instruction. The desk file itself stays clean and the published mirror carries none of it. The phone is a different matter: it only ever receives the sealed envelope and asks for the passphrase.</div>
