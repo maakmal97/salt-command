@@ -36,7 +36,7 @@ import { reasonOf, outsideBand, bandRefusal, markOf, markOk } from "../engine/on
 import { expectFault } from "../engine/expect.mjs";
 import { rm, chargeOf, priceOf, advanceOf, acceptEntry, siteTwins, twinCandidates, klDate, onFault, dayOf, onLive, tripOf, tripLines, floorRefusal, ackRowWanted, stageAgainst, redateWanted, jobEntry, againEntry, keyGivenBack,
   handoverTap, receivedTap, cashTap, restateTap, lowerTap, pastRoom, againRoomOrder, claimRows, claimOrderFlight, claimEntry,
-  stageAt, keyAfter, closedKey, ledgerKeyOf, partyOnBook, bucketFor, termsFromRow, settledFromRow, rowOut, rowFor, ridLive, rowKeyFor } from "../engine/stages.mjs";
+  stageAt, keyAfter, closedKey, ledgerKeyOf, partyOnBook, bucketFor, termsFromRow, settledFromRow, rowOut, rowFor, ridLive, rowKeyFor, holdStale } from "../engine/stages.mjs";
 export { orderKeyFor, partyOnBook, ledgerKeyOf, pendingEntry, payEntry, claimEntry, handoverEntry, redateFrom, closeEntry, closedKey, cancelEntry,
   amendEntry, stageAt, advanceOf, claimOrderFlight, rowFor } from "../engine/stages.mjs";
 
@@ -1488,6 +1488,26 @@ export async function cashOrder(env, id, body, by, now, mirror) {
   const rej = await rejectedOf(env.SALT_LEDGER, id, "cash");
   const room = env.SALT_LEDGER ? await rowRoom(env.SALT_LEDGER, "SELL", undefined, mirror) : null;
   return stageTap(env, id, body, by, now, "cash", (o, at) => cashTap(o, at, body, { rej, room }), mirror);
+}
+
+/** 07 Dec 2026 (his answer A27): POST /_internal/maker/orders/<id>/hold {rid}: whether Salt Admin's cash hold on this order, kept on one device under
+ *  the cash's own request id, is stale (engine/stages.mjs holdStale): the order closed and no money on its way by any road. Read only, as a preview
+ *  is: it writes nothing to D1, KV or the Book, books nothing and moves no money; the device forgets its hold only on { stale: true }. The book is read
+ *  first, so one that will not answer refuses (503) and is never read as empty; so does any read that fails. */
+export async function holdOrder(env, id, body, mirror) {
+  const db = env.SALT_LEDGER;
+  if (!db) return { ok: false, status: 503, code: "unread", error: "the book could not be read, so the cash hold stands: try again in a minute" };
+  const f = await findOrder(env, id);
+  if (!f.ok) return f;
+  try {
+    mirror = mirror || bookOnce(db);
+    await mirror();
+    const room = await rowRoom(db, "SELL", undefined, mirror);
+    const live = !!(await db.prepare("SELECT 1 AS one FROM preapproval WHERE order_id=?1 AND stage IN ('pay','cash') AND status IN ('waiting','differs') LIMIT 1").bind(id).first());
+    const rec = await db.prepare("SELECT operation,response FROM maker_request WHERE id=?1").bind("order:" + body.rid).first();
+    const v = holdStale(f.order, { room, live, request: rec && rec.operation === "order-cash" ? rec : null });
+    return v.stale ? { ok: true, stale: true, recorded: v.recorded } : Object.assign({ ok: false }, v);
+  } catch (e) { return { ok: false, status: 503, code: "unread", error: "the book could not be read, so the cash hold stands: try again in a minute" }; }
 }
 
 /** POST /orders/<id>/restate {qty, total, delivery}: his decision of 06 Oct 2026, that EVERYTHING ON AN AGREED ORDER IS AMENDABLE,

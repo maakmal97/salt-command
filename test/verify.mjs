@@ -49353,6 +49353,11 @@ section("Counter maker cash Undo: ten seconds, hide and leave flush, immutable r
 await (async () => {
   await (await import("./maker-cash-undo.mjs")).run({ ok });
 })();
+section("A27: a stale cash hold is discarded, a live one refused");
+await (async () => {
+  /* its mutations: ./cash-hold-stale.mutations.json */
+  await (await import("./cash-hold-stale.mjs")).run({ ok, skip: skipOff });
+})();
 section("Counter maker corrects the order code; a defaulted row takes a Correction only");
 await (async () => {
   await (await import("./maker-ledger-fields.mjs")).run({ ok });

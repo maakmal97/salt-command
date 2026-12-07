@@ -98,7 +98,9 @@ export function makerOrderFault(action, body) {
     /* 18 Nov 2026 (order changes, version 4): what is paid or handed over, taken back, with his reason */
     lower: ["paid", "moved", "why", "rid"],
     amend: ["u", "product", "qty", "mode", "place", "forFriend", "rid", "week", "digest", "wantBy", "slot"],
-    take: []
+    take: [],
+    /* 07 Dec 2026 (his answer A27): whether a cash hold kept on his device is stale, named by the cash's own request id; read only */
+    hold: ["rid"]
   };
   if (!Object.hasOwn(fields, action) || Object.keys(body).some((key) => !fields[action].includes(key)))
     return "Unsupported order action fields.";
@@ -147,7 +149,7 @@ export function makerOrderFault(action, body) {
   if (action === "offer" && body.hash === undefined) return "An offer needs the preview digest.";
   if (action === "lower" && body.paid === undefined && body.moved === undefined) return "Say what is taken back.";
   if (action === "lower" && (typeof body.why !== "string" || body.why.length > 200)) return "A take-back carries his reason, one line.";
-  if (["notfound", "move", "handed", "again", "cash", "received", "restate", "offer", "withdraw", "lower"].includes(action)
+  if (["notfound", "move", "handed", "again", "cash", "received", "restate", "offer", "withdraw", "lower", "hold"].includes(action)
     && (typeof body.rid !== "string" || !/^[A-Za-z0-9_-]{16,64}$/.test(body.rid)))
     return "Send the action's immutable request id.";
   if (action === "notfound" && (body.claim === undefined || !(body.amount > 0)))

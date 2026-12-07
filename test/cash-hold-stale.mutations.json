@@ -1,0 +1,110 @@
+[
+ {
+  "name": "an open order's hold is stale (the refusal he asked for)",
+  "file": "engine/stages.mjs",
+  "find": "  if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\")) return { status: 409, code: \"open\", error: \"the order is still open, so its cash hold stands\" };",
+  "replace": "  if (false) return { status: 409, code: \"open\", error: \"the order is still open, so its cash hold stands\" };"
+ },
+ {
+  "name": "the money on its way to the row is not read",
+  "file": "engine/stages.mjs",
+  "find": "  if ((r && r.on > 0.004) || claim || ctx.live) return",
+  "replace": "  if (claim || ctx.live) return"
+ },
+ {
+  "name": "a claim of theirs waiting is ignored",
+  "file": "engine/stages.mjs",
+  "find": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\") || (+o.claimed || 0) > 0.004;\n  if ((r && r.on > 0.004)",
+  "replace": "  const claim = false;\n  if ((r && r.on > 0.004)"
+ },
+ {
+  "name": "a live yes of his is ignored",
+  "file": "engine/stages.mjs",
+  "find": "  if ((r && r.on > 0.004) || claim || ctx.live) return",
+  "replace": "  if ((r && r.on > 0.004) || claim) return"
+ },
+ {
+  "name": "the hold's own request mid-record is ignored",
+  "file": "engine/stages.mjs",
+  "find": "  if (ctx.request && ctx.request.response == null) return { status: 409, code: \"recording\"",
+  "replace": "  if (false) return { status: 409, code: \"recording\""
+ },
+ {
+  "name": "the bridge without hold",
+  "file": "stmt/maker.js",
+  "find": "(preview|accept|offer|withdraw|handed|cash|received|again|notfound|move|restate|hold)$/.test(path) && method === \"POST\"",
+  "replace": "(preview|accept|offer|withdraw|handed|cash|received|again|notfound|move|restate)$/.test(path) && method === \"POST\""
+ },
+ {
+  "name": "the Desk's gate without hold",
+  "file": "src/worker.js",
+  "find": "|lower|take|hold)$/.test(p))",
+  "replace": "|lower|take)$/.test(p))"
+ },
+ {
+  "name": "Salt Admin's order road without hold",
+  "file": "stmt/maker.js",
+  "find": "(preview|accept|offer|withdraw|handed|cash|received|again|hold)$/.exec(path)",
+  "replace": "(preview|accept|offer|withdraw|handed|cash|received|again)$/.exec(path)"
+ },
+ {
+  "name": "the Desk reads no yes waiting at cash",
+  "file": "src/orders.js",
+  "find": "AND stage IN ('pay','cash') AND status IN ('waiting','differs') LIMIT 1",
+  "replace": "AND stage IN ('pay') AND status IN ('waiting','differs') LIMIT 1"
+ },
+ {
+  "name": "the Desk reads the request record by another id",
+  "file": "src/orders.js",
+  "find": "FROM maker_request WHERE id=?1\").bind(\"order:\" + body.rid).first();",
+  "replace": "FROM maker_request WHERE id=?1\").bind(body.rid).first();"
+ },
+ {
+  "name": "a book that will not answer reads as an empty one",
+  "file": "src/orders.js",
+  "find": "    mirror = mirror || bookOnce(db);\n    await mirror();\n",
+  "replace": "    mirror = mirror || bookOnce(db);\n"
+ },
+ {
+  "name": "the room is read with no rid",
+  "file": "engine/stages.mjs",
+  "find": "  const r = ctx.room(ledgerKeyOf(o), ridOwn(o));",
+  "replace": "  const r = ctx.room(ledgerKeyOf(o), null);"
+ },
+ {
+  "name": "no book read is stale",
+  "file": "engine/stages.mjs",
+  "find": "  if (!ctx.room) return { status: 503, code: \"unread\", error: \"the book could not be read, so the cash hold stands: try again in a minute\" };",
+  "replace": "  if (!ctx.room) return { stale: true, recorded: false };"
+ },
+ {
+  "name": "recorded ignores the request's answer",
+  "file": "engine/stages.mjs",
+  "find": "  return { stale: true, recorded: !!ctx.request };",
+  "replace": "  return { stale: true, recorded: false };"
+ },
+ {
+  "name": "the hold takes any field",
+  "file": "src/maker.js",
+  "find": "    hold: [\"rid\"]\n  };",
+  "replace": "    hold: [\"rid\", \"amount\"]\n  };"
+ },
+ {
+  "name": "the hold needs no request id",
+  "file": "src/maker.js",
+  "find": "\"withdraw\", \"lower\", \"hold\"].includes(action)",
+  "replace": "\"withdraw\", \"lower\"].includes(action)"
+ },
+ {
+  "name": "a practice order's hold is stale while it is open",
+  "file": "stmt/maker.js",
+  "find": "    if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\")) return json({ ok: false, code: \"open\"",
+  "replace": "    if (false) return json({ ok: false, code: \"open\""
+ },
+ {
+  "name": "a practice order's hold always reads recorded",
+  "file": "stmt/maker.js",
+  "find": "    return json({ ok: true, stale: true, recorded: !kept.ok, test: true });",
+  "replace": "    return json({ ok: true, stale: true, recorded: true, test: true });"
+ }
+]

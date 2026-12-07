@@ -68,14 +68,14 @@
  {
   "name": "1 Nov 2026: the Counter bridge names neither offer nor withdraw again",
   "file": "stmt/maker.js",
-  "find": "(preview|accept|offer|withdraw|handed|cash|received|again|notfound|move|restate)$/.test(path)",
-  "replace": "(preview|accept|handed|cash|received|again|notfound|move|restate)$/.test(path)"
+  "find": "(preview|accept|offer|withdraw|handed|cash|received|again|notfound|move|restate|hold)$/.test(path)",
+  "replace": "(preview|accept|handed|cash|received|again|notfound|move|restate|hold)$/.test(path)"
  },
  {
   "name": "1 Nov 2026: the Desk's internal gate names neither offer nor withdraw again",
   "file": "src/worker.js",
-  "find": "(preview|accept|offer|withdraw|handed|cash|received|again|amend|notfound|move|restate|lower|take)$/.test(p))",
-  "replace": "(preview|accept|handed|cash|received|again|amend|notfound|move|restate|lower|take)$/.test(p))"
+  "find": "(preview|accept|offer|withdraw|handed|cash|received|again|amend|notfound|move|restate|lower|take|hold)$/.test(p))",
+  "replace": "(preview|accept|handed|cash|received|again|amend|notfound|move|restate|lower|take|hold)$/.test(p))"
  },
  {
   "name": "the bridge drops the Desk fresh mark on a refusal",

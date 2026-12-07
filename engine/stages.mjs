@@ -765,6 +765,21 @@ export function cashTap(o, at, body, ctx) {
   return Object.assign({ entry, queueIt: true, site: { cash: { amount: +amount.toFixed(2) } },
     shown: Object.assign({ amount: +amount.toFixed(2), cash: true }, over ? { refund: over } : {}) }, over ? { refund: over } : {});
 }
+/** 07 Dec 2026 (his answer A27, docs/plan-combined.body.html row 1b): A CASH HOLD IS STALE, and the one device that keeps it may forget it, only when its
+ *  order is closed (done, cancelled or written off) and no money is on its way to it by any road: none on its way to its row (rowRoom's `on` for the row
+ *  its rid names, else its key, with the key the order names if that is another, as Cash received reads it; a row not on the book reads as nought), no
+ *  claim of theirs waiting or claimed, no yes of his live at pay or cash, and the hold's own request not mid-record. ctx: { room: rowRoom's reader, live: a
+ *  yes at pay or cash waiting or differing, request: the hold's own request record ({ response }) or null }. A declined order is not closed by his rule,
+ *  and no room read refuses, never stale. Read only: nothing is booked, un-booked or moved, whatever the answer. */
+export function holdStale(o, ctx) {
+  if (!(o.writtenOff || o.status === "done" || o.status === "cancelled")) return { status: 409, code: "open", error: "the order is still open, so its cash hold stands" };
+  if (!ctx.room) return { status: 503, code: "unread", error: "the book could not be read, so the cash hold stands: try again in a minute" };
+  const r = ctx.room(ledgerKeyOf(o), ridOwn(o));
+  const claim = (o.payments || []).some((p) => p && p.claim === "waiting") || (+o.claimed || 0) > 0.004;
+  if ((r && r.on > 0.004) || claim || ctx.live) return { status: 409, code: "onWay", error: "money is on its way to this order, so its cash hold stands" };
+  if (ctx.request && ctx.request.response == null) return { status: 409, code: "recording", error: "the cash is still being recorded: try again in a minute" };
+  return { stale: true, recorded: !!ctx.request };
+}
 
 /** 16 Oct 2026, his word on CR3-DAM's s263 (a Correction cut the row to RM65 and the order kept RM80): AN AGREED ORDER STATES
  *  WHAT ITS ROW STATES. The size, the goods and the delivery the return leg restates the order to, or null when they already

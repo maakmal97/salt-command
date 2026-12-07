@@ -155,7 +155,7 @@ async function deskCall(env, path, method, body) {
     || /^\/_internal\/maker\/drafts\/[^/]+\/(approve|reject)$/.test(path) && method === "POST"
     || path === "/_internal/maker/drafts/decide-many" && method === "POST"
     || /^\/_internal\/maker\/queue\/[^/]+\/withdraw$/.test(path) && method === "POST"
-    || /^\/_internal\/maker\/orders\/[0-9]{14}-[a-z0-9]{1,8}\/(preview|accept|offer|withdraw|handed|cash|received|again|notfound|move|restate)$/.test(path) && method === "POST"
+    || /^\/_internal\/maker\/orders\/[0-9]{14}-[a-z0-9]{1,8}\/(preview|accept|offer|withdraw|handed|cash|received|again|notfound|move|restate|hold)$/.test(path) && method === "POST"
     || (path === "/_internal/maker/order-again" || path === "/_internal/maker/words" || path === "/_internal/maker/fixture-check") && method === "POST";
   if (!allowed) throw new Error("That Desk maker operation is not available.");
   const response = await env.DESK_MAKER.fetch(new Request("https://desk" + path, {
@@ -366,7 +366,7 @@ async function digestOf(value) {
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 const EXAMPLE_FIELDS = { preview: ["delivery", "total", "slot", "prepay"], accept: ["delivery", "total", "slot", "prepay", "rwd", "hash", "rid"],
-  offer: ["delivery", "total", "slot", "hash", "rid"], withdraw: ["rid"], handed: ["qty", "close", "rid"], cash: ["amount", "rid"], received: ["amount", "claim", "rid"] };
+  offer: ["delivery", "total", "slot", "hash", "rid"], withdraw: ["rid"], handed: ["qty", "close", "rid"], cash: ["amount", "rid"], received: ["amount", "claim", "rid"], hold: ["rid"] };
 const OFFER_MS = 48 * 3600e3;
 async function exampleAction(env, id, action, body) {
   if (action === "again") return json({ ok: false, error: "An example order has no rejected row to offer again." }, 409);
@@ -382,6 +382,19 @@ async function exampleAction(env, id, action, body) {
   if (f.response) return f.response;
   const { u, found: o } = f;
   let rid = body.rid, move = null;
+  /* 07 Dec 2026 (his answer A27): A PRACTICE ORDER'S CASH HOLD IS JUDGED HERE, by the Desk's rule (engine/stages.mjs holdStale) on the fixture alone, which
+     has no book, no yes and no request record of the Desk's: stale once the order is done, cancelled or written off with no claim of theirs waiting, refused
+     in the Desk's own words. Recorded is the order book's: cash that landed keeps a receipt under the hold's id, so a look-up of other content under that id
+     answers 409. Read only: nothing is written to the fixture */
+  if (action === "hold") {
+    if (!RID_RE.test(String(rid || ""))) return json({ ok: false, error: "Send the action's immutable request id." }, 400);
+    if (!(o.writtenOff || o.status === "done" || o.status === "cancelled")) return json({ ok: false, code: "open", error: "the order is still open, so its cash hold stands" }, 409);
+    if ((o.payments || []).some((p) => p && p.claim === "waiting") || (+o.claimed || 0) > 0.004)
+      return json({ ok: false, code: "onWay", error: "money is on its way to this order, so its cash hold stands" }, 409);
+    const kept = await exampleAccount(env, u, { actor: "orderreceipt", rid, request: { id, action, body } });
+    if (!kept.ok && kept.status !== 409) return json(kept, kept.status || 503);
+    return json({ ok: true, stale: true, recorded: !kept.ok, test: true });
+  }
   if (["preview", "accept", "offer"].includes(action)) {
     const delivery = o.mode === "deliver" ? (typeof body.delivery === "number" ? +body.delivery.toFixed(2) : null) : 0;
     if (delivery == null) return json({ ok: false, error: "choose the delivery charge first" }, 400);
@@ -502,7 +515,7 @@ function internalOperation(path) {
   if (path === "/all/maker/drafts/decide-many") return { kind: "decide-many" };
   const dm = /^\/all\/maker\/drafts\/([^/]+)\/(approve|reject)$/.exec(path);
   if (dm) return { kind: "draft-decision", id: dm[1], decision: dm[2] };
-  const om = /^\/all\/maker\/orders\/([0-9]{14}-[a-z0-9]{1,8})\/(preview|accept|offer|withdraw|handed|cash|received|again)$/.exec(path);
+  const om = /^\/all\/maker\/orders\/([0-9]{14}-[a-z0-9]{1,8})\/(preview|accept|offer|withdraw|handed|cash|received|again|hold)$/.exec(path);
   if (om) return { kind: "order-action", id: om[1], action: om[2] };
   const mm = /^\/all\/maker\/orders\/([0-9]{14}-[a-z0-9]{1,8})\/(move|notfound|restate|lower)$/.exec(path);
   if (mm) return { kind: "order-move", id: mm[1], action: mm[2] };
