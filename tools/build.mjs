@@ -257,7 +257,7 @@ const PWA_BLOCK = [
   '  }',
   '  function tick(){',
   "    if(!window.SALT_CLOUD||document.visibilityState!=='visible')return;",
-  "    try{if(typeof queue!=='undefined'&&queue&&(queue.length||(typeof qDirty!=='undefined'&&qDirty))&&typeof qSyncState!=='undefined'&&qSyncState==='server'&&typeof qPost==='function'&&unsent())qPost();}catch(e){}",
+  "    try{if(typeof queue!=='undefined'&&queue&&(queue.length||(typeof qDirty!=='undefined'&&qDirty))&&typeof qSyncState!=='undefined'&&qSyncState==='server'&&typeof qPost==='function'&&unsent())qPost(true);}catch(e){}",
   "    if(klDay()!==dayAt){if(idle())saltFresh(); else offer(null,'New day');return;}",
   "    fetch('rev',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){",
   /* S5d (28 Oct 2026, flag book_page): /rev answers the Book's revision beside the build id once the flag is on; a revision this page has not read has it fetch the Book as its own request (bookFetch, in the master) */

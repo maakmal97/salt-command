@@ -1237,7 +1237,7 @@ await (async () => {
     ok(html.includes("device:(typeof saltDeviceId"), "qPayload carries the device id");
     /* 08 Dec 2026: the master's own qInit (build patch P3 retired with the laptop's desk server): a cloud answer reads the vault and
        posts a held queue; no heartbeat and no plaintext directory read is left for a server that answers with no cloud */
-    ok(html.includes("if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;") && html.includes("await vaultLoad();if((queue&&queue.length)||qDirty)qPost();}")
+    ok(html.includes("if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;") && html.includes("await vaultLoad();if((queue&&queue.length)||qDirty)qPost(true);}")
       && !/bioLoad|qHeartbeat|queue\/ping\?state=/.test(html), "cloud loads the encrypted vault and posts a held queue, with no laptop heartbeat or directory read");
     ok(html.includes("SALT_CLOUD&&document.visibilityState==='hidden'"), "cloud auto-hides names on background");
     ok(!/\bsrc\s*=\s*["']https?:\/\//i.test(html) && !/url\(\s*["']?https?:\/\//i.test(html), "no external resource loads");
@@ -1328,6 +1328,12 @@ await (async () => {
       /* 08 Dec 2026: an emptied queue whose change is owed posts too, so a Discard of its last entry made with no signal reaches the Worker */
       ok(runTick([], AT, true) === 1 && runTick([], AT, false) === 0,
         "an emptied queue is posted on the tick while its change is owed, and not once it is acknowledged");
+      /* the tick's post is quiet: it never asks for the write key, which only a tap does (the 6d review of 08 Dec 2026) */
+      { const asked = []; new Function("window", "document", "fetch", "setInterval", "location", "SALT_REV_MS", "SALT_BUILD_ID",
+          "queue", "qSyncState", "qPost", "qNewestAt", "qSentThrough", "qDirty", tickSrc)(
+          { SALT_CLOUD: true, addEventListener: (t, f) => { if (t === "load") f(); } }, { visibilityState: "visible", addEventListener() { }, activeElement: null, querySelector: () => null },
+          () => new Promise(() => { }), () => 1, { reload() { } }, 10000, "x", [], "server", (q) => { asked.push(q); }, () => "", AT, true);
+        ok(asked.length === 1 && asked[0] === true, "and the tick posts it quietly, asking no one for a key: " + JSON.stringify(asked)); }
     }
 
     /* THE LOAD MAY NOT CLEAR WHAT THE CLOUD NEVER TOOK (v485). v482 freed the reload to happen

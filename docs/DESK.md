@@ -1609,7 +1609,7 @@ a row naming no product being salt. What is keyed by product: `docs/PRODUCTS.md`
 
 | Step | Where | When |
 |---|---|---|
-| Queue an entry | KV `q:<deviceId>`, `POST /queue` | on tap; held offline, retried every ten seconds |
+| Queue an entry | KV `q:<deviceId>`, `POST /queue` | on tap; held offline, retried every ten seconds. Each post replaces the device's key, so a Discard (a shortened or emptied queue, owed until a 2xx answer and posted quietly on the next open or tick: no key is asked for but on a tap) takes back only an entry the Worker holds and has not drafted yet; one already drafted stays pending under Approve |
 | A customer's move tells the Desk | the order book rings Salt Admin, then POSTs the orders moved to `/_internal/maker/nudge`; the Desk runs the order pass on those (`ordersOnce`) | at once on their write; the minute's cron is the net (`docs/STATEMENTS.md` "The desk nudge", "The ring at the move") |
 | Draft the row | Worker `src/drafter.js` | on arrival, plus the quarter-hour cron as the net |
 | Approve or reject | D1 `draft`, `POST /drafts/<id>/approve`; Salt Admin's Confirm sends every card ticked in one `decide-many` (his word of 22 Oct 2026), refusals answered with a fix and one dispatch for the batch | on tap; a decided row returns 409 |

@@ -13437,7 +13437,7 @@ function bookTrimQueue(){
   qFlagStuck(queue,BOOK_MARK,refusedAts);
   queueCleared+=before-queue.length;queueStuck=qStuckCount(queue,refusedAts);
   try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}
-  if(queue.length!==before&&qSyncState==='server'){try{qPost();}catch(e){}}
+  if(queue.length!==before&&qSyncState==='server'){try{qPost(true);}catch(e){}}
 }
 /* bookRefusedRev: the revision a Book was refused at: a refusal is the same answer until the revision moves, so it is not fetched again (a transport failure is, after a minute) */
 let bookBusy=false,bookFailAt=0,bookRefusedRev=null;
@@ -24176,7 +24176,7 @@ async function qInit(){
   if(location.protocol==='file:')return;
   try{ const r=await fetch('queue/ping',{cache:'no-store'});
     const j=r.ok?await r.json():{};
-    if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;renderQueue();renderRole();await vaultLoad();if((queue&&queue.length)||qDirty)qPost();}
+    if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;renderQueue();renderRole();await vaultLoad();if((queue&&queue.length)||qDirty)qPost(true);}
   }catch(e){}
 }
 /* ---- name vault, same route ----------------------------------------------
@@ -24242,15 +24242,17 @@ function qDropRejected(ats){
   try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}
   try{applyOverlay();render();}catch(e){}
   return n-queue.length;}
-async function qPost(){
+/* quiet: a post the desk makes by itself (the open, the tick, a Book trim) asks for no key; a 401 then keeps the owed mark and says
+   nothing. Only a tap (Send, Discard) asks, as apLoad and its siblings do (08 Dec 2026: an owed empty queue asked at every open and tick) */
+async function qPost(quiet){
   /* what THIS payload carries, read BEFORE the await: an entry recorded while the request is
      in flight is not covered by its answer, so it must not be marked by it. */
   let sending=qNewestAt(qCloudQueue()),gen=qGen,posted=qCloudQueue().map(q=>q&&q.at);   // the change this payload carries, read beside it
   try{ let r=await fetch('queue',{method:'POST',headers:qHeaders(),body:qPayload(true)});
     /* 401 means the gate is armed and this device has no key, or the wrong one. Ask, then
        try once more. Once only: a wrong key looping would just ask for ever. */
-    if(r.status===401&&saltAskWriteKey()){ sending=qNewestAt(qCloudQueue()); gen=qGen; posted=qCloudQueue().map(q=>q&&q.at); r=await fetch('queue',{method:'POST',headers:qHeaders(),body:qPayload(true)}); }
-    if(r.status===401){ qStatus('<b style="color:var(--crim)">The write key was not accepted</b>: the entry is held on this device. Reopen the desk to try again.'); return false; }
+    if(r.status===401&&!quiet&&saltAskWriteKey()){ sending=qNewestAt(qCloudQueue()); gen=qGen; posted=qCloudQueue().map(q=>q&&q.at); r=await fetch('queue',{method:'POST',headers:qHeaders(),body:qPayload(true)}); }
+    if(r.status===401){ if(!quiet)qStatus('<b style="color:var(--crim)">The write key was not accepted</b>: the entry is held on this device. Reopen the desk to try again.'); return false; }
     /* 14 Oct 2026: a refusal is the Worker's answer, not a server gone. A 409 (a loan it could not find, a twin) read as
        "stopped answering" and switched to downloads, so a held repayment never said why. Its own words, and the entry held. */
     if(r.status>=400&&r.status<500){ let why=''; try{ why=String(((await r.json())||{}).error||''); }catch(e){}
@@ -24279,9 +24281,10 @@ function qLabel(){return qSyncState==='server'?'queued with the Worker'
 function qFlush(){ return qSyncState==='server'?qPost():Promise.resolve(false); }
 function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}
   // Every change is owed to the Worker, an emptied queue included: it keeps this device's queue under one key, which each post
-  // replaces, so a shortened queue must reach it or a withdrawn entry stays queued there. The change is marked owed here, in
-  // memory and beside the queue; it posts now when the Worker has answered, else qInit or the tick posts it once it does, and
-  // only a 2xx post clears the mark.
+  // replaces. A shortened queue takes back only an entry the Worker holds and has not drafted yet; one already drafted stays
+  // pending under Approve, as after a Discard made with signal. The change is marked owed here, in memory and beside the queue;
+  // it posts now when the Worker has answered (this is a tap's post, so a 401 asks for the key), else qInit or the tick posts it
+  // quietly once it does, and only a 2xx post clears the mark.
   qGen++;qDirtyMark(true);                               // owed to the cloud until a post of it is acknowledged
   return qFlush();}
 /* ============ RENDER A TAB ONCE PER PRODUCT (v262) ============
@@ -25269,7 +25272,7 @@ if(QUEUE_COMMITTED&&queue.length){
    entry was still sitting there. The screen was checked, which is the only reason this was
    caught: the flag was right and the notice was not. */
 queueStuck=qStuckCount(queue,refusedAts);
-try{qInit().then(()=>{if(queueCleared&&qSyncState==='server')qPost();   // ask the server for the queue route, then sync any self-clearing
+try{qInit().then(()=>{if(queueCleared&&qSyncState==='server')qPost(true);   // ask the server for the queue route, then sync any self-clearing
   /* 24 Sep 2026: WHAT NEEDS THE CLOUD WAITS FOR THE CLOUD. The desk only learns it is the cloud desk in
      the ping's answer, which lands after every line below has run, so the one read on load (v385, v766)
      and a cold open on Site orders or Approve (the banner opens desk#orders) both took the laptop's road

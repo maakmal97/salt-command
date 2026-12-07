@@ -152,6 +152,41 @@ export async function run({ ok, KV, worker }) {
         + JSON.stringify({ posted, held, drafted, owed }));
     }
 
+    /* ---- the 6d review (08 Dec 2026): a device with no write key holding an owed empty queue, against an armed Worker. The open,
+       two ticks (the tick's own call, qPost(true); the build section proves the tick makes it) and a reload's open post quietly:
+       nobody is asked for the key and the owed mark stays. A tap that posts (Send) asks once. ---- */
+    {
+      const { world } = await import("./maker-queue-withdrawal.mjs");
+      const { DatabaseSync } = await import("node:sqlite");
+      const Wk = world(DatabaseSync, worker);
+      const armed = { ...Wk.deskEnv, SALT_WRITE_KEY: "an-invented-write-key-thirty-two-c" };
+      let asked = 0, beforeTap = null, owed = null;
+      const open = async (seed) => {
+        const { w: x } = await openMaster(undefined, { before(_w, store) { for (const [k, v] of seed) if (v != null) store.set(k, v); } });
+        x.prompt = () => { asked++; return ""; };
+        x.fetch = async (path, init = {}) => { const { cache, ...o } = init || {};
+          return worker.fetch(new Request("https://desk.test/" + String(path).replace(/^\//, ""), o), armed, { waitUntil() {} }); };
+        x.eval("render=function(){};renderReveal=function(){};window.__post=null;qPost=(function(f){return function(){window.__post=f.apply(this,arguments);return window.__post;};})(qPost);");
+        await x.eval("qInit()"); await x.eval("window.__post");
+        return x;
+      };
+      const one = await open([["saltQueue", "[]"], ["saltQueueDirty", "1"]]);
+      let two = null;
+      try {
+        await one.eval("qPost(true)"); await one.eval("qPost(true)");
+        const kept = ["saltQueue", "saltQueueDirty"].map((k) => [k, one.localStorage.getItem(k)]);
+        two = await open(kept);
+        owed = two.localStorage.getItem("saltQueueDirty");
+        beforeTap = asked;
+        const TAP = "2099-01-01T00:00:12.000Z";
+        two.eval("queue=" + JSON.stringify([loss(TAP, 1)]) + ";qReceipts=new Set();");
+        await two.eval("qRecSend(" + q(TAP) + ")");
+      } finally { one.close(); if (two) two.close(); }
+      ok(beforeTap === 0 && owed === "1" && asked === 1,
+        "with no write key, an owed empty queue asks for the key at no open, no tick and no reload, the mark kept, and a tap that posts asks once: "
+        + JSON.stringify({ beforeTap, owed, afterTap: asked }));
+    }
+
     /* ---- the overlay switch and the marks ---- */
     const U = "2099-01-01T00:00:09.000Z", R = "2099-01-01T00:00:08.000Z";
     setup([loss(U, 3), loss(R, 4)]);
