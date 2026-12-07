@@ -296,7 +296,7 @@
  {
   "name": "v1588 part 6: the part's own words never written",
   "file": "stmt/owner.js",
-  "find": "      if(own) status.textContent=own();\n",
+  "find": "      if(own) status.textContent=own;\n",
   "replace": ""
  },
  {
@@ -350,13 +350,43 @@
  {
   "name": "v1588 part 9: Customers' placeholder cut again",
   "file": "stmt/page.js",
-  "find": "placeholder=\"A code\" aria-label=\"Find an account\"",
-  "replace": "placeholder=\"A code or a username\" aria-label=\"Find an account\""
+  "find": "placeholder=\"A code\" aria-label=\"Find an account by code or username\"",
+  "replace": "placeholder=\"A code or a username\" aria-label=\"Find an account by code or username\""
  },
  {
   "name": "v1588 part 9: Orders' placeholder cut again",
   "file": "stmt/page.js",
   "find": "placeholder=\"A code\" aria-label=\"Find an order\"",
   "replace": "placeholder=\"A code, either side\" aria-label=\"Find an order\""
+ },
+ {
+  "name": "v1588 review round 1: Approve's headline counted again",
+  "file": "stmt/owner.js",
+  "find": "approve:'Rows to approve',",
+  "replace": "approve:'2 rows to approve',"
+ },
+ {
+  "name": "v1588 review round 1: a purchases failure takes the part's name",
+  "file": "stmt/owner.js",
+  "find": "(list.length||own?status.textContent+(own?'. ':' '):'')+lotsFail",
+  "replace": "(list.length?status.textContent+' ':'')+lotsFail"
+ },
+ {
+  "name": "v1588 review round 1: an order opened keeps the answer",
+  "file": "stmt/owner.js",
+  "find": "    if(ordSaidDrop()) paintOrdStatus();\n",
+  "replace": ""
+ },
+ {
+  "name": "v1588 review round 1: a purchases failure leaves the kept answer",
+  "file": "stmt/owner.js",
+  "find": "if(lotsFail) ordSaidDrop(); ",
+  "replace": ""
+ },
+ {
+  "name": "v1588 review round 1: a fresh read keeps the mark",
+  "file": "stmt/owner.js",
+  "find": "if(status){ status.textContent='Reading.'; status.removeAttribute('data-said'); }",
+  "replace": "if(status){ status.textContent='Reading.'; }"
  }
 ]

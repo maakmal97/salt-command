@@ -184,11 +184,19 @@ export async function run({ ok, pageWork }) {
     const led = [lead().hidden, lead().textContent, cur()];
     await go("#orders/todo");
     const todo = [lead().hidden, lead().textContent, cur()];
-    ok(!ap[0] && /^(\d+ rows? to approve|Nothing to approve)$/.test(ap[1]) && ap[2].length === 5 && ap[2].every((c) => c === "true"),
-      "on Approve the headline is shown and says what waits there, and every Approve is the current view: " + JSON.stringify(ap));
+    ok(!ap[0] && ap[1] === "Rows to approve" && ap[2].length === 5 && ap[2].every((c) => c === "true"),
+      "on Approve the headline is shown and names the part, as Payments and Ledger check are (review round 1: never a count), and every Approve is the current view: " + JSON.stringify(ap));
     ok(!pay[0] && pay[1] === "Payments they say they sent" && !led[0] && led[1] === "Ledger check" && [pay[2], led[2], todo[2]].every((a) => a.every((c) => c === null)),
       "on Payments and Ledger check the headline names the part, and Approve is current nowhere but on its own part: " + JSON.stringify([pay, led, todo[2]]));
   } finally { h9.w.close(); }
+  /* H9b (review round 1): a read of the purchases that failed is said after the part's own name, not in its place */
+  const h9b = await richOwnerPage({ pageWork, failRoutes: ["/all/maker/vendors"] });
+  try {
+    await h9b.work.quiet();
+    await h9b.click(byAct(h9b.d, "bar.ledger"));
+    const t9 = h9b.d.getElementById("makerReviewStatus");
+    ok(!t9.hidden && t9.textContent === "Ledger check. Purchases could not be read.", "on Ledger check a failed purchases read stands after the part's name: " + JSON.stringify([t9.hidden, t9.textContent]));
+  } finally { h9b.w.close(); }
   /* H10 */
   const gone = { on: false, more: false };
   const h10 = await richOwnerPage({ pageWork, review: (j) => {
@@ -218,6 +226,41 @@ export async function run({ ok, pageWork }) {
     ok(!kept[0] && kept[1] === "Agreed and sent to the Desk." && kept[2] && after[0] && after[1] !== "Agreed and sent to the Desk.",
       "a repaint of the part leaves the answer in sight, and taking another part lets it go: " + JSON.stringify([kept, after]));
   } finally { h10.w.close(); }
+  /* H10b (review round 1): a kept answer names no order, so opening an order lets it go, and so does a fresh read of Orders; and a failed purchases read takes its place */
+  const ANS = "Agreed and sent to the Desk.", mv = new Set();
+  const h10b = await richOwnerPage({ pageWork, review: (j) => {
+    j.orders = j.orders.filter((o) => o.id === "ord-p1" || o.id === "ord-p3");
+    for (const o of j.orders) if (mv.has(o.id)) o.status = "acknowledged";
+    return j;
+  } });
+  try {
+    await h10b.work.quiet();
+    const D = h10b.d, lead = () => D.getElementById("makerReviewStatus"), line = () => [lead().hidden, lead().textContent];
+    const agree = async (id) => { const r = byAct(D, "order.open", id); if (r) { r.click(); await h10b.work.quiet(); } const a = D.querySelector("#makerReview [data-accept]"); mv.add(id); if (a) { a.click(); await h10b.work.quiet(); } return !!(r && a); };
+    await h10b.click(byAct(D, "nav.orders"));
+    const a3 = await agree("ord-p3"), kept3 = line();
+    const r1 = byAct(D, "order.open", "ord-p1"); if (r1) { r1.click(); await h10b.work.quiet(); }
+    const opened = line();
+    const a1 = await agree("ord-p1"), kept1 = line();
+    await h10b.click(byAct(D, "nav.orders")); await h10b.click(byAct(D, "nav.orders"));
+    const fresh = line();
+    ok(a3 && a1 && kept3[1] === ANS && !kept3[0] && !opened[0] && opened[1] !== ANS && opened[1] !== "" && kept1[1] === ANS,
+      "an order opened lets a kept answer go, the stage's own line back over it: " + JSON.stringify([a3, a1, kept3, opened, kept1]));
+    ok(fresh[0] && fresh[1] === "", "a fresh read of Orders lets a kept answer go, the emptied stage's line hidden and blank, never kept on Reading.: " + JSON.stringify(fresh));
+  } finally { h10b.w.close(); }
+  const h10c = await richOwnerPage({ pageWork, review: (j) => { j.orders = j.orders.filter((o) => o.id === "ord-p1"); if (mv.has("c1")) j.orders[0].status = "acknowledged"; return j; } });
+  try {
+    await h10c.work.quiet();
+    const D = h10c.d, lead = D.getElementById("makerReviewStatus");
+    await h10c.click(byAct(D, "nav.orders"));
+    const r = byAct(D, "order.open", "ord-p1"); if (r) { r.click(); await h10c.work.quiet(); }
+    const a = D.querySelector("#makerReview [data-accept]"); mv.add("c1"); if (a) { a.click(); await h10c.work.quiet(); }
+    const before = lead.textContent;
+    h10c.fail.add("/all/maker/vendors");
+    for (const t of h10c.intervals.filter((i) => !i.off)) t.f();
+    await h10c.work.quiet();
+    ok(before === ANS && !lead.hidden && lead.textContent === "Purchases could not be read.", "a failed purchases read takes the place of a kept answer: " + JSON.stringify([before, lead.hidden, lead.textContent]));
+  } finally { h10c.w.close(); }
   /* H11 */
   const h11 = await richOwnerPage({ pageWork });
   try {

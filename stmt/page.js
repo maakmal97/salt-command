@@ -856,7 +856,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + newRow("New customer", "acct.new")   /* 05 Dec 2026 (Vendors part 5b): the twin of New vendor, Record's Add ID form with its Role set to Customer */
         + '<div class="afind"><div class="amb-search">' + AMB.glyph("search", "sm")
         + '<input class="amb-input mono" id="rq" type="search" autocapitalize="none" autocorrect="off" '
-        + 'spellcheck="false" placeholder="A code" aria-label="Find an account" data-act="acct.find"></div>' + aFilter("afil", "Show", ADMIN_FILTERS, "data-f", "acct.filter", "", true) + '</div>'
+        + 'spellcheck="false" placeholder="A code" aria-label="Find an account by code or username" data-act="acct.find"></div>' + aFilter("afil", "Show", ADMIN_FILTERS, "data-f", "acct.filter", "", true) + '</div>'
         + '<p class="amb-field__hint" id="scount"></p></div></div><div id="aside" class="amb-stack">'
         + '<div class="amb-settings" id="anone"><h3 class="amb-settings__head">No account open</h3><ul class="amb-settings__list"><li><div class="amb-setting"><span class="amb-setting__name">Choose an account.</span></div></li></ul></div><div id="aopen" hidden></div></div></div>'
         + "</div>"

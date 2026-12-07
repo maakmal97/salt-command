@@ -1445,7 +1445,8 @@ export const OWNER_JS = `
   var lotsFail='';
   function lotsFailed(e){
     var was=lotsFail; lotsFail=e?'Purchases could not be read.':'';
-    if(was!==lotsFail){ paintOrdStatus(); drawNeeds(); }
+    /* v1588 review round 1: a failure that arrives takes the place of a kept answer, which names no order and has had its moment */
+    if(was!==lotsFail){ if(lotsFail) ordSaidDrop(); paintOrdStatus(); drawNeeds(); }
   }
   /* 06 Dec 2026 (Vendors part 7): ORDERS AND NEEDS YOU DRAW THE LOTS of this same reading, so it is read again where they are read: on entering Orders and on its tick, with Needs you's read and on its tick.
      A read on a tick starts none while another is out or he is in the middle of something on Orders (a field in use, a tap on its way), as the orders' own read does; Orders and Needs you are drawn again only
@@ -6193,8 +6194,9 @@ export const OWNER_JS = `
     return rmShort(sum(list,owed))+' owed on '+plural(n,'open order')+(lateRM>0.004?', '+rmShort(lateRM)+' of it late':'')+'.';
   }
   function codeOfParty(e){ var o=e.order, g=e.row||e.trip||e.day; return e.lot?e.lot.code:o?codeOfUser(o.u)||codeByUser(o.u):g?g.party:''; }
-  var ORD_OWN={approve:function(){ var n=draftGroups(pendingRows()).length; return n?n+' row'+(n===1?'':'s')+' to approve':'Nothing to approve'; },
-    payments:function(){ return 'Payments they say they sent'; }, ledger:function(){ return 'Ledger check'; }};
+  /* review round 1: each part with no list is named by its own label, never counted (the pill and the list's head count Approve already; his word of 12 Nov 2026) */
+  var ORD_OWN={approve:'Rows to approve', payments:'Payments they say they sent', ledger:'Ledger check'};
+  function ordSaidDrop(){ var s=document.getElementById('makerReviewStatus'); if(!s||!s.hasAttribute('data-said')) return false; s.removeAttribute('data-said'); return true; }
   function paintOrdStatus(){
     var status=document.getElementById('makerReviewStatus'); if(!status) return;
     var list=Object.keys(ordEntries).map(function(k){ return ordEntries[k]; }).filter(function(e){ return e.parts==='orders.'+partNow; });
@@ -6206,9 +6208,10 @@ export const OWNER_JS = `
       var own=!list.length&&Object.prototype.hasOwnProperty.call(ORD_OWN,partNow)?ORD_OWN[partNow]:null;
       status.hidden=!list.length&&!own;
       status.textContent=list.length?ordLead(partNow,list):'';
-      if(own) status.textContent=own();
-      /* 06 Dec 2026 (Vendors part 7, review round 1): a read of the purchases that failed is said after the stage's money, or alone in a part it left empty */
-      if(lotsFail){ status.hidden=false; status.textContent=(list.length?status.textContent+' ':'')+lotsFail; }
+      if(own) status.textContent=own;
+      /* 06 Dec 2026 (Vendors part 7, review round 1): a read of the purchases that failed is said after the stage's money, or alone in a part it left empty;
+         v1588 review round 1: after the part's own name too, so both stand (Ledger check. Purchases could not be read.) */
+      if(lotsFail){ status.hidden=false; status.textContent=(list.length||own?status.textContent+(own?'. ':' '):'')+lotsFail; }
     }
     if(ordSidePaint()){ var ol=document.getElementById('makerOrderList'); if(ol) drawOrderList(ol,Object.keys(ordEntries).map(function(k){ return ordEntries[k]; })); }
   }
@@ -6303,6 +6306,8 @@ export const OWNER_JS = `
     /* an order opened reads its figures afresh: the card draws from no earlier quote */
     [id,id+':again'].forEach(function(k){ delete makerQuotes[k]; delete makerPv[k]; });
     ordOpened=id; drawOrderPane(); sweep();
+    /* v1588 review round 1: an order opened lets a kept answer go, so the line says the stage again and never stands over another order */
+    if(ordSaidDrop()) paintOrdStatus();
     /* below 860px the card takes the list's place and has its way back showing, so he is taken to the top of it; from 860px the list is the
        page's scroll and the card stands beside it, sticky, so a tap on a low row leaves the page where it is and only brings the card into view */
     try{

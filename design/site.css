@@ -107,7 +107,7 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 .msheet .amb-foot { margin-inline: 0; padding-inline: 0; }
 /* the stack that carries a loose line in the forms' sheet (the loading line, a refusal, Try again): a pill stays its own width; the gutter is the stack's */
 .mwait { justify-items: start; }
-/* below 960px, the first block of each place sits under the status row, as a place's headline does (Record, Shop, Orders' empty stages, Payments, Ledger) */
+/* below 960px, the first block of each place sits under the status row, as a place's headline does (Record, Shop, Orders' empty stages) */
 @container amb (max-width: 959px) { .adm .aplace > .amb-head { margin-bottom: var(--amb-pane-gap); } }
 /* v1588 part 9 (Fable's place head review L3, measured in Chromium at 390): and a place's headline stands the same gap over its first block (Orders > To do and
    Customers > Accounts read 0px, Needs you 14px); a hidden headline takes no room */
