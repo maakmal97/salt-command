@@ -7,8 +7,8 @@
  * one key per device, and the daily run drains it into the source (tools/drain.mjs).
  *
  * Plaintext names never touch the cloud. There is no /bio: the laptop's plaintext directory had a route here,
- * answered and dropped, until the laptop's desk server retired (08 Dec 2026), and a POST there is now refused like any
- * unknown path, storing nothing. /vault DOES sync, but only the encrypted envelope: {v,salt,iv,ct} ciphertext,
+ * answered and dropped, until the laptop's desk server retired (07 Dec 2026); the route left on 08 Dec 2026, and a POST
+ * there is now refused like any unknown path, storing nothing. /vault DOES sync, but only the encrypted envelope: {v,salt,iv,ct} ciphertext,
  * AES-GCM, the passphrase never leaving the browser. So the phone can show names after a
  * password, and auto-hide them, while the server only ever holds ciphertext. A POST that
  * is not that envelope shape is rejected, so a stray plaintext name cannot land here.

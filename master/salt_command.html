@@ -19312,8 +19312,8 @@ let idOpen=false;
 /* v277: WHICH SURFACE THIS IS, AND WHY THE NAMES BEHAVE DIFFERENTLY ON EACH.
    On the laptop the directory is plaintext in 06_Data/salt_bio.json and reaches the page
    over localhost, so "Show" is a screen-privacy toggle and editing is the point.
-   On the phone the app is a deployed Worker. The plaintext directory NEVER ships: /bio is
-   answered with {} and only the AES-GCM envelope syncs to /vault. So there "Show" is a
+   On the phone the app is a deployed Worker. The plaintext directory NEVER ships: /bio has
+   no route, and a POST there is refused; only the AES-GCM envelope syncs to /vault. So there "Show" is a
    DECRYPT, it needs the passphrase, and there is nothing to edit because there is no
    plaintext store to write back to. One control, two behaviours, and the difference is
    which of the two places the desk is running in. */
