@@ -28,5 +28,11 @@
   "file": "src/worker.js",
   "find": "      if (res && (res.ok || res.status === 304)) return res;\n      /* 01 Dec 2026, S8",
   "replace": "      if (res && (res.ok || res.status === 304)) { console.warn(\"desk: served\"); return res; }\n      /* 01 Dec 2026, S8"
+ },
+ {
+  "name": "S8: the warning carries the Range header's value",
+  "file": "src/worker.js",
+  "find": "${request.headers.has(\"range\") ? \" range\" : \"\"}",
+  "replace": "${request.headers.has(\"range\") ? \" range \" + request.headers.get(\"range\") : \"\"}"
  }
 ]

@@ -127,6 +127,16 @@
  {
   "name": "P7: a fault in the timing entries stops saltPerf",
   "find": "  }catch(e){return 'the network: not reported';}};",
-  "replace": "  }catch(e){if(/no timing/.test(e.message))throw e;return 'the network: not reported';}};"
+  "replace": "  }finally{}};"
+ },
+ {
+  "name": "P7: the line lists reads of every kind",
+  "find": "e.initiatorType==='fetch'&&",
+  "replace": ""
+ },
+ {
+  "name": "P7: the line is not cut to the last thirty",
+  "find": ".slice(-30)",
+  "replace": ""
  }
 ]

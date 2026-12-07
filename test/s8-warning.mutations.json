@@ -1,8 +1,0 @@
-[
- {
-  "name": "S8: the warning carries the Range header's value",
-  "file": "src/worker.js",
-  "find": "${request.headers.has(\"range\") ? \" range\" : \"\"}",
-  "replace": "${request.headers.has(\"range\") ? \" range \" + request.headers.get(\"range\") : \"\"}"
- }
-]

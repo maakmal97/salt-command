@@ -15,7 +15,8 @@ import { openMaster } from "../tools/payload.mjs";
  *       only, no query, nothing from another origin or of another kind; empty or failing timing entries leave it saying so
  * Every assertion is red under its own mutation (test/salt-perf.mutations.json). */
 export async function run({ ok }) {
-  const { w } = await openMaster();
+  /* an empty timing API, as a browser with none reports: every saltPerf() read then runs the line over nothing */
+  const { w } = await openMaster(undefined, { before(w) { w.performance.getEntriesByType = () => []; } });
   try {
     const P = () => w.SALT_PERF, J = JSON.stringify;
     /* storage as a whole, both stores, read before the first saltPerf() (Fable's review: a key it stores once is there by any later read) */
@@ -89,7 +90,7 @@ export async function run({ ok }) {
     /* P7: the network line, under stubbed timing entries (jsdom has none) */
     const entries = { navigation: [{ responseStart: 412.4 }], resource: [
       { name: "http://localhost/queue/ping?k=SECRETKEY&x=1", initiatorType: "fetch", startTime: 1200.4, duration: 55.6 },
-      { name: "http://localhost/vault", initiatorType: "xmlhttprequest", startTime: 30.2, duration: 9.4 },
+      { name: "http://localhost/vault", initiatorType: "fetch", startTime: 30.2, duration: 9.4 },
       { name: "https://elsewhere.example/hush", initiatorType: "fetch", startTime: 5, duration: 5 },
       { name: "http://localhost/pic.png", initiatorType: "img", startTime: 6, duration: 6 }] };
     w.performance.getEntriesByType = (k) => entries[k] || [];
@@ -98,6 +99,10 @@ export async function run({ ok }) {
     ok(net.includes("first byte 412;") && net.includes("queue/ping 1200+56") && net.includes("vault 30+9") && !/SECRETKEY|[?=]|elsewhere|hush|pic/.test(net)
       && /^renders by reason: /.test(lines[1]) && lines[2] === net && /^the last /.test(lines[3]),
       "P7: the network line follows the renders by reason, with the first byte and each same-origin read, paths only: " + J(net));
+    const many = Array.from({ length: 31 }, (_, i) => ({ name: "http://localhost/read" + i, initiatorType: "fetch", startTime: i, duration: 1 }));
+    w.performance.getEntriesByType = (k) => (k === "resource" ? many : []);
+    const capped = line(w.saltPerf());
+    ok(!capped.includes("read0 ") && capped.includes("read1 ") && capped.includes("read30 "), "P7: the line keeps the last thirty reads and drops the oldest: " + J(capped.length));
     w.performance.getEntriesByType = () => [];
     ok(/first byte not reported; no reads$/.test(line(w.saltPerf())), "P7: a browser with no timing entries gets a line that says so: " + J(line(w.saltPerf())));
     w.performance.getEntriesByType = () => { throw new Error("no timing here"); };
