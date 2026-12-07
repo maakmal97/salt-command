@@ -2474,7 +2474,8 @@ export async function tellSite(env, fixes, mirror, opts = {}) {
   /* S5f-4: the version a pass was for is git's in the old world and the Book's revision (`book@<rev>`) when the Book is the source, where an approval moves no git version; read BEFORE the book, so a tap in between makes the next pass run again, never skip */
   let v = null;
   try { v = await tokenFrom(env.SALT_LEDGER, snap); } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
-  if (!v) return { ok: true, told: 0 };
+  /* v1588, review round 1: a forced pass with no revision to read (git as the source while a seed deletes the snapshot) told nobody, so it is not clean either; the regular pass answers as before */
+  if (!v) return opts.force ? { ok: false, error: "the book's revision could not be read" } : { ok: true, told: 0 };
   if (!opts.force && (await env.SALT_QUEUE.get(TOLD_MARK)) === v) return { ok: true, told: 0, v };
   const r = await listOrders(env, true);   /* every order: a finished one follows its row too */
   if (!r.ok) return { ok: false, error: r.error };

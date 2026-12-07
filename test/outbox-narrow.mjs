@@ -1,7 +1,8 @@
 /* test/outbox-narrow.mjs: ITEM 4 OF THE LEDGER SIMPLIFICATION (21 Nov 2026, docs/plan-ledger-simplify.html). The outbox's forced pass tells only the orders its booked rows
  * name (src/outbox.js namesOf and onlyOf, src/orders.js onlyOrders and tellSite's only), and the regular pass stays the net. Each check red under its own mutation
  * (test/outbox-narrow.mutations.json):
- *   1  the drain reads each live draft's order, rids and amends and hands them on as only; a draft that names nothing runs the whole pass
+ *   1  the drain reads each live draft's order, rids and amends and hands them on as only; a draft that names nothing runs the whole pass; and (v1588) a forced
+ *      pass with no book revision to read is not clean, so its row waits
  *   2  onlyOrders: by id, by rid, by key, by an amendment's row, and every order of a named row's owner but the cancelled and declined; nothing resolved is the whole pass
  *   3  tellSite: a forced pass tells its own order and no other, a second order of the owner its credit, a finished order of the owner its row; an order the narrowed pass
  *      missed is told by the regular pass; a narrowing that resolves to nobody runs whole
@@ -44,6 +45,11 @@ export async function run({ ok }) {
   const N = drainWorld([dr("d1", { orderId: "o1", payload: {} }, { rids: ["s001"] }), dr("d4", { payload: { mode: "new" } }, { customer: "ZZ1-AAA" })]);
   const s2 = stub(); await drainOutbox(N.env, { tell: s2.tell, mirror: async () => ({ sales: [] }) });
   ok(s2.calls.length === 1 && s2.calls[0].force === true && !("only" in s2.calls[0]), "one live draft that names no order, rid or row runs the whole forced pass: " + JSON.stringify(s2.calls[0]));
+  /* v1588, review round 1: the real forced pass through the drain with no revision to read (no snapshot: git as the source while a seed deletes it) told nobody, so its row waits */
+  const NR = drainWorld([dr("d1", { orderId: "o1", payload: {} }, { customer: "ZZ1-AAA", rids: ["s001"] })]);
+  const nr = await drainOutbox({ ...NR.env, SALT_QUEUE: { get: async () => null, put: async () => {}, delete: async () => {} }, STMT_SITE: { fetch: async () => Response.json({ ok: true, orders: [] }) }, STMT_DESK_KEY: "k" },
+    { mirror: async () => ({ sales: [{ rid: "s001", customer: "ZZ1-AAA", date: T(1), qty: 1, total: 100 }] }) });
+  ok(nr.ok === false && nr.failed === 1 && NR.marks.join() === "/outbox/fail", "a forced pass with no book revision to read is not clean: the drain marks no row sent and counts the try: " + JSON.stringify({ nr, marks: NR.marks }));
 
   /* 2: onlyOrders */
   const sales = [

@@ -108,6 +108,12 @@
   "replace": "  for (const o of []) if (o && ids.has(o.id) && o.code) codes.add(o.code);"
  },
  {
+  "name": "v1588, review round 1: a forced pass with no book revision is clean",
+  "file": "src/orders.js",
+  "find": "if (!v) return opts.force ? { ok: false, error: \"the book's revision could not be read\" } : { ok: true, told: 0 };",
+  "replace": "if (!v) return { ok: true, told: 0 };"
+ },
+ {
   "name": "v1588: the told mark moves on a book behind its token",
   "file": "src/orders.js",
   "find": "if (!failed.length && !opts.force && bookIsToken(book, v)) await",
