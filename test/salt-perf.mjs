@@ -10,6 +10,9 @@ import { openMaster } from "../tools/payload.mjs";
  *   P5  (his answer to Ask 1) /desk#perf opens the system's sheet holding saltPerf()'s text, with Close and Copy as the system's
  *       44px ghosts; Copy reads the ring again and copies it; Tab stays inside, Escape stops there and shuts it; Close takes the
  *       sheet away and puts back the address of the place showing
+ *   P6  (07 Dec 2026, W1-S1) the master opened with #perf already in the address shows the sheet, as the phone opens it
+ *   P7  (07 Dec 2026, W1-S1) saltPerf() carries one network line: the first byte and each same-origin read's start and length, paths
+ *       only, no query, nothing from another origin or of another kind; empty or failing timing entries leave it saying so
  * Every assertion is red under its own mutation (test/salt-perf.mutations.json). */
 export async function run({ ok }) {
   const { w } = await openMaster();
@@ -83,5 +86,31 @@ export async function run({ ok }) {
     sh2.querySelector("textarea").dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     D.body.removeEventListener("keydown", spy);
     ok(!!sh2 && !D.getElementById("perfSheet") && leaked === 0 && w.location.hash === "#" + addr, "P5: Escape shuts the sheet and goes no further: " + J([leaked, w.location.hash]));
+    /* P7: the network line, under stubbed timing entries (jsdom has none) */
+    const entries = { navigation: [{ responseStart: 412.4 }], resource: [
+      { name: "http://localhost/queue/ping?k=SECRETKEY&x=1", initiatorType: "fetch", startTime: 1200.4, duration: 55.6 },
+      { name: "http://localhost/vault", initiatorType: "xmlhttprequest", startTime: 30.2, duration: 9.4 },
+      { name: "https://elsewhere.example/hush", initiatorType: "fetch", startTime: 5, duration: 5 },
+      { name: "http://localhost/pic.png", initiatorType: "img", startTime: 6, duration: 6 }] };
+    w.performance.getEntriesByType = (k) => entries[k] || [];
+    const line = (t) => t.split("\n").find((l) => /^the network/.test(l)) || "";
+    const net = line(w.saltPerf()), lines = w.saltPerf().split("\n");
+    ok(net.includes("first byte 412;") && net.includes("queue/ping 1200+56") && net.includes("vault 30+9") && !/SECRETKEY|[?=]|elsewhere|hush|pic/.test(net)
+      && /^renders by reason: /.test(lines[1]) && lines[2] === net && /^the last /.test(lines[3]),
+      "P7: the network line follows the renders by reason, with the first byte and each same-origin read, paths only: " + J(net));
+    w.performance.getEntriesByType = () => [];
+    ok(/first byte not reported; no reads$/.test(line(w.saltPerf())), "P7: a browser with no timing entries gets a line that says so: " + J(line(w.saltPerf())));
+    w.performance.getEntriesByType = () => { throw new Error("no timing here"); };
+    let t7 = null; try { t7 = w.saltPerf(); } catch (e) { }
+    ok(typeof t7 === "string" && /^SALT_PERF, build /.test(t7) && /^the network: not reported$/m.test(t7), "P7: timing entries that throw never stop saltPerf()");
   } finally { try { w.close(); } catch (e) { } }
+  /* P6: the phone's road, a desk opened with #perf already in the address (P5 sets it on a desk already open) */
+  const phone = (await openMaster(undefined, { before(w) { w.history.replaceState(null, "", "/#perf"); } })).w;
+  try {
+    const D = phone.document;
+    for (const t = Date.now(); !D.getElementById("perfSheet") && Date.now() - t < 5000;) await new Promise((r) => setTimeout(r, 5));
+    const ta = D.querySelector("#perfSheet textarea");
+    ok(!!D.getElementById("perfSheet") && !!D.querySelector(".salt-sheet-scrim") && ta && /^SALT_PERF, build /.test(ta.value),
+      "P6: a desk opened with #perf in the address shows the sheet with the timer's text: " + JSON.stringify([!!ta, ta && ta.value.split("\n")[0]]));
+  } finally { try { phone.close(); } catch (e) { } }
 }

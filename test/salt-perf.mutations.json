@@ -103,5 +103,30 @@
   "name": "P5: Close clears the address to nothing",
   "find": "+(typeof curAddr==='string'&&curAddr?'#'+curAddr:'')",
   "replace": ""
+ },
+ {
+  "name": "P6: the address is not read at load",
+  "find": "  window.addEventListener('hashchange',perfAddr);\n  perfAddr();",
+  "replace": "  window.addEventListener('hashchange',perfAddr);"
+ },
+ {
+  "name": "P7: the line is dropped",
+  "find": "      netLine(),\n      'the last '",
+  "replace": "      'the last '"
+ },
+ {
+  "name": "P7: the line prints a query string",
+  "find": "new URL(e.name).pathname.replace(",
+  "replace": "(new URL(e.name).pathname+new URL(e.name).search).replace("
+ },
+ {
+  "name": "P7: the line lists another origin's reads",
+  "find": "String(e.name).indexOf(o+'/')===0",
+  "replace": "true"
+ },
+ {
+  "name": "P7: a fault in the timing entries stops saltPerf",
+  "find": "  }catch(e){return 'the network: not reported';}};",
+  "replace": "  }catch(e){if(/no timing/.test(e.message))throw e;return 'the network: not reported';}};"
  }
 ]

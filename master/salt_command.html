@@ -24962,9 +24962,19 @@ function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_
   try{if(window.PerformanceObserver&&(PerformanceObserver.supportedEntryTypes||[]).indexOf('longtask')>=0)
     new PerformanceObserver(l=>l.getEntries().forEach(e=>{P.n.long++;put({k:'long',t:Math.round(e.startTime),ms:Math.round(e.duration)});})).observe({type:'longtask',buffered:true});}catch(e){}
   window.SALT_PERF=P;
+  /* 07 DEC 2026, W1-S1 PART 1: WHAT THE NETWORK COST. The page's first byte and each same-origin read's start and length, in ms after the
+     open, paths only (no query, no header value), from the browser's own timing entries. It sizes the service worker's and the loaders'
+     cost on the phone in one reading. Guarded: where the browser has none the line says so. It draws, stores and sends nothing. */
+  const netLine=()=>{try{
+    const pe=performance,nav=(pe.getEntriesByType('navigation')||[])[0],o=location.origin;
+    const rs=(pe.getEntriesByType('resource')||[]).filter(e=>/^(fetch|xmlhttprequest)$/.test(e.initiatorType)&&String(e.name).indexOf(o+'/')===0)
+      .slice(-30).map(e=>new URL(e.name).pathname.replace(/^\//,'')+' '+Math.round(e.startTime)+'+'+Math.round(e.duration));
+    return 'the network, ms after the open, start+length: first byte '+(nav&&nav.responseStart>0?Math.round(nav.responseStart):'not reported')+'; '+(rs.join('; ')||'no reads');
+  }catch(e){return 'the network: not reported';}};
   window.saltPerf=function(){
     return ['SALT_PERF, build '+(window.SALT_BUILD_ID||'unbuilt')+', since '+P.at+': '+P.n.render+' renders, '+P.n.recompute+' recomputes, '+P.n.long+' long tasks',
       'renders by reason: '+(Object.keys(P.why).sort((a,b)=>P.why[b]-P.why[a]).map(w=>P.why[w]+' '+w).join('; ')||'none'),
+      netLine(),
       'the last '+P.ring.length+', at ms after the open, kind, ms:']
       .concat(P.ring.map(e=>String(e.t).padStart(8)+'  '+e.k.padEnd(9)+String(e.ms).padStart(8)
         +(e.k==='render'?'  ('+e.rc+' recomputes, '+e.rcMs+' ms)':'')+(e.why?'  '+e.why:''))).join('\n');};

@@ -861,6 +861,7 @@ await (async () => {
           `S8: a store answering ${st} gives the 404 with store ${st}`);
         ok(JSON.stringify(Object.keys(body).sort()) === '["error","ok","store"]', `S8: and nothing else in the body (${Object.keys(body).join(",")})`);
         ok(warned.length === 1 && warned[0].includes(String(st)) && warned[0].includes("range"), `S8: and one warning names ${st} and the request's kind (${warned.length})`);
+        ok(warned.length === 1 && !/bytes|0-9|=/.test(warned[0]), `S8: and the warning carries no header value, only the kind (${JSON.stringify(warned[0])})`);
       }
       warned.length = 0;
       r = await worker.fetch(inbound("/desk"), env);
