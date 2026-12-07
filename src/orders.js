@@ -852,6 +852,11 @@ export async function withdrawOffer(env, id, body) {
   if (env.SALT_LEDGER && p.state === "withdrawn" && p.offer) await voidOffers(env.SALT_LEDGER, id, now.toISOString(), p.offer.id);
   return Object.assign({ ok: true, order: r.order }, r.again ? { again: true } : {});
 }
+/* the review of 07 Dec 2026: A REFUSED TAKE IS SAID ONCE. Its yes waits with no entry, so the minute's pass (offerPass) follows it again every minute;
+   the order's line is written only when it changes, as the reconcile writes its own, so its log takes one mark and not one a minute. The order book
+   keeps 200 characters of the line (stmt/orders.js), so it is compared as kept. queueOffer's lines are not: no pass returns to it, since each road
+   there leaves no yes waiting (none on file, or the yes voided first) */
+export const saidWaiting = (o, why) => !!(o && o.sync && o.sync.state === "waiting" && o.sync.why === String(why).slice(0, 200));
 /** THEIR ACCEPT, followed: the row drafted at the offer and queued, approved where it lands only if it equals what he offered. */
 export async function takeOffer(env, id, now, mirror) {
   const at = now || new Date();
@@ -889,7 +894,8 @@ export async function takeOffer(env, id, now, mirror) {
       total: off.total, delivery: off.delivery || 0, slot: off.slot || null, slotSpan: off.slotSpan || null });
     const pv = await previewAck(env, terms, o.code, off.delivery || 0, at, { orders: f.orders, unasked: true }, off.total, mirror, shownWhy(shown));
     if (!pv.ok) {
-      await markOrder(env, o.u, id, { sync: { state: "waiting", why: "they took your offer, but its row could not be drafted: " + pv.error, at: new Date().toISOString() } });
+      const why = "they took your offer, but its row could not be drafted: " + pv.error;
+      if (!saidWaiting(o, why)) await markOrder(env, o.u, id, { sync: { state: "waiting", why, at: new Date().toISOString() } });
       return pv;
     }
     const entry = pv.entry;

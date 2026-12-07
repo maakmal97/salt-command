@@ -64,5 +64,17 @@
   "file": "engine/stages.mjs",
   "find": "onRow ? (onRow.date || null) : dayOf(o, ackOf(o) ? new Date(ackOf(o)) : at));",
   "replace": "onRow ? (onRow.date || null) : dayOf(o, at));"
+ },
+ {
+  "name": "F2 a refused take is marked again each time the minute's pass follows it",
+  "file": "src/orders.js",
+  "find": "      if (!saidWaiting(o, why)) await markOrder(env, o.u, id, { sync: { state: \"waiting\", why, at: new Date().toISOString() } });",
+  "replace": "      await markOrder(env, o.u, id, { sync: { state: \"waiting\", why, at: new Date().toISOString() } });"
+ },
+ {
+  "name": "F2 the line standing is compared whole, not as the order book keeps it",
+  "file": "src/orders.js",
+  "find": "o.sync.why === String(why).slice(0, 200)",
+  "replace": "o.sync.why === String(why)"
  }
 ]

@@ -8,7 +8,9 @@
        once taken, books marked RM 140 under their friend price. Taken after the friend price rises, by a costlier lot that lifts the Floor with it or
        by a higher supplier's price that lifts the Median alone, the take is held to the friend price and never lowered to the -100% post under it, and
        is refused in the friend's words with the Floor itself beside it (his answer of 07 Dec 2026): nothing is drafted, the order stays placed with his
-       yes waiting, and the order says why. That is stricter than his own take, held to the lower of his price and the post (test/partner-held.mjs tF).
+       yes waiting, and the order says why, once however often the minute's pass follows the take again (the review of 07 Dec 2026: one mark on its log,
+       its line compared as the order book keeps it). That is stricter than his own take, held to the lower of his price and the post
+       (test/partner-held.mjs tF).
    F3. A Modification's flag: a Modification of his -R row dated from the friend day to RM 1,000 is flagged RM 140 under their friend price; the same
        row dated before the day, RM 1,000 over the Floor, draws nothing.
    F4. restateTap's fallback: an agreed order for a friend whose row is not on the book is read on the day its Accept dated it; agreed before the
@@ -75,7 +77,7 @@ export async function run({ ok, skip }) {
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { if (skip) skip("node:sqlite is unavailable here, so the friend roads were not driven through the Workers"); return; }
   const O = await import("../stmt/orders.js");
-  const { takeOffer, previewOrder, acceptOrder } = await import("../src/orders.js");
+  const { takeOffer, previewOrder, acceptOrder, saidWaiting } = await import("../src/orders.js");
   const { orderBook } = await import("./orderbook-harness.mjs");
   const { Store } = await import("./maker-order-controls.mjs");
   const deskW = (await import("../src/worker.js")).default, stmtW = (await import("../stmt/worker.js")).default;
@@ -100,7 +102,8 @@ export async function run({ ok, skip }) {
   const skv = new Store(), dkv = new Store();
   const KEY = "friend-roads-maker-test-capability-01";
   const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDER_STORE: "object", COUNTER_MAKER_KEY: KEY };
-  senv.ORDERBOOK = orderBook(senv).ns;
+  const OB = orderBook(senv);
+  senv.ORDERBOOK = OB.ns;
   await dkv.put("stmt-users", J(Object.fromEntries(Object.values(WHO).map(([c, u]) => [u, c]))));
   const assets = { fetch: async () => new Response(J({ id: "0123456789abcdef", v: "v900" }), { headers: { "content-type": "application/json" } }) };
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets, COUNTER_MAKER_KEY: KEY,
@@ -142,18 +145,22 @@ export async function run({ ok, skip }) {
     "F1 at the Median, RM 1,140, carried halfway to his step, it crosses nothing, as his -R row before the friend day: " + J({ st: p2.status, e: p2.j.error, date: p2.j.row && p2.j.row.date, rwd: p2.j.rwd }));
 
   /* F2. A TAKEN OFFER on his order for a friend, from the friend day: his offer raises what they placed, so it goes to them for their yes; `lift`, a
-     cost a unit and a supplier's price the snapshot is struck at between his offer and their take */
-  const offerTaken = async (who, placed, offer, why, lift) => {
+     cost a unit and a supplier's price the snapshot is struck at between his offer and their take; `passes`, how often the take is followed, as the
+     minute's pass follows one his yes still waits on; `marks`, the lines the Desk wrote on the order's log */
+  const offerTaken = async (who, placed, offer, why, lift, passes) => {
     const o = await place(who, 12.5, placed, { forFriend: true });
     if (!o) return { placed: false };
     const pv = await call("/orders/" + o.id + "/preview", Object.assign({ total: offer }, why ? { oneOff: why } : {}));
     const of = await call("/orders/" + o.id + "/offer", Object.assign({ total: offer, delivery: 0, hash: pv.j.offerHash, rid: rid() }, why ? { oneOff: why } : {}));
     if (lift) setState("PRICING", pricingAt(lift[0], lift[1]));
     const tk = await O.customerMove(senv, WHO[who][1], o.id, "take", { rid: rid() });
-    const r = await takeOffer(denv, o.id), d = draftOf(o.id);
+    let r = {};
+    for (let i = 0; i < (passes || 1); i++) r = await takeOffer(denv, o.id);
+    const d = draftOf(o.id);
     if (lift) setState("PRICING", PRICING);
     const ord = (await O.allOrders(senv, true)).find((x) => x.id === o.id) || {}, pre = preOf(o.id, "ack");
-    return { preview: [pv.status, pv.j.error, pv.j.needsYes], offered: [of.status, of.j.error], took: tk && tk.error ? tk.error : "taken", take: [r.status, r.error, r.approved],
+    const marks = OB.db.prepare("SELECT count(*) AS n FROM ev WHERE oid=? AND kind='mark' AND body LIKE ?").get(o.id, '%"sync"%').n;
+    return { id: o.id, marks, preview: [pv.status, pv.j.error, pv.j.needsYes], offered: [of.status, of.j.error], took: tk && tk.error ? tk.error : "taken", take: [r.status, r.error, r.approved],
       differs: r.differs === true, held: r.held || null, floor: r.floor ? r.floor.rm : null, underFloor: r.underFloor === true,
       order: ord.status || null, sync: ord.sync ? ord.sync.why : null, pre: pre ? pre.status : null,
       d: d ? { status: d.status, customer: d.row.customer, total: d.row.total, oneOff: d.row.oneOff || null, flags: d.flags.filter((f) => /One-off|Floor|friend price/.test(f)) } : null };
@@ -173,18 +180,27 @@ export async function run({ ok, skip }) {
      supplier's price of RM 900 lifts the Median alone to RM 1,285 over the Floor of RM 900, it is refused in the friend's words with the Floor beside
      it and not as under the Floor. Either way nothing is drafted and the order says why */
   const SAID = (e) => "they took your offer, but its row could not be drafted: " + e;
-  const t3 = await offerTaken("PD", 1100, 1140, null, [90, 800]), E3 = "RM 1140 is under their friend price of RM 1350 at 12.5 unit, so it cannot be set";
+  const t3 = await offerTaken("PD", 1100, 1140, null, [90, 800], 2), E3 = "RM 1140 is under their friend price of RM 1350 at 12.5 unit, so it cannot be set";
   ok(!!t3.offered && t3.offered[0] === 200 && t3.took === "taken" && t3.take[0] === 409 && t3.take[1] === E3 && t3.take[2] === undefined && !t3.differs
     && J(t3.held) === J({ rm: 1350, mark: "friend", under: true }) && t3.floor === 1350 && t3.underFloor === true
     && t3.d === null && t3.pre === "waiting" && t3.order === "placed" && t3.sync === SAID(E3),
     "F2 his offer at RM 1,140, taken once a costlier lot lifts the friend price and the Floor to RM 1,350, is refused in the friend's words, not held to the -100% post: nothing is drafted, his yes waits and the order says why: "
       + J(t3));
+  /* the review of 07 Dec 2026: his yes still waits with no entry, so the minute's pass follows the take again; the line it would write is the one standing */
+  ok(t3.take[0] === 409 && t3.sync === SAID(E3) && t3.marks === 1,
+    "F2 that refused take, followed a second time as the minute's pass follows it, says why once: one mark on the order's log, not one a pass: " + J({ take: t3.take, sync: t3.sync, marks: t3.marks }));
   const t4 = await offerTaken("PA", 1100, 1140, null, [60, 900]), E4 = "RM 1140 is under their friend price of RM 1285 at 12.5 unit, so it cannot be set";
   ok(!!t4.offered && t4.offered[0] === 200 && t4.took === "taken" && t4.take[0] === 409 && t4.take[1] === E4 && !t4.differs
     && J(t4.held) === J({ rm: 1285, mark: "friend", under: true }) && t4.floor === 900 && t4.underFloor === false
     && t4.d === null && t4.pre === "waiting" && t4.order === "placed" && t4.sync === SAID(E4),
     "F2 his offer at RM 1,140, taken once a higher supplier's price lifts the Median alone to RM 1,285 over the Floor of RM 900, is refused in the friend's words with the Floor beside it, never held to the Floor or the post: "
       + J(t4));
+  /* the line standing is read as the order book keeps it, 200 characters (stmt/orders.js): a take refused over another day's ended twin is said in 210 */
+  const LONG = SAID("an order of theirs that ended on " + YDAY + " keeps its row at this figure, and the book holds one row of it a day: place it at another size, or another day");
+  await O.deskMove(senv, WHO.PA[1], t4.id, { mark: { sync: { state: "waiting", why: LONG, at: new Date().toISOString() } } });
+  const cut = ((await O.allOrders(senv, true)).find((x) => x.id === t4.id) || {}).sync || null;
+  ok(LONG.length > 200 && !!cut && cut.why === LONG.slice(0, 200) && saidWaiting({ sync: cut }, LONG) && !saidWaiting({ sync: cut }, SAID(E4)),
+    "F2 a refused take's line past 200 characters, kept cut by the order book, reads as the line standing, and another line does not: " + J({ long: LONG.length, kept: cut && cut.why.length }));
 
   /* F4. RESTATETAP'S FALLBACK: his order for a friend agreed yesterday at 09:00 in Kuala Lumpur, before the friend day, its row drafted and approved
      and not on the book yet (no fold has run), amended today */
