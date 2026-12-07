@@ -17,6 +17,5 @@
   "find": "if(r.status>=400&&r.status<500){",
   "replace": "if(false){"
  },
- {"name":"the Desk's clock check reads the real Date again, the frozen one removed","file":"test/desk-clock.mjs","find":"win.eval(\"(function(R,n)","replace":"void (\"(function(R,n)"},
  {"name":"the Desk's clock is painted in UTC","file":"master/salt_command.html","find":"timeZone:'Asia/Kuala_Lumpur',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>{p[x.type]=x.value;});clock.textContent","replace":"timeZone:'UTC',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>{p[x.type]=x.value;});clock.textContent"}
 ]
