@@ -16,35 +16,6 @@ import { spawnSync } from "node:child_process";
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const OFF = ["CI", "GITHUB_ACTIONS", "WORKERS_CI", "CLAUDE_CODE_REMOTE"];
 const HOME = join(homedir(), "Claude", "System", "Code", "Vault", "salt");
-/* every file M1b changed, as filed on 08 Dec 2026 (git diff --name-only against the v1588 it was cut from): section I reads each
-   that is still in the tree */
-const M1B_FILES = [
-  ".claude/skills/update-names-id/SKILL.md", ".github/copilot-instructions.md", ".gitignore", "CLAUDE.md", "MEMORY.md",
-  "README.md", "design/site.css", "docs/BACKUP.md", "docs/DESK.md", "docs/NOTES.md", "docs/STATEMENTS.md", "docs/TRAPS.md",
-  "docs/one-object/m0-lists.json", "docs/plan-one-object.body.html", "docs/plan-one-object.html", "docs/surfaces.html",
-  "src/orders.js", "src/worker.js", "stmt/orderbook.js", "stmt/orders.js", "stmt/page.js", "stmt/statement-css.js",
-  "stmt/testfix.js", "stmt/words.js", "stmt/worker.js", "test/admin-customers-v3.mjs", "test/admin-door.mjs",
-  "test/admin-flow.mjs", "test/admin-maintenance.mjs", "test/admin-trips.mjs", "test/assoc-reward-verdict.mjs",
-  "test/backup-tools.mjs", "test/backup-tools.mutations.json", "test/backup.mjs", "test/counter-c-confirm.mjs",
-  "test/counter-c-pin-seal.mjs", "test/counter-points.mjs", "test/counter-remind.mjs", "test/data-home.mjs",
-  "test/data-home.mutations.json", "test/delivery-accept-window.mjs", "test/delivery-pin.mjs", "test/delivery-yes.mjs",
-  "test/desk-informs.mjs", "test/desk-nudge.mjs", "test/friend-roads.mjs", "test/instant.mjs", "test/kv-road-retired.mjs",
-  "test/kv-road-retired.mutations.json", "test/live-counter.mjs", "test/live-counter.mutations.json", "test/loyalty-verdict.mjs",
-  "test/maker-addid-drift.mjs", "test/maker-amend.mjs", "test/maker-cash-purchase.mjs", "test/maker-claim-covered.mjs",
-  "test/maker-claims.mjs", "test/maker-communications.mjs", "test/maker-order-controls.mjs", "test/maker-orders.mjs",
-  "test/maker-queue-withdrawal.mjs", "test/negotiate.mjs", "test/offer-race.mjs", "test/order-as-them.mjs",
-  "test/order-as-them.mutations.json", "test/order-export-tools.mutations.json", "test/order-import-book.mjs",
-  "test/order-import-book.mutations.json", "test/order-stream-v3.mjs", "test/order-stream-v4.mjs", "test/order-stream-v5.mjs",
-  "test/order-stream-v7-ui.mjs", "test/orderbook-dump.mjs", "test/orderbook-dump.mutations.json", "test/orderbook-harness.mjs",
-  "test/partner-friend.mjs", "test/partner-held.mjs", "test/partner-reward.mjs", "test/pay-claim-down.mjs", "test/place-head.mjs",
-  "test/place-head.mutations.json", "test/pool.mjs", "test/price-band-oneoff.mjs", "test/refund-credit-p3.mjs",
-  "test/s10-book.mutations.json", "test/s11-preview-stores-nothing.mutations.json", "test/suite-costs.json",
-  "test/test-surface-fixture.mjs", "test/test-surface-harness.mjs", "test/test-surface-moves.mjs",
-  "test/test-surface-moves.mutations.json", "test/verify.mjs", "tools/backup-key.mjs", "tools/backup-open.mjs", "tools/book.mjs",
-  "tools/changelog.mjs", "tools/drafts.mjs", "tools/drain.mjs", "tools/flip.mjs", "tools/ledger.mjs", "tools/orders-kv.mjs",
-  "tools/preflight.mjs", "tools/pull-vault.mjs", "tools/seed-vault.mjs", "tools/update.mjs", "wrangler.jsonc",
-  "wrangler.stmt.jsonc"
-];
 
 export async function run({ ok }) {
   const J = JSON.stringify;
@@ -180,12 +151,21 @@ export async function run({ ok }) {
         "M1b P7a: the update-names-id skill brings a name in by pull-vault, keeps the rule that the agent never asks for, receives, relays or stores the passphrase, and names no Names page");
     }
 
-    /* I. THE REPO IS PUBLIC (the review of P6 and P7a, 08 Dec 2026): no file this version changed spells a Windows user folder, a
-       drive's or Git Bash's; the data home's default is built from the home folder (tools/book.mjs). The list is M1b's own, as filed. */
+    /* I. THE REPO IS PUBLIC (the review of P6 and P7a, 08 Dec 2026): no tracked text file spells a Windows user folder, a drive's or
+       Git Bash's; the data home's default is built from the home folder (tools/book.mjs). Every file git tracks, less any holding a NUL. */
     const USER_DIR = /(?:\b[a-z]:|\/[a-z])[\\/]+users[\\/]+(?!<)[^\\/\s"'`<>]+/i;
-    const spelt = M1B_FILES.filter((f) => existsSync(join(REPO, f)) && USER_DIR.test(readFileSync(join(REPO, f), "utf8")));
-    ok(spelt.length === 0 && M1B_FILES.filter((f) => existsSync(join(REPO, f))).length > 90,
-      "M1b review: no file M1b changed spells a Windows user folder, the data home's default included: " + J(spelt));
+    const ls = spawnSync("git", ["ls-files", "-z"], { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    const tracked = ls.status === 0 ? ls.stdout.split("\0").filter(Boolean) : [];
+    const spelt = [];
+    for (const f of tracked) {
+      if (!existsSync(join(REPO, f))) continue;   /* a mutation lane's copy leaves .claude out */
+      const buf = readFileSync(join(REPO, f));
+      if (buf.includes(0)) continue;
+      const m = USER_DIR.exec(buf.toString("utf8"));
+      if (m) spelt.push(f + " " + m[0]);
+    }
+    ok(ls.status === 0 && tracked.length > 1000 && spelt.length === 0,
+      "M1b review: no tracked file spells a Windows user folder, the data home's default included: " + J([ls.status, tracked.length, spelt]));
 
     /* G. NO TOOL MAKES THE DATA HOME: each refuses a folder that is not there, naming it, and leaves it not there */
     const K = await import("../tools/backup-key.mjs"), PASS = "a passphrase for the suite only";
