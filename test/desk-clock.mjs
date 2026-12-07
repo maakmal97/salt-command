@@ -23,8 +23,11 @@ export async function run({ ok }) {
     const state = w.eval("qSyncState");
     ok(sent === false && /The desk refused this: The loan no longer exists\. The entry is held on this device\./.test(box.textContent) && state === "server",
       "a 409 from the queue reads as the Worker's own words, the entry held, the desk still on the server: " + JSON.stringify({ sent, text: box.textContent, state }));
+    /* 08 Dec 2026: the download road went with the laptop's desk server; a server error holds the entry and marks nothing sent */
     w.fetch = async () => ({ ok: false, status: 502, json: async () => ({}), text: async () => "" });
-    await w.eval("qPost()");
-    ok(w.eval("qSyncState") === "download", "and a server error still falls back to downloads as before");
+    w.eval("queue=[{at:'2099-01-01T00:00:05.000Z'}];qSentMark('2000-01-01T00:00:00.000Z');");
+    const sent502 = await w.eval("qPost()");
+    ok(sent502 === false && w.eval("qSyncState") === "server" && w.eval("qSentThrough") === "2000-01-01T00:00:00.000Z" && /No signal: held on this device/.test(box.textContent),
+      "and a server error holds the entry on this device, marked sent nowhere, the desk still on the Worker's road: " + JSON.stringify({ sent502, state: w.eval("qSyncState"), text: box.textContent }));
   } finally { try { w.close(); } catch (e) { } }
 }

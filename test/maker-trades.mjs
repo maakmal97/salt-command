@@ -179,7 +179,7 @@ export async function run({ ok, pageWork }) {
   const { w } = await openMaster();
   let incumbent;
   try {
-    w.eval("qPost=function(){return Promise.resolve(true)};qDownload=function(){return true};qFlush=function(){return Promise.resolve(true)};");
+    w.eval("qPost=function(){return Promise.resolve(true)};qFlush=function(){return Promise.resolve(true)};");
     incumbent = JSON.parse(w.eval("JSON.stringify(queue.map(function(e){var p=Object.assign({},e.payload);delete p.trip;return p;}))"));
   } finally { w.close(); }
   const incumbentBook = book(); incumbentBook.state.roster.push("CA2-SEN");

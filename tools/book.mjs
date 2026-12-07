@@ -72,16 +72,16 @@ export const LEDGER = {
 export const LEDGER_KEYS = Object.keys(LEDGER);
 
 /* ============ THE ONE PLACE THE DATA FOLDER IS NAMED (v357) ============
-   salt_bio.json, salt_vault.json, menu_secret.txt and the two queue files live in the PROJECT
-   folder and never in this repo, by the hard rule at the top of CLAUDE.md. Three tools each
+   salt_bio.json, salt_vault.json, menu_secret.txt and the two queue files lived in the PROJECT
+   folder, never in this repo, by the hard rule at the top of CLAUDE.md. Three tools each
    carried their own copy of that path, and on 24 Aug the project was moved and renamed from
    Projects\Personal\Cow-Crm01_Salt Business to Projects\Personal\Commerce\Per-Crm01_Salt
    Business. All three then pointed at a folder that no longer existed, and drain.mjs did the
    worst thing available: it mkdir'd the dead path and wrote an empty queue into it, so the run
    reported success while the real queue sat elsewhere. Nothing was lost, because the file it
    wrote was empty and the real one was untouched, but only because the timing was kind.
-   ONE CONSTANT, AND THE TOOLS FAIL LOUDLY RATHER THAN CREATING A FOLDER. A missing data folder
-   means the project has moved, and inventing it hides exactly the fact worth knowing.
+   ONE CONSTANT, AND THE TOOLS FAILED LOUDLY RATHER THAN CREATING A FOLDER. A missing data folder
+   meant the project had moved, and inventing it hid exactly the fact worth knowing; they still fail so.
    THE DATA HOME MOVED ON 07 DEC 2026 (M1b P5): the project folder was retired and its nine data files
    went to System\Code\Vault\salt, which is the default here now; SALT_DATA still overrides it. Until
    this line moved, a process started without SALT_DATA looked in the retired folder, so the gate's
@@ -103,7 +103,7 @@ export const nameScanVerdict = (exists, env = process.env) => (exists ? "scan" :
 export const nameScanRefusal = (dir = DATA_DIR) => [
   `REFUSED: salt_bio.json is not in the data home, ${dir}, so the name check cannot run, and on the laptop a check that cannot run does not pass.`,
   "  Put the file back in that folder, or set SALT_DATA to the folder that holds it; then run  node tools/pull-vault.mjs",
-  "  On a machine that is not the laptop, set CI=true: the check stands down there, since the directory never leaves the laptop."];
+  "  Never set CI on the laptop to get past this: CI marks a machine that is not the laptop, where the check stands down, since the directory never leaves the laptop."];
 /* HOW MANY NAMES A DIRECTORY'S TEXT HOLDS, 0 for one that will not parse: on the laptop a directory that holds none checks nothing,
    and passes as "0 checked" (the P5 review), so the gate and section 1e refuse it as they refuse a missing one */
 export const namesIn = (text) => { try { const j = JSON.parse(String(text).replace(/^﻿/, "")); return Object.keys((j && j.bio) || {}).length; } catch (e) { return 0; } };

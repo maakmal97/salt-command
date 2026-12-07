@@ -139,6 +139,7 @@
 
 ## The data home (07 Dec 2026)
 - The laptop's data lives in `%USERPROFILE%\Claude\System\Code\Vault\salt`, `DATA_DIR`'s default in `tools/book.mjs` since M1b P5, built from the home folder, so `tools/book.mjs` and M1b's files spell no user folder (`SALT_DATA` still overrides): the directory, the places, the vault pair, the slip and backup keys, the queue files, the flip's way back and the 05 Oct 2026 KV order backup (kept, A5). It moved there from the retired project folder on 07 Dec 2026. On the laptop a missing `salt_bio.json` refuses the gate's name check; off it (CI, Workers Builds, a cloud session) the check stands down. His copies off the laptop are his to keep.
+- **Kept by the stop rule, 08 Dec 2026 (the laptop leftovers, step 6a's survey item 7)**: the Desk master's Names panel laptop branch (the "Not encrypted" note and the Show/Hide toggle over `BIO`), `namesShown()`'s laptop half (`revealed` alone wherever `SALT_CLOUD` is unset) and the plaintext directory's helpers (`BIO`, `bioRaw`, `bioScan`, chips, photo). Every `openMaster` window draws the panel at load and `namesShown()` answers for every window that sets no `SALT_CLOUD`, so the sections that drive it could not be counted to ten or fewer. It goes in its own version, after a census of those windows (a run that records which sections reach the laptop half).
 
 ## Endpoints
 - `GET /book/readcheck` (S3: the Book against the mirror, names only; CI token routes: `/rev`, `/push/send`, `/book/load`, `/book/pitr`, `/book/window`, `/book/readcheck`, `/book/ledger`, `/book/roster`)

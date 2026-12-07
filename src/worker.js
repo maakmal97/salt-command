@@ -6,8 +6,9 @@
  * mode, and POSTs its queue to /queue. Here that queue lands in KV instead of on disk,
  * one key per device, and the daily run drains it into the source (tools/drain.mjs).
  *
- * Plaintext names never touch the cloud. /bio (the plaintext directory) is answered but
- * dropped. /vault DOES sync, but only the encrypted envelope: {v,salt,iv,ct} ciphertext,
+ * Plaintext names never touch the cloud. There is no /bio: the laptop's plaintext directory had a route here,
+ * answered and dropped, until the laptop's desk server retired (07 Dec 2026); the route left on 08 Dec 2026, and a POST
+ * there is now refused like any unknown path, storing nothing. /vault DOES sync, but only the encrypted envelope: {v,salt,iv,ct} ciphertext,
  * AES-GCM, the passphrase never leaving the browser. So the phone can show names after a
  * password, and auto-hide them, while the server only ever holds ciphertext. A POST that
  * is not that envelope shape is rejected, so a stray plaintext name cannot land here.
@@ -3179,7 +3180,7 @@ export default {
      * validated, and nothing else under /stmt/ is let past. */
     if (p === "/stmt/rev") return handleStmtRev(request, env, url, m);
     if (!await accessOk(request, env, p, m)) {
-      if (p === "/queue" || /^\/queue\/[^/]+\/withdraw$/.test(p) || p === "/queue/ping" || p === "/vault" || p === "/bio" || p === "/bye"
+      if (p === "/queue" || /^\/queue\/[^/]+\/withdraw$/.test(p) || p === "/queue/ping" || p === "/vault"
         || p === "/vault/addr" || p === "/vault/pair" || p === "/vault/maintenance" || p === "/vault/key" || p === "/geo/expand" || p.startsWith("/slips/") || p.startsWith("/pins/")
         || p === "/rev" || p === "/ledger" || p.startsWith("/ledger/") || p === "/book/load" || p === "/book/compact" || p === "/book/derived" || p === "/book/notes" || p === "/book/pitr" || p === "/book/window" || p === "/live"
         || p === "/drafts" || p.startsWith("/drafts/") || p === "/book/readcheck" || p === "/book/ledger" || p === "/book/roster")
@@ -3239,8 +3240,8 @@ export default {
 
     // --- the desk's HTTP contract -------------------------------------------------
     if (p === "/queue/ping") {
-      // cloud:true tells the ported desk to skip the 3s heartbeat and the /bye beacon,
-      // and to keep names device-local. writes:['queue'] keeps the shape the retired serve_desk.py answered.
+      // cloud:true is what makes the page the cloud desk (qInit, master/salt_command.html), keeping names device-local.
+      // writes:['queue'] keeps the shape the retired serve_desk.py answered.
       return json({ ok: true, cloud: true, writes: ["queue"] });
     }
     if (p === "/vault/maintenance") {
@@ -3261,7 +3262,6 @@ export default {
       catch { return json({ ok: false, error: "The entry timestamp is invalid.", state: "entry-changed" }, 400); }
       return withdrawMakerQueueEntry(request, env, id, true);
     }
-    if (p === "/bye") return json({ ok: true });            // no server to stop; answer so the beacon is quiet
 
     /* ONE SURFACE, AND NOW ONLY ONE (v387, his instruction). v290 split them: the root was
      * the phone app and the desk sat at /desk, because a 1.3 MB page built for a laptop rail
@@ -3719,11 +3719,6 @@ export default {
     if (p === "/geo/expand") {                                          // F14: a short Maps link, one redirect, nothing kept
       if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
       return handleGeoExpand(request);
-    }
-    if (p === "/bio") {
-      if (m === "GET") return json({ ok: true, bio: {} });       // plaintext directory never ships
-      if (m === "POST") return json({ ok: true });               // dropped
-      return json({ ok: false }, 405);
     }
     // The reseller menu needs the LAN signing secret; it stays a laptop-only feature.
     if (p === "/menu/publish" || p === "/menu/mint" || p === "/qr") {

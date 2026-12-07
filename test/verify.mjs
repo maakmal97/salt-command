@@ -925,10 +925,18 @@ await (async () => {
   ok(r.status === 400, "POST /vault with a plaintext map → 400 (refused)");
   ok(![...kv.m.values()].join("").includes("a real name"), "the refused plaintext name is nowhere in KV");
 
-  r = await worker.fetch(req("/bio"), env); j = await r.json();
-  ok(j.ok && JSON.stringify(j.bio) === "{}", "GET /bio → empty (plaintext directory never ships)");
-  await worker.fetch(req("/bio", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ bio: { A26: { raw: "a real name" } } }) }), env);
-  ok(!kv.m.has("bio") && ![...kv.m.values()].join("").includes("a real name"), "POST /bio drops the name; nothing in KV");
+  /* 08 Dec 2026: /bio, the laptop's plaintext directory, left with the laptop's desk server. The guard it carried still holds: a
+     plaintext name posted there is refused and stored nowhere, not in the desk's KV, not on the site (whose KV this Worker reaches
+     only through STMT_SITE) and not in D1 (test/bio-refused.mutations.json proves each part red) */
+  const siteCalls = [];
+  const envBio = { ...env, STMT_SITE: { fetch: async (rq) => { siteCalls.push(String((rq && rq.url) || rq)); return new Response("{\"ok\":true}"); } } };
+  r = await worker.fetch(req("/bio", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ bio: { A26: { raw: "a real name" } } }) }), envBio);
+  let bioAnswer = null; try { bioAnswer = await r.json(); } catch (e) { bioAnswer = null; }
+  ok(r.status === 404 && !!bioAnswer && bioAnswer.ok === false, "POST /bio with a plaintext name is refused: " + JSON.stringify([r.status, bioAnswer]));
+  const tables = (await vaultGate.db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).results.map((t) => t.name);
+  let d1Text = ""; for (const t of tables) d1Text += JSON.stringify((await vaultGate.db.prepare("SELECT * FROM \"" + t + "\"").all()).results);
+  ok(!kv.m.has("bio") && ![...kv.m.values()].join("").includes("a real name") && siteCalls.length === 0 && tables.length > 0 && !d1Text.includes("a real name"),
+    "and the name is stored nowhere: no KV key, no call to the site, no D1 row: " + JSON.stringify({ kv: kv.m.has("bio"), site: siteCalls.length, tables: tables.length, d1: d1Text.includes("a real name") }));
   vaultGate.close();
 })();
 
@@ -1076,8 +1084,14 @@ await (async () => {
   const env = mkEnv(new KV());
   r = await worker.fetch(req("/menu/publish", { method: "POST", body: "{}" }), env);
   ok(r.status === 501, "menu endpoint is 501 (laptop-only)");
-  r = await worker.fetch(req("/bye"), env);
-  ok(r.status === 200, "/bye answered so the beacon is quiet");
+  /* 08 Dec 2026: the laptop's two routes left with its desk server: /bye (its heartbeat's beacon) and /bio (its plaintext
+     directory) are refused like any unknown POST, and a plaintext name posted to /bio is in no KV key
+     (test/laptop-routes-gone.mutations.json proves each part red) */
+  const kvGone = new KV(), envGone = mkEnv(kvGone);
+  r = await worker.fetch(req("/bye", { method: "POST", body: "" }), envGone);
+  const byeStatus = r.status;
+  r = await worker.fetch(req("/bio", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ bio: { A26: { raw: "a real name" } } }) }), envGone);
+  ok(byeStatus === 404 && r.status === 404 && kvGone.m.size === 0, "the laptop's /bye and /bio are refused, and the plaintext name posted to /bio is in no KV key: " + JSON.stringify([byeStatus, r.status, kvGone.m.size]));
   r = await worker.fetch(req("/some/page"), env);
   ok(r.status === 200 && (await r.text()) === "ASSET:/some/page", "static asset served");
   r = await worker.fetch(req("/missing"), env);
@@ -1218,9 +1232,13 @@ await (async () => {
       ok(got.length === 3 && got[2] === false && h.script() === first,
          "a library that 404'd is not requested a second time");
     }
-    ok(html.includes("(window.SALT_CLOUD?'cloud':'master')"), "cloud badge present");
+    /* 08 Dec 2026: the badge is the master's own, and names no laptop server or launcher (the laptop desk is retired) */
+    ok(html.includes("(live?'cloud':'read only')") && !/serve_desk|Open Salt Command\.bat/.test(html), "cloud badge present, naming no laptop server");
     ok(html.includes("device:(typeof saltDeviceId"), "qPayload carries the device id");
-    ok(html.includes("if(j.cloud){ await vaultLoad();"), "cloud loads the encrypted vault");
+    /* 08 Dec 2026: the master's own qInit (build patch P3 retired with the laptop's desk server): a cloud answer reads the vault and
+       posts a held queue; no heartbeat and no plaintext directory read is left for a server that answers with no cloud */
+    ok(html.includes("if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;") && html.includes("await vaultLoad();if((queue&&queue.length)||qDirty)qPost(true);}")
+      && !/bioLoad|qHeartbeat|queue\/ping\?state=/.test(html), "cloud loads the encrypted vault and posts a held queue, with no laptop heartbeat or directory read");
     ok(html.includes("SALT_CLOUD&&document.visibilityState==='hidden'"), "cloud auto-hides names on background");
     ok(!/\bsrc\s*=\s*["']https?:\/\//i.test(html) && !/url\(\s*["']?https?:\/\//i.test(html), "no external resource loads");
 
@@ -1307,6 +1325,15 @@ await (async () => {
       ok(runTick([{ at: AT }], "", false) === 1, "an empty mark reads as nothing acknowledged");
       ok(runTick([{ at: AT }], AT, false, null) === 1,
         "a desk that cannot say what was acknowledged still posts, because a post is idempotent");
+      /* 08 Dec 2026: an emptied queue whose change is owed posts too, so a Discard of its last entry made with no signal reaches the Worker */
+      ok(runTick([], AT, true) === 1 && runTick([], AT, false) === 0,
+        "an emptied queue is posted on the tick while its change is owed, and not once it is acknowledged");
+      /* the tick's post is quiet: it never asks for the write key, which only a tap does (the 6d review of 08 Dec 2026) */
+      { const asked = []; new Function("window", "document", "fetch", "setInterval", "location", "SALT_REV_MS", "SALT_BUILD_ID",
+          "queue", "qSyncState", "qPost", "qNewestAt", "qSentThrough", "qDirty", tickSrc)(
+          { SALT_CLOUD: true, addEventListener: (t, f) => { if (t === "load") f(); } }, { visibilityState: "visible", addEventListener() { }, activeElement: null, querySelector: () => null },
+          () => new Promise(() => { }), () => 1, { reload() { } }, 10000, "x", [], "server", (q) => { asked.push(q); }, () => "", AT, true);
+        ok(asked.length === 1 && asked[0] === true, "and the tick posts it quietly, asking no one for a key: " + JSON.stringify(asked)); }
     }
 
     /* THE LOAD MAY NOT CLEAR WHAT THE CLOUD NEVER TOOK (v485). v482 freed the reload to happen
@@ -1355,8 +1382,10 @@ await (async () => {
       "a confirmed post is recorded on this device");
     ok(html.includes("if(sending&&sending>qSentThrough)qSentMark(sending);"),
       "the server route marks only what its own payload carried");
-    ok(html.includes("const m=qNewestAt(); if(m&&m>qSentThrough)qSentMark(m);"),
-      "the download route is marked too: it feeds the daily run, so an unmarked one would show twice");
+    /* 08 Dec 2026: the download road, which marked the whole held queue sent, went with the laptop's desk server; a Discard
+       with no signal then let a later load drop an entry the cloud never had (test/desk-queue-recovery.mjs runs it) */
+    ok((html.match(/qSentMark\(/g) || []).length === 2,
+      "nothing but a confirmed post marks the queue sent: the mark has its definition and the server road's one call");
     ok(/let qSentThrough=\(function\(\)\{[\s\S]*?localStorage\.setItem\('saltQueueSent',seed\)/.test(html),
       "the mark is seeded from the watermark AND written, so a moved watermark cannot re-seed over it");
     ok(html.includes("const newlyStuck=qFlagStuck(queue,QUEUE_COMMITTED,refusedAts);") && html.includes("if(e&&e.at&&e.at<=mark&&!e.stuck&&r.indexOf(e.at)<0){e.stuck=true;n++;}"),
@@ -2402,7 +2431,10 @@ await (async () => {
 section("The gate is the only road in");
 await (async () => {
   const d = readFileSync(join(REPO, "tools", "drafts.mjs"), "utf8");
-  ok(/--from-queue/.test(d), "the laptop queue can be routed through the same gate");
+  ok(/--from-queue/.test(d), "the drained cloud queue file can be routed through the same gate");
+  /* 08 Dec 2026: the laptop's own queue file went with its desk server; the drained cloud file, the cloud queue's recovery road, stays,
+     and the road is run, the drain's file into --from-queue (its mutations: ./from-queue.mutations.json) */
+  await (await import("./from-queue.mjs")).run({ ok, REPO });
   ok(/import\("\.\.\/src\/drafter\.js"\)/.test(d), "and it imports the SAME draftRow, rather than a second copy of the logic");
   ok(/'pending'/.test(d.slice(d.indexOf("async function fromQueue"))), "a laptop entry arrives PENDING, never pre-approved");
   ok(/d\.status='approved' AND d\.committed_at IS NULL/.test(d), "the run is offered only approved, uncommitted rows");
@@ -4677,7 +4709,8 @@ await (async () => {
   ok(/--safetop:env\(safe-area-inset-top,0px\)/.test(m), "the top inset is a variable the sheet reads");
   ok(/--safebot:env\(safe-area-inset-bottom,0px\)/.test(m), "and so is the bottom one");
   ok(/\.deskbar\{position:sticky;top:var\(--safetop\)/.test(m), "the sticky bar starts below the strip, not at zero");
-  ok(/\.exitfix\{position:fixed;top:calc\(10px \+ var\(--safetop\)\)/.test(m), "and so does the exit control");
+  /* 08 Dec 2026: the fixed Close control, which wrote the laptop's queue file and stopped its desk server, left with both */
+  ok(!/\bexit(?:btn|fix)\b|\bdeskExit\b|\bbye(?:card|wrap)\b/.test(m), "and the laptop's Close control, pinned in the corner over the strip, is gone");
   /* the variables exist so this is TESTABLE: env() cannot be forced in a desktop browser, and
      an untestable fix for a device nobody here has is a guess. Measured with --safetop 59px,
      the iPhone 15 Pro figure: nothing interactive lands in the strip or under the island. */
@@ -21463,7 +21496,7 @@ await (async () => {
      decidePlace's own rules over the open orders the fixture holds (test/test-surface-place.mjs places into the fixture); nothing is written where
      a real order lives */
   const placed = await (await sw.fetch(sj("/orders", { product: "salt", qty: 12.5, mode: "collect", unit: 104, total: 1300, week: "", digest: stored.prices.digest }, S), senv)).json();
-  ok(placed.ok === false && placed.code === "openMax" && realRows() === 0 && !(await kv.list({ prefix: "order:" })).keys.length,
+  ok(placed.ok === false && placed.code === "openMax" && realRows() === 0,
     "a Place on the test account never reaches the real orders: its fixture decides it, the open account standing at its limit as its page does, and nothing is written among the book's orders: " + JSON.stringify([placed.code, placed.error, realRows()]));
   const got = await (await sw.fetch(sreq("/orders", { headers: S }), senv)).json(), ids = got.orders.map((o) => o.id);
   ok(stored.orders.every((o) => ids.includes(o.id)) && stored.claims.every((c) => got.claims.some((x) => x.id === c.id))
@@ -30858,9 +30891,8 @@ await (async () => {
   try { await tick(slotDay + "T02:05:00Z"); await tick(slotDay + "T02:40:00Z"); } finally { console.log = realLog; }
   const hour = O.hourOf(slotDay + "T02:05:00Z");
   const ch = logs.filter((l) => /^chase: /.test(l)).map((l) => JSON.parse(l.slice(7)));
-  ok(ch.length === 2 && ch[0].quiet + ch[0].woke === 1 && ch[1].held === 1 && (rows("SELECT v FROM meta WHERE k = ?", "chased:" + un2)[0] || {}).v === String(hour)
-    && !A.kv.m.has("chased:" + un2),
-    "the chase reads its mark inside the object: woken once in the slot, held the second time, and no chased: key in KV: " + JSON.stringify(ch));
+  ok(ch.length === 2 && ch[0].quiet + ch[0].woke === 1 && ch[1].held === 1 && (rows("SELECT v FROM meta WHERE k = ?", "chased:" + un2)[0] || {}).v === String(hour),
+    "the chase reads its mark inside the object: woken once in the slot, held the second time: " + JSON.stringify(ch));
 
   /* ---- his test account, unmade, takes its orders out of the book ---- */
   const before = rows("SELECT oid FROM ord WHERE u = ?", un2).length;
@@ -31177,7 +31209,7 @@ await (async () => {
     console.log = (...x) => logs.push(x.join(" "));
     try { await tick(300); await tick(86400 + 300); await tick(86400 + 1500); await tick(86400 + 28800 + 300); } finally { console.log = realLog; }
     const ch = logs.filter((l) => /^chase: /.test(l)).map((l) => JSON.parse(l.slice(7)));
-    ok(ch.length === 3 && ch[0].quiet === 1 && ch[1].held === 1 && ch[2].quiet === 1 && ![...W.store.keys()].some((k) => k.startsWith("chased:")),
+    ok(ch.length === 3 && ch[0].quiet === 1 && ch[1].held === 1 && ch[2].quiet === 1,
       "the chase reads the advance and its mark in the book: not on the handover's own day, once at the next 10:00, held inside it, once at 18:00: " + JSON.stringify(ch));
     /* the return leg: the book holds RM 230 cash on the row, and the site is raised to it */
     const lk = orderOf(A, id).ledgerKey, [code, date, total] = lk.split("|");

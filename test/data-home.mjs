@@ -70,8 +70,8 @@ export async function run({ ok }) {
     const led = (extra) => node([join(REPO, "tools", "ledger.mjs"), "--check"], laptop({ SALT_DATA: empty, SALT_MASTER: join(base, "no-master.html"), ...extra }));
     const lap = led({});
     ok(lap.status !== 0 && /^REFUSED: salt_bio\.json is not in the data home/m.test(lap.out) && lap.out.includes(empty) && /SALT_DATA/.test(lap.out)
-      && /node tools\/pull-vault\.mjs/.test(lap.out) && /CI=true/.test(lap.out) && !/the master is not readable/.test(lap.out),
-      "M1b P5 b: on the laptop the gate's name check refuses when salt_bio.json is not in the data home, naming the file, the folder and the fixes, before it opens the master: " + J([lap.status, lap.out.slice(0, 160)]));
+      && /node tools\/pull-vault\.mjs/.test(lap.out) && /Never set CI on the laptop/.test(lap.out) && !/set CI=true/.test(lap.out) && !/the master is not readable/.test(lap.out),
+      "M1b P5 b: on the laptop the gate's name check refuses when salt_bio.json is not in the data home, naming the file, the folder and the fixes, and never to set CI on the laptop, before it opens the master: " + J([lap.status, lap.out.slice(0, 160)]));
     const ci = led({ CI: "true" });
     ok(ci.out.includes("note  salt_bio.json is not on this machine, so the name check did not run") && !/REFUSED/.test(ci.out) && /the master is not readable/.test(ci.out),
       "M1b P5 c: a machine marked CI stands the name check down with the note it always printed, and the run goes on: " + J(ci.out.slice(0, 160)));
@@ -83,8 +83,8 @@ export async function run({ ok }) {
       "M1b P5 d: the name check scans wherever the directory is, stands down without it on a machine marked CI, GitHub Actions, Workers Builds or a cloud session, and refuses without it anywhere else: "
       + J([v(true, {}), v(false, {}), ...OFF.map((k) => v(false, { [k]: "1" }))]));
     const words = B.nameScanRefusal("Q:/where/it/looked").join("\n");
-    ok(/salt_bio\.json/.test(words) && words.includes("Q:/where/it/looked") && /SALT_DATA/.test(words) && /pull-vault/.test(words) && /CI=true/.test(words),
-      "M1b P5 d: the refusal names the file, the folder it looked in, SALT_DATA, pull-vault, and CI for a machine that is not the laptop");
+    ok(/salt_bio\.json/.test(words) && words.includes("Q:/where/it/looked") && /SALT_DATA/.test(words) && /pull-vault/.test(words) && /Never set CI on the laptop/.test(words) && !/set CI=true/.test(words),
+      "M1b P5 d: the refusal names the file, the folder it looked in, SALT_DATA and pull-vault, and says never to set CI on the laptop (08 Dec 2026: it told him to set CI=true)");
     /* the suite's section 1e, run as a shard runs it, on the laptop with an empty data home: a failed check, never a skip */
     const { readSuite, runShard } = await import("../tools/suite-split.mjs");
     const suite = readSuite(readFileSync(join(REPO, "test", "verify.mjs"), "utf8"));
@@ -124,13 +124,13 @@ export async function run({ ok }) {
     ok(dv(0).stop === false && dv(0).level === "ok" && fails.stop === true && fails.level === "fail" && fails.text.includes("Q:/the/home") && /--no-drain/.test(fails.text)
       && dv(null, { noDrain: true }).level === "skip" && dv(null, { noDrain: true }).stop === false && dv(1, { dry: true }).stop === false,
       "M1b P5 e: a drain that answers 0 goes on, any other answer stops the run naming the data home and --no-drain, and a skipped or dry drain is a skip: " + J([dv(0), fails, dv(null, { noDrain: true })]));
-    const qv = (j, dry) => P.queueVerdict("laptop", "Q:/the/home/salt_queue.json", j, { dry });
-    ok(qv({ queue: [] }, false).stop === false && qv(null, false).stop === true && qv(null, false).text.includes("Q:/the/home/salt_queue.json")
+    const qv = (j, dry) => P.queueVerdict("cloud", "Q:/the/home/salt_queue_cloud.json", j, { dry });
+    ok(qv({ queue: [] }, false).stop === false && qv(null, false).stop === true && qv(null, false).text.includes("Q:/the/home/salt_queue_cloud.json")
       && qv(null, true).stop === false && qv(null, true).level === "warn",
       "M1b P5 e: a queue file that cannot be read stops a run that touches anything, naming the file, and only warns on a dry run: " + J([qv(null, false), qv(null, true)]));
     /* update.mjs itself, as he runs it. npx answers the source flag (d1) and an empty KV list and nothing else; npm fails, so nothing is
-       ever built; git has no repository, so nothing is fetched; the master is a scratch one whose one row matches the scratch queue's
-       one entry, so a run that went past an unreadable queue file stops at the replay check, never later */
+       ever built; git has no repository, so nothing is fetched; the master is a scratch one, so a run that went past an unreadable
+       queue file prints the steps after it (3b ACCOUNTS among them), which the check below refuses */
     const bin = join(base, "bin"); mkdirSync(bin);
     writeFileSync(join(bin, "shim.mjs"), "const a = process.argv.slice(2).join(' ');\n"
       + "if (a.includes('book_source')) { process.stdout.write(JSON.stringify([{ results: [{ mode: 'd1' }], success: true }])); process.exit(0); }\n"
@@ -151,11 +151,22 @@ export async function run({ ok }) {
       && !existsSync(gone("drain")),
       "M1b P5 e: update.mjs stops on a failed drain, naming the data home and --no-drain, before it reads the queues or builds: " + J([u1.status, u1.out.slice(-240)]));
     const qd = join(base, "queues"); mkdirSync(qd);
+    /* 08 Dec 2026: the laptop's own salt_queue.json went with its desk server; update.mjs reads the drained cloud queue alone, so an
+       unreadable laptop file beside it is never read, and an unreadable cloud file stops the run */
     writeFileSync(join(qd, "salt_queue.json"), "{ not json");
-    writeFileSync(join(qd, "salt_queue_cloud.json"), J({ updated: "2026-01-03T00:00:00.000Z", queue: [{ at: "2026-01-03T00:00:00.000Z", raw: "2026-01-02 salt for RM 77" }] }));
+    writeFileSync(join(qd, "salt_queue_cloud.json"), "{ not json");
     const u2 = update(["--no-drain"], qd);
-    ok(u2.status === 1 && /FAIL  laptop queue unreadable at/.test(u2.out) && u2.out.includes(join(qd, "salt_queue.json")) && !/PENDING/.test(u2.out) && !/Refusing to go on/.test(u2.out) && !/^3b  ACCOUNTS$/m.test(u2.out),
-      "M1b P5 e: update.mjs stops on a queue file it cannot read, naming it, before the replay check: " + J([u2.status, u2.out.slice(-240)]));
+    ok(u2.status === 1 && /FAIL  cloud queue unreadable at/.test(u2.out) && u2.out.includes(join(qd, "salt_queue_cloud.json")) && !u2.out.includes(join(qd, "salt_queue.json")) && !/PENDING/.test(u2.out) && !/Refusing to go on/.test(u2.out) && !/^3b  ACCOUNTS$/m.test(u2.out),
+      "M1b P5 e: update.mjs stops on the cloud queue file it cannot read, naming it, before the replay check, and never reads the laptop's retired queue file: " + J([u2.status, u2.out.slice(-240)]));
+    /* 08 Dec 2026 (the review): the laptop's retired file unreadable beside a cloud file holding the entry the scratch master's row
+       matches. The cloud file is read and the replay check refuses to go on; the laptop file is read neither before the cloud
+       file nor after it */
+    const qe = join(base, "queues-replay"); mkdirSync(qe);
+    writeFileSync(join(qe, "salt_queue.json"), "{ not json");
+    writeFileSync(join(qe, "salt_queue_cloud.json"), J({ updated: "2026-01-03T00:00:00.000Z", queue: [{ at: "2026-01-03T00:00:00.000Z", raw: "2026-01-02 salt for RM 77" }] }));
+    const u3 = update(["--no-drain"], qe);
+    ok(u3.status === 1 && /already looks COMMITTED/.test(u3.out) && /Refusing to go on/.test(u3.out) && !u3.out.includes(join(qe, "salt_queue.json")) && !/laptop queue/.test(u3.out),
+      "M1b P5 e: with the cloud file read, the replay check refuses an entry the ledger already carries, and the laptop's retired file, unreadable beside it, is never read: " + J([u3.status, u3.out.slice(-240)]));
 
     /* H. THE LAPTOP'S NAMES PAGE IS RETIRED (M1b P7a): a name is filed on the phone and reaches the laptop by pull-vault alone. The
        skill's words are proved red by hand on a copy of the checkout that carries .claude, which a mutation lane leaves out. */
@@ -188,6 +199,10 @@ export async function run({ ok }) {
     const slipRun = node([join(REPO, "tools", "seed-vault.mjs"), "--slip-key"], laptop({ SALT_DATA: gone("slip"), PATH: pathWith, Path: pathWith }));
     ok(slipRun.status === 2 && slipRun.out.includes(gone("slip")) && /the data home .* does not exist/.test(slipRun.out) && !existsSync(gone("slip")),
       "M1b P5 g: the slip key's seed refuses a data home that is not there before it takes the lock, naming it, and does not make it: " + J([slipRun.status, slipRun.out.slice(0, 160)]));
+    /* 08 Dec 2026 (the review): the cloud queue's recovery road refuses a data home that is not there, never "nothing to draft" */
+    const fqRun = node([join(REPO, "tools", "drafts.mjs"), "--from-queue"], laptop({ SALT_DATA: gone("fq"), PATH: pathWith, Path: pathWith }));
+    ok(fqRun.status === 1 && fqRun.out.includes(gone("fq")) && /the data home .* does not exist/.test(fqRun.out) && !/nothing to draft/.test(fqRun.out) && !existsSync(gone("fq")),
+      "M1b P5 g: --from-queue refuses a data home that is not there, naming it, and does not make it: " + J([fqRun.status, fqRun.out.slice(0, 160)]));
     const F = await import("../tools/flip.mjs");
     let way = null; try { F.realIo({}).writeFile(join(gone("way"), "flip-way-back.json"), "{}"); way = "written"; } catch (e) { way = e.message; }
     ok(way !== "written" && way.includes(gone("way")) && /does not exist/.test(way) && !existsSync(gone("way")),

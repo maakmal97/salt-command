@@ -45,7 +45,7 @@ export async function run({ ok, KV, worker }) {
     const stored = () => JSON.parse(w.localStorage.getItem("saltQueue") || "[]").map((e) => e.at);
     const panel = () => w.document.getElementById("queueBox").innerHTML;
     const q = (at) => JSON.stringify(at);
-    /* the master drops to its download road after a failed post; the built desk (P6b) does not, so each send starts on the server road */
+    /* each send starts on the server road, as a desk the Worker answered (a failed post holds the entry and stays there, 08 Dec 2026) */
     const send = (at) => w.eval("qSyncState='server';qRecSend(" + q(at) + ")");
 
     /* ---- the panel lists each unsent entry with its road ---- */
@@ -96,6 +96,138 @@ export async function run({ ok, KV, worker }) {
     confirmed = true;
     w.eval("qRecDiscard(" + q(NOTE) + ")");
     ok(!stored().includes(NOTE), "Discard confirmed removes it");
+
+    /* ---- 08 Dec 2026: a Discard on a desk the Worker has not answered (no signal) marks nothing sent, and the entry it leaves
+       held survives a reload. The retired download road marked the held queue sent, so a load past the fold's mark dropped an
+       entry the cloud never had. Both entries sit at or under the mark, as after a fold elsewhere. ---- */
+    for (let i = 0; i < 30; i++) await Promise.resolve();   /* the Discard above posted on the server road: its answer lands first */
+    const MARK = w.eval("QUEUE_COMMITTED"), EARLY = "2000-01-01T00:00:00.000Z";
+    const HELD = new Date(Date.parse(MARK) - 60000).toISOString(), GONE = new Date(Date.parse(MARK) - 120000).toISOString();
+    setup([loss(GONE, 1), loss(HELD, 2)]);
+    w.eval("qSyncState='held';qSentMark(" + q(EARLY) + ");");
+    confirmed = true;
+    w.eval("qRecDiscard(" + q(GONE) + ")");
+    await w.eval("Promise.resolve()");
+    const keys = ["saltQueue", "saltQueueSent", "saltQueueReceipts", "saltRefusedAts"].map((k) => [k, w.localStorage.getItem(k)]);
+    const { w: again } = await openMaster(undefined, { before(_w, store) { for (const [k, v] of keys) if (v != null) store.set(k, v); } });
+    let reloaded = null;
+    try { reloaded = again.eval("(function(){var e=queue.find(function(x){return x.at===" + q(HELD) + ";});return !!e&&qIsUnsent(e);})()"); }
+    finally { again.close(); }
+    ok(!!MARK && w.eval("qSentThrough") === EARLY && w.localStorage.getItem("saltQueueSent") === EARLY && stored().join() === HELD && reloaded === true,
+      "a Discard with no signal marks nothing sent, and the entry it leaves held is still held, and unsent, after a reload: "
+      + JSON.stringify({ mark: MARK, sent: w.eval("qSentThrough"), stored: stored(), reloaded }));
+
+    /* ---- 08 Dec 2026 (the review): the LAST held entry discarded with no signal, the desk reloaded, then the Worker answering. The
+       emptied queue reaches the Worker, so an entry it held for this device without a receipt is not drafted. Driven on the real
+       Worker and drafter over an in-memory D1 and KV (maker-queue-withdrawal's world); the master posts with no device id (the build
+       adds it, P7), so its key is q:anon. Red by its own mutations: qInit's condition, and the owed mark not kept (this module's
+       manifest). ---- */
+    {
+      const { world } = await import("./maker-queue-withdrawal.mjs");
+      const { DatabaseSync } = await import("node:sqlite");
+      const { runDrafter } = await import("../src/drafter.js");
+      const Wd = world(DatabaseSync, worker);
+      const LAST = "2099-01-01T00:00:11.000Z", last = loss(LAST, 1);
+      await Wd.kv.put("q:anon", JSON.stringify({ device: "anon", queue: [last] }));
+      const { w: a } = await openMaster();
+      let b = null, posted = "not asked", owed = null;
+      try {
+        a.confirm = () => true;
+        a.eval("render=function(){};renderReveal=function(){};qSyncState='held';queue=" + JSON.stringify([last]) + ";localStorage.setItem('saltQueue',JSON.stringify(queue));applyOverlay();");
+        a.eval("qRecDiscard(" + q(LAST) + ")");
+        const kept = ["saltQueue", "saltQueueSent", "saltQueueReceipts", "saltRefusedAts", "saltQueueDirty"].map((k) => [k, a.localStorage.getItem(k)]);
+        b = (await openMaster(undefined, { before(_w, store) { for (const [k, v] of kept) if (v != null) store.set(k, v); } })).w;
+        b.fetch = async (path, init = {}) => { const { cache, ...o } = init || {};
+          return worker.fetch(new Request("https://desk.test/" + String(path).replace(/^\//, ""), o), Wd.deskEnv, { waitUntil() {} }); };
+        b.eval("render=function(){};renderReveal=function(){};window.__post=null;qPost=(function(f){return function(){window.__post=f.apply(this,arguments);return window.__post;};})(qPost);");
+        await b.eval("qInit()");
+        posted = await b.eval("window.__post");
+        owed = b.localStorage.getItem("saltQueueDirty");
+      } finally { a.close(); if (b) b.close(); }
+      await runDrafter({ SALT_LEDGER: Wd.d1, SALT_QUEUE: Wd.kv });
+      const held = JSON.parse((await Wd.kv.get("q:anon")) || "{\"queue\":[]}").queue.map((e) => e && e.at);
+      const drafted = !!Wd.db.prepare("SELECT id FROM draft WHERE id=?").get(LAST) || !!Wd.db.prepare("SELECT id FROM refused WHERE id=?").get(LAST);
+      ok(posted === true && !held.includes(LAST) && !drafted && owed === null,
+        "the last held entry, discarded with no signal, reaches the Worker as an empty queue once a reloaded desk hears it, and nothing is drafted: "
+        + JSON.stringify({ posted, held, drafted, owed }));
+    }
+
+    /* ---- the 6d review (08 Dec 2026): a device with no write key holding an owed empty queue, against an armed Worker. The open,
+       two ticks (the tick's own call, qPost(true); the build section proves the tick makes it) and a reload's open post quietly:
+       nobody is asked for the key and the owed mark stays. A tap that posts (Send) asks once. ---- */
+    {
+      const { world } = await import("./maker-queue-withdrawal.mjs");
+      const { DatabaseSync } = await import("node:sqlite");
+      const Wk = world(DatabaseSync, worker);
+      const armed = { ...Wk.deskEnv, SALT_WRITE_KEY: "an-invented-write-key-thirty-two-c" };
+      let asked = 0, beforeTap = null, owed = null;
+      const open = async (seed) => {
+        const { w: x } = await openMaster(undefined, { before(_w, store) { for (const [k, v] of seed) if (v != null) store.set(k, v); } });
+        x.prompt = () => { asked++; return ""; };
+        x.fetch = async (path, init = {}) => { const { cache, ...o } = init || {};
+          return worker.fetch(new Request("https://desk.test/" + String(path).replace(/^\//, ""), o), armed, { waitUntil() {} }); };
+        x.eval("render=function(){};renderReveal=function(){};window.__post=null;qPost=(function(f){return function(){window.__post=f.apply(this,arguments);return window.__post;};})(qPost);");
+        await x.eval("qInit()"); await x.eval("window.__post");
+        return x;
+      };
+      const one = await open([["saltQueue", "[]"], ["saltQueueDirty", "1"]]);
+      let two = null;
+      try {
+        await one.eval("qPost(true)"); await one.eval("qPost(true)");
+        const kept = ["saltQueue", "saltQueueDirty"].map((k) => [k, one.localStorage.getItem(k)]);
+        two = await open(kept);
+        owed = two.localStorage.getItem("saltQueueDirty");
+        beforeTap = asked;
+        const TAP = "2099-01-01T00:00:12.000Z";
+        two.eval("queue=" + JSON.stringify([loss(TAP, 1)]) + ";qReceipts=new Set();");
+        await two.eval("qRecSend(" + q(TAP) + ")");
+      } finally { one.close(); if (two) two.close(); }
+      ok(beforeTap === 0 && owed === "1" && asked === 1,
+        "with no write key, an owed empty queue asks for the key at no open, no tick and no reload, the mark kept, and a tap that posts asks once: "
+        + JSON.stringify({ beforeTap, owed, afterTap: asked }));
+    }
+
+    /* ---- the 6d review, round 2: the other two posts the desk makes by itself are quiet too, each driven with qSyncState
+       'server', a Worker answering 401 and no stored key. The Book's trim (bookTrimQueue), when a Book has taken an entry this
+       device holds; and the boot's post after load, when the load itself cleared a folded entry (queueCleared). ---- */
+    {
+      const MK = w.eval("QUEUE_COMMITTED"), TAKEN = new Date(Date.parse(MK) - 60000).toISOString();
+      const unauth = async (path, init = {}) => ({ ok: false, status: 401, json: async () => ({ ok: false, error: "the write key is missing" }) });
+      /* the Book's trim, on a desk already open */
+      const { w: t } = await openMaster();
+      let trimAsked = 0, trimPosted = null;
+      try {
+        t.prompt = () => { trimAsked++; return ""; };
+        t.fetch = unauth;
+        t.eval("render=function(){};renderReveal=function(){};renderQueue=function(){};window.__post=null;qPost=(function(f){return function(){window.__post=f.apply(this,arguments);return window.__post;};})(qPost);"
+          + "qSyncState='server';qSentMark(" + q(MK) + ");BOOK_MARK=" + q(MK) + ";queue=" + JSON.stringify([loss(TAKEN, 1)]) + ";bookTrimQueue();");
+        trimPosted = await t.eval("window.__post");
+      } finally { t.close(); }
+      ok(trimPosted === false && trimAsked === 0,
+        "the Book's trim posts the shortened queue quietly: a 401 asks for no key: " + JSON.stringify({ trimPosted, trimAsked }));
+
+      /* the boot's post: the page loads holding an entry the fold has taken, the ping answers, the queue POST is refused 401. The
+         window's fetch is held as a property no later write replaces, so the page's own boot reads through it. */
+      let bootAsked = 0; const bootPosts = [];
+      const answer = async (path, init = {}) => { const p = String(path);
+        if (p.startsWith("queue/ping")) return { ok: true, status: 200, json: async () => ({ ok: true, cloud: true }) };
+        if (p === "queue" && init.method === "POST") { bootPosts.push(p); return unauth(); }
+        return { ok: false, status: 404, json: async () => ({ ok: false }) }; };
+      const { w: boot } = await openMaster(undefined, { before(bw, store) {
+        store.set("saltQueue", JSON.stringify([loss(TAKEN, 1)])); store.set("saltQueueSent", MK);
+        bw.prompt = () => { bootAsked++; return ""; };
+        Object.defineProperty(bw, "fetch", { configurable: true, get: () => answer, set() { } });
+      } });
+      let cleared = null;
+      try {
+        const t0 = Date.now();
+        while (Date.now() - t0 < 5000 && !(bootPosts.length && boot.eval("qSyncState") === "server")) await new Promise((r) => setImmediate(r));
+        for (let i = 0; i < 30; i++) await Promise.resolve();
+        cleared = boot.eval("queueCleared");
+      } finally { boot.close(); }
+      ok(cleared === 1 && bootPosts.length === 1 && bootAsked === 0,
+        "the boot's post after a load that cleared a folded entry is quiet: a 401 asks for no key: " + JSON.stringify({ cleared, posts: bootPosts.length, bootAsked }));
+    }
 
     /* ---- the overlay switch and the marks ---- */
     const U = "2099-01-01T00:00:09.000Z", R = "2099-01-01T00:00:08.000Z";

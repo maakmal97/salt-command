@@ -26,8 +26,8 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    **A fold edits `ledger/book.json`, never rows in the master**; write it with `writeBookFile`
    (one row per line), then `node tools/booksync.mjs --sync` and `node tools/ledger.mjs`, in that
    order (the extract reads the master). Nothing outside the master prices anything: two engines drift. A view never changes a pricing rule; report it.
-2. **Plaintext names never reach the cloud; the encrypted vault may.** `/bio` is answered but
-   dropped; `/vault` syncs only the AES-GCM envelope `{v,salt,iv,ct}`. `salt_bio.json`, `salt_addr.json`, the vault pair, the
+2. **Plaintext names never reach the cloud; the encrypted vault may.** `/bio` is gone and a POST
+   there is refused, storing nothing; `/vault` syncs only the AES-GCM envelope `{v,salt,iv,ct}`. `salt_bio.json`, `salt_addr.json`, the vault pair, the
    slip and backup keys and the queue files stay on the laptop, in the data home `%USERPROFILE%\Claude\System\Code\Vault\salt`
    (`DATA_DIR` in `tools/book.mjs`), never in the repo. The suite
    searches the public desk, comments and version notes included, for every directory name and
@@ -151,7 +151,7 @@ The chain from tap to deploy, step by step: `docs/DESK.md`, "Moved from CLAUDE.m
 
 - How the phone polls, what `rev.json` is, how a deploy is decided and what `ci.yml` checks: `docs/DESK.md`, "Moved from CLAUDE.md, 19 Nov 2026".
 - **"Update" means `node tools/update.mjs`, the whole chain, with no step left for him**: drains (a
-  pull only), reports both queues, mints any missing account, builds, tests, deploys on an id
+  pull only), reports the queue, mints any missing account, builds, tests, deploys on an id
   change, commits, pushes, then proves master, `rev.json`, live `/rev` and origin agree. An idle run
   (one id built and live, a stale record written down, the tree clean and level, nothing queued) prints nothing to ship
   and skips the suite, deploy and commit; `built` moves only with the id, so no stamp is left to commit. **A tree

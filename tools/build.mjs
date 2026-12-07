@@ -83,10 +83,6 @@ const PWA_BLOCK = [
   '<meta name="apple-mobile-web-app-title" content="Salt Desk">',
   '<link rel="manifest" href="manifest.webmanifest">',
   '<link rel="apple-touch-icon" href="icon-180.png">',
-  /* THE WAY BACK MUST BE VISIBLE. The master draws its Close control at 22% opacity and
-     lights it on hover, which is right for a mouse and invisible on a phone. Specific
-     enough to win over the master rule without touching it. */
-  '<style>body .exitbtn.exitfix{opacity:.9}</style>',
   '<script>',
   '/* A stable, opaque per-device id so the cloud queue keeps this phone\'s entries under',
   '   their own key (q:<id>) and one device never overwrites another. Local only. */',
@@ -141,7 +137,8 @@ const PWA_BLOCK = [
   '   acknowledged mark, or a change the mark cannot see (qDirty, set by saveQueue). It used to post',
   '   whenever the queue held anything, so an acknowledged, refused or stuck entry went every ten',
   '   seconds while the desk was on screen, each post a drafter run over the whole book. A desk that',
-  '   cannot answer the question still posts, because a post is idempotent. */',
+  '   cannot answer the question still posts, because a post is idempotent. An emptied queue whose change',
+  '   is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */',
   'var SALT_BUILD_ID=' + JSON.stringify(IDTOKEN) + ';',
   'var SALT_REV_MS=10000;',
   /* A PUSH WAKES AN OPEN DESK (26 Sep 2026). The push reached only public/sw.js, so an open desk learnt of a new build
@@ -260,7 +257,7 @@ const PWA_BLOCK = [
   '  }',
   '  function tick(){',
   "    if(!window.SALT_CLOUD||document.visibilityState!=='visible')return;",
-  "    try{if(typeof queue!=='undefined'&&queue&&queue.length&&typeof qSyncState!=='undefined'&&qSyncState==='server'&&typeof qPost==='function'&&unsent())qPost();}catch(e){}",
+  "    try{if(typeof queue!=='undefined'&&queue&&(queue.length||(typeof qDirty!=='undefined'&&qDirty))&&typeof qSyncState!=='undefined'&&qSyncState==='server'&&typeof qPost==='function'&&unsent())qPost(true);}catch(e){}",
   "    if(klDay()!==dayAt){if(idle())saltFresh(); else offer(null,'New day');return;}",
   "    fetch('rev',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){",
   /* S5d (28 Oct 2026, flag book_page): /rev answers the Book's revision beside the build id once the flag is on; a revision this page has not read has it fetch the Book as its own request (bookFetch, in the master) */
@@ -320,46 +317,16 @@ replaceOnce("P2 head PWA block",
   '<title>Salt Desk</title>',
   '<title>Salt Desk</title>' + EOL + PWA_BLOCK);
 
-replaceOnce("P3 qInit cloud branch",
-  "    if(r.ok&&(await r.json()).ok){qSyncState='server';renderQueue();qStatus(qNote());renderRole();await vaultLoad();await bioLoad();qHeartbeat();}",
-  "    const j=r.ok?await r.json():{}; if(j.ok){qSyncState='server';window.SALT_CLOUD=!!j.cloud;renderQueue();qStatus(qNote());renderRole(); if(j.cloud){ await vaultLoad(); if(queue&&queue.length){qPost();} } else { await vaultLoad();await bioLoad();qHeartbeat(); } }");
-
-/* 12 Sep 2026: the status is a dot and a word under the name now, so the two anchors moved with it */
-replaceOnce("P4a renderRole cloud tooltip",
-  "  el.title=live?'Served by serve_desk.py, so this copy writes salt_queue.json and salt_vault.json to disk.'",
-  "  el.title=live?(window.SALT_CLOUD?'Cloud desk. A tap queues the entry, the drafter measures it within seconds, and an approval folds and deploys on arrival. Names arrive sealed and need the passphrase.':'Served by serve_desk.py, so this copy writes salt_queue.json and salt_vault.json to disk.')");
-
-replaceOnce("P4b renderRole cloud label",
-  "  el.innerHTML='<i></i><span class=\"dhword\">'+(live?'master':'read only'+(loc?'':', not served'))+'</span>';",
-  "  el.innerHTML='<i></i><span class=\"dhword\">'+(live?(window.SALT_CLOUD?'cloud':'master'):'read only'+(loc?'':', not served'))+'</span>';");
-
-replaceOnce("P5 qNote cloud line",
-  "  if(qSyncState==='server')return 'Saved to <b>'+QFILE+'</b> in this folder; the daily run reads it.';",
-  "  if(qSyncState==='server'&&window.SALT_CLOUD)return 'Queued. Drafted in seconds, folded when you approve it.';" + EOL +
-  "  if(qSyncState==='server')return 'Saved to <b>'+QFILE+'</b> in this folder; the daily run reads it.';");
-
-replaceOnce("P6a qPost success line",
-  "    qStatus('Saved <b>'+QFILE+'</b> to this folder, '+j.entries+' queued.');",
-  "    qStatus(window.SALT_CLOUD?('Pushed to the cloud queue: '+j.entries+' queued, drafted within seconds, folded on approval.'):('Saved <b>'+QFILE+'</b> to this folder, '+j.entries+' queued.'));");
-
-replaceOnce("P6b qPost offline branch",
-  "    qSyncState='download'; qStatus('<b style=\"color:var(--amber)\">The desk server stopped answering</b>, falling back to downloads. Restart start_desk.bat for in-place saves.');",
-  "    if(window.SALT_CLOUD){qStatus('<b style=\"color:var(--amber)\">No signal</b>: held on this device; it syncs on the next open with a connection.');return false;} qSyncState='download'; qStatus('<b style=\"color:var(--amber)\">The desk server stopped answering</b>, falling back to downloads. Restart start_desk.bat for in-place saves.');");
+/* P3 (qInit's cloud branch), P4a and P4b (the badge's cloud title and word), P5 (qNote's cloud line, with qNote gone),
+   P6a and P6b (qPost's cloud words, and its hold with no signal) are the master's own since 08 Dec 2026: the laptop's desk
+   server is retired, so a desk the ping answered is the cloud desk, and its queue has no other road. */
 
 replaceOnce("P7 qPayload device id",
   "function qPayload(cloud){return JSON.stringify({updated:new Date().toISOString(),desk:LAST_UPDATED,queue:cloud?qCloudQueue():queue,vaultHeld:cloud&&vaultPairVersion?queue.filter(qIsVaultKind).map(q=>q.at):undefined},null,1);}",
   "function qPayload(cloud){return JSON.stringify({updated:new Date().toISOString(),desk:LAST_UPDATED,device:(typeof saltDeviceId==='function'?saltDeviceId():'anon'),queue:cloud?qCloudQueue():queue,vaultHeld:cloud&&vaultPairVersion?queue.filter(qIsVaultKind).map(q=>q.at):undefined},null,1);}");
 
-/* P8 THERE IS NO WAY OUT TO OFFER (v376). v332 turned the desk's Close control into a link back
-   to the phone app, because opened from the installed app the desk filled a standalone window
-   with no address bar and a Close that window.close() cannot honour. v376 merged the two: the
-   desk IS the root now, so the link would go to the page it is already on. The control is simply
-   not drawn in this build. The laptop desk keeps it, because there Close writes the queue and
-   stops a real server. Decided at build time for the same reason as before: the built file is
-   never served anywhere else, and SALT_CLOUD is only known after the ping. */
-replaceOnce("P8 exit control not drawn",
-  "  document.body.appendChild(b);})();",
-  "  /* v376: not appended. The desk is the root; there is nowhere back to. */ })();");
+/* P8 (the Close control not drawn) is gone with the control itself, 08 Dec 2026: Close wrote the laptop's queue file
+   and stopped its desk server, both retired, so the master no longer draws it. */
 
 /* ---- guard: the deploy must load nothing off a third-party origin (CSP is self-only) */
 const externals = [];

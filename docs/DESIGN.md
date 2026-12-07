@@ -246,8 +246,8 @@ Measured in a browser at 375 and 1280: all 386 live ghosts across the 17 parts a
 the recipe's type, case, weight, radius and padding as before. What moved: the resting edge is the recipe's
 brass-toned `--salt-edge-field` where it was a 6% white hairline (1.1:1), and a chip that is chosen has a brass edge
 where it had a faint one; an Undo's 50% brass edge becomes the same brass tone. Buttons narrower than 44px (a one
-word "Go") grow to 44px wide, which no live button was. `.exitbtn` stays on the layer: a fixed corner control with
-its own 22%-opacity shape, under 44px, which the group did not take. The suite section "Ghosts: the system" proves it.
+word "Go") grow to 44px wide, which no live button was. `.exitbtn`, a fixed corner control with its own
+22%-opacity shape under 44px, stayed off the group; it left with the laptop's desk server on 08 Dec 2026. The suite section "Ghosts: the system" proves it.
 
 **The tables group (09 Oct 2026, unbumped, for his word).** Every data table carries the recipe's `salt-table` beside
 its own classes (60 tables) and every label cell `salt-table__label` beside `l` (231 cells); the two key-and-value

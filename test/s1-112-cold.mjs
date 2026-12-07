@@ -1,10 +1,10 @@
 /* S1 1.12: A COLD DESK, OPENED ON THE BUILT FILE (24 Sep 2026, H12; split 02 Dec 2026, build speed fix 5a).
  *
  * The read on load ran on a line where cloudMode() is always false: the BUILT desk learns it is the cloud desk inside the
- * ping's answer (tools/build.mjs P3), which lands after the boot has finished. So a cold open read neither the orders nor
- * the drafts, and a cold open on desk#orders, which is where the banner sends him, drew the laptop's card. And ordDraw
- * recounted Today below its own early return, so a read with Site orders off screen never reached the rail. DRIVEN ON THE
- * BUILT FILE, because the master alone never becomes the cloud desk at all.
+ * ping's answer (qInit; build patch P3 until 08 Dec 2026), which lands after the boot has finished. So a cold open read
+ * neither the orders nor the drafts, and a cold open on desk#orders, which is where the banner sends him, drew the laptop's
+ * card. And ordDraw recounted Today below its own early return, so a read with Site orders off screen never reached the rail.
+ * DRIVEN ON THE BUILT FILE, as the phone loads it: openMaster refuses every fetch, so its master never hears the ping.
  *
  * Each cold open is most of a minute, so the three opens the section made one after another are three sections (S1 1.12a,
  * b and c), each opening its own desk through this one fixture, so they run in separate shards. */

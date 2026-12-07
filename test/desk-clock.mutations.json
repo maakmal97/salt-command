@@ -17,5 +17,7 @@
   "find": "if(r.status>=400&&r.status<500){",
   "replace": "if(false){"
  },
+ {"name":"a server error drops the desk off the Worker's road","file":"master/salt_command.html","find":"qStatus('<b style=\"color:var(--amber)\">No signal</b>: held on this device;","replace":"qSyncState='held';qStatus('<b style=\"color:var(--amber)\">No signal</b>: held on this device;"},
+ {"name":"a server error marks the held queue sent","file":"master/salt_command.html","find":"qStatus('<b style=\"color:var(--amber)\">No signal</b>: held on this device;","replace":"qSentMark(qNewestAt());qStatus('<b style=\"color:var(--amber)\">No signal</b>: held on this device;"},
  {"name":"the Desk's clock is painted in UTC","file":"master/salt_command.html","find":"timeZone:'Asia/Kuala_Lumpur',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>{p[x.type]=x.value;});clock.textContent","replace":"timeZone:'UTC',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>{p[x.type]=x.value;});clock.textContent"}
 ]

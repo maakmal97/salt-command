@@ -15,7 +15,7 @@
  *   node tools/drafts.mjs --schema             apply every migration in migrations/
  *   node tools/drafts.mjs --list [--all]       what is waiting, read-only (default: pending)
  *   node tools/drafts.mjs --draft <file.json>  stage a proposed row for approval
- *   node tools/drafts.mjs --from-queue         draft the LAPTOP queue too, so it passes the same gate
+ *   node tools/drafts.mjs --from-queue [file]  draft the drained cloud queue file (or the file named), so it passes the same gate
  *   node tools/drafts.mjs --approve <id>... --by "..."   record a decision taken away from the phone
  *   node tools/drafts.mjs --approved           the approved, uncommitted rows the run should fold in (none while D1 book_source reads book: nothing folds then, S5f-3)
  *   node tools/drafts.mjs --committed <id>...  mark rows as folded into the master
@@ -27,7 +27,7 @@ import { readSource, refuseIfBook } from "./source-flag.mjs";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { verifiedVaultRegistration } from "../src/vault-pair.js";
 import { readFileSync, existsSync, writeFileSync, mkdirSync, rmSync, readdirSync } from "node:fs";
-import { DATA_DIR } from "./book.mjs";
+import { DATA_DIR, noDataHome } from "./book.mjs";
 import { spawnSync } from "node:child_process";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -36,7 +36,6 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DB = "salt_ledger";
 const WHERE = process.argv.includes("--local") ? "--local" : "--remote";
 const DATA = DATA_DIR;
-const LAPTOP_QUEUE = resolve(DATA, "salt_queue.json");
 const CLOUD_QUEUE  = resolve(DATA, "salt_queue_cloud.json");
 const argv = process.argv.slice(2);
 const has = (f) => argv.includes(f);
@@ -204,13 +203,12 @@ function draft() {
 }
 
 /* ---- from-queue ---------------------------------------------------------------------- */
-/* THE LAPTOP'S OWN ROAD, routed through the same gate (v305).
+/* THE CLOUD QUEUE'S RECOVERY ROAD, through the same gate (v305).
  *
- * The phone's entries are drafted in the cloud the moment they arrive. The desk's own queue,
- * the data home's salt_queue.json, never goes near the cloud at all: it was written by serve_desk.py
- * when a transaction was entered on the laptop (a page retired on 07 Dec 2026), and until v305 the daily run folded it straight
- * into the master. That was the second ungated road, and leaving it open would have made the
- * approval step something you could walk around without noticing.
+ * The phone's entries are drafted in the cloud the moment they arrive. If the cloud drafter is ever broken, the queue is
+ * drained to the data home's salt_queue_cloud.json (tools/drain.mjs) and drafted here, PENDING, never folded straight in.
+ * Until 08 Dec 2026 this also read the laptop's own salt_queue.json, written by the laptop's desk server (retired 07 Dec
+ * 2026), which until v305 the daily run folded straight into the master: the second ungated road this gate closed.
  *
  * It uses the SAME draftRow as the Worker, imported rather than reimplemented, because two
  * drafters would disagree the first time either was touched. The book and the insert both go
@@ -231,7 +229,9 @@ async function fromQueue() {
   const arg = valOf("--from-queue");
   if (arg && !arg.startsWith("--")) files.push(arg);
   else {
-    for (const f of [LAPTOP_QUEUE, CLOUD_QUEUE]) if (existsSync(f)) files.push(f);
+    /* no data home: refused, naming it, as every tool that reads or writes there is (backup-key, seed-vault, flip); never "nothing to draft" */
+    if (!existsSync(DATA)) { fail(noDataHome(DATA).join(" ")); return; }
+    if (existsSync(CLOUD_QUEUE)) files.push(CLOUD_QUEUE);
   }
   if (!files.length) { ok("no queue file on disk, so there is nothing to draft"); return; }
 

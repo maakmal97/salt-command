@@ -280,7 +280,7 @@ phone: add transaction ──POST /queue──▶ Worker ──▶ KV  (key q:<d
         ├─ npm run build                                        (refresh public/desk.html)
         └─ npm run deploy   +   git commit/push                 (phone gets the new ledger)
 
-   The laptop's own queue joins the same road:  node tools/drafts.mjs --from-queue
+   The laptop's own queue joined the same road (retired 08 Dec 2026; the drained cloud queue still does):  node tools/drafts.mjs --from-queue
    A row edit joins it too:  right-click a ledger row on /desk (v361) or TAP one on the
    phone's Book tab (v362), edit ANY of the thirty attributes a person states (v363),
    and it queues as a Correction that is drafted, flagged and approved exactly like a
@@ -362,8 +362,8 @@ left for the cron to draft. Drafting on arrival closes it.
 
 **CLOSED AT v305: THE APPROVAL STEP IS NOW THE ONLY ROAD IN.** Two went round it and both are
 shut. `serve_desk.py`&#39;s timed drain is REMOVED (it fed a file the daily run folded, so a phone
-entry reached the ledger unread), and the laptop&#39;s own queue now goes through
-`node tools/drafts.mjs --from-queue`, which drafts it PENDING using the same `draftRow` rather
+entry reached the ledger unread), and the laptop&#39;s own queue went through
+`node tools/drafts.mjs --from-queue` until it retired on 08 Dec 2026 (the drained cloud queue file still does), which drafts it PENDING using the same `draftRow` rather
 than a second copy.
 
 **WHAT THE GATE ACTUALLY COVERS, stated narrowly because the first wording overclaimed.** It

@@ -6,7 +6,7 @@ export async function run({ ok }) {
   const { queueSaleFault, QUEUE_SALE_REFUSAL } = await import("../src/drafter.js");
   const e = (payload, top = {}) => ({ at: "2026-11-04T01:00:00.000Z", payload: { mode: "new", direction: "SELL", party: "ZZ1-AAA", qty: 1, total: 120, ...payload }, ...top });
   ok(queueSaleFault(e({})) === QUEUE_SALE_REFUSAL && /Order for them/.test(QUEUE_SALE_REFUSAL),
-    "Q1: a new sale from the Desk's or the laptop's queue, with no site order and no Salt Admin request, is refused and says where to place it");
+    "Q1: a new sale from the Desk's queue or the drained cloud queue file, with no site order and no Salt Admin request, is refused and says where to place it");
   ok(queueSaleFault(e({ direction: "sell" })) === QUEUE_SALE_REFUSAL && queueSaleFault(e({ mode: undefined })) === QUEUE_SALE_REFUSAL,
     "Q1: whatever the case of its direction, and with no mode at all");
   ok(queueSaleFault(e({}, { orderId: "20261104010101-abcdef" })) === null && queueSaleFault(e({}, { makerRequest: "f".repeat(64) })) === null,

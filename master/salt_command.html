@@ -583,33 +583,6 @@ details.rcard>summary .rsum b{color:var(--ink);}
    The head IS the disclosure now. The target is the claim line at --tap, the fold carries
    the answer rather than the word "why", and the ledger is SHORTER by a line per correction
    rather than taller. When there are no notes the head stays a plain div. */
-/* ============ CLOSE THE DESK (v255) ============
-   Quiet, and to the right of the stamp, because it is the last thing you want and should not
-   compete with the first. Crimson only on hover: a button that shouts all day gets pressed by
-   accident, and this one stops the server. */
-.exitbtn{font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.4px;cursor:pointer;
-  padding:4px 11px;border-radius:999px;background:transparent;border:1px solid var(--line);
-  color:var(--dim);display:inline-flex;align-items:center;gap:5px;}
-.exitbtn:hover{color:color-mix(in srgb, var(--salt-ember) 75%, var(--salt-salt));border-color:color-mix(in srgb, var(--salt-ember) 55%, transparent);background:color-mix(in srgb, var(--salt-ember) 8%, transparent);}
-/* v257: PINNED TO THE VIEWPORT, NOT TO THE PAGE. In the header it scrolled away, so on a long
-   tab the way out was wherever you had last scrolled from. Fixed at the top left it is in the
-   same place from every tab and every scroll position.
-   NEARLY INVISIBLE UNTIL WANTED. A quarter opacity is enough to find when you are looking for
-   it and little enough to ignore when you are not; the hover state is the whole button, not a
-   colour change on a solid one. z-index sits under the identity panel at 80, because a modal
-   that could be closed round the edges is worse than one that covers this.
-   IT KEEPS ITS OWN KEYBOARD ROUTE. focus-visible lights it exactly as hover does, so tabbing
-   to it does not land on something the eye cannot see. */
-.exitfix{position:fixed;top:calc(10px + var(--safetop));left:calc(10px + var(--safeleft));z-index:70;opacity:.22;
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:color-mix(in srgb, var(--salt-obsidian) 55%, transparent);
-  transition:opacity .18s ease,color .18s ease,border-color .18s ease,background .18s ease;}
-.exitfix:hover,.exitfix:focus-visible{opacity:1;background:color-mix(in srgb, var(--salt-ember) 10%, transparent);}
-@media (max-width:860px){.exitfix{top:calc(6px + var(--safetop));left:calc(6px + var(--safeleft));padding:3px 9px;font-size:10px;}}
-.byewrap{min-height:70dvh;display:flex;align-items:center;justify-content:center;padding:40px 20px;}
-.byecard{max-width:520px;text-align:center;}
-.byecard h1{font-size:22px;margin:0 0 10px;}
-.byecard p{color:var(--mut);font-size:14px;line-height:1.6;margin:0 0 8px;}
-.byecard .q{color:var(--gold);font-weight:700;}
 /* the sticky first column carries a name AND a pill AND sometimes a state badge, so it is
    told to take the room rather than fold them (Liquid Glass: a taller row beats hidden text,
    and a wider column beats a pill broken across two lines) */
@@ -1290,7 +1263,7 @@ body.navopen .navveil{opacity:1;pointer-events:auto;}
 .sec.on.switching>*:nth-child(n+9){animation:none;}   /* below the fold; never held invisible */
 @keyframes childin{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 /* buttons press; the primary lifts. transform is additive to the hover rules above. */
-.tab,.vbtn,.viewsw button,.prodsw button,.exitbtn{
+.tab,.vbtn,.viewsw button,.prodsw button{
   transition:background .16s ease,background-color .16s ease,border-color .16s ease,
              color .16s ease,transform .12s ease,box-shadow .16s ease;}
 .vbtn:hover{transform:translateY(-1px);}
@@ -4656,7 +4629,7 @@ html[data-tod="register"] body,body{background:var(--salt-obsidian);color:var(--
    the display face from body. The list is the desk's whole figure vocabulary. ---- */
 h2,.kick,.tab,.navct,.sub,.sub2,.chip,.tag,.rtag,.etype,.lclabel,.gem,.starpill,
 .sbadge,.pbadge,.pscope,.prodsw button,.vpill,.viewsw button,
-.vbtn,.exitbtn,.badge,.warnpill,.apchip,.aprail,.apdow,.apday .apdn,
+.vbtn,.badge,.warnpill,.apchip,.aprail,.apdow,.apday .apdn,
 .apside .apm,.apside .apbig,.appop .apname,.appop td,
 .kpi .l,.kpi .v,.cardh .sub,.lhead,.lrow,.lmove,.lcol,.ldate,.lparty,.ecode,.eref,.lagreed,
 .lof,.lwas,.submar,.rchip,.pchip,.sevh .cnt,.obsk,.obsm,.obsc,.obsevh,
@@ -4666,10 +4639,10 @@ h2,.kick,.tab,.navct,.sub,.sub2,.chip,.tag,.rtag,.etype,.lclabel,.gem,.starpill,
 details.rcard>summary .rsum,.fintab tr.grp td,.totop,.fabtn,
 input,select,textarea,button{font-family:var(--salt-font-mono);}
 .dsclead,.dsc,.insight,.note,.stand-note,.actp,.obst,.obsb,.obsev li,
-.evo .txt,.nsw,.nswhy,.apsub,.byecard p,.qmeta,.cardh,.nsh,details.obsec>summary,
+.evo .txt,.nsw,.nswhy,.apsub,.qmeta,.cardh,.nsh,details.obsec>summary,
 details.rcard>summary .rname,.kpi .n,.appop .apact,
 .cardh{font-family:var(--salt-font-display);}
-h1,.byecard h1{font-family:var(--salt-font-display);font-weight:300;letter-spacing:.04em;line-height:1.1;
+h1{font-family:var(--salt-font-display);font-weight:300;letter-spacing:.04em;line-height:1.1;
   background:var(--salt-gradient-title);-webkit-background-clip:text;background-clip:text;color:transparent;}
 /* the section label is an eyebrow: copper mono caps and a brass rule running out */
 h2{font-size:11.5px;font-weight:600;letter-spacing:.18em;color:var(--salt-copper);margin:30px 0 12px;white-space:nowrap;}
@@ -4783,10 +4756,6 @@ details.rcard>summary .rname{font-size:16px;font-weight:500;}
 /* v684: the rail stands beside the page everywhere but a touch screen at 860px or below; its width and
    its stickiness are the recipe's, scoped the same way, and the bar carries the brand there */
 @media(min-width:1080px){.railbrand{display:none;}}
-.exitbtn{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;border-color:var(--salt-line-faint);color:var(--salt-mist);}
-.exitbtn:hover{color:var(--salt-ember);border-color:color-mix(in srgb, var(--salt-ember) 55%, transparent);background:color-mix(in srgb, var(--salt-ember) 8%, transparent);}
-.exitfix{background:var(--salt-pane);}
-.byecard .q{color:var(--salt-brass);}
 
 /* ---- 6. THE PARTS STRIP AND THE SWITCHERS: the TabStrip pill, the active one in glass ---- */
 .vnav{margin:0 0 16px;max-width:560px;}
@@ -13468,7 +13437,7 @@ function bookTrimQueue(){
   qFlagStuck(queue,BOOK_MARK,refusedAts);
   queueCleared+=before-queue.length;queueStuck=qStuckCount(queue,refusedAts);
   try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}
-  if(queue.length!==before&&qSyncState==='server'){try{qPost();}catch(e){}}
+  if(queue.length!==before&&qSyncState==='server'){try{qPost(true);}catch(e){}}
 }
 /* bookRefusedRev: the revision a Book was refused at: a refusal is the same answer until the revision moves, so it is not fetched again (a transport failure is, after a minute) */
 let bookBusy=false,bookFailAt=0,bookRefusedRev=null;
@@ -16881,50 +16850,6 @@ function replayAmend(t){
   return out;
 }
 /* jump to an entry card by its E-code and flash it briefly */
-/* ============ MARK A PENDING ORDER FROM ITS OWN CARD (v253) ============
-   IT QUEUES, IT DOES NOT WRITE. Every other entry on this desk rides salt_queue.json and is
-   committed on the next run, and a button that edited the ledger directly would be the one
-   path that bypassed that. So this pushes exactly the payload the Transaction tab would have
-   pushed, and the overlay shows it as Provisional until it is committed.
-   THE FIGURES COME FROM THE ORDER, NOT FROM A FORM. A pending order has paid nothing and
-   moved nothing by definition, so Paid is its whole total, Delivered is its whole quantity,
-   and Completed is both. There is nothing to type and therefore nothing to mistype.
-   IT IS OFFERED ONLY ON A PENDING ORDER. Part-paid and part-delivered orders have a real
-   arithmetic question behind them, how much, and that belongs on the Transaction tab where
-   the figures can be entered and checked. */
-/* ============ CLOSE THE DESK (v255) ============
-   THE QUEUE IS FLUSHED FIRST AND THE CLOSE WAITS ON IT. Everything typed into this desk lives
-   in memory until it is written to salt_queue.json, so closing the window before the write
-   lands would lose it silently. qFlush returns the write, so the close hangs off its promise
-   rather than off a timer and a hope.
-   THEN /bye, WHICH THE SERVER ALREADY UNDERSTANDS. It is the same route pagehide beacons, so
-   the server stops on the next tick rather than idling for its watchdog timeout. sendBeacon
-   first because it survives the window going away; fetch with keepalive behind it for the
-   case where sendBeacon is unavailable.
-   AND A HONEST FALLBACK. window.close() is refused by every browser for a window the user
-   opened themselves, so it works from the launcher's app window and not from an ordinary tab.
-   Rather than appear to do nothing, the page says plainly that the server has stopped and the
-   window can be closed. */
-function deskExit(){
-  const n=queue.length;
-  if(n&&!confirm(n+' uncommitted entr'+(n===1?'y':'ies')+' will be written to the queue file and picked up on the next run.\n\nClose the desk?'))return;
-  const bye=()=>{
-    try{if(navigator.sendBeacon)navigator.sendBeacon('/bye');}catch(e){}
-    try{fetch('/bye',{keepalive:true}).catch(()=>{});}catch(e){}
-    setTimeout(()=>{
-      try{window.open('','_self');}catch(e){}
-      try{window.close();}catch(e){}
-      setTimeout(()=>{
-        document.body.innerHTML='<div class="byewrap"><div class="byecard">'
-          +'<h1>The desk is closed.</h1>'
-          +'<p>The server has been told to stop'+(n?' and <span class="q">'+n+' entr'+(n===1?'y is':'ies are')+'</span> written to the queue file':'')+'.</p>'
-          +'<p>This window was opened by you rather than by the launcher, so the browser will not let a page close it. Close the tab and the black window behind it.</p>'
-          +'</div></div>';
-      },500);
-    },150);
-  };
-  try{Promise.resolve(cloudMode()?0:qFlush()).then(bye,bye);}catch(e){bye();}   /* the cloud desk writes no queue on Close: only the recovery panel sends */
-}
 /* THE ROW AS A PERSON NAMES IT. On an R2 row the counterparty field holds the associate and the
    buyer is the downstream, so reading row.customer as "the buyer" would put the associate in the
    Buyer box and every diff line would be wrong. attributionOf is the one place that knows. */
@@ -19371,28 +19296,10 @@ function bioScan(txt){
   return out;
 }
 const BIO_FIELDS=[['name','Name'],['location','Location'],['phone','Phone'],['email','Email'],['handle','Handle'],['postcode','Postcode']];
-/* vaultNames is now a VIEW over the directory, not a store. Everything downstream of it
-   still asks for "the name of this code" and still gets it; only the source moved. */
+/* vaultNames is a VIEW, not a store: the vault's decrypt fills it. Everything downstream of it still asks for "the name of
+   this code" and still gets it. The read of the laptop's plaintext directory from the retired desk server left on
+   08 Dec 2026. */
 let vaultNames={};
-function syncBioNames(){
-  vaultNames={};
-  Object.keys(BIO).forEach(id=>{const n=bioName(id);if(n)vaultNames[id]=n;});
-  try{fillNameLookup(vaultNames);}catch(e){}
-}
-async function bioLoad(){
-  if(qSyncState!=='server')return false;
-  try{ const r=await fetch('bio',{cache:'no-store'}); if(!r.ok)return false;
-    const j=await r.json(); if(!j.ok)return false;
-    if(j.bio&&typeof j.bio==='object')BIO=j.bio;
-    syncBioNames();
-    /* ids stay canonical: a roster code always maps to itself whatever the file says.
-       Accepting a file's ids wholesale is what caused the v87 rename-everything bug. */
-    if(j.ids){const m={};roster.forEach(id=>{m[id]=id;});Object.keys(j.ids).forEach(k=>{if(!(k in m))m[k]=j.ids[k];});newIds=m;}
-    if(j.locs&&Object.keys(j.locs).length)newLocs=j.locs;
-    render(); if(typeof renderReveal==='function')renderReveal();
-    return true;
-  }catch(e){ return false; }
-}
 let idOpen=false;
 /* ---- Names & IDs -----------------------------------------------------------
    Two states only.
@@ -19405,8 +19312,8 @@ let idOpen=false;
 /* v277: WHICH SURFACE THIS IS, AND WHY THE NAMES BEHAVE DIFFERENTLY ON EACH.
    On the laptop the directory is plaintext in 06_Data/salt_bio.json and reaches the page
    over localhost, so "Show" is a screen-privacy toggle and editing is the point.
-   On the phone the app is a deployed Worker. The plaintext directory NEVER ships: /bio is
-   answered with {} and only the AES-GCM envelope syncs to /vault. So there "Show" is a
+   On the phone the app is a deployed Worker. The plaintext directory NEVER ships: /bio has
+   no route, and a POST there is refused; only the AES-GCM envelope syncs to /vault. So there "Show" is a
    DECRYPT, it needs the passphrase, and there is nothing to edit because there is no
    plaintext store to write back to. One control, two behaviours, and the difference is
    which of the two places the desk is running in. */
@@ -19626,9 +19533,9 @@ function renderReveal(){
   <div id="idPanel" style="display:${idOpen?'block':'none'};position:fixed;top:0;right:0;height:100dvh;padding-top:var(--safetop);padding-bottom:var(--safebot);width:min(430px,92vw);z-index:80;text-align:left;overflow-y:auto;background:linear-gradient(180deg,var(--card2),var(--card)),var(--bg0);border-left:1px solid var(--line);padding:15px 16px;box-shadow:-18px 0 40px rgba(0,0,0,.45)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.3px">Names &amp; IDs</div><button id="idClose" aria-label="Close" style="background:none;border:none;color:var(--dim);font-size:19px;line-height:1;cursor:pointer">&times;</button></div>
     ${cloudMode()?`
-    <div class="note" style="margin:0 0 10px">Read only on this device. The directory is edited on the laptop, where it lives; this copy exists so a code on screen can be turned into a name when you need one.</div>
+    <div class="note" style="margin:0 0 10px">Read only on this device: a name is filed or changed on Salt Admin.</div>
     <div class="note warn" style="margin:0 0 10px;border-color:color-mix(in srgb,var(--salt-steel) 35%,transparent);background:color-mix(in srgb,var(--salt-steel) 8%,transparent)"><b>Encrypted.</b> Only the sealed envelope ever reaches this phone: the plaintext directory is refused at the server and never ships. The passphrase is typed here, used here, and never sent anywhere. Names hide themselves the moment the app leaves the foreground.
-      <br><b style="color:var(--amber)">The sealed file is reachable by anyone with the address.</b> Cloudflare Access is off by your decision, so the passphrase is the only thing between that file and a real name. Make it a long one.</div>
+      <br>Behind the Access login since 06 Oct 2026; the passphrase is the second lock.</div>
     <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
       ${namesShown()
         ? `<button id="vreveal" class="vbtn salt-pill salt-pill--sm" style="border-color:var(--vio);background:linear-gradient(135deg,var(--vio),var(--desk-vio-deep));color:var(--desk-on-solid)">Hide names</button>`
@@ -19636,7 +19543,7 @@ function renderReveal(){
            <button id="vrgo" class="vbtn salt-pill salt-pill--sm" style="border-color:var(--vio);background:transparent;color:var(--vio)"${vaultRevealBusy?' disabled':''}>${vaultRevealBusy?'Opening…':'Show names'}</button>`}
     </div>
     ${vaultRevealMsg?`<div style="font-size:12px;color:${/did not open|no vault|Enter the/.test(vaultRevealMsg)?'var(--crim)':'var(--mut)'};margin-bottom:7px">${esc(vaultRevealMsg)}</div>`:''}
-    ${!NAME_VAULT?'<div class="dsc" style="margin-bottom:8px">No vault has synced to this device yet. Seed it from the laptop with <b>tools/seed-vault.mjs</b>.</div>':''}
+    ${!NAME_VAULT?'<div class="dsc" style="margin-bottom:8px">No vault has synced to this device yet.</div>':''}
     `:`
     <div class="note" style="margin:0 0 10px">Read only. Names change through Amend ID on Salt Admin.</div>
     <div class="note warn" style="margin:0 0 10px;border-color:color-mix(in srgb,var(--salt-copper) 30%,transparent);background:color-mix(in srgb,var(--salt-copper) 8%,transparent)"><b>Not encrypted.</b> This is kept in salt_bio.json in the clear, by your instruction. The desk file itself stays clean and the published mirror carries none of it. The phone is a different matter: it only ever receives the sealed envelope and asks for the passphrase.</div>
@@ -24130,16 +24037,12 @@ async function wbVaultPairFile(pass,edit,editPlaces,input,outcome){
    typed is never touched */
 let WB_FEE=null,WB_PUT=null;
 /* ============ QUEUE HAND-OFF ============
-   A page cannot write to disk on its own, so the queue leaves by whichever route
-   the way this desk was opened allows:
-     served (start_desk.bat)  -> POST it to the local server, which writes the file.
-                                 No permission prompt, no clutter: one salt_queue.json,
-                                 overwritten each time, read by the daily run.
-     double-clicked (file://) -> download salt_queue.json to the download folder.
-                                 Each file holds the whole queue, so the newest wins.
-   Copy queue is the manual fallback in both cases. */
-const QFILE='salt_queue.json';
-let qSyncState='download';                  // server | download | clipboard
+   One road: a POST to the Worker's /queue once its ping has answered (qSyncState 'server'). Until then, or with no signal,
+   an entry is held in this browser and goes on the tick or the next open that reaches the Worker.
+   08 Dec 2026: the laptop's roads went with its desk server (a file written in place, a download, Copy queue). The
+   download marked every held entry sent, so a Discard on a desk opened with no signal let a later load drop an entry the
+   cloud never had. */
+let qSyncState='held';                      // server | held
 /* ============ WHAT THIS DEVICE HAS ACTUALLY SENT (v485) ============
    THE LOAD CLEARS AN ENTRY THE WATERMARK HAS PASSED, AND IT USED TO ASK ONLY THE WATERMARK.
    QUEUE_COMMITTED is the newest entry the fold folded, so anything below it was taken to be
@@ -24175,8 +24078,12 @@ function qSentMark(v){qSentThrough=v;try{localStorage.setItem('saltQueueSent',v)
    book. It now posts only what the cloud has not taken: an entry newer than the mark, or a change the mark
    cannot see. Undo, Clear queued and a withdrawal SHORTEN the queue, so qNewestAt() is no newer than the
    mark, and without qDirty a shortened queue whose post failed would wait for the next open. saveQueue()
-   counts the change (qGen); a 2xx clears qDirty only when no save landed while that post was in flight. */
-let qDirty=false,qGen=0;
+   counts the change (qGen); a 2xx clears qDirty only when no save landed while that post was in flight.
+   08 Dec 2026: THE MARK IS KEPT BESIDE THE QUEUE (localStorage saltQueueDirty) and cleared only by a 2xx post, and qInit and the
+   tick post when it is set, an empty queue included. A Discard of the last held entry, made with no signal or before the ping,
+   otherwise never reached the Worker, and an entry the Worker held without a receipt was drafted anyway. */
+let qDirty=(function(){try{return localStorage.getItem('saltQueueDirty')==='1';}catch(e){return false;}})(),qGen=0;
+function qDirtyMark(v){qDirty=v;try{if(v)localStorage.setItem('saltQueueDirty','1');else localStorage.removeItem('saltQueueDirty');}catch(e){}}
 /* the newest stamp the queue is carrying, which is what a payload delivers */
 function qNewestAt(list=queue){return list.reduce((m,q)=>(q&&q.at&&q.at>m)?q.at:m,'');}
 /* AN ENTRY GOES ONLY WHEN BOTH ARE TRUE: the ledger has folded past it, and this device saw
@@ -24262,51 +24169,15 @@ function renderRecovery(){
     +`<div class="dsc" style="margin-top:5px">Held in this browser only, not yet confirmed by the Worker, and ${OVERLAY_UNSENT?'counted in the figures, marked Unsent':'counted in no figure'}.</div>`
     +(un.length?`<table class="salt-table" style="margin-top:6px"><thead><tr><th class="l salt-table__label">Entry</th><th>Type</th><th>Road</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'')
     +(qRecMsg?`<div class="dsc" id="qRecMsg" role="status" style="margin-top:6px">${esc(qRecMsg)}</div>`:'')+'</div>';}
-/* ask the local server whether it accepts the queue; only meaningful when served */
+/* ask the Worker whether it takes the queue. Its answer, {ok, cloud}, is what makes this the cloud desk: the vault is read
+   and a queue held on this device goes at once. The laptop's desk server, which answered with no cloud and wanted a
+   heartbeat and the plaintext directory, was retired on 07 Dec 2026 (08 Dec 2026: build patch P3 is the master's own). */
 async function qInit(){
   if(location.protocol==='file:')return;
   try{ const r=await fetch('queue/ping',{cache:'no-store'});
-    if(r.ok&&(await r.json()).ok){qSyncState='server';renderQueue();qStatus(qNote());renderRole();await vaultLoad();await bioLoad();qHeartbeat();}
+    const j=r.ok?await r.json():{};
+    if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;renderQueue();renderRole();await vaultLoad();if((queue&&queue.length)||qDirty)qPost(true);}
   }catch(e){}
-}
-/* ---- HEARTBEAT (v181) -----------------------------------------------------
-   The server stops about ten seconds after the desk is closed, and this is the half that
-   makes that safe. A ten-second limit on its own would also kill a server while the desk
-   was still open, because browsers throttle timers in a BACKGROUND tab to roughly once a
-   minute: a desk sitting behind another window would miss every beat and look shut.
-
-   So the beat reports what the page is doing, and the server keeps two limits.
-     visible  beating every 3s, so ten seconds of silence really does mean gone
-     hidden   throttling is expected, so a long limit applies and nothing is inferred
-   Switching to another tab therefore cannot kill it, and coming back beats immediately
-   rather than waiting for the next tick.
-
-   A REAL CLOSE does not wait for any limit: pagehide fires a sendBeacon to /bye, which
-   survives the page going away where a normal fetch is cancelled mid-flight, and the
-   server stops on its next one-second tick. The limits are only the fallback for a
-   browser that never fires the event.
-
-   ONE GUARD WORTH ITS LINE: pagehide also fires when a page goes into the back/forward
-   cache, which is a navigation and not a close. event.persisted tells them apart, so a
-   bfcache suspend no longer shuts the server on him. */
-let qBeat=null;
-function qHeartbeat(){
-  if(qBeat||qSyncState!=='server')return;
-  const beat=()=>{
-    const st=(typeof document.visibilityState==='string')?document.visibilityState:'visible';
-    fetch('queue/ping?state='+(st==='visible'?'visible':'hidden'),{cache:'no-store'}).catch(()=>{});
-  };
-  qBeat=setInterval(beat,3000);
-  beat();
-  /* coming back into view: say so at once rather than on the next tick */
-  document.addEventListener('visibilitychange',beat);
-  window.addEventListener('pagehide',ev=>{
-    if(ev&&ev.persisted)return;              // bfcache, not a close
-    try{
-      if(navigator.sendBeacon)navigator.sendBeacon('bye','');
-      else fetch('bye',{cache:'no-store',keepalive:true}).catch(()=>{});
-    }catch(e){}
-  });
 }
 /* ---- name vault, same route ----------------------------------------------
    Only the ENCRYPTED envelope travels: the passphrase never leaves the browser
@@ -24333,7 +24204,7 @@ async function vaultLoad(){
   }catch(e){ return false; }
 }
 async function vaultSave(){
-  if(qSyncState!=='server')return false;               // double-clicked: localStorage only, export by hand
+  if(qSyncState!=='server')return false;               // the Worker has not answered: nothing is written
   try{ const r=await fetch('vault',{method:'POST',headers:qHeaders(),
       body:JSON.stringify({updated:new Date().toISOString(),vault:NAME_VAULT,ids:newIds,locs:newLocs})});
     return r.ok&&(await r.json()).ok;
@@ -24371,15 +24242,17 @@ function qDropRejected(ats){
   try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}
   try{applyOverlay();render();}catch(e){}
   return n-queue.length;}
-async function qPost(){
+/* quiet: a post the desk makes by itself (the open, the tick, a Book trim) asks for no key; a 401 then keeps the owed mark and says
+   nothing. Only a tap (Send, Discard) asks, as apLoad and its siblings do (08 Dec 2026: an owed empty queue asked at every open and tick) */
+async function qPost(quiet){
   /* what THIS payload carries, read BEFORE the await: an entry recorded while the request is
      in flight is not covered by its answer, so it must not be marked by it. */
   let sending=qNewestAt(qCloudQueue()),gen=qGen,posted=qCloudQueue().map(q=>q&&q.at);   // the change this payload carries, read beside it
   try{ let r=await fetch('queue',{method:'POST',headers:qHeaders(),body:qPayload(true)});
     /* 401 means the gate is armed and this device has no key, or the wrong one. Ask, then
        try once more. Once only: a wrong key looping would just ask for ever. */
-    if(r.status===401&&saltAskWriteKey()){ sending=qNewestAt(qCloudQueue()); gen=qGen; posted=qCloudQueue().map(q=>q&&q.at); r=await fetch('queue',{method:'POST',headers:qHeaders(),body:qPayload(true)}); }
-    if(r.status===401){ qStatus('<b style="color:var(--crim)">The write key was not accepted</b>: the entry is held on this device. Reopen the desk to try again.'); return false; }
+    if(r.status===401&&!quiet&&saltAskWriteKey()){ sending=qNewestAt(qCloudQueue()); gen=qGen; posted=qCloudQueue().map(q=>q&&q.at); r=await fetch('queue',{method:'POST',headers:qHeaders(),body:qPayload(true)}); }
+    if(r.status===401){ if(!quiet)qStatus('<b style="color:var(--crim)">The write key was not accepted</b>: the entry is held on this device. Reopen the desk to try again.'); return false; }
     /* 14 Oct 2026: a refusal is the Worker's answer, not a server gone. A 409 (a loan it could not find, a twin) read as
        "stopped answering" and switched to downloads, so a held repayment never said why. Its own words, and the entry held. */
     if(r.status>=400&&r.status<500){ let why=''; try{ why=String(((await r.json())||{}).error||''); }catch(e){}
@@ -24391,43 +24264,28 @@ async function qPost(){
     {const out=[].concat(j.droppedAts||[],j.withdrawnAts||[]);
      if(j.ok&&j.entries===posted.length-out.length)qReceipt(posted.filter(a=>a&&out.indexOf(a)<0));}
     if(sending&&sending>qSentThrough)qSentMark(sending);   // it is on the server; the load may now clear it once the fold passes it
-    if(gen===qGen)qDirty=false;                            // a save while this was in flight is still owed to the cloud
+    if(gen===qGen)qDirtyMark(false);                       // a save while this was in flight is still owed to the cloud
     qDropRejected(j.droppedAts);                            // a rejection decided on another device leaves this one too
-    qStatus('Saved <b>'+QFILE+'</b> to this folder, '+j.entries+' queued.');
+    qStatus('Pushed to the cloud queue: '+j.entries+' queued, drafted within seconds, folded on approval.');
     return true;
   }catch(e){
-    /* the server was there at load and is gone now: do not keep pretending.
-       Fall back to the download route so nothing sits invisibly in the browser. */
-    qSyncState='download'; qStatus('<b style="color:var(--amber)">The desk server stopped answering</b>, falling back to downloads. Restart start_desk.bat for in-place saves.');
-    renderQueue();
+    /* no signal, or the Worker did not answer: the queue stays held in this browser and nothing is marked sent; the tick or
+       the next open with a connection posts it (build patch P6b's cloud branch, the master's own since 08 Dec 2026) */
+    qStatus('<b style="color:var(--amber)">No signal</b>: held on this device; it syncs on the next open with a connection.');
     return false; }
 }
-function qDownload(){
-  try{ const url=URL.createObjectURL(new Blob([qPayload()],{type:'application/json'}));
-    const a=document.createElement('a');a.href=url;a.download=QFILE;a.style.display='none';
-    document.body.appendChild(a);a.click();
-    setTimeout(()=>{try{URL.revokeObjectURL(url);a.remove();}catch(e){}},1500);
-    /* THE SAME MARK ON THE OTHER DELIVERED ROUTE, swept with it rather than left for the next
-       version. The file lands in the folder the daily run reads, which is the same guarantee
-       the server route gives. Left unmarked, a download-route entry that WAS folded would be
-       retained by the new rule and applyOverlay() would show that sale twice. */
-    const m=qNewestAt(); if(m&&m>qSentThrough)qSentMark(m);
-    return true;
-  }catch(e){ qStatus('Could not save the file: '+(e&&e.message||e)+' Use Copy queue instead.'); return false; }
-}
 function qStatus(msg){const e=document.getElementById('wbSync');if(e)e.innerHTML=msg;}
-function qNote(){
-  if(qSyncState==='server')return 'Saved to <b>'+QFILE+'</b> in this folder; the daily run reads it.';
-  if(location.protocol!=='file:')return '<b style="color:var(--amber)">The desk server is not answering</b>, so Record downloads <b>'+QFILE+'</b> to your download folder instead. Restart <b>start_desk.bat</b> to save in place again.';
-  return 'Opened directly, so Record downloads <b>'+QFILE+'</b> to your download folder. Each file holds the whole queue, so the newest wins and older copies can be deleted. Open the desk with <b>start_desk.bat</b> instead and it saves in place, with nothing to tidy.';}
-function qLabel(){return qSyncState==='server'?'saved to '+QFILE+' in this folder'
-  :qSyncState==='download'?'saved as '+QFILE+' in the download folder'
-  :'<b style="color:var(--amber)">held in this browser only</b>: use Copy queue';}
-function qFlush(){ return qSyncState==='server'?qPost():qDownload(); }
+function qLabel(){return qSyncState==='server'?'queued with the Worker'
+  :'<b style="color:var(--amber)">held on this device</b> until the Worker answers';}
+/* posted once the Worker has answered; until then held, never marked sent (08 Dec 2026: the download road it fell to is gone) */
+function qFlush(){ return qSyncState==='server'?qPost():Promise.resolve(false); }
 function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}
-  // ALWAYS write, even an emptied queue: the newest file wins, so a stale earlier
-  // download must be superseded or cleared entries would be re-committed at 9pm.
-  qGen++;qDirty=true;                                    // owed to the cloud until a post of it is acknowledged
+  // Every change is owed to the Worker, an emptied queue included: it keeps this device's queue under one key, which each post
+  // replaces. A shortened queue takes back only an entry the Worker holds and has not drafted yet; one already drafted stays
+  // pending under Approve, as after a Discard made with signal. The change is marked owed here, in memory and beside the queue;
+  // it posts now when the Worker has answered (this is a tap's post, so a 401 asks for the key), else qInit or the tick posts it
+  // quietly once it does, and only a 2xx post clears the mark.
+  qGen++;qDirtyMark(true);                               // owed to the cloud until a post of it is acknowledged
   return qFlush();}
 /* ============ RENDER A TAB ONCE PER PRODUCT (v262) ============
    THE SWITCHER WAS A FILTER AND THAT WAS THE FAULT. A inventory, a cost basis and a price board
@@ -25233,15 +25091,6 @@ document.getElementById('tabs').onclick=e=>{const b=e.target.closest&&e.target.c
   });
   window.__railMark=mark; mark();
 })();
-/* built once and never re-rendered: every other header control lives inside #meta, which is
-   rewritten whenever the stamp or the role changes, and a button that vanishes mid-click is
-   worse than no button */
-(function(){const b=document.createElement('button');
-  b.className='exitbtn exitfix';b.type='button';
-  b.title='Write the queue, stop the server and close the desk';
-  b.innerHTML='&#10005; Close';
-  b.onclick=deskExit;
-  document.body.appendChild(b);})();
 /* v371: the narrow rail is a menu. All of it is CSS; this is the toggle and the three ways
    out, and choosing a tab is the fourth, closed from switchTab so every road out goes
    through one line. Opening moves focus onto the active tab, so a keyboard can walk the menu
@@ -25316,24 +25165,20 @@ document.addEventListener('keydown',function(e){
 /* the provisional banner rides above every tab, so an uncommitted figure is never
    mistaken for a banked one whichever tab you happen to be looking at */
 /* ============ WHICH COPY AM I LOOKING AT (v154) ============
-   Two surfaces can show this desk and only one of them can write. The project-folder
-   file served on localhost is the MASTER: its own server answers /queue/ping, so marks
-   and entries reach the disk. Anything else -- the Cowork sidebar artefact, a
-   double-clicked file, a copy in an outputs folder -- is a MIRROR, and a change made
-   there is lost the moment it is republished from the master.
    The badge reads the queue ping rather than the URL, because the ping is the thing that
-   actually proves write access, and a URL can lie about it. */
+   actually proves write access, and a URL can lie about it. The Worker is the one server that
+   answers it since the laptop's desk server was retired (07 Dec 2026), so a live desk is the
+   cloud desk; until the ping answers, or with no signal, the desk is read only. */
 function renderRole(){
   const el=document.getElementById('deskRole');if(!el)return;
   const live=(function(){try{return qSyncState==='server';}catch(e){return false;}})();
-  const loc=(function(){try{return location.protocol==='http:'||location.protocol==='https:';}catch(e){return false;}})();
   /* HIS COMMENT OF 12 SEP 2026: the status is a dot and a word on the line under the name, not a
      pill beside it. The long form rides in the title. On a phone the word goes while the desk is
      live, because the dot says so; a read-only desk keeps its word at every width. */
   el.className='dhrole '+(live?'live':'ro');
-  el.title=live?'Served by serve_desk.py, so this copy writes salt_queue.json and salt_vault.json to disk.'
-    :'No queue server answered, so nothing typed here can be saved. Open the project file with Open Salt Command.bat to get the writable copy.';
-  el.innerHTML='<i></i><span class="dhword">'+(live?'master':'read only'+(loc?'':', not served'))+'</span>';
+  el.title=live?'Cloud desk. A tap queues the entry, the drafter measures it within seconds, and an approval folds and deploys on arrival. Names arrive sealed and need the passphrase.'
+    :'No queue server answered, so nothing typed here can be saved.';
+  el.innerHTML='<i></i><span class="dhword">'+(live?'cloud':'read only')+'</span>';
 }
 function renderProvBar(){
   const b=document.getElementById('provBar');if(!b)return;
@@ -25427,7 +25272,7 @@ if(QUEUE_COMMITTED&&queue.length){
    entry was still sitting there. The screen was checked, which is the only reason this was
    caught: the flag was right and the notice was not. */
 queueStuck=qStuckCount(queue,refusedAts);
-try{qInit().then(()=>{if(queueCleared&&qSyncState==='server')qPost();   // ask the server for the queue route, then sync any self-clearing
+try{qInit().then(()=>{if(queueCleared&&qSyncState==='server')qPost(true);   // ask the server for the queue route, then sync any self-clearing
   /* 24 Sep 2026: WHAT NEEDS THE CLOUD WAITS FOR THE CLOUD. The desk only learns it is the cloud desk in
      the ping's answer, which lands after every line below has run, so the one read on load (v385, v766)
      and a cold open on Site orders or Approve (the banner opens desk#orders) both took the laptop's road
