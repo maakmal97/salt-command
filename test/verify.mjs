@@ -615,6 +615,7 @@ await (async () => {
         bind(...a) { st._b = a; return st; },
         async first() {
           if (sql.includes("FROM snapshot")) return data.snapshot || null;
+          if (sql.includes("FROM book_source")) return data.source ? { mode: data.source } : null;   /* S5f: which store is the source */
           if (sql.includes("__collections")) return data.collections ? { doc: JSON.stringify(data.collections) } : null;
           return null;
         },
@@ -658,8 +659,14 @@ await (async () => {
   j = await r.json();
   ok(j.ok && j.seeded && j.snapshot.v === "v294", "GET /ledger returns the snapshot it was seeded from");
   ok(j.counts.sales === 1 && j.counts.purchases === 1, "and a count per collection");
-  ok(/mirror/.test(j.source || "") && /the Book is the source/.test(j.source || "") && !/Per-Crm01|authoritative/.test(j.source || ""),
-    "and says in every response that it is a mirror and the Book is the source, naming no retired project: " + JSON.stringify(j.source));
+  /* 08 Dec 2026 (the review of M1b): the answer names the source as book_source says it, never a fixed text that a flip back
+     would leave untrue, and no retired project */
+  ok(/mirror/.test(j.source || "") && /git's book, which is the source/.test(j.source || "") && !/the Book is the source|Per-Crm01|authoritative/.test(j.source || ""),
+    "and says in every response that it is a mirror, and with book_source at d1 that git's book is the source: " + JSON.stringify(j.source));
+  r = await worker.fetch(req("/ledger"), withDb({ ...seeded, source: "book" }));
+  j = await r.json();
+  ok(j.ok && /mirror/.test(j.source || "") && /the Book is the source/.test(j.source || "") && !/git's book|Per-Crm01|authoritative/.test(j.source || ""),
+    "and with book_source at book, that the Book is the source: " + JSON.stringify(j.source));
 
   r = await worker.fetch(req("/ledger/sales"), withDb(seeded));
   j = await r.json();

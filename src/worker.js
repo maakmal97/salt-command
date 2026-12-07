@@ -2271,11 +2271,12 @@ async function handleGeoExpand(request) {
  *
  * The book now also lives in D1, seeded from the master by tools/d1.mjs. This serves it.
  *
- * IT IS A MIRROR AND IT SAYS SO IN EVERY RESPONSE. Since the flip of 10 Nov 2026 the Book is the
- * source of truth and this mirror stands still, and the answer says so (08 Dec 2026). As written
- * in v294: the master was the source of truth, the desk computed from its own arrays, the daily
- * run folded the queue into the master, and nothing here writes. The direction flips only once the store is proven to
- * reproduce the desk's figures exactly, and until then a reader that quietly preferred this
+ * IT IS A MIRROR AND IT SAYS SO IN EVERY RESPONSE, and it names the store that is the source as
+ * every guard of the flip reads it (sourceMode, D1 `book_source`): the Book since the flip of
+ * 10 Nov 2026, while this mirror stands still; git's book before it, or after a flip back (08 Dec
+ * 2026). As written in v294: the master was the source of truth, the desk computed from its own
+ * arrays, the daily run folded the queue into the master, and nothing here writes. The direction
+ * flips only once the store is proven to reproduce the desk's figures exactly, and until then a reader that quietly preferred this
  * endpoint would be reading a copy that can silently fall behind. `snapshot` carries the
  * desk version and the seed time so a caller can tell how far behind it is.
  *
@@ -2298,8 +2299,9 @@ async function handleLedger(env, url) {
       const counts = await env.SALT_LEDGER.prepare("SELECT collection, COUNT(*) n FROM entry GROUP BY collection ORDER BY collection").all();
       const by = {};
       for (const r of (counts.results || [])) by[r.collection] = r.n;
+      const book = await sourceMode(env.SALT_LEDGER) === "book";
       return json({ ok: true, seeded: true, snapshot: snap, counts: by,
-        source: "D1's mirror of the ledger, standing still since the flip of 10 Nov 2026; the Book is the source" });
+        source: book ? "D1's mirror of the ledger, standing still since the flip; the Book is the source" : "D1's mirror of git's book, which is the source" });
     }
     if (rest === "state") {
       const rs = await env.SALT_LEDGER.prepare("SELECT key,doc FROM state ORDER BY key").all();
@@ -3314,7 +3316,7 @@ export default {
     /* The ledger store. READ ONLY, and no POST branch exists on purpose: see handleLedger. */
     if (p === "/ledger" || p.startsWith("/ledger/")) {
       if (m === "GET") return handleLedger(env, url);
-      return json({ ok: false, error: "the ledger store is read-only; the master is still the source" }, 405);
+      return json({ ok: false, error: "the ledger store is read-only" }, 405);
     }
     /* The approval step. Reads open, decisions write-gated, same posture as everything else. */
     if (p === "/drafts" || p.startsWith("/drafts/")) return handleDrafts(request, env, ctx, url, p, m);
