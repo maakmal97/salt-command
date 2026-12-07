@@ -1,0 +1,20 @@
+[
+ {
+  "name": "the owner's table no longer words an open order's hold refusal, so its code is the customer's to word again",
+  "file": "stmt/owner.js",
+  "find": "    'the order is still open, so its cash hold stands':'Hold kept: the order is still open.',",
+  "replace": "    'the order is still open, so the cash hold stands':'Hold kept: the order is still open.',"
+ },
+ {
+  "name": "the owner's table no longer words a hold refused with money on its way, so its code is the customer's to word again",
+  "file": "stmt/owner.js",
+  "find": "    'money is on its way to this order, so its cash hold stands':'Hold kept: money is on its way to this order.',",
+  "replace": "    'money is on its way to this order, so the cash hold stands':'Hold kept: money is on its way to this order.',"
+ },
+ {
+  "name": "a customer's code the table lacks is still caught beside the owner's exemption",
+  "file": "stmt/maker.js",
+  "find": "code: \"amendShape\", status: 400",
+  "replace": "code: \"amendShapeZz\", status: 400"
+ }
+]

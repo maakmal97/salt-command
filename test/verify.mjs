@@ -24489,17 +24489,24 @@ await (async () => {
   const P = await import("../stmt/page.js");
   const { JSDOM } = await import("jsdom");
   const { webcrypto } = await import("node:crypto");
-  const codes = new Set();
+  /* 07 Dec 2026 (his answer A27; the full suite run after Fable's whole-diff review of rows 1a and 1b): A REFUSAL ON THE OWNER'S ROAD ALONE IS
+     NOT A CUSTOMER'S. stmt/maker.js answers a practice order's cash hold (/all/maker/orders/<id>/hold) with the Desk's own codes (engine/stages.mjs
+     holdStale), and Salt Admin words each from its English by its own table (stmt/owner.js REFUSALS: "none of it is in stmt/words.js"). So a code
+     answered beside an error that table words is his, and the customer's table need not word it; any other answer of a code still must.
+     Its mutations: ./s13-owner-refusals.mutations.json */
+  const ownerSrc = readFileSync(join(REPO, "stmt", "owner.js"), "utf8");
+  const ownerTable = ownerSrc.slice(ownerSrc.indexOf("/*REFUSALS*/"), ownerSrc.indexOf("/*END REFUSALS*/"));
+  const codes = new Set(), owners = new Set();
   for (const f of readdirSync(join(REPO, "stmt")).filter((f) => f.endsWith(".js"))) {
     const t = readFileSync(join(REPO, "stmt", f), "utf8");
     for (const m of t.matchAll(/(?:refusal|signinAgain)\(\s*"([A-Za-z]+)"/g)) codes.add(m[1]);
-    for (const m of t.matchAll(/code: "([a-z][A-Za-z]+)"/g)) codes.add(m[1]);
+    for (const m of t.matchAll(/code: "([a-z][A-Za-z]+)"(?:, error: "([^"]+)")?/g)) ((m[2] && ownerTable.includes("'" + m[2] + "':")) ? owners : codes).add(m[1]);
     for (const m of t.matchAll(/SAID_AS = \{([^}]*)\}/g)) for (const q of m[1].matchAll(/: "([A-Za-z]+)"/g)) codes.add(q[1]);
   }
   let threw = false; try { WD.refusal("noSuchCode133"); } catch (e) { threw = true; }
   const missing = [...codes].filter((c) => typeof WD.EN["e." + c] !== "string");
   ok(codes.size >= 30 && !missing.length && threw, "every code the site's scripts can answer with has English in the table, and one it lacks cannot be answered: "
-    + JSON.stringify({ n: codes.size, missing }));
+    + JSON.stringify({ n: codes.size, missing, owner: [...owners] }));
   const env = { STMT: new KV() };
   const post = (p, b, h) => SW.fetch(new Request("https://k7m3p2.example" + p, { method: "POST", headers: Object.assign({ "content-type": "application/json" }, h || {}), body: JSON.stringify(b) }), env);
   const r1 = await post("/open", { u: "abcd-efgh", password: "2345-6789-abcd-efgh" }), j1 = await r1.json();
