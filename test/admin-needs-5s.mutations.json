@@ -6,6 +6,12 @@
   "replace": "NEED_MS=30000;"
  },
  {
+  "name": "the page sets a 30-second interval of its own beside the 5-second read (08 Dec 2026: the carried ages interval is not counted, a page's own is)",
+  "file": "stmt/owner.js",
+  "find": "NEED_MS=5000;",
+  "replace": "NEED_MS=5000; setInterval(function(){},30000);"
+ },
+ {
   "name": "a hidden page keeps the poll set",
   "file": "stmt/owner.js",
   "find": "var on=!document.hidden&&!document.body.classList.contains('ended')&&(placeNow==='needs'||placeNow==='orders');",

@@ -26,8 +26,10 @@ export async function run({ ok, pageWork }) {
   /* 1. THE INTERVAL: five seconds, on Needs you and on Orders, and none of thirty */
   let p = await open();
   try {
-    ok(p.live().length === 1 && p.intervals.filter((i) => i.ms === 30000 && !i.off).length === 0,
-      "Needs you sets one read, every 5 seconds, and none every 30: " + JSON.stringify(p.intervals.filter((i) => !i.off).map((i) => i.ms)));
+    /* 08 Dec 2026 (Ambient 0.7.54): the carried ambient.js sets its own 30-second interval, `ages`, which says how long ago a <time data-amb-age> was; it reads nothing, so only the page's own intervals are counted */
+    const own = (i) => !i.off && i.f.name !== "ages";
+    ok(p.live().length === 1 && p.intervals.filter((i) => i.ms === 30000 && own(i)).length === 0,
+      "Needs you sets one read, every 5 seconds, and none every 30 of the page's own: " + JSON.stringify(p.intervals.filter(own).map((i) => i.ms)));
     byAct(p.d, "nav.orders").click(); await p.work.quiet();
     ok(p.live().length === 1, "and Orders sets the same one");
     byAct(p.d, "nav.needs").click(); await p.work.quiet();
