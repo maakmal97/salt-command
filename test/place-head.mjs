@@ -76,6 +76,11 @@ export async function run({ ok, pageWork }) {
     && [kinds, afil].every((m) => m.querySelectorAll('[aria-pressed="true"]').length === 1 && m.querySelector('[aria-pressed="true"] .amb-filter__word').textContent === "All"),
     "each choice keeps its act, one is pressed, and its word is the pill's");
   ok(!d.querySelector(".amb-segment--wrap[data-place], .amb-segment--wrap .aparts, .nchips"), "no filter is drawn as a row of pills where parts stand");
+  /* H12 (v1588 part 9, Fable's place head review L6, measured in Chromium at 390): the three find rows (Orders, Customers, Vendors) centre their 44px Show pill on the 48px
+     field, and each field's placeholder is "A code", the words that hold with the longest choice pressed (65px of room on Orders, 69px on Customers) */
+  const finds = [...d.querySelectorAll(".afind")].map((r) => [r.closest("[id^='o']") && r.closest("[id^='o']").id, (r.querySelector(".amb-search input") || {}).placeholder, !!r.querySelector(":scope > .amb-filter")]);
+  ok(/(^| )\.afind > \.amb-filter \{ align-self: center; \}/.test(css) && finds.length === 3 && finds.every((f) => f[1] === "A code" && f[2]),
+    "the three find rows centre the Show pill on the field, and each placeholder is A code: " + JSON.stringify(finds));
   dom.window.close();
   /* H8 (the Counter, his answer 3): the customer's places open with the title alone, then the head: Orders' views as row 1 on Orders alone (drawn by the
      page's script, test/counter-orders-cards.mjs), and on every place the status row, open or closed, who is signed in, and the bell at its end */

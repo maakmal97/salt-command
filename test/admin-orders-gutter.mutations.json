@@ -16,5 +16,11 @@
   "file": "stmt/statement-css.js",
   "find": "#rmsg:not(:empty) { padding-inline: var(--amb-space-4); }",
   "replace": "#rmsg:not(:empty) { padding-inline: 0; }"
+ },
+ {
+  "name": "v1588 part 9: a place's headline stands flush on its first block below 960px",
+  "file": "stmt/statement-css.js",
+  "find": ".adm .aplace > .amb-lead { margin-bottom: var(--amb-pane-gap); }",
+  "replace": ".adm .aplace > .amb-lead { margin-bottom: 0; }"
  }
 ]

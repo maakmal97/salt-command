@@ -340,5 +340,23 @@
   "file": "stmt/page.js",
   "find": "aLead(\"mFoot\", \"customers.accounts\")",
   "replace": "aLead(\"mFoot\", test ? \"customers.messages\" : \"customers.accounts\")"
+ },
+ {
+  "name": "v1588 part 9: the find rows' Show pill stands at the field's top again",
+  "file": "stmt/statement-css.js",
+  "find": ".afind > .amb-filter { align-self: center; }",
+  "replace": ".afind > .amb-filter { align-self: start; }"
+ },
+ {
+  "name": "v1588 part 9: Customers' placeholder cut again",
+  "file": "stmt/page.js",
+  "find": "placeholder=\"A code\" aria-label=\"Find an account\"",
+  "replace": "placeholder=\"A code or a username\" aria-label=\"Find an account\""
+ },
+ {
+  "name": "v1588 part 9: Orders' placeholder cut again",
+  "file": "stmt/page.js",
+  "find": "placeholder=\"A code\" aria-label=\"Find an order\"",
+  "replace": "placeholder=\"A code, either side\" aria-label=\"Find an order\""
  }
 ]

@@ -817,9 +817,11 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         /* 16 Nov 2026, the move to Ambient (place G): the orders are two panes, the queue (its groups, then More) and the record, which ends in its one main action as its foot;
            from 960px they stand side by side, below it the open order takes the list's place and has its way back */
         + '<div id="oSplit" class="amb-split amb-split--panes" data-in="orders.todo orders.open orders.done orders.ended" role="region" aria-label="Orders">'
-        /* 06 Dec 2026 (Vendors part 7, the canvas OrdersPhone): the queue's head is the find field, a code on either side, and Show, the filters All, Sales and Purchases, each counted */
+        /* 06 Dec 2026 (Vendors part 7, the canvas OrdersPhone): the queue's head is the find field, a code on either side, and Show, the filters All, Sales and Purchases, each counted.
+           v1588 part 9 (Fable's place head review L6, measured in Chromium at 390): with the longest choice pressed the field holds 65px of words, so its placeholder is "A code"
+           (49px), as Vendors' is; "A code, either side" (131px) was cut with every choice, and so was Customers' "A code or a username" (155px in 69px) */
         + '<div class="amb-stack ordqueue"><div class="afind"><div class="amb-search">' + AMB.glyph("search", "sm")
-        + '<input class="amb-input mono" id="oq" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="A code, either side" aria-label="Find an order" data-act="orders.find"></div>'
+        + '<input class="amb-input mono" id="oq" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="A code" aria-label="Find an order" data-act="orders.find"></div>'
         + aFilter("ofil", "Show", ORDER_SIDES, "data-f", "orders.side", "", true) + '</div><div id="makerOrderList" class="ordlist"></div></div>'
         + '<div class="amb-stack ordrecord"><div class="amb-settings" id="ordnone"><h3 class="amb-settings__head">No order open</h3><ul class="amb-settings__list"><li><div class="amb-setting"><span class="amb-setting__name">Choose an order.</span></div></li></ul></div><div id="makerReview" class="ordopen"></div></div></div>'
         /* 16 Nov 2026 (the move to Ambient, place F): Approve is one stack of Ambient's approvals (stmt/owner.js drawDeskRows), a save bar over them once a card is
@@ -854,7 +856,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + newRow("New customer", "acct.new")   /* 05 Dec 2026 (Vendors part 5b): the twin of New vendor, Record's Add ID form with its Role set to Customer */
         + '<div class="afind"><div class="amb-search">' + AMB.glyph("search", "sm")
         + '<input class="amb-input mono" id="rq" type="search" autocapitalize="none" autocorrect="off" '
-        + 'spellcheck="false" placeholder="A code or a username" aria-label="Find an account" data-act="acct.find"></div>' + aFilter("afil", "Show", ADMIN_FILTERS, "data-f", "acct.filter", "", true) + '</div>'
+        + 'spellcheck="false" placeholder="A code" aria-label="Find an account" data-act="acct.find"></div>' + aFilter("afil", "Show", ADMIN_FILTERS, "data-f", "acct.filter", "", true) + '</div>'
         + '<p class="amb-field__hint" id="scount"></p></div></div><div id="aside" class="amb-stack">'
         + '<div class="amb-settings" id="anone"><h3 class="amb-settings__head">No account open</h3><ul class="amb-settings__list"><li><div class="amb-setting"><span class="amb-setting__name">Choose an account.</span></div></li></ul></div><div id="aopen" hidden></div></div></div>'
         + "</div>"

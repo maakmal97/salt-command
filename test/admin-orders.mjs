@@ -530,6 +530,10 @@ export async function run({ ok, pageWork }) {
       ok(decl("", ".mwait").some((x) => /justify-items:\s*start/.test(x)) && decl("@container amb (max-width: 959px)", ".adm .aplace > .amb-head").some((x) => /margin-bottom:\s*var\(--amb-pane-gap\)/.test(x))
         && decl("@container amb (max-width: 959px)", "#rmsg:not(:empty)").some((x) => /padding-inline:\s*var\(--amb-space-4\)/.test(x)),
         "below 960px the loading stack keeps its pill its own width, the place head stands over its first block, and the status line takes the gutter (design/site.css): " + JSON.stringify(rules.filter((r) => /mwait|aplace > \.amb-head|rmsg/.test(r[1]))));
+      /* v1588 part 9 (Fable's place head review L3, measured in Chromium at 390: Orders > To do and Customers > Accounts read 0px from the headline's foot to the first block, Needs you
+         14px): below 960px a place's headline stands the pane gap over its first block, as its head does */
+      ok(decl("@container amb (max-width: 959px)", ".adm .aplace > .amb-lead").some((x) => /margin-bottom:\s*var\(--amb-pane-gap\)/.test(x)),
+        "below 960px a place's headline stands the pane gap over its first block: " + JSON.stringify(rules.filter((r) => /aplace > \.amb-lead/.test(r[1]))));
     }
   } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
 

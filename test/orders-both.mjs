@@ -369,7 +369,7 @@ export async function run({ ok, pageWork }) {
         + J({ hs, ordered: under("Ordered"), onway: under("On the way"), part: under("Goods part received") }));
       const find = async (v, part) => { const q = d.getElementById("oq"); put(p, q, v); await q2(p); return rows(d, part).map((r) => r.id); };
       const f1 = await find("sd5-nor", "todo"), f2 = await find(" CX1-ZED ", "open"); await find("", "open");
-      ok(J(f1) === J(["lot:p070"]) && J(f2) === J(["lot:p072", "ord-r1", "ord-r2", "ord-r3"]) && d.getElementById("oq").getAttribute("placeholder") === "A code, either side",
+      ok(J(f1) === J(["lot:p070"]) && J(f2) === J(["lot:p072", "ord-r1", "ord-r2", "ord-r3"]) && d.getElementById("oq").getAttribute("placeholder") === "A code",
         "O4 the find field takes a code on either side, case and spaces aside, a sale's and a purchase's alike: " + J({ f1, f2 }));
       await toOrders(p, "todo"); const f3 = await find("SD5-NOR", "todo"); await find("", "todo");
       const pace = (id, part) => { const r = rows(d, part).find((x) => x.id === id); return r && r.pace ? [...r.pace.querySelectorAll("progress")].map((g) => g.getAttribute("value") + "/" + g.getAttribute("max")) : null; };

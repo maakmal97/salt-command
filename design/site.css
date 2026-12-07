@@ -74,6 +74,8 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
    The accounts' filter stands beside the find field, which takes the rest of the line */
 .afind { display: flex; align-items: center; gap: var(--amb-space-2); }
 .afind > .amb-search { flex: 1 1 12rem; min-width: 0; }
+/* v1588 part 9 (L6): the filter's 44px pill stands centred on the 48px field, as Ambient centres it in a filter row (measured: the tops met and the feet stood 4px apart) */
+.afind > .amb-filter { align-self: center; }
 /* from 960px, where the panes take the screen: what stands before the split (the unsent notice, the parts, the filters) takes the panes' own edge, so the notice, the
    filters and the queue's first card start on one line (item 16), and the second pane's group and the foot take the pane's width (item 15) */
 @container amb (min-width: 960px) {
@@ -107,6 +109,9 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 .mwait { justify-items: start; }
 /* below 960px, the first block of each place sits under the status row, as a place's headline does (Record, Shop, Orders' empty stages, Payments, Ledger) */
 @container amb (max-width: 959px) { .adm .aplace > .amb-head { margin-bottom: var(--amb-pane-gap); } }
+/* v1588 part 9 (Fable's place head review L3, measured in Chromium at 390): and a place's headline stands the same gap over its first block (Orders > To do and
+   Customers > Accounts read 0px, Needs you 14px); a hidden headline takes no room */
+@container amb (max-width: 959px) { .adm .aplace > .amb-lead { margin-bottom: var(--amb-pane-gap); } }
 .hsplit .msg:empty, #oShop .msg:empty { display: none; }
 /* a list of found places stands under its field only while it holds one */
 .apoints-found { margin: 0; }
