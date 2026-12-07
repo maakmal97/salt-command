@@ -151,7 +151,7 @@ The chain from tap to deploy, step by step: `docs/DESK.md`, "Moved from CLAUDE.m
 
 - How the phone polls, what `rev.json` is, how a deploy is decided and what `ci.yml` checks: `docs/DESK.md`, "Moved from CLAUDE.md, 19 Nov 2026".
 - **"Update" means `node tools/update.mjs`, the whole chain, with no step left for him**: drains (a
-  pull only), reports both queues, mints any missing account, builds, tests, deploys on an id
+  pull only), reports the queue, mints any missing account, builds, tests, deploys on an id
   change, commits, pushes, then proves master, `rev.json`, live `/rev` and origin agree. An idle run
   (one id built and live, a stale record written down, the tree clean and level, nothing queued) prints nothing to ship
   and skips the suite, deploy and commit; `built` moves only with the id, so no stamp is left to commit. **A tree

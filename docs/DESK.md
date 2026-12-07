@@ -852,7 +852,7 @@
 | `src/worker.js` | `/queue`, `/vault`, `/vault/addr` and `/geo/expand` (keyed, F14), `/vault/key` (keyed, read only, F13), `/bio` dropped, `/drafts`, `/orders` (relay), `/rev`, static assets; dispatches the stage on approval, and again on the minute cron's ladder (`redispatchStale`) |
 | `src/drafter.js` | Queue plus D1 mirror to a proposed row in `draft`; never writes `entry` |
 | `tools/fold.mjs` | `--plan` reads `master/_to_fold.json`, refuses what it must, writes the notes skeleton; `--apply` folds all or nothing, syncs, bumps, rolls the shelf, moves the watermark |
-| `tools/drafts.mjs` | `--schema`, `--list`, `--draft <file>`, `--approved`, `--committed <id>`, `--from-queue`; via wrangler, no key |
+| `tools/drafts.mjs` | `--schema`, `--list`, `--draft <file>`, `--approved`, `--committed <id>`, `--from-queue` (the drained cloud queue file); via wrangler, no key |
 | `tools/drain.mjs` | KV to the data home's `salt_queue_cloud.json`; `--committed <ISO>`, `--status`, `--forget`; `--status` sets each entry against `QUEUE_COMMITTED` and, where D1 answers, its draft or refusal, and lists the folded or decided apart from what is still to reach the ledger, offering `--forget` for the second alone (a device's key keeps a folded entry until that device posts again); `--retire-orders-blob` deletes the old `q:orders` blob only when empty (site stages take `q:orders:<at>`, one key an entry, and the drafter prunes committed ones; run it after seven days of `"legacy":0` on the drafter's log) |
 | `tools/sort-ledger.mjs` | Date order, undated pending last; asserts a permutation |
 | `tools/freenames.mjs` | Every name the page calls is defined (after v925's bare `poStat`): TypeScript's checker (`typescript`, a pinned dev dependency) over the master's inline script, each name it cannot find asked of the loaded page, less `LOADED_LATER` (`Chart`); and each inline handler's call a function. The suite runs it; by hand, `node tools/freenames.mjs [master]` |
@@ -1220,7 +1220,7 @@ Why: with the Book as the source an approval is not a version, so everything tha
 ## The road a sale came by (4 Nov 2026, his answer A to `docs/plan-ledger-conventions.html`)
 
 Every sale row carries `road`, the way it reached the book, and nothing prices, books or owes from it. `site` is a site order (the
-one stream since 03 Nov 2026, Order for them included), `admin` a Salt Admin entry, `desk` the Desk's old form or the laptop queue,
+one stream since 03 Nov 2026, Order for them included), `admin` a Salt Admin entry, `desk` the Desk's old form or the laptop's retired queue,
 `hand` a hand fold with no draft, `fold` a unit the fold raised. The engine names them (`ROADS`, `roadOf`); `applyEntry` stamps a new
 sale from its entry for the fold and the Book's tap alike, and the reward and loyalty units carry `fold`. The 329 rows booked before
 were stamped once from their D1 drafts (a best fit on rows corrected since: a handful may sit on a neighbouring road). A Correction
@@ -1248,7 +1248,7 @@ and loyalty units' own `nextRid` calls); everything else changes a row already b
 | A trip's split (`trip-pay`) and join (`trip-join`), the rebate offset, `ledger-amend`, an undo | no: Corrections on booked rows | the row's own order, as before; a Correction that revives a cancelled row makes it live again, and it is listed if no live order names it |
 | The reward unit and the loyalty unit the fold raises (`rewardOf`, `loyal`, `road: "fold"`) | yes, `goodwill: true` | **excluded** |
 | A hand fold (`road: "hand"`) | yes, by hand | **orderless** unless an order names it or it is on the known list; settled, it is imported |
-| The Desk's or the laptop's raw queue (`/queue`, `tools/drafts.mjs --from-queue`) | no new sale from 04 Nov 2026 (`queueSaleFault`); an older stamped entry still drafts | an older entry drafts with `noOrder` and is listed |
+| The Desk's raw queue, or its drained file (`/queue`, `tools/drafts.mjs --from-queue`) | no new sale from 04 Nov 2026 (`queueSaleFault`); an older stamped entry still drafts | an older entry drafts with `noOrder` and is listed |
 | A cancelled or written-off sale | (any road) | **excluded**: nothing more is owed or moved on it |
 
 The reading is the engine's `orderlessSales` (`engine/stages.mjs`): a live customer row is named when a live order (not cancelled or declined,
@@ -1656,7 +1656,7 @@ a row naming no product being salt. What is keyed by product: `docs/PRODUCTS.md`
 - **No clock.** `Salt fold (manual backup)` is disabled (id in MEMORY.md): fire it
   by hand if the Fold step fails. The stage stands down while `master/_to_fold.json` is in HEAD,
   unless `fold.mjs --replays` says the batch is a replay.
-- **The laptop's queue takes the same road**: `node tools/drafts.mjs --from-queue`. A decided
+- **The drained cloud queue takes the same road** when the cloud drafter is down: `node tools/drafts.mjs --from-queue`. A decided
   draft keeps its id for good; re-drafting an entry he later calls real, and folding from the
   laptop (approve last), are in `docs/CLOUD_FOLD.md`. A ledger row edit queues as a Correction.
 

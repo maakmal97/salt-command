@@ -8,7 +8,7 @@
  * The chain:
  *   1  preflight   git locks, the master, its version and its watermark
  *   2  drain       KV -> the data home's salt_queue_cloud.json (skip with --no-drain); a failed drain stops the run
- *   3  queues      what is still pending, on BOTH queues, and the replay check; a queue file it cannot read stops it
+ *   3  queues      what is still pending in the drained cloud queue, and the replay check; a queue file it cannot read stops it
  *   4  build       master -> public/desk.html, then whether there is anything to ship
  *   5  test        the suite, then the whole gate (tools/gate.mjs) before anything deploys
  *   6  deploy      only when the phone does not serve rev.json's id and .deployed.json does not name it
@@ -210,7 +210,7 @@ for (const [label, path] of qFiles) {
   pending.push(...above.map(e => ({ ...e, from: label.trim() })));
 }
 
-/* dedupe by at, since a drained entry can sit in both files briefly */
+/* one line per entry, oldest first */
 pending = [...new Map(pending.map(e => [e.at, e])).values()].sort((a, b) => a.at < b.at ? -1 : 1);
 
 if (NO_DRAIN) {

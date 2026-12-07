@@ -12,8 +12,8 @@
  *
  * WHAT THIS IS FOR NOW: reading the cloud queue by hand (`--status`), withdrawing an entry
  * (`--forget`), and recovering entries if the cloud drafter is ever broken. If you drain
- * to disk in that case, put the entries through `node tools/drafts.mjs --from-queue` so
- * they still pass the gate. DO NOT FOLD salt_queue_cloud.json STRAIGHT INTO THE MASTER.
+ * to disk in that case, put the entries through `node tools/drafts.mjs --from-queue`, which drafts
+ * this file, so they still pass the gate. DO NOT FOLD salt_queue_cloud.json STRAIGHT INTO THE MASTER.
  *
  * The phone POSTs its queue to the Worker, which stores it in KV, one key per device
  * (q:<deviceId>). Names are never in KV, so nothing sensitive is drained.

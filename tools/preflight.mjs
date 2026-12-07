@@ -89,8 +89,8 @@ export function drainVerdict(code, { noDrain = false, dry = false, dir = "" } = 
     + "        Put the folder back or set SALT_DATA, and run this again; or ship without the phone's queue: --no-drain." };
 }
 
-/* A QUEUE FILE THAT CANNOT BE READ STOPS A RUN THAT TOUCHES ANYTHING (M1b P5): the replay check reads both queue files, so
- * without one it cannot run, and shipping past it could put a double count on the phone. A dry run says so and goes on. `j` is
+/* A QUEUE FILE THAT CANNOT BE READ STOPS A RUN THAT TOUCHES ANYTHING (M1b P5): the replay check reads the queue file, so
+ * without it the check cannot run, and shipping past it could put a double count on the phone. A dry run says so and goes on. `j` is
  * the file as read, or null when it is missing or not JSON. */
 export function queueVerdict(label, path, j, { dry = false } = {}) {
   if (j) return { level: "ok", stop: false, text: label + " queue read" };
