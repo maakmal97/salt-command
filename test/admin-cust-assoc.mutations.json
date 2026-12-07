@@ -2,8 +2,8 @@
   {
     "name": "how many on the book is not said",
     "file": "stmt/owner.js",
-    "find": "var words=nBookName(p.product)+(p.rows.length?' · '+p.rows.length+(p.rows.length===1?' associate':' associates')+(tiered?'':' · no reward on this book'):'');",
-    "replace": "var words=nBookName(p.product);"
+    "find": "var said=p.rows.length?p.rows.length+(p.rows.length===1?' associate':' associates')+(tiered?'':' · no reward on this book'):'';",
+    "replace": "var said='';"
   },
   {
     "name": "the long labels",

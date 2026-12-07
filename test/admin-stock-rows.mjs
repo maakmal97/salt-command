@@ -10,7 +10,7 @@
  *   5  the shelf is the one figure, its unit said to a reader and not drawn
  *   6  the next lot: +units due on its day, +units alone with no day, Lot due on its day with none on the way, None on order unless the light is green, which says nothing
  *   7  the bar is the days of cover on a scale of 28, empty with nothing free, full from four weeks, never past its end, hidden from a reader
- *   8  no chip, no pill, no Free and no Agreed: the tone and the figures say it once
+ *   8  no chip but the title's book chip (v1588 part 13, his rule of 22 Oct 2026), no pill, no Free and no Agreed: the tone and the figures say it once
  *   9  a book with no light says why alone, in no toned word, and carries no light
  *  10  a book with something free and no cover left (cover rounds to 0 d) says it lasts 0 d and never that it is promised
  * Drawn by the maker harness (test/maker-act.mjs). */
@@ -30,7 +30,7 @@ async function page(pageWork, answers) {
     const s = p.d.getElementById("nStock");
     return { s, rows: s ? [...s.querySelectorAll("li[data-book]")].map((r) => {
       const strong = r.querySelector(".amb-row__sub strong") || none, sub = t(r.querySelector(".amb-row__sub")), amount = r.querySelector(".amb-row__amount") || none, age = r.querySelector(".amb-row__age"), bar = r.querySelector("progress") || none;
-      return { book: r.getAttribute("data-book"), light: r.getAttribute("data-light"), title: t(r.querySelector(".amb-row__title")), coin: (r.firstElementChild || none).className, word: t(strong), tone: strong.className || "", sub, why: sub.slice(t(strong).length).replace(/^ · /, ""),
+      return { book: r.getAttribute("data-book"), light: r.getAttribute("data-light"), title: t(r.querySelector(".amb-row__title")), plain: plainBook(r.querySelector(".amb-row__title")), chip: !!r.querySelector(".amb-row__title > .amb-chip"), coin: (r.firstElementChild || none).className, word: t(strong), tone: strong.className || "", sub, why: sub.slice(t(strong).length).replace(/^ · /, ""),
         shelf: (amount.firstChild || none).textContent, said: t(amount.querySelector(".amb-vh")), lot: age ? t(age) : null, lotSaid: age && age.querySelector(".amb-vh") ? t(age.querySelector(".amb-vh")) : null,
         value: Number(bar.getAttribute("value")), max: Number(bar.getAttribute("max")), hidden: bar.getAttribute("aria-hidden"), barClass: bar.className || "" };
     }) : [] };
@@ -39,6 +39,9 @@ async function page(pageWork, answers) {
   return { p, read, tick };
 }
 
+/* v1588 part 13 (his answer of 07 Dec 2026, by his rule of 22 Oct 2026): a book's name is never in plain words on these rows, only inside its chip */
+const plainBook = (node) => { if (!node) return "none"; const w = node.ownerDocument.createTreeWalker(node, 4); let s = ""; while (w.nextNode()) if (!w.currentNode.parentElement.closest(".amb-chip")) s += w.currentNode.textContent; return s; };
+const BOOKS = /\b(salt|oil|candy|rice|gas)\b/i;
 export async function run({ ok, pageWork }) {
   /* gas is read before oil and has more cover, so two reds are ordered by cover alone; candy is selling fast with less cover than the amber salt, so a light outranks cover;
      oil is out with thirty promised and a lot due; gas out with nothing agreed or coming; salt low, free although some is agreed; rice available, past four weeks */
@@ -63,6 +66,7 @@ export async function run({ ok, pageWork }) {
       && J(r.rows.map((x) => x.light)) === J(["red", "red", "amber", "yellow", "green"])
       && r.rows.every((x) => /amb-thumb--mark/.test(x.coin) && /amb-kind-[1-6]/.test(x.coin)) && J(r.rows.map((x) => x.title)) === J(["Oil", "Gas", "Salt", "Candy", "Rice"]),
     "the light is one word in its tone (Selling fast plain); the row carries the book's coin in its hue, its name and its light: " + J(r.rows.map((x) => [x.title, x.word, x.tone, x.coin])));
+    ok(r.rows.length === 5 && r.rows.every((x) => x.chip && !BOOKS.test(x.plain)), "13 a stock row's title is the book's chip, its name in no plain words: " + J(r.rows.map((x) => [x.plain, x.chip])));
     /* 4 */
     ok(J(r.rows.map((x) => x.why)) === J(["30 promised", "", "lasts 3 d", "lasts 2 d", "lasts 4 wk+"]),
       "why follows the word: promised only where nothing is free and something is agreed (oil), nothing for gas, and salt, free with some agreed, says how long it lasts: " + J(r.rows.map((x) => x.why)));
@@ -78,7 +82,7 @@ export async function run({ ok, pageWork }) {
       "the bar is the days of cover on four weeks: empty with nothing free, full where the cover has no end, hidden from a reader: " + J(r.rows.map((x) => [x.value, x.max, x.hidden])));
     /* 8 */
     const said = t(r.s);
-    ok(!r.s.querySelector(".amb-chip, .amb-pill, table, svg.psym") && !/\b(Free|Agreed|Of shelf|Cover)\b/.test(said), "no chip, no pill, no Free and no Agreed: " + said.slice(0, 160));
+    ok(!r.s.querySelector(".amb-chip:not(.amb-row__title > .amb-chip), .amb-pill, table, svg.psym") && !/\b(Free|Agreed|Of shelf|Cover)\b/.test(said), "no chip but the title's book chip (v1588 part 13), no pill, no Free and no Agreed: " + said.slice(0, 160));
     /* 9, and the rest of 6 and 7, on the next read */
     await A.tick();
     const r2 = A.read(), gas = r2.rows[0];

@@ -26,8 +26,8 @@
  {
   "name": "the book is its lower-case id",
   "file": "stmt/owner.js",
-  "find": "el('span','amb-row__title',nBookName(r.p))",
-  "replace": "el('span','amb-row__title',r.p)"
+  "find": "tt.appendChild(nBook(r.p));",
+  "replace": "tt.appendChild(document.createTextNode(r.p));"
  },
  {
   "name": "four weeks of cover says over 4 wk",

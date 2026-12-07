@@ -50,6 +50,9 @@ async function partnerFlag() {
   return flags;
 }
 
+/* v1588 part 13 (his answer of 07 Dec 2026, by his rule of 22 Oct 2026): a book's name is never in plain words on these rows, only inside its chip */
+const plainBook = (node) => { if (!node) return "none"; const w = node.ownerDocument.createTreeWalker(node, 4); let s = ""; while (w.nextNode()) if (!w.currentNode.parentElement.closest(".amb-chip")) s += w.currentNode.textContent; return s; };
+const BOOKS = /\b(salt|oil|candy|rice|gas)\b/i;
 export async function run({ ok, pageWork }) {
   const p = await richOwnerPage({ pageWork, assocAnswer: (j) => ({ ...j, products: [
     { product: "salt", rows: [
@@ -73,6 +76,7 @@ export async function run({ ok, pageWork }) {
     ok(bodies.length === 4 && J(bodies.map((b) => b.getAttribute("data-book"))) === J(["salt", "oil", "candy", "rice"]) && grp.every((g, i) => !!g && g.getAttribute("colspan") === "6" && g.parentElement === bodies[i].rows[0])
       && J(grp.map(t)) === J(["Salt · 2 associates", "Oil · 1 associate · no reward on this book", "Candy", "Rice · 2 associates · no reward on this book"]),
     "a tbody a book in the order sent, opened by a group row of its name, how many and, where no row has a reward, that there is none: " + J(grp.map(t)));
+    ok(grp.length === 4 && grp.every((g) => !!g && !!g.querySelector(".amb-chip") && !BOOKS.test(plainBook(g))), "13 the group row names its book by its chip, in no plain words: " + J(grp.map(plainBook)));
     /* 3 */
     const candy = bodies[2], none = candy && candy.querySelector("tr.amb-table__none > td");
     ok(!!none && none.getAttribute("colspan") === "6" && t(none) === "Nobody on this book yet." && candy.rows.length === 2 && !candy.querySelector("th[scope=row]") && !bodies.some((b, i) => i !== 2 && b.querySelector("tr.amb-table__none")),

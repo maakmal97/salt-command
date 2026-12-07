@@ -388,11 +388,11 @@ export async function run({ ok, pageWork }) {
     byAct(d, "ask.keep").click(); await work.quiet();
     byAct(d, "nav.customers").click(); await work.quiet();
     byAct(d, "part.customers.associates").click(); await work.quiet();
-    /* 01 Dec 2026 (purposeful tables, Fable's plan B): the report card's book is its group row, the book's name in plain words and how many associates, as a heading is; the typed Product tag
-       is for a book named on another record, so no chip and no drawn mark stand in the row */
+    /* 01 Dec 2026 (purposeful tables, Fable's plan B): the report card's book is its group row and how many associates. v1588 part 13 (his answer of 07 Dec 2026, "Remove them",
+       by his rule of 22 Oct 2026): the book is named by its typed Product tag (the chip), never in plain words; still no drawn mark */
     const heads = [...d.querySelectorAll("#clist tbody > tr.amb-table__group > th")].map((h) => [h.textContent, h.querySelector("svg.psym") ? "mark" : "", h.querySelector(".amb-chip") ? "chip" : ""]);
-    ok(heads.length === 2 && heads.every((h) => /^(Salt|Oil)$/.test(h[0]) && h[1] === "" && h[2] === "") && new Set(heads.map((h) => h[0])).size === 2,
-    "the report card's book headings are the book's name in plain words (a book with nobody is its name alone), no chip and no drawn mark: " + JSON.stringify(heads));
+    ok(heads.length === 2 && heads.every((h) => /^(Salt|Oil)$/.test(h[0]) && h[1] === "" && h[2] === "chip") && new Set(heads.map((h) => h[0])).size === 2,
+    "the report card's book headings are the book's chip (a book with nobody is its chip alone), never its name in plain words, and no drawn mark: " + JSON.stringify(heads));
     /* 22 Oct 2026: on Needs you a book is its typed Product tag, the name in its hue with its dot, and no drawn mark */
     byAct(d, "nav.needs").click(); await work.quiet();
     /* 16 Nov 2026, the move to Ambient (place F): on Needs you a book is Ambient's kind chip, the name in ink with its hue on the dot, and no drawn mark */

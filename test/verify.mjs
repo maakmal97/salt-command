@@ -22342,11 +22342,11 @@ await (async () => {
         && lab91.has("Bought") && lab91.has("Sold") && lab91.has("Brought in"),
         "the panel draws a row an associate under each book, in one table: " + drawn + " rows");
       /* F9 revised: a book with no reward draws the progress alone, every card of it, with no reward line and no bar */
-      /* a book's group row is its name and how many associates (his typed Product tag is for another record; a heading is plain words); a book is found by its place in the list */
+      /* a book's group row is its chip and how many associates (v1588 part 13, his answer of 07 Dec 2026: the book's chip, by his rule of 22 Oct 2026, never its name in plain words); a book is found by its place in the list */
       const tx91 = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
       const books91 = [...list91.querySelectorAll(".atable > tbody")].map((body, i) => {
         const p = snap91.products[i], name = String(p.product).toLowerCase().replace(/[^a-z]/g, ""), hd = body.querySelector("tr.amb-table__group > th");
-        return { h: i, alone: tx91(hd).startsWith(name.charAt(0).toUpperCase() + name.slice(1) + " · " + p.rows.length + (p.rows.length === 1 ? " associate" : " associates")) && !hd.querySelector(".amb-chip, svg.psym"),
+        return { h: i, alone: tx91(hd).startsWith(name.charAt(0).toUpperCase() + name.slice(1) + " · " + p.rows.length + (p.rows.length === 1 ? " associate" : " associates")) && !!hd.querySelector(".amb-chip") && !hd.querySelector("svg.psym"),
           cards: rowsOf91(body) }; });
       const bare91 = snap91.products.map((p, i) => [p, i]).filter(([p]) => p.rows.length && p.rows.every((r) => !r.reward)).map(([, i]) => i);
       const drawnBare91 = books91.filter((b) => bare91.includes(b.h));

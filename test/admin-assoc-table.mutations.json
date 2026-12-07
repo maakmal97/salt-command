@@ -44,8 +44,8 @@
  {
   "name": "how many is not said",
   "file": "stmt/owner.js",
-  "find": "var words=nBookName(p.product)+(p.rows.length?' · '+p.rows.length+(p.rows.length===1?' associate':' associates')+(tiered?'':' · no reward on this book'):'');",
-  "replace": "var words=nBookName(p.product);"
+  "find": "var said=p.rows.length?p.rows.length+(p.rows.length===1?' associate':' associates')+(tiered?'':' · no reward on this book'):'';",
+  "replace": "var said='';"
  },
  {
   "name": "no reward is not said",
@@ -56,8 +56,8 @@
  {
   "name": "a book nobody is on is counted",
   "file": "stmt/owner.js",
-  "find": "(p.rows.length?' · '+p.rows.length",
-  "replace": "(true?' · '+p.rows.length"
+  "find": "var said=p.rows.length?p.rows.length",
+  "replace": "var said=true?p.rows.length"
  },
  {
   "name": "the books come in reverse",
@@ -382,5 +382,11 @@
   "file": "src/drafter.js",
   "find": "under their partner price of RM ${round(fl.floor)}",
   "replace": "below their partner price of RM ${round(fl.floor)}"
+ },
+ {
+  "name": "v1588 part 13: the group row names its book in plain words again",
+  "file": "stmt/owner.js",
+  "find": "n.appendChild(nBook(p.product));",
+  "replace": "n.appendChild(document.createTextNode(p.product.charAt(0).toUpperCase()+p.product.slice(1)));"
  }
 ]

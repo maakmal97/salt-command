@@ -166,5 +166,11 @@
   "file": "stmt/owner.js",
   "find": "why:none?(commit>0.009?stockFig(commit)+' promised':'')",
   "replace": "why:days===0?(commit>0.009?stockFig(commit)+' promised':'')"
+ },
+ {
+  "name": "v1588 part 13: a stock row's title is the book's name in plain words again",
+  "file": "stmt/owner.js",
+  "find": "tt.appendChild(nBook(r.p));",
+  "replace": "tt.appendChild(document.createTextNode(r.p.charAt(0).toUpperCase()+r.p.slice(1)));"
  }
 ]

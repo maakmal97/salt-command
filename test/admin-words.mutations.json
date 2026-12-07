@@ -194,8 +194,8 @@
 {
 "name": "the report card heading draws the book's mark",
 "file": "stmt/owner.js",
-"find": "} else gh.textContent=words;",
-"replace": "} else { gh.textContent=words; gh.appendChild(psym(p.product,20)); }"
+"find": "} else words(gh);",
+"replace": "} else { words(gh); gh.appendChild(psym(p.product,20)); }"
 },
 {
 "name": "the Desk's sentence keeps its book",

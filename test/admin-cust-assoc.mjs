@@ -21,8 +21,8 @@ export async function run({ ok, pageWork }) {
     /* 01 Dec 2026: a book is its group row, its name and how many; its associates the rows of one Table under one head, which stacks where there is no room, the reward Ambient's meter */
     /* 1 */
     const heads = [...d.querySelectorAll("#clist tbody > tr.amb-table__group > th[scope=rowgroup]")];
-    ok(heads.length === 2 && J(heads.map(t)) === J(["Salt · 1 associate", "Oil · 1 associate · no reward on this book"]) && !d.querySelector("#clist .aprodhead, #clist .aprodtag") && !d.querySelector("#clist .amb-chip"),
-      "a book is its group row, its name and how many, no chip and no heading of its own: " + J(heads.map(t)));
+    ok(heads.length === 2 && J(heads.map(t)) === J(["Salt · 1 associate", "Oil · 1 associate · no reward on this book"]) && !d.querySelector("#clist .aprodhead, #clist .aprodtag") && heads.every((h) => !!h.querySelector(".amb-chip") && !/\b(Salt|Oil)\b/.test(h.textContent.replace(h.querySelector(".amb-chip").textContent, ""))),
+      "a book is its group row, its chip and how many (v1588 part 13: never its name in plain words, his rule of 22 Oct 2026), and no heading of its own: " + J(heads.map(t)));
     /* 2 */
     const tables = [...d.querySelectorAll("#clist table.amb-table--stack")];
     const rows = tables[0] ? [...tables[0].querySelectorAll("tbody tr:not(.amb-table__group)")] : [], row = rows[0] && [...rows[0].children];
