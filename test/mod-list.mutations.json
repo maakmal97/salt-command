@@ -22,5 +22,17 @@
   "file": "engine/apply.mjs",
   "find": "        else { delete it.target.listRM; delete it.target.listQty; }",
   "replace": "        else { }"
+ },
+ {
+  "name": "the same size keeps what stood even over the card",
+  "file": "engine/apply.mjs",
+  "find": "Math.min(card, was)",
+  "replace": "was"
+ },
+ {
+  "name": "a Modification is stamped again only at a new size",
+  "file": "engine/apply.mjs",
+  "find": "|| mod) && it.target.listRM != null && c.pricing) {",
+  "replace": "|| mod && +it.target.listQty !== +it.target.qty) && it.target.listRM != null && c.pricing) {"
  }
 ]

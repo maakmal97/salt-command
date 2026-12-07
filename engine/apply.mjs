@@ -1186,7 +1186,7 @@ function bookItem(book, it, c) {
       if (n.rowNote) it.target.note = String(n.rowNote) + " " + (it.target.note || "");
       /* 20 Oct 2026 (the associate reward, his rule 4): a restated size or goods takes their own price again, for the new size, off the
          pricing snapshot the drafter read (the extract's PRICING); nothing prices from it. 07 Dec 2026 (owed from v1584): by a Modification too,
-         which restates the size and the goods as newQty and newTotal and carries no fields, as the Median stamp below reads it */
+         which restates the size and the total as newQty and newTotal and carries no fields, as the Median stamp below reads it */
       const f = it.pay && it.pay.fields;
       const mod = !!it.pay && it.pay.kind === "Modification";
       if (it.dir !== "BUY" && (f && (f.qty != null || f.total != null || f.product != null || f.party != null) || mod) && it.target.listRM != null && c.pricing) {
