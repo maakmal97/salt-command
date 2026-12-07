@@ -603,7 +603,9 @@ function aHead(parts, o) {
       + '<button type="button" class="amb-pill amb-pill--quiet"' + (o.live ? ' id="aApprove"' : "") + ' data-approve data-act="bar.approve">Approve<span class="amb-segment__count" data-approve-n data-zero>0</span></button></div>' : "")
     + "</div></div>";
 }
-const aLead = (id) => '<p class="amb-lead" id="' + id + '">Reading.</p>';
+/* v1588 part 7 (Fable's place head review M2): a headline that speaks for some parts of its place only names them, as a section does (data-in), so Customers'
+   count of accounts stands over Accounts alone; the practice surface draws no Accounts part, so it never shows "Reading." there */
+const aLead = (id, parts) => '<p class="amb-lead" id="' + id + '"' + (parts ? ' data-in="' + parts + '"' : "") + ">Reading.</p>";
 /* 15 NOV 2026, THE MOVE TO AMBIENT (his answers of 14 Nov 2026: light and dark follow each device). ONE HEAD FOR EVERY PAGE THE SITE SERVES:
    no data-theme on the root, so Ambient follows the device; the page says it is drawn for both schemes, and the browser bar takes Lagoon's
    base in each (AMB_THEME, read out of the carried tokens by tools/stmt-style.mjs, never typed). The Night and Tide head script, its store
@@ -840,7 +842,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         /* CUSTOMERS: the people. Accounts is S9 9.2's list, one list for what Send and Review were: found by a word, narrowed by a
            filter, and a row opens the account beside the list from 860px, in its place below it on a phone. */
         + '<div id="oCustomers" class="aplace amb-place" data-in="customers" hidden>'
-        + aHero("Customers") + aHead(adminParts("customers", test), { acts: !test }) + aLead("mFoot")   /* the count of accounts, the rail's foot until 15 Nov 2026 */
+        + aHero("Customers") + aHead(adminParts("customers", test), { acts: !test }) + aLead("mFoot", "customers.accounts")   /* the count of accounts, the rail's foot until 15 Nov 2026 */
         + '<div class="abody amb-place">'
         + '<div id="oAccts" class="amb-place" data-in="customers.accounts">'
         /* 16 Nov 2026, the move to Ambient (place H): a notice leads, money first, then the find field and the filters, counted, as Ambient's Search and Filters; the accounts are

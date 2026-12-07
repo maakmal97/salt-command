@@ -328,5 +328,17 @@
   "file": "stmt/owner.js",
   "find": "if(said!==null&&said!==placeNow+'.'+partNow){ status.removeAttribute('data-said'); said=null; }",
   "replace": ""
+ },
+ {
+  "name": "v1588 part 7: a headline's parts dropped (Customers' count over every part)",
+  "file": "stmt/page.js",
+  "find": "(parts ? ' data-in=\"' + parts + '\"' : \"\")",
+  "replace": "\"\""
+ },
+ {
+  "name": "v1588 part 7: the practice page given Accounts' headline on Messages",
+  "file": "stmt/page.js",
+  "find": "aLead(\"mFoot\", \"customers.accounts\")",
+  "replace": "aLead(\"mFoot\", test ? \"customers.messages\" : \"customers.accounts\")"
  }
 ]

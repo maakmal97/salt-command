@@ -17,6 +17,8 @@
  *       Approve is the current view (aria-current) on its own part alone
  *   H10 (v1588 part 6, L7) an answer for the only order of a stage, whose card has gone, is shown on the headline, a repaint of the part leaves it, and a
  *       part taken lets it go
+ *   H11 (v1588 part 7, M2) Customers' count of accounts stands over Accounts alone, hidden on Messages, Links and Associates; on the practice
+ *       surface no headline in sight still says "Reading." once the reads settle, on any place
  * Geometry is measured in Chromium (the session's shots: every place at 360, 390, 430, 768, 1180, 1536 and 1920, rows at one height and top);
  * jsdom lays nothing out, so these read markup, rules and state. */
 import { JSDOM } from "jsdom";
@@ -211,6 +213,25 @@ export async function run({ ok, pageWork }) {
     ok(!kept[0] && kept[1] === "Agreed and sent to the Desk." && kept[2] && after[0] && after[1] !== "Agreed and sent to the Desk.",
       "a repaint of the part leaves the answer in sight, and taking another part lets it go: " + JSON.stringify([kept, after]));
   } finally { h10.w.close(); }
+  /* H11 */
+  const h11 = await richOwnerPage({ pageWork });
+  try {
+    await h11.work.quiet();
+    const D = h11.d, foot = () => D.getElementById("mFoot"), seen = (e) => !!e && !e.closest("[hidden]");
+    await h11.click(byAct(D, "nav.customers"));
+    const parts = [["accounts", seen(foot()), foot().textContent]];
+    for (const k of ["messages", "links", "associates"]) { await h11.click(byAct(D, "part.customers." + k)); parts.push([k, seen(foot())]); }
+    ok(parts[0][1] && / accounts$/.test(parts[0][2]) && parts.slice(1).every((x) => !x[1]), "Customers' count of accounts stands over Accounts alone: " + JSON.stringify(parts));
+  } finally { h11.w.close(); }
+  const pr = await richOwnerPage({ pageWork, landing: (a, b, o) => landingPage(a, b, o, null, true) });
+  try {
+    await pr.work.quiet();
+    const D = pr.d, reading = () => [...D.querySelectorAll("#roster .amb-lead")].filter((e) => !e.closest("[hidden]") && e.textContent.trim() === "Reading.").map((e) => e.id);
+    const navs = [...new Set([...D.querySelectorAll('#roster [data-act^="nav."]')].map((b) => b.getAttribute("data-act")))];
+    const left = [];
+    for (const a of navs) { const b = byAct(D, a); if (!b || b.disabled) continue; await pr.click(b); await pr.work.quiet(); const r = reading(); if (r.length) left.push([a, r]); }
+    ok(navs.includes("nav.messages") && !left.length, "on the practice surface no headline in sight still says Reading. once the reads settle: " + JSON.stringify([navs, left]));
+  } finally { pr.w.close(); }
   const z = await richOwnerPage({ pageWork, bare: true, review: () => ({ ok: true, orders: [], drafts: [], queue: [] }) });
   try {
     await z.work.quiet();

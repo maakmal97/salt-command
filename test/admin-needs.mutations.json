@@ -819,7 +819,7 @@
  {
   "name": "the headline is the hero's line again (22 Nov 2026, the place head)",
   "file": "stmt/page.js",
-  "find": "const aLead = (id) => '<p class=\"amb-lead\" id=\"'",
-  "replace": "const aLead = (id) => '<p class=\"amb-hero__sub\" id=\"'"
+  "find": "const aLead = (id, parts) => '<p class=\"amb-lead\" id=\"'",
+  "replace": "const aLead = (id, parts) => '<p class=\"amb-hero__sub\" id=\"'"
  }
 ]
