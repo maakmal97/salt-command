@@ -22,6 +22,7 @@ import { makerTrips } from "../src/maker-inputs.js";
 import { plan } from "../tools/fold.mjs";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { richOwnerPage, byAct } from "./maker-act.mjs";
+import { orderBook } from "./orderbook-harness.mjs";
 
 const J = JSON.stringify, E = POSITION_ENGINE;
 const D = "2026-10-14", T = "t1791900000000", T3 = "t1791900000003";
@@ -70,7 +71,8 @@ async function fixture() {
   };
   const key = "trips-local-capability-0123456789abcdef";
   const deskEnv = { SALT_QUEUE: new Store(), SALT_LEDGER: D1, COUNTER_MAKER_KEY: key };
-  const env = { STMT: new Store(), COUNTER_MAKER_KEY: key, DESK_MAKER: { fetch: (request) => desk.fetch(request, deskEnv, { waitUntil() {} }) } };
+  const obk = orderBook({});
+  const env = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: new Store(), COUNTER_MAKER_KEY: key, DESK_MAKER: { fetch: (request) => desk.fetch(request, deskEnv, { waitUntil() {} }) } };
   const call = async (path, body) => {
     const res = await handleMaker(new Request("https://counter.test" + path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: J(body) }),
       env, path, { email: "maakmal97@icloud.com" });

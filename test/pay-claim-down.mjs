@@ -4,6 +4,8 @@
  * payDownKept: the fresh /state.json, else the baked flags OR the last fresh word kept in KV `paydown`) and refuses, before the
  * move, a rail choice or a claim whose body names a suspended account, on the account road and on an order's method and pay.
  * Each check is proved red by its own mutation (test/pay-claim-down.mutations.json, run with tools/section.mjs). */
+import { orderBook } from "./orderbook-harness.mjs";
+
 export async function run({ ok, KV }) {
   const PS = await import("../stmt/paystate.js");
   const O = await import("../stmt/orders.js");
@@ -29,16 +31,17 @@ export async function run({ ok, KV }) {
   const stateOf = (m) => new Response(JSON.stringify({ maintenance: m, order: [] }));
   const mkEnv = (state) => {
     const calls = [];
-    return { calls, env: { STMT_DESK_KEY: "desk-key", STMT: new KV(), QRCMD: { fetch: async (u) => { calls.push(String(u)); if (state instanceof Error) throw state; return /state\.json$/.test(String(u)) ? stateOf(state) : new Response("", { status: 404 }); } } } };
+    const bk = orderBook({});
+    return { calls, bk, env: { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT_DESK_KEY: "desk-key", STMT: new KV(), QRCMD: { fetch: async (u) => { calls.push(String(u)); if (state instanceof Error) throw state; return /state\.json$/.test(String(u)) ? stateOf(state) : new Response("", { status: 404 }); } } } };
   };
   const U = "abcd-efgh";
   const claimOf = (method, account, n) => Object.assign({ amount: 12, method, rid: "r" + n }, account ? { account } : {});
-  const filed = async (env) => (await env.STMT.list({ prefix: "aclaim:" })).keys.length;
+  const filed = async (w) => w.bk.db.prepare("SELECT COUNT(*) AS n FROM acl").get().n;
 
   const D = mkEnv({ maybank: true, instapay: true, tngbiz: true });
   const SD = { "X-Stmt-Session": await O.mintSession(D.env, U) };
   const r1 = await call(D.env, "/account/claim", SD, claimOf("transfer", "maybank", 1));
-  ok(r1.status === 409 && r1.b.code === "railDown" && (await filed(D.env)) === 0, "a claim on the account naming a suspended account is refused railDown and nothing is filed: " + r1.status + " " + r1.b.code);
+  ok(r1.status === 409 && r1.b.code === "railDown" && (await filed(D)) === 0, "a claim on the account naming a suspended account is refused railDown and nothing is filed: " + r1.status + " " + r1.b.code);
   const r1j = await call(D.env, "/account/claim", SD, claimOf("jompay", "instapay", 2));
   ok(r1j.status === 409 && r1j.b.code === "railDown", "and so is a JomPAY claim on a suspended biller: " + r1j.status + " " + r1j.b.code);
   const r1t = await call(D.env, "/account/claim", SD, claimOf("tngbiz", null, 3));
@@ -47,7 +50,7 @@ export async function run({ ok, KV }) {
   const UP = mkEnv({ maybank: false });
   const SU = { "X-Stmt-Session": await O.mintSession(UP.env, U) };
   const r2 = await call(UP.env, "/account/claim", SU, claimOf("transfer", "maybank", 4));
-  ok(r2.status === 200 && r2.b.ok === true && (await filed(UP.env)) === 1 && UP.calls.some((u) => /state\.json$/.test(u)),
+  ok(r2.status === 200 && r2.b.ok === true && (await filed(UP)) === 1 && UP.calls.some((u) => /state\.json$/.test(u)),
     "with the account up in Salt QR the same claim is recorded, its state read fresh: " + r2.status + " " + (r2.b.code || ""));
 
   /* the state unreadable: the last fresh word kept in KV still holds his suspension */

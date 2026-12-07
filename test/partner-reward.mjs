@@ -16,6 +16,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { FROZEN_BOOK, LIVE_BOOK, frozenBook } from "./frozen.mjs";
+import { orderBook } from "./orderbook-harness.mjs";
 
 class KV {
   constructor() { this.m = new Map(); }
@@ -111,7 +112,7 @@ export async function run({ ok }) {
     const LOT60 = { rid: "p1", product: "salt", date: "2026-10-01", receivedOn: "2026-10-01", qty: 12.5, total: 750, cash: 750 };
     const state = { REWARD: scheme(SINCE), REWARD_OPEN: { [PA]: open0(0.9) }, associates: [PA], partners: [PA], roster: [PA, PA + "-R"], INTRODUCTIONS: [], PEOPLE: { departed: [] },
       PRODUCTS: { salt: { reward: true } }, PROD_OPENING: { salt: { qty: 0, costPerKg: null } }, PRICING, OPEN: { byKey: {}, position: {} } };
-    const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
+    const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
     await dkv.put("stmt-users", J({ "cpab-cdef": PA }));
     const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) }, SALT_LEDGER: mirror(state, [], [LOT60], "v900") };
     const place = async (total) => (await O.placeOrder(senv, "cpab-cdef", { product: "salt", qty: 12.5, mode: "collect", unit: total / 12.5, total, week: "" })).order;

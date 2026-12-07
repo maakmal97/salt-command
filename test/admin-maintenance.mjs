@@ -22,6 +22,7 @@
 import { webcrypto } from "node:crypto";
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 import { Store } from "./maker-order-controls.mjs";
+import { orderBook } from "./orderbook-harness.mjs";
 
 const t = (n) => (n ? n.textContent.replace(/\s+/g, " ").trim() : "");
 const OWNER = { email: "maakmal97@icloud.com" };
@@ -73,7 +74,8 @@ export async function run({ ok, pageWork }) {
       env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) }));
   }
   const wrap = { salt: "s", iv: "i", ct: "c" };
-  const wenv = { STMT: store, STMT_HANDOVER_KEY: "handover-fixture-key", STMT_MASTER: "master-fixture" };
+  const obk = orderBook({});
+  const wenv = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: store, STMT_HANDOVER_KEY: "handover-fixture-key", STMT_MASTER: "master-fixture" };
   const sCust = await mintSession(wenv, CUST, "password"), sAdm = await mintSession(wenv, ADM, "password");
   const wcall = (e, path, { method = "GET", session, body, accept, headers } = {}) => Worker.fetch(new Request("https://k7m3p2.example" + path, {
     method, headers: { ...(body === undefined ? {} : { "content-type": "application/json" }), ...(session ? { "X-Stmt-Session": session } : {}),
@@ -342,11 +344,12 @@ export async function run({ ok, pageWork }) {
   const CSTMT = { get: async (k, type) => { const v = ckv.get(k); return v == null ? null : type === "json" ? JSON.parse(v) : v; },
     put: async (k, v) => { ckv.set(k, v); }, delete: async (k) => { ckv.delete(k); },
     list: async ({ prefix = "" } = {}) => ({ keys: [...ckv.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
-  const cenv = { STMT: CSTMT, STMT_VAPID_PUBLIC_KEY: "maint-public", STMT_VAPID_SUBJECT: "mailto:a@b.test",
+  const cbk = orderBook({});
+  const cenv = { ORDERBOOK: cbk.ns, ORDER_STORE: "object", STMT: CSTMT, STMT_VAPID_PUBLIC_KEY: "maint-public", STMT_VAPID_SUBJECT: "mailto:a@b.test",
     STMT_VAPID_PRIVATE_JWK: JSON.stringify(await webcrypto.subtle.exportKey("jwk", vp.privateKey)) };
   const CU = "wxyz-abcd", ep = "https://push.example/" + CU;
   ckv.set("push:" + CU + ":" + await endpointId(ep), JSON.stringify({ endpoint: ep, at: new Date().toISOString() }));
-  ckv.set("order:" + CU + ":20261101010101-mt1", JSON.stringify(done("20261101010101-mt1", ago(24 * 3), { u: CU, moved: 1, movedOn: kl(-3), paid: 0, total: 100 })));
+  cbk.book.append(null, CU, "20261101010101-mt1", { kind: "copy", at: ago(24 * 3), order: done("20261101010101-mt1", ago(24 * 3), { u: CU, moved: 1, movedOn: kl(-3), paid: 0, total: 100 }) }, null);
   const slotAt = Date.parse(kl(2) + "T02:00:00Z"), ahead = new Date(slotAt + 3600e3).toISOString().replace(/\.\d{3}Z$/, "Z");   /* 10:00 in Kuala Lumpur */
   const realFetch = globalThis.fetch, realLog = console.log;
   let wakes = 0;

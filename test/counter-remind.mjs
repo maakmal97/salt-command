@@ -29,6 +29,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { open, done, ord, until, kl, ago } from "./counter-b-kit.mjs";
 import { endpointId } from "../stmt/push.js";
+import { orderBook } from "./orderbook-harness.mjs";
 
 const b64u = (a) => Buffer.from(a).toString("base64url");
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
@@ -116,8 +117,8 @@ export async function run({ ok, pageWork }) {
   /* ---- the Worker ---- */
   const stmtW = (await import("../stmt/worker.js")).default, WD = await import("../stmt/words.js"), SW = await import("../stmt/sw.js");
   const vp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const kv = new KV();
-  const env = { STMT: kv, STMT_VAPID_PUBLIC_KEY: "remind-public", STMT_VAPID_SUBJECT: "mailto:a@b.test", STMT_VAPID_PRIVATE_JWK: J(await crypto.subtle.exportKey("jwk", vp.privateKey)) };
+  const kv = new KV(), obk = orderBook({});
+  const env = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: kv, STMT_VAPID_PUBLIC_KEY: "remind-public", STMT_VAPID_SUBJECT: "mailto:a@b.test", STMT_VAPID_PRIVATE_JWK: J(await crypto.subtle.exportKey("jwk", vp.privateKey)) };
   const phones = {}, ownerOf = {}, hits = [], logs = [];
   const subscribe = async (u) => { const ph = await phone(), ep = "https://push.example/" + u; phones[u] = ph; ownerOf[ep] = u; await kv.put("push:" + u + ":" + await endpointId(ep), J({ endpoint: ep, keys: ph.keys, at: new Date().toISOString() })); };
   for (const u of [UA, UB, UT, UC]) await subscribe(u);
@@ -158,7 +159,7 @@ export async function run({ ok, pageWork }) {
 
     /* W5, W6: a practice account, and a customer the chase is waking */
     await seed({ [UT]: D(-9), [UC]: D(-9) });
-    await kv.put("order:" + UC + ":20261101010101-wc1", J(done("20261101010101-wc1", ago(24 * 3), { u: UC, moved: 1, movedOn: D(-3), paid: 0, total: 100 })));
+    obk.book.append(null, UC, "20261101010101-wc1", { kind: "copy", at: ago(24 * 3), order: done("20261101010101-wc1", ago(24 * 3), { u: UC, moved: 1, movedOn: D(-3), paid: 0, total: 100 }) }, null);
     const t5 = await tick(at(2, "02"));
     ok(kinds(t5, UT).length === 0 && await kv.get("reminded:" + UT) === null, "W5 a practice account in the list is never woken and never marked: " + J(t5));
     ok(J(kinds(t5, UC)) === J(["due"]) && await kv.get("reminded:" + UC) === null,
@@ -166,7 +167,7 @@ export async function run({ ok, pageWork }) {
     /* W8: an order of theirs open on the Counter */
     await subscribe(UD);
     await seed({ [UD]: D(-9) }, 3);
-    await kv.put("order:" + UD + ":20261101010102-wd1", J(ord("20261101010102-wd1", "placed", ago(5), { u: UD })));
+    obk.book.append(null, UD, "20261101010102-wd1", { kind: "copy", at: ago(5), order: ord("20261101010102-wd1", "placed", ago(5), { u: UD }) }, null);
     const t8 = await tick(at(3, "02"));
     ok(kinds(t8, UD).length === 0 && await kv.get("reminded:" + UD) === null, "W8 a customer with an order open on the Counter is not reminded at the send, and not marked: " + J(t8));
     /* W9: a list stamped three days ago sends nothing, marks nothing */

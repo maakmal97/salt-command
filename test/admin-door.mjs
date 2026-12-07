@@ -23,6 +23,7 @@ import { Store } from "./maker-order-controls.mjs";
 import { mintSession } from "../stmt/orders.js";
 import { adminMap, ADMIN_COOKIE, ADMIN_CODE_RE } from "../stmt/admins.js";
 import { idOf, devPrefix } from "../stmt/signin.js";
+import { orderBook } from "./orderbook-harness.mjs";
 
 const BUILD = "d".repeat(16);
 
@@ -111,7 +112,8 @@ export async function run({ ok, pageWork }) {
   const store = new Store(), team = "door-fixture", audience = "door-audience", kid = "door-key";
   const signing = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
-  const envOff = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "door-local-master", ADMIN_DOOR: "" };
+  const obk = orderBook({});
+  const envOff = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "door-local-master", ADMIN_DOOR: "" };
   const envOn = Object.assign({}, envOff, { ADMIN_DOOR: "1" });
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {

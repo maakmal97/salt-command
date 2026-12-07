@@ -4,6 +4,7 @@ import { webcrypto } from "node:crypto";
 import { landingPage } from "../stmt/page.js";
 
 import { wakeForms } from "./maker-act.mjs";
+import { orderBook } from "./orderbook-harness.mjs";
 const OWNER = { email: "maakmal97@icloud.com" };
 const KEY = "counter-queue-withdrawal-test-key-0123456789";
 
@@ -48,7 +49,8 @@ export function world(DatabaseSync, worker, handleMaker) {
     }
   };
   const deskEnv = { SALT_LEDGER: d1, SALT_QUEUE: kv, COUNTER_MAKER_KEY: KEY };
-  const counterEnv = { STMT: kv, COUNTER_MAKER_KEY: KEY,
+  const obk = orderBook({});
+  const counterEnv = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: kv, COUNTER_MAKER_KEY: KEY,
     DESK_MAKER: { fetch: (request) => worker.fetch(request, deskEnv, { waitUntil() {} }) } };
   const call = (path, method = "GET", body) => handleMaker(new Request("https://counter.test" + path, {
     method, ...(body === undefined ? {} : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) })

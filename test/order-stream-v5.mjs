@@ -51,14 +51,14 @@ export async function run({ ok }) {
   const O = await import("../stmt/orders.js");
   const { previewOrder } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
+  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
   await dkv.put("stmt-users", J({ "wxyz-abcd": customer, "wxyz-ijkl": customer }));
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) }, SALT_LEDGER: mirror };
   let k = 0;
   const put = async (u, p, sheet, set) => { const r = await O.placeOrder(senv, u, { product: p, qty: 1, mode: "deliver", place: "Taman Rekaan", unit: cardOf(customer, p, 1), total: cardOf(customer, p, 1),
       forFriend: false, week: "", sheet, rid: "v5-desk-order-" + String(++k).padStart(4, "0") + "-pad" }, "desk");
     if (!r.order) throw new Error(J(r));
-    const key = "order:" + u + ":" + r.order.id, d = JSON.parse(skv.m.get(key)); Object.assign(d, { at: AT }, set || {}); skv.m.set(key, J(d)); return d; };
+    const d = sbk.book.order(u, r.order.id); Object.assign(d, { at: AT }, set || {}); sbk.book.append(null, u, r.order.id, { kind: "copy", at: new Date().toISOString(), order: d }, null); return d; };
   /* the first line is the first by id, as the Desk reads it: two placed in one second sort by their ids' own tails */
   const sorted = (xs) => xs.slice().sort((x, y) => String(x.id).localeCompare(String(y.id)));
   const [first, second] = sorted([await put("wxyz-abcd", "salt", sh), await put("wxyz-abcd", "oil", sh)]);
@@ -76,7 +76,7 @@ export async function run({ ok }) {
   const p3 = await previewOrder(denv, second.id, { delivery: 0 }, nowD);
   ok(p3 && p3.ok && p3.row.trip === trip && !(+p3.row.delivery > 0), "P3 at no delivery it joins the trip: " + J(p3 && (p3.ok ? [p3.row.trip, p3.row.delivery] : p3.error)));
   /* the first line's row waits dated the day before: the second cannot be one day's trip with it, so it stands alone */
-  const key1 = "order:wxyz-abcd:" + first.id, d1 = JSON.parse(skv.m.get(key1)); d1.queued = { ack: "2031-01-04T03:00:00.000Z" }; d1.status = "acknowledged"; skv.m.set(key1, J(d1));
+  const d1 = sbk.book.order("wxyz-abcd", first.id); d1.queued = { ack: "2031-01-04T03:00:00.000Z" }; d1.status = "acknowledged"; sbk.book.append(null, "wxyz-abcd", first.id, { kind: "copy", at: new Date().toISOString(), order: d1 }, null);
   drafts["2031-01-04T03:00:00.000Z"] = { status: "pending", entry: J({ at: "2031-01-04T03:00:00.000Z", payload: { date: "2031-01-04" } }) };
   const p4 = await previewOrder(denv, second.id, { delivery: 0 }, nowD);
   const p4c = await previewOrder(denv, second.id, { delivery: 10 }, nowD);
@@ -100,7 +100,7 @@ export async function run({ ok }) {
   /* P10: the first line's row is today's, but a second line's is another day's: the third cannot be one day's trip with them, so it takes its own charge */
   const sh4 = "a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b";
   const [g1, g2, g3] = sorted([await put("wxyz-abcd", "salt", sh4 + "a"), await put("wxyz-abcd", "oil", sh4 + "a"), await put("wxyz-abcd", "rice", sh4 + "a")]);
-  const ackOf = (o, at) => { const kk = "order:wxyz-abcd:" + o.id, d = JSON.parse(skv.m.get(kk)); d.queued = { ack: at }; d.status = "acknowledged"; skv.m.set(kk, J(d)); };
+  const ackOf = (o, at) => { const d = sbk.book.order("wxyz-abcd", o.id); d.queued = { ack: at }; d.status = "acknowledged"; sbk.book.append(null, "wxyz-abcd", o.id, { kind: "copy", at: new Date().toISOString(), order: d }, null); };
   ackOf(g1, "2031-01-05T01:30:00.000Z"); ackOf(g2, "2031-01-04T01:30:00.000Z");
   drafts["2031-01-05T01:30:00.000Z"] = { status: "pending", entry: J({ at: "2031-01-05T01:30:00.000Z", payload: { date: "2031-01-05" } }) };
   drafts["2031-01-04T01:30:00.000Z"] = { status: "pending", entry: J({ at: "2031-01-04T01:30:00.000Z", payload: { date: "2031-01-04" } }) };
@@ -109,7 +109,7 @@ export async function run({ ok }) {
   ok(p10 && p10.ok && !p10.row.trip && +p10.row.delivery === 10,
     "P10 with the first line's row today's but another line's another day's, a third line is no trip and takes its own charge: " + J(p10 && (p10.ok ? [p10.row.trip || null, p10.row.delivery] : p10.error)));
   /* the first line cancelled, the next carries the delivery */
-  const key3 = "order:wxyz-ijkl:" + third.id, d3 = JSON.parse(skv.m.get(key3)); d3.status = "cancelled"; skv.m.set(key3, J(d3));
+  const d3 = sbk.book.order("wxyz-ijkl", third.id); d3.status = "cancelled"; sbk.book.append(null, "wxyz-ijkl", third.id, { kind: "copy", at: new Date().toISOString(), order: d3 }, null);
   const p6 = await previewOrder(denv, fourth.id, { delivery: 10 }, nowD);
   ok(p6 && p6.ok && +p6.row.delivery === 10 && p6.row.trip === tripOf(fourth), "P6 with the first line cancelled, the next carries the delivery: " + J(p6 && (p6.ok ? [p6.row.trip, p6.row.delivery] : p6.error)));
 

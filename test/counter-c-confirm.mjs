@@ -15,6 +15,7 @@
  *   9  the cron files the figure at an hour with no chase slot, and a throw in it leaves the chase running
  *  10  GET /hours carries {mins, n} and nothing else of the orders, and drops a figure over three hours old */
 import { webcrypto } from "node:crypto";
+import { orderBook } from "./orderbook-harness.mjs";
 
 class KV {
   constructor() { this.m = new Map(); this.opts = new Map(); }
@@ -104,7 +105,7 @@ export async function run({ ok }) {
   /* ---- 9 ---- */
   const stmtW = (await import("../stmt/worker.js")).default;
   const kp = await webcrypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const envOf = async (kv) => ({ STMT: kv, STMT_VAPID_PUBLIC_KEY: "pubc", STMT_VAPID_PRIVATE_JWK: JSON.stringify(await webcrypto.subtle.exportKey("jwk", kp.privateKey)), STMT_VAPID_SUBJECT: "mailto:a@b.test" });
+  const envOf = async (kv, bk) => ({ ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_VAPID_PUBLIC_KEY: "pubc", STMT_VAPID_PRIVATE_JWK: JSON.stringify(await webcrypto.subtle.exportKey("jwk", kp.privateKey)), STMT_VAPID_SUBJECT: "mailto:a@b.test" });
   const logs = [], hits = [], realFetch = globalThis.fetch;
   const tick = async (at, env) => {
     const w = [], realLog = console.log;
@@ -114,18 +115,18 @@ export async function run({ ok }) {
   };
   globalThis.fetch = async (url) => { hits.push(String(url)); return new Response("", { status: 201 }); };
   try {
-    const kv = new KV(), env = await envOf(kv);
+    const kv = new KV(), bk = orderBook({}), env = await envOf(kv, bk);
     await kv.put("maker:hours", J({ schedule: WEEK }));
-    for (const o of set(Array(12).fill(30))) await kv.put("order:" + o.u + ":" + o.id, J(o));
+    for (const o of set(Array(12).fill(30))) bk.book.append(null, o.u, o.id, { kind: "copy", at: o.at, order: o }, null);
     await tick("2026-10-20T17:00:00Z", env);    /* 01:00 MYT: no chase slot */
     const filed = await kv.get("confirm:within", "json");
     ok(filed && filed.mins === 30 && filed.n === 12 && filed.at === "2026-10-20T17:00:00.000Z",
       "the cron files the figure at 01:00, an hour with no chase slot: " + J(filed));
-    const kv2 = new KV(), env2 = await envOf(kv2);
+    const kv2 = new KV(), bk2 = orderBook({}), env2 = await envOf(kv2, bk2);
     await kv2.put("maker:hours", J({ schedule: { days: [1, 2] } }));   /* a stored schedule that no longer validates: hoursStatus throws */
-    await kv2.put("order:aaaa-bbbb:20261019000000-a1", J({ id: "20261019000000-a1", u: "aaaa-bbbb", at: "2026-10-19T02:00:00Z", status: "acknowledged", qty: 2, total: 200,
+    bk2.book.append(null, "aaaa-bbbb", "20261019000000-a1", { kind: "copy", at: "2026-10-19T02:00:00Z", order: { id: "20261019000000-a1", u: "aaaa-bbbb", at: "2026-10-19T02:00:00Z", status: "acknowledged", qty: 2, total: 200,
       delivery: 0, paid: 50, moved: 2, movedOn: "2026-10-19", rateAsk: "2026-10-19T12:00:00Z",
-      history: [{ at: "2026-10-19T02:00:00Z", status: "placed" }, { at: "2026-10-19T02:30:00Z", status: "acknowledged" }] }));
+      history: [{ at: "2026-10-19T02:00:00Z", status: "placed" }, { at: "2026-10-19T02:30:00Z", status: "acknowledged" }] } }, null);
     await kv2.put("push:aaaa-bbbb:aa11", J({ endpoint: "https://push.example/aaaa-bbbb", at: "2026-10-19T00:00:00Z" }));
     logs.length = 0;
     await tick("2026-10-20T02:00:00Z", env2);   /* 10:00 MYT, a chase slot */
@@ -134,7 +135,7 @@ export async function run({ ok }) {
   } finally { globalThis.fetch = realFetch; }
 
   /* ---- 10 ---- */
-  const kv3 = new KV(), env3 = await envOf(kv3);
+  const kv3 = new KV(), bk3 = orderBook({}), env3 = await envOf(kv3, bk3);
   const hours = async () => (await (await stmtW.fetch(new Request("https://counter.fixture.test/hours"), env3, { waitUntil() {} })).json());
   await kv3.put("maker:hours", J({ schedule: WEEK }));
   await kv3.put("confirm:within", J({ mins: 45, n: 30, at: new Date(Date.now() - 3600000).toISOString(), orders: ["x"] }));

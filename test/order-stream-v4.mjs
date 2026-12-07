@@ -124,14 +124,14 @@ export async function run({ ok }) {
   const O = await import("../stmt/orders.js");
   const { previewOrder } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
+  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
   await dkv.put("stmt-users", J({ "wxyz-abcd": customer, "wxyz-ijkl": customer, "wxyz-efgh": assoc }));
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) }, SALT_LEDGER: mirror };
   /* the order book is the KV road here, so an order is written as his road would leave it: placed now, then its day set */
   let k = 0;
   const put = async (u, x) => { const r = await O.placeOrder(senv, u, Object.assign({ product: "salt", qty: 1, mode: "collect", unit: cardOf(u === "wxyz-efgh" ? assoc : customer, 1),
       total: cardOf(u === "wxyz-efgh" ? assoc : customer, 1), place: "", forFriend: false, week: "", rid: "v4-desk-order-" + String(++k).padStart(4, "0") + "-pad" }, x.body || {}), "desk");
-    const key = "order:" + u + ":" + r.order.id, d = JSON.parse(skv.m.get(key)); Object.assign(d, x.set || {}); skv.m.set(key, J(d)); return d; };
+    const d = sbk.book.order(u, r.order.id); Object.assign(d, x.set || {}); sbk.book.append(null, u, r.order.id, { kind: "copy", at: new Date().toISOString(), order: d }, null); return d; };
   const AT = "2031-01-05T01:00:00.000Z";
   const before = await put("wxyz-abcd", { set: { on: "2030-12-31", at: AT } });
   const p1 = await previewOrder(denv, before.id, { delivery: 0 }, nowD);

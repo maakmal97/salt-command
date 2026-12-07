@@ -8,6 +8,7 @@ import { handleMaker } from "../stmt/maker.js";
 import { landingPage } from "../stmt/page.js";
 import { contentKey, wrapKey } from "../tools/stmt-crypto.mjs";
 import { tile, wakeForms } from "./maker-act.mjs";
+import { orderBook } from "./orderbook-harness.mjs";
 
 export async function run({ ok }) {
   const check = ok || ((condition, message) => { if (!condition) throw new Error(message); });
@@ -81,7 +82,8 @@ export async function run({ ok }) {
     delete: async (name) => { map.delete(name); },
     list: async ({ prefix = "" } = {}) => ({ keys: [...map.keys()].filter((name) => name.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
   const deskEnv = { SALT_LEDGER: d1, SALT_QUEUE: kv, COUNTER_MAKER_KEY: key, REQUIRE_ACCESS: "0", VAULT_STORE: "pair" };
-  const bridged = [], counterEnv = { STMT: kv, COUNTER_MAKER_KEY: key,
+  const obk = orderBook({});
+  const bridged = [], counterEnv = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: kv, COUNTER_MAKER_KEY: key,
     DESK_MAKER: { fetch: async (request) => {
       const path = new URL(request.url).pathname;
       const body = request.method === "POST" ? await request.clone().json() : null;

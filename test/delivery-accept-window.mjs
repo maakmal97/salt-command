@@ -9,6 +9,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { webcrypto } from "node:crypto";
 import { cardOf } from "./maker-act.mjs";
+import { orderBook } from "./orderbook-harness.mjs";
 
 const REPO = join(import.meta.dirname, "..");
 const wait = async (f) => { for (let i = 0; i < 200 && !f(); i++) await new Promise((r) => setTimeout(r, 15)); return f(); };
@@ -52,9 +53,9 @@ export async function run({ ok, KV, assets }) {
   ok(rv1.ev && rv1.ev.kind === "mark" && rv2.status === 409 && rv3.ev && rv3.ev.kind === "mark",
     "the review is reserved with or without the window named, and refused when the order has a window the desk did not name: " + JSON.stringify([rv1.ev && rv1.ev.kind, rv2.status, rv3.ev && rv3.ev.kind]));
   /* a window gone by the time the row is approved is left off, and the order still moves */
-  const kv = new KV(), past = { id: "20261009010000-pppp", u: "abcd-efgh", status: "placed", mode: "deliver", qty: 1, total: 100, at: "2026-10-09T01:00:00Z", history: [], msgs: [] };
-  await kv.put("order:abcd-efgh:" + past.id, JSON.stringify(past));
-  const mv = await O.deskMove({ STMT: kv }, "abcd-efgh", past.id, { status: "acknowledged", delivery: 0, slot: "2026-10-09T08", slotSpan: "08:00-12:00" });
+  const kv = new KV(), obk = orderBook({}), past = { id: "20261009010000-pppp", u: "abcd-efgh", status: "placed", mode: "deliver", qty: 1, total: 100, at: "2026-10-09T01:00:00Z", history: [], msgs: [] };
+  obk.book.append(null, "abcd-efgh", past.id, { kind: "copy", at: past.at, order: past }, null);
+  const mv = await O.deskMove({ ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: kv }, "abcd-efgh", past.id, { status: "acknowledged", delivery: 0, slot: "2026-10-09T08", slotSpan: "08:00-12:00" });
   ok(mv.order && mv.order.status === "acknowledged" && !mv.order.slot && !mv.order.slotSpan, "a window already past when the order moves is left off, and the order is acknowledged: " + JSON.stringify(mv.order && [mv.order.status, mv.order.slot]));
 
   /* 3. END TO END: Accept on the desk Worker, the row approved, the order moved with the window cut to the Counter's hours */
@@ -77,7 +78,7 @@ export async function run({ ok, KV, assets }) {
       .run("sales", seq++, "h" + seq, JSON.stringify({ rid: "s9" + seq, customer: C1, date: d, qty: 1, total: 100, cash: 100, deliveredQty: 1, deliveredOn: d, paidOn: d }));
     setState("roster", [C1]); setState("PRICING", PRICING); setState("OPEN", { byKey: {}, position: {} });
     db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-    const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+    const skv = new KV(), sbk = orderBook({}), dkv = new KV(), senv = { ORDERBOOK: sbk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
     /* the Counter's hours: every day 09:00 to 18:00 */
     await skv.put("maker:hours", JSON.stringify({ schedule: { days: Array.from({ length: 7 }, () => ({ open: "09:00", close: "18:00" })) } }));
     await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));

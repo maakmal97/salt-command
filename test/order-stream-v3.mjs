@@ -8,6 +8,7 @@
 import { readBook } from "../tools/book.mjs";
 import { siteTwins, twinCandidates } from "../engine/stages.mjs";
 import PRICING_ENGINE from "../engine/pricing.mjs";
+import { orderBook } from "./orderbook-harness.mjs";
 
 class KV {
   constructor() { this.m = new Map(); }
@@ -56,7 +57,7 @@ export async function run({ ok }) {
   const O = await import("../stmt/orders.js");
   const { previewOrder } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
+  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
   await dkv.put("stmt-users", J({ "wxyz-abcd": customer }));
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) }, SALT_LEDGER: mirror };
   const body = (n, extra) => Object.assign({ product: "salt", qty: 1, mode: "collect", unit: cardOf(customer, 1), total: cardOf(customer, 1), week: "", rid: "v3-twin-order-" + n + "-pad" }, extra || {});
@@ -64,7 +65,7 @@ export async function run({ ok }) {
   const second = customer && (await O.placeOrder(senv, "wxyz-abcd", body(2))).order;
   const third = customer && (await O.placeOrder(senv, "wxyz-abcd", body(3, { mode: "deliver", place: "Taman Rekaan" }))).order;
   const p0 = second ? await previewOrder(denv, second.id, { delivery: 0 }, now) : null;
-  const k1 = "order:wxyz-abcd:" + first.id, set1 = (f) => { const o1 = JSON.parse(skv.m.get(k1)); f(o1); skv.m.set(k1, J(o1)); };
+  const set1 = (f) => { const o1 = sbk.book.order("wxyz-abcd", first.id); f(o1); sbk.book.append(null, "wxyz-abcd", first.id, { kind: "copy", at: new Date().toISOString(), order: o1 }, null); };
   /* N5: the first's row waits under Approve after his yes (its row differed): no queued mark, a live pre-approval naming its draft */
   pre = { id: "pre-1", order_id: first.id, stage: "ack", status: "differs", entry_at: same };
   const p11 = await previewOrder(denv, second.id, { delivery: 0 }, now);

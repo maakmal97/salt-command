@@ -14,6 +14,7 @@ import { readBook } from "../tools/book.mjs";
 import { pendingEntry, withCredit, rowPaidFor, settledFromRow, advanceOf, cashTap, claimOrderFlight } from "../engine/stages.mjs";
 import { draftRow } from "../src/drafter.js";
 import PRICING_ENGINE from "../engine/pricing.mjs";
+import { orderBook } from "./orderbook-harness.mjs";
 
 class KV {
   constructor() { this.m = new Map(); }
@@ -104,7 +105,7 @@ export async function run({ ok }) {
   } };
   const { previewOrder } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
+  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
   await dkv.put("stmt-users", J({ "wxyz-abcd": customer }));
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) }, SALT_LEDGER: mirror };
   const pc = customer && (await O.placeOrder(senv, "wxyz-abcd", { product: "salt", qty: 1, mode: "collect", unit: cardOf(customer, 1), total: cardOf(customer, 1), week: "" })).order;
@@ -119,7 +120,7 @@ export async function run({ ok }) {
   const v3 = pc ? await previewOrder(denv, pc.id, { delivery: 0 }, at) : null;
   ok(v3 && v3.ok && v3.credit === 25, "the first rejected, its credit is theirs again: " + J(v3 && (v3.ok ? v3.credit : v3.error)));
   /* an order for a friend: the same order, marked so on the site's record */
-  for (const k of skv.m.keys()) { const raw = skv.m.get(k); if (typeof raw === "string" && raw.includes(pc.id)) skv.m.set(k, raw.split('"forFriend":false').join('"forFriend":true')); }
+  { const raw = J(sbk.book.order("wxyz-abcd", pc.id)); sbk.book.append(null, "wxyz-abcd", pc.id, { kind: "copy", at: new Date().toISOString(), order: JSON.parse(raw.split('"forFriend":false').join('"forFriend":true')) }, null); }
   const v4 = pc ? await previewOrder(denv, pc.id, { delivery: 0 }, at) : null;
   ok(v4 && v4.ok && !v4.credit && v4.row.cash === 0, "an order for a friend spends none of it: " + J(v4 && (v4.ok ? v4.credit : v4.error)));
 }

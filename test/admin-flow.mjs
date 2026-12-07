@@ -24,6 +24,7 @@ import { handoverTap, restateTap } from "../engine/stages.mjs";
 import { decideDesk, applyEvent, customerView } from "../stmt/orders.js";
 import { readBook } from "../src/drafter.js";
 import { richOwnerPage, byAct } from "./maker-act.mjs";
+import { orderBook } from "./orderbook-harness.mjs";
 
 const J = JSON.stringify;
 const D = "2026-10-14", T = "t1791900000000";
@@ -77,14 +78,15 @@ async function fixture() {
   };
   const key = "flow-local-capability-0123456789abcdef";
   const deskEnv = { SALT_QUEUE: new Store(), SALT_LEDGER: D1, COUNTER_MAKER_KEY: key };
-  const env = { STMT: new Store(), COUNTER_MAKER_KEY: key, DESK_MAKER: { fetch: (request) => desk.fetch(request, deskEnv, { waitUntil() {} }) } };
+  const obk = orderBook({});
+  const env = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: new Store(), COUNTER_MAKER_KEY: key, DESK_MAKER: { fetch: (request) => desk.fetch(request, deskEnv, { waitUntil() {} }) } };
   const call = async (path, body) => {
     const res = await handleMaker(new Request("https://counter.test" + path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: J(body) }),
       env, path, { email: "maakmal97@icloud.com" });
     return { status: res.status, j: await res.json() };
   };
   const deskGet = async (path) => (await desk.fetch(new Request("https://desk" + path, { headers: { "X-Counter-Maker-Key": key } }), deskEnv, { waitUntil() {} })).json();
-  return { env, call, deskGet, mirror: () => readBook(D1) };
+  return { env, obk, call, deskGet, mirror: () => readBook(D1) };
 }
 
 export async function run({ ok, pageWork }) {
@@ -106,16 +108,16 @@ export async function run({ ok, pageWork }) {
     "a buyer's same-day rows offered as one order are that card's, never drawn twice: " + J((r0.sameDay || []).map((d) => d.rids)));
 
   /* B. A ROW A LIVE SITE ORDER HOLDS IS THAT ORDER */
-  await f.env.STMT.put("order:u-flow-1:20261014010000-flowaa", J({ id: "20261014010000-flowaa", u: "u-flow-1", status: "acknowledged", ledgerKey: "CQ7-ZED|2026-10-14|110", qty: 1, total: 110, product: "salt", at: D + "T01:00:00.000Z" }));
-  await f.env.STMT.put("order:u-flow-2:20261014010001-flowab", J({ id: "20261014010001-flowab", u: "u-flow-2", status: "cancelled", ledgerKey: "CQ6-ZED|2026-10-14|110", qty: 1, total: 110, product: "salt", at: D + "T01:00:00.000Z" }));
+  f.obk.book.append(null, "u-flow-1", "20261014010000-flowaa", { kind: "copy", at: D + "T01:00:00.000Z", order: { id: "20261014010000-flowaa", u: "u-flow-1", status: "acknowledged", ledgerKey: "CQ7-ZED|2026-10-14|110", qty: 1, total: 110, product: "salt", at: D + "T01:00:00.000Z" } }, null);
+  f.obk.book.append(null, "u-flow-2", "20261014010001-flowab", { kind: "copy", at: D + "T01:00:00.000Z", order: { id: "20261014010001-flowab", u: "u-flow-2", status: "cancelled", ledgerKey: "CQ6-ZED|2026-10-14|110", qty: 1, total: 110, product: "salt", at: D + "T01:00:00.000Z" } }, null);
   const rv = await f.call("/all/maker/review"), got = (rv.j.rows || []).map((r) => r.rid);
   ok(rv.status === 200 && !got.includes("fs1") && got.includes("fs2") && got.includes("fa1") && (rv.j.refunds || {})["CQ9-ZED|2026-10-14|110"] === 30,
     "the review read drops the row a live site order holds and keeps one whose site order ended: " + J({ status: rv.status, error: rv.j.error, fs: got.filter((x) => /^f/.test(x)) }));
   /* B2 (17 Nov 2026, his screenshot of one order twice for a minute): fm1 was amended from RM 285 to RM 100 and is on the book at its new key; the
      order still names the old one until the minute pass moves it. fn1 is still at the key its order names (a change to RM 120 not yet folded), so
      fn2, another row at RM 120, is its own */
-  await f.env.STMT.put("order:u-flow-6:20261014010003-flowad", J({ id: "20261014010003-flowad", u: "u-flow-6", status: "ready", ledgerKey: "CQ3-ZED|2026-10-14|285", qty: 3, total: 100, delivery: 0, product: "salt", at: D + "T01:00:00.000Z" }));
-  await f.env.STMT.put("order:u-flow-7:20261014010004-flowae", J({ id: "20261014010004-flowae", u: "u-flow-7", status: "acknowledged", ledgerKey: "CQ2-ZED|2026-10-14|100", qty: 1, total: 120, delivery: 0, product: "salt", at: D + "T01:00:00.000Z" }));
+  f.obk.book.append(null, "u-flow-6", "20261014010003-flowad", { kind: "copy", at: D + "T01:00:00.000Z", order: { id: "20261014010003-flowad", u: "u-flow-6", status: "ready", ledgerKey: "CQ3-ZED|2026-10-14|285", qty: 3, total: 100, delivery: 0, product: "salt", at: D + "T01:00:00.000Z" } }, null);
+  f.obk.book.append(null, "u-flow-7", "20261014010004-flowae", { kind: "copy", at: D + "T01:00:00.000Z", order: { id: "20261014010004-flowae", u: "u-flow-7", status: "acknowledged", ledgerKey: "CQ2-ZED|2026-10-14|100", qty: 1, total: 120, delivery: 0, product: "salt", at: D + "T01:00:00.000Z" } }, null);
   const rv2 = await f.call("/all/maker/review"), got2 = (rv2.j.rows || []).map((r) => r.rid);
   ok(rv2.status === 200 && !got2.includes("fm1") && !got2.includes("fn1") && got2.includes("fn2") && got2.includes("fa1"),
     "B2: an amended order holds its row at its new figure's key before its own key follows, and an order still on its key hides no other row: " + J(got2.filter((x) => /^f[mn]/.test(x))));
@@ -125,11 +127,11 @@ export async function run({ ok, pageWork }) {
   const tripT = (r0.trips || []).find((t) => t.trip === T), tk = ((tripT && tripT.lines) || []).map((l) => l.key);
   const tripKeys = [];
   for (const [i, k] of tk.entries()) { const oid = "2026" + "1014" + "01000" + i, key = "order:u-flow-t" + i + ":" + oid + "-flowt" + i; tripKeys.push(key);
-    await f.env.STMT.put(key, J({ id: oid + "-flowt" + i, u: "u-flow-t" + i, status: "acknowledged", ledgerKey: k, qty: 1, total: 110, product: "salt", at: D + "T01:00:00.000Z" })); }
+    f.obk.book.append(null, "u-flow-t" + i, oid + "-flowt" + i, { kind: "copy", at: D + "T01:00:00.000Z", order: { id: oid + "-flowt" + i, u: "u-flow-t" + i, status: "acknowledged", ledgerKey: k, qty: 1, total: 110, product: "salt", at: D + "T01:00:00.000Z" } }, null); }
   const heldAll = await f.call("/all/maker/review"), heldTrips = (heldAll.j.trips || []).map((t) => t.trip);
-  await f.env.STMT.delete(tripKeys[tripKeys.length - 1]);
+  { const [, u, oid] = tripKeys[tripKeys.length - 1].split(":"); f.obk.db.prepare("DELETE FROM ord WHERE u = ? AND oid = ?").run(u, oid); }
   const heldPart = await f.call("/all/maker/review"), partTrips = (heldPart.j.trips || []).map((t) => t.trip);
-  for (const key of tripKeys) await f.env.STMT.delete(key);
+  for (const key of tripKeys) { const [, u, oid] = key.split(":"); f.obk.db.prepare("DELETE FROM ord WHERE u = ? AND oid = ?").run(u, oid); }
   ok(tk.length > 1 && heldAll.status === 200 && !heldTrips.includes(T) && partTrips.includes(T),
     "the review read drops a trip every line of which a live site order holds, and keeps it while one line is unheld: " + J({ tk, heldTrips, partTrips }));
 
