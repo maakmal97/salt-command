@@ -19371,28 +19371,10 @@ function bioScan(txt){
   return out;
 }
 const BIO_FIELDS=[['name','Name'],['location','Location'],['phone','Phone'],['email','Email'],['handle','Handle'],['postcode','Postcode']];
-/* vaultNames is now a VIEW over the directory, not a store. Everything downstream of it
-   still asks for "the name of this code" and still gets it; only the source moved. */
+/* vaultNames is a VIEW, not a store: the vault's decrypt fills it. Everything downstream of it still asks for "the name of
+   this code" and still gets it. The read of the laptop's plaintext directory from the retired desk server left on
+   08 Dec 2026. */
 let vaultNames={};
-function syncBioNames(){
-  vaultNames={};
-  Object.keys(BIO).forEach(id=>{const n=bioName(id);if(n)vaultNames[id]=n;});
-  try{fillNameLookup(vaultNames);}catch(e){}
-}
-async function bioLoad(){
-  if(qSyncState!=='server')return false;
-  try{ const r=await fetch('bio',{cache:'no-store'}); if(!r.ok)return false;
-    const j=await r.json(); if(!j.ok)return false;
-    if(j.bio&&typeof j.bio==='object')BIO=j.bio;
-    syncBioNames();
-    /* ids stay canonical: a roster code always maps to itself whatever the file says.
-       Accepting a file's ids wholesale is what caused the v87 rename-everything bug. */
-    if(j.ids){const m={};roster.forEach(id=>{m[id]=id;});Object.keys(j.ids).forEach(k=>{if(!(k in m))m[k]=j.ids[k];});newIds=m;}
-    if(j.locs&&Object.keys(j.locs).length)newLocs=j.locs;
-    render(); if(typeof renderReveal==='function')renderReveal();
-    return true;
-  }catch(e){ return false; }
-}
 let idOpen=false;
 /* ---- Names & IDs -----------------------------------------------------------
    Two states only.
@@ -24262,51 +24244,15 @@ function renderRecovery(){
     +`<div class="dsc" style="margin-top:5px">Held in this browser only, not yet confirmed by the Worker, and ${OVERLAY_UNSENT?'counted in the figures, marked Unsent':'counted in no figure'}.</div>`
     +(un.length?`<table class="salt-table" style="margin-top:6px"><thead><tr><th class="l salt-table__label">Entry</th><th>Type</th><th>Road</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'')
     +(qRecMsg?`<div class="dsc" id="qRecMsg" role="status" style="margin-top:6px">${esc(qRecMsg)}</div>`:'')+'</div>';}
-/* ask the local server whether it accepts the queue; only meaningful when served */
+/* ask the Worker whether it takes the queue. Its answer, {ok, cloud}, is what makes this the cloud desk: the vault is read
+   and a queue held on this device goes at once. The laptop's desk server, which answered with no cloud and wanted a
+   heartbeat and the plaintext directory, was retired on 07 Dec 2026 (08 Dec 2026: build patch P3 is the master's own). */
 async function qInit(){
   if(location.protocol==='file:')return;
   try{ const r=await fetch('queue/ping',{cache:'no-store'});
-    if(r.ok&&(await r.json()).ok){qSyncState='server';renderQueue();qStatus(qNote());renderRole();await vaultLoad();await bioLoad();qHeartbeat();}
+    const j=r.ok?await r.json():{};
+    if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;renderQueue();qStatus(qNote());renderRole();await vaultLoad();if(queue&&queue.length)qPost();}
   }catch(e){}
-}
-/* ---- HEARTBEAT (v181) -----------------------------------------------------
-   The server stops about ten seconds after the desk is closed, and this is the half that
-   makes that safe. A ten-second limit on its own would also kill a server while the desk
-   was still open, because browsers throttle timers in a BACKGROUND tab to roughly once a
-   minute: a desk sitting behind another window would miss every beat and look shut.
-
-   So the beat reports what the page is doing, and the server keeps two limits.
-     visible  beating every 3s, so ten seconds of silence really does mean gone
-     hidden   throttling is expected, so a long limit applies and nothing is inferred
-   Switching to another tab therefore cannot kill it, and coming back beats immediately
-   rather than waiting for the next tick.
-
-   A REAL CLOSE does not wait for any limit: pagehide fires a sendBeacon to /bye, which
-   survives the page going away where a normal fetch is cancelled mid-flight, and the
-   server stops on its next one-second tick. The limits are only the fallback for a
-   browser that never fires the event.
-
-   ONE GUARD WORTH ITS LINE: pagehide also fires when a page goes into the back/forward
-   cache, which is a navigation and not a close. event.persisted tells them apart, so a
-   bfcache suspend no longer shuts the server on him. */
-let qBeat=null;
-function qHeartbeat(){
-  if(qBeat||qSyncState!=='server')return;
-  const beat=()=>{
-    const st=(typeof document.visibilityState==='string')?document.visibilityState:'visible';
-    fetch('queue/ping?state='+(st==='visible'?'visible':'hidden'),{cache:'no-store'}).catch(()=>{});
-  };
-  qBeat=setInterval(beat,3000);
-  beat();
-  /* coming back into view: say so at once rather than on the next tick */
-  document.addEventListener('visibilitychange',beat);
-  window.addEventListener('pagehide',ev=>{
-    if(ev&&ev.persisted)return;              // bfcache, not a close
-    try{
-      if(navigator.sendBeacon)navigator.sendBeacon('bye','');
-      else fetch('bye',{cache:'no-store',keepalive:true}).catch(()=>{});
-    }catch(e){}
-  });
 }
 /* ---- name vault, same route ----------------------------------------------
    Only the ENCRYPTED envelope travels: the passphrase never leaves the browser

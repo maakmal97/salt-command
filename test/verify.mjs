@@ -1221,7 +1221,10 @@ await (async () => {
     /* 08 Dec 2026: the badge is the master's own, and names no laptop server or launcher (the laptop desk is retired) */
     ok(html.includes("(live?'cloud':'read only')") && !/serve_desk|Open Salt Command\.bat/.test(html), "cloud badge present, naming no laptop server");
     ok(html.includes("device:(typeof saltDeviceId"), "qPayload carries the device id");
-    ok(html.includes("if(j.cloud){ await vaultLoad();"), "cloud loads the encrypted vault");
+    /* 08 Dec 2026: the master's own qInit (build patch P3 retired with the laptop's desk server): a cloud answer reads the vault and
+       posts a held queue; no heartbeat and no plaintext directory read is left for a server that answers with no cloud */
+    ok(html.includes("if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;") && html.includes("await vaultLoad();if(queue&&queue.length)qPost();}")
+      && !/bioLoad|qHeartbeat|queue\/ping\?state=/.test(html), "cloud loads the encrypted vault and posts a held queue, with no laptop heartbeat or directory read");
     ok(html.includes("SALT_CLOUD&&document.visibilityState==='hidden'"), "cloud auto-hides names on background");
     ok(!/\bsrc\s*=\s*["']https?:\/\//i.test(html) && !/url\(\s*["']?https?:\/\//i.test(html), "no external resource loads");
 

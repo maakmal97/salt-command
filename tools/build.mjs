@@ -320,12 +320,8 @@ replaceOnce("P2 head PWA block",
   '<title>Salt Desk</title>',
   '<title>Salt Desk</title>' + EOL + PWA_BLOCK);
 
-replaceOnce("P3 qInit cloud branch",
-  "    if(r.ok&&(await r.json()).ok){qSyncState='server';renderQueue();qStatus(qNote());renderRole();await vaultLoad();await bioLoad();qHeartbeat();}",
-  "    const j=r.ok?await r.json():{}; if(j.ok){qSyncState='server';window.SALT_CLOUD=!!j.cloud;renderQueue();qStatus(qNote());renderRole(); if(j.cloud){ await vaultLoad(); if(queue&&queue.length){qPost();} } else { await vaultLoad();await bioLoad();qHeartbeat(); } }");
-
-/* P4a and P4b (the badge's cloud title and word) are the master's own since 08 Dec 2026: the laptop's desk server is
-   retired, so a desk the ping answered is the cloud desk. */
+/* P3 (qInit's cloud branch), P4a and P4b (the badge's cloud title and word) are the master's own since 08 Dec 2026: the
+   laptop's desk server is retired, so a desk the ping answered is the cloud desk. */
 
 replaceOnce("P5 qNote cloud line",
   "  if(qSyncState==='server')return 'Saved to <b>'+QFILE+'</b> in this folder; the daily run reads it.';",
