@@ -132,7 +132,7 @@ async function deskSurface() {
   const PUB = resolve(REPO, "public");
   const id = JSON.parse(readFileSync(join(PUB, "rev.json"), "utf8")).id;
   const state = { rev: id };
-  const API = /^\/(queue|vault|bio|bye|menu|qr|drafts|push|orders|stmt-users|draft-now|bulletin|slips|pins|threads|ledger|hush|expected|geo)(\/|$)/;
+  const API = /^\/(queue|vault|menu|qr|drafts|push|orders|stmt-users|draft-now|bulletin|slips|pins|threads|ledger|hush|expected|geo)(\/|$)/;
   const s = await serveDir(PUB, (p) => {
     if (p === "/" || p === "/desk") return { type: "text/html", body: readFileSync(join(PUB, "desk.html")) };
     if (p === "/rev" || p === "/rev.json") return { body: JSON.stringify({ id: state.rev }) };
