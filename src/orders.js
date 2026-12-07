@@ -79,6 +79,11 @@ const NEWS_WORD = { pay: "A customer says they paid", cancel: "A customer cancel
    the mirror, so comparing the version is one cheap read a minute and a full pass only when there
    is something new to say. It moves only when the whole pass got through. */
 const TOLD_MARK = "orders:told", TOLD_SEEN = "orders:seen";   /* S5f-4: TOLD_SEEN is the revision the tie-out last saw and when (the Book as the source) */
+/* v1588 (Fable's v1561 L1, 07 Dec 2026): A PASS SPEAKS FOR THE BOOK IT READ. With the Book as the source the token (`book@<rev>`, the Book's /revno, read first) and the book read after it
+   (bookOf's version, `book@<rev>` of the same row) are equal on a quiet minute, after a tap, a void or a compaction too (the documents' own revision trails a tap, so it is never this test). They
+   differ when the minute's shared book (bookOnce) was read before a tap the token names: the told mark and the tie-out then claim nothing for that revision, and the next minute runs again.
+   Git's version is not compared, as before. */
+const bookIsToken = (book, v) => !BOOK_TOKEN.test(String(v)) || (!!book && book.version === v);
 /* 19 Oct 2026: set while Salt Admin holds a subscribed device (wakeAdmin); the Desk's summary reads it as adminOn */
 export const ADMIN_ON = "admin:on";
 
@@ -2332,7 +2337,8 @@ export function followFree(orders, plan, rows, gone) {
    minted for them, `amends` the rows their amendments name (a rid, or a key for an entry before rids). An order is in when its id is named, its rid or its key
    (ledgerKeyOf, the rekey kept) is a named row's, or it is any order but a cancelled or declined one of a named row's or a named order's owner code: credit only lowers, an
    account claim pays several rows, and a finished order an amendment or an undo reopens takes its row's states. Nothing resolved answers null, and the
-   caller runs the whole pass: a narrowing that names nobody never tells nobody. The regular pass is the net for anything this leaves out. */
+   caller runs the whole pass: a narrowing that names nobody never tells nobody. The regular pass is the net for anything this leaves out.
+   v1588 (Fable's v1561 L3): so an introducer's reward word under another owner code is the regular pass's (R3 walks a referee's row for its introducer; a word, no money). */
 export function onlyOrders(orders, sales, spec) {
   if (!spec) return null;
   const E = POSITION_ENGINE, ids = new Set(spec.ids || []), rids = new Set(), keys = new Set(), codes = new Set(), byRid = new Map(), byKey = new Map();
@@ -2474,7 +2480,8 @@ export async function tellSite(env, fixes, mirror, opts = {}) {
   if (!r.ok) return { ok: false, error: r.error };
   const book = await (mirror ? mirror() : readBook(env.SALT_LEDGER)).catch(() => null);
   const sales = (book && book.sales) || [];
-  if (!sales.length) return { ok: true, told: 0, v };
+  /* v1588 (Fable's v1561 L2): a forced pass that read no book told nobody, so it is not clean: the drain counts a try and keeps its rows. The regular pass answers as before, its mark unmoved */
+  if (!sales.length) return opts.force ? { ok: false, error: "the book could not be read" } : { ok: true, told: 0, v };
   const { byKey, rows, byRid, ended } = rowIndex(sales), ix = { byKey, byRid }, tally = new Map();
   const at = boundOf(book);   /* the flight checks take the bound of THIS book */
   /* S6 (Fable, 28 Oct 2026): a forced pass left `followRows` to the regular pass, since a shared group moved onto its row by two passes at once, one of which fails on a member,
@@ -2581,8 +2588,8 @@ export async function tellSite(env, fixes, mirror, opts = {}) {
   const fx = opts.force ? {} : await sendFixes(env, r.orders, allFixes);
   failed.push(...(fx.failed || []));
   /* the mark moves only on a clean pass, so an order the site refused is tried again next minute
-     rather than waiting for the next fold */
-  if (!failed.length && !opts.force) await env.SALT_QUEUE.put(TOLD_MARK, v);
+     rather than waiting for the next fold; and (v1588) only on the book its token names (bookIsToken), else the next minute runs again */
+  if (!failed.length && !opts.force && bookIsToken(book, v)) await env.SALT_QUEUE.put(TOLD_MARK, v);
   /* 17 Oct 2026: and what held it, for the tie-out to name (Fable's review): the stall is then an order's, not the return leg's */
   if (!opts.force) try { if (failed.length) await env.SALT_QUEUE.put(TOLD_FAILED, JSON.stringify({ v, at: new Date().toISOString(), failed: failed.slice(0, 20) })); else await env.SALT_QUEUE.delete(TOLD_FAILED); } catch (e) {}
   const ridFallback = [...tally.values()].reduce((n, l) => n + l.size, 0);   /* item 3A: orders read by key that should name their row by rid, counted */
@@ -2682,6 +2689,7 @@ export async function tieOut(env, mirror, now = new Date(), opts = {}) {
   if (!r.ok) return { at, v, ok: false, error: "the site's orders could not be read: " + (r.error || "") };
   const book = await (mirror ? mirror() : readBook(env.SALT_LEDGER)).catch(() => null);
   if (!book || !book.sales) return { at, v, ok: false, error: "the book could not be read" };
+  if (!bookIsToken(book, v)) v = book.version;   /* v1588 (Fable's v1561 L1): the check names the revision it read, so one made on the minute's book from before a tap is not kept as that tap's, and the next minute's is due */
   const bound = boundOf(book);   /* the flight checks take the bound of THIS book */
   const { byKey, rows: n, ended: endedByKey, byRid } = rowIndex(book.sales), ix = { byKey, byRid }, tally = new Map(), stamp = [], staleRid = [];
   const f2 = (x) => +(+x || 0).toFixed(2), f3 = (x) => +(+x || 0).toFixed(3), named = namedKeys(r.orders, ix);

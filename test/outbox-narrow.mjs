@@ -6,7 +6,9 @@
  *   3  tellSite: a forced pass tells its own order and no other, a second order of the owner its credit, a finished order of the owner its row; an order the narrowed pass
  *      missed is told by the regular pass; a narrowing that resolves to nobody runs whole
  *   4  the follow: a collision outside only still blocks a follow, an order outside only is not followed by the forced pass but is by the regular one, and a group
- *      member is still held out of the singles */
+ *      member is still held out of the singles
+ *   5  v1588 (Fable's v1561 L1): the net holds when the minute's book was read before a tap: the regular pass leaves the told mark, the tie-out keeps the revision it
+ *      read, and the quiet minute after tells the order the tap booked, moves the mark and the minute after that stands down */
 const T = (n) => "2031-01-0" + n;
 
 export async function run({ ok }) {
@@ -139,4 +141,64 @@ export async function run({ ok }) {
   const sumBook = async () => ({ sales: [{ rid: "s001", customer: "ZZ1-AAA", date: T(1), qty: 2, total: 16, mod: "total 8 to 16; qty 1 to 2" }], version: "v1300" });
   const P = pairWorld(), p = await tellSite(P.env, undefined, sumBook, { force: true, only: { ids: ["pa"] } });
   ok(!p.followed && P.orders.every((o) => o.ledgerKey === pairKey), "a group member named alone in only is still held out of the singles: the group is weighed over every order: " + JSON.stringify({ p, keys: P.orders.map((o) => o.ledgerKey) }));
+
+  /* 5: v1588 (Fable's v1561 L1): THE NET HOLDS WHEN THE MINUTE'S BOOK WAS READ BEFORE A TAP. With the Book as the source the minute shares one read of the book (bookOnce) between
+     the drain and the regular pass (src/worker.js). A tap booked after the drain's read and before the regular pass's token left that pass telling from the older revision and
+     marking the newer one told, so no pass read it until the next revision, and an order outside `only` waited. The real Book, its real reader and the real drain; D1 a stand-in. */
+  {
+    const { Book } = await import("../src/book.js");
+    const { objectState } = await import("./orderbook-harness.mjs");
+    const { frozenBook } = await import("./frozen.mjs");
+    const { bookOnce } = await import("../src/drafter.js");
+    const { tieOutKept, TIEOUT_KEY } = await import("../src/orders.js");
+    const { bookToken } = await import("../src/book-read.js");
+    const E = (await import("../engine/position.mjs")).default;
+    const V = "v1252", BK = new Book(objectState(), {}); let tick = 0;
+    BK.clock = () => "2026-10-28T10:00:" + String(10 + (tick++ % 50)).padStart(2, "0") + ".000Z";
+    const fb = frozenBook(); fb.roster.push("ZZ1-AAA", "ZZ2-BBB"); fb.STATED_STOCK = 10;
+    await BK.fetch(new Request("https://book/load", { method: "POST", body: JSON.stringify({ rev: "r", book: fb, v: V, stamped: "28 Oct 2026, 10:00 KL", pricing: { v: V, floors: { salt: { 1: 60 } }, sizes: [0.5, 1] },
+      derived: { OPEN: { v: V, at: "2026-10-28T01:00:00.000Z", count: 0, byKey: {} }, TERMS: { creditDays: 7 }, REWARD: { stated: {} }, STOCK: { today: "2026-10-28", books: {} } } }) }));
+    const row = (customer, qty) => ({ customer, date: T(2), qty, total: qty * 100, cash: qty * 100, deliveredQty: qty, product: "salt" });
+    const tap = async (id, r) => (await (await BK.fetch(new Request("https://book/tap", { method: "POST", body: JSON.stringify({ day: T(2), v: V, items: [{ id, status: "approved", collection: "sales", row: r }] }) }))).json()).booked[0];
+    const revNow = async () => bookToken((await (await BK.fetch(new Request("https://book/at"))).json()).rev);
+    const drafts = [], posts = [], gets = [];
+    const db = { prepare: (sql) => { let args = []; const o = { bind(...a) { args = a; return o; },
+      first: async () => (/^SELECT mode FROM book_outbox/.test(sql) ? { mode: "on" } : /^SELECT mode FROM book_source/.test(sql) ? { mode: "book" }
+        : /AS src FROM snapshot WHERE one=1$/.test(sql) ? { v: V, stamped: "s", at: "2026-10-28T10:00:00.000Z", src: "book" } : null),
+      all: async () => ({ results: /FROM draft WHERE id IN/.test(sql) ? drafts.filter((d) => args.includes(d.id)) : [] }), run: async () => ({ meta: { changes: 0 } }) }; return o; } };
+    bindBook(db, { idFromName: (n) => n, get: () => ({ fetch: (r) => BK.fetch(r) }) });
+    const rA = row("ZZ2-BBB", 1), rB = row("ZZ1-AAA", 2);
+    const orders = [{ id: "o1", u: "u1", status: "ready", product: "salt", qty: 2, total: 200, paid: 0, moved: 0, ledgerKey: E.ovKey(rB) },
+      { id: "o2", u: "u2", status: "ready", product: "salt", qty: 1, total: 100, paid: 0, moved: 0, ledgerKey: E.ovKey(rA) }];
+    const q = kv({ "orders:told": "book@0", "stmt-users": JSON.stringify({ u1: "ZZ1-AAA", u2: "ZZ2-BBB" }) });
+    const STMT_SITE = { fetch: async (url, init) => {
+      if (init && init.method === "POST") {
+        const id = decodeURIComponent(String(url).split("?")[0].split("/").pop()), o = orders.find((x) => x.id === id), b = JSON.parse(init.body);
+        posts.push({ id, b }); if (o) Object.assign(o, b.mark || {}, b.ledger || {});
+        return Response.json({ ok: true, order: o });
+      }
+      gets.push(String(url)); return Response.json({ ok: true, orders }); } };
+    const env = { SALT_LEDGER: db, SALT_QUEUE: q, STMT_SITE, STMT_DESK_KEY: "k" };
+    /* the tap the drain is for: o2's row, approved */
+    const a = await tap("2031-01-02T01:00:00.000Z", rA);
+    drafts.push({ id: a.id, status: "approved", committed_at: null, entry: JSON.stringify({ orderId: "o2", payload: { mode: "new" } }), row: JSON.stringify({ ...rA, rids: a.rids }), amends: null });
+    /* the minute: one read of the book, the drain first (its forced pass reads it), then a tap books o1's row before the regular pass reads its token */
+    const minute = bookOnce(db);
+    const dr = await drainOutbox(env, { mirror: minute });
+    const behind = await revNow();
+    await tap("2031-01-02T02:00:00.000Z", rB);
+    const tok = await revNow(), before = posts.length;
+    const ts = await tellSite(env, undefined, minute);
+    ok(dr.sent === 1 && ts.ok && !ts.failed && ts.v === tok && tok !== behind && q.m.get("orders:told") === "book@0" && !posts.slice(before).some((p) => p.id === "o1"),
+      "a clean regular pass handed the minute's book, read before a tap its token names, leaves the told mark where it was, so the next minute runs again: " + JSON.stringify({ dr, ts, behind, tok, told: q.m.get("orders:told") }));
+    await tieOutKept(env, minute);
+    const kept = JSON.parse(q.m.get(TIEOUT_KEY) || "{}");
+    ok(kept.ok && kept.v === behind && kept.v !== tok, "and the tie-out made on that book keeps the revision it read, not the token's, so the next minute's is due: " + JSON.stringify({ v: kept.v, behind, tok }));
+    /* the next minute is quiet: its own read of the book, no tap between its token and its book */
+    const n2 = posts.length, t2 = await tellSite(env, undefined, bookOnce(db));
+    const g3 = gets.length, t3 = await tellSite(env, undefined, bookOnce(db));
+    ok(t2.ok && !t2.failed && q.m.get("orders:told") === tok && posts.slice(n2).some((p) => p.id === "o1" && p.b.ledger && p.b.ledger.paid === 200) && t3.told === 0 && t3.v === tok && gets.length === g3,
+      "the quiet minute after reads the revision its token names (a tap behind it, so the documents' own revision trails): it tells the order the tap booked and moves the mark, and the minute after stands down without reading the orders: "
+        + JSON.stringify({ t2, told: q.m.get("orders:told"), t3 }));
+  }
 }

@@ -106,5 +106,29 @@
   "file": "src/orders.js",
   "find": "  for (const o of orders || []) if (o && ids.has(o.id) && o.code) codes.add(o.code);",
   "replace": "  for (const o of []) if (o && ids.has(o.id) && o.code) codes.add(o.code);"
+ },
+ {
+  "name": "v1588: the told mark moves on a book behind its token",
+  "file": "src/orders.js",
+  "find": "if (!failed.length && !opts.force && bookIsToken(book, v)) await",
+  "replace": "if (!failed.length && !opts.force) await"
+ },
+ {
+  "name": "v1588: the tie-out keeps the token's revision, not the one it read",
+  "file": "src/orders.js",
+  "find": "  if (!bookIsToken(book, v)) v = book.version;",
+  "replace": "  if (false) v = book.version;"
+ },
+ {
+  "name": "v1588: the book and its token never match with the Book as the source (the whole pass every minute)",
+  "file": "src/orders.js",
+  "find": "const bookIsToken = (book, v) => !BOOK_TOKEN.test(String(v)) || (!!book && book.version === v);",
+  "replace": "const bookIsToken = (book, v) => !BOOK_TOKEN.test(String(v));"
+ },
+ {
+  "name": "v1588: the token is compared with the documents' revision, which trails a tap",
+  "file": "src/orders.js",
+  "find": "(!!book && book.version === v)",
+  "replace": "(!!book && !!book.pricing && book.pricing.v === v)"
  }
 ]

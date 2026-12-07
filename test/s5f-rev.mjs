@@ -148,7 +148,8 @@ export async function run({ ok }) {
     ok(b2.calls.length >= 1 && t2.v !== V, "and a mark of git's version does not stand it down: the orders are read (a pass runs)");
     await B.tap([sale(IDN(1), 2)]);
     const b3 = siteEnv(Wb, { "orders:told": tok });
-    const t3 = await tellSite(b3.env, undefined, mirror);
+    /* v1588: this pass reads the book as the Desk does with the Book as the source (its version the revision), not the stand-in above, whose version is git's: the mark moves only on the book its token names */
+    const t3 = await tellSite(b3.env, undefined, () => readBook(Wb.D1));
     ok(b3.calls.length >= 1 && t3.v === R.bookToken((await B.at()).rev), "a tap moved the revision, so the pass the Counter was last told of is not this one: " + JSON.stringify(t3));
     ok(b3.q.m.get("orders:told") === R.bookToken((await B.at()).rev), "and a clean pass records the revision it was for");
     const now = new Date("2026-10-28T12:00:00.000Z");

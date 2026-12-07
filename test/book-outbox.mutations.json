@@ -68,14 +68,26 @@
  {
   "name": "a forced pass moves the told mark",
   "file": "src/orders.js",
-  "find": "if (!failed.length && !opts.force) await env.SALT_QUEUE.put(TOLD_MARK, v);",
-  "replace": "if (!failed.length) await env.SALT_QUEUE.put(TOLD_MARK, v);"
+  "find": "if (!failed.length && !opts.force && bookIsToken(book, v)) await env.SALT_QUEUE.put(TOLD_MARK, v);",
+  "replace": "if (!failed.length && bookIsToken(book, v)) await env.SALT_QUEUE.put(TOLD_MARK, v);"
  },
  {
   "name": "the regular pass never moves the told mark",
   "file": "src/orders.js",
-  "find": "if (!failed.length && !opts.force) await env.SALT_QUEUE.put(TOLD_MARK, v);",
+  "find": "if (!failed.length && !opts.force && bookIsToken(book, v)) await env.SALT_QUEUE.put(TOLD_MARK, v);",
   "replace": "if (false) await env.SALT_QUEUE.put(TOLD_MARK, v);"
+ },
+ {
+  "name": "v1588: a forced pass that read no book is clean",
+  "file": "src/orders.js",
+  "find": "return opts.force ? { ok: false, error: \"the book could not be read\" } : { ok: true, told: 0, v };",
+  "replace": "return { ok: true, told: 0, v };"
+ },
+ {
+  "name": "v1588: the regular pass that read no book is not ok either",
+  "file": "src/orders.js",
+  "find": "return opts.force ? { ok: false, error: \"the book could not be read\" } : { ok: true, told: 0, v };",
+  "replace": "return { ok: false, error: \"the book could not be read\" };"
  },
  {
   "name": "a forced pass rewrites the failed mark",

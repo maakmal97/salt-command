@@ -5,7 +5,8 @@
  *   2  tellSite's forced pass: it runs on a version the Counter was already told, and leaves TOLD_MARK and TOLD_FAILED to the regular pass, which still moves them exactly as before;
  *      and (17 Nov 2026, his "Can it be instant?") it follows a single order to its amended row at once, a key the site will not take staying the regular pass's fault
  *   3  the drain: off as shipped (and with no flag table) it does nothing; on, one forced pass covers every live row, a clean pass marks them sent, a pass with a refusal or a throw marks none
- *      and counts the try, a rejected draft's row is dropped with no pass, a draft still pending is left alone, a Book that does not answer is said
+ *      and counts the try, a rejected draft's row is dropped with no pass, a draft still pending is left alone, a Book that does not answer is said; and (v1588, Fable's v1561 L2) a forced
+ *      pass that read no book is not clean, so its rows wait, while the regular pass with no book answers as before
  *   4  the roads: an approval through the Worker (one tap, decide-many) drains the row at once and the minute cron drains one that waited, only with the flag on */
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
@@ -298,6 +299,22 @@ export async function run({ ok }) {
   ok(!pf.followed && PF.orders.every((o) => o.ledgerKey === pairKey) && pr.followed === 2 && PR.orders.every((o) => o.ledgerKey === sumKey),
     "a forced pass moves no member of a group alone (one ack landed, one rejected, their key empty), and the regular pass moves both onto their one row: "
       + JSON.stringify({ pf, forced: PF.orders.map((o) => o.ledgerKey), pr, regular: PR.orders.map((o) => o.ledgerKey) }));
+  /* v1588 (Fable's v1561 L2): A FORCED PASS THAT READ NO BOOK IS NOT CLEAN. The real pass through the drain, the orders read and the book null or with no sales: it told nobody, so the
+     drain marks no row sent, counts the try and keeps why, and the next minute tries again. The regular pass answers as before and leaves its mark for the next minute */
+  const noBook = async (read) => {
+    const W = await world("on");
+    await W.B.tap([sale(IDN(1), 2, T(2))]); W.put(IDN(1), "approved");
+    const env = { ...W.env, SALT_QUEUE: kv(), STMT_SITE: { fetch: async () => Response.json({ ok: true, orders: [] }) }, STMT_DESK_KEY: "k" };
+    const d = await drainOutbox(env, { mirror: read });
+    return { d, row: W.B.os.db.prepare("SELECT sent_at, tries, err FROM outbox").get() };
+  };
+  const nb = await noBook(async () => null), ne = await noBook(async () => ({ sales: [], version: "v1300" }));
+  ok([nb, ne].every((x) => x.d.ok === false && x.d.failed === 1 && !!x.row && x.row.sent_at === null && x.row.tries === 1 && x.row.err === "the book could not be read"),
+    "a forced pass that read no book, or a book with no sales, is not clean: the drain marks no row sent, counts the try and keeps why: " + JSON.stringify([nb, ne]));
+  const RB = siteEnv({ "orders:told": "v1200" });
+  const rb = await tellSite(RB.env, undefined, async () => null), re = await tellSite(RB.env, undefined, async () => ({ sales: [], version: "v1300" }));
+  ok([rb, re].every((x) => x.ok === true && x.told === 0 && x.v === "v1300" && !x.error) && RB.q.m.get("orders:told") === "v1200" && RB.calls.length === 2,
+    "the regular pass that read no book answers as before, ok with nothing told, and leaves its mark for the next minute: " + JSON.stringify([rb, re, RB.calls.length]));
   /* one drain at a time */
   const { outboxAfter } = await import("../src/worker.js");
   const WC = await world("on", { slow: true });
