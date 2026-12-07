@@ -1,0 +1,14 @@
+[
+ {
+  "name": "--from-queue reads the laptop's retired queue file again",
+  "file": "tools/drafts.mjs",
+  "find": "    if (existsSync(CLOUD_QUEUE)) files.push(CLOUD_QUEUE);",
+  "replace": "    for (const f of [resolve(DATA, \"salt_queue.json\"), CLOUD_QUEUE]) if (existsSync(f)) files.push(f);"
+ },
+ {
+  "name": "--from-queue no longer reads the drained cloud queue file by default",
+  "file": "tools/drafts.mjs",
+  "find": "    if (existsSync(CLOUD_QUEUE)) files.push(CLOUD_QUEUE);",
+  "replace": "    /* no default file */"
+ }
+]

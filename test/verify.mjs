@@ -2422,7 +2422,10 @@ await (async () => {
 section("The gate is the only road in");
 await (async () => {
   const d = readFileSync(join(REPO, "tools", "drafts.mjs"), "utf8");
-  ok(/--from-queue/.test(d), "the laptop queue can be routed through the same gate");
+  ok(/--from-queue/.test(d), "the drained cloud queue file can be routed through the same gate");
+  /* 08 Dec 2026: the laptop's own queue file went with its desk server; the drained cloud file, the cloud queue's recovery road, stays */
+  ok(!/LAPTOP_QUEUE|"salt_queue\.json"/.test(d) && d.includes("\n    if (existsSync(CLOUD_QUEUE)) files.push(CLOUD_QUEUE);\n"),
+    "--from-queue reads the drained cloud queue file by default and never the laptop's retired one");
   ok(/import\("\.\.\/src\/drafter\.js"\)/.test(d), "and it imports the SAME draftRow, rather than a second copy of the logic");
   ok(/'pending'/.test(d.slice(d.indexOf("async function fromQueue"))), "a laptop entry arrives PENDING, never pre-approved");
   ok(/d\.status='approved' AND d\.committed_at IS NULL/.test(d), "the run is offered only approved, uncommitted rows");

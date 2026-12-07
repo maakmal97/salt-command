@@ -192,10 +192,8 @@ step(2, "drain the phone queue");
 /* ---- 3. queues, and the replay check --------------------------------------------- */
 step(3, "queues");
 
-const qFiles = [
-  ["laptop", resolve(DATA, "salt_queue.json")],
-  ["cloud ", resolve(DATA, "salt_queue_cloud.json")]
-];
+/* the drained cloud queue: the laptop's own salt_queue.json went with its desk server (08 Dec 2026) */
+const qFiles = [["cloud", resolve(DATA, "salt_queue_cloud.json")]];
 /* NOT A CHECK WORTH HAVING, and it was tried: "the file's `updated` is ahead of the
    watermark" fires on every HEALTHY run, because --committed stamps the file with the
    time it pruned. A check that cries wolf teaches you to skim past the real one, so the

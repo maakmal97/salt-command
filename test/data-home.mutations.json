@@ -148,5 +148,6 @@
   "file": "tools/book.mjs",
   "find": "export const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");",
   "replace": "/* it was C:/\u0055sers/someone/Claude/System/Code/Vault/salt */\nexport const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");"
- }
+ },
+ {"name":"e: update.mjs reads the laptop's retired queue file again","file":"tools/update.mjs","find":"const qFiles = [[\"cloud\", resolve(DATA, \"salt_queue_cloud.json\")]];","replace":"const qFiles = [[\"laptop\", resolve(DATA, \"salt_queue.json\")], [\"cloud\", resolve(DATA, \"salt_queue_cloud.json\")]];"}
 ]

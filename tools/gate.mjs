@@ -18,7 +18,6 @@
  * in series down to the single slowest check).
  *
  *   node tools/gate.mjs                exit 0 when every check passes, 1 on the first that does not
- *   node tools/gate.mjs --verify-only  run the 12 ci.yml verify checks concurrently (skips extract & build)
  */
 import { execFile, execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -111,15 +110,12 @@ export function buildMatches() {
    the v522 deploy. */
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const verifyOnly = process.argv.includes("--verify-only");
-  const list = verifyOnly ? CHECKS.slice(0, 12) : CHECKS;
+  const list = CHECKS;   /* --verify-only (no caller) went on 08 Dec 2026 */
   const t0 = Date.now();
   let failed = false;
-  if (!verifyOnly) {
-    try { console.log(`  ok    every statement username has one code (${usersCheck()} codes)`); }
-    catch (e) { failed = true; console.log(`  FAIL  ${e.message}`); }
-  }
-  if (!failed && !verifyOnly) {
+  try { console.log(`  ok    every statement username has one code (${usersCheck()} codes)`); }
+  catch (e) { failed = true; console.log(`  FAIL  ${e.message}`); }
+  if (!failed) {
     try { console.log(`  ok    ledger/ledger.json is the extract of ledger/book.json (${extractCheck()} keys)`); } catch (e) { failed = true; console.log(`  FAIL  ${e.message}`); }
   }
   if (!failed) {
@@ -144,11 +140,11 @@ if (isMain) {
       }
     }
   }
-  if (!failed && !verifyOnly) {
+  if (!failed) {
     try { const st = stampCheck(); console.log(`  ok    the master's stamp is not in the future (${st})`); }
     catch (e) { failed = true; console.log(`  FAIL  ${e.message}`); }
   }
-  if (!failed && !verifyOnly) {
+  if (!failed) {
     const t = Date.now();
     try { const id = buildMatches(); console.log(`  ok    public/ is what this master builds, id ${id} (${((Date.now() - t) / 1000).toFixed(1)} s)`); }
     catch (e) { failed = true; console.log(`  FAIL  ${e.message}`); }
