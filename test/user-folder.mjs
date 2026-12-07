@@ -1,5 +1,5 @@
-/* test/user-folder.mjs: THE REPO IS PUBLIC (the review of M1b P6 and P7a, 08 Dec 2026; its own section from 08 Dec 2026, his word of
- * the same day, so a Notes push runs it). No tracked text file spells a Windows user folder, a drive's or Git Bash's: the laptop's
+/* test/user-folder.mjs: THE REPO IS PUBLIC (the review of M1b P6 and P7a, 08 Dec 2026; its own section from 08 Dec 2026; the full
+ * suite runs it, a Notes push does not). No tracked text file spells a Windows user folder, a drive's or Git Bash's: the laptop's
  * data home is built from the home folder (tools/book.mjs), never written out. The files are what `git ls-files -z` lists, less any
  * holding a NUL (a font, an image); a file listed but not in this copy (a mutation lane leaves .claude out) is not read. The floor
  * counts files READ, so a listing that names files the copy lacks cannot pass as a scan. Mutations: ./user-folder.mutations.json.
