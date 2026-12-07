@@ -24986,7 +24986,7 @@ function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_
   const netLine=()=>{try{
     const pe=performance,nav=(pe.getEntriesByType('navigation')||[])[0],o=location.origin;
     const rs=(pe.getEntriesByType('resource')||[]).filter(e=>e.initiatorType==='fetch'&&String(e.name).indexOf(o+'/')===0)
-      .slice(-30).map(e=>new URL(e.name).pathname.replace(/^\//,'')+' '+Math.round(e.startTime)+'+'+Math.round(e.duration));
+      .slice(-30).map(e=>new URL(e.name).pathname.replace(/^\//,'').replace(/^pins\/.*/,'pins')+' '+Math.round(e.startTime)+'+'+Math.round(e.duration));
     return 'the network, ms after the open, start+length: first byte '+(nav&&nav.responseStart>0?Math.round(nav.responseStart):'not reported')+'; '+(rs.join('; ')||'no reads');
   }catch(e){return 'the network: not reported';}};
   window.saltPerf=function(){

@@ -138,5 +138,10 @@
   "name": "P7: the line is not cut to the last thirty",
   "find": ".slice(-30)",
   "replace": ""
+ },
+ {
+  "name": "P7: a pin read prints its username and id",
+  "find": ".replace(/^pins\\/.*/,'pins')",
+  "replace": ""
  }
 ]

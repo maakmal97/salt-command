@@ -91,6 +91,7 @@ export async function run({ ok }) {
     const entries = { navigation: [{ responseStart: 412.4 }], resource: [
       { name: "http://localhost/queue/ping?k=SECRETKEY&x=1", initiatorType: "fetch", startTime: 1200.4, duration: 55.6 },
       { name: "http://localhost/vault", initiatorType: "fetch", startTime: 30.2, duration: 9.4 },
+      { name: "http://localhost/pins/pin-user-x/pin-id-9", initiatorType: "fetch", startTime: 40.1, duration: 3.2 },
       { name: "https://elsewhere.example/hush", initiatorType: "fetch", startTime: 5, duration: 5 },
       { name: "http://localhost/pic.png", initiatorType: "img", startTime: 6, duration: 6 }] };
     w.performance.getEntriesByType = (k) => entries[k] || [];
@@ -99,6 +100,7 @@ export async function run({ ok }) {
     ok(net.includes("first byte 412;") && net.includes("queue/ping 1200+56") && net.includes("vault 30+9") && !/SECRETKEY|[?=]|elsewhere|hush|pic/.test(net)
       && /^renders by reason: /.test(lines[1]) && lines[2] === net && /^the last /.test(lines[3]),
       "P7: the network line follows the renders by reason, with the first byte and each same-origin read, paths only: " + J(net));
+    ok(net.includes("pins 40+3") && !/pin-user-x|pin-id-9/.test(net), "P7: a read of a pin is named pins alone, with no username or id: " + J(net));
     const many = Array.from({ length: 31 }, (_, i) => ({ name: "http://localhost/read" + i, initiatorType: "fetch", startTime: i, duration: 1 }));
     w.performance.getEntriesByType = (k) => (k === "resource" ? many : []);
     const capped = line(w.saltPerf());
