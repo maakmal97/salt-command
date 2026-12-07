@@ -25316,24 +25316,20 @@ document.addEventListener('keydown',function(e){
 /* the provisional banner rides above every tab, so an uncommitted figure is never
    mistaken for a banked one whichever tab you happen to be looking at */
 /* ============ WHICH COPY AM I LOOKING AT (v154) ============
-   Two surfaces can show this desk and only one of them can write. The project-folder
-   file served on localhost is the MASTER: its own server answers /queue/ping, so marks
-   and entries reach the disk. Anything else -- the Cowork sidebar artefact, a
-   double-clicked file, a copy in an outputs folder -- is a MIRROR, and a change made
-   there is lost the moment it is republished from the master.
    The badge reads the queue ping rather than the URL, because the ping is the thing that
-   actually proves write access, and a URL can lie about it. */
+   actually proves write access, and a URL can lie about it. The Worker is the one server that
+   answers it since the laptop's desk server was retired (07 Dec 2026), so a live desk is the
+   cloud desk; until the ping answers, or with no signal, the desk is read only. */
 function renderRole(){
   const el=document.getElementById('deskRole');if(!el)return;
   const live=(function(){try{return qSyncState==='server';}catch(e){return false;}})();
-  const loc=(function(){try{return location.protocol==='http:'||location.protocol==='https:';}catch(e){return false;}})();
   /* HIS COMMENT OF 12 SEP 2026: the status is a dot and a word on the line under the name, not a
      pill beside it. The long form rides in the title. On a phone the word goes while the desk is
      live, because the dot says so; a read-only desk keeps its word at every width. */
   el.className='dhrole '+(live?'live':'ro');
-  el.title=live?'Served by serve_desk.py, so this copy writes salt_queue.json and salt_vault.json to disk.'
-    :'No queue server answered, so nothing typed here can be saved. Open the project file with Open Salt Command.bat to get the writable copy.';
-  el.innerHTML='<i></i><span class="dhword">'+(live?'master':'read only'+(loc?'':', not served'))+'</span>';
+  el.title=live?'Cloud desk. A tap queues the entry, the drafter measures it within seconds, and an approval folds and deploys on arrival. Names arrive sealed and need the passphrase.'
+    :'No queue server answered, so nothing typed here can be saved.';
+  el.innerHTML='<i></i><span class="dhword">'+(live?'cloud':'read only')+'</span>';
 }
 function renderProvBar(){
   const b=document.getElementById('provBar');if(!b)return;

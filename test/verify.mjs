@@ -1218,7 +1218,8 @@ await (async () => {
       ok(got.length === 3 && got[2] === false && h.script() === first,
          "a library that 404'd is not requested a second time");
     }
-    ok(html.includes("(window.SALT_CLOUD?'cloud':'master')"), "cloud badge present");
+    /* 08 Dec 2026: the badge is the master's own, and names no laptop server or launcher (the laptop desk is retired) */
+    ok(html.includes("(live?'cloud':'read only')") && !/serve_desk|Open Salt Command\.bat/.test(html), "cloud badge present, naming no laptop server");
     ok(html.includes("device:(typeof saltDeviceId"), "qPayload carries the device id");
     ok(html.includes("if(j.cloud){ await vaultLoad();"), "cloud loads the encrypted vault");
     ok(html.includes("SALT_CLOUD&&document.visibilityState==='hidden'"), "cloud auto-hides names on background");
