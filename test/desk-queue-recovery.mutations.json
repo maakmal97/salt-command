@@ -76,5 +76,7 @@
   "name": "a Discard with no signal marks the held queue sent, as the retired download road did",
   "find": "function qFlush(){ return qSyncState==='server'?qPost():Promise.resolve(false); }",
   "replace": "function qFlush(){ if(qSyncState!=='server'){const m=qNewestAt();if(m&&m>qSentThrough)qSentMark(m);} return qSyncState==='server'?qPost():Promise.resolve(false); }"
- }
+ },
+ {"name":"qInit posts only a queue that still has entries, as before","find":"await vaultLoad();if((queue&&queue.length)||qDirty)qPost();}","replace":"await vaultLoad();if(queue&&queue.length)qPost();}"},
+ {"name":"the owed mark is not kept across a reload","find":"let qDirty=(function(){try{return localStorage.getItem('saltQueueDirty')==='1';}catch(e){return false;}})(),qGen=0;","replace":"let qDirty=false,qGen=0;"}
 ]

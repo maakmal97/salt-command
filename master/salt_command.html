@@ -24078,8 +24078,12 @@ function qSentMark(v){qSentThrough=v;try{localStorage.setItem('saltQueueSent',v)
    book. It now posts only what the cloud has not taken: an entry newer than the mark, or a change the mark
    cannot see. Undo, Clear queued and a withdrawal SHORTEN the queue, so qNewestAt() is no newer than the
    mark, and without qDirty a shortened queue whose post failed would wait for the next open. saveQueue()
-   counts the change (qGen); a 2xx clears qDirty only when no save landed while that post was in flight. */
-let qDirty=false,qGen=0;
+   counts the change (qGen); a 2xx clears qDirty only when no save landed while that post was in flight.
+   08 Dec 2026: THE MARK IS KEPT BESIDE THE QUEUE (localStorage saltQueueDirty) and cleared only by a 2xx post, and qInit and the
+   tick post when it is set, an empty queue included. A Discard of the last held entry, made with no signal or before the ping,
+   otherwise never reached the Worker, and an entry the Worker held without a receipt was drafted anyway. */
+let qDirty=(function(){try{return localStorage.getItem('saltQueueDirty')==='1';}catch(e){return false;}})(),qGen=0;
+function qDirtyMark(v){qDirty=v;try{if(v)localStorage.setItem('saltQueueDirty','1');else localStorage.removeItem('saltQueueDirty');}catch(e){}}
 /* the newest stamp the queue is carrying, which is what a payload delivers */
 function qNewestAt(list=queue){return list.reduce((m,q)=>(q&&q.at&&q.at>m)?q.at:m,'');}
 /* AN ENTRY GOES ONLY WHEN BOTH ARE TRUE: the ledger has folded past it, and this device saw
@@ -24172,7 +24176,7 @@ async function qInit(){
   if(location.protocol==='file:')return;
   try{ const r=await fetch('queue/ping',{cache:'no-store'});
     const j=r.ok?await r.json():{};
-    if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;renderQueue();renderRole();await vaultLoad();if(queue&&queue.length)qPost();}
+    if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;renderQueue();renderRole();await vaultLoad();if((queue&&queue.length)||qDirty)qPost();}
   }catch(e){}
 }
 /* ---- name vault, same route ----------------------------------------------
@@ -24258,7 +24262,7 @@ async function qPost(){
     {const out=[].concat(j.droppedAts||[],j.withdrawnAts||[]);
      if(j.ok&&j.entries===posted.length-out.length)qReceipt(posted.filter(a=>a&&out.indexOf(a)<0));}
     if(sending&&sending>qSentThrough)qSentMark(sending);   // it is on the server; the load may now clear it once the fold passes it
-    if(gen===qGen)qDirty=false;                            // a save while this was in flight is still owed to the cloud
+    if(gen===qGen)qDirtyMark(false);                       // a save while this was in flight is still owed to the cloud
     qDropRejected(j.droppedAts);                            // a rejection decided on another device leaves this one too
     qStatus('Pushed to the cloud queue: '+j.entries+' queued, drafted within seconds, folded on approval.');
     return true;
@@ -24274,9 +24278,11 @@ function qLabel(){return qSyncState==='server'?'queued with the Worker'
 /* posted once the Worker has answered; until then held, never marked sent (08 Dec 2026: the download road it fell to is gone) */
 function qFlush(){ return qSyncState==='server'?qPost():Promise.resolve(false); }
 function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}
-  // ALWAYS post, even an emptied queue: the Worker keeps this device's queue under one key, which each post replaces,
-  // so a shortened queue must reach it or a withdrawn entry stays queued there.
-  qGen++;qDirty=true;                                    // owed to the cloud until a post of it is acknowledged
+  // Every change is owed to the Worker, an emptied queue included: it keeps this device's queue under one key, which each post
+  // replaces, so a shortened queue must reach it or a withdrawn entry stays queued there. The change is marked owed here, in
+  // memory and beside the queue; it posts now when the Worker has answered, else qInit or the tick posts it once it does, and
+  // only a 2xx post clears the mark.
+  qGen++;qDirtyMark(true);                               // owed to the cloud until a post of it is acknowledged
   return qFlush();}
 /* ============ RENDER A TAB ONCE PER PRODUCT (v262) ============
    THE SWITCHER WAS A FILTER AND THAT WAS THE FAULT. A inventory, a cost basis and a price board

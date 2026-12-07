@@ -1237,7 +1237,7 @@ await (async () => {
     ok(html.includes("device:(typeof saltDeviceId"), "qPayload carries the device id");
     /* 08 Dec 2026: the master's own qInit (build patch P3 retired with the laptop's desk server): a cloud answer reads the vault and
        posts a held queue; no heartbeat and no plaintext directory read is left for a server that answers with no cloud */
-    ok(html.includes("if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;") && html.includes("await vaultLoad();if(queue&&queue.length)qPost();}")
+    ok(html.includes("if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;") && html.includes("await vaultLoad();if((queue&&queue.length)||qDirty)qPost();}")
       && !/bioLoad|qHeartbeat|queue\/ping\?state=/.test(html), "cloud loads the encrypted vault and posts a held queue, with no laptop heartbeat or directory read");
     ok(html.includes("SALT_CLOUD&&document.visibilityState==='hidden'"), "cloud auto-hides names on background");
     ok(!/\bsrc\s*=\s*["']https?:\/\//i.test(html) && !/url\(\s*["']?https?:\/\//i.test(html), "no external resource loads");
@@ -1325,6 +1325,9 @@ await (async () => {
       ok(runTick([{ at: AT }], "", false) === 1, "an empty mark reads as nothing acknowledged");
       ok(runTick([{ at: AT }], AT, false, null) === 1,
         "a desk that cannot say what was acknowledged still posts, because a post is idempotent");
+      /* 08 Dec 2026: an emptied queue whose change is owed posts too, so a Discard of its last entry made with no signal reaches the Worker */
+      ok(runTick([], AT, true) === 1 && runTick([], AT, false) === 0,
+        "an emptied queue is posted on the tick while its change is owed, and not once it is acknowledged");
     }
 
     /* THE LOAD MAY NOT CLEAR WHAT THE CLOUD NEVER TOOK (v485). v482 freed the reload to happen

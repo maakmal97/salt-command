@@ -117,6 +117,41 @@ export async function run({ ok, KV, worker }) {
       "a Discard with no signal marks nothing sent, and the entry it leaves held is still held, and unsent, after a reload: "
       + JSON.stringify({ mark: MARK, sent: w.eval("qSentThrough"), stored: stored(), reloaded }));
 
+    /* ---- 08 Dec 2026 (the review): the LAST held entry discarded with no signal, the desk reloaded, then the Worker answering. The
+       emptied queue reaches the Worker, so an entry it held for this device without a receipt is not drafted. Driven on the real
+       Worker and drafter over an in-memory D1 and KV (maker-queue-withdrawal's world); the master posts with no device id (the build
+       adds it, P7), so its key is q:anon. Red by its own mutations: qInit's condition, and the owed mark not kept (this module's
+       manifest). ---- */
+    {
+      const { world } = await import("./maker-queue-withdrawal.mjs");
+      const { DatabaseSync } = await import("node:sqlite");
+      const { runDrafter } = await import("../src/drafter.js");
+      const Wd = world(DatabaseSync, worker);
+      const LAST = "2099-01-01T00:00:11.000Z", last = loss(LAST, 1);
+      await Wd.kv.put("q:anon", JSON.stringify({ device: "anon", queue: [last] }));
+      const { w: a } = await openMaster();
+      let b = null, posted = "not asked", owed = null;
+      try {
+        a.confirm = () => true;
+        a.eval("render=function(){};renderReveal=function(){};qSyncState='held';queue=" + JSON.stringify([last]) + ";localStorage.setItem('saltQueue',JSON.stringify(queue));applyOverlay();");
+        a.eval("qRecDiscard(" + q(LAST) + ")");
+        const kept = ["saltQueue", "saltQueueSent", "saltQueueReceipts", "saltRefusedAts", "saltQueueDirty"].map((k) => [k, a.localStorage.getItem(k)]);
+        b = (await openMaster(undefined, { before(_w, store) { for (const [k, v] of kept) if (v != null) store.set(k, v); } })).w;
+        b.fetch = async (path, init = {}) => { const { cache, ...o } = init || {};
+          return worker.fetch(new Request("https://desk.test/" + String(path).replace(/^\//, ""), o), Wd.deskEnv, { waitUntil() {} }); };
+        b.eval("render=function(){};renderReveal=function(){};window.__post=null;qPost=(function(f){return function(){window.__post=f.apply(this,arguments);return window.__post;};})(qPost);");
+        await b.eval("qInit()");
+        posted = await b.eval("window.__post");
+        owed = b.localStorage.getItem("saltQueueDirty");
+      } finally { a.close(); if (b) b.close(); }
+      await runDrafter({ SALT_LEDGER: Wd.d1, SALT_QUEUE: Wd.kv });
+      const held = JSON.parse((await Wd.kv.get("q:anon")) || "{\"queue\":[]}").queue.map((e) => e && e.at);
+      const drafted = !!Wd.db.prepare("SELECT id FROM draft WHERE id=?").get(LAST) || !!Wd.db.prepare("SELECT id FROM refused WHERE id=?").get(LAST);
+      ok(posted === true && !held.includes(LAST) && !drafted && owed === null,
+        "the last held entry, discarded with no signal, reaches the Worker as an empty queue once a reloaded desk hears it, and nothing is drafted: "
+        + JSON.stringify({ posted, held, drafted, owed }));
+    }
+
     /* ---- the overlay switch and the marks ---- */
     const U = "2099-01-01T00:00:09.000Z", R = "2099-01-01T00:00:08.000Z";
     setup([loss(U, 3), loss(R, 4)]);
