@@ -46950,8 +46950,8 @@ await (async () => {
     /* a Correction he typed, folded: a row moved to the bucket or back, or restated */
     const correct = (rid, fields) => { const r = saleOf(rid); applyAmend(r, { kind: "Correction", date: r.date, fields }, "SELL", null); putRow(r); reseed(); return r; };
     const skv = new KV(), dkv = new KV();
-    const bk = store ? H.orderBook({ STMT: skv, ORDER_STORE: store, ORDER_MOVE_IN: "1" }) : null;
-    const senv = Object.assign({ STMT: skv, STMT_DESK_KEY: "desk-key" }, store ? { ORDERBOOK: bk.ns, ORDER_STORE: store, ORDER_MOVE_IN: "1" } : {});
+    const bk = store ? H.orderBook({ STMT: skv, ORDER_STORE: store }) : null;
+    const senv = Object.assign({ STMT: skv, STMT_DESK_KEY: "desk-key" }, store ? { ORDERBOOK: bk.ns, ORDER_STORE: store } : {});
     await dkv.put("stmt-users", J(Object.fromEntries(WHO)));
     /* every mark the desk sends the site, by order; a Counter deployed before this version keeps a mark's key and drops its side */
     const marks = [], restates = [];
@@ -47605,8 +47605,8 @@ await (async () => {
   const stmtW = (await import("../stmt/worker.js")).default;
   const J = JSON.stringify, setup = (c, what) => { if (!c) throw new Error("fix 4 setup: " + what); };
   const road = (store) => {
-    const skv = new KV(), dkv = new KV(), bk = store ? H.orderBook({ STMT: skv, ORDER_STORE: store, ORDER_MOVE_IN: "1" }) : null;
-    const senv = Object.assign({ STMT: skv, STMT_DESK_KEY: "desk-key" }, store ? { ORDERBOOK: bk.ns, ORDER_STORE: store, ORDER_MOVE_IN: "1" } : {});
+    const skv = new KV(), dkv = new KV(), bk = store ? H.orderBook({ STMT: skv, ORDER_STORE: store }) : null;
+    const senv = Object.assign({ STMT: skv, STMT_DESK_KEY: "desk-key" }, store ? { ORDERBOOK: bk.ns, ORDER_STORE: store } : {});
     /* the mirror as the return leg reads it: a version, and one row that no order here names */
     const R = { senv, dkv, ver: "vfx4-1", calls: 0 };
     const D1 = { prepare(sql) { const q = (a) => ({

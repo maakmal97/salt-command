@@ -311,5 +311,20 @@ export async function run({ ok }) {
     ok(!!placed12 && !!sheet12 && tries12.every((r) => r && !r.threw && !!r.error && r.status === 503) && kv12.m.get(TF.fixKey(TU12)) === doc12,
       "M1b 12: with no order book bound a practice account's move, change, claim and line are each refused, and its fixture in KV is byte-unchanged: "
       + J(tries12.map((r) => (r && (r.threw || [r.status, r.error])) || null)));
+
+    /* 13. A BOOK THAT DOES NOT ANSWER (the P2 review: the deleted S10 10.3 held the only check of it): bound, its fetch throws, so a Place
+       answers 503 busy and nothing falls back to KV */
+    const kv13 = new KV(), down13 = { idFromName: (n) => n, get: () => ({ fetch: async () => { throw new Error("the object is overloaded"); } }) };
+    const env13 = { STMT: kv13, STMT_DESK_KEY: "desk-key", ORDERBOOK: down13 };
+    const tok13 = await O.mintSession(env13, U), keys13 = () => [...kv13.m.keys()].sort().join(), k130 = keys13();
+    let p13;
+    try {
+      const r = await SW.fetch(new Request("https://k7m3p2.example/orders", { method: "POST", headers: { "content-type": "application/json", "X-Stmt-Session": tok13 },
+        body: J(Object.assign({ rid: rid("p13") }, PLACE)) }), env13, {});
+      const text = await r.text(); let body = {}; try { body = JSON.parse(text); } catch (e) { body = { text }; }
+      p13 = { status: r.status, code: body.code };
+    } catch (e) { p13 = { threw: String((e && e.message) || e) }; }
+    ok(p13.status === 503 && p13.code === "busy" && keys13() === k130,
+      "M1b 13: with an order book bound that does not answer, a Place answers 503 busy and writes nothing to KV: " + J({ ...p13, wrote: keys13() !== k130 }));
   } finally { console.log = quiet; }
 }

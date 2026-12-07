@@ -148,5 +148,17 @@
   "file": "tools/backup-open.mjs",
   "find": "\"-- salt-backup restore script for the night of \" + dump.at + ",
   "replace": "\"-- salt-backup restore script\" + "
+ },
+ {
+  "name": "M1b review: an export filed before the deploy fails the drill on its empty behind",
+  "file": "tools/backup-open.mjs",
+  "find": "equal: mine[t.name] === plain.hashes[t.name] || retired(t) }",
+  "replace": "equal: mine[t.name] === plain.hashes[t.name] }"
+ },
+ {
+  "name": "M1b review: a behind that held a row passes the drill",
+  "file": "tools/backup-open.mjs",
+  "find": "t.name === \"behind\" && !t.rows.length && ",
+  "replace": "t.name === \"behind\" && "
  }
 ]

@@ -49,7 +49,7 @@ export async function run({ ok }) {
   };
 
   /* A. EVERY TABLE THE OBJECT HOLDS, AS IT HOLDS IT */
-  const kv = new KV(), h = H.orderBook({ STMT: kv, ORDER_STORE: "object", ORDER_MOVE_IN: "1" });
+  const kv = new KV(), h = H.orderBook({ STMT: kv, ORDER_STORE: "object" });
   plant(h.db);
   h.db.exec("CREATE TABLE later_x (k TEXT PRIMARY KEY, v TEXT)");
   h.db.prepare("INSERT INTO later_x (k, v) VALUES (?, ?)").run("k1", "it's a \"quoted\" line\nand a second, café; --");
@@ -114,7 +114,7 @@ export async function run({ ok }) {
   h.db.exec("DROP TABLE later_big");
 
   /* E. THE RELAY: THE DESK'S KEY, ON THE DESK'S BINDING, POST, NEVER CACHED, THE OBJECT'S ANSWER HANDED ON */
-  const env = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns, ORDER_STORE: "object", ORDER_MOVE_IN: "1" };
+  const env = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns, ORDER_STORE: "object" };
   const logs = [], realLog = console.log;
   const call = async (host, { key = "desk-key", method = "POST", e = env } = {}) => {
     const headers = key ? { "X-Stmt-Desk": key } : {};

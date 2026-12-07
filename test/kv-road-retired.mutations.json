@@ -106,5 +106,11 @@
   "file": "stmt/orders.js",
   "find": "export const BOOK_NAME = \"site\";\n",
   "replace": "export const BOOK_NAME = \"site\";   /* ORDER_MOVE_IN */\n"
+ },
+ {
+  "name": "13 a book that does not answer throws through the Place",
+  "file": "stmt/orders.js",
+  "find": "catch (e) { console.log(\"orders: the order book did not answer \" + op + \": \" + String((e && e.message) || e)); return Object.assign(refusal(\"busy\"), { status: 503 }); }",
+  "replace": "catch (e) { throw e; }"
  }
 ]

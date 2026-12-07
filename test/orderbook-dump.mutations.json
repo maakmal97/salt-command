@@ -106,5 +106,23 @@
   "file": "stmt/orderbook.js",
   "find": "Number.isFinite(v) && (!Number.isInteger(v) || Number.isSafeInteger(v))",
   "replace": "Number.isFinite(v)"
+ },
+ {
+  "name": "M1b review: the dump reads KV",
+  "file": "stmt/orderbook.js",
+  "find": "if (op === \"dump\") return this.dumpAnswer();",
+  "replace": "if (op === \"dump\") { if (this.env && this.env.STMT) await this.env.STMT.get(\"dump\"); return this.dumpAnswer(); }"
+ },
+ {
+  "name": "M1b review: the dump sets an alarm",
+  "file": "stmt/orderbook.js",
+  "find": "if (op === \"dump\") return this.dumpAnswer();",
+  "replace": "if (op === \"dump\") { await this.state.storage.setAlarm(Date.now() + 60000); return this.dumpAnswer(); }"
+ },
+ {
+  "name": "M1b review: the dump says frozen",
+  "file": "stmt/orderbook.js",
+  "find": "at, frozen: false, tables, schema });",
+  "replace": "at, frozen: true, tables, schema });"
  }
 ]

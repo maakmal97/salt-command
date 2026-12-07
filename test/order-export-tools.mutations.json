@@ -20,7 +20,7 @@
  {
   "name": "the drill calls every table equal",
   "file": "tools/backup-open.mjs",
-  "find": "equal: mine[t.name] === plain.hashes[t.name] }",
+  "find": "equal: mine[t.name] === plain.hashes[t.name] || retired(t) }",
   "replace": "equal: true }"
  },
  {

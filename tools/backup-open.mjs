@@ -87,7 +87,10 @@ export async function orderDrill(plain) {
   const again = await (await book.fetch(new Request("https://orderbook/dump", { method: "POST" }))).json();
   if (!again.ok) throw new Error("the scratch order book would not dump: " + again.error);
   const mine = await orderTableHashes(again.tables);
-  const tables = d.tables.map((t) => ({ name: t.name, rows: t.rows.length, equal: mine[t.name] === plain.hashes[t.name] }));
+  /* M1b (07 Dec 2026): the object drops the write behind's table as it is made, so an export filed before that deploy lists `behind`, empty,
+     and the scratch book, made by today's code, has none: that is equal. A `behind` that held a row is not, and fails the drill. */
+  const retired = (t) => t.name === "behind" && !t.rows.length && !again.tables.some((x) => x.name === "behind");
+  const tables = d.tables.map((t) => ({ name: t.name, rows: t.rows.length, equal: mine[t.name] === plain.hashes[t.name] || retired(t) }));
   const extra = again.tables.filter((t) => !(t.name in plain.hashes)).map((t) => ({ name: t.name, rows: t.rows.length }));
   const schemaEqual = JSON.stringify(again.schema) === JSON.stringify(d.schema);
   const ord = (d.tables.find((t) => t.name === "ord") || { rows: [] }).rows.length, answered = book.run("orders", {}).orders.length;

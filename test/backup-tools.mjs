@@ -157,7 +157,7 @@ async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
   const { fileURLToPath } = await import("node:url");
   const J = JSON.stringify, SPOT = { lat: 9.87654, lng: 123.45678 }, LINE = "the zebra quartet hums at dusk", CODE = "QZ9-XWV";
   const TRICKY = "it's a \"quoted\" line\nand a second, café; --not a comment";
-  const kv = new SKV(), h = H.orderBook({ STMT: kv, ORDER_STORE: "object", ORDER_MOVE_IN: "1" }), db = h.db;
+  const kv = new SKV(), h = H.orderBook({ STMT: kv, ORDER_STORE: "object" }), db = h.db;
   const ins = (q, ...a) => db.prepare(q).run(...a);
   ins("INSERT INTO ev (eid, u, oid, kind, at, body) VALUES (?, ?, ?, ?, ?, ?)", "c:t5y6-u7i8:place:r1", "t5y6-u7i8", "20261201020202-cd34", "place", "2026-12-01T02:02:02.000Z", J({ kind: "place", note: CODE }));
   ins("INSERT INTO ev (eid, u, oid, kind, at, body) VALUES (?, ?, ?, ?, ?, ?)", "c:q1w2-e3r4:place:r2", "q1w2-e3r4", "20261201010101-ab12", "place", "2026-12-01T01:01:01.000Z", J({ kind: "place", pointAt: SPOT }));
@@ -175,7 +175,7 @@ async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
   ins("INSERT INTO later_nokey (a, b) VALUES (?, ?)", "first-by-name", 2);
   db.exec("CREATE TABLE laterCase (Key TEXT PRIMARY KEY, Note TEXT)");   /* capitals in its name and columns: the Counter dumps such a table */
   ins("INSERT INTO laterCase (Key, Note) VALUES (?, ?)", "K1", "a later table");
-  const cenv = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns, ORDER_STORE: "object", ORDER_MOVE_IN: "1" };
+  const cenv = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns, ORDER_STORE: "object" };
   const site = { async fetch(url, init) { return SW.fetch(new Request(url, init), cenv); } };
   const r2 = { m: new Map(), async put(k, b) { this.m.set(k, b); }, async head(k) { const b = this.m.get(k); return b === undefined ? null : { size: new TextEncoder().encode(b).length, customMetadata: {} }; },
     async list({ prefix = "" } = {}) { return { objects: [...this.m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })), truncated: false }; }, async delete() {} };
@@ -194,6 +194,20 @@ async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
   ok(dr.equal === true && dr.tables.length === own.tables.length && dr.tables.every((t) => t.equal) && dr.extra.length === 0 && dr.schemaEqual === true,
     "THE DRILL: restored into a scratch order book, every table dumps back equal to the export, the quoted, accented, big and real values and the null included, and the index is back: " + J(dr.tables.filter((t) => !t.equal)));
   ok(dr.orders && dr.orders.ord === 2 && dr.orders.answered === 2, "and the scratch book answers as many orders as ord holds: " + J(dr.orders));
+  /* M1b (07 Dec 2026, the P2 review): AN EXPORT FILED BEFORE THE DEPLOY lists the write behind's table, empty, and thirty days of them are
+     kept. Today's scratch book drops that table as it is made, so the drill counts it equal; one whose `behind` held a row still fails. */
+  const withBehind = async (rows) => {
+    const p = JSON.parse(J(ex || { dump: { tables: [], schema: [] }, hashes: {} }));
+    p.dump.tables.push({ name: "behind", sql: "CREATE TABLE behind (u TEXT NOT NULL, oid TEXT NOT NULL, PRIMARY KEY (u, oid))", cols: ["u", "oid"], rows });
+    p.dump.tables.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    p.hashes = await B.orderTableHashes(p.dump.tables);
+    return O.orderDrill(p);
+  };
+  const before = await withBehind([]), held = await withBehind([["q1w2-e3r4", "20261201010101-ab12"]]);
+  ok(before.equal === true && (before.tables.find((t) => t.name === "behind") || {}).equal === true,
+    "an export filed before M1b, its behind listed and empty, passes the drill on a scratch book that no longer has the table: " + J(before.tables.filter((t) => !t.equal)));
+  ok(held.equal === false && J(held.tables.filter((t) => !t.equal).map((t) => t.name)) === J(["behind"]),
+    "and one whose behind held a row fails it, naming that table: " + J(held.tables.filter((t) => !t.equal)));
 
   /* E3. WHAT OPENING REFUSES */
   const refused = async (env2) => { try { await O.openOrderExport(priv, env2); return "opened"; } catch (e) { return e.message; } };
