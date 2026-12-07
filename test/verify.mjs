@@ -24496,7 +24496,7 @@ await (async () => {
      Its mutations: ./s13-owner-refusals.mutations.json */
   const ownerSrc = readFileSync(join(REPO, "stmt", "owner.js"), "utf8");
   /* 07 Dec 2026 (v1588, A31): the exemption is the owner's road alone and named. Both markers must be found, in order, else the table is empty and
-     nothing is let off; a code is the owner's only inside stmt/maker.js's exampleAction (to the next top-level function) and only when its sentence is
+     nothing is let off; a code is the owner's only inside stmt/maker.js's exampleAction (to its own closing brace) and only when its sentence is
      a key of the table; and the owners are exactly open and onWay, so a third is added by hand, here. */
   const iA = ownerSrc.indexOf("/*REFUSALS*/"), iB = ownerSrc.indexOf("/*END REFUSALS*/"), markersOk = iA >= 0 && iB > iA;
   const ownerTable = markersOk ? ownerSrc.slice(iA, iB) : "";
@@ -24506,8 +24506,8 @@ await (async () => {
     const t = readFileSync(join(REPO, "stmt", f), "utf8");
     if (f === "maker.js") {
       exLo = t.indexOf("async function exampleAction(");
-      const nx = exLo >= 0 ? t.slice(exLo + 1).search(/\n(?:export )?(?:async )?function /) : -1;
-      exHi = nx >= 0 ? exLo + 1 + nx : -1;
+      const nb = exLo >= 0 ? t.slice(exLo).search(/\n\}/) : -1;
+      exHi = nb >= 0 ? exLo + nb + 2 : -1;
     }
     for (const m of t.matchAll(/(?:refusal|signinAgain)\(\s*"([A-Za-z]+)"/g)) codes.add(m[1]);
     for (const m of t.matchAll(/code: "([a-z][A-Za-z]+)"(?:, error: "([^"]+)")?/g)) ((f === "maker.js" && exLo >= 0 && exHi > exLo && m.index >= exLo && m.index < exHi && m[2] && ownerTable.includes("'" + m[2] + "':")) ? owners : codes).add(m[1]);

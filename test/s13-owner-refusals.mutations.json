@@ -24,9 +24,21 @@
   "replace": "/*END REFUSAL*/"
  },
  {
-  "name": "a third code is answered in exampleAction beside an English the owner's table words, so the owners are no longer exactly open and onWay",
+  "name": "the owner's exemption is renamed: open answered as openZz beside an English the owner's table words, so the owners are no longer exactly open and onWay",
   "file": "stmt/maker.js",
   "find": "code: \"open\", error:",
   "replace": "code: \"openZz\", error:"
+ },
+ {
+  "name": "a third code is answered beside an English the owner's table words (the delivery charge), inside exampleAction, so the owners are no longer exactly open and onWay",
+  "file": "stmt/maker.js",
+  "find": "json({ ok: false, error: \"choose the delivery charge first\" }, 400)",
+  "replace": "json({ ok: false, code: \"chargeZz\", error: \"choose the delivery charge first\" }, 400)"
+ },
+ {
+  "name": "a top-level arrow function right after exampleAction answers a code beside an English the owner's table words, which is outside the exemption",
+  "file": "stmt/maker.js",
+  "find": "/* a tap the order book already holds under its id",
+  "replace": "const zzArrow = () => json({ ok: false, code: \"open\", error: \"the order is still open, so its cash hold stands\" }, 409);\n/* a tap the order book already holds under its id"
  }
 ]
