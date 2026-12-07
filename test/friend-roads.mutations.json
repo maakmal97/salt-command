@@ -1,0 +1,56 @@
+[
+ {
+  "name": "F1 Accept holds his order for a friend on today, not his day of the sale",
+  "file": "src/orders.js",
+  "find": "  const held = heldFor(book, product, qty, partyOnBook(agreed, code), rowDay);",
+  "replace": "  const held = heldFor(book, product, qty, partyOnBook(agreed, code));"
+ },
+ {
+  "name": "F1 Accept's card quotes today's price, not his day's",
+  "file": "src/orders.js",
+  "find": "    priceFor(book, product, qty, partyOnBook(agreed, code), rowDay));",
+  "replace": "    priceFor(book, product, qty, partyOnBook(agreed, code)));"
+ },
+ {
+  "name": "F1 Accept's reading reads today, not the row's day",
+  "file": "src/orders.js",
+  "find": "unitCost: priced0.cost, day: d.row && d.row.date, med: med0,",
+  "replace": "unitCost: priced0.cost, day: today0, med: med0,"
+ },
+ {
+  "name": "F1 Accept's verdict reads today, not his day of the sale",
+  "file": "src/orders.js",
+  "find": "{ card: card0, today: today0, med: med0, day: rowDay, party: partyOnBook(agreed, code) }",
+  "replace": "{ card: card0, today: today0, med: med0, day: today0, party: partyOnBook(agreed, code) }"
+ },
+ {
+  "name": "F2 the take books his order for a friend to his own account",
+  "file": "src/orders.js",
+  "find": "    const terms = Object.assign({}, o, { qty: off.qty === undefined ? o.qty : off.qty, mode: off.mode || o.mode,",
+  "replace": "    const terms = Object.assign({}, o, { forFriend: false, qty: off.qty === undefined ? o.qty : off.qty, mode: off.mode || o.mode,"
+ },
+ {
+  "name": "F2 the take drops the reason his offer was made with",
+  "file": "src/orders.js",
+  "find": "{ orders: f.orders, unasked: true }, off.total, mirror, shownWhy(shown));",
+  "replace": "{ orders: f.orders, unasked: true }, off.total, mirror, null);"
+ },
+ {
+  "name": "F3 a Modification's flag reads its row as undated",
+  "file": "src/drafter.js",
+  "find": "const flags = isSale ? flagsFor(entry, synth, book, priced, t.d || null) : [];",
+  "replace": "const flags = isSale ? flagsFor(entry, synth, book, priced) : [];"
+ },
+ {
+  "name": "F3 a Modification's flag reads today, not its row's day",
+  "file": "src/drafter.js",
+  "find": "const flags = isSale ? flagsFor(entry, synth, book, priced, t.d || null) : [];",
+  "replace": "const flags = isSale ? flagsFor(entry, synth, book, priced, klToday()) : [];"
+ },
+ {
+  "name": "F4 restateTap reads an order for a friend with no row on today, not its Accept's day",
+  "file": "engine/stages.mjs",
+  "find": "onRow ? (onRow.date || null) : dayOf(o, ackOf(o) ? new Date(ackOf(o)) : at));",
+  "replace": "onRow ? (onRow.date || null) : dayOf(o, at));"
+ }
+]

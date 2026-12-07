@@ -49205,6 +49205,11 @@ await (async () => {
   /* its mutations: ./partner-friend.mutations.json */
   await (await import("./partner-friend.mjs")).run({ ok, skip: skipOff });
 })();
+section("07 Dec 2026: the friend roads owed from v1585, each checked");
+await (async () => {
+  /* its mutations: ./friend-roads.mutations.json */
+  await (await import("./friend-roads.mjs")).run({ ok, skip: skipOff });
+})();
 section("05 Dec 2026: a partner's price list carries the friend's middle price, stamped");
 await (async () => {
   /* its mutations: ./partner-friend-list.mutations.json */

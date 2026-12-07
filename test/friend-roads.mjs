@@ -1,0 +1,164 @@
+/* test/friend-roads.mjs: THE FRIEND ROADS OWED FROM v1585, EACH CHECKED (his answer A01 of 06 Dec 2026). From the scheme's friend day a partner's
+   order for a friend, on his -R account, is held to the friend price, the Median at its size (test/partner-friend.mjs), read on the day the row is
+   dated. v1585 built four roads that read that day and carried no check of their own:
+   F1. Accept's row day: his order for a friend placed with his day of the sale (`on`) before the friend day drafts on his -R account that day, held
+       to the Floor (RM 1,000 for 12.5 is not asked), its card his own price; the reward reads it as an older -R row, so at the Median nothing
+       crosses and no reading names a friend.
+   F2. A taken offer: his offer at the friend price, RM 1,140, once taken books to his -R account unmarked; his offer at RM 1,000 with his reason,
+       once taken, books marked RM 140 under their friend price. Not here: an offer taken after a costlier lot lifted the friend price, its own question.
+   F3. A Modification's flag: a Modification of his -R row dated from the friend day to RM 1,000 is flagged RM 140 under their friend price; the same
+       row dated before the day, RM 1,000 over the Floor, draws nothing.
+   F4. restateTap's fallback: an agreed order for a friend whose row is not on the book is read on the day its Accept dated it; agreed before the
+       friend day, RM 1,005 is over the Floor and not asked.
+   F3 reads a fixed friend day. Through both Workers (F1, F2, F4) the friend day is today in Kuala Lumpur, read once, and his day of the sale
+   yesterday: the Counter takes a day at most 30 days back, and the Desk none before the book's newest lot. Every code, username and order id is
+   invented. Mutations: test/friend-roads.mutations.json. */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+export async function run({ ok, skip }) {
+  const E = (await import("../engine/pricing.mjs")).default;
+  const RULES = (await import("../engine/rules.mjs")).default;
+  const DR = await import("../src/drafter.js");
+  const ST = await import("../engine/stages.mjs");
+  const J = JSON.stringify;
+  const REPO = join(import.meta.dirname, "..");
+
+  /* THE FIXTURE (as test/partner-friend.mjs): salt at COGS RM 60 a unit, the Floor carrying a 20% share. At 12.5 units the Floor is RM 900, a
+     partner's price RM 750 and the Median RM 1,140 */
+  const costIn = (c, share) => Object.assign({ prod: "salt", lockOn: false, lockState: { state: "none", lock: null }, lockBase: null, over: { cost: null, shrink: null },
+    lot: { qty: 12.5, total: c * 12.5, rate: c, date: "2026-11-20" }, quoteRate: c, repl: c, freightRate: 0, meanLot: 12.5, leak: null,
+    costBasis: { freightPerTrip: { rm: 0 }, txnPerDelivery: { rm: 0 }, deliveredShare: { v: 0 } }, attrib: 1, shrinkRate: 0, avgDel: { n: 0, mean: 0 },
+    costRule: { kind: "latestCogs" }, latest: { quote: c * 12.5, freight: 0, units: 12.5, rate: c } }, share == null ? {} : { nrs: { share } });
+  const R0 = RULES.TIER_RULE.salt;
+  const RULE = Object.assign({}, R0, { band: Object.assign({}, R0.band, { ceiling: Object.assign({}, R0.band.ceiling, { supplier: { units: 12.5, total: 800 } }) }) });
+  const P = { LADDER: { ...RULES.LADDER }, floorTo: RULES.RULES.floorTo, minPerUnit: 0, timePerOrder: 0, lotFloor: {}, tierRule: RULE, boardSizes: R0.rungs };
+  const cost = costIn(60, 0.2), K = E.costStack(cost), sizes = [1, 2, 6.25, 10, 12.5];
+  const PA = "CP1-ZED", PB = "CP2-ZED", PC = "CP3-ZED", PD = "CP4-ZED";
+  const partners = [PA, PB, PC, PD];
+  const cards = {}, lift = {};
+  for (const c of partners) { cards[c] = sizes.map((q) => [q, E.quoteAt(q, K, P, "partner")]); lift[c] = "partner"; }
+  const PRICING = { v: "v900", takenAt: "2026-11-20T00:00:00.000Z", profileRule: { smallUpTo: 1, bigFrom: 3 },
+    byProduct: { salt: { stockCost: 60, floors: Object.fromEntries(sizes.map((q) => [String(q), { floor: E.floorTotal(q, K, P) }])), inputs: { cost, policy: P },
+      sizes, cards, partners: partners.slice(), lift } } };
+  const scheme = (friend) => ({ stated: { salt: { margin: 500, associate: { margin: 470, r3Hurdle: 1.2, times: 10, since: "2026-10-20" }, partner: { since: "2026-11-01", friend } } } });
+  const LOT = { rid: "p9001", supplier: "SP1-ZED", product: "salt", date: "2026-11-20", receivedOn: "2026-11-20", qty: 12.5, total: 750, cash: 750, receivedQty: 12.5 };
+  const roster = partners.concat(partners.map((c) => c + "-R"));
+
+  /* F3. A MODIFICATION'S FLAG, on a friend day of 10 Nov 2026: his -R row of 12.5 units at RM 1,200, dated after the day and before it */
+  const pend = (rid, date) => ({ rid, customer: PA + "-R", product: "salt", date, qty: 12.5, total: 1200, cash: 0, deliveredQty: 0 });
+  const mBook = { version: "v900", sales: [pend("s9601", "2026-11-21"), pend("s9602", "2026-11-05")], purchases: [LOT], pricing: PRICING,
+    state: { roster, associates: partners.slice(), partners: partners.slice(), PRODUCTS: { salt: { name: "Salt" } }, OPEN: { byKey: {}, position: {} }, REWARD: scheme("2026-11-10") } };
+  const modFlags = (rid) => {
+    const d = DR.draftRow({ at: "m-" + rid, payload: { mode: "amend", kind: "Modification", rid, newQty: 12.5, newTotal: 1000 } }, mBook) || {};
+    return { kind: d.amendKind || null, skip: d.skip || null, flags: (d.flags || []).filter((f) => /Floor|friend price/.test(f)) };
+  };
+  const mA = modFlags("s9601"), mB = modFlags("s9602");
+  ok(mA.kind === "Modification" && J(mA.flags) === J(["RM 1000 for the goods is RM 140 under their friend price of RM 1140: the Median Price at this size."]),
+    "F3 a Modification of his -R row dated from the friend day to RM 1,000 for 12.5 is flagged RM 140 under their friend price of RM 1,140: " + J(mA));
+  ok(mB.kind === "Modification" && mB.flags.length === 0,
+    "F3 the same Modification of his -R row dated before the friend day, RM 1,000 over the Floor of RM 900, draws nothing: " + J(mB));
+
+  /* THROUGH BOTH WORKERS (the real migrated schema, node:sqlite), harnessed as test/partner-friend.mjs section 6 */
+  let DatabaseSync = null;
+  try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
+  if (!DatabaseSync) { if (skip) skip("node:sqlite is unavailable here, so the friend roads were not driven through the Workers"); return; }
+  const O = await import("../stmt/orders.js");
+  const { takeOffer, previewOrder, acceptOrder } = await import("../src/orders.js");
+  const { orderBook } = await import("./orderbook-harness.mjs");
+  const { Store } = await import("./maker-order-controls.mjs");
+  const deskW = (await import("../src/worker.js")).default, stmtW = (await import("../stmt/worker.js")).default;
+  const db = new DatabaseSync(":memory:");
+  for (const f of readdirSync(join(REPO, "migrations")).filter((x) => /^\d+_.*\.sql$/.test(x)).sort()) db.exec(readFileSync(join(REPO, "migrations", f), "utf8"));
+  const D1 = { prepare(sql) { const st = db.prepare(sql);
+    const mk = (a) => ({ async run() { const r = st.run(...a); return { meta: { changes: Number(r.changes || 0) } }; },
+      async first() { const r = st.get(...a); return r === undefined ? null : r; }, async all() { return { results: st.all(...a) }; } });
+    const self = mk([]); self.bind = (...a) => mk(a); return self; } };
+  const WHO = { PA: [PA, "cpab-cdef"], PB: [PB, "cpbb-cdef"], PC: [PC, "cpcb-cdef"], PD: [PD, "cpdb-cdef"] };
+  const setState = (k, doc) => db.prepare("INSERT OR REPLACE INTO state (key,doc) VALUES (?,?)").run(k, J(doc));
+  let seq = 0;
+  const seed = (collection, doc) => db.prepare("INSERT INTO entry (collection,seq,hash,doc) VALUES (?,?,?,?)").run(collection, seq++, "h" + seq, J(doc));
+  seed("purchases", LOT);
+  for (const [code] of Object.values(WHO)) seed("sales", { rid: "s8" + seq, customer: code, date: "2026-10-01", qty: 12.5, total: 750, cash: 750,
+    deliveredQty: 12.5, deliveredOn: "2026-10-01", paidOn: "2026-10-01" });
+  const TODAY = ST.klDate(new Date()), YDAY = ST.dayBack(TODAY, 1);
+  setState("roster", roster); setState("partners", partners); setState("associates", partners); setState("PRICING", PRICING);
+  setState("OPEN", { byKey: {}, position: {} }); setState("REWARD", scheme(TODAY));
+  setState("REWARD_OPEN", { [PA]: { earned: 0, share: 0.5, upTo: "s0", on: "2026-11-20" } });   /* carried halfway to a step of RM 600 (10 units at RM 60) */
+  db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
+  const skv = new Store(), dkv = new Store();
+  const KEY = "friend-roads-maker-test-capability-01";
+  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDER_STORE: "object", COUNTER_MAKER_KEY: KEY };
+  senv.ORDERBOOK = orderBook(senv).ns;
+  await dkv.put("stmt-users", J(Object.fromEntries(Object.values(WHO).map(([c, u]) => [u, c]))));
+  const assets = { fetch: async () => new Response(J({ id: "0123456789abcdef", v: "v900" }), { headers: { "content-type": "application/json" } }) };
+  const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets, COUNTER_MAKER_KEY: KEY,
+    STMT_SITE: { fetch: async (url, init) => stmtW.fetch(new Request(url, init), senv) } };
+  const bg = [], ctx = { waitUntil(p) { bg.push(Promise.resolve(p).catch(() => {})); } };
+  const settle = async () => { while (bg.length) await bg.shift(); };
+  senv.DESK_MAKER = { fetch: async (request) => {
+    if (new URL(request.url).pathname === "/_internal/maker/nudge") return new Response(J({ ok: true }), { status: 202 });
+    const r = await deskW.fetch(request, denv, ctx); await settle(); return r; } };
+  const call = async (path, body) => {
+    const r = await deskW.fetch(new Request("https://salt-command.example" + path, { method: "POST",
+      headers: { "content-type": "application/json", "X-Salt-Key": "k-fixture" }, body: J(body || {}) }), denv, ctx);
+    await settle();
+    return { status: r.status, j: await r.json().catch(() => ({})) };
+  };
+  let n = 0;
+  const rid = () => ("friendRoadsTap" + (++n) + "0".repeat(20)).slice(0, 24);
+  const place = async (who, qty, total, extra, by) => ((await O.placeOrder(senv, WHO[who][1], Object.assign({ product: "salt", qty, mode: "collect", place: "", unit: total / qty, total,
+    week: "", rid: rid() }, extra || {}), by || "customer")) || {}).order || null;
+  const drafts = () => db.prepare("SELECT id,status,row,flags,entry FROM draft ORDER BY id").all().map((d) => ({ ...d, row: JSON.parse(d.row || "{}"), flags: JSON.parse(d.flags || "[]"), entry: JSON.parse(d.entry || "{}") }));
+  const draftOf = (id) => drafts().filter((d) => d.entry && d.entry.orderId === id).pop() || null;
+  const preOf = (id, stage) => db.prepare("SELECT status FROM preapproval WHERE order_id=? AND stage=? ORDER BY at DESC").get(id, stage) || null;
+  const WHY = "Agreed with him by phone";
+
+  /* F1. ACCEPT'S ROW DAY: his order for a friend placed on his road with his day of the sale yesterday, the friend day today */
+  const onDay = (total) => place("PA", 12.5, total, { forFriend: true, on: YDAY }, "desk");
+  const a1 = await onDay(1000), p1 = await call("/orders/" + (a1 && a1.id) + "/preview", {});
+  const a2 = await onDay(1140), p2 = await call("/orders/" + (a2 && a2.id) + "/preview", {});
+  const r1 = (p1.j.reward && p1.j.reward.order) || null, r2 = (p2.j.reward && p2.j.reward.order) || null;
+  ok(p1.status === 200 && !!p1.j.row && p1.j.row.customer === PA + "-R" && p1.j.row.date === YDAY && p1.j.row.total === 1000 && p1.j.row.oneOff === undefined
+    && J(p1.j.held) === J({ rm: 900, mark: null, under: false }),
+    "F1 his order for a friend with his day of the sale before the friend day is not asked at RM 1,000 for 12.5: it drafts on his -R account that day, held to the Floor of RM 900, not the friend price: "
+      + J({ st: p1.status, e: p1.j.error, row: p1.j.row && [p1.j.row.customer, p1.j.row.date, p1.j.row.total, p1.j.row.oneOff], held: p1.j.held }));
+  ok(p1.status === 200 && p1.j.card === 750 && !p1.j.friend,
+    "F1 its card is his own price on that day, RM 750, not the friend price: " + J({ st: p1.status, card: p1.j.card, friend: p1.j.friend, note: p1.j.cardNote }));
+  ok(p1.status === 200 && !!r1 && r1.under === true && r1.friend === undefined && p2.status === 200 && !!r2 && r2.under === true && r2.friend === undefined,
+    "F1 the reward reads both orders as his -R rows of that day, under the Median at RM 1,000 and at it, RM 1,140, and neither a friend's: " + J({ r1, r2 }));
+  ok(p2.status === 200 && !!p2.j.row && p2.j.row.date === YDAY && p2.j.rwd === null,
+    "F1 at the Median, RM 1,140, carried halfway to his step, it crosses nothing, as his -R row before the friend day: " + J({ st: p2.status, e: p2.j.error, date: p2.j.row && p2.j.row.date, rwd: p2.j.rwd }));
+
+  /* F2. A TAKEN OFFER on his order for a friend, from the friend day: his offer raises what they placed, so it goes to them for their yes */
+  const offerTaken = async (who, placed, offer, why) => {
+    const o = await place(who, 12.5, placed, { forFriend: true });
+    if (!o) return { placed: false };
+    const pv = await call("/orders/" + o.id + "/preview", Object.assign({ total: offer }, why ? { oneOff: why } : {}));
+    const of = await call("/orders/" + o.id + "/offer", Object.assign({ total: offer, delivery: 0, hash: pv.j.offerHash, rid: rid() }, why ? { oneOff: why } : {}));
+    const tk = await O.customerMove(senv, WHO[who][1], o.id, "take", { rid: rid() });
+    const r = await takeOffer(denv, o.id), d = draftOf(o.id);
+    return { preview: [pv.status, pv.j.error, pv.j.needsYes], offered: [of.status, of.j.error], took: tk && tk.error ? tk.error : "taken", take: [r.status, r.error, r.approved],
+      d: d ? { status: d.status, customer: d.row.customer, total: d.row.total, oneOff: d.row.oneOff || null, flags: d.flags.filter((f) => /One-off|Floor|friend price/.test(f)) } : null };
+  };
+  const t1 = await offerTaken("PB", 1100, 1140);
+  ok(!!t1.offered && t1.offered[0] === 200 && t1.take[2] === true && !!t1.d && t1.d.status === "approved" && t1.d.customer === PB + "-R" && t1.d.total === 1140
+    && t1.d.oneOff === null && t1.d.flags.length === 0,
+    "F2 his offer at the friend price, RM 1,140 for 12.5, once taken books to his -R account unmarked, approved by his yes: " + J(t1));
+  const t2 = await offerTaken("PD", 950, 1000, WHY);
+  ok(!!t2.offered && t2.offered[0] === 200 && t2.take[2] === true && !!t2.d && t2.d.status === "approved" && t2.d.customer === PD + "-R" && t2.d.total === 1000
+    && !!t2.d.oneOff && t2.d.oneOff.side === "under" && t2.d.oneOff.by === 140 && t2.d.oneOff.why === WHY
+    && t2.d.flags.includes("One-off: RM 140 under their friend price, his reason: " + WHY + "."),
+    "F2 his offer at RM 1,000 with his reason, once taken, books to his -R account marked RM 140 under their friend price, with his reason: " + J(t2));
+
+  /* F4. RESTATETAP'S FALLBACK: his order for a friend agreed yesterday at 09:00 in Kuala Lumpur, before the friend day, its row drafted and approved
+     and not on the book yet (no fold has run), amended today */
+  const f4 = await place("PC", 12.5, 1010, { forFriend: true }), id4 = f4 ? f4.id : "none", YAT = new Date(YDAY + "T01:00:00.000Z");
+  const pv4 = f4 ? (await previewOrder(denv, id4, { delivery: 0 }, YAT)) || {} : {};
+  const ac4 = pv4.ok ? (await acceptOrder(denv, id4, { delivery: 0, hash: pv4.hash }, "desk", YAT)) || {} : {};
+  const o4 = f4 ? (await O.allOrders(senv, true)).find((x) => x.id === id4) || {} : {};
+  const rs4 = await call("/orders/" + id4 + "/restate", { total: 1005 });
+  ok(ac4.approved === true && o4.status === "acknowledged" && rs4.status === 200 && !rs4.j.error && !!preOf(id4, "amend"),
+    "F4 his order for a friend agreed before the friend day, its row not on the book yet, amended to RM 1,005 is not asked: read on its Accept's day it is over the Floor of RM 900: "
+      + J({ pv: [pv4.ok, pv4.error, pv4.row && pv4.row.date, pv4.held], ac: [ac4.approved, ac4.error], order: [o4.status, o4.ledgerKey], st: rs4.status, e: rs4.j.error, pre: preOf(id4, "amend") }));
+}
