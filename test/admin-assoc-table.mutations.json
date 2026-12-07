@@ -386,7 +386,13 @@
  {
   "name": "v1588 part 13: the group row names its book in plain words again",
   "file": "stmt/owner.js",
-  "find": "n.appendChild(nBook(p.product));",
+  "find": "w.appendChild(nBook(p.product));",
   "replace": "n.appendChild(document.createTextNode(p.product.charAt(0).toUpperCase()+p.product.slice(1)));"
+ },
+ {
+  "name": "v1588 part 13, review round 1: the chip and its words unwrapped",
+  "file": "stmt/owner.js",
+  "find": "var w=el('span','abookhead'); w.appendChild(nBook(p.product)); if(said) w.appendChild(document.createTextNode(' · '+said)); n.appendChild(w); return n;",
+  "replace": "var w=n; w.appendChild(nBook(p.product)); if(said) w.appendChild(document.createTextNode(' · '+said)); return n;"
  }
 ]

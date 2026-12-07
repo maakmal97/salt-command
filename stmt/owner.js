@@ -10296,7 +10296,8 @@ export const OWNER_JS = `
       var body=el('tbody'), tiered=p.rows.some(function(r){ return !!r.reward; }), g=el('tr','amb-table__group'), gh=el('th');
       /* v1588 part 13 (his answer of 07 Dec 2026, "Remove them"): the group row names its book by the chip, as his rule of 22 Oct 2026 has it, never in plain words */
       var said=p.rows.length?p.rows.length+(p.rows.length===1?' associate':' associates')+(tiered?'':' · no reward on this book'):'';
-      var words=function(n){ n.appendChild(nBook(p.product)); if(said) n.appendChild(document.createTextNode(' · '+said)); return n; };
+      /* review round 1: the chip and its words in one span, so a fold's toggle, which spaces its items across the row, keeps the words beside the chip */
+      var words=function(n){ var w=el('span','abookhead'); w.appendChild(nBook(p.product)); if(said) w.appendChild(document.createTextNode(' · '+said)); n.appendChild(w); return n; };
       body.setAttribute('data-book',p.product);
       gh.setAttribute('scope','rowgroup'); gh.colSpan=ASSOC_HEADS.length;
       if(p.rows.length&&!tiered){

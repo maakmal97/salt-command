@@ -77,6 +77,9 @@ export async function run({ ok, pageWork }) {
       && J(grp.map(t)) === J(["Salt · 2 associates", "Oil · 1 associate · no reward on this book", "Candy", "Rice · 2 associates · no reward on this book"]),
     "a tbody a book in the order sent, opened by a group row of its name, how many and, where no row has a reward, that there is none: " + J(grp.map(t)));
     ok(grp.length === 4 && grp.every((g) => !!g && !!g.querySelector(".amb-chip") && !BOOKS.test(plainBook(g))), "13 the group row names its book by its chip, in no plain words: " + J(grp.map(plainBook)));
+    /* review round 1: the chip and its words are one span, the toggle's one item, so the words follow the chip (a toggle spaces its items across the row) */
+    const one = grp.map((g) => { const h = g.querySelector("button.amb-table__toggle") || g; return [...h.childNodes].filter((n) => n.nodeType === 1 || n.textContent.trim()).map((n) => n.nodeType === 1 ? n.className : "text"); });
+    ok(one.every((k) => k.length === 1 && k[0] === "abookhead"), "13 the chip and its words stand in one span, the row's or the toggle's one item: " + J(one));
     /* 3 */
     const candy = bodies[2], none = candy && candy.querySelector("tr.amb-table__none > td");
     ok(!!none && none.getAttribute("colspan") === "6" && t(none) === "Nobody on this book yet." && candy.rows.length === 2 && !candy.querySelector("th[scope=row]") && !bodies.some((b, i) => i !== 2 && b.querySelector("tr.amb-table__none")),
@@ -130,7 +133,7 @@ export async function run({ ok, pageWork }) {
     /* 8 */
     const salt = (last[0] || d.body).querySelector('tbody[data-book="salt"] th[scope=rowgroup]'), emptyOne = (last[0] || d.body).querySelector('tbody[data-book="candy"] th[scope=rowgroup]');
     ok(!!salt && !!emptyOne && !salt.querySelector("button") && !emptyOne.querySelector("button") && !salt.closest("tbody").id && !emptyOne.closest("tbody").id && t(salt) === "Salt · 2 associates" && t(emptyOne) === "Candy",
-      "a book with a reward and a book with nobody have no toggle, their group row plain words: " + J([t(salt), t(emptyOne)]));
+      "a book with a reward and a book with nobody have no toggle, their group row its chip and its count: " + J([t(salt), t(emptyOne)]));
     /* 9 */
     const css = [...d.querySelectorAll("style")].map((s) => s.textContent).join("\n");
     ok(/\.atable tr\.off > th, \.atable tr\.off > td \{ color: var\(--amb-ink-2\); \}/.test(css) && !/\.atable tr\.off \{[^}]*opacity/.test(css) && gone.classList.contains("off"),
