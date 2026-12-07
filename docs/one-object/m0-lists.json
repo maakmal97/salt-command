@@ -1,20 +1,60 @@
 {
- "generated": "2026-12-01",
+ "generated": "2026-12-07",
  "plan": "docs/plan-one-object.body.html step M0",
- "checkout": "worktree recursing-wing-770374 at 4b551c2d with Wave 0's own edits in the tree (S8: src/worker.js, 7 lines near line 3250; its check in test/verify.mjs, 21 lines near line 811); every file:line is as of the Wave 0 version that carries them",
+ "checkout": "worktree m1b-kv-retire (branch claude/m1b-kv-retire) at cbee2b57: v1588 with M1b's parts on it, the KV order road retired. Every name is as of that tree.",
  "reviewed": {
   "date": "2026-12-07",
   "by": "Fable's design review of M0, findings verified against cb283d03 and applied at 87a4bf36",
-  "anchors": "Lists b, c and d name the function, the op's branch, the section or the check's message, never a line. Each name was resolved from the lines filed on 01 Dec 2026 (read at 058ecdc7, the Wave 0 commit carrying S8) with TypeScript's parser, and each function was found again at 87a4bf36. List a keeps its import lines, which only say where an import statement stands.",
-  "hisAnswer": "Finding 3, his answer typed 07 Dec 2026: \"Retire it then\". The Counter's KV order road is retired as its own version before M2 (the plan's step M1b), so M2 carries three ties (ring, sockets, nudge) beside the table set, and no alarm by construction. Outcome (b), keeping the road and carrying eight, was not chosen."
+  "anchors": "Lists b, c and d name the function, the op's branch, the section or the check's message, never a line, and list a names each import by what it imports (Fable's low 3). Re-derived on the as-built tree of M1b with TypeScript's parser, and every name resolved again there by a check script.",
+  "hisAnswer": "Finding 3, his answer typed 07 Dec 2026: \"Retire it then\". The Counter's KV order road is retired as its own version before M2 (the plan's step M1b), so M2 carries three ties (ring, sockets, nudge) beside the table set, and no alarm by construction. Outcome (b), keeping the road and carrying eight, was not chosen.",
+  "asBuilt": "M1b (07 Dec 2026): the ops check and compare, every alarm, the move-in and its frozen gate, the write behind and its behind table, the four reads of ORDER_STORE and ORDER_MOVE_IN left with the KV road; the old KV order keys were read gone on 07 Dec 2026; nine S10 sections went, not seven; the suite's order sections stand on the book (P1); the dump lists eight tables. Fable's lows applied: poolClose is Salt Admin's own (low 1), M2's brief keeps no alarm() (low 2), list a by names and D4 without live_rev (low 3)."
  },
  "a_imports": {
   "entry": "stmt/orderbook.js",
-  "note": "Followed to the end: 16 files besides the entry. orders.js and testfix.js import each other (a cycle). Ten files are leaves (no imports of their own). Only plain relative .js imports; no dynamic import(), no export-from, no node: or cloudflare: module.",
-  "entryImportLines": {
-   "stmt/orders.js": "stmt/orderbook.js:75-77",
-   "stmt/testusers.js": "stmt/orderbook.js:78",
-   "stmt/push.js": "stmt/orderbook.js:79"
+  "note": "Followed to the end, on the as-built tree of M1b: 16 files besides the entry. orders.js and testfix.js import each other (a cycle). 8 files are leaves (no imports of their own). Only plain relative .js imports; no dynamic import(), no export-from, no node: or cloudflare: module. Each import is named by what it imports, never by a line (Fable's low 3): FROZEN and ROAD_KEY left the entry's import with the KV road (M1b P2), and the pool's refusal is POOL_NO_BOOK (M1b P3).",
+  "entryImports": {
+   "stmt/orders.js": [
+    "BOOK_NAME",
+    "OPEN_STATES",
+    "LAST_PLACED",
+    "LAST_TOUCHED",
+    "LAST_SAID",
+    "LAST_THEIRS",
+    "decidePlace",
+    "decideReplace",
+    "decideCustomer",
+    "decideDesk",
+    "applyEvent",
+    "marksOf",
+    "wakes",
+    "isClaimId",
+    "decideAccountClaim",
+    "decideClaimDesk",
+    "rateAskable",
+    "THREAD_ID",
+    "isThreadId",
+    "decideThread",
+    "RID_RE",
+    "isPoolId",
+    "decidePoolOpen",
+    "decidePoolJoin",
+    "decidePoolClose",
+    "joinLive",
+    "poolUnits",
+    "POOL_SHOWN_DAYS",
+    "claimWaits",
+    "isAdvance",
+    "graceOver",
+    "SESSION_TTL",
+    "OWNER_TELL_KINDS"
+   ],
+   "stmt/testusers.js": [
+    "TEST_USERS",
+    "TEST_FRESH"
+   ],
+   "stmt/push.js": [
+    "wakeOwner"
+   ]
   },
   "files": [
    {
@@ -30,8 +70,6 @@
      "LAST_TOUCHED",
      "LAST_SAID",
      "LAST_THEIRS",
-     "FROZEN",
-     "ROAD_KEY",
      "decidePlace",
      "decideReplace",
      "decideCustomer",
@@ -65,44 +103,38 @@
       "from": "stmt/pay.js",
       "names": [
        "PAY_ACCOUNTS"
-      ],
-      "line": 58
+      ]
      },
      {
       "from": "stmt/push.js",
       "names": [
        "wakeCustomer"
-      ],
-      "line": 59
+      ]
      },
      {
       "from": "stmt/signin.js",
       "names": [
        "sessKey"
-      ],
-      "line": 60
+      ]
      },
      {
       "from": "stmt/words.js",
       "names": [
        "refusal",
        "clip"
-      ],
-      "line": 61
+      ]
      },
      {
       "from": "stmt/slip.js",
       "names": [
        "SLIP_ID_RE"
-      ],
-      "line": 62
+      ]
      },
      {
       "from": "stmt/testfix.js",
       "names": [
        "accountRecord"
-      ],
-      "line": 63
+      ]
      },
      {
       "from": "stmt/window.js",
@@ -110,22 +142,19 @@
        "slotTake",
        "SLOT_RE",
        "SPAN_RE"
-      ],
-      "line": 64
+      ]
      },
      {
       "from": "stmt/hours.js",
       "names": [
        "hoursConfig"
-      ],
-      "line": 65
+      ]
      },
      {
       "from": "stmt/points.js",
       "names": [
        "isPointCode"
-      ],
-      "line": 66
+      ]
      }
     ]
    },
@@ -160,15 +189,13 @@
        "TEXT_KINDS",
        "LINE_KINDS",
        "TEXT_MAX"
-      ],
-      "line": 27
+      ]
      },
      {
       "from": "stmt/words.js",
       "names": [
        "clip"
-      ],
-      "line": 28
+      ]
      }
     ]
    },
@@ -226,8 +253,7 @@
       "from": "stmt/words.js",
       "names": [
        "refusal"
-      ],
-      "line": 19
+      ]
      }
     ]
    },
@@ -243,45 +269,34 @@
      {
       "from": "stmt/orders.js",
       "names": [
-       "decideCustomer",
-       "decideReplace",
-       "decideAccountClaim",
-       "decideThread",
-       "applyEvent",
        "customerView",
        "claimView",
-       "ordersOf",
        "ridOf",
        "fixtureThreadMove",
        "fixtureAccountMove",
        "fixtureReset",
        "joinLive",
        "poolUnits",
-       "POOL_ON_KV"
-      ],
-      "line": 28,
-      "cycle": true
+       "POOL_NO_BOOK"
+      ]
      },
      {
       "from": "stmt/words.js",
       "names": [
        "refusal"
-      ],
-      "line": 29
+      ]
      },
      {
       "from": "stmt/paycodes.js",
       "names": [
        "cleanList"
-      ],
-      "line": 30
+      ]
      },
      {
       "from": "stmt/hours.js",
       "names": [
        "hoursConfig"
-      ],
-      "line": 31
+      ]
      },
      {
       "from": "stmt/testusers.js",
@@ -292,8 +307,7 @@
        "TESTS",
        "TEST_USERS",
        "isTest"
-      ],
-      "line": 33
+      ]
      }
     ]
    },
@@ -312,8 +326,7 @@
       "from": "stmt/hours.js",
       "names": [
        "openParts"
-      ],
-      "line": 23
+      ]
      }
     ]
    },
@@ -359,8 +372,7 @@
       "from": "stmt/words.js",
       "names": [
        "WORDS"
-      ],
-      "line": 27
+      ]
      }
     ]
    },
@@ -377,22 +389,19 @@
       "from": "stmt/pay.js",
       "names": [
        "PAY_ACCOUNTS"
-      ],
-      "line": 19
+      ]
      },
      {
       "from": "stmt/paycrc.js",
       "names": [
        "payloadError"
-      ],
-      "line": 20
+      ]
      },
      {
       "from": "stmt/qr.js",
       "names": [
        "default (QR)"
-      ],
-      "line": 21
+      ]
      },
      {
       "from": "stmt/paystate.js",
@@ -400,8 +409,7 @@
        "STATE_WAIT_MS",
        "MAX_BYTES",
        "tooBig"
-      ],
-      "line": 22
+      ]
      }
     ]
    },
@@ -444,37 +452,35 @@
       "from": "stmt/pay.js",
       "names": [
        "PAY_ACCOUNTS"
-      ],
-      "line": 13
+      ]
      }
     ]
    }
   ],
-  "reExport": "stmt/orderbook.js:81 re-exports BOOK_NAME; the Worker's main module (stmt/worker.js) exports the class OrderBook, which the DO binding needs (pinned by test/verify.mjs S10 10.1).",
+  "reExport": "stmt/orderbook.js re-exports BOOK_NAME; the Worker's main module (stmt/worker.js) exports the class OrderBook, which the DO binding needs (pinned by test/verify.mjs S10 10.1).",
   "generatedInputs": "Two files on the import list are themselves GENERATED: stmt/qr.js (qrsync) and stmt/paycrc.js (paycrcsync). tools/ordersync.mjs --sync runs after both, so src/ob/ never copies a file one sync behind; its --check runs in the gate and in ci.yml's verify job after theirs.",
   "buildId": "tools/build.mjs (the block that reads src/ for BUILD_ID) lists src/ one level deep (readdirSync of src, .js files only), so a change under src/ob/ would not move the build id. M2 changes that listing to take src/ob/ before anything imports it."
  },
  "b_operations": {
-  "entry": "OrderBook.fetch(request) in stmt/orderbook.js: op = the URL path after https://orderbook/, JSON body = args. live and dump are answered at the head of fetch, before the body is read and before any move-in; check and compare after the move-in; every other op by OrderBook.run. An op run does not know answers {ok:false, error:'not found', status:404} at the foot of OrderBook.run.",
+  "entry": "OrderBook.fetch(request) in stmt/orderbook.js: op = the URL path after https://orderbook/, JSON body = args. live and dump are answered at the head of fetch, before the body is read; every other op by OrderBook.run. An op run does not know answers {ok:false, error:'not found', status:404} at the foot of OrderBook.run. Since M1b there is no move-in before an op and no frozen gate.",
   "transport": "Three direct stubs on the ORDERBOOK binding, all in stmt/orders.js: book(env, op, a), the one POST helper (idFromName(BOOK_NAME)); liveConnect, the socket upgrade; and orderDump (M1, live as v1582), POST https://orderbook/dump. The Desk reaches the object by two roads, both through the Counter's keyed relay (stmt/worker.js handleDesk, the /desk/* routes): site() in src/orders.js (env.STMT_SITE.fetch('https://stmt'+path)), and src/backup.js runOrderExport, which calls env.STMT_SITE.fetch('https://stmt/desk/orders/dump') itself with STMT_DESK_KEY from the Desk's cron 20 * * * * (src/worker.js scheduled). The sentence filed on 01 Dec 2026, that the Desk reaches the object only through the relay by site(), is no longer true. M7.1 keeps the dump road.",
   "other_entry_points": [
-   "OrderBook.alarm",
    "OrderBook.webSocketMessage, OrderBook.webSocketClose, OrderBook.webSocketError (hibernation handlers)",
    "OrderBook.tell, OrderBook.ringThen, OrderBook.nudgeDesk: run inside OrderBook.fetch after OrderBook.run"
   ],
-  "frozenGate": "The WRITES list (stmt/orderbook.js, the top-level const WRITES); OrderBook.run refuses a WRITES op with 503 while frozen(). The ops that skip the move-in are named in OrderBook.fetch's moveIn guard: drop, unlive, fixture-thread, fixture-account, fixture-reset; live and dump are answered before it. The frozen gate and the move-in leave with the KV road (M1b).",
+  "frozenGate": "None since M1b (07 Dec 2026): the WRITES list, frozen(), the move-in guard in OrderBook.fetch and the gate in OrderBook.run left with the KV road. Filed 01 Dec 2026 as the WRITES list refused with 503 while frozen().",
   "counts": {
-   "total": 33,
-   "read": 14,
+   "total": 31,
+   "read": 12,
    "write": 19,
-   "note": "33 since M1 (v1582) added dump, a read; filed 01 Dec 2026 as 32 (13 read)."
+   "note": "31 since M1b (07 Dec 2026) took out check (a read) and compare (a read); 33 since M1 (v1582) added dump, a read; filed 01 Dec 2026 as 32 (13 read)."
   },
   "list": [
    {
     "op": "live",
     "rw": "read",
-    "note": "WebSocket upgrade, taken before the body is read and before any move-in; opens a socket, writes no SQL",
-    "handler": "stmt/orderbook.js OrderBook.fetch (answered at its head, before the body and the move-in) and OrderBook.live",
+    "note": "WebSocket upgrade, taken before the body is read; opens a socket, writes no SQL",
+    "handler": "stmt/orderbook.js OrderBook.fetch (answered at its head, before the body) and OrderBook.live",
     "stmtCallers": [
      "stmt/orders.js liveConnect (builds https://orderbook/live?as=..&u=..)",
      "stmt/worker.js handleLive (customer, as=c)",
@@ -485,7 +491,7 @@
    {
     "op": "dump",
     "rw": "read",
-    "note": "M1 (v1582, 02 Dec 2026). Answered at the head of OrderBook.fetch, before the body is read and before any move-in, outside run(): it takes no arguments and reads every table sqlite_master lists (but sqlite_*, _cf_* and __cf_*), with its CREATE statement, columns and rows, then every index, trigger and view, in one synchronous pass. Not in WRITES; no move-in, alarm, mark, tell or log. Copied into the Book unchanged it would read the ledger's tables too: see D4 and M2 (the table set as an argument).",
+    "note": "M1 (v1582, 02 Dec 2026). Answered at the head of OrderBook.fetch, before the body is read, outside run(): it takes no arguments and reads every table sqlite_master lists (but sqlite_*, _cf_* and __cf_*), with its CREATE statement, columns and rows, then every index, trigger and view, in one synchronous pass. Not no move-in, alarm, mark, tell or log. Copied into the Book unchanged it would read the ledger's tables too: see D4 and M2 (the table set as an argument).",
     "handler": "stmt/orderbook.js OrderBook.fetch (the branch op === \"dump\", at its head) and OrderBook.dumpAnswer, which calls dumpTable",
     "stmtCallers": [
      "stmt/orders.js orderDump, the third direct stub (stmt/worker.js handleDesk, the route POST /desk/orders/dump: the desk key, the host must be stmt, POST only, onBook(env) first; the answer handed on unread)"
@@ -497,7 +503,7 @@
    {
     "op": "unlive",
     "rw": "read",
-    "note": "closes an account's sockets; no SQL write; skips move-in",
+    "note": "closes an account's sockets; no SQL write",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"unlive\", and OrderBook.unlive",
     "stmtCallers": [
      "stmt/orders.js liveDrop",
@@ -506,31 +512,6 @@
      "stmt/worker.js fetch (two calls)"
     ],
     "srcCallers": []
-   },
-   {
-    "op": "check",
-    "rw": "read",
-    "note": "hourly KV-versus-book check; reads KV; writes SQL only when retired (DELETE FROM behind)",
-    "handler": "stmt/orderbook.js OrderBook.fetch (after the move-in, outside run()) and OrderBook.check",
-    "stmtCallers": [
-     "stmt/orders.js checkStores (called from stmt/worker.js scheduled, the hourly cron; also named in the comment above storeCompare)"
-    ],
-    "srcCallers": [],
-    "kvRoadOnly": "KV road only: retired with the KV order road (M1b)."
-   },
-   {
-    "op": "compare",
-    "rw": "read",
-    "note": "store-check, read-only",
-    "handler": "stmt/orderbook.js OrderBook.fetch (after the move-in, outside run()) and OrderBook.compare",
-    "stmtCallers": [
-     "stmt/orders.js storeCompare",
-     "stmt/worker.js handleDesk GET /desk/orders/store-check"
-    ],
-    "srcCallers": [
-     "none found in src/ (the route is reached by tools/, outside this scan)"
-    ],
-    "kvRoadOnly": "KV road only: retired with the KV order road (M1b)."
    },
    {
     "op": "orders",
@@ -643,7 +624,7 @@
    {
     "op": "place",
     "rw": "write",
-    "note": "in WRITES; frozen-gated; mints the order id (mintOrderId)",
+    "note": "mints the order id (mintOrderId)",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"place\"",
     "stmtCallers": [
      "stmt/orders.js placeOrder (stmt/worker.js handleCustomer; stmt/maker.js handleMaker)"
@@ -653,7 +634,7 @@
    {
     "op": "replace",
     "rw": "write",
-    "note": "in WRITES; frozen-gated",
+    "note": "a write",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"replace\"",
     "stmtCallers": [
      "stmt/orders.js replaceOrder (stmt/worker.js handleDesk)"
@@ -665,7 +646,7 @@
    {
     "op": "customer",
     "rw": "write",
-    "note": "in WRITES; the customer's move on an order (pay, cancel, rate, take, pass ...)",
+    "note": "the customer's move on an order (pay, cancel, rate, take, pass ...)",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"customer\"",
     "stmtCallers": [
      "stmt/orders.js customerMove (stmt/worker.js handleCustomer)"
@@ -675,7 +656,7 @@
    {
     "op": "desk",
     "rw": "write",
-    "note": "in WRITES; the Desk's move on an order, including a mark (the rid stamp)",
+    "note": "the Desk's move on an order, including a mark (the rid stamp)",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"desk\"",
     "stmtCallers": [
      "stmt/orders.js deskMove (stmt/worker.js handleDesk POST /desk/orders/<u>/<id>; also named in the comment above acceptOfferEv)"
@@ -688,7 +669,7 @@
    {
     "op": "chase",
     "rw": "write",
-    "note": "in WRITES; sets meta chased:<u> and prunes old ones",
+    "note": "sets meta chased:<u> and prunes old ones",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"chase\"",
     "stmtCallers": [
      "stmt/orders.js markChased (stmt/worker.js scheduled)"
@@ -698,7 +679,7 @@
    {
     "op": "rateask",
     "rw": "write",
-    "note": "in WRITES; the how-was-your-order ask, once",
+    "note": "the how-was-your-order ask, once",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"rateask\"",
     "stmtCallers": [
      "stmt/orders.js markRateAsk (stmt/worker.js scheduled)"
@@ -708,7 +689,7 @@
    {
     "op": "aclaim",
     "rw": "write",
-    "note": "in WRITES; a customer's claim against their account",
+    "note": "a customer's claim against their account",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"aclaim\"",
     "stmtCallers": [
      "stmt/orders.js claimAccount (stmt/worker.js handleCustomer)"
@@ -718,7 +699,7 @@
    {
     "op": "adesk",
     "rw": "write",
-    "note": "in WRITES; his Received or Not found on a claim",
+    "note": "his Received or Not found on a claim",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"adesk\"",
     "stmtCallers": [
      "stmt/orders.js deskClaim (stmt/worker.js handleDesk POST /desk/claims/<u>/<id>)"
@@ -730,7 +711,7 @@
    {
     "op": "tsay",
     "rw": "write",
-    "note": "in WRITES; a customer's line on their thread",
+    "note": "a customer's line on their thread",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"tsay\" (one branch serves tsay and tdesk)",
     "stmtCallers": [
      "stmt/orders.js sayThread (stmt/worker.js handleCustomer)"
@@ -740,7 +721,7 @@
    {
     "op": "tdesk",
     "rw": "write",
-    "note": "in WRITES; his line on a thread, or No reply needed",
+    "note": "his line on a thread, or No reply needed",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"tdesk\" (one branch serves tsay and tdesk)",
     "stmtCallers": [
      "stmt/orders.js deskThread (stmt/worker.js handleDesk POST /desk/threads/<u>)"
@@ -752,7 +733,7 @@
    {
     "op": "popen",
     "rw": "write",
-    "note": "in WRITES; opens a group order",
+    "note": "opens a group order",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"popen\"",
     "stmtCallers": [
      "stmt/orders.js poolOpen (stmt/maker.js handleMaker)"
@@ -762,7 +743,7 @@
    {
     "op": "pjoin",
     "rw": "write",
-    "note": "in WRITES",
+    "note": "a write",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"pjoin\"",
     "stmtCallers": [
      "stmt/orders.js poolJoin (stmt/worker.js handleCustomer)"
@@ -772,7 +753,7 @@
    {
     "op": "pclose",
     "rw": "write",
-    "note": "in WRITES",
+    "note": "a write",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"pclose\"",
     "stmtCallers": [
      "stmt/orders.js poolClose (stmt/maker.js handleMaker)"
@@ -782,7 +763,7 @@
    {
     "op": "import",
     "rw": "write",
-    "note": "in WRITES; an older sale's orders, born told; refuses unless ORDER_STORE starts with object (the guard at the head of the branch)",
+    "note": "an older sale's orders, born told",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"import\"",
     "stmtCallers": [
      "stmt/orders.js importOrders (stmt/worker.js handleDesk POST /desk/import)"
@@ -794,7 +775,7 @@
    {
     "op": "unimport",
     "rw": "write",
-    "note": "in WRITES; the same ORDER_STORE guard at the head of its branch",
+    "note": "takes an older sale's imported orders back out",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"unimport\"",
     "stmtCallers": [
      "stmt/orders.js unimportOrders (stmt/worker.js handleDesk POST /desk/unimport)"
@@ -806,7 +787,7 @@
    {
     "op": "drop",
     "rw": "write",
-    "note": "deletes every row of one account (test-account unmake); skips move-in and the frozen gate",
+    "note": "deletes every row of one account (test-account unmake)",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"drop\"",
     "stmtCallers": [
      "stmt/orders.js dropOrders (stmt/worker.js unmakeOne)"
@@ -816,7 +797,7 @@
    {
     "op": "fixture-account",
     "rw": "write",
-    "note": "writes fixture_account (actor 'read' only reads); skips move-in; never stirs the real book",
+    "note": "writes fixture_account (actor 'read' only reads); never stirs the real book",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"fixture-account\"",
     "stmtCallers": [
      "stmt/orders.js fixtureAccountMove (stmt/testfix.js exampleAccount)"
@@ -826,7 +807,7 @@
    {
     "op": "fixture-thread",
     "rw": "write",
-    "note": "writes fixture_thread; skips move-in",
+    "note": "writes fixture_thread",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"fixture-thread\"",
     "stmtCallers": [
      "stmt/orders.js fixtureThreadMove (stmt/testfix.js exampleThread, exampleSay, exampleDeskSay)"
@@ -836,7 +817,7 @@
    {
     "op": "fixture-reset",
     "rw": "write",
-    "note": "deletes fixture rows; skips move-in",
+    "note": "deletes fixture rows",
     "handler": "stmt/orderbook.js OrderBook.run, the branch op === \"fixture-reset\"",
     "stmtCallers": [
      "stmt/orders.js fixtureReset (stmt/testfix.js exampleReset)"
@@ -851,7 +832,6 @@
   "opsWithNoSrcCaller": [
    "live",
    "unlive",
-   "check",
    "mine",
    "pools",
    "deskseen",
@@ -867,74 +847,19 @@
    "drop",
    "fixture-account",
    "fixture-thread",
-   "fixture-reset",
-   "compare (tools/ only, unscanned)"
+   "fixture-reset"
   ],
   "counterWrappers": {
-   "finding": "Fable 07 Dec 2026, finding 6",
-   "what": "List b records an op alone. Four of the Counter's wrappers in stmt/orders.js do more around theirs: deskMove shapes the body first (deskBody, whose ackSlot reads the hours from the Counter's KV through hoursConfig in stmt/hours.js), and deskMove, deskClaim, deskThread and poolClose each call wakeCustomer (stmt/push.js) with the Counter's push keys once the op answers (poolClose wakes every joiner).",
-   "forM7_1": "M7.1 retires the Desk's order reads only. A write the Desk makes (desk, adesk, tdesk, pclose) keeps going through these wrappers, unless M7.1 carries the body's shaping and the customer's wake to the Desk as the ring is carried, as arguments; M7.1 says which."
+   "finding": "Fable 07 Dec 2026, finding 6; its low 1 applied at M1b",
+   "what": "List b records an op alone. Three of the Counter's wrappers in stmt/orders.js that a Desk relay write passes do more around theirs: deskMove shapes the body first (deskBody, whose ackSlot reads the hours from the Counter's KV through hoursConfig in stmt/hours.js), and deskMove, deskClaim and deskThread each call wakeCustomer (stmt/push.js) with the Counter's push keys once the op answers. poolClose wakes every joiner too, but it is Salt Admin's own (stmt/maker.js handleMaker), never a Desk relay write.",
+   "forM7_1": "M7.1 retires the Desk's order reads only. A write the Desk makes (desk, adesk, tdesk) keeps going through these wrappers, unless M7.1 carries the body's shaping and the customer's wake to the Desk as the ring is carried, as arguments; M7.1 says which."
   }
  },
  "c_effects": {
   "scope": "stmt/orderbook.js by function for every category. For the 16 imported files, by function for clock and random reads; env use is summarised per file because stmt/orders.js, testfix.js, signin.js and the rest take env only in Worker-side functions that OrderBook never calls. The one env-taking import OrderBook calls is wakeOwner (stmt/push.js).",
-  "alarm": [
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.alarm",
-    "what": "the alarm() handler: runs moveIn(false); while still frozen re-arms setAlarm (movein:<want>); else writeBehind()"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.alarm",
-    "what": "state.storage.setAlarm(end) inside alarm() while frozen"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.arm",
-    "what": "arm(): getAlarm(), then setAlarm(Date.now()+BEHIND_MS) when none, past, or later than t"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.arm",
-    "what": "state.storage.setAlarm(t) in arm()"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.movePass",
-    "what": "state.storage.setAlarm(end) in movePass start pass: the move-in's one-minute freeze (FREEZE_MS + FREEZE_SPARE_MS)"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.fetch",
-    "what": "fetch(): arm() after a write when writesKv() (not pool, not fixture)"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.writeBehind",
-    "what": "writeBehind(): arm() again while rows are still behind"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.check",
-    "what": "check(): arm() after repairing"
-   },
-   {
-    "file": "test/orderbook-harness.mjs",
-    "in": "setAlarm",
-    "what": "the harness's state.storage implements setAlarm, getAlarm and deleteAlarm; orderBook()'s fire() runs alarm()"
-   },
-   {
-    "note": "deleteAlarm is never called by OrderBook. Comment-only mentions: the header comment of stmt/orderbook.js."
-   }
-  ],
-  "alarmKvRoadOnly": "Every alarm above serves the KV road: the move-in's minute (OrderBook.movePass, OrderBook.alarm) and the write-behind (OrderBook.arm, OrderBook.writeBehind, OrderBook.check). With the road retired first (M1b, his answer of 07 Dec 2026) the object sets no alarm by construction, and the copy has none to suppress.",
+  "alarm": [],
+  "alarmKvRoadOnly": "None since M1b (07 Dec 2026): every alarm served the KV road (the move-in's minute, the write behind, the hourly check), and the object now sets none and has no alarm(); the harness's fire() and clearAlarm went with it. test/kv-road-retired.mjs (M1b 3) proves it after every op.",
   "websockets": [
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.constructor",
-    "what": "constructor: setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong')), guarded by typeof for Node"
-   },
    {
     "file": "stmt/orderbook.js",
     "in": "OrderBook.socks",
@@ -1012,11 +937,6 @@
   "this_env": [
    {
     "file": "stmt/orderbook.js",
-    "in": "OrderBook.constructor",
-    "what": "constructor stores env on this"
-   },
-   {
-    "file": "stmt/orderbook.js",
     "in": "OrderBook.ringThen",
     "what": "ringThen(): wakeOwner(this.env || {}, ...) passes the WHOLE env to stmt/push.js, which reads env.STMT (list/get/delete under opush:), STMT_VAPID_PRIVATE_JWK, STMT_VAPID_PUBLIC_KEY, STMT_VAPID_SUBJECT"
    },
@@ -1037,59 +957,12 @@
    },
    {
     "file": "stmt/orderbook.js",
-    "in": "OrderBook.writesKv",
-    "what": "writesKv(): env.STMT (KV) present and env.ORDER_STORE === 'object+kv'"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.retired",
-    "what": "retired(): env.ORDER_STORE === 'object'"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.writeBehind",
-    "what": "writeBehind: env.STMT; kv.put"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.check",
-    "what": "check(): env.STMT; kv.list, kv.get"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.compare",
-    "what": "compare(): env.STMT; kv.list, kv.get"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.gen",
-    "what": "gen(): env.ORDER_MOVE_IN (default '1')"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.roadCheck",
-    "what": "roadCheck(): env.STMT; kv.get(ROAD_KEY)"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.copy",
-    "what": "copy(): env.STMT; kv.list and kv.get of the order keys, kv.list of chased: and rid:"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.run",
-    "what": "import: env.ORDER_STORE must start with 'object' (the guard at the head of the branch)"
-   },
-   {
-    "file": "stmt/orderbook.js",
     "in": "OrderBook.run",
     "what": "unimport: the same guard"
    },
    {
     "env_keys_read": [
      "STMT",
-     "ORDER_STORE",
-     "ORDER_MOVE_IN",
      "COUNTER_MAKER_KEY",
      "DESK_MAKER",
      "plus via wakeOwner: STMT_VAPID_PRIVATE_JWK, STMT_VAPID_PUBLIC_KEY, STMT_VAPID_SUBJECT"
@@ -1099,60 +972,16 @@
     "imported_files": "env use in imports: orders.js (about 197 lines, Worker-side functions taking env), testfix.js (74), signin.js (33), push.js (23; the wakeOwner path is reachable: stmt/push.js signingKey and vapidToken, sealFor, listUnder, tokensFor, wakeOwner), paystate.js (8), slip.js (6), paycodes.js (6), hours.js (2), points.js (2). Only wakeOwner's path is reachable from OrderBook; the rest are not called by it."
    }
   ],
-  "orderStorePlaces": "ORDER_STORE is read in four places in stmt/orderbook.js, not three: OrderBook.writesKv, OrderBook.retired, and the guards at the head of the import and unimport branches of OrderBook.run. All four leave with the KV road (M1b).",
+  "orderStorePlaces": "None since M1b (07 Dec 2026): the four reads (writesKv, retired, and the guards at the head of the import and unimport branches of OrderBook.run) left with the KV road; ORDER_STORE is no longer a variable of the Counter.",
   "move_in": [
    {
     "file": "stmt/orderbook.js",
     "in": "OrderBook.constructor",
-    "what": "the constructor creates nine tables (ev, ord, meta, behind, acl, thr, pool, fixture_thread, fixture_account) with CREATE TABLE IF NOT EXISTS; it does NOT load or move anything in, and does not call blockConcurrencyWhile"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.fetch",
-    "what": "fetch(): await this.moveIn(true) before every op but drop, unlive, fixture-thread, fixture-account and fixture-reset (live and dump are answered before it)"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.moveIn",
-    "what": "moveIn(road): roadCheck when not frozen, then a shared movePass promise (this.moving)"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.movePass",
-    "what": "movePass(): start pass copies KV (copy 'start'), sets meta movein:<gen> to now + FREEZE_MS + FREEZE_SPARE_MS, setAlarm; end pass (Date.now() >= until) copies again, sets movein:done and movein:at"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.gen, OrderBook.want, OrderBook.frozen",
-    "what": "gen(): the ORDER_MOVE_IN generation; want() and frozen() beside it: frozen() is meta movein:done !== want()"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.alarm",
-    "what": "alarm() runs moveIn(false)"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.run",
-    "what": "run(): a WRITES op is refused 503 'frozen' while frozen()"
-   },
-   {
-    "file": "test/orderbook-harness.mjs",
-    "in": "orderBook",
-    "what": "orderBook() seeds meta movein:done = ORDER_MOVE_IN||'1' and movein:at, so a test book starts moved in (M3's 'seeded as already moved in')"
-   },
-   {
-    "note": "blockConcurrencyWhile: no use in stmt/orderbook.js; the harness's objectState exposes a pass-through that nothing calls. FREEZE_MS = 60000, a top-level const of stmt/orderbook.js."
+    "what": "the constructor creates eight tables (ev, ord, meta, acl, thr, pool, fixture_thread, fixture_account) with CREATE TABLE IF NOT EXISTS, and drops behind, the write behind's empty table (DROP TABLE IF EXISTS, M1b's A1); it loads and moves nothing in, and does not call blockConcurrencyWhile"
    }
   ],
-  "moveInKvRoadOnly": "The whole move-in (moveIn, movePass, roadCheck, copy, gen, want, frozen, FREEZE_MS, ORDER_MOVE_IN, the frozen gate in run()) exists to come in from, and go back to, the KV road. It leaves with M1b. ORDER_MOVE_IN, which the plan's D3 never named, goes with it.",
+  "moveInKvRoadOnly": "None since M1b (07 Dec 2026): the whole move-in (moveIn, movePass, roadCheck, copy, gen, want, frozen, FREEZE_MS, ORDER_MOVE_IN, the frozen gate in run()) came in from, and went back to, the KV road, and left with it. A database made before keeps its move-in's copy and rid events, which applyEvent still folds, and three movein:* meta rows, which M2 deletes.",
   "clock_Date_now": [
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.constructor",
-    "what": "Date.now()",
-    "reach": "OrderBook"
-   },
    {
     "file": "stmt/orderbook.js",
     "in": "OrderBook.live",
@@ -1203,62 +1032,8 @@
    },
    {
     "file": "stmt/orderbook.js",
-    "in": "OrderBook.arm",
-    "what": "Date.now()",
-    "reach": "OrderBook"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.arm",
-    "what": "Date.now()",
-    "reach": "OrderBook"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.roadCheck",
-    "what": "Date.now()",
-    "reach": "OrderBook"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.movePass",
-    "what": "Date.now()",
-    "reach": "OrderBook"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.movePass",
-    "what": "Date.now()",
-    "reach": "OrderBook"
-   },
-   {
-    "file": "stmt/orderbook.js",
     "in": "OrderBook.pools",
     "what": "Date.now()",
-    "reach": "OrderBook"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.movePass",
-    "what": "new Date().toISOString() (clock read)",
-    "reach": "OrderBook"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.copy",
-    "what": "new Date().toISOString() (clock read)",
-    "reach": "OrderBook"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.copy",
-    "what": "new Date().toISOString() (clock read)",
-    "reach": "OrderBook"
-   },
-   {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.takeIn",
-    "what": "new Date().toISOString() (clock read)",
     "reach": "OrderBook"
    },
    {
@@ -1291,8 +1066,8 @@
      },
      {
       "file": "stmt/orders.js",
-      "in": "markRoad, checkStores, toChase, toRate, markRateAsk, placeOrder, customerMove, deskMove, deskClaim, claimAccount, allOrders, ackSlot",
-      "reach": "Worker-side only (markRoad, checkStores, toChase, toRate, markRateAsk, placeOrder, customerMove, deskMove, deskClaim, claimAccount, allOrders, ackSlot)"
+      "in": "toChase, toRate, markRateAsk, placeOrder, customerMove, deskMove, deskClaim, claimAccount, allOrders, ackSlot",
+      "reach": "Worker-side only (toChase, toRate, markRateAsk, placeOrder, customerMove, deskMove, deskClaim, claimAccount, allOrders, ackSlot)"
      },
      {
       "note": "orders.js's other new Date(x) calls build dates from an argument (hourOf, klHour, chaseSlot, daysBefore, onFaultSite, klDay; window.js and hours.js likewise) and are not clock reads."
@@ -1396,7 +1171,7 @@
   ]
  },
  "d_pinned_tests": {
-  "note": "Fourteen files pin today's shape: the harness, the ten book-*.mjs, order-rid-follow.mjs, verify.mjs (its S10 sections) and test/orderbook-dump.mjs (22 checks, M1), which is the fourteenth the scan of 01 Dec 2026 could not find (it was written on 02 Dec 2026). The book-*.mjs files test src/book.js, not OrderBook: they pin it only through objectState and the Book's route and refusal table (bookRouteAndRefusalPins). A check is anchored by its own message, a section by its title.",
+  "note": "Fifteen files pin today's shape: the harness, the ten book-*.mjs, order-rid-follow.mjs, verify.mjs (its S10 sections), test/orderbook-dump.mjs (M1) and test/kv-road-retired.mjs (M1b: no alarm, no move-in, no write behind, eight tables). The book-*.mjs files test src/book.js, not OrderBook: they pin it only through objectState and the Book's route and refusal table (bookRouteAndRefusalPins). A check is anchored by its own message, a section by its title.",
   "harness": {
    "file": "test/orderbook-harness.mjs",
    "note": "A harness, not a test: it holds no ok() check, so it proves nothing by itself. Its shape is what the files below lean on: the object's constructor signature (state, env) and the platform calls OrderBook makes.",
@@ -1415,7 +1190,7 @@
     },
     {
      "in": "setAlarm",
-     "pins": "storage.setAlarm, getAlarm, deleteAlarm (and alarmAt, clearAlarm beside them)"
+     "pins": "storage.setAlarm, getAlarm and deleteAlarm, with alarmAt beside them: the platform's alarm calls, kept so a check can see that the object sets none (clearAlarm went with M1b)"
     },
     {
      "in": "objectState",
@@ -1435,14 +1210,14 @@
     },
     {
      "in": "orderBook",
-     "pins": "orderBook(env, opts): new OrderBook(state, env), starts moved in unless movedIn:false (it seeds meta movein:done and movein:at); ns.idFromName and get().fetch(url, init) -> book.fetch(new Request); restart(); fire() (clears the alarm, runs alarm())"
+     "pins": "orderBook(env): new OrderBook(state, env); ns.idFromName and get().fetch(url, init) -> book.fetch(new Request); restart(). M1b took out the moved-in seeding and fire()"
     }
    ],
    "importedBy": "50 other files import it today (41 listed on 01 Dec 2026; the nine since: backup, backup-tools, contact-log, expected-day, friend-roads, orderbook-dump, orders-both, partner-friend, partner-held). The ten book-*.mjs files use only objectState."
   },
   "proof": {
    "what": "THE PROOF M2 AND M3 NAME (finding 5). The harness holds no check; the checks that prove the object are in the files that call orderBook(), and they are the proof: green with the harness byte-unchanged.",
-   "count": 30,
+   "count": 48,
    "countAtFiling": 24,
    "newSinceFiling": [
     "test/backup.mjs",
@@ -1453,15 +1228,27 @@
     "test/partner-held.mjs"
    ],
    "files": [
+    "test/admin-door.mjs",
+    "test/admin-flow.mjs",
+    "test/admin-maintenance.mjs",
+    "test/admin-trips.mjs",
+    "test/assoc-reward-verdict.mjs",
     "test/backup-tools.mjs",
     "test/backup.mjs",
+    "test/counter-c-confirm.mjs",
     "test/counter-points.mjs",
+    "test/counter-remind.mjs",
+    "test/delivery-accept-window.mjs",
     "test/delivery-pin.mjs",
     "test/delivery-yes.mjs",
+    "test/desk-informs.mjs",
     "test/desk-nudge.mjs",
     "test/friend-roads.mjs",
     "test/instant.mjs",
+    "test/kv-road-retired.mjs",
     "test/live-counter.mjs",
+    "test/loyalty-verdict.mjs",
+    "test/maker-addid-drift.mjs",
     "test/maker-amend.mjs",
     "test/maker-cash-purchase.mjs",
     "test/maker-claim-covered.mjs",
@@ -1469,33 +1256,39 @@
     "test/maker-communications.mjs",
     "test/maker-order-controls.mjs",
     "test/maker-orders.mjs",
+    "test/maker-queue-withdrawal.mjs",
     "test/negotiate.mjs",
     "test/offer-race.mjs",
     "test/order-as-them.mjs",
     "test/order-import-book.mjs",
+    "test/order-stream-v3.mjs",
     "test/order-stream-v4.mjs",
     "test/order-stream-v5.mjs",
+    "test/order-stream-v7-ui.mjs",
     "test/orderbook-dump.mjs",
     "test/partner-friend.mjs",
     "test/partner-held.mjs",
+    "test/partner-reward.mjs",
+    "test/pay-claim-down.mjs",
     "test/pool.mjs",
     "test/price-band-oneoff.mjs",
+    "test/refund-credit-p3.mjs",
     "test/test-surface-fixture.mjs",
     "test/test-surface-harness.mjs",
     "test/verify.mjs"
    ],
-   "recount": "git grep -l \"orderBook(\" -- \"test/*.mjs\", less the harness itself, at 87a4bf36"
+   "recount": "Re-counted on the as-built tree of M1b: 48 files call orderBook(); new since 07 Dec 2026: test/admin-door.mjs, test/admin-flow.mjs, test/admin-maintenance.mjs, test/admin-trips.mjs, test/assoc-reward-verdict.mjs, test/counter-c-confirm.mjs, test/counter-remind.mjs, test/delivery-accept-window.mjs, test/desk-informs.mjs, test/kv-road-retired.mjs, test/loyalty-verdict.mjs, test/maker-addid-drift.mjs, test/maker-queue-withdrawal.mjs, test/order-stream-v3.mjs, test/order-stream-v7-ui.mjs, test/partner-reward.mjs, test/pay-claim-down.mjs, test/refund-credit-p3.mjs; gone: none."
   },
   "verifyS10": {
    "counts": {
-    "sections": 12,
-    "checks": 95
+    "sections": 4,
+    "checks": 35
    },
-   "note": "Section boundaries are the next section() call. The extractor read ok(cond, message) calls only; a check written another way would be missed. The twelve titles were found again at 87a4bf36.",
-   "kvRoadOnly": "Seven of the twelve test only the KV road and leave with it (M1b): 10.3, fix DS3, fix R1, both fix DS1, fix P3 and fix DS4. 10.5 tests that the object writes no KV under object, beside the store-check route and the retirement tool, so it shrinks with the road rather than leaving whole.",
+   "note": "Section boundaries are the next section() call. The extractor reads ok(cond, message) and okOff calls with TypeScript's parser, the message's leading string literal; a check written another way would be missed. Re-derived on the as-built tree of M1b.",
+   "kvRoadOnly": "Eight of the twelve filed S10 sections left with the KV road (M1b P2): 10.3, fix DS3, fix R1, both fix DS1, fix P3, fix DS4 and 10.5, which the plan expected to shrink and which went whole, its checks moved into M1b's own section (test/kv-road-retired.mjs). A ninth outside S10 went with them, Streamlining 5.2, so nine sections were deleted where the plan said seven. 10.1, 10.4 and S10 with S12 stand on the book alone, retitled; 10.2 lost its KV instruments.",
    "sections": [
     {
-     "section": "S10 10.1: one Durable Object for the site's orders is bound, SQLite-backed, and idle",
+     "section": "S10 10.1: one Durable Object for the site's orders is bound, SQLite-backed, and the one store",
      "pins": "the class, its binding ORDERBOOK, its SQLite migration, its export from stmt/worker.js and that it is called from nowhere else",
      "checks": [
       {
@@ -1514,25 +1307,28 @@
        "check": "every key in the binding and the migration is one wrangler's schema knows: "
       },
       {
-       "check": "the object makes its three tables on construction: "
+       "check": "and the config sets no switch for the order store and no move-in generation: the binding alone is the store (M1b): "
+      },
+      {
+       "check": "the object makes its eight tables on construction, and no behind: "
       },
       {
        "check": "and an empty book reads as no orders: "
       },
       {
-       "check": "with the binding and no switch, a placement, both lists, the marks and a move all stay on KV and the object is called "
+       "check": "with the binding and no switch, a placement, both lists, the marks and a move all reach the object, called "
       }
      ]
     },
     {
-     "section": "S10 10.4: on the object road every move is an appended event under its device's id, and the shared marks live inside",
+     "section": "S10 10.4: in the order book every move is an appended event under its device's id, and the shared marks live inside",
      "pins": "every move is an appended event under the device's id, the marks live inside the object, replay and again answers",
      "checks": [
       {
        "check": "every retried tap is answered as recorded, a withdrawal included, which answered 409 of itself before: "
       },
       {
-       "check": "/* S6: I have paid is a claim */ \"each tap is ONE event however often it is sent: "
+       "check": "each tap is ONE event however often it is sent: "
       },
       {
        "check": "a customer's event is filed under the device's own id and a desk move under one the book mints: "
@@ -1547,19 +1343,13 @@
        "check": "the marks the desk asks for every minute are the object's own: "
       },
       {
-       "check": "and nothing of an order, a request id or a shared mark is written to KV on the object road: "
+       "check": "and nothing of an order, a request id or a shared mark is written to KV: "
       },
       {
        "check": "the chase reads its mark inside the object: woken once in the slot, held the second time, and no chased: key in KV: "
       },
       {
        "check": "dropping an account's orders takes them and their events, and nobody else's"
-      },
-      {
-       "check": "twenty-three calls, refusals and repeats among them, answer the same on the KV road and the object road"
-      },
-      {
-       "check": "and the same again in the week of reading both, the value the switch ships with (S10 10.3)"
       },
       {
        "check": "Pay in cash sends an id, and tapped again after it failed, the same one: "
@@ -1580,34 +1370,16 @@
        "check": "B1 at +"
       },
       {
-       "check": "B1 at +"
-      },
-      {
-       "check": "B2, the instrument: on KV a minute-old copy erases RM 60, his handover and a line: "
-      },
-      {
        "check": "B2: in the order book nothing is written back from a copy, so the payments, the handover and the line all stand: "
-      },
-      {
-       "check": "B3, the instrument: on KV his acknowledgement from a card 25 s old lands over the withdrawal and queues a row: "
       },
       {
        "check": "B3: in the order book his acknowledgement is checked against the order as it stands, refused, and queues nothing: "
       },
       {
-       "check": "B4, the instrument: on KV a withdrawal from a stale page erases the acknowledgement and orphans the pending row: "
-      },
-      {
        "check": "B4: in the order book the withdrawal keeps what the ledger was told, so the pending row is cancelled: "
       },
       {
-       "check": "B5, the instrument: on KV the second claim, written from an old copy, erases the first's mark, and the ledger is still told each claim once, RM 130: "
-      },
-      {
        "check": "B5: in the order book the mark stands and the ledger is told RM 130 on RM 130 claimed: "
-      },
-      {
-       "check": "B6, the instrument: on KV the return leg writes RM 100 over a RM 130 transfer and its record: "
       },
       {
        "check": "B6: in the order book the return leg is weighed against the order as it stands, and the transfer and its record stand: "
@@ -1630,237 +1402,23 @@
      ]
     },
     {
-     "section": "S10 10.3: the order book moves in by a one-minute freeze and a copy, once, then reads come from it with KV written behind",
-     "pins": "move-in: the one-minute freeze, the copy of KV, the alarm set for the end of the minute, reads then from the object",
-     "kvRoadOnly": true,
-     "checks": [
-      {
-       "check": "the first request moves the book in, and the customer's list is answered from the copy exactly as KV had it"
-      },
-      {
-       "check": "every KV order came in as one copy event, the one live payment id under both ids a repeat is looked for by (S10 fix DS4), and the alarm is set for the end of the minute, past the cache life "
-      },
-      {
-       "check": "inside the minute a line, a placement, his move and the reconcile's mark are each refused with "
-      },
-      {
-       "check": "and the desk's reads are answered from the copy as KV answers them: its work list and the shared marks"
-      },
-      {
-       "check": "the copy changed nothing in KV: every key and value is what it was before the switch"
-      },
-      {
-       "check": "an object restarted inside the minute copies nothing again and keeps its deadline"
-      },
-      {
-       "check": "at the end of the minute every order is copied again as KV holds it, the old road's line and its late placement included"
-      },
-      {
-       "check": "and the book is moved in: moves are taken again"
-      },
-      {
-       "check": "the move-in runs once: a restarted object moves nothing, and either pass run again appends nothing: "
-      },
-      {
-       "check": "and every order is still the fold of its events, its copies included"
-      },
-      {
-       "check": "the chase mark came in with the orders, so nobody is chased twice in the hour of the switch"
-      },
-      {
-       "check": "every order the object changes is written to its KV key behind it by the book's alarm, as the object holds it"
-      },
-      {
-       "check": "with the object unreachable their list is read from KV and is the same, and a move is refused rather than written anywhere: "
-      },
-      {
-       "check": "the hourly check names a stale KV record the book has held, and the book writes it again behind: "
-      },
-      {
-       "check": "and the next hour is clean, logged and kept under "
-      },
-      {
-       "check": "a dirty hour empties cleanSince, and a clean run keeps the moment it began, so a clean week is one read: "
-      },
-      {
-       "check": "set back to kv, the old road reads every order as the object held it"
-      },
-      {
-       "check": "raising ORDER_MOVE_IN freezes and copies again, taking what the old road wrote in the meantime"
-      },
-      {
-       "check": "wrangler.stmt.jsonc ships the object road (10.5, 04 Oct 2026): ORDER_STORE object, generation 1: "
-      }
-     ]
-    },
-    {
-     "section": "S10 fix DS3: the end of the minute is counted from when the start copy finished, past KV's cache life, so the end pass reads what the old code wrote",
-     "pins": "the end-of-minute pass counted from the start copy's end",
-     "kvRoadOnly": true,
-     "checks": [
-      {
-       "check": "the end of the minute is set after the start copy has finished and a whole cache life past it: "
-      },
-      {
-       "check": "and the old code's RM 100 (a claim since S6), written at another location five seconds into the freeze, is in the book once it has moved in: "
-      }
-     ]
-    },
-    {
-     "section": "S10 fix R1: in the week of reading both the book writes KV behind itself, never twice inside a second, and a refused write is tried again, so an ordinary hour checks clean",
-     "pins": "write-behind to KV (behind table, one write a second, retry)",
-     "kvRoadOnly": true,
-     "checks": [
-      {
-       "check": "his acknowledgement and the reconcile's mark and sync inside a second are written behind with no put refused, and KV holds the book's order to the character: "
-      },
-      {
-       "check": "so the hourly check after an ordinary acknowledgement finds nothing to repair and the clean run starts: "
-      },
-      {
-       "check": "a write behind KV refuses is kept and tried again a second later, and lands: "
-      }
-     ]
-    },
-    {
-     "section": "S10 fix DS1: the hourly check is the book's own, stands down while it moves in, and never writes over a KV record the book has not held",
-     "pins": "the hourly check (check op), the road mark and the return move-in",
-     "kvRoadOnly": true,
-     "checks": [
-      {
-       "check": "the cron inside the move-in minute stands down: nothing written, the old code's line still in KV: "
-      },
-      {
-       "check": "and the chase is not skipped for the slot: marked on the KV road, as the old code marks it: "
-      },
-      {
-       "check": "the end of the minute then takes the line, and it is in both stores: "
-      },
-      {
-       "check": "the end pass took the chase mark in, so the same customer is not woken twice in that slot: "
-      },
-      {
-       "check": "a KV record the book never held is named kvAhead, the hour is not clean, and the RM 50 in it is left where it is: "
-      },
-      {
-       "check": "and the book's next write behind leaves it too, rather than write its own copy over the only record of that payment: "
-      },
-      {
-       "check": "a payment taken and written behind while the check was listing KV stays in KV: "
-      },
-      {
-       "check": "a book order KV no longer holds, with nothing on its way, is named bookOnly and not written back: "
-      }
-     ]
-    },
-    {
-     "section": "S10 fix DS1: coming back from the kv road with ORDER_MOVE_IN left as it was, the book moves in again before it answers, and keeps its own order where KV is behind it",
-     "pins": "the hourly check (check op), the road mark and the return move-in",
-     "kvRoadOnly": true,
-     "checks": [
-      {
-       "check": "the KV road marks what it wrote, and the first request back moves the book in again, so the page reads the RM 120 (a claim since S6) and the line: "
-      },
-      {
-       "check": "the round is the generation's own at the mark, A is taken from KV, and B, whose KV record the book had already held, keeps his line and is written behind: "
-      },
-      {
-       "check": "and the next hourly check finds the two stores the same, the RM 120 and its line in both: "
-      },
-      {
-       "check": "and moves are taken again"
-      }
-     ]
-    },
-    {
-     "section": "S10 fix P3: a return takes KV's later marks, and his test account unmade on the kv road is gone from the book as well",
-     "pins": "return from the kv road: marks and test account",
-     "kvRoadOnly": true,
-     "checks": [
-      {
-       "check": "his test account unmade on the kv road is gone from the book too, events and all, so the return does not bring its order back: "
-      },
-      {
-       "check": "and the book takes KV's later last-placed, the kv road's placement, over its own older one: "
-      },
-      {
-       "check": "so the hourly check is clean and writes no test order back into KV: "
-      }
-     ]
-    },
-    {
-     "section": "S10 fix DS4: a Place or I have paid retried across the switch lands once, into the book and back to the kv road",
-     "pins": "a retried Place or payment across the switch lands once",
-     "kvRoadOnly": true,
-     "checks": [
-      {
-       "check": "a Place and an I have paid made on the KV road, retried under the same ids after the book moved in, each land once: "
-      },
-      {
-       "check": "and a Place and an I have paid made in the book, retried under the same ids after a flip back to kv, each land once too: "
-      }
-     ]
-    },
-    {
-     "section": "S10 with S12: on both roads every wake carries its kind and its order, and the chase runs at its slots, one wake a slot",
+     "section": "S10 with S12: in the order book every wake carries its kind and its order, and the chase runs at its slots, one wake a slot",
      "pins": "wake kinds and ids, the chase's slots",
      "checks": [
       {
-       "check": "on the KV road each move of his names its kind and its order; his mark, their rail, their claims and their line wake nobody; "
-      },
-      {
-       "check": "and in the order book every wake is the same kind for the same order, one state machine deriving it for both roads: "
+       "check": "in the order book each move of his names its kind and its order; his mark, their rail, their claims and their line wake nobody; "
       },
       {
        "check": "and every kind is one the service worker has words for"
       },
       {
-       "check": "on the KV road the chase wakes nobody at 18:00 on the handover's day, at 07:00, again inside 08:00 or at 23:00, and wakes them with "
-      },
-      {
-       "check": "and on the object road the same, the advance and its grace read from the book and the mark kept there, never in KV: "
-      }
-     ]
-    },
-    {
-     "section": "S10 10.5: under object the book writes no KV, the store-check route is keyed and read-only, and the retirement tool deletes only the order keys",
-     "pins": "under ORDER_STORE=object no KV write, the store-check route, the retirement tool",
-     "checks": [
-      {
-       "check": "under object a move, the alarm and the check write no KV, arm no alarm and clear a leftover behind row: "
-      },
-      {
-       "check": "the store-check route needs the desk key, answers GET only, and names each KV record the book lacks: "
-      },
-      {
-       "check": "and it writes nothing: no KV put, no book event, no key added or removed, no orderbook:check"
-      },
-      {
-       "check": "a KV record the book never held is kvAhead, and the tool refuses on kvAhead or kvOnly alone"
-      },
-      {
-       "check": "the compare says retired under object, and the tool refuses a clean compare from a store that is not object"
-      },
-      {
-       "check": "and a book on object+kv answers retired false"
-      },
-      {
-       "check": "the tool's allow-list names the order, claim and thread keys and the four marks, and no other prefix"
-      },
-      {
-       "check": "a restore skips a key that was absent when the backup was taken (null)"
-      },
-      {
-       "check": "a restore puts back string values and refuses a key outside the allow-list"
-      },
-      {
-       "check": "a delete needs a backup that is fresh and holds every key about to go"
+       "check": "the chase wakes nobody at 18:00 on the handover's day, at 07:00, again inside 08:00 or at 23:00, and wakes them with "
       }
      ]
     }
    ]
   },
-  "anchorsChecked": "Every section title and check message below (131: 12 titles, 95 S10 checks, 10 book route pins, 14 order-rid-follow checks) was found again in its file at 87a4bf36.",
+  "anchorsChecked": "Every section title and check message in these lists (63: 4 titles, 35 S10 checks, 10 book route pins, 14 order-rid-follow checks) is resolved again in its file by the M1b check script (docs/one-object's lists, re-derived at cbee2b57).",
   "bookFiles": [
    {
     "file": "test/book-invariants.mjs",
@@ -1869,7 +1427,7 @@
    },
    {
     "file": "test/book-outbox.mjs",
-    "checkCount": 48,
+    "checkCount": 50,
     "usesHarness": "objectState() only (never orderBook()); drives src/book.js Book, which has no order tables, no /o/ route and no dump/restore/hash today"
    },
    {
@@ -2046,25 +1604,36 @@
   },
   "orderbookDump": {
    "file": "test/orderbook-dump.mjs",
-   "checkCount": 22,
+   "checkCount": 20,
    "pins": "the dump's whole answer (every table sqlite_master lists, the platform's left out, rows in key order, the schema after), its refusals, and the relay's key, host and method; run from test/verify.mjs. M2's table set changes what it lists: re-aimed in M2 with the rest."
   },
   "mutationNeedles": {
    "finding": "Fable 07 Dec 2026, finding 7 (an M2 trap)",
-   "total": 95,
+   "total": 103,
    "files": {
     "test/counter-points.mutations.json": 2,
     "test/desk-nudge.mutations.json": 15,
     "test/instant.mutations.json": 10,
+    "test/kv-road-retired.mutations.json": 9,
     "test/live-counter.mutations.json": 29,
-    "test/order-import-book.mutations.json": 20,
-    "test/orderbook-dump.mutations.json": 11,
+    "test/order-import-book.mutations.json": 18,
+    "test/orderbook-dump.mutations.json": 12,
+    "test/s11-preview-stores-nothing.mutations.json": 1,
     "test/test-surface-fixture.mutations.json": 2,
-    "test/test-surface-moves.mutations.json": 3,
+    "test/test-surface-moves.mutations.json": 2,
     "test/test-surface-place.mutations.json": 3
    },
-   "tieLines": "Fable counted at least 8 on tie lines; this re-count finds 9, named by their manifest and needle name: desk-nudge 'N1 the call carries a body', 'N1 the call carries a second header', 'N1 the call goes to another address' (the nudge); instant 'I3 the ring names no order' (wakeOwner's env); live-counter 'sockets are accepted with no tag' (the sockets); order-import-book 'B7 the import takes any road' and 'B7 the unimport takes any road' (ORDER_STORE); orderbook-dump 'the dump is taken after the move-in' and test-surface-moves 'Reset moves the book in' (the moveIn(true) line in fetch). With the KV road retired first, the last four are re-aimed by M1b, which removes ORDER_STORE's reads and the move-in, and the first five by M2.",
-   "rule": "M2 re-aims each needle on a line it rewrites with its edit and proves each red again, one at a time; tools/pins.mjs names them before the edit."
+   "tieLines": "Fable counted at least 8 on tie lines; this re-count finds 9, named by their manifest and needle name: desk-nudge 'N1 the call carries a body', 'N1 the call carries a second header', 'N1 the call goes to another address' (the nudge); instant 'I3 the ring names no order' (wakeOwner's env); live-counter 'sockets are accepted with no tag' (the sockets); order-import-book 'B7 the import takes any road' and 'B7 the unimport takes any road' (ORDER_STORE); orderbook-dump 'the dump is taken after the move-in' and test-surface-moves 'Reset moves the book in' (the moveIn(true) line in fetch). As built: the last four left with M1b, which took out ORDER_STORE's reads and the move-in, and their needles with them; the first five stand on the as-built tree for M2 to re-aim.",
+   "rule": "M2 re-aims each needle on a line it rewrites with its edit and proves each red again, one at a time; tools/pins.mjs names them before the edit.",
+   "recount": "Re-counted on the as-built tree of M1b: 103 needles name stmt/orderbook.js lines (95 filed); test/kv-road-retired.mutations.json is new with M1b."
+  },
+  "envOrderbookTests": {
+   "forM4": "Every place stmt/ names env.ORDERBOOK, the binding M4 moves: onBook (stmt/orders.js) tests it for the Worker's guards, and the six example-account guards in stmt/testfix.js (exampleAccount, exampleReset, examplePlace, examplePools, exampleJoin, exampleDeskSay) test it bare; book, liveConnect and orderDump (stmt/orders.js) take its stub, two names each.",
+   "total": 13,
+   "files": {
+    "stmt/orders.js": 7,
+    "stmt/testfix.js": 6
+   }
   }
  }
 }
