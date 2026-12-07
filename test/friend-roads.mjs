@@ -5,9 +5,10 @@
        to the Floor (RM 1,000 for 12.5 is not asked), its card his own price; the reward reads it as an older -R row, so at the Median nothing
        crosses and no reading names a friend.
    F2. A taken offer: his offer at the friend price, RM 1,140, once taken books to his -R account unmarked; his offer at RM 1,000 with his reason,
-       once taken, books marked RM 140 under their friend price. Taken after a costlier lot lifts the friend price, the take is held, as every take,
-       to the lower of that and the -100% post: not refused, its row waits under Approve flagged under their friend price, never booked unasked. That
-       is what the road does today; whether a friend's take is held to the friend price, as his own take is to his price, is his question.
+       once taken, books marked RM 140 under their friend price. Taken after the friend price rises, by a costlier lot that lifts the Floor with it or
+       by a higher supplier's price that lifts the Median alone, the take is held to the friend price, never the -100% post under it, and is refused
+       in the friend's words with the Floor itself beside it, as his own take under his price has been since v1584 (his answer of 07 Dec 2026):
+       nothing is drafted, the order stays placed with his yes waiting, and the order says why.
    F3. A Modification's flag: a Modification of his -R row dated from the friend day to RM 1,000 is flagged RM 140 under their friend price; the same
        row dated before the day, RM 1,000 over the Floor, draws nothing.
    F4. restateTap's fallback: an agreed order for a friend whose row is not on the book is read on the day its Accept dated it; agreed before the
@@ -153,7 +154,8 @@ export async function run({ ok, skip }) {
     if (lift) setState("PRICING", PRICING);
     const ord = (await O.allOrders(senv, true)).find((x) => x.id === o.id) || {}, pre = preOf(o.id, "ack");
     return { preview: [pv.status, pv.j.error, pv.j.needsYes], offered: [of.status, of.j.error], took: tk && tk.error ? tk.error : "taken", take: [r.status, r.error, r.approved],
-      differs: r.differs === true, held: r.held || null, order: ord.status || null, pre: pre ? pre.status : null,
+      differs: r.differs === true, held: r.held || null, floor: r.floor ? r.floor.rm : null, underFloor: r.underFloor === true,
+      order: ord.status || null, sync: ord.sync ? ord.sync.why : null, pre: pre ? pre.status : null,
       d: d ? { status: d.status, customer: d.row.customer, total: d.row.total, oneOff: d.row.oneOff || null, flags: d.flags.filter((f) => /One-off|Floor|friend price/.test(f)) } : null };
   };
   const t1 = await offerTaken("PB", 1100, 1140);
@@ -165,15 +167,23 @@ export async function run({ ok, skip }) {
     && !!t2.d.oneOff && t2.d.oneOff.side === "under" && t2.d.oneOff.by === 140 && t2.d.oneOff.why === WHY
     && t2.d.flags.includes("One-off: RM 140 under their friend price, his reason: " + WHY + "."),
     "F2 his offer at RM 1,000 with his reason, once taken, books to his -R account marked RM 140 under their friend price, with his reason: " + J(t2));
-  /* the third case, as the road stands (Opus's review of 07 Dec 2026; the question is his): his offer at the friend price, RM 1,140, taken once a lot
-     at RM 90 a unit lifts the friend price and the Floor to RM 1,350. A take is held to the lower of what holds it and the -100% post, RM 855 here, so
-     it is not refused; its row is drafted at the offer, flagged under their friend price, and differs from the row his yes was shown */
-  const t3 = await offerTaken("PD", 1100, 1140, null, [90, 800]);
-  ok(!!t3.offered && t3.offered[0] === 200 && t3.took === "taken" && t3.take[0] === undefined && t3.take[2] === false && t3.differs && t3.pre === "differs"
-    && t3.order === "placed" && !!t3.d && t3.d.status === "pending" && t3.d.customer === PD + "-R" && t3.d.total === 1140 && t3.d.oneOff === null
-    && J(t3.d.flags) === J(["RM 1140 for the goods is RM 210 under their friend price of RM 1350: the Median Price at this size, and under the Floor of RM 1350."]),
-    "F2 his offer at RM 1,140, taken once a costlier lot lifts the friend price and the Floor to RM 1,350, is held to the -100% post and not refused: its row waits under Approve on his -R account, flagged RM 210 under their friend price, and the take approves nothing: "
+  /* his answer of 07 Dec 2026: a friend's take is held to the friend price, as his own is to his price, never the -100% post under it (RM 855 and
+     RM 960 here). His offer at the friend price, RM 1,140, taken once a lot at RM 90 a unit lifts the friend price and the Floor to RM 1,350, is
+     refused in the friend's words, under the Floor too; taken once a supplier's price of RM 900 lifts the Median alone to RM 1,285 over the Floor of
+     RM 900, it is refused in the friend's words with the Floor beside it and not as under the Floor. Either way nothing is drafted and the order says why */
+  const SAID = (e) => "they took your offer, but its row could not be drafted: " + e;
+  const t3 = await offerTaken("PD", 1100, 1140, null, [90, 800]), E3 = "RM 1140 is under their friend price of RM 1350 at 12.5 unit, so it cannot be set";
+  ok(!!t3.offered && t3.offered[0] === 200 && t3.took === "taken" && t3.take[0] === 409 && t3.take[1] === E3 && t3.take[2] === undefined && !t3.differs
+    && J(t3.held) === J({ rm: 1350, mark: "friend", under: true }) && t3.floor === 1350 && t3.underFloor === true
+    && t3.d === null && t3.pre === "waiting" && t3.order === "placed" && t3.sync === SAID(E3),
+    "F2 his offer at RM 1,140, taken once a costlier lot lifts the friend price and the Floor to RM 1,350, is refused in the friend's words, not held to the -100% post: nothing is drafted, his yes waits and the order says why: "
       + J(t3));
+  const t4 = await offerTaken("PA", 1100, 1140, null, [60, 900]), E4 = "RM 1140 is under their friend price of RM 1285 at 12.5 unit, so it cannot be set";
+  ok(!!t4.offered && t4.offered[0] === 200 && t4.took === "taken" && t4.take[0] === 409 && t4.take[1] === E4 && !t4.differs
+    && J(t4.held) === J({ rm: 1285, mark: "friend", under: true }) && t4.floor === 900 && t4.underFloor === false
+    && t4.d === null && t4.pre === "waiting" && t4.order === "placed" && t4.sync === SAID(E4),
+    "F2 his offer at RM 1,140, taken once a higher supplier's price lifts the Median alone to RM 1,285 over the Floor of RM 900, is refused in the friend's words with the Floor beside it, never held to the Floor or the post: "
+      + J(t4));
 
   /* F4. RESTATETAP'S FALLBACK: his order for a friend agreed yesterday at 09:00 in Kuala Lumpur, before the friend day, its row drafted and approved
      and not on the book yet (no fold has run), amended today */

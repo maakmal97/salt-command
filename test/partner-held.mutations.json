@@ -211,7 +211,7 @@
  {
   "name": "a take is held to the Floor, not his price",
   "file": "src/orders.js",
-  "find": "  const flHeld = held && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;",
+  "find": "  const flHeld = held && held.held !== \"friend\" && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;",
   "replace": "  const flHeld = fl && bnd && Number.isFinite(bnd.low) && bnd.low < fl.floor ? Object.assign({}, fl, { floor: bnd.low, held: null }) : fl;"
  },
  {

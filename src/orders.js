@@ -442,9 +442,11 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
   let out = typed != null ? outsideBand(typed, held, bandFor(book, product, qty)) : null;
   if (out && !why) { if (!(ctx && ctx.unasked)) return bandRefusal(out, held, qty); out = null; }
   /* 28 Nov 2026: their yes to an offer (`unasked`: anything he typed was asked when he made it) may carry their own card, which on salt's three
-     curves sits down to the -100% post, under the Floor; it is held to the lower of the two there */
+     curves sits down to the -100% post, under the Floor; it is held to the lower of the two there. 07 Dec 2026 (his answer): never a partner's order
+     for a friend, whose card is the friend price (priceFor), never under the Floor: its take is held to that and not the post, so one taken after a
+     costlier lot lifts it is refused in the friend's words, as his own take under his price has been since v1584 */
   const bnd = ctx && ctx.unasked ? bandFor(book, product, qty) : null;
-  const flHeld = held && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;
+  const flHeld = held && held.held !== "friend" && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;
   const under = out ? null : floorRefusal(price, flHeld, qty);   /* never under the floor at this size (rule 5), engine/stages.mjs */
   if (under) return under;
   if (out) entry.payload.oneOff = markOf(out, why);
