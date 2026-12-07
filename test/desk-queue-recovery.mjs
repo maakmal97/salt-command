@@ -187,6 +187,48 @@ export async function run({ ok, KV, worker }) {
         + JSON.stringify({ beforeTap, owed, afterTap: asked }));
     }
 
+    /* ---- the 6d review, round 2: the other two posts the desk makes by itself are quiet too, each driven with qSyncState
+       'server', a Worker answering 401 and no stored key. The Book's trim (bookTrimQueue), when a Book has taken an entry this
+       device holds; and the boot's post after load, when the load itself cleared a folded entry (queueCleared). ---- */
+    {
+      const MK = w.eval("QUEUE_COMMITTED"), TAKEN = new Date(Date.parse(MK) - 60000).toISOString();
+      const unauth = async (path, init = {}) => ({ ok: false, status: 401, json: async () => ({ ok: false, error: "the write key is missing" }) });
+      /* the Book's trim, on a desk already open */
+      const { w: t } = await openMaster();
+      let trimAsked = 0, trimPosted = null;
+      try {
+        t.prompt = () => { trimAsked++; return ""; };
+        t.fetch = unauth;
+        t.eval("render=function(){};renderReveal=function(){};renderQueue=function(){};window.__post=null;qPost=(function(f){return function(){window.__post=f.apply(this,arguments);return window.__post;};})(qPost);"
+          + "qSyncState='server';qSentMark(" + q(MK) + ");BOOK_MARK=" + q(MK) + ";queue=" + JSON.stringify([loss(TAKEN, 1)]) + ";bookTrimQueue();");
+        trimPosted = await t.eval("window.__post");
+      } finally { t.close(); }
+      ok(trimPosted === false && trimAsked === 0,
+        "the Book's trim posts the shortened queue quietly: a 401 asks for no key: " + JSON.stringify({ trimPosted, trimAsked }));
+
+      /* the boot's post: the page loads holding an entry the fold has taken, the ping answers, the queue POST is refused 401. The
+         window's fetch is held as a property no later write replaces, so the page's own boot reads through it. */
+      let bootAsked = 0; const bootPosts = [];
+      const answer = async (path, init = {}) => { const p = String(path);
+        if (p.startsWith("queue/ping")) return { ok: true, status: 200, json: async () => ({ ok: true, cloud: true }) };
+        if (p === "queue" && init.method === "POST") { bootPosts.push(p); return unauth(); }
+        return { ok: false, status: 404, json: async () => ({ ok: false }) }; };
+      const { w: boot } = await openMaster(undefined, { before(bw, store) {
+        store.set("saltQueue", JSON.stringify([loss(TAKEN, 1)])); store.set("saltQueueSent", MK);
+        bw.prompt = () => { bootAsked++; return ""; };
+        Object.defineProperty(bw, "fetch", { configurable: true, get: () => answer, set() { } });
+      } });
+      let cleared = null;
+      try {
+        const t0 = Date.now();
+        while (Date.now() - t0 < 5000 && !(bootPosts.length && boot.eval("qSyncState") === "server")) await new Promise((r) => setImmediate(r));
+        for (let i = 0; i < 30; i++) await Promise.resolve();
+        cleared = boot.eval("queueCleared");
+      } finally { boot.close(); }
+      ok(cleared === 1 && bootPosts.length === 1 && bootAsked === 0,
+        "the boot's post after a load that cleared a folded entry is quiet: a 401 asks for no key: " + JSON.stringify({ cleared, posts: bootPosts.length, bootAsked }));
+    }
+
     /* ---- the overlay switch and the marks ---- */
     const U = "2099-01-01T00:00:09.000Z", R = "2099-01-01T00:00:08.000Z";
     setup([loss(U, 3), loss(R, 4)]);
