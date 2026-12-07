@@ -41591,7 +41591,7 @@ await (async () => {
     const head = [...D.querySelectorAll("#pCard .amb-table thead th")].map((c) => c.textContent).join("|"), line = [...D.querySelectorAll("#pCard .amb-table tbody td")].map((c) => c.getAttribute("data-label") + ":" + c.textContent).join(" | ");
     const title = [...D.querySelectorAll("#pCard .amb-table tbody th[scope=row]")].map((c) => c.textContent).join("|"), body = (l) => D.querySelector('#pCard .amb-table tbody td[data-label="' + l + '"]');
     ok(cells.length === 8 && off.length === 0 && D.querySelector("#pCard table.amb-table.amb-table--stack") && head === "Date|What|Size|RM"
-      && line === "Date:2026-09-12 | Size:2.5 units | RM:RM 270.00" && title === "Through you"
+      && line === "Date:12 Sep 2026 | Size:2.5 units | RM:RM 270.00" && title === "Through you"
       && padOf(body("Date")) === "0px" && padOf(body("Size")) === "0px" && padOf(body("RM")) === "17px" && padOf(D.querySelector("#pCard .amb-table tbody th[scope=row]")) === "0px" && padOf(D.querySelector("#pCard .amb-table thead th:last-child")) === "17px",
       "the card's line is its own heading and three labelled cells, none at the start of a cell after the heading or words and 16px at the start of the ringgit after the size, no column pushed: " + JSON.stringify([head, title, line, off]));
   } finally { W.close(); }

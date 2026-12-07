@@ -4,15 +4,17 @@ import { openMaster } from "../tools/payload.mjs";
    refusal from the Worker on the queue reads as the Worker's own words with the entry held, never as a server gone. The 409
    that refused every loan repayment (readBook never lifted loans) read "stopped answering" and switched to downloads. */
 export async function run({ ok }) {
-  const { w } = await openMaster();
+  /* 7 Dec 2026: the window's Date is frozen before the page's scripts run (as test/counter-clock.mjs does), so a minute boundary cannot fall between the page's paint and the test's read. 15:59:30 UTC is 23:59 in Kuala Lumpur. */
+  const NOW = Date.UTC(2026, 11, 1, 15, 59, 30);
+  const { w } = await openMaster(undefined, { before(win) { win.eval("(function(R,n){function D(a,b,c,d,e,f,g){return arguments.length?new R(...arguments):new R(n)}D.prototype=R.prototype;D.now=function(){return n};D.UTC=R.UTC;D.parse=R.parse;window.Date=D})(Date," + NOW + ")"); } });
   try {
-    const kl = () => { const p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; }); return p.hour + ":" + p.minute; };
+    const kl = () => { const p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(NOW)).forEach((x) => { p[x.type] = x.value; }); return p.hour + ":" + p.minute; };
     const clock = w.document.getElementById("deskClock");
-    const before = kl(), shown = clock ? clock.textContent : null, after = kl();
-    ok(!!clock && (shown === before || shown === after), "the Desk's header shows the time in Kuala Lumpur: " + JSON.stringify({ shown, before }));
+    const want = kl(), shown = clock ? clock.textContent : null;
+    ok(!!clock && shown === want, "the Desk's header shows the time in Kuala Lumpur: " + JSON.stringify({ shown, want }));
     clock.textContent = "";
     w.document.dispatchEvent(new w.Event("visibilitychange"));
-    ok(clock.textContent === kl() || clock.textContent === before, "and paints it again when the page comes back into view: " + JSON.stringify(clock.textContent));
+    ok(clock.textContent === want, "and paints it again when the page comes back into view: " + JSON.stringify(clock.textContent));
 
     const box = w.document.createElement("div"); box.id = "wbSync"; w.document.body.appendChild(box);
     w.eval("qSyncState='server'");
