@@ -16798,6 +16798,8 @@ await (async () => {
 })();
 section("v675: a customer's order wakes the phones that asked for orders, within a minute");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS REPORT OF 16 SEP 2026: an order came in on the statements site and nothing told him. The live
      store showed the nudge HAD fired and marked it, with no subscription to wake: the switch left with
      the phone app at v387. These drive the chain from a placement to the request at a push service
@@ -16808,7 +16810,7 @@ await (async () => {
   const stmtW = (await import("../stmt/worker.js")).default;
   const deskW = (await import("../src/worker.js")).default;
   const skv = new KV(), dkv = new KV();
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", VAPID_PUBLIC_KEY: "pub",
     VAPID_PRIVATE_JWK: JSON.stringify(await crypto.subtle.exportKey("jwk", kp.privateKey)),
@@ -16818,7 +16820,7 @@ await (async () => {
 
   const o1 = await place();
   const last = await stmtW.fetch(siteReq("/desk/orders/last", { "X-Stmt-Desk": "desk-key" }), senv);
-  ok((await skv.get(LAST_PLACED)) === o1.at && (await last.json()).last === o1.at
+  ok((bk.book.meta(LAST_PLACED)) === o1.at && (await last.json()).last === o1.at
     && (await stmtW.fetch(siteReq("/desk/orders/last"), senv)).status === 401,
     "a placement writes the site's marker, and only the desk key reads it back");
 
@@ -23530,6 +23532,8 @@ await (async () => {
 })();
 section("v694: an order reaches the ledger in stages, and money and goods move apart");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS INSTRUCTIONS OF 18 SEP 2026. An order used to reach the book once, at the end, as a sale paid
      and delivered in full on the day. It now reaches it as it happens: the row appears when he
      acknowledges, with the delivery charge inside its total, and every later step amends it. The
@@ -23543,7 +23547,7 @@ await (async () => {
   const { applyAmend } = await import("../tools/fold.mjs");
   const PE94 = (await import("../engine/position.mjs")).default;
 
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const un94 = "a2c4-e6g8";
   await skv.put("u:" + un94, JSON.stringify({ v: 1, issued: "2026-09-01", env: { v: 1, salt: "s", iv: "i", ct: "c" } }));
   const tok94 = await O.mintSession(senv, un94);
@@ -25185,6 +25189,8 @@ await (async () => {
 })();
 section("v731: an entry carries its stage's own moment, a queue key the desk cannot read is started afresh, and a wait is named");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 20 Sep 2026, measured on the live stores: q:orders held a hand-written value with its quotes stripped
      since 19 Sep 03:49 UTC, so queueSale threw and every site order failed in silence; and on 18 Sep three
      acknowledgements queued in one tick shared one `at`, so the drafter's byAt map kept one and the pending
@@ -25195,7 +25201,7 @@ await (async () => {
   const deskW = (await import("../src/worker.js")).default;
   const PE = (await import("../engine/position.mjs")).default;
 
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const un = "b3d5-f7h9", un2 = "c4d6-f8h2";   /* two accounts: five open orders is the cap on one */
   for (const u of [un, un2]) await skv.put("u:" + u, JSON.stringify({ v: 1, issued: "2026-09-01", env: { v: 1, salt: "s", iv: "i", ct: "c" } }));
   const S = { "X-Stmt-Session": await O.mintSession(senv, un) }, S2 = { "X-Stmt-Session": await O.mintSession(senv, un2) }, D = { "X-Stmt-Desk": "desk-key" };
@@ -25218,8 +25224,8 @@ await (async () => {
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key",
     STMT_SITE: { fetch: (u, i) => stmtW.fetch(new Request(u, i), senv) } };
   const Q = async () => ordersQueue(dkv);
-  const rec = async (id) => JSON.parse(await skv.get("order:" + un + ":" + id));
-  const put = async (o) => skv.put("order:" + un + ":" + o.id, JSON.stringify(o));
+  const rec = async (id) => bk.book.order(un, id);
+  const put = async (o) => bk.book.append(null, un, o.id, { kind: "copy", at: new Date().toISOString(), order: o }, null);
   const place = async (qty, total) => (await J(await post("/orders", { product: "salt", qty, mode: "collect", unit: total / qty, total, week: "" }, S))).b.order;
   const ack = (id) => post("/desk/orders/" + un + "/" + id, { status: "acknowledged" }, D);
   const restamp = async (id, test, at) => { const o = await rec(id); for (const h of o.history) if (test(h)) h.at = at; await put(o); };
@@ -25359,7 +25365,7 @@ await (async () => {
   /* and the catch: a queue write that throws names its reason */
   const oE = (await J(await post("/orders", { product: "salt", qty: 1, mode: "collect", unit: 160, total: 160, week: "" }, S2))).b.order;
   await post("/desk/orders/" + un2 + "/" + oE.id, { status: "acknowledged" }, D);
-  const recE = async () => JSON.parse(await skv.get("order:" + un2 + ":" + oE.id));
+  const recE = async () => bk.book.order(un2, oE.id);
   const realPut = dkv.put.bind(dkv); let boom = 1;
   dkv.put = async (k, v, o) => { if (boom && k.startsWith("q:orders")) { boom--; throw new Error("kv put refused"); } return realPut(k, v, o); };
   const rc4b = await reconcileOrders(denv);
@@ -25381,6 +25387,8 @@ await (async () => {
 })();
 section("v731: the desk says what it made of each order's stage, on the record, on the card and in the drain");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* 20 Sep 2026: a stage that waited for its row, or failed, was invisible on every surface, and the Site
      orders card said "queued within the minute" whatever had happened. The reconcile now writes a sync
      state onto the order through the mark road, only when it changes; the card reads it; and the drain
@@ -25392,7 +25400,7 @@ await (async () => {
   const PE = (await import("../engine/position.mjs")).default;
   const DR = await import("../tools/drain.mjs");
 
-  const skv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const un = "c4e6-g8j2", un2 = "d5f7-h9k3";
   for (const u of [un, un2]) await skv.put("u:" + u, JSON.stringify({ v: 1, issued: "2026-09-01", env: { v: 1, salt: "s", iv: "i", ct: "c" } }));
   const S = { "X-Stmt-Session": await O.mintSession(senv, un) }, S2 = { "X-Stmt-Session": await O.mintSession(senv, un2) }, D = { "X-Stmt-Desk": "desk-key" };
@@ -25415,7 +25423,7 @@ await (async () => {
   const syncs = [];   /* every sync write that crosses the binding */
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key",
     STMT_SITE: { fetch: (u, i) => { if (i && i.body && String(i.body).includes('"sync"')) syncs.push(String(u)); return stmtW.fetch(new Request(u, i), senv); } } };
-  const rec = async (u, id) => JSON.parse(await skv.get("order:" + u + ":" + id));
+  const rec = async (u, id) => bk.book.order(u, id);
   const place = async (h, qty, total) => (await J(await post("/orders", { product: "salt", qty, mode: "collect", unit: total / qty, total, week: "" }, h))).b.order;
   const ack = (u, id) => post("/desk/orders/" + u + "/" + id, { status: "acknowledged" }, D);
 
@@ -30465,6 +30473,8 @@ await (async () => {
 
 section("A customer's order list carries only what they may see, and a desk mark does not redraw their page");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Stage 1 of the Counter redesign, fold 1.17. GET /orders returned the whole record: `ledgerKey`,
      which names a roster code, and `queued` and `sync`, the desk's own bookkeeping. And because every
      desk mark changed that JSON, the page's ten-second poll redrew the order tab over whatever they
@@ -30479,7 +30489,7 @@ await (async () => {
   await kv.put("u:" + un, JSON.stringify({ u: un, issued: "2026-09-01", issues: ["2026-09-01"], verifier: await C.makeVerifier(pw),
     wrap: await C.wrapKey(pw, ck), env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>Statement</p>" }] })),
     prices: await C.encryptWith(ck, JSON.stringify(list)) }));
-  const senv = { STMT: kv, STMT_DESK_KEY: "desk-key" };
+  const senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_DESK_KEY: "desk-key" };
   const site = (path, init) => stmtW.fetch(new Request("https://k7m3p2.example" + path,
     { method: (init && init.method) || "GET", headers: (init && init.headers) || {}, body: init && init.body }), senv);
   const call = async (path, body, headers) => { const r = await site(path, { method: body ? "POST" : "GET",
@@ -30497,7 +30507,7 @@ await (async () => {
   await call("/desk/orders/" + un + "/" + id, { status: "acknowledged", delivery: 10 }, D);
   await call("/desk/orders/" + un + "/" + id, { mark: { ledgerKey: "CX1-AB|2026-09-24|130", ack: "2026-09-24T01:00:00.000Z",
     sync: { state: "queued", why: "", at: "2026-09-24T01:00:00.000Z" } } }, D);
-  const rec = await kv.get("order:" + un + ":" + id, "json");
+  const rec = bk.book.order(un, id);
   ok(rec.ledgerKey === "CX1-AB|2026-09-24|130" && rec.queued && rec.queued.ack && rec.sync && rec.sync.state === "queued",
     "the stored record carries the desk's bookkeeping, or this section proves nothing: " + JSON.stringify(DESK.map((k) => k in rec)));
 
@@ -30566,6 +30576,9 @@ await (async () => {
 
 section("An advance is the goods ahead of the money, as the engine reads it, for the hourly chase and for cash on handover");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
+  const bk2 = HK.orderBook({});
   /* Stage 1 of the Counter redesign, fold 1.25. The chase and the cash rule read "anything moved and
      anything due", so a customer who paid for the 2 of 5 units handed over was chased every hour for
      the 3 not yet received; and cash was still offered on the very order whose goods were out ahead
@@ -30589,9 +30602,9 @@ await (async () => {
 
   /* ---- the chase ---- */
   const kv = new KV();
-  await kv.put("order:aaaa-bbbb:" + inStep.id, JSON.stringify(inStep));
-  await kv.put("order:cccc-dddd:" + inStep.id, JSON.stringify(Object.assign({}, ahead, { u: "cccc-dddd" })));
-  const chased = (await O.toChase({ STMT: kv }, "2026-09-25T02:00:00Z")).map((x) => x.u);
+  bk.book.append(null, "aaaa-bbbb", inStep.id, { kind: "copy", at: "2026-09-24T00:00:00Z", order: inStep }, null);
+  bk.book.append(null, "cccc-dddd", inStep.id, { kind: "copy", at: "2026-09-24T00:00:00Z", order: Object.assign({}, ahead, { u: "cccc-dddd" }) }, null);
+  const chased = (await O.toChase({ ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv }, "2026-09-25T02:00:00Z")).map((x) => x.u);
   ok(JSON.stringify(chased) === '["cccc-dddd"]', "the chase asks only the customer whose goods are ahead of their money: " + JSON.stringify(chased));
 
   /* ---- cash on handover, at the Worker ---- */
@@ -30599,7 +30612,7 @@ await (async () => {
   const skv = new KV();
   await skv.put("u:" + un, JSON.stringify({ u: un, issued: "2026-09-01", issues: ["2026-09-01"], verifier: await C.makeVerifier(pw),
     wrap: await C.wrapKey(pw, ck), env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) }));
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const senv = { ORDERBOOK: bk2.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   const call = async (path, body, headers) => { const r = await stmtW.fetch(new Request("https://k7m3p2.example" + path,
     { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) }), senv);
     return { status: r.status, b: await r.json() }; };
@@ -31875,6 +31888,8 @@ await (async () => {
 
 section("v751: a customer may write a line on an order, at placement and after, and it never reaches a ledger note");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* his instruction of 20 Sep 2026, and the last part of what he asked at the start of this work:
      can a customer chat about an order, or leave a comment. Both, and they are one thing: a thread
      on the order. A line typed with the order is simply its first message. */
@@ -31886,7 +31901,7 @@ await (async () => {
   const rec = { u: un, issued: "2026-09-01", issues: ["2026-09-01"], verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) };
   const kv = new KV(); await kv.put("u:" + un, JSON.stringify(rec));
-  const senv = { STMT: kv, STMT_MASTER: "master-pass", STMT_DESK_KEY: "desk-key" };
+  const senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: "master-pass", STMT_DESK_KEY: "desk-key" };
   const sreq = (path, opts = {}) => new Request("https://k7m3p2.example" + path, opts);
   const sj = (path, body, headers = {}) => sreq(path, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
   const S = { "X-Stmt-Session": (await (await stmtWorker.fetch(sj("/open", { u: un, password: pw }), senv)).json()).session };
@@ -31899,7 +31914,7 @@ await (async () => {
   ok(b.ok && ((b.order || {}).msgs || []).length === 1 && first.by === "customer" && first.text === "leave it with the guard",
     "the line typed with the order is its first message, its spacing collapsed: " + JSON.stringify((b.order || {}).msgs));
   ok(b.order.note === undefined, "and it is not kept as a field beside the thread, so there is one list to read");
-  ok(String(await kv.get(O.LAST_SAID)) === first.at, "the site marks when the line with the order was said: " + await kv.get(O.LAST_SAID));
+  ok(String(bk.book.meta(O.LAST_SAID)) === first.at, "the site marks when the line with the order was said: " + bk.book.meta(O.LAST_SAID));
   const bare = await (await place({})).json();
   ok(bare.ok && Array.isArray(bare.order.msgs) && bare.order.msgs.length === 0, "an order placed with nothing to say carries an empty thread, never a missing one");
 
@@ -31909,7 +31924,7 @@ await (async () => {
   const said2 = (((b.order || {}).msgs) || [])[1] || {};
   ok(r.status === 200 && b.ok && (((b.order || {}).msgs) || []).length === 2 && said2.text === "when can I collect?" && said2.by === "customer",
     "a later line is appended to the same thread: " + JSON.stringify((((b.order || {}).msgs) || []).map((m) => m.by + ": " + m.text)));
-  ok(String(await kv.get(O.LAST_SAID)) === said2.at, "and the mark moves to the line just said, which is what wakes him: " + await kv.get(O.LAST_SAID));
+  ok(String(bk.book.meta(O.LAST_SAID)) === said2.at, "and the mark moves to the line just said, which is what wakes him: " + bk.book.meta(O.LAST_SAID));
   ok((await stmtWorker.fetch(sj("/orders/" + id + "/say", { text: "   " }, S), senv)).status === 400, "an empty line is refused");
   ok((await stmtWorker.fetch(sreq("/orders/" + id + "/say", { method: "POST", body: JSON.stringify({ text: "hi" }) }), senv)).status === 401,
     "and the route takes a session like every other order route");
@@ -31951,6 +31966,8 @@ await (async () => {
 
 section("v752: the desk reads the thread on its card, keeps an order waiting for an answer, and is woken by a line");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* v751 let a customer write on any order at any stage. His card lists the OPEN orders, so a
      question asked about one he had closed reached a record nothing on his desk drew, and nothing
      woke him for it either: the nudge compared the newest PLACEMENT against its one mark. */
@@ -31966,22 +31983,22 @@ await (async () => {
     "an order nobody wrote on is not waiting for anything");
 
   const kv = new KV();
-  const mk = async (id, status, msgs) => kv.put("order:aaaa-bbbb:" + id, JSON.stringify({ id, u: "aaaa-bbbb", status, qty: 1, total: 110, at: "2026-09-16T00:00:00.000Z", msgs: msgs || [] }));
+  const mk = async (id, status, msgs) => bk.book.append(null, "aaaa-bbbb", id, { kind: "copy", at: "2026-09-16T00:00:00.000Z", order: { id, u: "aaaa-bbbb", status, qty: 1, total: 110, at: "2026-09-16T00:00:00.000Z", msgs: msgs || [] } }, null);
   await mk("20260916000000-open", "placed");
   await mk("20260916000001-shut", "done");
   await mk("20260916000002-asks", "done", said("customer"));
   await mk("20260916000003-told", "done", said("customer").concat(said("desk")));
-  const listed = (await O.allOrders({ STMT: kv }, false)).map((o) => o.id.split("-")[1]).sort();
+  const listed = (await O.allOrders({ ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv }, false)).map((o) => o.id.split("-")[1]).sort();
   ok(JSON.stringify(listed) === JSON.stringify(["asks", "open"]),
     "his card gets the open order and the closed one waiting for an answer, and neither of the other two: " + JSON.stringify(listed));
-  const every = (await O.allOrders({ STMT: kv }, true)).length;
+  const every = (await O.allOrders({ ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv }, true)).length;
   ok(every === 4, "and the read that asks for all of them still gets all of them: " + every);
 
   /* ---- the site says when a customer last wrote, beside when one was last placed ---- */
-  await kv.put(O.LAST_PLACED, "2026-09-16T00:00:00.000Z");
-  await kv.put(O.LAST_TOUCHED, "2026-09-17T00:00:00.000Z");
-  await kv.put(O.LAST_SAID, "2026-09-18T00:00:00.000Z");
-  const senv = { STMT: kv, STMT_DESK_KEY: "desk-key" };
+  bk.book.setMeta(O.LAST_PLACED, "2026-09-16T00:00:00.000Z");
+  bk.book.setMeta(O.LAST_TOUCHED, "2026-09-17T00:00:00.000Z");
+  bk.book.setMeta(O.LAST_SAID, "2026-09-18T00:00:00.000Z");
+  const senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_DESK_KEY: "desk-key" };
   const lastR = await stmtW.fetch(new Request("https://k7m3p2.example/desk/orders/last", { headers: { "X-Stmt-Desk": "desk-key" } }), senv);
   const last = await lastR.json();
   ok(lastR.status === 200 && last.last === "2026-09-16T00:00:00.000Z" && last.touched === "2026-09-17T00:00:00.000Z" && last.said === "2026-09-18T00:00:00.000Z",
@@ -33044,6 +33061,8 @@ await (async () => {
 })();
 section("v753: he answers on the order, and the words are checked on the desk before they leave it");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* the other half of v751. His answer is a move of his like any other, so it wakes them and changes
      nothing about the order but the thread; and it goes through the lock the bulletin uses, because
      what he types here lands on a page that never names this desk, a roster code or a level. */
@@ -33054,8 +33073,8 @@ await (async () => {
   const kv = new KV();
   const ord = { id: "20260920000000-aaaa", u: "aaaa-bbbb", status: "ready", qty: 1, total: 110, at: "2026-09-20T00:00:00.000Z",
     msgs: [{ at: "2026-09-20T01:00:00.000Z", by: "customer", text: "is it ready?" }], history: [], paid: 0, moved: 0 };
-  await kv.put("order:aaaa-bbbb:" + ord.id, JSON.stringify(ord));
-  const senv = { STMT: kv, STMT_DESK_KEY: "desk-key" };
+  bk.book.append(null, "aaaa-bbbb", ord.id, { kind: "copy", at: ord.at, order: ord }, null);
+  const senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_DESK_KEY: "desk-key" };
   const dj = (body) => new Request("https://k7m3p2.example/desk/orders/aaaa-bbbb/" + ord.id,
     { method: "POST", headers: { "content-type": "application/json", "X-Stmt-Desk": "desk-key" }, body: JSON.stringify(body) });
 
@@ -33074,7 +33093,7 @@ await (async () => {
 
   /* ---- THERE IS NO CAP ON HIS OWN LINES, because the cap counts theirs ---- */
   for (let i = 0; i < O.MSG_CAP + 2; i++) await stmtW.fetch(dj({ message: "answer " + i }), senv);
-  const many = JSON.parse(await kv.get("order:aaaa-bbbb:" + ord.id));
+  const many = bk.book.order("aaaa-bbbb", ord.id);
   ok(O.saidBy(many, "desk") > O.MSG_CAP && O.saidBy(many, "customer") === 1,
     "he may answer as often as he likes, and their one line is still their one line: " + JSON.stringify([O.saidBy(many, "desk"), O.saidBy(many, "customer")]));
 
@@ -34163,6 +34182,8 @@ await (async () => {
 
 section("F10: how was your order is asked once, at a slot two days after the last handover, of goods all handed over, never of his test account");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* F10 (his Q9b of 28 Sep 2026): T is the handover day (movedOn), so the ask comes at the first chase slot two days after
      the goods went. Driven through scheduled() on the KV road against a stubbed push service, the kind read back off each
      phone's own side, as S12 12.3 drives the chase. Every order is paid, so the chase itself wakes nobody here. Since V5
@@ -34191,12 +34212,12 @@ await (async () => {
   };
   const kv = new KV();
   const vp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const env = { STMT: kv, STMT_VAPID_PUBLIC_KEY: "pub", STMT_VAPID_SUBJECT: "mailto:a@b.test",
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_VAPID_PUBLIC_KEY: "pub", STMT_VAPID_SUBJECT: "mailto:a@b.test",
     STMT_VAPID_PRIVATE_JWK: JSON.stringify(await crypto.subtle.exportKey("jwk", vp.privateKey)) };
   const ord = (u, id, at, over) => Object.assign({ id, u, at, status: "done", product: "salt", qty: 2, unit: 100, total: 200,
     delivery: 0, mode: "collect", paid: 200, payments: [{ amount: 200 }], moved: 2, movedOn: "2026-09-16", history: [], msgs: [] }, over);
-  const put = (o) => kv.put("order:" + o.u + ":" + o.id, JSON.stringify(o));
-  const get = async (o) => JSON.parse(await kv.get("order:" + o.u + ":" + o.id));
+  const put = (o) => bk.book.append(null, o.u, o.id, { kind: "copy", at: o.at, order: o }, null);
+  const get = async (o) => bk.book.order(o.u, o.id);
   /* handed over two days before the 18th; one day before; part handed over; his test account; handed over too long ago;
      rated already; and one customer with two orders handed over that day, asked once */
   const A = ord("aaaa-1111", "20260914010000-aaa1", "2026-09-14T01:00:00Z");
@@ -34272,17 +34293,19 @@ await (async () => {
 
 section("F10: a rating is one to five stars, once, once all of it is with them; it reaches their page and his nudge, and no ledger entry");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
   const DO = await import("../src/orders.js");
-  const kv = new KV(), senv = { STMT: kv };
+  const kv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
   const u = "m3n5-q7s9", tok = await O.mintSession(senv, u), S = { "X-Stmt-Session": tok };
   const base = { u, status: "done", product: "salt", qty: 2, unit: 100, total: 200, delivery: 0, mode: "collect", paid: 200,
     payments: [{ amount: 200 }], moved: 2, movedOn: "2026-09-16", history: [], msgs: [], rateAsk: "2026-09-18T02:00:00.000Z" };
   const R = Object.assign({}, base, { id: "20260914010000-rat1", at: "2026-09-14T01:00:00Z" });
   const P = Object.assign({}, base, { id: "20260914010000-par1", at: "2026-09-14T01:00:00Z", status: "ready", moved: 1, paid: 100 });
   const Z = Object.assign({}, base, { id: "20260801010000-old1", at: "2026-08-01T01:00:00Z", rating: { stars: 2, at: "2026-08-05T01:00:00.000Z" } });
-  for (const o of [R, P, Z]) await kv.put("order:" + u + ":" + o.id, JSON.stringify(o));
+  for (const o of [R, P, Z]) bk.book.append(null, u, o.id, { kind: "copy", at: o.at, order: o }, null);
   const rate = async (id, stars) => { const r = await stmtW.fetch(new Request("https://k7m3p2.example/orders/" + id + "/rate",
     { method: "POST", headers: Object.assign({ "content-type": "application/json" }, S), body: JSON.stringify({ stars }) }), senv);
     return { status: r.status, b: await r.json().catch(() => ({})) }; };
@@ -34292,7 +34315,7 @@ await (async () => {
   for (const s of [0, 6, 2.5, "4", null]) bad.push(await rate(R.id, s));
   ok(bad.every((x) => x.status === 400 && x.b.code === "rateStars"), "a rating is a whole number of stars from one to five: " + JSON.stringify(bad.map((x) => [x.status, x.b.code])));
   const first = await rate(R.id, 4), second = await rate(R.id, 1);
-  const stored = JSON.parse(await kv.get("order:" + u + ":" + R.id));
+  const stored = bk.book.order(u, R.id);
   ok(first.status === 200 && first.b.order.rating && first.b.order.rating.stars === 4 && second.status === 409 && second.b.code === "rated"
     && stored.rating.stars === 4,
     "the first rating stands, and a second is refused, never a change of mind: " + JSON.stringify({ first: first.b.order && first.b.order.rating, second, stored: stored.rating }));
@@ -34302,7 +34325,7 @@ await (async () => {
     "their page is handed the rating, and never the moment they were asked, which is the desk's: " + JSON.stringify(mine));
   const listed = (await O.allOrders(senv, false)).map((o) => o.id);
   ok(listed.includes(R.id) && !listed.includes(Z.id), "a rating in the last fortnight keeps its closed order on his default list, where his nudge sends him; an old one does not: " + JSON.stringify(listed));
-  const theirs = await kv.get(O.LAST_THEIRS);
+  const theirs = bk.book.meta(O.LAST_THEIRS);
   const denv = { SALT_QUEUE: new KV(), STMT_DESK_KEY: "desk-key", VAPID_PUBLIC_KEY: "", VAPID_PRIVATE_JWK: "",
     STMT_SITE: { fetch: () => Promise.resolve(new Response(JSON.stringify({ ok: true, last: null, said: null, theirs }), { headers: { "content-type": "application/json" } })) } };
   const nudge = await DO.nudgeOrders(denv);
@@ -34807,6 +34830,8 @@ await (async () => {
 })();
 section("v760: a customer paying or taking an order back wakes him, and the banner says which");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* MEASURED 21 SEP 2026: the site has written the moment of every change since v694, the desk asked
      the site for it every minute, and the nudge read the placement and the message and threw the rest
      away. So somebody settling RM435 at midnight, or taking an order back, woke nobody at all and sat
@@ -34818,7 +34843,7 @@ await (async () => {
   const deskW6 = (await import("../src/worker.js")).default;
   const kp6 = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const skv6 = new KV(), dkv6 = new KV();
-  const senv6 = { STMT: skv6, STMT_DESK_KEY: "desk-key" };
+  const senv6 = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv6, STMT_DESK_KEY: "desk-key" };
   const denv6 = { SALT_QUEUE: dkv6, STMT_DESK_KEY: "desk-key", VAPID_PUBLIC_KEY: "pub", VAPID_SUBJECT: "mailto:a@b.test",
     VAPID_PRIVATE_JWK: JSON.stringify(await crypto.subtle.exportKey("jwk", kp6.privateKey)),
     STMT_SITE: { fetch: (url, init) => stmtW6.fetch(new Request(url, init), senv6) } };
@@ -34836,20 +34861,20 @@ await (async () => {
   const o6 = await place6();
   await nudge();   /* the placement's own wake, taken out of the way */
   await deskMove(senv6, u6, o6.id, { status: "acknowledged", mode: "collect" });
-  const afterHis = await skv6.get(LAST_THEIRS);
+  const afterHis = bk.book.meta(LAST_THEIRS);
   ok(afterHis === null || afterHis === undefined,
     "his own acknowledgement writes nothing on the customers' mark, though it moves the shared one: "
-    + JSON.stringify({ theirs: afterHis, touched: !!(await skv6.get(LAST_TOUCHED)) }));
+    + JSON.stringify({ theirs: afterHis, touched: !!(bk.book.meta(LAST_TOUCHED)) }));
   const quiet = await nudge();
   ok(quiet.hit.length === 0, "and it wakes him for his own tap not at all: " + JSON.stringify(quiet.hit));
 
   await customerMove(senv6, u6, o6.id, "method", { method: "cod" });
-  const afterRail = await skv6.get(LAST_THEIRS);
+  const afterRail = bk.book.meta(LAST_THEIRS);
   ok(afterRail === null || afterRail === undefined,
     "choosing how to pay is not news either: " + JSON.stringify(afterRail));
 
   await customerMove(senv6, u6, o6.id, "pay", { amount: 100, method: "transfer", account: "wise" });   /* S6: a claim; cash is never theirs to declare */
-  const mark6 = await skv6.get(LAST_THEIRS);
+  const mark6 = bk.book.meta(LAST_THEIRS);
   ok(/^\d{4}-\d\d-\d\dT.+\|pay$/.test(String(mark6)),
     "a payment writes the moment AND the word, the moment first so it still compares as a string: " + mark6);
   const lastR = await stmtW6.fetch(new Request("https://k7m3p2.example/desk/orders/last", { headers: { "X-Stmt-Desk": "desk-key" } }), senv6);
@@ -34878,9 +34903,9 @@ await (async () => {
      "pay": a withdrawal in the same millisecond as a payment read as OLDER and woke nobody. The
      full suite found it, on a section that passed alone every time, because two in-memory moves
      land in one millisecond often enough to matter. It is forced here rather than waited for. */
-  const tie = (await skv6.get(LAST_THEIRS)).split("|")[0];
+  const tie = (bk.book.meta(LAST_THEIRS)).split("|")[0];
   await dkv6.put("orders:theirs", tie + "|pay");
-  await skv6.put(LAST_THEIRS, tie + "|cancel");
+  bk.book.setMeta(LAST_THEIRS, tie + "|cancel");
   const tied = await nudge();
   ok(tied.r.did === "A customer cancelled" && tied.hit.length === 1,
     "a withdrawal in the same millisecond as a payment is still seen, whichever word sorts lower: "
@@ -35013,6 +35038,8 @@ await (async () => {
 
 section("v762: an acknowledgement, a handover or a withdrawal reaches the ledger on the tap");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* v694 made the every-minute reconcile the ONE road that queues a site order's stages, and it ran
      on the cron alone: he acknowledged an order and then waited up to a minute, with nothing under
      Approve, for the row to exist. It is the same call on the same road, run beside the answer. The
@@ -35022,7 +35049,7 @@ await (async () => {
   const stmtW2 = (await import("../stmt/worker.js")).default;
   const deskW2 = (await import("../src/worker.js")).default;
   const skv2 = new KV(), dkv2 = new KV();
-  const senv2 = { STMT: skv2, STMT_DESK_KEY: "desk-key" };
+  const senv2 = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv2, STMT_DESK_KEY: "desk-key" };
   const kp2 = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const denv2 = { SALT_QUEUE: dkv2, STMT_DESK_KEY: "desk-key", REQUIRE_ACCESS: "0",
     VAPID_PUBLIC_KEY: "pub", VAPID_SUBJECT: "mailto:a@b.test",
@@ -37015,13 +37042,15 @@ await (async () => {
 
 section("S6 fix: an order is not cancelled, by them or by him, while a claim of theirs on it waits");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS D7: a claim waits until his Received or Not found. A cancelled order leaves his card, and neither answer is
      offered on it, so a claim on an order then cancelled could never be answered: their order said Nothing is owed
      beside Sent by you, waiting, and the claim lifted their hold for good. Either side's cancel is refused while one
      waits, the card draws no Cancel beside Received, their page says why in place of Cancel, and a claim on an order
      that ended does not lift the hold. */
   const O = await import("../stmt/orders.js");
-  const env = { STMT: new KV(), STMT_DESK_KEY: "desk-key" }, U = "abcd-efgh";
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: new KV(), STMT_DESK_KEY: "desk-key" }, U = "abcd-efgh";
   const agreed = async () => {
     const o = (await O.placeOrder(env, U, { product: "salt", qty: 1, mode: "collect", unit: 90, total: 90, week: "" })).order;
     await O.deskMove(env, U, o.id, { status: "acknowledged", mode: "collect" });
@@ -37614,6 +37643,8 @@ await (async () => {
 
 section("v764: what he records on the desk reaches the customer's order, and the chase stops");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS INSTRUCTION OF 21 SEP 2026. Every road built since v694 runs from the site to the book. A
      payment he took in cash and entered on the desk reached the ROW and never the ORDER, so the
      customer's page said nothing had been paid and the site's hourly chase asked them again every
@@ -37622,7 +37653,7 @@ await (async () => {
   const { tellSite, reconcileOrders } = await import("../src/orders.js");
   const stmtW4 = (await import("../stmt/worker.js")).default;
   const skv4 = new KV(), dkv4 = new KV();
-  const senv4 = { STMT: skv4, STMT_DESK_KEY: "desk-key" };
+  const senv4 = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv4, STMT_DESK_KEY: "desk-key" };
   const calls = [];
   const denv4 = { SALT_QUEUE: dkv4, STMT_DESK_KEY: "desk-key",
     STMT_SITE: { fetch: (url, init) => { calls.push(new URL(url).pathname); return stmtW4.fetch(new Request(url, init), senv4); } } };
@@ -37641,7 +37672,7 @@ await (async () => {
   const o4 = (await placeOrder(senv4, "abcd-efgh", { product: "salt", qty: 2, mode: "collect", unit: 100, total: 200, week: "" })).order;
   await deskMove(senv4, "abcd-efgh", o4.id, { status: "acknowledged", mode: "collect" });
   await deskMove(senv4, "abcd-efgh", o4.id, { mark: { ledgerKey: "CC9-OKR|2026-09-21|200", ack: "2026-09-21T01:00:00.000Z" } });
-  const read = async () => (await skv4.get("order:abcd-efgh:" + o4.id, "json"));
+  const read = async () => (bk.book.order("abcd-efgh", o4.id));
 
   /* HE TAKES THE CASH AND TYPES IT ON THE DESK: the row is settled in full, and settled rows are
      exactly the ones that have left the open list, which is why the row is looked for among all of
@@ -37690,13 +37721,13 @@ await (async () => {
   SALE = { rid: "s901", customer: "CC9-OKR", date: "2026-09-22", qty: 1, total: 100, cash: 40, deliveredQty: 0 };
   VER = "vB";
   await spy(() => tellSite(denv4));
-  const five = await skv4.get("order:abcd-efgh:" + o5.id, "json");
+  const five = bk.book.order("abcd-efgh", o5.id);
   ok(+five.paid === 100,
     "a row that has not caught up is not even sent: " + JSON.stringify({ paid: five.paid }));
   /* and the site refuses it on its own account, because two pieces guard this and each has to hold:
      the desk decides what is worth saying, the site decides what it will take */
   await deskMove(senv4, "abcd-efgh", o5.id, { ledger: { paid: 40, moved: 0 } });
-  const low = await skv4.get("order:abcd-efgh:" + o5.id, "json");
+  const low = bk.book.order("abcd-efgh", o5.id);
   ok(+low.paid === 100 && (+low.moved || 0) === 0,
     "and handed one directly, the site still refuses to lower a figure it counts: " + JSON.stringify({ paid: low.paid }));
 
@@ -46277,6 +46308,8 @@ await (async () => {
 
 section("V4a 2: an order of another book finds its own row at every stage beside a salt twin, keyed as before V4a and after the minute re-keys it");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Driven through both Workers over the real schema. Each party holds a salt order and an oil order on one day for one
      figure, so the key before V4a named both rows alike; the oil order is then marked with that key, as an Accept before
      V4a wrote it and as every order of another book on the site carries with no pass to re-key it (rekeyOrders, retired 21 Nov 2026).
@@ -46315,7 +46348,7 @@ await (async () => {
     if (out) Object.assign(row, { deliveredQty: row.qty, deliveredOn: row.date });
     putSale(row); const key = PE.ovKey(row); OPEN.byKey[key] = Object.assign(PE.ledgerRow(row, "S", "salt"), { key }); setState("OPEN", OPEN);
     db.prepare("UPDATE draft SET committed_at=? WHERE id=?").run(new Date().toISOString(), id); return row; };
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify(Object.fromEntries(WHO)));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -47044,6 +47077,8 @@ await (async () => {
 
 section("F13 (29 Sep 2026): a slip rides on the claim, sealed on their phone; the Counter files the ciphertext alone for 30 days and the claim names it");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* F13, the Counter half of Step 5. The page seals the picture to the public half of his slip key before it leaves
      (stmt/slip.js); the Worker files what it is given at slip:<username>:<id> for 30 days, the id the SHA-256 of the
      ciphertext, and the claim, on an order or against the account, carries the id alone. A slip the Worker did not file,
@@ -47057,7 +47092,7 @@ await (async () => {
   const rec = { u: un, issued: "2026-09-01", issues: ["2026-09-01"], verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) };
   const kv = new KV(); await kv.put("u:" + un, JSON.stringify(rec));
-  const senv = { STMT: kv, STMT_DESK_KEY: "desk-key" };
+  const senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_DESK_KEY: "desk-key" };
   const rq = (path, body, headers = {}) => new Request("https://k7m3p2.example" + path, body === undefined ? { headers }
     : { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
   const call = async (path, body, headers) => { const r = await stmtW.fetch(rq(path, body, headers), senv); let b = null; try { b = await r.json(); } catch (e) { b = null; } return { status: r.status, b: b || {} }; };
@@ -47082,7 +47117,7 @@ await (async () => {
   await call("/desk/orders/" + un + "/" + id, { status: "acknowledged" }, D);
   const sealed = await SV.slipSeal(key.pub, JPEG), sid = await SL.slipId(sealed.ct);
   const y = await call("/orders/" + id + "/pay", { amount: 30, method: "tngbiz", rid: "e5".repeat(16), slip: sealed }, S);
-  const o = await kv.get("order:" + un + ":" + id, "json");
+  const o = bk.book.order(un, id);
   const w = o && (o.payments || []).find((p) => p.claim === "waiting");
   const kept = await kv.get("slip:" + un + ":" + sid, "json"), opt = kv.opts.get("slip:" + un + ":" + sid);
   ok(y.b.ok === true && !!w && w.slip === sid && /^[0-9a-f]{32}$/.test(sid) && (y.b.order.payments || []).some((p) => p.slip === sid)
@@ -47096,10 +47131,10 @@ await (async () => {
   /* a claim against the account, with a slip; and an id sent bare, which the Worker never filed, names no slip */
   const sealed2 = await SV.slipSeal(key.pub, JPEG), sid2 = await SL.slipId(sealed2.ct);
   const a = await call("/account/claim", { amount: 45, method: "tngbiz", rid: "f6".repeat(16), slip: sealed2 }, S);
-  const acl = [...kv.m.keys()].filter((k) => k.startsWith("aclaim:" + un + ":")).map((k) => JSON.parse(kv.m.get(k)));
+  const acl = bk.db.prepare("SELECT doc FROM acl WHERE u = ?").all(un).map((r) => JSON.parse(r.doc));
   ok(a.b.ok === true && !!a.b.claim && a.b.claim.slip === sid2 && acl.length === 1 && acl[0].slip === sid2 && kv.m.has("slip:" + un + ":" + sid2),
     "F13: a claim against the account files its slip and carries its id: " + JSON.stringify({ ok: a.b.ok, error: a.b.error, claim: a.b.claim }));
-  const nClaims = () => [...kv.m.keys()].filter((k) => k.startsWith("aclaim:" + un + ":")).length, was = nClaims();
+  const nClaims = () => bk.db.prepare("SELECT COUNT(*) AS n FROM acl WHERE u = ?").get(un).n, was = nClaims();
   const bare = await call("/account/claim", { amount: 5, method: "tngbiz", rid: "a7".repeat(16), slip: sid }, S);
   ok(bare.status === 400 && bare.b.code === "slipBad" && nClaims() === was,
     "F13: an id sent bare is refused, so a claim names only a slip the Worker filed for it: " + JSON.stringify(bare.b));
@@ -47118,12 +47153,12 @@ await (async () => {
   ok(huge.status === 413 && hugeB.code === "slipBig", "F13: a claim whose body is larger than any slip allows is refused before it is read: " + huge.status);
 
   /* refused, and nothing stored: a shape that is not a sealed slip, and one too large */
-  const before = slips().length, claimsBefore = [...kv.m.keys()].filter((k) => k.startsWith("aclaim:")).length;
+  const before = slips().length, claimsBefore = bk.db.prepare("SELECT COUNT(*) AS n FROM acl").get().n;
   const bad = await call("/account/claim", { amount: 6, method: "tngbiz", rid: "b8".repeat(16), slip: Object.assign({}, sealed, { iv: "AAAA" }) }, S);
   const plain = await call("/account/claim", { amount: 6, method: "tngbiz", rid: "b9".repeat(16), slip: { v: 1, epk: sealed.epk, iv: sealed.iv, ct: "not base64!" } }, S);
   const big = await call("/account/claim", { amount: 6, method: "tngbiz", rid: "c1".repeat(16), slip: Object.assign({}, sealed, { ct: "A".repeat(SL.SLIP_MAX + 4) }) }, S);
   ok(bad.status === 400 && bad.b.code === "slipBad" && plain.status === 400 && plain.b.code === "slipBad" && big.status === 413 && big.b.code === "slipBig"
-    && slips().length === before && [...kv.m.keys()].filter((k) => k.startsWith("aclaim:")).length === claimsBefore,
+    && slips().length === before && bk.db.prepare("SELECT COUNT(*) AS n FROM acl").get().n === claimsBefore,
     "F13: a slip of any other shape, or too large, is refused in words and neither it nor its claim is stored: " + JSON.stringify([bad.status, bad.b.code, plain.b.code, big.status, big.b.code]));
 
   /* any other move carries none */
@@ -48778,6 +48813,8 @@ await (async () => {
 
 section("Step 2 (30 Sep 2026): the first handover of an order with a wanted day redates its row to the handover's day, the order's key following");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The Pending row stays on the acknowledgement's day; the first later handover moves it on its own Correction.
      The key follows, later stages wait, rejection restores the old key, and offering again moves it once more. */
   let DatabaseSync = null;
@@ -48804,7 +48841,7 @@ await (async () => {
   for (const d of ["2026-08-01", "2026-08-10", "2026-08-20"]) addRow({ rid: "s8" + seq, customer: C1, date: d, qty: 1, total: 100, cash: 100, deliveredQty: 1, deliveredOn: d, paidOn: d });
   setState("roster", [C1]); setState("PRICING", PRICING); setState("OPEN", { byKey: {}, position: {} });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-  const skv = new KV(), dkv = new KV(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), dkv = new KV(), senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", SALT_WRITE_KEY: "k-fixture", REQUIRE_ACCESS: "0", ASSETS: assets,
     STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) } };
@@ -48844,10 +48881,10 @@ await (async () => {
   const rowA = Object.assign(dA ? JSON.parse(dA.row) : {}, { date: D2, rid: "s9w1" });
   const oldKey = E.ovKey(rowA);
   db.prepare("UPDATE draft SET row=?1 WHERE status='approved'").run(JSON.stringify(Object.assign(dA ? JSON.parse(dA.row) : {}, { date: D2 })));
-  const stored = JSON.parse(await skv.get("order:" + U1 + ":" + a.id));
+  const stored = bk.book.order(U1, a.id);
   stored.ledgerKey = oldKey;
   stored.history = stored.history.map((h) => (h.status === "acknowledged" && h.by === "desk" ? Object.assign({}, h, { at: ackAt }) : h));
-  await skv.put("order:" + U1 + ":" + a.id, JSON.stringify(stored));
+  bk.book.append(null, U1, a.id, { kind: "copy", at: new Date().toISOString(), order: stored }, null);
   addRow(rowA);
   setState("OPEN", { byKey: { [oldKey]: Object.assign(E.ledgerRow(rowA, "S", "salt"), { key: oldKey }) }, position: {} });
   db.prepare("UPDATE draft SET committed_at=?1 WHERE status='approved'").run(new Date(Date.now() - 60000).toISOString());
