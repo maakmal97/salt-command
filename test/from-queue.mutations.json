@@ -1,14 +1,26 @@
 [
  {
+  "name": "--from-queue looks for the cloud file outside the data home",
+  "file": "tools/drafts.mjs",
+  "find": "const CLOUD_QUEUE  = resolve(DATA, \"salt_queue_cloud.json\");",
+  "replace": "const CLOUD_QUEUE  = resolve(REPO, \"salt_queue_cloud.json\");"
+ },
+ {
+  "name": "--from-queue looks for a file the drain never writes",
+  "file": "tools/drafts.mjs",
+  "find": "const CLOUD_QUEUE  = resolve(DATA, \"salt_queue_cloud.json\");",
+  "replace": "const CLOUD_QUEUE  = resolve(DATA, \"salt_queue_cloud.jsonl\");"
+ },
+ {
+  "name": "the drain writes a file --from-queue never reads",
+  "file": "tools/drain.mjs",
+  "find": "const FILE = \"salt_queue_cloud.json\";",
+  "replace": "const FILE = \"salt_queue_drained.json\";"
+ },
+ {
   "name": "--from-queue reads the laptop's retired queue file again",
   "file": "tools/drafts.mjs",
   "find": "    if (existsSync(CLOUD_QUEUE)) files.push(CLOUD_QUEUE);",
   "replace": "    for (const f of [resolve(DATA, \"salt_queue.json\"), CLOUD_QUEUE]) if (existsSync(f)) files.push(f);"
- },
- {
-  "name": "--from-queue no longer reads the drained cloud queue file by default",
-  "file": "tools/drafts.mjs",
-  "find": "    if (existsSync(CLOUD_QUEUE)) files.push(CLOUD_QUEUE);",
-  "replace": "    /* no default file */"
  }
 ]
