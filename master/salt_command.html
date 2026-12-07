@@ -13108,7 +13108,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1589","d":"07 Dec 2026","t":"THE DESK OPENS FASTER, AND #PERF SHOWS THE NETWORK","n":["<b>THE DESK OPENS FASTER.</b> The rail's counts are held while they are worked out, so each book's market is read once, not once an ask. In the phone test the Desk is ready in 4.9 s, where v1588 took 100.6 s on the same book. No price or figure moved.","<b>#PERF SHOWS THE NETWORK.</b> /desk#perf adds one line: the page's first byte and each read's start and length in ms, by path only, with no query or header. It draws, stores and sends nothing."]}];
+const evolution=[{"v":"v1590","d":"08 Dec 2026","t":"THE COUNTER KEEPS ONE ORDER STORE, THE FIND FIELD FITS, AND SALT'S LAPTOP DATA LIVES IN THE VAULT","n":["<b>ONE ORDER STORE.</b> The Counter's old order store is retired: every order lives in the order book alone. Nothing you see changes.","<b>THE FIND FIELD FITS.</b> The find field's &quot;A code&quot; shows whole at every width. Between 960 and 1100 px a long filter choice moves the Show button to a second line.","<b>SALT'S LAPTOP DATA IN THE VAULT.</b> Salt's laptop data lives in your Claude folder's Vault. The names check, Update and the backup-key tool stop with a plain message when something is missing.","<b>NAMES GO IN BY PHONE.</b> The laptop Names page is retired; names go in by phone (Add ID, Amend ID).","<b>CLEAN-UP.</b> Test accounts on the order book, the surfaces page removed, the order move's plan brought up to date."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13275,7 +13275,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='07 Dec 2026, 23:08 KL';
+const LAST_UPDATED='08 Dec 2026, 00:47 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
