@@ -151,22 +151,6 @@ export async function run({ ok }) {
         "M1b P7a: the update-names-id skill brings a name in by pull-vault, keeps the rule that the agent never asks for, receives, relays or stores the passphrase, and names no Names page");
     }
 
-    /* I. THE REPO IS PUBLIC (the review of P6 and P7a, 08 Dec 2026): no tracked text file spells a Windows user folder, a drive's or
-       Git Bash's; the data home's default is built from the home folder (tools/book.mjs). Every file git tracks, less any holding a NUL. */
-    const USER_DIR = /(?:\b[a-z]:|\/[a-z])[\\/]+users[\\/]+(?!<)[^\\/\s"'`<>]+/i;
-    const ls = spawnSync("git", ["ls-files", "-z"], { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-    const tracked = ls.status === 0 ? ls.stdout.split("\0").filter(Boolean) : [];
-    const spelt = [];
-    for (const f of tracked) {
-      if (!existsSync(join(REPO, f))) continue;   /* a mutation lane's copy leaves .claude out */
-      const buf = readFileSync(join(REPO, f));
-      if (buf.includes(0)) continue;
-      const m = USER_DIR.exec(buf.toString("utf8"));
-      if (m) spelt.push(f + " " + m[0]);
-    }
-    ok(ls.status === 0 && tracked.length > 1000 && spelt.length === 0,
-      "M1b review: no tracked file spells a Windows user folder, the data home's default included: " + J([ls.status, tracked.length, spelt]));
-
     /* G. NO TOOL MAKES THE DATA HOME: each refuses a folder that is not there, naming it, and leaves it not there */
     const K = await import("../tools/backup-key.mjs"), PASS = "a passphrase for the suite only";
     const keyIn = await K.backupKeyRefusal(PASS, { dir: gone("key-check") });

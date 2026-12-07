@@ -1,0 +1,4 @@
+[
+ {"name":"a tracked file spells a Windows user folder (planted in README.md)","file":"README.md","find":"The Salt Command desk as an installable phone app.","replace":"The Salt Command desk as an installable phone app. See C:\u005cUsers\u005csomeone\u005cx."},
+ {"name":"git lists nothing, so no file is read","file":"test/user-folder.mjs","find":"[\"ls-files\", \"-z\"]","replace":"[\"ls-files\", \"-z\", \"--\", \"nothing-here\"]"}
+]
