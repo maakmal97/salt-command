@@ -158,6 +158,15 @@ export async function run({ ok }) {
     const u2 = update(["--no-drain"], qd);
     ok(u2.status === 1 && /FAIL  cloud queue unreadable at/.test(u2.out) && u2.out.includes(join(qd, "salt_queue_cloud.json")) && !u2.out.includes(join(qd, "salt_queue.json")) && !/PENDING/.test(u2.out) && !/Refusing to go on/.test(u2.out) && !/^3b  ACCOUNTS$/m.test(u2.out),
       "M1b P5 e: update.mjs stops on the cloud queue file it cannot read, naming it, before the replay check, and never reads the laptop's retired queue file: " + J([u2.status, u2.out.slice(-240)]));
+    /* 08 Dec 2026 (the review): the laptop's retired file unreadable beside a cloud file holding the entry the scratch master's row
+       matches. The cloud file is read and the replay check refuses to go on; the laptop file is read neither before the cloud
+       file nor after it */
+    const qe = join(base, "queues-replay"); mkdirSync(qe);
+    writeFileSync(join(qe, "salt_queue.json"), "{ not json");
+    writeFileSync(join(qe, "salt_queue_cloud.json"), J({ updated: "2026-01-03T00:00:00.000Z", queue: [{ at: "2026-01-03T00:00:00.000Z", raw: "2026-01-02 salt for RM 77" }] }));
+    const u3 = update(["--no-drain"], qe);
+    ok(u3.status === 1 && /already looks COMMITTED/.test(u3.out) && /Refusing to go on/.test(u3.out) && !u3.out.includes(join(qe, "salt_queue.json")) && !/laptop queue/.test(u3.out),
+      "M1b P5 e: with the cloud file read, the replay check refuses an entry the ledger already carries, and the laptop's retired file, unreadable beside it, is never read: " + J([u3.status, u3.out.slice(-240)]));
 
     /* H. THE LAPTOP'S NAMES PAGE IS RETIRED (M1b P7a): a name is filed on the phone and reaches the laptop by pull-vault alone. The
        skill's words are proved red by hand on a copy of the checkout that carries .claude, which a mutation lane leaves out. */
