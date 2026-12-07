@@ -147,7 +147,7 @@ export function pack(units, jobs, cost) {
    needs", runs for a change touching only CLAUDE.md, MEMORY.md, README.md or docs/*.md, by the title prefixes it names, as
    tools/section.mjs takes them. ci.yml's job notes runs them (--tier notes) in place of the suite on such a change; the suite
    holds this list to CLAUDE.md's, and each prefix to exactly one section. */
-export const NOTES = ["v672: the word he banned", "Phase 7b: the pay sheet asks the bank first", "6 Nov 2026: the Counter fetches the code",
+export const NOTES = ["v672: the word he banned", "Phase 7b: the pay sheet asks the bank first", "6 Nov 2026: the Counter fetches the code", "The repo is public: no tracked file spells a Windows user folder",
   "v772: the monthly issue is retired", "12 Oct 2026: every mutation needle", "Salt Admin: every control carries a stable data-act"];
 /* and the section that holds the Notes step's paths and NOTES to CLAUDE.md's, run in the tier so the push that edits that bullet
    is the push that checks it (review of 01 Dec 2026): a CLAUDE.md-only edit runs job notes alone */

@@ -310,9 +310,9 @@ worktrees sit in `.worktrees\`, Claude's in `.claude\worktrees\`.
   of README.md alone starts no CI run, so its sections are its whole check.
   - **Notes** (only `CLAUDE.md`, `MEMORY.md`, `README.md`, `docs/*.md`): `node tools/section.mjs` once each for
     "v672: the word he banned", "Phase 7b: the pay sheet asks the bank first" and "6 Nov 2026: the Counter fetches the
-    code" (the banned word and the two leak scans, which only the laptop runs in full; about 45 s). `docs/STATEMENTS.md`
-    adds "v772: the monthly issue is retired", "12 Oct 2026: every mutation needle" and "Salt Admin: every control carries a
-    stable data-act". No gate.
+    code" (the banned word and the two leak scans, which only the laptop runs in full; about 45 s). "The repo is public: no tracked file spells a Windows user
+    folder" runs beside them (every tracked file read; about 2 s). `docs/STATEMENTS.md` adds "v772: the monthly issue is
+    retired", "12 Oct 2026: every mutation needle" and "Salt Admin: every control carries a stable data-act". No gate.
   - **Display-only** (his yes of 18 Oct 2026): markup and CSS of what the desk or the Counter shows, touching nothing
     that prices, books, folds, routes or holds money. Each new check proved red (`tools/section.mjs --mutations`), the
     touched sections pass, `node tools/gate.mjs` OK. A Notes path in the same push adds the Notes sections.

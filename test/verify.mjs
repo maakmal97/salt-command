@@ -812,7 +812,7 @@ await (async () => {
 
 section("The repo is public: no tracked file spells a Windows user folder");
 await (async () => {
-  /* its mutations: ./user-folder.mutations.json (tools/pins.mjs reads the section by this name); in the full suite only, not the Notes tier */
+  /* its mutations: ./user-folder.mutations.json (tools/pins.mjs reads the section by this name); a Notes section (tools/suite-split.mjs) */
   await (await import("./user-folder.mjs")).run({ ok });
 })();
 
@@ -11785,13 +11785,13 @@ await (async () => {
   const blocks = (S.readSuite(S.inputs({ own: false }).text) || { blocks: [] }).blocks;
   let picked = [];
   try { picked = S.filterTier(blocks, "notes").map((b) => b.title); } catch (e) { picked = ["refused: " + e.message]; }
-  ok(kindTitles.length === 6 && JSON.stringify(S.NOTES) === JSON.stringify(kindTitles) && S.NOTES_TIER.length === S.NOTES.length + 1 && picked.length === S.NOTES.length + 1
+  ok(kindTitles.length === 7 && JSON.stringify(S.NOTES) === JSON.stringify(kindTitles) && S.NOTES_TIER.length === S.NOTES.length + 1 && picked.length === S.NOTES.length + 1
      && [...S.NOTES, S.NOTES_HOLD].every((t) => blocks.filter((b) => b.title.startsWith(t)).length === 1 && picked.some((p) => p.startsWith(t))),
-    "the Notes tier is the six sections CLAUDE.md names for a Notes push and this one, each title naming exactly one section: " + JSON.stringify(picked.map((t) => t.slice(0, 40))));
+    "the Notes tier is the seven sections CLAUDE.md names for a Notes push and this one, each title naming exactly one section: " + JSON.stringify(picked.map((t) => t.slice(0, 40))));
   /* and a run that would pick fewer than it names is refused, never run short and called green */
   let short = null;
   try { S.filterTier(blocks.filter((b) => !b.title.startsWith(S.NOTES[2])), "notes"); } catch (e) { short = e.message; }
-  ok(/picked 6 sections, not the 7 it names: 6 Nov 2026: the Counter fetches the code$/.test(short || ""),
+  ok(/picked 7 sections, not the 8 it names: 6 Nov 2026: the Counter fetches the code$/.test(short || ""),
     "a Notes run that would pick fewer sections than it names is refused: " + short);
 })();
 
