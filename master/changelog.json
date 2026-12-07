@@ -1,5 +1,17 @@
 [
  {
+  "v": "v1591",
+  "d": "08 Dec 2026",
+  "t": "SALT TAKES AMBIENT 0.7.57, THE OLD LAPTOP DESK'S LEFTOVERS GO, AND THE QUEUE KEEPS WHAT IT HOLDS OFFLINE",
+  "n": [
+   "<b>THE NEW LOOK.</b> Salt Admin and the Counter take Ambient 0.7.57: the accent turns teal, and the 21 plan and deck pages are rebuilt on it, their words unchanged.",
+   "<b>THE QUEUE OFFLINE.</b> On the Desk with no signal, Discard no longer marks held entries sent; a last entry discarded offline reaches the server after a reload; a device with no key is asked for it only when you tap Send or Discard.",
+   "<b>THE LAPTOP DESK'S LEFTOVERS.</b> The retired laptop server's code leaves the Desk and the Worker: its badge words, its exit button, its download road and two routes nothing calls.",
+   "<b>THE MAINTENANCE PAGE.</b> The Counter's maintenance page draws its full look again.",
+   "<b>CLEAN-UP.</b> Four tools find their sibling folders from your home folder; the suite checks no file in the repo spells a user folder; the board rule reads your saved answers first."
+  ]
+ },
+ {
   "v": "v1590",
   "d": "08 Dec 2026",
   "t": "THE COUNTER KEEPS ONE ORDER STORE, THE FIND FIELD FITS, AND SALT'S LAPTOP DATA LIVES IN THE VAULT",

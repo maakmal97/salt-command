@@ -13077,7 +13077,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1590","d":"08 Dec 2026","t":"THE COUNTER KEEPS ONE ORDER STORE, THE FIND FIELD FITS, AND SALT'S LAPTOP DATA LIVES IN THE VAULT","n":["<b>ONE ORDER STORE.</b> The Counter's old order store is retired: every order lives in the order book alone. Nothing you see changes.","<b>THE FIND FIELD FITS.</b> The find field's &quot;A code&quot; shows whole at every width. Between 960 and 1100 px a long filter choice moves the Show button to a second line.","<b>SALT'S LAPTOP DATA IN THE VAULT.</b> Salt's laptop data lives in your Claude folder's Vault. The names check, Update and the backup-key tool stop with a plain message when something is missing.","<b>NAMES GO IN BY PHONE.</b> The laptop Names page is retired; names go in by phone (Add ID, Amend ID).","<b>CLEAN-UP.</b> Test accounts on the order book, the surfaces page removed, the order move's plan brought up to date."]}];
+const evolution=[{"v":"v1591","d":"08 Dec 2026","t":"SALT TAKES AMBIENT 0.7.57, THE OLD LAPTOP DESK'S LEFTOVERS GO, AND THE QUEUE KEEPS WHAT IT HOLDS OFFLINE","n":["<b>THE NEW LOOK.</b> Salt Admin and the Counter take Ambient 0.7.57: the accent turns teal, and the 21 plan and deck pages are rebuilt on it, their words unchanged.","<b>THE QUEUE OFFLINE.</b> On the Desk with no signal, Discard no longer marks held entries sent; a last entry discarded offline reaches the server after a reload; a device with no key is asked for it only when you tap Send or Discard.","<b>THE LAPTOP DESK'S LEFTOVERS.</b> The retired laptop server's code leaves the Desk and the Worker: its badge words, its exit button, its download road and two routes nothing calls.","<b>THE MAINTENANCE PAGE.</b> The Counter's maintenance page draws its full look again.","<b>CLEAN-UP.</b> Four tools find their sibling folders from your home folder; the suite checks no file in the repo spells a user folder; the board rule reads your saved answers first."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13244,7 +13244,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='08 Dec 2026, 00:47 KL';
+const LAST_UPDATED='08 Dec 2026, 06:27 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
