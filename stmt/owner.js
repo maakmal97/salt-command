@@ -2270,7 +2270,6 @@ export const OWNER_JS = `
     'the mirror is being seeded: try again in a minute':'The Desk is catching up. Try again in a minute.',
     /* 07 Dec 2026 (his answer A27): the Desk's refusals of Discard hold (engine/stages.mjs holdStale); the hold and its Retry cash stay */
     'the order is still open, so its cash hold stands':'Hold kept: the order is still open.',
-    'the order is declined, so its cash hold stands':'Hold kept: the order is declined.',
     'money is on its way to this order, so its cash hold stands':'Hold kept: money is on its way to this order.',
     'the cash is still being recorded: try again in a minute':'Hold kept: the cash is still being recorded. Try in a minute.',
     'the book could not be read, so the cash hold stands: try again in a minute':'Hold kept: the book could not be read. Try in a minute.',
@@ -4952,9 +4951,9 @@ export const OWNER_JS = `
           return held.confirmed?loadMaker():makerCashGo(order.id);
         },false)); heldRows.add(retry);
         retry.disabled=held.busy;retry.setAttribute('data-maker-cash-retry','');
-        /* 07 Dec 2026 (his answer A27): on an order closed by his rule (done, cancelled or written off) a hold sent may be discarded, asked on the Sheet and
-           forgotten only on the Desk's word that it is stale (makerCashDiscard); an open or declined order's hold has Retry alone */
-        if(order.writtenOff||order.status==='done'||order.status==='cancelled'){
+        /* 07 Dec 2026 (his answer A27): on an order closed by his rule (done, cancelled, declined or written off) a hold sent may be discarded, asked on the
+           Sheet and forgotten only on the Desk's word that it is stale (makerCashDiscard); an open order's hold has Retry alone */
+        if(order.writtenOff||order.status==='done'||order.status==='cancelled'||order.status==='declined'){
           var drop=aAct(makerClaimButton(heldRows,['Discard hold','order.cash-discard'],function(b){ makerCashDiscardAsk(order,b); },false),true); heldRows.add(drop);
           drop.disabled=held.busy;drop.setAttribute('data-maker-cash-discard',''); makerAskTag(order,drop,'cash-discard');
         }

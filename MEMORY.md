@@ -162,7 +162,7 @@
 - `GET /vault/key` (the slip key, KV `vault-key`, sealed; no write route, only `seed-vault.mjs --slip-key` writes it), keyed
 - `POST /draft-now?dry=1`
 - `POST /orders/<id>/preview` (the row an Accept would make, stored nowhere, never the dry run)
-- Counter Maker `POST /all/maker/orders/<id>/hold {rid}` (07 Dec 2026, his answer A27): whether Salt Admin's cash hold, kept on one device under the cash's request id, is stale; the Desk's `/_internal/maker/orders/<id>/hold`, read only as preview is, no `makerOrderOnce`; `{ok, stale: true, recorded}` or 409 `open`, `declined`, `onWay`, `recording`, 503 `unread`, the code kept across the Counter's bridge for the hold alone
+- Counter Maker `POST /all/maker/orders/<id>/hold {rid}` (07 Dec 2026, his answer A27): whether Salt Admin's cash hold, kept on one device under the cash's request id, is stale; the Desk's `/_internal/maker/orders/<id>/hold`, read only as preview is, no `makerOrderOnce`; `{ok, stale: true, recorded}` or 409 `open`, `onWay`, `recording`, 503 `unread`; an order done, cancelled, declined (his answer of 07 Dec 2026) or written off is closed, the code kept across the Counter's bridge for the hold alone
 - `/accept|handed|cash|received|notfound|again` (the card's taps)
 - `POST /orders/<id>/offer|withdraw` (Negotiate's offer, and since 10 Oct 2026 his Accept sent for their yes; Counter Admin reaches both through `/all/maker/orders/<id>/offer|withdraw`)
 - `/claims/<id>/preview|received|notfound`

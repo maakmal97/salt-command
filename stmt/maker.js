@@ -385,15 +385,14 @@ async function exampleAction(env, id, action, body) {
   if (f.response) return f.response;
   const { u, found: o } = f;
   let rid = body.rid, move = null;
-  /* 07 Dec 2026 (his answer A27): A PRACTICE ORDER'S CASH HOLD IS JUDGED HERE, by the Desk's rule (engine/stages.mjs holdStale, whose declined, closed and
-     claim tests are copied here by hand: a change there is made here) on the fixture alone, which has no book, no yes and no request record of the Desk's:
-     stale once the order is done, cancelled or written off with no claim of theirs waiting, refused in the Desk's own words. Recorded is the order book's:
+  /* 07 Dec 2026 (his answer A27): A PRACTICE ORDER'S CASH HOLD IS JUDGED HERE, by the Desk's rule (engine/stages.mjs holdStale, whose closed and claim
+     tests are copied here by hand: a change there is made here) on the fixture alone, which has no book, no yes and no request record of the Desk's:
+     stale once the order is done, cancelled, declined or written off with no claim of theirs waiting, refused in the Desk's own words. Recorded is the order book's:
      cash that landed keeps a receipt under the hold's id, so a look-up of other content under that id is refused as that; any other refusal, a publication
      changed between reads among them, is no answer, so the hold stands (503). Read only: nothing is written to the fixture */
   if (action === "hold") {
     if (!RID_RE.test(String(rid || ""))) return json({ ok: false, error: "Send the action's immutable request id." }, 400);
-    if (o.status === "declined" && !o.writtenOff) return json({ ok: false, code: "declined", error: "the order is declined, so its cash hold stands" }, 409);
-    if (!(o.writtenOff || o.status === "done" || o.status === "cancelled")) return json({ ok: false, code: "open", error: "the order is still open, so its cash hold stands" }, 409);
+    if (!(o.writtenOff || o.status === "done" || o.status === "cancelled" || o.status === "declined")) return json({ ok: false, code: "open", error: "the order is still open, so its cash hold stands" }, 409);
     if ((o.payments || []).some((p) => p && p.claim === "waiting") || (+o.claimed || 0) > 0.004)
       return json({ ok: false, code: "onWay", error: "money is on its way to this order, so its cash hold stands" }, 409);
     const kept = await exampleAccount(env, u, { actor: "orderreceipt", rid, request: { id, action, body } });

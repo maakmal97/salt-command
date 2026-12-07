@@ -2,7 +2,7 @@
  {
   "name": "an open order's hold is stale (the refusal he asked for)",
   "file": "engine/stages.mjs",
-  "find": "  if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\")) return { status: 409, code: \"open\", error: \"the order is still open, so its cash hold stands\" };",
+  "find": "  if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\", error: \"the order is still open, so its cash hold stands\" };",
   "replace": "  if (false) return { status: 409, code: \"open\", error: \"the order is still open, so its cash hold stands\" };"
  },
  {
@@ -98,7 +98,7 @@
  {
   "name": "a practice order's hold is stale while it is open",
   "file": "stmt/maker.js",
-  "find": "    if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\")) return json({ ok: false, code: \"open\"",
+  "find": "    if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\" || o.status === \"declined\")) return json({ ok: false, code: \"open\"",
   "replace": "    if (false) return json({ ok: false, code: \"open\""
  },
  {
@@ -152,8 +152,8 @@
  {
   "name": "written off read only as true",
   "file": "engine/stages.mjs",
-  "find": "  if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\")) return { status: 409, code: \"open\"",
-  "replace": "  if (!(o.writtenOff === true || o.status === \"done\" || o.status === \"cancelled\")) return { status: 409, code: \"open\""
+  "find": "  if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\"",
+  "replace": "  if (!(o.writtenOff === true || o.status === \"done\" || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\""
  },
  {
   "name": "a write beside the reads",
@@ -180,28 +180,22 @@
   "replace": "code: result && typeof result.code"
  },
  {
-  "name": "a declined order's hold is refused as an open one's",
+  "name": "a declined order's hold is refused as an open one's, not closed",
   "file": "engine/stages.mjs",
-  "find": "  if (o.status === \"declined\" && !o.writtenOff) return { status: 409, code: \"declined\"",
-  "replace": "  if (false) return { status: 409, code: \"declined\""
+  "find": " || o.status === \"cancelled\" || o.status === \"declined\")) return { status: 409, code: \"open\"",
+  "replace": " || o.status === \"cancelled\")) return { status: 409, code: \"open\""
  },
  {
-  "name": "a declined order written off is refused as declined",
+  "name": "a declined order's hold is stale whatever is on its way",
   "file": "engine/stages.mjs",
-  "find": "  if (o.status === \"declined\" && !o.writtenOff) return { status: 409, code: \"declined\"",
-  "replace": "  if (o.status === \"declined\") return { status: 409, code: \"declined\""
+  "find": "  if (!ctx.room) return { status: 503, code: \"unread\"",
+  "replace": "  if (o.status === \"declined\") return { stale: true, recorded: !!ctx.request };\n  if (!ctx.room) return { status: 503, code: \"unread\""
  },
  {
   "name": "a practice order declined is refused as an open one",
   "file": "stmt/maker.js",
-  "find": "    if (o.status === \"declined\" && !o.writtenOff) return json({ ok: false, code: \"declined\"",
-  "replace": "    if (false) return json({ ok: false, code: \"declined\""
- },
- {
-  "name": "a declined hold's refusal falls to the general sentence",
-  "file": "stmt/owner.js",
-  "find": "    'the order is declined, so its cash hold stands':'Hold kept: the order is declined.',\n",
-  "replace": ""
+  "find": " || o.status === \"cancelled\" || o.status === \"declined\")) return json({ ok: false, code: \"open\"",
+  "replace": " || o.status === \"cancelled\")) return json({ ok: false, code: \"open\""
  },
  {
   "name": "a practice order's hold reads any 409 of the order book's as recorded",
@@ -236,8 +230,14 @@
  {
   "name": "Discard hold is drawn on an open order",
   "file": "stmt/owner.js",
-  "find": "        if(order.writtenOff||order.status==='done'||order.status==='cancelled'){\n          var drop=",
+  "find": "        if(order.writtenOff||order.status==='done'||order.status==='cancelled'||order.status==='declined'){\n          var drop=",
   "replace": "        if(true){\n          var drop="
+ },
+ {
+  "name": "Discard hold is not drawn on a declined order",
+  "file": "stmt/owner.js",
+  "find": "||order.status==='cancelled'||order.status==='declined'){",
+  "replace": "||order.status==='cancelled'){"
  },
  {
   "name": "the shut card leaves Discard hold no exemption",

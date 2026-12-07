@@ -2396,7 +2396,7 @@ the Desk's twelve Cash Undo/flush parity behaviors,
 not an approved difference; Desk inputs remain until owner acceptance.
 
 **Discard hold** (07 Dec 2026, his answer A27): a hold sent and kept on this device, on an order done,
-cancelled or written off, adds the row Discard hold (`order.cash-discard`) under Retry cash or Refresh cash.
+cancelled, declined or written off, adds the row Discard hold (`order.cash-discard`) under Retry cash or Refresh cash.
 It asks on the Sheet (Discard this cash hold?, the amount and whether it was confirmed, Discarding records
 nothing., Discard it or Keep it), then sends `POST /all/maker/orders/<id>/hold {rid}` with the cash's own
 request id. The Desk answers from `holdOrder` (`engine/stages.mjs` `holdStale`), read only as a preview is: it
@@ -2408,12 +2408,12 @@ no answer, read by `orderRequestId`, the one key `makerOrderOnce` keeps it under
 `{ok, stale: true, recorded}` (recorded where that request holds its answer), and only then does
 the device forget the hold, its kept copy and its entry: the card's controls and the Orders poll come back, and
 the card says Discarded: RM x in cash, not recorded., or Discarded here. RM x is recorded already. A refusal is
-409 with a code (`open`, `declined`, `onWay`, `recording`) or 503 (`unread`: a book that will not answer, never
+409 with a code (`open`, `onWay`, `recording`) or 503 (`unread`: a book that will not answer, never
 stale), the code kept across the Counter's bridge for the hold alone, said
 through the page's refusal table as Hold kept: ...; the hold and its Retry cash stay, as they do on a lost answer
-or an ended sign-in. A declined order's hold is not stale by his rule, and is refused in its own words unless the
-order is written off. A practice order's hold is answered on the Counter from its fixture (`exampleAction`, the
-Desk's declined, closed and claim tests copied by hand), recorded only where the order book refuses other content
+or an ended sign-in. A declined order is closed too (his answer of 07 Dec 2026): its hold is stale under the same
+test, and refused while money is on its way. A practice order's hold is answered on the Counter from its fixture (`exampleAction`, the
+Desk's closed and claim tests copied by hand), recorded only where the order book refuses other content
 under that id (the cash's receipt); any other refusal of the order book's answers 503 and the hold stands. The
 customer's page has no such control: cash is his. Checks: `test/cash-hold-stale.mjs`, H1 to H7.
 
@@ -3256,7 +3256,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.ask-keep` | Same sheet | Leaves the order as it was, sending nothing. |
 | `order.cancel` | Order card (key: the order id), acknowledged or ready | Asks on a sheet, with a reason, then cancels the order. |
 | `order.cash-retry` | Order card (key: the order id), when the answer was lost | Sends the same cash again, or refreshes the card. |
-| `order.cash-discard` | Order card (key: the order id), cash sent and held on an order done, cancelled or written off (07 Dec 2026, his answer A27) | Discard hold: asks on a sheet, then asks the Desk whether the hold is stale (`hold`, read only) and forgets it on this device only on its yes. Records nothing. |
+| `order.cash-discard` | Order card (key: the order id), cash sent and held on an order done, cancelled, declined or written off (07 Dec 2026, his answer A27) | Discard hold: asks on a sheet, then asks the Desk whether the hold is stale (`hold`, read only) and forgets it on this device only on its yes. Records nothing. |
 | `order.cash-undo` | Order card (key: the order id), while the cash is held | Undoes it, sending nothing. |
 | `order.claim-not-found` | Same card | Asks, on the Sheet, whether to answer that claim Not found. |
 | `order.claim-received` | Order card (key: the order id), one for each claim waiting (key: the claim's moment) | Asks, on the Sheet, whether to confirm the money they say they sent. |
