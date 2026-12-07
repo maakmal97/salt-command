@@ -761,7 +761,10 @@
   `q.at > null` is false, so a missing watermark must never drop an entry.
 - **The ten-second tick posts only what the cloud has not taken**: an entry newer than
   `qSentThrough`, or `qDirty` (set by `saveQueue`, cleared by a 2xx only when no save landed while
-  that post was in flight). An emptied queue is not posted by the tick.
+  that post was in flight). `qDirty` is kept beside the queue (localStorage `saltQueueDirty`, since
+  08 Dec 2026), so a Discard of the last held entry made with no signal is still posted, empty, once
+  the Worker answers, after any reload; the post is quiet (no write key is asked for) and is the
+  only way an emptied queue is posted.
 - **A rejection decided on another device leaves this one on its next post**: the Worker names
   each rejected stamp it dropped in `droppedAts`, and `qDropRejected` takes them out of the queue
   and its stored copy and redraws, straight to storage, so `qGen` and `qDirty` stay the answer's.
