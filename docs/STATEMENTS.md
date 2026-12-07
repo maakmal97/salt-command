@@ -2404,13 +2404,17 @@ writes nothing to D1, KV or the Book and books nothing. A hold is stale only whe
 money is on its way by any road: nothing on its way to its row (`rowRoom`'s `on`, the row its rid names and the
 key the order names; no row on the book reads as nought), no claim of theirs waiting or claimed, no yes of his
 waiting or differing at pay or cash, and the cash's own request not mid-record (`maker_request` `order:<rid>` with
-no answer). Then `{ok, stale: true, recorded}` (recorded where that request holds its answer), and only then does
+no answer, read by `orderRequestId`, the one key `makerOrderOnce` keeps it under, and only a cash's record). Then
+`{ok, stale: true, recorded}` (recorded where that request holds its answer), and only then does
 the device forget the hold, its kept copy and its entry: the card's controls and the Orders poll come back, and
 the card says Discarded: RM x in cash, not recorded., or Discarded here. RM x is recorded already. A refusal is
-409 with a code (`open`, `onWay`, `recording`) or 503 (`unread`: a book that will not answer, never stale), said
+409 with a code (`open`, `declined`, `onWay`, `recording`) or 503 (`unread`: a book that will not answer, never
+stale), the code kept across the Counter's bridge for the hold alone, said
 through the page's refusal table as Hold kept: ...; the hold and its Retry cash stay, as they do on a lost answer
-or an ended sign-in. A declined order's hold is not stale by his rule. A practice order's hold is answered on the
-Counter from its fixture (`exampleAction`), recorded where the order book holds a receipt under that id. The
+or an ended sign-in. A declined order's hold is not stale by his rule, and is refused in its own words unless the
+order is written off. A practice order's hold is answered on the Counter from its fixture (`exampleAction`, the
+Desk's declined, closed and claim tests copied by hand), recorded only where the order book refuses other content
+under that id (the cash's receipt); any other refusal of the order book's answers 503 and the hold stands. The
 customer's page has no such control: cash is his. Checks: `test/cash-hold-stale.mjs`, H1 to H7.
 
 The only vault reads are the sealed name envelope (`GET /all/maker/vault`) and sealed places

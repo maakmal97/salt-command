@@ -56,7 +56,7 @@
  {
   "name": "the Desk reads the request record by another id",
   "file": "src/orders.js",
-  "find": "FROM maker_request WHERE id=?1\").bind(\"order:\" + body.rid).first();",
+  "find": "FROM maker_request WHERE id=?1\").bind(orderRequestId(body.rid)).first();",
   "replace": "FROM maker_request WHERE id=?1\").bind(body.rid).first();"
  },
  {
@@ -104,8 +104,116 @@
  {
   "name": "a practice order's hold always reads recorded",
   "file": "stmt/maker.js",
-  "find": "    return json({ ok: true, stale: true, recorded: !kept.ok, test: true });",
+  "find": "    return json({ ok: true, stale: true, recorded: landed, test: true });",
   "replace": "    return json({ ok: true, stale: true, recorded: true, test: true });"
+ },
+ {
+  "name": "makerOrderOnce keeps its record under another id",
+  "file": "src/maker-request.js",
+  "find": "  const id = orderRequestId(rid), operation = orderOperation(action);",
+  "replace": "  const id = \"order/\" + rid, operation = orderOperation(action);"
+ },
+ {
+  "name": "makerOrderOnce keeps its record under another operation",
+  "file": "src/maker-request.js",
+  "find": "  const id = orderRequestId(rid), operation = orderOperation(action);",
+  "replace": "  const id = orderRequestId(rid), operation = \"order:\" + action;"
+ },
+ {
+  "name": "the Desk takes any record under the hold's id as the cash's",
+  "file": "src/orders.js",
+  "find": "request: rec && rec.operation === orderOperation(\"cash\") ? rec : null",
+  "replace": "request: rec || null"
+ },
+ {
+  "name": "the claim read from the claimed figure alone",
+  "file": "engine/stages.mjs",
+  "find": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\") || (+o.claimed || 0) > 0.004;",
+  "replace": "  const claim = (+o.claimed || 0) > 0.004;"
+ },
+ {
+  "name": "the claim read from waiting payments alone",
+  "file": "engine/stages.mjs",
+  "find": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\") || (+o.claimed || 0) > 0.004;",
+  "replace": "  const claim = (o.payments || []).some((p) => p && p.claim === \"waiting\");"
+ },
+ {
+  "name": "the Desk reads no yes waiting at pay",
+  "file": "src/orders.js",
+  "find": "AND stage IN ('pay','cash') AND status IN ('waiting','differs') LIMIT 1",
+  "replace": "AND stage IN ('cash') AND status IN ('waiting','differs') LIMIT 1"
+ },
+ {
+  "name": "a yes of his that differs is not live",
+  "file": "src/orders.js",
+  "find": "AND stage IN ('pay','cash') AND status IN ('waiting','differs') LIMIT 1",
+  "replace": "AND stage IN ('pay','cash') AND status IN ('waiting') LIMIT 1"
+ },
+ {
+  "name": "written off read only as true",
+  "file": "engine/stages.mjs",
+  "find": "  if (!(o.writtenOff || o.status === \"done\" || o.status === \"cancelled\")) return { status: 409, code: \"open\"",
+  "replace": "  if (!(o.writtenOff === true || o.status === \"done\" || o.status === \"cancelled\")) return { status: 409, code: \"open\""
+ },
+ {
+  "name": "a write beside the reads",
+  "file": "src/orders.js",
+  "find": ".bind(orderRequestId(body.rid)).first();\n",
+  "replace": ".bind(orderRequestId(body.rid)).first();\n    await db.prepare(\"UPDATE maker_request SET entry=entry WHERE id=?1\").bind(orderRequestId(body.rid)).run();\n"
+ },
+ {
+  "name": "the bridge drops the hold's code",
+  "file": "stmt/maker.js",
+  "find": "code: /\\/hold$/.test(path) && result && typeof result.code === \"string\" ? result.code : undefined });",
+  "replace": "code: undefined });"
+ },
+ {
+  "name": "the Counter's answer drops the code",
+  "file": "stmt/maker.js",
+  "find": "      ...(typeof error.code === \"string\" ? { code: error.code } : {}),   /* 07 Dec 2026 (A27): a cash hold's refusal, its code kept by deskCall */\n",
+  "replace": ""
+ },
+ {
+  "name": "every Desk code crosses the bridge",
+  "file": "stmt/maker.js",
+  "find": "code: /\\/hold$/.test(path) && result && typeof result.code",
+  "replace": "code: result && typeof result.code"
+ },
+ {
+  "name": "a declined order's hold is refused as an open one's",
+  "file": "engine/stages.mjs",
+  "find": "  if (o.status === \"declined\" && !o.writtenOff) return { status: 409, code: \"declined\"",
+  "replace": "  if (false) return { status: 409, code: \"declined\""
+ },
+ {
+  "name": "a declined order written off is refused as declined",
+  "file": "engine/stages.mjs",
+  "find": "  if (o.status === \"declined\" && !o.writtenOff) return { status: 409, code: \"declined\"",
+  "replace": "  if (o.status === \"declined\") return { status: 409, code: \"declined\""
+ },
+ {
+  "name": "a practice order declined is refused as an open one",
+  "file": "stmt/maker.js",
+  "find": "    if (o.status === \"declined\" && !o.writtenOff) return json({ ok: false, code: \"declined\"",
+  "replace": "    if (false) return json({ ok: false, code: \"declined\""
+ },
+ {
+  "name": "a declined hold's refusal falls to the general sentence",
+  "file": "stmt/owner.js",
+  "find": "    'the order is declined, so its cash hold stands':'Hold kept: the order is declined.',\n",
+  "replace": ""
+ },
+ {
+  "name": "a practice order's hold reads any 409 of the order book's as recorded",
+  "file": "stmt/maker.js",
+  "find": "const landed = !kept.ok && kept.status === 409 && kept.error === \"That request id already names different content.\";",
+  "replace": "const landed = !kept.ok && kept.status === 409;"
+ },
+ {
+  "name": "a practice order's other refusal keeps its 409",
+  "file": "stmt/maker.js",
+  "find": "kept.status === 409 ? 503 : kept.status || 503);",
+  "replace": "kept.status || 503);"
  },
  {
   "name": "Discard hold: the key is removed before the Desk's answer",

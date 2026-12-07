@@ -178,7 +178,10 @@ async function deskCall(env, path, method, body) {
         outside: result && result.outside, underFloor: !!(result && result.underFloor === true),
         twin: result && result.twin, queuedTwin: result && result.queuedTwin, restate: result && result.restate, fresh: !!(result && result.fresh === true),
         /* 25 Nov 2026: a lot's units received refused as moved, with the Desk's figure the next tap is sent with */
-        stale: !!(result && result.stale === true), received: result && Number.isFinite(result.received) ? result.received : undefined });
+        stale: !!(result && result.stale === true), received: result && Number.isFinite(result.received) ? result.received : undefined,
+        /* 07 Dec 2026 (his answer A27, review of Part 3): a cash hold's refusal keeps the Desk's code, as a practice order's answer carries it. The
+           hold's alone: no other Desk code has ever crossed here, and a vault conflict's would wake a branch of Salt Admin's on the names road */
+        code: /\/hold$/.test(path) && result && typeof result.code === "string" ? result.code : undefined });
   return result;
 }
 
@@ -382,18 +385,21 @@ async function exampleAction(env, id, action, body) {
   if (f.response) return f.response;
   const { u, found: o } = f;
   let rid = body.rid, move = null;
-  /* 07 Dec 2026 (his answer A27): A PRACTICE ORDER'S CASH HOLD IS JUDGED HERE, by the Desk's rule (engine/stages.mjs holdStale) on the fixture alone, which
-     has no book, no yes and no request record of the Desk's: stale once the order is done, cancelled or written off with no claim of theirs waiting, refused
-     in the Desk's own words. Recorded is the order book's: cash that landed keeps a receipt under the hold's id, so a look-up of other content under that id
-     answers 409. Read only: nothing is written to the fixture */
+  /* 07 Dec 2026 (his answer A27): A PRACTICE ORDER'S CASH HOLD IS JUDGED HERE, by the Desk's rule (engine/stages.mjs holdStale, whose declined, closed and
+     claim tests are copied here by hand: a change there is made here) on the fixture alone, which has no book, no yes and no request record of the Desk's:
+     stale once the order is done, cancelled or written off with no claim of theirs waiting, refused in the Desk's own words. Recorded is the order book's:
+     cash that landed keeps a receipt under the hold's id, so a look-up of other content under that id is refused as that; any other refusal, a publication
+     changed between reads among them, is no answer, so the hold stands (503). Read only: nothing is written to the fixture */
   if (action === "hold") {
     if (!RID_RE.test(String(rid || ""))) return json({ ok: false, error: "Send the action's immutable request id." }, 400);
+    if (o.status === "declined" && !o.writtenOff) return json({ ok: false, code: "declined", error: "the order is declined, so its cash hold stands" }, 409);
     if (!(o.writtenOff || o.status === "done" || o.status === "cancelled")) return json({ ok: false, code: "open", error: "the order is still open, so its cash hold stands" }, 409);
     if ((o.payments || []).some((p) => p && p.claim === "waiting") || (+o.claimed || 0) > 0.004)
       return json({ ok: false, code: "onWay", error: "money is on its way to this order, so its cash hold stands" }, 409);
     const kept = await exampleAccount(env, u, { actor: "orderreceipt", rid, request: { id, action, body } });
-    if (!kept.ok && kept.status !== 409) return json(kept, kept.status || 503);
-    return json({ ok: true, stale: true, recorded: !kept.ok, test: true });
+    const landed = !kept.ok && kept.status === 409 && kept.error === "That request id already names different content.";
+    if (!kept.ok && !landed) return json({ ok: false, error: kept.error || "The order book could not be read." }, kept.status === 409 ? 503 : kept.status || 503);
+    return json({ ok: true, stale: true, recorded: landed, test: true });
   }
   if (["preview", "accept", "offer"].includes(action)) {
     const delivery = o.mode === "deliver" ? (typeof body.delivery === "number" ? +body.delivery.toFixed(2) : null) : 0;
@@ -1096,6 +1102,7 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
     const status = Number.isInteger(error && error.status) ? error.status : 503;
     return json({ ok: false, error: String(error && error.message || error),
       ...(typeof error.state === "string" ? { state: error.state } : {}),
+      ...(typeof error.code === "string" ? { code: error.code } : {}),   /* 07 Dec 2026 (A27): a cash hold's refusal, its code kept by deskCall */
       ...(error.twin ? { twin: error.twin } : {}),
       ...(error.queuedTwin ? { queuedTwin: error.queuedTwin } : {}),
       ...(error.restate && typeof error.restate === "object" ? { restate: error.restate } : {}),

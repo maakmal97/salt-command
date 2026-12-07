@@ -26,7 +26,7 @@ import { wayBound, versionToken, snapshotWithSource, tokenFrom, BookDown, BOOK_T
 import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, heldFor, priceFor, partnerResale, bandFor, leastFor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { admitInput, admitInputs } from "./input-admission.js";
-import { makerRequestFingerprint } from "./maker-request.js";
+import { makerRequestFingerprint, orderRequestId, orderOperation } from "./maker-request.js";
 import PRICING_ENGINE from "../engine/pricing.mjs";
 /* S1b: THE ENTRY EACH STAGE MAKES lives in engine/stages.mjs (pure); this reads, calls it, and queues. The builders stay named here for every importer. */
 import { rewardCrossOf, rewardReading, loyalReading, rwdOf, withCredit, rowPaidFor, importPlan, orderlessSales } from "../engine/stages.mjs";
@@ -1504,8 +1504,9 @@ export async function holdOrder(env, id, body, mirror) {
     await mirror();
     const room = await rowRoom(db, "SELL", undefined, mirror);
     const live = !!(await db.prepare("SELECT 1 AS one FROM preapproval WHERE order_id=?1 AND stage IN ('pay','cash') AND status IN ('waiting','differs') LIMIT 1").bind(id).first());
-    const rec = await db.prepare("SELECT operation,response FROM maker_request WHERE id=?1").bind("order:" + body.rid).first();
-    const v = holdStale(f.order, { room, live, request: rec && rec.operation === "order-cash" ? rec : null });
+    /* the cash's own record, read by the one key makerOrderOnce keeps it under (src/maker-request.js), and only a cash's */
+    const rec = await db.prepare("SELECT operation,response FROM maker_request WHERE id=?1").bind(orderRequestId(body.rid)).first();
+    const v = holdStale(f.order, { room, live, request: rec && rec.operation === orderOperation("cash") ? rec : null });
     return v.stale ? { ok: true, stale: true, recorded: v.recorded } : Object.assign({ ok: false }, v);
   } catch (e) { return { ok: false, status: 503, code: "unread", error: "the book could not be read, so the cash hold stands: try again in a minute" }; }
 }

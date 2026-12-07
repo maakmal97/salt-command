@@ -770,8 +770,11 @@ export function cashTap(o, at, body, ctx) {
  *  its rid names, else its key, with the key the order names if that is another, as Cash received reads it; a row not on the book reads as nought), no
  *  claim of theirs waiting or claimed, no yes of his live at pay or cash, and the hold's own request not mid-record. ctx: { room: rowRoom's reader, live: a
  *  yes at pay or cash waiting or differing, request: the hold's own request record ({ response }) or null }. A declined order is not closed by his rule,
- *  and no room read refuses, never stale. Read only: nothing is booked, un-booked or moved, whatever the answer. */
+ *  and is refused in its own words (code declined) unless written off; no room read refuses, never stale. Read only: nothing is booked, un-booked or
+ *  moved, whatever the answer. THE PRACTICE COPY: stmt/maker.js exampleAction judges a practice order's hold by the declined, closed and claim tests
+ *  below, written out by hand since the Counter imports nothing from engine/: a change to them is made in both places. */
 export function holdStale(o, ctx) {
+  if (o.status === "declined" && !o.writtenOff) return { status: 409, code: "declined", error: "the order is declined, so its cash hold stands" };
   if (!(o.writtenOff || o.status === "done" || o.status === "cancelled")) return { status: 409, code: "open", error: "the order is still open, so its cash hold stands" };
   if (!ctx.room) return { status: 503, code: "unread", error: "the book could not be read, so the cash hold stands: try again in a minute" };
   const r = ctx.room(ledgerKeyOf(o), ridOwn(o));

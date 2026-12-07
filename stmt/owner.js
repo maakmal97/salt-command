@@ -2270,6 +2270,7 @@ export const OWNER_JS = `
     'the mirror is being seeded: try again in a minute':'The Desk is catching up. Try again in a minute.',
     /* 07 Dec 2026 (his answer A27): the Desk's refusals of Discard hold (engine/stages.mjs holdStale); the hold and its Retry cash stay */
     'the order is still open, so its cash hold stands':'Hold kept: the order is still open.',
+    'the order is declined, so its cash hold stands':'Hold kept: the order is declined.',
     'money is on its way to this order, so its cash hold stands':'Hold kept: money is on its way to this order.',
     'the cash is still being recorded: try again in a minute':'Hold kept: the cash is still being recorded. Try in a minute.',
     'the book could not be read, so the cash hold stands: try again in a minute':'Hold kept: the book could not be read. Try in a minute.',

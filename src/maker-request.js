@@ -67,13 +67,18 @@ export async function makerAppointmentClaim(db, id, fingerprint, entry, code) {
   return { error: "An appointment for this ID is already pending review." };
 }
 
+/* 07 Dec 2026 (his answer A27, review of Part 3): THE ONE KEY a Counter Admin stage tap is kept under. makerOrderOnce writes its record by it, and
+   holdOrder (src/orders.js) reads the cash's record by it to tell a cash still being recorded, or recorded, from none: neither restates it */
+export const orderRequestId = (rid) => "order:" + rid;
+export const orderOperation = (action) => "order-" + action;
+
 /* A Counter Admin stage tap (a handover, a close, a move offered again) under its immutable request id: the first
    answer that lands is kept and a retry under the id is answered from it; other content under the id is refused; a
    refusal is not kept, so the same request may be tried again and the native road judges it afresh. A claim left with no
    answer (a request that died mid-way) is taken over after two minutes, the native road still refusing a duplicate. */
 const ORDER_TAP_STALE_MS = 120000;
 export async function makerOrderOnce(db, rid, action, body, run, now = Date.now()) {
-  const id = "order:" + rid, operation = "order-" + action;
+  const id = orderRequestId(rid), operation = orderOperation(action);
   const fingerprint = await makerRequestFingerprint(operation, body);
   let claimed = await makerRequestClaim(db, id, operation, fingerprint, String(now));
   if (!claimed) {
