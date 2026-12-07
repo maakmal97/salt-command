@@ -1,5 +1,14 @@
 [
  {
+  "v": "v1589",
+  "d": "07 Dec 2026",
+  "t": "THE DESK OPENS FASTER, AND #PERF SHOWS THE NETWORK",
+  "n": [
+   "<b>THE DESK OPENS FASTER.</b> The rail's counts are held while they are worked out, so each book's market is read once, not once an ask. In the phone test the Desk is ready in 4.9 s, where v1588 took 100.6 s on the same book. No price or figure moved.",
+   "<b>#PERF SHOWS THE NETWORK.</b> /desk#perf adds one line: the page's first byte and each read's start and length in ms, by path only, with no query or header. It draws, stores and sends nothing."
+  ]
+ },
+ {
   "v": "v1588",
   "d": "07 Dec 2026",
   "t": "EVERY PLACE SAYS WHERE YOU ARE, THE STATUS SPEAKS AS THE COUNTER DOES, AND BOOKS SHOW AS CHIPS",
