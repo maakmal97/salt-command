@@ -35,7 +35,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { openMaster } from "./payload.mjs";
-import { LEDGER, LEDGER_KEYS, META_KEYS, reader, pricingSnapshot, openSnapshot, termsSnapshot, rewardSnapshot, stockSnapshot, NAME_STOPWORDS, NAME_COLLISIONS, DATA_DIR, areaNameSet, publishedLocalities, nameScanVerdict, nameScanRefusal } from "./book.mjs";
+import { LEDGER, LEDGER_KEYS, META_KEYS, reader, pricingSnapshot, openSnapshot, termsSnapshot, rewardSnapshot, stockSnapshot, NAME_STOPWORDS, NAME_COLLISIONS, DATA_DIR, areaNameSet, publishedLocalities, nameScanVerdict, nameScanRefusal, offLaptop, namesIn, noNamesRefusal } from "./book.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
@@ -179,7 +179,10 @@ console.log("\nLEDGER EXTRACT" + (CHECK ? " (check only)" : ""));
    this machine" and passed; off the laptop it stands down with the note, as it always has. */
 const BIO = resolve(DATA_DIR, "salt_bio.json");
 const NAME_SCAN = nameScanVerdict(existsSync(BIO));
-if (NAME_SCAN === "refuse") { console.error(nameScanRefusal(DATA_DIR).join("\n")); process.exit(2); }
+/* ON STDOUT (the P5 review): the gate keeps a failed step's stdout alone, so a refusal on stderr was lost there and the gate named
+   the wrong check */
+if (NAME_SCAN === "refuse") { console.log(nameScanRefusal(DATA_DIR).join("\n")); process.exit(2); }
+if (NAME_SCAN === "scan" && !offLaptop() && namesIn(readFileSync(BIO, "utf8")) === 0) { console.log(noNamesRefusal(DATA_DIR).join("\n")); process.exit(2); }
 if (NAME_SCAN === "skip") console.log("  note  salt_bio.json is not on this machine, so the name check did not run");
 if (!existsSync(MASTER)) { console.error("  the master is not readable at\n    " + MASTER); process.exit(2); }
 

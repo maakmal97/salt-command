@@ -90,8 +90,10 @@ export const DATA_DIR = process.env.SALT_DATA || "C:/Users/maakm/Claude/System/C
 
 /* OFF THE LAPTOP (M1b P5, his word "make them stop loudly"): a machine that marks itself as CI (GitHub Actions sets CI and
    GITHUB_ACTIONS, Cloudflare Workers Builds sets CI and WORKERS_CI) or a cloud Claude session. Only there may a missing
-   directory stand the name check down; anywhere else is the laptop, where a missing salt_bio.json means the data home moved. */
-export const offLaptop = (env = process.env) => ["CI", "GITHUB_ACTIONS", "WORKERS_CI", "CLAUDE_CODE_REMOTE"].some((k) => !!(env && env[k]));
+   directory stand the name check down; anywhere else is the laptop, where a missing salt_bio.json means the data home moved.
+   A marker set to "", "0" or "false" marks nothing (the P5 review: CI=false had stood the scan down). */
+const marked = (v) => typeof v === "string" && v !== "" && v !== "0" && v.toLowerCase() !== "false";
+export const offLaptop = (env = process.env) => ["CI", "GITHUB_ACTIONS", "WORKERS_CI", "CLAUDE_CODE_REMOTE"].some((k) => marked(env && env[k]));
 /* WHETHER THE NAME CHECK RUNS, stated once for the gate (tools/ledger.mjs) and the suite: "scan" with the directory there,
    "skip" without it off the laptop (the check needs the plaintext, which never leaves it), "refuse" without it on the laptop */
 export const nameScanVerdict = (exists, env = process.env) => (exists ? "scan" : offLaptop(env) ? "skip" : "refuse");
@@ -100,6 +102,12 @@ export const nameScanRefusal = (dir = DATA_DIR) => [
   `REFUSED: salt_bio.json is not in the data home, ${dir}, so the name check cannot run, and on the laptop a check that cannot run does not pass.`,
   "  Put the file back in that folder, or set SALT_DATA to the folder that holds it; then run  node tools/pull-vault.mjs",
   "  On a machine that is not the laptop, set CI=true: the check stands down there, since the directory never leaves the laptop."];
+/* HOW MANY NAMES A DIRECTORY'S TEXT HOLDS, 0 for one that will not parse: on the laptop a directory that holds none checks nothing,
+   and passes as "0 checked" (the P5 review), so the gate and section 1e refuse it as they refuse a missing one */
+export const namesIn = (text) => { try { const j = JSON.parse(String(text).replace(/^﻿/, "")); return Object.keys((j && j.bio) || {}).length; } catch (e) { return 0; } };
+export const noNamesRefusal = (dir = DATA_DIR) => [
+  `REFUSED: salt_bio.json in the data home, ${dir}, holds no names, so the name check would check nothing, and on the laptop that does not pass.`,
+  "  Bring the directory level:  node tools/pull-vault.mjs  (or set SALT_DATA to the folder that holds the full file)."];
 /* the words for a data home that is not there, for every tool that would otherwise write into it */
 export const noDataHome = (dir = DATA_DIR) => [
   `REFUSED: the data home ${dir} does not exist, and no tool creates it: a missing folder means it moved, and a new empty one would hide that. Nothing was written.`,

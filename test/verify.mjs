@@ -8,7 +8,7 @@
 import { FROZEN_BOOK, FROZEN_MASTER, LIVE_BOOK, LIVE_MASTER, liveEnv } from "./frozen.mjs";   /* first, so SALT_BOOK and SALT_MASTER are set before any tool reads them */
 import "./no-lookup.mjs";   /* 04 Dec 2026: no DNS lookup of a fixture host; each failed only after 3 to 11 s on the laptop */
 import { execFileSync, spawnSync } from "node:child_process";
-import { DATA_DIR, prodOrder, nameScanVerdict, nameScanRefusal } from "../tools/book.mjs";
+import { DATA_DIR, prodOrder, nameScanVerdict, nameScanRefusal, offLaptop, noNamesRefusal } from "../tools/book.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, lstatSync, unlinkSync, appendFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
@@ -767,6 +767,8 @@ await (async () => {
       if (o > 0) { words.add(raw.slice(0, o).trim()); const pl = raw.slice(o + 1, raw.lastIndexOf(")")).trim(); if (!localities.has(pl.toLowerCase())) words.add(pl); }
     }
     for (const p of Object.values(bio.places || {})) if (p.name) words.add(p.name);
+    /* the P5 review: on the laptop a directory that holds no names checks nothing, and is a failed check, never "0 checked" */
+    okOff(words.size > 0 || offLaptop(), noNamesRefusal(DATA_DIR).join(" "));
     /* Party codes embed their own place abbreviation by design, so they come out first or
        every code reads as a leak and the check gets ignored. */
     const codes = Object.keys(bio.ids || {}).concat(Object.keys(bio.bio || {})).sort((a, b) => b.length - a.length);
@@ -21417,8 +21419,8 @@ await (async () => {
   /* ---- 3. THE WORKER: each test account opens on its own fixture, and nobody else does ---- */
   const kv = new KV(), key = crypto.getRandomValues(new Uint8Array(32)), lkey = crypto.getRandomValues(new Uint8Array(32));
   const HK29 = await import("../test/orderbook-harness.mjs"), bk29 = HK29.orderBook({});
-  /* what the book holds of real orders and claims, and the test account's fixture row, read by the test */
-  const realRows = () => bk29.db.prepare("SELECT COUNT(*) AS n FROM ord").get().n + bk29.db.prepare("SELECT COUNT(*) AS n FROM acl").get().n;
+  /* what the book holds of real orders, claims and events, and the test account's fixture row, read by the test */
+  const realRows = () => ["ord", "acl", "ev"].reduce((n, t) => n + bk29.db.prepare("SELECT COUNT(*) AS n FROM " + t).get().n, 0);
   const claimRows = () => bk29.db.prepare("SELECT COUNT(*) AS n FROM acl").get().n;
   const testRec = async (u, k) => ({ u, test: true, issued: day, issues: [day], verifier: await C.makeVerifier(TP), wrap: await C.wrapKey(TP, k),
     env: await C.encryptWith(k, JSON.stringify({ statements: [] })), prices: Object.assign({ digest: "own-stub" }, await C.encryptWith(k, "{}")) });

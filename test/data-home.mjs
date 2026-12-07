@@ -26,7 +26,7 @@ export async function run({ ok }) {
   /* the laptop as it stands: no mark of CI, no data home of its own, nothing of the suite's own run */
   const laptop = (extra = {}) => {
     const e = { ...process.env };
-    for (const k of [...OFF, "SALT_DATA", "SALT_VAULT_PASS", "SALT_SECTION_LOG", "SALT_MASTER"]) delete e[k];
+    for (const k of [...OFF, "SALT_DATA", "SALT_VAULT_PASS", "SALT_SECTION_LOG", "SALT_MASTER", "SALT_BOOK"]) delete e[k];
     return Object.assign(e, extra);
   };
   const node = (args, env) => { const r = spawnSync(process.execPath, args, { cwd: REPO, encoding: "utf8", env, timeout: 60000 }); return { status: r.status, out: (r.stdout || "") + (r.stderr || "") }; };
@@ -65,6 +65,26 @@ export async function run({ ok }) {
     const said = lines.join("\n");
     ok(!!(r1e && r1e.res && r1e.res.fail >= 1 && /FAIL: REFUSED: salt_bio\.json is not in the data home/.test(said) && said.includes(empty) && !/SKIP:/.test(said)),
       "M1b P5 d: the suite's public-desk name scan asks the same verdict, and on the laptop with no directory it fails, naming the folder, rather than skipping: " + J([r1e && r1e.res, said.slice(0, 160)]));
+
+    /* THE P5 REVIEW, ROUND 1. A marker set to "", "0" or "false" marks nothing; a directory that holds no names is refused on the
+       laptop as a missing one is, by the gate and by section 1e alike; and the gate itself shows the refusal, which it lost while the
+       refusal went to stderr (the gate keeps a failed step's stdout alone) */
+    ok(["", "0", "false", "FALSE"].every((x) => v(false, { CI: x }) === "refuse") && v(false, { CI: "true" }) === "skip" && v(false, { WORKERS_CI: "1" }) === "skip",
+      "M1b P5 review: CI set to nothing, 0 or false is no mark, so the scan does not stand down for it: " + J(["", "0", "false"].map((x) => v(false, { CI: x }))));
+    const none = join(base, "no-names"); mkdirSync(none); writeFileSync(join(none, "salt_bio.json"), J({ bio: {} }));
+    const emptyLap = led({ SALT_DATA: none }), emptyCi = led({ SALT_DATA: none, CI: "true" });
+    ok(B.namesIn(J({ bio: {} })) === 0 && B.namesIn(J({ bio: { "CZ9-A": { raw: "Zed" } } })) === 1 && B.namesIn("not json") === 0
+      && emptyLap.status !== 0 && /^REFUSED: salt_bio\.json in the data home, .* holds no names/m.test(emptyLap.out) && emptyLap.out.includes(none) && !/the master is not readable/.test(emptyLap.out)
+      && !/holds no names/.test(emptyCi.out) && /the master is not readable/.test(emptyCi.out),
+      "M1b P5 review: on the laptop a directory that holds no names is refused before the master opens, naming the folder, and off the laptop it is scanned as it stands: " + J([emptyLap.status, emptyLap.out.slice(0, 140)]));
+    const linesN = [], rN = s1e ? await runShard(suite, "datahome-1e-none-" + process.pid, [s1e], (l) => linesN.push(l),
+      { CI: "", GITHUB_ACTIONS: "", WORKERS_CI: "", CLAUDE_CODE_REMOTE: "", SALT_DATA: none, SALT_SECTION_LOG: "" }, REPO) : null;
+    const saidN = linesN.join("\n");
+    ok(!!(rN && rN.res && rN.res.fail >= 1 && /FAIL: REFUSED: salt_bio\.json in the data home, .* holds no names/.test(saidN)),
+      "M1b P5 review: and the suite's public-desk name scan fails on the laptop with a directory that holds no names, never 0 checked: " + J([rN && rN.res, saidN.slice(0, 160)]));
+    const gate = node([join(REPO, "tools", "gate.mjs")], laptop({ SALT_DATA: empty }));
+    ok(gate.status !== 0 && /FAIL {2}the extract is the book/.test(gate.out) && /salt_bio\.json is not in the data home/.test(gate.out) && gate.out.includes(empty),
+      "M1b P5 review: the gate itself, on the laptop with no directory, fails on the extract and names salt_bio.json and the folder: " + J([gate.status, gate.out.trim().split("\n").slice(-6)]));
 
     /* E. THE UPDATE STOPS: a failed drain, or a queue file it cannot read, before anything is built */
     const dv = (code, o = {}) => P.drainVerdict(code, { dir: "Q:/the/home", ...o });

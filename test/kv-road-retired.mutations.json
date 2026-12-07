@@ -112,5 +112,23 @@
   "file": "stmt/orders.js",
   "find": "catch (e) { console.log(\"orders: the order book did not answer \" + op + \": \" + String((e && e.message) || e)); return Object.assign(refusal(\"busy\"), { status: 503 }); }",
   "replace": "catch (e) { throw e; }"
+ },
+ {
+  "name": "12 a practice account's change with no book is folded into its KV fixture again",
+  "file": "stmt/testfix.js",
+  "find": "  const result = await exampleAccount(env, u, { actor: \"replace\", id, body: priced,\n",
+  "replace": "  if (!env.ORDERBOOK) { fix.orders[i] = Object.assign({}, fix.orders[i], { status: \"cancelled\" }); await keep(env, u, fix); return { order: fix.orders[i] }; }\n  const result = await exampleAccount(env, u, { actor: \"replace\", id, body: priced,\n"
+ },
+ {
+  "name": "12 a practice account's claim with no book is folded into its KV fixture again",
+  "file": "stmt/testfix.js",
+  "find": "  const result = await exampleAccount(env, u, { actor: \"customer\", request: body, rid: ridOf(body) || crypto.randomUUID() });\n",
+  "replace": "  if (!env.ORDERBOOK) { fix.claims = (fix.claims || []).concat([{ id: \"kv-claim\", state: \"waiting\" }]); await keep(env, u, fix); return { claim: fix.claims[fix.claims.length - 1] }; }\n  const result = await exampleAccount(env, u, { actor: \"customer\", request: body, rid: ridOf(body) || crypto.randomUUID() });\n"
+ },
+ {
+  "name": "12 a practice account's line with no book is folded into its KV fixture again",
+  "file": "stmt/testfix.js",
+  "find": "  return fixtureThreadMove(env, fixtureThreadArgs(u, fix, \"customer\", body));\n",
+  "replace": "  if (!env.ORDERBOOK) { fix.thread = { msgs: [{ text: String(body && body.text) }] }; await keep(env, u, fix); return { thread: fix.thread }; }\n  return fixtureThreadMove(env, fixtureThreadArgs(u, fix, \"customer\", body));\n"
  }
 ]

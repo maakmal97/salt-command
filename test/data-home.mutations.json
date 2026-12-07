@@ -14,8 +14,8 @@
  {
   "name": "b: the gate prints the refusal and opens the master all the same",
   "file": "tools/ledger.mjs",
-  "find": "if (NAME_SCAN === \"refuse\") { console.error(nameScanRefusal(DATA_DIR).join(\"\\n\")); process.exit(2); }",
-  "replace": "if (NAME_SCAN === \"refuse\") console.error(nameScanRefusal(DATA_DIR).join(\"\\n\"));"
+  "find": "if (NAME_SCAN === \"refuse\") { console.log(nameScanRefusal(DATA_DIR).join(\"\\n\")); process.exit(2); }",
+  "replace": "if (NAME_SCAN === \"refuse\") console.log(nameScanRefusal(DATA_DIR).join(\"\\n\"));"
  },
  {
   "name": "c: CI is not read as off the laptop",
@@ -118,5 +118,29 @@
   "file": "tools/book.mjs",
   "find": "export const DATA_DIR = process.env.SALT_DATA || \"C:/Users/maakm/Claude/System/Code/Vault/salt\";",
   "replace": "export const PROJECT_DIR = \"C:/Users/maakm/Claude/Projects/Personal/Commerce/Per-Crm01_Salt Business\";\nexport const DATA_DIR = process.env.SALT_DATA || \"C:/Users/maakm/Claude/System/Code/Vault/salt\";"
+ },
+ {
+  "name": "review: the refusal goes back to stderr, which the gate drops",
+  "file": "tools/ledger.mjs",
+  "find": "if (NAME_SCAN === \"refuse\") { console.log(nameScanRefusal(DATA_DIR).join(\"\\n\")); process.exit(2); }",
+  "replace": "if (NAME_SCAN === \"refuse\") { console.error(nameScanRefusal(DATA_DIR).join(\"\\n\")); process.exit(2); }"
+ },
+ {
+  "name": "review: CI=false marks a machine as off the laptop again",
+  "file": "tools/book.mjs",
+  "find": "typeof v === \"string\" && v !== \"\" && v !== \"0\" && v.toLowerCase() !== \"false\"",
+  "replace": "!!v"
+ },
+ {
+  "name": "review: a directory with no names is let through on the laptop",
+  "file": "tools/ledger.mjs",
+  "find": "if (NAME_SCAN === \"scan\" && !offLaptop() && namesIn(readFileSync(BIO, \"utf8\")) === 0) { console.log(noNamesRefusal(DATA_DIR).join(\"\\n\")); process.exit(2); }",
+  "replace": ""
+ },
+ {
+  "name": "review: a directory that will not parse counts as holding names",
+  "file": "tools/book.mjs",
+  "find": "return Object.keys((j && j.bio) || {}).length; } catch (e) { return 0; } };",
+  "replace": "return Object.keys((j && j.bio) || {}).length; } catch (e) { return 1; } };"
  }
 ]

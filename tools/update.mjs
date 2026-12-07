@@ -100,6 +100,8 @@ function readJson(p, fallback = null) {
 
 /* S5f-3 (his answer to Ask B, 28 Oct 2026): with the Book as the source (D1 book_source reads book) this road is a second ledger, since it builds, commits and pushes a version off git's book. It refuses before it touches
    anything, and refuses when the flag cannot be read. `--dry` reads and changes nothing, so it still runs. */
+/* M1b P5 review (07 Dec 2026): since the flip this refuses every run that is not --dry, so the drain and queue stops below do not run
+   today. They stay as cover while tools/flip.mjs --back can put git back as the source (until ledger item 5a). */
 if (!DRY) refuseIfBook("update.mjs");
 
 /* ---- 1. preflight ---------------------------------------------------------------- */
