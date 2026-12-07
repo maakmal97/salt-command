@@ -24252,7 +24252,7 @@ async function qPost(quiet){
     /* 401 means the gate is armed and this device has no key, or the wrong one. Ask, then
        try once more. Once only: a wrong key looping would just ask for ever. */
     if(r.status===401&&!quiet&&saltAskWriteKey()){ sending=qNewestAt(qCloudQueue()); gen=qGen; posted=qCloudQueue().map(q=>q&&q.at); r=await fetch('queue',{method:'POST',headers:qHeaders(),body:qPayload(true)}); }
-    if(r.status===401){ if(!quiet)qStatus('<b style="color:var(--crim)">The write key was not accepted</b>: the entry is held on this device. Reopen the desk to try again.'); return false; }
+    if(r.status===401){ if(!quiet)qStatus('<b style="color:var(--crim)">The write key was not accepted</b>: the entry is held on this device. Tap Send to try again.'); return false; }
     /* 14 Oct 2026: a refusal is the Worker's answer, not a server gone. A 409 (a loan it could not find, a twin) read as
        "stopped answering" and switched to downloads, so a held repayment never said why. Its own words, and the entry held. */
     if(r.status>=400&&r.status<500){ let why=''; try{ why=String(((await r.json())||{}).error||''); }catch(e){}
