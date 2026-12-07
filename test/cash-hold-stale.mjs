@@ -166,6 +166,9 @@ export async function run({ ok, skip }) {
     ["409, money on its way", answered({ ok: false, error: ONWAY }, 409), "Hold kept: money is on its way to this order."],
     ["409, the cash still being recorded", answered({ ok: false, error: RECORDING }, 409), "Hold kept: the cash is still being recorded. Try in a minute."],
     ["503, the book not read", answered({ ok: false, error: UNREAD }, 503), "Hold kept: the book could not be read. Try in a minute."],
+    /* review of Part 4: a 200 that does not say stale is no yes, so nothing is forgotten (the guard on result.stale) */
+    ["200, ok and no stale", answered({ ok: true }), "The Counter could not do that. Try again."],
+    ["200, stale false", answered({ ok: true, stale: false }), "The Counter could not do that. Try again."],
     ["a lost answer", () => { throw new Error("fixture: the answer was lost"); }, "Not sent. Check the connection and try again."],
     ["401, the sign-in ended", answered({ ok: false, error: "Admin access required" }, 401), "Your sign-in has ended."]];
   const h6 = [];
@@ -180,7 +183,7 @@ export async function run({ ok, skip }) {
     } finally { p.w.close(); }
   }
   ok(h6.length === refusals.length && h6.every((r) => r.ok),
-    "H6 on a 409, a 503, a lost answer or a 401 the hold stays on this device byte for byte, Retry cash and Discard hold stand, and the card says why in plain words: " + J(h6.filter((r) => !r.ok).concat(h6.length ? [] : ["none run"])));
+    "H6 on a 409, a 503, a 200 that does not say stale, a lost answer or a 401 the hold stays on this device byte for byte, Retry cash and Discard hold stand, and the card says why in plain words: " + J(h6.filter((r) => !r.ok).concat(h6.length ? [] : ["none run"])));
 
   /* a hold whose cash the Desk confirmed, kept until a read includes it (Refresh cash): on a done order it may be discarded too, and the Sheet says it was recorded */
   const h4c = await admin({ status: "done", paid: 50, moved: 1 }, null, J({ v: 1, id: HID, body: J({ rid: HRID, amount: 50 }), beforePaid: 50, confirmed: true }));

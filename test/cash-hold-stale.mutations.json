@@ -228,6 +228,12 @@
   "replace": "    }catch(error){\n      localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];\n      makerCashSaid[id]=error.message;\n    }finally{held.busy=false;drawMaker();if(held.done)"
  },
  {
+  "name": "Discard hold: the hold is forgotten on an answer that is not stale",
+  "file": "stmt/owner.js",
+  "find": "      if(result.stale!==true) throw new Error(REFUSAL_GENERAL);\n",
+  "replace": ""
+ },
+ {
   "name": "Discard hold is drawn on an open order",
   "file": "stmt/owner.js",
   "find": "        if(order.writtenOff||order.status==='done'||order.status==='cancelled'){\n          var drop=",
