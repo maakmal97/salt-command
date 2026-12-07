@@ -2,7 +2,7 @@
 
 Master d9f60743 (v1109). Replaces draft 5 of 28 Sep (`~/.claude/plans/salt-book-parallel-build.md`, kept as history).
 Inputs: two read-only audits of 14 Oct (staleness; stores, writers and readers), both from origin/master.
-Progress board: `docs/book-do-board.html` (as of 16 Oct 2026).
+Progress board: retired 07 Dec 2026; the one Salt board stands in its place (MEMORY.md, "The one Salt board").
 
 ## 1. Why, restated on today's figures
 - **Every approval is still a release.** In the last 7 days 53 of 69 versions were folds (about 7.6 a day, peak 15),

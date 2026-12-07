@@ -7,7 +7,7 @@ project, and the owner's word in the conversation wins over both.
 
 ## Open work
 - What is live is in `MEMORY.md`. The Counter Admin plans are in `docs/plans-counter-admin.html`, and the Book's steps in
-  `docs/plan-book-do.md` and `docs/book-do-board.html`. This file keeps no list of open work of its own.
+  `docs/plan-book-do.md`. This file keeps no list of open work of its own.
 
 ## Voice
 - British English everywhere: replies, files, code and copy. No em dashes anywhere. Never the word the suite bans (write "costly" or the figure).
