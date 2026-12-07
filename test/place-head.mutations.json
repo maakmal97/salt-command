@@ -286,5 +286,47 @@
   "file": "stmt/statement-css.js",
   "find": "var(--amb-wide-keep));\\n  overflow-x: auto;",
   "replace": "var(--amb-wide-keep));\\n  overflow-x: hidden;"
+ },
+ {
+  "name": "v1588 part 6: Orders' headline hidden again on a part with no list",
+  "file": "stmt/owner.js",
+  "find": "status.hidden=!list.length&&!own;",
+  "replace": "status.hidden=!list.length;"
+ },
+ {
+  "name": "v1588 part 6: the part's own words never written",
+  "file": "stmt/owner.js",
+  "find": "      if(own) status.textContent=own();\n",
+  "replace": ""
+ },
+ {
+  "name": "v1588 part 6: Approve never the current view",
+  "file": "stmt/owner.js",
+  "find": "else b.setAttribute('aria-current','true'); });",
+  "replace": "else b.removeAttribute('aria-current'); });"
+ },
+ {
+  "name": "v1588 part 6: Approve current on every part",
+  "file": "stmt/owner.js",
+  "find": "var apCur=placeNow==='orders'&&partNow==='approve';",
+  "replace": "var apCur=placeNow==='orders';"
+ },
+ {
+  "name": "v1588 part 6: the answer written to a hidden line",
+  "file": "stmt/owner.js",
+  "find": "{ list.hidden=false; list.setAttribute('data-said',",
+  "replace": "{ list.setAttribute('data-said',"
+ },
+ {
+  "name": "v1588 part 6: the repaint overwrites the answer",
+  "file": "stmt/owner.js",
+  "find": "    if(said===null){\n      var own=",
+  "replace": "    if(true){\n      var own="
+ },
+ {
+  "name": "v1588 part 6: another part keeps the answer",
+  "file": "stmt/owner.js",
+  "find": "if(said!==null&&said!==placeNow+'.'+partNow){ status.removeAttribute('data-said'); said=null; }",
+  "replace": ""
  }
 ]

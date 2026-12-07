@@ -168,6 +168,10 @@ export const OWNER_JS = `
     if(!ledgerAt||Date.now()-ledgerAt>600000) ledgerRead();
     /* Fable's review (18 Nov 2026): the indicator is pressed while its own view is open, so the bar says where he is */
     [].forEach.call(document.querySelectorAll('[data-ledger]'), function(b){ var on=placeNow==='orders'&&partNow==='ledger'?'true':'false'; if(b.getAttribute('aria-pressed')!==on) b.setAttribute('aria-pressed',on); });
+    /* v1588 part 6 (Fable's place head review, M1): Approve is the current view while its part is open, as Ledger is pressed while its own is; aria-current, since Ambient takes
+       the action weight from a pressed control in a status end */
+    var apCur=placeNow==='orders'&&partNow==='approve';
+    [].forEach.call(document.querySelectorAll('[data-approve]'), function(b){ if(!apCur) b.removeAttribute('aria-current'); else b.setAttribute('aria-current','true'); });
     if(o.push){ var to=addrFor(placeNow, partNow); if(location.hash!==to){ try{ history.pushState(null,'',to); }catch(e){} } }
     if(fresh) pageTop();
     needsWatch();
@@ -4755,6 +4759,9 @@ export const OWNER_JS = `
     makerSaid[key]=text;
     var line=null, list=document.getElementById(String(key).indexOf('draft:')===0?'makerDraftStatus':'makerReviewStatus');
     [].forEach.call(document.querySelectorAll('#makerReview [data-maker-say], #makerDrafts [data-maker-say], #nopen [data-maker-say]'),function(node){ if(node.getAttribute('data-maker-say')===key) line=node; });
+    /* v1588 part 6 (Fable's place head review, L7): an answer for a card that has gone is shown on Orders' headline, even where the part it left is empty, and marked
+       with the part, so paintOrdStatus leaves it until the part changes or a new answer comes */
+    if(!line&&list&&list.id==='makerReviewStatus'){ list.hidden=false; list.setAttribute('data-said',placeNow+'.'+partNow); }
     /* 13 Oct 2026 (stress, Medium): a card that has gone (the order moved on, the row was decided) hands its answer to the list's line at the head of the
        part, which the page may be scrolled well below: it is brought into reach, as a card's own line is */
     if(line){ line.textContent=text; withDetails(line,error); if(line.scrollIntoView) line.scrollIntoView({block:'nearest'}); }
@@ -5809,7 +5816,7 @@ export const OWNER_JS = `
     var gen=++makerGen, apply=false, status=document.getElementById('makerReviewStatus'), rows=document.getElementById('makerDraftStatus');
     reviewReading=true;
     if(!poll){
-      if(status) status.textContent='Reading.';
+      if(status){ status.textContent='Reading.'; status.removeAttribute('data-said'); }
       /* 2 Nov 2026: Approve's line says Reading only while Approve is the part in view; a hidden line is never left on it */
       if(rows&&partNow==='approve') rows.textContent='Reading.';
     }
@@ -6183,13 +6190,23 @@ export const OWNER_JS = `
     return rmShort(sum(list,owed))+' owed on '+plural(n,'open order')+(lateRM>0.004?', '+rmShort(lateRM)+' of it late':'')+'.';
   }
   function codeOfParty(e){ var o=e.order, g=e.row||e.trip||e.day; return e.lot?e.lot.code:o?codeOfUser(o.u)||codeByUser(o.u):g?g.party:''; }
+  var ORD_OWN={approve:function(){ var n=draftGroups(pendingRows()).length; return n?n+' row'+(n===1?'':'s')+' to approve':'Nothing to approve'; },
+    payments:function(){ return 'Payments they say they sent'; }, ledger:function(){ return 'Ledger check'; }};
   function paintOrdStatus(){
     var status=document.getElementById('makerReviewStatus'); if(!status) return;
     var list=Object.keys(ordEntries).map(function(k){ return ordEntries[k]; }).filter(function(e){ return e.parts==='orders.'+partNow; });
-    status.hidden=!list.length;
-    status.textContent=list.length?ordLead(partNow,list):'';
-    /* 06 Dec 2026 (Vendors part 7, review round 1): a read of the purchases that failed is said after the stage's money, or alone in a part it left empty */
-    if(lotsFail){ status.hidden=false; status.textContent=(list.length?status.textContent+' ':'')+lotsFail; }
+    /* v1588 part 6 (Fable's place head review, M1 and L7): an answer makerSay wrote to this line stands until the part changes or a new answer comes, and the
+       three parts with no list (Approve, Payments, Ledger check) say which part is in view, in its own words, where the line was hidden */
+    var said=status.getAttribute('data-said');
+    if(said!==null&&said!==placeNow+'.'+partNow){ status.removeAttribute('data-said'); said=null; }
+    if(said===null){
+      var own=!list.length&&Object.prototype.hasOwnProperty.call(ORD_OWN,partNow)?ORD_OWN[partNow]:null;
+      status.hidden=!list.length&&!own;
+      status.textContent=list.length?ordLead(partNow,list):'';
+      if(own) status.textContent=own();
+      /* 06 Dec 2026 (Vendors part 7, review round 1): a read of the purchases that failed is said after the stage's money, or alone in a part it left empty */
+      if(lotsFail){ status.hidden=false; status.textContent=(list.length?status.textContent+' ':'')+lotsFail; }
+    }
     if(ordSidePaint()){ var ol=document.getElementById('makerOrderList'); if(ol) drawOrderList(ol,Object.keys(ordEntries).map(function(k){ return ordEntries[k]; })); }
   }
   /* 06 Dec 2026 (Vendors part 7): FILTERS ALL, SALES AND PURCHASES, EACH COUNTED, UNDER THE STAGE TABS, and THE FIND FIELD TAKES ANY CODE ON EITHER SIDE. Each filter counts the orders of the part in view beside its word

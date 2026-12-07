@@ -13,6 +13,10 @@
  *   H6  the carried Ambient: two rows of one height, the title's hero with no room kept, the one sideways scroll, the words a phone does without
  *   H7  the page running: a part of Needs you draws its group alone and its tab counts; Approve is said on every place, never hidden;
  *       Ledger keeps its word until a tick or a count says it; the kinds' menu narrows the list
+ *   H9  (v1588 part 6, Fable's place head review M1) Orders' headline is shown on Approve, Payments and Ledger check and names the part in view, and
+ *       Approve is the current view (aria-current) on its own part alone
+ *   H10 (v1588 part 6, L7) an answer for the only order of a stage, whose card has gone, is shown on the headline, a repaint of the part leaves it, and a
+ *       part taken lets it go
  * Geometry is measured in Chromium (the session's shots: every place at 360, 390, 430, 768, 1180, 1536 and 1920, rows at one height and top);
  * jsdom lays nothing out, so these read markup, rules and state. */
 import { JSDOM } from "jsdom";
@@ -159,6 +163,54 @@ export async function run({ ok, pageWork }) {
     await q.click(byAct(q.d, "nav.shop"));
     ok(!q.d.querySelector("#oShop [data-heat]").hidden && [...q.d.querySelectorAll("#roster [data-heat]")].every((c) => !c.hidden), "while salt's supply is tight every place says so, Settings too");
   } finally { q.w.close(); }
+  /* H9 */
+  const h9 = await richOwnerPage({ pageWork });
+  try {
+    await h9.work.quiet();
+    const D = h9.d, lead = () => D.getElementById("makerReviewStatus"), cur = () => [...D.querySelectorAll("#roster [data-approve]")].map((b) => b.getAttribute("aria-current"));
+    const go = async (hash) => { h9.w.location.hash = hash; h9.w.dispatchEvent(new h9.w.HashChangeEvent("hashchange")); await h9.work.quiet(); };
+    await h9.click(byAct(D, "bar.approve"));
+    const ap = [lead().hidden, lead().textContent, cur()];
+    await go("#orders/payments");
+    const pay = [lead().hidden, lead().textContent, cur()];
+    await h9.click(byAct(D, "bar.ledger"));
+    const led = [lead().hidden, lead().textContent, cur()];
+    await go("#orders/todo");
+    const todo = [lead().hidden, lead().textContent, cur()];
+    ok(!ap[0] && /^(\d+ rows? to approve|Nothing to approve)$/.test(ap[1]) && ap[2].length === 5 && ap[2].every((c) => c === "true"),
+      "on Approve the headline is shown and says what waits there, and every Approve is the current view: " + JSON.stringify(ap));
+    ok(!pay[0] && pay[1] === "Payments they say they sent" && !led[0] && led[1] === "Ledger check" && [pay[2], led[2], todo[2]].every((a) => a.every((c) => c === null)),
+      "on Payments and Ledger check the headline names the part, and Approve is current nowhere but on its own part: " + JSON.stringify([pay, led, todo[2]]));
+  } finally { h9.w.close(); }
+  /* H10 */
+  const gone = { on: false, more: false };
+  const h10 = await richOwnerPage({ pageWork, review: (j) => {
+    j.orders = j.orders.filter((o) => o.id === "ord-p1" || (gone.more && o.id === "ord-r1"));
+    if (gone.on) j.orders.find((o) => o.id === "ord-p1").status = "acknowledged";
+    return j;
+  } });
+  try {
+    await h10.work.quiet();
+    const D = h10.d, lead = () => D.getElementById("makerReviewStatus");
+    await h10.click(byAct(D, "nav.orders"));
+    const row = byAct(D, "order.open", "ord-p1"); if (row) { row.click(); await h10.work.quiet(); }
+    const acc = D.querySelector("#makerReview [data-accept]");
+    gone.on = true;
+    if (acc) { acc.click(); await h10.work.quiet(); }
+    const said = [!!row, !!acc, lead().hidden, lead().textContent, !!D.querySelector('#makerOrderList [data-row="ord-p1"]')];
+    /* a later read that moves the list (another order, in another part) repaints To do: the answer stays */
+    gone.more = true;
+    for (const t of h10.intervals.filter((i) => !i.off)) t.f();
+    await h10.work.quiet();
+    const kept = [lead().hidden, lead().textContent, !!byAct(D, "order.open", "ord-r1")];
+    await h10.click(byAct(D, "part.orders.open"));
+    await h10.click(byAct(D, "part.orders.todo"));
+    const after = [lead().hidden, lead().textContent];
+    ok(said[0] && said[1] && !said[2] && said[3] === "Agreed and sent to the Desk.",
+      "an answer for the only order of a stage, its card gone, is shown on the headline: " + JSON.stringify(said));
+    ok(!kept[0] && kept[1] === "Agreed and sent to the Desk." && kept[2] && after[0] && after[1] !== "Agreed and sent to the Desk.",
+      "a repaint of the part leaves the answer in sight, and taking another part lets it go: " + JSON.stringify([kept, after]));
+  } finally { h10.w.close(); }
   const z = await richOwnerPage({ pageWork, bare: true, review: () => ({ ok: true, orders: [], drafts: [], queue: [] }) });
   try {
     await z.work.quiet();
