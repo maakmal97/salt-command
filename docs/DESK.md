@@ -1138,7 +1138,7 @@ Part of the S5 and S6 plan (`docs/plan-book-s5-s6.html`). After the flip git's b
 - Tests: section "Book S5d: the Desk page reads the Book at request time", 28 checks, 40 mutations.
 
 ## The flip (S5f): the dormant parts (28 Oct 2026; every one dormant while D1 `book_source` reads `d1`)
-The flip ran on 10 Nov 2026 and is permanent (his word of 21 Nov 2026). Nothing runs `tools/flip-gate.mjs` any more (the board's facts read dropped it on 07 Dec 2026); it and `tools/flip.mjs` go with ledger items 5a and 5c. What follows is the record of how the flip was built.
+The flip ran on 10 Nov 2026 and is permanent (his word of 21 Nov 2026). Nothing runs the gate on live evidence any more (the board's facts read dropped it on 07 Dec 2026; the suite still drives it over stand-ins). `tools/roster-export.mjs` imports `bookHeaders` from it, so that helper moves out before ledger item 5c deletes the file; `tools/flip.mjs` goes with item 5a. What follows is the record of how the flip was built.
 The flip makes the Book the source of the ledger: an approval is booked by the tap and is not a version, git's `ledger/book.json` becomes a daily export, and the fold stops. Plan: `docs/plan-book-s5-s6.html`. The flip itself runs only on his typed go, on or after 4 Nov 2026, and only when `tools/flip-gate.mjs` reads every line true. What follows is the code the flip needs, built and live before it, each part its own version.
 
 ### S5f-1: the source flag (v1310)

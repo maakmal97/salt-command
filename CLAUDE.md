@@ -272,7 +272,7 @@ worktrees sit in `.worktrees\`, Claude's in `.claude\worktrees\`.
   each turn, from the `card-<name>.json` saved beside the work when first proposed; stop once he starts or declines it.
 - **Board updates ask nothing** (his words of 30 Oct 2026, "I don't want the task to update board to be requiring attention from
   me", and of 07 Dec 2026, one board): "update the board" means the one Salt board, the `moderator-board` skill's page kept in
-  `System\Code\Artifacts\carrying-salt-lanes-board`. Run `salt_facts.py` there (about 7 s, measured 07 Dec 2026), edit `board.json` a line or two
+  `System\Code\Artifacts\carrying-salt-lanes-board`. Run `salt_facts.py` there (under a minute), edit `board.json` a line or two
   (a date that has passed, an ask he answered and a line that is settled come out), run the skill's `board.py` on the folder, clear
   its WARN lines, publish `board.artifact.html` from a scratchpad copy to the address `board.json` names as `artifact` (a stale
   refusal: publish again), then `wrap_up` as a recap only, no ask, no buttons. A finding that needs him is one plain line. The
