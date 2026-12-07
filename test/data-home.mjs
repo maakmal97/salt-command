@@ -70,8 +70,8 @@ export async function run({ ok }) {
     const led = (extra) => node([join(REPO, "tools", "ledger.mjs"), "--check"], laptop({ SALT_DATA: empty, SALT_MASTER: join(base, "no-master.html"), ...extra }));
     const lap = led({});
     ok(lap.status !== 0 && /^REFUSED: salt_bio\.json is not in the data home/m.test(lap.out) && lap.out.includes(empty) && /SALT_DATA/.test(lap.out)
-      && /node tools\/pull-vault\.mjs/.test(lap.out) && /CI=true/.test(lap.out) && !/the master is not readable/.test(lap.out),
-      "M1b P5 b: on the laptop the gate's name check refuses when salt_bio.json is not in the data home, naming the file, the folder and the fixes, before it opens the master: " + J([lap.status, lap.out.slice(0, 160)]));
+      && /node tools\/pull-vault\.mjs/.test(lap.out) && /Never set CI on the laptop/.test(lap.out) && !/set CI=true/.test(lap.out) && !/the master is not readable/.test(lap.out),
+      "M1b P5 b: on the laptop the gate's name check refuses when salt_bio.json is not in the data home, naming the file, the folder and the fixes, and never to set CI on the laptop, before it opens the master: " + J([lap.status, lap.out.slice(0, 160)]));
     const ci = led({ CI: "true" });
     ok(ci.out.includes("note  salt_bio.json is not on this machine, so the name check did not run") && !/REFUSED/.test(ci.out) && /the master is not readable/.test(ci.out),
       "M1b P5 c: a machine marked CI stands the name check down with the note it always printed, and the run goes on: " + J(ci.out.slice(0, 160)));
@@ -83,8 +83,8 @@ export async function run({ ok }) {
       "M1b P5 d: the name check scans wherever the directory is, stands down without it on a machine marked CI, GitHub Actions, Workers Builds or a cloud session, and refuses without it anywhere else: "
       + J([v(true, {}), v(false, {}), ...OFF.map((k) => v(false, { [k]: "1" }))]));
     const words = B.nameScanRefusal("Q:/where/it/looked").join("\n");
-    ok(/salt_bio\.json/.test(words) && words.includes("Q:/where/it/looked") && /SALT_DATA/.test(words) && /pull-vault/.test(words) && /CI=true/.test(words),
-      "M1b P5 d: the refusal names the file, the folder it looked in, SALT_DATA, pull-vault, and CI for a machine that is not the laptop");
+    ok(/salt_bio\.json/.test(words) && words.includes("Q:/where/it/looked") && /SALT_DATA/.test(words) && /pull-vault/.test(words) && /Never set CI on the laptop/.test(words) && !/set CI=true/.test(words),
+      "M1b P5 d: the refusal names the file, the folder it looked in, SALT_DATA and pull-vault, and says never to set CI on the laptop (08 Dec 2026: it told him to set CI=true)");
     /* the suite's section 1e, run as a shard runs it, on the laptop with an empty data home: a failed check, never a skip */
     const { readSuite, runShard } = await import("../tools/suite-split.mjs");
     const suite = readSuite(readFileSync(join(REPO, "test", "verify.mjs"), "utf8"));

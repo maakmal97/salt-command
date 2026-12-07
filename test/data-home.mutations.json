@@ -149,5 +149,7 @@
   "find": "export const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");",
   "replace": "/* it was C:/\u0055sers/someone/Claude/System/Code/Vault/salt */\nexport const DATA_DIR = process.env.SALT_DATA || join(homedir(), \"Claude\", \"System\", \"Code\", \"Vault\", \"salt\");"
  },
- {"name":"e: update.mjs reads the laptop's retired queue file again","file":"tools/update.mjs","find":"const qFiles = [[\"cloud\", resolve(DATA, \"salt_queue_cloud.json\")]];","replace":"const qFiles = [[\"laptop\", resolve(DATA, \"salt_queue.json\")], [\"cloud\", resolve(DATA, \"salt_queue_cloud.json\")]];"}
+ {"name":"e: update.mjs reads the laptop's retired queue file again","file":"tools/update.mjs","find":"const qFiles = [[\"cloud\", resolve(DATA, \"salt_queue_cloud.json\")]];","replace":"const qFiles = [[\"laptop\", resolve(DATA, \"salt_queue.json\")], [\"cloud\", resolve(DATA, \"salt_queue_cloud.json\")]];"},
+ {"name":"b: the refusal tells the laptop to set CI=true again","file":"tools/book.mjs","find":"  \"  Never set CI on the laptop to get past this: CI marks a machine that is not the laptop, where the check stands down, since the directory never leaves the laptop.\"];","replace":"  \"  On a machine that is not the laptop, set CI=true: the check stands down there, since the directory never leaves the laptop.\"];"},
+ {"name":"d: the refusal says nothing of CI","file":"tools/book.mjs","find":"  \"  Never set CI on the laptop to get past this: CI marks a machine that is not the laptop, where the check stands down, since the directory never leaves the laptop.\"];","replace":"  \"  (the check runs only where the directory is)\"];"}
 ]

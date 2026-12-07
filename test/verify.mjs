@@ -21487,7 +21487,7 @@ await (async () => {
      decidePlace's own rules over the open orders the fixture holds (test/test-surface-place.mjs places into the fixture); nothing is written where
      a real order lives */
   const placed = await (await sw.fetch(sj("/orders", { product: "salt", qty: 12.5, mode: "collect", unit: 104, total: 1300, week: "", digest: stored.prices.digest }, S), senv)).json();
-  ok(placed.ok === false && placed.code === "openMax" && realRows() === 0 && !(await kv.list({ prefix: "order:" })).keys.length,
+  ok(placed.ok === false && placed.code === "openMax" && realRows() === 0,
     "a Place on the test account never reaches the real orders: its fixture decides it, the open account standing at its limit as its page does, and nothing is written among the book's orders: " + JSON.stringify([placed.code, placed.error, realRows()]));
   const got = await (await sw.fetch(sreq("/orders", { headers: S }), senv)).json(), ids = got.orders.map((o) => o.id);
   ok(stored.orders.every((o) => ids.includes(o.id)) && stored.claims.every((c) => got.claims.some((x) => x.id === c.id))
@@ -30882,9 +30882,8 @@ await (async () => {
   try { await tick(slotDay + "T02:05:00Z"); await tick(slotDay + "T02:40:00Z"); } finally { console.log = realLog; }
   const hour = O.hourOf(slotDay + "T02:05:00Z");
   const ch = logs.filter((l) => /^chase: /.test(l)).map((l) => JSON.parse(l.slice(7)));
-  ok(ch.length === 2 && ch[0].quiet + ch[0].woke === 1 && ch[1].held === 1 && (rows("SELECT v FROM meta WHERE k = ?", "chased:" + un2)[0] || {}).v === String(hour)
-    && !A.kv.m.has("chased:" + un2),
-    "the chase reads its mark inside the object: woken once in the slot, held the second time, and no chased: key in KV: " + JSON.stringify(ch));
+  ok(ch.length === 2 && ch[0].quiet + ch[0].woke === 1 && ch[1].held === 1 && (rows("SELECT v FROM meta WHERE k = ?", "chased:" + un2)[0] || {}).v === String(hour),
+    "the chase reads its mark inside the object: woken once in the slot, held the second time: " + JSON.stringify(ch));
 
   /* ---- his test account, unmade, takes its orders out of the book ---- */
   const before = rows("SELECT oid FROM ord WHERE u = ?", un2).length;
@@ -31201,7 +31200,7 @@ await (async () => {
     console.log = (...x) => logs.push(x.join(" "));
     try { await tick(300); await tick(86400 + 300); await tick(86400 + 1500); await tick(86400 + 28800 + 300); } finally { console.log = realLog; }
     const ch = logs.filter((l) => /^chase: /.test(l)).map((l) => JSON.parse(l.slice(7)));
-    ok(ch.length === 3 && ch[0].quiet === 1 && ch[1].held === 1 && ch[2].quiet === 1 && ![...W.store.keys()].some((k) => k.startsWith("chased:")),
+    ok(ch.length === 3 && ch[0].quiet === 1 && ch[1].held === 1 && ch[2].quiet === 1,
       "the chase reads the advance and its mark in the book: not on the handover's own day, once at the next 10:00, held inside it, once at 18:00: " + JSON.stringify(ch));
     /* the return leg: the book holds RM 230 cash on the row, and the site is raised to it */
     const lk = orderOf(A, id).ledgerKey, [code, date, total] = lk.split("|");

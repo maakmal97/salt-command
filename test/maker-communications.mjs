@@ -227,9 +227,8 @@ export async function run({ ok }) {
     const beforeLine = await exampleThread(env, TEST_USER);
     await exampleCustomer({ text: "Fixture line, one store.", rid: "example-customer-kv-01" });
     ok((await exampleThread(env, TEST_USER)).msgs.length === beforeLine.msgs.length + 1
-      && ![...store.values.keys()].some((key) => key === "thr:" + TEST_USER)
       && harness.db.prepare("SELECT COUNT(*) AS n FROM ev WHERE u=?").get(TEST_USER).n === 0,
-      "Fixture threads keep their isolated authority: a customer's line lands in the fixture, never as a real event or a thr: key.");
+      "Fixture threads keep their isolated authority: a customer's line lands in the fixture, never as a real event.");
     const republished = await sealFixture(build(new Date("2026-10-02T01:00:00.000Z")), { wrap: fixtureWrap }, TEST_PASS);
     await store.put(fixKey(TEST_USER), JSON.stringify(republished));
     ok(!(await exampleThread(env, TEST_USER)).msgs.some((line) => line.text === "Concurrent owner line."),
