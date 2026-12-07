@@ -1,5 +1,18 @@
 [
  {
+  "v": "v1587",
+  "d": "07 Dec 2026",
+  "t": "THE FRIEND ROADS CHECKED, A MODIFICATION PRICED FOR ITS NEW SIZE, AND A STALE CASH HOLD DISCARDED",
+  "n": [
+   "<b>FOUR FRIEND ROADS CHECKED.</b> Accept's row day, a taken offer, a Modification's flag and a restated order's Accept day each have a check of their own, so a partner's order for a friend from 05 Dec 2026 is held to their friend price on every road. Nothing you see moves.",
+   "<b>A FRIEND'S TAKE UNDER THEIR FRIEND PRICE IS REFUSED.</b> An offer on a partner's order for a friend, taken after a costlier lot lifts their friend price, is refused in the friend's words with the Floor beside it, as his own take under his price has been since v1584. It is never lowered to the -100% post.",
+   "<b>A MODIFICATION TAKES THEIR PRICE FOR THE NEW SIZE.</b> A row cut from 12.5 units to 2 is stamped with their card at 2, as a Correction's is, never left at the old size's price. At the same size the lower of the card and what stood stays; a row with no stamp gains none.",
+   "<b>DISCARD HOLD.</b> In Salt Admin a cash hold on an order done, cancelled, declined or written off, with no money on its way to it by any road, can be discarded: Discard hold beside Retry cash, asked on a sheet, and forgotten only on the Desk's word that it is stale. It records nothing and moves no money. A practice order's hold is judged the same way.",
+   "<b>A LIVE HOLD IS KEPT.</b> An open order's hold, or one with money on its way, your yes waiting at pay or cash, or the cash still being recorded, is refused in plain words and keeps its Retry cash. A book that cannot be read keeps it too.",
+   "<b>A REFUSED TAKE IS SAID ONCE.</b> A take refused while your yes waits writes its reason on the order's log once, not once a minute."
+  ]
+ },
+ {
   "v": "v1586",
   "d": "07 Dec 2026",
   "t": "VENDORS: A PLACE FOR EVERYONE YOU BUY FROM, AND RECORD IS RETIRED",
