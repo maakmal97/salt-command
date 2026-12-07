@@ -247,10 +247,11 @@
   words are "their friend price" (`engine/oneoff.mjs` `heldWords`): asked once under it, standing marked with his reason; `underFloor` only under the Floor
   itself. Salt Admin's sale reading takes `stream` ("R2" reads the -R account). A partner's sealed list carries the friend figures as each book's `friend`
   block (`tools/pricelist.mjs`, in the digest only where present), and the Counter's sheet quotes and places them when he chooses a friend, with no new
-  word. An order placed from his own list for a friend is asked once at Accept. An offer he made on one, once taken, is held to the friend price,
-  never the -100% post under it that holds a stranger's take (his answer of 07 Dec 2026, `previewAck`'s `flHeld`): taken after a costlier lot or a higher
-  supplier's price lifts the friend price, it is refused in the friend's words with the Floor itself beside it, as his own take under his price has been
-  since v1584, and nothing is drafted. `boundaryScan` names his -R Pending order from the day under the friend
+  word. An order placed from his own list for a friend is asked once at Accept. An offer he made on one, once taken, is held to the friend price; unlike
+  a stranger's take or his own, it is never lowered to the -100% post under it (his answer of 07 Dec 2026, `previewAck`'s `flHeld`). Taken after a costlier
+  lot or a higher supplier's price lifts the friend price, it is refused in the friend's words with the Floor itself beside it, and nothing is drafted. His
+  own take is held to the lower of his price and the post (since v1584), so it is refused in his words only where the post does not sit under his price
+  (`test/partner-held.mjs`): a friend's take is held more strictly. `boundaryScan` names his -R Pending order from the day under the friend
   price as "Pending under friend price"; the Margin floor block keeps the Floor. `test/partner-friend.mjs`, `test/partner-friend-list.mjs`, and
   `test/friend-roads.mjs` for each road that reads the row's day.
 - **Every salt sale carries the day's Median** (his decision of 04 Dec 2026). `src/drafter.js` `listStamp` stamps `medRM` and `medQty` beside `listRM` and `listQty`: the Median Price at the row's size

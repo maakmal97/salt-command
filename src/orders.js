@@ -442,9 +442,10 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
   let out = typed != null ? outsideBand(typed, held, bandFor(book, product, qty)) : null;
   if (out && !why) { if (!(ctx && ctx.unasked)) return bandRefusal(out, held, qty); out = null; }
   /* 28 Nov 2026: their yes to an offer (`unasked`: anything he typed was asked when he made it) may carry their own card, which on salt's three
-     curves sits down to the -100% post, under the Floor; it is held to the lower of the two there. 07 Dec 2026 (his answer): never a partner's order
-     for a friend, whose card is the friend price (priceFor), never under the Floor: its take is held to that and not the post, so one taken after a
-     costlier lot lifts it is refused in the friend's words, as his own take under his price has been since v1584 */
+     curves sits down to the -100% post, under the Floor; it is held to the lower of the two there, and a partner's own take to the lower of his
+     price and the post (v1584, test/partner-held.mjs tF). 07 Dec 2026 (his answer): never a partner's order for a friend, whose card is the friend
+     price (priceFor), never under the Floor: its take is held to that and never lowered to the post, so one taken after a costlier lot lifts it is
+     refused in the friend's words with the Floor beside it, where his own take is refused in his words only while the post does not sit under his price */
   const bnd = ctx && ctx.unasked ? bandFor(book, product, qty) : null;
   const flHeld = held && held.held !== "friend" && bnd && Number.isFinite(bnd.low) && bnd.low < held.floor ? Object.assign({}, held, { floor: bnd.low, held: null }) : held;
   const under = out ? null : floorRefusal(price, flHeld, qty);   /* never under the floor at this size (rule 5), engine/stages.mjs */
@@ -917,7 +918,11 @@ export async function takeOffer(env, id, now, mirror) {
 }
 /* A TAKEN OFFER WITH NO YES THAT FITS IT IS NEVER STRANDED (06 Oct 2026, Fable's review): its row is queued at the offer's
    figure under a yes that cannot match (its reason for a digest), so the drafter marks it and it waits under Approve, where
-   approving it moves the order as any Accept that came out other than he saw. Once queued, a take finds that yes. */
+   approving it moves the order as any Accept that came out other than he saw. Once queued, a take finds that yes. Unless
+   previewAck refuses it under what holds the take: then nothing is queued and no yes is left for the minute's pass to follow,
+   so Decline is the order's way on. With no yes on file his reason is not read, so his offer made with it under what holds
+   the take (his price where the post does not sit under it, since v1584; the friend price, since the money-owed version) is
+   refused and stranded here: owed, his call (the Opus review of 07 Dec 2026, MEMORY.md, Partner) */
 /* the reason his offer was made with, kept on the row his yes was shown (the preapproval, D1: his alone, never the site's) */
 const shownWhy = (shown) => { const m = shown && shown.row && shown.row.oneOff; return markOk(m) ? m.why : null; };
 async function queueOffer(env, f, off, why, at, mirror, oneWhy) {

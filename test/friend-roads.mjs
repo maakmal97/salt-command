@@ -6,9 +6,9 @@
        crosses and no reading names a friend.
    F2. A taken offer: his offer at the friend price, RM 1,140, once taken books to his -R account unmarked; his offer at RM 1,000 with his reason,
        once taken, books marked RM 140 under their friend price. Taken after the friend price rises, by a costlier lot that lifts the Floor with it or
-       by a higher supplier's price that lifts the Median alone, the take is held to the friend price, never the -100% post under it, and is refused
-       in the friend's words with the Floor itself beside it, as his own take under his price has been since v1584 (his answer of 07 Dec 2026):
-       nothing is drafted, the order stays placed with his yes waiting, and the order says why.
+       by a higher supplier's price that lifts the Median alone, the take is held to the friend price and never lowered to the -100% post under it, and
+       is refused in the friend's words with the Floor itself beside it (his answer of 07 Dec 2026): nothing is drafted, the order stays placed with his
+       yes waiting, and the order says why. That is stricter than his own take, held to the lower of his price and the post (test/partner-held.mjs tF).
    F3. A Modification's flag: a Modification of his -R row dated from the friend day to RM 1,000 is flagged RM 140 under their friend price; the same
        row dated before the day, RM 1,000 over the Floor, draws nothing.
    F4. restateTap's fallback: an agreed order for a friend whose row is not on the book is read on the day its Accept dated it; agreed before the
@@ -167,10 +167,11 @@ export async function run({ ok, skip }) {
     && !!t2.d.oneOff && t2.d.oneOff.side === "under" && t2.d.oneOff.by === 140 && t2.d.oneOff.why === WHY
     && t2.d.flags.includes("One-off: RM 140 under their friend price, his reason: " + WHY + "."),
     "F2 his offer at RM 1,000 with his reason, once taken, books to his -R account marked RM 140 under their friend price, with his reason: " + J(t2));
-  /* his answer of 07 Dec 2026: a friend's take is held to the friend price, as his own is to his price, never the -100% post under it (RM 855 and
-     RM 960 here). His offer at the friend price, RM 1,140, taken once a lot at RM 90 a unit lifts the friend price and the Floor to RM 1,350, is
-     refused in the friend's words, under the Floor too; taken once a supplier's price of RM 900 lifts the Median alone to RM 1,285 over the Floor of
-     RM 900, it is refused in the friend's words with the Floor beside it and not as under the Floor. Either way nothing is drafted and the order says why */
+  /* his answer of 07 Dec 2026: a friend's take is held to the friend price and never lowered to the -100% post under it (RM 855 and RM 960 here),
+     where his own take is held to the lower of his price and the post (test/partner-held.mjs tF). His offer at the friend price, RM 1,140, taken once
+     a lot at RM 90 a unit lifts the friend price and the Floor to RM 1,350, is refused in the friend's words, under the Floor too; taken once a
+     supplier's price of RM 900 lifts the Median alone to RM 1,285 over the Floor of RM 900, it is refused in the friend's words with the Floor beside
+     it and not as under the Floor. Either way nothing is drafted and the order says why */
   const SAID = (e) => "they took your offer, but its row could not be drafted: " + e;
   const t3 = await offerTaken("PD", 1100, 1140, null, [90, 800]), E3 = "RM 1140 is under their friend price of RM 1350 at 12.5 unit, so it cannot be set";
   ok(!!t3.offered && t3.offered[0] === 200 && t3.took === "taken" && t3.take[0] === 409 && t3.take[1] === E3 && t3.take[2] === undefined && !t3.differs
