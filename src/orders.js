@@ -932,7 +932,7 @@ export async function takeOffer(env, id, now, mirror) {
    approving it moves the order as any Accept that came out other than he saw. Once queued, a take finds that yes. Unless
    previewAck refuses it under what holds the take: then nothing is queued and no yes is left for the minute's pass to follow,
    so Decline is the order's way on. With no yes on file his reason is not read, so his offer made with it under what holds
-   the take (his price where the post does not sit under it, since v1584; the friend price, since the money-owed version) is
+   the take (his price where the post does not sit under it, since v1584; the friend price, since v1587) is
    refused and stranded here: owed, his call (the Opus review of 07 Dec 2026, MEMORY.md, Partner) */
 /* the reason his offer was made with, kept on the row his yes was shown (the preapproval, D1: his alone, never the site's) */
 const shownWhy = (shown) => { const m = shown && shown.row && shown.row.oneOff; return markOk(m) ? m.why : null; };
