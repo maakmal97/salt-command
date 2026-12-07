@@ -83,10 +83,6 @@ const PWA_BLOCK = [
   '<meta name="apple-mobile-web-app-title" content="Salt Desk">',
   '<link rel="manifest" href="manifest.webmanifest">',
   '<link rel="apple-touch-icon" href="icon-180.png">',
-  /* THE WAY BACK MUST BE VISIBLE. The master draws its Close control at 22% opacity and
-     lights it on hover, which is right for a mouse and invisible on a phone. Specific
-     enough to win over the master rule without touching it. */
-  '<style>body .exitbtn.exitfix{opacity:.9}</style>',
   '<script>',
   '/* A stable, opaque per-device id so the cloud queue keeps this phone\'s entries under',
   '   their own key (q:<id>) and one device never overwrites another. Local only. */',
@@ -328,16 +324,8 @@ replaceOnce("P7 qPayload device id",
   "function qPayload(cloud){return JSON.stringify({updated:new Date().toISOString(),desk:LAST_UPDATED,queue:cloud?qCloudQueue():queue,vaultHeld:cloud&&vaultPairVersion?queue.filter(qIsVaultKind).map(q=>q.at):undefined},null,1);}",
   "function qPayload(cloud){return JSON.stringify({updated:new Date().toISOString(),desk:LAST_UPDATED,device:(typeof saltDeviceId==='function'?saltDeviceId():'anon'),queue:cloud?qCloudQueue():queue,vaultHeld:cloud&&vaultPairVersion?queue.filter(qIsVaultKind).map(q=>q.at):undefined},null,1);}");
 
-/* P8 THERE IS NO WAY OUT TO OFFER (v376). v332 turned the desk's Close control into a link back
-   to the phone app, because opened from the installed app the desk filled a standalone window
-   with no address bar and a Close that window.close() cannot honour. v376 merged the two: the
-   desk IS the root now, so the link would go to the page it is already on. The control is simply
-   not drawn in this build. The laptop desk keeps it, because there Close writes the queue and
-   stops a real server. Decided at build time for the same reason as before: the built file is
-   never served anywhere else, and SALT_CLOUD is only known after the ping. */
-replaceOnce("P8 exit control not drawn",
-  "  document.body.appendChild(b);})();",
-  "  /* v376: not appended. The desk is the root; there is nowhere back to. */ })();");
+/* P8 (the Close control not drawn) is gone with the control itself, 08 Dec 2026: Close wrote the laptop's queue file
+   and stopped its desk server, both retired, so the master no longer draws it. */
 
 /* ---- guard: the deploy must load nothing off a third-party origin (CSP is self-only) */
 const externals = [];

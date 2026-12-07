@@ -583,33 +583,6 @@ details.rcard>summary .rsum b{color:var(--ink);}
    The head IS the disclosure now. The target is the claim line at --tap, the fold carries
    the answer rather than the word "why", and the ledger is SHORTER by a line per correction
    rather than taller. When there are no notes the head stays a plain div. */
-/* ============ CLOSE THE DESK (v255) ============
-   Quiet, and to the right of the stamp, because it is the last thing you want and should not
-   compete with the first. Crimson only on hover: a button that shouts all day gets pressed by
-   accident, and this one stops the server. */
-.exitbtn{font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.4px;cursor:pointer;
-  padding:4px 11px;border-radius:999px;background:transparent;border:1px solid var(--line);
-  color:var(--dim);display:inline-flex;align-items:center;gap:5px;}
-.exitbtn:hover{color:color-mix(in srgb, var(--salt-ember) 75%, var(--salt-salt));border-color:color-mix(in srgb, var(--salt-ember) 55%, transparent);background:color-mix(in srgb, var(--salt-ember) 8%, transparent);}
-/* v257: PINNED TO THE VIEWPORT, NOT TO THE PAGE. In the header it scrolled away, so on a long
-   tab the way out was wherever you had last scrolled from. Fixed at the top left it is in the
-   same place from every tab and every scroll position.
-   NEARLY INVISIBLE UNTIL WANTED. A quarter opacity is enough to find when you are looking for
-   it and little enough to ignore when you are not; the hover state is the whole button, not a
-   colour change on a solid one. z-index sits under the identity panel at 80, because a modal
-   that could be closed round the edges is worse than one that covers this.
-   IT KEEPS ITS OWN KEYBOARD ROUTE. focus-visible lights it exactly as hover does, so tabbing
-   to it does not land on something the eye cannot see. */
-.exitfix{position:fixed;top:calc(10px + var(--safetop));left:calc(10px + var(--safeleft));z-index:70;opacity:.22;
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:color-mix(in srgb, var(--salt-obsidian) 55%, transparent);
-  transition:opacity .18s ease,color .18s ease,border-color .18s ease,background .18s ease;}
-.exitfix:hover,.exitfix:focus-visible{opacity:1;background:color-mix(in srgb, var(--salt-ember) 10%, transparent);}
-@media (max-width:860px){.exitfix{top:calc(6px + var(--safetop));left:calc(6px + var(--safeleft));padding:3px 9px;font-size:10px;}}
-.byewrap{min-height:70dvh;display:flex;align-items:center;justify-content:center;padding:40px 20px;}
-.byecard{max-width:520px;text-align:center;}
-.byecard h1{font-size:22px;margin:0 0 10px;}
-.byecard p{color:var(--mut);font-size:14px;line-height:1.6;margin:0 0 8px;}
-.byecard .q{color:var(--gold);font-weight:700;}
 /* the sticky first column carries a name AND a pill AND sometimes a state badge, so it is
    told to take the room rather than fold them (Liquid Glass: a taller row beats hidden text,
    and a wider column beats a pill broken across two lines) */
@@ -1290,7 +1263,7 @@ body.navopen .navveil{opacity:1;pointer-events:auto;}
 .sec.on.switching>*:nth-child(n+9){animation:none;}   /* below the fold; never held invisible */
 @keyframes childin{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 /* buttons press; the primary lifts. transform is additive to the hover rules above. */
-.tab,.vbtn,.viewsw button,.prodsw button,.exitbtn{
+.tab,.vbtn,.viewsw button,.prodsw button{
   transition:background .16s ease,background-color .16s ease,border-color .16s ease,
              color .16s ease,transform .12s ease,box-shadow .16s ease;}
 .vbtn:hover{transform:translateY(-1px);}
@@ -4656,7 +4629,7 @@ html[data-tod="register"] body,body{background:var(--salt-obsidian);color:var(--
    the display face from body. The list is the desk's whole figure vocabulary. ---- */
 h2,.kick,.tab,.navct,.sub,.sub2,.chip,.tag,.rtag,.etype,.lclabel,.gem,.starpill,
 .sbadge,.pbadge,.pscope,.prodsw button,.vpill,.viewsw button,
-.vbtn,.exitbtn,.badge,.warnpill,.apchip,.aprail,.apdow,.apday .apdn,
+.vbtn,.badge,.warnpill,.apchip,.aprail,.apdow,.apday .apdn,
 .apside .apm,.apside .apbig,.appop .apname,.appop td,
 .kpi .l,.kpi .v,.cardh .sub,.lhead,.lrow,.lmove,.lcol,.ldate,.lparty,.ecode,.eref,.lagreed,
 .lof,.lwas,.submar,.rchip,.pchip,.sevh .cnt,.obsk,.obsm,.obsc,.obsevh,
@@ -4666,10 +4639,10 @@ h2,.kick,.tab,.navct,.sub,.sub2,.chip,.tag,.rtag,.etype,.lclabel,.gem,.starpill,
 details.rcard>summary .rsum,.fintab tr.grp td,.totop,.fabtn,
 input,select,textarea,button{font-family:var(--salt-font-mono);}
 .dsclead,.dsc,.insight,.note,.stand-note,.actp,.obst,.obsb,.obsev li,
-.evo .txt,.nsw,.nswhy,.apsub,.byecard p,.qmeta,.cardh,.nsh,details.obsec>summary,
+.evo .txt,.nsw,.nswhy,.apsub,.qmeta,.cardh,.nsh,details.obsec>summary,
 details.rcard>summary .rname,.kpi .n,.appop .apact,
 .cardh{font-family:var(--salt-font-display);}
-h1,.byecard h1{font-family:var(--salt-font-display);font-weight:300;letter-spacing:.04em;line-height:1.1;
+h1{font-family:var(--salt-font-display);font-weight:300;letter-spacing:.04em;line-height:1.1;
   background:var(--salt-gradient-title);-webkit-background-clip:text;background-clip:text;color:transparent;}
 /* the section label is an eyebrow: copper mono caps and a brass rule running out */
 h2{font-size:11.5px;font-weight:600;letter-spacing:.18em;color:var(--salt-copper);margin:30px 0 12px;white-space:nowrap;}
@@ -4783,10 +4756,6 @@ details.rcard>summary .rname{font-size:16px;font-weight:500;}
 /* v684: the rail stands beside the page everywhere but a touch screen at 860px or below; its width and
    its stickiness are the recipe's, scoped the same way, and the bar carries the brand there */
 @media(min-width:1080px){.railbrand{display:none;}}
-.exitbtn{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;border-color:var(--salt-line-faint);color:var(--salt-mist);}
-.exitbtn:hover{color:var(--salt-ember);border-color:color-mix(in srgb, var(--salt-ember) 55%, transparent);background:color-mix(in srgb, var(--salt-ember) 8%, transparent);}
-.exitfix{background:var(--salt-pane);}
-.byecard .q{color:var(--salt-brass);}
 
 /* ---- 6. THE PARTS STRIP AND THE SWITCHERS: the TabStrip pill, the active one in glass ---- */
 .vnav{margin:0 0 16px;max-width:560px;}
@@ -16881,50 +16850,6 @@ function replayAmend(t){
   return out;
 }
 /* jump to an entry card by its E-code and flash it briefly */
-/* ============ MARK A PENDING ORDER FROM ITS OWN CARD (v253) ============
-   IT QUEUES, IT DOES NOT WRITE. Every other entry on this desk rides salt_queue.json and is
-   committed on the next run, and a button that edited the ledger directly would be the one
-   path that bypassed that. So this pushes exactly the payload the Transaction tab would have
-   pushed, and the overlay shows it as Provisional until it is committed.
-   THE FIGURES COME FROM THE ORDER, NOT FROM A FORM. A pending order has paid nothing and
-   moved nothing by definition, so Paid is its whole total, Delivered is its whole quantity,
-   and Completed is both. There is nothing to type and therefore nothing to mistype.
-   IT IS OFFERED ONLY ON A PENDING ORDER. Part-paid and part-delivered orders have a real
-   arithmetic question behind them, how much, and that belongs on the Transaction tab where
-   the figures can be entered and checked. */
-/* ============ CLOSE THE DESK (v255) ============
-   THE QUEUE IS FLUSHED FIRST AND THE CLOSE WAITS ON IT. Everything typed into this desk lives
-   in memory until it is written to salt_queue.json, so closing the window before the write
-   lands would lose it silently. qFlush returns the write, so the close hangs off its promise
-   rather than off a timer and a hope.
-   THEN /bye, WHICH THE SERVER ALREADY UNDERSTANDS. It is the same route pagehide beacons, so
-   the server stops on the next tick rather than idling for its watchdog timeout. sendBeacon
-   first because it survives the window going away; fetch with keepalive behind it for the
-   case where sendBeacon is unavailable.
-   AND A HONEST FALLBACK. window.close() is refused by every browser for a window the user
-   opened themselves, so it works from the launcher's app window and not from an ordinary tab.
-   Rather than appear to do nothing, the page says plainly that the server has stopped and the
-   window can be closed. */
-function deskExit(){
-  const n=queue.length;
-  if(n&&!confirm(n+' uncommitted entr'+(n===1?'y':'ies')+' will be written to the queue file and picked up on the next run.\n\nClose the desk?'))return;
-  const bye=()=>{
-    try{if(navigator.sendBeacon)navigator.sendBeacon('/bye');}catch(e){}
-    try{fetch('/bye',{keepalive:true}).catch(()=>{});}catch(e){}
-    setTimeout(()=>{
-      try{window.open('','_self');}catch(e){}
-      try{window.close();}catch(e){}
-      setTimeout(()=>{
-        document.body.innerHTML='<div class="byewrap"><div class="byecard">'
-          +'<h1>The desk is closed.</h1>'
-          +'<p>The server has been told to stop'+(n?' and <span class="q">'+n+' entr'+(n===1?'y is':'ies are')+'</span> written to the queue file':'')+'.</p>'
-          +'<p>This window was opened by you rather than by the launcher, so the browser will not let a page close it. Close the tab and the black window behind it.</p>'
-          +'</div></div>';
-      },500);
-    },150);
-  };
-  try{Promise.resolve(cloudMode()?0:qFlush()).then(bye,bye);}catch(e){bye();}   /* the cloud desk writes no queue on Close: only the recovery panel sends */
-}
 /* THE ROW AS A PERSON NAMES IT. On an R2 row the counterparty field holds the associate and the
    buyer is the downstream, so reading row.customer as "the buyer" would put the associate in the
    Buyer box and every diff line would be wrong. attributionOf is the one place that knows. */
@@ -25157,15 +25082,6 @@ document.getElementById('tabs').onclick=e=>{const b=e.target.closest&&e.target.c
   });
   window.__railMark=mark; mark();
 })();
-/* built once and never re-rendered: every other header control lives inside #meta, which is
-   rewritten whenever the stamp or the role changes, and a button that vanishes mid-click is
-   worse than no button */
-(function(){const b=document.createElement('button');
-  b.className='exitbtn exitfix';b.type='button';
-  b.title='Write the queue, stop the server and close the desk';
-  b.innerHTML='&#10005; Close';
-  b.onclick=deskExit;
-  document.body.appendChild(b);})();
 /* v371: the narrow rail is a menu. All of it is CSS; this is the toggle and the three ways
    out, and choosing a tab is the fourth, closed from switchTab so every road out goes
    through one line. Opening moves focus onto the active tab, so a keyboard can walk the menu

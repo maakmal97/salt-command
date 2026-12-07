@@ -4683,7 +4683,8 @@ await (async () => {
   ok(/--safetop:env\(safe-area-inset-top,0px\)/.test(m), "the top inset is a variable the sheet reads");
   ok(/--safebot:env\(safe-area-inset-bottom,0px\)/.test(m), "and so is the bottom one");
   ok(/\.deskbar\{position:sticky;top:var\(--safetop\)/.test(m), "the sticky bar starts below the strip, not at zero");
-  ok(/\.exitfix\{position:fixed;top:calc\(10px \+ var\(--safetop\)\)/.test(m), "and so does the exit control");
+  /* 08 Dec 2026: the fixed Close control, which wrote the laptop's queue file and stopped its desk server, left with both */
+  ok(!/\bexit(?:btn|fix)\b|\bdeskExit\b|\bbye(?:card|wrap)\b/.test(m), "and the laptop's Close control, pinned in the corner over the strip, is gone");
   /* the variables exist so this is TESTABLE: env() cannot be forced in a desktop browser, and
      an untestable fix for a device nobody here has is a guess. Measured with --safetop 59px,
      the iPhone 15 Pro figure: nothing interactive lands in the strip or under the island. */
