@@ -7,7 +7,7 @@
  *       the mesh a strip, the time line shown at the end, the rail's tab bar grown to the foot, the panes' queue up to 440px); under 960px none is written
  *   W2  the rail has no foot, and every place's head carries the status: the live word, the clock and the shop's state as a control; on every width
  *       (22 Nov 2026: no place carries data-wide any more)
- *   W3  every bar says one thing: Live or Offline, and Open, Closed or Paused to its next change
+ *   W3  every bar says one thing: Live or Offline, and Open, Closed or Paused until its next change (v1588 part 8: Open until, Closed, opens, Paused until)
  *   W4  the state is a 44px control in every bar, and a tap on any of them goes to Shop hours
  * Geometry is measured in Chromium (the session's shots at 390, 1000, 1180, 1440, 1536 and 1920); jsdom lays nothing out, so these read markup, rules and state.
  * 22 Nov 2026 (the place head, his answers of 22 Nov 2026; Ambient 0.7.32): the status left the hero for the head's second row, the same on every place and width, and in a
@@ -77,11 +77,11 @@ export async function run({ ok }) {
     const same = () => all.every((c) => c.textContent === hero.textContent && c.hidden === hero.hidden && c.className === hero.className && c.getAttribute("aria-label") === hero.getAttribute("aria-label"));
     /* 22 Nov 2026 (the place head): the live line and the state are Ambient's amb-status parts, a dot and its word each, in the same words in every place */
     ok(lives.length === 5 && lives.every((l) => l.className === "amb-status__live abarlive on" && l.textContent === "Live" && l.firstElementChild.classList.contains("amb-chip__dot")), "every bar reads Live while his reads reach the Counter: " + JSON.stringify(lives.map((l) => l.textContent)));
-    ok(all.length === 5 && !hero.hidden && /^Open to /.test(hero.textContent) && same() && hero.classList.contains("amb-status__state") && !hero.classList.contains("amb-chip") && !!hero.querySelector(".amb-chip__dot"),
+    ok(all.length === 5 && !hero.hidden && /^Open until /.test(hero.textContent) && same() && hero.classList.contains("amb-status__state") && !hero.classList.contains("amb-chip") && !!hero.querySelector(".amb-chip__dot"),
       "and the shop's state in the same words in every place: " + JSON.stringify(all.map((c) => [c.hidden, c.textContent])));
     status = { open: false, source: "manual", nextChange: new Date(Date.now() + 3600000).toISOString(), nextOpen: new Date(Date.now() + 3600000).toISOString() };
     await again();
-    ok(/^Paused to /.test(hero.textContent) && same() && all.every((c) => c.classList.contains("ashop--paused") && c.classList.contains("amb-status__state--warn")), "each follows when the shop is paused: " + JSON.stringify(all.map((c) => [c.textContent, c.className])));
+    ok(/^Paused until /.test(hero.textContent) && same() && all.every((c) => c.classList.contains("ashop--paused") && c.classList.contains("amb-status__state--warn")), "each follows when the shop is paused: " + JSON.stringify(all.map((c) => [c.textContent, c.className])));
     mode = "down";
     await again();
     ok(lives.every((l) => l.className === "amb-status__live abarlive amb-status__live--off off" && l.textContent === "Offline"), "and each reads Offline once his read cannot reach the Counter: " + lives.map((l) => l.textContent));

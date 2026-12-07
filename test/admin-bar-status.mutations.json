@@ -20,8 +20,8 @@
  {
   "name": "open says no time",
   "file": "stmt/owner.js",
-  "find": "txt=(h.open?'Open':paused?'Paused':'Closed'); when=w?' to '+w:'';",
-  "replace": "txt=(h.open?'Open':paused?'Paused':'Closed'); when='';"
+  "find": "txt=BAR_STATE[bk][0]; when=w?BAR_STATE[bk][1]+w:'';",
+  "replace": "txt=BAR_STATE[bk][0]; when='';"
  },
  {
   "name": "a read that cannot go stays Live",
@@ -68,7 +68,7 @@
  {
   "name": "the chip is not named with its tap",
   "file": "stmt/owner.js",
-  "find": "        hb.setAttribute('aria-label',txt+when+'. Tap to change');",
+  "find": "        hb.setAttribute('aria-label',txt+when+'. Change the hours');",
   "replace": ""
  },
  {
@@ -78,10 +78,34 @@
   "replace": "    try{ var t=document.getElementById('makerNowCard');"
  },
  {
-  "name": "the chip says until",
+  "name": "v1588 part 8: Open says to again",
   "file": "stmt/owner.js",
-  "find": "when=w?' to '+w:'';",
-  "replace": "when=w?' until '+w:'';"
+  "find": "open:['Open',' until ']",
+  "replace": "open:['Open',' to ']"
+ },
+ {
+  "name": "v1588 part 8: Paused says to again",
+  "file": "stmt/owner.js",
+  "find": "paused:['Paused',' until ']",
+  "replace": "paused:['Paused',' to ']"
+ },
+ {
+  "name": "v1588 part 8: Closed says to again",
+  "file": "stmt/owner.js",
+  "find": "closed:['Closed',', opens ']",
+  "replace": "closed:['Closed',' to ']"
+ },
+ {
+  "name": "v1588 part 8: the state's name says Tap to change again",
+  "file": "stmt/owner.js",
+  "find": "txt+when+'. Change the hours'",
+  "replace": "txt+when+'. Tap to change'"
+ },
+ {
+  "name": "v1588 part 8: Live's title speaks of him again",
+  "file": "stmt/owner.js",
+  "find": "the Counter answered your last read.",
+  "replace": "the Counter answered his last read."
  },
  {
   "name": "an override is never Paused",

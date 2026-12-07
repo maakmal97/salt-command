@@ -153,7 +153,7 @@ export async function run({ ok, pageWork }) {
     const live = D.getElementById("aBarLive");
     ok(live.matches(".amb-status__live") && live.querySelector(".amb-chip__dot") && live.textContent === "Live" && !live.querySelector(".amb-status__word"), "Live is a dot and its word, which every phone draws: " + live.outerHTML.slice(0, 120));
     const hb = D.getElementById("aBarHours"), lab = hb.querySelector(".amb-status__label");
-    ok(hb.matches(".amb-status__state") && lab && /^(Open|Closed|Paused)/.test(lab.textContent) && (!lab.querySelector(".amb-status__word") || /^ to /.test(lab.querySelector(".amb-status__word").textContent)),
+    ok(hb.matches(".amb-status__state") && lab && /^(Open|Closed|Paused)/.test(lab.textContent) && (!lab.querySelector(".amb-status__word") || /^( until |, opens )/.test(lab.querySelector(".amb-status__word").textContent)),
       "the state is a dot and its label, when it next changes a word a phone does without: " + hb.outerHTML.slice(0, 160));
   } finally { p.w.close(); }
   const tie = { ok: true, clean: true, faults: [], waiting: [], orders: 3, v: 1544, at: "2026-11-22T08:00:00Z" };

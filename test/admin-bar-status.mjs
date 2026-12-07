@@ -39,16 +39,18 @@ export async function run({ ok }) {
     ok(!!live && live.className === "amb-status__live abarlive on" && live.textContent === "Live" && live.firstElementChild.classList.contains("amb-chip__dot")
       && live.matches("#mHome > .amb-head > .amb-status > :first-child") && !D.querySelector("header.amb-hero .abarlive, .amb-hero__time"),
       "Salt Admin's status row reads Live, a dot and its word, the dot lit, while his reads reach the Counter: " + JSON.stringify(live && [live.className, live.textContent]));
+    /* v1588 part 8 (Fable's place head review, L5): its title speaks to him, not of him */
+    ok(live.title === "Online: the Counter answered your last read.", "Live's title says your last read: " + JSON.stringify(live.title));
     /* 22 Nov 2026 (the place head): the state is Ambient's amb-status__state, a quiet button with a label, not a glass chip; Open takes the gain's dot (--pos), and its moment is a word of its own */
     const labelOf = () => hrs.querySelector(":scope > .amb-status__label"), wordOf = () => hrs.querySelector(":scope > .amb-status__label > .amb-status__word");
-    ok(!!hrs && !hrs.hidden && hrs.textContent === "Open to " + until && hrs.classList.contains("amb-status__state") && hrs.classList.contains("amb-status__state--pos") && !hrs.classList.contains("amb-status__state--warn")
+    ok(!!hrs && !hrs.hidden && hrs.textContent === "Open until " + until && hrs.classList.contains("amb-status__state") && hrs.classList.contains("amb-status__state--pos") && !hrs.classList.contains("amb-status__state--warn")
       && !hrs.classList.contains("amb-chip") && !hrs.classList.contains("ashop--closed"),
-      "and Open to the next change, off the hours his page reads, a quiet button of the status row: " + JSON.stringify(hrs && [hrs.hidden, hrs.textContent, hrs.className, until]));
-    ok(!!labelOf() && labelOf().firstChild.textContent === "Open" && !!wordOf() && wordOf().textContent === " to " + until,
+      "and Open until the next change (v1588 part 8: the Counter's words), off the hours his page reads, a quiet button of the status row: " + JSON.stringify(hrs && [hrs.hidden, hrs.textContent, hrs.className, until]));
+    ok(!!labelOf() && labelOf().firstChild.textContent === "Open" && !!wordOf() && wordOf().textContent === " until " + until,
       "its label says Open and the moment it next changes is a word of its own, which a phone does without: " + JSON.stringify([labelOf() && labelOf().textContent, wordOf() && wordOf().textContent]));
     /* 20 Oct 2026 (canvas V26, his yes): the hours are a control, named with what a tap does, and a tap goes to Shop hours. 22 Oct 2026 (canvas Needs you):
        a glowing status chip at the bar's top right, its dot the system's glyph. 22 Nov 2026 (the place head): the dot is the first of the button, then its label */
-    ok(hrs.tagName === "BUTTON" && hrs.getAttribute("data-act") === "bar.hours" && hrs.getAttribute("aria-label") === "Open to " + until + ". Tap to change" && !!hrs.querySelector(".amb-chip__dot") && hrs.firstElementChild.classList.contains("amb-chip__dot"),
+    ok(hrs.tagName === "BUTTON" && hrs.getAttribute("data-act") === "bar.hours" && hrs.getAttribute("aria-label") === "Open until " + until + ". Change the hours" && !!hrs.querySelector(".amb-chip__dot") && hrs.firstElementChild.classList.contains("amb-chip__dot"),
       "the state is a button named with what a tap does: " + (hrs.getAttribute("aria-label") || ""));
     /* 18 Nov 2026 (his answers B and D): the chip follows the time line, and the hero ends in its two moves, Ledger check and Approve, which a phone shows on Orders alone.
        22 Nov 2026 (the place head): the head's status row holds them in order, Live, the time, the state, Supply tight, then at its end Ledger and Approve, on every width */
@@ -64,12 +66,12 @@ export async function run({ ok }) {
     ok(reads.filter((r) => r === "/hours").length === 0, "and the bar sends no read of its own: " + JSON.stringify(reads.filter((r) => r === "/hours")));
     status = { open: false, source: "schedule", nextChange: next.toISOString(), nextOpen: next.toISOString() };
     await again();
-    ok(hrs.textContent === "Closed to " + n.weekday + " " + n.hour + ":" + n.minute && hrs.classList.contains("ashop--closed") && !hrs.classList.contains("ashop--paused") && !/amb-status__state--/.test(hrs.className),
-      "Closed, said in its word, to the day and time it opens, when the shop is shut by its hours, its dot the third ink: " + JSON.stringify([hrs.textContent, hrs.className]));
+    ok(hrs.textContent === "Closed, opens " + n.weekday + " " + n.hour + ":" + n.minute && hrs.classList.contains("ashop--closed") && !hrs.classList.contains("ashop--paused") && !/amb-status__state--/.test(hrs.className),
+      "Closed, said in its word, then opens and the day and time it opens, when the shop is shut by its hours, its dot the third ink: " + JSON.stringify([hrs.textContent, hrs.className]));
     status = { open: false, source: "manual", nextChange: soon.toISOString(), nextOpen: soon.toISOString() };
     await again();
-    ok(hrs.textContent === "Paused to " + until && hrs.classList.contains("ashop--paused") && hrs.classList.contains("amb-status__state--warn") && !hrs.classList.contains("ashop--closed"),
-      "Paused, said in its word, to the moment his override ends, when he has shut the shop for now, its dot a warning's: " + JSON.stringify([hrs.textContent, hrs.className]));
+    ok(hrs.textContent === "Paused until " + until && hrs.classList.contains("ashop--paused") && hrs.classList.contains("amb-status__state--warn") && !hrs.classList.contains("ashop--closed"),
+      "Paused, said in its word, until the moment his override ends, when he has shut the shop for now, its dot a warning's: " + JSON.stringify([hrs.textContent, hrs.className]));
     mode = "down";
     await again();
     ok(live.className === "amb-status__live abarlive amb-status__live--off off" && live.textContent === "Offline" && live.firstElementChild.classList.contains("amb-chip__dot"),

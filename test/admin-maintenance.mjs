@@ -227,7 +227,7 @@ export async function run({ ok, pageWork }) {
     const chip = p.d.getElementById("aBarHours");
     await p.tap("nav.needs");
     const need = p.d.querySelector('[data-need="w:maint"]');
-    ok(!!chip && !chip.hidden && /^Maintenance to /.test(t(chip)) && !!need && /Under maintenance until/.test(t(need)),
+    ok(!!chip && !chip.hidden && /^Maintenance until /.test(t(chip)) && !!need && /Under maintenance until/.test(t(need)),
       "filed, the bar's chip says Maintenance and Needs you carries its card: " + t(chip) + " | " + t(need));
     await p.tap("nav.shop"); await p.tap("part.shop.hours");
     await p.tap("maint.switch");

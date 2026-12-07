@@ -2412,6 +2412,7 @@ export const OWNER_JS = `
     try{ var t=new Date(iso), a=f(t), n=f(new Date()), hm=a.hour+':'+a.minute;
       return a.day===n.day&&a.month===n.month?hm:t.getTime()-Date.now()<6*86400000?a.weekday+' '+hm:a.day+' '+a.month; }catch(e){ return ''; }
   }
+  var BAR_STATE={open:['Open',' until '], paused:['Paused',' until '], closed:['Closed',', opens ']};
   function barDraw(){
     var live=document.getElementById('aBarLive'), hrs=document.getElementById('aBarHours'); if(!live||!hrs) return;
     var on=barNet&&navigator.onLine!==false&&!document.body.classList.contains('ended');
@@ -2422,7 +2423,7 @@ export const OWNER_JS = `
       lv.setAttribute('data-on',String(on));
       /* 22 Nov 2026 (the place head): a dot and its word in the status row on every width, the gain's colour while live and the loss's while not */
       lv.className='amb-status__live abarlive '+(on?'on':'amb-status__live--off off');
-      lv.title=on?'Online: the Counter answered his last read.':'Offline: this device cannot reach the Counter just now.';
+      lv.title=on?'Online: the Counter answered your last read.':'Offline: this device cannot reach the Counter just now.';
       lv.innerHTML='<span class="amb-chip__dot"></span>'+(on?'Live':'Offline');
     });
     var h=makerHours&&makerHours.status, at=h&&(h.open?h.nextChange:h.nextOpen), txt='', tone='', when='';
@@ -2430,10 +2431,12 @@ export const OWNER_JS = `
       /* 22 Oct 2026 (canvas Needs you): Open, Closed, or Paused for a shop shut by his override for now, each to its next change */
       var w=at?barWhen(at):'', paused=!h.open&&h.source==='manual';
       tone=h.open?'':paused?' ashop--paused':' ashop--closed';
-      txt=(h.open?'Open':paused?'Paused':'Closed'); when=w?' to '+w:'';
+      /* v1588 part 8 (Fable's place head review, L5): in the Counter's words for the same fact, Open until 22:00, Paused until 14:00, Closed, opens 08:00 */
+      var bk=h.open?'open':paused?'paused':'closed';
+      txt=BAR_STATE[bk][0]; when=w?BAR_STATE[bk][1]+w:'';
     }
     /* 17 Nov 2026: under his maintenance switch the chip says so, to when it lifts */
-    var mu=maintUntil(); if(mu){ var mw=barWhen(mu); tone=' ashop--paused'; txt='Maintenance'; when=mw?' to '+mw:''; }
+    var mu=maintUntil(); if(mu){ var mw=barWhen(mu); tone=' ashop--paused'; txt='Maintenance'; when=mw?' until '+mw:''; }
     /* the glowing dot and the words, named with what a tap does */
     /* 15 Nov 2026: a glass chip in Needs you's hero, its dot for something live; Open, Closed or Paused said in its word, the mesh carrying no colour of state */
     /* 18 Nov 2026 (his answer B): every place's bar carries the chip (data-barhours), one status wherever he is; Needs you's is the one a phone shows */
@@ -2444,7 +2447,7 @@ export const OWNER_JS = `
         hb.innerHTML='<span class="amb-chip__dot"></span>';
         var hl=document.createElement('span'); hl.className='amb-status__label'; hl.textContent=txt; hb.appendChild(hl);
         if(when){ var hw=document.createElement('span'); hw.className='amb-status__word'; hw.textContent=when; hl.appendChild(hw); }
-        hb.setAttribute('aria-label',txt+when+'. Tap to change');
+        hb.setAttribute('aria-label',txt+when+'. Change the hours');
       }
       if(hb.hidden===!!txt) hb.hidden=!txt;
     });
