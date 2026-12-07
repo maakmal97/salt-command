@@ -38,5 +38,10 @@
   "name": "K2: forecast's key loses its book",
   "find": "renderMemo('forecast|'+PROD,()=>forecastNow())",
   "replace": "renderMemo('forecast',()=>forecastNow())"
+ },
+ {
+  "name": "K7: a held eachBook prices another book through the engine as it ends",
+  "find": "const out={};live.forEach(p=>{out[p]=got[p];});return out;}",
+  "replace": "const out={};live.forEach(p=>{out[p]=got[p];});const o=live.find(p=>p!==PROD);if(o)SNAPSHOT_ENGINE.cardQuote(snapCtx(),o,tierCustomers()[0],1);return out;}"
  }
 ]

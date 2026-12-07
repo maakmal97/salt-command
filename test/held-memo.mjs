@@ -10,6 +10,9 @@
  *   K4  a throw inside eachBook's function, made while its memo is held, still drops it
  *   K5  a render's memo is neither replaced nor dropped by a recompute() or an eachBook() inside it, and they read and write it
  *   K6  one bare recompute() adds exactly one SALT_PERF recompute, and a bare eachBook() one a live book
+ *   K7  (review round 1) every pxCost|, tierAt| and suggest| key a held recompute() or allActions() asks of the engine names the book in
+ *       view at the call, for each live book in view: the engine's cost stack reads the walk in view (snapCtx().W), so a key naming
+ *       another book would hold that book's price off the wrong walk for the rest of the task
  * Every assertion is red under its own mutation (test/held-memo.mutations.json). Invented codes only. */
 import { openMaster } from "../tools/payload.mjs";
 
@@ -154,5 +157,28 @@ export async function run({ ok }) {
       return {one:one,last:last&&last.k,each:each,live:liveBooks().length};})()`);
     ok(!k6.none && k6.one === 1 && k6.last === "recompute" && k6.each === k6.live && k6.live >= 2,
       "K6: one bare recompute() adds exactly one SALT_PERF recompute, and a bare eachBook() one a live book: " + J(k6));
+
+    /* K7: the book-named engine keys, each against the book in view at its call (a string prefix, never a regexp across the eval) */
+    const k7 = rd(`(function(){
+      var C=snapCtx(),m0=C.memo,H=window.__hm,keepP=PROD,out={views:[],recompute:0,allActions:0,held:0,books:{},kinds:{},off:[]},task='';
+      C.memo=function(k,f){
+        var kind=['pxCost','tierAt','suggest'].filter(function(x){return k.indexOf(x+'|')===0;})[0];
+        if(kind){var parts=k.split('|'),book=kind==='suggest'?parts[2]:parts[1];
+          if(task){out[task]++;if(RENDER_MEMO!==null)out.held++;}
+          out.kinds[kind]=(out.kinds[kind]||0)+1;out.books[book]=1;
+          if(book!==PROD&&out.off.length<5)out.off.push(kind+' names '+book+' while '+PROD+' is in view, in '+(task||'setProd'));}
+        return m0.call(this,k,f);};
+      try{
+        liveBooks().forEach(function(p){
+          setProd(p);out.views.push(PROD);
+          H.fresh();task='recompute';recompute();
+          H.fresh();task='allActions';allActions();task='';
+        });
+      }finally{C.memo=m0;setProd(keepP);H.fresh();}
+      out.books=Object.keys(out.books).sort();
+      return out;})()`);
+    ok(Array.isArray(k7.views) && k7.views.length >= 2 && Array.isArray(k7.off) && k7.off.length === 0 && k7.allActions > 0 && k7.held === k7.recompute + k7.allActions
+      && (k7.kinds || {}).pxCost > 0 && (k7.kinds || {}).tierAt > 0 && Array.isArray(k7.books) && k7.books.length >= 2,
+      "K7: every pxCost|, tierAt| and suggest| key a held recompute() or allActions() asks of the engine, for each live book in view, names the book in view at the call: " + J(k7));
   } finally { try { w.close(); } catch (e) { /* best effort */ } }
 }

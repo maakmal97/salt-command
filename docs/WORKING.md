@@ -335,8 +335,9 @@ Each of these stayed green, or read clean, through a real fault.
   for the ledger lists) and the readers' identities; inside a render they also read `RENDER_MEMO` (`allActions` once a
   render, `approachSplit` once a book in view), dropped in a `finally`. A test that edits a ledger row in place must go
   through `applyOverlay()` (or push onto a list, which moves its length) or the kept answer stands; one that must see a
-  fresh walk sets `SESSION_MEMO=null`. A probe that changes state from inside a builder and reads either again gets the
-  first answer; read outside a render. Count the work by wrapping `allActionsNow` and `approachSplitNow`, since a memo
+  fresh walk sets `SESSION_MEMO=null`. A probe that changes state from inside a builder, or from inside a bare
+  `recompute()` or `eachBook()` (each holds `RENDER_MEMO` for its own length through `taskMemo` since 07 Dec 2026), and
+  reads either again gets the first answer; read outside a render and outside those two. Count the work by wrapping `allActionsNow` and `approachSplitNow`, since a memo
   hit is a call, and expect none on a warm desk. No kept key holds a name: the vault term of `badgeKey` and a chart's
   signature carry `keyHash` of the names and of the config, and `lockVault` empties `SESSION_MEMO`, the rail's count
   and every kept chart.

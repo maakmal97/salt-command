@@ -15152,7 +15152,8 @@ function eachBookNow(fn){const keep=PROD,live=liveBooks(),order=live.indexOf(kee
    badge) and approachSplit twenty times across four books: 2 and 20 calls, about 170 of its 230 ms, measured in jsdom.
    render() opens RENDER_MEMO and closes it in a finally, so a read inside one render is made once and reused, and a
    read outside a render (a tap, apLoad's or ordLoad's continuation, a chart drawn after the script loads, the suite, a
-   tool) computes fresh. Nothing inside a render changes the book, the vault, a filter or storage, and render() is
+   tool) computes fresh, except inside a bare recompute() or eachBook(), which holds the memo for its own length (taskMemo,
+   below, 07 Dec 2026). Nothing inside a render changes the book, the vault, a filter or storage, and render() is
    synchronous, so there is nothing to invalidate. NOTHING IN RENDER_MEMO SURVIVES THE RENDER, because actions() carries ID() text:
    names while the vault is open, and the lock is lockVault(); render(). (From F1, 19 Oct 2026, the To do list, the band and each book's approach
    list ALSO live in sessionMemo, below, against the whole of badgeKey including the vault, so a lock still never serves a name.) A reader whose answer moves with the book in
