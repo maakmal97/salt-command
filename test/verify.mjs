@@ -9632,6 +9632,8 @@ await (async () => {
 /* ---- Statements: the price list, the order book and the desk's relay (06 Sep 2026) ---- */
 section("Statements — the price list, the order book and the desk's relay (v499)");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const PL = await import("../tools/pricelist.mjs");
   const { shipAccounts, renderPayJs, mastersPresent, payJs } = await import("../tools/paysync.mjs");
   const { PAY_ACCOUNTS } = await import("../stmt/pay.js");
@@ -9734,7 +9736,7 @@ await (async () => {
   const rec = { u: un, issued: "2026-09-01", issues: ["2026-09-01"], verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", body: "<p>CX0-AA</p>" }] })), prices: listSealed };
   const kv = new KV(); await kv.put("u:" + un, JSON.stringify(rec));
-  const senv = { STMT: kv, STMT_MASTER: "master-pass", STMT_DESK_KEY: "desk-key" };
+  const senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: "master-pass", STMT_DESK_KEY: "desk-key" };
   const sreq = (path, opts = {}) => new Request("https://k7m3p2.example" + path, opts);
   const sj = (path, body, headers = {}) => sreq(path, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
   const page = await stmtWorker.fetch(sreq("/?u=" + un), senv);
@@ -9788,7 +9790,7 @@ await (async () => {
     "neither the rail nor a payment is taken before the order is acknowledged (v694; it was ready)");
   ok((await stmtWorker.fetch(sreq("/desk/orders"), senv)).status === 401
     && (await stmtWorker.fetch(sreq("/desk/orders", { headers: { "X-Stmt-Desk": "wrong" } }), senv)).status === 401
-    && (await stmtWorker.fetch(sreq("/desk/orders", { headers: { "X-Stmt-Desk": "desk-key" } }), { STMT: kv })).status === 401,
+    && (await stmtWorker.fetch(sreq("/desk/orders", { headers: { "X-Stmt-Desk": "desk-key" } }), { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv })).status === 401,
     "the desk routes refuse without the key, with a wrong key, and when the site holds no key at all");
   const D = { "X-Stmt-Desk": "desk-key" };
   b = await (await stmtWorker.fetch(sreq("/desk/orders", { headers: D }), senv)).json();
@@ -18212,6 +18214,8 @@ await (async () => {
 })();
 section("S9 9.1: Salt Admin opens on Needs you, a card a thing with its one action on it");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* THE PLAN'S SECTION 5 (his "all recommended" of 24 Sep 2026): his home is what waits on him, each card
      carrying the action it needs. Driven end to end on his rendered page against the real Worker: an
      associate's link waiting, a customer locked out by ten misses from one address, a code with no account,
@@ -18240,7 +18244,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, STMT_HANDOVER_KEY: HANDOVER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, STMT_HANDOVER_KEY: HANDOVER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -18344,6 +18348,8 @@ await (async () => {
 })();
 section("S9 9.2: Accounts is one list for Send and Review, found by a word, narrowed by a filter, a row opening its card, among five places");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* THE PLAN'S SECTION 5: Accounts replaces Send and Review with one list, chips for how and when each was
      opened, alerts, owes, locked and no account, a search and filters above it, and a row opening the account.
      Salt Admin's places are the App bar's on a phone and the Desk rail's on a desk. Driven on his rendered page
@@ -18367,7 +18373,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: "mp-s9-2", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: "mp-s9-2", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -18455,6 +18461,8 @@ ok(D.querySelector('#afil button[data-f="owes"]').getAttribute("aria-pressed") =
 })();
 section("S9 9.5: View as them opens the customer's page read only, under a banner naming whose it is, and Back to accounts returns to that account");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* THE PLAN'S SECTION 5: View as them, read only, with their orders. His bar says "Viewing as <username>,
      read only" and its one control is Back to accounts, which lands on Accounts with that account open, never
      on a "Signed out" line about an account he never signed into. */
@@ -18474,7 +18482,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -18525,6 +18533,8 @@ await (async () => {
 })();
 section("S9 9.6: Send them in turn makes each account's link as its turn opens, shares it on a tap of its own and ticks it sent before the next");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* THE PLAN'S SECTION 5: accounts not yet sent are sent in turn, ticked by themselves. The share sheet never
      waits on the making (the plan's must-not-ship list), a dismissed share ticks nothing, and Skip leaves one
      for later. Driven on his rendered page against the real Worker. */
@@ -18546,7 +18556,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -18603,6 +18613,8 @@ await (async () => {
 })();
 section("S9 9.7: Salt Admin has its own icon, the ring with a keyhole, and an ended Access session gives way to Sign in again");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS D13 OF 24 SEP 2026 (answered with "all recommended"): Salt Admin gets its own icon, drawn like the
      Counter's and naming nothing, and when the Access session behind it lapses the page says so and offers
      Sign in again, where every tap read "Failed to fetch". */
@@ -18626,7 +18638,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -18737,13 +18749,15 @@ await (async () => {
 })();
 section("S9 9.8: Salt Admin counts the orders waiting on the desk and the desk counts the links waiting in Salt Admin, each a figure with no link and no name");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* THE PLAN'S SECTION 5: two owner apps remain, and each counts the other's waiting items. The desk tells the
      site its own count as a mark: since the S9 9.8 fix the desk's PAGE sends the Waiting on you figure its Today row
      and Enter badge count, and the Worker only relays it; the site hands the desk's page the count of associate links
      waiting on his word. Driven through both real Workers and the desk's own page. */
   const W = (await import("../stmt/worker.js")).default;
   const skv = new KV(), dkv = new KV();
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key-s98", STMT_MASTER: "mp-s9-8", ACCESS_TEAM: "maakmal", ACCESS_AUD: "aud-s9-8" };
+  const senv = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key-s98", STMT_MASTER: "mp-s9-8", ACCESS_TEAM: "maakmal", ACCESS_AUD: "aud-s9-8" };
   const siteCalls = [];
   const denv = { ...mkEnv(dkv), STMT_DESK_KEY: "desk-key-s98",
     STMT_SITE: { fetch: (url, init) => { siteCalls.push(new URL(url).pathname); return W.fetch(new Request(url, init), senv); } } };
@@ -18756,7 +18770,7 @@ await (async () => {
   /* S9 fix: what waits is the desk's own reading (ordWaiting): placed, or a question of theirs unanswered. An agreed
      order is a row already, so the answered one and the one ready do not wait. */
   const ask = { at, by: "customer", text: "can it come on Friday" }, answer = { at, by: "desk", text: "yes" };
-  [["placed"], ["acknowledged", [ask]], ["acknowledged", [ask, answer]], ["done"]].forEach(([st, m], k) => skv.m.set("order:" + u + ":" + ids[k], JSON.stringify(order(ids[k], st, m))));
+  [["placed"], ["acknowledged", [ask]], ["acknowledged", [ask, answer]], ["done"]].forEach(([st, m], k) => bk.book.append(null, u, ids[k], { kind: "copy", at: new Date().toISOString(), order: order(ids[k], st, m) }, null));
   /* the links: two waiting, one approved, one declined, one withdrawn while waiting, a standing one and an older one */
   const link = (id, o) => skv.m.set("g:" + id, JSON.stringify(Object.assign({ id, made: at, by: u, tier: 2 }, o)));
   link("wait-aaaa", { approved: false }); link("wait-bbbb", { approved: false });
@@ -18866,6 +18880,8 @@ await (async () => {
 })();
 section("S9 fix R1: Send them in turn takes one Share at a time, so a second tap while the tick is in flight never skips the next account");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The tick is awaited after the share, and a second tap in that window shared the same link again and stepped
      twice: the next account was never shared or ticked, and the end said all three were sent. Driven on his page
      against the real Worker, with the tick held in flight to reach the window. */
@@ -18887,7 +18903,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -18942,6 +18958,8 @@ await (async () => {
 })();
 section("S9 fix R3: a share whose sent tick is refused says so on the next turn's card, naming the account");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The failure was written, then cleared by the step to the next account before anything drew it, so a refused
      tick was silent. The site's issue is moved past the sheet's, so /all/sent answers 409. */
   const W = (await import("../stmt/worker.js")).default;
@@ -18962,7 +18980,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -19001,6 +19019,8 @@ await (async () => {
 })();
 section("S9 fix R7: with no share sheet, Send them in turn copies the message and ticks the account only on his Sent it");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* A browser with no Web Share copied the message and ticked the account sent at once, so the tick both his
      devices read said Sent for a message still on the clipboard, which the next turn's copy then overwrote. */
   const W = (await import("../stmt/worker.js")).default;
@@ -19021,7 +19041,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -19062,6 +19082,8 @@ await (async () => {
 })();
 section("S9 fix R4: a sign-in link made on a Needs you card, and the Silver link shown on one, outlive a redraw of Needs you");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Needs you is drawn afresh by every move, tick and read. The made link lived in the button and the Silver link
      in the card, so Approve on another card put Send a sign-in link back (the next tap minting a second link) and
      took the Silver code off the screen. */
@@ -19086,7 +19108,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -19138,6 +19160,8 @@ await (async () => {
 })();
 section("S9 fix UX-R2: a move on a link that fails is answered on the card tapped, in Needs you and in Links");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Approve, Decline and the tier pin answered a failure only in the page's own line, under every card and off a
      phone's screen, so a tap that failed changed nothing he could see. */
   const W = (await import("../stmt/worker.js")).default;
@@ -19160,7 +19184,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -19207,6 +19231,8 @@ await (async () => {
 })();
 section("11 Oct 2026: a move on a guest link is sent once, its card's buttons off while it is out, on Needs you and in Links");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The stress test: Approve, Decline, Withdraw and Restore had no guard, so a second tap while the first was out sent the move
      again. While a move is out the card's buttons are off, and a tap on a button a redraw put in their place sends nothing. */
   const W = (await import("../stmt/worker.js")).default;
@@ -19229,7 +19255,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -19300,6 +19326,8 @@ await (async () => {
 })();
 section("S9 fix R5: an open by a scanned or a typed code says so, an unknown road says no road, and only an open with none reads as the password");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Stage 3 records a hand-over open as key or code. The page knew three roads and called anything else the
      password, so a customer who last got in by a code read as getting in by password. */
   const W = (await import("../stmt/worker.js")).default;
@@ -19324,7 +19352,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -19578,6 +19606,8 @@ await (async () => {
 })();
 section("S9 fix R2: an ID with no account offers the guest price list on Needs you and on its Accounts row, whether or not the links have loaded");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Needs you named the level off /all/refs while stage 14 names it off /all/sheet: two sources, and until the links
      landed (or if they never did) the card said "the stranger's link". The sheet is the one source now, and the
      Accounts row that replaced Review's carries the same line Review's did. */
@@ -19599,7 +19629,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -19646,6 +19676,8 @@ await (async () => {
 })();
 section("S9 fix UX-R3: from 860px Needs you stands beside the account a card is about and opens nothing by itself, and on a phone a card's code opens it on Accounts");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The brief's f13w: the list beside the open card. Needs you was one 600px column with nothing on a card opening
      its account, so he went to Accounts and found the code there. The width is the page's own matchMedia. */
   const W = (await import("../stmt/worker.js")).default;
@@ -19669,7 +19701,7 @@ await (async () => {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
   const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (x) => {
@@ -19737,6 +19769,8 @@ await (async () => {
 })();
 section("S9 9.3: an account opens with no link made, its first tap makes one and its second shares it inside the tap, and says how they got in and on what kind of device, never an address");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* THE PLAN'S f13 AND ITS MUST-NOT-SHIP LIST: one filled Send a sign-in link, its key made as the account opens, so the
      share sheet is the tap's first act and never waits on a key derivation and a fetch; and How they got in, each link,
      code and password open with its moment and the kind of device, from the browser's own description at the time. */
@@ -19762,7 +19796,7 @@ await (async () => {
   await kv.put("sheet", JSON.stringify({ at: "2026-09-25T00:00:00Z", issue: "2026-09-01",
     accounts: [{ code: "CX9-HW", username: u, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
   const TEAM = "maakmal", AUD = "aud-s9-3", KID = "kid-s9-3";
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const from = (ua) => ({ "content-type": "application/json", "user-agent": ua, "CF-Connecting-IP": IP });
   const seen = async () => JSON.parse((await kv.get("seen:" + u)) || "null");
@@ -19871,6 +19905,8 @@ await (async () => {
 })();
 section("S9 9.4: an account lists its phones and computers by the kind of device, and Sign out everywhere ends every device, unused link and code and alert, and says how many");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* THE PLAN'S 9.4: the account's phones and computers from its dev: pointers, each named in the site's own words, added
      and last used, never an address or anything typed; one signed out by his tap, or all of them, every link and code
      not yet opened and every phone's alerts with them, counted, and never the account's own record, which the publish
@@ -19892,7 +19928,7 @@ await (async () => {
   await kv.put("sheet", JSON.stringify({ at: "2026-09-25T00:00:00Z", issue: "2026-09-01",
     accounts: [{ code: "CX4-DV", username: u, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
   const TEAM = "maakmal", AUD = "aud-s9-4", KID = "kid-s9-4";
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, STMT_HANDOVER_KEY: "ho-secret-s9-4" };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, STMT_HANDOVER_KEY: "ho-secret-s9-4" };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const post = async (path, body, headers) => { const r = await site(path, { method: "POST", headers: Object.assign({ "content-type": "application/json", "CF-Connecting-IP": IP }, headers || {}), body: JSON.stringify(body) });
     return { status: r.status, j: await r.json().catch(() => ({})) }; };
@@ -20051,6 +20087,8 @@ await (async () => {
 })();
 section("S9 9.9: the customer's This device card lists their devices with this one marked, signs the others out, and signs in another device by a code made as its Sheet opens");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS D2 AND THE PLAN'S 9.9: This device, at the foot of the statement until stage 7 moves it into Account. Driven on
      the customer's own page against the real Worker. The QR carries the site's /app alone: a key in an address signs a
      browser tab in only when his counter minted it (S3), so the code is typed on the other device. */
@@ -20065,7 +20103,7 @@ await (async () => {
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9-9", u);
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
-  const env = { STMT: kv, STMT_HANDOVER_KEY: "ho-secret-s9-9" };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_HANDOVER_KEY: "ho-secret-s9-9" };
   const ORIGIN = "https://k7m3p2.example";
   const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
   const other = (await (await site("/open", { method: "POST", headers: { "content-type": "application/json", "user-agent": IPHONE }, body: JSON.stringify({ u, password: pw }) })).json()).session;
@@ -20185,6 +20223,8 @@ await (async () => {
 })();
 section("S9 fix S9R-1: a link copied or shared from any card is dropped from the page, so Sign out everywhere ends it with the rest");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Sign out everywhere spares the link his page holds, made by his tap and not yet sent. A link copied on a
      browser with no share sheet, or shared from a Needs you card, stayed the one held, so the forwarded link the button
      answers was the one link it spared, and the next Send handed the same link out again. */
@@ -20202,7 +20242,7 @@ await (async () => {
   const row = (code, username) => ({ code, username, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" });
   await kv.put("sheet", JSON.stringify({ at: "2026-09-25T00:00:00Z", issue: "2026-09-01", accounts: [row("CX7-CP", u), row("CX8-LK", uL)] }));
   const TEAM = "maakmal", AUD = "aud-s9r1", KID = "kid-s9r1";
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
@@ -20278,6 +20318,8 @@ await (async () => {
 })();
 section("S9 fix S9R-6: a sign-in link that could not be made is made again from the pill, as Try again");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The link is made by the pill's first tap (his decision 7 of 11 Oct 2026). When that failed the pill stayed off under the
      error, and only reopening the account made it again; before 9.3 a second tap retried. */
   const W = (await import("../stmt/worker.js")).default;
@@ -20292,7 +20334,7 @@ await (async () => {
   await kv.put("sheet", JSON.stringify({ at: "2026-09-25T00:00:00Z", issue: "2026-09-01",
     accounts: [{ code: "CX6-RT", username: u, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
   const TEAM = "maakmal", AUD = "aud-s9r6", KID = "kid-s9r6";
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
@@ -20404,6 +20446,8 @@ await (async () => {
 })();
 section("S9 fix S9R-8: Sign out everywhere ends the sessions a remembered phone names, where their own pointers are missing");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* A session's pointer is written best effort, and a list may not yet show one written a moment ago. His one-device
      Sign out ended the sessions a remembered phone names; Sign out everywhere deleted the phone and not them, so a
      session its last open minted went on reading the orders for up to fifteen minutes. */
@@ -20417,7 +20461,7 @@ await (async () => {
     wrapMaster: await C.wrapKey(MASTER, ck), env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) }));
   await kv.put("roster", JSON.stringify([{ code: "CX8-SE", username: u }]));
   const TEAM = "maakmal", AUD = "aud-s9r8", KID = "kid-s9r8";
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const post = async (path, body, headers) => { const r = await site(path, { method: "POST", headers: Object.assign({ "content-type": "application/json", "user-agent": IPHONE }, headers || {}), body: JSON.stringify(body) });
     return { status: r.status, j: await r.json().catch(() => ({})) }; };
@@ -20450,6 +20494,8 @@ await (async () => {
 })();
 section("S9 fix S9R-4: Sign out everywhere counts the links that left a page, burns the ones made and never sent uncounted, and never spares one sent");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* A link he makes by a tap and never sends is live, so the answer's "links and codes not yet used" must not count it, or it
      reads as a link out in the world (before his decision 7 of 11 Oct 2026 every opening made one, and from 1080px each load). */
   const W = (await import("../stmt/worker.js")).default;
@@ -20465,7 +20511,7 @@ await (async () => {
   await kv.put("sheet", JSON.stringify({ at: "2026-09-25T00:00:00Z", issue: "2026-09-01",
     accounts: [{ code: "CX4-CT", username: u, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
   const TEAM = "maakmal", AUD = "aud-s9r4", KID = "kid-s9r4";
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const post = async (path, body, headers) => { const r = await site(path, { method: "POST", headers: Object.assign({ "content-type": "application/json" }, headers || {}), body: JSON.stringify(body) });
     return { status: r.status, j: await r.json().catch(() => ({})) }; };
@@ -20562,6 +20608,8 @@ await (async () => {
 })();
 section("S9 fix S9R-4b: How they got in tells his counter's code, scanned, from a customer's own code copied across and a code typed");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Every open by a key was kept as "key" and drawn as a scanned code, but the customer's own road into the saved iPhone
      app (the Keep Sheet copies the key, the app takes it by Paste or from its address) is a key as well, and nothing is
      scanned on it. Only his counter's QR carries a key he minted. */
@@ -20579,7 +20627,7 @@ await (async () => {
   await kv.put("sheet", JSON.stringify({ at: "2026-09-25T00:00:00Z", issue: "2026-09-01",
     accounts: [{ code: "CX4-HW", username: u, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
   const TEAM = "maakmal", AUD = "aud-s9r4b", KID = "kid-s9r4b";
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, STMT_HANDOVER_KEY: "ho-secret-s9r4b" };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, STMT_HANDOVER_KEY: "ho-secret-s9r4b" };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const post = async (path, body, headers) => { const r = await site(path, { method: "POST", headers: Object.assign({ "content-type": "application/json", "user-agent": IPHONE }, headers || {}), body: JSON.stringify(body) });
     return { status: r.status, j: await r.json().catch(() => ({})) }; };
@@ -20640,6 +20688,8 @@ await (async () => {
 })();
 section("S9 fix S9R-9: an account whose ways in and devices come from before the list began says so with no date in it");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The two lines named the day the stage was built, 25 Sep, but the records begin at the deploy, which is later. */
   const W = (await import("../stmt/worker.js")).default;
   const S = await import("../stmt/signin.js");
@@ -20657,9 +20707,9 @@ await (async () => {
   await kv.put("seen:" + u, JSON.stringify({ first: "2026-09-20T01:00:00Z", last: "2026-09-26T01:00:00Z", opens: 3, how: "password" }));
   const rem = "rem:" + (await S.idOf("s9r9-phone"));
   await kv.put(rem, JSON.stringify({ u, wrap: { v: 2, salt: "c2FsdA==", iv: "aXY=", ct: "Y3Q=" }, at: "2026-09-26T01:00:00Z" }));
-  await S.pointAt({ STMT: kv }, u, rem, { how: "remember", at: "2026-09-26T01:00:00Z", last: "2026-09-26T01:00:00Z" }, 3600);
+  await S.pointAt({ ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv }, u, rem, { how: "remember", at: "2026-09-26T01:00:00Z", last: "2026-09-26T01:00:00Z" }, 3600);
   const TEAM = "maakmal", AUD = "aud-s9r9", KID = "kid-s9r9";
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
@@ -20695,6 +20745,8 @@ await (async () => {
 })();
 section("S9 fix S9R-5: turning notifications on from This device after an earlier refusal says On, with no refusal left under it");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* A refusal set the note and nothing cleared it on a later success, so a customer who refused the question once,
      then turned them on from This device, read On with the old refusal in red beneath it. Since stage 4 the question
      is asked only from a tap, so the refusal here comes from the card's own Turn on. */
@@ -20707,7 +20759,7 @@ await (async () => {
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r5", u);
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
-  const env = { STMT: kv };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
   const ORIGIN = "https://k7m3p2.example";
   const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
   const st = { answer: "default", sub: null };
@@ -20754,6 +20806,8 @@ await (async () => {
 })();
 section("S9 fix S9R-13: closing Sign in another device reads the list again, so the device the code signed in is on it");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The list was read when the card was drawn and on a return to the page; a computer beside the phone never left the
      page, so the phone signed in with the code did not appear until a reload. */
   const W = (await import("../stmt/worker.js")).default;
@@ -20766,7 +20820,7 @@ await (async () => {
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r13", u);
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
-  const env = { STMT: kv, STMT_HANDOVER_KEY: "ho-secret-s9r13" };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_HANDOVER_KEY: "ho-secret-s9r13" };
   const ORIGIN = "https://k7m3p2.example";
   const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
   let win = null;
@@ -20826,6 +20880,8 @@ await (async () => {
 })();
 section("S9 fix S9R-10: saving as an app is This device's first row, where it was a card of its own at the head of the statement");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The plan's 9.9: This device carries notifications, save as an app, the other devices and signing in another. */
   const W = (await import("../stmt/worker.js")).default;
   const { landingPage } = await import("../stmt/page.js");
@@ -20836,7 +20892,7 @@ await (async () => {
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r10", u);
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
-  const env = { STMT: kv };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
   const ORIGIN = "https://k7m3p2.example";
   const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
   /* Saving as an app is a row of This device in standalone mode; browser users reach the account directly and can open
@@ -20958,6 +21014,8 @@ await (async () => {
 })();
 section("S9 fix S9R-2b: Salt Admin's desk line says an order has moved since the desk's reading, where it went on saying the old figure waits");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* The desk's page is the one writer of the figure, and on his phone the desk and Salt Admin are never open together: an
      order placed after the desk last looked left "Nothing waits on the desk, as at 09:00" standing as fact. */
   const W = (await import("../stmt/worker.js")).default;
@@ -20973,7 +21031,7 @@ await (async () => {
     accounts: [{ code: "CX2-DW", username: u, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
   await kv.put("sent:2026-09-01:" + u, JSON.stringify({ at: "2026-09-02T01:00:00Z" }));
   const TEAM = "maakmal", AUD = "aud-s9r2b", KID = "kid-s9r2b";
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, STMT_DESK_KEY: "dk-s9r2b" };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, STMT_DESK_KEY: "dk-s9r2b" };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
@@ -21002,7 +21060,7 @@ await (async () => {
   try {
     /* the desk looked two hours ago and nothing waited; an order has been placed since */
     await tell(0, 7200);
-    await kv.put("last-touched", new Date(Date.now() - 3600000).toISOString());
+    bk.book.setMeta("last-touched", new Date(Date.now() - 3600000).toISOString());
     const sj = await (await site("/all/sheet", { headers: A })).json();
     ok(sj.desk && sj.desk.n === 0 && sj.desk.moved === true, "the sheet says an order has moved since the desk's reading: " + JSON.stringify(sj.desk));
     const t1 = await line();
@@ -21203,6 +21261,8 @@ await (async () => {
 })();
 section("v689: a test account he makes and unmakes with one tap, that counts nowhere");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS INSTRUCTION OF 18 SEP 2026: an account that works everywhere, is counted nowhere, and goes away
      with one button. Its name is zeros, which no real username can be: the alphabet has none. */
   const { normUser: nu89, normPass: np89, TEST_USER: TU89, TEST_PASS: TP89 } = await import("../stmt/worker.js");
@@ -21232,7 +21292,7 @@ await (async () => {
     await kv89.put("u:aaaa-bbbb", "{}");
     await kv89.put("roster", JSON.stringify([{ code: "CX0-AA", username: "aaaa-bbbb" }]));
     await kv89.put("issue", "2026-09-01");
-    const env89 = { STMT: kv89, STMT_MASTER: "mp89", ACCESS_TEAM: TEAM89, ACCESS_AUD: AUD89 };
+    const env89 = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv89, STMT_MASTER: "mp89", ACCESS_TEAM: TEAM89, ACCESS_AUD: AUD89 };
     const post89 = (path, body, tok = tok89) => stmtWorker.fetch(new Request("https://k7m3p2.example" + path,
       { method: "POST", headers: Object.assign({ "content-type": "application/json" }, tok ? { "cf-access-jwt-assertion": tok } : {}), body: JSON.stringify(body) }), env89);
 
@@ -21290,30 +21350,30 @@ await (async () => {
       "a publish neither writes it nor takes it away, it is on no account list of the book's, and no desk code maps to it");
 
     /* and it goes away with everything it wrote */
-    await kv89.put("order:0000-0000:20260918-aaaa", JSON.stringify({ id: "20260918-aaaa", u: TU89 }));
+    bk.book.append(null, "0000-0000", "20260918-aaaa", { kind: "copy", at: "2026-09-18T00:00:00Z", order: { id: "20260918-aaaa", u: TU89 } }, null);
     await kv89.put("push:0000-0000:abc", JSON.stringify({ endpoint: "https://x" }));
     await kv89.put("seen:0000-0000", JSON.stringify({ opens: 2 }));
     await kv89.put("sent:2026-09-01:0000-0000", JSON.stringify({ at: "2026-09-18T01:00:00Z" }));
-    await kv89.put("order:aaaa-bbbb:20260918-bbbb", JSON.stringify({ id: "20260918-bbbb", u: "aaaa-bbbb" }));
+    bk.book.append(null, "aaaa-bbbb", "20260918-bbbb", { kind: "copy", at: "2026-09-18T00:00:00Z", order: { id: "20260918-bbbb", u: "aaaa-bbbb" } }, null);
     await kv89.put("sent:2026-09-01:aaaa-bbbb", JSON.stringify({ at: "2026-09-18T01:00:00Z" }));
-    await kv89.put("aclaim:0000-0000:a20260918000000-aaaa", JSON.stringify({ id: "a20260918000000-aaaa", u: TU89 }));   /* S6: a claim against the account */
-    await kv89.put("aclaim:aaaa-bbbb:a20260918000000-bbbb", JSON.stringify({ id: "a20260918000000-bbbb", u: "aaaa-bbbb" }));
+    bk.book.append(null, "0000-0000", "a20260918000000-aaaa", { kind: "copy", at: "2026-09-18T00:00:00Z", order: { id: "a20260918000000-aaaa", u: TU89 } }, null);   /* S6: a claim against the account */
+    bk.book.append(null, "aaaa-bbbb", "a20260918000000-bbbb", { kind: "copy", at: "2026-09-18T00:00:00Z", order: { id: "a20260918000000-bbbb", u: "aaaa-bbbb" } }, null);
     await kv89.put("testfix:0000-0000", JSON.stringify({ v: 3, salt: rec89.wrap.salt }));
     await kv89.put("testfix:0000-0001", JSON.stringify({ v: 3, salt: "b2xk" }));
-    await kv89.put("order:0000-0001:20260918-cccc", JSON.stringify({ id: "20260918-cccc", u: "0000-0001" }));
-    await kv89.put("thr:0000-0000", JSON.stringify({ id: "thread", u: TU89 }));   /* Step 7: its account thread */
-    await kv89.put("thr:aaaa-bbbb", JSON.stringify({ id: "thread", u: "aaaa-bbbb" }));
+    bk.book.append(null, "0000-0001", "20260918-cccc", { kind: "copy", at: "2026-09-18T00:00:00Z", order: { id: "20260918-cccc", u: "0000-0001" } }, null);
+    bk.book.append(null, "0000-0000", "thread", { kind: "copy", at: "2026-09-18T00:00:00Z", order: { id: "thread", u: TU89 } }, null);   /* Step 7: its account thread */
+    bk.book.append(null, "aaaa-bbbb", "thread", { kind: "copy", at: "2026-09-18T00:00:00Z", order: { id: "thread", u: "aaaa-bbbb" } }, null);
     const gone = await (await post89("/all/test", { make: false })).json();
-    ok(!(await kv89.get("thr:0000-0000")) && !!(await kv89.get("thr:aaaa-bbbb")), "and its account thread thr:<username> goes with it, another account's staying");
+    ok(!bk.book.order("0000-0000", "thread") && !!bk.book.order("aaaa-bbbb", "thread"), "and its account thread thr:<username> goes with it, another account's staying");
     ok(gone.ok && gone.made === false && gone.removed >= 5 && !(await kv89.get("u:0000-0000"))
-      && !(await kv89.get("order:0000-0000:20260918-aaaa")) && !(await kv89.get("push:0000-0000:abc"))
+      && !bk.book.order("0000-0000", "20260918-aaaa") && !(await kv89.get("push:0000-0000:abc"))
       && !(await kv89.get("seen:0000-0000")) && !(await kv89.get("sent:2026-09-01:0000-0000"))
-      && !!(await kv89.get("order:aaaa-bbbb:20260918-bbbb")) && !!(await kv89.get("u:aaaa-bbbb"))
+      && !!bk.book.order("aaaa-bbbb", "20260918-bbbb") && !!(await kv89.get("u:aaaa-bbbb"))
       && !!(await kv89.get("sent:2026-09-01:aaaa-bbbb"))
-      && !(await kv89.get("aclaim:0000-0000:a20260918000000-aaaa")) && !!(await kv89.get("aclaim:aaaa-bbbb:a20260918000000-bbbb")),
+      && !bk.book.order("0000-0000", "a20260918000000-aaaa") && !!bk.book.order("aaaa-bbbb", "a20260918000000-bbbb"),
       "one tap takes it away with its orders, its claims, its opens, its ticks and its phones, and touches no one else's");
     ok((await kv89.get("testfix:0000-0000")) === null && (await kv89.get("testfix:0000-0001")) === null && !(await kv89.get("u:0000-0001"))
-      && !(await kv89.get("order:0000-0001:20260918-cccc")),
+      && !bk.book.order("0000-0001", "20260918-cccc"),
       "and unmaking takes both accounts, their fixtures and the second's orders too");
     const after = await stmtWorker.fetch(new Request("https://k7m3p2.example/open", { method: "POST",
       headers: { "content-type": "application/json" }, body: JSON.stringify({ u: TU89, password: TP89 }) }), env89);
@@ -23015,10 +23075,12 @@ await (async () => {
 })();
 section("S3 3.2: every remember and every open leaves a pointer under the username, listable by prefix, and Log out takes its own");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* Stage 9 lists an account's phones and signs them all out. The credentials are filed under tokens or their
      hashes, so without a pointer under the username that meant reading every record in the store. */
   const C = await import("../tools/stmt-crypto.mjs"), S = await import("../stmt/signin.js");
-  const kv = new KV(), MASTER = "mp-s3-32", env = { STMT: kv, STMT_MASTER: MASTER };
+  const kv = new KV(), MASTER = "mp-s3-32", env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER };
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s3-32", u);
   await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     wrapMaster: await C.wrapKey(MASTER, ck), env: await C.encryptWith(ck, "{}") }));
@@ -23215,6 +23277,8 @@ await (async () => {
 })();
 section("S3 3.13: Salt Admin shows a customer at the counter a QR and the eight symbols, minted as the sheet opens and never copied or shared");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS DECISION D2 OF 24 SEP 2026. At the counter the customer's own phone signs in from his screen: a QR their
      camera opens and eight symbols to type in the saved app. The judges: a copy or a share never waits on a key
      derivation and a fetch in the same tap, so this one is minted as the sheet opens and only shown. */
@@ -23235,7 +23299,7 @@ await (async () => {
   const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" }));
   const c = b64u(JSON.stringify({ iss: "https://" + TEAM + ".cloudflareaccess.com", aud: [AUD], email: "maakmal97@icloud.com", exp: Math.floor(Date.now() / 1000) + 600 }));
   const jwt = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
-  const env = { STMT: kv, STMT_MASTER: MASTER, STMT_HANDOVER_KEY: SECRET, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, STMT_HANDOVER_KEY: SECRET, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o, e = env) => stmtWorker.fetch(new Request("https://k7m3p2.example" + path, o), e);
   const post = (path, body, headers, e = env) => site(path, { method: "POST", headers: Object.assign({ "content-type": "application/json" }, headers || {}), body: JSON.stringify(body) }, e);
   const realFetch = globalThis.fetch;
@@ -24328,6 +24392,8 @@ await (async () => {
 })();
 section("F9 revised: an associate's card draws every book's progress, and a reward block only where the book carries one");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS ANSWERS OF 28 SEP 2026: "Rewards remains solely for salt", and associates "can see all but just on the sales
      progress". tools/book.mjs sends every book with `reward` null off the tiered books; the page draws each book's pane,
      its progress for all, and the reward line and its Meter only where `reward` is there. Driven on the associate's own
@@ -24346,7 +24412,7 @@ await (async () => {
   await kv.put("u:" + u, JSON.stringify({ u, assoc: true, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })),
     card: Object.assign({ at: cardDoc.at }, await C.encryptWith(ck, JSON.stringify(cardDoc))) }));
-  const env = { STMT: kv };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
   const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const until = async (f) => { for (let i = 0; i < 200 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
   let win = null;
@@ -27023,6 +27089,8 @@ await (async () => {
 })();
 section("S3 3.3: the link page spends nothing until Continue, names its account, sends an app's own browser to Safari or Chrome, and a lost answer is tried again for two minutes");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* S3 fix: a session is filed under its hash, so the page's own orders read is a digest away, and the jsdom this
      laptop runs drops a closed window's document: each page is let finish that read before it is closed */
   /* S3 3.3, 24 SEP 2026. The link burnt on load, so a preview that ran the page, an app's own browser or a
@@ -27031,7 +27099,7 @@ await (async () => {
   const S33 = await import("../stmt/signin.js");
   const C33 = await import("../tools/stmt-crypto.mjs");
   const kv33 = new KV();
-  const env33 = { STMT: kv33 };
+  const env33 = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv33 };
   const u33 = "k7m2-p9qr", ck33 = await C33.contentKey("s33", u33);
   await kv33.put("u:" + u33, JSON.stringify({ u: u33, issued: "2026-09-01", issues: ["2026-09-01"],
     env: await C33.encryptWith(ck33, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })) }));
@@ -27147,6 +27215,8 @@ await (async () => {
 })();
 section("S3 3.4: the sign-in link keeps the phone signed in with the door's own split key, lives three days, and its message says so with the username");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* S3 fix: a session is filed under its hash, so the page's own orders read is a digest away, and the jsdom this
      laptop runs drops a closed window's document: each page is let finish that read before it is closed */
   /* HIS D1 OF 24 SEP 2026. The link opened one visit and kept nothing, so a reload, a closed tab or a saved app
@@ -27157,7 +27227,7 @@ await (async () => {
   const SEND34 = await import("../stmt/send.js");
   const C34 = await import("../tools/stmt-crypto.mjs");
   const kv34 = new KV();
-  const env34 = { STMT: kv34 };
+  const env34 = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv34 };
   const u34 = "k7m2-p9qr", ck34 = await C34.contentKey("s34", u34);
   const env34doc = await C34.encryptWith(ck34, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] }));
   await kv34.put("u:" + u34, JSON.stringify({ u: u34, issued: "2026-09-01", issues: ["2026-09-01"], env: env34doc }));
@@ -27387,6 +27457,8 @@ await (async () => {
 })();
 section("S3 3.7: the door is one username field and one password field a password manager can fill, with Show, a paste that keeps only the password, an alphabet check on the device, the tick, the help line, and one refusal");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* HIS D3 OF 24 SEP 2026. Six boxes took fingers and nothing else: no password manager could fill them, and a
      pasted message had to be trimmed by hand first. */
   const W37 = (await import("../stmt/worker.js")).default;
@@ -27399,7 +27471,7 @@ await (async () => {
   const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
   const DESK = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36";
   const drive = async (ua) => {
-    const html = await (await W37.fetch(new Request("https://k7m3p2.example/"), { STMT: kv })).text();
+    const html = await (await W37.fetch(new Request("https://k7m3p2.example/"), { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv })).text();
     const posts = [];
     const dom = new JD37(html, { url: "https://site.test/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
       try { Object.defineProperty(win, "crypto", { value: crypto, configurable: true }); } catch (e) { win.crypto = crypto; }
@@ -27409,7 +27481,7 @@ await (async () => {
         const body = init && init.body ? JSON.parse(init.body) : null;
         posts.push({ path: String(path), body });
         const r = await W37.fetch(new Request("https://k7m3p2.example" + String(path), { method: (init && init.method) || "GET",
-          headers: Object.assign({ "content-type": "application/json" }, (init && init.headers) || {}), body: init && init.body }), { STMT: kv });
+          headers: Object.assign({ "content-type": "application/json" }, (init && init.headers) || {}), body: init && init.body }), { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv });
         return { ok: r.ok, status: r.status, json: async () => r.json() };
       };
     } });
@@ -28215,12 +28287,14 @@ await (async () => {
 })();
 section("S3 fix: a link whose answer was lost still opens after a reload of the same tab, its peek carrying the tab's nonce");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* S3-SEC-9, F2 (24 Sep 2026). The nonce was kept in the tab "for a reload", but a reloaded page asked peek first
      without it, peek refused a spent record, and the page said the link was used while Continue would have opened it. */
   const WN = (await import("../stmt/worker.js")).default;
   const SN = await import("../stmt/signin.js");
   const CN = await import("../tools/stmt-crypto.mjs");
-  const kv = new KV(), env = { STMT: kv };
+  const kv = new KV(), env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
   const uN = "k7m2-n9qr", ckN = await CN.contentKey("sN", uN);
   await kv.put("u:" + uN, JSON.stringify({ u: uN, issued: "2026-09-01", issues: ["2026-09-01"],
     env: await CN.encryptWith(ckN, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })) }));
@@ -29082,6 +29156,8 @@ await (async () => {
 })();
 section("S3 fix: Sign out everywhere ends every remembered phone, session and alert on one account, behind Access, from Salt Admin's card");
 await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   /* S3-SEC-2 (24 Sep 2026). Every link now remembers the phone and every open slides it thirty days, so a forwarded
      link or a lost phone stayed signed in for as long as it was used, and the plan's answer, Sign out everywhere (9.4),
      was not built: the pointers were written and nothing read them but the test account's unmaking. */
@@ -29103,7 +29179,7 @@ await (async () => {
   const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" }));
   const c = b64u(JSON.stringify({ iss: "https://" + TEAM + ".cloudflareaccess.com", aud: [AUD], email: "maakmal97@icloud.com", exp: Math.floor(Date.now() / 1000) + 600 }));
   const jwt = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
-  const env = { STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
+  const env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
   const site = (path, o) => stmtWorker.fetch(new Request("https://k7m3p2.example" + path, o), env);
   const post = async (path, body, headers) => { const r = await site(path, { method: "POST", headers: Object.assign({ "content-type": "application/json" }, headers || {}), body: JSON.stringify(body) });
     return { status: r.status, j: await r.json().catch(() => ({})) }; };
