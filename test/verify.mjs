@@ -24495,14 +24495,27 @@ await (async () => {
      answered beside an error that table words is his, and the customer's table need not word it; any other answer of a code still must.
      Its mutations: ./s13-owner-refusals.mutations.json */
   const ownerSrc = readFileSync(join(REPO, "stmt", "owner.js"), "utf8");
-  const ownerTable = ownerSrc.slice(ownerSrc.indexOf("/*REFUSALS*/"), ownerSrc.indexOf("/*END REFUSALS*/"));
+  /* 07 Dec 2026 (v1588, A31): the exemption is the owner's road alone and named. Both markers must be found, in order, else the table is empty and
+     nothing is let off; a code is the owner's only inside stmt/maker.js's exampleAction (to the next top-level function) and only when its sentence is
+     a key of the table; and the owners are exactly open and onWay, so a third is added by hand, here. */
+  const iA = ownerSrc.indexOf("/*REFUSALS*/"), iB = ownerSrc.indexOf("/*END REFUSALS*/"), markersOk = iA >= 0 && iB > iA;
+  const ownerTable = markersOk ? ownerSrc.slice(iA, iB) : "";
   const codes = new Set(), owners = new Set();
+  let exLo = -1, exHi = -1;
   for (const f of readdirSync(join(REPO, "stmt")).filter((f) => f.endsWith(".js"))) {
     const t = readFileSync(join(REPO, "stmt", f), "utf8");
+    if (f === "maker.js") {
+      exLo = t.indexOf("async function exampleAction(");
+      const nx = exLo >= 0 ? t.slice(exLo + 1).search(/\n(?:export )?(?:async )?function /) : -1;
+      exHi = nx >= 0 ? exLo + 1 + nx : -1;
+    }
     for (const m of t.matchAll(/(?:refusal|signinAgain)\(\s*"([A-Za-z]+)"/g)) codes.add(m[1]);
-    for (const m of t.matchAll(/code: "([a-z][A-Za-z]+)"(?:, error: "([^"]+)")?/g)) ((m[2] && ownerTable.includes("'" + m[2] + "':")) ? owners : codes).add(m[1]);
+    for (const m of t.matchAll(/code: "([a-z][A-Za-z]+)"(?:, error: "([^"]+)")?/g)) ((f === "maker.js" && exLo >= 0 && exHi > exLo && m.index >= exLo && m.index < exHi && m[2] && ownerTable.includes("'" + m[2] + "':")) ? owners : codes).add(m[1]);
     for (const m of t.matchAll(/SAID_AS = \{([^}]*)\}/g)) for (const q of m[1].matchAll(/: "([A-Za-z]+)"/g)) codes.add(q[1]);
   }
+  ok(markersOk && exLo >= 0 && exHi > exLo && JSON.stringify([...owners].sort()) === JSON.stringify(["onWay", "open"]),
+    "the owner's exemption is found whole and named: both table markers in order, exampleAction bounded in maker.js, and its owners are exactly onWay and open: "
+    + JSON.stringify({ markersOk, exLo, exHi, owners: [...owners].sort() }));
   let threw = false; try { WD.refusal("noSuchCode133"); } catch (e) { threw = true; }
   const missing = [...codes].filter((c) => typeof WD.EN["e." + c] !== "string");
   ok(codes.size >= 30 && !missing.length && threw, "every code the site's scripts can answer with has English in the table, and one it lacks cannot be answered: "

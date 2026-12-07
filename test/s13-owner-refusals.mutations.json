@@ -12,9 +12,21 @@
   "replace": "    'money is on its way to this order, so the cash hold stands':'Hold kept: money is on its way to this order.',"
  },
  {
-  "name": "a customer's code the table lacks is still caught beside the owner's exemption",
+  "name": "a customer's refusal reordered so its code comes before an English the owner's table words, with a code the customer's table lacks, is not let off",
   "file": "stmt/maker.js",
-  "find": "code: \"amendShape\", status: 400",
-  "replace": "code: \"amendShapeZz\", status: 400"
+  "find": "{ error: \"Atomic order storage is unavailable.\", code: \"amendStore\", status: 503 }",
+  "replace": "{ code: \"amendStoreZz\", error: \"Atomic order storage is unavailable.\", status: 503 }"
+ },
+ {
+  "name": "the owner's table loses its end marker, so nothing is let off and the section says so",
+  "file": "stmt/owner.js",
+  "find": "/*END REFUSALS*/",
+  "replace": "/*END REFUSAL*/"
+ },
+ {
+  "name": "a third code is answered in exampleAction beside an English the owner's table words, so the owners are no longer exactly open and onWay",
+  "file": "stmt/maker.js",
+  "find": "code: \"open\", error:",
+  "replace": "code: \"openZz\", error:"
  }
 ]
