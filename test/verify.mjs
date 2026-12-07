@@ -40848,17 +40848,18 @@ await (async () => {
   const page = landingPage("", "npol2", null);
   const css = (page.match(/<style nonce="npol2">([\s\S]*?)<\/style>/) || ["", ""])[1];
   const FEAT = /\(\s*(min-width|max-width)\s*:\s*([0-9.]+)px\s*\)/g;
-  const at = (w) => {
+  /* 08 Dec 2026 (Ambient 0.7.56): a kept block is resolved again inside, so an @media nested in `@media screen { @container ... }` is met and dropped or kept like any other */
+  const at = (w, src = css) => {
     let out = "", i = 0;
     for (;;) {
-      const m = css.indexOf("@media", i);
-      if (m < 0) { out += css.slice(i); break; }
-      out += css.slice(i, m);
-      const open = css.indexOf("{", m), cond = css.slice(m + 6, open);
-      let depth = 0, end = css.length - 1;
-      for (let k = open; k < css.length; k++) { if (css[k] === "{") depth++; else if (css[k] === "}" && --depth === 0) { end = k; break; } }
+      const m = src.indexOf("@media", i);
+      if (m < 0) { out += src.slice(i); break; }
+      out += src.slice(i, m);
+      const open = src.indexOf("{", m), cond = src.slice(m + 6, open);
+      let depth = 0, end = src.length - 1;
+      for (let k = open; k < src.length; k++) { if (src[k] === "{") depth++; else if (src[k] === "}" && --depth === 0) { end = k; break; } }
       const rest = cond.replace(FEAT, "").replace(/\band\b|\bscreen\b|\ball\b|\s/g, "");
-      if (!rest && [...cond.matchAll(FEAT)].every(([, f, v]) => (f === "min-width" ? w >= +v : w <= +v))) out += css.slice(open + 1, end);
+      if (!rest && [...cond.matchAll(FEAT)].every(([, f, v]) => (f === "min-width" ? w >= +v : w <= +v))) out += at(w, src.slice(open + 1, end));
       i = end + 1;
     }
     return out;
