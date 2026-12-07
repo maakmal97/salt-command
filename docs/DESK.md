@@ -248,7 +248,8 @@
   itself. Salt Admin's sale reading takes `stream` ("R2" reads the -R account). A partner's sealed list carries the friend figures as each book's `friend`
   block (`tools/pricelist.mjs`, in the digest only where present), and the Counter's sheet quotes and places them when he chooses a friend, with no new
   word. An order placed from his own list for a friend is asked once at Accept. `boundaryScan` names his -R Pending order from the day under the friend
-  price as "Pending under friend price"; the Margin floor block keeps the Floor. `test/partner-friend.mjs`, `test/partner-friend-list.mjs`.
+  price as "Pending under friend price"; the Margin floor block keeps the Floor. `test/partner-friend.mjs`, `test/partner-friend-list.mjs`, and
+  `test/friend-roads.mjs` for each road that reads the row's day.
 - **Every salt sale carries the day's Median** (his decision of 04 Dec 2026). `src/drafter.js` `listStamp` stamps `medRM` and `medQty` beside `listRM` and `listQty`: the Median Price at the row's size
   on the day it is drafted, the engine's `medianAt(pricing, product, qty)` off the snapshot's policy (the day's move and any price test in it); a purchase and any other product carry none. The fold
   (`engine/apply.mjs`) re-stamps a restated size, by a Correction or a Modification, on its own day; the same size, a restated total alone and a restated party keep the stamp. A Correction that moves
