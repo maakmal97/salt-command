@@ -925,10 +925,18 @@ await (async () => {
   ok(r.status === 400, "POST /vault with a plaintext map → 400 (refused)");
   ok(![...kv.m.values()].join("").includes("a real name"), "the refused plaintext name is nowhere in KV");
 
-  r = await worker.fetch(req("/bio"), env); j = await r.json();
-  ok(j.ok && JSON.stringify(j.bio) === "{}", "GET /bio → empty (plaintext directory never ships)");
-  await worker.fetch(req("/bio", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ bio: { A26: { raw: "a real name" } } }) }), env);
-  ok(!kv.m.has("bio") && ![...kv.m.values()].join("").includes("a real name"), "POST /bio drops the name; nothing in KV");
+  /* 08 Dec 2026: /bio, the laptop's plaintext directory, left with the laptop's desk server. The guard it carried still holds: a
+     plaintext name posted there is refused and stored nowhere, not in the desk's KV, not on the site (whose KV this Worker reaches
+     only through STMT_SITE) and not in D1 (test/bio-refused.mutations.json proves each part red) */
+  const siteCalls = [];
+  const envBio = { ...env, STMT_SITE: { fetch: async (rq) => { siteCalls.push(String((rq && rq.url) || rq)); return new Response("{\"ok\":true}"); } } };
+  r = await worker.fetch(req("/bio", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ bio: { A26: { raw: "a real name" } } }) }), envBio);
+  let bioAnswer = null; try { bioAnswer = await r.json(); } catch (e) { bioAnswer = null; }
+  ok(r.status === 404 && !!bioAnswer && bioAnswer.ok === false, "POST /bio with a plaintext name is refused: " + JSON.stringify([r.status, bioAnswer]));
+  const tables = (await vaultGate.db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).results.map((t) => t.name);
+  let d1Text = ""; for (const t of tables) d1Text += JSON.stringify((await vaultGate.db.prepare("SELECT * FROM \"" + t + "\"").all()).results);
+  ok(!kv.m.has("bio") && ![...kv.m.values()].join("").includes("a real name") && siteCalls.length === 0 && tables.length > 0 && !d1Text.includes("a real name"),
+    "and the name is stored nowhere: no KV key, no call to the site, no D1 row: " + JSON.stringify({ kv: kv.m.has("bio"), site: siteCalls.length, tables: tables.length, d1: d1Text.includes("a real name") }));
   vaultGate.close();
 })();
 
@@ -1076,8 +1084,14 @@ await (async () => {
   const env = mkEnv(new KV());
   r = await worker.fetch(req("/menu/publish", { method: "POST", body: "{}" }), env);
   ok(r.status === 501, "menu endpoint is 501 (laptop-only)");
-  r = await worker.fetch(req("/bye"), env);
-  ok(r.status === 200, "/bye answered so the beacon is quiet");
+  /* 08 Dec 2026: the laptop's two routes left with its desk server: /bye (its heartbeat's beacon) and /bio (its plaintext
+     directory) are refused like any unknown POST, and a plaintext name posted to /bio is in no KV key
+     (test/laptop-routes-gone.mutations.json proves each part red) */
+  const kvGone = new KV(), envGone = mkEnv(kvGone);
+  r = await worker.fetch(req("/bye", { method: "POST", body: "" }), envGone);
+  const byeStatus = r.status;
+  r = await worker.fetch(req("/bio", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ bio: { A26: { raw: "a real name" } } }) }), envGone);
+  ok(byeStatus === 404 && r.status === 404 && kvGone.m.size === 0, "the laptop's /bye and /bio are refused, and the plaintext name posted to /bio is in no KV key: " + JSON.stringify([byeStatus, r.status, kvGone.m.size]));
   r = await worker.fetch(req("/some/page"), env);
   ok(r.status === 200 && (await r.text()) === "ASSET:/some/page", "static asset served");
   r = await worker.fetch(req("/missing"), env);

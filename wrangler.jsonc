@@ -17,8 +17,8 @@
 	// A Worker WITH static assets. The desk and its shell live in public/; the
 	// Worker code began as the cloud stand-in for the laptop's serve_desk.py (retired
 	// 07 Dec 2026), backed by KV. The Worker
-	// runs first on every request (run_worker_first), handles the /queue, /vault and
-	// /bio contract the desk already speaks, and hands everything else to the assets.
+	// runs first on every request (run_worker_first), handles the /queue and /vault
+	// contract the desk already speaks, and hands everything else to the assets.
 	"assets": {
 		"directory": "./public",
 		"binding": "ASSETS",
@@ -27,7 +27,7 @@
 	},
 	// The cloud queue. One key per device (q:<deviceId>) holding that device's
 	// current queue, so an entry added on the phone reaches the daily commit run.
-	// Names are NEVER stored here: /vault and /bio are accepted and dropped.
+	// Names are NEVER stored here: /vault takes only the sealed envelope, and /bio is gone (08 Dec 2026).
 	"kv_namespaces":
 	[
 		{

@@ -26,8 +26,8 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    **A fold edits `ledger/book.json`, never rows in the master**; write it with `writeBookFile`
    (one row per line), then `node tools/booksync.mjs --sync` and `node tools/ledger.mjs`, in that
    order (the extract reads the master). Nothing outside the master prices anything: two engines drift. A view never changes a pricing rule; report it.
-2. **Plaintext names never reach the cloud; the encrypted vault may.** `/bio` is answered but
-   dropped; `/vault` syncs only the AES-GCM envelope `{v,salt,iv,ct}`. `salt_bio.json`, `salt_addr.json`, the vault pair, the
+2. **Plaintext names never reach the cloud; the encrypted vault may.** `/bio` is gone and a POST
+   there is refused, storing nothing; `/vault` syncs only the AES-GCM envelope `{v,salt,iv,ct}`. `salt_bio.json`, `salt_addr.json`, the vault pair, the
    slip and backup keys and the queue files stay on the laptop, in the data home `%USERPROFILE%\Claude\System\Code\Vault\salt`
    (`DATA_DIR` in `tools/book.mjs`), never in the repo. The suite
    searches the public desk, comments and version notes included, for every directory name and
