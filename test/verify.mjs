@@ -53957,5 +53957,10 @@ await (async () => {
   await (await import("./customers-mirror.mjs")).run({ ok, pageWork });
 })();
 
+section("07 Dec 2026: W1-S1 part 2: a bare recompute() or eachBook() holds one memo for its length, as a render does: the market walked once, the same answers as with none, nothing kept after");
+await (async () => {
+  await (await import("./held-memo.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

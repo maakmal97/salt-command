@@ -1,0 +1,42 @@
+[
+ {
+  "name": "K1: taskMemo is a plain call",
+  "find": "function taskMemo(f){if(RENDER_MEMO)return f();RENDER_MEMO={};try{return f();}finally{RENDER_MEMO=null;}}",
+  "replace": "function taskMemo(f){return f();}"
+ },
+ {
+  "name": "K1: recompute is not held",
+  "find": "function recompute(){return taskMemo(recomputeNow);}",
+  "replace": "function recompute(){return recomputeNow();}"
+ },
+ {
+  "name": "K1: eachBook is not held",
+  "find": "function eachBook(fn){return taskMemo(()=>eachBookNow(fn));}",
+  "replace": "function eachBook(fn){return eachBookNow(fn);}"
+ },
+ {
+  "name": "K3: the memo is never dropped",
+  "find": "RENDER_MEMO={};try{return f();}finally{RENDER_MEMO=null;}}",
+  "replace": "RENDER_MEMO={};try{return f();}finally{}}"
+ },
+ {
+  "name": "K4: the memo is dropped outside the finally",
+  "find": "RENDER_MEMO={};try{return f();}finally{RENDER_MEMO=null;}}",
+  "replace": "RENDER_MEMO={};const r=f();RENDER_MEMO=null;return r;}"
+ },
+ {
+  "name": "K5: taskMemo opens a memo over one already held",
+  "find": "function taskMemo(f){if(RENDER_MEMO)return f();RENDER_MEMO={};",
+  "replace": "function taskMemo(f){RENDER_MEMO={};"
+ },
+ {
+  "name": "K6: the held call re-enters the timer's wrapper",
+  "find": "function recompute(){return taskMemo(recomputeNow);}",
+  "replace": "function recompute(){if(recompute.in)return recomputeNow();recompute.in=1;try{return taskMemo(()=>recompute());}finally{recompute.in=0;}}"
+ },
+ {
+  "name": "K2: forecast's key loses its book",
+  "find": "renderMemo('forecast|'+PROD,()=>forecastNow())",
+  "replace": "renderMemo('forecast',()=>forecastNow())"
+ }
+]
