@@ -1185,9 +1185,11 @@ function bookItem(book, it, c) {
         if (last && (+last.kg || 0) > 0.0001 && it.target.cost != null && it.target.qty > 0) last.cost = +(E.txUnitCost(it.target) * (+last.kg)).toFixed(2); }
       if (n.rowNote) it.target.note = String(n.rowNote) + " " + (it.target.note || "");
       /* 20 Oct 2026 (the associate reward, his rule 4): a restated size or goods takes their own price again, for the new size, off the
-         pricing snapshot the drafter read (the extract's PRICING); nothing prices from it */
+         pricing snapshot the drafter read (the extract's PRICING); nothing prices from it. 07 Dec 2026 (owed from v1584): by a Modification too,
+         which restates the size and the goods as newQty and newTotal and carries no fields, as the Median stamp below reads it */
       const f = it.pay && it.pay.fields;
-      if (it.dir !== "BUY" && f && (f.qty != null || f.total != null || f.product != null || f.party != null) && it.target.listRM != null && c.pricing) {
+      const mod = !!it.pay && it.pay.kind === "Modification";
+      if (it.dir !== "BUY" && (f && (f.qty != null || f.total != null || f.product != null || f.party != null) || mod) && it.target.listRM != null && c.pricing) {
         const card = PRICING_ENGINE.cardAt(c.pricing, E.ownerCode(it.target.customer), prodOf(it.target), +it.target.qty).card;
         /* 13 Nov 2026 (Fable's re-check): at the same size their price stands at what it was, the lower of that and the card today, so a market
            move since Accept never reads an amended order as under their price; a new size takes the card today, as before */
@@ -1199,7 +1201,6 @@ function bookItem(book, it, c) {
          the same snapshot, by a Correction or a Modification (Fable's review: newQty is a restated size too); at the same size, on a restated party,
          or on a restated total alone, it stands; a row no longer salt loses it. A row with no stamp stays without. The step that moved it keeps what
          it replaced (medWas, beside `was` as the one-off mark's oneOffWas is), so an undo of that step puts the stamp it had back (Fable's review) */
-      const mod = !!it.pay && it.pay.kind === "Modification";
       const had = { medRM: it.target.medRM, medQty: it.target.medQty }, last = it.target.amend && it.target.amend[it.target.amend.length - 1];
       /* an undo of the step that moved the stamp puts back the one it replaced, whether or not the row holds a stamp now or a snapshot is to hand (Fable's re-check) */
       const back = it.dir !== "BUY" && f && Number.isInteger(it.pay.undo) && it.target.amend ? (it.target.amend[it.pay.undo] || {}).medWas : null;

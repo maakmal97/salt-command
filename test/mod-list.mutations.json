@@ -1,0 +1,26 @@
+[
+ {
+  "name": "a Modification keeps the old size's price, the condition before 07 Dec 2026",
+  "file": "engine/apply.mjs",
+  "find": "(f && (f.qty != null || f.total != null || f.product != null || f.party != null) || mod) && it.target.listRM != null && c.pricing) {",
+  "replace": "(f && (f.qty != null || f.total != null || f.product != null || f.party != null)) && it.target.listRM != null && c.pricing) {"
+ },
+ {
+  "name": "the same size takes the card today, what stood dropped",
+  "file": "engine/apply.mjs",
+  "find": "const was = +it.target.listQty === +it.target.qty && +it.target.listRM > 0 ? +it.target.listRM : null;",
+  "replace": "const was = null;"
+ },
+ {
+  "name": "a Modification stamps a row that had no stamp",
+  "file": "engine/apply.mjs",
+  "find": "|| mod) && it.target.listRM != null && c.pricing) {",
+  "replace": "|| mod) && c.pricing) {"
+ },
+ {
+  "name": "a row no longer salt keeps its stamp",
+  "file": "engine/apply.mjs",
+  "find": "        else { delete it.target.listRM; delete it.target.listQty; }",
+  "replace": "        else { }"
+ }
+]

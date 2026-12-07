@@ -49190,6 +49190,11 @@ await (async () => {
   /* its mutations: ./partner-median.mutations.json */
   await (await import("./partner-median.mjs")).run({ ok });
 })();
+section("07 Dec 2026: a Modification takes their price for the new size");
+await (async () => {
+  /* its mutations: ./mod-list.mutations.json */
+  await (await import("./mod-list.mjs")).run({ ok });
+})();
 section("04 Dec 2026: a partner's row counts toward reward only above the Median");
 await (async () => {
   /* its mutations: ./partner-reward.mutations.json */
