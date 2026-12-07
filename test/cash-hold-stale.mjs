@@ -4,18 +4,21 @@
    {rid}): only once the order is done, cancelled, declined or written off and no money is on its way to it by any road. Read only: nothing is written or
    booked.
    H1 the rule, pure: stale for done, cancelled and written off with nothing on its way, recorded where the hold's own request holds an answer; refused for
-      each of five causes (the order open, money on its way to its row, a claim of theirs waiting or claimed, each alone, a yes of his live at pay or cash,
-      the hold's own request mid-record) and with no book read; a declined order is closed too (his answer of 07 Dec 2026), stale with nothing on its way
+      each of six causes (the order open, money on its way to its row, a payment on its way naming the order by its id, a claim of theirs waiting or
+      claimed, each alone, a yes of his live at pay or cash, the hold's own request mid-record) and with no book read; a declined order is closed too (his answer of 07 Dec 2026), stale with nothing on its way
       and refused under the same test with money on its way; the room is read by the order's key and its row's rid.
    H2 through the Desk (both Workers wired as live, the migrated schema on node:sqlite): an open order answers 409; a written-off one stale, and a
-      declined one; a done one with a pending cash draft 409, with a yes of his waiting at cash, waiting at pay or differing at cash 409, with its cash still being kept by makerOrderOnce
-      itself 409, and stale and recorded once that cash lands; a record under the hold's id that is no cash is not the cash's; a store that will not answer
-      is 503, never stale. Every answer leaves draft, preapproval, maker_request, the site's orders and the Desk's store as they were, reads alone.
+      declined one; a done one with a pending cash draft on its row 409, with a yes of his waiting at cash, waiting at pay or differing at cash 409, with
+      its cash still being kept by makerOrderOnce itself 409, and stale and recorded once that cash lands; a record under the hold's id that is no cash
+      is not the cash's; a cancelled one with a cash drafted naming it 409, whatever row it finds; a store that will not answer, and a mirror with no
+      snapshot, are 503, never stale. Every answer leaves draft, preapproval, maker_request, the site's orders and the Desk's store as they were, reads
+      alone.
    H3 the bridge takes hold and no other new word, on the Counter and on the Desk, and the Desk takes only the request id with it; a real order's refusal
       keeps its code across the bridge, and no other road's code crosses; a practice order is answered on the Counter in the Desk's words, no Desk route
       called, recorded only where its cash landed under that id, never on any other refusal of the order book's; a practice order declined is stale.
    H4 to H7 Salt Admin's Discard hold: drawn under a hold on an order done, cancelled, declined or written off, never an open one's; asked on the Sheet;
-      forgotten only on the Desk's stale; on any refusal the hold stays, Retry cash and Discard hold drawn and live; Keep it sends nothing.
+      forgotten only on the Desk's stale, never said not recorded where the order as read is paid to the hold's figure; on any refusal the hold stays,
+      Retry cash and Discard hold drawn and live; Keep it sends nothing.
    Every code, username and order id is invented (rule 2). Mutations: test/cash-hold-stale.mutations.json. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -67,6 +70,10 @@ export async function run({ ok, skip }) {
   const live = hold({}, { live: true });
   ok(live.status === 409 && live.code === "onWay" && live.error === ONWAY,
     "H1 a yes of his live at pay or cash refuses the hold, 409: " + J(live));
+  /* the review of 07 Dec 2026: a payment on its way that names the order by its id refuses the hold whatever row it finds, the room reading a live row's alone */
+  const byId = [hold({ status: "cancelled", moved: 0 }, { room: roomOf(null), named: true }), hold({}, { named: true })];
+  ok(byId.every((v) => v.status === 409 && v.code === "onWay" && v.error === ONWAY && !v.stale),
+    "H1 a payment on its way that names the order by its id refuses the hold, 409, a cancelled order's with no row on the book among them: " + J(byId));
   const mid = hold({}, { request: { operation: "order-cash", response: null } });
   ok(mid.status === 409 && mid.code === "recording" && mid.error === RECORDING,
     "H1 the hold's own request still being recorded refuses the hold, 409: " + J(mid));
@@ -169,6 +176,13 @@ export async function run({ ok, skip }) {
   try { await h5r.discard(); await h5r.go(); h5rs = [h5r.said(), h5r.kept()]; } finally { h5r.w.close(); }
   ok(J(h5rs) === J(["Discarded here. RM 50.00 is recorded already.", null]),
     "H5 where the Desk says the cash was recorded, the card says it was discarded here and RM 50.00 is recorded already: " + J(h5rs));
+  /* the review of 07 Dec 2026: the Desk's record of the cash can be gone where the cash itself landed (a tap that failed after the Counter took it), so where
+     the order as read is paid to the hold's own figure, RM 50.00 over the RM 0 it stood at, not recorded is never said */
+  const h5p = await admin({ status: "done", paid: 50, moved: 1 });
+  let h5ps = "";
+  try { await h5p.discard(); await h5p.go(); h5ps = [h5p.said(), h5p.kept(), h5p.posts.length]; } finally { h5p.w.close(); }
+  ok(J(h5ps) === J(["Discarded here. Check the order's paid figure.", null, 1]),
+    "H5 where the Desk says not recorded but the order as read is paid to the hold's own figure, the card says it was discarded here and to check the order's paid figure: " + J(h5ps));
 
   const refusals = [["409, the order still open", answered({ ok: false, error: OPEN }, 409), "Hold kept: the order is still open."],
     ["409, money on its way", answered({ ok: false, error: ONWAY }, 409), "Hold kept: money is on its way to this order."],
@@ -252,7 +266,7 @@ export async function run({ ok, skip }) {
       .run(seq++, "h" + seq, J(Object.assign({ rid, customer: CODE, product: "salt", date, qty: 2, total: 100, cash: 0, deliveredQty: 0 }, patch || {})));
     /* an order of theirs on the order book, moved by the Desk's own steps, its row named by key and rid as the reconcile marks it */
     const IDS = ["20261207090001-hs1", "20261207090002-hs2", "20261207090003-hs3", "20261207090004-hs4", "20261207090005-hs5", "20261207090006-hs6", "20261207090007-hs7",
-      "20261207090008-hs8", "20261207090009-hs9", "20261207090010-hs10"];
+      "20261207090008-hs8", "20261207090009-hs9", "20261207090010-hs10", "20261207090011-hs11"];
     const make = (steps, mark) => {
       const order = O.decidePlace(U, { product: "salt", qty: 2, total: 100, unit: 50, mode: "collect", place: "", forFriend: false, week: "", digest,
         rid: "hold-place-" + (++n) + "-padding-pad" }, [], at, digest).ev.order;
@@ -279,20 +293,24 @@ export async function run({ ok, skip }) {
     const idPay = make(DONE, { ledgerKey: keyOf("2026-12-07"), rid: "s9807" });
     const idDiff = make(DONE, { ledgerKey: keyOf("2026-11-30"), rid: "s9808" });
     const idDec = make([{ status: "declined" }], null);   /* declined before it was agreed: no row, nothing paid */
-    const ALL = [idOpen, idOff, idDraft, idLive, idMid, idRec, idCan, idPay, idDiff, idDec];
+    const idCanPaid = make([ACK, { status: "cancelled", maker: true }], null);   /* cancelled before its row, as idCan, a cash naming it on its way */
+    const ALL = [idOpen, idOff, idDraft, idLive, idMid, idRec, idCan, idPay, idDiff, idDec, idCanPaid];
     const states = ALL.map((id) => { const o = s.harness.book.order(U, id) || {}; return [o.status, !!o.writtenOff, o.paid, o.moved]; });
-    /* the money facts: the cash of idDraft drafted and not folded; a yes of his waiting at cash on idLive, waiting at pay on idPay (a claim answered Received,
-       nothing drafted yet) and differing at cash on idDiff */
+    /* the money facts: a cash on idDraft's row drafted and not folded, typed on the Desk and naming no order, so the row's room alone reads it; a cash of
+       RM 50 drafted naming idCanPaid by its id, under a key no row on the book carries (the review of 07 Dec 2026); a yes of his waiting at cash on idLive,
+       waiting at pay on idPay (a claim answered Received, nothing drafted yet) and differing at cash on idDiff */
     const RID = (k) => ("holdCashRequest" + k + "0000000000000000").slice(0, 32);
-    db.prepare("INSERT INTO draft (id,status,collection,entry,row,reasoning,flags,party,drafter,drafted_at) VALUES (?,'pending','sales',?,'{}','fixture','[]',?,'orders',?)")
-      .run("2026-12-07T01:00:00.000Z", J({ at: "2026-12-07T01:00:00.000Z", type: "SELL", party: CODE, status: "Payment", orderId: idDraft, counter: true,
-        payload: { mode: "amend", kind: "Fulfilment", direction: "SELL", party: CODE, rid: "s9803", orderKey: keyOf("2026-12-03"), cash: 100 } }), CODE, "2026-12-07T01:00:00.000Z");
+    const pending = (id, entry) => db.prepare("INSERT INTO draft (id,status,collection,entry,row,reasoning,flags,party,drafter,drafted_at) VALUES (?,'pending','sales',?,'{}','fixture','[]',?,'orders',?)")
+      .run(id, J(Object.assign({ at: id, type: "SELL", party: CODE, status: "Payment" }, entry)), CODE, id);
+    pending("2026-12-07T01:00:00.000Z", { payload: { mode: "amend", kind: "Fulfilment", direction: "SELL", party: CODE, rid: "s9803", orderKey: keyOf("2026-12-03"), cash: 100 } });
+    pending("2026-12-07T01:00:01.000Z", { orderId: idCanPaid, counter: true,
+      payload: { mode: "amend", kind: "Fulfilment", direction: "SELL", party: CODE, orderKey: keyOf("2026-11-29"), cash: 50 } });
     const yes = (oid, stage, status) => db.prepare("INSERT INTO preapproval (id,order_id,u,stage,hash,shown,entry,status,at) VALUES (?,?,?,?,'h','{}',NULL,?,?)")
       .run(oid + "|" + stage + "|" + at, oid, U, stage, status, at);
     yes(idLive, "cash", "waiting"); yes(idPay, "pay", "waiting"); yes(idDiff, "cash", "differs");
     ok(J(states) === J([["ready", false, 0, 0], ["ready", true, 0, 0], ["done", false, 100, 2], ["done", false, 100, 2], ["done", false, 100, 2], ["done", false, 100, 2],
-      ["cancelled", false, 0, 0], ["done", false, 100, 2], ["done", false, 100, 2], ["declined", false, 0, 0]]),
-      "H2 the fixture: an order ready, one ready and written off, six done (paid and handed over), one cancelled before its row and one declined, on the order book: " + J(states));
+      ["cancelled", false, 0, 0], ["done", false, 100, 2], ["done", false, 100, 2], ["declined", false, 0, 0], ["cancelled", false, 0, 0]]),
+      "H2 the fixture: an order ready, one ready and written off, six done (paid and handed over), two cancelled before their row and one declined, on the order book: " + J(states));
     /* the hold's own cash, kept by makerOrderOnce itself under its request id, its road held open until the check lets it land; and a handover kept and
        answered under another id, so a record under a hold's id that is no cash */
     let began = null, land = null;
@@ -320,7 +338,10 @@ export async function run({ ok, skip }) {
     land({ ok: true, order: { id: idMid } });
     const midLanded = await midOnce;
     const aRec = await ask(idMid, RID(5)), aOther = await ask(idRec, RID(6)), aCan = await ask(idCan, RID(7)), aDec = await ask(idDec, RID(15));
+    const aNamed = await ask(idCanPaid, RID(16));
     down = true; const aDown = await ask(idOff, RID(2)); down = false;
+    /* the review of 07 Dec 2026: a mirror with no snapshot is one being seeded, as previewAck reads it, never a book with no row */
+    db.prepare("DELETE FROM snapshot").run(); const aSeed = await ask(idOff, RID(2)); db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
     ok(aOpen.status === 409 && aOpen.j.code === "open" && aOpen.j.error === OPEN,
       "H2 through the Desk an open order's hold is refused 409, the order still open: " + J(aOpen));
     ok(aOff.status === 200 && J(aOff.j) === J({ ok: true, stale: true, recorded: false }) && aCan.status === 200 && J(aCan.j) === J({ ok: true, stale: true, recorded: false }),
@@ -328,7 +349,7 @@ export async function run({ ok, skip }) {
     ok(aDec.status === 200 && J(aDec.j) === J({ ok: true, stale: true, recorded: false }),
       "H2 through the Desk a declined order's hold is stale with nothing on its way, as a cancelled one's (his answer of 07 Dec 2026): " + J(aDec));
     ok(aDraft.status === 409 && aDraft.j.code === "onWay" && aDraft.j.error === ONWAY,
-      "H2 through the Desk a done order's hold is refused 409 while a cash of RM 100 drafted on its row waits under Approve: " + J(aDraft));
+      "H2 through the Desk a done order's hold is refused 409 while a cash of RM 100 drafted on its row, naming no order, waits under Approve: " + J(aDraft));
     ok(aLive.status === 409 && aLive.j.code === "onWay",
       "H2 through the Desk a done order's hold is refused 409 while a yes of his waits at cash: " + J(aLive));
     ok(aPay.status === 409 && aPay.j.code === "onWay" && aPay.j.error === ONWAY,
@@ -343,6 +364,10 @@ export async function run({ ok, skip }) {
       "H2 through the Desk a record under the hold's id that is no cash (a handover's, answered) is not the cash's: the hold is stale and not recorded: " + J([handed, aOther]));
     ok(aDown.status === 503 && aDown.j.code === "unread" && aDown.j.error === UNREAD,
       "H2 through the Desk a book that will not answer refuses the hold 503, never stale: " + J(aDown));
+    ok(aNamed.status === 409 && aNamed.j.code === "onWay" && aNamed.j.error === ONWAY,
+      "H2 through the Desk a cancelled order's hold is refused 409 while a cash of RM 50 drafted naming it waits under Approve, under a key no row on the book carries: " + J(aNamed));
+    ok(aSeed.status === 503 && aSeed.j.code === "unread" && aSeed.j.error === UNREAD,
+      "H2 through the Desk a mirror with no snapshot, one being seeded, refuses the hold 503, never stale: " + J(aSeed));
     const writes = heard.filter((q) => !/^\s*(SELECT|WITH)\b/i.test(q));
     ok(heard.length > 0 && writes.length === 0 && moved.length === 0,
       "H2 every answer leaves draft, preapproval, maker_request, the site's orders and the Desk's store as they were, no statement but a read run: "

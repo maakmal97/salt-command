@@ -1500,22 +1500,26 @@ export async function cashOrder(env, id, body, by, now, mirror) {
 /** 07 Dec 2026 (his answer A27): POST /_internal/maker/orders/<id>/hold {rid}: whether Salt Admin's cash hold on this order, kept on one device under
  *  the cash's own request id, is stale (engine/stages.mjs holdStale): the order closed and no money on its way by any road. Read only, as a preview
  *  is: it writes nothing to D1, KV or the Book, books nothing and moves no money; the device forgets its hold only on { stale: true }. The book is read
- *  first, so one that will not answer refuses (503) and is never read as empty; so does any read that fails. */
+ *  first, so one that will not answer refuses (503) and is never read as empty; so does any read that fails, and a mirror with no snapshot, one being
+ *  seeded, as previewAck refuses it (the review of 07 Dec 2026). Every payment on its way is read once, by the bound of that book: the row's room is
+ *  read off it, and one naming this order by its id counts whatever row it finds, a cancelled row or none (holdStale's `named`). */
 export async function holdOrder(env, id, body, mirror) {
-  const db = env.SALT_LEDGER;
-  if (!db) return { ok: false, status: 503, code: "unread", error: "the book could not be read, so the cash hold stands: try again in a minute" };
+  const db = env.SALT_LEDGER, unread = { ok: false, status: 503, code: "unread", error: "the book could not be read, so the cash hold stands: try again in a minute" };
+  if (!db) return unread;
   const f = await findOrder(env, id);
   if (!f.ok) return f;
   try {
     mirror = mirror || bookOnce(db);
-    await mirror();
-    const room = await rowRoom(db, "SELL", undefined, mirror);
+    const book = await mirror();
+    if (book.version == null) return unread;
+    const way = await paysOnWay(db, "SELL", boundOf(book));
+    const room = await rowRoom(db, "SELL", way, mirror);
     const live = !!(await db.prepare("SELECT 1 AS one FROM preapproval WHERE order_id=?1 AND stage IN ('pay','cash') AND status IN ('waiting','differs') LIMIT 1").bind(id).first());
     /* the cash's own record, read by the one key makerOrderOnce keeps it under (src/maker-request.js), and only a cash's */
     const rec = await db.prepare("SELECT operation,response FROM maker_request WHERE id=?1").bind(orderRequestId(body.rid)).first();
-    const v = holdStale(f.order, { room, live, request: rec && rec.operation === orderOperation("cash") ? rec : null });
+    const v = holdStale(f.order, { room, named: way.some((e) => e && e.orderId === id), live, request: rec && rec.operation === orderOperation("cash") ? rec : null });
     return v.stale ? { ok: true, stale: true, recorded: v.recorded } : Object.assign({ ok: false }, v);
-  } catch (e) { return { ok: false, status: 503, code: "unread", error: "the book could not be read, so the cash hold stands: try again in a minute" }; }
+  } catch (e) { return unread; }
 }
 
 /** POST /orders/<id>/restate {qty, total, delivery}: his decision of 06 Oct 2026, that EVERYTHING ON AN AGREED ORDER IS AMENDABLE,

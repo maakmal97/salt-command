@@ -4928,7 +4928,12 @@ export const OWNER_JS = `
       var result=await refs('/all/maker/orders/'+encodeURIComponent(id)+'/hold',{rid:rid});
       if(result.stale!==true) throw new Error(REFUSAL_GENERAL);
       localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];
-      held.done=result.recorded===true?'Discarded here. '+rm(held.amount)+' is recorded already.':'Discarded: '+rm(held.amount)+' in cash, not recorded.';
+      /* the review of 07 Dec 2026: the Desk's record of the cash can be gone where the cash itself landed (a tap that failed after the Counter took it), so
+         where the order as last read is paid to the hold's own figure, as makerCashReconcile tests it, not recorded is never said */
+      var lastRead=((makerData&&makerData.orders)||[]).filter(function(o){return o.id===id;})[0];
+      held.done=result.recorded===true?'Discarded here. '+rm(held.amount)+' is recorded already.'
+        :lastRead&&Number(lastRead.paid||0)+0.004>=held.beforePaid+held.amount?"Discarded here. Check the order's paid figure."
+        :'Discarded: '+rm(held.amount)+' in cash, not recorded.';
     }catch(error){
       makerCashSaid[id]=error.message;
     }finally{held.busy=false;drawMaker();if(held.done)makerSay(id,held.done);}

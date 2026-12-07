@@ -8,8 +8,8 @@
  {
   "name": "the money on its way to the row is not read",
   "file": "engine/stages.mjs",
-  "find": "  if ((r && r.on > 0.004) || claim || ctx.live) return",
-  "replace": "  if (claim || ctx.live) return"
+  "find": "  if ((r && r.on > 0.004) || claim || ctx.live || ctx.named) return",
+  "replace": "  if (claim || ctx.live || ctx.named) return"
  },
  {
   "name": "a claim of theirs waiting is ignored",
@@ -20,8 +20,8 @@
  {
   "name": "a live yes of his is ignored",
   "file": "engine/stages.mjs",
-  "find": "  if ((r && r.on > 0.004) || claim || ctx.live) return",
-  "replace": "  if ((r && r.on > 0.004) || claim) return"
+  "find": "  if ((r && r.on > 0.004) || claim || ctx.live || ctx.named) return",
+  "replace": "  if ((r && r.on > 0.004) || claim || ctx.named) return"
  },
  {
   "name": "the hold's own request mid-record is ignored",
@@ -62,8 +62,8 @@
  {
   "name": "a book that will not answer reads as an empty one",
   "file": "src/orders.js",
-  "find": "    mirror = mirror || bookOnce(db);\n    await mirror();\n",
-  "replace": "    mirror = mirror || bookOnce(db);\n"
+  "find": "    mirror = mirror || bookOnce(db);\n    const book = await mirror();\n",
+  "replace": "    mirror = mirror || bookOnce(db);\n    const book = await mirror().catch(() => ({ version: 0 }));\n"
  },
  {
   "name": "the room is read with no rid",
@@ -298,5 +298,29 @@
   "file": "stmt/owner.js",
   "find": "(held.confirmed?'recorded.':'not confirmed.')",
   "replace": "'not confirmed.'"
+ },
+ {
+  "name": "a payment on its way that names the order is not read",
+  "file": "engine/stages.mjs",
+  "find": "  if ((r && r.on > 0.004) || claim || ctx.live || ctx.named) return",
+  "replace": "  if ((r && r.on > 0.004) || claim || ctx.live) return"
+ },
+ {
+  "name": "the Desk names no payment on its way to the order",
+  "file": "src/orders.js",
+  "find": "named: way.some((e) => e && e.orderId === id)",
+  "replace": "named: false"
+ },
+ {
+  "name": "a mirror with no snapshot is read as a book",
+  "file": "src/orders.js",
+  "find": "    if (book.version == null) return unread;\n",
+  "replace": ""
+ },
+ {
+  "name": "the card says not recorded where the order as read is paid to the hold's figure",
+  "file": "stmt/owner.js",
+  "find": ":lastRead&&Number(lastRead.paid||0)+0.004>=held.beforePaid+held.amount?\"Discarded here. Check the order's paid figure.\"",
+  "replace": ":false?\"Discarded here. Check the order's paid figure.\""
  }
 ]

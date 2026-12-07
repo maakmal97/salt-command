@@ -2402,14 +2402,17 @@ nothing., Discard it or Keep it), then sends `POST /all/maker/orders/<id>/hold {
 request id. The Desk answers from `holdOrder` (`engine/stages.mjs` `holdStale`), read only as a preview is: it
 writes nothing to D1, KV or the Book and books nothing. A hold is stale only when the order is closed and no
 money is on its way by any road: nothing on its way to its row (`rowRoom`'s `on`, the row its rid names and the
-key the order names; no row on the book reads as nought), no claim of theirs waiting or claimed, no yes of his
+key the order names; no row on the book reads as nought), nothing on its way that names the order by its id, whatever
+row it finds (a cancelled row, or none; the review of 07 Dec 2026), no claim of theirs waiting or claimed, no yes of his
 waiting or differing at pay or cash, and the cash's own request not mid-record (`maker_request` `order:<rid>` with
 no answer, read by `orderRequestId`, the one key `makerOrderOnce` keeps it under, and only a cash's record). Then
 `{ok, stale: true, recorded}` (recorded where that request holds its answer), and only then does
 the device forget the hold, its kept copy and its entry: the card's controls and the Orders poll come back, and
-the card says Discarded: RM x in cash, not recorded., or Discarded here. RM x is recorded already. A refusal is
-409 with a code (`open`, `onWay`, `recording`) or 503 (`unread`: a book that will not answer, never
-stale), the code kept across the Counter's bridge for the hold alone, said
+the card says Discarded: RM x in cash, not recorded., or Discarded here. RM x is recorded already., or, where the
+Desk says not recorded but the order as last read is paid to the hold's own figure (the cash landed and its record
+did not), Discarded here. Check the order's paid figure. A refusal is
+409 with a code (`open`, `onWay`, `recording`) or 503 (`unread`: a book that will not answer, or a mirror with no
+snapshot, one being seeded; never stale), the code kept across the Counter's bridge for the hold alone, said
 through the page's refusal table as Hold kept: ...; the hold and its Retry cash stay, as they do on a lost answer
 or an ended sign-in. A declined order is closed too (his answer of 07 Dec 2026): its hold is stale under the same
 test, and refused while money is on its way. A practice order's hold is answered on the Counter from its fixture (`exampleAction`, the
