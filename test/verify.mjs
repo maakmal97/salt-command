@@ -21425,6 +21425,10 @@ await (async () => {
 
   /* ---- 3. THE WORKER: each test account opens on its own fixture, and nobody else does ---- */
   const kv = new KV(), key = crypto.getRandomValues(new Uint8Array(32)), lkey = crypto.getRandomValues(new Uint8Array(32));
+  const HK29 = await import("../test/orderbook-harness.mjs"), bk29 = HK29.orderBook({});
+  /* what the book holds of real orders and claims, and the test account's fixture row, read by the test */
+  const realRows = () => bk29.db.prepare("SELECT COUNT(*) AS n FROM ord").get().n + bk29.db.prepare("SELECT COUNT(*) AS n FROM acl").get().n;
+  const claimRows = () => bk29.db.prepare("SELECT COUNT(*) AS n FROM acl").get().n;
   const testRec = async (u, k) => ({ u, test: true, issued: day, issues: [day], verifier: await C.makeVerifier(TP), wrap: await C.wrapKey(TP, k),
     env: await C.encryptWith(k, JSON.stringify({ statements: [] })), prices: Object.assign({ digest: "own-stub" }, await C.encryptWith(k, "{}")) });
   const trec = await testRec(TU, key), lrec = await testRec(TL, lkey);
@@ -21435,7 +21439,7 @@ await (async () => {
   const put = await P.fixtureEntry(JSON.stringify(trec), now), stored = JSON.parse(put.value);
   const putL = await P.fixtureEntry(JSON.stringify(lrec), now), storedL = JSON.parse(putL.value);
   await kv.put(put.key, put.value); await kv.put(putL.key, putL.value);
-  const senv = { STMT: kv, STMT_MASTER: "master-pass", STMT_DESK_KEY: "desk-key" };
+  const senv = { STMT: kv, STMT_MASTER: "master-pass", STMT_DESK_KEY: "desk-key", ORDERBOOK: bk29.ns, ORDER_STORE: "object" };
   const sreq = (path, opts = {}) => new Request("https://k7m3p2.example" + path, opts);
   const sj = (path, body, headers = {}) => sreq(path, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
   /* a throw inside the Worker is an answer that fails the check, never a crash of the section */
@@ -21454,11 +21458,12 @@ await (async () => {
   ok(o2.ok && o2.assoc === false && o2.prices.digest === "own-stub" && !o2.card && r2.ok && r2.assoc === false && r2.prices.digest === "real-digest",
     "a fixture sealed for another making of the account is not served, and no other account is ever served one");
 
-  /* THE TEST SURFACE (his answer of 18 Oct 2026, Ask 4): every Place by a test account goes to its fixture, which needs the order book; on
-     the KV road here it is refused, and nothing is written where a real order lives (test/test-surface-place.mjs places into the fixture) */
+  /* THE TEST SURFACE (his answer of 18 Oct 2026, Ask 4): every Place by a test account goes to its fixture in the order book, decided there by
+     decidePlace's own rules over the open orders the fixture holds (test/test-surface-place.mjs places into the fixture); nothing is written where
+     a real order lives */
   const placed = await (await sw.fetch(sj("/orders", { product: "salt", qty: 12.5, mode: "collect", unit: 104, total: 1300, week: "", digest: stored.prices.digest }, S), senv)).json();
-  const realKeys = (await kv.list({ prefix: "order:" + TU + ":" })).keys.length;
-  ok(placed.ok === false && realKeys === 0, "a Place on the test account never reaches the real orders: with no order book here it is refused, and nothing is written under order: " + JSON.stringify([placed.error, realKeys]));
+  ok(placed.ok === false && placed.code === "openMax" && realRows() === 0 && !(await kv.list({ prefix: "order:" })).keys.length,
+    "a Place on the test account never reaches the real orders: its fixture decides it, the open account standing at its limit as its page does, and nothing is written among the book's orders: " + JSON.stringify([placed.code, placed.error, realRows()]));
   const got = await (await sw.fetch(sreq("/orders", { headers: S }), senv)).json(), ids = got.orders.map((o) => o.id);
   ok(stored.orders.every((o) => ids.includes(o.id)) && stored.claims.every((c) => got.claims.some((x) => x.id === c.id))
     && !got.orders.some((o) => "ledgerKey" in o),
@@ -21470,14 +21475,14 @@ await (async () => {
   const got2 = await (await sw.fetch(sreq("/orders", { headers: S }), senv)).json(), byId = (id) => got2.orders.find((o) => o.id === id) || {};
   ok(exb.ok && exb.order.status === "cancelled" && byId(exId).status === "cancelled" && said.ok
     && (byId(talkId).msgs || []).some((m) => m.text === "Can it come at four?") && !("ledgerKey" in exb.order)
-    && !(await kv.list({ prefix: "order:" })).keys.some((k) => /-ex[0-9]{2}$/.test(k.name)),
+    && realRows() === 0,
     "a move on an example order answers as it would a customer's, and stays on it, in the fixture alone: " + JSON.stringify([exb.error, said.error, byId(exId).status]));
-  const nb = (await kv.list({ prefix: "aclaim:" })).keys.length, acc = PA.find((a) => a.transfer && !a.maintenance).key;
+  const nb = claimRows(), acc = PA.find((a) => a.transfer && !a.maintenance).key;
   const cl = await (await sw.fetch(sj("/account/claim", { amount: 30, method: "transfer", account: acc }, S), senv)).json();
   const got3 = await (await sw.fetch(sreq("/orders", { headers: S }), senv)).json();
   ok(cl.ok && cl.claim.state === "waiting" && got3.claims.some((c) => c.id === cl.claim.id && c.claim === "waiting")
-    && (await kv.list({ prefix: "aclaim:" })).keys.length === nb,
-    "a payment claimed against the account waits on it as a customer's does, in the fixture, never under aclaim: " + JSON.stringify(cl.error || ""));
+    && claimRows() === nb,
+    "a payment claimed against the account waits on it as a customer's does, in the fixture, never among the book's claims: " + JSON.stringify(cl.error || ""));
   /* an answer that is not JSON is read as its words, so a check fails on it rather than the section crashing */
   const jz = async (r) => { const t = await r.text(); try { return JSON.parse(t); } catch (e) { return { raw: t, status: r.status }; } };
   /* A RETRY LANDS ONCE, as a customer's does by its rid: a claim against the account, and a payment on an example order */
@@ -21489,7 +21494,8 @@ await (async () => {
     rp1 = await jz(await sw.fetch(sj("/orders/" + o.id + "/pay", rp, S), senv));
     if (rp1.ok) { payId = o.id; rp2 = await jz(await sw.fetch(sj("/orders/" + o.id + "/pay", rp, S), senv)); break; }
   }
-  const fixNow = await kv.get(put.key, "json"), payOrder = fixNow.orders.find((o) => o.id === payId) || {};
+  const fixNow = JSON.parse((bk29.db.prepare("SELECT doc FROM fixture_account WHERE u = ?").get(TU) || { doc: "{\"orders\":[],\"claims\":[]}" }).doc);
+  const payOrder = fixNow.orders.find((o) => o.id === payId) || {};
   ok(rc1.ok && rc2.ok && rc1.claim.id === rc2.claim.id && fixNow.claims.filter((c) => c.id === rc1.claim.id).length === 1
     && rp1.ok && rp2.ok && (payOrder.payments || []).filter((p) => p.amount === 1).length === 1,
     "a claim or a payment sent twice under one rid lands once, as a customer's does: " + JSON.stringify([rc1.error, rp1.error, rp2.error, payId]));
@@ -21508,7 +21514,7 @@ await (async () => {
   await kv.delete(put.key);
   const soonLink = await sw.fetch(sj("/my/refs", {}, S), senv), soonClaim = await sw.fetch(sj("/account/claim", { amount: 7, method: "transfer", account: acc }, S), senv);
   const sl = await jz(soonLink.clone()), sc = await jz(soonClaim.clone());
-  const nothingReal = !(await kv.list({ prefix: "g:" })).keys.length && (await kv.list({ prefix: "aclaim:" })).keys.length === nb;
+  const nothingReal = !(await kv.list({ prefix: "g:" })).keys.length && claimRows() === nb;
   await kv.put(put.key, fixSaved);
   ok(soonLink.status === 404 && soonClaim.status === 409 && sc.code === "testSoon" && nothingReal,
     "with no fixture yet, a test account makes no link and its claim is refused in words, and nothing real is written: " + JSON.stringify([soonLink.status, sc.code]));
@@ -51481,10 +51487,12 @@ await (async () => {
   await fixtureStore.put("testfix:" + testUser, JSON.stringify(fix));
   const example = fix.orders.find((order) => order.status === "placed" && order.sheet && order.product === "salt");
   const exampleChange = { ...publicChange, qty: example.qty, digest: fix.prices.digest };
-  const ex = await exampleReplace({ STMT: fixtureStore }, testUser, example.id, exampleChange);
-  const exAgain = await exampleReplace({ STMT: fixtureStore }, testUser, example.id, exampleChange);
+  const fixtureBook = H.orderBook({}), fixtureEnv = { STMT: fixtureStore, ORDERBOOK: fixtureBook.ns, ORDER_STORE: "object" };
+  const ex = await exampleReplace(fixtureEnv, testUser, example.id, exampleChange);
+  const exAgain = await exampleReplace(fixtureEnv, testUser, example.id, exampleChange);
+  const exRow = JSON.parse((fixtureBook.db.prepare("SELECT doc FROM fixture_account WHERE u = ?").get(testUser) || { doc: "{\"orders\":[]}" }).doc);
   ok(!ex.error && exAgain.order.id === ex.order.id && isExample(testUser, ex.order.id)
-    && (await fixtureStore.list({ prefix: "order:" })).keys.length === 0
+    && fixtureBook.db.prepare("SELECT COUNT(*) AS n FROM ord").get().n === 0 && exRow.orders.filter((o) => o.id === ex.order.id).length === 1
     && FEATURES.find(([name]) => name.startsWith("order replaced"))[1](fix),
     "test-account replacement has its acceptance case, retries once and writes only its fixture");
   const C = await import("../tools/stmt-crypto.mjs");

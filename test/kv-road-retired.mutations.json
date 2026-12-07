@@ -96,6 +96,12 @@
   "replace": "  if (ev.kind === \"place\" || ev.kind === \"import\") return { order: JSON.parse(JSON.stringify(ev.order)), done };"
  },
  {
+  "name": "12 a practice account's move with no book is folded into its KV fixture again",
+  "file": "stmt/testfix.js",
+  "find": "export async function exampleMove(env, u, id, action, body) {\n  const result = await exampleAccount(env, u, { actor: \"order\", id, action, body,\n",
+  "replace": "export async function exampleMove(env, u, id, action, body) {\n  if (!env.ORDERBOOK) { const fix = await fixNow(env, u), i = fix ? fix.orders.findIndex((o) => o.id === id) : -1; if (i >= 0) { fix.orders[i] = Object.assign({}, fix.orders[i], { status: \"cancelled\" }); await keep(env, u, fix); return { order: fix.orders[i] }; } }\n  const result = await exampleAccount(env, u, { actor: \"order\", id, action, body,\n"
+ },
+ {
   "name": "11 a retired word is put back",
   "file": "stmt/orders.js",
   "find": "export const BOOK_NAME = \"site\";\n",

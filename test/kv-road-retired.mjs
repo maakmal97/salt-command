@@ -186,7 +186,7 @@ export async function run({ ok }) {
     db5.prepare("INSERT INTO ev (eid, u, oid, kind, at, body) VALUES (?, ?, ?, ?, ?, ?)").run("copy:1:start:" + U + ":" + id5, U, id5, "copy", AT, J({ kind: "copy", at: AT, order: o5 }));
     db5.prepare("INSERT INTO ev (eid, u, oid, kind, at, body) VALUES (?, ?, ?, 'rid', ?, ?)").run("c:" + U + ":place:" + rid("o5"), U, id5, AT, J({ kind: "rid", at: AT }));
     db5.prepare("INSERT INTO ord (u, oid, at, doc) VALUES (?, ?, ?, ?)").run(U, id5, AT, J(o5));
-    for (const [k, v] of [["movein:1", "1759626000000"], ["movein:done", "1"], ["movein:at", "2026-10-04T01:01:01.000Z"], ["last-placed", AT]])
+    for (const [k, v] of [["movein:1", String(Date.parse("2026-10-04T01:02:06.000Z"))], ["movein:done", "1"], ["movein:at", "2026-10-04T01:01:01.000Z"], ["last-placed", AT]])
       db5.prepare("INSERT INTO meta (k, v) VALUES (?, ?)").run(k, v);
     db5.prepare("INSERT INTO behind (u, oid) VALUES (?, ?)").run(U, id5);
     db5.prepare("INSERT INTO behind (u, oid) VALUES (?, ?)").run(U2, "20261004020202-cd34");
@@ -290,5 +290,26 @@ export async function run({ ok }) {
     ok(!existsSync(join(REPO, "tools", "orders-kv.mjs")) && files.length > 50 && !named.length && !alarmed,
       "M1b 11: tools/orders-kv.mjs is gone, nothing under stmt/, src/, tools/ or a wrangler config names " + WORDS.join(", ") + ", and stmt/orderbook.js sets no alarm: "
       + J({ files: files.length, named, alarmed }));
+
+    /* 12. A PRACTICE ACCOUNT WITH NO ORDER BOOK BOUND (P4): a move on an example, a change, a claim and a line are each refused, and the
+       fixture the publish sealed into KV is not written, byte for byte */
+    const { build: build12 } = await import("../tools/testfix.mjs");
+    const TF = await import("../stmt/testfix.js");
+    const TU12 = TF.TEST_USER, fx12 = build12(new Date(), "open", TU12), kv12 = new KV(), env12 = { STMT: kv12 };
+    fx12.salt = "kv-road-retired-fixture";
+    await kv12.put("u:" + TU12, J({ test: true, wrap: { salt: fx12.salt }, prices: { digest: fx12.prices.digest } }));
+    await kv12.put(TF.fixKey(TU12), J(fx12));
+    const doc12 = kv12.m.get(TF.fixKey(TU12));
+    const placed12 = fx12.orders.find((o) => o.status === "placed"), sheet12 = fx12.orders.find((o) => o.status === "placed" && o.sheet && o.product === "salt");
+    const safe12 = async (fn) => { try { return await fn(); } catch (e) { return { threw: String((e && e.message) || e) }; } };
+    const tries12 = [
+      await safe12(() => TF.exampleMove(env12, TU12, placed12.id, "cancel", { rid: rid("x1") })),
+      await safe12(() => TF.exampleReplace(env12, TU12, sheet12.id, { product: "salt", qty: sheet12.qty, mode: "collect", place: "", forFriend: false, week: "",
+        digest: fx12.prices.digest, rid: rid("x2") })),
+      await safe12(() => TF.exampleClaim(env12, TU12, { amount: 5, method: "tngbiz", account: "tngbiz", rid: rid("x3") })),
+      await safe12(() => TF.exampleSay(env12, TU12, { text: "Open on Sunday?", rid: rid("x4") }))];
+    ok(!!placed12 && !!sheet12 && tries12.every((r) => r && !r.threw && !!r.error && r.status === 503) && kv12.m.get(TF.fixKey(TU12)) === doc12,
+      "M1b 12: with no order book bound a practice account's move, change, claim and line are each refused, and its fixture in KV is byte-unchanged: "
+      + J(tries12.map((r) => (r && (r.threw || [r.status, r.error])) || null)));
   } finally { console.log = quiet; }
 }

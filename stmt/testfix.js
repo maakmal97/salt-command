@@ -21,11 +21,12 @@
  * written back into that account's fixture and nowhere else, a retry answered once. Salt Admin's moves on an example
  * order compose the Desk's bodies into decideDesk here too (stmt/maker.js exampleAction), and exampleReset deletes the
  * account's rows so the next read reseeds them (his answers of 18 Oct 2026, the test surface at /all/test). Until the first publish seals one, a claim or a link is refused, never made for real. The next
- * publish seals the examples afresh. Account threads alone use the book's isolated fixture_thread row when its
- * binding exists, on either store road; no real events, marks or write-behind read that table. A new publication
- * resets its generation. Binding-less legacy customer fixtures remain in KV; new owner replies refuse there.
+ * publish seals the examples afresh. Every move and read of an example lives in the order book's isolated fixture
+ * rows (fixture_account, fixture_thread), which no real event or mark reads; a new publication resets their generation.
+ * WITH NO ORDER BOOK BOUND a move on an example is refused and a read of them fails, as a customer's are (M1b, 07 Dec
+ * 2026): nothing falls back to the KV fixture, which holds only what the publish sealed and the links.
  */
-import { decideCustomer, decideReplace, decideAccountClaim, decideThread, applyEvent, customerView, claimView, ordersOf, ridOf, fixtureThreadMove, fixtureAccountMove, fixtureReset, joinLive, poolUnits, POOL_NO_BOOK } from "./orders.js";
+import { customerView, claimView, ridOf, fixtureThreadMove, fixtureAccountMove, fixtureReset, joinLive, poolUnits, POOL_NO_BOOK } from "./orders.js";
 import { refusal } from "./words.js";
 import { cleanList } from "./paycodes.js";
 import { hoursConfig } from "./hours.js";
@@ -62,10 +63,10 @@ export async function withExamples(env, u, orders, claims) {
   const fix = await fixNow(env, u);
   if (!fix) return { orders, claims };
   const newest = (a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0);
-  const state = env.ORDERBOOK ? await exampleAccount(env, u) : null;
-  if (state && !state.ok) throw new Error(state.error);
-  return { orders: orders.concat((state ? state.account.orders : fix.orders || []).map(customerView)).sort(newest),
-    claims: claims.concat((state ? state.account.claims : fix.claims || []).map(claimView)).sort(newest) };
+  const state = await exampleAccount(env, u);
+  if (!state.ok) throw new Error(state.error);
+  return { orders: orders.concat(state.account.orders.map(customerView)).sort(newest),
+    claims: claims.concat(state.account.claims.map(claimView)).sort(newest) };
 }
 
 export async function exampleAccount(env, u, move = {}) {
@@ -101,24 +102,9 @@ export const isExample = (u, id) => isTest(u) && EXAMPLE_ID.test(String(id || ""
 
 /** A move of theirs on an example order, by the order book's own rules, written back into the fixture; a retry once. */
 export async function exampleMove(env, u, id, action, body) {
-  if (env.ORDERBOOK) {
-    const result = await exampleAccount(env, u, { actor: "order", id, action, body,
-      request: { id, action, body }, rid: ridOf(body) || crypto.randomUUID() });
-    return result.ok ? { order: customerView(result.order) } : { error: result.error, status: result.status };
-  }
-  const fix = await fixNow(env, u);
-  const i = fix ? fix.orders.findIndex((o) => o.id === id) : -1;
-  if (i < 0) return Object.assign(refusal("noOrder"), { status: 404 });
-  const rid = ridOf(body), rids = fix.rids = fix.rids || {};
-  if (rid && rids[rid] === id) return { order: fix.orders[i] };
-  const mine = fix.orders.concat(await ordersOf(env, u));
-  const d = decideCustomer(fix.orders[i], action, body, mine, new Date().toISOString());
-  if (d.error) return d;
-  const order = applyEvent(JSON.parse(JSON.stringify(fix.orders[i])), d.ev).order;
-  fix.orders[i] = customerView(order);
-  if (rid) rids[rid] = id;
-  await keep(env, u, fix);
-  return { order };
+  const result = await exampleAccount(env, u, { actor: "order", id, action, body,
+    request: { id, action, body }, rid: ridOf(body) || crypto.randomUUID() });
+  return result.ok ? { order: customerView(result.order) } : { error: result.error, status: result.status };
 }
 
 export async function exampleReplace(env, u, id, body) {
@@ -129,28 +115,14 @@ export async function exampleReplace(env, u, id, body) {
     return Object.assign(refusal("amendShape"), { status: 400 });
   const i = fix.orders.findIndex((order) => order.id === id);
   if (i < 0) return Object.assign(refusal("noOrder"), { status: 404 });
-  const rid = ridOf(body), rids = fix.rids = fix.rids || {}, key = "replace:" + id + ":" + rid;
-  const seen = rid && fix.orders.find((order) => order.id === rids[key]);
-  if (seen) return { order: seen };
+  const rid = ridOf(body);
   const product = (fix.prices && fix.prices.products || []).find((item) => item.product === body.product);
   const quote = product && product.sizes.find((size) => size.q === body.qty);
   if (!quote) return Object.assign(refusal("amendPrices"), { status: 409 });
   const priced = Object.assign({}, body, { total: quote.price, unit: +(quote.price / quote.q).toFixed(2) });
-  if (env.ORDERBOOK) {
-    const result = await exampleAccount(env, u, { actor: "replace", id, body: priced,
-      digest: fix.prices?.digest || "", request: { id, body }, rid: rid || crypto.randomUUID() });
-    return result.ok ? { order: customerView(result.order) } : { error: result.error, status: result.status };
-  }
-  const d = decideReplace(fix.orders[i], priced, fix.orders, new Date().toISOString(), fix.prices && fix.prices.digest || "");
-  if (d.error) return d;
-  d.place.order.id = d.place.order.id.slice(0, 15) + "ex" + crypto.randomUUID().replace(/-/g, "").slice(0, 6);
-  d.cancel.replacement = d.place.order.id;
-  fix.orders[i] = customerView(applyEvent(fix.orders[i], d.cancel).order);
-  const order = customerView(applyEvent(null, d.place).order);
-  fix.orders.push(order);
-  rids[key] = order.id;
-  await keep(env, u, fix);
-  return { order };
+  const result = await exampleAccount(env, u, { actor: "replace", id, body: priced,
+    digest: fix.prices?.digest || "", request: { id, body }, rid: rid || crypto.randomUUID() });
+  return result.ok ? { order: customerView(result.order) } : { error: result.error, status: result.status };
 }
 
 /** EVERY PLACE BY A TEST ACCOUNT (the test surface, his answer of 18 Oct 2026; an ask alone before it): into its fixture alone, by
@@ -172,20 +144,8 @@ export async function examplePlace(env, u, body, by = "customer") {
 export async function exampleClaim(env, u, body) {
   const fix = await fixNow(env, u);
   if (!fix) return soon();
-  if (env.ORDERBOOK) {
-    const result = await exampleAccount(env, u, { actor: "customer", request: body, rid: ridOf(body) || crypto.randomUUID() });
-    return result.ok ? { claim: result.claim } : { error: result.error, status: result.status };
-  }
-  const claims = fix.claims = fix.claims || [], rid = ridOf(body), rids = fix.rids = fix.rids || {};
-  const again = rid && claims.find((c) => c.id === rids[rid]);
-  if (again) return { claim: again };
-  const d = decideAccountClaim(u, body, claims.filter((c) => c.state === "waiting"), new Date().toISOString());
-  if (d.error) return d;
-  const claim = applyEvent(null, d.ev).order;
-  claims.push(claim);
-  if (rid) rids[rid] = claim.id;
-  await keep(env, u, fix);
-  return { claim };
+  const result = await exampleAccount(env, u, { actor: "customer", request: body, rid: ridOf(body) || crypto.randomUUID() });
+  return result.ok ? { claim: result.claim } : { error: result.error, status: result.status };
 }
 
 /** A test account's group orders, from its fixture alone (a real pool is never shown to one): the units in are the fixture's own
@@ -215,12 +175,10 @@ export async function exampleJoin(env, u, id, body) {
 /** Step 7: the fixture's thread, or null: a test account's thread lives there alone, so the desk's Chat never lists it. */
 export async function exampleThread(env, u) {
   const fix = await fixNow(env, u);
-  if (fix && env.ORDERBOOK) {
-    const result = await fixtureThreadMove(env, fixtureThreadArgs(u, fix, "read"));
-    if (result.error) throw new Error(result.error);
-    return result.thread;
-  }
-  return (fix && fix.thread) || null;
+  if (!fix) return null;
+  const result = await fixtureThreadMove(env, fixtureThreadArgs(u, fix, "read"));
+  if (result.error) throw new Error(result.error);
+  return result.thread;
 }
 const fixtureThreadArgs = (u, fix, actor, body) => ({
   u, actor, body: actor === "customer" ? { text: body && body.text }
@@ -233,15 +191,7 @@ const fixtureThreadArgs = (u, fix, actor, body) => ({
 export async function exampleSay(env, u, body) {
   const fix = await fixNow(env, u);
   if (!fix) return soon();
-  if (env.ORDERBOOK) return fixtureThreadMove(env, fixtureThreadArgs(u, fix, "customer", body));
-  const rid = ridOf(body), rids = fix.rids = fix.rids || {};
-  if (rid && rids[rid] === "thread") return { thread: fix.thread };
-  const d = decideThread(fix.thread || null, body, "customer", new Date().toISOString(), u);
-  if (d.error) return d;
-  fix.thread = applyEvent(fix.thread || null, d.ev).order;
-  if (rid) rids[rid] = "thread";
-  await keep(env, u, fix);
-  return { thread: fix.thread };
+  return fixtureThreadMove(env, fixtureThreadArgs(u, fix, "customer", body));
 }
 
 export async function exampleDeskSay(env, u, body) {
