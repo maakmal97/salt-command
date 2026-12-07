@@ -199,6 +199,10 @@ export async function run({ ok }) {
     const slipRun = node([join(REPO, "tools", "seed-vault.mjs"), "--slip-key"], laptop({ SALT_DATA: gone("slip"), PATH: pathWith, Path: pathWith }));
     ok(slipRun.status === 2 && slipRun.out.includes(gone("slip")) && /the data home .* does not exist/.test(slipRun.out) && !existsSync(gone("slip")),
       "M1b P5 g: the slip key's seed refuses a data home that is not there before it takes the lock, naming it, and does not make it: " + J([slipRun.status, slipRun.out.slice(0, 160)]));
+    /* 08 Dec 2026 (the review): the cloud queue's recovery road refuses a data home that is not there, never "nothing to draft" */
+    const fqRun = node([join(REPO, "tools", "drafts.mjs"), "--from-queue"], laptop({ SALT_DATA: gone("fq"), PATH: pathWith, Path: pathWith }));
+    ok(fqRun.status === 1 && fqRun.out.includes(gone("fq")) && /the data home .* does not exist/.test(fqRun.out) && !/nothing to draft/.test(fqRun.out) && !existsSync(gone("fq")),
+      "M1b P5 g: --from-queue refuses a data home that is not there, naming it, and does not make it: " + J([fqRun.status, fqRun.out.slice(0, 160)]));
     const F = await import("../tools/flip.mjs");
     let way = null; try { F.realIo({}).writeFile(join(gone("way"), "flip-way-back.json"), "{}"); way = "written"; } catch (e) { way = e.message; }
     ok(way !== "written" && way.includes(gone("way")) && /does not exist/.test(way) && !existsSync(gone("way")),

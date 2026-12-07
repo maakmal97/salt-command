@@ -27,7 +27,7 @@ import { readSource, refuseIfBook } from "./source-flag.mjs";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { verifiedVaultRegistration } from "../src/vault-pair.js";
 import { readFileSync, existsSync, writeFileSync, mkdirSync, rmSync, readdirSync } from "node:fs";
-import { DATA_DIR } from "./book.mjs";
+import { DATA_DIR, noDataHome } from "./book.mjs";
 import { spawnSync } from "node:child_process";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -229,6 +229,8 @@ async function fromQueue() {
   const arg = valOf("--from-queue");
   if (arg && !arg.startsWith("--")) files.push(arg);
   else {
+    /* no data home: refused, naming it, as every tool that reads or writes there is (backup-key, seed-vault, flip); never "nothing to draft" */
+    if (!existsSync(DATA)) { fail(noDataHome(DATA).join(" ")); return; }
     if (existsSync(CLOUD_QUEUE)) files.push(CLOUD_QUEUE);
   }
   if (!files.length) { ok("no queue file on disk, so there is nothing to draft"); return; }
