@@ -44,7 +44,7 @@ export async function run({ ok, pageWork }) {
     + JSON.stringify(f.orders.map((o) => o.status + ":" + o.product + ":" + o.qty)));
 
   /* 3. the order book's two fixture ops */
-  const harness = orderBook({ ORDER_STORE: "object" });
+  const harness = orderBook({});
   const gen = JSON.stringify(["salt", "2026-10-19T00:00:00.000Z", "iv"]);
   const tryRun = (op, a) => { try { return harness.book.run(op, a); } catch (e) { return { ok: false, error: e.message }; } };
   const acct = (u) => tryRun("fixture-account", { u, generation: gen, actor: "read", seed: { orders: [], claims: [], sales: [], pools: [] } });

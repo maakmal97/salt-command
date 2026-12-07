@@ -116,7 +116,7 @@ export async function run({ ok }) {
     ok(most.ct.length <= P.PIN_MAX && P.pinShape(most) && P.pinShape(unitOnly) && t1.pin && t2.pin && !t1.code && !t2.code,
       "at the longest name and address the seal is under PIN_MAX, and the Worker takes both shapes: " + most.ct.length);
     /* ---- 7 ---- */
-    const env = { ORDER_STORE: "object", ORDERBOOK: {}, COUNTER_MAKER_KEY: "k".repeat(40), DESK_MAKER: { fetch: async () => new Response(J({ ok: true }), { status: 200 }) } };
+    const env = { ORDERBOOK: {}, COUNTER_MAKER_KEY: "k".repeat(40), DESK_MAKER: { fetch: async () => new Response(J({ ok: true }), { status: 200 }) } };
     const am = await M.customerAmend(env, U, "20261020050000-ss1", { product: "salt", qty: 2, mode: "deliver", place: "", rid: "a".repeat(32), pin: unitOnly });
     const iso = "2026-10-20T05:30:00.000Z", base = { product: "salt", qty: 1, mode: "deliver", unit: 100, total: 100, place: "Veloria", forFriend: false, rid: "b".repeat(32) };
     const placed = O.decidePlace(U, Object.assign({ pin: t2.pin.id }, base), [], iso, "", "customer", null, {});

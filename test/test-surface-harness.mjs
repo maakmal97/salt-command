@@ -29,7 +29,7 @@ export async function surface(opts = {}) {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
   const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "surface-local-master",
-    STMT_DESK_KEY: "surface-desk-test-capability-00001", COUNTER_MAKER_KEY: "surface-maker-test-capability-0001", ORDER_STORE: "object" };
+    STMT_DESK_KEY: "surface-desk-test-capability-00001", COUNTER_MAKER_KEY: "surface-maker-test-capability-0001" };
   const harness = orderBook(env); env.ORDERBOOK = harness.ns;
   const sqls = [];
   const d1 = { prepare(sql) {

@@ -77,7 +77,7 @@ export async function run({ ok, skip, pageWork }) {
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   let siteHook = null;   /* runs before the desk reaches the site: how their Yes lands between his read and his move */
   const skv = new Store(), dkv = new Store();
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDER_STORE: "object" };
+  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
   senv.ORDERBOOK = orderBook(senv).ns;
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1, [U2]: C2, [U3]: C3, [U4]: C4, [U5]: C5, [U6]: C6, [U7]: C7, [U8]: C8, [U9]: C9 }));
   const assets = { fetch: async () => new Response(JSON.stringify({ id: "rev-fixture" }), { headers: { "content-type": "application/json" } }) };

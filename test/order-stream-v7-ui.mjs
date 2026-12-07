@@ -281,7 +281,7 @@ export async function run({ ok, pageWork }) {
   const store = new Store(), obk = orderBook({});
   const one1 = store.get.bind(store);
   store.get = async (k, type) => Array.isArray(k) ? new Map(await Promise.all(k.map(async (x) => [x, await one1(x, "json")]))) : one1(k, type);
-  const env = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: store, STMT_HANDOVER_KEY: "join-ui-handover-capability-0001" };
+  const env = { ORDERBOOK: obk.ns, STMT: store, STMT_HANDOVER_KEY: "join-ui-handover-capability-0001" };
   const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("v7-ui", u);
   await store.put("u:" + u, J({ u, assoc: true, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, J({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })) }));

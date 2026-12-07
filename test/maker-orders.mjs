@@ -27,7 +27,7 @@ export async function run({ ok }) {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
   const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "orders-local-master",
-    STMT_DESK_KEY: "orders-desk-test-capability-0001", COUNTER_MAKER_KEY: "orders-maker-test-capability-00001", ORDER_STORE: "object" };
+    STMT_DESK_KEY: "orders-desk-test-capability-0001", COUNTER_MAKER_KEY: "orders-maker-test-capability-00001" };
   const harness = orderBook(env); env.ORDERBOOK = harness.ns;
   /* a Desk mirror of just the draft rows a claim answer touches; any other statement is a fault in the test */
   const drafts = new Map(), sqls = [];

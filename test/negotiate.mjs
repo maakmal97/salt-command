@@ -40,7 +40,7 @@ export async function run({ ok, skip }) {
     return t === "json" ? q : JSON.stringify(q); } }
   let siteHook = null;   /* runs before the desk reaches the site: how a customer's tap lands between two of his steps */
   const skv = new Store(), dkv = new TKV();
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDER_STORE: "object" };
+  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
   senv.ORDERBOOK = orderBook(senv).ns;
   await dkv.put("stmt-users", JSON.stringify({ [U1]: C1, [U2]: C2 }));
   const assets = { fetch: async () => new Response(JSON.stringify({ id: "rev-fixture" }), { headers: { "content-type": "application/json" } }) };

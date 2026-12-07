@@ -118,7 +118,7 @@ export async function run({ ok, pageWork }) {
   const stmtW = (await import("../stmt/worker.js")).default, WD = await import("../stmt/words.js"), SW = await import("../stmt/sw.js");
   const vp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const kv = new KV(), obk = orderBook({});
-  const env = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: kv, STMT_VAPID_PUBLIC_KEY: "remind-public", STMT_VAPID_SUBJECT: "mailto:a@b.test", STMT_VAPID_PRIVATE_JWK: J(await crypto.subtle.exportKey("jwk", vp.privateKey)) };
+  const env = { ORDERBOOK: obk.ns, STMT: kv, STMT_VAPID_PUBLIC_KEY: "remind-public", STMT_VAPID_SUBJECT: "mailto:a@b.test", STMT_VAPID_PRIVATE_JWK: J(await crypto.subtle.exportKey("jwk", vp.privateKey)) };
   const phones = {}, ownerOf = {}, hits = [], logs = [];
   const subscribe = async (u) => { const ph = await phone(), ep = "https://push.example/" + u; phones[u] = ph; ownerOf[ep] = u; await kv.put("push:" + u + ":" + await endpointId(ep), J({ endpoint: ep, keys: ph.keys, at: new Date().toISOString() })); };
   for (const u of [UA, UB, UT, UC]) await subscribe(u);

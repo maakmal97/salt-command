@@ -22,7 +22,7 @@ export async function run({ ok, skip }) {
   try { sqlite = await import("node:sqlite"); } catch (e) { /* older runtime */ }
   if (!sqlite) { if (skip) skip("node:sqlite is unavailable here, so the order book was not driven"); return; }
   const nudges = [];
-  const env = { ORDER_STORE: "object", COUNTER_MAKER_KEY: KEY, DESK_MAKER: { fetch: async (r) => { nudges.push(r.url); return new Response("{}", { status: 202 }); } } };
+  const env = { COUNTER_MAKER_KEY: KEY, DESK_MAKER: { fetch: async (r) => { nudges.push(r.url); return new Response("{}", { status: 202 }); } } };
   const h = orderBook(env);
   const call = async (op, body) => (await h.book.fetch(new Request("https://orderbook/" + op, { method: "POST", body: J(body || {}) }))).json();
   const evCount = (u, id) => h.db.prepare("SELECT COUNT(*) n FROM ev WHERE u = ? AND oid = ?").get(u, id).n;
@@ -123,7 +123,7 @@ export async function run({ ok, skip }) {
 
   /* B9 */
   const W = (await import("../stmt/worker.js")).default;
-  const wenv = { ORDER_STORE: "object", STMT_DESK_KEY: "desk-key", STMT: { get: async () => null, put: async () => {}, delete: async () => {}, list: async () => ({ keys: [], list_complete: true }) } };
+  const wenv = { STMT_DESK_KEY: "desk-key", STMT: { get: async () => null, put: async () => {}, delete: async () => {}, list: async () => ({ keys: [], list_complete: true }) } };
   wenv.ORDERBOOK = h.ns;
   const post = (path, body, key) => W.fetch(new Request("https://stmt.example" + path, { method: "POST", headers: Object.assign({ "content-type": "application/json" }, key ? { "X-Stmt-Desk": key } : {}), body: J(body) }), wenv, {});
   const noKey = await post("/desk/import", { orders: [mk({ id: "20261110000000-i601", rid: "s601", ledgerKey: "R|2026-11-10|1" })] });

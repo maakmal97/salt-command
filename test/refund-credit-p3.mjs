@@ -105,7 +105,7 @@ export async function run({ ok }) {
   } };
   const { previewOrder } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
+  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
   await dkv.put("stmt-users", J({ "wxyz-abcd": customer }));
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) }, SALT_LEDGER: mirror };
   const pc = customer && (await O.placeOrder(senv, "wxyz-abcd", { product: "salt", qty: 1, mode: "collect", unit: cardOf(customer, 1), total: cardOf(customer, 1), week: "" })).order;

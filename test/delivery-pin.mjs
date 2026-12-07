@@ -75,7 +75,7 @@ export async function run({ ok }) {
 
   /* 3. THE WORKER: Place over its real road; the book's events hold the id, KV the ciphertext, and the desk's relay reads it */
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new TStore(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDER_STORE: "object" };
+  const skv = new TStore(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
   const ob = orderBook(senv); senv.ORDERBOOK = ob.ns;
   const tok = "p".repeat(24);
   await skv.put("sess:" + createHash("sha256").update(tok).digest("hex"), JSON.stringify({ u: U, at: new Date().toISOString() }));

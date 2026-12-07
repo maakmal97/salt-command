@@ -130,7 +130,7 @@ export async function run({ ok }) {
       .run("sales", seq++, "h" + seq, JSON.stringify({ rid: "s9" + seq, customer: C1, date: d, qty: 1, total: 100, cash: 100, deliveredQty: 1, deliveredOn: d, paidOn: d }));
     setState("roster", [C1]); setState("PRICING", PRICING); setState("OPEN", { byKey: {}, position: {} });
     db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
-    const skv = new Store(), dkv = new Store(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDER_STORE: "object" };
+    const skv = new Store(), dkv = new Store(), senv = { STMT: skv, STMT_DESK_KEY: "desk-key" };
     senv.ORDERBOOK = orderBook(senv).ns;
     await skv.put("maker:hours", JSON.stringify({ schedule: { days: Array.from({ length: 7 }, () => ({ open: "09:00", close: "18:00" })) } }));
     await dkv.put("stmt-users", JSON.stringify({ [U1]: C1 }));

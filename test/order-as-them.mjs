@@ -20,7 +20,7 @@ async function seal(pub, obj, info) {
 
 export async function run({ ok }) {
   const { handleMaker } = await import("../stmt/maker.js");
-  const kv = new Store(), env = { STMT: kv, ORDER_STORE: "object" };
+  const kv = new Store(), env = { STMT: kv };
   const ob = orderBook(env); env.ORDERBOOK = ob.ns;
   const pair = await S.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
   const pub = await S.exportKey("jwk", pair.publicKey);

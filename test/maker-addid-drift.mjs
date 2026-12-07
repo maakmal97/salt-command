@@ -83,7 +83,7 @@ export async function run({ ok }) {
     list: async ({ prefix = "" } = {}) => ({ keys: [...map.keys()].filter((name) => name.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
   const deskEnv = { SALT_LEDGER: d1, SALT_QUEUE: kv, COUNTER_MAKER_KEY: key, REQUIRE_ACCESS: "0", VAULT_STORE: "pair" };
   const obk = orderBook({});
-  const bridged = [], counterEnv = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: kv, COUNTER_MAKER_KEY: key,
+  const bridged = [], counterEnv = { ORDERBOOK: obk.ns, STMT: kv, COUNTER_MAKER_KEY: key,
     DESK_MAKER: { fetch: async (request) => {
       const path = new URL(request.url).pathname;
       const body = request.method === "POST" ? await request.clone().json() : null;

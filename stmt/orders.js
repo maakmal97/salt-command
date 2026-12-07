@@ -131,9 +131,6 @@ const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)))
  * The object is one name for the whole site, BOOK_NAME, so every request reaches the same one. */
 export const BOOK_NAME = "site";
 export const onBook = (env) => !!(env && env.ORDERBOOK);
-/* the object's own words for a store it cannot reach, and nothing else: a move is never answered as
-   stored when it was not, and never retried here, because a retry is the page's, carrying its own id */
-export const BOOK_BUSY = refusal("busy").error;
 /* S13 13.3: a refusal carries its code and its slots on from the book to the route, and the route to the page */
 const coded = (r, status) => Object.assign({ error: r.error, status }, r.code ? { code: r.code } : {}, r.vars ? { vars: r.vars } : {});
 async function book(env, op, a) {
@@ -142,7 +139,7 @@ async function book(env, op, a) {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(a || {}) });
   return r.json();
 }
-/* a move on the object road: its answer, or the store's refusal as the route's own */
+/* a move on the order book: its answer, or the book's refusal as the route's own */
 async function bookMove(env, op, a) {
   let r;
   try { r = await book(env, op, a); }
@@ -1565,7 +1562,7 @@ function handedWake(order, o) {
 }
 
 /* THE WAKE A MOVE SENDS, { k, o }: its kind (S12 12.2) and the order a tap opens, or null for none. Read off the event
-   and the order it folded into, so both roads send the same kind: a payment the book carried back is "paid", else
+   and the order it folded into: a payment the book carried back is "paid", else
    the goods it carried back; a handover names what was handed over; his state, its news; his line, a reply; and a
    payment of theirs that completes the order, complete. A handover of nothing still wakes, with no kind, as it did. */
 export function wakes(ev, order, done) {

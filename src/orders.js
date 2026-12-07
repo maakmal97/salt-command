@@ -1166,7 +1166,7 @@ export async function receivedOrder(env, id, body, by, now, mirror) {
  * What they say they sent has not arrived. The claim's own entry is FILED REJECTED FIRST, under the id it has or will
  * have (the claim's moment), and dropped from every queue, so no pass of the drafter can draft it after; only then is
  * the site told, as one event that takes the claim off what they say they sent and its entry's name off the claim (the
- * order book's; never on the kv road). The site wakes them with its kind. Paid never moved, so nothing lowers it. */
+ * order book's). The site wakes them with its kind. Paid never moved, so nothing lowers it. */
 const FILED = { notfound: "Not found: what they say they sent has not arrived, so nothing reaches the book.",
   covered: "Received, on the book already: money he recorded another way carries it, so this entry never lands." };
 async function fileNotFound(env, at, entry, now, how) {
@@ -2914,7 +2914,7 @@ export function oneAnOrder(items) {
  * decideFix), so a repeat is answered and never applied twice. What was sent is kept in KV under FIXED_MARK, by id: sent,
  * or refused with the site's own reason (its 400 or 409, beginning "fix refused: "), never sent again; any other answer,
  * a Counter deployed a minute behind the desk's mirror among them, leaves the pass unclean, so
- * the next minute sends it again, and so does a site on the kv road, which refuses a fix (it keeps no event log). A line
+ * the next minute sends it again. A line
  * whose order is not on the site's list waits, recorded nowhere, and the pass says so (waiting). Nothing here reaches the
  * ledger: the fix lowers what the ledger was told with what the site shows, so the reconcile has nothing to queue.
  *   line     the moment of the desk's payment line on that order

@@ -19,7 +19,7 @@ class Store {
 
 export async function run({ ok }) {
   const store = new Store(), queue = new Store(), calls = [], u = TEST_USER;
-  const env = { STMT: store, ORDER_STORE: "object", COUNTER_MAKER_KEY: "maker-claims-local-capability-0001" };
+  const env = { STMT: store, COUNTER_MAKER_KEY: "maker-claims-local-capability-0001" };
   const harness = orderBook(env); env.ORDERBOOK = harness.ns;
   const deskEnv = { SALT_QUEUE: queue, COUNTER_MAKER_KEY: env.COUNTER_MAKER_KEY,
     SALT_LEDGER: { prepare() { throw new Error("Acceptance touched real D1."); } } };
@@ -323,7 +323,7 @@ export async function run({ ok }) {
    answer that says ok but lacks what the route reads is refused 502. None ever comes back as 200. */
 async function deskFailures(ok) {
   const store = new Store(), u = TEST_USER, real = "abcd-efgh", claimId = "a20261003070000-ex1";
-  const env = { STMT: store, ORDER_STORE: "object", COUNTER_MAKER_KEY: "maker-claims-local-capability-0001" };
+  const env = { STMT: store, COUNTER_MAKER_KEY: "maker-claims-local-capability-0001" };
   const book = orderBook(env); env.ORDERBOOK = book.ns;
   const claim = { id: claimId, u, kind: "account", at: "2026-10-03T07:00:00.000Z",
     amount: 30, method: "transfer", account: "maybiz", state: "waiting", history: [] };
@@ -394,7 +394,7 @@ async function concurrentFixture(ok) {
   fix.salt = "concurrent-fixture"; fix.makerOrders = fix.orders; fix.makerBook = { sales: [] };
   await store.put("u:" + u, JSON.stringify({ test: true, wrap: { salt: fix.salt }, prices: { digest: fix.prices.digest } }));
   await store.put(fixKey(u), JSON.stringify(fix));
-  const env = { STMT: store, ORDER_STORE: "object" };
+  const env = { STMT: store };
   const book = orderBook(env); env.ORDERBOOK = book.ns;
   const placed = fix.orders.filter((o) => o.status === "placed" && !(+o.moved > 0));
   const replaced = placed.find((o) => o.sheet && o.product === "salt"), cancelled = placed.find((o) => o !== replaced);
@@ -444,7 +444,7 @@ async function realBridge(ok) {
   setState("PRICING", { v: "v900", byProduct: { salt: { stockCost: 30, floors: { "1": { floor: 40 } }, inputs: null, sizes: [1] } } });
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const site = orderBook({}), skv = new Store(), dkv = new Store();
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: site.ns, ORDER_STORE: "object" };
+  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDERBOOK: site.ns };
   let failTell = false;
   await dkv.put("stmt-users", JSON.stringify({ [U]: C }));
   const denv = { SALT_QUEUE: dkv, SALT_LEDGER: D1, STMT_DESK_KEY: "desk-key", REQUIRE_ACCESS: "0",
@@ -454,7 +454,7 @@ async function realBridge(ok) {
         return new Response(JSON.stringify({ ok: false, error: "invented outage" }), { status: 503 });
       return stmtWorker.fetch(new Request(url, init), senv);
     } } };
-  const cenv = { STMT: skv, ORDER_STORE: "object", ORDERBOOK: site.ns, COUNTER_MAKER_KEY: denv.COUNTER_MAKER_KEY,
+  const cenv = { STMT: skv, ORDERBOOK: site.ns, COUNTER_MAKER_KEY: denv.COUNTER_MAKER_KEY,
     DESK_MAKER: { fetch: (request) => desk.fetch(request, denv, { waitUntil() {} }) } };
   const owner = async (path, body) => {
     const r = await handleMaker(new Request("https://counter.fixture.test" + path, { method: "POST",

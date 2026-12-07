@@ -75,7 +75,7 @@ export async function run({ ok, pageWork }) {
   }
   const wrap = { salt: "s", iv: "i", ct: "c" };
   const obk = orderBook({});
-  const wenv = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: store, STMT_HANDOVER_KEY: "handover-fixture-key", STMT_MASTER: "master-fixture" };
+  const wenv = { ORDERBOOK: obk.ns, STMT: store, STMT_HANDOVER_KEY: "handover-fixture-key", STMT_MASTER: "master-fixture" };
   const sCust = await mintSession(wenv, CUST, "password"), sAdm = await mintSession(wenv, ADM, "password");
   const wcall = (e, path, { method = "GET", session, body, accept, headers } = {}) => Worker.fetch(new Request("https://k7m3p2.example" + path, {
     method, headers: { ...(body === undefined ? {} : { "content-type": "application/json" }), ...(session ? { "X-Stmt-Session": session } : {}),
@@ -345,7 +345,7 @@ export async function run({ ok, pageWork }) {
     put: async (k, v) => { ckv.set(k, v); }, delete: async (k) => { ckv.delete(k); },
     list: async ({ prefix = "" } = {}) => ({ keys: [...ckv.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
   const cbk = orderBook({});
-  const cenv = { ORDERBOOK: cbk.ns, ORDER_STORE: "object", STMT: CSTMT, STMT_VAPID_PUBLIC_KEY: "maint-public", STMT_VAPID_SUBJECT: "mailto:a@b.test",
+  const cenv = { ORDERBOOK: cbk.ns, STMT: CSTMT, STMT_VAPID_PUBLIC_KEY: "maint-public", STMT_VAPID_SUBJECT: "mailto:a@b.test",
     STMT_VAPID_PRIVATE_JWK: JSON.stringify(await webcrypto.subtle.exportKey("jwk", vp.privateKey)) };
   const CU = "wxyz-abcd", ep = "https://push.example/" + CU;
   ckv.set("push:" + CU + ":" + await endpointId(ep), JSON.stringify({ endpoint: ep, at: new Date().toISOString() }));

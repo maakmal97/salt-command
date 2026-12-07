@@ -34,7 +34,7 @@ export async function run({ ok }) {
     "E2 the delivery rides the sheet's first delivered line still standing, by id: a line cancelled or declined passes it on, another account's or a collection never takes it");
 
   /* P1 to P6: the Desk's preview on the frozen book */
-  const nowD = new Date("2031-01-05T02:00:00Z"), AT = "2031-01-05T01:00:00.000Z";
+  const nowD = new Date("2031-01-05T02:00:00Z");
   const desk = await readBook(), L = JSON.parse(J(desk.ledger));
   desk.dom.window.close();
   const cardOf = (cd, p, q) => PRICING_ENGINE.cardAt(L.PRICING, cd, p, q).card;
@@ -51,14 +51,14 @@ export async function run({ ok }) {
   const O = await import("../stmt/orders.js");
   const { previewOrder } = await import("../src/orders.js");
   const stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
+  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" }, dkv = new KV();
   await dkv.put("stmt-users", J({ "wxyz-abcd": customer, "wxyz-ijkl": customer }));
   const denv = { SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", STMT_SITE: { fetch: (url, init) => stmtW.fetch(new Request(url, init), senv) }, SALT_LEDGER: mirror };
   let k = 0;
-  const put = async (u, p, sheet, set) => { const r = await O.placeOrder(senv, u, { product: p, qty: 1, mode: "deliver", place: "Taman Rekaan", unit: cardOf(customer, p, 1), total: cardOf(customer, p, 1),
+  const put = async (u, p, sheet) => { const r = await O.placeOrder(senv, u, { product: p, qty: 1, mode: "deliver", place: "Taman Rekaan", unit: cardOf(customer, p, 1), total: cardOf(customer, p, 1),
       forFriend: false, week: "", sheet, rid: "v5-desk-order-" + String(++k).padStart(4, "0") + "-pad" }, "desk");
     if (!r.order) throw new Error(J(r));
-    const d = sbk.book.order(u, r.order.id); Object.assign(d, { at: AT }, set || {}); sbk.book.append(null, u, r.order.id, { kind: "copy", at: new Date().toISOString(), order: d }, null); return d; };
+    return sbk.book.order(u, r.order.id); };
   /* the first line is the first by id, as the Desk reads it: two placed in one second sort by their ids' own tails */
   const sorted = (xs) => xs.slice().sort((x, y) => String(x.id).localeCompare(String(y.id)));
   const [first, second] = sorted([await put("wxyz-abcd", "salt", sh), await put("wxyz-abcd", "oil", sh)]);
@@ -115,7 +115,7 @@ export async function run({ ok }) {
 
   /* M1 to M4: his Agree on the first line agrees the others in the same request */
   const { handleMaker } = await import("../stmt/maker.js");
-  const kv = new Store(), env = { STMT: kv, ORDER_STORE: "object" };
+  const kv = new Store(), env = { STMT: kv };
   const ob = orderBook(env); env.ORDERBOOK = ob.ns;
   const U = "oatg-trip", OWNER = { email: "maakmal97@icloud.com" };
   await kv.put("u:" + U, J({ prices: { digest: "dg" } }));

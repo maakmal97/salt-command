@@ -34,7 +34,7 @@ export async function run({ ok }) {
     STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "communications-local-master",
     STMT_DESK_KEY: "communications-desk-test-capability", COUNTER_MAKER_KEY: "communications-maker-test-capability",
     STMT_VAPID_PRIVATE_JWK: JSON.stringify(await webcrypto.subtle.exportKey("jwk", pushSigning.privateKey)),
-    STMT_VAPID_PUBLIC_KEY: "communications-public-push-key", ORDER_STORE: "object"
+    STMT_VAPID_PUBLIC_KEY: "communications-public-push-key"
   };
   const harness = orderBook(env); env.ORDERBOOK = harness.ns;
   const deskEnv = { SALT_QUEUE: new Store(), COUNTER_MAKER_KEY: env.COUNTER_MAKER_KEY,

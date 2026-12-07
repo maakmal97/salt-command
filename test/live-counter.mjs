@@ -48,7 +48,7 @@ async function roads(ok) {
       return header + "." + c + "." + Buffer.from(await webcrypto.subtle.sign("RSASSA-PKCS1-v1_5", signing.privateKey, new TextEncoder().encode(header + "." + c))).toString("base64url");
     };
     const owner = await jwtOf("maakmal97@icloud.com"), stranger = await jwtOf("someone@example.test");
-    const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "live-local-master", ORDER_STORE: "object" };
+    const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "live-local-master" };
     const harness = orderBook(env);
     const made = liveSeam(harness.book);
     env.ORDERBOOK = harness.ns;

@@ -31,7 +31,7 @@ export async function run({ ok }) {
   let reply = { status: 200, body: { ok: true, sent: 1, failed: 0, devices: 0 } };
   const world = async () => {
     const { orderBook } = await import("./orderbook-harness.mjs");
-    const skv = new KV(), sbk = orderBook({}), dkv = new KV(), senv = { ORDERBOOK: sbk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
+    const skv = new KV(), sbk = orderBook({}), dkv = new KV(), senv = { ORDERBOOK: sbk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
     const env = Object.assign({ SALT_QUEUE: dkv, STMT_DESK_KEY: "desk-key", REQUIRE_ACCESS: "0",
       STMT_SITE: { fetch: async (url, init) => {
         if (new URL(url).pathname === "/desk/owner-wake") { wakes.push(JSON.parse(init.body)); return new Response(JSON.stringify(reply.body), { status: reply.status }); }

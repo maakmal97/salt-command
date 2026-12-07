@@ -149,7 +149,7 @@ async function pushSide(ok, PU) {
 async function counterSide(ok, O, OB, PU) {
   const store = new Store(), nudges = [], P = {};
   const DESK_MAKER = { fetch: async (req) => { nudges.push({ seq: ++seq, body: await req.text() }); return new Response(J({ ok: true }), { status: 202 }); } };
-  const env = Object.assign({ STMT: store, ORDER_STORE: "object", STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY, DESK_MAKER }, await vapid());
+  const env = Object.assign({ STMT: store, STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY, DESK_MAKER }, await vapid());
   const h = orderBook(env);
   env.ORDERBOOK = h.ns;
   const EA = "https://push.example/c-a", EB = "https://push.example/c-b";
@@ -357,7 +357,7 @@ async function bothWorkers(ok, O, OB, PU, W, deskW, stmtW, DatabaseSync) {
   const assets = { fetch: async () => new Response(J({ id: "rev-fixture" }), { headers: { "content-type": "application/json" } }) };
   const deskJobs = [], dctx = { waitUntil(p) { deskJobs.push(Promise.resolve(p).catch(() => {})); } };
   let bridge = "on", forwarded = 0;
-  const senv = Object.assign({ STMT: skv, STMT_DESK_KEY: "desk-key", ORDER_STORE: "object", COUNTER_MAKER_KEY: KEY,
+  const senv = Object.assign({ STMT: skv, STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY,
     DESK_MAKER: { fetch: async (req) => { if (bridge !== "on") throw new Error("dropped"); if (++forwarded > 400) return new Response("{}", { status: 503 }); return deskW.fetch(req, denv, dctx); } } }, await vapid());
   const ob = orderBook(senv);
   senv.ORDERBOOK = ob.ns;

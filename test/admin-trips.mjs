@@ -72,7 +72,7 @@ async function fixture() {
   const key = "trips-local-capability-0123456789abcdef";
   const deskEnv = { SALT_QUEUE: new Store(), SALT_LEDGER: D1, COUNTER_MAKER_KEY: key };
   const obk = orderBook({});
-  const env = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: new Store(), COUNTER_MAKER_KEY: key, DESK_MAKER: { fetch: (request) => desk.fetch(request, deskEnv, { waitUntil() {} }) } };
+  const env = { ORDERBOOK: obk.ns, STMT: new Store(), COUNTER_MAKER_KEY: key, DESK_MAKER: { fetch: (request) => desk.fetch(request, deskEnv, { waitUntil() {} }) } };
   const call = async (path, body) => {
     const res = await handleMaker(new Request("https://counter.test" + path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: J(body) }),
       env, path, { email: "maakmal97@icloud.com" });

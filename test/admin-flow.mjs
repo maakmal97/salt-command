@@ -79,7 +79,7 @@ async function fixture() {
   const key = "flow-local-capability-0123456789abcdef";
   const deskEnv = { SALT_QUEUE: new Store(), SALT_LEDGER: D1, COUNTER_MAKER_KEY: key };
   const obk = orderBook({});
-  const env = { ORDERBOOK: obk.ns, ORDER_STORE: "object", STMT: new Store(), COUNTER_MAKER_KEY: key, DESK_MAKER: { fetch: (request) => desk.fetch(request, deskEnv, { waitUntil() {} }) } };
+  const env = { ORDERBOOK: obk.ns, STMT: new Store(), COUNTER_MAKER_KEY: key, DESK_MAKER: { fetch: (request) => desk.fetch(request, deskEnv, { waitUntil() {} }) } };
   const call = async (path, body) => {
     const res = await handleMaker(new Request("https://counter.test" + path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: J(body) }),
       env, path, { email: "maakmal97@icloud.com" });
@@ -126,12 +126,12 @@ export async function run({ ok, pageWork }) {
      Out or paid twice, the trip at RM 0); a trip with one line unheld stays. The orders are put back after, so the checks below read as before. */
   const tripT = (r0.trips || []).find((t) => t.trip === T), tk = ((tripT && tripT.lines) || []).map((l) => l.key);
   const tripKeys = [];
-  for (const [i, k] of tk.entries()) { const oid = "2026" + "1014" + "01000" + i, key = "order:u-flow-t" + i + ":" + oid + "-flowt" + i; tripKeys.push(key);
+  for (const [i, k] of tk.entries()) { const oid = "2026" + "1014" + "01000" + i; tripKeys.push(["u-flow-t" + i, oid + "-flowt" + i]);
     f.obk.book.append(null, "u-flow-t" + i, oid + "-flowt" + i, { kind: "copy", at: D + "T01:00:00.000Z", order: { id: oid + "-flowt" + i, u: "u-flow-t" + i, status: "acknowledged", ledgerKey: k, qty: 1, total: 110, product: "salt", at: D + "T01:00:00.000Z" } }, null); }
   const heldAll = await f.call("/all/maker/review"), heldTrips = (heldAll.j.trips || []).map((t) => t.trip);
-  { const [, u, oid] = tripKeys[tripKeys.length - 1].split(":"); f.obk.db.prepare("DELETE FROM ord WHERE u = ? AND oid = ?").run(u, oid); }
+  { const [u, oid] = tripKeys[tripKeys.length - 1]; f.obk.db.prepare("DELETE FROM ord WHERE u = ? AND oid = ?").run(u, oid); }
   const heldPart = await f.call("/all/maker/review"), partTrips = (heldPart.j.trips || []).map((t) => t.trip);
-  for (const key of tripKeys) { const [, u, oid] = key.split(":"); f.obk.db.prepare("DELETE FROM ord WHERE u = ? AND oid = ?").run(u, oid); }
+  for (const [u, oid] of tripKeys) { f.obk.db.prepare("DELETE FROM ord WHERE u = ? AND oid = ?").run(u, oid); }
   ok(tk.length > 1 && heldAll.status === 200 && !heldTrips.includes(T) && partTrips.includes(T),
     "the review read drops a trip every line of which a live site order holds, and keeps it while one line is unheld: " + J({ tk, heldTrips, partTrips }));
 

@@ -162,7 +162,7 @@ async function orders({ ok, B, world, priv, J }) {
   const U1 = "q1w2-e3r4", U2 = "t5y6-u7i8", A = "20261201010101-ab12", Bo = "20261201020202-cd34";
   /* a Counter: the real Worker over a real order book holding every kind of row; the Desk's binding is its fetch, counted */
   const counter = (over = {}) => {
-    const kv = new CKV(), h = H.orderBook({ STMT: kv, ORDER_STORE: "object" }), db = h.db;
+    const kv = new CKV(), h = H.orderBook({ STMT: kv }), db = h.db;
     const ev = (eid, u, oid, kind, at, body) => db.prepare("INSERT INTO ev (eid, u, oid, kind, at, body) VALUES (?, ?, ?, ?, ?, ?)").run(eid, u, oid, kind, at, J(body));
     const doc = (t, u, oid, at, d) => db.prepare("INSERT INTO " + t + " (u, oid, at, doc) VALUES (?, ?, ?, ?)").run(u, oid, at, J(d));
     ev("c:" + U2 + ":place:r1", U2, Bo, "place", "2026-12-01T02:02:02.000Z", { kind: "place", note: CODE });
@@ -172,7 +172,7 @@ async function orders({ ok, B, world, priv, J }) {
     doc("ord", U2, Bo, "2026-12-01T02:02:02.000Z", { id: Bo, u: U2, status: "pending", qty: 2 });
     doc("ord", U1, A, "2026-12-01T04:00:00.000Z", { id: A, u: U1, status: "ready", qty: 1, pointAt: SPOT, code: CODE });
     doc("thr", U1, "thread", "2026-12-01T05:00:00.000Z", { id: "thread", u: U1, msgs: [{ t: LINE }] });
-    const env = Object.assign({ STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns, ORDER_STORE: "object" }, over);
+    const env = Object.assign({ STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns }, over);
     const site = { calls: 0, async fetch(url, init) { site.calls++; return SW.fetch(new Request(url, init), env); } };
     return { h, db, site };
   };

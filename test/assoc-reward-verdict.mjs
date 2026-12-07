@@ -76,9 +76,9 @@ export async function run({ ok }) {
   const ent = (more) => ({ at: "2031-01-02T01:00:00.000Z", payload: { mode: "new", product: "salt", direction: "SELL", party: assoc, date: "2031-01-02", qty: 1, total: 500, cash: 0, kg: 0 }, ...more });
   const crossRow = draftRow(ent({ rwd: "cross", rwdStep: 580 }), book).row, plainRow = draftRow(ent({ rwdStep: 580 }), book).row;
   ok(crossRow && crossRow.rwdStep === 580 && plainRow && plainRow.rwdStep === undefined, "the drafter puts the promised step on the row only with cross: " + JSON.stringify([crossRow && crossRow.rwdStep, plainRow && plainRow.rwdStep]));
-  /* 7 and 8: the site's own order book, on KV */
+  /* 7 and 8: the site's own order book */
   const O = await import("../stmt/orders.js"), stmtW = (await import("../stmt/worker.js")).default;
-  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, ORDER_STORE: "object", STMT: skv, STMT_DESK_KEY: "desk-key" };
+  const skv = new KV(), sbk = orderBook({}), senv = { ORDERBOOK: sbk.ns, STMT: skv, STMT_DESK_KEY: "desk-key" };
   const read = async (id) => sbk.book.order("abcd-efgh", id);
   const placed = (await O.placeOrder(senv, "abcd-efgh", { product: "salt", qty: 1, mode: "collect", unit: 100, total: 100, week: "" })).order;
   await O.deskMove(senv, "abcd-efgh", placed.id, { status: "acknowledged", mode: "collect", rwd: "cross" });

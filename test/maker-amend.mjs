@@ -24,7 +24,7 @@ export async function run({ ok }) {
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
   const env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "amend-local-master",
-    STMT_DESK_KEY: "amend-desk-test-capability-0000001", COUNTER_MAKER_KEY: "amend-maker-test-capability-000001", ORDER_STORE: "object" };
+    STMT_DESK_KEY: "amend-desk-test-capability-0000001", COUNTER_MAKER_KEY: "amend-maker-test-capability-000001" };
   const harness = orderBook(env); env.ORDERBOOK = harness.ns;
   const L = ledger();
   const deskEnv = { SALT_QUEUE: queue, SALT_LEDGER: L.db, COUNTER_MAKER_KEY: env.COUNTER_MAKER_KEY, STMT_DESK_KEY: env.STMT_DESK_KEY,

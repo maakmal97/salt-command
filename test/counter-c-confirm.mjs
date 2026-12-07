@@ -105,7 +105,7 @@ export async function run({ ok }) {
   /* ---- 9 ---- */
   const stmtW = (await import("../stmt/worker.js")).default;
   const kp = await webcrypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const envOf = async (kv, bk) => ({ ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv, STMT_VAPID_PUBLIC_KEY: "pubc", STMT_VAPID_PRIVATE_JWK: JSON.stringify(await webcrypto.subtle.exportKey("jwk", kp.privateKey)), STMT_VAPID_SUBJECT: "mailto:a@b.test" });
+  const envOf = async (kv, bk) => ({ ORDERBOOK: bk.ns, STMT: kv, STMT_VAPID_PUBLIC_KEY: "pubc", STMT_VAPID_PRIVATE_JWK: JSON.stringify(await webcrypto.subtle.exportKey("jwk", kp.privateKey)), STMT_VAPID_SUBJECT: "mailto:a@b.test" });
   const logs = [], hits = [], realFetch = globalThis.fetch;
   const tick = async (at, env) => {
     const w = [], realLog = console.log;

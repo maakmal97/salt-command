@@ -182,7 +182,7 @@ export async function run({ ok, pageWork }) {
   const CAL = await import("../stmt/calendar.js");
   const signing = await webcrypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const publicKey = await webcrypto.subtle.exportKey("jwk", signing.publicKey);
-  const store = new Store(), env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "cal-local-master", STMT_DESK_KEY: "cal-desk-test-capability-000001", COUNTER_MAKER_KEY: "cal-maker-test-capability-000001", ORDER_STORE: "object" };
+  const store = new Store(), env = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "cal-local-master", STMT_DESK_KEY: "cal-desk-test-capability-000001", COUNTER_MAKER_KEY: "cal-maker-test-capability-000001" };
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
     if (String(url) === "https://" + team + ".cloudflareaccess.com/cdn-cgi/access/certs") return Response.json({ keys: [{ ...publicKey, kid }] });

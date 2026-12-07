@@ -6,10 +6,10 @@ export async function sqlite() {
   try { return (await import("node:sqlite")).DatabaseSync; } catch (e) { return null; }
 }
 
-/* a customer with a list stamped d1, and the site's book on the object road */
+/* a customer with a list stamped d1, and the site's order book */
 export async function rig(KV) {
   const O = await import("../stmt/orders.js"), H = await import("./orderbook-harness.mjs");
-  const kv = new KV(), bk = H.orderBook({}), env = { STMT: kv, ORDERBOOK: bk.ns, ORDER_STORE: "object" };
+  const kv = new KV(), bk = H.orderBook({}), env = { STMT: kv, ORDERBOOK: bk.ns };
   for (const u of [U1, U2]) await kv.put("u:" + u, JSON.stringify({ prices: { digest: "d1" } }));
   const join = (u, id, extra) => O.poolJoin(env, u, id, Object.assign({ q: 2, total: 90, unit: 45, digest: "d1", rid: rid(u[0] + "1") }, extra || {}));
   return { O, env, bk, kv, join };

@@ -221,7 +221,7 @@ export async function run({ ok, skip }) {
     const sent = [];
     const skv = new Store(), dkv = new Store();
     const KEY = "partner-friend-maker-test-capability-1";
-    const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDER_STORE: "object", COUNTER_MAKER_KEY: KEY };
+    const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY };
     senv.ORDERBOOK = orderBook(senv).ns;
     await dkv.put("stmt-users", J(Object.fromEntries(Object.values(WHO).map(([c, u]) => [u, c]))));
     const assets = { fetch: async () => new Response(J({ id: "0123456789abcdef", v: "v900" }), { headers: { "content-type": "application/json" } }) };

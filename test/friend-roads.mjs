@@ -101,7 +101,7 @@ export async function run({ ok, skip }) {
   db.prepare("INSERT INTO snapshot (one,v,stamped) VALUES (1,'v900',NULL)").run();
   const skv = new Store(), dkv = new Store();
   const KEY = "friend-roads-maker-test-capability-01";
-  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", ORDER_STORE: "object", COUNTER_MAKER_KEY: KEY };
+  const senv = { STMT: skv, STMT_DESK_KEY: "desk-key", COUNTER_MAKER_KEY: KEY };
   const OB = orderBook(senv);
   senv.ORDERBOOK = OB.ns;
   await dkv.put("stmt-users", J(Object.fromEntries(Object.values(WHO).map(([c, u]) => [u, c]))));

@@ -32,7 +32,7 @@ export async function run({ ok, KV }) {
   const mkEnv = (state) => {
     const calls = [];
     const bk = orderBook({});
-    return { calls, bk, env: { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT_DESK_KEY: "desk-key", STMT: new KV(), QRCMD: { fetch: async (u) => { calls.push(String(u)); if (state instanceof Error) throw state; return /state\.json$/.test(String(u)) ? stateOf(state) : new Response("", { status: 404 }); } } } };
+    return { calls, bk, env: { ORDERBOOK: bk.ns, STMT_DESK_KEY: "desk-key", STMT: new KV(), QRCMD: { fetch: async (u) => { calls.push(String(u)); if (state instanceof Error) throw state; return /state\.json$/.test(String(u)) ? stateOf(state) : new Response("", { status: 404 }); } } } };
   };
   const U = "abcd-efgh";
   const claimOf = (method, account, n) => Object.assign({ amount: 12, method, rid: "r" + n }, account ? { account } : {});

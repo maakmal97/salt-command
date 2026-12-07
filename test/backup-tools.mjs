@@ -157,7 +157,7 @@ async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
   const { fileURLToPath } = await import("node:url");
   const J = JSON.stringify, SPOT = { lat: 9.87654, lng: 123.45678 }, LINE = "the zebra quartet hums at dusk", CODE = "QZ9-XWV";
   const TRICKY = "it's a \"quoted\" line\nand a second, café; --not a comment";
-  const kv = new SKV(), h = H.orderBook({ STMT: kv, ORDER_STORE: "object" }), db = h.db;
+  const kv = new SKV(), h = H.orderBook({ STMT: kv }), db = h.db;
   const ins = (q, ...a) => db.prepare(q).run(...a);
   ins("INSERT INTO ev (eid, u, oid, kind, at, body) VALUES (?, ?, ?, ?, ?, ?)", "c:t5y6-u7i8:place:r1", "t5y6-u7i8", "20261201020202-cd34", "place", "2026-12-01T02:02:02.000Z", J({ kind: "place", note: CODE }));
   ins("INSERT INTO ev (eid, u, oid, kind, at, body) VALUES (?, ?, ?, ?, ?, ?)", "c:q1w2-e3r4:place:r2", "q1w2-e3r4", "20261201010101-ab12", "place", "2026-12-01T01:01:01.000Z", J({ kind: "place", pointAt: SPOT }));
@@ -175,7 +175,7 @@ async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
   ins("INSERT INTO later_nokey (a, b) VALUES (?, ?)", "first-by-name", 2);
   db.exec("CREATE TABLE laterCase (Key TEXT PRIMARY KEY, Note TEXT)");   /* capitals in its name and columns: the Counter dumps such a table */
   ins("INSERT INTO laterCase (Key, Note) VALUES (?, ?)", "K1", "a later table");
-  const cenv = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns, ORDER_STORE: "object" };
+  const cenv = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: h.ns };
   const site = { async fetch(url, init) { return SW.fetch(new Request(url, init), cenv); } };
   const r2 = { m: new Map(), async put(k, b) { this.m.set(k, b); }, async head(k) { const b = this.m.get(k); return b === undefined ? null : { size: new TextEncoder().encode(b).length, customMetadata: {} }; },
     async list({ prefix = "" } = {}) { return { objects: [...this.m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })), truncated: false }; }, async delete() {} };

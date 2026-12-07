@@ -718,7 +718,7 @@ async function logOut(request, env, m, su) {
 
 /* ---- THE LIVE SOCKETS (Speed Wave 2 L2, 21 Oct 2026) ----------------------------------------------------------
    An open page holds one WebSocket to the order book, which tells it WHAT KIND of thing moved (stmt/orderbook.js); the page then reads what it
-   always read, and its poll stays as the net. Both roads answer 404 on the kv road, which keeps its poll. A WebSocket skips CORS, so the
+   always read, and its poll stays as the net. With no order book bound the two socket routes answer 404, and the poll stays. A WebSocket skips CORS, so the
    cross-site check is the Origin, which must be this site's own. THE CUSTOMER'S PROOF IS AT THE HANDSHAKE: the page offers the subprotocols
    ["stmt", <session>], the Worker reads that session as every route does (sessionOfToken), and the object is given only the username. The
    owner's is past Access, as every /all road. Each answers with the object's own 101 (the subprotocol echoed). */
@@ -1212,7 +1212,7 @@ async function handleDesk(request, env, p, m) {
     return json(r, r.ok ? 200 : (r.status || 400));
   }
   /* 20 Nov 2026 (docs/plan-order-import.html, Part 2): AN OLDER SALE'S ORDER, BORN TOLD. The Desk builds each order and sends up to 20; each is answered
-     {id, ok, why?}, one refused never stopping the rest. Object road only, nothing woken. */
+     {id, ok, why?}, one refused never stopping the rest. Into the order book, nothing woken. */
   if (p === "/desk/import" || p === "/desk/unimport") {
     if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
     const b = await readJson(request);
@@ -2408,9 +2408,8 @@ const worker = {
    *
    * THE MARK IS THE SLOT'S HOUR ITSELF, not a timestamp to subtract from: `chased:<username>` holds
    * the hour bucket it was last woken in, so a tick that fires twice inside one hour cannot wake the
-   * same person twice. It lapses after two hours, so a customer who settles up leaves nothing behind.
-   * S10: it lives where the orders live, in the order book on the object road and in KV on the KV
-   * road, read and written in one step by markChased.
+   * same person twice. It lives where the orders live, in the order book's meta, read and written in
+   * one step by markChased; the next slot's hour writes over it.
    *
    * IT IS SILENT ON FAILURE BY DESIGN, like every other push path here, so the counts are LOGGED:
    * a wake that reaches nobody and a wake that was not needed look identical from outside.

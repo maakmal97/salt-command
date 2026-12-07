@@ -4229,7 +4229,7 @@ const CLIENT_JS = `
       var r=act&&!c.pool&&!c.amend?await actPlace(user,body):await api(c.pool?'/pools/'+encodeURIComponent(c.pool)+'/join':c.amend?'/orders/'+encodeURIComponent(c.amend)+'/amend':'/orders',body);
       if(mine!==ticket) return;
       if(r.status===409&&(r.body.code==='pricesMoved'||r.body.error==='prices moved')){ draft.busy=false; await pricesMoved(r.body.prices); if(mine!==ticket) return; sheetDraw(); return; }
-      /* a retry the Worker already has on this sheet (its request id not yet read back on the kv road) is placed */
+      /* a retry the Worker already has on this sheet is placed */
       if(!r.body.ok&&r.body.code==='sheetTwice'){ l.placed='placed'; continue; }
       if(!r.body.ok){
         draft.busy=false;
