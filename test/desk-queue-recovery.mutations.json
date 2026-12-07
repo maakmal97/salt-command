@@ -71,5 +71,10 @@
   "name": "a rejected vault entry is carried back",
   "find": "const extra = asked.filter((e) => !gone2.has(e.at));",
   "replace": "const extra = asked;"
+ },
+ {
+  "name": "a Discard with no signal marks the held queue sent, as the retired download road did",
+  "find": "function qFlush(){ return qSyncState==='server'?qPost():Promise.resolve(false); }",
+  "replace": "function qFlush(){ if(qSyncState!=='server'){const m=qNewestAt();if(m&&m>qSentThrough)qSentMark(m);} return qSyncState==='server'?qPost():Promise.resolve(false); }"
  }
 ]

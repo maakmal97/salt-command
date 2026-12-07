@@ -24112,16 +24112,12 @@ async function wbVaultPairFile(pass,edit,editPlaces,input,outcome){
    typed is never touched */
 let WB_FEE=null,WB_PUT=null;
 /* ============ QUEUE HAND-OFF ============
-   A page cannot write to disk on its own, so the queue leaves by whichever route
-   the way this desk was opened allows:
-     served (start_desk.bat)  -> POST it to the local server, which writes the file.
-                                 No permission prompt, no clutter: one salt_queue.json,
-                                 overwritten each time, read by the daily run.
-     double-clicked (file://) -> download salt_queue.json to the download folder.
-                                 Each file holds the whole queue, so the newest wins.
-   Copy queue is the manual fallback in both cases. */
-const QFILE='salt_queue.json';
-let qSyncState='download';                  // server | download | clipboard
+   One road: a POST to the Worker's /queue once its ping has answered (qSyncState 'server'). Until then, or with no signal,
+   an entry is held in this browser and goes on the tick or the next open that reaches the Worker.
+   08 Dec 2026: the laptop's roads went with its desk server (a file written in place, a download, Copy queue). The
+   download marked every held entry sent, so a Discard on a desk opened with no signal let a later load drop an entry the
+   cloud never had. */
+let qSyncState='held';                      // server | held
 /* ============ WHAT THIS DEVICE HAS ACTUALLY SENT (v485) ============
    THE LOAD CLEARS AN ENTRY THE WATERMARK HAS PASSED, AND IT USED TO ASK ONLY THE WATERMARK.
    QUEUE_COMMITTED is the newest entry the fold folded, so anything below it was taken to be
@@ -24251,7 +24247,7 @@ async function qInit(){
   if(location.protocol==='file:')return;
   try{ const r=await fetch('queue/ping',{cache:'no-store'});
     const j=r.ok?await r.json():{};
-    if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;renderQueue();qStatus(qNote());renderRole();await vaultLoad();if(queue&&queue.length)qPost();}
+    if(j.ok&&j.cloud){qSyncState='server';window.SALT_CLOUD=true;renderQueue();renderRole();await vaultLoad();if(queue&&queue.length)qPost();}
   }catch(e){}
 }
 /* ---- name vault, same route ----------------------------------------------
@@ -24279,7 +24275,7 @@ async function vaultLoad(){
   }catch(e){ return false; }
 }
 async function vaultSave(){
-  if(qSyncState!=='server')return false;               // double-clicked: localStorage only, export by hand
+  if(qSyncState!=='server')return false;               // the Worker has not answered: nothing is written
   try{ const r=await fetch('vault',{method:'POST',headers:qHeaders(),
       body:JSON.stringify({updated:new Date().toISOString(),vault:NAME_VAULT,ids:newIds,locs:newLocs})});
     return r.ok&&(await r.json()).ok;
@@ -24339,40 +24335,22 @@ async function qPost(){
     if(sending&&sending>qSentThrough)qSentMark(sending);   // it is on the server; the load may now clear it once the fold passes it
     if(gen===qGen)qDirty=false;                            // a save while this was in flight is still owed to the cloud
     qDropRejected(j.droppedAts);                            // a rejection decided on another device leaves this one too
-    qStatus('Saved <b>'+QFILE+'</b> to this folder, '+j.entries+' queued.');
+    qStatus('Pushed to the cloud queue: '+j.entries+' queued, drafted within seconds, folded on approval.');
     return true;
   }catch(e){
-    /* the server was there at load and is gone now: do not keep pretending.
-       Fall back to the download route so nothing sits invisibly in the browser. */
-    qSyncState='download'; qStatus('<b style="color:var(--amber)">The desk server stopped answering</b>, falling back to downloads. Restart start_desk.bat for in-place saves.');
-    renderQueue();
+    /* no signal, or the Worker did not answer: the queue stays held in this browser and nothing is marked sent; the tick or
+       the next open with a connection posts it (build patch P6b's cloud branch, the master's own since 08 Dec 2026) */
+    qStatus('<b style="color:var(--amber)">No signal</b>: held on this device; it syncs on the next open with a connection.');
     return false; }
 }
-function qDownload(){
-  try{ const url=URL.createObjectURL(new Blob([qPayload()],{type:'application/json'}));
-    const a=document.createElement('a');a.href=url;a.download=QFILE;a.style.display='none';
-    document.body.appendChild(a);a.click();
-    setTimeout(()=>{try{URL.revokeObjectURL(url);a.remove();}catch(e){}},1500);
-    /* THE SAME MARK ON THE OTHER DELIVERED ROUTE, swept with it rather than left for the next
-       version. The file lands in the folder the daily run reads, which is the same guarantee
-       the server route gives. Left unmarked, a download-route entry that WAS folded would be
-       retained by the new rule and applyOverlay() would show that sale twice. */
-    const m=qNewestAt(); if(m&&m>qSentThrough)qSentMark(m);
-    return true;
-  }catch(e){ qStatus('Could not save the file: '+(e&&e.message||e)+' Use Copy queue instead.'); return false; }
-}
 function qStatus(msg){const e=document.getElementById('wbSync');if(e)e.innerHTML=msg;}
-function qNote(){
-  if(qSyncState==='server')return 'Saved to <b>'+QFILE+'</b> in this folder; the daily run reads it.';
-  if(location.protocol!=='file:')return '<b style="color:var(--amber)">The desk server is not answering</b>, so Record downloads <b>'+QFILE+'</b> to your download folder instead. Restart <b>start_desk.bat</b> to save in place again.';
-  return 'Opened directly, so Record downloads <b>'+QFILE+'</b> to your download folder. Each file holds the whole queue, so the newest wins and older copies can be deleted. Open the desk with <b>start_desk.bat</b> instead and it saves in place, with nothing to tidy.';}
-function qLabel(){return qSyncState==='server'?'saved to '+QFILE+' in this folder'
-  :qSyncState==='download'?'saved as '+QFILE+' in the download folder'
-  :'<b style="color:var(--amber)">held in this browser only</b>: use Copy queue';}
-function qFlush(){ return qSyncState==='server'?qPost():qDownload(); }
+function qLabel(){return qSyncState==='server'?'queued with the Worker'
+  :'<b style="color:var(--amber)">held on this device</b> until the Worker answers';}
+/* posted once the Worker has answered; until then held, never marked sent (08 Dec 2026: the download road it fell to is gone) */
+function qFlush(){ return qSyncState==='server'?qPost():Promise.resolve(false); }
 function saveQueue(){try{localStorage.setItem('saltQueue',JSON.stringify(queue));}catch(e){}
-  // ALWAYS write, even an emptied queue: the newest file wins, so a stale earlier
-  // download must be superseded or cleared entries would be re-committed at 9pm.
+  // ALWAYS post, even an emptied queue: the Worker keeps this device's queue under one key, which each post replaces,
+  // so a shortened queue must reach it or a withdrawn entry stays queued there.
   qGen++;qDirty=true;                                    // owed to the cloud until a post of it is acknowledged
   return qFlush();}
 /* ============ RENDER A TAB ONCE PER PRODUCT (v262) ============

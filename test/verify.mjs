@@ -1359,8 +1359,10 @@ await (async () => {
       "a confirmed post is recorded on this device");
     ok(html.includes("if(sending&&sending>qSentThrough)qSentMark(sending);"),
       "the server route marks only what its own payload carried");
-    ok(html.includes("const m=qNewestAt(); if(m&&m>qSentThrough)qSentMark(m);"),
-      "the download route is marked too: it feeds the daily run, so an unmarked one would show twice");
+    /* 08 Dec 2026: the download road, which marked the whole held queue sent, went with the laptop's desk server; a Discard
+       with no signal then let a later load drop an entry the cloud never had (test/desk-queue-recovery.mjs runs it) */
+    ok((html.match(/qSentMark\(/g) || []).length === 2,
+      "nothing but a confirmed post marks the queue sent: the mark has its definition and the server road's one call");
     ok(/let qSentThrough=\(function\(\)\{[\s\S]*?localStorage\.setItem\('saltQueueSent',seed\)/.test(html),
       "the mark is seeded from the watermark AND written, so a moved watermark cannot re-seed over it");
     ok(html.includes("const newlyStuck=qFlagStuck(queue,QUEUE_COMMITTED,refusedAts);") && html.includes("if(e&&e.at&&e.at<=mark&&!e.stuck&&r.indexOf(e.at)<0){e.stuck=true;n++;}"),

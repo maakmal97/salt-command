@@ -45,7 +45,7 @@ export async function run({ ok, KV, worker }) {
     const stored = () => JSON.parse(w.localStorage.getItem("saltQueue") || "[]").map((e) => e.at);
     const panel = () => w.document.getElementById("queueBox").innerHTML;
     const q = (at) => JSON.stringify(at);
-    /* the master drops to its download road after a failed post; the built desk (P6b) does not, so each send starts on the server road */
+    /* each send starts on the server road, as a desk the Worker answered (a failed post holds the entry and stays there, 08 Dec 2026) */
     const send = (at) => w.eval("qSyncState='server';qRecSend(" + q(at) + ")");
 
     /* ---- the panel lists each unsent entry with its road ---- */
@@ -96,6 +96,26 @@ export async function run({ ok, KV, worker }) {
     confirmed = true;
     w.eval("qRecDiscard(" + q(NOTE) + ")");
     ok(!stored().includes(NOTE), "Discard confirmed removes it");
+
+    /* ---- 08 Dec 2026: a Discard on a desk the Worker has not answered (no signal) marks nothing sent, and the entry it leaves
+       held survives a reload. The retired download road marked the held queue sent, so a load past the fold's mark dropped an
+       entry the cloud never had. Both entries sit at or under the mark, as after a fold elsewhere. ---- */
+    for (let i = 0; i < 30; i++) await Promise.resolve();   /* the Discard above posted on the server road: its answer lands first */
+    const MARK = w.eval("QUEUE_COMMITTED"), EARLY = "2000-01-01T00:00:00.000Z";
+    const HELD = new Date(Date.parse(MARK) - 60000).toISOString(), GONE = new Date(Date.parse(MARK) - 120000).toISOString();
+    setup([loss(GONE, 1), loss(HELD, 2)]);
+    w.eval("qSyncState='held';qSentMark(" + q(EARLY) + ");");
+    confirmed = true;
+    w.eval("qRecDiscard(" + q(GONE) + ")");
+    await w.eval("Promise.resolve()");
+    const keys = ["saltQueue", "saltQueueSent", "saltQueueReceipts", "saltRefusedAts"].map((k) => [k, w.localStorage.getItem(k)]);
+    const { w: again } = await openMaster(undefined, { before(_w, store) { for (const [k, v] of keys) if (v != null) store.set(k, v); } });
+    let reloaded = null;
+    try { reloaded = again.eval("(function(){var e=queue.find(function(x){return x.at===" + q(HELD) + ";});return !!e&&qIsUnsent(e);})()"); }
+    finally { again.close(); }
+    ok(!!MARK && w.eval("qSentThrough") === EARLY && w.localStorage.getItem("saltQueueSent") === EARLY && stored().join() === HELD && reloaded === true,
+      "a Discard with no signal marks nothing sent, and the entry it leaves held is still held, and unsent, after a reload: "
+      + JSON.stringify({ mark: MARK, sent: w.eval("qSentThrough"), stored: stored(), reloaded }));
 
     /* ---- the overlay switch and the marks ---- */
     const U = "2099-01-01T00:00:09.000Z", R = "2099-01-01T00:00:08.000Z";

@@ -320,21 +320,9 @@ replaceOnce("P2 head PWA block",
   '<title>Salt Desk</title>',
   '<title>Salt Desk</title>' + EOL + PWA_BLOCK);
 
-/* P3 (qInit's cloud branch), P4a and P4b (the badge's cloud title and word) are the master's own since 08 Dec 2026: the
-   laptop's desk server is retired, so a desk the ping answered is the cloud desk. */
-
-replaceOnce("P5 qNote cloud line",
-  "  if(qSyncState==='server')return 'Saved to <b>'+QFILE+'</b> in this folder; the daily run reads it.';",
-  "  if(qSyncState==='server'&&window.SALT_CLOUD)return 'Queued. Drafted in seconds, folded when you approve it.';" + EOL +
-  "  if(qSyncState==='server')return 'Saved to <b>'+QFILE+'</b> in this folder; the daily run reads it.';");
-
-replaceOnce("P6a qPost success line",
-  "    qStatus('Saved <b>'+QFILE+'</b> to this folder, '+j.entries+' queued.');",
-  "    qStatus(window.SALT_CLOUD?('Pushed to the cloud queue: '+j.entries+' queued, drafted within seconds, folded on approval.'):('Saved <b>'+QFILE+'</b> to this folder, '+j.entries+' queued.'));");
-
-replaceOnce("P6b qPost offline branch",
-  "    qSyncState='download'; qStatus('<b style=\"color:var(--amber)\">The desk server stopped answering</b>, falling back to downloads. Restart start_desk.bat for in-place saves.');",
-  "    if(window.SALT_CLOUD){qStatus('<b style=\"color:var(--amber)\">No signal</b>: held on this device; it syncs on the next open with a connection.');return false;} qSyncState='download'; qStatus('<b style=\"color:var(--amber)\">The desk server stopped answering</b>, falling back to downloads. Restart start_desk.bat for in-place saves.');");
+/* P3 (qInit's cloud branch), P4a and P4b (the badge's cloud title and word), P5 (qNote's cloud line, with qNote gone),
+   P6a and P6b (qPost's cloud words, and its hold with no signal) are the master's own since 08 Dec 2026: the laptop's desk
+   server is retired, so a desk the ping answered is the cloud desk, and its queue has no other road. */
 
 replaceOnce("P7 qPayload device id",
   "function qPayload(cloud){return JSON.stringify({updated:new Date().toISOString(),desk:LAST_UPDATED,queue:cloud?qCloudQueue():queue,vaultHeld:cloud&&vaultPairVersion?queue.filter(qIsVaultKind).map(q=>q.at):undefined},null,1);}",
