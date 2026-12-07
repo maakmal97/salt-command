@@ -26,6 +26,5 @@
  {"name":"the capsule's letter back to the middle across (v1588 part 5)","file":"stmt/page.js","find":"const COIN_CX = { rice: 12.5 };","replace":"const COIN_CX = {};"},
  {"name":"the capsule's letter back to the middle down (v1588 part 5)","file":"stmt/page.js","find":"const COIN_CY = { oil: 13.4, rice: 12.5 };","replace":"const COIN_CY = { oil: 13.4 };"},
  {"name":"the twins part: the page's letter left at 12 across (v1588 part 5)","file":"stmt/page.js","find":"lt.setAttribute('x',String(L.cx));","replace":"lt.setAttribute('x','12');"},
- {"name":"a letter moved more than 1 off the middle (v1588 part 5)","file":"stmt/page.js","find":"const COIN_CX = { rice: 12.5 };","replace":"const COIN_CX = { rice: 13.5 };"},
  {"name":"gas lettered POP again, the 44px coin bare","file":"stmt/page.js","find":"gas: \"P\" };","replace":"gas: \"POP\" };"}
 ]

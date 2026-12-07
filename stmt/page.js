@@ -129,7 +129,7 @@ const pletOf = (k) => (Object.hasOwn(PLET, k) && Object.hasOwn(PSYM, k)
    sized by its class, never under 12px). It retires his answer of 17 Nov 2026, the 44px coin as the shape alone, and the letter under the shape.
    The letter's middle is the grid's (12) but in the droplet, whose weight is its circle's (COIN_CY), and in the capsule, which lies on the diagonal:
    v1588 (Fable's coin review M2, measured in Chromium at device scale 4 on both surfaces, light and dark) found its V 1.7px from the capsule's straight
-   side at 44px, 1.35px on a face one tenth wider, under the 2.0px wall; moved half a unit along the diagonal (COIN_CX and COIN_CY, 12.5) it stands 2.6px,
+   side at 44px, 1.35px on a face one tenth wider, under the 2.0px wall; moved half a unit across it, away from the straight side the letter's top meets (COIN_CX and COIN_CY, 12.5), it stands 2.6px,
    2.2px on the wider face, the far side 3.1px. Ambient 0.7.55 lets a letter stand off the middle by no more than 1. Ambient's floor leaves two cases bare,
    the shape alone as before: a 36px coin, and three letters in a 44px coin (none today). coinLetter is the one rule; the page's markThumb is its twin. */
 const COIN_CX = { rice: 12.5 };

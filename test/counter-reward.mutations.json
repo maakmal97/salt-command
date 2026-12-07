@@ -46,5 +46,11 @@
     "file": "stmt/page.js",
     "find": "lead:markLead(o.product,20), cls:'orwd'",
     "replace": "lead:markLead(o.product,16), cls:'orwd'"
+  },
+  {
+    "name": "v1588 part 4, review round 1: the reward line's mark carries no letter",
+    "file": "stmt/page.js",
+    "find": "lead:markLead(o.product,20), cls:'orwd'",
+    "replace": "lead:markLead('',20), cls:'orwd'"
   }
 ]
