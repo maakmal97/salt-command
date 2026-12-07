@@ -1,5 +1,5 @@
 /* test/admin-ledger-one-table.mjs: THE LEDGER CHECK AS ONE TABLE (01 Dec 2026; his canvas comment: "the tables have the same exact column headers, then they should not have
- * different widths", docs/handoff-tables-purpose.md, Fable's plan C). Open orders, Pending orders and the latest twenty share their heads, so they are ONE table, one head
+ * different widths", the hand-over of 01 Dec 2026 (in git history), Fable's plan C). Open orders, Pending orders and the latest twenty share their heads, so they are ONE table, one head
  * of nine, a <tbody> a part opened by its group row; where there is no room a line is brief. Each check is red under its own mutation
  * (test/admin-ledger-one-table.mutations.json):
  *   1  one table in a late room, one head of nine, whatever the parts hold
