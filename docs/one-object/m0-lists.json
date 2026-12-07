@@ -491,7 +491,7 @@
    {
     "op": "dump",
     "rw": "read",
-    "note": "M1 (v1582, 02 Dec 2026). Answered at the head of OrderBook.fetch, before the body is read, outside run(): it takes no arguments and reads every table sqlite_master lists (but sqlite_*, _cf_* and __cf_*), with its CREATE statement, columns and rows, then every index, trigger and view, in one synchronous pass. Not no move-in, alarm, mark, tell or log. Copied into the Book unchanged it would read the ledger's tables too: see D4 and M2 (the table set as an argument).",
+    "note": "M1 (v1582, 02 Dec 2026). Answered at the head of OrderBook.fetch, before the body is read, outside run(): it takes no arguments and reads every table sqlite_master lists (but sqlite_*, _cf_* and __cf_*), with its CREATE statement, columns and rows, then every index, trigger and view, in one synchronous pass. It reads only: no alarm, mark, tell or log. Copied into the Book unchanged it would read the ledger's tables too: see D4 and M2 (the table set as an argument).",
     "handler": "stmt/orderbook.js OrderBook.fetch (the branch op === \"dump\", at its head) and OrderBook.dumpAnswer, which calls dumpTable",
     "stmtCallers": [
      "stmt/orders.js orderDump, the third direct stub (stmt/worker.js handleDesk, the route POST /desk/orders/dump: the desk key, the host must be stmt, POST only, onBook(env) first; the answer handed on unread)"
@@ -956,11 +956,6 @@
     "what": "env.DESK_MAKER.fetch('https://desk/_internal/maker/nudge', POST): the Desk nudge"
    },
    {
-    "file": "stmt/orderbook.js",
-    "in": "OrderBook.run",
-    "what": "unimport: the same guard"
-   },
-   {
     "env_keys_read": [
      "STMT",
      "COUNTER_MAKER_KEY",
@@ -1052,11 +1047,6 @@
     "note": "In OrderBook.run: const at = new Date().toISOString() is the one moment every decide* call in run() receives; the deciders take `at` as an argument."
    },
    {
-    "file": "test/orderbook-harness.mjs",
-    "in": "orderBook",
-    "what": "harness stamps movein:at with new Date()"
-   },
-   {
     "imported_clock_reads": [
      {
       "file": "stmt/push.js",
@@ -1101,9 +1091,6 @@
       "file": "stmt/testfix.js",
       "in": "exampleMove, exampleReplace, exampleClaim, exampleSay, exampleMint",
       "reach": "fixture roads called from the Worker"
-     },
-     {
-      "note": "orders.js's other new Date(x) calls build dates from an argument (hourOf, klHour, chaseSlot, daysBefore, onFaultSite, klDay; window.js and hours.js likewise) and are not clock reads."
      }
     ]
    }
@@ -1213,7 +1200,7 @@
      "pins": "orderBook(env): new OrderBook(state, env); ns.idFromName and get().fetch(url, init) -> book.fetch(new Request); restart(). M1b took out the moved-in seeding and fire()"
     }
    ],
-   "importedBy": "50 other files import it today (41 listed on 01 Dec 2026; the nine since: backup, backup-tools, contact-log, expected-day, friend-roads, orderbook-dump, orders-both, partner-friend, partner-held). The ten book-*.mjs files use only objectState."
+   "importedBy": "69 test files import it today (41 listed on 01 Dec 2026), and tools/backup-open.mjs, whose drill restores a dump into a scratch order book; eight of the ten book-*.mjs use only objectState (book-invariants and book-reads do not import it)."
   },
   "proof": {
    "what": "THE PROOF M2 AND M3 NAME (finding 5). The harness holds no check; the checks that prove the object are in the files that call orderBook(), and they are the proof: green with the harness byte-unchanged.",
@@ -1623,7 +1610,7 @@
     "test/test-surface-moves.mutations.json": 2,
     "test/test-surface-place.mutations.json": 3
    },
-   "tieLines": "Fable counted at least 8 on tie lines; this re-count finds 9, named by their manifest and needle name: desk-nudge 'N1 the call carries a body', 'N1 the call carries a second header', 'N1 the call goes to another address' (the nudge); instant 'I3 the ring names no order' (wakeOwner's env); live-counter 'sockets are accepted with no tag' (the sockets); order-import-book 'B7 the import takes any road' and 'B7 the unimport takes any road' (ORDER_STORE); orderbook-dump 'the dump is taken after the move-in' and test-surface-moves 'Reset moves the book in' (the moveIn(true) line in fetch). As built: the last four left with M1b, which took out ORDER_STORE's reads and the move-in, and their needles with them; the first five stand on the as-built tree for M2 to re-aim.",
+   "tieLines": "Fable counted at least 8 on tie lines; this re-count finds 9, named by their manifest and needle name: desk-nudge 'N1 the call carries a body', 'N1 the call carries a second header', 'N1 the call goes to another address' (the nudge); instant 'I3 the ring names no order' (wakeOwner's env); live-counter 'sockets are accepted with no tag' (the sockets); order-import-book 'B7 the import takes any road' and 'B7 the unimport takes any road' (ORDER_STORE); orderbook-dump 'the dump is taken after the move-in' and test-surface-moves 'Reset moves the book in' (the moveIn(true) line in fetch). As built: the last four left with M1b, which took out ORDER_STORE's reads and the move-in, and their needles with them; the first five stand on the as-built tree for M2 to re-aim. With A1 and A2 in M2's second version, four more, all on the constructor's DROP TABLE IF EXISTS behind line: kv-road-retired '5 the constructor keeps behind', '5 the constructor makes behind in place of dropping it', '5 the constructor clears the move-in marks' and '6 behind is made again'; they are re-aimed or retired with that edit, and M1b 5's check with them.",
    "rule": "M2 re-aims each needle on a line it rewrites with its edit and proves each red again, one at a time; tools/pins.mjs names them before the edit.",
    "recount": "Re-counted on the as-built tree of M1b: 103 needles name stmt/orderbook.js lines (95 filed); test/kv-road-retired.mutations.json is new with M1b."
   },
