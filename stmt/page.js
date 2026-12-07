@@ -123,15 +123,19 @@ const PLET_ROOM = {
    about 0.6 of its size a letter, stays under 13 in the 24 grid, its baseline on the same half-capital below the centre. */
 const pletSize = (l) => { const s = l.length > 1 ? Math.min(PLET_AT.s, 13 / (0.6 * l.length)) : PLET_AT.s; return { y: +(12 + 0.365 * s).toFixed(2), s: +s.toFixed(2) }; };
 const pletOf = (k) => (Object.hasOwn(PLET, k) && Object.hasOwn(PSYM, k)
-  ? { l: PLET[k], d: Object.hasOwn(PLET_ROOM, k) ? PLET_ROOM[k] : PSYM[k], ...pletSize(PLET[k]), cy: Object.hasOwn(COIN_CY, k) ? COIN_CY[k] : 12 } : null);
+  ? { l: PLET[k], d: Object.hasOwn(PLET_ROOM, k) ? PLET_ROOM[k] : PSYM[k], ...pletSize(PLET[k]), cx: Object.hasOwn(COIN_CX, k) ? COIN_CX[k] : 12, cy: Object.hasOwn(COIN_CY, k) ? COIN_CY[k] : 12 } : null);
 /* 22 NOV 2026, HIS WORD ("the letter inside the glyphs could work too", then "Every coin size"): IN A COIN THE LETTER STANDS INSIDE THE SHAPE,
    cut out in the coin's ground, and the shape takes the coin (Ambient 0.7.34's mark thumb: a text.amb-thumb__letter on the shape's 24 grid,
    sized by its class, never under 12px). It retires his answer of 17 Nov 2026, the 44px coin as the shape alone, and the letter under the shape.
-   The letter's middle is the grid's (12) but in the droplet, whose weight is its circle's (COIN_CY). Ambient's floor leaves two cases bare,
+   The letter's middle is the grid's (12) but in the droplet, whose weight is its circle's (COIN_CY), and in the capsule, which lies on the diagonal:
+   v1588 (Fable's coin review M2, measured in Chromium at device scale 4 on both surfaces, light and dark) found its V 1.7px from the capsule's straight
+   side at 44px, 1.35px on a face one tenth wider, under the 2.0px wall; moved half a unit along the diagonal (COIN_CX and COIN_CY, 12.5) it stands 2.6px,
+   2.2px on the wider face, the far side 3.1px. Ambient 0.7.55 lets a letter stand off the middle by no more than 1. Ambient's floor leaves two cases bare,
    the shape alone as before: a 36px coin, and three letters in a 44px coin (none today). coinLetter is the one rule; the page's markThumb is its twin. */
-const COIN_CY = { oil: 13.4 };
+const COIN_CX = { rice: 12.5 };
+const COIN_CY = { oil: 13.4, rice: 12.5 };
 const coinLetter = (L, size) => (L && L.l && size !== "sm" && !(size === "md" && L.l.length > 2)
-  ? '<text class="amb-thumb__letter' + (L.l.length > 1 ? " amb-thumb__letter--" + L.l.length : "") + '" x="12" y="' + L.cy + '"' + (L.l.length === 3 ? ' textLength="13.5" lengthAdjust="spacingAndGlyphs"' : "") + ">" + esc(L.l) + "</text>" : "");   /* three letters are held to 13.5 on the grid, so a wider face never reaches the shape's edge (the review, 22 Nov 2026) */
+  ? '<text class="amb-thumb__letter' + (L.l.length > 1 ? " amb-thumb__letter--" + L.l.length : "") + '" x="' + L.cx + '" y="' + L.cy + '"' + (L.l.length === 3 ? ' textLength="13.5" lengthAdjust="spacingAndGlyphs"' : "") + ">" + esc(L.l) + "</text>" : "");   /* three letters are held to 13.5 on the grid, so a wider face never reaches the shape's edge (the review, 22 Nov 2026) */
 /* THE SHORT MONTHS, NAMED ONCE (24 Sep 2026). Node and every browser write "Sept" for September in en-GB, and
    the house writes Sep: the page, his page, the statement and the price list all read the month from here. */
 export const MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -6275,7 +6279,7 @@ const CLIENT_JS = `
     var svg=document.createElementNS(NS,'svg'), d=document.createElementNS(NS,'path');
     svg.setAttribute('class','amb-thumb__shape'); svg.setAttribute('viewBox','0 0 24 24'); d.setAttribute('d',L?L.d:(PSYM[k]||PSYM._)); svg.appendChild(d);
     /* 22 Nov 2026, his word: the letter stands inside the shape on every coin (coinLetter's twin); a 36px coin, and three letters at 44px, stay the shape alone */
-    if(L&&L.l&&size!=='sm'&&!(size==='md'&&L.l.length>2)){ var lt=document.createElementNS(NS,'text'); lt.setAttribute('class','amb-thumb__letter'+(L.l.length>1?' amb-thumb__letter--'+L.l.length:'')); lt.setAttribute('x','12'); lt.setAttribute('y',String(L.cy)); if(L.l.length===3){ lt.setAttribute('textLength','13.5'); lt.setAttribute('lengthAdjust','spacingAndGlyphs'); } lt.textContent=L.l; svg.appendChild(lt); }
+    if(L&&L.l&&size!=='sm'&&!(size==='md'&&L.l.length>2)){ var lt=document.createElementNS(NS,'text'); lt.setAttribute('class','amb-thumb__letter'+(L.l.length>1?' amb-thumb__letter--'+L.l.length:'')); lt.setAttribute('x',String(L.cx)); lt.setAttribute('y',String(L.cy)); if(L.l.length===3){ lt.setAttribute('textLength','13.5'); lt.setAttribute('lengthAdjust','spacingAndGlyphs'); } lt.textContent=L.l; svg.appendChild(lt); }
     t.appendChild(svg);
     return t;
   }
