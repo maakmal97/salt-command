@@ -72,7 +72,9 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 [data-approve-n][data-zero] { color: var(--amb-ink-3); }
 /* 22 Nov 2026 (the place head, his answers of 22 Nov 2026): every place's status row says the same on every width, so nothing carries a wide-only mark.
    The accounts' filter stands beside the find field, which takes the rest of the line */
-.afind { display: flex; align-items: center; gap: var(--amb-space-2); }
+/* M1b (07 Dec 2026, his queued item 1): where the field and the filter do not fit on one line, the filter wraps under the field, so the field keeps its
+   12rem and its words whole at every width (they were cut from 960 to 1020px until then); tools/find-room.mjs measures it in a browser */
+.afind { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2); }
 .afind > .amb-search { flex: 1 1 12rem; min-width: 0; }
 /* v1588 part 9 (L6): the filter's 44px pill stands centred on the 48px field, as Ambient centres it in a filter row (measured: the tops met and the feet stood 4px apart) */
 .afind > .amb-filter { align-self: center; }
