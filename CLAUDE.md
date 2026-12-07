@@ -273,10 +273,14 @@ worktrees sit in `.worktrees\`, Claude's in `.claude\worktrees\`.
   each turn, from the `card-<name>.json` saved beside the work when first proposed; stop once he starts or declines it.
 - **Board updates ask nothing** (his words of 30 Oct 2026, "I don't want the task to update board to be requiring attention from
   me", and of 07 Dec 2026, one board): "update the board" means the one Salt board, the `moderator-board` skill's page kept in
-  `System\Code\Artifacts\carrying-salt-lanes-board`. Run `salt_facts.py` there (under a minute), edit `board.json` a line or two
+  `System\Code\Artifacts\carrying-salt-lanes-board`. First read his saved answers (since 08 Dec 2026): `db_list` of collection `answers` at `limit` 1000,
+  its answer saved whole with the Write tool to `answers.read.txt` there, then `board.py "<folder>" --answers "<folder>\answers.read.txt"`;
+  act on each verdict as the skill's SKILL.md says (a `DIFFERS` waits for a fresh `db_get` saved whole and `--confirm`, a `MISSING`
+  refuses the read), never write to that store, and treat no saved answer as his yes for an ask-first action. Run `salt_facts.py`
+  there (under a minute), edit `board.json` a line or two
   (a date that has passed, an ask he answered and a line that is settled come out), run the skill's `board.py` on the folder, clear
   its WARN lines, publish `board.artifact.html` from a scratchpad copy to the address `board.json` names as `artifact` (a stale
-  refusal: publish again), then `wrap_up` as a recap only, no ask, no buttons. A finding that needs him is one plain line. The
+  refusal: publish again; never `mode: "replace"`, and `list_files` shows `ask.js` after), then `wrap_up` as a recap only, no ask, no buttons. A decision or to-do of his goes on the board as an ask (the skill's shape); any other finding that needs him is one plain line. The
   Book DO board and the lanes board's old address are retired: each says where the board went, and neither is updated.
 - **Design fixes are tested on every surface and width** (his word of 16 Nov 2026): Desk, Admin, Counter and QR where it shares
   the design, at 390 (touch), 1180, 1440 and 1920 in Chromium; measure the property on each and report the matrix.
