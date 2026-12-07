@@ -10949,7 +10949,7 @@ await (async () => {
      its own keys four spaces in, so a step's timeout-minutes does not count for the job. */
   const wfDir = join(REPO, ".github", "workflows");
   /* 01 Dec 2026: tip reads master's tip beside chain and suite-early tests it there, each bounded as tightly (fix 1), and
-     ci.yml's job notes runs six sections on one runner (fix 6) */
+     ci.yml's job notes runs seven sections on one runner (fix 6) */
   const BOUND = { "cloud-commit.yml:chain": 30, "cloud-commit.yml:tip": 5, "cloud-commit.yml:suite-early": 20, "cloud-commit.yml:suite": 20, "ci.yml:verify": 20, "ci.yml:notes": 10, "ship-check.yml:level": 10 };
   const seen = {};
   for (const f of readdirSync(wfDir).filter((n) => /\.ya?ml$/.test(n))) {
@@ -11781,7 +11781,7 @@ await (async () => {
   const same = JSON.stringify(kindPaths.map(globRe).sort()) === JSON.stringify([...nAlts].sort());
   ok(kindPaths.length === 4 && same,
     "the Notes step names exactly CLAUDE.md's Notes paths (" + kindPaths.join(", ") + ")" + (same ? "" : "; the step reads " + (nAlts.join(", ") || "none")));
-  /* the tier: CLAUDE.md's six titles, the Counter's pay-code scan among them, and this section, each naming exactly one section */
+  /* the tier: CLAUDE.md's seven titles, the Counter's pay-code scan among them, and this section, each naming exactly one section */
   const blocks = (S.readSuite(S.inputs({ own: false }).text) || { blocks: [] }).blocks;
   let picked = [];
   try { picked = S.filterTier(blocks, "notes").map((b) => b.title); } catch (e) { picked = ["refused: " + e.message]; }

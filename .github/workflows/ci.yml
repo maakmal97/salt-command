@@ -239,7 +239,7 @@ jobs:
     needs: verify
     if: "!cancelled() && needs.verify.outputs.notes == '1'"
     runs-on: ubuntu-latest
-    # BOUNDED: a checkout, npm ci and six sections, about a minute and a half on the laptop; 10 is a hang guard.
+    # BOUNDED: a checkout, npm ci and seven sections, about a minute and a half on the laptop; 10 is a hang guard.
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
