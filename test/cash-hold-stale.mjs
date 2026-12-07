@@ -185,13 +185,19 @@ export async function run({ ok, skip }) {
     try {
       await p.discard(); await p.go();
       const r = { name, posts: p.posts.map((x) => x.path.split("/").pop()), kept: p.kept() === KEPT, retry: !!p.act("order.cash-retry"), discard: !!p.act("order.cash-discard"),
-        note: p.note(), ended: p.d.body.classList.contains("ended") };
+        note: p.note(), ended: p.d.body.classList.contains("ended"),
+        /* the re-check of Part 4: drawn is not enough, each must be live once the Discard it answered is over */
+        retryLive: !!p.act("order.cash-retry") && !p.shut("order.cash-retry"), discardLive: !!p.act("order.cash-discard") && !p.shut("order.cash-discard") };
       r.ok = J(r.posts) === J(["hold"]) && r.kept && r.retry && r.discard && r.note === words && r.ended === (name.indexOf("401") === 0);
       h6.push(r);
     } finally { p.w.close(); }
   }
   ok(h6.length === refusals.length && h6.every((r) => r.ok),
     "H6 on a 409, a 503, a 200 that does not say stale, a lost answer or a 401 the hold stays on this device byte for byte, Retry cash and Discard hold stand, and the card says why in plain words: " + J(h6.filter((r) => !r.ok).concat(h6.length ? [] : ["none run"])));
+  ok(h6.length === refusals.length && h6.every((r) => r.retryLive),
+    "H6 after each refusal Retry cash is live again, not left shut by the Discard it answered: " + J(h6.filter((r) => !r.retryLive).map((r) => r.name).concat(h6.length ? [] : ["none run"])));
+  ok(h6.length === refusals.length && h6.every((r) => r.discardLive),
+    "H6 after each refusal Discard hold is live again, to be asked once more: " + J(h6.filter((r) => !r.discardLive).map((r) => r.name).concat(h6.length ? [] : ["none run"])));
 
   /* a hold whose cash the Desk confirmed, kept until a read includes it (Refresh cash): on a done order it may be discarded too, and the Sheet says it was recorded */
   const h4c = await admin({ status: "done", paid: 50, moved: 1 }, null, J({ v: 1, id: HID, body: J({ rid: HRID, amount: 50 }), beforePaid: 50, confirmed: true }));
