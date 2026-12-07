@@ -71,7 +71,7 @@ import { TEST_USER, TEST_PASS, TESTS, TEST_USERS, isTest, fixKey, accountRecord,
 export { OrderBook } from "./orderbook.js";
 import { readPoints, resolvePoint } from "./points.js";
 import { sendReminders } from "./remind.js";
-import { mintSession, dropSession, sessionUser, sessionOfToken, onBook, liveConnect, liveDrop, SESSION_TTL, customerView, deskOrderView, importOrders, unimportOrders, allOrders, ordersOwing, placeOrder, replaceOrder, customerMove, deskMove, orderMarks, dropOrders, toChase, chaseDue, markChased, chaseSlot, toRate, markRateAsk, readsBoth, checkStores, storeCompare, orderDump, claimAccount, claimView, allClaims, deskClaim, CLAIM_ID_RE,
+import { mintSession, dropSession, sessionUser, sessionOfToken, onBook, liveConnect, liveDrop, SESSION_TTL, customerView, deskOrderView, importOrders, unimportOrders, allOrders, ordersOwing, placeOrder, replaceOrder, customerMove, deskMove, orderMarks, dropOrders, toChase, chaseDue, markChased, chaseSlot, toRate, markRateAsk, orderDump, claimAccount, claimView, allClaims, deskClaim, CLAIM_ID_RE,
   threadOf, threadView, sayThread, allThreads, deskThread, expectedSet, expectedLive, poolsOf, poolJoin, poolView, accountBook, ownerTell } from "./orders.js";
 
 const UKEY = (u) => "u:" + u;
@@ -1219,10 +1219,6 @@ async function handleDesk(request, env, p, m) {
     if (!b || typeof b !== "object") return json({ ok: false, error: "send JSON" }, 400);
     const r = p === "/desk/import" ? await importOrders(env, b.orders) : await unimportOrders(env, b.ids);
     return r.error ? json({ ok: false, error: r.error }, r.status || 400) : json({ ok: true, results: r.results });
-  }
-  if (p === "/desk/orders/store-check") {
-    if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
-    return json(await storeCompare(env));
   }
   /* M1 (02 Dec 2026, docs/BACKUP.md): THE BOOK'S DUMP, for the Desk's hourly copy sealed to its own public key. The desk key above, and the
      binding's own host: the Desk's binding calls https://stmt/..., while a request from the internet carries this site's host, so a leaked key
@@ -2424,11 +2420,6 @@ const worker = {
     ctx.waitUntil((async () => {
       try {
         if (!env.STMT) return;
-        /* S10 10.3: THE WEEK OF READING BOTH, hourly, before the chase and apart from it (checkStores) */
-        if (readsBoth(env)) {
-          try { console.log("orderbook check: " + JSON.stringify(await checkStores(env))); }
-          catch (e) { console.log("orderbook check FAILED: " + String((e && e.stack) || e)); }
-        }
         const now = new Date(event && event.scheduledTime ? event.scheduledTime : Date.now());
         /* Counter Batch C: the confirm time, measured every hour, overnight too, in its own try BEFORE the chase's slot return,
            so a bad schedule (hoursStatus throws) never skips the chase and the chase's hours never skip the measure */

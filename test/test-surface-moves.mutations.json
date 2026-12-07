@@ -8,6 +8,5 @@
  {"name":"a tap already held is read again","file":"stmt/maker.js","find":"return r.found ? json({ ok: true, order: r.order, test: true, again: true }) : null;","replace":"return null;"},
  {"name":"any order id takes the example road","file":"stmt/maker.js","find":"if (EXAMPLE_ID.test(op.id)) return await exampleAction(env, op.id, op.action, parsed.body);","replace":"if (/^[0-9]{14}-/.test(op.id)) return await exampleAction(env, op.id, op.action, parsed.body);"},
  {"name":"Reset keeps the account's row","file":"stmt/orderbook.js","find":"        sql.exec(\"DELETE FROM fixture_account WHERE u = ?\", a.u);\n        sql.exec(\"DELETE FROM fixture_thread WHERE u = ?\", a.u);\n        if (a.empty","replace":"        sql.exec(\"DELETE FROM fixture_thread WHERE u = ?\", a.u);\n        if (a.empty"},
- {"name":"Start empty is anybody's","file":"stmt/orderbook.js","find":"if (a.empty === true && (a.u !== TEST_FRESH ||","replace":"if (a.empty === true && (false ||"},
- {"name":"Reset moves the book in","file":"stmt/orderbook.js","find":" && op !== \"fixture-reset\") await this.moveIn(true);","replace":") await this.moveIn(true);"}
+ {"name":"Start empty is anybody's","file":"stmt/orderbook.js","find":"if (a.empty === true && (a.u !== TEST_FRESH ||","replace":"if (a.empty === true && (false ||"}
 ]

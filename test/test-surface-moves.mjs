@@ -9,7 +9,7 @@
    6. an id that is not an example's never reaches the fixture road: it goes to the Desk;
    7. Reset restores the published orders and drops the receipts, so an old id replays as a new move;
    8. Start empty is refused for 0000-0000 and taken for 0000-0002;
-   9. Reset never moves the real book in (no moveIn), and writes no event. */
+   9. Reset writes no event in the real book. */
 import { surface } from "./test-surface-harness.mjs";
 import * as O from "../stmt/orders.js";
 import { exampleAccount, exampleReset } from "../stmt/testfix.js";
@@ -83,16 +83,13 @@ export async function run({ ok }) {
       "An id that is not an example's goes to the Desk's road and never reaches the fixture: " + JSON.stringify([real.status, s.bridge.slice(bridged)]));
 
     /* 7 and 9. Reset */
-    let moved = 0; const moveIn = s.harness.book.moveIn.bind(s.harness.book);
-    s.harness.book.moveIn = async (...x) => { moved++; return moveIn(...x); };
     const reset = await exampleReset(s.env, "0000-0002");
-    s.harness.book.moveIn = moveIn;
     const back = await exampleAccount(s.env, "0000-0002");
     const replay = await act("20261019010000-exaa6", "cash", { amount: 50, rid: rid(4) });
     ok(reset.ok && back.account.revision >= 0 && JSON.stringify(back.orders.map((o) => [o.id, o.status])) !== "[]"
       && back.orders.find((o) => o.id === "20261019010000-exaa1").status === "placed" && replay.status === 200 && replay.body.again !== true,
       "Reset restores the published orders, and an id from before it replays as a new move: " + JSON.stringify([reset, back.orders.map((o) => o.status), replay.status, replay.body.again]));
-    ok(moved === 0 && JSON.stringify(book()) === JSON.stringify(before), "Reset never moves the real book in and writes no event: " + JSON.stringify([moved, book()]));
+    ok(JSON.stringify(book()) === JSON.stringify(before), "Reset writes no event in the real book: " + JSON.stringify(book()));
 
     /* 8. Start empty */
     await s.putFixture("0000-0000", { makerOrders: seed, orders: seed });

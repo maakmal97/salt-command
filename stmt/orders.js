@@ -137,27 +137,13 @@ const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)))
 
 /* ---- THE ROAD (S10, D10) ----------------------------------------------------------------------
  * ORDER_STORE in wrangler.stmt.jsonc, with the ORDERBOOK binding present, is THE SWITCH:
- *   unset, or "kv"   the KV road: every order a record under order:, read and written back whole. Also
- *                    the way back: KV is kept current behind the object, so this is a rollback, UNTIL the old keys are
- *                    deleted (tools/orders-kv.mjs --delete): after that the way back is `--restore <backup>` (KV as it stood at the flip to object), then
- *                    ORDER_MOVE_IN raised on the return to object, not on the flip to kv.
- *   "object+kv"      THE WEEK OF READING BOTH (10.3): every order in the one Durable Object, as appended
- *                    events; every order it changes written to its KV key behind it, by the object; a read
- *                    the object cannot answer read from KV; and the site's hourly cron compares the two
- *                    (checkStores).
- *   "object"         after a clean week (10.5): KV order keys no longer written or read; tools/orders-kv.mjs
- *                    checks, backs up, deletes and restores them.
+ *   unset, or "kv"   the KV road: every order a record under order:, read and written back whole.
+ *   "object"         every order in the one Durable Object, as appended events (since 04 Oct 2026); no KV order key
+ *                    is written or read. The way between the two, the move-in, the write behind and the hourly
+ *                    check, is retired (M1b, 07 Dec 2026), and the old keys were read gone that day.
  * The object is one name for the whole site, BOOK_NAME, so every request reaches the same one. */
 export const BOOK_NAME = "site";
 export const onBook = (env) => !!(env && env.ORDERBOOK) && /^object/.test(String(env.ORDER_STORE || ""));
-export const readsBoth = (env) => onBook(env) && env.ORDER_STORE === "object+kv";
-/* THE KV ROAD'S MARK (S10 fix DS1): the moment it last wrote an order while the book is bound, that is after a
-   flip back to "kv". The book moves in again when it finds one later than its own move-in, so coming back with
-   ORDER_MOVE_IN left as it was cannot serve, or write behind, an older order than KV holds. */
-export const ROAD_KEY = "orderbook:road";
-const markRoad = (env) => (env.ORDERBOOK && !onBook(env) ? putSoft(env, ROAD_KEY, new Date().toISOString()) : null);
-/* the words while the book is moving in (stmt/orderbook.js): a minute, once, at the deploy that moves it */
-export const FROZEN = refusal("frozen").error;
 /* the object's own words for a store it cannot reach, and nothing else: a move is never answered as
    stored when it was not, and never retried here, because a retry is the page's, carrying its own id */
 export const BOOK_BUSY = refusal("busy").error;
@@ -169,9 +155,7 @@ async function book(env, op, a) {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(a || {}) });
   return r.json();
 }
-/* a move on the object road: its answer, or the store's refusal as the route's own. In the week of reading
-   both the book itself writes the order it changed to its KV key behind it (stmt/orderbook.js): a put here,
-   a moment after the last, is the second write inside a second that KV refuses (S10 fixes R1, P1, DS2). */
+/* a move on the object road: its answer, or the store's refusal as the route's own */
 async function bookMove(env, op, a) {
   let r;
   try { r = await book(env, op, a); }
@@ -194,15 +178,6 @@ export async function ownerTell(env, k) {
   if (!OWNER_TELL_KINDS.includes(k)) return { ok: false, error: "an unknown kind", status: 400 };
   if (!onBook(env)) return { ok: true, told: false };
   try { const r = await book(env, "otell", { k }); return { ok: true, told: !!(r && r.ok) }; } catch (e) { return { ok: true, told: false }; }
-}
-/* a read on the object road; in the week of reading both, KV answers when the object cannot */
-async function bookRead(env, op, a, fromKv) {
-  try { return await book(env, op, a); }
-  catch (e) {
-    if (!readsBoth(env)) throw e;
-    console.log("orders: the order book did not answer " + op + "; read from KV: " + String((e && e.message) || e));
-    return fromKv();
-  }
 }
 
 /** A fresh session for `u`: the token is the only thing the page holds after the password. */
@@ -261,50 +236,14 @@ async function listOrders(env, prefix) {
 }
 /* every order on the site, newest first, from whichever store the road names */
 async function everyOrder(env) {
-  if (onBook(env)) return (await bookRead(env, "orders", {}, async () => ({ orders: await listOrders(env, "order:") }))).orders || [];
+  if (onBook(env)) return (await book(env, "orders", {})).orders || [];
   return listOrders(env, "order:");
 }
 
 /** The customer's own orders, newest first. */
 export const ordersOf = async (env, u) => (onBook(env)
-  ? (await bookRead(env, "orders", { u }, async () => ({ orders: await listOrders(env, "order:" + u + ":") }))).orders || []
+  ? (await book(env, "orders", { u })).orders || []
   : listOrders(env, "order:" + u + ":"));
-
-/* ---- THE WEEK OF READING BOTH (S10 10.3) -------------------------------------------------------
- * Hourly, from the site's cron: every order in the book against its KV key, compared BY THE BOOK
- * (stmt/orderbook.js `check`), each KV record against what the book holds at that moment, and nothing
- * written here (S10 fixes DS1, R2, P2, DS2, P1). The book names, and writes behind itself:
- *   same      KV holds the book's order
- *   pending   KV is behind with the book's write on its way (a count)
- *   repaired  KV is behind with nothing on its way, so the write behind is asked for again
- *   kvAhead   KV holds a state the book never held: written by something else, so LEFT AS IT IS
- *   kvOnly    a KV order the book lacks; bookOnly, a book order KV lacks with nothing on its way; both left
- * While the book is moving in it answers frozen and the check STANDS DOWN: nothing written, the clean run
- * left as it was, because KV is then the old code's and the end pass has still to read it.
- * The answer is logged and kept at CHECK_KEY with `cleanSince`, the first of an unbroken run of clean hours
- * (repaired, kvAhead, kvOnly and bookOnly all empty), so a week is read with one command: seven days after
- * `cleanSince`, ORDER_STORE can go to "object" (10.5). An hour that is not clean empties it. */
-export const CHECK_KEY = "orderbook:check";
-export async function checkStores(env) {
-  const at = new Date().toISOString(), r = await book(env, "check", {});
-  if (!r || !r.ok) return { at, stoodDown: (r && r.error) || "no answer", frozen: !!(r && r.frozen) };
-  if (r.retired) return { at, retired: true };   /* 10.5: the store writes no KV, so there is nothing to check and nothing kept */
-  const out = { at, orders: r.orders, same: r.same, pending: r.pending, repaired: r.repaired, kvAhead: r.kvAhead, kvOnly: r.kvOnly, bookOnly: r.bookOnly };
-  let was = null;
-  try { was = await env.STMT.get(CHECK_KEY, "json"); } catch (e) { was = null; }
-  const dirty = [out.repaired, out.kvAhead, out.kvOnly, out.bookOnly].some((l) => !l || l.length);
-  out.cleanSince = dirty ? null : ((was && was.cleanSince) || out.at);
-  await putSoft(env, CHECK_KEY, JSON.stringify(out));
-  return out;
-}
-
-/* 10.5: GET /desk/orders/store-check. Every KV order, account claim and thread against the book, as the book compares
-   them (stmt/orderbook.js `compare`), and nothing written: not the book, not KV, and not CHECK_KEY, which checkStores
-   overwrites. tools/orders-kv.mjs reads it before the old keys are deleted. */
-export async function storeCompare(env) {
-  if (!env.ORDERBOOK) return { ok: false, error: "no order book" };
-  return book(env, "compare", {});
-}
 
 /* M1 (02 Dec 2026, docs/BACKUP.md): THE BOOK'S WHOLE DUMP, for the Desk's hourly copy sealed to its key. The one place under stmt/ that names
    the op, called only by the keyed relay (POST /desk/orders/dump); the object's answer is handed back as it came, unread. */
@@ -494,12 +433,7 @@ export async function toChase(env, at = new Date()) {
    lives in the order book beside the orders it follows; on the KV road it is chased:<username>, lapsing after two
    hours. True when this slot's wake is still to be sent, and the mark is then already written. */
 export async function markChased(env, u, hour) {
-  if (onBook(env)) {
-    const r = await book(env, "chase", { u, hour });
-    if (!r.frozen) return !!r.fresh;
-    /* the book is moving in: this hour's mark is the KV road's, which the old code shares, and the end pass
-       takes it into the book, so the minute of the switch neither skips the hour nor wakes anyone twice */
-  }
+  if (onBook(env)) return !!(await book(env, "chase", { u, hour })).fresh;
   const mark = await env.STMT.get(CHASE_KEY(u));
   if (mark && Number(mark) === hour) return false;
   await env.STMT.put(CHASE_KEY(u), String(hour), { expirationTtl: 2 * 3600 });
@@ -549,7 +483,6 @@ export async function markRateAsk(env, u, id) {
   if (!rateAskable(order)) return false;
   applyEvent(order, { kind: "rateask", at: new Date().toISOString() });
   await env.STMT.put(OKEY(u, id), JSON.stringify(order));
-  await markRoad(env);
   return true;
 }
 
@@ -718,9 +651,7 @@ export const hasUnpaidAdvance = (orders) => (orders || []).some(
    stands and changes nothing. KV is eventually consistent, so a repeat at another edge inside its
    first minute may not see the key: best effort, as the one-time link is. No id, taken as before.
    ON THE OBJECT ROAD EVERY MOVE CARRIES ONE (S10 10.4), and it is the event's own id, unique in the
-   book for good: a repeat is found for certain, and answered with the order as it stands. ACROSS THE SWITCH
-   (S10 fix DS4) the move-in files every live rid: key in the book, and in the week of reading both a
-   placement's and a payment's id is filed at rid: as well, so a retry either way lands once. */
+   book for good: a repeat is found for certain, and answered with the order as it stands. */
 export const RID_RE = /^[A-Za-z0-9_-]{16,64}$/;
 export const RID_TTL = 86400;
 /* item 3A: a row's rid on the book (tools/rid.mjs mints s001 and on), never a request id (RID_RE) */
@@ -744,7 +675,7 @@ const fileRid = (env, u, rid, id) => (rid ? putSoft(env, RID_KEY(u, rid), JSON.s
  * record, applies and writes it back whole, as it always did; the order book appends the event under its
  * id and folds it in, in one step no other writer can come between.
  * The kinds: place, status, method, pay (before S6), claim (S6 6.5), say, mark, ledger, handover, cash (S11 11.8), and copy
- * (an order moved in). */
+ * (an order moved in from KV before M1b: none is made now, and the book still folds the ones it holds). */
 /* 18 Nov 2026: A REAL ORDER'S ID NEVER STARTS ITS TAIL WITH "ex". That is the shape of an example order (stmt/testfix.js EXAMPLE_ID), which
    Salt Admin's roads send to the practice fixtures, so a real order minted with it could not be acted on there; about one tail in 500 began so */
 export const mintOrderId = (at) => {
@@ -1755,23 +1686,15 @@ export async function orderMarks(env) {
   const fromKv = async () => ({ last: await env.STMT.get(LAST_PLACED), touched: await env.STMT.get(LAST_TOUCHED),
     said: await env.STMT.get(LAST_SAID), theirs: await env.STMT.get(LAST_THEIRS) });
   if (!onBook(env)) return fromKv();
-  const r = await bookRead(env, "last", {}, fromKv);
-  /* 19 Nov 2026: the book's ring rides beside its marks (stmt/orderbook.js, the ring); the KV road and a read that fell back carry none, so the Desk rings */
+  const r = await book(env, "last", {});
+  /* 19 Nov 2026: the book's ring rides beside its marks (stmt/orderbook.js, the ring); the KV road carries none, so the Desk rings */
   return Object.assign({ last: r.last, touched: r.touched, said: r.said, theirs: r.theirs },
     r.rung && typeof r.rung === "object" && !Array.isArray(r.rung) && Object.keys(r.rung).length ? { rung: r.rung } : {}, r.pending === true ? { pending: true } : {});
 }
-/** Every order of one account gone from the book (his test account, unmade). The KV road's keys are the caller's.
- *  ON THE KV ROAD WITH THE BOOK BOUND (after a flip back) the book is told as well, best effort (S10 fix P3):
- *  this is the one place KV loses an order, and a book still holding them would bring them back on the return. */
+/** Every order of one account gone from the book (his test account, unmade). The KV road's keys are the caller's. */
 export async function dropOrders(env, u) {
   if (onBook(env)) return (await book(env, "drop", { u })).dropped || 0;
-  let n = 0;
-  if (env.ORDERBOOK) {
-    try { n = (await book(env, "drop", { u })).dropped || 0; }
-    catch (e) { console.log("orders: the order book did not answer drop: " + String((e && e.message) || e)); }
-  }
-  await markRoad(env);
-  return n;
+  return 0;
 }
 
 export async function placeOrder(env, u, body, by = "customer") {
@@ -1786,8 +1709,6 @@ export async function placeOrder(env, u, body, by = "customer") {
   if (onBook(env)) {
     const rid = ridOf(body), r = await bookMove(env, "place", { u, body, rid, digest, by, steps, hours });
     if (r.error) return moved(r);
-    /* in the week of reading both the id is filed for the KV road too, so a retry after a flip back lands once (S10 fix DS4) */
-    if (readsBoth(env) && !r.again) await fileRid(env, u, rid, r.order.id);
     return r.again ? { order: r.order, again: true } : { order: r.order };   /* v1377: a replay says so, so his route wakes their phone once */
   }
   const rid = ridOf(body), again = await repeatOf(env, u, rid);
@@ -1797,7 +1718,6 @@ export async function placeOrder(env, u, body, by = "customer") {
   if (d.error) return moved(d);
   const { order } = applyEvent(null, d.ev);
   await env.STMT.put(OKEY(u, order.id), JSON.stringify(order));
-  await markRoad(env);
   await fileRid(env, u, rid, order.id);
   for (const [k, v] of marksOf(d.ev, order)) await putSoft(env, k, v);
   return { order };
@@ -1826,7 +1746,6 @@ export async function customerMove(env, u, id, action, body) {
   if (onBook(env)) {
     const r = await bookMove(env, "customer", { u, id, action, body, rid: ridOf(body) });
     if (r.error) return r;
-    if (readsBoth(env) && action === "pay" && !r.again) await fileRid(env, u, ridOf(body), id);
     /* v700: a payment that completes the order is the one customer move worth waking the phone for,
        because it is the only one whose answer arrives after they have put the phone down. Every
        other move of theirs happens with the page in front of them. */
@@ -1842,7 +1761,6 @@ export async function customerMove(env, u, id, action, body) {
   if (d.error) return d;
   const { done } = applyEvent(order, d.ev);
   await env.STMT.put(OKEY(u, id), JSON.stringify(order));
-  await markRoad(env);
   await fileRid(env, u, rid, id);
   /* v751: and a mark the desk's own nudge can read, so a line waits for him rather than for a poll;
      v760: money in, or the order taken back, both things he has to act on and neither in front of him */
@@ -1961,7 +1879,6 @@ export async function deskMove(env, u, id, body, pointAt) {
   if (d.none) return { order };
   const { done } = applyEvent(order, d.ev);
   await env.STMT.put(OKEY(u, id), JSON.stringify(order));
-  await markRoad(env);
   for (const [k, v] of marksOf(d.ev, order)) await putSoft(env, k, v);
   const w = wakes(d.ev, order, done);
   if (!w) return { order };
@@ -1998,11 +1915,11 @@ export const claimView = (c) => ({ id: c.id, at: c.at, amount: c.amount, method:
   answered: c.answered || undefined, slip: c.slip || undefined });
 /** Their claims against the account, newest first. */
 export const claimsOf = async (env, u) => (onBook(env)
-  ? (await bookRead(env, "claims", { u }, async () => ({ claims: await listOrders(env, "aclaim:" + u + ":") }))).claims || []
+  ? (await book(env, "claims", { u })).claims || []
   : listOrders(env, "aclaim:" + u + ":"));
 /** Every account claim still waiting, or all of them with `all`: the desk's read. */
 export async function allClaims(env, all) {
-  const list = onBook(env) ? (await bookRead(env, "claims", {}, async () => ({ claims: await listOrders(env, "aclaim:") }))).claims || []
+  const list = onBook(env) ? (await book(env, "claims", {})).claims || []
     : await listOrders(env, "aclaim:");
   return all ? list : list.filter((c) => c.state === "waiting");
 }
@@ -2033,7 +1950,6 @@ export async function deskClaim(env, u, id, body) {
   if (d.error) return d;
   applyEvent(claim, d.ev);
   await env.STMT.put(CKEY(u, id), JSON.stringify(claim));
-  await markRoad(env);
   for (const [k, v] of marksOf(d.ev, claim)) await putSoft(env, k, v);
   const w = wakes(d.ev, claim, false);
   return { claim, push: w ? await wakeCustomer(env, u, w) : null };
@@ -2055,7 +1971,6 @@ export async function claimAccount(env, u, body) {
   if (d.error) return d;
   const claim = applyEvent(null, d.ev).order;
   await env.STMT.put(CKEY(u, claim.id), JSON.stringify(claim));
-  await markRoad(env);
   await fileRid(env, u, rid, claim.id);
   for (const [k, v] of marksOf(d.ev, claim)) await putSoft(env, k, v);
   return { claim };
@@ -2090,8 +2005,8 @@ export function expectedSet(cur, product, on, at) {
  * copies. { id: "thread", u, kind: "thread", at, msgs[], quiet? }: each line { at, by, text }, 200 characters, the
  * last 200 lines kept. Theirs are capped at 20 a Kuala Lumpur day, counted by `at`; his are not. His No reply needed is
  * `quiet`, the moment of their line it answers, as on an order. IT NEVER RIDES INTO A LEDGER NOTE: nothing that
- * queues an entry reads it. IN THE ORDER BOOK ONLY: its own table and its own events (oid `thread`), written behind to
- * thr:<username> for the way back; the KV road has no reader, so there the thread is paused, never kept in two places.
+ * queues an entry reads it. IN THE ORDER BOOK ONLY: its own table and its own events (oid `thread`); the KV road has
+ * no reader, so there the thread is paused, never kept in two places.
  * A -R bucket and a guest board have no session, so no thread; a test account's lives in its fixture. */
 export const THREAD_ID = "thread";
 export const THREAD_KEEP = 200;
@@ -2125,22 +2040,21 @@ const threadOff = () => Object.assign(refusal("threadOff"), { status: 503 });
 /** Their thread, or null for none yet; null on the KV road too, which keeps none. */
 export async function threadOf(env, u) {
   if (!onBook(env)) return null;
-  const r = await bookRead(env, "thread", { u }, async () => ({ thread: await env.STMT.get("thr:" + u, "json") }));
+  const r = await book(env, "thread", { u });
   return (r && r.thread) || null;
 }
 /** One customer's orders, claims and thread, what GET /orders hands their page: on the object road ONE round trip to the
  *  book (06 Oct 2026; it was three, `ordersOf`, `claimsOf` and `threadOf`, every ten seconds for every open page), each
  *  list exactly what its own reader answers; on the KV road the two lists, and no thread, as the three answer there. */
 export async function accountBook(env, u) {
-  const fromKv = async () => ({ orders: await listOrders(env, "order:" + u + ":"), claims: await listOrders(env, "aclaim:" + u + ":"),
-    thread: onBook(env) ? await env.STMT.get("thr:" + u, "json") : null });
-  const r = onBook(env) ? await bookRead(env, "mine", { u }, fromKv) : await fromKv();
+  const fromKv = async () => ({ orders: await listOrders(env, "order:" + u + ":"), claims: await listOrders(env, "aclaim:" + u + ":"), thread: null });
+  const r = onBook(env) ? await book(env, "mine", { u }) : await fromKv();
   return { orders: (r && r.orders) || [], claims: (r && r.claims) || [], thread: (r && r.thread) || null };
 }
 /** Every account's thread, newest first: the desk's read. */
 export async function allThreads(env) {
   if (!onBook(env)) return [];
-  const r = await bookRead(env, "thread", {}, async () => ({ threads: [] }));
+  const r = await book(env, "thread", {});
   return (r && r.threads) || [];
 }
 /** POST /thread {text, rid}: a line of theirs. A retry under its id lands once. */
@@ -2225,13 +2139,13 @@ export const poolView = (p) => Object.assign({ id: p.id, product: p.product, q: 
 /** The pools their page shows: open ones, and a closed one they joined for a fortnight after it closed. [] on the KV road. */
 export async function poolsOf(env, u) {
   if (!onBook(env)) return [];
-  const r = await bookRead(env, "pools", { u }, async () => ({ pools: [] }));
+  const r = await book(env, "pools", { u });
   return (r && r.pools) || [];
 }
 /** Every pool, with its joins and what could not be acknowledged at its close: the maker's read. */
 export async function allPools(env) {
   if (!onBook(env)) return [];
-  const r = await bookRead(env, "pools", {}, async () => ({ pools: [] }));
+  const r = await book(env, "pools", {});
   return (r && r.pools) || [];
 }
 /** POST /all/maker/pools: open one. */
@@ -2246,7 +2160,6 @@ export async function poolJoin(env, u, id, body) {
   const rec = await accountRecord(env, u), prices = (rec && rec.prices) || null, digest = (prices && prices.digest) || "";
   const rid = ridOf(body), r = await bookMove(env, "pjoin", { u, pool: id, body, rid, digest });
   if (r.error) return r.error === PRICES_MOVED ? Object.assign({}, r, { status: 409, prices }) : r;
-  if (readsBoth(env) && !r.again) await fileRid(env, u, rid, r.order.id);
   return { order: r.order, pool: r.pool };
 }
 /** POST /all/maker/pools/<id>/close: the pool closed, each joiner told once, and the orders still to acknowledge answered.

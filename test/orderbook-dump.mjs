@@ -91,27 +91,12 @@ export async function run({ ok }) {
     "a move waiting while the dump reads lands after it, never between two tables: every event's order is in the dump and every order has its events: " + J({ landed, whole: d1.ok && whole(d1), ordC: d1.ok && has(d1, "ord", C), evC: d1.ok && has(d1, "ev", C) }));
   ok(d2.ok && whole(d2) && has(d2, "ord", C) && has(d2, "ev", C), "and the next dump holds that move whole: a write between two dumps shows in the second only");
 
-  /* C. IT ONLY READS: NO MOVE-IN, NO ROAD CHECK, NO ALARM, NO MARK, EVEN ON A BOOK FROZEN MID MOVE-IN */
-  const kvF = new KV();
-  await kvF.put("order:" + U1 + ":" + A, J({ id: A, u: U1, status: "pending", at: "2026-12-01T01:01:01.000Z" }));
-  const fz = H.orderBook({ STMT: kvF, ORDER_STORE: "object+kv", ORDER_MOVE_IN: "2" }, { movedIn: false });
-  kvF.calls = 0;
-  const fz0 = snapshot(fz.db), alarm0 = fz.state.alarmAt();
-  const df = await dumpOf(fz);
-  ok(df.ok === true && df.frozen === true && kvF.calls === 0 && fz.state.alarmAt() === alarm0 && alarm0 == null && snapshot(fz.db) === fz0,
-    "a dump of a book not yet moved in says frozen and reads no KV, sets no alarm and changes no table, meta included: " + J({ ok: df.ok, frozen: df.frozen, kv: kvF.calls, alarm: fz.state.alarmAt() }));
-  const quiet = console.log;
-  console.log = (...x) => { if (!/^orderbook: /.test(x.join(" "))) quiet(...x); };
-  try { await fz.ns.get().fetch("https://orderbook/orders", { method: "POST", body: "{}" }); } finally { console.log = quiet; }
-  ok(kvF.calls > 0 && fz.state.alarmAt() != null && snapshot(fz.db) !== fz0,
-    "(the control: any other request to that book starts its move-in, reading KV, setting the alarm and writing meta, so the three instruments see it)");
-  const kvM = new KV(), mv = H.orderBook({ STMT: kvM, ORDER_STORE: "object+kv", ORDER_MOVE_IN: "1" });
-  plant(mv.db);
-  const mv0 = snapshot(mv.db), dm = await dumpOf(mv);
-  const roadReads = kvM.calls, mv1 = snapshot(mv.db), mvAlarm = mv.state.alarmAt();
-  await mv.ns.get().fetch("https://orderbook/orders", { method: "POST", body: "{}" });
-  ok(dm.ok && dm.frozen === false && roadReads === 0 && kvM.calls > 0 && mv1 === mv0 && mvAlarm == null,
-    "a moved-in book's dump says not frozen and makes no road check, where an ordinary read does: " + J({ dumpReads: roadReads, readReads: kvM.calls }));
+  /* C. IT ONLY READS: NO KV, NO ALARM, NO MARK, NO TABLE CHANGED (M1b: nothing moves in, so `frozen` is a constant false) */
+  const kvC = new KV(), rd = H.orderBook({ STMT: kvC, ORDER_STORE: "object" });
+  plant(rd.db);
+  const rd0 = snapshot(rd.db), dr = await dumpOf(rd);
+  ok(dr.ok === true && dr.frozen === false && kvC.calls === 0 && rd.state.alarmAt() == null && snapshot(rd.db) === rd0,
+    "a dump says the book is not frozen, reads no KV, sets no alarm and changes no table, meta included: " + J({ ok: dr.ok, frozen: dr.frozen, kv: kvC.calls, alarm: rd.state.alarmAt() }));
 
   /* D. WHAT IT REFUSES TO CARRY */
   h.db.exec("CREATE TABLE later_bytes (k TEXT PRIMARY KEY, b BLOB)");

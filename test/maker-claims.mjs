@@ -102,7 +102,7 @@ export async function run({ ok }) {
   }), deskEnv, {});
   ok(real.status === 409, "The actual real-ledger bridge explicitly refuses test-account claim decisions.");
   const count = (table) => harness.db.prepare("SELECT count(*) AS n FROM " + table).get().n;
-  ok(["ord", "acl", "ev", "behind", "thr"].every((table) => count(table) === 0)
+  ok(["ord", "acl", "ev", "thr"].every((table) => count(table) === 0)
     && queue.values.size === 0 && harness.state.alarmAt() === null,
     "Acceptance decisions create no real claims/events/order projections/queue/alarm effects.");
   const old = await exampleAccount(env, u);
@@ -395,9 +395,6 @@ async function concurrentFixture(ok) {
   await store.put("u:" + u, JSON.stringify({ test: true, wrap: { salt: fix.salt }, prices: { digest: fix.prices.digest } }));
   await store.put(fixKey(u), JSON.stringify(fix));
   const env = { STMT: store, ORDER_STORE: "object" };
-  const roadReads = [], get = store.get.bind(store);
-  store.get = (key, ...rest) => { if (key === "orderbook:road") roadReads.push(key); return get(key, ...rest); };
-  await store.put("orderbook:road", new Date(Date.now() + 60000).toISOString());
   const book = orderBook(env); env.ORDERBOOK = book.ns;
   const placed = fix.orders.filter((o) => o.status === "placed" && !(+o.moved > 0));
   const replaced = placed.find((o) => o.sheet && o.product === "salt"), cancelled = placed.find((o) => o !== replaced);
@@ -416,7 +413,6 @@ async function concurrentFixture(ok) {
     && state.claims.filter((c) => c.amount === 12).length === 1 && before === JSON.stringify(fix),
     "Concurrent example cancel, replacement and claim writes all survive once in the serialized authority, never the whole fixture: "
     + JSON.stringify(first.map((r) => r.error || "ok")));
-  ok(roadReads.length === 0, "Acceptance-account moves never consult the KV road or move the real order book in: " + roadReads.length);
   book.db.close();
 }
 

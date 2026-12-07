@@ -50,7 +50,6 @@ export const EN = {
   "e.linksMax": "you already have {n} links; withdraw one to make another",
   "e.mintFailed": "could not mint an unused id; try again",
   "e.busy": "Orders could not be reached just now. Try again in a minute.",
-  "e.frozen": "Orders are being moved and are paused for a minute. Try again in a minute.",
   "e.placeWhere": "say roughly where it is going, so the delivery can be quoted",
   "e.openMax": "you already have {n} orders open; wait for one to be completed",
   "e.sheetTwice": "that product is on this order already",

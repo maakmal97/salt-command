@@ -2,8 +2,9 @@
  *
  * stmt/orderbook.js runs on the object's own SQLite, whose statements are synchronous. node:sqlite's are
  * too, so the object is driven here over an in-memory database with the few calls it makes: sql.exec (a
- * cursor with toArray and rowsWritten), transactionSync, and the alarm. The namespace hands every name the
- * same instance, as the platform hands one name one object, and records the names it was asked for.
+ * cursor with toArray and rowsWritten) and transactionSync. The alarm's three calls are kept, the platform's
+ * surface, so a check can read that none is set (M1b: the object sets none). The namespace hands every name
+ * the same instance, as the platform hands one name one object, and records the names it was asked for.
  * Proved against workerd by hand (Miniflare, 24 Sep 2026): the same calls, the same answers.
  */
 import { DatabaseSync } from "node:sqlite";
@@ -37,7 +38,7 @@ export function objectState() {
      its attachment is kept by structured clone, as the platform keeps it; send and close are recorded for the test to read back. */
   const sockets = [];
   let autoResponse = null;
-  return { storage, db, blockConcurrencyWhile: async (fn) => fn(), alarmAt: () => alarm, clearAlarm: () => { alarm = null; },
+  return { storage, db, blockConcurrencyWhile: async (fn) => fn(), alarmAt: () => alarm,
     acceptWebSocket(ws, tags) { ws.tags = tags || []; sockets.push(ws); },
     getWebSockets(tag) { return sockets.filter((w) => !w.closed && (tag === undefined || w.tags.includes(tag))); },
     setWebSocketAutoResponse(pair) { autoResponse = pair; }, autoResponse: () => autoResponse, sockets };
@@ -64,18 +65,11 @@ export function liveSeam(book, made = []) {
   return made;
 }
 
-/** An ORDERBOOK namespace over one fresh object. `env` is what the object is constructed with. The object
- *  starts MOVED IN for its generation unless `movedIn: false`, because a fresh book in a test has nothing to
- *  move in and a real one freezes for a minute first (S10 10.3). `restart()` is the platform evicting the
- *  object: a new instance over the same storage, which is all that survives. */
-export function orderBook(env, opts) {
+/** An ORDERBOOK namespace over one fresh object. `env` is what the object is constructed with. `restart()` is
+ *  the platform evicting the object: a new instance over the same storage, which is all that survives. */
+export function orderBook(env) {
   const state = objectState();
   env = env || {};
-  if (!opts || opts.movedIn !== false) {
-    new OrderBook(state, env);
-    state.db.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('movein:done', ?)").run(String(env.ORDER_MOVE_IN || "1"));
-    state.db.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('movein:at', ?)").run(new Date().toISOString());
-  }
   const h = { book: new OrderBook(state, env), state, db: state.db, names: [] };
   let calls = 0;
   h.ns = {
@@ -84,7 +78,5 @@ export function orderBook(env, opts) {
   };
   h.calls = () => calls;
   h.restart = () => { h.book = new OrderBook(state, env); return h.book; };
-  /* the alarm as the platform fires it: taken off, then run, so what the handler sets is the next one */
-  h.fire = async () => { state.clearAlarm(); await h.book.alarm(); };
   return h;
 }

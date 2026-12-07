@@ -36,22 +36,10 @@
   "replace": "  async dumpAnswer() {\n    try {\n      const sql = this.state.storage.sql, at = new Date().toISOString();\n      const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();\n      const tables = []; for (const t of list) { tables.push(dumpTable(sql, t)); await null; }"
  },
  {
-  "name": "the dump is taken after the move-in",
-  "file": "stmt/orderbook.js",
-  "find": "    if (op === \"dump\") return this.dumpAnswer();\n    let a = null;\n    try { a = await request.json(); } catch (e) { a = null; }\n    if (op !== \"drop\" && op !== \"unlive\" && op !== \"fixture-thread\" && op !== \"fixture-account\" && op !== \"fixture-reset\") await this.moveIn(true);\n",
-  "replace": "    let a = null;\n    try { a = await request.json(); } catch (e) { a = null; }\n    if (op !== \"drop\" && op !== \"unlive\" && op !== \"fixture-thread\" && op !== \"fixture-account\" && op !== \"fixture-reset\") await this.moveIn(true);\n    if (op === \"dump\") return this.dumpAnswer();\n"
- },
- {
   "name": "the dump marks meta",
   "file": "stmt/orderbook.js",
-  "find": "return Response.json({ ok: true, v: 1, kind: DUMP_KIND, at, frozen: this.frozen(), tables, schema });",
-  "replace": "this.setMeta(\"dump:at\", at); return Response.json({ ok: true, v: 1, kind: DUMP_KIND, at, frozen: this.frozen(), tables, schema });"
- },
- {
-  "name": "the dump never says frozen",
-  "file": "stmt/orderbook.js",
-  "find": "kind: DUMP_KIND, at, frozen: this.frozen(), tables, schema",
-  "replace": "kind: DUMP_KIND, at, frozen: false, tables, schema"
+  "find": "return Response.json({ ok: true, v: 1, kind: DUMP_KIND, at, frozen: false, tables, schema });",
+  "replace": "this.setMeta(\"dump:at\", at); return Response.json({ ok: true, v: 1, kind: DUMP_KIND, at, frozen: false, tables, schema });"
  },
  {
   "name": "the dump carries bytes as they come",

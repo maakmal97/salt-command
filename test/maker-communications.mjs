@@ -229,9 +229,8 @@ export async function run({ ok }) {
     await exampleCustomer({ text: "Fixture on the KV road.", rid: "example-customer-kv-01" });
     ok((await exampleThread(env, TEST_USER)).msgs.length === beforeKv.msgs.length + 1
       && ![...store.values.keys()].some((key) => key === "thr:" + TEST_USER)
-      && harness.db.prepare("SELECT COUNT(*) AS n FROM ev WHERE u=?").get(TEST_USER).n === 0
-      && harness.db.prepare("SELECT COUNT(*) AS n FROM behind WHERE u=?").get(TEST_USER).n === 0,
-      "Fixture threads keep the same isolated authority on the KV road, without real events or write-behind marks.");
+      && harness.db.prepare("SELECT COUNT(*) AS n FROM ev WHERE u=?").get(TEST_USER).n === 0,
+      "Fixture threads keep the same isolated authority on the KV road, without real events.");
     env.ORDER_STORE = "object";
     const republished = await sealFixture(build(new Date("2026-10-02T01:00:00.000Z")), { wrap: fixtureWrap }, TEST_PASS);
     await store.put(fixKey(TEST_USER), JSON.stringify(republished));

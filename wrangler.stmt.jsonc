@@ -100,14 +100,9 @@
 		"STMT_VAPID_PUBLIC_KEY": "BDIvD4Y6s-Ucr6twgOkmcYPZiUhGLaXMNzAqFrBKhdNCNy-Iyr9xYl7iWLTEAfL1rtQOJJg7g-m8ZeokZqM493c",
 		"STMT_VAPID_SUBJECT": "mailto:maakmal97@icloud.com",
 		// S10 (D10): THE SWITCH for the site's orders (stmt/orders.js, onBook). "object" (10.5, set 04 Oct
-		// 2026): the orders live in the one Durable Object and the KV writes stop; deleting the old keys is a
-		// fold of its own. "object+kv" was the week of reading both, every order it changes also written to
-		// its KV key, with an hourly check at KV orderbook:check. "kv" is the way back (raise ORDER_MOVE_IN).
-		"ORDER_STORE": "object",
-		// The move-in's generation: a one-minute freeze and a copy of every KV order, once per value. Raise
-		// it by one only to come back from "kv", when KV has taken moves the object has not; forgotten, the
-		// KV road's mark (orderbook:road) moves the book in again on its first request.
-		"ORDER_MOVE_IN": "1"
+		// 2026): the orders live in the one Durable Object and no order is read from or written to KV. The
+		// move-in, the write behind and the hourly check are retired (M1b, 07 Dec 2026).
+		"ORDER_STORE": "object"
 	},
 	// THE CHASE (v700, his instruction of 18 Sep 2026; tapered since V5, his answer of 29 Sep 2026).
 	// This Worker had no clock at all until v700; it woke a phone only as a side effect of the desk

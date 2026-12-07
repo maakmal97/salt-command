@@ -92,8 +92,8 @@
 {
 "name": "B6 unimport leaves its event behind",
 "file": "stmt/orderbook.js",
-"find": "          sql.exec(\"DELETE FROM ev WHERE u = ? AND oid = ?\", row.u, id);\n          sql.exec(\"DELETE FROM ord WHERE u = ? AND oid = ?\", row.u, id);\n          sql.exec(\"DELETE FROM behind",
-"replace": "          sql.exec(\"DELETE FROM ord WHERE u = ? AND oid = ?\", row.u, id);\n          sql.exec(\"DELETE FROM behind"
+"find": "          sql.exec(\"DELETE FROM ev WHERE u = ? AND oid = ?\", row.u, id);\n          sql.exec(\"DELETE FROM ord WHERE u = ? AND oid = ?\", row.u, id);\n        });",
+"replace": "          sql.exec(\"DELETE FROM ord WHERE u = ? AND oid = ?\", row.u, id);\n        });"
 },
 {
 "name": "B7 the import takes any road",
@@ -128,8 +128,8 @@
 {
 "name": "B9 the route answers no per-order results",
 "file": "stmt/worker.js",
-"find": "json({ ok: true, results: r.results });\n  }\n  if (p === \"/desk/orders/store-check\")",
-"replace": "json({ ok: true });\n  }\n  if (p === \"/desk/orders/store-check\")"
+"find": "json({ ok: true, results: r.results });\n  }\n  /* M1 (02 Dec 2026, docs/BACKUP.md): THE BOOK'S DUMP",
+"replace": "json({ ok: true });\n  }\n  /* M1 (02 Dec 2026, docs/BACKUP.md): THE BOOK'S DUMP"
 },
 {
 "name": "B8 the page asks a rating of an imported order",

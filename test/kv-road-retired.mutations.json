@@ -1,0 +1,80 @@
+[
+ {
+  "name": "2 the object reads the road's mark on every request",
+  "file": "stmt/orderbook.js",
+  "find": "    if (op === \"dump\") return this.dumpAnswer();\n    let a = null;",
+  "replace": "    if (op === \"dump\") return this.dumpAnswer();\n    if (this.env && this.env.STMT) await this.env.STMT.get(\"orderbook:road\");\n    let a = null;"
+ },
+ {
+  "name": "3 a write arms the alarm",
+  "file": "stmt/orderbook.js",
+  "find": "      out = { ok: true, order: r.order, wake: wakes(ev, r.order, r.done) };   /* the wake and its S12 kind, or null */\n",
+  "replace": "      out = { ok: true, order: r.order, wake: wakes(ev, r.order, r.done) };   /* the wake and its S12 kind, or null */\n      this.state.storage.setAlarm(Date.now() + 1100);\n"
+ },
+ {
+  "name": "3 the class has an alarm again",
+  "file": "stmt/orderbook.js",
+  "find": "  meta(k) { const r = this.state.storage.sql.exec(\"SELECT v FROM meta WHERE k = ?\", k).toArray()[0]; return r ? r.v : null; }\n",
+  "replace": "  async alarm() { /* a write behind */ }\n  meta(k) { const r = this.state.storage.sql.exec(\"SELECT v FROM meta WHERE k = ?\", k).toArray()[0]; return r ? r.v : null; }\n"
+ },
+ {
+  "name": "4 a placement waits for a move-in mark",
+  "file": "stmt/orderbook.js",
+  "find": "    if (op === \"orders\") return { ok: true, orders: a.u ? this.ordersOf(String(a.u)) : this.all() };\n",
+  "replace": "    if (op === \"place\" && this.meta(\"movein:done\") == null) return { ok: false, error: \"frozen\", code: \"frozen\", status: 503, frozen: true };\n    if (op === \"orders\") return { ok: true, orders: a.u ? this.ordersOf(String(a.u)) : this.all() };\n"
+ },
+ {
+  "name": "5 the constructor keeps behind",
+  "file": "stmt/orderbook.js",
+  "find": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n",
+  "replace": "\n"
+ },
+ {
+  "name": "5 the constructor makes behind in place of dropping it",
+  "file": "stmt/orderbook.js",
+  "find": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n",
+  "replace": "    sql.exec(\"CREATE TABLE IF NOT EXISTS behind (u TEXT NOT NULL, oid TEXT NOT NULL, PRIMARY KEY (u, oid))\");\n"
+ },
+ {
+  "name": "5 the constructor clears the move-in marks",
+  "file": "stmt/orderbook.js",
+  "find": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n",
+  "replace": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n"
+ },
+ {
+  "name": "6 behind is made again",
+  "file": "stmt/orderbook.js",
+  "find": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n",
+  "replace": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n    sql.exec(\"CREATE TABLE IF NOT EXISTS behind (u TEXT NOT NULL, oid TEXT NOT NULL, PRIMARY KEY (u, oid))\");\n"
+ },
+ {
+  "name": "9 the object answers check and compare",
+  "file": "stmt/orderbook.js",
+  "find": "    if (op === \"otell\") return { ok: true, otell: OWNER_TELL_KINDS.includes(a.k) ? a.k : null };\n",
+  "replace": "    if (op === \"check\" || op === \"compare\") return { ok: true, retired: true };\n    if (op === \"otell\") return { ok: true, otell: OWNER_TELL_KINDS.includes(a.k) ? a.k : null };\n"
+ },
+ {
+  "name": "9 the store-check route is put back",
+  "file": "stmt/worker.js",
+  "find": "  /* M1 (02 Dec 2026, docs/BACKUP.md): THE BOOK'S DUMP, for the Desk's hourly copy sealed to its own public key. The desk key above, and the\n",
+  "replace": "  if (p === \"/desk/orders/store-check\") {\n    if (m !== \"GET\") return json({ ok: false, error: \"method not allowed\" }, 405);\n    return json({ ok: true, retired: true });\n  }\n  /* M1 (02 Dec 2026, docs/BACKUP.md): THE BOOK'S DUMP, for the Desk's hourly copy sealed to its own public key. The desk key above, and the\n"
+ },
+ {
+  "name": "9 the hour asks the book for its check",
+  "file": "stmt/worker.js",
+  "find": "        if (!env.STMT) return;\n        const now = new Date(event && event.scheduledTime ? event.scheduledTime : Date.now());\n",
+  "replace": "        if (!env.STMT) return;\n        if (env.ORDERBOOK) { try { await env.ORDERBOOK.get(env.ORDERBOOK.idFromName(\"site\")).fetch(\"https://orderbook/check\", { method: \"POST\", body: \"{}\" }); } catch (e) { /* the hour goes on */ } }\n        const now = new Date(event && event.scheduledTime ? event.scheduledTime : Date.now());\n"
+ },
+ {
+  "name": "10 a copy is no longer folded",
+  "file": "stmt/orders.js",
+  "find": "  if (ev.kind === \"place\" || ev.kind === \"copy\" || ev.kind === \"import\") return { order: JSON.parse(JSON.stringify(ev.order)), done };",
+  "replace": "  if (ev.kind === \"place\" || ev.kind === \"import\") return { order: JSON.parse(JSON.stringify(ev.order)), done };"
+ },
+ {
+  "name": "11 a retired word is put back",
+  "file": "stmt/orders.js",
+  "find": "export const BOOK_NAME = \"site\";\n",
+  "replace": "export const BOOK_NAME = \"site\";   /* ORDER_MOVE_IN */\n"
+ }
+]
