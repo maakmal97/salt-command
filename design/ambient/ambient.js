@@ -16,6 +16,18 @@
  *                           and the row's Clear (.amb-filter-row__clear) is aria-disabled while none is (both read again
  *                           whenever the app draws or takes away anything inside a filter or the row); Clear presses
  *                           every filter's first choice, fires one amb:change (detail.clear: true) and says so
+ *     data-amb-narrows="id [id]"  on a .amb-filter-row, a Filter or a Filters (.amb-segment--wrap), 0.7.57: it narrows by itself the
+ *                           tables (each <tbody>'s tr[data-amb-tags]) and lists (each li[data-amb-tags]) those ids name. A
+ *                           choice's data-amb-tag is one token ("" for All), a line's data-amb-tags its tokens, and the filters
+ *                           of a row combine (a line shows when it holds every pressed tag). A line the choices leave out takes
+ *                           hidden; a <tbody> left with no line takes hidden, its group row with it; a table or list left with
+ *                           nothing shows its [data-amb-none] line. Each choice's .amb-segment__count is how many lines it would
+ *                           leave with the other filters as they stand, and one that would leave none is aria-disabled. Read on
+ *                           load and on every choice and Clear, before amb:change fires, and again when the app presses a
+ *                           choice itself (aria-pressed) or draws or takes away lines in what it narrows; it says "4 of 11
+ *                           shown". It reads a table or list the app draws after the row, or draws again, as it arrives. A
+ *                           table or list whose lines change is taken out of the page while they are written (not one that
+ *                           holds the focus), each scrolled box round it kept where it was. Without the script every line shows
  *   .amb-explain            a head that explains itself: its word (.amb-explain__btn) shows its line (.amb-explain__line)
  *                           on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap
  *                           elsewhere and the focus leaving shut it, and one line is open at a time. In a wide table's
@@ -24,8 +36,16 @@
  *   .amb-sort               a head that sorts: a tap, a click, Enter or Space sets its th's aria-sort (ascending first, descending
  *     data-amb-sort="key"   first with data-amb-sort-first="descending", then each tap turns it), takes aria-sort off every other
  *                           head of that table, fires amb:sort on the table (bubbles; detail.key, detail.order) and says "Sorted by
- *                           Name, ascending". The app sorts its rows; nothing here moves one. A key's focus in a wide table's
- *                           frame brings a head under the pinned column or past the frame's end clear, as it does a head that explains
+ *                           Name, ascending". The app sorts its rows; nothing here moves one, unless the table says so (below).
+ *                           A key's focus in a wide table's frame brings a head under the pinned column or past the frame's end
+ *                           clear, as it does a head that explains
+ *     data-amb-sort="self"  on the <table>, 0.7.57: the table sorts its own lines before amb:sort fires, each run of lines in its
+ *                           <tbody> within itself (a group row, a subtotal and a none row stay where they stand; the <tfoot> stays
+ *                           put), stably. A cell's data-amb-key is its key where present; else under a th.is-num head the figure
+ *                           in its words (RM, commas and a minus read: RM 1,250.00, -RM 250.00), else a <time datetime> (a day
+ *                           sorts by its ISO date), else its words by locale (A3 before A12). A key written as a number is
+ *                           compared as one (-3 before -2 before 9 before 30); a figure's k or m multiplies it (MYR 1.4m);
+ *                           a cell with no key, or words with no letter or digit (a dash), sorts last
  *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
@@ -48,6 +68,11 @@
  *   .amb-slider__input      with data-amb-unit="%" (or any unit, empty for none), says its figure as it moves: the
  *                           field's .amb-slider__value and the input's aria-valuetext, signed when the range runs
  *                           below nought (+30%, \u221230%). Without data-amb-unit the app says the figure itself
+ *   time[data-amb-age]      says how long ago its datetime was (just now, 5 min ago, 2 hours ago, 3 days ago), again every
+ *                           30 s and whenever the page is shown again; data-amb-age="plain" says how long (14 min). With
+ *     data-amb-stale="30"   from that many minutes on its words end ", may be out of date" and <html> carries data-amb-aged
+ *   [data-amb-keep]         a <details id> or a sheet with an id stays as it was left, open or shut, with the page's scroll and the sheet's,
+ *                           when the page loads again in this tab within 15 minutes (a reload, or a page that refreshes itself)
  *
  * Nothing here waits on a transition or an animation ending: reduced motion sets both durations
  * to nothing, and a timer of nothing still fires. */
@@ -150,13 +175,25 @@
     if (el.getAttribute("data-mood") === name) return;
     el.classList.add("amb-glide");
     el.setAttribute("data-mood", name);
+    if (self.ambientHour) self.ambientHour();   // a shell taken off slate turns with the hour again; one put on slate stops
     clearTimeout(el.ambGlide);
-    el.ambGlide = setTimeout(function () { el.classList.remove("amb-glide"); }, ms("--amb-dur") * 2 + 60);
+    el.ambGlide = setTimeout(function () {
+      el.classList.remove("amb-glide");
+      if (self.ambientHour) self.ambientHour();   // again once the glide ends, so theme-color reads the new mood's base
+    }, ms("--amb-dur") * 2 + 60);
   }
   /** "light", "dark", or nothing to follow the device. */
   function theme(name, el) {
     el = el || root;
     if (name) el.setAttribute("data-theme", name); else el.removeAttribute("data-theme");
+  }
+
+  /* ---- a sheet opens: on a tap on what names it, and at start-up for a sheet the page kept open (0.7.54) ---- */
+  function openSheet(sheet) {
+    if (!sheet || !sheet.showModal || sheet.open) return;
+    sheet.showModal();
+    region(sheet);
+    keepSave();
   }
 
   /* ---- clicks ---- */
@@ -182,8 +219,7 @@
     if ((el = t.closest(".amb-sort"))) { sortBy(el); return; }
 
     if ((el = t.closest("[data-amb-open]"))) {
-      var sheet = document.getElementById(el.getAttribute("data-amb-open"));
-      if (sheet && sheet.showModal && !sheet.open) { sheet.showModal(); region(sheet); }
+      openSheet(document.getElementById(el.getAttribute("data-amb-open")));
       return;
     }
     if ((el = t.closest("[data-amb-close]"))) {
@@ -241,16 +277,19 @@
         for (var p = 0; p < ropts.length; p++) ropts[p].setAttribute("aria-pressed", p === 0 ? "true" : "false");
         sayFilter(rboxes[q]);
       }
+      var cleared = row.hasAttribute("data-amb-narrows") ? narrow(row) : "";
       el.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: "", clear: true } }));
-      say("Filters cleared");
+      say(cleared ? "Filters cleared, " + cleared : "Filters cleared");
       return;
     }
     if ((el = t.closest(".amb-filter__opt"))) {
       if (el.getAttribute("aria-disabled") === "true") return;
       var box2 = el.closest(".amb-filter"), fopts = box2 ? box2.querySelectorAll(".amb-filter__opt") : [];
       for (var k = 0; k < fopts.length; k++) fopts[k].setAttribute("aria-pressed", fopts[k] === el ? "true" : "false");
+      var narrowed = el.closest("[data-amb-narrows]"), left = narrowed ? narrow(narrowed) : "";
       el.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: el.value || el.getAttribute("data-value") || "" } }));
       if (box2) { sayFilter(box2); shutFilter(box2, true); }
+      if (left) say(left);
       return;
     }
     if ((el = t.closest(".amb-segment__opt"))) {
@@ -258,7 +297,9 @@
       var seg = el.closest(".amb-segment"), opts = seg ? seg.querySelectorAll(".amb-segment__opt") : [];
       for (var i = 0; i < opts.length; i++) opts[i].setAttribute("aria-pressed", opts[i] === el ? "true" : "false");
       if (el.hasAttribute("data-amb-mood")) mood(el.getAttribute("data-amb-mood"), el.closest(".amb-shell") || root);
+      var sleft = seg && seg.hasAttribute("data-amb-narrows") ? narrow(seg) : "";
       el.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: el.value || el.getAttribute("data-value") || "" } }));
+      if (sleft) say(sleft);
       return;
     }
     if ((el = t.closest(".amb-table__toggle"))) { el.setAttribute("aria-expanded", el.getAttribute("aria-expanded") === "true" ? "false" : "true"); return; }
@@ -346,6 +387,60 @@
     if (!clear) return;
     var any = row.querySelector(".amb-filter__btn[data-amb-set]") ? "false" : "true";
     if (clear.getAttribute("aria-disabled") !== any) clear.setAttribute("aria-disabled", any);
+  }
+  /* ---- filters that narrow by themselves (0.7.57): a row of filters (or a Filters) with data-amb-narrows hides the lines of the tables
+     and lists it names that its pressed choices do not hold, and counts each choice with the other filters as they stand. A <tbody>
+     left with no line hides whole, its group row with it; a table or list left with nothing shows its [data-amb-none] line. Only
+     attributes and the counts' words are written, and each only when it differs, so the observer below never loops ---- */
+  /* the filters a narrowing element holds: a Filter alone (0.7.57, the review) or a Filters is its own one set, a row each of its Filters */
+  function narrowSets(el) { return el.matches(".amb-segment, .amb-filter") ? [el] : [].slice.call(el.querySelectorAll(".amb-filter")); }
+  function narrowOpts(set) { return [].filter.call(set.querySelectorAll(".amb-filter__opt, .amb-segment__opt"), function (o) { return o.hasAttribute("data-amb-tag"); }); }
+  function tagOf(o) { return (o.getAttribute("data-amb-tag") || "").trim(); }
+  function narrowLines(t) { return [].slice.call(t.querySelectorAll(t.tagName === "TABLE" ? ":scope > tbody > tr[data-amb-tags]" : ":scope > li[data-amb-tags]")); }
+  function narrow(el) {
+    var sets = narrowSets(el), lines = [], shown = 0;
+    var on = sets.map(function (s) { var p = narrowOpts(s).filter(function (o) { return o.getAttribute("aria-pressed") === "true"; })[0]; return p ? tagOf(p) : ""; });
+    var holds = function (tags, want) { return want.every(function (g) { return !g || tags.indexOf(g) >= 0; }); };
+    (el.getAttribute("data-amb-narrows") || "").trim().split(/\s+/).forEach(function (id) {
+      var t = id && document.getElementById(id);
+      if (!t) return;
+      var left = 0, mine = narrowLines(t).map(function (ln) { var tags = ln.getAttribute("data-amb-tags").trim().split(/\s+/); return { ln: ln, tags: tags, ok: holds(tags, on) }; });
+      /* where a line changes, the table or list is taken out of the page while it is written and put back where it stood: lines hidden one
+         by one in place cost WebKit 2 s for 500 in a bare page and 19 s in the specimen (0.7.57, the review). Every box round it that is
+         scrolled keeps its place (WebKit put a wide frame back at its start), and where the focus is in it, it stays in the page, so a
+         field being written in hears no blur */
+      var par = !t.contains(document.activeElement) && mine.some(function (m) { return m.ln.hidden !== !m.ok; }) ? t.parentNode : null, nx = par ? t.nextSibling : null, kept = [];
+      for (var sc = par; sc && sc.nodeType === 1; sc = sc.parentNode) if (sc.scrollLeft || sc.scrollTop) kept.push([sc, sc.scrollLeft, sc.scrollTop]);
+      if (par) par.removeChild(t);
+      mine.forEach(function (m) {
+        if (m.ln.hidden !== !m.ok) m.ln.hidden = !m.ok;
+        if (m.ok) left++;
+        lines.push(m.tags);
+      });
+      shown += left;
+      if (t.tagName === "TABLE") [].forEach.call(t.tBodies, function (tb) {
+        var own = [].filter.call(tb.rows, function (r) { return r.hasAttribute("data-amb-tags"); });
+        if (!own.length || tb.hasAttribute("data-amb-none")) return;
+        var gone = !own.some(function (r) { return !r.hidden; });
+        if (tb.hidden !== gone) tb.hidden = gone;
+      });
+      var none = t.querySelector(t.tagName === "TABLE" ? ":scope > tbody[data-amb-none]" : ":scope > [data-amb-none]");
+      if (none && none.hidden !== left > 0) none.hidden = left > 0;
+      /* put back before what stood after it, or last where that has gone (a custom element in a line may take it away as it leaves the
+         page); counted only once it is back, so a put-back that fails leaves no count to swallow the app's next one */
+      if (par) { par.insertBefore(t, nx && nx.parentNode === par ? nx : null); t.ambBack = (t.ambBack || 0) + 1; kept.forEach(function (k) { if (k[0].scrollLeft !== k[1]) k[0].scrollLeft = k[1]; if (k[0].scrollTop !== k[2]) k[0].scrollTop = k[2]; }); }
+    });
+    sets.forEach(function (s, i) {
+      narrowOpts(s).forEach(function (o) {
+        var want = on.slice(), n = 0, c = o.querySelector(".amb-segment__count");
+        want[i] = tagOf(o);
+        lines.forEach(function (tags) { if (holds(tags, want)) n++; });
+        if (c && c.textContent !== commaed(n)) c.textContent = commaed(n);
+        if (!n && o.getAttribute("aria-pressed") !== "true") { if (o.getAttribute("aria-disabled") !== "true") o.setAttribute("aria-disabled", "true"); }
+        else if (o.getAttribute("aria-disabled") === "true") o.removeAttribute("aria-disabled");
+      });
+    });
+    return shown + " of " + lines.length + " shown";
   }
   /* the room at the side: a menu opens from its pill's start (from its end with amb-filter--end). One that would leave
      what holds it opens the other way when the room is there; in a row where neither side holds it, it spans the row */
@@ -466,8 +561,62 @@
     var order = now === "ascending" ? "descending" : now === "descending" ? "ascending" : first, heads = table.querySelectorAll("th[aria-sort]");
     for (var i = 0; i < heads.length; i++) if (heads[i] !== th) heads[i].removeAttribute("aria-sort");
     th.setAttribute("aria-sort", order);
+    if (table.getAttribute("data-amb-sort") === "self") selfSort(table, th, order);
     table.dispatchEvent(new CustomEvent("amb:sort", { bubbles: true, detail: { key: key, order: order } }));
     say("Sorted by " + btn.textContent.replace(/\s+/g, " ").trim() + ", " + order);
+  }
+  /* ---- a table that sorts itself (0.7.57): data-amb-sort="self" on the table. Each run of lines between a <tbody>'s group row, subtotal
+     or none row is put in order within itself, so a part keeps its lines and the <tfoot> stays put. The key: a cell's data-amb-key where
+     it has one; else, under a th.is-num head, the figure in its words (RM 1,250.00, -RM 250.00, (250.00)); else a <time datetime>; else
+     its words, by locale with the digits in a word read as a number (A3 before A12). Equal keys keep their order; no key sorts last ---- */
+  function colOf(th) { var c = 0, cells = th.parentNode.cells; for (var i = 0; i < cells.length && cells[i] !== th; i++) c += cells[i].colSpan || 1; return c; }
+  function cellAt(tr, col) { for (var i = 0, c = 0; i < tr.cells.length && c <= col; c += tr.cells[i].colSpan || 1, i++) if (c === col) return tr.cells[i]; return null; }
+  function figureOf(s) {
+    var m = /\d[\d,]*(?:\.\d+)?/.exec(s);
+    if (!m) return NaN;
+    var n = parseFloat(m[0].replace(/,/g, "")), x = /^([km])(?![a-z])/i.exec(s.slice(m.index + m[0].length));
+    if (x) n *= x[1].toLowerCase() === "k" ? 1e3 : 1e6;
+    return /[-−(]/.test(s.slice(0, m.index)) ? -n : n;
+  }
+  /* a key written as a number (data-amb-key="-3") is compared as one; words with no letter or digit (a dash for nothing) are no key */
+  function keyNum(k) { return /^[-−]?\d+(?:\.\d+)?$/.test(k) ? parseFloat(k.replace("−", "-")) : NaN; }
+  var WORDY = (function () { try { return new RegExp("[\\p{L}\\p{N}]", "u"); } catch (e) { return /[0-9A-Za-z\u00AA-\u02AF\u0370-\u1FFF\u2C00-\uD7FF\uF900-\uFFDC]/; } })();
+  function sortKey(cell, num) {
+    if (!cell) return null;
+    var k = cell.getAttribute("data-amb-key"), t = k === null && !num ? cell.querySelector("time[datetime]") : null, n;
+    if (t) k = t.getAttribute("datetime");
+    if (num) { n = k !== null ? parseFloat(k) : figureOf(cell.textContent); return isNaN(n) ? null : { n: n }; }
+    if (k !== null) return { k: k };
+    k = cell.textContent.replace(/\s+/g, " ").trim();
+    return WORDY.test(k) ? { w: k } : null;
+  }
+  function keyCmp(a, b) {
+    if (a.n !== undefined && b.n !== undefined) return a.n - b.n;
+    if (a.k !== undefined && b.k !== undefined) { var x = keyNum(a.k), y = keyNum(b.k); return !isNaN(x) && !isNaN(y) ? x - y : a.k < b.k ? -1 : a.k > b.k ? 1 : 0; }
+    return String(a.k !== undefined ? a.k : a.w).localeCompare(String(b.k !== undefined ? b.k : b.w), undefined, { numeric: true });
+  }
+  function selfSort(table, th, order) {
+    var col = colOf(th), num = th.classList.contains("is-num"), dir = order === "descending" ? -1 : 1, act = document.activeElement;
+    if (!act || !table.contains(act) || !act.closest("tbody")) act = null;
+    [].forEach.call(table.tBodies, function (tb) {
+      var out = [], run = [];
+      var flush = function () {
+        run.map(function (r, i) { return { r: r, i: i, k: sortKey(cellAt(r, col), num) }; }).sort(function (a, b) {
+          if (!a.k || !b.k) return a.k ? -1 : b.k ? 1 : a.i - b.i;
+          return dir * keyCmp(a.k, b.k) || a.i - b.i;
+        }).forEach(function (x) { out.push(x.r); });
+        run = [];
+      };
+      [].forEach.call(tb.rows, function (r) {
+        if (r.classList.contains("amb-table__group") || r.classList.contains("amb-table__subtotal") || r.classList.contains("amb-table__none")) { flush(); out.push(r); }
+        else run.push(r);
+      });
+      flush();
+      /* the lines go back in one fragment, one change to the page however many move (500 in Edge: 122 ms one by one, 37 at once, the
+         review's measure), and only where the order changed; a control in a line is given its focus back */
+      if (out.some(function (r, i) { return tb.rows[i] !== r; })) { var frag = document.createDocumentFragment(); out.forEach(function (r) { frag.appendChild(r); }); tb.appendChild(frag); }
+    });
+    if (act && document.activeElement !== act && act.focus) act.focus({ preventScroll: true });
   }
   /* in a wide table's frame (0.7.38, G1) a head partly under the pinned column, or past the frame's end, is brought clear of
      both before its line opens, the frame scrolled just enough and at once; the pinned head needs nothing */
@@ -691,18 +840,34 @@
     for (var i = 0; i < slides.length; i++) if (!slides[i].ambSlide) { slides[i].ambSlide = true; if (sized) sized.observe(slides[i]); slideShow(slides[i]); }
     var boxes = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-filter") : [];
     for (var j = 0; j < boxes.length; j++) sayFilter(boxes[j]);
+    /* filters that narrow by themselves read what they narrow as the page opens: the counts and what shows follow the choices pressed */
+    var narrows = rootEl.querySelectorAll ? rootEl.querySelectorAll("[data-amb-narrows]") : [];
+    for (var n = 0; n < narrows.length; n++) narrow(narrows[n]);
     var stats = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-status") : [];
     for (var k = 0; k < stats.length; k++) fitWire(stats[k]);
     if (stats.length) fitAll();
   }
   /* what the app presses or draws itself is followed too: a pressed part brought into view, a filter's pill renamed */
+  /* the elements that narrow a table or list holding n (n itself included): lines drawn or taken away there read them again, and so does
+     a table or list the app draws new; and, for a node the app has just put in the page, a table or list inside what was drawn */
+  function narrowersOf(n, list, added) {
+    if (!n || n.nodeType !== 1) return;
+    [].forEach.call(document.querySelectorAll("[data-amb-narrows]"), function (el) {
+      if (list.indexOf(el) < 0 && (el.getAttribute("data-amb-narrows") || "").trim().split(/\s+/).some(function (id) { var t = id && document.getElementById(id); return t && (t.contains(n) || (added && n.contains(t))); })) list.push(el);
+    });
+  }
   if (typeof MutationObserver === "function") new MutationObserver(function (records) {
+    var again = [];
     for (var i = 0; i < records.length; i++) {
       var r = records[i], n = r.target;
       if (r.type === "childList") {
         for (var a = 0; a < r.addedNodes.length; a++) {
           var x = r.addedNodes[a];
-          if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter, .amb-status") || x.querySelector(".amb-segment--slide, .amb-filter, .amb-status"))) wire(x.parentNode || x);
+          if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]") || x.querySelector(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]"))) wire(x.parentNode || x);
+          /* a table or list a row narrows, drawn after the row (or drawn again as a new element). Each time narrow itself puts a table or
+             list back it is counted, and as many of its arrivals are passed over, so a pass never feeds itself: with a bare flag, two
+             narrowers putting one target back in one pass cleared it once and narrowed again for ever (the review) */
+          if (x.ambBack > 0) x.ambBack--; else narrowersOf(x, again, true);
         }
         /* anything drawn or taken away inside a filter (a choice, its word, the pill) reads that filter again, and inside a
            row (a Clear, a filter) the row; sayFilter writes nothing when the pill already says it, so this cannot loop */
@@ -712,13 +877,18 @@
         /* anything drawn inside a status (its end drawn again, a pill added) wires its end and reads it in the next frame */
         var sx = n.closest ? n.closest(".amb-status") : null;
         if (sx) { fitWire(sx); fitSoon(); }
+        /* lines drawn or taken away in a table or list that filters narrow (0.7.57, the review): the filters read them again */
+        narrowersOf(n, again);
         continue;
       }
       if (!n.closest) continue;
-      var box = n.closest(".amb-filter"), seg = n.closest(".amb-segment--slide");
+      var box = n.closest(".amb-filter"), seg = n.closest(".amb-segment--slide"), nw = n.closest("[data-amb-narrows]");
       if (box) sayFilter(box);
       if (seg) slideShow(seg);
+      /* a choice the app presses itself narrows as a tap does; a second pass writes nothing, so a tap's own pressing costs one read */
+      if (nw && again.indexOf(nw) < 0) again.push(nw);
     }
+    for (var q = 0; q < again.length; q++) narrow(again[q]);
   }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed"] });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { wire(document); }); else wire(document);
 
@@ -896,5 +1066,104 @@
   function allContents() { Array.prototype.forEach.call(document.querySelectorAll(".amb-contents"), contents); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", allContents); else allContents();
 
-  self.Ambient = { toast: toast, say: say, copy: copy, mood: mood, theme: theme, ms: ms, contents: contents };
+  /* ---- a time that ages (0.7.54): <time datetime="2026-12-05T11:02+08:00" data-amb-age> says how long ago its moment was, on
+     the ladder a board's own words use (just now; 1 to 89 min ago; 1 hour ago to 47 hours ago; 2 days ago and on), and says it
+     again every 30 s, when the page is shown again and when it comes back from the browser's cache. data-amb-age="plain" says how
+     long instead (under a minute, 14 min, 1 hour, 3 hours, 2 days). With data-amb-stale="30" beside it, from 30 min on its words end
+     ", may be out of date" and <html> carries data-amb-aged, which the stylesheet reads to stop what pulses, so a page left open
+     never looks busy. A moment still to come, or one that cannot be read, keeps the words as written. Words only: no colour, no style ---- */
+  function ageWords(m, plain) {
+    var h = Math.floor(m / 60), w = m < 1 ? (plain ? "under a minute" : "just now") : m < 90 ? m + " min" : m < 2880 ? h + (h === 1 ? " hour" : " hours") : Math.floor(m / 1440) + " days";
+    return plain || m < 1 ? w : w + " ago";
+  }
+  function ages() {
+    var all = document.querySelectorAll("time[data-amb-age]"), now = Date.now(), aged = false;
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i], at = Date.parse(el.getAttribute("datetime") || ""), stale = parseInt(el.getAttribute("data-amb-stale"), 10);
+      if (isNaN(at) || at > now) continue;
+      var m = Math.floor((now - at) / 60000), old = stale > 0 && m >= stale;
+      var words = ageWords(m, el.getAttribute("data-amb-age") === "plain") + (old ? ", may be out of date" : "");
+      if (old) aged = true;
+      if (el.textContent !== words) el.textContent = words;
+    }
+    if (aged && !root.hasAttribute("data-amb-aged")) root.setAttribute("data-amb-aged", "");
+    else if (!aged && root.hasAttribute("data-amb-aged")) root.removeAttribute("data-amb-aged");
+  }
+  setInterval(ages, 30000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) ages(); });
+  window.addEventListener("pageshow", ages);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ages); else ages();
+
+  /* ---- what a page keeps across a reload (0.7.54): a <details id data-amb-keep> keeps whether it is open, a <dialog class="amb-sheet"
+     id data-amb-keep> keeps being open, and the page keeps how far it was scrolled (the window, each screen, each pane), for this tab
+     alone: sessionStorage under "amb-keep:" and the page's path, written as they change and as the page is left. When the page opens
+     again within 15 minutes (a reload, or a page that refreshes itself) the folds open and shut as they were left, the sheet opens
+     through the opener a tap uses, and the scroll comes back in the next frame. A page that keeps nothing writes nothing; storage that
+     is missing, full or refused is passed over without a word ---- */
+  var KEEP = "amb-keep:" + location.pathname, keepOn = false, keepWait = 0;
+  function keeps() { return document.querySelector("details[id][data-amb-keep], dialog.amb-sheet[id][data-amb-keep]"); }
+  function scrollers() { return document.querySelectorAll(".amb-screen, .amb-split--panes > .amb-stack"); }
+  function keepSave() {
+    if (!keepOn || !keeps()) return;
+    var folds = document.querySelectorAll("details[id][data-amb-keep]"), up = document.querySelectorAll("dialog.amb-sheet[id][data-amb-keep][open]"), sc = scrollers();
+    var open = [], shut = [], s = [];
+    for (var i = 0; i < folds.length; i++) (folds[i].open ? open : shut).push(folds[i].id);
+    for (var j = 0; j < sc.length; j++) s.push(sc[j].scrollTop);
+    /* the open sheet keeps how far its own list was scrolled too, so a page that refreshes itself never sends its reader to the top of it */
+    var state = { t: Date.now(), open: open, shut: shut, sheet: up.length ? up[up.length - 1].id : null, sy: up.length ? up[up.length - 1].scrollTop : 0, y: window.scrollY || 0, s: s };
+    try { sessionStorage.setItem(KEEP, JSON.stringify(state)); } catch (e) { /* no storage here: nothing is kept */ }
+  }
+  /* a scroll is written a quarter of a second after it starts, and its last place always is */
+  function keepSoon() { if (!keepOn || keepWait) return; keepWait = setTimeout(function () { keepWait = 0; keepSave(); }, 250); }
+  function keepBack() {
+    var st = null, now = Date.now(), done = false;
+    if (keeps()) { try { st = JSON.parse(sessionStorage.getItem(KEEP) || "null"); } catch (e) { st = null; } }
+    if (!st || typeof st !== "object" || typeof st.t !== "number" || now < st.t || now - st.t >= 15 * 60000) { keepOn = true; return; }
+    var list = function (a) { return Object.prototype.toString.call(a) === "[object Array]" ? a : []; };
+    var mark = function (ids, on) {
+      for (var i = 0; i < ids.length; i++) {
+        var d = typeof ids[i] === "string" ? document.getElementById(ids[i]) : null;
+        if (d && d.tagName === "DETAILS" && d.hasAttribute("data-amb-keep") && d.open !== on) d.open = on;
+      }
+    };
+    mark(list(st.open), true);
+    mark(list(st.shut), false);
+    var sheet = typeof st.sheet === "string" ? document.getElementById(st.sheet) : null;
+    if (sheet && sheet.tagName === "DIALOG" && sheet.classList.contains("amb-sheet") && sheet.hasAttribute("data-amb-keep")) {
+      try { openSheet(sheet); } catch (e) { /* it could not open: the page stands as drawn */ }
+    }
+    /* the scroll in the next frame, once the folds have their height; a tab not on show draws no frame, so a timer stands in */
+    var back = function () {
+      if (done) return;
+      done = true;
+      var sc = scrollers(), s = list(st.s);
+      for (var i = 0; i < sc.length && i < s.length; i++) if (typeof s[i] === "number" && sc[i].scrollTop !== s[i]) sc[i].scrollTop = s[i];
+      if (typeof st.y === "number" && st.y > 0) window.scrollTo(0, st.y);
+      if (sheet && sheet.open && typeof st.sy === "number" && st.sy > 0) sheet.scrollTop = st.sy;
+      keepOn = true;
+      keepSave();
+    };
+    if (window.requestAnimationFrame) requestAnimationFrame(back);
+    setTimeout(back, 250);
+  }
+  document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.hasAttribute && d.hasAttribute("data-amb-keep")) keepSave(); }, true);
+  document.addEventListener("close", function (e) { var d = e.target; if (d && d.hasAttribute && d.hasAttribute("data-amb-keep")) keepSave(); }, true);
+  /* a sheet the page opened again by itself had no opener to give the focus back to, so on shutting the focus fell to the page: it goes
+     to what names the sheet (data-amb-open), where a keyboard or a screen reader left off. A sheet opened by a tap gives it back itself */
+  document.addEventListener("close", function (e) {
+    var d = e.target;
+    if (!d || d.nodeName !== "DIALOG" || !d.id) return;
+    setTimeout(function () {
+      var at = document.activeElement, by = null;
+      if (at && at !== document.body && at !== root) return;
+      try { by = document.querySelector('[data-amb-open="' + (window.CSS && CSS.escape ? CSS.escape(d.id) : d.id) + '"]'); } catch (x) { by = null; }
+      if (by && by.focus) by.focus({ preventScroll: true });
+    }, 0);
+  }, true);
+  document.addEventListener("scroll", keepSoon, true);
+  window.addEventListener("pagehide", keepSave);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) keepSave(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", keepBack); else keepBack();
+
+  self.Ambient = { toast: toast, say: say, copy: copy, mood: mood, theme: theme, ms: ms, contents: contents, ages: ages };
 })();
