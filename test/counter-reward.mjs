@@ -4,7 +4,8 @@
  *   1  an acknowledged order still to pay that carries "cross" says it brings them over to the next reward, beside pay now
  *   2  the sentence is not drawn without the word, nor on an order paid in full; with goods out and still to pay it stands
  *   3  an order carrying "given" draws a reward line: the product's mark, one unit, no charge, and no amount and no product word
- *   4  without the word, no reward line */
+ *   4  without the word, no reward line
+ *   3b the reward line's mark is 20px with its letter (v1588 part 4) */
 import { open, ord, ago, txt, until } from "./counter-b-kit.mjs";
 
 const CROSS = "This order brings you over to the next reward. Pay now to receive them together with your reward.";
@@ -35,6 +36,10 @@ export async function run({ ok, pageWork }) {
     const lt = txt(line);
     ok(!!line && lt.startsWith("Reward · 1 unit") && lt.endsWith("No charge") && !!line.querySelector("svg.psym") && !/RM|[0-9]+\.[0-9]|\bsalt\b/i.test(lt.replace("1 unit", "")),
       "a given order draws its reward line, mark, one unit, no charge, no amount or product word: " + lt);
+    /* 3b, v1588 part 4 (Fable's coin review M1): the line's mark is drawn at 20px, the floor every plain mark keeps, and carries his letter */
+    const mk = line && line.querySelector("svg.psym"), ml = mk && mk.querySelector("text.plet");
+    ok(!!mk && mk.getAttribute("width") === "20" && mk.getAttribute("height") === "20" && !!ml && /^[A-Z]{1,3}$/.test(ml.textContent),
+      "the reward line's mark is 20px and carries its letter: " + (mk ? mk.getAttribute("width") + " " + (ml ? ml.textContent : "no letter") : "no mark"));
     /* 4 */
     const dm = await part(A, "rw6", "money");
     ok(!!dm && !dm.querySelector(".orwd") && !/Reward/.test(txt(dm)), "without the word, no reward line: " + txt(dm));

@@ -26,7 +26,7 @@
   {
     "name": "the unit's line has no mark",
     "file": "stmt/page.js",
-    "find": "lead:markLead(o.product,16), cls:'orwd'",
+    "find": "lead:markLead(o.product,20), cls:'orwd'",
     "replace": "cls:'orwd'"
   },
   {
@@ -40,5 +40,11 @@
     "file": "stmt/page.js",
     "find": "(+o.total||0)+(+o.delivery||0)-paid-oClaimed(o)>0.004){ p.appendChild(document.createTextNode(' ')); put('ow.rwdCross'); }",
     "replace": "true){ p.appendChild(document.createTextNode(' ')); put('ow.rwdCross'); }"
+  },
+  {
+    "name": "the reward line's mark drawn at 16px (v1588 part 4)",
+    "file": "stmt/page.js",
+    "find": "lead:markLead(o.product,20), cls:'orwd'",
+    "replace": "lead:markLead(o.product,16), cls:'orwd'"
   }
 ]

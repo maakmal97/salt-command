@@ -4934,7 +4934,7 @@ const CLIENT_JS = `
       R.push({k:tw(cg.kind==='discount'?'om.discounted':'om.changed',{d:Dd(oDay,cg.at)}), v:'', sub:subs.join(' ')});
     }
     /* 20 Oct 2026: the reward unit that comes with this order: its mark, one unit, no charge, and no amount */
-    if(o.rwd==='given') R.push({k:tw('om.rwd'), v:tw('om.rwdFree'), lead:markLead(o.product,16), cls:'orwd'});
+    if(o.rwd==='given') R.push({k:tw('om.rwd'), v:tw('om.rwdFree'), lead:markLead(o.product,20), cls:'orwd'});
     /* 27 Oct 2026: their credit, taken off at our confirmation, paid already and never a payment of theirs */
     if(+o.credit>0.004) R.push({k:tw('om.credit'), v:rm(+o.credit)});
     /* Counter Batch A: each payment we have, with its way and its day, where they add up to what is paid; else one line */
@@ -6529,7 +6529,7 @@ const CLIENT_JS = `
     var o=orders.filter(function(x){ return !oClosed(x); }).sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); })[0];
     if(!o) return box;
     box.className='amb-mini'; box.setAttribute('data-live',o.id); box.hidden=tab!=='home';
-    var th=markThumb(o.product,'md'); box.appendChild(th);   /* 17 Nov 2026 (Fable's review): the mini bar's coin is the shape alone, never a letter cut at its edge */
+    var th=markThumb(o.product,'md'); box.appendChild(th);   /* v1565, his word of 22 Nov 2026: the mini bar's 44px coin carries the letter inside its shape, cut out in the coin's ground */
     var tx=el('span','amb-mini__text'), waits=o.point&&o.status==='ready'&&o.mode==='collect'&&!movedAll(o);
     tx.appendChild(el('span','amb-vh',pshape(o.product))); tx.appendChild(el('span','amb-mini__title',stateWord(o)));
     tx.appendChild(el('span','amb-mini__sub',miniWhen(lastMoved(o))+(waits?', '+tw('pt.at',{c:o.point}):'')));
