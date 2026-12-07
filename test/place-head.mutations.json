@@ -388,5 +388,17 @@
   "file": "stmt/owner.js",
   "find": "if(status){ status.textContent='Reading.'; status.removeAttribute('data-said'); }",
   "replace": "if(status){ status.textContent='Reading.'; }"
+ },
+ {
+  "name": "M1b find field: the row no longer wraps its filter",
+  "file": "stmt/statement-css.js",
+  "find": ".afind { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2); }",
+  "replace": ".afind { display: flex; align-items: center; gap: var(--amb-space-2); }"
+ },
+ {
+  "name": "M1b find field: the field's basis is 12rem again",
+  "file": "stmt/statement-css.js",
+  "find": ".afind > .amb-search { flex: 1 1 8rem; min-width: 0; }",
+  "replace": ".afind > .amb-search { flex: 1 1 12rem; min-width: 0; }"
  }
 ]
