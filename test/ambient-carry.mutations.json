@@ -9,7 +9,8 @@
  {"name": "the stock document carries no heat", "file": "tools/book.mjs", "find": ",heat:SNAPSHOT_ENGINE.marketHeat(C,p)};", "replace": "};"},
  {"name": "the bar's dark colour is Lagoon's surface", "file": "stmt/statement-css.js", "find": "export const AMB_THEME = {\"light\":\"#edf8fd\",\"dark\":\"#1b2d4d\"};", "replace": "export const AMB_THEME = {\"light\":\"#edf8fd\",\"dark\":\"#2c3e5e\"};"},
  {"name": "the bar's colours are both the light one", "file": "tools/stmt-style.mjs", "find": "const light = pick(\"l\"), dark = pick(\"d\");", "replace": "const light = pick(\"l\"), dark = pick(\"l\");"},
- {"name": "the cut keeps every rule", "file": "tools/stmt-style.mjs", "find": "const sels = head.split(\",\").map((x) => x.trim()).filter((x) => x && fits(x));", "replace": "const sels = head.split(\",\").map((x) => x.trim()).filter((x) => x);"},
+ {"name": "the cut keeps every rule", "file": "tools/stmt-style.mjs", "find": "if (x && fits(x)) sels.push(x);", "replace": "if (x) sels.push(x);"},
  {"name": "the cut drops the at-rules", "file": "tools/stmt-style.mjs", "find": "if (/^@(container|media|supports|layer)\\b/.test(head)) { const inner = walk(body); if (inner) out += head + \"{\" + inner + \"}\"; }", "replace": "if (false) { }"},
- {"name": "the cut retypes a rule", "file": "tools/stmt-style.mjs", "find": "if (sels.length) out += sels.join(\",\") + \"{\" + body.trim() + \"}\";", "replace": "if (sels.length) out += sels.join(\",\") + \"{\" + body.trim().replace(/;/g, \" ;\") + \"}\";"}
+ {"name": "the cut retypes a rule", "file": "tools/stmt-style.mjs", "find": "if (sels.length) out += sels.join(\",\") + \"{\" + body.trim() + \"}\";", "replace": "if (sels.length) out += sels.join(\",\") + \"{\" + body.trim().replace(/;/g, \" ;\") + \"}\";"},
+ {"name":"the cut splits a selector list at every comma, brackets or not (08 Dec 2026)","file":"tools/stmt-style.mjs","find":"        const sels = [];\n        for (let d = 0, from = 0, k = 0; k <= head.length; k++) {","replace":"        const sels = head.split(\",\").map((x) => x.trim()).filter((x) => x && fits(x));\n        for (let d = 0, from = 0, k = 0; k < 0; k++) {"}
 ]

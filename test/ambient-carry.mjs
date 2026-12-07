@@ -128,4 +128,8 @@ export async function run({ ok }) {
     && [".amb-shell{", ".amb-screen{", ".amb-mesh{", ".amb-hero{", ".amb-hero__title{", ".amb-hero__sub{"].every((x) => mod.AMB_MAINT_CSS.includes(x))
     && mod.AMB_MAINT_CSS.length < mod.AMB_CSS.length / 10,
     "the maintenance page's rules are ambient.css's own, whole, naming only the shell, its screen and mesh and the hero: " + leaves.length + " rules, " + mod.AMB_MAINT_CSS.length + " bytes, " + JSON.stringify(named));
+  /* 08 Dec 2026 (Ambient 0.7.57, the review of the pull): a kept selector closes every bracket it opens. A cut at a comma inside :where(...) or :not(...) left "(.amb code:not(.amb-mesh *" open, and a browser swallows the rules after it: the page lost its shell, screen, ink and focus rings. Read off the generator's own cut, and the rules it keeps are the 21 the page needs. */
+  const heads = [...A.maint.matchAll(/([^{}]+){[^{}]*}/g)].map((m) => m[1]);
+  const open = heads.filter((h) => { let p = 0, b = 0; for (const c of h) { if (c === "(") p++; else if (c === ")") p--; else if (c === "[") b++; else if (c === "]") b--; if (p < 0 || b < 0) return true; } return p !== 0 || b !== 0; });
+  ok(heads.length > 8 && open.length === 0, "every selector the maintenance page keeps closes its brackets, so no rule after one is lost: " + heads.length + " rules, " + open.length + " open" + (open.length ? " (" + open[0].slice(0, 80) + ")" : ""));
 }

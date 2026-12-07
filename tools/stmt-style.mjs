@@ -367,7 +367,13 @@ export function cutRules(css, keep) {
         if (/^@(container|media|supports|layer)\b/.test(head)) { const inner = walk(body); if (inner) out += head + "{" + inner + "}"; }
         else if (/^@property\b/.test(head)) out += head + "{" + body.trim() + "}";
       } else {
-        const sels = head.split(",").map((x) => x.trim()).filter((x) => x && fits(x));
+        /* split at the list's own commas only: one inside (...) or [...] (:where(a, b), :not(a *, b *)) belongs to its selector, and a cut there leaves a bracket unclosed that swallows every rule after it (08 Dec 2026, Ambient 0.7.57) */
+        const sels = [];
+        for (let d = 0, from = 0, k = 0; k <= head.length; k++) {
+          const ch = head[k];
+          if (ch === "(" || ch === "[") d++; else if (ch === ")" || ch === "]") d--;
+          else if (k === head.length || (ch === "," && d === 0)) { const x = head.slice(from, k).trim(); if (x && fits(x)) sels.push(x); from = k + 1; }
+        }
         if (sels.length) out += sels.join(",") + "{" + body.trim() + "}";
       }
       i = j;
