@@ -8,7 +8,7 @@
 import { FROZEN_BOOK, FROZEN_MASTER, LIVE_BOOK, LIVE_MASTER, liveEnv } from "./frozen.mjs";   /* first, so SALT_BOOK and SALT_MASTER are set before any tool reads them */
 import "./no-lookup.mjs";   /* 04 Dec 2026: no DNS lookup of a fixture host; each failed only after 3 to 11 s on the laptop */
 import { execFileSync, spawnSync } from "node:child_process";
-import { DATA_DIR, PROJECT_DIR, prodOrder } from "../tools/book.mjs";
+import { DATA_DIR, PROJECT_DIR, prodOrder, nameScanVerdict, nameScanRefusal } from "../tools/book.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, lstatSync, unlinkSync, appendFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
@@ -740,7 +740,12 @@ await (async () => {
 section("The public desk carries no name and no place");
 await (async () => {
   const BIO = `${DATA_DIR}/salt_bio.json`;
-  if (!existsSync(BIO)) {
+  /* M1b P5 (07 Dec 2026): WHETHER IT RUNS IS book.mjs's VERDICT, the gate's own. On the laptop a missing directory is a FAILED
+     check naming the file, the folder and the fixes, never a skip: when the data home moved on 07 Dec 2026, every process
+     started without SALT_DATA skipped here in silence. */
+  const nameScan = nameScanVerdict(existsSync(BIO));
+  if (nameScan === "refuse") ok(false, nameScanRefusal(DATA_DIR).join(" "));
+  else if (nameScan === "skip") {
     /* a SKIP, not a pass: this line must not count as proof. The scan needs the plaintext
        directory, which lives only on the laptop and may not be committed in any form, hashed
        included (hard rule 3), so CI cannot carry it. It runs wherever the fold runs. */
@@ -787,6 +792,12 @@ await (async () => {
     okOff(!desk.includes("place.name"), "nothing on the map reads a place name");
     okOff(!/PLACES\[[^\]]*\]\.(name|src)/.test(desk), "the gazetteer table carries neither name nor provenance");
   }
+})();
+
+section("M1b P5 (07 Dec 2026): the data home is in Vault by default; a missing directory, a failed drain or an unreadable queue stops the run, and no tool makes the data home");
+await (async () => {
+  /* its mutations: ./data-home.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./data-home.mjs")).run({ ok });
 })();
 
 section("phonePayload builds with names off, whatever the screen shows, and leaves the screen as it was (26 Sep 2026)");
@@ -46376,8 +46387,8 @@ await (async () => {
   ok(Array.isArray(wrongNames) && /does not open the names vault/.test(wrongNames[0]) && Array.isArray(wrongForced) && /does not open the names vault/.test(wrongForced[0]),
     "F13: a passphrase that does not open the live names vault is refused, --force or not, so every envelope shares one: " + JSON.stringify([wrongNames, wrongForced]));
   const inKv = await v(() => live, () => names), inCopy = await v(() => { throw NOT_THERE; }, () => names, true);
-  ok(Array.isArray(inKv) && /already filed in KV "vault-key"/.test(inKv[0]) && Array.isArray(inCopy) && /already filed in 10_Data/.test(inCopy[0]) && !/KV/.test(inCopy[0]),
-    "F13: a key filed in KV or copied in 10_Data is never replaced unasked: " + JSON.stringify([inKv, inCopy]));
+  ok(Array.isArray(inKv) && /already filed in KV "vault-key"/.test(inKv[0]) && Array.isArray(inCopy) && /already filed in the data home's salt_slipkey\.json/.test(inCopy[0]) && !/KV/.test(inCopy[0]),
+    "F13: a key filed in KV or copied in the data home is never replaced unasked: " + JSON.stringify([inKv, inCopy]));
   ok(await v(() => { throw NOT_THERE; }, () => names) === null && await v(() => live, () => names, true, true) === null && await v(() => { throw NOT_THERE; }, () => { throw said("x - 404: Not Found"); }) === null,
     "F13: a first key goes on, with or without a names vault, and --force goes past a filed one");
   const dead = await v(() => { throw said("fetch failed"); }, () => names);

@@ -20,14 +20,68 @@
  {
   "name": "an existing key is replaced unasked",
   "file": "tools/backup-key.mjs",
-  "find": "if (existsSync(join(dir, KEY_FILE)) && !force)",
-  "replace": "if (false)"
+  "find": "if (!filed && !inService) return null;",
+  "replace": "if (!inService) return null;"
  },
  {
   "name": "--force does not go past the refusal",
   "file": "tools/backup-key.mjs",
-  "find": "if (existsSync(join(dir, KEY_FILE)) && !force)",
-  "replace": "if (existsSync(join(dir, KEY_FILE)))"
+  "find": "if (!force && filed)",
+  "replace": "if (filed)"
+ },
+ {
+  "name": "M1b P5: a key in service with no file is minted over",
+  "file": "tools/backup-key.mjs",
+  "find": "if (!filed && !inService) return null;",
+  "replace": "if (!filed) return null;"
+ },
+ {
+  "name": "M1b P5: the first key is refused",
+  "file": "tools/backup-key.mjs",
+  "find": "if (!filed && !inService) return null;",
+  "replace": "if (false) return null;"
+ },
+ {
+  "name": "M1b P5: --force alone replaces the key",
+  "file": "tools/backup-key.mjs",
+  "find": "if (typeof yes !== \"string\" || yes.trim().length < 8)",
+  "replace": "if (false)"
+ },
+ {
+  "name": "M1b P5: seven typed characters are enough",
+  "file": "tools/backup-key.mjs",
+  "find": "yes.trim().length < 8",
+  "replace": "yes.trim().length < 7"
+ },
+ {
+  "name": "M1b P5: the tool never reads the key in service",
+  "file": "tools/backup-key.mjs",
+  "find": "const inService = keyInService(readFileSync(join(REPO, \"wrangler.jsonc\"), \"utf8\"));",
+  "replace": "const inService = null;"
+ },
+ {
+  "name": "M1b P5: the tool drops his typed words",
+  "file": "tools/backup-key.mjs",
+  "find": "yes = at >= 0 ? process.argv[at + 1] : null;",
+  "replace": "yes = null;"
+ },
+ {
+  "name": "M1b P5: a key in service that will not parse is no key",
+  "file": "tools/backup-key.mjs",
+  "find": "let v; try { v = JSON.parse(m[1]); } catch (e) { v = m[1]; }",
+  "replace": "let v; try { v = JSON.parse(m[1]); } catch (e) { return null; }"
+ },
+ {
+  "name": "M1b P5: an empty key in service counts as one",
+  "file": "tools/backup-key.mjs",
+  "find": "return String(v).trim() ? v : null;",
+  "replace": "return v;"
+ },
+ {
+  "name": "M1b P5: the refusal does not say to restore the file",
+  "file": "tools/backup-key.mjs",
+  "find": "  The file is lost or the folder is wrong. A new key",
+  "replace": "  A new key"
  },
  {
   "name": "a foreign object is opened",

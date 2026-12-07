@@ -78,6 +78,27 @@ export function deployVerdict({ revId, deployedId, liveId } = {}) {
   return { act: "deploy", text: "built " + (id || "(no id)") + ", last deployed " + (deployedId || "(none)") };
 }
 
+/* A DRAIN THAT FAILED STOPS THE RUN (M1b P5, 07 Dec 2026, his word "make them stop loudly"). It called fail(), which records,
+ * prints and RETURNS, the fault this file was written for: a drain that could not write into the data home (tools/drain.mjs exits
+ * 2 when that folder is not there, which is how a moved folder ends) went on to build, test, deploy, commit and push without the
+ * phone's queue on disk. `code` is the drain's exit code, `noDrain` and `dry` the run's flags, `dir` the data home it pulls into. */
+export function drainVerdict(code, { noDrain = false, dry = false, dir = "" } = {}) {
+  if (noDrain || dry) return { level: "skip", stop: false, text: "skipped" + (dry ? " (dry run)" : "") };
+  if (code === 0) return { level: "ok", stop: false, text: "KV pulled into the data home, " + dir + ", the phone's keys kept" };
+  return { level: "fail", stop: true, text: "the drain failed (exit " + code + "), so the phone's entries are not on disk in the data home, " + dir + ".\n"
+    + "        Put the folder back or set SALT_DATA, and run this again; or ship without the phone's queue: --no-drain." };
+}
+
+/* A QUEUE FILE THAT CANNOT BE READ STOPS A RUN THAT TOUCHES ANYTHING (M1b P5): the replay check reads both queue files, so
+ * without one it cannot run, and shipping past it could put a double count on the phone. A dry run says so and goes on. `j` is
+ * the file as read, or null when it is missing or not JSON. */
+export function queueVerdict(label, path, j, { dry = false } = {}) {
+  if (j) return { level: "ok", stop: false, text: label + " queue read" };
+  const text = label + " queue unreadable at " + path + ", so the replay check cannot run";
+  return dry ? { level: "warn", stop: false, text }
+    : { level: "fail", stop: true, text: text + ".\n        Nothing ships until it reads: put the file back in the data home, or set SALT_DATA." };
+}
+
 /* THE DESK'S ACCESS SERVICE TOKEN, FOR THE LAPTOP'S /rev READ. Both halves from the environment or
  * nothing: one half alone sends nothing, and the values are never logged or written anywhere. */
 export function accessHeaders(env = {}) {

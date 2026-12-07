@@ -35,7 +35,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { openMaster } from "./payload.mjs";
-import { LEDGER, LEDGER_KEYS, META_KEYS, reader, pricingSnapshot, openSnapshot, termsSnapshot, rewardSnapshot, stockSnapshot, NAME_STOPWORDS, NAME_COLLISIONS, DATA_DIR, areaNameSet, publishedLocalities } from "./book.mjs";
+import { LEDGER, LEDGER_KEYS, META_KEYS, reader, pricingSnapshot, openSnapshot, termsSnapshot, rewardSnapshot, stockSnapshot, NAME_STOPWORDS, NAME_COLLISIONS, DATA_DIR, areaNameSet, publishedLocalities, nameScanVerdict, nameScanRefusal } from "./book.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
@@ -173,6 +173,14 @@ const fail = (m) => { problems.push(m); console.log("  FAIL  " + m); };
 const ok = (m) => console.log("  ok    " + m);
 
 console.log("\nLEDGER EXTRACT" + (CHECK ? " (check only)" : ""));
+/* THE NAME CHECK IS DECIDED FIRST (M1b P5, 07 Dec 2026, his word "make them stop loudly"), before the master is opened, which
+   takes a minute. book.mjs says whether it runs: on the laptop a missing directory REFUSES, naming the file, the folder and the
+   fixes, since for three weeks to 12 Sep 2026 and again once the data home moved on 07 Dec 2026 a wrong folder read as "not on
+   this machine" and passed; off the laptop it stands down with the note, as it always has. */
+const BIO = resolve(DATA_DIR, "salt_bio.json");
+const NAME_SCAN = nameScanVerdict(existsSync(BIO));
+if (NAME_SCAN === "refuse") { console.error(nameScanRefusal(DATA_DIR).join("\n")); process.exit(2); }
+if (NAME_SCAN === "skip") console.log("  note  salt_bio.json is not on this machine, so the name check did not run");
 if (!existsSync(MASTER)) { console.error("  the master is not readable at\n    " + MASTER); process.exit(2); }
 
 const src = readFileSync(MASTER, "utf8");
@@ -295,11 +303,10 @@ for (const key of ["sales", "purchases", "loans", "contacts"]) {
    wrong since the master moved into this repo on 20 Aug 2026: the path pointed at
    <repo>/10_Data, nothing was there, and the gate reported "not on this machine" and passed on
    every run for three weeks. Hard rule 2 keeps salt_bio.json in the project folder deliberately,
-   and DATA_DIR is the one place that knows where that is. */
-const BIO = resolve(DATA_DIR, "salt_bio.json");
+   and DATA_DIR is the one place that knows where that is. BIO and the verdict are read at the top (M1b P5). */
 if (["salt_vault_files.lock","salt_vault_files.lock.recovery","salt_vault_files.journal"].some(file=>existsSync(resolve(DATA_DIR,file))))
   throw new Error("The local vault pair is locked or needs recovery; run pull-vault before the leak check.");
-if (existsSync(BIO)) {
+if (NAME_SCAN === "scan") {
   let names = [], places = [], bioCodes = {};
   try {
     const bio = JSON.parse(readFileSync(BIO, "utf8")).bio || {};
@@ -374,8 +381,6 @@ if (existsSync(BIO)) {
       + ` vocabulary: ${collided.map((n) => n[0] + "*".repeat(n.length - 1)).join(", ")}.`
       + ` Rename the column rather than lengthening that list. See NAME_COLLISIONS in book.mjs.`);
   }
-} else {
-  console.log("  note  salt_bio.json is not on this machine, so the name check did not run");
 }
 
 /* ---- write --------------------------------------------------------------------------- */

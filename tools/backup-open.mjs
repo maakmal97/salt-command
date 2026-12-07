@@ -11,7 +11,7 @@
  *                                                                  a scratch order book and compares every table after
  *
  * <backup.json> is an object from the R2 bucket (npx wrangler r2 object get <bucket>/backup/<date>.json --file <backup.json>).
- * The passphrase is asked for here, hidden, and opens 10_Data\salt_backupkey.json (tools/backup-key.mjs). THE OUTPUTS ARE
+ * The passphrase is asked for here, hidden, and opens the data home's salt_backupkey.json (tools/backup-key.mjs). THE OUTPUTS ARE
  * PLAINTEXT: the decisions and the vault pair's ciphertext as the database held them. Write them under test\tmp or %TEMP%,
  * never into the repo or a synced folder, and delete them when the drill or the restore is done; an existing file is never
  * overwritten.

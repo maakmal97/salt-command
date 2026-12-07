@@ -1,0 +1,116 @@
+[
+ {
+  "name": "a: the data home's default is the retired folder again",
+  "file": "tools/book.mjs",
+  "find": "export const DATA_DIR = process.env.SALT_DATA || \"C:/Users/maakm/Claude/System/Code/Vault/salt\";",
+  "replace": "export const DATA_DIR = process.env.SALT_DATA || `${PROJECT_DIR}/10_Data`;"
+ },
+ {
+  "name": "b: a laptop with no directory is let through, as before",
+  "file": "tools/book.mjs",
+  "find": "offLaptop(env) ? \"skip\" : \"refuse\")",
+  "replace": "offLaptop(env) ? \"skip\" : \"skip\")"
+ },
+ {
+  "name": "b: the gate prints the refusal and opens the master all the same",
+  "file": "tools/ledger.mjs",
+  "find": "if (NAME_SCAN === \"refuse\") { console.error(nameScanRefusal(DATA_DIR).join(\"\\n\")); process.exit(2); }",
+  "replace": "if (NAME_SCAN === \"refuse\") console.error(nameScanRefusal(DATA_DIR).join(\"\\n\"));"
+ },
+ {
+  "name": "c: CI is not read as off the laptop",
+  "file": "tools/book.mjs",
+  "find": "[\"CI\", \"GITHUB_ACTIONS\", \"WORKERS_CI\", \"CLAUDE_CODE_REMOTE\"].some(",
+  "replace": "[\"GITHUB_ACTIONS\", \"WORKERS_CI\", \"CLAUDE_CODE_REMOTE\"].some("
+ },
+ {
+  "name": "d: GitHub Actions is not read as off the laptop",
+  "file": "tools/book.mjs",
+  "find": "\"CI\", \"GITHUB_ACTIONS\", \"WORKERS_CI\"",
+  "replace": "\"CI\", \"WORKERS_CI\""
+ },
+ {
+  "name": "d: Workers Builds is not read as off the laptop",
+  "file": "tools/book.mjs",
+  "find": "\"WORKERS_CI\", \"CLAUDE_CODE_REMOTE\"]",
+  "replace": "\"CLAUDE_CODE_REMOTE\"]"
+ },
+ {
+  "name": "d: a cloud session is not read as off the laptop",
+  "file": "tools/book.mjs",
+  "find": ", \"CLAUDE_CODE_REMOTE\"].some(",
+  "replace": "].some("
+ },
+ {
+  "name": "d: the directory is not scanned where it is, off the laptop",
+  "file": "tools/book.mjs",
+  "find": "(exists ? \"scan\" : offLaptop(env)",
+  "replace": "(exists && !offLaptop(env) ? \"scan\" : offLaptop(env)"
+ },
+ {
+  "name": "d: the refusal does not name the folder it looked in",
+  "file": "tools/book.mjs",
+  "find": "`REFUSED: salt_bio.json is not in the data home, ${dir}, so the name check cannot run",
+  "replace": "`REFUSED: salt_bio.json is not in the data home, so the name check cannot run"
+ },
+ {
+  "name": "e: a failed drain is only a warning",
+  "file": "tools/preflight.mjs",
+  "find": "return { level: \"fail\", stop: true, text: \"the drain failed (exit \"",
+  "replace": "return { level: \"fail\", stop: false, text: \"the drain failed (exit \""
+ },
+ {
+  "name": "e: the drain's stop does not name the data home",
+  "file": "tools/preflight.mjs",
+  "find": "so the phone's entries are not on disk in the data home, \" + dir + \".\\n\"",
+  "replace": "so the phone's entries are not on disk.\\n\""
+ },
+ {
+  "name": "e: a skipped drain reads as a failed one",
+  "file": "tools/preflight.mjs",
+  "find": "if (noDrain || dry) return { level: \"skip\"",
+  "replace": "if (dry) return { level: \"skip\""
+ },
+ {
+  "name": "e: update.mjs prints the drain's stop and builds on",
+  "file": "tools/update.mjs",
+  "find": "if (v.stop) { fail(v.text); process.exit(1); }",
+  "replace": "if (v.stop) { fail(v.text); }"
+ },
+ {
+  "name": "e: an unreadable queue file is only a warning on a real run",
+  "file": "tools/preflight.mjs",
+  "find": "return dry ? { level: \"warn\", stop: false, text }",
+  "replace": "return true ? { level: \"warn\", stop: false, text }"
+ },
+ {
+  "name": "e: update.mjs prints the queue's stop and reads on",
+  "file": "tools/update.mjs",
+  "find": "if (qv.stop) { fail(qv.text); process.exit(1); }",
+  "replace": "if (qv.stop) { fail(qv.text); }"
+ },
+ {
+  "name": "g: the backup key's checks make the data home",
+  "file": "tools/backup-key.mjs",
+  "find": "if (!existsSync(dir)) return noDataHome(dir);",
+  "replace": "process.getBuiltinModule(\"node:fs\").mkdirSync(dir, { recursive: true });"
+ },
+ {
+  "name": "g: the backup key tool makes the data home",
+  "file": "tools/backup-key.mjs",
+  "find": "if (!existsSync(dir)) { console.error(noDataHome(dir).join(\"\\n\")); process.exit(1); }",
+  "replace": "process.getBuiltinModule(\"node:fs\").mkdirSync(dir, { recursive: true });"
+ },
+ {
+  "name": "g: the slip key's seed makes the data home",
+  "file": "tools/seed-vault.mjs",
+  "find": "&& !existsSync(DATA)) { console.error(noDataHome(DATA).join(\"\\n\")); process.exit(2); }",
+  "replace": "&& !existsSync(DATA)) mkdirSync(DATA, { recursive: true });"
+ },
+ {
+  "name": "g: the flip's way back makes the data home",
+  "file": "tools/flip.mjs",
+  "find": "writeFile: (f, text) => { if (!existsSync(dirname(f))) throw new Error(noDataHome(dirname(f)).join(\" \")); writeFileSync(f, text); },",
+  "replace": "writeFile: (f, text) => { process.getBuiltinModule(\"node:fs\").mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); },"
+ }
+]

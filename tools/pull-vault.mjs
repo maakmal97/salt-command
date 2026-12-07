@@ -3,7 +3,7 @@
  * Part B step 10 of his instruction of 08 Sep 2026).
  *
  * Since v528 Add ID on the phone files the party's name and place into the cloud vault, encrypted
- * with the passphrase and never in the queue. The laptop's directory, 10_Data\salt_bio.json, is
+ * with the passphrase and never in the queue. The laptop's directory, the data home's salt_bio.json, is
  * then behind the vault until this runs: it fetches the envelope (ciphertext, an open read),
  * decrypts it here with the passphrase, and adds every code the directory lacks.
  * v628: AND WHERE THE VAULT SPELLS A NAME DIFFERENTLY, THE VAULT'S WINS, because Amend ID on the phone
@@ -14,13 +14,13 @@
  *
  *   node tools/pull-vault.mjs             merge the vault's names into salt_bio.json
  *   node tools/pull-vault.mjs --dry-run   say what would be added, write nothing
- *   node tools/pull-vault.mjs --addr      F14: the places instead, KV "vault-addr" into 10_Data\salt_addr.json, the
+ *   node tools/pull-vault.mjs --addr      F14: the places instead, KV "vault-addr" into the data home's salt_addr.json, the
  *                                         phone's entry winning where it differs and the old one kept as `was`;
  *                                         read through wrangler, since the Worker keys the places' read
  *   node tools/pull-vault.mjs --slip-key  F13: the slip key's envelope, KV "vault-key", proved to open on the passphrase and
- *                                         copied (ciphertext) to 10_Data\salt_slipkey.json, a different copy there kept beside it
+ *                                         copied (ciphertext) to the data home's salt_slipkey.json, a different copy there kept beside it
  *   SALT_VAULT_PASS                       the passphrase, when there is no terminal to ask
- *   SALT_DATA                             override the 10_Data folder
+ *   SALT_DATA                             override the data home (DATA_DIR, tools/book.mjs)
  *
  * The passphrase is asked hidden, used once, never stored or printed. Laptop only.
  */
@@ -109,7 +109,7 @@ async function pullSlipKey(pass, dry) {
   if (r.error) { console.error(r.error); process.exit(1); }
   const file = join(DATA_DIR, "salt_slipkey.json"), text = JSON.stringify(r.envelope, null, 1) + "\n";
   const same = existsSync(file) && readFileSync(file, "utf8") === text;
-  console.log(`slip key updated ${r.envelope.updated || "?"}: it opens on this passphrase; the copy in 10_Data is ${same ? "the same" : existsSync(file) ? "different" : "missing"}.`);
+  console.log(`slip key updated ${r.envelope.updated || "?"}: it opens on this passphrase; the copy in the data home is ${same ? "the same" : existsSync(file) ? "different" : "missing"}.`);
   if (dry || same) { console.log(dry ? "DRY RUN: nothing written." : "Nothing to write."); return; }
   const aside = keepAside(file);
   writeFileSync(file, text);

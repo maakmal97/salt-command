@@ -9,6 +9,8 @@ import { DatabaseSync } from "node:sqlite";
 import { existsSync, readFileSync, readdirSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 class KV { constructor() { this.m = new Map(); } async put(k, v) { this.m.set(k, v); } async get(k, t) { if (!this.m.has(k)) return null; const r = this.m.get(k); return t === "json" ? JSON.parse(r) : r; } }
 class R2 {
@@ -48,7 +50,34 @@ export async function run({ ok }) {
     writeFileSync(join(dPair, K.KEY_FILE), J(file));
     const rHave = await K.backupKeyRefusal(PASS, { dir: dPair });
     ok(Array.isArray(rHave) && /already filed/.test(rHave[0]) && /unreadable/.test(rHave.join(" ")), "a key already on file is never replaced unasked: a new one would leave every backup unreadable: " + J(rHave));
-    ok((await K.backupKeyRefusal(PASS, { dir: dPair, force: true })) === null, "--force goes past that one refusal");
+    /* M1b P5 (07 Dec 2026, his word "make them stop loudly"): --force alone no longer replaces a key; his typed words go beside it */
+    const rForce = await K.backupKeyRefusal(PASS, { dir: dPair, force: true }), rFew = await K.backupKeyRefusal(PASS, { dir: dPair, force: true, yes: "too few" });
+    ok(Array.isArray(rForce) && /--yes/.test(rForce[0]) && /unreadable/.test(rForce.join(" ")) && Array.isArray(rFew),
+      "--force alone is refused, and so are words of seven characters: a new key needs his own typed words beside it: " + J([rForce, rFew]));
+    ok((await K.backupKeyRefusal(PASS, { dir: dPair, force: true, yes: "his own typed words" })) === null, "--force with his typed words goes past that one refusal");
+
+    /* THE KEY IN SERVICE (M1b P5): wrangler.jsonc serves a key and the data home holds no file, so the file is lost or the folder is
+       wrong; a new key would leave every backup sealed to the one in service unreadable, so it is refused unless he types his words */
+    const dSvc = mkdtempSync(join(dir, "svc-")); writeFileSync(join(dSvc, "salt_vault_pair.json"), pairOf(names));
+    const SVC = J(file.pub), rSvc = await K.backupKeyRefusal(PASS, { dir: dSvc, inService: SVC });
+    ok(Array.isArray(rSvc) && /serves a backup key/.test(rSvc[0]) && rSvc[0].includes(dSvc) && /lost or the folder is wrong/.test(rSvc.join(" ")) && /off this disk/.test(rSvc.join(" ")),
+      "a key in service with no key file is refused, naming the folder, and says to restore the file rather than mint: " + J(rSvc));
+    ok((await K.backupKeyRefusal(PASS, { dir: dSvc, inService: SVC, force: true, yes: "his own typed words" })) === null,
+      "and only --force with his typed words puts a new key in its place");
+    const cfg = readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url)), "utf8"), live = K.keyInService(cfg);
+    ok(typeof live === "string" && /"crv":"P-256"/.test(live) && K.keyInService('"BACKUP_PUBLIC_JWK": ""') === null && K.keyInService("{}") === null
+      && K.keyInService('"BACKUP_PUBLIC_JWK": "\\x41"') !== null,
+      "the key in service is read off wrangler.jsonc, an empty or absent one is none, and one that will not parse still counts as a key: " + J([live && live.slice(0, 30)]));
+    /* AND THE TOOL READS IT, as he runs it, in a scratch folder: refused with no file; with --force and typed words it mints there */
+    const tool = fileURLToPath(new URL("../tools/backup-key.mjs", import.meta.url)), dRun = mkdtempSync(join(dir, "run-"));
+    writeFileSync(join(dRun, "salt_vault_pair.json"), pairOf(names));
+    const keyRun = (args) => { const r = spawnSync(process.execPath, [tool, ...args], { env: Object.assign({}, process.env, { SALT_DATA: dRun, SALT_VAULT_PASS: PASS }), encoding: "utf8", timeout: 60000 }); return { status: r.status, out: (r.stdout || "") + (r.stderr || "") }; };
+    const kr1 = keyRun([]);
+    ok(kr1.status === 1 && /serves a backup key/.test(kr1.out) && !existsSync(join(dRun, K.KEY_FILE)),
+      "the tool reads the key wrangler.jsonc serves and refuses to mint over it with no key file: " + J([kr1.status, kr1.out.slice(0, 120)]));
+    const kr2 = keyRun(["--force", "--yes", "his own typed words"]);
+    ok(kr2.status === 0 && /^MINTED/m.test(kr2.out) && existsSync(join(dRun, K.KEY_FILE)),
+      "and with --force and his typed words it mints, into the folder it was given: " + J([kr2.status, kr2.out.slice(0, 120)]));
 
     /* C. THE RESTORE DRILL */
     const migrated = () => {

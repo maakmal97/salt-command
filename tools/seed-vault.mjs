@@ -15,20 +15,20 @@
  *                     (added for the update-names-id workflow, 28 Aug 2026). Required only when
  *                     there is no terminal to ask, e.g. an unattended run. Never commit it,
  *                     never pass it on a shared command line where history is logged.
- *   SALT_DATA         override the 10_Data folder holding salt_bio.json.
+ *   SALT_DATA         override the data home (DATA_DIR, tools/book.mjs) holding salt_bio.json.
  *
  *   node tools/seed-vault.mjs             encrypt the current names and push to KV
  *   node tools/seed-vault.mjs --dry-run   encrypt only; write the envelope (ciphertext) to
  *                                         test/tmp for inspection, push nothing
- *   node tools/seed-vault.mjs --addr      F14: the places instead, 10_Data\salt_addr.json sealed under the SAME
+ *   node tools/seed-vault.mjs --addr      F14: the places instead, the data home's salt_addr.json sealed under the SAME
  *                                         passphrase into KV "vault-addr". Refused unless the passphrase opens the
  *                                         live names vault, and while the live places hold a code the file lacks
  *                                         (--force skips the second check, never the first). Prints codes, never a place.
  *   node tools/seed-vault.mjs --slip-key  F13: mint the slip key, an ECDH P-256 pair. The private half is sealed under the SAME
  *                                         passphrase into KV "vault-key", beside the public half in the clear; the public half
  *                                         alone goes to the Counter's KV "slipkey", and a copy of the envelope (ciphertext) to
- *                                         10_Data\salt_slipkey.json. Refused unless the passphrase opens the live names vault, and
- *                                         while a slip key is filed in KV or in 10_Data: a new one leaves every slip sealed to the
+ *                                         the data home's salt_slipkey.json. Refused unless the passphrase opens the live names vault,
+ *                                         and while a slip key is filed in KV or in the data home: a new one leaves every slip sealed to the
  *                                         old one unreadable (--force goes past that, keeping the old copy beside the new).
  *                                         Lost from KV: npx wrangler kv key put vault-key --path <the copy> --binding SALT_QUEUE --remote
  *   node tools/seed-vault.mjs --slip-pub  F13: the live key's public half to the Counter's KV again, no passphrase; for a
@@ -52,7 +52,7 @@ const AKEY = "vault-addr";   // F14: the places envelope, beside the names, on t
 const KKEY = "vault-key";    // F13: the slip key's private half, sealed, the vault's third envelope
 const PKEY = "slipkey";      // F13: its public half, on the Counter's KV, which the customer's page seals a slip to
 const SLIP_COPY = "salt_slipkey.json";
-import { DATA_DIR } from "./book.mjs";
+import { DATA_DIR, noDataHome } from "./book.mjs";
 const DEFAULT_DATA = DATA_DIR;
 const DATA = process.env.SALT_DATA || DEFAULT_DATA;
 
@@ -256,7 +256,7 @@ export async function seedRefusal(pass, map, read = wrGet) {
     "  Or, if the vault is the thing that is wrong:  node tools/seed-vault.mjs --force"];
 }
 
-/* F14 (28 Sep 2026): THE PLACES, 10_Data\salt_addr.json: {updated, addr: {<code>: {addr, lat, lng, src, at}, _base: {...}}}.
+/* F14 (28 Sep 2026): THE PLACES, the data home's salt_addr.json: {updated, addr: {<code>: {addr, lat, lng, src, at}, _base: {...}}}.
    Only those five fields are sealed, so a `was` the pull keeps, or a note typed beside an entry, never reaches the envelope.
    An entry carries a point, both numbers in range, or an address, or it is named and refused. The file is read here and in
    pull-vault.mjs and nowhere else, and neither prints a place, only codes and counts. */
@@ -407,7 +407,7 @@ export function wrPutPub(jsonPath, exec = execFileSync) {
     { cwd: REPO, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" }));
 }
 /* THE SLIP KEY IS REFUSED ON THE PLACES' FIRST GROUND, AND ONE MORE: the passphrase must open the live names vault, so every
-   envelope shares it and the one unlock opens them all; and a key already filed, in KV or in 10_Data (`copied`), is never
+   envelope shares it and the one unlock opens them all; and a key already filed, in KV or in the data home (`copied`), is never
    replaced unasked, since every slip sealed to it would be lost. --force goes past the second, never the first. Answers the
    lines to refuse with, or null to go on; the reads are the suite's way in. */
 export async function slipSeedRefusal(pass, readKey = wrGetKey, readNames = wrGet, copied = false, force = false) {
@@ -430,12 +430,12 @@ export async function slipSeedRefusal(pass, readKey = wrGetKey, readNames = wrGe
   if (live.stop) return live.stop;
   const inKv = !!(live.j && live.j.vault);
   if (!inKv && !copied) return null;
-  return ["REFUSED: a slip key is already filed" + (inKv ? ' in KV "' + KKEY + '"' : "") + (inKv && copied ? " and" : "") + (copied ? " in 10_Data\\" + SLIP_COPY : "") + ".",
+  return ["REFUSED: a slip key is already filed" + (inKv ? ' in KV "' + KKEY + '"' : "") + (inKv && copied ? " and" : "") + (copied ? " in the data home's " + SLIP_COPY : "") + ".",
     "  A new one leaves every slip sealed to it unreadable. Nothing was pushed.",
     "  To finish a run that stopped part way:  node tools/pull-vault.mjs --slip-key   then   node tools/seed-vault.mjs --slip-pub",
     "  To replace it all the same:  node tools/seed-vault.mjs --slip-key --force"];
 }
-/* the copy in 10_Data is never overwritten: a replaced one is kept beside it under its own moment */
+/* the copy in the data home is never overwritten: a replaced one is kept beside it under its own moment */
 export function keepAside(p) {
   if (!existsSync(p)) return null;
   const to = p.replace(/\.json$/, "_was_" + new Date().toISOString().replace(/[:.]/g, "-") + ".json");
@@ -474,7 +474,7 @@ async function seedSlipKey(pass, dry) {
     process.exitCode = 1; return;
   } finally { try { rmSync(tmp, { force: true }); } catch (e) {} }
   let aside = null;
-  try { aside = keepAside(copy); mkdirSync(DATA, { recursive: true }); writeFileSync(copy, JSON.stringify(envelope, null, 1) + "\n"); } catch (e) {
+  try { aside = keepAside(copy); writeFileSync(copy, JSON.stringify(envelope, null, 1) + "\n"); } catch (e) {
     console.error(`The key is in KV "${KKEY}", but its copy could not be written to ${copy}: ${e.message}`);
     console.error("  Finish with:  node tools/pull-vault.mjs --slip-key   then   node tools/seed-vault.mjs --slip-pub");
     process.exitCode = 1; return;
@@ -580,5 +580,8 @@ async function main(transaction) {
   }
 }
 
+/* M1b P5 (07 Dec 2026): NO TOOL CREATES THE DATA HOME. A missing one is refused here, naming it, before the lock is taken or a
+   passphrase asked; the slip key's copy no longer makes the folder it writes into. */
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href && !existsSync(DATA)) { console.error(noDataHome(DATA).join("\n")); process.exit(2); }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   withVaultFiles(DATA, main).catch(error => { console.error(error.message); process.exitCode = 1; });

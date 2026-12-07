@@ -5,7 +5,7 @@
  * DRY RUN BY DEFAULT. With no flag it reads, checks and prints the plan, every command it would run in order, and writes nothing, anywhere. `--go "<his typed words>"` runs it, once, and only when every precondition below stands:
  *   1  the gate reads TRUE (tools/flip-gate.mjs), which includes 4 Nov 2026 having come
  *   2  this checkout is level with origin/master, no cloud-commit run is in progress or queued, and no approved draft waits unbooked (the fold has nothing left to take: "fold once more, read 0")
- * THE WAY BACK IS WRITTEN FIRST (step 0), before any flag moves: 10_Data/flip-way-back.json, holding the flags as they stand, the Book's revision, the sha and the commands, so a run that
+ * THE WAY BACK IS WRITTEN FIRST (step 0), before any flag moves: the data home's flip-way-back.json, holding the flags as they stand, the Book's revision, the sha and the commands, so a run that
  * stops halfway can be undone by `--back` without this tool's memory. Then, in order, each step checked before the next, a failure stops the run and says how far it got:
  *   3  book_roster on (the tap books an Add ID, a rename, a partner: the fold no longer does)          4  roster-export --init (the watermark, so nothing the fold took is replayed)
  *   5  book_source to book (every guard of S5f-3 stands from here: a load is an import, no laptop approve or update, no mirror re-seed, no fold)
@@ -20,12 +20,12 @@
  *   node tools/flip.mjs --back "<his words>"   the way back */
 import "./cloudflare.mjs";
 import { spawnSync } from "node:child_process";
-import { writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { writeFileSync, existsSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { d1Rows, commandArgs } from "./d1json.mjs";
 import { judge, collect, say, bookHeaders, bookFetch, shellFor } from "./flip-gate.mjs";
-import { DATA_DIR } from "./book.mjs";
+import { DATA_DIR, noDataHome } from "./book.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const WAY_BACK = join(DATA_DIR, "flip-way-back.json");   /* the project's own data folder, which is never committed: the way back must survive this run */
@@ -48,7 +48,8 @@ export function realIo(env = process.env) {
     get: async (path) => {
       const r = await bookFetch(base + path, { headers: bookHeaders(env) }); return { status: r.status, body: await r.json().catch(() => ({})) };
     },
-    writeFile: (f, text) => { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); },
+    /* M1b P5 (07 Dec 2026): no tool creates the data home, so the way back is refused, naming the folder, before any flag moves */
+    writeFile: (f, text) => { if (!existsSync(dirname(f))) throw new Error(noDataHome(dirname(f)).join(" ")); writeFileSync(f, text); },
     now: () => new Date().toISOString(),
     collect, judge,
   };

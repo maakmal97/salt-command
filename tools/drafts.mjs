@@ -207,7 +207,7 @@ function draft() {
 /* THE LAPTOP'S OWN ROAD, routed through the same gate (v305).
  *
  * The phone's entries are drafted in the cloud the moment they arrive. The desk's own queue,
- * 10_Data\salt_queue.json, never goes near the cloud at all: it is written by serve_desk.py
+ * the data home's salt_queue.json, never goes near the cloud at all: it is written by serve_desk.py
  * when a transaction is entered on the laptop, and until now the daily run folded it straight
  * into the master. That was the second ungated road, and leaving it open would have made the
  * approval step something you could walk around without noticing.

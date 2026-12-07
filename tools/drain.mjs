@@ -2,7 +2,7 @@
  *
  * ITS ROLE CHANGED AT v305 AND THE OLD ONE MUST NOT COME BACK. It used to be the road a
  * phone entry took into the ledger: serve_desk.py ran it every sixty seconds and the daily
- * run folded 10_Data/salt_queue_cloud.json into the master. That road bypassed the approval
+ * run folded the data home's salt_queue_cloud.json into the master. That road bypassed the approval
  * step of v302, so a phone entry became a real ledger row with nobody having read the row.
  * It was also a DESTRUCTIVE read racing the cloud drafter, and winning: an entry posted at
  * 14:41 on 16 Aug was on disk and gone from KV by 14:52, with nothing left to draft.
@@ -46,7 +46,7 @@
  *                                      the blob holds an entry or cannot be read, and says why.
  *   A device key that cannot be parsed is NAMED by every mode and deleted by none.
  *
- * Env:  SALT_DATA overrides the 10_Data folder. Uses the machine's existing wrangler auth;
+ * Env:  SALT_DATA overrides the data home (DATA_DIR, tools/book.mjs). Uses the machine's existing wrangler auth;
  *       an unattended run may need CLOUDFLARE_API_TOKEN set.
  */
 

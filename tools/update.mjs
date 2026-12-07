@@ -7,8 +7,8 @@
  *
  * The chain:
  *   1  preflight   git locks, the master, its version and its watermark
- *   2  drain       KV -> 10_Data/salt_queue_cloud.json          (skip with --no-drain)
- *   3  queues      what is still pending, on BOTH queues, and the replay check
+ *   2  drain       KV -> the data home's salt_queue_cloud.json (skip with --no-drain); a failed drain stops the run
+ *   3  queues      what is still pending, on BOTH queues, and the replay check; a queue file it cannot read stops it
  *   4  build       master -> public/desk.html, then whether there is anything to ship
  *   5  test        the suite, then the whole gate (tools/gate.mjs) before anything deploys
  *   6  deploy      only when the phone does not serve rev.json's id and .deployed.json does not name it
@@ -47,6 +47,7 @@ import { aheadVerdict } from "./preflight.mjs";
 import { idleVerdict } from "./preflight.mjs";
 import { deployVerdict } from "./preflight.mjs";
 import { accessHeaders } from "./preflight.mjs";
+import { drainVerdict, queueVerdict } from "./preflight.mjs";
 import { fileURLToPath } from "node:url";
 import { refuseIfBook } from "./source-flag.mjs";
 
@@ -175,15 +176,15 @@ else ok("no stale git locks");
 
 /* ---- 2. drain -------------------------------------------------------------------- */
 step(2, "drain the phone queue");
-if (NO_DRAIN) {
-  ok("skipped" + (DRY ? " (dry run)" : ""));
-} else {
+{
   /* --keep, 09 Sep 2026: this ran the drain's DEFAULT mode, which deletes each phone's queue key
      from KV after pulling it, the destructive read drain.mjs's own header says must not come back
-     (it raced the cloud drafter on 16 Aug and lost an entry). The file is all this run needs. */
-  const r = sh("node", ["tools/drain.mjs", "--keep"]);
-  if (r.code !== 0) fail("drain failed, so phone entries may not be on disk");
-  else ok("KV pulled into 10_Data, the phone's keys kept");
+     (it raced the cloud drafter on 16 Aug and lost an entry). The file is all this run needs.
+     M1b P5 (07 Dec 2026): A FAILED DRAIN STOPS HERE, before the build (drainVerdict, tools/preflight.mjs, says why). */
+  const r = NO_DRAIN ? null : sh("node", ["tools/drain.mjs", "--keep"]);
+  const v = drainVerdict(r && r.code, { noDrain: NO_DRAIN, dry: DRY, dir: DATA });
+  if (v.stop) { fail(v.text); process.exit(1); }
+  ok(v.text);
 }
 
 /* ---- 3. queues, and the replay check --------------------------------------------- */
@@ -200,8 +201,9 @@ const qFiles = [
    matters: is something still queued that the ledger already carries? */
 let pending = [];
 for (const [label, path] of qFiles) {
-  const j = readJson(path, null);
-  if (!j) { warn(`${label} queue unreadable at ${path}`); continue; }
+  const j = readJson(path, null), qv = queueVerdict(label.trim(), path, j, { dry: DRY });
+  if (qv.stop) { fail(qv.text); process.exit(1); }   /* M1b P5: the replay check below cannot run without it */
+  if (!j) { warn(qv.text); continue; }
   const all = Array.isArray(j.queue) ? j.queue : [];
   const above = all.filter(e => e && e.at && MARK && e.at > MARK);
   ok(`${label}: ${all.length} held, ${above.length} above the watermark, updated ${j.updated || "(none)"}`);
