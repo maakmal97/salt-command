@@ -33650,8 +33650,6 @@ await (async () => {
 
 section("Fold 2.2: the re-seed skips a book the mirror already carries, and nothing drafts while the mirror has no snapshot");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* E11 OF THE STREAMLINING PLAN (26 Sep 2026). `snapshot.sha` hashed the raw extract, stamps and all, so it never
      matched and every deploy run seeded again: an import in which D1 answers no query. The hash is now the book
      without its stamps, an unchanged book is not seeded, and the seed takes the snapshot row out first and puts it
@@ -33660,6 +33658,8 @@ await (async () => {
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the seed and the drafter were not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const D = await import("../tools/d1.mjs");
   const { runDrafter } = await import("../src/drafter.js");
   const O = await import("../stmt/orders.js");
@@ -34263,7 +34263,7 @@ await (async () => {
      ask for it that same evening. Driven through deskMove { ledger }, the road tellSite takes, on the real clock. */
   const O = await import("../stmt/orders.js");
   const kv = new KV(), env = { ORDERBOOK: bk.ns, ORDER_STORE: "object", STMT: kv };
-  const u = "aaaa-1111", id = "20260920010000-abcd1234", key = "order:" + u + ":" + id;
+  const u = "aaaa-1111", id = "20260920010000-abcd1234";
   bk.book.append(null, u, id, { kind: "copy", at: "2026-09-20T01:00:00Z", order: { id, u, at: "2026-09-20T01:00:00Z", status: "acknowledged", product: "salt", qty: 5, unit: 100,
     total: 500, delivery: 0, mode: "collect", paid: 0, payments: [], moved: 0, movedOn: null, history: [], msgs: [] } }, null);
   /* two of five handed over and paid for, weeks ago */
@@ -34289,7 +34289,7 @@ await (async () => {
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
   /* F10 (his Q9b of 28 Sep 2026): T is the handover day (movedOn), so the ask comes at the first chase slot two days after
-     the goods went. Driven through scheduled() on the KV road against a stubbed push service, the kind read back off each
+     the goods went. Driven through scheduled() on the order book against a stubbed push service, the kind read back off each
      phone's own side, as S12 12.3 drives the chase. Every order is paid, so the chase itself wakes nobody here. Since V5
      (29 Sep 2026) the chase's first slot of the day is 08:00, so the ask comes then. */
   const O = await import("../stmt/orders.js");
@@ -35204,13 +35204,13 @@ await (async () => {
 
 section("S11 11.1: the card's preview drafts the pending row an Accept would make, against the mirror, and stores nothing");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* HIS DECISION D6 OF 24 SEP 2026: his tap approves the ROW, so the row is on the card before his yes, drafted by
      the drafter from exactly the entry an Accept queues. The judges' list: never /draft-now?dry=1 drawn as the row. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the preview was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
   const { reconcileOrders, CUSTOMER_SEES, toldOf } = await import("../src/orders.js");
@@ -35242,7 +35242,8 @@ await (async () => {
   };
   const o = (await O.placeOrder(senv, U, { product: "salt", qty: 2, mode: "deliver", place: "by the old market", unit: 80, total: 160, week: "" })).order;
   const kvOf = (kv) => JSON.stringify([...kv.m.entries()].sort());
-  const before = { d: kvOf(dkv), s: kvOf(skv) };
+  const bookOf = () => JSON.stringify(bk.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map((t) => [t.name, bk.db.prepare('SELECT * FROM "' + t.name + '"').all()]));
+  const before = { d: kvOf(dkv), s: kvOf(skv), b: bookOf() };
 
   const p1 = await call("/orders/" + o.id + "/preview", { delivery: 15 });
   const j = p1.j;
@@ -35265,9 +35266,9 @@ await (async () => {
   /* STORES NOTHING: not a draft, not a refusal, not a queue entry, not a mark on the order */
   const drafts = () => db.prepare("SELECT COUNT(*) AS n FROM draft").get().n + db.prepare("SELECT COUNT(*) AS n FROM refused").get().n;
   const site1 = (await O.allOrders(senv, true)).find((x) => x.id === o.id);
-  ok(drafts() === 0 && kvOf(dkv) === before.d && kvOf(skv) === before.s && site1.status === "placed" && !site1.queued && !site1.ledgerKey && !site1.sync,
+  ok(drafts() === 0 && kvOf(dkv) === before.d && kvOf(skv) === before.s && bookOf() === before.b && site1.status === "placed" && !site1.queued && !site1.ledgerKey && !site1.sync,
     "and it stores nothing anywhere: no draft, no queue entry, no key on either store, no mark on the order: "
-    + JSON.stringify({ drafts: drafts(), desk: kvOf(dkv) === before.d, site: kvOf(skv) === before.s, status: site1.status, queued: site1.queued || null }));
+    + JSON.stringify({ drafts: drafts(), desk: kvOf(dkv) === before.d, site: kvOf(skv) === before.s, book: bookOf() === before.b, status: site1.status, queued: site1.queued || null }));
 
   /* THE DIGEST IS WHAT HE WAS SHOWN: the same row twice is one digest; a charge or a pricing version moves it */
   const p2 = await call("/orders/" + o.id + "/preview", { delivery: 15 });
@@ -35330,14 +35331,14 @@ await (async () => {
 
 section("S11 11.10: a customer's withdrawal drops the queued acknowledgement only while its row is pending, and nothing paid");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* THE STUDY'S F12, and the judges' list: a withdrawal before the row folded cost him an approval of a row for a
      dead order and then an approval of its Cancellation. It now drops the pending row, and ONLY a pending one: an
      approved row is never dropped by a withdrawal. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the withdrawal was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
   const { reconcileOrders } = await import("../src/orders.js");
@@ -35419,8 +35420,6 @@ await (async () => {
 
 section("S11 11.11: Accept approves the pending row in the desk Worker only on an exact match, and moves the order only then");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* HIS DECISION D6 OF 24 SEP 2026, and the judges' list: no one-tap approval without the exact server-side match
      PROVED RED. Accept rechecks the preview, queues the row, and the drafter approves it where it drafts it only if
      the real draft equals the preview in every field, every flag and the pricing version. Anything different waits
@@ -35428,6 +35427,8 @@ await (async () => {
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so Accept was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { reconcileOrders, deskPass } = await import("../src/orders.js");
   const deskW = (await import("../src/worker.js")).default, stmtW = (await import("../stmt/worker.js")).default;
@@ -35539,8 +35540,6 @@ await (async () => {
 
 section("V5b2a (29 Sep 2026): the desk Worker decides at Accept that an order is paid in advance when what they owe at once with it is over RM 250, and his yes covers it");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const obk1 = HK.orderBook({});
   /* HIS ANSWERS OF 29 SEP 2026: RM 250 owed at once, across every book, for everyone. Fable's review of the plan: the Worker
      decides from the book and the site's own orders, never the phone; the verdict rides on the entry and in the digest, so
      applyPre matches only what he was shown, and the order is moved with it. Driven on the real schema as S11 11.11 is;
@@ -35554,6 +35553,8 @@ await (async () => {
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so Accept was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const obk1 = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const deskW = (await import("../src/worker.js")).default, stmtW = (await import("../stmt/worker.js")).default;
   const db = new DatabaseSync(":memory:");
@@ -35708,8 +35709,6 @@ await (async () => {
 
 section("Step 2.1 (29 Sep 2026): the price he sets at Accept drafts that one order's row at it, never under the floor, his yes covering it, and moves nothing else");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* HIS Q10 OF 28 SEP 2026: "Admin will be able to amend the order price at acknowledgement ... solely at acknowledgement of
      order. Not total repricing of the board." Up or down, never under the floor, the customer seeing the new total with what
      they placed it at beside it. Driven on the real schema as V5b2a is; every code, username and order id is invented. Each
@@ -35717,6 +35716,8 @@ await (async () => {
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the price at Accept was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const E = (await import("../engine/position.mjs")).default;
   const deskW = (await import("../src/worker.js")).default, stmtW = (await import("../stmt/worker.js")).default;
@@ -35844,8 +35845,6 @@ await (async () => {
 
 section("Fold 2.1: the orders queue is one KV key an entry, read beside the old blob, pruned once committed, and the blob retired only empty");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* q:orders was one blob that three roads read, appended to and wrote back whole, and nothing took a folded stage
      out. An entry now takes q:orders:<at>; the blob is read and never appended to, the drafter prunes what is
      committed from both shapes, and `drain.mjs --retire-orders-blob` deletes the blob only once it is empty. Driven
@@ -35853,6 +35852,8 @@ await (async () => {
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the orders queue was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { queueSale, dropAck, dropQueued, pendingEntry, reconcileOrders } = await import("../src/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
@@ -35996,14 +35997,14 @@ await (async () => {
 
 section("S11 11.12: Collected, Cash received and Received are a yes for a row not drafted yet, spent only if the row equals it");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* HIS DECISION D6: each later stage is one tap. Before the first row lands it is a PRE-APPROVAL of that exact row,
      applied when the row is drafted and only if equal; the judges' list: a later stage never waits SILENTLY on the
      pending row, so the answer says it waits, in words the card can print. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the later stages were not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { reconcileOrders, deskPass } = await import("../src/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
@@ -36134,14 +36135,14 @@ await (async () => {
 
 section("S11 11.13: a site-made row he rejects is written back to its order, and its move is offered again under a fresh entry");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* HIS DECISION D6, and the study's F1: a Reject on a site-made draft dropped the entry while the order kept the
      mark that the ledger was told, so the order and the book parted for good. The rejection is written back to the
      order, and the same move is offered again: a fresh entry, a new draft id, approved only if equal. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so offering again was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { reconcileOrders, deskPass, againOrder, offBook, claimOrderFlight } = await import("../src/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
@@ -39078,8 +39079,6 @@ await (async () => {
 
 section("S11 merge: Close at what was handed over is a yes for its own Correction, spent only if equal, and offered again once he rejects it");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* The card's 11.9 posts a close to the Worker's handed route (11.12) as {qty, close}. The site makes it a close, whose
      row is ONE Correction restating size and total (closeEntry); the route took his yes as the digest of a plain
      handover, which that row never equals, so every close waited under Approve unmarked, and a close at what was
@@ -39088,6 +39087,8 @@ await (async () => {
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the close was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { reconcileOrders, deskPass } = await import("../src/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
@@ -39167,8 +39168,6 @@ await (async () => {
 
 section("S11 merge: the card drives the real desk Worker, drawing the preview it answers and saying what each yes did");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* The two halves of stage 11 were built apart: the card against a stand-in for the routes, the routes against no
      card. Here the card's fetch is the desk Worker itself, over a real D1 schema and the real site. The preview's
      cost, margin, floor and usual are objects, which the card read as bare figures, so it drew "no floor" on every
@@ -39177,6 +39176,8 @@ await (async () => {
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the card was not driven against the Worker"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const deskW = (await import("../src/worker.js")).default, stmtW = (await import("../stmt/worker.js")).default;
   const db = new DatabaseSync(":memory:");
@@ -39216,8 +39217,6 @@ await (async () => {
 
 section("S11 merge: a move whose row he rejected is offered again from its own card, under a fresh entry booked only if equal");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* HIS DECISION D6: rejecting a site-made draft writes back to the order and offers the move again. The Worker offers
      it (11.13: `again` on GET /orders, the stage's own tap, POST /orders/<id>/again) and the card drew none of it, so a
      rejected row could only be read about. The card now offers each: a later move by its own ghost, and a pending row
@@ -39225,6 +39224,8 @@ await (async () => {
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the offer was not driven against the Worker"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { reconcileOrders, deskPass } = await import("../src/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
@@ -39298,14 +39299,14 @@ await (async () => {
 
 section("06 Oct 2026: a close under what they paid is one tap, its yes spent on its row, the answer and the card naming the refund");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* Found in review (S11 fix): an order paid RM 300 and closed at 1 unit of 3 had nothing booking the RM 200 as money owed
      back, so the close waited under Approve. The fold raises that refund now (refundOnOverpay, test/close-refund.mjs), so
      the close files his yes like any other, the drafter spends it on the Correction, and the answer says what opens. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the close was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { reconcileOrders, deskPass } = await import("../src/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
@@ -39362,14 +39363,14 @@ await (async () => {
 
 section("S11 fix: a yes for a stage the site makes is spent on its own row, never an older row of the same stage");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* Found in review: Collected 3, tapped while an older handover row waited under Approve, spent its yes on that older
      row at the tap, marking it "differs"; the row he said yes to then waited unmarked. A yes the site's own stage
      answers is spent only on a row carrying the figures he was shown, and never tested at the tap. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the yes was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { reconcileOrders } = await import("../src/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
@@ -39440,13 +39441,13 @@ await (async () => {
 
 section("S11 fix: a second cash tap before the first row lands books both, a yes carrying its own entry never voided");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* Found in review: two Cash received taps on one order before its first row landed each raised what the site counts as
      paid, and the second yes voided the first while its Fulfilment was still unqueued, so only one reached the book. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the cash was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { deskPass } = await import("../src/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
@@ -39494,8 +39495,6 @@ await (async () => {
 
 section("S11 fix: an Accept whose yes a fault left unspent, or whose order was never told, is settled and told again");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* Found in review: a D1 fault while his yes was being spent left it waiting for good. His approval under Approve then
      moved nothing (only a yes marked "differs" was flipped), Accept answered "being drafted" for ever, and a withdrawal
      after the row landed queued no Cancellation, the order never having been marked. Now his approval spends a waiting
@@ -39503,6 +39502,8 @@ await (async () => {
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the faults were not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
   const deskW = (await import("../src/worker.js")).default, stmtW = (await import("../stmt/worker.js")).default;
@@ -39577,14 +39578,14 @@ await (async () => {
 
 section("S11 fix: a close he rejects gives the row back its name, and offered again moves it once more");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* Found in review: the order took the name its close would leave when the close was QUEUED. Rejected, the close never
      landed, so every later stage waited for a row that would never exist, and the return leg could not find the row.
      A rejected close now gives the order back the key the row still carries; offered again, it moves it once more. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the close was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { reconcileOrders, closedKey } = await import("../src/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
@@ -39680,14 +39681,14 @@ await (async () => {
 
 section("S11 fix: an order whose Accept is given and waiting reads as that, never as a new order to accept again");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* Found in review: an Accept whose row differed (or was still being drafted) left the order Placed, and the card drew it
      as a brand-new order, Accept open and counted in Waiting on you and Today, while its row also counted under Approve.
      GET /orders now says the yes is given (`yes`), and the card says where it waits and offers no second Accept. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the order list was not read against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const deskW = (await import("../src/worker.js")).default, stmtW = (await import("../stmt/worker.js")).default;
   const db = new DatabaseSync(":memory:");
@@ -39713,8 +39714,6 @@ await (async () => {
 
 section("S11 fix: a stage waiting on a row his yes approved says the fold is left, never to approve it under Approve");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* Found in review: Collected tapped straight after Accept waited for the pending row with the words "approve it under
      Approve", but his yes had approved that row already and Approve no longer listed it; the card's own fallback said the
      same of a handover he had tapped. Now the wait says the row is approved and the next fold lands it, and the card sends
@@ -39722,6 +39721,8 @@ await (async () => {
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the wait was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { reconcileOrders } = await import("../src/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
@@ -46472,8 +46473,6 @@ await (async () => {
 
 section("V4a 2: an order of another book finds its own row at every stage beside a salt twin, keyed as before V4a and after the minute re-keys it");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* Driven through both Workers over the real schema. Each party holds a salt order and an oil order on one day for one
      figure, so the key before V4a named both rows alike; the oil order is then marked with that key, as an Accept before
      V4a wrote it and as every order of another book on the site carries with no pass to re-key it (rekeyOrders, retired 21 Nov 2026).
@@ -46483,6 +46482,8 @@ await (async () => {
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the stages were not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const { reconcileOrders, deskPass, tellSite, ackOnApproval, rejectedOnOrder, closedKey } = await import("../src/orders.js");
   const { runDrafter } = await import("../src/drafter.js");
@@ -48977,13 +48978,13 @@ await (async () => {
 
 section("Step 2 (30 Sep 2026): the first handover of an order with a wanted day redates its row to the handover's day, the order's key following");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   /* The Pending row stays on the acknowledgement's day; the first later handover moves it on its own Correction.
      The key follows, later stages wait, rejection restores the old key, and offering again moves it once more. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the redate was not driven against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const O = await import("../stmt/orders.js");
   const E = (await import("../engine/position.mjs")).default;
   const { rejectedOnOrder, tellSite, handoverEntry, closeEntry } = await import("../src/orders.js");
@@ -53240,11 +53241,11 @@ await (async () => {
    Behaviour is the row written: the drafted row equals the row the drafter writes off a fresh read. Invented codes only. */
 section("Perf: a tick, a tap and its tail read the mirror once, and the row they write is the row a fresh read drafts");
 await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the mirror's reads were not counted against the real schema"); return; }
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const D = await import("../tools/d1.mjs");
   const { bookOnce, readBook, draftRow } = await import("../src/drafter.js");
   const O = await import("../stmt/orders.js");
