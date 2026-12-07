@@ -15637,7 +15637,7 @@ await (async () => {
   } finally { rm41(tmp41, { recursive: true, force: true }); }
 })();
 
-section("S4 4.2: Place carries the stamp of the list it was read from, and a moved list answers 409 with itself, on both roads");
+section("S4 4.2: Place carries the stamp of the list it was read from, and a moved list answers 409 with itself");
 await (async () => {
   /* The site compares two strings and prices nothing: the stamp Place carries against the one on the account's record
      now. A moved list is refused with the list as it stands, sealed, so the page can show the new price before placing,
@@ -15676,8 +15676,8 @@ await (async () => {
     const unstamped = await place(order({ rid: rid("s5") }));
     return { same, stale, empty, bare, n1, retry, own, unstamped, n2: await count() };
   };
-  for (const store of [null, "object"]) {
-    const nm = store || "kv", R = await run42(store);
+  for (const store of ["object"]) {
+    const nm = store, R = await run42(store);
     ok(R.same.status === 200 && R.same.b.ok === true && R.same.b.order && R.same.b.order.total === 120,
       nm + ": a placement carrying the stamp on the account's list now is placed: " + JSON.stringify([R.same.status, R.same.b.error]));
     ok(R.stale.status === 409 && R.stale.b.ok === false && R.stale.b.error === "prices moved" && JSON.stringify(R.stale.b.prices) === JSON.stringify(sealed42("d-one"))
@@ -25207,17 +25207,20 @@ await (async () => {
     "the mark is the hour itself, so a tick that fires twice inside one hour is the same bucket");
 
   /* ---- the tick, driven ---- */
+  const HK7 = await import("../test/orderbook-harness.mjs");
+  const bk7 = HK7.orderBook({});
   const kv7 = new KV();
   const kp7 = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  const env7 = { STMT: kv7, STMT_VAPID_PUBLIC_KEY: "pub7",
+  const env7 = { STMT: kv7, ORDERBOOK: bk7.ns, ORDER_STORE: "object", STMT_VAPID_PUBLIC_KEY: "pub7",
     STMT_VAPID_PRIVATE_JWK: JSON.stringify(await crypto.subtle.exportKey("jwk", kp7.privateKey)),
     STMT_VAPID_SUBJECT: "mailto:a@b.test" };
   const put = (k, v) => kv7.put(k, JSON.stringify(v));
+  const seed = (o) => bk7.book.append(null, o.u, o.id, { kind: "copy", at: o.movedOn + "T00:00:00Z", order: o }, null);
   /* one holding an advance, one who owes nothing, one who has not been handed anything, and his test account */
-  await put("order:aaaa-bbbb:20260918000000-a1", ord({ id: "20260918000000-a1", u: "aaaa-bbbb", moved: 2, paid: 50 }));
-  await put("order:cccc-dddd:20260918000000-c1", ord({ id: "20260918000000-c1", u: "cccc-dddd", moved: 2, paid: 200 }));
-  await put("order:eeee-ffff:20260918000000-e1", ord({ id: "20260918000000-e1", u: "eeee-ffff", moved: 0, paid: 0 }));
-  await put("order:0000-0000:20260918000000-t1", ord({ id: "20260918000000-t1", u: "0000-0000", moved: 2, paid: 0 }));
+  seed(ord({ id: "20260918000000-a1", u: "aaaa-bbbb", moved: 2, paid: 50 }));
+  seed(ord({ id: "20260918000000-c1", u: "cccc-dddd", moved: 2, paid: 200 }));
+  seed(ord({ id: "20260918000000-e1", u: "eeee-ffff", moved: 0, paid: 0 }));
+  seed(ord({ id: "20260918000000-t1", u: "0000-0000", moved: 2, paid: 0 }));
   for (const u of ["aaaa-bbbb", "cccc-dddd", "eeee-ffff", "0000-0000"])
     await put("push:" + u + ":aa11", { endpoint: "https://push.example/" + u, at: "2026-09-18T00:00:00Z" });
 
@@ -25251,17 +25254,16 @@ await (async () => {
     await tick("2026-09-18T10:00:00Z");
     ok(hit.length === 2 && hit[1].url === "https://push.example/aaaa-bbbb",
       "and the next slot chases again, because it is still unpaid, until it is paid");
-    ok(Number(await kv7.get(O7.CHASE_KEY("aaaa-bbbb"))) === O7.hourOf("2026-09-18T10:00:00Z")
-      && (kv7.opts.get(O7.CHASE_KEY("aaaa-bbbb")) || {}).expirationTtl === 7200,
-      "the mark is the hour, and it expires on its own so a customer who settles up leaves nothing behind");
+    ok(Number(bk7.book.meta("chased:aaaa-bbbb")) === O7.hourOf("2026-09-18T10:00:00Z"),
+      "the mark is the hour");
     /* paid in full: the chase stops of its own accord */
-    await put("order:aaaa-bbbb:20260918000000-a1", ord({ id: "20260918000000-a1", u: "aaaa-bbbb", moved: 2, paid: 200 }));
+    seed(ord({ id: "20260918000000-a1", u: "aaaa-bbbb", moved: 2, paid: 200 }));
     await tick("2026-09-19T02:00:00Z");
     ok(hit.length === 2, "and once it is paid the chase stops, with nothing to turn off");
     ok(logs.some((l) => /^chase: /.test(l)), "every tick that did anything says so in the log, because a silent push path is a silent failure");
     /* a Worker with no push key wakes nobody and does not throw */
-    await put("order:aaaa-bbbb:20260918000000-a2", ord({ id: "20260918000000-a2", u: "aaaa-bbbb", moved: 2, paid: 0 }));
-    await tick("2026-09-19T10:00:00Z", { STMT: kv7 });
+    seed(ord({ id: "20260918000000-a2", u: "aaaa-bbbb", moved: 2, paid: 0 }));
+    await tick("2026-09-19T10:00:00Z", { STMT: kv7, ORDERBOOK: bk7.ns, ORDER_STORE: "object" });
     ok(hit.length === 2, "a Worker with no push key configured wakes nobody, and the tick does not throw");
   } finally { globalThis.fetch = realFetch7; }
 
@@ -30354,16 +30356,18 @@ await (async () => {
   const un = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("test-secret", un);
   const rec = { u: un, issued: "2026-09-01", issues: ["2026-09-01"], verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
     env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) };
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
   const kv = new KV(); await kv.put("u:" + un, JSON.stringify(rec));
-  const senv = { STMT: kv, STMT_DESK_KEY: "desk-key" };
+  const senv = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bk.ns, ORDER_STORE: "object" };
   const sj = (path, body, headers = {}) => new Request("https://k7m3p2.example" + path,
     { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
   const call = async (path, body, headers) => { const r = await stmtW.fetch(sj(path, body, headers), senv); return { status: r.status, b: await r.json() }; };
   const S = { "X-Stmt-Session": (await call("/open", { u: un, password: pw })).b.session };
   const D = { "X-Stmt-Desk": "desk-key" };
-  const orderKeys = () => [...kv.m.keys()].filter((k) => k.startsWith("order:" + un + ":"));
+  const orderKeys = () => bk.db.prepare("SELECT oid FROM ord WHERE u = ?").all(un).map((r) => r.oid);
   const place = (extra) => call("/orders", Object.assign({ product: "salt", qty: 1, mode: "collect", unit: 110, total: 110, week: "2026-09-14" }, extra), S);
-  const stored = async (id) => kv.get("order:" + un + ":" + id, "json");
+  const stored = async (id) => bk.book.order(un, id);
 
   /* ---- Place, twice with one id: one order, and the second answer is the first ---- */
   const ridA = "a1".repeat(16);
@@ -30371,9 +30375,7 @@ await (async () => {
   ok(p1.b.ok && p2.b.ok && p1.b.order && p2.b.order && p2.b.order.id === p1.b.order.id && orderKeys().length === 1,
     "a placement sent twice under one request id stores one order and answers the second with the first: "
     + JSON.stringify({ first: p1.b.order && p1.b.order.id, second: p2.b.order && p2.b.order.id, stored: orderKeys().length }));
-  const kept = kv.opts.get(O.RID_KEY(un, ridA));
-  ok(!!(await kv.get(O.RID_KEY(un, ridA))) && kept && kept.expirationTtl === 86400,
-    "the id is kept for a day and no longer: " + JSON.stringify(kept));
+  ok(!!bk.book.event("c:" + un + ":place:" + ridA), "the id is kept, as the placement's own event id in the book");
   await place({}); await place({});
   ok(orderKeys().length === 3, "and a placement with no id is taken as before, so two taps are two orders: " + orderKeys().length);
 
@@ -30388,7 +30390,7 @@ await (async () => {
     "a payment (a claim since S6) sent twice under one request id is recorded once: " + JSON.stringify({ claimed: afterPay.claimed, payments: afterPay.payments.length, answer: y2.b.order && y2.b.order.claimed }));
   const y3 = await call("/orders/" + id + "/pay", { amount: 30, method: "tngbiz", rid: "c3".repeat(16) }, S);
   ok(y3.b.ok && +(await stored(id)).claimed === 60, "and a payment under a new id is a new payment: " + (await stored(id)).claimed);
-  const other = orderKeys().map((k) => k.split(":")[2]).find((x) => x !== id);
+  const other = orderKeys().find((x) => x !== id);
   const y4 = await call("/orders/" + other + "/pay", { amount: 30, method: "tngbiz", rid: ridB }, S);
   ok(y4.status === 409 && !y4.b.ok && +(await stored(other)).paid === 0,
     "an id answers only for the order it was filed against: " + JSON.stringify({ status: y4.status, error: y4.b.error }));
@@ -30503,68 +30505,6 @@ await (async () => {
       "and one a claim: Yes, I sent tapped again carries the same id, and a different figure is a new claim with a new one: "
       + JSON.stringify({ yr, ya }));
   } finally { try { dom.window.close(); } catch (e) { /* closed */ } }
-})();
-
-section("A stored move answers as stored: the shared marks written after the order are best effort");
-await (async () => {
-  /* Stage 1 of the Counter redesign, fold 1.16. The order was put first and the shared marks after
-     it, and KV throws on a second write to one key inside a second, so a busy mark answered 500 on a
-     move already stored: the page said "The order was not placed." of an order that was, and the
-     customer placed it again. */
-  const O = await import("../stmt/orders.js");
-  const stmtW = (await import("../stmt/worker.js")).default;
-  const C = await import("../tools/stmt-crypto.mjs");
-  class Busy extends KV {
-    constructor() { super(); this.busy = []; }
-    async put(k, v, o) { if (this.busy.some((b) => k === b || k.startsWith(b))) throw new Error("KV PUT failed: 429 Too Many Requests"); return super.put(k, v, o); }
-  }
-  const un = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("test-secret", un);
-  const kv = new Busy();
-  await kv.put("u:" + un, JSON.stringify({ u: un, issued: "2026-09-01", issues: ["2026-09-01"], verifier: await C.makeVerifier(pw),
-    wrap: await C.wrapKey(pw, ck), env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) }));
-  const senv = { STMT: kv, STMT_DESK_KEY: "desk-key" };
-  const call = async (path, body, headers) => {
-    const r = await stmtW.fetch(new Request("https://k7m3p2.example" + path,
-      { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) }), senv);
-    let b = {}; try { b = await r.json(); } catch (e) { /* a thrown Worker answers no JSON */ }
-    return { status: r.status, b };
-  };
-  const S = { "X-Stmt-Session": (await call("/open", { u: un, password: pw })).b.session };
-  const D = { "X-Stmt-Desk": "desk-key" };
-  const stored = async (id) => kv.get("order:" + un + ":" + id, "json");
-  const MARKS = [O.LAST_PLACED, O.LAST_TOUCHED, O.LAST_SAID, O.LAST_THEIRS, "rid:"];
-
-  /* ---- every mark busy: the placement still answers with the order it stored ---- */
-  kv.busy = MARKS;
-  let p = null;
-  try { p = await call("/orders", { product: "salt", qty: 2, mode: "collect", unit: 110, total: 220, week: "", note: "by noon", rid: "e5".repeat(16) }, S); }
-  catch (e) { p = { status: "threw", b: { error: String(e.message || e) } }; }
-  const placed = p.b.order ? await stored(p.b.order.id) : null;
-  ok(p.status === 200 && p.b.ok && placed && placed.status === "placed",
-    "with every shared mark refusing, a placement answers 200 with the order it stored: " + JSON.stringify({ status: p.status, error: p.b.error }));
-  if (!placed) return;
-  const id = placed.id;
-
-  /* ---- his moves, and theirs, the same ---- */
-  let ack = null, pay = null, say = null, hand = null;
-  try { ack = await call("/desk/orders/" + un + "/" + id, { status: "acknowledged" }, D); } catch (e) { ack = { status: "threw", b: {} }; }
-  try { pay = await call("/orders/" + id + "/pay", { amount: 20, method: "tngbiz", rid: "f6".repeat(16) }, S); } catch (e) { pay = { status: "threw", b: {} }; }
-  try { say = await call("/orders/" + id + "/say", { text: "thanks" }, S); } catch (e) { say = { status: "threw", b: {} }; }
-  try { hand = await call("/desk/orders/" + un + "/" + id, { handover: { units: 1 } }, D); } catch (e) { hand = { status: "threw", b: {} }; }
-  const after = await stored(id);
-  ok(ack.status === 200 && pay.status === 200 && say.status === 200 && hand.status === 200
-    && after.status === "acknowledged" && +after.claimed === 20 && after.msgs.length === 2 && +after.moved === 1,
-    "an acknowledgement, a payment (a claim since S6), a line and a handover each answer 200 with what was stored, marks refusing throughout: "
-    + JSON.stringify({ ack: ack.status, pay: pay.status, say: say.status, hand: hand.status, claimed: after.claimed, moved: after.moved }));
-
-  /* ---- and with the store answering, the marks are still written: best effort, not skipped ---- */
-  kv.busy = [];
-  const q = await call("/orders", { product: "salt", qty: 1, mode: "collect", unit: 110, total: 110, week: "", note: "later", rid: "a7".repeat(16) }, S);
-  const t = await call("/orders/" + id + "/pay", { amount: 10, rid: "b8".repeat(16) }, S);
-  ok(q.b.ok && (await kv.get(O.LAST_PLACED)) === q.b.order.at && (await kv.get(O.LAST_SAID)) === q.b.order.at
-    && !!(await kv.get(O.RID_KEY(un, "a7".repeat(16)))) && t.b.ok && /[|]pay$/.test(String(await kv.get(O.LAST_THEIRS))),
-    "and when the store takes them the marks and the request id are written as before: "
-    + JSON.stringify({ placed: await kv.get(O.LAST_PLACED), theirs: await kv.get(O.LAST_THEIRS) }));
 })();
 
 section("A customer's order list carries only what they may see, and a desk mark does not redraw their page");
@@ -30769,7 +30709,7 @@ await (async () => {
     "the pay sheet on an order moved and unpaid does not offer cash and says why, and on one paid for what it holds it offers it: " + JSON.stringify({ railsAhead, railsInStep }));
 })();
 
-section("S10 10.1: one Durable Object for the site's orders is bound, SQLite-backed, and idle");
+section("S10 10.1: one Durable Object for the site's orders is bound, SQLite-backed, and the one store");
 await (async () => {
   /* D10, his answer of 24 Sep 2026: a single object for the whole site. This fold binds it and calls it from
      nowhere; the class has to be exported from the Worker's main module under the name the binding carries, or
@@ -30800,17 +30740,20 @@ await (async () => {
     ...binds.map((b) => Object.keys(b).filter((k) => !bindKeys.includes(k))));
   ok(migKeys.length > 0 && bindKeys.length > 0 && stray.length === 0,
     "every key in the binding and the migration is one wrangler's schema knows: " + JSON.stringify({ stray, migKeys: migKeys.length, bindKeys: bindKeys.length }));
+  const vars = Object.keys((cfg && cfg.vars) || {});
+  ok(vars.length > 0 && !vars.some((k) => /^ORDER_/.test(k)), "and the config sets no switch for the order store and no move-in generation: the binding alone is the store (M1b): " + JSON.stringify(vars));
 
   /* it runs: its tables are made on construction, and a read of an empty book is an empty list */
   const b = H.orderBook({});
   const tables = b.db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map((r) => r.name);
-  ok(["ev", "meta", "ord"].every((t) => tables.includes(t)), "the object makes its three tables on construction: " + JSON.stringify(tables));
+  ok(JSON.stringify(tables.filter((t) => !t.startsWith("sqlite_"))) === JSON.stringify(["acl", "ev", "fixture_account", "fixture_thread", "meta", "ord", "pool", "thr"]),
+    "the object makes its eight tables on construction, and no behind: " + JSON.stringify(tables));
   const r0 = await (await b.ns.get(b.ns.idFromName(OB.BOOK_NAME)).fetch("https://orderbook/orders", { method: "POST", body: "{}" })).json();
   ok(r0.ok === true && Array.isArray(r0.orders) && r0.orders.length === 0, "and an empty book reads as no orders: " + JSON.stringify(r0));
 
-  /* IDLE: with the binding present and no switch set, nothing on the site calls it */
-  const kv = new KV(), idle = H.orderBook({});
-  const env = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: idle.ns };
+  /* M1b: THE BINDING IS THE STORE. With no switch set, every call reaches the object, and nothing of an order reaches KV */
+  const kv = new KV(), bound = H.orderBook({});
+  const env = { STMT: kv, STMT_DESK_KEY: "desk-key", ORDERBOOK: bound.ns };
   const O = await import("../stmt/orders.js");
   const tok = await O.mintSession(env, "a2b3-c4d5");
   const sj = (p, body, h) => new Request("https://k7m3p2.example" + p, body === undefined ? { headers: h }
@@ -30820,8 +30763,8 @@ await (async () => {
   await SW.default.fetch(sj("/desk/orders", undefined, { "X-Stmt-Desk": "desk-key" }), env);
   await SW.default.fetch(sj("/desk/orders/last", undefined, { "X-Stmt-Desk": "desk-key" }), env);
   await SW.default.fetch(sj("/desk/orders/a2b3-c4d5/" + placed.order.id, { status: "acknowledged" }, { "X-Stmt-Desk": "desk-key" }), env);
-  ok(placed.ok === true && idle.calls() === 0 && kv.m.has("order:a2b3-c4d5:" + placed.order.id),
-    "with the binding and no switch, a placement, both lists, the marks and a move all stay on KV and the object is called " + idle.calls() + " times");
+  ok(placed.ok === true && bound.calls() >= 5 && !!bound.book.order("a2b3-c4d5", placed.order.id) && ![...kv.m.keys()].some((k) => /^(order:|last-|rid:)/.test(k)),
+    "with the binding and no switch, a placement, both lists, the marks and a move all reach the object, called " + bound.calls() + " times, and nothing of an order reaches KV");
 })();
 
 section("S10 10.4: on the object road every move is an appended event under its device's id, and the shared marks live inside");
@@ -30910,7 +30853,7 @@ await (async () => {
   const hour = O.hourOf(slotDay + "T02:05:00Z");
   const ch = logs.filter((l) => /^chase: /.test(l)).map((l) => JSON.parse(l.slice(7)));
   ok(ch.length === 2 && ch[0].quiet + ch[0].woke === 1 && ch[1].held === 1 && (rows("SELECT v FROM meta WHERE k = ?", "chased:" + un2)[0] || {}).v === String(hour)
-    && !A.kv.m.has(O.CHASE_KEY(un2)),
+    && !A.kv.m.has("chased:" + un2),
     "the chase reads its mark inside the object: woken once in the slot, held the second time, and no chased: key in KV: " + JSON.stringify(ch));
 
   /* ---- his test account, unmade, takes its orders out of the book ---- */
@@ -30918,42 +30861,6 @@ await (async () => {
   const gone = await O.dropOrders(A.env, un2);
   ok(before === 1 && gone === 1 && rows("SELECT oid FROM ord WHERE u = ?", un2).length === 0 && rows("SELECT eid FROM ev WHERE u = ?", un2).length === 0
     && rows("SELECT oid FROM ord WHERE u = ?", un).length === 2, "dropping an account's orders takes them and their events, and nobody else's");
-
-  /* ---- THE SAME ANSWERS ON BOTH ROADS: the customer's routes and the relay keep their shape ---- */
-  const script = async (R) => {
-    const t = await O.mintSession(R.env, un), out = [];
-    const go = async (tok, path, body) => { const r = await call(R.env, tok, path, body); out.push([path.replace(/\d{14}-[a-z0-9]+/g, "ID"), r.status, r.b]); return r; };
-    const a = await go(t, "/orders", Object.assign({ rid: rid("p1") }, place));
-    await go(t, "/orders", Object.assign({ rid: rid("p1") }, place));
-    await go(t, "/orders", { product: "salt", qty: 0, mode: "collect", unit: 1, total: 1 });
-    const oid = a.b.order.id, P = "/desk/orders/" + un + "/" + oid;
-    await go(t, "/orders/" + oid + "/pay", { amount: 10, method: "tngbiz", rid: rid("p2") });
-    await go("desk", P, { status: "acknowledged", delivery: 5 });
-    await go("desk", P, { status: "placed" });
-    await go(t, "/orders/" + oid + "/method", { method: "cod" });
-    await go(t, "/orders/" + oid + "/method", { method: "transfer", account: "nope" });
-    await go(t, "/orders/" + oid + "/pay", { amount: 500, method: "tngbiz" });
-    await go(t, "/orders/" + oid + "/pay", { amount: 40, method: "tngbiz", rid: rid("p3") });
-    await go(t, "/orders/" + oid + "/pay", { amount: 40, method: "tngbiz", rid: rid("p3") });
-    await go(t, "/orders/" + oid + "/say", { text: "  hello   there " });
-    await go("desk", P, { message: "hi" });
-    await go("desk", P, { handover: { units: 2 } });
-    await go("desk", P, { handover: { units: 1, mode: "deliver" } });
-    await go("desk", P, { mark: { ack: "2026-09-24T01:00:00.000Z", sync: { state: "queued", why: "" } } });
-    await go("desk", P, { ledger: { paid: 10 } });
-    await go("desk", P, { ledger: { paid: 80 } });
-    await go(t, "/orders/" + oid + "/cancel", {});
-    await go("desk", "/desk/orders/" + un + "/20260101000000-zz", { status: "acknowledged" });
-    await go(t, "/orders");
-    await go("desk", "/desk/orders?all=1");
-    await go("desk", "/desk/orders?work=1");
-    return JSON.stringify(out).replace(/\d{14}-[a-z0-9]{1,8}/g, "ID").replace(/"\d{4}-\d{2}-\d{2}T[\d:.]+Z"/g, '"T"').replace(/"\d{4}-\d{2}-\d{2}"/g, '"D"');
-  };
-  const onKv = await script(road(null)), onObj = await script(road("object"));
-  let at = 0; while (at < onKv.length && onKv[at] === onObj[at]) at++;
-  ok(onKv.length > 2000 && onKv === onObj,
-    "twenty-three calls, refusals and repeats among them, answer the same on the KV road and the object road"
-    + (onKv === onObj ? "" : ": first difference at " + at + ": kv " + onKv.slice(at - 60, at + 80) + " | object " + onObj.slice(at - 60, at + 80)));
 
   /* ---- the page sends an id with Withdraw, Send and Confirm; a retry carries it, a recorded move drops it ---- */
   const { JSDOM: JD } = await import("jsdom");
@@ -31033,9 +30940,10 @@ section("S10 10.2: the reconcile, the return leg and the chase run against the o
 await (async () => {
   /* The concurrency study of 24 Sep 2026 played two writers on one order through the real code, over a KV with
      locations (a copy up to a minute old wherever it was read) and one write a second per key, and six timelines
-     erased somebody's move: B1 to B6 in study/gap-concurrent-writes-and-flaky-network.md. Each is replayed here on
-     BOTH roads. On KV it must still erase, which is what proves the timeline can see an erasure; in the order
-     book it must not. A seventh is the book's own: a mark computed before a raise must not lower it. The desk's
+     erased somebody's move: B1 to B6 in study/gap-concurrent-writes-and-flaky-network.md. Each is replayed here in the
+     order book, where it must not erase. Until M1b each was played on KV as well, whose erasure proved the timeline could
+     see one; now each book-side check is proved red by its own mutation, an event of its kind not folded (its mutations:
+     ./s10-book.mutations.json). A seventh is the book's own: a mark computed before a raise must not lower it. The desk's
      side is the real src/orders.js over a stubbed D1 and binding; every code and username is invented. */
   const SIM = await import("../test/kvsim.mjs");
   const H = await import("../test/orderbook-harness.mjs");
@@ -31202,42 +31110,32 @@ await (async () => {
   try {
     const line = "Paid by transfer, ref 4471";
     for (const t of [0.3, 0.6]) {
-      const kv = await b1(null, t), ob = await b1("object", t);
-      ok(!kv.store.includes(line), "B1 at +" + t + " s, the instrument: on KV the reconcile's write-back erases the line: " + JSON.stringify(kv));
+      const ob = await b1("object", t);
       ok(ob.store.includes(line) && ob.page.includes(line) && ob.owner.includes(line),
         "B1 at +" + t + " s: in the order book the line survives the reconcile, on the store, on their page and on his card: " + JSON.stringify(ob));
     }
     {
-      const kv = await b2(null), ob = await b2("object");
-      /* S6: their payments are claims, so what is erased or kept is claimed, never paid */
-      ok(kv.claimed === 100 && kv.moved === 0 && kv.lines.length === 0, "B2, the instrument: on KV a minute-old copy erases RM 60, his handover and a line: " + JSON.stringify(kv));
+      const ob = await b2("object");
+      /* S6: their payments are claims, so what is kept is claimed, never paid */
       ok(ob.claimed === 160 && !ob.paid && ob.moved === 1 && JSON.stringify(ob.lines) === JSON.stringify(["Sent the first half"]),
         "B2: in the order book nothing is written back from a copy, so the payments, the handover and the line all stand: " + JSON.stringify(ob));
     }
     {
-      const kv = await b3(null), ob = await b3("object");
-      ok(kv.ack === 200 && kv.status === "acknowledged" && kv.queued.includes("Pending"),
-        "B3, the instrument: on KV his acknowledgement from a card 25 s old lands over the withdrawal and queues a row: " + JSON.stringify(kv));
+      const ob = await b3("object");
       ok(ob.wd === 200 && ob.ack === 409 && ob.status === "cancelled" && ob.page === "cancelled" && !ob.queued.includes("Pending"),
         "B3: in the order book his acknowledgement is checked against the order as it stands, refused, and queues nothing: " + JSON.stringify(ob));
     }
     {
-      const kv = await b4(null), ob = await b4("object");
-      ok(!kv.ack && kv.work.length === 0 && JSON.stringify(kv.queued) === '["Pending"]',
-        "B4, the instrument: on KV a withdrawal from a stale page erases the acknowledgement and orphans the pending row: " + JSON.stringify(kv));
+      const ob = await b4("object");
       ok(ob.wd === 200 && ob.status === "cancelled" && ob.ack && JSON.stringify(ob.work) === '["cancel"]' && JSON.stringify(ob.queued) === '["Pending","Cancellation"]',
         "B4: in the order book the withdrawal keeps what the ledger was told, so the pending row is cancelled: " + JSON.stringify(ob));
     }
     {
-      const kv = await b5(null), ob = await b5("object");
-      /* S6: each claim is queued under its own moment, and a queue takes one entry a moment, so on KV the erased mark
-         no longer tells the ledger twice; the erasure itself is still there to see */
-      ok(!kv.markKept && kv.told === 130, "B5, the instrument: on KV the second claim, written from an old copy, erases the first's mark, and the ledger is still told each claim once, RM 130: " + JSON.stringify(kv));
+      const ob = await b5("object");
       ok(ob.markKept && ob.told === 130 && ob.claimed === 130, "B5: in the order book the mark stands and the ledger is told RM 130 on RM 130 claimed: " + JSON.stringify(ob));
     }
     {
-      const kv = await b6(null), ob = await b6("object");
-      ok(kv.paid === 100 && kv.payments.length === 0, "B6, the instrument: on KV the return leg writes RM 100 over a RM 130 transfer and its record: " + JSON.stringify(kv));
+      const ob = await b6("object");
       ok(ob.ts && ob.paid === 100 && ob.claimed === 130 && JSON.stringify(ob.payments) === "[130]",
         "B6: in the order book the return leg is weighed against the order as it stands, and the transfer and its record stand: " + JSON.stringify(ob));
     }
@@ -34129,7 +34027,7 @@ await (async () => {
     "and off, it says nothing is sent, naming the device it is on: " + off);
 })();
 
-section("S10 with S12: on both roads every wake carries its kind and its order, and the chase runs at its slots, one wake a slot");
+section("S10 with S12: in the order book every wake carries its kind and its order, and the chase runs at its slots, one wake a slot");
 await (async () => {
   /* The merge of 24 Sep 2026: S10 moved every move into one state machine (decide*, applyEvent, wakes) that the KV
      road and the order book both run, and S12 gave every wake a kind and an order. The same morning is played on
@@ -34214,24 +34112,20 @@ await (async () => {
     };
     const chase = [];
     for (const t of [aNow.movedOn + "T10:00:00Z", aNow.movedOn + "T23:00:00Z", next + "T00:00:00Z", next + "T00:40:00Z", next + "T14:00:00Z", next + "T15:00:00Z"]) chase.push(await tick(t));
-    const mark = store ? (bk.db.prepare("SELECT v FROM meta WHERE k = ?").get(O.CHASE_KEY(u)) || {}).v : kv.m.get(O.CHASE_KEY(u));
-    return { kinds, chase, mark, kvMark: kv.m.get(O.CHASE_KEY(u)), slot: String(O.chaseSlot(next + "T14:00:00Z")) };
+    const mark = (bk.db.prepare("SELECT v FROM meta WHERE k = ?").get("chased:" + u) || {}).v;
+    return { kinds, chase, mark, kvMark: kv.m.get("chased:" + u), slot: String(O.chaseSlot(next + "T14:00:00Z")) };
   };
-  const kvRoad = await play(null), bookRoad = await play("object");
+  const bookRoad = await play("object");
   const want = ["confirmed-credit@0", "ready-collect@0", "reply@0", "part-collected@0", "collected@0", "paid@0",
     "confirmed-credit@1", "delivered@1", "paid@1", "complete@1", "declined@2", "confirmed-credit@3", "bare", "cancelled@3"];
-  ok(JSON.stringify(kvRoad.kinds) === JSON.stringify(want),
-    "on the KV road each move of his names its kind and its order; his mark, their rail, their claims and their line wake nobody; "
-    + "his Received of each claim says paid, and of the one that completes it complete; a handover of nothing still wakes, with no kind: " + JSON.stringify(kvRoad.kinds));
   ok(JSON.stringify(bookRoad.kinds) === JSON.stringify(want),
-    "and in the order book every wake is the same kind for the same order, one state machine deriving it for both roads: " + JSON.stringify(bookRoad.kinds));
+    "in the order book each move of his names its kind and its order; his mark, their rail, their claims and their line wake nobody; "
+    + "his Received of each claim says paid, and of the one that completes it complete; a handover of nothing still wakes, with no kind: " + JSON.stringify(bookRoad.kinds));
   ok(want.filter((k) => k !== "bare").every((k) => Object.prototype.hasOwnProperty.call(NEWS, k.split("@")[0])), "and every kind is one the service worker has words for");
   const wantChase = ["", "", "due@0", "", "due@0", ""];
-  ok(JSON.stringify(kvRoad.chase) === JSON.stringify(wantChase) && kvRoad.mark === kvRoad.slot,
-    "on the KV road the chase wakes nobody at 18:00 on the handover's day, at 07:00, again inside 08:00 or at 23:00, and wakes them with "
-    + "A payment is due at 08:00 and 22:00 the day after, opening the order, marked at chased:<username>: " + JSON.stringify(kvRoad));
   ok(JSON.stringify(bookRoad.chase) === JSON.stringify(wantChase) && bookRoad.mark === bookRoad.slot && bookRoad.kvMark === undefined,
-    "and on the object road the same, the advance and its grace read from the book and the mark kept there, never in KV: " + JSON.stringify(bookRoad));
+    "the chase wakes nobody at 18:00 on the handover's day, at 07:00, again inside 08:00 or at 23:00, and wakes them with "
+    + "A payment is due at 08:00 and 22:00 the day after, opening the order, the advance and its grace read from the book and the mark kept there, never in KV: " + JSON.stringify(bookRoad));
 })();
 section("v760: a customer paying or taking an order back wakes him, and the banner says which");
 await (async () => {
@@ -35818,7 +35712,7 @@ await (async () => {
   const stmtW = (await import("../stmt/worker.js")).default;
   const H = await import("../test/orderbook-harness.mjs");
   const U = "abcd-efgh", C = "CX1-AB";
-  for (const store of ["object", "kv"]) {
+  for (const store of ["object"]) {
     const kv = new KV(), bk = H.orderBook({});
     const senv = Object.assign({ STMT: kv, STMT_DESK_KEY: "desk-key" }, store === "object" ? { ORDERBOOK: bk.ns, ORDER_STORE: "object" } : {});
     const mine = async (id) => (await O.ordersOf(senv, U)).find((x) => x.id === id);
@@ -35936,7 +35830,7 @@ await (async () => {
   const H = await import("../test/orderbook-harness.mjs");
   const U = "abcd-efgh", C = "CX1-AB";
   const rid = (s) => s.repeat(16).slice(0, 32);
-  for (const store of ["object", "kv"]) {
+  for (const store of ["object"]) {
     const kv = new KV(), bk = H.orderBook({});
     const senv = Object.assign({ STMT: kv, STMT_DESK_KEY: "desk-key" }, store === "object" ? { ORDERBOOK: bk.ns, ORDER_STORE: "object" } : {});
     const tok = await O.mintSession(senv, U);
@@ -35973,7 +35867,7 @@ await (async () => {
         && bk.db.prepare("SELECT kind FROM ev WHERE oid = ?").all(cl.id).map((x) => x.kind).join() === "aclaim",
         "in the order book it is its own event and its own record, beside the orders and never among them: "
         + JSON.stringify({ acl: bk.db.prepare("SELECT COUNT(*) AS n FROM acl").get().n, ord: bk.db.prepare("SELECT COUNT(*) AS n FROM ord").get().n }));
-    } else ok(!!(await kv.get("aclaim:" + U + ":" + cl.id)) && !(await kv.get("order:" + U + ":" + cl.id)), "on the KV road it is aclaim:<username>:<id>, never an order key");
+    }
     ok(chasedBefore && !(await O.toChase(senv, later)).some((c) => c.u === U),
       store + " road: the chase due on their order pauses while a claim against the account waits: " + JSON.stringify({ chasedBefore }));
     const theirs = store === "object" ? ((bk.db.prepare("SELECT v FROM meta WHERE k = 'last-theirs'").get() || {}).v || "") : (await kv.get("last-theirs")) || "";
@@ -36121,17 +36015,6 @@ await (async () => {
   const dr = await runDrafter(denv);
   ok(nfb.status === 200 && (draft(cb.at) || {}).status === "rejected" && draft(cb.at).decided_by === "notfound" && !db.prepare("SELECT 1 FROM draft WHERE id = ? AND status = 'pending'").get(cb.at),
     "not yet queued, the id its entry will carry is filed not found first, so an entry queued in the same minute is never drafted: " + JSON.stringify({ draft: draft(cb.at), drafted: dr.drafted }));
-
-  /* D. ON THE KV ROAD NOT FOUND IS REFUSED, being a read-modify-write there; Received is taken as every move is */
-  const kvenv = { STMT: new KV(), STMT_DESK_KEY: "desk-key" };
-  const k = (await O.placeOrder(kvenv, U, { product: "salt", qty: 1, mode: "collect", unit: 90, total: 90, week: "" })).order;
-  await O.deskMove(kvenv, U, k.id, { status: "acknowledged", mode: "collect" });
-  await O.customerMove(kvenv, U, k.id, "pay", { amount: 20, method: "tngbiz", account: "tngbiz" });
-  const kc = (await O.ordersOf(kvenv, U)).find((x) => x.id === k.id).payments.slice(-1)[0];
-  const knf = await O.deskMove(kvenv, U, k.id, { verdict: { kind: "notfound", claim: kc.at, amount: 20 } });
-  const krv = await O.deskMove(kvenv, U, k.id, { verdict: { kind: "received", claim: kc.at, amount: 20 } });
-  ok(knf.status === 503 && knf.error === O.NOT_FOUND_ON_KV && !krv.error && krv.order.paid === 20,
-    "on the KV road Not found is refused rather than written as a read-modify-write, and Received is taken: " + JSON.stringify({ knf: knf.error, paid: krv.order && krv.order.paid }));
 
   /* E. A CLAIM AGAINST THE ACCOUNT, NOT FOUND: its own event, their phone told, the chase free again */
   const ac = (await O.claimAccount(senv, U, { amount: 45, method: "tngbiz", account: "tngbiz" })).claim;
@@ -37028,15 +36911,8 @@ await (async () => {
   await O.customerMove(senv, U, o2.id, "pay", { amount: 70, method: "transfer", account: "maybank" });
   const c2 = (await mine(o2.id)).payments.find((p) => p.claim === "waiting");
   const owed = await O.deskMove(senv, U, o2.id, { verdict: { kind: "received", covered: true, claim: c2.at, amount: 70 } });
-  const kvenv = { STMT: new KV(), STMT_DESK_KEY: "desk-key" };
-  const k = (await O.placeOrder(kvenv, U, { product: "salt", qty: 1, mode: "collect", unit: 70, total: 70, week: "" })).order;
-  await O.deskMove(kvenv, U, k.id, { status: "acknowledged", mode: "collect" });
-  await O.customerMove(kvenv, U, k.id, "pay", { amount: 70, method: "transfer", account: "maybank" });
-  await O.deskMove(kvenv, U, k.id, { ledger: { paid: 70 } });
-  const kc = (await O.ordersOf(kvenv, U)).find((x) => x.id === k.id).payments.find((p) => p.claim === "waiting");
-  const onKv = await O.deskMove(kvenv, U, k.id, { verdict: { kind: "received", covered: true, claim: kc.at, amount: 70 } });
-  ok(owed.status === 409 && /answer it Received/.test(owed.error) && onKv.status === 503,
-    "on the book already is refused where the order still owes the claim, and on the kv road, as Not found is: " + JSON.stringify({ owed: owed.error, kv: onKv.error }));
+  ok(owed.status === 409 && /answer it Received/.test(owed.error),
+    "on the book already is refused where the order still owes the claim: " + JSON.stringify({ owed: owed.error }));
 
   /* A CLAIM AGAINST THE ACCOUNT whose rows he paid by hand: more than they owe, so it books no row */
   const ac = (await O.claimAccount(senv, U, { amount: 150, method: "transfer", account: "wise" })).claim;
@@ -37154,7 +37030,7 @@ section("Fold 5.6: the minute asks the site one question, its marks and the owed
 await (async () => {
   /* From 24 Sep 2026 22:00 UTC each trip from the desk's minute to the site took about 165 ms where it had taken 10, and
      the minute made two: the marks for the nudge, the owed orders for the reconcile. Driven through the schedule itself
-     over the real site Worker, on the KV road and in the order book, with the binding writing down every request. The
+     over the real site Worker and its order book, with the binding writing down every request. The
      Counter before this fold is the same Worker asked the same path with the query dropped, which is what its old code
      answers; one that does not know the question answers 404. Usernames and codes invented. */
   const { placeOrder, deskMove } = await import("../stmt/orders.js");
@@ -37194,8 +37070,8 @@ await (async () => {
   };
 
   /* ---- 1. ONE TRIP: the site answers both in one, and the minute asks nothing else ---- */
-  for (const store of [null, "object"]) {
-    const road = store ? "in the order book" : "on the KV road", S = stand(store, "new");
+  for (const store of ["object"]) {
+    const road = "in the order book", S = stand(store, "new");
     const o = await agreed(S, 1, 120);
     const both = await J(S, "/desk/orders/last?work=1"), marks = await J(S, "/desk/orders/last"), work = await J(S, "/desk/orders?work=1");
     ok(both.ok && !("orders" in marks) && work.orders.length === 1 && JSON.stringify(both) === JSON.stringify(Object.assign({}, marks, { orders: work.orders })),
@@ -37214,7 +37090,7 @@ await (async () => {
 
   /* ---- 2. THE MINUTE BETWEEN THE TWO DEPLOYS: a Counter on the old code, and one that does not know the question ---- */
   for (const counter of ["old", "404"]) {
-    const S = stand(null, counter);
+    const S = stand("object", counter);
     const o = await agreed(S, 1, 120);
     const logs2 = await tick(S.denv, "2026-09-25T02:07:00Z");
     const pend = ordersQueue(S.dkv).filter((e) => e.orderId === o.id);
@@ -37237,7 +37113,7 @@ await (async () => {
       const first = async () => (/FROM snapshot/.test(q) ? { v: "vF56", stamped: null } : null);
       return { bind: (...a) => ({ all: () => all(a[0]), first, run: async () => ({}) }), all: () => all(null), first, run: async () => ({}) };
     } };
-    const S = stand(null, "new", d1);
+    const S = stand("object", "new", d1);
     const o = await agreed(S, 2, 240);
     await deskMove(S.senv, U, o.id, { mark: { ledgerKey: K, ack: "2026-09-25T01:00:00.000Z" } });
     await deskMove(S.senv, U, o.id, { handover: { units: 1 } });
@@ -42477,8 +42353,8 @@ await (async () => {
     return out;
   };
   const pp = (o) => (o && o.error ? "error" : o && o.prepay === true ? "prepay" : "-");
-  for (const store of [null, "object"]) {
-    const nm = store || "kv", R = await run(store);
+  for (const store of ["object"]) {
+    const nm = store, R = await run(store);
     ok(pp(R.big) === "-" && pp(R.fr) === "-" && pp(R.oil) === "-",
       nm + ": Place stamps nothing, over the old caps a record still carries, a friend's order included: " + JSON.stringify([pp(R.big), pp(R.fr), pp(R.oil)]));
     ok(R.cashBig === "cashPrepay:409" && R.bankBig === "ok" && R.cashOil === "ok",
@@ -42632,8 +42508,8 @@ await (async () => {
     out.bad = await place("salt", "short");
     return out;
   };
-  for (const store of [null, "object"]) {
-    const nm = store || "kv", R = await run(store);
+  for (const store of ["object"]) {
+    const nm = store, R = await run(store);
     const ids = (a) => a.map((o) => (typeof o === "string" ? o : o.sheet || "-"));
     ok(ids(R.sheet).every((x) => x === S) && R.alone.every((o) => typeof o === "object" && !("sheet" in o)),
       nm + ": an order placed on a sheet carries the sheet in the customer's view, and one placed alone carries none: " + JSON.stringify([ids(R.alone), ids(R.sheet)]));
@@ -46996,7 +46872,7 @@ await (async () => {
   /* HIS ANSWER ON CE5-SA'S s211 (28 Sep 2026). A Correction moved an associate's rows to their resale bucket (s210 and s212
      at v918), and each site order went on naming a row the book no longer held: a later stage would wait for good, the return
      leg lost it, and the Counter, pairing To pay now by forFriend, read an order at Ready twice. Driven through both Workers
-     over the real schema, on the KV road and the order book's; the fold is played on the mirror by its own applier, as V4a 2
+     over the real schema, on the order book; the fold is played on the mirror by its own applier, as V4a 2
      plays it. A setup that did not come about throws, so only the checks below can be red. Codes and usernames invented. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
@@ -47010,9 +46886,9 @@ await (async () => {
   const H = await import("../test/orderbook-harness.mjs");
   const deskW = (await import("../src/worker.js")).default, stmtW = (await import("../stmt/worker.js")).default;
   const J = JSON.stringify, setup = (c, what) => { if (!c) throw new Error("fix 3 setup: " + what); };
-  const views = {};   /* the order at Ready as the Counter is handed it, before the follow and after, from the KV road */
-  for (const store of [null, "object"]) {
-    const tag = store ? "On the order book's road" : "On the KV road";
+  const views = {};   /* the order at Ready as the Counter is handed it, before the follow and after */
+  for (const store of ["object"]) {
+    const tag = "On the order book's road";
     const db = new DatabaseSync(":memory:");
     for (const f of readdirSync(join(REPO, "migrations")).filter((x) => /^\d+_.*\.sql$/.test(x)).sort()) db.exec(readFileSync(join(REPO, "migrations", f), "utf8"));
     let failFor = null;   /* an order whose waiting yes the ledger will not read, for one pass */
@@ -47160,7 +47036,7 @@ await (async () => {
 
     /* THE PASS ON A COUNTER THAT DOES NOT KNOW THE SIDE: nothing half-applied, the mark left to the next minute */
     const was = await orderOf(A.o.id);
-    if (!store) views.before = O.customerView(was);
+    views.before = O.customerView(was);
     oldCounter = true; marks.length = 0;
     const t0 = await tellSite(denv);
     const a0 = await orderOf(A.o.id), m0 = marks.filter((m) => m.id === A.o.id);
@@ -47179,7 +47055,7 @@ await (async () => {
       && J(mk(A)) === J(["forFriend=true", "ledgerKey=" + PE.ovKey(rowA)]),
       tag + ", an order whose row was moved to the bucket takes the row's key and side, the side marked first and alone: "
       + J({ t1, key: now[A.o.id].ledgerKey, row: PE.ovKey(rowA), marks: mk(A) }));
-    if (!store) views.after = O.customerView(now[A.o.id]);
+    views.after = O.customerView(now[A.o.id]);
     ok(now[B.o.id].ledgerKey === PE.ovKey(rowB) && now[B.o.id].forFriend === true,
       tag + ", one never amended takes the row a Correction moved onto its own bucket, once its pending row has landed: " + J(now[B.o.id].ledgerKey));
     ok(now[C.o.id].ledgerKey === C.key && !now[C.o.id].forFriend && !mk(C).length,
@@ -47704,8 +47580,8 @@ await (async () => {
      stays Complete with its money restated as a transfer. The return leg's pass after a fold sends each line of the
      committed list once, on the list of orders it has read; the order book keeps the line's id, so a repeat is answered
      and never applied. What the ledger was told comes down with what the site shows, so orderWork, the one place that
-     decides a stage is owed, owes nothing. Driven through the desk's pass and the site's Worker on the order book's road,
-     and on the KV road, which refuses. Codes and usernames invented. */
+     decides a stage is owed, owes nothing. Driven through the desk's pass and the site's Worker on the order book. Codes
+     and usernames invented. */
   const O = await import("../stmt/orders.js");
   const { sendFixes, tellSite } = await import("../src/orders.js");
   const H = await import("../test/orderbook-harness.mjs");
@@ -47821,14 +47697,6 @@ await (async () => {
     "a fix the site answers with anything but its own refusal, an old Counter's unknown move or a 401, is recorded nowhere and holds the pass, and the next minute sends it: " + J({ t4, told4, t4b, t5 }));
   ok(Object.values(mark).filter((x) => x.refused && !/^its reason /.test(x.refused)).every((x) => x.refused.startsWith(O.FIX_REFUSED)) && Object.keys(mark).length === 8,
     "every refusal the site kept is its fix road's own, said so at its start: " + J(mark));
-
-  /* THE KV ROAD keeps no event log, so it refuses: the pass is not clean, and the next minute sends the line again */
-  const K = road(null), kn = await cashed(K, "fx4b-nnnn", "CG3-NQ", { product: "rice", unit: 8, total: 8 });
-  const kf = [{ id: "k-unpaid", order: kn.id, line: lineOf(kn), unpay: true }];
-  const tk = await tellSite(K.denv, kf), kk = (await O.allOrders(K.senv, true)).find((y) => y.id === kn.id);
-  ok(!tk.fixed && (tk.failed || []).some((f) => f.id === "k-unpaid") && (await K.dkv.get("orders:told")) !== K.ver && !(await K.dkv.get("orders:fixed"))
-    && kk.paid === 8 && kk.status === "done",
-    "on the KV road the site refuses a fix, the pass is not marked told, and the order is untouched: " + J({ tk, paid: kk.paid }));
 })();
 
 
@@ -47986,10 +47854,10 @@ await (async () => {
     "F15: one Permissions-Policy, geolocation=(self), every other feature still shut: " + JSON.stringify(pp));
 })();
 
-section("Step 7: the account's thread is one record an account in the order book, a line of theirs taken once under its id, and paused on the KV road");
+section("Step 7: the account's thread is one record an account in the order book, a line of theirs taken once under its id, and paused with no order book bound");
 await (async () => {
   /* HIS Q5 OF 28 SEP 2026: one thread per account, beside the order threads. In the order book only: its own table and its
-     own events (oid `thread`), read by nothing on the KV road, where a line is refused rather than kept in two places. */
+     own events (oid `thread`); with no order book bound a line is refused rather than kept anywhere else. */
   let DatabaseSync = null;
   try { ({ DatabaseSync } = await import("node:sqlite")); } catch (e) { /* older runtime */ }
   if (!DatabaseSync) { skipOff("node:sqlite is unavailable here, so the thread was not driven through the order book"); return; }
@@ -48026,14 +47894,14 @@ await (async () => {
   ok(!!said && said === read.b.thread.msgs[0].at && touched === null,
     "a line of theirs marks last-said, so his minute nudge wakes him, and touches no order, so the reconcile is not sent to list: " + JSON.stringify({ said, touched }));
 
-  /* THE KV ROAD HAS NO READER: a line is refused, nothing is written, and the read is empty */
+  /* WITH NO ORDER BOOK BOUND: a line is refused, nothing is written, and the read is empty */
   const kv2 = new KV(), env2 = { STMT: kv2, STMT_DESK_KEY: "desk-key" };
   const tok2 = await O.mintSession(env2, U);
   const onKv = await call(env2, "/thread", { text: "Hello", rid: rid("t3") }, { "X-Stmt-Session": tok2 });
   const kvRead = await call(env2, "/thread", undefined, { "X-Stmt-Session": tok2 });
   const keys = [...kv2.m.keys()].filter((k) => /^(thr|order|aclaim):/.test(k));
   ok(onKv.status === 503 && onKv.b.code === "threadOff" && kvRead.status === 200 && kvRead.b.thread.msgs.length === 0 && keys.length === 0,
-    "on the KV road a line is paused, never kept in a second place, and the thread reads empty: " + JSON.stringify({ onKv: onKv.b, keys }));
+    "with no order book bound a line is paused, never kept in a second place, and the thread reads empty: " + JSON.stringify({ onKv: onKv.b, keys }));
 
   const thr0 = rows("thr");
   bk.book.run("drop", { u: U });
@@ -48090,17 +47958,6 @@ await (async () => {
   ok(JSON.stringify(one.orders) === JSON.stringify(bk.book.run("orders", { u: U }).orders) && JSON.stringify(one.claims) === JSON.stringify(bk.book.run("claims", { u: U }).claims)
     && JSON.stringify(one.thread) === JSON.stringify(bk.book.run("thread", { u: U }).thread) && bk.book.run("claims", {}).claims.length === 2,
     "the book's `mine` is its own three reads to the byte, and `claims` with no customer still lists every claim");
-
-  /* THE KV ROAD: both lists from KV, no thread, as the three readers answer there */
-  const kvB = new KV(), envB = { STMT: kvB, STMT_DESK_KEY: "desk-key" };
-  const tokB = await O.mintSession(envB, U), tokB2 = await O.mintSession(envB, U2);
-  await fill(envB, tokB, tokB2, false);
-  /* a thr: key left by the week of reading both is read by nothing on the KV road (Step 7) */
-  await kvB.put("thr:" + U, JSON.stringify({ id: "thread", u: U, at: "2026-10-06T01:00:00.000Z", msgs: [{ at: "2026-10-06T01:00:00.000Z", by: "customer", text: "Behind" }] }));
-  const gotB = await call(envB, tokB, "/orders"), bodyB = JSON.parse(gotB.text);
-  ok(gotB.status === 200 && bodyB.orders.length === 3 && bodyB.claims.length === 1 && bodyB.thread.msgs.length === 0 && gotB.text === await threeWay(envB, U),
-    "on the KV road GET /orders answers the same bytes as before: the two lists, and an empty thread whatever thr: holds");
-
 })();
 section("D1 and D2 (29 Sep 2026): no part prints a stored date or an em dash; one dShow and one NIL");
 await (async () => {
@@ -49124,9 +48981,10 @@ await (async () => {
   const owner = { email: "  MAAKMAL97@ICLOUD.COM " };
   const calls = [];
   const key = "counter-maker-test-key-0123456789abcdef";
+  const HM = await import("./orderbook-harness.mjs"), bkM = HM.orderBook({});
   const store = new KV();
   const env = {
-    STMT: store,
+    STMT: store, ORDERBOOK: bkM.ns, ORDER_STORE: "object",
     COUNTER_MAKER_KEY: key,
     DESK_MAKER: { fetch: async (request) => {
       calls.push({ path: new URL(request.url).pathname, method: request.method, key: request.headers.get("X-Counter-Maker-Key") });
@@ -49218,7 +49076,7 @@ await (async () => {
   }), env, "/all/maker/customers/abcd-efgh/orders", identity);
   const placedFor = await (await makerPlace(makerPlacement)).json();
   const retriedFor = await (await makerPlace(makerPlacement)).json();
-  const storedFor = await store.get("order:abcd-efgh:" + placedFor.order.id, "json");
+  const storedFor = bkM.book.order("abcd-efgh", placedFor.order.id);
   ok(placedFor.ok && retriedFor.order.id === placedFor.order.id && storedFor.history[0].by === "desk",
     "Admin placement uses the customer's order road once and records its actual maker");
   const deniedPlace = await makerPlace(makerPlacement, { email: "someone@example.test" });
@@ -51608,11 +51466,11 @@ await (async () => {
   ok(replay.status === 200 && replayBody.order.id === receivedBody.order.id
     && relayBook.book.ordersOf(u).filter((order) => order.replaces === original.id).length === 1,
     "the actual Worker replay returns the existing replacement even after its price list changes");
-  const savedRoad = counter.ORDER_STORE;
-  counter.ORDER_STORE = "kv";
-  const kvRoad = await call(publicChange);
-  counter.ORDER_STORE = savedRoad;
-  ok(kvRoad.status === 503, "the complete amendment path cannot take a non-atomic KV writer");
+  const savedBook = counter.ORDERBOOK;
+  delete counter.ORDERBOOK;
+  const unbound = await call(publicChange);
+  counter.ORDERBOOK = savedBook;
+  ok(unbound.status === 503, "the complete amendment path refuses with no order book bound: " + unbound.status);
   const offline = await customerAmend({ STMT: store, ORDER_STORE: "object", ORDERBOOK: relayBook.ns }, u, original.id, publicChange);
   const kvOnly = await O.replaceOrder({ STMT: store }, u, original.id, change);
   ok(offline.status === 503 && kvOnly.status === 503,

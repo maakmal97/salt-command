@@ -241,7 +241,7 @@ async function orders({ ok, B, world, priv, J }) {
     ["a Counter that does not answer", fake(() => { throw new Error("connect failed near " + CODE); }), /^the Counter did not answer$/],
     ["a Counter that answers 500", fake(answer("server trouble " + CODE, 500)), /^the Counter answered http 500$/],
     ["a Counter that refuses the Desk's key", counter({ STMT_DESK_KEY: "another-key" }).site, /^the Counter answered http 401$/],
-    ["a Counter on the KV road, with no order book", counter({ ORDER_STORE: "kv" }).site, /^the Counter answered http 503$/],
+    ["a Counter with no order book bound", counter({ ORDERBOOK: undefined }).site, /^the Counter answered http 503$/],
     ["an answer that is not JSON", fake(answer("<html>" + CODE + "</html>")), /^the Counter's answer was not JSON$/],
     ["an answer that is not a dump", fake(answer({ ok: false, error: "no " + CODE })), /^the Counter's answer is not a dump$/],
     ["a dump of another kind", fake(answer(dumpAt(NOW2.toISOString(), (d) => { d.v = 2; }))), /not an orderbook-dump v1/],
@@ -260,7 +260,7 @@ async function orders({ ok, B, world, priv, J }) {
     seen.push({ what, fine: f.s.ok === false && re.test(f.s.error || "") && f.rec && f.rec.ok === false && f.rec.error === f.s.error && (what === "a short write" ? f.x.r2.deletes.length === 0 : !filed) && f.x.r2.m.has("orderexport/2026-09-01.json"),
       leak: leaks(J(f.s) + J(f.rec) + f.l.join("\n")).length > 0, error: f.s.error });
   }
-  ok(seen.every((x) => x.fine), "every way the Counter can fail (down, 500, the key refused, the KV road, not JSON, not a dump, another kind, stale, ahead, no ev, a name that is not plain, a short row, no CREATE TABLE) and a short write is a failed hour: nothing filed, nothing pruned, KV says why: "
+  ok(seen.every((x) => x.fine), "every way the Counter can fail (down, 500, the key refused, no order book bound, not JSON, not a dump, another kind, stale, ahead, no ev, a name that is not plain, a short row, no CREATE TABLE) and a short write is a failed hour: nothing filed, nothing pruned, KV says why: "
     + J(seen.filter((x) => !x.fine)));
   ok(!seen.some((x) => x.leak) && seen.every((x) => !/\n/.test(x.error || "") && (x.error || "").length <= 200),
     "and each reason is one of the job's own sentences, one line, never the Counter's words, a parse message or anything it threw: " + J(seen.filter((x) => x.leak).map((x) => x.what)));

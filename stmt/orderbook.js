@@ -16,10 +16,10 @@
  *   acl   each claim against an account (S6 6.6), the fold of its events as `ord` is an order's: never an order, so no
  *         reader of orders sees one; named by an id no order takes (`a` and the moment)
  *   thr   each account's thread (Step 7), one row an account under the oid `thread`, the fold of its events as `acl` is a
- *         claim's; never an order, and read by nothing on the KV road
+ *         claim's; never an order
  *
  * A MOVE IS ONE STEP NOBODY CAN COME BETWEEN. It is checked against the order as it stands (decide* in
- * stmt/orders.js, the same functions the KV road runs), appended, folded and marked inside one synchronous
+ * stmt/orders.js), appended, folded and marked inside one synchronous
  * transaction: there is no await from the read to the write, so no other request is let in between.
  * Nothing is ever written back whole from an older copy, which is what every one of the six erasures was.
  *
@@ -99,7 +99,7 @@ export function nudgesDesk(op, a, out) {
      mark for a kind not yet rung; a ring past RING_STALE_MS counts as ended (an instance gone with it);
    - BOUNDED: every send still open at RING_MS is aborted (wakeOwner's deadline), so nothing lands after the ring has said what it reached;
    - ONLY THEN THE DESK: the nudge is sent after the ring, so the pass it starts reads what was rung.
-   A failed ring writes nothing, and the Desk rings as it did (the KV road, an old Desk and a Salt Admin with no device the same). */
+   A failed ring writes nothing, and the Desk rings as it did (an old Desk and a Salt Admin with no device the same). */
 export const RING_MS = 3000, RING_STALE_MS = 10000, RUNG = "owner-rung";
 export const THEIRS_KINDS = ["pay", "cancel", "rate", "take", "pass"];
 const RING_MARKS = { last: LAST_PLACED, said: LAST_SAID, theirs: LAST_THEIRS };
@@ -685,9 +685,8 @@ export class OrderBook {
     }
     /* 20 Nov 2026 (docs/plan-order-import.html, Part 2): AN OLDER SALE'S ORDER, BORN TOLD. One event an order under `import-<id>`, so a retry lands
        once; it moves no mark, wakes nobody and rings nothing (marksOf and wakes read nothing from it). Each order is refused with its reason
-       and the batch goes on. The object road only. */
+       and the batch goes on. */
     if (op === "import") {
-      if (!/^object/.test(String((this.env && this.env.ORDER_STORE) || ""))) return { ok: false, error: "An order import needs the order book.", status: 503 };
       const list = Array.isArray(a.orders) ? a.orders : [];
       if (!list.length || list.length > IMPORT_MAX) return { ok: false, error: "send 1 to " + IMPORT_MAX + " orders", status: 400 };
       const results = [];
@@ -717,7 +716,6 @@ export class OrderBook {
     }
     /* takes an imported order back, only while nothing has touched it since: its one event is its import */
     if (op === "unimport") {
-      if (!/^object/.test(String((this.env && this.env.ORDER_STORE) || ""))) return { ok: false, error: "An order import needs the order book.", status: 503 };
       const ids = Array.isArray(a.ids) ? a.ids : [];
       if (!ids.length || ids.length > IMPORT_MAX) return { ok: false, error: "send 1 to " + IMPORT_MAX + " ids", status: 400 };
       const sql = this.state.storage.sql, results = [];

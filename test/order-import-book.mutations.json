@@ -96,21 +96,9 @@
 "replace": "          sql.exec(\"DELETE FROM ord WHERE u = ? AND oid = ?\", row.u, id);\n        });"
 },
 {
-"name": "B7 the import takes any road",
-"file": "stmt/orderbook.js",
-"find": "    if (op === \"import\") {\n      if (!/^object/.test(String((this.env && this.env.ORDER_STORE) || \"\"))) return { ok: false, error: \"An order import needs the order book.\", status: 503 };\n",
-"replace": "    if (op === \"import\") {\n"
-},
-{
-"name": "B7 the unimport takes any road",
-"file": "stmt/orderbook.js",
-"find": "    if (op === \"unimport\") {\n      if (!/^object/.test(String((this.env && this.env.ORDER_STORE) || \"\"))) return { ok: false, error: \"An order import needs the order book.\", status: 503 };\n",
-"replace": "    if (op === \"unimport\") {\n"
-},
-{
-"name": "B7 the Counter's own call goes to the book on the kv road",
+"name": "B7 the Counter's own call goes to a book none bound",
 "file": "stmt/orders.js",
-"find": "export async function importOrders(env, list) {\n  if (!onBook(env)) return { error: NOT_ON_KV, status: 503 };\n",
+"find": "export async function importOrders(env, list) {\n  if (!onBook(env)) return { error: IMPORT_NO_BOOK, status: 503 };\n",
 "replace": "export async function importOrders(env, list) {\n"
 },
 {

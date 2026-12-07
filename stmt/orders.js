@@ -13,10 +13,10 @@
  * that names the account is resolved on the ledger's own Worker from its own store, so nothing
  * here says which account on the book a username is.
  *
- * WHERE IT LIVES (S10, D10, his answer of 24 Sep 2026). On the object road, in the site's one Durable
- * Object (stmt/orderbook.js), as the fold of its events; on the KV road, the record above, read and
- * written back whole. ORDER_STORE chooses (`onBook`). ONE STATE MACHINE FOR BOTH: every move is checked
- * by a decide* function and folded by applyEvent, below, so the two roads cannot disagree about a rule.
+ * WHERE IT LIVES (S10, D10, his answer of 24 Sep 2026). In the site's one Durable Object (stmt/orderbook.js),
+ * as the fold of its events, the record above being what each fold gives. ONE STATE MACHINE: every move is
+ * checked by a decide* function and folded by applyEvent, below. The KV road, the record read and written
+ * back whole, is retired (M1b, 07 Dec 2026): with no order book bound a move is refused and a read fails.
  *
  * THE STATES, AND WHO MOVES THEM:
  *   placed        the customer, on the page
@@ -120,30 +120,17 @@ export const cleanMsg = (s, max) => clip(String(s == null ? "" : s).replace(/\s+
 export const saidBy = (o, who) => ((o && o.msgs) || []).filter((m) => m && m.by === who).length;
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
-const OKEY = (u, id) => "order:" + u + ":" + id;
-/* THE ORDER'S OWN PUT DECIDES THE ANSWER (24 Sep 2026). What is written after it (the shared marks,
-   which every move writes to the same few keys, and a request id) is best effort: KV refuses a
-   second write to one key inside a second and the put throws, which answered 500 on a move already
-   stored, and the page said "not placed" of an order that was. A put that fails here is logged and
-   the move answers with what was stored. A lost mark costs a wake, never a stage: the desk's
-   reconcile lists every minute whatever the marks say. */
-async function putSoft(env, key, value, opts) {
-  try { await env.STMT.put(key, value, opts); }
-  catch (e) { console.log("orders: " + key.split(":")[0] + " not written: " + String((e && e.message) || e)); }
-}
 
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)))
   .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
-/* ---- THE ROAD (S10, D10) ----------------------------------------------------------------------
- * ORDER_STORE in wrangler.stmt.jsonc, with the ORDERBOOK binding present, is THE SWITCH:
- *   unset, or "kv"   the KV road: every order a record under order:, read and written back whole.
- *   "object"         every order in the one Durable Object, as appended events (since 04 Oct 2026); no KV order key
- *                    is written or read. The way between the two, the move-in, the write behind and the hourly
- *                    check, is retired (M1b, 07 Dec 2026), and the old keys were read gone that day.
+/* ---- THE STORE (S10, D10; one store since M1b, 07 Dec 2026) -------------------------------------
+ * Every order is in the one Durable Object, as appended events, since 04 Oct 2026; the KV road and its switch are
+ * retired, the old KV order keys read gone on 07 Dec 2026. THE BINDING IS THE STORE: a guard that words its own
+ * refusal reads whether it is bound (`onBook`); every other move answers busy, and every read throws, without it.
  * The object is one name for the whole site, BOOK_NAME, so every request reaches the same one. */
 export const BOOK_NAME = "site";
-export const onBook = (env) => !!(env && env.ORDERBOOK) && /^object/.test(String(env.ORDER_STORE || ""));
+export const onBook = (env) => !!(env && env.ORDERBOOK);
 /* the object's own words for a store it cannot reach, and nothing else: a move is never answered as
    stored when it was not, and never retried here, because a retry is the page's, carrying its own id */
 export const BOOK_BUSY = refusal("busy").error;
@@ -172,7 +159,7 @@ export const deskSeen = (env, u, id, rid) => onBook(env) ? bookMove(env, "deskse
   : Promise.resolve({ ok: false, error: "A move with a request id needs the order book.", status: 503 });
 /* 19 Nov 2026 (docs/plan-ring.html): THE DESK TELLS AN OPEN SALT ADMIN THAT A ROW WAS DRAFTED. A drafted row was told to Salt Desk's pages
    alone (the Book's live object), so Salt Admin's To approve waited for its poll. The order book sends the kind to the owner's sockets only, a
-   kind and nothing else; the KV road has no sockets and tells nobody. Salt Admin re-reads Needs you on any kind it hears. */
+   kind and nothing else; with no order book bound nobody is told. Salt Admin re-reads Needs you on any kind it hears. */
 export const OWNER_TELL_KINDS = ["approve"];
 export async function ownerTell(env, k) {
   if (!OWNER_TELL_KINDS.includes(k)) return { ok: false, error: "an unknown kind", status: 400 };
@@ -221,29 +208,13 @@ export async function liveDrop(env, u) {
   catch (e) { console.log("orders: the live sockets were not closed: " + String((e && e.message) || e)); return false; }
 }
 
-async function listOrders(env, prefix) {
-  const out = [];
-  let cursor;
-  do {
-    const page = await env.STMT.list({ prefix, cursor });
-    for (const k of page.keys) {
-      const o = await env.STMT.get(k.name, "json");
-      if (o && o.id) out.push(o);
-    }
-    cursor = page.list_complete ? null : page.cursor;
-  } while (cursor);
-  return out.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
-}
-/* every order on the site, newest first, from whichever store the road names */
+/* every order on the site, newest first */
 async function everyOrder(env) {
-  if (onBook(env)) return (await book(env, "orders", {})).orders || [];
-  return listOrders(env, "order:");
+  return (await book(env, "orders", {})).orders || [];
 }
 
 /** The customer's own orders, newest first. */
-export const ordersOf = async (env, u) => (onBook(env)
-  ? (await book(env, "orders", { u })).orders || []
-  : listOrders(env, "order:" + u + ":"));
+export const ordersOf = async (env, u) => (await book(env, "orders", { u })).orders || [];
 
 /* M1 (02 Dec 2026, docs/BACKUP.md): THE BOOK'S WHOLE DUMP, for the Desk's hourly copy sealed to its key. The one place under stmt/ that names
    the op, called only by the keyed relay (POST /desk/orders/dump); the object's answer is handed back as it came, unread. */
@@ -384,7 +355,6 @@ export const aheadOnGoods = (o) => {
   return movedF > paidF + 1e-9 && dueOf(o) > 0.004;
 };
 export const isAdvance = (o) => !!o && ROWED.includes(o.status) && !o.writtenOff && aheadOnGoods(o);   /* a write-off is never chased (approachable) */
-export const CHASE_KEY = (u) => "chased:" + u;
 /** An hour in whole hours since the epoch: the same hour twice is the same bucket, and no clock is read twice. */
 export const hourOf = (at) => Math.floor(new Date(at).getTime() / 3600000);
 /* The hours, Kuala Lumpur's (UTC+8, no summer time). The cron stays hourly and this decides: a slot is its hour's
@@ -429,15 +399,11 @@ export async function toChase(env, at = new Date()) {
   return [...by.entries()].map(([u, orders]) => ({ u, orders }));
 }
 
-/* THE CHASE MARK (S10): the slot a customer was last woken in, its hour bucket (chaseSlot). On the object road it
-   lives in the order book beside the orders it follows; on the KV road it is chased:<username>, lapsing after two
-   hours. True when this slot's wake is still to be sent, and the mark is then already written. */
+/* THE CHASE MARK (S10): the slot a customer was last woken in, its hour bucket (chaseSlot). It lives in the order book
+   beside the orders it follows, chased:<username> in its meta. True when this slot's wake is still to be sent, and the
+   mark is then already written. */
 export async function markChased(env, u, hour) {
-  if (onBook(env)) return !!(await book(env, "chase", { u, hour })).fresh;
-  const mark = await env.STMT.get(CHASE_KEY(u));
-  if (mark && Number(mark) === hour) return false;
-  await env.STMT.put(CHASE_KEY(u), String(hour), { expirationTtl: 2 * 3600 });
-  return true;
+  return !!(await book(env, "chase", { u, hour })).fresh;
 }
 
 /* ---- HOW WAS YOUR ORDER? (F10, his Q9b of 28 Sep 2026) ----------------------------------------------------------
@@ -475,15 +441,8 @@ export async function toRate(env, at = new Date()) {
 }
 /** The ask written on the order, once: true when this call wrote it. */
 export async function markRateAsk(env, u, id) {
-  if (onBook(env)) {
-    const r = await book(env, "rateask", { u, id });
-    return !!(r && r.ok && r.fresh);
-  }
-  const order = await env.STMT.get(OKEY(u, id), "json");
-  if (!rateAskable(order)) return false;
-  applyEvent(order, { kind: "rateask", at: new Date().toISOString() });
-  await env.STMT.put(OKEY(u, id), JSON.stringify(order));
-  return true;
+  const r = await book(env, "rateask", { u, id });
+  return !!(r && r.ok && r.fresh);
 }
 
 /** Every order with a stage the ledger has not been told about, each carrying what it owes. */
@@ -646,34 +605,20 @@ export const hasUnpaidAdvance = (orders) => (orders || []).some(
 /* A RETRY LANDS ONCE (24 Sep 2026). Place and I have paid are the two taps that ADD: a second
    placement is a second order and a second payment is paid twice. The page mints a request id per
    review and per payment and sends it with the tap, so a retry of the same tap (an answer lost on the
-   way back, a second tap after "not placed") carries the same one. The first that lands files
-   rid:<username>:<rid> for a day naming its order, and a repeat is answered with that order as it
-   stands and changes nothing. KV is eventually consistent, so a repeat at another edge inside its
-   first minute may not see the key: best effort, as the one-time link is. No id, taken as before.
-   ON THE OBJECT ROAD EVERY MOVE CARRIES ONE (S10 10.4), and it is the event's own id, unique in the
-   book for good: a repeat is found for certain, and answered with the order as it stands. */
+   way back, a second tap after "not placed") carries the same one. It is the event's own id in the order
+   book (S10 10.4), unique there for good, so a repeat is found for certain and answered with the order as it
+   stands, changing nothing. No id, taken as before. */
 export const RID_RE = /^[A-Za-z0-9_-]{16,64}$/;
-export const RID_TTL = 86400;
 /* item 3A: a row's rid on the book (tools/rid.mjs mints s001 and on), never a request id (RID_RE) */
 export const ROW_RID_RE = /^[a-z][0-9]{1,6}$/;
-export const RID_KEY = (u, rid) => "rid:" + u + ":" + rid;
 export const ridOf = (body) => (body && typeof body.rid === "string" && RID_RE.test(body.rid) ? body.rid : "");
-async function repeatOf(env, u, rid, id) {
-  if (!rid) return null;
-  const seen = await env.STMT.get(RID_KEY(u, rid), "json");
-  if (!seen || !seen.id || (id && seen.id !== id)) return null;
-  const order = await env.STMT.get(OKEY(u, seen.id), "json");
-  return order ? { order } : null;
-}
-const fileRid = (env, u, rid, id) => (rid ? putSoft(env, RID_KEY(u, rid), JSON.stringify({ id }), { expirationTtl: RID_TTL }) : null);
 
 /* ---- A MOVE IS AN EVENT (S10 10.4, D10) --------------------------------------------------------
  * Every move is checked against the order AS IT STANDS by a decide* function, and what passes is one
  * EVENT carrying the move's resolved effect: the rail picked, the figure paid, the state reached, never
  * the request. applyEvent folds one event into the order and reads nothing else, so an order is the fold
- * of its events however often they are replayed. Both roads run exactly these: the KV road reads the
- * record, applies and writes it back whole, as it always did; the order book appends the event under its
- * id and folds it in, in one step no other writer can come between.
+ * of its events however often they are replayed. The order book appends the event under its id and folds
+ * it in, in one step no other writer can come between.
  * The kinds: place, status, method, pay (before S6), claim (S6 6.5), say, mark, ledger, handover, cash (S11 11.8), and copy
  * (an order moved in from KV before M1b: none is made now, and the book still folds the ones it holds). */
 /* 18 Nov 2026: A REAL ORDER'S ID NEVER STARTS ITS TAIL WITH "ex". That is the shape of an example order (stmt/testfix.js EXAMPLE_ID), which
@@ -857,8 +802,6 @@ export function decideCustomer(order, action, body, mine, at) {
   }
   return { error: "not found", status: 404 };
 }
-/* the cash rule reads their other orders, and only a rail being picked asks it */
-const readsMine = (action, body) => action === "method" || (action === "pay" && !!(body && body.method));
 
 /** Fix 4: one correction of a line the desk wrote, checked. Returns { ev } or { error, status }. */
 export const FIX_ID_RE = /^[a-z0-9-]{1,40}$/;
@@ -1663,19 +1606,19 @@ export function wakes(ev, order, done) {
   return null;
 }
 
-/* 20 Nov 2026 (docs/plan-order-import.html, Part 2): THE ORDER IMPORT'S TWO ROADS INTO THE BOOK, object road only (the KV road keeps no event
-   under a request id, so it cannot promise a retry lands once). A batch of up to IMPORT_MAX built orders, each answered {id, ok, why?}; the
+/* 20 Nov 2026 (docs/plan-order-import.html, Part 2): THE ORDER IMPORT'S TWO ROADS INTO THE BOOK, refused in its own words with no order book
+   bound, since only the book keeps an event under a request id, which is what lets a retry land once. A batch of up to IMPORT_MAX built orders, each answered {id, ok, why?}; the
    Desk builds them (engine/stages.mjs importOf), this file only carries them. */
 export const IMPORT_MAX = 20;
-const NOT_ON_KV = "An order import needs the order book.";
+const IMPORT_NO_BOOK = "An order import needs the order book.";
 export async function importOrders(env, list) {
-  if (!onBook(env)) return { error: NOT_ON_KV, status: 503 };
+  if (!onBook(env)) return { error: IMPORT_NO_BOOK, status: 503 };
   if (!Array.isArray(list) || !list.length || list.length > IMPORT_MAX) return { error: "send 1 to " + IMPORT_MAX + " orders", status: 400 };
   const r = await bookMove(env, "import", { orders: list });
   return r.error ? r : { results: r.results };
 }
 export async function unimportOrders(env, ids) {
-  if (!onBook(env)) return { error: NOT_ON_KV, status: 503 };
+  if (!onBook(env)) return { error: IMPORT_NO_BOOK, status: 503 };
   if (!Array.isArray(ids) || !ids.length || ids.length > IMPORT_MAX) return { error: "send 1 to " + IMPORT_MAX + " ids", status: 400 };
   const r = await bookMove(env, "unimport", { ids });
   return r.error ? r : { results: r.results };
@@ -1683,18 +1626,14 @@ export async function unimportOrders(env, ids) {
 
 /** The marks as the desk reads them, one question a minute (/desk/orders/last). */
 export async function orderMarks(env) {
-  const fromKv = async () => ({ last: await env.STMT.get(LAST_PLACED), touched: await env.STMT.get(LAST_TOUCHED),
-    said: await env.STMT.get(LAST_SAID), theirs: await env.STMT.get(LAST_THEIRS) });
-  if (!onBook(env)) return fromKv();
   const r = await book(env, "last", {});
-  /* 19 Nov 2026: the book's ring rides beside its marks (stmt/orderbook.js, the ring); the KV road carries none, so the Desk rings */
+  /* 19 Nov 2026: the book's ring rides beside its marks (stmt/orderbook.js, the ring); with none rung the Desk rings */
   return Object.assign({ last: r.last, touched: r.touched, said: r.said, theirs: r.theirs },
     r.rung && typeof r.rung === "object" && !Array.isArray(r.rung) && Object.keys(r.rung).length ? { rung: r.rung } : {}, r.pending === true ? { pending: true } : {});
 }
-/** Every order of one account gone from the book (his test account, unmade). The KV road's keys are the caller's. */
+/** Every order of one account gone from the book (his test account, unmade), its claims and its thread with them. */
 export async function dropOrders(env, u) {
-  if (onBook(env)) return (await book(env, "drop", { u })).dropped || 0;
-  return 0;
+  return (await book(env, "drop", { u })).dropped || 0;
 }
 
 export async function placeOrder(env, u, body, by = "customer") {
@@ -1706,21 +1645,9 @@ export async function placeOrder(env, u, body, by = "customer") {
   /* 10 Oct 2026: the Counter's hours as they stand, which a delivery's window is taken against (stmt/window.js) */
   const hours = await hoursConfig(env);
   if (body && body.ask === true && !onBook(env)) return Object.assign(refusal("askStore"), { status: 503 });
-  if (onBook(env)) {
-    const rid = ridOf(body), r = await bookMove(env, "place", { u, body, rid, digest, by, steps, hours });
-    if (r.error) return moved(r);
-    return r.again ? { order: r.order, again: true } : { order: r.order };   /* v1377: a replay says so, so his route wakes their phone once */
-  }
-  const rid = ridOf(body), again = await repeatOf(env, u, rid);
-  if (again) return again.order ? Object.assign({ again: true }, again) : again;
-  const all = await ordersOf(env, u), open = all.filter((o) => OPEN_STATES.includes(o.status));
-  const d = decidePlace(u, body, open, new Date().toISOString(), digest, by, null, { steps, hours, mine: all });
-  if (d.error) return moved(d);
-  const { order } = applyEvent(null, d.ev);
-  await env.STMT.put(OKEY(u, order.id), JSON.stringify(order));
-  await fileRid(env, u, rid, order.id);
-  for (const [k, v] of marksOf(d.ev, order)) await putSoft(env, k, v);
-  return { order };
+  const rid = ridOf(body), r = await bookMove(env, "place", { u, body, rid, digest, by, steps, hours });
+  if (r.error) return moved(r);
+  return r.again ? { order: r.order, again: true } : { order: r.order };   /* v1377: a replay says so, so his route wakes their phone once */
 }
 
 export async function replaceOrder(env, u, id, body) {
@@ -1743,31 +1670,13 @@ export async function replaceOrder(env, u, id, body) {
 
 /** The customer's own moves: a rail at ready, or a withdrawal before anything is on the road. */
 export async function customerMove(env, u, id, action, body) {
-  if (onBook(env)) {
-    const r = await bookMove(env, "customer", { u, id, action, body, rid: ridOf(body) });
-    if (r.error) return r;
-    /* v700: a payment that completes the order is the one customer move worth waking the phone for,
-       because it is the only one whose answer arrives after they have put the phone down. Every
-       other move of theirs happens with the page in front of them. */
-    if (r.wake) await wakeCustomer(env, u, r.wake);
-    return { order: r.order };
-  }
-  /* a payment already recorded under this id is answered before anything is checked, because the
-     first may have completed the order, and a repeat must not read as a refusal */
-  const rid = action === "pay" ? ridOf(body) : "", again = await repeatOf(env, u, rid, id);
-  if (again) return again;
-  const order = await env.STMT.get(OKEY(u, id), "json");
-  const d = decideCustomer(order, action, body, order && readsMine(action, body) ? await ordersOf(env, u) : [], new Date().toISOString());
-  if (d.error) return d;
-  const { done } = applyEvent(order, d.ev);
-  await env.STMT.put(OKEY(u, id), JSON.stringify(order));
-  await fileRid(env, u, rid, id);
-  /* v751: and a mark the desk's own nudge can read, so a line waits for him rather than for a poll;
-     v760: money in, or the order taken back, both things he has to act on and neither in front of him */
-  for (const [k, v] of marksOf(d.ev, order)) await putSoft(env, k, v);
-  const w = wakes(d.ev, order, done);
-  if (w) await wakeCustomer(env, u, w);
-  return { order };
+  const r = await bookMove(env, "customer", { u, id, action, body, rid: ridOf(body) });
+  if (r.error) return r;
+  /* v700: a payment that completes the order is the one customer move worth waking the phone for,
+     because it is the only one whose answer arrives after they have put the phone down. Every
+     other move of theirs happens with the page in front of them. */
+  if (r.wake) await wakeCustomer(env, u, r.wake);
+  return { order: r.order };
 }
 
 /* The rail, checked against the pay master, with the one rail his rules withhold: on an order paid in advance (V3),
@@ -1858,44 +1767,24 @@ export async function deskMove(env, u, id, body, pointAt) {
   const shaped = await deskBody(env, body);
   if (shaped.error) return shaped;
   body = shaped.body;
-  if (onBook(env)) {
-    /* the point's place rides beside the body, never in it: the request kept under the id is the body, and a retry is
-       answered from it before the place is looked at (Counter Batch A) */
-    const r = await bookMove(env, "desk", Object.assign({ u, id, body }, pointAt !== undefined ? { pointAt } : {}));
-    if (r.error) return r;
-    if (!r.wake) return Object.assign({ order: r.order }, r.again ? { again: true } : {});
-    const push = await wakeCustomer(env, u, r.wake);
-    return { order: r.order, push };
-  }
-  /* Salt Admin's immutable request id is kept only by the order book, so the KV road cannot promise a retry lands once */
-  if (body && body.rid !== undefined) return { error: "A move with a request id needs the order book.", status: 503 };
-  /* S6 fix: and Received, on the book already, which takes a claim and its entry's name off the order as Not found does */
-  if (body && body.verdict && (body.verdict.kind === "notfound" || body.verdict.covered)) return { error: NOT_FOUND_ON_KV, status: 503 };
-  /* fix 4: a correction is one event under its own id, which only the order book keeps */
-  if (body && body.fix) return { error: FIX_ON_KV, status: 503 };
-  const order = await env.STMT.get(OKEY(u, id), "json");
-  const d = decideDesk(order, pointAt !== undefined ? Object.assign({}, body, { pointAt }) : body, new Date().toISOString());
-  if (d.error) return d;
-  if (d.none) return { order };
-  const { done } = applyEvent(order, d.ev);
-  await env.STMT.put(OKEY(u, id), JSON.stringify(order));
-  for (const [k, v] of marksOf(d.ev, order)) await putSoft(env, k, v);
-  const w = wakes(d.ev, order, done);
-  if (!w) return { order };
-  const push = await wakeCustomer(env, u, w);
-  return { order, push };
+  /* the point's place rides beside the body, never in it: the request kept under the id is the body, and a retry is
+     answered from it before the place is looked at (Counter Batch A) */
+  const r = await bookMove(env, "desk", Object.assign({ u, id, body }, pointAt !== undefined ? { pointAt } : {}));
+  if (r.error) return r;
+  if (!r.wake) return Object.assign({ order: r.order }, r.again ? { again: true } : {});
+  const push = await wakeCustomer(env, u, r.wake);
+  return { order: r.order, push };
 }
 
 /* ---- A CLAIM AGAINST THE ACCOUNT (S6 6.6, his decision D7 of 24 Sep 2026) ----------------------------
  * What they owe on rows he entered on the desk has no order to claim it on, so "I have sent it" is also said
- * against the ACCOUNT: its own record, NEVER AN ORDER and never touching one, aclaim:<username>:<id> on the KV road
- * and its own table in the order book, where it is appended as its own event like every move. { id, u, kind:
+ * against the ACCOUNT: its own record, NEVER AN ORDER and never touching one, in its own table in the order book,
+ * where it is appended as its own event like every move. { id, u, kind:
  * "account", at, amount, method, account, state, history }: waiting until his Received or Not found, which the desk
  * draws against the engine's oldest-first allocation of the rows (S11 11.15). Cash is never theirs to declare. The
  * site knows no book, so it cannot weigh the figure against what is owed: the desk does, row by row. */
 export const CLAIM_ID_RE = /^a[0-9]{14}-[a-z0-9]{1,8}$/;
 export const isClaimId = (id) => CLAIM_ID_RE.test(String(id || ""));
-const CKEY = (u, id) => "aclaim:" + u + ":" + id;
 const MAX_CLAIMS = 5;
 /** Their claim against the account, checked. `waiting` is their claims still waiting. Returns { ev } or { error, status }. */
 export function decideAccountClaim(u, body, waiting, at) {
@@ -1914,13 +1803,10 @@ export function decideAccountClaim(u, body, waiting, at) {
 export const claimView = (c) => ({ id: c.id, at: c.at, amount: c.amount, method: c.method, account: c.account, state: c.state, claim: c.state,
   answered: c.answered || undefined, slip: c.slip || undefined });
 /** Their claims against the account, newest first. */
-export const claimsOf = async (env, u) => (onBook(env)
-  ? (await book(env, "claims", { u })).claims || []
-  : listOrders(env, "aclaim:" + u + ":"));
+export const claimsOf = async (env, u) => (await book(env, "claims", { u })).claims || [];
 /** Every account claim still waiting, or all of them with `all`: the desk's read. */
 export async function allClaims(env, all) {
-  const list = onBook(env) ? (await book(env, "claims", {})).claims || []
-    : await listOrders(env, "aclaim:");
+  const list = (await book(env, "claims", {})).claims || [];
   return all ? list : list.filter((c) => c.state === "waiting");
 }
 /** His answer to a claim against the account, at the figure the desk showed him. Returns { ev } or { error, status }. */
@@ -1933,47 +1819,19 @@ export function decideClaimDesk(claim, body, at) {
   if (v.covered === true && v.kind !== "received") return { error: "only a claim received can be on the book already", status: 400 };
   return { ev: Object.assign({ kind: "verdict", at, verdict: v.kind, claim: claim.id, amount: claim.amount }, v.covered === true ? { covered: true } : {}) };
 }
-/* S6 11.14 (D7, D10): NOT FOUND IS ONE EVENT IN THE ORDER BOOK, or it is not taken. On the KV road it would be a record
-   read, changed and written back whole, which is what the judges ruled out for a figure that falls. */
-export const NOT_FOUND_ON_KV = "Not found is recorded in the order book only, and the site is on the kv road: move it back first";
-export const FIX_ON_KV = "A fix is recorded in the order book only, and the site is on the kv road: it is sent again once the site is back on the book";
+/* S6 11.14 (D7, D10): NOT FOUND IS ONE EVENT IN THE ORDER BOOK, never a record read, changed and written back whole, which is
+   what the judges ruled out for a figure that falls. */
 /** POST /desk/claims/<u>/<id> {verdict}: his Received or Not found on a claim against the account; it wakes them. */
 export async function deskClaim(env, u, id, body) {
-  if (onBook(env)) {
-    const r = await bookMove(env, "adesk", { u, id, body });
-    if (r.error) return r;
-    return { claim: r.order, push: r.wake ? await wakeCustomer(env, u, r.wake) : null };
-  }
-  if (body && body.verdict && body.verdict.kind === "notfound") return { error: NOT_FOUND_ON_KV, status: 503 };
-  const claim = await env.STMT.get(CKEY(u, id), "json");
-  const d = decideClaimDesk(claim, body, new Date().toISOString());
-  if (d.error) return d;
-  applyEvent(claim, d.ev);
-  await env.STMT.put(CKEY(u, id), JSON.stringify(claim));
-  for (const [k, v] of marksOf(d.ev, claim)) await putSoft(env, k, v);
-  const w = wakes(d.ev, claim, false);
-  return { claim, push: w ? await wakeCustomer(env, u, w) : null };
+  const r = await bookMove(env, "adesk", { u, id, body });
+  if (r.error) return r;
+  return { claim: r.order, push: r.wake ? await wakeCustomer(env, u, r.wake) : null };
 }
 
 /** POST /account/claim: their word that they sent a figure against the account. A retry under its id lands once. */
 export async function claimAccount(env, u, body) {
-  const rid = ridOf(body);
-  if (onBook(env)) {
-    const r = await bookMove(env, "aclaim", { u, body, rid });
-    return r.error ? r : { claim: r.order };
-  }
-  if (rid) {
-    const seen = await env.STMT.get(RID_KEY(u, rid), "json");
-    const c = seen && isClaimId(seen.id) ? await env.STMT.get(CKEY(u, seen.id), "json") : null;
-    if (c) return { claim: c };
-  }
-  const d = decideAccountClaim(u, body, (await claimsOf(env, u)).filter((c) => c.state === "waiting"), new Date().toISOString());
-  if (d.error) return d;
-  const claim = applyEvent(null, d.ev).order;
-  await env.STMT.put(CKEY(u, claim.id), JSON.stringify(claim));
-  await fileRid(env, u, rid, claim.id);
-  for (const [k, v] of marksOf(d.ev, claim)) await putSoft(env, k, v);
-  return { claim };
+  const r = await bookMove(env, "aclaim", { u, body, rid: ridOf(body) });
+  return r.error ? r : { claim: r.order };
 }
 
 export const klDay = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" });
@@ -2005,8 +1863,8 @@ export function expectedSet(cur, product, on, at) {
  * copies. { id: "thread", u, kind: "thread", at, msgs[], quiet? }: each line { at, by, text }, 200 characters, the
  * last 200 lines kept. Theirs are capped at 20 a Kuala Lumpur day, counted by `at`; his are not. His No reply needed is
  * `quiet`, the moment of their line it answers, as on an order. IT NEVER RIDES INTO A LEDGER NOTE: nothing that
- * queues an entry reads it. IN THE ORDER BOOK ONLY: its own table and its own events (oid `thread`); the KV road has
- * no reader, so there the thread is paused, never kept in two places.
+ * queues an entry reads it. IN THE ORDER BOOK ONLY: its own table and its own events (oid `thread`); with no order
+ * book bound the thread is paused, never kept anywhere else.
  * A -R bucket and a guest board have no session, so no thread; a test account's lives in its fixture. */
 export const THREAD_ID = "thread";
 export const THREAD_KEEP = 200;
@@ -2037,18 +1895,17 @@ function foldThread(t, ev) {
 /** What their page is handed: the lines, never whose or his marks. */
 export const threadView = (t) => ({ at: (t && t.at) || null, msgs: ((t && t.msgs) || []).map((m) => ({ at: m.at, by: m.by, text: m.text })) });
 const threadOff = () => Object.assign(refusal("threadOff"), { status: 503 });
-/** Their thread, or null for none yet; null on the KV road too, which keeps none. */
+/** Their thread, or null for none yet; null with no order book bound, as none is kept elsewhere. */
 export async function threadOf(env, u) {
   if (!onBook(env)) return null;
   const r = await book(env, "thread", { u });
   return (r && r.thread) || null;
 }
-/** One customer's orders, claims and thread, what GET /orders hands their page: on the object road ONE round trip to the
- *  book (06 Oct 2026; it was three, `ordersOf`, `claimsOf` and `threadOf`, every ten seconds for every open page), each
- *  list exactly what its own reader answers; on the KV road the two lists, and no thread, as the three answer there. */
+/** One customer's orders, claims and thread, what GET /orders hands their page: ONE round trip to the book (06 Oct 2026;
+ *  it was three, `ordersOf`, `claimsOf` and `threadOf`, every ten seconds for every open page), each list exactly what its
+ *  own reader answers. */
 export async function accountBook(env, u) {
-  const fromKv = async () => ({ orders: await listOrders(env, "order:" + u + ":"), claims: await listOrders(env, "aclaim:" + u + ":"), thread: null });
-  const r = onBook(env) ? await book(env, "mine", { u }) : await fromKv();
+  const r = await book(env, "mine", { u });
   return { orders: (r && r.orders) || [], claims: (r && r.claims) || [], thread: (r && r.thread) || null };
 }
 /** Every account's thread, newest first: the desk's read. */
@@ -2079,12 +1936,12 @@ export async function deskThread(env, u, body) {
  * "open" | "closed", closedAt?, closeLeft?, joins: [{ u, oid, at }] }. THE UNITS IN ARE NEVER STORED: they are the live
  * joined orders' sizes, a cancelled or declined join leaving them, so no figure can be left behind by a move on an order.
  * IN THE ORDER BOOK ONLY, as the account's thread is: its own table (u is empty) and its own events under the pool's id;
- * the KV road refuses (POOL_ON_KV). A JOIN IS ONE STEP: the order and the join are appended together or not at all. */
+ * with no order book bound it is refused (POOL_NO_BOOK). A JOIN IS ONE STEP: the order and the join are appended together or not at all. */
 export const POOL_ID_RE = /^p[0-9]{14}-[a-z0-9]{1,8}$/;
 export const isPoolId = (id) => POOL_ID_RE.test(String(id || ""));
-export const POOL_ON_KV = "A group order is kept in the order book only, and the site is on the kv road: it waits until the site is back on the book";
+export const POOL_NO_BOOK = "A group order needs the order book.";
 export const POOL_SHOWN_DAYS = 14;
-const poolOnKv = () => ({ error: POOL_ON_KV, status: 503 });
+const poolNoBook = () => ({ error: POOL_NO_BOOK, status: 503 });
 /** a joined order that still stands: one withdrawn or declined is out of the pool */
 export const joinLive = (o) => !!o && !["cancelled", "declined"].includes(o.status);
 /** the units in, read live: `orderOf(u, oid)` is the joined order */
@@ -2136,7 +1993,7 @@ function foldPool(p, ev) {
 /** What their page is handed of a pool: no joins, no names, and the one of theirs that stands, if any. */
 export const poolView = (p) => Object.assign({ id: p.id, product: p.product, q: p.q, target: p.target, state: p.state, unitsIn: p.unitsIn || 0, joined: p.mine || null },
   p.closesOn ? { closesOn: p.closesOn } : {});
-/** The pools their page shows: open ones, and a closed one they joined for a fortnight after it closed. [] on the KV road. */
+/** The pools their page shows: open ones, and a closed one they joined for a fortnight after it closed. [] with no order book bound. */
 export async function poolsOf(env, u) {
   if (!onBook(env)) return [];
   const r = await book(env, "pools", { u });
@@ -2150,13 +2007,13 @@ export async function allPools(env) {
 }
 /** POST /all/maker/pools: open one. */
 export async function poolOpen(env, body) {
-  if (!onBook(env)) return poolOnKv();
+  if (!onBook(env)) return poolNoBook();
   const r = await bookMove(env, "popen", { body });
   return r.error ? r : { pool: r.order };
 }
 /** POST /pools/<id>/join: their join at their own list price, one order, collect. A retry under its id lands once. */
 export async function poolJoin(env, u, id, body) {
-  if (!onBook(env)) return poolOnKv();
+  if (!onBook(env)) return poolNoBook();
   const rec = await accountRecord(env, u), prices = (rec && rec.prices) || null, digest = (prices && prices.digest) || "";
   const rid = ridOf(body), r = await bookMove(env, "pjoin", { u, pool: id, body, rid, digest });
   if (r.error) return r.error === PRICES_MOVED ? Object.assign({}, r, { status: 409, prices }) : r;
@@ -2165,7 +2022,7 @@ export async function poolJoin(env, u, id, body) {
 /** POST /all/maker/pools/<id>/close: the pool closed, each joiner told once, and the orders still to acknowledge answered.
  *  `body.left` records the ones a close could not acknowledge. */
 export async function poolClose(env, id, body) {
-  if (!onBook(env)) return poolOnKv();
+  if (!onBook(env)) return poolNoBook();
   const r = await bookMove(env, "pclose", { pool: id, body });
   if (r.error) return r;
   if (r.wake && !r.again) for (const j of r.joined) await wakeCustomer(env, j.u, { k: r.wake.k, o: j.id });

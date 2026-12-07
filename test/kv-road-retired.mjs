@@ -25,7 +25,7 @@ class KV {
 /* a KV that throws on any use, and says what was asked of it */
 const throwing = (asked) => new Proxy({}, { get: (t, k) => (...a) => { asked.push([String(k), a[0]]); throw new Error("KV touched: " + String(k)); } });
 /* a key, or a listing's prefix, of the order road: an order, a claim, a thread, a request id, a chase, a shared mark or the road's own */
-const ORDER_ROAD = /^(order:|aclaim:|thr:|rid:|chased:|last-|orderbook:)/;
+const ORDER_ROAD = /^(order:|aclaim:|thr:|rid:|chased:|orderbook:|last-(placed|touched|said|theirs)$)/;
 const keyOf = (a) => (a && typeof a === "object" ? String(a.prefix || "") : String(a || ""));
 
 export async function run({ ok }) {
@@ -35,15 +35,66 @@ export async function run({ ok }) {
   const SW = (await import("../stmt/worker.js")).default;
   const { orderDumpFault } = await import("../src/backup.js");
   const quiet = console.log;
-  console.log = (...x) => { if (!/^orderbook: /.test(x.join(" "))) quiet(...x); };   /* the ring's own lines, which a KV that throws provokes */
+  /* the ring's own lines, which a KV that throws provokes, and the busy a missing book answers */
+  console.log = (...x) => { if (!/^orders?(book)?[: ]/.test(x.join(" "))) quiet(...x); };
   try {
     const post = async (book, op, body) => {
       const r = await book.fetch(new Request("https://orderbook/" + op, { method: "POST", body: J(body || {}) }));
       return r.json();
     };
 
+    /* 1. A WHOLE ORDER'S LIFE THROUGH THE REAL WORKER, ITS KV THROWING ON EVERY KEY OF THE ORDER ROAD: KV keeps the sessions, the
+       accounts and the rest, and the order book everything an order is */
+    const { surface } = await import("./test-surface-harness.mjs");
+    const s1 = await surface();
+    try {
+      const hit = [], raw = {};
+      for (const m of ["get", "put", "delete", "list"]) {
+        raw[m] = s1.store[m].bind(s1.store);
+        s1.store[m] = async (k, ...rest) => { const key = keyOf(k); if (ORDER_ROAD.test(key)) { hit.push(m + " " + key); throw new Error("the order road's KV: " + key); } return raw[m](k, ...rest); };
+      }
+      const desk1 = { "X-Stmt-Desk": s1.env.STMT_DESK_KEY }, tok1 = await O.mintSession(s1.env, U);
+      const at1 = async (method, path, body, headers) => {
+        try {
+          const r = await s1.counter.fetch(new Request("https://counter.fixture.test" + path, { method,
+            headers: Object.assign({ "content-type": "application/json" }, headers || { "X-Stmt-Session": tok1 }), ...(body === undefined ? {} : { body: J(body) }) }), s1.env);
+          return { status: r.status, b: await r.json().catch(() => null) };
+        } catch (e) { return { status: "threw", b: { error: String((e && e.message) || e) } }; }
+      };
+      const life = [], errs = [];
+      const step = async (name, p) => { const r = await p; life.push([name, r.status, !!(r.b && r.b.ok)]); return r; };
+      /* a call made straight to stmt/orders.js: what it threw is a failed check, never a crash */
+      const safe = async (what, fn) => { try { return await fn(); } catch (e) { errs.push(what + ": " + String((e && e.message) || e)); return null; } };
+      const p1 = await step("Place", at1("POST", "/orders", Object.assign({ rid: rid("l1") }, PLACE, { qty: 2, total: 240, unit: 120 })));
+      const id1 = (p1.b && p1.b.order && p1.b.order.id) || "", P1 = "/desk/orders/" + U + "/" + id1;
+      await step("his Accept", at1("POST", P1, { status: "acknowledged" }, desk1));
+      await step("a line", at1("POST", "/orders/" + id1 + "/say", { text: "Ready on Friday?", rid: rid("l2") }));
+      await step("the rail", at1("POST", "/orders/" + id1 + "/method", { method: "tngbiz", rid: rid("l3") }));
+      await step("their claim", at1("POST", "/orders/" + id1 + "/pay", { amount: 40, method: "tngbiz", rid: rid("l4") }));
+      const claimAt = ((((await safe("the orders read", () => O.ordersOf(s1.env, U))) || []).find((o) => o.id === id1) || {}).payments || []).filter((x) => x.claim === "waiting").map((x) => x.at)[0];
+      await step("his Received", at1("POST", P1, { verdict: { kind: "received", claim: claimAt, amount: 40 } }, desk1));
+      await step("the handover", at1("POST", P1, { handover: { units: 2 } }, desk1));
+      await step("his cash", at1("POST", P1, { cash: { amount: 200 } }, desk1));
+      await step("an account claim", at1("POST", "/account/claim", { amount: 30, method: "tngbiz", account: "tngbiz", rid: rid("l5") }));
+      await step("a thread line", at1("POST", "/thread", { text: "Open on Sunday?", rid: rid("l6") }));
+      const chased1 = await safe("the chase mark", () => O.markChased(s1.env, U, 495001)), asked1 = await safe("the rating ask", () => O.markRateAsk(s1.env, U, id1));
+      const marks1 = await step("the marks read", at1("GET", "/desk/orders/last", undefined, desk1));
+      await step("a test account unmade", (async () => {
+        try { const r = await s1.owner("/all/test", { make: false }); return { status: r.status, b: await r.json().catch(() => null) }; }
+        catch (e) { return { status: "threw", b: { error: String((e && e.message) || e) } }; }
+      })());
+      /* the rings and the Desk's nudges a move starts run on after its answer: let them end inside the check */
+      for (let i = 0; i < 3; i++) { await Promise.all([...(s1.harness.book.rings || [])]); if (s1.harness.book.nudging) await s1.harness.book.nudging; }
+      const done1 = ((await safe("the orders read at the end", () => O.ordersOf(s1.env, U))) || []).find((o) => o.id === id1) || {};
+      const left1 = (await raw.list({})).keys.map((k) => k.name).filter((k) => ORDER_ROAD.test(k));
+      const failed1 = life.filter(([, st, okk]) => st !== 200 || !okk);
+      ok(life.length === 12 && !failed1.length && !errs.length && done1.status === "done" && chased1 === true && asked1 === true && !!(marks1.b && marks1.b.last) && !hit.length && !left1.length,
+        "M1b 1: with a KV that throws on every key of the order road, a whole order's life completes through the real Worker, Place to a test account unmade, and no such key is asked for or left: "
+        + J({ failed: failed1, errs, status: done1.status, chased: chased1, asked: asked1, hit, left: left1 }));
+    } finally { s1.close(); }
+
     /* 2 AND 3. THE OBJECT, ITS KV THROWING ON ANY USE, ANSWERS EVERY ONE OF ITS 31 OPS, SETS NO ALARM, AND HAS NO alarm() */
-    const asked = [], h = H.orderBook({ STMT: throwing(asked), ORDER_STORE: "object" }), st = h.state;
+    const asked = [], h = H.orderBook({ STMT: throwing(asked) }), st = h.state;
     const made = H.liveSeam(h.book);
     const answers = {}, alarms = [];
     const gen = J(["kv-road-retired", "2026-12-07T00:00:00.000Z", "iv0"]);
@@ -119,7 +170,7 @@ export async function run({ ok }) {
       "M1b 3: after every op, every write included, no alarm is set, and the class has no alarm() for one to call: " + J({ armed: armed.slice(0, 3), alarm: typeof OrderBook.prototype.alarm }));
 
     /* 4. A NEW OBJECT ON AN EMPTY DATABASE TAKES A PLACEMENT AT ONCE: no freeze, no move-in mark wanted */
-    const s4 = H.objectState(), b4 = new OrderBook(s4, { ORDER_STORE: "object" });
+    const s4 = H.objectState(), b4 = new OrderBook(s4, {});
     const p4 = await post(b4, "place", { u: U, body: PLACE, rid: rid("p4"), digest: "" });
     await Promise.all([...(b4.rings || [])]);
     const n4 = s4.db.prepare("SELECT COUNT(*) AS n FROM ord").get().n, m4 = s4.db.prepare("SELECT k FROM meta WHERE k GLOB 'movein:*'").all().map((r) => r.k);
@@ -153,18 +204,43 @@ export async function run({ ok }) {
       + J({ had, gone, same: after5 === before5, again: again5 === after5 }));
 
     /* 6. THE DUMP LISTS THE EIGHT TABLES, SAYS frozen: false, AND THE DESK'S OWN CHECK PASSES IT */
-    const h6 = H.orderBook({ ORDER_STORE: "object" });
+    const h6 = H.orderBook({});
     const d6 = await (await h6.ns.get().fetch("https://orderbook/dump", { method: "POST" })).json();
     const t6 = (d6.tables || []).map((t) => t.name);
     ok(d6.ok === true && J(t6) === J(["acl", "ev", "fixture_account", "fixture_thread", "meta", "ord", "pool", "thr"]) && d6.frozen === false && orderDumpFault(d6, new Date()) === null,
       "M1b 6: the dump lists the eight tables, no behind, says frozen: false, and the Desk's orderDumpFault passes it: " + J({ tables: t6, frozen: d6.frozen, fault: orderDumpFault(d6, new Date()) }));
 
+    /* 7. WITH NO ORDER BOOK BOUND A MOVE IS REFUSED AND A READ FAILS: nothing falls back to KV, and nothing reads as an empty list */
+    const kv7 = new KV(), env7 = { STMT: kv7, STMT_DESK_KEY: "desk-key" };
+    const tok7 = await O.mintSession(env7, U), keys7 = () => [...kv7.m.keys()].sort().join(), k70 = keys7();
+    const at7 = async (method, path, body) => {
+      try {
+        const r = await SW.fetch(new Request("https://k7m3p2.example" + path, { method, headers: { "content-type": "application/json", "X-Stmt-Session": tok7 },
+          ...(body === undefined ? {} : { body: J(body) }) }), env7, {});
+        return { status: r.status, text: await r.text() };
+      } catch (e) { return { threw: String((e && e.message) || e) }; }
+    };
+    const p7 = await at7("POST", "/orders", Object.assign({ rid: rid("p7") }, PLACE)), g7 = await at7("GET", "/orders");
+    let r7; try { r7 = await O.ordersOf(env7, U); } catch (e) { r7 = "threw"; }
+    const b7 = (() => { try { return JSON.parse(p7.text || "{}"); } catch (e) { return {}; } })();
+    ok(p7.status === 503 && b7.code === "busy" && keys7() === k70 && (!!g7.threw || g7.status >= 500) && !/"orders"/.test(g7.text || "") && r7 === "threw",
+      "M1b 7: with no order book bound a Place answers 503 busy and writes nothing to KV, GET /orders fails, and a read of the orders throws, never an empty list: "
+      + J({ place: p7.status, code: b7.code, wrote: keys7() !== k70, get: g7.threw ? "threw" : g7.status, read: Array.isArray(r7) ? J(r7) : r7 }));
+
+    /* 8. NOTHING READS THE OLD SWITCH: "kv" set in the env changes nothing, and each move reaches the book */
+    const h8 = H.orderBook({}), kv8 = new KV(), env8 = { STMT: kv8, STMT_DESK_KEY: "desk-key", ORDERBOOK: h8.ns, ORDER_STORE: "kv" };
+    const p8 = await O.placeOrder(env8, U, Object.assign({ rid: rid("p8") }, PLACE));
+    const t8 = await O.sayThread(env8, U, { text: "Open on Sunday?", rid: rid("t8") }), th8 = await O.threadOf(env8, U);
+    await Promise.all([...(h8.book.rings || [])]);
+    ok(!p8.error && !!p8.order && !!h8.book.order(U, p8.order.id) && !t8.error && !!th8 && th8.msgs.length === 1 && ![...kv8.m.keys()].some((k) => ORDER_ROAD.test(k)),
+      "M1b 8: with the old switch set to kv, a Place and a line on the thread still reach the book, and nothing of either reaches KV: " + J({ place: p8.error || "ok", thread: t8.error || "ok" }));
+
     /* 9. NO CHECK AND NO COMPARE: the ops are unknown to the object, the route to the Worker, and the hour asks the book for neither */
-    const h9 = H.orderBook({ STMT: new KV(), ORDER_STORE: "object" });
+    const h9 = H.orderBook({ STMT: new KV() });
     const c9 = await post(h9.book, "check", {}), k9 = await post(h9.book, "compare", {});
     ok(c9.ok === false && c9.status === 404 && c9.error === "not found" && J(k9) === J(c9),
       "M1b 9: the ops check and compare answer as any op the object does not know, 404: " + J([c9, k9]));
-    const kv9 = new KV(), env9 = { STMT: kv9, STMT_DESK_KEY: "desk-key", ORDERBOOK: h9.ns, ORDER_STORE: "object" };
+    const kv9 = new KV(), env9 = { STMT: kv9, STMT_DESK_KEY: "desk-key", ORDERBOOK: h9.ns };
     const desk9 = async (path) => { const r = await SW.fetch(new Request("https://k7m3p2.example" + path, { headers: { "X-Stmt-Desk": "desk-key" } }), env9, {}); return [r.status, await r.text()]; };
     const sc = await desk9("/desk/orders/store-check"), unknown = await desk9("/desk/orders/qx-no-such-road");
     ok(sc[0] === 404 && J(sc) === J(unknown), "M1b 9: GET /desk/orders/store-check, keyed, answers as any desk path the Worker does not know: " + J({ storeCheck: sc, unknown }));
@@ -177,7 +253,7 @@ export async function run({ ok }) {
       "M1b 9: the hour's tick asks the book for its orders and asks no check, even with the old week-of-reading-both value set: " + J(opsAsked));
 
     /* 10. AN ORDER MOVED IN BEFORE M1b: a `copy` event first, a move-in `rid` event beside it, then moves; it is still the fold of its events */
-    const h10 = H.orderBook({ STMT: new KV(), ORDER_STORE: "object" }), db10 = h10.db;
+    const h10 = H.orderBook({ STMT: new KV() }), db10 = h10.db;
     const id10 = "20261005010101-cp01", o10 = { id: id10, u: U, at: AT, status: "placed", product: "salt", qty: 1, unit: 120, total: 120, mode: "collect", week: "", place: "",
       forFriend: false, paid: 0, payments: [], claimed: 0, moved: 0, history: [{ at: AT, status: "placed", by: "customer" }], msgs: [] };
     /* written as the move-in wrote them, row by row, so nothing here leans on the code under test */
@@ -203,7 +279,7 @@ export async function run({ ok }) {
       + J({ moves: m10.map((x) => x.ok || x.error), kinds: kinds10, fold: f10 === doc10 ? "equal" : f10.slice(0, 160) }));
 
     /* 11. IT STAYS RETIRED, IN TEXT: the tool is gone, and nothing the Worker, the Desk or the laptop runs names the way back */
-    const WORDS = ["ORDER_MOVE_IN", "orderbook:road", "orderbook:check"];
+    const WORDS = ["ORDER_STORE", "ORDER_MOVE_IN", "orderbook:road", "orderbook:check"];
     const files = [];
     const walk = (dir) => { for (const n of readdirSync(dir)) { const p = join(dir, n); if (n === "node_modules" || n.startsWith(".")) continue; if (statSync(p).isDirectory()) walk(p); else files.push(p); } };
     for (const d of ["stmt", "src", "tools"]) walk(join(REPO, d));

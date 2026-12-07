@@ -1,0 +1,38 @@
+[
+ {
+  "name": "B1 a line is not folded",
+  "file": "stmt/orders.js",
+  "find": "  } else if (ev.kind === \"say\") {\n    order.msgs = ((order.msgs) || []).concat([{ at, by: ev.by, text: ev.text }]);\n",
+  "replace": "  } else if (ev.kind === \"say\") {\n    order.msgs = order.msgs || [];\n"
+ },
+ {
+  "name": "B2 a claim is not folded",
+  "file": "stmt/orders.js",
+  "find": "    order.payments = (order.payments || []).concat([Object.assign({ at, amount: ev.amount, method: ev.method, account: ev.account, claim: \"waiting\" }, slipOf(ev))]);\n",
+  "replace": "    order.payments = order.payments || [];\n"
+ },
+ {
+  "name": "B3 a withdrawal is not folded",
+  "file": "stmt/orders.js",
+  "find": "    if (isNum(ev.total)) { if (order.asked === undefined) order.asked = order.total; order.total = ev.total; }\n    order.status = ev.status;\n",
+  "replace": "    if (isNum(ev.total)) { if (order.asked === undefined) order.asked = order.total; order.total = ev.total; }\n    if (ev.status !== \"cancelled\") order.status = ev.status;\n"
+ },
+ {
+  "name": "B4 the reconcile's mark of the acknowledgement is not folded",
+  "file": "stmt/orders.js",
+  "find": "    for (const k of [\"ack\", \"cancel\", \"close\", \"redate\", \"paid\", \"moved\"]) if (m[k] !== undefined)",
+  "replace": "    for (const k of [\"cancel\", \"close\", \"redate\", \"paid\", \"moved\"]) if (m[k] !== undefined)"
+ },
+ {
+  "name": "B5 the reconcile's mark of a claim queued is not folded",
+  "file": "stmt/orders.js",
+  "find": "    for (const c of m.claims || []) {\n      const p = (order.payments || []).find((x) => x && x.claim && x.at === c.at && !x.queued);",
+  "replace": "    for (const c of []) {\n      const p = (order.payments || []).find((x) => x && x.claim && x.at === c.at && !x.queued);"
+ },
+ {
+  "name": "B6 the return leg's figure is not folded",
+  "file": "stmt/orders.js",
+  "find": "    if (isNum(ev.paid) && ev.paid > (+order.paid || 0) + 0.004) {\n      const was = +order.paid || 0;",
+  "replace": "    if (false && isNum(ev.paid) && ev.paid > (+order.paid || 0) + 0.004) {\n      const was = +order.paid || 0;"
+ }
+]

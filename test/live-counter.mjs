@@ -52,7 +52,7 @@ async function roads(ok) {
     const harness = orderBook(env);
     const made = liveSeam(harness.book);
     env.ORDERBOOK = harness.ns;
-    const kvEnv = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "live-local-master" };   /* the kv road: no ORDER_STORE */
+    const kvEnv = { STMT: store, ACCESS_TEAM: team, ACCESS_AUD: audience, STMT_MASTER: "live-local-master" };   /* no order book bound */
     const go = (path, headers, e = env, init = {}) => counter.fetch(new Request(BASE + path, { headers, ...init }), e);
     const up = (extra) => ({ Upgrade: "websocket", Origin: BASE, ...extra });
     const sessionOf = async (u) => O.mintSession(env, u);
@@ -69,7 +69,7 @@ async function roads(ok) {
     /* ---- 1. the roads ---- */
     const tA = await sessionOf(A), tB = await sessionOf(B);
     const kvLive = await go("/live", up({ "Sec-WebSocket-Protocol": "stmt, " + tA }), kvEnv), kvOwner = await go("/all/live", up({ "cf-access-jwt-assertion": owner }), kvEnv);
-    ok(kvLive.status === 404, "the kv road answers /live with the site's 404, so its page keeps the ten-second poll: " + kvLive.status);
+    ok(kvLive.status === 404, "with no order book bound /live answers the site's 404, so its page keeps the ten-second poll: " + kvLive.status);
     ok(kvOwner.status === 404, "and /all/live the same, past Access: " + kvOwner.status);
     const asked0 = harness.calls();
     const noUp = await go("/live", { Origin: BASE, "Sec-WebSocket-Protocol": "stmt, " + tA }), noUpOwner = await go("/all/live", { Origin: BASE, "cf-access-jwt-assertion": owner });

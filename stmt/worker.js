@@ -1666,8 +1666,7 @@ async function unmakeTest(env) {
 }
 async function unmakeOne(env, t) {
   const gone = ["u:" + t, "seen:" + t, fixKey(t)];
-  gone.push("thr:" + t);   /* Step 7: its account thread, which the KV road kept at thr:<username> */
-  for (const pre of ["order:" + t + ":", "aclaim:" + t + ":", "push:" + t + ":", "sent:", devPrefix(t)]) {   /* S6: and its claims */
+  for (const pre of ["push:" + t + ":", "sent:", devPrefix(t)]) {
     let cursor;
     do {
       const page = await env.STMT.list({ prefix: pre, cursor });
@@ -1683,7 +1682,7 @@ async function unmakeOne(env, t) {
     } while (cursor);
   }
   for (const k of gone) await env.STMT.delete(k);
-  /* S10: and its orders in the order book, where they live on the object road */
+  /* S10: and its orders, claims and thread, in the order book where they live */
   return gone.length + await dropOrders(env, t);
 }
 

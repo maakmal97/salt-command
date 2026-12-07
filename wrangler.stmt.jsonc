@@ -98,11 +98,9 @@
 		// well as Access; empty is Access alone. Shipped empty; turned on once he has opened Salt Admin from the Counter once.
 		"ADMIN_DOOR": "",
 		"STMT_VAPID_PUBLIC_KEY": "BDIvD4Y6s-Ucr6twgOkmcYPZiUhGLaXMNzAqFrBKhdNCNy-Iyr9xYl7iWLTEAfL1rtQOJJg7g-m8ZeokZqM493c",
-		"STMT_VAPID_SUBJECT": "mailto:maakmal97@icloud.com",
-		// S10 (D10): THE SWITCH for the site's orders (stmt/orders.js, onBook). "object" (10.5, set 04 Oct
-		// 2026): the orders live in the one Durable Object and no order is read from or written to KV. The
-		// move-in, the write behind and the hourly check are retired (M1b, 07 Dec 2026).
-		"ORDER_STORE": "object"
+		"STMT_VAPID_SUBJECT": "mailto:maakmal97@icloud.com"
+		// S10 (D10): the site's orders live in the one Durable Object above, the binding alone (stmt/orders.js, onBook).
+		// The switch that once chose between it and KV is retired with the KV road (M1b, 07 Dec 2026).
 	},
 	// THE CHASE (v700, his instruction of 18 Sep 2026; tapered since V5, his answer of 29 Sep 2026).
 	// This Worker had no clock at all until v700; it woke a phone only as a side effect of the desk

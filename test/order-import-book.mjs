@@ -1,7 +1,7 @@
 /* test/order-import-book.mjs: THE ORDER BOOK TAKES AN OLDER SALE'S ORDER, QUIETLY, ONCE (20 Nov 2026, docs/plan-order-import.html, Part 2).
  *   B1 an order lands as built; B2 a retry lands once; B3 each refusal, the batch going on; B4 the batch's own limits
  *   B5 no wake, no ring, no nudge, no mark moved; B6 unimport takes back an untouched order and refuses a touched one
- *   B7 the KV road refuses both; B8 the customer reads no rid, imported or key, and no rating, chase or confirm time reads it
+ *   B7 with no order book bound the Counter refuses both in its own words; B8 the customer reads no rid, imported or key, and no rating, chase or confirm time reads it
  *   B9 the Desk's route answers per order, and only on its key
  * Every group is red under its own mutation (test/order-import-book.mutations.json). */
 import { orderBook } from "./orderbook-harness.mjs";
@@ -101,16 +101,11 @@ export async function run({ ok, skip }) {
   h.book.append(null, "abcd-efgh", "20261110000000-p001", { kind: "place", at: AT, order: { id: "20261110000000-p001", u: "abcd-efgh", status: "placed", product: "salt", qty: 1, total: 1, delivery: 0, mode: "collect", at: AT, payments: [], msgs: [], history: [] } }, null);
   ok(!(await call("unimport", { ids: ["20261110000000-p001"] })).results[0].ok && !!h.book.order("abcd-efgh", "20261110000000-p001"), "B6: an order that was never imported is never taken");
 
-  /* B7 */
-  for (const road of ["kv", undefined]) {
-    const e2 = Object.assign({}, env); if (road) e2.ORDER_STORE = road; else delete e2.ORDER_STORE;
-    const h2 = orderBook(e2), c2 = async (op, b) => (await h2.book.fetch(new Request("https://orderbook/" + op, { method: "POST", body: J(b) }))).json();
-    const a = await c2("import", { orders: [mk()] }), b = await c2("unimport", { ids: ["x"] });
-    ok(a.ok === false && a.status === 503 && b.ok === false && b.status === 503 && h2.book.all().length === 0, "B7: the " + (road || "unset") + " road refuses both: " + J([a, b]));
-  }
-  const kvEnv = { ORDER_STORE: "kv", ORDERBOOK: h.ns };
-  const ka = await importOrders(kvEnv, [mk()]), kb = await unimportOrders(kvEnv, ["x"]);
-  ok(ka.status === 503 && kb.status === 503 && !ka.results, "B7: and the Counter's own call answers 503 on the kv road: " + J([ka, kb]));
+  /* B7: with no order book bound the refusal is the import's own words, never the busy a call to a missing book would answer */
+  const unbound = {};
+  const ka = await importOrders(unbound, [mk()]), kb = await unimportOrders(unbound, ["x"]);
+  ok(ka.status === 503 && kb.status === 503 && ka.error === "An order import needs the order book." && kb.error === ka.error && !ka.results,
+    "B7: with no order book bound the Counter's own call refuses both in its own words: " + J([ka, kb]));
 
   /* B8 */
   const o = h.book.order("abcd-efgh", "20261110000000-i421"), v = customerView(o);

@@ -103,9 +103,9 @@ export async function store({ ok, KV, skipOff }) {
   const delivered = O.decidePoolJoin(U1, Object.assign({}, p, { state: "open", joins: [] }), { q: 2, total: 90, unit: 45 }, [], "2026-10-05T02:00:00Z", "");
   ok(delivered.place && delivered.place.order.mode === "collect" && delivered.place.order.place === "", "the order a join makes is always collected, with no place");
 
-  /* the KV road keeps no pool */
+  /* with no order book bound there is no pool */
   const kv2 = new KV(), env2 = { STMT: kv2 };
   const k1 = await O.poolOpen(env2, { product: "salt", q: 2, target: 10 }), k2 = await O.poolJoin(env2, U1, pid, { q: 2, total: 90, unit: 45 });
-  ok(k1.status === 503 && k1.error === O.POOL_ON_KV && k2.status === 503 && (await O.poolsOf(env2, U1)).length === 0 && ![...kv2.m.keys()].some((k) => /^(pool|order)/.test(k)),
-    "on the KV road a pool is refused and nothing is kept in a second place");
+  ok(k1.status === 503 && k1.error === O.POOL_NO_BOOK && k2.status === 503 && (await O.poolsOf(env2, U1)).length === 0 && ![...kv2.m.keys()].some((k) => /^(pool|order)/.test(k)),
+    "with no order book bound a pool is refused and nothing is kept anywhere else");
 }

@@ -1,5 +1,11 @@
 [
  {
+  "name": "1 a Place writes last-placed to KV again",
+  "file": "stmt/orders.js",
+  "find": "  const rid = ridOf(body), r = await bookMove(env, \"place\", { u, body, rid, digest, by, steps, hours });\n  if (r.error) return moved(r);\n",
+  "replace": "  const rid = ridOf(body), r = await bookMove(env, \"place\", { u, body, rid, digest, by, steps, hours });\n  if (r.error) return moved(r);\n  await env.STMT.put(LAST_PLACED, r.order.at);\n"
+ },
+ {
   "name": "2 the object reads the road's mark on every request",
   "file": "stmt/orderbook.js",
   "find": "    if (op === \"dump\") return this.dumpAnswer();\n    let a = null;",
@@ -46,6 +52,24 @@
   "file": "stmt/orderbook.js",
   "find": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n",
   "replace": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n    sql.exec(\"CREATE TABLE IF NOT EXISTS behind (u TEXT NOT NULL, oid TEXT NOT NULL, PRIMARY KEY (u, oid))\");\n"
+ },
+ {
+  "name": "7 a read of the orders answers empty with no book bound",
+  "file": "stmt/orders.js",
+  "find": "export const ordersOf = async (env, u) => (await book(env, \"orders\", { u })).orders || [];",
+  "replace": "export const ordersOf = async (env, u) => (env.ORDERBOOK ? (await book(env, \"orders\", { u })).orders || [] : []);"
+ },
+ {
+  "name": "7 GET /orders answers empty lists with no book bound",
+  "file": "stmt/orders.js",
+  "find": "export async function accountBook(env, u) {\n  const r = await book(env, \"mine\", { u });",
+  "replace": "export async function accountBook(env, u) {\n  const r = env.ORDERBOOK ? await book(env, \"mine\", { u }) : { orders: [], claims: [], thread: null };"
+ },
+ {
+  "name": "8 the store reads the old switch again",
+  "file": "stmt/orders.js",
+  "find": "export const onBook = (env) => !!(env && env.ORDERBOOK);",
+  "replace": "export const onBook = (env) => !!(env && env.ORDERBOOK) && /^object/.test(String(env.ORDER_STORE || \"\"));"
  },
  {
   "name": "9 the object answers check and compare",

@@ -224,14 +224,12 @@ export async function run({ ok }) {
     harness.restart();
     ok((await exampleThread(env, TEST_USER)).msgs.some((line) => line.text === "Concurrent owner line."),
       "Restarting the fixture thread object preserves its committed replies.");
-    const beforeKv = await exampleThread(env, TEST_USER);
-    env.ORDER_STORE = "kv";
-    await exampleCustomer({ text: "Fixture on the KV road.", rid: "example-customer-kv-01" });
-    ok((await exampleThread(env, TEST_USER)).msgs.length === beforeKv.msgs.length + 1
+    const beforeLine = await exampleThread(env, TEST_USER);
+    await exampleCustomer({ text: "Fixture line, one store.", rid: "example-customer-kv-01" });
+    ok((await exampleThread(env, TEST_USER)).msgs.length === beforeLine.msgs.length + 1
       && ![...store.values.keys()].some((key) => key === "thr:" + TEST_USER)
       && harness.db.prepare("SELECT COUNT(*) AS n FROM ev WHERE u=?").get(TEST_USER).n === 0,
-      "Fixture threads keep the same isolated authority on the KV road, without real events.");
-    env.ORDER_STORE = "object";
+      "Fixture threads keep their isolated authority: a customer's line lands in the fixture, never as a real event or a thr: key.");
     const republished = await sealFixture(build(new Date("2026-10-02T01:00:00.000Z")), { wrap: fixtureWrap }, TEST_PASS);
     await store.put(fixKey(TEST_USER), JSON.stringify(republished));
     ok(!(await exampleThread(env, TEST_USER)).msgs.some((line) => line.text === "Concurrent owner line."),

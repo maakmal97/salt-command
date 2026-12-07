@@ -25,7 +25,7 @@
  * binding exists, on either store road; no real events, marks or write-behind read that table. A new publication
  * resets its generation. Binding-less legacy customer fixtures remain in KV; new owner replies refuse there.
  */
-import { decideCustomer, decideReplace, decideAccountClaim, decideThread, applyEvent, customerView, claimView, ordersOf, ridOf, fixtureThreadMove, fixtureAccountMove, fixtureReset, joinLive, poolUnits, POOL_ON_KV } from "./orders.js";
+import { decideCustomer, decideReplace, decideAccountClaim, decideThread, applyEvent, customerView, claimView, ordersOf, ridOf, fixtureThreadMove, fixtureAccountMove, fixtureReset, joinLive, poolUnits, POOL_NO_BOOK } from "./orders.js";
 import { refusal } from "./words.js";
 import { cleanList } from "./paycodes.js";
 import { hoursConfig } from "./hours.js";
@@ -189,7 +189,7 @@ export async function exampleClaim(env, u, body) {
 }
 
 /** A test account's group orders, from its fixture alone (a real pool is never shown to one): the units in are the fixture's own
- *  invented others (`seedUnits`) and the live orders joined in it. [] with no fixture, and on the KV road, which keeps no pool. */
+ *  invented others (`seedUnits`) and the live orders joined in it. [] with no fixture, and with no order book bound. */
 export async function examplePools(env, u) {
   const fix = await fixNow(env, u);
   if (!fix || !env.ORDERBOOK) return [];
@@ -205,7 +205,7 @@ export async function examplePools(env, u) {
 export async function exampleJoin(env, u, id, body) {
   const fix = await fixNow(env, u);
   if (!fix) return soon();
-  if (!env.ORDERBOOK) return { error: POOL_ON_KV, status: 503 };
+  if (!env.ORDERBOOK) return { error: POOL_NO_BOOK, status: 503 };
   const result = await exampleAccount(env, u, { actor: "pjoin", id, body, digest: (fix.prices && fix.prices.digest) || "",
     request: { id, body }, rid: ridOf(body) || crypto.randomUUID() });
   return result.ok ? { order: customerView(result.order) } : { error: result.error, status: result.status,

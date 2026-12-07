@@ -1,12 +1,12 @@
 [
  {
-  "name": "the kv road serves /live",
+  "name": "/live is served with no order book bound",
   "file": "stmt/worker.js",
   "find": "async function handleLive(request, env, url) {\n  if (request.method !== \"GET\" || !onBook(env)) return notFound();",
   "replace": "async function handleLive(request, env, url) {\n  if (request.method !== \"GET\") return notFound();"
  },
  {
-  "name": "the kv road serves /all/live",
+  "name": "/all/live is served with no order book bound",
   "file": "stmt/worker.js",
   "find": "async function handleLiveOwner(request, env, url) {\n  if (request.method !== \"GET\" || !onBook(env)) return notFound();",
   "replace": "async function handleLiveOwner(request, env, url) {\n  if (request.method !== \"GET\") return notFound();"

@@ -124,7 +124,7 @@ export async function run({ ok }) {
     return { status: r.status, body, text, cache: r.headers.get("cache-control"), type: r.headers.get("content-type") };
   };
   console.log = (...x) => logs.push(x.join(" "));
-  let good, noKey, wrongKey, unset, offHost, get, kvRoad, down;
+  let good, noKey, wrongKey, unset, offHost, get, unbound, down;
   try {
     good = await call("stmt");
     noKey = await call("stmt", { key: "" });
@@ -132,7 +132,7 @@ export async function run({ ok }) {
     unset = await call("stmt", { e: Object.assign({}, env, { STMT_DESK_KEY: "" }) });
     offHost = await call("k7m3p2.example");
     get = await call("stmt", { method: "GET" });
-    kvRoad = await call("stmt", { e: Object.assign({}, env, { ORDER_STORE: "kv" }) });
+    unbound = await call("stmt", { e: Object.assign({}, env, { ORDERBOOK: undefined }) });
   } finally { console.log = realLog; }
   const goodLogs = logs.splice(0);
   const own = await dumpOf(h);
@@ -143,8 +143,8 @@ export async function run({ ok }) {
     "no key, a wrong key, or no key set on the Counter is refused, and the refusal carries nothing of the book: " + J([noKey.status, wrongKey.status, unset.status]));
   ok(offHost.status === 403 && !offHost.text.includes(CODE) && !offHost.text.includes("tables"),
     "the right key on any host but the Desk's binding is refused, so a leaked key alone cannot take the dump from the internet: " + J({ status: offHost.status, body: offHost.body }));
-  ok(get.status === 405 && kvRoad.status === 503 && !get.text.includes(CODE) && !kvRoad.text.includes(CODE),
-    "a GET is refused, and on the KV road, with no order book, it answers 503: " + J([get.status, kvRoad.status]));
+  ok(get.status === 405 && unbound.status === 503 && (unbound.body || {}).error === "no order book" && !get.text.includes(CODE) && !unbound.text.includes(CODE),
+    "a GET is refused, and with no order book bound it answers 503 in its own words, never as a book that did not answer: " + J([get.status, unbound.status, unbound.body]));
   ok(!goodLogs.some((l) => /desk dump/.test(l) || l.includes(CODE) || l.includes(LINE) || l.includes(String(SPOT.lat))),
     "and nothing is logged, a row or a count, for a dump handed on or a refusal: " + J(goodLogs.slice(0, 3)));
   const thrower = { idFromName: (n) => n, get: () => ({ fetch: async () => { throw new Error("the object fell over holding " + CODE); } }) };
