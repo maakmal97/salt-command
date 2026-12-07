@@ -81,7 +81,7 @@ export async function run({ ok }) {
   const wo1 = book({ sales: sales.concat([sale("RC1-CC", "2026-09-10", 1, 120, { defaulted: true, cash: 0, defaultedOn: "2026-10-01" })]) });
   const Cw = ctx(wo1, "2026-10-20"), hw = S.habitOf(Cw, "salt", "RC1-CC");
   const pw = pricingFromBook(wo1, new Date("2026-10-20T04:00:00Z"));
-  ok(hw.state === "lapsed" && hw.writeOff === true && S.winBack(Cw, "salt", "RC1-CC") === null && pw.byProduct.salt.habits["RC1-CC"].writeOff === true
+  ok(hw.state === "lapsed" && hw.writeOff === true && S.winBack(Cw, "salt", "RC1-CC") === null && ((pw.byProduct.salt.habits || {})["RC1-CC"] || {}).writeOff === true
     && winBackOf(pw, "RC1-CC", 6.25) === null,
     "C4 a lapsed regular with a write-off is marked and offered no win-back: " + J([hw.state, hw.writeOff, S.winBack(Cw, "salt", "RC1-CC")]));
   const snapL = { byProduct: { salt: Object.assign({}, pr.byProduct.salt, { habits: { "RC1-CC": { state: "lapsed", since: 30, gap: 5 } }, lift: {} }) } };
@@ -120,6 +120,14 @@ export async function run({ ok }) {
   const gL = (k) => E.quoteGrid(K2, pol({ q: 1, rm: -5 }), k), gL0 = (k) => E.quoteGrid(K2, pol(null), k);
   ok([0.3, -0.3, 0.6].every((k) => sizes.every((q, i) => i === i1 || gL(k).p[i] === gL0(k).p[i])),
     "C7 a test RM 5 down at 1 unit leaves every other size at its price under any %, so the walk's state never feels it");
+  /* 07 Dec 2026: at 1 unit the live rule's walk never carries a leak on, so the test is swept over every size, RM 5 either way, -30% to +30% */
+  const leak = [];
+  for (const tq of sizes) for (const rm of [-5, 5]) for (const k of [-0.3, -0.2, -0.1, 0.1, 0.2, 0.3]) {
+    const gt = E.quoteGrid(K2, pol({ q: tq, rm }), k), gp = E.quoteGrid(K2, pol(null), k);
+    if (!gt || !gp) { leak.push([tq, rm, k, "unpriced"]); continue; }
+    sizes.forEach((q, i) => { if (Math.abs(q - tq) > 1e-9 && gt.p[i] !== gp.p[i]) leak.push([tq, rm, k, q, gp.p[i], gt.p[i]]); });
+  }
+  ok(leak.length === 0, "C7 a test RM 5 up or down at any size leaves every other size at its price under any %, the % walk's state the untested Median's: " + J(leak.slice(0, 3)));
   ok(sizes.every((q, i) => i === i1 || gK.p[i] === gK0.p[i]) && gK.p[i1] >= gK0.p[i1] && E.quoteAt(1, K2, pol({ q: 1, rm: 5 }), "partner") === E.quoteAt(1, K2, pol(null), "partner")
     && E.quoteAt(1, K2, pol(null), "partner") === 80,
     "C7 their % rides on the tested Median at 1 unit and nowhere else, and a partner pays his own schedule, RM 80 for 1 unit, the test aside (04 Dec 2026): " + J([gK0.p[i1], gK.p[i1], E.quoteAt(1, K2, pol(null), "partner")]));
