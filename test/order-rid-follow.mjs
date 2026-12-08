@@ -228,8 +228,9 @@ export async function run({ ok }) {
     ok(k7.tie.clean && k7.tie.waiting.length === 1 && k7.st === null && !E7.orders[0].rid, "L7: a clean check with an order waiting stamps nothing: " + J([k7.tie.waiting.length, k7.st]));
     ok(!("stamp" in kept), "L7: and the check kept at TIEOUT_KEY carries no stamp");
     const W8 = world(); W8.draft("2026-11-18T14:00:00.568Z", A);
-    const E8 = envOf(W8, [order()]), k8 = await O.tieOutKept(E8.env, book([row({ rid: "s395" })]), NOW);
-    ok(k8.st && k8.st.stamped === 1 && E8.orders[0].rid === "s395" && !("stamp" in JSON.parse(E8.env.SALT_QUEUE.m.get(O.TIEOUT_KEY))), "L7: with nothing waiting it stamps, and still keeps no stamp: " + J(k8.st));
+    const E8 = envOf(W8, [order()]), k8 = await O.tieOutKept(E8.env, book([row({ rid: "s395" })]), NOW), kept8 = [...E8.env.SALT_QUEUE.m.keys()];
+    ok(k8.st && k8.st.stamped === 1 && E8.orders[0].rid === "s395" && !("stamp" in JSON.parse(E8.env.SALT_QUEUE.m.get(O.TIEOUT_KEY))) && !kept8.includes("orders:ridgate"),
+      "L7: with nothing waiting it stamps, and still keeps no stamp; L7b: and writes no gate record: " + J([k8.st, kept8]));
     /* L8: a dry backfill lets go of no stale yes; the minute's check does */
     const W9 = world(); W9.draft("2026-11-18T14:00:00.568Z", A);
     W9.db.prepare("INSERT INTO preapproval (id,order_id,u,stage,hash,shown,entry,status,at) VALUES (?,?,?,?,?,?,?,?,?)").run("y1", A, "u1", "move", "h", "{}", null, "waiting", "2026-11-18T16:00:00.000Z");
@@ -251,10 +252,9 @@ export async function run({ ok }) {
       "R11: two orders whose own Accept he rejected, tied out with the one row he booked by hand, are each offered its rid: " + J([t.clean, t.stamp]));
     const dry = await deskRidStamp(E.env, {}, book([summed]), NOW);
     ok(dry.ok && dry.dry && (dry.stamp || []).length === 2 && E.orders.every((o) => !o.rid), "R11: and the dry backfill lists both, changing nothing: " + J(dry.stamp));
-    const k1 = await O.tieOutKept(E.env, book([summed]), NOW), k2 = await O.tieOutKept(E.env, book([summed]), NOW), rec = JSON.parse(E.env.SALT_QUEUE.m.get(O.RIDGATE_KEY));
+    const k1 = await O.tieOutKept(E.env, book([summed]), NOW), k2 = await O.tieOutKept(E.env, book([summed]), NOW);
     ok(k1.st && k1.st.stamped === 2 && E.orders.every((o) => o.rid === "s219") && k2.tie.ridFallback.count === 0 && k2.st === null,
       "R11: the minute's check stamps both, and the next pass reads each by its rid: " + J([k1.st, E.orders.map((o) => o.rid), k2.tie.ridFallback]));
-    ok(rec.count === 0 && rec.repeat === 0 && !rec.why, "R11: so the gate's healthy run is no longer begun again by them: " + J(rec));
     /* a second Accept of the order's on its way: the rejected draft is not the last word, so nothing is stamped until it lands */
     const W2 = world(); W2.draft(ACK_A, A, no); W2.draft("2026-11-19T01:00:00.000Z", A, { status: "pending", committed: null });
     const E2 = envOf(W2, [order()]), t2 = await tieOut(E2.env, book([row({ rid: "s395", road: "desk" })]), NOW);

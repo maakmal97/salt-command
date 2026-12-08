@@ -21,7 +21,7 @@
  * means on this book.
  */
 import { sendPush } from "./push.js";
-import { boundOf, boundOk, onItsWay, landedBy } from "./way.js";
+import { boundOf, onItsWay, landedBy } from "./way.js";
 import { wayBound, versionToken, snapshotWithSource, tokenFrom, BookDown, BOOK_TOKEN } from "./book-read.js";
 import { readBook, bookOnce, withRefunds, draftRow, cogsFor, floorFor, heldFor, priceFor, partnerResale, bandFor, leastFor, usualFor, pricingOf, stageDigest, runDrafter, settlePre, withPending, noteQueued, offerDigest, isOfferPre } from "./drafter.js";
 import POSITION_ENGINE from "../engine/position.mjs";
@@ -2694,13 +2694,7 @@ export async function tieOut(env, mirror, now = new Date(), opts = {}) {
   }
   const ridFallback = [...new Set([...tally.values()].flatMap((l) => [...l]))];
   const out = { at, v, told, ok: true, orders, clean: !faults.length, faults: oneAnOrder(faults), waiting, orderless: orderlessSafe(book, r.orders, byKey),
-    ridFallback: { count: ridFallback.length, orders: ridFallback.slice(0, 20) }, ridFallbackAll: ridFallback, staleRid, ...(faults.length ? {} : { stamp: await stampable(env, stamp, bound, opts.stampAll ? Infinity : STAMP_MAX) }) };
-  /* item 3B's gate (01 Dec 2026): what the gate asks of an order's Accept, read as stampable reads it, through this book's bound or an earlier one. Not
-     enumerable, so it is never kept at TIEOUT_KEY nor sent */
-  const byId = new Map(r.orders.map((o) => [o && o.id, o]));
-  Object.defineProperty(out, "gate", { value: { bound: bound && typeof bound === "object" ? bound.at : bound,
-    ack: (id, at) => (byId.has(id) ? ackFate(env, byId.get(id), at === undefined ? bound : at) : null),
-    acked: (id) => { const o = byId.get(id); return Date.parse(String((o && o.queued && o.queued.ack) || "")); } } });
+    ridFallback: { count: ridFallback.length, orders: ridFallback.slice(0, 20) }, staleRid, ...(faults.length ? {} : { stamp: await stampable(env, stamp, bound, opts.stampAll ? Infinity : STAMP_MAX) }) };
   return out;
 }
 /* 21 Nov 2026 (item 3A, Opus's M1 on Fable's plan): THE STAMP. A rid is written onto an order only from the row the follow resolves (its key's one row, of its
@@ -2753,60 +2747,11 @@ export async function deskRidStamp(env, b, mirror, now = new Date()) {
 /** The minute's tie-out, kept at TIEOUT_KEY with no `stamp` in it, and (item 3A, Fable's L7) its stamps sent only when it is clean with nothing waiting,
     as the backfill. { tie, st }: st is stampRids' answer, or null when nothing was stamped. */
 export async function tieOutKept(env, mirror, now = new Date()) {
-  const tie = await tieOut(env, mirror, now), stamp = tie.stamp, all = tie.ridFallbackAll;
-  delete tie.stamp; delete tie.ridFallbackAll;
+  const tie = await tieOut(env, mirror, now), stamp = tie.stamp;
+  delete tie.stamp;
   await env.SALT_QUEUE.put(TIEOUT_KEY, JSON.stringify(tie));
   const st = tie.ok && tie.clean && !(tie.waiting || []).length && stamp && stamp.length ? await stampRids(env, stamp) : null;
-  if (tie.ok) await keepRidGate(env, tie, all || [], tie.gate);
   return { tie, st };
-}
-/* 21 Nov 2026 (item 3B's gate, his answer D: two versions a week apart): THE RECORD AT RIDGATE_KEY. Item 3A's count is a snapshot of one pass and includes what
- * that pass is about to stamp, so it says nothing of a week. This keeps the run of kept tie-outs that were healthy: `since` is the moment the run began, `last`
- * the orders that fell back this pass (at most 500), `repeat` those that fell back on the pass before too (a pass did not heal them), `stale` the orders whose rid
- * names a row no longer live. A pass is healthy when the tie-out is ok and clean with no repeat and no stale; any other pass resets `since` and says why.
- * A failed read or write of the record never breaks the tie-out or its stamps.
- * 01 Dec 2026 (item 3B's gate never came due, cause two; his recommendation of 30 Nov): AN ORDER THE PASS BEFORE COULD NOT STAMP IS NO REPEAT. An order the tap
- * accepted is on the book at once, but its Accept lands (committed_at, by the day's compaction) only that evening, and stampable takes only a landed one: every
- * kept pass until then reads it by key, so any day with a new order and one more Book move began the run again. A repeat is now an order that fell back on this
- * pass and on the one before WHILE ITS ACCEPT HAD LANDED IN THAT PASS'S BOOK (approved, committed_at by `bound`, the moment of the book it read, kept here), so
- * the pass before could have stamped it. Judged at the earlier book, not this one: the pass after the compaction finds the order landed and still read by key
- * (it is that pass that stamps it), and judged by today's book it would begin the run again every trading day. The Accept is read as stampable reads it
- * (ackFate), only for the orders in both lists and at most RIDGATE_FATES of them (one D1 read by key each; the rest count as repeats). `landing` says how many
- * were left out. Only a young Accept is left out: one tapped RIDGATE_YOUNG_MS ago or more (its id is the tap's moment, so no read) counts again, so a compaction
- * that stops cannot excuse a week of unstamped orders while the run reads healthy (Fable's review). A rejected or pending Accept, one landed in the book the
- * pass before read, and a read that fails count as repeats, as before. A record with no `bound` (a pass that read the D1 mirror, or a record older than the
- * field) has the Accept read through this pass's own book instead, which still excuses one not landed today. `count` and `last` are unchanged. */
-export const RIDGATE_KEY = "orders:ridgate", RIDGATE_DAYS = 7, RIDGATE_FRESH_MS = 6.5 * 3600000, RIDGATE_LAST = 500, RIDGATE_FATES = 20, RIDGATE_YOUNG_MS = 36 * 3600000;
-async function keepRidGate(env, tie, cur, gate) {
-  try {
-    let prior = null;
-    try { prior = await env.SALT_QUEUE.get(RIDGATE_KEY, "json"); } catch (e) { prior = null; }
-    const was = new Set(prior && Array.isArray(prior.last) ? prior.last : []), again = cur.filter((id) => was.has(id)), stale = (tie.staleRid || []).length;
-    const then = prior && boundOk(prior.bound) ? prior.bound : undefined;
-    let landing = 0;
-    for (const id of gate ? again.slice(0, RIDGATE_FATES) : []) {
-      if (!(Date.parse(tie.at) - gate.acked(id) < RIDGATE_YOUNG_MS)) continue;
-      const a = await gate.ack(id, then);
-      if (a && a.status === "approved" && !a.landed) landing++;
-    }
-    const repeat = again.length - landing;
-    const why = [!tie.clean ? "the tie-out was not clean" : "", repeat ? repeat + " order(s) fell back on two kept tie-outs running" : "", stale ? stale + " order(s) name a row no longer live (staleRid)" : ""].filter(Boolean).join("; ");
-    const healthy = !why, since = healthy ? (prior && prior.since) || tie.at : tie.at;
-    const rec = { v: 1, at: tie.at, since, count: cur.length, repeat, stale, clean: !!tie.clean, last: cur.slice(0, RIDGATE_LAST), landing,
-      ...(gate && boundOk(gate.bound) ? { bound: gate.bound } : {}), ...(why ? { why } : {}) };
-    if (!healthy) console.log("orders rid gate reset: " + JSON.stringify({ at: tie.at, repeat, landing, stale, clean: !!tie.clean }));
-    await env.SALT_QUEUE.put(RIDGATE_KEY, JSON.stringify(rec));
-  } catch (e) { console.log("orders rid gate not kept: " + (e && e.message || e)); }
-}
-/** Item 3B is due when the record is fresh (under 6.5 hours old) and its healthy run is 7 days or more: { due, since, why }. The run mirrors this. */
-export function ridGateDue(rec, now = new Date()) {
-  const t = now instanceof Date ? now.getTime() : Number(now);
-  if (!rec || typeof rec !== "object" || !rec.at || !rec.since) return { due: false, since: null, why: "no record yet" };
-  const at = Date.parse(rec.at), since = Date.parse(rec.since);
-  if (!Number.isFinite(at) || !Number.isFinite(since)) return { due: false, since: rec.since, why: "the record's moments cannot be read" };
-  if (t - at >= RIDGATE_FRESH_MS) return { due: false, since: rec.since, why: "the record is stale: the minute's tie-out has not kept it for " + Math.floor((t - at) / 3600000) + " hours" };
-  if (at - since < RIDGATE_DAYS * 86400000) return { due: false, since: rec.since, why: "the healthy run is " + ((at - since) / 86400000).toFixed(1) + " days, under " + RIDGATE_DAYS + (rec.why ? "; last reset: " + rec.why : "") };
-  return { due: true, since: rec.since, why: "" };
 }
 /** Each stamp the tie-out found, sent as a mark: { stamped, failed[] }. The Counter takes a rid once, or moved from the rid a mark names. */
 export async function stampRids(env, list) {
