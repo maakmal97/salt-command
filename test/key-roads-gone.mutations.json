@@ -46,5 +46,17 @@
 "file": "src/orders.js",
 "find": "else if (!ack || !ack.landed) waiting.push(item); else faults.push(item);",
 "replace": "else waiting.push(item);"
+},
+{
+"name": "K8: orders sharing a cancelled row's key take together the one live row that is their sum",
+"file": "src/orders.js",
+"find": "  const free = followFree(orders, plan, idx.rows, idx.ended);",
+"replace": "  const PE = POSITION_ENGINE, grp = new Set(), byK = new Map();\n  for (const o of orders) { const k = ledgerKeyOf(o); if (k && o.code && o.status === \"done\" && !ridLive(o, idx)) byK.set(k, (byK.get(k) || []).concat([o])); }\n  for (const [k, os] of byK) {\n    const dead = idx.byKey.get(k), sum = (f) => +os.reduce((a, o) => a + (+o[f] || 0), 0).toFixed(3);\n    const hit = os.length > 1 && dead && dead.cancelled ? [...idx.byKey.values()].filter((r) => !r.cancelled && PE.ownerCode(r.customer) === os[0].code && r.date === dead.date && Math.abs(+r.qty - sum(\"qty\")) < 0.0005 && Math.abs(+r.total - sum(\"total\")) < 0.005) : [];\n    if (hit.length === 1) for (const o of os) { grp.add(o.id); plan.push({ o, k, nk: PE.ovKey(hit[0]), friend: false, party: hit[0].customer }); }\n  }\n  const free0 = followFree(orders, plan, idx.rows, idx.ended), free = (p) => grp.has(p.o.id) || free0(p);"
+},
+{
+"name": "K8: a pair left on a cancelled row's key is not named by its row's end",
+"file": "src/orders.js",
+"find": "      if (!!row.cancelled !== ended) diff.push(row.cancelled ? \"its sale on the book is cancelled and the order is \"",
+"replace": "      if (false) diff.push(row.cancelled ? \"its sale on the book is cancelled and the order is \""
 }
 ]

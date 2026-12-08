@@ -80,7 +80,7 @@
  {
   "name": "the forced pass follows every single order",
   "file": "src/orders.js",
-  "find": "    if (only && !shared && !only.has(o.id)) continue;   /* item 4 (review, 21 Nov 2026)",
+  "find": "    if (only && !only.has(o.id)) continue;   /* item 4 (review, 21 Nov 2026)",
   "replace": "    /* item 4 (review, 21 Nov 2026)"
  },
  {
@@ -92,8 +92,8 @@
  {
   "name": "the plan is built over only, so a mover outside it is not weighed",
   "file": "src/orders.js",
-  "find": "    if (!k || !o.code || sharing.has(o.id)) continue;   /* item 4: the plan",
-  "replace": "    if (!k || !o.code || sharing.has(o.id) || (only && !only.has(o.id))) continue;   /* item 4: the plan"
+  "find": "    if (!k || !o.code) continue;   /* item 4: the plan",
+  "replace": "    if (!k || !o.code || (only && !only.has(o.id))) continue;   /* item 4: the plan"
  },
  {
   "name": "an order named by id brings no owner",

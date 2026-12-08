@@ -6,6 +6,8 @@
  *             Ledger check names the order ("the book has no sale for this order"); K5 is the move to the bucket and the move back
  *   K6        the same shapes with the order stamped (the rid on the order and the row): each is followed, the key the row's and, on the bucket, the side too
  *   K7        an unstamped order whose own approved amendment names the row's rid follows it: the one road left for an order with no rid
+ *   K8        (part 2b) two unstamped orders on the key of a cancelled row, the book's one live row their sum, both Accepts landed (the shape of 17 Oct 2026, s218 and s219):
+ *             the shared-group follow that moved both onto the sum is gone, so the pass moves neither and sends nothing, and the Ledger check names both
  * Every assertion is red under its own mutation (test/key-roads-gone.mutations.json). */
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
@@ -17,8 +19,8 @@ import { frozenBook } from "./frozen.mjs";
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const V = "v1552", J = JSON.stringify;
 const CODE = "ZZ1-AAA", BUCKET = "ZZ1-AAA-R", DAY = "2026-11-18";
-const A = "20261118135922-aaaaaa";
-const ACK = "2026-11-18T14:00:00.568Z";
+const A = "20261118135922-aaaaaa", B = "20261118131627-bbbbbb";
+const ACK = "2026-11-18T14:00:00.568Z", ACK_B = "2026-11-18T13:16:30.757Z";
 const key = (total, delivery = 0, customer = CODE, product = "oil") => POSITION_ENGINE.ovKey({ customer, date: DAY, total, delivery, product });
 const row = (over) => Object.assign({ customer: CODE, date: DAY, product: "oil", qty: 10, total: 110, delivery: 0, cash: 110, deliveredQty: 10, road: "site", rev: "R2" }, over || {});
 const order = (over) => Object.assign({ id: A, u: "u1", code: CODE, status: "done", mode: "deliver", product: "oil", forFriend: false, qty: 10, total: 110, delivery: 0, paid: 110, moved: 10,
@@ -103,5 +105,21 @@ export async function run({ ok }) {
     const t = await tellSite(E.env, [], book([twice]));
     ok(t.ok && t.followed === 1 && !t.failed && E.orders[0].ledgerKey === key(140) && !E.orders[0].rid,
       "K7: " + asked + " whose own approved amendment names its row's rid follows that row, its row restated twice: " + J({ followed: t.followed, failed: t.failed, key: E.orders[0].ledgerKey }));
+  }
+  /* K8 (part 2b): the shared-group follow is gone. Two orders of 1 unit for RM 8, one account, product and day, neither stamped, both Accepts landed; the book holds their one row of 2 units for
+     RM 16 (s219) and the key both name (s218) is cancelled. The pass used to move the pair onto s219 together; now neither moves, nothing is sent (a key two live orders name is neither's row),
+     and the Ledger check names both orders by their row's end. A pair stamped with s219 is R6's (test/order-rid-follow.mjs): each reads s219 by its rid, so the dead key ends neither */
+  {
+    const W = world(); W.draft(ACK, A); W.draft(ACK_B, B);
+    const dead = row({ rid: "s218", qty: 1, total: 8, cash: 8, deliveredQty: 1, cancelled: true }), summed = row({ rid: "s219", qty: 2, total: 16, cash: 16, deliveredQty: 2 });
+    const one = (over) => order(Object.assign({ qty: 1, total: 8, paid: 8, moved: 1, ledgerKey: key(8) }, over));
+    const pair = () => [one({ queued: { ack: ACK, paid: 8, moved: 1 } }), one({ id: B, queued: { ack: ACK_B, paid: 8, moved: 1 } })];
+    const E = envOf(W, pair(), "v1"), t = await tellSite(E.env, [], book([dead, summed]));
+    ok(t.ok && !t.followed && !t.failed && !E.sent.length && E.orders.every((o) => o.ledgerKey === key(8)),
+      "K8: two " + asked.replace("an order", "orders") + " sharing the one row the book holds as their sum are not moved onto it, and nothing is sent: " + J({ followed: t.followed, failed: t.failed, sent: E.sent.map((x) => [x.id, x.body]), keys: E.orders.map((o) => o.ledgerKey) }));
+    const T = envOf(W, pair()), tie = await tieOut(T.env, book([dead, summed]), NOW);
+    const named = [A, B].every((id) => tie.faults.some((f) => f.order === id && /its sale on the book is cancelled and the order is done/.test(J(f.what))));
+    ok(tie.ok && !tie.clean && tie.faults.length === 2 && named && !tie.waiting.length,
+      "K8: and the Ledger check names both, each by its row's end (its sale on the book is cancelled and the order is done): " + J([tie.clean, tie.faults, tie.waiting]));
   }
 }

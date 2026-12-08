@@ -14,13 +14,13 @@
 {
 "name":"a live order passes an ended one onto a key of two rows",
 "file":"src/orders.js",
-"find":"return (live.get(p.nk) || 0) === n && (!past || !!(rows && gone && rows.get(p.nk) === 1 && gone.has(p.nk)));",
-"replace":"return (live.get(p.nk) || 0) === n;"
+"find":"return (live.get(p.nk) || 0) === 1 && (!past || !!(rows && gone && rows.get(p.nk) === 1 && gone.has(p.nk)));",
+"replace":"return (live.get(p.nk) || 0) === 1;"
 },
 {
 "name":"a live order takes a key another live order names",
 "file":"src/orders.js",
-"find":"return (live.get(p.nk) || 0) === n && (!past || !!(rows && gone && rows.get(p.nk) === 1 && gone.has(p.nk)));",
+"find":"return (live.get(p.nk) || 0) === 1 && (!past || !!(rows && gone && rows.get(p.nk) === 1 && gone.has(p.nk)));",
 "replace":"return (!past || !!(rows && gone && rows.get(p.nk) === 1 && gone.has(p.nk)));"
 },
 {
@@ -50,8 +50,8 @@
 {
 "name":"an ended order's own move ignores the other ended orders",
 "file":"src/orders.js",
-"find":"if (endedOrder(p.o)) return (live.get(p.nk) || 0) + past === n;",
-"replace":"if (endedOrder(p.o)) return (live.get(p.nk) || 0) + past === n + 1;"
+"find":"if (endedOrder(p.o)) return (live.get(p.nk) || 0) + past === 1;",
+"replace":"if (endedOrder(p.o)) return (live.get(p.nk) || 0) + past === 2;"
 },
 {
 "name":"an order's differences are three items again",

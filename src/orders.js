@@ -2260,25 +2260,11 @@ async function repoint(db, id, nk, party) {
     await db.prepare("UPDATE preapproval SET entry=?1 WHERE id=?2 AND entry_at IS NULL").bind(JSON.stringify(e), p.id).run();
   }
 }
-/* the one live row a group of orders on a dead key shares, as its key, or null: their account, product and day, size, goods and delivery their sum */
-function sharedOk(os, k, orders, idx) {
-  if ((idx.rows.get(k) || 0) > 1) return null;   /* twins at the key: one of them may be an order's own (Fable's review) */
-  const PE = POSITION_ENGINE, at = idx.rows.get(k) ? idx.byKey.get(k) : null;
-  if (at && !at.cancelled && !at.defaulted) return null;   /* they name a live row: shared already, or twins, never moved */
-  const code = os[0].code, product = os[0].product || "salt", day = k.split("|")[1];
-  if (os.some((o) => o.code !== code || (o.product || "salt") !== product)) return null;
-  const sum = (f) => +os.reduce((a, o) => a + (+o[f] || 0), 0).toFixed(3);
-  const hits = [...idx.byKey.values()].filter((r) => PE.ownerCode(r.customer) === code && !PE.isBucket(r.customer) && (r.product || "salt") === product
-    && r.date === day && !r.cancelled && !r.defaulted && idx.rows.get(PE.ovKey(r)) === 1
-    && Math.abs(+r.qty - sum("qty")) < 0.0005 && Math.abs(+r.total - sum("total")) < 0.005 && (r.trip || Math.abs((+r.delivery || 0) - sum("delivery")) < 0.005));
-  if (hits.length !== 1) return null;
-  const nk = PE.ovKey(hits[0]);
-  return orders.some((o) => ledgerKeyOf(o) === nk) ? null : nk;
-}
-/* 17 Nov 2026 (his word, "Can it be instant?"): `solo` is the drain after his tap (tellSite's force). Since the flip of 10 Nov 2026 his Approve books the row in the
+/* 17 Nov 2026 (his word, "Can it be instant?"): the forced pass is the drain after his tap (tellSite's force). Since the flip of 10 Nov 2026 his Approve books the row in the
    Book at once, so an order follows the row its approved amendment names (by rid) in that same pass, within seconds; a close or re-date already named its key when it was
-   queued, and a row found without a rid (strayRow) or behind a close not yet compacted still waits for `landed`, as in the regular pass. A group of orders sharing one row
-   is left to the minute pass alone, its members held out of the singles too (Fable, 28 Oct and 17 Nov 2026: two passes at once could split a group). Two passes following one single order write the same key, so the minute pass stays the net. */
+   queued, and one behind a close not yet compacted still waits for `landed`, as in the regular pass. Two passes following one order write the same key, so the minute pass
+   stays the net. 08 Dec 2026 (item 3B): a group is now orders that share one live rid (his answer F), read through rowFor, so none is built from a dead key and the forced pass
+   follows every order as the regular pass does. */
 /* 20 Nov 2026 (iewwkq, the Ledger check's three differences): WHO ELSE WANTS THE KEY A ROW NOW CARRIES. An order takes its row's new key only when
    no other order names or is moving to it, so two orders never read one row. A CANCELLED OR DECLINED ORDER IS NOT A CLAIM ON A LIVE ORDER'S KEY: its
    row is ended and kept apart for it (rowIndex's `ended`, the tie-out's `yielded`), as namedKeys already counts live orders alone. Counted with the
@@ -2287,16 +2273,16 @@ function sharedOk(os, k, orders, idx) {
    ended order's own move is weighed as before, against every order. And a live order passes an ended one only onto a key the book reads as ONE row
    WITH A CANCELLED ROW KEPT APART (`rows` and `gone`, rowIndex's count and its `ended`: the ended order's row cancelled, this one the live site row).
    While the ended order's row is still live the key is two rows, or one row that is the ended order's own (Fable's review: its cancellation not landed
-   or rejected), and the order waits. `free(p, n)`: whether plan line `p` may take `p.nk`, wanted by `n` in all. */
+   or rejected), and the order waits. `free(p)`: whether plan line `p` may take `p.nk`, wanted by its own order alone. */
 export const endedOrder = (o) => !!o && ["cancelled", "declined"].includes(o.status);
 export function followFree(orders, plan, rows, gone) {
   const live = new Map(), ended = new Map(), add = (o, k) => { const m = endedOrder(o) ? ended : live; m.set(k, (m.get(k) || 0) + 1); };
   for (const o of orders || []) { const k = ledgerKeyOf(o); if (k) add(o, k); }
   for (const p of plan || []) if (p.nk !== p.k) add(p.o, p.nk);
-  return (p, n = 1) => {
+  return (p) => {
     const past = ended.get(p.nk) || 0;
-    if (endedOrder(p.o)) return (live.get(p.nk) || 0) + past === n;
-    return (live.get(p.nk) || 0) === n && (!past || !!(rows && gone && rows.get(p.nk) === 1 && gone.has(p.nk)));
+    if (endedOrder(p.o)) return (live.get(p.nk) || 0) + past === 1;
+    return (live.get(p.nk) || 0) === 1 && (!past || !!(rows && gone && rows.get(p.nk) === 1 && gone.has(p.nk)));
   };
 }
 /* 21 Nov 2026 (item 4, docs/plan-ledger-simplify.html): THE ORDERS A BOOKED ROW NAMES, for the outbox's forced pass (src/outbox.js), which then tells those alone.
@@ -2322,36 +2308,16 @@ export function onlyOrders(orders, sales, spec) {
   }
   return out.size ? out : null;
 }
-async function followRows(env, orders, idx, at, { solo = false, only = null } = {}) {
+async function followRows(env, orders, idx, at, { only = null } = {}) {
   const plan = [], failed = [], amended = new Map(), miss = new Set();
   for (const o of orders) if (o.code && ledgerKeyOf(o) && !ridLive(o, idx) && !idx.rows.get(ledgerKeyOf(o))) miss.add(o.id);   /* item 3A: a live rid names its row already */
   try {
     if (miss.size) for (const r of (await env.SALT_LEDGER.prepare(AMENDS).bind('%"orderId":%').all()).results || [])
       if (miss.has(r.oid)) amended.set(r.oid, (amended.get(r.oid) || new Set()).add(r.amends));
   } catch (e) { return { followed: 0, failed: [{ id: null, why: "the drafts could not be read, so no order follows its row this pass" }] }; }
-  /* 17 Oct 2026 (s218 and s219): ONE ROW, SEVERAL ORDERS. Two orders of 1 unit for RM 8, one account, product and day, the book holds as one row of
-     2 units for RM 16 (s219), and the key both name (s218) is cancelled. Orders naming one key whose row is cancelled or gone take, together, the one
-     live row of their account, product and day whose size, goods and delivery are their sum, when no other order names it and each order's own
-     pending row has landed or was rejected, all completed with nothing on its way. Their figures are then read as that sum (tieOut), and none is restated from it (tellSite, namedKeys). */
-  const groups = new Map(), sharing = new Set();
   for (const o of orders) {
     const k = ledgerKeyOf(o);
-    if (!k || !o.code || o.test || o.forFriend || o.status !== "done" || ridLive(o, idx)) continue;   /* completed only: every stage queues one order's figures (Fable's review); item 3A: one whose rid names a live row is never lost */
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(o);
-  }
-  for (const [k, os] of groups) {
-    if (os.length < 2 || !sharedOk(os, k, orders, idx)) continue;
-    if (solo) { for (const o of os) sharing.add(o.id); continue; }   /* the forced pass moves no member of a group, alone or together: the regular pass weighs it whole (Fable, 17 Nov 2026) */
-    const nk = sharedOk(os, k, orders, idx), row = idx.byKey.get(nk);
-    let landed = true;
-    for (const o of os) { const a = await orderInFlight(env, o, at) ? null : await fate(env, o.queued && o.queued.ack, at); if (!a || !(a.landed || a.status === "rejected")) { landed = false; break; } }   /* landed, or rejected: no row of its own is to come (s218's pair) */
-    if (!landed) continue;
-    for (const o of os) { sharing.add(o.id); plan.push({ o, k, nk, friend: false, party: row.customer, shared: true }); }
-  }
-  for (const o of orders) {
-    const k = ledgerKeyOf(o);
-    if (!k || !o.code || sharing.has(o.id)) continue;   /* item 4: the plan is built over every order, so followFree weighs every mover; `only` is applied as it is carried out, below */
+    if (!k || !o.code) continue;   /* item 4: the plan is built over every order, so followFree weighs every mover; `only` is applied as it is carried out, below */
     /* item 3A: AN ORDER WHOSE RID NAMES A LIVE ROW FOLLOWS THAT ROW, as an older sale's order does (rowOf), its key whatever a Correction made it; a close or
        re-date on its way holds it as before. Else the key's row, then rowOf's (an imported order's rid, the rids its own amendments name), else none (item 3B) */
     const byRid = ridLive(o, idx);
@@ -2362,27 +2328,19 @@ async function followRows(env, orders, idx, at, { solo = false, only = null } = 
   }
   const free = followFree(orders, plan, idx.rows, idx.ended);
   let followed = 0;
-  const broke = new Set(), movedIn = new Map();
-  /* a group that moved in part goes back, so it is tried whole next pass: one left on the dead key alone would read that key's row */
-  const undoGroup = async (k) => {
-    broke.add(k);
-    for (const m of movedIn.get(k) || []) { const b = await answerOf(await markOrder(env, m.u, m.id, { ledgerKey: k })); if (b.order && b.order.ledgerKey === k) m.ledgerKey = k; else failed.push({ id: m.id, why: "its key could not be given back to its group" + b.why }); }
-  };
-  for (const { o, k, nk, friend, party, shared } of plan) {
-    if (shared && broke.has(k)) continue;
-    if (only && !shared && !only.has(o.id)) continue;   /* item 4 (review, 21 Nov 2026): a mover outside `only` is weighed above and moved by the regular pass */
-    if (nk !== k && !free({ o, nk }, shared ? groups.get(k).length : 1)) continue;
+  for (const { o, k, nk, friend, party } of plan) {
+    if (only && !only.has(o.id)) continue;   /* item 4 (review, 21 Nov 2026): a mover outside `only` is weighed above and moved by the regular pass */
+    if (nk !== k && !free({ o, nk })) continue;
     if (!!o.forFriend !== friend) {
       const b = await answerOf(await markOrder(env, o.u, o.id, { forFriend: friend }));
       if (!b.order || b.order.forFriend !== friend) { failed.push({ id: o.id, why: "the site would not take its row's side" + b.why }); continue; }
       o.forFriend = friend;
     }
-    try { await repoint(env.SALT_LEDGER, o.id, nk, party); } catch (e) { failed.push({ id: o.id, why: "its waiting yes could not be pointed at the row" }); if (shared) await undoGroup(k); continue; }
+    try { await repoint(env.SALT_LEDGER, o.id, nk, party); } catch (e) { failed.push({ id: o.id, why: "its waiting yes could not be pointed at the row" }); continue; }
     if (nk !== k) {
       const b = await answerOf(await markOrder(env, o.u, o.id, { ledgerKey: nk }));
-      if (!b.order || b.order.ledgerKey !== nk) { failed.push({ id: o.id, why: "the site would not take its row's key" + b.why }); if (shared) await undoGroup(k); continue; }
+      if (!b.order || b.order.ledgerKey !== nk) { failed.push({ id: o.id, why: "the site would not take its row's key" + b.why }); continue; }
       o.ledgerKey = nk;
-      if (shared) movedIn.set(k, (movedIn.get(k) || []).concat([o]));
     }
     followed++;
   }
@@ -2452,13 +2410,13 @@ export async function tellSite(env, fixes, mirror, opts = {}) {
   if (!sales.length) return opts.force ? { ok: false, error: "the book could not be read" } : { ok: true, told: 0, v };
   const { byKey, rows, byRid, ended } = rowIndex(sales), ix = { byKey, byRid }, tally = new Map();
   const at = boundOf(book);   /* the flight checks take the bound of THIS book */
-  /* S6 (Fable, 28 Oct 2026): a forced pass left `followRows` to the regular pass, since a shared group moved onto its row by two passes at once, one of which fails on a member,
-     would split for good, and a tapped row had not landed in git. 17 Nov 2026 (his word): with the Book the source a tapped row is on the book read here, and an amendment names
-     its row by rid (AMENDS), so the forced pass follows single orders now (`solo`) and leaves the groups to the regular pass. What it could not follow is the regular pass's to
-     try again and report (TOLD_FAILED), never a fault of the outbox's rows, which would then wait on it */
+  /* S6 (Fable, 28 Oct 2026): a forced pass once left `followRows` to the regular pass, since a tapped row had not landed in git. 17 Nov 2026 (his word): with the Book the source a
+     tapped row is on the book read here, and an amendment names its row by rid (AMENDS), so the forced pass follows orders too. 08 Dec 2026 (item 3B): the shared groups it once left
+     to the regular pass are gone, so both passes follow alike. What it could not follow is the regular pass's to try again and report (TOLD_FAILED), never a fault of the outbox's
+     rows, which would then wait on it */
   /* item 4: a forced pass with `only` (the orders its booked rows name, onlyOrders) tells those alone; followFree, the keys named and the fixes waiting are still read off every order */
   const only = opts.force && opts.only ? onlyOrders(r.orders, sales, opts.only) : null;
-  const fr = await followRows(env, r.orders, { byKey, rows, byRid, ended }, at, { solo: !!opts.force, only });
+  const fr = await followRows(env, r.orders, { byKey, rows, byRid, ended }, at, { only });
   const followed = fr.followed, failed = opts.force ? [] : fr.failed;
   /* a fix not yet sent to an order (an undo on its row) is the one road for what it takes back: a settled order waits for it (Fable's review) */
   const allFixes = (fixes || SITE_FIXES).concat(undoFixes(r.orders, byKey, rows, byRid));
