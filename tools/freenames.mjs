@@ -11,6 +11,11 @@
  *   handlerCalls  every `name(` inside an inline handler string (on...="..."), which no checker reads, must be a
  *                 function on the loaded page.
  *
+ * The same two passes run on Salt Admin's page and the Counter's customer page (9 Dec 2026), which `landingPage` in
+ * stmt/page.js renders and which no section read before: `freeNamesOf(html, free)` loads the HTML in jsdom. `free` names,
+ * a reason each, what is out of reach on purpose; a name listed there that the page no longer leaves out of reach comes
+ * back as `stale`, so a list cannot outlive its need. The suite runs both on the master and on the two pages.
+ *
  *   node tools/freenames.mjs [master]   prints what each pass found; exit 1 on any
  */
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
@@ -18,11 +23,24 @@ import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
+import { JSDOM, VirtualConsole } from "jsdom";
 import { openMaster, opened } from "./payload.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /* reachable only once something has loaded it: the page guards each use */
 export const LOADED_LATER = { Chart: "public/assets/chart.umd.js, loaded by ensureChart when a chart is first drawn" };
+/* out of reach on a statements page on purpose. stmt/owner.js is spliced into Salt Admin's page only, so the customer page
+   names four of its helpers, each called only behind `act`, which is set as `view&&actWant` with `view=!!(OWNER&&body.byMaster)`:
+   never for a customer. Salt Admin's own page needs none. */
+export const STMT_FREE = {
+  admin: {},
+  counter: {
+    loadView: "stmt/owner.js; called only behind act, by ordersAgain",
+    actParties: "stmt/owner.js; typeof-guarded, and inside the act branch of the order sheet",
+    actPlace: "stmt/owner.js; called only behind act, by Place",
+    actKey: "stmt/owner.js; called only behind act, for the slip key",
+  },
+};
 
 /* the page's classic inline scripts, and the master line each starts on: the head's theme script (11 Oct 2026) and the page's own */
 export function inlineScripts(html) {
@@ -79,19 +97,39 @@ export function handlerCalls(html) {
   return { out, count };
 }
 
+/* both passes over one page against its loaded window: what it cannot reach, less LOADED_LATER and `free`, and which of `free` it no longer needs */
+function reach(html, w, free = {}) {
+  const found = undeclared(html), h = handlerCalls(html);
+  const kind = (n) => { try { return w.eval("typeof " + n); } catch (e) { return "throws"; } };
+  return {
+    names: [...found].filter(([n]) => !LOADED_LATER[n] && !free[n] && kind(n) === "undefined").map(([n, lines]) => ({ name: n, lines })),
+    stale: Object.keys(free).filter((n) => !found.has(n) || kind(n) !== "undefined"),
+    calls: [...h.out].filter(([n]) => kind(n) !== "function").map(([n, lines]) => ({ name: n, lines })),
+    checked: found.size, handlers: h.count,
+  };
+}
+
 /* both passes over one master: what the loaded page cannot reach */
 export async function freeNames(masterPath = process.env.SALT_MASTER || join(REPO, "master", "salt_command.html")) {
   const html = readFileSync(masterPath, "utf8");
-  const found = undeclared(html), h = handlerCalls(html);
   const { w } = await openMaster(masterPath);
-  try {
-    const kind = (n) => { try { return w.eval("typeof " + n); } catch (e) { return "throws"; } };
-    return {
-      names: [...found].filter(([n]) => !LOADED_LATER[n] && kind(n) === "undefined").map(([n, lines]) => ({ name: n, lines })),
-      calls: [...h.out].filter(([n]) => kind(n) !== "function").map(([n, lines]) => ({ name: n, lines })),
-      checked: found.size, handlers: h.count,
-    };
-  } finally { opened.delete(w); try { w.close(); } catch (e) { /* closed already */ } }
+  try { return reach(html, w); } finally { opened.delete(w); try { w.close(); } catch (e) { /* closed already */ } }
+}
+
+/* the same over any page's HTML, loaded in jsdom with no network: Salt Admin's and the Counter's, as `landingPage` serves them.
+   `loadErrors` is what jsdom reported while the page's scripts ran. */
+export async function freeNamesOf(html, free = {}) {
+  const loadErrors = [], vc = new VirtualConsole();
+  vc.on("jsdomError", (e) => loadErrors.push(String((e && e.message) || e).split("\n")[0]));
+  const { window: w } = new JSDOM(html, {
+    runScripts: "dangerously", pretendToBeVisual: true, url: "http://localhost/", virtualConsole: vc,
+    beforeParse(win) {
+      win.fetch = () => Promise.reject(new Error("no network here"));
+      win.scrollTo = () => {};
+      win.matchMedia = win.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
+    },
+  });
+  try { return { ...reach(html, w, free), loadErrors }; } finally { w.close(); }
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
