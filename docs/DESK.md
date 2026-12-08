@@ -1320,11 +1320,14 @@ Additive: the key stays the road for an order with no rid, and nothing was remov
     hand mark: the order's `rid` set to its row's through the Counter's `mark: { rid }`, as `stampRids` sends it (the backfill refuses while the check has a fault).
     **The cure of (b)**, a session's:
     merge by a new summed row, never by correcting one member's row in place (a member's row corrected to the sum leaves the other member unstamped on a key that names no
-    row, so the Counter offers it Accept again, and that one tap books a second row); and
+    row: the member whose row was corrected follows it by its own amendment's rid and is restated to the whole sum in the same minute (for example 2 units, RM 16 on one
+    order), while the other is named by the Ledger check); and
     mark the pair first; never Accept again on a member. Accept again is itself the approval, and the guard that would refuse it reads the member's own key, which names
     no live row, so on an unmarked pair one tap drafts and approves a second row. Where the key names no row at all, the check's own line for a member whose Accept he
-    rejected, "tap Accept again or cancel the order", is the same trap. A new pair needs D1 `sale_recovery` on and a keyed call (Salt Admin's `sale` row in the table
-    above), so it is a session's act.
+    rejected, "tap Accept again or cancel the order", is the same trap. A new summed row needs D1 `sale_recovery` on and a keyed call (Salt Admin's `sale` row in the table
+    above), so it is a session's act. The in-place merge needs no keyed call: a Correction in Salt Admin is enough. The second row, by Accept again, needs a member that is
+    agreed or done with its own Accept rejected, which no tap leaves, since Accept moves an order only once its row is approved (`ackOnApproval`); so it is an older order or
+    a hand write. With both Accepts approved the pair is only named by the check, never offered Accept again.
   - **Way back:** revert the version: code only, orders keep their rids and labels, and KV `orders:ridgate` is still there for the week after live (it is no longer written).
 
 ## Every conclusion's path: Show, then act (9 Nov 2026, his word and his answer "Show, then act")
