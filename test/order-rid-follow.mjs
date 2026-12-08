@@ -10,7 +10,7 @@
  *       a rid naming a row no longer live is moved by a mark naming both, or listed (staleRid)
  *   R8  every stage entry carries the order's rid, so the drafter finds its row by rid; rowRoom reads money on its way at the row's own key
  *   R9  the backfill: refused on an unclean tie-out, dry by default, the run stamps and reads back; the laptop tool asks dry first
- * Every assertion is red under its own mutation (test/order-rid-follow.mutations.json; R6's is "Fable V9: two orders on one key both read the row", in test/order-follows-row.mutations.json). */
+ * Every assertion is red under its own mutation (test/order-rid-follow.mutations.json; R6's is "R6: two orders on one key both read the row", the needle test/order-follows-row.mutations.json holds as Fable V9's too). */
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";

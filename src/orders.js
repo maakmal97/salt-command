@@ -2264,7 +2264,7 @@ async function repoint(db, id, nk, party) {
    Book at once, so an order follows the row its approved amendment names (by rid) in that same pass, within seconds; a close or re-date already named its key when it was
    queued, and one behind a close not yet compacted still waits for `landed`, as in the regular pass. Two passes following one order write the same key, so the minute pass
    stays the net. 08 Dec 2026 (item 3B): a group is now orders that share one live rid (his answer F), read through rowFor, so none is built from a dead key and the forced pass
-   follows every order as the regular pass does. */
+   follows each order it tells, as the regular pass does. */
 /* 20 Nov 2026 (iewwkq, the Ledger check's three differences): WHO ELSE WANTS THE KEY A ROW NOW CARRIES. An order takes its row's new key only when
    no other order names or is moving to it, so two orders never read one row. A CANCELLED OR DECLINED ORDER IS NOT A CLAIM ON A LIVE ORDER'S KEY: its
    row is ended and kept apart for it (rowIndex's `ended`, the tie-out's `yielded`), as namedKeys already counts live orders alone. Counted with the

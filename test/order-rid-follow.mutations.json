@@ -6,7 +6,7 @@
 "replace": "  if (false) return { row: r, k: POSITION_ENGINE.ovKey(r), by: \"rid\" };"
 },
 {
-"name": "R1, R6: a rid naming a cancelled row is read as the order's row",
+"name": "R1: a rid naming a cancelled row is read as the order's row",
 "file": "engine/stages.mjs",
 "find": "return r && !r.cancelled && (r.product || \"salt\")",
 "replace": "return r && (r.product || \"salt\")"
@@ -88,6 +88,12 @@
 "file": "src/orders.js",
 "find": "includes(o.status)) continue;\n    const { row, k } = rowFor(o, { byKey, byRid });",
 "replace": "includes(o.status)) continue;\n    const { row, k } = rowFor(o, { byKey });"
+},
+{
+"name": "R6: two orders on one key both read the row",
+"file": "src/orders.js",
+"find": "    if (named.get(k) > 1) continue;",
+"replace": ""
 },
 {
 "name": "R7: the stamp does not wait for the Accept row to land",

@@ -47386,8 +47386,9 @@ await (async () => {
     const ejIn = (t, g) => (t[g] || []).find((f) => f.order === EJ.o.id);
     ok(ejIn(tieOn, "waiting") && !ejIn(tieOn, "faults") && ejIn(tieRej, "faults") && /rejected its sale under Approve: tap Accept again/.test(ejIn(tieRej, "faults").what.join("; ")),
       tag + ", an order whose pending row is on its way waits, and one whose row he rejected is a difference naming the re-offer: " + J({ on: ejIn(tieOn, "waiting"), rej: ejIn(tieRej, "faults") }));
-    /* v1149 (s218 and s219): two orders of one account and day the book holds as ONE row of their sum, the key both name cancelled. Each takes that row's rid, as the
-       minute's kept check stamps a pair, so neither is cancelled by the dead key nor restated from the row, and the tie-out reads the row as their sum */
+    /* v1149 (s218 and s219): two orders of one account and day the book holds as ONE row of their sum, each left on a key that names no live row (the first on a cancelled
+       stub's, the second on its old key). Each takes the summed row's rid by a hand mark (Ask 1's cure), so neither is cancelled by its dead key nor restated from the row,
+       and the tie-out reads the row as their sum */
     const [shu, scode] = WHO[26];
     const SA1 = await place(shu, { unit: 141, total: 141 }); await accept(SA1);
     const SA2 = await place(shu, { unit: 143, total: 143 }), SA2ack = await accept(SA2);
@@ -47401,7 +47402,7 @@ await (async () => {
     setup((await orderOf(SA1.id)).status === "done" && (await orderOf(SA2.id)).status === "done", "both orders completed on their rows");
     db.prepare("UPDATE draft SET status='rejected', committed_at=NULL WHERE id=?").run(SA2ack);   /* as s218's pair: a pending row rejected, its row booked by hand */
     ra.cancelled = true; ra.cash = 0; ra.deliveredQty = 0; putRow(ra); rb.qty = 2; rb.total = 284; rb.cash = 284; rb.deliveredQty = 2; putRow(rb); reseed();   /* a hand fold: one row of their sum, the other a cancelled stub */
-    /* the minute's kept check stamps each with the summed row's rid; their key stays the dead one, since two movers to one key never leave it */
+    /* each takes the summed row's rid by a hand mark (Ask 1's cure); two movers to one key never leave their keys, so each is read by its rid */
     await stamp(shu, SA1.id, rb.rid); await stamp(shu, SA2.id, rb.rid); restates.length = 0;
     const ofrT31 = await tellSite(denv), sa1 = await orderOf(SA1.id), sa2 = await orderOf(SA2.id), tieShare = await tieOut(denv);
     const shareIn = (t) => (t.faults || []).concat(t.waiting || []).filter((f) => [SA1.id, SA2.id].includes(f.order));

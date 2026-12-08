@@ -1303,6 +1303,8 @@ Additive: the key stays the road for an order with no rid, and nothing was remov
     forced pass from it and `followFree`'s group count (it weighs one order a key now); and the gate record above (`keepRidGate`, `ridGateDue`, `RIDGATE_*`, the tie-out's
     `gate` and `ridFallbackAll`). A group is now only orders that share one live rid (his answer F), which `rowFor`, `namedKeys`, the tie-out's `sums`, the return leg and
     the reconcile's `shares` already read.
+  - **Salt Admin's Check carries one field fewer**: its `POST /_internal/maker/ledger` no longer stores `ridFallbackAll` (every order read by key, uncapped) in KV `orders:tieout`
+    nor returns it in its answer; nothing read it. `ridFallback {count, orders}` is as it was.
   - **What an order with no rid reads now**: the row its key names (`rowIndex`'s reading, a cancelled row included), else, where the key names no row, the row its own
     approved amendments name (`AMENDS`: the rid an approved draft that names the order amends, taken only where they name one row of its own product), else none, and a
     close or re-date on its way still holds it. An order left on a key that names no live row moves nothing and sends nothing, and the Ledger check names it within a minute,
