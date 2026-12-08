@@ -47030,29 +47030,25 @@ await (async () => {
     };
     const R = (code) => code + "-R";
     const moveToBucket = (x) => correct(x.rid, { assoc: x.code, stream: "R2" });
+    /* the mark the minute's kept tie-out sends through stampRids: the order takes the rid of the row it is on */
+    const stamp = async (u, id, rid) => { const r = await O.deskMove(senv, u, id, { mark: { rid } }); setup(!r.error && (await orderOf(id)).rid === rid, "the order took its row's rid: " + J(r)); };
 
     /* A: collected and at Ready, then moved to the bucket, as s211 is to be */
     const A = await agreed(0, {}, true);
     await O.deskMove(senv, A.u, A.o.id, READY_PT, PT_AT);
     const rowA = moveToBucket(A);
     setup(rowA.customer === R(A.code) && /\bstream [^;,]* to /.test(rowA.mod || ""), "the fold's R2 Correction moved " + A.rid + ": " + J(rowA));
-    /* B: never amended, landed, then moved */
+    /* B: never amended, landed and stamped, then moved */
     const B = await agreed(1, {}, false);
+    await stamp(B.u, B.o.id, B.rid);
     const rowB = moveToBucket(B);
-    /* C: never amended, its pending row still on its way, and a row on their bucket of that day and figure that a Correction moved */
-    const C = await agreed(2, {}, false, true);
-    addRow({ rid: "s9800", customer: R(C.code), date: C.row.date, qty: 1, total: 110, delivery: 0, cash: 0, deliveredQty: 0, rev: "R2",
-      mod: "corrected on " + C.row.date + ": stream (unset) to R2; party " + C.code + " to (cleared); assoc (unset) to " + C.code });
-    reseed();
-    /* D: never amended, landed, and its row on the bucket by nothing a Correction wrote */
+    /* D: never amended, landed and stamped, and its row on the bucket by nothing a Correction wrote */
     const D = await agreed(3, {}, false);
+    await stamp(D.u, D.o.id, D.rid);
     const rowD = saleOf(D.rid); rowD.customer = R(D.code); putRow(rowD); reseed();
-    /* E: collected, then its figure restated; and a row a Correction moved onto their bucket at the old figure, the twin the party swap would take */
+    /* E: collected, then its figure restated */
     const E = await agreed(4, {}, true);
     const rowE = correct(E.rid, { total: 120 });
-    addRow({ rid: "s9801", customer: R(E.code), date: rowE.date, qty: 1, total: 110, delivery: 0, cash: 0, deliveredQty: 0, rev: "R2",
-      mod: "corrected on " + rowE.date + ": stream (unset) to R2; party " + E.code + " to (cleared); assoc (unset) to " + E.code });
-    reseed();
     /* F: an order of their own, collected, and one for a friend at the same figure whose pending row is on its way: the first's row
        moved to the bucket is then named by the second's key */
     const F = await agreed(5, {}, true);
@@ -47093,7 +47089,7 @@ await (async () => {
     oldCounter = false; marks.length = 0;
     const t1 = await tellSite(denv);
     const now = {};
-    for (const x of [A, B, C, D, E, F, F2, G, I, K]) now[x.o.id] = await orderOf(x.o.id);
+    for (const x of [A, B, D, E, F, F2, G, I, K]) now[x.o.id] = await orderOf(x.o.id);
     const mk = (x) => marks.filter((m) => m.id === x.o.id).map((m) => Object.keys(m).filter((k) => k !== "id").map((k) => k + "=" + m[k]).join());
     ok(t1.ok && !t1.failed && (await dkv.get("orders:told")) === t1.v && now[A.o.id].ledgerKey === PE.ovKey(rowA) && now[A.o.id].forFriend === true
       && J(mk(A)) === J(["forFriend=true", "ledgerKey=" + PE.ovKey(rowA)]),
@@ -47101,13 +47097,11 @@ await (async () => {
       + J({ t1, key: now[A.o.id].ledgerKey, row: PE.ovKey(rowA), marks: mk(A) }));
     views.after = O.customerView(now[A.o.id]);
     ok(now[B.o.id].ledgerKey === PE.ovKey(rowB) && now[B.o.id].forFriend === true,
-      tag + ", one never amended takes the row a Correction moved onto its own bucket, once its pending row has landed: " + J(now[B.o.id].ledgerKey));
-    ok(now[C.o.id].ledgerKey === C.key && !now[C.o.id].forFriend && !mk(C).length,
-      tag + ", one whose pending row is still on its way never takes a row of that day and figure on its bucket: " + J({ key: now[C.o.id].ledgerKey, marks: mk(C) }));
-    ok(now[D.o.id].ledgerKey === D.key && !now[D.o.id].forFriend && !mk(D).length,
-      tag + ", nor does one never amended take a row on its bucket that no Correction moved: " + J({ key: now[D.o.id].ledgerKey, marks: mk(D) }));
+      tag + ", one never amended, stamped, takes the row a Correction moved onto its own bucket: " + J(now[B.o.id].ledgerKey));
+    ok(now[D.o.id].ledgerKey === PE.ovKey(rowD) && now[D.o.id].forFriend === true,
+      tag + ", a stamped order follows its row wherever a hand moved it, no Correction's mod needed: " + J({ key: now[D.o.id].ledgerKey, row: PE.ovKey(rowD), forFriend: now[D.o.id].forFriend }));
     ok(now[E.o.id].ledgerKey === PE.ovKey(saleOf(E.rid)) && /\|120$/.test(now[E.o.id].ledgerKey) && !now[E.o.id].forFriend,
-      tag + ", a restated row is followed by the rid its handover named, never the twin on the bucket at the old figure: " + J(now[E.o.id].ledgerKey));
+      tag + ", a restated row is followed by the rid its handover named: " + J(now[E.o.id].ledgerKey));
     /* 16 Oct 2026, CR3-DAM's s263: a Correction cut the row and the order kept its figure. AN AGREED ORDER STATES WHAT ITS ROW STATES */
     ok(now[E.o.id].total === 120 && now[E.o.id].qty === 1 && (now[E.o.id].delivery || 0) === 0 && now[E.o.id].history.some((h) => /amended to 1 unit, 120\.00 goods/.test(h.note || "")),
       tag + ", and the agreed order takes its restated row's goods, size and delivery: " + J({ qty: now[E.o.id].qty, total: now[E.o.id].total, delivery: now[E.o.id].delivery }));
@@ -47185,8 +47179,9 @@ await (async () => {
     ok(!ofrT11.failed && ofrQ11.total === 130 && !ofrT12.failed && ofrQ12.total === 130 && !ofrT13.failed && ofrQ13.total === 130 && saleOf(QA.rid).total === 130,
       tag + ", an order his Amend told at the tap keeps its figure while the amendment is approved or waits under Approve, and agrees with its row once it lands: "
       + J({ ofrT11: ofrQ11.total, ofrT12: ofrQ12.total, ofrT13: ofrQ13.total, row: saleOf(QA.rid).total }));
-    /* and a claim of theirs waiting holds the order where it is, the pass not failed */
+    /* and a claim of theirs waiting holds the order where it is, the pass not failed; stamped, so the return leg reads its row by the rid whatever the Correction does to its key */
     const WQ = await agreed(14, { unit: 112, total: 112 }, false);
+    await stamp(WQ.u, WQ.o.id, WQ.rid);
     await O.customerMove(senv, WQ.u, WQ.o.id, "method", { method: "tngbiz", account: "tngbiz" });
     await O.customerMove(senv, WQ.u, WQ.o.id, "pay", { amount: 50 });
     correct(WQ.rid, { total: 100 });
@@ -47251,49 +47246,6 @@ await (async () => {
     ok(!t7.failed && p7 === pStale && !marks.some((m) => m.id === P.o.id),
       tag + ", an order is never followed onto another book's row its amendment landed on: " + J({ p7, marks: marks.filter((m) => m.id === P.o.id) }));
 
-    /* THE TWO LIVE CASES OF 05 OCT 2026: a customer re-keyed by Amend ID (the key names a code no row holds), and a row restated by a Correction
-       its order never amended. Each is followed to the ONE row; two rows that fit are followed to neither. */
-    const stale = (x, key) => O.deskMove(senv, x.u, x.o.id, { mark: { ledgerKey: key } });
-    const Q = await agreed(13, {}, false), qDay = saleOf(Q.rid).date, qOld = "CF99-OLD|" + qDay + "|110";
-    await stale(Q, qOld);
-    const Q2 = await agreed(14, {}, false), q2Day = saleOf(Q2.rid).date, q2Old = "CF98-OLD|" + q2Day + "|110";
-    addRow(Object.assign({}, saleOf(Q2.rid), { rid: "s9810" })); reseed();
-    await stale(Q2, q2Old);
-    const S = await agreed(15, { qty: 2, unit: 110, total: 220 }, false), sKey = S.key;
-    const rowS = correct(S.rid, { total: 160, qty: 1.5 });
-    const S2 = await agreed(16, {}, false), s2Key = S2.key;
-    addRow(Object.assign({}, saleOf(S2.rid), { rid: "s9811", total: 90 }));
-    const rowS2 = correct(S2.rid, { total: 160 });
-    marks.length = 0;
-    const t11 = await tellSite(denv);
-    const o11 = {}; for (const x of [Q, Q2, S, S2]) o11[x.o.id] = (await orderOf(x.o.id)).ledgerKey;
-    ok(!t11.failed && o11[Q.o.id] === PE.ovKey(saleOf(Q.rid)),
-      tag + ", an order whose customer was re-keyed takes the one row of the new code at its day, figure and size: " + J({ t11, key: o11[Q.o.id] }));
-    ok(o11[Q2.o.id] === q2Old && !mk(Q2).length,
-      tag + ", a re-keyed customer's order is followed to neither of two rows that fit: " + J({ key: o11[Q2.o.id], marks: mk(Q2) }));
-    ok(o11[S.o.id] === PE.ovKey(rowS) && /\|160$/.test(o11[S.o.id]),
-      tag + ", an order whose row a Correction restated, never amended, takes the one row of that account and day: " + J({ key: o11[S.o.id], was: sKey }));
-    ok(o11[S2.o.id] === s2Key && !mk(S2).length,
-      tag + ", a restated row is not followed where the account holds two rows that day: " + J({ key: o11[S2.o.id], marks: mk(S2), row: PE.ovKey(rowS2) }));
-    /* a restated row is named by the Correction's old figure, never by any Correction, and a voided row or a cancelled order follows nothing */
-    const Z = await agreed(17, {}, false), zDay = saleOf(Z.rid).date, zKey = Z.code + "|" + zDay + "|220";
-    correct(Z.rid, { cash: 50 });
-    await stale(Z, zKey);
-    const Y = await agreed(18, { qty: 2, unit: 110, total: 220 }, false), yKey = Y.key;
-    const rowY = correct(Y.rid, { total: 160 }); rowY.cancelled = true; putRow(rowY); reseed();
-    const X = await agreed(19, { qty: 2, unit: 110, total: 220 }, false), xKey = X.key;
-    correct(X.rid, { total: 160 });
-    const xc = await O.customerMove(senv, X.u, X.o.id, "cancel", {});
-    setup((await orderOf(X.o.id)).status === "cancelled", "the order is cancelled: " + J(xc));
-    marks.length = 0;
-    const t12 = await tellSite(denv);
-    const o12 = {}; for (const x of [Z, Y, X]) o12[x.o.id] = (await orderOf(x.o.id)).ledgerKey;
-    ok(!t12.failed && o12[Z.o.id] === zKey && !mk(Z).length,
-      tag + ", a row another Correction touched that day is not taken for the restated one: " + J({ key: o12[Z.o.id], marks: mk(Z) }));
-    ok(o12[Y.o.id] === yKey && !mk(Y).length,
-      tag + ", a restated row he has since voided is not followed: " + J({ key: o12[Y.o.id], marks: mk(Y) }));
-    ok(o12[X.o.id] === xKey && !mk(X).length,
-      tag + ", a cancelled order is not followed to a restated row: " + J({ key: o12[X.o.id], marks: mk(X) }));
     /* 17 Oct 2026, his yes: A SETTLED ORDER TAKES ALL ITS ROW STATES, money and goods included (s223 cut to RM260 with RM260 paid, its order at RM310
        paid; s258 made 2 units for RM16, its order 1 for RM8) */
     const settledOf = async (i, unit) => {
@@ -47359,12 +47311,7 @@ await (async () => {
     const ofrT22 = await tellSite(denv), eo = await orderOf(EO.o.id);
     ok(!ofrT22.failed && eo.status !== "cancelled", tag + ", a hand-cancelled row with goods out leaves its order and the pass clean: " + J({ failed: ofrT22.failed, status: eo.status }));
     delete eoRow.cancelled; putRow(eoRow); reseed();
-    /* V7: a row a Correction re-dated is followed by its order; money lowered on the book reaches an agreed order */
-    const ER = await agreed(24, { unit: 127, total: 127 }, false);
-    const erRow = correct(ER.rid, { date: "2026-10-01" });
-    const ofrT23 = await tellSite(denv), er = await orderOf(ER.o.id);
-    ok(!ofrT23.failed && er.ledgerKey === PE.ovKey(erRow) && er.ledgerKey !== ER.key,
-      tag + ", an order follows its row when a Correction re-dates it: " + J({ failed: ofrT23.failed, was: ER.key, now: er.ledgerKey, row: PE.ovKey(erRow) }));
+    /* V7: money lowered on the book reaches an agreed order */
     const EL = await agreed(25, { unit: 129, total: 129 }, true);
     correct(EL.rid, { cash: 60 });
     await tellSite(denv);
@@ -47517,11 +47464,6 @@ await (async () => {
     /* Fable's review: goods collected past the size are read whole, never capped, so the order is not shrunk and the tie-out shows them */
     ok(SG.rowOut({ qty: 1, deliveredQty: 2, settledKg: 0 }) === 2 && SG.rowOut({ qty: 2, deliveredQty: 2, settledKg: 1 }) === 2,
       tag + ", only units settled in kind past the size are capped; goods collected past it are read whole: " + J([SG.rowOut({ qty: 1, deliveredQty: 2 }), SG.rowOut({ qty: 2, deliveredQty: 2, settledKg: 1 })]));
-    /* (urhoba and s252) a Correction of the delivery alone moves the key: the order follows its row */
-    const ehRow = correct(EH.rid, { delivery: 4 });
-    const ofrT30 = await tellSite(denv), eh2 = await orderOf(EH.o.id);
-    ok(!ofrT30.failed && eh2.ledgerKey === PE.ovKey(ehRow) && eh2.ledgerKey !== EH.key,
-      tag + ", an order follows its row when a Correction changes the delivery alone: " + J({ failed: ofrT30.failed, was: EH.key, now: eh2.ledgerKey, row: PE.ovKey(ehRow), mod: ehRow.mod }));
     /* (stale yeses) his yes waiting a day for its draft holds nothing, and the tie-out names it; a fresh one is still on its way */
     const yes = (at) => db.prepare("INSERT INTO preapproval (id,order_id,u,stage,hash,shown,status,at) VALUES (?,?,?,?,?,?,?,?)")
       .run(EG.o.id + "|cash|" + at, EG.o.id, EG.u, "cash", "h", "{}", "waiting", at);
