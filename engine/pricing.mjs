@@ -498,11 +498,14 @@ function fiveTiers(sizes,C,P){
    the walk to the multiple at every size; 0 is the Set Price. A negative % is a discount on it, still never under the Floor.
    Nothing automatic sets it: autoDrift reads the record for the card and prices nothing, and suggestPct only suggests. */
 /* 11 Nov 2026 (the price band's version 2): his re-anchored Median points over a rule's own, [[size, multiple]], a point at a size he
-   anchored replaced and one between two inserted; the one merge the snapshot (ruleFor) and the drafter's reading of a new point both read */
+   anchored replaced and one between two inserted; the one merge the snapshot (ruleFor) and the drafter's reading of a new point both read.
+   08 DEC 2026, HIS DECISION (the interim Hold): a point he typed carries his price as a third element, [size, multiple, price], kept through the
+   merge on his points and the rule's own alike; a point with no price, or none above nought, stays [size, multiple]. */
+function pointOf(x){const p=[+x[0],+x[1]];return +x[2]>0&&isFinite(+x[2])?p.concat([+x[2]]):p;}
 function withPoints(R,list){
-  const A=(list||[]).map(x=>[+x[0],+x[1]]).filter(x=>x[0]>0&&x[1]>0&&isFinite(x[1]));
+  const A=(list||[]).map(pointOf).filter(x=>x[0]>0&&x[1]>0&&isFinite(x[1]));
   if(!R||!A.length)return R;
-  const by={};(R.points||[]).forEach(x=>{by[(+x[0]).toFixed(4)]=[+x[0],+x[1]];});
+  const by={};(R.points||[]).forEach(x=>{by[(+x[0]).toFixed(4)]=pointOf(x);});
   A.forEach(x=>{by[x[0].toFixed(4)]=x;});
   return Object.assign({},R,{points:Object.keys(by).map(k=>by[k]).sort((a,b)=>a[0]-b[0])});
 }
@@ -555,11 +558,16 @@ function curveRate(rates,q){
 /* 28 NOV 2026, HIS DECISION: THREE REFERENCE CURVES. On a band carrying `median` and `low` beside `ceiling`, each is RM a unit at sizes at
    the same `per` and scaled by the same typed supplier's price: the Median Price is the median curve (0%), -100% the low curve and +100% the
    Ceiling. His re-anchored points (R.points, [size, multiple of the COGS Floor there], the MARKET document's) are struck into the median
-   curve as nodes at their sizes, so a point still pins the Median where he put it. Null where the rule has no such curve. */
+   curve as nodes at their sizes, so a point still pins the Median where he put it. Null where the rule has no such curve.
+   08 DEC 2026, HIS DECISION (the interim Hold, until the dynamic Median he asked to have simulated first): A POINT HE TYPED HOLDS HIS PRICE
+   WHATEVER A LOT COSTS. Its node is his price over the size and the scale, so the Median there is his price: a cheap lot no longer cuts it
+   (p079, RM 50.00 a unit, took RM 70 at half a unit to RM 55, and RM 125 at 1 unit to RM 105) and a dear one no longer lifts it. The lot
+   still moves the Floor, which holds the Median and the margin lift, and retyping the supplier's price moves the curves but not his
+   points. A point with no price (a rule's own, none on salt) keeps its multiple of the COGS Floor. */
 function bandCurves(R,C,P){
   const B=R&&R.band,s=bandScale(R);if(!B||!B.median||!B.low||!(s>0))return null;
   const by={};(B.median.rates||[]).forEach(x=>{by[(+x[0]).toFixed(4)]=[+x[0],+x[1]];});
-  (R.points||[]).forEach(x=>{const q=+x[0],m=+x[1];if(q>0&&m>0&&isFinite(m))by[q.toFixed(4)]=[q,m*floorBase(q,C,P)/q/s];});
+  (R.points||[]).forEach(x=>{const q=+x[0],m=+x[1],pr=+x[2];if(q>0&&pr>0&&isFinite(pr))by[q.toFixed(4)]=[q,pr/q/s];else if(q>0&&m>0&&isFinite(m))by[q.toFixed(4)]=[q,m*floorBase(q,C,P)/q/s];});
   return {s:s,median:Object.keys(by).map(k=>by[k]),low:B.low.rates};
 }
 /* A PLACE ON THE BAND. k is the %, -1 to +1; M the Median Price at the size as quoted, lo the Floor and hi the Ceiling there. Above

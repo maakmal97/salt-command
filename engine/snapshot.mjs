@@ -254,7 +254,8 @@ function ruleFor(C,p){
   const R=C.R.TIER_RULE[p];if(!R||!R.band)return R||null;
   const day=C.today?todayISO(C):null;
   const A=(marketDoc(C,p).anchors||[]).filter(a=>a&&+a.q>0&&+a.x>0&&isFinite(+a.x)&&(!day||!a.from||String(a.from)<=day));
-  return A.length?PRICING_ENGINE.withPoints(R,A.map(a=>[a.q,a.x])):R;
+  /* 08 Dec 2026 (the interim Hold): each point carries the price he typed, which the median curve holds whatever a lot costs; withPoints keeps it only above nought */
+  return A.length?PRICING_ENGINE.withPoints(R,A.map(a=>[a.q,a.x,a.price])):R;
 }
 function switchOn(C,p,t){let on=true;(marketDoc(C,p).switch||[]).forEach(s=>{if(s&&s.from&&String(s.from)<=t)on=s.on!==false;});return on;}
 /* the units a row handed over on the days `inWin` passes, its trail read as heldBefore reads it */

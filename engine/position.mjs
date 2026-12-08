@@ -531,7 +531,7 @@ function editEntry({at,kind,party,since,amount,paidOn=null,note=null,raw,next,lo
 /* 11 NOV 2026, THE PRICE BAND'S VERSION 2 (his answer of 11 Nov 2026: on Salt Admin, approved): HIS MARKET SWITCH AND A RE-ANCHORED MEDIAN POINT, an
    edit of the book's MARKET document. marketOff holds every price on the plain Median from the day it is asked for, marketOn lets the move climb
    again from nought, and anchor sets the Median's multiple at a size (the drafter strikes it off the price he typed and the COGS Floor there, so
-   his yes answers the multiple). A point outside the band carries his reason (`why`, his answer D). It moves no stock, no sale and no cash. */
+   his yes answers the multiple; since 08 Dec 2026 the walk holds the price he typed and the multiple is a record). A point outside the band carries his reason (`why`, his answer D). It moves no stock, no sale and no cash. */
 const MARKET_KINDS=['marketOff','marketOn','anchor'];
 function marketEditEntry({at,kind,product='salt',q=null,price=null,why=null,raw}){
   const say=kind==='marketOff'?'Switch the market move off: every '+product+' price on the plain Median':kind==='marketOn'?'Switch the market move on: it climbs from nought, 5 points a day at most'

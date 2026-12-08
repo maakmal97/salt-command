@@ -869,7 +869,9 @@ export function contactEditRow(entry, pay, book) {
 /* 11 NOV 2026, THE PRICE BAND'S VERSION 2: HIS MARKET SWITCH AND A RE-ANCHORED MEDIAN POINT (an `edit` row; engine/position.mjs marketEditEntry).
    The day it takes effect from is the KL day he asked. A point is struck off the snapshot: its multiple is his price over the COGS Floor at the size
    (floorBase, what every point is a multiple of), so the row he approves holds the multiple; the flag says what the walk then quotes there and
-   what it quoted. Outside the band (under the Floor or over the Ceiling at the size) it needs his reason, his answer D; arithmetic only. */
+   what it quoted. Outside the band (under the Floor or over the Ceiling at the size) it needs his reason, his answer D; arithmetic only.
+   08 Dec 2026 (the interim Hold): on a book with the three curves the walk holds his price itself, whatever a lot costs, and the multiple is
+   a record; the preview carries the price, so it quotes what the approved point will. */
 export function marketEditRow(entry, pay, book) {
   const product = String(pay.product || "salt"), snap = ((book.pricing || {}).byProduct || {})[product], I = snap && snap.inputs;
   const R = I && I.policy && I.policy.tierRule;
@@ -891,7 +893,7 @@ export function marketEditRow(entry, pay, book) {
   catch (e) { return { skip: "the pricing snapshot could not be read, so the point was not struck" }; }
   if (!(fb > 0)) return { skip: "the COGS Floor at that size could not be read" };
   const was = PRICING_ENGINE.driftAt(q, K, plain, 0), x = +(price / fb).toFixed(6);
-  const now = PRICING_ENGINE.driftAt(q, K, Object.assign({}, plain, { tierRule: PRICING_ENGINE.withPoints(R, [[q, x]]) }), 0);
+  const now = PRICING_ENGINE.driftAt(q, K, Object.assign({}, plain, { tierRule: PRICING_ENGINE.withPoints(R, [[q, x, price]]) }), 0);
   if (!was || !now) return { skip: "the Median at that size could not be read" };
   const side = price < was.floor - 0.009 ? "under" : price > was.ceiling + 0.009 ? "over" : null;
   const why = typeof pay.why === "string" ? pay.why.trim() : "";
@@ -901,7 +903,7 @@ export function marketEditRow(entry, pay, book) {
   const row = { kind: "anchor", product, from, at: entry.at, q, price, x };
   if (side) row.outside = { side, why };
   return { collection: "edit", row, flags,
-    reasoning: `Re-anchors the ${product} Median at ${q} unit from ${from}: RM ${price} on today's COGS Floor of RM ${+fb.toFixed(2)} is ${x.toFixed(4)} times it, which it keeps as the cost moves, as every point does.` };
+    reasoning: `Re-anchors the ${product} Median at ${q} unit from ${from}: RM ${price}, which it holds whatever a lot costs (since 08 Dec 2026), unless the Floor there rises over it. On today's COGS Floor of RM ${+fb.toFixed(2)} that is ${x.toFixed(4)} times it, kept as a record.` };
 }
 export function draftRow(entry, book) {
   const pay = entry && entry.payload;
