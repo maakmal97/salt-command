@@ -110,8 +110,8 @@ export async function run({ ok, pageWork }) {
     ok(liveFree === true && endedHeld === false && endedFree === true,
       "F3: a live order passes an ended one; an ended order's own move is weighed against every order, as it was: " + J([liveFree, endedHeld, endedFree]));
     const pair = [order({ id: "p1" }), order({ id: "p2" })], plan = pair.map((o) => ({ o, k: K130, nk: K110 }));
-    ok(followFree(pair, plan, one, kept)({ o: pair[0], nk: K110 }, 2) === true && followFree(pair, plan, one, kept)({ o: pair[0], nk: K110 }) === false,
-      "F3: a group moving together is counted whole, and one order alone is never let onto a key two are moving to");
+    ok(followFree(pair, plan, one, kept)({ o: pair[0], nk: K110 }) === false,
+      "F3: two orders moving to one key are neither let onto it");
   }
   /* T1 */
   {

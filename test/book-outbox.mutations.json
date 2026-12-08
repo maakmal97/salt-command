@@ -256,17 +256,5 @@
   "file": "src/orders.js",
   "find": "  const followed = fr.followed, failed = opts.force ? [] : fr.failed;",
   "replace": "  const followed = fr.followed, failed = fr.failed;"
- },
- {
-  "name": "the forced pass weighs groups too",
-  "file": "src/orders.js",
-  "find": "    if (solo) { for (const o of os) sharing.add(o.id); continue; }",
-  "replace": "    if (false) { for (const o of os) sharing.add(o.id); continue; }"
- },
- {
-  "name": "the forced pass moves a group's members as singles",
-  "file": "src/orders.js",
-  "find": "    if (solo) { for (const o of os) sharing.add(o.id); continue; }",
-  "replace": "    if (solo) { continue; }"
  }
 ]

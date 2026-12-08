@@ -54,12 +54,6 @@
 "replace":"if (endedOrder(p.o)) return (live.get(p.nk) || 0) + past === n + 1;"
 },
 {
-"name":"one order alone is let onto a key two are moving to",
-"file":"src/orders.js",
-"find":"  return (p, n = 1) => {",
-"replace":"  return (p, n = 2) => {"
-},
-{
 "name":"an order's differences are three items again",
 "file":"src/orders.js",
 "find":"faults: oneAnOrder(faults), waiting, orderless:",

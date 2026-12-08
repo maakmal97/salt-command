@@ -90,12 +90,6 @@
   "replace": "const free = followFree(only ? orders.filter((o) => only.has(o.id)) : orders, plan, idx.rows, idx.ended);"
  },
  {
-  "name": "a group member the forced pass reaches is moved alone (the old group-over-only mutation is equivalent once a named order brings its owner)",
-  "file": "src/orders.js",
-  "find": "if (solo) { for (const o of os) sharing.add(o.id); continue; }",
-  "replace": "if (solo) continue;"
- },
- {
   "name": "the plan is built over only, so a mover outside it is not weighed",
   "file": "src/orders.js",
   "find": "    if (!k || !o.code || sharing.has(o.id)) continue;   /* item 4: the plan",

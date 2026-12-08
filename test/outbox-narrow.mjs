@@ -6,8 +6,7 @@
  *   2  onlyOrders: by id, by rid, by key, by an amendment's row, and every order of a named row's owner but the cancelled and declined; nothing resolved is the whole pass
  *   3  tellSite: a forced pass tells its own order and no other, a second order of the owner its credit, a finished order of the owner its row; an order the narrowed pass
  *      missed is told by the regular pass; a narrowing that resolves to nobody runs whole
- *   4  the follow: a collision outside only still blocks a follow, an order outside only is not followed by the forced pass but is by the regular one, and a group
- *      member is still held out of the singles
+ *   4  the follow: a collision outside only still blocks a follow, and an order outside only is not followed by the forced pass but is by the regular one
  *   5  v1588 (Fable's v1561 L1): the net holds when the minute's book was read before a tap: the regular pass leaves the told mark, the tie-out keeps the revision it
  *      read, and the quiet minute after tells the order the tap booked, moves the mark and the minute after that stands down */
 const T = (n) => "2031-01-0" + n;
@@ -129,24 +128,6 @@ export async function run({ ok }) {
   const mv = await tellSite(M.env, undefined, book, { force: true, only: { ids: ["o1"] } });
   ok(!mv.followed && M.orders[0].ledgerKey === old && M.orders[1].ledgerKey === "ZZ1-AAA|" + T(1) + "|286",
     "a mover outside only still counts against a key: two orders moving to one row, neither moves: " + JSON.stringify({ mv, keys: M.orders.map((o) => o.ledgerKey) }));
-  /* a group: two done orders of 1 unit for RM 8 on one key no row holds, their one row the sum (s218's pair, test/book-outbox.mjs); only names one member */
-  const pairKey = "ZZ1-AAA|" + T(1) + "|8";
-  const pairWorld = () => {
-    const q = kv({ "orders:told": "v1300", "stmt-users": JSON.stringify({ u1: "ZZ1-AAA" }) });
-    const gp = (id, ack) => ({ id, u: "u1", ledgerKey: pairKey, status: "done", product: "salt", qty: 1, total: 8, paid: 8, moved: 1, queued: { ack } });
-    const orders = [gp("pa", "ACK-A"), gp("pb", "ACK-B")];
-    const db = { prepare: (sql) => { let args = []; const o = { bind(...a) { args = a; return o; },
-      first: async () => (/^SELECT v,stamped/.test(sql) ? { v: "v1300", stamped: "s" }
-        : /AS landed FROM draft WHERE id=/.test(sql) ? (args[0] === "ACK-A" ? { status: "approved", landed: 1 } : { status: "rejected", landed: 0 }) : null),
-      all: async () => ({ results: [] }), run: async () => ({ meta: { changes: 0 } }) }; return o; } };
-    const STMT_SITE = { fetch: async (url, init) => {
-      if (init && init.method === "POST") { const o = orders.find((x) => x.id === decodeURIComponent(String(url).split("?")[0].split("/").pop())), b = JSON.parse(init.body); if (o && b.mark) Object.assign(o, b.mark); return Response.json({ ok: true, order: o }); }
-      return Response.json({ ok: true, orders }); } };
-    return { env: { SALT_LEDGER: db, SALT_QUEUE: q, STMT_SITE, STMT_DESK_KEY: "k" }, orders };
-  };
-  const sumBook = async () => ({ sales: [{ rid: "s001", customer: "ZZ1-AAA", date: T(1), qty: 2, total: 16, mod: "total 8 to 16; qty 1 to 2" }], version: "v1300" });
-  const P = pairWorld(), p = await tellSite(P.env, undefined, sumBook, { force: true, only: { ids: ["pa"] } });
-  ok(!p.followed && P.orders.every((o) => o.ledgerKey === pairKey), "a group member named alone in only is still held out of the singles: the group is weighed over every order: " + JSON.stringify({ p, keys: P.orders.map((o) => o.ledgerKey) }));
 
   /* 5: v1588 (Fable's v1561 L1): THE NET HOLDS WHEN THE MINUTE'S BOOK WAS READ BEFORE A TAP. With the Book as the source the minute shares one read of the book (bookOnce) between
      the drain and the regular pass (src/worker.js). A tap booked after the drain's read and before the regular pass's token left that pass telling from the older revision and

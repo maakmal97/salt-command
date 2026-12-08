@@ -246,7 +246,7 @@ export async function run({ ok }) {
   await tellSite(FX2.env, undo, mirror);
   ok(FX2.posts.some((b) => b.fix && b.fix.id === "un-test-0") && (FX2.q.m.get("orders:fixed") || "").includes("un-test-0"), "and the regular pass still sends it, once, and marks it");
   /* the forced pass leaves followRows to the regular pass: an order whose key names no row makes followRows read the drafts. 17 Nov 2026 (his "Can it be instant?"):
-     re-aimed, it no longer does: with the Book the source the forced pass after his tap follows single orders too, so both read the drafts; groups stay the regular pass's (below) */
+     re-aimed, it no longer does: with the Book the source the forced pass after his tap follows single orders too, so both read the drafts */
   const followEnv = (marks) => {
     const q = kv(); for (const [k, v] of Object.entries(marks)) q.m.set(k, v);
     const reads = [];
@@ -259,46 +259,6 @@ export async function run({ ok }) {
   const FL2 = followEnv({ "orders:told": "v1200" });
   await tellSite(FL2.env, undefined, mirror);
   ok(FL1.reads.length >= 1 && FL2.reads.length >= 1, "a forced pass runs followRows for a single order now, as the regular pass does: " + FL1.reads.length + " and " + FL2.reads.length);
-  /* and a group of completed orders sharing one dead key (s218's pair) is weighed for its one row by the regular pass alone: the forced pass never reads whether they are in flight */
-  const groupEnv = (marks) => {
-    const q = kv(); for (const [k, v] of Object.entries(marks)) q.m.set(k, v);
-    const reads = [];
-    const db = { prepare: (sql) => { const o = { first: async () => (/FROM snapshot/.test(sql) ? { v: "v1300", stamped: "s" } : null), all: async () => ({ results: [] }), run: async () => ({ meta: { changes: 0 } }) }; o.bind = (...a) => { if (a.some((x) => typeof x === "string" && /"orderId":"g[ab]"/.test(x))) reads.push(a); return o; }; return o; } };
-    const g = (id) => ({ id, u: "u1", code: "ZZ1-AAA", ledgerKey: "ZZ1-AAA|" + T(1) + "|50", status: "done", product: "salt", qty: 0.5, total: 50 });
-    const STMT_SITE = { fetch: async (url) => (url.includes("/desk/orders?") ? Response.json({ ok: true, orders: [g("ga"), g("gb")] }) : Response.json({ ok: true })) };
-    return { env: { SALT_LEDGER: db, SALT_QUEUE: q, STMT_SITE, STMT_DESK_KEY: "k" }, reads };
-  };
-  const GF = groupEnv({ "orders:told": "v1300" }), GR = groupEnv({ "orders:told": "v1200" });
-  await tellSite(GF.env, undefined, mirror, { force: true }); await tellSite(GR.env, undefined, mirror);
-  ok(GF.reads.length === 0 && GR.reads.length >= 1, "a group sharing one row is weighed by the regular pass alone, never the forced one: " + GF.reads.length + " and " + GR.reads.length);
-  /* 17 Nov 2026 (Fable's review): and a forced pass moves no member of a group ALONE. Two done orders of 1 unit for RM 8 name one key no row holds now; the one row of their account is their sum
-     (its mod says `total 8 to 16`), one order's ack landed and the other's was rejected (s218's pair). On the singles' road only the landed one would take the row, and the regular pass, finding a
-     group of one on the dead key and the row wanted twice, would never join them: so the forced pass holds both, and the regular pass moves both together */
-  const pairKey = "ZZ1-AAA|" + T(1) + "|8", sumKey = "ZZ1-AAA|" + T(1) + "|16";
-  const sumBook = async () => ({ sales: [{ rid: "s001", customer: "ZZ1-AAA", date: T(1), qty: 2, total: 16, mod: "total 8 to 16; qty 1 to 2" }], version: "v1300" });
-  const pairEnv = (told) => {
-    const q = kv(); q.m.set("orders:told", told); q.m.set("stmt-users", JSON.stringify({ u1: "ZZ1-AAA" }));
-    const g = (id, ack) => ({ id, u: "u1", ledgerKey: pairKey, status: "done", product: "salt", qty: 1, total: 8, paid: 8, moved: 1, queued: { ack } });
-    const orders = [g("pa", "ACK-A"), g("pb", "ACK-B")];
-    /* the snapshot read is matched by its head: the ack's fate (FATE) and the flight checks name the snapshot too, in the mirror's form */
-    const db = { prepare: (sql) => { let args = []; const o = { bind(...a) { args = a; return o; },
-      first: async () => (/^SELECT v,stamped/.test(sql) ? { v: "v1300", stamped: "s" }
-        : /AS landed FROM draft WHERE id=/.test(sql) ? (args[0] === "ACK-A" ? { status: "approved", landed: 1 } : { status: "rejected", landed: 0 }) : null),
-      all: async () => ({ results: [] }), run: async () => ({ meta: { changes: 0 } }) }; return o; } };
-    const STMT_SITE = { fetch: async (url, init) => {
-      if (init && init.method === "POST") {
-        const o = orders.find((x) => x.id === decodeURIComponent(String(url).split("?")[0].split("/").pop())), b = JSON.parse(init.body);
-        if (o && b.mark) Object.assign(o, b.mark);
-        return Response.json({ ok: true, order: o });
-      }
-      return Response.json({ ok: true, orders }); } };
-    return { env: { SALT_LEDGER: db, SALT_QUEUE: q, STMT_SITE, STMT_DESK_KEY: "k" }, orders };
-  };
-  const PF = pairEnv("v1300"), pf = await tellSite(PF.env, undefined, sumBook, { force: true });
-  const PR = pairEnv("v1200"), pr = await tellSite(PR.env, undefined, sumBook);
-  ok(!pf.followed && PF.orders.every((o) => o.ledgerKey === pairKey) && pr.followed === 2 && PR.orders.every((o) => o.ledgerKey === sumKey),
-    "a forced pass moves no member of a group alone (one ack landed, one rejected, their key empty), and the regular pass moves both onto their one row: "
-      + JSON.stringify({ pf, forced: PF.orders.map((o) => o.ledgerKey), pr, regular: PR.orders.map((o) => o.ledgerKey) }));
   /* v1588 (Fable's v1561 L2): A FORCED PASS THAT READ NO BOOK IS NOT CLEAN. The real pass through the drain, the orders read and the book null or with no sales: it told nobody, so the
      drain marks no row sent, counts the try and keeps why, and the next minute tries again. The regular pass answers as before and leaves its mark for the next minute */
   const noBook = async (read) => {

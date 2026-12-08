@@ -5,12 +5,12 @@
  *   R3  the Counter takes a rid once; a second rid only by a mark naming the first (ridWas); a replay over a moved order changes nothing
  *   R4  the customer's view never carries the rid
  *   R5  a Correction that moved the key moves no stamped order off its row: the follow takes the new key, the return leg and the tie-out read the row
- *   R6  the s218 shape: orders sharing one summed row, one carrying the rid of its own cancelled row, stay live and follow the summed row
+ *   R6  the s218 shape: orders sharing one summed row each carry its rid, so the cancelled row their key names ends neither and restates neither
  *   R7  the stamp: a clean tie-out offers the row it tied each order to, once its Accept row has landed; never on a fault, never onto a cancelled row;
  *       a rid naming a row no longer live is moved by a mark naming both, or listed (staleRid)
  *   R8  every stage entry carries the order's rid, so the drafter finds its row by rid; rowRoom reads money on its way at the row's own key
  *   R9  the backfill: refused on an unclean tie-out, dry by default, the run stamps and reads back; the laptop tool asks dry first
- * Every assertion is red under its own mutation (test/order-rid-follow.mutations.json). */
+ * Every assertion is red under its own mutation (test/order-rid-follow.mutations.json; R6's is "Fable V9: two orders on one key both read the row", in test/order-follows-row.mutations.json). */
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
@@ -130,11 +130,11 @@ export async function run({ ok }) {
   {
     const W = world(); W.draft("2026-11-18T14:00:00.568Z", A); W.draft("2026-11-18T13:16:30.757Z", B);
     const dead = row({ rid: "s218", qty: 1, total: 8, cash: 8, deliveredQty: 1, cancelled: true }), summed = row({ rid: "s219", qty: 2, total: 16, cash: 16, deliveredQty: 2 });
-    const one = (over) => order(Object.assign({ qty: 1, total: 8, paid: 8, moved: 1, ledgerKey: key(8), queued: { ack: "2026-11-18T14:00:00.568Z", paid: 8, moved: 1 } }, over));
-    const E = envOf(W, [one({ rid: "s218" }), one({ id: B, queued: { ack: "2026-11-18T13:16:30.757Z", paid: 8, moved: 1 } })], { told: "v1" });
+    const one = (over) => order(Object.assign({ qty: 1, total: 8, paid: 8, moved: 1, ledgerKey: key(8), rid: "s219", queued: { ack: "2026-11-18T14:00:00.568Z", paid: 8, moved: 1 } }, over));
+    const E = envOf(W, [one(), one({ id: B, queued: { ack: "2026-11-18T13:16:30.757Z", paid: 8, moved: 1 } })], { told: "v1" });
     const t = await tellSite(E.env, [], book([dead, summed]));
-    const ends = E.sent.filter((x) => x.body.bookEnd);
-    ok(t.ok && !ends.length && E.orders.every((o) => o.ledgerKey === key(16) && o.status === "done"), "R6: orders sharing one summed row, one naming its own cancelled row's rid, stay live and follow the summed row: " + J([ends, E.orders.map((o) => o.ledgerKey)]));
+    const told = E.sent.filter((x) => x.body.bookEnd || x.body.restate || x.body.ledger);
+    ok(t.ok && !told.length && E.orders.every((o) => o.status === "done"), "R6: orders sharing one summed row each carry its rid, so the cancelled row their key names ends neither and restates neither, and both stay done: " + J([told, E.orders.map((o) => o.status)]));
   }
   /* R7 */
   {
