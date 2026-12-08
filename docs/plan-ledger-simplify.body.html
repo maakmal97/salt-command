@@ -1,7 +1,7 @@
 <div class="amb-shell" data-mood="lagoon"><main class="amb-screen">
 <header class="amb-hero amb-hero--doc amb-mesh"><span class="amb-chip amb-chip--glass">Plan, 21 Nov 2026, five of six live</span>
 <h1 class="amb-hero__title">Six simplifications, now every sale has an order</h1>
-<p class="amb-hero__sub">Your words of 21 Nov 2026: "Plan all six, with Opus and Fable both creating the plan and peer reviewing each other". Each item is one or more versions of salt-command, in the order at the foot. Items 1, 6, 2, 3A and 4 went live on 21 Nov 2026 as v1557 to v1561; 3B and 5 wait for time, as the Asks say.</p>
+<p class="amb-hero__sub">Your words of 21 Nov 2026: "Plan all six, with Opus and Fable both creating the plan and peer reviewing each other". Each item is one or more versions of salt-command, in the order at the foot. Items 1, 6, 2, 3A and 4 went live on 21 Nov 2026 as v1557 to v1561, and 3B on 08 Dec 2026 as v1592; 5 waits for time, as the Asks say.</p>
 <p class="amb-hero__time">salt-command at v1556. Opus drafted items 1, 2, 4 and 6 and Fable drafted 3 and 5. Each reviewed the other's part against the code, the author applied every finding, and the reviewer checked the changes twice. Every finding is closed.</p></header>
 <div class="amb-doc">
 <nav class="amb-contents" aria-label="Contents"><p class="amb-contents__title">Contents</p><ol class="amb-contents__list">
@@ -81,7 +81,7 @@
 <li>Before building: every sale on the Book has a rid, and a trip's split, join and compaction keep rids.</li>
 <li>Cut from the tip after item 2 lands, since both edit the Ledger check.</li>
 </ul>
-<p><strong>Version B, a week later.</strong> After seven days in which no order that should carry a rid fell back to its key (accepted, its row on the book, not a test account), the key roads go: <code>strayRow</code>, <code>followFree</code>, <code>sharedOk</code> and the shared-key cases. Rule 5's wording follows.</p>
+<p><strong>Version B, a week later: live as v1592 on 08 Dec 2026.</strong> After seven days in which no order that should carry a rid fell back to its key (accepted, its row on the book, not a test account), the key roads went: <code>strayRow</code>, <code>deliveryWas</code>, the stream-swap in <code>rowOf</code>, <code>sharedOk</code> and the shared-key cases, and the rid gate record with them. An order with no rid now follows its key's row, its own change's row or nothing. <code>followFree</code>, the AMENDS read and <code>rowFor</code>'s key fallback stay until M7.4, where the order takes its rid in the call that books it.</p>
 <p><strong>Way back.</strong> Version A adds a road and removes none. <code>rowRoom</code> and <code>payFault</code> are untouched.</p>
 </div></section>
 
@@ -127,7 +127,7 @@
 <li class="amb-step"><span class="amb-step__title">2. Every sale has its order</span><span class="amb-step__text">Needs the Ledger check clean, and leaves <code>strayRow</code> whole for 3B.</span></li>
 <li class="amb-step"><span class="amb-step__title">3A. Follow by rid, additive</span><span class="amb-step__text">Cut after 2 lands; then your backfill, dry first.</span></li>
 <li class="amb-step"><span class="amb-step__title">4 and 6, beside each other</span><span class="amb-step__text">Built in two worktrees, landed in turn, the second rebuilt on the first.</span></li>
-<li class="amb-step"><span class="amb-step__title">3B. The key roads go</span><span class="amb-step__text">After seven clean days. Not due on 30 Nov 2026: the two orders on row s219 were never stamped (fixed, v1576), and an order accepted that day still resets the count until the night's export marks it, which waits on your word.</span></li>
+<li class="amb-step"><span class="amb-step__title">3B. The key roads go</span><span class="amb-step__text">Live as v1592 on 08 Dec 2026, after seven clean days. Not due on 30 Nov 2026: the two orders on row s219 were never stamped (fixed, v1576), and an order accepted that day still resets the count until the night's export marks it, which waits on your word.</span></li>
 <li class="amb-step"><span class="amb-step__title">5a, 5b, 5c</span><span class="amb-step__text">Last, on your word that the flip is permanent; 5c after 6.</span></li>
 </ol>
 <p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> Items 1, 2, 3 and 4 all edit src/orders.js, so they go in series; items 1, 6 and 5c all edit test/verify.mjs. Every version rewrites the changelog and the built page, so parallel work lands one version at a time.</p>

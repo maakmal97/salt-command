@@ -3461,12 +3461,12 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 </div></section>
 
 <section class="amb-slide"><div class="amb-slide__face">
-<header class="amb-slide__head"><p class="amb-slide__kicker">The six mechanisms</p><h2 class="amb-slide__title">The rid gate, the Desk's relay and the order nudge retire as well</h2></header>
+<header class="amb-slide__head"><p class="amb-slide__kicker">The six mechanisms</p><h2 class="amb-slide__title">The rid stamp, the Desk's relay and the order nudge retire as well</h2></header>
 <div class="amb-slide__body">
 <div class="amb-stack">
 <table class="amb-table amb-table--even amb-table--stack"><caption>Mechanisms 4 to 6</caption>
 <thead><tr><th scope="col">Mechanism</th><th scope="col">Where</th><th scope="col">What it guards against</th><th scope="col">After the move</th></tr></thead><tbody>
-<tr><th scope="row">4. The rid gate</th><td data-label="Where"><span><code>stampable</code>, KV <code>orders:ridgate</code></span></td><td data-label="What it guards against">An order drifting off a re-keyed row; it holds ledger item 3B</td><td data-label="After the move">The order takes its row's rid inside the object, in the call that tells it</td></tr>
+<tr><th scope="row">4. The rid stamp</th><td data-label="Where"><span><code>stampable</code> and the stamp road; the gate record, KV <code>orders:ridgate</code>, went with item 3B</span></td><td data-label="What it guards against">An order drifting off a re-keyed row</td><td data-label="After the move">The order takes its row's rid inside the object, in the call that tells it</td></tr>
 <tr><th scope="row">5. The Desk's relay for orders</th><td data-label="Where"><span><code>site()</code>, the Counter's <code>/desk/*</code> for orders, claims and threads</span></td><td data-label="What it guards against">Nothing; it is the Desk's only road to an order</td><td data-label="After the move">The Desk reads its own object</td></tr>
 <tr><th scope="row">6. The order nudge</th><td data-label="Where"><span><code>stmt/orderbook.js</code>, to the Desk</span></td><td data-label="What it guards against">The Desk not knowing an order moved until its minute pass</td><td data-label="After the move">The object tells the Desk's sockets itself</td></tr>
 </tbody></table>
@@ -3681,7 +3681,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 <tr><th scope="row">1</th><td data-label="What it does">The Desk reads orders from its own object. The relay's order routes go.</td></tr>
 <tr><th scope="row">2</th><td data-label="What it does">The order is told inside the object. Only the drain across Workers and the outbox's three routes go.</td></tr>
 <tr><th scope="row">3</th><td data-label="What it does">The return leg becomes a pass inside the object, kept for rows booked with no tap.</td></tr>
-<tr><th scope="row">4</th><td data-label="What it does"><span>The order takes its row's rid in that call. <code>stampable</code> and <code>orders:ridgate</code> go; this is what ledger item 3B waits for.</span></td></tr>
+<tr><th scope="row">4</th><td data-label="What it does"><span>The order takes its row's rid in that call. <code>stampable</code> and the stamp road go; the gate record, <code>orders:ridgate</code>, went with ledger item 3B (v1592).</span></td></tr>
 <tr><th scope="row">5</th><td data-label="What it does">The tie-out becomes the in-object check.</td></tr>
 <tr><th scope="row">6</th><td data-label="What it does">The nudge goes.</td></tr>
 </tbody></table>
@@ -3767,7 +3767,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 <div class="amb-slide__body"><div class="amb-stack"><ol class="amb-steps">
 <li class="amb-step"><span class="amb-step__title">M0, then stop</span><span class="amb-step__text">The build stops for Fable and for your answers. M1 may ship at once; M2 to M4 are dormant and may ship as they pass.</span></li>
 <li class="amb-step"><span class="amb-step__title">M5 needs your word</span><span class="amb-step__text">Your word is needed to set the flag.</span></li>
-<li class="amb-step"><span class="amb-step__title">M6 after item 5a, so two way-backs are never open at once</span><span class="amb-step__text">Not before 21 Dec 2026. M7's fourth version then closes item 3B's gate for good.</span></li>
+<li class="amb-step"><span class="amb-step__title">M6 after item 5a, so two way-backs are never open at once</span><span class="amb-step__text">Not before 21 Dec 2026. Item 3B has since landed (v1592, 08 Dec 2026) and took the gate record with it.</span></li>
 <li class="amb-step"><span class="amb-step__title">M6 and M8 need your typed go</span><span class="amb-step__text">Typed by you in the session that runs it (G7).</span></li>
 </ol></div></div>
 <footer class="amb-slide__foot"><span>Salt Command: one object plan</span><span>Plan, 30 Nov 2026</span></footer>
