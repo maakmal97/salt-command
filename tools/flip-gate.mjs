@@ -15,6 +15,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { d1Rows, commandArgs } from "./d1json.mjs";
 import { deskAccess } from "./vault-pair-client.mjs";
+import { bookKeyHeaders } from "./worker-http.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /* `fallbackFrom`: the moment the version that records an approval's fall back to the fold went live (S5f-7 noteFallback); a fallback before it left no trace, so G5 reads only over the days since, and needs seven of them. */
@@ -178,9 +179,7 @@ export const say = (r) => r.lines.map((x) => `  ${x.ok === true ? "ok        " :
     (SALT_ACCESS_JWT, `cloudflared access token`), the road the vault tools take (tools/vault-pair-client.mjs deskAccess). The Worker lets the owner
     through to every /book route; the laptop holds no copy of the service token's secret (his word of 04 Nov 2026). */
 export function bookHeaders(env = process.env) {
-  const h = { "X-Book-Key": String(env.SALT_BOOK_KEY || "") };
-  if (env.CF_ACCESS_CLIENT_ID && env.CF_ACCESS_CLIENT_SECRET) { h["CF-Access-Client-Id"] = env.CF_ACCESS_CLIENT_ID; h["CF-Access-Client-Secret"] = env.CF_ACCESS_CLIENT_SECRET; }
-  return { ...h, ...deskAccess(String(env.SALT_ACCESS_JWT || "").trim()) };
+  return { ...bookKeyHeaders(env), ...deskAccess(String(env.SALT_ACCESS_JWT || "").trim()) };
 }
 
 /** a Book call from the laptop, tried again when its connection drops (10 Nov 2026, his flip window): the gate and the flip spend minutes in gh and wrangler,

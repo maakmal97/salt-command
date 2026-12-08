@@ -12,14 +12,23 @@ const BOOKS = new WeakMap();
 export function bindBook(db, ns) { if (db && ns && typeof ns.get === "function" && typeof ns.idFromName === "function") BOOKS.set(db, ns); }
 /* S4d: the namespace a request bound (the tap and its net reach the Book through it, as the readers do) */
 export const nsOf = (db) => BOOKS.get(db) || null;
+/** one request to the Book, `path` its route ("tap", "void", "events", "outbox"): {status, body}, or null when no Book is bound, it does not answer or its answer is not JSON */
+export async function askBook(db, path, method, body) {
+  const ns = nsOf(db);
+  if (!ns) return null;
+  try {
+    const r = await ns.get(ns.idFromName(BOOK_NAME)).fetch(new Request("https://book/" + path, method === "GET" ? { method } : { method, body: JSON.stringify(body) }));
+    return { status: r.status, body: await r.json() };
+  } catch (e) { return null; }
+}
+/** a one-row flag's mode (`SELECT mode FROM <table> WHERE one=1`, migrations/0018 and after): `on` only when the row says exactly that, else `off`, and `off` too when the table is missing or the row unreadable (a store before its migration) */
+export async function flagMode(db, table, on, off) {
+  try { const r = await db.prepare("SELECT mode FROM " + table + " WHERE one=1").first(); return r && r.mode === on ? on : off; } catch (e) { return off; }
+}
 /** 'd1' or 'book': WHICH STORE IS THE SOURCE OF THE LEDGER (migrations/0023, `book_source`, shipped 'd1'; S5f, the flip). Anything but an explicit 'book' reads 'd1', so a missing table, an unreadable row or a
     store before the migration is the old world: git's book is the source and the fold writes it. Every guard of the flip keys off this one read. */
-export async function sourceMode(db) {
-  try { const r = await db.prepare("SELECT mode FROM book_source WHERE one=1").first(); return r && r.mode === "book" ? "book" : "d1"; } catch (e) { return "d1"; }
-}
-async function readFlag(db) {
-  try { const r = await db.prepare("SELECT mode FROM book_read WHERE one=1").first(); return r && r.mode === "book" ? "book" : "d1"; } catch (e) { return "d1"; }
-}
+export const sourceMode = (db) => flagMode(db, "book_source", "book", "d1");
+const readFlag = (db) => flagMode(db, "book_read", "book", "d1");
 /* S5f-4: with the Book as the source the readers read it whatever the readers' flag says (that flag is the way back while git is the source, and a frozen mirror is not a book to read) */
 export async function readMode(db) { return await sourceMode(db) === "book" ? "book" : readFlag(db); }
 /* S5f-4: THE BOOK'S VERSION, FOR A STALENESS TEST. In the old world a book's version is git's (the snapshot's v), which moves with every fold. With the Book as the source an approval is not a version, so the token that moves with money is the

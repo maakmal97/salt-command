@@ -134,8 +134,8 @@
  {
   "name": "the flag always reads on",
   "file": "src/book-tap.js",
-  "find": "FROM book_roster WHERE one=1\").first(); return r && r.mode === \"on\" ? \"on\" : \"off\";",
-  "replace": "FROM book_roster WHERE one=1\").first(); return \"on\";"
+  "find": "export const rosterMode = (db) => flagMode(db, \"book_roster\", \"on\", \"off\");",
+  "replace": "export const rosterMode = async (db) => \"on\";"
  },
  {
   "name": "the net always leaves roster to the fold",
@@ -205,8 +205,8 @@
  },
  {
   "name": "a 4xx is retried",
-  "file": "tools/roster-export.mjs",
-  "find": "if (r.status < 500) return { error: last };",
+  "file": "tools/worker-http.mjs",
+  "find": "if (r.status < 500) return last;",
   "replace": ""
  },
  {

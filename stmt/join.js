@@ -17,7 +17,7 @@
  *
  * NO IMPORT but a sibling; the suite holds every file under stmt/ to that rule.
  */
-import { newRef, normRef, getMany, MAX_PER_ASSOC } from "./refs.js";
+import { newRef, normRef, listByPrefix, MAX_PER_ASSOC } from "./refs.js";
 import { slipShape } from "./slip.js";
 import { sealToken, openToken, dropHandover } from "./signin.js";
 
@@ -56,17 +56,7 @@ export async function readJoin(env, id) {
 }
 
 /** Every join link, newest first, in one bulk read a page. */
-export async function listJoins(env) {
-  const out = [];
-  let cursor;
-  do {
-    const page = await env.STMT.list({ prefix: "j:", cursor });
-    const got = await getMany(env, page.keys.map((k) => k.name));
-    for (const k of page.keys) { const r = got.get(k.name); if (r && r.id) out.push(r); }
-    cursor = page.list_complete ? null : page.cursor;
-  } while (cursor);
-  return out.sort((a, b) => String(b.made).localeCompare(String(a.made)));
-}
+export const listJoins = (env) => listByPrefix(env, "j:");
 
 /** One associate's own, newest first. */
 export async function joinsBy(env, username) {

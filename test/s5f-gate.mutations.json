@@ -392,8 +392,8 @@
  {
   "name": "the owner's login is not sent",
   "file": "tools/flip-gate.mjs",
-  "find": "  return { ...h, ...deskAccess(String(env.SALT_ACCESS_JWT || \"\").trim()) };",
-  "replace": "  return h;"
+  "find": "  return { ...bookKeyHeaders(env), ...deskAccess(String(env.SALT_ACCESS_JWT || \"\").trim()) };",
+  "replace": "  return bookKeyHeaders(env);"
  },
  {
   "name": "the owner's login is sent untrimmed",
@@ -403,9 +403,9 @@
  },
  {
   "name": "the service token is dropped",
-  "file": "tools/flip-gate.mjs",
-  "find": "  if (env.CF_ACCESS_CLIENT_ID && env.CF_ACCESS_CLIENT_SECRET) { h[\"CF-Access-Client-Id\"] = env.CF_ACCESS_CLIENT_ID; h[\"CF-Access-Client-Secret\"] = env.CF_ACCESS_CLIENT_SECRET; }\n  return { ...h,",
-  "replace": "  return { ...h,"
+  "file": "tools/worker-http.mjs",
+  "find": "? { \"CF-Access-Client-Id\": env.CF_ACCESS_CLIENT_ID, \"CF-Access-Client-Secret\": env.CF_ACCESS_CLIENT_SECRET } : {};",
+  "replace": "? {} : {};"
  },
  {
   "name": "the gate's read sends no headers",

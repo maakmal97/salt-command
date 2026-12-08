@@ -151,15 +151,15 @@
   },
   {
     "name": "a missing table reads on",
-    "file": "src/worker.js",
-    "find": "return !!(r && r.mode === \"on\"); } catch (e) { return false; }",
-    "replace": "return !!(r && r.mode === \"on\"); } catch (e) { return true; }"
+    "file": "src/book-read.js",
+    "find": "} catch (e) { return off; }",
+    "replace": "} catch (e) { return on; }"
   },
   {
     "name": "a missing row reads on",
-    "file": "src/worker.js",
-    "find": "return !!(r && r.mode === \"on\"); }",
-    "replace": "return !(r && r.mode === \"off\"); }"
+    "file": "src/book-read.js",
+    "find": "return r && r.mode === on ? on : off; }",
+    "replace": "return r && r.mode === off ? off : on; }"
   },
   {
     "name": "the refusal names no way to order",

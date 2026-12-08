@@ -81,3 +81,7 @@ export function oneLine(sql) {
   return out.trim();
 }
 export const commandArgs = (sql) => ["--command", JSON.stringify(oneLine(sql))];
+
+/* a SQL literal: text quoted with its quotes doubled, NULL for nothing; a number only when it is finite, else NULL (d1.mjs and drafts.mjs build their statements with these) */
+export const sqlText = (v) => v === null || v === undefined ? "NULL" : "'" + String(v).split("'").join("''") + "'";
+export const sqlNum = (v) => (typeof v === "number" && Number.isFinite(v)) ? String(v) : "NULL";

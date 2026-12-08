@@ -12,6 +12,7 @@
 import "./cloudflare.mjs";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { bookKeyHeaders, fetchRetry, faultText } from "./worker-http.mjs";
 
 /* the one line the step says: counts, versions and names */
 export function line(r) {
@@ -22,25 +23,9 @@ export function line(r) {
 }
 
 export async function check(base, env, { tries = 3, wait = 2000, fetchImpl = fetch } = {}) {
-  const key = String(env.SALT_BOOK_KEY || "");
-  if (!key) return { error: "SALT_BOOK_KEY is not set, so the readers were not checked" };
-  const headers = { "X-Book-Key": key };
-  if (env.CF_ACCESS_CLIENT_ID && env.CF_ACCESS_CLIENT_SECRET) {
-    headers["CF-Access-Client-Id"] = env.CF_ACCESS_CLIENT_ID;
-    headers["CF-Access-Client-Secret"] = env.CF_ACCESS_CLIENT_SECRET;
-  }
-  let last = "";
-  for (let i = 1; i <= tries; i++) {
-    try {
-      const r = await fetchImpl(base.replace(/\/+$/, "") + "/book/readcheck", { headers });
-      const j = await r.json().catch(() => ({}));
-      if (r.status === 200) return j;
-      last = "HTTP " + r.status + " " + String(j.error || "").slice(0, 200);
-      if (r.status < 500) return { error: last };
-    } catch (e) { last = String((e && e.message) || e); }
-    if (i < tries) await new Promise((res) => setTimeout(res, wait));
-  }
-  return { error: last };
+  if (!env.SALT_BOOK_KEY) return { error: "SALT_BOOK_KEY is not set, so the readers were not checked" };
+  const r = await fetchRetry(base.replace(/\/+$/, "") + "/book/readcheck", { headers: bookKeyHeaders(env) }, { tries, wait, fetchImpl });
+  return r.status === 200 ? r.json : { error: faultText(r) };
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

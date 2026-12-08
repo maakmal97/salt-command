@@ -1,7 +1,7 @@
 [
   {"name":"the body carries a book","file":"tools/stmt-publish.mjs","find":"body: JSON.stringify({ tag: \"stock\" })","replace":"body: JSON.stringify({ tag: \"stock\", book: \"x\" })"},
   {"name":"the push key is not sent","file":"tools/stmt-publish.mjs","find":"const headers = { \"X-Push-Key\": env.PUSH_KEY, ","replace":"const headers = { "},
-  {"name":"the Access id is not sent","file":"tools/stmt-publish.mjs","find":"headers[\"CF-Access-Client-Id\"] = env.CF_ACCESS_CLIENT_ID; ","replace":""},
+  {"name":"the Access id is not sent","file":"tools/worker-http.mjs","find":"{ \"CF-Access-Client-Id\": env.CF_ACCESS_CLIENT_ID, \"CF-Access-Client-Secret\"","replace":"{ \"CF-Access-Client-Secret\""},
   {"name":"a light that holds is a turn","file":"tools/stmt-publish.mjs","find":"LIGHT_RANK[l] > LIGHT_RANK[prev[p]]","replace":"LIGHT_RANK[l] >= LIGHT_RANK[prev[p]]"},
   {"name":"amber and red rank alike","file":"tools/stmt-publish.mjs","find":"const LIGHT_RANK = { green: 0, yellow: 1, amber: 2, red: 3 };","replace":"const LIGHT_RANK = { green: 0, yellow: 1, amber: 3, red: 3 };"},
   {"name":"a light getting better is a turn","file":"tools/stmt-publish.mjs","find":"LIGHT_RANK[l] >= LIGHT_RANK.amber && prev && prev[p] in LIGHT_RANK && LIGHT_RANK[l] > LIGHT_RANK[prev[p]]","replace":"LIGHT_RANK[l] >= LIGHT_RANK.amber && prev && prev[p] in LIGHT_RANK && LIGHT_RANK[l] !== LIGHT_RANK[prev[p]]"},

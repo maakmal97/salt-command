@@ -21,6 +21,7 @@
  */
 import { wranglerSaid, againIfLapsed } from "./cloudflare.mjs";
 import { phaseTimer } from "./phases.mjs";
+import { serviceToken } from "./worker-http.mjs";
 import { TEST_USERS } from "../stmt/testfix.js";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -146,10 +147,7 @@ export const PUSH_URL = "https://salt-command.qyts8mh72kyg.workers.dev/push/send
 export async function stockWake(prev, now, env = process.env, post = globalThis.fetch) {
   if (!stockTurned(prev, now)) return null;
   if (!env.PUSH_KEY) { console.log("a stock light turned; no PUSH_KEY here, so nothing is woken"); return null; }
-  const headers = { "X-Push-Key": env.PUSH_KEY, "content-type": "application/json" };
-  if (env.CF_ACCESS_CLIENT_ID && env.CF_ACCESS_CLIENT_SECRET) {
-    headers["CF-Access-Client-Id"] = env.CF_ACCESS_CLIENT_ID; headers["CF-Access-Client-Secret"] = env.CF_ACCESS_CLIENT_SECRET;
-  }
+  const headers = { "X-Push-Key": env.PUSH_KEY, "content-type": "application/json", ...serviceToken(env) };
   try {
     const r = await post(PUSH_URL, { method: "POST", headers, body: JSON.stringify({ tag: "stock" }), signal: AbortSignal.timeout(15000) });
     console.log("a stock light turned: push/send stock -> " + r.status); return r.status;

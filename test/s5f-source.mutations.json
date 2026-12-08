@@ -2,26 +2,26 @@
  {
   "name": "any word reads as the Book",
   "file": "src/book-read.js",
-  "find": "FROM book_source WHERE one=1\").first(); return r && r.mode === \"book\" ? \"book\" : \"d1\"; } catch (e) { return \"d1\"; }",
-  "replace": "FROM book_source WHERE one=1\").first(); return r && r.mode ? \"book\" : \"d1\"; } catch (e) { return \"d1\"; }"
+  "find": "return r && r.mode === on ? on : off;",
+  "replace": "return r && r.mode ? on : off;"
  },
  {
   "name": "an unreadable store reads as the Book",
   "file": "src/book-read.js",
-  "find": "FROM book_source WHERE one=1\").first(); return r && r.mode === \"book\" ? \"book\" : \"d1\"; } catch (e) { return \"d1\"; }",
-  "replace": "FROM book_source WHERE one=1\").first(); return r && r.mode === \"book\" ? \"book\" : \"d1\"; } catch (e) { return \"book\"; }"
+  "find": "} catch (e) { return off; }",
+  "replace": "} catch (e) { return on; }"
  },
  {
   "name": "an empty row reads as the Book",
   "file": "src/book-read.js",
-  "find": "FROM book_source WHERE one=1\").first(); return r && r.mode === \"book\" ? \"book\" : \"d1\"; } catch (e) { return \"d1\"; }",
-  "replace": "FROM book_source WHERE one=1\").first(); return !r || r.mode === \"book\" ? \"book\" : \"d1\"; } catch (e) { return \"d1\"; }"
+  "find": "return r && r.mode === on ? on : off;",
+  "replace": "return !r || r.mode === on ? on : off;"
  },
  {
   "name": "the flag reads another table",
   "file": "src/book-read.js",
-  "find": "prepare(\"SELECT mode FROM book_source WHERE one=1\")",
-  "replace": "SELECT mode FROM book_roster WHERE one=1"
+  "find": "flagMode(db, \"book_source\", \"book\", \"d1\")",
+  "replace": "flagMode(db, \"book_roster\", \"book\", \"d1\")"
  },
  {
   "name": "the migration ships the Book",

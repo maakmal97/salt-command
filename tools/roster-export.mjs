@@ -24,28 +24,19 @@ import { mintUsernames, renameUsers, renameLocs, renameSuiteText } from "./fold.
 import { freeSpares, oneCodeEach } from "./stmt-pool.mjs";
 import { usersJson } from "./stmt-crypto.mjs";
 import { bookHeaders } from "./flip-gate.mjs";
+import { fetchRetry, faultText } from "./worker-http.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** the Worker's GET /book/roster: {ok, rev, at, max, events:[{seq, draft_id, effects, folded}]} or {error}. A 4xx is final. */
 export async function fetchRoster(base, env, after, { tries = 3, wait = 2000, fetchImpl = fetch } = {}) {
-  const key = String(env.SALT_BOOK_KEY || "");
-  if (!key) return { error: "SALT_BOOK_KEY is not set, so the Book was not read" };
+  if (!env.SALT_BOOK_KEY) return { error: "SALT_BOOK_KEY is not set, so the Book was not read" };
   /* the gate's own headers (10 Nov 2026): the Book key, CI's service token, or his own Access login (SALT_ACCESS_JWT), since the flip runs this from the laptop at its step 4
      and the laptop holds no service token; with only the token's headers Access answered its login page, "HTTP 200", and the flip stopped there */
   const headers = bookHeaders(env);
-  let last = "";
-  for (let i = 1; i <= tries; i++) {
-    try {
-      const r = await fetchImpl(base.replace(/\/+$/, "") + "/book/roster?after=" + (after || 0), { headers });
-      const j = await r.json().catch(() => ({}));
-      if (r.status === 200 && j && j.ok && Array.isArray(j.events)) return j;
-      last = "HTTP " + r.status + " " + String((j && j.error) || "").slice(0, 200);
-      if (r.status < 500) return { error: last };
-    } catch (e) { last = String((e && e.message) || e); }
-    if (i < tries) await new Promise((res) => setTimeout(res, wait));
-  }
-  return { error: last };
+  const r = await fetchRetry(base.replace(/\/+$/, "") + "/book/roster?after=" + (after || 0), { headers }, { tries, wait, fetchImpl });
+  const j = r.json;
+  return r.status === 200 && j && j.ok && Array.isArray(j.events) ? j : { error: faultText(r) };
 }
 
 /** the entries booked and not yet folded: the fold stops at the flip, so these would never be exported once the watermark passed them (--init refuses while any stands) */

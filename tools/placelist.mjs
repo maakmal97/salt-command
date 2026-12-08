@@ -21,6 +21,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import POSITION from "../engine/position.mjs";
+import { inRing, decodeRing } from "./geo-rings.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = resolve(REPO, "geo", "placelist.json");
@@ -54,20 +55,6 @@ const SELANGOR = {
 };
 
 const A = JSON.parse(readFileSync(resolve(REPO, "geo", "areas.json"), "utf8"));
-function decodeRing(s) {
-  const out = []; let i = 0, x = 0, y = 0;
-  const num = () => { let r = 0, sh = 0, b; do { b = s.charCodeAt(i++) - 63; r |= (b & 0x1f) << sh; sh += 5; } while (b >= 0x20); return r & 1 ? ~(r >> 1) : r >> 1; };
-  while (i < s.length) { x += num(); y += num(); out.push([x / 5e3, y / 5e3]); }
-  return out;
-}
-function inRing(pt, r) {
-  let c = false;
-  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    const [xi, yi] = r[i], [xj, yj] = r[j];
-    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-}
 const RINGS = new Map(A.districts.map((d) => [d.id, d.rings.map(decodeRing)]));
 const inDistrict = (d, lat, lng) => RINGS.get(d.id).reduce((c, r) => (inRing([lng, lat], r) ? !c : c), false);
 const r2 = (v) => Math.round(v * 100) / 100;

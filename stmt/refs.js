@@ -142,14 +142,14 @@ export async function getMany(env, keys) {
   return out;
 }
 
-/** Every link, newest first. One list a page and one bulk read of its keys (5.3), not a read a key one after
+/** Every record under one key prefix ("g:" the links, "j:" the join links), newest first. One list a page and one bulk read of its keys (5.3), not a read a key one after
  *  another, and there is no index to keep in step with the records. Taken in the listing's order, so a tie on
  *  `made` sorts as it always did. */
-export async function listRefs(env) {
+export async function listByPrefix(env, prefix) {
   const out = [];
   let cursor;
   do {
-    const page = await env.STMT.list({ prefix: "g:", cursor });
+    const page = await env.STMT.list({ prefix, cursor });
     const got = await getMany(env, page.keys.map((k) => k.name));
     for (const k of page.keys) {
       const r = got.get(k.name);
@@ -159,6 +159,9 @@ export async function listRefs(env) {
   } while (cursor);
   return out.sort((a, b) => String(b.made).localeCompare(String(a.made)));
 }
+
+/** Every link, newest first. */
+export const listRefs = (env) => listByPrefix(env, "g:");
 
 /** S9 9.8: a link an associate made that still waits on his word: not a standing one, not approved, not
  *  declined and not withdrawn. The test is `approved === false`, never `!approved` (v709). */

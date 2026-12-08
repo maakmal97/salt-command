@@ -55,32 +55,32 @@
  },
  {
   "name": "the fetch sends no Book key",
-  "file": "tools/book-source.mjs",
-  "find": "const headers = { \"X-Book-Key\": key };",
-  "replace": "const headers = {};"
+  "file": "tools/worker-http.mjs",
+  "find": "export const bookKeyHeaders = (env) => ({ \"X-Book-Key\": String(env.SALT_BOOK_KEY || \"\"), ...serviceToken(env) });",
+  "replace": "export const bookKeyHeaders = (env) => ({ ...serviceToken(env) });"
  },
  {
   "name": "the fetch sends no service token",
-  "file": "tools/book-source.mjs",
-  "find": "    headers[\"CF-Access-Client-Id\"] = env.CF_ACCESS_CLIENT_ID;\n",
-  "replace": ""
+  "file": "tools/worker-http.mjs",
+  "find": "{ \"CF-Access-Client-Id\": env.CF_ACCESS_CLIENT_ID, \"CF-Access-Client-Secret\"",
+  "replace": "{ \"CF-Access-Client-Secret\""
  },
  {
   "name": "a 4xx is retried",
-  "file": "tools/book-source.mjs",
-  "find": "if (r.status < 500) return { error: last };",
-  "replace": "if (false) return { error: last };"
+  "file": "tools/worker-http.mjs",
+  "find": "if (r.status < 500) return last;",
+  "replace": "if (false) return last;"
  },
  {
   "name": "a 5xx is not retried",
-  "file": "tools/book-source.mjs",
+  "file": "tools/worker-http.mjs",
   "find": "for (let i = 1; i <= tries; i++) {",
   "replace": "for (let i = 1; i <= 1; i++) {"
  },
  {
   "name": "no key is not said",
   "file": "tools/book-source.mjs",
-  "find": "  if (!key) return { error: \"SALT_BOOK_KEY is not set, so the Book was not read\" };\n",
+  "find": "  if (!env.SALT_BOOK_KEY) return { error: \"SALT_BOOK_KEY is not set, so the Book was not read\" };\n",
   "replace": ""
  },
  {

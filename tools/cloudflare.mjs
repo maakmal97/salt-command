@@ -8,6 +8,9 @@
  * wrangler or fetches the Worker without importing it.
  */
 import dns from "node:dns";
+import { spawnSync } from "node:child_process";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const FLAG = "--dns-result-order=ipv4first";
 dns.setDefaultResultOrder("ipv4first");
@@ -35,6 +38,15 @@ export function againIfLapsed(run) {
   let r;
   try { r = run(); } catch (e) { if (!lapsed(e)) throw e; return run(); }
   return r && r.status && lapsed(r) ? run() : r;
+}
+
+/* `npx wrangler <args>` from the repo root, a lapsed login tried once more: {code, out}, out being stdout and stderr together, trimmed. It prints
+   that text, indented, unless `quiet`. The one runner of d1.mjs, drafts.mjs and source-flag.mjs; a code of null (no exit) is 1. */
+export function wrangler(args, { quiet = false } = {}) {
+  const r = againIfLapsed(() => spawnSync("npx", ["wrangler", ...args], { cwd: resolve(dirname(fileURLToPath(import.meta.url)), ".."), shell: true, encoding: "utf8" }));
+  const out = ((r.stdout || "") + (r.stderr || "")).trim();
+  if (!quiet && out) console.log(out.split("\n").map((l) => "        " + l).join("\n"));
+  return { code: r.status === null ? 1 : r.status, out };
 }
 
 /* A LIST THAT FAILED IS NOT A LIST WITHOUT THE SECRET (27 Sep 2026). push-key, vapid and

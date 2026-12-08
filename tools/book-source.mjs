@@ -22,30 +22,16 @@ import { join, resolve, dirname } from "node:path";
 import { appendFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { canon } from "../src/book.js";
+import { bookKeyHeaders, fetchRetry, faultText } from "./worker-http.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The Book's base as a book file: {v, rev, at, book, derived}, or {error}. Retries a 5xx or a network failure; a 4xx is final. */
 export async function fetchBookSource(base, env, { tries = 3, wait = 2000, fetchImpl = fetch, view = false } = {}) {
-  const key = String(env.SALT_BOOK_KEY || "");
-  if (!key) return { error: "SALT_BOOK_KEY is not set, so the Book was not read" };
-  const headers = { "X-Book-Key": key };
-  if (env.CF_ACCESS_CLIENT_ID && env.CF_ACCESS_CLIENT_SECRET) {
-    headers["CF-Access-Client-Id"] = env.CF_ACCESS_CLIENT_ID;
-    headers["CF-Access-Client-Secret"] = env.CF_ACCESS_CLIENT_SECRET;
-  }
-  let last = "";
-  for (let i = 1; i <= tries; i++) {
-    try {
-      const r = await fetchImpl(base.replace(/\/+$/, "") + "/book/ledger" + (view ? "?view=1" : ""), { headers });
-      const j = await r.json().catch(() => ({}));
-      if (r.status === 200 && j && j.ok && j.book && typeof j.book === "object") return j;
-      last = "HTTP " + r.status + " " + String((j && j.error) || "").slice(0, 200);
-      if (r.status < 500) return { error: last };
-    } catch (e) { last = String((e && e.message) || e); }
-    if (i < tries) await new Promise((res) => setTimeout(res, wait));
-  }
-  return { error: last };
+  if (!env.SALT_BOOK_KEY) return { error: "SALT_BOOK_KEY is not set, so the Book was not read" };
+  const r = await fetchRetry(base.replace(/\/+$/, "") + "/book/ledger" + (view ? "?view=1" : ""), { headers: bookKeyHeaders(env) }, { tries, wait, fetchImpl });
+  const j = r.json;
+  return r.status === 200 && j && j.ok && j.book && typeof j.book === "object" ? j : { error: faultText(r) };
 }
 
 /* make_statements reads its book once, at import, from SALT_BOOK; a query on the specifier gives a module of its own, so two books can be read in one process. Modules are cached by specifier,

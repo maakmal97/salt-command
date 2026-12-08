@@ -21,14 +21,13 @@
  *   node tools/drafts.mjs --committed <id>...  mark rows as folded into the master
  *   --local                                    act on the local D1 rather than the remote one
  */
-import { againIfLapsed } from "./cloudflare.mjs";
-import { d1Rows, commandArgs } from "./d1json.mjs";
+import { wrangler } from "./cloudflare.mjs";
+import { d1Rows, commandArgs, sqlText as q, sqlNum as num } from "./d1json.mjs";
 import { readSource, refuseIfBook } from "./source-flag.mjs";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { verifiedVaultRegistration } from "../src/vault-pair.js";
 import { readFileSync, existsSync, writeFileSync, mkdirSync, rmSync, readdirSync } from "node:fs";
 import { DATA_DIR, noDataHome } from "./book.mjs";
-import { spawnSync } from "node:child_process";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -45,12 +44,6 @@ let failed = 0;
 const ok = (m) => console.log("  ok    " + m);
 const fail = (m) => { failed++; console.log("  FAIL  " + m); };
 
-function wrangler(args, { quiet = false } = {}) {
-  const r = againIfLapsed(() => spawnSync("npx", ["wrangler", ...args], { cwd: REPO, shell: true, encoding: "utf8" }));
-  const out = ((r.stdout || "") + (r.stderr || "")).trim();
-  if (!quiet && out) console.log(out.split("\n").map((l) => "        " + l).join("\n"));
-  return { code: r.status === null ? 1 : r.status, out };
-}
 /* WRITES GO THROUGH --file (v478). An INSERT carries the entry, the row and the reasoning as
    JSON on the command line, and on Windows the shell reads a | in an order key as a pipe: the
    first Correction staged from this machine failed with "'2026-09-02' is not recognized as an
@@ -78,8 +71,6 @@ export const readArgs = (sql) => ["d1", "execute", DB, WHERE, "--json", ...comma
 function query(sql) {
   return readRows(wrangler(readArgs(sql), { quiet: true }));
 }
-const q = (v) => v === null || v === undefined ? "NULL" : "'" + String(v).split("'").join("''") + "'";
-const num = (v) => (typeof v === "number" && Number.isFinite(v)) ? String(v) : "NULL";
 const money = (v) => v == null ? "-" : "RM " + Number(v).toLocaleString("en-MY", { maximumFractionDigits: 2 });
 
 export function draftAdmissionFault(draft) {

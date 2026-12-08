@@ -31,9 +31,9 @@ import { readFileSync, mkdirSync, writeFileSync, existsSync, statSync } from "no
 import { resolve, dirname, join, extname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { homedir } from "node:os";
-import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 import { gzipSync, brotliCompressSync } from "node:zlib";
+import { loadChromium, MIME } from "./pw-rig.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -75,7 +75,7 @@ if (args[0] === "--merge") {
   console.log("wrote " + outFile);
   process.exit(0);
 }
-let chromium; try { chromium = createRequire(join(PW_ROOT, "x.js"))("playwright").chromium; } catch { die("no playwright under " + PW_ROOT); }
+let chromium; try { chromium = loadChromium(PW_ROOT); } catch { die("no playwright under " + PW_ROOT); }
 
 const ALL_PROFILES = {
   laptop: { w: 1440, h: 900, cpu: 1, net: null, touch: false, mobile: false },
@@ -84,8 +84,6 @@ const ALL_PROFILES = {
 };
 const PROFILES = String(opt("profiles", "laptop,tablet,phone")).split(",").map((k) => [k, ALL_PROFILES[k]]);
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".css": "text/css",
-  ".webmanifest": "application/manifest+json", ".woff2": "font/woff2", ".svg": "image/svg+xml" };
 
 /* ---------- the page-side recorder, installed before any script of the page ---------- */
 const RECORDER = () => {

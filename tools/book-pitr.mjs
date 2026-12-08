@@ -22,6 +22,7 @@ import { execFileSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expected, compare } from "./book-load.mjs";
+import { bookKeyHeaders } from "./worker-http.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const git = (...a) => execFileSync("git", a, { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
@@ -115,13 +116,8 @@ export function line(r) {
 
 /* post or get with the two locks: the Access service token and the Book's key */
 export function caller(base, env, fetchImpl = fetch) {
-  const key = String(env.SALT_BOOK_KEY || "");
-  if (!key) throw new Error("SALT_BOOK_KEY is not set");
-  const headers = { "content-type": "application/json", "X-Book-Key": key };
-  if (env.CF_ACCESS_CLIENT_ID && env.CF_ACCESS_CLIENT_SECRET) {
-    headers["CF-Access-Client-Id"] = env.CF_ACCESS_CLIENT_ID;
-    headers["CF-Access-Client-Secret"] = env.CF_ACCESS_CLIENT_SECRET;
-  }
+  if (!env.SALT_BOOK_KEY) throw new Error("SALT_BOOK_KEY is not set");
+  const headers = { "content-type": "application/json", ...bookKeyHeaders(env) };
   const root = base.replace(/\/+$/, "");
   const ask = async (path, init) => {
     const r = await fetchImpl(root + path, { ...init, headers });

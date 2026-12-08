@@ -21,40 +21,25 @@
  * something. A pixel counts only when a channel moves by more than 2 of 255: moving a field's
  * fill between layers shifted 112,000 near-black pixels by exactly one unit (v475), which no
  * eye can see and which is compositing rounding, not a change of material. */
-import { createServer } from "node:http";
-import { readFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
-import { resolve, dirname, join, extname } from "node:path";
+import { mkdirSync, readdirSync } from "node:fs";
+import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
+import { loadChromium, serveDesk } from "./pw-rig.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = resolve(REPO, "public");
 const OUT = resolve(REPO, "test", "_render");
-const PW_ROOT = process.env.SALT_PW || resolve(REPO, "..", "salt-ds", ".ds-sync", "node_modules");
 const PARTS = ["today", "overview", "forward", "receivables", "financials", "inventory", "sourcing", "pricing",
   "concentration", "network", "map", "ledger", "journal", "analysis", "add", "approve", "plans"];
 const WIDTHS = [[1280, 900], [375, 812]];
 const LOOK = process.env.SALT_LOOK || "night";
 if (!/^(night|tide)$/.test(LOOK)) { console.log("  FAIL  SALT_LOOK is night or tide, not " + LOOK); process.exit(2); }
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/manifest+json", ".css": "text/css" };
-
-function serve() {
-  const srv = createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    if (p === "/" || p === "/desk") p = "/desk.html";
-    const f = resolve(PUBLIC, "." + p);
-    if (!f.startsWith(PUBLIC) || !existsSync(f)) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { "content-type": MIME[extname(f)] || "application/octet-stream" });
-    res.end(readFileSync(f));
-  });
-  return new Promise((ok) => srv.listen(0, "127.0.0.1", () => ok({ srv, port: srv.address().port })));
-}
 
 async function shoot(label, only) {
-  const { chromium } = createRequire(join(PW_ROOT, "x.js"))("playwright");
+  const chromium = loadChromium();
   const dir = join(OUT, label); mkdirSync(dir, { recursive: true });
-  const { srv, port } = await serve();
+  const { srv, port } = await serveDesk(PUBLIC);
   const b = await chromium.launch();
   for (const [w, h] of WIDTHS) {
     const page = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: "reduce", isMobile: w < 600, hasTouch: w < 600 });

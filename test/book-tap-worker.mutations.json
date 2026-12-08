@@ -61,15 +61,15 @@
  },
  {
   "name": "the flag is always on",
-  "file": "src/book-tap.js",
-  "find": "FROM book_tap WHERE one=1\").first(); return r && r.mode === \"on\" ? \"on\" : \"off\"; } catch (e) { return \"off\"; }",
-  "replace": "FROM book_tap WHERE one=1\").first(); return r ? \"on\" : \"off\"; } catch (e) { return \"off\"; }"
+  "file": "src/book-read.js",
+  "find": "return r && r.mode === on ? on : off; } catch (e) { return off; }",
+  "replace": "return r ? on : off; } catch (e) { return off; }"
  },
  {
   "name": "a store with no flag table reads as on",
-  "file": "src/book-tap.js",
-  "find": "FROM book_tap WHERE one=1\").first(); return r && r.mode === \"on\" ? \"on\" : \"off\"; } catch (e) { return \"off\"; }",
-  "replace": "FROM book_tap WHERE one=1\").first(); return r && r.mode === \"on\" ? \"on\" : \"off\"; } catch (e) { return \"on\"; }"
+  "file": "src/book-read.js",
+  "find": "return r && r.mode === on ? on : off; } catch (e) { return off; }",
+  "replace": "return r && r.mode === on ? on : off; } catch (e) { return on; }"
  },
  {
   "name": "a refusal is treated as a fallback",

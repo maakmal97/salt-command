@@ -18,11 +18,10 @@
  *   node tools/d1.mjs --status    what the store holds, no writes
  *   --local                       act on the local D1 rather than the remote one
  */
-import { againIfLapsed } from "./cloudflare.mjs";
+import { wrangler } from "./cloudflare.mjs";
 import { refuseIfBook } from "./source-flag.mjs";
-import { d1Result, d1Rows, commandArgs } from "./d1json.mjs";
+import { d1Result, d1Rows, commandArgs, sqlText as q, sqlNum as num } from "./d1json.mjs";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { spawnSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
@@ -39,12 +38,6 @@ const problems = [];
 const fail = (m) => { problems.push(m); console.log("  FAIL  " + m); };
 const ok = (m) => console.log("  ok    " + m);
 
-function wrangler(args, { quiet = false } = {}) {
-  const r = againIfLapsed(() => spawnSync("npx", ["wrangler", ...args], { cwd: REPO, shell: true, encoding: "utf8" }));
-  const out = ((r.stdout || "") + (r.stderr || "")).trim();
-  if (!quiet && out) console.log(out.split("\n").map((l) => "        " + l).join("\n"));
-  return { code: r.status === null ? 1 : r.status, out };
-}
 /* READS GO THROUGH --command, NOT --file. Given a file, wrangler uploads it and returns an
    execution SUMMARY ("Total queries executed", "Rows read") instead of the rows, so a SELECT
    run that way comes back looking successful and carrying no data. Writes still use --file
@@ -55,8 +48,6 @@ function query(sql) {
   if (res.error) { fail(res.error); return null; }
   return res.sets;
 }
-const q = (v) => v === null || v === undefined ? "NULL" : "'" + String(v).split("'").join("''") + "'";
-const num = (v) => (typeof v === "number" && Number.isFinite(v)) ? String(v) : "NULL";
 const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 
 function loadLedger() {

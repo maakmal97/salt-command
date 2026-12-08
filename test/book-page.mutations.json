@@ -1,15 +1,15 @@
 [
  {
   "name": "the flag reads on for any row",
-  "file": "src/book-page.js",
-  "find": "return r && r.mode === \"on\" ? \"on\" : \"off\"; } catch (e) { return \"off\"; }",
-  "replace": "return r ? \"on\" : \"off\"; } catch (e) { return \"off\"; }"
+  "file": "src/book-read.js",
+  "find": "return r && r.mode === on ? on : off; } catch (e) { return off; }",
+  "replace": "return r ? on : off; } catch (e) { return off; }"
  },
  {
   "name": "a missing table reads on",
-  "file": "src/book-page.js",
-  "find": "} catch (e) { return \"off\"; }",
-  "replace": "} catch (e) { return \"on\"; }"
+  "file": "src/book-read.js",
+  "find": "} catch (e) { return off; }",
+  "replace": "} catch (e) { return on; }"
  },
  {
   "name": "the notes are served",

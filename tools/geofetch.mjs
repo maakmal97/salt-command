@@ -22,6 +22,7 @@
 import { writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { simplify, spanOf } from "./geo-rings.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PIN = "9469f09";                       // pinned release, so a re-run is reproducible
@@ -38,33 +39,7 @@ const KEEP = [
 ];
 const DP = 4;                                 // 4 decimal places is about 11m; the canvas is coarser
 
-/* Douglas-Peucker. Plain perpendicular distance in degrees, which is fine three degrees off
-   the equator where a degree of longitude is within 0.2% of a degree of latitude. */
-function simplify(pts, tol) {
-  if (pts.length < 3) return pts;
-  const keep = new Array(pts.length).fill(false);
-  keep[0] = keep[pts.length - 1] = true;
-  const stack = [[0, pts.length - 1]];
-  while (stack.length) {
-    const [a, b] = stack.pop();
-    let far = -1, best = tol;
-    const [ax, ay] = pts[a], [bx, by] = pts[b];
-    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
-    for (let i = a + 1; i < b; i++) {
-      const [px, py] = pts[i];
-      const d = len > 0 ? Math.abs(dy * px - dx * py + bx * ay - by * ax) / len : Math.hypot(px - ax, py - ay);
-      if (d > best) { best = d; far = i; }
-    }
-    if (far > 0) { keep[far] = true; stack.push([a, far], [far, b]); }
-  }
-  return pts.filter((_, i) => keep[i]);
-}
 const round = (pts) => pts.map(([x, y]) => [+x.toFixed(DP), +y.toFixed(DP)]);
-/* a ring too small to be a pixel on an 820px canvas is dropped rather than drawn as a dot */
-const spanOf = (r) => {
-  const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]);
-  return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-};
 
 const res = await fetch(URL);
 if (!res.ok) { console.error(`  FAIL  ${res.status} fetching ${URL}`); process.exit(1); }
@@ -78,6 +53,7 @@ for (const k of KEEP) {
   const rings = [];
   for (const poly of polys) for (const ring of poly) {
     const s = round(simplify(ring, k.tol));
+    /* a ring too small to be a pixel on an 820px canvas is dropped rather than drawn as a dot */
     if (s.length >= 4 && spanOf(s) >= 0.003) rings.push(s);
   }
   const before = polys.reduce((a, p) => a + p.reduce((b, r) => b + r.length, 0), 0);

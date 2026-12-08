@@ -32,6 +32,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Q, simplify, inRing, spanOf, encodeRing, decodeRing } from "./geo-rings.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PIN = "9469f09";                                   // the basemap's release, so the levels agree
@@ -50,7 +51,6 @@ const PRECINCT_Q = '[out:json][timeout:90];(way["place"="quarter"]["name"~"^Pres
 const PRECINCTS = { state: "Putrajaya", file: "putrajaya_presint.json", count: 21, url: "https://overpass-api.de/api/interpreter" };
 const ISLANDS = ["Sabah", "Sarawak", "Labuan"];          // not Peninsular Malaysia
 const TOL = { core: 0.002, context: 0.006, area: 0.0012 }; // degrees; 0.001 is about 110 m
-const Q = 5e3;                                           // stored to 2e-4 degrees, about 22 m: finer than a pixel at any zoom the desk draws
 
 const argv = process.argv.slice(2), from = argv.includes("--from") ? argv[argv.indexOf("--from") + 1] : null;
 async function load(L) {
@@ -61,14 +61,6 @@ async function load(L) {
 }
 
 const polys = (f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates);
-function inRing(pt, r) {
-  let c = false;
-  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    const [xi, yi] = r[i], [xj, yj] = r[j];
-    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-}
 const inPolys = (pt, ps) => ps.some((p) => inRing(pt, p[0]) && !p.slice(1).some((h) => inRing(pt, h)));
 function largestRing(ps) { let best = ps[0][0]; for (const p of ps) if (p[0].length > best.length) best = p[0]; return best; }
 function centroid(ring) {
@@ -79,35 +71,6 @@ function centroid(ring) {
   }
   return a ? [cx / (3 * a), cy / (3 * a)] : ring[0];
 }
-/* Douglas-Peucker, as geofetch.mjs */
-function simplify(pts, tol) {
-  if (pts.length < 3) return pts;
-  const keep = new Array(pts.length).fill(false);
-  keep[0] = keep[pts.length - 1] = true;
-  const stack = [[0, pts.length - 1]];
-  while (stack.length) {
-    const [a, b] = stack.pop();
-    let far = -1, best = tol;
-    const [ax, ay] = pts[a], [bx, by] = pts[b], dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
-    for (let i = a + 1; i < b; i++) {
-      const [px, py] = pts[i];
-      const d = len > 0 ? Math.abs(dy * px - dx * py + bx * ay - by * ax) / len : Math.hypot(px - ax, py - ay);
-      if (d > best) { best = d; far = i; }
-    }
-    if (far > 0) { keep[far] = true; stack.push([a, far], [far, b]); }
-  }
-  return pts.filter((_, i) => keep[i]);
-}
-/* A RING IS AN ENCODED POLYLINE, the published algorithm maps use: each step from the point before, in 2e-4
-   degrees, zigzagged and written five bits a character from "?". A step is a character or two, so 19,000
-   points cost about 60 KB where coordinates cost 400. decodeRing in the master reads it back, longitude first. */
-function encodeRing(pts) {
-  let out = "", px = 0, py = 0;
-  const num = (v) => { let s = v < 0 ? ~(v << 1) : v << 1; while (s >= 0x20) { out += String.fromCharCode((0x20 | (s & 0x1f)) + 63); s >>= 5; } out += String.fromCharCode(s + 63); };
-  for (const [x, y] of pts) { const qx = Math.round(x * Q), qy = Math.round(y * Q); num(qx - px); num(qy - py); px = qx; py = qy; }
-  return out;
-}
-const spanOf = (r) => { const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]); return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); };
 function rings(f, tol, minSpan) {
   const out = [];
   for (const p of polys(f)) for (const r of p) { const s = simplify(r, tol); if (s.length >= 4 && spanOf(s) >= minSpan) out.push(encodeRing(s)); }
@@ -236,12 +199,6 @@ const out = {
 const path = resolve(REPO, "geo", "areas.json");
 writeFileSync(path, JSON.stringify(out) + "\n");
 const pts = (xs) => xs.reduce((t, x) => t + x.rings.reduce((s, r) => s + decodeRing(r).length, 0), 0);
-function decodeRing(s) {
-  const out = []; let i = 0, x = 0, y = 0;
-  const num = () => { let r = 0, sh = 0, b; do { b = s.charCodeAt(i++) - 63; r |= (b & 0x1f) << sh; sh += 5; } while (b >= 0x20); return r & 1 ? ~(r >> 1) : r >> 1; };
-  while (i < s.length) { x += num(); y += num(); out.push([x / Q, y / Q]); }
-  return out;
-}
 console.log(`  ok    ${districts.length} districts (${districts.filter((d) => d.core).length} core), ${pts(districts)} points`);
 console.log(`  ok    ${areas.length} areas in the core states, ${pts(areas)} points`);
 console.log(`\nAREAS OK: ${(JSON.stringify(out).length / 1024).toFixed(1)} KB -> geo/areas.json`);

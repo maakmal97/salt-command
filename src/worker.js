@@ -20,7 +20,7 @@
  */
 
 import { runDrafter, dryRunDrafter, readBook, readMirror, bookOnce, withDraftLots, withRefunds, withContacts, draftRow, tripCheck, bindBook, wayBound } from "./drafter.js";
-import { bookDirect, compareReads, readMode, versionToken, snapshotWithSource, tokenFrom, BOOK_TOKEN } from "./book-read.js";
+import { bookDirect, compareReads, readMode, versionToken, snapshotWithSource, tokenFrom, flagMode, BOOK_TOKEN } from "./book-read.js";
 import { drainOutbox } from "./outbox.js";
 import { accountsWanted, ACCOUNT_RUNGS_MIN } from "./accounts-wanted.js";
 import { mapsOpen } from "../stmt/place.js";
@@ -49,7 +49,7 @@ import { ciAccess, ownerAccess } from "./access.js";
 export { Book } from "./book.js";
 import { BOOK_NAME, PITR_NAME, LIVE_NAME, MAX_LOAD_BYTES, unshape } from "./book.js";
 import { maintenance } from "./maintenance.js";
-import { readVaultPair, commitVaultPair, consumeVaultOutbox } from "./vault-pair.js";
+import { readVaultPair, commitVaultPair, consumeVaultOutbox, canonicalAt } from "./vault-pair.js";
 import { officialVaultPoint } from "./vault-locality.js";
 import { withVaultWrite, vaultWriteStatus } from "./vault-write-gate.js";
 
@@ -110,9 +110,7 @@ const locked = () => new Response(LOCKED_HTML, {
 });
 
 /* 21 Nov 2026 (item 2): the recovery road's switch (migrations/0025), 'off' when the row or the table cannot be read */
-export async function saleRecoveryOn(db) {
-  try { const r = await db.prepare("SELECT mode FROM sale_recovery WHERE one=1").first(); return !!(r && r.mode === "on"); } catch (e) { return false; }
-}
+export async function saleRecoveryOn(db) { return await flagMode(db, "sale_recovery", "on", "off") === "on"; }
 export const SALE_ORDER_FOR_THEM = "A new sale is a site order: open their account under Customers, then Order for them.";
 const QKEY = (device) => "q:" + device;
 const VKEY = "vault";                 // the encrypted name vault, ciphertext only
@@ -1674,9 +1672,6 @@ async function rejectedAmong(env, ats) {
   return out;
 }
 
-const canonicalQueueAt = (value) => typeof value === "string" && Number.isFinite(Date.parse(value))
-  && new Date(value).toISOString() === value;
-
 /* 15 Oct 2026 (plan 1, part 2): ONE BAD QUEUE KEY NEVER BLANKS THE REVIEW. A road that acts (a withdrawal, an owner record)
    reads strictly and refuses on any doubtful key; the review alone passes { skip }, which collects the malformed key's name
    and reads on, so Salt Admin can say which key it could not read and still show every other entry. */
@@ -1715,7 +1710,7 @@ async function recordDeviceQueueOwners(env, device, entries) {
   try { records = await deviceQueueRecords(env); }
   catch (error) { return { ok: false, status: 503, error: String(error && error.message || error) }; }
   for (const entry of entries) {
-    if (!entry || !canonicalQueueAt(entry.at)) continue;
+    if (!entry || !canonicalAt(entry.at)) continue;
     const fingerprint = await makerRequestFingerprint("server-queue-entry", entry);
     const otherOwner = records.some(({ device: owner, record }) => owner !== device
       && record.queue.some((held) => held?.at === entry.at));
@@ -1775,14 +1770,14 @@ async function makerQueueReview(env) {
   const withdrawals = new Map();
   for (const row of withdrawalRows.results || []) {
     const id = row.id.slice("queue-withdraw:".length);
-    if (!canonicalQueueAt(id)) continue;
+    if (!canonicalAt(id)) continue;
     let entry = null;
     try { entry = JSON.parse(row.entry); } catch { /* an unreadable receipt is not actionable */ }
     withdrawals.set(id, { entry, pending: !row.response });
   }
   const held = new Map();
   for (const { device, record } of records) for (const entry of record.queue) {
-    if (!entry || !canonicalQueueAt(entry.at)) continue;
+    if (!entry || !canonicalAt(entry.at)) continue;
     const list = held.get(entry.at) || [];
     list.push({ device, entry });
     held.set(entry.at, list);
@@ -1791,7 +1786,7 @@ async function makerQueueReview(env) {
     ...[...withdrawals].filter(([, receipt]) => receipt.pending).map(([id]) => id)]);
   const entries = [];
   for (const id of [...ids].sort()) {
-    if (!canonicalQueueAt(id)) continue;
+    if (!canonicalAt(id)) continue;
     const owners = held.get(id) || [];
     const refusal = refusals.get(id) || null;
     const withdrawal = withdrawals.get(id) || null;
@@ -1861,7 +1856,7 @@ function queueDraftConflict(draft) {
 async function withdrawMakerQueueEntry(request, env, id, requireDevice = false) {
   if (!env.SALT_QUEUE || !env.SALT_LEDGER)
     return json({ ok: false, state: "withdrawal-pending", error: "The Desk queue and ledger are required for withdrawal." }, 503);
-  if (!canonicalQueueAt(id)) return json({ ok: false, state: "entry-changed", error: "The entry timestamp is invalid." }, 400);
+  if (!canonicalAt(id)) return json({ ok: false, state: "entry-changed", error: "The entry timestamp is invalid." }, 400);
   let body;
   try {
     const raw = await request.text();

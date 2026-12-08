@@ -284,27 +284,35 @@ function loadAddr() {
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);   // Notepad writes one
   return addrMap(JSON.parse(text));
 }
+/* One read of a live vault envelope, for a seed's refusal: {j} (null when none is filed there, wrangler's 404), or {stop: lines} when wrangler could not read it. */
+const readLive = (read, what) => {
+  try { return { j: JSON.parse(read()) }; } catch (e) {
+    if (/ - 404:/.test(wranglerSaid(e))) return { j: null };
+    return { stop: ["STOPPED: wrangler could not read the live " + what + ". Nothing was pushed.",
+      "  wrangler said: " + wranglerSaid(e),
+      "  Timed out: run it again."] };
+  }
+};
+/* The ground every seed after the names is refused on: the passphrase must open the live names vault, so the envelopes are never sealed under two passphrases.
+   Answers the lines to refuse with, or null to go on; `sealed` says which envelope is sealed under it (the places are, the slip key is). */
+async function namesGround(pass, readNames, sealed) {
+  const names = readLive(readNames, "names vault");
+  if (names.stop) return names.stop;
+  if (names.j && names.j.vault) {
+    try { await vaultDecrypt(pass, names.j.vault); } catch (e) {
+      return ["REFUSED: this passphrase does not open the names vault, and " + sealed + " sealed under the same one. Nothing was pushed."];
+    }
+  }
+  return null;
+}
 /* THE PLACES SEED IS REFUSED ON THE NAMES' GROUNDS, AND ONE MORE: the passphrase must open the live NAMES vault, so the two
    envelopes are never sealed under two passphrases and the desk's one unlock opens both. --force skips the check of what the
    live places hold, never the passphrase. Answers the lines to refuse with, or null to go on; the reads are the suite's way in. */
 export async function addrSeedRefusal(pass, map, readAddr = wrGetAddr, readNames = wrGet, force = false) {
-  const got = (read, what) => {
-    try { return { j: JSON.parse(read()) }; } catch (e) {
-      if (/ - 404:/.test(wranglerSaid(e))) return { j: null };
-      return { stop: ["STOPPED: wrangler could not read the live " + what + ". Nothing was pushed.",
-        "  wrangler said: " + wranglerSaid(e),
-        "  Timed out: run it again."] };
-    }
-  };
-  const names = got(readNames, "names vault");
-  if (names.stop) return names.stop;
-  if (names.j && names.j.vault) {
-    try { await vaultDecrypt(pass, names.j.vault); } catch (e) {
-      return ["REFUSED: this passphrase does not open the names vault, and the places are sealed under the same one. Nothing was pushed."];
-    }
-  }
+  const refused = await namesGround(pass, readNames, "the places are");
+  if (refused) return refused;
   if (force) return null;
-  const live = got(readAddr, "places vault");
+  const live = readLive(readAddr, "places vault");
   if (live.stop) return live.stop;
   if (!live.j || !live.j.vault) return null;
   let there;
@@ -411,22 +419,10 @@ export function wrPutPub(jsonPath, exec = execFileSync) {
    replaced unasked, since every slip sealed to it would be lost. --force goes past the second, never the first. Answers the
    lines to refuse with, or null to go on; the reads are the suite's way in. */
 export async function slipSeedRefusal(pass, readKey = wrGetKey, readNames = wrGet, copied = false, force = false) {
-  const got = (read, what) => {
-    try { return { j: JSON.parse(read()) }; } catch (e) {
-      if (/ - 404:/.test(wranglerSaid(e))) return { j: null };
-      return { stop: ["STOPPED: wrangler could not read the live " + what + ". Nothing was pushed.",
-        "  wrangler said: " + wranglerSaid(e), "  Timed out: run it again."] };
-    }
-  };
-  const names = got(readNames, "names vault");
-  if (names.stop) return names.stop;
-  if (names.j && names.j.vault) {
-    try { await vaultDecrypt(pass, names.j.vault); } catch (e) {
-      return ["REFUSED: this passphrase does not open the names vault, and the slip key is sealed under the same one. Nothing was pushed."];
-    }
-  }
+  const refused = await namesGround(pass, readNames, "the slip key is");
+  if (refused) return refused;
   if (force) return null;
-  const live = got(readKey, "slip key");
+  const live = readLive(readKey, "slip key");
   if (live.stop) return live.stop;
   const inKv = !!(live.j && live.j.vault);
   if (!inKv && !copied) return null;

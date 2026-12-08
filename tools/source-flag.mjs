@@ -12,14 +12,11 @@
  *   node tools/source-flag.mjs --refuse "<what>"  exit 3 with a one-line reason when the Book is the source or the flag cannot be read: what a laptop road runs first
  *   --local                                     the local D1 rather than the remote one
  */
-import { againIfLapsed } from "./cloudflare.mjs";
+import { wrangler as runWrangler } from "./cloudflare.mjs";
 import { d1Result, commandArgs } from "./d1json.mjs";
-import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
-import { resolve, dirname } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const SOURCE_SQL = "SELECT mode FROM book_source WHERE one=1";
 
 /** wrangler's {code, out} for the flag read, as {mode: 'd1'|'book'|null, error?} */
@@ -30,10 +27,7 @@ export function sourceFrom(r) {
   return { mode: row && row.mode === "book" ? "book" : "d1" };
 }
 
-const wrangler = (args) => {
-  const r = againIfLapsed(() => spawnSync("npx", ["wrangler", ...args], { cwd: REPO, shell: true, encoding: "utf8" }));
-  return { code: r.status === null ? 1 : r.status, out: ((r.stdout || "") + (r.stderr || "")).trim() };
-};
+const wrangler = (args) => runWrangler(args, { quiet: true });
 
 /** read the flag from D1 (`run` is wrangler's runner, replaced by the suite) */
 export function readSource(where = "--remote", run = wrangler) {

@@ -4,7 +4,7 @@ import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { readVaultPair, sealedVaultEnvelope } from "../src/vault-pair.js";
+import { readVaultPair, sealedVaultEnvelope, canonicalAt } from "../src/vault-pair.js";
 import { vaultWriteStatus, changeVaultWritePhase } from "../src/vault-write-gate.js";
 import { execFileSync } from "node:child_process";
 import { againIfLapsed } from "./cloudflare.mjs";
@@ -12,8 +12,6 @@ import { oneLine } from "./d1json.mjs";
 
 const digest = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const literal = (value) => "'" + String(value).replaceAll("'", "''") + "'";
-const canonicalAt = (value) => typeof value === "string" && Number.isFinite(Date.parse(value))
-  && new Date(value).toISOString() === value;
 
 export function bootstrapPlan(first, second, at) {
   if (!canonicalAt(at) || !first || !second || digest(first) !== digest(second)

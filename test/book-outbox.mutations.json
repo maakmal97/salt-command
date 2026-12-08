@@ -109,15 +109,15 @@
  },
  {
   "name": "any flag row reads on",
-  "file": "src/outbox.js",
-  "find": "return r && r.mode === \"on\" ? \"on\" : \"off\"; } catch (e) { return \"off\"; }",
-  "replace": "return r ? \"on\" : \"off\"; } catch (e) { return \"off\"; }"
+  "file": "src/book-read.js",
+  "find": "return r && r.mode === on ? on : off; } catch (e) { return off; }",
+  "replace": "return r ? on : off; } catch (e) { return off; }"
  },
  {
   "name": "a store with no flag table reads on",
-  "file": "src/outbox.js",
-  "find": "return r && r.mode === \"on\" ? \"on\" : \"off\"; } catch (e) { return \"off\"; }",
-  "replace": "return r && r.mode === \"on\" ? \"on\" : \"off\"; } catch (e) { return \"on\"; }"
+  "file": "src/book-read.js",
+  "find": "return r && r.mode === on ? on : off; } catch (e) { return off; }",
+  "replace": "return r && r.mode === on ? on : off; } catch (e) { return on; }"
  },
  {
   "name": "the drain's pass is not forced",
@@ -206,8 +206,8 @@
  {
   "name": "the marks are not chunked",
   "file": "src/outbox.js",
-  "find": "for (let i = 0; i < seqs.length; i += MARK_MAX) { const r = await ask(db, path, \"POST\", { seqs: seqs.slice(i, i + MARK_MAX), ...(extra || {}) });",
-  "replace": "for (let i = 0; i < seqs.length; i += seqs.length + 1) { const r = await ask(db, path, \"POST\", { seqs: seqs.slice(i, i + seqs.length), ...(extra || {}) });"
+  "find": "for (let i = 0; i < seqs.length; i += MARK_MAX) { const r = await askBook(db, path, \"POST\", { seqs: seqs.slice(i, i + MARK_MAX), ...(extra || {}) });",
+  "replace": "for (let i = 0; i < seqs.length; i += seqs.length + 1) { const r = await askBook(db, path, \"POST\", { seqs: seqs.slice(i, i + seqs.length), ...(extra || {}) });"
  },
  {
   "name": "a mark that did not land is taken as landed",

@@ -21,30 +21,19 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { fetchBookSource } from "./book-source.mjs";
 import { writeBookFile } from "./booksync.mjs";
 import { phaseTimer } from "./phases.mjs";
+import { bookKeyHeaders, fetchRetry } from "./worker-http.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DERIVED_KEYS = ["PRICING", "OPEN", "TERMS", "REWARD", "STOCK"];
 const COLLS = ["sales", "purchases", "loans"];
 
-const headersOf = (env) => {
-  const h = { "content-type": "application/json", "X-Book-Key": String(env.SALT_BOOK_KEY || "") };
-  if (env.CF_ACCESS_CLIENT_ID && env.CF_ACCESS_CLIENT_SECRET) { h["CF-Access-Client-Id"] = env.CF_ACCESS_CLIENT_ID; h["CF-Access-Client-Secret"] = env.CF_ACCESS_CLIENT_SECRET; }
-  return h;
-};
 /** POST a body to one of the Book's keyed routes; {ok, status, body}. A 5xx or a network failure is tried again; a 4xx is the route's answer. */
 export async function postBook(base, env, path, body, { tries = 3, wait = 2000, fetchImpl = fetch } = {}) {
   if (!env.SALT_BOOK_KEY) return { ok: false, status: 0, body: { error: "SALT_BOOK_KEY is not set" } };
-  let last = { ok: false, status: 0, body: { error: "no answer" } };
-  for (let i = 1; i <= tries; i++) {
-    try {
-      const r = await fetchImpl(base.replace(/\/+$/, "") + path, { method: "POST", headers: headersOf(env), body: JSON.stringify(body || {}) });
-      const j = await r.json().catch(() => ({}));
-      last = { ok: r.status === 200 && !!j && j.ok === true, status: r.status, body: j };
-      if (r.status < 500) return last;
-    } catch (e) { last = { ok: false, status: 0, body: { error: String((e && e.message) || e) } }; }
-    if (i < tries) await new Promise((res) => setTimeout(res, wait));
-  }
-  return last;
+  const init = { method: "POST", headers: { "content-type": "application/json", ...bookKeyHeaders(env) }, body: JSON.stringify(body || {}) };
+  const r = await fetchRetry(base.replace(/\/+$/, "") + path, init, { tries, wait, fetchImpl });
+  if (!r.status) return { ok: false, status: 0, body: { error: r.error || "no answer" } };
+  return { ok: r.status === 200 && !!r.json && r.json.ok === true, status: r.status, body: r.json };
 }
 
 /** the notes the tool writes for rows the tap booked that carry none (`tapped`: their rids): one line, saying no model wrote it. With no list, every row with a rid and no note. */

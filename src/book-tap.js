@@ -7,8 +7,7 @@
    The D1 flip is the arbiter: an entry whose draft did not become approved is taken back (`voidUnlessApproved`), and the readers count a booked draft once
    whatever its D1 status (src/way.js). What the Book will not book is approved as it always was: a Book behind the mirror, not answering, or holding a stuck
    entry (`fallback`), and what the fold alone books (`foldOnly`). A refusal by the law is the one thing that stops a tap, with the reason. */
-import { BOOK_NAME } from "./book.js";
-import { nsOf, sourceMode } from "./book-read.js";
+import { nsOf, sourceMode, askBook, flagMode } from "./book-read.js";
 export { sourceMode };   /* S5f-4: the flag's reader lives with the readers (src/book-read.js); this is where the tap and the Worker have always asked for it */
 
 const KL_MS = 8 * 3600000;
@@ -18,28 +17,15 @@ export const TAP_COLS = "id,collection,entry,row,reasoning,flags,amends,amend_ki
 const parse = (s, d) => { try { return s == null ? d : JSON.parse(s); } catch (e) { return d; } };
 
 /** 'on' or 'off': the one-row flag, 'off' when the table is missing or unreadable (a store before migrations/0019) */
-export async function tapMode(db) {
-  try { const r = await db.prepare("SELECT mode FROM book_tap WHERE one=1").first(); return r && r.mode === "on" ? "on" : "off"; } catch (e) { return "off"; }
-}
+export const tapMode = (db) => flagMode(db, "book_tap", "on", "off");
 
 /** 'on' or 'off': the roster road's flag (migrations/0021, `book_roster`, shipped 'off'): whether the tap books an Add ID or a rename; 'off' when the table is missing or unreadable */
-export async function rosterMode(db) {
-  try { const r = await db.prepare("SELECT mode FROM book_roster WHERE one=1").first(); return r && r.mode === "on" ? "on" : "off"; } catch (e) { return "off"; }
-}
+export const rosterMode = (db) => flagMode(db, "book_roster", "on", "off");
 
 /** a draft's D1 row as the item the fold stages (tools/drafts.mjs approvedRows), made approved at `at` by `by` */
 export function stagedItem(r, at, by) {
   return { id: r.id, status: "approved", collection: r.collection, row: parse(r.row, null), reasoning: r.reasoning == null ? null : r.reasoning,
     flags: parse(r.flags, []), amends: r.amends || null, amendKind: r.amend_kind || null, entry: parse(r.entry, null), decidedAt: at, decidedBy: by };
-}
-
-async function ask(db, path, method, body) {
-  const ns = nsOf(db);
-  if (!ns) return null;
-  try {
-    const r = await ns.get(ns.idFromName(BOOK_NAME)).fetch(new Request("https://book/" + path, method === "GET" ? { method } : { method, body: JSON.stringify(body) }));
-    return { status: r.status, body: await r.json() };
-  } catch (e) { return null; }
 }
 
 /** Book the rows of one tap (the tapped row and its trip's pending rows), `rows` as D1 holds them (TAP_COLS). The answer's `kind`:
@@ -53,7 +39,7 @@ export async function bookTap(db, rows, by, at) {
   if (!nsOf(db)) return { kind: "fallback", why: "the Book is not bound" };
   let v = null;
   try { const h = await db.prepare("SELECT v FROM snapshot WHERE one=1").first(); v = h && h.v != null ? h.v : null; } catch (e) { v = null; }
-  const a = await ask(db, "tap", "POST", { items: rows.map((r) => stagedItem(r, at, by)), day: klDay(), v, roster: await rosterMode(db) === "on" });
+  const a = await askBook(db, "tap", "POST", { items: rows.map((r) => stagedItem(r, at, by)), day: klDay(), v, roster: await rosterMode(db) === "on" });
   if (!a || !a.body) return { kind: "fallback", why: "the Book did not answer" };
   const b = a.body;
   if (b.ok && Array.isArray(b.booked)) return { kind: "booked", booked: b.booked };
@@ -81,7 +67,7 @@ export async function noteFallback(db, ids, why, at = new Date().toISOString()) 
 /** take back the open entries of these drafts. True when the Book answered (an object before S4a answers 404: nothing to take back); false when it did not. */
 export async function voidEntries(db, ids) {
   if (!ids.length) return true;
-  const a = await ask(db, "void", "POST", { ids });
+  const a = await askBook(db, "void", "POST", { ids });
   return !!a && (a.status === 404 || (a.status === 200 && !!a.body && a.body.ok === true));
 }
 
@@ -101,7 +87,7 @@ const NET_GROUPS = 10;
 export async function bookNet(db, by = "the net") {
   const out = { voided: 0, booked: 0, left: 0, why: [] };
   if (await tapMode(db) !== "on" || !nsOf(db)) return out;
-  const ev = await ask(db, "events", "GET");
+  const ev = await askBook(db, "events", "GET");
   if (ev && ev.status === 200 && ev.body && ev.body.ok && Array.isArray(ev.body.ids) && ev.body.ids.length) {
     const gone = [];
     for (let i = 0; i < ev.body.ids.length; i += 50) {

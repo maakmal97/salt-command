@@ -217,14 +217,14 @@
  },
  {
   "name": "a 4xx is retried by the readcheck tool",
-  "file": "tools/book-readcheck.mjs",
-  "find": "if (r.status < 500) return { error: last };",
+  "file": "tools/worker-http.mjs",
+  "find": "if (r.status < 500) return last;",
   "replace": ""
  },
  {
   "name": "a missing key still asks",
   "file": "tools/book-readcheck.mjs",
-  "find": "  if (!key) return { error: \"SALT_BOOK_KEY is not set, so the readers were not checked\" };\n",
+  "find": "  if (!env.SALT_BOOK_KEY) return { error: \"SALT_BOOK_KEY is not set, so the readers were not checked\" };\n",
   "replace": ""
  },
  {

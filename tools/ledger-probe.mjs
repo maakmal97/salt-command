@@ -8,31 +8,15 @@
  * Same rig as renderdiff: Playwright from Code/salt-ds/.ds-sync, public/ served on a spare port.
  * Exits non-zero on any failed claim. Never run by CI.
  */
-import { createServer } from "node:http";
-import { createRequire } from "node:module";
-import { readFileSync, existsSync } from "node:fs";
-import { dirname, resolve, join, extname } from "node:path";
+import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadChromium, serveDesk } from "./pw-rig.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = resolve(REPO, "public");
-const PW_ROOT = process.env.SALT_PW || resolve(REPO, "..", "salt-ds", ".ds-sync", "node_modules");
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".css": "text/css" };
 
-function serve() {
-  const srv = createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    if (p === "/" || p === "/desk") p = "/desk.html";
-    const f = resolve(PUBLIC, "." + p);
-    if (!f.startsWith(PUBLIC) || !existsSync(f)) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { "content-type": MIME[extname(f)] || "application/octet-stream" });
-    res.end(readFileSync(f));
-  });
-  return new Promise((ok) => srv.listen(0, "127.0.0.1", () => ok({ srv, port: srv.address().port })));
-}
-
-const { chromium } = createRequire(join(PW_ROOT, "x.js"))("playwright");
-const { srv, port } = await serve();
+const chromium = loadChromium();
+const { srv, port } = await serveDesk(PUBLIC);
 const b = await chromium.launch();
 let bad = 0;
 const say = (okk, msg) => { console.log(`  ${okk ? "ok  " : "FAIL"}  ${msg}`); if (!okk) bad++; };

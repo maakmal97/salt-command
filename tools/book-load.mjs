@@ -29,6 +29,7 @@ import { createHash } from "node:crypto";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { deskAccess } from "./vault-pair-client.mjs";
+import { bookKeyHeaders, fetchRetry, faultText } from "./worker-http.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -111,28 +112,13 @@ export const passed = (r, par) => !!(r.ok && par && par.ok && !(r.tap && ((r.tap
 
 /* post with up to `tries` attempts on a network fault or a 5xx; a 4xx is the route's answer and is not retried */
 export async function post(base, body, env, { tries = 3, wait = 2000, fetchImpl = fetch, importing = false } = {}) {
-  const key = String(env.SALT_BOOK_KEY || "");
-  if (!key) return { ok: false, error: "SALT_BOOK_KEY is not set, so the Book was not loaded" };
-  const headers = { "content-type": "application/json", "X-Book-Key": key };
-  if (env.CF_ACCESS_CLIENT_ID && env.CF_ACCESS_CLIENT_SECRET) {
-    headers["CF-Access-Client-Id"] = env.CF_ACCESS_CLIENT_ID;
-    headers["CF-Access-Client-Secret"] = env.CF_ACCESS_CLIENT_SECRET;
-  }
+  if (!env.SALT_BOOK_KEY) return { ok: false, error: "SALT_BOOK_KEY is not set, so the Book was not loaded" };
+  const headers = { "content-type": "application/json", ...bookKeyHeaders(env) };
   /* 10 Nov 2026 (PrEP's removal, the first laptop import): the laptop holds no service token, so the owner's own login passes the Desk's Access,
      SALT_ACCESS_JWT from `cloudflared access token`, as the gate and the flip send it (tools/flip-gate.mjs bookHeaders) */
   Object.assign(headers, deskAccess(String(env.SALT_ACCESS_JWT || "").trim()));
-  let last = "";
-  for (let i = 1; i <= tries; i++) {
-    try {
-      const r = await fetchImpl(base.replace(/\/+$/, "") + "/book/load" + (importing ? "?import=1" : ""), { method: "POST", headers, body });
-      const j = await r.json().catch(() => ({}));
-      if (r.status === 200 && j.ok) return j;
-      last = "HTTP " + r.status + " " + String(j.error || "").slice(0, 200);
-      if (r.status < 500) return { ok: false, error: last };
-    } catch (e) { last = String((e && e.message) || e); }
-    if (i < tries) await new Promise((res) => setTimeout(res, wait));
-  }
-  return { ok: false, error: last };
+  const r = await fetchRetry(base.replace(/\/+$/, "") + "/book/load" + (importing ? "?import=1" : ""), { method: "POST", headers, body }, { tries, wait, fetchImpl });
+  return r.status === 200 && r.json && r.json.ok ? r.json : { ok: false, error: faultText(r) };
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

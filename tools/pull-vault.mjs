@@ -28,13 +28,13 @@ import { wranglerSaid } from "./cloudflare.mjs";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { vaultDecrypt, wrGetAddr, addrEntry, wrGetKey, slipKeyOpen, keepAside } from "./seed-vault.mjs";
+import { vaultDecrypt, wrGetAddr, addrEntry, wrGetKey, slipKeyOpen, keepAside, promptHidden } from "./seed-vault.mjs";
 import { DATA_DIR } from "./book.mjs";
 import { pairClient, readVaultAuthority } from "./vault-pair-client.mjs";
 import { withVaultFiles } from "./vault-local-files.mjs";
 
 const BASE = (process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev").replace(/\/+$/, "");
-const CTRL_C = String.fromCharCode(3), DEL = String.fromCharCode(127), BOM = String.fromCharCode(0xFEFF);
+const BOM = String.fromCharCode(0xFEFF);
 
 /* pure: the directory with the vault's names added where it has none, and the vault's spelling where it differs */
 export function mergeBio(bioJson, map) {
@@ -143,24 +143,6 @@ async function pullVersioned(pass, dry, transaction) {
     client: pairClient({ base: BASE, writeKey: process.env.SALT_WRITE_KEY, accessToken: process.env.SALT_ACCESS_JWT }) });
   console.log(dry ? "DRY RUN: consistent pair opened at revision " + result.revision + "; nothing written."
     : "PULLED: names, places and ciphertext merge baseline from one revision " + result.revision + ". No legacy KV reads were used.");
-}
-
-function promptHidden(question) {
-  if (!process.stdin.isTTY || !process.stdout.isTTY) return Promise.resolve(null);
-  return new Promise((res) => {
-    process.stdout.write(question);
-    const chars = [];
-    process.stdin.setRawMode(true); process.stdin.resume();
-    const onData = (buf) => {
-      for (const ch of buf.toString("utf8")) {
-        if (ch === "\r" || ch === "\n") { process.stdin.setRawMode(false); process.stdin.pause(); process.stdin.off("data", onData); process.stdout.write("\n"); return res(chars.join("")); }
-        if (ch === CTRL_C) { process.stdout.write("\n"); process.exit(130); }
-        if (ch === DEL || ch === "\b") { chars.pop(); continue; }
-        chars.push(ch);
-      }
-    };
-    process.stdin.on("data", onData);
-  });
 }
 
 async function main(transaction) {

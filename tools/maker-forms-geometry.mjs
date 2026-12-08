@@ -7,16 +7,12 @@
  * Slow: it opens fifteen forms at four widths and measures eight homes' rows. A run of 06 Dec 2026 (review round 1 of Part 8) is told in the version's notes.
  * Not measured here: Log a purchase for a vendor just sent (vend.log-new), a row drawn only after New vendor's Add ID is sent, which needs the vault unlocked; it is an Ambient action row (amb-action), as the rows measured here are. */
 import { createServer } from "node:http";
-import { createRequire } from "node:module";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { loadChromium } from "./pw-rig.mjs";
 import { landingPage } from "../stmt/page.js";
 import { contentKey, wrapKey } from "./stmt-crypto.mjs";
 import { ORDERS_LIST, vendorAnswer } from "../test/vendor-fixtures.mjs";
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const PW_ROOT = process.env.SALT_PW || resolve(REPO, "..", "salt-ds", ".ds-sync", "node_modules");
-const { chromium } = createRequire(join(PW_ROOT, "x.js"))("playwright");
+const chromium = loadChromium();
 const adminOpen = { ok: true, byMaster: true, session: "", wrapMaster: await wrapKey("fixture-master", await contentKey("4".repeat(64), "maker-forms-geometry")) };
 const ISO = "2026-10-10T08:00:00.000Z";
 const catalog = {

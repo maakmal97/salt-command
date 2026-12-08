@@ -25,7 +25,8 @@ export const sealedVaultEnvelope = (value) => object(value) && value.v === 1
   && (value.it === undefined || Number.isInteger(value.it) && value.it >= 100000 && value.it <= 1000000);
 const sealed = sealedVaultEnvelope;
 const failure = (error, status = 409) => ({ ok: false, error, status });
-const canonicalAt = (value) => typeof value === "string" && Number.isFinite(Date.parse(value))
+/** an ISO timestamp in its one canonical form (`new Date(x).toISOString()`), as a queue key or a record's `at` is written */
+export const canonicalAt = (value) => typeof value === "string" && Number.isFinite(Date.parse(value))
   && new Date(value).toISOString() === value;
 
 export async function readVaultPair(db) {
