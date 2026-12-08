@@ -47681,6 +47681,12 @@ await (async () => {
 })();
 
 
+section("9 Dec 2026: every name Salt Admin and Salt Counter call is defined: none is out of a loaded page's reach bar the owner-only helpers listed with a reason, no listed name is stale, and every inline handler calls a function");
+await (async () => {
+  await (await import("./free-names-stmt.mjs")).run({ ok });
+})();
+
+
 section("29 Sep 2026: his banner: a customer's line is a banner of its own, and what waits is grouped by deadline in his words");
 await (async () => {
   /* Step 1b, the desk half. public/sw.js run as it ships, with the summary it reads stubbed and IndexedDB stood in for by a

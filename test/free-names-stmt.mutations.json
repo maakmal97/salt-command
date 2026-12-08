@@ -1,0 +1,8 @@
+[
+ {"name":"the Counter's greeting call misspelt","file":"stmt/page.js","find":":hail()):'place.'+tab","replace":":hailZ()):'place.'+tab"},
+ {"name":"an owner helper's call misspelt","file":"stmt/owner.js","find":"var today=tripToday(), out=[];","replace":"var today=tripTodayZ(), out=[];"},
+ {"name":"an inline handler on Salt Admin's page calls a name nothing defines","file":"stmt/page.js","find":"<link rel=\"manifest\" href=\"/all/manifest.webmanifest\" crossorigin=\"use-credentials\">","replace":"<link rel=\"manifest\" onclick=\"noSuchFn()\" href=\"/all/manifest.webmanifest\" crossorigin=\"use-credentials\">"},
+ {"name":"a name the Counter leaves out of reach is no longer listed","file":"tools/freenames.mjs","find":"    actKey: \"stmt/owner.js; called only behind act, for the slip key\",\n","replace":""},
+ {"name":"a name Salt Admin defines is listed as left out of reach","file":"tools/freenames.mjs","find":"  admin: {},\n","replace":"  admin: { loadView: \"listed, but Salt Admin defines it\" },\n"},
+ {"name":"the window answers function for every name","file":"tools/freenames.mjs","find":"return w.eval(\"typeof \" + n);","replace":"return \"function\";"}
+]
