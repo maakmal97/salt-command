@@ -1,0 +1,50 @@
+[
+{
+"name": "K1: an order re-keyed by Amend ID takes the one row of its own code, size and figure",
+"file": "src/orders.js",
+"find": "  return null;\n}\nconst answerOf",
+"replace": "  const [party, day, total] = ledgerKeyOf(o).split(\"|\"), PE = POSITION_ENGINE, rows = [...idx.byKey.values()];\n  if (rows.some((r) => PE.ownerCode(r.customer) === PE.ownerCode(party))) return null;\n  const one = rows.filter((r) => PE.ownerCode(r.customer) === o.code && (r.product || \"salt\") === product && r.date === day && +r.qty === +o.qty && +((+r.total || 0) + (+r.delivery || 0)).toFixed(2) === +total);\n  return one.length === 1 ? one[0] : null;\n}\nconst answerOf"
+},
+{
+"name": "K2: an order whose row was restated takes the row whose mod names its figure",
+"file": "src/orders.js",
+"find": "  return null;\n}\nconst answerOf",
+"replace": "  const [party, day, total] = ledgerKeyOf(o).split(\"|\"), PE = POSITION_ENGINE;\n  const one = [...idx.byKey.values()].filter((r) => PE.ownerCode(r.customer) === o.code && (r.product || \"salt\") === product && r.date === day && !r.cancelled && !r.defaulted);\n  return PE.ownerCode(party) === o.code && one.length === 1 && new RegExp(\"\\\\btotal \" + (+total) + \" to \").test(one[0].mod || \"\") ? one[0] : null;\n}\nconst answerOf"
+},
+{
+"name": "K3: an order whose row took another delivery takes the row whose mod names it",
+"file": "src/orders.js",
+"find": "  return null;\n}\nconst answerOf",
+"replace": "  const [party, day, total] = ledgerKeyOf(o).split(\"|\"), PE = POSITION_ENGINE;\n  const one = [...idx.byKey.values()].filter((r) => PE.ownerCode(r.customer) === o.code && (r.product || \"salt\") === product && r.date === day && !r.cancelled && !r.defaulted);\n  const was = one.length === 1 && [...String(one[0].mod || \"\").matchAll(/\\bdelivery (\\d+(?:\\.\\d+)?|\\(unset\\)) to /g)].some((m) => +((+one[0].total || 0) + (m[1] === \"(unset)\" ? 0 : +m[1])).toFixed(2) === +total);\n  return PE.ownerCode(party) === o.code && was ? one[0] : null;\n}\nconst answerOf"
+},
+{
+"name": "K4: an order whose row was re-dated takes the row whose mod names its day",
+"file": "src/orders.js",
+"find": "  return null;\n}\nconst answerOf",
+"replace": "  const [party, day, total] = ledgerKeyOf(o).split(\"|\"), PE = POSITION_ENGINE, was = new RegExp(\"\\\\bdate \" + day + \" to \");\n  const one = [...idx.byKey.values()].filter((x) => PE.ownerCode(x.customer) === o.code && (x.product || \"salt\") === product && x.date !== day && !x.cancelled && !x.defaulted && was.test(x.mod || \"\"));\n  return PE.ownerCode(party) === o.code && one.length === 1 && +((+one[0].total || 0) + (+one[0].delivery || 0)).toFixed(2) === +total ? one[0] : null;\n}\nconst answerOf"
+},
+{
+"name": "K5: an order whose row a Correction moved between its code and its bucket takes it by the stream line in the row's mod",
+"file": "src/orders.js",
+"find": "  return null;\n}\nconst answerOf",
+"replace": "  const k = ledgerKeyOf(o), day = k.split(\"|\").slice(1), hits = [o.code, bucketFor(o.code)].map((p) => [p].concat(day).join(\"|\")).filter((c) => c !== k && idx.rows.get(c) === 1);\n  const row = hits.length === 1 ? idx.byKey.get(hits[0]) : null;\n  return row && +row.qty === +o.qty && (row.product || \"salt\") === product && /\\bstream [^;,]* to /.test(row.mod || \"\") ? row : null;\n}\nconst answerOf"
+},
+{
+"name": "K6: the follow ignores the rid",
+"file": "src/orders.js",
+"find": "    const byRid = ridLive(o, idx);",
+"replace": "    const byRid = null;"
+},
+{
+"name": "K7: the rids an order's own approved amendments name are not read",
+"file": "src/orders.js",
+"find": "  if (rids) { const hit = [...rids]",
+"replace": "  if (false && rids) { const hit = [...rids]"
+},
+{
+"name": "K1 to K5: an order the book has no sale for is waiting, never a fault",
+"file": "src/orders.js",
+"find": "else if (!ack || !ack.landed) waiting.push(item); else faults.push(item);",
+"replace": "else waiting.push(item);"
+}
+]

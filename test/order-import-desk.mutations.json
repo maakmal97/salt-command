@@ -8,8 +8,8 @@
  {
   "name": "rowOf looks for an imported order's row by rid no more",
   "file": "src/orders.js",
-  "find": "const byRid = ridLive(o, idx);\n    const row = byRid ? (await closeOnItsWay(env, o, at) ? null : byRid) : !isImported(o) && idx.rows.get(k) ? rowFor(o, idx).row : await rowOf(env, o, k, idx, amended, at);",
-  "replace": "const byRid = isImported(o) ? null : ridLive(o, idx);\n    const row = byRid ? (await closeOnItsWay(env, o, at) ? null : byRid) : !isImported(o) && idx.rows.get(k) ? rowFor(o, idx).row : isImported(o) ? null : await rowOf(env, o, k, idx, amended, at);"
+  "find": "const byRid = ridLive(o, idx);\n    const row = byRid ? (await closeOnItsWay(env, o, at) ? null : byRid) : !isImported(o) && idx.rows.get(k) ? rowFor(o, idx).row : await rowOf(env, o, idx, amended, at);",
+  "replace": "const byRid = isImported(o) ? null : ridLive(o, idx);\n    const row = byRid ? (await closeOnItsWay(env, o, at) ? null : byRid) : !isImported(o) && idx.rows.get(k) ? rowFor(o, idx).row : isImported(o) ? null : await rowOf(env, o, idx, amended, at);"
  },
  {
   "name": "undoFixes sends an imported order's past undo (belt)",

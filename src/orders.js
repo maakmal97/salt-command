@@ -2197,9 +2197,10 @@ export async function rejectedOnOrder(env, entry, at) {
  * before the return leg, every order takes its row's key and its row's side (forFriend, true on the bucket).
  * An order whose key names no row finds it by the rid its own approved amendments name, the one way the fold finds a
  * row (tools/fold.mjs), and only where they name one row of its own product; one whose close names the row ahead of its
- * fold (closedKey) waits for the close to land or be rejected. An order never amended looks on its own account, its code or
- * their bucket, at the same day, figure, size and product, and takes only a row a Correction moved (a stream line in
- * its mod), once its own pending row has landed, so it never takes a twin's. A key another order names, or that two
+ * fold (closedKey) waits for the close to land or be rejected. 08 Dec 2026 (item 3B): AN ORDER WITH NO RID READS THE ROW ITS
+ * KEY NAMES, OR THE ROW ITS OWN APPROVED AMENDMENTS NAME, OR NONE, and the Ledger check then names it; the roads that took a
+ * row by its figure, its day or its stream once the order's own pending row had landed are gone, since every accepted order
+ * is stamped within a pass (the key itself goes with M7.4). A key another order names, or that two
  * orders want, is followed by neither. The side is marked first and alone, and the key only once the site's answer
  * carries the side, so a Counter that does not know the side yet moves nothing. */
 /* what became of the row an entry made: landed on the mirror, rejected, or (null, or neither) still on its way */
@@ -2238,46 +2239,12 @@ async function closeOnItsWay(env, o, at) {
   return false;
 }
 const AMENDS = "SELECT amends, json_extract(entry,'$.orderId') AS oid FROM draft WHERE status='approved' AND amends IS NOT NULL AND entry LIKE ?1";
-async function rowOf(env, o, k, idx, amended, at) {
+async function rowOf(env, o, idx, amended, at) {
   if (await closeOnItsWay(env, o, at)) return null;
   const rids = amended.get(o.id), product = o.product || "salt";
   if (isImported(o)) { const r = idx.byRid.get(o.rid); return r && (r.product || "salt") === product ? r : null; }   /* by rid first, and only by rid */
   if (rids) { const hit = [...rids].map((r) => idx.byRid.get(r)).filter((r) => r && (r.product || "salt") === product); return hit.length === 1 ? hit[0] : null; }
-  const day = k.split("|").slice(1), hits = [o.code, bucketFor(o.code)].map((p) => [p].concat(day).join("|")).filter((c) => c !== k && idx.rows.get(c) === 1);
-  const row = hits.length === 1 ? idx.byKey.get(hits[0]) : null;
-  const ours = row && +row.qty === +o.qty && (row.product || "salt") === product && /\bstream [^;,]* to /.test(row.mod || "");
-  const found = ours ? row : ["cancelled", "declined"].includes(o.status) ? null : strayRow(o, k, idx, product);   /* a cancelled order has no row to follow */
-  if (!found) return null;
-  const ack = await fate(env, o.queued && o.queued.ack, at);
-  return ack && ack.landed ? found : null;
-}
-/* Two more ways a key names no row (his two live orders, 05 Oct 2026), each taking ONE row and nothing on a doubt. (a) Amend ID
-   re-keyed the customer, so the key's party is a code no row holds now: the one row of the order's own account (code or bucket)
-   at that day, figure, size and product. (b) the key's party is the order's own, and the row that carried it was restated by a
-   Correction (its mod says so): the one row of that account, product and day, whatever its figure and size are now. */
-/* 17 Oct 2026 (the first live tie-out, urhoba and s252): a key's figure is goods plus delivery, so a Correction of the delivery alone moves the key;
-   the row is the order's when its mod names a delivery that, with its goods, is the key's figure */
-function deliveryWas(r, total) {
-  for (const m of String(r.mod || "").matchAll(/\bdelivery (\d+(?:\.\d+)?|\(unset\)) to /g))   /* a delivery never set is none */
-    if (+((+r.total || 0) + (m[1] === "(unset)" ? 0 : +m[1])).toFixed(2) === total) return true;
-  return false;
-}
-function strayRow(o, k, idx, product) {
-  const [party, day, total] = k.split("|"), PE = POSITION_ENGINE, rows = [...idx.byKey.values()];
-  const sole = (l) => l.length === 1 && idx.rows.get(PE.ovKey(l[0])) === 1 ? l[0] : null;   /* byKey keeps one of two twins */
-  const mine = rows.filter((r) => PE.ownerCode(r.customer) === o.code && (r.product || "salt") === product && r.date === day);
-  const twins = mine.some((r) => idx.rows.get(PE.ovKey(r)) > 1);
-  if (PE.ownerCode(party) === o.code) {
-    const r = twins ? null : sole(mine.filter((x) => !x.cancelled && !x.defaulted));   /* a row he voided or wrote off is no restated row */
-    if (r) return new RegExp("\\btotal " + (+total) + " to ").test(r.mod || "") || deliveryWas(r, +total) ? r : null;   /* the Correction names the old figure, not any correction */
-    /* 17 Oct 2026, HIS FLOW: and a row a Correction re-dated, its mod naming the key's day as the old one, at the key's figure or one the mod names */
-    const was = new RegExp("\\bdate " + day + " to "), moved = rows.filter((x) => PE.ownerCode(x.customer) === o.code && (x.product || "salt") === product
-      && x.date !== day && !x.cancelled && !x.defaulted && was.test(x.mod || ""));
-    const m = moved.some((x) => idx.rows.get(PE.ovKey(x)) > 1) ? null : sole(moved);
-    return m && (+((+m.total || 0) + (+m.delivery || 0)).toFixed(2) === +total || new RegExp("\\btotal " + (+total) + " to ").test(m.mod || "")) ? m : null;
-  }
-  if (rows.some((r) => PE.ownerCode(r.customer) === PE.ownerCode(party))) return null;
-  return twins ? null : sole(mine.filter((r) => +r.qty === +o.qty && +((+r.total || 0) + (+r.delivery || 0)).toFixed(2) === +total));
+  return null;
 }
 const answerOf = async (m) => Object.assign({ why: m ? " (http " + m.status + ")" : "" }, m && m.ok ? await m.json().catch(() => ({})) : {});
 /* his yes still waiting for the row it amends (cash taken at the counter, 11.12) is pointed at the order's row, its key
@@ -2386,9 +2353,9 @@ async function followRows(env, orders, idx, at, { solo = false, only = null } = 
     const k = ledgerKeyOf(o);
     if (!k || !o.code || sharing.has(o.id)) continue;   /* item 4: the plan is built over every order, so followFree weighs every mover; `only` is applied as it is carried out, below */
     /* item 3A: AN ORDER WHOSE RID NAMES A LIVE ROW FOLLOWS THAT ROW, as an older sale's order does (rowOf), its key whatever a Correction made it; a close or
-       re-date on its way holds it as before. Else the key's row, then the roads below, unchanged */
+       re-date on its way holds it as before. Else the key's row, then rowOf's (an imported order's rid, the rids its own amendments name), else none (item 3B) */
     const byRid = ridLive(o, idx);
-    const row = byRid ? (await closeOnItsWay(env, o, at) ? null : byRid) : !isImported(o) && idx.rows.get(k) ? rowFor(o, idx).row : await rowOf(env, o, k, idx, amended, at);
+    const row = byRid ? (await closeOnItsWay(env, o, at) ? null : byRid) : !isImported(o) && idx.rows.get(k) ? rowFor(o, idx).row : await rowOf(env, o, idx, amended, at);
     if (!row || POSITION_ENGINE.ownerCode(row.customer) !== o.code) continue;
     const nk = POSITION_ENGINE.ovKey(row), friend = POSITION_ENGINE.isBucket(row.customer);
     if (nk !== k || !!o.forFriend !== friend) plan.push({ o, k, nk, friend, party: row.customer });

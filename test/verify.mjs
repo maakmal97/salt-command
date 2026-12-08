@@ -50641,6 +50641,11 @@ await (async () => {
   await (await import("./order-rid-follow.mjs")).run({ ok });
 })();
 
+section("08 Dec 2026: the key roads are gone: an order with no rid and a landed Accept follows its key's row, its own amendment's row, or nothing");
+await (async () => {
+  await (await import("./key-roads-gone.mjs")).run({ ok });
+})();
+
 section("21 Nov 2026: the rid gate: a record of the healthy run of kept tie-outs, which item 3B waits on for seven days");
 await (async () => {
   await (await import("./rid-gate.mjs")).run({ ok });
