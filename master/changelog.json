@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1593",
+  "d": "08 Dec 2026",
+  "t": "THE LEDGER CHECK NEVER TELLS YOU TO BOOK A SALE TWICE",
+  "n": [
+   "<b>A REJECTED ORDER, TOLD BY ITS CASE.</b> When another sale of theirs since the order was placed may already cover it, the Ledger check says not to tap Accept again or cancel, and to have a session join them; otherwise it still says tap Accept again or cancel the order.",
+   "<b>NOT NEEDED.</b> An order filed Not needed on its card is told a session joins it to the sale that holds it.",
+   "<b>A CHECK THAT CHECKS AGAIN.</b> One test that had stopped checking anything since v1582 checks again.",
+   "<b>PLAN PAGES.</b> The plan pages say the old order look-ups are gone, as v1592 went live."
+  ]
+ },
+ {
   "v": "v1592",
   "d": "08 Dec 2026",
   "t": "THE KEY ROADS GO: AN ORDER FOLLOWS ITS ROW BY ITS ROW ID, AND THE RID GATE RECORD IS RETIRED",
