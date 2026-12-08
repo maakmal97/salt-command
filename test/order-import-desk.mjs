@@ -6,6 +6,7 @@
  *   U2 importFixedIds names every un-<rid>-<i> of a row's past undo steps, and nothing for a row with none
  *   P1 pendingDay reads an imported order's day from its row, never a database or today
  *   I1 no close or redate holds an imported order: orderInFlight, termsInFlight and takeBackHolds are all false
+ *   L1 a stage preview of an imported order looks up no draft by its acknowledgement, which is no draft id, even with no sale of its own on the book, and is refused plainly
  *   A1 an amendment of an imported order is refused in plain words, never "its pending row is not drafted yet"
  * Every group is red under its own mutation (test/order-import-desk.mutations.json). */
 import { DatabaseSync } from "node:sqlite";
@@ -141,12 +142,15 @@ export async function run({ ok }) {
     const flights = [await orderInFlight(E.env, o, 0), await termsInFlight(E.env, o, 0), await takeBackHolds(E.env, o, plain(1), 0)];
     ok(flights.every((f) => f === false) && !o.queued.close && !o.queued.redate, "I1: no imported order is held by a close, a redate or a flight: " + J(flights));
   }
-  /* L1: no draft is looked up for an imported order's acknowledgement, which is no draft id */
+  /* L1: no draft is looked up for an imported order's acknowledgement, which is no draft id. 08 Dec 2026 (POST-3B-FIX): the book the tap reads holds no live sale
+     under the order's key, so the preview would want the pending row (ackRowWanted); since v1582 that reads the book's sales, and a book holding the row
+     left the guard unread. The refusal is the plain one */
   {
     const [o0] = born([plain(1)]), o = Object.assign({}, o0, { status: "ready", moved: 0, paid: 205 });
     const E = envOf([o]), seen = [], real = E.env.SALT_LEDGER.prepare;
     E.env.SALT_LEDGER = { prepare(sql) { seen.push(sql); return real(sql); } };
-    const r = await orders.handedOrder(E.env, o.id, { qty: 2 }, "desk", NOW, async () => bookOf([plain(1)]));
+    const r = await orders.handedOrder(E.env, o.id, { qty: 2 }, "desk", NOW, async () => bookOf([]));
+    ok(r && r.ok === false && /^an older sale's order changes on the book, not here$/.test(r.error || ""), "L1: with no sale of its own on the book, the handover is refused in plain words: " + J(r));
     ok(r && !seen.some((q) => /FROM draft WHERE id=\?1/.test(q)), "L1: an imported order's stage preview looks up no draft by its acknowledgement: " + J([r && (r.error || r.ok), seen.filter((q) => /draft/.test(q)).map((q) => q.slice(0, 60))]));
   }
   /* A1 */
