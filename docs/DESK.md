@@ -64,6 +64,15 @@
   **Salt Admin shows it live**: the form takes a whole % in steps of 5, between the ends the catalog gives for the book (`driftMin`, `driftMax`), and asks `GET /all/maker/drift-preview/<code>/<book>/<whole %>`
   (relayed to the Desk's keyed `/_internal/maker/drift-preview/...`, `makerDriftPreview`, a read that writes nothing) 300 ms after he stops
   typing: now and at the typed % at the board's sizes and their usual size, beside the Floor, every figure `quoteAt` on the snapshot.
+- **The interim Hold: a Median point he typed holds his price whatever a lot costs** (his answer of 08 Dec 2026, until the dynamic Median he asked
+  to have simulated first). The median curve follows the typed supplier's price (`band.ceiling.supplier`, RM 700 for 12.5), but his half-unit point
+  of 28 Nov 2026 (RM 70) was struck as a multiple of the lot's COGS Floor rounded up to RM 5, so p079 (SD4-KB, RM 600 and RM 25 freight, RM 50.00 a
+  unit) took the Median from RM 70 to RM 55 at half a unit and RM 125 to RM 105 at 1 unit, while 12.5 units stayed RM 1,000: 3.3 times the RM 6 a
+  unit saving passed on at 1 unit, none at 12.5. `bandCurves` now strikes a point that carries a price (`[q, x, price]`, from `ruleFor` and
+  `withPoints`) at that price over the size and the scale; a point with none keeps its multiple. What still moves the Median: the Floor (lot
+  cost with the share) holds it where it rises over a point, the margin lift reads the lot's COGS Floor, the curves follow a retyped supplier's
+  price (his points do not), the market move and the price test. A snapshot from before the version carries no price and quotes as before until
+  the chain re-derives it. Checks: `test/median-hold.mjs` (H1 to H7, six mutations red).
 - **The price band, version 1** (his decisions of 10 Nov 2026, `docs/plan-salt-price-band.html`; `TIER_RULE.salt.band`). Three posts at every size: the
   Floor (`floorTotal`, the share in), the Median Price (the walk's `set`, unchanged) and the Ceiling, `bandCeiling(q, R)`: `band.ceiling.rates` (RM a unit
   at `per`: 200 at half a unit, 100 at 12.5, 83.93 at 100, linear in the log of size, flat beyond) times the typed `supplier.total / supplier.units` over
@@ -133,7 +142,9 @@
   book has none, and the extract reads it as `MARKET`), written only by an `edit` he approves: Salt Admin's `POST /all/maker/inputs/edit` with kind
   `marketOff`, `marketOn` or `anchor` (`makerMarket`: a switch carries nothing else, a point is a price in steps of RM 5 at an ordered size, outside
   the band on the plain policy it answers 400 with `outside` and stands with his `why`, a second market edit while one waits is a twin); the
-  drafter's `marketEditRow` strikes a point's multiple `x` on the COGS Floor at the size (`floorBase`) and flags what the Median becomes there;
+  drafter's `marketEditRow` strikes a point's multiple `x` on the COGS Floor at the size (`floorBase`) and flags what the Median becomes there
+  (since 08 Dec 2026, the interim Hold, the walk holds the point's `price` itself, carried as `[q, x, price]` by `ruleFor` and `withPoints`,
+  and `x` is a record; a point with no price keeps its multiple);
   the fold and the tap (`engine/apply.mjs`, `it.market`) file it once by the entry's moment, from the KL day it was asked (`klDayOf`); the tap
   check compares `MARKET` (`EDIT_PURE`). `switchOn(C, p, day)` reads the newest switch dated on or before the day, on with none: off is nought
   that day and after, on climbs from nought. `ruleFor` merges his points (`withPoints`, the newest at a size winning, each from its day). **The
@@ -1494,7 +1505,7 @@ repeats outright; build the Restock planner and Month ahead (Cash on hand not bu
      day began, so trading moves no price until tomorrow; nought before `since`, the day it shipped (13 Nov 2026, v1514). **Their % rides on the moved Median**
      (his answer): -100% stays the Floor, +100% the Ceiling, a partner his own schedule (the Floor until 04 Dec 2026). **His switch and his Median points are the book's `MARKET`
      document, written only by an `edit` he approves** (Salt Admin, `makerMarket`, the drafter's `marketEditRow`, the fold and the tap):
-     off is the plain Median from that day, on climbs from nought, a point is a multiple of the COGS Floor at a size (`withPoints`, `ruleFor`),
+     off is the plain Median from that day, on climbs from nought, a point is a multiple of the COGS Floor at a size (`withPoints`, `ruleFor`; since 08 Dec 2026 a point he typed holds its price instead),
      one outside the band asked once and marked. **THE PRICE TEST** (the price band's version 3, his answer G and his answer of 13 Nov 2026; `TIER_RULE.salt.test`, the snapshot engine's `testOf`, read by `driftWalk` as `P.test`): from Monday 16 Nov 2026 for eight weeks, 1 unit ALONE moves RM 5 up in its even weeks and RM 5 down in its odd, riding on the day's Median, every other size and the walk's state untouched, held between the Floor and the Ceiling, a partner his own schedule (the Floor until 04 Dec 2026), nought with his switch off; said on the Desk and Salt Admin, and the evidence leaves its sales out. The win-back at his Accept (`winBack`, `winBackOf`: a lapsed regular, 10 points under their place, never under -80%, never a write-off) is a suggestion his Use fills. The 90-day reading SUGGESTS a point (10 sales or more, RM 5 or more off); nothing
      re-anchors by itself. The evidence (the suggestion, the reading) reads the plain Median (`policy(C, p, true)`). The suite's frozen book
      holds the switch off. **Row zero of `ladderRow` is the Median Price and is load bearing** (phone, mirror and suite read

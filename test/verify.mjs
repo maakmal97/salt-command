@@ -48564,6 +48564,10 @@ section("28 Nov 2026: salt on his three curves, -100% the low curve, the Median 
 await (async () => {
   await (await import("./salt-curves.mjs")).run({ ok });
 })();
+section("08 Dec 2026: the interim Hold, a Median point he typed holds his price whatever a lot costs");
+await (async () => {
+  await (await import("./median-hold.mjs")).run({ ok });
+})();
 
 section("10 Nov 2026: a price he types outside salt's band is asked once, then stands as a marked one-off (Ask D)");
 await (async () => {

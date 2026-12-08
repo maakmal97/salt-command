@@ -1,0 +1,38 @@
+[
+  {
+    "name": "a typed point is struck on the lot's COGS Floor again",
+    "file": "engine/pricing.mjs",
+    "find": "if(q>0&&pr>0&&isFinite(pr))by[q.toFixed(4)]=[q,pr/q/s];",
+    "replace": "if(false)by[q.toFixed(4)]=[q,pr/q/s];"
+  },
+  {
+    "name": "the Floor no longer holds the Median",
+    "file": "engine/pricing.mjs",
+    "find": "p=Math.min(Math.max(p,least!=null?least:lo),hi);",
+    "replace": "p=Math.min(p,hi);"
+  },
+  {
+    "name": "a point with no price is dropped from the curve",
+    "file": "engine/pricing.mjs",
+    "find": "else if(q>0&&m>0&&isFinite(m))by[q.toFixed(4)]=[q,m*floorBase(q,C,P)/q/s];",
+    "replace": "else if(false)by[q.toFixed(4)]=[q,m*floorBase(q,C,P)/q/s];"
+  },
+  {
+    "name": "the rule's own points lose their price in the merge",
+    "file": "engine/pricing.mjs",
+    "find": "by[(+x[0]).toFixed(4)]=pointOf(x);",
+    "replace": "by[(+x[0]).toFixed(4)]=[+x[0],+x[1]];"
+  },
+  {
+    "name": "a price of nought rides along",
+    "file": "engine/pricing.mjs",
+    "find": "return +x[2]>0&&isFinite(+x[2])?p.concat([+x[2]]):p;",
+    "replace": "return x[2]!=null?p.concat([+x[2]]):p;"
+  },
+  {
+    "name": "the snapshot drops his price",
+    "file": "engine/snapshot.mjs",
+    "find": "A.map(a=>[a.q,a.x,a.price])",
+    "replace": "A.map(a=>[a.q,a.x])"
+  }
+]
