@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="5fd910025466f310";
+var SALT_BUILD_ID="3f2df5789566dac5";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -9300,9 +9300,11 @@ function curveRate(rates,q){
    curve as nodes at their sizes, so a point still pins the Median where he put it. Null where the rule has no such curve.
    08 DEC 2026, HIS DECISION (the interim Hold, until the dynamic Median he asked to have simulated first): A POINT HE TYPED HOLDS HIS PRICE
    WHATEVER A LOT COSTS. Its node is his price over the size and the scale, so the Median there is his price: a cheap lot no longer cuts it
-   (p079, RM 50.00 a unit, took RM 70 at half a unit to RM 55, and RM 125 at 1 unit to RM 105) and a dear one no longer lifts it. The lot
-   still moves the Floor, which holds the Median and the margin lift, and retyping the supplier's price moves the curves but not his
-   points. A point with no price (a rule's own, none on salt) keeps its multiple of the COGS Floor. */
+   (p079, RM 50.00 a unit, took RM 70 at half a unit to RM 55, and RM 125 at 1 unit to RM 105), nor does a costlier one lift it. The lot
+   still reads in two places: the Floor, which holds the Median where it rises over a point, and the walk's margin lift over the smaller
+   sizes, which can lift a point above half a unit (his one point is at half a unit, the smallest, so nothing lifts it). Retyping the
+   supplier's price moves the curves but not his points. A point with no price (a rule's own, none on salt) keeps its multiple of the
+   COGS Floor. */
 function bandCurves(R,C,P){
   const B=R&&R.band,s=bandScale(R);if(!B||!B.median||!B.low||!(s>0))return null;
   const by={};(B.median.rates||[]).forEach(x=>{by[(+x[0]).toFixed(4)]=[+x[0],+x[1]];});

@@ -70,9 +70,11 @@
   unit) took the Median from RM 70 to RM 55 at half a unit and RM 125 to RM 105 at 1 unit, while 12.5 units stayed RM 1,000: 3.3 times the RM 6 a
   unit saving passed on at 1 unit, none at 12.5. `bandCurves` now strikes a point that carries a price (`[q, x, price]`, from `ruleFor` and
   `withPoints`) at that price over the size and the scale; a point with none keeps its multiple. What still moves the Median: the Floor (lot
-  cost with the share) holds it where it rises over a point, the margin lift reads the lot's COGS Floor, the curves follow a retyped supplier's
-  price (his points do not), the market move and the price test. A snapshot from before the version carries no price and quotes as before until
-  the chain re-derives it. Checks: `test/median-hold.mjs` (H1 to H7, six mutations red).
+  cost with the share) holds it where it rises over a point; the walk's margin lift over the smaller sizes reads the lot's COGS Floor, so it can
+  lift a point above half a unit (his one point is at half a unit, the smallest, so nothing lifts it); the curves follow a retyped supplier's
+  price (his points do not); the market move and the price test. A snapshot from before the version carries no price and quotes as before until
+  the chain re-derives it. The drafter's preview strikes a new point by its multiple, his price to the sen on the same Floor. Checks:
+  `test/median-hold.mjs` (H1 to H7; six mutations cover the seven, each check red under at least one).
 - **The price band, version 1** (his decisions of 10 Nov 2026, `docs/plan-salt-price-band.html`; `TIER_RULE.salt.band`). Three posts at every size: the
   Floor (`floorTotal`, the share in), the Median Price (the walk's `set`, unchanged) and the Ceiling, `bandCeiling(q, R)`: `band.ceiling.rates` (RM a unit
   at `per`: 200 at half a unit, 100 at 12.5, 83.93 at 100, linear in the log of size, flat beyond) times the typed `supplier.total / supplier.units` over

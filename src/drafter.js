@@ -871,7 +871,8 @@ export function contactEditRow(entry, pay, book) {
    (floorBase, what every point is a multiple of), so the row he approves holds the multiple; the flag says what the walk then quotes there and
    what it quoted. Outside the band (under the Floor or over the Ceiling at the size) it needs his reason, his answer D; arithmetic only.
    08 Dec 2026 (the interim Hold): on a book with the three curves the walk holds his price itself, whatever a lot costs, and the multiple is
-   a record; the preview carries the price, so it quotes what the approved point will. */
+   a record. The preview strikes the new point by its multiple, which on the same snapshot's Floor is his price to the sen, so it quotes what
+   the approved point will; the points already on the snapshot's rule keep their prices through withPoints. */
 export function marketEditRow(entry, pay, book) {
   const product = String(pay.product || "salt"), snap = ((book.pricing || {}).byProduct || {})[product], I = snap && snap.inputs;
   const R = I && I.policy && I.policy.tierRule;
@@ -893,17 +894,17 @@ export function marketEditRow(entry, pay, book) {
   catch (e) { return { skip: "the pricing snapshot could not be read, so the point was not struck" }; }
   if (!(fb > 0)) return { skip: "the COGS Floor at that size could not be read" };
   const was = PRICING_ENGINE.driftAt(q, K, plain, 0), x = +(price / fb).toFixed(6);
-  const now = PRICING_ENGINE.driftAt(q, K, Object.assign({}, plain, { tierRule: PRICING_ENGINE.withPoints(R, [[q, x, price]]) }), 0);
+  const now = PRICING_ENGINE.driftAt(q, K, Object.assign({}, plain, { tierRule: PRICING_ENGINE.withPoints(R, [[q, x]]) }), 0);
   if (!was || !now) return { skip: "the Median at that size could not be read" };
   const side = price < was.floor - 0.009 ? "under" : price > was.ceiling + 0.009 ? "over" : null;
   const why = typeof pay.why === "string" ? pay.why.trim() : "";
   if (side && !(why.length >= 3 && why.length <= 120 && !/[<>]/.test(why))) return { skip: `RM ${price} is ${side === "under" ? "under the Floor of RM " + was.floor : "over the Ceiling of RM " + was.ceiling} at ${q} unit: a point outside the band needs his reason` };
-  const flags = [`The Median at ${q} unit goes from RM ${was.set} to RM ${now.set}${Math.abs(now.set - price) > 0.009 ? ` (the walk quotes RM ${now.set} for RM ${price}: the rate never rises with size)` : ""}; every size between its neighbouring points moves with it, and every customer's price rides on it.`];
+  const flags = [`The Median at ${q} unit goes from RM ${was.set} to RM ${now.set}${Math.abs(now.set - price) > 0.009 ? ` (the walk quotes RM ${now.set} for RM ${price}: the rate never rises with size, and the margin never falls under a smaller size's)` : ""}; every size between its neighbouring points moves with it, and every customer's price rides on it.`];
   if (side) flags.push(`Outside the band: RM ${Math.abs(+(price - (side === "under" ? was.floor : was.ceiling)).toFixed(2))} ${side} the ${side === "under" ? "Floor" : "Ceiling"}, his reason: ${why}. It shows on Pricing every day until he changes it.`);
   const row = { kind: "anchor", product, from, at: entry.at, q, price, x };
   if (side) row.outside = { side, why };
   return { collection: "edit", row, flags,
-    reasoning: `Re-anchors the ${product} Median at ${q} unit from ${from}: RM ${price}, which it holds whatever a lot costs (since 08 Dec 2026), unless the Floor there rises over it. On today's COGS Floor of RM ${+fb.toFixed(2)} that is ${x.toFixed(4)} times it, kept as a record.` };
+    reasoning: `Re-anchors the ${product} Median at ${q} unit from ${from}: RM ${price}, which it holds whatever a lot costs (since 08 Dec 2026), unless the Floor there, or the walk's margin lift over the smaller sizes (both read the lot), rises over it. On today's COGS Floor of RM ${+fb.toFixed(2)} that is ${x.toFixed(4)} times it, kept as a record.` };
 }
 export function draftRow(entry, book) {
   const pay = entry && entry.payload;
