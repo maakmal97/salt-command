@@ -73,7 +73,7 @@
    "gas": {
     "costPerKg": 50,
     "qty": 0,
-    "stated": 2
+    "stated": 1
    },
    "oil": {
     "costPerKg": 7.666666666666667,
@@ -83,7 +83,7 @@
    "rice": {
     "costPerKg": null,
     "qty": 0,
-    "stated": 69
+    "stated": 48
    },
    "salt": {
     "costPerKg": 64,
@@ -91,13 +91,13 @@
     "stated": null
    }
   },
-  "STATED_STOCK": 12.5,
+  "STATED_STOCK": 6,
   "COUNT_ON": {
    "candy": "2026-11-07",
-   "gas": "2026-11-02",
-   "oil": "2026-12-07",
+   "gas": "2026-12-08",
+   "oil": "2026-12-08",
    "rice": "2026-12-06",
-   "salt": "2026-12-07"
+   "salt": "2026-12-08"
   },
   "COUNTS": [
    {
@@ -603,6 +603,27 @@
     "product": "oil",
     "qty": 10,
     "was": 20
+   },
+   {
+    "date": "2026-12-08",
+    "drift": -6,
+    "product": "salt",
+    "qty": 0,
+    "was": 6
+   },
+   {
+    "date": "2026-12-08",
+    "drift": -10,
+    "product": "oil",
+    "qty": 0,
+    "was": 10
+   },
+   {
+    "date": "2026-12-08",
+    "drift": -1,
+    "product": "gas",
+    "qty": 1,
+    "was": 2
    }
   ],
   "purchases": [
@@ -2186,6 +2207,35 @@
     "status": "paid",
     "supplier": "CM4-TO",
     "total": 100
+   },
+   {
+    "cash": 600,
+    "date": "2026-12-08",
+    "freight": 25,
+    "handover": "collected",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-08",
+    "qty": 12.5,
+    "receivedOn": "2026-12-08",
+    "receivedQty": 12.5,
+    "rid": "p079",
+    "status": "paid",
+    "supplier": "SD4-KB",
+    "total": 600
+   },
+   {
+    "cash": 220,
+    "date": "2026-12-08",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-08",
+    "product": "oil",
+    "qty": 30,
+    "receivedOn": "2026-12-08",
+    "receivedQty": 30,
+    "rid": "p080",
+    "status": "paid",
+    "supplier": "SM4-KEP",
+    "total": 220
    }
   ],
   "sales": [
@@ -21599,43 +21649,6 @@
      },
      {
       "cash": 0,
-      "date": "2026-12-07",
-      "kg": 0,
-      "kind": "Correction",
-      "note": "corrected on 2026-12-07: total 105 to 100; delivery (unset) to 0",
-      "was": {
-       "delivery": null,
-       "total": 105
-      }
-     }
-    ],
-    "cash": 0,
-    "customer": "CA5-BAN",
-    "date": "2026-12-07",
-    "deliveredQty": 0,
-    "delivery": 0,
-    "listQty": 1,
-    "listRM": 105,
-    "medQty": 1,
-    "medRM": 120,
-    "mod": "corrected on 2026-12-07: total 105 to 100; delivery (unset) to 0",
-    "note": "Booked when it was approved and written into this book by the export of 2026-12-08. Written by the tool, not a model: the figures are the row's own.",
-    "qty": 1,
-    "rid": "s519",
-    "road": "site",
-    "total": 100
-   },
-   {
-    "amend": [
-     {
-      "cash": 0,
-      "date": "2026-12-07",
-      "kg": 0,
-      "kind": "Fulfilment",
-      "note": "as booked"
-     },
-     {
-      "cash": 0,
       "cost": 50,
       "date": "2026-12-07",
       "kg": 1,
@@ -21709,6 +21722,606 @@
     "rid": "s521",
     "road": "site",
     "total": 120
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-07",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-07",
+      "kg": 0,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-07: total 105 to 100; delivery (unset) to 0",
+      "was": {
+       "delivery": null,
+       "total": 105
+      }
+     },
+     {
+      "cash": 0,
+      "cost": 56,
+      "date": "2026-12-08",
+      "kg": 1,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: deliveredQty 0 to 1; date 2026-12-07 to 2026-12-08; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+      "was": {
+       "date": "2026-12-07",
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     },
+     {
+      "cash": 100,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment"
+     }
+    ],
+    "cash": 100,
+    "cost": 56,
+    "customer": "CA5-BAN",
+    "date": "2026-12-08",
+    "deliveredOn": "2026-12-08",
+    "deliveredQty": 1,
+    "delivery": 0,
+    "handover": "delivered",
+    "listQty": 1,
+    "listRM": 105,
+    "medQty": 1,
+    "medRM": 120,
+    "mod": "corrected on 2026-12-07: total 105 to 100; delivery (unset) to 0, then corrected on 2026-12-08: deliveredQty 0 to 1; date 2026-12-07 to 2026-12-08; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-08. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-08",
+    "qty": 1,
+    "rid": "s519",
+    "road": "site",
+    "total": 100
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "cost": 56,
+      "date": "2026-12-08",
+      "kg": 1,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     },
+     {
+      "cash": 150,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment"
+     }
+    ],
+    "cash": 150,
+    "cost": 56,
+    "customer": "CF7-KUC",
+    "date": "2026-12-08",
+    "deliveredOn": "2026-12-08",
+    "deliveredQty": 1,
+    "delivery": 30,
+    "handover": "delivered",
+    "listQty": 1,
+    "listRM": 120,
+    "medQty": 1,
+    "medRM": 120,
+    "mod": "corrected on 2026-12-08: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-08",
+    "qty": 1,
+    "rid": "s522",
+    "road": "site",
+    "total": 120
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: delivery (unset) to 0; handover (unset) to delivered",
+      "was": {
+       "delivery": null,
+       "handover": null
+      }
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: delivery 0 to 15",
+      "was": {
+       "delivery": 0
+      }
+     },
+     {
+      "cash": 290,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment"
+     },
+     {
+      "cash": 0,
+      "cost": 140,
+      "date": "2026-12-08",
+      "kg": 2.5,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: deliveredQty 0 to 2.5; deliveredOn (unset) to 2026-12-08",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0
+      }
+     }
+    ],
+    "cash": 290,
+    "cost": 140,
+    "customer": "CK5-PUD",
+    "date": "2026-12-08",
+    "deliveredOn": "2026-12-08",
+    "deliveredQty": 2.5,
+    "delivery": 15,
+    "handover": "delivered",
+    "listQty": 2.5,
+    "listRM": 275,
+    "medQty": 2.5,
+    "medRM": 275,
+    "mod": "corrected on 2026-12-08: delivery (unset) to 0; handover (unset) to delivered, then corrected on 2026-12-08: delivery 0 to 15, then corrected on 2026-12-08: deliveredQty 0 to 2.5; deliveredOn (unset) to 2026-12-08",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-08",
+    "qty": 2.5,
+    "rid": "s523",
+    "road": "site",
+    "total": 275
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "cost": 112,
+      "date": "2026-12-08",
+      "kg": 2,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: deliveredQty 0 to 2; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: total 190 to 205; delivery 30 to 15",
+      "was": {
+       "delivery": 30,
+       "total": 190
+      }
+     },
+     {
+      "cash": 225,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment"
+     }
+    ],
+    "cash": 225,
+    "cost": 112,
+    "customer": "CM4-MK",
+    "date": "2026-12-08",
+    "deliveredOn": "2026-12-08",
+    "deliveredQty": 2,
+    "delivery": 15,
+    "handover": "delivered",
+    "listQty": 2,
+    "listRM": 240,
+    "medQty": 2,
+    "medRM": 225,
+    "mod": "corrected on 2026-12-08: deliveredQty 0 to 2; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered, then corrected on 2026-12-08: total 190 to 205; delivery 30 to 15",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-08",
+    "qty": 2,
+    "rid": "s524",
+    "road": "site",
+    "total": 205
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 260,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment"
+     },
+     {
+      "cash": 0,
+      "cost": 146.67,
+      "date": "2026-12-08",
+      "kg": 20,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: deliveredQty 0 to 20; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     }
+    ],
+    "cash": 260,
+    "cost": 146.67,
+    "customer": "CD7-MK",
+    "date": "2026-12-08",
+    "deliveredOn": "2026-12-08",
+    "deliveredQty": 20,
+    "delivery": 20,
+    "handover": "delivered",
+    "mod": "corrected on 2026-12-08: deliveredQty 0 to 20; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-08",
+    "product": "oil",
+    "qty": 20,
+    "rid": "s525",
+    "road": "site",
+    "total": 240
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: total 100 to 140; delivery (unset) to 0",
+      "was": {
+       "delivery": null,
+       "total": 100
+      }
+     },
+     {
+      "cash": 100,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment"
+     },
+     {
+      "cash": 40,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment"
+     },
+     {
+      "cash": 0,
+      "cost": 50,
+      "date": "2026-12-08",
+      "kg": 1,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-08; handover (unset) to collected",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     }
+    ],
+    "cash": 140,
+    "cost": 50,
+    "customer": "CM4-TO-R",
+    "date": "2026-12-08",
+    "deliveredOn": "2026-12-08",
+    "deliveredQty": 1,
+    "delivery": 0,
+    "handover": "collected",
+    "listQty": 1,
+    "listRM": 80,
+    "medQty": 1,
+    "medRM": 100,
+    "mod": "corrected on 2026-12-08: total 100 to 140; delivery (unset) to 0, then corrected on 2026-12-08: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-08; handover (unset) to collected",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-08",
+    "qty": 1,
+    "rev": "R2",
+    "rid": "s526",
+    "road": "site",
+    "total": 140
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "cost": 64,
+      "date": "2026-12-08",
+      "kg": 20,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: deliveredQty 0 to 20; deliveredOn (unset) to 2026-12-08; handover (unset) to collected",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     }
+    ],
+    "cash": 0,
+    "cost": 64,
+    "customer": "CM4-TO-R",
+    "date": "2026-12-08",
+    "deliveredOn": "2026-12-08",
+    "deliveredQty": 20,
+    "handover": "collected",
+    "mod": "corrected on 2026-12-08: deliveredQty 0 to 20; deliveredOn (unset) to 2026-12-08; handover (unset) to collected",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "product": "rice",
+    "qty": 20,
+    "rev": "R2",
+    "rid": "s527",
+    "road": "site",
+    "total": 120
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Correction",
+      "medWas": {
+       "medQty": 1,
+       "medRM": 100
+      },
+      "note": "corrected on 2026-12-08: qty 1 to 0.5; total 95 to 50",
+      "was": {
+       "qty": 1,
+       "total": 95
+      }
+     },
+     {
+      "cash": 75,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment"
+     },
+     {
+      "cash": 0,
+      "cost": 25,
+      "date": "2026-12-08",
+      "kg": 0.5,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: deliveredQty 0 to 0.5; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     }
+    ],
+    "cash": 75,
+    "cost": 25,
+    "customer": "CS6-PER",
+    "date": "2026-12-08",
+    "deliveredOn": "2026-12-08",
+    "deliveredQty": 0.5,
+    "delivery": 25,
+    "handover": "delivered",
+    "listQty": 0.5,
+    "listRM": 65,
+    "medQty": 0.5,
+    "medRM": 70,
+    "mod": "corrected on 2026-12-08: qty 1 to 0.5; total 95 to 50, then corrected on 2026-12-08: deliveredQty 0 to 0.5; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-08",
+    "qty": 0.5,
+    "rid": "s528",
+    "road": "site",
+    "total": 50
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "cost": 150,
+      "date": "2026-12-08",
+      "kg": 3,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: deliveredQty 0 to 3; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     },
+     {
+      "cash": 290,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment"
+     }
+    ],
+    "cash": 290,
+    "cost": 150,
+    "customer": "CK4-SEN",
+    "date": "2026-12-08",
+    "deliveredOn": "2026-12-08",
+    "deliveredQty": 3,
+    "delivery": 20,
+    "handover": "delivered",
+    "listQty": 3,
+    "listRM": 270,
+    "medQty": 3,
+    "medRM": 285,
+    "mod": "corrected on 2026-12-08: deliveredQty 0 to 3; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-08",
+    "qty": 3,
+    "rid": "s529",
+    "road": "site",
+    "total": 270,
+    "trip": "t0857271553951387"
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "cost": 3.2,
+      "date": "2026-12-08",
+      "kg": 1,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-08: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     },
+     {
+      "cash": 8,
+      "date": "2026-12-08",
+      "kg": 0,
+      "kind": "Fulfilment"
+     }
+    ],
+    "cash": 8,
+    "cost": 3.2,
+    "customer": "CK4-SEN",
+    "date": "2026-12-08",
+    "deliveredOn": "2026-12-08",
+    "deliveredQty": 1,
+    "handover": "delivered",
+    "mod": "corrected on 2026-12-08: deliveredQty 0 to 1; deliveredOn (unset) to 2026-12-08; handover (unset) to delivered",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-08",
+    "product": "rice",
+    "qty": 1,
+    "rid": "s530",
+    "road": "site",
+    "total": 8,
+    "trip": "t0857271553951387"
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-09",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 250,
+      "date": "2026-12-09",
+      "kg": 0,
+      "kind": "Fulfilment"
+     },
+     {
+      "cash": 0,
+      "cost": 100,
+      "date": "2026-12-09",
+      "kg": 2,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-09: deliveredQty 0 to 2; deliveredOn (unset) to 2026-12-09; handover (unset) to delivered",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     }
+    ],
+    "cash": 250,
+    "cost": 100,
+    "customer": "CA6-BB",
+    "date": "2026-12-09",
+    "deliveredOn": "2026-12-09",
+    "deliveredQty": 2,
+    "delivery": 30,
+    "handover": "delivered",
+    "listQty": 2,
+    "listRM": 240,
+    "medQty": 2,
+    "medRM": 225,
+    "mod": "corrected on 2026-12-09: deliveredQty 0 to 2; deliveredOn (unset) to 2026-12-09; handover (unset) to delivered",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-09. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-09",
+    "qty": 2,
+    "rid": "s531",
+    "road": "site",
+    "total": 220
    }
   ],
   "contacts": [
@@ -21996,8 +22609,15 @@
     "note": "Booked when it was approved and written into this book by the export of 2026-12-05. Written by the tool, not a model: the figures are the row's own.",
     "party": "CM4-TO",
     "product": "salt",
+    "repaid": [
+     {
+      "date": "2026-12-08",
+      "kg": 2.5
+     }
+    ],
     "rid": "l010",
-    "status": "open",
+    "settledOn": "2026-12-08",
+    "status": "settled",
     "valueKg": 2.5,
     "valueRM": null
    },
@@ -22012,10 +22632,15 @@
      {
       "date": "2026-12-06",
       "kg": 30
+     },
+     {
+      "date": "2026-12-08",
+      "kg": 20
      }
     ],
     "rid": "l011",
-    "status": "open",
+    "settledOn": "2026-12-08",
+    "status": "settled",
     "valueKg": 50,
     "valueRM": null
    }
@@ -22059,6 +22684,13 @@
     "party": "CS6-BS-R",
     "rid": "s465",
     "since": "2026-12-01"
+   },
+   {
+    "amount": 5,
+    "note": "order s524 paid RM 225 against RM 220 it comes to: RM 5 payable back to the customer.",
+    "party": "CM4-MK",
+    "rid": "s524",
+    "since": "2026-12-08"
    }
   ],
   "roster": [
@@ -22142,7 +22774,11 @@
    "CN3-PJ",
    "CW6-OKR",
    "CV3-DAM",
-   "CR4-KB"
+   "CR4-KB",
+   "CD7-MK",
+   "CK5-PUD",
+   "CH6-SER",
+   "CA6-BB"
   ],
   "associates": [
    "CS6-BS",
@@ -22269,6 +22905,11 @@
     101.68,
     "Sentul"
    ],
+   "CA6-BB": [
+    3.15,
+    101.71,
+    "Bukit Bintang"
+   ],
    "CA6-CYB": [
     2.92,
     101.66,
@@ -22313,6 +22954,11 @@
     3.11,
     101.61,
     "Petaling Jaya"
+   ],
+   "CD7-MK": [
+    3.17,
+    101.65,
+    "Mont Kiara"
    ],
    "CD7-SEG": [
     3.19,
@@ -22364,6 +23010,11 @@
     101.71,
     "KLCC"
    ],
+   "CH6-SER": [
+    2.83,
+    101.93,
+    "Seremban"
+   ],
    "CH6-SET": [
     3.19,
     101.72,
@@ -22408,6 +23059,11 @@
     3.18,
     101.68,
     "Sentul"
+   ],
+   "CK5-PUD": [
+    3.13,
+    101.72,
+    "Pudu"
    ],
    "CM4-CHE": [
     3.11,
@@ -22582,6 +23238,9 @@
    "CA5-SEN": {
     "salt": -0.05
    },
+   "CA6-BB": {
+    "salt": 0.3
+   },
    "CA6-CYB": {
     "salt": -0.5
    },
@@ -22609,6 +23268,9 @@
    "CD4-DAM": {
     "salt": -0.3
    },
+   "CD7-MK": {
+    "salt": 0.3
+   },
    "CD7-SEG": {
     "salt": -0.7
    },
@@ -22624,6 +23286,9 @@
    "CF5-WM": {
     "salt": 0
    },
+   "CF7-KUC": {
+    "salt": -0.25
+   },
    "CG5-SB": {
     "salt": -0.35
    },
@@ -22635,6 +23300,9 @@
    },
    "CH5-KLC": {
     "salt": 0.5
+   },
+   "CH6-SER": {
+    "salt": 0.3
    },
    "CH6-SET": {
     "salt": -0.15
@@ -22657,6 +23325,9 @@
    },
    "CK4-SEN": {
     "salt": -0.2
+   },
+   "CK5-PUD": {
+    "salt": 0
    },
    "CM4-CHE": {
     "salt": 0.55
@@ -22707,7 +23378,7 @@
     "salt": 0
    },
    "CS6-PER": {
-    "salt": -0.45
+    "salt": -0.15
    },
    "CV3-DAM": {
     "salt": 0.3
@@ -22969,7 +23640,7 @@
     "note": "One-off; RM104/unit is an outlier."
    }
   ],
-  "QUEUE_COMMITTED": "2026-12-07T15:02:13.484Z",
+  "QUEUE_COMMITTED": "2026-12-08T16:05:04.300Z",
   "MARKET": {
    "salt": {
     "anchors": [
@@ -23005,7 +23676,7 @@
     {
      "id": "cust:cadence:salt",
      "sev": "watch",
-     "title": "12 customers are past their own habit on salt"
+     "title": "11 customers are past their own habit on salt"
     },
     {
      "id": "cust:cadence:candy",
@@ -23025,12 +23696,17 @@
     {
      "id": "int:underfloor",
      "sev": "watch",
-     "title": "6 recent sales sit under the ladder's floor at today's cost"
+     "title": "2 recent sales sit under the ladder's floor at today's cost"
+    },
+    {
+     "id": "upkeep:shrink:salt",
+     "sev": "watch",
+     "title": "The unexplained plug runs at 11.1% of everything handled"
     },
     {
      "id": "promo:revive:salt",
      "sev": "note",
-     "title": "Three messages are worth about RM 428 on salt"
+     "title": "Three messages are worth about RM 508 on salt"
     },
     {
      "id": "dup:CS6-BS-R:2026-09-16:2026-09-19:420",
@@ -23055,7 +23731,7 @@
     {
      "id": "promo:revive:oil",
      "sev": "note",
-     "title": "Two messages are worth about RM 150 on oil"
+     "title": "Two messages are worth about RM 142 on oil"
     },
     {
      "id": "dup:CB8-SEG:2026-11-19:2026-11-20:140",
@@ -23150,7 +23826,7 @@
     {
      "id": "cust:oneanddone",
      "sev": "note",
-     "title": "20 of 63 customers have bought exactly once"
+     "title": "22 of 66 customers have bought exactly once"
     },
     {
      "id": "cust:noreply",
@@ -23175,22 +23851,17 @@
     {
      "id": "rhythm:payday:salt",
      "sev": "note",
-     "title": "The pay window runs ahead of mid-month"
+     "title": "The pay window runs level with mid-month"
     },
     {
      "id": "rhythm:holiday:salt",
      "sev": "note",
-     "title": "Next Kuala Lumpur holiday is Christmas Day, 17 days out"
+     "title": "Next Kuala Lumpur holiday is Christmas Day, 16 days out"
     },
     {
      "id": "rhythm:restock:salt",
      "sev": "note",
      "title": "The next fortnight looks ordinary, so buy at the desk's rate"
-    },
-    {
-     "id": "upkeep:shrink:salt",
-     "sev": "note",
-     "title": "The unexplained plug runs at 7.4% of everything handled"
     }
    ],
    "profileOf": {
@@ -23198,10 +23869,10 @@
      "salt": {
       "name": "consistent mid",
       "orders": 31,
-      "tenureDays": 149,
-      "sinceLastDays": 2,
-      "perMonth": 6.33,
-      "unitsPerMonth": 13.38,
+      "tenureDays": 150,
+      "sinceLastDays": 3,
+      "perMonth": 6.29,
+      "unitsPerMonth": 13.29,
       "smallShare": 0.52,
       "bigShare": 0.26,
       "frequent": true,
@@ -23213,10 +23884,10 @@
      "oil": {
       "name": "rare and large",
       "orders": 7,
-      "tenureDays": 124,
-      "sinceLastDays": 2,
-      "perMonth": 1.72,
-      "unitsPerMonth": 34.37,
+      "tenureDays": 125,
+      "sinceLastDays": 3,
+      "perMonth": 1.7,
+      "unitsPerMonth": 34.09,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -23228,8 +23899,8 @@
      "candy": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 1,
-      "sinceLastDays": 1,
+      "tenureDays": 2,
+      "sinceLastDays": 2,
       "perMonth": 1.01,
       "unitsPerMonth": 2.03,
       "smallShare": 0,
@@ -23243,8 +23914,8 @@
      "rice": {
       "name": "large and regular",
       "orders": 4,
-      "tenureDays": 24,
-      "sinceLastDays": 2,
+      "tenureDays": 25,
+      "sinceLastDays": 3,
       "perMonth": 4.06,
       "unitsPerMonth": 19.28,
       "smallShare": 0,
@@ -23259,13 +23930,13 @@
     "CM4-TO": {
      "salt": {
       "name": "large and regular",
-      "orders": 13,
-      "tenureDays": 115,
-      "sinceLastDays": 3,
-      "perMonth": 3.44,
-      "unitsPerMonth": 21.97,
-      "smallShare": 0.23,
-      "bigShare": 0.69,
+      "orders": 14,
+      "tenureDays": 116,
+      "sinceLastDays": 1,
+      "perMonth": 3.67,
+      "unitsPerMonth": 22.04,
+      "smallShare": 0.29,
+      "bigShare": 0.64,
       "frequent": true,
       "small": false,
       "bigger": true,
@@ -23275,8 +23946,8 @@
      "oil": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 22,
-      "sinceLastDays": 22,
+      "tenureDays": 23,
+      "sinceLastDays": 23,
       "perMonth": 1.01,
       "unitsPerMonth": 5.07,
       "smallShare": 0,
@@ -23290,10 +23961,10 @@
      "candy": {
       "name": "consistent mid",
       "orders": 5,
-      "tenureDays": 50,
-      "sinceLastDays": 3,
-      "perMonth": 3.04,
-      "unitsPerMonth": 6.09,
+      "tenureDays": 51,
+      "sinceLastDays": 4,
+      "perMonth": 2.98,
+      "unitsPerMonth": 5.97,
       "smallShare": 0.2,
       "bigShare": 0.2,
       "frequent": true,
@@ -23303,12 +23974,12 @@
       "rare": false
      },
      "rice": {
-      "name": "one-off",
-      "orders": 1,
-      "tenureDays": 76,
-      "sinceLastDays": 76,
-      "perMonth": 0.4,
-      "unitsPerMonth": 4.01,
+      "name": "rare and large",
+      "orders": 2,
+      "tenureDays": 77,
+      "sinceLastDays": 1,
+      "perMonth": 0.79,
+      "unitsPerMonth": 11.86,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -23320,10 +23991,10 @@
      "gas": {
       "name": "small and often",
       "orders": 3,
-      "tenureDays": 38,
-      "sinceLastDays": 1,
-      "perMonth": 2.4,
-      "unitsPerMonth": 3.2,
+      "tenureDays": 39,
+      "sinceLastDays": 2,
+      "perMonth": 2.34,
+      "unitsPerMonth": 3.12,
       "smallShare": 0.67,
       "bigShare": 0,
       "frequent": true,
@@ -23336,13 +24007,13 @@
     "CS6-PER": {
      "salt": {
       "name": "consistent mid",
-      "orders": 22,
-      "tenureDays": 153,
-      "sinceLastDays": 20,
-      "perMonth": 4.38,
-      "unitsPerMonth": 10.94,
-      "smallShare": 0.32,
-      "bigShare": 0.23,
+      "orders": 23,
+      "tenureDays": 154,
+      "sinceLastDays": 1,
+      "perMonth": 4.55,
+      "unitsPerMonth": 10.97,
+      "smallShare": 0.35,
+      "bigShare": 0.22,
       "frequent": true,
       "small": false,
       "bigger": false,
@@ -23352,10 +24023,10 @@
      "oil": {
       "name": "rare and large",
       "orders": 7,
-      "tenureDays": 123,
-      "sinceLastDays": 20,
-      "perMonth": 1.73,
-      "unitsPerMonth": 17.32,
+      "tenureDays": 124,
+      "sinceLastDays": 21,
+      "perMonth": 1.72,
+      "unitsPerMonth": 17.18,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -23367,10 +24038,10 @@
      "rice": {
       "name": "rare and large",
       "orders": 4,
-      "tenureDays": 66,
-      "sinceLastDays": 22,
-      "perMonth": 1.84,
-      "unitsPerMonth": 13.84,
+      "tenureDays": 67,
+      "sinceLastDays": 23,
+      "perMonth": 1.82,
+      "unitsPerMonth": 13.63,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -23382,8 +24053,8 @@
      "gas": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 22,
-      "sinceLastDays": 22,
+      "tenureDays": 23,
+      "sinceLastDays": 23,
       "perMonth": 1.01,
       "unitsPerMonth": 1.01,
       "smallShare": 1,
@@ -23399,10 +24070,10 @@
      "salt": {
       "name": "consistent mid",
       "orders": 19,
-      "tenureDays": 141,
-      "sinceLastDays": 4,
-      "perMonth": 4.1,
-      "unitsPerMonth": 11.17,
+      "tenureDays": 142,
+      "sinceLastDays": 5,
+      "perMonth": 4.07,
+      "unitsPerMonth": 11.09,
       "smallShare": 0,
       "bigShare": 0.16,
       "frequent": true,
@@ -23414,10 +24085,10 @@
      "oil": {
       "name": "rare and large",
       "orders": 3,
-      "tenureDays": 87,
-      "sinceLastDays": 4,
-      "perMonth": 1.05,
-      "unitsPerMonth": 7.35,
+      "tenureDays": 88,
+      "sinceLastDays": 5,
+      "perMonth": 1.04,
+      "unitsPerMonth": 7.26,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -23429,10 +24100,10 @@
      "candy": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 61,
-      "sinceLastDays": 61,
-      "perMonth": 0.5,
-      "unitsPerMonth": 0.5,
+      "tenureDays": 62,
+      "sinceLastDays": 62,
+      "perMonth": 0.49,
+      "unitsPerMonth": 0.49,
       "smallShare": 1,
       "bigShare": 0,
       "frequent": false,
@@ -23444,220 +24115,13 @@
      "rice": {
       "name": "rare and large",
       "orders": 4,
-      "tenureDays": 63,
-      "sinceLastDays": 4,
-      "perMonth": 1.93,
-      "unitsPerMonth": 19.33,
-      "smallShare": 0,
-      "bigShare": 1,
-      "frequent": false,
-      "small": false,
-      "bigger": true,
-      "loyal": false,
-      "rare": false
-     },
-     "gas": {
-      "name": "one-off",
-      "orders": 1,
-      "tenureDays": 13,
-      "sinceLastDays": 13,
-      "perMonth": 1.01,
-      "unitsPerMonth": 1.01,
-      "smallShare": 1,
-      "bigShare": 0,
-      "frequent": false,
-      "small": true,
-      "bigger": false,
-      "loyal": false,
-      "rare": false
-     }
-    },
-    "CK4-SEN": {
-     "salt": {
-      "name": "large and regular",
-      "orders": 12,
-      "tenureDays": 99,
+      "tenureDays": 64,
       "sinceLastDays": 5,
-      "perMonth": 3.69,
-      "unitsPerMonth": 15.3,
-      "smallShare": 0,
-      "bigShare": 0.83,
-      "frequent": true,
-      "small": false,
-      "bigger": true,
-      "loyal": true,
-      "rare": false
-     },
-     "rice": {
-      "name": "consistent mid",
-      "orders": 7,
-      "tenureDays": 69,
-      "sinceLastDays": 5,
-      "perMonth": 3.09,
-      "unitsPerMonth": 7.94,
-      "smallShare": 0.57,
-      "bigShare": 0.14,
-      "frequent": true,
-      "small": false,
-      "bigger": false,
-      "loyal": true,
-      "rare": false
-     }
-    },
-    "CZ4-MK": {
-     "salt": {
-      "name": "rare and large",
-      "orders": 4,
-      "tenureDays": 131,
-      "sinceLastDays": 42,
-      "perMonth": 0.93,
-      "unitsPerMonth": 4.65,
+      "perMonth": 1.9,
+      "unitsPerMonth": 19.02,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
-      "small": false,
-      "bigger": true,
-      "loyal": false,
-      "rare": true
-     },
-     "oil": {
-      "name": "rare and large",
-      "orders": 4,
-      "tenureDays": 104,
-      "sinceLastDays": 14,
-      "perMonth": 1.17,
-      "unitsPerMonth": 26.34,
-      "smallShare": 0,
-      "bigShare": 1,
-      "frequent": false,
-      "small": false,
-      "bigger": true,
-      "loyal": false,
-      "rare": false
-     },
-     "candy": {
-      "name": "rare and large",
-      "orders": 4,
-      "tenureDays": 78,
-      "sinceLastDays": 14,
-      "perMonth": 1.56,
-      "unitsPerMonth": 14.44,
-      "smallShare": 0,
-      "bigShare": 1,
-      "frequent": false,
-      "small": false,
-      "bigger": true,
-      "loyal": false,
-      "rare": false
-     }
-    },
-    "CM4-MK": {
-     "salt": {
-      "name": "large and regular",
-      "orders": 16,
-      "tenureDays": 138,
-      "sinceLastDays": 34,
-      "perMonth": 3.53,
-      "unitsPerMonth": 9.31,
-      "smallShare": 0.06,
-      "bigShare": 0.44,
-      "frequent": true,
-      "small": false,
-      "bigger": true,
-      "loyal": false,
-      "rare": false
-     }
-    },
-    "CJ4-BJ": {
-     "salt": {
-      "name": "rare and large",
-      "orders": 8,
-      "tenureDays": 163,
-      "sinceLastDays": 60,
-      "perMonth": 1.49,
-      "unitsPerMonth": 10.26,
-      "smallShare": 0.13,
-      "bigShare": 0.88,
-      "frequent": false,
-      "small": false,
-      "bigger": true,
-      "loyal": false,
-      "rare": false
-     },
-     "rice": {
-      "name": "one-off",
-      "orders": 1,
-      "tenureDays": 49,
-      "sinceLastDays": 49,
-      "perMonth": 0.62,
-      "unitsPerMonth": 6.21,
-      "smallShare": 0,
-      "bigShare": 1,
-      "frequent": false,
-      "small": false,
-      "bigger": true,
-      "loyal": false,
-      "rare": true
-     }
-    },
-    "CZ5-TM": {
-     "salt": {
-      "name": "consistent mid",
-      "orders": 18,
-      "tenureDays": 80,
-      "sinceLastDays": 5,
-      "perMonth": 6.85,
-      "unitsPerMonth": 12.37,
-      "smallShare": 0.39,
-      "bigShare": 0.06,
-      "frequent": true,
-      "small": false,
-      "bigger": false,
-      "loyal": true,
-      "rare": false
-     },
-     "rice": {
-      "name": "large and regular",
-      "orders": 2,
-      "tenureDays": 21,
-      "sinceLastDays": 20,
-      "perMonth": 2.03,
-      "unitsPerMonth": 7.1,
-      "smallShare": 0,
-      "bigShare": 0.5,
-      "frequent": true,
-      "small": false,
-      "bigger": true,
-      "loyal": false,
-      "rare": false
-     }
-    },
-    "CA2-SEN": {
-     "salt": {
-      "name": "rare and large",
-      "orders": 4,
-      "tenureDays": 113,
-      "sinceLastDays": 13,
-      "perMonth": 1.08,
-      "unitsPerMonth": 10.91,
-      "smallShare": 0,
-      "bigShare": 1,
-      "frequent": false,
-      "small": false,
-      "bigger": true,
-      "loyal": false,
-      "rare": false
-     },
-     "oil": {
-      "name": "large and regular",
-      "orders": 2,
-      "tenureDays": 13,
-      "sinceLastDays": 4,
-      "perMonth": 2.03,
-      "unitsPerMonth": 81.17,
-      "smallShare": 0,
-      "bigShare": 1,
-      "frequent": true,
       "small": false,
       "bigger": true,
       "loyal": false,
@@ -23679,14 +24143,221 @@
       "rare": false
      }
     },
+    "CK4-SEN": {
+     "salt": {
+      "name": "large and regular",
+      "orders": 13,
+      "tenureDays": 100,
+      "sinceLastDays": 1,
+      "perMonth": 3.96,
+      "unitsPerMonth": 16.06,
+      "smallShare": 0,
+      "bigShare": 0.85,
+      "frequent": true,
+      "small": false,
+      "bigger": true,
+      "loyal": true,
+      "rare": false
+     },
+     "rice": {
+      "name": "small and often",
+      "orders": 8,
+      "tenureDays": 70,
+      "sinceLastDays": 1,
+      "perMonth": 3.48,
+      "unitsPerMonth": 8.26,
+      "smallShare": 0.63,
+      "bigShare": 0.13,
+      "frequent": true,
+      "small": true,
+      "bigger": false,
+      "loyal": true,
+      "rare": false
+     }
+    },
+    "CM4-MK": {
+     "salt": {
+      "name": "large and regular",
+      "orders": 17,
+      "tenureDays": 139,
+      "sinceLastDays": 1,
+      "perMonth": 3.72,
+      "unitsPerMonth": 9.68,
+      "smallShare": 0.06,
+      "bigShare": 0.41,
+      "frequent": true,
+      "small": false,
+      "bigger": true,
+      "loyal": true,
+      "rare": false
+     }
+    },
+    "CZ4-MK": {
+     "salt": {
+      "name": "rare and large",
+      "orders": 4,
+      "tenureDays": 132,
+      "sinceLastDays": 43,
+      "perMonth": 0.92,
+      "unitsPerMonth": 4.61,
+      "smallShare": 0,
+      "bigShare": 1,
+      "frequent": false,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": true
+     },
+     "oil": {
+      "name": "rare and large",
+      "orders": 4,
+      "tenureDays": 105,
+      "sinceLastDays": 15,
+      "perMonth": 1.16,
+      "unitsPerMonth": 26.09,
+      "smallShare": 0,
+      "bigShare": 1,
+      "frequent": false,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": false
+     },
+     "candy": {
+      "name": "rare and large",
+      "orders": 4,
+      "tenureDays": 79,
+      "sinceLastDays": 15,
+      "perMonth": 1.54,
+      "unitsPerMonth": 14.26,
+      "smallShare": 0,
+      "bigShare": 1,
+      "frequent": false,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": false
+     }
+    },
+    "CJ4-BJ": {
+     "salt": {
+      "name": "rare and large",
+      "orders": 8,
+      "tenureDays": 164,
+      "sinceLastDays": 61,
+      "perMonth": 1.48,
+      "unitsPerMonth": 10.2,
+      "smallShare": 0.13,
+      "bigShare": 0.88,
+      "frequent": false,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": true
+     },
+     "rice": {
+      "name": "one-off",
+      "orders": 1,
+      "tenureDays": 50,
+      "sinceLastDays": 50,
+      "perMonth": 0.61,
+      "unitsPerMonth": 6.09,
+      "smallShare": 0,
+      "bigShare": 1,
+      "frequent": false,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": true
+     }
+    },
+    "CZ5-TM": {
+     "salt": {
+      "name": "consistent mid",
+      "orders": 18,
+      "tenureDays": 81,
+      "sinceLastDays": 6,
+      "perMonth": 6.76,
+      "unitsPerMonth": 12.21,
+      "smallShare": 0.39,
+      "bigShare": 0.06,
+      "frequent": true,
+      "small": false,
+      "bigger": false,
+      "loyal": true,
+      "rare": false
+     },
+     "rice": {
+      "name": "large and regular",
+      "orders": 2,
+      "tenureDays": 22,
+      "sinceLastDays": 21,
+      "perMonth": 2.03,
+      "unitsPerMonth": 7.1,
+      "smallShare": 0,
+      "bigShare": 0.5,
+      "frequent": true,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": false
+     }
+    },
+    "CA2-SEN": {
+     "salt": {
+      "name": "rare and large",
+      "orders": 4,
+      "tenureDays": 114,
+      "sinceLastDays": 14,
+      "perMonth": 1.07,
+      "unitsPerMonth": 10.81,
+      "smallShare": 0,
+      "bigShare": 1,
+      "frequent": false,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": false
+     },
+     "oil": {
+      "name": "large and regular",
+      "orders": 2,
+      "tenureDays": 14,
+      "sinceLastDays": 5,
+      "perMonth": 2.03,
+      "unitsPerMonth": 81.17,
+      "smallShare": 0,
+      "bigShare": 1,
+      "frequent": true,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": false
+     },
+     "gas": {
+      "name": "one-off",
+      "orders": 1,
+      "tenureDays": 15,
+      "sinceLastDays": 15,
+      "perMonth": 1.01,
+      "unitsPerMonth": 1.01,
+      "smallShare": 1,
+      "bigShare": 0,
+      "frequent": false,
+      "small": true,
+      "bigger": false,
+      "loyal": false,
+      "rare": false
+     }
+    },
     "CN3-WM": {
      "salt": {
       "name": "consistent mid",
       "orders": 12,
-      "tenureDays": 127,
-      "sinceLastDays": 36,
-      "perMonth": 2.88,
-      "unitsPerMonth": 5.03,
+      "tenureDays": 128,
+      "sinceLastDays": 37,
+      "perMonth": 2.85,
+      "unitsPerMonth": 4.99,
       "smallShare": 0.58,
       "bigShare": 0.08,
       "frequent": true,
@@ -23700,10 +24371,10 @@
      "salt": {
       "name": "small and often",
       "orders": 23,
-      "tenureDays": 162,
-      "sinceLastDays": 41,
-      "perMonth": 4.32,
-      "unitsPerMonth": 5.26,
+      "tenureDays": 163,
+      "sinceLastDays": 42,
+      "perMonth": 4.3,
+      "unitsPerMonth": 5.23,
       "smallShare": 0.83,
       "bigShare": 0.04,
       "frequent": true,
@@ -23717,8 +24388,8 @@
      "salt": {
       "name": "large and regular",
       "orders": 4,
-      "tenureDays": 20,
-      "sinceLastDays": 3,
+      "tenureDays": 21,
+      "sinceLastDays": 4,
       "perMonth": 4.06,
       "unitsPerMonth": 20.55,
       "smallShare": 0,
@@ -23732,8 +24403,8 @@
      "oil": {
       "name": "large and regular",
       "orders": 4,
-      "tenureDays": 20,
-      "sinceLastDays": 3,
+      "tenureDays": 21,
+      "sinceLastDays": 4,
       "perMonth": 4.06,
       "unitsPerMonth": 50.73,
       "smallShare": 0,
@@ -23749,10 +24420,10 @@
      "salt": {
       "name": "small and often",
       "orders": 7,
-      "tenureDays": 38,
-      "sinceLastDays": 3,
-      "perMonth": 5.61,
-      "unitsPerMonth": 5.21,
+      "tenureDays": 39,
+      "sinceLastDays": 4,
+      "perMonth": 5.46,
+      "unitsPerMonth": 5.07,
       "smallShare": 1,
       "bigShare": 0,
       "frequent": true,
@@ -23764,10 +24435,10 @@
      "oil": {
       "name": "large and regular",
       "orders": 5,
-      "tenureDays": 38,
-      "sinceLastDays": 3,
-      "perMonth": 4.01,
-      "unitsPerMonth": 40.05,
+      "tenureDays": 39,
+      "sinceLastDays": 4,
+      "perMonth": 3.9,
+      "unitsPerMonth": 39.03,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": true,
@@ -23779,10 +24450,10 @@
      "candy": {
       "name": "rare and large",
       "orders": 2,
-      "tenureDays": 34,
-      "sinceLastDays": 3,
-      "perMonth": 1.79,
-      "unitsPerMonth": 5.37,
+      "tenureDays": 35,
+      "sinceLastDays": 4,
+      "perMonth": 1.74,
+      "unitsPerMonth": 5.22,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -23794,10 +24465,10 @@
      "rice": {
       "name": "large and regular",
       "orders": 3,
-      "tenureDays": 38,
-      "sinceLastDays": 16,
-      "perMonth": 2.4,
-      "unitsPerMonth": 32.04,
+      "tenureDays": 39,
+      "sinceLastDays": 17,
+      "perMonth": 2.34,
+      "unitsPerMonth": 31.22,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": true,
@@ -23811,10 +24482,10 @@
      "salt": {
       "name": "rare and large",
       "orders": 2,
-      "tenureDays": 99,
-      "sinceLastDays": 8,
+      "tenureDays": 100,
+      "sinceLastDays": 9,
       "perMonth": 0.61,
-      "unitsPerMonth": 1.84,
+      "unitsPerMonth": 1.83,
       "smallShare": 0.5,
       "bigShare": 0.5,
       "frequent": false,
@@ -23826,10 +24497,10 @@
      "oil": {
       "name": "rare and large",
       "orders": 4,
-      "tenureDays": 99,
-      "sinceLastDays": 8,
-      "perMonth": 1.23,
-      "unitsPerMonth": 47.66,
+      "tenureDays": 100,
+      "sinceLastDays": 9,
+      "perMonth": 1.22,
+      "unitsPerMonth": 47.18,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -23841,8 +24512,8 @@
      "gas": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 8,
-      "sinceLastDays": 8,
+      "tenureDays": 9,
+      "sinceLastDays": 9,
       "perMonth": 1.01,
       "unitsPerMonth": 1.01,
       "smallShare": 1,
@@ -23858,10 +24529,10 @@
      "salt": {
       "name": "rare and large",
       "orders": 4,
-      "tenureDays": 133,
-      "sinceLastDays": 31,
-      "perMonth": 0.92,
-      "unitsPerMonth": 4.58,
+      "tenureDays": 134,
+      "sinceLastDays": 32,
+      "perMonth": 0.91,
+      "unitsPerMonth": 4.54,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -23873,8 +24544,8 @@
      "rice": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 3,
-      "sinceLastDays": 3,
+      "tenureDays": 4,
+      "sinceLastDays": 4,
       "perMonth": 1.01,
       "unitsPerMonth": 2.03,
       "smallShare": 0,
@@ -23888,15 +24559,15 @@
     },
     "CC9-OKR": {
      "salt": {
-      "name": "small and often",
+      "name": "small and rare",
       "orders": 10,
-      "tenureDays": 152,
-      "sinceLastDays": 2,
-      "perMonth": 2,
-      "unitsPerMonth": 3.25,
+      "tenureDays": 153,
+      "sinceLastDays": 3,
+      "perMonth": 1.99,
+      "unitsPerMonth": 3.23,
       "smallShare": 0.8,
       "bigShare": 0.1,
-      "frequent": true,
+      "frequent": false,
       "small": true,
       "bigger": false,
       "loyal": true,
@@ -23905,10 +24576,10 @@
      "oil": {
       "name": "rare and large",
       "orders": 3,
-      "tenureDays": 75,
-      "sinceLastDays": 2,
-      "perMonth": 1.22,
-      "unitsPerMonth": 12.18,
+      "tenureDays": 76,
+      "sinceLastDays": 3,
+      "perMonth": 1.2,
+      "unitsPerMonth": 12.02,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -23920,10 +24591,10 @@
      "rice": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 75,
-      "sinceLastDays": 75,
-      "perMonth": 0.41,
-      "unitsPerMonth": 1.62,
+      "tenureDays": 76,
+      "sinceLastDays": 76,
+      "perMonth": 0.4,
+      "unitsPerMonth": 1.6,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -23937,10 +24608,10 @@
      "salt": {
       "name": "rare and large",
       "orders": 2,
-      "tenureDays": 147,
-      "sinceLastDays": 7,
+      "tenureDays": 148,
+      "sinceLastDays": 8,
       "perMonth": 0.41,
-      "unitsPerMonth": 5.18,
+      "unitsPerMonth": 5.14,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -23954,10 +24625,10 @@
      "salt": {
       "name": "occasional mid",
       "orders": 6,
-      "tenureDays": 140,
-      "sinceLastDays": 6,
+      "tenureDays": 141,
+      "sinceLastDays": 7,
       "perMonth": 1.3,
-      "unitsPerMonth": 2.61,
+      "unitsPerMonth": 2.59,
       "smallShare": 0.17,
       "bigShare": 0.17,
       "frequent": false,
@@ -23969,10 +24640,10 @@
      "candy": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 59,
-      "sinceLastDays": 59,
-      "perMonth": 0.52,
-      "unitsPerMonth": 1.03,
+      "tenureDays": 60,
+      "sinceLastDays": 60,
+      "perMonth": 0.51,
+      "unitsPerMonth": 1.01,
       "smallShare": 0,
       "bigShare": 0,
       "frequent": false,
@@ -23986,10 +24657,10 @@
      "salt": {
       "name": "small and often",
       "orders": 8,
-      "tenureDays": 32,
-      "sinceLastDays": 2,
-      "perMonth": 7.61,
-      "unitsPerMonth": 9.99,
+      "tenureDays": 33,
+      "sinceLastDays": 3,
+      "perMonth": 7.38,
+      "unitsPerMonth": 9.69,
       "smallShare": 0.75,
       "bigShare": 0.13,
       "frequent": true,
@@ -24001,10 +24672,10 @@
      "rice": {
       "name": "small and often",
       "orders": 3,
-      "tenureDays": 32,
-      "sinceLastDays": 2,
-      "perMonth": 2.85,
-      "unitsPerMonth": 3.8,
+      "tenureDays": 33,
+      "sinceLastDays": 3,
+      "perMonth": 2.77,
+      "unitsPerMonth": 3.69,
       "smallShare": 0.67,
       "bigShare": 0,
       "frequent": true,
@@ -24018,10 +24689,10 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 147,
-      "sinceLastDays": 147,
+      "tenureDays": 148,
+      "sinceLastDays": 148,
       "perMonth": 0.21,
-      "unitsPerMonth": 2.59,
+      "unitsPerMonth": 2.57,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -24035,10 +24706,10 @@
      "salt": {
       "name": "small and often",
       "orders": 12,
-      "tenureDays": 149,
-      "sinceLastDays": 106,
-      "perMonth": 2.45,
-      "unitsPerMonth": 1.84,
+      "tenureDays": 150,
+      "sinceLastDays": 107,
+      "perMonth": 2.44,
+      "unitsPerMonth": 1.83,
       "smallShare": 0.92,
       "bigShare": 0,
       "frequent": true,
@@ -24052,10 +24723,10 @@
      "candy": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 77,
-      "sinceLastDays": 77,
-      "perMonth": 0.4,
-      "unitsPerMonth": 6.33,
+      "tenureDays": 78,
+      "sinceLastDays": 78,
+      "perMonth": 0.39,
+      "unitsPerMonth": 6.24,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -24067,10 +24738,10 @@
      "rice": {
       "name": "rare and large",
       "orders": 2,
-      "tenureDays": 64,
-      "sinceLastDays": 23,
-      "perMonth": 0.95,
-      "unitsPerMonth": 9.51,
+      "tenureDays": 65,
+      "sinceLastDays": 24,
+      "perMonth": 0.94,
+      "unitsPerMonth": 9.37,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -24082,8 +24753,8 @@
      "gas": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 16,
-      "sinceLastDays": 16,
+      "tenureDays": 17,
+      "sinceLastDays": 17,
       "perMonth": 1.01,
       "unitsPerMonth": 3.04,
       "smallShare": 0,
@@ -24099,10 +24770,10 @@
      "salt": {
       "name": "occasional mid",
       "orders": 6,
-      "tenureDays": 140,
-      "sinceLastDays": 9,
+      "tenureDays": 141,
+      "sinceLastDays": 10,
       "perMonth": 1.3,
-      "unitsPerMonth": 2.17,
+      "unitsPerMonth": 2.16,
       "smallShare": 0.33,
       "bigShare": 0,
       "frequent": false,
@@ -24114,10 +24785,10 @@
      "rice": {
       "name": "rare and large",
       "orders": 2,
-      "tenureDays": 40,
-      "sinceLastDays": 9,
-      "perMonth": 1.52,
-      "unitsPerMonth": 6.09,
+      "tenureDays": 41,
+      "sinceLastDays": 10,
+      "perMonth": 1.48,
+      "unitsPerMonth": 5.94,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -24129,29 +24800,29 @@
     },
     "CA5-BAN": {
      "salt": {
-      "name": "occasional mid",
-      "orders": 4,
-      "tenureDays": 133,
-      "sinceLastDays": 53,
-      "perMonth": 0.92,
-      "unitsPerMonth": 2.29,
-      "smallShare": 0.5,
-      "bigShare": 0.25,
+      "name": "small and rare",
+      "orders": 5,
+      "tenureDays": 134,
+      "sinceLastDays": 1,
+      "perMonth": 1.14,
+      "unitsPerMonth": 2.5,
+      "smallShare": 0.6,
+      "bigShare": 0.2,
       "frequent": false,
-      "small": false,
+      "small": true,
       "bigger": false,
       "loyal": false,
-      "rare": true
+      "rare": false
      }
     },
     "CM6-PJ": {
      "salt": {
       "name": "small and rare",
       "orders": 7,
-      "tenureDays": 109,
-      "sinceLastDays": 2,
-      "perMonth": 1.95,
-      "unitsPerMonth": 3.07,
+      "tenureDays": 110,
+      "sinceLastDays": 3,
+      "perMonth": 1.94,
+      "unitsPerMonth": 3.04,
       "smallShare": 0.71,
       "bigShare": 0.29,
       "frequent": false,
@@ -24165,10 +24836,10 @@
      "salt": {
       "name": "rare and large",
       "orders": 3,
-      "tenureDays": 123,
-      "sinceLastDays": 71,
+      "tenureDays": 124,
+      "sinceLastDays": 72,
       "perMonth": 0.74,
-      "unitsPerMonth": 2.23,
+      "unitsPerMonth": 2.21,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -24182,10 +24853,10 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 139,
-      "sinceLastDays": 139,
+      "tenureDays": 140,
+      "sinceLastDays": 140,
       "perMonth": 0.22,
-      "unitsPerMonth": 2.74,
+      "unitsPerMonth": 2.72,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -24199,10 +24870,10 @@
      "salt": {
       "name": "small and rare",
       "orders": 5,
-      "tenureDays": 93,
-      "sinceLastDays": 38,
-      "perMonth": 1.64,
-      "unitsPerMonth": 2.29,
+      "tenureDays": 94,
+      "sinceLastDays": 39,
+      "perMonth": 1.62,
+      "unitsPerMonth": 2.27,
       "smallShare": 0.6,
       "bigShare": 0,
       "frequent": false,
@@ -24214,10 +24885,10 @@
      "rice": {
       "name": "occasional mid",
       "orders": 2,
-      "tenureDays": 71,
-      "sinceLastDays": 64,
-      "perMonth": 0.86,
-      "unitsPerMonth": 1.29,
+      "tenureDays": 72,
+      "sinceLastDays": 65,
+      "perMonth": 0.85,
+      "unitsPerMonth": 1.27,
       "smallShare": 0.5,
       "bigShare": 0,
       "frequent": false,
@@ -24231,10 +24902,10 @@
      "salt": {
       "name": "occasional mid",
       "orders": 4,
-      "tenureDays": 97,
-      "sinceLastDays": 7,
-      "perMonth": 1.26,
-      "unitsPerMonth": 1.88,
+      "tenureDays": 98,
+      "sinceLastDays": 8,
+      "perMonth": 1.24,
+      "unitsPerMonth": 1.86,
       "smallShare": 0.5,
       "bigShare": 0,
       "frequent": false,
@@ -24246,8 +24917,8 @@
      "oil": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 7,
-      "sinceLastDays": 7,
+      "tenureDays": 8,
+      "sinceLastDays": 8,
       "perMonth": 1.01,
       "unitsPerMonth": 10.15,
       "smallShare": 0,
@@ -24263,8 +24934,8 @@
      "salt": {
       "name": "consistent mid",
       "orders": 2,
-      "tenureDays": 23,
-      "sinceLastDays": 19,
+      "tenureDays": 24,
+      "sinceLastDays": 20,
       "perMonth": 2.03,
       "unitsPerMonth": 3.04,
       "smallShare": 0.5,
@@ -24278,8 +24949,8 @@
      "oil": {
       "name": "large and regular",
       "orders": 2,
-      "tenureDays": 23,
-      "sinceLastDays": 19,
+      "tenureDays": 24,
+      "sinceLastDays": 20,
       "perMonth": 2.03,
       "unitsPerMonth": 25.37,
       "smallShare": 0,
@@ -24293,8 +24964,8 @@
      "rice": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 22,
-      "sinceLastDays": 22,
+      "tenureDays": 23,
+      "sinceLastDays": 23,
       "perMonth": 1.01,
       "unitsPerMonth": 10.15,
       "smallShare": 0,
@@ -24306,61 +24977,27 @@
       "rare": false
      }
     },
-    "CG5-SB": {
-     "salt": {
-      "name": "rare and large",
-      "orders": 3,
-      "tenureDays": 165,
-      "sinceLastDays": 160,
-      "perMonth": 0.55,
-      "unitsPerMonth": 1.29,
-      "smallShare": 0.33,
-      "bigShare": 0.67,
-      "frequent": false,
-      "small": false,
-      "bigger": true,
-      "loyal": false,
-      "rare": true
-     }
-    },
-    "CY2-NIL": {
-     "salt": {
-      "name": "occasional mid",
-      "orders": 3,
-      "tenureDays": 119,
-      "sinceLastDays": 104,
-      "perMonth": 0.77,
-      "unitsPerMonth": 1.92,
-      "smallShare": 0,
-      "bigShare": 0,
-      "frequent": false,
-      "small": false,
-      "bigger": false,
-      "loyal": false,
-      "rare": true
-     }
-    },
     "CF7-KUC": {
      "salt": {
       "name": "small and often",
-      "orders": 5,
-      "tenureDays": 22,
-      "sinceLastDays": 4,
-      "perMonth": 5.07,
-      "unitsPerMonth": 4.57,
+      "orders": 6,
+      "tenureDays": 23,
+      "sinceLastDays": 1,
+      "perMonth": 6.09,
+      "unitsPerMonth": 5.58,
       "smallShare": 1,
       "bigShare": 0,
       "frequent": true,
       "small": true,
       "bigger": false,
-      "loyal": false,
+      "loyal": true,
       "rare": false
      },
      "rice": {
       "name": "large and regular",
       "orders": 2,
-      "tenureDays": 18,
-      "sinceLastDays": 4,
+      "tenureDays": 19,
+      "sinceLastDays": 5,
       "perMonth": 2.03,
       "unitsPerMonth": 10.15,
       "smallShare": 0,
@@ -24374,8 +25011,8 @@
      "gas": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 4,
-      "sinceLastDays": 4,
+      "tenureDays": 5,
+      "sinceLastDays": 5,
       "perMonth": 1.01,
       "unitsPerMonth": 1.01,
       "smallShare": 1,
@@ -24387,13 +25024,47 @@
       "rare": false
      }
     },
+    "CG5-SB": {
+     "salt": {
+      "name": "rare and large",
+      "orders": 3,
+      "tenureDays": 166,
+      "sinceLastDays": 161,
+      "perMonth": 0.55,
+      "unitsPerMonth": 1.28,
+      "smallShare": 0.33,
+      "bigShare": 0.67,
+      "frequent": false,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": true
+     }
+    },
+    "CY2-NIL": {
+     "salt": {
+      "name": "occasional mid",
+      "orders": 3,
+      "tenureDays": 120,
+      "sinceLastDays": 105,
+      "perMonth": 0.76,
+      "unitsPerMonth": 1.9,
+      "smallShare": 0,
+      "bigShare": 0,
+      "frequent": false,
+      "small": false,
+      "bigger": false,
+      "loyal": false,
+      "rare": true
+     }
+    },
     "CZ6-WM": {
      "salt": {
       "name": "small and rare",
       "orders": 4,
-      "tenureDays": 140,
-      "sinceLastDays": 7,
-      "perMonth": 0.87,
+      "tenureDays": 141,
+      "sinceLastDays": 8,
+      "perMonth": 0.86,
       "unitsPerMonth": 1.3,
       "smallShare": 0.75,
       "bigShare": 0.25,
@@ -24408,10 +25079,10 @@
      "salt": {
       "name": "rare and large",
       "orders": 2,
-      "tenureDays": 76,
-      "sinceLastDays": 67,
-      "perMonth": 0.8,
-      "unitsPerMonth": 2.2,
+      "tenureDays": 77,
+      "sinceLastDays": 68,
+      "perMonth": 0.79,
+      "unitsPerMonth": 2.17,
       "smallShare": 0,
       "bigShare": 0.5,
       "frequent": false,
@@ -24425,10 +25096,10 @@
      "salt": {
       "name": "small and often",
       "orders": 5,
-      "tenureDays": 51,
-      "sinceLastDays": 6,
-      "perMonth": 2.98,
-      "unitsPerMonth": 1.79,
+      "tenureDays": 52,
+      "sinceLastDays": 7,
+      "perMonth": 2.93,
+      "unitsPerMonth": 1.76,
       "smallShare": 1,
       "bigShare": 0,
       "frequent": true,
@@ -24442,8 +25113,8 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 7,
-      "sinceLastDays": 7,
+      "tenureDays": 8,
+      "sinceLastDays": 8,
       "perMonth": 1.01,
       "unitsPerMonth": 3.04,
       "smallShare": 0,
@@ -24457,8 +25128,8 @@
      "rice": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 7,
-      "sinceLastDays": 7,
+      "tenureDays": 8,
+      "sinceLastDays": 8,
       "perMonth": 1.01,
       "unitsPerMonth": 10.15,
       "smallShare": 0,
@@ -24474,8 +25145,8 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 16,
-      "sinceLastDays": 16,
+      "tenureDays": 17,
+      "sinceLastDays": 17,
       "perMonth": 1.01,
       "unitsPerMonth": 2.03,
       "smallShare": 0,
@@ -24489,8 +25160,8 @@
      "rice": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 16,
-      "sinceLastDays": 16,
+      "tenureDays": 17,
+      "sinceLastDays": 17,
       "perMonth": 1.01,
       "unitsPerMonth": 5.07,
       "smallShare": 0,
@@ -24504,8 +25175,8 @@
      "gas": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 16,
-      "sinceLastDays": 16,
+      "tenureDays": 17,
+      "sinceLastDays": 17,
       "perMonth": 1.01,
       "unitsPerMonth": 1.01,
       "smallShare": 1,
@@ -24517,14 +25188,31 @@
       "rare": false
      }
     },
+    "CK5-PUD": {
+     "salt": {
+      "name": "one-off",
+      "orders": 1,
+      "tenureDays": 1,
+      "sinceLastDays": 1,
+      "perMonth": 1.01,
+      "unitsPerMonth": 2.54,
+      "smallShare": 0,
+      "bigShare": 0,
+      "frequent": false,
+      "small": false,
+      "bigger": false,
+      "loyal": false,
+      "rare": false
+     }
+    },
     "CA5-SEN": {
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 130,
-      "sinceLastDays": 130,
+      "tenureDays": 131,
+      "sinceLastDays": 131,
       "perMonth": 0.23,
-      "unitsPerMonth": 0.59,
+      "unitsPerMonth": 0.58,
       "smallShare": 0,
       "bigShare": 0,
       "frequent": false,
@@ -24538,8 +25226,8 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 116,
-      "sinceLastDays": 116,
+      "tenureDays": 117,
+      "sinceLastDays": 117,
       "perMonth": 0.26,
       "unitsPerMonth": 0.26,
       "smallShare": 1,
@@ -24553,10 +25241,10 @@
      "oil": {
       "name": "rare and large",
       "orders": 2,
-      "tenureDays": 116,
-      "sinceLastDays": 81,
+      "tenureDays": 117,
+      "sinceLastDays": 82,
       "perMonth": 0.52,
-      "unitsPerMonth": 2.89,
+      "unitsPerMonth": 2.86,
       "smallShare": 0.5,
       "bigShare": 0.5,
       "frequent": false,
@@ -24566,12 +25254,46 @@
       "rare": true
      }
     },
+    "CD7-MK": {
+     "oil": {
+      "name": "one-off",
+      "orders": 1,
+      "tenureDays": 1,
+      "sinceLastDays": 1,
+      "perMonth": 1.01,
+      "unitsPerMonth": 20.29,
+      "smallShare": 0,
+      "bigShare": 1,
+      "frequent": false,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": false
+     }
+    },
     "CH6-WM": {
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 16,
-      "sinceLastDays": 16,
+      "tenureDays": 17,
+      "sinceLastDays": 17,
+      "perMonth": 1.01,
+      "unitsPerMonth": 2.03,
+      "smallShare": 0,
+      "bigShare": 0,
+      "frequent": false,
+      "small": false,
+      "bigger": false,
+      "loyal": false,
+      "rare": false
+     }
+    },
+    "CA6-BB": {
+     "salt": {
+      "name": "one-off",
+      "orders": 1,
+      "tenureDays": 0,
+      "sinceLastDays": 0,
       "perMonth": 1.01,
       "unitsPerMonth": 2.03,
       "smallShare": 0,
@@ -24587,10 +25309,10 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 37,
-      "sinceLastDays": 37,
-      "perMonth": 0.82,
-      "unitsPerMonth": 1.23,
+      "tenureDays": 38,
+      "sinceLastDays": 38,
+      "perMonth": 0.8,
+      "unitsPerMonth": 1.2,
       "smallShare": 0,
       "bigShare": 0,
       "frequent": false,
@@ -24604,8 +25326,8 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 159,
-      "sinceLastDays": 159,
+      "tenureDays": 160,
+      "sinceLastDays": 160,
       "perMonth": 0.19,
       "unitsPerMonth": 0.38,
       "smallShare": 0,
@@ -24621,8 +25343,8 @@
      "salt": {
       "name": "small and rare",
       "orders": 2,
-      "tenureDays": 144,
-      "sinceLastDays": 94,
+      "tenureDays": 145,
+      "sinceLastDays": 95,
       "perMonth": 0.42,
       "unitsPerMonth": 0.21,
       "smallShare": 1,
@@ -24638,8 +25360,8 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 6,
-      "sinceLastDays": 6,
+      "tenureDays": 7,
+      "sinceLastDays": 7,
       "perMonth": 1.01,
       "unitsPerMonth": 1.01,
       "smallShare": 1,
@@ -24653,8 +25375,8 @@
      "rice": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 6,
-      "sinceLastDays": 6,
+      "tenureDays": 7,
+      "sinceLastDays": 7,
       "perMonth": 1.01,
       "unitsPerMonth": 4.06,
       "smallShare": 0,
@@ -24670,10 +25392,10 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 35,
-      "sinceLastDays": 35,
-      "perMonth": 0.87,
-      "unitsPerMonth": 0.87,
+      "tenureDays": 36,
+      "sinceLastDays": 36,
+      "perMonth": 0.85,
+      "unitsPerMonth": 0.85,
       "smallShare": 1,
       "bigShare": 0,
       "frequent": false,
@@ -24685,10 +25407,10 @@
      "rice": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 35,
-      "sinceLastDays": 35,
-      "perMonth": 0.87,
-      "unitsPerMonth": 4.35,
+      "tenureDays": 36,
+      "sinceLastDays": 36,
+      "perMonth": 0.85,
+      "unitsPerMonth": 4.23,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": false,
@@ -24702,8 +25424,8 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 136,
-      "sinceLastDays": 136,
+      "tenureDays": 137,
+      "sinceLastDays": 137,
       "perMonth": 0.22,
       "unitsPerMonth": 0.22,
       "smallShare": 1,
@@ -24719,10 +25441,10 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 46,
-      "sinceLastDays": 46,
-      "perMonth": 0.66,
-      "unitsPerMonth": 0.66,
+      "tenureDays": 47,
+      "sinceLastDays": 47,
+      "perMonth": 0.65,
+      "unitsPerMonth": 0.65,
       "smallShare": 1,
       "bigShare": 0,
       "frequent": false,
@@ -24736,8 +25458,8 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 118,
-      "sinceLastDays": 118,
+      "tenureDays": 119,
+      "sinceLastDays": 119,
       "perMonth": 0.26,
       "unitsPerMonth": 0.26,
       "smallShare": 1,
@@ -24753,10 +25475,10 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 103,
-      "sinceLastDays": 103,
-      "perMonth": 0.3,
-      "unitsPerMonth": 0.3,
+      "tenureDays": 104,
+      "sinceLastDays": 104,
+      "perMonth": 0.29,
+      "unitsPerMonth": 0.29,
       "smallShare": 1,
       "bigShare": 0,
       "frequent": false,
@@ -24770,8 +25492,8 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 89,
-      "sinceLastDays": 89,
+      "tenureDays": 90,
+      "sinceLastDays": 90,
       "perMonth": 0.34,
       "unitsPerMonth": 0.34,
       "smallShare": 1,
@@ -24787,8 +25509,8 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 7,
-      "sinceLastDays": 7,
+      "tenureDays": 8,
+      "sinceLastDays": 8,
       "perMonth": 1.01,
       "unitsPerMonth": 0.51,
       "smallShare": 1,
@@ -24804,9 +25526,9 @@
      "salt": {
       "name": "one-off",
       "orders": 1,
-      "tenureDays": 81,
-      "sinceLastDays": 81,
-      "perMonth": 0.38,
+      "tenureDays": 82,
+      "sinceLastDays": 82,
+      "perMonth": 0.37,
       "unitsPerMonth": 0.19,
       "smallShare": 1,
       "bigShare": 0,
@@ -24832,49 +25554,49 @@
    },
    "byProduct": {
     "salt": {
-     "stockCost": 56,
-     "replCost": 56,
+     "stockCost": 48,
+     "replCost": 50,
      "floors": {
       "1": {
-       "floor": 70
+       "floor": 60
       },
       "2": {
-       "floor": 140
+       "floor": 120
       },
       "3": {
-       "floor": 210
+       "floor": 180
       },
       "4": {
-       "floor": 275
+       "floor": 240
       },
       "5": {
-       "floor": 345
+       "floor": 300
       },
       "0.5": {
-       "floor": 35
+       "floor": 30
       },
       "1.5": {
-       "floor": 105
+       "floor": 90
       },
       "2.5": {
-       "floor": 175
+       "floor": 150
       },
       "6.25": {
-       "floor": 430
+       "floor": 375
       },
       "12.5": {
-       "floor": 860
+       "floor": 750
       }
      },
      "inputs": {
       "cost": {
        "nrs": {
-        "share": 0.223814,
-        "shortfall": 143.34,
-        "gifts": 23.89,
+        "share": 0.197826,
+        "shortfall": 126.84,
+        "gifts": 24.89,
         "writtenOff": 8,
-        "paid": 782.92,
-        "at": "2026-12-07",
+        "paid": 807.42,
+        "at": "2026-12-08",
         "by": "count"
        },
        "prod": "salt",
@@ -24903,13 +25625,13 @@
         },
         "cur": {
          "qty": 12.5,
-         "total": 700,
-         "rate": 56,
-         "date": "2026-12-07",
-         "sup": "SA5-BTR"
+         "total": 600,
+         "rate": 48,
+         "date": "2026-12-08",
+         "sup": "SD4-KB"
         },
-        "days": 124,
-        "sinceLot": 133
+        "days": 125,
+        "sinceLot": 134
        },
        "lockBase": {
         "lockedOn": "2026-08-06",
@@ -24937,34 +25659,34 @@
        },
        "lot": {
         "qty": 12.5,
-        "total": 700,
-        "rate": 56,
-        "date": "2026-12-07",
-        "sup": "SA5-BTR"
+        "total": 600,
+        "rate": 48,
+        "date": "2026-12-08",
+        "sup": "SD4-KB"
        },
-       "meanLot": 23.06547619047619,
+       "meanLot": 22.819767441860463,
        "quoteRate": 56,
-       "repl": 56,
-       "freightRate": 2.6667,
+       "repl": 54,
+       "freightRate": 2,
        "leak": {
-        "ratio": 0.0804,
-        "leak": 11.5,
-        "sold": 143,
+        "ratio": 0.1253,
+        "leak": 15.25,
+        "sold": 121.75,
         "cycles": 3,
-        "from": "2026-11-18",
-        "to": "2026-12-07"
+        "from": "2026-11-23",
+        "to": "2026-12-08"
        },
        "costRule": {
         "kind": "latestCogs",
         "note": "His settled rule of 05 Oct 2026, every book alike: COGS a unit is the latest purchase entry's quote plus its trip freight, over its units (the position engine's latestCogs; no freight typed counts as nought). The floor is that times the size and nothing else: no leak, no delivery, no time. The leak is still measured and reported, and the stack's after-leak figure is printed beside the floor as information only."
        },
        "latest": {
-        "rid": "p077",
-        "date": "2026-12-07",
-        "quote": 700,
-        "freight": 0,
+        "rid": "p079",
+        "date": "2026-12-08",
+        "quote": 600,
+        "freight": 25,
         "units": 12.5,
-        "rate": 56
+        "rate": 50
        },
        "costBasis": {
         "freightPerTrip": {
@@ -24974,15 +25696,15 @@
          "rm": 0
         },
         "deliveredShare": {
-         "v": 0.40930232558139534
+         "v": 0.4260089686098655
         }
        },
        "attrib": 1,
-       "shrinkRate": 0.10753350793406255,
+       "shrinkRate": 0.0894387263600872,
        "avgDel": {
-        "n": 341,
-        "kg": 833.31,
-        "mean": 2.4437
+        "n": 349,
+        "kg": 846.31,
+        "mean": 2.425
        }
       },
       "policy": {
@@ -25260,7 +25982,7 @@
       {
        "q": 0.5,
        "prices": [
-        35,
+        30,
         70
        ],
        "fixed": false,
@@ -25269,7 +25991,7 @@
       {
        "q": 1,
        "prices": [
-        70,
+        60,
         120
        ],
        "fixed": false,
@@ -25278,7 +26000,7 @@
       {
        "q": 1.5,
        "prices": [
-        105,
+        90,
         175
        ],
        "fixed": false,
@@ -25287,7 +26009,7 @@
       {
        "q": 2,
        "prices": [
-        140,
+        120,
         225
        ],
        "fixed": false,
@@ -25296,7 +26018,7 @@
       {
        "q": 2.5,
        "prices": [
-        175,
+        150,
         275
        ],
        "fixed": false,
@@ -25305,7 +26027,7 @@
       {
        "q": 3,
        "prices": [
-        210,
+        180,
         315
        ],
        "fixed": false,
@@ -25314,7 +26036,7 @@
       {
        "q": 3.5,
        "prices": [
-        240,
+        210,
         360
        ],
        "fixed": false,
@@ -25323,7 +26045,7 @@
       {
        "q": 4,
        "prices": [
-        275,
+        240,
         400
        ],
        "fixed": false,
@@ -25332,7 +26054,7 @@
       {
        "q": 4.5,
        "prices": [
-        310,
+        270,
         445
        ],
        "fixed": false,
@@ -25341,7 +26063,7 @@
       {
        "q": 5,
        "prices": [
-        345,
+        300,
         485
        ],
        "fixed": false,
@@ -25350,7 +26072,7 @@
       {
        "q": 6.25,
        "prices": [
-        430,
+        375,
         580
        ],
        "fixed": false,
@@ -25359,7 +26081,7 @@
       {
        "q": 12.5,
        "prices": [
-        860,
+        750,
         1000
        ],
        "fixed": false,
@@ -25454,43 +26176,43 @@
       "CS6-PER": [
        [
         0.5,
-        60
+        65
        ],
        [
         1,
-        105
+        110
        ],
        [
         1.5,
-        150
+        165
        ],
        [
         2,
-        195
+        210
        ],
        [
         2.5,
-        235
+        260
        ],
        [
         3,
-        270
+        300
        ],
        [
         4,
-        345
+        380
        ],
        [
         5,
-        420
+        460
        ],
        [
         6.25,
-        500
+        550
        ],
        [
         12.5,
-        875
+        955
        ]
       ],
       "CE4-CHE": [
@@ -25577,48 +26299,6 @@
         940
        ]
       ],
-      "CZ4-MK": [
-       [
-        0.5,
-        60
-       ],
-       [
-        1,
-        105
-       ],
-       [
-        1.5,
-        155
-       ],
-       [
-        2,
-        200
-       ],
-       [
-        2.5,
-        245
-       ],
-       [
-        3,
-        280
-       ],
-       [
-        4,
-        355
-       ],
-       [
-        5,
-        430
-       ],
-       [
-        6.25,
-        520
-       ],
-       [
-        12.5,
-        900
-       ]
-      ],
       "CM4-MK": [
        [
         0.5,
@@ -25659,6 +26339,48 @@
        [
         12.5,
         1065
+       ]
+      ],
+      "CZ4-MK": [
+       [
+        0.5,
+        60
+       ],
+       [
+        1,
+        105
+       ],
+       [
+        1.5,
+        155
+       ],
+       [
+        2,
+        200
+       ],
+       [
+        2.5,
+        245
+       ],
+       [
+        3,
+        280
+       ],
+       [
+        4,
+        355
+       ],
+       [
+        5,
+        430
+       ],
+       [
+        6.25,
+        520
+       ],
+       [
+        12.5,
+        900
        ]
       ],
       "CJ4-BJ": [
@@ -26120,7 +26842,7 @@
        ],
        [
         12.5,
-        830
+        825
        ]
       ],
       "CI4-OKR": [
@@ -26456,7 +27178,7 @@
        ],
        [
         12.5,
-        820
+        815
        ]
       ],
       "CH4-KS": [
@@ -26540,7 +27262,7 @@
        ],
        [
         12.5,
-        830
+        825
        ]
       ],
       "CE5-SA": [
@@ -26669,6 +27391,48 @@
         1090
        ]
       ],
+      "CF7-KUC": [
+       [
+        0.5,
+        60
+       ],
+       [
+        1,
+        110
+       ],
+       [
+        1.5,
+        160
+       ],
+       [
+        2,
+        205
+       ],
+       [
+        2.5,
+        250
+       ],
+       [
+        3,
+        290
+       ],
+       [
+        4,
+        370
+       ],
+       [
+        5,
+        445
+       ],
+       [
+        6.25,
+        535
+       ],
+       [
+        12.5,
+        930
+       ]
+      ],
       "CG5-SB": [
        [
         0.5,
@@ -26751,48 +27515,6 @@
        [
         12.5,
         850
-       ]
-      ],
-      "CF7-KUC": [
-       [
-        0.5,
-        70
-       ],
-       [
-        1,
-        120
-       ],
-       [
-        1.5,
-        175
-       ],
-       [
-        2,
-        225
-       ],
-       [
-        2.5,
-        275
-       ],
-       [
-        3,
-        315
-       ],
-       [
-        4,
-        400
-       ],
-       [
-        5,
-        485
-       ],
-       [
-        6.25,
-        580
-       ],
-       [
-        12.5,
-        1000
        ]
       ],
       "CZ6-WM": [
@@ -27005,6 +27727,48 @@
         1130
        ]
       ],
+      "CK5-PUD": [
+       [
+        0.5,
+        70
+       ],
+       [
+        1,
+        120
+       ],
+       [
+        1.5,
+        175
+       ],
+       [
+        2,
+        225
+       ],
+       [
+        2.5,
+        275
+       ],
+       [
+        3,
+        315
+       ],
+       [
+        4,
+        400
+       ],
+       [
+        5,
+        485
+       ],
+       [
+        6.25,
+        580
+       ],
+       [
+        12.5,
+        1000
+       ]
+      ],
       "CA5-SEN": [
        [
         0.5,
@@ -27131,6 +27895,48 @@
         890
        ]
       ],
+      "CD7-MK": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        130
+       ],
+       [
+        1.5,
+        185
+       ],
+       [
+        2,
+        240
+       ],
+       [
+        2.5,
+        295
+       ],
+       [
+        3,
+        335
+       ],
+       [
+        4,
+        430
+       ],
+       [
+        5,
+        515
+       ],
+       [
+        6.25,
+        620
+       ],
+       [
+        12.5,
+        1065
+       ]
+      ],
       "CH6-WM": [
        [
         0.5,
@@ -27171,6 +27977,48 @@
        [
         12.5,
         985
+       ]
+      ],
+      "CA6-BB": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        130
+       ],
+       [
+        1.5,
+        185
+       ],
+       [
+        2,
+        240
+       ],
+       [
+        2.5,
+        295
+       ],
+       [
+        3,
+        335
+       ],
+       [
+        4,
+        430
+       ],
+       [
+        5,
+        515
+       ],
+       [
+        6.25,
+        620
+       ],
+       [
+        12.5,
+        1065
        ]
       ],
       "CA4-SJ": [
@@ -27548,7 +28396,7 @@
        ],
        [
         12.5,
-        820
+        815
        ]
       ],
       "CB7-BJ": [
@@ -27590,7 +28438,7 @@
        ],
        [
         12.5,
-        820
+        815
        ]
       ],
       "CW6-OKR": [
@@ -27928,6 +28776,48 @@
         12.5,
         1065
        ]
+      ],
+      "CH6-SER": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        130
+       ],
+       [
+        1.5,
+        185
+       ],
+       [
+        2,
+        240
+       ],
+       [
+        2.5,
+        295
+       ],
+       [
+        3,
+        335
+       ],
+       [
+        4,
+        430
+       ],
+       [
+        5,
+        515
+       ],
+       [
+        6.25,
+        620
+       ],
+       [
+        12.5,
+        1065
+       ]
       ]
      },
      "partners": [
@@ -27937,11 +28827,11 @@
      "lift": {
       "CS6-BS": -0.3,
       "CM4-TO": "partner",
-      "CS6-PER": -0.45,
+      "CS6-PER": -0.15,
       "CE4-CHE": -0.55,
       "CK4-SEN": -0.2,
-      "CZ4-MK": -0.35,
       "CM4-MK": 0.3,
+      "CZ4-MK": -0.35,
       "CJ4-BJ": -0.5,
       "CZ5-TM": -0.55,
       "CA2-SEN": "partner",
@@ -27966,18 +28856,21 @@
       "CE5-SA": -0.35,
       "CF5-WM": 0,
       "CS5-KLC": 0.4,
+      "CF7-KUC": -0.25,
       "CG5-SB": -0.35,
       "CY2-NIL": -0.55,
-      "CF7-KUC": 0,
       "CZ6-WM": -0.4,
       "CA6-CYB": -0.5,
       "CA3-KP": 0,
       "CV3-DAM": 0.3,
       "CM4-CHE": 0.55,
+      "CK5-PUD": 0,
       "CA5-SEN": -0.05,
       "CJ4-OKR": 0,
       "CH4-MAL": -0.4,
+      "CD7-MK": 0.3,
       "CH6-WM": -0.05,
+      "CA6-BB": 0.3,
       "CA4-SJ": 0.75,
       "CN5-TAI": -0.4,
       "CH5-KLC": 0.5,
@@ -27995,12 +28888,13 @@
       "CJ5-CHE": 0,
       "CAY4-DAM": 0.17,
       "CA3-PJ": 0.25,
-      "CN3-PJ": 0.3
+      "CN3-PJ": 0.3,
+      "CH6-SER": 0.3
      },
      "suggest": {
       "CS6-BS": {
-       "pct": -0.3,
-       "why": "good record"
+       "pct": 0.1,
+       "why": "paid late"
       },
       "CS6-PER": {
        "pct": -0.3,
@@ -28014,13 +28908,13 @@
        "pct": -0.3,
        "why": "good record"
       },
-      "CZ4-MK": {
-       "pct": -0.15,
-       "why": "good record"
-      },
       "CM4-MK": {
        "pct": 0.3,
        "why": "written off"
+      },
+      "CZ4-MK": {
+       "pct": -0.15,
+       "why": "good record"
       },
       "CJ4-BJ": {
        "pct": 0.1,
@@ -28063,7 +28957,7 @@
        "why": ""
       },
       "CI4-OKR": {
-       "pct": -0.2,
+       "pct": -0.15,
        "why": "good record"
       },
       "CB8-SEG": {
@@ -28114,16 +29008,16 @@
        "pct": 0.25,
        "why": "paid 11% over, good record"
       },
+      "CF7-KUC": {
+       "pct": -0.25,
+       "why": "good record"
+      },
       "CG5-SB": {
        "pct": 0,
        "why": ""
       },
       "CY2-NIL": {
        "pct": -0.15,
-       "why": "good record"
-      },
-      "CF7-KUC": {
-       "pct": -0.25,
        "why": "good record"
       },
       "CZ6-WM": {
@@ -28146,6 +29040,10 @@
        "pct": 0.45,
        "why": "paid 16% over, good record"
       },
+      "CK5-PUD": {
+       "pct": 0,
+       "why": ""
+      },
       "CA5-SEN": {
        "pct": 0,
        "why": ""
@@ -28158,7 +29056,15 @@
        "pct": -0.1,
        "why": "good record"
       },
+      "CD7-MK": {
+       "pct": 0,
+       "why": ""
+      },
       "CH6-WM": {
+       "pct": 0,
+       "why": ""
+      },
+      "CA6-BB": {
        "pct": 0,
        "why": ""
       },
@@ -28233,55 +29139,36 @@
       "CN3-PJ": {
        "pct": 0,
        "why": ""
+      },
+      "CH6-SER": {
+       "pct": 0,
+       "why": ""
       }
      },
      "market": {
-      "day": "2026-12-08",
+      "day": "2026-12-09",
       "k": 0,
       "on": true,
-      "why": "Median 0: 0.0 days of cover, held at nought or under: margin a day fell two weeks running while the move was up; pace 42% above normal, said and not priced."
+      "why": "Median 0: 0.0 days of cover, held at nought or under: margin a day fell two weeks running while the move was up; pace 51% above normal, said and not priced."
      },
      "habits": {
-      "CM4-MK": {
-       "state": "lapsed",
-       "gap": 7,
-       "usual": 2.1,
-       "last": "2026-11-04",
-       "since": 34,
-       "next": "2026-11-11",
-       "margin30": 442.96,
-       "owes": 0,
-       "writeOff": true,
-       "warn": {
-        "perUnit": 63.05,
-        "units30": 9.17,
-        "bigger": {
-         "q": 12.5,
-         "perUnit": 29.2,
-         "less30": 310.38
-        },
-        "tenOff": {
-         "less30": 21.83
-        }
-       }
-      },
       "CN3-WM": {
        "state": "lapsed",
        "gap": 3,
        "usual": 1,
        "last": "2026-11-02",
-       "since": 36,
+       "since": 37,
        "next": "2026-11-05",
-       "margin30": 248.08,
+       "margin30": 246.14,
        "owes": 0,
        "writeOff": true,
        "warn": {
-        "perUnit": 74,
-        "units30": 4.96,
+        "perUnit": 80,
+        "units30": 4.92,
         "bigger": {
          "q": 3,
-         "perUnit": 55.67,
-         "less30": 90.93
+         "perUnit": 61.67,
+         "less30": 90.2
         },
         "tenOff": {
          "less30": 0
@@ -28293,16 +29180,16 @@
        "gap": 10,
        "usual": 6.25,
        "last": "2026-10-09",
-       "since": 60,
+       "since": 61,
        "next": "2026-10-19",
-       "margin30": 221.31,
+       "margin30": 219.96,
        "owes": 0,
        "warn": {
-        "perUnit": 23.2,
-        "units30": 10.11,
+        "perUnit": 29.2,
+        "units30": 10.05,
         "bigger": null,
         "tenOff": {
-         "less30": 24.26
+         "less30": 24.12
         }
        }
       },
@@ -28311,18 +29198,18 @@
        "gap": 5,
        "usual": 1,
        "last": "2026-10-28",
-       "since": 41,
+       "since": 42,
        "next": "2026-11-02",
-       "margin30": 204.81,
+       "margin30": 203.56,
        "owes": 0,
        "writeOff": true,
        "warn": {
-        "perUnit": 74,
-        "units30": 5.19,
+        "perUnit": 80,
+        "units30": 5.15,
         "bigger": {
          "q": 3,
-         "perUnit": 55.67,
-         "less30": 95.15
+         "perUnit": 61.67,
+         "less30": 94.42
         },
         "tenOff": {
          "less30": 0
@@ -28334,21 +29221,21 @@
        "gap": 4,
        "usual": 0.5,
        "last": "2026-08-24",
-       "since": 106,
+       "since": 107,
        "next": "2026-08-28",
-       "margin30": 94.93,
+       "margin30": 94.3,
        "owes": 0,
        "writeOff": true,
        "warn": {
-        "perUnit": 94,
-        "units30": 1.81,
+        "perUnit": 100,
+        "units30": 1.8,
         "bigger": {
          "q": 1.5,
-         "perUnit": 67.33,
-         "less30": 48.27
+         "perUnit": 73.33,
+         "less30": 48
         },
         "tenOff": {
-         "less30": 18.1
+         "less30": 18
         }
        }
       },
@@ -28357,42 +29244,20 @@
        "gap": 3,
        "usual": 2,
        "last": "2026-12-03",
-       "since": 5,
+       "since": 6,
        "next": "2026-12-06",
-       "margin30": 474.6,
+       "margin30": 468.74,
        "owes": 0,
        "warn": {
-        "perUnit": 36.5,
-        "units30": 12.19,
+        "perUnit": 42.5,
+        "units30": 12.04,
         "bigger": {
          "q": 6.25,
-         "perUnit": 21.6,
-         "less30": 181.63
+         "perUnit": 27.6,
+         "less30": 179.4
         },
         "tenOff": {
-         "less30": 30.47
-        }
-       }
-      },
-      "CS6-PER": {
-       "state": "late",
-       "gap": 4,
-       "usual": 1.5,
-       "last": "2026-11-18",
-       "since": 20,
-       "next": "2026-11-22",
-       "margin30": 356.08,
-       "owes": 0,
-       "warn": {
-        "perUnit": 44,
-        "units30": 10.78,
-        "bigger": {
-         "q": 5,
-         "perUnit": 28,
-         "less30": 172.48
-        },
-        "tenOff": {
-         "less30": 35.93
+         "less30": 30.1
         }
        }
       },
@@ -28401,16 +29266,16 @@
        "gap": 27,
        "usual": 5,
        "last": "2026-10-27",
-       "since": 42,
+       "since": 43,
        "next": "2026-11-23",
-       "margin30": 179.77,
+       "margin30": 178.41,
        "owes": 0,
        "warn": {
-        "perUnit": 30,
-        "units30": 4.58,
+        "perUnit": 36,
+        "units30": 4.55,
         "bigger": null,
         "tenOff": {
-         "less30": 9.16
+         "less30": 9.1
         }
        }
       },
@@ -28419,42 +29284,20 @@
        "gap": 14,
        "usual": 1,
        "last": "2026-10-31",
-       "since": 38,
+       "since": 39,
        "next": "2026-11-14",
-       "margin30": 123.55,
+       "margin30": 122.23,
        "owes": 0,
        "warn": {
-        "perUnit": 54,
-        "units30": 2.26,
+        "perUnit": 60,
+        "units30": 2.23,
         "bigger": {
          "q": 3,
-         "perUnit": 37.33,
-         "less30": 37.67
+         "perUnit": 43.33,
+         "less30": 37.17
         },
         "tenOff": {
-         "less30": 11.3
-        }
-       }
-      },
-      "CA5-BAN": {
-       "state": "late",
-       "gap": 25,
-       "usual": 1.5,
-       "last": "2026-10-16",
-       "since": 53,
-       "next": "2026-11-10",
-       "margin30": 93.16,
-       "owes": 100,
-       "warn": {
-        "perUnit": 47.33,
-        "units30": 2.26,
-        "bigger": {
-         "q": 5,
-         "perUnit": 30,
-         "less30": 39.17
-        },
-        "tenOff": {
-         "less30": 7.53
+         "less30": 11.15
         }
        }
       },
@@ -28463,42 +29306,64 @@
        "gap": 2,
        "usual": 1,
        "last": "2026-12-06",
-       "since": 2,
+       "since": 3,
        "next": "2026-12-08",
-       "margin30": 684.38,
+       "margin30": 663.64,
        "owes": 0,
        "warn": {
-        "perUnit": 74,
-        "units30": 9.84,
+        "perUnit": 80,
+        "units30": 9.55,
         "bigger": {
          "q": 3,
-         "perUnit": 54,
-         "less30": 196.8
+         "perUnit": 60,
+         "less30": 191
         },
         "tenOff": {
-         "less30": 49.2
+         "less30": 47.75
         }
        }
       },
-      "CF7-KUC": {
+      "CS6-BS": {
        "state": "due",
-       "gap": 4,
+       "gap": 3,
        "usual": 1,
-       "last": "2026-12-04",
-       "since": 4,
-       "next": "2026-12-08",
-       "margin30": 212,
-       "owes": 0,
+       "last": "2026-12-06",
+       "since": 3,
+       "next": "2026-12-09",
+       "margin30": 546,
+       "owes": 120,
        "warn": {
-        "perUnit": 69,
-        "units30": 4.5,
+        "perUnit": 60,
+        "units30": 13.1,
         "bigger": {
          "q": 3,
-         "perUnit": 49,
-         "less30": 90
+         "perUnit": 45,
+         "less30": 196.5
         },
         "tenOff": {
-         "less30": 22.5
+         "less30": 65.5
+        }
+       }
+      },
+      "CA3-KP": {
+       "state": "due",
+       "gap": 6.5,
+       "usual": 0.5,
+       "last": "2026-12-02",
+       "since": 7,
+       "next": "2026-12-09",
+       "margin30": 145.38,
+       "owes": 0,
+       "warn": {
+        "perUnit": 90,
+        "units30": 1.73,
+        "bigger": {
+         "q": 1.5,
+         "perUnit": 66.67,
+         "less30": 40.37
+        },
+        "tenOff": {
+         "less30": 17.3
         }
        }
       },
@@ -28507,12 +29372,12 @@
        "gap": 6,
        "usual": 5,
        "last": "2026-12-05",
-       "since": 3,
+       "since": 4,
        "next": "2026-12-11",
        "margin30": 652.75,
        "owes": 0,
        "warn": {
-        "perUnit": 32,
+        "perUnit": 38,
         "units30": 20.25,
         "bigger": null,
         "tenOff": {
@@ -28522,45 +29387,46 @@
       },
       "CK4-SEN": {
        "state": "early",
-       "gap": 9,
-       "usual": 3.5,
-       "last": "2026-12-03",
-       "since": 5,
-       "next": "2026-12-12",
-       "margin30": 562.12,
+       "gap": 8.5,
+       "usual": 3,
+       "last": "2026-12-08",
+       "since": 1,
+       "next": "2026-12-17",
+       "margin30": 592.5,
        "owes": 0,
        "warn": {
-        "perUnit": 39.71,
-        "units30": 15.08,
+        "perUnit": 48.33,
+        "units30": 15.82,
         "bigger": {
          "q": 12.5,
-         "perUnit": 19.2,
-         "less30": 309.36
+         "perUnit": 25.2,
+         "less30": 365.97
         },
         "tenOff": {
-         "less30": 43.09
+         "less30": 52.73
         }
        }
       },
-      "CS6-BS": {
+      "CM4-MK": {
        "state": "early",
-       "gap": 3,
-       "usual": 1,
-       "last": "2026-12-06",
-       "since": 2,
-       "next": "2026-12-09",
-       "margin30": 549.66,
-       "owes": 120,
+       "gap": 7,
+       "usual": 2,
+       "last": "2026-12-08",
+       "since": 1,
+       "next": "2026-12-15",
+       "margin30": 459.84,
+       "owes": 0,
+       "writeOff": true,
        "warn": {
-        "perUnit": 54,
-        "units30": 13.19,
+        "perUnit": 70,
+        "units30": 9.54,
         "bigger": {
-         "q": 3,
-         "perUnit": 39,
-         "less30": 197.85
+         "q": 6.25,
+         "perUnit": 49.2,
+         "less30": 198.43
         },
         "tenOff": {
-         "less30": 65.95
+         "less30": 23.85
         }
        }
       },
@@ -28569,20 +29435,42 @@
        "gap": 8,
        "usual": 2.5,
        "last": "2026-12-04",
-       "since": 4,
+       "since": 5,
        "next": "2026-12-12",
-       "margin30": 433.19,
+       "margin30": 430.14,
        "owes": 0,
        "warn": {
-        "perUnit": 36,
-        "units30": 11.01,
+        "perUnit": 42,
+        "units30": 10.93,
         "bigger": {
          "q": 12.5,
-         "perUnit": 12,
-         "less30": 264.24
+         "perUnit": 18,
+         "less30": 262.32
         },
         "tenOff": {
-         "less30": 44.04
+         "less30": 43.72
+        }
+       }
+      },
+      "CS6-PER": {
+       "state": "early",
+       "gap": 4.5,
+       "usual": 1.5,
+       "last": "2026-12-08",
+       "since": 1,
+       "next": "2026-12-13",
+       "margin30": 358.64,
+       "owes": 0,
+       "warn": {
+        "perUnit": 60,
+        "units30": 10.81,
+        "bigger": {
+         "q": 5,
+         "perUnit": 42,
+         "less30": 194.58
+        },
+        "tenOff": {
+         "less30": 36.03
         }
        }
       },
@@ -28591,20 +29479,42 @@
        "gap": 5,
        "usual": 1,
        "last": "2026-12-05",
-       "since": 3,
+       "since": 4,
        "next": "2026-12-10",
-       "margin30": 352.34,
+       "margin30": 343.31,
        "owes": 0,
        "warn": {
-        "perUnit": 64,
-        "units30": 5.13,
+        "perUnit": 70,
+        "units30": 5,
         "bigger": {
          "q": 3,
-         "perUnit": 45.67,
-         "less30": 94.05
+         "perUnit": 51.67,
+         "less30": 91.67
         },
         "tenOff": {
-         "less30": 25.65
+         "less30": 25
+        }
+       }
+      },
+      "CF7-KUC": {
+       "state": "early",
+       "gap": 4,
+       "usual": 1,
+       "last": "2026-12-08",
+       "since": 1,
+       "next": "2026-12-12",
+       "margin30": 276,
+       "owes": 0,
+       "warn": {
+        "perUnit": 65,
+        "units30": 5.5,
+        "bigger": {
+         "q": 3,
+         "perUnit": 46.67,
+         "less30": 100.83
+        },
+        "tenOff": {
+         "less30": 27.5
         }
        }
       },
@@ -28613,38 +29523,16 @@
        "gap": 38,
        "usual": 5,
        "last": "2026-11-07",
-       "since": 31,
+       "since": 32,
        "next": "2026-12-15",
-       "margin30": 165.79,
+       "margin30": 164.55,
        "owes": 0,
        "warn": {
-        "perUnit": 30,
-        "units30": 4.51,
+        "perUnit": 36,
+        "units30": 4.48,
         "bigger": null,
         "tenOff": {
-         "less30": 9.02
-        }
-       }
-      },
-      "CA3-KP": {
-       "state": "early",
-       "gap": 6.5,
-       "usual": 0.5,
-       "last": "2026-12-02",
-       "since": 6,
-       "next": "2026-12-09",
-       "margin30": 148.24,
-       "owes": 0,
-       "warn": {
-        "perUnit": 84,
-        "units30": 1.76,
-        "bigger": {
-         "q": 1.5,
-         "perUnit": 60.67,
-         "less30": 41.07
-        },
-        "tenOff": {
-         "less30": 17.6
+         "less30": 8.96
         }
        }
       },
@@ -28653,17 +29541,17 @@
        "gap": 17.5,
        "usual": 1,
        "last": "2026-12-06",
-       "since": 2,
+       "since": 3,
        "next": "2026-12-24",
-       "margin30": 125.5,
+       "margin30": 124.36,
        "owes": 0,
        "warn": {
-        "perUnit": 39,
-        "units30": 3.03,
+        "perUnit": 45,
+        "units30": 3,
         "bigger": {
          "q": 3,
-         "perUnit": 27.33,
-         "less30": 35.35
+         "perUnit": 33.33,
+         "less30": 35
         },
         "tenOff": {
          "less30": 0
@@ -28675,20 +29563,20 @@
        "gap": 30,
        "usual": 2,
        "last": "2026-12-02",
-       "since": 6,
+       "since": 7,
        "next": "2027-01-01",
-       "margin30": 109.29,
+       "margin30": 108.51,
        "owes": 0,
        "warn": {
-        "perUnit": 36.5,
-        "units30": 2.57,
+        "perUnit": 42.5,
+        "units30": 2.55,
         "bigger": {
          "q": 6.25,
-         "perUnit": 20.8,
-         "less30": 40.35
+         "perUnit": 26.8,
+         "less30": 40.03
         },
         "tenOff": {
-         "less30": 6.42
+         "less30": 6.38
         }
        }
       },
@@ -28697,20 +29585,20 @@
        "gap": 26,
        "usual": 1.75,
        "last": "2026-11-29",
-       "since": 9,
+       "since": 10,
        "next": "2026-12-25",
-       "margin30": 104.49,
+       "margin30": 103.74,
        "owes": 0,
        "warn": {
-        "perUnit": 52.57,
-        "units30": 2.14,
+        "perUnit": 58.57,
+        "units30": 2.13,
         "bigger": {
          "q": 6.25,
-         "perUnit": 32,
-         "less30": 44.02
+         "perUnit": 38,
+         "less30": 43.82
         },
         "tenOff": {
-         "less30": 12.23
+         "less30": 12.17
         }
        }
       },
@@ -28719,20 +29607,42 @@
        "gap": 9,
        "usual": 1,
        "last": "2026-12-06",
-       "since": 2,
+       "since": 3,
        "next": "2026-12-15",
-       "margin30": 104.31,
+       "margin30": 103.63,
        "owes": 0,
        "warn": {
-        "perUnit": 34,
-        "units30": 3.21,
+        "perUnit": 40,
+        "units30": 3.19,
         "bigger": {
          "q": 3,
-         "perUnit": 20.67,
-         "less30": 42.8
+         "perUnit": 26.67,
+         "less30": 42.53
         },
         "tenOff": {
          "less30": 0
+        }
+       }
+      },
+      "CA5-BAN": {
+       "state": "early",
+       "gap": 29.5,
+       "usual": 1,
+       "last": "2026-12-08",
+       "since": 1,
+       "next": "2027-01-07",
+       "margin30": 102.31,
+       "owes": 0,
+       "warn": {
+        "perUnit": 60,
+        "units30": 2.46,
+        "bigger": {
+         "q": 3,
+         "perUnit": 43.33,
+         "less30": 41
+        },
+        "tenOff": {
+         "less30": 12.3
         }
        }
       },
@@ -28741,20 +29651,20 @@
        "gap": 21,
        "usual": 1.5,
        "last": "2026-12-01",
-       "since": 7,
+       "since": 8,
        "next": "2026-12-22",
-       "margin30": 103.3,
+       "margin30": 102.24,
        "owes": 0,
        "warn": {
-        "perUnit": 60.67,
-        "units30": 1.86,
+        "perUnit": 66.67,
+        "units30": 1.84,
         "bigger": {
          "q": 5,
-         "perUnit": 41,
-         "less30": 36.58
+         "perUnit": 47,
+         "less30": 36.19
         },
         "tenOff": {
-         "less30": 12.4
+         "less30": 12.27
         }
        }
       },
@@ -28763,17 +29673,17 @@
        "gap": 39,
        "usual": 1,
        "last": "2026-12-01",
-       "since": 7,
+       "since": 8,
        "next": "2027-01-09",
-       "margin30": 46.93,
+       "margin30": 46.6,
        "owes": 0,
        "warn": {
-        "perUnit": 49,
-        "units30": 1.29,
+        "perUnit": 55,
+        "units30": 1.28,
         "bigger": {
          "q": 3,
-         "perUnit": 35.67,
-         "less30": 17.2
+         "perUnit": 41.67,
+         "less30": 17.07
         },
         "tenOff": {
          "less30": 0
@@ -28791,84 +29701,84 @@
      "buyers": {
       "weeks": [
        {
-        "from": "2026-10-13",
-        "to": "2026-10-20",
+        "from": "2026-10-14",
+        "to": "2026-10-21",
         "count": 1,
         "introduced": 0,
         "back": 1
        },
        {
-        "from": "2026-10-20",
-        "to": "2026-10-27",
+        "from": "2026-10-21",
+        "to": "2026-10-28",
         "count": 1,
         "introduced": 0,
         "back": 0
        },
        {
-        "from": "2026-10-27",
-        "to": "2026-11-03",
-        "count": 2,
+        "from": "2026-10-28",
+        "to": "2026-11-04",
+        "count": 3,
         "introduced": 0,
         "back": 1
        },
        {
-        "from": "2026-11-03",
-        "to": "2026-11-10",
-        "count": 2,
+        "from": "2026-11-04",
+        "to": "2026-11-11",
+        "count": 1,
         "introduced": 0,
         "back": 1
        },
        {
-        "from": "2026-11-10",
-        "to": "2026-11-17",
+        "from": "2026-11-11",
+        "to": "2026-11-18",
         "count": 2,
         "introduced": 0,
         "back": 2
        },
        {
-        "from": "2026-11-17",
-        "to": "2026-11-24",
+        "from": "2026-11-18",
+        "to": "2026-11-25",
         "count": 3,
         "introduced": 0,
         "back": 1
        },
        {
-        "from": "2026-11-24",
-        "to": "2026-12-01",
-        "count": 0,
+        "from": "2026-11-25",
+        "to": "2026-12-02",
+        "count": 2,
         "introduced": 0,
         "back": 0
        },
        {
-        "from": "2026-12-01",
-        "to": "2026-12-08",
-        "count": 3,
+        "from": "2026-12-02",
+        "to": "2026-12-09",
+        "count": 2,
         "introduced": 0,
         "back": 0
        }
       ],
-      "mean": 1.75,
+      "mean": 1.88,
       "thin": false
      }
     },
     "oil": {
-     "stockCost": 7,
-     "replCost": 7,
+     "stockCost": 7.3333,
+     "replCost": 7.33,
      "floors": {
       "10": {
-       "floor": 70
+       "floor": 75
       },
       "20": {
-       "floor": 140
+       "floor": 150
       },
       "30": {
-       "floor": 210
+       "floor": 220
       },
       "40": {
-       "floor": 280
+       "floor": 295
       },
       "50": {
-       "floor": 350
+       "floor": 370
       }
      },
      "inputs": {
@@ -28898,14 +29808,14 @@
          "why": "Locked on the first oil lot, the day it landed."
         },
         "cur": {
-         "qty": 60,
-         "total": 420,
-         "rate": 7,
-         "date": "2026-12-06",
+         "qty": 30,
+         "total": 220,
+         "rate": 7.3333,
+         "date": "2026-12-08",
          "sup": "SM4-KEP"
         },
-        "days": 124,
-        "sinceLot": 124
+        "days": 125,
+        "sinceLot": 125
        },
        "lockBase": {
         "lockedOn": "2026-08-06",
@@ -28932,35 +29842,35 @@
         "shrink": null
        },
        "lot": {
-        "qty": 60,
-        "total": 420,
-        "rate": 7,
-        "date": "2026-12-06",
+        "qty": 30,
+        "total": 220,
+        "rate": 7.3333,
+        "date": "2026-12-08",
         "sup": "SM4-KEP"
        },
-       "meanLot": 58.8235294117647,
+       "meanLot": 57.22222222222222,
        "quoteRate": 10,
-       "repl": 7.17,
-       "freightRate": 0.4,
+       "repl": 7.04,
+       "freightRate": 0.2706,
        "leak": {
-        "ratio": 0.068,
-        "leak": 17,
-        "sold": 250,
+        "ratio": 0.0769,
+        "leak": 20,
+        "sold": 260,
         "cycles": 3,
-        "from": "2026-11-26",
-        "to": "2026-12-07"
+        "from": "2026-11-28",
+        "to": "2026-12-08"
        },
        "costRule": {
         "kind": "latestCogs",
         "note": "His settled rule of 05 Oct 2026, every book alike: COGS a unit is the latest purchase entry's quote plus its trip freight, over its units (the position engine's latestCogs; no freight typed counts as nought). The floor is that times the size and nothing else: no leak, no delivery, no time. The leak is still measured and reported, and the stack's after-leak figure is printed beside the floor as information only."
        },
        "latest": {
-        "rid": "p075",
-        "date": "2026-12-06",
-        "quote": 420,
+        "rid": "p080",
+        "date": "2026-12-08",
+        "quote": 220,
         "freight": 0,
-        "units": 60,
-        "rate": 7
+        "units": 30,
+        "rate": 7.3333
        },
        "costBasis": {
         "freightPerTrip": {
@@ -28970,15 +29880,15 @@
          "rm": 0
         },
         "deliveredShare": {
-         "v": 0.6388888888888888
+         "v": 0.6486486486486487
         }
        },
        "attrib": 1,
-       "shrinkRate": 0.21572139303482588,
+       "shrinkRate": 0.2191304347826087,
        "avgDel": {
-        "n": 46,
-        "kg": 751,
-        "mean": 16.3261
+        "n": 47,
+        "kg": 771,
+        "mean": 16.4043
        }
       },
       "policy": {
@@ -29099,7 +30009,7 @@
       {
        "q": 10,
        "prices": [
-        70,
+        80,
         130
        ],
        "fixed": true
@@ -29107,7 +30017,7 @@
       {
        "q": 20,
        "prices": [
-        140,
+        150,
         240
        ],
        "fixed": true
@@ -29115,7 +30025,7 @@
       {
        "q": 30,
        "prices": [
-        210,
+        220,
         330
        ],
        "fixed": true
@@ -29123,7 +30033,7 @@
       {
        "q": 40,
        "prices": [
-        280,
+        300,
         400
        ],
        "fixed": true
@@ -29131,7 +30041,7 @@
       {
        "q": 50,
        "prices": [
-        350,
+        370,
         450
        ],
        "fixed": true
@@ -29248,28 +30158,6 @@
         450
        ]
       ],
-      "CZ4-MK": [
-       [
-        10,
-        120
-       ],
-       [
-        20,
-        220
-       ],
-       [
-        30,
-        310
-       ],
-       [
-        40,
-        380
-       ],
-       [
-        50,
-        430
-       ]
-      ],
       "CM4-MK": [
        [
         10,
@@ -29290,6 +30178,28 @@
        [
         50,
         450
+       ]
+      ],
+      "CZ4-MK": [
+       [
+        10,
+        120
+       ],
+       [
+        20,
+        220
+       ],
+       [
+        30,
+        310
+       ],
+       [
+        40,
+        380
+       ],
+       [
+        50,
+        430
        ]
       ],
       "CJ4-BJ": [
@@ -29820,6 +30730,28 @@
         450
        ]
       ],
+      "CF7-KUC": [
+       [
+        10,
+        130
+       ],
+       [
+        20,
+        240
+       ],
+       [
+        30,
+        330
+       ],
+       [
+        40,
+        400
+       ],
+       [
+        50,
+        450
+       ]
+      ],
       "CG5-SB": [
        [
         10,
@@ -29843,28 +30775,6 @@
        ]
       ],
       "CY2-NIL": [
-       [
-        10,
-        130
-       ],
-       [
-        20,
-        240
-       ],
-       [
-        30,
-        330
-       ],
-       [
-        40,
-        400
-       ],
-       [
-        50,
-        450
-       ]
-      ],
-      "CF7-KUC": [
        [
         10,
         130
@@ -29996,6 +30906,28 @@
         450
        ]
       ],
+      "CK5-PUD": [
+       [
+        10,
+        130
+       ],
+       [
+        20,
+        240
+       ],
+       [
+        30,
+        330
+       ],
+       [
+        40,
+        400
+       ],
+       [
+        50,
+        450
+       ]
+      ],
       "CA5-SEN": [
        [
         10,
@@ -30062,7 +30994,51 @@
         450
        ]
       ],
+      "CD7-MK": [
+       [
+        10,
+        130
+       ],
+       [
+        20,
+        240
+       ],
+       [
+        30,
+        330
+       ],
+       [
+        40,
+        400
+       ],
+       [
+        50,
+        450
+       ]
+      ],
       "CH6-WM": [
+       [
+        10,
+        130
+       ],
+       [
+        20,
+        240
+       ],
+       [
+        30,
+        330
+       ],
+       [
+        40,
+        400
+       ],
+       [
+        50,
+        450
+       ]
+      ],
+      "CA6-BB": [
        [
         10,
         130
@@ -30479,6 +31455,28 @@
         50,
         450
        ]
+      ],
+      "CH6-SER": [
+       [
+        10,
+        130
+       ],
+       [
+        20,
+        240
+       ],
+       [
+        30,
+        330
+       ],
+       [
+        40,
+        400
+       ],
+       [
+        50,
+        450
+       ]
       ]
      },
      "partners": [
@@ -30491,8 +31489,8 @@
       "CS6-PER": 0,
       "CE4-CHE": 0,
       "CK4-SEN": 0,
-      "CZ4-MK": -0.1,
       "CM4-MK": 0,
+      "CZ4-MK": -0.1,
       "CJ4-BJ": 0,
       "CZ5-TM": 0,
       "CA2-SEN": "partner",
@@ -30517,18 +31515,21 @@
       "CE5-SA": 0,
       "CF5-WM": 0,
       "CS5-KLC": 0,
+      "CF7-KUC": 0,
       "CG5-SB": 0,
       "CY2-NIL": 0,
-      "CF7-KUC": 0,
       "CZ6-WM": 0,
       "CA6-CYB": 0,
       "CA3-KP": 0,
       "CV3-DAM": 0,
       "CM4-CHE": 0,
+      "CK5-PUD": 0,
       "CA5-SEN": 0,
       "CJ4-OKR": 0,
       "CH4-MAL": 0,
+      "CD7-MK": 0,
       "CH6-WM": 0,
+      "CA6-BB": 0,
       "CA4-SJ": 0,
       "CN5-TAI": 0,
       "CH5-KLC": 0,
@@ -30546,7 +31547,8 @@
       "CJ5-CHE": 0,
       "CAY4-DAM": 0,
       "CA3-PJ": 0,
-      "CN3-PJ": 0
+      "CN3-PJ": 0,
+      "CH6-SER": 0
      },
      "suggest": null
     },
@@ -30929,28 +31931,6 @@
         1500
        ]
       ],
-      "CZ4-MK": [
-       [
-        1,
-        50
-       ],
-       [
-        5,
-        250
-       ],
-       [
-        10,
-        489
-       ],
-       [
-        20,
-        969
-       ],
-       [
-        30,
-        1375
-       ]
-      ],
       "CM4-MK": [
        [
         1,
@@ -30971,6 +31951,28 @@
        [
         30,
         1500
+       ]
+      ],
+      "CZ4-MK": [
+       [
+        1,
+        50
+       ],
+       [
+        5,
+        250
+       ],
+       [
+        10,
+        489
+       ],
+       [
+        20,
+        969
+       ],
+       [
+        30,
+        1375
        ]
       ],
       "CJ4-BJ": [
@@ -31501,6 +32503,28 @@
         1500
        ]
       ],
+      "CF7-KUC": [
+       [
+        1,
+        60
+       ],
+       [
+        5,
+        300
+       ],
+       [
+        10,
+        550
+       ],
+       [
+        20,
+        1100
+       ],
+       [
+        30,
+        1500
+       ]
+      ],
       "CG5-SB": [
        [
         1,
@@ -31524,28 +32548,6 @@
        ]
       ],
       "CY2-NIL": [
-       [
-        1,
-        60
-       ],
-       [
-        5,
-        300
-       ],
-       [
-        10,
-        550
-       ],
-       [
-        20,
-        1100
-       ],
-       [
-        30,
-        1500
-       ]
-      ],
-      "CF7-KUC": [
        [
         1,
         60
@@ -31677,6 +32679,28 @@
         1500
        ]
       ],
+      "CK5-PUD": [
+       [
+        1,
+        60
+       ],
+       [
+        5,
+        300
+       ],
+       [
+        10,
+        550
+       ],
+       [
+        20,
+        1100
+       ],
+       [
+        30,
+        1500
+       ]
+      ],
       "CA5-SEN": [
        [
         1,
@@ -31743,7 +32767,51 @@
         1500
        ]
       ],
+      "CD7-MK": [
+       [
+        1,
+        60
+       ],
+       [
+        5,
+        300
+       ],
+       [
+        10,
+        550
+       ],
+       [
+        20,
+        1100
+       ],
+       [
+        30,
+        1500
+       ]
+      ],
       "CH6-WM": [
+       [
+        1,
+        60
+       ],
+       [
+        5,
+        300
+       ],
+       [
+        10,
+        550
+       ],
+       [
+        20,
+        1100
+       ],
+       [
+        30,
+        1500
+       ]
+      ],
+      "CA6-BB": [
        [
         1,
         60
@@ -32160,6 +33228,28 @@
         30,
         1500
        ]
+      ],
+      "CH6-SER": [
+       [
+        1,
+        60
+       ],
+       [
+        5,
+        300
+       ],
+       [
+        10,
+        550
+       ],
+       [
+        20,
+        1100
+       ],
+       [
+        30,
+        1500
+       ]
       ]
      },
      "partners": [
@@ -32172,8 +33262,8 @@
       "CS6-PER": 0,
       "CE4-CHE": 0,
       "CK4-SEN": 0,
-      "CZ4-MK": -0.25,
       "CM4-MK": 0,
+      "CZ4-MK": -0.25,
       "CJ4-BJ": 0,
       "CZ5-TM": 0,
       "CA2-SEN": "partner",
@@ -32198,18 +33288,21 @@
       "CE5-SA": 0,
       "CF5-WM": 0,
       "CS5-KLC": 0,
+      "CF7-KUC": 0,
       "CG5-SB": 0,
       "CY2-NIL": 0,
-      "CF7-KUC": 0,
       "CZ6-WM": 0,
       "CA6-CYB": 0,
       "CA3-KP": 0,
       "CV3-DAM": 0,
       "CM4-CHE": 0,
+      "CK5-PUD": 0,
       "CA5-SEN": 0,
       "CJ4-OKR": 0,
       "CH4-MAL": 0,
+      "CD7-MK": 0,
       "CH6-WM": 0,
+      "CA6-BB": 0,
       "CA4-SJ": 0,
       "CN5-TAI": 0,
       "CH5-KLC": 0,
@@ -32227,7 +33320,8 @@
       "CJ5-CHE": 0,
       "CAY4-DAM": 0,
       "CA3-PJ": 0,
-      "CN3-PJ": 0
+      "CN3-PJ": 0,
+      "CH6-SER": 0
      },
      "suggest": null
     },
@@ -32304,15 +33398,15 @@
          "rm": 0
         },
         "deliveredShare": {
-         "v": 0.4444444444444444
+         "v": 0.44680851063829785
         }
        },
        "attrib": 1,
        "shrinkRate": 0.1575,
        "avgDel": {
-        "n": 47,
-        "kg": 268,
-        "mean": 5.7021
+        "n": 49,
+        "kg": 289,
+        "mean": 5.898
        }
       },
       "policy": {
@@ -32511,7 +33605,7 @@
         60
        ]
       ],
-      "CZ4-MK": [
+      "CM4-MK": [
        [
         1,
         8
@@ -32525,7 +33619,7 @@
         60
        ]
       ],
-      "CM4-MK": [
+      "CZ4-MK": [
        [
         1,
         8
@@ -32875,6 +33969,20 @@
         60
        ]
       ],
+      "CF7-KUC": [
+       [
+        1,
+        8
+       ],
+       [
+        5,
+        35
+       ],
+       [
+        10,
+        60
+       ]
+      ],
       "CG5-SB": [
        [
         1,
@@ -32890,20 +33998,6 @@
        ]
       ],
       "CY2-NIL": [
-       [
-        1,
-        8
-       ],
-       [
-        5,
-        35
-       ],
-       [
-        10,
-        60
-       ]
-      ],
-      "CF7-KUC": [
        [
         1,
         8
@@ -32987,6 +34081,20 @@
         60
        ]
       ],
+      "CK5-PUD": [
+       [
+        1,
+        8
+       ],
+       [
+        5,
+        35
+       ],
+       [
+        10,
+        60
+       ]
+      ],
       "CA5-SEN": [
        [
         1,
@@ -33029,7 +34137,35 @@
         60
        ]
       ],
+      "CD7-MK": [
+       [
+        1,
+        8
+       ],
+       [
+        5,
+        35
+       ],
+       [
+        10,
+        60
+       ]
+      ],
       "CH6-WM": [
+       [
+        1,
+        8
+       ],
+       [
+        5,
+        35
+       ],
+       [
+        10,
+        60
+       ]
+      ],
+      "CA6-BB": [
        [
         1,
         8
@@ -33294,6 +34430,20 @@
         10,
         60
        ]
+      ],
+      "CH6-SER": [
+       [
+        1,
+        8
+       ],
+       [
+        5,
+        35
+       ],
+       [
+        10,
+        60
+       ]
       ]
      },
      "partners": [
@@ -33306,8 +34456,8 @@
       "CS6-PER": 0,
       "CE4-CHE": 0,
       "CK4-SEN": 0,
-      "CZ4-MK": 0,
       "CM4-MK": 0,
+      "CZ4-MK": 0,
       "CJ4-BJ": 0,
       "CZ5-TM": 0,
       "CA2-SEN": "partner",
@@ -33332,18 +34482,21 @@
       "CE5-SA": 0,
       "CF5-WM": 0,
       "CS5-KLC": 0,
+      "CF7-KUC": 0,
       "CG5-SB": 0,
       "CY2-NIL": 0,
-      "CF7-KUC": 0,
       "CZ6-WM": 0,
       "CA6-CYB": 0,
       "CA3-KP": 0,
       "CV3-DAM": 0,
       "CM4-CHE": 0,
+      "CK5-PUD": 0,
       "CA5-SEN": 0,
       "CJ4-OKR": 0,
       "CH4-MAL": 0,
+      "CD7-MK": 0,
       "CH6-WM": 0,
+      "CA6-BB": 0,
       "CA4-SJ": 0,
       "CN5-TAI": 0,
       "CH5-KLC": 0,
@@ -33361,7 +34514,8 @@
       "CJ5-CHE": 0,
       "CAY4-DAM": 0,
       "CA3-PJ": 0,
-      "CN3-PJ": 0
+      "CN3-PJ": 0,
+      "CH6-SER": 0
      },
      "suggest": null
     },
@@ -33416,10 +34570,10 @@
        "leak": {
         "ratio": 0,
         "leak": 0,
-        "sold": 2,
+        "sold": 13,
         "cycles": 3,
         "from": null,
-        "to": "2026-11-02"
+        "to": "2026-12-08"
        },
        "costRule": {
         "kind": "latestCogs",
@@ -33445,7 +34599,7 @@
         }
        },
        "attrib": 1,
-       "shrinkRate": 0,
+       "shrinkRate": 0.06666666666666667,
        "avgDel": {
         "n": 10,
         "kg": 13,
@@ -33669,7 +34823,7 @@
         1500
        ]
       ],
-      "CZ4-MK": [
+      "CM4-MK": [
        [
         1,
         75
@@ -33687,7 +34841,7 @@
         1500
        ]
       ],
-      "CM4-MK": [
+      "CZ4-MK": [
        [
         1,
         75
@@ -34137,6 +35291,24 @@
         1500
        ]
       ],
+      "CF7-KUC": [
+       [
+        1,
+        75
+       ],
+       [
+        5,
+        375
+       ],
+       [
+        10,
+        750
+       ],
+       [
+        20,
+        1500
+       ]
+      ],
       "CG5-SB": [
        [
         1,
@@ -34156,24 +35328,6 @@
        ]
       ],
       "CY2-NIL": [
-       [
-        1,
-        75
-       ],
-       [
-        5,
-        375
-       ],
-       [
-        10,
-        750
-       ],
-       [
-        20,
-        1500
-       ]
-      ],
-      "CF7-KUC": [
        [
         1,
         75
@@ -34281,6 +35435,24 @@
         1500
        ]
       ],
+      "CK5-PUD": [
+       [
+        1,
+        75
+       ],
+       [
+        5,
+        375
+       ],
+       [
+        10,
+        750
+       ],
+       [
+        20,
+        1500
+       ]
+      ],
       "CA5-SEN": [
        [
         1,
@@ -34335,7 +35507,43 @@
         1500
        ]
       ],
+      "CD7-MK": [
+       [
+        1,
+        75
+       ],
+       [
+        5,
+        375
+       ],
+       [
+        10,
+        750
+       ],
+       [
+        20,
+        1500
+       ]
+      ],
       "CH6-WM": [
+       [
+        1,
+        75
+       ],
+       [
+        5,
+        375
+       ],
+       [
+        10,
+        750
+       ],
+       [
+        20,
+        1500
+       ]
+      ],
+      "CA6-BB": [
        [
         1,
         75
@@ -34676,6 +35884,24 @@
         20,
         1500
        ]
+      ],
+      "CH6-SER": [
+       [
+        1,
+        75
+       ],
+       [
+        5,
+        375
+       ],
+       [
+        10,
+        750
+       ],
+       [
+        20,
+        1500
+       ]
       ]
      },
      "partners": [
@@ -34688,8 +35914,8 @@
       "CS6-PER": 0,
       "CE4-CHE": 0,
       "CK4-SEN": 0,
-      "CZ4-MK": 0,
       "CM4-MK": 0,
+      "CZ4-MK": 0,
       "CJ4-BJ": 0,
       "CZ5-TM": 0,
       "CA2-SEN": "partner",
@@ -34714,18 +35940,21 @@
       "CE5-SA": 0,
       "CF5-WM": 0,
       "CS5-KLC": 0,
+      "CF7-KUC": 0,
       "CG5-SB": 0,
       "CY2-NIL": 0,
-      "CF7-KUC": 0,
       "CZ6-WM": 0,
       "CA6-CYB": 0,
       "CA3-KP": 0,
       "CV3-DAM": 0,
       "CM4-CHE": 0,
+      "CK5-PUD": 0,
       "CA5-SEN": 0,
       "CJ4-OKR": 0,
       "CH4-MAL": 0,
+      "CD7-MK": 0,
       "CH6-WM": 0,
+      "CA6-BB": 0,
       "CA4-SJ": 0,
       "CN5-TAI": 0,
       "CH5-KLC": 0,
@@ -34743,7 +35972,8 @@
       "CJ5-CHE": 0,
       "CAY4-DAM": 0,
       "CA3-PJ": 0,
-      "CN3-PJ": 0
+      "CN3-PJ": 0,
+      "CH6-SER": 0
      },
      "suggest": null
     }
@@ -34751,22 +35981,28 @@
    "v": "v1594"
   },
   "OPEN": {
-   "at": "2026-12-08T14:44:33.783Z",
+   "at": "2026-12-08T16:17:04.447Z",
    "count": 12,
    "byKey": {
-    "CA5-BAN|2026-12-07|100": {
-     "d": "2026-12-07",
-     "p": "CA5-BAN",
+    "CM4-TO-R|2026-12-08|120|rice": {
+     "d": "2026-12-08",
+     "p": "CM4-TO-R",
      "dir": "S",
-     "q": 1,
-     "t": 100,
+     "q": 20,
+     "t": 120,
      "cash": 0,
-     "mv": 0,
-     "st": "part",
-     "oweRM": 100,
-     "oweUnits": 1,
-     "rid": "s519",
-     "key": "CA5-BAN|2026-12-07|100"
+     "mv": 20,
+     "st": "dueMoney",
+     "oweRM": 120,
+     "pr": "rice",
+     "rid": "s527",
+     "as": "CM4-TO",
+     "st2": "R2",
+     "deliveredOn": "2026-12-08",
+     "handover": "collected",
+     "key": "CM4-TO-R|2026-12-08|120|rice",
+     "age": 1,
+     "exp": 90
     },
     "CS6-BS-R|2026-12-07|120|candy": {
      "d": "2026-12-07",
@@ -34785,8 +36021,8 @@
      "deliveredOn": "2026-12-07",
      "handover": "delivered",
      "key": "CS6-BS-R|2026-12-07|120|candy",
-     "age": 1,
-     "exp": 90
+     "age": 2,
+     "exp": 60
     },
     "CD4-DAM|2026-12-05|440": {
      "d": "2026-12-05",
@@ -34956,13 +36192,13 @@
    "position": {
     "salt": {
      "name": "Salt",
-     "onHand": 12.5,
-     "free": 11.75,
+     "onHand": 6,
+     "free": 5.25,
      "owedOut": 0.75,
-     "coverDays": 1.9,
-     "rate": 6.04,
+     "coverDays": 0.8,
+     "rate": 6.31,
      "owedToYou": 0,
-     "promised": 1.75,
+     "promised": 0.75,
      "short": 0
     },
     "oil": {
@@ -34970,8 +36206,8 @@
      "onHand": 10,
      "free": 10,
      "owedOut": 0,
-     "coverDays": 0.6,
-     "rate": 13.56,
+     "coverDays": 0.8,
+     "rate": 13.82,
      "owedToYou": 0,
      "promised": 0,
      "short": 0
@@ -34981,30 +36217,30 @@
      "onHand": 1,
      "free": 1,
      "owedOut": 0,
-     "coverDays": 1.1,
-     "rate": 1.08,
+     "coverDays": 0.7,
+     "rate": 1.02,
      "owedToYou": 120,
      "promised": 0,
      "short": 0
     },
     "rice": {
      "name": "Rice",
-     "onHand": 69,
-     "free": 69,
+     "onHand": 48,
+     "free": 48,
      "owedOut": 0,
-     "coverDays": 16.4,
-     "rate": 4.55,
-     "owedToYou": 0,
+     "coverDays": 10,
+     "rate": 5.32,
+     "owedToYou": 120,
      "promised": 0,
      "short": 0
     },
     "gas": {
      "name": "Gas",
-     "onHand": 2,
-     "free": 2,
+     "onHand": 1,
+     "free": 1,
      "owedOut": 0,
-     "coverDays": 5.5,
-     "rate": 0.35,
+     "coverDays": 3.4,
+     "rate": 0.33,
      "owedToYou": 0,
      "promised": 0,
      "short": 0
@@ -35012,10 +36248,10 @@
    },
    "countedOn": {
     "candy": "2026-11-07",
-    "gas": "2026-11-02",
-    "oil": "2026-12-07",
+    "gas": "2026-12-08",
+    "oil": "2026-12-08",
     "rice": "2026-12-06",
-    "salt": "2026-12-07"
+    "salt": "2026-12-08"
    },
    "v": "v1594"
   },
@@ -35050,14 +36286,14 @@
    "v": "v1594"
   },
   "STOCK": {
-   "today": "2026-12-08",
+   "today": "2026-12-09",
    "books": {
     "salt": {
-     "shelf": 12.5,
-     "free": 11.75,
-     "commit": 1.75,
+     "shelf": 6,
+     "free": 5.25,
+     "commit": 0.75,
      "light": "amber",
-     "coverDays": 1.9,
+     "coverDays": 0.8,
      "transit": 0,
      "heat": "tight"
     },
@@ -35066,7 +36302,7 @@
      "free": 10,
      "commit": 0,
      "light": "amber",
-     "coverDays": 0.6,
+     "coverDays": 0.8,
      "transit": 0,
      "heat": "neutral"
     },
@@ -35075,25 +36311,25 @@
      "free": 1,
      "commit": 0,
      "light": "amber",
-     "coverDays": 1.1,
+     "coverDays": 0.7,
      "transit": 0,
      "heat": "neutral"
     },
     "rice": {
-     "shelf": 69,
-     "free": 69,
+     "shelf": 48,
+     "free": 48,
      "commit": 0,
      "light": "green",
-     "coverDays": 16.4,
+     "coverDays": 10,
      "transit": 0,
      "heat": "neutral"
     },
     "gas": {
-     "shelf": 2,
-     "free": 2,
+     "shelf": 1,
+     "free": 1,
      "commit": 0,
      "light": "yellow",
-     "coverDays": 5.5,
+     "coverDays": 3.4,
      "transit": 0,
      "heat": "neutral"
     }
