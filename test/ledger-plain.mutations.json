@@ -132,6 +132,12 @@
 "replace":"[\"its pending row was rejected under Approve: tap Accept again or cancel the order\"]"
 },
 {
+"name":"a rejected Accept is told the ordinary line whatever its case",
+"file":"src/orders.js",
+"find":"diff.concat(rejectedSay(ack, k, book.sales) ||",
+"replace":"diff.concat(null ||"
+},
+{
 "name":"an ended sale is said as a row",
 "file":"src/orders.js",
 "find":"row.cancelled ? \"its sale on the book is cancelled and the order is \" + o.status",

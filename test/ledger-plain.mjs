@@ -8,7 +8,8 @@
  *   T1  the stuck order is ONE difference, named by code, book, size, total and day; its taps are held, not lost; no id, key, "row" or "yes"
  *   T2  a cancelled order whose sale on the book is still live is a difference, whoever else names its key
  *   D1  the drafter finds the key's one live site row beside cancelled rows, so the handover of an order that followed can be drafted
- *   T3  every sentence the check can say is plain: figures, ends, write-offs, twins, a rejected sale, a stale tap
+ *   T3  every sentence the check can say is plain: figures, ends, write-offs, twins, a rejected sale, a stale tap; a rejected Accept told by its case
+ *       (his own, beside another sale of theirs that day, Not needed, withdrawn), one order a case; no semicolon in any sentence
  *   T4  oneAnOrder joins an order's sentences and leaves the orders-behind item alone
  *   P1  Salt Admin draws who and the sentences, never the order's id; the orders-behind item is its plain sentence; the book is "revision N"
  * Every assertion is red under its own mutation (test/ledger-plain.mutations.json). */
@@ -158,10 +159,15 @@ export async function run({ ok, pageWork }) {
       row({ rid: "s4", customer: CODE, total: 410, road: "hand" }), row({ rid: "s5", customer: CODE, total: 410, road: "hand" }),       /* twins */
       row({ rid: "s6", customer: CODE, total: 610, qty: 20 })                                                                         /* two orders, one written off */
     ];
-    const W = world(); W.draft("2026-11-18T10:00:05.000Z", "20261118100005-eeeee5", { status: "rejected", committed: null });
+    /* a rejected Accept, one order a case (08 Dec 2026, POST-3B-FIX): 5 his, on a day the book holds no other sale of theirs; 8 his, beside their live sales of
+       that day (a hand merge may hold it); 9 filed Not needed against a sale; 0 withdrawn */
+    const W = world(), rej = (n, by) => { const at = "2026-11-18T10:00:0" + n + ".000Z"; W.draft(at, "20261118" + "10000" + n + "-eeeee" + n, { status: "rejected", committed: null });
+      if (by) W.db.prepare("UPDATE draft SET decided_by=? WHERE id=?").run(by, at); return { status: "acknowledged", queued: { ack: at } }; };
     const orders = [mk(1, { total: 100, delivery: 10, ledgerKey: k(100, 10) }), mk(2, { total: 210, ledgerKey: k(210, 0) }), mk(3, { total: 310, ledgerKey: k(310, 0) }), mk(4, { total: 410, ledgerKey: k(410, 0) }),
-      mk(5, { total: 510, ledgerKey: k(510, 0), status: "acknowledged", queued: { ack: "2026-11-18T10:00:05.000Z" } }),
-      mk(6, { total: 305, ledgerKey: k(610, 0), status: "done" }), mk(7, { total: 305, ledgerKey: k(610, 0), status: "done", writtenOff: true })];
+      mk(5, Object.assign({ total: 510, ledgerKey: k(510, 0, "2026-11-17") }, rej(5))),
+      mk(6, { total: 305, ledgerKey: k(610, 0), status: "done" }), mk(7, { total: 305, ledgerKey: k(610, 0), status: "done", writtenOff: true }),
+      mk(8, Object.assign({ total: 810, ledgerKey: k(810, 0) }, rej(8))), mk(9, Object.assign({ total: 910, ledgerKey: k(910, 0) }, rej(9, "covered:s4"))),
+      mk(0, Object.assign({ total: 1010, ledgerKey: k(1010, 0) }, rej(0, "withdrawn")))];
     W.yes(orders[0].id, "pay", "2026-11-18T11:00:00.000Z", null);
     const E = envOf(W, orders, V), t = await tieOut(E.env, async () => ({ version: V, sales, state: { OPEN: { byKey: {} } } }), NOW), w = said(t);
     const want = [/^units 10 on the order, 9 on the book$/, /^goods RM 100 on the order, RM 90 on the book$/, /^delivery RM 10 on the order, RM 20 on the book$/, /^paid RM 0 on the order, RM 30 on the book$/,
@@ -170,6 +176,15 @@ export async function run({ ok, pageWork }) {
       /^some of the orders sharing its sale on the book are written off and some are not$/, /^the Received you tapped on 18 Nov 2026 never reached Approve/];
     const missing = want.filter((re) => !w.some((x) => re.test(x))).map(String);
     ok(t.ok && missing.length === 0, "T3: every kind of difference is said, each in its own sentence: missing " + J(missing) + " of " + J(w));
+    const fault = (n) => (t.faults || []).find((f) => f.order === orders[n === 0 ? 9 : n - 1].id), whatOf = (n) => (fault(n) ? fault(n).what : []), tapAgain = /tap Accept again or/;
+    const MERGED = "you rejected its sale under Approve, and the book holds another sale of theirs that day: if that sale covers this order, do not tap Accept again, which would book it twice. It needs a session to join the order to that sale";
+    ok(whatOf(5).includes("you rejected its sale under Approve: tap Accept again or cancel the order") && !whatOf(5).includes(MERGED)
+      && whatOf(8).includes(MERGED) && !whatOf(8).some((x) => tapAgain.test(x))
+      && whatOf(9).includes("you filed its sale as Not needed under Approve, as the book holds it already: it needs a session to join the order to the sale that holds it") && !whatOf(9).some((x) => /tap Accept again/.test(x))
+      && whatOf(0).includes("they withdrew it before its sale was approved, so the book holds none for it: cancel the order if it is no longer owed") && !whatOf(0).some((x) => /tap Accept again/.test(x)),
+    "T3: a rejected Accept is told by its case, each still a difference: his own with no other sale of theirs that day, tap Accept again; beside one, never tap again; Not needed, a session joins it; withdrawn, cancel: "
+      + J([5, 8, 9, 0].map((n) => whatOf(n))));
+    ok(w.length > 0 && !w.some((x) => x.includes(";")), "T3: no sentence carries a semicolon, which Salt Admin joins an order's sentences with: " + J(w.filter((x) => x.includes(";"))));
     const bad = w.filter((x) => JARGON.test(x)), who = (t.faults || []).concat(t.waiting || []).map((f) => f.who);
     ok(w.length >= want.length && bad.length === 0 && who.every((x) => typeof x === "string" && x.startsWith(CODE + ", Oil, ") && !JARGON.test(x)),
       "T3: and none of them carries an id, a key or a desk word; each order is named by who: " + J([bad, who.slice(0, 2)]));

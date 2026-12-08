@@ -1323,8 +1323,11 @@ Additive: the key stays the road for an order with no rid, and nothing was remov
     row: the member whose row was corrected follows it by its own amendment's rid and is restated to the whole sum in the same minute (for example 2 units, RM 16 on one
     order), while the other is named by the Ledger check); and
     mark the pair first; never Accept again on a member. Accept again is itself the approval, and the guard that would refuse it reads the member's own key, which names
-    no live row, so on an unmarked pair one tap drafts and approves a second row. Where the key names no row at all, the check's own line for a member whose Accept he
-    rejected, "tap Accept again or cancel the order", is the same trap. A new summed row needs D1 `sale_recovery` on and a keyed call (Salt Admin's `sale` row in the table
+    no live row, so on an unmarked pair one tap drafts and approves a second row. Where the key names no row at all, the check's line for a member whose Accept he rejected
+    was the same trap; since 08 Dec 2026 (`rejectedSay` in `src/orders.js`) a member beside another live sale of theirs that day, of its book, is told "you rejected its
+    sale under Approve, and the book holds another sale of theirs that day: if that sale covers this order, do not tap Accept again, which would book it twice. It needs
+    a session to join the order to that sale"; with no such sale the line is still "tap Accept again or cancel the order", and an Accept filed Not needed or withdrawn
+    is told its own cure, never a tap. A new summed row needs D1 `sale_recovery` on and a keyed call (Salt Admin's `sale` row in the table
     above), so it is a session's act. The in-place merge needs no keyed call: a Correction in Salt Admin is enough. The second row, by Accept again, needs a member that is
     agreed or done with its own Accept rejected, which no tap leaves, since Accept moves an order only once its row is approved (`ackOnApproval`); so it is an older order or
     a hand write. With both Accepts approved the pair is only named by the check, never offered Accept again.

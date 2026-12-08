@@ -2217,7 +2217,7 @@ async function siteAt(db) {
 export const isImported = (o) => !!o && o.imported === true && !!o.rid;
 const IMPORTED_ACK = { status: "approved", landed: 1 };
 const ackFate = async (env, o, at) => (isImported(o) ? IMPORTED_ACK : fate(env, o && o.queued && o.queued.ack, at));
-const FATE = (at) => "SELECT status, " + landedBy(at) + " AS landed FROM draft WHERE id=?1";
+const FATE = (at) => "SELECT status, decided_by, " + landedBy(at) + " AS landed FROM draft WHERE id=?1";   /* decided_by: the Ledger check's words for a rejected Accept (rejectedSay) */
 const fate = async (env, id, at) => { try { return id ? await env.SALT_LEDGER.prepare(FATE(at === undefined ? await siteAt(env.SALT_LEDGER) : at)).bind(id).first() : null; } catch (e) { return null; } };
 /* a close names the row as the close will leave it (closedKey) before its Correction folds, and so does a close rejected
    and offered again (againOrder), whose first draft queued.close still names: so the ORDER'S NEWEST Close draft is read,
@@ -2579,6 +2579,23 @@ const sayKey = (k, o) => {
   return "the book has no sale for this order: it looked for one of " + sayRM(fig) + " on " + sayDay(p[1])
     + (Number.isFinite(fig) && Math.abs(fig - now) > 0.004 ? ", and the order now says " + sayRM(now) : "");
 };
+/* 08 Dec 2026 (POST-3B-FIX): AN ORDER WITH NO SALE WHOSE ACCEPT WAS REJECTED is told what fits its filing, read off that filing and the book already in hand;
+   null is the ordinary line (tap Accept again or cancel). Where the book holds another live sale of theirs that day, of its book, that sale may be a hand merge
+   holding this order (docs/DESK.md, "Version B (3B)", shape (b)): Accept again is guarded by the order's own key, which names no sale here, so one tap would
+   book it twice, and a cancel would leave the other member short. A Not needed filing or a withdrawal is offered nothing again (againOf), so neither is told
+   to tap. No semicolon in any of them: Salt Admin joins an order's sentences with "; " (tieLine in stmt/owner.js). */
+const rejectedSay = (ack, k, sales) => {
+  const by = ack && ack.decided_by;
+  if (by === "withdrawn") return ["they withdrew it before its sale was approved, so the book holds none for it: cancel the order if it is no longer owed"];
+  if (isCovered(by)) return ["you filed its sale as Not needed under Approve, as the book holds it already: it needs a session to join the order to the sale that holds it"];
+  const [p, d, , b] = String(k || "").split("|"), c = POSITION_ENGINE.ownerCode(p);
+  const other = (sales || []).some((s) => {
+    if (!s || s.cancelled) return false;
+    const q = POSITION_ENGINE.ovKey(s).split("|");
+    return POSITION_ENGINE.ownerCode(q[0]) === c && q[1] === d && q[3] === b;
+  });
+  return other ? ["you rejected its sale under Approve, and the book holds another sale of theirs that day: if that sale covers this order, do not tap Accept again, which would book it twice. It needs a session to join the order to that sale"] : null;
+};
 /* 21 Nov 2026 (item 2, every sale has its order): A SALE NO ORDER NAMES, said as he knows it (code, book, size, total, day) and what cures it. Its own list
    beside the differences, never one of them: deskImport's clean gate reads faults and waiting alone, so the import that cures one is never blocked. */
 export function rowWho(s) {
@@ -2686,8 +2703,8 @@ export async function tieOut(env, mirror, now = new Date(), opts = {}) {
     else if (await orderInFlight(env, o, bound)) waiting.push(item);
     else if (!row) {
       const ack = await ackFate(env, o, bound);
-      /* its pending row rejected under Approve is no row to come: the re-offer is owed */
-      if (ack && ack.status === "rejected") faults.push({ ...item, what: diff.concat(["you rejected its sale under Approve: tap Accept again or cancel the order"]) });
+      /* its pending row rejected under Approve is no row to come: the re-offer is owed, unless its filing or another sale of theirs that day says otherwise (rejectedSay) */
+      if (ack && ack.status === "rejected") faults.push({ ...item, what: diff.concat(rejectedSay(ack, k, book.sales) || ["you rejected its sale under Approve: tap Accept again or cancel the order"]) });
       else if (!ack || !ack.landed) waiting.push(item); else faults.push(item);
     }
     else faults.push(item);
