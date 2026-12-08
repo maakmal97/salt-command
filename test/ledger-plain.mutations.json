@@ -134,7 +134,7 @@
 {
 "name":"a rejected Accept is told the ordinary line whatever its case",
 "file":"src/orders.js",
-"find":"diff.concat(rejectedSay(ack, k, book.sales) ||",
+"find":"diff.concat(rejectedSay(ack, k, book.sales, o) ||",
 "replace":"diff.concat(null ||"
 },
 {
@@ -150,10 +150,22 @@
 "replace":"if (!s || s.cancelled) return false;"
 },
 {
-"name":"a sale of theirs that day of any book counts",
+"name":"a sale of theirs since the order of any book counts",
 "file":"src/orders.js",
-"find":"q[1] === d && q[3] === b;",
-"replace":"q[1] === d;"
+"find":"q[1] >= from && q[3] === b;",
+"replace":"q[1] >= from;"
+},
+{
+"name":"only a sale of theirs on the first day counts",
+"file":"src/orders.js",
+"find":"q[1] >= from &&",
+"replace":"q[1] === from &&"
+},
+{
+"name":"the window starts at the key day, not the day it was placed",
+"file":"src/orders.js",
+"find":"from = placed && placed < d ? placed : d;",
+"replace":"from = d;"
 },
 {
 "name":"their resale bucket is not theirs",

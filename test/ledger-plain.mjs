@@ -9,7 +9,7 @@
  *   T2  a cancelled order whose sale on the book is still live is a difference, whoever else names its key
  *   D1  the drafter finds the key's one live site row beside cancelled rows, so the handover of an order that followed can be drafted
  *   T3  every sentence the check can say is plain: figures, ends, write-offs, twins, a rejected sale, a stale tap; a rejected Accept told by its case
- *       (his own, beside another sale of theirs that day, Not needed), one order a case; no semicolon in any sentence
+ *       (his own, beside another sale of theirs since it was placed, Not needed), one order a case; no semicolon in any sentence
  *   T4  oneAnOrder joins an order's sentences and leaves the orders-behind item alone
  *   P1  Salt Admin draws who and the sentences, never the order's id; the orders-behind item is its plain sentence; the book is "revision N"
  * Every assertion is red under its own mutation (test/ledger-plain.mutations.json). */
@@ -158,19 +158,23 @@ export async function run({ ok, pageWork }) {
       row({ rid: "s3", customer: CODE, total: 310, defaulted: true }),                                                                /* written off on the book alone */
       row({ rid: "s4", customer: CODE, total: 410, road: "hand" }), row({ rid: "s5", customer: CODE, total: 410, road: "hand" }),       /* twins */
       row({ rid: "s6", customer: CODE, total: 610, qty: 20 }),                                                                        /* two orders, one written off */
-      /* order 5's day holds no sale of theirs that counts: their cancelled one, another customer's, their salt one, a reward row the fold raised */
-      row({ rid: "s7", customer: CODE, date: "2026-11-17", total: 520, cancelled: true }), row({ rid: "s8", customer: "ZZ2-BBB", date: "2026-11-17", total: 530 }),
-      row({ rid: "s9", customer: CODE, date: "2026-11-17", product: "salt", total: 540 }), row({ rid: "s10", customer: CODE, date: "2026-11-17", total: 0, rewardOf: "s1" })
+      /* from order 5's day on the book holds no sale of theirs that counts: their cancelled one, another customer's, their salt one, a reward row the fold raised */
+      row({ rid: "s7", customer: CODE, date: "2026-11-19", total: 520, cancelled: true }), row({ rid: "s8", customer: "ZZ2-BBB", date: "2026-11-19", total: 530 }),
+      row({ rid: "s9", customer: CODE, date: "2026-11-19", product: "salt", total: 540 }), row({ rid: "s10", customer: CODE, date: "2026-11-19", total: 0, rewardOf: "s1" })
     ];
-    /* a rejected Accept, one order a case (08 Dec 2026, POST-3B-FIX): 5 his, on a day the book holds no other sale of theirs that counts; 8 his, a friend order
-       on their resale bucket, beside their live sales of that day (a hand merge may hold it); 9 filed Not needed bare; 0 filed Not needed against a sale */
-    const W = world(), rej = (n, by) => { const at = "2026-11-18T10:00:0" + n + ".000Z"; W.draft(at, "20261118" + "10000" + n + "-eeeee" + n, { status: "rejected", committed: null });
+    /* a rejected Accept, one order a case (08 Dec 2026, POST-3B-FIX): 5 his, placed and accepted on a day from which the book holds no other sale of theirs that
+       counts; 8 his, a friend order on their resale bucket, beside their live sales of that day (a hand merge may hold it); a his, placed and accepted the day
+       before their sales (Fable's review: a hand sale dated a later day); b his, placed that day and accepted after their sales (one dated the placed day);
+       9 filed Not needed bare; 0 filed Not needed against a sale */
+    const W = world(), SEC = { a: "10", b: "11" }, rej = (n, by) => { const at = "2026-11-18T10:00:" + (SEC[n] || "0" + n) + ".000Z"; W.draft(at, "20261118" + "10000" + n + "-eeeee" + n, { status: "rejected", committed: null });
       if (by) W.db.prepare("UPDATE draft SET decided_by=? WHERE id=?").run(by, at); return { status: "acknowledged", queued: { ack: at } }; };
     const orders = [mk(1, { total: 100, delivery: 10, ledgerKey: k(100, 10) }), mk(2, { total: 210, ledgerKey: k(210, 0) }), mk(3, { total: 310, ledgerKey: k(310, 0) }), mk(4, { total: 410, ledgerKey: k(410, 0) }),
-      mk(5, Object.assign({ total: 510, ledgerKey: k(510, 0, "2026-11-17") }, rej(5))),
+      mk(5, Object.assign({ total: 510, at: "2026-11-19T02:00:00.000Z", ledgerKey: k(510, 0, "2026-11-19") }, rej(5))),
       mk(6, { total: 305, ledgerKey: k(610, 0), status: "done" }), mk(7, { total: 305, ledgerKey: k(610, 0), status: "done", writtenOff: true }),
       mk(8, Object.assign({ total: 810, forFriend: true, ledgerKey: key(BUCKET, 810, 0) }, rej(8))), mk(9, Object.assign({ total: 910, ledgerKey: k(910, 0) }, rej(9, "covered"))),
-      mk(0, Object.assign({ total: 1010, ledgerKey: k(1010, 0) }, rej(0, "covered:s4")))];
+      mk(0, Object.assign({ total: 1010, ledgerKey: k(1010, 0) }, rej(0, "covered:s4"))),
+      mk("a", Object.assign({ total: 1110, at: "2026-11-17T02:00:00.000Z", ledgerKey: k(1110, 0, "2026-11-17") }, rej("a"))),
+      mk("b", Object.assign({ total: 1210, at: "2026-11-17T02:00:00.000Z", ledgerKey: k(1210, 0, "2026-11-19") }, rej("b")))];
     W.yes(orders[0].id, "pay", "2026-11-18T11:00:00.000Z", null);
     const E = envOf(W, orders, V), t = await tieOut(E.env, async () => ({ version: V, sales, state: { OPEN: { byKey: {} } } }), NOW), w = said(t);
     const want = [/^units 10 on the order, 9 on the book$/, /^goods RM 100 on the order, RM 90 on the book$/, /^delivery RM 10 on the order, RM 20 on the book$/, /^paid RM 0 on the order, RM 30 on the book$/,
@@ -179,13 +183,14 @@ export async function run({ ok, pageWork }) {
       /^some of the orders sharing its sale on the book are written off and some are not$/, /^the Received you tapped on 18 Nov 2026 never reached Approve/];
     const missing = want.filter((re) => !w.some((x) => re.test(x))).map(String);
     ok(t.ok && missing.length === 0, "T3: every kind of difference is said, each in its own sentence: missing " + J(missing) + " of " + J(w));
-    const fault = (n) => (t.faults || []).find((f) => f.order === orders[n === 0 ? 9 : n - 1].id), whatOf = (n) => (fault(n) ? fault(n).what : []);
-    const ORDINARY = "you rejected its sale under Approve: tap Accept again or cancel the order", NOT_NEEDED = "you filed its sale as Not needed on the order's card, as the book holds it already: it needs a session to join the order to the sale that holds it";
-    const MERGED = "you rejected its sale under Approve, and the book holds another sale of theirs that day: if that sale covers this order, do not tap Accept again, which would book it twice, and ask a session to join the order to it. If it does not, tap Accept again or cancel the order";
-    ok(whatOf(5).includes(ORDINARY) && !whatOf(5).includes(MERGED) && whatOf(8).includes(MERGED) && !whatOf(8).includes(ORDINARY)
+    const fault = (n) => (t.faults || []).find((f) => f.order === "20261118" + "10000" + n + "-eeeee" + n), whatOf = (n) => (fault(n) ? fault(n).what : []);
+    const ORDINARY = "you rejected its sale under Approve: tap Accept again or cancel the order", NOT_NEEDED = "you filed its sale as Not needed on the order's card, which says the book holds it already: ask a session to join the order to the sale that holds it";
+    const MERGED = "you rejected its sale under Approve, and the book holds another sale of theirs since this order was placed: if one of them covers this order, do not tap Accept again, which would book it twice, and do not cancel it. Ask a session to join the order to that sale. If none covers it, tap Accept again or cancel the order";
+    ok(whatOf(5).includes(ORDINARY) && !whatOf(5).includes(MERGED) && [8, "a", "b"].every((n) => whatOf(n).includes(MERGED) && !whatOf(n).includes(ORDINARY))
       && [9, 0].every((n) => whatOf(n).includes(NOT_NEEDED) && !whatOf(n).some((x) => /tap Accept again/.test(x))),
-    "T3: a rejected Accept is told by its case, each still a difference: his own beside no sale of theirs that day that counts (cancelled, another customer's, another book's, a reward), tap Accept again; "
-      + "beside one, a friend order's included, what to do either way; Not needed, bare or against a sale, a session joins it: " + J([5, 8, 9, 0].map((n) => whatOf(n))));
+    "T3: a rejected Accept is told by its case, each still a difference: his own with no sale of theirs since it was placed that counts (cancelled, another customer's, another book's, a reward), "
+      + "tap Accept again; beside one, a friend order's, one dated a later day and one dated the placed day included, what to do either way; Not needed, bare or against a sale, a session joins it: "
+      + J([5, 8, "a", "b", 9, 0].map((n) => whatOf(n))));
     ok(w.length > 0 && !w.some((x) => x.includes(";")), "T3: no sentence carries a semicolon, which Salt Admin joins an order's sentences with: " + J(w.filter((x) => x.includes(";"))));
     const bad = w.filter((x) => JARGON.test(x)), who = (t.faults || []).concat(t.waiting || []).map((f) => f.who);
     ok(w.length >= want.length && bad.length === 0 && who.every((x) => typeof x === "string" && (x.startsWith(CODE + ", Oil, ") || x.startsWith(BUCKET + ", Oil, ")) && !JARGON.test(x)),

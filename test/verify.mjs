@@ -47403,9 +47403,9 @@ await (async () => {
     db.prepare("UPDATE draft SET status='rejected', committed_at=NULL WHERE id=?").run(SA2ack);   /* as s218's pair: a pending row rejected, its row booked by hand */
     ra.cancelled = true; ra.cash = 0; ra.deliveredQty = 0; putRow(ra); rb.qty = 2; rb.total = 284; rb.cash = 284; rb.deliveredQty = 2; putRow(rb); reseed();   /* a hand fold: one row of their sum, the other a cancelled stub */
     /* 08 Dec 2026 (POST-3B-FIX): before the hand marks the Ledger check tells SA2 (its own Accept rejected, its key naming no sale) not to tap Accept again if
-       the summed sale of theirs that day covers it, which one more Accept would book a second time, never the ordinary line alone */
+       the summed sale of theirs since it was placed covers it, which one more Accept would book a second time, never the ordinary line alone */
     const tieMerged = await tieOut(denv), sa2Said = ((tieMerged.faults || []).find((f) => f.order === SA2.id) || { what: [] }).what;
-    ok(sa2Said.some((x) => /^you rejected its sale under Approve, and the book holds another sale of theirs that day: if that sale covers this order, do not tap Accept again, which would book it twice, and ask a session to join the order to it\. If it does not, tap Accept again or cancel the order$/.test(x))
+    ok(sa2Said.some((x) => /^you rejected its sale under Approve, and the book holds another sale of theirs since this order was placed: if one of them covers this order, do not tap Accept again, which would book it twice, and do not cancel it\. Ask a session to join the order to that sale\. If none covers it, tap Accept again or cancel the order$/.test(x))
       && !sa2Said.includes("you rejected its sale under Approve: tap Accept again or cancel the order"),
       tag + ", a member whose own Accept he rejected, beside the summed sale of theirs that day, is a difference told not to tap Accept again if that sale covers it: " + J(sa2Said));
     /* each takes the summed row's rid by a hand mark (Ask 1's cure); two movers to one key never leave their keys, so each is read by its rid */
