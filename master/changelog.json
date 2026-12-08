@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1594",
+  "d": "08 Dec 2026",
+  "t": "A CHEAP LOT NO LONGER CUTS THE SALT MEDIAN",
+  "n": [
+   "<b>YOUR MEDIAN POINT HOLDS.</b> The half-unit point you set at RM 70 stays RM 70 whatever a lot costs. Today's RM 600 lot had taken it to RM 55, and 1 unit from RM 125 to RM 105; a costlier lot no longer lifts it either.",
+   "<b>WHAT STILL MOVES IT.</b> The Floor, where it rises over your point; the supplier's price you type (the curves and 12.5 units, not your points); the market move; the RM 5 test at 1 unit.",
+   "<b>AN INTERIM.</b> The Median that moves with demand, stock and lot cost, on your 10, 60 and 30% weights, is simulated before it is built."
+  ]
+ },
+ {
   "v": "v1593",
   "d": "08 Dec 2026",
   "t": "THE LEDGER CHECK NEVER TELLS YOU TO BOOK A SALE TWICE",
