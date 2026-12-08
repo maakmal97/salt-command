@@ -2582,19 +2582,20 @@ const sayKey = (k, o) => {
 /* 08 Dec 2026 (POST-3B-FIX): AN ORDER WITH NO SALE WHOSE ACCEPT WAS REJECTED is told what fits its filing, read off that filing and the book already in hand;
    null is the ordinary line (tap Accept again or cancel). Where the book holds another live sale of theirs that day, of its book, that sale may be a hand merge
    holding this order (docs/DESK.md, "Version B (3B)", shape (b)): Accept again is guarded by the order's own key, which names no sale here, so one tap would
-   book it twice, and a cancel would leave the other member short. A Not needed filing or a withdrawal is offered nothing again (againOf), so neither is told
-   to tap. No semicolon in any of them: Salt Admin joins an order's sentences with "; " (tieLine in stmt/owner.js). */
+   book it twice, and a cancel would leave the other member short. That sale may as well be another order's own, so the line says what to do either way; a
+   reward or loyalty row the fold raises (rewardOf) is never one. A Not needed filing (the order's card in Salt Admin) is offered nothing again (againOf), so it
+   is not told to tap. A withdrawal is never read here: dropAck runs only on a cancelled or declined order, and an ended order with no sale is skipped above.
+   No semicolon in any of them: Salt Admin joins an order's sentences with "; " (tieLine in stmt/owner.js). */
 const rejectedSay = (ack, k, sales) => {
   const by = ack && ack.decided_by;
-  if (by === "withdrawn") return ["they withdrew it before its sale was approved, so the book holds none for it: cancel the order if it is no longer owed"];
-  if (isCovered(by)) return ["you filed its sale as Not needed under Approve, as the book holds it already: it needs a session to join the order to the sale that holds it"];
+  if (isCovered(by)) return ["you filed its sale as Not needed on the order's card, as the book holds it already: it needs a session to join the order to the sale that holds it"];
   const [p, d, , b] = String(k || "").split("|"), c = POSITION_ENGINE.ownerCode(p);
   const other = (sales || []).some((s) => {
-    if (!s || s.cancelled) return false;
+    if (!s || s.cancelled || s.rewardOf) return false;
     const q = POSITION_ENGINE.ovKey(s).split("|");
     return POSITION_ENGINE.ownerCode(q[0]) === c && q[1] === d && q[3] === b;
   });
-  return other ? ["you rejected its sale under Approve, and the book holds another sale of theirs that day: if that sale covers this order, do not tap Accept again, which would book it twice. It needs a session to join the order to that sale"] : null;
+  return other ? ["you rejected its sale under Approve, and the book holds another sale of theirs that day: if that sale covers this order, do not tap Accept again, which would book it twice, and ask a session to join the order to it. If it does not, tap Accept again or cancel the order"] : null;
 };
 /* 21 Nov 2026 (item 2, every sale has its order): A SALE NO ORDER NAMES, said as he knows it (code, book, size, total, day) and what cures it. Its own list
    beside the differences, never one of them: deskImport's clean gate reads faults and waiting alone, so the import that cures one is never blocked. */

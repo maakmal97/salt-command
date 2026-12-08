@@ -138,6 +138,36 @@
 "replace":"diff.concat(null ||"
 },
 {
+"name":"a cancelled sale of theirs that day counts",
+"file":"src/orders.js",
+"find":"if (!s || s.cancelled || s.rewardOf) return false;",
+"replace":"if (!s || s.rewardOf) return false;"
+},
+{
+"name":"a reward row the fold raised counts",
+"file":"src/orders.js",
+"find":"if (!s || s.cancelled || s.rewardOf) return false;",
+"replace":"if (!s || s.cancelled) return false;"
+},
+{
+"name":"a sale of theirs that day of any book counts",
+"file":"src/orders.js",
+"find":"q[1] === d && q[3] === b;",
+"replace":"q[1] === d;"
+},
+{
+"name":"their resale bucket is not theirs",
+"file":"src/orders.js",
+"find":"return POSITION_ENGINE.ownerCode(q[0]) === c &&",
+"replace":"return q[0] === p &&"
+},
+{
+"name":"only Not needed against a sale is read as Not needed",
+"file":"src/orders.js",
+"find":"  if (isCovered(by)) return [",
+"replace":"  if (String(by || \"\").startsWith(\"covered:\")) return ["
+},
+{
 "name":"an ended sale is said as a row",
 "file":"src/orders.js",
 "find":"row.cancelled ? \"its sale on the book is cancelled and the order is \" + o.status",
