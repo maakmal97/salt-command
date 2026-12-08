@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1592",
+  "d": "08 Dec 2026",
+  "t": "THE KEY ROADS GO: AN ORDER FOLLOWS ITS ROW BY ITS ROW ID, AND THE RID GATE RECORD IS RETIRED",
+  "n": [
+   "<b>THE KEY ROADS GO.</b> Nothing you will see day to day: an order with no row id now follows only the row its key names, or the row its own approved change names, or nothing; the old guesses by figure, date, delivery or bucket are gone, since every order is stamped with its row's id within a pass.",
+   "<b>HAND-MERGED PAIRS.</b> Two orders merged by hand into one row are no longer followed as a group; such a pair shows on the Ledger check within a minute, and a session marks both orders with the row's id. Merge by a new summed row, never by correcting one order's own row.",
+   "<b>THE RID GATE.</b> The seven-day record that decided this change is retired with it; the Ledger check stores and shows the same as before, less the fallback list nothing read."
+  ]
+ },
+ {
   "v": "v1591",
   "d": "08 Dec 2026",
   "t": "SALT TAKES AMBIENT 0.7.57, THE OLD LAPTOP DESK'S LEFTOVERS GO, AND THE QUEUE KEEPS WHAT IT HOLDS OFFLINE",

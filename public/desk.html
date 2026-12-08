@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="733c12164261b710";
+var SALT_BUILD_ID="f30d5a210f75da87";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -13282,7 +13282,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1591","d":"08 Dec 2026","t":"SALT TAKES AMBIENT 0.7.57, THE OLD LAPTOP DESK'S LEFTOVERS GO, AND THE QUEUE KEEPS WHAT IT HOLDS OFFLINE","n":["<b>THE NEW LOOK.</b> Salt Admin and the Counter take Ambient 0.7.57: the accent turns teal, and the 21 plan and deck pages are rebuilt on it, their words unchanged.","<b>THE QUEUE OFFLINE.</b> On the Desk with no signal, Discard no longer marks held entries sent; a last entry discarded offline reaches the server after a reload; a device with no key is asked for it only when you tap Send or Discard.","<b>THE LAPTOP DESK'S LEFTOVERS.</b> The retired laptop server's code leaves the Desk and the Worker: its badge words, its exit button, its download road and two routes nothing calls.","<b>THE MAINTENANCE PAGE.</b> The Counter's maintenance page draws its full look again.","<b>CLEAN-UP.</b> Four tools find their sibling folders from your home folder; the suite checks no file in the repo spells a user folder; the board rule reads your saved answers first."]}];
+const evolution=[{"v":"v1592","d":"08 Dec 2026","t":"THE KEY ROADS GO: AN ORDER FOLLOWS ITS ROW BY ITS ROW ID, AND THE RID GATE RECORD IS RETIRED","n":["<b>THE KEY ROADS GO.</b> Nothing you will see day to day: an order with no row id now follows only the row its key names, or the row its own approved change names, or nothing; the old guesses by figure, date, delivery or bucket are gone, since every order is stamped with its row's id within a pass.","<b>HAND-MERGED PAIRS.</b> Two orders merged by hand into one row are no longer followed as a group; such a pair shows on the Ledger check within a minute, and a session marks both orders with the row's id. Merge by a new summed row, never by correcting one order's own row.","<b>THE RID GATE.</b> The seven-day record that decided this change is retired with it; the Ledger check stores and shows the same as before, less the fallback list nothing read."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13449,7 +13449,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='08 Dec 2026, 06:27 KL';
+const LAST_UPDATED='08 Dec 2026, 14:26 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
