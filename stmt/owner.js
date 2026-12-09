@@ -2705,6 +2705,20 @@ export const OWNER_JS = `
     acts.appendChild(open); gate.querySelector('span').appendChild(acts); open.addEventListener('click', function(){ vaultAsk(back||open); });
     gate.setAttribute('data-words-gate',''); return gate;
   }
+  /* 09 Dec 2026 (the three places v1595 left): a field that is read against the vault only when a button is tapped (the one-off reason on a placed order, the Market point's) draws the gate above it while the
+     vault is shut and the field holds a letter or a figure, which is what the check reads as words; it needs no hold on its button, since the tap's own check answers in place */
+  function fieldGate(key,field){
+    var gate=wordsGate('vault.unlock',key,field);
+    gate._draw=function(){ gate.hidden=!!makerVault||!noteTokens(field.value).length; };
+    field.addEventListener('input',gate._draw); gate._draw(); return gate;
+  }
+  /* Approve's Confirm shut on the vault: the notice that says so carries the same Open the vault (key approve) and goes, the picks kept, when the vault opens; no other notice of the bar has it */
+  function apShutGate(note){
+    var open=aBtn('Open the vault','amb-pill amb-pill--sm','vault.unlock','approve'), acts=el('span','amb-notice__acts');
+    acts.appendChild(open); note.querySelector('span').appendChild(acts); open.addEventListener('click', function(){ vaultAsk(open); });
+    note.setAttribute('data-words-gate','');
+    note._draw=function(){ if(makerVault){ if(apDone&&apDone.shut) apDone=null; note.remove(); } };
+  }
   async function vaultSubmit(){
     if(vaultBusy) return;
     var secret=vaultPass.value; vaultPass.value='';
@@ -6961,6 +6975,7 @@ export const OWNER_JS = `
           makerPlacedSay(error.raw,true); waitDraw(true,true);
           var why=makerField(qfigs,[ONE_OFF_WORDS.reason,'order.one-off-reason'],'text',makerOneDraft[order.id]||'');
           why.maxLength=120; why.required=true; why.setAttribute('data-one-off','');
+          qfigs.insertBefore(fieldGate('oneoff:'+order.id,why),why.parentNode);   /* 09 Dec 2026: the gate stands above the reason while the vault is shut and it holds words */
           /* the re-check of 01 Dec 2026: the reason is read against the vault before it leaves, the figures read again with it only once it may go; held, its words stand under Let it stand */
           var heldSay=el('p','amb-field__error'); heldSay.setAttribute('role','alert'); heldSay.setAttribute('data-one-off-held',''); heldSay.hidden=true;
           var go=makerButton(qfigs,[ONE_OFF_WORDS.go,'order.one-off'],function(){
@@ -7724,8 +7739,9 @@ export const OWNER_JS = `
       wGate._draw=function(){ var wait=(lowerPaid()||lowerMoved())&&!makerVault&&noteTokens(lw.value).length>0&&!reasonOwn(lw.value); wGate.hidden=!wait; if(goBtn) goBtn.disabled=wait; };
       lwWrap=sField('Why it is taken back',lw); lwWrap.hidden=true; sofar.push(lwWrap);
     }
-    function lowerPaid(){ return !!lp&&lp.value!==''&&Number(lp.value)<paidNow-0.004; }
-    function lowerMoved(){ return !!hq&&hq.value!==''&&Number(hq.value)<out-0.0004; }
+    function lowerPaid(){ return !!lp&&lp.value!==''&&Number(lp.value)>=0&&Number(lp.value)<paidNow-0.004; }
+    /* 09 Dec 2026: a take-back is a figure from nought up: a negative one is no take-back, and on a Ready order with nothing handed over and nothing paid (no reason field, lw null) Send shut the Sheet on it and then threw at lw.value */
+    function lowerMoved(){ return !!hq&&hq.value!==''&&Number(hq.value)>=0&&Number(hq.value)<out-0.0004; }
     /* 18 Nov 2026 (the plan's version 4, his answer 5): the window, on a delivery with goods to come: one earlier than theirs is told, a later one (or
        any, where they asked for none) asks their yes, theirs standing until they give it (the order book's winEarlier) */
     var ws=null, winAsk=order.winOffer&&order.winOffer.state==='offered'&&String(order.winOffer.until||'')>new Date().toISOString()?order.winOffer:null;
@@ -8247,7 +8263,7 @@ export const OWNER_JS = `
     /* 01 Dec 2026 (the Vendors plan, Part 3): THE NAME CHECK AGAIN, on the device that approves, before anything books. A card whose note holds a name or place from the vault is refused with why and goes no
        further (the rest go); with the vault shut a note cannot be read, so nothing is decided and the picks stay until it is open. A card with no words is read by nothing. */
     var where=[], said=A.map(function(g,i){ var v='ok'; g.drafts.forEach(function(d){ draftWords(d).forEach(function(w){ var x=noteVerdict(w.text); if(x==='hit'&&v!=='hit') where[i]=w.field; if(x==='hit'||(x==='shut'&&v!=='hit')) v=x; }); }); return v; });
-    if(said.indexOf('shut')>=0){ apDone={error:NOTE_SHUT_SAID}; drawMaker(); return Promise.resolve(); }
+    if(said.indexOf('shut')>=0){ apDone={error:NOTE_SHUT_SAID, shut:true}; drawMaker(); return Promise.resolve(); }
     var struck=said.filter(function(v){ return v==='hit'; }).length;
     A=A.filter(function(g,i){
       if(said[i]!=='hit') return true;
@@ -8282,6 +8298,7 @@ export const OWNER_JS = `
     live.forEach(function(g){ liveIds[g.lead.id]=1; g.drafts.forEach(function(d){ liveDrafts[d.id]=1; }); });
     Object.keys(apPick).forEach(function(k){ if(!liveIds[k]) delete apPick[k]; });
     Object.keys(apRefused).forEach(function(k){ if(!liveDrafts[k]) delete apRefused[k]; });
+    if(apDone&&apDone.shut&&makerVault) apDone=null;   /* 09 Dec 2026: the vault opened since Confirm found it shut, so that notice is no longer true */
     if(apDone){
       var dn;
       if(apDone.error) dn=amb.node(amb.notice(apDone.error,true));
@@ -8290,6 +8307,7 @@ export const OWNER_JS = `
         dn=amb.node(amb.notice(parts.length?parts.join(' and ')+(apDone.a?'. They fold together, one version.':'.'):'Nothing went. The refused cards say why below.',false,(apDone.a+apDone.r)+' decided'+(apDone.refused?', '+apDone.refused+' refused':'')));
       }
       dn.classList.add('apdone'); dn.setAttribute('role','status');
+      if(apDone.shut) apShutGate(dn);
       draftRoot.appendChild(dn);
     }
     var ticks=live.filter(apTickable);
@@ -10517,6 +10535,7 @@ export const OWNER_JS = `
     if(mktOut){
       var out=el('div','amout'), why=actOn(el('input','amb-input'),'market.why'); why.type='text'; why.maxLength=120; why.value=mktWhy; why.setAttribute('data-one-off','');
       out.appendChild(amb.node(amb.notice(mktOut.say,true)));
+      out.appendChild(fieldGate('market',why));   /* 09 Dec 2026: above the reason, while the vault is shut and it holds words */
       out.appendChild(sField(ONE_OFF_WORDS.reason,why));
       var go=actOn(el('button','amb-pill',ONE_OFF_WORDS.go),'market.stand'); go.type='button'; go.disabled=!oneOffOk(why.value);
       why.addEventListener('input',function(){ mktWhy=why.value; go.disabled=!oneOffOk(why.value); });

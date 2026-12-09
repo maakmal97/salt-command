@@ -15,6 +15,8 @@
  *   N9  and again on Approve: a take-back's (the tail of the engine's own note), an amendment's and an Accept's one-off
  *   N10 (09 Dec 2026) a Sheet whose Send reads words against the vault draws one gate while the vault is shut (the Change sheet's take-back here, the reason a one-off asks in W1, Goods received in test/orders-both.mjs
  *       C6c), holds Send, keeps what he typed through the unlock and the focus on the field, follows the lock, and leaves a key pressed in the vault's Sheet raised over it to that Sheet (K2: its Escape is consumed)
+ *   N11 (09 Dec 2026, the three places N10 left) the same gate above a one-off's reason on a placed order (key oneoff:<order id>), above the Market point's reason (key market) and on Approve's shut notice
+ *       (key approve, which goes with the picks kept once the vault opens); and a negative figure on the Change sheet is no take-back (Send had thrown at the reason field a Ready order with nothing handed over lacks)
  * Invented codes, invented vault names and places in every fixture. */
 import { readFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
@@ -355,6 +357,18 @@ export async function run({ ok, pageWork }) {
     } catch (e) { ok(false, "N7 open stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
     q = await openMarket();
     try {
+      /* N11: the gate stands above the Reason before the tap: hidden while the field holds nothing, shown once it holds words with the vault shut, gone when the vault opens and back when it shuts */
+      const mg = byAct(q.d, "vault.unlock", "market"), mf = byAct(q.d, "market.why"), mEmpty = !!mg && !shown(mg);
+      q.type(mf, "clearance day");
+      const mShown = shown(mg) && mg.closest(".amb-notice").nextElementSibling === mf.closest("label") && /Vault shut/.test(t(mg.closest(".amb-notice")));
+      q.type(mf, " . ,"); const mMark = !shown(mg); q.type(mf, "clearance day");
+      mg.click(); await q.work.quiet();
+      const mRaised = !q.d.getElementById("vaultSheet").hidden;
+      await q.w.__owner(vault + ";makerVaultNotify()");
+      const mOpen = !shown(mg);
+      await q.w.__owner("makerVault=null;makerVaultNotify()");
+      ok(mEmpty && mShown && mMark && mRaised && mOpen && shown(mg) && mf.value === "clearance day",
+        "N11: the Market point's reason draws the gate and its Open the vault directly above it while the vault is shut and the field holds words (not when empty or marks alone), the pill raises the vault's Sheet, and the gate follows the lock: " + J([mEmpty, mShown, mMark, mRaised, mOpen, shown(mg)]));
       await q.stand("clearance day");
       ok(anchors(q).length === 1 && t(q.d.getElementById("makerMarket")).includes(SHUT), "N7: with the vault shut a reason with words waits with 'Open the vault to check the words' and sends nothing: " + J([anchors(q).length, t(q.d.getElementById("makerMarket")).slice(-120)]));
       await q.w.__owner(vault); await q.click(byAct(q.d, "market.stand"));
@@ -513,6 +527,55 @@ export async function run({ ok, pageWork }) {
     } catch (e) { ok(false, "N10 stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
   }
 
+  /* N11 (09 Dec 2026): the one-off's reason on a placed order draws the same gate (key oneoff:<order id>) above its Reason line, before the tap; and a negative figure on the Change sheet is no take-back */
+  {
+    const SAY_UNDER = "RM 45 under the Floor of RM 65 at 1 unit: a loss of RM 45 on this order. Give a reason and it stands as a one-off.";
+    const base = { u: "abcd-efgh", product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [] };
+    const vault = "makerVault={base:null,names:{'VZ9-ZZZ':'Zaphod Xe Quill (Bukit Orlen)'},places:{},slip:null}";
+    const q = await richOwnerPage({ pageWork, probe: true, bare: true,
+      review: (j) => { j.orders.push({ ...base, id: "ord-n1", status: "ready", mode: "collect", qty: 20, total: 2000, moved: 0, paid: 0 }, { ...base, id: "ord-n2", status: "done", mode: "collect", qty: 1, total: 100, moved: 1, paid: 100 }); return j; },
+      extra: (route, body) => (/[/]ord-p1[/]preview$/.test(route) && body && body.total < 65 && !body.oneOff ? { refuse: SAY_UNDER, detail: { outside: { side: "under", by: 45, floor: 65, ceiling: 175 } } } : undefined) });
+    try {
+      const d = q.d, vs = d.getElementById("vaultSheet");
+      await q.work.quiet();
+      const cardOf = (id) => [...d.querySelectorAll("#makerReview [data-maker-card]")].find((c) => c.getAttribute("data-maker-card") === id) || null;
+      const say = (id) => ((cardOf(id) || d).querySelector("[data-maker-say]") || { textContent: "" }).textContent;
+      byAct(d, "nav.orders").click(); await q.work.quiet();
+      byAct(d, "order.open", "ord-p1").click(); await q.work.quiet();
+      q.type(byAct(d, "order.total", "ord-p1"), "20"); await q.work.quiet();
+      const line = cardOf("ord-p1").querySelector("[data-one-off]"), gate = byAct(cardOf("ord-p1"), "vault.unlock", "oneoff:ord-p1");
+      const empty = !!gate && !shown(gate);
+      q.type(line, "clearance day");
+      const up = shown(gate) && gate.closest(".amb-notice").nextElementSibling === line.closest("label") && /Vault shut/.test(t(gate.closest(".amb-notice")));
+      q.type(line, " . ,"); const marks = !shown(gate); q.type(line, "clearance day");
+      gate.click(); await q.work.quiet();
+      const raised = !vs.hidden;
+      await q.w.__owner(vault + ";makerVaultNotify()");
+      const open = !shown(gate);
+      await q.w.__owner("makerVault=null;makerVaultNotify()");
+      ok(empty && up && marks && raised && open && shown(gate) && line.value === "clearance day",
+        "N11: a one-off's reason on a placed order draws the gate and its Open the vault directly above the Reason before the tap, hidden while the field holds nothing or marks alone, the pill raises the vault's Sheet, and the gate follows the lock: " + J([empty, up, marks, raised, open, shown(gate)]));
+      /* a negative figure is no take-back: a Ready order with nothing handed over and nothing paid has no reason field, and Send shut the Sheet and threw at it (found in the review of v1595) */
+      await q.w.__owner("makerVault=null");
+      const found = async (id) => { for (const pt of ["todo", "open", "done"]) { if (cardOf(id)) return; byAct(d, "part.orders." + pt).click(); await q.work.quiet(); const r = byAct(d, "order.open", id); if (r) { r.click(); await q.work.quiet(); } } };
+      await found("ord-n1");
+      const posted = q.posts.length;
+      let sh = await changeSheet(q, cardOf("ord-n1"), { go: false });
+      q.type(byAct(sh, "order.change-handed"), "-1");
+      const goN = d.getElementById("ynGo"), freeN = !byAct(sh, "order.change-why") && goN.disabled === false;
+      /* Send's throw is an unhandled rejection of the page: kept as a fact of the check (as admin-flow.mjs does), so the red is a failed check and not a stopped run */
+      const threw = []; const keep = (e) => threw.push(String(e && e.message || e)); process.on("unhandledRejection", keep);
+      try { goN.click(); await q.work.quiet(); await new Promise((r) => setTimeout(r, 30)); } finally { process.off("unhandledRejection", keep); }
+      ok(freeN && !threw.length && say("ord-n1") === "Change a figure first." && q.posts.length === posted, "N11: a negative figure for what is handed over, on a Ready order with nothing handed over and nothing paid, is no take-back: it says Change a figure first and sends nothing, where Send threw: " + J([freeN, threw, say("ord-n1"), q.posts.length - posted]));
+      await found("ord-n2");
+      sh = await changeSheet(q, cardOf("ord-n2"), { go: false });
+      q.type(byAct(sh, "order.change-paid-so-far"), "-5");
+      const goP = d.getElementById("ynGo"), freeP = !shown(byAct(sh, "vault.unlock", "change:ord-n2")) && goP.disabled === false;
+      goP.click(); await q.work.quiet();
+      ok(freeP && say("ord-n2") === "Change a figure first." && q.posts.length === posted, "N11: a negative figure for what is paid so far is no take-back either, so the gate stays down and Send says Change a figure first: " + J([freeP, say("ord-n2"), q.posts.length - posted]));
+    } catch (e) { ok(false, "N11 stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
+  }
+
   /* N4b: the refund card reads its edit through the same check before it sends (Ask E): the page's own check is swapped for one that refuses, then for one that lets it by */
   p = await richOwnerPage({ pageWork, bare: true, probe: true,
     inputsAnswer: (j) => ({ ...j, catalog: { ...j.catalog, openRefunds: [{ party: "CX1-ZED", since: "2026-10-01", amount: 40 }], editWaiting: [] } }),
@@ -580,6 +643,20 @@ export async function run({ ok, pageWork }) {
     await p.pick(D_NAMED.id); await p.pick(D_CLEAN.id); await p.confirm();
     ok(p.many().length === 0 && t(p.d.querySelector("#makerDrafts .apdone")).includes(SHUT) && t(p.d.querySelector("#apBar .apbar__line")) === "2 to approve",
       "N5: with the vault shut Confirm decides nothing, says 'Open the vault to check the words', and keeps the picks: " + J([p.many(), t(p.d.querySelector("#makerDrafts .apdone")), t(p.d.querySelector("#apBar .apbar__line"))]));
+    /* N11: that notice carries the one Open the vault (key approve), which raises the vault's Sheet; once the vault is open the notice goes with only that error, and the picks stay */
+    const apPill = byAct(p.d.querySelector("#makerDrafts .apdone"), "vault.unlock", "approve");
+    apPill.click(); await p.work.quiet();
+    const apRaised = !p.d.getElementById("vaultSheet").hidden;
+    await p.ownVault(); await p.w.__owner("makerVaultNotify()");
+    const kept = () => p.w.__owner("Object.keys(apPick).filter(function(k){ return apPick[k]; }).length");
+    ok(!!apPill && apRaised && !p.d.querySelector("#makerDrafts .apdone") && await kept() === 2 && p.many().length === 0,
+      "N11: Approve's shut notice carries the one Open the vault, which raises the vault's Sheet, and it goes with the picks kept once the vault is open: " + J([!!apPill, apRaised, !!p.d.querySelector("#makerDrafts .apdone"), await kept()]));
+    /* a notice drawn after the vault opened by a road that told no gate (nothing on the page to hear it) is not drawn: it would say shut with the vault open */
+    await p.w.__owner("makerVault=null;makerVaultNotify()"); await p.confirm();
+    const again = !!p.d.querySelector("#makerDrafts .apdone [data-act='vault.unlock']");
+    await p.ownVault(); await p.w.__owner("drawMaker()"); await p.work.quiet();
+    ok(again && !p.d.querySelector("#makerDrafts .apdone") && await kept() === 2, "N11: Confirm shut again draws the notice with its pill, and a redraw once the vault is open (no gate told) draws none: " + J([again, !!p.d.querySelector("#makerDrafts .apdone"), await kept()]));
+    await p.w.__owner("makerVault=null;makerVaultNotify()");
     await p.pick(D_NAMED.id); await p.pick(D_CLEAN.id);   /* un-tick both */
     await p.pick(D_MARK.id); await p.confirm();
     ok(p.many().length === 1 && J(p.many()[0]) === J({ approve: [D_MARK.id], reject: [] }), "N5: a mark with no words is decided with the vault shut: " + J(p.many()));
