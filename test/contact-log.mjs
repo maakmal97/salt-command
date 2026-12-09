@@ -488,6 +488,27 @@ export async function run({ ok, pageWork }) {
       ok(raised && tab.defaultPrevented === false && tabFocus && vs.hidden === true && sheetOf() === sh && byAct(sh, "order.change-why").value === "Returned",
         "N10: a key pressed in the vault's Sheet, raised over the Change sheet, is that Sheet's own: Tab is let through and the focus stays on the password, Escape shuts the vault's Sheet and leaves the Change sheet standing with its words: " + J([raised, tab.defaultPrevented, tabFocus, vs.hidden, sheetOf() === sh]));
       ok(esc.defaultPrevented === true, "K2: Escape pressed in the vault's Sheet is answered by it (the event is consumed), so the browser has no close request left for the Sheet under it: " + J(esc.defaultPrevented));
+      /* K3 (Fable's whole-diff review): with the vault's Sheet shut its Escape answers nothing, so no other Sheet's Escape is taken from it; checked with no yes or no Sheet open */
+      d.getElementById("ynKeep").click(); await q.work.quiet();
+      const k3 = press("Escape", d.body);
+      ok(k3.defaultPrevented === false && !sheetOf(), "K3: Escape pressed with the vault's Sheet shut is not answered by it: " + J([k3.defaultPrevented, !sheetOf()]));
+      /* the vault's Sheet up first and a Change sheet opened late over it (the points read), as Fable's review found: a key pressed in the Change sheet is its own, a key pressed on the page goes to the vault's
+         Sheet and leaves the Change sheet standing, and the gate's Open the vault puts the vault's Sheet down and up again so it comes up on top (its `open` removed, then set: two records, not one) */
+      await w.__owner("vaultAsk(null)");
+      const over = await changeSheet(q, q.card("ord-g1"), { go: false });
+      q.type(byAct(over, "order.change-handed"), "0");
+      press("Escape", byAct(over, "order.change-why")); await q.work.quiet();
+      const ownKey = !sheetOf() && !vs.hidden;
+      const over2 = await changeSheet(q, q.card("ord-g1"), { go: false });
+      q.type(byAct(over2, "order.change-handed"), "0");
+      const bodyEsc = press("Escape", d.body); await q.work.quiet();
+      const bodyKey = bodyEsc.defaultPrevented === true && vs.hidden === true && sheetOf() === over2;
+      await w.__owner("vaultAsk(null)");
+      const watch = new w.MutationObserver(() => {}); watch.observe(vs, { attributes: true, attributeFilter: ["open"] });
+      byAct(over2, "vault.unlock", KEY).click();
+      const reraised = watch.takeRecords().length; watch.disconnect();
+      ok(ownKey && bodyKey && reraised === 2 && !vs.hidden && sheetOf() === over2,
+        "N10: with the vault's Sheet up first and a Change sheet over it, Escape in the Change sheet shuts only the Change sheet, Escape on the page shuts only the vault's Sheet, and the gate's Open the vault puts the vault's Sheet down and up again (two changes of its open, not one): " + J([ownKey, bodyKey, reraised, vs.hidden, sheetOf() === over2]));
     } catch (e) { ok(false, "N10 stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
   }
 

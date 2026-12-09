@@ -2693,6 +2693,7 @@ export const OWNER_JS = `
   function vaultAsk(opener){
     if(makerVault||!vaultSheetEl) return;
     vaultBack=opener||document.activeElement; vaultSay.textContent=''; vaultPass.value='';
+    if(!vaultSheetEl.hidden) sheetDown(vaultSheetEl);   /* 09 Dec 2026: up already, with a Sheet that opened late over it (the points read), it is put down first, so it comes up on top and takes the tap */
     sheetUp(vaultSheetEl);
     try{ vaultPass.focus({preventScroll:true}); }catch(x){}
   }
@@ -7253,7 +7254,7 @@ export const OWNER_JS = `
     var lab=el('label','amb-field'), ta=actOn(el('textarea','amb-input'),'lot.goods-note',o.rid);
     ta.rows=2; ta.maxLength=300; lab.appendChild(el('span','amb-field__label','Note')); lab.appendChild(ta); lab.appendChild(el('span','amb-field__hint','Checked for names on this device before it is sent.')); b.appendChild(lab);
     /* 09 Dec 2026: the note is read against the vault on Send, so with the vault shut and words in it the gate stands above it; Send keeps its own refusal, unchanged */
-    var wGate=wordsGate('vault.unlock','goods:'+o.rid,ta); b.insertBefore(wGate,lab); wGate._draw=function(){ wGate.hidden=!!makerVault||!ta.value.trim(); }; ta.addEventListener('input',wGate._draw); wGate._draw();
+    var wGate=wordsGate('vault.unlock','goods:'+o.rid,ta); b.insertBefore(wGate,lab); wGate._draw=function(){ wGate.hidden=!!makerVault||!noteTokens(ta.value).length; }; ta.addEventListener('input',wGate._draw); wGate._draw();
     var send=aBtn('Send','amb-pill amb-pill--block','lot.goods-send',o.rid), what=el('p','amb-field__hint');
     S.foot.appendChild(send); S.foot.appendChild(S.say); S.foot.appendChild(what);
     function mark(){

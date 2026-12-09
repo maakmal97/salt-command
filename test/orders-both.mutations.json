@@ -344,13 +344,19 @@
   {
     "name": "C6c the gate shows with no words in the note",
     "file": "stmt/owner.js",
-    "find": "wGate.hidden=!!makerVault||!ta.value.trim();",
+    "find": "wGate.hidden=!!makerVault||!noteTokens(ta.value).length;",
     "replace": "wGate.hidden=!!makerVault;"
   },
   {
     "name": "C6c the gate stays with the vault open",
     "file": "stmt/owner.js",
-    "find": "wGate.hidden=!!makerVault||!ta.value.trim();",
-    "replace": "wGate.hidden=!ta.value.trim();"
+    "find": "wGate.hidden=!!makerVault||!noteTokens(ta.value).length;",
+    "replace": "wGate.hidden=!noteTokens(ta.value).length;"
+  },
+  {
+    "name": "C6c a note of marks alone draws the gate",
+    "file": "stmt/owner.js",
+    "find": "wGate.hidden=!!makerVault||!noteTokens(ta.value).length;",
+    "replace": "wGate.hidden=!!makerVault||!ta.value.trim();"
   }
 ]

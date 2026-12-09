@@ -698,5 +698,23 @@
     "file": "stmt/owner.js",
     "find": "vaultAsk(back||open);",
     "replace": "vaultAsk(open);"
+  },
+  {
+    "name": "N10 a key inside the Sheet over the vault's Sheet is left to the vault's Sheet",
+    "file": "stmt/page.js",
+    "find": "if(sheetOver&&sheetOver()&&!yn.box.contains(ev.target)) return;",
+    "replace": "if(sheetOver&&sheetOver()) return;"
+  },
+  {
+    "name": "N10 the vault's Sheet is not put down before it is raised again",
+    "file": "stmt/owner.js",
+    "find": "if(!vaultSheetEl.hidden) sheetDown(vaultSheetEl);",
+    "replace": ""
+  },
+  {
+    "name": "K3 the vault's Sheet answers Escape while it is shut",
+    "file": "stmt/owner.js",
+    "find": "if(ev.key==='Escape'&&!vaultSheetEl.hidden) ev.preventDefault(); ",
+    "replace": "if(ev.key==='Escape') ev.preventDefault(); "
   }
 ]

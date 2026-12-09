@@ -1933,7 +1933,8 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   raises the vault's Sheet over this one; the Vendors note sheet's own is the same, with its act `vend.note-vault`. The Change sheet's take-back reason and the Reason sheet a one-off amendment asks
   (`vault.unlock`, keys `change:<order id>` and `amend:<order id>`) draw it above the field while the vault is shut and hold Send until it opens, since `ynOpen` shuts the Sheet before Send reads; a lock
   or an unlock repaints every gate through `makerVaultNotify` (`data-words-gate`, its `_draw`), after the names are painted or taken off the page. Goods received's Note draws it too (`vault.unlock`, key
-  `goods:<rid>`) while the vault is shut and the note has words; its Send keeps its own refusal. A change with nothing taken back needs no vault, and the check inside each Send stays as the backstop,
+  `goods:<rid>`) while the vault is shut and the note holds a letter or a figure, which is what the check reads as words; its Send keeps its own refusal. The gate's Open the vault puts the vault's
+  Sheet down first when it is up already, so it comes up on top of a Sheet that opened late over it (the points read). A change with nothing taken back needs no vault, and the check inside each Send stays as the backstop,
   unchanged (`test/contact-log.mjs` N8, N10 and W1, `test/orders-both.mjs` C6c). Every other refusal of the Change sheet (no reason, a name in it) and of the Reason sheet (a name in it) still shuts the
   Sheet on the tap and says so on the card, as before; a hold in `ynOpen` would keep the Sheet open for all of them, and the reason chips of a fixed list, which would need no vault, are his questions. **A name stands beside its code**
   wherever the page draws one for an account (`data-who`, set by `whoTag` only on a value shaped like a

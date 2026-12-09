@@ -247,11 +247,14 @@ export async function run({ ok, pageWork }) {
       const above = shown(gate) && /Vault shut/.test(t(gate.closest(".amb-notice"))) && gate.closest(".amb-notice").nextElementSibling === note.closest("label");
       put(p, note, "");
       const cleared = !shown(gate);
+      /* Fable's whole-diff review: the gate follows the check, which reads a letter or a figure as a word, so a note of marks alone (nothing to read, nothing to check) draws none */
+      put(p, note, "!!");
+      const marks = !shown(gate);
       put(p, note, "Came late again.");
       await p.w.__owner("makerVault={base:null,names:{},places:{},slip:null};makerVaultNotify()");
       const opened = !shown(gate);
-      ok(bare && above && cleared && opened,
-        "C6c Goods received draws the gate above its Note while the vault is shut and the note has words, and not with no words, nor with the vault open: " + J([bare, above, cleared, opened]));
+      ok(bare && above && cleared && marks && opened,
+        "C6c Goods received draws the gate above its Note while the vault is shut and the note has words, and not with no words, a note of marks alone, nor with the vault open: " + J([bare, above, cleared, marks, opened]));
     } finally { p.w.close(); }
   });
 
