@@ -565,14 +565,19 @@ export async function run({ ok, pageWork }) {
       const goN = d.getElementById("ynGo"), freeN = !byAct(sh, "order.change-why") && goN.disabled === false;
       /* Send's throw is an unhandled rejection of the page: kept as a fact of the check (as admin-flow.mjs does), so the red is a failed check and not a stopped run */
       const threw = []; const keep = (e) => threw.push(String(e && e.message || e)); process.on("unhandledRejection", keep);
-      try { goN.click(); await q.work.quiet(); await new Promise((r) => setTimeout(r, 30)); } finally { process.off("unhandledRejection", keep); }
-      ok(freeN && !threw.length && say("ord-n1") === "Change a figure first." && q.posts.length === posted, "N11: a negative figure for what is handed over, on a Ready order with nothing handed over and nothing paid, is no take-back: it says Change a figure first and sends nothing, where Send threw: " + J([freeN, threw, say("ord-n1"), q.posts.length - posted]));
+      /* 09 Dec 2026: the hold says it in the Sheet's foot and the Sheet stays; past the hold (taken off) the check inside Send says it on the card */
+      const footSay = () => (d.getElementById("ynSay") || { textContent: "" }).textContent;
+      let heldN = "";
+      try { goN.click(); await q.work.quiet(); await new Promise((r) => setTimeout(r, 30)); heldN = footSay(); await q.w.__owner("yn.hold=null"); goN.click(); await q.work.quiet(); await new Promise((r) => setTimeout(r, 30)); } finally { process.off("unhandledRejection", keep); }
+      ok(freeN && !threw.length && heldN === "Change a figure first." && say("ord-n1") === "Change a figure first." && q.posts.length === posted, "N11: a negative figure for what is handed over, on a Ready order with nothing handed over and nothing paid, is no take-back: it says Change a figure first and sends nothing, where Send threw: " + J([freeN, threw, say("ord-n1"), q.posts.length - posted]));
       await found("ord-n2");
       sh = await changeSheet(q, cardOf("ord-n2"), { go: false });
       q.type(byAct(sh, "order.change-paid-so-far"), "-5");
       const goP = d.getElementById("ynGo"), freeP = !shown(byAct(sh, "vault.unlock", "change:ord-n2")) && goP.disabled === false;
       goP.click(); await q.work.quiet();
-      ok(freeP && say("ord-n2") === "Change a figure first." && q.posts.length === posted, "N11: a negative figure for what is paid so far is no take-back either, so the gate stays down and Send says Change a figure first: " + J([freeP, say("ord-n2"), q.posts.length - posted]));
+      const heldP = footSay();
+      await q.w.__owner("yn.hold=null"); goP.click(); await q.work.quiet();
+      ok(freeP && heldP === "Change a figure first." && say("ord-n2") === "Change a figure first." && q.posts.length === posted, "N11: a negative figure for what is paid so far is no take-back either, so the gate stays down and Send says Change a figure first: " + J([freeP, say("ord-n2"), q.posts.length - posted]));
     } catch (e) { ok(false, "N11 stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
   }
 
