@@ -159,7 +159,9 @@ The chain from tap to deploy, step by step: `docs/DESK.md`, "Moved from CLAUDE.m
   deploys, so only `--dry` touches nothing. Also `--no-deploy`, `--no-drain`, `-m`. It never folds.
   The replay check refuses to ship while an entry above `QUEUE_COMMITTED` matches a ledger row by
   date and total; `--force-ship` after reading the rows. It commits whatever is in its checkout
-  and cannot finish from a worktree: run it in the main checkout, quiet and level.
+  and cannot finish from a worktree: run it in the main checkout, quiet and level. **Since the flip
+  (10 Nov 2026) it refuses at once while D1 `book_source` reads `book`** (`refuseIfBook`): commit by
+  explicit path, run the check the change's kind needs, and push; rule 8's deployers ship it.
 - Never pipe the gate, the suite or `update.mjs` into `tail` or `grep` inside an `&&` chain: the
   exit becomes the pager's. Redirect to a file and check `$?`.
 
