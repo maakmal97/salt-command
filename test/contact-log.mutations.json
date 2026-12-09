@@ -716,5 +716,71 @@
     "file": "stmt/owner.js",
     "find": "if(ev.key==='Escape'&&!vaultSheetEl.hidden) ev.preventDefault(); ",
     "replace": "if(ev.key==='Escape') ev.preventDefault(); "
+  },
+  {
+    "name": "N11 the one-off gate stands after its reason",
+    "file": "stmt/owner.js",
+    "find": "qfigs.insertBefore(fieldGate('oneoff:'+order.id,why),why.parentNode);",
+    "replace": "qfigs.appendChild(fieldGate('oneoff:'+order.id,why));"
+  },
+  {
+    "name": "N11 a field gate holds with the vault open",
+    "file": "stmt/owner.js",
+    "find": "gate._draw=function(){ gate.hidden=!!makerVault||!noteTokens(field.value).length; };",
+    "replace": "gate._draw=function(){ gate.hidden=!noteTokens(field.value).length; };"
+  },
+  {
+    "name": "N11 a field gate shows over an empty field",
+    "file": "stmt/owner.js",
+    "find": "gate._draw=function(){ gate.hidden=!!makerVault||!noteTokens(field.value).length; };",
+    "replace": "gate._draw=function(){ gate.hidden=!!makerVault; };"
+  },
+  {
+    "name": "N11 a field gate does not follow what is typed",
+    "file": "stmt/owner.js",
+    "find": "field.addEventListener('input',gate._draw); gate._draw(); return gate;",
+    "replace": "gate._draw(); return gate;"
+  },
+  {
+    "name": "N11 the Market reason has no gate",
+    "file": "stmt/owner.js",
+    "find": "out.appendChild(fieldGate('market',why));",
+    "replace": ""
+  },
+  {
+    "name": "N11 Approve's shut notice has no pill",
+    "file": "stmt/owner.js",
+    "find": "if(apDone.shut) apShutGate(dn);",
+    "replace": ""
+  },
+  {
+    "name": "N11 Approve's shut notice stays once the vault is open",
+    "file": "stmt/owner.js",
+    "find": "note._draw=function(){ if(makerVault){ if(apDone&&apDone.shut) apDone=null; note.remove(); } };",
+    "replace": "note._draw=function(){};"
+  },
+  {
+    "name": "N11 Approve's shut notice drops the picks when the vault opens",
+    "file": "stmt/owner.js",
+    "find": "if(apDone&&apDone.shut) apDone=null; note.remove(); } };",
+    "replace": "apPick={}; if(apDone&&apDone.shut) apDone=null; note.remove(); } };"
+  },
+  {
+    "name": "N11 Approve draws a shut notice with the vault open",
+    "file": "stmt/owner.js",
+    "find": "if(apDone&&apDone.shut&&makerVault) apDone=null;",
+    "replace": ""
+  },
+  {
+    "name": "N11 a negative handed-over figure is a take-back",
+    "file": "stmt/owner.js",
+    "find": "Number(hq.value)>=0&&Number(hq.value)<out-0.0004",
+    "replace": "Number(hq.value)<out-0.0004"
+  },
+  {
+    "name": "N11 a negative paid figure is a take-back",
+    "file": "stmt/owner.js",
+    "find": "Number(lp.value)>=0&&Number(lp.value)<paidNow-0.004",
+    "replace": "Number(lp.value)<paidNow-0.004"
   }
 ]

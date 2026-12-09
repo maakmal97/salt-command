@@ -1934,7 +1934,12 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   (`vault.unlock`, keys `change:<order id>` and `amend:<order id>`) draw it above the field while the vault is shut and hold Send until it opens, since `ynOpen` shuts the Sheet before Send reads; a lock
   or an unlock repaints every gate through `makerVaultNotify` (`data-words-gate`, its `_draw`), after the names are painted or taken off the page. Goods received's Note draws it too (`vault.unlock`, key
   `goods:<rid>`) while the vault is shut and the note holds a letter or a figure, which is what the check reads as words; its Send keeps its own refusal. The gate's Open the vault puts the vault's
-  Sheet down first when it is up already, so it comes up on top of a Sheet that opened late over it (the points read). A change with nothing taken back needs no vault, and the check inside each Send stays as the backstop,
+  Sheet down first when it is up already, so it comes up on top of a Sheet that opened late over it (the points read). **The three places that said "Open the vault to check the words." with no way to open it
+  carry it too** (09 Dec 2026, `test/contact-log.mjs` N11): the one-off's Reason on a placed order (key `oneoff:<order id>`) and the Market point's Reason (key `market`) draw `fieldGate` directly above the field before the
+  tap, hidden while the vault is open or the field holds no letter or figure (`noteTokens`, as the check reads a word), and their buttons are not held, since the tap's own check answers in place; Approve's Confirm,
+  which stops on a shut vault and keeps the picks, draws the same Open the vault on that one notice (key `approve`, `apShutGate`) and clears it, picks kept, once the vault opens, and no other notice of the bar has it.
+  **A negative figure on the Change sheet is no take-back** (`lowerPaid` and `lowerMoved` need a figure from nought up): a Ready order with nothing handed over and nothing paid has no reason field, and Send had shut the Sheet
+  on a negative handed-over figure and thrown at it. A change with nothing taken back needs no vault, and the check inside each Send stays as the backstop,
   unchanged (`test/contact-log.mjs` N8, N10 and W1, `test/orders-both.mjs` C6c). Every other refusal of the Change sheet (no reason, a name in it) and of the Reason sheet (a name in it) still shuts the
   Sheet on the tap and says so on the card, as before; a hold in `ynOpen` would keep the Sheet open for all of them, and the reason chips of a fixed list, which would need no vault, are his questions. **A name stands beside its code**
   wherever the page draws one for an account (`data-who`, set by `whoTag` only on a value shaped like a
@@ -3458,7 +3463,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `vault.lock` | Shop, This device, Names and places, once open; a claim card's slip, once drawn (key: the username and claim id) | Locks the one unlock: every key, name, place and slip picture is let go. |
 | `vault.open` | The one unlock's Sheet | Opens the names, the places and the slip key together on the password typed. |
 | `vault.passphrase` | Same Sheet | The password for names and places, typed on this phone and cleared when read; never kept. |
-| `vault.unlock` | Shop, This device, Names and places; Add ID, Amend ID, Place on the map and an unsent name or place while locked; a claim card's slip while locked (key: the username and claim id); the Vault shut notice of the Change sheet's take-back (key `change:<order id>`), of the Reason sheet a one-off amendment asks (key `amend:<order id>`) and of Goods received's Note while it has words (key `goods:<rid>`) | Opens the one unlock's Sheet. |
+| `vault.unlock` | Shop, This device, Names and places; Add ID, Amend ID, Place on the map and an unsent name or place while locked; a claim card's slip while locked (key: the username and claim id); the Vault shut notice of the Change sheet's take-back (key `change:<order id>`), of the Reason sheet a one-off amendment asks (key `amend:<order id>`), of Goods received's Note while it has words (key `goods:<rid>`), of the one-off's Reason on a placed order (key `oneoff:<order id>`) and of the Market point's Reason (key `market`) while each has words, and the pill on Approve's shut notice (key `approve`) | Opens the one unlock's Sheet. |
 | `view.back` | Bar over an account viewed as them | Takes him back to Accounts. |
 
 
