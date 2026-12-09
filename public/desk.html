@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="0187a6d5b6e268b3";
+var SALT_BUILD_ID="dbeef7120c777660";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -13347,7 +13347,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1594","d":"08 Dec 2026","t":"A CHEAP LOT NO LONGER CUTS THE SALT MEDIAN","n":["<b>YOUR MEDIAN POINT HOLDS.</b> The half-unit point you set at RM 70 stays RM 70 whatever a lot costs. Today's RM 600 lot had taken it to RM 55, and 1 unit from RM 125 to RM 105; a costlier lot no longer lifts it either.","<b>WHAT STILL MOVES IT.</b> The Floor, where it rises over your point; the supplier's price you type (the curves and 12.5 units, not your points); the market move; the RM 5 test at 1 unit.","<b>AN INTERIM.</b> The Median that moves with demand, stock and lot cost, on your 10, 60 and 30% weights, is simulated before it is built."]}];
+const evolution=[{"v":"v1595","d":"09 Dec 2026","t":"A TAKE-BACK WITH THE VAULT SHUT KEEPS YOUR WORDS, AND SALT ADMIN OFFERS TO OPEN THE VAULT","n":["<b>VAULT SHUT, OPENED FROM THE SHEET.</b> Change, with Handed over or Paid so far lowered, and the reason sheet the Desk asks for on a price outside the band, now say Vault shut above the reason with Open the vault, and Send waits for it. What you typed stays through the unlock. Before, Send shut the sheet and said Open the vault to check the words, with nothing sent and your words gone.","<b>GOODS RECEIVED.</b> A note typed there says Vault shut above it, with the same button, while the vault is shut.","<b>THE VAULT'S SHEET OVER A SHEET.</b> Escape in the vault's sheet shuts only that sheet, and Tab moves on inside it. Before, Escape also shut the sheet beneath it, and the words in it.","<b>NOTHING ABOUT NAMES MOVES.</b> Every Send still reads its words against the vault before anything leaves. The one-off reason on a placed order, the Market point's reason and Approve's Confirm still say Open the vault to check the words, without the button; and every other refusal of the Change sheet (no reason, a name in it) still shuts it on the tap."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13514,7 +13514,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='08 Dec 2026, 22:43 KL';
+const LAST_UPDATED='09 Dec 2026, 14:51 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
