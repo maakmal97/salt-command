@@ -10829,7 +10829,7 @@ await (async () => {
      on the laptop it took 10.3 to 15.7 s: node's start, the dossier and the fold are the machine's speed,
      not the bound. The server times each request from its arrival to the moment its socket closes, and
      closes it itself 10 s in: a request the server had to drop is one the fold never cut. The client's own
-     words say which timer fired ("Request timed out." is the SDK's; the server's drop reads as a connection
+     words say which timer fired ("Request to <host> timed out after 2s" is the SDK's, since 1.17.0 named the host and the bound; the server's drop reads as a connection
      error). The bound is 2 s, not 300 ms, because the SDK starts it before it connects, and a starved
      client must still reach the server inside it. The child's kill is a hang guard only. */
   const { readFileSync: rf9, existsSync } = await import("node:fs");
@@ -10862,12 +10862,12 @@ await (async () => {
     const foldHits = hits.splice(0), foldHeld = held.splice(0);
     const afterT = existsSync(BT) ? JSON.parse(rf9(BT, "utf8")) : null;
     const rowT = afterT && afterT.sales.find((r) => r.date === "2099-01-02" && r.customer === party9 && r.total === 130);
-    ok(tm.code === 0 && foldHeld.length === 1 && foldHeld[0].by === "client" && /Request timed out/.test(tm.out) && rowT && afterT.QUEUE_COMMITTED === id9,
+    ok(tm.code === 0 && foldHeld.length === 1 && foldHeld[0].by === "client" && /Request to \S+ timed out after 2s/.test(tm.out) && rowT && afterT.QUEUE_COMMITTED === id9,
       "a fold call to an API that never answers is cut by the fold's own SALT_FOLD_TIMEOUT_MS, inside the server's 10 s, and the fold lands (cut by " + cutBy(foldHeld[0]) + ", exit " + tm.code + ")");
     ok(foldHits.length === 1 && /^POST \/v1\/messages/.test(foldHits[0]) && rowT && /no judgement is recorded/.test(rowT.note) && /could not be called/.test(tm.out),
       "with SALT_FOLD_RETRIES=0 the silent API is asked once, and the row lands on the tool's notes saying no judgement is recorded: " + JSON.stringify(foldHits));
     const pr = await timed(["--probe"]);
-    ok(pr.code === 1 && held.length === 1 && held[0].by === "client" && /FAIL\s+the call was refused: Request timed out/.test(pr.out) && hits.length === 1,
+    ok(pr.code === 1 && held.length === 1 && held[0].by === "client" && /FAIL\s+the call was refused: Request to \S+ timed out after 2s/.test(pr.out) && hits.length === 1,
       "the key probe takes the same bound: it cuts a silent API itself, inside the server's 10 s, and fails (cut by " + cutBy(held[0]) + ", exit " + pr.code + ", " + hits.length + " request)");
     srv.closeAllConnections(); srv.close();
     fx.rm();
