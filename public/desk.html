@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="19574b589093811c";
+var SALT_BUILD_ID="803ec35ea17220dd";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -13347,7 +13347,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1596","d":"09 Dec 2026","t":"THE VAULT SHUT IS SAID WITH A WAY TO OPEN IT ON THE ONE-OFF REASON, THE MARKET POINT AND APPROVE","n":["<b>VAULT SHUT, OPENED FROM WHERE IT IS SAID.</b> The one-off reason on a placed order and the Market point's reason now say Vault shut above the reason, with Open the vault, as soon as they hold words and the vault is shut. Approve's Confirm, which stops while the vault is shut, carries the same button on its notice, and the notice goes once the vault is open, with your ticks kept. Before, each said Open the vault to check the words with no way to do it from there.","<b>A NEGATIVE FIGURE IS NO TAKE-BACK.</b> On the Change sheet, a minus figure for Handed over or Paid so far is no longer read as a take-back. On a Ready order with nothing handed over and nothing paid, Send had shut the sheet on one and then said nothing and sent nothing; it now says Change a figure first.","<b>NOTHING ABOUT NAMES MOVES.</b> Every Send still reads its words against the vault before anything leaves, and every refusal says what it said."]}];
+const evolution=[{"v":"v1597","d":"09 Dec 2026","t":"A REFUSAL ON THE CHANGE SHEET KEEPS IT OPEN WITH WHAT YOU TYPED, AND A TAKE-BACK'S REASONS ARE TILES","n":["<b>THE CHANGE SHEET STAYS OPEN ON A REFUSAL.</b> No reason, a reason too short or too long, a name in it, Take back on its own, Choose Bank or Cash first, Back to Agreed, Change a figure first and the rest used to shut the Sheet and lose what you had typed. Now the Sheet stays, with everything typed, and says why in its foot above Send the change and Not now; the line goes when you change something. The Reason sheet a one-off asks does the same for a name in the reason. Nothing is sent. The customer's Cancel and Withdraw sheets are unchanged.","<b>A TAKE-BACK'S REASONS ARE TILES.</b> Over the reason: Returned, Wrong item and Damaged for goods taken back, Paid twice and Refunded for money, and Other. A tile fills the reason with the page's own fixed words, so a take-back by a tile alone goes, and is approved, with the vault shut. Anything you type, Other's words included, is still read against the vault, and the vault notice stands only while the reason holds words that are not a tile's own. Salt Admin only; not live on the customer's Counter."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13514,7 +13514,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='09 Dec 2026, 15:25 KL';
+const LAST_UPDATED='09 Dec 2026, 16:14 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

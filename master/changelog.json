@@ -1,5 +1,14 @@
 [
  {
+  "v": "v1597",
+  "d": "09 Dec 2026",
+  "t": "A REFUSAL ON THE CHANGE SHEET KEEPS IT OPEN WITH WHAT YOU TYPED, AND A TAKE-BACK'S REASONS ARE TILES",
+  "n": [
+   "<b>THE CHANGE SHEET STAYS OPEN ON A REFUSAL.</b> No reason, a reason too short or too long, a name in it, Take back on its own, Choose Bank or Cash first, Back to Agreed, Change a figure first and the rest used to shut the Sheet and lose what you had typed. Now the Sheet stays, with everything typed, and says why in its foot above Send the change and Not now; the line goes when you change something. The Reason sheet a one-off asks does the same for a name in the reason. Nothing is sent. The customer's Cancel and Withdraw sheets are unchanged.",
+   "<b>A TAKE-BACK'S REASONS ARE TILES.</b> Over the reason: Returned, Wrong item and Damaged for goods taken back, Paid twice and Refunded for money, and Other. A tile fills the reason with the page's own fixed words, so a take-back by a tile alone goes, and is approved, with the vault shut. Anything you type, Other's words included, is still read against the vault, and the vault notice stands only while the reason holds words that are not a tile's own. Salt Admin only; not live on the customer's Counter."
+  ]
+ },
+ {
   "v": "v1596",
   "d": "09 Dec 2026",
   "t": "THE VAULT SHUT IS SAID WITH A WAY TO OPEN IT ON THE ONE-OFF REASON, THE MARKET POINT AND APPROVE",
