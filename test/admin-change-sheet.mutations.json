@@ -120,9 +120,15 @@
   "replace": "var keep=el('button','amb-pill amb-pill--block',q.keep);"
  },
  {
-  "name": "Let it stand in the reason Sheet is a text row again",
+  "name": "09 Dec 2026: the Change sheet's hold forgets a move on its way",
   "file": "stmt/owner.js",
-  "find": "{title:ONE_OFF_WORDS.title, plain:true, primary:true, go:",
-  "replace": "{title:ONE_OFF_WORDS.title, plain:true, go:"
+  "find": "return 'Another move on this page is on its way. Try again in a moment. Nothing was sent.';",
+  "replace": "return '';"
+ },
+ {
+  "name": "09 Dec 2026: the Change sheet's hold forgets money above what is owed",
+  "file": "stmt/owner.js",
+  "find": "return 'The change waits for your Approve, so record more than the '+rm(dueNow)+' owed now once it is approved. Nothing was sent.';",
+  "replace": "return '';"
  }
 ]

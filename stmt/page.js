@@ -3530,8 +3530,18 @@ const CLIENT_JS = `
     if(quiet) return;
     focusBack(q.opener,q.again);
   }
-  /* q: title, body (nodes), go and keep (the two answers' words), yes (what the danger action does), opener (the control to give
-     focus back to), again (finds it afresh if a redraw took it away) and shut (told when the Sheet comes down, however) */
+  /* the hold's answer: its plain words when it refuses, '' when the action may go; a hold that throws refuses nothing, since the check inside the action stays the backstop */
+  function ynHeld(hold){ try{ return String(hold()||''); }catch(e){ return ''; } }
+  /* a refusal said in the Sheet's foot, above its two answers, drawn when there is one to say and taken down at the next thing he changes in the Sheet */
+  function ynSay(foot,text){
+    var n=foot.querySelector('#ynSay');
+    if(!n){ n=el('div','amb-notice amb-notice--warn'); n.id='ynSay'; n.setAttribute('role','alert'); n.appendChild(ambIcon('info')); n.appendChild(el('span',null,'')); foot.insertBefore(n,foot.firstChild); }
+    n.lastChild.textContent=text;
+  }
+  function ynClear(){ var n=yn&&yn.box.querySelector('#ynSay'); if(n) n.parentNode.removeChild(n); }
+  /* q: title, body (nodes), go and keep (the two answers' words), yes (what the danger action does), hold (optional: asked before the Sheet
+     shuts, answering the words that keep it open, or ''), opener (the control to give focus back to), again (finds it afresh if a redraw
+     took it away) and shut (told when the Sheet comes down, however) */
   function ynOpen(q){
     ynShut(true);
     /* 16 Nov 2026: a yes or no is the system's dialog too (it lies over the order sheet, both in the top layer, the later on top): the title and its close, the
@@ -3548,6 +3558,10 @@ const CLIENT_JS = `
        sheet's foot while a long body scrolls under them */
     var foot=el('div','amb-sheet__foot');
     var go=el('button','amb-pill amb-pill--block amb-pill--danger',q.go); go.type='button'; go.id='ynGo';
+    /* 09 Dec 2026 (his yes: a refusal keeps the Sheet open with what he typed): a Sheet that gives a hold (the owner script's Change sheet and Reason sheet) has it asked BEFORE the Sheet shuts, by a listener that
+       stands ahead of the action's and stops it when the hold refuses; the refusal is said in the Sheet's foot, nothing is sent and nothing is lost, and the answer stands until he changes something in the Sheet.
+       A Sheet with no hold (the customer's Cancel and Withdraw, every other ask) shuts and acts as it always did, by the listener below, unchanged. */
+    go.addEventListener('click',function(ev){ if(!yn||yn.wrap!==wrap||!yn.hold) return; var held=ynHeld(yn.hold); if(held){ ev.stopImmediatePropagation(); ynSay(foot,held); } });
     go.addEventListener('click',function(){ if(!yn||yn.wrap!==wrap) return; ynShut(); q.yes(); });
     var keep=el('button','amb-pill amb-pill--block amb-pill--quiet',q.keep); keep.type='button'; keep.id='ynKeep'; keep.addEventListener('click',function(){ ynShut(); });
     foot.appendChild(go); foot.appendChild(keep);
@@ -3555,6 +3569,8 @@ const CLIENT_JS = `
     sheetShow(box,function(){ ynShut(); });
     yn={wrap:wrap, box:box, opener:q.opener||document.activeElement, again:q.again||null};
     yn.shut=q.shut||null;
+    yn.hold=q.hold||null;
+    if(yn.hold){ box.addEventListener('input',ynClear); box.addEventListener('change',ynClear); }
     bkOpen('yn',function(){ ynShut(); });
     behind();
     document.addEventListener('keydown',ynKeys,true);

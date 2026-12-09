@@ -54,12 +54,6 @@
   "replace": ""
  },
  {
-  "name": "a change with no figure changed is sent",
-  "file": "stmt/owner.js",
-  "find": "if(!Object.keys(body).length&&!np&&nh===null&&np2===null&&!lowering&&!nw&&!goBack){ makerSay(order.id,'Change a figure first.'); return; }",
-  "replace": "if(false){ makerSay(order.id,'Change a figure first.'); return; }"
- },
- {
   "name": "a delivery is sent whether or not it changed",
   "file": "stmt/owner.js",
   "find": "if(d!==Number(order.delivery||0)) b.delivery=d;",

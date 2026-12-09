@@ -60,7 +60,8 @@ export async function run({ ok }) {
       : ACTS[text] ? (card(), byAct(d, ACTS[text], "cash-fixture-1")) : [...(card()?.querySelectorAll("button") || [])].find((n) => n.textContent === text);
     const note = () => card()?.querySelector("[data-maker-cash-status]")?.textContent || "";
     const cash = () => (d.getElementById("ynSheet") && byAct(d.getElementById("ynSheet"), "order.change-paid")) || null;
-    const said = () => card()?.querySelector("[data-maker-say]")?.textContent || "";
+    /* 09 Dec 2026: a refusal of the Change sheet is said in the Sheet's foot, which stays open; the card's own answer otherwise */
+    const said = () => d.getElementById("ynSay")?.textContent || card()?.querySelector("[data-maker-say]")?.textContent || "";
     const tap = async (amount) => {
       const open = button("Record cash"); if (!open) return;
       open.click(); await quiet(); await quiet();

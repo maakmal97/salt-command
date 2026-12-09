@@ -50667,6 +50667,16 @@ await (async () => {
   await (await import("./order-changes-v4.mjs")).run({ ok, pageWork });
 })();
 
+section("09 Dec 2026: a refusal keeps the Change sheet open with what he typed, said in its foot, and the check inside Send stays the backstop");
+await (async () => {
+  await (await import("./sheet-hold.mjs")).run({ ok, pageWork });
+})();
+
+section("09 Dec 2026: a take-back's reasons are Option tiles above its field, and a tile's own words need no vault");
+await (async () => {
+  await (await import("./reason-tiles.mjs")).run({ ok, pageWork });
+})();
+
 section("30 Nov 2026: an earlier amendment holds a change only while the book the tap read does not carry it");
 await (async () => {
   await (await import("./amend-held.mjs")).run({ ok });

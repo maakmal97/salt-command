@@ -397,8 +397,9 @@ export async function run({ ok, pageWork }) {
         "N8: a one-off's reason on a placed order is read before the figures are read with it: with the vault shut it waits, a name is refused under Let it stand saying the reason, a clean one goes: " + J([shut1, hit1, named1, clean1, oneOffs()]));
       /* a take-back's reason, on the Change sheet */
       await find("ord-z1");
-      /* 09 Dec 2026 (N10): with the vault shut the gate holds Send, so the shut cases force it past, as vendors-place P29 does: the check inside Send is the backstop, proved here */
-      const takeBack = async (text) => { const sh = await changeSheet(q, cardOf("ord-z1"), { go: false }); q.type(byAct(sh, "order.change-paid-so-far"), "60"); q.type(byAct(sh, "order.change-why"), text); const go = d.getElementById("ynGo"); go.disabled = false; go.click(); await q.work.quiet(); return say("ord-z1"); };
+      /* 09 Dec 2026 (N10): with the vault shut the gate holds Send, so the shut cases force it past, as vendors-place P29 does: the check inside Send is the backstop, proved here. And with the hold taken off (the hold keeps
+         the Sheet open and says the same words in its foot, test/sheet-hold.mjs), so the check inside Send answers on the card as it did */
+      const takeBack = async (text) => { const sh = await changeSheet(q, cardOf("ord-z1"), { go: false }); q.type(byAct(sh, "order.change-paid-so-far"), "60"); q.type(byAct(sh, "order.change-why"), text); const go = d.getElementById("ynGo"); go.disabled = false; await q.w.__owner("yn.hold=null"); go.click(); await q.work.quiet(); return say("ord-z1"); };
       await q.w.__owner("makerVault=null");
       const shut2 = await takeBack("Zaphod paid twice"), sentShut2 = sent("ord-z1", "lower").length;
       await q.w.__owner(vault);
@@ -413,7 +414,7 @@ export async function run({ ok, pageWork }) {
         await changeSheet(q, cardOf("ord-z2"), { total: 195 });
         const line = byAct(d, "order.amend-reason", "ord-z2");
         if (!line) return "no Reason line";
-        q.type(line, text); const go = d.getElementById("ynGo"); go.disabled = false; go.click(); await q.work.quiet();
+        q.type(line, text); const go = d.getElementById("ynGo"); go.disabled = false; await q.w.__owner("yn.hold=null"); go.click(); await q.work.quiet();
         return say("ord-z2");
       };
       const withReason = () => sent("ord-z2", "restate").filter((b) => b.oneOff !== undefined);
@@ -470,7 +471,7 @@ export async function run({ ok, pageWork }) {
         "N10: and Send sends the take-back as typed, one /lower with the units handed over now 0 and his reason: " + J(lowers()));
       /* the Sheet follows the lock while it stands, and a take-back that is taken out needs no vault */
       sh = await changeSheet(q, q.card("ord-g1"), { go: false });
-      q.type(byAct(sh, "order.change-handed"), "0");
+      q.type(byAct(sh, "order.change-handed"), "0"); q.type(byAct(sh, "order.change-why"), "Returned");   /* 09 Dec 2026: the gate stands once words are typed, an empty reason or a tile's own words needing no vault (test/reason-tiles.mjs) */
       const go2 = d.getElementById("ynGo"), open2 = !shown(byAct(sh, "vault.unlock", KEY)) && go2.disabled === false;
       await w.__owner("makerVaultLock()");
       const relocked = shown(byAct(sh, "vault.unlock", KEY)) && go2.disabled === true;
@@ -545,6 +546,10 @@ export async function run({ ok, pageWork }) {
     ledgerKey: E.ovKey(tbRow), queued: { paid: 200, moved: 2 }, history: [{ at: "2026-11-18T05:00:00.000Z", status: "ready", by: "desk" }], payments: [] };
   const taken = lowerTap(tbOrder, new Date(AT(15)), { paid: 60, why: "Zaphod paid twice" }, { book: { version: 1, sales: [tbRow], customerRefunds: [] }, room: null, earlier: [], live: null });
   const D_TAKEN = { id: AT(15), status: "pending", collection: "sales", party: "ZZ1-QQQ", entry: taken.entry, row: { ...tbRow, changes: [{ field: "cash", from: 200, to: 60 }] }, flags: [], reasoning: "Correction against the order.", amends: "zv1", amendKind: "Correction" };
+  /* 09 Dec 2026: a take-back by one of the Change sheet's reason tiles (the page's own fixed words) needs no vault at Approve either: the engine ends its note with the reason and a full stop */
+  const ownRow = { ...tbRow, rid: "zv4", customer: "ZZ4-TTT" }, ownOrder = { ...tbOrder, id: "20261118010000-efgh34", code: "ZZ4-TTT", ledgerKey: E.ovKey(ownRow) };
+  const takenOwn = lowerTap(ownOrder, new Date(AT(18)), { paid: 60, why: "Paid twice." }, { book: { version: 1, sales: [ownRow], customerRefunds: [] }, room: null, earlier: [], live: null });
+  const D_OWN = { id: AT(18), status: "pending", collection: "sales", party: "ZZ4-TTT", entry: takenOwn.entry, row: { ...ownRow, changes: [{ field: "cash", from: 200, to: 60 }] }, flags: [], reasoning: "Correction against the order.", amends: "zv4", amendKind: "Correction" };
   const MARK_OVER = { why: "Zaphod agreed by phone", side: "over", by: 20 };
   const D_RESTATE = { id: AT(16), status: "pending", collection: "sales", party: "ZZ2-RRR", reasoning: "Correction against the order.", amends: "zv2", amendKind: "Correction", flags: [],
     entry: { type: "SELL", party: "ZZ2-RRR", at: AT(16), status: "Amendment", payload: { mode: "amend", kind: "Correction", direction: "SELL", party: "ZZ2-RRR", rid: "zv2", fields: { total: 195 }, oneOff: MARK_OVER } },
@@ -552,7 +557,7 @@ export async function run({ ok, pageWork }) {
   const D_SALE = { id: AT(17), status: "pending", collection: "sales", party: "ZZ3-SSS", reasoning: "A sale.", flags: [],
     entry: { type: "SELL", party: "ZZ3-SSS", at: AT(17), payload: { direction: "SELL", party: "ZZ3-SSS", oneOff: { ...MARK_OVER, why: "Zaphod's own price" } } },
     row: { customer: "ZZ3-SSS", date: "2031-03-03", qty: 1, total: 195, cash: 0, product: "salt", oneOff: { ...MARK_OVER, why: "Zaphod's own price" } } };
-  const drafts = [D_NAMED, D_CLEAN, D_MARK, D_REFUND, D_MARKET, D_TAKEN, D_RESTATE, D_SALE];
+  const drafts = [D_NAMED, D_CLEAN, D_MARK, D_REFUND, D_MARKET, D_TAKEN, D_RESTATE, D_SALE, D_OWN];
   const approveOpen = async () => {
     const q = await open({ review: (j) => ({ ...j, orders: [], drafts: drafts.map((d) => JSON.parse(J(d))), queue: [], trips: [], sameDay: [], rows: [] }) });
     const go = async (n) => { n.click(); await q.work.quiet(); };
@@ -578,6 +583,9 @@ export async function run({ ok, pageWork }) {
     await p.pick(D_NAMED.id); await p.pick(D_CLEAN.id);   /* un-tick both */
     await p.pick(D_MARK.id); await p.confirm();
     ok(p.many().length === 1 && J(p.many()[0]) === J({ approve: [D_MARK.id], reject: [] }), "N5: a mark with no words is decided with the vault shut: " + J(p.many()));
+    await p.pick(D_OWN.id); await p.confirm();
+    ok(p.many().length === 2 && J(p.many()[1]) === J({ approve: [D_OWN.id], reject: [] }) && /His reason: Paid twice[.][.]$/.test(takenOwn.entry.payload.note),
+      "N5: a take-back by a reason tile (the page's own words) is decided with the vault shut, since the words are no name: " + J([p.many(), takenOwn.entry.payload.note]));
   } catch (e) { ok(false, "N5 shut stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
   p = await approveOpen();
   try {

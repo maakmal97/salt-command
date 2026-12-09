@@ -1,11 +1,5 @@
 [
  {
-  "name": "a tap with no road books the bank",
-  "file": "stmt/owner.js",
-  "find": "if(np2!==null&&!road){ makerSay(order.id,'Choose Bank or Cash first. Nothing was sent.'); return; }",
-  "replace": "if(np2!==null&&!road) road='bank';"
- },
- {
   "name": "the bank carries a field it never sent",
   "file": "stmt/owner.js",
   "find": "await makerTap(cur(),'received',{amount:np2},",

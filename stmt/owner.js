@@ -2677,7 +2677,7 @@ export const OWNER_JS = `
   }
   /* the re-check of 01 Dec 2026: a reason he types on an order (its one-off, a take-back's, an amendment's) leaves the same way and is read the same way: '' when it may go,
      else the plain words that hold it, where he typed it */
-  function reasonWords(text){ var v=noteVerdict(text); return v==='shut'?NOTE_SHUT_SAID:v==='hit'?REASON_NAME_SAID:''; }
+  function reasonWords(text){ if(reasonOwn(text)) return ''; var v=noteVerdict(text); return v==='shut'?NOTE_SHUT_SAID:v==='hit'?REASON_NAME_SAID:''; }
   async function sendEdit(body){
     var held=editWords(body); if(held) return held;
     var sent=Object.assign({},body); if(!sent.at) sent.at=new Date().toISOString();
@@ -5068,6 +5068,10 @@ export const OWNER_JS = `
   }
   /* the Desk's reasons for Decline and Cancel; delivery only on an order to be delivered */
   var MAKER_WHY=[['stock','We do not have enough in hand this week.','Out of stock'],['place','We cannot deliver there.','Cannot deliver there'],['price','Our prices have changed.','Prices changed']];
+  /* 09 Dec 2026 (his yes): a take-back's fixed reasons, the system's Option tiles above its field (makerWhy, as Decline's): [key, the words a tile puts in the field, the tile's title, what is taken back, goods or money].
+     Each is a fixed string of this page, never a name, so a reason that is one of them needs no vault (reasonOwn, read by reasonWords) and anything else typed is read against it as before; Other puts nothing in the field. */
+  var TAKE_WHY=[['returned','Returned by them.','Returned','goods'],['wrong','Wrong item sent.','Wrong item','goods'],['damaged','Arrived damaged.','Damaged','goods'],['twice','Paid twice.','Paid twice','money'],['refunded','Refunded to them.','Refunded','money'],['other','','Other','']];
+  function reasonOwn(text){ var t=String(text==null?'':text).trim(); return !!t&&TAKE_WHY.some(function(w){ return w[1]===t; }); }
   /* 12 Oct 2026 (Phase 2a, his decision 4 of 11 Oct): A YES OR NO ON THE ORDER CARD IS THE PAGE'S SHEET, never a native confirm. makerAsk opens
      ynOpen, the Sheet the customer's Cancel and Withdraw use, over the page: it restates the order by its mark, its code, its size and its figure,
      says what follows, and has one action that sends what the old confirm let through, with the ghost, the close control, the scrim and Escape
@@ -5108,7 +5112,7 @@ export const OWNER_JS = `
     var go=document.getElementById('ynGo'); if(go) go.hidden=true;
   }
   function makerAsk(order,opener,kind,q){
-    ynOpen({title:q.title, opener:opener, again:ynFind(makerAskKey(order,kind)), go:q.go, keep:q.keep, yes:q.yes,
+    ynOpen({title:q.title, opener:opener, again:ynFind(makerAskKey(order,kind)), go:q.go, keep:q.keep, yes:q.yes, hold:q.hold,
       body:[makerAskRow(order)].concat(q.say.map(function(s){ return el('p',null,s); })).concat(q.extra||[])});
     var go=document.getElementById('ynGo');
     actOn(go,'order.ask-go',order.id); actOn(document.getElementById('ynKeep'),'order.ask-keep',order.id); actOn(document.getElementById('ynX'),'order.ask-close',order.id);
@@ -5176,19 +5180,22 @@ export const OWNER_JS = `
   }
   /* the reason a Decline or a Cancel gives the customer, optional: the Desk's lines as the system's Option tiles (the place line only on an order to be
      delivered) and a field for his own words; a tile fills the field, typing clears the pick. note() is what rides with the request. */
-  function makerWhy(order){
-    var set=el('fieldset','amb-options'), wrap=el('label','amb-field'), field=el('input','amb-input');
-    set.appendChild(el('legend','amb-field__label','Tell them why (optional)'));
-    MAKER_WHY.filter(function(w){ return w[0]!=='place'||order.mode==='deliver'; }).forEach(function(w){
+  /* cfg (optional, the take-back's): list (its own tiles), legend, name and act (the group's radio name and the tiles' act, before the key), field (the field that already stands in the Sheet, which the tiles fill
+     through pick(tile) in place of the plain fill) and the Decline's and Cancel's own are unchanged without it */
+  function makerWhy(order,cfg){
+    cfg=cfg||{};
+    var set=el('fieldset','amb-options'), mine=!cfg.field, wrap=mine?el('label','amb-field'):null, field=mine?el('input','amb-input'):cfg.field;
+    set.appendChild(el('legend','amb-field__label',cfg.legend||'Tell them why (optional)'));
+    (cfg.list||MAKER_WHY.filter(function(w){ return w[0]!=='place'||order.mode==='deliver'; })).forEach(function(w){
       var label=el('label','amb-option'), radio=el('input','amb-vh amb-option__input'), mark=el('span','amb-option__mark'), title=el('span','amb-option__title',w[2]);
-      radio.type='radio'; radio.name='makerWhy-'+order.id; radio.value=w[0]; actOn(radio,'order.reason-'+w[0],order.id); mark.setAttribute('aria-hidden','true');
-      radio.addEventListener('change',function(){ field.value=w[1]; });
-      label.appendChild(radio); label.appendChild(mark); label.appendChild(title); set.appendChild(label);
+      radio.type='radio'; radio.name=(cfg.name||'makerWhy-')+order.id; radio.value=w[0]; actOn(radio,(cfg.act||'order.reason-')+w[0],order.id); mark.setAttribute('aria-hidden','true');
+      radio.addEventListener('change',function(){ if(cfg.pick) cfg.pick(w); else field.value=w[1]; });
+      label.setAttribute('data-why',w[0]); label.appendChild(radio); label.appendChild(mark); label.appendChild(title); set.appendChild(label);
     });
-    field.type='text'; actOn(field,'order.reason',order.id);
+    if(mine){ field.type='text'; actOn(field,'order.reason',order.id); }
     field.addEventListener('input',function(){ [].forEach.call(set.querySelectorAll('input'),function(r){ r.checked=false; }); });
-    wrap.appendChild(el('span','amb-field__label','Or in your own words')); wrap.appendChild(field);
-    return {nodes:[set,wrap], note:function(){ var v=field.value.trim(); return v?{note:v}:{}; }};
+    if(mine){ wrap.appendChild(el('span','amb-field__label','Or in your own words')); wrap.appendChild(field); }
+    return {nodes:mine?[set,wrap]:[set], set:set, note:function(){ var v=field.value.trim(); return v?{note:v}:{}; }};
   }
   /* replyOnly is a closed order: only his answer to their question, and no Decline, Cancel or reason */
   function makerOrderMoves(card,order,replyOnly,acts){ ordMessages(card,order); ordEnd(card,order); }
@@ -7697,7 +7704,7 @@ export const OWNER_JS = `
       rest.setAttribute('data-change-field','rest'); sofar.push(rbox);
     }
     /* and what is paid so far, which only comes down here; money in is Received now */
-    var paidNow=Number(order.paid||0), lp=null, lw=null, lwWrap=null, wGate=null, goBtn=null;
+    var paidNow=Number(order.paid||0), lp=null, lw=null, lwWrap=null, wGate=null, goBtn=null, lwTiles=null;
     if(paidNow>0.004){
       lp=actOn(el('input','amb-input'),'order.change-paid-so-far',order.id); lp.setAttribute('data-change-field','paidsofar');
       lp.type='number'; lp.step='0.01'; lp.min='0'; lp.max=String(paidNow); lp.inputMode='decimal'; lp.value=String(paidNow);
@@ -7708,8 +7715,13 @@ export const OWNER_JS = `
       lw.type='text'; lw.maxLength=120;
       /* 09 Dec 2026: the reason is read against the vault before it leaves, and Send shuts this Sheet before it reads, so with the vault shut and a take-back in the Sheet the gate stands above the reason
          and Send waits for the vault, with what he typed kept; the check inside Send stays as the backstop */
+      /* 09 Dec 2026 (his yes): the take-back's reasons are the system's Option tiles above the field (makerWhy, as Decline's), the goods' for goods taken back and the money's for money, then Other; a tile fills the
+         field with the page's own words, which need no vault (reasonOwn), so the gate holds Send only for words that are not a tile's own */
+      lwTiles=makerWhy(order,{list:TAKE_WHY, legend:'Why it is taken back', name:'changeWhy-', act:'order.change-why-', field:lw,
+        pick:function(w){ if(w[1]) lw.value=w[1]; else{ if(reasonOwn(lw.value)) lw.value=''; try{ lw.focus({preventScroll:true}); }catch(x){} } tellDraw(); }});
+      lwTiles.set.hidden=true; sofar.push(lwTiles.set);
       wGate=wordsGate('vault.unlock','change:'+order.id,lw); sofar.push(wGate);
-      wGate._draw=function(){ var wait=(lowerPaid()||lowerMoved())&&!makerVault; wGate.hidden=!wait; if(goBtn) goBtn.disabled=wait; };
+      wGate._draw=function(){ var wait=(lowerPaid()||lowerMoved())&&!makerVault&&noteTokens(lw.value).length>0&&!reasonOwn(lw.value); wGate.hidden=!wait; if(goBtn) goBtn.disabled=wait; };
       lwWrap=sField('Why it is taken back',lw); lwWrap.hidden=true; sofar.push(lwWrap);
     }
     function lowerPaid(){ return !!lp&&lp.value!==''&&Number(lp.value)<paidNow-0.004; }
@@ -7769,6 +7781,17 @@ export const OWNER_JS = `
       /* Fable's review of version 4: a reward this order brought is counted on what was paid, so the book flags it stale, never withdrawn */
       if(lowerPaid()&&order.rwd) bits.push('This order brought a reward unit: the book flags it if it no longer holds.');
       if(lwWrap) lwWrap.hidden=!(lowerPaid()||lowerMoved());
+      if(lwTiles){
+        var tg=lowerMoved(), tm=lowerPaid();
+        function tileOn(x){ return x[3]===''||(x[3]==='goods'&&tg)||(x[3]==='money'&&tm); }
+        lwTiles.set.hidden=!(tg||tm);
+        /* a tile picked and then no longer of the take-back (the money put back, the goods put back) lets go of its words; words he typed that happen to be its own are his */
+        [].forEach.call(lwTiles.set.querySelectorAll('[data-why]'),function(l){
+          var x=TAKE_WHY.filter(function(y){ return y[0]===l.getAttribute('data-why'); })[0], on=tileOn(x), r=l.querySelector('input');
+          l.hidden=!on;
+          if(!on&&r.checked){ r.checked=false; if(x[1]&&lw.value.trim()===x[1]) lw.value=''; }
+        });
+      }
       if(wGate) wGate._draw();
       if(hq&&Number(hq.value)>out+0.0004) bits.push('They are told it was handed over.');
       if(stage&&stage.value==='back') bits.push('Back to Agreed: they are told their order has changed.');
@@ -7780,6 +7803,25 @@ export const OWNER_JS = `
     [aq.input,at.input,ad.input,way,pt,hq,pay,by,rest,lp,lw,ws,stage].forEach(function(n){ if(n){ n.addEventListener('input',tellDraw); n.addEventListener('change',tellDraw); } });
     var extra=[sub('Order'),aw,aq.wrap,at.wrap,ad.wrap].concat(sofar.length?[sub('So far')].concat(sofar):[],[told]);
     makerAsk(order,opener,'amend',{title:'Change the order', plain:true, primary:true, go:'Send the change', keep:'Not now', say:['A change of its terms waits for you under Approve; the rest goes at once.'], extra:extra,
+      /* 09 Dec 2026 (his yes: a refusal keeps the Sheet open with everything typed): the refusals of the check inside Send, asked first, in its order and in its words, and said in the Sheet's foot with nothing sent; the check
+         inside Send is unchanged and stays the backstop (a tap that gets past the hold meets it as before) */
+      hold:function(){
+        var body=terms(), np=pt&&pt.value&&pt.value!==(order.point||'')?pt.value:null, nh=hq&&Number(hq.value)>out+0.0004?Number(hq.value):null,
+            np2=pay&&Number(pay.value)>0?Math.round(Number(pay.value)*100)/100:null, road=by?by.value:'';
+        var lowering=lowerPaid()||lowerMoved(), nw=ws&&ws.value&&way.value==='deliver'?ws.value:null, goBack=!!stage&&stage.value==='back';
+        if(ready&&left&&!goBack&&order.mode!=='collect'&&way.value==='collect'&&!pt) return 'A collection waits at a point, and none could be offered here: add one under Settings, Hours, then change the way. Nothing was sent.';
+        if(ready&&left&&!goBack&&order.mode!=='collect'&&way.value==='collect'&&!pt.value) return 'Choose the point they collect at. Nothing was sent.';
+        if(goBack&&((np&&order.mode==='collect')||nh!==null||lowering||(np2!==null&&road==='cash'))) return 'Back to Agreed goes with a change of terms or a bank payment alone. Nothing was sent.';
+        if(!Object.keys(body).length&&!np&&nh===null&&np2===null&&!lowering&&!nw&&!goBack) return 'Change a figure first.';
+        if(lowering&&(Object.keys(body).length||nh!==null||np2!==null)) return 'Take back on its own: send the other changes once it has gone. Nothing was sent.';
+        if(lowering&&!oneOffOk(lw.value)) return 'Say why it is taken back, in one line. Nothing was sent.';
+        var lowHeld=lowering?reasonWords(lw.value):''; if(lowHeld) return lowHeld+' Nothing was sent.';
+        if(np2!==null&&!road) return 'Choose Bank or Cash first. Nothing was sent.';
+        if(makerBusy||makerCashHeld[order.id]) return 'Another move on this page is on its way. Try again in a moment. Nothing was sent.';
+        var dueNow=ordDue(order);
+        if(Object.keys(body).length&&np2!==null&&np2>dueNow+0.004) return 'The change waits for your Approve, so record more than the '+rm(dueNow)+' owed now once it is approved. Nothing was sent.';
+        return '';
+      },
       yes:async function(){
         var body=terms(), np=pt&&pt.value&&pt.value!==(order.point||'')?pt.value:null, nh=hq&&Number(hq.value)>out+0.0004?Number(hq.value):null,
             np2=pay&&Number(pay.value)>0?Math.round(Number(pay.value)*100)/100:null, road=by?by.value:'';
@@ -7842,6 +7884,8 @@ export const OWNER_JS = `
     wrap.appendChild(el('span','amb-field__label',ONE_OFF_WORDS.reason)); wrap.appendChild(input);
     var wGate=wordsGate('vault.unlock','amend:'+order.id,input);
     makerAsk(order,opener,'amend',{title:ONE_OFF_WORDS.title, plain:true, primary:true, go:ONE_OFF_WORDS.go, keep:ONE_OFF_WORDS.keep, say:[asked.say], extra:[wGate,wrap],
+      /* 09 Dec 2026 (his yes): a name in the reason is said in this Sheet, which stays open with what he typed; the check inside Let it stand is the backstop */
+      hold:function(){ var held=oneOffOk(input.value)?reasonWords(input.value):''; return held?held+' Nothing was sent.':''; },
       yes:function(){
         if(!oneOffOk(input.value)) return;
         var held=reasonWords(input.value); if(held){ makerSay(order.id,held+' Nothing was sent.'); return; }   /* the re-check of 01 Dec 2026: read against the vault before it leaves */
@@ -9174,7 +9218,8 @@ export const OWNER_JS = `
     /* the re-check of 01 Dec 2026: an order's reasons. A one-off's stands in the entry as oneOff.why (an Accept, an offer, an amendment), a take-back's ends its entry's note */
     if(pay&&pay.oneOff&&typeof pay.oneOff.why==='string') out.push({text:pay.oneOff.why, field:'reason'});
     var cut=pay&&typeof pay.note==='string'?pay.note.indexOf(TAKEN_WHY):-1;
-    if(cut>=0) out.push({text:pay.note.slice(cut+TAKEN_WHY.length), field:'reason'});
+    /* 09 Dec 2026: a reason that is one of the take-back tiles' own words (reasonOwn; the engine adds one full stop after it) is no name and is not read */
+    if(cut>=0){ var why=pay.note.slice(cut+TAKEN_WHY.length), bare=why.charAt(why.length-1)==='.'?why.slice(0,-1):why; if(!reasonOwn(bare)) out.push({text:why, field:'reason'}); }
     return out;
   }
   function entryWord(e){

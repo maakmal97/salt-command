@@ -214,8 +214,9 @@ export async function run({ ok, pageWork }) {
     /* 17 Nov 2026: re-aimed to the Change sheet (plan v2): the units and the tiles are the Sheet's; the card keeps the one pill */
     ok(same(moves(), []) && same(tail("ord-r1"), ["order.cancel"]) && !byAct(d, "order.handed-units") && !byAct(d, "order.handed-rest") && !!byAct(d, "order.handed") && leadOf("ord-r1").contains(byAct(d, "order.handed")) && !!byAct(d, "order.handed").closest(".ofoot"),
       "a ready order's Cancel the order is its last row, and Handed over, for every unit, is the one pill in the pinned foot, the units and the close being the Change sheet's: " + JSON.stringify(moves()));
-    await changeSheet(p, p.cardOf("ord-r1"), { paid: 10 });
-    ok(!!foot().querySelector("[data-maker-say]") && /Choose Bank or Cash first/.test(foot().querySelector("[data-maker-say]").textContent) && foot().lastElementChild === foot().querySelector("[data-maker-say]"),
+    /* 09 Dec 2026: a refusal of the Change sheet is said in the Sheet now, so the card's answer is a payment sent by Bank */
+    await changeSheet(p, p.cardOf("ord-r1"), { paid: 10, by: "bank" });
+    ok(!!foot().querySelector("[data-maker-say]") && /Sent to the Desk/.test(foot().querySelector("[data-maker-say]").textContent) && foot().lastElementChild === foot().querySelector("[data-maker-say]"),
       "the card's answer lands in its foot, under its moves: " + (foot().querySelector("[data-maker-say]") || {}).textContent);
     /* cash held for the order shuts every control of the card, the foot's too, and Undo opens them again */
     await p.tapRow("ord-r2");

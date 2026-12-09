@@ -28,7 +28,7 @@ export async function run({ ok, pageWork }) {
     j.orders.push({ ...base, id: "ord-d1", status: "done", mode: "collect", qty: 1, total: 100, moved: 1, paid: 100 });
     return j;
   };
-  const p = await richOwnerPage({ pageWork, review, extra: POINTS_ANSWER });
+  const p = await richOwnerPage({ pageWork, review, extra: POINTS_ANSWER, probe: true });
   try {
     const d = p.d, w = p.w;
     const part = async (name) => { byAct(d, "part.orders." + name).click(); await p.work.quiet(); };
@@ -156,7 +156,12 @@ export async function run({ ok, pageWork }) {
     p.posts.length = 0;
     await part("todo"); await tapRow("ord-a1");
     await changeSheet(p, cardOf("ord-a1"), { total: 180, paid: 250, by: "bank" });
-    ok(p.posts.length === 0 && /waits for your Approve/.test(say("ord-a1")), "C8: a terms change with more received than is owed now posts nothing and says why: " + J([p.posts, say("ord-a1")]));
+    /* 09 Dec 2026: said in the Sheet's foot, which stays open with what he typed (the card's own answer is the check inside Send, test/sheet-hold.mjs) */
+    const footSay = () => (d.getElementById("ynSay") || { textContent: "" }).textContent;
+    ok(p.posts.length === 0 && /waits for your Approve/.test(footSay()) && !!d.getElementById("ynSheet"), "C8: a terms change with more received than is owed now posts nothing and says why in the Sheet's foot: " + J([p.posts, footSay()]));
+    /* the check inside Send is the backstop: past the hold (taken off) it shuts the Sheet and says the same on the card */
+    await p.w.__owner("yn.hold=null"); d.getElementById("ynGo").click(); await p.work.quiet();
+    ok(p.posts.length === 0 && /waits for your Approve/.test(say("ord-a1")) && !d.getElementById("ynSheet"), "C8b: past the hold the check inside Send says it on the card and sends nothing: " + J([p.posts, say("ord-a1")]));
 
     /* C9: a move on its way */
     await part("open"); await tapRow("ord-r2");
@@ -168,7 +173,9 @@ export async function run({ ok, pageWork }) {
     byAct(cardOf("ord-r2"), "order.handed").click(); await tick();
     const flying = p.posts.length;
     d.getElementById("ynGo").click(); await tick();
-    ok(flying === 1 && p.posts.length === 1 && /on its way/.test(say("ord-r2")), "C9: with another move on its way Save posts nothing and says so: " + J([p.posts.map((x) => x.route), say("ord-r2")]));
+    ok(flying === 1 && p.posts.length === 1 && /on its way/.test(footSay()) && !!d.getElementById("ynSheet"), "C9: with another move on its way Save posts nothing and says so in the Sheet's foot: " + J([p.posts.map((x) => x.route), footSay()]));
+    await p.w.__owner("yn.hold=null"); d.getElementById("ynGo").click(); await tick();
+    ok(p.posts.length === 1 && /on its way/.test(say("ord-r2")) && !d.getElementById("ynSheet"), "C9b: past the hold the check inside Send says it on the card and sends nothing: " + J([p.posts.map((x) => x.route), say("ord-r2")]));
     release(); await p.work.quiet();
 
     /* C7: Needs you's owed-money Record and Handover open the order on its Change row: that tap needs the Needs you fixture of test/admin-needs.mjs, where it is checked

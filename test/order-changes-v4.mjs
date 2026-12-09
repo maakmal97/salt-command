@@ -191,7 +191,12 @@ export async function run({ ok, pageWork }) {
     set(sh, "order.change-paid-so-far", 60);
     const shown = !whyWrap().hidden, line = told(sh);
     P.posts.length = 0; d.getElementById("ynGo").click(); await P.work.quiet();
-    const noReason = P.posts.length === 0 && /Say why it is taken back/.test(say("ord-d1"));
+    /* 09 Dec 2026: a refusal is said in the Sheet's foot, which stays open with what he typed; the card's own answer is the check inside Send (test/sheet-hold.mjs) */
+    const footSay = () => (d.getElementById("ynSay") || { textContent: "" }).textContent;
+    const noReason = P.posts.length === 0 && /Say why it is taken back/.test(footSay()) && d.getElementById("ynSheet") === sh && byAct(sh, "order.change-paid-so-far").value === "60";
+    /* and past the hold (taken off) the check inside Send is the backstop: it shuts the Sheet and says it on the card */
+    await P.w.__owner("yn.hold=null"); P.posts.length = 0; d.getElementById("ynGo").click(); await P.work.quiet();
+    const noReasonBack = P.posts.length === 0 && /Say why it is taken back/.test(say("ord-d1")) && !d.getElementById("ynSheet");
     sh = await changeSheet(P, cardOf("ord-d1"), { go: false });
     set(sh, "order.change-paid-so-far", 60); set(sh, "order.change-why", "paid twice by mistake");
     P.posts.length = 0; d.getElementById("ynGo").click(); await P.work.quiet();
@@ -199,10 +204,12 @@ export async function run({ ok, pageWork }) {
     sh = await changeSheet(P, cardOf("ord-d1"), { total: 90, go: false });
     set(sh, "order.change-paid-so-far", 60); set(sh, "order.change-why", "paid twice by mistake");
     P.posts.length = 0; d.getElementById("ynGo").click(); await P.work.quiet();
-    const mixed = P.posts.length === 0 && /Take back on its own/.test(say("ord-d1"));
-    ok(hidden0 && shown && /Taken back: they are told their order has changed/.test(line) && noReason && sent.length === 1 && sent[0].route.endsWith("/ord-d1/lower")
+    const mixed0 = P.posts.length === 0 && /Take back on its own/.test(footSay()) && d.getElementById("ynSheet") === sh;
+    await P.w.__owner("yn.hold=null"); d.getElementById("ynGo").click(); await P.work.quiet();
+    const mixed = mixed0 && P.posts.length === 0 && /Take back on its own/.test(say("ord-d1")) && !d.getElementById("ynSheet");
+    ok(hidden0 && shown && /Taken back: they are told their order has changed/.test(line) && noReason && noReasonBack && sent.length === 1 && sent[0].route.endsWith("/ord-d1/lower")
       && sent[0].body.paid === 60 && sent[0].body.why === "paid twice by mistake" && sent[0].body.moved === undefined && mixed,
-    "V9: Paid so far lowered asks why, says they are told it changed, posts one /lower with the figure and his reason, and goes alone: " + J([hidden0, shown, line, sent, say("ord-d1")]));
+    "V9: Paid so far lowered asks why, says they are told it changed, posts one /lower with the figure and his reason, and goes alone: " + J([hidden0, shown, line, sent, footSay()]));
 
     /* V10 */
     const winLine = async (id) => {
@@ -227,11 +234,13 @@ export async function run({ ok, pageWork }) {
     set(sh, "order.amend-way", "collect");
     const ptShown = !byAct(sh, "order.change-point").closest(".amb-field").hidden;
     P.posts.length = 0; d.getElementById("ynGo").click(); await P.work.quiet();
-    const noPoint = P.posts.length === 0 && /Choose the point/.test(say("ord-r9"));
+    const noPoint0 = P.posts.length === 0 && /Choose the point/.test(footSay());   /* 09 Dec 2026: said in the Sheet's foot, which stays open */
+    await P.w.__owner("yn.hold=null"); d.getElementById("ynGo").click(); await P.work.quiet();
+    const noPoint = noPoint0 && P.posts.length === 0 && /Choose the point/.test(say("ord-r9")) && !d.getElementById("ynSheet");
     sh = await changeSheet(P, cardOf("ord-r9"), { way: "collect", go: false }); set(sh, "order.change-point", "A2");
     P.posts.length = 0; d.getElementById("ynGo").click(); await P.work.quiet();
     ok(ptHidden && ptShown && noPoint && J(routes()) === J(["restate", "move"]) && P.posts[1].body.point === "A2",
-      "V11: a delivery at Ready made a collection shows its Point, asks for one, then posts the restate and the point: " + J([ptHidden, ptShown, routes(), say("ord-r9")]));
+      "V11: a delivery at Ready made a collection shows its Point, asks for one, then posts the restate and the point: " + J([ptHidden, ptShown, routes(), footSay()]));
     /* V13b */
     for (const pt of ["open", "todo", "done"]) { if (cardOf("ord-rb")) break; await part(pt); await tapRow("ord-rb"); }
     sh = await changeSheet(P, cardOf("ord-rb"), { go: false });
@@ -242,7 +251,7 @@ export async function run({ ok, pageWork }) {
       "V13b: the sheet's Stage sends Back to Agreed as one /move and says they are told: " + J([backLine, P.posts]));
   } catch (e) { ok(false, "the sheet's checks stopped on an error: " + (e && e.stack)); } finally { P.w.close(); }
   /* V11b: no points to offer, the way to collect is not sent */
-  const P2 = await richOwnerPage({ pageWork, review, extra: (route) => route === "/all/maker/points" ? { ok: true, points: { v: 1, list: [] }, examples: [] } : undefined });
+  const P2 = await richOwnerPage({ pageWork, review, probe: true, extra: (route) => route === "/all/maker/points" ? { ok: true, points: { v: 1, list: [] }, examples: [] } : undefined });
   try {
     const d = P2.d, w = P2.w;
     const part = async (name) => { byAct(d, "part.orders." + name).click(); await P2.work.quiet(); };
@@ -251,8 +260,11 @@ export async function run({ ok, pageWork }) {
     for (const pt of ["open", "todo"]) { if (cardOf("ord-r9")) break; await part(pt); const r = byAct(d, "order.open", "ord-r9"); if (r) { r.click(); await P2.work.quiet(); } }
     P2.posts.length = 0;
     await changeSheet(P2, cardOf("ord-r9"), { way: "collect" });
-    const said = (cardOf("ord-r9").querySelector("[data-maker-say]") || { textContent: "" }).textContent;
-    ok(P2.posts.length === 0 && /none could be offered here/.test(said), "V11b: with no point to offer, a delivery at Ready is not made a collection, and the sheet says why: " + J([P2.posts, said]));
+    const said = (d.getElementById("ynSay") || { textContent: "" }).textContent;   /* 09 Dec 2026: said in the Sheet's foot, which stays open */
+    const heldHere = P2.posts.length === 0 && /none could be offered here/.test(said) && !!d.getElementById("ynSheet");
+    await w.__owner("yn.hold=null"); d.getElementById("ynGo").click(); await P2.work.quiet();
+    const backstop = /none could be offered here/.test((cardOf("ord-r9").querySelector("[data-maker-say]") || { textContent: "" }).textContent) && !d.getElementById("ynSheet") && P2.posts.length === 0;   /* past the hold the check inside Send says it on the card */
+    ok(heldHere && backstop, "V11b: with no point to offer, a delivery at Ready is not made a collection, and the sheet says why: " + J([P2.posts, said]));
   } catch (e) { ok(false, "V11b stopped on an error: " + (e && e.stack)); } finally { P2.w.close(); }
 
   /* V12: their page */

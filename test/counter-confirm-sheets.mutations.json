@@ -352,5 +352,11 @@
   "file": "stmt/page.js",
   "find": "var go=el('button','amb-pill amb-pill--block amb-pill--danger',q.go);",
   "replace": "var go=el('button','amb-action amb-action--danger',q.go);"
+ },
+ {
+  "name": "09 Dec 2026: the customer's Sheet holds as well, so Cancel and Withdraw refuse and keep it open",
+  "file": "stmt/page.js",
+  "find": "    yn.hold=q.hold||null;",
+  "replace": "    yn.hold=q.hold||function(){ return 'Held.'; };"
  }
 ]

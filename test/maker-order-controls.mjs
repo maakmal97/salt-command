@@ -432,8 +432,10 @@ export async function run({ ok }) {
       "A Desk row's yes is one decide-many request carrying the row's id: " + JSON.stringify(many));
     await until(() => field("20261003090001-ack", "Your line"));
     button("20261003090001-ack", "Change").click(); sheetGo();   /* the Change the order Sheet, its figures untouched */
-    ok(say("20261003090001-ack")?.textContent === "Change a figure first." && !/Change a figure/.test(list()),
-      "Amend with no figure changed says so on its own card");
+    /* 09 Dec 2026: said in the Sheet's foot, which stays open, and not on the card or the list */
+    ok(doc.getElementById("ynSay")?.textContent === "Change a figure first." && !say("20261003090001-ack")?.textContent && !/Change a figure/.test(list()),
+      "Amend with no figure changed says so in the Sheet's foot, and nowhere else");
+    doc.getElementById("ynKeep").click();
     await until(() => !button("20261003090001-ack", "Save this line").disabled);   /* the card's controls come back once the tap has run */
     const reply = field("20261003090001-ack", "Your line");
     reply.value = "Ready after five."; reply.dispatchEvent(new window.Event("input", { bubbles: true }));

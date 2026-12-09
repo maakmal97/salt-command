@@ -12,12 +12,6 @@
   "replace": "var status=document.getElementById('makerReviewStatus'); if(status) status.textContent=error.message;"
  },
  {
-  "name": "a page-side refusal is written to the list's line again",
-  "file": "stmt/owner.js",
-  "find": "makerSay(order.id,'Change a figure first.');",
-  "replace": "document.getElementById('makerReviewStatus').textContent='Change a figure first.';"
- },
- {
   "name": "an answer is written before the redraw that replaces the card",
   "file": "stmt/owner.js",
   "find": "return loadMaker().then(function(){\n        makerSay(key,result.differs",

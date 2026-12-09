@@ -40,8 +40,10 @@ export async function run({ ok, pageWork }) {
       && !["order.received-amount", "order.cash-amount", "order.received", "order.cash"].some((a) => c.querySelector('[data-act="' + a + '"]') || sh.querySelector('[data-act="' + a + '"]')),
       "A1: a ready order takes money in one amount over Bank and Cash on the Change sheet, neither chosen, with no field or button of a road's own left");
     typed(byAct(sh, "order.change-paid"), "25"); d.getElementById("ynGo").click(); await p.work.quiet();
-    ok(p.posts.length === 0 && /Choose Bank or Cash first/.test(say("ord-r2")) && p.timers.every((t) => t.ms !== 10000),
-      "A2: a Save with no road chosen sends nothing, holds nothing, and says to choose: " + say("ord-r2"));
+    /* 09 Dec 2026: the refusal is said in the Sheet's foot, which stands with the amount he typed (the card's own answer is the check inside Send, proved in test/sheet-hold.mjs) */
+    const foot2 = (d.getElementById("ynSay") || { textContent: "" }).textContent;
+    ok(p.posts.length === 0 && /Choose Bank or Cash first/.test(foot2) && d.getElementById("ynSheet") === sh && byAct(sh, "order.change-paid").value === "25" && p.timers.every((t) => t.ms !== 10000),
+      "A2: a Save with no road chosen sends nothing, holds nothing, says to choose in the Sheet's foot and keeps the Sheet and its amount: " + foot2);
     sh = await changeSheet(p, cardOf("ord-r2"), { paid: 25, by: "bank", go: false });
     ok(/payment arrived/.test(sh.querySelector("[data-change-told]").textContent), "A3: the Sheet says what they will be told once the figure and the road are there: " + sh.querySelector("[data-change-told]").textContent);
     d.getElementById("ynGo").click(); await p.work.quiet();

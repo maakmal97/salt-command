@@ -1,0 +1,134 @@
+[
+ {
+  "name": "the hold is never asked",
+  "file": "stmt/page.js",
+  "find": "var held=ynHeld(yn.hold); if(held){ ev.stopImmediatePropagation(); ynSay(foot,held); }",
+  "replace": "var held=''; if(held){ ev.stopImmediatePropagation(); ynSay(foot,held); }"
+ },
+ {
+  "name": "the Sheet shuts before the refusal is said",
+  "file": "stmt/page.js",
+  "find": "ev.stopImmediatePropagation(); ynSay(foot,held);",
+  "replace": "ynShut(); ynSay(foot,held);"
+ },
+ {
+  "name": "the refusal is said but the action goes on",
+  "file": "stmt/page.js",
+  "find": "ev.stopImmediatePropagation(); ynSay(foot,held);",
+  "replace": "ynSay(foot,held);"
+ },
+ {
+  "name": "the refusal is not said",
+  "file": "stmt/page.js",
+  "find": "ev.stopImmediatePropagation(); ynSay(foot,held);",
+  "replace": "ev.stopImmediatePropagation();"
+ },
+ {
+  "name": "an input in the Sheet leaves the refusal standing",
+  "file": "stmt/page.js",
+  "find": "{ box.addEventListener('input',ynClear); box.addEventListener('change',ynClear); }",
+  "replace": "{ box.addEventListener('change',ynClear); }"
+ },
+ {
+  "name": "a change in the Sheet leaves the refusal standing",
+  "file": "stmt/page.js",
+  "find": "{ box.addEventListener('input',ynClear); box.addEventListener('change',ynClear); }",
+  "replace": "{ box.addEventListener('input',ynClear); }"
+ },
+ {
+  "name": "the refusal is drawn under the answers",
+  "file": "stmt/page.js",
+  "find": "foot.insertBefore(n,foot.firstChild);",
+  "replace": "foot.appendChild(n);"
+ },
+ {
+  "name": "every Sheet holds, one that gives none too",
+  "file": "stmt/page.js",
+  "find": "    yn.hold=q.hold||null;",
+  "replace": "    yn.hold=q.hold||function(){ return 'Held.'; };"
+ },
+ {
+  "name": "makerAsk gives its Sheet no hold",
+  "file": "stmt/owner.js",
+  "find": "yes:q.yes, hold:q.hold,\n",
+  "replace": "yes:q.yes,\n"
+ },
+ {
+  "name": "the Change sheet's hold forgets the point to choose",
+  "file": "stmt/owner.js",
+  "find": "return 'Choose the point they collect at. Nothing was sent.';",
+  "replace": "return '';"
+ },
+ {
+  "name": "the Change sheet's hold forgets Back to Agreed",
+  "file": "stmt/owner.js",
+  "find": "return 'Back to Agreed goes with a change of terms or a bank payment alone. Nothing was sent.';",
+  "replace": "return '';"
+ },
+ {
+  "name": "the Change sheet's hold forgets Change a figure first",
+  "file": "stmt/owner.js",
+  "find": "return 'Change a figure first.';",
+  "replace": "return '';"
+ },
+ {
+  "name": "the Change sheet's hold forgets a take-back on its own",
+  "file": "stmt/owner.js",
+  "find": "return 'Take back on its own: send the other changes once it has gone. Nothing was sent.';",
+  "replace": "return '';"
+ },
+ {
+  "name": "the Change sheet's hold forgets the reason",
+  "file": "stmt/owner.js",
+  "find": "return 'Say why it is taken back, in one line. Nothing was sent.';",
+  "replace": "return '';"
+ },
+ {
+  "name": "the Change sheet's hold forgets a name in the reason",
+  "file": "stmt/owner.js",
+  "find": "if(lowHeld) return lowHeld+' Nothing was sent.';",
+  "replace": "if(false) return '';"
+ },
+ {
+  "name": "the Change sheet's hold forgets the road of a payment",
+  "file": "stmt/owner.js",
+  "find": "return 'Choose Bank or Cash first. Nothing was sent.';",
+  "replace": "return '';"
+ },
+ {
+  "name": "the Change sheet's hold words the road differently",
+  "file": "stmt/owner.js",
+  "find": "return 'Choose Bank or Cash first. Nothing was sent.';",
+  "replace": "return 'Choose Bank or Cash first.';"
+ },
+ {
+  "name": "the Change sheet's hold words the reason differently",
+  "file": "stmt/owner.js",
+  "find": "return 'Say why it is taken back, in one line. Nothing was sent.';",
+  "replace": "return 'Say why it is taken back.';"
+ },
+ {
+  "name": "the Reason sheet's hold is none",
+  "file": "stmt/owner.js",
+  "find": "hold:function(){ var held=oneOffOk(input.value)?reasonWords(input.value):''; return held?held+' Nothing was sent.':''; },",
+  "replace": "hold:function(){ return ''; },"
+ },
+ {
+  "name": "(moved here 09 Dec 2026, the hold takes the refusal first) a change with no figure changed is sent",
+  "file": "stmt/owner.js",
+  "find": "if(!Object.keys(body).length&&!np&&nh===null&&np2===null&&!lowering&&!nw&&!goBack){ makerSay(order.id,'Change a figure first.'); return; }",
+  "replace": "if(false){ makerSay(order.id,'Change a figure first.'); return; }"
+ },
+ {
+  "name": "(moved here 09 Dec 2026, the hold takes the refusal first) a page-side refusal is written to the list's line again",
+  "file": "stmt/owner.js",
+  "find": "makerSay(order.id,'Change a figure first.');",
+  "replace": "document.getElementById('makerReviewStatus').textContent='Change a figure first.';"
+ },
+ {
+  "name": "(moved here 09 Dec 2026, the hold takes the refusal first) a tap with no road books the bank",
+  "file": "stmt/owner.js",
+  "find": "if(np2!==null&&!road){ makerSay(order.id,'Choose Bank or Cash first. Nothing was sent.'); return; }",
+  "replace": "if(np2!==null&&!road) road='bank';"
+ }
+]

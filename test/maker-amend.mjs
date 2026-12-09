@@ -250,7 +250,9 @@ export async function run({ ok }) {
     ok(!sheet() && card(ACK).querySelectorAll("[data-amend-field]").length === 0 && posts.length === 0, "Not now closes the Sheet and sends nothing.");
     opened(ACK); sheetGo();
     await new Promise((resolve) => setTimeout(resolve, 40));
-    ok(posts.length === 0 && (card(ACK).querySelector("[data-maker-say]") || { textContent: "" }).textContent === "Change a figure first.", "Amend with no figure changed sends nothing and says so (17 Nov 2026: the Sheet's Save, plan v2).");
+    /* 09 Dec 2026: the refusal is said in the Sheet's foot, which stays open (the card's answer is the check inside Send, proved in test/sheet-hold.mjs) */
+    ok(posts.length === 0 && (doc.getElementById("ynSay") || { textContent: "" }).textContent === "Change a figure first." && !!sheet(), "Amend with no figure changed sends nothing and says so in the Sheet's foot, which stays open (17 Nov 2026: the Sheet's Save, plan v2).");
+    doc.getElementById("ynKeep").click();
     failNext = 1;
     opened(ACK); field("Delivery").value = "12"; sheetGo(); await settle(1);
     await until(() => button(ACK, "Change"));

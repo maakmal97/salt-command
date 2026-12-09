@@ -498,7 +498,7 @@
   {
     "name": "N8 reasonWords says nothing",
     "file": "stmt/owner.js",
-    "find": "function reasonWords(text){ var v=noteVerdict(text); return v==='shut'?NOTE_SHUT_SAID:v==='hit'?REASON_NAME_SAID:''; }",
+    "find": "function reasonWords(text){ if(reasonOwn(text)) return ''; var v=noteVerdict(text); return v==='shut'?NOTE_SHUT_SAID:v==='hit'?REASON_NAME_SAID:''; }",
     "replace": "function reasonWords(text){ return ''; }"
   },
   {
@@ -534,8 +534,8 @@
   {
     "name": "N8 a take-back does not read its reason",
     "file": "stmt/owner.js",
-    "find": "var lowHeld=lowering?reasonWords(lw.value):'';",
-    "replace": "var lowHeld='';"
+    "find": "var lowHeld=lowering?reasonWords(lw.value):''; if(lowHeld){ makerSay",
+    "replace": "var lowHeld=''; if(lowHeld){ makerSay"
   },
   {
     "name": "N8 an amendment's reason is not read",
@@ -552,7 +552,7 @@
   {
     "name": "N9 Approve reads no take-back reason",
     "file": "stmt/owner.js",
-    "find": "if(cut>=0) out.push({text:pay.note.slice(cut+TAKEN_WHY.length), field:'reason'});",
+    "find": "if(cut>=0){ var why=pay.note.slice(cut+TAKEN_WHY.length), bare=why.charAt(why.length-1)==='.'?why.slice(0,-1):why; if(!reasonOwn(bare)) out.push({text:why, field:'reason'}); }",
     "replace": ""
   },
   {
@@ -624,8 +624,8 @@
   {
     "name": "N10 the gate is never shown",
     "file": "stmt/owner.js",
-    "find": "var wait=(lowerPaid()||lowerMoved())&&!makerVault; wGate.hidden=!wait;",
-    "replace": "var wait=(lowerPaid()||lowerMoved())&&!makerVault; wGate.hidden=true;"
+    "find": "&&!reasonOwn(lw.value); wGate.hidden=!wait;",
+    "replace": "&&!reasonOwn(lw.value); wGate.hidden=true;"
   },
   {
     "name": "N10 the gate stands after the reason",
@@ -636,14 +636,14 @@
   {
     "name": "N10 the gate holds with the vault open",
     "file": "stmt/owner.js",
-    "find": "var wait=(lowerPaid()||lowerMoved())&&!makerVault;",
-    "replace": "var wait=(lowerPaid()||lowerMoved());"
+    "find": "var wait=(lowerPaid()||lowerMoved())&&!makerVault&&noteTokens",
+    "replace": "var wait=(lowerPaid()||lowerMoved())&&noteTokens"
   },
   {
     "name": "N10 a Sheet with nothing taken back holds for the vault",
     "file": "stmt/owner.js",
-    "find": "var wait=(lowerPaid()||lowerMoved())&&!makerVault;",
-    "replace": "var wait=!makerVault;"
+    "find": "var wait=(lowerPaid()||lowerMoved())&&!makerVault&&noteTokens",
+    "replace": "var wait=!makerVault&&noteTokens"
   },
   {
     "name": "N10 the lock is not told to the gates",
@@ -716,5 +716,11 @@
     "file": "stmt/owner.js",
     "find": "if(ev.key==='Escape'&&!vaultSheetEl.hidden) ev.preventDefault(); ",
     "replace": "if(ev.key==='Escape') ev.preventDefault(); "
-  }
+  },
+ {
+  "name": "N5 Approve reads a take-back tile's own words against the vault",
+  "file": "stmt/owner.js",
+  "find": "if(!reasonOwn(bare)) out.push({text:why, field:'reason'});",
+  "replace": "out.push({text:why, field:'reason'});"
+ }
 ]

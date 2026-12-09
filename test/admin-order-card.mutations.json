@@ -164,7 +164,7 @@
  {
   "name": "a tile does not fill the reason",
   "file": "stmt/owner.js",
-  "find": "      radio.addEventListener('change',function(){ field.value=w[1]; });",
+  "find": "      radio.addEventListener('change',function(){ if(cfg.pick) cfg.pick(w); else field.value=w[1]; });",
   "replace": "      radio.addEventListener('change',function(){});"
  },
  {

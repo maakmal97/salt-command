@@ -1,0 +1,146 @@
+[
+ {
+  "name": "a goods tile is missing",
+  "file": "stmt/owner.js",
+  "find": "['wrong','Wrong item sent.','Wrong item','goods'],",
+  "replace": ""
+ },
+ {
+  "name": "Paid twice is a tile of goods",
+  "file": "stmt/owner.js",
+  "find": "['twice','Paid twice.','Paid twice','money']",
+  "replace": "['twice','Paid twice.','Paid twice','goods']"
+ },
+ {
+  "name": "the tiles' legend is another",
+  "file": "stmt/owner.js",
+  "find": "legend:'Why it is taken back', name:'changeWhy-'",
+  "replace": "legend:'Reason', name:'changeWhy-'"
+ },
+ {
+  "name": "the tiles stand with no take-back",
+  "file": "stmt/owner.js",
+  "find": "lwTiles.set.hidden=!(tg||tm);",
+  "replace": "lwTiles.set.hidden=false;"
+ },
+ {
+  "name": "every tile stands for every kind",
+  "file": "stmt/owner.js",
+  "find": "function tileOn(x){ return x[3]===''||(x[3]==='goods'&&tg)||(x[3]==='money'&&tm); }",
+  "replace": "function tileOn(x){ return true; }"
+ },
+ {
+  "name": "a tile's act is the Decline's",
+  "file": "stmt/owner.js",
+  "find": "(cfg.act||'order.reason-')+w[0]",
+  "replace": "'order.reason-'+w[0]"
+ },
+ {
+  "name": "a tile fills nothing",
+  "file": "stmt/owner.js",
+  "find": "pick:function(w){ if(w[1]) lw.value=w[1];",
+  "replace": "pick:function(w){ if(w[1]) lw.value='';"
+ },
+ {
+  "name": "typing keeps the pick",
+  "file": "stmt/owner.js",
+  "find": "    field.addEventListener('input',function(){ [].forEach.call(set.querySelectorAll('input'),function(r){ r.checked=false; }); });\n",
+  "replace": "\n"
+ },
+ {
+  "name": "Other leaves a tile's words in the field",
+  "file": "stmt/owner.js",
+  "find": "else{ if(reasonOwn(lw.value)) lw.value=''; try{",
+  "replace": "else{ try{"
+ },
+ {
+  "name": "Other leaves the cursor where it was",
+  "file": "stmt/owner.js",
+  "find": "try{ lw.focus({preventScroll:true}); }catch(x){} } tellDraw();",
+  "replace": "} tellDraw();"
+ },
+ {
+  "name": "a tile does not redraw the Sheet",
+  "file": "stmt/owner.js",
+  "find": "} tellDraw(); }});\n      lwTiles.set.hidden=true;",
+  "replace": "} }});\n      lwTiles.set.hidden=true;"
+ },
+ {
+  "name": "a tile's words are read against the vault",
+  "file": "stmt/owner.js",
+  "find": "function reasonWords(text){ if(reasonOwn(text)) return ''; var v=",
+  "replace": "function reasonWords(text){ var v="
+ },
+ {
+  "name": "the gate holds a tile's own words",
+  "file": "stmt/owner.js",
+  "find": "&&noteTokens(lw.value).length>0&&!reasonOwn(lw.value);",
+  "replace": "&&noteTokens(lw.value).length>0;"
+ },
+ {
+  "name": "the gate holds an empty reason",
+  "file": "stmt/owner.js",
+  "find": "&&!makerVault&&noteTokens(lw.value).length>0&&!reasonOwn(lw.value);",
+  "replace": "&&!makerVault&&!reasonOwn(lw.value);"
+ },
+ {
+  "name": "a reason that begins with a tile's words is its own",
+  "file": "stmt/owner.js",
+  "find": "return !!t&&TAKE_WHY.some(function(w){ return w[1]===t; }); }",
+  "replace": "return !!t&&TAKE_WHY.some(function(w){ return t.indexOf(w[1])===0; }); }"
+ },
+ {
+  "name": "every reason is its own",
+  "file": "stmt/owner.js",
+  "find": "return !!t&&TAKE_WHY.some(function(w){ return w[1]===t; }); }",
+  "replace": "return !!t; }"
+ },
+ {
+  "name": "a tile whose kind has gone keeps its words",
+  "file": "stmt/owner.js",
+  "find": "if(!on&&r.checked){ r.checked=false;",
+  "replace": "if(false){ r.checked=false;"
+ },
+ {
+  "name": "Decline's tiles carry another legend",
+  "file": "stmt/owner.js",
+  "find": "set.appendChild(el('legend','amb-field__label',cfg.legend||'Tell them why (optional)'));",
+  "replace": "set.appendChild(el('legend','amb-field__label',cfg.legend||'Why'));"
+ },
+ {
+  "name": "typed words that are a gone tile's own are wiped",
+  "file": "stmt/owner.js",
+  "find": "if(!on&&r.checked){ r.checked=false;",
+  "replace": "if(!on){ r.checked=false;"
+ },
+ {
+  "name": "the money tile Refunded says other words",
+  "file": "stmt/owner.js",
+  "find": "['refunded','Refunded to them.','Refunded','money']",
+  "replace": "['refunded','Refunded.','Refunded','money']"
+ },
+ {
+  "name": "Returned fills other words",
+  "file": "stmt/owner.js",
+  "find": "['returned','Returned by them.','Returned','goods']",
+  "replace": "['returned','Returned.','Returned','goods']"
+ },
+ {
+  "name": "Damaged fills other words",
+  "file": "stmt/owner.js",
+  "find": "['damaged','Arrived damaged.','Damaged','goods']",
+  "replace": "['damaged','Damaged goods.','Damaged','goods']"
+ },
+ {
+  "name": "Paid twice fills other words",
+  "file": "stmt/owner.js",
+  "find": "['twice','Paid twice.','Paid twice','money']",
+  "replace": "['twice','Paid it twice.','Paid twice','money']"
+ },
+ {
+  "name": "Wrong item fills other words",
+  "file": "stmt/owner.js",
+  "find": "['wrong','Wrong item sent.','Wrong item','goods']",
+  "replace": "['wrong','Wrong item.','Wrong item','goods']"
+ }
+]
