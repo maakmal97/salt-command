@@ -342,6 +342,12 @@
   "replace": "if(false){"
  },
  {
+  "name": "09 Dec 2026: the key guard acts with no Sheet over the yes or no Sheet",
+  "file": "stmt/page.js",
+  "find": "if(sheetOver&&sheetOver()&&!yn.box.contains(ev.target)) return;",
+  "replace": "if(!yn.box.contains(ev.target)) return;"
+ },
+ {
   "name": "18 Nov 2026: the action that commits reads as plain text again",
   "file": "stmt/page.js",
   "find": "var go=el('button','amb-pill amb-pill--block amb-pill--danger',q.go);",

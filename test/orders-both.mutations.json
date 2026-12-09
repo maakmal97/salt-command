@@ -334,5 +334,23 @@
     "file": "stmt/owner.js",
     "find": "if(error.detail&&error.detail.stale&&Number.isFinite(error.detail.received)) recv=+error.detail.received;",
     "replace": ""
+  },
+  {
+    "name": "C6c the gate is not drawn above the Note",
+    "file": "stmt/owner.js",
+    "find": "b.insertBefore(wGate,lab); ",
+    "replace": ""
+  },
+  {
+    "name": "C6c the gate shows with no words in the note",
+    "file": "stmt/owner.js",
+    "find": "wGate.hidden=!!makerVault||!ta.value.trim();",
+    "replace": "wGate.hidden=!!makerVault;"
+  },
+  {
+    "name": "C6c the gate stays with the vault open",
+    "file": "stmt/owner.js",
+    "find": "wGate.hidden=!!makerVault||!ta.value.trim();",
+    "replace": "wGate.hidden=!ta.value.trim();"
   }
 ]

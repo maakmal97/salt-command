@@ -614,5 +614,89 @@
     "file": "stmt/owner.js",
     "find": "if(house&&t.length>=3&&",
     "replace": "if(house&&t.length>=2&&"
+  },
+  {
+    "name": "N10 Send is not held while the vault is shut",
+    "file": "stmt/owner.js",
+    "find": "wGate.hidden=!wait; if(goBtn) goBtn.disabled=wait; };",
+    "replace": "wGate.hidden=!wait; };"
+  },
+  {
+    "name": "N10 the gate is never shown",
+    "file": "stmt/owner.js",
+    "find": "var wait=(lowerPaid()||lowerMoved())&&!makerVault; wGate.hidden=!wait;",
+    "replace": "var wait=(lowerPaid()||lowerMoved())&&!makerVault; wGate.hidden=true;"
+  },
+  {
+    "name": "N10 the gate stands after the reason",
+    "file": "stmt/owner.js",
+    "find": "lwWrap=sField('Why it is taken back',lw); lwWrap.hidden=true; sofar.push(lwWrap);",
+    "replace": "lwWrap=sField('Why it is taken back',lw); lwWrap.hidden=true; sofar.splice(sofar.length-1,0,lwWrap);"
+  },
+  {
+    "name": "N10 the gate holds with the vault open",
+    "file": "stmt/owner.js",
+    "find": "var wait=(lowerPaid()||lowerMoved())&&!makerVault;",
+    "replace": "var wait=(lowerPaid()||lowerMoved());"
+  },
+  {
+    "name": "N10 a Sheet with nothing taken back holds for the vault",
+    "file": "stmt/owner.js",
+    "find": "var wait=(lowerPaid()||lowerMoved())&&!makerVault;",
+    "replace": "var wait=!makerVault;"
+  },
+  {
+    "name": "N10 the lock is not told to the gates",
+    "file": "stmt/owner.js",
+    "find": "[].forEach.call(document.querySelectorAll('[data-words-gate]'),function(g){ try{ if(g._draw) g._draw(); }catch(x){} });",
+    "replace": ""
+  },
+  {
+    "name": "N10 the gates are told only while the vault is shut",
+    "file": "stmt/owner.js",
+    "find": "try{ if(g._draw) g._draw(); }catch(x){}",
+    "replace": "try{ if(g._draw&&!makerVault) g._draw(); }catch(x){}"
+  },
+  {
+    "name": "N10 the gates are told only while the vault is open",
+    "file": "stmt/owner.js",
+    "find": "try{ if(g._draw) g._draw(); }catch(x){}",
+    "replace": "try{ if(g._draw&&makerVault) g._draw(); }catch(x){}"
+  },
+  {
+    "name": "N10 the vault's Sheet is never over the Change sheet",
+    "file": "stmt/owner.js",
+    "find": "sheetOver=function(){ return !vaultSheetEl.hidden; };",
+    "replace": "sheetOver=function(){ return false; };"
+  },
+  {
+    "name": "K2 the vault's Sheet does not answer Escape",
+    "file": "stmt/owner.js",
+    "find": "if(ev.key==='Escape'&&!vaultSheetEl.hidden) ev.preventDefault(); ",
+    "replace": ""
+  },
+  {
+    "name": "W1 Let it stand does not wait for the vault",
+    "file": "stmt/owner.js",
+    "find": "go.disabled=!oneOffOk(input.value)||!makerVault;",
+    "replace": "go.disabled=!oneOffOk(input.value);"
+  },
+  {
+    "name": "W1 the gate is left out of the Reason's Sheet",
+    "file": "stmt/owner.js",
+    "find": "extra:[wGate,wrap],",
+    "replace": "extra:[wrap],"
+  },
+  {
+    "name": "W1 the gate stays with the vault open",
+    "file": "stmt/owner.js",
+    "find": "wGate.hidden=!!makerVault; go.disabled",
+    "replace": "wGate.hidden=false; go.disabled"
+  },
+  {
+    "name": "N10 the focus does not go back to the field",
+    "file": "stmt/owner.js",
+    "find": "vaultAsk(back||open);",
+    "replace": "vaultAsk(open);"
   }
 ]

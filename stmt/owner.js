@@ -1926,8 +1926,7 @@ export const OWNER_JS = `
   /* Add a note: the words are read against the vault on this device as he types, and again on Send and on Approve; with the vault shut nothing is sent, and the refusal never says what matched */
   function noteSheet(a, from, ctx){
     var sh=vSheetOpen('Add a note, '+a.code, from, true), body=sh.body, foot=sh.foot;
-    var gate=amb.node(amb.notice('Open it to check the words for names.',false,'Vault shut.')), open=aBtn('Open the vault','amb-pill amb-pill--sm','vend.note-vault'), acts=el('span','amb-notice__acts');
-    acts.appendChild(open); gate.querySelector('span').appendChild(acts); open.addEventListener('click', function(){ vaultAsk(open); });
+    var gate=wordsGate('vend.note-vault');
     var lab=el('label','amb-field'), ta=actOn(el('textarea','amb-input'),'vend.note-text',a.code), hint=el('span','amb-field__hint'), err=el('span','amb-field__error');
     ta.rows=4; ta.maxLength=300; ta.setAttribute('autocomplete','off');
     lab.appendChild(el('span','amb-field__label','Note')); lab.appendChild(ta); lab.appendChild(hint); lab.appendChild(err);
@@ -2604,6 +2603,8 @@ export const OWNER_JS = `
     if(off) off.hidden=!makerVault;
     var vsw=document.getElementById('vaultSwitch'); if(vsw) vsw.checked=!!makerVault;
     makerVaultPaint();
+    /* 09 Dec 2026: a Sheet's words gate reads the lock again, after the names are painted or taken off the page, and a throw in one never stops the rest (nor the lock) */
+    [].forEach.call(document.querySelectorAll('[data-words-gate]'),function(g){ try{ if(g._draw) g._draw(); }catch(x){} });
     if(makerVault&&joinWant) joinOpenNow();
     if(joinTried&&Object.keys(joinTried).length) drawNeeds();
   }
@@ -2695,6 +2696,14 @@ export const OWNER_JS = `
     sheetUp(vaultSheetEl);
     try{ vaultPass.focus({preventScroll:true}); }catch(x){}
   }
+  /* 09 Dec 2026: THE GATE A SHEET DRAWS WHILE ITS WORDS WAIT ON THE VAULT, one for every Sheet whose Send reads free text against it: Vault shut, and the one Open the vault, which raises the vault's
+     Sheet over this one. back is the control that takes the focus when the vault's Sheet comes down (a Sheet passes its field, since the gate goes with the unlock; the Vendors note sheet passes none, as it
+     did); a Sheet that repaints it by the lock sets _draw, which makerVaultNotify calls on every lock and unlock. The Vendors note sheet's own is this one, with its own act. */
+  function wordsGate(act,key,back){
+    var gate=amb.node(amb.notice('Open it to check the words for names.',false,'Vault shut.')), open=aBtn('Open the vault','amb-pill amb-pill--sm',act,key), acts=el('span','amb-notice__acts');
+    acts.appendChild(open); gate.querySelector('span').appendChild(acts); open.addEventListener('click', function(){ vaultAsk(back||open); });
+    gate.setAttribute('data-words-gate',''); return gate;
+  }
   async function vaultSubmit(){
     if(vaultBusy) return;
     var secret=vaultPass.value; vaultPass.value='';
@@ -2709,7 +2718,10 @@ export const OWNER_JS = `
     vaultPass.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); vaultSubmit(); } });
     [document.getElementById('vaultX'),document.getElementById('vaultKeep')].forEach(function(n){ n.addEventListener('click',function(){ vaultShut(false); }); });
     sheetWire(vaultSheetEl,function(){ vaultShut(false); });
-    document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') vaultShut(false); });
+    /* 09 Dec 2026: with this Sheet up over another (a gate's Open the vault, over the Change sheet) a key is this Sheet's alone: the Sheet under it acts on none (sheetOver, in stmt/page.js), and Escape is
+       answered here, so the browser's own close request for the Sheet left on top never comes once this one is shut */
+    sheetOver=function(){ return !vaultSheetEl.hidden; };
+    document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&!vaultSheetEl.hidden) ev.preventDefault(); if(ev.key==='Escape') vaultShut(false); });
     vaultSheetEl.addEventListener('keydown',function(ev){
       if(ev.key!=='Tab') return;
       var f=[].slice.call(vaultSheetEl.querySelectorAll('button,input')).filter(function(c){ return !c.disabled; }), i=f.indexOf(document.activeElement);
@@ -7240,6 +7252,8 @@ export const OWNER_JS = `
     var stars=lotStars(b,o), short=makerWheel(b,['Units short','lot.goods-short',o.rid],0,0);
     var lab=el('label','amb-field'), ta=actOn(el('textarea','amb-input'),'lot.goods-note',o.rid);
     ta.rows=2; ta.maxLength=300; lab.appendChild(el('span','amb-field__label','Note')); lab.appendChild(ta); lab.appendChild(el('span','amb-field__hint','Checked for names on this device before it is sent.')); b.appendChild(lab);
+    /* 09 Dec 2026: the note is read against the vault on Send, so with the vault shut and words in it the gate stands above it; Send keeps its own refusal, unchanged */
+    var wGate=wordsGate('vault.unlock','goods:'+o.rid,ta); b.insertBefore(wGate,lab); wGate._draw=function(){ wGate.hidden=!!makerVault||!ta.value.trim(); }; ta.addEventListener('input',wGate._draw); wGate._draw();
     var send=aBtn('Send','amb-pill amb-pill--block','lot.goods-send',o.rid), what=el('p','amb-field__hint');
     S.foot.appendChild(send); S.foot.appendChild(S.say); S.foot.appendChild(what);
     function mark(){
@@ -7682,7 +7696,7 @@ export const OWNER_JS = `
       rest.setAttribute('data-change-field','rest'); sofar.push(rbox);
     }
     /* and what is paid so far, which only comes down here; money in is Received now */
-    var paidNow=Number(order.paid||0), lp=null, lw=null, lwWrap=null;
+    var paidNow=Number(order.paid||0), lp=null, lw=null, lwWrap=null, wGate=null, goBtn=null;
     if(paidNow>0.004){
       lp=actOn(el('input','amb-input'),'order.change-paid-so-far',order.id); lp.setAttribute('data-change-field','paidsofar');
       lp.type='number'; lp.step='0.01'; lp.min='0'; lp.max=String(paidNow); lp.inputMode='decimal'; lp.value=String(paidNow);
@@ -7691,6 +7705,10 @@ export const OWNER_JS = `
     if(lp||out>0.0004){
       lw=actOn(el('input','amb-input'),'order.change-why',order.id); lw.setAttribute('data-change-field','why');
       lw.type='text'; lw.maxLength=120;
+      /* 09 Dec 2026: the reason is read against the vault before it leaves, and Send shuts this Sheet before it reads, so with the vault shut and a take-back in the Sheet the gate stands above the reason
+         and Send waits for the vault, with what he typed kept; the check inside Send stays as the backstop */
+      wGate=wordsGate('vault.unlock','change:'+order.id,lw); sofar.push(wGate);
+      wGate._draw=function(){ var wait=(lowerPaid()||lowerMoved())&&!makerVault; wGate.hidden=!wait; if(goBtn) goBtn.disabled=wait; };
       lwWrap=sField('Why it is taken back',lw); lwWrap.hidden=true; sofar.push(lwWrap);
     }
     function lowerPaid(){ return !!lp&&lp.value!==''&&Number(lp.value)<paidNow-0.004; }
@@ -7750,6 +7768,7 @@ export const OWNER_JS = `
       /* Fable's review of version 4: a reward this order brought is counted on what was paid, so the book flags it stale, never withdrawn */
       if(lowerPaid()&&order.rwd) bits.push('This order brought a reward unit: the book flags it if it no longer holds.');
       if(lwWrap) lwWrap.hidden=!(lowerPaid()||lowerMoved());
+      if(wGate) wGate._draw();
       if(hq&&Number(hq.value)>out+0.0004) bits.push('They are told it was handed over.');
       if(stage&&stage.value==='back') bits.push('Back to Agreed: they are told their order has changed.');
       if(ws&&ws.value) bits.push(winEarlier(ws.value)?'They are told the earlier window.':'The later window asks their yes; theirs stands until they give it.');
@@ -7811,6 +7830,7 @@ export const OWNER_JS = `
         /* the window last, so a change of way has landed before it (Fable's review) */
         if(nw) await makerMove(cur(),{slot:nw},winEarlier(nw)?'Window moved earlier. They are told.':'The later window is sent for their yes.');
       }});
+    goBtn=document.getElementById('ynGo');
     tellDraw();
   }
   /* 10 Nov 2026 (his ask D): the change sits outside the price band, so the Desk asked for his reason: the same Sheet says its sentence and takes one Reason line,
@@ -7819,7 +7839,8 @@ export const OWNER_JS = `
     var wrap=el('label','amb-field'), input=actOn(el('input','amb-input'),'order.amend-reason',order.id);
     input.type='text'; input.maxLength=120; input.required=true; input.setAttribute('data-one-off','');
     wrap.appendChild(el('span','amb-field__label',ONE_OFF_WORDS.reason)); wrap.appendChild(input);
-    makerAsk(order,opener,'amend',{title:ONE_OFF_WORDS.title, plain:true, primary:true, go:ONE_OFF_WORDS.go, keep:ONE_OFF_WORDS.keep, say:[asked.say], extra:[wrap],
+    var wGate=wordsGate('vault.unlock','amend:'+order.id,input);
+    makerAsk(order,opener,'amend',{title:ONE_OFF_WORDS.title, plain:true, primary:true, go:ONE_OFF_WORDS.go, keep:ONE_OFF_WORDS.keep, say:[asked.say], extra:[wGate,wrap],
       yes:function(){
         if(!oneOffOk(input.value)) return;
         var held=reasonWords(input.value); if(held){ makerSay(order.id,held+' Nothing was sent.'); return; }   /* the re-check of 01 Dec 2026: read against the vault before it leaves */
@@ -7827,7 +7848,8 @@ export const OWNER_JS = `
         makerTap(order,'restate',sent,ONE_OFF_WORDS.sent).then(function(done){ if(done) delete amendMemo[order.id]; });
       }});
     var go=document.getElementById('ynGo');
-    if(go){ go.disabled=true; input.addEventListener('input',function(){ go.disabled=!oneOffOk(input.value); }); }
+    /* 09 Dec 2026: the reason is a note's words: with the vault shut the gate stands above it and Let it stand waits for the vault as well as for a reason, with what he typed kept */
+    if(go){ wGate._draw=function(){ wGate.hidden=!!makerVault; go.disabled=!oneOffOk(input.value)||!makerVault; }; input.addEventListener('input',wGate._draw); wGate._draw(); }
   }
   /* ---- 16 OCT 2026, PLAN 4 OF docs/plans-counter-admin.html: EASY REVERT (his answers: the newest move only; a site order's customer told by a banner) ----
      On an agreed order's card, on each line of an order of several books and on Correct a row, History reads a sale's booked moves from the Desk, newest

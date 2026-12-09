@@ -13,6 +13,8 @@
  *       (a name in a script whose vowels are marks), and a word of figures alone is left out of an address part (the re-check of 01 Dec 2026)
  *   N8  an order's reasons, read the same way before they leave (the class swept, 01 Dec 2026): a one-off's on a placed order, a take-back's and an amendment's
  *   N9  and again on Approve: a take-back's (the tail of the engine's own note), an amendment's and an Accept's one-off
+ *   N10 (09 Dec 2026) a Sheet whose Send reads words against the vault draws one gate while the vault is shut (the Change sheet's take-back here, the reason a one-off asks in W1, Goods received in test/orders-both.mjs
+ *       C6c), holds Send, keeps what he typed through the unlock and the focus on the field, follows the lock, and leaves a key pressed in the vault's Sheet raised over it to that Sheet (K2: its Escape is consumed)
  * Invented codes, invented vault names and places in every fixture. */
 import { readFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
@@ -31,6 +33,8 @@ const J = JSON.stringify;
 const V = "v1581", AT_STAMP = "01 Dec 2026, 10:00 KL";
 const AT = (h, m = 0) => "2031-03-02T" + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":00.000Z";
 const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
+/* jsdom ignores `hidden` in querySelector and click(), so a control is shown only when no ancestor, itself included, is hidden */
+const shown = (n) => !!n && !n.closest("[hidden]");
 
 export async function run({ ok, pageWork }) {
   const { draftRow } = await import("../src/drafter.js");
@@ -393,7 +397,8 @@ export async function run({ ok, pageWork }) {
         "N8: a one-off's reason on a placed order is read before the figures are read with it: with the vault shut it waits, a name is refused under Let it stand saying the reason, a clean one goes: " + J([shut1, hit1, named1, clean1, oneOffs()]));
       /* a take-back's reason, on the Change sheet */
       await find("ord-z1");
-      const takeBack = async (text) => { const sh = await changeSheet(q, cardOf("ord-z1"), { go: false }); q.type(byAct(sh, "order.change-paid-so-far"), "60"); q.type(byAct(sh, "order.change-why"), text); d.getElementById("ynGo").click(); await q.work.quiet(); return say("ord-z1"); };
+      /* 09 Dec 2026 (N10): with the vault shut the gate holds Send, so the shut cases force it past, as vendors-place P29 does: the check inside Send is the backstop, proved here */
+      const takeBack = async (text) => { const sh = await changeSheet(q, cardOf("ord-z1"), { go: false }); q.type(byAct(sh, "order.change-paid-so-far"), "60"); q.type(byAct(sh, "order.change-why"), text); const go = d.getElementById("ynGo"); go.disabled = false; go.click(); await q.work.quiet(); return say("ord-z1"); };
       await q.w.__owner("makerVault=null");
       const shut2 = await takeBack("Zaphod paid twice"), sentShut2 = sent("ord-z1", "lower").length;
       await q.w.__owner(vault);
@@ -408,7 +413,7 @@ export async function run({ ok, pageWork }) {
         await changeSheet(q, cardOf("ord-z2"), { total: 195 });
         const line = byAct(d, "order.amend-reason", "ord-z2");
         if (!line) return "no Reason line";
-        q.type(line, text); d.getElementById("ynGo").click(); await q.work.quiet();
+        q.type(line, text); const go = d.getElementById("ynGo"); go.disabled = false; go.click(); await q.work.quiet();
         return say("ord-z2");
       };
       const withReason = () => sent("ord-z2", "restate").filter((b) => b.oneOff !== undefined);
@@ -419,7 +424,71 @@ export async function run({ ok, pageWork }) {
       await restate("rare lot, agreed by phone");
       ok(shut3 === SHUT + NOT_SENT && sentShut3 === 0 && hit3 === REASON_NAMED + NOT_SENT && sentHit3 === 0 && withReason().length === 1 && withReason()[0].oneOff === "rare lot, agreed by phone" && withReason()[0].total === 195,
         "N8: an amendment's reason is read before it leaves: with the vault shut it waits, a name is refused on the order's card saying the reason, nothing sent, a clean one goes: " + J([shut3, hit3, withReason()]));
+      /* W1 (09 Dec 2026): the Sheet the Desk's ask opens is a note's words too: with the vault shut it draws the gate above the Reason and Let it stand waits for the vault as well as for a reason, with
+         what he typed kept; once the vault is open the gate goes and Let it stand opens */
+      await q.w.__owner("makerVaultLock()");
+      await changeSheet(q, cardOf("ord-z2"), { total: 195 });
+      const wLine = byAct(d, "order.amend-reason", "ord-z2"), wGate = byAct(d, "vault.unlock", "amend:ord-z2"), wGo = d.getElementById("ynGo");
+      q.type(wLine, "rare lot, agreed by phone");
+      const wShut = shown(wGate) && wGo.disabled === true && wLine.value === "rare lot, agreed by phone";
+      await q.w.__owner(vault + ";makerVaultNotify()");
+      ok(wShut && !shown(wGate) && wGo.disabled === false && wLine.value === "rare lot, agreed by phone",
+        "W1: with the vault shut the Sheet the Desk's ask opens draws the gate above the Reason and Let it stand waits even with a reason typed, which stays; with the vault open the gate goes and it opens: " + J([wShut, shown(wGate), wGo.disabled]));
     } catch (e) { ok(false, "N8 stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
+  }
+
+  /* N10 (09 Dec 2026, his word: Handed over taken back to 0 with the reason "Returned" said "Open the vault to check the words. Nothing was sent."). The vault shuts whenever the page is hidden,
+     and the Change sheet's Send shut the Sheet before it refused, so what he typed was gone and nothing offered a way to open the vault. A Sheet whose Send reads words against the vault now
+     draws the gate the Vendors note sheet draws (Vault shut, and the one Open the vault), keeps Send shut and what he typed in it until the vault is open, and follows the lock; the vault's
+     own Sheet, raised over it, keeps its Escape and its Tab; a change with no words needs no vault. The check inside Send stays the backstop (N8, a Send forced past the gate). */
+  {
+    const base = { u: "abcd-efgh", product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [] };
+    const q = await richOwnerPage({ pageWork, slip: true, probe: true, bare: true,
+      review: (j) => { j.orders.push({ ...base, id: "ord-g1", status: "ready", mode: "collect", qty: 20, total: 2000, moved: 20, paid: 0 }); return j; } });
+    try {
+      const d = q.d, w = q.w, KEY = "change:ord-g1", vs = d.getElementById("vaultSheet");
+      await q.work.quiet();
+      byAct(d, "nav.orders").click(); await q.work.quiet();
+      const lowers = () => q.posts.filter((x) => x.route === "/all/maker/orders/ord-g1/lower").map((x) => x.body);
+      const sheetOf = () => d.getElementById("ynSheet");
+      const press = (name, ctrl) => { const e = new w.KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }); ctrl.dispatchEvent(e); return e; };
+      let sh = await changeSheet(q, q.card("ord-g1"), { go: false });
+      q.type(byAct(sh, "order.change-handed"), "0"); q.type(byAct(sh, "order.change-why"), "Returned");
+      const go = d.getElementById("ynGo"), gate = byAct(sh, "vault.unlock", KEY), posted = q.posts.length, shut0 = go.disabled;
+      go.click(); await q.work.quiet();
+      ok(shown(gate) && /Vault shut/.test(t(gate.closest(".amb-notice"))) && gate.closest(".amb-notice").nextElementSibling === byAct(sh, "order.change-why").closest("label") && shut0 === true && q.posts.length === posted
+        && sheetOf() === sh && sh.isConnected && byAct(sh, "order.change-handed").value === "0" && byAct(sh, "order.change-why").value === "Returned",
+      "N10: with the vault shut, Handed over taken back to 0 with its reason draws the gate and its Open the vault directly above the reason, keeps Send shut, and a tap on it sends nothing and leaves the Sheet with what he typed: " + J([!!gate, shut0, q.posts.length - posted, sheetOf() === sh]));
+      /* the real unlock, through the gate's Open the vault and typed into the vault's Sheet: the Change sheet stands with what he typed, the gate goes, Send opens, and it sends the take-back as typed */
+      byAct(sh, "vault.unlock", KEY).click(); await q.work.quiet();
+      byAct(d, "vault.passphrase").value = q.slipPass; byAct(d, "vault.open").click(); await q.work.quiet();
+      ok(vs.hidden === true && sheetOf() === sh && !shown(byAct(sh, "vault.unlock", KEY)) && go.disabled === false && byAct(sh, "order.change-why").value === "Returned" && byAct(sh, "order.change-handed").value === "0"
+        && d.activeElement === byAct(sh, "order.change-why"),
+      "N10: once the vault is open the gate goes, Send opens, what he typed stands and the focus is back on the reason, since the gate's pill has gone: " + J([vs.hidden, sheetOf() === sh, shown(byAct(sh, "vault.unlock", KEY)), go.disabled, d.activeElement && (d.activeElement.getAttribute("data-act") || d.activeElement.tagName)]));
+      go.click(); await q.work.quiet();
+      ok(lowers().length === 1 && lowers()[0].moved === 0 && lowers()[0].why === "Returned" && !sheetOf(),
+        "N10: and Send sends the take-back as typed, one /lower with the units handed over now 0 and his reason: " + J(lowers()));
+      /* the Sheet follows the lock while it stands, and a take-back that is taken out needs no vault */
+      sh = await changeSheet(q, q.card("ord-g1"), { go: false });
+      q.type(byAct(sh, "order.change-handed"), "0");
+      const go2 = d.getElementById("ynGo"), open2 = !shown(byAct(sh, "vault.unlock", KEY)) && go2.disabled === false;
+      await w.__owner("makerVaultLock()");
+      const relocked = shown(byAct(sh, "vault.unlock", KEY)) && go2.disabled === true;
+      q.type(byAct(sh, "order.change-handed"), "20");
+      const plain = !shown(byAct(sh, "vault.unlock", KEY)) && go2.disabled === false;
+      ok(open2 && relocked && plain, "N10: the Sheet follows the lock while it stands, open with the vault and shut again when the page is hidden, and with nothing taken back it needs no vault: " + J([open2, relocked, plain]));
+      /* the keys, last, so the mutations of the key guard fail only these: the gate raises the vault's Sheet over the Change sheet, and a key pressed in the vault's Sheet is that Sheet's own. Tab goes on
+         (not stopped, and the focus stays on the password); Escape is answered by the vault's Sheet alone (K2: the event is consumed, so the browser's own close request for the Sheet left on top never
+         comes), shutting it and leaving the Change sheet with its words */
+      q.type(byAct(sh, "order.change-handed"), "0"); q.type(byAct(sh, "order.change-why"), "Returned");
+      byAct(sh, "vault.unlock", KEY).click(); await q.work.quiet();
+      const pass = byAct(d, "vault.passphrase"), raised = !!vs && !vs.hidden && sheetOf() === sh;
+      pass.focus();
+      const tab = press("Tab", pass), tabFocus = d.activeElement === pass, esc = press("Escape", pass); await q.work.quiet();
+      ok(raised && tab.defaultPrevented === false && tabFocus && vs.hidden === true && sheetOf() === sh && byAct(sh, "order.change-why").value === "Returned",
+        "N10: a key pressed in the vault's Sheet, raised over the Change sheet, is that Sheet's own: Tab is let through and the focus stays on the password, Escape shuts the vault's Sheet and leaves the Change sheet standing with its words: " + J([raised, tab.defaultPrevented, tabFocus, vs.hidden, sheetOf() === sh]));
+      ok(esc.defaultPrevented === true, "K2: Escape pressed in the vault's Sheet is answered by it (the event is consumed), so the browser has no close request left for the Sheet under it: " + J(esc.defaultPrevented));
+    } catch (e) { ok(false, "N10 stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
   }
 
   /* N4b: the refund card reads its edit through the same check before it sends (Ask E): the page's own check is swapped for one that refuses, then for one that lets it by */

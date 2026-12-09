@@ -3494,6 +3494,8 @@ const CLIENT_JS = `
   var yn=null;
   /* the owner script, where it is spliced in, sets this to mark each Sheet this opens as its own page's (stmt/owner.js); the customer's page leaves it null */
   var sheetOwn=null;
+  /* the owner script, where it is spliced in, sets this to say whether another Sheet of its own (the vault's, raised by a gate's Open the vault) lies over this one: a key is then that Sheet's, and this one acts on none; the customer's page leaves it null */
+  var sheetOver=null;
   /* the controls of the sheet in the order Tab visits them: its buttons, and a field or a tile (a group of tiles is one stop, the one picked or the first) */
   function ynTabs(box){
     return [].filter.call(box.querySelectorAll('button,input,select,textarea'),function(x){
@@ -3507,6 +3509,7 @@ const CLIENT_JS = `
   }
   function ynKeys(ev){
     if(!yn) return;
+    if(sheetOver&&sheetOver()&&!yn.box.contains(ev.target)) return;
     if(ev.key==='Escape'){ ev.preventDefault(); ev.stopPropagation(); ynShut(); return; }
     if(ev.key!=='Tab') return;
     var f=ynTabs(yn.box), i=f.indexOf(document.activeElement);

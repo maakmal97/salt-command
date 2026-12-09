@@ -10,6 +10,7 @@
  *   C5  each control's route and body: the pill's two sheets, the Change sheet, the two ember rows and Add a note post ledger-amend with the lot's rid and today's keys, or edit with a mark or a note, and nothing else
  *       (review round 1: C5a counts every POST the controls make, whatever its route, so a post to any other road turns it red)
  *   C6  Rate the delivery inside Goods received: the mark is sent after the receipt, through the one sender; a line holding a vault name, or words with the vault shut, holds the whole Send; a mark with no words needs no vault
+ *   C6c (09 Dec 2026) the sheet's gate above its Note while the vault is shut and the note has words, gone with the words or once the vault is open
  *   C7  the Bill: the two meter rows Goods received and Paid while the lot is in play, then Goods, Freight, Total, Paid and To pay or Settled; none for a lot done
  *   C8  To pay is the engine's oweRM, the freight said beside it and never folded in, on the Bill and the Money paid sheet
  *   C9  the card's log: the marks on this lot and the notes on its vendor since it was ordered, newest first, and Add a note; C9b a log whose read failed is read again on Orders' tick (review round 1)
@@ -231,6 +232,26 @@ export async function run({ ok, pageWork }) {
       ok(named === 0 && /A name or place from your vault is in the note\. Nothing was sent\./.test(namedSaid) && !/zaphod/i.test(namedSaid)
         && shut === 0 && /Open the vault to check the words\. Nothing was sent\./.test(shutSaid) && J(bare) === J([AMEND + ":Receipt", EDIT + ":lotMark"]),
       "C6b the name check holds the whole Send: a line holding a vault name sends nothing and names nothing, words with the vault shut send nothing, a mark with no words needs no vault: " + J({ named, namedSaid, shut, shutSaid, bare }));
+    } finally { p.w.close(); }
+  });
+
+  /* 09 Dec 2026 (his word on the Change sheet's take-back, the class swept): Goods received reads its note against the vault on Send, so while the vault is shut and the note has words the sheet draws the
+     gate above the Note (Vault shut, and the one Open the vault), and the gate goes with the words or once the vault is open; the Send's own refusal (C6b) is unchanged */
+  await guarded("C6c", async () => {
+    const p = await open(pageWork), d = p.d;
+    try {
+      await openRow(p, "lot:p070", "todo"); await press(p, byAct(cardOf(d, "lot:p070"), "lot.pill"));
+      const sh = sheet(p), note = byAct(sh, "lot.goods-note"), gate = byAct(sh, "vault.unlock", "goods:p070"), shown = (n) => !!n && !n.closest("[hidden]");
+      const bare = !!gate && !shown(gate);
+      put(p, note, "Came late again.");
+      const above = shown(gate) && /Vault shut/.test(t(gate.closest(".amb-notice"))) && gate.closest(".amb-notice").nextElementSibling === note.closest("label");
+      put(p, note, "");
+      const cleared = !shown(gate);
+      put(p, note, "Came late again.");
+      await p.w.__owner("makerVault={base:null,names:{},places:{},slip:null};makerVaultNotify()");
+      const opened = !shown(gate);
+      ok(bare && above && cleared && opened,
+        "C6c Goods received draws the gate above its Note while the vault is shut and the note has words, and not with no words, nor with the vault open: " + J([bare, above, cleared, opened]));
     } finally { p.w.close(); }
   });
 
