@@ -568,5 +568,17 @@
   "file": "tools/build.mjs",
   "find": "\"    try{if(typeof queue!=='undefined'&&queue&&(queue.length||(typeof qDirty!=='undefined'&&qDirty))&&typeof qSyncState!=='undefined'&&qSyncState==='server'&&typeof qPost==='function'&&unsent())qPost(true);}catch(e){}\",\n  \"    if(klDay()!==dayAt){if(idle())saltFresh(); else offer(null,'New day');return;}\"",
   "replace": "\"    if(klDay()!==dayAt){if(idle())saltFresh(); else offer(null,'New day');return;}\",\n  \"    try{if(typeof queue!=='undefined'&&queue&&(queue.length||(typeof qDirty!=='undefined'&&qDirty))&&typeof qSyncState!=='undefined'&&qSyncState==='server'&&typeof qPost==='function'&&unsent())qPost(true);}catch(e){}\""
+ },
+ {
+  "name": "the wake no longer reads Approve's drafts",
+  "file": "tools/build.mjs",
+  "find": "if(typeof apLoad==='function')apLoad(true);",
+  "replace": "if(false)apLoad(true);"
+ },
+ {
+  "name": "the wake no longer reads the site's orders",
+  "file": "tools/build.mjs",
+  "find": "if(typeof ordLoad==='function')ordLoad(true);",
+  "replace": "if(false)ordLoad(true);"
  }
 ]

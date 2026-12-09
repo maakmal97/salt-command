@@ -354,9 +354,9 @@ async function thePage(ok) {
     const fetchStub = (path) => { t.reads.push(String(path)); return Promise.resolve({ ok: true, json: () => Promise.resolve({ id: "OLDID", v: "v1" }) }); };
     class FakeDate extends Date { constructor(...a) { if (a.length) super(...a); else super(t.now); } static now() { return t.now; } }
     new Function("window", "document", "fetch", "setInterval", "clearInterval", "setTimeout", "clearTimeout", "location", "navigator", "Date", "SALT_REV_MS", "SALT_BUILD_ID", "saltFresh",
-      "queue", "qSyncState", "qPost", "qNewestAt", "qSentThrough", "qDirty", "saltWriteKey", "apLoad", "apBusy", "ordLoad", "ordBusy", tickSrc)(
+      "queue", "qSyncState", "qPost", "qNewestAt", "qSentThrough", "qDirty", "saltWriteKey", "apLoad", "ordLoad", tickSrc)(
       win, doc, fetchStub, win.setInterval, win.clearInterval, win.setTimeout, win.clearTimeout, { protocol: opts.proto || "https:", host: "desk.fixture.test" }, {}, FakeDate, 10000, "OLDID", () => { t.fresh++; },
-      opts.queue || [], "server", () => { t.posts++; }, () => "", "", !!opts.dirty, () => "k-fixture", () => { t.ap++; }, undefined, () => { t.ord++; }, undefined);
+      opts.queue || [], "server", () => { t.posts++; }, () => "", "", !!opts.dirty, () => "k-fixture", () => { t.ap++; }, () => { t.ord++; });
     t.start = async () => { (t.wlisteners.load || []).forEach((f) => f({})); await flush(); };
     t.revReads = () => t.reads.filter((p) => p === "rev").length;
     t.fire = (type) => (t.listeners[type] || []).forEach((f) => f({}));
