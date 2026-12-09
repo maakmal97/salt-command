@@ -1928,7 +1928,15 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   Unsent entry, which carries the gate only when its body holds an envelope) and a claim's slip. Locked, each says Locked and offers the same Unlock
   (`vault.unlock`), never a field; open, each says names and places are open on this phone, and Place on the map adds whether a place is filed for the party
   chosen, from the held places, never where. A send from a locked page is refused where it stands ("Unlock names and places first."), before any request and
-  with the form kept. **A name stands beside its code** wherever the page draws one for an account (`data-who`, set by `whoTag` only on a value shaped like a
+  with the form kept. **A Sheet whose Send reads free text against the vault draws one gate** (09 Dec 2026, his word: Handed over taken back to 0 with the reason "Returned" said "Open the vault to
+  check the words. Nothing was sent.", and the Sheet had shut on the tap with what he typed gone and no way to open the vault): `wordsGate`, the notice Vault shut and its one Open the vault, which
+  raises the vault's Sheet over this one; the Vendors note sheet's own is the same, with its act `vend.note-vault`. The Change sheet's take-back reason and the Reason sheet a one-off amendment asks
+  (`vault.unlock`, keys `change:<order id>` and `amend:<order id>`) draw it above the field while the vault is shut and hold Send until it opens, since `ynOpen` shuts the Sheet before Send reads; a lock
+  or an unlock repaints every gate through `makerVaultNotify` (`data-words-gate`, its `_draw`), after the names are painted or taken off the page. Goods received's Note draws it too (`vault.unlock`, key
+  `goods:<rid>`) while the vault is shut and the note has words; its Send keeps its own refusal. A change with nothing taken back needs no vault, and the check inside each Send stays as the backstop,
+  unchanged (`test/contact-log.mjs` N8, N10 and W1, `test/orders-both.mjs` C6c). Every other refusal of the Change sheet (no reason, a name in it) and of the Reason sheet (a name in it) still shuts the
+  Sheet on the tap and says so on the card, as before; a hold in `ynOpen` would keep the Sheet open for all of them, and the reason chips of a fixed list, which would need no vault, are his questions. **A name stands beside its code**
+  wherever the page draws one for an account (`data-who`, set by `whoTag` only on a value shaped like a
   code, and painted by `makerVaultPaint`, which a redraw reaches through an observer): the roster row, the account card, an order's row and head, a claim's row
   and head, a chat's list and head, and a Needs card. A code the vault holds no name for shows alone, and codes are all there is once locked.
   **The lock lets all of it go together** (`makerVaultLock`): the keys, the names and places, every slip picture (its `blob:` URL revoked, the image removed), the
@@ -1969,7 +1977,9 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   the one action and false on the ghost, the close control, the scrim, Escape or a lapse (`ynOpen`'s `shut` hook, told as the Sheet comes down and read after
   the action, which runs just after), so a flow that awaits it carries on as it did when the confirm said no; a second tap on the action finds the Sheet gone and
   sends nothing. Its controls are `ask.go`, `ask.keep` and `ask.close`, keyed by what is asked, and focus goes back to the control that asked, found by its
-  `data-yn` if a redraw replaced it. It asks, in place of the confirm: a Desk row's Approve and Reject, and a trip's (every row listed; `approveDraft` and
+  `data-yn` if a redraw replaced it. **Salt Admin's vault Sheet may be raised over it** (a gate's Open the vault, 09 Dec 2026): a key pressed in that Sheet is its own, so `ynKeys` acts on none while
+  `sheetOver()` says it is up (`sheetOver` is set by `stmt/owner.js` alone and stays null on the customer's page), and the vault's Escape is answered there (`preventDefault`), so Chromium has no close
+  request left for the Sheet under it: probed in Chromium on 09 Dec 2026, the guard alone still closed the Sheet under it on the same Escape. It asks, in place of the confirm: a Desk row's Approve and Reject, and a trip's (every row listed; `approveDraft` and
   `rejectDraft`, retired 22 Oct 2026 for Salt Admin's choices, bar and Confirm, which shut nothing until his yes, so a no leaves the Needs you pill as it was); Withdraw server-held entry (Finish server withdrawal,
   begun already, asked nothing before and asks nothing now); the group order's Close; the notice's Set and Clear; a twin at entry (`makerSecond` for a loan or
   a gift, the trade's own); Cancel retained input, beside a form's button and on Record's retained input; Cancel reply retry on a chat; and the vault
@@ -3120,7 +3130,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `lot.goods-short` | Goods received, Rate the delivery (key: the rid) | Units short, nought at first; optional. |
 | `lot.goods-short.down` | Goods received | Steps the units short one size down. |
 | `lot.goods-short.up` | Goods received | Steps the units short one size up. |
-| `lot.goods-note` | Goods received, Rate the delivery (key: the rid) | A line about the delivery, read against the vault on this device before it is sent. |
+| `lot.goods-note` | Goods received, Rate the delivery (key: the rid) | A line about the delivery, read against the vault on this device before it is sent; with the vault shut and words in it the Vault shut notice stands above it (09 Dec 2026). |
 | `lot.goods-send` | Goods received, Send (key: the rid) | Posts the Receipt ({at, rid, kind Receipt, date, movedUnits}) to `/all/maker/inputs/ledger-amend`, then, once it has landed, a mark with anything in it to `/all/maker/inputs/edit` as a lotMark (its lot, never a rid), through the one sender and its name check; a line holding a vault name, or words with the vault shut, holds the whole Send. Once the Receipt has landed, Goods received now (its stepper with it) and the day are shut (Fable's whole-diff review, round 1). |
 | `lot.pay-cash` | Money paid, the sheet (key: the rid) | Paid now, RM: what is to pay at first, the freight said beside it. |
 | `lot.pay-on` | Money paid | Paid on, today at first. |
@@ -3211,7 +3221,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.change-point` | The Change sheet, Ready with units left (key: the order id) | The collection point, moved by the order's move when it differs; on a delivery it shows with Collect and Save asks for one (18 Nov 2026). |
 | `order.change-handed` | Same sheet, Ready with units left, or any stage with goods out | The units handed over so far; more than are out sends the handover, fewer is a take-back (18 Nov 2026). |
 | `order.change-paid-so-far` | Same sheet, anything paid (18 Nov 2026) | What is paid so far, in RM; lower is a take-back, sent as `lower`. |
-| `order.change-why` | Same sheet, shown with a take-back | His reason, 3 to 120 characters, into the ledger note only. |
+| `order.change-why` | Same sheet, shown with a take-back | His reason, 3 to 120 characters, into the ledger note only. It is read against the vault on this phone, so with the vault shut the Vault shut notice stands above it and Send waits (09 Dec 2026). |
 | `order.change-window` | Same sheet, a delivery agreed or ready with goods to come (18 Nov 2026) | A window: earlier than theirs is told; later (or any, where they asked for none) is asked of them. Sent last, as a `move` with `slot`. |
 | `order.change-win-withdraw` | Same sheet, a later window waiting on them | Withdraws the ask (`move` with `winWithdraw`); theirs stands. |
 | `order.change-stage` | Same sheet, Ready with nothing handed over (18 Nov 2026, his answer) | Back to Agreed (`move` with `back`), told as changed; goes with terms or a bank payment alone. |
@@ -3447,7 +3457,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `vault.lock` | Shop, This device, Names and places, once open; a claim card's slip, once drawn (key: the username and claim id) | Locks the one unlock: every key, name, place and slip picture is let go. |
 | `vault.open` | The one unlock's Sheet | Opens the names, the places and the slip key together on the password typed. |
 | `vault.passphrase` | Same Sheet | The password for names and places, typed on this phone and cleared when read; never kept. |
-| `vault.unlock` | Shop, This device, Names and places; Add ID, Amend ID, Place on the map and an unsent name or place while locked; a claim card's slip while locked (key: the username and claim id) | Opens the one unlock's Sheet. |
+| `vault.unlock` | Shop, This device, Names and places; Add ID, Amend ID, Place on the map and an unsent name or place while locked; a claim card's slip while locked (key: the username and claim id); the Vault shut notice of the Change sheet's take-back (key `change:<order id>`), of the Reason sheet a one-off amendment asks (key `amend:<order id>`) and of Goods received's Note while it has words (key `goods:<rid>`) | Opens the one unlock's Sheet. |
 | `view.back` | Bar over an account viewed as them | Takes him back to Accounts. |
 
 
