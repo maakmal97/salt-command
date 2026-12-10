@@ -62,8 +62,8 @@
   {
     "name": "P4 the Sheet holds nothing back",
     "file": "stmt/owner.js",
-    "find": "      hold:function(){ return paidHeld(cur(),fig()); },\n",
-    "replace": ""
+    "find": "        return paidHeld(o,fig());\n      },",
+    "replace": "        return '';\n      },"
   },
   {
     "name": "P5 Record sends at once, with no ten seconds and no Undo",
@@ -92,7 +92,37 @@
   {
     "name": "P7 the owed line leaves out what is paid",
     "file": "stmt/owner.js",
-    "find": "(was>0.004?' after '+rm(was)+' paid':'')",
-    "replace": "''"
+    "find": "return rm(paidDue(o))+' owed'+(was>0.004?' after '+rm(was)+' paid':'')",
+    "replace": "return rm(paidDue(o))+' owed'"
+  },
+  {
+    "name": "P8 a written-off order is offered Paid",
+    "file": "stmt/owner.js",
+    "find": "o.status==='ready'&&!o.writtenOff&&",
+    "replace": "o.status==='ready'&&"
+  },
+  {
+    "name": "P8 a stage he rejected, offered again, is offered Paid",
+    "file": "stmt/owner.js",
+    "find": "!(o.again||[]).length&&paidDue(o)>0.004&&",
+    "replace": "paidDue(o)>0.004&&"
+  },
+  {
+    "name": "P9 Record takes the figure of a Sheet whose order moved",
+    "file": "stmt/owner.js",
+    "find": "if(paidOffer(o)&&Math.abs(d-due)>0.004){",
+    "replace": "if(false){"
+  },
+  {
+    "name": "P9 the figure is not filled afresh",
+    "file": "stmt/owner.js",
+    "find": "due=d; amt.value=d.toFixed(2); owes.textContent=paidOwes(o); draw();",
+    "replace": "due=d; owes.textContent=paidOwes(o); draw();"
+  },
+  {
+    "name": "P9 the owed line is not said afresh",
+    "file": "stmt/owner.js",
+    "find": "due=d; amt.value=d.toFixed(2); owes.textContent=paidOwes(o); draw();",
+    "replace": "due=d; amt.value=d.toFixed(2); draw();"
   }
 ]

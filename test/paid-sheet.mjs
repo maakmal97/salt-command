@@ -9,6 +9,8 @@
  *   P5  Record holds the cash ten seconds with its Undo on the card, then posts the one cash road once, {rid, amount}, and nothing else
  *   P6  the card's one filled pill is Paid on such an order, and none is drawn on an older sale, an order with units still to hand over or one whose claim waits
  *   P7  too much is held as it is, its excess said on the hold as a refund to them
+ *   P8  an order written off on the book, or with a stage he rejected offered again, keeps Message and draws no Paid (Fable's review)
+ *   P9  what it owes moved while the Sheet stood open: the first Record refuses once, filling the figure and the owed line afresh, and the second records that (Opus's review)
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
@@ -19,11 +21,14 @@ const EXTRA = (u) => [
   { ...base, u, id: "ord-pd1", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100 },
   { ...base, u, id: "ord-pd2", status: "ready", mode: "deliver", qty: 2, moved: 2, total: 200, delivery: 10, paid: 60 },
   { ...base, u, id: "ord-pd3", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100, imported: true },
-  { ...base, u, id: "ord-pd4", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100, payments: [{ claim: "waiting", amount: 100, at: "2026-10-10T03:00:00.000Z" }] }
+  { ...base, u, id: "ord-pd4", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100, payments: [{ claim: "waiting", amount: 100, at: "2026-10-10T03:00:00.000Z" }] },
+  { ...base, u, id: "ord-pd5", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100, writtenOff: "2026-10-10T08:00:00.000Z" },
+  { ...base, u, id: "ord-pd6", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100, again: ["cash"] },
+  { ...base, u, id: "ord-pd7", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100 }
 ];
 
 export async function run({ ok, pageWork }) {
-  const p = await richOwnerPage({ pageWork, review: (j) => ({ ...j, orders: (j.orders || []).concat(EXTRA((j.orders || [])[0].u)) }) });
+  const p = await richOwnerPage({ pageWork, probe: true, review: (j) => ({ ...j, orders: (j.orders || []).concat(EXTRA((j.orders || [])[0].u)) }) });
   try {
     await p.work.quiet();
     const d = p.d, w = p.w, click = async (e) => { if (e) e.click(); await p.work.quiet(); };
@@ -37,7 +42,7 @@ export async function run({ ok, pageWork }) {
     const sentTo = (id, kind) => p.posts.filter((x) => x.route === "/all/maker/orders/" + id + "/" + kind).map((x) => x.body);
     const sentAny = (id) => p.posts.filter((x) => x.route.indexOf("/all/maker/orders/" + id + "/") === 0 && !/preview$/.test(x.route));
     const pillOn = (id) => { const c = cardOf(id), b = c && c.querySelector('.ordlead [data-act="order.paid"]'); return b && !b.hidden ? b : null; };
-    const open = async (id) => { for (const pt of ["open", "todo"]) { if (cardOf(id)) return cardOf(id); await click(byAct(d, "part.orders." + pt)); const r = byAct(d, "order.open", id); if (r) await click(r); } return cardOf(id); };
+    const open = async (id) => { for (const pt of ["open", "todo", "ended"]) { if (cardOf(id)) return cardOf(id); await click(byAct(d, "part.orders." + pt)); const r = byAct(d, "order.open", id); if (r) await click(r); } return cardOf(id); };
     await click(byAct(d, "nav.orders"));
     await click(byAct(d, "part.orders.open"));
 
@@ -99,6 +104,29 @@ export async function run({ ok, pageWork }) {
     ok(bal === "The balance: the order is settled." && fill === "150.00" && /^RM 150[.]00 owed after RM 60[.]00 paid[.]/.test(owed) && !sheet()
       && /^Cash received, RM 180[.]00, RM 30[.]00 over what they owe, a refund to them: it goes in /.test(held7) && sentAny("ord-pd2").length === 0,
       "P7: an order part paid before says the balance of its goods and delivery, and too much is held as it is, its excess said as a refund to them: " + J([bal, fill, owed, held7]));
+
+    /* P8 */
+    const moveIn = async (part, id) => { await click(byAct(d, "part.orders." + part)); return t(rowPill(id)); };
+    const m5 = await moveIn("ended", "ord-pd5"), m6 = await moveIn("todo", "ord-pd6");
+    const c5x = await open("ord-pd5"), pill5x = c5x && c5x.querySelector('[data-act="order.paid"]');
+    const c6x = await open("ord-pd6"), pill6x = c6x && c6x.querySelector('[data-act="order.paid"]');
+    ok(m5 === "Message" && m6 === "Message" && !!c5x && !pill5x && !!c6x && !pill6x,
+      "P8: an order written off on the book, or with a stage he rejected offered again, keeps Message and draws no Paid: " + J([m5, m6, !!c5x, !!pill5x, !!c6x, !!pill6x]));
+
+    /* P9 */
+    const c7 = await open("ord-pd7");
+    await click(pillOn("ord-pd7"));
+    const at100 = field("ord-pd7") && field("ord-pd7").value;
+    p.w.__owner("makerData.orders.filter(function(o){ return o.id==='ord-pd7'; })[0].paid=50");
+    const b9 = p.posts.length;
+    await click(d.getElementById("ynGo"));
+    const said9 = foot(), fig9 = field("ord-pd7") && field("ord-pd7").value, told9 = told(), owes9 = t(sheet() && sheet().querySelector(".amb-sheet__body > p"));
+    const stood9 = !!sheet() && !cardOf("ord-pd7").querySelector('[data-act="order.cash-undo"]') && p.posts.length === b9;
+    await click(d.getElementById("ynGo"));
+    const held9 = cardOf("ord-pd7") && t(cardOf("ord-pd7").querySelector("[data-maker-cash-status]"));
+    ok(!!c7 && at100 === "100.00" && stood9 && said9 === "What it owes is now RM 50.00. Check the figure, then Record again. Nothing was sent." && fig9 === "50.00"
+      && told9 === "The balance: the order is settled." && /^RM 50[.]00 owed after RM 50[.]00 paid[.]/.test(owes9) && !sheet() && /^Cash received, RM 50[.]00: it goes in /.test(held9),
+      "P9: what it owes moved while the Sheet stood open, so the first Record refuses once with the figure and the owed line afresh, and the second holds that: " + J([at100, said9, fig9, told9, owes9, stood9, held9]));
   } catch (e) { ok(false, "paid-sheet stopped on an error: " + (e && e.stack)); }
   finally { p.w.close(); }
 }

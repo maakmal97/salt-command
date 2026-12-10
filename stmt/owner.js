@@ -5952,12 +5952,13 @@ export const OWNER_JS = `
   }
   /* 11 Dec 2026 (his word: "for recording order paid by cash, it only appears as Message, where most of the time, I have to record it. So, it should say, Paid", with one figure
      from nought up, and how a part payment, the balance, the whole, too much and a refund are treated): PAID. An order at Ready that owes money, with no claim of theirs waiting, no
-     cash held, not an older sale (changed on the book), not a practice one and no Agree again standing, is offered Paid: the move of its row once every unit is out, where Message
+     cash held, not an older sale (changed on the book), not a practice one, not written off on the book and with no stage he rejected offered again (Fable's review: cash
+     on a defaulted row, or a cash he rejected sent again by a coinciding figure, would record nothing true), is offered Paid: the move of its row once every unit is out, where Message
      stood (an older sale keeps Message), and the card's one pill then. Its Sheet takes the cash received and sends it by the one cash road, the ten seconds with Undo
      (makerCashHold), so no road is new. What it owes is the Desk's cash measure (cashTap): goods and delivery, less what is paid, their credit and what they say they sent. */
   function paidDue(o){ return Math.max(0,+(ordDue(o)-(+(o&&o.claimed)||0)).toFixed(2)); }
   function paidOffer(o){
-    return !!o&&!o.test&&o.imported!==true&&o.status==='ready'&&!makerAgainAck(o)&&paidDue(o)>0.004&&!ordPays(o).length&&!(+o.claimed>0.004)&&!makerCashHeld[o.id]&&!makerCashStorageError;
+    return !!o&&!o.test&&o.imported!==true&&o.status==='ready'&&!o.writtenOff&&!(o.again||[]).length&&paidDue(o)>0.004&&!ordPays(o).length&&!(+o.claimed>0.004)&&!makerCashHeld[o.id]&&!makerCashStorageError;
   }
   /* what follows the figure he types, said under the field as he types: a part payment and what is still owed after it, the balance (something was paid before) or paid in full,
      the order settled either way, or too much, whose excess the fold opens as a refund to them (cashTap's refund), their credit at his next Agree, or marked paid under Refunds on
@@ -5977,9 +5978,10 @@ export const OWNER_JS = `
     return '';
   }
   /* the Paid sheet: the order restated, what it owes and what is paid, one field (Cash received, RM, from nought, filled with what is owed so the whole or the balance is one tap) and the line */
+  function paidOwes(o){ var was=ordPaidAll(o); return rm(paidDue(o))+' owed'+(was>0.004?' after '+rm(was)+' paid':'')+'. The cash is held ten seconds with its Undo, then sent to the Desk.'; }
   function paidOpen(order,opener){
     var cur=function(){ return ((makerData&&makerData.orders)||[]).filter(function(o){ return o.id===order.id; })[0]||order; };
-    var due=paidDue(order), was=ordPaidAll(order);
+    var due=paidDue(order), owes=el('p',null,paidOwes(order));
     var amt=actOn(el('input','amb-input'),'order.paid-amount',order.id);
     amt.type='number'; amt.step='0.01'; amt.min='0'; amt.inputMode='decimal'; amt.value=due.toFixed(2);
     var told=el('p','amb-field__hint'); told.setAttribute('data-paid-told',''); told.setAttribute('aria-live','polite');
@@ -5987,9 +5989,13 @@ export const OWNER_JS = `
     var draw=function(){ told.textContent=paidSaid(cur(),fig()); };
     amt.addEventListener('input',draw); amt.addEventListener('change',draw);
     makerAsk(order,opener,'paid',{title:'Paid in cash', plain:true, primary:true, go:'Record', keep:'Not now',
-      say:[rm(due)+' owed'+(was>0.004?' after '+rm(was)+' paid':'')+'. The cash is held ten seconds with its Undo, then sent to the Desk.'],
-      extra:[sField('Cash received, RM',amt),told],
-      hold:function(){ return paidHeld(cur(),fig()); },
+      say:[], extra:[owes,sField('Cash received, RM',amt),told],
+      /* Opus's review: what it owes moved while the Sheet stood open (a read landed), so the first Record refuses once and fills the figure afresh, and the second records that */
+      hold:function(){
+        var o=cur(), d=paidDue(o);
+        if(paidOffer(o)&&Math.abs(d-due)>0.004){ due=d; amt.value=d.toFixed(2); owes.textContent=paidOwes(o); draw(); return 'What it owes is now '+rm(d)+'. Check the figure, then Record again. Nothing was sent.'; }
+        return paidHeld(o,fig());
+      },
       yes:function(){ var o=cur(), x=fig(), held=paidHeld(o,x); if(held){ makerSay(o.id,held); return; } makerCashHold(o,x); }});
     draw();
   }
