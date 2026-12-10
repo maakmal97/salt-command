@@ -1,5 +1,14 @@
 [
  {
+  "v": "v1598",
+  "d": "11 Dec 2026",
+  "t": "SEND ASKS FOR THE VAULT'S PASSWORD WHEN IT IS SHUT, AND PAID RECORDS THE CASH ON AN ORDER WHOSE GOODS ARE OUT",
+  "n": [
+   "<b>SEND OPENS THE VAULT.</b> On the Change sheet, a take-back reason in your own words used to grey out Send the change while the vault was shut. Now Send stays live: tapped, it raises the vault's sheet asking for its password (Enter the vault password to check the words, then send again), the Change sheet stays with everything you typed, and its foot says nothing was sent; once the vault is open that line goes, and you tap Send again. The Reason sheet a one-off price asks does the same for Let it stand. Every word is still read against the vault before anything leaves.",
+   "<b>PAID, WHERE IT SAID MESSAGE.</b> An order at Ready with every unit handed over and money still owed now shows Paid on its row in Orders and as its card's one button. Paid opens Paid in cash: one figure, Cash received, filled with what is owed, so the whole or the balance is one tap. As you type it says what follows: a part payment and what is still owed after it; the balance or paid in full, the order settled; or too much, the excess opening as a refund to them once it folds (their credit at your next Agree, or mark it paid under Refunds on their account when you hand it back). RM 0 is refused in the sheet, which stays. Record holds the cash ten seconds with its Undo, then sends it as cash always went. An older sale keeps Message, and an order with units still to hand over keeps Handed over, its cash on the Change sheet. A payment recorded in error is its Undo, then Change's Paid so far. Salt Admin only; the customer's Counter is unchanged."
+  ]
+ },
+ {
   "v": "v1597",
   "d": "09 Dec 2026",
   "t": "A REFUSAL ON THE CHANGE SHEET KEEPS IT OPEN WITH WHAT YOU TYPED, AND A TAKE-BACK'S REASONS ARE TILES",
