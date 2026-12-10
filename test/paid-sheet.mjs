@@ -10,7 +10,8 @@
  *   P6  the card's one filled pill is Paid on such an order, and none is drawn on an older sale, an order with units still to hand over or one whose claim waits
  *   P7  too much is held as it is, its excess said on the hold as a refund to them
  *   P8  an order written off on the book, or with a stage he rejected offered again, keeps Message and draws no Paid (Fable's review)
- *   P9  what it owes moved while the Sheet stood open: the first Record refuses once, filling the figure and the owed line afresh, and the second records that (Opus's review)
+ *   P9  what it owes moved while the Sheet stood open: the first Record refuses once, saying the owed line afresh and filling the figure afresh where it was untouched, and
+ *       the second records that; a figure he typed stays, the cash in hand (Opus's review and its re-check)
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
@@ -24,7 +25,8 @@ const EXTRA = (u) => [
   { ...base, u, id: "ord-pd4", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100, payments: [{ claim: "waiting", amount: 100, at: "2026-10-10T03:00:00.000Z" }] },
   { ...base, u, id: "ord-pd5", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100, writtenOff: "2026-10-10T08:00:00.000Z" },
   { ...base, u, id: "ord-pd6", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100, again: ["cash"] },
-  { ...base, u, id: "ord-pd7", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100 }
+  { ...base, u, id: "ord-pd7", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100 },
+  { ...base, u, id: "ord-pd8", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100 }
 ];
 
 export async function run({ ok, pageWork }) {
@@ -127,6 +129,17 @@ export async function run({ ok, pageWork }) {
     ok(!!c7 && at100 === "100.00" && stood9 && said9 === "What it owes is now RM 50.00. Check the figure, then Record again. Nothing was sent." && fig9 === "50.00"
       && told9 === "The balance: the order is settled." && /^RM 50[.]00 owed after RM 50[.]00 paid[.]/.test(owes9) && !sheet() && /^Cash received, RM 50[.]00: it goes in /.test(held9),
       "P9: what it owes moved while the Sheet stood open, so the first Record refuses once with the figure and the owed line afresh, and the second holds that: " + J([at100, said9, fig9, told9, owes9, stood9, held9]));
+    const c8 = await open("ord-pd8");
+    await click(pillOn("ord-pd8"));
+    type("ord-pd8", 20);
+    p.w.__owner("makerData.orders.filter(function(o){ return o.id==='ord-pd8'; })[0].paid=55");
+    await click(d.getElementById("ynGo"));
+    const said8 = foot(), fig8 = field("ord-pd8") && field("ord-pd8").value, owes8 = t(sheet() && sheet().querySelector(".amb-sheet__body > p")), told8 = told();
+    await click(d.getElementById("ynGo"));
+    const held8 = cardOf("ord-pd8") && t(cardOf("ord-pd8").querySelector("[data-maker-cash-status]"));
+    ok(!!c8 && said8 === "What it owes is now RM 45.00. Check the figure, then Record again. Nothing was sent." && fig8 === "20" && /^RM 45[.]00 owed after RM 55[.]00 paid[.]/.test(owes8)
+      && told8 === "Part payment: RM 25.00 still owed after it." && !sheet() && /^Cash received, RM 20[.]00: it goes in /.test(held8),
+      "P9: a figure he typed stays when what it owes moved, the line said against the new figure, and the second Record holds what he typed: " + J([said8, fig8, owes8, told8, held8]));
   } catch (e) { ok(false, "paid-sheet stopped on an error: " + (e && e.stack)); }
   finally { p.w.close(); }
 }

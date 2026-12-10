@@ -96,6 +96,12 @@
     "replace": "return rm(paidDue(o))+' owed'"
   },
   {
+    "name": "P9 a figure he typed is filled over",
+    "file": "stmt/owner.js",
+    "find": "var same=Math.abs(fig()-due)<=0.004;",
+    "replace": "var same=true;"
+  },
+  {
     "name": "P8 a written-off order is offered Paid",
     "file": "stmt/owner.js",
     "find": "o.status==='ready'&&!o.writtenOff&&",
@@ -116,13 +122,13 @@
   {
     "name": "P9 the figure is not filled afresh",
     "file": "stmt/owner.js",
-    "find": "due=d; amt.value=d.toFixed(2); owes.textContent=paidOwes(o); draw();",
-    "replace": "due=d; owes.textContent=paidOwes(o); draw();"
+    "find": "if(same) amt.value=d.toFixed(2);",
+    "replace": ""
   },
   {
     "name": "P9 the owed line is not said afresh",
     "file": "stmt/owner.js",
-    "find": "due=d; amt.value=d.toFixed(2); owes.textContent=paidOwes(o); draw();",
-    "replace": "due=d; amt.value=d.toFixed(2); draw();"
+    "find": "if(same) amt.value=d.toFixed(2); owes.textContent=paidOwes(o); draw();",
+    "replace": "if(same) amt.value=d.toFixed(2); draw();"
   }
 ]

@@ -5990,10 +5990,11 @@ export const OWNER_JS = `
     amt.addEventListener('input',draw); amt.addEventListener('change',draw);
     makerAsk(order,opener,'paid',{title:'Paid in cash', plain:true, primary:true, go:'Record', keep:'Not now',
       say:[], extra:[owes,sField('Cash received, RM',amt),told],
-      /* Opus's review: what it owes moved while the Sheet stood open (a read landed), so the first Record refuses once and fills the figure afresh, and the second records that */
+      /* Opus's review: what it owes moved while the Sheet stood open (a read landed), so the first Record refuses once, saying the new figure owed, and fills the field afresh only
+         where it still holds the figure the Sheet was filled with; a figure he typed is the cash in hand, and stays (the re-check) */
       hold:function(){
         var o=cur(), d=paidDue(o);
-        if(paidOffer(o)&&Math.abs(d-due)>0.004){ due=d; amt.value=d.toFixed(2); owes.textContent=paidOwes(o); draw(); return 'What it owes is now '+rm(d)+'. Check the figure, then Record again. Nothing was sent.'; }
+        if(paidOffer(o)&&Math.abs(d-due)>0.004){ var same=Math.abs(fig()-due)<=0.004; due=d; if(same) amt.value=d.toFixed(2); owes.textContent=paidOwes(o); draw(); return 'What it owes is now '+rm(d)+'. Check the figure, then Record again. Nothing was sent.'; }
         return paidHeld(o,fig());
       },
       yes:function(){ var o=cur(), x=fig(), held=paidHeld(o,x); if(held){ makerSay(o.id,held); return; } makerCashHold(o,x); }});
