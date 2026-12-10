@@ -110,7 +110,7 @@
  {
   "name": "the Reason sheet's hold is none",
   "file": "stmt/owner.js",
-  "find": "hold:function(){ var held=oneOffOk(input.value)?reasonWords(input.value):''; return held?held+' Nothing was sent.':''; },",
+  "find": "hold:function(){ var held=oneOffOk(input.value)?reasonWords(input.value):''; return held===NOTE_SHUT_SAID?sendAsksVault():held?held+' Nothing was sent.':''; },",
   "replace": "hold:function(){ return ''; },"
  },
  {

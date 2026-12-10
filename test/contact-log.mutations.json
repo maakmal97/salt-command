@@ -616,12 +616,6 @@
     "replace": "if(house&&t.length>=2&&"
   },
   {
-    "name": "N10 Send is not held while the vault is shut",
-    "file": "stmt/owner.js",
-    "find": "wGate.hidden=!wait; if(goBtn) goBtn.disabled=wait; };",
-    "replace": "wGate.hidden=!wait; };"
-  },
-  {
     "name": "N10 the gate is never shown",
     "file": "stmt/owner.js",
     "find": "&&!reasonOwn(lw.value); wGate.hidden=!wait;",
@@ -674,12 +668,6 @@
     "file": "stmt/owner.js",
     "find": "if(ev.key==='Escape'&&!vaultSheetEl.hidden) ev.preventDefault(); ",
     "replace": ""
-  },
-  {
-    "name": "W1 Let it stand does not wait for the vault",
-    "file": "stmt/owner.js",
-    "find": "go.disabled=!oneOffOk(input.value)||!makerVault;",
-    "replace": "go.disabled=!oneOffOk(input.value);"
   },
   {
     "name": "W1 the gate is left out of the Reason's Sheet",
@@ -783,10 +771,52 @@
     "find": "Number(lp.value)>=0&&Number(lp.value)<paidNow-0.004",
     "replace": "Number(lp.value)<paidNow-0.004"
   },
- {
-  "name": "N5 Approve reads a take-back tile's own words against the vault",
-  "file": "stmt/owner.js",
-  "find": "if(!reasonOwn(bare)) out.push({text:why, field:'reason'});",
-  "replace": "out.push({text:why, field:'reason'});"
- }
+  {
+    "name": "N5 Approve reads a take-back tile's own words against the vault",
+    "file": "stmt/owner.js",
+    "find": "if(!reasonOwn(bare)) out.push({text:why, field:'reason'});",
+    "replace": "out.push({text:why, field:'reason'});"
+  },
+  {
+    "name": "N12 Send does not ask for the vault",
+    "file": "stmt/owner.js",
+    "find": "if(lowHeld===NOTE_SHUT_SAID) return sendAsksVault(); ",
+    "replace": ""
+  },
+  {
+    "name": "N12 Let it stand does not ask for the vault",
+    "file": "stmt/owner.js",
+    "find": "return held===NOTE_SHUT_SAID?sendAsksVault():held?held+' Nothing was sent.':'';",
+    "replace": "return held?held+' Nothing was sent.':'';"
+  },
+  {
+    "name": "N12 the foot line stays once the vault is open",
+    "file": "stmt/owner.js",
+    "find": "if(makerVault&&sn&&sn.textContent===VAULT_FOOT) ynClear();",
+    "replace": ""
+  },
+  {
+    "name": "N12 the vault's Sheet does not say what to do",
+    "file": "stmt/owner.js",
+    "find": "vaultSay.textContent='Enter the vault password to check the words, then send again.';",
+    "replace": ""
+  },
+  {
+    "name": "N12 the Change sheet's Send is held while the vault is shut",
+    "file": "stmt/owner.js",
+    "find": "wGate.hidden=!wait; };",
+    "replace": "wGate.hidden=!wait; var g0=document.getElementById('ynGo'); if(g0) g0.disabled=wait; };"
+  },
+  {
+    "name": "N12 Let it stand waits for the vault",
+    "file": "stmt/owner.js",
+    "find": "go.disabled=!oneOffOk(input.value);",
+    "replace": "go.disabled=!oneOffOk(input.value)||!makerVault;"
+  },
+  {
+    "name": "N12 the vault's Sheet gives the focus to nothing",
+    "file": "stmt/owner.js",
+    "find": "vaultAsk(document.getElementById('ynGo'));",
+    "replace": "vaultAsk(null);"
+  }
 ]

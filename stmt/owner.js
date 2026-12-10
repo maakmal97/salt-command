@@ -2605,6 +2605,8 @@ export const OWNER_JS = `
     makerVaultPaint();
     /* 09 Dec 2026: a Sheet's words gate reads the lock again, after the names are painted or taken off the page, and a throw in one never stops the rest (nor the lock) */
     [].forEach.call(document.querySelectorAll('[data-words-gate]'),function(g){ try{ if(g._draw) g._draw(); }catch(x){} });
+    /* 11 Dec 2026: the foot line a Send said while the vault was shut goes once it is open (it is true no longer) */
+    try{ var sn=document.getElementById('ynSay'); if(makerVault&&sn&&sn.textContent===VAULT_FOOT) ynClear(); }catch(x){}
     if(makerVault&&joinWant) joinOpenNow();
     if(joinTried&&Object.keys(joinTried).length) drawNeeds();
   }
@@ -2704,6 +2706,15 @@ export const OWNER_JS = `
     var gate=amb.node(amb.notice('Open it to check the words for names.',false,'Vault shut.')), open=aBtn('Open the vault','amb-pill amb-pill--sm',act,key), acts=el('span','amb-notice__acts');
     acts.appendChild(open); gate.querySelector('span').appendChild(acts); open.addEventListener('click', function(){ vaultAsk(back||open); });
     gate.setAttribute('data-words-gate',''); return gate;
+  }
+  /* 11 Dec 2026 (his word: the vault opens when he presses Send): a Send is never held for a shut vault. Tapped with words that wait on it, its hold raises the vault's Sheet, which asks for the password
+     (the one line it says is what to do), and says in the Sheet's foot that nothing was sent; the Sheet stays with what he typed, the foot line goes once the vault is open, and Send is tapped again. The check inside
+     Send is untouched and stays the backstop. The hold's answer is the foot line. */
+  var VAULT_FOOT='Vault shut. Enter its password to check the words, then send again. Nothing was sent.';
+  function sendAsksVault(){
+    vaultAsk(document.getElementById('ynGo'));
+    if(vaultSheetEl&&!vaultSheetEl.hidden) vaultSay.textContent='Enter the vault password to check the words, then send again.';
+    return VAULT_FOOT;
   }
   /* 09 Dec 2026 (the three places v1595 left): a field that is read against the vault only when a button is tapped (the one-off reason on a placed order, the Market point's) draws the gate above it while the
      vault is shut and the field holds a letter or a figure, which is what the check reads as words; it needs no hold on its button, since the tap's own check answers in place */
@@ -7719,7 +7730,7 @@ export const OWNER_JS = `
       rest.setAttribute('data-change-field','rest'); sofar.push(rbox);
     }
     /* and what is paid so far, which only comes down here; money in is Received now */
-    var paidNow=Number(order.paid||0), lp=null, lw=null, lwWrap=null, wGate=null, goBtn=null, lwTiles=null;
+    var paidNow=Number(order.paid||0), lp=null, lw=null, lwWrap=null, wGate=null, lwTiles=null;
     if(paidNow>0.004){
       lp=actOn(el('input','amb-input'),'order.change-paid-so-far',order.id); lp.setAttribute('data-change-field','paidsofar');
       lp.type='number'; lp.step='0.01'; lp.min='0'; lp.max=String(paidNow); lp.inputMode='decimal'; lp.value=String(paidNow);
@@ -7729,14 +7740,14 @@ export const OWNER_JS = `
       lw=actOn(el('input','amb-input'),'order.change-why',order.id); lw.setAttribute('data-change-field','why');
       lw.type='text'; lw.maxLength=120;
       /* 09 Dec 2026: the reason is read against the vault before it leaves, and Send shuts this Sheet before it reads, so with the vault shut and a take-back in the Sheet the gate stands above the reason
-         and Send waits for the vault, with what he typed kept; the check inside Send stays as the backstop */
+         and (11 Dec 2026) Send, tapped, asks for the vault's password with what he typed kept; the check inside Send stays as the backstop */
       /* 09 Dec 2026 (his yes): the take-back's reasons are the system's Option tiles above the field (makerWhy, as Decline's), the goods' for goods taken back and the money's for money, then Other; a tile fills the
          field with the page's own words, which need no vault (reasonOwn), so the gate holds Send only for words that are not a tile's own */
       lwTiles=makerWhy(order,{list:TAKE_WHY, legend:'Why it is taken back', name:'changeWhy-', act:'order.change-why-', field:lw,
         pick:function(w){ if(w[1]) lw.value=w[1]; else{ if(reasonOwn(lw.value)) lw.value=''; try{ lw.focus({preventScroll:true}); }catch(x){} } tellDraw(); }});
       lwTiles.set.hidden=true; sofar.push(lwTiles.set);
       wGate=wordsGate('vault.unlock','change:'+order.id,lw); sofar.push(wGate);
-      wGate._draw=function(){ var wait=(lowerPaid()||lowerMoved())&&!makerVault&&noteTokens(lw.value).length>0&&!reasonOwn(lw.value); wGate.hidden=!wait; if(goBtn) goBtn.disabled=wait; };
+      wGate._draw=function(){ var wait=(lowerPaid()||lowerMoved())&&!makerVault&&noteTokens(lw.value).length>0&&!reasonOwn(lw.value); wGate.hidden=!wait; };
       lwWrap=sField('Why it is taken back',lw); lwWrap.hidden=true; sofar.push(lwWrap);
     }
     function lowerPaid(){ return !!lp&&lp.value!==''&&Number(lp.value)>=0&&Number(lp.value)<paidNow-0.004; }
@@ -7831,7 +7842,7 @@ export const OWNER_JS = `
         if(!Object.keys(body).length&&!np&&nh===null&&np2===null&&!lowering&&!nw&&!goBack) return 'Change a figure first.';
         if(lowering&&(Object.keys(body).length||nh!==null||np2!==null)) return 'Take back on its own: send the other changes once it has gone. Nothing was sent.';
         if(lowering&&!oneOffOk(lw.value)) return 'Say why it is taken back, in one line. Nothing was sent.';
-        var lowHeld=lowering?reasonWords(lw.value):''; if(lowHeld) return lowHeld+' Nothing was sent.';
+        var lowHeld=lowering?reasonWords(lw.value):''; if(lowHeld===NOTE_SHUT_SAID) return sendAsksVault(); if(lowHeld) return lowHeld+' Nothing was sent.';
         if(np2!==null&&!road) return 'Choose Bank or Cash first. Nothing was sent.';
         if(makerBusy||makerCashHeld[order.id]) return 'Another move on this page is on its way. Try again in a moment. Nothing was sent.';
         var dueNow=ordDue(order);
@@ -7889,7 +7900,6 @@ export const OWNER_JS = `
         /* the window last, so a change of way has landed before it (Fable's review) */
         if(nw) await makerMove(cur(),{slot:nw},winEarlier(nw)?'Window moved earlier. They are told.':'The later window is sent for their yes.');
       }});
-    goBtn=document.getElementById('ynGo');
     tellDraw();
   }
   /* 10 Nov 2026 (his ask D): the change sits outside the price band, so the Desk asked for his reason: the same Sheet says its sentence and takes one Reason line,
@@ -7901,7 +7911,7 @@ export const OWNER_JS = `
     var wGate=wordsGate('vault.unlock','amend:'+order.id,input);
     makerAsk(order,opener,'amend',{title:ONE_OFF_WORDS.title, plain:true, primary:true, go:ONE_OFF_WORDS.go, keep:ONE_OFF_WORDS.keep, say:[asked.say], extra:[wGate,wrap],
       /* 09 Dec 2026 (his yes): a name in the reason is said in this Sheet, which stays open with what he typed; the check inside Let it stand is the backstop */
-      hold:function(){ var held=oneOffOk(input.value)?reasonWords(input.value):''; return held?held+' Nothing was sent.':''; },
+      hold:function(){ var held=oneOffOk(input.value)?reasonWords(input.value):''; return held===NOTE_SHUT_SAID?sendAsksVault():held?held+' Nothing was sent.':''; },
       yes:function(){
         if(!oneOffOk(input.value)) return;
         var held=reasonWords(input.value); if(held){ makerSay(order.id,held+' Nothing was sent.'); return; }   /* the re-check of 01 Dec 2026: read against the vault before it leaves */
@@ -7909,8 +7919,8 @@ export const OWNER_JS = `
         makerTap(order,'restate',sent,ONE_OFF_WORDS.sent).then(function(done){ if(done) delete amendMemo[order.id]; });
       }});
     var go=document.getElementById('ynGo');
-    /* 09 Dec 2026: the reason is a note's words: with the vault shut the gate stands above it and Let it stand waits for the vault as well as for a reason, with what he typed kept */
-    if(go){ wGate._draw=function(){ wGate.hidden=!!makerVault; go.disabled=!oneOffOk(input.value)||!makerVault; }; input.addEventListener('input',wGate._draw); wGate._draw(); }
+    /* 09 Dec 2026: the reason is a note's words: with the vault shut the gate stands above it, and (11 Dec 2026) Let it stand, tapped, asks for the vault's password with what he typed kept */
+    if(go){ wGate._draw=function(){ wGate.hidden=!!makerVault; go.disabled=!oneOffOk(input.value); }; input.addEventListener('input',wGate._draw); wGate._draw(); }
   }
   /* ---- 16 OCT 2026, PLAN 4 OF docs/plans-counter-admin.html: EASY REVERT (his answers: the newest move only; a site order's customer told by a banner) ----
      On an agreed order's card, on each line of an order of several books and on Correct a row, History reads a sale's booked moves from the Desk, newest

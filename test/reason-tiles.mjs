@@ -89,15 +89,15 @@ export async function run({ ok, pageWork }) {
     set(sh, "order.change-handed", 0);
     const gateNone = !shown(GATE(sh)) && d.getElementById("ynGo").disabled === false;
     q.type(field(sh), "left at the door");
-    const typed = shown(GATE(sh)) && d.getElementById("ynGo").disabled === true && field(sh).value === "left at the door";
+    const typed = shown(GATE(sh)) && d.getElementById("ynGo").disabled === false && field(sh).value === "left at the door";
     tile(sh, "returned").click();
     const tileAgain = !shown(GATE(sh)) && d.getElementById("ynGo").disabled === false;
     q.type(field(sh), "Returned by them. Zaphod");
-    const more = shown(GATE(sh)) && d.getElementById("ynGo").disabled === true;
+    const more = shown(GATE(sh)) && d.getElementById("ynGo").disabled === false;
     q.type(field(sh), "  Returned by them.  ");
     const spaced = !shown(GATE(sh)) && d.getElementById("ynGo").disabled === false;
     ok(gateNone && typed && tileAgain && more && spaced,
-      "T4: with the vault shut an empty reason and a tile's own words need no vault, words typed, or a tile's words with more after them, draw the gate and shut Send with what he typed kept: " + J([gateNone, typed, tileAgain, more, spaced]));
+      "T4: with the vault shut an empty reason and a tile's own words need no vault, words typed, or a tile's words with more after them, draw the gate (Send stays free, and asks for the vault when tapped: test/contact-log.mjs N10) with what he typed kept: " + J([gateNone, typed, tileAgain, more, spaced]));
     d.getElementById("ynKeep").click(); await q.work.quiet();
 
     /* T5 */

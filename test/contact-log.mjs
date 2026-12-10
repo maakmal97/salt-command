@@ -445,10 +445,13 @@ export async function run({ ok, pageWork }) {
       await changeSheet(q, cardOf("ord-z2"), { total: 195 });
       const wLine = byAct(d, "order.amend-reason", "ord-z2"), wGate = byAct(d, "vault.unlock", "amend:ord-z2"), wGo = d.getElementById("ynGo");
       q.type(wLine, "rare lot, agreed by phone");
-      const wShut = shown(wGate) && wGo.disabled === true && wLine.value === "rare lot, agreed by phone";
-      await q.w.__owner(vault + ";makerVaultNotify()");
-      ok(wShut && !shown(wGate) && wGo.disabled === false && wLine.value === "rare lot, agreed by phone",
-        "W1: with the vault shut the Sheet the Desk's ask opens draws the gate above the Reason and Let it stand waits even with a reason typed, which stays; with the vault open the gate goes and it opens: " + J([wShut, shown(wGate), wGo.disabled]));
+      const wShut = shown(wGate) && wGo.disabled === false && wLine.value === "rare lot, agreed by phone", postedW = q.posts.length, wvs = d.getElementById("vaultSheet");
+      /* 11 Dec 2026 (his word): Let it stand is tapped with the vault shut: the vault's Sheet comes up asking for the password, the foot says nothing was sent, and the Sheet stands with the reason */
+      wGo.click(); await q.work.quiet();
+      const wAsked = !wvs.hidden && /Enter its password/.test(t(d.getElementById("ynSay"))) && /Enter the vault password/.test(t(d.getElementById("vaultSay"))) && q.posts.length === postedW && !!d.getElementById("ynSheet") && wLine.value === "rare lot, agreed by phone";
+      await q.w.__owner(vault + ";makerVaultNotify();vaultShut(true)");
+      ok(wShut && wAsked && !shown(wGate) && wGo.disabled === false && !d.getElementById("ynSay") && wLine.value === "rare lot, agreed by phone",
+        "W1: with the vault shut the Sheet the Desk's ask opens draws the gate above the Reason, and Let it stand, tapped, raises the vault's Sheet asking for the password, says in its foot that nothing was sent and keeps the Sheet and the reason; with the vault open the gate and the foot line go: " + J([wShut, wAsked, shown(wGate), wGo.disabled, !!d.getElementById("ynSay")]));
     } catch (e) { ok(false, "N8 stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
   }
 
@@ -469,17 +472,17 @@ export async function run({ ok, pageWork }) {
       const press = (name, ctrl) => { const e = new w.KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }); ctrl.dispatchEvent(e); return e; };
       let sh = await changeSheet(q, q.card("ord-g1"), { go: false });
       q.type(byAct(sh, "order.change-handed"), "0"); q.type(byAct(sh, "order.change-why"), "Returned");
-      const go = d.getElementById("ynGo"), gate = byAct(sh, "vault.unlock", KEY), posted = q.posts.length, shut0 = go.disabled;
+      const go = d.getElementById("ynGo"), gate = byAct(sh, "vault.unlock", KEY), posted = q.posts.length, free0 = go.disabled === false;
+      const gated = shown(gate) && /Vault shut/.test(t(gate.closest(".amb-notice"))) && gate.closest(".amb-notice").nextElementSibling === byAct(sh, "order.change-why").closest("label");
       go.click(); await q.work.quiet();
-      ok(shown(gate) && /Vault shut/.test(t(gate.closest(".amb-notice"))) && gate.closest(".amb-notice").nextElementSibling === byAct(sh, "order.change-why").closest("label") && shut0 === true && q.posts.length === posted
+      ok(gated && free0 && !vs.hidden && /Enter its password/.test(t(d.getElementById("ynSay"))) && /Enter the vault password/.test(t(d.getElementById("vaultSay"))) && q.posts.length === posted
         && sheetOf() === sh && sh.isConnected && byAct(sh, "order.change-handed").value === "0" && byAct(sh, "order.change-why").value === "Returned",
-      "N10: with the vault shut, Handed over taken back to 0 with its reason draws the gate and its Open the vault directly above the reason, keeps Send shut, and a tap on it sends nothing and leaves the Sheet with what he typed: " + J([!!gate, shut0, q.posts.length - posted, sheetOf() === sh]));
-      /* the real unlock, through the gate's Open the vault and typed into the vault's Sheet: the Change sheet stands with what he typed, the gate goes, Send opens, and it sends the take-back as typed */
-      byAct(sh, "vault.unlock", KEY).click(); await q.work.quiet();
+      "N10: with the vault shut, Handed over taken back to 0 with its reason draws the gate and its Open the vault directly above the reason, Send is free, and a tap on it raises the vault's Sheet asking for the password, says in the foot that nothing was sent, sends nothing and leaves the Sheet with what he typed: " + J([gated, free0, !vs.hidden, q.posts.length - posted, sheetOf() === sh]));
+      /* the real unlock, typed into the vault's Sheet the tap raised: the Change sheet stands with what he typed, the gate and the foot line go, and the focus is back on Send, which sends the take-back as typed */
       byAct(d, "vault.passphrase").value = q.slipPass; byAct(d, "vault.open").click(); await q.work.quiet();
-      ok(vs.hidden === true && sheetOf() === sh && !shown(byAct(sh, "vault.unlock", KEY)) && go.disabled === false && byAct(sh, "order.change-why").value === "Returned" && byAct(sh, "order.change-handed").value === "0"
-        && d.activeElement === byAct(sh, "order.change-why"),
-      "N10: once the vault is open the gate goes, Send opens, what he typed stands and the focus is back on the reason, since the gate's pill has gone: " + J([vs.hidden, sheetOf() === sh, shown(byAct(sh, "vault.unlock", KEY)), go.disabled, d.activeElement && (d.activeElement.getAttribute("data-act") || d.activeElement.tagName)]));
+      ok(vs.hidden === true && sheetOf() === sh && !shown(byAct(sh, "vault.unlock", KEY)) && !d.getElementById("ynSay") && go.disabled === false && byAct(sh, "order.change-why").value === "Returned" && byAct(sh, "order.change-handed").value === "0"
+        && d.activeElement === go,
+      "N10: once the vault is open the gate and the foot line go, what he typed stands and the focus is back on Send: " + J([vs.hidden, sheetOf() === sh, shown(byAct(sh, "vault.unlock", KEY)), !!d.getElementById("ynSay"), d.activeElement && (d.activeElement.id || d.activeElement.getAttribute("data-act") || d.activeElement.tagName)]));
       go.click(); await q.work.quiet();
       ok(lowers().length === 1 && lowers()[0].moved === 0 && lowers()[0].why === "Returned" && !sheetOf(),
         "N10: and Send sends the take-back as typed, one /lower with the units handed over now 0 and his reason: " + J(lowers()));
@@ -488,7 +491,7 @@ export async function run({ ok, pageWork }) {
       q.type(byAct(sh, "order.change-handed"), "0"); q.type(byAct(sh, "order.change-why"), "Returned");   /* 09 Dec 2026: the gate stands once words are typed, an empty reason or a tile's own words needing no vault (test/reason-tiles.mjs) */
       const go2 = d.getElementById("ynGo"), open2 = !shown(byAct(sh, "vault.unlock", KEY)) && go2.disabled === false;
       await w.__owner("makerVaultLock()");
-      const relocked = shown(byAct(sh, "vault.unlock", KEY)) && go2.disabled === true;
+      const relocked = shown(byAct(sh, "vault.unlock", KEY)) && go2.disabled === false;
       q.type(byAct(sh, "order.change-handed"), "20");
       const plain = !shown(byAct(sh, "vault.unlock", KEY)) && go2.disabled === false;
       ok(open2 && relocked && plain, "N10: the Sheet follows the lock while it stands, open with the vault and shut again when the page is hidden, and with nothing taken back it needs no vault: " + J([open2, relocked, plain]));

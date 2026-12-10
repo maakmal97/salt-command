@@ -338,8 +338,8 @@
  {
   "name": "the Sheet's Let it stand does not wait for a reason",
   "file": "stmt/owner.js",
-  "find": "go.disabled=!oneOffOk(input.value)||!makerVault;",
-  "replace": "go.disabled=!makerVault;"
+  "find": "go.disabled=!oneOffOk(input.value);",
+  "replace": "go.disabled=false;"
  },
  {
   "name": "the pill of an asked reason says the figures were not read",
