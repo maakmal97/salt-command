@@ -1,0 +1,98 @@
+[
+  {
+    "name": "P1 the row's move stays Message",
+    "file": "stmt/owner.js",
+    "find": "return owed>0.004?(paidOffer(o)?'Paid':'Message'):'';",
+    "replace": "return owed>0.004?'Message':'';"
+  },
+  {
+    "name": "P1 an older sale is offered Paid",
+    "file": "stmt/owner.js",
+    "find": "return !!o&&!o.test&&o.imported!==true&&o.status==='ready'&&",
+    "replace": "return !!o&&!o.test&&o.status==='ready'&&"
+  },
+  {
+    "name": "P6 a claim waiting is offered Paid",
+    "file": "stmt/owner.js",
+    "find": "paidDue(o)>0.004&&!ordPays(o).length&&!(+o.claimed>0.004)&&",
+    "replace": "paidDue(o)>0.004&&"
+  },
+  {
+    "name": "P2 Paid on the row opens the order alone",
+    "file": "stmt/owner.js",
+    "find": "if(pb) paidOpen(o,pb); return; }",
+    "replace": "return; }"
+  },
+  {
+    "name": "P2 the field is filled with nothing",
+    "file": "stmt/owner.js",
+    "find": "amt.value=due.toFixed(2);",
+    "replace": "amt.value='';"
+  },
+  {
+    "name": "P3 a part payment says nothing of what is left",
+    "file": "stmt/owner.js",
+    "find": "return 'Part payment: '+rm(+(due-x).toFixed(2))+' still owed after it.';",
+    "replace": "return 'Part payment.';"
+  },
+  {
+    "name": "P3 too much says no refund",
+    "file": "stmt/owner.js",
+    "find": "' over what they owe opens as a refund to them once it folds: their credit at your next Agree, or mark it paid under Refunds on their account when you hand it back.'",
+    "replace": "' over what they owe.'"
+  },
+  {
+    "name": "P3 the line is not drawn again as he types",
+    "file": "stmt/owner.js",
+    "find": "amt.addEventListener('input',draw); ",
+    "replace": ""
+  },
+  {
+    "name": "P7 the balance is said as paid in full",
+    "file": "stmt/owner.js",
+    "find": "(ordPaidAll(o)>0.004?'The balance':'Paid in full')",
+    "replace": "'Paid in full'"
+  },
+  {
+    "name": "P4 RM 0 goes to the cash hold",
+    "file": "stmt/owner.js",
+    "find": "    if(!(x>0.004)) return 'Type the cash received, above RM 0. Nothing was sent.';\n",
+    "replace": ""
+  },
+  {
+    "name": "P4 the Sheet holds nothing back",
+    "file": "stmt/owner.js",
+    "find": "      hold:function(){ return paidHeld(cur(),fig()); },\n",
+    "replace": ""
+  },
+  {
+    "name": "P5 Record sends at once, with no ten seconds and no Undo",
+    "file": "stmt/owner.js",
+    "find": "makerCashHold(o,x); }});",
+    "replace": "makerTap(o,'received',{amount:x},'Sent to the Desk.'); }});"
+  },
+  {
+    "name": "P6 the card draws no Paid",
+    "file": "stmt/owner.js",
+    "find": "}else if(!lot&&paidOffer(order)){",
+    "replace": "}else if(false){"
+  },
+  {
+    "name": "P6 Paid on the card is a quiet pill",
+    "file": "stmt/owner.js",
+    "find": "function(){ paidOpen(order,paidB); },true);",
+    "replace": "function(){ paidOpen(order,paidB); },false);"
+  },
+  {
+    "name": "P7 what it owes leaves the delivery out",
+    "file": "stmt/owner.js",
+    "find": "function paidDue(o){ return Math.max(0,+(ordDue(o)-(+(o&&o.claimed)||0)).toFixed(2)); }",
+    "replace": "function paidDue(o){ return Math.max(0,+((+o.total||0)-(+o.paid||0)).toFixed(2)); }"
+  },
+  {
+    "name": "P7 the owed line leaves out what is paid",
+    "file": "stmt/owner.js",
+    "find": "(was>0.004?' after '+rm(was)+' paid':'')",
+    "replace": "''"
+  }
+]

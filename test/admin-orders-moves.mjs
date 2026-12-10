@@ -3,7 +3,8 @@
  *   1  Withdraw, Ready (to deliver), Handed and Received ask once under their row and send nothing until Yes; Not now sends nothing and takes the ask away
  *   2  Yes sends what the order card sends, once, under a request id: withdraw {rid}, move {rid, status: ready, mode: deliver}, handed {rid, qty: the
  *      order's units}, received {rid, amount, claim}; and the row says so under itself
- *   3  Agree, a collection's Ready and two payments waiting open the order and send nothing; Message opens it with the reply's fold open
+ *   3  Agree, a collection's Ready and two payments waiting open the order and send nothing; Message (an older sale's, since 11 Dec 2026 an order the
+ *      Paid sheet takes says Paid: test/paid-sheet.mjs) opens it with the reply's fold open
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, byAct } from "./maker-act.mjs";
 
@@ -13,7 +14,7 @@ const base = { product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], hi
 const EXTRA = (u) => [
   { ...base, u, id: "ord-d1", status: "acknowledged", mode: "deliver", qty: 3, total: 300 },
   { ...base, u, id: "ord-s1", status: "acknowledged", mode: "collect", qty: 1, total: 100, payments: [{ claim: "waiting", amount: 50, at: "2026-10-10T03:00:00.000Z" }] },
-  { ...base, u, id: "ord-m1", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100 }
+  { ...base, u, id: "ord-m1", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100, imported: true }
 ];
 
 export async function run({ ok, pageWork }) {
@@ -88,9 +89,10 @@ export async function run({ ok, pageWork }) {
     const h = sent("ord-r2", "handed");
     ok(h.length === 1 && h[0].body.qty === 1 && /^[0-9a-f]{32}$/.test(h[0].body.rid) && J(Object.keys(h[0].body).sort()) === J(["qty", "rid"]), "Yes sends the card's handover of the order's units: " + J(h.map((x) => x.body)));
 
-    /* 3: Message opens the order at its reply (2 Nov 2026: the box stands in view, no fold, and Message takes him to it) */
+    /* 3: Message opens the order at its reply (2 Nov 2026: the box stands in view, no fold, and Message takes him to it). 11 Dec 2026: an order the Paid sheet takes says Paid
+       (test/paid-sheet.mjs), so Message is an older sale's, changed on the book */
     await click(byAct(d, "part.orders.open"));
-    ok(t(pill("ord-m1")) === "Message", "goods out and money owed: the move is Message");
+    ok(t(pill("ord-m1")) === "Message", "an older sale with goods out and money owed: the move is Message");
     await click(pill("ord-m1"));
     const box = d.querySelector('#makerReview [data-maker-card="ord-m1"] .omsgs [data-act="order.reply-text"]');
     ok(opened("ord-m1") && !!box && d.activeElement === box, "Message opens the order with its reply box in focus");

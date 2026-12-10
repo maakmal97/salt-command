@@ -50677,6 +50677,11 @@ await (async () => {
   await (await import("./reason-tiles.mjs")).run({ ok, pageWork });
 })();
 
+section("11 Dec 2026: Paid records the cash on an order whose goods are out, a part payment, the balance, the whole or too much, through the one cash road");
+await (async () => {
+  await (await import("./paid-sheet.mjs")).run({ ok, pageWork });
+})();
+
 section("30 Nov 2026: an earlier amendment holds a change only while the book the tap read does not carry it");
 await (async () => {
   await (await import("./amend-held.mjs")).run({ ok });

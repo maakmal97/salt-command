@@ -5948,7 +5948,50 @@ export const OWNER_JS = `
     if(o.status!=='acknowledged'&&o.status!=='ready') return '';
     if(ordPays(o).length) return 'Received';
     if(!out) return o.status==='acknowledged'?'Ready':'Handed';
-    return owed>0.004?'Message':'';
+    return owed>0.004?(paidOffer(o)?'Paid':'Message'):'';
+  }
+  /* 11 Dec 2026 (his word: "for recording order paid by cash, it only appears as Message, where most of the time, I have to record it. So, it should say, Paid", with one figure
+     from nought up, and how a part payment, the balance, the whole, too much and a refund are treated): PAID. An order at Ready that owes money, with no claim of theirs waiting, no
+     cash held, not an older sale (changed on the book), not a practice one and no Agree again standing, is offered Paid: the move of its row once every unit is out, where Message
+     stood (an older sale keeps Message), and the card's one pill then. Its Sheet takes the cash received and sends it by the one cash road, the ten seconds with Undo
+     (makerCashHold), so no road is new. What it owes is the Desk's cash measure (cashTap): goods and delivery, less what is paid, their credit and what they say they sent. */
+  function paidDue(o){ return Math.max(0,+(ordDue(o)-(+(o&&o.claimed)||0)).toFixed(2)); }
+  function paidOffer(o){
+    return !!o&&!o.test&&o.imported!==true&&o.status==='ready'&&!makerAgainAck(o)&&paidDue(o)>0.004&&!ordPays(o).length&&!(+o.claimed>0.004)&&!makerCashHeld[o.id]&&!makerCashStorageError;
+  }
+  /* what follows the figure he types, said under the field as he types: a part payment and what is still owed after it, the balance (something was paid before) or paid in full,
+     the order settled either way, or too much, whose excess the fold opens as a refund to them (cashTap's refund), their credit at his next Agree, or marked paid under Refunds on
+     their account once he hands it back. A refund is never typed here: a payment recorded in error is its Undo, then Change's Paid so far with its reason */
+  function paidSaid(o,x){
+    var due=paidDue(o);
+    if(!(x>0.004)) return 'Type the cash received, above RM 0.';
+    if(x<due-0.004) return 'Part payment: '+rm(+(due-x).toFixed(2))+' still owed after it.';
+    if(x<=due+0.004) return (ordPaidAll(o)>0.004?'The balance':'Paid in full')+': the order is settled.';
+    return rm(+(x-due).toFixed(2))+' over what they owe opens as a refund to them once it folds: their credit at your next Agree, or mark it paid under Refunds on their account when you hand it back.';
+  }
+  /* the Sheet's hold (ynOpen): what keeps it open, said in its foot, or '' to record; makerCashHold's own check stays behind it */
+  function paidHeld(o,x){
+    if(!(x>0.004)) return 'Type the cash received, above RM 0. Nothing was sent.';
+    if(makerBusy||makerCashHeld[o.id]||makerCashStorageError) return 'Another move on this page is on its way. Try again in a moment. Nothing was sent.';
+    if(!paidOffer(o)) return 'This order owes no cash to record now. Nothing was sent.';
+    return '';
+  }
+  /* the Paid sheet: the order restated, what it owes and what is paid, one field (Cash received, RM, from nought, filled with what is owed so the whole or the balance is one tap) and the line */
+  function paidOpen(order,opener){
+    var cur=function(){ return ((makerData&&makerData.orders)||[]).filter(function(o){ return o.id===order.id; })[0]||order; };
+    var due=paidDue(order), was=ordPaidAll(order);
+    var amt=actOn(el('input','amb-input'),'order.paid-amount',order.id);
+    amt.type='number'; amt.step='0.01'; amt.min='0'; amt.inputMode='decimal'; amt.value=due.toFixed(2);
+    var told=el('p','amb-field__hint'); told.setAttribute('data-paid-told',''); told.setAttribute('aria-live','polite');
+    var fig=function(){ return Math.round(Number(amt.value)*100)/100; };
+    var draw=function(){ told.textContent=paidSaid(cur(),fig()); };
+    amt.addEventListener('input',draw); amt.addEventListener('change',draw);
+    makerAsk(order,opener,'paid',{title:'Paid in cash', plain:true, primary:true, go:'Record', keep:'Not now',
+      say:[rm(due)+' owed'+(was>0.004?' after '+rm(was)+' paid':'')+'. The cash is held ten seconds with its Undo, then sent to the Desk.'],
+      extra:[sField('Cash received, RM',amt),told],
+      hold:function(){ return paidHeld(cur(),fig()); },
+      yes:function(){ var o=cur(), x=fig(), held=paidHeld(o,x); if(held){ makerSay(o.id,held); return; } makerCashHold(o,x); }});
+    draw();
   }
   /* 2 Nov 2026 (his Orders canvas, his four answers of 31 Oct 2026): THE LIST IS THE SYSTEM'S SETTINGS LIST BELOW 1080px AND ONE PLAIN TABLE FROM IT. An order is a row: the
      book's typed tag (the first and a +N for an order of several books) and the code over what it is and how long, copper when it waits on him and ember when late, the
@@ -6171,6 +6214,8 @@ export const OWNER_JS = `
     if(e.lot){ var mv=document.querySelector('#makerOrderList [data-rowof="'+e.id+'"] [data-act="order.move"]'); if(main===WORD.goodsReceived) lotGoods(lotOrder(e.lot),mv); else lotPay(lotOrder(e.lot),mv); return; }
     var o=e.order; delete ordNote[e.id];
     if(!o){ openOrder(e.id); return; }
+    /* 11 Dec 2026: Paid opens the order, then its Paid sheet over it, given back to the card's pill */
+    if(main==='Paid'){ openOrder(e.id); var pb=document.querySelector('#makerReview [data-act="order.paid"][data-key="'+e.id+'"]'); if(pb) paidOpen(o,pb); return; }
     /* 2 Nov 2026: the box stands in view on the card, so Message opens the order at it */
     if(main==='Message'){ openOrder(e.id); ordFocus={id:e.id, at:'[data-act="order.reply-text"]'}; focusOrderAt(); if(!reviewReading) ordFocus=null; return; }
     /* Agree reads its figures on the card; a collection is made ready at one of his points, chosen on the card's Sheet; two payments are read on the card */
@@ -7118,6 +7163,11 @@ export const OWNER_JS = `
         },true);
         handed.setAttribute('data-handed-all','');
         }
+      }else if(!lot&&paidOffer(order)){
+        /* 11 Dec 2026 (his word): every unit out and money owed, the stage's one pill is Paid, which opens the Paid sheet (paidOpen) */
+        stageOf('Money');
+        var paidB=makerButton(lead,['Paid','order.paid',order.id],function(){ paidOpen(order,paidB); },true);
+        makerAskTag(order,paidB,'paid');
       }
       if(lot) lotDecide(order,{stageOf:stageOf, rows:stageRows, lead:lead});   /* 06 Dec 2026 (Vendors part 7): a purchase's part, its one Change row and its one pill */
       stageEnd();

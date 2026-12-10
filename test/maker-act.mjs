@@ -604,6 +604,14 @@ export async function auditStates({ pageWork }) {
     await ho.click(byAct(ho.d, "order.cash-discard"));
     states.push(["Discard hold, asking on the sheet", actAudit(ho.d)]);
   } finally { ho.w.close(); }
+  /* 11 Dec 2026 (his word): an order at Ready with every unit out and money owed, its card's one pill Paid and the Paid sheet it opens, a page of its own so the busy page's lists stay as they were */
+  const pd = await richOwnerPage({ pageWork, review: (j) => ({ ...j, orders: [{ ...placed, id: "ord-pd1", status: "ready", mode: "collect", qty: 1, moved: 1, total: 100 }] }) });
+  try {
+    await pd.work.quiet(); await pd.click(byAct(pd.d, "nav.orders")); pd.card("ord-pd1"); await pd.work.quiet();
+    states.push(["an order out and owing, with Paid", actAudit(pd.d)]);
+    await pd.click(byAct(pd.d, "order.paid", "ord-pd1"));
+    states.push(["the Paid sheet", actAudit(pd.d)]);
+  } finally { pd.w.close(); }
   /* an order with no row on the book, its rejected steps covered by one Not needed: a card of its own, so the busy page's lists stay as they were */
   const w = await richOwnerPage({ pageWork, review: (j) => ({ ...j, orders: [{ ...placed, id: "ord-w1", status: "declined", mode: "collect", qty: 1, total: 100, again: ["ack", "move"], againWhole: true }] }) });
   try {

@@ -122,8 +122,8 @@
  {
   "name": "09 Dec 2026: the Change sheet's hold forgets a move on its way",
   "file": "stmt/owner.js",
-  "find": "return 'Another move on this page is on its way. Try again in a moment. Nothing was sent.';",
-  "replace": "return '';"
+  "find": "if(makerBusy||makerCashHeld[order.id]) return 'Another move on this page is on its way. Try again in a moment. Nothing was sent.';",
+  "replace": "if(makerBusy||makerCashHeld[order.id]) return '';"
  },
  {
   "name": "09 Dec 2026: the Change sheet's hold forgets money above what is owed",
