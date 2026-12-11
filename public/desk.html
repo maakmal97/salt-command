@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="7bef0786fcfbd4a9";
+var SALT_BUILD_ID="348b29462215ae78";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -13402,7 +13402,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1598","d":"11 Dec 2026","t":"SEND ASKS FOR THE VAULT'S PASSWORD WHEN IT IS SHUT, AND PAID RECORDS THE CASH ON AN ORDER WHOSE GOODS ARE OUT","n":["<b>SEND OPENS THE VAULT.</b> On the Change sheet, a take-back reason in your own words used to grey out Send the change while the vault was shut. Now Send stays live: tapped, it raises the vault's sheet asking for its password (Enter the vault password to check the words, then send again), the Change sheet stays with everything you typed, and its foot says nothing was sent; once the vault is open that line goes, and you tap Send again. The Reason sheet a one-off price asks does the same for Let it stand. Every word is still read against the vault before anything leaves.","<b>PAID, WHERE IT SAID MESSAGE.</b> An order at Ready with every unit handed over and money still owed now shows Paid on its row in Orders and as its card's one button. Paid opens Paid in cash: one figure, Cash received, filled with what is owed, so the whole or the balance is one tap. As you type it says what follows: a part payment and what is still owed after it; the balance or paid in full, the order settled; or too much, the excess opening as a refund to them once it folds (their credit at your next Agree, or mark it paid under Refunds on their account when you hand it back). RM 0 is refused in the sheet, which stays. Record holds the cash ten seconds with its Undo, then sends it as cash always went. An older sale keeps Message, and an order with units still to hand over keeps Handed over, its cash on the Change sheet. A payment recorded in error is its Undo, then Change's Paid so far. Salt Admin only; the customer's Counter is unchanged."]}];
+const evolution=[{"v":"v1599","d":"11 Dec 2026","t":"EVERY NOTIFICATION OPENS THE PART IT IS ABOUT, ON SALT ADMIN AND THE COUNTER","n":["<b>A CUSTOMER'S LINE OPENS WHERE IT WAS WRITTEN.</b> A notification that a customer wrote on an order used to open Customers, Messages, which holds account threads only. Now it opens that order's card at its reply box. A line on their account opens their thread in Messages, and a notification that names neither opens the newest line waiting on you.","<b>SALT ADMIN, EACH KIND TO ITS ORDER.</b> A new order opens its card, a payment they say they sent opens the card at Money received, a cancellation opens it under Ended, a rating under Done, and their yes or no to your price opens the order. With no order named, each opens its part of Orders, and Rows to approve now opens Approve. On a phone the card takes the list's place; from 960px it stands beside the list. In Needs you, a line on an order opens at the reply box and two payments at Money received.","<b>THE COUNTER, EACH KIND TO ITS PART.</b> A customer's notification about an order now opens it at the part it is about: your line at the newest line, How was your order? at the rating, your figure or a window to agree at the part they answer, and a payment, a payment due or a change at the Bill. The map of every notification is docs/map-notifications.html."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13569,7 +13569,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='11 Dec 2026, 07:42 KL';
+const LAST_UPDATED='11 Dec 2026, 08:58 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
