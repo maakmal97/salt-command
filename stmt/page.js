@@ -6931,7 +6931,7 @@ const CLIENT_JS = `
      on the next draw that has it, which for a closed page is the one after signing in; one that is not
      among their orders is let go. Never on his read-only view. */
   /* 11 Dec 2026 (his word: every notification lands on the right part): #o=<id>/<part> opens the order at that part of its screen (stmt/sw.js PART_OF), scrolled clear of the bar;
-     a part not drawn on it (Rate once rated) leaves the order at its top */
+     a part not drawn on it leaves the order at its top */
   var O_PARTS=['thread','rate','price','money'];
   function orderIn(h){ var m=/^#o=([0-9]{14}-[a-z0-9]{1,8})(?:[/]([a-z]{1,8}))?$/.exec(h||''); return m&&(!m[2]||O_PARTS.indexOf(m[2])>=0)?m[1]:''; }
   function partIn(h){ var m=/^#o=[0-9]{14}-[a-z0-9]{1,8}[/]([a-z]{1,8})$/.exec(h||''); return m&&O_PARTS.indexOf(m[1])>=0?m[1]:''; }

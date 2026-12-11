@@ -148,7 +148,7 @@ export const OWNER_JS = `
     if(moved2&&(ordOpened||placeNow==='orders')){ ordOpened=null; drawOrderPane(); }
     /* so is the form open in the forms' sheet: leaving the part or the place closes it (06 Dec 2026, Vendors part 8: Record is retired, a form is a sheet) */
     if(moved2) fOpen=null;
-    if(!inChat()){ stopMakerChat(); chatWant=false; }
+    if(!inChat()){ stopMakerChat(); chatWant=false; chatWantHold=false; }
     if(place!=='orders') ordWant=null;   /* 11 Dec 2026: a banner's want is let go once he leaves for another place */
     /* the picture is let go when Waiting on you is left; the one unlock is the page's and stays (PHASE 4b), going only with the lock */
     if(!inClaims()) makerSlipClose();
@@ -3153,7 +3153,8 @@ export const OWNER_JS = `
     try{
       var result=await refs('/all/maker/threads');
       makerThreads=result.threads||[]; nGot('threads');
-      if(chatWant&&inChat()) chatWantApply();   /* 11 Dec 2026: a banner's said/new, on any read that lands, a poll that finds nothing new among them */
+      /* 11 Dec 2026: a banner's said/new, on any read that lands, a poll that finds nothing new among them; with no orders read yet (a cold open, Opus's review) it waits for them (loadMaker) */
+      if(chatWant&&inChat()){ if(makerData) chatWantApply(); else{ chatWant=false; chatWantHold=true; } }
       if(!changed('threads', makerThreads)&&quiet===true) return;
       apply=true;
       drawThreadList();
@@ -5887,10 +5888,13 @@ export const OWNER_JS = `
       apply=true;
       makerCashReconcile(reading);makerData=reading;
       drawMaker();
-      if(ordWant&&ordWant.gen===gen) Promise.resolve().then(ordWantApply);   /* 11 Dec 2026: the order a banner names, once its read has filed the orders */
+      /* 11 Dec 2026: the order a banner names, once its read (or a later one of his, which stood its read down: Opus's review) has filed the orders */
+      if(ordWant&&ordWant.gen<=gen) Promise.resolve().then(ordWantApply);
+      if(chatWantHold&&inChat()){ chatWantHold=false; chatWantApply(); }   /* said/new on a cold open: the orders landed after the threads */
     }catch(error){
       if(gen!==makerGen) return;
-      if(ordWant&&ordWant.gen===gen) ordWant=null;
+      if(ordWant&&ordWant.gen<=gen) ordWant=null;
+      if(chatWantHold&&inChat()){ chatWantHold=false; chatWantApply(); }
       nGot('review', error); apply=failNew('review', error)||!poll;
       if(!poll){
         drawMaker();if(status) refusal(status,error); if(rows) refusal(rows,error);
@@ -9803,7 +9807,7 @@ export const OWNER_JS = `
     if(w.at){ ordFocus={id:w.id, at:w.at}; focusOrderAt(); ordFocus=null; }
   }
   /* said/new: the newest line that waits on him, read off the threads once they land (loadMakerThreads) and the orders already read: a thread opens in Messages, an order's line at its reply */
-  var chatWant=false;
+  var chatWant=false, chatWantHold=false;
   function saidWant(){ chatWant=false; showPlace('customers','messages',{fresh:true, push:true}); chatWant=true; }
   function chatWantApply(){
     chatWant=false;

@@ -1495,11 +1495,12 @@ the rest is ready.
 ITS KIND IS ABOUT.** On the Counter a banner about an order opens it at `#o=<id>/<part>` (`stmt/sw.js` `PART_OF`): his line at its newest line, the rating at
 Rate, his figure or the change that needs their yes at the price part, a payment, a payment due and a change to what it comes to at the Bill, and a kind whose
 case says they owe (`payCase` owed) at the Bill too; every other kind at the order's top. The page brings that part into view after the order opens (a part not
-drawn, a rating already given, leaves the top), and keeps it through a lapse as it keeps the order. On Salt Admin a wake that names an order carries, beside the
+drawn on the order leaves it at its top), and keeps it through a lapse as it keeps the order. On Salt Admin a wake that names an order carries, beside the
 kind's place, the order's want (`stmt/admin-sw.js`): `#order/<id>` its card, `#money/<id>` its Money received, `#reply/<id>` its reply box, each opened once the
 orders are read, in the part the order is filed in (`stmt/owner.js` `ordWantSet`); a wake naming none opens the place (a cancellation Ended, a rating Done, rows
 Approve), and a customer's line the newest line waiting on him (`#said/new`: its thread in Customers, Messages, or an order's at its reply). A Salt Admin page from
-before the want reads the place alone. Needs you's order line opens at the reply box and two payments at Money received. `test/notify-landing.mjs`.
+before the want reads the place alone, and a banner the old worker showed, tapped after the new one took over, is given the want its order and place name.
+Something needs you opens Needs you. Needs you's order line opens at the reply box and two payments at Money received. `test/notify-landing.mjs`.
 A tap opens the Counter at `#o=<id>`; a Counter page already open (never a guest board or Salt Admin in
 another tab) is sent a message instead, re-reads its orders, patching only what changed, and opens that one,
 or, its session lapsed, keeps it until the phone is back in (reopened from its memory, S3 3.5, or signed in

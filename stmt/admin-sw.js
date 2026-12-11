@@ -30,7 +30,7 @@ export const ADMIN_NEWS = {
   pass: ["A customer said no to your price", "Tap to see the order.", "#orders", "", "order"],
   approve: ["Rows to approve", "Open Approve to decide them.", "#orders/approve", "", ""]
 };
-export const ADMIN_FALLBACK = ["Something needs you", "Open Salt Admin to see what.", ""];
+export const ADMIN_FALLBACK = ["Something needs you", "Open Salt Admin to see what.", "#needs"];
 
 export function adminSwScript() {
   return `
@@ -51,6 +51,9 @@ self.addEventListener('push', function(e){
 self.addEventListener('notificationclick', function(e){
   e.notification.close();
   var d = e.notification.data || {}, hash = typeof d.hash === 'string' ? d.hash : '', want = typeof d.want === 'string' ? d.want : '';
+  /* a banner the worker before the wants showed, tapped after this one took over (Opus's review): its order and its place say which part */
+  if (typeof d.want !== 'string' && typeof d.order === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(d.order))
+    want = (hash === '#customers/messages' ? '#reply/' : hash === '#orders/payments' ? '#money/' : '#order/') + d.order;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
     for (var i = 0; i < list.length; i++) {
       var c = list[i], path = '';

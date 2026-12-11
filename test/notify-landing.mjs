@@ -3,11 +3,13 @@
  * own mutation (test/notify-landing.mutations.json), invented codes only (rule 2):
  *   A1 Salt Admin's worker: a wake that names an order carries its want (#order, #money, #reply and the id) beside the kind's place; one that names none carries the
  *      place, and a customer's line the newest-line want (#said/new); approve opens Approve, a cancellation Ended, a rating Done
- *   A2 a tap tells an open Salt Admin the place and the want, and with none open opens /all at the want
+ *   A2 a tap tells an open Salt Admin the place and the want, and with none open opens /all at the want; a banner the worker before the wants showed is given its
+ *      order's want at the tap; Something needs you opens Needs you
  *   B1 Salt Admin, told a want: the order opens in the part it is filed in, at its reply box, its Money received or its top; an order it does not hold opens nothing
  *   B2 a place alone (a page's worker from before the wants) still opens that place
  *   B3 said/new opens the newest line waiting on him: an order's at its reply when it is newer, else the thread in Messages
  *   B4 a page opened at a want lands there; Needs you's order line opens at the reply box and two payments at Money received
+ *   B5 a read of his own that overtakes the want's still opens the order; said/new with no orders read yet waits for them (Opus's review)
  *   C1 the Counter's worker: a banner about an order opens it at the part its kind is about (#o=<id>/<part>), a kind whose case says they owe at the Bill, others at the top
  *   C2 the Counter, opened at an order's part or told one, opens the order and brings that part into view, his newest line for a line of his
  * Drawn by the maker harness (test/maker-act.mjs) and a signed-in Counter page. */
@@ -58,9 +60,11 @@ export async function run({ ok, pageWork }) {
     const toldOpen = open.told[0];
     sw.clients = [win("https://counter.fixture.test/all/test")];
     await sw.click(withO.pay); await sw.click(without.said); await sw.click(without.approve);
+    await sw.click({ hash: "#customers/messages", order: O }); await sw.click({ hash: "#orders/payments", order: O }); await sw.click({ hash: "#orders", order: O });
+    const fall = (await sw.push(null))[1].data; await sw.click(fall);
     ok(J(toldOpen) === J({ salt: "admin", hash: "#customers/messages", want: "#reply/" + O }) && open.focused === 1
-      && J(sw.opened) === J(["/all#money/" + O, "/all#said/new", "/all#orders/approve"]),
-      "A2: a tap tells an open Salt Admin the place and the want, and with none open opens /all at the want, else the place: " + J({ toldOpen, opened: sw.opened }));
+      && J(sw.opened) === J(["/all#money/" + O, "/all#said/new", "/all#orders/approve", "/all#reply/" + O, "/all#money/" + O, "/all#order/" + O, "/all#needs"]),
+      "A2: a tap tells an open Salt Admin the place and the want, and with none open opens /all at the want, else the place; a banner from the worker before the wants is given its order's want; Something needs you opens Needs you: " + J({ toldOpen, opened: sw.opened }));
   }
 
   /* ---- B: Salt Admin's page ---- */
@@ -72,7 +76,7 @@ export async function run({ ok, pageWork }) {
   ];
   const admin = async (o = {}) => {
     const st = { listen: null };
-    const p = await richOwnerPage({ pageWork, hash: o.hash || "",
+    const p = await richOwnerPage({ pageWork, probe: true, hash: o.hash || "",
       review: (j) => ({ ...j, orders: j.orders.concat(orders(j.orders[0].u)) }),
       threads: o.threads || null,
       before(w) {
@@ -134,6 +138,26 @@ export async function run({ ok, pageWork }) {
     p.w.close();
     ok(J(boot) === J(["orders", true, true]) && J(needLine) === J([true, true, true]) && J(needPay) === J([true, true, true]),
       "B4: a page opened at a want lands there, and Needs you's order line opens at its reply box and two payments at Money received: " + J({ boot, needLine, needPay }));
+  }
+
+  {
+    /* B5: a read of his own started while the want's is out stands the want's read down; the later read opens the order */
+    const p = await admin(), d = p.d;
+    p.tell({ hash: "#customers/messages", want: "#reply/ord-n1" });
+    p.w.__owner("loadMaker()");
+    await p.work.quiet(); await p.work.quiet();
+    const overtaken = [cardOpen(d, "ord-n1"), focusIs(d, "ord-n1", '[data-act="order.reply-text"]')];
+    /* said/new with no orders read yet: the threads land first, and the line waits for the orders, the order's being newer */
+    byAct(d, "nav.customers").click(); await p.work.quiet();
+    p.w.__owner("makerData=null");
+    await p.tell({ hash: "#customers/messages", want: "#said/new" });
+    const waited = [placeOn(d), cardOpen(d, "ord-n1")];
+    await p.w.__owner("placeNow='orders'; var lm=loadMaker(); placeNow='customers'; lm");
+    await p.work.quiet(); await p.work.quiet();
+    const cold = [placeOn(d), cardOpen(d, "ord-n1"), focusIs(d, "ord-n1", '[data-act="order.reply-text"]')];
+    p.w.close();
+    ok(J(overtaken) === J([true, true]) && J(waited) === J(["customers", false]) && J(cold) === J(["orders", true, true]),
+      "B5: a read of his own that overtakes the want's still opens the order, and said/new with no orders read yet waits for them, then opens the newer order's line: " + J({ overtaken, waited, cold }));
   }
 
   /* ---- C: the Counter ---- */

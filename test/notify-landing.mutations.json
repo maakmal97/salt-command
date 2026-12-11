@@ -50,7 +50,7 @@
   {
     "name": "B1 the want never opens once the orders are read",
     "file": "stmt/owner.js",
-    "find": "if(ordWant&&ordWant.gen===gen) Promise.resolve().then(ordWantApply);",
+    "find": "if(ordWant&&ordWant.gen<=gen) Promise.resolve().then(ordWantApply);",
     "replace": ""
   },
   {
@@ -118,5 +118,35 @@
     "file": "stmt/page.js",
     "find": "var wantOrder=orderIn(location.hash), wantPart=partIn(location.hash);",
     "replace": "var wantOrder=orderIn(location.hash), wantPart='';"
+  },
+  {
+    "name": "B5 a read that overtakes the want's lets it go",
+    "file": "stmt/owner.js",
+    "find": "if(ordWant&&ordWant.gen<=gen) Promise.resolve().then(ordWantApply);",
+    "replace": "if(ordWant&&ordWant.gen===gen) Promise.resolve().then(ordWantApply);"
+  },
+  {
+    "name": "B5 said/new with no orders read opens a thread at once",
+    "file": "stmt/owner.js",
+    "find": "if(makerData) chatWantApply(); else{ chatWant=false; chatWantHold=true; }",
+    "replace": "chatWantApply();"
+  },
+  {
+    "name": "B5 the line held for the orders never opens",
+    "file": "stmt/owner.js",
+    "find": "if(chatWantHold&&inChat()){ chatWantHold=false; chatWantApply(); }   /* said/new on a cold open",
+    "replace": "/* said/new on a cold open"
+  },
+  {
+    "name": "A2 a banner from before the wants opens the place",
+    "file": "stmt/admin-sw.js",
+    "find": "want = (hash === '#customers/messages' ? '#reply/' : hash === '#orders/payments' ? '#money/' : '#order/') + d.order;",
+    "replace": "want = '';"
+  },
+  {
+    "name": "A2 Something needs you opens Salt Admin where it was",
+    "file": "stmt/admin-sw.js",
+    "find": "\"Open Salt Admin to see what.\", \"#needs\"]",
+    "replace": "\"Open Salt Admin to see what.\", \"\"]"
   }
 ]

@@ -2,7 +2,7 @@
 <header class="amb-hero amb-hero--doc amb-mesh"><span class="amb-chip amb-chip--glass">Map, 11 Dec 2026</span>
 <h1 class="amb-hero__title">Every notification, and the part it opens</h1>
 <p class="amb-hero__sub">Your word: "make sure all notifications go to the right part of each apps". A customer's line on an order opened Customers, Messages, which holds account threads only. Now a notification that names an order opens that order, at the part of it the notification is about, on Salt Admin and on the Counter.</p>
-<p class="amb-hero__time">salt-command, one version after v1598. Checked in the suite on every row below (test/notify-landing.mjs).</p></header>
+<p class="amb-hero__time">salt-command, one version after v1598. Salt Admin's and the Counter's banners are checked in the suite (test/notify-landing.mjs, test/admin-push.mjs); the Desk's are as they were.</p></header>
 <div class="amb-doc">
 <nav class="amb-contents" aria-label="Contents"><p class="amb-contents__title">Contents</p><ol class="amb-contents__list">
 <li><a class="amb-contents__link" href="#sizes">Where a part stands, by screen width</a></li>
@@ -64,7 +64,7 @@
 <tr><td data-label="Notification">Time for more?</td><td data-label="Opens">Order, at their usual (as before)</td></tr>
 <tr><td data-label="Notification">A notice; Order update with no words</td><td data-label="Opens">Home, the notice at its top (as before)</td></tr>
 </tbody></table>
-<p class="amb-basis">A part not on the order (a rating already given) leaves the order at its top. A notification read after the sign-in has lapsed keeps its order and its part for the sign-in.</p>
+<p class="amb-basis">A part not drawn on the order leaves it at its top. A notification read after the sign-in has lapsed keeps its order and its part for the sign-in.</p>
 </div></section>
 
 <section class="amb-sec" id="desk"><h2 class="amb-section">Salt Desk's notifications <span class="amb-section__note">public/sw.js, unchanged</span></h2>
@@ -76,7 +76,7 @@
 <div class="amb-prose">
 <ul>
 <li>A notification still carries a kind and an order's reference, never a name, code, figure or product.</li>
-<li>Salt Admin's notification carries the place and the order's address apart, so a Salt Admin page opened before this version still lands on the place, and a fresh one on the order.</li>
+<li>Salt Admin's notification carries the place and the order's address apart, so a Salt Admin page opened before this version still lands on the place, and a fresh one on the order. A notification already on the lock screen from before the update is given its order's part when tapped.</li>
 <li>The order opens once the orders it names have been read, in the part it is filed in, and only if you have not gone elsewhere first.</li>
 </ul>
 </div></section>
