@@ -1,0 +1,122 @@
+[
+  {
+    "name": "A1 a wake naming an order opens the place alone",
+    "file": "stmt/admin-sw.js",
+    "find": "want: k ? (o && w[4] ? '#' + w[4] + '/' + o : w[3]) : ''",
+    "replace": "want: k ? w[3] : ''"
+  },
+  {
+    "name": "A1 a line with no order opens Messages bare",
+    "file": "stmt/admin-sw.js",
+    "find": "\"#customers/messages\", \"#said/new\", \"reply\"]",
+    "replace": "\"#customers/messages\", \"\", \"reply\"]"
+  },
+  {
+    "name": "A1 rows to approve open Needs you",
+    "file": "stmt/admin-sw.js",
+    "find": "\"Open Approve to decide them.\", \"#orders/approve\"",
+    "replace": "\"Open Approve to decide them.\", \"#needs\""
+  },
+  {
+    "name": "A2 the tap opens the place, never the want",
+    "file": "stmt/admin-sw.js",
+    "find": "openWindow('/all' + (want || hash))",
+    "replace": "openWindow('/all' + hash)"
+  },
+  {
+    "name": "B1 a want is never read off the address",
+    "file": "stmt/owner.js",
+    "find": "if((Object.prototype.hasOwnProperty.call(OPEN_AT,k)||k==='said')&&t.length===2){",
+    "replace": "if(false){"
+  },
+  {
+    "name": "B1 the order opens at its top, never its part",
+    "file": "stmt/owner.js",
+    "find": "if(w.at){ ordFocus={id:w.id, at:w.at}; focusOrderAt(); ordFocus=null; }",
+    "replace": ""
+  },
+  {
+    "name": "B1 the order is looked for in To do alone",
+    "file": "stmt/owner.js",
+    "find": "showPlace('orders',e.parts.replace('orders.',''),{push:true});",
+    "replace": ""
+  },
+  {
+    "name": "B1 an open page ignores the worker's want",
+    "file": "stmt/owner.js",
+    "find": "if(wt&&wt.want) wantGo(wt.want);",
+    "replace": "if(false) wantGo(wt.want);"
+  },
+  {
+    "name": "B1 the want never opens once the orders are read",
+    "file": "stmt/owner.js",
+    "find": "if(ordWant&&ordWant.gen===gen) Promise.resolve().then(ordWantApply);",
+    "replace": ""
+  },
+  {
+    "name": "B3 the newest line is always a thread's",
+    "file": "stmt/owner.js",
+    "find": "if(od&&(!th||lastAt(od.msgs)>lastAt(th.msgs))) ordWantSet(od.id,OPEN_AT.reply);\n    else if(th)",
+    "replace": "if(th)"
+  },
+  {
+    "name": "B3 said/new opens no thread",
+    "file": "stmt/owner.js",
+    "find": "    else if(th) openMakerThread(th.u);\n",
+    "replace": "\n"
+  },
+  {
+    "name": "B4 Needs you's order line opens the order at its top",
+    "file": "stmt/owner.js",
+    "find": "var toReply=function(){ openOrderAt(o.id,OPEN_AT.reply); };",
+    "replace": "var toReply=to;"
+  },
+  {
+    "name": "B4 two payments open the order at its top",
+    "file": "stmt/owner.js",
+    "find": "mainButton(c,'Review','need.review',key, function(){ openOrderAt(o.id,OPEN_AT.money); });",
+    "replace": "mainButton(c,'Review','need.review',key, orderOpener(o.id));"
+  },
+  {
+    "name": "C1 a banner opens the order at its top",
+    "file": "stmt/sw.js",
+    "find": "+ (at ? '/' + at : '')",
+    "replace": ""
+  },
+  {
+    "name": "C1 a case that owes opens at the top",
+    "file": "stmt/sw.js",
+    "find": ": n.v === 'owed' ? 'money' : ''",
+    "replace": ": ''"
+  },
+  {
+    "name": "C1 the tap does not tell the part",
+    "file": "stmt/sw.js",
+    "find": "at: d.at || '', thread:",
+    "replace": "thread:"
+  },
+  {
+    "name": "C2 the Counter brings no part into view",
+    "file": "stmt/page.js",
+    "find": "var pn=at&&pOrder.querySelector('.oscreen[data-order=\"'+id+'\"] > [data-part=\"'+at+'\"]')",
+    "replace": "var pn=null"
+  },
+  {
+    "name": "C2 his line lands at the thread's first line",
+    "file": "stmt/page.js",
+    "find": "ln=pn&&at==='thread'?pn.querySelector('.amb-thread > :last-child'):null;",
+    "replace": "ln=null;"
+  },
+  {
+    "name": "C2 a part told by the worker is let go",
+    "file": "stmt/page.js",
+    "find": "wantPart=wantOrder&&O_PARTS.indexOf(d.at)>=0?d.at:'';",
+    "replace": "wantPart='';"
+  },
+  {
+    "name": "C2 a part on the address is let go",
+    "file": "stmt/page.js",
+    "find": "var wantOrder=orderIn(location.hash), wantPart=partIn(location.hash);",
+    "replace": "var wantOrder=orderIn(location.hash), wantPart='';"
+  }
+]

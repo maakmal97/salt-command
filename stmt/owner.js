@@ -117,8 +117,14 @@ export const OWNER_JS = `
   /* 11 Nov 2026 (the price band's version 2): market/off and market/on open Shop's Market part with the switch's question ready; anchor/<size>/<price> opens it with the
      re-anchor form filled, nothing sent. Each is a want, as the others are. */
   var ANCHOR_Q=/^[0-9]{1,3}([.][0-9]{1,2})?$/, ANCHOR_P=/^[0-9]{1,5}$/;
+  /* 11 Dec 2026 (his word: "make sure all notifications go to the right part of each apps"; docs/map-notifications.html): A BANNER THAT NAMES AN ORDER OPENS IT. order/<id> opens
+     its card, money/<id> its Money received, reply/<id> its reply box (stmt/admin-sw.js, the id as the worker checks it); said/new opens the newest line that waits on him, a thread
+     or an order's. Each is a want, read once (ordWantSet, saidWant) */
+  var OPEN_AT={order:'', money:'[data-sect="money"]', reply:'[data-act="order.reply-text"]'}, ORDER_ID=/^[A-Za-z0-9_-]{1,40}$/;
   function addrOf(h){
     var t=String(h||'').replace(/^#/,'').split('/'), k=t[0];
+    if((Object.prototype.hasOwnProperty.call(OPEN_AT,k)||k==='said')&&t.length===2){ var oid=''; try{ oid=decodeURIComponent(t[1]); }catch(e){ oid=''; }
+      return (k==='said'?oid==='new':ORDER_ID.test(oid))?{place:k==='said'?'customers':'orders', part:k==='said'?'messages':'todo', want:[k,oid]}:null; }
     if(k==='anchor'&&t.length===3) return ANCHOR_Q.test(t[1])&&ANCHOR_P.test(t[2])&&+t[1]>0&&+t[2]>0?{place:'shop', part:'market', want:['anchor',t[1]+'/'+t[2]]}:null;
     if(Object.prototype.hasOwnProperty.call(WANTS,k)&&t.length===2){ var key=''; try{ key=decodeURIComponent(t[1]); }catch(e){ key=''; }
       return WANTS[k].test(key)?{place:k==='acct'?'customers':k==='market'||k==='tip'?'shop':'orders', part:k==='acct'?'accounts':k==='tip'?'pricing':k==='market'?'market':'ledger', want:[k,key]}:null; }
@@ -142,7 +148,8 @@ export const OWNER_JS = `
     if(moved2&&(ordOpened||placeNow==='orders')){ ordOpened=null; drawOrderPane(); }
     /* so is the form open in the forms' sheet: leaving the part or the place closes it (06 Dec 2026, Vendors part 8: Record is retired, a form is a sheet) */
     if(moved2) fOpen=null;
-    if(!inChat()) stopMakerChat();
+    if(!inChat()){ stopMakerChat(); chatWant=false; }
+    if(place!=='orders') ordWant=null;   /* 11 Dec 2026: a banner's want is let go once he leaves for another place */
     /* the picture is let go when Waiting on you is left; the one unlock is the page's and stays (PHASE 4b), going only with the lock */
     if(!inClaims()) makerSlipClose();
     /* so is the claim opened, and the line of the last answer: the claims are drawn again, every card shut, so a part left shows as it will be found */
@@ -3146,6 +3153,7 @@ export const OWNER_JS = `
     try{
       var result=await refs('/all/maker/threads');
       makerThreads=result.threads||[]; nGot('threads');
+      if(chatWant&&inChat()) chatWantApply();   /* 11 Dec 2026: a banner's said/new, on any read that lands, a poll that finds nothing new among them */
       if(!changed('threads', makerThreads)&&quiet===true) return;
       apply=true;
       drawThreadList();
@@ -3153,7 +3161,7 @@ export const OWNER_JS = `
       status.textContent=!makerThreads.length?'No messages yet.':!waiting.length?'Nothing waits for your reply.':waiting.length+(waiting.length===1?' waits':' wait')+' for your reply.';
       if(makerThreadUser) drawMakerThreadLines();
     }catch(error){ nGot('threads', error); apply=failNew('threads', error)||quiet!==true; if(apply) refusal(status,error); }
-    finally{ makerThreadsReading=false; if(apply) drawNeeds(); }
+    finally{ makerThreadsReading=false; chatWant=false; if(apply) drawNeeds(); }
   }
   /* 16 Nov 2026, THE MOVE TO AMBIENT (place H, Messages): A THREAD IS AMBIENT'S ROW. Waiting (theirs last) under To do, Answered under FYI, each a head over ONE list; within each what they owe
      first, then the oldest. The code over one line, the state and its age and the last line said, cut to the row (ember while it waits); Reply, a small pill, only on one waiting;
@@ -5879,8 +5887,10 @@ export const OWNER_JS = `
       apply=true;
       makerCashReconcile(reading);makerData=reading;
       drawMaker();
+      if(ordWant&&ordWant.gen===gen) Promise.resolve().then(ordWantApply);   /* 11 Dec 2026: the order a banner names, once its read has filed the orders */
     }catch(error){
       if(gen!==makerGen) return;
+      if(ordWant&&ordWant.gen===gen) ordWant=null;
       nGot('review', error); apply=failNew('review', error)||!poll;
       if(!poll){
         drawMaker();if(status) refusal(status,error); if(rows) refusal(rows,error);
@@ -9780,6 +9790,29 @@ export const OWNER_JS = `
     })[0]||null;
   }
   /* an order's card opened at one of its parts: Money received (data-sect money) or the handover (its units field) */
+  /* 11 Dec 2026: the order a banner names is kept until the orders are read and filed (drawMaker), then opened once by the Needs you road (openOrderAt) in the part it is filed in, at the
+     part of its card the kind is about; an order not among them is let go, the part left showing */
+  /* Fable's plan check: the want waits for the read its own showPlace started (makerGen), is let go if that read fails or he leaves Orders first, and opens the order in its part with no second read */
+  var ordWant=null;
+  function ordWantSet(id,at){ ordWant=null; showPlace('orders','todo',{fresh:true, push:true}); ordWant={id:id, at:at, gen:makerGen}; }
+  function ordWantApply(){
+    var w=ordWant; ordWant=null;
+    var e=w&&placeNow==='orders'&&ordEntries[w.id]; if(!e) return;
+    showPlace('orders',e.parts.replace('orders.',''),{push:true});
+    openOrder(w.id);
+    if(w.at){ ordFocus={id:w.id, at:w.at}; focusOrderAt(); ordFocus=null; }
+  }
+  /* said/new: the newest line that waits on him, read off the threads once they land (loadMakerThreads) and the orders already read: a thread opens in Messages, an order's line at its reply */
+  var chatWant=false;
+  function saidWant(){ chatWant=false; showPlace('customers','messages',{fresh:true, push:true}); chatWant=true; }
+  function chatWantApply(){
+    chatWant=false;
+    var lastAt=function(m){ return String(((m||[])[(m||[]).length-1]||{}).at||''); };
+    var th=makerThreads.filter(function(t){ return !t.test&&makerThreadAsked(t); }).sort(function(a,b){ return lastAt(b.msgs)<lastAt(a.msgs)?-1:1; })[0]||null;
+    var od=((makerData&&makerData.orders)||[]).filter(function(o){ return !o.test&&orderAsked(o); }).sort(function(a,b){ return lastAt(b.msgs)<lastAt(a.msgs)?-1:1; })[0]||null;
+    if(od&&(!th||lastAt(od.msgs)>lastAt(th.msgs))) ordWantSet(od.id,OPEN_AT.reply);
+    else if(th) openMakerThread(th.u);
+  }
   function openOrderAt(id, at){
     orderOpener(id)();
     /* kept through the read the place started, which draws the card again, and let go once that read lands (loadMaker) */
@@ -9806,7 +9839,7 @@ export const OWNER_JS = `
     if(a) openNeed(a.username); else showPlace('customers','accounts',{fresh:true,push:true});
   }
   /* the want's own address is replaced first, by the place he was on: the want then pushes its place, so Back leaves it rather than opening it again */
-  function wantGo(w){ if(w[0]==='row') amendFor(w[1]); else if(w[0]==='acct') acctFor(w[1]); else if(w[0]==='tip') tipFor(w[1]); else if(w[0]==='market') marketFor(w[1]); else if(w[0]==='anchor') marketFor('anchor',w[1].split('/')[0],w[1].split('/')[1]); }
+  function wantGo(w){ if(Object.prototype.hasOwnProperty.call(OPEN_AT,w[0])) ordWantSet(w[1],OPEN_AT[w[0]]); else if(w[0]==='said') saidWant(); else if(w[0]==='row') amendFor(w[1]); else if(w[0]==='acct') acctFor(w[1]); else if(w[0]==='tip') tipFor(w[1]); else if(w[0]==='market') marketFor(w[1]); else if(w[0]==='anchor') marketFor('anchor',w[1].split('/')[0],w[1].split('/')[1]); }
   function owedGo(r, sect){
     var o=siteOrderOf(r);
     if(o) openOrderAt(o.id, sect); else amendFor(r.rid);
@@ -9912,7 +9945,7 @@ export const OWNER_JS = `
      makerTap: one request id until it lands, makerBusy). More than one: the full card, which lists them. */
   function orderPayButton(c, o, pays){
     var key='p:'+o.id, who=codeByUser(o.u);
-    if(pays.length!==1){ mainButton(c,'Review','need.review',key, orderOpener(o.id)); needSays(c,key); return; }
+    if(pays.length!==1){ mainButton(c,'Review','need.review',key, function(){ openOrderAt(o.id,OPEN_AT.money); }); needSays(c,key); return; }   /* 11 Dec 2026: at Money received */
     var pp=pays[0], onBook=payOnBook(o,pp);
     if(!needAsk[key]){ var rb=mainButton(c,onBook?'Recorded':'Received','need.received',key, function(){ delete needNote[key]; needAsk[key]=true; drawNeeds(); }); if(onBook) rb.setAttribute('aria-label','Already recorded'); }
     else askBox(c,key,onBook?'Already recorded, '+rm(pp.amount)+'?':'Confirm '+rm(pp.amount)+' received from '+who+'?', function(){
@@ -10012,13 +10045,15 @@ export const OWNER_JS = `
       /* a question of theirs on the order that he has not answered (the Worker's awaitingAnswer), as an account's thread is Now when asked */
       if(orderAsked(o)){
         var last=o.msgs[o.msgs.length-1];
-        L.push(item('now','messages','Message','om:'+o.id, last.at, {who:who, head:'Reply to ', what:cut(last.text), why:'On their order.', practice:t, open:to, order:o.id}, function(c){
-          mainButton(c,'Reply','need.reply','om:'+o.id, to);
+        /* 11 Dec 2026: the order opens at its reply box, as the row's Message does */
+        var toReply=function(){ openOrderAt(o.id,OPEN_AT.reply); };
+        L.push(item('now','messages','Message','om:'+o.id, last.at, {who:who, head:'Reply to ', what:cut(last.text), why:'On their order.', practice:t, open:toReply, order:o.id}, function(c){
+          mainButton(c,'Reply','need.reply','om:'+o.id, toReply);
         }));
       }
       if(pays.length){
         var sum=pays.reduce(function(s,p){ return s+(+p.amount||0); },0), first=pays.map(function(p){ return p.at||''; }).filter(Boolean).sort()[0]||'';
-        L.push(item('now','payments','Payment','p:'+o.id, first, {who:who, head:'Confirm ', rest:"'s "+rm(sum), what:'Says they paid', practice:t, open:to, rm:sum, tap:'confirm', order:o.id}, function(c){ orderPayButton(c,o,pays); }));
+        L.push(item('now','payments','Payment','p:'+o.id, first, {who:who, head:'Confirm ', rest:"'s "+rm(sum), what:'Says they paid', practice:t, open:function(){ openOrderAt(o.id,OPEN_AT.money); }, rm:sum, tap:'confirm', order:o.id}, function(c){ orderPayButton(c,o,pays); }));
       }
       if(o.again&&o.again.length) L.push(item('now','orders','Order','a:'+o.id, o.at, {who:who, head:'Send ', rest:"'s order again", mark:o.product, what:orderWhat(o),
         why:'A step you rejected waits to be sent again.', practice:t, open:to, order:o.id}, function(c){ mainButton(c,'Review','need.review','a:'+o.id, to); }));
@@ -10841,8 +10876,10 @@ export const OWNER_JS = `
       if('serviceWorker' in navigator&&navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message', function(ev){
         var d=ev&&ev.data;
         if(!d||d.salt!=='admin'||typeof d.hash!=='string'||view) return;
-        var at=addrOf(d.hash);
-        if(at) showPlace(at.place, at.part, {fresh:true, push:true});
+        /* 11 Dec 2026: the want first, an order the banner names or the newest line (said/new), else the place, which a page from before the wants reads alone */
+        var wt=typeof d.want==='string'?addrOf(d.want):null, at=addrOf(d.hash);
+        if(wt&&wt.want) wantGo(wt.want);
+        else if(at) showPlace(at.place, at.part, {fresh:true, push:true});
       });
     }catch(e){ /* a browser that will not listen still opens the page */ }
   }

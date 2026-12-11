@@ -191,7 +191,7 @@ export async function run({ ok, pageWork }) {
     ok(Object.keys(titles).every((k) => got[k][1].tag === "admin-" + k) && new Set(Object.keys(titles).map((k) => got[k][1].tag)).size === 8 && Object.values(got).every((g) => g[1].renotify === true),
       "each kind takes a tag of its own so it replaces itself, and every banner renotifies: " + JSON.stringify(Object.values(got).map((g) => g[1].tag)));
     const withOrder = await push({ k: "order", o: ORDER }), otherOrder = await push({ k: "order", o: "20261019010000-ab2" });
-    ok(withOrder[1].tag === "admin-order-" + ORDER && otherOrder[1].tag !== withOrder[1].tag && withOrder[1].data.hash === "#orders",
+    ok(withOrder[1].tag === "admin-order-" + ORDER && otherOrder[1].tag !== withOrder[1].tag && withOrder[1].data.hash === "#orders" && withOrder[1].data.want === "#order/" + ORDER,
       "a new order takes a tag of its own order, so two orders are two banners: " + JSON.stringify([withOrder[1].tag, otherOrder[1].tag]));
     const unknown = await push({ k: "zzz" }), missing = await push(null), garbled = await push(undefined, true);
     ok([unknown, missing, garbled].every((x) => x[0] === ADMIN_FALLBACK[0] && x[1].body === ADMIN_FALLBACK[1] && x[1].tag === "admin-update") && ADMIN_FALLBACK[0] === "Something needs you",
@@ -199,7 +199,8 @@ export async function run({ ok, pageWork }) {
     const lean = await push({ k: "pay", o: ORDER, name: "Zed Tester", code: "CX1-ZED", amount: 987654, product: "salt" });
     ok(!JSON.stringify(lean).match(/Zed|CX1|987654|salt/) && lean[0] === titles.pay,
       "a payload that carries a name, a code, an amount or a product shows none of them: " + JSON.stringify(lean));
-    const place = { order: "#orders", pay: "#orders/payments", cancel: "#orders", said: "#customers/messages", rate: "#orders", take: "#orders", pass: "#orders", approve: "#needs" };
+    /* 11 Dec 2026 (his word: every notification lands on the part that answers it; test/notify-landing.mjs): a cancellation is under Ended, a rating under Done, rows under Approve */
+    const place = { order: "#orders", pay: "#orders/payments", cancel: "#orders/ended", said: "#customers/messages", rate: "#orders/done", take: "#orders", pass: "#orders", approve: "#orders/approve" };
     ok(Object.keys(place).every((k) => got[k][1].data.hash === place[k]),
       "each kind's tap is addressed to the place that answers it: " + JSON.stringify(Object.keys(got).map((k) => [k, got[k][1].data.hash])));
 
@@ -213,7 +214,7 @@ export async function run({ ok, pageWork }) {
     const closed = await click({ hash: "#orders/payments", order: "" });
     ok(closed && focused.length === 1 && focused[0] === "https://counter.fixture.test/all#needs" && opened.length === 0,
       "a tap closes the banner and focuses the open Salt Admin window, not the test surface: " + JSON.stringify([closed, focused, opened]));
-    ok(told.length === 1 && same(told[0][1], { salt: "admin", hash: "#orders/payments" }),
+    ok(told.length === 1 && same(told[0][1], { salt: "admin", hash: "#orders/payments", want: "" }),
       "and tells that window where to go: " + JSON.stringify(told));
     clients = [win("https://counter.fixture.test/all/test")]; focused.length = 0;
     await click({ hash: "#customers/messages", order: "" });
