@@ -149,15 +149,20 @@ export async function run({ ok, pageWork }) {
     const overtaken = [cardOpen(d, "ord-n1"), focusIs(d, "ord-n1", '[data-act="order.reply-text"]')];
     /* said/new with no orders read yet: the threads land first, and the line waits for the orders, the order's being newer */
     byAct(d, "nav.customers").click(); await p.work.quiet();
-    p.w.__owner("makerData=null");
+    p.w.__owner("makerData=null; reviewReading=true");
     await p.tell({ hash: "#customers/messages", want: "#said/new" });
     const waited = [placeOn(d), cardOpen(d, "ord-n1")];
     await p.w.__owner("placeNow='orders'; var lm=loadMaker(); placeNow='customers'; lm");
     await p.work.quiet(); await p.work.quiet();
     const cold = [placeOn(d), cardOpen(d, "ord-n1"), focusIs(d, "ord-n1", '[data-act="order.reply-text"]')];
+    /* and with no orders read and none on its way (every read failed), the threads are read alone: the thread opens at once (the re-check) */
+    byAct(d, "nav.customers").click(); await p.work.quiet();
+    p.w.__owner("makerData=null; reviewReading=false");
+    await p.tell({ hash: "#customers/messages", want: "#said/new" });
+    const alone = p.d.getElementById("makerChatOpen"), lone = [placeOn(d), !!alone && !alone.hidden && alone.getAttribute("data-key")];
     p.w.close();
-    ok(J(overtaken) === J([true, true]) && J(waited) === J(["customers", false]) && J(cold) === J(["orders", true, true]),
-      "B5: a read of his own that overtakes the want's still opens the order, and said/new with no orders read yet waits for them, then opens the newer order's line: " + J({ overtaken, waited, cold }));
+    ok(J(overtaken) === J([true, true]) && J(waited) === J(["customers", false]) && J(cold) === J(["orders", true, true]) && J(lone) === J(["customers", "abcd-efgh"]),
+      "B5: a read of his own that overtakes the want's still opens the order; said/new with no orders read yet waits for the read on its way, then opens the newer order's line, and with none on its way opens the thread: " + J({ overtaken, waited, cold, lone }));
   }
 
   /* ---- C: the Counter ---- */

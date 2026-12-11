@@ -128,7 +128,7 @@
   {
     "name": "B5 said/new with no orders read opens a thread at once",
     "file": "stmt/owner.js",
-    "find": "if(makerData) chatWantApply(); else{ chatWant=false; chatWantHold=true; }",
+    "find": "if(makerData||!reviewReading) chatWantApply(); else{ chatWant=false; chatWantHold=true; }",
     "replace": "chatWantApply();"
   },
   {
@@ -148,5 +148,11 @@
     "file": "stmt/admin-sw.js",
     "find": "\"Open Salt Admin to see what.\", \"#needs\"]",
     "replace": "\"Open Salt Admin to see what.\", \"\"]"
+  },
+  {
+    "name": "B5 said/new waits for orders no read will bring",
+    "file": "stmt/owner.js",
+    "find": "if(makerData||!reviewReading) chatWantApply();",
+    "replace": "if(makerData) chatWantApply();"
   }
 ]

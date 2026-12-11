@@ -3153,8 +3153,9 @@ export const OWNER_JS = `
     try{
       var result=await refs('/all/maker/threads');
       makerThreads=result.threads||[]; nGot('threads');
-      /* 11 Dec 2026: a banner's said/new, on any read that lands, a poll that finds nothing new among them; with no orders read yet (a cold open, Opus's review) it waits for them (loadMaker) */
-      if(chatWant&&inChat()){ if(makerData) chatWantApply(); else{ chatWant=false; chatWantHold=true; } }
+      /* 11 Dec 2026: a banner's said/new, on any read that lands, a poll that finds nothing new among them; with no orders read yet and one on its way (a cold open, Opus's review) it waits
+         for them (loadMaker), else it reads the threads alone */
+      if(chatWant&&inChat()){ if(makerData||!reviewReading) chatWantApply(); else{ chatWant=false; chatWantHold=true; } }
       if(!changed('threads', makerThreads)&&quiet===true) return;
       apply=true;
       drawThreadList();
