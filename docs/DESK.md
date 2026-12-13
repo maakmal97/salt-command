@@ -357,7 +357,10 @@
 - **The fold's unit** (`engine/apply.mjs` `rewardFold`, after every entry, needing `ctx.reward` from the extract): due is the walk's crossings less
   every `rewardOf` row of theirs, cancelled included; each due unit is a row `{qty: 1, total: cost, settledRM: cost, rebate, rebateKg: 1, goodwill,
   rewardOf, auto, given}` at the crossing day's rate. The entry that hands salt to them delivers each unit whose order is handed over in full, and
-  its unit joins the roll (`unitMoves`). STALE is said, never withdrawn: remove the row in `ledger/book.json`. A reward row is out of the delivery
+  its unit joins the roll (`unitMoves`). STALE is said per order, never withdrawn: a live unit past the walk's crossings on its order says both counts
+  ("sN now earns 1 unit and 2 stand on it"), the reason and the action, remove that unit from the Book by hand, never cancel it; a partner's gate is the
+  reason only where the walk with the gate off crosses on that order at least as often as the unit's place (`crossesUngated` counts), else "its payment
+  was undone, or its order was changed or cancelled" (14 Dec 2026, his answer W1). A reward row is out of the delivery
   share, the mean delivery and the card list's order, so the pricing snapshot does not move.
 - **Their price** (`src/drafter.js` `listStamp`): from the switch every salt sale carries `listRM` and `listQty` off PRICING (`PRICING_ENGINE.cardAt`);
   the fold stamps a restated size again off the extract's PRICING.
