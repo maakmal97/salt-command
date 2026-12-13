@@ -4848,6 +4848,25 @@ export const OWNER_JS = `
   var makerOutside={}, makerOneOff={}, makerOneDraft={};
   var ONE_OFF_WORDS={reason:'Reason', give:'Give a reason', go:'Let it stand', title:'Let this price stand?', keep:'Not now', sent:'Change sent. You approve it next, under Approve.'};
   function oneOffOk(text){ var t=String(text==null?'':text).trim(); return t.length>=3&&t.length<=120; }
+  /* the Desk asked for a reason (409, outside), on a placed order or on a row offered again (partner-six item 1, 14 Dec 2026): the one ask both cards draw in host.
+     say puts the Desk's sentence on the card, wait draws the card's own stand-in, then one Reason line and Let it stand, which keeps the reason for the order and
+     reads the figures again with it (read, handed the reason); a new goods total is asked afresh */
+  function makerAskWhy(host,order,error,say,wait,read){
+    say(error.raw); wait();
+    var why=makerField(host,[ONE_OFF_WORDS.reason,'order.one-off-reason'],'text',makerOneDraft[order.id]||'');
+    why.maxLength=120; why.required=true; why.setAttribute('data-one-off','');
+    host.insertBefore(fieldGate('oneoff:'+order.id,why),why.parentNode);   /* 09 Dec 2026: the gate stands above the reason while the vault is shut and it holds words */
+    /* the re-check of 01 Dec 2026: the reason is read against the vault before it leaves, the figures read again with it only once it may go; held, its words stand under Let it stand */
+    var heldSay=el('p','amb-field__error'); heldSay.setAttribute('role','alert'); heldSay.setAttribute('data-one-off-held',''); heldSay.hidden=true;
+    var go=makerButton(host,[ONE_OFF_WORDS.go,'order.one-off'],function(){
+      if(!oneOffOk(why.value)) return;
+      var held=reasonWords(why.value); heldSay.textContent=held; heldSay.hidden=!held; if(held) return;
+      makerOneOff[order.id]=why.value.trim(); delete makerOneDraft[order.id]; read(makerOneOff[order.id]);
+    },true);
+    go.setAttribute('data-one-off-go',''); go.disabled=!oneOffOk(why.value);
+    host.appendChild(heldSay);
+    why.addEventListener('input',function(){ makerOneDraft[order.id]=why.value; go.disabled=!oneOffOk(why.value); });
+  }
   function makerMove(order,body,message){
     var key=order.id+JSON.stringify(body), rid=makerRids[key]||(makerRids[key]=mintRid());
     return makerAction('/all/maker/orders/'+encodeURIComponent(order.id)+'/'+(body.claim?'notfound':'move'),
@@ -5059,23 +5078,29 @@ export const OWNER_JS = `
       figs.textContent=''; makerReading(figs,result,'preview');
       var old=card.querySelector('[data-accept-again]'); if(old) old.remove();
       var again=makerButton(acts,['Check and agree again','order.accept-again'],function(){
-        makerAction(route+'/accept',{hash:result.hash},'Agreed again and sent to the Desk.',order.id);
+        /* partner-six item 1: the reason the figures were read with goes with their digest, from the quote held for them */
+        var held=makerQuotes[key], body={hash:result.hash}; if(held&&held.result===result&&held.oneOff) body.oneOff=held.oneOff;
+        makerAction(route+'/accept',body,'Agreed again and sent to the Desk.',order.id);
       },true);
       again.setAttribute('data-accept-again',''); acts.insertBefore(again,acts.firstChild);
     }
-    function againRead(){
+    /* partner-six item 1 (14 Dec 2026): a row offered again that the Desk asks a reason for (a partner's order for a friend under a friend price risen since,
+       its rejected row keeping none) draws the one ask; Let it stand reads again with the reason it hands back, the only reason this card sends */
+    function againRead(reason){
       var mine=++turn, old=card.querySelector('[data-accept-again]'); if(old) old.remove();
       said.className='amb-field__hint'; said.textContent='Reading the figures.'; figs.textContent='';
-      var pv=makerPv[key]; if(!pv) pv=makerPv[key]={p:refs(route+'/preview',{})};
+      var why=typeof reason==='string'?reason:'', pv=makerPv[key];
+      if(!pv||why&&pv.why!==why) pv=makerPv[key]={why:why,p:refs(route+'/preview',why?{oneOff:why}:{})};
       pv.p.then(function(result){
         if(makerPv[key]===pv) delete makerPv[key];
         if(mine!==turn||!card.isConnected) return;
-        makerQuotes[key]={sig:sig,result:result}; againShow(result);
+        makerQuotes[key]={sig:sig,result:result}; if(pv.why) makerQuotes[key].oneOff=pv.why; againShow(result);
       }).catch(function(error){
         if(makerPv[key]===pv) delete makerPv[key];
         if(mine!==turn||!card.isConnected) return;
+        if(error&&error.detail&&error.detail.outside){ makerAskWhy(figs,order,error,function(raw){ said.className='amb-field__hint msg bad'; said.textContent=raw; },function(){},againRead); return; }
         said.className='amb-field__hint msg bad'; refusal(said,error);
-        makerButton(figs,['Read the figures again','order.reread'],againRead,false);
+        makerButton(figs,['Read the figures again','order.reread'],function(){ againRead(pv.why); },false);
       });
     }
     return function(){ var held=makerQuotes[key]; if(held&&held.sig===sig) againShow(held.result); else againRead(); };
@@ -7033,22 +7058,9 @@ export const OWNER_JS = `
             if(makerPlacedDelivery()!=null) makerButton(qfigs,['Read the figures again','order.reread'],makerPlacedRead,false);
           });
         }
-        /* the Desk asked for a reason: its sentence, one Reason line and Let it stand, which reads the figures again with it; a new goods total is asked afresh */
+        /* the Desk asked for a reason: the one ask (makerAskWhy), its stand-in the Give a reason pill; Let it stand reads the figures again with makerOneOff */
         function makerPlacedAsk(error){
-          makerPlacedSay(error.raw,true); waitDraw(true,true);
-          var why=makerField(qfigs,[ONE_OFF_WORDS.reason,'order.one-off-reason'],'text',makerOneDraft[order.id]||'');
-          why.maxLength=120; why.required=true; why.setAttribute('data-one-off','');
-          qfigs.insertBefore(fieldGate('oneoff:'+order.id,why),why.parentNode);   /* 09 Dec 2026: the gate stands above the reason while the vault is shut and it holds words */
-          /* the re-check of 01 Dec 2026: the reason is read against the vault before it leaves, the figures read again with it only once it may go; held, its words stand under Let it stand */
-          var heldSay=el('p','amb-field__error'); heldSay.setAttribute('role','alert'); heldSay.setAttribute('data-one-off-held',''); heldSay.hidden=true;
-          var go=makerButton(qfigs,[ONE_OFF_WORDS.go,'order.one-off'],function(){
-            if(!oneOffOk(why.value)) return;
-            var held=reasonWords(why.value); heldSay.textContent=held; heldSay.hidden=!held; if(held) return;
-            makerOneOff[order.id]=why.value.trim(); delete makerOneDraft[order.id]; makerPlacedRead();
-          },true);
-          go.setAttribute('data-one-off-go',''); go.disabled=!oneOffOk(why.value);
-          qfigs.appendChild(heldSay);
-          why.addEventListener('input',function(){ makerOneDraft[order.id]=why.value; go.disabled=!oneOffOk(why.value); });
+          makerAskWhy(qfigs,order,error,function(raw){ makerPlacedSay(raw,true); },function(){ waitDraw(true,true); },makerPlacedRead);
         }
         total.addEventListener('input',function(){ refillGoods=false; delete makerOneOff[order.id]; delete makerOneDraft[order.id]; });
         total.addEventListener('input',makerPlacedInvalidate);

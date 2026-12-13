@@ -528,7 +528,7 @@
   {
     "name": "N8 the held words stand nowhere on a placed order",
     "file": "stmt/owner.js",
-    "find": "qfigs.appendChild(heldSay);",
+    "find": "host.appendChild(heldSay);",
     "replace": ""
   },
   {
@@ -708,8 +708,8 @@
   {
     "name": "N11 the one-off gate stands after its reason",
     "file": "stmt/owner.js",
-    "find": "qfigs.insertBefore(fieldGate('oneoff:'+order.id,why),why.parentNode);",
-    "replace": "qfigs.appendChild(fieldGate('oneoff:'+order.id,why));"
+    "find": "host.insertBefore(fieldGate('oneoff:'+order.id,why),why.parentNode);",
+    "replace": "host.appendChild(fieldGate('oneoff:'+order.id,why));"
   },
   {
     "name": "N11 a field gate holds with the vault open",

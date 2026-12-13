@@ -278,14 +278,14 @@
  {
   "name": "the ask is said in the page's general sentence",
   "file": "stmt/owner.js",
-  "find": "          makerPlacedSay(error.raw,true);",
-  "replace": "          makerPlacedSay(error.message,true);"
+  "find": "    say(error.raw); wait();",
+  "replace": "    say(error.message); wait();"
  },
  {
   "name": "the Reason line takes any length",
   "file": "stmt/owner.js",
-  "find": "          why.maxLength=120; why.required=true; why.setAttribute('data-one-off','');",
-  "replace": "          why.required=true; why.setAttribute('data-one-off','');"
+  "find": "    why.maxLength=120; why.required=true; why.setAttribute('data-one-off','');",
+  "replace": "    why.required=true; why.setAttribute('data-one-off','');"
  },
  {
   "name": "a reason of two characters lights Let it stand",
@@ -344,8 +344,8 @@
  {
   "name": "the pill of an asked reason says the figures were not read",
   "file": "stmt/owner.js",
-  "find": "makerPlacedSay(error.raw,true); waitDraw(true,true);",
-  "replace": "makerPlacedSay(error.raw,true);"
+  "find": "function(){ waitDraw(true,true); }",
+  "replace": "function(){}"
  },
  {
   "name": "the Give a reason pill is greyed",
@@ -386,7 +386,7 @@
  {
   "name": "Let it stand on a placed order is the quiet small pill again",
   "file": "stmt/owner.js",
-  "find": "            makerOneOff[order.id]=why.value.trim(); delete makerOneDraft[order.id]; makerPlacedRead();\n          },true);",
-  "replace": "            makerOneOff[order.id]=why.value.trim(); delete makerOneDraft[order.id]; makerPlacedRead();\n          },false);"
+  "find": "      makerOneOff[order.id]=why.value.trim(); delete makerOneDraft[order.id]; read(makerOneOff[order.id]);\n    },true);",
+  "replace": "      makerOneOff[order.id]=why.value.trim(); delete makerOneDraft[order.id]; read(makerOneOff[order.id]);\n    },false);"
  }
 ]
