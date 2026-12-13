@@ -44214,14 +44214,13 @@ await (async () => {
       p("Q1", "01", "03"), p("Q2", "04", "06"), p("Q3", "07", "09"), p("Q4", "10", "12"), p("H1", "01", "06"), p("H2", "07", "12"), ["CY " + y]); };
   ok(v.salt && JSON.stringify(v.salt.head) === JSON.stringify(want(v.salt)) && v.salt.head.length >= 8,
     "salt's columns are its months, then quarters, then halves, then CY: " + JSON.stringify(v.salt && v.salt.head));
-  /* "less history" is the book's own and the calendar moves it: candy fills the six-month window six months after its first month,
-     and then its head is salt's. The head is always checked against the calendar; the shorter-than-salt clause only while it holds. */
+  /* "less history" is the book's own: candy's first month is later than salt's, so on the pinned day candy has fewer of the last six
+     months and its head is shorter than salt's. The head is always checked against the calendar. */
   const inWindow = (x) => [5, 4, 3, 2, 1, 0].map((i) => new Date(Date.UTC(+x.today.slice(0, 4), +x.today.slice(5, 7) - 1 - i, 1)).toISOString().slice(0, 7)).filter((m) => m >= x.first).length;
   const lessHistory = !!v.candy && inWindow(v.candy) < inWindow(v.salt);
-  /* 14 Dec 2026: the pinned day is what keeps this section read; on a later clock candy has the six months and the next check is skipped, which only logs */
-  ok(lessHistory, "the frozen day leaves candy with less history than salt, so the window check below is read and never skipped: " + JSON.stringify([v.salt && inWindow(v.salt), v.candy && inWindow(v.candy)]));
-  if (!lessHistory) skipData("candy has as many of the last six months as salt, so a book with less history than salt was not drawn");
-  ok(v.candy && JSON.stringify(v.candy.head) === JSON.stringify(want(v.candy)) && (!lessHistory || v.candy.head.length < v.salt.head.length),
+  /* 14 Dec 2026: the pinned day keeps candy short of six months; on a later clock candy has all six and this fails, where it once only skipped */
+  ok(lessHistory, "the frozen day leaves candy with less history than salt: " + JSON.stringify([v.salt && inWindow(v.salt), v.candy && inWindow(v.candy)]));
+  ok(v.candy && JSON.stringify(v.candy.head) === JSON.stringify(want(v.candy)) && v.candy.head.length < v.salt.head.length,
     "a book with less history shows only the months it has: " + JSON.stringify(v.candy && v.candy.head));
   /* the sums, off the cells: each quarter and half is its months, and CY is the two halves */
   const at = (x, lab) => x.rev[x.head.indexOf(lab)];
