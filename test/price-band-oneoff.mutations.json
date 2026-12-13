@@ -386,7 +386,13 @@
  {
   "name": "Let it stand on a placed order is the quiet small pill again",
   "file": "stmt/owner.js",
-  "find": "      makerOneOff[order.id]=why.value.trim(); delete makerOneDraft[order.id]; read(makerOneOff[order.id]);\n    },true);",
-  "replace": "      makerOneOff[order.id]=why.value.trim(); delete makerOneDraft[order.id]; read(makerOneOff[order.id]);\n    },false);"
+  "find": "      delete makerOneDraft[order.id]; read(why.value.trim());\n    },true);",
+  "replace": "      delete makerOneDraft[order.id]; read(why.value.trim());\n    },false);"
+ },
+ {
+  "name": "Let it stand on a placed order keeps no reason to read the figures with",
+  "file": "stmt/owner.js",
+  "find": "function(t){ makerOneOff[order.id]=t; makerPlacedRead(); }",
+  "replace": "function(t){ makerPlacedRead(); }"
  }
 ]

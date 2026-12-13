@@ -4845,13 +4845,14 @@ export const OWNER_JS = `
   /* 10 Nov 2026 (his ask D): A PRICE OUTSIDE THE BAND IS ASKED ONCE. The Desk refuses a goods total he types under the Floor or over the Ceiling of a book with a
      price band (409, outside) and says by how much; the card shows its sentence, a Reason field and Let it stand, which sends the same figures again with his
      reason (oneOff), and the row then stands as a marked one-off. makerOutside keeps the refusal a tap was given, by the card's key, for the Sheet that asks;
-     makerOneOff the reason he gave on a placed order, by its id, until its goods total changes. The reason is his alone: it goes to the Desk, never to a customer. */
+     makerOneOff the reason he gave on a placed order, by its id, until its goods total changes (a row offered again keeps its reason in its own quote, makerQuotes, never
+     here). The reason is his alone: it goes to the Desk, never to a customer. */
   var makerOutside={}, makerOneOff={}, makerOneDraft={};
   var ONE_OFF_WORDS={reason:'Reason', give:'Give a reason', go:'Let it stand', title:'Let this price stand?', keep:'Not now', sent:'Change sent. You approve it next, under Approve.'};
   function oneOffOk(text){ var t=String(text==null?'':text).trim(); return t.length>=3&&t.length<=120; }
   /* the Desk asked for a reason (409, outside), on a placed order or on a row offered again (partner-six item 1, 14 Dec 2026): the one ask both cards draw in host.
-     say puts the Desk's sentence on the card, wait draws the card's own stand-in, then one Reason line and Let it stand, which keeps the reason for the order and
-     reads the figures again with it (read, handed the reason); a new goods total is asked afresh */
+     say puts the Desk's sentence on the card, wait draws the card's own stand-in, then one Reason line and Let it stand, which hands the reason to read, the card's
+     own road for reading the figures again with it (the placed card keeps it in makerOneOff); a new goods total is asked afresh */
   function makerAskWhy(host,order,error,say,wait,read){
     say(error.raw); wait();
     var why=makerField(host,[ONE_OFF_WORDS.reason,'order.one-off-reason'],'text',makerOneDraft[order.id]||'');
@@ -4862,7 +4863,7 @@ export const OWNER_JS = `
     var go=makerButton(host,[ONE_OFF_WORDS.go,'order.one-off'],function(){
       if(!oneOffOk(why.value)) return;
       var held=reasonWords(why.value); heldSay.textContent=held; heldSay.hidden=!held; if(held) return;
-      makerOneOff[order.id]=why.value.trim(); delete makerOneDraft[order.id]; read(makerOneOff[order.id]);
+      delete makerOneDraft[order.id]; read(why.value.trim());
     },true);
     go.setAttribute('data-one-off-go',''); go.disabled=!oneOffOk(why.value);
     host.appendChild(heldSay);
@@ -7059,9 +7060,9 @@ export const OWNER_JS = `
             if(makerPlacedDelivery()!=null) makerButton(qfigs,['Read the figures again','order.reread'],makerPlacedRead,false);
           });
         }
-        /* the Desk asked for a reason: the one ask (makerAskWhy), its stand-in the Give a reason pill; Let it stand reads the figures again with makerOneOff */
+        /* the Desk asked for a reason: the one ask (makerAskWhy), its stand-in the Give a reason pill; Let it stand keeps the reason in makerOneOff and reads the figures again */
         function makerPlacedAsk(error){
-          makerAskWhy(qfigs,order,error,function(raw){ makerPlacedSay(raw,true); },function(){ waitDraw(true,true); },makerPlacedRead);
+          makerAskWhy(qfigs,order,error,function(raw){ makerPlacedSay(raw,true); },function(){ waitDraw(true,true); },function(t){ makerOneOff[order.id]=t; makerPlacedRead(); });
         }
         total.addEventListener('input',function(){ refillGoods=false; delete makerOneOff[order.id]; delete makerOneDraft[order.id]; });
         total.addEventListener('input',makerPlacedInvalidate);

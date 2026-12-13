@@ -106,5 +106,11 @@
   "file": "src/orders.js",
   "find": "  if (pr.error) return { ok: false, status: 400, error: pr.error };\n  const ro = reasonOfAgain(again, rej, body);",
   "replace": "  if (pr.error) return { ok: false, status: 400, error: pr.error };\n  const ro = again ? { why: keptWhy(rej) } : reasonOf(body);"
+ },
+ {
+  "name": "F5 a reason typed on his own row offered again is not read, so the row is not marked",
+  "file": "src/orders.js",
+  "find": "  const typed = price != null ? price : ((ctx && ctx.again && why) || friendUnder ? goods : null);",
+  "replace": "  const typed = price != null ? price : ((ctx && ctx.again && why && partnerResale(book, product, partyOnBook(agreed, code))) || friendUnder ? goods : null);"
  }
 ]

@@ -216,8 +216,10 @@ export async function run({ ok, skip }) {
       + J({ pv: [pv4.ok, pv4.error, pv4.row && pv4.row.date, pv4.held], ac: [ac4.approved, ac4.error], order: [o4.status, o4.ledgerKey], st: rs4.status, e: rs4.j.error, pre: preOf(id4, "amend") }));
 
   /* F5. A FRIEND ROW OFFERED AGAIN TAKES HIS REASON (partner-six item 1; his answer of 07 Dec 2026: the reason its rejected draft carried still wins,
-     a typed one is read only where none was kept). His order for a friend agreed today at the friend price, RM 1,140 for 12.5, unmarked; its pending
-     row rejected (the yes it answered spent, as a rejection spends it); a costlier lot lifts the friend price to RM 1,350; offered again it is asked
+     a typed one is read only where none was kept). His order for a friend agreed today at the friend price, RM 1,140 for 12.5, unmarked; its row then
+     rejected by him with no live yes left on it, the reachable state built the way test/verify.mjs builds one ("a rejected pending row beside an
+     approved draft"): the real reject road decides only a pending draft and voids only a waiting or differs yes (src/worker.js), so the applied yes
+     of this fixture's Accept is voided by hand, else Accept answers that old yes and drafts nothing (acceptOrder's live.status "applied"); a costlier lot lifts the friend price to RM 1,350; offered again it is asked
      (409, `outside`), and the reason he types is read on the preview and the Accept alike, so their digests agree. Another, agreed at RM 1,000 with
      his reason, keeps that reason over one typed later. A malformed reason is refused as on the first Accept */
   const agreeThenReject = async (total, why) => {
@@ -269,4 +271,33 @@ export async function run({ ok, skip }) {
   ok(ya.status === 200 && ya.j.approved === true && !!yd && yd.status === "approved" && yd.customer === PC + "-R" && yd.total === 1140
     && J(yd.oneOff) === J({ why: WHY5, side: "under", by: 210 }) && yd.flags.includes("One-off: RM 210 under their friend price, his reason: " + WHY5 + "."),
     "F5 and Accept with that digest and that reason drafts it on his -R account, marked, approved by his yes: " + J({ ac: [ya.status, ya.j.error, ya.j.approved, ya.j.differs], d: yd }));
+
+  /* F5, NOT A FRIEND'S ROW (the review of 14 Dec 2026, a money question): a reason typed on a row offered again is read for any row, not only a friend's,
+     and there it only marks the row. His own orders agreed unasked at RM 2,000 (over the Ceiling) and RM 600 (under his partner price), each row
+     rejected the same way: with nothing typed each is offered again unmarked, as before; with a reason each gains the mark and is approved on the same
+     account at the same figure, never refused and never booked otherwise */
+  const ownAgain = async (who, total, why) => {
+    const o = await place(who, 12.5, total);
+    if (!o) return { placed: false };
+    const pv = await call("/orders/" + o.id + "/preview", {});
+    const ac = await call("/orders/" + o.id + "/accept", { hash: pv.j.hash });
+    const d = draftOf(o.id), first = d ? { status: d.status, customer: d.row.customer, total: d.row.total, oneOff: d.row.oneOff || null } : null;
+    if (d) {
+      db.prepare("UPDATE draft SET status='rejected', decided_by='desk' WHERE id=?").run(d.id);
+      db.prepare("UPDATE preapproval SET status='void' WHERE order_id=? AND stage='ack'").run(o.id);
+    }
+    const plain = await call("/orders/" + o.id + "/preview", {});
+    const typed = await call("/orders/" + o.id + "/preview", { oneOff: why });
+    const acc = typed.status === 200 ? await call("/orders/" + o.id + "/accept", { hash: typed.j.hash, oneOff: why }) : { status: 0, j: {} };
+    return { first, ac: [ac.status, ac.j.error], plain: [plain.status, plain.j.error, plain.j.row ? plain.j.row.oneOff || null : "no row"],
+      typed: [typed.status, typed.j.error, typed.j.row ? typed.j.row.oneOff || null : "no row"], accept: [acc.status, acc.j.error, acc.j.approved, acc.j.differs], d: drafted(o.id) };
+  };
+  const OVER = "Over the Ceiling on purpose", UNDER = "Under his price on purpose";
+  const o1 = await ownAgain("PB", 2000, OVER), o2 = await ownAgain("PD", 600, UNDER);
+  const onlyMarks = (x, cust, total, mark) => !!x.first && x.first.status === "approved" && x.first.oneOff === null
+    && x.plain[0] === 200 && x.plain[2] === null && x.typed[0] === 200 && J(x.typed[2]) === J(mark)
+    && x.accept[0] === 200 && x.accept[2] === true && !!x.d && x.d.status === "approved" && x.d.customer === cust && x.d.total === total && J(x.d.oneOff) === J(mark);
+  ok(onlyMarks(o1, PB, 2000, { why: OVER, side: "over", by: 575 }) && onlyMarks(o2, PD, 600, { why: UNDER, side: "under", by: 150 }),
+    "F5 a reason typed on his own row offered again, not a friend's, only marks it: unmarked with nothing typed; with it, RM 575 over the Ceiling at RM 2,000 and RM 150 under his partner price at RM 600, approved on the same account at the same figure: "
+      + J({ o1, o2 }));
 }

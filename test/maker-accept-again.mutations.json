@@ -20,7 +20,7 @@
  {
   "name": "Let it stand hands no reason back to the read",
   "file": "stmt/owner.js",
-  "find": "read(makerOneOff[order.id]);",
+  "find": "read(why.value.trim());",
   "replace": "read();"
  },
  {
