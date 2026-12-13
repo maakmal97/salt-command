@@ -347,7 +347,8 @@ export async function run({ ok, skip }) {
     await until(() => card(PL).querySelector("[data-accept]"));
     const pvs = of1("preview", PL), lastPv = pvs[pvs.length - 1];
     const saidFlag = card(PL).textContent.includes("One-off: RM 45 under the Floor, his reason: " + WHY + ".");
-    card(PL).querySelector("[data-accept]").click();
+    /* no Agree drawn (the figures were not read with the reason) is said by the check below, not stopped on a null */
+    if (card(PL).querySelector("[data-accept]")) card(PL).querySelector("[data-accept]").click();
     await until(() => of1("accept", PL).length > 0);
     const said = (re) => [...doc.querySelectorAll("[data-maker-say], #makerReviewStatus")].some((x) => re.test(x.textContent));
     await until(() => said(/Agreed and sent to the Desk/));   /* the tap has landed, so the page takes the next one */
@@ -388,8 +389,8 @@ export async function run({ ok, skip }) {
     card(RAISE).querySelector("[data-one-off-go]").click();
     await until(() => card(RAISE).querySelector("[data-accept]"));
     const pvUp = of1("preview", RAISE).pop(), askThem = card(RAISE).querySelector("[data-accept]");
-    const words = askThem.textContent, act = askThem.getAttribute("data-act");
-    askThem.click();
+    const words = askThem ? askThem.textContent : "", act = askThem ? askThem.getAttribute("data-act") : null;   /* none drawn is said by the check below */
+    if (askThem) askThem.click();
     await until(() => of1("offer", RAISE).length > 0);
     const ofP = of1("offer", RAISE)[0];
     ok(askedOver && pvUp.body.oneOff === "Rare lot, agreed by phone" && /^Ask them, /.test(words) && act === "order.send-yes"
