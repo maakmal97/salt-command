@@ -1075,8 +1075,8 @@ function assocFold(book, eb, code, day, touched, c, unitMoves) {
     ? "its order sits at or under the day's Median, which counts nothing for a partner" : (walk.unstamped || []).includes(rid)
     ? "its order carries no Median stamp at its size, which counts nothing for a partner"
     /* Fable's re-checks: an earlier order of theirs fell to the gate, so this one's crossing went with it, said only where the walk with the gate off
-       still crosses on this order (every order at his partner price is gated, so a gated row alone says nothing of why this one stopped); 14 Dec 2026
-       (his answer W1): it counts, so the gate is the reason only where the ungated walk crosses on this order at least as often as this unit's place */
+       still crosses on this order (every order at his partner price is gated, so a gated row alone says nothing of why this one stopped); his answer
+       W1 of 07 Dec 2026: it counts, so the gate is the reason only where the ungated walk crosses on this order at least as often as this unit's place */
     : ((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid) >= ord
     ? "an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step"
     : "its payment was undone, or its order was changed or cancelled");
@@ -1127,7 +1127,7 @@ function loyalFold(book, eb, code, day, touched, c, unitMoves) {
 function rewardFollow(book, code, crossings, mine, touched, day, c, unitMoves, what, whyOf) {
   const live = book.sales.filter((s) => mine(s) && !s.cancelled), per = {};
   if (crossings) for (const x of crossings) per[x.rid] = (per[x.rid] || 0) + 1;
-  /* 14 Dec 2026 (his answer W1): the line says the two counts the fold compared, what the walk earns on the order and every live unit naming it
+  /* his answer W1 of 07 Dec 2026: the line says the two counts the fold compared, what the walk earns on the order and every live unit naming it
      (taken once, not the running place), the reason, and the action; the unit's place goes to the reason */
   const held = {}, stand = {};
   for (const s of live) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;

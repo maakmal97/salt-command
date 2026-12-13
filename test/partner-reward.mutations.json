@@ -182,5 +182,17 @@
   "file": "engine/apply.mjs",
   "find": "${stands(stand[s.rewardOf])}",
   "replace": "${stands(held[s.rewardOf])}"
+ },
+ {
+  "name": "crossesUngated answers whether, not how often (its count put back to the old boolean)",
+  "file": "engine/apply.mjs",
+  "find": "  return !w || w.error ? 0 : (w.crossings || []).filter((x) => x.rid === rid).length;",
+  "replace": "  return !!w && !w.error && (w.crossings || []).some((x) => x.rid === rid);"
+ },
+ {
+  "name": "stand counts a cancelled unit too",
+  "file": "engine/apply.mjs",
+  "find": "  for (const s of live) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;",
+  "replace": "  for (const s of book.sales.filter(mine)) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;"
  }
 ]
