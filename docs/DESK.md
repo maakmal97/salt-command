@@ -109,11 +109,14 @@
   ...") and `stageDigest` holds it, so his yes answers it; `applyAmend` sets it on the row, deletes it on `null` (an amendment back inside the
   band, flagged "No longer outside its price ...") and keeps what it replaced as the step's `oneOffWas`, which an undo through `restateTap` puts
   back. An offer keeps the reason on the row his yes was shown (`preapproval.shown.row`), so their take drafts with it and is never asked
-  (`unasked`); an offer made before the version drafts unmarked. A row offered again keeps the reason its rejected draft carried. **Left out of
+  (`unasked`); an offer made before the version drafts unmarked. A row offered again keeps the reason its rejected draft carried; where it kept
+  none, the reason he types is read, by preview and Accept alike (`reasonOfAgain`, 14 Dec 2026: a partner's order for a friend under a friend
+  price risen since is asked there, 409 `outside`, and was a dead end). **Left out of
   the evidence**: `aPriceSomeonePaid` (the product's range, their own rates, the card's usual, Salt Admin's readings of both), the snapshot's
   `suggestOf`, and the Desk's price readers beside `ONE_OFFS` (which stays the list of customers set aside whole, and is not written by this).
-  **Salt Admin**: the placed card and Change the order show the Desk's sentence, one Reason line and Let it stand, which sends the same figures
-  with the reason (acts `order.one-off-reason`, `order.one-off`, `order.amend-reason`, drawn only after the refusal; both allow-lists,
+  **Salt Admin**: the placed card, a row offered again (one ask for both, `makerAskWhy`) and Change the order show the Desk's sentence, one
+  Reason line and Let it stand, which sends the same figures with the reason (acts `order.one-off-reason`, `order.one-off`, `order.amend-reason`,
+  drawn only after the refusal; both allow-lists,
   `src/maker.js` and `stmt/maker.js`, take `oneOff`, and the bridge relays `outside`). **The placed card's pill says what it waits for**
   (12 Nov 2026, `waitDraw`): Choose the delivery charge, Give a reason (its tap puts him on the Reason line) or Read the figures again (its
   tap reads them), grey only while a read is on its way; it was the greyed Figures not read for an asked reason too. **Salt Counter**: nothing; the reason goes to the Desk

@@ -3228,7 +3228,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `notice.set` | Notice | Sets the notice and wakes every phone. |
 | `notice.text` | Notice | The notice, one line a sentence. |
 | `order.accept` | Order card (key: the order id), once its figures are read | Accepts the order at the price read. |
-| `order.accept-again` | Same card, once its figures are read | Accepts again at the order's own price. |
+| `order.accept-again` | Same card, once its figures are read | Accepts again at the order's own price, with his reason where the Desk asked one. |
 | `order.accept-wait` | Order card, placed, until its figures are read | Stands in for Agree and sends nothing: asks for the delivery charge (and takes him to it; the terms stand in view since 25 Oct 2026), or says the figures are being read. |
 | `order.customer` | Order card (key: the order id), This customer | Opens their account on Customers (2 Nov 2026). |
 | `order.customer.use` | Order card (key: the order id), This customer, a customer's salt order with a suggested % over theirs | Sends the suggested % as their % (tier-set), for review under Approve. |
