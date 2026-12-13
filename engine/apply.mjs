@@ -999,8 +999,8 @@ function stockCostOf(book) {
      (rewardOf, cancelled ones included, so a re-run adds nothing and a row he cancels is not raised again), and each due unit is
      appended as its own row, at the crossing day's landed cost (Ask 9): goodwill and rebate, settled by the reward, so no price
      reader counts it. rewardOf is the row that crossed, never recomputed. A departed associate gets none until they return;
-   - a reward row the walk no longer earns (an undone payment) is flagged STALE in the moves, never withdrawn: he removes it in
-     ledger/book.json, never cancels it, since a cancelled reward row still counts;
+   - a reward row the walk no longer earns (an undone payment) is flagged STALE in the moves, never withdrawn: he removes it from
+     the Book by hand, never cancels it, since a cancelled reward row still counts;
    - when this entry hands salt over to them, each reward row waiting whose own order is now handed over in full goes with it
      (deliveredQty 1, its day and handover), and its unit leaves the shelf through unitMoves, which applyEntry adds to the roll: a
      reward raised after its order went out rides on their next salt handover (Ask 4). */
@@ -1069,26 +1069,28 @@ function assocFold(book, eb, code, day, touched, c, unitMoves) {
   if (gate && touched && touched.rid && unstampedFor(eb, gate, code, touched))
     c.moves.push(`partner: ${touched.rid} of ${E.ownerCode(touched.customer)} carries no Median stamp at its size, so it counts nothing toward ${code}'s reward`);
   /* and a unit whose order the gate now leaves out says why (Fable's review), never that its payment was undone */
-  rewardFollow(book, code, walk.crossings, mine, touched, day, c, unitMoves, "reward", (rid) => (walk.gatedFriend || []).includes(rid)
+  rewardFollow(book, code, walk.crossings, mine, touched, day, c, unitMoves, "reward", (rid, ord) => (walk.gatedFriend || []).includes(rid)
     /* 05 Dec 2026 (his decision): an order for a friend, from the friend day, counts at or over the Median, so only one under it falls */
     ? "its order sits under the day's Median, which counts nothing for a partner's order for a friend" : (walk.gated || []).includes(rid)
     ? "its order sits at or under the day's Median, which counts nothing for a partner" : (walk.unstamped || []).includes(rid)
     ? "its order carries no Median stamp at its size, which counts nothing for a partner"
     /* Fable's re-checks: an earlier order of theirs fell to the gate, so this one's crossing went with it, said only where the walk with the gate off
-       still crosses on this order (every order at his partner price is gated, so a gated row alone says nothing of why this one stopped) */
-    : ((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid)
+       still crosses on this order (every order at his partner price is gated, so a gated row alone says nothing of why this one stopped); 14 Dec 2026
+       (his answer W1): it counts, so the gate is the reason only where the ungated walk crosses on this order at least as often as this unit's place */
+    : ((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid) >= ord
     ? "an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step"
-    : "its payment was undone");
+    : "its payment was undone, or its order was changed or cancelled");
   /* a loyalty unit raised while they were a customer still goes with its order (Fable's review): the delivery alone, no walk to flag it by */
   rewardFollow(book, code, null, (s) => !!(s && s.rewardOf && s.loyal && E.ownerCode(s.customer) === code), touched, day, c, unitMoves, "loyalty");
 }
 /* 04 Dec 2026: a row carries the day's Median at its own size (medRM, medQty; the drafter's stamp) */
 const stampedAt = (s) => !!s && +s.medRM > 0 && Math.abs(+s.medQty - +s.qty) <= 0.0004;
-/* Fable's re-check: whether the walk with the gate off (no party named a partner) still crosses on this order, read only when a STALE line is said */
+/* Fable's re-check: how many times the walk with the gate off (no party named a partner) still crosses on this order (0 when the walk errs), read
+   only when a STALE line is said */
 function crossesUngated(eb, code, rid) {
   const off = Object.assign({}, eb, { state: Object.assign({}, eb.state, { partners: [] }) });
   const w = E.rewardWalk(off, code);
-  return !!w && !w.error && (w.crossings || []).some((x) => x.rid === rid);
+  return !w || w.error ? 0 : (w.crossings || []).filter((x) => x.rid === rid).length;
 }
 /* Fable's review: a row read for a partner's walk (his own, his -R resale, a referee's in its first week for him), priced, dated on or after the
    scheme's partner day, with no Median stamp at its size: what the walk lists as `unstamped` once paid, said here from the row's mint */
@@ -1125,11 +1127,15 @@ function loyalFold(book, eb, code, day, touched, c, unitMoves) {
 function rewardFollow(book, code, crossings, mine, touched, day, c, unitMoves, what, whyOf) {
   const live = book.sales.filter((s) => mine(s) && !s.cancelled), per = {};
   if (crossings) for (const x of crossings) per[x.rid] = (per[x.rid] || 0) + 1;
-  const held = {};
+  /* 14 Dec 2026 (his answer W1): the line says the two counts the fold compared, what the walk earns on the order and every live unit naming it
+     (taken once, not the running place), the reason, and the action; the unit's place goes to the reason */
+  const held = {}, stand = {};
+  for (const s of live) stand[s.rewardOf] = (stand[s.rewardOf] || 0) + 1;
+  const units = (k) => (k === 1 ? "1 unit" : k + " units"), stands = (k) => (k === 1 ? "1 stands" : k + " stand");
   if (crossings) for (const s of live) {
     held[s.rewardOf] = (held[s.rewardOf] || 0) + 1;
     if (held[s.rewardOf] > (per[s.rewardOf] || 0))
-      c.moves.push(`STALE ${what} on ${s.rid}: the walk no longer earns it (${whyOf ? whyOf(s.rewardOf) : "its payment was undone"}); remove the row in ledger/book.json, never cancel it`);
+      c.moves.push(`STALE ${what} on ${s.rid}: ${s.rewardOf} now earns ${units(per[s.rewardOf] || 0)} and ${stands(stand[s.rewardOf])} on it, because ${whyOf(s.rewardOf, held[s.rewardOf])}; remove ${s.rid} from the Book by hand, never cancel it`);
   }
   if ((c.entryMoves || []).some((m) => m && m.product === "salt" && +m.kg < 0 && E.ownerCode(m.who) === code))
     for (const s of book.sales.filter((x) => mine(x) && !x.cancelled && !(+x.deliveredQty > 0.009))) {

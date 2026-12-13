@@ -123,7 +123,7 @@ export async function run({ ok }) {
   const shelf11 = made.STATED_STOCK, after11 = go(made, [hand(T(3, 1), "s9001", 20, D(3))]);
   const u11 = after11.ok ? loyal(after11.book)[0] : null;
   ok(after11.ok && u11 && u11.deliveredQty === 1 && u11.deliveredOn === D(3) && after11.book.STATED_STOCK === shelf11 - 21
-    && flagged.moves.some((m) => typeof m === "string" && m.includes("(its payment was undone or the order cancelled)")),
+    && flagged.moves.some((m) => typeof m === "string" && m.includes("because its payment was undone or the order cancelled;")),
     "a customer made an associate still gets the waiting unit with its order, and STALE says why: " + j([u11, after11.ok && after11.book.STATED_STOCK - shelf11]));
   /* 9: handed over on 1 Jan and paid on 5 Jan, four days on: late under the master's term of a day, on time under a term of ten */
   const lateOrder = () => mk([order("s9001", { deliveredQty: 20, deliveredOn: D(1), handover: "collected" })]);

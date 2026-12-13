@@ -214,7 +214,7 @@ export async function run({ ok }) {
   gb.sales.push({ rid: "s" + (top + 1), customer: "CP9-ZED", product: "salt", date: after, qty: 12.5, total: 1000, cost: 625, cash: 1000, deliveredQty: 12.5, deliveredOn: after, paidOn: after, medRM: 1000, medQty: 12.5 },
     { rid: "s" + (top + 2), customer: "CP9-ZED", product: "salt", qty: 1, total: 50, cost: 50, cash: 0, settledRM: 50, rebate: true, rebateKg: 1, goodwill: true, deliveredQty: 0, date: after, rewardOf: "s" + (top + 1), auto: true });
   const stale = movesOf(gb, T8, { customer: "CP9-ZED", date: after, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 });
-  ok(stale.some((x) => x === "STALE reward on s" + (top + 2) + ": the walk no longer earns it (its order sits at or under the day's Median, which counts nothing for a partner); remove the row in ledger/book.json, never cancel it"),
+  ok(stale.some((x) => x === "STALE reward on s" + (top + 2) + ": s" + (top + 1) + " now earns 0 units and 1 stands on it, because its order sits at or under the day's Median, which counts nothing for a partner; remove s" + (top + 2) + " from the Book by hand, never cancel it"),
     "a unit whose order sits at the day's Median is flagged STALE naming the Median, never a payment undone: " + J(stale.filter((x) => /^STALE/.test(x))));
   /* Fable's re-check: an EARLIER order of his falls to the gate, so a later order's unit no longer crosses; the line says the earlier one counts nothing */
   const after2 = new Date(Date.parse(after + "T00:00:00Z") + 864e5).toISOString().slice(0, 10), T9 = after2 + "T06:00:00.000Z";
@@ -225,7 +225,7 @@ export async function run({ ok }) {
   const crossedOnce = (E.rewardWalk(engineBook(eb2, ungatedScheme), "CP9-ZED").crossings || []).some((x) => x.rid === B);
   const crossesNow = (E.rewardWalk(engineBook(eb2, REWARD), "CP9-ZED").crossings || []).some((x) => x.rid === B);
   const stale2 = movesOf(eb2, T9, { customer: "CP9-ZED", date: after2, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 });
-  ok(crossedOnce && !crossesNow && stale2.some((x) => x === "STALE reward on s" + (top2 + 3) + ": the walk no longer earns it (an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step); remove the row in ledger/book.json, never cancel it"),
+  ok(crossedOnce && !crossesNow && stale2.some((x) => x === "STALE reward on s" + (top2 + 3) + ": " + B + " now earns 0 units and 1 stands on it, because an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step; remove s" + (top2 + 3) + " from the Book by hand, never cancel it"),
     "a later order's unit that crossed only with an earlier order now at the Median is flagged STALE saying the earlier one counts nothing: " + J({ crossedOnce, crossesNow, stale: stale2.filter((x) => /^STALE/.test(x)) }));
   /* Fable's re-check: a routine order at his partner price is gated, so a unit whose own order's payment was undone still says so: the walk with
      the gate off no longer crosses on it either */
@@ -235,6 +235,26 @@ export async function run({ ok }) {
     { rid: "s" + (top3 + 3), customer: "CP9-ZED", product: "salt", qty: 1, total: 50, cost: 50, cash: 0, settledRM: 50, rebate: true, rebateKg: 1, goodwill: true, deliveredQty: 0, date: after2, rewardOf: U, auto: true });
   const gatedNow = (E.rewardWalk(engineBook(eb3, REWARD), "CP9-ZED").gated || []).includes(G);
   const stale3 = movesOf(eb3, after2 + "T07:00:00.000Z", { customer: "CP9-ZED", date: after2, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 });
-  ok(gatedNow && stale3.some((x) => x === "STALE reward on s" + (top3 + 3) + ": the walk no longer earns it (its payment was undone); remove the row in ledger/book.json, never cancel it"),
+  ok(gatedNow && stale3.some((x) => x === "STALE reward on s" + (top3 + 3) + ": " + U + " now earns 0 units and 1 stands on it, because its payment was undone, or its order was changed or cancelled; remove s" + (top3 + 3) + " from the Book by hand, never cancel it"),
     "beside a routine order at his price, a unit whose own order's payment was undone says so, not that an earlier order counts nothing: " + J({ gatedNow, stale: stale3.filter((x) => /^STALE/.test(x)) }));
+  /* 14 Dec 2026 (partner six, item 3, his answer W1): the words compare counts. An order that crosses once, gated and ungated alike, while two units
+     stand on it (a duplicate, or its size restated down) flags the second, saying both counts, and never blames an earlier order: the walk with the gate
+     off crosses on it once, under the second unit's place */
+  const eb4 = fresh(), top4 = Math.max(...eb4.sales.map((s) => E.rewardRid(s.rid))), G4 = "s" + (top4 + 1), V4 = "s" + (top4 + 2);
+  const unit4 = (n) => ({ rid: "s" + (top4 + n), customer: "CP9-ZED", product: "salt", qty: 1, total: 50, cost: 50, cash: 0, settledRM: 50, rebate: true, rebateKg: 1, goodwill: true, deliveredQty: 0, date: after2, rewardOf: V4, auto: true });
+  eb4.sales.push({ rid: G4, customer: "CP9-ZED", product: "salt", date: after, qty: 12.5, total: 1000, cost: 625, cash: 1000, deliveredQty: 12.5, deliveredOn: after, paidOn: after, medRM: 1000, medQty: 12.5 },
+    { rid: V4, customer: "CP9-ZED", product: "salt", date: after2, qty: 12.5, total: 1300, cost: 625, cash: 1300, deliveredQty: 12.5, deliveredOn: after2, paidOn: after2, medRM: 1000, medQty: 12.5 },
+    unit4(3), unit4(4));
+  const onV4 = (sch) => (E.rewardWalk(engineBook(eb4, sch), "CP9-ZED").crossings || []).filter((x) => x.rid === V4).length;
+  const ung4 = onV4(ungatedScheme), gat4 = onV4(REWARD), gated4 = (E.rewardWalk(engineBook(eb4, REWARD), "CP9-ZED").gated || []).includes(G4);
+  const stale4 = movesOf(eb4, after2 + "T08:00:00.000Z", { customer: "CP9-ZED", date: after2, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 }).filter((x) => /^STALE/.test(x));
+  ok(ung4 === 1 && gat4 === 1 && gated4 && stale4.length === 1
+    && stale4[0] === "STALE reward on s" + (top4 + 4) + ": " + V4 + " now earns 1 unit and 2 stand on it, because its payment was undone, or its order was changed or cancelled; remove s" + (top4 + 4) + " from the Book by hand, never cancel it",
+    "an order crossing once with the gate on and off, two units on it: the second is flagged with both counts and never blames an earlier order: " + J({ ung4, gat4, gated4, stale: stale4 }));
+  /* and "stand" is every live unit on the order, not the flagged unit's place: with three on it, both flagged lines say three */
+  const eb5 = JSON.parse(J(eb4)); eb5.sales.push(unit4(5));
+  const stale5 = movesOf(eb5, after2 + "T09:00:00.000Z", { customer: "CP9-ZED", date: after2, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 }).filter((x) => /^STALE/.test(x));
+  const line5 = (n) => "STALE reward on s" + (top4 + n) + ": " + V4 + " now earns 1 unit and 3 stand on it, because its payment was undone, or its order was changed or cancelled; remove s" + (top4 + n) + " from the Book by hand, never cancel it";
+  ok(stale5.length === 2 && stale5[0] === line5(4) && stale5[1] === line5(5),
+    "three units on an order that earns one: both flagged lines say three stand on it, the total, never the unit's place: " + J(stale5));
 }

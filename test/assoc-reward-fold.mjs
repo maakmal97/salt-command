@@ -109,7 +109,7 @@ export async function run({ ok }) {
   x.cash = 0; (x.amend || []).forEach((a) => { if (+a.cash > 0) a.undone = true; });
   const flagged = go(undone, [sell(T(3, 1), { customer: "AX1-ZED", date: D(3), qty: 1, total: 10, cost: unit, cash: 0, deliveredQty: 0 })]);
   ok(flagged.ok && rewards(flagged.book).length === 1 && !rewards(flagged.book)[0].cancelled
-    && flagged.moves.some((m) => typeof m === "string" && m.startsWith("STALE reward on " + rewards(flagged.book)[0].rid) && /remove the row in ledger\/book\.json, never cancel/.test(m)),
+    && flagged.moves.some((m) => typeof m === "string" && m.startsWith("STALE reward on " + rewards(flagged.book)[0].rid) && /remove s\d+ from the Book by hand, never cancel/.test(m)),
     "an undone payment flags the reward STALE and withdraws nothing: " + JSON.stringify(flagged.ok ? flagged.moves.filter((m) => typeof m === "string") : flagged.problems));
   /* 13: s9001's payment undone, its reward row left standing; then s9101 is paid and crosses */
   const st13 = JSON.parse(JSON.stringify(one.book)), x13 = st13.sales.find((s) => s.rid === "s9001");

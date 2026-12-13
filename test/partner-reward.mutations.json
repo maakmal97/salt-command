@@ -150,13 +150,37 @@
  {
   "name": "a unit after an earlier order fell to the gate is said to have lost its payment",
   "file": "engine/apply.mjs",
-  "find": "    : ((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid)\n    ? \"an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step\"\n",
+  "find": "    : ((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid) >= ord\n    ? \"an earlier order of theirs now counts nothing at or under the day's Median, so this one no longer reaches the step\"\n",
   "replace": ""
  },
  {
   "name": "a unit beside a routine gated order says an earlier order counts nothing",
   "file": "engine/apply.mjs",
-  "find": "((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid)",
+  "find": "((walk.gated || []).length || (walk.unstamped || []).length) && crossesUngated(eb, code, rid) >= ord",
   "replace": "((walk.gated || []).length || (walk.unstamped || []).length)"
+ },
+ {
+  "name": "the gate is blamed wherever the walk with the gate off crosses at all (the count compare put back to a boolean)",
+  "file": "engine/apply.mjs",
+  "find": "crossesUngated(eb, code, rid) >= ord",
+  "replace": "crossesUngated(eb, code, rid) > 0"
+ },
+ {
+  "name": "the reason is never told the unit's place",
+  "file": "engine/apply.mjs",
+  "find": "because ${whyOf(s.rewardOf, held[s.rewardOf])}",
+  "replace": "because ${whyOf(s.rewardOf)}"
+ },
+ {
+  "name": "the fallback names only a payment undone",
+  "file": "engine/apply.mjs",
+  "find": "    : \"its payment was undone, or its order was changed or cancelled\");",
+  "replace": "    : \"its payment was undone\");"
+ },
+ {
+  "name": "stand counts the flagged unit's place, not every live unit on the order",
+  "file": "engine/apply.mjs",
+  "find": "${stands(stand[s.rewardOf])}",
+  "replace": "${stands(held[s.rewardOf])}"
  }
 ]

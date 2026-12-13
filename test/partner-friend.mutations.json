@@ -142,8 +142,8 @@
  {
   "name": "the fold's STALE line names a friend's order as his own",
   "file": "engine/apply.mjs",
-  "find": "(rid) => (walk.gatedFriend || []).includes(rid)",
-  "replace": "(rid) => false"
+  "find": "(rid, ord) => (walk.gatedFriend || []).includes(rid)",
+  "replace": "(rid, ord) => false"
  },
  {
   "name": "an undated -R row is held to the friend price",

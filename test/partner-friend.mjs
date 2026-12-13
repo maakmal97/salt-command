@@ -338,7 +338,7 @@ export async function run({ ok, skip }) {
     const res = ENG.applyBatch(b, { ok: true, count: 1, approved: [{ id: T, status: "approved", collection: "sales", row: { product: "salt", customer: "CP9-ZED", date: after, qty: 1, total: 100, cost: 50, cash: 0, deliveredQty: 0, medRM: 90, medQty: 1 } }] },
       { version: "v9999", rows: { [T]: { note: "note " + T } } }, ctxOf(REWARD));
     const stale = res.ok ? res.moves.filter((x) => typeof x === "string" && /^STALE/.test(x)) : ["refused: " + J(res.problems || res.refused)];
-    ok(stale.includes("STALE reward on s" + (top + 2) + ": the walk no longer earns it (its order sits under the day's Median, which counts nothing for a partner's order for a friend); remove the row in ledger/book.json, never cancel it"),
+    ok(stale.includes("STALE reward on s" + (top + 2) + ": " + F + " now earns 0 units and 1 stands on it, because its order sits under the day's Median, which counts nothing for a partner's order for a friend; remove s" + (top + 2) + " from the Book by hand, never cancel it"),
       "a unit whose order for a friend sits RM 5 under the day's Median is flagged STALE in the friend's words: " + J(stale));
   }
 }
