@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1600",
+  "d": "14 Dec 2026",
+  "t": "A FRIEND ROW OFFERED AGAIN TAKES A REASON, AND THE FOLD'S STALE LINE SAYS WHY",
+  "n": [
+   "<b>OFFERED AGAIN TAKES A REASON.</b> A partner's order for a friend that was rejected and is offered again after the friend price rose now asks for his reason in Salt Admin, the way a placed order does, instead of stopping with no way on. A reason its rejected draft kept still wins; a typed one is read only where none was kept, and it only marks the row.",
+   "<b>THE STALE LINE SAYS BOTH COUNTS.</b> The fold's flag on a reward unit now reads what the order earns and how many units stand on it, the reason and the action (remove the unit from the Book by hand, never cancel it). Before, an order that still crossed once while two units stood on it was wrongly said to be blamed on an earlier order.",
+   "<b>THE ROSTER SAYS PARTNER.</b> A partner's row on the accounts list in Salt Admin ends with the word Partner. The Counter is unchanged.",
+   "<b>THE ASSOCIATES CHART HAS ROOM.</b> What each associate is made of grows with its rows, so every label shows and no bar is a sliver, and its legend reads Bought. Not live yet: Ambient's outline chip for a title (item 4)."
+  ]
+ },
+ {
   "v": "v1599",
   "d": "14 Dec 2026",
   "t": "A MINUS FIGURE IS REFUSED BY NAME, AND THE VAULT LINES CLEAR WHEN IT OPENS",
