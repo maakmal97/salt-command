@@ -338,25 +338,25 @@
   {
     "name": "C6c the gate is not drawn above the Note",
     "file": "stmt/owner.js",
-    "find": "b.insertBefore(wGate,lab); ",
+    "find": "b.insertBefore(wGate,lab);",
     "replace": ""
   },
   {
     "name": "C6c the gate shows with no words in the note",
     "file": "stmt/owner.js",
-    "find": "wGate.hidden=!!makerVault||!noteTokens(ta.value).length;",
-    "replace": "wGate.hidden=!!makerVault;"
+    "find": "gate.hidden=!!makerVault||!noteTokens(field.value).length;",
+    "replace": "gate.hidden=!!makerVault;"
   },
   {
     "name": "C6c the gate stays with the vault open",
     "file": "stmt/owner.js",
-    "find": "wGate.hidden=!!makerVault||!noteTokens(ta.value).length;",
-    "replace": "wGate.hidden=!noteTokens(ta.value).length;"
+    "find": "gate.hidden=!!makerVault||!noteTokens(field.value).length;",
+    "replace": "gate.hidden=!noteTokens(field.value).length;"
   },
   {
     "name": "C6c a note of marks alone draws the gate",
     "file": "stmt/owner.js",
-    "find": "wGate.hidden=!!makerVault||!noteTokens(ta.value).length;",
-    "replace": "wGate.hidden=!!makerVault||!ta.value.trim();"
+    "find": "gate.hidden=!!makerVault||!noteTokens(field.value).length;",
+    "replace": "gate.hidden=!!makerVault||!field.value.trim();"
   }
 ]
