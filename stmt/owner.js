@@ -1085,7 +1085,7 @@ export const OWNER_JS = `
      One list for what Send and Review were: the system's Inbox row an account, its code and chips for where it
      stands and how it has been reached, found by a word and narrowed by a filter. A row opens the account's
      card, beside the list from 860px and in its place on a phone with a way back; the card is Send's. */
-  var aFilter='all', aOpen=null;
+  var aFilter='all', aOpen=null, partnerList=[];   /* 14 Dec 2026 (partner-six item 2): the Desk's partner codes, read with what is owed (loadOwed); the roster closes a partner's second line with the word */
   var FILTER={
     all:function(){ return true; },
     unsent:function(a){ return a.account!==false&&!a.test&&!a.sent; },
@@ -1113,6 +1113,7 @@ export const OWNER_JS = `
     box:function(){ return rlist; }, find:function(){ return rq; }, bar:'#afil button[data-f]', filters:FILTER, get:function(){ return aFilter; }, set:function(v){ aFilter=v; }, draw:drawRoster,
     pool:function(){ return sheet?sheetRows:OWNER.accounts; }, ready:function(){ return !!sheet; }, hay:function(a){ return (a.code||'')+' '+a.username; },
     head:function(pool){ countSent(); drawALead(pool); }, none:'Nothing matches that.',
+    tail:function(a){ return partnerList.indexOf(a.code)>=0?', Partner':''; },
     state:acctState, who:function(a){ return a.test?testName(a):(a.code||a.username); }, id:function(a){ return a.username; }, also:function(a){ return a.test?'':', '+a.username; },
     way:acctWay, act:'acct.open', opened:function(){ return aOpen; }, open:function(id){ partyOpen('customer', id); },
     place:function(){ return oAccts; }, pane:function(){ return aopen; }, empty:function(){ return document.getElementById('anone'); }, scroller:function(){ return document.getElementById('aside'); },
@@ -9733,6 +9734,7 @@ export const OWNER_JS = `
       var v={money:c.owedMoney, goods:c.owedGoods, refunds:Array.isArray(c.openRefunds)?c.openRefunds:null,
         standing:c.standing&&Array.isArray(c.standing.rows)?c.standing:null};
       if(changed('book', v)){ owed=v; apply=true; }
+      var pl=Array.isArray(c.partners)?c.partners:[]; if(pl.join()!==partnerList.join()){ partnerList=pl; apply=true; }
     }catch(error){
       nGot('book', error); apply=failNew('book', error);
       /* 20 Nov 2026: a read that fails takes the live figures back, so nothing older than the sheet is shown as live */

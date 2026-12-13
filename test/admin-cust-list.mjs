@@ -10,6 +10,8 @@
  *   6  the filters are a pull-down menu beside the find field (22 Nov 2026, the place head): No account in place of No account yet, a count beside each word, the chosen one
  *      pressed and named on the pill, an empty one dimmed
  *   7  an Insight leads, one sentence: what is owed and how much of it is late, what he owes back, the sign-ins waiting
+ *   8  14 Dec 2026 (partner-six item 2): a partner's row closes its second line with ", Partner", off the catalog the owed read already makes: a non-partner's never, a failed read keeps it,
+ *      and drawing the roster again reads nothing of its own
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
 
@@ -24,8 +26,8 @@ export async function run({ ok, pageWork }) {
     { username: "unop-acct", code: "CX7-ZED", account: true, t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear", seen: { opens: 0 }, sent: ISO, issued: "2026-10-01" }
   ];
   const due = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10) /* 28 Oct 2026: the page's age is elapsed time from the due date's UTC midnight (ageOf), so a UTC date three days back reads 3 d at every hour; the 27 Oct Kuala Lumpur date read 2 d late from 16:00 to 24:00 UTC */, soon = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
-  const p = await richOwnerPage({ pageWork, sheetAnswer: (j) => ({ ...j, accounts: j.accounts.concat(extra) }),
-    inputsAnswer: (j) => ({ ...j, catalog: { ...j.catalog, owedMoney: [{ party: "CX1-ZED", rm: 100, since: "2026-10-01", due, rows: [{ rid: "s1", key: "k1", product: "salt" }] },
+  const p = await richOwnerPage({ pageWork, probe: true, sheetAnswer: (j) => ({ ...j, accounts: j.accounts.concat(extra) }),
+    inputsAnswer: (j) => ({ ...j, catalog: { ...j.catalog, partners: ["CX6-ZED"], owedMoney: [{ party: "CX1-ZED", rm: 100, since: "2026-10-01", due, rows: [{ rid: "s1", key: "k1", product: "salt" }] },
       { party: "CX6-ZED", rm: 300, since: "2026-10-01", due: soon, rows: [{ rid: "s2", key: "k2", product: "salt" }] }], owedGoods: [] } }) });
   try {
     const d = p.d, click = async (e) => { if (e) e.click(); await p.work.quiet(); };
@@ -93,5 +95,19 @@ export async function run({ ok, pageWork }) {
     ok(!lead.hidden && lead.classList.contains("amb-notice") && t(lead) === "RM 400 is owed to you, RM 100 of it late; RM 25 owed back; 2 accounts await a sign-in."
       && J([...lead.querySelectorAll("b")].map(t)) === J(["RM 400", "RM 25", "2 accounts"]) && t(lead).split(/[.] /).length === 1 && t(lead).split(" ").length <= 20,
       "an Insight leads in one sentence: owed and late, what he owes back, the sign-ins waiting: " + t(lead));
+    /* 8 (14 Dec 2026, partner-six item 2): the Desk's partners, off the catalog the owed read makes; the word closes the row's second line after the sum */
+    const sub = (code) => t(card(code).querySelector(".amb-row__sub")), partnered = () => rows().filter((c) => /Partner/.test(t(c.querySelector(".amb-row__sub")))).map((c) => t(c.querySelector(".acode")));
+    const inputsReads = () => p.reads.filter((r) => r === "/all/maker/inputs").length;
+    ok(/, RM 300, Partner$/.test(sub("CX6-ZED")) && sub("CX1-ZED") === "Owed, 3 d late, RM 100" && J(partnered()) === J(["CX6-ZED"]),
+      "a partner's row ends its second line with the word, after the sum, and no other row says it: " + J([sub("CX6-ZED"), sub("CX1-ZED"), partnered()]));
+    p.fail.add("/all/maker/inputs"); p.w.__owner("loadOwed()"); await p.work.quiet(); await p.work.quiet();
+    const afterFail = J(partnered());
+    p.fail.delete("/all/maker/inputs");
+    ok(afterFail === J(["CX6-ZED"]) && /, Partner$/.test(sub("CX6-ZED")),
+      "a read that fails keeps the word the roster had: " + afterFail);
+    const before = inputsReads();
+    p.w.__owner("drawRoster()"); await p.work.quiet(); await click(tabs[3]); await click(tabs[0]);
+    ok(inputsReads() === before && /, Partner$/.test(sub("CX6-ZED")),
+      "drawing the roster again makes no read of the Desk's catalog of its own: " + before + " then " + inputsReads());
   } finally { p.w.close(); }
 }

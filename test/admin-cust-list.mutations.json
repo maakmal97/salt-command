@@ -130,5 +130,35 @@
   "file": "stmt/page.js",
   "find": "'<div class=\"afind\"><div class=\"amb-search\">' + AMB.glyph(\"search\", \"sm\")\n        + '<input class=\"amb-input mono\" id=\"rq\"",
   "replace": "'<div class=\"afind\"><div class=\"amb-filter\"></div><div class=\"amb-search\">' + AMB.glyph(\"search\", \"sm\")\n        + '<input class=\"amb-input mono\" id=\"rq\""
+ },
+ {
+  "name": "8 a partner's row says nothing (partner-six item 2)",
+  "file": "stmt/owner.js",
+  "find": "partnerList.indexOf(a.code)>=0?', Partner':''",
+  "replace": "false?', Partner':''"
+ },
+ {
+  "name": "8 every row says Partner",
+  "file": "stmt/owner.js",
+  "find": "partnerList.indexOf(a.code)>=0?', Partner':''",
+  "replace": "a.code?', Partner':''"
+ },
+ {
+  "name": "8 the owed read never lays the partners",
+  "file": "stmt/owner.js",
+  "find": "if(pl.join()!==partnerList.join()){ partnerList=pl; apply=true; }",
+  "replace": "if(pl.join()!==partnerList.join()){ apply=true; }"
+ },
+ {
+  "name": "8 a failed read forgets the partners",
+  "file": "stmt/owner.js",
+  "find": "nGot('book', error); apply=failNew('book', error);",
+  "replace": "nGot('book', error); apply=failNew('book', error); partnerList=[];"
+ },
+ {
+  "name": "8 a roster draw reads the catalog again",
+  "file": "stmt/owner.js",
+  "find": "tail:function(a){ return partnerList.indexOf(a.code)",
+  "replace": "tail:function(a){ loadOwed(); return partnerList.indexOf(a.code)"
  }
 ]
