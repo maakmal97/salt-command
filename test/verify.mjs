@@ -44218,6 +44218,8 @@ await (async () => {
      and then its head is salt's. The head is always checked against the calendar; the shorter-than-salt clause only while it holds. */
   const inWindow = (x) => [5, 4, 3, 2, 1, 0].map((i) => new Date(Date.UTC(+x.today.slice(0, 4), +x.today.slice(5, 7) - 1 - i, 1)).toISOString().slice(0, 7)).filter((m) => m >= x.first).length;
   const lessHistory = !!v.candy && inWindow(v.candy) < inWindow(v.salt);
+  /* 14 Dec 2026: the pinned day is what keeps this section read; on a later clock candy has the six months and the next check is skipped, which only logs */
+  ok(lessHistory, "the frozen day leaves candy with less history than salt, so the window check below is read and never skipped: " + JSON.stringify([v.salt && inWindow(v.salt), v.candy && inWindow(v.candy)]));
   if (!lessHistory) skipData("candy has as many of the last six months as salt, so a book with less history than salt was not drawn");
   ok(v.candy && JSON.stringify(v.candy.head) === JSON.stringify(want(v.candy)) && (!lessHistory || v.candy.head.length < v.salt.head.length),
     "a book with less history shows only the months it has: " + JSON.stringify(v.candy && v.candy.head));
