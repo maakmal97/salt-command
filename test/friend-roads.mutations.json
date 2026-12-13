@@ -76,5 +76,35 @@
   "file": "src/orders.js",
   "find": "o.sync.why === String(why).slice(0, 200)",
   "replace": "o.sync.why === String(why)"
+ },
+ {
+  "name": "F5 the again road ignores the reason he types where none was kept",
+  "file": "src/orders.js",
+  "find": "const reasonOfAgain = (again, rej, body) => (again && keptWhy(rej) ? { why: keptWhy(rej) } : reasonOf(body));",
+  "replace": "const reasonOfAgain = (again, rej, body) => (again ? { why: keptWhy(rej) } : reasonOf(body));"
+ },
+ {
+  "name": "F5 a typed reason overrides the one the rejected draft kept",
+  "file": "src/orders.js",
+  "find": "const reasonOfAgain = (again, rej, body) => (again && keptWhy(rej) ? { why: keptWhy(rej) } : reasonOf(body));",
+  "replace": "const reasonOfAgain = (again, rej, body) => (body && body.oneOff != null ? reasonOf(body) : again && keptWhy(rej) ? { why: keptWhy(rej) } : reasonOf(body));"
+ },
+ {
+  "name": "F5 a malformed reason on the again road passes as none",
+  "file": "src/orders.js",
+  "find": "const reasonOfAgain = (again, rej, body) => (again && keptWhy(rej) ? { why: keptWhy(rej) } : reasonOf(body));",
+  "replace": "const reasonOfAgain = (again, rej, body) => (again && keptWhy(rej) ? { why: keptWhy(rej) } : reasonOf(body).error ? { why: null } : reasonOf(body));"
+ },
+ {
+  "name": "F5 Accept again reads no typed reason, the preview does",
+  "file": "src/orders.js",
+  "find": "  if (terms.error) return { ok: false, status: terms.status || 400, error: terms.error };\n  const ro = reasonOfAgain(again, rej, body);",
+  "replace": "  if (terms.error) return { ok: false, status: terms.status || 400, error: terms.error };\n  const ro = again ? { why: keptWhy(rej) } : reasonOf(body);"
+ },
+ {
+  "name": "F5 the preview of a row offered again reads no typed reason, Accept does",
+  "file": "src/orders.js",
+  "find": "  if (pr.error) return { ok: false, status: 400, error: pr.error };\n  const ro = reasonOfAgain(again, rej, body);",
+  "replace": "  if (pr.error) return { ok: false, status: 400, error: pr.error };\n  const ro = again ? { why: keptWhy(rej) } : reasonOf(body);"
  }
 ]

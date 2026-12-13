@@ -513,6 +513,9 @@ async function previewAck(env, o, code, delivery, now, ctx, price, mirror, why) 
 }
 /* the reason a rejected pending row carried, for the row offered again; none where its entry held no one-off mark */
 const keptWhy = (d) => { const m = d && d.entry && d.entry.payload && d.entry.payload.oneOff; return markOk(m) ? m.why : null; };
+/* partner-six item 1 (his answer of 07 Dec 2026): the reason preview and Accept read alike, so their digests agree. On a row offered again the reason
+   its rejected draft kept still wins; where none was kept the one he types is read, a malformed one refused as on the first Accept */
+const reasonOfAgain = (again, rej, body) => (again && keptWhy(rej) ? { why: keptWhy(rej) } : reasonOf(body));
 async function placedTerms(env, o, body, at, orders, mirror) {
   const qty = body && body.qty !== undefined ? body.qty : +o.qty;
   const mode = body && body.mode !== undefined ? body.mode : o.mode;
@@ -563,7 +566,7 @@ export async function previewOrder(env, id, body, now) {
   /* offered again (11.13), the charge and the goods are the ones already on the order: the customer was told them */
   const pr = again ? { price: null } : priceOf(body);
   if (pr.error) return { ok: false, status: 400, error: pr.error };
-  const ro = again ? { why: keptWhy(rej) } : reasonOf(body);
+  const ro = reasonOfAgain(again, rej, body);
   if (ro.error) return { ok: false, status: 400, error: ro.error };
   const at = now || new Date();
   const terms = again ? { order: o, price: null, delivery: +o.delivery || 0, slot: null, qty: +o.qty, mode: o.mode } : await placedTerms(env, o, body, at, f.orders, undefined);
@@ -690,7 +693,7 @@ export async function acceptOrder(env, id, body, by, now, mirror) {
      Accept again would book a second row beside it */
   const terms = again ? { order: o, price: null, delivery: +o.delivery || 0, slot: null, qty: +o.qty, mode: o.mode } : await placedTerms(env, o, body, at, f.orders, mirror);
   if (terms.error) return { ok: false, status: terms.status || 400, error: terms.error };
-  const ro = again ? { why: keptWhy(rej) } : reasonOf(body);
+  const ro = reasonOfAgain(again, rej, body);
   if (ro.error) return { ok: false, status: 400, error: ro.error };
   if (!again && needsYes(o, { total: terms.goods, slot: terms.order.slot !== o.slot ? terms.order.slot : null, qty: terms.order.qty, mode: terms.order.mode }))
     return { ok: false, status: 409, needsYes: true, error: "these terms need their yes: send them an offer" };

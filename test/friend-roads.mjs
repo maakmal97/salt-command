@@ -15,6 +15,8 @@
        row dated before the day, RM 1,000 over the Floor, draws nothing.
    F4. restateTap's fallback: an agreed order for a friend whose row is not on the book is read on the day its Accept dated it; agreed before the
        friend day, RM 1,005 is over the Floor and not asked.
+   F5. The again road's reason (partner-six item 1, 14 Dec 2026): his order for a friend agreed unmarked, its row rejected and offered again once the
+       friend price rises, is asked, and takes the reason he types on the preview and the Accept alike; a reason its rejected draft kept still wins.
    F3 reads a fixed friend day. Through both Workers (F1, F2, F4) the friend day is today in Kuala Lumpur, read once, and his day of the sale
    yesterday: the Counter takes a day at most 30 days back, and the Desk none before the book's newest lot. Every code, username and order id is
    invented. Mutations: test/friend-roads.mutations.json. */
@@ -212,4 +214,59 @@ export async function run({ ok, skip }) {
   ok(ac4.approved === true && o4.status === "acknowledged" && rs4.status === 200 && !rs4.j.error && !!preOf(id4, "amend"),
     "F4 his order for a friend agreed before the friend day, its row not on the book yet, amended to RM 1,005 is not asked: read on its Accept's day it is over the Floor of RM 900: "
       + J({ pv: [pv4.ok, pv4.error, pv4.row && pv4.row.date, pv4.held], ac: [ac4.approved, ac4.error], order: [o4.status, o4.ledgerKey], st: rs4.status, e: rs4.j.error, pre: preOf(id4, "amend") }));
+
+  /* F5. A FRIEND ROW OFFERED AGAIN TAKES HIS REASON (partner-six item 1; his answer of 07 Dec 2026: the reason its rejected draft carried still wins,
+     a typed one is read only where none was kept). His order for a friend agreed today at the friend price, RM 1,140 for 12.5, unmarked; its pending
+     row rejected (the yes it answered spent, as a rejection spends it); a costlier lot lifts the friend price to RM 1,350; offered again it is asked
+     (409, `outside`), and the reason he types is read on the preview and the Accept alike, so their digests agree. Another, agreed at RM 1,000 with
+     his reason, keeps that reason over one typed later. A malformed reason is refused as on the first Accept */
+  const agreeThenReject = async (total, why) => {
+    const o = await place("PC", 12.5, total, { forFriend: true });
+    if (!o) return { id: "none" };
+    const pv = await call("/orders/" + o.id + "/preview", why ? { oneOff: why } : {});
+    const ac = await call("/orders/" + o.id + "/accept", Object.assign({ hash: pv.j.hash }, why ? { oneOff: why } : {}));
+    const d = draftOf(o.id), first = d ? { status: d.status, total: d.row.total, oneOff: d.row.oneOff || null } : null;
+    if (d) {
+      db.prepare("UPDATE draft SET status='rejected', decided_by='desk' WHERE id=?").run(d.id);
+      db.prepare("UPDATE preapproval SET status='void' WHERE order_id=? AND stage='ack'").run(o.id);
+    }
+    const ord = (await O.allOrders(senv, true)).find((x) => x.id === o.id) || {};
+    return { id: o.id, pv: [pv.status, pv.j.error], ac: [ac.status, ac.j.error, ac.j.approved], first, order: ord.status || null };
+  };
+  const drafted = (id) => { const d = draftOf(id); return d ? { status: d.status, customer: d.row.customer, total: d.row.total, oneOff: d.row.oneOff || null,
+    flags: d.flags.filter((f) => /One-off/.test(f)) } : null; };
+  const WHY5 = "Friend of his, price held for the week", TYPED = "Typed on the card later", BAD = "<b>no</b>";
+  const g5 = await agreeThenReject(1140), k5 = await agreeThenReject(1000, WHY);
+  ok(!!g5.first && g5.first.status === "approved" && g5.first.total === 1140 && g5.first.oneOff === null && g5.order === "acknowledged"
+    && !!k5.first && k5.first.status === "approved" && k5.first.total === 1000 && !!k5.first.oneOff && k5.first.oneOff.why === WHY && k5.order === "acknowledged",
+    "F5 the fixture: his order for a friend agreed at the friend price, RM 1,140, unmarked, and another at RM 1,000 with his reason, each acknowledged with its row rejected: " + J({ g5, k5 }));
+  /* a kept reason wins: offered again with another reason typed, the row carries the one its rejected draft kept, on the preview and the Accept */
+  const kp = await call("/orders/" + k5.id + "/preview", { oneOff: TYPED });
+  const ka = kp.status === 200 ? await call("/orders/" + k5.id + "/accept", { hash: kp.j.hash, oneOff: TYPED }) : { status: 0, j: {} };
+  const kd = drafted(k5.id);
+  ok(kp.status === 200 && kp.j.again === true && !!kp.j.row && !!kp.j.row.oneOff && kp.j.row.oneOff.why === WHY && kp.j.row.oneOff.by === 140
+    && ka.status === 200 && ka.j.approved === true && !!kd && kd.status === "approved" && !!kd.oneOff && kd.oneOff.why === WHY,
+    "F5 a row offered again whose rejected draft kept his reason keeps it over one typed later, on the preview and the Accept: "
+      + J({ pv: [kp.status, kp.j.error, kp.j.row && kp.j.row.oneOff], ac: [ka.status, ka.j.error, ka.j.approved], d: kd }));
+  setState("PRICING", pricingAt(90, 800));
+  const np = await call("/orders/" + g5.id + "/preview", {});
+  const na = await call("/orders/" + g5.id + "/accept", { hash: "none" });
+  ok(np.status === 409 && !!np.j.outside && np.j.outside.side === "under" && np.j.outside.by === 210 && !!np.j.held && np.j.held.mark === "friend" && np.j.held.rm === 1350
+    && na.status === 409 && !!na.j.outside && na.j.outside.by === 210 && drafted(g5.id).status === "rejected",
+    "F5 his order for a friend agreed at RM 1,140, offered again once the friend price is RM 1,350, with no reason typed is asked, RM 210 under their friend price, at preview and Accept, and nothing is drafted: "
+      + J({ pv: [np.status, np.j.error, np.j.outside, np.j.held], ac: [na.status, na.j.error] }));
+  const bp = await call("/orders/" + g5.id + "/preview", { oneOff: BAD });
+  const ba = await call("/orders/" + g5.id + "/accept", { hash: "none", oneOff: BAD });
+  ok(bp.status === 400 && bp.j.error === "the reason is one line of 3 to 120 characters, with no < or >" && ba.status === 400 && ba.j.error === bp.j.error,
+    "F5 a malformed reason on the row offered again is refused, 400, at preview and Accept, as on the first Accept: " + J({ pv: [bp.status, bp.j.error], ac: [ba.status, ba.j.error] }));
+  const yp = await call("/orders/" + g5.id + "/preview", { oneOff: WHY5 });
+  const ya = yp.status === 200 ? await call("/orders/" + g5.id + "/accept", { hash: yp.j.hash, oneOff: WHY5 }) : { status: 0, j: {} };
+  const yd = drafted(g5.id);
+  setState("PRICING", PRICING);
+  ok(yp.status === 200 && yp.j.again === true && !!yp.j.row && J(yp.j.row.oneOff) === J({ why: WHY5, side: "under", by: 210 })
+    && (yp.j.flags || []).includes("One-off: RM 210 under their friend price, his reason: " + WHY5 + "."),
+    "F5 with his reason typed, the row offered again is marked RM 210 under their friend price, his reason: " + J({ st: yp.status, e: yp.j.error, oneOff: yp.j.row && yp.j.row.oneOff, flags: yp.j.flags }));
+  ok(ya.status === 200 && ya.j.approved === true && !!yd && yd.status === "approved" && yd.customer === PC + "-R" && yd.total === 1140
+    && J(yd.oneOff) === J({ why: WHY5, side: "under", by: 210 }) && yd.flags.includes("One-off: RM 210 under their friend price, his reason: " + WHY5 + "."),
+    "F5 and Accept with that digest and that reason drafts it on his -R account, marked, approved by his yes: " + J({ ac: [ya.status, ya.j.error, ya.j.approved, ya.j.differs], d: yd }));
 }
