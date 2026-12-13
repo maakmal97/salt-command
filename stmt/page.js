@@ -2174,8 +2174,8 @@ const CLIENT_JS = `
     maintSet(false);   /* 18 Nov 2026: a lapsed page is the door's again, its taps its own */
     lapseHooks.forEach(function(f){ f(); });
     /* S4 fix: the order sheet lies over the bar, so a lapse closes it; Continue is then in reach, and the sheet will
-       not open again until it is tapped (sheetOpen). What was chosen and typed in it stays in draft, bar who it is for:
-       sheetClose lets that go (05 Dec 2026) and the reopened sheet asks it afresh. The same account let in again opens it
+       not open again until it is tapped (sheetOpen). What was chosen and typed in it stays in draft, bar what sheetClose lets go:
+       who it is for (05 Dec 2026, the reopened sheet asks it afresh), and an amend, a pool and its source. The same account let in again opens it
        again at the form (enter), so an order they were writing is kept, as S3 3.5 keeps it */
     if(osh&&!view&&(draft.step==='form'||draft.step==='check'||draft.step==='ask')) draft.sheetBack=true;
     ynShut(true);   /* 11 Oct 2026: a question open when the session lapses goes with it, never left over the door */
