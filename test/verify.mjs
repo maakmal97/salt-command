@@ -8667,7 +8667,9 @@ await (async () => {
     "rgba(228,233,236,0.55)", "rgba(242,244,245,0.4)", "rgba(242,244,245,0.66)", "rgba(255,255,255,0.07)"];
   const norm = (c) => String(c).replace(/\s/g, "").replace(/rgba\((\d+),(\d+),(\d+),([0-9.]+)\)/, (m, r, g, b, a) => `rgba(${r},${g},${b},${+a})`).toLowerCase();
   const PARTS = ["today", "forward", "receivables", "financials", "inventory", "sourcing", "pricing", "concentration", "network", "ledger", "analysis"];
-  const { w } = await omD(MD);
+  const FROZEN_DAY = Date.UTC(2026, 9, 16, 4, 0, 0);   /* 14 Dec 2026: the frozen book's day, as v824 holds it; on the real clock this aged out from 20 Jan 2027 */
+  const pinDay = (win) => { const D = win.Date; win.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(FROZEN_DAY); } static now() { return FROZEN_DAY; } }; };
+  const { w } = await omD(MD, { before: pinDay });
   /* the library is a recording stub; its defaults are the shape chartTheme writes into */
   w.eval(`window.__cfgs=[];window.Chart=function(c,cfg){window.__cfgs.push(cfg);this.destroy=function(){};};window.Chart.register=function(){};
     window.Chart.defaults={font:{},animation:{},plugins:{tooltip:{},legend:{labels:{}}},elements:{line:{},point:{}}};
@@ -44181,7 +44183,9 @@ await (async () => {
      off the table's own cells, so neither side is the code checking itself. Each assertion was proved red by its own
      mutation, one at a time. */
   const { openMaster } = await import("../tools/payload.mjs");
-  const { w } = await openMaster();
+  const FROZEN_DAY = Date.UTC(2026, 9, 16, 4, 0, 0);   /* 14 Dec 2026: the frozen book's day, as v824 holds it; on the real clock candy's history left the six months (a skip from 1 Feb 2027) */
+  const pinDay = (win) => { const D = win.Date; win.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(FROZEN_DAY); } static now() { return FROZEN_DAY; } }; };
+  const { w } = await openMaster(undefined, { before: pinDay });
   function probe() {
     const T = (e) => e.textContent.replace(/\s+/g, " ").trim();
     const out = { heads: [] };
@@ -44210,12 +44214,13 @@ await (async () => {
       p("Q1", "01", "03"), p("Q2", "04", "06"), p("Q3", "07", "09"), p("Q4", "10", "12"), p("H1", "01", "06"), p("H2", "07", "12"), ["CY " + y]); };
   ok(v.salt && JSON.stringify(v.salt.head) === JSON.stringify(want(v.salt)) && v.salt.head.length >= 8,
     "salt's columns are its months, then quarters, then halves, then CY: " + JSON.stringify(v.salt && v.salt.head));
-  /* "less history" is the book's own and the calendar moves it: candy fills the six-month window six months after its first month,
-     and then its head is salt's. The head is always checked against the calendar; the shorter-than-salt clause only while it holds. */
+  /* "less history" is the book's own: candy's first month is later than salt's, so on the pinned day candy has fewer of the last six
+     months and its head is shorter than salt's. The head is always checked against the calendar. */
   const inWindow = (x) => [5, 4, 3, 2, 1, 0].map((i) => new Date(Date.UTC(+x.today.slice(0, 4), +x.today.slice(5, 7) - 1 - i, 1)).toISOString().slice(0, 7)).filter((m) => m >= x.first).length;
   const lessHistory = !!v.candy && inWindow(v.candy) < inWindow(v.salt);
-  if (!lessHistory) skipData("candy has as many of the last six months as salt, so a book with less history than salt was not drawn");
-  ok(v.candy && JSON.stringify(v.candy.head) === JSON.stringify(want(v.candy)) && (!lessHistory || v.candy.head.length < v.salt.head.length),
+  /* 14 Dec 2026: the pinned day keeps candy short of six months; on a later clock candy has all six and this fails, where it once only skipped */
+  ok(lessHistory, "the frozen day leaves candy with less history than salt: " + JSON.stringify([v.salt && inWindow(v.salt), v.candy && inWindow(v.candy)]));
+  ok(v.candy && JSON.stringify(v.candy.head) === JSON.stringify(want(v.candy)) && v.candy.head.length < v.salt.head.length,
     "a book with less history shows only the months it has: " + JSON.stringify(v.candy && v.candy.head));
   /* the sums, off the cells: each quarter and half is its months, and CY is the two halves */
   const at = (x, lab) => x.rev[x.head.indexOf(lab)];
@@ -44525,7 +44530,9 @@ await (async () => {
   /* HIS REPORT OF 24 SEP 2026: To do said 37.5 unit of salt for RM 2,100, the card on On hand 62.5 unit for RM 3,500. Each
      live book's row is read against that book's own restockFor, so the two cannot name different lots again. */
   const { openMaster } = await import("../tools/payload.mjs");
-  const { w } = await openMaster();
+  const FROZEN_DAY = Date.UTC(2026, 9, 16, 4, 0, 0);   /* 14 Dec 2026: the frozen book's day, as v824 holds it; on the real clock this aged out from 7 Jan 2027 */
+  const pinDay = (win) => { const D = win.Date; win.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(FROZEN_DAY); } static now() { return FROZEN_DAY; } }; };
+  const { w } = await openMaster(undefined, { before: pinDay });
   const v = JSON.parse(w.eval("JSON.stringify(eachBook(function(p){var a=actions().filter(function(x){return x.kind==='buy';})[0],r=restockFor(p);"
     + "return {row:a?{rm:a.rm,why:a.why,tab:a.tab}:null,lot:r&&!r.empty&&r.lot?{qty:units(r.lot.qty),total:r.lot.total}:null};}))"));
   const rows = Object.keys(v).filter((p) => v[p].row && v[p].lot);
@@ -44661,7 +44668,9 @@ await (async () => {
   ok(plan.lot && plan.lot.qty < 100 && plan.lot.total < plan.lot.qty * 10 && (plan.lot.mix || []).length === 2 && plan.lot.won === undefined,
     "a need between two tiers is met by a mix of them, cheaper than the small tier alone: " + JSON.stringify(plan.lot));
   const { openMaster } = await import("../tools/payload.mjs");
-  const { w } = await openMaster();
+  const FROZEN_DAY = Date.UTC(2026, 9, 16, 4, 0, 0);   /* 14 Dec 2026: the frozen book's day, as v824 holds it; on the real clock this aged out from 3 Feb 2027 */
+  const pinDay = (win) => { const D = win.Date; win.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(FROZEN_DAY); } static now() { return FROZEN_DAY; } }; };
+  const { w } = await openMaster(undefined, { before: pinDay });
   const v = JSON.parse(w.eval("JSON.stringify(eachBook(function(p){var S=approachSplit(),r=restockFor(p);"
     + "var want=[].concat(S.chase.filter(function(x){return x.dd&&!x.lapse;}),S.dueNow,S.soon,S.beyond).filter(function(x){return x.q>0;}).map(function(x){return x.id;}).sort();"
     + "return {want:want,got:(r&&!r.empty?r.dues:[]).map(function(d){return d.id;}).sort(),lapse:S.lapsing.map(function(x){return x.id;})};}))"));

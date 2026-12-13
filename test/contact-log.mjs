@@ -371,6 +371,10 @@ export async function run({ ok, pageWork }) {
         "N11: the Market point's reason draws the gate and its Open the vault directly above it while the vault is shut and the field holds words (not when empty or marks alone), the pill raises the vault's Sheet, and the gate follows the lock: " + J([mEmpty, mShown, mMark, mRaised, mOpen, shown(mg)]));
       await q.stand("clearance day");
       ok(anchors(q).length === 1 && t(q.d.getElementById("makerMarket")).includes(SHUT), "N7: with the vault shut a reason with words waits with 'Open the vault to check the words' and sends nothing: " + J([anchors(q).length, t(q.d.getElementById("makerMarket")).slice(-120)]));
+      /* N13 (the reviews of v1596): the line the tap said goes once the vault is open, with no tap */
+      const mAns = () => t(q.d.querySelector("#makerMarket .aanswer")), mSaid = mAns();
+      await q.w.__owner(vault + ";makerVaultNotify()");
+      ok(mSaid === SHUT && mAns() === "", "N13: the Market point's line 'Open the vault to check the words.' goes once the vault is open, with no tap: " + J([mSaid, mAns()]));
       await q.w.__owner(vault); await q.click(byAct(q.d, "market.stand"));
       ok(anchors(q).length === 2 && anchors(q)[1].why === "clearance day" && anchors(q)[1].price === 40, "N7: and once the vault is open the same reason goes: " + J(anchors(q)[1]));
     } catch (e) { ok(false, "N7 shut stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
@@ -551,10 +555,14 @@ export async function run({ ok, pageWork }) {
       q.type(line, "clearance day");
       const up = shown(gate) && gate.closest(".amb-notice").nextElementSibling === line.closest("label") && /Vault shut/.test(t(gate.closest(".amb-notice")));
       q.type(line, " . ,"); const marks = !shown(gate); q.type(line, "clearance day");
+      /* N13: tapped with the vault shut, Let it stand says the words wait; that line goes once the vault is open */
+      cardOf("ord-p1").querySelector("[data-one-off-go]").click(); await q.work.quiet();
+      const heldLine = () => { const n = cardOf("ord-p1").querySelector("[data-one-off-held]"); return n && !n.hidden ? n.textContent : ""; }, heldBefore = heldLine();
       gate.click(); await q.work.quiet();
       const raised = !vs.hidden;
       await q.w.__owner(vault + ";makerVaultNotify()");
-      const open = !shown(gate);
+      const open = !shown(gate), heldAfter = heldLine();
+      ok(heldBefore === SHUT && heldAfter === "", "N13: a one-off's line 'Open the vault to check the words.' goes once the vault is open, with no tap: " + J([heldBefore, heldAfter]));
       await q.w.__owner("makerVault=null;makerVaultNotify()");
       ok(empty && up && marks && raised && open && shown(gate) && line.value === "clearance day",
         "N11: a one-off's reason on a placed order draws the gate and its Open the vault directly above the Reason before the tap, hidden while the field holds nothing or marks alone, the pill raises the vault's Sheet, and the gate follows the lock: " + J([empty, up, marks, raised, open, shown(gate)]));
@@ -572,7 +580,8 @@ export async function run({ ok, pageWork }) {
       const footSay = () => (d.getElementById("ynSay") || { textContent: "" }).textContent;
       let heldN = "";
       try { goN.click(); await q.work.quiet(); await new Promise((r) => setTimeout(r, 30)); heldN = footSay(); await q.w.__owner("yn.hold=null"); goN.click(); await q.work.quiet(); await new Promise((r) => setTimeout(r, 30)); } finally { process.off("unhandledRejection", keep); }
-      ok(freeN && !threw.length && heldN === "Change a figure first." && say("ord-n1") === "Change a figure first." && q.posts.length === posted, "N11: a negative figure for what is handed over, on a Ready order with nothing handed over and nothing paid, is no take-back: it says Change a figure first and sends nothing, where Send threw: " + J([freeN, threw, say("ord-n1"), q.posts.length - posted]));
+      const NEG = "Paid so far and Handed over are figures from nought up. Nothing was sent.";
+      ok(freeN && !threw.length && heldN === NEG && say("ord-n1") === NEG && q.posts.length === posted, "N11: a negative figure for what is handed over, on a Ready order with nothing handed over and nothing paid, is no take-back: it is refused by name and sends nothing, where Send threw (the reviews of v1596 had it say Change a figure first): " + J([freeN, threw, heldN, say("ord-n1"), q.posts.length - posted]));
       await found("ord-n2");
       sh = await changeSheet(q, cardOf("ord-n2"), { go: false });
       q.type(byAct(sh, "order.change-paid-so-far"), "-5");
@@ -580,7 +589,14 @@ export async function run({ ok, pageWork }) {
       goP.click(); await q.work.quiet();
       const heldP = footSay();
       await q.w.__owner("yn.hold=null"); goP.click(); await q.work.quiet();
-      ok(freeP && heldP === "Change a figure first." && say("ord-n2") === "Change a figure first." && q.posts.length === posted, "N11: a negative figure for what is paid so far is no take-back either, so the gate stays down and Send says Change a figure first: " + J([freeP, say("ord-n2"), q.posts.length - posted]));
+      ok(freeP && heldP === NEG && say("ord-n2") === NEG && q.posts.length === posted, "N11: a negative figure for what is paid so far is no take-back either, so the gate stays down and Send refuses it by name: " + J([freeP, heldP, say("ord-n2"), q.posts.length - posted]));
+      /* N13 (the reviews of v1596): and beside another change it is refused too, never dropped while the other change goes */
+      await found("ord-n2");
+      sh = await changeSheet(q, cardOf("ord-n2"), { go: false, total: 90 });
+      q.type(byAct(sh, "order.change-paid-so-far"), "-5");
+      const goB = d.getElementById("ynGo"); goB.click(); await q.work.quiet();
+      const heldB = footSay(); await q.w.__owner("yn.hold=null"); goB.click(); await q.work.quiet();
+      ok(heldB === NEG && say("ord-n2") === NEG && q.posts.length === posted, "N13: a negative figure beside another change (a new price) is refused by name, on the hold and on the check inside Send, and the price is not sent: " + J([heldB, say("ord-n2"), q.posts.length - posted]));
     } catch (e) { ok(false, "N11 stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
   }
 
@@ -655,10 +671,13 @@ export async function run({ ok, pageWork }) {
     const apPill = byAct(p.d.querySelector("#makerDrafts .apdone"), "vault.unlock", "approve");
     apPill.click(); await p.work.quiet();
     const apRaised = !p.d.getElementById("vaultSheet").hidden;
-    await p.ownVault(); await p.w.__owner("makerVaultNotify()");
+    /* N13: the vault's Sheet is shut by its own Escape (the pill goes with the notice on an unlock, so the focus would have nowhere to come back to) */
+    await p.ownVault(); await p.w.__owner("makerVaultNotify();vaultShut(false)");
+    const apFocus = p.d.activeElement === byAct(p.d.getElementById("apBar"), "approve.confirm");
+    ok(apFocus, "N13: once the vault is open the focus is on the bar's Confirm, since the pill went with the notice: " + J([p.d.activeElement && (p.d.activeElement.getAttribute("data-act") || p.d.activeElement.tagName)]));
     const kept = () => p.w.__owner("Object.keys(apPick).filter(function(k){ return apPick[k]; }).length");
-    ok(!!apPill && apRaised && !p.d.querySelector("#makerDrafts .apdone") && await kept() === 2 && p.many().length === 0,
-      "N11: Approve's shut notice carries the one Open the vault, which raises the vault's Sheet, and it goes with the picks kept once the vault is open: " + J([!!apPill, apRaised, !!p.d.querySelector("#makerDrafts .apdone"), await kept()]));
+    ok(apRaised && !p.d.querySelector("#makerDrafts .apdone") && await kept() === 2 && p.many().length === 0,
+      "N11: Approve's shut notice carries the one Open the vault, which raises the vault's Sheet, and it goes with the picks kept once the vault is open: " + J([apRaised, !!p.d.querySelector("#makerDrafts .apdone"), await kept()]));
     /* a notice drawn after the vault opened by a road that told no gate (nothing on the page to hear it) is not drawn: it would say shut with the vault open */
     await p.w.__owner("makerVault=null;makerVaultNotify()"); await p.confirm();
     const again = !!p.d.querySelector("#makerDrafts .apdone [data-act='vault.unlock']");

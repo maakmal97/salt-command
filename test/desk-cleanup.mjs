@@ -22,11 +22,15 @@
  * Every assertion is red under its own mutation (test/desk-cleanup.mutations.json). */
 import { openMaster } from "../tools/payload.mjs";
 
+/* 14 Dec 2026: the frozen book's last sale is 14 Oct 2026 and planMonth and the P&L read windows back from TODAY, so on the real
+   clock P3 and P4 went red from 14 Dec, with L1, L2 and L5 to follow. The window reads 16 Oct 2026, the day test/engine-*.mjs pin. */
+const FIXTURE_NOW = Date.parse("2026-10-16T04:00:00Z");
+const pinClock = (w) => { w.Date.now = () => FIXTURE_NOW; };
 const J = JSON.stringify;
 const text = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 
 export async function run({ ok }) {
-  const { w } = await openMaster();
+  const { w } = await openMaster(undefined, { before: pinClock });
   try {
     const d = w.document, E = (s) => w.eval(s);
     const html = (part) => { const el = d.createElement("div"); el.innerHTML = E(`builders[${J(part)}]()`); return el; };

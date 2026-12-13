@@ -2608,6 +2608,8 @@ export const OWNER_JS = `
     [].forEach.call(document.querySelectorAll('[data-words-gate]'),function(g){ try{ if(g._draw) g._draw(); }catch(x){} });
     /* 11 Dec 2026: the foot line a Send said while the vault was shut goes once it is open (it is true no longer) */
     try{ var sn=document.getElementById('ynSay'); if(makerVault&&sn&&sn.textContent===VAULT_FOOT) ynClear(); }catch(x){}
+    /* 13 Dec 2026 (the reviews of v1596): the line a tap said while the vault was shut, under the one-off's Let it stand and the Market point's Send, is true no longer once it is open */
+    try{ if(makerVault) [].forEach.call(document.querySelectorAll('[data-one-off-held],#makerMarket .aanswer'),function(n){ if(n.textContent===NOTE_SHUT_SAID){ n.textContent=''; if(n.hasAttribute('data-one-off-held')) n.hidden=true; } }); }catch(x){}
     if(makerVault&&joinWant) joinOpenNow();
     if(joinTried&&Object.keys(joinTried).length) drawNeeds();
   }
@@ -2727,7 +2729,7 @@ export const OWNER_JS = `
   /* Approve's Confirm shut on the vault: the notice that says so carries the same Open the vault (key approve) and goes, the picks kept, when the vault opens; no other notice of the bar has it */
   function apShutGate(note){
     var open=aBtn('Open the vault','amb-pill amb-pill--sm','vault.unlock','approve'), acts=el('span','amb-notice__acts');
-    acts.appendChild(open); note.querySelector('span').appendChild(acts); open.addEventListener('click', function(){ vaultAsk(open); });
+    acts.appendChild(open); note.querySelector('span').appendChild(acts); open.addEventListener('click', function(){ vaultAsk(document.querySelector('#apBar [data-act="approve.confirm"]')||open); });   /* the bar's Confirm outlives the notice, so the focus has somewhere to come back to */
     note.setAttribute('data-words-gate','');
     note._draw=function(){ if(makerVault){ if(apDone&&apDone.shut) apDone=null; note.remove(); } };
   }
@@ -7358,7 +7360,7 @@ export const OWNER_JS = `
     var lab=el('label','amb-field'), ta=actOn(el('textarea','amb-input'),'lot.goods-note',o.rid);
     ta.rows=2; ta.maxLength=300; lab.appendChild(el('span','amb-field__label','Note')); lab.appendChild(ta); lab.appendChild(el('span','amb-field__hint','Checked for names on this device before it is sent.')); b.appendChild(lab);
     /* 09 Dec 2026: the note is read against the vault on Send, so with the vault shut and words in it the gate stands above it; Send keeps its own refusal, unchanged */
-    var wGate=wordsGate('vault.unlock','goods:'+o.rid,ta); b.insertBefore(wGate,lab); wGate._draw=function(){ wGate.hidden=!!makerVault||!noteTokens(ta.value).length; }; ta.addEventListener('input',wGate._draw); wGate._draw();
+    var wGate=fieldGate('goods:'+o.rid,ta); b.insertBefore(wGate,lab);
     var send=aBtn('Send','amb-pill amb-pill--block','lot.goods-send',o.rid), what=el('p','amb-field__hint');
     S.foot.appendChild(send); S.foot.appendChild(S.say); S.foot.appendChild(what);
     function mark(){
@@ -7824,6 +7826,9 @@ export const OWNER_JS = `
     function lowerPaid(){ return !!lp&&lp.value!==''&&Number(lp.value)>=0&&Number(lp.value)<paidNow-0.004; }
     /* 09 Dec 2026: a take-back is a figure from nought up: a negative one is no take-back, and on a Ready order with nothing handed over and nothing paid (no reason field, lw null) Send shut the Sheet on it and then threw at lw.value */
     function lowerMoved(){ return !!hq&&hq.value!==''&&Number(hq.value)>=0&&Number(hq.value)<out-0.0004; }
+    /* 13 Dec 2026 (the reviews of v1596): a minus figure is no take-back, and it is refused by name, never dropped while another change beside it goes */
+    function negFigure(){ return (!!lp&&lp.value!==''&&Number(lp.value)<0)||(!!hq&&hq.value!==''&&Number(hq.value)<0); }
+    var NEG_SAID='Paid so far and Handed over are figures from nought up. Nothing was sent.';
     /* 18 Nov 2026 (the plan's version 4, his answer 5): the window, on a delivery with goods to come: one earlier than theirs is told, a later one (or
        any, where they asked for none) asks their yes, theirs standing until they give it (the order book's winEarlier) */
     var ws=null, winAsk=order.winOffer&&order.winOffer.state==='offered'&&String(order.winOffer.until||'')>new Date().toISOString()?order.winOffer:null;
@@ -7910,6 +7915,7 @@ export const OWNER_JS = `
         if(ready&&left&&!goBack&&order.mode!=='collect'&&way.value==='collect'&&!pt) return 'A collection waits at a point, and none could be offered here: add one under Settings, Hours, then change the way. Nothing was sent.';
         if(ready&&left&&!goBack&&order.mode!=='collect'&&way.value==='collect'&&!pt.value) return 'Choose the point they collect at. Nothing was sent.';
         if(goBack&&((np&&order.mode==='collect')||nh!==null||lowering||(np2!==null&&road==='cash'))) return 'Back to Agreed goes with a change of terms or a bank payment alone. Nothing was sent.';
+        if(negFigure()) return NEG_SAID;
         if(!Object.keys(body).length&&!np&&nh===null&&np2===null&&!lowering&&!nw&&!goBack) return 'Change a figure first.';
         if(lowering&&(Object.keys(body).length||nh!==null||np2!==null)) return 'Take back on its own: send the other changes once it has gone. Nothing was sent.';
         if(lowering&&!oneOffOk(lw.value)) return 'Say why it is taken back, in one line. Nothing was sent.';
@@ -7927,6 +7933,7 @@ export const OWNER_JS = `
         if(ready&&left&&!goBack&&order.mode!=='collect'&&way.value==='collect'&&!pt){ makerSay(order.id,'A collection waits at a point, and none could be offered here: add one under Settings, Hours, then change the way. Nothing was sent.'); return; }
         if(ready&&left&&!goBack&&order.mode!=='collect'&&way.value==='collect'&&!pt.value){ makerSay(order.id,'Choose the point they collect at. Nothing was sent.'); return; }
         if(goBack&&((np&&order.mode==='collect')||nh!==null||lowering||(np2!==null&&road==='cash'))){ makerSay(order.id,'Back to Agreed goes with a change of terms or a bank payment alone. Nothing was sent.'); return; }
+        if(negFigure()){ makerSay(order.id,NEG_SAID); return; }
         if(!Object.keys(body).length&&!np&&nh===null&&np2===null&&!lowering&&!nw&&!goBack){ makerSay(order.id,'Change a figure first.'); return; }
         /* 18 Nov 2026 (Fable's review of version 4): a take-back is an amendment of its own, so it goes alone or with a point or a window */
         if(lowering&&(Object.keys(body).length||nh!==null||np2!==null)){ makerSay(order.id,'Take back on its own: send the other changes once it has gone. Nothing was sent.'); return; }

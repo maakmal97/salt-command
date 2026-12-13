@@ -78,5 +78,11 @@
     "name": "M7.3 the panels are drawn for any book",
     "find": "if(!MR||!MR.band||!MR.market)return '';",
     "replace": ""
+  },
+  {
+    "name": "the market part reads a clock after the frozen book, so its windows are empty",
+    "file": "test/desk-market.mjs",
+    "find": "{ before: pinClock }",
+    "replace": "{ before: (win) => { win.Date.now = () => Date.parse(\"2027-06-01T04:00:00Z\"); } }"
   }
 ]

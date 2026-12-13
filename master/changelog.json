@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1599",
+  "d": "14 Dec 2026",
+  "t": "A MINUS FIGURE IS REFUSED BY NAME, AND THE VAULT LINES CLEAR WHEN IT OPENS",
+  "n": [
+   "<b>A MINUS FIGURE IS REFUSED.</b> On the Change sheet, a minus Paid so far or Handed over now says Paid so far and Handed over are figures from nought up, and sends nothing. Before, beside another change (a new price, a payment) the minus figure was dropped without a word and the other change went.",
+   "<b>THE VAULT LINES CLEAR.</b> The line a tap said while the vault was shut (Open the vault to check the words) under the one-off reason and the Market point goes once the vault is open, and Approve is the same. Opening the vault from Approve returns you to Confirm.",
+   "<b>NOTHING ABOUT NAMES MOVES.</b> Every Send still reads its words against the vault before anything leaves."
+  ]
+ },
+ {
   "v": "v1598",
   "d": "11 Dec 2026",
   "t": "SEND ASKS FOR THE VAULT'S PASSWORD WHEN IT IS SHUT, AND PAID RECORDS THE CASH ON AN ORDER WHOSE GOODS ARE OUT",

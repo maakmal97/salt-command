@@ -818,5 +818,47 @@
     "file": "stmt/owner.js",
     "find": "vaultAsk(document.getElementById('ynGo'));",
     "replace": "vaultAsk(null);"
+  },
+  {
+    "name": "N13 the hold lets a negative figure by",
+    "file": "stmt/owner.js",
+    "find": "if(negFigure()) return NEG_SAID;",
+    "replace": ""
+  },
+  {
+    "name": "N13 Send lets a negative figure by",
+    "file": "stmt/owner.js",
+    "find": "if(negFigure()){ makerSay(order.id,NEG_SAID); return; }",
+    "replace": ""
+  },
+  {
+    "name": "N13 Approve's pill opens the vault from itself",
+    "file": "stmt/owner.js",
+    "find": "vaultAsk(document.querySelector('#apBar [data-act=\"approve.confirm\"]')||open);",
+    "replace": "vaultAsk(open);"
+  },
+  {
+    "name": "N13 Approve's pill opens nothing",
+    "file": "stmt/owner.js",
+    "find": "open.addEventListener('click', function(){ vaultAsk(document.querySelector('#apBar [data-act=\"approve.confirm\"]')||open); });",
+    "replace": ""
+  },
+  {
+    "name": "N13 the one-off's old line stays once the vault is open",
+    "file": "stmt/owner.js",
+    "find": "'[data-one-off-held],#makerMarket .aanswer'",
+    "replace": "'#makerMarket .aanswer'"
+  },
+  {
+    "name": "N13 the Market's old line stays once the vault is open",
+    "file": "stmt/owner.js",
+    "find": "'[data-one-off-held],#makerMarket .aanswer'",
+    "replace": "'[data-one-off-held]'"
+  },
+  {
+    "name": "N13 the old line is cleared with the vault shut",
+    "file": "stmt/owner.js",
+    "find": "try{ if(makerVault) [].forEach.call(document.querySelectorAll('[data-one-off-held]",
+    "replace": "try{ if(!makerVault) [].forEach.call(document.querySelectorAll('[data-one-off-held]"
   }
 ]
