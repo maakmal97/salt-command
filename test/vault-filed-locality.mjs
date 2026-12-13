@@ -5,13 +5,16 @@
  *   F1  the Desk Worker files a point whose locality is already filed beside another party's point, over the real routes
  *   F2  a locality neither official nor filed is still refused, and nothing is written to the pair
  *   F3  a filed locality is matched whole, never as a part of a longer word
+ *   F4  13 Dec 2026 (his word: a locality written by hand is filed in the list's own format): a locality typed in another case
+ *       or spacing is filed in the spelling already filed, over the real routes
+ *   F5  and in the official list's spelling, else in its own words tidied, the short forms spelled out
  * Each check red under its own mutation (test/vault-filed-locality.mutations.json, run with tools/section.mjs). */
 import { webcrypto } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
 import { handleMaker } from "../stmt/maker.js";
 import worker from "../src/worker.js";
-import { officialVaultPoint } from "../src/vault-locality.js";
+import { officialVaultPoint, vaultLocalityPoint } from "../src/vault-locality.js";
 
 export async function run({ ok }) {
   const pass = "invented-vault-pass", key = "filed-locality-fixture-capability";
@@ -35,7 +38,8 @@ export async function run({ ok }) {
   state("PRICING", { tierNames: [], byProduct: { salt: { stockCost: 40, inputs: { policy: { tierRule: { fixed: true } } } } } });
   state("roster", ["CX1-FIK", "CX2-QOR"]); state("associates", []);
   /* an invented locality word, filed for one party, that is on no official list, area or gazetteer */
-  state("PLACED", { "CX2-QOR": [3.1, 101.71, "Zorvenhill"] });
+  /* 13 Dec 2026: filed in a spelling the tidying would not give, so F4 reads the filed one */
+  state("PLACED", { "CX2-QOR": [3.1, 101.71, "ZorvenHill"] });
   sqlite.exec("INSERT INTO snapshot(one,v,stamped) VALUES (1,'filed-locality-fixture',NULL)");
   const crypt = async (value) => {
     const salt = webcrypto.getRandomValues(new Uint8Array(16)), iv = webcrypto.getRandomValues(new Uint8Array(12));
@@ -79,5 +83,16 @@ export async function run({ ok }) {
       .map((p) => officialVaultPoint(p, { "CX2-QOR": [3.1, 101.71, "Zorvenhill"] })));
     ok(JSON.stringify(parts) === "[false,false,true]",
       "F3 a filed locality is matched whole, as the place key reads it, never inside a longer word: " + JSON.stringify(parts));
+    /* F4 */
+    const typed = await place("2026-11-12T02:02:00.000Z", "  zorvenHILL ");
+    const row = sqlite.prepare("SELECT entry FROM draft WHERE id=?").get("2026-11-12T02:02:00.000Z");
+    const filedPoint = row && JSON.parse(row.entry).payload.places["CX1-FIK"];
+    ok(typed.status === 200 && JSON.stringify(filedPoint) === JSON.stringify([3.1, 101.71, "ZorvenHill"]),
+      "F4 a locality typed in another case and spacing is filed in the spelling already filed: " + JSON.stringify({ typed, filedPoint }));
+    /* F5 */
+    const spelt = [[3.22, 101.72, "taman   MELATI"], [3.22, 101.72, "tmn melati"], [3.15, 101.63, "ttdi"], [3.1, 101.7, " kg. quellvale  ss2 "]]
+      .map((p) => vaultLocalityPoint(p, {})[2]);
+    ok(JSON.stringify(spelt) === JSON.stringify(["Taman Melati", "Taman Melati", "TTDI", "Kampung Quellvale SS2"]),
+      "F5 a typed locality takes the official list's spelling, else its own words tidied with the short forms spelled out: " + JSON.stringify(spelt));
   } catch (e) { ok(false, "the filed-locality section stopped on an error: " + (e && e.stack || e)); }
 }

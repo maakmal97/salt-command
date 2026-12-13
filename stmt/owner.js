@@ -4200,6 +4200,8 @@ export const OWNER_JS = `
     makerVerifiedWords.add(said);
     var where=makerGeo.where(result.point.map(function(number){return Math.round(number*100)/100;}),said);
     if(where.length!==3)throw new Error('That place has no locality to file with its point. Choose it from the list.');
+    /* 13 Dec 2026: the point carries the list's own spelling of what was typed (geoWhere, placeCanon), so that spelling is the verified word */
+    makerVerifiedWords.add(where[2]);
     return where;
   }
   async function makerFiledLink(value){
