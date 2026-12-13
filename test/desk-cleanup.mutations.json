@@ -433,5 +433,11 @@
   "name": "A1 the chart names partners",
   "find": "<div class=\"cardh\">What each associate is made of <span class=\"sub\">",
   "replace": "<div class=\"cardh\">What each partner is made of <span class=\"sub\">"
+ },
+ {
+  "name": "P3 and P4 read a clock after the frozen book, so its sales have aged out of Month ahead",
+  "file": "test/desk-cleanup.mjs",
+  "find": "{ before: pinClock }",
+  "replace": "{ before: (win) => { win.Date.now = () => Date.parse(\"2027-06-01T04:00:00Z\"); } }"
  }
 ]
