@@ -12,9 +12,12 @@
 import { readFileSync } from "node:fs";
 
 /* three sections since 02 Dec 2026 (build speed fix 5a), one a window: F1 and F2 on one, F3 on a window with the deferral on, R2 on none */
+/* 14 Dec 2026: F12 reads Today's charts off the frozen book's recent sales, a window back from TODAY, so on the real clock it aged out (red from 3 Mar 2027). The window reads 16 Oct 2026, the day test/engine-*.mjs pin. */
+const FIXTURE_NOW = Date.parse("2026-10-16T04:00:00Z");
+const pinClock = (w) => { w.Date.now = () => FIXTURE_NOW; };
 export async function runF12({ ok }) {
   const { openMaster } = await import("../tools/payload.mjs");
-  const { w } = await openMaster(process.env.SALT_MASTER || undefined);
+  const { w } = await openMaster(process.env.SALT_MASTER || undefined, { before: pinClock });
   const rd = (e) => JSON.parse(String(w.eval("JSON.stringify(" + e + ")")));
   try {
     /* ---------------------------------------------------------------- F1 */

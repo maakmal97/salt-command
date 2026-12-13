@@ -11,11 +11,14 @@
  * Every assertion is red under its own mutation (test/desk-market.mutations.json). */
 import { openMaster } from "../tools/payload.mjs";
 
+/* 14 Dec 2026: the frozen book's last sale is 15 Oct 2026 and the 90-day reading and the week read windows back from TODAY, so on the real clock this aged out (red from 28 Dec 2026). The window reads 16 Oct 2026, the day test/engine-*.mjs pin. */
+const FIXTURE_NOW = Date.parse("2026-10-16T04:00:00Z");
+const pinClock = (w) => { w.Date.now = () => FIXTURE_NOW; };
 const J = JSON.stringify;
 const text = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
 
 export async function run({ ok }) {
-  const { w } = await openMaster();
+  const { w } = await openMaster(undefined, { before: pinClock });
   try {
     const d = w.document, E = (s) => w.eval(s);
     const hrefs = (root) => [...root.querySelectorAll("a[href^='admin?to=']")].map((a) => decodeURIComponent(a.getAttribute("href").slice("admin?to=".length)));
