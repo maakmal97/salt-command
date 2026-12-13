@@ -34,6 +34,19 @@ export async function run({ ok }) {
   const want = "1 co-founder, 2 partners, " + rest.length + " associate" + (rest.length === 1 ? "" : "s");
   ok(!!kpi && kpi[1] === "Network" && +kpi[2] === ns.length && kpi[3] === want,
     "the first KPI reads Network, " + ns.length + ", with \"" + want + "\": " + J(kpi && kpi.slice(1)));
+  /* 14 Dec 2026 (his yes of 07 Dec, item 5): the chart "What each associate is made of" draws one row for each of the network, and its box grows with
+     them, since a box fixed at 180px dropped nine of 14 labels and drew every bar under 5px (measured in Chromium at 390, 1180, 1440 and 1920); its
+     legend reads Bought, Sold for you, Brought you, to match the head "bought, sold for you, brought you". Chart.js is stubbed, as test/desk-wave1.mjs
+     stubs it: the config the chart would be built from is read, not a picture */
+  const boxH = (h) => { const m = /class="chartbox" style="height:(\d+)px"><canvas id="nwPartnerChart"/.exec(h); return m ? +m[1] : 0; };
+  const h1 = boxH(html);
+  w.eval("roster.push('CP9-ZED');associates.push('CP9-ZED');recompute();");
+  const ns2 = rd("networkStats().length"), h2 = boxH(String(w.eval("tabNetwork()")));
+  w.eval("(function(){var d=document.createElement('div');d.innerHTML=tabNetwork();document.body.appendChild(d);ensureChart=function(cb){cb(true);};freshChart=function(el,cfg){window.__nwCfg=cfg;return {};};drawNetworkCharts();})()");
+  const cfg = rd("window.__nwCfg&&{labels:window.__nwCfg.data.labels,sets:window.__nwCfg.data.datasets.map(function(s){return s.label;})}");
+  w.eval("roster.pop();associates.pop();recompute();");
+  ok(h1 >= 16 * ns.length + 60 && ns2 === ns.length + 1 && h2 > h1 && !!cfg && cfg.labels.length === ns2 && J(cfg.sets) === J(["Bought", "Sold for you", "Brought you"]),
+    "the associates chart gives each row 16px or more and its box grows with the rows, one label a row, and its legend reads Bought, Sold for you, Brought you: " + J({ h1, h2, rows: [ns.length, ns2], cfg }));
 
   /* Fable's review: under about 600px the tree breaks its row after each standing (a .nbreak only a narrow screen shows), so the co-founder stands
      alone, the partners together and the associates in even pairs; the stylesheet shows it at 600px and under only */

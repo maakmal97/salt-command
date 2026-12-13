@@ -98,5 +98,15 @@
   "name": "the card's row for orders with no Median goes",
   "find": "    ${r.walk.unstamped?`",
   "replace": "    ${false?`"
+ },
+ {
+  "name": "the associates chart box is fixed at 180px again",
+  "find": "style=\"height:${Math.max(180,90+18*ns.length)}px\"><canvas id=\"nwPartnerChart\"",
+  "replace": "style=\"height:180px\"><canvas id=\"nwPartnerChart\""
+ },
+ {
+  "name": "the associates chart legend says Bought himself again",
+  "find": "{label:'Bought',data:rs.map(r=>+(r.direct",
+  "replace": "{label:'Bought himself',data:rs.map(r=>+(r.direct"
  }
 ]

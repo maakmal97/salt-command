@@ -17849,7 +17849,7 @@ function drawNetworkCharts(){
       const rs=networkStats();
       if(lgOrEmpty(el,rs.length))return;
       nwPartnerObj=freshChart(el,{type:'bar',data:{labels:rs.map(r=>codeOf(r.id)),datasets:[
-        {label:'Bought himself',data:rs.map(r=>+(r.direct||0).toFixed(2)),backgroundColor:tcol('ice'),borderWidth:0},
+        {label:'Bought',data:rs.map(r=>+(r.direct||0).toFixed(2)),backgroundColor:tcol('ice'),borderWidth:0},
         {label:'Sold for you',data:rs.map(r=>+(r.indirect||0).toFixed(2)),backgroundColor:tcol('steel'),borderWidth:0},
         {label:'Brought you',data:rs.map(r=>+(r.r3||0).toFixed(2)),backgroundColor:tcol('brass'),borderWidth:0}]},
         options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
@@ -22050,7 +22050,7 @@ function tabNetwork(){
   <!-- v401: the caption under this chart is deleted, and like the note under the tree it had
        not rendered since v372: a .dsc with no figure, culled on every render. The chart's own
        legend names the three streams, which is what the caption was for. -->
-  <div class="card" style="margin-top:14px"><div class="cardh">What each associate is made of <span class="sub">bought, sold for you, brought you</span></div><div class="chartbox" style="height:180px"><canvas id="nwPartnerChart"></canvas></div></div>
+  <div class="card" style="margin-top:14px"><div class="cardh">What each associate is made of <span class="sub">bought, sold for you, brought you</span></div><div class="chartbox" style="height:${Math.max(180,90+18*ns.length)}px"><canvas id="nwPartnerChart"></canvas></div></div>
   <h2 style="margin-top:22px">Associates <span class="rule"></span></h2>
   ${cards}`;
 }
