@@ -200,14 +200,14 @@
  {
   "name": "the Floor's row does not say the day",
   "file": "master/salt_command.html",
-  "find": "for the units that left unpaid${nrsWhen(sC)}, ${fmt(sC.floorEx)} a unit",
-  "replace": "for the units that left unpaid, ${fmt(sC.floorEx)} a unit"
+  "find": "function floorAddsWhen(c){return PRICING_ENGINE.floorAdds(c,nrsWhen(c));}",
+  "replace": "function floorAddsWhen(c){return PRICING_ENGINE.floorAdds(c);}"
  },
  {
   "name": "the Floor's note does not say the day",
   "file": "master/salt_command.html",
-  "find": "for the units that left unpaid${nrsWhen(sC)},`:'that'}",
-  "replace": "for the units that left unpaid,`:'that'}"
+  "find": "function floorAddsWhen(c){return PRICING_ENGINE.floorAdds(c,nrsWhen(c));}",
+  "replace": "function floorAddsWhen(c){return PRICING_ENGINE.floorAdds(c,'');}"
  },
  {
   "name": "a write-off's day reads an undone Correction",

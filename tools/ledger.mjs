@@ -79,6 +79,7 @@ const NOT_LEDGER = new Set([
      data-shaped and equally not a fact about any trade. */, "PRICE_TIERS", "PRICE_MODEL", "PRICE_LOCK", "PXBANDS", "PX",
   "REF", "REF_POINTS", "LADDER", "LADDER_BY" /* round 5: the per-book ladder anchors; a rule, like LADDER itself */,
   "COST_MIN" /* 25 Nov 2026: the fewest units a book's cost is read over, typed per book in engine/rules.mjs; a rule, set by a version */,
+  "PROFIT_RULE" /* 16 Dec 2026: the profit engine's Floor, what a book's demand cost holds, in engine/rules.mjs; a rule, set by a version */,
   "BOOK_LISTS", "BOOK_DOCS", "BOOK_BASES" /* S5d: the page's table of which baked lists and documents a served Book replaces; names of the book's own keys, not a record */,
   "TIER_RULE" /* v641, v642: the rule per book (a stated board, or the Set Price); a rule, like LADDER */,
   "PROFILE_RULE" /* v666: the thresholds a customer's profile is read against; a rule, not a record, like TIER_RULE */,
