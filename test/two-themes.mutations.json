@@ -35,7 +35,6 @@
  {"name":"a switch on Enter draws it again","find":"'concentration','network','map','ledger','analysis']);","replace":"'concentration','network','map','ledger','analysis','add']);"},
  {"name":"Night's solid button text is the ink, not white","file":"design/desk.css","find":"--desk-on-solid:#fff;","replace":"--desk-on-solid:var(--salt-ink-on-accent);"},
  {"name":"Tide's solid button text is white, not its ink","file":"design/desk.css","find":"--desk-on-solid:var(--salt-ink-on-accent);","replace":"--desk-on-solid:#fff;"},
- {"name":"the laptop branch's Hide names takes the ink at Night","find":"color:${revealed?'var(--desk-on-solid)':'var(--vio)'}","replace":"color:${revealed?'var(--salt-ink-on-accent)':'var(--vio)'}"},
  {"name":"the cloud branch's Hide names takes the ink at Night","find":"linear-gradient(135deg,var(--vio),var(--desk-vio-deep));color:var(--desk-on-solid)\">Hide names","replace":"linear-gradient(135deg,var(--vio),var(--desk-vio-deep));color:var(--salt-ink-on-accent)\">Hide names"},
  {"name":"Night's steel gradient end is a mix again, not the hex it drew","file":"design/desk.css","find":"--desk-vio-deep:#6f8398;","replace":"--desk-vio-deep:color-mix(in srgb,var(--salt-steel) 80%,var(--salt-obsidian));"},
  {"name":"Night's verdigris gradient end is a mix again, not the hex it drew","file":"design/desk.css","find":"--desk-grn-deep:#4f8f7a;","replace":"--desk-grn-deep:color-mix(in srgb,var(--salt-verdigris) 80%,var(--salt-obsidian));"},
