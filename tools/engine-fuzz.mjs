@@ -21,7 +21,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 /* a seeded generator, so a seed names a run */
 export function rng(seed) {
   let s = (Number(seed) >>> 0) || 1;
-  const next = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  const next = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 2 ** 32; };
   return { next, int: (n) => Math.floor(next() * n), pick: (a) => a[Math.floor(next() * a.length)] };
 }
 

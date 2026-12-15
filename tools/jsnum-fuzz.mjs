@@ -35,7 +35,7 @@ let s0 = BigInt(SEED) | 1n, s1 = 0x9E3779B97F4A7C15n;
 const M64 = (1n << 64n) - 1n;
 function next64() { let x = s0; const y = s1; s0 = y; x ^= (x << 23n) & M64; s1 = x ^ y ^ (x >> 17n) ^ (y >> 26n); return (s1 + y) & M64; }
 const u32 = () => Number(next64() >> 32n);
-const rnd = () => u32() / 4294967296;
+const rnd = () => u32() / 2 ** 32;
 const int = (n) => Math.floor(rnd() * n);
 const bitsView = new DataView(new ArrayBuffer(8));
 const fromBits = () => { bitsView.setBigUint64(0, next64()); return bitsView.getFloat64(0); };
@@ -65,7 +65,7 @@ function aNumber() {
     case 3: return Math.round((rnd() * 2e5 - 1e5) * 100) / 100;                                          // money at two places
     case 4: return Math.round(rnd() * 1e5 * 1e4) / 1e4;                                                 // quantity at four
     case 5: return (rnd() * 2 - 1) * 10 ** (int(60) - 30);
-    case 6: return [0, -0, NaN, Infinity, -Infinity, Number.MAX_VALUE, -Number.MAX_VALUE, Number.MIN_VALUE, 5e-324, 1e21, 1e21 - 65536, 999999999999999900000, 1e-7, 1.5e-7, 1e-6, 0.1, 0.2, 0.3, 1.005, 2.675, 1.45, 8.345, 0.5, 1.5, 2.5, -2.5, -0.5][int(27)];
+    case 6: return [0, -0, NaN, Infinity, -Infinity, Number.MAX_VALUE, -Number.MAX_VALUE, Number.MIN_VALUE, 5e-324, 1e21, 1e21 - 65536, 1e21 - 131072, 1e-7, 1.5e-7, 1e-6, 0.1, 0.2, 0.3, 1.005, 2.675, 1.45, 8.345, 0.5, 1.5, 2.5, -2.5, -0.5][int(27)];
     case 7: return int(2e9) - 1e9;
     case 8: return (int(2e7) - 1e7) * 0.005;
     default: return rnd() * 1000 * (int(2) ? 1 : -1);
@@ -99,12 +99,12 @@ const aString = () => Array.from({ length: int(5) }, () => CH[int(CH.length)]).j
 
 /* the zone's offset today, for text Node cannot read either */
 const LOCAL = -new Date(Date.UTC(2026, 0, 1)).getTimezoneOffset();
-const KEYS = ["0", "1", "2", "10", "9", "01", "-1", "1.5", "4294967294", "4294967295", "a", "b", "__proto__", "", "é", "\u2028", "id", "qty"];
+const KEYS = ["0", "1", "2", "10", "9", "01", "-1", "1.5", String(2 ** 32 - 2), String(2 ** 32 - 1), "a", "b", "__proto__", "", "é", "\u2028", "id", "qty"];
 function aJson(d) {
   const r = int(d > 2 ? 4 : 7);
   if (r === 0) { const x = aNumber(); return Number.isFinite(x) ? JSON.stringify(x) : (int(2) ? "1e400" : "-0.0"); }
   if (r === 1) return JSON.stringify(aString() + (int(4) ? "" : "\u0001\n\"\\"));
-  if (r === 2) return ["null", "true", "false", "0", "-0", "1E2", "0.10", "123456789012345678901234567890"][int(8)];
+  if (r === 2) return ["null", "true", "false", "0", "-0", "1E2", "0.10", "123456789".repeat(3)][int(8)];
   if (r === 3) return JSON.stringify(aText());
   if (r === 4) return "[" + Array.from({ length: int(4) }, () => aJson(d + 1)).join(",") + "]";
   return "{" + Array.from({ length: int(6) }, () => JSON.stringify(KEYS[int(KEYS.length)]) + (int(3) ? ":" : " : ") + aJson(d + 1)).join(",") + "}";
@@ -158,6 +158,14 @@ for (let i = 0; i < N; i++) {
     const a = aString(), b = aString();
     check("string order", [a, b], a < b ? -1 : a > b ? 1 : 0, withTwo(a, b, (pa, la, pb, lb) => e.salt_cmp(pa, la, pb, lb)));
   }
+}
+/* the ties, every one: odd m below 2^12 times 2^-90 to 2^90, and every power of two with its next three neighbours, where the shortest
+   text has two candidates at the same distance (V8 takes the even one, but for 2^-24; jsnum.rs says why). Fixed, not drawn. */
+if (N) {
+  const dv = new DataView(new ArrayBuffer(8));
+  const tie = (x) => check("String at a tie", x, String(x), out(e.salt_num_text(x)));
+  for (let m = 1; m < 4096; m += 2) for (let k = -90; k <= 90; k++) tie(m * 2 ** k);
+  for (let ex = 0; ex < 2047; ex++) for (const fr of [0n, 1n, 2n, 3n]) { dv.setBigUint64(0, (BigInt(ex) << 52n) | fr); tie(dv.getFloat64(0)); }
 }
 const ms = Date.now() - t0;
 if (N) console.log(`${N} values, seed ${SEED}, ${(ms / 1000).toFixed(1)} s, TZ ${process.env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone}`);

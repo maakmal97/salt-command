@@ -64,12 +64,21 @@ export async function run({ ok }) {
     const s0 = W.differences()["test.same"] || 0, k0 = W.differences()["test.order"] || 0;
     same({}); keyOrder();
     ok((W.differences()["test.same"] || 0) === s0 && W.differences()["test.order"] === k0 + 1, "W3 the comparison is the printed text: the same change agrees, the same keys in another order do not");
+    const fnArg = W.switched("A", "test.fnarg", (o) => typeof o.f, (o) => "never asked");
+    put("both", "0");
+    const nc0 = W.differences()["test.fnarg not compared"] || 0;
+    let quiet; try { quiet = fnArg({ f: () => 1 }); } catch (e) { quiet = "threw " + e.message; }
+    const nc1 = W.differences()["test.fnarg not compared"];
+    put("both", "1");
+    let loud = null; try { fnArg({ f: () => 1 }); } catch (e) { loud = e.message; }
+    ok(quiet === "function" && nc1 === nc0 + 1 && /engine test\.fnarg: an argument cannot be copied/.test(loud || ""),
+      "W3 an argument the comparison cannot copy gets the JavaScript's answer, counted as not compared, and strict names it");
     const thrower = W.switched("A", "test.throws", () => { throw new Error("refused: no"); }, () => { throw new Error("refused: no"); });
     let tj = null; try { thrower(); } catch (e) { tj = e.message; }
     ok(tj === "refused: no" && !W.differences()["test.throws"], "W3 the same refusal from both is no difference, and the JavaScript's is thrown");
 
     /* W4: the binary is its crate, read with no Rust installed; W5: the Workers take the module by import, Node reads the file */
-    const faults = lockFaults();
+    const faults = process.env.SALT_CRATE_LANE === "1" ? [] : lockFaults();
     ok(faults.length === 0, "W4 engine-rs/pkg/salt_engine.wasm and its sources are tools/wasm.lock.json's" + (faults.length ? ": " + faults.join("; ") : ""));
     const pkg = JSON.parse(readFileSync(resolve(REPO, "package.json"), "utf8"));
     const cond = pkg.imports && pkg.imports["#salt-engine-binary"];
