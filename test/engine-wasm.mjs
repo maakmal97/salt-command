@@ -86,6 +86,8 @@ export async function run({ ok }) {
     ok(cond && Object.keys(cond)[0] === "workerd" && /^import \w+ from "\.\.\/engine-rs\/pkg\/salt_engine\.wasm";$/m.test(workerFile || "") && cond.default === "./engine/wasm-binary.node.mjs",
       "W5 the Workers' condition comes first and imports the compiled module statically; every other runtime reads the file");
   } finally {
+    /* the test's own exports leave the registry, so a later section in the same shard (R4's fuzz) sees only the engine's */
+    for (const n of [...W.registered.keys()]) if (n.startsWith("test.")) W.registered.delete(n);
     put(was.mode, was.strict);
     if (was.mode === undefined) delete globalThis.SALT_ENGINE;
     if (was.strict === undefined) delete globalThis.SALT_ENGINE_STRICT;
