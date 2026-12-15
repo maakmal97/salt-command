@@ -53448,5 +53448,11 @@ await (async () => {
   await (await import("./engine-wasm.mjs")).runR4({ ok });
 })();
 
+section("16 Dec 2026: S2's counter: the book's state is one number, raised by every writer of the book and by a walk outside a render that reads otherwise, and left by walks that change nothing");
+await (async () => {
+  /* its mutations: ./book-state.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./book-state.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
