@@ -6973,6 +6973,15 @@ const CLIENT_JS = `
       });
     });
   }
+  /* 16 Dec 2026: the site's key as last read, so a tap on a site read as having none is not asked for (its answer would be spent for
+     nothing, and a Block given then stays) */
+  var pushKeyNow=null;
+  /* 16 Dec 2026: a subscription made with a key the site no longer publishes cannot be subscribed over (the browser refuses), and
+     every wake to it is refused; it is dropped, on the site first, and made again. One whose key cannot be read is taken for the same */
+  function pushSame(sub,key){
+    try{ var a=sub&&sub.options&&sub.options.applicationServerKey; if(!a) return true; var x=new Uint8Array(a);
+      if(x.length!==key.length) return false; for(var i=0;i<x.length;i++) if(x[i]!==key[i]) return false; return true; }catch(e){ return true; }
+  }
   async function subscribePush(){
     var mine=ticket;
     draft.pushNote='';   /* S9 fix: a refusal from before is not this try's */
@@ -6982,8 +6991,10 @@ const CLIENT_JS = `
          that silence would waste the one tap. Nothing is installed on a phone whose reader says no.
          15 Dec 2026: and before /push/key too, in the tap's own moment: a Chromium browser (Samsung
          Internet among them) may refuse, unseen, a question put once that moment has passed */
+      if(pushKeyNow&&(!pushKeyNow.key||!pushKeyNow.configured)&&Notification.permission!=='granted'){ draft.pushNote=Wk('push.siteOff'); drawOrder(); return; }
       var asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());
       var k=await (await fetch('/push/key',{cache:'no-store'})).json();
+      pushKeyNow=k||{};
       if(!k.key||!k.configured){ draft.pushNote=Wk('push.siteOff'); drawOrder(); return; }
       var perm=await asked;
       if(perm!=='granted'){ draft.pushNote=Wk('push.denied'); drawOrder(); return; }
@@ -6996,6 +7007,8 @@ const CLIENT_JS = `
       if(mine!==ticket) return;
       var raw=atob(k.key.replace(/-/g,'+').replace(/_/g,'/')), key=new Uint8Array(raw.length);
       for(var i=0;i<raw.length;i++) key[i]=raw.charCodeAt(i);
+      var had=reg.pushManager.getSubscription?await reg.pushManager.getSubscription():null;
+      if(had&&!pushSame(had,key)){ try{ await api('/push/unsubscribe',{endpoint:had.endpoint}); }catch(e){} await had.unsubscribe(); }
       var sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:key});
       if(mine!==ticket) return;
       /* S12 12.1: and its two keys, so a wake can say what kind of news it is in words only this phone can read */

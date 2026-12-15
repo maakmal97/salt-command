@@ -16944,13 +16944,16 @@ await (async () => {
       getSubscription: async () => subN,
       subscribe: async () => (subN = { endpoint: "https://push.example/desk", unsubscribe: async () => { subN = null; return true; } }) } }) } });
     w75.PushManager = function () {};
-    w75.Notification = { permission: "default", requestPermission: async () => "granted" };
+    const inTap75 = [];
+    w75.Notification = { permission: "default", requestPermission: () => { inTap75.push(!!w75.__tap); return Promise.resolve("granted"); } };
     w75.indexedDB = { open: () => { const rq = {}; setTimeout(() => { rq.result = { createObjectStore() {}, transaction: () => {
       const tx = { objectStore: () => ({ put: (v, k) => { idb[k] = v; } }) }; setTimeout(() => tx.oncomplete && tx.oncomplete(), 0); return tx; } };
       if (rq.onsuccess) rq.onsuccess(); }, 0); return rq; } };
     w75.fetch = async (path, init) => { sent.push({ path: String(path), key: init && init.headers && init.headers["X-Salt-Key"], body: init && init.body ? JSON.parse(init.body) : null });
       return { ok: true, status: 200, json: async () => (String(path) === "push/key" ? { ok: true, key: "BAAA" } : { ok: true, sent: 1 }) }; };
-    await w75.eval("ordAlertAct('on')");
+    /* 16 Dec 2026: the question is put inside the tap's own moment, before any wait (its mutations: ./desk-alert.mutations.json) */
+    w75.__tap = true; const tapped75 = w75.eval("ordAlertAct('on')"); w75.__tap = false; await tapped75;
+    ok(JSON.stringify(inTap75) === "[true]", "Alert me asks the browser inside the tap, before it waits on the worker or the key: " + JSON.stringify(inTap75));
     const on = sent.find((x) => x.path === "push/subscribe"), textOn = box.textContent;
     ok(on && on.key === "k-fixture"
       && JSON.stringify(on.body) === '{"endpoint":"https://push.example/desk","topics":["orders","approve","salt"]}'
@@ -16965,6 +16968,24 @@ await (async () => {
     await w75.eval("ordAlertAct('off')");
     ok(sent.some((x) => x.path === "push/unsubscribe" && x.body.endpoint === "https://push.example/desk") && subN === null && /Alerts are off/.test(box.textContent),
       "and Turn off removes it on the Worker and in the browser: " + box.textContent);
+    /* 16 Dec 2026: a subscription made with a key the desk no longer publishes is made again, at Alert me and on opening */
+    const stale75 = () => ({ endpoint: "https://push.example/old", options: { applicationServerKey: new Uint8Array([9]).buffer }, unsubscribe: async () => { subN = null; return true; } });
+    subN = stale75(); sent.length = 0;
+    await w75.eval("ordAlertAct('on')");
+    const routes75 = sent.map((x) => x.path + (x.body && x.body.endpoint ? " " + x.body.endpoint : ""));
+    ok(routes75.includes("push/unsubscribe https://push.example/old") && routes75.includes("push/subscribe https://push.example/desk") && subN && subN.endpoint === "https://push.example/desk",
+      "Alert me drops a subscription made with another key, on the Worker first, and makes it again: " + JSON.stringify(routes75));
+    subN = stale75(); sent.length = 0;
+    await w75.eval("ordKeyChecked=false; ordAlertDraw('')"); await new Promise((r) => setTimeout(r, 100));
+    const routes75b = sent.map((x) => x.path + (x.body && x.body.endpoint ? " " + x.body.endpoint : ""));
+    ok(routes75b.includes("push/unsubscribe https://push.example/old") && routes75b.includes("push/subscribe https://push.example/desk") && subN && subN.endpoint === "https://push.example/desk",
+      "and opening the desk does the same, with no tap: " + JSON.stringify(routes75b));
+    /* 16 Dec 2026: a worker that never starts no longer holds every button: past the limit the switch says so and comes back */
+    Object.defineProperty(w75.navigator, "serviceWorker", { configurable: true, value: { ready: new Promise(() => {}) } });
+    const realTimer75 = w75.setTimeout; w75.setTimeout = (f) => { f(); return 0; };
+    try { await Promise.race([w75.eval("ordAlertAct('test')"), new Promise((r) => setTimeout(r, 2000))]); } finally { w75.setTimeout = realTimer75; }
+    ok(/did not start/.test(box.textContent) && [...box.querySelectorAll("button")].every((b) => !b.disabled),
+      "a worker that never starts frees the buttons and says so: " + box.textContent);
   } finally { await new Promise((r) => setTimeout(r, 200)); try { w75.close(); } catch (e) { /* best effort */ } }
 })();
 section("v677: Customers is Network, Who buys is Clients, Associates stays, and Map is Coverage");
@@ -20906,6 +20927,128 @@ await (async () => {
     btn("Turn on").click();
     ok(await until(() => /could not be switched on/.test(card.textContent + D.getElementById("pOrder").textContent) && !!btn("Turn on") && !btn("Turn on").disabled),
       "a worker that goes redundant is a refusal: the page says so and the switch is free again: " + JSON.stringify(card.textContent));
+  } finally { try { if (win) win.close(); } catch (e) { /* best effort */ } }
+})();
+section("16 Dec 2026: a Counter subscription made with an old key is made again");
+await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
+  /* A refusal set the note and nothing cleared it on a later success, so a customer who refused the question once,
+     then turned them on from This device, read On with the old refusal in red beneath it. Since stage 4 the question
+     is asked only from a tap, so the refusal here comes from the card's own Turn on. */
+  const W = (await import("../stmt/worker.js")).default;
+  const { landingPage } = await import("../stmt/page.js");
+  const C = await import("../tools/stmt-crypto.mjs");
+  const { JSDOM } = await import("jsdom");
+  const EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Edg/128.0.0.0";
+  const kv = new KV();
+  const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r5", u);
+  await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
+    env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
+  const env = { ORDERBOOK: bk.ns, STMT: kv };
+  const ORIGIN = "https://k7m3p2.example";
+  const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
+  const st = { answer: "default", sub: null, order: [], paths: [], unsub: 0 };
+  let win = null;
+  try {
+    win = new JSDOM(landingPage(u, "n9r5", null), { url: ORIGIN + "/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
+      try { Object.defineProperty(w, "crypto", { value: crypto, configurable: true }); } catch (e) { w.crypto = crypto; }
+      Object.defineProperty(w.navigator, "userAgent", { value: EDGE, configurable: true });
+      w.scrollTo = () => {};
+      w.matchMedia = (q) => ({ matches: /standalone/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });   /* the saved app: the account opens only there (Step 1b) */
+      /* 16 Dec 2026: this phone's subscription was made with a key the site no longer publishes (its mutations: ./counter-ask-first.mutations.json) */
+      const mk = (k) => ({ endpoint: "https://push.example/s9r5-" + k, options: { applicationServerKey: new Uint8Array([k]).buffer }, toJSON: () => ({ keys: null }), unsubscribe: async () => { st.unsub++; st.sub = null; return true; } });
+      st.sub = mk(5);
+      const reg = { pushManager: { subscribe: async (o) => { if (st.sub) throw new Error("InvalidStateError: a subscription with a different key exists"); return (st.sub = mk(new Uint8Array(o.applicationServerKey)[0])); },
+        getSubscription: async () => st.sub } };
+      w.PushManager = function () {};
+      w.Notification = { get permission() { return st.answer === "granted" ? "granted" : "default"; }, requestPermission: () => { st.order.push("ask"); return Promise.resolve(st.answer); } };
+      Object.defineProperty(w.navigator, "serviceWorker", { configurable: true, value: {
+        register: async () => reg, ready: Promise.resolve(reg), getRegistration: async () => reg, addEventListener: () => {} } });
+      w.fetch = async (q, o) => { o = o || {}; const p = String(q);
+        if (p === "/push/key") { st.order.push("key"); return new Response(JSON.stringify({ ok: true, key: "BA", configured: true }), { headers: { "content-type": "application/json" } }); }
+        st.paths.push(p);
+        return site(p, { method: o.method || "GET", headers: Object.assign({ "user-agent": EDGE }, o.headers), body: o.body }); };
+    } }).window;
+    const D = win.document;
+    const until = async (f) => { for (let i = 0; i < 400 && !(await f()); i++) await new Promise((r) => setTimeout(r, 25)); return !!(await f()); };
+    D.getElementById("pw").value = pw;
+    D.getElementById("f").dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
+    const card = D.getElementById("thisDevice");
+    /* 26 Oct 2026, his word: Turn on and Turn off are This device's Notifications Switch, off or on */
+    /* 17 Nov 2026, the move to Ambient (the third red fix): the Notifications switch is input.amb-switch, on or off by its checked state */
+    const btn = (t) => { const sw = card.querySelector('input.amb-switch[aria-label="Notifications"]');
+      if (t === "Turn on") return sw && !sw.checked ? sw : undefined;
+      if (t === "Turn off") return sw && sw.checked ? sw : undefined;
+      return [...card.querySelectorAll("button")].find((b) => b.textContent === t || b.getAttribute("aria-label") === t); };
+    ok(await until(() => !card.hidden && !!btn("Turn on")), "signed in, This device offers Turn on");
+    st.answer = "granted";
+    btn("Turn on").click();
+    ok(await until(() => !!btn("Turn off")) && st.unsub === 1 && st.sub && st.sub.endpoint === "https://push.example/s9r5-4"
+      && st.paths.indexOf("/push/unsubscribe") >= 0 && st.paths.indexOf("/push/unsubscribe") < st.paths.lastIndexOf("/push/subscribe"),
+      "a subscription made with a key the site no longer publishes is dropped, on the site first, and made again with the key it publishes: " + JSON.stringify([st.unsub, st.sub && st.sub.endpoint, st.paths.filter((x) => /push/.test(x))]));
+  } finally { try { if (win) win.close(); } catch (e) { /* best effort */ } }
+})();
+section("16 Dec 2026: the Counter asks nothing for a site read as having no key");
+await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
+  /* A refusal set the note and nothing cleared it on a later success, so a customer who refused the question once,
+     then turned them on from This device, read On with the old refusal in red beneath it. Since stage 4 the question
+     is asked only from a tap, so the refusal here comes from the card's own Turn on. */
+  const W = (await import("../stmt/worker.js")).default;
+  const { landingPage } = await import("../stmt/page.js");
+  const C = await import("../tools/stmt-crypto.mjs");
+  const { JSDOM } = await import("jsdom");
+  const EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Edg/128.0.0.0";
+  const kv = new KV();
+  const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r5", u);
+  await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
+    env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
+  const env = { ORDERBOOK: bk.ns, STMT: kv };
+  const ORIGIN = "https://k7m3p2.example";
+  const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
+  const st = { answer: "default", sub: null, order: [], paths: [], unsub: 0 };
+  let win = null;
+  try {
+    win = new JSDOM(landingPage(u, "n9r5", null), { url: ORIGIN + "/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
+      try { Object.defineProperty(w, "crypto", { value: crypto, configurable: true }); } catch (e) { w.crypto = crypto; }
+      Object.defineProperty(w.navigator, "userAgent", { value: EDGE, configurable: true });
+      w.scrollTo = () => {};
+      w.matchMedia = (q) => ({ matches: /standalone/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });   /* the saved app: the account opens only there (Step 1b) */
+      /* 16 Dec 2026: the site has no key; the second tap is not asked for (its mutations: ./counter-ask-first.mutations.json) */
+      const reg = { pushManager: { subscribe: async () => (st.sub = { endpoint: "https://push.example/s9r5", toJSON: () => ({ keys: null }), unsubscribe: async () => true }),
+        getSubscription: async () => st.sub } };
+      w.PushManager = function () {};
+      w.Notification = { get permission() { return st.answer === "granted" ? "granted" : "default"; }, requestPermission: () => { st.order.push("ask"); return Promise.resolve(st.answer); } };
+      Object.defineProperty(w.navigator, "serviceWorker", { configurable: true, value: {
+        register: async () => reg, ready: Promise.resolve(reg), getRegistration: async () => reg, addEventListener: () => {} } });
+      w.fetch = async (q, o) => { o = o || {}; const p = String(q);
+        if (p === "/push/key") { st.order.push("key"); return new Response(JSON.stringify({ ok: true, key: null, configured: false }), { headers: { "content-type": "application/json" } }); }
+        st.paths.push(p);
+        return site(p, { method: o.method || "GET", headers: Object.assign({ "user-agent": EDGE }, o.headers), body: o.body }); };
+    } }).window;
+    const D = win.document;
+    const until = async (f) => { for (let i = 0; i < 400 && !(await f()); i++) await new Promise((r) => setTimeout(r, 25)); return !!(await f()); };
+    D.getElementById("pw").value = pw;
+    D.getElementById("f").dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
+    const card = D.getElementById("thisDevice");
+    /* 26 Oct 2026, his word: Turn on and Turn off are This device's Notifications Switch, off or on */
+    /* 17 Nov 2026, the move to Ambient (the third red fix): the Notifications switch is input.amb-switch, on or off by its checked state */
+    const btn = (t) => { const sw = card.querySelector('input.amb-switch[aria-label="Notifications"]');
+      if (t === "Turn on") return sw && !sw.checked ? sw : undefined;
+      if (t === "Turn off") return sw && sw.checked ? sw : undefined;
+      return [...card.querySelectorAll("button")].find((b) => b.textContent === t || b.getAttribute("aria-label") === t); };
+    ok(await until(() => !card.hidden && !!btn("Turn on")), "signed in, This device offers Turn on");
+    st.answer = "denied";
+    btn("Turn on").click();
+    ok(await until(() => /not switched on for this site/.test(card.textContent + D.getElementById("pOrder").textContent) && !!btn("Turn on") && !btn("Turn on").disabled),
+      "a site with no key says so: " + JSON.stringify(card.textContent));
+    const asks = st.order.filter((x) => x === "ask").length;
+    btn("Turn on").click();
+    await new Promise((r) => setTimeout(r, 300));
+    ok(st.order.filter((x) => x === "ask").length === asks && /not switched on for this site/.test(card.textContent + D.getElementById("pOrder").textContent) && !btn("Turn on").disabled,
+      "and a tap on a site already read as having no key is not asked for, so no answer is spent for nothing: " + JSON.stringify(st.order));
   } finally { try { if (win) win.close(); } catch (e) { /* best effort */ } }
 })();
 section("S9 fix S9R-13: closing Sign in another device reads the list again, so the device the code signed in is on it");
