@@ -201,6 +201,8 @@ and the send sheet in `tools/stmt-send.mjs` ship inside template literals: no lo
 |---|---|
 | `engine/qr.mjs` | The ONE QR encoder (byte mode, level M, versions 1 to 10), inlined into the master; `tools/qr.mjs` re-exports it; `qrRectSvg` draws RECTANGLES, a stroked symbol does not scan |
 | `stmt/qr.js` | GENERATED from `engine/qr.mjs` by `tools/qrsync.mjs --sync`; never edit it |
+| `engine/device.mjs` | The ONE reading of a device and browser and its way to notifications and to saving the app (16 Dec 2026); inlined into the master, the Counter carries its own words for the same codes (`nfy.<code>` in `stmt/words.js`) |
+| `stmt/device.js` | GENERATED from `engine/device.mjs` by `tools/devicesite.mjs --sync`; never edit it |
 | `stmt/send.js` | The one copy of the words a customer is sent; the sign-in message is English only |
 | `stmt/testsurface.js` | The shell; the views are `landingPage`, never a copy |
 | `stmt/words.js` | Every word the Counter shows, by key; a customer's refusal is `e.<code>` there, answered `{error, code}` by `refusal()`. English is the only table (`WORDS = { en: EN }`); no language switch, no `LIVE`, no `salt-lang`, no `/lang` Cache entry |

@@ -2,6 +2,7 @@
   "name": "Salt Desk",
   "short_name": "Salt Desk",
   "description": "Salt Command: ledger, pricing and transaction entry, on the go.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

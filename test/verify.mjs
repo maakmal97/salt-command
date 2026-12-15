@@ -16999,6 +16999,22 @@ await (async () => {
     ok(/did not start/.test(box.textContent) && [...box.querySelectorAll("button")].every((b) => !b.disabled),
       "a worker that never starts frees the buttons and says so: " + box.textContent);
     ok(limits75.length === 1, "and the 15 s limit is waited once, by the tap, not again by the draw: " + JSON.stringify(limits75));
+    /* 16 Dec 2026: blocked, the desk says where this device and browser keep the switch, and until it is saved as an app, how to save it
+       (the device engine's ways; test/device-ways.mjs holds the matrix) */
+    Object.defineProperty(w75.navigator, "userAgent", { value: "Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36", configurable: true });
+    w75.Notification = { permission: "denied", requestPermission: () => Promise.resolve("denied") };
+    await w75.eval("ordAlertDraw('')");
+    ok(/Alerts are blocked on this device[.] In Samsung Internet, open the menu, then Settings, Sites and downloads, Notifications/.test(box.textContent),
+      "16 Dec 2026: blocked in Samsung Internet, the desk names Samsung Internet's own Sites and downloads: " + box.textContent);
+    w75.Notification = { permission: "default", requestPermission: () => Promise.resolve("default") };
+    await w75.eval("ordAlertDraw('')");
+    ok(/Alerts are off on this device[.] To save the desk as an app: Tap the install mark in the address bar, or open the menu, then Add page to, then Home screen/.test(box.textContent),
+      "and off, until the desk is saved as an app there, it says how Samsung Internet saves it: " + box.textContent);
+    delete w75.PushManager;
+    Object.defineProperty(w75.navigator, "userAgent", { value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1", configurable: true });
+    await w75.eval("ordAlertDraw('')");
+    ok(/come only to the app on the Home Screen[.] Tap Share, then Add to Home Screen, open Salt Desk from the new icon/.test(box.textContent) && !/To save the desk as an app/.test(box.textContent),
+      "and in an iPhone's Safari tab, which takes none, it says they come to the saved app and how to save it, once: " + box.textContent);
   } finally { await new Promise((r) => setTimeout(r, 200)); try { w75.close(); } catch (e) { /* best effort */ } }
 })();
 section("v677: Customers is Network, Who buys is Clients, Associates stays, and Map is Coverage");
@@ -20875,6 +20891,10 @@ await (async () => {
     btn("Turn on").click();
     ok(await until(() => /Permission was not given/.test(card.textContent + D.getElementById("pOrder").textContent) && !!btn("Turn on")),
       "the first Turn on was refused, and the page said so: " + JSON.stringify(card.textContent));
+    /* 16 Dec 2026: and says where this device keeps the switch (the device engine's way: Edge's installed app on a computer, its menu's App info,
+       and the computer's own settings for Edge) */
+    ok(/Permission was not given, so nothing will be sent[.] Open the app's menu at the top right, then App info or Site settings, and set Notifications to Allow[.] The computer's own notification settings must allow Edge too/.test(card.textContent + D.getElementById("pOrder").textContent),
+      "16 Dec 2026: and the refusal names where this browser keeps the switch: " + JSON.stringify(card.textContent));
     /* 15 Dec 2026 (a Samsung Galaxy's installed app would not turn on): the tap asks before it waits on /push/key, in the tap's own moment
        (its mutations: ./counter-ask-first.mutations.json; tools/pins.mjs reads the section by this name) */
     ok(st.order[0] === "ask" && st.order.indexOf("key") > 0, "the tap asks the browser before it fetches /push/key: " + JSON.stringify(st.order));
@@ -28028,7 +28048,7 @@ await (async () => {
   const wa = await drive("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 WhatsApp/2.24.1", minted);
   try {
     ok(!wa.D.getElementById("keepCard").hidden && wa.D.getElementById("keepIos").hidden && !wa.D.getElementById("tabs").hidden
-      && /works in this browser/.test(wa.D.getElementById("keepHead").textContent) && /Safari on an iPhone/.test(wa.D.getElementById("keepLead").textContent),
+      && /works in this browser/.test(wa.D.getElementById("keepHead").textContent) && /open this page in Chrome, Edge or Safari/.test(wa.D.getElementById("keepLead").textContent),
       "an app's own browser can use the account and sees optional install guidance without minting a hand-over");
   } finally { wa.W.close(); }
 })();
@@ -28336,9 +28356,20 @@ await (async () => {
   const f = await drive(UA.firefox, {});
   try {
     ok(!f.card.hidden && !f.D.getElementById("tabs").hidden && f.D.getElementById("keepHead").textContent === "Salt Counter works in this browser"
-      && /Safari on an iPhone or Chrome on Android/.test(f.text()) && !f.shown("keepInstall") && !f.shown("keepDesk") && !f.shown("keepIos"),
+      && /open this page in Chrome, Edge or Safari/.test(f.text()) && !f.shown("keepInstall") && !f.shown("keepDesk") && !f.shown("keepIos"),
       "a browser without an install action still uses the account and gets optional install guidance: " + JSON.stringify(f.text()));
   } finally { f.W.close(); }
+  /* 16 Dec 2026: Edge and Firefox on Android and Safari on a Mac are each told their own line (the device engine's way) */
+  const own312 = { edge: ["Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EdgA/131.0.0.0", "keepEdge", /Add to phone/],
+    fox: ["Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0", "keepFox", /Add app to Home screen/],
+    mac: ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", "keepMac", /File, then Add to Dock/] };
+  for (const [k, [ua, id, re]] of Object.entries(own312)) {
+    const o = await drive(ua, {});
+    try {
+      ok(!o.card.hidden && o.shown(id) && re.test(o.text()) && !o.shown("keepDroid") && !o.shown("keepDesk") && !o.shown("keepIos") && o.D.getElementById("keepHead").textContent === "Install Salt Counter",
+        "16 Dec 2026: " + k + " is shown its own way to save Salt Counter, and no other browser's: " + JSON.stringify(o.text()));
+    } finally { o.W.close(); }
+  }
   const inApp = await drive(UA.android, { bip: true, standalone: true });
   try { ok(inApp.card.hidden && !inApp.D.getElementById("tabs").hidden, "and an installed app is not told to install itself, and opens the account"); } finally { inApp.W.close(); }
 })();
@@ -29302,7 +29333,9 @@ await (async () => {
       "Android Chrome with no install offered is shown its menu's mark and Install app or Add to Home screen: " + JSON.stringify(plain.card.textContent.replace(/\s+/g, " ")));
   } finally { plain.W.close(); }
   const fx = await drive(UA.firefox, false);
-  try { ok(fx.seen(), "and so is Firefox on Android"); } finally { fx.W.close(); }
+  /* 16 Dec 2026: Firefox on Android is shown its own menu's line, Add app to Home screen (the device engine's way) */
+  try { ok(!fx.card.hidden && fx.droid.hidden && !fx.D.getElementById("keepFox").hidden && !!fx.D.getElementById("keepFox").querySelector("svg.glyph") && /Add app to Home screen/.test(fx.D.getElementById("keepFox").textContent),
+    "and Firefox on Android its own menu's mark and Add app to Home screen"); } finally { fx.W.close(); }
   const turned = await drive(UA.chrome, true);
   try {
     ok(!turned.D.getElementById("keepInstall").hidden && turned.droid.hidden, "the fixture: an install offered is the one Install button");
@@ -48445,6 +48478,11 @@ await (async () => {
 section("Counter maker communications: owner Chat and Notice");
 await (async () => {
   await (await import("./maker-communications.mjs")).run({ ok });
+})();
+
+section("16 Dec 2026: every device and browser told its own way, every surface savable as an app");
+await (async () => {
+  await (await import("./device-ways.mjs")).run({ ok });
 })();
 
 section("Salt Admin notifications: its own worker, subscriptions and the Desk's wake");
