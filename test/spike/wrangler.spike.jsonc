@@ -1,0 +1,2 @@
+// R0 of the Rust plan: the spike Worker's config, for wrangler dev and a dry-run only. Never deployed: it has no route and no binding.
+{ "name": "salt-engine-spike", "main": "worker.mjs", "compatibility_date": "2026-09-21", "workers_dev": false }

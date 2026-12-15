@@ -50,6 +50,8 @@ export const CHECKS = [
   ["the pay code check is Salt QR's (stands down without it)", ["tools/paycrcsync.mjs", "--check"]],
   ["the site's distance is engine/geo.mjs", ["tools/geosite.mjs", "--check"]],
   ["the site's device reading is engine/device.mjs", ["tools/devicesite.mjs", "--check"]],
+  /* R0 of the Rust plan (15 Dec 2026): read with no Rust, so Workers Builds' own command runs it */
+  ["the compiled engine is its crate", ["tools/wasm.mjs", "--check"]],
   ["the extract is the book", ["tools/ledger.mjs", "--check"]],
 ];
 

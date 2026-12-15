@@ -88,8 +88,8 @@ export async function run({ ok }) {
   ok(only({ shortfall: true }) === +(10 / 93).toFixed(6) && only({ gifts: true }) === +(5 / 93).toFixed(6) && only({ writtenOff: true }) === +(2 / 93).toFixed(6) && only({}) === null,
     "each category counts only where the rule switches it on: " + JSON.stringify([only({ shortfall: true }), only({ gifts: true }), only({ writtenOff: true }), only({})]));
   ok(S.nrsShare(ctx({ oil: { shortfall: true } }), "salt") === null && S.nrsShare(ctx(undefined), "salt") === null
-    && JSON.stringify(RULES.RULES.nrsFloor) === JSON.stringify({ salt: { shortfall: true, gifts: true, writtenOff: true } }),
-    "a book the rule does not name has no share, and the rule names salt alone with all three: " + JSON.stringify(RULES.RULES.nrsFloor));
+    && JSON.stringify(RULES.RULES.nrsFloor) === JSON.stringify({ salt: { shortfall: true, gifts: false, writtenOff: true } }),
+    "a book the rule does not name has no share, and the rule names salt alone, gifts out since the profit engine's Floor (16 Dec 2026): " + JSON.stringify(RULES.RULES.nrsFloor));
 
   /* 5. THE FROZEN BOOK: SALT ALONE, AND EVERY READER THE SAME FLOOR */
   const book = JSON.parse(fs.readFileSync(FROZEN_BOOK, "utf8"));
@@ -98,13 +98,14 @@ export async function run({ ok }) {
   let offFloor = 0, offDrafter = 0, under = 0, m = 0;
   for (const q of Object.keys(salt.floors).map(Number)) {
     m++;
-    if (salt.floors[q].floor !== up5(+(K.effEx * (1 + n.share) * q).toFixed(2))) offFloor++;
+    /* 16 Dec 2026, the profit engine's Floor: and over one less money on credit (test/profit-floor.mjs holds it) */
+    if (salt.floors[q].floor !== up5(+(K.effEx * (1 + n.share) / (1 - (K.credit || 0)) * q).toFixed(2))) offFloor++;
     if (!(salt.floors[q].floor > up5(+(K.effEx * q).toFixed(2)) - 1e-9)) under++;
     const d = floorFor({ pricing: { byProduct: by } }, "salt", q);
     if (!d || d.floor !== salt.floors[q].floor || d.cost !== +(K.effEx * q).toFixed(2)) offDrafter++;
   }
-  ok(n && n.share > 0 && Math.abs(n.share - (n.shortfall + n.gifts + n.writtenOff) / n.paid) < 1e-4 && m > 5 && offFloor === 0 && under === 0 && K.floorEx === +(K.effEx * (1 + n.share)).toFixed(6),
-    "on the frozen book salt's floors are COGS times (1 + its measured share) up to the next RM 5: " + JSON.stringify({ n, m, offFloor, under, effEx: K.effEx, floorEx: K.floorEx }));
+  ok(n && n.share > 0 && Math.abs(n.share - (n.shortfall + n.writtenOff) / n.paid) < 1e-4 && m > 5 && offFloor === 0 && under === 0 && K.floorEx === +(K.effEx * (1 + n.share) / (1 - (K.credit || 0))).toFixed(6),
+    "on the frozen book salt's floors are COGS times (1 + its measured share, gifts out since 16 Dec 2026) over (1 - its credit) up to the next RM 5: " + JSON.stringify({ n, m, offFloor, under, effEx: K.effEx, floorEx: K.floorEx }));
   ok(offDrafter === 0, "the drafter's floor is the snapshot's at every salt size, and its cost stays COGS times the size: " + offDrafter + " of " + m + " differ");
   /* 6. THE PAGE HANDS THE ENGINE THE SAME WALK: the desk's own pxInputs() carries the share pricing() reads from the book alone */
   const { openMaster } = await import("../tools/payload.mjs");
@@ -113,6 +114,7 @@ export async function run({ ok }) {
   ok(page && JSON.stringify(page) === JSON.stringify(salt.inputs.cost.nrs),
     "the page's own inputs carry the share the engine reads from the book alone: " + JSON.stringify(page));
   const others = Object.keys(by).filter((p) => p !== "salt");
-  ok(others.length >= 3 && others.every((p) => !("nrs" in by[p].inputs.cost) && !("floorEx" in E.costStack(by[p].inputs.cost))),
-    "no other book carries a share: " + JSON.stringify(others));
+  /* 16 Dec 2026, the profit engine's Floor: oil and rice carry his fixed 20% (ask 9), candy and gas none; none of them a measured share */
+  ok(others.length >= 3 && others.every((p) => { const x = by[p].inputs.cost.nrs; return ["oil", "rice"].includes(p) ? x && x.fixed === true && x.share === 0.2 : !x; }),
+    "no other book carries a measured share; oil and rice his fixed 20%: " + JSON.stringify(others.map((p) => [p, by[p].inputs.cost.nrs || null])));
 }
