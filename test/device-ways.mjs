@@ -45,7 +45,11 @@ export const PAIRS = [
   ["Windows Chrome, installed", { ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", standalone: true }, "windows chrome computer", "deskApp", "done"],
   ["Windows Edge", { ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0" }, "windows edge computer", "deskTab", "deskEdge"],
   ["Windows Firefox", { ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0" }, "windows firefox computer", "deskFirefox", "deskNone"],
-  ["Windows Brave", { ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", brave: true }, "windows brave computer", "deskBrave", "deskMark"],
+  ["Windows Brave", { ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", brave: true }, "windows brave computer", "deskTab", "deskMark"],
+  ["Samsung Internet asking for the desktop site", { ua: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Safari/537.36", platform: "Linux aarch64", touch: 10 }, "android samsung tablet", "droidSamsung", "droidSamsung"],
+  ["Android Chrome asking for the desktop site", { ua: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", platform: "Linux armv81", touch: 5 }, "android chrome tablet", "droidTab", "droidMenu"],
+  ["Linux Chrome", { ua: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", platform: "Linux x86_64", touch: 0 }, "linux chrome computer", "deskTab", "deskMark"],
+  ["Mac Safari, in the Dock", { ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", platform: "MacIntel", touch: 0, standalone: true }, "mac safari computer", "macApp", "done"],
   ["a Chromebook", { ua: "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" }, "chromeos chrome computer", "deskTab", "deskMark"],
 ];
 
@@ -62,25 +66,28 @@ export async function run({ ok }) {
   const misI = read.filter((x) => x.inst !== x.wantI);
   ok(misI.length === 0, "E3 every pairing is given its own way to save the app, and an installed one is told it is done: " + J(misI));
   const none = PAIRS.map(([name, env]) => [name, DEVICE.notifyNone(DEVICE.deviceOf(env))]);
-  const wantNone = { "iPhone Safari": "iosTab", "iPhone on 15": "iosOld", "WhatsApp's browser": "inapp", "Windows Firefox": "none" };
+  const wantNone = { "iPhone Safari": "iosTab", "iPhone Safari, saved": "iosOld", "iPhone on 15": "iosOld", "WhatsApp's browser": "inapp", "Windows Firefox": "none" };
   ok(Object.entries(wantNone).every(([n, w]) => none.find((x) => x[0] === n)[1] === w),
-    "E4 where a browser cannot take them at all, an iPhone tab is sent to the Home Screen, an old iPhone to an update, an app's browser to a real one: " + J(none));
+    "E4 where a browser cannot take them at all, an iPhone tab is sent to the Home Screen, an old or saved one to an update, an app's browser to a real one: " + J(none));
+  const fails = PAIRS.map(([name, env]) => [name, DEVICE.notifyFail(DEVICE.deviceOf(env))]).filter((x) => x[1]);
+  ok(J(fails) === J([["Windows Brave", "deskBrave"]]),
+    "E5 a subscription that fails after a yes is explained only where the cause is known, Brave on a computer and its push service: " + J(fails));
   /* ---- W: the words ---- */
-  const nfyCodes = [...new Set(read.map((x) => x.nfy).concat(none.map((x) => x[1])))], instCodes = [...new Set(read.map((x) => x.inst))];
+  const nfyCodes = [...new Set(read.map((x) => x.nfy).concat(none.map((x) => x[1]), fails.map((x) => x[1])))], instCodes = [...new Set(read.map((x) => x.inst))];
   const noLine = nfyCodes.filter((c) => !DEVICE.NOTIFY[c]).concat(instCodes.filter((c) => !DEVICE.INSTALL[c]));
-  ok(noLine.length === 0 && nfyCodes.length >= 13 && instCodes.length >= 11, "W1 every way has the Desk and Salt Admin's line: " + J([noLine, nfyCodes.length, instCodes.length]));
+  ok(noLine.length === 0 && nfyCodes.length >= 14 && instCodes.length >= 11, "W1 every way has the Desk and Salt Admin's line: " + J([noLine, nfyCodes.length, instCodes.length]));
   const noKey = nfyCodes.filter((c) => !EN["nfy." + c]);
   ok(noKey.length === 0, "W2 and the Counter's own words, keyed nfy.<code> in stmt/words.js: " + J(noKey));
   const left = PAIRS.flatMap(([name, env]) => { const d = DEVICE.deviceOf(env);
     return [DEVICE.say(DEVICE.NOTIFY[DEVICE.notifyWay(d)], d, "Salt Admin"), DEVICE.say(DEVICE.INSTALL[DEVICE.installWay(d)], d, "Salt Admin")].filter((t) => /[{}]/.test(t)).map((t) => name + ": " + t); });
   ok(left.length === 0, "W3 no line is said with a slot left in it: " + J(left));
-  const brave = DEVICE.say(DEVICE.NOTIFY.deskBrave, DEVICE.deviceOf(PAIRS[24][1]), "Salt Admin"), droid = DEVICE.say(DEVICE.NOTIFY.droidTab, DEVICE.deviceOf(PAIRS[13][1]), "Salt Admin");
+  const brave = DEVICE.say(DEVICE.NOTIFY.deskBrave, DEVICE.deviceOf(PAIRS.find((x) => x[0] === "Windows Brave")[1]), "Salt Admin"), droid = DEVICE.say(DEVICE.NOTIFY.droidTab, DEVICE.deviceOf(PAIRS.find((x) => x[0] === "Android Edge")[1]), "Salt Admin");
   ok(/Use Google services for push messaging/.test(brave) && /Apps, Edge, Notifications/.test(droid),
     "W4 Brave on a computer is told to allow Google's push service, and an Android browser names itself where the phone keeps its switch: " + J([brave, droid]));
   /* ---- C: the copy the page carries ---- */
   const ctx = {}; vm.createContext(ctx); vm.runInContext(DEVICE_JS, ctx);
   const drift = PAIRS.filter(([, env]) => { const a = ctx.DEVICE.deviceOf(env), b = DEVICE.deviceOf(env);
-    return J(a) !== J(b) || ctx.DEVICE.notifyWay(a) !== DEVICE.notifyWay(b) || ctx.DEVICE.installWay(a) !== DEVICE.installWay(b) || ctx.DEVICE.notifyNone(a) !== DEVICE.notifyNone(b)
+    return J(a) !== J(b) || ctx.DEVICE.notifyWay(a) !== DEVICE.notifyWay(b) || ctx.DEVICE.installWay(a) !== DEVICE.installWay(b) || ctx.DEVICE.notifyNone(a) !== DEVICE.notifyNone(b) || ctx.DEVICE.notifyFail(a) !== DEVICE.notifyFail(b)
       || ctx.DEVICE.say(ctx.DEVICE.NOTIFY[ctx.DEVICE.notifyWay(a)], a, "X") !== DEVICE.say(DEVICE.NOTIFY[DEVICE.notifyWay(b)], b, "X"); }).map((x) => x[0]);
   ok(drift.length === 0, "C1 the page's carried DEVICE answers as the engine for every pairing: " + J(drift));
   /* ---- M: the apps ---- */

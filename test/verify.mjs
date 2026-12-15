@@ -17001,11 +17001,15 @@ await (async () => {
     await w75.eval("ordAlertDraw('')");
     ok(/Alerts are blocked on this device[.] In Samsung Internet, open the menu, then Settings, Sites and downloads, Notifications/.test(box.textContent),
       "16 Dec 2026: blocked in Samsung Internet, the desk names Samsung Internet's own Sites and downloads: " + box.textContent);
+    w75.Notification = { permission: "default", requestPermission: () => Promise.resolve("default") };
+    await w75.eval("ordAlertDraw('')");
+    ok(/Alerts are off on this device[.] To save the desk as an app: Tap the install mark in the address bar, or open the menu, then Add page to, then Home screen/.test(box.textContent),
+      "and off, until the desk is saved as an app there, it says how Samsung Internet saves it: " + box.textContent);
     delete w75.PushManager;
     Object.defineProperty(w75.navigator, "userAgent", { value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1", configurable: true });
     await w75.eval("ordAlertDraw('')");
-    ok(/come only to the app on the Home Screen/.test(box.textContent) && /To save the desk as an app: Tap Share/.test(box.textContent),
-      "and in an iPhone's Safari tab, which takes none, it says they come to the saved app and how to save it: " + box.textContent);
+    ok(/come only to the app on the Home Screen[.] Tap Share, then Add to Home Screen, open Salt Desk from the new icon/.test(box.textContent) && !/To save the desk as an app/.test(box.textContent),
+      "and in an iPhone's Safari tab, which takes none, it says they come to the saved app and how to save it, once: " + box.textContent);
   } finally { await new Promise((r) => setTimeout(r, 200)); try { w75.close(); } catch (e) { /* best effort */ } }
 })();
 section("v677: Customers is Network, Who buys is Clients, Associates stays, and Map is Coverage");

@@ -235,7 +235,7 @@ export async function run({ ok, pageWork }) {
       const stuck = () => ({ state: "installing", addEventListener: () => {} });
       const cold = (fresh) => fresh && (opts.redundant || opts.hang);
       const REG = (scope, fresh) => ({ scope, installing: cold(fresh) ? (opts.hang ? stuck() : dying()) : null, waiting: null, active: cold(fresh) ? null : { state: "activated" },
-        pushManager: { getSubscription: async () => st.sub, subscribe: async (o) => { st.subscribed.push(o); st.sub = SUB; return SUB; } } });
+        pushManager: { getSubscription: async () => st.sub, subscribe: async (o) => { if (opts.subFail) throw new Error("Registration failed - push service not available"); st.subscribed.push(o); st.sub = SUB; return SUB; } } });
       const p = await richOwnerPage({ pageWork,
         before(w) {
           w.PushManager = function PushManager() {};
@@ -301,14 +301,14 @@ export async function run({ ok, pageWork }) {
     const bF = await bell({ answer: "denied", ua: FOX });
     bF.sw.click(); await bF.p.work.quiet();
     const nF = bF.p.d.getElementById("alertNote").textContent, kF = bF.p.d.getElementById("keepNoteA");
-    ok(/Firefox, open the menu, then Settings, Site permissions, Notifications/.test(nF) && !/App info/.test(nF),
+    ok(/Firefox, tap the lock at the left of the address bar and allow Notifications, or open the menu, Settings, Site permissions, Notifications/.test(nF) && !/App info/.test(nF),
       "refused in Firefox on Android, the note names Firefox's own Site permissions, not an app's App info: " + nF);
     ok(!kF.hidden && /To save Salt Admin as an app: Tap the three dots, then Add app to Home screen/.test(kF.textContent),
       "and until Salt Admin is saved there, the row under it says how Firefox on Android saves it: " + kF.textContent);
-    const bB = await bell({ answer: "denied", ua: BRAVE, brave: true });
+    const bB = await bell({ answer: "granted", ua: BRAVE, brave: true, subFail: true });
     bB.sw.click(); await bB.p.work.quiet();
     ok(/Use Google services for push messaging/.test(bB.p.d.getElementById("alertNote").textContent),
-      "refused in Brave on a computer, the note says to allow Google's push service first: " + bB.p.d.getElementById("alertNote").textContent);
+      "allowed in Brave on a computer but refused by its push service, the note says to allow Google's push service: " + bB.p.d.getElementById("alertNote").textContent);
     ok(b5.p.d.getElementById("keepNoteA").hidden, "and an installed Salt Admin is not told how to install itself");
     const b8 = await bell({ redundant: true });
     b8.sw.click(); await b8.p.work.quiet();

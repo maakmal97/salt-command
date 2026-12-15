@@ -77,5 +77,19 @@
 "file": "master/salt_command.html",
 "find": "<meta name=\"color-scheme\" content=\"dark\">\n",
 "replace": ""
+},
+{
+"section": "Salt Admin notifications: its own worker",
+"name": "Salt Admin's Brave failure unexplained",
+"file": "stmt/owner.js",
+"find": "var bf=DEVICE.notifyFail(DEVD);",
+"replace": "var bf='';"
+},
+{
+"section": "v675: a customer's order wakes",
+"name": "the Desk tells an iPhone twice",
+"file": "master/salt_command.html",
+"find": "+(DEVICE_ENGINE.notifyNone(dv)==='iosTab'?'':keep));",
+"replace": "+keep);"
 }
 ]

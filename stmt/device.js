@@ -12,7 +12,7 @@
  * deviceOf reads what the browser says of itself; the page passes it in ({ua, platform, touch, standalone, brave}), so the suite
  * drives every pairing without a browser. A way is a CODE: the Desk and Salt Admin say NOTIFY[code] and INSTALL[code] with fill()
  * ({app} the surface's name, {browser} the browser's); the Counter says its own words for the same codes (stmt/words.js, nfy.<code>
- * and inst.<code>), every word it shows being keyed there. Each function reads only its arguments, so a page may carry it as text.
+ * and keep.*), every word it shows being keyed there. Each function reads only its arguments, so a page may carry it as text.
  * No backslash and no backtick anywhere in this file: the statements site ships it inside its own script. */
 const DEVICE_ENGINE=(function(){
 /* the device. An iPad asking for the desktop site says Macintosh and has touch points; an iPhone is iOS in every browser, since
@@ -21,7 +21,9 @@ function deviceOf(e){
   e=e||{};
   var ua=String(e.ua||''), touch=+e.touch||0;
   var ipad=/iPad/.test(ua)||((String(e.platform||'')==='MacIntel'||/Macintosh/.test(ua))&&touch>1);
-  var ios=ipad||/iPhone|iPod/.test(ua), android=!ios&&/Android/.test(ua);
+  /* an Android browser asking for the desktop site says Linux (Samsung Internet on a Galaxy tablet does by default): Samsung still names
+     itself, and any other is a touch screen on an ARM Linux that is no Chromebook */
+  var ios=ipad||/iPhone|iPod/.test(ua), android=!ios&&(/Android|SamsungBrowser/.test(ua)||(/Linux/.test(ua)&&!/CrOS/.test(ua)&&touch>0&&/arm|aarch64/i.test(String(e.platform||''))));
   var m=/OS ([0-9]+)[_.]([0-9]+)/.exec(ios?ua:''), v=/Version[/]([0-9]+)[.]([0-9]+)/.exec(ios?ua:'');
   var iosv=m?+m[1]*100+(+m[2]):v?+v[1]*100+(+v[2]):0;   /* 1604 is iOS 16.4 */
   var os=ios?'ios':android?'android':/CrOS/.test(ua)?'chromeos':/Windows/.test(ua)?'windows':/Macintosh|Mac OS X/.test(ua)?'mac':/Linux/.test(ua)?'linux':'other';
@@ -45,16 +47,22 @@ function notifyWay(d){
     if(d.installed) return 'droidApp';
     return d.browser==='samsung'?'droidSamsung':d.browser==='firefox'?'droidFirefox':'droidTab';
   }
-  if(d.installed) return 'deskApp';
-  return d.browser==='safari'?'macSafari':d.browser==='firefox'?'deskFirefox':d.browser==='brave'?'deskBrave':'deskTab';
+  if(d.installed) return d.os==='mac'&&d.browser==='safari'?'macApp':'deskApp';
+  return d.browser==='safari'?'macSafari':d.browser==='firefox'?'deskFirefox':'deskTab';
 }
 /* where this browser cannot take them at all: an app's own browser, an iOS too old, an iOS tab (the Home Screen app can), or a
    browser with no push, pointed at those that have it */
 function notifyNone(d){
   d=d||{};
   if(d.browser==='inapp') return 'inapp';
-  if(d.os==='ios') return d.iosv&&d.iosv<1604?'iosOld':'iosTab';
+  if(d.os==='ios') return (d.iosv&&d.iosv<1604)||d.installed?'iosOld':'iosTab';
   return 'none';
+}
+/* where the question was answered yes and the subscription still failed: Brave on a computer refuses every one until Google's push
+   service is allowed in its settings; elsewhere nothing is known, so '' */
+function notifyFail(d){
+  d=d||{};
+  return d.browser==='brave'&&d.os!=='android'&&d.os!=='ios'?'deskBrave':'';
 }
 /* THE WAY TO SAVE IT AS AN APP. Every iOS browser from 16.4 adds to the Home Screen from Share. Each Android browser names its own
    menu's line; a computer's Chrome, Edge and Brave show an install mark in the address bar, Safari on a Mac adds to the Dock, and
@@ -75,16 +83,17 @@ var NOTIFY={
   inapp:'This app’s own browser cannot show notifications. Open this page in Safari or Chrome, then turn them on there.',
   iosOld:'Notifications need iOS 16.4 or later. Update the iPhone or iPad in Settings, General, Software Update.',
   iosTab:'On an iPhone or iPad they come only to the app on the Home Screen. Tap Share, then Add to Home Screen, open {app} from the new icon, and turn them on there.',
-  iosApp:'Open the iPhone’s Settings, then Notifications, then {app}, and turn on Allow Notifications. Then tap again.',
+  iosApp:'Open Settings, then Notifications, then {app}, and turn on Allow Notifications. Then tap again.',
   droidApp:'Touch and hold the icon you opened {app} from, tap App info, then Notifications, turn them on, and tap again.',
   droidTab:'Tap the mark at the left of the address bar, then Permissions, and allow Notifications. If none arrive, open the phone’s Settings, Apps, {browser}, Notifications, and turn them on.',
   droidSamsung:'In Samsung Internet, open the menu, then Settings, Sites and downloads, Notifications, and allow this site. If none arrive, open the phone’s Settings, Apps, Samsung Internet, Notifications.',
-  droidFirefox:'In Firefox, open the menu, then Settings, Site permissions, Notifications, and allow this site. If none arrive, open the phone’s Settings, Apps, Firefox, Notifications.',
+  droidFirefox:'In Firefox, tap the lock at the left of the address bar and allow Notifications, or open the menu, Settings, Site permissions, Notifications. If none arrive, open the phone’s Settings, Apps, Firefox, Notifications.',
   deskApp:'Open the app’s menu at the top right, then App info or Site settings, and set Notifications to Allow. The computer’s own notification settings must allow {browser} too.',
   deskTab:'Click the mark at the left of the address bar, then Site settings, and set Notifications to Allow. The computer’s own notification settings must allow {browser} too.',
   deskBrave:'Brave needs Google’s push service for these: open Settings, Privacy and security, turn on Use Google services for push messaging, restart Brave, then allow Notifications from the mark at the left of the address bar.',
-  deskFirefox:'Click the mark at the left of the address bar, clear the blocked Notifications, and tap again. The computer’s own notification settings must allow Firefox too.',
+  deskFirefox:'Click the mark at the left of the address bar, clear the blocked Notifications, and try again. The computer’s own notification settings must allow Firefox too.',
   none:'This browser cannot take notifications. Chrome, Edge, Safari, Firefox and Samsung Internet can.',
+  macApp:'Open the Mac’s System Settings, then Notifications, then {app}, and allow notifications.',
   macSafari:'In Safari, open Settings, Websites, Notifications, and set this site to Allow. The Mac’s System Settings, Notifications must allow Safari too.'
 };
 var INSTALL={
@@ -108,6 +117,6 @@ function say(line, d, app){
   return String(line||'').replace(/[{]app[}]/g, app||'this app').replace(/[{]browser[}]/g, BROWSER[d.browser]||'the browser')
     .replace(/[{]kind[}]/g, d.kind==='computer'?'computer':d.kind==='tablet'?'tablet':'phone');
 }
-return {deviceOf:deviceOf, notifyWay:notifyWay, notifyNone:notifyNone, installWay:installWay, NOTIFY:NOTIFY, INSTALL:INSTALL, BROWSER:BROWSER, say:say};
+return {deviceOf:deviceOf, notifyWay:notifyWay, notifyNone:notifyNone, notifyFail:notifyFail, installWay:installWay, NOTIFY:NOTIFY, INSTALL:INSTALL, BROWSER:BROWSER, say:say};
 })();
 export default DEVICE_ENGINE;

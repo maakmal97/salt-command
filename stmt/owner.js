@@ -10892,7 +10892,7 @@ export const OWNER_JS = `
       var sub=await alertSubFor(reg,k.key);
       await alertFile(sub);
       alertPaint(true,'Salt Admin rings this phone for what waits on your decision.');
-    }catch(e){ alertPaint(false,(e&&e.message)||'Notifications could not be turned on. Try again.'); }
+    }catch(e){ var bf=DEVICE.notifyFail(DEVD); alertPaint(false,bf?DEVICE.say(DEVICE.NOTIFY[bf],DEVD,'Salt Admin'):(e&&e.message)||'Notifications could not be turned on. Try again.'); }   /* 16 Dec 2026: Brave on a computer says why */
   }
   async function alertTurnOff(){
     var b=document.getElementById('alertOff'); b.disabled=true;

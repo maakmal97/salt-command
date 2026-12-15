@@ -614,8 +614,8 @@ const aLead = (id, parts) => '<p class="amb-lead" id="' + id + '"' + (parts ? ' 
 /* 16 Dec 2026: the device engine as the page's script carries it, built once */
 export const DEVICE_JS = "var DEVICE=(function(){var NOTIFY=" + JSON.stringify(DEVICE_ENGINE.NOTIFY) + ",INSTALL=" + JSON.stringify(DEVICE_ENGINE.INSTALL)
   + ",BROWSER=" + JSON.stringify(DEVICE_ENGINE.BROWSER) + ";\n"
-  + ["deviceOf", "notifyWay", "notifyNone", "installWay", "say"].map((k) => "var " + k + "=" + String(DEVICE_ENGINE[k]) + ";\n").join("")
-  + "return {deviceOf:deviceOf,notifyWay:notifyWay,notifyNone:notifyNone,installWay:installWay,say:say,NOTIFY:NOTIFY,INSTALL:INSTALL,BROWSER:BROWSER};})();";
+  + ["deviceOf", "notifyWay", "notifyNone", "notifyFail", "installWay", "say"].map((k) => "var " + k + "=" + String(DEVICE_ENGINE[k]) + ";\n").join("")
+  + "return {deviceOf:deviceOf,notifyWay:notifyWay,notifyNone:notifyNone,notifyFail:notifyFail,installWay:installWay,say:say,NOTIFY:NOTIFY,INSTALL:INSTALL,BROWSER:BROWSER};})();";
 /* 15 NOV 2026, THE MOVE TO AMBIENT (his answers of 14 Nov 2026: light and dark follow each device). ONE HEAD FOR EVERY PAGE THE SITE SERVES:
    no data-theme on the root, so Ambient follows the device; the page says it is drawn for both schemes, and the browser bar takes Lagoon's
    base in each (AMB_THEME, read out of the carried tokens by tools/stmt-style.mjs, never typed). The Night and Tide head script, its store
@@ -7049,7 +7049,7 @@ const CLIENT_JS = `
       var r=await api('/push/subscribe',{endpoint:sub.endpoint, keys:j&&j.keys?{p256dh:j.keys.p256dh, auth:j.keys.auth}:null});
       if(mine!==ticket) return;
       if(r.body.ok){ draft.pushed=true; draft.pushDone=true; pushOffSet(false); } else { var rb=r.body; draft.pushNote=function(){ return wErr(rb,'push.notRecorded'); }; }
-    }catch(e){ draft.pushNote=Wk('push.fail'); }
+    }catch(e){ draft.pushNote=DEVICE.notifyFail(DEVD)?Wk('nfy.'+DEVICE.notifyFail(DEVD)):Wk('push.fail'); }   /* 16 Dec 2026: Brave on a computer says why */
     drawOrder();
   }
 
