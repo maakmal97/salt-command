@@ -20804,7 +20804,7 @@ await (async () => {
   const env = { ORDERBOOK: bk.ns, STMT: kv };
   const ORIGIN = "https://k7m3p2.example";
   const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
-  const st = { answer: "default", sub: null };
+  const st = { answer: "default", sub: null, order: [] };
   let win = null;
   try {
     win = new JSDOM(landingPage(u, "n9r5", null), { url: ORIGIN + "/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
@@ -20815,11 +20815,11 @@ await (async () => {
       const reg = { pushManager: { subscribe: async () => (st.sub = { endpoint: "https://push.example/s9r5", toJSON: () => ({ keys: null }), unsubscribe: async () => true }),
         getSubscription: async () => st.sub } };
       w.PushManager = function () {};
-      w.Notification = { get permission() { return st.answer === "granted" ? "granted" : "default"; }, requestPermission: async () => st.answer };
+      w.Notification = { get permission() { return st.answer === "granted" ? "granted" : "default"; }, requestPermission: () => { st.order.push("ask"); return Promise.resolve(st.answer); } };
       Object.defineProperty(w.navigator, "serviceWorker", { configurable: true, value: {
         register: async () => reg, ready: Promise.resolve(reg), getRegistration: async () => reg, addEventListener: () => {} } });
       w.fetch = async (q, o) => { o = o || {}; const p = String(q);
-        if (p === "/push/key") return new Response(JSON.stringify({ ok: true, key: "BA", configured: true }), { headers: { "content-type": "application/json" } });
+        if (p === "/push/key") { st.order.push("key"); return new Response(JSON.stringify({ ok: true, key: "BA", configured: true }), { headers: { "content-type": "application/json" } }); }
         return site(p, { method: o.method || "GET", headers: Object.assign({ "user-agent": EDGE }, o.headers), body: o.body }); };
     } }).window;
     const D = win.document;
@@ -20838,6 +20838,8 @@ await (async () => {
     btn("Turn on").click();
     ok(await until(() => /Permission was not given/.test(card.textContent + D.getElementById("pOrder").textContent) && !!btn("Turn on")),
       "the first Turn on was refused, and the page said so: " + JSON.stringify(card.textContent));
+    /* 15 Dec 2026 (a Samsung Galaxy's installed app would not turn on): the tap asks before it waits on /push/key, in the tap's own moment */
+    ok(st.order[0] === "ask" && st.order.indexOf("key") > 0, "the tap asks the browser before it fetches /push/key: " + JSON.stringify(st.order));
     st.answer = "granted";
     btn("Turn on").click();
     ok(await until(() => /On[.] This computer is told when your order changes, when we write to you, and while goods you have received are unpaid: every hour for three days, then three times a day[.]/.test(card.textContent) && !!btn("Turn off")),

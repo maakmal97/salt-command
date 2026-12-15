@@ -6965,12 +6965,15 @@ const CLIENT_JS = `
     var mine=ticket;
     draft.pushNote='';   /* S9 fix: a refusal from before is not this try's */
     try{
-      var k=await (await fetch('/push/key',{cache:'no-store'})).json();
-      if(!k.key||!k.configured){ draft.pushNote=Wk('push.siteOff'); drawOrder(); return; }
       /* v693: THE ASK COMES FIRST. Registering a service worker before it meant a browser that
          refuses the registration never got as far as the question, which only a tap puts (S4), so
-         that silence would waste the one tap. Nothing is installed on a phone whose reader says no. */
-      var perm=await Notification.requestPermission();
+         that silence would waste the one tap. Nothing is installed on a phone whose reader says no.
+         15 Dec 2026: and before /push/key too, in the tap's own moment: a Chromium browser (Samsung
+         Internet among them) may refuse, unseen, a question put once that moment has passed */
+      var asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());
+      var k=await (await fetch('/push/key',{cache:'no-store'})).json();
+      if(!k.key||!k.configured){ draft.pushNote=Wk('push.siteOff'); drawOrder(); return; }
+      var perm=await asked;
       if(perm!=='granted'){ draft.pushNote=Wk('push.denied'); drawOrder(); return; }
       await navigator.serviceWorker.register('/sw.js?u='+encodeURIComponent(user));
       /* S1 1.9, 24 SEP 2026: a registration is not yet an active worker, and Chromium refuses to subscribe

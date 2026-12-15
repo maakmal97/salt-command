@@ -1,0 +1,3 @@
+[
+ {"name":"the Counter's ask waits on the key","file":"stmt/page.js","find":"      var asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());\n      var k=await (await fetch('/push/key',{cache:'no-store'})).json();","replace":"      var k=await (await fetch('/push/key',{cache:'no-store'})).json();\n      var asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());"}
+]
