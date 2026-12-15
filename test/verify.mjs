@@ -53267,5 +53267,10 @@ await (async () => {
   await (await import("./held-memo.mjs")).run({ ok });
 })();
 
+section("15 Dec 2026: Rust R0: engine/pinned.mjs answered by the compiled crate through the one loader, under a switch that reads js unset, compares both bodies' printed text at both, and a binary that is its lock");
+await (async () => {
+  await (await import("./engine-wasm.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

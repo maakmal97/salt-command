@@ -1,0 +1,83 @@
+/* test/engine-wasm.mjs: R0 OF THE RUST PLAN (docs/plan-engine-rust.html; 15 Dec 2026). engine/pinned.mjs answered by the crate
+   engine-rs through the one loader, engine/wasm.mjs, under its switch. Proved red by test/engine-wasm.mutations.json, one of whose
+   needles is in the crate itself (tools/section.mjs rebuilds a lane's binary for it). */
+import { readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+export async function run({ ok }) {
+  const W = await import("../engine/wasm.mjs");
+  const { isPinned, PINNED_CODES } = await import("../engine/pinned.mjs");
+  const { lockFaults } = await import("../tools/wasm.mjs");
+  const was = { mode: globalThis.SALT_ENGINE, strict: globalThis.SALT_ENGINE_STRICT };
+  const put = (mode, strict) => { globalThis.SALT_ENGINE = mode; globalThis.SALT_ENGINE_STRICT = strict; };
+  try {
+    /* W1: unset is js, the engine of record, and the compiled module is not even made */
+    put(undefined, undefined);
+    const envSet = typeof process !== "undefined" && process.env.SALT_ENGINE;
+    if (!envSet) {
+      ok(W.engineMode("A") === "js" && W.engineMode("B") === "js", "W1 the switch unset reads js for every group");
+      const before = W.made();
+      isPinned("CJ4-OKR"); isPinned("nothing");
+      ok(!before && !W.made(), "W1 at js, a call to isPinned never instantiates the compiled engine");
+    }
+    put("A=both,B=js");
+    ok(W.engineMode("A") === "both" && W.engineMode("B") === "js" && W.engineMode("C") === "js", "W1 a per-group switch names each group, and a group it does not name reads js");
+    put("wasm-ish");
+    ok(W.engineMode("A") === "js", "W1 a value the switch does not know reads js");
+
+    /* W2: every party code in the book, each pinned code and what sits under it, and the edges, answered the same by both bodies */
+    const book = JSON.parse(readFileSync(resolve(REPO, "ledger", "book.json"), "utf8"));
+    const codes = new Set();
+    JSON.stringify(book, (k, v) => { if (typeof v === "string" && /^[A-Z]{2}\d-[A-Z]{3}/.test(v)) codes.add(v); return v; });
+    for (const p of PINNED_CODES) for (const t of [p, p + "-R", p + "-2-XYZ", p + "X", p.slice(0, -1), p.toLowerCase(), " " + p, p + "-", p + "-\uD800", "é" + p]) codes.add(t);
+    const cases = [...codes, "", "-", "CJ4", null, undefined, 7, {}, ["CJ4-OKR"]];
+    put("both", "1");
+    let thrown = null;
+    try { for (const c of cases) isPinned(c); } catch (e) { thrown = e.message; }
+    ok(thrown === null && Object.keys(W.differences()).length === 0, `W2 the compiled isPinned answers as the JavaScript on ${cases.length} codes, the book's and the edges${thrown ? ": " + thrown : ""}`);
+    put("wasm");
+    const rustSays = cases.map((c) => isPinned(c));
+    put("js");
+    const jsSays = cases.map((c) => isPinned(c));
+    ok(JSON.stringify(rustSays) === JSON.stringify(jsSays) && rustSays.filter(Boolean).length >= PINNED_CODES.length * 4, "W2 at wasm alone the compiled body gives the same answers, and finds every pinned code and those under it");
+    ok(W.made(), "W2 a call at both or wasm made the compiled engine");
+
+    /* W3: both catches a difference: it throws under strict, counts without, answers with the JavaScript, and compares a changed argument */
+    const wrong = W.switched("A", "test.wrong", (x) => x + 1, (x) => x + 2);
+    put("both", "1");
+    let caught = null;
+    try { wrong(1); } catch (e) { caught = e.message; }
+    ok(caught && /engine test\.wrong: JavaScript gave 2/.test(caught), "W3 at both, strict, a different answer throws and names the export");
+    put("both", "0");
+    const before = (W.differences()["test.wrong"] || 0);
+    ok(wrong(1) === 2 && W.differences()["test.wrong"] === before + 1, "W3 at both, not strict, the JavaScript answers and the difference is counted");
+    const writes = W.switched("A", "test.writes", (o) => { o.n = 1; return 0; }, (o) => 0);
+    const n0 = W.differences()["test.writes"] || 0;
+    writes({});
+    ok(W.differences()["test.writes"] === n0 + 1, "W3 at both, an argument changed by one body and not the other is a difference");
+    const same = W.switched("A", "test.same", (o) => { o.n = 1; return { a: 1, b: 2 }; }, (o) => { o.n = 1; return { a: 1, b: 2 }; });
+    const keyOrder = W.switched("A", "test.order", () => ({ a: 1, b: 2 }), () => ({ b: 2, a: 1 }));
+    const s0 = W.differences()["test.same"] || 0, k0 = W.differences()["test.order"] || 0;
+    same({}); keyOrder();
+    ok((W.differences()["test.same"] || 0) === s0 && W.differences()["test.order"] === k0 + 1, "W3 the comparison is the printed text: the same change agrees, the same keys in another order do not");
+    const thrower = W.switched("A", "test.throws", () => { throw new Error("refused: no"); }, () => { throw new Error("refused: no"); });
+    let tj = null; try { thrower(); } catch (e) { tj = e.message; }
+    ok(tj === "refused: no" && !W.differences()["test.throws"], "W3 the same refusal from both is no difference, and the JavaScript's is thrown");
+
+    /* W4: the binary is its crate, read with no Rust installed; W5: the Workers take the module by import, Node reads the file */
+    const faults = lockFaults();
+    ok(faults.length === 0, "W4 engine-rs/pkg/salt_engine.wasm and its sources are tools/wasm.lock.json's" + (faults.length ? ": " + faults.join("; ") : ""));
+    const pkg = JSON.parse(readFileSync(resolve(REPO, "package.json"), "utf8"));
+    const cond = pkg.imports && pkg.imports["#salt-engine-binary"];
+    const workerFile = cond && cond.workerd && readFileSync(resolve(REPO, cond.workerd), "utf8");
+    ok(cond && Object.keys(cond)[0] === "workerd" && /^import \w+ from "\.\.\/engine-rs\/pkg\/salt_engine\.wasm";$/m.test(workerFile || "") && cond.default === "./engine/wasm-binary.node.mjs",
+      "W5 the Workers' condition comes first and imports the compiled module statically; every other runtime reads the file");
+  } finally {
+    put(was.mode, was.strict);
+    if (was.mode === undefined) delete globalThis.SALT_ENGINE;
+    if (was.strict === undefined) delete globalThis.SALT_ENGINE_STRICT;
+  }
+}
