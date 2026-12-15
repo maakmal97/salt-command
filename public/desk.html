@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="7d3e0375cbdc6153";
+var SALT_BUILD_ID="f81404438ff9f4c3";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -8601,6 +8601,28 @@ function placeKey(s){
   return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
     .split(' ').filter(Boolean).map(w=>PLACE_ABBR[w]||w).join(' ');
 }
+/* 13 Dec 2026 (his word: "the marker locality point is consistent in format for those written by hand"): ONE SPELLING ON THE POINT.
+   A locality typed by hand is filed in the spelling the lists carry: the first given spelling sharing its place key (his list,
+   an area, a district, then one already filed), else its own words tidied: spaces closed, the short forms written for kampung,
+   taman, bandar, jalan, sungai, bukit and batu spelled out, each word capitalised, a short word typed in capitals (KLCC, OUG) kept
+   so, and a word holding a figure (SS2) in capitals. The place key is unchanged, so what the lists and the gazetteer accept is too. */
+const PLACE_SPELL={kg:'Kampung',kpg:'Kampung',tmn:'Taman',bdr:'Bandar',jln:'Jalan',sg:'Sungai',sgi:'Sungai',bkt:'Bukit',bt:'Batu'};
+const PLACE_LOWER=['dan','di','de'];
+function placeShape(s){
+  return String(s==null?'':s).normalize('NFC').replace(/\.(?=[A-Za-z])/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map((w,i)=>{
+    const bare=w.replace(/\.+$/,''),low=bare.toLowerCase();
+    if(PLACE_SPELL[low])return PLACE_SPELL[low];
+    if(/\d/.test(bare))return bare.toUpperCase();
+    if(bare.length<=4&&/[A-Z]/.test(bare)&&bare===bare.toUpperCase())return bare;
+    if(i>0&&PLACE_LOWER.indexOf(low)>=0)return low;
+    return low.charAt(0).toUpperCase()+low.slice(1);
+  }).filter(Boolean).join(' ');
+}
+function placeCanon(s,names){
+  const k=placeKey(s);
+  if(k)for(const n of names||[])if(typeof n==='string'&&n.trim()&&placeKey(n)===k)return n.trim();
+  return placeShape(s);
+}
 function placeBare(k){const w=k.split(' ');while(w.length>1&&PLACE_GENERIC.indexOf(w[0])>=0)w.shift();return w.join(' ');}
 function placeCandidates(s){
   const out=[],add=k=>{if(k&&k.length>=3&&out.indexOf(k)<0)out.push(k);};
@@ -8732,7 +8754,7 @@ return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEnt
         CORRECT_NUM_NN:CORRECT_NUM_NN,CORRECT_DATE:CORRECT_DATE,CORRECT_BOOL:CORRECT_BOOL,
         CORRECT_CODE:CORRECT_CODE,CORRECT_TEXT:CORRECT_TEXT,HANDOVER:HANDOVER,
         ADDID_APPOINTS:ADDID_APPOINTS,BUCKET_SFX:BUCKET_SFX,isBucket:isBucket,ownerCode:ownerCode,ownsCode:ownsCode,partyOwedRM:partyOwedRM,standingRow:standingRow,accountStanding:accountStanding,appointBucket:appointBucket,addIdPlan:addIdPlan,bookR2:bookR2,claimAlloc:claimAlloc,TRIP_RE:TRIP_RE,tripRows:tripRows,tripFault:tripFault,
-        vaultPendingOk:vaultPendingOk,vaultRekeyMap:vaultRekeyMap,vaultMapMerge:vaultMapMerge,renamePairs:renamePairs,renameInBook:renameInBook,placeKey:placeKey,placeBare:placeBare,placeCandidates:placeCandidates};
+        vaultPendingOk:vaultPendingOk,vaultRekeyMap:vaultRekeyMap,vaultMapMerge:vaultMapMerge,renamePairs:renamePairs,renameInBook:renameInBook,placeKey:placeKey,placeBare:placeBare,placeCandidates:placeCandidates,placeShape:placeShape,placeCanon:placeCanon};
 })();
 /* ==== END ENGINE position ==== */
 /* ==== ENGINE pricing: generated from engine/pricing.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
@@ -13469,7 +13491,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1601","d":"16 Dec 2026","t":"NOTIFICATIONS TURN ON FROM AN INSTALLED APP ON ANDROID","n":["<b>THE QUESTION COMES WITH THE TAP.</b> Turn on in Salt Admin (Shop > This device) and the Counter's bell now ask the browser at the moment of the tap. Before, they first waited on the site's key, and a Chromium browser such as Samsung Internet may answer a question put after the tap with a refusal it never shows.","<b>A REFUSAL SAYS WHERE THE SWITCH IS.</b> In Salt Admin installed on an Android phone, a refusal now says to touch and hold the app's icon, tap App info, then Notifications. A phone already refused is not asked again, and a question closed without an answer is no longer called a refusal.","<b>NO SWITCH HELD FOR GOOD.</b> A notification worker that fails to start, or has not started in 15 seconds, now frees the switch with a note, in Salt Admin and on the Counter. Before, the switch stayed greyed until the page was reloaded."]}];
+const evolution=[{"v":"v1602","d":"16 Dec 2026","t":"A LOCALITY TYPED BY HAND FILES IN THE LIST'S OWN SPELLING","n":["<b>ONE SPELLING PER PLACE.</b> A locality typed at Add ID, Amend ID or Place on the map, in Salt Admin or on the Desk, is now filed in the place list's own spelling: the official list first, then one already filed, else the words tidied with short forms such as Kg and Tmn spelled out. What a place is accepted as is unchanged.","<b>PERAK AND MELAKA READY TO LIST.</b> The place list and gazetteer builders now take Perak and Melaka. The lists themselves are not rebuilt in this version: that needs GeoNames' Malaysia file, run on the laptop."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13636,7 +13658,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='16 Dec 2026, 01:21 KL';
+const LAST_UPDATED='16 Dec 2026, 02:24 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -16697,7 +16719,13 @@ const PLACE_WORDS={rd:'Road',jln:'Jalan',sg:'Sungai',bkt:'Bukit',bdr:'Bandar',tm
 const placeTidy=t=>String(t||'').replace(/\b([A-Za-z]+)\b\.?/g,(m,w)=>PLACE_WORDS[w.toLowerCase()]||m);
 /* the locality travels with a point as its third element; Salt Admin bundles these two (tools/maker-geosync.mjs) */
 const placeLocality=pl=>String(pl==null?'':pl).split(',')[0].trim();
-const geoWhere=(pt,pl)=>{const l=placeLocality(pl).slice(0,60);return pt&&l&&!/^(location )?(to be confirmed|tbc)$/i.test(l)?[pt[0],pt[1],l]:pt;};
+/* 13 Dec 2026 (his word: a locality written by hand is filed in the list's own format): the point's locality takes the spelling of
+   the official place it names (his list, an area, a district, then one already filed), else its own words tidied (placeCanon) */
+const geoWhere=(pt,pl)=>{const l=placeLocality(pl).slice(0,60);return pt&&l&&!/^(location )?(to be confirmed|tbc)$/i.test(l)?[pt[0],pt[1],POSITION_ENGINE.placeCanon(l,placeNames()).slice(0,60)]:pt;};
+function placeNames(){
+  return PLACE_LIST.map(x=>x.n).concat(AREAS.map(a=>a.short),AREAS.map(areaName),DISTRICTS.map(d=>d.name),
+    Object.keys(PLACED).map(c=>PLACED[c]&&PLACED[c][2]).filter(w=>typeof w==='string'&&w.trim()));
+}
 function placeWords(loc,lat,lng){
   const parts=loc?[loc]:[];
   if(lat!=null){const r=areaOf(lat,lng,loc);if(r.area)parts.push(r.area.short);if(r.district)parts.push(r.district.name);}

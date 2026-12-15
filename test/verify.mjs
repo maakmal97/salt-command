@@ -15151,14 +15151,17 @@ await (async () => {
     geo31(2, "Seg Town", "", 2.7012, 101.9456, "P", "PPL", "05"),
     geo31(3, "Qqqton", "", 3.0, 101.5, "P", "PPL", "12"),
     geo31(4, "Qqqton", "", 3.2, 101.7, "P", "PPL", "14"),
-    geo31(5, "Farville", "", 5.4, 100.3, "P", "PPL", "07"),
+    geo31(5, "Farville", "", 5.4, 100.3, "P", "PPL", "09"),
     geo31(6, "Wetville", "", 3.05, 101.45, "H", "STM", "12"),
     geo31(7, "Taman Zedd Heights", "", 2.95, 101.75, "L", "LCTY", "12"),
+    /* 13 Dec 2026 (his word: "include for the state of Perak and Melaka"): Perak's and Melaka's places are kept too */
+    geo31(8, "Pkville", "", 4.6, 101.08, "P", "PPL", "07"),
+    geo31(9, "Mkville", "", 2.2, 102.25, "P", "PPL", "04"),
   ].join("\n") + "\n");
   const run31 = spawnSync(process.execPath, [join(REPO, "tools", "gazfetch.mjs"), "--from", f31("MY.txt"), "--out", f31("gaz.json")], { encoding: "utf8" });
   const G31 = run31.status === 0 ? JSON.parse(readFileSync(f31("gaz.json"), "utf8")) : { packed: "", names: -1 };
-  ok(run31.status === 0 && G31.places === 5 && /^(?:[0-9a-f]{7}[0-9a-z]{4})+$/.test(G31.packed) && G31.packed.length === G31.names * 11 && !/zedville|qqqton|seg town/i.test(JSON.stringify(G31)),
-    "the builder keeps the populated places and localities of the core states only, each name hashed beside a packed point, no name in the file: " + (run31.status === 0 ? G31.places + " places, " + G31.names + " names" : (run31.stdout + run31.stderr).slice(-200)));
+  ok(run31.status === 0 && G31.places === 7 && /^(?:[0-9a-f]{7}[0-9a-z]{4})+$/.test(G31.packed) && G31.packed.length === G31.names * 11 && !/zedville|qqqton|seg town|pkville|mkville/i.test(JSON.stringify(G31)),
+    "the builder keeps the populated places and localities of the core states, Perak and Melaka only, each name hashed beside a packed point, no name in the file: " + (run31.status === 0 ? G31.places + " places, " + G31.names + " names" : (run31.stdout + run31.stderr).slice(-200)));
   const live31 = JSON.parse(readFileSync(join(REPO, "geo", "gazetteer.json"), "utf8"));
   ok(/^(?:[0-9a-f]{7}[0-9a-z]{4})+$/.test(live31.packed) && live31.packed.length === live31.names * 11 && live31.names > 4000 && live31.licence === "CC BY 4.0" && /GeoNames/.test(live31.attribution),
     "the committed list has the same shape, GeoNames under CC BY 4.0: " + live31.names + " names");
