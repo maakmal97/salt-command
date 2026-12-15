@@ -10846,6 +10846,25 @@ export const OWNER_JS = `
     if(!j||!j.keys) throw new Error('This phone gave no notification keys. Try again.');
     await refs('/all/push/subscribe',{endpoint:sub.endpoint, keys:{p256dh:j.keys.p256dh, auth:j.keys.auth}});
   }
+  /* 16 Dec 2026: the site's key, read once when the page opens and kept, so a tap knows whether the site can take a subscription before it
+     asks (a question put for a site with no key was answered for nothing, and a Block given then stayed). A failed read is read again */
+  var alertKeyRead=null, alertKeyNow=null;
+  function alertKeyGet(){
+    return alertKeyRead||(alertKeyRead=fetch('/push/key',{cache:'no-store'}).then(function(r){ return r.json(); })
+      .then(function(j){ alertKeyNow=j||{}; return alertKeyNow; }, function(e){ alertKeyRead=null; throw e; }));
+  }
+  /* 16 Dec 2026: the key a subscription was made with, against the one the site publishes now. One that cannot be read is taken for the
+     same; a different one means the push service refuses every wake, so the phone said On and never rang */
+  function alertSame(sub,k){
+    try{ var a=sub&&sub.options&&sub.options.applicationServerKey; if(!a) return true; var x=new Uint8Array(a), y=alertKey(k);
+      if(x.length!==y.length) return false; for(var i=0;i<x.length;i++) if(x[i]!==y[i]) return false; return true; }catch(e){ return true; }
+  }
+  /* the phone's subscription for this key: one made with another key is dropped, on the site first, and made again */
+  async function alertSubFor(reg,k){
+    var sub=await reg.pushManager.getSubscription();
+    if(sub&&!alertSame(sub,k)){ try{ await refs('/all/push/unsubscribe',{endpoint:sub.endpoint}); }catch(e){} await sub.unsubscribe(); sub=null; }
+    return sub||(await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:alertKey(k)}));
+  }
   async function alertTurnOn(){
     var a=document.getElementById('alertOn'); a.disabled=true;
     try{
@@ -10854,13 +10873,17 @@ export const OWNER_JS = `
          browser (Samsung Internet among them) may answer a question put after the tap's moment has passed with a refusal it never shows.
          A phone already refused is not asked: the browser would answer at once and the steps below are the way back */
       if(Notification.permission==='denied'){ alertPaint(false,alertRefused('denied')); return; }
+      /* 16 Dec 2026: a site already read as having no key is not asked for */
+      if(alertKeyNow&&(!alertKeyNow.key||!alertKeyNow.configured)){ alertKeyRead=null; alertKeyGet().catch(function(){}); alertPaint(false,'Notifications are not set up on the site yet.'); return; }
       var asked=Promise.resolve(Notification.requestPermission());
-      var k=await (await fetch('/push/key',{cache:'no-store'})).json();
+      /* read afresh at the tap, after the ask: a key changed since the page opened is the one subscribed with */
+      alertKeyRead=null;
+      var k=await alertKeyGet();
       if(!k.key||!k.configured){ alertPaint(false,'Notifications are not set up on the site yet.'); return; }
       var perm=await asked;
       if(perm!=='granted'){ alertPaint(false,alertRefused(perm)); return; }
       var reg=await alertActive(await navigator.serviceWorker.register('/all/sw.js',{scope:'/all'}));
-      var sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:alertKey(k.key)}));
+      var sub=await alertSubFor(reg,k.key);
       await alertFile(sub);
       alertPaint(true,'Salt Admin rings this phone for what waits on your decision.');
     }catch(e){ alertPaint(false,(e&&e.message)||'Notifications could not be turned on. Try again.'); }
@@ -10873,12 +10896,17 @@ export const OWNER_JS = `
       alertPaint(false,'Notifications are off on this phone.');
     }catch(e){ alertPaint(true,(e&&e.message)||'Notifications could not be turned off. Try again.'); }
   }
-  /* on opening: a phone already subscribed says On, and files the subscription again so a record the site lost is put back */
+  /* on opening: a phone already subscribed says On, and files the subscription again so a record the site lost is put back; one made with
+     a key the site no longer publishes is made again first (16 Dec 2026), with no question, since the answer is already yes */
   async function alertRead(){
     try{
-      if(!alertCan()||Notification.permission!=='granted') return;
+      if(!alertCan()) return;
+      var kr=alertKeyGet().catch(function(){ return null; });   /* a failed read only skips the key's comparison */
+      if(Notification.permission!=='granted') return;
       var reg=await navigator.serviceWorker.getRegistration('/all'), sub=alertIsAdmin(reg)?await reg.pushManager.getSubscription():null;
       if(!sub) return;
+      var k=await kr;
+      if(k&&k.key&&k.configured&&!alertSame(sub,k.key)) sub=await alertSubFor(reg,k.key);
       await alertFile(sub);
       alertPaint(true);
     }catch(e){ /* the row stays Off; a tap on Turn on tries again */ }
