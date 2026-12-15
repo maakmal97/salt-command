@@ -81,7 +81,10 @@ const PWA_BLOCK = [
   /* SALT DESK (his Q6 of 28 Sep 2026): the name a home screen shows, here and in the manifest's name and short_name;
      the page's <title> is Salt Desk too since 24 Oct 2026 (his word), and is the anchor this block is put after. A manifest change bumps CACHE in public/sw.js */
   '<meta name="apple-mobile-web-app-title" content="Salt Desk">',
-  '<link rel="manifest" href="manifest.webmanifest">',
+  /* 16 Dec 2026: WITH ITS COOKIE. A manifest is fetched without credentials unless the link asks, and the desk's whole host is behind
+     Cloudflare Access, so the bare fetch met the sign-in's redirect and Chrome, Edge, Brave and Samsung Internet found no manifest:
+     no install, only a shortcut that opened in a tab. Salt Admin's own manifest has asked the same way since 19 Sep 2026 */
+  '<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">',
   '<link rel="apple-touch-icon" href="icon-180.png">',
   '<script>',
   '/* A stable, opaque per-device id so the cloud queue keeps this phone\'s entries under',
