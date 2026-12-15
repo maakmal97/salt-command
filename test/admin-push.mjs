@@ -235,13 +235,14 @@ export async function run({ ok, pageWork }) {
       const stuck = () => ({ state: "installing", addEventListener: () => {} });
       const cold = (fresh) => fresh && (opts.redundant || opts.hang);
       const REG = (scope, fresh) => ({ scope, installing: cold(fresh) ? (opts.hang ? stuck() : dying()) : null, waiting: null, active: cold(fresh) ? null : { state: "activated" },
-        pushManager: { getSubscription: async () => st.sub, subscribe: async (o) => { st.subscribed.push(o); st.sub = SUB; return SUB; } } });
+        pushManager: { getSubscription: async () => st.sub, subscribe: async (o) => { if (opts.subFail) throw new Error("Registration failed - push service not available"); st.subscribed.push(o); st.sub = SUB; return SUB; } } });
       const p = await richOwnerPage({ pageWork,
         before(w) {
           w.PushManager = function PushManager() {};
           /* the order of the ask and the key's fetch, read back: the ask must come in the tap's own moment, before any wait (15 Dec 2026) */
           w.Notification = { get permission() { return st.perm; }, requestPermission: () => { st.asked++; st.order.push("ask"); st.inTap.push(st.tapping); st.perm = st.answer === "default" ? "default" : st.answer; return Promise.resolve(st.answer); } };
           if (opts.ua) Object.defineProperty(w.navigator, "userAgent", { value: opts.ua, configurable: true });
+          if (opts.brave) Object.defineProperty(w.navigator, "brave", { value: {}, configurable: true });
           if (opts.standalone) w.matchMedia = (q) => ({ matches: /standalone/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
           Object.defineProperty(w.navigator, "serviceWorker", { configurable: true, value: {
             addEventListener: (t, f) => st.listeners.push([t, f]),
@@ -277,7 +278,7 @@ export async function run({ ok, pageWork }) {
       "Turn off tells the site to forget the endpoint, drops the phone's own subscription and says Off: " + JSON.stringify([b1.posts().map((x) => x.route), b1.unsub, b1.state()]));
     const b2 = await bell({ answer: "denied" });
     b2.sw.click(); await b2.p.work.quiet();
-    ok(b2.asked === 1 && b2.regs.length === 0 && b2.posts().length === 0 && b2.state() === "Off" && /did not allow/.test(b2.p.d.getElementById("alertNote").textContent),
+    ok(b2.asked === 1 && b2.regs.length === 0 && b2.posts().length === 0 && b2.state() === "Off" && /blocked here/.test(b2.p.d.getElementById("alertNote").textContent),
       "a refusal at the browser's question registers nothing, files nothing and says why: " + JSON.stringify([b2.regs, b2.posts(), b2.p.d.getElementById("alertNote").textContent]));
     /* ---- 15 Dec 2026: a Samsung Galaxy's installed Salt Admin would not turn on ---- */
     ok(same(b1.inTap, [true]), "the tap asks the browser inside the tap's own moment, before any wait: " + JSON.stringify(b1.inTap));
@@ -294,6 +295,21 @@ export async function run({ ok, pageWork }) {
     b7.sw.click(); await b7.p.work.quiet();
     ok(b7.regs.length === 0 && /closed without an answer/.test(b7.p.d.getElementById("alertNote").textContent),
       "a question closed without an answer is not called a refusal: " + b7.p.d.getElementById("alertNote").textContent);
+    /* ---- 16 Dec 2026: every device and browser its own way, from the device engine (test/device-ways.mjs holds the engine's matrix) ---- */
+    const FOX = "Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0";
+    const BRAVE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    const bF = await bell({ answer: "denied", ua: FOX });
+    bF.sw.click(); await bF.p.work.quiet();
+    const nF = bF.p.d.getElementById("alertNote").textContent, kF = bF.p.d.getElementById("keepNoteA");
+    ok(/Firefox, tap the lock at the left of the address bar and allow Notifications, or open the menu, Settings, Site permissions, Notifications/.test(nF) && !/App info/.test(nF),
+      "refused in Firefox on Android, the note names Firefox's own Site permissions, not an app's App info: " + nF);
+    ok(!kF.hidden && /To save Salt Admin as an app: Tap the three dots, then Add app to Home screen/.test(kF.textContent),
+      "and until Salt Admin is saved there, the row under it says how Firefox on Android saves it: " + kF.textContent);
+    const bB = await bell({ answer: "granted", ua: BRAVE, brave: true, subFail: true });
+    bB.sw.click(); await bB.p.work.quiet();
+    ok(/Use Google services for push messaging/.test(bB.p.d.getElementById("alertNote").textContent),
+      "allowed in Brave on a computer but refused by its push service, the note says to allow Google's push service: " + bB.p.d.getElementById("alertNote").textContent);
+    ok(b5.p.d.getElementById("keepNoteA").hidden, "and an installed Salt Admin is not told how to install itself");
     const b8 = await bell({ redundant: true });
     b8.sw.click(); await b8.p.work.quiet();
     ok(b8.state() === "Off" && !b8.sw.disabled && b8.posts().length === 0 && /did not start the notification worker/.test(b8.p.d.getElementById("alertNote").textContent),

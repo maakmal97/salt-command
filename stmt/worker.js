@@ -54,6 +54,7 @@ import { endpointId, pushKeys, wakeCustomer, wakeEveryone, wakeOwner, OWNER_KIND
 import { linkMessage, signInMessage, totalsLine, monthNameOf } from "./send.js";
 import { ICON_PNG_B64, ICON_SIZE, ADMIN_ICON_PNG_B64, TAB_ICON_PNG_B64, ADMIN_TAB_ICON_PNG_B64 } from "./icons.js";
 import { FONTS } from "./fonts.js";
+import { AMB_THEME } from "./statement-css.js";
 import { refusal, clip } from "./words.js";
 import { PK_TTL, PK_ALGS, PK_ID_RE, PKT_RE, pkKey, pkdPrefix, pkdKey, b64u, unb64, mintChallenge, spendChallenge, clientOk, authOk, sigOk, wrapShape, handleOf } from "./passkey.js";
 import { takeSlip, keepSlip, slipTooBig, slipPub, readSlip, SLIP_ID_RE } from "./slip.js";
@@ -2053,8 +2054,11 @@ const worker = {
          is named for that, not for the ledger it reports on. */
       if (p === "/all/manifest.webmanifest") {
         if (m !== "GET" && m !== "HEAD") return json({ ok: false, error: "method not allowed" }, 405);
-        const own = { name: "Salt Admin", short_name: "Salt Admin", start_url: "/all", scope: "/all",
-          display: "standalone", orientation: "portrait", background_color: "#05080a", theme_color: "#05080a",
+        /* 16 Dec 2026 (his word: phones, tablets and laptops alike): no orientation, so a tablet or a laptop turns the app as it turns
+           everything else (portrait held an installed app upright on a tablet); the colours are Ambient's dark ground, which the page
+           draws since the move (#05080a was Night's), and the id is the start it always had, said, so no copy installed is taken for another */
+        const own = { id: "/all", name: "Salt Admin", short_name: "Salt Admin", start_url: "/all", scope: "/all",
+          display: "standalone", background_color: AMB_THEME.dark, theme_color: AMB_THEME.dark,
           icons: [{ src: "/icon-key.png", sizes: ICON_SIZE + "x" + ICON_SIZE, type: "image/png", purpose: "any maskable" }] };
         return new Response(JSON.stringify(own), { headers: Object.assign({}, HEADERS, {
           "content-type": "application/manifest+json; charset=utf-8", "cache-control": "no-store" }) });
@@ -2327,8 +2331,9 @@ const worker = {
         /* S3 3.11 (his D2): the saved app starts at /app, the Counter's own page in app mode. S3 fix: `id` holds the
            identity the old start_url gave every copy installed before (the site's root), or a browser would take the
            moved start_url for a new app and stop updating those */
+        /* 16 Dec 2026: no orientation, so a tablet or a laptop turns it; Ambient's dark ground, which the page draws (Salt Admin's says why) */
         id: "/", name: "Salt Counter", short_name: "Salt Counter", start_url: "/app", scope: "./",
-        display: "standalone", orientation: "portrait", background_color: "#05080a", theme_color: "#05080a",
+        display: "standalone", background_color: AMB_THEME.dark, theme_color: AMB_THEME.dark,
         icons: [{ src: "icon.png", sizes: ICON_SIZE + "x" + ICON_SIZE, type: "image/png", purpose: "any maskable" }]
       };
       return new Response(JSON.stringify(mf), { headers: Object.assign({}, HEADERS, {
