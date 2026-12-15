@@ -49,6 +49,7 @@ export const CHECKS = [
   ["the site's QR encoder is engine/qr.mjs", ["tools/qrsync.mjs", "--check"]],
   ["the pay code check is Salt QR's (stands down without it)", ["tools/paycrcsync.mjs", "--check"]],
   ["the site's distance is engine/geo.mjs", ["tools/geosite.mjs", "--check"]],
+  ["the site's device reading is engine/device.mjs", ["tools/devicesite.mjs", "--check"]],
   ["the extract is the book", ["tools/ledger.mjs", "--check"]],
 ];
 
