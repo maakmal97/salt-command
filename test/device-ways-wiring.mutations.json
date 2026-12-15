@@ -1,0 +1,81 @@
+[
+{
+"section": "Salt Admin notifications: its own worker",
+"name": "Salt Admin's refusal ignores the browser",
+"file": "stmt/owner.js",
+"find": "DEVICE.NOTIFY[DEVICE.notifyWay(DEVD)],DEVD,'Salt Admin')",
+"replace": "DEVICE.NOTIFY['droidApp'],DEVD,'Salt Admin')"
+},
+{
+"section": "Salt Admin notifications: its own worker",
+"name": "Salt Admin never says how to save it",
+"file": "stmt/owner.js",
+"find": "    alertRead();\n    keepNote();\n",
+"replace": "    alertRead();\n"
+},
+{
+"section": "Salt Admin notifications: its own worker",
+"name": "an installed Salt Admin told to install itself",
+"file": "stmt/owner.js",
+"find": "n.hidden=w==='done';",
+"replace": "n.hidden=false;"
+},
+{
+"section": "S3 3.12: an Install button",
+"name": "Edge, Firefox and Safari on a Mac fall to the old lines",
+"file": "stmt/page.js",
+"find": "w==='droidEdge'?'edge':w==='droidFirefox'?'fox':w==='macSafari'?'mac':",
+"replace": ""
+},
+{
+"section": "S3 3.12: an Install button",
+"name": "Firefox on Android shown no line",
+"file": "stmt/page.js",
+"find": "document.getElementById('keepFox').hidden=mode!=='fox';",
+"replace": "document.getElementById('keepFox').hidden=true;"
+},
+{
+"section": "S9 fix S9R-5",
+"name": "the Counter's refusal says no way",
+"file": "stmt/page.js",
+"find": "draft.pushNote=perm==='denied'?function(){",
+"replace": "draft.pushNote=false?function(){"
+},
+{
+"section": "Counter Batch C: the Counter's Look row",
+"name": "the Counter's none-here line is the old one",
+"file": "stmt/page.js",
+"find": "why=tw('nfy.'+DEVICE.notifyNone(DEVD),{browser:DEVICE.BROWSER[DEVD.browser]});",
+"replace": "why=tw('push.devNo');"
+},
+{
+"section": "v675: a customer's order wakes",
+"name": "the Desk's blocked line says no way",
+"file": "master/salt_command.html",
+"find": "return say('Alerts are blocked on this device. '+esc(DEVICE_ENGINE.say(DEVICE_ENGINE.NOTIFY[way],dv,'Salt Desk')));",
+"replace": "return say('Alerts are blocked for this site in the browser settings.');"
+},
+{
+"section": "v675: a customer's order wakes",
+"name": "the Desk never says how to save it",
+"file": "master/salt_command.html",
+"find": "return w==='done'?'':' To save the desk",
+"replace": "return true?'':' To save the desk"
+},
+{
+"section": "16 Dec 2026: every device",
+"build": true,
+"name": "the Desk's manifest fetched without its cookie",
+"file": "tools/build.mjs",
+"find": "<link rel=\"manifest\" href=\"manifest.webmanifest\" crossorigin=\"use-credentials\">",
+"replace": "<link rel=\"manifest\" href=\"manifest.webmanifest\">"
+},
+{
+"section": "16 Dec 2026: every device",
+"build": true,
+"name": "the Desk does not say it is dark",
+"file": "master/salt_command.html",
+"find": "<meta name=\"color-scheme\" content=\"dark\">\n",
+"replace": ""
+}
+]

@@ -43,7 +43,7 @@ export async function run({ ok, pageWork }) {
     const devList = A.d.querySelector("#thisDevice .amb-settings #devRows"), devLabels = devList ? [...devList.querySelectorAll('li[data-dev="own"] .amb-setting__name')].map((n) => n.textContent) : [];   /* 17 Nov 2026, the move to Ambient (Fable's review): This device is one list, the other devices' rows in it after these */
     const pushRow = devList && [...devList.querySelectorAll(".amb-setting")].find((r) => r.querySelector(".amb-setting__name").textContent === "Notifications");
     ok(!!devList && J(devLabels) === J(["Notifications"]) && !!pushRow && (pushRow.querySelector(".amb-setting__value") || {}).textContent === "Not here"
-      && /cannot receive notifications/.test(A.d.getElementById("devNote").textContent),
+      && /cannot take notifications[.] Chrome, Edge, Safari, Firefox and Samsung Internet can/.test(A.d.getElementById("devNote").textContent),
       "This device is a list of settings, Notifications (Tide theme gone, 15 Nov 2026, the move to Ambient); with none on this browser its row says Not here and the line under the list says why: " + J(devLabels));
     /* 22 Nov 2026 (the place head): the Orders tabs stand in the head, its first row, not in the list, and slide on one row (amb-segment--slide) where they once wrapped */
     const row = () => A.d.querySelector("#cHead > .otabs");

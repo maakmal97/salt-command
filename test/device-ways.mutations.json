@@ -1,0 +1,16 @@
+[
+{"name":"Samsung read as Chrome","file":"engine/device.mjs","find":"/SamsungBrowser/.test(ua)?'samsung':","replace":"false?'samsung':"},
+{"name":"an iPad asking for the desktop site read as a Mac","file":"engine/device.mjs","find":"&&touch>1);","replace":"&&touch>99);"},
+{"name":"iOS 15 taken for one that takes notifications","file":"engine/device.mjs","find":"d.iosv&&d.iosv<1604?'iosOld':d.installed","replace":"d.iosv&&d.iosv<1500?'iosOld':d.installed"},
+{"name":"an installed Android app sent to the browser's switch","file":"engine/device.mjs","find":"if(d.installed) return 'droidApp';","replace":"if(false) return 'droidApp';"},
+{"name":"Brave read as Chrome","file":"engine/device.mjs","find":"e.brave?'brave':","replace":"false?'brave':"},
+{"name":"Edge on Android given the plain menu","file":"engine/device.mjs","find":"d.browser==='edge'?'droidEdge':","replace":""},
+{"name":"an installed app told how to install","file":"engine/device.mjs","find":"if(d.installed) return 'done';","replace":"if(false) return 'done';"},
+{"name":"the Counter lacks Brave's words","file":"stmt/words.js","find":"\"nfy.deskBrave\":","replace":"\"nfy.deskBrav\":"},
+{"name":"the browser's name left as a slot","file":"engine/device.mjs","find":".replace(/[{]browser[}]/g, BROWSER[d.browser]||'the browser')","replace":""},
+{"name":"the page carries no browser names","file":"stmt/page.js","find":"\",BROWSER=\" + JSON.stringify(DEVICE_ENGINE.BROWSER)","replace":"\",BROWSER={}\""},
+{"name":"the Counter's manifest holds a tablet upright","file":"stmt/worker.js","find":"id: \"/\", name: \"Salt Counter\", short_name: \"Salt Counter\", start_url: \"/app\", scope: \"./\",\n        display: \"standalone\",","replace":"id: \"/\", name: \"Salt Counter\", short_name: \"Salt Counter\", start_url: \"/app\", scope: \"./\",\n        display: \"standalone\", orientation: \"portrait\","},
+{"name":"Salt Admin's manifest keeps the old black","file":"stmt/worker.js","find":"start_url: \"/all\", scope: \"/all\",\n          display: \"standalone\", background_color: AMB_THEME.dark,","replace":"start_url: \"/all\", scope: \"/all\",\n          display: \"standalone\", background_color: \"#000000\","},
+{"name":"the iPhone's clock drawn white again","file":"stmt/page.js","find":"'<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\">'","replace":"'<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">'"},
+{"name":"Salt Admin's manifest loses its id","file":"stmt/worker.js","find":"const own = { id: \"/all\", name","replace":"const own = { name"}
+]
