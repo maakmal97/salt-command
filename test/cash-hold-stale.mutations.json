@@ -322,5 +322,35 @@
   "file": "stmt/owner.js",
   "find": ":lastRead&&Number(lastRead.paid||0)+0.004>=held.beforePaid+held.amount?\"Discarded here. Check the order's paid figure.\"",
   "replace": ":false?\"Discarded here. Check the order's paid figure.\""
+ },
+ {
+  "name": "H8 a hold away from Ready draws no control (the line before 15 Dec 2026)",
+  "file": "stmt/owner.js",
+  "find": "var holdAway=!lot&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere=",
+  "replace": "var holdAway=false&&!lot&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere="
+ },
+ {
+  "name": "H8 the figures' read starts under a hold, drawing Agree live on a placed card",
+  "file": "stmt/owner.js",
+  "find": "      if(cashed&&makerCashHeld[order.id]) quoteStart=null;",
+  "replace": "      if(false&&cashed&&makerCashHeld[order.id]) quoteStart=null;"
+ },
+ {
+  "name": "H8 a hold away from Ready draws its controls but leaves the card's others live",
+  "file": "stmt/owner.js",
+  "find": "      if(cashed&&(makerCashHeld[order.id]||makerCashStorageError)) [].forEach.call(card.querySelectorAll('button,input,select'),function(n){",
+  "replace": "      if(cashed&&order.status==='ready'&&(makerCashHeld[order.id]||makerCashStorageError)) [].forEach.call(card.querySelectorAll('button,input,select'),function(n){"
+ },
+ {
+  "name": "H8 the line a landed Retry leaves is not drawn away from Ready",
+  "file": "stmt/owner.js",
+  "find": "var holdAway=!lot&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere=",
+  "replace": "var holdAway=!lot&&!!(makerCashHeld[order.id]), cashHere="
+ },
+ {
+  "name": "H8 a hold under Agree again draws no control",
+  "file": "stmt/owner.js",
+  "find": "var holdAway=!lot&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere=",
+  "replace": "var holdAway=!lot&&!againAck&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere="
  }
 ]

@@ -19,6 +19,7 @@
    H4 to H7 Salt Admin's Discard hold: drawn under a hold on an order done, cancelled, declined or written off, never an open one's; asked on the Sheet;
       forgotten only on the Desk's stale, never said not recorded where the order as read is paid to the hold's figure; on any refusal the hold stays,
       Retry cash and Discard hold drawn and live; Keep it sends nothing.
+   H8 (15 Dec 2026) the hold's controls are drawn at whatever stage the order stands, Agreed or placed as at Ready, Discard hold where it is written off.
    Every code, username and order id is invented (rule 2). Mutations: test/cash-hold-stale.mutations.json. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -122,7 +123,7 @@ export async function run({ ok, skip }) {
     const card = () => cardOf(d, HID);
     card(); await quiet();
     const act = (a) => { const c = card(); return c ? byAct(c, a) : null; };
-    return { w, d, posts, reads, card, act, quiet,
+    return { w, d, posts, reads, card, act, quiet, order,
       tick: async () => { now += 60000; for (const t of intervals.slice()) if (!t.off) t.f(); await quiet(); await quiet(); },
       kept: () => w.localStorage.getItem(HKEY),
       note: () => (card()?.querySelector("[data-maker-cash-status]")?.textContent || ""),
@@ -148,6 +149,35 @@ export async function run({ ok, skip }) {
     "H4 a hold restored on an order written off, done, cancelled or declined draws Retry cash and Discard hold, an ember row of the held cash's list and live while the card is shut: " + J(seen));
   ok(seen.open.retry && !seen.open.discard,
     "H4 a hold restored on an open order draws Retry cash and no Discard hold: " + J({ open: seen.open }));
+  /* 15 Dec 2026 (owed since v1587, the Opus review of its part 4): H8 a hold sits wherever the order now stands, not at Ready alone. An order moved back to
+     Agreed elsewhere, or placed, or Agreed and written off there, draws the hold's Retry cash (and its Discard hold where written off), live, every other
+     control of the card shut, as at Ready */
+  const away = {};
+  for (const [name, patch] of [["agreed", { status: "acknowledged" }], ["agreed, written off", { status: "acknowledged", writtenOff: WO }], ["placed", { status: "placed" }],
+    ["agree again", { status: "acknowledged", again: ["ack"] }], ["ready, agree again", { again: ["ack"] }]]) {
+    const p = await admin(patch);
+    try {
+      const c = p.card(), r = p.act("order.cash-retry"), x = p.act("order.cash-discard");
+      const others = c ? [...c.querySelectorAll("button,input,select")].filter((n) => !n.hasAttribute("data-maker-cash-retry") && !n.hasAttribute("data-maker-cash-discard")) : [];
+      away[name] = Object.assign(shape(p), { retryLive: !!r && !r.disabled, discardLive: !!x && !x.disabled, inRows: !!r && !!r.closest(".ocashrows"),
+        others: others.length, othersShut: others.every((n) => n.disabled), note: p.note() });
+    } finally { p.w.close(); }
+  }
+  ok(["agreed", "placed", "agree again", "ready, agree again"].every((k) => { const v = away[k]; return v.retry && v.retryLive && v.inRows && !v.discard && v.others > 0 && v.othersShut; }),
+    "H8 a hold on an order moved back to Agreed, placed, or with its Accept rejected and offered again (Agreed or Ready), draws Retry cash, live in the held cash's rows, no Discard hold, and every other control of the card shut, Agree again among them: " + J(away));
+  ok(away["agreed, written off"].retry && away["agreed, written off"].retryLive && away["agreed, written off"].discard && away["agreed, written off"].discardLive
+    && away["agreed, written off"].othersShut,
+    "H8 a hold on an order Agreed and written off draws Retry cash and Discard hold, both live, every other control shut: " + J(away["agreed, written off"]));
+  /* the review of 15 Dec 2026: Retry cash landing on an Agreed order leaves the line it lands with on the card, as at Ready, once the read shows the cash paid */
+  const h8r = await admin({ status: "acknowledged" }, (path) => Response.json(path.endsWith("/cash") ? { ok: true } : { ok: false, error: "fixture" }, { status: path.endsWith("/cash") ? 200 : 409 }));
+  let h8rs = null;
+  try {
+    h8r.order.paid = 50;
+    const b = h8r.act("order.cash-retry"); if (b) b.click(); await h8r.quiet(); await h8r.quiet();
+    h8rs = { posts: h8r.posts.map((x) => x.path.split("/").pop()), kept: h8r.kept(), note: h8r.note(), held: shape(h8r) };
+  } finally { h8r.w.close(); }
+  ok(!!h8rs && J(h8rs.posts) === J(["cash"]) && h8rs.kept === null && h8rs.note === "Recorded: RM 50.00 in cash. RM 0.00 still owed." && !h8rs.held.retry,
+    "H8 Retry cash landing on an Agreed order clears the hold and the card says what was recorded, as at Ready: " + J(h8rs));
 
   const h5 = await admin({ writtenOff: WO });
   let h5a = null, h5b = null;
