@@ -8,7 +8,7 @@
  *   node tools/wasm.mjs --check        the sources and the binary are the lock's; NEEDS NO RUST, so the gate and Workers Builds run it
  *   node tools/wasm.mjs --build        build the crate, copy the binary into pkg/, write the lock (a cloud or CI Linux build)
  *   node tools/wasm.mjs --reproduce    CI: build again and fail unless the bytes are the committed binary's (the round trip of D6)
- *   node tools/wasm.mjs --pull <run>   fetch CI's binary from a run's artifact "salt-engine-wasm" with gh, then check it against the sources
+ *   node tools/wasm.mjs --pull <run>   fetch CI's binary from a run's artifact "salt-engine-wasm" with gh, refused unless the run names these sources
  *   node tools/wasm.mjs --pad <bytes>  R0 item 6 only: a binary padded with generated code to about that size, written to engine-rs/target/pad.wasm
  *
  * Under --build a mutation lane (tools/section.mjs) rebuilds a mutated crate the same way, into the lane's own checkout. */
@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, copyFi
 import { resolve, dirname, relative, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -29,6 +29,12 @@ const rel = (p) => relative(REPO, p).split("\\").join("/");
 /* the crate's sources: every file under engine-rs but target/, pkg/ and the generated pad, in path order, line ends made LF so a
    Windows checkout hashes the same as CI's */
 export function sourceFiles(root = CRATE) {
+  /* git's list where there is one: tracked files and new ones not ignored, so build output and an ignored editor file never count */
+  const git = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z", "."], { cwd: root, encoding: "utf8" });
+  if (git.status === 0 && git.stdout) {
+    return [...new Set(git.stdout.split("\0").filter(Boolean).map((r) => r.split("\\").join("/")))]
+      .filter((r) => !r.startsWith("pkg/") && r !== "src/pad.rs" && existsSync(join(root, r))).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  }
   const out = [];
   const walk = (d) => {
     for (const e of readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
@@ -120,7 +126,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const fresh = binaryHash(out), lock = JSON.parse(readFileSync(LOCK, "utf8"));
     const f = lockFaults();
     if (fresh !== lock.binary) f.push(`this build's binary is ${fresh.slice(0, 12)}, the lock names ${lock.binary.slice(0, 12)}`);
-    if (process.env.SALT_WASM_OUT) { mkdirSync(process.env.SALT_WASM_OUT, { recursive: true }); copyFileSync(out, join(process.env.SALT_WASM_OUT, "salt_engine.wasm")); }
+    if (process.env.SALT_WASM_OUT) {
+      mkdirSync(process.env.SALT_WASM_OUT, { recursive: true });
+      copyFileSync(out, join(process.env.SALT_WASM_OUT, "salt_engine.wasm"));
+      writeFileSync(join(process.env.SALT_WASM_OUT, "sources"), sourcesHash() + "\n");
+    }
     if (f.length) fail(f.join("\n"));
     console.log(`ok: CI's build is the committed binary, byte for byte (${lock.bytes} bytes)`);
   } else if (mode === "--pull") {
@@ -128,6 +138,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const dir = join(tmpdir(), "salt-engine-pull-" + arg);
     rmSync(dir, { recursive: true, force: true });
     execFileSync("gh", ["run", "download", String(arg), "-n", "salt-engine-wasm", "-D", dir], { cwd: REPO, stdio: "inherit" });
+    /* the run names the sources it built from; a run of other sources is refused, never locked against these */
+    const built = existsSync(join(dir, "sources")) ? readFileSync(join(dir, "sources"), "utf8").trim() : null;
+    if (built !== sourcesHash()) fail(`run ${arg} built ${built ? "sources " + built.slice(0, 12) : "no named sources"}, this checkout's are ${sourcesHash().slice(0, 12)}: pull the run of this commit`);
     copyFileSync(join(dir, "salt_engine.wasm"), BINARY);
     const lock = writeLock();
     console.log(`pulled run ${arg}: ${lock.bytes} bytes, ${lock.binary.slice(0, 12)}; commit engine-rs/pkg and tools/wasm.lock.json with the change`);
