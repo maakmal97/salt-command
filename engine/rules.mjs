@@ -25,7 +25,9 @@ const RULES={
   /* 10 Nov 2026, his decision: salt's Floor carries the non-revenue salt, measured from the book at its last count, loss or landed lot (the snapshot engine's nrsShare, his answer H of 11 Nov 2026):
      the count shortfall, gifts and rewards with reward cover, and written off, over the units paid for, and a unit settled in kind is paid
      for. A book not named here keeps the COGS Floor. The Set Price and the Ceiling stay on COGS until he says. No semicolon here. */
-  nrsFloor:{salt:{shortfall:true,gifts:true,writtenOff:true}},
+  /* 16 Dec 2026, THE PROFIT ENGINE'S FLOOR (docs/plan-profit-engine.html, his answer 1 of 25 Nov 2026): gifts and rewards leave salt's Floor: they belong
+     to the reward scheme, paid from margin. The shortfall and written off stay. No semicolon here. */
+  nrsFloor:{salt:{shortfall:true,gifts:false,writtenOff:true}},
   /* 18 Oct 2026, his decision: the Floor is the order total rounded UP to the next multiple of this, RM 5. The engine's floorTotal reads
      it as the policy's `floorTo`, and costTotal is the same total to the sen for a reader that measures cost and not a price. No semicolon here. */
   floorTo:5,
@@ -445,5 +447,21 @@ const PRICE_LOCK_ON=false;
    nought, which is the latest lot alone. A version sets and changes it; nothing is written to the Book. No semicolon here. */
 const COST_MIN={salt:12.5, oil:10, candy:10, rice:100, gas:1};
 
-const PRICING_RULES={ RULES, PRICE_ENGINE, LADDER_BY, TIER_RULE, SHRINK_ATTRIB, COST_BASIS, PRICE_LOCK, PROFILE_RULE, PRICE, LADDER, PRICE_LOCK_ON, COST_MIN };
+/* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (docs/plan-profit-engine.html; his answers of 24 and 25 Nov 2026, and his pick of 16 Dec 2026: the Floor
+   part only, the list test left to the dynamic Median). A book's Floor is all it costs to sell a unit: the supply cost plus the demand cost,
+   times the size, up to the next RM 5. The demand cost is three things, gifts and rewards never among them:
+     shrink    the units that leave and earn nothing, on the supply cost. `measured` reads the book (the snapshot's nrsShare over RULES.nrsFloor's
+               categories, at its last count, loss or lot); `fixed` is a share he states (ask 9: oil and rice 20%, in place of their measured
+               57.5% and 23.2%). A book not named carries none (candy until he has checked its count and given his word; gas, none measured).
+     credit    money out on credit, a share of the price: PRICE_ENGINE.moneyRate times the days from handover to payment, weighted by the goods,
+               over the rows paid in full by the same day the shrink is measured at, so it stands still between those days. `false` drops it.
+     delivery  RM an order delivered, and handling RM an order handled (ask 2): nought until he types them; an order's share is the delivered
+               share of orders times delivery, plus handling, added once an order to the Floor alone, never to COGS, the Median or the Ceiling.
+   The Median Price and the Ceiling stay where they are struck (the supply cost and his intel); a partner pays his own schedule. A change is a
+   version: this file, then node tools/engine.mjs --sync. No semicolon in this object. */
+const PROFIT_RULE={
+  demand:{shrink:{salt:{measured:true}, oil:{fixed:0.2}, rice:{fixed:0.2}}, credit:true, deliveryRM:0, handlingRM:0}
+};
+
+const PRICING_RULES={ RULES, PRICE_ENGINE, LADDER_BY, TIER_RULE, SHRINK_ATTRIB, COST_BASIS, PRICE_LOCK, PROFILE_RULE, PRICE, LADDER, PRICE_LOCK_ON, COST_MIN, PROFIT_RULE };
 export default PRICING_RULES;
