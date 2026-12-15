@@ -7199,13 +7199,17 @@ export const OWNER_JS = `
       /* 17 Nov 2026 (the order-changes plan, version 2): a payment he records is the Change sheet's; Money received is drawn for what waits on him alone,
          their claims and cash held with its Undo */
       var claimsWaiting=(order.payments||[]).some(function(p){ return p&&p.claim==='waiting'; }), cashHeld=!!(makerCashHeld[order.id]||makerCashStorageError||makerCashSaid[order.id]);
-      if(!againAck&&(order.status==='acknowledged'||order.status==='ready')&&(claimsWaiting||(order.imported!==true&&order.status==='ready'&&cashHeld))){
+      /* 15 Dec 2026 (owed since v1587, the Opus review of its part 4): a hold kept on this device draws its Retry cash (and, on an order written off, its
+         Discard hold) at whatever stage the order now stands, not at Ready alone: an order moved back to Agreed elsewhere, or written off there, kept the
+         hold shutting the card and the Orders poll with no control to clear it; the line its Retry or Refresh leaves (makerCashSaid) is drawn there too */
+      var holdAway=!lot&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere=(!againAck&&order.imported!==true&&order.status==='ready'&&cashHeld)||holdAway;
+      if(cashHere||(!againAck&&(order.status==='acknowledged'||order.status==='ready')&&claimsWaiting)){
         /* 15 Oct 2026: MONEY RECEIVED IS ONE BLOCK, in the order the money comes: their claim answered, a payment into the bank, then cash at the handover (Ready only).
            Since 16 Oct 2026 the bank and the cash are one amount and two tiles (makerPayControl). 2 Nov 2026: a part of his decision, its claims rows */
         var money=part(null,'omoney'), moneyHead=el('h2','amb-section',WORD.moneyReceived), claims=aGroup(null,'oclaims');
         money.setAttribute('aria-label',WORD.moneyReceived);
         moneyHead.setAttribute('data-sect','money'); moneyHead.tabIndex=-1; money.appendChild(moneyHead); money.appendChild(claims);
-        (order.payments||[]).filter(function(payment){ return payment.claim==='waiting'; }).forEach(function(payment){
+        (!againAck&&(order.status==='acknowledged'||order.status==='ready')?order.payments||[]:[]).filter(function(payment){ return payment.claim==='waiting'; }).forEach(function(payment){
           /* a claim above what the order still owes is money he recorded another way: the Desk's Received, already recorded */
           var onBook=payOnBook(order,payment);
           /* 12 Oct 2026 (Phase 2b, his decision 4 of 11 Oct): a claim's Received and its Not found ask on the page's Sheet, restating who and how much, and
@@ -7225,7 +7229,7 @@ export const OWNER_JS = `
           });
           makerAskTag(order,lost,'lost-'+payment.at);
         });
-        if(order.status==='ready'&&cashHeld&&order.imported!==true){ makerCashControls(money,order); cashed=true; }
+        if(cashHere){ makerCashControls(money,order); cashed=true; }
       }
       /* the stage he rejected, offered again, and Not needed: rows of his decision */
       makerAgain(card,order,acts);
@@ -7239,6 +7243,8 @@ export const OWNER_JS = `
       if(cashed&&(makerCashHeld[order.id]||makerCashStorageError)) [].forEach.call(card.querySelectorAll('button,input,select'),function(n){
         if(!n.hasAttribute('data-maker-cash-undo')&&!n.hasAttribute('data-maker-cash-retry')&&!n.hasAttribute('data-maker-cash-discard')) n.disabled=true; });
       makerCardFoot(card,acts,order.id,cashed,false);
+      /* 15 Dec 2026: a hold shuts the card, so the figures' read, which draws Agree after the shut above, does not start under one */
+      if(cashed&&makerCashHeld[order.id]) quoteStart=null;
       /* 16 Nov 2026 (Ambient, place G): the card's answer line and its acts stand in the record's one foot, over the stage's pill */
       var mfoot=card.querySelector(':scope > .maker-foot'); if(mfoot) lead.insertBefore(mfoot,lead.firstChild);
       card.appendChild(lead);
@@ -10840,6 +10846,25 @@ export const OWNER_JS = `
     if(!j||!j.keys) throw new Error('This phone gave no notification keys. Try again.');
     await refs('/all/push/subscribe',{endpoint:sub.endpoint, keys:{p256dh:j.keys.p256dh, auth:j.keys.auth}});
   }
+  /* 16 Dec 2026: the site's key, read once when the page opens and kept, so a tap knows whether the site can take a subscription before it
+     asks (a question put for a site with no key was answered for nothing, and a Block given then stayed). A failed read is read again */
+  var alertKeyRead=null, alertKeyNow=null;
+  function alertKeyGet(){
+    return alertKeyRead||(alertKeyRead=fetch('/push/key',{cache:'no-store'}).then(function(r){ return r.json(); })
+      .then(function(j){ alertKeyNow=j||{}; return alertKeyNow; }, function(e){ alertKeyRead=null; throw e; }));
+  }
+  /* 16 Dec 2026: the key a subscription was made with, against the one the site publishes now. One that cannot be read is taken for the
+     same; a different one means the push service refuses every wake, so the phone said On and never rang */
+  function alertSame(sub,k){
+    try{ var a=sub&&sub.options&&sub.options.applicationServerKey; if(!a) return true; var x=new Uint8Array(a), y=alertKey(k);
+      if(x.length!==y.length) return false; for(var i=0;i<x.length;i++) if(x[i]!==y[i]) return false; return true; }catch(e){ return true; }
+  }
+  /* the phone's subscription for this key: one made with another key is dropped, on the site first, and made again */
+  async function alertSubFor(reg,k){
+    var sub=await reg.pushManager.getSubscription();
+    if(sub&&!alertSame(sub,k)){ try{ await refs('/all/push/unsubscribe',{endpoint:sub.endpoint}); }catch(e){} await sub.unsubscribe(); sub=null; }
+    return sub||(await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:alertKey(k)}));
+  }
   async function alertTurnOn(){
     var a=document.getElementById('alertOn'); a.disabled=true;
     try{
@@ -10848,13 +10873,17 @@ export const OWNER_JS = `
          browser (Samsung Internet among them) may answer a question put after the tap's moment has passed with a refusal it never shows.
          A phone already refused is not asked: the browser would answer at once and the steps below are the way back */
       if(Notification.permission==='denied'){ alertPaint(false,alertRefused('denied')); return; }
+      /* 16 Dec 2026: a site already read as having no key is not asked for */
+      if(alertKeyNow&&(!alertKeyNow.key||!alertKeyNow.configured)){ alertKeyRead=null; alertKeyGet().catch(function(){}); alertPaint(false,'Notifications are not set up on the site yet.'); return; }
       var asked=Promise.resolve(Notification.requestPermission());
-      var k=await (await fetch('/push/key',{cache:'no-store'})).json();
+      /* read afresh at the tap, after the ask: a key changed since the page opened is the one subscribed with */
+      alertKeyRead=null;
+      var k=await alertKeyGet();
       if(!k.key||!k.configured){ alertPaint(false,'Notifications are not set up on the site yet.'); return; }
       var perm=await asked;
       if(perm!=='granted'){ alertPaint(false,alertRefused(perm)); return; }
       var reg=await alertActive(await navigator.serviceWorker.register('/all/sw.js',{scope:'/all'}));
-      var sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:alertKey(k.key)}));
+      var sub=await alertSubFor(reg,k.key);
       await alertFile(sub);
       alertPaint(true,'Salt Admin rings this phone for what waits on your decision.');
     }catch(e){ alertPaint(false,(e&&e.message)||'Notifications could not be turned on. Try again.'); }
@@ -10867,12 +10896,17 @@ export const OWNER_JS = `
       alertPaint(false,'Notifications are off on this phone.');
     }catch(e){ alertPaint(true,(e&&e.message)||'Notifications could not be turned off. Try again.'); }
   }
-  /* on opening: a phone already subscribed says On, and files the subscription again so a record the site lost is put back */
+  /* on opening: a phone already subscribed says On, and files the subscription again so a record the site lost is put back; one made with
+     a key the site no longer publishes is made again first (16 Dec 2026), with no question, since the answer is already yes */
   async function alertRead(){
     try{
-      if(!alertCan()||Notification.permission!=='granted') return;
+      if(!alertCan()) return;
+      var kr=alertKeyGet().catch(function(){ return null; });   /* a failed read only skips the key's comparison */
+      if(Notification.permission!=='granted') return;
       var reg=await navigator.serviceWorker.getRegistration('/all'), sub=alertIsAdmin(reg)?await reg.pushManager.getSubscription():null;
       if(!sub) return;
+      var k=await kr;
+      if(k&&k.key&&k.configured&&!alertSame(sub,k.key)) sub=await alertSubFor(reg,k.key);
       await alertFile(sub);
       alertPaint(true);
     }catch(e){ /* the row stays Off; a tap on Turn on tries again */ }

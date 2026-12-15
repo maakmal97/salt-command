@@ -13287,7 +13287,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1603","d":"16 Dec 2026","t":"THE NAMES PANEL OPENS ONE WAY","n":["<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.","<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.","<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."]}];
+const evolution=[{"v":"v1605","d":"16 Dec 2026","t":"THE NAMES PANEL OPENS ONE WAY","n":["<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.","<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.","<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13454,7 +13454,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='16 Dec 2026, 02:24 KL';
+const LAST_UPDATED='16 Dec 2026, 03:26 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -22188,8 +22188,8 @@ async function ordAlertDraw(note){
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||typeof Notification==='undefined')
     return say('This browser cannot take alerts. On an iPhone, open the desk from the Home Screen: Share, then Add to Home Screen.');
   if(Notification.permission==='denied')return say('Alerts are blocked for this site in the browser settings.');
-  let sub=null;try{sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription();}catch(e){}
-  if(sub){ordKeyToSw(saltWriteKey());ordTopicsSync(sub);return say('<b>Alerts on</b> for this device: a customer\'s order, a row waiting for your approval, and the morning round.','<button type="button" class="salt-ghost" data-alert="test">Send a test</button><button type="button" class="salt-ghost" data-alert="off">Turn off</button>','on');}
+  let sub=null;try{const sw=navigator.serviceWorker,reg=sw.getRegistration?await sw.getRegistration():await ordReady();sub=reg?await reg.pushManager.getSubscription():null;}catch(e){}
+  if(sub){ordKeyToSw(saltWriteKey());ordTopicsSync(sub);ordKeyCheck(sub);return say('<b>Alerts on</b> for this device: a customer\'s order, a row waiting for your approval, and the morning round.','<button type="button" class="salt-ghost" data-alert="test">Send a test</button><button type="button" class="salt-ghost" data-alert="off">Turn off</button>','on');}
   say('Alerts are off on this device.','<button type="button" class="salt-ghost" data-alert="on">Alert me</button>','off');
 }
 /* v759: the one-a-load upgrade. It is fire and forget: a subscription that is already wide enough is
@@ -22198,13 +22198,37 @@ let ordTopicsDone=false;
 function ordTopicsSync(sub){if(ordTopicsDone||!sub||!sub.endpoint)return;ordTopicsDone=true;
   /* its own call, because the switch's post() is a local of ordAlertAct and a draw is not a tap */
   try{fetch('push/subscribe',{method:'POST',headers:qHeaders(),body:JSON.stringify({endpoint:sub.endpoint,topics:ALERT_TOPICS})});}catch(e){}}
+/* 16 Dec 2026: the key a subscription was made with, against the one the desk publishes now. A key that cannot be read is taken for
+   the same, since nothing better is known; a different one means the push service refuses every wake, so the subscription is made again */
+function ordSameKey(sub,k){try{const a=sub&&sub.options&&sub.options.applicationServerKey;if(!a)return true;const x=new Uint8Array(a),y=ordB64(k);
+  if(x.length!==y.length)return false;for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true;}catch(e){return true;}}
+/* 16 Dec 2026: ready never settles while no worker activates; past 15 s it is a refusal, so the buttons come back */
+function ordReady(){return Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('the alert worker did not start')),15000))]);}
+/* 16 Dec 2026: a subscription made with a key the desk no longer publishes is made again on opening, once a load, with no tap: the
+   browser's answer is already yes, and the old endpoint is dropped on the Worker first. Fire and forget, as ordTopicsSync */
+let ordKeyChecked=false,ordKeyJob=null;
+function ordKeyCheck(sub){if(ordKeyChecked||!sub)return;ordKeyChecked=true;ordKeyJob=ordKeyRedo(sub);}
+async function ordKeyRedo(sub){
+  try{const kj=await (await fetch('push/key',{cache:'no-store'})).json();if(!kj||!kj.key||ordSameKey(sub,kj.key))return;
+    const reg=await ordReady();
+    try{await fetch('push/unsubscribe',{method:'POST',headers:qHeaders(),body:JSON.stringify({endpoint:sub.endpoint})});}catch(e){}
+    await sub.unsubscribe();
+    const s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ordB64(kj.key)});
+    await fetch('push/subscribe',{method:'POST',headers:qHeaders(),body:JSON.stringify({endpoint:s.endpoint,topics:ALERT_TOPICS})});
+  }catch(e){/* the switch still reads its own state on the next draw */}}
 async function ordAlertAct(what){
+  /* 16 Dec 2026: THE ASK COMES WITH THE TAP, as on the Counter and Salt Admin since v1601: it waited on the worker and the subscription,
+     and a Chromium browser (Samsung Internet among them) may refuse, unseen, a question put after the tap's moment */
+  let asked=null;
+  if(what==='on'){try{asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());}catch(e){asked=Promise.resolve('default');}}
   const box=document.getElementById('ordAlert');if(box)box.querySelectorAll('button').forEach(b=>b.disabled=true);
+  /* a re-subscription the opening began is finished first, so a Turn off is never undone behind it */
+  if(ordKeyJob){try{await ordKeyJob;}catch(e){}ordKeyJob=null;}
   const post=async(path,body)=>{const go=()=>fetch(path,{method:'POST',headers:qHeaders(),body:JSON.stringify(body)});
     let r=await go();if(r.status===401&&saltAskWriteKey())r=await go();return r;};
   let note='';
   try{
-    const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription();
+    const reg=await ordReady(), sub=await reg.pushManager.getSubscription();
     if(what==='off'){
       if(sub){await post('push/unsubscribe',{endpoint:sub.endpoint});await sub.unsubscribe();}
       note='Nothing will wake this device.';
@@ -22213,13 +22237,14 @@ async function ordAlertAct(what){
       note=!r.ok?'The desk refused to send (http '+r.status+').'
         :j.sent?'Test sent: a banner should appear within a few seconds.'
         :'Nothing was sent ('+esc(j.note||j.error||'no subscription on file')+'). Turn alerts off and on again.';
-    }else if(await Notification.requestPermission()!=='granted'){
+    }else if(await asked!=='granted'){
       note='Permission was not given, so nothing can be sent.';
     }else{
       const kj=await (await fetch('push/key',{cache:'no-store'})).json();
       if(!kj||!kj.key)note='This desk has no push key, so there is nothing to subscribe to.';
       else{
-        const s=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ordB64(kj.key)});
+        let old=sub;if(old&&!ordSameKey(old,kj.key)){try{await post('push/unsubscribe',{endpoint:old.endpoint});}catch(e){}await old.unsubscribe();old=null;}
+        const s=old||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ordB64(kj.key)});
         const r=await post('push/subscribe',{endpoint:s.endpoint,topics:ALERT_TOPICS});
         if(r.ok){await ordKeyToSw(saltWriteKey());ordTopicsDone=true;note='A customer\'s order wakes this device within a minute, and a row waiting for your approval with it.';}
         else{await s.unsubscribe();note='The desk refused the subscription (http '+r.status+').';}
