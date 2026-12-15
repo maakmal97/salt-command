@@ -48,10 +48,13 @@ export function withText(text, fn) {
 
 const counts = new Map();
 export const differences = () => Object.fromEntries(counts);
+/* every export under the switch, by name, with its group: tools/engine-fuzz.mjs drives each one that has a recipe (R4) */
+export const registered = new Map();
 const show = (v) => { try { return v === undefined ? "undefined" : JSON.stringify(v); } catch (e) { return "unprintable: " + e.message; } };
 const copy = (v) => (v && typeof v === "object" ? structuredClone(v) : v);
 /* one export under the switch: name for the count, the group it switches with, its two bodies */
 export function switched(group, name, jsBody, rustBody) {
+  registered.set(name, { group });
   return function (...args) {
     const mode = engineMode(group);
     if (mode === "js") return jsBody.apply(this, args);
@@ -65,6 +68,9 @@ export function switched(group, name, jsBody, rustBody) {
     if (a !== b) {
       counts.set(name, (counts.get(name) || 0) + 1);
       if (strict()) throw new Error(`engine ${name}: JavaScript gave ${a.slice(0, 300)}, Rust gave ${b.slice(0, 300)}`);
+      /* the Workers' seven days are read from this line in the Worker's log: the export's name and its count, never its arguments,
+         which can carry a row (D7, R8: named by entry id, never by row) */
+      if (counts.get(name) === 1 || counts.get(name) % 100 === 0) console.warn(`engine both: ${name} differs (${counts.get(name)} in this isolate)`);
     }
     if (jErr) throw jErr;
     return j;
