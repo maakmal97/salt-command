@@ -29,7 +29,8 @@ export async function run({ ok }) {
     ok(W.engineMode("A") === "js", "W1 a value the switch does not know reads js");
 
     /* W2: every party code in the book, each pinned code and what sits under it, and the edges, answered the same by both bodies */
-    const book = JSON.parse(readFileSync(resolve(REPO, "ledger", "book.json"), "utf8"));
+    const { FROZEN_BOOK } = await import("./frozen.mjs");
+    const book = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
     const codes = new Set();
     JSON.stringify(book, (k, v) => { if (typeof v === "string" && /^[A-Z]{2}\d-[A-Z]{3}/.test(v)) codes.add(v); return v; });
     for (const p of PINNED_CODES) for (const t of [p, p + "-R", p + "-2-XYZ", p + "X", p.slice(0, -1), p.toLowerCase(), " " + p, p + "-", p + "-\uD800", "é" + p]) codes.add(t);
@@ -37,7 +38,7 @@ export async function run({ ok }) {
     put("both", "1");
     let thrown = null;
     try { for (const c of cases) isPinned(c); } catch (e) { thrown = e.message; }
-    ok(thrown === null && Object.keys(W.differences()).length === 0, `W2 the compiled isPinned answers as the JavaScript on ${cases.length} codes, the book's and the edges${thrown ? ": " + thrown : ""}`);
+    ok(thrown === null && Object.keys(W.differences()).length === 0, `W2 the compiled isPinned answers as the JavaScript on ${cases.length} codes, the frozen book's and the edges${thrown ? ": " + thrown : ""}`);
     put("wasm");
     const rustSays = cases.map((c) => isPinned(c));
     put("js");
