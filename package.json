@@ -4,6 +4,12 @@
   "private": true,
   "description": "Salt Command, on the phone: the desk, its master and the Counter, deployed as Cloudflare Workers behind Cloudflare Access.",
   "type": "module",
+  "imports": {
+    "#salt-engine-binary": {
+      "workerd": "./engine/wasm-binary.worker.mjs",
+      "default": "./engine/wasm-binary.node.mjs"
+    }
+  },
   "scripts": {
     "build": "node tools/build.mjs",
     "dev": "npm run build && wrangler dev",
