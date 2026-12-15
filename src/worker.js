@@ -50,7 +50,7 @@ export { Book } from "./book.js";
 import { BOOK_NAME, PITR_NAME, LIVE_NAME, MAX_LOAD_BYTES, unshape } from "./book.js";
 import { maintenance } from "./maintenance.js";
 import { readVaultPair, commitVaultPair, consumeVaultOutbox, canonicalAt } from "./vault-pair.js";
-import { officialVaultPoint } from "./vault-locality.js";
+import { officialVaultPoint, vaultLocalityPoint } from "./vault-locality.js";
 import { withVaultWrite, vaultWriteStatus } from "./vault-write-gate.js";
 
 /* X-Robots-Tag matches public/_headers, which sets it on the static assets. It was missing
@@ -2214,6 +2214,11 @@ async function handleVaultInput(env, operation, body) {
   for (const point of points)
     if (!await officialVaultPoint(point, book && book.state && book.state.PLACED))
       return json({ ok: false, error: "A public locality must be on the official place list or gazetteer; exact addresses stay encrypted." }, 400);
+  /* 13 Dec 2026: a locality typed by hand is filed in the list's own spelling, whatever page sent it */
+  const placed = book && book.state && book.state.PLACED;
+  if (operation === "place" && input.places)
+    input.places = Object.fromEntries(Object.entries(input.places).map(([code, point]) => [code, vaultLocalityPoint(point, placed)]));
+  else if (input.geo) input.geo = vaultLocalityPoint(input.geo, placed);
   const built = makerLedgerInput(operation, input, book);
   if (built.error) return json({ ok: false, error: built.error }, 400);
   const entry = built.entry || null;

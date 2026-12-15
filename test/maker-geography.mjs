@@ -36,5 +36,13 @@ export async function run({ ok }) {
           : value.lat === lat && value.lng === lng && value.addr === addr));
     }) && geo.link("https://evil.test/maps?ll=3,101") === null,
     "Counter reads Maps pins, Waze points/geohashes and short-link shape on-device through the incumbent parser only");
+    /* 13 Dec 2026 (his word: a locality written by hand is filed in the list's own format): Salt Admin's point and the Desk's
+       carry the official spelling of what was typed, else its own words tidied */
+    const typed = [[[3.22, 101.72], "taman  MELATI, kl"], [[3.22, 101.72], "Tmn. Melati"], [[3.15, 101.63], "ttdi"], [[3.1, 101.7], " kg quellvale "], [[3.1, 101.7], "tbc"]];
+    const filedAs = typed.map(([point, words]) => geo.where(point, words));
+    const deskAs = typed.map(([point, words]) => JSON.parse(desk.eval("JSON.stringify(geoWhere(" + JSON.stringify(point) + "," + JSON.stringify(words) + "))")));
+    ok(JSON.stringify(filedAs) === JSON.stringify([[3.22, 101.72, "Taman Melati"], [3.22, 101.72, "Taman Melati"], [3.15, 101.63, "TTDI"], [3.1, 101.7, "Kampung Quellvale"], [3.1, 101.7]])
+      && JSON.stringify(deskAs) === JSON.stringify(filedAs),
+      "a locality typed by hand files in the list's spelling, else tidied, alike on Salt Admin and the Desk: " + JSON.stringify({ filedAs, deskAs }));
   } finally { desk.close(); }
 }

@@ -1,5 +1,47 @@
 [
  {
+  "v": "v1605",
+  "d": "16 Dec 2026",
+  "t": "EVERY BOOK'S FLOOR IS ALL IT COSTS TO SELL A UNIT",
+  "n": [
+   "<b>GIFTS LEAVE SALT'S FLOOR, MONEY ON CREDIT JOINS IT.</b> Salt's Floor is the supply cost plus the units that left unpaid (the count shortfall and write-offs, gifts and reward cover now out) and the days customers take to pay, at 40% a year. It falls about 2% from 2 units: 12.5 units RM 840 to RM 820. Your answer 1 of 25 Nov 2026.",
+   "<b>OIL AND RICE CARRY A FIXED 20% SHRINK.</b> Your ask 9: in place of their measured shares. Oil's Floor at 50 units rises over your RM 450, so 50 units of oil is RM 470 for every customer, as the plan said. Rice at 10 units RM 35 to RM 40. Candy carries none until you have checked its count; gas none measured.",
+   "<b>CREDIT TIPS A FEW FLOORS ONE RM 5 STEP.</b> On candy and gas a Floor that sat on an exact RM 5 moves up one step (gas at 1 unit RM 50 to RM 55). No price on your boards moves.",
+   "<b>DELIVERY AND HANDLING ARE READY, AT NOUGHT.</b> A figure an order, added to the Floor alone, never to the Median Price, the Ceiling or COGS, once you type one (ask 2).",
+   "<b>THE FLOOR STANDS STILL BETWEEN MEASURES.</b> The credit, like the shrink, is read as the book stood at its last count, loss or landed lot, so trading moves no Floor.",
+   "<b>THE WORDS SAY WHAT IT IS MADE OF.</b> Pricing on the Desk, the drafter's Floor note and Salt Admin's trade reading name the shrink and the credit, for example 16.4% for the units that left unpaid and 0.14% for money on credit.",
+   "<b>NOT BUILT, BY YOUR PICK OF 16 DEC 2026.</b> The plan's 8-week list test and its moves: the dynamic Median you chose on 13 Dec takes salt's price."
+  ]
+ },
+ {
+  "v": "v1604",
+  "d": "16 Dec 2026",
+  "t": "NOTIFICATIONS FOLLOW A CHANGED KEY, AND THE DESK ASKS WITH THE TAP",
+  "n": [
+   "<b>A CHANGED KEY IS FOLLOWED.</b> If the site's notification key is ever replaced, a phone subscribed with the old one is subscribed again with the new one: Salt Admin and the Desk do it on opening with no tap, the Counter at its next Turn on. Before, the phone said On and never rang.",
+   "<b>THE DESK ASKS WITH THE TAP.</b> Alert me now asks the browser at the moment of the tap, as Salt Admin and the Counter have since v1601, and a worker that never starts no longer holds its buttons.",
+   "<b>NO QUESTION FOR NOTHING.</b> Salt Admin reads the site's key when it opens, and the Counter after its first read, so a site with no key is not asked for and a Block given then cannot stick.",
+   "<b>ONE TEST RACE FIXED.</b> The Desk socket section waited only for the jobs it saw first, so it was red on a slower machine. The desk is unchanged by it."
+  ]
+ },
+ {
+  "v": "v1603",
+  "d": "16 Dec 2026",
+  "t": "A CASH HOLD SHOWS ITS CONTROLS AT EVERY STAGE",
+  "n": [
+   "<b>CASH HOLD.</b> Salt Admin draws Retry cash (and Discard hold on an order written off) wherever a hold sits on an open order's card, Agreed, placed or under Agree again as at Ready; the rest of the card stays shut under it, and a landed Retry's line shows there too."
+  ]
+ },
+ {
+  "v": "v1602",
+  "d": "16 Dec 2026",
+  "t": "A LOCALITY TYPED BY HAND FILES IN THE LIST'S OWN SPELLING",
+  "n": [
+   "<b>ONE SPELLING PER PLACE.</b> A locality typed at Add ID, Amend ID or Place on the map, in Salt Admin or on the Desk, is now filed in the place list's own spelling: the official list first, then one already filed, else the words tidied with short forms such as Kg and Tmn spelled out. What a place is accepted as is unchanged.",
+   "<b>PERAK AND MELAKA READY TO LIST.</b> The place list and gazetteer builders now take Perak and Melaka. The lists themselves are not rebuilt in this version: that needs GeoNames' Malaysia file, run on the laptop."
+  ]
+ },
+ {
   "v": "v1601",
   "d": "16 Dec 2026",
   "t": "NOTIFICATIONS TURN ON FROM AN INSTALLED APP ON ANDROID",

@@ -2397,6 +2397,12 @@ prevents transport, and an unreadable retained record gates new cash explicitly.
 the Desk's twelve Cash Undo/flush parity behaviors,
 not an approved difference; Desk inputs remain until owner acceptance.
 
+**A hold away from Ready** (15 Dec 2026): a hold is made only at Ready, but its order can move on another
+device or on the Desk. Wherever the hold sits on an open order's card (Agreed, placed, or under Agree again), the
+card draws its Retry cash or Refresh cash as at Ready, Discard hold where the order is written off, and shuts every
+other control; the placed figures' read does not start under it. The line a landed Retry leaves is drawn there
+too. Check H8 in `test/cash-hold-stale.mjs`.
+
 **Discard hold** (07 Dec 2026, his answer A27): a hold sent and kept on this device, on an order done,
 cancelled, declined or written off, adds the row Discard hold (`order.cash-discard`) under Retry cash or Refresh cash.
 It asks on the Sheet (Discard this cash hold?, the amount and whether it was confirmed, Discarding records

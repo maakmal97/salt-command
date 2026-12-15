@@ -584,14 +584,14 @@ export function makerTradeReading(body, book) {
   if (floor0) {
     const fl = heldFor(book, body.product, qty, sale && typeof body.party === "string" ? (acct || body.party) : null, onDay) || floor0;
     const under = goods < fl.floor - 0.005;
-    reading.floor = { rm: floor0.floor, at: floor0.at, exact: floor0.exact, nrs: floor0.nrs || null, under,
+    reading.floor = { rm: floor0.floor, at: floor0.at, exact: floor0.exact, nrs: floor0.nrs || null, adds: floor0.adds || null, under,
       short: under ? +(fl.floor - goods).toFixed(2) : 0,
       warn: under && fl.held === "partner" ? "RM " + (+goods.toFixed(2)) + " for the goods is RM " + (+(fl.floor - goods).toFixed(2)) + " under their partner price of RM "
         + fl.floor + ", their schedule at this size, never under COGS."
         : under && fl.held === "friend" ? "RM " + (+goods.toFixed(2)) + " for the goods is RM " + (+(fl.floor - goods).toFixed(2)) + " under their friend price of RM "
         + fl.floor + ", " + (PRICING_ENGINE.medianAt(book.pricing, body.product, qty) != null ? "the Median Price" : "the board's price") + " at this size."
         : under ? "RM " + (+goods.toFixed(2)) + " for the goods is RM " + (+(fl.floor - goods).toFixed(2)) + " under the Floor of RM "
-        + fl.floor + (fl.nrs ? ", which is COGS plus " + (+(fl.nrs * 100).toFixed(1)) + "% for the units that left unpaid, times the size, rounded up to the next RM 5." : ", which is COGS times the size rounded up to the next RM 5.") : null };
+        + fl.floor + (fl.adds ? ", which is COGS plus " + fl.adds + ", times the size, rounded up to the next RM 5." : fl.nrs ? ", which is COGS plus " + (+(fl.nrs * 100).toFixed(1)) + "% for the units that left unpaid, times the size, rounded up to the next RM 5." : ", which is COGS times the size rounded up to the next RM 5.") : null };
   }
   if (typeof body.party === "string" && code(body.party, book.state.roster || [])) {
     /* 05 Dec 2026 (Opus's review): an R2 sale's history is the resale account's alone, so a friend's order at the friend price is read against
