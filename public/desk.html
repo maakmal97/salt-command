@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="f81404438ff9f4c3";
+var SALT_BUILD_ID="d587b2091fbd23ef";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -5681,7 +5681,9 @@ const RULES={
   /* 10 Nov 2026, his decision: salt's Floor carries the non-revenue salt, measured from the book at its last count, loss or landed lot (the snapshot engine's nrsShare, his answer H of 11 Nov 2026):
      the count shortfall, gifts and rewards with reward cover, and written off, over the units paid for, and a unit settled in kind is paid
      for. A book not named here keeps the COGS Floor. The Set Price and the Ceiling stay on COGS until he says. No semicolon here. */
-  nrsFloor:{salt:{shortfall:true,gifts:true,writtenOff:true}},
+  /* 16 Dec 2026, THE PROFIT ENGINE'S FLOOR (docs/plan-profit-engine.html, his answer 1 of 25 Nov 2026): gifts and rewards leave salt's Floor: they belong
+     to the reward scheme, paid from margin. The shortfall and written off stay. No semicolon here. */
+  nrsFloor:{salt:{shortfall:true,gifts:false,writtenOff:true}},
   /* 18 Oct 2026, his decision: the Floor is the order total rounded UP to the next multiple of this, RM 5. The engine's floorTotal reads
      it as the policy's `floorTo`, and costTotal is the same total to the sen for a reader that measures cost and not a price. No semicolon here. */
   floorTo:5,
@@ -6101,7 +6103,23 @@ const PRICE_LOCK_ON=false;
    nought, which is the latest lot alone. A version sets and changes it; nothing is written to the Book. No semicolon here. */
 const COST_MIN={salt:12.5, oil:10, candy:10, rice:100, gas:1};
 
-const PRICING_RULES={ RULES, PRICE_ENGINE, LADDER_BY, TIER_RULE, SHRINK_ATTRIB, COST_BASIS, PRICE_LOCK, PROFILE_RULE, PRICE, LADDER, PRICE_LOCK_ON, COST_MIN };
+/* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (docs/plan-profit-engine.html; his answers of 24 and 25 Nov 2026, and his pick of 16 Dec 2026: the Floor
+   part only, the list test left to the dynamic Median). A book's Floor is all it costs to sell a unit: the supply cost plus the demand cost,
+   times the size, up to the next RM 5. The demand cost is three things, gifts and rewards never among them:
+     shrink    the units that leave and earn nothing, on the supply cost. `measured` reads the book (the snapshot's nrsShare over RULES.nrsFloor's
+               categories, at its last count, loss or lot); `fixed` is a share he states (ask 9: oil and rice 20%, in place of their measured
+               57.5% and 23.2%). A book not named carries none (candy until he has checked its count and given his word; gas, none measured).
+     credit    money out on credit, a share of the price: PRICE_ENGINE.moneyRate times the days from handover to payment, weighted by the goods,
+               over the rows paid in full by the same day the shrink is measured at, so it stands still between those days. `false` drops it.
+     delivery  RM an order delivered, and handling RM an order handled (ask 2): nought until he types them; an order's share is the delivered
+               share of orders times delivery, plus handling, added once an order to the Floor alone, never to COGS, the Median or the Ceiling.
+   The Median Price and the Ceiling stay where they are struck (the supply cost and his intel); a partner pays his own schedule. A change is a
+   version: this file, then node tools/engine.mjs --sync. No semicolon in this object. */
+const PROFIT_RULE={
+  demand:{shrink:{salt:{measured:true}, oil:{fixed:0.2}, rice:{fixed:0.2}}, credit:true, deliveryRM:0, handlingRM:0}
+};
+
+const PRICING_RULES={ RULES, PRICE_ENGINE, LADDER_BY, TIER_RULE, SHRINK_ATTRIB, COST_BASIS, PRICE_LOCK, PROFILE_RULE, PRICE, LADDER, PRICE_LOCK_ON, COST_MIN, PROFIT_RULE };
 /* ==== END ENGINE rules ==== */
 /* ==== ENGINE qr: generated from engine/qr.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
 /* engine/qr.mjs: A QR ENCODER, WRITTEN OUT RATHER THAN INSTALLED.
@@ -8913,8 +8931,13 @@ function costStack(I){
   if(ruled)eff=+(lot*(1+ +CR.pct/100)).toFixed(6);
   else if(landedRule)eff=+landed.toFixed(6);
   const exRate=ruled?+(lot*(1+ +CR.pct/100)).toFixed(6):(landedRule?+landed.toFixed(6):+yielded.toFixed(6));
+  /* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (PROFIT_RULE): I.credit is money out on credit, a share of the PRICE (the snapshot's creditShare), so the
+     Floor's rate is divided by one less it: the Floor is the price at which the supply cost, the shrink and the credit are all paid. A fixed
+     shrink (I.nrs.fixed, oil and rice at 20%) rides as the measured one does and says so: `nrsFixed`. Neither moves effEx, costTotal or COGS. */
+  const crd=(I.credit&&+I.credit.share>0&&isFinite(+I.credit.share))?Math.min(0.5,+I.credit.share):0;   /* held at half the price: a Floor never doubles on credit */
   /* 11 Nov 2026, his answer H: `nrsAt` and `nrsBy`, the day the share was last measured and what measured it (a count, a loss, a lot), for the words */
-  return Object.assign(nrs>0?Object.assign({nrs:nrs,floorEx:+(exRate*(1+nrs)).toFixed(6)},I.nrs.at?{nrsAt:String(I.nrs.at),nrsBy:I.nrs.by||null}:{}):{},{rule:(CR&&CR.kind)?CR.kind:null,rulePct:ruled?+CR.pct:null,rulePlaceholder:!!(ruled&&CR.placeholder),
+  return Object.assign(nrs>0||crd>0?Object.assign({floorEx:+(exRate*(1+nrs)/(1-crd)).toFixed(6)},nrs>0?{nrs:nrs}:{},nrs>0&&I.nrs.fixed?{nrsFixed:true}:{},
+          nrs>0&&I.nrs.at?{nrsAt:String(I.nrs.at),nrsBy:I.nrs.by||null}:{},crd>0?{credit:crd,creditDays:+I.credit.days||0}:{}):{},{rule:(CR&&CR.kind)?CR.kind:null,rulePct:ruled?+CR.pct:null,rulePlaceholder:!!(ruled&&CR.placeholder),
           /* 25 Nov 2026: and the lots a small lot was blended with (latestCogs), only when there are any, for the words that name them */
           latest:LC?Object.assign({rid:LC.rid||null,date:LC.date||null,quote:+LC.quote,freight:+LC.freight||0,units:+LC.units},Array.isArray(LC.lots)?{lots:LC.lots}:{}):null,
           afterLeak:+yielded.toFixed(4),
@@ -9113,13 +9136,25 @@ const FLOOR_TO_FALLBACK=5;
 function floorTotal(q,C,P,eff,opts){
   /* 10 Nov 2026: the Floor's own rate where the stack carries one (floorEx, the non-revenue share on top); a rate a caller states wins */
   const per=eff!=null?eff:(C&&C.floorEx!=null?C.floorEx:null);
-  const t=costTotal(q,C,P,per,opts), to=(P&&P.floorTo>0)?+P.floorTo:FLOOR_TO_FALLBACK;
+  /* 16 Dec 2026, the profit engine's Floor: delivery and handling an order (P.perOrder, nought until he types them) on the Floor alone; a caller
+     stating a rate (floorBase, the COGS Floor) leaves it out, so the Median, the Ceiling and COGS never carry it */
+  const t=costTotal(q,C,P,per,opts)+(eff==null&&P&&+P.perOrder>0?+P.perOrder:0), to=(P&&P.floorTo>0)?+P.floorTo:FLOOR_TO_FALLBACK;
   return +(Math.ceil(t/to-1e-6)*to).toFixed(2);
 }
 /* 10 NOV 2026, HIS ANSWER "FLOOR FIRST, SET AND CEILING TO BE DETERMINED": the COGS Floor, COGS times the size up to the next RM 5,
    as floorTotal was for every book until that day. The Set Price's multiples and the Ceiling are struck on THIS, so a Floor that
    carries the non-revenue share moves the Floor and no customer's price, except one it would leave under the Floor (a partner's
    price reads COGS and his schedule, never the share, since 04 Dec 2026). Equal to floorTotal on a book whose stack has no floorEx. */
+/* 16 Dec 2026, the profit engine's Floor: what the Floor adds to COGS, in his words, the one place they are made (the Desk's Pricing, the drafter,
+   Salt Admin): "16.4% for the units that left unpaid and 0.14% for money on credit"; '' where it adds nothing. `when`, the Desk's words for
+   the day a measured share was read, follows that share alone */
+function floorAdds(C,when){
+  if(!C)return '';
+  const pc=v=>+(v*100).toFixed(1)+'%',out=[];
+  if(+C.nrs>0)out.push(C.nrsFixed?'a fixed '+pc(C.nrs)+' shrink':pc(C.nrs)+' for the units that left unpaid'+(when||''));
+  if(+(C.credit*100).toFixed(2)>0)out.push(+(C.credit*100).toFixed(2)+'% for money on credit');   /* to the hundredth: a day or two of credit is a tenth of a point */
+  return out.join(' and ');
+}
 function floorBase(q,C,P){return floorTotal(q,C,P,C.effEx!=null?C.effEx:C.eff);}
 /* The reference prices at any size. The floor is exact, because rounding a floor down would put
    it under itself; the ask rounds UP to the ten, which is the house rule. MARGIN IS STRUCK ON THE
@@ -9723,7 +9758,7 @@ function friendAt(pricing,product,qty){
 
 return {cardAt:cardAt,medianAt:medianAt,friendAt:friendAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderMarkup,ladderMargin:ladderMargin,ladderCogs:ladderCogs,
         ladderRound:ladderRound,ladderWalk:ladderWalk,ladderAsk:ladderAsk,lotCost:lotCost,
-        floorTotal:floorTotal,floorBase:floorBase,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
+        floorTotal:floorTotal,floorBase:floorBase,floorAdds:floorAdds,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
         setMultiple:setMultiple,withPoints:withPoints,driftOk:driftOk,pctBook:pctBook,driftMultiple:driftMultiple,shareAt:shareAt,LIFT_MIN:LIFT_MIN,LIFT_MAX:LIFT_MAX,
         liftRange:liftRange,rangeSay:rangeSay,unitOf:unitOf,unitOk:unitOk,bandCeiling:bandCeiling,bandCurves:bandCurves,curveRate:curveRate,bandTop:bandTop,bandPct:bandPct,driftWalk:driftWalk,driftAt:driftAt,autoDrift:autoDrift,suggestPct:suggestPct,suggestWhy:suggestWhy,
         gridOf:gridOf,gridSizes:gridSizes,onGrid:onGrid,walkSizes:walkSizes,fixedWalk:fixedWalk,partnerRate:partnerRate,partnerTotal:partnerTotal,quoteAt:quoteAt,quoteGrid:quoteGrid};
@@ -9941,11 +9976,58 @@ function nrsShare(C,p){
   if(!(paid>0)||!(lost>0))return null;
   return Object.assign({share:+(lost/paid).toFixed(6),shortfall:+short.toFixed(2),gifts:+gifts.toFixed(2),writtenOff:+off.toFixed(2),paid:+paid.toFixed(2)},A||{});
 }
+/* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (PROFIT_RULE in engine/rules.mjs): what the book's demand cost holds. */
+function demandRule(C){return ((C.R.PROFIT_RULE||{}).demand)||null;}
+/* the shrink a book's Floor carries: a share he states (`fixed`), else the measured share (nrsShare) where the rule names the book as measured, or
+   where there is no PROFIT_RULE at all (the rule of 10 Nov 2026); null for a book carrying none */
+function floorShrink(C,p){
+  const D=demandRule(C);if(!D)return nrsShare(C,p);
+  const S=(D.shrink||{})[p];if(!S)return null;
+  if(+S.fixed>0&&isFinite(+S.fixed))return {share:+(+S.fixed).toFixed(6),fixed:true};
+  return S.measured?nrsShare(C,p):null;
+}
+/* MONEY ON CREDIT (his answer of 24 Nov 2026): the days from a row's first handover to the day it was paid in full, weighted by its goods, over the
+   rows paid in full on a stated day or by the trail before the day the shrink is measured at (nrsAnchor; today where there is none), so it stands
+   still between those days as the shrink does. Not counted: a row still unpaid, a gift, a reward, a write-off (the shrink's), a cancelled row, a
+   row with an undated handover, and one paid on a day only assumed. Paid ahead reads nought. The share of the price is PRICE_ENGINE.moneyRate
+   times the days over 365. Null with nothing to read or the rule off. */
+function creditShare(C,p){
+  const D=demandRule(C);if(!D||!D.credit||!C.today)return null;
+  const rate=+((C.R.PRICE_ENGINE||{}).moneyRate)||0;if(!(rate>0))return null;
+  const A=nrsAnchor(C,p),by=A?A.at:todayISO(C);
+  const dn=d=>Math.round(dayAt(String(d).slice(0,10)).getTime()/864e5);
+  let w=0,wd=0,n=0;
+  pSales(C.B,p).forEach(s0=>{
+    if(!s0||s0.cancelled||s0.goodwill||s0.rewardOf||s0.defaulted)return;
+    const s=asAt(s0,by),t=POSITION_ENGINE.txDates(s);if(!t.fullPaid||!t.pOn||(t.pSrc!=='stated'&&t.pSrc!=='trail'))return;
+    if(String(t.pOn)>=by)return;
+    const held=POSITION_ENGINE.txHandSteps(s);if(!held.length||held.some(x=>!x.dated||!x.d||String(x.d)>=by))return;
+    const g=POSITION_ENGINE.txGoods(s);if(!(g>0))return;
+    w+=g;wd+=g*Math.max(0,dn(t.pOn)-dn(held[0].d));n++;
+  });
+  if(!(w>0))return null;
+  const days=wd/w;
+  return {share:+(rate*days/365).toFixed(6),days:+days.toFixed(2),rows:n,rate:rate,by:by};
+}
+/* a row as it stood when day `by` began, for the credit (Fable's review of 16 Dec 2026): every trail step dated on or after it taken out, with the
+   cash and the units it moved, so a later payment or handover waits for the next measure as the shrink's rows do. Said: a step undone later,
+   and a stated paidOn or deliveredOn on or after the day (the row is then left out until the next measure). */
+function asAt(s,by){
+  const am=s.amend||[],later=am.filter(a=>a&&a.date&&String(a.date)>=by&&!a.undone);if(!later.length)return s;
+  const cash=later.reduce((t,a)=>t+(+a.cash||0),0),kg=later.filter(a=>a.kind==='Fulfilment'||a.kind==='Correction').reduce((t,a)=>t+(+a.kg||0),0);
+  return Object.assign({},s,{amend:am.filter(a=>later.indexOf(a)<0),cash:+((+s.cash||0)-cash).toFixed(2),deliveredQty:+((+s.deliveredQty||0)-kg).toFixed(4)});
+}
+/* DELIVERY AND HANDLING (ask 2): what an order carries, nought until he types a figure: handling, plus delivery times the delivered share */
+function demandPerOrder(C,p){
+  const D=demandRule(C);if(!D)return 0;
+  const del=+D.deliveryRM||0,hand=+D.handlingRM||0;
+  return +(hand+(del>0?del*delShare(C,p).v:0)).toFixed(2);
+}
 /* the records the pricing engine takes */
 function inputs(C,p){
   const R=C.R,o=C.over||{cost:null,shrink:null};
-  const nr=nrsShare(C,p);
-  return Object.assign(nr?{nrs:nr}:{},{prod:p, lockOn:R.PRICE_LOCK_ON, lockState:priceLockState(C,p), lockBase:R.PRICE_LOCK[p]||null,
+  const nr=floorShrink(C,p),cr=creditShare(C,p);
+  return Object.assign(nr?{nrs:nr}:{},cr&&cr.share>0?{credit:cr}:{},{prod:p, lockOn:R.PRICE_LOCK_ON, lockState:priceLockState(C,p), lockBase:R.PRICE_LOCK[p]||null,
     over:{cost:o.cost,shrink:o.shrink}, lot:latestLot(C,p), meanLot:meanLotQty(C,p), quoteRate:quoteRate(C,p),
     repl:replRate(C,p), freightRate:freightRate(C,p), leak:leakCharge(C,p),
     costRule:(C.B.costRule||{})[p]||null,
@@ -9959,7 +10041,7 @@ function inputs(C,p){
    out: the evidence (a past sale's place, the 90-day reading) is read against the plain Median, never the day's move. */
 function policy(C,p,plain){
   const R=C.R,pq=C.B.quotes[p]||null,mk=plain?null:marketK(C,p),tt=plain?null:testOf(C,p);
-  return Object.assign({LADDER:ladderFor(C,p), minPerUnit:R.PRICE_ENGINE.minPerUnit||0, timePerOrder:R.PRICE_ENGINE.timePerOrder||0, floorTo:(R.RULES&&R.RULES.floorTo)||0, lotFloor:R.PRICE.lotFloor||{},
+  return Object.assign({LADDER:ladderFor(C,p), minPerUnit:R.PRICE_ENGINE.minPerUnit||0, timePerOrder:R.PRICE_ENGINE.timePerOrder||0, perOrder:demandPerOrder(C,p), floorTo:(R.RULES&&R.RULES.floorTo)||0, lotFloor:R.PRICE.lotFloor||{},
     stated:setPricesFor(C,p),
     tierRule:ruleFor(C,p),
     tiers:(pq&&pq.tiers)?pq.tiers:[],
@@ -10426,7 +10508,7 @@ function pricing(B,R,today,over=null){
 }
 
 return {pSales,pPurch,openingFor,countedFor,posInputs,stockCost,hiddenFor,setPricesFor,sizesFor,shownSizes,shSizes,ladderFor,
-  latestLot,meanLotQty,priceLockState,delShare,avgDelivery,replRate,replCost,quoteRate,freightRate,leakCharge,shrinkRate,nrsShare,heldBefore,
+  latestLot,meanLotQty,priceLockState,delShare,avgDelivery,replRate,replCost,quoteRate,freightRate,leakCharge,shrinkRate,nrsShare,floorShrink,creditShare,demandPerOrder,heldBefore,
   inputs,policy,fiveTiers,figures,
   ruleFor,shelfAt,marketCover,marketPace,marketWalk,marketOf,marketK,marketHeat,marketWhy,marketReplay,priceReading,marketScore,switchOn,
   habitOf,habits,habitMap,sizeWarn,winBack,newBuyers,testOf,testReading,calendarLift,
@@ -13491,7 +13573,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1602","d":"16 Dec 2026","t":"A LOCALITY TYPED BY HAND FILES IN THE LIST'S OWN SPELLING","n":["<b>ONE SPELLING PER PLACE.</b> A locality typed at Add ID, Amend ID or Place on the map, in Salt Admin or on the Desk, is now filed in the place list's own spelling: the official list first, then one already filed, else the words tidied with short forms such as Kg and Tmn spelled out. What a place is accepted as is unchanged.","<b>PERAK AND MELAKA READY TO LIST.</b> The place list and gazetteer builders now take Perak and Melaka. The lists themselves are not rebuilt in this version: that needs GeoNames' Malaysia file, run on the laptop."]}];
+const evolution=[{"v":"v1603","d":"16 Dec 2026","t":"EVERY BOOK'S FLOOR IS ALL IT COSTS TO SELL A UNIT","n":["<b>GIFTS LEAVE SALT'S FLOOR, MONEY ON CREDIT JOINS IT.</b> Salt's Floor is the supply cost plus the units that left unpaid (the count shortfall and write-offs, gifts and reward cover now out) and the days customers take to pay, at 40% a year. It falls about 2% from 2 units: 12.5 units RM 840 to RM 820. Your answer 1 of 25 Nov 2026.","<b>OIL AND RICE CARRY A FIXED 20% SHRINK.</b> Your ask 9: in place of their measured shares. Oil's Floor at 50 units rises over your RM 450, so 50 units of oil is RM 470 for every customer, as the plan said. Rice at 10 units RM 35 to RM 40. Candy carries none until you have checked its count; gas none measured.","<b>CREDIT TIPS A FEW FLOORS ONE RM 5 STEP.</b> On candy and gas a Floor that sat on an exact RM 5 moves up one step (gas at 1 unit RM 50 to RM 55). No price on your boards moves.","<b>DELIVERY AND HANDLING ARE READY, AT NOUGHT.</b> A figure an order, added to the Floor alone, never to the Median Price, the Ceiling or COGS, once you type one (ask 2).","<b>THE FLOOR STANDS STILL BETWEEN MEASURES.</b> The credit, like the shrink, is read as the book stood at its last count, loss or landed lot, so trading moves no Floor.","<b>THE WORDS SAY WHAT IT IS MADE OF.</b> Pricing on the Desk, the drafter's Floor note and Salt Admin's trade reading name the shrink and the credit, for example 16.4% for the units that left unpaid and 0.14% for money on credit.","<b>NOT BUILT, BY YOUR PICK OF 16 DEC 2026.</b> The plan's 8-week list test and its moves: the dynamic Median you chose on 13 Dec takes salt's price."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13573,6 +13655,8 @@ function nrsWhen(c){
   if(!c||!c.nrsAt)return '';
   return ' as measured at '+({count:'the count of ',loss:'the loss recorded on ',lot:'the lot landed on '}[c.nrsBy]||'')+dShow(c.nrsAt);
 }
+/* 16 Dec 2026, the profit engine's Floor: what the Floor adds to COGS (the engine's floorAdds), with the day a measured shrink was read */
+function floorAddsWhen(c){return PRICING_ENGINE.floorAdds(c,nrsWhen(c));}
 function dSweep(root){
   if(!root||typeof document==='undefined')return;
   const has=t=>/\d{4}-\d{2}-\d{2}/.test(t||''), off='textarea,script,style,code,pre';
@@ -13658,7 +13742,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='16 Dec 2026, 02:24 KL';
+const LAST_UPDATED='16 Dec 2026, 03:04 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -23471,7 +23555,7 @@ function tabPricing(){
       ${LD.anchorG!=null?sR('Anchor',(LD.anchorG*100).toFixed(0)+'% margin',`typed, at ${units(LD.anchorQ)}, on the floor`):sR('Anchor',LD.anchorX.toFixed(3)+'x',`typed, at ${units(LD.anchorQ)} on cogs`)}
       ${sR('Taper',(sT.b!=null?sT.b.toFixed(3):NIL),sT.b!=null?`fitted to ${esc(sSup)}&rsquo;s quote ladder${sT.r2!=null?`, r&sup2; ${sT.r2.toFixed(2)}`:''}, ${units(LD.at.lo)} to ${units(LD.at.hi)}${sBor?`; <b>${esc(sOwn)}&rsquo;s own ladder is on the book and is not the one this is fitted to</b>`:''}`:'no supplier ladder to fit')}
       ${sR('Ceiling',LD.ceiling.toFixed(2)+'x','does not bind at any printed size')}
-      ${sC.rule==='latestCogs'?sR('Floor','COGS',`${fmt(sC.effEx)} a unit${sC.latest?(sC.latest.lots?`, ${newestUnits(sC.latest.units)}: ${lotsTaken(sC.latest.lots,true)}`:`, the latest purchase${sC.latest.rid?' '+esc(sC.latest.rid):''}: ${fmt(sC.latest.quote)} quote plus ${fmt(sC.latest.freight)} freight over ${units(sC.latest.units)}`):''}${sC.floorEx!=null?`; plus ${(sC.nrs*100).toFixed(1)}% for the units that left unpaid${nrsWhen(sC)}, ${fmt(sC.floorEx)} a unit`:''}; times the size, up to the next RM 5; no ${sC.floorEx!=null?'':'leak, '}delivery or time in it`)
+      ${sC.rule==='latestCogs'?sR('Floor','COGS',`${fmt(sC.effEx)} a unit${sC.latest?(sC.latest.lots?`, ${newestUnits(sC.latest.units)}: ${lotsTaken(sC.latest.lots,true)}`:`, the latest purchase${sC.latest.rid?' '+esc(sC.latest.rid):''}: ${fmt(sC.latest.quote)} quote plus ${fmt(sC.latest.freight)} freight over ${units(sC.latest.units)}`):''}${sC.floorEx!=null?`; plus ${floorAddsWhen(sC)}, ${fmt(sC.floorEx)} a unit`:''}; times the size, up to the next RM 5; no ${sC.floorEx!=null?'':'leak, '}delivery or time in it`)
         :sR('Floor','break-even',`${fmt(sC.effEx)} a unit after the leak, from the last three lots and the last three counts; delivery and his time are not in it`)}
       ${sC.rule==='latestCogs'&&sC.shrink>=RULES.leakInfoFrom?sR('After the leak',fmt(sC.afterLeak),`information only: ${(sC.shrink*100).toFixed(0)}% of what is bought never sells; nothing prices off it`):''}
       <!-- round 5: the asks' own markups, for the board-column reason: the curve ends read
@@ -23495,7 +23579,7 @@ function tabPricing(){
       ${sSZ.map(q=>{const L=priceLadder(q);const cogs=L.cogs,fl=L.floor.total,g=L.marginX;const raw=g!=null?fl/(1-g):null;
         return `<tr><td class="l salt-table__label">${units(q)}</td><td class="mono">${fmt(cogs)}</td><td class="mono">+${fmt(fl-cogs)}</td><td class="mono"><b>${fmt(fl)}</b></td><td class="mono">${g!=null?(g*100).toFixed(1)+'%':NIL}</td><td class="mono">${raw!=null?fmt(raw):NIL}</td><td class="mono"><b>${fmt0(L.ask.total)}</b>${L.ask.lawStepped?' <span class="iref">stepped</span>':''}</td></tr>`;}).join('')}
     </tbody></table></div>
-    <div class="dsc" style="margin-top:8px">${sC.rule==='latestCogs'?`COGS is ${fmt(sC.landed)} a unit off ${sC.latest&&sC.latest.lots?newestUnits(sC.latest.units):'the latest purchase'}, quote plus freight; the Floor is ${sC.floorEx!=null?`${fmt(sC.floorEx)} a unit, COGS plus ${(sC.nrs*100).toFixed(1)}% for the units that left unpaid${nrsWhen(sC)},`:'that'} times the size, up to the next RM 5; it earns nothing${sC.floorEx!=null?(TIER_RULE[PROD]&&TIER_RULE[PROD].band?(TIER_RULE[PROD].band.median?', and the three curves below are struck on the price your supplier quotes':', the Median Price is struck on COGS and the Ceiling on the price your supplier quotes'):', and the Median Price and the Ceiling are struck on COGS'):' and carries no leak'}.`:`COGS is ${fmt(sC.landed)} a unit landed; the leak adds ${((sC.shrink/(1-sC.shrink))*100).toFixed(1)}% of it, so the floor is ${fmt(sC.effEx)} a unit and earns nothing.`} ${driftBook(PROD)&&TIER_RULE[PROD].band&&TIER_RULE[PROD].band.median?(()=>{const B=TIER_RULE[PROD].band,ends=(r)=>{const p=(r||[]).slice().sort((x,y)=>x[0]-y[0]);return p.length?`${fmt(p[0][1])} a unit at ${units(p[0][0])} to ${fmt(p[p.length-1][1])} at ${units(p[p.length-1][0])}`:NIL;};return `Three curves set the price, each a rate a unit falling in the log of size and moving with your supplier's 12.5-unit price: -100% from ${ends(B.low.rates)}, the Median Price from ${ends(B.median.rates)} and the Ceiling from ${ends(B.ceiling.rates)}, each order total down to the RM 5. A customer's % is a place between them; the Median Price and the Ceiling are held over the Floor, a discount may go under it, and a partner pays their own schedule, never under COGS.`;})():driftBook(PROD)?(()=>{const pts=(TIER_RULE[PROD].points||[]).slice().sort((x,y)=>x[0]-y[0]),p0=pts[0],p1=pts[pts.length-1];return `The Median Price is the Floor times a multiple sliding in the log of size from ${p0?p0[1]:NIL} at ${p0?units(p0[0]):NIL} to ${p1?p1[1]:NIL} at ${p1?units(p1[0]):NIL}, down to the RM 5, lifted so its margin never falls under a smaller size's, and held between the Floor and ${TIER_RULE[PROD].ceilingX} times it. A customer's % lifts the multiple at every size. The margin columns are the old derived price, for reference.`;})():TIER_RULE[PROD]?`The Median Price is the one price he typed for the size, held between the Floor and ${TIER_RULE[PROD].ceilingX} times it.`:'The ask is rounded up to the ten, then may step down to keep the rate from rising with size, never below its floor.'}</div>
+    <div class="dsc" style="margin-top:8px">${sC.rule==='latestCogs'?`COGS is ${fmt(sC.landed)} a unit off ${sC.latest&&sC.latest.lots?newestUnits(sC.latest.units):'the latest purchase'}, quote plus freight; the Floor is ${sC.floorEx!=null?`${fmt(sC.floorEx)} a unit, COGS plus ${floorAddsWhen(sC)},`:'that'} times the size, up to the next RM 5; it earns nothing${sC.floorEx!=null?(TIER_RULE[PROD]&&TIER_RULE[PROD].band?(TIER_RULE[PROD].band.median?', and the three curves below are struck on the price your supplier quotes':', the Median Price is struck on COGS and the Ceiling on the price your supplier quotes'):', and the Median Price and the Ceiling are struck on COGS'):' and carries no leak'}.`:`COGS is ${fmt(sC.landed)} a unit landed; the leak adds ${((sC.shrink/(1-sC.shrink))*100).toFixed(1)}% of it, so the floor is ${fmt(sC.effEx)} a unit and earns nothing.`} ${driftBook(PROD)&&TIER_RULE[PROD].band&&TIER_RULE[PROD].band.median?(()=>{const B=TIER_RULE[PROD].band,ends=(r)=>{const p=(r||[]).slice().sort((x,y)=>x[0]-y[0]);return p.length?`${fmt(p[0][1])} a unit at ${units(p[0][0])} to ${fmt(p[p.length-1][1])} at ${units(p[p.length-1][0])}`:NIL;};return `Three curves set the price, each a rate a unit falling in the log of size and moving with your supplier's 12.5-unit price: -100% from ${ends(B.low.rates)}, the Median Price from ${ends(B.median.rates)} and the Ceiling from ${ends(B.ceiling.rates)}, each order total down to the RM 5. A customer's % is a place between them; the Median Price and the Ceiling are held over the Floor, a discount may go under it, and a partner pays their own schedule, never under COGS.`;})():driftBook(PROD)?(()=>{const pts=(TIER_RULE[PROD].points||[]).slice().sort((x,y)=>x[0]-y[0]),p0=pts[0],p1=pts[pts.length-1];return `The Median Price is the Floor times a multiple sliding in the log of size from ${p0?p0[1]:NIL} at ${p0?units(p0[0]):NIL} to ${p1?p1[1]:NIL} at ${p1?units(p1[0]):NIL}, down to the RM 5, lifted so its margin never falls under a smaller size's, and held between the Floor and ${TIER_RULE[PROD].ceilingX} times it. A customer's % lifts the multiple at every size. The margin columns are the old derived price, for reference.`;})():TIER_RULE[PROD]?`The Median Price is the one price he typed for the size, held between the Floor and ${TIER_RULE[PROD].ceilingX} times it.`:'The ask is rounded up to the ten, then may step down to keep the rate from rising with size, never below its floor.'}</div>
     ${sFlat>=2?`<div class="insight salt-insight" style="border-left-color:var(--gold)"><b>The taper stops at ${units(LD.at.hi)}, so ${sFlat} of the ${sSZ.length} printed sizes carry the same ${sHi.markupX.toFixed(2)}x.</b></div>`
       :''}`;})()}
     ${marketPanels()}
