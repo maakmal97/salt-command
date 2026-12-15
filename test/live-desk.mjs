@@ -20,6 +20,10 @@ import { Book, LIVE_NAME, BOOK_NAME, PITR_NAME } from "../src/book.js";
 import { objectState, liveSeam } from "./orderbook-harness.mjs";
 import { world } from "./maker-trades.mjs";
 import { installSockets, clockOf } from "./live-fakes.mjs";
+/* 16 Dec 2026: a job under waitUntil may hand waitUntil more jobs (the drafter's pass, then its tell); Promise.all saw only the jobs there
+   when it was called, so a tell still in flight was counted missing on a slower machine (red in a 4-core cloud container, green in CI).
+   This waits until the list stops growing */
+const settle = async (ws) => { for (let i = 0; i < ws.length; i++) await ws[i]; };
 
 const REPO = join(import.meta.dirname, "..");
 const HERE = "https://desk.fixture.test";
@@ -229,14 +233,14 @@ async function theTells(ok) {
       const manual = await via(wd, "/draft-now", { method: "POST" }), mj = await manual.json();
       ok(manual.status === 200 && mj.drafted >= 1 && count(a, "drafts") === n + 1, "a manual run of the drafter that drafted a row tells drafts: " + JSON.stringify([manual.status, mj.drafted, count(a, "drafts") - n]));
       n = count(a, "drafts"); redo();
-      await quiet(async () => { const waits = []; await desk.scheduled({ cron: "* * * * *", scheduledTime: Date.parse("2026-10-21T02:15:00Z") }, wd.desk, { waitUntil: (p) => waits.push(p) }); await Promise.all(waits); });
+      await quiet(async () => { const waits = []; await desk.scheduled({ cron: "* * * * *", scheduledTime: Date.parse("2026-10-21T02:15:00Z") }, wd.desk, { waitUntil: (p) => waits.push(p) }); await settle(waits); });
       ok(count(a, "drafts") === n + 1, "so does the quarter-hour net: " + (count(a, "drafts") - n));
       n = count(a, "drafts");
-      await quiet(async () => { const waits = []; await desk.scheduled({ cron: "* * * * *", scheduledTime: Date.parse("2026-10-21T02:30:00Z") }, wd.desk, { waitUntil: (p) => waits.push(p) }); await Promise.all(waits); });
+      await quiet(async () => { const waits = []; await desk.scheduled({ cron: "* * * * *", scheduledTime: Date.parse("2026-10-21T02:30:00Z") }, wd.desk, { waitUntil: (p) => waits.push(p) }); await settle(waits); });
       ok(count(a, "drafts") === n, "a pass that finds nothing new to draft tells nobody: " + (count(a, "drafts") - n));
       n = count(a, "drafts"); redo();
       const waits = [], arrival = await via(wd, "/queue", post({ device: "d-live", updated: "2026-10-21T02:00:00Z", queue }), { waitUntil: (p) => waits.push(p) });
-      await quiet(() => Promise.all(waits));
+      await quiet(() => settle(waits));
       ok(arrival.status === 200 && count(a, "drafts") === n + 1, "an entry that arrives on the queue and is drafted on arrival tells drafts: " + JSON.stringify([arrival.status, count(a, "drafts") - n]));
     } finally { wd.sqlite.close(); }
   }
@@ -276,14 +280,14 @@ async function theTells(ok) {
         return Response.json({ ok: true, orders: owing, last: null });
       } };
       const waits = [], ctx = { waitUntil: (p) => waits.push(p) }, quiet = async (f) => { const l = console.log; console.log = () => {}; try { return await f(); } finally { console.log = l; } };
-      const line = await via(wd, "/orders/abcd-efgh/o1", post({ message: "Friday is fine" }), ctx); await Promise.all(waits);
+      const line = await via(wd, "/orders/abcd-efgh/o1", post({ message: "Friday is fine" }), ctx); await settle(waits);
       ok(line.status === 200 && posts.length === 1 && count(a, "orders") === 0, "a line on an order's thread moves no goods and tells no desk: " + [line.status, a.sent.length]);
-      const move = await via(wd, "/orders/abcd-efgh/o1", post({ status: "acknowledged" }), ctx); await Promise.all(waits);
+      const move = await via(wd, "/orders/abcd-efgh/o1", post({ status: "acknowledged" }), ctx); await settle(waits);
       ok(move.status === 200 && count(a, "orders") === 1 && count(b, "orders") === 1 && count(a, "drafts") === 0, "a status the Desk relays tells every open desk orders, once: " + [move.status, a.sent]);
       owing = [{ id: "20261021000000-aaaa", u: "abcd-efgh", product: "salt", qty: 1, total: 100, delivery: 0, mode: "collect", paid: 0, claimed: 0, moved: 0, status: "acknowledged",
         at: "2026-10-21T01:00:00.000Z", history: [{ at: "2026-10-21T01:00:00.000Z", status: "acknowledged", by: "desk" }], payments: [], work: ["ack"], queued: {} }];
       const o0 = count(a, "orders");
-      const move2 = await quiet(async () => { const r = await via(wd, "/orders/abcd-efgh/o1", post({ status: "acknowledged" }), ctx); await Promise.all(waits); return r; });
+      const move2 = await quiet(async () => { const r = await via(wd, "/orders/abcd-efgh/o1", post({ status: "acknowledged" }), ctx); await settle(waits); return r; });
       ok(move2.status === 200 && count(a, "orders") === o0 + 2 && count(a, "drafts") === 1, "and the reconcile that tap sets going, when it queues a stage, tells orders again and the drafter pass it runs tells drafts: " + JSON.stringify(a.sent));
     } finally { wd.sqlite.close(); }
   }
@@ -307,7 +311,7 @@ async function theTells(ok) {
       } };
       const tick = async (iso) => {
         const waits = [], realLog = console.log; console.log = () => {};
-        try { await desk.scheduled({ cron: "* * * * *", scheduledTime: Date.parse(iso) }, wd.desk, { waitUntil: (p) => waits.push(p) }); await Promise.all(waits); } finally { console.log = realLog; }
+        try { await desk.scheduled({ cron: "* * * * *", scheduledTime: Date.parse(iso) }, wd.desk, { waitUntil: (p) => waits.push(p) }); await settle(waits); } finally { console.log = realLog; }
       };
       {
         await tick("2026-10-21T02:01:00Z");
