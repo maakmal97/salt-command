@@ -76,8 +76,8 @@ export async function run({ ok }) {
   const nfyCodes = [...new Set(read.map((x) => x.nfy).concat(none.map((x) => x[1]), fails.map((x) => x[1])))], instCodes = [...new Set(read.map((x) => x.inst))];
   const noLine = nfyCodes.filter((c) => !DEVICE.NOTIFY[c]).concat(instCodes.filter((c) => !DEVICE.INSTALL[c]));
   ok(noLine.length === 0 && nfyCodes.length >= 14 && instCodes.length >= 11, "W1 every way has the Desk and Salt Admin's line: " + J([noLine, nfyCodes.length, instCodes.length]));
-  const noKey = nfyCodes.filter((c) => !EN["nfy." + c]);
-  ok(noKey.length === 0, "W2 and the Counter's own words, keyed nfy.<code> in stmt/words.js: " + J(noKey));
+  const noKey = nfyCodes.filter((c) => !EN["nfy." + c]).concat(Object.keys(DEVICE.BROWSER).filter((b) => EN["br." + b] !== DEVICE.BROWSER[b]).map((b) => "br." + b));
+  ok(noKey.length === 0, "W2 and the Counter's own words, keyed nfy.<code> in stmt/words.js, and each browser's name as br.<code>: " + J(noKey));
   const left = PAIRS.flatMap(([name, env]) => { const d = DEVICE.deviceOf(env);
     return [DEVICE.say(DEVICE.NOTIFY[DEVICE.notifyWay(d)], d, "Salt Admin"), DEVICE.say(DEVICE.INSTALL[DEVICE.installWay(d)], d, "Salt Admin")].filter((t) => /[{}]/.test(t)).map((t) => name + ": " + t); });
   ok(left.length === 0, "W3 no line is said with a slot left in it: " + J(left));

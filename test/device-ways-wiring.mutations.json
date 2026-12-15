@@ -45,7 +45,7 @@
 "section": "Counter Batch C: the Counter's Look row",
 "name": "the Counter's none-here line is the old one",
 "file": "stmt/page.js",
-"find": "why=tw('nfy.'+DEVICE.notifyNone(DEVD),{browser:DEVICE.BROWSER[DEVD.browser]});",
+"find": "why=tw('nfy.'+DEVICE.notifyNone(DEVD),{browser:tw('br.'+DEVD.browser)});",
 "replace": "why=tw('push.devNo');"
 },
 {

@@ -28048,7 +28048,7 @@ await (async () => {
   const wa = await drive("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 WhatsApp/2.24.1", minted);
   try {
     ok(!wa.D.getElementById("keepCard").hidden && wa.D.getElementById("keepIos").hidden && !wa.D.getElementById("tabs").hidden
-      && /works in this browser/.test(wa.D.getElementById("keepHead").textContent) && /Safari on an iPhone/.test(wa.D.getElementById("keepLead").textContent),
+      && /works in this browser/.test(wa.D.getElementById("keepHead").textContent) && /open this page in Chrome, Edge or Safari/.test(wa.D.getElementById("keepLead").textContent),
       "an app's own browser can use the account and sees optional install guidance without minting a hand-over");
   } finally { wa.W.close(); }
 })();
@@ -29333,7 +29333,9 @@ await (async () => {
       "Android Chrome with no install offered is shown its menu's mark and Install app or Add to Home screen: " + JSON.stringify(plain.card.textContent.replace(/\s+/g, " ")));
   } finally { plain.W.close(); }
   const fx = await drive(UA.firefox, false);
-  try { ok(fx.seen(), "and so is Firefox on Android"); } finally { fx.W.close(); }
+  /* 16 Dec 2026: Firefox on Android is shown its own menu's line, Add app to Home screen (the device engine's way) */
+  try { ok(!fx.card.hidden && fx.droid.hidden && !fx.D.getElementById("keepFox").hidden && !!fx.D.getElementById("keepFox").querySelector("svg.glyph") && /Add app to Home screen/.test(fx.D.getElementById("keepFox").textContent),
+    "and Firefox on Android its own menu's mark and Add app to Home screen"); } finally { fx.W.close(); }
   const turned = await drive(UA.chrome, true);
   try {
     ok(!turned.D.getElementById("keepInstall").hidden && turned.droid.hidden, "the fixture: an install offered is the one Install button");

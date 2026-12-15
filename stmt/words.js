@@ -423,6 +423,8 @@ export const EN = {
   "nfy.deskFirefox": "Click the mark at the left of the address bar, clear the blocked Notifications, and try again. The computer's own notification settings must allow Firefox too.",
   "nfy.macApp": "Open the Mac's System Settings, then Notifications, then Salt Counter, and allow notifications.",
   "nfy.macSafari": "In Safari, open Settings, Websites, Notifications, and set this site to Allow. The Mac's System Settings, Notifications must allow Safari too.",
+  "br.safari": "Safari", "br.chrome": "Chrome", "br.edge": "Edge", "br.firefox": "Firefox", "br.samsung": "Samsung Internet", "br.brave": "Brave",
+  "br.opera": "Opera", "br.inapp": "the browser", "br.other": "the browser",
   "nfy.none": "This browser cannot take notifications. Chrome, Edge, Safari, Firefox and Samsung Internet can.",
   "push.devOn": "On. This {dev} is told when your order changes, when we write to you, and while goods you have received are unpaid: every hour for three days, then three times a day.",
   "push.devOff": "Off. Nothing is sent to this {dev}.",

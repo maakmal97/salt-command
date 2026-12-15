@@ -56,7 +56,7 @@
 {
 "name": "the page carries no browser names",
 "file": "stmt/page.js",
-"find": "\",BROWSER=\" + JSON.stringify(DEVICE_ENGINE.BROWSER)",
+"find": "\",BROWSER=\" + (words ? JSON.stringify(DEVICE_ENGINE.BROWSER) : \"{}\")",
 "replace": "\",BROWSER={}\""
 },
 {

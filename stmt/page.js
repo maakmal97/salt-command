@@ -612,10 +612,13 @@ function aHead(parts, o) {
    count of accounts stands over Accounts alone; the practice surface draws no Accounts part, so it never shows "Reading." there */
 const aLead = (id, parts) => '<p class="amb-lead" id="' + id + '"' + (parts ? ' data-in="' + parts + '"' : "") + ">Reading.</p>";
 /* 16 Dec 2026: the device engine as the page's script carries it, built once */
-export const DEVICE_JS = "var DEVICE=(function(){var NOTIFY=" + JSON.stringify(DEVICE_ENGINE.NOTIFY) + ",INSTALL=" + JSON.stringify(DEVICE_ENGINE.INSTALL)
-  + ",BROWSER=" + JSON.stringify(DEVICE_ENGINE.BROWSER) + ";\n"
-  + ["deviceOf", "notifyWay", "notifyNone", "notifyFail", "installWay", "say"].map((k) => "var " + k + "=" + String(DEVICE_ENGINE[k]) + ";\n").join("")
-  + "return {deviceOf:deviceOf,notifyWay:notifyWay,notifyNone:notifyNone,notifyFail:notifyFail,installWay:installWay,say:say,NOTIFY:NOTIFY,INSTALL:INSTALL,BROWSER:BROWSER};})();";
+const deviceJs = (words) => "var DEVICE=(function(){var NOTIFY=" + (words ? JSON.stringify(DEVICE_ENGINE.NOTIFY) : "{}") + ",INSTALL=" + (words ? JSON.stringify(DEVICE_ENGINE.INSTALL) : "{}")
+  + ",BROWSER=" + (words ? JSON.stringify(DEVICE_ENGINE.BROWSER) : "{}") + ";\n"
+  + ["deviceOf", "notifyWay", "notifyNone", "notifyFail", "installWay"].concat(words ? ["say"] : []).map((k) => "var " + k + "=" + String(DEVICE_ENGINE[k]) + ";\n").join("")
+  + "return {deviceOf:deviceOf,notifyWay:notifyWay,notifyNone:notifyNone,notifyFail:notifyFail,installWay:installWay," + (words ? "say:say," : "") + "NOTIFY:NOTIFY,INSTALL:INSTALL,BROWSER:BROWSER};})();";
+/* his page carries the engine's words and say(); a customer's the reading functions alone (S13 13.3: every word the Counter draws is a key's
+   in stmt/words.js, a browser's name too, br.<code>) */
+export const DEVICE_JS = deviceJs(true), DEVICE_JS_BARE = deviceJs(false);
 /* 15 NOV 2026, THE MOVE TO AMBIENT (his answers of 14 Nov 2026: light and dark follow each device). ONE HEAD FOR EVERY PAGE THE SITE SERVES:
    no data-theme on the root, so Ambient follows the device; the page says it is drawn for both schemes, and the browser bar takes Lagoon's
    base in each (AMB_THEME, read out of the carried tokens by tools/stmt-style.mjs, never typed). The Night and Tide head script, its store
@@ -1089,7 +1092,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
       .replace("__WORDS__", () => JSON.stringify(WORDS).replace(/</g, "\\u003c"))
       /* 16 Dec 2026: the device engine, its functions carried as their own source and its words as data (each function reads only its arguments
          and these three tables) */
-      .replace("/*__DEVICE__*/", () => DEVICE_JS)
+      .replace("/*__DEVICE__*/", () => (owner ? DEVICE_JS : DEVICE_JS_BARE))
       .replace("/*__FILL__*/", () => [fill, fillHtml, unitsIn, glyphOf].map(String).join("\n"))
       .replace("__GLS__", () => JSON.stringify(GLYPH))
       /* S6 6.4: the pay sheet's marks, one a rail */
@@ -1312,7 +1315,7 @@ const CLIENT_JS = `
   var STANDALONE=false;
   try{ STANDALONE=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }catch(e){}
   /* 16 Dec 2026: the device engine (engine/device.mjs, carried as stmt/device.js): this device and browser, and the way to notifications
-     and to saving the app on it, read as the Desk and Salt Admin read them */
+     and to saving the app on it; a customer's page carries its functions alone, every word it draws being a key's */
   /*__DEVICE__*/
   var DEVD=DEVICE.deviceOf({ua:UA, platform:navigator.platform, touch:navigator.maxTouchPoints, standalone:STANDALONE, brave:!!navigator.brave});
   /* ---- S13 13.3 (his D12 of 24 Sep 2026): EVERY WORD BY KEY, from one table a language (stmt/words.js) ----------------
@@ -2548,7 +2551,7 @@ const CLIENT_JS = `
     var on=!!draft.pushed||(pushCan()&&Notification.permission==='granted'&&!!draft.pushDone), said=devNote||noteSaid(draft.pushNote);
     var note=document.getElementById('devNote'), why='';
     /* 16 Dec 2026: why none here, and the way to a browser that takes them, from the device engine (nfy.<code>, stmt/words.js) */
-    if(!pushCan()){ why=tw('nfy.'+DEVICE.notifyNone(DEVD),{browser:DEVICE.BROWSER[DEVD.browser]}); own.push(devRow(tw('push.h'),why,devValue(tw('push.notHere')))); }
+    if(!pushCan()){ why=tw('nfy.'+DEVICE.notifyNone(DEVD),{browser:tw('br.'+DEVD.browser)}); own.push(devRow(tw('push.h'),why,devValue(tw('push.notHere')))); }
     else if(on) own.push(devRow(tw('push.h'),said||tw('push.devOn'),devSwitch(true,tw('push.h'),devPushOff)));
     else own.push(devRow(tw('push.h'),said||tw('push.devOff'),devSwitch(false,tw('push.h'),devPushOn)));
     /* the line under the list: why there are none on this browser, or what a tap was answered */
@@ -7030,7 +7033,7 @@ const CLIENT_JS = `
       if(!k.key||!k.configured){ draft.pushNote=Wk('push.siteOff'); drawOrder(); return; }
       var perm=await asked;
       /* 16 Dec 2026: a refusal says where this device and browser keep the switch (the device engine's way, nfy.<code>) */
-      if(perm!=='granted'){ draft.pushNote=perm==='denied'?function(){ return tw('push.denied')+' '+tw('nfy.'+DEVICE.notifyWay(DEVD),{browser:DEVICE.BROWSER[DEVD.browser]}); }:Wk('push.denied'); drawOrder(); return; }
+      if(perm!=='granted'){ draft.pushNote=perm==='denied'?function(){ return tw('push.denied')+' '+tw('nfy.'+DEVICE.notifyWay(DEVD),{browser:tw('br.'+DEVD.browser)}); }:Wk('push.denied'); drawOrder(); return; }
       var made=await navigator.serviceWorker.register('/sw.js?u='+encodeURIComponent(user));
       /* S1 1.9, 24 SEP 2026: a registration is not yet an active worker, and Chromium refuses to subscribe
          until there is one ("no active Service Worker"); ready resolves once there is.
