@@ -21,13 +21,13 @@ export function makerGeoText(master) {
   };
   const fn = (name) => named(name, ts.isFunctionDeclaration);
   const constant = (name) => "const " + named(name, ts.isVariableDeclaration) + ";";
-  const position = ["PLACE_ABBR", "PLACE_GENERIC"].map(constant)
-    .concat(["placeKey", "placeBare", "placeCandidates"].map(fn)).join("\n");
+  const position = ["PLACE_ABBR", "PLACE_GENERIC", "PLACE_SPELL", "PLACE_LOWER"].map(constant)
+    .concat(["placeKey", "placeBare", "placeCandidates", "placeShape", "placeCanon"].map(fn)).join("\n");
   const data = ["AREAS", "DISTRICTS", "PLACE_LIST", "GAZ", "PLACE_WORDS"].map(constant).join("\n");
-  const functions = ["decodeRing", "areaShape", "inShape", "areaOf", "placeWords", "placePicks", "localityFor",
+  const functions = ["decodeRing", "areaShape", "inShape", "areaOf", "placeWords", "placeNames", "placePicks", "localityFor",
     "gazDecode", "areaKeys", "sha7", "placeWithin", "placeFromText", "mapsLink", "dmsPoint", "plusPoint", "geohashPoint"].map(fn).join("\n");
   const script = "(function(){\n" + data + "\n"
-    + "const POSITION_ENGINE=(function(){\n" + position + "\nreturn {placeKey,placeCandidates};})();\n"
+    + "const POSITION_ENGINE=(function(){\n" + position + "\nreturn {placeKey,placeCandidates,placeCanon};})();\n"
     + "let PLACED={},AREA_SHAPES={},AREA_KEYS=null,GAZ_INDEX=null;\n"
     + constant("placeTidy") + "\n" + constant("placeLocality") + "\n" + constant("geoWhere") + "\n" + constant("areaName") + "\n" + constant("gazIndex") + "\n"
     + functions + "\n" + fn("vaultMapMerge") + "\n" + fn("vaultRekeyMap") + "\n" + constant("TIP_ID") + "\n" + fn("vaultPendingOk")

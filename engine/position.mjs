@@ -2084,6 +2084,28 @@ function placeKey(s){
   return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
     .split(' ').filter(Boolean).map(w=>PLACE_ABBR[w]||w).join(' ');
 }
+/* 13 Dec 2026 (his word: "the marker locality point is consistent in format for those written by hand"): ONE SPELLING ON THE POINT.
+   A locality typed by hand is filed in the spelling the lists carry: the first given spelling sharing its place key (his list,
+   an area, a district, then one already filed), else its own words tidied: spaces closed, the short forms written for kampung,
+   taman, bandar, jalan, sungai, bukit and batu spelled out, each word capitalised, a short word typed in capitals (KLCC, OUG) kept
+   so, and a word holding a figure (SS2) in capitals. The place key is unchanged, so what the lists and the gazetteer accept is too. */
+const PLACE_SPELL={kg:'Kampung',kpg:'Kampung',tmn:'Taman',bdr:'Bandar',jln:'Jalan',sg:'Sungai',sgi:'Sungai',bkt:'Bukit',bt:'Batu'};
+const PLACE_LOWER=['dan','di','de'];
+function placeShape(s){
+  return String(s==null?'':s).normalize('NFC').replace(/\.(?=[A-Za-z])/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map((w,i)=>{
+    const bare=w.replace(/\.+$/,''),low=bare.toLowerCase();
+    if(PLACE_SPELL[low])return PLACE_SPELL[low];
+    if(/\d/.test(bare))return bare.toUpperCase();
+    if(bare.length<=4&&/[A-Z]/.test(bare)&&bare===bare.toUpperCase())return bare;
+    if(i>0&&PLACE_LOWER.indexOf(low)>=0)return low;
+    return low.charAt(0).toUpperCase()+low.slice(1);
+  }).filter(Boolean).join(' ');
+}
+function placeCanon(s,names){
+  const k=placeKey(s);
+  if(k)for(const n of names||[])if(typeof n==='string'&&n.trim()&&placeKey(n)===k)return n.trim();
+  return placeShape(s);
+}
 function placeBare(k){const w=k.split(' ');while(w.length>1&&PLACE_GENERIC.indexOf(w[0])>=0)w.shift();return w.join(' ');}
 function placeCandidates(s){
   const out=[],add=k=>{if(k&&k.length>=3&&out.indexOf(k)<0)out.push(k);};
@@ -2215,6 +2237,6 @@ return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEnt
         CORRECT_NUM_NN:CORRECT_NUM_NN,CORRECT_DATE:CORRECT_DATE,CORRECT_BOOL:CORRECT_BOOL,
         CORRECT_CODE:CORRECT_CODE,CORRECT_TEXT:CORRECT_TEXT,HANDOVER:HANDOVER,
         ADDID_APPOINTS:ADDID_APPOINTS,BUCKET_SFX:BUCKET_SFX,isBucket:isBucket,ownerCode:ownerCode,ownsCode:ownsCode,partyOwedRM:partyOwedRM,standingRow:standingRow,accountStanding:accountStanding,appointBucket:appointBucket,addIdPlan:addIdPlan,bookR2:bookR2,claimAlloc:claimAlloc,TRIP_RE:TRIP_RE,tripRows:tripRows,tripFault:tripFault,
-        vaultPendingOk:vaultPendingOk,vaultRekeyMap:vaultRekeyMap,vaultMapMerge:vaultMapMerge,renamePairs:renamePairs,renameInBook:renameInBook,placeKey:placeKey,placeBare:placeBare,placeCandidates:placeCandidates};
+        vaultPendingOk:vaultPendingOk,vaultRekeyMap:vaultRekeyMap,vaultMapMerge:vaultMapMerge,renamePairs:renamePairs,renameInBook:renameInBook,placeKey:placeKey,placeBare:placeBare,placeCandidates:placeCandidates,placeShape:placeShape,placeCanon:placeCanon};
 })();
 export default POSITION_ENGINE;

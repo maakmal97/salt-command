@@ -8,6 +8,14 @@ const official = new Set([
   ...areas.areas.flatMap((area) => [area.short, area.kind ? area.kind + " " + area.short : area.short]),
   ...areas.districts.map((district) => district.name)
 ].filter(Boolean).map(E.placeKey));
+/* 13 Dec 2026 (his word: a locality written by hand is filed in the list's own format): the spellings a typed locality is put
+   into, in the order the Desk's placeNames reads them; the kind and the name as the Desk's areaName writes them */
+const areaName = (a) => (!a.kind || a.short.toLowerCase().indexOf(a.kind + " ") === 0) ? a.short : a.kind.charAt(0).toUpperCase() + a.kind.slice(1) + " " + a.short;
+const spellings = [
+  ...places.names.map((place) => place.n),
+  ...areas.areas.map((area) => area.short), ...areas.areas.map(areaName),
+  ...areas.districts.map((district) => district.name)
+].filter(Boolean);
 const hashes = new Set();
 for (let i = 0; i + 11 <= gazetteer.packed.length; i += 11)
   hashes.add(gazetteer.packed.slice(i, i + 7));
@@ -26,4 +34,13 @@ export async function officialVaultPoint(point, placed) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
   const hash = Array.from(new Uint8Array(digest).slice(0, 4), (byte) => byte.toString(16).padStart(2, "0")).join("").slice(0, 7);
   return hashes.has(hash);
+}
+
+/* 13 Dec 2026: THE POINT AS IT IS FILED. A point officialVaultPoint accepted, its locality in the official spelling of the place it
+   names, else in one already filed beside another party's point, else its own words tidied (placeCanon): "taman melati",
+   " Taman  Melati" and "tmn melati" file alike as "Taman Melati". The place key is unchanged, so the check above still holds. */
+export function vaultLocalityPoint(point, placed) {
+  const filed = Object.values(placed && typeof placed === "object" ? placed : {})
+    .map((g) => Array.isArray(g) && typeof g[2] === "string" ? g[2] : null).filter((w) => w && w.trim());
+  return [point[0], point[1], E.placeCanon(point[2], spellings.concat(filed)).slice(0, 60)];
 }

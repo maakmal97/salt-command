@@ -1628,7 +1628,12 @@ Each party's place shows in words (`whereOf`). A place is its locality, then whe
 (`placeLocality`, `geoWhere`); it is chosen from `placePicks` at Add ID and Amend ID, or worked out from the point
 in their Where field (`localityFor`: its district, then the nearest listed locality within 3 km; his D5 of 17 Nov 2026), and an
 unlisted place is looked up in `geo/gazetteer.json`, built from GeoNames alone, never from the
-directory. The leak checks exempt a directory place only when it IS an official area name
+directory. **A locality typed by hand files in the list's spelling** (13 Dec 2026, his word): `geoWhere` gives the point's
+locality through `placeCanon` (`engine/position.mjs`), the first of `placeNames` (his list, the areas, the districts, then
+the filed localities) sharing its place key, else its own words tidied by `placeShape` (spaces closed, Kg, Tmn, Bdr, Jln,
+Sg, Bkt and Bt spelled out, each word capitalised, a short word typed in capitals kept); the Desk Worker puts every
+point it accepts into the same spelling (`vaultLocalityPoint`, `src/vault-locality.js`), whatever page sent it. The place
+key is unchanged, so what is accepted is unchanged. The leak checks exempt a directory place only when it IS an official area name
 (`areaNameSet`) or a filed locality (`publishedLocalities`). Detail: `docs/DESK.md`.
 
 **Money he is holding that is somebody else's is Now**: an open `customerRefunds` row is severity
