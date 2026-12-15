@@ -15789,7 +15789,8 @@ await (async () => {
     const oilT47 = list47.products.find((p) => p.product === "oil");
     ok(oilT47 && oilT47.sizes.every((r) => r.price === oilBoardAt(r.q))
       && JSON.stringify(oilT47.sizes.map((r) => r.price)) === JSON.stringify(oilDesk47.map((r) => r.price))
-      && JSON.stringify(oilDesk47.map((r) => r.price)) === JSON.stringify([130, 240, 330, 400, 450]),
+      /* 16 Dec 2026, the profit engine's Floor: his RM 450 at 50 units sits under oil's Floor on its fixed 20% shrink, so the Floor lifts it to RM 470 */
+      && JSON.stringify(oilDesk47.map((r) => r.price)) === JSON.stringify([130, 240, 330, 400, 470]),
       "and oil is the board for everybody, on their page and the printed board alike: " + JSON.stringify(oilDesk47.map((r) => r.price)));
     w47.eval("delete TIER_OF['CZ9-CD'];setProd('salt');recompute();");
     const snapN47 = ps47(w47), listN47 = PL47.priceList("CZ9-NONE", book47, snapN47, new Date());
