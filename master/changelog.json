@@ -1,5 +1,13 @@
 [
  {
+  "v": "v1603",
+  "d": "16 Dec 2026",
+  "t": "A CASH HOLD SHOWS ITS CONTROLS AT EVERY STAGE",
+  "n": [
+   "<b>CASH HOLD.</b> Salt Admin draws Retry cash (and Discard hold on an order written off) wherever a hold sits on an open order's card, Agreed, placed or under Agree again as at Ready; the rest of the card stays shut under it, and a landed Retry's line shows there too."
+  ]
+ },
+ {
   "v": "v1602",
   "d": "16 Dec 2026",
   "t": "A LOCALITY TYPED BY HAND FILES IN THE LIST'S OWN SPELLING",
