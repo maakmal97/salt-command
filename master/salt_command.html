@@ -13363,7 +13363,7 @@ if(typeof MutationObserver==='function'&&typeof document!=='undefined'&&document
     else if(r.type==='attributes'){const t=r.target.getAttribute('title');if(t&&/\d{4}-\d{2}-\d{2}/.test(t)){const v=dShow(t);if(v!==t)r.target.setAttribute('title',v);}}
     else r.addedNodes.forEach(dSweep);}))
     .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title']});
-let revealed=true,newIds={},newLocs={};   /* v217: no lock, so the directory opens readable. The Hide button is a screen-privacy toggle, not encryption. */const esc=x=>(''+(x==null?'':x)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');const costOf=x=>txUnitCost(x,wavgFor(prodOf(x)));   /* v496: cost is absolute on the row; the unit figure is the engine's derivation */const nameOnly=s=>{s=(s||'')+'';const m=s.replace(/\s*\([^)]*\)\s*$/,'').trim();return m||s;};const _cmask=n=>{let h=0,s=''+n;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return '#'+h.toString(36).slice(-3).toUpperCase();};const codeOf=n=>newIds[n]||n;/* ids are codes post-rekey; identity fallback */const ID=n=>{try{return revealed?((vaultNames&&vaultNames[n])?esc(nameOnly(vaultNames[n])):codeOf(n)):codeOf(n);}catch(e){return _cmask(n);}};
+let revealed=true,newIds={},newLocs={};   /* v217: true by default; a name shows only once the vault's decrypt fills vaultNames, and Hide names locks (15 Dec 2026: the plaintext directory and its toggle are gone). */const esc=x=>(''+(x==null?'':x)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');const costOf=x=>txUnitCost(x,wavgFor(prodOf(x)));   /* v496: cost is absolute on the row; the unit figure is the engine's derivation */const nameOnly=s=>{s=(s||'')+'';const m=s.replace(/\s*\([^)]*\)\s*$/,'').trim();return m||s;};const _cmask=n=>{let h=0,s=''+n;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return '#'+h.toString(36).slice(-3).toUpperCase();};const codeOf=n=>newIds[n]||n;/* ids are codes post-rekey; identity fallback */const ID=n=>{try{return revealed?((vaultNames&&vaultNames[n])?esc(nameOnly(vaultNames[n])):codeOf(n)):codeOf(n);}catch(e){return _cmask(n);}};
 /* TODAY is read off the clock at every load, in KL time, so ageing, provisioning, cover
    and the demand windows roll on their own without a push. The instant is shifted by
    eight hours before the calendar day is taken, so a morning before 08:00 KL is not
@@ -18096,8 +18096,8 @@ function tabFinancials(){
    keyed D1 mirror as OPEN for the drafter and the reconcile. */
 function phonePayload(){
   /* NAMES OFF, ALWAYS, WHATEVER THE SCREEN IS DOING. `revealed` defaults to TRUE since
-     v217 so the directory opens readable, and ID() therefore returns a real name whenever
-     the directory is loaded. The first payload built this way carried two REAL NAMES in "Chase <name> for
+     v217, and ID() therefore returns a real name whenever the vault's names are open
+     (the plaintext directory it once read left on 15 Dec 2026). The first payload built this way carried two REAL NAMES in "Chase <name> for
      RM ..." lines straight out of actions(), bound for a URL this
      repo documents as public with no sign-in. Forcing the lock for the duration of the
      build is the only thing that makes the guarantee hold no matter who calls it. */

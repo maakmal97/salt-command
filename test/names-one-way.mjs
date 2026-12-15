@@ -28,6 +28,7 @@ export async function run({ ok }) {
         hide: (D.getElementById("vreveal") || {}).textContent || "",
         encrypted: /Encrypted\./.test(text), plain: /Not encrypted/.test(text), onFile: /not on file/.test(text),
         masked: [...D.querySelectorAll("#idPanel tbody tr")].filter((r) => /••••••/.test(r.textContent)).length,
+        people: Number(w.eval("roster.filter(function(id){return !isResellAcct(id)&&!/-Gen$/.test(id);}).length")),
         named: /An Invented Name/.test(text),
         html: (D.getElementById("revealCtrl") || {}).innerHTML || "",
       };
@@ -40,9 +41,9 @@ export async function run({ ok }) {
     for (const [, w] of both) w.eval("idOpen=true;renderReveal();");
     const open = both.map(([k, w]) => [k, read(w)]);
     /* N2 */
-    ok(open.every(([, r]) => r.pass && r.go === "Show names" && !r.hide && r.encrypted && !r.plain && !r.onFile && r.masked > 0),
+    ok(open.every(([, r]) => r.pass && r.go === "Show names" && !r.hide && r.encrypted && !r.plain && !r.onFile && r.masked > 0 && r.masked === r.people),
       "N2: the open panel is the vault's, the passphrase box, Show names, the Encrypted note and every row masked, with no plaintext note, toggle or row: "
-      + J(open.map(([k, r]) => [k, r.pass, r.go, r.hide, r.encrypted, r.plain, r.onFile, r.masked])));
+      + J(open.map(([k, r]) => [k, r.pass, r.go, r.hide, r.encrypted, r.plain, r.onFile, r.masked, r.people])));
     /* N3 */
     ok(closed[0][1].html === closed[1][1].html && open[0][1].html === open[1][1].html && open[0][1].html.length > 500,
       "N3: the panel is the same markup before the ping answers and after, closed and open (" + open[0][1].html.length + " characters open)");
