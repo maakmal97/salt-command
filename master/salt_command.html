@@ -13369,7 +13369,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1603","d":"16 Dec 2026","t":"EVERY BOOK'S FLOOR IS ALL IT COSTS TO SELL A UNIT","n":["<b>GIFTS LEAVE SALT'S FLOOR, MONEY ON CREDIT JOINS IT.</b> Salt's Floor is the supply cost plus the units that left unpaid (the count shortfall and write-offs, gifts and reward cover now out) and the days customers take to pay, at 40% a year. It falls about 2% from 2 units: 12.5 units RM 840 to RM 820. Your answer 1 of 25 Nov 2026.","<b>OIL AND RICE CARRY A FIXED 20% SHRINK.</b> Your ask 9: in place of their measured shares. Oil's Floor at 50 units rises over your RM 450, so 50 units of oil is RM 470 for every customer, as the plan said. Rice at 10 units RM 35 to RM 40. Candy carries none until you have checked its count; gas none measured.","<b>CREDIT TIPS A FEW FLOORS ONE RM 5 STEP.</b> On candy and gas a Floor that sat on an exact RM 5 moves up one step (gas at 1 unit RM 50 to RM 55). No price on your boards moves.","<b>DELIVERY AND HANDLING ARE READY, AT NOUGHT.</b> A figure an order, added to the Floor alone, never to the Median Price, the Ceiling or COGS, once you type one (ask 2).","<b>THE FLOOR STANDS STILL BETWEEN MEASURES.</b> The credit, like the shrink, is read as the book stood at its last count, loss or landed lot, so trading moves no Floor.","<b>THE WORDS SAY WHAT IT IS MADE OF.</b> Pricing on the Desk, the drafter's Floor note and Salt Admin's trade reading name the shrink and the credit, for example 16.4% for the units that left unpaid and 0.14% for money on credit.","<b>NOT BUILT, BY YOUR PICK OF 16 DEC 2026.</b> The plan's 8-week list test and its moves: the dynamic Median you chose on 13 Dec takes salt's price."]}];
+const evolution=[{"v":"v1603","d":"16 Dec 2026","t":"A CASH HOLD SHOWS ITS CONTROLS AT EVERY STAGE","n":["<b>CASH HOLD.</b> Salt Admin draws Retry cash (and Discard hold on an order written off) wherever a hold sits on an open order's card, Agreed, placed or under Agree again as at Ready; the rest of the card stays shut under it, and a landed Retry's line shows there too."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13538,7 +13538,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='16 Dec 2026, 03:04 KL';
+const LAST_UPDATED='16 Dec 2026, 03:01 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
