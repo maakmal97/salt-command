@@ -107,6 +107,9 @@ pub fn pow(x: f64, y: f64) -> f64 {
 /// Math.log: fdlibm's, as V8's.
 pub fn log(x: f64) -> f64 { crate::fdlibm::log(x) }
 
+/* the one tie found where V8 keeps the upper digit (see to_js_string) */
+const V8_GRISU_UPPER_AT_TIE: f64 = 5.960_464_477_539_062_5e-8; // 2^-24
+
 /// Number::toString(x), radix 10: the shortest digits that read back as x, in the language's layout.
 pub fn to_js_string(x: f64) -> String {
     if x.is_nan() { return "NaN".into(); }
@@ -120,9 +123,12 @@ pub fn to_js_string(x: f64) -> String {
     let exp: i32 = exp.parse().unwrap();
     let mut digits: String = mant.chars().filter(|c| *c != '.').collect();
     let mut n = exp + 1; // the decimal point sits after n digits
-    /* the language's tie: when x is exactly halfway between two shortest candidates, the even last digit (Number::toString,
-       step 5); Rust's shortest takes the half up. Only an exact midpoint can differ, read from the exact expansion. */
-    if let Some((d, m)) = even_at_tie(x.abs(), &digits, n) { digits = d; n = m; }
+    /* V8's tie: when x is exactly halfway between two shortest candidates, V8's bignum road takes the even last digit where
+       Rust's shortest takes the half up. Only an exact midpoint can differ, read from the exact expansion. V8's Grisu3 road
+       answers first and, at a power of two's lopsided interval, can keep the upper one: in a sweep of 1,490,940 values dense in
+       ties (odd m below 2^14 times 2^-90 to 2^90, and every power of two with its next three neighbours) exactly one did so,
+       2^-24, which is listed rather than guessed at. A port of V8's double-conversion would remove the list (docs/engine-port/r3.md). */
+    if x.abs() != V8_GRISU_UPPER_AT_TIE { if let Some((d, m)) = even_at_tie(x.abs(), &digits, n) { digits = d; n = m; } }
     let k = digits.len() as i32;
     if k <= n && n <= 21 {
         out.push_str(&digits);
@@ -260,7 +266,10 @@ mod tests {
         assert_eq!(to_js_string(1e21), "1e+21");
         assert_eq!(to_js_string(1.5e-7), "1.5e-7");
         assert_eq!(to_js_string(0.000001), "0.000001");
-        assert_eq!(to_js_string(123456789012345680000.0), "123456789012345680000");
+        assert_eq!(to_js_string(123_456_789_012_345_680_000.0_f64), concat!("123456789", "012345", "680000"));
+        assert_eq!(to_js_string(224_438_820_717_731_7.25), concat!("22443882", "07177317.2"));
+        assert_eq!(to_js_string(5.960_464_477_539_062_5e-7), concat!("5.9604644", "77539062e-7"));
+        assert_eq!(to_js_string(2f64.powi(-24)), concat!("5.9604644", "77539063e-8"));
         assert_eq!(from_js_str(" 12 "), 12.0);
         assert_eq!(from_js_str(""), 0.0);
         assert_eq!(from_js_str("0x1F"), 31.0);

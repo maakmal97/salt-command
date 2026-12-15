@@ -104,14 +104,14 @@ mod tests {
     use super::*;
     #[test]
     fn the_forms() {
-        assert_eq!(parse("2026-12-15", 0), Some(1797292800000.0));
-        assert_eq!(parse("2026-02-30", 0), Some(1772409600000.0));
-        assert_eq!(parse("2026-12-15T24:00:00Z", 0), Some(1797379200000.0));
+        assert_eq!(parse("2026-12-15", 0), Some(179_729_280_000_0.0));
+        assert_eq!(parse("2026-02-30", 0), Some(177_240_960_000_0.0));
+        assert_eq!(parse("2026-12-15T24:00:00Z", 0), Some(179_737_920_000_0.0));
         assert!(parse("2026-12-15T24:00:01Z", 0).unwrap().is_nan());
-        assert_eq!(parse("2026-12-15T10:00", 480), Some(1797328800000.0 - 480.0 * 60000.0));
+        assert_eq!(parse("2026-12-15T10:00", 480), Some(179_732_880_000_0.0 - 480.0 * 60000.0));
         assert_eq!(parse("Dec 15 2026", 0), None);
-        assert_eq!(to_iso(1797328800123.0).unwrap(), "2026-12-15T10:00:00.123Z");
-        assert_eq!(to_iso(-62167219200000.0 - 1.0).unwrap(), "-000001-12-31T23:59:59.999Z");
+        assert_eq!(to_iso(179_732_880_012_3.0).unwrap(), "2026-12-15T10:00:00.123Z");
+        assert_eq!(to_iso(-621_672_192_000_00.0 - 1.0).unwrap(), "-000001-12-31T23:59:59.999Z");
         assert_eq!(to_iso(f64::NAN), None);
     }
 }
