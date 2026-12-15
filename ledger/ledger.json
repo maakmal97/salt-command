@@ -1,6 +1,6 @@
 {
- "v": "v1600",
- "stamped": "14 Dec 2026, 06:34 KL",
+ "v": "v1601",
+ "stamped": "16 Dec 2026, 01:21 KL",
  "source": "master/salt_command.html",
  "ledger": {
   "PRODUCTS": {
@@ -39634,10 +39634,10 @@
      "suggest": null
     }
    },
-   "v": "v1600"
+   "v": "v1601"
   },
   "OPEN": {
-   "at": "2026-12-15T16:07:32.191Z",
+   "at": "2026-12-15T17:23:31.380Z",
    "count": 13,
    "byKey": {
     "SD4-KB|2026-12-11|600": {
@@ -39925,7 +39925,7 @@
     "rice": "2026-12-06",
     "salt": "2026-12-11"
    },
-   "v": "v1600"
+   "v": "v1601"
   },
   "TERMS": {
    "ceiling": 250,
@@ -39933,7 +39933,7 @@
    "lockDays": 4,
    "lateResetRepeat": 3,
    "lateWindowDays": 90,
-   "v": "v1600"
+   "v": "v1601"
   },
   "REWARD": {
    "stated": {
@@ -39955,7 +39955,7 @@
      }
     }
    },
-   "v": "v1600"
+   "v": "v1601"
   },
   "STOCK": {
    "today": "2026-12-16",
@@ -40006,7 +40006,7 @@
      "heat": "neutral"
     }
    },
-   "v": "v1600"
+   "v": "v1601"
   }
  }
 }
