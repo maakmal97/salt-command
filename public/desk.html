@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="11a18df8472539a3";
+var SALT_BUILD_ID="f81404438ff9f4c3";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -13491,7 +13491,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1601","d":"16 Dec 2026","t":"NOTIFICATIONS TURN ON FROM AN INSTALLED APP ON ANDROID","n":["<b>THE QUESTION COMES WITH THE TAP.</b> Turn on in Salt Admin (Shop > This device) and the Counter's bell now ask the browser at the moment of the tap. Before, they first waited on the site's key, and a Chromium browser such as Samsung Internet may answer a question put after the tap with a refusal it never shows.","<b>A REFUSAL SAYS WHERE THE SWITCH IS.</b> In Salt Admin installed on an Android phone, a refusal now says to touch and hold the app's icon, tap App info, then Notifications. A phone already refused is not asked again, and a question closed without an answer is no longer called a refusal.","<b>NO SWITCH HELD FOR GOOD.</b> A notification worker that fails to start, or has not started in 15 seconds, now frees the switch with a note, in Salt Admin and on the Counter. Before, the switch stayed greyed until the page was reloaded."]}];
+const evolution=[{"v":"v1602","d":"16 Dec 2026","t":"A LOCALITY TYPED BY HAND FILES IN THE LIST'S OWN SPELLING","n":["<b>ONE SPELLING PER PLACE.</b> A locality typed at Add ID, Amend ID or Place on the map, in Salt Admin or on the Desk, is now filed in the place list's own spelling: the official list first, then one already filed, else the words tidied with short forms such as Kg and Tmn spelled out. What a place is accepted as is unchanged.","<b>PERAK AND MELAKA READY TO LIST.</b> The place list and gazetteer builders now take Perak and Melaka. The lists themselves are not rebuilt in this version: that needs GeoNames' Malaysia file, run on the laptop."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13658,7 +13658,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='16 Dec 2026, 01:21 KL';
+const LAST_UPDATED='16 Dec 2026, 02:24 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
