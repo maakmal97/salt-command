@@ -56,7 +56,7 @@
  {
   "name": "A4 the claims block is hidden on an imported order",
   "file": "stmt/owner.js",
-  "find": "if(!againAck&&(order.status==='acknowledged'||order.status==='ready')&&(claimsWaiting||(order.imported!==true&&",
-  "replace": "if(order.imported!==true&&!againAck&&(order.status==='acknowledged'||order.status==='ready')&&(claimsWaiting||(order.imported!==true&&"
+  "find": "if(cashHere||(!againAck&&(order.status==='acknowledged'||order.status==='ready')&&claimsWaiting)){",
+  "replace": "if(cashHere||(order.imported!==true&&!againAck&&(order.status==='acknowledged'||order.status==='ready')&&claimsWaiting)){"
  }
 ]

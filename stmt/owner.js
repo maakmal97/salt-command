@@ -7197,13 +7197,17 @@ export const OWNER_JS = `
       /* 17 Nov 2026 (the order-changes plan, version 2): a payment he records is the Change sheet's; Money received is drawn for what waits on him alone,
          their claims and cash held with its Undo */
       var claimsWaiting=(order.payments||[]).some(function(p){ return p&&p.claim==='waiting'; }), cashHeld=!!(makerCashHeld[order.id]||makerCashStorageError||makerCashSaid[order.id]);
-      if(!againAck&&(order.status==='acknowledged'||order.status==='ready')&&(claimsWaiting||(order.imported!==true&&order.status==='ready'&&cashHeld))){
+      /* 15 Dec 2026 (owed since v1587, the Opus review of its part 4): a hold kept on this device draws its Retry cash (and, on an order written off, its
+         Discard hold) at whatever stage the order now stands, not at Ready alone: an order moved back to Agreed elsewhere, or written off there, kept the
+         hold shutting the card and the Orders poll with no control to clear it; the line its Retry or Refresh leaves (makerCashSaid) is drawn there too */
+      var holdAway=!lot&&!!(makerCashHeld[order.id]||makerCashSaid[order.id]), cashHere=(!againAck&&order.imported!==true&&order.status==='ready'&&cashHeld)||holdAway;
+      if(cashHere||(!againAck&&(order.status==='acknowledged'||order.status==='ready')&&claimsWaiting)){
         /* 15 Oct 2026: MONEY RECEIVED IS ONE BLOCK, in the order the money comes: their claim answered, a payment into the bank, then cash at the handover (Ready only).
            Since 16 Oct 2026 the bank and the cash are one amount and two tiles (makerPayControl). 2 Nov 2026: a part of his decision, its claims rows */
         var money=part(null,'omoney'), moneyHead=el('h2','amb-section',WORD.moneyReceived), claims=aGroup(null,'oclaims');
         money.setAttribute('aria-label',WORD.moneyReceived);
         moneyHead.setAttribute('data-sect','money'); moneyHead.tabIndex=-1; money.appendChild(moneyHead); money.appendChild(claims);
-        (order.payments||[]).filter(function(payment){ return payment.claim==='waiting'; }).forEach(function(payment){
+        (!againAck&&(order.status==='acknowledged'||order.status==='ready')?order.payments||[]:[]).filter(function(payment){ return payment.claim==='waiting'; }).forEach(function(payment){
           /* a claim above what the order still owes is money he recorded another way: the Desk's Received, already recorded */
           var onBook=payOnBook(order,payment);
           /* 12 Oct 2026 (Phase 2b, his decision 4 of 11 Oct): a claim's Received and its Not found ask on the page's Sheet, restating who and how much, and
@@ -7223,7 +7227,7 @@ export const OWNER_JS = `
           });
           makerAskTag(order,lost,'lost-'+payment.at);
         });
-        if(order.status==='ready'&&cashHeld&&order.imported!==true){ makerCashControls(money,order); cashed=true; }
+        if(cashHere){ makerCashControls(money,order); cashed=true; }
       }
       /* the stage he rejected, offered again, and Not needed: rows of his decision */
       makerAgain(card,order,acts);
@@ -7237,6 +7241,8 @@ export const OWNER_JS = `
       if(cashed&&(makerCashHeld[order.id]||makerCashStorageError)) [].forEach.call(card.querySelectorAll('button,input,select'),function(n){
         if(!n.hasAttribute('data-maker-cash-undo')&&!n.hasAttribute('data-maker-cash-retry')&&!n.hasAttribute('data-maker-cash-discard')) n.disabled=true; });
       makerCardFoot(card,acts,order.id,cashed,false);
+      /* 15 Dec 2026: a hold shuts the card, so the figures' read, which draws Agree after the shut above, does not start under one */
+      if(cashed&&makerCashHeld[order.id]) quoteStart=null;
       /* 16 Nov 2026 (Ambient, place G): the card's answer line and its acts stand in the record's one foot, over the stage's pill */
       var mfoot=card.querySelector(':scope > .maker-foot'); if(mfoot) lead.insertBefore(mfoot,lead.firstChild);
       card.appendChild(lead);
