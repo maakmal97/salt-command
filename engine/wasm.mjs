@@ -40,10 +40,17 @@ export function withText(text, fn) {
   const e = engine();
   const bytes = enc.encode(text);
   const ptr = e.salt_alloc(bytes.length);
+  let trapped = false;
   try {
     new Uint8Array(e.memory.buffer, ptr, bytes.length).set(bytes);
     return fn(ptr, bytes.length);
-  } finally { e.salt_free(ptr, bytes.length); }
+  } catch (err) {
+    trapped = err instanceof WebAssembly.RuntimeError;
+    throw err;
+  } finally {
+    /* a trap leaves the module's stack and allocator where the panic left them: the instance is dropped, never freed into */
+    if (trapped) inst = null; else e.salt_free(ptr, bytes.length);
+  }
 }
 
 const counts = new Map();
@@ -59,9 +66,16 @@ export function switched(group, name, jsBody, rustBody) {
     const mode = engineMode(group);
     if (mode === "js") return jsBody.apply(this, args);
     if (mode === "wasm") return rustBody.apply(this, args);
-    const mine = args.map(copy);
+    /* an argument the comparison cannot copy (a function, a symbol) is no difference and no new error: at both the caller gets
+       exactly what js gives, the export is counted as not compared, and the suite (strict) is told which */
+    let mine;
+    try { mine = args.map(copy); } catch (e) {
+      counts.set(name + " not compared", (counts.get(name + " not compared") || 0) + 1);
+      if (strict()) throw new Error(`engine ${name}: an argument cannot be copied for the comparison: ${e.message}`);
+      return jsBody.apply(this, args);
+    }
     let r, rErr = null, j, jErr = null;
-    try { r = rustBody.apply(this, mine); } catch (e) { rErr = e; }
+    try { r = rustBody.apply(this, mine); } catch (e) { rErr = e; if (e instanceof WebAssembly.RuntimeError) inst = null; }
     try { j = jsBody.apply(this, args); } catch (e) { jErr = e; }
     const a = jErr ? "throws " + String(jErr && jErr.message) : show(j) + " " + show(args);
     const b = rErr ? "throws " + String(rErr && rErr.message) : show(r) + " " + show(mine);
