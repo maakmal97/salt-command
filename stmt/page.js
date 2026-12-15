@@ -6966,10 +6966,10 @@ const CLIENT_JS = `
     return new Promise(function(_, fail){
       var w=made&&(made.installing||made.waiting);
       if(!w||!w.addEventListener) return;
-      var t=setTimeout(function(){ fail(new Error('no active worker')); }, 15000);
+      var t=setTimeout(function(){ fail(new Error()); }, 15000);
       w.addEventListener('statechange', function(){
         if(w.state==='activated') clearTimeout(t);
-        else if(w.state==='redundant'){ clearTimeout(t); fail(new Error('worker redundant')); }
+        else if(w.state==='redundant'){ clearTimeout(t); fail(new Error()); }
       });
     });
   }
