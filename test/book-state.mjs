@@ -9,6 +9,7 @@
  *   B4  walks that change nothing leave it: recompute(), eachBook(), every book put in view and back, allActions(), render(), expDraw()
  *   B5  a walk inside a render is neither compared nor kept: a row pushed and rendered leaves the counter and the kept walks as they were
  *   B6  a book's first outside walk has nothing to differ from, and a walk that cannot be written as text raises it
+ *   B7  a lot pushed, then a render (whose walk moves wavgBuy and is not kept), then a walk by hand: the walk by hand still raises it
  * Every assertion is red under its own mutation (test/book-state.mutations.json). Invented codes only. */
 import { openMaster } from "../tools/payload.mjs";
 
@@ -96,8 +97,18 @@ export async function run({ ok }) {
     const b6 = rd(`(function(){var o={},s0=BOOK_STATE;
       walkSeen('zz-first',{a:1});o.first=BOOK_STATE-s0;
       var cyc={};cyc.self=cyc;var s1=BOOK_STATE;walkSeen('zz-loop',cyc);o.loop=BOOK_STATE-s1;
-      delete walkSeen._k['zz-first|'+wavgBuy];delete walkSeen._k['zz-loop|'+wavgBuy];return o;})()`);
+      delete walkSeen._k['zz-first'];delete walkSeen._k['zz-loop'];return o;})()`);
     ok(b6.first === 0, "B6: a book's first outside walk has nothing to differ from: " + J(b6));
     ok(b6.loop === 1, "B6: a walk that cannot be written as text raises the counter: " + J(b6));
+
+    /* B7: a render in between never makes the next outside walk a first one (review of 16 Dec 2026) */
+    const b7 = rd(`(function(){var o={},day=new Date(TODAY.getTime()-1*864e5).toISOString().slice(0,10);
+      recompute();var w0=wavgBuy,s0=BOOK_STATE;
+      var lot={qty:12.5,total:2000,cash:2000,handover:'collected',supplier:'ZT9-SUP',freight:25,status:'paid',product:PROD,date:day,receivedOn:day,receivedQty:12.5,paidOn:day,rid:'pZT9'};
+      purchases.push(lot);
+      try{render();o.moved=wavgBuy!==w0;o.render=BOOK_STATE-s0;recompute();o.walk=BOOK_STATE-s0;}
+      finally{purchases.splice(purchases.indexOf(lot),1);}
+      recompute();return o;})()`);
+    ok(b7.moved === true && b7.render === 0 && b7.walk === 1, "B7: a lot pushed, a render that moves wavgBuy, then a walk by hand: the walk still raises the counter: " + J(b7));
   } finally { try { w.close(); } catch (e) { /* best effort */ } }
 }
