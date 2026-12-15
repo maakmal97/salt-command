@@ -250,3 +250,23 @@ jobs:
       - run: npm ci
       - name: The Notes sections
         run: npm test -- --tier notes --jobs 2
+
+  # THE COMPILED ENGINE IS ITS CRATE, BUILT HERE (15 Dec 2026, R0 of docs/plan-engine-rust.html, his yes to its Ask 1). The binary
+  # of record is engine-rs/pkg/salt_engine.wasm, committed beside tools/wasm.lock.json; this job builds the crate on Linux with the
+  # compiler engine-rs/rust-toolchain.toml fixes (rustup, already on the runner, installs it and the target from that file) and
+  # fails unless the bytes are the committed ones, then runs the crate's own tests. No third-party action: the crate has no
+  # dependency yet, so there is nothing to cache; R3 adds the cache with its first crates. The gate and job verify need no Rust.
+  engine-rs:
+    runs-on: ubuntu-latest
+    # BOUNDED: a toolchain install and a build of seconds; 15 is a hang guard.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: The compiler the crate fixes
+        working-directory: engine-rs
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: CI's build is the committed binary, byte for byte
+        run: node tools/wasm.mjs --reproduce
+      - name: The crate's own tests
+        working-directory: engine-rs
+        run: cargo test --locked

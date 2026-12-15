@@ -53433,5 +53433,20 @@ await (async () => {
   await (await import("./held-memo.mjs")).run({ ok });
 })();
 
+section("15 Dec 2026: Rust R0: engine/pinned.mjs answered by the compiled crate through the one loader, under a switch that reads js unset, compares both bodies' printed text at both, and a binary that is its lock");
+await (async () => {
+  await (await import("./engine-wasm.mjs")).run({ ok });
+})();
+
+section("15 Dec 2026: Rust R3: the crate's toFixed, number text, unary plus, round, max, min, log, pow, dates, string order and JSON agree with Node, and it writes every book back as renderBook does");
+await (async () => {
+  await (await import("./engine-wasm.mjs")).runR3({ ok });
+})();
+
+section("15 Dec 2026: Rust R4: the fuzz drives every export under the switch on changed books at both, strict, and npm run test:both runs the suite that way");
+await (async () => {
+  await (await import("./engine-wasm.mjs")).runR4({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
