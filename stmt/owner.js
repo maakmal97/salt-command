@@ -10836,10 +10836,16 @@ export const OWNER_JS = `
      Counter stays in the Counter's window, whose switch is the Counter's */
   function alertRefused(perm){
     if(perm==='default') return 'The question was closed without an answer. Tap again to be asked.';
-    if(ANDROID&&STANDALONE) return 'Notifications are blocked for this app on this phone. Touch and hold the icon you opened it from, tap App info, then Notifications, turn them on, and tap again.';
-    if(ANDROID) return 'This browser blocks notifications for this site. Tap the icon beside the address, then Permissions or Notifications, allow them, and tap again.';
-    if(IOS&&!STANDALONE) return 'On an iPhone, add Salt Admin to the Home Screen first, then turn them on there.';
-    return 'The browser did not allow notifications. Allow them in its settings, then tap again.';
+    /* 16 Dec 2026: every device and browser its own way, from the device engine (engine/device.mjs), as the Desk and the Counter say it */
+    return 'Notifications are blocked here. '+DEVICE.say(DEVICE.NOTIFY[DEVICE.notifyWay(DEVD)],DEVD,'Salt Admin');
+  }
+  /* where this browser cannot take them at all, the same engine's reason and the way to one that can */
+  function alertNone(){ return DEVICE.say(DEVICE.NOTIFY[DEVICE.notifyNone(DEVD)],DEVD,'Salt Admin'); }
+  /* 16 Dec 2026: until Salt Admin is saved as an app here, this browser's own way to save it, under his notifications */
+  function keepNote(){
+    var n=document.getElementById('keepNoteA'); if(!n) return;
+    var w=DEVICE.installWay(DEVD);
+    n.hidden=w==='done'; n.textContent=w==='done'?'':'To save Salt Admin as an app: '+DEVICE.say(DEVICE.INSTALL[w],DEVD,'Salt Admin');
   }
   async function alertFile(sub){
     var j=sub.toJSON?sub.toJSON():null;
@@ -10868,7 +10874,7 @@ export const OWNER_JS = `
   async function alertTurnOn(){
     var a=document.getElementById('alertOn'); a.disabled=true;
     try{
-      if(!alertCan()){ alertPaint(false,'This browser cannot take notifications. On an iPhone, add Salt Admin to the Home Screen first.'); return; }
+      if(!alertCan()){ alertPaint(false,alertNone()); return; }
       /* 15 Dec 2026: THE ASK COMES FIRST, in the tap's own moment, as the Counter's has since v693. It waited on /push/key, and a Chromium
          browser (Samsung Internet among them) may answer a question put after the tap's moment has passed with a refusal it never shows.
          A phone already refused is not asked: the browser would answer at once and the steps below are the way back */
@@ -10917,6 +10923,7 @@ export const OWNER_JS = `
     var alertSw=document.getElementById('alertSwitch');
     if(alertSw) alertSw.addEventListener('click', function(){ if(alertSw.disabled) return; var was=!alertSw.checked; alertSw.disabled=true; alertSw.checked=was; (was?alertTurnOff:alertTurnOn)(); });
     alertRead();
+    keepNote();
     try{
       if('serviceWorker' in navigator&&navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message', function(ev){
         var d=ev&&ev.data;
