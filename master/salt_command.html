@@ -13490,7 +13490,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1607","d":"16 Dec 2026","t":"THE NAMES PANEL OPENS ONE WAY","n":["<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.","<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.","<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."]}];
+const evolution=[{"v":"v1608","d":"16 Dec 2026","t":"THE NAMES PANEL OPENS ONE WAY","n":["<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.","<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.","<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13659,7 +13659,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='16 Dec 2026, 05:47 KL';
+const LAST_UPDATED='16 Dec 2026, 05:50 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -13804,6 +13804,15 @@ let OVERLAY_UNSENT=false;
    every render. A list edited in place anywhere else would not move it, so badgeKey keeps each list's length beside it as a net
    and the suite's structural check refuses a new writer outside the overlay. */
 let DATA_STAMP=0;
+/* 16 DEC 2026, S2'S COUNTER (the speed plan, Wave 3 of the sequence): THE BOOK'S STATE. One number, raised by bookDirty() at every place that
+   changes what the walk reads or what the book holds: applyOverlay (the one rebuild of the lists, which qPost, qDropRejected, undoEntry and the
+   open reach), bookApply (a served Book taken whole), expLoad and expPost (a restock date that moved) and loadAdded (a party pushed into the
+   roster). A writer missed here is still caught the next time the book is walked outside a render: recompute() keeps what each book's last outside
+   walk read (walkSeen, below), for that comparison only and never drawn, and raises the counter when the new walk reads otherwise (the
+   suite does exactly that: push a row, recompute(), render()). A walk that reads the same (expDraw's and the rail's eachBook, which change
+   nothing) leaves it. Nothing reads it yet: Plan 3's D4 reloads the compiled engine's book on it, and S2's kept walk would key on it. */
+let BOOK_STATE=0;
+function bookDirty(){BOOK_STATE++;}
 let provUnsent=0,unsentAts=new Set();
 /* the count that applies to a product: a queued one first, then its declared opening
    figure, then the salt roll for salt. Null means nobody has counted this book. */
@@ -13841,6 +13850,7 @@ function bookApply(j){
   PROD_IDS.length=0;PROD_ORDER.filter(prodLive).concat(Object.keys(PRODUCTS).filter(p=>PROD_ORDER.indexOf(p)<0&&prodLive(p))).forEach(p=>PROD_IDS.push(p));
   BOOK_STATED=b.STATED_STOCK;BOOK_MARK=b.QUEUE_COMMITTED;BOOKED_IDS=new Set(Array.isArray(j.booked)?j.booked:[]);
   if(!PRODUCTS[PROD])PROD=DEFAULT_PROD;
+  bookDirty();   /* S2's counter: the book was replaced whole */
   return null;
 }
 /* a Book that has taken this page's mark moves what the queue may still hold: the load's own judgment, asked again. An entry at or under the new mark is in the Book (dropped), and one that survived a mark that has passed it is
@@ -13875,6 +13885,7 @@ async function bookFetch(rev){
 }
 function applyOverlay(){
   DATA_STAMP++;   /* F1: the rows below are rebuilt, so whatever was derived from them is old (badgeKey, sessionMemo) */
+  bookDirty();   /* S2's counter, once, before the first list is emptied, so a throw part way still leaves it raised (nothing reads it part way: the pass is synchronous) */
   stockCostFor._c=null;   // 26 Sep 2026: the rows are rebuilt, so no book's inventory rate stands
   purchases.length=0;JSON.parse(JSON.stringify(BASE_PURCHASES)).forEach(p=>purchases.push(p));
   sales.length=0;JSON.parse(JSON.stringify(BASE_SALES)).forEach(s=>sales.push(s));
@@ -15303,7 +15314,8 @@ function recompute(){return taskMemo(recomputeNow);}
 function recomputeNow(){
   restockFor._c=null;   // the restock plan is read off this book, so it is dropped with it
   stockCostFor._c=null;   // and every book's inventory rate, read off the book as it now stands (26 Sep 2026)
-  const W=POSITION_ENGINE.walk(posInputs());
+  const I=posInputs(),W=POSITION_ENGINE.walk(I);
+  if(RENDER_MEMO!==null&&RENDER_MEMO===TASK_MEMO)walkSeen(PROD,I);   /* S2's counter: what a walk outside any render reads is compared with the book's last */
   stockCostFor._c={[PROD]:W.stockCost};
   receivedPO=W.receivedPO;defaultPO=W.defaultPO;pricedSales=W.pricedSales;goodwillRM=W.goodwillRM;
   buyUnits=W.buyUnits;buyRM=W.buyRM;wavgBuy=W.wavgBuy;soldUnits=W.soldUnits;ledgerStock=W.ledgerStock;
@@ -15560,7 +15572,20 @@ function renderMemo(k,f){if(!RENDER_MEMO)return f();return (k in RENDER_MEMO)?RE
    already holding it, it is a plain call, so their memo is neither replaced nor dropped. Its two callers are recompute() and eachBook(),
    so a bare one reads as a render reads: every key names its book, or (`all`, `bk`) reads every book or leaves the book in view out.
    NOTHING KEPT SURVIVES THE CALL, as nothing survives a render: no figure is held past it, and no ID() text. */
-function taskMemo(f){if(RENDER_MEMO)return f();RENDER_MEMO={};try{return f();}finally{RENDER_MEMO=null;}}
+function taskMemo(f){if(RENDER_MEMO)return f();RENDER_MEMO=TASK_MEMO={};try{return f();}finally{RENDER_MEMO=TASK_MEMO=null;}}
+/* 16 Dec 2026, S2's counter: the memo a bare task opened, so recompute() tells a walk outside any render (RENDER_MEMO is this one) from a
+   walk inside one (render() and the late draw pass open their own). walkSeen keeps what each book's last outside walk READ (posInputs), for the
+   comparison alone and never drawn, and raises BOOK_STATE when the new walk reads otherwise; a first walk has nothing to differ from. The
+   inputs, not the walk's answer: the walk values goodwill at wavgBuyPrev, the last walk's wavgBuy of whichever book was walked before it, so
+   its answer moves on every switch of book with nothing in the book moved (found 16 Dec 2026), and that one input is left out of the text.
+   Keyed by the book alone, so a render's walk in between (which sets wavgBuy and is not kept) never makes the next outside walk a first one
+   (review of 16 Dec 2026: a lot pushed, render(), recompute() raised nothing when the key carried wavgBuy). What is kept is keyHash of the
+   text (two 32-bit hashes and its length), so no rows are held. Inputs that cannot be written as text raise it, since nothing can say they
+   are the same. */
+let TASK_MEMO=null;
+/* the kept walks sit on the function, as restockFor keeps its plan: a data-shaped global would be read as part of the book (tools/ledger.mjs) */
+function walkSeen(p,I){let t;try{t=keyHash(JSON.stringify(Object.assign({},I,{wavgBuyPrev:0})));}catch(e){bookDirty();return;}
+  const K=walkSeen._k||(walkSeen._k=Object.create(null)),was=K[p];K[p]=t;if(was!==undefined&&was!==t)bookDirty();}
 /* F1 (19 Oct 2026): OPEN ONCE. The render's memo dies with the render, so a chart drawn after the library loads, a second open of
    the same part and the rail all walked every book again for the same answer. sessionMemo keeps a derived read between renders
    against the whole of badgeKey (without the book in view, which each read names itself), and drops all of it the moment one
@@ -19832,7 +19857,7 @@ function nextNewId(){
 let addedParties=[];
 function loadAdded(){
   try{addedParties=JSON.parse(localStorage.getItem('saltAddedParties')||'[]')||[];}catch(e){addedParties=[];}
-  addedParties.forEach(p=>{if(p&&p.code&&roster.indexOf(p.code)<0)roster.push(p.code);});
+  addedParties.forEach(p=>{if(p&&p.code&&roster.indexOf(p.code)<0){roster.push(p.code);bookDirty();}});   /* S2's counter: the roster grew */
 }
 /* v628: queueRename, which nothing called, is gone; Amend ID on the Enter view queues a rename now (wbAmendIdNamed) */
 /* codes for parties that lack one; existing ids are canonical and are left alone */
@@ -22333,6 +22358,7 @@ async function expLoad(quiet){
   if(EXP_HOLD&&Date.now()-EXP_HOLD.at<EXP_HOLD_MS&&JSON.stringify(next)!==EXP_HOLD.v)next=JSON.parse(EXP_HOLD.v);   /* a read older than this device's last tap */
   const was=JSON.stringify(EXPECTED),first=!EXPECTED_READ;EXPECTED=next;EXPECTED_READ=true;
   warmSoon();
+  if(was!==JSON.stringify(EXPECTED))bookDirty();   /* S2's counter: a restock date moved */
   expDraw();
   if((first||was!==JSON.stringify(EXPECTED))&&curAddr==='today')render();
 }
@@ -22353,7 +22379,8 @@ async function expPost(p,clear){
   if(r.status===401)return say('That write key was refused. Nothing was set.',true);
   if(!r.ok||!j||!j.ok)return say('The server refused it: '+((j&&j.error)||'http '+r.status)+'.',true);
   /* the server's answer is the store as it wrote it: drawn at once, and held over a read that trails it */
-  if(j.expected&&typeof j.expected==='object'){EXPECTED=expLive(j.expected);EXPECTED_READ=true;EXP_HOLD={at:Date.now(),v:JSON.stringify(EXPECTED)};warmSoon();if(curAddr==='today')render();}
+  const expWas=JSON.stringify(EXPECTED);   /* S2's counter: the dates before the answer, so one that moved raises it */
+  if(j.expected&&typeof j.expected==='object'){EXPECTED=expLive(j.expected);EXPECTED_READ=true;if(expWas!==JSON.stringify(EXPECTED))bookDirty();EXP_HOLD={at:Date.now(),v:JSON.stringify(EXPECTED)};warmSoon();if(curAddr==='today')render();}
   else await expLoad(true);
   say(clear?'Cleared. Customers stop seeing a day within a few minutes.'
     :green?'Sent. Customers see More by '+dShow(on)+' once the light is not green.':'Sent. Customers see More by '+dShow(on)+' within a few minutes.');

@@ -45344,6 +45344,8 @@ await (async () => {
     RENDER_MEMO: "the render's own memo, closed when it returns; holds only reads of keyed inputs",
     /* F1 (19 Oct 2026): the kept list carries ID() text, so the vault and the re-keys (vaultNames, revealed, newIds) are terms of the key now */
     SESSION_MEMO: "the kept answers themselves: made against badgeKey and dropped the moment a term of it moves",
+    BOOK_STATE: "S2's counter (16 Dec 2026): raised by every writer of the book, read by nothing a figure is drawn from; DATA_STAMP and the lists' lengths already key the same writes",
+    TASK_MEMO: "the memo a bare task opened, held only to tell a walk outside a render from one inside; RENDER_MEMO is its own term",
     newLocs: "titles only; the cached figures are numbers",
   };
   const missing = [...reached].filter((n) => !new RegExp("\\b" + n + "\\b").test(keyText) && !(n in ALLOWED)).sort();
@@ -53487,6 +53489,12 @@ await (async () => {
 section("15 Dec 2026: Rust R4: the fuzz drives every export under the switch on changed books at both, strict, and npm run test:both runs the suite that way");
 await (async () => {
   await (await import("./engine-wasm.mjs")).runR4({ ok });
+})();
+
+section("16 Dec 2026: S2's counter: the book's state is one number, raised by every writer of the book and by a walk outside a render that reads otherwise, and left by walks that change nothing");
+await (async () => {
+  /* its mutations: ./book-state.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./book-state.mjs")).run({ ok });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);

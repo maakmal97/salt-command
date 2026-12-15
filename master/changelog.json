@@ -1,12 +1,20 @@
 [
  {
-  "v": "v1607",
+  "v": "v1608",
   "d": "16 Dec 2026",
   "t": "THE NAMES PANEL OPENS ONE WAY",
   "n": [
    "<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.",
    "<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.",
    "<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."
+  ]
+ },
+ {
+  "v": "v1607",
+  "d": "16 Dec 2026",
+  "t": "THE BOOK'S STATE IS ONE NUMBER",
+  "n": [
+   "<b>S2's counter.</b> Every place that changes the book raises one number: the overlay, a served Book, a restock date that moved and a party added to the roster. A walk outside a render that reads otherwise raises it too, so a missed writer is still caught. Nothing on the Desk changes and no figure moves; the compiled engine and the kept walk will read it later."
   ]
  },
  {
