@@ -50,11 +50,13 @@ export async function run({ ok }) {
     const s = snap.byProduct[p.product], fixed = s.inputs.policy.tierRule && s.inputs.policy.tierRule.fixed;
     for (const r of p.friend.sizes) {
       if (p.product === "salt") { nm++; if (Math.abs(r.price - E.medianAt(snap, "salt", r.q)) > 0.005) medOff++; }
-      else if (fixed) { nb++; if (Math.abs(r.price - +fixed[String(r.q)]) > 0.005) boardOff++; }
+      /* 16 Dec 2026, the profit engine's Floor: or the Floor on the book's grid where his typed price sits under it (oil at 50 units on its fixed 20%) */
+      else if (fixed) { nb++; const t = +fixed[String(r.q)], I = s.inputs, fl = E.floorTotal(r.q, E.costStack(I.cost), I.policy);
+        if (Number.isFinite(t) && (t >= fl - 0.005 ? Math.abs(r.price - t) > 0.005 : !(r.price >= fl - 0.005 && r.price < fl + 10))) boardOff++; }
     }
   }
   ok(nm >= 5 && nb >= 10 && medOff === 0 && boardOff === 0,
-    "a friend's price is the day's Median on salt and the board's stated price on oil, candy, rice and gas: " + J({ nm, medOff, nb, boardOff }));
+    "a friend's price is the day's Median on salt and the board's stated price on oil, candy, rice and gas, or the Floor where it lifts one: " + J({ nm, medOff, nb, boardOff }));
 
   /* 3. a non-partner's list is untouched: no friend, and the digest is the old HMAC over the old three-element figures */
   const plain = Object.keys(snap.byProduct.salt.cards || {}).filter((c) => !partners.includes(c) && (snap.byProduct.salt.cards[c] || []).length);

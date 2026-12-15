@@ -4521,7 +4521,9 @@ await (async () => {
      stated RM450 under a floor of RM482.20 and the desk quoted it anyway, naming the gap. The ladder
      cannot land there: Ambassador IS the floor and every level sits a ten over the one below, so this
      now asserts the clearance rather than the disclosure, and the disclosure is asserted above. */
-  ok(fx50 > 1 && under50 === 0, `and the ladder's ask clears break-even rather than needing the disclosure (${fx50}x)`);
+  /* 16 Dec 2026, the profit engine's Floor: oil's fixed 20% shrink puts the 50-unit Floor over the ladder's last level, so the Floor lifts the ask
+     to itself, as the plan said it would (docs/plan-profit-engine.html, "What it changes today"): at break-even or over, never under */
+  ok(fx50 >= 1 && under50 === 0, `and the ladder's ask clears break-even rather than needing the disclosure (${fx50}x)`);
   /* THE GUARD IS NARROWED, NOT REMOVED, and this is the pair that proves it. Same cost stack, same
      size, same policy: the only difference is whether the price was STATED. A stated one stands and
      names its gap; a derived one is still lifted clear of the floor, which is the whole of what
@@ -4683,11 +4685,13 @@ await (async () => {
     const top = lots.map((x, i) => ({ x, i, d: x.receivedOn || x.date || "" })).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i)).pop();
     const per = top ? (top.x.total + (+top.x.freight || 0)) / top.x.qty : NaN;
     const fl = read("shownSizes(PROD).map(function(q){return [q,floorTotal(q),costTotal(q)];})");
-    /* 10 Nov 2026: salt's Floor is struck on its own rate, COGS times 1 plus the non-revenue share (floorEx); no other book has one */
-    const fx = read("(pxCost().floorEx!=null?pxCost().floorEx:null)"), nr = read("(pxCost().nrs||null)");
-    ok(fl.length > 0 && (fx != null) === (bk === "salt") && (fx == null || Math.abs(fx - per * (1 + nr)) < 0.0001)
+    /* 10 Nov 2026: salt's Floor is struck on its own rate, COGS times 1 plus the non-revenue share (floorEx); 16 Dec 2026, the profit engine's
+       Floor: oil and rice carry a fixed 20% shrink, and every book money on credit, over one less its share, where it has any */
+    const fx = read("(pxCost().floorEx!=null?pxCost().floorEx:null)"), nr = read("(pxCost().nrs||null)"), cr = read("(pxCost().credit||0)");
+    const shr = { salt: nr, oil: 0.2, rice: 0.2 }[bk] || 0;
+    ok(fl.length > 0 && (fx != null) === (shr > 0 || cr > 0) && (bk === "candy" || nr === shr) && (fx == null || Math.abs(fx - per * (1 + shr) / (1 - cr)) < 0.0001)
       && fl.every(([q, v, c]) => Math.abs(c - +(per * q).toFixed(2)) < 0.006 && v === Math.ceil(+((fx != null ? fx : per) * q).toFixed(2) / 5 - 1e-6) * 5),
-      `${bk}: the cost is COGS off the latest lot times the size to the sen and the floor is that, on salt with its non-revenue share on top, up to the next RM 5, RM ${per.toFixed(2)} a unit: ${JSON.stringify([fx, nr, fl])}`);
+      `${bk}: the cost is COGS off the latest lot times the size to the sen and the floor is that, with its shrink on top and over one less its credit, up to the next RM 5, RM ${per.toFixed(2)} a unit: ${JSON.stringify([fx, nr, cr, fl])}`);
   }
   w.eval("setProd('salt');recompute();");
   w.eval("setProd('oil');recompute();");
@@ -48618,6 +48622,11 @@ section("25 Nov 2026: a small lot does not set the Floor: a lot under its book's
 await (async () => {
   await (await import("./floor-small-lot.mjs")).run({ ok });
 })();
+section("16 Dec 2026: the profit engine's Floor: the supply cost, the shrink and money on credit, gifts out, oil and rice at a fixed 20%");
+await (async () => {
+  /* its mutations: ./profit-floor.mutations.json */
+  await (await import("./profit-floor.mjs")).run({ ok });
+})();
 section("18 Oct 2026: the Floor rounds up to the next RM 5, the Ceiling is three times it on every book, a partner with no schedule pays the Floor");
 await (async () => {
   await (await import("./floor-basis.mjs")).run({ ok });
@@ -52036,8 +52045,11 @@ await (async () => {
     "and each is its latest landed lot's quote plus freight over its units: " + JSON.stringify(live.map((b, i) => [b.p, b.cogs, want[i] && +want[i].toFixed(4)])));
   const capped = live.filter((b) => b.fixed);
   ok(capped.length === 3 && capped.map((b) => b.capX).join() === "3,3,3", "oil, candy and rice carry a ceiling of three times the floor, as salt does (18 Oct 2026; twice, twice and two and a half before): " + JSON.stringify(capped.map((b) => [b.p, b.capX])));
-  ok(capped.every((b) => Object.keys(b.fixed).every((k) => { const r = b.rows.find((x) => Math.abs(x[0] - +k) < 0.009); return r && r[1] === +b.fixed[k] && r[1] >= r[2] - 0.009 && r[1] <= b.capX * r[2] + 0.009; })),
-    "and every typed price on them sits inside its band today, so none moves: " + JSON.stringify(capped.map((b) => [b.p, b.rows.map((r) => r[1])])));
+  /* 16 Dec 2026, the profit engine's Floor: oil's fixed 20% shrink lifts its Floor over his RM 450 at 50 units, so that rung is the Floor on oil's
+     grid, as the plan said (docs/plan-profit-engine.html); every other typed price sits inside its band and does not move */
+  ok(capped.every((b) => Object.keys(b.fixed).every((k) => { const r = b.rows.find((x) => Math.abs(x[0] - +k) < 0.009), t = +b.fixed[k];
+      return r && (b.p === "oil" && +k === 50 ? t < r[2] - 0.009 && r[1] >= r[2] - 0.009 && r[1] < r[2] + 10 : r[1] === t && r[1] >= r[2] - 0.009) && r[1] <= b.capX * r[2] + 0.009; })),
+    "and every typed price on them sits inside its band today, so none moves but oil at 50 units, which the Floor lifts: " + JSON.stringify(capped.map((b) => [b.p, b.rows.map((r) => r[1])])));
   /* the desk's own road caps a typed price over the line: oil's 10 unit typed at RM 500 in the window comes down to the ten
      under twice its floor, and goes back */
   const forced = JSON.parse(w.eval(`(function(){var R=TIER_RULE.oil,was=R.fixed['10'];R.fixed['10']=500;try{PROD='oil';recompute();

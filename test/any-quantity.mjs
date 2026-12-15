@@ -40,8 +40,12 @@ export async function run({ ok }) {
     if ((neg && r.low != null ? a < r.low - 0.004 : a < Math.ceil(r.floor / 5 - 1e-9) * 5 - 0.004) || (!neg && a < r.set - 0.004)) under++; else if (a > r.ceiling + 0.004) overCeil++; else { same++; if (a < r.set - 0.004) disc++; } }
   ok(under === 0 && overCeil === 0 && same > 100 && disc > 0, "a salt rung is never under the Floor (a discount never under the low curve, since 28 Nov 2026) nor over the ceiling, and under the Set Price only on a negative %, for every account: " + JSON.stringify({ under, overCeil, same, disc }));
   let typedOff = 0;
-  for (const p of ["oil", "candy", "rice"]) { const { R, P, C } = ctx[p]; for (const q of R.rungs) if (E.quoteAt(q, C, P, 0) !== +R.fixed[String(q)]) typedOff++; }
-  ok(typedOff === 0, "every rung of a stated board quotes his typed price exactly: " + typedOff + " differ");
+  /* 16 Dec 2026, the profit engine's Floor: where his typed price sits under the Floor (oil at 50 units, on its fixed 20% shrink) the Floor lifts it to
+     the book's own grid, as the plan said (docs/plan-profit-engine.html, "What it changes today"); everywhere else his price stands exactly */
+  const lifted = [];
+  for (const p of ["oil", "candy", "rice"]) { const { R, P, C } = ctx[p]; for (const q of R.rungs) { const a = E.quoteAt(q, C, P, 0), t = +R.fixed[String(q)], fl = E.floorTotal(q, C, P);
+    if (t >= fl - 0.004 ? a !== t : !(a >= fl - 0.004 && a < fl + 10)) typedOff++; else if (a !== t) lifted.push(p + " " + q + ": " + t + " to " + a); } }
+  ok(typedOff === 0, "every rung of a stated board quotes his typed price exactly, or the Floor on the book's grid where his price sits under it: " + typedOff + " differ; lifted " + JSON.stringify(lifted));
   /* the worked example is pinned to the COGS it was worked at, RM 64 a unit (lot p035 of 05 Oct 2026), never the live lot's:
      a new salt lot moves the live board by rule 5 and must not turn this red */
   const C64 = { ...CS, repl: 60, lot: 60, freight: 4, landed: 64, inventoriable: 64, eff: 64, effEx: 64 };
