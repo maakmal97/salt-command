@@ -13490,7 +13490,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1606","d":"16 Dec 2026","t":"EVERY PHONE, TABLET, LAPTOP AND BROWSER TOLD ITS OWN WAY","n":["<b>THE DESK INSTALLS AS AN APP AGAIN.</b> Behind the sign-in, Chrome, Edge, Brave and Samsung Internet could not read the Desk's app details, so Add to Home screen made a shortcut that opened in a browser tab. The Desk now asks for them signed in, so each offers a real install.","<b>A TABLET OR A LAPTOP TURNS SALT ADMIN AND THE COUNTER.</b> Saved as apps they were held upright; they now turn with the screen.","<b>THE IPHONE'S CLOCK READS IN LIGHT MODE.</b> A saved Salt Admin or Counter drew the clock and battery in white over the pale light page. The bar now takes the page's own colour for light or dark, with the clock in the colour that reads on it. Re-add the icon once to take this.","<b>ONE COLOUR FOR THE APP'S OPENING SCREEN.</b> Salt Admin and the Counter open on Ambient's dark ground, the one their page draws, not the old black. The Desk tells the browser it is dark before it draws, so Chrome's own darkening leaves it alone.","<b>NOTIFICATIONS: THE WAY FOR THIS DEVICE.</b> When notifications are blocked, each surface names where this device keeps the switch: Settings, Notifications on a saved iPhone app; App info on an installed Android app; the site's own settings in Chrome, Edge, Brave, Samsung Internet and Firefox, and the phone's own switch for that browser; Safari's Websites on a Mac; Google's push service in Brave on a computer.","<b>SAVING AS AN APP: THE WAY FOR THIS BROWSER.</b> Salt Admin and the Desk say how this browser saves them until they are saved; the Counter adds Edge and Firefox on Android and Safari on a Mac to its guide.","<b>WHAT NO PAGE CAN CHANGE.</b> Samsung Internet's own Dark mode repaints every page with its own colours, whatever the page draws. For the true colours there, turn off Dark mode for web pages in Samsung Internet's settings, or open the saved app."]}];
+const evolution=[{"v":"v1607","d":"16 Dec 2026","t":"THE BOOK'S STATE IS ONE NUMBER","n":["<b>S2's counter.</b> Every place that changes the book raises one number: the overlay, a served Book, a restock date that moved and a party added to the roster. A walk outside a render that reads otherwise raises it too, so a missed writer is still caught. Nothing on the Desk changes and no figure moves; the compiled engine and the kept walk will read it later."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13659,7 +13659,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='16 Dec 2026, 05:47 KL';
+const LAST_UPDATED='16 Dec 2026, 05:50 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
