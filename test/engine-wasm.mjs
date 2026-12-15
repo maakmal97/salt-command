@@ -81,3 +81,15 @@ export async function run({ ok }) {
     if (was.strict === undefined) delete globalThis.SALT_ENGINE_STRICT;
   }
 }
+
+/* R3 (15 Dec 2026): the foundations against Node on a short run of tools/jsnum-fuzz.mjs, and the book's round trip over what history
+   the clone holds (a shallow clone holds a few; the laptop's, every version). The long run, ten million values in UTC and in KL, is by
+   hand: its figures and the ten mutations it caught are in docs/engine-port/r3.md. */
+export async function runR3({ ok }) {
+  const { spawnSync } = await import("node:child_process");
+  const r = spawnSync(process.execPath, [resolve(REPO, "tools", "jsnum-fuzz.mjs"), "--n", "60000", "--seed", "1215", "--books"], { cwd: REPO, encoding: "utf8", timeout: 170000 });
+  const said = (r.stdout || "") + (r.stderr || "");
+  const books = /books: (\d+) \(\d+ in git history\), (\d+) written back/.exec(said);
+  ok(r.status === 0 && !/DIFF /.test(said), "R3 toFixed, String, unary plus, Math.round, max, min, log, Date.parse, toISOString, string order and JSON agree with Node on 60,000 values, and pow within one unit in the last place" + (r.status ? ": " + said.split("\n").filter((l) => /DIFF|Error/.test(l)).slice(0, 3).join(" | ") : ""));
+  ok(books && +books[1] >= 2 && books[1] === books[2], "R3 every book the clone holds is written back by the crate as renderBook writes it" + (books ? ` (${books[2]} of ${books[1]})` : ""));
+}

@@ -53272,5 +53272,10 @@ await (async () => {
   await (await import("./engine-wasm.mjs")).run({ ok });
 })();
 
+section("15 Dec 2026: Rust R3: the crate's toFixed, number text, unary plus, round, max, min, log, pow, dates, string order and JSON agree with Node, and it writes every book back as renderBook does");
+await (async () => {
+  await (await import("./engine-wasm.mjs")).runR3({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
