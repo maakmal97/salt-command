@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1603",
+  "d": "16 Dec 2026",
+  "t": "THE NAMES PANEL OPENS ONE WAY",
+  "n": [
+   "<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.",
+   "<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.",
+   "<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."
+  ]
+ },
+ {
   "v": "v1602",
   "d": "16 Dec 2026",
   "t": "A LOCALITY TYPED BY HAND FILES IN THE LIST'S OWN SPELLING",
