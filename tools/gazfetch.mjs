@@ -5,7 +5,7 @@
  * from a Malaysian place list built into the desk and stored hashed, and a place it cannot find is tapped on the map.
  *
  * THE SOURCE IS GEONAMES (CC BY 4.0): every populated place and locality it lists in Selangor, Kuala Lumpur, Negeri
- * Sembilan and Putrajaya, under each of its Latin spellings. The official area names are not needed here: they are on
+ * Sembilan and Putrajaya, and since 13 Dec 2026 Perak and Melaka, under each of its Latin spellings. The official area names are not needed here: they are on
  * the map already, public, and the phone tries them first.
  *
  * STORED HASHED, AND WHY. The public desk may carry no place from the directory, and a list of every place in the core
@@ -29,7 +29,8 @@ import E from "../engine/position.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const URL = "https://download.geonames.org/export/dump/MY.zip";
-const ADMIN1 = { "12": "Selangor", "14": "Kuala Lumpur", "05": "Negeri Sembilan", "17": "Putrajaya" };   // GeoNames' own codes
+/* GeoNames' own codes; Perak and Melaka since 13 Dec 2026 (his word: "include for the state of Perak and Melaka"), so a place typed there is found as in the core states */
+const ADMIN1 = { "12": "Selangor", "14": "Kuala Lumpur", "05": "Negeri Sembilan", "17": "Putrajaya", "07": "Perak", "04": "Melaka" };
 const APART = 0.03;                                  // degrees, about 3 km: further apart than this, a name is ambiguous
 const HEX = 7;
 
@@ -91,7 +92,7 @@ const b36 = (v) => Math.max(0, Math.min(1295, v)).toString(36).padStart(2, "0");
 const packed = [...byHash.keys()].sort().map((h) => { const pt = byHash.get(h); return h + (pt ? b36(Math.round(pt[0] * 100) - 100) + b36(Math.round(pt[1] * 100) - 9900) : "zzzz"); }).join("");
 const ambiguous = [...byHash.values()].filter((v) => v === 0).length;
 const out = {
-  what: "Where a typed place is: GeoNames' populated places and localities in the core states, hashed, for Add ID and Amend ID.",
+  what: "Where a typed place is: GeoNames' populated places and localities in the core states, Perak and Melaka, hashed, for Add ID and Amend ID.",
   source: "GeoNames, the Malaysia extract",
   url: URL,
   licence: "CC BY 4.0",

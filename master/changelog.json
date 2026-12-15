@@ -1,5 +1,14 @@
 [
  {
+  "v": "v1602",
+  "d": "16 Dec 2026",
+  "t": "A LOCALITY TYPED BY HAND FILES IN THE LIST'S OWN SPELLING",
+  "n": [
+   "<b>ONE SPELLING PER PLACE.</b> A locality typed at Add ID, Amend ID or Place on the map, in Salt Admin or on the Desk, is now filed in the place list's own spelling: the official list first, then one already filed, else the words tidied with short forms such as Kg and Tmn spelled out. What a place is accepted as is unchanged.",
+   "<b>PERAK AND MELAKA READY TO LIST.</b> The place list and gazetteer builders now take Perak and Melaka. The lists themselves are not rebuilt in this version: that needs GeoNames' Malaysia file, run on the laptop."
+  ]
+ },
+ {
   "v": "v1601",
   "d": "16 Dec 2026",
   "t": "NOTIFICATIONS TURN ON FROM AN INSTALLED APP ON ANDROID",
