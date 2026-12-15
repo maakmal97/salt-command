@@ -2,8 +2,8 @@
  {
   "name": "the Floor rate ignores the share",
   "file": "engine/pricing.mjs",
-  "find": "floorEx:+(exRate*(1+nrs)).toFixed(6)",
-  "replace": "floorEx:+(exRate).toFixed(6)"
+  "find": "floorEx:+(exRate*(1+nrs)/(1-crd)).toFixed(6)",
+  "replace": "floorEx:+(exRate/(1-crd)).toFixed(6)"
  },
  {
   "name": "floorTotal never reads the Floor rate",
@@ -80,14 +80,14 @@
  {
   "name": "the rule names no book",
   "file": "engine/rules.mjs",
-  "find": "nrsFloor:{salt:{shortfall:true,gifts:true,writtenOff:true}},",
+  "find": "nrsFloor:{salt:{shortfall:true,gifts:false,writtenOff:true}},",
   "replace": "nrsFloor:{},"
  },
  {
   "name": "the snapshot hands the stack no share",
   "file": "engine/snapshot.mjs",
-  "find": "Object.assign(nr?{nrs:nr}:{},{prod:p",
-  "replace": "Object.assign({},{prod:p"
+  "find": "Object.assign(nr?{nrs:nr}:{},cr&&cr.share>0?{credit:cr}:{},{prod:p",
+  "replace": "Object.assign({},cr&&cr.share>0?{credit:cr}:{},{prod:p"
  },
  {
   "name": "a rate a caller states no longer wins",

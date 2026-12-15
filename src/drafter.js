@@ -497,6 +497,8 @@ export function floorFor(book, product, qty) {
       /* 10 Nov 2026: `nrs`, the non-revenue share the Floor carries over COGS where the stack has one (salt), so a flag can say what the Floor is made of */
       /* 25 Nov 2026: `newest`, the units a blended cost was read over (the stack's latest carries lots only then) */
       if (isNum(x)) return { floor: +x.toFixed(2), cost: isNum(cost) ? +cost.toFixed(2) : null, at: qty, exact: true, time, nrs: isNum(C.nrs) && C.nrs > 0 ? C.nrs : null,
+        /* 16 Dec 2026, the profit engine's Floor: what it adds to COGS, in words (the engine's floorAdds: the shrink, fixed or measured, and money on credit) */
+        adds: PRICING_ENGINE.floorAdds(C) || null,
         newest: C.latest && Array.isArray(C.latest.lots) && isNum(C.latest.units) ? +C.latest.units : null };
     } catch (e) { /* fall through to the carded sizes */ }
   }
@@ -719,7 +721,7 @@ export function flagsFor(entry, row, book, priced, onDay) {
     /* 19 Oct 2026: THE FLOOR IS THE PRICE FLOOR, NOT THE COST. It is the cost rounded up to the next RM 5, so the flag names the
        Floor for the comparison and the exact cost (costTotal) where it says what the order costs. The carded-size road holds
        the Floor alone and says only what it is made of. */
-    const costs = isNum(fl.cost) ? `the order costs RM ${round(fl.cost)} to take out: ${made}; the Floor is that${fl.nrs ? ` plus ${+(fl.nrs * 100).toFixed(1)}% for the units that left unpaid,` : ""} rounded up to the next RM 5` : `the Floor is ${made}, rounded up to the next RM 5`;
+    const costs = isNum(fl.cost) ? `the order costs RM ${round(fl.cost)} to take out: ${made}; the Floor is that${fl.adds ? ` plus ${fl.adds},` : fl.nrs ? ` plus ${+(fl.nrs * 100).toFixed(1)}% for the units that left unpaid,` : ""} rounded up to the next RM 5` : `the Floor is ${made}, rounded up to the next RM 5`;
     if (fl.held === "partner") flags.push(`RM ${round(total)} for the goods is RM ${round(fl.floor - total)} under their partner price of RM ${round(fl.floor)}: their schedule at this size, never under COGS${isNum(fl.cost) ? ` (RM ${round(fl.cost)} for this order)` : ""}.`);
     /* 05 Dec 2026 (his decision): a partner's order for a friend, held to the middle price at its size */
     else if (fl.held === "friend") flags.push(`RM ${round(total)} for the goods is RM ${round(fl.floor - total)} under their friend price of RM ${round(fl.floor)}: ${PRICING_ENGINE.medianAt(book.pricing, p, qty) != null ? "the Median Price" : "the board's price"} at this size${total < fl.trueFloor - 0.005 ? `, and under the Floor of RM ${round(fl.trueFloor)}` : ""}.`);
