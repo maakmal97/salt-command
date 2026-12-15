@@ -7,5 +7,6 @@
  {"name":"F4 a filed spelling is not offered","file":"src/vault-locality.js","find":"E.placeCanon(point[2], spellings.concat(filed))","replace":"E.placeCanon(point[2], spellings)"},
  {"name":"F5 the official spelling is not offered","file":"src/vault-locality.js","find":"E.placeCanon(point[2], spellings.concat(filed))","replace":"E.placeCanon(point[2], filed)"},
  {"name":"F5 the short forms are not spelled out","file":"engine/position.mjs","find":"    if(PLACE_SPELL[low])return PLACE_SPELL[low];","replace":"    if(false)return PLACE_SPELL[low];"},
- {"name":"F5 the words are not capitalised","file":"engine/position.mjs","find":"    return low.charAt(0).toUpperCase()+low.slice(1);","replace":"    return bare;"}
+ {"name":"F5 the words are not capitalised","file":"engine/position.mjs","find":"    return low.charAt(0).toUpperCase()+low.slice(1);","replace":"    return bare;"},
+ {"name":"F6 the geo road files the locality as typed","file":"src/worker.js","find":"  else if (input.geo) input.geo = vaultLocalityPoint(input.geo, placed);","replace":"  else if (input.geo) input.geo = input.geo;"}
 ]

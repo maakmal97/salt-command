@@ -8,6 +8,7 @@
  *   F4  13 Dec 2026 (his word: a locality written by hand is filed in the list's own format): a locality typed in another case
  *       or spacing is filed in the spelling already filed, over the real routes
  *   F5  and in the official list's spelling, else in its own words tidied, the short forms spelled out
+ *   F6  15 Dec 2026: Amend ID's point (the Worker's geo road) is filed in the same spelling, over the real routes
  * Each check red under its own mutation (test/vault-filed-locality.mutations.json, run with tools/section.mjs). */
 import { webcrypto } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -94,5 +95,16 @@ export async function run({ ok }) {
       .map((p) => vaultLocalityPoint(p, {})[2]);
     ok(JSON.stringify(spelt) === JSON.stringify(["Taman Melati", "Taman Melati", "TTDI", "Kampung Quellvale SS2"]),
       "F5 a typed locality takes the official list's spelling, else its own words tidied with the short forms spelled out: " + JSON.stringify(spelt));
+    /* F6 */
+    const amendRoute = "/all/maker/inputs/amend-id", amendAt = "2026-11-12T02:03:00.000Z";
+    const addrVault = await crypt({ _base: { addr: "Invented base", lat: 3.1, lng: 101.7 }, "CX1-FIK": { addr: "Invented lane", lat: 3.0976, lng: 101.7127, src: "google" } });
+    const amendBody = { at: amendAt, from: "CX1-FIK", to: "CX1-FIK", geo: [3.1, 101.71, " zorvenHILL"], vault: names, addrVault,
+      pair: { expectedRevision: revision(), names, places: addrVault } };
+    const amendRes = await handleMaker(new Request("https://counter.test" + amendRoute, { method: "POST", body: JSON.stringify(amendBody) }), counterEnv, amendRoute, { email: "maakmal97@icloud.com" });
+    const amended = { status: amendRes.status, body: await amendRes.json().catch(() => ({})) };
+    const amendRow = sqlite.prepare("SELECT entry FROM draft WHERE id=?").get(amendAt);
+    const amendPoint = amendRow && JSON.parse(amendRow.entry).payload.places["CX1-FIK"];
+    ok(amended.status === 200 && JSON.stringify(amendPoint) === JSON.stringify([3.1, 101.71, "ZorvenHill"]),
+      "F6 Amend ID's point is filed in the spelling already filed: " + JSON.stringify({ amended, amendPoint }));
   } catch (e) { ok(false, "the filed-locality section stopped on an error: " + (e && e.stack || e)); }
 }
