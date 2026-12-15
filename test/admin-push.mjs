@@ -223,22 +223,27 @@ export async function run({ ok, pageWork }) {
     /* ---- D. THE BELL ---- */
     const KEYB = b64u(A.pub);
     const bell = async (opts = {}) => {
-      const st = { asked: 0, regs: [], subscribed: [], unsub: 0, sub: opts.sub || null, reg: null, listeners: [], perm: opts.perm || "default", answer: opts.answer || "granted" };
+      const st = { asked: 0, regs: [], subscribed: [], unsub: 0, sub: opts.sub || null, reg: null, listeners: [], order: [], perm: opts.perm || "default", answer: opts.answer || "granted" };
       const SUB = { endpoint: "https://push.example/admin-bell", toJSON: () => ({ keys: { p256dh: A.keys.p256dh, auth: A.keys.auth } }),
         unsubscribe: async () => { st.unsub++; st.sub = null; return true; } };
       if (opts.sub) st.sub = SUB;
-      const REG = (scope) => ({ scope, installing: null, waiting: null, active: { state: "activated" },
+      /* redundant: the worker's install fails, so it goes redundant and never activates (15 Dec 2026) */
+      const dying = () => { const w = { state: "installing", addEventListener: (t, f) => { w.state = "redundant"; f(); } }; return w; };
+      const REG = (scope, fresh) => ({ scope, installing: fresh && opts.redundant ? dying() : null, waiting: null, active: fresh && opts.redundant ? null : { state: "activated" },
         pushManager: { getSubscription: async () => st.sub, subscribe: async (o) => { st.subscribed.push(o); st.sub = SUB; return SUB; } } });
       const p = await richOwnerPage({ pageWork,
         before(w) {
           w.PushManager = function PushManager() {};
-          w.Notification = { get permission() { return st.perm; }, requestPermission: async () => { st.asked++; st.perm = st.answer; return st.answer; } };
+          /* the order of the ask and the key's fetch, read back: the ask must come in the tap's own moment, before any wait (15 Dec 2026) */
+          w.Notification = { get permission() { return st.perm; }, requestPermission: () => { st.asked++; st.order.push("ask"); st.perm = st.answer === "default" ? "default" : st.answer; return Promise.resolve(st.answer); } };
+          if (opts.ua) Object.defineProperty(w.navigator, "userAgent", { value: opts.ua, configurable: true });
+          if (opts.standalone) w.matchMedia = (q) => ({ matches: /standalone/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
           Object.defineProperty(w.navigator, "serviceWorker", { configurable: true, value: {
             addEventListener: (t, f) => st.listeners.push([t, f]),
-            register: async (url, o) => { st.regs.push([url, o]); st.reg = REG("https://counter.fixture.test/all"); return st.reg; },
+            register: async (url, o) => { st.regs.push([url, o]); st.reg = REG("https://counter.fixture.test/all", true); return st.reg; },
             getRegistration: async () => (opts.rootReg ? REG("https://counter.fixture.test/") : st.reg || (opts.sub ? REG("https://counter.fixture.test/all") : undefined)) } });
         },
-        extra: (route) => (route === "/push/key" ? { ok: true, key: KEYB, configured: true } : route.startsWith("/all/push/") ? { ok: true } : undefined) });
+        extra: (route) => (route === "/push/key" ? (st.order.push("key"), { ok: true, key: KEYB, configured: true }) : route.startsWith("/all/push/") ? { ok: true } : undefined) });
       await p.work.quiet();
       st.p = p; st.state = () => p.d.getElementById("alertState").textContent;
       st.on = p.d.getElementById("alertOn"); st.off = p.d.getElementById("alertOff"); st.sw = p.d.getElementById("alertSwitch");
@@ -266,6 +271,25 @@ export async function run({ ok, pageWork }) {
     b2.sw.click(); await b2.p.work.quiet();
     ok(b2.asked === 1 && b2.regs.length === 0 && b2.posts().length === 0 && b2.state() === "Off" && /did not allow/.test(b2.p.d.getElementById("alertNote").textContent),
       "a refusal at the browser's question registers nothing, files nothing and says why: " + JSON.stringify([b2.regs, b2.posts(), b2.p.d.getElementById("alertNote").textContent]));
+    /* ---- 15 Dec 2026: a Samsung Galaxy's installed Salt Admin would not turn on ---- */
+    ok(same(b1.order.slice(0, 2), ["ask", "key"]), "the tap asks the browser before it waits on /push/key, in the tap's own moment: " + JSON.stringify(b1.order));
+    const DROID = "Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36";
+    const b5 = await bell({ answer: "denied", ua: DROID, standalone: true });
+    b5.sw.click(); await b5.p.work.quiet();
+    ok(b5.state() === "Off" && !b5.sw.disabled && /App info, then Notifications/.test(b5.p.d.getElementById("alertNote").textContent),
+      "refused in the installed app on Android, the note names App info, where an installed app keeps its own switch: " + b5.p.d.getElementById("alertNote").textContent);
+    const b6 = await bell({ perm: "denied", ua: DROID, standalone: true });
+    b6.sw.click(); await b6.p.work.quiet();
+    ok(b6.asked === 0 && b6.order.length === 0 && /App info/.test(b6.p.d.getElementById("alertNote").textContent) && !b6.sw.disabled,
+      "a phone already refused is not asked again and is told the way back: " + JSON.stringify([b6.asked, b6.order, b6.p.d.getElementById("alertNote").textContent]));
+    const b7 = await bell({ answer: "default" });
+    b7.sw.click(); await b7.p.work.quiet();
+    ok(b7.regs.length === 0 && /closed without an answer/.test(b7.p.d.getElementById("alertNote").textContent),
+      "a question closed without an answer is not called a refusal: " + b7.p.d.getElementById("alertNote").textContent);
+    const b8 = await bell({ redundant: true });
+    b8.sw.click(); await b8.p.work.quiet();
+    ok(b8.state() === "Off" && !b8.sw.disabled && b8.posts().length === 0 && /did not start the notification worker/.test(b8.p.d.getElementById("alertNote").textContent),
+      "a worker that fails its install frees the switch and says so, where it held it for good: " + JSON.stringify([b8.state(), b8.sw.disabled, b8.p.d.getElementById("alertNote").textContent]));
     const b3 = await bell({ perm: "granted", sub: true });
     ok(b3.asked === 0 && b3.state() === "On" && b3.regs.length === 0 && same(b3.posts().map((x) => x.route), ["/all/push/subscribe"]),
       "a phone already subscribed says On on opening, asks nothing and files its subscription again: " + JSON.stringify([b3.state(), b3.asked, b3.posts().map((x) => x.route)]));
