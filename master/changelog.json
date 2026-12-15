@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1604",
+  "d": "16 Dec 2026",
+  "t": "NOTIFICATIONS FOLLOW A CHANGED KEY, AND THE DESK ASKS WITH THE TAP",
+  "n": [
+   "<b>A CHANGED KEY IS FOLLOWED.</b> If the site's notification key is ever replaced, a phone subscribed with the old one is subscribed again with the new one: Salt Admin and the Desk do it on opening with no tap, the Counter at its next Turn on. Before, the phone said On and never rang.",
+   "<b>THE DESK ASKS WITH THE TAP.</b> Alert me now asks the browser at the moment of the tap, as Salt Admin and the Counter have since v1601, and a worker that never starts no longer holds its buttons.",
+   "<b>NO QUESTION FOR NOTHING.</b> Salt Admin reads the site's key when it opens, and the Counter after its first read, so a site with no key is not asked for and a Block given then cannot stick.",
+   "<b>ONE TEST RACE FIXED.</b> The Desk socket section waited only for the jobs it saw first, so it was red on a slower machine. The desk is unchanged by it."
+  ]
+ },
+ {
   "v": "v1603",
   "d": "16 Dec 2026",
   "t": "A CASH HOLD SHOWS ITS CONTROLS AT EVERY STAGE",

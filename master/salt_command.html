@@ -13287,7 +13287,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1603","d":"16 Dec 2026","t":"A CASH HOLD SHOWS ITS CONTROLS AT EVERY STAGE","n":["<b>CASH HOLD.</b> Salt Admin draws Retry cash (and Discard hold on an order written off) wherever a hold sits on an open order's card, Agreed, placed or under Agree again as at Ready; the rest of the card stays shut under it, and a landed Retry's line shows there too."]}];
+const evolution=[{"v":"v1604","d":"16 Dec 2026","t":"NOTIFICATIONS FOLLOW A CHANGED KEY, AND THE DESK ASKS WITH THE TAP","n":["<b>A CHANGED KEY IS FOLLOWED.</b> If the site's notification key is ever replaced, a phone subscribed with the old one is subscribed again with the new one: Salt Admin and the Desk do it on opening with no tap, the Counter at its next Turn on. Before, the phone said On and never rang.","<b>THE DESK ASKS WITH THE TAP.</b> Alert me now asks the browser at the moment of the tap, as Salt Admin and the Counter have since v1601, and a worker that never starts no longer holds its buttons.","<b>NO QUESTION FOR NOTHING.</b> Salt Admin reads the site's key when it opens, and the Counter after its first read, so a site with no key is not asked for and a Block given then cannot stick.","<b>ONE TEST RACE FIXED.</b> The Desk socket section waited only for the jobs it saw first, so it was red on a slower machine. The desk is unchanged by it."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13454,7 +13454,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='16 Dec 2026, 03:01 KL';
+const LAST_UPDATED='16 Dec 2026, 03:26 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
