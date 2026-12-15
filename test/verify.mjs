@@ -16980,12 +16980,20 @@ await (async () => {
     const routes75b = sent.map((x) => x.path + (x.body && x.body.endpoint ? " " + x.body.endpoint : ""));
     ok(routes75b.includes("push/unsubscribe https://push.example/old") && routes75b.includes("push/subscribe https://push.example/desk") && subN && subN.endpoint === "https://push.example/desk",
       "and opening the desk does the same, with no tap: " + JSON.stringify(routes75b));
+    /* review of 16 Dec 2026: a Turn off tapped while the opening's re-subscription is under way is not undone behind it */
+    subN = stale75(); sent.length = 0;
+    await w75.eval("ordKeyChecked=false; ordAlertDraw('').then(()=>ordAlertAct('off'))"); await new Promise((r) => setTimeout(r, 100));
+    ok(subN === null && sent.length > 0 && sent[sent.length - 1].path === "push/unsubscribe",
+      "a Turn off during the opening's re-subscription stays off: " + JSON.stringify([subN && subN.endpoint, sent.map((x) => x.path)]));
     /* 16 Dec 2026: a worker that never starts no longer holds every button: past the limit the switch says so and comes back */
-    Object.defineProperty(w75.navigator, "serviceWorker", { configurable: true, value: { ready: new Promise(() => {}) } });
-    const realTimer75 = w75.setTimeout; w75.setTimeout = (f) => { f(); return 0; };
+    /* the switch's draw reads the registration, never ready, so the limit is waited once and not twice (review of 16 Dec 2026) */
+    Object.defineProperty(w75.navigator, "serviceWorker", { configurable: true, value: { ready: new Promise(() => {}),
+      getRegistration: async () => ({ pushManager: { getSubscription: async () => null } }) } });
+    const realTimer75 = w75.setTimeout, limits75 = []; w75.setTimeout = (f, ms) => { if (ms === 15000) limits75.push(ms); f(); return 0; };
     try { await Promise.race([w75.eval("ordAlertAct('test')"), new Promise((r) => setTimeout(r, 2000))]); } finally { w75.setTimeout = realTimer75; }
     ok(/did not start/.test(box.textContent) && [...box.querySelectorAll("button")].every((b) => !b.disabled),
       "a worker that never starts frees the buttons and says so: " + box.textContent);
+    ok(limits75.length === 1, "and the 15 s limit is waited once, by the tap, not again by the draw: " + JSON.stringify(limits75));
   } finally { await new Promise((r) => setTimeout(r, 200)); try { w75.close(); } catch (e) { /* best effort */ } }
 })();
 section("v677: Customers is Network, Who buys is Clients, Associates stays, and Map is Coverage");
@@ -20877,9 +20885,7 @@ section("15 Dec 2026: a Counter worker that fails its install frees the bell and
 await (async () => {
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
-  /* A refusal set the note and nothing cleared it on a later success, so a customer who refused the question once,
-     then turned them on from This device, read On with the old refusal in red beneath it. Since stage 4 the question
-     is asked only from a tap, so the refusal here comes from the card's own Turn on. */
+  /* A worker that fails its install goes redundant and ready never settles: that is a refusal, and the switch is free again. */
   const W = (await import("../stmt/worker.js")).default;
   const { landingPage } = await import("../stmt/page.js");
   const C = await import("../tools/stmt-crypto.mjs");
@@ -20933,9 +20939,7 @@ section("16 Dec 2026: a Counter subscription made with an old key is made again"
 await (async () => {
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
-  /* A refusal set the note and nothing cleared it on a later success, so a customer who refused the question once,
-     then turned them on from This device, read On with the old refusal in red beneath it. Since stage 4 the question
-     is asked only from a tap, so the refusal here comes from the card's own Turn on. */
+  /* A subscription made with a key the site no longer publishes cannot be subscribed over and every wake to it is refused: Turn on drops it, on the site first, and makes it again. */
   const W = (await import("../stmt/worker.js")).default;
   const { landingPage } = await import("../stmt/page.js");
   const C = await import("../tools/stmt-crypto.mjs");
@@ -20993,9 +20997,7 @@ section("16 Dec 2026: the Counter asks nothing for a site read as having no key"
 await (async () => {
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
-  /* A refusal set the note and nothing cleared it on a later success, so a customer who refused the question once,
-     then turned them on from This device, read On with the old refusal in red beneath it. Since stage 4 the question
-     is asked only from a tap, so the refusal here comes from the card's own Turn on. */
+  /* A site read as having no key is not asked for again: an answer given for nothing, and a Block given then, would stay. */
   const W = (await import("../stmt/worker.js")).default;
   const { landingPage } = await import("../stmt/page.js");
   const C = await import("../tools/stmt-crypto.mjs");
@@ -21024,7 +21026,7 @@ await (async () => {
       Object.defineProperty(w.navigator, "serviceWorker", { configurable: true, value: {
         register: async () => reg, ready: Promise.resolve(reg), getRegistration: async () => reg, addEventListener: () => {} } });
       w.fetch = async (q, o) => { o = o || {}; const p = String(q);
-        if (p === "/push/key") { st.order.push("key"); return new Response(JSON.stringify({ ok: true, key: null, configured: false }), { headers: { "content-type": "application/json" } }); }
+        if (p === "/push/key") { st.order.push("key"); return new Response(JSON.stringify((st.keyOn ? { ok: true, key: "BA", configured: true } : { ok: true, key: null, configured: false })), { headers: { "content-type": "application/json" } }); }
         st.paths.push(p);
         return site(p, { method: o.method || "GET", headers: Object.assign({ "user-agent": EDGE }, o.headers), body: o.body }); };
     } }).window;
@@ -21045,10 +21047,15 @@ await (async () => {
     ok(await until(() => /not switched on for this site/.test(card.textContent + D.getElementById("pOrder").textContent) && !!btn("Turn on") && !btn("Turn on").disabled),
       "a site with no key says so: " + JSON.stringify(card.textContent));
     const asks = st.order.filter((x) => x === "ask").length;
+    st.keyOn = true;   /* the key is set up on the site now; this page read none */
     btn("Turn on").click();
     await new Promise((r) => setTimeout(r, 300));
     ok(st.order.filter((x) => x === "ask").length === asks && /not switched on for this site/.test(card.textContent + D.getElementById("pOrder").textContent) && !btn("Turn on").disabled,
       "and a tap on a site already read as having no key is not asked for, so no answer is spent for nothing: " + JSON.stringify(st.order));
+    /* and the key is read again behind that answer, so one set up since is the next tap's */
+    btn("Turn on").click();
+    ok(await until(() => st.order.filter((x) => x === "ask").length === asks + 1),
+      "a key set up since is read behind the answer, and the next tap asks: " + JSON.stringify(st.order));
   } finally { try { if (win) win.close(); } catch (e) { /* best effort */ } }
 })();
 section("S9 fix S9R-13: closing Sign in another device reads the list again, so the device the code signed in is on it");

@@ -6991,7 +6991,11 @@ const CLIENT_JS = `
          that silence would waste the one tap. Nothing is installed on a phone whose reader says no.
          15 Dec 2026: and before /push/key too, in the tap's own moment: a Chromium browser (Samsung
          Internet among them) may refuse, unseen, a question put once that moment has passed */
-      if(pushKeyNow&&(!pushKeyNow.key||!pushKeyNow.configured)&&Notification.permission!=='granted'){ draft.pushNote=Wk('push.siteOff'); drawOrder(); return; }
+      if(pushKeyNow&&(!pushKeyNow.key||!pushKeyNow.configured)&&Notification.permission!=='granted'){
+        /* read again behind the answer, so a key set up since is the next tap's */
+        fetch('/push/key',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ pushKeyNow=j||{}; }).catch(function(){ pushKeyNow=null; });
+        draft.pushNote=Wk('push.siteOff'); drawOrder(); return;
+      }
       var asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());
       var k=await (await fetch('/push/key',{cache:'no-store'})).json();
       pushKeyNow=k||{};

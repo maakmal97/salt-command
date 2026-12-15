@@ -22268,7 +22268,7 @@ async function ordAlertDraw(note){
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||typeof Notification==='undefined')
     return say('This browser cannot take alerts. On an iPhone, open the desk from the Home Screen: Share, then Add to Home Screen.');
   if(Notification.permission==='denied')return say('Alerts are blocked for this site in the browser settings.');
-  let sub=null;try{sub=await (await ordReady()).pushManager.getSubscription();}catch(e){}
+  let sub=null;try{const sw=navigator.serviceWorker,reg=sw.getRegistration?await sw.getRegistration():await ordReady();sub=reg?await reg.pushManager.getSubscription():null;}catch(e){}
   if(sub){ordKeyToSw(saltWriteKey());ordTopicsSync(sub);ordKeyCheck(sub);return say('<b>Alerts on</b> for this device: a customer\'s order, a row waiting for your approval, and the morning round.','<button type="button" class="salt-ghost" data-alert="test">Send a test</button><button type="button" class="salt-ghost" data-alert="off">Turn off</button>','on');}
   say('Alerts are off on this device.','<button type="button" class="salt-ghost" data-alert="on">Alert me</button>','off');
 }
@@ -22286,8 +22286,9 @@ function ordSameKey(sub,k){try{const a=sub&&sub.options&&sub.options.application
 function ordReady(){return Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('the alert worker did not start')),15000))]);}
 /* 16 Dec 2026: a subscription made with a key the desk no longer publishes is made again on opening, once a load, with no tap: the
    browser's answer is already yes, and the old endpoint is dropped on the Worker first. Fire and forget, as ordTopicsSync */
-let ordKeyChecked=false;
-async function ordKeyCheck(sub){if(ordKeyChecked||!sub)return;ordKeyChecked=true;
+let ordKeyChecked=false,ordKeyJob=null;
+function ordKeyCheck(sub){if(ordKeyChecked||!sub)return;ordKeyChecked=true;ordKeyJob=ordKeyRedo(sub);}
+async function ordKeyRedo(sub){
   try{const kj=await (await fetch('push/key',{cache:'no-store'})).json();if(!kj||!kj.key||ordSameKey(sub,kj.key))return;
     const reg=await ordReady();
     try{await fetch('push/unsubscribe',{method:'POST',headers:qHeaders(),body:JSON.stringify({endpoint:sub.endpoint})});}catch(e){}
@@ -22301,6 +22302,8 @@ async function ordAlertAct(what){
   let asked=null;
   if(what==='on'){try{asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());}catch(e){asked=Promise.resolve('default');}}
   const box=document.getElementById('ordAlert');if(box)box.querySelectorAll('button').forEach(b=>b.disabled=true);
+  /* a re-subscription the opening began is finished first, so a Turn off is never undone behind it */
+  if(ordKeyJob){try{await ordKeyJob;}catch(e){}ordKeyJob=null;}
   const post=async(path,body)=>{const go=()=>fetch(path,{method:'POST',headers:qHeaders(),body:JSON.stringify(body)});
     let r=await go();if(r.status===401&&saltAskWriteKey())r=await go();return r;};
   let note='';
