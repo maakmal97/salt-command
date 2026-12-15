@@ -53277,5 +53277,10 @@ await (async () => {
   await (await import("./engine-wasm.mjs")).runR3({ ok });
 })();
 
+section("15 Dec 2026: Rust R4: the fuzz drives every export under the switch on changed books at both, strict, and npm run test:both runs the suite that way");
+await (async () => {
+  await (await import("./engine-wasm.mjs")).runR4({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

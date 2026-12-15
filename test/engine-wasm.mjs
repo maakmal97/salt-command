@@ -94,3 +94,23 @@ export async function runR3({ ok }) {
   ok(r.status === 0 && !/DIFF /.test(said), "R3 toFixed, String, unary plus, Math.round, max, min, log, Date.parse, toISOString, string order and JSON agree with Node on 60,000 values, and pow within one unit in the last place" + (r.status ? ": " + said.split("\n").filter((l) => /DIFF|Error/.test(l)).slice(0, 3).join(" | ") : ""));
   ok(books && +books[1] >= 2 && books[1] === books[2], "R3 every book the clone holds is written back by the crate as renderBook writes it" + (books ? ` (${books[2]} of ${books[1]})` : ""));
 }
+
+/* R4 (15 Dec 2026): tools/engine-fuzz.mjs on the frozen book, changed at random, drives every export under the switch at both, strict;
+   an export under the switch with no recipe fails it. The suite under both is npm run test:both (tools/suite-both.mjs). */
+export async function runR4({ ok }) {
+  const { FROZEN_BOOK } = await import("./frozen.mjs");
+  const { fuzz } = await import("../tools/engine-fuzz.mjs");
+  const was = { mode: globalThis.SALT_ENGINE, strict: globalThis.SALT_ENGINE_STRICT };
+  let res;
+  try { res = await fuzz({ rounds: 30, seed: 1215, bookFile: FROZEN_BOOK }); }
+  finally {
+    if (was.mode === undefined) delete globalThis.SALT_ENGINE; else globalThis.SALT_ENGINE = was.mode;
+    if (was.strict === undefined) delete globalThis.SALT_ENGINE_STRICT; else globalThis.SALT_ENGINE_STRICT = was.strict;
+  }
+  ok(res.missing.length === 0 && res.registered.includes("pinned.isPinned"), "R4 every export under the switch has a fuzz recipe" + (res.missing.length ? ": none for " + res.missing.join(", ") : ""));
+  ok(res.calls > 1000 && res.changed >= 29 * 6 && res.faults.length === 0, `R4 the two engines agree on ${res.calls} calls over 30 books with ${res.changed} values changed` + (res.faults.length ? ": " + res.faults[0] : ""));
+  const pkg = JSON.parse(readFileSync(resolve(REPO, "package.json"), "utf8"));
+  const both = readFileSync(resolve(REPO, "tools", "suite-both.mjs"), "utf8");
+  ok(pkg.scripts["test:both"] === "node tools/suite-both.mjs" && /SALT_ENGINE: "both", SALT_ENGINE_STRICT: "1"/.test(both) && /tools", "suite-split\.mjs"/.test(both),
+    "R4 npm run test:both is the suite's own runner with both engines, strict");
+}
