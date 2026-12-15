@@ -1,0 +1,4 @@
+[
+ {"name":"the Desk files the locality as typed","file":"master/salt_command.html","find":"[pt[0],pt[1],POSITION_ENGINE.placeCanon(l,placeNames()).slice(0,60)]","replace":"[pt[0],pt[1],l]"},
+ {"name":"the official spellings are not offered","file":"master/salt_command.html","find":"  return PLACE_LIST.map(x=>x.n).concat(","replace":"  return [].concat("}
+]
