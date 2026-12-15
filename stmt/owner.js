@@ -10874,8 +10874,10 @@ export const OWNER_JS = `
          A phone already refused is not asked: the browser would answer at once and the steps below are the way back */
       if(Notification.permission==='denied'){ alertPaint(false,alertRefused('denied')); return; }
       /* 16 Dec 2026: a site already read as having no key is not asked for */
-      if(alertKeyNow&&(!alertKeyNow.key||!alertKeyNow.configured)){ alertPaint(false,'Notifications are not set up on the site yet.'); return; }
+      if(alertKeyNow&&(!alertKeyNow.key||!alertKeyNow.configured)){ alertKeyRead=null; alertKeyGet().catch(function(){}); alertPaint(false,'Notifications are not set up on the site yet.'); return; }
       var asked=Promise.resolve(Notification.requestPermission());
+      /* read afresh at the tap, after the ask: a key changed since the page opened is the one subscribed with */
+      alertKeyRead=null;
       var k=await alertKeyGet();
       if(!k.key||!k.configured){ alertPaint(false,'Notifications are not set up on the site yet.'); return; }
       var perm=await asked;
@@ -10899,7 +10901,7 @@ export const OWNER_JS = `
   async function alertRead(){
     try{
       if(!alertCan()) return;
-      var kr=alertKeyGet();
+      var kr=alertKeyGet().catch(function(){ return null; });   /* a failed read only skips the key's comparison */
       if(Notification.permission!=='granted') return;
       var reg=await navigator.serviceWorker.getRegistration('/all'), sub=alertIsAdmin(reg)?await reg.pushManager.getSubscription():null;
       if(!sub) return;

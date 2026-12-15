@@ -248,7 +248,8 @@ export async function run({ ok, pageWork }) {
             register: async (url, o) => { st.regs.push([url, o]); st.reg = REG("https://counter.fixture.test/all", true); return st.reg; },
             getRegistration: async () => (opts.rootReg ? REG("https://counter.fixture.test/") : st.reg || (opts.sub ? REG("https://counter.fixture.test/all") : undefined)) } });
         },
-        extra: (route) => (route === "/push/key" ? (st.order.push("key"), { ok: true, key: opts.siteOff ? null : KEYB, configured: !opts.siteOff }) : route.startsWith("/all/push/") ? { ok: true } : undefined) });
+        failRoutes: opts.keyFails ? ["/push/key"] : [],
+        extra: (route) => (route === "/push/key" ? (st.order.push("key"), { ok: true, key: opts.siteOff ? null : (st.keyNow || KEYB), configured: !opts.siteOff }) : route.startsWith("/all/push/") ? { ok: true } : undefined) });
       await p.work.quiet();
       st.p = p; st.state = () => p.d.getElementById("alertState").textContent;
       st.on = p.d.getElementById("alertOn"); st.off = p.d.getElementById("alertOff"); st.sw = p.d.getElementById("alertSwitch");
@@ -315,6 +316,15 @@ export async function run({ ok, pageWork }) {
     b12.tap(); await b12.p.work.quiet();
     ok(b12.unsub === 1 && b12.subscribed.length === 1 && b12.state() === "On",
       "and Turn on does the same with a stale subscription, where it reused it and said On for a phone that never rang: " + JSON.stringify([b12.unsub, b12.subscribed.length, b12.state()]));
+    /* review of 16 Dec 2026: the key is read afresh at the tap, and a failed read on opening only skips the comparison */
+    const b13 = await bell();
+    const K2 = b64u(new Uint8Array(65).fill(7)); b13.keyNow = K2;
+    b13.tap(); await b13.p.work.quiet();
+    ok(b13.subscribed.length === 1 && Buffer.from(b13.subscribed[0].applicationServerKey).toString("base64url") === K2 && b13.state() === "On",
+      "a key changed since the page opened is the one Turn on subscribes with: " + JSON.stringify(b13.subscribed.length));
+    const b14 = await bell({ perm: "granted", sub: true, keyFails: true });
+    ok(b14.state() === "On" && same(b14.posts().map((x) => x.route), ["/all/push/subscribe"]),
+      "a key that cannot be read on opening still says On and files the phone again: " + JSON.stringify([b14.state(), b14.posts().map((x) => x.route)]));
     const b3 = await bell({ perm: "granted", sub: true });
     ok(b3.asked === 0 && b3.state() === "On" && b3.regs.length === 0 && same(b3.posts().map((x) => x.route), ["/all/push/subscribe"]),
       "a phone already subscribed says On on opening, asks nothing and files its subscription again: " + JSON.stringify([b3.state(), b3.asked, b3.posts().map((x) => x.route)]));

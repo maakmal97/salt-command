@@ -55,7 +55,7 @@
  {"name":"unknown address opens Needs you","file":"stmt/owner.js","find":"var at=addrOf(d.hash);\n        if(at) showPlace","replace":"var at=addrOf(d.hash)||{place:'needs',part:''};\n        if(at) showPlace"},
  {"name":"bell drawn on the test surface","file":"stmt/page.js","find":"(test ? \"\" : alertRow())","replace":"alertRow()"},
  {"name":"the switch only ever turns them on","file":"stmt/owner.js","find":"(was?alertTurnOff:alertTurnOn)();","replace":"alertTurnOn();"},
- {"name":"ask waits on the key","file":"stmt/owner.js","find":"      var asked=Promise.resolve(Notification.requestPermission());\n      var k=await alertKeyGet();","replace":"      var k=await alertKeyGet();\n      var asked=Promise.resolve(Notification.requestPermission());"},
+ {"name":"ask waits on the key","file":"stmt/owner.js","find":"      var asked=Promise.resolve(Notification.requestPermission());\n      /* read afresh at the tap, after the ask: a key changed since the page opened is the one subscribed with */\n      alertKeyRead=null;\n      var k=await alertKeyGet();","replace":"      alertKeyRead=null;\n      var k=await alertKeyGet();\n      var asked=Promise.resolve(Notification.requestPermission());"},
  {"name":"android refusal names no App info","file":"stmt/owner.js","find":"if(ANDROID&&STANDALONE) return","replace":"if(false) return"},
  {"name":"a refused phone is asked again","file":"stmt/owner.js","find":"if(Notification.permission==='denied'){ alertPaint(false,alertRefused('denied')); return; }","replace":""},
  {"name":"a closed question called a refusal","file":"stmt/owner.js","find":"if(perm==='default') return","replace":"if(false) return"},
@@ -65,5 +65,7 @@
  {"name":"a stale key is taken for the same","file":"stmt/owner.js","find":"if(x.length!==y.length) return false; for(var i=0;i<x.length;i++) if(x[i]!==y[i]) return false; return true;","replace":"return true;"},
  {"name":"opening keeps a stale subscription","file":"stmt/owner.js","find":"if(k&&k.key&&k.configured&&!alertSame(sub,k.key)) sub=await alertSubFor(reg,k.key);","replace":""},
  {"name":"Turn on reuses a stale subscription","file":"stmt/owner.js","find":"if(sub&&!alertSame(sub,k)){ try{ await refs('/all/push/unsubscribe',{endpoint:sub.endpoint}); }catch(e){} await sub.unsubscribe(); sub=null; }","replace":""},
- {"name":"a stale endpoint stays on the site","file":"stmt/owner.js","find":"try{ await refs('/all/push/unsubscribe',{endpoint:sub.endpoint}); }catch(e){} await sub.unsubscribe(); sub=null;","replace":"await sub.unsubscribe(); sub=null;"}
+ {"name":"a stale endpoint stays on the site","file":"stmt/owner.js","find":"try{ await refs('/all/push/unsubscribe',{endpoint:sub.endpoint}); }catch(e){} await sub.unsubscribe(); sub=null;","replace":"await sub.unsubscribe(); sub=null;"},
+ {"name":"the tap reuses the key read on opening","file":"stmt/owner.js","find":"      alertKeyRead=null;\n      var k=await alertKeyGet();","replace":"      var k=await alertKeyGet();"},
+ {"name":"a failed key read on opening says Off","file":"stmt/owner.js","find":"var kr=alertKeyGet().catch(function(){ return null; });","replace":"var kr=alertKeyGet();"}
 ]
