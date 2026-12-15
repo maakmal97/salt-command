@@ -229,7 +229,10 @@ export async function run({ ok, pageWork }) {
       if (opts.sub) st.sub = SUB;
       /* redundant: the worker's install fails, so it goes redundant and never activates (15 Dec 2026) */
       const dying = () => { const w = { state: "installing", addEventListener: (t, f) => { w.state = "redundant"; f(); } }; return w; };
-      const REG = (scope, fresh) => ({ scope, installing: fresh && opts.redundant ? dying() : null, waiting: null, active: fresh && opts.redundant ? null : { state: "activated" },
+      /* hang: the worker stays installing, so only the 15 s limit frees the switch */
+      const stuck = () => ({ state: "installing", addEventListener: () => {} });
+      const cold = (fresh) => fresh && (opts.redundant || opts.hang);
+      const REG = (scope, fresh) => ({ scope, installing: cold(fresh) ? (opts.hang ? stuck() : dying()) : null, waiting: null, active: cold(fresh) ? null : { state: "activated" },
         pushManager: { getSubscription: async () => st.sub, subscribe: async (o) => { st.subscribed.push(o); st.sub = SUB; return SUB; } } });
       const p = await richOwnerPage({ pageWork,
         before(w) {
@@ -290,6 +293,12 @@ export async function run({ ok, pageWork }) {
     b8.sw.click(); await b8.p.work.quiet();
     ok(b8.state() === "Off" && !b8.sw.disabled && b8.posts().length === 0 && /did not start the notification worker/.test(b8.p.d.getElementById("alertNote").textContent),
       "a worker that fails its install frees the switch and says so, where it held it for good: " + JSON.stringify([b8.state(), b8.sw.disabled, b8.p.d.getElementById("alertNote").textContent]));
+    const b9 = await bell({ hang: true });
+    b9.sw.click(); await b9.p.work.quiet();
+    const held9 = b9.sw.disabled, limit9 = b9.p.timers.filter((t) => !t.off && t.ms === 15000);
+    limit9.forEach((t) => t.f()); await b9.p.work.quiet();
+    ok(held9 && limit9.length === 1 && b9.state() === "Off" && !b9.sw.disabled && b9.posts().length === 0 && /did not start the notification worker/.test(b9.p.d.getElementById("alertNote").textContent),
+      "a worker that never starts holds the switch for 15 s only, then frees it and says so: " + JSON.stringify([held9, limit9.length, b9.state(), b9.sw.disabled]));
     const b3 = await bell({ perm: "granted", sub: true });
     ok(b3.asked === 0 && b3.state() === "On" && b3.regs.length === 0 && same(b3.posts().map((x) => x.route), ["/all/push/subscribe"]),
       "a phone already subscribed says On on opening, asks nothing and files its subscription again: " + JSON.stringify([b3.state(), b3.asked, b3.posts().map((x) => x.route)]));

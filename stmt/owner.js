@@ -10824,10 +10824,11 @@ export const OWNER_JS = `
   }
   /* 15 Dec 2026 (Samsung Galaxy, an installed Salt Admin that would not turn on): a refusal says where this device keeps the switch. On Android
      an installed app holds its own notification switch in App info, which the browser's question cannot reach once it is off; a question
-     closed without an answer is not a refusal and is asked again by the next tap */
+     closed without an answer is not a refusal and is asked again by the next tap. The icon is not named: Salt Admin opened from the installed
+     Counter stays in the Counter's window, whose switch is the Counter's */
   function alertRefused(perm){
     if(perm==='default') return 'The question was closed without an answer. Tap again to be asked.';
-    if(ANDROID&&STANDALONE) return 'Notifications are blocked for Salt Admin on this phone. Touch and hold the Salt Admin icon, tap App info, then Notifications, turn them on, and tap again.';
+    if(ANDROID&&STANDALONE) return 'Notifications are blocked for this app on this phone. Touch and hold the icon you opened it from, tap App info, then Notifications, turn them on, and tap again.';
     if(ANDROID) return 'This browser blocks notifications for this site. Tap the icon beside the address, then Permissions or Notifications, allow them, and tap again.';
     if(IOS&&!STANDALONE) return 'On an iPhone, add Salt Admin to the Home Screen first, then turn them on there.';
     return 'The browser did not allow notifications. Allow them in its settings, then tap again.';

@@ -59,5 +59,6 @@
  {"name":"android refusal names no App info","file":"stmt/owner.js","find":"if(ANDROID&&STANDALONE) return","replace":"if(false) return"},
  {"name":"a refused phone is asked again","file":"stmt/owner.js","find":"if(Notification.permission==='denied'){ alertPaint(false,alertRefused('denied')); return; }","replace":""},
  {"name":"a closed question called a refusal","file":"stmt/owner.js","find":"if(perm==='default') return","replace":"if(false) return"},
- {"name":"a redundant worker holds the switch","file":"stmt/owner.js","find":"else if(w.state==='redundant'){","replace":"else if(false){"}
+ {"name":"a redundant worker holds the switch","file":"stmt/owner.js","find":"else if(w.state==='redundant'){","replace":"else if(false){"},
+ {"name":"a worker that never starts holds the switch","file":"stmt/owner.js","find":"var t=setTimeout(function(){ fail(new Error('This phone did not start the notification worker. Try again.')); }, 15000);","replace":"var t=0;"}
 ]
