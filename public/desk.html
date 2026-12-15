@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="a77ec381edeaaa4e";
+var SALT_BUILD_ID="2e61ed7fd23ffbb1";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -13491,7 +13491,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1605","d":"16 Dec 2026","t":"THE NAMES PANEL OPENS ONE WAY","n":["<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.","<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.","<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."]}];
+const evolution=[{"v":"v1606","d":"16 Dec 2026","t":"THE NAMES PANEL OPENS ONE WAY","n":["<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.","<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.","<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
