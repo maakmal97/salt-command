@@ -20804,7 +20804,7 @@ await (async () => {
   const env = { ORDERBOOK: bk.ns, STMT: kv };
   const ORIGIN = "https://k7m3p2.example";
   const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
-  const st = { answer: "default", sub: null };
+  const st = { answer: "default", sub: null, order: [] };
   let win = null;
   try {
     win = new JSDOM(landingPage(u, "n9r5", null), { url: ORIGIN + "/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
@@ -20815,11 +20815,11 @@ await (async () => {
       const reg = { pushManager: { subscribe: async () => (st.sub = { endpoint: "https://push.example/s9r5", toJSON: () => ({ keys: null }), unsubscribe: async () => true }),
         getSubscription: async () => st.sub } };
       w.PushManager = function () {};
-      w.Notification = { get permission() { return st.answer === "granted" ? "granted" : "default"; }, requestPermission: async () => st.answer };
+      w.Notification = { get permission() { return st.answer === "granted" ? "granted" : "default"; }, requestPermission: () => { st.order.push("ask"); return Promise.resolve(st.answer); } };
       Object.defineProperty(w.navigator, "serviceWorker", { configurable: true, value: {
         register: async () => reg, ready: Promise.resolve(reg), getRegistration: async () => reg, addEventListener: () => {} } });
       w.fetch = async (q, o) => { o = o || {}; const p = String(q);
-        if (p === "/push/key") return new Response(JSON.stringify({ ok: true, key: "BA", configured: true }), { headers: { "content-type": "application/json" } });
+        if (p === "/push/key") { st.order.push("key"); return new Response(JSON.stringify({ ok: true, key: "BA", configured: true }), { headers: { "content-type": "application/json" } }); }
         return site(p, { method: o.method || "GET", headers: Object.assign({ "user-agent": EDGE }, o.headers), body: o.body }); };
     } }).window;
     const D = win.document;
@@ -20838,12 +20838,71 @@ await (async () => {
     btn("Turn on").click();
     ok(await until(() => /Permission was not given/.test(card.textContent + D.getElementById("pOrder").textContent) && !!btn("Turn on")),
       "the first Turn on was refused, and the page said so: " + JSON.stringify(card.textContent));
+    /* 15 Dec 2026 (a Samsung Galaxy's installed app would not turn on): the tap asks before it waits on /push/key, in the tap's own moment
+       (its mutations: ./counter-ask-first.mutations.json; tools/pins.mjs reads the section by this name) */
+    ok(st.order[0] === "ask" && st.order.indexOf("key") > 0, "the tap asks the browser before it fetches /push/key: " + JSON.stringify(st.order));
     st.answer = "granted";
     btn("Turn on").click();
     ok(await until(() => /On[.] This computer is told when your order changes, when we write to you, and while goods you have received are unpaid: every hour for three days, then three times a day[.]/.test(card.textContent) && !!btn("Turn off")),
       "Turn on, allowed, says On: " + JSON.stringify(card.textContent));
     ok(!/Permission was not given/.test(card.textContent) && !/Permission was not given/.test(D.getElementById("pOrder").textContent),
       "and the earlier refusal is gone, from the card and the page: " + JSON.stringify((card.querySelector(".dnote") || {}).textContent));
+  } finally { try { if (win) win.close(); } catch (e) { /* best effort */ } }
+})();
+section("15 Dec 2026: a Counter worker that fails its install frees the bell and the switch");
+await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
+  /* A refusal set the note and nothing cleared it on a later success, so a customer who refused the question once,
+     then turned them on from This device, read On with the old refusal in red beneath it. Since stage 4 the question
+     is asked only from a tap, so the refusal here comes from the card's own Turn on. */
+  const W = (await import("../stmt/worker.js")).default;
+  const { landingPage } = await import("../stmt/page.js");
+  const C = await import("../tools/stmt-crypto.mjs");
+  const { JSDOM } = await import("jsdom");
+  const EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Edg/128.0.0.0";
+  const kv = new KV();
+  const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r5", u);
+  await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
+    env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
+  const env = { ORDERBOOK: bk.ns, STMT: kv };
+  const ORIGIN = "https://k7m3p2.example";
+  const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
+  const st = { answer: "default", sub: null, order: [] };
+  let win = null;
+  try {
+    win = new JSDOM(landingPage(u, "n9r5", null), { url: ORIGIN + "/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
+      try { Object.defineProperty(w, "crypto", { value: crypto, configurable: true }); } catch (e) { w.crypto = crypto; }
+      Object.defineProperty(w.navigator, "userAgent", { value: EDGE, configurable: true });
+      w.scrollTo = () => {};
+      w.matchMedia = (q) => ({ matches: /standalone/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });   /* the saved app: the account opens only there (Step 1b) */
+      /* the worker this tap registers fails its install and goes redundant; ready never settles (its mutations: ./counter-ask-first.mutations.json) */
+      const reg = { installing: { state: "installing", addEventListener: (t, f) => { reg.installing.state = "redundant"; f(); } }, pushManager: { subscribe: async () => (st.sub = { endpoint: "https://push.example/s9r5", toJSON: () => ({ keys: null }), unsubscribe: async () => true }),
+        getSubscription: async () => st.sub } };
+      w.PushManager = function () {};
+      w.Notification = { get permission() { return st.answer === "granted" ? "granted" : "default"; }, requestPermission: () => { st.order.push("ask"); return Promise.resolve(st.answer); } };
+      Object.defineProperty(w.navigator, "serviceWorker", { configurable: true, value: {
+        register: async () => reg, ready: new Promise(() => {}), getRegistration: async () => reg, addEventListener: () => {} } });
+      w.fetch = async (q, o) => { o = o || {}; const p = String(q);
+        if (p === "/push/key") { st.order.push("key"); return new Response(JSON.stringify({ ok: true, key: "BA", configured: true }), { headers: { "content-type": "application/json" } }); }
+        return site(p, { method: o.method || "GET", headers: Object.assign({ "user-agent": EDGE }, o.headers), body: o.body }); };
+    } }).window;
+    const D = win.document;
+    const until = async (f) => { for (let i = 0; i < 400 && !(await f()); i++) await new Promise((r) => setTimeout(r, 25)); return !!(await f()); };
+    D.getElementById("pw").value = pw;
+    D.getElementById("f").dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
+    const card = D.getElementById("thisDevice");
+    /* 26 Oct 2026, his word: Turn on and Turn off are This device's Notifications Switch, off or on */
+    /* 17 Nov 2026, the move to Ambient (the third red fix): the Notifications switch is input.amb-switch, on or off by its checked state */
+    const btn = (t) => { const sw = card.querySelector('input.amb-switch[aria-label="Notifications"]');
+      if (t === "Turn on") return sw && !sw.checked ? sw : undefined;
+      if (t === "Turn off") return sw && sw.checked ? sw : undefined;
+      return [...card.querySelectorAll("button")].find((b) => b.textContent === t || b.getAttribute("aria-label") === t); };
+    ok(await until(() => !card.hidden && !!btn("Turn on")), "signed in, This device offers Turn on");
+    st.answer = "granted";
+    btn("Turn on").click();
+    ok(await until(() => /could not be switched on/.test(card.textContent + D.getElementById("pOrder").textContent) && !!btn("Turn on") && !btn("Turn on").disabled),
+      "a worker that goes redundant is a refusal: the page says so and the switch is free again: " + JSON.stringify(card.textContent));
   } finally { try { if (win) win.close(); } catch (e) { /* best effort */ } }
 })();
 section("S9 fix S9R-13: closing Sign in another device reads the list again, so the device the code signed in is on it");

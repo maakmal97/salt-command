@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1601",
+  "d": "16 Dec 2026",
+  "t": "NOTIFICATIONS TURN ON FROM AN INSTALLED APP ON ANDROID",
+  "n": [
+   "<b>THE QUESTION COMES WITH THE TAP.</b> Turn on in Salt Admin (Shop > This device) and the Counter's bell now ask the browser at the moment of the tap. Before, they first waited on the site's key, and a Chromium browser such as Samsung Internet may answer a question put after the tap with a refusal it never shows.",
+   "<b>A REFUSAL SAYS WHERE THE SWITCH IS.</b> In Salt Admin installed on an Android phone, a refusal now says to touch and hold the app's icon, tap App info, then Notifications. A phone already refused is not asked again, and a question closed without an answer is no longer called a refusal.",
+   "<b>NO SWITCH HELD FOR GOOD.</b> A notification worker that fails to start, or has not started in 15 seconds, now frees the switch with a note, in Salt Admin and on the Counter. Before, the switch stayed greyed until the page was reloaded."
+  ]
+ },
+ {
   "v": "v1600",
   "d": "14 Dec 2026",
   "t": "A FRIEND ROW OFFERED AGAIN TAKES A REASON, AND THE FOLD'S STALE LINE SAYS WHY",

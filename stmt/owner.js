@@ -10809,12 +10809,29 @@ export const OWNER_JS = `
   }
   function alertKey(k){ var raw=atob(k.replace(/-/g,'+').replace(/_/g,'/')), out=new Uint8Array(raw.length); for(var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i); return out; }
   function alertIsAdmin(reg){ try{ return !!reg&&new URL(reg.scope).pathname==='/all'; }catch(e){ return false; } }
+  /* 15 Dec 2026: a worker that fails its install goes redundant and never activates, which left the switch held for good; it now refuses, and
+     a wait past 15 s refuses too, so the row says so and is free again */
   function alertActive(reg){
-    return new Promise(function(done){
+    return new Promise(function(done, fail){
       var w=reg.installing||reg.waiting||reg.active;
       if(!w||w.state==='activated') return done(reg);
-      w.addEventListener('statechange', function(){ if(w.state==='activated') done(reg); });
+      var t=setTimeout(function(){ fail(new Error('This phone did not start the notification worker. Try again.')); }, 15000);
+      w.addEventListener('statechange', function(){
+        if(w.state==='activated'){ clearTimeout(t); done(reg); }
+        else if(w.state==='redundant'){ clearTimeout(t); fail(new Error('This phone did not start the notification worker. Try again.')); }
+      });
     });
+  }
+  /* 15 Dec 2026 (Samsung Galaxy, an installed Salt Admin that would not turn on): a refusal says where this device keeps the switch. On Android
+     an installed app holds its own notification switch in App info, which the browser's question cannot reach once it is off; a question
+     closed without an answer is not a refusal and is asked again by the next tap. The icon is not named: Salt Admin opened from the installed
+     Counter stays in the Counter's window, whose switch is the Counter's */
+  function alertRefused(perm){
+    if(perm==='default') return 'The question was closed without an answer. Tap again to be asked.';
+    if(ANDROID&&STANDALONE) return 'Notifications are blocked for this app on this phone. Touch and hold the icon you opened it from, tap App info, then Notifications, turn them on, and tap again.';
+    if(ANDROID) return 'This browser blocks notifications for this site. Tap the icon beside the address, then Permissions or Notifications, allow them, and tap again.';
+    if(IOS&&!STANDALONE) return 'On an iPhone, add Salt Admin to the Home Screen first, then turn them on there.';
+    return 'The browser did not allow notifications. Allow them in its settings, then tap again.';
   }
   async function alertFile(sub){
     var j=sub.toJSON?sub.toJSON():null;
@@ -10825,10 +10842,15 @@ export const OWNER_JS = `
     var a=document.getElementById('alertOn'); a.disabled=true;
     try{
       if(!alertCan()){ alertPaint(false,'This browser cannot take notifications. On an iPhone, add Salt Admin to the Home Screen first.'); return; }
+      /* 15 Dec 2026: THE ASK COMES FIRST, in the tap's own moment, as the Counter's has since v693. It waited on /push/key, and a Chromium
+         browser (Samsung Internet among them) may answer a question put after the tap's moment has passed with a refusal it never shows.
+         A phone already refused is not asked: the browser would answer at once and the steps below are the way back */
+      if(Notification.permission==='denied'){ alertPaint(false,alertRefused('denied')); return; }
+      var asked=Promise.resolve(Notification.requestPermission());
       var k=await (await fetch('/push/key',{cache:'no-store'})).json();
       if(!k.key||!k.configured){ alertPaint(false,'Notifications are not set up on the site yet.'); return; }
-      var perm=await Notification.requestPermission();
-      if(perm!=='granted'){ alertPaint(false,'The browser did not allow notifications. Allow them in its settings, then tap again.'); return; }
+      var perm=await asked;
+      if(perm!=='granted'){ alertPaint(false,alertRefused(perm)); return; }
       var reg=await alertActive(await navigator.serviceWorker.register('/all/sw.js',{scope:'/all'}));
       var sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:alertKey(k.key)}));
       await alertFile(sub);

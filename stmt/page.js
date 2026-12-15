@@ -6961,21 +6961,38 @@ const CLIENT_JS = `
       });
   }catch(e){ /* a browser that will not listen still opens the page */ }
 
+  /* settles only as a refusal: when the worker this registration is installing goes redundant, or has not started in 15 s */
+  function swDead(made){
+    return new Promise(function(_, fail){
+      var w=made&&(made.installing||made.waiting);
+      if(!w||!w.addEventListener) return;
+      var t=setTimeout(function(){ fail(new Error()); }, 15000);
+      w.addEventListener('statechange', function(){
+        if(w.state==='activated') clearTimeout(t);
+        else if(w.state==='redundant'){ clearTimeout(t); fail(new Error()); }
+      });
+    });
+  }
   async function subscribePush(){
     var mine=ticket;
     draft.pushNote='';   /* S9 fix: a refusal from before is not this try's */
     try{
-      var k=await (await fetch('/push/key',{cache:'no-store'})).json();
-      if(!k.key||!k.configured){ draft.pushNote=Wk('push.siteOff'); drawOrder(); return; }
       /* v693: THE ASK COMES FIRST. Registering a service worker before it meant a browser that
          refuses the registration never got as far as the question, which only a tap puts (S4), so
-         that silence would waste the one tap. Nothing is installed on a phone whose reader says no. */
-      var perm=await Notification.requestPermission();
+         that silence would waste the one tap. Nothing is installed on a phone whose reader says no.
+         15 Dec 2026: and before /push/key too, in the tap's own moment: a Chromium browser (Samsung
+         Internet among them) may refuse, unseen, a question put once that moment has passed */
+      var asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());
+      var k=await (await fetch('/push/key',{cache:'no-store'})).json();
+      if(!k.key||!k.configured){ draft.pushNote=Wk('push.siteOff'); drawOrder(); return; }
+      var perm=await asked;
       if(perm!=='granted'){ draft.pushNote=Wk('push.denied'); drawOrder(); return; }
-      await navigator.serviceWorker.register('/sw.js?u='+encodeURIComponent(user));
+      var made=await navigator.serviceWorker.register('/sw.js?u='+encodeURIComponent(user));
       /* S1 1.9, 24 SEP 2026: a registration is not yet an active worker, and Chromium refuses to subscribe
-         until there is one ("no active Service Worker"); ready resolves once there is */
-      var reg=await navigator.serviceWorker.ready;
+         until there is one ("no active Service Worker"); ready resolves once there is.
+         15 Dec 2026: ready never settles when the worker fails its install and goes redundant, which held the bell
+         and the switch for good; that worker, or a wait past 15 s, is now a refusal and frees them */
+      var reg=await Promise.race([navigator.serviceWorker.ready, swDead(made)]);
       if(mine!==ticket) return;
       var raw=atob(k.key.replace(/-/g,'+').replace(/_/g,'/')), key=new Uint8Array(raw.length);
       for(var i=0;i<raw.length;i++) key[i]=raw.charCodeAt(i);
