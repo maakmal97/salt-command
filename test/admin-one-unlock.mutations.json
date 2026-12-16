@@ -388,5 +388,7 @@
   "file": "stmt/owner.js",
   "find": "var vsw=document.getElementById('vaultSwitch'); if(vsw) vsw.checked=!!makerVault;",
   "replace": ""
- }
+ },
+ {"name":"vault password asks for letters","file":"stmt/page.js","find":"autocomplete=\"off\" inputmode=\"numeric\" pattern","replace":"autocomplete=\"off\" pattern"},
+ {"name":"vault password drops its pattern","file":"stmt/page.js","find":"inputmode=\"numeric\" pattern=\"[0-9]*\" enterkeyhint=\"go\" autocapitalize","replace":"inputmode=\"numeric\" enterkeyhint=\"go\" autocapitalize"}
 ]

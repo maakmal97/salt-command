@@ -347,8 +347,9 @@ function alertRow() {
 function vaultSheet() {
   /* 16 Nov 2026 (place D): the names Sheet is the system's, a field and its two answers, Unlock the solid one */
   const body = '<div class="amb-sheet__body"><p class="amb-basis">One password shows names, places and slips on this phone until the page hides.</p>'
+    /* 17 Dec 2026, his word: the vault's password is digits only, so a phone shows its number pad (inputmode; pattern says digits to a browser that reads it), still masked */
     + '<label class="amb-field" for="vaultPass"><span class="amb-field__label">Password for names and places</span>'
-    + '<input class="amb-input" id="vaultPass" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-act="vault.passphrase"></label>'
+    + '<input class="amb-input" id="vaultPass" type="password" autocomplete="off" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" data-act="vault.passphrase"></label>'
     + '<p class="msg" id="vaultSay" role="status" aria-live="polite"></p>'
     + '<button type="button" class="amb-pill amb-pill--block" id="vaultGo" data-act="vault.open">Unlock</button>'
     + '<button type="button" class="amb-pill amb-pill--quiet amb-pill--block" id="vaultKeep" data-act="vault.cancel">Not now</button></div>';

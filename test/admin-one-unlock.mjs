@@ -299,6 +299,10 @@ export async function run({ ok, pageWork }) {
   h.d.dispatchEvent(new h.w.Event("visibilitychange"));
   ok(sheetOpen && h.d.getElementById("vaultSheet").hidden && h.d.getElementById("vaultPass").value === "" && h.d.getElementById("vaultSay").textContent === "",
     "a page hidden while the Sheet is open closes it and clears the half-typed password");
+  /* 17 Dec 2026, his word: the vault's password is digits, so the phone shows its number pad, and it stays masked */
+  const vp = h.d.getElementById("vaultPass");
+  ok(vp.type === "password" && vp.inputMode === "numeric" && vp.getAttribute("pattern") === "[0-9]*",
+    "the password for names and places asks for the phone's number pad and stays masked: " + JSON.stringify([vp.type, vp.inputMode, vp.getAttribute("pattern")]));
   h.w.close();
 
   /* a vault with names and places but no slip key filed: the same unlock opens what there is, and the card says so */

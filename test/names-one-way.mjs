@@ -40,6 +40,10 @@ export async function run({ ok }) {
       "N1: with names not decrypted, namesShown() is false and the key is not lit, before the ping answers and after: " + J(closed.map(([k, r]) => [k, r.shown, r.lit])));
     for (const [, w] of both) w.eval("idOpen=true;renderReveal();");
     const open = both.map(([k, w]) => [k, read(w)]);
+    /* 17 Dec 2026, his word: the vault's passphrase is digits, so the phone shows its number pad, and it stays masked */
+    const vr = both.map(([, w]) => w.document.getElementById("vrpass")).filter(Boolean);
+    ok(vr.length === 2 && vr.every((i) => i.type === "password" && i.inputMode === "numeric" && i.getAttribute("pattern") === "[0-9]*"),
+      "the Desk's passphrase asks for the phone's number pad and stays masked: " + J(vr.map((i) => [i.type, i.inputMode, i.getAttribute("pattern")])));
     /* N2 */
     ok(open.every(([, r]) => r.pass && r.go === "Show names" && !r.hide && r.encrypted && !r.plain && !r.onFile && r.masked > 0 && r.masked === r.people),
       "N2: the open panel is the vault's, the passphrase box, Show names, the Encrypted note and every row masked, with no plaintext note, toggle or row: "
