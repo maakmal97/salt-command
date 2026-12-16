@@ -108,7 +108,7 @@ suppliers can sell or buy"): `ACCOUNT_KINDS` in `engine/apply.mjs` is the statem
 `mintUsernames` and by `src/accounts-wanted.js`, so an S code's Add ID binds the next spare as a customer's does, and Order for them reaches it on
 Salt Admin; `accountGaps` no longer skips an S code. The six suppliers on the roster that day were bound once, in git, to the LAST six free spares
 (never the next one, which an Add ID booked and not yet exported may already hold in the published map, as CY4-KLC did). A supplier still takes no
-starting % (`STATEMENT_KINDS` decides that), and its price list is the board's.
+starting % (`STATEMENT_KINDS` decides that); `tierCustomers` in the master cards it, so its salt is priced at the default lift.
 **One username, one code**: the next spare is the same on every machine, so two folds from one base
 take the same one and git merges their lines cleanly. The fold, the gate and the publish each refuse a
 `_users.json` giving one username to two codes (`oneCodeEach`), before anything is written.
