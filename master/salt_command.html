@@ -13490,7 +13490,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1608","d":"16 Dec 2026","t":"THE NAMES PANEL OPENS ONE WAY","n":["<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.","<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.","<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."]}];
+const evolution=[{"v":"v1609","d":"16 Dec 2026","t":"PERAK AND MELAKA JOIN THE PLACE LISTS","n":["<b>199 LOCATIONS TO CHOOSE.</b> Add ID and Amend ID now list the towns of Perak's and Melaka's districts beside Kuala Lumpur and Selangor: 199 placed, up from 93, none of the 93 moved. Seven are left off and named (Falim, Buntong, Tanjung Malim, Klebang, Semabok, Lendu, Kuala Linggi).","<b>A TYPED PLACE IN PERAK OR MELAKA IS FOUND.</b> The hashed place list behind the map holds 4939 places and 9157 names across six states, up from 2528 and 5149 across four, from GeoNames' Malaysia file of 16 Dec 2026."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13659,7 +13659,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='16 Dec 2026, 05:50 KL';
+const LAST_UPDATED='16 Dec 2026, 23:43 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
