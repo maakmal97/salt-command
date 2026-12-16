@@ -1,6 +1,6 @@
 /* test/accounts-wanted.mjs: A NEW ID'S ACCOUNT IS ASKED FOR UNTIL IT IS THERE (17 Nov 2026, his "Both A and B"; src/accounts-wanted.js).
- *   A1  an approved roster draft of a statement kind, its code in no value of the published map, waits; a held code, a -R bucket, a supplier,
- *       one approved over a day ago and an unreadable row do not
+ *   A1  an approved roster draft of an account kind (a supplier too since 17 Dec 2026), its code in no value of the published map, waits; a held
+ *       code, a -R bucket, one approved over a day ago and an unreadable row do not
  *   A2  the rungs: nothing before 11 minutes after the newest approval, one ask at 11, 20 and 40, the rung mark written before the ask, then silent
  *   A3  a code the map holds asks nothing, and a newer approval starts the rungs again
  *   A4  a newer approval bound while an older one waits does not start the rungs again (Fable's review of 17 Nov 2026)
@@ -31,8 +31,8 @@ export async function run({ ok }) {
   const rows = [draft("CA9-NEW", "customer", 0), draft("CA9-OLD", "customer", 0), draft("CA9-NEW-R", "customer", 0), draft("SU1-SUP", "supplier", 0),
     draft("CB2-AGO", "customer", -25 * 60), draft("RS3-ASC", "reseller", 0), { row: "{not json", decided_at: at(0).toISOString() }];
   const w = codesWaiting(rows, { "abcd-efgh": "CA9-OLD" }, at(10)).map((x) => x.code);
-  ok(J(w) === J(["CA9-NEW", "RS3-ASC"]),
-    "A1 a new customer or associate with no account waits; a held code, a -R bucket, a supplier, one over a day old and an unreadable row do not: " + J(w));
+  ok(J(w) === J(["CA9-NEW", "SU1-SUP", "RS3-ASC"]),
+    "A1 a new customer, associate or supplier with no account waits; a held code, a -R bucket, one over a day old and an unreadable row do not: " + J(w));
 
   /* A2 */
   const kv = new MiniKV(), env = { SALT_LEDGER: db([draft("CA9-NEW", "customer", 0)]), SALT_QUEUE: kv };

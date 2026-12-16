@@ -15,7 +15,7 @@
  * started no longer covers it (Fable's review of 17 Nov 2026). Only a STRICTLY newer approval starts the rungs again: a
  * newer one bound while an older one waits leaves the rungs where they stood. Only drafts the day's export has not yet marked committed are read
  * (`draft_status_committed`, migrations/0012), and none approved over a day ago. */
-import { STATEMENT_KINDS } from "../engine/apply.mjs";
+import { ACCOUNT_KINDS } from "../engine/apply.mjs";
 
 export const ACCOUNT_WANTED_KEY = "account:wanted";
 export const ACCOUNT_RUNGS_MIN = [11, 20, 40];
@@ -29,7 +29,7 @@ export function codesWaiting(rows, users, now) {
     let row = null;
     try { row = JSON.parse(r.row || "{}"); } catch (e) { continue; }
     const code = row && row.code, at = Date.parse(r.decided_at);
-    if (typeof code !== "string" || !code || /-R$/.test(code) || !STATEMENT_KINDS.includes(row.kind)) continue;
+    if (typeof code !== "string" || !code || /-R$/.test(code) || !ACCOUNT_KINDS.includes(row.kind)) continue;
     if (!Number.isFinite(at) || now.getTime() - at > DAY_MS || held.has(code)) continue;
     out.push({ code, at: r.decided_at });
   }

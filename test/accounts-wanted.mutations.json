@@ -1,7 +1,7 @@
 [
  {"name":"A1 a held code still waits","file":"src/accounts-wanted.js","find":"!Number.isFinite(at) || now.getTime() - at > DAY_MS || held.has(code)","replace":"!Number.isFinite(at) || now.getTime() - at > DAY_MS"},
  {"name":"A1 a bucket waits","file":"src/accounts-wanted.js","find":"!code || /-R$/.test(code) ||","replace":"!code ||"},
- {"name":"A1 a supplier waits","file":"src/accounts-wanted.js","find":" || !STATEMENT_KINDS.includes(row.kind)) continue;","replace":") continue;"},
+ {"name":"A1 a supplier gets no account","file":"engine/apply.mjs","find":"export const ACCOUNT_KINDS = [...STATEMENT_KINDS, \"supplier\"];","replace":"export const ACCOUNT_KINDS = [...STATEMENT_KINDS];"},
  {"name":"A1 an old approval waits for ever","file":"src/accounts-wanted.js","find":" || now.getTime() - at > DAY_MS ||","replace":" ||"},
  {"name":"A2 the first rung at once","file":"src/accounts-wanted.js","find":"export const ACCOUNT_RUNGS_MIN = [11, 20, 40];","replace":"export const ACCOUNT_RUNGS_MIN = [0, 20, 40];"},
  {"name":"A2 the ask before its rung mark","file":"src/accounts-wanted.js","find":"  await env.SALT_QUEUE.put(ACCOUNT_WANTED_KEY, JSON.stringify({ newest, tries: tries + 1, at: now.toISOString() }));\n  await want(\"account for \" + codes.join(\", \"));","replace":"  await want(\"account for \" + codes.join(\", \"));\n  await env.SALT_QUEUE.put(ACCOUNT_WANTED_KEY, JSON.stringify({ newest, tries: tries + 1, at: now.toISOString() }));"},

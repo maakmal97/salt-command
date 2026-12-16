@@ -26574,10 +26574,11 @@ await (async () => {
   const mem = { "CZ9-OLD": "aaaa-bbbb" };
   const got = mu143(mem, stage143([["b1", "CZ9-ONE", "customer"], ["b2", "SZ9-SUP", "supplier"], ["b3", "CZ9-TWO", "reseller"],
     ["b4", "CZ9-THR", "customer"], ["b5", "CZ9-OLD", "customer"]]), ["b1", "b2", "b3", "b4", "b5"], ["2ccc-dddd", "3ddd-eeee"]);
-  ok(got.join() === "CZ9-ONE,CZ9-TWO,CZ9-THR" && mem["CZ9-ONE"] === "2ccc-dddd" && mem["CZ9-TWO"] === "3ddd-eeee"
-    && C143.USERNAME_RE.test(mem["CZ9-THR"] || "") && !["2ccc-dddd", "3ddd-eeee"].includes(mem["CZ9-THR"])
-    && mem["CZ9-OLD"] === "aaaa-bbbb" && !("SZ9-SUP" in mem),
-    "a registration takes the next free spare, in order; with none left it is minted a bare username as before; a supplier gets none and a username that exists is never replaced: " + JSON.stringify(mem));
+  ok(got.join() === "CZ9-ONE,SZ9-SUP,CZ9-TWO,CZ9-THR" && mem["CZ9-ONE"] === "2ccc-dddd" && mem["SZ9-SUP"] === "3ddd-eeee"
+    && C143.USERNAME_RE.test(mem["CZ9-TWO"] || "") && C143.USERNAME_RE.test(mem["CZ9-THR"] || "") && mem["CZ9-TWO"] !== mem["CZ9-THR"]
+    && !["2ccc-dddd", "3ddd-eeee"].includes(mem["CZ9-TWO"]) && !["2ccc-dddd", "3ddd-eeee"].includes(mem["CZ9-THR"])
+    && mem["CZ9-OLD"] === "aaaa-bbbb",
+    "a registration takes the next free spare, in order; with none left it is minted a bare username as before; a supplier takes one too (17 Dec 2026) and a username that exists is never replaced: " + JSON.stringify(mem));
 
   /* ---- the fixture: one account already there, the laptop's secrets, and a pool of ONE ---- */
   const root = join(REPO, "test", "tmp", "pool143"), dir = join(root, "2026-09");

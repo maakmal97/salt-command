@@ -408,6 +408,10 @@ export function applyAmend(row, pay, dir, note) {   /* v413: exported so the sui
 const sayLift = (v) => v == null ? "not set" : typeof v === "number" ? (v < 0 ? (+(-v * 100).toFixed(2)) + "% off" : (+(v * 100).toFixed(2)) + "% lift") : typeof v === "object" ? JSON.stringify(v) : String(v);
 const APPOINTS = POSITION_ENGINE.ADDID_APPOINTS;
 export const STATEMENT_KINDS = ["customer", "reseller", "referral"];
+/* 17 Dec 2026 (his answer: "customer can buy or sell, and suppliers can sell or buy"): A SUPPLIER GETS A COUNTER ACCOUNT TOO, so Order for them
+   reaches it and a sale to an S code is placed the way every sale is. Only the account: a supplier takes no starting % (STATEMENT_KINDS above
+   still decides that), and its statement shows only what it bought. */
+export const ACCOUNT_KINDS = [...STATEMENT_KINDS, "supplier"];
 function describe(item) {
   const r = item.row || {};
   if (item.amends) {
@@ -838,7 +842,7 @@ export function planBatch(book, staged, notes, ctx) {
       if (partner) entry.does.push(`make ${r.code} a partner: they pay their partner price, their own schedule and never under COGS, on every book; they keep every associate property`);
       if (entry.roster.register) entry.does.push(`append ${r.code} to the roster (the directory is not touched)`);
       if (r.geo) entry.does.push(`file ${r.code} as a point on the map, about a kilometre, where its place was found`);
-      if (STATEMENT_KINDS.includes(r.kind)) entry.does.push(`give ${r.code} a statement username if they have none, kept for life, on the next free spare account where there is one`);
+      if (ACCOUNT_KINDS.includes(r.kind)) entry.does.push(`give ${r.code} a statement username if they have none, kept for life, on the next free spare account where there is one`);
       /* THE FIGURES ARE NOT RESTATED HERE. The reward hurdles and the credit caps are the
          engine's (REWARD.hurdleMultiple, RULES.creditUnits), and a second copy in the fold's
          prose is a second copy that will differ. What the line says is which rules start
