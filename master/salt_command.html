@@ -13495,7 +13495,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1611","d":"17 Dec 2026","t":"THE VAULT'S PASSWORD OPENS THE NUMBER PAD","n":["<b>THE NUMBER PAD.</b> The password for names and places in Salt Admin, and the passphrase in the Desk's Names and IDs panel, now bring up the phone's number pad, since the password is digits only. What is typed stays hidden as before.","<b>NOT YET.</b> The Desk's File as their place still asks for the passphrase in the browser's own pop-up, which shows the full keyboard."]}];
+const evolution=[{"v":"v1612","d":"17 Dec 2026","t":"EVERY APP'S ICON ON AMBIENT","n":["<b>FOUR ICONS, FOUR MOODS.</b> Salt Desk, Salt Counter and Salt Admin each carry a new icon: its mark in white on a disc of Ambient's glass over its own mood. The Desk's cube on Dusk, the Counter's ring on Flare, Salt Admin's keyhole on Slate. Salt QR's eye moves to Lagoon in its own repo.","<b>THE BROWSER TAB TOO.</b> Each tab icon is the same mark, larger and without the disc, on a tile with round corners, so it still reads at 16 px.","<b>RE-ADD TO SEE THEM.</b> A saved app keeps the icon it was saved with: remove it from the home screen and add it again to get the new one. The desk's shell cache moved to v12, so the desk itself picks up the new files on its next open."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13664,7 +13664,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='17 Dec 2026, 01:48 KL';
+const LAST_UPDATED='17 Dec 2026, 01:58 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

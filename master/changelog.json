@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1612",
+  "d": "17 Dec 2026",
+  "t": "EVERY APP'S ICON ON AMBIENT",
+  "n": [
+   "<b>FOUR ICONS, FOUR MOODS.</b> Salt Desk, Salt Counter and Salt Admin each carry a new icon: its mark in white on a disc of Ambient's glass over its own mood. The Desk's cube on Dusk, the Counter's ring on Flare, Salt Admin's keyhole on Slate. Salt QR's eye moves to Lagoon in its own repo.",
+   "<b>THE BROWSER TAB TOO.</b> Each tab icon is the same mark, larger and without the disc, on a tile with round corners, so it still reads at 16 px.",
+   "<b>RE-ADD TO SEE THEM.</b> A saved app keeps the icon it was saved with: remove it from the home screen and add it again to get the new one. The desk's shell cache moved to v12, so the desk itself picks up the new files on its next open."
+  ]
+ },
+ {
   "v": "v1611",
   "d": "17 Dec 2026",
   "t": "THE VAULT'S PASSWORD OPENS THE NUMBER PAD",
