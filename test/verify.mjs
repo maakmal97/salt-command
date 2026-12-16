@@ -4521,7 +4521,9 @@ await (async () => {
      stated RM450 under a floor of RM482.20 and the desk quoted it anyway, naming the gap. The ladder
      cannot land there: Ambassador IS the floor and every level sits a ten over the one below, so this
      now asserts the clearance rather than the disclosure, and the disclosure is asserted above. */
-  ok(fx50 > 1 && under50 === 0, `and the ladder's ask clears break-even rather than needing the disclosure (${fx50}x)`);
+  /* 16 Dec 2026, the profit engine's Floor: oil's fixed 20% shrink puts the 50-unit Floor over the ladder's last level, so the Floor lifts the ask
+     to itself, as the plan said it would (docs/plan-profit-engine.html, "What it changes today"): at break-even or over, never under */
+  ok(fx50 >= 1 && under50 === 0, `and the ladder's ask clears break-even rather than needing the disclosure (${fx50}x)`);
   /* THE GUARD IS NARROWED, NOT REMOVED, and this is the pair that proves it. Same cost stack, same
      size, same policy: the only difference is whether the price was STATED. A stated one stands and
      names its gap; a derived one is still lifted clear of the floor, which is the whole of what
@@ -4683,11 +4685,13 @@ await (async () => {
     const top = lots.map((x, i) => ({ x, i, d: x.receivedOn || x.date || "" })).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i)).pop();
     const per = top ? (top.x.total + (+top.x.freight || 0)) / top.x.qty : NaN;
     const fl = read("shownSizes(PROD).map(function(q){return [q,floorTotal(q),costTotal(q)];})");
-    /* 10 Nov 2026: salt's Floor is struck on its own rate, COGS times 1 plus the non-revenue share (floorEx); no other book has one */
-    const fx = read("(pxCost().floorEx!=null?pxCost().floorEx:null)"), nr = read("(pxCost().nrs||null)");
-    ok(fl.length > 0 && (fx != null) === (bk === "salt") && (fx == null || Math.abs(fx - per * (1 + nr)) < 0.0001)
+    /* 10 Nov 2026: salt's Floor is struck on its own rate, COGS times 1 plus the non-revenue share (floorEx); 16 Dec 2026, the profit engine's
+       Floor: oil and rice carry a fixed 20% shrink, and every book money on credit, over one less its share, where it has any */
+    const fx = read("(pxCost().floorEx!=null?pxCost().floorEx:null)"), nr = read("(pxCost().nrs||null)"), cr = read("(pxCost().credit||0)");
+    const shr = { salt: nr, oil: 0.2, rice: 0.2 }[bk] || 0;
+    ok(fl.length > 0 && (fx != null) === (shr > 0 || cr > 0) && (bk === "candy" || nr === shr) && (fx == null || Math.abs(fx - per * (1 + shr) / (1 - cr)) < 0.0001)
       && fl.every(([q, v, c]) => Math.abs(c - +(per * q).toFixed(2)) < 0.006 && v === Math.ceil(+((fx != null ? fx : per) * q).toFixed(2) / 5 - 1e-6) * 5),
-      `${bk}: the cost is COGS off the latest lot times the size to the sen and the floor is that, on salt with its non-revenue share on top, up to the next RM 5, RM ${per.toFixed(2)} a unit: ${JSON.stringify([fx, nr, fl])}`);
+      `${bk}: the cost is COGS off the latest lot times the size to the sen and the floor is that, with its shrink on top and over one less its credit, up to the next RM 5, RM ${per.toFixed(2)} a unit: ${JSON.stringify([fx, nr, cr, fl])}`);
   }
   w.eval("setProd('salt');recompute();");
   w.eval("setProd('oil');recompute();");
@@ -8557,7 +8561,8 @@ if (!(await import("./tide-off.mjs")).TIDE_OFF) await (async () => {   /* parked
     /* 5c. the solid buttons' text: Night draws exactly what it drew before this follow-up (Hide names white, Save and Record the system's ink, which is obsidian
        there), and Tide, whose accents are lighter, takes its ink. The colour is read off the rendered button and resolved through each theme's tokens. */
     const nm = await open({ "salt-look": "night" });
-    nm.w.eval("idOpen=true;revealed=true;renderReveal();");
+    /* 15 Dec 2026: the panel draws Hide names only once a decrypt has put names there (the laptop's Show and Hide went with its branch) */
+    nm.w.eval("idOpen=true;revealed=true;vaultNames={X1:'An Invented Name'};renderReveal();");
     const painted = (id) => { const e = nm.w.document.getElementById(id), c = e && /(?:^|;)\s*color:\s*([^;]+)/.exec(e.getAttribute("style") || ""); return c ? c[1].trim() : ""; };
     const DTIDE = { ...DN, ...DT };
     const resolve = (v, T, D) => { let x = v; for (let i = 0; i < 6; i++) { const r = /^var\(--([\w-]+)\)$/.exec(x || ""); if (!r) break; x = r[1].startsWith("desk-") ? D[r[1]] : T[r[1].replace(/^salt-/, "")]; } return x; };
@@ -12339,9 +12344,6 @@ await (async () => {
   w.eval("roster.splice(roster.indexOf('CZ9-TBC'),1);");
   ok(/Names & IDs/.test(mapText) && !/&amp;/.test(mapText), "the map's reason for a TBC code reads Names & IDs, not the entity");
   w.eval("switchTab('add');");
-  /* the laptop's Names & IDs panel takes the same answer: a blank location derives the TBC suffix and files to be confirmed */
-  const L = JSON.parse(String(w.eval("(function(){queue=[];['apName','apLoc','apKind','apParent','apMsg'].forEach(function(id){if(!document.getElementById(id)){var e=document.createElement(id==='apMsg'?'div':(id==='apKind'||id==='apParent')?'select':'input');e.id=id;document.body.appendChild(e);}});var k=document.getElementById('apKind');k.innerHTML='<option value=customer>customer</option>';k.value='customer';document.getElementById('apName').value='Test Person';document.getElementById('apLoc').value='';try{addParty();}catch(e){return JSON.stringify({threw:String(e&&e.message)});}return JSON.stringify({on:roster.indexOf('CT11-TBC')>=0,raw:(BIO['CT11-TBC']||{}).raw||null,msg:document.getElementById('apMsg').textContent.slice(0,60),q:queue.length});})()")));
-  w.eval("(function(){var i=roster.indexOf('CT11-TBC');if(i>=0)roster.splice(i,1);delete BIO['CT11-TBC'];queue=[];})();");
   const D = JSON.parse(String(w.eval(DRIVE({ pass: "pw", name: "Test Person", place: "Somewhere", saveOk: false }))));
   const stD = await settle();
   const stE = await settle();
@@ -15151,14 +15153,17 @@ await (async () => {
     geo31(2, "Seg Town", "", 2.7012, 101.9456, "P", "PPL", "05"),
     geo31(3, "Qqqton", "", 3.0, 101.5, "P", "PPL", "12"),
     geo31(4, "Qqqton", "", 3.2, 101.7, "P", "PPL", "14"),
-    geo31(5, "Farville", "", 5.4, 100.3, "P", "PPL", "07"),
+    geo31(5, "Farville", "", 5.4, 100.3, "P", "PPL", "09"),
     geo31(6, "Wetville", "", 3.05, 101.45, "H", "STM", "12"),
     geo31(7, "Taman Zedd Heights", "", 2.95, 101.75, "L", "LCTY", "12"),
+    /* 13 Dec 2026 (his word: "include for the state of Perak and Melaka"): Perak's and Melaka's places are kept too */
+    geo31(8, "Pkville", "", 4.6, 101.08, "P", "PPL", "07"),
+    geo31(9, "Mkville", "", 2.2, 102.25, "P", "PPL", "04"),
   ].join("\n") + "\n");
   const run31 = spawnSync(process.execPath, [join(REPO, "tools", "gazfetch.mjs"), "--from", f31("MY.txt"), "--out", f31("gaz.json")], { encoding: "utf8" });
   const G31 = run31.status === 0 ? JSON.parse(readFileSync(f31("gaz.json"), "utf8")) : { packed: "", names: -1 };
-  ok(run31.status === 0 && G31.places === 5 && /^(?:[0-9a-f]{7}[0-9a-z]{4})+$/.test(G31.packed) && G31.packed.length === G31.names * 11 && !/zedville|qqqton|seg town/i.test(JSON.stringify(G31)),
-    "the builder keeps the populated places and localities of the core states only, each name hashed beside a packed point, no name in the file: " + (run31.status === 0 ? G31.places + " places, " + G31.names + " names" : (run31.stdout + run31.stderr).slice(-200)));
+  ok(run31.status === 0 && G31.places === 7 && /^(?:[0-9a-f]{7}[0-9a-z]{4})+$/.test(G31.packed) && G31.packed.length === G31.names * 11 && !/zedville|qqqton|seg town|pkville|mkville/i.test(JSON.stringify(G31)),
+    "the builder keeps the populated places and localities of the core states, Perak and Melaka only, each name hashed beside a packed point, no name in the file: " + (run31.status === 0 ? G31.places + " places, " + G31.names + " names" : (run31.stdout + run31.stderr).slice(-200)));
   const live31 = JSON.parse(readFileSync(join(REPO, "geo", "gazetteer.json"), "utf8"));
   ok(/^(?:[0-9a-f]{7}[0-9a-z]{4})+$/.test(live31.packed) && live31.packed.length === live31.names * 11 && live31.names > 4000 && live31.licence === "CC BY 4.0" && /GeoNames/.test(live31.attribution),
     "the committed list has the same shape, GeoNames under CC BY 4.0: " + live31.names + " names");
@@ -15785,7 +15790,8 @@ await (async () => {
     const oilT47 = list47.products.find((p) => p.product === "oil");
     ok(oilT47 && oilT47.sizes.every((r) => r.price === oilBoardAt(r.q))
       && JSON.stringify(oilT47.sizes.map((r) => r.price)) === JSON.stringify(oilDesk47.map((r) => r.price))
-      && JSON.stringify(oilDesk47.map((r) => r.price)) === JSON.stringify([130, 240, 330, 400, 450]),
+      /* 16 Dec 2026, the profit engine's Floor: his RM 450 at 50 units sits under oil's Floor on its fixed 20% shrink, so the Floor lifts it to RM 470 */
+      && JSON.stringify(oilDesk47.map((r) => r.price)) === JSON.stringify([130, 240, 330, 400, 470]),
       "and oil is the board for everybody, on their page and the printed board alike: " + JSON.stringify(oilDesk47.map((r) => r.price)));
     w47.eval("delete TIER_OF['CZ9-CD'];setProd('salt');recompute();");
     const snapN47 = ps47(w47), listN47 = PL47.priceList("CZ9-NONE", book47, snapN47, new Date());
@@ -16941,13 +16947,16 @@ await (async () => {
       getSubscription: async () => subN,
       subscribe: async () => (subN = { endpoint: "https://push.example/desk", unsubscribe: async () => { subN = null; return true; } }) } }) } });
     w75.PushManager = function () {};
-    w75.Notification = { permission: "default", requestPermission: async () => "granted" };
+    const inTap75 = [];
+    w75.Notification = { permission: "default", requestPermission: () => { inTap75.push(!!w75.__tap); return Promise.resolve("granted"); } };
     w75.indexedDB = { open: () => { const rq = {}; setTimeout(() => { rq.result = { createObjectStore() {}, transaction: () => {
       const tx = { objectStore: () => ({ put: (v, k) => { idb[k] = v; } }) }; setTimeout(() => tx.oncomplete && tx.oncomplete(), 0); return tx; } };
       if (rq.onsuccess) rq.onsuccess(); }, 0); return rq; } };
     w75.fetch = async (path, init) => { sent.push({ path: String(path), key: init && init.headers && init.headers["X-Salt-Key"], body: init && init.body ? JSON.parse(init.body) : null });
       return { ok: true, status: 200, json: async () => (String(path) === "push/key" ? { ok: true, key: "BAAA" } : { ok: true, sent: 1 }) }; };
-    await w75.eval("ordAlertAct('on')");
+    /* 16 Dec 2026: the question is put inside the tap's own moment, before any wait (its mutations: ./desk-alert.mutations.json) */
+    w75.__tap = true; const tapped75 = w75.eval("ordAlertAct('on')"); w75.__tap = false; await tapped75;
+    ok(JSON.stringify(inTap75) === "[true]", "Alert me asks the browser inside the tap, before it waits on the worker or the key: " + JSON.stringify(inTap75));
     const on = sent.find((x) => x.path === "push/subscribe"), textOn = box.textContent;
     ok(on && on.key === "k-fixture"
       && JSON.stringify(on.body) === '{"endpoint":"https://push.example/desk","topics":["orders","approve","salt"]}'
@@ -16962,6 +16971,48 @@ await (async () => {
     await w75.eval("ordAlertAct('off')");
     ok(sent.some((x) => x.path === "push/unsubscribe" && x.body.endpoint === "https://push.example/desk") && subN === null && /Alerts are off/.test(box.textContent),
       "and Turn off removes it on the Worker and in the browser: " + box.textContent);
+    /* 16 Dec 2026: a subscription made with a key the desk no longer publishes is made again, at Alert me and on opening */
+    const stale75 = () => ({ endpoint: "https://push.example/old", options: { applicationServerKey: new Uint8Array([9]).buffer }, unsubscribe: async () => { subN = null; return true; } });
+    subN = stale75(); sent.length = 0;
+    await w75.eval("ordAlertAct('on')");
+    const routes75 = sent.map((x) => x.path + (x.body && x.body.endpoint ? " " + x.body.endpoint : ""));
+    ok(routes75.includes("push/unsubscribe https://push.example/old") && routes75.includes("push/subscribe https://push.example/desk") && subN && subN.endpoint === "https://push.example/desk",
+      "Alert me drops a subscription made with another key, on the Worker first, and makes it again: " + JSON.stringify(routes75));
+    subN = stale75(); sent.length = 0;
+    await w75.eval("ordKeyChecked=false; ordAlertDraw('')"); await new Promise((r) => setTimeout(r, 100));
+    const routes75b = sent.map((x) => x.path + (x.body && x.body.endpoint ? " " + x.body.endpoint : ""));
+    ok(routes75b.includes("push/unsubscribe https://push.example/old") && routes75b.includes("push/subscribe https://push.example/desk") && subN && subN.endpoint === "https://push.example/desk",
+      "and opening the desk does the same, with no tap: " + JSON.stringify(routes75b));
+    /* review of 16 Dec 2026: a Turn off tapped while the opening's re-subscription is under way is not undone behind it */
+    subN = stale75(); sent.length = 0;
+    await w75.eval("ordKeyChecked=false; ordAlertDraw('').then(()=>ordAlertAct('off'))"); await new Promise((r) => setTimeout(r, 100));
+    ok(subN === null && sent.length > 0 && sent[sent.length - 1].path === "push/unsubscribe",
+      "a Turn off during the opening's re-subscription stays off: " + JSON.stringify([subN && subN.endpoint, sent.map((x) => x.path)]));
+    /* 16 Dec 2026: a worker that never starts no longer holds every button: past the limit the switch says so and comes back */
+    /* the switch's draw reads the registration, never ready, so the limit is waited once and not twice (review of 16 Dec 2026) */
+    Object.defineProperty(w75.navigator, "serviceWorker", { configurable: true, value: { ready: new Promise(() => {}),
+      getRegistration: async () => ({ pushManager: { getSubscription: async () => null } }) } });
+    const realTimer75 = w75.setTimeout, limits75 = []; w75.setTimeout = (f, ms) => { if (ms === 15000) limits75.push(ms); f(); return 0; };
+    try { await Promise.race([w75.eval("ordAlertAct('test')"), new Promise((r) => setTimeout(r, 2000))]); } finally { w75.setTimeout = realTimer75; }
+    ok(/did not start/.test(box.textContent) && [...box.querySelectorAll("button")].every((b) => !b.disabled),
+      "a worker that never starts frees the buttons and says so: " + box.textContent);
+    ok(limits75.length === 1, "and the 15 s limit is waited once, by the tap, not again by the draw: " + JSON.stringify(limits75));
+    /* 16 Dec 2026: blocked, the desk says where this device and browser keep the switch, and until it is saved as an app, how to save it
+       (the device engine's ways; test/device-ways.mjs holds the matrix) */
+    Object.defineProperty(w75.navigator, "userAgent", { value: "Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36", configurable: true });
+    w75.Notification = { permission: "denied", requestPermission: () => Promise.resolve("denied") };
+    await w75.eval("ordAlertDraw('')");
+    ok(/Alerts are blocked on this device[.] In Samsung Internet, open the menu, then Settings, Sites and downloads, Notifications/.test(box.textContent),
+      "16 Dec 2026: blocked in Samsung Internet, the desk names Samsung Internet's own Sites and downloads: " + box.textContent);
+    w75.Notification = { permission: "default", requestPermission: () => Promise.resolve("default") };
+    await w75.eval("ordAlertDraw('')");
+    ok(/Alerts are off on this device[.] To save the desk as an app: Tap the install mark in the address bar, or open the menu, then Add page to, then Home screen/.test(box.textContent),
+      "and off, until the desk is saved as an app there, it says how Samsung Internet saves it: " + box.textContent);
+    delete w75.PushManager;
+    Object.defineProperty(w75.navigator, "userAgent", { value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1", configurable: true });
+    await w75.eval("ordAlertDraw('')");
+    ok(/come only to the app on the Home Screen[.] Tap Share, then Add to Home Screen, open Salt Desk from the new icon/.test(box.textContent) && !/To save the desk as an app/.test(box.textContent),
+      "and in an iPhone's Safari tab, which takes none, it says they come to the saved app and how to save it, once: " + box.textContent);
   } finally { await new Promise((r) => setTimeout(r, 200)); try { w75.close(); } catch (e) { /* best effort */ } }
 })();
 section("v677: Customers is Network, Who buys is Clients, Associates stays, and Map is Coverage");
@@ -20838,6 +20889,10 @@ await (async () => {
     btn("Turn on").click();
     ok(await until(() => /Permission was not given/.test(card.textContent + D.getElementById("pOrder").textContent) && !!btn("Turn on")),
       "the first Turn on was refused, and the page said so: " + JSON.stringify(card.textContent));
+    /* 16 Dec 2026: and says where this device keeps the switch (the device engine's way: Edge's installed app on a computer, its menu's App info,
+       and the computer's own settings for Edge) */
+    ok(/Permission was not given, so nothing will be sent[.] Open the app's menu at the top right, then App info or Site settings, and set Notifications to Allow[.] The computer's own notification settings must allow Edge too/.test(card.textContent + D.getElementById("pOrder").textContent),
+      "16 Dec 2026: and the refusal names where this browser keeps the switch: " + JSON.stringify(card.textContent));
     /* 15 Dec 2026 (a Samsung Galaxy's installed app would not turn on): the tap asks before it waits on /push/key, in the tap's own moment
        (its mutations: ./counter-ask-first.mutations.json; tools/pins.mjs reads the section by this name) */
     ok(st.order[0] === "ask" && st.order.indexOf("key") > 0, "the tap asks the browser before it fetches /push/key: " + JSON.stringify(st.order));
@@ -20853,9 +20908,7 @@ section("15 Dec 2026: a Counter worker that fails its install frees the bell and
 await (async () => {
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
-  /* A refusal set the note and nothing cleared it on a later success, so a customer who refused the question once,
-     then turned them on from This device, read On with the old refusal in red beneath it. Since stage 4 the question
-     is asked only from a tap, so the refusal here comes from the card's own Turn on. */
+  /* A worker that fails its install goes redundant and ready never settles: that is a refusal, and the switch is free again. */
   const W = (await import("../stmt/worker.js")).default;
   const { landingPage } = await import("../stmt/page.js");
   const C = await import("../tools/stmt-crypto.mjs");
@@ -20903,6 +20956,129 @@ await (async () => {
     btn("Turn on").click();
     ok(await until(() => /could not be switched on/.test(card.textContent + D.getElementById("pOrder").textContent) && !!btn("Turn on") && !btn("Turn on").disabled),
       "a worker that goes redundant is a refusal: the page says so and the switch is free again: " + JSON.stringify(card.textContent));
+  } finally { try { if (win) win.close(); } catch (e) { /* best effort */ } }
+})();
+section("16 Dec 2026: a Counter subscription made with an old key is made again");
+await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
+  /* A subscription made with a key the site no longer publishes cannot be subscribed over and every wake to it is refused: Turn on drops it, on the site first, and makes it again. */
+  const W = (await import("../stmt/worker.js")).default;
+  const { landingPage } = await import("../stmt/page.js");
+  const C = await import("../tools/stmt-crypto.mjs");
+  const { JSDOM } = await import("jsdom");
+  const EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Edg/128.0.0.0";
+  const kv = new KV();
+  const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r5", u);
+  await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
+    env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
+  const env = { ORDERBOOK: bk.ns, STMT: kv };
+  const ORIGIN = "https://k7m3p2.example";
+  const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
+  const st = { answer: "default", sub: null, order: [], paths: [], unsub: 0 };
+  let win = null;
+  try {
+    win = new JSDOM(landingPage(u, "n9r5", null), { url: ORIGIN + "/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
+      try { Object.defineProperty(w, "crypto", { value: crypto, configurable: true }); } catch (e) { w.crypto = crypto; }
+      Object.defineProperty(w.navigator, "userAgent", { value: EDGE, configurable: true });
+      w.scrollTo = () => {};
+      w.matchMedia = (q) => ({ matches: /standalone/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });   /* the saved app: the account opens only there (Step 1b) */
+      /* 16 Dec 2026: this phone's subscription was made with a key the site no longer publishes (its mutations: ./counter-ask-first.mutations.json) */
+      const mk = (k) => ({ endpoint: "https://push.example/s9r5-" + k, options: { applicationServerKey: new Uint8Array([k]).buffer }, toJSON: () => ({ keys: null }), unsubscribe: async () => { st.unsub++; st.sub = null; return true; } });
+      st.sub = mk(5);
+      const reg = { pushManager: { subscribe: async (o) => { if (st.sub) throw new Error("InvalidStateError: a subscription with a different key exists"); return (st.sub = mk(new Uint8Array(o.applicationServerKey)[0])); },
+        getSubscription: async () => st.sub } };
+      w.PushManager = function () {};
+      w.Notification = { get permission() { return st.answer === "granted" ? "granted" : "default"; }, requestPermission: () => { st.order.push("ask"); return Promise.resolve(st.answer); } };
+      Object.defineProperty(w.navigator, "serviceWorker", { configurable: true, value: {
+        register: async () => reg, ready: Promise.resolve(reg), getRegistration: async () => reg, addEventListener: () => {} } });
+      w.fetch = async (q, o) => { o = o || {}; const p = String(q);
+        if (p === "/push/key") { st.order.push("key"); return new Response(JSON.stringify({ ok: true, key: "BA", configured: true }), { headers: { "content-type": "application/json" } }); }
+        st.paths.push(p);
+        return site(p, { method: o.method || "GET", headers: Object.assign({ "user-agent": EDGE }, o.headers), body: o.body }); };
+    } }).window;
+    const D = win.document;
+    const until = async (f) => { for (let i = 0; i < 400 && !(await f()); i++) await new Promise((r) => setTimeout(r, 25)); return !!(await f()); };
+    D.getElementById("pw").value = pw;
+    D.getElementById("f").dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
+    const card = D.getElementById("thisDevice");
+    /* 26 Oct 2026, his word: Turn on and Turn off are This device's Notifications Switch, off or on */
+    /* 17 Nov 2026, the move to Ambient (the third red fix): the Notifications switch is input.amb-switch, on or off by its checked state */
+    const btn = (t) => { const sw = card.querySelector('input.amb-switch[aria-label="Notifications"]');
+      if (t === "Turn on") return sw && !sw.checked ? sw : undefined;
+      if (t === "Turn off") return sw && sw.checked ? sw : undefined;
+      return [...card.querySelectorAll("button")].find((b) => b.textContent === t || b.getAttribute("aria-label") === t); };
+    ok(await until(() => !card.hidden && !!btn("Turn on")), "signed in, This device offers Turn on");
+    st.answer = "granted";
+    btn("Turn on").click();
+    ok(await until(() => !!btn("Turn off")) && st.unsub === 1 && st.sub && st.sub.endpoint === "https://push.example/s9r5-4"
+      && st.paths.indexOf("/push/unsubscribe") >= 0 && st.paths.indexOf("/push/unsubscribe") < st.paths.lastIndexOf("/push/subscribe"),
+      "a subscription made with a key the site no longer publishes is dropped, on the site first, and made again with the key it publishes: " + JSON.stringify([st.unsub, st.sub && st.sub.endpoint, st.paths.filter((x) => /push/.test(x))]));
+  } finally { try { if (win) win.close(); } catch (e) { /* best effort */ } }
+})();
+section("16 Dec 2026: the Counter asks nothing for a site read as having no key");
+await (async () => {
+  const HK = await import("../test/orderbook-harness.mjs");
+  const bk = HK.orderBook({});
+  /* A site read as having no key is not asked for again: an answer given for nothing, and a Block given then, would stay. */
+  const W = (await import("../stmt/worker.js")).default;
+  const { landingPage } = await import("../stmt/page.js");
+  const C = await import("../tools/stmt-crypto.mjs");
+  const { JSDOM } = await import("jsdom");
+  const EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Edg/128.0.0.0";
+  const kv = new KV();
+  const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9r5", u);
+  await kv.put("u:" + u, JSON.stringify({ u, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
+    env: await C.encryptWith(ck, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Mine</p>" }] })) }));
+  const env = { ORDERBOOK: bk.ns, STMT: kv };
+  const ORIGIN = "https://k7m3p2.example";
+  const site = (path, o) => W.fetch(new Request(ORIGIN + path, o), env);
+  const st = { answer: "default", sub: null, order: [], paths: [], unsub: 0 };
+  let win = null;
+  try {
+    win = new JSDOM(landingPage(u, "n9r5", null), { url: ORIGIN + "/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
+      try { Object.defineProperty(w, "crypto", { value: crypto, configurable: true }); } catch (e) { w.crypto = crypto; }
+      Object.defineProperty(w.navigator, "userAgent", { value: EDGE, configurable: true });
+      w.scrollTo = () => {};
+      w.matchMedia = (q) => ({ matches: /standalone/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });   /* the saved app: the account opens only there (Step 1b) */
+      /* 16 Dec 2026: the site has no key; the second tap is not asked for (its mutations: ./counter-ask-first.mutations.json) */
+      const reg = { pushManager: { subscribe: async () => (st.sub = { endpoint: "https://push.example/s9r5", toJSON: () => ({ keys: null }), unsubscribe: async () => true }),
+        getSubscription: async () => st.sub } };
+      w.PushManager = function () {};
+      w.Notification = { get permission() { return st.answer === "granted" ? "granted" : "default"; }, requestPermission: () => { st.order.push("ask"); return Promise.resolve(st.answer); } };
+      Object.defineProperty(w.navigator, "serviceWorker", { configurable: true, value: {
+        register: async () => reg, ready: Promise.resolve(reg), getRegistration: async () => reg, addEventListener: () => {} } });
+      w.fetch = async (q, o) => { o = o || {}; const p = String(q);
+        if (p === "/push/key") { st.order.push("key"); return new Response(JSON.stringify((st.keyOn ? { ok: true, key: "BA", configured: true } : { ok: true, key: null, configured: false })), { headers: { "content-type": "application/json" } }); }
+        st.paths.push(p);
+        return site(p, { method: o.method || "GET", headers: Object.assign({ "user-agent": EDGE }, o.headers), body: o.body }); };
+    } }).window;
+    const D = win.document;
+    const until = async (f) => { for (let i = 0; i < 400 && !(await f()); i++) await new Promise((r) => setTimeout(r, 25)); return !!(await f()); };
+    D.getElementById("pw").value = pw;
+    D.getElementById("f").dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
+    const card = D.getElementById("thisDevice");
+    /* 26 Oct 2026, his word: Turn on and Turn off are This device's Notifications Switch, off or on */
+    /* 17 Nov 2026, the move to Ambient (the third red fix): the Notifications switch is input.amb-switch, on or off by its checked state */
+    const btn = (t) => { const sw = card.querySelector('input.amb-switch[aria-label="Notifications"]');
+      if (t === "Turn on") return sw && !sw.checked ? sw : undefined;
+      if (t === "Turn off") return sw && sw.checked ? sw : undefined;
+      return [...card.querySelectorAll("button")].find((b) => b.textContent === t || b.getAttribute("aria-label") === t); };
+    ok(await until(() => !card.hidden && !!btn("Turn on")), "signed in, This device offers Turn on");
+    st.answer = "denied";
+    btn("Turn on").click();
+    ok(await until(() => /not switched on for this site/.test(card.textContent + D.getElementById("pOrder").textContent) && !!btn("Turn on") && !btn("Turn on").disabled),
+      "a site with no key says so: " + JSON.stringify(card.textContent));
+    const asks = st.order.filter((x) => x === "ask").length;
+    st.keyOn = true;   /* the key is set up on the site now; this page read none */
+    btn("Turn on").click();
+    await new Promise((r) => setTimeout(r, 300));
+    ok(st.order.filter((x) => x === "ask").length === asks && /not switched on for this site/.test(card.textContent + D.getElementById("pOrder").textContent) && !btn("Turn on").disabled,
+      "and a tap on a site already read as having no key is not asked for, so no answer is spent for nothing: " + JSON.stringify(st.order));
+    /* and the key is read again behind that answer, so one set up since is the next tap's */
+    btn("Turn on").click();
+    ok(await until(() => st.order.filter((x) => x === "ask").length === asks + 1),
+      "a key set up since is read behind the answer, and the next tap asks: " + JSON.stringify(st.order));
   } finally { try { if (win) win.close(); } catch (e) { /* best effort */ } }
 })();
 section("S9 fix S9R-13: closing Sign in another device reads the list again, so the device the code signed in is on it");
@@ -27870,7 +28046,7 @@ await (async () => {
   const wa = await drive("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 WhatsApp/2.24.1", minted);
   try {
     ok(!wa.D.getElementById("keepCard").hidden && wa.D.getElementById("keepIos").hidden && !wa.D.getElementById("tabs").hidden
-      && /works in this browser/.test(wa.D.getElementById("keepHead").textContent) && /Safari on an iPhone/.test(wa.D.getElementById("keepLead").textContent),
+      && /works in this browser/.test(wa.D.getElementById("keepHead").textContent) && /open this page in Chrome, Edge or Safari/.test(wa.D.getElementById("keepLead").textContent),
       "an app's own browser can use the account and sees optional install guidance without minting a hand-over");
   } finally { wa.W.close(); }
 })();
@@ -28178,9 +28354,20 @@ await (async () => {
   const f = await drive(UA.firefox, {});
   try {
     ok(!f.card.hidden && !f.D.getElementById("tabs").hidden && f.D.getElementById("keepHead").textContent === "Salt Counter works in this browser"
-      && /Safari on an iPhone or Chrome on Android/.test(f.text()) && !f.shown("keepInstall") && !f.shown("keepDesk") && !f.shown("keepIos"),
+      && /open this page in Chrome, Edge or Safari/.test(f.text()) && !f.shown("keepInstall") && !f.shown("keepDesk") && !f.shown("keepIos"),
       "a browser without an install action still uses the account and gets optional install guidance: " + JSON.stringify(f.text()));
   } finally { f.W.close(); }
+  /* 16 Dec 2026: Edge and Firefox on Android and Safari on a Mac are each told their own line (the device engine's way) */
+  const own312 = { edge: ["Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EdgA/131.0.0.0", "keepEdge", /Add to phone/],
+    fox: ["Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0", "keepFox", /Add app to Home screen/],
+    mac: ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", "keepMac", /File, then Add to Dock/] };
+  for (const [k, [ua, id, re]] of Object.entries(own312)) {
+    const o = await drive(ua, {});
+    try {
+      ok(!o.card.hidden && o.shown(id) && re.test(o.text()) && !o.shown("keepDroid") && !o.shown("keepDesk") && !o.shown("keepIos") && o.D.getElementById("keepHead").textContent === "Install Salt Counter",
+        "16 Dec 2026: " + k + " is shown its own way to save Salt Counter, and no other browser's: " + JSON.stringify(o.text()));
+    } finally { o.W.close(); }
+  }
   const inApp = await drive(UA.android, { bip: true, standalone: true });
   try { ok(inApp.card.hidden && !inApp.D.getElementById("tabs").hidden, "and an installed app is not told to install itself, and opens the account"); } finally { inApp.W.close(); }
 })();
@@ -29144,7 +29331,9 @@ await (async () => {
       "Android Chrome with no install offered is shown its menu's mark and Install app or Add to Home screen: " + JSON.stringify(plain.card.textContent.replace(/\s+/g, " ")));
   } finally { plain.W.close(); }
   const fx = await drive(UA.firefox, false);
-  try { ok(fx.seen(), "and so is Firefox on Android"); } finally { fx.W.close(); }
+  /* 16 Dec 2026: Firefox on Android is shown its own menu's line, Add app to Home screen (the device engine's way) */
+  try { ok(!fx.card.hidden && fx.droid.hidden && !fx.D.getElementById("keepFox").hidden && !!fx.D.getElementById("keepFox").querySelector("svg.glyph") && /Add app to Home screen/.test(fx.D.getElementById("keepFox").textContent),
+    "and Firefox on Android its own menu's mark and Add app to Home screen"); } finally { fx.W.close(); }
   const turned = await drive(UA.chrome, true);
   try {
     ok(!turned.D.getElementById("keepInstall").hidden && turned.droid.hidden, "the fixture: an install offered is the one Install button");
@@ -45155,6 +45344,8 @@ await (async () => {
     RENDER_MEMO: "the render's own memo, closed when it returns; holds only reads of keyed inputs",
     /* F1 (19 Oct 2026): the kept list carries ID() text, so the vault and the re-keys (vaultNames, revealed, newIds) are terms of the key now */
     SESSION_MEMO: "the kept answers themselves: made against badgeKey and dropped the moment a term of it moves",
+    BOOK_STATE: "S2's counter (16 Dec 2026): raised by every writer of the book, read by nothing a figure is drawn from; DATA_STAMP and the lists' lengths already key the same writes",
+    TASK_MEMO: "the memo a bare task opened, held only to tell a walk outside a render from one inside; RENDER_MEMO is its own term",
     newLocs: "titles only; the cached figures are numbers",
   };
   const missing = [...reached].filter((n) => !new RegExp("\\b" + n + "\\b").test(keyText) && !(n in ALLOWED)).sort();
@@ -48289,6 +48480,11 @@ await (async () => {
   await (await import("./maker-communications.mjs")).run({ ok });
 })();
 
+section("16 Dec 2026: every device and browser told its own way, every surface savable as an app");
+await (async () => {
+  await (await import("./device-ways.mjs")).run({ ok });
+})();
+
 section("Salt Admin notifications: its own worker, subscriptions and the Desk's wake");
 await (async () => {
   await (await import("./admin-push.mjs")).run({ ok, pageWork });
@@ -48617,6 +48813,11 @@ await (async () => {
 section("25 Nov 2026: a small lot does not set the Floor: a lot under its book's minimum is blended with the lots before it");
 await (async () => {
   await (await import("./floor-small-lot.mjs")).run({ ok });
+})();
+section("16 Dec 2026: the profit engine's Floor: the supply cost, the shrink and money on credit, gifts out, oil and rice at a fixed 20%");
+await (async () => {
+  /* its mutations: ./profit-floor.mutations.json */
+  await (await import("./profit-floor.mjs")).run({ ok });
 })();
 section("18 Oct 2026: the Floor rounds up to the next RM 5, the Ceiling is three times it on every book, a partner with no schedule pays the Floor");
 await (async () => {
@@ -52036,8 +52237,11 @@ await (async () => {
     "and each is its latest landed lot's quote plus freight over its units: " + JSON.stringify(live.map((b, i) => [b.p, b.cogs, want[i] && +want[i].toFixed(4)])));
   const capped = live.filter((b) => b.fixed);
   ok(capped.length === 3 && capped.map((b) => b.capX).join() === "3,3,3", "oil, candy and rice carry a ceiling of three times the floor, as salt does (18 Oct 2026; twice, twice and two and a half before): " + JSON.stringify(capped.map((b) => [b.p, b.capX])));
-  ok(capped.every((b) => Object.keys(b.fixed).every((k) => { const r = b.rows.find((x) => Math.abs(x[0] - +k) < 0.009); return r && r[1] === +b.fixed[k] && r[1] >= r[2] - 0.009 && r[1] <= b.capX * r[2] + 0.009; })),
-    "and every typed price on them sits inside its band today, so none moves: " + JSON.stringify(capped.map((b) => [b.p, b.rows.map((r) => r[1])])));
+  /* 16 Dec 2026, the profit engine's Floor: oil's fixed 20% shrink lifts its Floor over his RM 450 at 50 units, so that rung is the Floor on oil's
+     grid, as the plan said (docs/plan-profit-engine.html); every other typed price sits inside its band and does not move */
+  ok(capped.every((b) => Object.keys(b.fixed).every((k) => { const r = b.rows.find((x) => Math.abs(x[0] - +k) < 0.009), t = +b.fixed[k];
+      return r && (b.p === "oil" && +k === 50 ? t < r[2] - 0.009 && r[1] >= r[2] - 0.009 && r[1] < r[2] + 10 : r[1] === t && r[1] >= r[2] - 0.009) && r[1] <= b.capX * r[2] + 0.009; })),
+    "and every typed price on them sits inside its band today, so none moves but oil at 50 units, which the Floor lifts: " + JSON.stringify(capped.map((b) => [b.p, b.rows.map((r) => r[1])])));
   /* the desk's own road caps a typed price over the line: oil's 10 unit typed at RM 500 in the window comes down to the ten
      under twice its floor, and goes back */
   const forced = JSON.parse(w.eval(`(function(){var R=TIER_RULE.oil,was=R.fixed['10'];R.fixed['10']=500;try{PROD='oil';recompute();
@@ -53265,6 +53469,32 @@ await (async () => {
 section("07 Dec 2026: W1-S1 part 2: a bare recompute() or eachBook() holds one memo for its length, as a render does: the market walked once, the same answers as with none, nothing kept after");
 await (async () => {
   await (await import("./held-memo.mjs")).run({ ok });
+})();
+
+section("15 Dec 2026: the Names panel draws the vault's one way wherever it opens, its laptop branch and the plaintext directory's helpers gone");
+await (async () => {
+  await (await import("./names-one-way.mjs")).run({ ok });
+})();
+
+section("15 Dec 2026: Rust R0: engine/pinned.mjs answered by the compiled crate through the one loader, under a switch that reads js unset, compares both bodies' printed text at both, and a binary that is its lock");
+await (async () => {
+  await (await import("./engine-wasm.mjs")).run({ ok });
+})();
+
+section("15 Dec 2026: Rust R3: the crate's toFixed, number text, unary plus, round, max, min, log, pow, dates, string order and JSON agree with Node, and it writes every book back as renderBook does");
+await (async () => {
+  await (await import("./engine-wasm.mjs")).runR3({ ok });
+})();
+
+section("15 Dec 2026: Rust R4: the fuzz drives every export under the switch on changed books at both, strict, and npm run test:both runs the suite that way");
+await (async () => {
+  await (await import("./engine-wasm.mjs")).runR4({ ok });
+})();
+
+section("16 Dec 2026: S2's counter: the book's state is one number, raised by every writer of the book and by a walk outside a render that reads otherwise, and left by walks that change nothing");
+await (async () => {
+  /* its mutations: ./book-state.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./book-state.mjs")).run({ ok });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);

@@ -223,8 +223,10 @@ export async function run({ ok, pageWork }) {
     /* ---- D. THE BELL ---- */
     const KEYB = b64u(A.pub);
     const bell = async (opts = {}) => {
-      const st = { asked: 0, regs: [], subscribed: [], unsub: 0, sub: opts.sub || null, reg: null, listeners: [], order: [], perm: opts.perm || "default", answer: opts.answer || "granted" };
-      const SUB = { endpoint: "https://push.example/admin-bell", toJSON: () => ({ keys: { p256dh: A.keys.p256dh, auth: A.keys.auth } }),
+      const st = { asked: 0, regs: [], subscribed: [], unsub: 0, sub: opts.sub || null, reg: null, listeners: [], order: [], inTap: [], tapping: false, perm: opts.perm || "default", answer: opts.answer || "granted" };
+      /* stale: the phone's subscription was made with a key the site no longer publishes (16 Dec 2026) */
+      const made = new Uint8Array(Buffer.from(KEYB, "base64url")); if (opts.stale) made[made.length - 1] ^= 1;
+      const SUB = { endpoint: "https://push.example/admin-bell", options: { applicationServerKey: made.buffer }, toJSON: () => ({ keys: { p256dh: A.keys.p256dh, auth: A.keys.auth } }),
         unsubscribe: async () => { st.unsub++; st.sub = null; return true; } };
       if (opts.sub) st.sub = SUB;
       /* redundant: the worker's install fails, so it goes redundant and never activates (15 Dec 2026) */
@@ -233,24 +235,28 @@ export async function run({ ok, pageWork }) {
       const stuck = () => ({ state: "installing", addEventListener: () => {} });
       const cold = (fresh) => fresh && (opts.redundant || opts.hang);
       const REG = (scope, fresh) => ({ scope, installing: cold(fresh) ? (opts.hang ? stuck() : dying()) : null, waiting: null, active: cold(fresh) ? null : { state: "activated" },
-        pushManager: { getSubscription: async () => st.sub, subscribe: async (o) => { st.subscribed.push(o); st.sub = SUB; return SUB; } } });
+        pushManager: { getSubscription: async () => st.sub, subscribe: async (o) => { if (opts.subFail) throw new Error("Registration failed - push service not available"); st.subscribed.push(o); st.sub = SUB; return SUB; } } });
       const p = await richOwnerPage({ pageWork,
         before(w) {
           w.PushManager = function PushManager() {};
           /* the order of the ask and the key's fetch, read back: the ask must come in the tap's own moment, before any wait (15 Dec 2026) */
-          w.Notification = { get permission() { return st.perm; }, requestPermission: () => { st.asked++; st.order.push("ask"); st.perm = st.answer === "default" ? "default" : st.answer; return Promise.resolve(st.answer); } };
+          w.Notification = { get permission() { return st.perm; }, requestPermission: () => { st.asked++; st.order.push("ask"); st.inTap.push(st.tapping); st.perm = st.answer === "default" ? "default" : st.answer; return Promise.resolve(st.answer); } };
           if (opts.ua) Object.defineProperty(w.navigator, "userAgent", { value: opts.ua, configurable: true });
+          if (opts.brave) Object.defineProperty(w.navigator, "brave", { value: {}, configurable: true });
           if (opts.standalone) w.matchMedia = (q) => ({ matches: /standalone/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
           Object.defineProperty(w.navigator, "serviceWorker", { configurable: true, value: {
             addEventListener: (t, f) => st.listeners.push([t, f]),
             register: async (url, o) => { st.regs.push([url, o]); st.reg = REG("https://counter.fixture.test/all", true); return st.reg; },
             getRegistration: async () => (opts.rootReg ? REG("https://counter.fixture.test/") : st.reg || (opts.sub ? REG("https://counter.fixture.test/all") : undefined)) } });
         },
-        extra: (route) => (route === "/push/key" ? (st.order.push("key"), { ok: true, key: KEYB, configured: true }) : route.startsWith("/all/push/") ? { ok: true } : undefined) });
+        failRoutes: opts.keyFails ? ["/push/key"] : [],
+        extra: (route) => (route === "/push/key" ? (st.order.push("key"), { ok: true, key: opts.siteOff ? null : (st.keyNow || KEYB), configured: !opts.siteOff }) : route.startsWith("/all/push/") ? { ok: true } : undefined) });
       await p.work.quiet();
       st.p = p; st.state = () => p.d.getElementById("alertState").textContent;
       st.on = p.d.getElementById("alertOn"); st.off = p.d.getElementById("alertOff"); st.sw = p.d.getElementById("alertSwitch");
       st.posts = () => p.posts.filter((x) => x.route.startsWith("/all/push/"));
+      /* a tap, with the moment it lasts marked: the browser's question must be put inside it, before any wait */
+      st.tap = () => { st.tapping = true; try { st.sw.click(); } finally { st.tapping = false; } };
       return st;
     };
     const b1 = await bell();
@@ -258,7 +264,7 @@ export async function run({ ok, pageWork }) {
     ok(b1.state() === "Off" && b1.sw.checked === false && b1.on.hidden && b1.off.hidden && b1.on.getAttribute("data-act") === "alerts.on" && b1.off.getAttribute("data-act") === "alerts.off"
       && b1.asked === 0 && b1.regs.length === 0 && b1.posts().length === 0,
       "Shop > This device draws Notifications Off with Turn on, and opening the page asks nothing, registers nothing and files nothing: " + JSON.stringify([b1.state(), b1.asked, b1.regs, b1.posts()]));
-    b1.sw.click(); await b1.p.work.quiet();
+    b1.tap(); await b1.p.work.quiet();
     ok(b1.asked === 1 && same(b1.regs, [["/all/sw.js", { scope: "/all" }]]),
       "the tap asks the browser once and registers Admin's own worker at scope /all: " + JSON.stringify([b1.asked, b1.regs]));
     const subOpts = b1.subscribed[0], filed = b1.posts();
@@ -272,10 +278,10 @@ export async function run({ ok, pageWork }) {
       "Turn off tells the site to forget the endpoint, drops the phone's own subscription and says Off: " + JSON.stringify([b1.posts().map((x) => x.route), b1.unsub, b1.state()]));
     const b2 = await bell({ answer: "denied" });
     b2.sw.click(); await b2.p.work.quiet();
-    ok(b2.asked === 1 && b2.regs.length === 0 && b2.posts().length === 0 && b2.state() === "Off" && /did not allow/.test(b2.p.d.getElementById("alertNote").textContent),
+    ok(b2.asked === 1 && b2.regs.length === 0 && b2.posts().length === 0 && b2.state() === "Off" && /blocked here/.test(b2.p.d.getElementById("alertNote").textContent),
       "a refusal at the browser's question registers nothing, files nothing and says why: " + JSON.stringify([b2.regs, b2.posts(), b2.p.d.getElementById("alertNote").textContent]));
     /* ---- 15 Dec 2026: a Samsung Galaxy's installed Salt Admin would not turn on ---- */
-    ok(same(b1.order.slice(0, 2), ["ask", "key"]), "the tap asks the browser before it waits on /push/key, in the tap's own moment: " + JSON.stringify(b1.order));
+    ok(same(b1.inTap, [true]), "the tap asks the browser inside the tap's own moment, before any wait: " + JSON.stringify(b1.inTap));
     const DROID = "Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36";
     const b5 = await bell({ answer: "denied", ua: DROID, standalone: true });
     b5.sw.click(); await b5.p.work.quiet();
@@ -283,12 +289,27 @@ export async function run({ ok, pageWork }) {
       "refused in the installed app on Android, the note names App info, where an installed app keeps its own switch: " + b5.p.d.getElementById("alertNote").textContent);
     const b6 = await bell({ perm: "denied", ua: DROID, standalone: true });
     b6.sw.click(); await b6.p.work.quiet();
-    ok(b6.asked === 0 && b6.order.length === 0 && /App info/.test(b6.p.d.getElementById("alertNote").textContent) && !b6.sw.disabled,
+    ok(b6.asked === 0 && /App info/.test(b6.p.d.getElementById("alertNote").textContent) && !b6.sw.disabled,
       "a phone already refused is not asked again and is told the way back: " + JSON.stringify([b6.asked, b6.order, b6.p.d.getElementById("alertNote").textContent]));
     const b7 = await bell({ answer: "default" });
     b7.sw.click(); await b7.p.work.quiet();
     ok(b7.regs.length === 0 && /closed without an answer/.test(b7.p.d.getElementById("alertNote").textContent),
       "a question closed without an answer is not called a refusal: " + b7.p.d.getElementById("alertNote").textContent);
+    /* ---- 16 Dec 2026: every device and browser its own way, from the device engine (test/device-ways.mjs holds the engine's matrix) ---- */
+    const FOX = "Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0";
+    const BRAVE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    const bF = await bell({ answer: "denied", ua: FOX });
+    bF.sw.click(); await bF.p.work.quiet();
+    const nF = bF.p.d.getElementById("alertNote").textContent, kF = bF.p.d.getElementById("keepNoteA");
+    ok(/Firefox, tap the lock at the left of the address bar and allow Notifications, or open the menu, Settings, Site permissions, Notifications/.test(nF) && !/App info/.test(nF),
+      "refused in Firefox on Android, the note names Firefox's own Site permissions, not an app's App info: " + nF);
+    ok(!kF.hidden && /To save Salt Admin as an app: Tap the three dots, then Add app to Home screen/.test(kF.textContent),
+      "and until Salt Admin is saved there, the row under it says how Firefox on Android saves it: " + kF.textContent);
+    const bB = await bell({ answer: "granted", ua: BRAVE, brave: true, subFail: true });
+    bB.sw.click(); await bB.p.work.quiet();
+    ok(/Use Google services for push messaging/.test(bB.p.d.getElementById("alertNote").textContent),
+      "allowed in Brave on a computer but refused by its push service, the note says to allow Google's push service: " + bB.p.d.getElementById("alertNote").textContent);
+    ok(b5.p.d.getElementById("keepNoteA").hidden, "and an installed Salt Admin is not told how to install itself");
     const b8 = await bell({ redundant: true });
     b8.sw.click(); await b8.p.work.quiet();
     ok(b8.state() === "Off" && !b8.sw.disabled && b8.posts().length === 0 && /did not start the notification worker/.test(b8.p.d.getElementById("alertNote").textContent),
@@ -299,6 +320,27 @@ export async function run({ ok, pageWork }) {
     limit9.forEach((t) => t.f()); await b9.p.work.quiet();
     ok(held9 && limit9.length === 1 && b9.state() === "Off" && !b9.sw.disabled && b9.posts().length === 0 && /did not start the notification worker/.test(b9.p.d.getElementById("alertNote").textContent),
       "a worker that never starts holds the switch for 15 s only, then frees it and says so: " + JSON.stringify([held9, limit9.length, b9.state(), b9.sw.disabled]));
+    /* ---- 16 Dec 2026: the site's key is read on opening; a site with none is not asked for, and a changed key is subscribed again ---- */
+    const b10 = await bell({ siteOff: true });
+    b10.tap(); await b10.p.work.quiet();
+    ok(b10.order[0] === "key" && b10.asked === 0 && b10.regs.length === 0 && /not set up on the site/.test(b10.p.d.getElementById("alertNote").textContent) && !b10.sw.disabled,
+      "a site already read as having no key is not asked for: the question is kept for when it can be answered: " + JSON.stringify([b10.order, b10.asked]));
+    const b11 = await bell({ perm: "granted", sub: true, stale: true });
+    ok(b11.asked === 0 && b11.unsub === 1 && b11.subscribed.length === 1 && same(b11.posts().map((x) => x.route), ["/all/push/unsubscribe", "/all/push/subscribe"]) && b11.state() === "On",
+      "a phone subscribed with a key the site no longer publishes is dropped on the site, subscribed again and filed on opening, asking nothing: " + JSON.stringify([b11.unsub, b11.subscribed.length, b11.posts().map((x) => x.route)]));
+    const b12 = await bell({ answer: "granted", sub: true, stale: true });
+    b12.tap(); await b12.p.work.quiet();
+    ok(b12.unsub === 1 && b12.subscribed.length === 1 && b12.state() === "On",
+      "and Turn on does the same with a stale subscription, where it reused it and said On for a phone that never rang: " + JSON.stringify([b12.unsub, b12.subscribed.length, b12.state()]));
+    /* review of 16 Dec 2026: the key is read afresh at the tap, and a failed read on opening only skips the comparison */
+    const b13 = await bell();
+    const K2 = b64u(new Uint8Array(65).fill(7)); b13.keyNow = K2;
+    b13.tap(); await b13.p.work.quiet();
+    ok(b13.subscribed.length === 1 && Buffer.from(b13.subscribed[0].applicationServerKey).toString("base64url") === K2 && b13.state() === "On",
+      "a key changed since the page opened is the one Turn on subscribes with: " + JSON.stringify(b13.subscribed.length));
+    const b14 = await bell({ perm: "granted", sub: true, keyFails: true });
+    ok(b14.state() === "On" && same(b14.posts().map((x) => x.route), ["/all/push/subscribe"]),
+      "a key that cannot be read on opening still says On and files the phone again: " + JSON.stringify([b14.state(), b14.posts().map((x) => x.route)]));
     const b3 = await bell({ perm: "granted", sub: true });
     ok(b3.asked === 0 && b3.state() === "On" && b3.regs.length === 0 && same(b3.posts().map((x) => x.route), ["/all/push/subscribe"]),
       "a phone already subscribed says On on opening, asks nothing and files its subscription again: " + JSON.stringify([b3.state(), b3.asked, b3.posts().map((x) => x.route)]));

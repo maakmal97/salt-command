@@ -13,7 +13,128 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05080a">
+<meta name="color-scheme" content="dark">
 <script>
+/* ==== ENGINE device: generated from engine/device.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
+/* engine/device.mjs: WHICH DEVICE, WHICH BROWSER, AND THE WAY TO NOTIFICATIONS AND TO AN INSTALL THERE, ONE COPY (16 Dec 2026).
+ *
+ * His word of 16 Dec 2026: the app is used on an iPhone, on Android phones (Chrome, Samsung Internet, Edge, Firefox, Brave), on
+ * tablets and on laptops, and what to do for notifications must be clear and told apart for each; every surface must be savable as an
+ * app on each. Three surfaces tell it (the Desk, Salt Admin, the Counter), so the reading of the device and the choice of the way
+ * are here once: inlined into the master between markers by node tools/engine.mjs --sync, and carried into the statements site as
+ * stmt/device.js, byte for byte, by node tools/devicesite.mjs --sync, each with a --check the gate runs.
+ *
+ * deviceOf reads what the browser says of itself; the page passes it in ({ua, platform, touch, standalone, brave}), so the suite
+ * drives every pairing without a browser. A way is a CODE: the Desk and Salt Admin say NOTIFY[code] and INSTALL[code] with fill()
+ * ({app} the surface's name, {browser} the browser's); the Counter says its own words for the same codes (stmt/words.js, nfy.<code>
+ * and keep.*), every word it shows being keyed there. Each function reads only its arguments, so a page may carry it as text.
+ * No backslash and no backtick anywhere in this file: the statements site ships it inside its own script. */
+const DEVICE_ENGINE=(function(){
+/* the device. An iPad asking for the desktop site says Macintosh and has touch points; an iPhone is iOS in every browser, since
+   every iOS browser is Safari's engine. Brave says Chrome in its agent and answers to navigator.brave. */
+function deviceOf(e){
+  e=e||{};
+  var ua=String(e.ua||''), touch=+e.touch||0;
+  var ipad=/iPad/.test(ua)||((String(e.platform||'')==='MacIntel'||/Macintosh/.test(ua))&&touch>1);
+  /* an Android browser asking for the desktop site says Linux (Samsung Internet on a Galaxy tablet does by default): Samsung still names
+     itself, and any other is a touch screen on an ARM Linux that is no Chromebook */
+  var ios=ipad||/iPhone|iPod/.test(ua), android=!ios&&(/Android|SamsungBrowser/.test(ua)||(/Linux/.test(ua)&&!/CrOS/.test(ua)&&touch>0&&/arm|aarch64/i.test(String(e.platform||''))));
+  var m=/OS ([0-9]+)[_.]([0-9]+)/.exec(ios?ua:''), v=/Version[/]([0-9]+)[.]([0-9]+)/.exec(ios?ua:'');
+  var iosv=m?+m[1]*100+(+m[2]):v?+v[1]*100+(+v[2]):0;   /* 1604 is iOS 16.4 */
+  var os=ios?'ios':android?'android':/CrOS/.test(ua)?'chromeos':/Windows/.test(ua)?'windows':/Macintosh|Mac OS X/.test(ua)?'mac':/Linux/.test(ua)?'linux':'other';
+  var inapp=/WhatsApp|Instagram|FBAN|FBAV|FB_IAB|FBIOS|FB4A|Line[/]|MicroMessenger|; wv[)]/.test(ua);
+  var browser=inapp?'inapp':/SamsungBrowser/.test(ua)?'samsung':/EdgA[/]|EdgiOS[/]|Edg[/]/.test(ua)?'edge':/FxiOS[/]|Firefox[/]/.test(ua)?'firefox'
+    :/OPR[/]|OPiOS[/]|OPT[/]/.test(ua)?'opera':e.brave?'brave':/CriOS[/]|Chrome[/]|Chromium[/]/.test(ua)?'chrome'
+    :(ios||os==='mac')&&/Safari[/]|AppleWebKit[/]/.test(ua)?'safari':'other';
+  var kind=ipad?'tablet':ios?'phone':android?(/Mobile/.test(ua)?'phone':'tablet'):'computer';
+  return {os:os, browser:browser, kind:kind, installed:!!e.standalone, iosv:iosv};
+}
+/* THE WAY TO NOTIFICATIONS once they are blocked, or where they cannot be asked for here. iOS takes them only in the app saved to
+   the Home Screen, from 16.4, whichever browser saved it, and keeps the switch under the app's own name in Settings. An installed
+   Android app keeps its own switch in App info, out of the browser's reach; in a tab each browser keeps one per site, and the
+   phone keeps one per browser over it. A computer's browser keeps one per site; Brave sends none until Google's push service is
+   allowed in its settings; Safari on a Mac keeps them under Websites. */
+function notifyWay(d){
+  d=d||{};
+  if(d.browser==='inapp') return 'inapp';
+  if(d.os==='ios') return d.iosv&&d.iosv<1604?'iosOld':d.installed?'iosApp':'iosTab';
+  if(d.os==='android'){
+    if(d.installed) return 'droidApp';
+    return d.browser==='samsung'?'droidSamsung':d.browser==='firefox'?'droidFirefox':'droidTab';
+  }
+  if(d.installed) return d.os==='mac'&&d.browser==='safari'?'macApp':'deskApp';
+  return d.browser==='safari'?'macSafari':d.browser==='firefox'?'deskFirefox':'deskTab';
+}
+/* where this browser cannot take them at all: an app's own browser, an iOS too old, an iOS tab (the Home Screen app can), or a
+   browser with no push, pointed at those that have it */
+function notifyNone(d){
+  d=d||{};
+  if(d.browser==='inapp') return 'inapp';
+  if(d.os==='ios') return (d.iosv&&d.iosv<1604)||d.installed?'iosOld':'iosTab';
+  return 'none';
+}
+/* where the question was answered yes and the subscription still failed: Brave on a computer refuses every one until Google's push
+   service is allowed in its settings; elsewhere nothing is known, so '' */
+function notifyFail(d){
+  d=d||{};
+  return d.browser==='brave'&&d.os!=='android'&&d.os!=='ios'?'deskBrave':'';
+}
+/* THE WAY TO SAVE IT AS AN APP. Every iOS browser from 16.4 adds to the Home Screen from Share. Each Android browser names its own
+   menu's line; a computer's Chrome, Edge and Brave show an install mark in the address bar, Safari on a Mac adds to the Dock, and
+   Firefox on a computer keeps no app. Already installed is 'done'. */
+function installWay(d){
+  d=d||{};
+  if(d.installed) return 'done';
+  if(d.browser==='inapp') return 'inapp';
+  if(d.os==='ios') return d.iosv&&d.iosv<1604&&d.browser!=='safari'?'iosSafari':'iosShare';
+  if(d.os==='android') return d.browser==='samsung'?'droidSamsung':d.browser==='edge'?'droidEdge':d.browser==='firefox'?'droidFirefox':'droidMenu';
+  if(d.browser==='safari') return 'macSafari';
+  if(d.browser==='edge') return 'deskEdge';
+  if(d.browser==='chrome'||d.browser==='brave'||d.browser==='opera') return 'deskMark';
+  return 'deskNone';
+}
+/* the words for the Desk and Salt Admin; the Counter's are its own, keyed in stmt/words.js under the same codes */
+var NOTIFY={
+  inapp:'This app’s own browser cannot show notifications. Open this page in Safari or Chrome, then turn them on there.',
+  iosOld:'Notifications need iOS 16.4 or later. Update the iPhone or iPad in Settings, General, Software Update.',
+  iosTab:'On an iPhone or iPad they come only to the app on the Home Screen. Tap Share, then Add to Home Screen, open {app} from the new icon, and turn them on there.',
+  iosApp:'Open Settings, then Notifications, then {app}, and turn on Allow Notifications. Then tap again.',
+  droidApp:'Touch and hold the icon you opened {app} from, tap App info, then Notifications, turn them on, and tap again.',
+  droidTab:'Tap the mark at the left of the address bar, then Permissions, and allow Notifications. If none arrive, open the phone’s Settings, Apps, {browser}, Notifications, and turn them on.',
+  droidSamsung:'In Samsung Internet, open the menu, then Settings, Sites and downloads, Notifications, and allow this site. If none arrive, open the phone’s Settings, Apps, Samsung Internet, Notifications.',
+  droidFirefox:'In Firefox, tap the lock at the left of the address bar and allow Notifications, or open the menu, Settings, Site permissions, Notifications. If none arrive, open the phone’s Settings, Apps, Firefox, Notifications.',
+  deskApp:'Open the app’s menu at the top right, then App info or Site settings, and set Notifications to Allow. The computer’s own notification settings must allow {browser} too.',
+  deskTab:'Click the mark at the left of the address bar, then Site settings, and set Notifications to Allow. The computer’s own notification settings must allow {browser} too.',
+  deskBrave:'Brave needs Google’s push service for these: open Settings, Privacy and security, turn on Use Google services for push messaging, restart Brave, then allow Notifications from the mark at the left of the address bar.',
+  deskFirefox:'Click the mark at the left of the address bar, clear the blocked Notifications, and try again. The computer’s own notification settings must allow Firefox too.',
+  none:'This browser cannot take notifications. Chrome, Edge, Safari, Firefox and Samsung Internet can.',
+  macApp:'Open the Mac’s System Settings, then Notifications, then {app}, and allow notifications.',
+  macSafari:'In Safari, open Settings, Websites, Notifications, and set this site to Allow. The Mac’s System Settings, Notifications must allow Safari too.'
+};
+var INSTALL={
+  done:'{app} is installed on this {kind}.',
+  inapp:'Open this page in Safari or Chrome first; an app’s own browser cannot save it.',
+  iosShare:'Tap Share (in Safari, under the three dots), then Add to Home Screen, then Add.',
+  iosSafari:'Open this page in Safari, tap Share, then Add to Home Screen.',
+  droidMenu:'Tap the three dots at the top right, then Add to Home screen or Install app, then Install.',
+  droidEdge:'Tap the three dots at the foot, then Add to phone, then Install.',
+  droidSamsung:'Tap the install mark in the address bar, or open the menu, then Add page to, then Home screen.',
+  droidFirefox:'Tap the three dots, then Add app to Home screen, then Add.',
+  deskMark:'Click the install mark at the end of the address bar, or the menu, then Cast, save and share, then Install page as app.',
+  deskEdge:'Click the install mark at the end of the address bar, or the menu, then Apps, then Install this site as an app.',
+  macSafari:'In Safari, choose File, then Add to Dock.',
+  deskNone:'This browser cannot save it as an app. Chrome, Edge or Safari can; this tab works as it is.'
+};
+var BROWSER={safari:'Safari', chrome:'Chrome', edge:'Edge', firefox:'Firefox', samsung:'Samsung Internet', brave:'Brave', opera:'Opera', inapp:'the browser', other:'the browser'};
+/* a line with its slots filled: {app}, and the device's {browser} and {kind} */
+function say(line, d, app){
+  d=d||{};
+  return String(line||'').replace(/[{]app[}]/g, app||'this app').replace(/[{]browser[}]/g, BROWSER[d.browser]||'the browser')
+    .replace(/[{]kind[}]/g, d.kind==='computer'?'computer':d.kind==='tablet'?'tablet':'phone');
+}
+return {deviceOf:deviceOf, notifyWay:notifyWay, notifyNone:notifyNone, notifyFail:notifyFail, installWay:installWay, NOTIFY:NOTIFY, INSTALL:INSTALL, BROWSER:BROWSER, say:say};
+})();
+/* ==== END ENGINE device ==== */
 /* ==== ENGINE geo: generated from engine/geo.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
 /* engine/geo.mjs: THE DISTANCE BETWEEN TWO POINTS, ONE COPY (his answer of 20 Oct 2026).
  *
@@ -44,7 +165,7 @@ function saltLook(t){var m=document.querySelector('meta[name="theme-color"]');
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Salt Desk">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="icon-180.png">
 <script>
 /* A stable, opaque per-device id so the cloud queue keeps this phone's entries under
@@ -102,7 +223,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="7d3e0375cbdc6153";
+var SALT_BUILD_ID="d4bf39784b4da63a";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -5681,7 +5802,9 @@ const RULES={
   /* 10 Nov 2026, his decision: salt's Floor carries the non-revenue salt, measured from the book at its last count, loss or landed lot (the snapshot engine's nrsShare, his answer H of 11 Nov 2026):
      the count shortfall, gifts and rewards with reward cover, and written off, over the units paid for, and a unit settled in kind is paid
      for. A book not named here keeps the COGS Floor. The Set Price and the Ceiling stay on COGS until he says. No semicolon here. */
-  nrsFloor:{salt:{shortfall:true,gifts:true,writtenOff:true}},
+  /* 16 Dec 2026, THE PROFIT ENGINE'S FLOOR (docs/plan-profit-engine.html, his answer 1 of 25 Nov 2026): gifts and rewards leave salt's Floor: they belong
+     to the reward scheme, paid from margin. The shortfall and written off stay. No semicolon here. */
+  nrsFloor:{salt:{shortfall:true,gifts:false,writtenOff:true}},
   /* 18 Oct 2026, his decision: the Floor is the order total rounded UP to the next multiple of this, RM 5. The engine's floorTotal reads
      it as the policy's `floorTo`, and costTotal is the same total to the sen for a reader that measures cost and not a price. No semicolon here. */
   floorTo:5,
@@ -6101,7 +6224,23 @@ const PRICE_LOCK_ON=false;
    nought, which is the latest lot alone. A version sets and changes it; nothing is written to the Book. No semicolon here. */
 const COST_MIN={salt:12.5, oil:10, candy:10, rice:100, gas:1};
 
-const PRICING_RULES={ RULES, PRICE_ENGINE, LADDER_BY, TIER_RULE, SHRINK_ATTRIB, COST_BASIS, PRICE_LOCK, PROFILE_RULE, PRICE, LADDER, PRICE_LOCK_ON, COST_MIN };
+/* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (docs/plan-profit-engine.html; his answers of 24 and 25 Nov 2026, and his pick of 16 Dec 2026: the Floor
+   part only, the list test left to the dynamic Median). A book's Floor is all it costs to sell a unit: the supply cost plus the demand cost,
+   times the size, up to the next RM 5. The demand cost is three things, gifts and rewards never among them:
+     shrink    the units that leave and earn nothing, on the supply cost. `measured` reads the book (the snapshot's nrsShare over RULES.nrsFloor's
+               categories, at its last count, loss or lot); `fixed` is a share he states (ask 9: oil and rice 20%, in place of their measured
+               57.5% and 23.2%). A book not named carries none (candy until he has checked its count and given his word; gas, none measured).
+     credit    money out on credit, a share of the price: PRICE_ENGINE.moneyRate times the days from handover to payment, weighted by the goods,
+               over the rows paid in full by the same day the shrink is measured at, so it stands still between those days. `false` drops it.
+     delivery  RM an order delivered, and handling RM an order handled (ask 2): nought until he types them; an order's share is the delivered
+               share of orders times delivery, plus handling, added once an order to the Floor alone, never to COGS, the Median or the Ceiling.
+   The Median Price and the Ceiling stay where they are struck (the supply cost and his intel); a partner pays his own schedule. A change is a
+   version: this file, then node tools/engine.mjs --sync. No semicolon in this object. */
+const PROFIT_RULE={
+  demand:{shrink:{salt:{measured:true}, oil:{fixed:0.2}, rice:{fixed:0.2}}, credit:true, deliveryRM:0, handlingRM:0}
+};
+
+const PRICING_RULES={ RULES, PRICE_ENGINE, LADDER_BY, TIER_RULE, SHRINK_ATTRIB, COST_BASIS, PRICE_LOCK, PROFILE_RULE, PRICE, LADDER, PRICE_LOCK_ON, COST_MIN, PROFIT_RULE };
 /* ==== END ENGINE rules ==== */
 /* ==== ENGINE qr: generated from engine/qr.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
 /* engine/qr.mjs: A QR ENCODER, WRITTEN OUT RATHER THAN INSTALLED.
@@ -8601,6 +8740,28 @@ function placeKey(s){
   return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
     .split(' ').filter(Boolean).map(w=>PLACE_ABBR[w]||w).join(' ');
 }
+/* 13 Dec 2026 (his word: "the marker locality point is consistent in format for those written by hand"): ONE SPELLING ON THE POINT.
+   A locality typed by hand is filed in the spelling the lists carry: the first given spelling sharing its place key (his list,
+   an area, a district, then one already filed), else its own words tidied: spaces closed, the short forms written for kampung,
+   taman, bandar, jalan, sungai, bukit and batu spelled out, each word capitalised, a short word typed in capitals (KLCC, OUG) kept
+   so, and a word holding a figure (SS2) in capitals. The place key is unchanged, so what the lists and the gazetteer accept is too. */
+const PLACE_SPELL={kg:'Kampung',kpg:'Kampung',tmn:'Taman',bdr:'Bandar',jln:'Jalan',sg:'Sungai',sgi:'Sungai',bkt:'Bukit',bt:'Batu'};
+const PLACE_LOWER=['dan','di','de'];
+function placeShape(s){
+  return String(s==null?'':s).normalize('NFC').replace(/\.(?=[A-Za-z])/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map((w,i)=>{
+    const bare=w.replace(/\.+$/,''),low=bare.toLowerCase();
+    if(PLACE_SPELL[low])return PLACE_SPELL[low];
+    if(/\d/.test(bare))return bare.toUpperCase();
+    if(bare.length<=4&&/[A-Z]/.test(bare)&&bare===bare.toUpperCase())return bare;
+    if(i>0&&PLACE_LOWER.indexOf(low)>=0)return low;
+    return low.charAt(0).toUpperCase()+low.slice(1);
+  }).filter(Boolean).join(' ');
+}
+function placeCanon(s,names){
+  const k=placeKey(s);
+  if(k)for(const n of names||[])if(typeof n==='string'&&n.trim()&&placeKey(n)===k)return n.trim();
+  return placeShape(s);
+}
 function placeBare(k){const w=k.split(' ');while(w.length>1&&PLACE_GENERIC.indexOf(w[0])>=0)w.shift();return w.join(' ');}
 function placeCandidates(s){
   const out=[],add=k=>{if(k&&k.length>=3&&out.indexOf(k)<0)out.push(k);};
@@ -8732,7 +8893,7 @@ return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEnt
         CORRECT_NUM_NN:CORRECT_NUM_NN,CORRECT_DATE:CORRECT_DATE,CORRECT_BOOL:CORRECT_BOOL,
         CORRECT_CODE:CORRECT_CODE,CORRECT_TEXT:CORRECT_TEXT,HANDOVER:HANDOVER,
         ADDID_APPOINTS:ADDID_APPOINTS,BUCKET_SFX:BUCKET_SFX,isBucket:isBucket,ownerCode:ownerCode,ownsCode:ownsCode,partyOwedRM:partyOwedRM,standingRow:standingRow,accountStanding:accountStanding,appointBucket:appointBucket,addIdPlan:addIdPlan,bookR2:bookR2,claimAlloc:claimAlloc,TRIP_RE:TRIP_RE,tripRows:tripRows,tripFault:tripFault,
-        vaultPendingOk:vaultPendingOk,vaultRekeyMap:vaultRekeyMap,vaultMapMerge:vaultMapMerge,renamePairs:renamePairs,renameInBook:renameInBook,placeKey:placeKey,placeBare:placeBare,placeCandidates:placeCandidates};
+        vaultPendingOk:vaultPendingOk,vaultRekeyMap:vaultRekeyMap,vaultMapMerge:vaultMapMerge,renamePairs:renamePairs,renameInBook:renameInBook,placeKey:placeKey,placeBare:placeBare,placeCandidates:placeCandidates,placeShape:placeShape,placeCanon:placeCanon};
 })();
 /* ==== END ENGINE position ==== */
 /* ==== ENGINE pricing: generated from engine/pricing.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
@@ -8891,8 +9052,13 @@ function costStack(I){
   if(ruled)eff=+(lot*(1+ +CR.pct/100)).toFixed(6);
   else if(landedRule)eff=+landed.toFixed(6);
   const exRate=ruled?+(lot*(1+ +CR.pct/100)).toFixed(6):(landedRule?+landed.toFixed(6):+yielded.toFixed(6));
+  /* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (PROFIT_RULE): I.credit is money out on credit, a share of the PRICE (the snapshot's creditShare), so the
+     Floor's rate is divided by one less it: the Floor is the price at which the supply cost, the shrink and the credit are all paid. A fixed
+     shrink (I.nrs.fixed, oil and rice at 20%) rides as the measured one does and says so: `nrsFixed`. Neither moves effEx, costTotal or COGS. */
+  const crd=(I.credit&&+I.credit.share>0&&isFinite(+I.credit.share))?Math.min(0.5,+I.credit.share):0;   /* held at half the price: a Floor never doubles on credit */
   /* 11 Nov 2026, his answer H: `nrsAt` and `nrsBy`, the day the share was last measured and what measured it (a count, a loss, a lot), for the words */
-  return Object.assign(nrs>0?Object.assign({nrs:nrs,floorEx:+(exRate*(1+nrs)).toFixed(6)},I.nrs.at?{nrsAt:String(I.nrs.at),nrsBy:I.nrs.by||null}:{}):{},{rule:(CR&&CR.kind)?CR.kind:null,rulePct:ruled?+CR.pct:null,rulePlaceholder:!!(ruled&&CR.placeholder),
+  return Object.assign(nrs>0||crd>0?Object.assign({floorEx:+(exRate*(1+nrs)/(1-crd)).toFixed(6)},nrs>0?{nrs:nrs}:{},nrs>0&&I.nrs.fixed?{nrsFixed:true}:{},
+          nrs>0&&I.nrs.at?{nrsAt:String(I.nrs.at),nrsBy:I.nrs.by||null}:{},crd>0?{credit:crd,creditDays:+I.credit.days||0}:{}):{},{rule:(CR&&CR.kind)?CR.kind:null,rulePct:ruled?+CR.pct:null,rulePlaceholder:!!(ruled&&CR.placeholder),
           /* 25 Nov 2026: and the lots a small lot was blended with (latestCogs), only when there are any, for the words that name them */
           latest:LC?Object.assign({rid:LC.rid||null,date:LC.date||null,quote:+LC.quote,freight:+LC.freight||0,units:+LC.units},Array.isArray(LC.lots)?{lots:LC.lots}:{}):null,
           afterLeak:+yielded.toFixed(4),
@@ -9091,13 +9257,25 @@ const FLOOR_TO_FALLBACK=5;
 function floorTotal(q,C,P,eff,opts){
   /* 10 Nov 2026: the Floor's own rate where the stack carries one (floorEx, the non-revenue share on top); a rate a caller states wins */
   const per=eff!=null?eff:(C&&C.floorEx!=null?C.floorEx:null);
-  const t=costTotal(q,C,P,per,opts), to=(P&&P.floorTo>0)?+P.floorTo:FLOOR_TO_FALLBACK;
+  /* 16 Dec 2026, the profit engine's Floor: delivery and handling an order (P.perOrder, nought until he types them) on the Floor alone; a caller
+     stating a rate (floorBase, the COGS Floor) leaves it out, so the Median, the Ceiling and COGS never carry it */
+  const t=costTotal(q,C,P,per,opts)+(eff==null&&P&&+P.perOrder>0?+P.perOrder:0), to=(P&&P.floorTo>0)?+P.floorTo:FLOOR_TO_FALLBACK;
   return +(Math.ceil(t/to-1e-6)*to).toFixed(2);
 }
 /* 10 NOV 2026, HIS ANSWER "FLOOR FIRST, SET AND CEILING TO BE DETERMINED": the COGS Floor, COGS times the size up to the next RM 5,
    as floorTotal was for every book until that day. The Set Price's multiples and the Ceiling are struck on THIS, so a Floor that
    carries the non-revenue share moves the Floor and no customer's price, except one it would leave under the Floor (a partner's
    price reads COGS and his schedule, never the share, since 04 Dec 2026). Equal to floorTotal on a book whose stack has no floorEx. */
+/* 16 Dec 2026, the profit engine's Floor: what the Floor adds to COGS, in his words, the one place they are made (the Desk's Pricing, the drafter,
+   Salt Admin): "16.4% for the units that left unpaid and 0.14% for money on credit"; '' where it adds nothing. `when`, the Desk's words for
+   the day a measured share was read, follows that share alone */
+function floorAdds(C,when){
+  if(!C)return '';
+  const pc=v=>+(v*100).toFixed(1)+'%',out=[];
+  if(+C.nrs>0)out.push(C.nrsFixed?'a fixed '+pc(C.nrs)+' shrink':pc(C.nrs)+' for the units that left unpaid'+(when||''));
+  if(+(C.credit*100).toFixed(2)>0)out.push(+(C.credit*100).toFixed(2)+'% for money on credit');   /* to the hundredth: a day or two of credit is a tenth of a point */
+  return out.join(' and ');
+}
 function floorBase(q,C,P){return floorTotal(q,C,P,C.effEx!=null?C.effEx:C.eff);}
 /* The reference prices at any size. The floor is exact, because rounding a floor down would put
    it under itself; the ask rounds UP to the ten, which is the house rule. MARGIN IS STRUCK ON THE
@@ -9701,7 +9879,7 @@ function friendAt(pricing,product,qty){
 
 return {cardAt:cardAt,medianAt:medianAt,friendAt:friendAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderMarkup,ladderMargin:ladderMargin,ladderCogs:ladderCogs,
         ladderRound:ladderRound,ladderWalk:ladderWalk,ladderAsk:ladderAsk,lotCost:lotCost,
-        floorTotal:floorTotal,floorBase:floorBase,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
+        floorTotal:floorTotal,floorBase:floorBase,floorAdds:floorAdds,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
         setMultiple:setMultiple,withPoints:withPoints,driftOk:driftOk,pctBook:pctBook,driftMultiple:driftMultiple,shareAt:shareAt,LIFT_MIN:LIFT_MIN,LIFT_MAX:LIFT_MAX,
         liftRange:liftRange,rangeSay:rangeSay,unitOf:unitOf,unitOk:unitOk,bandCeiling:bandCeiling,bandCurves:bandCurves,curveRate:curveRate,bandTop:bandTop,bandPct:bandPct,driftWalk:driftWalk,driftAt:driftAt,autoDrift:autoDrift,suggestPct:suggestPct,suggestWhy:suggestWhy,
         gridOf:gridOf,gridSizes:gridSizes,onGrid:onGrid,walkSizes:walkSizes,fixedWalk:fixedWalk,partnerRate:partnerRate,partnerTotal:partnerTotal,quoteAt:quoteAt,quoteGrid:quoteGrid};
@@ -9919,11 +10097,58 @@ function nrsShare(C,p){
   if(!(paid>0)||!(lost>0))return null;
   return Object.assign({share:+(lost/paid).toFixed(6),shortfall:+short.toFixed(2),gifts:+gifts.toFixed(2),writtenOff:+off.toFixed(2),paid:+paid.toFixed(2)},A||{});
 }
+/* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (PROFIT_RULE in engine/rules.mjs): what the book's demand cost holds. */
+function demandRule(C){return ((C.R.PROFIT_RULE||{}).demand)||null;}
+/* the shrink a book's Floor carries: a share he states (`fixed`), else the measured share (nrsShare) where the rule names the book as measured, or
+   where there is no PROFIT_RULE at all (the rule of 10 Nov 2026); null for a book carrying none */
+function floorShrink(C,p){
+  const D=demandRule(C);if(!D)return nrsShare(C,p);
+  const S=(D.shrink||{})[p];if(!S)return null;
+  if(+S.fixed>0&&isFinite(+S.fixed))return {share:+(+S.fixed).toFixed(6),fixed:true};
+  return S.measured?nrsShare(C,p):null;
+}
+/* MONEY ON CREDIT (his answer of 24 Nov 2026): the days from a row's first handover to the day it was paid in full, weighted by its goods, over the
+   rows paid in full on a stated day or by the trail before the day the shrink is measured at (nrsAnchor; today where there is none), so it stands
+   still between those days as the shrink does. Not counted: a row still unpaid, a gift, a reward, a write-off (the shrink's), a cancelled row, a
+   row with an undated handover, and one paid on a day only assumed. Paid ahead reads nought. The share of the price is PRICE_ENGINE.moneyRate
+   times the days over 365. Null with nothing to read or the rule off. */
+function creditShare(C,p){
+  const D=demandRule(C);if(!D||!D.credit||!C.today)return null;
+  const rate=+((C.R.PRICE_ENGINE||{}).moneyRate)||0;if(!(rate>0))return null;
+  const A=nrsAnchor(C,p),by=A?A.at:todayISO(C);
+  const dn=d=>Math.round(dayAt(String(d).slice(0,10)).getTime()/864e5);
+  let w=0,wd=0,n=0;
+  pSales(C.B,p).forEach(s0=>{
+    if(!s0||s0.cancelled||s0.goodwill||s0.rewardOf||s0.defaulted)return;
+    const s=asAt(s0,by),t=POSITION_ENGINE.txDates(s);if(!t.fullPaid||!t.pOn||(t.pSrc!=='stated'&&t.pSrc!=='trail'))return;
+    if(String(t.pOn)>=by)return;
+    const held=POSITION_ENGINE.txHandSteps(s);if(!held.length||held.some(x=>!x.dated||!x.d||String(x.d)>=by))return;
+    const g=POSITION_ENGINE.txGoods(s);if(!(g>0))return;
+    w+=g;wd+=g*Math.max(0,dn(t.pOn)-dn(held[0].d));n++;
+  });
+  if(!(w>0))return null;
+  const days=wd/w;
+  return {share:+(rate*days/365).toFixed(6),days:+days.toFixed(2),rows:n,rate:rate,by:by};
+}
+/* a row as it stood when day `by` began, for the credit (Fable's review of 16 Dec 2026): every trail step dated on or after it taken out, with the
+   cash and the units it moved, so a later payment or handover waits for the next measure as the shrink's rows do. Said: a step undone later,
+   and a stated paidOn or deliveredOn on or after the day (the row is then left out until the next measure). */
+function asAt(s,by){
+  const am=s.amend||[],later=am.filter(a=>a&&a.date&&String(a.date)>=by&&!a.undone);if(!later.length)return s;
+  const cash=later.reduce((t,a)=>t+(+a.cash||0),0),kg=later.filter(a=>a.kind==='Fulfilment'||a.kind==='Correction').reduce((t,a)=>t+(+a.kg||0),0);
+  return Object.assign({},s,{amend:am.filter(a=>later.indexOf(a)<0),cash:+((+s.cash||0)-cash).toFixed(2),deliveredQty:+((+s.deliveredQty||0)-kg).toFixed(4)});
+}
+/* DELIVERY AND HANDLING (ask 2): what an order carries, nought until he types a figure: handling, plus delivery times the delivered share */
+function demandPerOrder(C,p){
+  const D=demandRule(C);if(!D)return 0;
+  const del=+D.deliveryRM||0,hand=+D.handlingRM||0;
+  return +(hand+(del>0?del*delShare(C,p).v:0)).toFixed(2);
+}
 /* the records the pricing engine takes */
 function inputs(C,p){
   const R=C.R,o=C.over||{cost:null,shrink:null};
-  const nr=nrsShare(C,p);
-  return Object.assign(nr?{nrs:nr}:{},{prod:p, lockOn:R.PRICE_LOCK_ON, lockState:priceLockState(C,p), lockBase:R.PRICE_LOCK[p]||null,
+  const nr=floorShrink(C,p),cr=creditShare(C,p);
+  return Object.assign(nr?{nrs:nr}:{},cr&&cr.share>0?{credit:cr}:{},{prod:p, lockOn:R.PRICE_LOCK_ON, lockState:priceLockState(C,p), lockBase:R.PRICE_LOCK[p]||null,
     over:{cost:o.cost,shrink:o.shrink}, lot:latestLot(C,p), meanLot:meanLotQty(C,p), quoteRate:quoteRate(C,p),
     repl:replRate(C,p), freightRate:freightRate(C,p), leak:leakCharge(C,p),
     costRule:(C.B.costRule||{})[p]||null,
@@ -9937,7 +10162,7 @@ function inputs(C,p){
    out: the evidence (a past sale's place, the 90-day reading) is read against the plain Median, never the day's move. */
 function policy(C,p,plain){
   const R=C.R,pq=C.B.quotes[p]||null,mk=plain?null:marketK(C,p),tt=plain?null:testOf(C,p);
-  return Object.assign({LADDER:ladderFor(C,p), minPerUnit:R.PRICE_ENGINE.minPerUnit||0, timePerOrder:R.PRICE_ENGINE.timePerOrder||0, floorTo:(R.RULES&&R.RULES.floorTo)||0, lotFloor:R.PRICE.lotFloor||{},
+  return Object.assign({LADDER:ladderFor(C,p), minPerUnit:R.PRICE_ENGINE.minPerUnit||0, timePerOrder:R.PRICE_ENGINE.timePerOrder||0, perOrder:demandPerOrder(C,p), floorTo:(R.RULES&&R.RULES.floorTo)||0, lotFloor:R.PRICE.lotFloor||{},
     stated:setPricesFor(C,p),
     tierRule:ruleFor(C,p),
     tiers:(pq&&pq.tiers)?pq.tiers:[],
@@ -10404,7 +10629,7 @@ function pricing(B,R,today,over=null){
 }
 
 return {pSales,pPurch,openingFor,countedFor,posInputs,stockCost,hiddenFor,setPricesFor,sizesFor,shownSizes,shSizes,ladderFor,
-  latestLot,meanLotQty,priceLockState,delShare,avgDelivery,replRate,replCost,quoteRate,freightRate,leakCharge,shrinkRate,nrsShare,heldBefore,
+  latestLot,meanLotQty,priceLockState,delShare,avgDelivery,replRate,replCost,quoteRate,freightRate,leakCharge,shrinkRate,nrsShare,floorShrink,creditShare,demandPerOrder,heldBefore,
   inputs,policy,fiveTiers,figures,
   ruleFor,shelfAt,marketCover,marketPace,marketWalk,marketOf,marketK,marketHeat,marketWhy,marketReplay,priceReading,marketScore,switchOn,
   habitOf,habits,habitMap,sizeWarn,winBack,newBuyers,testOf,testReading,calendarLift,
@@ -13469,7 +13694,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1601","d":"16 Dec 2026","t":"NOTIFICATIONS TURN ON FROM AN INSTALLED APP ON ANDROID","n":["<b>THE QUESTION COMES WITH THE TAP.</b> Turn on in Salt Admin (Shop > This device) and the Counter's bell now ask the browser at the moment of the tap. Before, they first waited on the site's key, and a Chromium browser such as Samsung Internet may answer a question put after the tap with a refusal it never shows.","<b>A REFUSAL SAYS WHERE THE SWITCH IS.</b> In Salt Admin installed on an Android phone, a refusal now says to touch and hold the app's icon, tap App info, then Notifications. A phone already refused is not asked again, and a question closed without an answer is no longer called a refusal.","<b>NO SWITCH HELD FOR GOOD.</b> A notification worker that fails to start, or has not started in 15 seconds, now frees the switch with a note, in Salt Admin and on the Counter. Before, the switch stayed greyed until the page was reloaded."]}];
+const evolution=[{"v":"v1608","d":"16 Dec 2026","t":"THE NAMES PANEL OPENS ONE WAY","n":["<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.","<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.","<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13551,6 +13776,8 @@ function nrsWhen(c){
   if(!c||!c.nrsAt)return '';
   return ' as measured at '+({count:'the count of ',loss:'the loss recorded on ',lot:'the lot landed on '}[c.nrsBy]||'')+dShow(c.nrsAt);
 }
+/* 16 Dec 2026, the profit engine's Floor: what the Floor adds to COGS (the engine's floorAdds), with the day a measured shrink was read */
+function floorAddsWhen(c){return PRICING_ENGINE.floorAdds(c,nrsWhen(c));}
 function dSweep(root){
   if(!root||typeof document==='undefined')return;
   const has=t=>/\d{4}-\d{2}-\d{2}/.test(t||''), off='textarea,script,style,code,pre';
@@ -13567,7 +13794,7 @@ if(typeof MutationObserver==='function'&&typeof document!=='undefined'&&document
     else if(r.type==='attributes'){const t=r.target.getAttribute('title');if(t&&/\d{4}-\d{2}-\d{2}/.test(t)){const v=dShow(t);if(v!==t)r.target.setAttribute('title',v);}}
     else r.addedNodes.forEach(dSweep);}))
     .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title']});
-let revealed=true,newIds={},newLocs={};   /* v217: no lock, so the directory opens readable. The Hide button is a screen-privacy toggle, not encryption. */const esc=x=>(''+(x==null?'':x)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');const costOf=x=>txUnitCost(x,wavgFor(prodOf(x)));   /* v496: cost is absolute on the row; the unit figure is the engine's derivation */const nameOnly=s=>{s=(s||'')+'';const m=s.replace(/\s*\([^)]*\)\s*$/,'').trim();return m||s;};const _cmask=n=>{let h=0,s=''+n;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return '#'+h.toString(36).slice(-3).toUpperCase();};const codeOf=n=>newIds[n]||n;/* ids are codes post-rekey; identity fallback */const ID=n=>{try{return revealed?((vaultNames&&vaultNames[n])?esc(nameOnly(vaultNames[n])):codeOf(n)):codeOf(n);}catch(e){return _cmask(n);}};
+let revealed=true,newIds={},newLocs={};   /* v217: true by default; a name shows only once the vault's decrypt fills vaultNames, and Hide names locks (15 Dec 2026: the plaintext directory and its toggle are gone). */const esc=x=>(''+(x==null?'':x)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');const costOf=x=>txUnitCost(x,wavgFor(prodOf(x)));   /* v496: cost is absolute on the row; the unit figure is the engine's derivation */const nameOnly=s=>{s=(s||'')+'';const m=s.replace(/\s*\([^)]*\)\s*$/,'').trim();return m||s;};const _cmask=n=>{let h=0,s=''+n;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return '#'+h.toString(36).slice(-3).toUpperCase();};const codeOf=n=>newIds[n]||n;/* ids are codes post-rekey; identity fallback */const ID=n=>{try{return revealed?((vaultNames&&vaultNames[n])?esc(nameOnly(vaultNames[n])):codeOf(n)):codeOf(n);}catch(e){return _cmask(n);}};
 /* TODAY is read off the clock at every load, in KL time, so ageing, provisioning, cover
    and the demand windows roll on their own without a push. The instant is shifted by
    eight hours before the calendar day is taken, so a morning before 08:00 KL is not
@@ -13636,7 +13863,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='16 Dec 2026, 01:21 KL';
+const LAST_UPDATED='16 Dec 2026, 05:50 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -13781,6 +14008,15 @@ let OVERLAY_UNSENT=false;
    every render. A list edited in place anywhere else would not move it, so badgeKey keeps each list's length beside it as a net
    and the suite's structural check refuses a new writer outside the overlay. */
 let DATA_STAMP=0;
+/* 16 DEC 2026, S2'S COUNTER (the speed plan, Wave 3 of the sequence): THE BOOK'S STATE. One number, raised by bookDirty() at every place that
+   changes what the walk reads or what the book holds: applyOverlay (the one rebuild of the lists, which qPost, qDropRejected, undoEntry and the
+   open reach), bookApply (a served Book taken whole), expLoad and expPost (a restock date that moved) and loadAdded (a party pushed into the
+   roster). A writer missed here is still caught the next time the book is walked outside a render: recompute() keeps what each book's last outside
+   walk read (walkSeen, below), for that comparison only and never drawn, and raises the counter when the new walk reads otherwise (the
+   suite does exactly that: push a row, recompute(), render()). A walk that reads the same (expDraw's and the rail's eachBook, which change
+   nothing) leaves it. Nothing reads it yet: Plan 3's D4 reloads the compiled engine's book on it, and S2's kept walk would key on it. */
+let BOOK_STATE=0;
+function bookDirty(){BOOK_STATE++;}
 let provUnsent=0,unsentAts=new Set();
 /* the count that applies to a product: a queued one first, then its declared opening
    figure, then the salt roll for salt. Null means nobody has counted this book. */
@@ -13818,6 +14054,7 @@ function bookApply(j){
   PROD_IDS.length=0;PROD_ORDER.filter(prodLive).concat(Object.keys(PRODUCTS).filter(p=>PROD_ORDER.indexOf(p)<0&&prodLive(p))).forEach(p=>PROD_IDS.push(p));
   BOOK_STATED=b.STATED_STOCK;BOOK_MARK=b.QUEUE_COMMITTED;BOOKED_IDS=new Set(Array.isArray(j.booked)?j.booked:[]);
   if(!PRODUCTS[PROD])PROD=DEFAULT_PROD;
+  bookDirty();   /* S2's counter: the book was replaced whole */
   return null;
 }
 /* a Book that has taken this page's mark moves what the queue may still hold: the load's own judgment, asked again. An entry at or under the new mark is in the Book (dropped), and one that survived a mark that has passed it is
@@ -13852,6 +14089,7 @@ async function bookFetch(rev){
 }
 function applyOverlay(){
   DATA_STAMP++;   /* F1: the rows below are rebuilt, so whatever was derived from them is old (badgeKey, sessionMemo) */
+  bookDirty();   /* S2's counter, once, before the first list is emptied, so a throw part way still leaves it raised (nothing reads it part way: the pass is synchronous) */
   stockCostFor._c=null;   // 26 Sep 2026: the rows are rebuilt, so no book's inventory rate stands
   purchases.length=0;JSON.parse(JSON.stringify(BASE_PURCHASES)).forEach(p=>purchases.push(p));
   sales.length=0;JSON.parse(JSON.stringify(BASE_SALES)).forEach(s=>sales.push(s));
@@ -15280,7 +15518,8 @@ function recompute(){return taskMemo(recomputeNow);}
 function recomputeNow(){
   restockFor._c=null;   // the restock plan is read off this book, so it is dropped with it
   stockCostFor._c=null;   // and every book's inventory rate, read off the book as it now stands (26 Sep 2026)
-  const W=POSITION_ENGINE.walk(posInputs());
+  const I=posInputs(),W=POSITION_ENGINE.walk(I);
+  if(RENDER_MEMO!==null&&RENDER_MEMO===TASK_MEMO)walkSeen(PROD,I);   /* S2's counter: what a walk outside any render reads is compared with the book's last */
   stockCostFor._c={[PROD]:W.stockCost};
   receivedPO=W.receivedPO;defaultPO=W.defaultPO;pricedSales=W.pricedSales;goodwillRM=W.goodwillRM;
   buyUnits=W.buyUnits;buyRM=W.buyRM;wavgBuy=W.wavgBuy;soldUnits=W.soldUnits;ledgerStock=W.ledgerStock;
@@ -15537,7 +15776,20 @@ function renderMemo(k,f){if(!RENDER_MEMO)return f();return (k in RENDER_MEMO)?RE
    already holding it, it is a plain call, so their memo is neither replaced nor dropped. Its two callers are recompute() and eachBook(),
    so a bare one reads as a render reads: every key names its book, or (`all`, `bk`) reads every book or leaves the book in view out.
    NOTHING KEPT SURVIVES THE CALL, as nothing survives a render: no figure is held past it, and no ID() text. */
-function taskMemo(f){if(RENDER_MEMO)return f();RENDER_MEMO={};try{return f();}finally{RENDER_MEMO=null;}}
+function taskMemo(f){if(RENDER_MEMO)return f();RENDER_MEMO=TASK_MEMO={};try{return f();}finally{RENDER_MEMO=TASK_MEMO=null;}}
+/* 16 Dec 2026, S2's counter: the memo a bare task opened, so recompute() tells a walk outside any render (RENDER_MEMO is this one) from a
+   walk inside one (render() and the late draw pass open their own). walkSeen keeps what each book's last outside walk READ (posInputs), for the
+   comparison alone and never drawn, and raises BOOK_STATE when the new walk reads otherwise; a first walk has nothing to differ from. The
+   inputs, not the walk's answer: the walk values goodwill at wavgBuyPrev, the last walk's wavgBuy of whichever book was walked before it, so
+   its answer moves on every switch of book with nothing in the book moved (found 16 Dec 2026), and that one input is left out of the text.
+   Keyed by the book alone, so a render's walk in between (which sets wavgBuy and is not kept) never makes the next outside walk a first one
+   (review of 16 Dec 2026: a lot pushed, render(), recompute() raised nothing when the key carried wavgBuy). What is kept is keyHash of the
+   text (two 32-bit hashes and its length), so no rows are held. Inputs that cannot be written as text raise it, since nothing can say they
+   are the same. */
+let TASK_MEMO=null;
+/* the kept walks sit on the function, as restockFor keeps its plan: a data-shaped global would be read as part of the book (tools/ledger.mjs) */
+function walkSeen(p,I){let t;try{t=keyHash(JSON.stringify(Object.assign({},I,{wavgBuyPrev:0})));}catch(e){bookDirty();return;}
+  const K=walkSeen._k||(walkSeen._k=Object.create(null)),was=K[p];K[p]=t;if(was!==undefined&&was!==t)bookDirty();}
 /* F1 (19 Oct 2026): OPEN ONCE. The render's memo dies with the render, so a chart drawn after the library loads, a second open of
    the same part and the rail all walked every book again for the same answer. sessionMemo keeps a derived read between renders
    against the whole of badgeKey (without the book in view, which each read names itself), and drops all of it the moment one
@@ -16697,7 +16949,13 @@ const PLACE_WORDS={rd:'Road',jln:'Jalan',sg:'Sungai',bkt:'Bukit',bdr:'Bandar',tm
 const placeTidy=t=>String(t||'').replace(/\b([A-Za-z]+)\b\.?/g,(m,w)=>PLACE_WORDS[w.toLowerCase()]||m);
 /* the locality travels with a point as its third element; Salt Admin bundles these two (tools/maker-geosync.mjs) */
 const placeLocality=pl=>String(pl==null?'':pl).split(',')[0].trim();
-const geoWhere=(pt,pl)=>{const l=placeLocality(pl).slice(0,60);return pt&&l&&!/^(location )?(to be confirmed|tbc)$/i.test(l)?[pt[0],pt[1],l]:pt;};
+/* 13 Dec 2026 (his word: a locality written by hand is filed in the list's own format): the point's locality takes the spelling of
+   the official place it names (his list, an area, a district, then one already filed), else its own words tidied (placeCanon) */
+const geoWhere=(pt,pl)=>{const l=placeLocality(pl).slice(0,60);return pt&&l&&!/^(location )?(to be confirmed|tbc)$/i.test(l)?[pt[0],pt[1],POSITION_ENGINE.placeCanon(l,placeNames()).slice(0,60)]:pt;};
+function placeNames(){
+  return PLACE_LIST.map(x=>x.n).concat(AREAS.map(a=>a.short),AREAS.map(areaName),DISTRICTS.map(d=>d.name),
+    Object.keys(PLACED).map(c=>PLACED[c]&&PLACED[c][2]).filter(w=>typeof w==='string'&&w.trim()));
+}
 function placeWords(loc,lat,lng){
   const parts=loc?[loc]:[];
   if(lat!=null){const r=areaOf(lat,lng,loc);if(r.area)parts.push(r.area.short);if(r.district)parts.push(r.district.name);}
@@ -18300,8 +18558,8 @@ function tabFinancials(){
    keyed D1 mirror as OPEN for the drafter and the reconcile. */
 function phonePayload(){
   /* NAMES OFF, ALWAYS, WHATEVER THE SCREEN IS DOING. `revealed` defaults to TRUE since
-     v217 so the directory opens readable, and ID() therefore returns a real name whenever
-     the directory is loaded. The first payload built this way carried two REAL NAMES in "Chase <name> for
+     v217, and ID() therefore returns a real name whenever the vault's names are open
+     (the plaintext directory it once read left on 15 Dec 2026). The first payload built this way carried two REAL NAMES in "Chase <name> for
      RM ..." lines straight out of actions(), bound for a URL this
      repo documents as public with no sign-in. Forcing the lock for the duration of the
      build is the only thing that makes the guarantee hold no matter who calls it. */
@@ -19633,29 +19891,9 @@ async function vaultDecrypt(pass,blob){
 function fillNameLookup(names){ /* in-memory only: let the entry parser accept typed names again */
   nameToId={};Object.entries(names).forEach(([id,nm])=>{if(nm)nameToId[(''+nm).trim().toLowerCase()]=id;});
 }
-/* ============ THE DIRECTORY (v217) ============================================
-   THE LOCK IS GONE, on his instruction. Until now a name existed only inside an
-   AES-GCM blob behind a passphrase, which meant the desk could hold a name and nothing
-   else: no phone, no address, no photo, and no way for me to read or check any of it.
-   He wants a biodata record per party instead, so the store is now PLAINTEXT.
-
-   WHAT THAT COSTS, stated once and not buried: salt_bio.json holds real names, numbers
-   and addresses in the clear, and anything typed here is readable by anything that can
-   read the folder. The desk file itself stays clean, since the directory lives in its
-   own file and is fetched at runtime, so salt_command.html can still be shared or
-   screenshotted. The published mirror carries no directory at all.
-
-   SHAPE, deliberately loose. Each party gets ONE free-text box:
-       BIO[code] = {raw:'everything he knows', photo:'data:...'|null}
-   He types whatever he has, in whatever order. bioScan() reads the text back and
-   reports what it recognised, and the structured boxes get built later out of what the
-   scan actually finds rather than out of a schema guessed today.
-   bioName() keeps the old "Name (Location)" contract alive off the first line, so ID(),
-   the statements and the entry parser carry on working untouched. */
-let BIO={};
-const bioRaw=id=>((BIO[id]||{}).raw||'').trim();
-const bioName=id=>{const l=bioRaw(id).split(/\n/).map(x=>x.trim()).filter(Boolean);return l.length?l[0]:'';};
-const bioPhoto=id=>((BIO[id]||{}).photo)||null;
+/* THE DIRECTORY (v217), the plaintext BIO map and its helpers (bioRaw, bioName, bioPhoto, bioScan, BIO_FIELDS), left on
+   15 Dec 2026 with the Names panel's laptop branch: nothing has filled BIO since its laptop read went (v1591), and a name is read
+   only from the vault (vaultNames). */
 /* HOW MUCH OF A ROW IS REBATE. rebate:true applies the whole quantity, which held while
    every rebate row was wholly a rebate. E64 is one free unit inside a two unit order, so
    rebateKg states the applied part and the whole row is assumed only when it is absent. */
@@ -19673,21 +19911,6 @@ const rebUnits=s=>s.rebate?(s.rebateKg!=null?+s.rebateKg:s.qty):0;
    account is. Since v618 the customer table nets it too, on the same whole-ledger window. */
 /* v620: a unit spent covering a lower margin is taken as surely as one redeemed, so a cover nets here too */
 const rebateApplied=id=>+sales.filter(s=>ownerOf(s.customer)===id).reduce((a,s)=>a+rebUnits(s)+(+s.coverUnits>0?+s.coverUnits:0),0).toFixed(2);
-/* what the free text appears to contain. The seed of the structured fields: every run
-   can look at what this finds across the book and promote a pattern into its own box. */
-function bioScan(txt){
-  const t=(txt||'').trim(); if(!t)return {};
-  const out={};
-  const ph=t.match(/(?:\+?6?0)[\d\-\s]{7,13}\d/);            if(ph)out.phone=ph[0].trim();
-  const em=t.match(/[\w.+-]+@[\w-]+\.[\w.]+/);                 if(em)out.email=em[0];
-  const lo=t.match(/\(([^)]+)\)/);                             if(lo)out.location=lo[1].trim();
-  const ig=t.match(/(?:^|\s)@([A-Za-z0-9._]{2,30})/);           if(ig)out.handle='@'+ig[1];
-  const pc=t.match(/\b\d{5}\b/);                                if(pc)out.postcode=pc[0];
-  const first=t.split(/\n/)[0].trim();
-  if(first)out.name=first.replace(/\s*\([^)]*\)\s*$/,'').trim();
-  return out;
-}
-const BIO_FIELDS=[['name','Name'],['location','Location'],['phone','Phone'],['email','Email'],['handle','Handle'],['postcode','Postcode']];
 /* vaultNames is a VIEW, not a store: the vault's decrypt fills it. Everything downstream of it still asks for "the name of
    this code" and still gets it. The read of the laptop's plaintext directory from the retired desk server left on
    08 Dec 2026. */
@@ -19701,24 +19924,17 @@ let idOpen=false;
    UNLOCKING NEVER REWRITES EXISTING CODES. The ledger keys on the id, so a
    display-layer rename would silently desync the desk from its own data; that
    was the drift where merely unlocking changed every code on screen. */
-/* v277: WHICH SURFACE THIS IS, AND WHY THE NAMES BEHAVE DIFFERENTLY ON EACH.
-   On the laptop the directory is plaintext in 06_Data/salt_bio.json and reaches the page
-   over localhost, so "Show" is a screen-privacy toggle and editing is the point.
-   On the phone the app is a deployed Worker. The plaintext directory NEVER ships: /bio has
-   no route, and a POST there is refused; only the AES-GCM envelope syncs to /vault. So there "Show" is a
-   DECRYPT, it needs the passphrase, and there is nothing to edit because there is no
-   plaintext store to write back to. One control, two behaviours, and the difference is
-   which of the two places the desk is running in. */
+/* v277: WHETHER THE SERVER HAS ANSWERED. SALT_CLOUD is set when the Worker's ping answers, and the desk's cloud reads wait
+   on it. The plaintext directory NEVER ships: /bio has no route, and a POST there is refused; only the AES-GCM envelope
+   syncs to /vault, so "Show names" is a DECRYPT and needs the passphrase. Since 15 Dec 2026 the Names panel no longer asks
+   this question: it draws the vault's one way wherever it opens, the laptop's plaintext branch gone with the directory. */
 function cloudMode(){try{return !!window.SALT_CLOUD;}catch(e){return false;}}
-/* ARE NAMES ACTUALLY ON SCREEN. `revealed` defaults to TRUE, which is right on the laptop
-   where the directory is plaintext and the flag is only a screen-privacy toggle. On the
-   phone it made the panel open in a revealed state before anything had been decrypted: the
-   button read "Hide names" with nothing shown, and every row read "not in the vault".
-   DERIVED RATHER THAN SET, because cloud mode is only known after the ping answers, so any
-   attempt to assign `revealed=false` at that moment races whatever has already read it.
-   On the phone names are shown when, and only when, a decrypt has actually put some there. */
+/* ARE NAMES ACTUALLY ON SCREEN. `revealed` defaults to TRUE, so on its own it made the panel open
+   in a revealed state before anything had been decrypted: the button read "Hide names" with nothing
+   shown, and every row read "not in the vault". DERIVED RATHER THAN SET: names are shown when, and
+   only when, a decrypt has actually put some there. 15 Dec 2026: one answer on every surface. The
+   laptop half (`revealed` alone wherever SALT_CLOUD was unset) went with the plaintext directory. */
 function namesShown(){
-  if(!cloudMode())return revealed;
   return revealed && !!(vaultNames && Object.keys(vaultNames).length);
 }
 let vaultRevealBusy=false, vaultRevealMsg='';
@@ -19845,7 +20061,7 @@ function nextNewId(){
 let addedParties=[];
 function loadAdded(){
   try{addedParties=JSON.parse(localStorage.getItem('saltAddedParties')||'[]')||[];}catch(e){addedParties=[];}
-  addedParties.forEach(p=>{if(p&&p.code&&roster.indexOf(p.code)<0)roster.push(p.code);});
+  addedParties.forEach(p=>{if(p&&p.code&&roster.indexOf(p.code)<0){roster.push(p.code);bookDirty();}});   /* S2's counter: the roster grew */
 }
 /* v628: queueRename, which nothing called, is gone; Amend ID on the Enter view queues a rename now (wbAmendIdNamed) */
 /* codes for parties that lack one; existing ids are canonical and are left alone */
@@ -19877,44 +20093,14 @@ function renderReveal(){
         +(isResellAcct(id)?'Not a person. What '+owner+' resells.':'Not a person. Buyers under '+owner+' with no name and no location.')
         +'</span></td><td>'+kindOf(id)+'</td></tr>';
     }
-    const raw=bioRaw(id).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-    const f=bioScan(bioRaw(id));
-    /* what the scan recognised. Not editable: these are a READING of the box above, so
-       correcting one means correcting the text, and there is only ever one copy. */
-    const chips=BIO_FIELDS.filter(([k])=>f[k]).map(([k,lbl])=>
-      '<span class="sbadge" style="background:rgba(228,233,236,.12);color:var(--ice);margin:0 5px 0 0;padding:2px 8px">'+lbl+' &middot; '+esc(f[k])+'</span>').join('');
-    const ph=bioPhoto(id);
-    const av=ph?'<img src="'+ph+'" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid var(--brd)">'
-              :'<div style="width:38px;height:38px;border-radius:50%;background:var(--wellbg);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim)">'+codeOf(id).slice(0,2)+'</div>';
-    /* an unnamed party is unidentifiable from a blank row, so show the trade it arrived
-       on. Derived from the ledger, so it needs no name. */
-    let hint='';
-    if(!raw){
-      const ds=[].concat(
-        sales.filter(x=>!x.cancelled&&(x.customer===id||x.downstream===id)).map(x=>({d:x.date,q:x.qty,t:x.total})),
-        purchases.filter(pp=>pp.supplier===id).map(pp=>({d:pp.date,q:pp.qty,t:pp.total}))
-      ).filter(x=>x.d).sort((a,b)=>a.d<b.d?-1:1);
-      if(ds.length){const fr=ds[0];
-        hint='<div class="dsc" style="margin-top:4px;font-size:11px">first seen '
-          +fr.d.slice(8,10)+' '+MAP_MON[+fr.d.slice(5,7)-1]
-          +(fr.q!=null?' &middot; '+units(fr.q):'')+(fr.t!=null?' &middot; '+fmt0(fr.t):'')
-          +(ds.length>1?' &middot; '+ds.length+' orders':'')+'</div>';}
-    }
-    const cell=(cloudMode()&&namesShown())
+    /* 15 Dec 2026: the initials only. The photo, the scan's chips, the first-seen hint and the editable row read the
+       plaintext directory, which left with the laptop branch. */
+    const av='<div style="width:38px;height:38px;border-radius:50%;background:var(--wellbg);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim)">'+codeOf(id).slice(0,2)+'</div>';
+    const cell=namesShown()
       ? '<div style="display:flex;gap:9px;align-items:center">'+av
         +'<div style="flex:1;font-size:12.5px;color:var(--ink);line-height:1.45">'
         +(vaultNames[id]?esc(vaultNames[id]):'<span style="color:var(--dim)">not in the vault</span>')
         +'</div></div>'
-      : (revealed&&!cloudMode())
-      /* v277: !cloudMode() IS LOAD-BEARING. Without it a phone with names LOCKED fell
-         through to the laptop's editable branch, because `revealed` defaults to true: it
-         drew 29 empty edit boxes over a directory the phone cannot save, and the boxes read
-         from BIO, which on the phone is always {}. Locked must mean locked. */
-      ? '<div style="display:flex;gap:9px;align-items:flex-start">'+av
-        +'<div style="flex:1">'
-        +'<div style="font-size:12.5px;color:var(--ink);line-height:1.45;white-space:pre-wrap">'+(raw||'<span style="color:var(--dim)">not on file</span>')+'</div>'
-        +(chips?'<div style="margin-top:5px">'+chips+'</div>':'')
-        +hint+'</div></div>'
       : '<div style="display:flex;gap:9px;align-items:center">'+av+'<span style="color:var(--dim);font-size:12px">&bull;&bull;&bull;&bull;&bull;&bull;</span></div>';
     return '<tr><td class="l salt-table__label mono" style="vertical-align:top;padding-top:11px">'+codeOf(id)+'</td><td class="l salt-table__label">'+cell+'</td><td style="vertical-align:top;padding-top:11px">'+kindOf(id)+'</td></tr>';
   }).join('');
@@ -19924,7 +20110,6 @@ function renderReveal(){
   <div id="idBackdrop" style="display:${idOpen?'block':'none'};position:fixed;inset:0;background:var(--salt-scrim);z-index:79"></div>
   <div id="idPanel" style="display:${idOpen?'block':'none'};position:fixed;top:0;right:0;height:100dvh;padding-top:var(--safetop);padding-bottom:var(--safebot);width:min(430px,92vw);z-index:80;text-align:left;overflow-y:auto;background:linear-gradient(180deg,var(--card2),var(--card)),var(--bg0);border-left:1px solid var(--line);padding:15px 16px;box-shadow:-18px 0 40px rgba(0,0,0,.45)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.3px">Names &amp; IDs</div><button id="idClose" aria-label="Close" style="background:none;border:none;color:var(--dim);font-size:19px;line-height:1;cursor:pointer">&times;</button></div>
-    ${cloudMode()?`
     <div class="note" style="margin:0 0 10px">Read only on this device: a name is filed or changed on Salt Admin.</div>
     <div class="note warn" style="margin:0 0 10px;border-color:color-mix(in srgb,var(--salt-steel) 35%,transparent);background:color-mix(in srgb,var(--salt-steel) 8%,transparent)"><b>Encrypted.</b> Only the sealed envelope ever reaches this phone: the plaintext directory is refused at the server and never ships. The passphrase is typed here, used here, and never sent anywhere. Names hide themselves the moment the app leaves the foreground.
       <br>Behind the Access login since 06 Oct 2026; the passphrase is the second lock.</div>
@@ -19936,12 +20121,6 @@ function renderReveal(){
     </div>
     ${vaultRevealMsg?`<div style="font-size:12px;color:${/did not open|no vault|Enter the/.test(vaultRevealMsg)?'var(--crim)':'var(--mut)'};margin-bottom:7px">${esc(vaultRevealMsg)}</div>`:''}
     ${!NAME_VAULT?'<div class="dsc" style="margin-bottom:8px">No vault has synced to this device yet.</div>':''}
-    `:`
-    <div class="note" style="margin:0 0 10px">Read only. Names change through Amend ID on Salt Admin.</div>
-    <div class="note warn" style="margin:0 0 10px;border-color:color-mix(in srgb,var(--salt-copper) 30%,transparent);background:color-mix(in srgb,var(--salt-copper) 8%,transparent)"><b>Not encrypted.</b> This is kept in salt_bio.json in the clear, by your instruction. The desk file itself stays clean and the published mirror carries none of it. The phone is a different matter: it only ever receives the sealed envelope and asks for the passphrase.</div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-      <button id="vreveal" class="vbtn salt-pill salt-pill--sm" style="border-color:var(--vio);background:${revealed?'linear-gradient(135deg,var(--vio),var(--desk-vio-deep))':'transparent'};color:${revealed?'var(--desk-on-solid)':'var(--vio)'}">${revealed?'Hide':'Show'}</button>
-    </div>`}
     <div id="vmsg" style="font-size:12px;color:var(--mut);min-height:15px;margin-bottom:6px"></div>
     <div style="max-height:calc(100dvh - 250px - var(--safetop) - var(--safebot));overflow:auto;border:1px solid var(--line);border-radius:9px"><table class="salt-table"><thead><tr><th class="l salt-table__label">Code</th><th class="l salt-table__label">Real name</th><th>Role</th></tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
@@ -19950,12 +20129,11 @@ function renderReveal(){
   const bd=document.getElementById('idBackdrop');if(bd)bd.onclick=()=>{idOpen=false;renderReveal();};
   if(!idOpen)return;
   const rv=document.getElementById('vreveal');
-  /* v277: ON THE PHONE, HIDING IS A LOCK RATHER THAN A TOGGLE. Flipping `revealed` back
-     would leave the decrypted names sitting in vaultNames, so a later re-render, or anything
-     that read the map directly, would still have them. lockVault drops the map as well. */
+  /* v277: HIDING IS A LOCK RATHER THAN A TOGGLE. Flipping `revealed` back would leave the
+     decrypted names sitting in vaultNames, so a later re-render, or anything that read the map
+     directly, would still have them. lockVault drops the map as well. */
   if(rv)rv.onclick=()=>{
-    if(cloudMode()){ if(namesShown()){lockVault();vaultRevealMsg='';} }
-    else revealed=!revealed;
+    if(namesShown()){lockVault();vaultRevealMsg='';}
     renderReveal();render();
   };
   /* the phone's reveal: passphrase in, decrypt, nothing written anywhere */
@@ -22384,6 +22562,7 @@ async function expLoad(quiet){
   if(EXP_HOLD&&Date.now()-EXP_HOLD.at<EXP_HOLD_MS&&JSON.stringify(next)!==EXP_HOLD.v)next=JSON.parse(EXP_HOLD.v);   /* a read older than this device's last tap */
   const was=JSON.stringify(EXPECTED),first=!EXPECTED_READ;EXPECTED=next;EXPECTED_READ=true;
   warmSoon();
+  if(was!==JSON.stringify(EXPECTED))bookDirty();   /* S2's counter: a restock date moved */
   expDraw();
   if((first||was!==JSON.stringify(EXPECTED))&&curAddr==='today')render();
 }
@@ -22404,7 +22583,8 @@ async function expPost(p,clear){
   if(r.status===401)return say('That write key was refused. Nothing was set.',true);
   if(!r.ok||!j||!j.ok)return say('The server refused it: '+((j&&j.error)||'http '+r.status)+'.',true);
   /* the server's answer is the store as it wrote it: drawn at once, and held over a read that trails it */
-  if(j.expected&&typeof j.expected==='object'){EXPECTED=expLive(j.expected);EXPECTED_READ=true;EXP_HOLD={at:Date.now(),v:JSON.stringify(EXPECTED)};warmSoon();if(curAddr==='today')render();}
+  const expWas=JSON.stringify(EXPECTED);   /* S2's counter: the dates before the answer, so one that moved raises it */
+  if(j.expected&&typeof j.expected==='object'){EXPECTED=expLive(j.expected);EXPECTED_READ=true;if(expWas!==JSON.stringify(EXPECTED))bookDirty();EXP_HOLD={at:Date.now(),v:JSON.stringify(EXPECTED)};warmSoon();if(curAddr==='today')render();}
   else await expLoad(true);
   say(clear?'Cleared. Customers stop seeing a day within a few minutes.'
     :green?'Sent. Customers see More by '+dShow(on)+' once the light is not green.':'Sent. Customers see More by '+dShow(on)+' within a few minutes.');
@@ -22441,26 +22621,57 @@ async function ordAlertDraw(note){
   const box=document.getElementById('ordAlert');if(!box)return;box.dataset.drawn='1';
   const say=(t,btns,st)=>{box.dataset.state=st||'';try{deskLiveDraw();}catch(e){}box.innerHTML='<span>'+t+(note?' '+note:'')+'</span>'+(btns||'');
     box.querySelectorAll('button[data-alert]').forEach(b=>{b.onclick=()=>ordAlertAct(b.dataset.alert);});};
+  /* 16 Dec 2026 (his word: every phone, tablet, laptop and browser told its own way): the way to alerts and to saving the desk as an
+     app is the device engine's (engine/device.mjs), the same reading Salt Admin and the Counter make */
+  const dv=deskDevice(),way=DEVICE_ENGINE.notifyWay(dv),keep=deskKeepLine(dv);
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||typeof Notification==='undefined')
-    return say('This browser cannot take alerts. On an iPhone, open the desk from the Home Screen: Share, then Add to Home Screen.');
-  if(Notification.permission==='denied')return say('Alerts are blocked for this site in the browser settings.');
-  let sub=null;try{sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription();}catch(e){}
-  if(sub){ordKeyToSw(saltWriteKey());ordTopicsSync(sub);return say('<b>Alerts on</b> for this device: a customer\'s order, a row waiting for your approval, and the morning round.','<button type="button" class="salt-ghost" data-alert="test">Send a test</button><button type="button" class="salt-ghost" data-alert="off">Turn off</button>','on');}
-  say('Alerts are off on this device.','<button type="button" class="salt-ghost" data-alert="on">Alert me</button>','off');
+    return say(esc(DEVICE_ENGINE.say(DEVICE_ENGINE.NOTIFY[DEVICE_ENGINE.notifyNone(dv)],dv,'Salt Desk'))+(DEVICE_ENGINE.notifyNone(dv)==='iosTab'?'':keep));   /* the iPhone's line already says to save it */
+  if(Notification.permission==='denied')return say('Alerts are blocked on this device. '+esc(DEVICE_ENGINE.say(DEVICE_ENGINE.NOTIFY[way],dv,'Salt Desk')));
+  let sub=null;try{const sw=navigator.serviceWorker,reg=sw.getRegistration?await sw.getRegistration():await ordReady();sub=reg?await reg.pushManager.getSubscription():null;}catch(e){}
+  if(sub){ordKeyToSw(saltWriteKey());ordTopicsSync(sub);ordKeyCheck(sub);return say('<b>Alerts on</b> for this device: a customer\'s order, a row waiting for your approval, and the morning round.','<button type="button" class="salt-ghost" data-alert="test">Send a test</button><button type="button" class="salt-ghost" data-alert="off">Turn off</button>','on');}
+  say('Alerts are off on this device.'+keep,'<button type="button" class="salt-ghost" data-alert="on">Alert me</button>','off');
 }
+/* 16 Dec 2026: this device as the engine reads it, and, until the desk is saved as an app here, the line that says how */
+function deskDevice(){let st=false;try{st=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){}
+  return DEVICE_ENGINE.deviceOf({ua:navigator.userAgent,platform:navigator.platform,touch:navigator.maxTouchPoints,standalone:st,brave:!!navigator.brave});}
+function deskKeepLine(dv){const w=DEVICE_ENGINE.installWay(dv);return w==='done'?'':' To save the desk as an app: '+esc(DEVICE_ENGINE.say(DEVICE_ENGINE.INSTALL[w],dv,'Salt Desk'));}
 /* v759: the one-a-load upgrade. It is fire and forget: a subscription that is already wide enough is
    written back identical, and a failure changes nothing that was not already true. */
 let ordTopicsDone=false;
 function ordTopicsSync(sub){if(ordTopicsDone||!sub||!sub.endpoint)return;ordTopicsDone=true;
   /* its own call, because the switch's post() is a local of ordAlertAct and a draw is not a tap */
   try{fetch('push/subscribe',{method:'POST',headers:qHeaders(),body:JSON.stringify({endpoint:sub.endpoint,topics:ALERT_TOPICS})});}catch(e){}}
+/* 16 Dec 2026: the key a subscription was made with, against the one the desk publishes now. A key that cannot be read is taken for
+   the same, since nothing better is known; a different one means the push service refuses every wake, so the subscription is made again */
+function ordSameKey(sub,k){try{const a=sub&&sub.options&&sub.options.applicationServerKey;if(!a)return true;const x=new Uint8Array(a),y=ordB64(k);
+  if(x.length!==y.length)return false;for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true;}catch(e){return true;}}
+/* 16 Dec 2026: ready never settles while no worker activates; past 15 s it is a refusal, so the buttons come back */
+function ordReady(){return Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('the alert worker did not start')),15000))]);}
+/* 16 Dec 2026: a subscription made with a key the desk no longer publishes is made again on opening, once a load, with no tap: the
+   browser's answer is already yes, and the old endpoint is dropped on the Worker first. Fire and forget, as ordTopicsSync */
+let ordKeyChecked=false,ordKeyJob=null;
+function ordKeyCheck(sub){if(ordKeyChecked||!sub)return;ordKeyChecked=true;ordKeyJob=ordKeyRedo(sub);}
+async function ordKeyRedo(sub){
+  try{const kj=await (await fetch('push/key',{cache:'no-store'})).json();if(!kj||!kj.key||ordSameKey(sub,kj.key))return;
+    const reg=await ordReady();
+    try{await fetch('push/unsubscribe',{method:'POST',headers:qHeaders(),body:JSON.stringify({endpoint:sub.endpoint})});}catch(e){}
+    await sub.unsubscribe();
+    const s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ordB64(kj.key)});
+    await fetch('push/subscribe',{method:'POST',headers:qHeaders(),body:JSON.stringify({endpoint:s.endpoint,topics:ALERT_TOPICS})});
+  }catch(e){/* the switch still reads its own state on the next draw */}}
 async function ordAlertAct(what){
+  /* 16 Dec 2026: THE ASK COMES WITH THE TAP, as on the Counter and Salt Admin since v1601: it waited on the worker and the subscription,
+     and a Chromium browser (Samsung Internet among them) may refuse, unseen, a question put after the tap's moment */
+  let asked=null;
+  if(what==='on'){try{asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());}catch(e){asked=Promise.resolve('default');}}
   const box=document.getElementById('ordAlert');if(box)box.querySelectorAll('button').forEach(b=>b.disabled=true);
+  /* a re-subscription the opening began is finished first, so a Turn off is never undone behind it */
+  if(ordKeyJob){try{await ordKeyJob;}catch(e){}ordKeyJob=null;}
   const post=async(path,body)=>{const go=()=>fetch(path,{method:'POST',headers:qHeaders(),body:JSON.stringify(body)});
     let r=await go();if(r.status===401&&saltAskWriteKey())r=await go();return r;};
   let note='';
   try{
-    const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription();
+    const reg=await ordReady(), sub=await reg.pushManager.getSubscription();
     if(what==='off'){
       if(sub){await post('push/unsubscribe',{endpoint:sub.endpoint});await sub.unsubscribe();}
       note='Nothing will wake this device.';
@@ -22469,19 +22680,21 @@ async function ordAlertAct(what){
       note=!r.ok?'The desk refused to send (http '+r.status+').'
         :j.sent?'Test sent: a banner should appear within a few seconds.'
         :'Nothing was sent ('+esc(j.note||j.error||'no subscription on file')+'). Turn alerts off and on again.';
-    }else if(await Notification.requestPermission()!=='granted'){
+    }else if(await asked!=='granted'){
       note='Permission was not given, so nothing can be sent.';
     }else{
       const kj=await (await fetch('push/key',{cache:'no-store'})).json();
       if(!kj||!kj.key)note='This desk has no push key, so there is nothing to subscribe to.';
       else{
-        const s=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ordB64(kj.key)});
+        let old=sub;if(old&&!ordSameKey(old,kj.key)){try{await post('push/unsubscribe',{endpoint:old.endpoint});}catch(e){}await old.unsubscribe();old=null;}
+        const s=old||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ordB64(kj.key)});
         const r=await post('push/subscribe',{endpoint:s.endpoint,topics:ALERT_TOPICS});
         if(r.ok){await ordKeyToSw(saltWriteKey());ordTopicsDone=true;note='A customer\'s order wakes this device within a minute, and a row waiting for your approval with it.';}
         else{await s.unsubscribe();note='The desk refused the subscription (http '+r.status+').';}
       }
     }
-  }catch(e){note='That did not work: '+esc(String((e&&e.message)||e));}
+  }catch(e){const bf=DEVICE_ENGINE.notifyFail(deskDevice());   /* 16 Dec 2026: Brave on a computer refuses every subscription until Google's push service is allowed */
+    note=bf?esc(DEVICE_ENGINE.say(DEVICE_ENGINE.NOTIFY[bf],deskDevice(),'Salt Desk')):'That did not work: '+esc(String((e&&e.message)||e));}
   await ordAlertDraw(note);
 }
 /* v766, his instruction of 21 Sep 2026: SITE ORDERS REACH THE DESK COMPREHENSIVELY. An order lived
@@ -23443,7 +23656,7 @@ function tabPricing(){
       ${LD.anchorG!=null?sR('Anchor',(LD.anchorG*100).toFixed(0)+'% margin',`typed, at ${units(LD.anchorQ)}, on the floor`):sR('Anchor',LD.anchorX.toFixed(3)+'x',`typed, at ${units(LD.anchorQ)} on cogs`)}
       ${sR('Taper',(sT.b!=null?sT.b.toFixed(3):NIL),sT.b!=null?`fitted to ${esc(sSup)}&rsquo;s quote ladder${sT.r2!=null?`, r&sup2; ${sT.r2.toFixed(2)}`:''}, ${units(LD.at.lo)} to ${units(LD.at.hi)}${sBor?`; <b>${esc(sOwn)}&rsquo;s own ladder is on the book and is not the one this is fitted to</b>`:''}`:'no supplier ladder to fit')}
       ${sR('Ceiling',LD.ceiling.toFixed(2)+'x','does not bind at any printed size')}
-      ${sC.rule==='latestCogs'?sR('Floor','COGS',`${fmt(sC.effEx)} a unit${sC.latest?(sC.latest.lots?`, ${newestUnits(sC.latest.units)}: ${lotsTaken(sC.latest.lots,true)}`:`, the latest purchase${sC.latest.rid?' '+esc(sC.latest.rid):''}: ${fmt(sC.latest.quote)} quote plus ${fmt(sC.latest.freight)} freight over ${units(sC.latest.units)}`):''}${sC.floorEx!=null?`; plus ${(sC.nrs*100).toFixed(1)}% for the units that left unpaid${nrsWhen(sC)}, ${fmt(sC.floorEx)} a unit`:''}; times the size, up to the next RM 5; no ${sC.floorEx!=null?'':'leak, '}delivery or time in it`)
+      ${sC.rule==='latestCogs'?sR('Floor','COGS',`${fmt(sC.effEx)} a unit${sC.latest?(sC.latest.lots?`, ${newestUnits(sC.latest.units)}: ${lotsTaken(sC.latest.lots,true)}`:`, the latest purchase${sC.latest.rid?' '+esc(sC.latest.rid):''}: ${fmt(sC.latest.quote)} quote plus ${fmt(sC.latest.freight)} freight over ${units(sC.latest.units)}`):''}${sC.floorEx!=null?`; plus ${floorAddsWhen(sC)}, ${fmt(sC.floorEx)} a unit`:''}; times the size, up to the next RM 5; no ${sC.floorEx!=null?'':'leak, '}delivery or time in it`)
         :sR('Floor','break-even',`${fmt(sC.effEx)} a unit after the leak, from the last three lots and the last three counts; delivery and his time are not in it`)}
       ${sC.rule==='latestCogs'&&sC.shrink>=RULES.leakInfoFrom?sR('After the leak',fmt(sC.afterLeak),`information only: ${(sC.shrink*100).toFixed(0)}% of what is bought never sells; nothing prices off it`):''}
       <!-- round 5: the asks' own markups, for the board-column reason: the curve ends read
@@ -23467,7 +23680,7 @@ function tabPricing(){
       ${sSZ.map(q=>{const L=priceLadder(q);const cogs=L.cogs,fl=L.floor.total,g=L.marginX;const raw=g!=null?fl/(1-g):null;
         return `<tr><td class="l salt-table__label">${units(q)}</td><td class="mono">${fmt(cogs)}</td><td class="mono">+${fmt(fl-cogs)}</td><td class="mono"><b>${fmt(fl)}</b></td><td class="mono">${g!=null?(g*100).toFixed(1)+'%':NIL}</td><td class="mono">${raw!=null?fmt(raw):NIL}</td><td class="mono"><b>${fmt0(L.ask.total)}</b>${L.ask.lawStepped?' <span class="iref">stepped</span>':''}</td></tr>`;}).join('')}
     </tbody></table></div>
-    <div class="dsc" style="margin-top:8px">${sC.rule==='latestCogs'?`COGS is ${fmt(sC.landed)} a unit off ${sC.latest&&sC.latest.lots?newestUnits(sC.latest.units):'the latest purchase'}, quote plus freight; the Floor is ${sC.floorEx!=null?`${fmt(sC.floorEx)} a unit, COGS plus ${(sC.nrs*100).toFixed(1)}% for the units that left unpaid${nrsWhen(sC)},`:'that'} times the size, up to the next RM 5; it earns nothing${sC.floorEx!=null?(TIER_RULE[PROD]&&TIER_RULE[PROD].band?(TIER_RULE[PROD].band.median?', and the three curves below are struck on the price your supplier quotes':', the Median Price is struck on COGS and the Ceiling on the price your supplier quotes'):', and the Median Price and the Ceiling are struck on COGS'):' and carries no leak'}.`:`COGS is ${fmt(sC.landed)} a unit landed; the leak adds ${((sC.shrink/(1-sC.shrink))*100).toFixed(1)}% of it, so the floor is ${fmt(sC.effEx)} a unit and earns nothing.`} ${driftBook(PROD)&&TIER_RULE[PROD].band&&TIER_RULE[PROD].band.median?(()=>{const B=TIER_RULE[PROD].band,ends=(r)=>{const p=(r||[]).slice().sort((x,y)=>x[0]-y[0]);return p.length?`${fmt(p[0][1])} a unit at ${units(p[0][0])} to ${fmt(p[p.length-1][1])} at ${units(p[p.length-1][0])}`:NIL;};return `Three curves set the price, each a rate a unit falling in the log of size and moving with your supplier's 12.5-unit price: -100% from ${ends(B.low.rates)}, the Median Price from ${ends(B.median.rates)} and the Ceiling from ${ends(B.ceiling.rates)}, each order total down to the RM 5. A customer's % is a place between them; the Median Price and the Ceiling are held over the Floor, a discount may go under it, and a partner pays their own schedule, never under COGS.`;})():driftBook(PROD)?(()=>{const pts=(TIER_RULE[PROD].points||[]).slice().sort((x,y)=>x[0]-y[0]),p0=pts[0],p1=pts[pts.length-1];return `The Median Price is the Floor times a multiple sliding in the log of size from ${p0?p0[1]:NIL} at ${p0?units(p0[0]):NIL} to ${p1?p1[1]:NIL} at ${p1?units(p1[0]):NIL}, down to the RM 5, lifted so its margin never falls under a smaller size's, and held between the Floor and ${TIER_RULE[PROD].ceilingX} times it. A customer's % lifts the multiple at every size. The margin columns are the old derived price, for reference.`;})():TIER_RULE[PROD]?`The Median Price is the one price he typed for the size, held between the Floor and ${TIER_RULE[PROD].ceilingX} times it.`:'The ask is rounded up to the ten, then may step down to keep the rate from rising with size, never below its floor.'}</div>
+    <div class="dsc" style="margin-top:8px">${sC.rule==='latestCogs'?`COGS is ${fmt(sC.landed)} a unit off ${sC.latest&&sC.latest.lots?newestUnits(sC.latest.units):'the latest purchase'}, quote plus freight; the Floor is ${sC.floorEx!=null?`${fmt(sC.floorEx)} a unit, COGS plus ${floorAddsWhen(sC)},`:'that'} times the size, up to the next RM 5; it earns nothing${sC.floorEx!=null?(TIER_RULE[PROD]&&TIER_RULE[PROD].band?(TIER_RULE[PROD].band.median?', and the three curves below are struck on the price your supplier quotes':', the Median Price is struck on COGS and the Ceiling on the price your supplier quotes'):', and the Median Price and the Ceiling are struck on COGS'):' and carries no leak'}.`:`COGS is ${fmt(sC.landed)} a unit landed; the leak adds ${((sC.shrink/(1-sC.shrink))*100).toFixed(1)}% of it, so the floor is ${fmt(sC.effEx)} a unit and earns nothing.`} ${driftBook(PROD)&&TIER_RULE[PROD].band&&TIER_RULE[PROD].band.median?(()=>{const B=TIER_RULE[PROD].band,ends=(r)=>{const p=(r||[]).slice().sort((x,y)=>x[0]-y[0]);return p.length?`${fmt(p[0][1])} a unit at ${units(p[0][0])} to ${fmt(p[p.length-1][1])} at ${units(p[p.length-1][0])}`:NIL;};return `Three curves set the price, each a rate a unit falling in the log of size and moving with your supplier's 12.5-unit price: -100% from ${ends(B.low.rates)}, the Median Price from ${ends(B.median.rates)} and the Ceiling from ${ends(B.ceiling.rates)}, each order total down to the RM 5. A customer's % is a place between them; the Median Price and the Ceiling are held over the Floor, a discount may go under it, and a partner pays their own schedule, never under COGS.`;})():driftBook(PROD)?(()=>{const pts=(TIER_RULE[PROD].points||[]).slice().sort((x,y)=>x[0]-y[0]),p0=pts[0],p1=pts[pts.length-1];return `The Median Price is the Floor times a multiple sliding in the log of size from ${p0?p0[1]:NIL} at ${p0?units(p0[0]):NIL} to ${p1?p1[1]:NIL} at ${p1?units(p1[0]):NIL}, down to the RM 5, lifted so its margin never falls under a smaller size's, and held between the Floor and ${TIER_RULE[PROD].ceilingX} times it. A customer's % lifts the multiple at every size. The margin columns are the old derived price, for reference.`;})():TIER_RULE[PROD]?`The Median Price is the one price he typed for the size, held between the Floor and ${TIER_RULE[PROD].ceilingX} times it.`:'The ask is rounded up to the ten, then may step down to keep the rate from rising with size, never below its floor.'}</div>
     ${sFlat>=2?`<div class="insight salt-insight" style="border-left-color:var(--gold)"><b>The taper stops at ${units(LD.at.hi)}, so ${sFlat} of the ${sSZ.length} printed sizes carry the same ${sHi.markupX.toFixed(2)}x.</b></div>`
       :''}`;})()}
     ${marketPanels()}

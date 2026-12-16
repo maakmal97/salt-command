@@ -91,13 +91,31 @@ export async function withEdit(file, text, fn) {
   process.prependListener("exit", back);
   try {
     writeFileSync(file, text);
-    if (readFileSync(file, "utf8") !== text) throw new Error(`${rel(file)}: the edit did not land`);
+    if (Buffer.isBuffer(text) ? !readFileSync(file).equals(text) : readFileSync(file, "utf8") !== text) throw new Error(`${rel(file)}: the edit did not land`);
     return await fn();
   } finally {
     back();
     process.off("exit", back);
     if (!readFileSync(file).equals(bytes)) throw new Error(`${rel(file)} was not put back byte for byte`);
   }
+}
+
+/* R0 OF THE RUST PLAN (15 Dec 2026): A NEEDLE IN THE CRATE. The mutated source is compiled in the lane, into the lane's own target
+   folder, and the binary the run loads (engine-rs/pkg/salt_engine.wasm) is the mutated one for that run only; the source and the
+   binary are both put back byte for byte after, so a later mutation in the same lane reads the committed engine. A compile that
+   fails is a refusal, never a red: a needle the compiler refuses proves nothing about a check. Needs cargo in the lane. */
+export async function withCrateEdit(root, file, text, fn) {
+  const bin = join(root, "engine-rs", "pkg", "salt_engine.wasm");
+  return withEdit(file, text, async () => {
+    const t0 = Date.now();
+    const out = spawnSync("cargo", ["build", "--release", "--locked", "--target", "wasm32-unknown-unknown", "--target-dir", join(root, "engine-rs", "target")],
+      { cwd: join(root, "engine-rs"), encoding: "utf8" });
+    if (out.status !== 0) throw new Error(`the mutated crate does not compile: ${String(out.stderr || out.error || "").trim().split("\n").slice(-3).join(" ")}`);
+    const built = readFileSync(join(root, "engine-rs", "target", "wasm32-unknown-unknown", "release", "salt_engine.wasm"));
+    const r = await withEdit(bin, built, fn);
+    r.rebuildS = (Date.now() - t0) / 1000;
+    return r;
+  });
 }
 
 /* THE LINES A FOLD WRITES IN A MASTER, as tools/fold.mjs apply() writes them: the BOOK block, the evolution array, the stamp */
@@ -179,7 +197,8 @@ export function copyCheckout(from, to, gitDir, mutDirs = new Set()) {
       symlinkSync(srcPath, dstPath, "junction");
       continue;
     }
-    cpSync(srcPath, dstPath, { recursive: true, filter: (src) => src !== join(shards, "tmp") && !(dirname(src) === shards && /^\.shard-.+\.mjs$/.test(src.slice(shards.length + 1))) });
+    /* engine-rs/target: the crate's build output, never read by a run; a lane that mutates the crate builds into its own (rebuildLane) */
+    cpSync(srcPath, dstPath, { recursive: true, filter: (src) => src !== join(shards, "tmp") && src !== join(from, "engine-rs", "target") && !(dirname(src) === shards && /^\.shard-.+\.mjs$/.test(src.slice(shards.length + 1))) });
   }
   if (existsSync(join(shards, "tmp"))) copyLoose(join(shards, "tmp"), join(to, "test", "tmp"));
   if (existsSync(join(from, "node_modules"))) symlinkSync(join(from, "node_modules"), join(to, "node_modules"), "junction");
@@ -272,7 +291,7 @@ if (isMain) {
   const report = (m, r) => {
     const st = stateOf(r), head = { red: "red      ", green: "UNNOTICED", crashed: "crashed  " }[st] + " " + m.name + ": ";
     if (st === "crashed") console.log(head + (r.lines.find((l) => /Error/.test(l)) || r.lines.filter((l) => l.trim()).pop() || tally(r)).trim().slice(0, 200));
-    else console.log(head + tally(r) + (st === "green" && r.res.pass < base.res.pass ? `: ${base.res.pass - r.res.pass} fewer checks ran` : ""));
+    else console.log(head + tally(r) + (r.rebuildS != null ? `, the crate rebuilt in ${r.rebuildS.toFixed(1)} s with the run` : "") + (st === "green" && r.res.pass < base.res.pass ? `: ${base.res.pass - r.res.pass} fewer checks ran` : ""));
     if (st === "red") for (const l of r.lines.filter((x) => /^\s*FAIL: /.test(x))) console.log("  " + l.trim().slice(0, 200));
     return r;
   };
@@ -286,6 +305,8 @@ if (isMain) {
     const envIn = (root) => ({ ...envFor(master), ...(process.env.SALT_BOOK === frozenBook ? { SALT_BOOK: join(root, rel(frozenBook)) } : {}) });
     const done = pool(inCheckout.map((m) => (root) => {
       const file = join(root, rel(m.path));
+      /* SALT_CRATE_LANE: the crate's sources no longer match its lock in this lane, so a check of the lock stands down (W4 has its own needle) */
+      if (rel(m.path).startsWith("engine-rs/")) return withCrateEdit(root, file, mutate(readFileSync(file, "utf8"), m), () => run({ ...envIn(root), SALT_CRATE_LANE: "1" }, root));
       return withEdit(file, mutate(readFileSync(file, "utf8"), m), () => run(envIn(root), root));
     }), lanes, async (n) => {
       const mutDirs = new Set(inCheckout.map((m) => rel(m.path).split("/")[0]));

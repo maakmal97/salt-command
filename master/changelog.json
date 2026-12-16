@@ -1,5 +1,79 @@
 [
  {
+  "v": "v1608",
+  "d": "16 Dec 2026",
+  "t": "THE NAMES PANEL OPENS ONE WAY",
+  "n": [
+   "<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.",
+   "<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.",
+   "<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."
+  ]
+ },
+ {
+  "v": "v1607",
+  "d": "16 Dec 2026",
+  "t": "THE BOOK'S STATE IS ONE NUMBER",
+  "n": [
+   "<b>S2's counter.</b> Every place that changes the book raises one number: the overlay, a served Book, a restock date that moved and a party added to the roster. A walk outside a render that reads otherwise raises it too, so a missed writer is still caught. Nothing on the Desk changes and no figure moves; the compiled engine and the kept walk will read it later."
+  ]
+ },
+ {
+  "v": "v1606",
+  "d": "16 Dec 2026",
+  "t": "EVERY PHONE, TABLET, LAPTOP AND BROWSER TOLD ITS OWN WAY",
+  "n": [
+   "<b>THE DESK INSTALLS AS AN APP AGAIN.</b> Behind the sign-in, Chrome, Edge, Brave and Samsung Internet could not read the Desk's app details, so Add to Home screen made a shortcut that opened in a browser tab. The Desk now asks for them signed in, so each offers a real install.",
+   "<b>A TABLET OR A LAPTOP TURNS SALT ADMIN AND THE COUNTER.</b> Saved as apps they were held upright; they now turn with the screen.",
+   "<b>THE IPHONE'S CLOCK READS IN LIGHT MODE.</b> A saved Salt Admin or Counter drew the clock and battery in white over the pale light page. The bar now takes the page's own colour for light or dark, with the clock in the colour that reads on it. Re-add the icon once to take this.",
+   "<b>ONE COLOUR FOR THE APP'S OPENING SCREEN.</b> Salt Admin and the Counter open on Ambient's dark ground, the one their page draws, not the old black. The Desk tells the browser it is dark before it draws, so Chrome's own darkening leaves it alone.",
+   "<b>NOTIFICATIONS: THE WAY FOR THIS DEVICE.</b> When notifications are blocked, each surface names where this device keeps the switch: Settings, Notifications on a saved iPhone app; App info on an installed Android app; the site's own settings in Chrome, Edge, Brave, Samsung Internet and Firefox, and the phone's own switch for that browser; Safari's Websites on a Mac; Google's push service in Brave on a computer.",
+   "<b>SAVING AS AN APP: THE WAY FOR THIS BROWSER.</b> Salt Admin and the Desk say how this browser saves them until they are saved; the Counter adds Edge and Firefox on Android and Safari on a Mac to its guide.",
+   "<b>WHAT NO PAGE CAN CHANGE.</b> Samsung Internet's own Dark mode repaints every page with its own colours, whatever the page draws. For the true colours there, turn off Dark mode for web pages in Samsung Internet's settings, or open the saved app."
+  ]
+ },
+ {
+  "v": "v1605",
+  "d": "16 Dec 2026",
+  "t": "EVERY BOOK'S FLOOR IS ALL IT COSTS TO SELL A UNIT",
+  "n": [
+   "<b>GIFTS LEAVE SALT'S FLOOR, MONEY ON CREDIT JOINS IT.</b> Salt's Floor is the supply cost plus the units that left unpaid (the count shortfall and write-offs, gifts and reward cover now out) and the days customers take to pay, at 40% a year. It falls about 2% from 2 units: 12.5 units RM 840 to RM 820. Your answer 1 of 25 Nov 2026.",
+   "<b>OIL AND RICE CARRY A FIXED 20% SHRINK.</b> Your ask 9: in place of their measured shares. Oil's Floor at 50 units rises over your RM 450, so 50 units of oil is RM 470 for every customer, as the plan said. Rice at 10 units RM 35 to RM 40. Candy carries none until you have checked its count; gas none measured.",
+   "<b>CREDIT TIPS A FEW FLOORS ONE RM 5 STEP.</b> On candy and gas a Floor that sat on an exact RM 5 moves up one step (gas at 1 unit RM 50 to RM 55). No price on your boards moves.",
+   "<b>DELIVERY AND HANDLING ARE READY, AT NOUGHT.</b> A figure an order, added to the Floor alone, never to the Median Price, the Ceiling or COGS, once you type one (ask 2).",
+   "<b>THE FLOOR STANDS STILL BETWEEN MEASURES.</b> The credit, like the shrink, is read as the book stood at its last count, loss or landed lot, so trading moves no Floor.",
+   "<b>THE WORDS SAY WHAT IT IS MADE OF.</b> Pricing on the Desk, the drafter's Floor note and Salt Admin's trade reading name the shrink and the credit, for example 16.4% for the units that left unpaid and 0.14% for money on credit.",
+   "<b>NOT BUILT, BY YOUR PICK OF 16 DEC 2026.</b> The plan's 8-week list test and its moves: the dynamic Median you chose on 13 Dec takes salt's price."
+  ]
+ },
+ {
+  "v": "v1604",
+  "d": "16 Dec 2026",
+  "t": "NOTIFICATIONS FOLLOW A CHANGED KEY, AND THE DESK ASKS WITH THE TAP",
+  "n": [
+   "<b>A CHANGED KEY IS FOLLOWED.</b> If the site's notification key is ever replaced, a phone subscribed with the old one is subscribed again with the new one: Salt Admin and the Desk do it on opening with no tap, the Counter at its next Turn on. Before, the phone said On and never rang.",
+   "<b>THE DESK ASKS WITH THE TAP.</b> Alert me now asks the browser at the moment of the tap, as Salt Admin and the Counter have since v1601, and a worker that never starts no longer holds its buttons.",
+   "<b>NO QUESTION FOR NOTHING.</b> Salt Admin reads the site's key when it opens, and the Counter after its first read, so a site with no key is not asked for and a Block given then cannot stick.",
+   "<b>ONE TEST RACE FIXED.</b> The Desk socket section waited only for the jobs it saw first, so it was red on a slower machine. The desk is unchanged by it."
+  ]
+ },
+ {
+  "v": "v1603",
+  "d": "16 Dec 2026",
+  "t": "A CASH HOLD SHOWS ITS CONTROLS AT EVERY STAGE",
+  "n": [
+   "<b>CASH HOLD.</b> Salt Admin draws Retry cash (and Discard hold on an order written off) wherever a hold sits on an open order's card, Agreed, placed or under Agree again as at Ready; the rest of the card stays shut under it, and a landed Retry's line shows there too."
+  ]
+ },
+ {
+  "v": "v1602",
+  "d": "16 Dec 2026",
+  "t": "A LOCALITY TYPED BY HAND FILES IN THE LIST'S OWN SPELLING",
+  "n": [
+   "<b>ONE SPELLING PER PLACE.</b> A locality typed at Add ID, Amend ID or Place on the map, in Salt Admin or on the Desk, is now filed in the place list's own spelling: the official list first, then one already filed, else the words tidied with short forms such as Kg and Tmn spelled out. What a place is accepted as is unchanged.",
+   "<b>PERAK AND MELAKA READY TO LIST.</b> The place list and gazetteer builders now take Perak and Melaka. The lists themselves are not rebuilt in this version: that needs GeoNames' Malaysia file, run on the laptop."
+  ]
+ },
+ {
   "v": "v1601",
   "d": "16 Dec 2026",
   "t": "NOTIFICATIONS TURN ON FROM AN INSTALLED APP ON ANDROID",

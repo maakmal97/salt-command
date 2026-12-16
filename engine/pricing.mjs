@@ -153,8 +153,13 @@ function costStack(I){
   if(ruled)eff=+(lot*(1+ +CR.pct/100)).toFixed(6);
   else if(landedRule)eff=+landed.toFixed(6);
   const exRate=ruled?+(lot*(1+ +CR.pct/100)).toFixed(6):(landedRule?+landed.toFixed(6):+yielded.toFixed(6));
+  /* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (PROFIT_RULE): I.credit is money out on credit, a share of the PRICE (the snapshot's creditShare), so the
+     Floor's rate is divided by one less it: the Floor is the price at which the supply cost, the shrink and the credit are all paid. A fixed
+     shrink (I.nrs.fixed, oil and rice at 20%) rides as the measured one does and says so: `nrsFixed`. Neither moves effEx, costTotal or COGS. */
+  const crd=(I.credit&&+I.credit.share>0&&isFinite(+I.credit.share))?Math.min(0.5,+I.credit.share):0;   /* held at half the price: a Floor never doubles on credit */
   /* 11 Nov 2026, his answer H: `nrsAt` and `nrsBy`, the day the share was last measured and what measured it (a count, a loss, a lot), for the words */
-  return Object.assign(nrs>0?Object.assign({nrs:nrs,floorEx:+(exRate*(1+nrs)).toFixed(6)},I.nrs.at?{nrsAt:String(I.nrs.at),nrsBy:I.nrs.by||null}:{}):{},{rule:(CR&&CR.kind)?CR.kind:null,rulePct:ruled?+CR.pct:null,rulePlaceholder:!!(ruled&&CR.placeholder),
+  return Object.assign(nrs>0||crd>0?Object.assign({floorEx:+(exRate*(1+nrs)/(1-crd)).toFixed(6)},nrs>0?{nrs:nrs}:{},nrs>0&&I.nrs.fixed?{nrsFixed:true}:{},
+          nrs>0&&I.nrs.at?{nrsAt:String(I.nrs.at),nrsBy:I.nrs.by||null}:{},crd>0?{credit:crd,creditDays:+I.credit.days||0}:{}):{},{rule:(CR&&CR.kind)?CR.kind:null,rulePct:ruled?+CR.pct:null,rulePlaceholder:!!(ruled&&CR.placeholder),
           /* 25 Nov 2026: and the lots a small lot was blended with (latestCogs), only when there are any, for the words that name them */
           latest:LC?Object.assign({rid:LC.rid||null,date:LC.date||null,quote:+LC.quote,freight:+LC.freight||0,units:+LC.units},Array.isArray(LC.lots)?{lots:LC.lots}:{}):null,
           afterLeak:+yielded.toFixed(4),
@@ -353,13 +358,25 @@ const FLOOR_TO_FALLBACK=5;
 function floorTotal(q,C,P,eff,opts){
   /* 10 Nov 2026: the Floor's own rate where the stack carries one (floorEx, the non-revenue share on top); a rate a caller states wins */
   const per=eff!=null?eff:(C&&C.floorEx!=null?C.floorEx:null);
-  const t=costTotal(q,C,P,per,opts), to=(P&&P.floorTo>0)?+P.floorTo:FLOOR_TO_FALLBACK;
+  /* 16 Dec 2026, the profit engine's Floor: delivery and handling an order (P.perOrder, nought until he types them) on the Floor alone; a caller
+     stating a rate (floorBase, the COGS Floor) leaves it out, so the Median, the Ceiling and COGS never carry it */
+  const t=costTotal(q,C,P,per,opts)+(eff==null&&P&&+P.perOrder>0?+P.perOrder:0), to=(P&&P.floorTo>0)?+P.floorTo:FLOOR_TO_FALLBACK;
   return +(Math.ceil(t/to-1e-6)*to).toFixed(2);
 }
 /* 10 NOV 2026, HIS ANSWER "FLOOR FIRST, SET AND CEILING TO BE DETERMINED": the COGS Floor, COGS times the size up to the next RM 5,
    as floorTotal was for every book until that day. The Set Price's multiples and the Ceiling are struck on THIS, so a Floor that
    carries the non-revenue share moves the Floor and no customer's price, except one it would leave under the Floor (a partner's
    price reads COGS and his schedule, never the share, since 04 Dec 2026). Equal to floorTotal on a book whose stack has no floorEx. */
+/* 16 Dec 2026, the profit engine's Floor: what the Floor adds to COGS, in his words, the one place they are made (the Desk's Pricing, the drafter,
+   Salt Admin): "16.4% for the units that left unpaid and 0.14% for money on credit"; '' where it adds nothing. `when`, the Desk's words for
+   the day a measured share was read, follows that share alone */
+function floorAdds(C,when){
+  if(!C)return '';
+  const pc=v=>+(v*100).toFixed(1)+'%',out=[];
+  if(+C.nrs>0)out.push(C.nrsFixed?'a fixed '+pc(C.nrs)+' shrink':pc(C.nrs)+' for the units that left unpaid'+(when||''));
+  if(+(C.credit*100).toFixed(2)>0)out.push(+(C.credit*100).toFixed(2)+'% for money on credit');   /* to the hundredth: a day or two of credit is a tenth of a point */
+  return out.join(' and ');
+}
 function floorBase(q,C,P){return floorTotal(q,C,P,C.effEx!=null?C.effEx:C.eff);}
 /* The reference prices at any size. The floor is exact, because rounding a floor down would put
    it under itself; the ask rounds UP to the ten, which is the house rule. MARGIN IS STRUCK ON THE
@@ -963,7 +980,7 @@ function friendAt(pricing,product,qty){
 
 return {cardAt:cardAt,medianAt:medianAt,friendAt:friendAt,costStack:costStack,buyTaper:buyTaper,ladderMarkup:ladderMarkup,ladderMargin:ladderMargin,ladderCogs:ladderCogs,
         ladderRound:ladderRound,ladderWalk:ladderWalk,ladderAsk:ladderAsk,lotCost:lotCost,
-        floorTotal:floorTotal,floorBase:floorBase,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
+        floorTotal:floorTotal,floorBase:floorBase,floorAdds:floorAdds,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
         setMultiple:setMultiple,withPoints:withPoints,driftOk:driftOk,pctBook:pctBook,driftMultiple:driftMultiple,shareAt:shareAt,LIFT_MIN:LIFT_MIN,LIFT_MAX:LIFT_MAX,
         liftRange:liftRange,rangeSay:rangeSay,unitOf:unitOf,unitOk:unitOk,bandCeiling:bandCeiling,bandCurves:bandCurves,curveRate:curveRate,bandTop:bandTop,bandPct:bandPct,driftWalk:driftWalk,driftAt:driftAt,autoDrift:autoDrift,suggestPct:suggestPct,suggestWhy:suggestWhy,
         gridOf:gridOf,gridSizes:gridSizes,onGrid:onGrid,walkSizes:walkSizes,fixedWalk:fixedWalk,partnerRate:partnerRate,partnerTotal:partnerTotal,quoteAt:quoteAt,quoteGrid:quoteGrid};

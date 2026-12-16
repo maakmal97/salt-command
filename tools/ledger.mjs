@@ -65,6 +65,7 @@ const NOT_LEDGER = new Set([
   "QR_ENGINE" /* v564: the third inlined module, engine/qr.mjs. Functions and the format's own
      constant tables; a QR is drawn from an address, and the address is not held here. */,
   "GEO_ENGINE" /* 20 Oct 2026: the inlined distance, engine/geo.mjs, one function; points are not held here. */,
+  "DEVICE_ENGINE" /* 16 Dec 2026: the inlined device reading, engine/device.mjs, its functions and its words; holds nothing of the book. */,
   "PB_A4" /* v564: the page size the board sheet's PDF is written onto, in points. A measurement of
      paper, not of anything that happened. */,
   "MOD_LABEL", "MOD_RM", "MOD_UNITS" /* v748: what a corrected field is called on the page, and which
@@ -79,6 +80,7 @@ const NOT_LEDGER = new Set([
      data-shaped and equally not a fact about any trade. */, "PRICE_TIERS", "PRICE_MODEL", "PRICE_LOCK", "PXBANDS", "PX",
   "REF", "REF_POINTS", "LADDER", "LADDER_BY" /* round 5: the per-book ladder anchors; a rule, like LADDER itself */,
   "COST_MIN" /* 25 Nov 2026: the fewest units a book's cost is read over, typed per book in engine/rules.mjs; a rule, set by a version */,
+  "PROFIT_RULE" /* 16 Dec 2026: the profit engine's Floor, what a book's demand cost holds, in engine/rules.mjs; a rule, set by a version */,
   "BOOK_LISTS", "BOOK_DOCS", "BOOK_BASES" /* S5d: the page's table of which baked lists and documents a served Book replaces; names of the book's own keys, not a record */,
   "TIER_RULE" /* v641, v642: the rule per book (a stated board, or the Set Price); a rule, like LADDER */,
   "PROFILE_RULE" /* v666: the thresholds a customer's profile is read against; a rule, not a record, like TIER_RULE */,
@@ -98,7 +100,7 @@ const NOT_LEDGER = new Set([
   "AREAS", "AREAS_META", "DISTRICTS", "MAPC" /* v630: the areas the map shades, and its steps; geography, not trade */,
   "GAZ", "GAZ_META" /* v633: the hashed place list; geography, not trade */, "WB_GEO" /* v633: the place being typed on the Enter form */,
   "MAP_METRICS" /* v635: the names of what the map can shade by */, "PLACE_WORDS" /* v680: short forms spelled out in a locality */, "PLACE_LIST" /* v682: the locations to choose from */, "MAP_MON" /* v636: month names for the map's period */,
-  "LEAK_TEST", "BIO_FIELDS", "PROD_META", "builders",
+  "LEAK_TEST", "PROD_META", "builders",   /* BIO_FIELDS left 15 Dec 2026 with the plaintext directory */
 
   /* transient UI state, not persisted anywhere */
   "ledF", "ledSort", "tdRemind", "concSort", "mnOver", "pxOver",   /* v812: Today's reminder texts; v802: jrnF left with the Journal */

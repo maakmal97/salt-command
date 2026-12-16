@@ -211,11 +211,58 @@ function nrsShare(C,p){
   if(!(paid>0)||!(lost>0))return null;
   return Object.assign({share:+(lost/paid).toFixed(6),shortfall:+short.toFixed(2),gifts:+gifts.toFixed(2),writtenOff:+off.toFixed(2),paid:+paid.toFixed(2)},A||{});
 }
+/* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (PROFIT_RULE in engine/rules.mjs): what the book's demand cost holds. */
+function demandRule(C){return ((C.R.PROFIT_RULE||{}).demand)||null;}
+/* the shrink a book's Floor carries: a share he states (`fixed`), else the measured share (nrsShare) where the rule names the book as measured, or
+   where there is no PROFIT_RULE at all (the rule of 10 Nov 2026); null for a book carrying none */
+function floorShrink(C,p){
+  const D=demandRule(C);if(!D)return nrsShare(C,p);
+  const S=(D.shrink||{})[p];if(!S)return null;
+  if(+S.fixed>0&&isFinite(+S.fixed))return {share:+(+S.fixed).toFixed(6),fixed:true};
+  return S.measured?nrsShare(C,p):null;
+}
+/* MONEY ON CREDIT (his answer of 24 Nov 2026): the days from a row's first handover to the day it was paid in full, weighted by its goods, over the
+   rows paid in full on a stated day or by the trail before the day the shrink is measured at (nrsAnchor; today where there is none), so it stands
+   still between those days as the shrink does. Not counted: a row still unpaid, a gift, a reward, a write-off (the shrink's), a cancelled row, a
+   row with an undated handover, and one paid on a day only assumed. Paid ahead reads nought. The share of the price is PRICE_ENGINE.moneyRate
+   times the days over 365. Null with nothing to read or the rule off. */
+function creditShare(C,p){
+  const D=demandRule(C);if(!D||!D.credit||!C.today)return null;
+  const rate=+((C.R.PRICE_ENGINE||{}).moneyRate)||0;if(!(rate>0))return null;
+  const A=nrsAnchor(C,p),by=A?A.at:todayISO(C);
+  const dn=d=>Math.round(dayAt(String(d).slice(0,10)).getTime()/864e5);
+  let w=0,wd=0,n=0;
+  pSales(C.B,p).forEach(s0=>{
+    if(!s0||s0.cancelled||s0.goodwill||s0.rewardOf||s0.defaulted)return;
+    const s=asAt(s0,by),t=POSITION_ENGINE.txDates(s);if(!t.fullPaid||!t.pOn||(t.pSrc!=='stated'&&t.pSrc!=='trail'))return;
+    if(String(t.pOn)>=by)return;
+    const held=POSITION_ENGINE.txHandSteps(s);if(!held.length||held.some(x=>!x.dated||!x.d||String(x.d)>=by))return;
+    const g=POSITION_ENGINE.txGoods(s);if(!(g>0))return;
+    w+=g;wd+=g*Math.max(0,dn(t.pOn)-dn(held[0].d));n++;
+  });
+  if(!(w>0))return null;
+  const days=wd/w;
+  return {share:+(rate*days/365).toFixed(6),days:+days.toFixed(2),rows:n,rate:rate,by:by};
+}
+/* a row as it stood when day `by` began, for the credit (Fable's review of 16 Dec 2026): every trail step dated on or after it taken out, with the
+   cash and the units it moved, so a later payment or handover waits for the next measure as the shrink's rows do. Said: a step undone later,
+   and a stated paidOn or deliveredOn on or after the day (the row is then left out until the next measure). */
+function asAt(s,by){
+  const am=s.amend||[],later=am.filter(a=>a&&a.date&&String(a.date)>=by&&!a.undone);if(!later.length)return s;
+  const cash=later.reduce((t,a)=>t+(+a.cash||0),0),kg=later.filter(a=>a.kind==='Fulfilment'||a.kind==='Correction').reduce((t,a)=>t+(+a.kg||0),0);
+  return Object.assign({},s,{amend:am.filter(a=>later.indexOf(a)<0),cash:+((+s.cash||0)-cash).toFixed(2),deliveredQty:+((+s.deliveredQty||0)-kg).toFixed(4)});
+}
+/* DELIVERY AND HANDLING (ask 2): what an order carries, nought until he types a figure: handling, plus delivery times the delivered share */
+function demandPerOrder(C,p){
+  const D=demandRule(C);if(!D)return 0;
+  const del=+D.deliveryRM||0,hand=+D.handlingRM||0;
+  return +(hand+(del>0?del*delShare(C,p).v:0)).toFixed(2);
+}
 /* the records the pricing engine takes */
 function inputs(C,p){
   const R=C.R,o=C.over||{cost:null,shrink:null};
-  const nr=nrsShare(C,p);
-  return Object.assign(nr?{nrs:nr}:{},{prod:p, lockOn:R.PRICE_LOCK_ON, lockState:priceLockState(C,p), lockBase:R.PRICE_LOCK[p]||null,
+  const nr=floorShrink(C,p),cr=creditShare(C,p);
+  return Object.assign(nr?{nrs:nr}:{},cr&&cr.share>0?{credit:cr}:{},{prod:p, lockOn:R.PRICE_LOCK_ON, lockState:priceLockState(C,p), lockBase:R.PRICE_LOCK[p]||null,
     over:{cost:o.cost,shrink:o.shrink}, lot:latestLot(C,p), meanLot:meanLotQty(C,p), quoteRate:quoteRate(C,p),
     repl:replRate(C,p), freightRate:freightRate(C,p), leak:leakCharge(C,p),
     costRule:(C.B.costRule||{})[p]||null,
@@ -229,7 +276,7 @@ function inputs(C,p){
    out: the evidence (a past sale's place, the 90-day reading) is read against the plain Median, never the day's move. */
 function policy(C,p,plain){
   const R=C.R,pq=C.B.quotes[p]||null,mk=plain?null:marketK(C,p),tt=plain?null:testOf(C,p);
-  return Object.assign({LADDER:ladderFor(C,p), minPerUnit:R.PRICE_ENGINE.minPerUnit||0, timePerOrder:R.PRICE_ENGINE.timePerOrder||0, floorTo:(R.RULES&&R.RULES.floorTo)||0, lotFloor:R.PRICE.lotFloor||{},
+  return Object.assign({LADDER:ladderFor(C,p), minPerUnit:R.PRICE_ENGINE.minPerUnit||0, timePerOrder:R.PRICE_ENGINE.timePerOrder||0, perOrder:demandPerOrder(C,p), floorTo:(R.RULES&&R.RULES.floorTo)||0, lotFloor:R.PRICE.lotFloor||{},
     stated:setPricesFor(C,p),
     tierRule:ruleFor(C,p),
     tiers:(pq&&pq.tiers)?pq.tiers:[],
@@ -696,7 +743,7 @@ function pricing(B,R,today,over=null){
 }
 
 return {pSales,pPurch,openingFor,countedFor,posInputs,stockCost,hiddenFor,setPricesFor,sizesFor,shownSizes,shSizes,ladderFor,
-  latestLot,meanLotQty,priceLockState,delShare,avgDelivery,replRate,replCost,quoteRate,freightRate,leakCharge,shrinkRate,nrsShare,heldBefore,
+  latestLot,meanLotQty,priceLockState,delShare,avgDelivery,replRate,replCost,quoteRate,freightRate,leakCharge,shrinkRate,nrsShare,floorShrink,creditShare,demandPerOrder,heldBefore,
   inputs,policy,fiveTiers,figures,
   ruleFor,shelfAt,marketCover,marketPace,marketWalk,marketOf,marketK,marketHeat,marketWhy,marketReplay,priceReading,marketScore,switchOn,
   habitOf,habits,habitMap,sizeWarn,winBack,newBuyers,testOf,testReading,calendarLift,

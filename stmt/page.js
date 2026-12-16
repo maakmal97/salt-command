@@ -42,6 +42,7 @@ import { slotSpan, slotNext, WINDOWS } from "./window.js";
 import { openParts } from "./hours.js";
 import { PLACE_LINK_JS } from "./place-link.js";
 import GEO_ENGINE from "./geo.js";
+import DEVICE_ENGINE from "./device.js";
 import { TEST_USERS, TEST_PASS } from "./testfix.js";
 import { EN, WORDS, fill, fillHtml, unitsIn } from "./words.js";
 
@@ -279,6 +280,10 @@ function keepPage() {
     + wt("p", 'class="kline" id="keepDesk" hidden', "keep.desk", 22)
     /* S3 fix: an Android browser that offers no install, or whose offer was turned down, is shown its own menu's mark */
     + wt("p", 'class="kline" id="keepDroid" hidden', "keep.droid", 22)
+    /* 16 Dec 2026: Edge and Firefox on Android, and Safari on a Mac, each told its own line */
+    + wt("p", 'class="kline" id="keepEdge" hidden', "keep.edge", 22)
+    + wt("p", 'class="kline" id="keepFox" hidden', "keep.fox", 22)
+    + wt("p", 'class="kline" id="keepMac" hidden', "keep.mac", 22)
     + "</section>";
 }
 /* S7 7.3: THIS DEVICE, in Account, ONE CARD: its notifications (drawDevice, where the bell's plain tap lands), the Look, signing
@@ -606,6 +611,14 @@ function aHead(parts, o) {
 /* v1588 part 7 (Fable's place head review M2): a headline that speaks for some parts of its place only names them, as a section does (data-in), so Customers'
    count of accounts stands over Accounts alone; the practice surface draws no Accounts part, so it never shows "Reading." there */
 const aLead = (id, parts) => '<p class="amb-lead" id="' + id + '"' + (parts ? ' data-in="' + parts + '"' : "") + ">Reading.</p>";
+/* 16 Dec 2026: the device engine as the page's script carries it, built once */
+const deviceJs = (words) => "var DEVICE=(function(){var NOTIFY=" + (words ? JSON.stringify(DEVICE_ENGINE.NOTIFY) : "{}") + ",INSTALL=" + (words ? JSON.stringify(DEVICE_ENGINE.INSTALL) : "{}")
+  + ",BROWSER=" + (words ? JSON.stringify(DEVICE_ENGINE.BROWSER) : "{}") + ";\n"
+  + ["deviceOf", "notifyWay", "notifyNone", "notifyFail", "installWay"].concat(words ? ["say"] : []).map((k) => "var " + k + "=" + String(DEVICE_ENGINE[k]) + ";\n").join("")
+  + "return {deviceOf:deviceOf,notifyWay:notifyWay,notifyNone:notifyNone,notifyFail:notifyFail,installWay:installWay," + (words ? "say:say," : "") + "NOTIFY:NOTIFY,INSTALL:INSTALL,BROWSER:BROWSER};})();";
+/* his page carries the engine's words and say(); a customer's the reading functions alone (S13 13.3: every word the Counter draws is a key's
+   in stmt/words.js, a browser's name too, br.<code>) */
+export const DEVICE_JS = deviceJs(true), DEVICE_JS_BARE = deviceJs(false);
 /* 15 NOV 2026, THE MOVE TO AMBIENT (his answers of 14 Nov 2026: light and dark follow each device). ONE HEAD FOR EVERY PAGE THE SITE SERVES:
    no data-theme on the root, so Ambient follows the device; the page says it is drawn for both schemes, and the browser bar takes Lagoon's
    base in each (AMB_THEME, read out of the carried tokens by tools/stmt-style.mjs, never typed). The Night and Tide head script, its store
@@ -770,7 +783,10 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
     + '<link rel="apple-touch-icon" href="' + (owner ? "/icon-key.png" : "/icon.png") + '">'
     + '<meta name="apple-mobile-web-app-capable" content="yes">'
     + '<meta name="mobile-web-app-capable" content="yes">'
-    + '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
+    /* 16 Dec 2026 (his word: light and dark differ between devices): black-translucent draws the iPhone's clock WHITE over the page,
+       whatever the page is, so a saved Salt Counter or Salt Admin in light mode showed a white clock on Lagoon's pale ground. default
+       gives the bar the page's theme-color for the device's mode, with the clock in the colour that reads on it */
+    + '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
     /* his page is Salt Admin, as its manifest says; the customer's is Salt Counter */
     + '<meta name="apple-mobile-web-app-title" content="' + (owner ? "Salt Admin" : "Salt Counter") + '">'
     + "<title>" + (owner ? "Salt Admin" : "Salt Counter") + "</title>"
@@ -940,7 +956,9 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         /* 15 Nov 2026: This device holds the one unlock and his notifications; light and dark follow the device (his answer of 14 Nov 2026) */
         + '<div id="oLook" class="amb-stack" data-in="shop.device"><h2 id="oLookTitle" class="amb-vh">This device</h2>'
         + '<div class="amb-settings adevice"><ul class="amb-settings__list">' + vaultRow() + (test ? "" : alertRow()) + "</ul></div>"
-        + (test ? "" : '<p class="msg adev-note" id="alertNote" role="status"></p>') + "</div>"
+        + (test ? "" : '<p class="msg adev-note" id="alertNote" role="status"></p>')
+        /* 16 Dec 2026: until Salt Admin is saved as an app on this device, how this browser saves it (owner.js keepNote) */
+        + (test ? "" : '<p class="msg adev-note" id="keepNoteA" hidden></p>') + "</div>"
         + "</div></div>"
         + '<p class="msg" id="rmsg" role="status" aria-live="polite"></p></main>'
         + '<div class="amb-dock"><div id="apBar" class="apbar" hidden></div><nav class="amb-tabbar" aria-label="Salt Admin">' + (test ? TEST_PLACES : ADMIN_PLACES).map(placeBtn("amb-tab", (m, w, p) =>
@@ -1072,6 +1090,9 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
       /* S13 13.3: every word by key, both tables, and the functions that fill them, the page's own; the marks for a
          sentence the script words again. By function, so a $ in a word is kept as typed; "<" escaped, as the notice is */
       .replace("__WORDS__", () => JSON.stringify(WORDS).replace(/</g, "\\u003c"))
+      /* 16 Dec 2026: the device engine, its functions carried as their own source and its words as data (each function reads only its arguments
+         and these three tables) */
+      .replace("/*__DEVICE__*/", () => (owner ? DEVICE_JS : DEVICE_JS_BARE))
       .replace("/*__FILL__*/", () => [fill, fillHtml, unitsIn, glyphOf].map(String).join("\n"))
       .replace("__GLS__", () => JSON.stringify(GLYPH))
       /* S6 6.4: the pay sheet's marks, one a rail */
@@ -1293,6 +1314,10 @@ const CLIENT_JS = `
   /* already kept as an app: nothing teaches how to keep it (v693) */
   var STANDALONE=false;
   try{ STANDALONE=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }catch(e){}
+  /* 16 Dec 2026: the device engine (engine/device.mjs, carried as stmt/device.js): this device and browser, and the way to notifications
+     and to saving the app on it; a customer's page carries its functions alone, every word it draws being a key's */
+  /*__DEVICE__*/
+  var DEVD=DEVICE.deviceOf({ua:UA, platform:navigator.platform, touch:navigator.maxTouchPoints, standalone:STANDALONE, brave:!!navigator.brave});
   /* ---- S13 13.3 (his D12 of 24 Sep 2026): EVERY WORD BY KEY, from one table a language (stmt/words.js) ----------------
      tw(k,s) is a key's words with its slots filled, twh(k,s) the same as markup, and a key the reader's language lacks is
      English's, never the key's name. A slot may be a function of the language its words were found in, so a date or a
@@ -1768,7 +1793,9 @@ const CLIENT_JS = `
   function keepMode(){
     if(!keepOffer()) return '';
     if(INAPP) return 'none';
-    return IOS?'ios':keepDone?'done':bip?'install':SAMSUNG?'samsung':(DESKTOP&&CHROMIUM)?'desk':ANDROID?'droid':'none';
+    /* 16 Dec 2026: Edge and Firefox on Android name their own menu's line, and Safari on a Mac adds to the Dock (the device engine's way) */
+    var w=DEVICE.installWay(DEVD);
+    return IOS?'ios':keepDone?'done':bip?'install':SAMSUNG?'samsung':w==='droidEdge'?'edge':w==='droidFirefox'?'fox':w==='macSafari'?'mac':(DESKTOP&&CHROMIUM)?'desk':ANDROID?'droid':'none';
   }
   function drawKeep(){
     if(!keepCardEl) return;
@@ -1783,6 +1810,9 @@ const CLIENT_JS = `
     document.getElementById('keepSam').hidden=mode!=='samsung';
     document.getElementById('keepDesk').hidden=mode!=='desk';
     document.getElementById('keepDroid').hidden=mode!=='droid';
+    document.getElementById('keepEdge').hidden=mode!=='edge';
+    document.getElementById('keepFox').hidden=mode!=='fox';
+    document.getElementById('keepMac').hidden=mode!=='mac';
     if(mode==='ios'&&!keepTok&&!keepMinting) mintKeep();
   }
   window.addEventListener('beforeinstallprompt', function(ev){ ev.preventDefault(); bip=ev; drawKeep(); drawDevice(); });
@@ -2520,7 +2550,8 @@ const CLIENT_JS = `
     var own=[];
     var on=!!draft.pushed||(pushCan()&&Notification.permission==='granted'&&!!draft.pushDone), said=devNote||noteSaid(draft.pushNote);
     var note=document.getElementById('devNote'), why='';
-    if(!pushCan()){ why=tw(IOS&&!STANDALONE?'push.devIos':'push.devNo'); own.push(devRow(tw('push.h'),why,devValue(tw('push.notHere')))); }
+    /* 16 Dec 2026: why none here, and the way to a browser that takes them, from the device engine (nfy.<code>, stmt/words.js) */
+    if(!pushCan()){ why=tw('nfy.'+DEVICE.notifyNone(DEVD),{browser:tw('br.'+DEVD.browser)}); own.push(devRow(tw('push.h'),why,devValue(tw('push.notHere')))); }
     else if(on) own.push(devRow(tw('push.h'),said||tw('push.devOn'),devSwitch(true,tw('push.h'),devPushOff)));
     else own.push(devRow(tw('push.h'),said||tw('push.devOff'),devSwitch(false,tw('push.h'),devPushOn)));
     /* the line under the list: why there are none on this browser, or what a tap was answered */
@@ -6973,6 +7004,15 @@ const CLIENT_JS = `
       });
     });
   }
+  /* 16 Dec 2026: the site's key as last read, so a tap on a site read as having none is not asked for (its answer would be spent for
+     nothing, and a Block given then stays) */
+  var pushKeyNow=null;
+  /* 16 Dec 2026: a subscription made with a key the site no longer publishes cannot be subscribed over (the browser refuses), and
+     every wake to it is refused; it is dropped, on the site first, and made again. One whose key cannot be read is taken for the same */
+  function pushSame(sub,key){
+    try{ var a=sub&&sub.options&&sub.options.applicationServerKey; if(!a) return true; var x=new Uint8Array(a);
+      if(x.length!==key.length) return false; for(var i=0;i<x.length;i++) if(x[i]!==key[i]) return false; return true; }catch(e){ return true; }
+  }
   async function subscribePush(){
     var mine=ticket;
     draft.pushNote='';   /* S9 fix: a refusal from before is not this try's */
@@ -6982,11 +7022,18 @@ const CLIENT_JS = `
          that silence would waste the one tap. Nothing is installed on a phone whose reader says no.
          15 Dec 2026: and before /push/key too, in the tap's own moment: a Chromium browser (Samsung
          Internet among them) may refuse, unseen, a question put once that moment has passed */
+      if(pushKeyNow&&(!pushKeyNow.key||!pushKeyNow.configured)&&Notification.permission!=='granted'){
+        /* read again behind the answer, so a key set up since is the next tap's */
+        fetch('/push/key',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ pushKeyNow=j||{}; }).catch(function(){ pushKeyNow=null; });
+        draft.pushNote=Wk('push.siteOff'); drawOrder(); return;
+      }
       var asked=Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission());
       var k=await (await fetch('/push/key',{cache:'no-store'})).json();
+      pushKeyNow=k||{};
       if(!k.key||!k.configured){ draft.pushNote=Wk('push.siteOff'); drawOrder(); return; }
       var perm=await asked;
-      if(perm!=='granted'){ draft.pushNote=Wk('push.denied'); drawOrder(); return; }
+      /* 16 Dec 2026: a refusal says where this device and browser keep the switch (the device engine's way, nfy.<code>) */
+      if(perm!=='granted'){ draft.pushNote=perm==='denied'?function(){ return tw('push.denied')+' '+tw('nfy.'+DEVICE.notifyWay(DEVD),{browser:tw('br.'+DEVD.browser)}); }:Wk('push.denied'); drawOrder(); return; }
       var made=await navigator.serviceWorker.register('/sw.js?u='+encodeURIComponent(user));
       /* S1 1.9, 24 SEP 2026: a registration is not yet an active worker, and Chromium refuses to subscribe
          until there is one ("no active Service Worker"); ready resolves once there is.
@@ -6996,6 +7043,8 @@ const CLIENT_JS = `
       if(mine!==ticket) return;
       var raw=atob(k.key.replace(/-/g,'+').replace(/_/g,'/')), key=new Uint8Array(raw.length);
       for(var i=0;i<raw.length;i++) key[i]=raw.charCodeAt(i);
+      var had=reg.pushManager.getSubscription?await reg.pushManager.getSubscription():null;
+      if(had&&!pushSame(had,key)){ try{ await api('/push/unsubscribe',{endpoint:had.endpoint}); }catch(e){} await had.unsubscribe(); }
       var sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:key});
       if(mine!==ticket) return;
       /* S12 12.1: and its two keys, so a wake can say what kind of news it is in words only this phone can read */
@@ -7003,7 +7052,7 @@ const CLIENT_JS = `
       var r=await api('/push/subscribe',{endpoint:sub.endpoint, keys:j&&j.keys?{p256dh:j.keys.p256dh, auth:j.keys.auth}:null});
       if(mine!==ticket) return;
       if(r.body.ok){ draft.pushed=true; draft.pushDone=true; pushOffSet(false); } else { var rb=r.body; draft.pushNote=function(){ return wErr(rb,'push.notRecorded'); }; }
-    }catch(e){ draft.pushNote=Wk('push.fail'); }
+    }catch(e){ draft.pushNote=DEVICE.notifyFail(DEVD)?Wk('nfy.'+DEVICE.notifyFail(DEVD)):Wk('push.fail'); }   /* 16 Dec 2026: Brave on a computer says why */
     drawOrder();
   }
 
