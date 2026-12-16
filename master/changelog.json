@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1610",
+  "d": "17 Dec 2026",
+  "t": "SALT COUNTER AND SALT ADMIN OFFER THE INSTALL ON A GALAXY",
+  "n": [
+   "<b>INSTALL ON SAMSUNG INTERNET AND CHROME.</b> Salt Counter registers its worker once a customer is signed in, and Salt Admin on opening, not only at Turn on; each worker now handles a page's opening, sending it to the network as before and caching nothing, which Samsung Internet's install mark and Chrome's Install need.",
+   "<b>A VISITOR LEAVES THE KEPT ACCOUNT ALONE.</b> A phone that already holds the Counter's worker keeps it, so a visitor's sign-in never re-points the kept account's banners.",
+   "<b>NOTHING IS ASKED.</b> Registering asks no permission; notifications still turn on only at the tap."
+  ]
+ },
+ {
   "v": "v1609",
   "d": "16 Dec 2026",
   "t": "PERAK AND MELAKA JOIN THE PLACE LISTS",
