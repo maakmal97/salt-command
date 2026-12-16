@@ -238,5 +238,6 @@
   "file": "tools/pricing-parity.mjs",
   "find": "if (stamped === null && (x.differ.length || !x.sizesSame)) {",
   "replace": "if (x.differ.length || !x.sizesSame) {"
- }
+ },
+ {"name":"suppliers left off the cards in the engine","file":"engine/snapshot.mjs","find":"&&isPerson(id)&&!(id in rev));","replace":"&&isPerson(id)&&!(id in rev)&&!id.startsWith('S'));"}
 ]

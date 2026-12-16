@@ -23,6 +23,25 @@ export async function run({ ok }) {
   const SNAPSHOT_ENGINE = (await import("../engine/snapshot.mjs")).default, RULES = (await import("../engine/rules.mjs")).default;
   const book = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
   const fixture = JSON.parse(readFileSync(join(REPO, "test", "fixtures", "pricing-before-s1c.json"), "utf8"));
+  /* 17 Dec 2026 (his answer A, suppliers have Counter accounts): the page cards every supplier now, after the codes the pinned fixture
+     holds. The page of today is the fixture with those S codes' cards, lift and suggestion added, taken from the engine; the rest of the
+     comparison is unmoved, and at least one supplier must be there (red with the S skip put back in tierCustomers). */
+  const supplierEntries = (() => {
+    const today = pricingFromBook(book, FIXTURE_NOW), adds = {};
+    for (const p of Object.keys(fixture.byProduct)) for (const k of ["cards", "lift", "suggest"]) {
+      const v = today.byProduct[p] && today.byProduct[p][k], had = fixture.byProduct[p][k];   /* had: the fixture's own map */
+      if (!v || !had || typeof v !== "object") continue;
+      const next = {};   /* in the engine's order: a supplier stands where the roster puts it among the codes with no sales */
+      for (const code of Object.keys(v)) {
+        if (code in had) next[code] = had[code];
+        else if (/^S[A-Z]\d/.test(code)) { next[code] = v[code]; adds[code] = 1; }
+      }
+      for (const code of Object.keys(had)) if (!(code in next)) next[code] = had[code];
+      fixture.byProduct[p][k] = next;
+    }
+    return Object.keys(adds);
+  })();
+  ok(supplierEntries.length > 0, "the page cards suppliers now (17 Dec 2026), added to the pinned fixture: " + supplierEntries.join());
   const r8 = (v) => JSON.stringify(v, (k, x) => (typeof x === "number" ? Math.round(x * 1e8) / 1e8 : x));
 
   /* 1: the context */
