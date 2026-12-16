@@ -13731,11 +13731,11 @@ await (async () => {
   const users = { "CZ1-OLD": "abcd-efgh" };
   const minted = mintUsernames(users, stageU([["a1", "CZ4-NEW", "customer"], ["a2", "SZ4-SUP", "supplier"], ["a3", "CZ1-OLD", "customer"],
     ["a4", "CZ6-AS", "reseller"], ["a5", "CZ5-PAR-Gen", "bucket"], ["a6", "CZ7-LATE", "customer"]]), ["a1", "a2", "a3", "a4", "a5"]);
-  ok(minted.join() === "CZ4-NEW,CZ6-AS", `a registered customer and a registered associate are minted a username, and nobody else: ${minted.join()}`);
+  ok(minted.join() === "CZ4-NEW,SZ4-SUP,CZ6-AS", `a registered customer, supplier (since 17 Dec 2026) and associate are minted a username, and nobody else: ${minted.join()}`);
   ok(URE.test(users["CZ4-NEW"] || "") && URE.test(users["CZ6-AS"] || "") && users["CZ4-NEW"] !== users["CZ6-AS"],
     "each is a well-formed username, and no two are the same");
   ok(users["CZ1-OLD"] === "abcd-efgh", "a username that exists is never replaced");
-  ok(!("SZ4-SUP" in users) && !("CZ5-PAR-Gen" in users), "a supplier and a bucket are issued no statement, so they get none");
+  ok(URE.test(users["SZ4-SUP"] || "") && !("CZ5-PAR-Gen" in users), "a supplier has an account (17 Dec 2026) and a bucket is issued none");
   ok(!("CZ7-LATE" in users), "and a row the fold did not take gets none");
 
   /* one mint, one format, shared with the statements run */
