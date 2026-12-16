@@ -6,11 +6,13 @@
  *   A4  a newer approval bound while an older one waits does not start the rungs again (Fable's review of 17 Nov 2026)
  *   A5  the laptop's pool top-up refuses while an approved Add ID waits for the day's export (tools/stmt-account.mjs poolHold)
  *   A6  a top-up never changes "the next" spare: new spares carry a later batch and the pool sorts batch first (tools/stmt-pool.mjs freeSpares)
+ *   A7  a supplier is carded with the codes that have no sales, so Order for them prices its salt (engine/snapshot.mjs tierCustomers, 17 Dec 2026)
  * The cron's wiring and a run GitHub never started are driven in section "Publish on change" 5c and 5d (test/verify.mjs).
  * Every assertion is red under its own mutation (test/accounts-wanted.mutations.json). */
 import { codesWaiting, accountsWanted, ACCOUNT_WANTED_KEY } from "../src/accounts-wanted.js";
 import { poolHold, nextBatch } from "../tools/stmt-account.mjs";
 import { freeSpares } from "../tools/stmt-pool.mjs";
+import SNAPSHOT_ENGINE from "../engine/snapshot.mjs";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -86,4 +88,9 @@ export async function run({ ok }) {
     ok(before[0] === "mmmm-mmmm" && b1 === 1 && J(after) === J(["mmmm-mmmm", "pppp-pppp", "aaaa-aaaa", "zzzz-zzzz"]) && b2 === 2 && J(later) === J(["pppp-pppp", "aaaa-aaaa", "zzzz-zzzz", "bbbb-bbbb"]),
       "A6 spares minted later always come after, whatever their usernames, so a top-up never changes the next spare: " + J({ before, b1, after, b2, later }));
   } finally { rmSync(root, { recursive: true, force: true }); }
+
+  /* A7 */
+  const carded = SNAPSHOT_ENGINE.tierCustomers({ B: { sales: [{ customer: "CA1-ONE", total: 100 }], roster: ["CA1-ONE", "SU1-SUP", "CB2-TWO"] } });
+  ok(J(carded) === J(["CA1-ONE", "SU1-SUP", "CB2-TWO"]),
+    "A7 a supplier is carded beside the codes with no sales, so its price list carries salt: " + J(carded));
 }
