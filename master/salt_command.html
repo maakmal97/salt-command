@@ -19917,7 +19917,7 @@ function renderReveal(){
     <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
       ${namesShown()
         ? `<button id="vreveal" class="vbtn salt-pill salt-pill--sm" style="border-color:var(--vio);background:linear-gradient(135deg,var(--vio),var(--desk-vio-deep));color:var(--desk-on-solid)">Hide names</button>`
-        : `<input id="vrpass" type="password" autocomplete="current-password" placeholder="passphrase" style="min-width:150px;flex:1;padding:9px 10px;font-size:16px">
+        : `<input id="vrpass" type="password" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="current-password" placeholder="passphrase" style="min-width:150px;flex:1;padding:9px 10px;font-size:16px">
            <button id="vrgo" class="vbtn salt-pill salt-pill--sm" style="border-color:var(--vio);background:transparent;color:var(--vio)"${vaultRevealBusy?' disabled':''}>${vaultRevealBusy?'Opening…':'Show names'}</button>`}
     </div>
     ${vaultRevealMsg?`<div style="font-size:12px;color:${/did not open|no vault|Enter the/.test(vaultRevealMsg)?'var(--crim)':'var(--mut)'};margin-bottom:7px">${esc(vaultRevealMsg)}</div>`:''}

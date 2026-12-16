@@ -33,5 +33,6 @@
   "name": "bioScan back",
   "find": "function fillNameLookup(names){",
   "replace": "function bioScan(t){return {};}\nfunction fillNameLookup(names){"
- }
+ },
+ {"name":"desk passphrase asks for letters","file":"master/salt_command.html","find":"<input id=\"vrpass\" type=\"password\" inputmode=\"numeric\"","replace":"<input id=\"vrpass\" type=\"password\""}
 ]
