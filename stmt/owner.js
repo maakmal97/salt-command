@@ -10924,6 +10924,9 @@ export const OWNER_JS = `
     if(alertSw) alertSw.addEventListener('click', function(){ if(alertSw.disabled) return; var was=!alertSw.checked; alertSw.disabled=true; alertSw.checked=was; (was?alertTurnOff:alertTurnOn)(); });
     alertRead();
     keepNote();
+    /* 16 Dec 2026 (a Galaxy offered no install): his worker is registered on opening, not only at Turn on, since Samsung Internet's install
+       mark and Chrome's Install appear only for a page with a worker that handles fetch; it asks nothing and caches nothing */
+    try{ navigator.serviceWorker.register('/all/sw.js',{scope:'/all'}).catch(function(){}); }catch(e){}
     try{
       if('serviceWorker' in navigator&&navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message', function(ev){
         var d=ev&&ev.data;

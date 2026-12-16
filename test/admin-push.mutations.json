@@ -43,7 +43,7 @@
  {"name":"tap opens /all bare","file":"stmt/admin-sw.js","find":"openWindow('/all' + hash)","replace":"openWindow('/all')"},
  {"name":"bell asks on opening","file":"stmt/owner.js","find":"    alertRead();\n    keepNote();","replace":"    alertRead(); alertTurnOn();\n    keepNote();"},
  {"name":"bell act renamed","file":"stmt/page.js","find":"data-act=\"alerts.on\" hidden>Turn on","replace":"data-act=\"alerts.start\" hidden>Turn on"},
- {"name":"worker registered at no scope","file":"stmt/owner.js","find":"register('/all/sw.js',{scope:'/all'})","replace":"register('/all/sw.js')"},
+ {"name":"worker registered at no scope","file":"stmt/owner.js","find":"alertActive(await navigator.serviceWorker.register('/all/sw.js',{scope:'/all'}))","replace":"alertActive(await navigator.serviceWorker.register('/all/sw.js'))"},
  {"name":"subscribes not user visible","file":"stmt/owner.js","find":"userVisibleOnly:true,","replace":"userVisibleOnly:false,"},
  {"name":"files no auth key","file":"stmt/owner.js","find":"keys:{p256dh:j.keys.p256dh, auth:j.keys.auth}","replace":"keys:{p256dh:j.keys.p256dh}"},
  {"name":"bell never says On","file":"stmt/owner.js","find":"alertPaint(true,'Salt Admin rings this phone for what waits on your decision.');","replace":"alertPaint(false,'Salt Admin rings this phone for what waits on your decision.');"},
@@ -67,5 +67,6 @@
  {"name":"Turn on reuses a stale subscription","file":"stmt/owner.js","find":"if(sub&&!alertSame(sub,k)){ try{ await refs('/all/push/unsubscribe',{endpoint:sub.endpoint}); }catch(e){} await sub.unsubscribe(); sub=null; }","replace":""},
  {"name":"a stale endpoint stays on the site","file":"stmt/owner.js","find":"try{ await refs('/all/push/unsubscribe',{endpoint:sub.endpoint}); }catch(e){} await sub.unsubscribe(); sub=null;","replace":"await sub.unsubscribe(); sub=null;"},
  {"name":"the tap reuses the key read on opening","file":"stmt/owner.js","find":"      alertKeyRead=null;\n      var k=await alertKeyGet();","replace":"      var k=await alertKeyGet();"},
- {"name":"a failed key read on opening says Off","file":"stmt/owner.js","find":"var kr=alertKeyGet().catch(function(){ return null; });","replace":"var kr=alertKeyGet();"}
+ {"name":"a failed key read on opening says Off","file":"stmt/owner.js","find":"var kr=alertKeyGet().catch(function(){ return null; });","replace":"var kr=alertKeyGet();"},
+ {"name":"Salt Admin registers its worker only at Turn on","file":"stmt/owner.js","find":"    try{ navigator.serviceWorker.register('/all/sw.js',{scope:'/all'}).catch(function(){}); }catch(e){}\n","replace":""}
 ]

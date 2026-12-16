@@ -53,7 +53,7 @@ export const PAIRS = [
   ["a Chromebook", { ua: "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" }, "chromeos chrome computer", "deskTab", "deskMark"],
 ];
 
-export async function run({ ok }) {
+export async function run({ ok, pageWork }) {
   /* ---- E: the engine ---- */
   const read = PAIRS.map(([name, env, want, nfy, inst]) => {
     const d = DEVICE.deviceOf(env);
@@ -109,4 +109,30 @@ export async function run({ ok }) {
   const bar = (h) => (/<meta name="apple-mobile-web-app-status-bar-style" content="([^"]*)">/.exec(h) || [])[1];
   ok(bar(page) === "default" && bar(mine) === "default" && /<meta name="color-scheme" content="light dark">/.test(page),
     "M5 a saved Counter or Salt Admin on an iPhone draws its clock to read on the page in light and in dark, not white on a pale ground: " + J([bar(page), bar(mine)]));
+  /* ---- M6, M7: a Galaxy offered no install (16 Dec 2026): each worker answers a page's own opening, and the Counter registers its worker
+     once signed in, asking nothing ---- */
+  const w2 = await surface();
+  let sws;
+  try {
+    sws = [await (await w2.counter.fetch(new Request("https://counter.fixture.test/sw.js?u=aaaa-bbbb"), w2.env)).text(),
+      await (await w2.owner("/all/sw.js", undefined, w2.jwt, "GET")).text()];
+  } finally { await w2.close(); }
+  const answers = sws.map((src) => {
+    const on = {}, ctx2 = { self: { addEventListener: (t, f) => { on[t] = f; }, registration: {}, clients: {} }, caches: undefined, fetch: (r) => "net:" + r.url, console };
+    vm.createContext(ctx2); vm.runInContext(src, ctx2);
+    const hit = (mode) => { let got = null; if (on.fetch) on.fetch({ request: { mode, url: "https://x.test/p" }, respondWith: (v) => { got = v; } }); return got; };
+    return { fetch: !!on.fetch, nav: hit("navigate"), other: hit("cors"), cache: /caches[.]/.test(src) };
+  });
+  ok(answers.every((a) => a.fetch && a.nav === "net:https://x.test/p" && a.other === null && !a.cache),
+    "M6 the Counter's worker and Salt Admin's each handle fetch, the mark Samsung Internet and Chrome need before they offer an install, by sending a page's opening to the network as before and caching nothing: " + J(answers));
+  const { open } = await import("./counter-b-kit.mjs");
+  const signIn = async (held) => { const regs = [];
+    const p = await open({ ok, pageWork, sw: { getRegistration: () => Promise.resolve(held), register: (u, o) => { regs.push([u, o || null]); return Promise.resolve({}); }, addEventListener() {}, ready: new Promise(() => {}) } });
+    try { await p.settle(); } finally { p.close(); }
+    return regs; };
+  const fresh = await signIn(undefined), held = await signIn({ scope: "https://site.test/" });
+  ok(fresh.length === 1 && fresh[0][0] === "/sw.js?u=abcd-efgh" && fresh[0][1] === null,
+    "M7 a customer signed in on the Counter has its worker registered once, before any Turn on, so a Galaxy offers the install: " + J(fresh));
+  ok(held.length === 0,
+    "M8 but a phone that already holds the Counter's worker keeps it as it is, so a visitor's sign-in never re-points the kept account's banners: " + J(held));
 }
