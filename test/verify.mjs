@@ -39337,14 +39337,15 @@ await (async () => {
   writeFileSync(join(root67, "_secrets.json"), JSON.stringify({ key: K67 }), "utf8");
   writeFileSync(join(root67, "_users.json"), JSON.stringify({ "CS6-BS": uHave, "CZ5-TM": "27a4-gkgw" }), "utf8");
   writeFileSync(join(dir67, "_passwords.json"), JSON.stringify({ "CS6-BS": pwHave }), "utf8");
-  /* a bucket and a supplier are on the roster too: neither is ever somebody who cannot sign in */
+  /* a bucket and a supplier are on the roster too: a bucket is never somebody who cannot sign in; a supplier is, since 17 Dec 2026
+     (his answer A: suppliers have Counter accounts), so SA5-BTR, with no username here, is stuck and minted beside CZ5-TM */
   const R67 = ["CS6-BS", "CZ5-TM", "CS6-BS-R", "SA5-BTR"];
 
   /* ---- WHO IS STUCK IS ANSWERABLE WITHOUT THE MASTER, which is the whole point of asking ---- */
   const was = process.env.STMT_MASTER;
   try {
     delete process.env.STMT_MASTER;
-    ok(JSON.stringify(whoIsStuck(root67, { roster: R67 })) === '["CZ5-TM"]',
+    ok(JSON.stringify(whoIsStuck(root67, { roster: R67 })) === '["CZ5-TM","SA5-BTR"]',
       "the question 'is anybody stuck?' no longer needs somebody already able to fix it: "
       + JSON.stringify(whoIsStuck(root67, { roster: R67 })));
 
@@ -39357,7 +39358,7 @@ await (async () => {
 
     /* ---- THE LAPTOP WITH NO MASTER: it names who, and does not pretend to have done anything ---- */
     const told = await accountSweep(root67, { roster: R67 });
-    ok(told.ran === false && told.why === "no master" && JSON.stringify(told.stuck) === '["CZ5-TM"]',
+    ok(told.ran === false && told.why === "no master" && JSON.stringify(told.stuck) === '["CZ5-TM","SA5-BTR"]',
       "with the master in NEITHER place it names exactly who cannot sign in, which is what the chain "
       + "then says out loud: " + JSON.stringify(told));
     ok(readdirSync(join(dir67, "_kv")).length === 1, "and writes nothing at all");
@@ -39367,7 +39368,7 @@ await (async () => {
        does, was refused and reported stuck on every run of the chain. ---- */
     writeFileSync(join(root67, "_secrets.json"), "\uFEFF" + JSON.stringify({ key: K67, master: "  " + M67 + "  " }), "utf8");
     const onFile = await accountSweep(root67, { roster: R67 });
-    ok(onFile.ran === true && onFile.wrote === 1 && /CZ5-TM/.test(onFile.minted.join(",")),
+    ok(onFile.ran === true && onFile.wrote === 2 && /CZ5-TM/.test(onFile.minted.join(",")) && /SA5-BTR/.test(onFile.minted.join(",")),
       "with the master in the file and nothing in the environment, the chain mints it: " + JSON.stringify(onFile.minted));
     ok(JSON.parse(readFileSync(join(dir67, "_passwords.json"), "utf8"))["CZ5-TM"],
       "and the byte order mark Notepad writes and the spaces a paste leaves are stripped, or the "

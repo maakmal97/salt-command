@@ -16,6 +16,7 @@ import { openMaster } from "../tools/payload.mjs";
 import { pricingSnapshot } from "../tools/book.mjs";
 import SNAPSHOT_ENGINE from "../engine/snapshot.mjs";
 import RULES_MOD from "../engine/rules.mjs";
+import { bareOfSuppliers } from "./supplier-cards.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const round = (s) => JSON.stringify(s, (k, v) => typeof v === "number" ? Math.round(v * 1e8) / 1e8 : v);
@@ -25,16 +26,6 @@ const GONE = ["const R=PROFILE_RULE, DAY=86400000", "PRICING_ENGINE.autoDrift(",
 
 const FIXTURE_NOW = Date.parse("2026-10-16T04:00:00Z");
 const pinClock = (w) => { w.Date.now = () => FIXTURE_NOW; };
-/* 17 Dec 2026: drop the supplier codes the fixture never held from each book's cards, lift and suggest; count them */
-function bareOfSuppliers(byProduct, want) {
-  let dropped = 0;
-  for (const p of Object.keys(byProduct || {})) for (const k of ["cards", "lift", "suggest"]) {
-    const v = byProduct[p] && byProduct[p][k], had = (want[p] && want[p][k]) || {};
-    if (!v || typeof v !== "object") continue;
-    for (const code of Object.keys(v)) if (/^S[A-Z]\d/.test(code) && !(code in had)) { delete v[code]; dropped++; }
-  }
-  return dropped;
-}
 
 export async function run({ ok }) {
   const { w } = await openMaster(undefined, { before: pinClock });
