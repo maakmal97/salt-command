@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1613",
+  "d": "17 Dec 2026",
+  "t": "SUPPLIERS CAN BUY AS WELL AS SELL",
+  "n": [
+   "<b>A SUPPLIER HAS A COUNTER ACCOUNT.</b> An S code is now an account holder like a customer: the six suppliers on the roster are bound to the last six spare accounts, and a supplier added later takes the next spare at the day's export. So Order for them reaches a supplier, and a supplier can buy from the book as well as sell to it.",
+   "<b>A SUPPLIER HAS A PRICE CARD.</b> Each supplier is carded at the default lift with the codes that have no sales yet, so its price list shows salt rather than coming soon.",
+   "<b>THE CODES STAY AS THEY ARE FOR NOW.</b> Suppliers keep their S codes; how codes are named is to be looked at again later."
+  ]
+ },
+ {
   "v": "v1612",
   "d": "17 Dec 2026",
   "t": "EVERY APP'S ICON ON AMBIENT",

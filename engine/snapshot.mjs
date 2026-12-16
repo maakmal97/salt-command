@@ -684,7 +684,7 @@ function tierCustomers(C){
   const rev={};
   /* 20 Oct 2026: a reward unit (rewardOf) is not revenue, so it moves no customer up the list the cards are drawn in */
   C.B.sales.forEach(s=>{const o=ownerOf(s.customer);if(!o||!isPerson(o)||s.rewardOf||!(s.total>0)||POSITION_ENGINE.txStat(s).order==='Cancelled')return;rev[o]=(rev[o]||0)+s.total;});
-  const rest=C.B.roster.map(ownerOf).filter((id,i,a)=>a.indexOf(id)===i&&isPerson(id)&&!id.startsWith('S')&&!(id in rev));
+  const rest=C.B.roster.map(ownerOf).filter((id,i,a)=>a.indexOf(id)===i&&isPerson(id)&&!(id in rev));   /* 17 Dec 2026 (his answer A, suppliers have Counter accounts): a supplier is carded too, so Order for them prices salt for it */
   return Object.keys(rev).sort((a,b)=>rev[b]-rev[a]).concat(rest);
 }
 function cost(C,p){const o=C.over||{cost:null,shrink:null};return viaMemo(C,'pxCost|'+p+'|'+o.cost+'|'+o.shrink,()=>PRICING_ENGINE.costStack(inputs(C,p)));}

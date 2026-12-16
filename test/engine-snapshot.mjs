@@ -9,6 +9,7 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openMaster } from "../tools/payload.mjs";
 import { pricingSnapshot } from "../tools/book.mjs";
+import { bareOfSuppliers } from "./supplier-cards.mjs";
 import SNAPSHOT_ENGINE from "../engine/snapshot.mjs";
 import RULES_MOD from "../engine/rules.mjs";
 
@@ -32,7 +33,10 @@ export async function run({ ok }) {
   const snap = pricingSnapshot(w);
   ok(!("takenAt" in snap), "S2b: the snapshot mints no takenAt, so the same book gives one PRICING and the Book's parity can match git's (test/book-s2b-snapshot.mutations.json)");
   delete snap.takenAt;
-  ok(round(snap) === readFileSync(join(REPO, "test", "fixtures", "pricing-before-s1c.json"), "utf8"),
+  const before = readFileSync(join(REPO, "test", "fixtures", "pricing-before-s1c.json"), "utf8");
+  const carded = bareOfSuppliers(snap.byProduct, JSON.parse(before).byProduct);   /* 17 Dec 2026: suppliers are carded now (test/supplier-cards.mjs) */
+  ok(carded > 0, "S1c-ii: the snapshot cards a supplier now (17 Dec 2026): " + carded + " entries taken out before the comparison");
+  ok(round(snap) === before,
     "S1c-ii: pricingSnapshot() on the frozen book is the one the master gave before the glue moved");
 
   const J = (e) => JSON.parse(String(w.eval("JSON.stringify(" + e + ")")));

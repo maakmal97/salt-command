@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { openMaster } from "../tools/payload.mjs";
 import { pricingSnapshot } from "../tools/book.mjs";
+import { bareOfSuppliers } from "./supplier-cards.mjs";
 import RULES_MOD from "../engine/rules.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -36,5 +37,7 @@ export async function run({ ok }) {
   ok(w.eval("PRICE_LOCK_ON===false&&PRICING_RULES.PRICE_LOCK_ON===false&&typeof PRICE_LOCK_ON==='boolean'"), "S1e: PRICE_LOCK_ON is the engine's switch, still off");
   const snap = pricingSnapshot(w); delete snap.takenAt;
   const before = readFileSync(join(REPO, "test", "fixtures", "pricing-before-s1c.json"), "utf8");
+  const carded = bareOfSuppliers(snap.byProduct, JSON.parse(before).byProduct);   /* 17 Dec 2026: suppliers are carded now (test/supplier-cards.mjs) */
+  ok(carded > 0, "S1c-i: the snapshot cards a supplier now (17 Dec 2026): " + carded + " entries taken out before the comparison");
   ok(round(snap) === before, "S1c-i: pricingSnapshot() on the frozen book is the one the master gave before the tables moved");
 }

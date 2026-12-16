@@ -13731,11 +13731,11 @@ await (async () => {
   const users = { "CZ1-OLD": "abcd-efgh" };
   const minted = mintUsernames(users, stageU([["a1", "CZ4-NEW", "customer"], ["a2", "SZ4-SUP", "supplier"], ["a3", "CZ1-OLD", "customer"],
     ["a4", "CZ6-AS", "reseller"], ["a5", "CZ5-PAR-Gen", "bucket"], ["a6", "CZ7-LATE", "customer"]]), ["a1", "a2", "a3", "a4", "a5"]);
-  ok(minted.join() === "CZ4-NEW,CZ6-AS", `a registered customer and a registered associate are minted a username, and nobody else: ${minted.join()}`);
+  ok(minted.join() === "CZ4-NEW,SZ4-SUP,CZ6-AS", `a registered customer, supplier (since 17 Dec 2026) and associate are minted a username, and nobody else: ${minted.join()}`);
   ok(URE.test(users["CZ4-NEW"] || "") && URE.test(users["CZ6-AS"] || "") && users["CZ4-NEW"] !== users["CZ6-AS"],
     "each is a well-formed username, and no two are the same");
   ok(users["CZ1-OLD"] === "abcd-efgh", "a username that exists is never replaced");
-  ok(!("SZ4-SUP" in users) && !("CZ5-PAR-Gen" in users), "a supplier and a bucket are issued no statement, so they get none");
+  ok(URE.test(users["SZ4-SUP"] || "") && !("CZ5-PAR-Gen" in users), "a supplier has an account (17 Dec 2026) and a bucket is issued none");
   ok(!("CZ7-LATE" in users), "and a row the fold did not take gets none");
 
   /* one mint, one format, shared with the statements run */
@@ -26574,10 +26574,11 @@ await (async () => {
   const mem = { "CZ9-OLD": "aaaa-bbbb" };
   const got = mu143(mem, stage143([["b1", "CZ9-ONE", "customer"], ["b2", "SZ9-SUP", "supplier"], ["b3", "CZ9-TWO", "reseller"],
     ["b4", "CZ9-THR", "customer"], ["b5", "CZ9-OLD", "customer"]]), ["b1", "b2", "b3", "b4", "b5"], ["2ccc-dddd", "3ddd-eeee"]);
-  ok(got.join() === "CZ9-ONE,CZ9-TWO,CZ9-THR" && mem["CZ9-ONE"] === "2ccc-dddd" && mem["CZ9-TWO"] === "3ddd-eeee"
-    && C143.USERNAME_RE.test(mem["CZ9-THR"] || "") && !["2ccc-dddd", "3ddd-eeee"].includes(mem["CZ9-THR"])
-    && mem["CZ9-OLD"] === "aaaa-bbbb" && !("SZ9-SUP" in mem),
-    "a registration takes the next free spare, in order; with none left it is minted a bare username as before; a supplier gets none and a username that exists is never replaced: " + JSON.stringify(mem));
+  ok(got.join() === "CZ9-ONE,SZ9-SUP,CZ9-TWO,CZ9-THR" && mem["CZ9-ONE"] === "2ccc-dddd" && mem["SZ9-SUP"] === "3ddd-eeee"
+    && C143.USERNAME_RE.test(mem["CZ9-TWO"] || "") && C143.USERNAME_RE.test(mem["CZ9-THR"] || "") && mem["CZ9-TWO"] !== mem["CZ9-THR"]
+    && !["2ccc-dddd", "3ddd-eeee"].includes(mem["CZ9-TWO"]) && !["2ccc-dddd", "3ddd-eeee"].includes(mem["CZ9-THR"])
+    && mem["CZ9-OLD"] === "aaaa-bbbb",
+    "a registration takes the next free spare, in order; with none left it is minted a bare username as before; a supplier takes one too (17 Dec 2026) and a username that exists is never replaced: " + JSON.stringify(mem));
 
   /* ---- the fixture: one account already there, the laptop's secrets, and a pool of ONE ---- */
   const root = join(REPO, "test", "tmp", "pool143"), dir = join(root, "2026-09");
@@ -26879,9 +26880,9 @@ await (async () => {
   const g7 = accountGaps(["CF5-WM", "CE5-SA", "CS6-BS", "CS6-BS-R", "SA5-BTR", "CB7-BJ"], users7, ["aaaa-bbbb"]);
   ok(g7.noAccount.length === 2 && g7.noAccount.map((x) => x.code).join(",") === "CF5-WM,CE5-SA",
     "a code with a username and no record is one that cannot sign in: " + JSON.stringify(g7.noAccount.map((x) => x.code)));
-  ok(g7.noUsername.join(",") === "CB7-BJ", "and one with no username at all is stuck a step earlier");
-  ok(g7.skipped.some((x) => /CS6-BS-R.*bucket/.test(x)) && g7.skipped.some((x) => /SA5-BTR.*supplier/.test(x)),
-    "a bucket is not its own person and a supplier has no statement, so neither is ever counted as stuck: " + JSON.stringify(g7.skipped));
+  ok(g7.noUsername.join(",") === "SA5-BTR,CB7-BJ", "and one with no username at all is stuck a step earlier, a supplier too since 17 Dec 2026 (it has an account)");
+  ok(g7.skipped.some((x) => /CS6-BS-R.*bucket/.test(x)) && !g7.skipped.some((x) => /SA5-BTR/.test(x)),
+    "a bucket is not its own person, so it is never counted as stuck; a supplier is no longer skipped: " + JSON.stringify(g7.skipped));
   ok(!g7.noAccount.some((x) => x.code === "CS6-BS"), "and an account that exists is left entirely alone");
 
   /* ---- the mint, driven on a fixture issue ---- */
@@ -26919,11 +26920,11 @@ await (async () => {
     process.env.STMT_MASTER = MASTER7;
     const ROSTER7 = ["CS6-BS", "CF5-WM", "CS6-BS-R", "SA5-BTR"];
     const dry7 = await mintAccounts(root7, { check: true, roster: ROSTER7 });
-    ok(dry7.minted.length === 1 && /CF5-WM/.test(dry7.minted[0]) && dry7.wrote === 0,
-      "a check says who it would mint and writes nothing: " + JSON.stringify(dry7.minted));
+    ok(dry7.minted.length === 2 && /CF5-WM/.test(dry7.minted[0]) && /SA5-BTR/.test(dry7.minted[1]) && dry7.wrote === 0,
+      "a check says who it would mint and writes nothing, a supplier among them since 17 Dec 2026 (it has an account): " + JSON.stringify(dry7.minted));
     const kvBefore = readdirSync(join(dir7, "_kv")).length;
     const did7 = await mintAccounts(root7, { roster: ROSTER7 });
-    ok(did7.wrote === 1 && readdirSync(join(dir7, "_kv")).length === kvBefore + 1,
+    ok(did7.wrote === 2 && readdirSync(join(dir7, "_kv")).length === kvBefore + 2,
       "and the mint writes one record per account, into the newest issue: " + did7.wrote);
 
     /* THE ACCOUNT IT MADE ACTUALLY OPENS. */
@@ -39336,14 +39337,15 @@ await (async () => {
   writeFileSync(join(root67, "_secrets.json"), JSON.stringify({ key: K67 }), "utf8");
   writeFileSync(join(root67, "_users.json"), JSON.stringify({ "CS6-BS": uHave, "CZ5-TM": "27a4-gkgw" }), "utf8");
   writeFileSync(join(dir67, "_passwords.json"), JSON.stringify({ "CS6-BS": pwHave }), "utf8");
-  /* a bucket and a supplier are on the roster too: neither is ever somebody who cannot sign in */
+  /* a bucket and a supplier are on the roster too: a bucket is never somebody who cannot sign in; a supplier is, since 17 Dec 2026
+     (his answer A: suppliers have Counter accounts), so SA5-BTR, with no username here, is stuck and minted beside CZ5-TM */
   const R67 = ["CS6-BS", "CZ5-TM", "CS6-BS-R", "SA5-BTR"];
 
   /* ---- WHO IS STUCK IS ANSWERABLE WITHOUT THE MASTER, which is the whole point of asking ---- */
   const was = process.env.STMT_MASTER;
   try {
     delete process.env.STMT_MASTER;
-    ok(JSON.stringify(whoIsStuck(root67, { roster: R67 })) === '["CZ5-TM"]',
+    ok(JSON.stringify(whoIsStuck(root67, { roster: R67 })) === '["CZ5-TM","SA5-BTR"]',
       "the question 'is anybody stuck?' no longer needs somebody already able to fix it: "
       + JSON.stringify(whoIsStuck(root67, { roster: R67 })));
 
@@ -39356,7 +39358,7 @@ await (async () => {
 
     /* ---- THE LAPTOP WITH NO MASTER: it names who, and does not pretend to have done anything ---- */
     const told = await accountSweep(root67, { roster: R67 });
-    ok(told.ran === false && told.why === "no master" && JSON.stringify(told.stuck) === '["CZ5-TM"]',
+    ok(told.ran === false && told.why === "no master" && JSON.stringify(told.stuck) === '["CZ5-TM","SA5-BTR"]',
       "with the master in NEITHER place it names exactly who cannot sign in, which is what the chain "
       + "then says out loud: " + JSON.stringify(told));
     ok(readdirSync(join(dir67, "_kv")).length === 1, "and writes nothing at all");
@@ -39366,7 +39368,7 @@ await (async () => {
        does, was refused and reported stuck on every run of the chain. ---- */
     writeFileSync(join(root67, "_secrets.json"), "\uFEFF" + JSON.stringify({ key: K67, master: "  " + M67 + "  " }), "utf8");
     const onFile = await accountSweep(root67, { roster: R67 });
-    ok(onFile.ran === true && onFile.wrote === 1 && /CZ5-TM/.test(onFile.minted.join(",")),
+    ok(onFile.ran === true && onFile.wrote === 2 && /CZ5-TM/.test(onFile.minted.join(",")) && /SA5-BTR/.test(onFile.minted.join(",")),
       "with the master in the file and nothing in the environment, the chain mints it: " + JSON.stringify(onFile.minted));
     ok(JSON.parse(readFileSync(join(dir67, "_passwords.json"), "utf8"))["CZ5-TM"],
       "and the byte order mark Notepad writes and the spaces a paste leaves are stripped, or the "

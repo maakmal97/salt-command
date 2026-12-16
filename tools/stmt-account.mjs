@@ -21,7 +21,7 @@
  *   - touch an account that already exists. It mints for a code with NO record, and nothing else;
  *     re-issuing a password for somebody who has one is stmt-seal's business, not this.
  *   - mint for a bucket, which is not its own person (his ruling of 13 Sep 2026).
- *   - mint for a supplier: a statement is a customer's.
+ *   - (17 Dec 2026: a supplier is minted too; it has an account so Order for them reaches it.)
  *   - start unless the master it has unwraps an existing record, so a wrapMaster it writes can
  *     never be under a passphrase that opens nothing, and unless the key opens one (S14), so a
  *     record it seals is under the key the publish holds.
@@ -49,8 +49,7 @@ export function accountGaps(roster, users, kvNames) {
   const out = { noAccount: [], noUsername: [], skipped: [] };
   for (const code of roster || []) {
     if (POSITION_ENGINE.isBucket(code)) { out.skipped.push(code + " (a bucket is not its own person)"); continue; }
-    /* a supplier's code leads with S, and a statement is a customer's */
-    if (/^S/.test(code)) { out.skipped.push(code + " (a supplier has no statement)"); continue; }
+    /* 17 Dec 2026 (his answer A, "Give suppliers a Counter account"): a supplier is no longer skipped; it has an account so Order for them reaches it */
     const u = users[code];
     if (!u) { out.noUsername.push(code); continue; }
     if (!have.has(u)) out.noAccount.push({ code, u });

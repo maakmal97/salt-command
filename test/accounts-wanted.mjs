@@ -1,16 +1,18 @@
 /* test/accounts-wanted.mjs: A NEW ID'S ACCOUNT IS ASKED FOR UNTIL IT IS THERE (17 Nov 2026, his "Both A and B"; src/accounts-wanted.js).
- *   A1  an approved roster draft of a statement kind, its code in no value of the published map, waits; a held code, a -R bucket, a supplier,
- *       one approved over a day ago and an unreadable row do not
+ *   A1  an approved roster draft of an account kind (a supplier too since 17 Dec 2026), its code in no value of the published map, waits; a held
+ *       code, a -R bucket, one approved over a day ago and an unreadable row do not
  *   A2  the rungs: nothing before 11 minutes after the newest approval, one ask at 11, 20 and 40, the rung mark written before the ask, then silent
  *   A3  a code the map holds asks nothing, and a newer approval starts the rungs again
  *   A4  a newer approval bound while an older one waits does not start the rungs again (Fable's review of 17 Nov 2026)
  *   A5  the laptop's pool top-up refuses while an approved Add ID waits for the day's export (tools/stmt-account.mjs poolHold)
  *   A6  a top-up never changes "the next" spare: new spares carry a later batch and the pool sorts batch first (tools/stmt-pool.mjs freeSpares)
+ *   A7  a supplier is carded with the codes that have no sales, so Order for them prices its salt (engine/snapshot.mjs tierCustomers, 17 Dec 2026)
  * The cron's wiring and a run GitHub never started are driven in section "Publish on change" 5c and 5d (test/verify.mjs).
  * Every assertion is red under its own mutation (test/accounts-wanted.mutations.json). */
 import { codesWaiting, accountsWanted, ACCOUNT_WANTED_KEY } from "../src/accounts-wanted.js";
 import { poolHold, nextBatch } from "../tools/stmt-account.mjs";
 import { freeSpares } from "../tools/stmt-pool.mjs";
+import SNAPSHOT_ENGINE from "../engine/snapshot.mjs";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -31,8 +33,8 @@ export async function run({ ok }) {
   const rows = [draft("CA9-NEW", "customer", 0), draft("CA9-OLD", "customer", 0), draft("CA9-NEW-R", "customer", 0), draft("SU1-SUP", "supplier", 0),
     draft("CB2-AGO", "customer", -25 * 60), draft("RS3-ASC", "reseller", 0), { row: "{not json", decided_at: at(0).toISOString() }];
   const w = codesWaiting(rows, { "abcd-efgh": "CA9-OLD" }, at(10)).map((x) => x.code);
-  ok(J(w) === J(["CA9-NEW", "RS3-ASC"]),
-    "A1 a new customer or associate with no account waits; a held code, a -R bucket, a supplier, one over a day old and an unreadable row do not: " + J(w));
+  ok(J(w) === J(["CA9-NEW", "SU1-SUP", "RS3-ASC"]),
+    "A1 a new customer, associate or supplier with no account waits; a held code, a -R bucket, one over a day old and an unreadable row do not: " + J(w));
 
   /* A2 */
   const kv = new MiniKV(), env = { SALT_LEDGER: db([draft("CA9-NEW", "customer", 0)]), SALT_QUEUE: kv };
@@ -86,4 +88,9 @@ export async function run({ ok }) {
     ok(before[0] === "mmmm-mmmm" && b1 === 1 && J(after) === J(["mmmm-mmmm", "pppp-pppp", "aaaa-aaaa", "zzzz-zzzz"]) && b2 === 2 && J(later) === J(["pppp-pppp", "aaaa-aaaa", "zzzz-zzzz", "bbbb-bbbb"]),
       "A6 spares minted later always come after, whatever their usernames, so a top-up never changes the next spare: " + J({ before, b1, after, b2, later }));
   } finally { rmSync(root, { recursive: true, force: true }); }
+
+  /* A7 */
+  const carded = SNAPSHOT_ENGINE.tierCustomers({ B: { sales: [{ customer: "CA1-ONE", total: 100 }], roster: ["CA1-ONE", "SU1-SUP", "CB2-TWO"] } });
+  ok(J(carded) === J(["CA1-ONE", "SU1-SUP", "CB2-TWO"]),
+    "A7 a supplier is carded beside the codes with no sales, so its price list carries salt: " + J(carded));
 }

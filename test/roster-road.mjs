@@ -227,8 +227,8 @@ const gated = await get("/book/roster", good, { REQUIRE_ACCESS: "1", ACCESS_TEAM
   ];
   const safeSide = (...a) => { try { return sideFiles(...a); } catch (e) { return { users: {}, places: { LOCS: {} }, suite: null, report: { minted: [], bound: [], waiting: [], renamed: [], moved: { locs: 0, users: 0, suite: false } }, threw: String((e && e.message) || e) }; } };
   const sf = safeSide(events, files(), ["spare1", "spare2", "spare3"]);
-  ok(sf.users["ZZ4-NEW"] === "spare1" && !sf.users["ZZ9-NEW"] && sf.users["ZZ7-TWO"] === "spare2" && !sf.users["ZZ8-SUP"] && sf.users["ZZ5-OLD"] === "olduser" && sf.report.bound.join() === "ZZ9-NEW,ZZ7-TWO",
-    "a registration takes the next spare and it is not free for the next; the account moves with a rename to the new code, its username unchanged; a supplier gets none: " + JSON.stringify(sf.users));
+  ok(sf.users["ZZ4-NEW"] === "spare1" && !sf.users["ZZ9-NEW"] && sf.users["ZZ8-SUP"] === "spare2" && sf.users["ZZ7-TWO"] === "spare3" && sf.users["ZZ5-OLD"] === "olduser" && sf.report.bound.join() === "ZZ9-NEW,ZZ8-SUP,ZZ7-TWO",
+    "a registration takes the next spare and it is not free for the next; the account moves with a rename to the new code, its username unchanged; a supplier takes one too (17 Dec 2026): " + JSON.stringify(sf.users));
   ok(sf.places.LOCS["ZZ4-NEW"] === "Kuala Lumpur-X" && !("ZZ9-NEW" in sf.places.LOCS) && sf.places.LOCS["ZZ5-OLD"] === "Kuala Lumpur-X" && sf.report.moved.locs === 1, "the place override follows the code while it ends in the same place (the fold's own renameLocs)");
   const moved = safeSide([{ seq: 1, draft_id: "m", effects: { roster: [], renames: [{ from: "ZZ9-NEW", to: "ZZ9-NEO", pairs: [["ZZ9-NEW", "ZZ9-NEO"]], geo: null }] } }], files(), []);
   ok(!("ZZ9-NEO" in moved.places.LOCS) && !("ZZ9-NEW" in moved.places.LOCS), "and goes when the place part of the code changed, as the fold drops it");

@@ -57,7 +57,7 @@ import { sortBook } from "./sort-ledger.mjs";
 import POSITION_ENGINE from "../engine/position.mjs";
 import { nextRid } from "./rid.mjs";
 import * as ENGINE_APPLY from "../engine/apply.mjs";
-const { STATEMENT_KINDS } = ENGINE_APPLY;
+const { ACCOUNT_KINDS } = ENGINE_APPLY;
 import { userFor, usersJson } from "./stmt-crypto.mjs";
 import { freeSpares, oneCodeEach, POOL_LOW, POOL_SIZE } from "./stmt-pool.mjs";
 
@@ -111,7 +111,7 @@ export function mintUsernames(users, staged, folded, spares) {
   const free = (spares || []).slice();
   for (const a of (staged && staged.approved) || []) {
     const r = a.row || {};
-    if (a.collection === "roster" && folded.includes(a.id) && STATEMENT_KINDS.includes(r.kind) && !users[r.code]) {
+    if (a.collection === "roster" && folded.includes(a.id) && ACCOUNT_KINDS.includes(r.kind) && !users[r.code]) {
       if (free.length) users[r.code] = free.shift(); else userFor(users, r.code);
       minted.push(r.code);
     }
