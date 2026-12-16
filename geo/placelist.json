@@ -1,9 +1,10 @@
 {
- "what": "Locations to choose from at Add ID and Amend ID: his map of Kuala Lumpur's neighbourhoods and his list of Selangor's sub-districts, each placed from GeoNames inside the district it was listed under.",
+ "what": "Locations to choose from at Add ID and Amend ID: his map of Kuala Lumpur's neighbourhoods, his list of Selangor's sub-districts, and the towns of Perak's and Melaka's districts, each placed from GeoNames inside the district it was listed under.",
  "sources": [
   "His map of Kuala Lumpur, shared 17 Sep 2026",
   "His list of Selangor's sub-districts, 17 Sep 2026",
-  "GeoNames, CC BY 4.0, MY.zip fetched 17 Sep 2026"
+  "The towns of Perak's and Melaka's districts, 13 Dec 2026",
+  "GeoNames, CC BY 4.0, MY.zip fetched 16 Dec 2026"
  ],
  "names": [
   {
@@ -656,6 +657,748 @@
     2.81,
     101.74
    ]
+  },
+  {
+   "n": "Ipoh",
+   "p": [
+    4.58,
+    101.08
+   ]
+  },
+  {
+   "n": "Batu Gajah",
+   "p": [
+    4.47,
+    101.04
+   ]
+  },
+  {
+   "n": "Chemor",
+   "p": [
+    4.72,
+    101.12
+   ]
+  },
+  {
+   "n": "Tanjung Rambutan",
+   "p": [
+    4.67,
+    101.15
+   ]
+  },
+  {
+   "n": "Menglembu",
+   "p": [
+    4.56,
+    101.05
+   ]
+  },
+  {
+   "n": "Bercham",
+   "p": [
+    4.64,
+    101.14
+   ]
+  },
+  {
+   "n": "Tambun",
+   "p": [
+    4.61,
+    101.14
+   ]
+  },
+  {
+   "n": "Simpang Pulai",
+   "p": [
+    4.53,
+    101.13
+   ]
+  },
+  {
+   "n": "Pasir Puteh",
+   "p": [
+    4.56,
+    101.08
+   ]
+  },
+  {
+   "n": "Gunung Rapat",
+   "p": [
+    4.56,
+    101.12
+   ]
+  },
+  {
+   "n": "Lahat",
+   "p": [
+    4.54,
+    101.04
+   ]
+  },
+  {
+   "n": "Pusing",
+   "p": [
+    4.49,
+    101.01
+   ]
+  },
+  {
+   "n": "Tronoh",
+   "p": [
+    4.42,
+    100.99
+   ]
+  },
+  {
+   "n": "Jelapang",
+   "p": [
+    4.64,
+    101.06
+   ]
+  },
+  {
+   "n": "Silibin",
+   "p": [
+    4.61,
+    101.06
+   ]
+  },
+  {
+   "n": "Kampar",
+   "p": [
+    4.3,
+    101.15
+   ]
+  },
+  {
+   "n": "Gopeng",
+   "p": [
+    4.47,
+    101.17
+   ]
+  },
+  {
+   "n": "Malim Nawar",
+   "p": [
+    4.35,
+    101.12
+   ]
+  },
+  {
+   "n": "Mambang Diawan",
+   "p": [
+    4.27,
+    101.15
+   ]
+  },
+  {
+   "n": "Tanjung Tualang",
+   "p": [
+    4.32,
+    101.07
+   ]
+  },
+  {
+   "n": "Tapah",
+   "p": [
+    4.18,
+    101.27
+   ]
+  },
+  {
+   "n": "Bidor",
+   "p": [
+    4.12,
+    101.28
+   ]
+  },
+  {
+   "n": "Sungkai",
+   "p": [
+    4,
+    101.32
+   ]
+  },
+  {
+   "n": "Temoh",
+   "p": [
+    4.23,
+    101.18
+   ]
+  },
+  {
+   "n": "Chenderiang",
+   "p": [
+    4.27,
+    101.23
+   ]
+  },
+  {
+   "n": "Tapah Road",
+   "p": [
+    4.17,
+    101.2
+   ]
+  },
+  {
+   "n": "Slim River",
+   "p": [
+    3.83,
+    101.4
+   ]
+  },
+  {
+   "n": "Behrang",
+   "p": [
+    3.74,
+    101.45
+   ]
+  },
+  {
+   "n": "Trolak",
+   "p": [
+    3.88,
+    101.38
+   ]
+  },
+  {
+   "n": "Teluk Intan",
+   "p": [
+    4.02,
+    101.02
+   ]
+  },
+  {
+   "n": "Langkap",
+   "p": [
+    4.06,
+    101.14
+   ]
+  },
+  {
+   "n": "Changkat Jong",
+   "p": [
+    3.99,
+    101.12
+   ]
+  },
+  {
+   "n": "Chikus",
+   "p": [
+    4.07,
+    101.12
+   ]
+  },
+  {
+   "n": "Batak Rabit",
+   "p": [
+    3.99,
+    101
+   ]
+  },
+  {
+   "n": "Bagan Datuk",
+   "p": [
+    3.99,
+    100.78
+   ]
+  },
+  {
+   "n": "Hutan Melintang",
+   "p": [
+    3.88,
+    100.93
+   ]
+  },
+  {
+   "n": "Sungai Sumun",
+   "p": [
+    3.89,
+    100.85
+   ]
+  },
+  {
+   "n": "Rungkup",
+   "p": [
+    3.95,
+    100.71
+   ]
+  },
+  {
+   "n": "Seri Iskandar",
+   "p": [
+    4.36,
+    100.98
+   ]
+  },
+  {
+   "n": "Parit",
+   "p": [
+    4.48,
+    100.92
+   ]
+  },
+  {
+   "n": "Bota",
+   "p": [
+    4.35,
+    100.87
+   ]
+  },
+  {
+   "n": "Lambor",
+   "p": [
+    4.26,
+    100.9
+   ]
+  },
+  {
+   "n": "Kampung Gajah",
+   "p": [
+    4.19,
+    100.94
+   ]
+  },
+  {
+   "n": "Pasir Salak",
+   "p": [
+    4.17,
+    100.95
+   ]
+  },
+  {
+   "n": "Sitiawan",
+   "p": [
+    4.22,
+    100.7
+   ]
+  },
+  {
+   "n": "Lumut",
+   "p": [
+    4.23,
+    100.63
+   ]
+  },
+  {
+   "n": "Seri Manjung",
+   "p": [
+    4.2,
+    100.67
+   ]
+  },
+  {
+   "n": "Ayer Tawar",
+   "p": [
+    4.31,
+    100.76
+   ]
+  },
+  {
+   "n": "Pantai Remis",
+   "p": [
+    4.46,
+    100.63
+   ]
+  },
+  {
+   "n": "Beruas",
+   "p": [
+    4.5,
+    100.78
+   ]
+  },
+  {
+   "n": "Pangkor",
+   "p": [
+    4.21,
+    100.57
+   ]
+  },
+  {
+   "n": "Segari",
+   "p": [
+    4.35,
+    100.63
+   ]
+  },
+  {
+   "n": "Taiping",
+   "p": [
+    4.85,
+    100.73
+   ]
+  },
+  {
+   "n": "Kamunting",
+   "p": [
+    4.88,
+    100.73
+   ]
+  },
+  {
+   "n": "Matang",
+   "p": [
+    4.82,
+    100.68
+   ]
+  },
+  {
+   "n": "Kuala Sepetang",
+   "p": [
+    4.54,
+    100.66
+   ]
+  },
+  {
+   "n": "Changkat Jering",
+   "p": [
+    4.78,
+    100.72
+   ]
+  },
+  {
+   "n": "Trong",
+   "p": [
+    4.72,
+    100.73
+   ]
+  },
+  {
+   "n": "Batu Kurau",
+   "p": [
+    4.97,
+    100.8
+   ]
+  },
+  {
+   "n": "Simpang",
+   "p": [
+    4.82,
+    100.7
+   ]
+  },
+  {
+   "n": "Parit Buntar",
+   "p": [
+    5.13,
+    100.49
+   ]
+  },
+  {
+   "n": "Bagan Serai",
+   "p": [
+    5.01,
+    100.54
+   ]
+  },
+  {
+   "n": "Kuala Kurau",
+   "p": [
+    5.02,
+    100.43
+   ]
+  },
+  {
+   "n": "Tanjung Piandang",
+   "p": [
+    5.07,
+    100.38
+   ]
+  },
+  {
+   "n": "Alor Pongsu",
+   "p": [
+    5.03,
+    100.58
+   ]
+  },
+  {
+   "n": "Semanggol",
+   "p": [
+    4.95,
+    100.63
+   ]
+  },
+  {
+   "n": "Selama",
+   "p": [
+    5.22,
+    100.69
+   ]
+  },
+  {
+   "n": "Rantau Panjang",
+   "p": [
+    5.24,
+    100.73
+   ]
+  },
+  {
+   "n": "Kuala Kangsar",
+   "p": [
+    4.77,
+    100.93
+   ]
+  },
+  {
+   "n": "Sungai Siput",
+   "p": [
+    4.82,
+    101.08
+   ]
+  },
+  {
+   "n": "Manong",
+   "p": [
+    4.6,
+    100.88
+   ]
+  },
+  {
+   "n": "Padang Rengas",
+   "p": [
+    4.77,
+    100.85
+   ]
+  },
+  {
+   "n": "Sauk",
+   "p": [
+    4.93,
+    100.92
+   ]
+  },
+  {
+   "n": "Gerik",
+   "p": [
+    5.42,
+    101.13
+   ]
+  },
+  {
+   "n": "Lenggong",
+   "p": [
+    5.11,
+    100.97
+   ]
+  },
+  {
+   "n": "Pengkalan Hulu",
+   "p": [
+    5.72,
+    101
+   ]
+  },
+  {
+   "n": "Melaka",
+   "p": [
+    2.2,
+    102.24
+   ]
+  },
+  {
+   "n": "Ayer Keroh",
+   "p": [
+    2.27,
+    102.28
+   ]
+  },
+  {
+   "n": "Bukit Baru",
+   "p": [
+    2.21,
+    102.29
+   ]
+  },
+  {
+   "n": "Batu Berendam",
+   "p": [
+    2.25,
+    102.25
+   ]
+  },
+  {
+   "n": "Bukit Katil",
+   "p": [
+    2.22,
+    102.3
+   ]
+  },
+  {
+   "n": "Bachang",
+   "p": [
+    2.24,
+    102.24
+   ]
+  },
+  {
+   "n": "Ujong Pasir",
+   "p": [
+    2.19,
+    102.27
+   ]
+  },
+  {
+   "n": "Bukit Rambai",
+   "p": [
+    2.26,
+    102.18
+   ]
+  },
+  {
+   "n": "Tanjung Kling",
+   "p": [
+    2.23,
+    102.17
+   ]
+  },
+  {
+   "n": "Bukit Beruang",
+   "p": [
+    2.24,
+    102.28
+   ]
+  },
+  {
+   "n": "Cheng",
+   "p": [
+    2.26,
+    102.22
+   ]
+  },
+  {
+   "n": "Krubong",
+   "p": [
+    2.3,
+    102.25
+   ]
+  },
+  {
+   "n": "Tangga Batu",
+   "p": [
+    2.26,
+    102.15
+   ]
+  },
+  {
+   "n": "Alor Gajah",
+   "p": [
+    2.38,
+    102.21
+   ]
+  },
+  {
+   "n": "Masjid Tanah",
+   "p": [
+    2.35,
+    102.12
+   ]
+  },
+  {
+   "n": "Durian Tunggal",
+   "p": [
+    2.31,
+    102.28
+   ]
+  },
+  {
+   "n": "Lubok China",
+   "p": [
+    2.45,
+    102.07
+   ]
+  },
+  {
+   "n": "Pulau Sebang",
+   "p": [
+    2.46,
+    102.23
+   ]
+  },
+  {
+   "n": "Kuala Sungai Baru",
+   "p": [
+    2.36,
+    102.04
+   ]
+  },
+  {
+   "n": "Simpang Ampat",
+   "p": [
+    2.44,
+    102.19
+   ]
+  },
+  {
+   "n": "Rembia",
+   "p": [
+    2.33,
+    102.21
+   ]
+  },
+  {
+   "n": "Jasin",
+   "p": [
+    2.31,
+    102.43
+   ]
+  },
+  {
+   "n": "Merlimau",
+   "p": [
+    2.14,
+    102.43
+   ]
+  },
+  {
+   "n": "Bemban",
+   "p": [
+    2.27,
+    102.37
+   ]
+  },
+  {
+   "n": "Selandar",
+   "p": [
+    2.39,
+    102.38
+   ]
+  },
+  {
+   "n": "Asahan",
+   "p": [
+    2.39,
+    102.54
+   ]
+  },
+  {
+   "n": "Nyalas",
+   "p": [
+    2.43,
+    102.47
+   ]
+  },
+  {
+   "n": "Umbai",
+   "p": [
+    2.16,
+    102.35
+   ]
+  },
+  {
+   "n": "Serkam",
+   "p": [
+    2.14,
+    102.38
+   ]
+  },
+  {
+   "n": "Sungai Rambai",
+   "p": [
+    2.12,
+    102.5
+   ]
   }
  ],
  "unresolved": [
@@ -724,6 +1467,13 @@
   "Taman Mas (Sepang)",
   "Taman Putra Perdana (Sepang)",
   "Taman Meranti Jaya (Sepang)",
-  "Pulau Meranti (Sepang)"
+  "Pulau Meranti (Sepang)",
+  "Falim (Kinta, more than one)",
+  "Buntong (Kinta)",
+  "Tanjung Malim (Muallim)",
+  "Klebang (Melaka Tengah)",
+  "Semabok (Melaka Tengah)",
+  "Lendu (Alor Gajah, more than one)",
+  "Kuala Linggi (Alor Gajah)"
  ]
 }

@@ -17187,11 +17187,13 @@ await (async () => {
      desk adds every filed locality and every constituency, each read as a party's location is. Fixture codes and places
      for the rules; the list's own entries are read as committed. */
   const PL82 = JSON.parse(readFileSync(join(REPO, "geo", "placelist.json"), "utf8"));
-  const inCore = (p) => Array.isArray(p) && p.length === 2 && p[0] > 2.5 && p[0] < 3.9 && p[1] > 100.9 && p[1] < 102.1;
+  /* the core states' box, and since 16 Dec 2026 Perak's and Melaka's (v1602's builders, run on GeoNames' file of that day) */
+  const BOXES82 = [[2.5, 3.9, 100.9, 102.1], [3.6, 5.95, 100.3, 101.95], [2.0, 2.6, 101.9, 102.6]];
+  const inCore = (p) => Array.isArray(p) && p.length === 2 && BOXES82.some((b) => p[0] > b[0] && p[0] < b[1] && p[1] > b[2] && p[1] < b[3]);
   const once = (n) => PL82.names.filter((x) => x.n === n).length;
   ok(PL82.names.length >= 90 && PL82.names.every((x) => typeof x.n === "string" && x.n && inCore(x.p)) && once("Setapak") === 1 && once("Puchong") === 1
     && JSON.stringify(PL82.names.find((x) => x.n === "Bangsar").p) === "[3.13,101.67]" && Array.isArray(PL82.unresolved),
-    "the list places his names inside the core states, each name once, and names what it could not place: " + PL82.names.length + " placed, " + PL82.unresolved.length + " left off");
+    "the list places his names inside the core states, Perak and Melaka, each name once, and names what it could not place: " + PL82.names.length + " placed, " + PL82.unresolved.length + " left off");
 
   const { openMaster: om82 } = await import("../tools/payload.mjs");
   const { w: w82 } = await om82();
