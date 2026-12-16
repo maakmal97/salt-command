@@ -13495,7 +13495,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1610","d":"17 Dec 2026","t":"SALT COUNTER AND SALT ADMIN OFFER THE INSTALL ON A GALAXY","n":["<b>INSTALL ON SAMSUNG INTERNET AND CHROME.</b> Salt Counter registers its worker once a customer is signed in, and Salt Admin on opening, not only at Turn on; each worker now handles a page's opening, sending it to the network as before and caching nothing, which Samsung Internet's install mark and Chrome's Install need.","<b>A VISITOR LEAVES THE KEPT ACCOUNT ALONE.</b> A phone that already holds the Counter's worker keeps it, so a visitor's sign-in never re-points the kept account's banners.","<b>NOTHING IS ASKED.</b> Registering asks no permission; notifications still turn on only at the tap."]}];
+const evolution=[{"v":"v1611","d":"17 Dec 2026","t":"THE VAULT'S PASSWORD OPENS THE NUMBER PAD","n":["<b>THE NUMBER PAD.</b> The password for names and places in Salt Admin, and the passphrase in the Desk's Names and IDs panel, now bring up the phone's number pad, since the password is digits only. What is typed stays hidden as before.","<b>NOT YET.</b> The Desk's File as their place still asks for the passphrase in the browser's own pop-up, which shows the full keyboard."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13664,7 +13664,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='17 Dec 2026, 00:33 KL';
+const LAST_UPDATED='17 Dec 2026, 01:48 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
