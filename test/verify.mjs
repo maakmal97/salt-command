@@ -1159,15 +1159,18 @@ await (async () => {
     "the browser tab links the same-origin 128px PNG favicon, and that asset is a valid 128px PNG");
     ok(browserIcon[24] === 8 && browserIcon[25] === 6, "the tab icon is 8-bit truecolour with an alpha channel (colour type 6)");
     ok([[0, 0], [127, 0], [0, 127], [127, 127]].every(([x, y]) => tabPx(x, y)[3] === 0),
-      "the tab icon has a clear ground: every corner is fully transparent, with no dark tile or glow behind the crystal");
-    ok(tabAll.filter((q) => q[3] > 0).every((q) => Math.max(q[0], q[1], q[2]) > 150) && tabAll.some((q) => q[3] === 255),
-      "and no pixel with any cover is dark: the crystal's faces are all light, so it reads on a dark tab and a light one");
+      "the tab icon has a clear ground: every corner is fully transparent, the tile cut round inside them");
+    /* v1612 (his pick of 16 Dec 2026, "Glass"): the cube in white on Dusk's mesh, the tile's corners round and clear */
+    ok(tabAll.some((q) => q[3] === 255) && tabAll.some((q) => q[3] > 0 && q[3] < 255) && tabAll.filter((q) => q[3] === 255 && q[0] >= 235 && q[1] >= 235 && q[2] >= 235).length > 1000,
+      "and inside them the tile is solid, soft only at its rounded corners, with the white cube drawn across it");
     /* his word of 03 Nov 2026: the tab icon is the gold cube the rail and the home-screen plates draw, not the crystal retired at
        v472 (cyan, gold and violet faces); every covered pixel is gold (red over green over blue, warm), and the shell cache moved
        past v9 with it, since sw.js serves the icons cache first */
-    ok(tabAll.filter((q) => q[3] > 0).every((q) => q[0] >= q[1] && q[1] >= q[2] && q[0] - q[2] >= 60)
-      && +((/const CACHE = "salt-shell-v(\d+)";/.exec(readFileSync(join(REPO, "public", "sw.js"), "utf8")) || [])[1] || 0) >= 10,
-      "the tab icon is the gold cube, every covered pixel gold, and the shell cache moved with it (03 Nov 2026)");
+    /* v1612: the ground is Dusk's violet (blue over red over green where the mark is not), and the shell cache moved past v11 with it */
+    const tabGround = tabAll.filter((q) => q[3] === 255 && !(q[0] >= 235 && q[1] >= 235 && q[2] >= 235));
+    ok(tabGround.length > 1000 && tabGround.filter((q) => q[2] > q[0] && q[0] > q[1]).length > tabGround.length * 0.7
+      && +((/const CACHE = "salt-shell-v(\d+)";/.exec(readFileSync(join(REPO, "public", "sw.js"), "utf8")) || [])[1] || 0) >= 12,
+      "the tab icon is the cube on Dusk's mesh, its ground violet, and the shell cache moved with it (v1612)");
     /* SALT DESK (his Q6 of 28 Sep 2026): the desk installs as Salt Desk, the head's name for an iPhone and the manifest's
        name and short_name, while its tab keeps Salt Command, the anchor the head block is put after. The manifest is served
        cache first and sits outside the build id, so the shell cache moved with it, or no installed desk would read it */
@@ -8356,7 +8359,7 @@ await (async () => {
   ok(built472.includes("/* ==== END DESIGN desk ==== */") && built472.includes('aria-label="Salt crystal"'), "the built desk carries the layer and the mark");
   ok(JSON.parse(readFileSync(join(REPO, "public", "manifest.webmanifest"), "utf8")).theme_color === "#05080a", "the manifest's theme colour is obsidian");
   const i512 = readFileSync(join(REPO, "public", "icon-512.png")), im = readFileSync(join(REPO, "public", "icon-512-maskable.png"));
-  ok(i512.length > 60000 && Buffer.compare(i512, im) === 0, "the home-screen icons are the brand plate, the same bytes for any and maskable");
+  ok(i512.length > 60000 && Buffer.compare(i512, im) === 0, "the home-screen icons are one tile, the same bytes for any and maskable (the mark inside the safe zone since v1612)");
 })();
 
 section("two themes: Night and Tide, chosen per device (11 Oct 2026)");
@@ -18767,13 +18770,16 @@ await (async () => {
     const kr = await site("/icon-key.png"), cr = await site("/icon.png");
     ok(kr.status === 200 && /image[/]png/.test(kr.headers.get("content-type")), "Salt Admin's icon is served as a PNG, with no Access needed, as a home screen fetches it");
     const K = png(Buffer.from(await kr.arrayBuffer())), P = png(Buffer.from(await cr.arrayBuffer()));
-    const S = K.w, mid = (S - 1) / 2, BRASS = "197,160,89", OBS = "5,8,10";
-    const stem = [Math.round(mid), Math.round(mid + S * 0.09)], ring = [Math.round(mid + S * 0.29), Math.round(mid)], corner = [8, 8];
-    ok(K.w === 512 && K.h === 512 && K.depth === 8 && K.kind === 2 && K.flat, "a 512px truecolour tile, as the Counter's is");
-    ok(K.at(...stem) === BRASS && P.at(...stem) === OBS,
+    /* v1612 (his pick of 16 Dec 2026, "Glass"): each mark is white on a disc of Ambient's glass, the Counter's over Flare's mesh and
+       his over Slate's. A point is white when every channel is 235 or more */
+    const S = K.w, mid = (S - 1) / 2, rgb = (s) => s.split(",").map(Number), white = (s) => rgb(s).every((v) => v >= 235);
+    const stem = [Math.round(mid), Math.round(mid + S * 0.09)], ring = [Math.round(mid + S * 0.197), Math.round(mid)], corner = [8, 8];
+    ok(K.w === 512 && K.h === 512 && K.depth === 8 && K.kind === 2 && K.flat && P.w === 512 && P.kind === 2 && P.flat, "a 512px truecolour tile, as the Counter's is");
+    ok(white(K.at(...stem)) && !white(P.at(...stem)),
       "with a keyhole's stem below the centre where the Counter's has only its dot: " + JSON.stringify([K.at(...stem), P.at(...stem)]));
-    ok(K.at(...ring) === P.at(...ring) && K.at(...ring) !== OBS && K.at(...corner) === OBS && P.at(...corner) === OBS,
-      "on the Counter's own ring and tile: " + JSON.stringify([K.at(...ring), P.at(...ring)]));
+    const [keyR, keyG, keyB] = rgb(K.at(...corner)), [ctrR, ctrG, ctrB] = rgb(P.at(...corner));
+    ok(white(K.at(...ring)) && white(P.at(...ring)) && Math.max(keyR, keyG, keyB) - Math.min(keyR, keyG, keyB) < 40 && ctrR > ctrG + 40 && ctrR > ctrB + 40,
+      "both carry the white ring, his on Slate's grey and the Counter's on Flare's warm mesh: " + JSON.stringify([K.at(...ring), P.at(...ring), K.at(...corner), P.at(...corner)]));
     const mf = await (await site("/all/manifest.webmanifest", acc)).json();
     ok(mf.name === "Salt Admin" && mf.icons.length === 1 && mf.icons[0].src === "/icon-key.png", "his manifest names it: " + JSON.stringify(mf.icons));
     /* his Q6 of 28 Sep 2026: Salt Admin whole under the icon, which an iPhone shows up to twelve characters */
@@ -18805,11 +18811,12 @@ await (async () => {
       ok(T.w === 128 && T.h === 128 && T.depth === 8 && T.kind === 6 && T.flat, name + " tab icon is a 128 px 8-bit truecolour PNG with an alpha channel, which the opaque tile (colour type 2) is not");
       ok(T.px(0, 0)[3] === 0 && T.px(127, 0)[3] === 0 && T.px(0, 127)[3] === 0 && T.px(127, 127)[3] === 0,
         name + " tab icon has a clear ground: every corner is fully transparent, not the tile's 5,8,10");
-      ok(T.all.filter((q) => q[3] > 0).every((q) => q[0] > 150), name + " tab icon draws no dark pixel anywhere: every pixel with any cover is brass or copper");
-      ok(T.all.some((q) => q[3] === 255) && T.all.some((q) => q[3] > 0 && q[3] < 255), name + " tab icon is solid inside the ring and soft at its edge");
+      ok(T.all.some((q) => q[3] === 255) && T.all.some((q) => q[3] > 0 && q[3] < 255), name + " tab icon is solid inside and soft at its rounded corners");
     }
-    ok(TK.px(64, 80)[3] === 255 && TC.px(64, 64)[3] === 255 && TC.px(64, 80)[3] === 0,
-      "Salt Admin's tab icon carries the keyhole's stem where the Counter's has only its dot");
+    /* v1612: the mark is white on its mood, solid across the tile */
+    const WH4 = (q) => q[3] === 255 && q[0] >= 235 && q[1] >= 235 && q[2] >= 235;
+    ok(WH4(TK.px(64, 80)) && WH4(TC.px(64, 64)) && TC.px(64, 80)[3] === 255 && !WH4(TC.px(64, 80)),
+      "Salt Admin's tab icon carries the keyhole's stem where the Counter's has only its dot, on its mood");
 
     /* ---- an ended Access session ---- */
     /* what a browser does with Access's redirect to its login: followed, a cross-origin page a fetch cannot read,
