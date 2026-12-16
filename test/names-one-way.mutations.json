@@ -1,0 +1,37 @@
+[
+ {
+  "name": "namesShown's laptop half back",
+  "find": "function namesShown(){\n  return revealed",
+  "replace": "function namesShown(){\n  if(!cloudMode())return revealed;\n  return revealed"
+ },
+ {
+  "name": "the key lit off the cloud",
+  "find": "idfix${(idOpen||namesShown())?",
+  "replace": "idfix${(idOpen||namesShown()||!cloudMode())?"
+ },
+ {
+  "name": "the plaintext note back before the ping answers",
+  "find": "    <div class=\"note\" style=\"margin:0 0 10px\">Read only on this device: a name is filed or changed on Salt Admin.</div>",
+  "replace": "    ${cloudMode()?'':'<div class=\"note warn\"><b>Not encrypted.</b> An invented note.</div>'}\n    <div class=\"note\" style=\"margin:0 0 10px\">Read only on this device: a name is filed or changed on Salt Admin.</div>"
+ },
+ {
+  "name": "a row named only on the cloud",
+  "find": "    const cell=namesShown()\n",
+  "replace": "    const cell=(cloudMode()&&namesShown())\n"
+ },
+ {
+  "name": "Hide names locks only on the cloud",
+  "find": "    if(namesShown()){lockVault();vaultRevealMsg='';}\n",
+  "replace": "    if(cloudMode()&&namesShown()){lockVault();vaultRevealMsg='';}\n    else revealed=!revealed;\n"
+ },
+ {
+  "name": "the BIO map back",
+  "find": "function fillNameLookup(names){",
+  "replace": "let BIO={};\nfunction fillNameLookup(names){"
+ },
+ {
+  "name": "bioScan back",
+  "find": "function fillNameLookup(names){",
+  "replace": "function bioScan(t){return {};}\nfunction fillNameLookup(names){"
+ }
+]

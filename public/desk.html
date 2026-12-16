@@ -223,7 +223,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="4b598624edfca66e";
+var SALT_BUILD_ID="d4bf39784b4da63a";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -13694,7 +13694,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1607","d":"16 Dec 2026","t":"THE BOOK'S STATE IS ONE NUMBER","n":["<b>S2's counter.</b> Every place that changes the book raises one number: the overlay, a served Book, a restock date that moved and a party added to the roster. A walk outside a render that reads otherwise raises it too, so a missed writer is still caught. Nothing on the Desk changes and no figure moves; the compiled engine and the kept walk will read it later."]}];
+const evolution=[{"v":"v1608","d":"16 Dec 2026","t":"THE NAMES PANEL OPENS ONE WAY","n":["<b>ONE NAMES PANEL.</b> Names &amp; IDs on the Desk now draws the encrypted vault's panel wherever it opens: the passphrase, Show names and Hide names. The laptop's plaintext panel (its Not encrypted note, its Show and Hide toggle and its editable rows) is gone; nothing had filled it since v1591.","<b>THE KEY LIGHTS ONLY FOR NAMES.</b> Before the ping answers, or offline, the key no longer lights and the panel no longer claims names are showing: a name shows only once the vault is opened.","<b>NO PLAINTEXT HELPERS LEFT.</b> The directory map and its readers (photo, scan, chips, first-seen hint) are out of the Desk's code."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13794,7 +13794,7 @@ if(typeof MutationObserver==='function'&&typeof document!=='undefined'&&document
     else if(r.type==='attributes'){const t=r.target.getAttribute('title');if(t&&/\d{4}-\d{2}-\d{2}/.test(t)){const v=dShow(t);if(v!==t)r.target.setAttribute('title',v);}}
     else r.addedNodes.forEach(dSweep);}))
     .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title']});
-let revealed=true,newIds={},newLocs={};   /* v217: no lock, so the directory opens readable. The Hide button is a screen-privacy toggle, not encryption. */const esc=x=>(''+(x==null?'':x)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');const costOf=x=>txUnitCost(x,wavgFor(prodOf(x)));   /* v496: cost is absolute on the row; the unit figure is the engine's derivation */const nameOnly=s=>{s=(s||'')+'';const m=s.replace(/\s*\([^)]*\)\s*$/,'').trim();return m||s;};const _cmask=n=>{let h=0,s=''+n;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return '#'+h.toString(36).slice(-3).toUpperCase();};const codeOf=n=>newIds[n]||n;/* ids are codes post-rekey; identity fallback */const ID=n=>{try{return revealed?((vaultNames&&vaultNames[n])?esc(nameOnly(vaultNames[n])):codeOf(n)):codeOf(n);}catch(e){return _cmask(n);}};
+let revealed=true,newIds={},newLocs={};   /* v217: true by default; a name shows only once the vault's decrypt fills vaultNames, and Hide names locks (15 Dec 2026: the plaintext directory and its toggle are gone). */const esc=x=>(''+(x==null?'':x)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');const costOf=x=>txUnitCost(x,wavgFor(prodOf(x)));   /* v496: cost is absolute on the row; the unit figure is the engine's derivation */const nameOnly=s=>{s=(s||'')+'';const m=s.replace(/\s*\([^)]*\)\s*$/,'').trim();return m||s;};const _cmask=n=>{let h=0,s=''+n;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return '#'+h.toString(36).slice(-3).toUpperCase();};const codeOf=n=>newIds[n]||n;/* ids are codes post-rekey; identity fallback */const ID=n=>{try{return revealed?((vaultNames&&vaultNames[n])?esc(nameOnly(vaultNames[n])):codeOf(n)):codeOf(n);}catch(e){return _cmask(n);}};
 /* TODAY is read off the clock at every load, in KL time, so ageing, provisioning, cover
    and the demand windows roll on their own without a push. The instant is shifted by
    eight hours before the calendar day is taken, so a morning before 08:00 KL is not
@@ -18558,8 +18558,8 @@ function tabFinancials(){
    keyed D1 mirror as OPEN for the drafter and the reconcile. */
 function phonePayload(){
   /* NAMES OFF, ALWAYS, WHATEVER THE SCREEN IS DOING. `revealed` defaults to TRUE since
-     v217 so the directory opens readable, and ID() therefore returns a real name whenever
-     the directory is loaded. The first payload built this way carried two REAL NAMES in "Chase <name> for
+     v217, and ID() therefore returns a real name whenever the vault's names are open
+     (the plaintext directory it once read left on 15 Dec 2026). The first payload built this way carried two REAL NAMES in "Chase <name> for
      RM ..." lines straight out of actions(), bound for a URL this
      repo documents as public with no sign-in. Forcing the lock for the duration of the
      build is the only thing that makes the guarantee hold no matter who calls it. */
@@ -19891,29 +19891,9 @@ async function vaultDecrypt(pass,blob){
 function fillNameLookup(names){ /* in-memory only: let the entry parser accept typed names again */
   nameToId={};Object.entries(names).forEach(([id,nm])=>{if(nm)nameToId[(''+nm).trim().toLowerCase()]=id;});
 }
-/* ============ THE DIRECTORY (v217) ============================================
-   THE LOCK IS GONE, on his instruction. Until now a name existed only inside an
-   AES-GCM blob behind a passphrase, which meant the desk could hold a name and nothing
-   else: no phone, no address, no photo, and no way for me to read or check any of it.
-   He wants a biodata record per party instead, so the store is now PLAINTEXT.
-
-   WHAT THAT COSTS, stated once and not buried: salt_bio.json holds real names, numbers
-   and addresses in the clear, and anything typed here is readable by anything that can
-   read the folder. The desk file itself stays clean, since the directory lives in its
-   own file and is fetched at runtime, so salt_command.html can still be shared or
-   screenshotted. The published mirror carries no directory at all.
-
-   SHAPE, deliberately loose. Each party gets ONE free-text box:
-       BIO[code] = {raw:'everything he knows', photo:'data:...'|null}
-   He types whatever he has, in whatever order. bioScan() reads the text back and
-   reports what it recognised, and the structured boxes get built later out of what the
-   scan actually finds rather than out of a schema guessed today.
-   bioName() keeps the old "Name (Location)" contract alive off the first line, so ID(),
-   the statements and the entry parser carry on working untouched. */
-let BIO={};
-const bioRaw=id=>((BIO[id]||{}).raw||'').trim();
-const bioName=id=>{const l=bioRaw(id).split(/\n/).map(x=>x.trim()).filter(Boolean);return l.length?l[0]:'';};
-const bioPhoto=id=>((BIO[id]||{}).photo)||null;
+/* THE DIRECTORY (v217), the plaintext BIO map and its helpers (bioRaw, bioName, bioPhoto, bioScan, BIO_FIELDS), left on
+   15 Dec 2026 with the Names panel's laptop branch: nothing has filled BIO since its laptop read went (v1591), and a name is read
+   only from the vault (vaultNames). */
 /* HOW MUCH OF A ROW IS REBATE. rebate:true applies the whole quantity, which held while
    every rebate row was wholly a rebate. E64 is one free unit inside a two unit order, so
    rebateKg states the applied part and the whole row is assumed only when it is absent. */
@@ -19931,21 +19911,6 @@ const rebUnits=s=>s.rebate?(s.rebateKg!=null?+s.rebateKg:s.qty):0;
    account is. Since v618 the customer table nets it too, on the same whole-ledger window. */
 /* v620: a unit spent covering a lower margin is taken as surely as one redeemed, so a cover nets here too */
 const rebateApplied=id=>+sales.filter(s=>ownerOf(s.customer)===id).reduce((a,s)=>a+rebUnits(s)+(+s.coverUnits>0?+s.coverUnits:0),0).toFixed(2);
-/* what the free text appears to contain. The seed of the structured fields: every run
-   can look at what this finds across the book and promote a pattern into its own box. */
-function bioScan(txt){
-  const t=(txt||'').trim(); if(!t)return {};
-  const out={};
-  const ph=t.match(/(?:\+?6?0)[\d\-\s]{7,13}\d/);            if(ph)out.phone=ph[0].trim();
-  const em=t.match(/[\w.+-]+@[\w-]+\.[\w.]+/);                 if(em)out.email=em[0];
-  const lo=t.match(/\(([^)]+)\)/);                             if(lo)out.location=lo[1].trim();
-  const ig=t.match(/(?:^|\s)@([A-Za-z0-9._]{2,30})/);           if(ig)out.handle='@'+ig[1];
-  const pc=t.match(/\b\d{5}\b/);                                if(pc)out.postcode=pc[0];
-  const first=t.split(/\n/)[0].trim();
-  if(first)out.name=first.replace(/\s*\([^)]*\)\s*$/,'').trim();
-  return out;
-}
-const BIO_FIELDS=[['name','Name'],['location','Location'],['phone','Phone'],['email','Email'],['handle','Handle'],['postcode','Postcode']];
 /* vaultNames is a VIEW, not a store: the vault's decrypt fills it. Everything downstream of it still asks for "the name of
    this code" and still gets it. The read of the laptop's plaintext directory from the retired desk server left on
    08 Dec 2026. */
@@ -19959,24 +19924,17 @@ let idOpen=false;
    UNLOCKING NEVER REWRITES EXISTING CODES. The ledger keys on the id, so a
    display-layer rename would silently desync the desk from its own data; that
    was the drift where merely unlocking changed every code on screen. */
-/* v277: WHICH SURFACE THIS IS, AND WHY THE NAMES BEHAVE DIFFERENTLY ON EACH.
-   On the laptop the directory is plaintext in 06_Data/salt_bio.json and reaches the page
-   over localhost, so "Show" is a screen-privacy toggle and editing is the point.
-   On the phone the app is a deployed Worker. The plaintext directory NEVER ships: /bio has
-   no route, and a POST there is refused; only the AES-GCM envelope syncs to /vault. So there "Show" is a
-   DECRYPT, it needs the passphrase, and there is nothing to edit because there is no
-   plaintext store to write back to. One control, two behaviours, and the difference is
-   which of the two places the desk is running in. */
+/* v277: WHETHER THE SERVER HAS ANSWERED. SALT_CLOUD is set when the Worker's ping answers, and the desk's cloud reads wait
+   on it. The plaintext directory NEVER ships: /bio has no route, and a POST there is refused; only the AES-GCM envelope
+   syncs to /vault, so "Show names" is a DECRYPT and needs the passphrase. Since 15 Dec 2026 the Names panel no longer asks
+   this question: it draws the vault's one way wherever it opens, the laptop's plaintext branch gone with the directory. */
 function cloudMode(){try{return !!window.SALT_CLOUD;}catch(e){return false;}}
-/* ARE NAMES ACTUALLY ON SCREEN. `revealed` defaults to TRUE, which is right on the laptop
-   where the directory is plaintext and the flag is only a screen-privacy toggle. On the
-   phone it made the panel open in a revealed state before anything had been decrypted: the
-   button read "Hide names" with nothing shown, and every row read "not in the vault".
-   DERIVED RATHER THAN SET, because cloud mode is only known after the ping answers, so any
-   attempt to assign `revealed=false` at that moment races whatever has already read it.
-   On the phone names are shown when, and only when, a decrypt has actually put some there. */
+/* ARE NAMES ACTUALLY ON SCREEN. `revealed` defaults to TRUE, so on its own it made the panel open
+   in a revealed state before anything had been decrypted: the button read "Hide names" with nothing
+   shown, and every row read "not in the vault". DERIVED RATHER THAN SET: names are shown when, and
+   only when, a decrypt has actually put some there. 15 Dec 2026: one answer on every surface. The
+   laptop half (`revealed` alone wherever SALT_CLOUD was unset) went with the plaintext directory. */
 function namesShown(){
-  if(!cloudMode())return revealed;
   return revealed && !!(vaultNames && Object.keys(vaultNames).length);
 }
 let vaultRevealBusy=false, vaultRevealMsg='';
@@ -20135,44 +20093,14 @@ function renderReveal(){
         +(isResellAcct(id)?'Not a person. What '+owner+' resells.':'Not a person. Buyers under '+owner+' with no name and no location.')
         +'</span></td><td>'+kindOf(id)+'</td></tr>';
     }
-    const raw=bioRaw(id).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-    const f=bioScan(bioRaw(id));
-    /* what the scan recognised. Not editable: these are a READING of the box above, so
-       correcting one means correcting the text, and there is only ever one copy. */
-    const chips=BIO_FIELDS.filter(([k])=>f[k]).map(([k,lbl])=>
-      '<span class="sbadge" style="background:rgba(228,233,236,.12);color:var(--ice);margin:0 5px 0 0;padding:2px 8px">'+lbl+' &middot; '+esc(f[k])+'</span>').join('');
-    const ph=bioPhoto(id);
-    const av=ph?'<img src="'+ph+'" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid var(--brd)">'
-              :'<div style="width:38px;height:38px;border-radius:50%;background:var(--wellbg);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim)">'+codeOf(id).slice(0,2)+'</div>';
-    /* an unnamed party is unidentifiable from a blank row, so show the trade it arrived
-       on. Derived from the ledger, so it needs no name. */
-    let hint='';
-    if(!raw){
-      const ds=[].concat(
-        sales.filter(x=>!x.cancelled&&(x.customer===id||x.downstream===id)).map(x=>({d:x.date,q:x.qty,t:x.total})),
-        purchases.filter(pp=>pp.supplier===id).map(pp=>({d:pp.date,q:pp.qty,t:pp.total}))
-      ).filter(x=>x.d).sort((a,b)=>a.d<b.d?-1:1);
-      if(ds.length){const fr=ds[0];
-        hint='<div class="dsc" style="margin-top:4px;font-size:11px">first seen '
-          +fr.d.slice(8,10)+' '+MAP_MON[+fr.d.slice(5,7)-1]
-          +(fr.q!=null?' &middot; '+units(fr.q):'')+(fr.t!=null?' &middot; '+fmt0(fr.t):'')
-          +(ds.length>1?' &middot; '+ds.length+' orders':'')+'</div>';}
-    }
-    const cell=(cloudMode()&&namesShown())
+    /* 15 Dec 2026: the initials only. The photo, the scan's chips, the first-seen hint and the editable row read the
+       plaintext directory, which left with the laptop branch. */
+    const av='<div style="width:38px;height:38px;border-radius:50%;background:var(--wellbg);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim)">'+codeOf(id).slice(0,2)+'</div>';
+    const cell=namesShown()
       ? '<div style="display:flex;gap:9px;align-items:center">'+av
         +'<div style="flex:1;font-size:12.5px;color:var(--ink);line-height:1.45">'
         +(vaultNames[id]?esc(vaultNames[id]):'<span style="color:var(--dim)">not in the vault</span>')
         +'</div></div>'
-      : (revealed&&!cloudMode())
-      /* v277: !cloudMode() IS LOAD-BEARING. Without it a phone with names LOCKED fell
-         through to the laptop's editable branch, because `revealed` defaults to true: it
-         drew 29 empty edit boxes over a directory the phone cannot save, and the boxes read
-         from BIO, which on the phone is always {}. Locked must mean locked. */
-      ? '<div style="display:flex;gap:9px;align-items:flex-start">'+av
-        +'<div style="flex:1">'
-        +'<div style="font-size:12.5px;color:var(--ink);line-height:1.45;white-space:pre-wrap">'+(raw||'<span style="color:var(--dim)">not on file</span>')+'</div>'
-        +(chips?'<div style="margin-top:5px">'+chips+'</div>':'')
-        +hint+'</div></div>'
       : '<div style="display:flex;gap:9px;align-items:center">'+av+'<span style="color:var(--dim);font-size:12px">&bull;&bull;&bull;&bull;&bull;&bull;</span></div>';
     return '<tr><td class="l salt-table__label mono" style="vertical-align:top;padding-top:11px">'+codeOf(id)+'</td><td class="l salt-table__label">'+cell+'</td><td style="vertical-align:top;padding-top:11px">'+kindOf(id)+'</td></tr>';
   }).join('');
@@ -20182,7 +20110,6 @@ function renderReveal(){
   <div id="idBackdrop" style="display:${idOpen?'block':'none'};position:fixed;inset:0;background:var(--salt-scrim);z-index:79"></div>
   <div id="idPanel" style="display:${idOpen?'block':'none'};position:fixed;top:0;right:0;height:100dvh;padding-top:var(--safetop);padding-bottom:var(--safebot);width:min(430px,92vw);z-index:80;text-align:left;overflow-y:auto;background:linear-gradient(180deg,var(--card2),var(--card)),var(--bg0);border-left:1px solid var(--line);padding:15px 16px;box-shadow:-18px 0 40px rgba(0,0,0,.45)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.3px">Names &amp; IDs</div><button id="idClose" aria-label="Close" style="background:none;border:none;color:var(--dim);font-size:19px;line-height:1;cursor:pointer">&times;</button></div>
-    ${cloudMode()?`
     <div class="note" style="margin:0 0 10px">Read only on this device: a name is filed or changed on Salt Admin.</div>
     <div class="note warn" style="margin:0 0 10px;border-color:color-mix(in srgb,var(--salt-steel) 35%,transparent);background:color-mix(in srgb,var(--salt-steel) 8%,transparent)"><b>Encrypted.</b> Only the sealed envelope ever reaches this phone: the plaintext directory is refused at the server and never ships. The passphrase is typed here, used here, and never sent anywhere. Names hide themselves the moment the app leaves the foreground.
       <br>Behind the Access login since 06 Oct 2026; the passphrase is the second lock.</div>
@@ -20194,12 +20121,6 @@ function renderReveal(){
     </div>
     ${vaultRevealMsg?`<div style="font-size:12px;color:${/did not open|no vault|Enter the/.test(vaultRevealMsg)?'var(--crim)':'var(--mut)'};margin-bottom:7px">${esc(vaultRevealMsg)}</div>`:''}
     ${!NAME_VAULT?'<div class="dsc" style="margin-bottom:8px">No vault has synced to this device yet.</div>':''}
-    `:`
-    <div class="note" style="margin:0 0 10px">Read only. Names change through Amend ID on Salt Admin.</div>
-    <div class="note warn" style="margin:0 0 10px;border-color:color-mix(in srgb,var(--salt-copper) 30%,transparent);background:color-mix(in srgb,var(--salt-copper) 8%,transparent)"><b>Not encrypted.</b> This is kept in salt_bio.json in the clear, by your instruction. The desk file itself stays clean and the published mirror carries none of it. The phone is a different matter: it only ever receives the sealed envelope and asks for the passphrase.</div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-      <button id="vreveal" class="vbtn salt-pill salt-pill--sm" style="border-color:var(--vio);background:${revealed?'linear-gradient(135deg,var(--vio),var(--desk-vio-deep))':'transparent'};color:${revealed?'var(--desk-on-solid)':'var(--vio)'}">${revealed?'Hide':'Show'}</button>
-    </div>`}
     <div id="vmsg" style="font-size:12px;color:var(--mut);min-height:15px;margin-bottom:6px"></div>
     <div style="max-height:calc(100dvh - 250px - var(--safetop) - var(--safebot));overflow:auto;border:1px solid var(--line);border-radius:9px"><table class="salt-table"><thead><tr><th class="l salt-table__label">Code</th><th class="l salt-table__label">Real name</th><th>Role</th></tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
@@ -20208,12 +20129,11 @@ function renderReveal(){
   const bd=document.getElementById('idBackdrop');if(bd)bd.onclick=()=>{idOpen=false;renderReveal();};
   if(!idOpen)return;
   const rv=document.getElementById('vreveal');
-  /* v277: ON THE PHONE, HIDING IS A LOCK RATHER THAN A TOGGLE. Flipping `revealed` back
-     would leave the decrypted names sitting in vaultNames, so a later re-render, or anything
-     that read the map directly, would still have them. lockVault drops the map as well. */
+  /* v277: HIDING IS A LOCK RATHER THAN A TOGGLE. Flipping `revealed` back would leave the
+     decrypted names sitting in vaultNames, so a later re-render, or anything that read the map
+     directly, would still have them. lockVault drops the map as well. */
   if(rv)rv.onclick=()=>{
-    if(cloudMode()){ if(namesShown()){lockVault();vaultRevealMsg='';} }
-    else revealed=!revealed;
+    if(namesShown()){lockVault();vaultRevealMsg='';}
     renderReveal();render();
   };
   /* the phone's reveal: passphrase in, decrypt, nothing written anywhere */

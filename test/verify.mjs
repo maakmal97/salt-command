@@ -8561,7 +8561,8 @@ if (!(await import("./tide-off.mjs")).TIDE_OFF) await (async () => {   /* parked
     /* 5c. the solid buttons' text: Night draws exactly what it drew before this follow-up (Hide names white, Save and Record the system's ink, which is obsidian
        there), and Tide, whose accents are lighter, takes its ink. The colour is read off the rendered button and resolved through each theme's tokens. */
     const nm = await open({ "salt-look": "night" });
-    nm.w.eval("idOpen=true;revealed=true;renderReveal();");
+    /* 15 Dec 2026: the panel draws Hide names only once a decrypt has put names there (the laptop's Show and Hide went with its branch) */
+    nm.w.eval("idOpen=true;revealed=true;vaultNames={X1:'An Invented Name'};renderReveal();");
     const painted = (id) => { const e = nm.w.document.getElementById(id), c = e && /(?:^|;)\s*color:\s*([^;]+)/.exec(e.getAttribute("style") || ""); return c ? c[1].trim() : ""; };
     const DTIDE = { ...DN, ...DT };
     const resolve = (v, T, D) => { let x = v; for (let i = 0; i < 6; i++) { const r = /^var\(--([\w-]+)\)$/.exec(x || ""); if (!r) break; x = r[1].startsWith("desk-") ? D[r[1]] : T[r[1].replace(/^salt-/, "")]; } return x; };
@@ -12343,9 +12344,6 @@ await (async () => {
   w.eval("roster.splice(roster.indexOf('CZ9-TBC'),1);");
   ok(/Names & IDs/.test(mapText) && !/&amp;/.test(mapText), "the map's reason for a TBC code reads Names & IDs, not the entity");
   w.eval("switchTab('add');");
-  /* the laptop's Names & IDs panel takes the same answer: a blank location derives the TBC suffix and files to be confirmed */
-  const L = JSON.parse(String(w.eval("(function(){queue=[];['apName','apLoc','apKind','apParent','apMsg'].forEach(function(id){if(!document.getElementById(id)){var e=document.createElement(id==='apMsg'?'div':(id==='apKind'||id==='apParent')?'select':'input');e.id=id;document.body.appendChild(e);}});var k=document.getElementById('apKind');k.innerHTML='<option value=customer>customer</option>';k.value='customer';document.getElementById('apName').value='Test Person';document.getElementById('apLoc').value='';try{addParty();}catch(e){return JSON.stringify({threw:String(e&&e.message)});}return JSON.stringify({on:roster.indexOf('CT11-TBC')>=0,raw:(BIO['CT11-TBC']||{}).raw||null,msg:document.getElementById('apMsg').textContent.slice(0,60),q:queue.length});})()")));
-  w.eval("(function(){var i=roster.indexOf('CT11-TBC');if(i>=0)roster.splice(i,1);delete BIO['CT11-TBC'];queue=[];})();");
   const D = JSON.parse(String(w.eval(DRIVE({ pass: "pw", name: "Test Person", place: "Somewhere", saveOk: false }))));
   const stD = await settle();
   const stE = await settle();
@@ -53471,6 +53469,11 @@ await (async () => {
 section("07 Dec 2026: W1-S1 part 2: a bare recompute() or eachBook() holds one memo for its length, as a render does: the market walked once, the same answers as with none, nothing kept after");
 await (async () => {
   await (await import("./held-memo.mjs")).run({ ok });
+})();
+
+section("15 Dec 2026: the Names panel draws the vault's one way wherever it opens, its laptop branch and the plaintext directory's helpers gone");
+await (async () => {
+  await (await import("./names-one-way.mjs")).run({ ok });
 })();
 
 section("15 Dec 2026: Rust R0: engine/pinned.mjs answered by the compiled crate through the one loader, under a switch that reads js unset, compares both bodies' printed text at both, and a binary that is its lock");

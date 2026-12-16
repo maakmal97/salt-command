@@ -100,7 +100,7 @@ const NOT_LEDGER = new Set([
   "AREAS", "AREAS_META", "DISTRICTS", "MAPC" /* v630: the areas the map shades, and its steps; geography, not trade */,
   "GAZ", "GAZ_META" /* v633: the hashed place list; geography, not trade */, "WB_GEO" /* v633: the place being typed on the Enter form */,
   "MAP_METRICS" /* v635: the names of what the map can shade by */, "PLACE_WORDS" /* v680: short forms spelled out in a locality */, "PLACE_LIST" /* v682: the locations to choose from */, "MAP_MON" /* v636: month names for the map's period */,
-  "LEAK_TEST", "BIO_FIELDS", "PROD_META", "builders",
+  "LEAK_TEST", "PROD_META", "builders",   /* BIO_FIELDS left 15 Dec 2026 with the plaintext directory */
 
   /* transient UI state, not persisted anywhere */
   "ledF", "ledSort", "tdRemind", "concSort", "mnOver", "pxOver",   /* v812: Today's reminder texts; v802: jrnF left with the Journal */
