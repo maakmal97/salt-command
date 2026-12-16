@@ -49,8 +49,7 @@ export function accountGaps(roster, users, kvNames) {
   const out = { noAccount: [], noUsername: [], skipped: [] };
   for (const code of roster || []) {
     if (POSITION_ENGINE.isBucket(code)) { out.skipped.push(code + " (a bucket is not its own person)"); continue; }
-    /* a supplier's code leads with S, and a statement is a customer's */
-    if (/^S/.test(code)) { out.skipped.push(code + " (a supplier has no statement)"); continue; }
+    /* 17 Dec 2026 (his answer A, "Give suppliers a Counter account"): a supplier is no longer skipped; it has an account so Order for them reaches it */
     const u = users[code];
     if (!u) { out.noUsername.push(code); continue; }
     if (!have.has(u)) out.noAccount.push({ code, u });

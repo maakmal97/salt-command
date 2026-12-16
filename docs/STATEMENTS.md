@@ -106,9 +106,9 @@ and `update.mjs` mints the account.
 **A supplier gets an account too** (17 Dec 2026, his answer A, "Give suppliers a Counter account", after "customer can buy or sell, and
 suppliers can sell or buy"): `ACCOUNT_KINDS` in `engine/apply.mjs` is the statement kinds and `supplier`, read by the fold's and the export's
 `mintUsernames` and by `src/accounts-wanted.js`, so an S code's Add ID binds the next spare as a customer's does, and Order for them reaches it on
-Salt Admin. A supplier registered before (SS6-CK) is bound by the export: `sideFiles` in `tools/roster-export.mjs` gives every S code on git's
-roster with no account the next free spare, in code order, after the events, spares only (none free, it waits; never a bare username). A
-supplier still takes no starting % (`STATEMENT_KINDS` decides that), and its price list is the board's.
+Salt Admin; `accountGaps` no longer skips an S code. The six suppliers on the roster that day were bound once, in git, to the LAST six free spares
+(never the next one, which an Add ID booked and not yet exported may already hold in the published map, as CY4-KLC did). A supplier still takes no
+starting % (`STATEMENT_KINDS` decides that), and its price list is the board's.
 **One username, one code**: the next spare is the same on every machine, so two folds from one base
 take the same one and git merges their lines cleanly. The fold, the gate and the publish each refuse a
 `_users.json` giving one username to two codes (`oneCodeEach`), before anything is written.

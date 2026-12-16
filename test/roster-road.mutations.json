@@ -316,29 +316,5 @@
   "file": "tools/roster-export.mjs",
   "find": "const headers = bookHeaders(env);",
   "replace": "const headers = bookHeaders({ ...env, SALT_ACCESS_JWT: '' });"
- },
- {
-  "name": "17 Dec: no supplier backfill",
-  "file": "tools/roster-export.mjs",
-  "find": "  for (const code of (roster || []).slice().sort()) {",
-  "replace": "  for (const code of [].slice().sort()) {"
- },
- {
-  "name": "17 Dec: backfill takes a customer too",
-  "file": "tools/roster-export.mjs",
-  "find": "!/^S[A-Z]*[0-9]+-[A-Z0-9]+$/.test(code)",
-  "replace": "!/^[A-Z]+[0-9]+-[A-Z0-9]+$/.test(code)"
- },
- {
-  "name": "17 Dec: backfill mints bare when none free",
-  "file": "tools/roster-export.mjs",
-  "find": "    if (!free.length) break;\n",
-  "replace": ""
- },
- {
-  "name": "17 Dec: backfill replaces a held account",
-  "file": "tools/roster-export.mjs",
-  "find": " || users[code] || held.has(code)) continue;",
-  "replace": ") continue;"
  }
 ]

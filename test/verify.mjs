@@ -26880,9 +26880,9 @@ await (async () => {
   const g7 = accountGaps(["CF5-WM", "CE5-SA", "CS6-BS", "CS6-BS-R", "SA5-BTR", "CB7-BJ"], users7, ["aaaa-bbbb"]);
   ok(g7.noAccount.length === 2 && g7.noAccount.map((x) => x.code).join(",") === "CF5-WM,CE5-SA",
     "a code with a username and no record is one that cannot sign in: " + JSON.stringify(g7.noAccount.map((x) => x.code)));
-  ok(g7.noUsername.join(",") === "CB7-BJ", "and one with no username at all is stuck a step earlier");
-  ok(g7.skipped.some((x) => /CS6-BS-R.*bucket/.test(x)) && g7.skipped.some((x) => /SA5-BTR.*supplier/.test(x)),
-    "a bucket is not its own person and a supplier has no statement, so neither is ever counted as stuck: " + JSON.stringify(g7.skipped));
+  ok(g7.noUsername.join(",") === "SA5-BTR,CB7-BJ", "and one with no username at all is stuck a step earlier, a supplier too since 17 Dec 2026 (it has an account)");
+  ok(g7.skipped.some((x) => /CS6-BS-R.*bucket/.test(x)) && !g7.skipped.some((x) => /SA5-BTR/.test(x)),
+    "a bucket is not its own person, so it is never counted as stuck; a supplier is no longer skipped: " + JSON.stringify(g7.skipped));
   ok(!g7.noAccount.some((x) => x.code === "CS6-BS"), "and an account that exists is left entirely alone");
 
   /* ---- the mint, driven on a fixture issue ---- */
@@ -26920,11 +26920,11 @@ await (async () => {
     process.env.STMT_MASTER = MASTER7;
     const ROSTER7 = ["CS6-BS", "CF5-WM", "CS6-BS-R", "SA5-BTR"];
     const dry7 = await mintAccounts(root7, { check: true, roster: ROSTER7 });
-    ok(dry7.minted.length === 1 && /CF5-WM/.test(dry7.minted[0]) && dry7.wrote === 0,
-      "a check says who it would mint and writes nothing: " + JSON.stringify(dry7.minted));
+    ok(dry7.minted.length === 2 && /CF5-WM/.test(dry7.minted[0]) && /SA5-BTR/.test(dry7.minted[1]) && dry7.wrote === 0,
+      "a check says who it would mint and writes nothing, a supplier among them since 17 Dec 2026 (it has an account): " + JSON.stringify(dry7.minted));
     const kvBefore = readdirSync(join(dir7, "_kv")).length;
     const did7 = await mintAccounts(root7, { roster: ROSTER7 });
-    ok(did7.wrote === 1 && readdirSync(join(dir7, "_kv")).length === kvBefore + 1,
+    ok(did7.wrote === 2 && readdirSync(join(dir7, "_kv")).length === kvBefore + 2,
       "and the mint writes one record per account, into the newest issue: " + did7.wrote);
 
     /* THE ACCOUNT IT MADE ACTUALLY OPENS. */

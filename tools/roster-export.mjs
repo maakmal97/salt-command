@@ -6,7 +6,7 @@
  * (geo/places.json LOCS) and the suite's fixtures that name a live code. This is that step, and it does it with the fold's own functions (tools/fold.mjs mintUsernames, renameUsers,
  * renameLocs, renameSuiteText), from what the Book RECORDED each entry did (GET /book/roster: codes, kinds and the re-key pairs, never a row or a figure).
  *
- *   sideFiles(events, files, spares, roster)   pure (roster: git's roster codes, for the supplier accounts of 17 Dec 2026): the events in booking order against { users, places, suite }, a registration binding the next spare (and then it is not free for the next), a rename
+ *   sideFiles(events, files, spares)   pure: the events in booking order against { users, places, suite }, a registration binding the next spare (and then it is not free for the next), a rename
  *                                      moving the account, the override and the fixtures; answers the new files and a report. Idempotent: an account that exists is never touched, a code already
  *                                      moved has nothing left to move, so a replay changes nothing.
  *   fetchRoster(base, env, after)      the Worker's route behind the two keys of the readcheck, retrying a 5xx.
@@ -43,10 +43,10 @@ export async function fetchRoster(base, env, after, { tries = 3, wait = 2000, fe
 export const openEntries = (events) => (events || []).filter((e) => !e.folded);
 
 /** the events against the files, in booking order. `files` = { users: {code: username}, places: {LOCS...}, suite: text or null }; `spares` the free spare usernames, in order. Mutates nothing it was given. */
-export function sideFiles(events, files, spares, roster) {
+export function sideFiles(events, files, spares) {
   const users = { ...(files.users || {}) }, places = JSON.parse(JSON.stringify(files.places || {})), free = (spares || []).slice();
   let suite = files.suite == null ? null : String(files.suite);
-  const rep = { minted: [], bound: [], waiting: [], renamed: [], suppliers: [], moved: { users: 0, locs: 0, suite: false } };
+  const rep = { minted: [], bound: [], waiting: [], renamed: [], moved: { users: 0, locs: 0, suite: false } };
   const evs = (events || []).slice().sort((a, b) => a.seq - b.seq);
   /* where a code ends up through the renames booked after position i: a registration whose code was renamed on and whose account already stands under the new code is a replay, and mints nothing */
   const finalOf = (code, i) => { let c = code; for (const later of evs.slice(i + 1)) for (const rn of (later.effects || {}).renames || []) for (const [f, to] of rn.pairs || []) if (f === c) c = to; return c; };
@@ -73,22 +73,8 @@ export function sideFiles(events, files, spares, roster) {
       rep.renamed.push(...pairs.map((x) => x[0] + " -> " + x[1]));
     }
   }
-  /* 17 Dec 2026 (his answer A: "Give suppliers a Counter account"): A SUPPLIER ON THE ROSTER WITH NO ACCOUNT takes the next free spare, so a supplier
-     registered before suppliers had accounts (SS6-CK) can be sold to with Order for them. Spares only: with none free it waits for the next run, never a
-     bare username the laptop would have to make. A code of one dash only (no resale account), and never one a username already names. */
-  const held = new Set(Object.values(users));
-  for (const code of (roster || []).slice().sort()) {
-    if (!free.length) break;
-    if (typeof code !== "string" || !/^S[A-Z]*[0-9]+-[A-Z0-9]+$/.test(code) || users[code] || held.has(code)) continue;
-    users[code] = free.shift(); held.add(code); rep.minted.push(code); rep.bound.push(code); rep.suppliers.push(code);
-  }
   oneCodeEach(users);
   return { users, places, suite, report: rep };
-}
-
-/** the roster codes of git's book (the last export), for the supplier accounts above; none where the file does not read */
-export function rosterOf(file) {
-  try { const r = JSON.parse(readFileSync(file, "utf8")).roster; return Array.isArray(r) ? r : []; } catch (e) { return []; }
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
@@ -105,10 +91,9 @@ if (isMain) {
     writeFileSync(MARK, JSON.stringify({ seq: res.max }) + "\n"); console.log(`  ok    the watermark is the Book's highest booking order (${res.max}); nothing else was touched`); process.exit(0);
   }
   const users = existsSync(USERS) ? JSON.parse(readFileSync(USERS, "utf8")) : {};
-  const out = sideFiles(res.events, { users, places: JSON.parse(readFileSync(PLACES, "utf8")), suite: existsSync(SUITE) ? readFileSync(SUITE, "utf8") : null }, freeSpares(resolve(REPO, "statements"), users), rosterOf(resolve(REPO, "ledger", "book.json")));
+  const out = sideFiles(res.events, { users, places: JSON.parse(readFileSync(PLACES, "utf8")), suite: existsSync(SUITE) ? readFileSync(SUITE, "utf8") : null }, freeSpares(resolve(REPO, "statements"), users));
   const r = out.report;
   console.log(`  ${res.events.length} roster or rename entr${res.events.length === 1 ? "y" : "ies"} after ${mark.seq}: ${r.minted.length} registered (${r.bound.length} on a spare account, ${r.waiting.length} waiting for the laptop's next update), ${r.renamed.length} code${r.renamed.length === 1 ? "" : "s"} re-keyed`);
-  if (r.suppliers.length) console.log("  ok    a spare account for each supplier that had none: " + r.suppliers.join(", "));
   if (r.waiting.length) console.log("  note  no spare account was free for " + r.waiting.join(", ") + ": the account is made at the next laptop update");
   if (!has("--apply")) { console.log("  dry run: nothing written (--apply writes)"); process.exit(0); }
   if (r.minted.length || r.moved.users) writeFileSync(USERS, usersJson(out.users));
