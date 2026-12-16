@@ -106,5 +106,35 @@
 "file": "engine/device.mjs",
 "find": "(d.iosv&&d.iosv<1604)||d.installed?'iosOld':'iosTab'",
 "replace": "(d.iosv&&d.iosv<1604)?'iosOld':'iosTab'"
+},
+{
+"name": "the Counter's worker handles no fetch",
+"file": "stmt/sw.js",
+"find": "self.addEventListener('fetch', function(e){ if (e.request.mode === 'navigate')",
+"replace": "self.addEventListener('nofetch', function(e){ if (e.request.mode === 'navigate')"
+},
+{
+"name": "Salt Admin's worker handles no fetch",
+"file": "stmt/admin-sw.js",
+"find": "self.addEventListener('fetch', function(e){ if (e.request.mode === 'navigate')",
+"replace": "self.addEventListener('nofetch', function(e){ if (e.request.mode === 'navigate')"
+},
+{
+"name": "the Counter's worker answers every fetch, not only a page's opening",
+"file": "stmt/sw.js",
+"find": "if (e.request.mode === 'navigate') e.respondWith",
+"replace": "if (true) e.respondWith"
+},
+{
+"name": "the Counter registers its worker only at Turn on",
+"file": "stmt/page.js",
+"find": "  function drawKeep(){\n    keepSw();",
+"replace": "  function drawKeep(){\n"
+},
+{
+"name": "a visitor's sign-in re-points the kept account's worker",
+"file": "stmt/page.js",
+"find": "then(function(r){ if(!r) return sw.register(",
+"replace": "then(function(r){ return sw.register("
 }
 ]

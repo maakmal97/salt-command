@@ -32,6 +32,9 @@ export function adminSwScript() {
 var NEWS = ${JSON.stringify(ADMIN_NEWS).replace(/</g, "\\u003c")}, FALL = ${JSON.stringify(ADMIN_FALLBACK).replace(/</g, "\\u003c")};
 self.addEventListener('install', function(){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });
+/* 16 Dec 2026 (a Galaxy offered no install): Chromium browsers, Samsung Internet's install mark and Chrome's own Install among them, offer
+   an install only to a page whose worker handles fetch. A page opened goes to the network exactly as before; nothing is cached */
+self.addEventListener('fetch', function(e){ if (e.request.mode === 'navigate') e.respondWith(fetch(e.request)); });
 self.addEventListener('push', function(e){
   var n = null;
   try { n = e.data ? e.data.json() : null; } catch (x) { n = null; }

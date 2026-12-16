@@ -9801,14 +9801,19 @@ await (async () => {
      there is no other way for it to know. What has not changed is the posture this assertion exists
      for: it installs no fetch handler, so every page a customer opens is still fetched from the
      Worker, and it caches nothing, so nothing about a statement is ever held on the phone.
-     IT TOUCHES NO CACHE AT ALL (the language entry it once read was removed with Malay, 05 Oct 2026). */
+     IT TOUCHES NO CACHE AT ALL (the language entry it once read was removed with Malay, 05 Oct 2026).
+     16 Dec 2026 (a Galaxy offered no install): it now handles fetch, since Samsung Internet and Chrome offer an install only to a page
+     whose worker does, but only a page's opening, and only by sending it to the Worker as before; the posture stands (test/device-ways.mjs M6
+     runs the handler). */
   const swFetches = (swTxt.match(/fetch\(/g) || []).length, swCache = swTxt.match(/caches[^;]*/g) || [];
+  const swOnFetch = (swTxt.match(/addEventListener\('fetch'[^\n]*/g) || []);
   ok(sw.status === 200 && /javascript/.test(sw.headers.get("content-type")) && /showNotification/.test(swTxt)
-    && swFetches === 1 && /fetch\('bulletin'/.test(swTxt) && !/addEventListener\('fetch'/.test(swTxt)
+    && swFetches === 2 && /fetch\('bulletin'/.test(swTxt)
+    && swOnFetch.length === 1 && swOnFetch[0] === "addEventListener('fetch', function(e){ if (e.request.mode === 'navigate') e.respondWith(fetch(e.request)); });"
     && swCache.length === 0
     && !/[.](put|add|addAll)\(/.test(swTxt),
     "/sw.js is served as script, shows a banner on a push, reads the public notice and nothing else, "
-    + "handles no fetch event and caches nothing, reading no cache either: " + JSON.stringify({ swFetches, swCache }));
+    + "passes a page's opening to the network and nothing else, and caches nothing, reading no cache either: " + JSON.stringify({ swFetches, swCache, swOnFetch }));
   let r = await stmtWorker.fetch(sj("/open", { u: un, password: pw }), senv);
   let b = await r.json();
   ok(r.status === 200 && b.ok && typeof b.session === "string" && b.session.length >= 20 && b.prices && b.prices.week === "2026-08-31",
@@ -48484,7 +48489,7 @@ await (async () => {
 
 section("16 Dec 2026: every device and browser told its own way, every surface savable as an app");
 await (async () => {
-  await (await import("./device-ways.mjs")).run({ ok });
+  await (await import("./device-ways.mjs")).run({ ok, pageWork });
 })();
 
 section("Salt Admin notifications: its own worker, subscriptions and the Desk's wake");

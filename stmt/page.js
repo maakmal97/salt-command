@@ -1797,7 +1797,18 @@ const CLIENT_JS = `
     var w=DEVICE.installWay(DEVD);
     return IOS?'ios':keepDone?'done':bip?'install':SAMSUNG?'samsung':w==='droidEdge'?'edge':w==='droidFirefox'?'fox':w==='macSafari'?'mac':(DESKTOP&&CHROMIUM)?'desk':ANDROID?'droid':'none';
   }
+  /* 16 Dec 2026 (a Galaxy offered no install): THE WORKER IS REGISTERED ONCE SIGNED IN, not only at Turn on. Samsung Internet's install mark
+     and Chrome's Install appear only for a page with a worker that handles fetch; it asks nothing, caches nothing and is the one Turn on uses.
+     Only where the phone holds no worker yet: a visitor's sign-in never re-points the kept account's worker (its banner taps carry its u) */
+  var keepSwDone=false;
+  function keepSw(){
+    if(keepSwDone||!session||OWNER||!('serviceWorker' in navigator)) return;   /* the owner's own page registers its own; a browser with no workers skips it */
+    keepSwDone=true;
+    var sw=navigator.serviceWorker, u=user;
+    try{ Promise.resolve(sw.getRegistration?sw.getRegistration():null).then(function(r){ if(!r) return sw.register('/sw.js?u='+encodeURIComponent(u)); }).catch(function(){ keepSwDone=false; }); }catch(e){ keepSwDone=false; }
+  }
   function drawKeep(){
+    keepSw();
     if(!keepCardEl) return;
     var mode=keepMode();
     keepCardEl.hidden=!mode;
@@ -2119,6 +2130,7 @@ const CLIENT_JS = `
 
   function lock(){
     ticket++; busy=false; go.disabled=false; maintSet(false);
+    keepSwDone=false;
     if(poll){ clearInterval(poll); poll=null; }
     liveStop();   /* Speed Wave 2 L2: Log out closes the socket */
     thClose(); thPut(null); thOut=[]; thSig=''; thWhy='';

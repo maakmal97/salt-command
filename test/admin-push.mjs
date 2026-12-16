@@ -252,6 +252,8 @@ export async function run({ ok, pageWork }) {
         failRoutes: opts.keyFails ? ["/push/key"] : [],
         extra: (route) => (route === "/push/key" ? (st.order.push("key"), { ok: true, key: opts.siteOff ? null : (st.keyNow || KEYB), configured: !opts.siteOff }) : route.startsWith("/all/push/") ? { ok: true } : undefined) });
       await p.work.quiet();
+      /* 16 Dec 2026: opening registers Admin's worker (an install needs one); st.open keeps it, st.regs what a tap registers after */
+      st.open = st.regs; st.regs = [];
       st.p = p; st.state = () => p.d.getElementById("alertState").textContent;
       st.on = p.d.getElementById("alertOn"); st.off = p.d.getElementById("alertOff"); st.sw = p.d.getElementById("alertSwitch");
       st.posts = () => p.posts.filter((x) => x.route.startsWith("/all/push/"));
@@ -263,7 +265,11 @@ export async function run({ ok, pageWork }) {
     /* 26 Oct 2026, his word: one Switch, off without colour; it presses Turn on or Turn off, kept hidden */
     ok(b1.state() === "Off" && b1.sw.checked === false && b1.on.hidden && b1.off.hidden && b1.on.getAttribute("data-act") === "alerts.on" && b1.off.getAttribute("data-act") === "alerts.off"
       && b1.asked === 0 && b1.regs.length === 0 && b1.posts().length === 0,
-      "Shop > This device draws Notifications Off with Turn on, and opening the page asks nothing, registers nothing and files nothing: " + JSON.stringify([b1.state(), b1.asked, b1.regs, b1.posts()]));
+      "Shop > This device draws Notifications Off with Turn on, and opening the page asks nothing and files nothing: " + JSON.stringify([b1.state(), b1.asked, b1.regs, b1.posts()]));
+    /* 16 Dec 2026 (a Galaxy offered no install): opening registers Admin's own worker at /all, with no question, since Samsung Internet's
+       install mark and Chrome's Install appear only for a page with a worker that handles fetch */
+    ok(same(b1.open, [["/all/sw.js", { scope: "/all" }]]) && b1.asked === 0,
+      "16 Dec 2026: opening registers Admin's own worker at /all and asks nothing, so the browser can offer an install: " + JSON.stringify(b1.open));
     b1.tap(); await b1.p.work.quiet();
     ok(b1.asked === 1 && same(b1.regs, [["/all/sw.js", { scope: "/all" }]]),
       "the tap asks the browser once and registers Admin's own worker at scope /all: " + JSON.stringify([b1.asked, b1.regs]));
