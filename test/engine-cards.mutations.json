@@ -28,5 +28,7 @@
   "file": "tools/book.mjs",
   "find": "o[id]={pct:g.pct,why:PRICING_ENGINE.suggestWhy(g).join(', ')};",
   "replace": "o[id]={pct:g.pct,why:''};"
- }
+ },
+ {"name":"S1c-3 suppliers left off the cards","file":"engine/snapshot.mjs","find":"&&isPerson(id)&&!(id in rev));","replace":"&&isPerson(id)&&!(id in rev)&&!id.startsWith('S'));"},
+ {"name":"S1c-3 suppliers left off the master's inlined cards","file":"master/salt_command.html","find":"&&isPerson(id)&&!(id in rev));","replace":"&&isPerson(id)&&!(id in rev)&&!id.startsWith('S'));"}
 ]
