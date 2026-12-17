@@ -240,7 +240,7 @@ export function amendEntry(order, code, figs, was, now, mode) {
    and the row cannot part: `party|date|amount` on salt, as it always was, and `|product` after it on any other book. */
 export const orderKeyFor = (code, date, total, product, delivery) => POSITION_ENGINE.ovKey({ customer: code, date, total, delivery, product });
 /* 18 Dec 2026, Rust R2 (b): the Kuala Lumpur day as the eight-hour shift the engine uses elsewhere, not toLocaleDateString's language
-   and zone tables. Equal on every instant from 1982 (Malaysia has kept UTC+8 since 01 Jan 1982 and has no summer time); an instant
+   and zone tables. Equal on every instant from 1982 to the year 9999 (Malaysia has kept UTC+8 since 01 Jan 1982 and has no summer time); an instant
    that is no date reads "Invalid Date", as toLocaleDateString's did. */
 export const klDate = (now) => {
   const t = (now instanceof Date ? now : new Date(now || Date.now())).getTime();
