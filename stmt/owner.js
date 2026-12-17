@@ -3012,14 +3012,18 @@ export const OWNER_JS = `
   function startMakerChat(){
     stopMakerChat();
     if(!(makerThreadUser||chatOrder)||!inChat()||document.hidden) return;
+    var beat=0;
+    /* 18 Dec 2026 (the one Messages tab, review): the list mixes the account threads and the order conversations, so both are read: the open kind on every beat, the other every fifth */
     makerThreadTimer=setInterval(function(){
       if(!(makerThreadUser||chatOrder)||!inChat()||document.hidden){ stopMakerChat(); return; }
-      if(chatOrder) loadMaker(true); else loadMakerThreads(true);
+      var other=(++beat)%5===0;
+      if(chatOrder||other) loadMaker(true);
+      if(!chatOrder||other) loadMakerThreads(true);
     },chatMs);
   }
   document.addEventListener('visibilitychange',function(){
     if(document.hidden) stopMakerChat();
-    else if((makerThreadUser||chatOrder)&&inChat()){ if(chatOrder) loadMaker(true); else loadMakerThreads(true); startMakerChat(); }
+    else if((makerThreadUser||chatOrder)&&inChat()){ loadMaker(true); loadMakerThreads(true); startMakerChat(); }
   });
   function makerThreadAsked(thread){
     var lines=thread.msgs||[], last=lines[lines.length-1];
@@ -3143,7 +3147,8 @@ export const OWNER_JS = `
     root.appendChild(quick); root.appendChild(more); root.appendChild(status); root.appendChild(foot);
     if(!o){ status.textContent='This order is being read.'; }
     function busy(on){ send.disabled=on; quiet.disabled=on; text.disabled=on; }
-    function answered(done,word){ busy(false); status.textContent=done?word:(makerSaid[id]||'Not sent. Send it again.'); }
+    /* 18 Dec 2026 (review): an action still in flight sends nothing and records nothing (makerAction answers undefined), so the order's last answer is never said for it */
+    function answered(done,word){ busy(false); status.textContent=done?word:done===undefined?'Another action is still sending. Send it again in a moment.':(makerSaid[id]||'Not sent. Send it again.'); }
     async function sendIt(){
       var cur=chatOrderOf(id), said=text.value.trim();
       if(!cur){ status.textContent='This order is being read. Send it again in a moment.'; return; }
@@ -10160,6 +10165,8 @@ export const OWNER_JS = `
   function needsRetime(){ if(needsTimer!==null){ clearInterval(needsTimer); needsTimer=null; } needsWatch(); }
   function ownerLiveEvent(m){
     if(m.k==='thread'&&inChat()&&!document.hidden) loadMakerThreads(true);
+    /* 18 Dec 2026 (the one Messages tab, review): an order's conversation lives in Messages now, so an order's event reads the orders there at once */
+    if(m.k==='order'&&inChat()&&!document.hidden) loadMaker(true);
     if((placeNow==='needs'||placeNow==='orders')&&!document.hidden) tickPlace(); else liveDirty=true;
   }
   if(LIVE_ON){

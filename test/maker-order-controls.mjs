@@ -275,7 +275,7 @@ export async function run({ ok }) {
 
   /* ---- the owner page's own controls, in the actual owner script ---- */
   const posts = [], scrolls = [], many = [];
-  let failNext = 0;
+  let failNext = 0, holdNext = null;
   const orderOf = (id, status, patch = {}) => ({ id, u: "abcd-efgh", product: "salt", qty: 3, total: 285, status, mode: "collect", history: [], ...patch });
   const draftId = "2026-10-03T09:00:00.000Z";
   const reviewBody = { ok: true, orders: [
@@ -297,6 +297,7 @@ export async function run({ ok }) {
         if (init && init.method === "POST" && String(path).startsWith("/all/maker/orders/")) {
           posts.push({ path: String(path), body: JSON.parse(init.body) });
           if (failNext > 0) { failNext--; return Response.json({ ok: false, error: "The Desk did not answer." }, { status: 503 }); }
+          if (holdNext) { const h = holdNext; holdNext = null; await h.gate; }
           return Response.json({ ok: true });
         }
         if (init && init.method === "POST" && path === "/all/maker/drafts/decide-many") {
@@ -456,6 +457,17 @@ export async function run({ ok }) {
     await until(() => pstatus()?.textContent === "Reply sent.");
     ok(pstatus()?.textContent === "Reply sent." && !/Reply sent/.test(list()),
       "Send reply answers in the conversation replied in: " + JSON.stringify(pane() && [pane().getAttribute("data-key"), pstatus() && pstatus().textContent]));
+    /* 18 Dec 2026 (review): a second action while one is still in flight sends nothing, and says so, never the order's last answer ("Reply sent.") */
+    const held = { gate: null, open: null }; held.gate = new Promise((r) => { held.open = r; }); holdNext = held;
+    const sentBefore = posts.length;
+    const reply2 = pane().querySelector('[data-act="order.reply-text"]'); reply2.value = "On my way."; reply2.dispatchEvent(new window.Event("input", { bubbles: true }));
+    pane().querySelector('[data-act="order.reply"]').click(); await until(() => posts.length === sentBefore + 1);
+    const quietBtn = pane().querySelector('[data-act="order.no-reply"]'); quietBtn.disabled = false; quietBtn.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const whileBusy = pstatus()?.textContent;
+    held.open(); await until(() => pstatus()?.textContent === "Reply sent.");
+    ok(whileBusy === "Another action is still sending. Send it again in a moment." && posts.length === sentBefore + 1,
+      "an action tapped while another is still sending sends nothing and says so, not the last answer: " + JSON.stringify([whileBusy, posts.length - sentBefore]));
     doc.querySelector('[data-act="nav.orders"]').click(); await until(() => card("20261003090002-rdy"));
     await talk("20261003090002-rdy");
     await until(() => pbtn("Ready after five."));
