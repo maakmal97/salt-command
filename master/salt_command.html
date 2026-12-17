@@ -14189,7 +14189,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1622","d":"18 Dec 2026","t":"SALT COUNTER AND SALT ADMIN WORK AS WEB APPS OFFLINE, WITH SHORTCUTS","n":["<b>No signal, no blank page.</b> An installed Salt Counter or Salt Admin that opens with no connection shows its own page, No connection, with Try again, in place of the browser's error. The page is written into the app's worker: nothing is cached and no statement, name or figure is in it.","<b>Shortcuts on a long press.</b> A long press on the installed icon offers Order again and Messages on Salt Counter, and Orders, Chat and Needs you on Salt Admin, the places a notification already opens. A phone that installed the app before picks them up when the browser next refreshes the app, which can take a day.","<b>Samsung's list, checked.</b> Install, notifications and passkey sign-in (which Samsung Pass can hold) were already in place. Bluetooth has nothing to connect to here, and Samsung Account sync, Secret Mode and Anti-Tracking are the browser's own."]}];
+const evolution=[{"v":"v1623","d":"18 Dec 2026","t":"THE DESK'S LAST STAND-INS ARE AMBIENT'S OWN","n":["<b>DATES.</b> Every date field on the Desk is Ambient's date: a day earlier, a day later and Today inside the field's right edge, each a full tap, and under the field on a narrow screen. Left and Right still move the day. Today is the phone's own day, and a restock day can never be set before the Desk's day.","<b>SECOND LINES.</b> A lot's supplier and rate under its date, and how long ago a supplier was bought from under its code, are Ambient's quiet second line under a row's name. The supplier's code is now drawn as a row name rather than small mono text.","<b>HEADS THAT EXPLAIN THEMSELVES.</b> Out, Cover and Owed on To do, and A day and Out on Next 30 days, open their meaning on a tap, where before it showed only on a mouse hover.","<b>NAMED COLUMNS.</b> The column of buttons in the market, habits and what-if tables is named Actions for a screen reader. Nothing about prices, rules or records changes."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -14360,7 +14360,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='18 Dec 2026, 04:15 KL';
+const LAST_UPDATED='18 Dec 2026, 05:10 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
