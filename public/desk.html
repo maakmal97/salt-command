@@ -220,7 +220,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="3ad4501b7d538680";
+var SALT_BUILD_ID="f4f2cbfab1cce2d3";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -9685,7 +9685,8 @@ function backcast(sales,mondays,books){
       out[m][p]=r&&!r.empty?{d7:r.forecast.d7.run,use7:r.forecast.d7.use,base:r.base}:null;});});
   return out;
 }
-/* the score: {books: {<book>: {rows: [{week, on, kind, forecast, actual, err, pct}] newest first, n, mape, bias, last}}} */
+/* the score: {books: {<book>: {rows: [{week, on, kind, forecast, actual, err, pct}] newest first, n, scored (the weeks with a percentage, which mape
+   and bias average), mape, bias, last}}} */
 function forecastScore(log,sales,today,opts){
   const o=opts||{},n=Math.max(1,Math.min(26,+o.weeks||FORECAST_WEEKS)),books=Array.isArray(o.books)&&o.books.length?o.books:['salt'];
   const entries=(Array.isArray(log)?log:[]).filter(e=>e&&isDay(e.week)&&isDay(e.on)&&e.books&&typeof e.books==='object');
@@ -9707,7 +9708,7 @@ function forecastScore(log,sales,today,opts){
       row.pct=row.actual>0?Math.round(row.err/row.actual*100):null;
       rows.push(row);});
     const pc=rows.map(r=>r.pct).filter(v=>v!=null);
-    out.books[p]={rows,n:rows.length,last:rows[0]||null,
+    out.books[p]={rows,n:rows.length,scored:pc.length,last:rows[0]||null,
       mape:pc.length?Math.round(pc.reduce((a,v)=>a+Math.abs(v),0)/pc.length):null,
       bias:pc.length?Math.round(pc.reduce((a,v)=>a+v,0)/pc.length):null};});
   return out;

@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { openMaster } from "./payload.mjs";
 import { readBookFile } from "./booksync.mjs";   /* v777: the order is the book's, not this file's */
+import { forecastKept } from "./forecast-log.mjs";
 import { resolve, dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -604,6 +605,9 @@ export async function readBook(masterPath = MASTER) {
   ledger.TERMS = { ...termsSnapshot(w), v: version };
   ledger.REWARD = { ...rewardSnapshot(w), v: version };
   ledger.STOCK = { ...stockSnapshot(w), v: version };
+  /* 18 Dec 2026 (Wave 1, item 5): the forecast and the weeks kept of it, as tools/ledger.mjs writes them (Fable's review, L1) */
+  ledger.FORECAST = { ...forecastSnapshot(w), v: version };
+  ledger.FORECAST_LOG = { weeks: forecastKept(resolve(REPO, "ledger", "forecast-log.json")) };
   return { dom, w, read, ledger, meta, missing, version, stamped: meta.LAST_UPDATED || null,
     src: readFileSync(masterPath, "utf8") };
 }

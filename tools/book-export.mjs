@@ -25,7 +25,10 @@ import { forecastLog } from "./forecast-log.mjs";
 import { bookKeyHeaders, fetchRetry } from "./worker-http.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DERIVED_KEYS = ["PRICING", "OPEN", "TERMS", "REWARD", "STOCK", "FORECAST", "FORECAST_LOG"];
+const DERIVED_KEYS = ["PRICING", "OPEN", "TERMS", "REWARD", "STOCK"];
+/* 18 Dec 2026 (Wave 1, item 5): sent in a post of their own after the five, so a Worker that does not know them yet (a deploy that did not land)
+   refuses only these, said in one step line, and never the day's book */
+const FORECAST_KEYS = ["FORECAST", "FORECAST_LOG"];
 const COLLS = ["sales", "purchases", "loans"];
 
 /** POST a body to one of the Book's keyed routes; {ok, status, body}. A 5xx or a network failure is tried again; a 4xx is the route's answer. */
@@ -96,6 +99,17 @@ export async function exportBook({ base, env, root = REPO, day = false, fetchImp
   const d = await postBook(base, env, "/book/derived", { derived, forRev: got.rev }, { fetchImpl, tries, wait });
   if (!d.ok && !(d.status === 409 && d.body && d.body.stale)) return fail("derived", d.body && d.body.error || "HTTP " + d.status);
   steps.push(d.ok ? "the derived documents are for revision " + got.rev + " (" + d.body.changed + " changed)" : "the Book already holds newer derived documents");
+  if (d.ok) {
+    const more = {};
+    for (const k of FORECAST_KEYS) if (ext.ledger && ext.ledger[k] && typeof ext.ledger[k] === "object") more[k] = ext.ledger[k];
+    if (Object.keys(more).length) {
+      try {
+        const f = await postBook(base, env, "/book/derived", { derived: more, forRev: got.rev }, { fetchImpl, tries, wait });
+        steps.push(f.ok ? "the forecast documents are for revision " + got.rev : "the forecast documents were not taken (HTTP " + (Number(f.status) || 0) + ")");
+        if (f.ok) Object.assign(derived, more);
+      } catch (e) { steps.push("the forecast documents were not sent"); }
+    }
+  }
   if (env.GITHUB_ENV) appendFileSync(env.GITHUB_ENV, "SALT_BOOK_REV=" + got.rev + "\n");
   lap("derived");
   return { ok: true, day, rev: got.rev, rows: (got.book.sales || []).length + (got.book.purchases || []).length, notes: written, derived: Object.keys(derived).length, steps, phases: timer.line("Book export phases") };

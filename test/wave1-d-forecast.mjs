@@ -13,6 +13,8 @@
  *       fault in the log is one line in the steps and the export still answers ok
  *   D8  the Book takes FORECAST and FORECAST_LOG as derived documents, and the load carries them apart from the book
  *   D9  makerWeek carries the score and today's forecast; Salt Admin draws a line a book with the Rebuilt chip
+ *   D10 Fable's review: a Worker that refuses the forecast documents costs one step line, never the export (M1); a log that will not read
+ *       is left as it is (M2); the seed hash and the readcheck leave both documents out (L2)
  * The codes are invented (rule 2 allows codes); every figure is invented. */
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -132,9 +134,9 @@ export async function run({ ok, pageWork }) {
       const a = await go(), ranA = ran.filter((x) => x === "ledger.mjs").length;
       const b = await go(), ranB = ran.filter((x) => x === "ledger.mjs").length - ranA;
       const plain = await exportBook({ base: "https://salt.test", env: { SALT_BOOK_KEY: "bk" }, root: root2, fetchImpl, run, now: new Date("2026-12-27T17:00:00.000Z"), tries: 1, wait: 0 });
-      ok(a.ok && ranA === 2 && posted[0].FORECAST_LOG.weeks.length === 1 && posted[0].FORECAST_LOG.weeks[0].week === "2026-12-21" && posted[0].FORECAST.today === "2026-12-21"
+      ok(a.ok && ranA === 2 && !("FORECAST" in posted[0]) && posted[1].FORECAST_LOG.weeks.length === 1 && posted[1].FORECAST_LOG.weeks[0].week === "2026-12-21" && posted[1].FORECAST.today === "2026-12-21"
         && a.steps.some((s) => /kept the forecast for the week of 2026-12-21/.test(s)) && b.ok && ranB === 1 && b.steps.some((s) => /forecast log is as it was/.test(s))
-        && plain.ok && !plain.steps.some((s) => /forecast/.test(s)) && forecastKept(join(root2, "ledger", "forecast-log.json")).length === 1,
+        && plain.ok && !plain.steps.some((s) => /forecast log|kept the forecast/.test(s)) && forecastKept(join(root2, "ledger", "forecast-log.json")).length === 1,
         "D7 the day's export keeps the week, makes the extract again and sends the log; a second run that week and a run not the day's keep nothing: " + J([a.steps, b.steps, plain.steps]));
       rmSync(join(root2, "ledger", "forecast-log.json"), { force: true }); throwOn = ran.filter((x) => x === "ledger.mjs").length + 2; fday = "2026-12-28";
       const c = await go({ now: new Date("2026-12-27T17:00:00.000Z") });
@@ -179,7 +181,7 @@ export async function run({ ok, pageWork }) {
       books: { salt: [{ week: "2026-12-14", partial: true, units: 2, revenue: 200, margin: 80, noCost: 0, cashIn: 0, undatedPays: 0, cover: null, turned: { orders: 0, units: 0 }, fresh: 0, lapsed: 0, freshCodes: [], lapsedCodes: [] }] },
       all: [{ week: "2026-12-14", partial: true, units: null, revenue: 200, margin: 80, noCost: 0, cashIn: 0, undatedPays: 0, cover: null, turned: { orders: 0, units: null }, fresh: 0, lapsed: 0, freshCodes: [], lapsedCodes: [] }],
       targets: null, against: { salt: null, all: null }, wow: { all: null, salt: null },
-      forecast: { salt: { next7: 21, n: 3, mape: 15, bias: -12, last: { week: "2026-12-07", on: "2026-12-07", kind: "kept", forecast: 17, actual: 20, err: -3, pct: -15 },
+      forecast: { salt: { next7: 21, n: 3, scored: 3, mape: 15, bias: -12, last: { week: "2026-12-07", on: "2026-12-07", kind: "kept", forecast: 17, actual: 20, err: -3, pct: -15 },
         rows: [{ week: "2026-12-07", kind: "kept" }, { week: "2026-11-30", kind: "rebuilt" }, { week: "2026-11-23", kind: "rebuilt" }] } } };
     const stock = { ok: true, today: TODAY, books: { salt: { shelf: 3, free: 1, commit: 2, coverDays: 7, transit: 0, light: "amber" } }, by: {} };
     const p = await richOwnerPage({ pageWork, extra: (route) => (route === "/all/maker/stock" ? stock : route === "/all/maker/week" ? { ok: true, reading } : undefined) });
@@ -187,9 +189,43 @@ export async function run({ ok, pageWork }) {
       const d = p.d; await p.work.quiet();
       byAct(d, "nav.needs").click(); await p.work.quiet(); await p.work.quiet();
       const line = d.querySelector('#nStock [data-forecast="salt"]'), said = t(line);
-      ok(!!line && /Forecast 21 units? in the next 7 d\. Week of 07 Dec: 17 units? forecast, 20 units? ordered, 15% under\. 3 wk: 15% off on average, runs under\./.test(said)
+      ok(!!line && /Forecast 21 units? in the next 7 d\. 7 d from 07 Dec: 17 units? forecast, 20 units? ordered, 15% under\. 3 wk: 15% off on average, runs under\./.test(said)
         && t(line.querySelector("[data-rebuilt]")) === "2 of 3 rebuilt",
         "D9 Salt Admin draws a book's forecast, last week scored and the weeks scored, and says how many were rebuilt: " + said);
     } finally { p.w.close(); }
+  });
+  await guarded("D10", async () => {
+    const { exportBook } = await import("../tools/book-export.mjs");
+    const { seedHash } = await import("../tools/d1.mjs");
+    const { compareReads } = await import("../src/book-read.js");
+    const root4 = mkdtempSync(join(tmpdir(), "salt-forecast-m1-"));
+    try {
+      mkdirSync(join(root4, "ledger"), { recursive: true });
+      const posts = [];
+      const fetchImpl = async (url, init) => {
+        const p = new URL(url).pathname;
+        if (p === "/book/ledger") return Response.json({ ok: true, rev: 5, tapped: [], book: { sales: [], purchases: [] }, derived: {} });
+        if (p === "/book/derived") { const d = JSON.parse(init.body).derived; posts.push(Object.keys(d)); return "FORECAST" in d ? Response.json({ ok: false, error: "FORECAST is not a derived document" }, { status: 400 }) : Response.json({ ok: true, changed: 1 }); }
+        return Response.json({ ok: false }, { status: 404 });
+      };
+      const run = (cmd) => { if (cmd === "ledger.mjs") writeFileSync(join(root4, "ledger", "ledger.json"), J({ v: "v1", ledger: { PRICING: { v: "x" }, FORECAST: { today: "2026-12-30", books: {} }, FORECAST_LOG: { weeks: [] } } })); return ""; };
+      const r = await exportBook({ base: "https://salt.test", env: { SALT_BOOK_KEY: "bk" }, root: root4, fetchImpl, run, now: new Date("2026-12-20T17:00:00.000Z"), tries: 1, wait: 0 });
+      ok(r.ok && posts.length === 2 && !posts[0].includes("FORECAST") && posts[1].join() === "FORECAST,FORECAST_LOG" && r.steps.some((x) => /forecast documents were not taken \(HTTP 400\)/.test(x)),
+        "D10 a Worker that refuses the forecast documents costs one step line and the export answers ok, the five documents sent first: " + J([r.ok, posts, r.steps]));
+      const file = join(root4, "ledger", "forecast-log.json");
+      writeFileSync(file, '[\n{"week":"2026-12-07","on":"2026-12-07","books":{"salt":{"use7":3}}},\n{"week":"2026-12-14"\n');
+      const was = readFileSync(file, "utf8");
+      let threw = null; try { forecastLog(file, { today: "2026-12-21", books: { salt: { use7: 4 } } }, "2026-12-21", 1); } catch (e) { threw = e.code; }
+      writeFileSync(file, '[{"week":"2026-12-07","on":"2026-12-07","books":{"salt":{"use7":3}}},{"week":"bad"}]\n');
+      let threw2 = null; try { forecastLog(file, { today: "2026-12-21", books: { salt: { use7: 4 } } }, "2026-12-21", 1); } catch (e) { threw2 = e.code; }
+      ok(threw === "LOG_UNREADABLE" && threw2 === "LOG_SHAPE" && readFileSync(file, "utf8").includes('"bad"') && was.length > 0,
+        "D10 a log that will not read, or holds a line of another shape, is left as it is: " + J([threw, threw2]));
+    } finally { rmSync(root4, { recursive: true, force: true }); }
+    const body = { v: "v1", stamped: "x", ledger: { sales: [], PRICING: { a: 1 }, FORECAST: { today: "2026-12-18", books: {} }, FORECAST_LOG: { weeks: [] } } };
+    const drift = { ...body, ledger: { ...body.ledger, FORECAST: { today: "2026-12-19", books: { salt: { use7: 9 } } }, FORECAST_LOG: { weeks: [{ week: "2026-12-14" }] } } };
+    const st = { sales: [], purchases: [], customerRefunds: [], version: "v1" };
+    const cmp = compareReads({ ...st, state: { A: 1 } }, { ok: true, book: { sales: [], purchases: [], customerRefunds: [] }, state: { A: 1, FORECAST: { today: "x" }, FORECAST_LOG: { weeks: [] } }, v: "v1", rows: { sales: [], purchases: [] } });
+    ok(seedHash(body) === seedHash(drift) && !cmp.differ.some((x) => /FORECAST/.test(x)),
+      "D10 the seed hash and the readcheck leave the forecast and its log out: " + J(cmp));
   });
 }

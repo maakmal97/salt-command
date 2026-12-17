@@ -32,6 +32,12 @@ export function forecastLog(file, forecast, day, rev) {
   const books = {};
   for (const [p, b] of Object.entries(forecast.books)) if (b && typeof b === "object" && Number.isFinite(+b.use7)) books[p] = b;
   if (!Object.keys(books).length) return { kept: false, why: "no book forecast" };
+  /* a file that will not read, or holds a line of another shape, is left as it is: never rewritten from what could be read (Fable's review, M2) */
+  if (existsSync(file)) {
+    let a;
+    try { a = JSON.parse(readFileSync(file, "utf8")); } catch (e) { const f = new Error("the log will not read"); f.code = "LOG_UNREADABLE"; throw f; }
+    if (!Array.isArray(a) || a.length !== forecastRead(file).length) { const f = new Error("the log holds a line of another shape"); f.code = "LOG_SHAPE"; throw f; }
+  }
   const week = mondayOf(day), list = forecastRead(file);
   if (list.some((e) => e.week === week)) return { kept: false, why: "the week of " + week + " is kept already" };
   list.push({ week, on: day, rev: Number.isInteger(rev) ? rev : null, books });
