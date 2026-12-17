@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1622",
+  "d": "18 Dec 2026",
+  "t": "SALT COUNTER AND SALT ADMIN WORK AS WEB APPS OFFLINE, WITH SHORTCUTS",
+  "n": [
+   "<b>No signal, no blank page.</b> An installed Salt Counter or Salt Admin that opens with no connection shows its own page, No connection, with Try again, in place of the browser's error. The page is written into the app's worker: nothing is cached and no statement, name or figure is in it.",
+   "<b>Shortcuts on a long press.</b> A long press on the installed icon offers Order again and Messages on Salt Counter, and Orders, Chat and Needs you on Salt Admin, the places a notification already opens. A phone that installed the app before picks them up when the browser next refreshes the app, which can take a day.",
+   "<b>Samsung's list, checked.</b> Install, notifications and passkey sign-in (which Samsung Pass can hold) were already in place. Bluetooth has nothing to connect to here, and Samsung Account sync, Secret Mode and Anti-Tracking are the browser's own."
+  ]
+ },
+ {
   "v": "v1621",
   "d": "18 Dec 2026",
   "t": "ONE MESSAGES TAB, AND NO MORE LINKS",
