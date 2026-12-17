@@ -94,7 +94,8 @@ export function makerOrderFault(action, body) {
     again: ["stage", "rid", "drop"],
     restate: ["qty", "total", "delivery", "rid", "undo", "oneOff", "mode"],
     notfound: ["rid", "claim", "amount"],
-    move: ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back"],
+    /* why (18 Dec 2026, Wave 1 item 1): the key of the reason tile he picked, beside its words, on a Decline or a Cancel */
+    move: ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why"],
     /* 18 Nov 2026 (order changes, version 4): what is paid or handed over, taken back, with his reason */
     lower: ["paid", "moved", "why", "rid"],
     amend: ["u", "product", "qty", "mode", "place", "forFriend", "rid", "week", "digest", "wantBy", "slot"],
@@ -173,6 +174,8 @@ export function makerOrderFault(action, body) {
       return "Choose Ready, Decline or Cancel.";
     if (body.message !== undefined && (typeof body.message !== "string" || !body.message.trim() || body.message.length > 200))
       return "A reply is 1 to 200 characters.";
+    if (body.why !== undefined && (!["declined", "cancelled"].includes(body.status) || !["place", "price", "stock", "own"].includes(body.why)))
+      return "A reason's key goes only with Decline or Cancel: place, price, stock or own.";
     if (body.noReply !== undefined && body.noReply !== true) return "No reply needed is true or absent.";
     if (body.note !== undefined && (!["declined", "cancelled"].includes(body.status)
       || typeof body.note !== "string" || !body.note.trim() || body.note.length > 140))

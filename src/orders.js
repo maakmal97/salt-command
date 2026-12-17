@@ -198,6 +198,18 @@ export async function listOrders(env, all, links) {
     links && Number.isInteger(b.links) ? { links: b.links } : {});
 }
 
+/** Wave 1, item 1 (18 Dec 2026): the orders turned away and the pre-orders since a day, as the site cuts them (stmt/orders.js turnedCut), each
+ *  with the desk code its username maps to and the username dropped. */
+export async function listTurned(env, since) {
+  const q = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(since || "")) ? "?since=" + since : "";
+  const r = await site(env, "/desk/orders/turned" + q);
+  if (!r) return { ok: false, error: "the order relay is not configured (STMT_SITE binding and STMT_DESK_KEY secret)" };
+  const b = await r.json().catch(() => ({}));
+  if (!r.ok || !b.ok) return { ok: false, error: b.error || ("the statements site answered http " + r.status) };
+  const users = await usersMap(env);
+  return { ok: true, rows: (b.rows || []).map((o) => { const c = Object.assign({ code: users[o.u] || null }, o); delete c.u; return c; }) };
+}
+
 /** S6 6.6: every claim against an account still waiting (or all with `all`), each with the desk code its username maps
  *  to. Never an order: it is read beside them and drawn on its own card. */
 export async function listClaims(env, all) {

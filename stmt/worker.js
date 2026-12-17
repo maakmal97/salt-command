@@ -73,7 +73,7 @@ export { OrderBook } from "./orderbook.js";
 import { readPoints, resolvePoint } from "./points.js";
 import { sendReminders } from "./remind.js";
 import { mintSession, dropSession, sessionUser, sessionOfToken, onBook, liveConnect, liveDrop, SESSION_TTL, customerView, deskOrderView, importOrders, unimportOrders, allOrders, ordersOwing, placeOrder, replaceOrder, customerMove, deskMove, orderMarks, dropOrders, toChase, chaseDue, markChased, chaseSlot, toRate, markRateAsk, orderDump, claimAccount, claimView, allClaims, deskClaim, CLAIM_ID_RE,
-  threadOf, threadView, sayThread, allThreads, deskThread, expectedSet, expectedLive, poolsOf, poolJoin, poolView, accountBook, ownerTell } from "./orders.js";
+  threadOf, threadView, sayThread, allThreads, deskThread, expectedSet, expectedLive, poolsOf, poolJoin, poolView, accountBook, ownerTell, turnedOrders } from "./orders.js";
 
 const UKEY = (u) => "u:" + u;
 const FKEY = (k) => "fail:" + k;          // keyed on address AND username; see handleOpen
@@ -1339,6 +1339,12 @@ async function handleDesk(request, env, p, m) {
     if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
     const r = await deskClaim(env, u, cm[2], await readJson(request));
     return r.error ? json({ ok: false, error: r.error }, r.status || 400) : json({ ok: true, claim: r.claim, push: r.push });
+  }
+  /* 18 Dec 2026 (Wave 1, item 1): the orders turned away and the pre-orders since a day, each cut to what the Desk counts (turnedCut):
+     no note, message, place, pin or rail leaves the site. Read only. */
+  if (p === "/desk/orders/turned") {
+    if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
+    return json({ ok: true, rows: await turnedOrders(env, new URL(request.url).searchParams.get("since")) });
   }
   /* the moment of the newest placement, one read: the desk asks this every minute (16 Sep 2026),
      and since v694 the moment of the newest change of any kind beside it, so the reconcile lists

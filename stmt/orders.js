@@ -64,6 +64,7 @@ import { accountRecord } from "./testfix.js";
 import { slotTake, SLOT_RE, SPAN_RE } from "./window.js";
 import { hoursConfig } from "./hours.js";
 import { isPointCode } from "./points.js";
+import { isTest } from "./testusers.js";
 
 export const SESSION_TTL = 900;
 export const OPEN_STATES = ["placed", "acknowledged", "ready"];
@@ -210,6 +211,43 @@ async function everyOrder(env) {
   return (await book(env, "orders", {})).orders || [];
 }
 
+/* WAVE 1, ITEM 1: TURNED-AWAY DEMAND, READ FROM THE BOOK (18 Dec 2026, his pick of 17 Dec 2026, "All of Wave 1"). Nothing new is written for it:
+   a Decline or a Cancel is already kept for good with its history. The Desk asks for the orders turned away and the pre-orders since a day, each
+   cut here to what it counts, so his words on the order (its note, its messages), its place, its pin and its rail never leave the site.
+   A test account, an imported order and anything a test fixture holds are left out. */
+const WHY_SAID = { "We cannot deliver there.": "place", "Our prices have changed.": "price", "We do not have enough in hand this week.": "stock" };
+/** The reason's key of one history line: its own key since 18 Dec 2026; before it, the three fixed sentences by exact match, a lapsed price,
+ *  any other words as his own, and no words as none. */
+export function turnWhy(h) {
+  if (!h || typeof h !== "object") return "none";
+  if (WHY_KEYS.includes(h.why)) return h.why;
+  const n = typeof h.note === "string" ? h.note.trim() : "";
+  if (!n) return "none";
+  if (Object.hasOwn(WHY_SAID, n)) return WHY_SAID[n];
+  if (/^price /.test(n)) return "price";
+  return "own";
+}
+/** One order as the turned-away reading carries it, or null when it is neither turned away nor a pre-order. */
+export function turnedCut(o) {
+  if (!o || typeof o !== "object" || isTest(o.u) || o.imported === true) return null;
+  const hist = Array.isArray(o.history) ? o.history : [];
+  const closed = o.status === "declined" || o.status === "cancelled";
+  if (!closed && o.pre !== true) return null;
+  const t = closed ? hist.filter((h) => h && !h.inner && h.status === o.status).slice(-1)[0] || null : null;
+  /* goods once handed over and taken back (a fix's cancel) were sold, not turned away */
+  const once = hist.some((h) => h && typeof h.note === "string" && / unit taken back$/.test(h.note));
+  return { u: String(o.u || ""), id: String(o.id || ""), product: String(o.product || ""), qty: +o.qty || 0, total: +o.total || 0,
+    at: String(o.at || ""), status: String(o.status || ""), moved: +o.moved || 0, movedOn: o.movedOn || null, pre: o.pre === true,
+    replacement: !!o.replacement, once,
+    turn: t ? { at: String(t.at || ""), by: t.by === "customer" ? "customer" : "desk", why: turnWhy(t), book: t.book === true,
+      lapse: typeof t.note === "string" && /^price /.test(t.note.trim()) } : null };
+}
+/** Every order turned away or placed as a pre-order since a day (YYYY-MM-DD), newest first. */
+export async function turnedOrders(env, since) {
+  const from = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(since || "")) ? String(since) : "";
+  return (await everyOrder(env)).filter((o) => !from || String((o && o.at) || "") >= from).map(turnedCut).filter(Boolean);
+}
+
 /** The customer's own orders, newest first. */
 export const ordersOf = async (env, u) => (await book(env, "orders", { u })).orders || [];
 
@@ -253,6 +291,9 @@ export const customerView = (o) => {
   /* S6: a claim's `queued` names the desk's entry for it, which is the desk's bookkeeping */
   /* 17 Oct 2026 (Fable's review): a line in the book's own words (`inner`: a write-off, the book's figures, an order opened again) is the desk's alone */
   if (Array.isArray(v.history)) v.history = v.history.filter((h) => !(h && h.inner));
+  /* 18 Dec 2026 (Wave 1, item 1): a reason's key is the Desk's count; their page reads his words (note), never the key. A pre-order's
+     stamp (pre) is left off by the whitelist above, so no customer reads a stock state off their own order */
+  if (Array.isArray(v.history)) v.history = v.history.map((h) => { if (!h || h.why === undefined) return h; const c = Object.assign({}, h); delete c.why; return c; });
   if (Array.isArray(v.payments)) v.payments = v.payments.map((p) => { if (!p || !p.queued) return p; const c = Object.assign({}, p); delete c.queued; return c; });
   /* 05 Oct 2026: a negotiation, through its own whitelist (priceView) */
   if (o && o.price) v.price = priceView(o.price);
@@ -682,6 +723,10 @@ export function decidePlace(u, body, open, at, digest, by = "customer", pool = n
   const order = Object.assign({ id: mintOrderId(at), u, at, status: "placed", paid: 0, payments: [], moved: 0, movedOn: null,
     msgs: c.note ? [{ at, by, text: c.note }] : [],   /* v751: the line they typed with the order is its first message */
     history: [{ at, status: "placed", by }] }, c.order, c.ask ? { price: c.ask } : {});
+  /* 18 Dec 2026 (Wave 1, item 1: turned-away demand): an order placed while its own book's light was red is a pre-order, stamped once
+     here and never changed. It holds and refuses nothing (out of stock is a pre-order, his word of 17 Dec 2026); the Desk counts it,
+     and the customer's read of the order never carries it (customerView). No lights read, no stamp. */
+  if (ctx && ctx.lights && typeof ctx.lights === "object" && ctx.lights[order.product] === "red") order.pre = true;
   return { ev: { kind: "place", at, order } };
 }
 
@@ -1226,8 +1271,14 @@ export function decideDesk(order, body, at) {
   /* S11 11.7: a decline or a cancellation of his carries its reason, which their page reads beside Not taken or
      Cancelled by us; one line, as every line they read is. The desk's relay has put it through siteWords. */
   if (body && typeof body.note === "string" && cleanMsg(body.note, MSG_MAX)) ev.note = cleanMsg(body.note, MSG_MAX);
+  /* 18 Dec 2026 (Wave 1, item 1): the reason's key beside its words, on a Decline or a Cancel only, and only one of the four; anything
+     else is dropped, never refused, so a retry answered from its request id cannot fail on it */
+  if ((status === "declined" || status === "cancelled") && body && WHY_KEYS.includes(body.why)) ev.why = body.why;
   return { ev };
 }
+/** The keys a turned-away order's reason carries (Wave 1, item 1): a place he cannot deliver to, a price lapsed or changed, stock
+ *  (kept for orders declined before v1616 took its tile away), and his own words. */
+export const WHY_KEYS = ["place", "price", "stock", "own"];
 
 /** One event folded into the order (null before a placement). Returns { order, done }, `done` when this
  *  event completed it. The order passed in is changed in place, except by a place or a copy. */
@@ -1254,6 +1305,7 @@ export function applyEvent(order, ev) {
     order.status = ev.status;
     const h = { at, status: ev.status, by: ev.by };
     if (ev.note) h.note = ev.note;
+    if (ev.why) h.why = ev.why;   /* Wave 1, item 1: the reason's key rides the history line, and nowhere else on the order */
     /* the code on the history line, never the place: the history travels whole */
     if (ev.point) { order.point = ev.point; order.pointAt = { lat: ev.pointAt.lat, lng: ev.pointAt.lng }; h.point = ev.point; }
     /* the book cancelled the row already: its cancellation is owed to no one, so the reconcile queues none */
@@ -1633,6 +1685,15 @@ export async function dropOrders(env, u) {
   return (await book(env, "drop", { u })).dropped || 0;
 }
 
+/* 18 Dec 2026 (Wave 1, item 1): the books' lights the last publish sealed (`stocklights`, tools/stmt-publish.mjs), read once a placement so the
+   book can stamp a pre-order. Unread, missing or malformed is null: no stamp, and never a refusal. */
+export async function stockLightsNow(env) {
+  try {
+    const v = env && env.STMT ? await env.STMT.get("stocklights", "json") : null;
+    return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+  } catch (e) { return null; }
+}
+
 export async function placeOrder(env, u, body, by = "customer") {
   /* S4 4.2: the account's list as it stands; a moved list is answered with itself, sealed, for the page to re-open */
   const rec = await accountRecord(env, u), prices = (rec && rec.prices) || null, digest = (prices && prices.digest) || "";   /* the test account's fixture list */
@@ -1642,7 +1703,7 @@ export async function placeOrder(env, u, body, by = "customer") {
   /* 10 Oct 2026: the Counter's hours as they stand, which a delivery's window is taken against (stmt/window.js) */
   const hours = await hoursConfig(env);
   if (body && body.ask === true && !onBook(env)) return Object.assign(refusal("askStore"), { status: 503 });
-  const rid = ridOf(body), r = await bookMove(env, "place", { u, body, rid, digest, by, steps, hours });
+  const rid = ridOf(body), r = await bookMove(env, "place", { u, body, rid, digest, by, steps, hours, lights: await stockLightsNow(env) });
   if (r.error) return moved(r);
   return r.again ? { order: r.order, again: true } : { order: r.order };   /* v1377: a replay says so, so his route wakes their phone once */
 }
@@ -1660,7 +1721,7 @@ export async function replaceOrder(env, u, id, body) {
   const replacement = Object.assign({}, body);
   delete replacement.buildId;
   const result = await bookMove(env, "replace", { u, id, body: replacement, rid: ridOf(body), digest, steps: (account.prices && account.prices.steps) || null,
-    hours: await hoursConfig(env) });
+    hours: await hoursConfig(env), lights: await stockLightsNow(env) });
   if (result.error === PRICES_MOVED) return Object.assign({}, result, { status: 409, prices: account.prices || null });
   return result.error ? result : { order: result.order };
 }

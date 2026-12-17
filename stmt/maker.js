@@ -51,9 +51,9 @@ const allowedOwner = (identity) =>
 
 /* his order controls, the same shape the Desk's makerOrderFault holds, checked here too because an example order never
    reaches the Desk's route */
-function orderMoveFault(action, body) {
+export function orderMoveFault(action, body) {
   const fields = action === "notfound" ? ["rid", "claim", "amount"] : action === "restate" ? ["rid", "qty", "total", "delivery", "undo", "oneOff", "mode"]
-    : action === "lower" ? ["rid", "paid", "moved", "why"] : ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back"];
+    : action === "lower" ? ["rid", "paid", "moved", "why"] : ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why"];
   if (Object.keys(body).some((key) => !fields.includes(key))) return "Unsupported order action fields.";
   if (!RID_RE.test(String(body.rid || ""))) return "Send the action's immutable request id.";
   if (action === "restate") {
@@ -95,6 +95,9 @@ function orderMoveFault(action, body) {
   if (body.note !== undefined && (!["declined", "cancelled"].includes(body.status)
     || typeof body.note !== "string" || !body.note.trim() || body.note.length > 140))
     return "A reason goes only with Decline or Cancel, up to 140 characters.";
+  /* 18 Dec 2026 (Wave 1, item 1): the reason tile's key beside its words, as the Desk's makerOrderFault holds it */
+  if (body.why !== undefined && (!["declined", "cancelled"].includes(body.status) || !["place", "price", "stock", "own"].includes(body.why)))
+    return "A reason's key goes only with Decline or Cancel: place, price, stock or own.";
   if (body.mode !== undefined && (body.status !== "ready" || !["collect", "deliver"].includes(body.mode)))
     return "Collected or delivered goes only with Ready.";
   return "";
@@ -105,7 +108,7 @@ function sameMove(action, body, kept) {
   if (!kept || typeof kept !== "object") return false;
   if (action === "notfound") return !!kept.verdict && kept.verdict.kind === "notfound" && kept.verdict.claim === body.claim
     && Math.abs(+kept.verdict.amount - body.amount) <= 0.004 && Object.keys(kept).length === 1;
-  const keys = ["status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back"];
+  const keys = ["status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why"];
   /* the Desk adds `maker` to a status move; it is the Desk's own, never the owner's content */
   return Object.keys(kept).every((key) => keys.includes(key) || key === "maker") && keys.every((key) => kept[key] === body[key]);
 }
@@ -146,6 +149,7 @@ async function deskCall(env, path, method, body) {
     || /^\/_internal\/maker\/customer-reading\/[A-Za-z0-9%._-]{3,160}$/.test(path) && method === "GET"
     || /^\/_internal\/maker\/(reward-of|customer-of)\/[A-Z][A-Z0-9-]{2,24}$/.test(path) && method === "GET"
     || (path === "/_internal/maker/vendors" || /^\/_internal\/maker\/vendor-of\/[A-Z][A-Z0-9-]{2,24}$/.test(path)) && method === "GET"
+    || path === "/_internal/maker/turned" && method === "GET"
     || /^\/_internal\/maker\/drift-preview\/[A-Z][A-Z0-9-]{2,24}\/[a-z]{2,12}\/-?[0-9]{1,3}$/.test(path) && method === "GET"
     || path === "/_internal/maker/ledger" && ["GET", "POST"].includes(method)
     || path === "/_internal/maker/stock" && method === "GET"
@@ -502,6 +506,8 @@ function internalOperation(path) {
   if (of) return { kind: "reading-of", which: of[1], code: of[2] };
   /* 01 Dec 2026 (the Vendors plan, Part 2): the vendors' list and one vendor's page, by owner code */
   if (path === "/all/maker/vendors") return { kind: "vendors" };
+  /* 18 Dec 2026 (Wave 1, item 1): turned-away demand and the pre-orders, a read */
+  if (path === "/all/maker/turned") return { kind: "turned" };
   const vendor = /^\/all\/maker\/vendor-of\/([A-Z][A-Z0-9-]{2,24})$/.exec(path);
   if (vendor) return { kind: "vendor-of", code: vendor[1] };
   const prev = /^\/all\/maker\/drift-preview\/([A-Z][A-Z0-9-]{2,24})\/([a-z]{2,12})\/(-?[0-9]{1,3})$/.exec(path);
@@ -569,6 +575,13 @@ async function handedPaid(env, o, rid, reread) {
 /* 20 Oct 2026 (canvas V62): THE GLANCE'S STOCK, the Desk's STOCK figures a book as they came (the desk measured them; nothing here does),
    and beside each the day he expects its next lot from this site's own KV `expected` (F4, set from the Desk's Stock), kept only while it is
    today or later in Kuala Lumpur: expectedSet drops a passed day only when the next one is set. */
+/* 18 Dec 2026 (Wave 1, item 1): the practice page's turned-away demand, invented: one decline for place, one of theirs, one pre-order waiting */
+const EXAMPLE_TURNED = { since: "2026-11-19", until: "2026-12-18", days: 30,
+  rows: [{ id6: "a1b2c3", code: "TEST", product: "salt", units: 2.5, rm: 230, at: "2026-12-16T03:00:00Z", day: "2026-12-16", kind: "declined", why: "place", pre: false, short: false },
+    { id6: "d4e5f6", code: "TEST", product: "salt", units: 5, rm: 450, at: "2026-12-10T05:00:00Z", day: "2026-12-10", kind: "cancelledByThem", why: "none", pre: true, short: false }],
+  preOrders: [{ id6: "d4e5f6", code: "TEST", product: "salt", units: 5, at: "2026-12-09T05:00:00Z", waitedDays: null },
+    { id6: "g7h8j9", code: "TEST", product: "salt", units: 2.5, at: "2026-12-15T05:00:00Z", waitedDays: null }],
+  byBook: { salt: { orders: 2, units: 7.5, rm: 680, byWhy: { place: 1, none: 1 } } }, pre: { orders: 2, units: 7.5, waiting: 1 } };
 const EXAMPLE_STOCK = { ok: true, today: null, books: { salt: { shelf: 12, free: 9, commit: 5, coverDays: 6, transit: 20, light: "green" } } };
 function stockWithDates(desk, expected, test) {
   const today = klDay(new Date().toISOString()), books = {}, by = {};
@@ -616,6 +629,7 @@ async function testMaker(request, env, op) {
     if (next.error) return json({ ok: false, error: next.error }, 400);
     return json({ ok: true, test: true, calendar: next.cal });
   }
+  if (op.kind === "turned") return json({ ok: true, test: true, reading: EXAMPLE_TURNED });
   if (op.kind === "stock") return json(stockWithDates(EXAMPLE_STOCK, { salt: klDay(new Date(Date.now() + 3 * 864e5).toISOString()) }, true));
   if (op.kind === "claims") return json({ ok: true, test: true, claims: await fixtures((u, f) => f.account.claims.map((c) => ({ ...c, test: true }))) });
   if (op.kind === "pools") {
@@ -840,6 +854,10 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
     if (op.kind === "reading-of") {   /* 26 Oct 2026 (Customers P4): an account's reward and This customer by its code, reads that write nothing */
       if (method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
       return json(await deskCall(env, "/_internal/maker/" + op.which + "/" + op.code, "GET"));
+    }
+    if (op.kind === "turned") {   /* 18 Dec 2026 (Wave 1, item 1): turned-away demand, a read that writes nothing */
+      if (method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
+      return json(await deskCall(env, "/_internal/maker/turned", "GET"));
     }
     if (op.kind === "vendors" || op.kind === "vendor-of") {   /* 01 Dec 2026 (the Vendors plan, Part 2): the vendors' readings, reads that write nothing */
       if (method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
