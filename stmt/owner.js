@@ -75,7 +75,8 @@ export const OWNER_JS = `
     'orders.approve':function(){ loadMaker(); },
     'orders.ledger':function(){ loadLedger(); },
     'customers.accounts':function(){ drawRoster(); if(!sheet&&!sheetBusy) loadSheet(); },
-    'customers.messages':function(){ loadMakerThreads(false); },
+    /* 17 Dec 2026, his word ("all messaging and chat in a single tab"): Messages holds every conversation, an account's and each order's, so it reads the orders too */
+    'customers.messages':function(){ loadMakerThreads(false); loadMaker(); },
     'customers.links':function(){ if(linksRead) drawLinks(); else if(!linksBusy) loadLinks(); },
     'customers.associates':function(){ if(!cards) loadCards(); else drawCards(); },
     'shop.hours':function(){ loadMakerHours(); loadMakerPoints(); },
@@ -3112,6 +3113,11 @@ export const OWNER_JS = `
     makerSlipDraw();
   }
   var makerThreads=[], makerThreadUser=null, makerThreadTimer=null, makerThreadsReading=false, makerChatDrafts={};
+  /* 17 Dec 2026, his word ("all messaging and chat system streamlined in a single tab rather than at orders page and at messages tab"): ONE PLACE TO TALK.
+     Messages lists every conversation: an account's thread and each order's, side by side, Waiting under To do and Answered under FYI. An order's
+     conversation opens here, beside the list, with its quick replies, Save this line and No reply needed; the order's card on Orders holds no thread
+     and no box, only a row that opens it here. chatOrder is the order open here (its id), as makerThreadUser is the account. */
+  var chatOrder=null;
   var chatMs=2000;   /* Speed Wave 2 L2: a minute while the live socket is up */
   /* 15 NOV 2026, THE MOVE TO AMBIENT: THE SCREEN SCROLLS. His page is one Ambient shell, the height of the display, and its screen is the one box
      that scrolls (the salt-ds frame and the script that measured its panes are gone); a split of panes (amb-split--panes) holds still and scrolls each pane
@@ -3128,15 +3134,15 @@ export const OWNER_JS = `
   }
   function startMakerChat(){
     stopMakerChat();
-    if(!makerThreadUser||!inChat()||document.hidden) return;
+    if(!(makerThreadUser||chatOrder)||!inChat()||document.hidden) return;
     makerThreadTimer=setInterval(function(){
-      if(!makerThreadUser||!inChat()||document.hidden){ stopMakerChat(); return; }
-      loadMakerThreads(true);
+      if(!(makerThreadUser||chatOrder)||!inChat()||document.hidden){ stopMakerChat(); return; }
+      if(chatOrder) loadMaker(true); else loadMakerThreads(true);
     },chatMs);
   }
   document.addEventListener('visibilitychange',function(){
     if(document.hidden) stopMakerChat();
-    else if(makerThreadUser&&inChat()){ loadMakerThreads(true); startMakerChat(); }
+    else if((makerThreadUser||chatOrder)&&inChat()){ if(chatOrder) loadMaker(true); else loadMakerThreads(true); startMakerChat(); }
   });
   function makerThreadAsked(thread){
     var lines=thread.msgs||[], last=lines[lines.length-1];
@@ -3152,8 +3158,6 @@ export const OWNER_JS = `
       if(!changed('threads', makerThreads)&&quiet===true) return;
       apply=true;
       drawThreadList();
-      var waiting=makerThreads.filter(function(thread){return !thread.test&&makerThreadAsked(thread);});
-      status.textContent=!makerThreads.length?'No messages yet.':!waiting.length?'Nothing waits for your reply.':waiting.length+(waiting.length===1?' waits':' wait')+' for your reply.';
       if(makerThreadUser) drawMakerThreadLines();
     }catch(error){ nGot('threads', error); apply=failNew('threads', error)||quiet!==true; if(apply) refusal(status,error); }
     finally{ makerThreadsReading=false; if(apply) drawNeeds(); }
@@ -3161,35 +3165,145 @@ export const OWNER_JS = `
   /* 16 Nov 2026, THE MOVE TO AMBIENT (place H, Messages): A THREAD IS AMBIENT'S ROW. Waiting (theirs last) under To do, Answered under FYI, each a head over ONE list; within each what they owe
      first, then the oldest. The code over one line, the state and its age and the last line said, cut to the row (ember while it waits); Reply, a small pill, only on one waiting;
      a tap anywhere on the text opens it. 5 Nov 2026: what they owe stands in the second line. */
+  /* every conversation of the list: an account's thread (kind 'acct', key its username) and each order with a line on it (kind 'order', key its id); a purchase has none */
+  function chatOrders(){ return ((makerData&&makerData.orders)||[]).filter(function(o){ return o&&!isLot(o)&&(o.msgs||[]).some(function(m){ return m&&m.text; }); }); }
+  function chatEntries(){
+    var out=makerThreads.map(function(th){ return {kind:'acct', key:th.u, u:th.u, test:!!th.test, msgs:th.msgs||[], asked:makerThreadAsked(th)}; });
+    chatOrders().map(function(o){ return {kind:'order', key:o.id, u:o.u, test:!!o.test, msgs:(o.msgs||[]).filter(function(m){ return m&&m.text; }), asked:orderAsked(o), order:o}; })
+      .sort(function(x,y){ var a=String((x.msgs[x.msgs.length-1]||{}).at||''), b=String((y.msgs[y.msgs.length-1]||{}).at||''); return a<b?1:a>b?-1:0; })
+      .forEach(function(e){ out.push(e); });
+    return out;
+  }
+  function chatStatus(){
+    var status=document.getElementById('makerChatStatus'); if(!status) return;
+    var all=chatEntries(), waiting=all.filter(function(e){ return !e.test&&e.asked; });
+    status.textContent=!all.length?'No messages yet.':!waiting.length?'Nothing waits for your reply.':waiting.length+(waiting.length===1?' waits':' wait')+' for your reply.';
+  }
+  /* the orders were read while Messages shows: the list, the count, and the order open here are drawn again */
+  function chatOrdersRead(){
+    if(!inChat()) return;
+    drawThreadList();
+    if(chatOrder) drawOrderThreadLines();
+  }
+  /* 16 Nov 2026, THE MOVE TO AMBIENT (place H, Messages): A THREAD IS AMBIENT'S ROW. Waiting (theirs last) under To do, Answered under FYI, each a head over ONE list; within each what they owe
+     first, then the oldest. The code over one line, the state and its age and the last line said, cut to the row (ember while it waits); Reply, a small pill, only on one waiting;
+     a tap anywhere on the text opens it. 5 Nov 2026: what they owe stands in the second line. 17 Dec 2026: an order's conversation is a row of the same list, its code
+     followed by the order's reference, under the account threads of its group. */
   function drawThreadList(){
     var list=document.getElementById('makerChatList'); if(!list) return;
     list.textContent='';
+    chatStatus();
     var acc=function(u){ return sheet&&sheet[u]||null; }, owedOn=function(u){ var a=acc(u); return a&&a.flag==='owes'&&a.t?+a.t.owed||0:0; };
-    var groups=[['now','To do'],['watch','FYI']];
+    var groups=[['now','To do'],['watch','FYI']], entries=chatEntries();
     groups.forEach(function(g){
-      var rows=makerThreads.map(function(th, i){ return [th, i]; }).filter(function(x){ return (makerThreadAsked(x[0])&&!x[0].test?'now':'watch')===g[0]; })
+      var rows=entries.map(function(e, i){ return [e, i]; }).filter(function(x){ return (x[0].asked&&!x[0].test?'now':'watch')===g[0]; })
         .sort(function(x, y){ return (owedOn(y[0].u)-owedOn(x[0].u))||(x[1]-y[1]); }).map(function(x){ return x[0]; });
       if(!rows.length) return;
       var box=el('section','athreads'), ul=el('ul','amb-list amb-list--ruled');
       box.setAttribute('data-sev', g[0]); box.setAttribute('aria-label', g[1]); box.appendChild(el('h2','amb-section',g[1]));
       rows.forEach(function(th){
-        var ms=th.msgs||[], last=ms[ms.length-1]||{}, asked=g[0]==='now', who=th.test?'Practice':codeByUser(th.u), owe=owedOn(th.u), age=last.at?ageOf(last.at):'';
-        var row=el('li','amb-row athrow'), open=actOn(el('button','amb-row__main'),'chat.open',th.u), tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub athrow__line');
+        var isOrd=th.kind==='order', ms=th.msgs, last=ms[ms.length-1]||{}, asked=g[0]==='now', who=th.test?'Practice':codeByUser(th.u), owe=owedOn(th.u), age=last.at?ageOf(last.at):'';
+        var row=el('li','amb-row athrow'), open=actOn(el('button','amb-row__main'),isOrd?'chat.open-order':'chat.open',th.key), tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub athrow__line');
+        var go=function(){ if(isOrd) openOrderThread(th.key); else openMakerThread(th.u); };
         open.type='button';
-        row.setAttribute('data-thread', th.u); row.setAttribute('data-sev', g[0]); if(th.test) row.setAttribute('data-practice','');
-        ti.appendChild(whoTag(el('span','acode',who),who)); tx.appendChild(ti);
+        if(isOrd) row.setAttribute('data-order-thread', th.key); else row.setAttribute('data-thread', th.u);
+        row.setAttribute('data-sev', g[0]); if(th.test) row.setAttribute('data-practice','');
+        ti.appendChild(whoTag(el('span','acode',who),who));
+        if(isOrd) ti.appendChild(el('span','athrow__ord',' · Order '+orderRef(th.key)));
+        tx.appendChild(ti);
         sub.appendChild(el('span',asked?'amb-neg':null,(asked?'Waiting':'Answered')+(age?' '+age:'')));
         if(owe>0.004) sub.appendChild(document.createTextNode(', owes '+rmShort(owe)));
         var said=(last.by==='desk'?'You: ':'')+cut(last.text||''); if(said) sub.appendChild(document.createTextNode(' · '+said));
         tx.appendChild(sub); open.appendChild(tx); row.appendChild(open);
-        open.setAttribute('aria-label',(asked?'Waiting':'Answered')+(age?', '+age:'')+': '+who+(last.text?', '+cut(last.text):'')+(owe>0.004?', owes '+rmShort(owe):''));
-        open.addEventListener('click', function(){ openMakerThread(th.u); });
-        if(asked){ var tr=el('span','amb-row__trail'), b=aPill('Reply','chat.reply-open',th.u,true,true); b.addEventListener('click', function(){ openMakerThread(th.u); }); tr.appendChild(b); row.appendChild(tr); }
-        if(makerThreadUser===th.u){ row.setAttribute('aria-current','true'); open.setAttribute('aria-current','true'); }
+        open.setAttribute('aria-label',(asked?'Waiting':'Answered')+(age?', '+age:'')+': '+who+(isOrd?', order '+orderRef(th.key):'')+(last.text?', '+cut(last.text):'')+(owe>0.004?', owes '+rmShort(owe):''));
+        open.addEventListener('click', go);
+        if(asked){ var tr=el('span','amb-row__trail'), b=aPill('Reply',isOrd?'chat.reply-order':'chat.reply-open',th.key,true,true); b.addEventListener('click', go); tr.appendChild(b); row.appendChild(tr); }
+        if(isOrd?chatOrder===th.key:makerThreadUser===th.u){ row.setAttribute('aria-current','true'); open.setAttribute('aria-current','true'); }
         ul.appendChild(row);
       });
       box.appendChild(ul); list.appendChild(box);
     });
+  }
+  /* an order's conversation opened in Messages, wherever he came from (its card on Orders, a Needs you card): the place, then the order */
+  function openOrderChat(id){ showPlace('customers','messages',{fresh:true, push:true}); openOrderThread(id); }
+  function chatOrderOf(id){ return ((makerData&&makerData.orders)||[]).filter(function(o){ return o.id===id; })[0]||null; }
+  function chatShut(){
+    var root=document.getElementById('makerChatOpen'); makerThreadUser=null; chatOrder=null;
+    if(root){ root.hidden=true; root.textContent=''; var g=root.closest('.chatgrid'); if(g) g.classList.remove('open'); }
+    var n=document.getElementById('chatnone'); if(n) n.hidden=false;
+    stopMakerChat(); drawThreadList();
+  }
+  function drawOrderThreadLines(first){
+    var root=document.getElementById('makerChatLines');
+    if(!root||!chatOrder) return;
+    var o=chatOrderOf(chatOrder); if(!o) return;
+    var box=threadBox(), end=first===true||box.scrollHeight-box.scrollTop-box.clientHeight<48, keep=box.scrollTop;
+    root.textContent='';
+    (o.msgs||[]).filter(function(m){ return m&&m.text; }).forEach(function(line){
+      var mine=line.by==='desk', b=el('li','amb-msg'+(mine?' amb-msg--mine':'')), meta=el('p','amb-msg__meta'), tm=el('time',null,stampDay(line.at));
+      b.appendChild(el('p','amb-msg__text maker-row',line.text));
+      meta.appendChild(el('span','maker-facts',mine?'You':(o.test?'Practice':codeByUser(o.u))));
+      if(line.at){ var d=new Date(line.at); if(!isNaN(d)) tm.setAttribute('datetime',d.toISOString()); }
+      meta.appendChild(tm);
+      if(mine) meta.appendChild(el('span','amb-msg__state','Sent'));
+      b.appendChild(meta);
+      root.appendChild(b);
+    });
+    if(!root.children.length) root.appendChild(el('li','amb-empty','No messages yet.'));
+    box.scrollTop=end?box.scrollHeight:keep;
+  }
+  /* AN ORDER'S CONVERSATION, OPEN IN MESSAGES. Its head names the code, the order's reference and what it is, with a row back to the order on Orders; then the lines,
+     his quick replies, Save this line and No reply needed, and the box and Send as the pane's foot. Send is the order's move with his message, as the card's box sent it. */
+  function openOrderThread(id){
+    var o=chatOrderOf(id);
+    makerThreadUser=null; chatOrder=id;
+    var root=document.getElementById('makerChatOpen'); if(!root) return;
+    root.hidden=false; root.textContent='';
+    var grid=root.closest('.chatgrid'), none=document.getElementById('chatnone');
+    if(grid) grid.classList.add('open'); if(none) none.hidden=true; drawThreadList();
+    root.setAttribute('data-key','o:'+id);
+    var who=o&&o.test?'Practice':codeByUser(o?o.u:''), ah=el('div','chathead'), aw=el('div','chathead__who');
+    aw.appendChild(whoTag(el('h2','amb-section chathead__code',who+' · Order '+orderRef(id)),o&&!o.test?codeOfUser(o.u):who));
+    if(o) aw.appendChild(el('p','amb-field__hint ahead__fig',orderWhat(o)));
+    ah.appendChild(aw); root.appendChild(ah);
+    var lines=el('ol','amb-thread'); lines.id='makerChatLines'; lines.setAttribute('role','log'); lines.setAttribute('aria-label','Messages on order '+orderRef(id)); root.appendChild(lines);
+    var more=el('div','chatmore'), status=el('p','amb-field__hint msg'), foot=el('div','amb-foot chatfoot'), form=el('form','amb-compose'), quick=el('div','oquick');
+    status.setAttribute('role','status');
+    var text=el('textarea','amb-input'); text.rows=1; text.maxLength=200; text.placeholder='Answer them'; text.setAttribute('aria-label','Answer them'); actOn(text,'order.reply-text',id);
+    text.value=makerChatDrafts['o:'+id]||''; text.oninput=function(){ makerChatDrafts['o:'+id]=text.value; keepWord(); };
+    var send=el('button','amb-circle amb-circle--lg'); send.type='button'; send.appendChild(ambIcon('send')); send.setAttribute('aria-label','Send'); actOn(send,'order.reply',id);
+    form.appendChild(text); form.appendChild(send); foot.appendChild(form);
+    makerQuick().forEach(function(line,i){
+      makerButton(quick,[line,'order.quick-reply',i],function(){ text.value=line; makerChatDrafts['o:'+id]=line; keepWord(); },false).setAttribute('data-quick','');
+    });
+    var mk=function(words,act){ var b=el('button','amb-pill amb-pill--quiet amb-pill--sm',words); b.type='button'; actOn(b,act,id); more.appendChild(b); return b; };
+    var keep=mk('Save this line','order.quick-keep'), quiet=mk('No reply needed','order.no-reply'), toOrder=mk('Open the order','chat.order-open'), close=mk('Close','chat.close');
+    keep.setAttribute('data-keep','');
+    function keepWord(){ var t=text.value.trim().replace(/[ ]+/g,' '); keep.textContent=t&&makerQuick().indexOf(t)>=0?'Forget it':'Save this line'; }
+    keepWord();
+    root.appendChild(quick); root.appendChild(more); root.appendChild(status); root.appendChild(foot);
+    if(!o){ status.textContent='This order is being read.'; }
+    function busy(on){ send.disabled=on; quiet.disabled=on; text.disabled=on; }
+    function after(done,word){ busy(false); status.textContent=done?word:(makerSaid[id]||'Not sent. Send it again.'); }
+    async function sendIt(){
+      var cur=chatOrderOf(id), said=text.value.trim();
+      if(!cur){ status.textContent='This order is being read. Send it again in a moment.'; return; }
+      if(!said){ status.textContent='Write a reply first.'; return; }
+      busy(true); status.textContent='Sending.';
+      var done=await makerMove(cur,{message:said},'Reply sent.');
+      if(done){ text.value=''; makerChatDrafts['o:'+id]=''; keepWord(); }
+      after(done,'Reply sent.');
+    }
+    send.onclick=sendIt; form.addEventListener('submit',function(ev){ ev.preventDefault(); sendIt(); });
+    quiet.onclick=async function(){
+      var cur=chatOrderOf(id); if(!cur) return;
+      busy(true); status.textContent='Sending.';
+      after(await makerMove(cur,{noReply:true},'No reply needed recorded.'),'No reply needed. Noted.');
+    };
+    keep.onclick=function(){ status.textContent=makerQuickKeep(text.value); keepWord(); };
+    toOrder.onclick=function(){ orderOpener(id)(); };
+    close.onclick=chatShut;
+    drawOrderThreadLines(true); startMakerChat();
   }
   /* 5 NOV 2026, his word: A THREAD OPENS AT ITS NEWEST LINE, as Messages does, older lines a scroll up. A line that lands while he reads the newest
      keeps him there; one that lands while he has scrolled up to read leaves him where he is (the poll redraws every line every 2 seconds). 16 Nov 2026: the lines are Ambient's Thread. */
@@ -3212,7 +3326,7 @@ export const OWNER_JS = `
     box.scrollTop=end?box.scrollHeight:keep;
   }
   function openMakerThread(user){
-    makerThreadUser=user;
+    makerThreadUser=user; chatOrder=null;
     var root=document.getElementById('makerChatOpen');root.hidden=false;root.textContent='';
     var grid=root.closest('.chatgrid'), none=document.getElementById('chatnone');
     if(grid) grid.classList.add('open'); if(none) none.hidden=true; drawThreadList();
@@ -3314,7 +3428,7 @@ export const OWNER_JS = `
         catch(error){status.textContent='Not discarded: '+error.message;}
       });
     };
-    close.onclick=function(){makerThreadUser=null;root.hidden=true;var g=root.closest('.chatgrid'),n=document.getElementById('chatnone');if(g) g.classList.remove('open');if(n) n.hidden=false;stopMakerChat();drawThreadList();};
+    close.onclick=chatShut;
     if(draft.storageError) draft.note=draft.storageError;
     else if(draft.saved&&!draft.pending) draft.note='An unsent reply is kept on this phone. Open it to send it again, or discard it.';
     makerChatState();drawMakerThreadLines(true);startMakerChat();
@@ -5255,38 +5369,17 @@ export const OWNER_JS = `
   }
   /* replyOnly is a closed order: only his answer to their question, and no Decline, Cancel or reason */
   function makerOrderMoves(card,order,replyOnly,acts){ ordMessages(card,order); ordEnd(card,order); }
-  /* 2 Nov 2026 (his Orders canvas, page 2, answer 4): THE THREAD AND ITS COMPOSER ARE THE COUNTER'S (oThreadOf, oComposerOf in stmt/page.js): every line of
-     the order, his on the right and theirs on the left, his quick replies above the box, and Save this line and No reply needed as rows under it. Send sends
-     what the fold's Send sent, the order's move with his message, and nothing is sent empty. The fold Answer is gone: the box stands in view. */
+  /* 17 Dec 2026, his word ("all messaging and chat system streamlined in a single tab rather than at orders page and at messages tab"): THE ORDER'S CARD HOLDS NO
+     THREAD. Its conversation is a row of Messages, opened there with its quick replies, Save this line and No reply needed (openOrderThread); here one row says how
+     many lines it has, whether one of theirs waits, and the last line said, and a tap opens it in Messages. */
   function ordMessages(card,order){
-    if(isLot(order)) return;   /* 06 Dec 2026 (Vendors part 7): a purchase has no thread; its log is ordNext's */
-    var lines=((order&&order.msgs)||[]).filter(function(m){ return m&&m.text; }).map(function(m){
-      var his=m.by==='desk'; return bubble(his?'mine':'theirs',m.text,(his?'You, ':'They wrote, ')+fmtWhen(m.at),'',false);
-    });
-    var sec=oThreadOf('Messages',lines,'Messages on this order');
-    if(!lines.length) sec.appendChild(el('p','onote omsgs__none','No messages yet.'));
-    var th=sec, quick=el('div','oquick oact'), f=oComposerOf('Your line','Send'), said=f.field;
-    actOn(said,'order.reply-text'); actOn(f.sendButton,'order.reply');
-    makerQuick().forEach(function(line,i){
-      makerButton(quick,[line,'order.quick-reply',i],function(){ said.value=line; keepWord(); },false).setAttribute('data-quick','');
-    });
-    th.appendChild(quick); th.appendChild(f);
-    f.addEventListener('submit',function(ev){
-      ev.preventDefault();
-      if(!said.value.trim()) return;
-      makerMove(order,{message:said.value.trim()},'Reply sent.');
-    });
-    var rows=aGroup(null,'omsgs__rows');
-    var keep=aActBtn(rows,['Save this line','order.quick-keep'],function(){
-      makerSay(order.id,makerQuickKeep(said.value));
-      keepWord();
-    });
-    keep.setAttribute('data-keep','');
-    function keepWord(){ var t=said.value.trim().replace(/[ ]+/g,' '); keep.textContent=t&&makerQuick().indexOf(t)>=0?'Forget it':'Save this line'; }
-    said.addEventListener('input',keepWord);
-    aActBtn(rows,['No reply needed','order.no-reply'],function(){ makerMove(order,{noReply:true},'No reply needed recorded.'); });
-    sec.appendChild(rows);
-    card.appendChild(sec);
+    if(isLot(order)) return;   /* 06 Dec 2026 (Vendors part 7): a purchase has no conversation */
+    var lines=((order&&order.msgs)||[]).filter(function(m){ return m&&m.text; }), last=lines[lines.length-1], asked=orderAsked(order);
+    var sec=el('section','omsgs amb-stack'), g=aGroup(null,'omsgs__rows');
+    var n=lines.length, said=!n?'No messages yet.':(asked?'Waiting for your reply':n+(n===1?' message':' messages'))+(last?' · '+(last.by==='desk'?'You: ':'')+cut(last.text):'');
+    var row=aOpens('Messages',said,'order.messages',order.id);
+    row.addEventListener('click',function(){ openOrderChat(order.id); });
+    g.add(row); sec.appendChild(g); card.appendChild(sec);
   }
   /* his decision 4 of 11 Oct 2026: a Decline or a Cancel asks on the page's Sheet, and the reason is asked there, on tiles. 2 Nov 2026 (his canvas): what
      ends the order is an ember row at the card's end, last, alone in its list */
@@ -5890,7 +5983,7 @@ export const OWNER_JS = `
      The newest read wins, so a slow one never draws over a fresher. */
   var reviewReading=false, makerGen=0;
   async function loadMaker(quiet){
-    if(placeNow!=='orders'&&placeNow!=='needs') return;
+    if(placeNow!=='orders'&&placeNow!=='needs'&&!inChat()) return;
     var poll=quiet===true;
     if(poll&&(reviewReading||(placeNow!=='needs'&&(makerBusy||dirty.makerReview||Object.keys(makerCashHeld).length)))) return;
     var gen=++makerGen, apply=false, status=document.getElementById('makerReviewStatus'), rows=document.getElementById('makerDraftStatus');
@@ -5909,7 +6002,7 @@ export const OWNER_JS = `
       if(!changed('review', reading)&&poll) return;
       apply=true;
       makerCashReconcile(reading);makerData=reading;
-      drawMaker();
+      drawMaker(); chatOrdersRead();
     }catch(error){
       if(gen!==makerGen) return;
       nGot('review', error); apply=failNew('review', error)||!poll;
@@ -10042,8 +10135,9 @@ export const OWNER_JS = `
       /* a question of theirs on the order that he has not answered (the Worker's awaitingAnswer), as an account's thread is Now when asked */
       if(orderAsked(o)){
         var last=o.msgs[o.msgs.length-1];
-        L.push(item('now','messages','Message','om:'+o.id, last.at, {who:who, head:'Reply to ', what:cut(last.text), why:'On their order.', practice:t, open:to, order:o.id}, function(c){
-          mainButton(c,'Reply','need.reply','om:'+o.id, to);
+        var chatTo=function(){ openOrderChat(o.id); };   /* 17 Dec 2026: an order's conversation is answered in Messages */
+        L.push(item('now','messages','Message','om:'+o.id, last.at, {who:who, head:'Reply to ', what:cut(last.text), why:'On their order.', practice:t, open:chatTo, order:o.id}, function(c){
+          mainButton(c,'Reply','need.reply','om:'+o.id, chatTo);
         }));
       }
       if(pays.length){
