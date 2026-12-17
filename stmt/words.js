@@ -187,6 +187,7 @@ export const EN = {
   "shape.Lozenge": "Lozenge",
   "shape.Capsule": "Capsule",
   "shape.Starburst": "Starburst",
+  "shape.Sack": "Sack",
   "shape.Heart": "Heart",
   "shape.Ring": "Ring",
   /* ---- THE DOOR ---- */
