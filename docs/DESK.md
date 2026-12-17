@@ -1028,6 +1028,14 @@ Six measures, one version each, in `engine/measure.mjs` (`MEASURE_ENGINE`, inlin
   price; goods handed over, even taken back or cancelled by a fix, a book's own cancellation and a change of size are not turned away.
   `short` is said only for today, where the shelf is known. Salt Admin draws it as Turned away under Stock by book (30 d): a line a book,
   the pre-orders still waiting with their own units, then each order.
+- **W1-C, the week.** `weekOf(day)` and `weekScore(book, {turned, cover, targets}, today, {weeks: 8})`: Monday to Sunday by the Kuala
+  Lumpur day, the current week part-way (`partial`, `days`). Units (by the handover day, never added across books), revenue (`txGoods`,
+  no cancelled order, goodwill or reward), gross margin (stamped cost only, `noCost` counted), cash in (each Payment step on its day, the
+  rest on `paidOn`, else the order's day, counted `undatedPays`; a refund paid comes off All), cover (today's, this week only), turned
+  away (W1-B's rows by the day turned away), new (an owner code's first order on any book) and lapsed (two or more orders, the last 45
+  days old inside the week). `against` reads his target, a weekly gross margin in RM, a book or all, in Desk KV `targets`
+  (`makerTargets`, `targetsPut`), written by Salt Admin's `inputs/targets` once per request id (no draft, no fold) and read by the
+  keyed `GET /targets`. `GET /_internal/maker/week` (`makerWeek`) serves Salt Admin's Week, drawn under Turned away.
 
 ## The Book: recovery (S2c, 20 Oct 2026)
 

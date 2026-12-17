@@ -52021,5 +52021,11 @@ await (async () => {
   await (await import("./wave1-b-turned.mjs")).run({ ok, pageWork });
 })();
 
+section("18 Dec 2026: Wave 1 W1-C: one weekly scorecard across the books, each line defined once, against his weekly gross margin target");
+await (async () => {
+  /* its mutations: ./wave1-c-week.mutations.json */
+  await (await import("./wave1-c-week.mjs")).run({ ok, pageWork, KV, worker, REPO });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

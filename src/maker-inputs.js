@@ -1747,3 +1747,55 @@ export function makerTurned(book, rows, today, days = 30) {
   const r = MEASURE_ENGINE.turnedAway(rows, Array.isArray(book.lostDemand) ? book.lostDemand : [], { since, until: today, shelfOn });
   return { since, until: today, days, ...r };
 }
+
+/* 18 DEC 2026 (Wave 1, item 4, his pick of 17 Dec 2026): THE WEEK. His weekly target is a gross margin in RM (his default Q2), one figure a
+   book and one for all, kept in the Desk queue's KV under `targets` as `/hush` keeps its map: it books nothing, so nothing approves it. */
+const TARGETS_KEY = "targets";
+export async function targetsGet(kv) {
+  let v = null;
+  try { v = await kv.get(TARGETS_KEY, "json"); } catch { v = null; }
+  const books = object(v) && object(v.books) ? v.books : {};
+  return { v: 1, at: object(v) && typeof v.at === "string" ? v.at : null, books, all: object(v) && object(v.all) ? v.all : null };
+}
+/** The one check of a target figure: RM from 0 to 1,000,000 to the sen, or null to clear. */
+export function targetFault(value) {
+  if (value === null) return "";
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1_000_000) return "A target is RM from 0 to 1,000,000, or null to clear it.";
+  if (Math.abs(value * 100 - Math.round(value * 100)) > 1e-6) return "A target is kept to the sen.";
+  return "";
+}
+/** Salt Admin's Target: {at, book, marginRM}; book is a book's id or "all". */
+export function makerTargets(body, book) {
+  if (!exact(body, ["at", "book", "marginRM"]) || body.marginRM === undefined || typeof body.book !== "string")
+    return { error: "A target carries its book, its figure or null, and its request timestamp." };
+  if (!timestamp(body.at)) return { error: "A target needs its canonical request timestamp." };
+  if (!ready(book)) return { error: "The Desk mirror is being seeded." };
+  const books = Array.isArray(book.state.PROD_ORDER) ? book.state.PROD_ORDER : [];
+  if (body.book !== "all" && !books.includes(body.book)) return { error: "Choose one of the books, or all." };
+  const fault = targetFault(body.marginRM);
+  if (fault) return { error: fault };
+  return { book: body.book, marginRM: body.marginRM, at: body.at };
+}
+export async function targetsPut(kv, which, marginRM, at) {
+  const t = await targetsGet(kv), books = Object.assign({}, t.books);
+  let all = t.all;
+  if (which === "all") all = marginRM === null ? null : { marginRM };
+  else if (marginRM === null) delete books[which]; else books[which] = { marginRM };
+  const next = { v: 1, at, books, all };
+  await kv.put(TARGETS_KEY, JSON.stringify(next));
+  return next;
+}
+/** The week's reading for Salt Admin: the last eight weeks, each book and all, against his targets. */
+export function makerWeek(book, rows, targets, today, weeks = 8) {
+  if (!ready(book)) return { error: "The Desk mirror is being seeded." };
+  if (!date(today)) return { error: "Name the day." };
+  const S = book.state && book.state.STOCK, stock = object(S) && object(S.books) ? S.books : {};
+  const cover = {};
+  /* the cover the Desk measured today; a measure of another day is not this week's */
+  if (object(S) && S.today === today) for (const [p, v] of Object.entries(stock)) if (object(v) && Number.isFinite(v.coverDays)) cover[p] = v.coverDays;
+  const since = new Date(Date.parse(MEASURE_ENGINE.weekOf(today) + "T00:00:00Z") - (weeks - 1) * 7 * 86400000).toISOString().slice(0, 10);
+  const turned = MEASURE_ENGINE.turnedAway(rows, Array.isArray(book.lostDemand) ? book.lostDemand : [], { since, until: today }).rows;
+  const whole = Object.assign({}, book, { PROD_ORDER: Array.isArray(book.state.PROD_ORDER) ? book.state.PROD_ORDER : [] });
+  const r = MEASURE_ENGINE.weekScore(whole, { turned, cover, targets }, today, { weeks });
+  return { ...r, targets: object(targets) ? targets : null };
+}

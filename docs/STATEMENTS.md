@@ -3420,6 +3420,9 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `record.tip.for` | Desk reminders sheet (from Settings, Pricing or a Noticed card's Hide) | How long: seven or thirty days, or dismiss. |
 | `record.tip.send` | Desk reminders sheet (from Settings, Pricing or a Noticed card's Hide) | Hushes the tip. |
 | `record.tip.tip` | Desk reminders sheet (from Settings, Pricing or a Noticed card's Hide) | The tip to hush. |
+| `week.target.book` | Needs you, Stock by book, Week's Weekly target | The book the target is for, or All books (18 Dec 2026, Wave 1 W1-C). |
+| `week.target.rm` | Needs you, Stock by book, Week's Weekly target | The weekly gross margin in RM; blank clears it. |
+| `week.target.save` | Needs you, Stock by book, Week's Weekly target | Saves the target in the Desk's KV, approving nothing. |
 | `record.trade.add-book` | Log a purchase sheet (from Vendors' list or a vendor's page) | Adds another book to the same purchase (its own units, price, paid now, goods received now and Expected). |
 | `record.trade.associate` | Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The associate. |
 | `record.trade.book` | Log a purchase sheet (from Vendors' list or a vendor's page); Change a row sheet (from Orders > Ledger, an owed card or a purchase's Other fields) | The book. |

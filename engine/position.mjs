@@ -2184,6 +2184,12 @@ function vaultPendingOk(record,publicWord=()=>false){
     return object(v)&&Object.entries(v).every(([k,n])=>
       (fields.includes(k)||enumWords.includes(k)||/^[CS][A-Z0-9]+-[A-Z0-9]+(?:-[A-Za-z0-9]+)*$/.test(k))&&safe(n,k));
   };
+  /* 18 Dec 2026 (Wave 1, item 4): his weekly target, kept for a retry in this exact shape alone: a book or all, a figure or null, its moment */
+  if(object(record)&&record.path==='/all/maker/inputs/targets')return Object.keys(record).every(k=>['path','body'].includes(k))&&object(record.body)
+    &&Object.keys(record.body).length===3&&['at','book','marginRM'].every(k=>Object.prototype.hasOwnProperty.call(record.body,k))
+    &&typeof record.body.at==='string'&&Number.isFinite(Date.parse(record.body.at))&&new Date(record.body.at).toISOString()===record.body.at
+    &&(record.body.book==='all'||enumWords.includes(record.body.book)&&/^[a-z]+$/.test(record.body.book))
+    &&(record.body.marginRM===null||typeof record.body.marginRM==='number'&&Number.isFinite(record.body.marginRM));
   if(!object(record)||Object.keys(record).some(k=>!['path','body','base','desired','input'].includes(k))
     ||typeof record.path!=='string'||!/^\/?((all\/maker\/inputs|vault\/inputs)\/(add-id|appoint-existing|amend-id|place|stock-count|sale|purchase|tier-set|partner|house-sizes|hush|loan|repay|gift|redeem|ledger-amend)|all\/maker\/inputs\/(offset|trip-pay|trip-join)|vault\/pair)$/.test(record.path)
     ||!object(record.body)||!safe(record.body,'body'))return false;

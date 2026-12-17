@@ -150,12 +150,13 @@ async function deskCall(env, path, method, body) {
     || /^\/_internal\/maker\/(reward-of|customer-of)\/[A-Z][A-Z0-9-]{2,24}$/.test(path) && method === "GET"
     || (path === "/_internal/maker/vendors" || /^\/_internal\/maker\/vendor-of\/[A-Z][A-Z0-9-]{2,24}$/.test(path)) && method === "GET"
     || path === "/_internal/maker/turned" && method === "GET"
+    || path === "/_internal/maker/week" && method === "GET"
     || /^\/_internal\/maker\/drift-preview\/[A-Z][A-Z0-9-]{2,24}\/[a-z]{2,12}\/-?[0-9]{1,3}$/.test(path) && method === "GET"
     || path === "/_internal/maker/ledger" && ["GET", "POST"].includes(method)
     || path === "/_internal/maker/stock" && method === "GET"
     || path === "/_internal/maker/inputs/offset" && method === "POST"
     || path === "/_internal/maker/inputs/stock-count" && method === "POST"
-    || /^\/_internal\/maker\/inputs\/(sale|purchase|tier-set|partner|edit|house-sizes|hush|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.test(path) && method === "POST"
+    || /^\/_internal\/maker\/inputs\/(sale|purchase|tier-set|partner|edit|house-sizes|hush|targets|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.test(path) && method === "POST"
     || /^\/_internal\/maker\/drafts\/[^/]+\/(approve|reject)$/.test(path) && method === "POST"
     || path === "/_internal/maker/drafts/decide-many" && method === "POST"
     || /^\/_internal\/maker\/queue\/[^/]+\/withdraw$/.test(path) && method === "POST"
@@ -508,6 +509,7 @@ function internalOperation(path) {
   if (path === "/all/maker/vendors") return { kind: "vendors" };
   /* 18 Dec 2026 (Wave 1, item 1): turned-away demand and the pre-orders, a read */
   if (path === "/all/maker/turned") return { kind: "turned" };
+  if (path === "/all/maker/week") return { kind: "week" };   /* 18 Dec 2026 (Wave 1, item 4): the week, a read */
   const vendor = /^\/all\/maker\/vendor-of\/([A-Z][A-Z0-9-]{2,24})$/.exec(path);
   if (vendor) return { kind: "vendor-of", code: vendor[1] };
   const prev = /^\/all\/maker\/drift-preview\/([A-Z][A-Z0-9-]{2,24})\/([a-z]{2,12})\/(-?[0-9]{1,3})$/.exec(path);
@@ -516,7 +518,7 @@ function internalOperation(path) {
   if (path === "/all/maker/stock") return { kind: "stock" };
   if (path === "/all/maker/inputs/offset") return { kind: "input", input: "offset" };
   if (path === "/all/maker/inputs/stock-count") return { kind: "stock-count" };
-  const input = /^\/all\/maker\/inputs\/(sale|purchase|tier-set|partner|edit|house-sizes|hush|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.exec(path);
+  const input = /^\/all\/maker\/inputs\/(sale|purchase|tier-set|partner|edit|house-sizes|hush|targets|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.exec(path);
   if (input) return { kind: "input", input: input[1] };
   const customer = /^\/all\/maker\/customers\/([a-z0-9]{4}-[a-z0-9]{4})\/orders$/.exec(path);
   if (customer) return { kind: "place", u: customer[1] };
@@ -581,7 +583,17 @@ const EXAMPLE_TURNED = { since: "2026-11-19", until: "2026-12-18", days: 30,
     { id6: "d4e5f6", code: "TEST", product: "salt", units: 5, rm: 450, at: "2026-12-10T05:00:00Z", day: "2026-12-10", kind: "cancelledByThem", why: "none", pre: true, short: false }],
   preOrders: [{ id6: "d4e5f6", code: "TEST", product: "salt", units: 5, at: "2026-12-09T05:00:00Z", waitedDays: null },
     { id6: "g7h8j9", code: "TEST", product: "salt", units: 2.5, at: "2026-12-15T05:00:00Z", waitedDays: null }],
-  byBook: { salt: { orders: 2, units: 7.5, rm: 680, byWhy: { place: 1, none: 1 } } }, pre: { orders: 2, units: 7.5, waiting: 1 } };
+  byBook: { salt: { orders: 2, units: 7.5, rm: 680, byWhy: { place: 1, none: 1 } } }, pre: { orders: 2, units: 7.5, waiting: 1, waitingUnits: 2.5 } };
+/* 18 Dec 2026 (Wave 1, item 4): the practice page's week, invented: salt alone, eight weeks to the week of 14 Dec, a target of RM 1,000 */
+const EXAMPLE_WEEK = (function () {
+  const weeks = ["2026-12-14", "2026-12-07", "2026-11-30", "2026-11-23", "2026-11-16", "2026-11-09", "2026-11-02", "2026-10-26"];
+  const row = (week, i) => ({ week, partial: i === 0, units: 20 - i, revenue: 1800 - i * 50, margin: 820 - i * 20, noCost: 0, cashIn: 1700 - i * 40, undatedPays: 0,
+    cover: i === 0 ? 6 : null, turned: { orders: i === 0 ? 1 : 0, units: i === 0 ? 2.5 : 0 }, fresh: i === 1 ? 1 : 0, lapsed: i === 2 ? 1 : 0,
+    freshCodes: i === 1 ? ["TEST"] : [], lapsedCodes: i === 2 ? ["TEST"] : [] });
+  const salt = weeks.map(row), all = salt.map((w) => Object.assign({}, w, { units: null, cover: null, turned: { orders: w.turned.orders, units: null } }));
+  return { today: "2026-12-18", weeks, days: 5, books: { salt }, all, targets: { v: 1, at: null, books: { salt: { marginRM: 1000 } }, all: null },
+    against: { salt: { marginRM: 1000, pct: 82, lastPct: 80 }, all: null }, wow: { salt: 3, all: 3 } };
+})();
 const EXAMPLE_STOCK = { ok: true, today: null, books: { salt: { shelf: 12, free: 9, commit: 5, coverDays: 6, transit: 20, light: "green" } } };
 function stockWithDates(desk, expected, test) {
   const today = klDay(new Date().toISOString()), books = {}, by = {};
@@ -598,7 +610,7 @@ function stockWithDates(desk, expected, test) {
    alone. Every other kind, every real order and every real username answers 404; the reads come from the fixtures and call no Desk route;
    a reply on a test account's thread is written in-process and wakes nobody (Fable's review). */
 const TEST_KINDS = { review: ["GET"], "order-action": ["POST"], "order-move": ["POST"], claim: ["POST"], claims: ["GET"], thread: ["POST"],
-  turned: ["GET"], threads: ["GET"], pools: ["GET"], hours: ["GET"], points: ["GET"], stock: ["GET"], place: ["POST"], "slip-pub": ["GET"], calendar: ["GET", "POST"] };
+  turned: ["GET"], week: ["GET"], threads: ["GET"], pools: ["GET"], hours: ["GET"], points: ["GET"], stock: ["GET"], place: ["POST"], "slip-pub": ["GET"], calendar: ["GET", "POST"] };
 async function testMaker(request, env, op) {
   const method = request.method;
   if (!Object.hasOwn(TEST_KINDS, op.kind) || !TEST_KINDS[op.kind].includes(method)) return json({ ok: false, error: "not found" }, 404);
@@ -631,6 +643,7 @@ async function testMaker(request, env, op) {
   }
   if (op.kind === "stock") return json(stockWithDates(EXAMPLE_STOCK, { salt: klDay(new Date(Date.now() + 3 * 864e5).toISOString()) }, true));
   if (op.kind === "turned") return json({ ok: true, test: true, reading: EXAMPLE_TURNED });
+  if (op.kind === "week") return json({ ok: true, test: true, reading: EXAMPLE_WEEK });
   if (op.kind === "claims") return json({ ok: true, test: true, claims: await fixtures((u, f) => f.account.claims.map((c) => ({ ...c, test: true }))) });
   if (op.kind === "pools") {
     const pools = [];
@@ -858,6 +871,10 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
     if (op.kind === "turned") {   /* 18 Dec 2026 (Wave 1, item 1): turned-away demand, a read that writes nothing */
       if (method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
       return json(await deskCall(env, "/_internal/maker/turned", "GET"));
+    }
+    if (op.kind === "week") {   /* 18 Dec 2026 (Wave 1, item 4): the week, a read that writes nothing */
+      if (method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
+      return json(await deskCall(env, "/_internal/maker/week", "GET"));
     }
     if (op.kind === "vendors" || op.kind === "vendor-of") {   /* 01 Dec 2026 (the Vendors plan, Part 2): the vendors' readings, reads that write nothing */
       if (method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
