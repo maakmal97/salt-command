@@ -1,3 +1,4 @@
+/* 17 Dec 2026, the move to Ambient, the Desk (K3): every figure tile is Ambient's now, so the tiles are read by amb-tile, amb-tile__label, amb-tile__figure and amb-tile__delta. */
 /* test/partner-title.mjs: his decision of 04 Dec 2026, A PARTNER CARRIES THE TITLE, NOT A RANK (plan D7). On the Desk's Associates page a partner
    is no ranked associate: networkStats marks him (`partner`), sorts the co-founder first, then the partners, then the rest by what they made you,
    and numbers only the rest; his badge reads Partner with no number; the tree draws the partners between the co-founder and the associates, each
@@ -30,7 +31,7 @@ export async function run({ ok }) {
   const firstA = labels.indexOf("ASSOCIATE"), lastP = labels.lastIndexOf("PARTNER");
   ok(labels[0] === "CO-FOUNDER" && labels.filter((x) => x === "PARTNER").length === 2 && lastP < firstA && labels.indexOf("PARTNER") === 1 && labels.length === ns.length,
     "the tree draws the partners between the co-founder and the associates, each labelled PARTNER with no rank: " + J(labels));
-  const kpi = /salt-kpi__label">([^<]*)<\/div><div class="v salt-kpi__value">(\d+)<\/div><div class="n salt-kpi__note">([^<]*)<\/div>/.exec(html);
+  const kpi = /amb-tile__label">([^<]*)<\/div><div class="v amb-tile__figure">(\d+)<\/div><div class="n amb-tile__delta">([^<]*)<\/div>/.exec(html);
   const want = "1 co-founder, 2 partners, " + rest.length + " associate" + (rest.length === 1 ? "" : "s");
   ok(!!kpi && kpi[1] === "Network" && +kpi[2] === ns.length && kpi[3] === want,
     "the first KPI reads Network, " + ns.length + ", with \"" + want + "\": " + J(kpi && kpi.slice(1)));
@@ -38,7 +39,11 @@ export async function run({ ok }) {
      them, since a box fixed at 180px dropped nine of 14 labels and drew every bar under 5px (measured in Chromium at 390, 1180, 1440 and 1920); its
      legend reads Bought, Sold for you, Brought you, to match the head "bought, sold for you, brought you". Chart.js is stubbed, as test/desk-wave1.mjs
      stubs it: the config the chart would be built from is read, not a picture */
-  const boxH = (h) => { const m = /class="chartbox" style="height:(\d+)px"><canvas id="nwPartnerChart"/.exec(h); return m ? +m[1] : 0; };
+  /* 17 Dec 2026, the move to Ambient, the Desk (K10): the box's height is a class of design/desk/kit.css (drowsN, 18px a row over 90px), not
+     a style; re-aimed: the class is read from the markup and its height from the rule the master carries */
+  const masterText = (await import("node:fs")).readFileSync(process.env.SALT_MASTER || new URL("../master/salt_command.html", import.meta.url), "utf8");
+  const boxH = (h) => { const m = /class="chartbox (drows\d+)"><canvas id="nwPartnerChart"/.exec(h); if (!m) return 0;
+    const r = new RegExp("\\.desk \\." + m[1] + " \\{ height: (\\d+)px; \\}").exec(masterText); return r ? +r[1] : 0; };
   const h1 = boxH(html);
   w.eval("roster.push('CP9-ZED');associates.push('CP9-ZED');recompute();");
   const ns2 = rd("networkStats().length"), h2 = boxH(String(w.eval("tabNetwork()")));
@@ -53,16 +58,23 @@ export async function run({ ok }) {
   const seq = [...html.matchAll(/(CO-FOUNDER(?: &middot; DEPARTED)?|PARTNER|ASSOCIATE &middot; #\d+)<\/div>|class="nbreak"/g)]
     .map((m) => (m[0] === 'class="nbreak"' ? "BREAK" : m[1].replace(/ &middot; .*$/, "").replace(/^ASSOCIATE.*/, "ASSOCIATE")));
   const css = String(w.eval("Array.from(document.querySelectorAll('style')).map(function(s){return s.textContent;}).join('\\n')"));
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the tree's rules came out of the master's older layer into design/desk/base.css, one rule a
+     line, the 600px block holding both; re-aimed: the rules are read inside every block for a screen of 600px or under, by its braces */
+  const narrow = (() => { let out = "", at = 0; const head = "@media (max-width:600px){";
+    while ((at = css.indexOf(head, at)) >= 0) { let i = at + head.length, d = 1; const from = i;
+      while (i < css.length && d > 0) { if (css[i] === "{") d++; else if (css[i] === "}") d--; i++; }
+      out += css.slice(from, i - 1) + "\n"; at = i; }
+    return out; })();
   ok(J(seq.slice(0, 5)) === J(["CO-FOUNDER", "BREAK", "PARTNER", "PARTNER", "BREAK"]) && seq.slice(5).every((x) => x === "ASSOCIATE") && seq.length === ns.length + 2
-    && /\.nbreak\{display:none;flex-basis:100%;height:0;\}/.test(css) && /@media \(max-width:600px\)\{\.nbreak\{display:block;\}\}/.test(css),
+    && /\.nbreak\{display:none;flex-basis:100%;height:0;\}/.test(css) && narrow.includes(".nbreak{display:block;}"),
     "the tree breaks its row after the co-founder and after the partners, a break only a screen of 600px or under shows: " + J(seq));
   /* Fable's re-check: there the co-founder stands alone, so his half connector, which would join nothing, is not drawn (measured in Chromium) */
-  ok(/@media \(max-width:600px\)\{\.ncol:has\(\+ \.nbreak\):first-child::before\{display:none;\}\}/.test(css),
+  ok(narrow.includes(".ncol:has(+ .nbreak):first-child::before{display:none;}"),
     "a screen of 600px or under draws no connector stub beside the co-founder standing alone");
   /* Fable's review: the co-founder is never drawn a partner, even where he is one (networkStats' !isR0), and the tree and the KPI's note stand */
   w.eval("partners.push(" + J(r0[0].id) + ");recompute();");
   const r0p = rd("networkStats().filter(function(r){return r.kind==='R0';}).map(function(r){return r.partner;})");
-  const html2 = String(w.eval("tabNetwork()")), kpi2 = /salt-kpi__note">([^<]*)<\/div>/.exec(html2);
+  const html2 = String(w.eval("tabNetwork()")), kpi2 = /amb-tile__delta">([^<]*)<\/div>/.exec(html2);
   ok(J(r0p) === J([false]) && (html2.match(/PARTNER<\/div>/g) || []).length === 2 && !!kpi2 && kpi2[1] === want,
     "the co-founder made a partner too is no partner on the page: networkStats marks him none, the tree draws the same two PARTNER nodes and the note reads the same: " + J({ r0p, note: kpi2 && kpi2[1] }));
   /* Fable's review: a partner who has left is named under the tree with the rest who have */

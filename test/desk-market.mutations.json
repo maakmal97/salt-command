@@ -56,8 +56,8 @@
   },
   {
     "name": "M6 new buyers renamed",
-    "find": "<td class=\"l salt-table__label\">New buyers</td>",
-    "replace": "<td class=\"l salt-table__label\">Buyers</td>"
+    "find": "<td class=\"l\">New buyers</td>",
+    "replace": "<td class=\"l\">Buyers</td>"
   },
   {
     "name": "M6 the move's effect is not called an estimate",

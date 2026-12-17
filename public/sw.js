@@ -10,7 +10,8 @@
    old cache holds the retired files. Bumped 24 Oct 2026: the browser tab's icon, a crystal on a clear ground (icon-tab.png), joins the shell. Bumped 03 Nov 2026: that icon is the gold cube, the
    mark the rail and the home-screen plates draw, in place of the crystal retired at v472. Bumped 17 Dec 2026 (v1612, his pick "Glass"): every icon is the cube on a disc of
    Ambient's glass over Dusk's mesh. */
-const CACHE = "salt-shell-v12";
+/* Bumped 17 Dec 2026 (K12, the move to Ambient): the faces leave the shell and the manifest takes Slate's light base. */
+const CACHE = "salt-shell-v13";
 
 /* "./index.html" is deliberately absent: the host serves "./" and a navigation
    cannot be answered from a redirected response. The manifest starts at "./" too. */
@@ -20,10 +21,8 @@ const SHELL = [
   "./icon-180.png",
   "./icon-192.png",
   "./icon-512.png",
-  "./icon-tab.png",
-  /* the brand faces (22 Sep 2026; Newsreader and Geist Mono since 18 Oct 2026): cached with the shell, so the desk reads in its own type offline */
-  "./fonts/newsreader-latin.woff2",
-  "./fonts/geist-mono-latin.woff2"
+  "./icon-tab.png"
+  /* the brand faces left the shell on 17 Dec 2026 (K12): the Desk draws in the device's own face, as Ambient does */
 ];
 
 /* The desk's own HTTP contract. These are answered by the Worker, never the cache.

@@ -46,5 +46,5 @@ export async function cold(REPO, hash, key) {
   return { w, asked };
 }
 
-export const badge = (w, s) => { const b = w.document.querySelector('.tab[data-s="' + s + '"] .navct:not(.navwait)'); return b ? b.textContent : ""; };
-export const waitBadge = (w) => { const b = w.document.querySelector('.tab[data-s="money"] .navwait'); return b ? b.textContent : ""; };
+export const badge = (w, s) => { const b = w.document.querySelector('#tabs [data-s="' + s + '"] [data-count]'); return b ? b.textContent : ""; };
+export const waitBadge = (w) => { const b = w.document.querySelector('#tabs [data-s="money"] .navwait'); return b ? b.textContent : ""; };

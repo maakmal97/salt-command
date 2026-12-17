@@ -49,7 +49,7 @@ export async function run({ ok }) {
     ok(P().ring.length === 50 && P().n.render === r1 + 60 && P().ring.every((e) => e.k === "render"), "P3: after 60 more renders the ring holds 50 renders and the count holds all: " + J([P().ring.length, P().n.render - r1]));
     ok(P().why[site] === 60, "P3: sixty renders from one place are counted under that one reason: " + J([site, P().why[site]]));
     /* P4: a render twice over draws the same page, and the text read changes nothing */
-    const main = () => w.document.querySelector("main.main").innerHTML, page = () => w.document.documentElement.outerHTML;
+    const main = () => w.document.querySelector("main#deskcol").innerHTML, page = () => w.document.documentElement.outerHTML;
     w.eval("render()"); const once = main(); w.eval("render()"); const twice = main();
     ok(once.length > 1000 && once === twice, "P4: a render under the timer draws what the render before it drew: " + J([once.length, twice.length]));
     const before = page();
@@ -60,8 +60,11 @@ export async function run({ ok }) {
     const D = w.document, until = async (f) => { for (const t = Date.now(); !f() && Date.now() - t < 5000;) await new Promise((r) => setTimeout(r, 5)); return f(); };
     const openSheet = async () => { w.location.hash = "#perf"; await until(() => D.getElementById("perfSheet")); return D.getElementById("perfSheet"); };
     const sh = await openSheet(), ta = sh && sh.querySelector("textarea"), btn = (k) => sh && sh.querySelector('[data-perf="' + k + '"]');
-    ok(!!sh && sh.classList.contains("salt-sheet") && sh.getAttribute("role") === "dialog" && !!D.querySelector(".salt-sheet-scrim") && ta && ta.readOnly && /^SALT_PERF, build /.test(ta.value)
-      && btn("close").classList.contains("salt-ghost") && btn("copy").classList.contains("salt-ghost") && !sh.querySelector("[style]"),
+    /* 17 Dec 2026, the move to Ambient, the Desk (K12): salt-ds's sheet and ghost left the Desk; the sheet is Ambient's (amb-sheet, standing
+       open), its scrim the Desk's own (perf-scrim, design/desk/kit.css) and Close and Copy Ambient's quiet pills */
+    const quiet = (b) => !!b && b.classList.contains("amb-pill") && b.classList.contains("amb-pill--quiet");
+    ok(!!sh && sh.classList.contains("amb-sheet") && sh.getAttribute("role") === "dialog" && !!D.querySelector(".perf-scrim") && ta && ta.readOnly && /^SALT_PERF, build /.test(ta.value)
+      && quiet(btn("close")) && quiet(btn("copy")) && !sh.querySelector("[style]"),
       "P5: #perf opens the system's sheet with the timer's text, read only, and Close and Copy as the system's ghosts: " + J([!!sh, ta && ta.value.split("\n")[0]]));
     let copied = null;
     Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async (s) => { copied = s; } }, configurable: true });
@@ -80,7 +83,7 @@ export async function run({ ok }) {
     ok(held1 && at1 === ctl[0] && held2 && at2 === ctl[ctl.length - 1], "P5: Tab stays inside the sheet: " + J([held1, ctl.indexOf(at1), held2, ctl.indexOf(at2)]));
     btn("close").click();
     const addr = w.eval("curAddr");
-    ok(!D.getElementById("perfSheet") && !D.querySelector(".salt-sheet-scrim") && typeof addr === "string" && addr && w.location.hash === "#" + addr,
+    ok(!D.getElementById("perfSheet") && !D.querySelector(".perf-scrim") && typeof addr === "string" && addr && w.location.hash === "#" + addr,
       "P5: Close takes the sheet and its scrim away and puts back the address of the place showing: " + J([w.location.hash, addr]));
     const sh2 = await openSheet();
     let leaked = 0; const spy = () => { leaked++; }; D.body.addEventListener("keydown", spy);
@@ -117,7 +120,7 @@ export async function run({ ok }) {
     const D = phone.document;
     for (const t = Date.now(); !D.getElementById("perfSheet") && Date.now() - t < 5000;) await new Promise((r) => setTimeout(r, 5));
     const ta = D.querySelector("#perfSheet textarea");
-    ok(!!D.getElementById("perfSheet") && !!D.querySelector(".salt-sheet-scrim") && ta && /^SALT_PERF, build /.test(ta.value),
+    ok(!!D.getElementById("perfSheet") && !!D.querySelector(".perf-scrim") && ta && /^SALT_PERF, build /.test(ta.value),
       "P6: a desk opened with #perf in the address shows the sheet with the timer's text: " + JSON.stringify([!!ta, ta && ta.value.split("\n")[0]]));
   } finally { try { phone.close(); } catch (e) { } }
 }

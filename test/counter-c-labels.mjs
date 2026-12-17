@@ -10,7 +10,11 @@
  *   5  the Desk's own h2 at 600
  *   6  the Desk's answer-box label at 600 and 0.18em
  *   7  the Desk's ledger column label at 600 and 0.18em
- *   8  the master's DESIGN block is design/ as it stands: the h2 and the eyebrow at 600 in what the Desk serves */
+ *   8  the master's DESIGN block is design/ as it stands: the h2 and the eyebrow at 600 in what the Desk serves
+ * 17 Dec 2026, the move to Ambient, the Desk (K12): design/desk.css left with salt-ds, and the Desk's own label rules are carried in
+ * design/desk/base.css, where older rules for the same selector stand before them; 5 to 7 read every rule for the selector in order
+ * (the cascade's last word for each property), and 8 reads the master's DESIGN desk base block. The eyebrow is no longer the Desk's
+ * (salt-ds left the master), so 8 holds the h2 alone, and 1 to 4 stay the Counter's. */
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -24,6 +28,15 @@ export function rule(css, head) {
   const body = css.slice(css.indexOf("{", i) + 1, css.indexOf("}", i)).replace(/\/\*[\s\S]*?\*\//g, "");
   const out = {};
   for (const m of body.matchAll(/([\w-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim();
+  return out;
+}
+/* every rule whose selector is exactly `head`, merged in order: the last declaration of each property wins, as the cascade does */
+export function rules(css, head) {
+  const out = {};
+  for (const m of css.matchAll(/(^|[}\n])\s*([^{}]+?)\s*\{([^{}]*)\}/g)) {
+    if (m[2].trim() !== head) continue;
+    for (const d of m[3].replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([\w-]+)\s*:\s*([^;]+)(;|$)/g)) out[d[1]] = d[2].trim();
+  }
   return out;
 }
 const em = (v) => parseFloat(String(v).replace(/^\./, "0."));
@@ -42,16 +55,16 @@ export async function run({ ok }) {
   ok(ce["font-weight"] === "600" && cf["font-weight"] === "600" && em(cf["letter-spacing"]) === 0.18,
     "the Counter carries the eyebrow and the field label at 600: " + JSON.stringify([ce["font-weight"], cf["font-weight"], cf["letter-spacing"]]));
 
-  const desk = read("design/desk.css");
-  const h2 = rule(desk, "\nh2");
+  const desk = read("design/desk/base.css");
+  const h2 = rules(desk, "h2");
   ok(h2["font-weight"] === "600", "the Desk's section label (h2) is 600: " + JSON.stringify(h2));
-  const qf = rule(desk, ".qfield label");
+  const qf = rules(desk, ".qfield label");
   ok(qf["font-weight"] === "600" && em(qf["letter-spacing"]) === 0.18, "the Desk's answer-box label is 600 at 0.18em: " + JSON.stringify(qf));
-  const lc = rule(desk, ".lclabel");
+  const lc = rules(desk, ".lclabel");
   ok(lc["font-weight"] === "600" && em(lc["letter-spacing"]) === 0.18, "the Desk's ledger column label is 600 at 0.18em: " + JSON.stringify(lc));
 
   const master = readFileSync(process.env.SALT_MASTER || join(REPO, "master", "salt_command.html"), "utf8").replace(/\r\n/g, "\n");
   const block = (name) => { const a = master.indexOf("/* ==== DESIGN " + name + ":"); return a < 0 ? "" : master.slice(a, master.indexOf("END DESIGN " + name + " ==== */", a)); };
-  const mh = rule(block("desk"), "\nh2"), me = rule(block("base"), ".salt-eyebrow");
-  ok(mh["font-weight"] === "600" && me["font-weight"] === "600", "the Desk serves the h2 and the eyebrow at 600: " + JSON.stringify([mh["font-weight"], me["font-weight"]]));
+  const mh = rules(block("desk base"), "h2");
+  ok(mh["font-weight"] === "600" && !master.includes("/* ==== DESIGN base:"), "the Desk serves the h2 at 600, and no salt-ds eyebrow: " + JSON.stringify(mh["font-weight"]));
 }

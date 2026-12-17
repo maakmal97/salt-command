@@ -4,35 +4,43 @@ import { adminRedirect } from "../src/worker.js";
 /* 21 Oct 2026, his word: the Desk's bar is complete and persists on every view: every book's Now, what waits on you, this
    device's alerts, and Approve, which opens Salt Admin's Approve through the Worker's /admin so the site's address is never in
    the public desk. Where you are (the destination, the page under it) left the bar on his word of 23 Oct 2026. */
+/* 17 Dec 2026, THE MOVE TO AMBIENT, THE DESK (K2; his A1 to A12, "Accept all", A2 the bar): the live figures are Ambient's quiet pills at the end
+   of the place head's status (amb-status__end), each with its count, greyed at nought and never hidden; this device's alerts are a bell that
+   opens their Ambient sheet (#deskAlerts), and Approve still opens Salt Admin's Approve through the Worker's /admin. */
 export async function run({ ok }) {
   const { w } = await openMaster();
   try {
     const D = w.document;
-    const bar = D.getElementById("deskbar"), live = D.getElementById("deskLive");
-    ok(!!live && bar.contains(live) && !live.closest(".sec"),
-      "the bar holds what is live, outside every view, so it persists over all of them");
+    const head = D.getElementById("deskHead"), end = D.getElementById("deskEnd"), live = D.getElementById("deskLive");
+    ok(!!live && !!end && end.classList.contains("amb-status__end") && end.contains(live) && head.contains(end) && !live.closest(".sec"),
+      "the head's status end holds what is live, outside every view, so it persists over all of them");
     /* 23 Oct 2026, his word: the Desk's bar no longer says where you are, as Salt Admin's has not since 22 Oct */
-    const noWhere = () => !D.getElementById("deskWhere") && !D.getElementById("dwView") && !D.getElementById("dwPage") && !bar.querySelector(".salt-deskbar__where");
+    const noWhere = () => !D.getElementById("deskWhere") && !D.getElementById("dwView") && !D.getElementById("dwPage") && !head.querySelector(".salt-deskbar__where");
     ok(noWhere(), "and no where-you-are");
     w.eval("switchTab('financials')");
     ok(noWhere(), "nor does a move to another view draw one");
 
+    const cnt = (el) => el && el.querySelector(".amb-segment__count");
     const now = live.querySelector('[data-dl="now"]'), want = w.eval("railCounts().today") || 0;
-    ok(!!now && now.querySelector(".salt-deskbar__n").textContent === String(want),
-      "the Now chip carries every book's Now, the rail's figure: " + JSON.stringify([now && now.textContent, want]));
-    ok(!live.querySelector('[data-dl="wait"]') && !live.querySelector(".salt-deskbar__act"), "off the cloud the bar draws no Waiting and no Approve");
+    ok(!!now && now.classList.contains("amb-pill") && now.classList.contains("amb-pill--quiet") && cnt(now).textContent === String(want) && cnt(now).hasAttribute("data-zero") === !want,
+      "the Now pill carries every book's Now, the dock's figure, greyed only at nought: " + JSON.stringify([now && now.textContent, want]));
+    ok(!live.querySelector('[data-dl="wait"]') && !live.querySelector(".dlact") && !live.querySelector('[data-dl="alerts"]'), "off the cloud the status draws no Waiting, no Approve and no bell");
 
     w.eval("window.SALT_CLOUD=true; AP_DRAFTS=[{id:'d1'},{id:'d2'},{id:'d3'}]; deskLiveDraw()");
-    const act = live.querySelector(".salt-deskbar__act");
-    ok(!!act && act.getAttribute("href") === "admin" && act.querySelector(".salt-deskbar__badge").textContent === "3" && !act.classList.contains("is-zero"),
-      "on the cloud Approve opens /admin with the rows to approve on its badge: " + JSON.stringify(act && [act.getAttribute("href"), act.textContent]));
-    ok(!/workers\.dev|k7m3p2/.test(D.getElementById("deskbar").outerHTML), "and the bar carries no site address");
+    const act = live.querySelector(".dlact");
+    ok(!!act && act.getAttribute("href") === "admin" && act.classList.contains("amb-pill") && cnt(act).textContent === "3" && !cnt(act).hasAttribute("data-zero"),
+      "on the cloud Approve opens /admin with the rows to approve on its count: " + JSON.stringify(act && [act.getAttribute("href"), act.textContent]));
+    ok(!/workers\.dev|k7m3p2/.test(head.outerHTML), "and the head carries no site address");
     ok(!!live.querySelector('[data-dl="wait"]'), "Waiting is drawn on the cloud");
     w.eval("AP_DRAFTS=[]; deskLiveDraw()");
-    ok(live.querySelector(".salt-deskbar__act").classList.contains("is-zero"), "with nothing to approve Approve goes quiet");
+    ok(cnt(live.querySelector(".dlact")).hasAttribute("data-zero") && cnt(live.querySelector(".dlact")).textContent === "0", "with nothing to approve Approve greys its nought, still drawn");
     D.getElementById("ordAlert").dataset.state = "on"; w.eval("deskLiveDraw()");
-    const al = live.querySelector('[data-dl="alerts"]');
-    ok(!!al && /Alerts on/.test(al.textContent) && al.classList.contains("salt-deskbar__chip--on"), "this device's alerts read on the bar: " + (al && al.textContent));
+    const al = live.querySelector('[data-dl="alerts"]'), sheet = D.getElementById("deskAlerts");
+    ok(!!al && al.getAttribute("aria-label") === "Alerts on, this device" && al.classList.contains("is-on") && al.getAttribute("data-amb-open") === "deskAlerts"
+      && !!sheet && sheet.nodeName === "DIALOG" && sheet.classList.contains("amb-sheet") && sheet.contains(D.getElementById("ordAlert")),
+      "this device's alerts read on the bell, which opens the Ambient sheet that holds them: " + (al && al.getAttribute("aria-label")));
+    al.click();
+    ok(sheet.hasAttribute("open") && w.eval("curAddr") === "financials", "a tap on the bell opens the alerts' sheet and leaves the place as it was: " + JSON.stringify([sheet.hasAttribute("open"), w.eval("curAddr")]));
 
     w.eval("switchTab('ledger')"); live.querySelector('[data-dl="now"]').click();
     ok(w.eval("curTab") === "today", "a tap on Now goes to To do: " + w.eval("curTab"));

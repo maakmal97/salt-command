@@ -19,7 +19,7 @@
  *  14  land refuses --no-build on a checkout holding tools/build.mjs, before writing anything
  *  15  land STOPS on a file neither tracked nor ignored, before writing anything
  *  16  land refuses notes with no title, or an em dash in the commit's body, before writing anything
- *  17  a build's copies into public/fonts/ are the run's own, and nothing else is
+ *  17  no build writes a folder since the Desk serves no face (K12, 17 Dec 2026), so a file in public/fonts/ is a stray like any other
  */
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, copyFileSync, existsSync } from "node:fs";
@@ -236,8 +236,9 @@ export async function run({ ok }) {
 
     /* 17 */
     const mine = new Set(["public/desk.html"]), changed = ["public/fonts/a.woff2", "src/x.js", "public/desk.html"];
-    ok(J(strays(changed, mine, true)) === J(["src/x.js"]) && J(strays(changed, mine, false)) === J(["public/fonts/a.woff2", "src/x.js"]),
-      "a build's copies into public/fonts/ are the run's own, and nothing else is: " + J([strays(changed, mine, true), strays(changed, mine, false)]));
+    /* 17 Dec 2026, the move to Ambient, the Desk (K12): designsync no longer copies faces into public/fonts/, so the build owns no folder */
+    ok(J(strays(changed, mine, true)) === J(["public/fonts/a.woff2", "src/x.js"]) && J(strays(changed, mine, false)) === J(["public/fonts/a.woff2", "src/x.js"]),
+      "a file in public/fonts/ is a stray, build or no build, since no build writes a folder: " + J([strays(changed, mine, true), strays(changed, mine, false)]));
   } finally {
     rmSync(T, { recursive: true, force: true });
     if (hash(live) !== liveHash || hash(liveLog) !== liveLogHash) throw new Error("landing-tools: the checkout's master or changelog changed under the test");

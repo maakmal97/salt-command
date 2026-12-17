@@ -1,62 +1,50 @@
 [
   {
-    "name": "the strip stays pills",
+    "name": "the strip is not Ambient's segment",
     "file": "master/salt_command.html",
-    "find": "<div class=\"vnav salt-segment\" role=\"tablist\"",
-    "replace": "<div class=\"vnav\" role=\"tablist\""
+    "find": "<div class=\"amb-segment amb-segment--tabs dparts\" role=\"group\"",
+    "replace": "<div class=\"dparts\" role=\"group\""
   },
   {
-    "name": "--n fixed at two",
+    "name": "the strip is salt-ds's slider again",
     "file": "master/salt_command.html",
-    "find": "nav.style.setProperty('--n',String(all.length));",
-    "replace": "nav.style.setProperty('--n','2');"
+    "find": "<div class=\"amb-segment amb-segment--tabs dparts\" role=\"group\"",
+    "replace": "<div class=\"amb-segment amb-segment--tabs dparts salt-segment\" role=\"group\""
   },
   {
-    "name": "the thumb never follows a tap",
+    "name": "the group is not named for its place",
     "file": "master/salt_command.html",
-    "find": "}nav.style.setProperty('--i',String(at));}",
-    "replace": "}}"
-  },
-  {
-    "name": "the thumb starts on the lead after a redraw",
-    "file": "master/salt_command.html",
-    "find": "from=was&&was.dataset.sig===sig?(was.style.getPropertyValue('--i').trim()||String(at)):String(at);",
-    "replace": "from=String(at);"
+    "find": "dparts\" role=\"group\" aria-label=\"${esc(V.name)}\"",
+    "replace": "dparts\" role=\"group\""
   },
   {
     "name": "an option without the recipe",
     "file": "master/salt_command.html",
-    "find": "<button class=\"vpill salt-segment__opt${p===part?' on':''}\"",
-    "replace": "<button class=\"vpill${p===part?' on':''}\""
+    "find": "<button type=\"button\" class=\"amb-segment__opt dpart\"",
+    "replace": "<button type=\"button\" class=\"dpart\""
   },
   {
-    "name": "the Look switch stays two ghosts",
+    "name": "no part is pressed",
     "file": "master/salt_command.html",
-    "find": "<div class=\"look-switch salt-segment\" role=\"group\" aria-label=\"Theme\" style=\"--n:2;--i:0\">",
-    "replace": "<div class=\"look-switch\" role=\"group\" aria-label=\"Theme\">"
+    "find": "class=\"amb-segment__opt dpart\" aria-pressed=\"${p===part}\"",
+    "replace": "class=\"amb-segment__opt dpart\" aria-pressed=\"false\""
   },
   {
-    "name": "the held look loses the active class",
+    "name": "a tap on a part goes nowhere",
     "file": "master/salt_command.html",
-    "find": "b.classList.toggle('salt-segment__opt--active',on);if(on)",
-    "replace": "if(on)"
+    "find": "el.querySelectorAll('.dpart').forEach(b=>{b.onclick=()=>switchTab(b.dataset.s);});",
+    "replace": "el.querySelectorAll('.dpart').forEach(b=>{b.onclick=()=>{};});"
   },
   {
-    "name": "Tide not greyed",
+    "name": "a Look switch is drawn again",
     "file": "master/salt_command.html",
-    "find": "data-look=\"tide\" aria-pressed=\"false\" disabled>Tide",
-    "replace": "data-look=\"tide\" aria-pressed=\"false\">Tide"
+    "find": "<body class=\"amb\">",
+    "replace": "<body class=\"amb\"><div class=\"look-switch\"></div>"
   },
   {
-    "name": "a layer lowers the option",
+    "name": "a layer lowers the part",
     "file": "master/salt_command.html",
-    "find": ".look-switch{margin-top:10px;}",
-    "replace": ".look-switch{margin-top:10px;}.look-switch .salt-segment__opt{min-height:32px;}"
-  },
-  {
-    "name": "the thumb animates under reduced motion",
-    "file": "master/salt_command.html",
-    "find": "@media (prefers-reduced-motion: reduce) {\n  .salt-segment::before { transition: none; }\n}",
-    "replace": "@media (prefers-reduced-motion: reduce) {\n}"
+    "find": ".desk #revealCtrl { display: inline-flex; }",
+    "replace": ".desk #revealCtrl { display: inline-flex; }\n.desk .dpart { min-height: 32px; }"
   }
 ]

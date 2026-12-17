@@ -19,8 +19,8 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    build output. Four blocks in the master are GENERATED and CI fails if one differs from its
    source: `ENGINE` (`engine/pricing.mjs`, `position.mjs`, `qr.mjs`; `node tools/engine.mjs
    --sync`), `BOOK` (`ledger/book.json`; `tools/booksync.mjs --sync`), geography (`geo/*.json`;
-   `tools/geosync.mjs --sync`), `DESIGN` (`design/salt-ds.css`, `design/desk.css`, fonts;
-   `tools/designsync.mjs --sync`). Edit the module, sync, build. **`evolution` holds ONE entry,
+   `tools/geosync.mjs --sync`), `DESIGN` (Ambient's `design/ambient/` and the Desk's
+   layer files `design/desk/*.css`, `base` first; `tools/designsync.mjs --sync`). Edit the module, sync, build. **`evolution` holds ONE entry,
    the current version, and a bump replaces it**: `tools/changelog.mjs` copies `evolution[0]` to
    `master/changelog.json` first, and the gate refuses a master whose version the changelog lacks.
    **A fold edits `ledger/book.json`, never rows in the master**; write it with `writeBookFile`
@@ -36,44 +36,33 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    run out (his decision of 10 Oct 2026). It carries the real trading ledger; no real name, key or
    password is ever committed, in any form, hashed included.
 4. **No third-party loads at runtime.** Inline CSS and JS, no CDN; the build fails on an external
-   `src`, `url(` or `@import`. CSP is self-only. Salt Admin and Salt Counter carry no font (Ambient
-   draws in each device's own face, since v1528, 17 Nov 2026); the Desk keeps Newsreader and Geist
-   Mono, self-hosted from `Code\salt-ds\src\fonts`, until its own move.
+   `src`, `url(` or `@import`. CSP is self-only. No surface carries a font: Ambient draws in each
+   device's own face (Salt Admin and Salt Counter since v1528, 17 Nov 2026; the Desk since its move, K12 of
+   17 Dec 2026, which took `public/fonts/` away). `design/fonts/` stays only for the Counter's sealed statements.
 5. **Copy and price.** Detail in `docs/DESK.md`.
    - **RM and unit only.** The goods are **inventory** in copy; **Stock** is the rail's
      destination, `Stock cover` and the `Stock count:` line. New identifiers say `Units`, never
      kg. Copy is terse: noun-phrase headings, the number first. Dated records (the Journal,
      sealed issues) are never corrected in place.
    - The price mechanics (COGS, the Floor, the Median Price, Their %, partners, rewards, loyalty unit): `docs/DESK.md`, "Moved from CLAUDE.md, 19 Nov 2026".
-6. **The look is the Salt design system applied as a layer.** **THE MOVE TO AMBIENT** (`docs/plan-ambient-move.html`, his answers of 14 Nov
-   2026): the surfaces move one at a time onto `Code\ambient-ds`, Salt Admin first, then the Counter, then the Desk. Salt Admin and Salt
-   Counter moved together as v1528 (17 Nov 2026) and draw only Ambient's parts and the site layer `design/site.css` (tokens only), light and
-   dark following each device; the Desk keeps salt-ds, and the rest of this rule (Night and Tide, the recipes, `design/desk.css`) is the
-   Desk's alone until its own version. Ambient is carried in `design/ambient/` by `tools/ambientsync.mjs` (`--pull` from a clean, pushed ambient-ds main;
-   `--check` against `tools/ambient.lock.json`, in the gate and CI, and failing on this laptop once ambient-ds main moves on: pull, then
-   `node tools/stmt-style.mjs --sync`); a part Ambient lacks is added there, never drawn here. **A design change he gives goes to the system its surface draws on, unasked** (his word of 18 Oct 2026):
-   Ambient for Salt Admin and Salt Counter (the move above); until each moves, `Code\salt-ds` first, then the Desk and QR Command in the same
-   piece of work: salt-ds's `npm run propagate` and its `CLAUDE.md`; `node tools/designsync.mjs --drift` says whether `design/` is
-   still the salt-ds checkout's. Material, type and colour are
-   decided in `design/desk.css` over the vendored `design/salt-ds.css`: edit there, `--sync`,
-   build, never a hex in the master's older layers. Chart series read the identity's hexes
-   directly (`salt-ds/src/tokens.ts`), so a palette change is two places; product hues are
-   `PRODUCTS.accent` in `ledger/book.json`. **THE RECIPES ARE USED, NOT RESTATED**: markup carries
-   the system's class beside the desk's own, `design/desk.css` holds no rule for a migrated
-   recipe, and a colour the layer needs is a token in `Code\salt-ds` first, pulled by
-   `designsync --pull`. The remaining geometry (ghosts, fields, tables, tiers, product bands,
-   actions) migrates in one version, one commit per group (his word of 09 Oct 2026). **Two themes,
-   Night and Tide, chosen per device, and Tide until one is chosen** (his word of 11 Oct 2026): Night
-   is the design system's `:root`, Tide its `:root[data-theme="tide"]`, set on `<html>` by a head
-   script from localStorage `salt-look` before the first paint, with a choice sheet over a device's
-   first open and a switch in the rail. **Tide is off for now** (his word of 19 Oct 2026): every
-   surface opens Night whatever the device kept, the Tide button is greyed, no choice sheet opens,
-   and the store and Tide's tokens are kept; the Tide checks are parked behind `TIDE_OFF` in
-   `test/tide-off.mjs`, and turning it back is those guards and the lines marked 19 Oct 2026. The four times of day, `salt-time.js` and the clock's picker
-   stay retired, and the suite fails if any returns. A colour in the desk's own CSS is a token, never
-   a literal, with its Tide value in `design/desk.css`, and every text colour holds 4.5:1 on each
-   theme's ground and slate, which the suite measures (`docs/DESIGN.md`). QR Command takes salt-ds through its own
-   `tools/designsync.mjs`. **A tap target is 44px in both dimensions**, settled by a hit test.
+6. **The look is Ambient, applied as a layer.** **THE MOVE TO AMBIENT** (`docs/plan-ambient-move.html`, his answers of 14 Nov
+   2026) is done: Salt Admin and Salt Counter moved as v1528 (17 Nov 2026), the Desk in K1 to K13 (17 Dec 2026, his A1 to A12, "Accept
+   all", and his "Yes" to its stand-ins); each draws only Ambient's parts, light and dark following each device. Salt Admin and the
+   Counter add the site layer `design/site.css` (tokens only); the Desk adds its layer files `design/desk/*.css` (`base.css`, what its
+   older CSS still draws, carried onto Ambient's tokens, standing before Ambient's parts; then a file a place, after them), which
+   `tools/designsync.mjs --check` refuses a colour literal in. The Desk's shell is Ambient's working shell in the Slate mood; Night,
+   Tide, the `salt-look` store and the choice sheet are retired (`test/tide-off.mjs` and `test/desk-frame.mjs` hold that they stay
+   so), and the four times of day, `salt-time.js` and the clock's picker stay retired too: the suite fails if any returns. The one
+   place the Desk names colours itself is the printed price board's own style in the master (his A8). salt-ds stays in `design/`
+   (`salt-ds.css`, `fonts.css`, `fonts/`) only for the statements site's sealed pages, through `tools/stmt-style.mjs`. Ambient is
+   carried in `design/ambient/` by `tools/ambientsync.mjs` (`--pull` from a clean, pushed ambient-ds main; `--check` against
+   `tools/ambient.lock.json`, in the gate and CI: pull, then `node tools/stmt-style.mjs --sync` and `node tools/designsync.mjs
+   --sync`); a part Ambient lacks is added there, never drawn here. **A design change he gives goes to Ambient, unasked** (his word of
+   18 Oct 2026), then reaches every Salt surface and QR Command in the same piece of work. **THE PARTS ARE USED, NOT RESTATED**:
+   markup carries Ambient's class beside the surface's own hook, and no layer restates what a part draws. A colour is an Ambient token,
+   never a literal; chart series and the map read Ambient's tokens (`tcol`, K11), and product hues are `PRODUCTS.accent` in
+   `ledger/book.json`. Every text colour holds 4.5:1, measured in ambient-ds (`docs/DESIGN.md`). **A tap target is 44px in both
+   dimensions** (`--amb-tap`), settled by a hit test.
 7. **Git: never from a mounted sandbox**: it leaves `.git/*.lock` and `tmp_obj_*` behind and
    silently blocks every later commit. **A native Windows Code session may run git.** After
    committing, verify `git rev-list --count origin/master..HEAD` and that no lock files remain;

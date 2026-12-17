@@ -1,7 +1,7 @@
 [
  {
   "name": "F1.1 the chase carries no chip",
-  "find": "      card.why+=`<div class=\"rchips\">${[...new Set(credit.map(x=>x.rule))].map(r=>`<span class=\"rchip\">${esc(r)}</span>`).join('')}</div>`;",
+  "find": "      card.why+=`<div class=\"rchips\">${[...new Set(credit.map(x=>x.rule))].map(r=>`<span class=\"rchip amb-chip\">${esc(r)}</span>`).join('')}</div>`;",
   "replace": ""
  },
  {
@@ -66,8 +66,8 @@
  },
  {
   "name": "C1.4 the gap tile is Lost to both",
-  "find": "<div class=\"l salt-kpi__label\">The gap</div>",
-  "replace": "<div class=\"l salt-kpi__label\">Lost to both</div>"
+  "find": "<div class=\"l amb-tile__label\">The gap</div>",
+  "replace": "<div class=\"l amb-tile__label\">Lost to both</div>"
  },
  {
   "name": "C1.5 an empty fold is drawn",
@@ -126,8 +126,8 @@
  },
  {
   "name": "P4.1 a stepper never greys",
-  "find": "onclick=\"planStep('${k}',${by})\"${P[k]>=hi?' disabled':''}>",
-  "replace": "onclick=\"planStep('${k}',${by})\">"
+  "find": "aria-label=\"${name} up ${by}%\"${P[k]>=hi?' aria-disabled=\"true\"':''}>",
+  "replace": "aria-label=\"${name} up ${by}%\">"
  },
  {
   "name": "P4.2 Reset keeps the running costs",
@@ -145,9 +145,9 @@
   "replace": "  const full=false;"
  },
  {
-  "name": "C2.1 the Their % table returns",
-  "find": "  <h2 style=\"margin-top:18px\">Their % <span class=\"rule\"></span></h2>\n  ${pctLine()}",
-  "replace": "  <h2 style=\"margin-top:18px\">Their % <span class=\"rule\"></span></h2>\n  ${pctLine()}<table class=\"salt-table tiertab\"><tr><td>x</td></tr></table>"
+  "name": "C2.1 the Their % table returns (re-aimed 17 Dec 2026, K10: the style is a class)",
+  "find": "  <h2 class=\"dmt4\">Their % <span class=\"rule\"></span></h2>\n  ${pctLine()}",
+  "replace": "  <h2 class=\"dmt4\">Their % <span class=\"rule\"></span></h2>\n  ${pctLine()}<table class=\"amb-table tiertab\"><tr><td>x</td></tr></table>"
  },
  {
   "name": "C2.1 every customer counted as holding a %",
@@ -241,8 +241,8 @@
  },
  {
   "name": "F3.6 the tag legend returns",
-  "find": "  <div class=\"insight salt-insight\">${esc(rhythmCount)}</div>",
-  "replace": "  <div class=\"insight salt-insight\">Tags: <b>measured</b>.</div>\n  <div class=\"insight salt-insight\">${esc(rhythmCount)}</div>"
+  "find": "  <p class=\"amb-disclose__text insight\">${esc(rhythmCount)}</p>",
+  "replace": "  <p class=\"amb-disclose__text insight\">Tags: <b>measured</b>.</p>\n  <p class=\"amb-disclose__text insight\">${esc(rhythmCount)}</p>"
  },
  {
   "name": "L1 the year leaves non-revenue out",
@@ -266,8 +266,8 @@
  },
  {
   "name": "L3 the value test row is gone",
-  "find": "<tr><td class=\"l salt-table__label\">Lower of cost and net realisable value</td>",
-  "replace": "<tr><td class=\"l salt-table__label\">Value</td>"
+  "find": "<tr><td class=\"l\">Lower of cost and net realisable value</td>",
+  "replace": "<tr><td class=\"l\">Value</td>"
  },
  {
   "name": "L4 a recovery month is floored",

@@ -1,8 +1,8 @@
 [
  {
-  "name": "the layer names a panel again",
-  "file": "design/desk.css",
-  "find": "  --hair:var(--salt-line-faint);",
-  "replace": "  --panel:var(--salt-panel);--hair:var(--salt-line-faint);"
+  "name": "the layer names a panel again (re-aimed 17 Dec 2026, K12: salt-ds's table recipe left the Desk for Ambient's)",
+  "file": "design/desk/base.css",
+  "find": "*{box-sizing:border-box;}",
+  "replace": ":root{--panel:var(--amb-surface);}\n*{box-sizing:border-box;}"
  }
 ]

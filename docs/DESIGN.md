@@ -1,5 +1,29 @@
 # The desk in the Salt identity: the concept
 
+## Now: the Desk on Ambient (17 Dec 2026, K1 to K13)
+
+The Desk moved to Ambient on 17 Dec 2026 (the plan of 22 Nov 2026, K1 to K13; his A1 to A12, "Accept all", and his
+"Yes" to landing on stand-ins). Everything below this section is the salt-ds record, kept as history: the Desk no
+longer carries salt-ds, `design/desk.css`, the faces or Night and Tide. What it carries now:
+
+| Block in the master | File | What it is |
+|---|---|---|
+| `DESIGN tokens` | `design/ambient/app.css` (its tokens block) | Ambient's tokens, every mood, light and dark. |
+| `DESIGN desk base` | `design/desk/base.css` | What the Desk's older CSS, salt-ds and `design/desk.css` still drew, carried onto Ambient's tokens (K12). Before Ambient's parts, so a part still wins. |
+| `DESIGN ambient` | `design/ambient/ambient.css` | Ambient's parts. |
+| `DESIGN desk <name>` | `design/desk/<name>.css` | A file a place (today, money, stock, price, people, book, kit, names), after the parts. |
+| `DESIGN ambient js`, `DESIGN icons` | `design/ambient/ambient.js`, `icons.svg` | Ambient's script and glyphs. |
+
+- `node tools/designsync.mjs --sync` writes them, `--check` (gate and CI) proves each is its file, refuses a colour
+  literal in a layer file, and refuses a retired salt-ds block or `public/fonts/` back.
+- The shell is Ambient's working shell in the Slate mood, light and dark following the device; the two theme-color
+  metas carry Slate's base for each mode, and the manifest Slate's light base.
+- No face is served: Ambient draws in the device's own. `design/salt-ds.css`, `design/fonts.css` and `design/fonts/`
+  stay only for the statements site (`tools/stmt-style.mjs`, `tools/stmt-fonts.mjs`).
+- Charts and the map read Ambient's tokens through `tcol` (K11), which resolves the on-light and on-dark switch itself.
+- The printed price board keeps its own dark look (his A8): the one style the master names colours in.
+- Contrast is Ambient's to measure (ambient-ds `scripts/build-tokens.mjs`); a layer file names tokens only.
+
 Written 02 Sep 2026 for v472, the version that put the Salt design system (`Code\salt-ds`)
 onto the desk. The ethos it applies is `salt-ds/DESIGN.md`; this is how the ethos meets a
 16,000-line page that already has 1,187 assertions on it and a phone reading it at a market.
