@@ -49,7 +49,7 @@ export async function run({ ok }) {
     ok(P().ring.length === 50 && P().n.render === r1 + 60 && P().ring.every((e) => e.k === "render"), "P3: after 60 more renders the ring holds 50 renders and the count holds all: " + J([P().ring.length, P().n.render - r1]));
     ok(P().why[site] === 60, "P3: sixty renders from one place are counted under that one reason: " + J([site, P().why[site]]));
     /* P4: a render twice over draws the same page, and the text read changes nothing */
-    const main = () => w.document.querySelector("main.main").innerHTML, page = () => w.document.documentElement.outerHTML;
+    const main = () => w.document.querySelector("main#deskcol").innerHTML, page = () => w.document.documentElement.outerHTML;
     w.eval("render()"); const once = main(); w.eval("render()"); const twice = main();
     ok(once.length > 1000 && once === twice, "P4: a render under the timer draws what the render before it drew: " + J([once.length, twice.length]));
     const before = page();

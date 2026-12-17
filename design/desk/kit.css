@@ -4,4 +4,15 @@
    --amb-* tokens only and names no colour: tools/designsync.mjs refuses one, and carries each file into the master as its own
    DESIGN desk block after Ambient's parts. A part Ambient lacks is added in Code/ambient-ds first, never drawn here. */
 
-/* nothing yet: the shell's rules arrive with K2 */
+/* ---- The shell (K2) ---- */
+/* the places' pages stand on the screen's gutter, as an amb-stack's do, until each place is redrawn into Ambient's own stacks */
+.desk .sec { padding-inline: var(--amb-space-4); }
+/* the title is Ambient's, in the device's face and the mesh's ink: salt-ds's heading rules (a face, a gradient filled into the words) stand down */
+.desk .amb-hero__title { font-family: inherit; background: none; color: var(--amb-ink); -webkit-text-fill-color: currentColor; }
+/* the bar's indicators are drawn into a box of their own (deskLiveDraw), which takes no box itself, so each stands in the status's end as Ambient's do */
+.desk .dlive { display: contents; }
+.desk .dlive > .amb-pill { min-width: var(--amb-tap); min-height: var(--amb-tap); padding-inline: var(--amb-space-3); font-size: var(--amb-text-footnote); }
+.desk .dlive > .amb-pill > .amb-segment__count[data-zero] { color: var(--amb-ink-3); }
+.desk #revealCtrl { display: inline-flex; }
+/* the key and the bell are pressed while a name shows or while this device's alerts are on */
+.desk .idkey.on, .desk .dlbell.is-on { color: var(--amb-accent); }

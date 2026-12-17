@@ -77,6 +77,13 @@ export async function openMaster(masterPath = MASTER, opts = {}) {
       w.matchMedia = w.matchMedia || (() => ({ matches: false, addListener() { }, removeListener() { }, addEventListener() { }, removeEventListener() { } }));
       w.scrollTo = () => { };
       w.HTMLCanvasElement.prototype.getContext = () => null;   // charts are not needed here
+      /* 17 Dec 2026, the move to Ambient, the Desk (K2): the Desk's alerts are an Ambient sheet, a <dialog> that ambient.js opens with
+         showModal() and shuts with close(). jsdom has neither, so a tap on the bell or a sheet's Close threw; these stand in as the
+         browser's do (the open attribute, a close event), and a section that counts opens replaces showModal with its own. */
+      const DP = w.HTMLDialogElement && w.HTMLDialogElement.prototype;
+      if (DP && typeof DP.showModal !== "function") DP.showModal = function () { this.setAttribute("open", ""); };
+      if (DP && typeof DP.show !== "function") DP.show = function () { this.setAttribute("open", ""); };
+      if (DP && typeof DP.close !== "function") DP.close = function () { if (!this.hasAttribute("open")) return; this.removeAttribute("open"); this.dispatchEvent(new w.Event("close")); };
       /* v1022: the desk's time script arms a timer for the next theme, hours away, and a jsdom
          timer holds Node open, so a tool that never closes its window (stmt-publish) hung until
          Actions cancelled the job. A timer over a minute runs on an unref'd Node timer instead,
@@ -95,6 +102,21 @@ export async function openMaster(masterPath = MASTER, opts = {}) {
       };
       w.clearTimeout = function (id) {
         if (long.has(id)) { clearTimeout(long.get(id)); long.delete(id); } else jsClear.call(w, id);
+      };
+      /* 17 Dec 2026, the move to Ambient, the Desk (K1): ambient.js writes a time's age again every 30 s (setInterval(ages, 30000)),
+         which only paints, and a jsdom interval holds Node open as the v1022 timer did. An interval of 30 s or more runs on an unref'd
+         Node interval, cleared with the window; the desk's own shorter intervals stay jsdom's. */
+      const jsSetI = w.setInterval, jsClearI = w.clearInterval;
+      w.setInterval = function (fn, ms, ...args) {
+        if (!(Number(ms) >= 30000)) return jsSetI.call(w, fn, ms, ...args);
+        const id = nextId--;
+        const h = setInterval(() => { typeof fn === "function" ? fn(...args) : w.eval(String(fn)); }, Number(ms));
+        h.unref();
+        long.set(id, h);
+        return id;
+      };
+      w.clearInterval = function (id) {
+        if (long.has(id)) { clearInterval(long.get(id)); long.delete(id); } else jsClearI.call(w, id);
       };
       const close = w.close;
       w.close = function () { for (const h of long.values()) clearTimeout(h); long.clear(); return close.call(w); };

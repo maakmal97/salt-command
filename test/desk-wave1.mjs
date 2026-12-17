@@ -266,36 +266,35 @@ export async function runF12({ ok }) {
     /* a theme switch still rebuilds, even where every token is the same in both looks (so the config is too) */
     const STUB = ["salt-salt", "salt-brass", "salt-copper", "salt-verdigris", "salt-ember", "salt-steel", "salt-product-salt", "salt-mist-light", "salt-brass-soft",
       "salt-obsidian", "salt-slate", "salt-line-strong", "desk-chart-grid"];
-    /* Tide is off for now (#197, 19 Oct 2026): lookSet refuses it and the head script forces Night, but the page's theme still changes where saltLook sets
-       data-theme (the way a returning Tide will), so the change is driven so, and redrawn as lookSet redraws */
+    /* 17 Dec 2026, the move to Ambient, the Desk (K2): Night, Tide and saltLook are gone; the look is Ambient's light or dark, held on <body>
+       (data-theme) until K12 lets it follow the device, and deskScheme() reads it. A change of it is driven as the device's would be: the
+       attribute set, the part drawn again */
     const look = rd(`(function(){
-      var L=function(t){saltLook(t);lookRedraw();};
+      var L=function(t){document.body.setAttribute('data-theme',t);render();};
       var de=document.documentElement,hex=${JSON.stringify(STUB)};
       hex.forEach(function(k,i){de.style.setProperty('--'+k,'#0a0b'+(10+i).toString(16));});
       try{
-        L('tide');CHART_KEEP.clear();window.__made.length=0;
+        L('light');CHART_KEEP.clear();window.__made.length=0;
         switchTab('today');var first=__td().length;switchTab('money');switchTab('today');var again=__td().length;
-        L('night');var night=__td().length;
+        L('dark');var night=__td().length;
         var kinds=__td('tdCoverChart');
         var cfgSame=kinds.length===2&&JSON.stringify(kinds[0].cfg)===JSON.stringify(kinds[1].cfg);
-        return {first:first,again:again,night:night,cfgSame:cfgSame,theme:lookNow()};
-      }finally{hex.forEach(function(k){de.style.removeProperty('--'+k);});L('night');}})()`);
-    ok(look.first === 1 && look.again === 1 && look.night === 2 && look.cfgSame && look.theme === "night",
-      "a theme switch rebuilds the charts of the part showing though both looks gave the same config: " + JSON.stringify(look));
+        return {first:first,again:again,night:night,cfgSame:cfgSame,theme:deskScheme()};
+      }finally{hex.forEach(function(k){de.style.removeProperty('--'+k);});L('dark');}})()`);
+    ok(look.first === 1 && look.again === 1 && look.night === 2 && look.cfgSame && look.theme === "dark",
+      "a change of light and dark rebuilds the charts of the part showing though both gave the same config: " + JSON.stringify(look));
 
-    /* the tokens: read once a look, and the other look's values the moment it is chosen */
+    /* the tokens: read once a look, and read again the moment the look changes */
     const tok = rd(`(function(){
-      var L=function(t){saltLook(t);lookRedraw();};
-      L('tide');TOK=null;
+      var L=function(t){document.body.setAttribute('data-theme',t);};
+      L('dark');TOK=null;
       var n=0,o=window.getComputedStyle;window.getComputedStyle=function(){n++;return o.apply(window,arguments);};
-      var a,b,c;
-      try{a=tcol('ink');tcol('ink');tcol('ink',0.5);tcol('brass');tcol('brass');}finally{window.getComputedStyle=o;}
-      var reads=n;
-      var tide=tcol('ink');L('night');var night=tcol('ink');L('tide');var back=tcol('ink');L('night');
-      var de=document.documentElement;de.style.setProperty('--salt-salt','#123456');var stub=tcol('ink');de.style.removeProperty('--salt-salt');
-      return {reads:reads,tide:tide,night:night,back:back,stub:stub,hue:typeof hue};})()`);
-    ok(tok.reads === 2 && tok.tide && tok.night && tok.tide !== tok.night && tok.back === tok.tide && tok.stub === "#123456",
-      "tcol reads each token once a look (two tokens, two reads over five calls), follows a theme switch and a token set on the page at once: " + JSON.stringify(tok));
+      var reads,again;
+      try{tcol('ink');tcol('ink');tcol('ink',0.5);tcol('brass');tcol('brass');reads=n;L('light');tcol('ink');tcol('ink');again=n-reads;}finally{window.getComputedStyle=o;L('dark');}
+      var de=document.documentElement;tcol('ink');de.style.setProperty('--salt-salt','#123456');var stub=tcol('ink');de.style.removeProperty('--salt-salt');
+      return {reads:reads,again:again,stub:stub,hue:typeof hue};})()`);
+    ok(tok.reads === 2 && tok.again === 1 && tok.stub === "#123456",
+      "tcol reads each token once a look (two tokens, two reads over five calls), reads again once the look changes, and follows a token set on the page at once: " + JSON.stringify(tok));
 
     /* the ledger's column widths: measured once for a markup, taken from the last measure when the same ledger is drawn again */
     const led = rd(`(function(){
@@ -425,7 +424,7 @@ export async function runF3({ ok }) {
       /* 6. the ledger sets its kept columns on the tap's own paint, so they do not move after it */
       const col = vr(`(function(){
         var sigOf=function(){var w=document.querySelector('.sec.on .ledwrap'),html=w.innerHTML,fonts=(document.fonts&&document.fonts.status)||'loaded',h=0;
-          for(var i=0;i<html.length;i++)h=(h*31+html.charCodeAt(i))|0;return html.length+'|'+h+'|'+fonts+'|'+lookNow()+'|'+(window.innerWidth||0);};
+          for(var i=0;i<html.length;i++)h=(h*31+html.charCodeAt(i))|0;return html.length+'|'+h+'|'+fonts+'|'+deskScheme()+'|'+(window.innerWidth||0);};
         var P=CSSStyleDeclaration.prototype,op=P.setProperty,log=[];P.setProperty=function(n,x){log.push(n+'='+x);return op.apply(this,arguments);};
         var T=DOMTokenList.prototype,oa=T.add;T.add=function(c){if(c==='lmeasure')log.push('measure');return oa.apply(this,arguments);};
         try{

@@ -2,20 +2,20 @@
  {
   "name": "B1.1 the Desk keeps the bar width, not important",
   "file": "master/salt_command.html",
-  "find": "* { scrollbar-width: none !important; }",
-  "replace": "* { scrollbar-width: none; }"
+  "find": "   the bar goes: touch, the wheel, a trackpad and the keyboard still scroll. */\n* { scrollbar-width: none !important; }",
+  "replace": "   the bar goes: touch, the wheel, a trackpad and the keyboard still scroll. */\n* { scrollbar-width: none; }"
  },
  {
   "name": "B1.1 the Desk has no rule on every element",
   "file": "master/salt_command.html",
-  "find": "* { scrollbar-width: none !important; }",
-  "replace": "* { }"
+  "find": "   the bar goes: touch, the wheel, a trackpad and the keyboard still scroll. */\n* { scrollbar-width: none !important; }",
+  "replace": "   the bar goes: touch, the wheel, a trackpad and the keyboard still scroll. */\n* { }"
  },
  {
   "name": "B1.2 the Desk draws the WebKit bar",
   "file": "master/salt_command.html",
-  "find": "::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }",
-  "replace": "::-webkit-scrollbar { width: 0; }"
+  "find": "* { scrollbar-width: none !important; }\n::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }\n/* ==== Colour ====",
+  "replace": "* { scrollbar-width: none !important; }\n::-webkit-scrollbar { width: 0; }\n/* ==== Colour ===="
  },
  {
   "name": "B2.1 the Counter carries no width rule",

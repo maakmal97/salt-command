@@ -150,14 +150,8 @@ function haversineKm(a,b){var r=function(x){return x*Math.PI/180;},dLa=r(b.lat-a
 return {haversineKm:haversineKm};
 })();
 /* ==== END ENGINE geo ==== */
-/* TWO THEMES, NIGHT AND TIDE, CHOSEN ON EACH DEVICE (his word of 11 Oct 2026). This runs before the stylesheet, so the first paint is
-   the right one: it sets data-theme on <html> from localStorage salt-look and the browser bar's colour to that theme's ground.
-   Tide when nothing is stored, or the store cannot be read. saltLook() is the one place either is written; lookSet() in the
-   page's own script calls it. No clock, no fade. */
-function saltLook(t){var m=document.querySelector('meta[name="theme-color"]');
-  document.documentElement.setAttribute('data-theme',t);if(m)m.setAttribute('content',t==='night'?'#05080a':'#03141a');return t;}
-/* 19 Oct 2026, his word: Tide is off for now, every device opens Night; the store and Tide's tokens are kept */
-(function(){saltLook('night');})();
+/* 17 Dec 2026, THE MOVE TO AMBIENT, THE DESK (K2): Night and Tide, their head script, the salt-look store and the choice sheet are gone.
+   The shell is Ambient's, held dark (data-theme on <body>) while salt-ds still draws the places; K12 lets it follow the device. */
 </script>
 <title>Salt Desk</title>
 <link rel="icon" type="image/png" sizes="128x128" href="/icon-tab.png">
@@ -9140,11 +9134,22 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
    --amb-* tokens only and names no colour: tools/designsync.mjs refuses one, and carries each file into the master as its own
    DESIGN desk block after Ambient's parts. A part Ambient lacks is added in Code/ambient-ds first, never drawn here. */
 
-/* nothing yet: the shell's rules arrive with K2 */
+/* ---- The shell (K2) ---- */
+/* the places' pages stand on the screen's gutter, as an amb-stack's do, until each place is redrawn into Ambient's own stacks */
+.desk .sec { padding-inline: var(--amb-space-4); }
+/* the title is Ambient's, in the device's face and the mesh's ink: salt-ds's heading rules (a face, a gradient filled into the words) stand down */
+.desk .amb-hero__title { font-family: inherit; background: none; color: var(--amb-ink); -webkit-text-fill-color: currentColor; }
+/* the bar's indicators are drawn into a box of their own (deskLiveDraw), which takes no box itself, so each stands in the status's end as Ambient's do */
+.desk .dlive { display: contents; }
+.desk .dlive > .amb-pill { min-width: var(--amb-tap); min-height: var(--amb-tap); padding-inline: var(--amb-space-3); font-size: var(--amb-text-footnote); }
+.desk .dlive > .amb-pill > .amb-segment__count[data-zero] { color: var(--amb-ink-3); }
+.desk #revealCtrl { display: inline-flex; }
+/* the key and the bell are pressed while a name shows or while this device's alerts are on */
+.desk .idkey.on, .desk .dlbell.is-on { color: var(--amb-accent); }
 /* ==== END DESIGN desk kit ==== */
 </style>
 </head>
-<body class="salt-fields">
+<body class="amb salt-fields" data-theme="dark">
 <!-- ==== DESIGN icons: generated from design/ambient/icons.svg (Ambient, pulled by tools/ambientsync.mjs) by tools/designsync.mjs. Edit Ambient, --pull, --sync; never this block. ==== -->
 <svg xmlns="http://www.w3.org/2000/svg" class="amb-sprite" aria-hidden="true" focusable="false">
 <symbol id="amb-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
@@ -9188,75 +9193,51 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 <symbol id="amb-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol>
 </svg>
 <!-- ==== END DESIGN icons ==== -->
-<div class="salt-aurora salt-aurora--page salt-aurora--fixed" aria-hidden="true"><div class="salt-aurora__blob salt-aurora__blob--copper"></div><div class="salt-aurora__blob salt-aurora__blob--brass"></div></div>
 <div id="pbSheet"></div>
-<div class="wrap">
-<div class="navveil" id="navveil"></div>
 <h2 class="sr-only">Salt Command: one dashboard for inventory, margin, receivables, cost-linked pricing and transaction entry.</h2>
-<!-- 5 Nov 2026, his word ("like Mail or Messages on a Mac"): from 1080px THE FRAME (salt-ds salt-frame--side). The rail and the bar never move and
-     #deskcol, the column under the bar, is the one box that scrolls; under 1080px both are plain blocks and the page scrolls as before. -->
-<div class="shell salt-frame salt-frame--side">
-  <nav class="rail salt-rail" id="tabs" aria-label="Sections">
-    <div class="railbrand salt-rail__brand">
-      <svg class="mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Salt crystal"><defs><linearGradient id="saltCrystalRail" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#c5a059"/><stop offset="100%" stop-color="#b87333"/></linearGradient></defs><polygon points="50,5 95,28 95,72 50,95 5,72 5,28" fill="none" stroke="url(#saltCrystalRail)" stroke-width="3" stroke-linejoin="round"/><polyline points="50,5 50,50 95,28" fill="none" stroke="url(#saltCrystalRail)" stroke-width="3" stroke-linejoin="round"/><polyline points="50,50 5,28" fill="none" stroke="url(#saltCrystalRail)" stroke-width="3" stroke-linejoin="round"/><polyline points="50,50 50,95" fill="none" stroke="url(#saltCrystalRail)" stroke-width="3" stroke-linejoin="round"/><polygon points="50,28 72,39 50,50 28,39" fill="url(#saltCrystalRail)" opacity="0.85"/></svg>
-      <div><div class="railtitle salt-title">Salt</div><div class="kick salt-wordmark__subtitle">Command</div></div>
+<!-- 17 Dec 2026, THE MOVE TO AMBIENT, THE DESK (K2; his A1, A2, A7 and A10 of 22 Nov 2026): Salt Admin's working shell. The six places are the dock, which
+     Ambient stands up as the rail from 960px and keeps at a phone's foot below it; the screen is the one box that scrolls, under its bar: the place's
+     title, then its status (Read only or Live, the time, the date, Updated and the version, Supply tight while it is) and at its end Now, Waiting and
+     Approve as indicators, the bell for this device's alerts and the key for Names and IDs. A place's pages are underlined tabs across the content
+     (renderNow). The mood is the market's heat (deskMood): Flare while salt's supply is tight, Lagoon otherwise, Slate while the Desk cannot read
+     live. The menu button, its floating rail and veil, Back to top, the crystal and the words Salt Command, Night and Tide are gone. -->
+<div id="deskShell" class="amb-shell amb-shell--rail amb-shell--page amb-shell--work desk" data-mood="slate">
+  <main class="amb-screen amb-screen--docked" id="deskcol">
+    <header class="amb-hero amb-hero--compact amb-hero--title amb-mesh" id="deskbar"><h1 class="amb-hero__title" id="deskTitle">Today</h1></header>
+    <div class="amb-head" id="deskHead">
+      <div class="amb-status" role="group" aria-label="Status" id="deskStatus">
+        <span class="amb-status__live amb-status__live--off" id="deskRole"><span class="amb-chip__dot"></span><span class="amb-status__word">Read only</span></span>
+        <span class="amb-status__time" id="deskClock"></span>
+        <span class="amb-status__text" id="meta"></span>
+        <span class="amb-status__text dlinks" id="deskLinks" hidden></span>
+        <span class="amb-status__flag" data-heat title="Supply tight" hidden><span class="amb-chip__dot"></span><span class="amb-status__word">Supply tight</span></span>
+        <div class="amb-status__end" id="deskEnd"><span class="dlive" id="deskLive" role="group" aria-label="Live"></span><span id="revealCtrl"></span></div>
+      </div>
     </div>
-
-    <!-- v622, HIS INSTRUCTION OF 14 SEP 2026: TWO LEVELS AT MOST. The destinations and, under the open one,
-         its pages. The four headings above them (Command, Current, Relationships, Actions) grouped the
-         fifteen flat tabs this rail carried before v341 made the seven destinations, which group already. -->
-    <div class="railgroup salt-rail__group">
-      <button class="tab on salt-rail__tab" data-s="today">Today</button>
-      <button class="tab salt-rail__tab" data-s="money">Money</button>
-      <button class="tab salt-rail__tab" data-s="stock">Stock</button>
-      <button class="tab salt-rail__tab" data-s="price">Pricing</button>
-      <button class="tab salt-rail__tab" data-s="people">Network</button>
-      <button class="tab salt-rail__tab" data-s="book">Record</button>
-    </div>
-    <div class="railfoot salt-rail__foot">
-    </div>
-    <!-- 11 Oct 2026: the theme, kept on this device (lookSet). Two ghosts, the held one aria-pressed; Tide until one is chosen. -->
-    <div class="look-switch salt-segment" role="group" aria-label="Theme" style="--n:2;--i:0">
-      <button type="button" class="salt-segment__opt salt-segment__opt--active" data-look="night" aria-pressed="true">Night</button>
-      <button type="button" class="salt-segment__opt" data-look="tide" aria-pressed="false" disabled>Tide</button>
-    </div>
-    <!-- 18 Oct 2026, his word: this device's alerts left Site orders for the rail, beside the theme (ordAlertDraw). -->
-    <div class="rail-alert" id="ordAlert" role="group" aria-label="Alerts"></div>
-  </nav>
-  <main class="main salt-frame__col">
-    <div class="deskbar salt-deskbar salt-frame__bar" id="deskbar">
-      <div class="dhbrand salt-deskbar__brand"><svg class="mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Salt crystal"><defs><linearGradient id="saltCrystalBar" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#c5a059"/><stop offset="100%" stop-color="#b87333"/></linearGradient></defs><polygon points="50,5 95,28 95,72 50,95 5,72 5,28" fill="none" stroke="url(#saltCrystalBar)" stroke-width="3" stroke-linejoin="round"/><polyline points="50,5 50,50 95,28" fill="none" stroke="url(#saltCrystalBar)" stroke-width="3" stroke-linejoin="round"/><polyline points="50,50 5,28" fill="none" stroke="url(#saltCrystalBar)" stroke-width="3" stroke-linejoin="round"/><polyline points="50,50 50,95" fill="none" stroke="url(#saltCrystalBar)" stroke-width="3" stroke-linejoin="round"/><polygon points="50,28 72,39 50,50 28,39" fill="url(#saltCrystalBar)" opacity="0.85"/></svg><div class="dhtext"><div class="dhname salt-deskbar__name">Salt Command</div><div class="meta" id="meta"></div></div></div>
-      <!-- 21 Oct 2026, his word: the bar says what is live, on every view (deskLiveDraw); 23 Oct 2026, his word: it no longer says where you are -->
-      <div class="dhlive salt-deskbar__live">
-        <div class="dhchips salt-deskbar__chips" id="deskLive" role="group" aria-label="Live"></div></div>
-      <div class="dbtools salt-deskbar__tools"><span class="salt-version" id="verChip"></span><span id="revealCtrl"></span>
-        <button class="fabtn navbtn salt-orb salt-orb--raised" id="navbtn" type="button" aria-controls="tabs" aria-expanded="false"
-          aria-label="Sections"><span class="nbars"><span class="nb1"></span><span class="nb2"></span><span class="nb3"></span></span></button></div>
-      <!-- 12 Sep 2026: the date, the stamp and the status ride under the name (#meta, in .dhtext); the provisional notice keeps a row of its own -->
-      <div id="provBar"></div>
-    </div>
-    <div class="deskcol salt-frame__main" id="deskcol">
+    <div id="provBar"></div>
     <div class="sec on" id="sec-today"></div>
     <div class="sec" id="sec-money"></div>
     <div class="sec" id="sec-stock"></div>
     <div class="sec" id="sec-price"></div>
     <div class="sec" id="sec-people"></div>
     <div class="sec" id="sec-book"></div>
-    </div>
   </main>
-  <!-- 16 Nov 2026, his word (one way on every Salt surface): under 1080px the six places are a bar at the screen's foot, as Salt Admin's and the
-       Counter's are (salt-appbar); the rail, with this device's theme and alerts, opens from the bar's orb as before -->
-  <nav class="deskapp salt-appbar" id="deskApp" aria-label="Places">
-    <button type="button" class="salt-appbar__item" data-s="today" aria-current="page"><span class="salt-appbar__icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.8 13 L6.5 5 H17.5 L20.2 13 V19.5 H3.8 Z M3.8 13 H8.6 L9.9 15.6 H14.1 L15.4 13 H20.2"/></svg></span><span class="salt-appbar__label">Today</span><span class="salt-appbar__count" data-count="today"></span></button>
-    <button type="button" class="salt-appbar__item" data-s="money"><span class="salt-appbar__icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5 H19 V19.5 H5 Z M8 8 H16 M8 11.5 H16 M8 15 H13"/></svg></span><span class="salt-appbar__label">Money</span><span class="salt-appbar__count" data-count="money"></span></button>
-    <button type="button" class="salt-appbar__item" data-s="stock"><span class="salt-appbar__icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8 L12 4 L20 8 V16 L12 20 L4 16 Z M4 8 L12 12 L20 8 M12 12 V20"/></svg></span><span class="salt-appbar__label">Stock</span><span class="salt-appbar__count" data-count="stock"></span></button>
-    <button type="button" class="salt-appbar__item" data-s="price"><span class="salt-appbar__icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12.6 V5 H12.1 L19.5 12.4 L12.4 19.5 Z"/><circle cx="8.6" cy="8.9" r="1.3"/></svg></span><span class="salt-appbar__label">Pricing</span><span class="salt-appbar__count" data-count="price"></span></button>
-    <button type="button" class="salt-appbar__item" data-s="people"><span class="salt-appbar__icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8.6" r="3.2"/><path d="M3.4 19.6 C4.2 16.4 6.4 14.8 9 14.8 C11.6 14.8 13.8 16.4 14.6 19.6 M15.2 5.6 A3 3 0 0 1 15.4 11.6 M17.4 14.9 C19 15.6 20.1 17.2 20.6 19.6"/></svg></span><span class="salt-appbar__label">Network</span><span class="salt-appbar__count" data-count="people"></span></button>
-    <button type="button" class="salt-appbar__item" data-s="book"><span class="salt-appbar__icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.6 19.4 L5.4 15.4 L15.4 5.4 A1.6 1.6 0 0 1 17.7 5.4 L18.6 6.3 A1.6 1.6 0 0 1 18.6 8.6 L8.6 18.6 Z M13.4 7.4 L16.6 10.6"/></svg></span><span class="salt-appbar__label">Record</span><span class="salt-appbar__count" data-count="book"></span></button>
-  </nav>
+  <div class="amb-dock">
+    <nav class="amb-tabbar" id="tabs" aria-label="Places">
+      <button type="button" class="amb-tab" data-s="today" aria-current="page"><svg class="amb-icon" aria-hidden="true"><use href="#amb-home"/></svg><span>Today</span><span class="amb-tab__count" data-count="today" aria-hidden="true" hidden></span></button>
+      <button type="button" class="amb-tab" data-s="money"><svg class="amb-icon" aria-hidden="true"><use href="#amb-bank"/></svg><span>Money</span><span class="amb-tab__count" data-count="money" aria-hidden="true" hidden></span></button>
+      <button type="button" class="amb-tab" data-s="stock"><svg class="amb-icon" aria-hidden="true"><use href="#amb-grid"/></svg><span>Stock</span><span class="amb-tab__count" data-count="stock" aria-hidden="true" hidden></span></button>
+      <button type="button" class="amb-tab" data-s="price"><svg class="amb-icon" aria-hidden="true"><use href="#amb-tag"/></svg><span>Pricing</span><span class="amb-tab__count" data-count="price" aria-hidden="true" hidden></span></button>
+      <button type="button" class="amb-tab" data-s="people"><svg class="amb-icon" aria-hidden="true"><use href="#amb-people"/></svg><span>Network</span><span class="amb-tab__count" data-count="people" aria-hidden="true" hidden></span></button>
+      <button type="button" class="amb-tab" data-s="book"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg><span>Record</span><span class="amb-tab__count" data-count="book" aria-hidden="true" hidden></span></button>
+    </nav>
+  </div>
 </div>
-</div>
-<button class="totop salt-orb salt-orb--lit" id="totop" type="button" title="Back to top" aria-label="Back to top">&#9650;</button>
+<!-- this device's alerts (ordAlertDraw writes #ordAlert), opened by the bell in the bar: the same switches, the same push roads, the same key handed to the service worker -->
+<dialog id="deskAlerts" class="amb-sheet" aria-labelledby="deskAlertsTitle">
+  <div class="amb-sheet__head"><h2 class="amb-sheet__title" id="deskAlertsTitle">This device's alerts</h2><button type="button" class="amb-circle" data-amb-close aria-label="Close"><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+  <div class="amb-sheet__body"><div class="rail-alert" id="ordAlert" role="group" aria-label="Alerts"></div></div>
+</dialog>
 <script>
 /* ==== DESIGN ambient js: generated from design/ambient/ambient.js (Ambient, pulled by tools/ambientsync.mjs) by tools/designsync.mjs. Edit Ambient, --pull, --sync; never this block. ==== */
 /* ambient.js: the little behaviour the components need. One file, no dependency, served from the
@@ -23080,7 +23061,7 @@ function ledFit(cachedOnly){
   const wrap=document.querySelector('.sec.on .ledwrap');if(!wrap)return;
   const html=wrap.innerHTML,fonts=(document.fonts&&document.fonts.status)||'loaded';
   let h=0;for(let i=0;i<html.length;i++)h=(h*31+html.charCodeAt(i))|0;
-  const sig=html.length+'|'+h+'|'+fonts+'|'+lookNow()+'|'+(window.innerWidth||0);   /* the window's width stands for the media rules that move a font or a gap */
+  const sig=html.length+'|'+h+'|'+fonts+'|'+deskScheme()+'|'+(window.innerWidth||0);   /* the window's width stands for the media rules that move a font or a gap */
   if(LED_FIT&&LED_FIT.sig===sig){for(const k in LED_FIT.w)wrap.style.setProperty('--lc-'+k,LED_FIT.w[k]+'px');return;}
   if(cachedOnly)return;
   const cols=[['e','.lc-e',30],['date','.lc-date',74],['party','.lc-party',72],['prod','.lc-prod',56],['qty','.cqty',60],['price','.cprc',84],['tot','.ctot',108],['state','.lstate',108]];
@@ -24800,7 +24781,6 @@ function renderReveal(){
   const el=document.getElementById('revealCtrl');if(!el)return;
   el.style.position='relative';el.style.display='inline-block';
   const open=!!(vaultNames&&Object.keys(vaultNames).length);
-  const key='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15 19 4M18 5l2 2M15 8l2 2"/></svg>';
   /* NOT EVERY ROSTER ENTRY IS A PERSON (v216). A -R is the associate's resell ACCOUNT and
      a -Gen is the bucket for downsell buyers he cannot name. Both were being offered a
      "name (location)" box and a first-seen hint, which asks him to identify something that
@@ -24827,7 +24807,9 @@ function renderReveal(){
   }).join('');
   /* 12 Sep 2026: lit only while a name is actually showing, which is namesShown()'s question. On the
      cloud desk `revealed` defaults to true with every name still sealed, so the key glowed all day. */
-  el.innerHTML=`<button id="idBtn" class="fabtn salt-orb idfix${(idOpen||namesShown())?' on salt-orb--on':''}" type="button" title="Names &amp; IDs" aria-label="Names and IDs">${key}</button>
+  /* 17 Dec 2026 (K2, his A2): the key is a circle at the bar's end with Ambient's glyph, pressed only while a name is showing; its drawer is K9's */
+  const lit=idOpen||namesShown();
+  el.innerHTML=`<button id="idBtn" class="amb-circle amb-circle--plain idkey${lit?' on':''}" type="button" title="Names &amp; IDs" aria-label="Names and IDs" aria-pressed="${lit}"><svg class="amb-icon" aria-hidden="true"><use href="#amb-key"/></svg></button>
   <div id="idBackdrop" style="display:${idOpen?'block':'none'};position:fixed;inset:0;background:var(--salt-scrim);z-index:79"></div>
   <div id="idPanel" style="display:${idOpen?'block':'none'};position:fixed;top:0;right:0;height:100dvh;padding-top:var(--safetop);padding-bottom:var(--safebot);width:min(430px,92vw);z-index:80;text-align:left;overflow-y:auto;background:linear-gradient(180deg,var(--card2),var(--card)),var(--bg0);border-left:1px solid var(--line);padding:15px 16px;box-shadow:-18px 0 40px rgba(0,0,0,.45)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.3px">Names &amp; IDs</div><button id="idClose" aria-label="Close" style="background:none;border:none;color:var(--dim);font-size:19px;line-height:1;cursor:pointer">&times;</button></div>
@@ -25914,10 +25896,11 @@ function ensureChart(cb){
 /* F2 (19 Oct 2026): THE TOKENS ARE READ ONCE A LOOK. Each tcol was a getComputedStyle read of <html>, and the first after a render's
    markup is written makes the browser recalculate every style (150 to 215 ms a tap on the phone profile, a chart's worth of them
    at a time). The values are kept against the look (data-theme) and <html>'s own style attribute (where a stub or a runtime token
-   is set), and dropped when the window is resized, since a token may follow a width. */
+   is set), and dropped when the window is resized, since a token may follow a width. 17 Dec 2026, the move to Ambient, the Desk (K2): the
+   look is Ambient's light or dark (deskScheme, the body's hold or the device's), so it is part of the key beside <html>'s attribute. */
 let TOK=null;
 function tokenRead(name){
-  const de=document.documentElement,key=(de.getAttribute('data-theme')||'')+'|'+(de.getAttribute('style')||'');
+  const de=document.documentElement,key=deskScheme()+'|'+(de.getAttribute('data-theme')||'')+'|'+(de.getAttribute('style')||'');
   if(!TOK||TOK.key!==key)TOK={key,v:new Map()};
   let v=TOK.v.get(name);
   if(v===undefined){v='';try{v=getComputedStyle(de).getPropertyValue(name).trim();}catch(e){}TOK.v.set(name,v);}
@@ -25995,7 +25978,7 @@ function chartSeat(el){
   return (v&&v.dataset.tab||'')+'|'+(b&&b.dataset.prod||'')+'|'+el.id;
 }
 function chartSig(cfg){
-  try{return lookNow()+'|'+inputKey()+'|'+keyHash(JSON.stringify(cfg,(k,v)=>typeof v==='function'?String(v):v));}catch(e){return null;}   /* the config's labels may carry names: its hash, not its text */
+  try{return deskScheme()+'|'+inputKey()+'|'+keyHash(JSON.stringify(cfg,(k,v)=>typeof v==='function'?String(v):v));}catch(e){return null;}   /* the config's labels may carry names: its hash, not its text */
 }
 /* A kept canvas that has changed places is sized to its new box and its resize watch moved to it (Chart.js observes the box the
    canvas had when it was bound, and that one is gone). unbindEvents and bindEvents do both, and the second ends in a resize. Done
@@ -27229,7 +27212,8 @@ async function ordLoad(quiet){
     /* Step 7: and every account's thread, his Chat, each a card of its own, waiting on him while their line is the last */
     ORD_OPEN=ORD_OPEN.concat(((r.ok&&j&&j.threads)||[]).map(thrItem));
     /* S9 9.8: the rail's foot counts the associate links waiting in Salt Admin: a count, no link and no name */
-    {const f=document.querySelector('.rail .railfoot'),n=r.ok&&j?+j.links||0:null;if(f&&n!==null)f.textContent=n?n+(n===1?' link waits':' links wait')+' in Salt Admin':'';}
+    /* 17 Dec 2026 (K2): the rail's foot left with the old rail; the count stands in the bar's status, a figure with no link */
+    {const f=document.getElementById('deskLinks'),n=r.ok&&j?+j.links||0:null;if(f&&n!==null){f.textContent=n?n+(n===1?' link waits':' links wait')+' in Salt Admin':'';f.hidden=!n;}}
     if(r.ok){ORD_READ=true;ORD_AT=Date.now();}
   }catch(e){ ordUnread=NO_REPLY; ORD_OPEN=[]; }
   waitRecount();
@@ -29082,11 +29066,12 @@ async function placeFromText(text){
   const w=POSITION_ENGINE.placeKey(text).split(' ').find(x=>x.length===5&&ak.has(x));
   return w?{point:ak.get(w).point,how:'area',name:ak.get(w).name}:{point:null,how:'none'};
 }
+/* 17 Dec 2026, the move to Ambient, the Desk (K2): the column is Ambient's screen, #deskcol. */
 /* v684: THE WIDTH THE PAGE COLUMN HAS, NOT THE WINDOW'S. A desktop's rail stands beside the page at every width since
    v684, so the window over-states the room by 232px and a drawing sized from it showed its names at half size. With
    no layout engine it is the window less a phone's gutters, which is what the column is on a phone. */
 function colWidth(){
-  const m=typeof document!=='undefined'&&document.querySelector('.main');
+  const m=typeof document!=='undefined'&&document.querySelector('#deskcol');
   return (m&&m.clientWidth)||(((typeof window!=='undefined'&&window.innerWidth)||1024)-22);
 }
 /* ============ F14 (28 Sep 2026): AN ADDRESS FROM A MAPS OR WAZE LINK ============
@@ -30055,7 +30040,7 @@ function renderPart(tab,el,late){
   el.innerHTML=builders[tab]();
   /* D10: where the parts strip already names this part, its h1 says it to a screen reader alone, so the pill and a
      heading do not say the same word twice; the h1 stays in the page as its one heading */
-  const pill=el.parentNode&&el.parentNode.querySelector(`.vnav .vpill[data-s="${tab}"]`),h1=el.querySelector('h1');
+  const pill=el.parentNode&&el.parentNode.querySelector(`.dparts .dpart[data-s="${tab}"]`),h1=el.querySelector('h1');
   if(pill&&h1&&h1.textContent.trim().toLowerCase()===pill.textContent.trim().toLowerCase())h1.classList.add('sr-only');
   stripMethod(el);
   wireSwitchers(el);
@@ -30081,12 +30066,9 @@ let curAddr='today';  // v365: the PART showing, not just the view; #inventory a
 function navCounts(){
   // live counts on the rail: open+pending positions, queued entries; fold 5 keeps the two figures it computes (railCounts)
   const rc=railCounts();
-  const put=(sel,n)=>{const b=document.querySelector('.tab[data-s="'+sel+'"]');if(!b)return;
-    let c=b.querySelector('.navct');
-    if(!n){if(c)c.remove();return;}
-    if(!c){c=document.createElement('span');c.className='navct salt-rail__count';b.appendChild(c);}
-    c.textContent=n;
-    const a=document.querySelector('#deskApp [data-count="'+sel+'"]');if(a)a.textContent=n||'';};
+  /* 17 Dec 2026 (K2): the count is the dock's own, amb-tab__count, hidden at nought */
+  const put=(sel,n)=>{const c=document.querySelector('#tabs [data-count="'+sel+'"]');if(!c)return;
+    const t=n?String(n):'';if(c.textContent!==t)c.textContent=t;if(c.hidden!==!n)c.hidden=!n;};
   put('money',rc.open);
   /* v578, HIS REPORT OF 11 SEP 2026: A BREACH WAS COUNTED TWICE. v341 added the breaches to the NOW
      items, but actions() step 5 builds its RULE rows FROM those same breaches, grouped by party, and
@@ -30096,6 +30078,19 @@ function navCounts(){
      the page's own, so the number on the rail is the number of things a visit finds. */
   put('today',rc.today);   /* v794: every book's Now, as Today lists them; fold 5: kept against every input (railCounts) */
   try{deskLiveDraw();}catch(e){}
+  try{deskMood();}catch(e){}
+}
+/* 17 DEC 2026 (K2), HIS ANSWERS OF 14 NOV 2026 AND A7: THE MOOD IS THE MARKET'S HEAT. Salt's heat off the snapshot the Desk already computes
+   (the engine's marketHeat off its supply step, as Salt Admin reads it from STOCK): tight is Flare and the status says Supply tight; Lagoon
+   otherwise; Slate while the Desk cannot read live (no queue server answered, or the sign-in lapsed), never because the names are locked.
+   It reads and prices nothing. */
+function deskHeat(){try{return SNAPSHOT_ENGINE.marketHeat(snapCtx(),'salt');}catch(e){return 'neutral';}}
+function deskMood(){
+  const r=document.getElementById('deskShell');if(!r)return;
+  const live=(function(){try{return qSyncState==='server';}catch(e){return false;}})(),tight=deskHeat()==='tight';
+  const m=!live?'slate':tight?'flare':'lagoon';
+  if(r.getAttribute('data-mood')!==m){if(window.Ambient&&window.Ambient.mood)window.Ambient.mood(m,r);else r.setAttribute('data-mood',m);}
+  r.querySelectorAll('[data-heat]').forEach(c=>{if(c.hidden===tight)c.hidden=!tight;});
 }
 const VIEW_PART={};   /* v343: the part each view is showing; its lead until a part is chosen */
 function partOf(view){const V=VIEWS.find(v=>v.id===view);if(!V)return 'today';
@@ -30109,34 +30104,18 @@ function deskLiveDraw(){
   const box=document.getElementById('deskLive');if(!box)return;
   const cloud=cloudMode(),rc=railCounts(),wait=cloud?ordActs().length:0,rows=cloud?AP_DRAFTS.length:0;
   const al=(document.getElementById('ordAlert')||{dataset:{}}).dataset.state||'';
-  const chip=(k,tone,label,n,title)=>'<button type="button" class="dlchip salt-deskbar__chip salt-deskbar__chip--'+tone+(n?'':' is-zero')
-    +'" data-dl="'+k+'" title="'+esc(title)+'">'+label+(n===null?'':' <span class="salt-deskbar__n">'+n+'</span>')+'</button>';
-  let h=chip('now','now','Now',rc.today||0,'Every book\'s Now, on To do');
+  /* 17 Dec 2026 (K2, his A2): Ambient's indicators, a quiet pill and its count, greyed at nought and never hidden; the bell says this device's
+     alerts and opens their sheet; Approve opens Salt Admin's Approve through the Worker's /admin, as before */
+  const n=(v)=>'<span class="amb-segment__count"'+(v?'':' data-zero')+'>'+v+'</span>';
+  const pill=(k,label,v,title)=>'<button type="button" class="amb-pill amb-pill--quiet dlchip" data-dl="'+k+'" title="'+esc(title)+'"><span class="amb-status__word">'+label+'</span>'+n(v)+'</button>';
+  let h=pill('now','Now',rc.today||0,'Every book\'s Now, on To do');
   if(cloud){
-    h+=chip('wait','wait','Waiting',wait,'Waiting on you, on To do');
-    if(al)h+=chip('alerts',al==='on'?'on':'off',al==='on'?'Alerts on':'Alerts off',null,'This device\'s alerts, in the rail');
-    h+='<a class="dlact salt-deskbar__act'+(rows?'':' is-zero')+'" href="admin" target="_blank" rel="noopener" title="Approve, on Salt Admin">Approve<span class="salt-deskbar__badge">'+rows+'</span></a>';
+    h+=pill('wait','Waiting',wait,'Waiting on you, on To do');
+    h+='<a class="amb-pill amb-pill--quiet dlact" href="admin" target="_blank" rel="noopener" title="Approve, on Salt Admin"><span class="amb-status__word">Approve</span>'+n(rows)+'</a>';
+    h+='<button type="button" class="amb-circle amb-circle--plain dlbell'+(al==='on'?' is-on':'')+'" data-amb-open="deskAlerts" data-dl="alerts" aria-label="'+(al==='on'?'Alerts on':al==='off'?'Alerts off':'Alerts')+', this device"><svg class="amb-icon" aria-hidden="true"><use href="#amb-bell"/></svg></button>';
   }
   if(box.innerHTML!==h){box.innerHTML=h;
-    box.querySelectorAll('[data-dl]').forEach(b=>{b.onclick=()=>{const k=b.dataset.dl;
-      if(k==='alerts'){const nb=document.getElementById('navbtn');if(nb&&getComputedStyle(nb).display!=='none'&&!document.body.classList.contains('navopen'))nb.click();
-        const t=document.getElementById('ordAlert');if(t){t.scrollIntoView({block:'nearest'});const f=t.querySelector('button');if(f)f.focus();}}
-      else switchTab('today');};});}
-  deskBarHeight();
-}
-/* the phone's menu opens under the bar, which is taller when what is live has a row of its own */
-function deskBarHeight(){const b=document.getElementById('deskbar');if(b)document.documentElement.style.setProperty('--dbh',b.offsetHeight+'px');}
-try{window.addEventListener('resize',()=>{try{deskBarHeight();}catch(e){}});}catch(e){}
-function railSubs(){
-  VIEWS.forEach(V=>{const t=document.querySelector('.rail .tab[data-s="'+V.id+'"]');if(!t)return;
-    let d=t.nextElementSibling;
-    /* v622: a destination with one page lists nothing under itself, which would be the second level
-       naming the first again; its open tab closes its own block instead (.solo) */
-    const solo=V.parts.length===0; t.classList.toggle('solo',solo);t.classList.toggle('salt-rail__tab--solo',solo);
-    if(solo){if(d&&d.classList.contains('subs'))d.remove();return;}
-    if(!d||!d.classList.contains('subs')){d=document.createElement('div');d.className='subs salt-rail__parts';t.parentNode.insertBefore(d,t.nextSibling);}
-    const cur=partOf(V.id);
-    d.innerHTML=[V.lead].concat(V.parts).map(p=>`<button class="sub salt-rail__part${(V.id===curTab&&p===cur)?' on':''}" aria-current="${(V.id===curTab&&p===cur)?'page':'false'}" data-s="${p}" title="${esc(PART_Q[p]||'')}">${esc(TAB_LABEL[p]||p)}</button>`).join('');});
+    box.querySelectorAll('[data-dl]').forEach(b=>{const k=b.dataset.dl;if(k==='alerts')return;b.onclick=()=>switchTab('today');});}
 }
 function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_MEMO=null;}}   /* fold 4.1: the memo lives for one render. F3: render(true), a tap's, leaves the charts, the rail counts and the table fades for after the paint */
 /* F3 (19 Oct 2026): A TAP PAINTS THE PART'S TEXT FIRST. A tap rebuilt the part's text and then, in the same task, drew its charts
@@ -30252,42 +30231,22 @@ function warmSoon(){
   clearTimeout(WARM_T);
   WARM_T=setTimeout(()=>{WARM_T=0;try{railCounts();}catch(e){}},400);
 }
-/* 11 Oct 2026: TWO THEMES, NIGHT AND TIDE, CHOSEN ON EACH DEVICE (his word). The head script set data-theme before the first paint;
-   lookSet is the change: the attribute and the browser bar (saltLook), the key, the switch's held state and a redraw. A chart
-   holds the colours it was built with and the map is a string, so the part showing is rendered once more in the new tokens; a
-   part with no chart and no map follows through CSS alone and is left alone (rendering Enter's forms would lose what is typed).
-   Every storage read and write is guarded: a store that cannot be read leaves Tide and the choice lasts the session. */
-const LOOK_KEY='salt-look';
-const THEME_PARTS=new Set(['today','overview','forward','receivables','financials','inventory','sourcing','pricing','concentration','network','map','ledger','analysis']);
-function lookNow(){return document.documentElement.getAttribute('data-theme')==='night'?'night':'tide';}
-function lookStore(){try{const v=localStorage.getItem(LOOK_KEY);return v==='night'||v==='tide'?v:'';}catch(e){return null;}}   /* '' nothing chosen, null unreadable */
-function lookMark(){document.querySelectorAll('.look-switch [data-look]').forEach((b,i)=>{const on=b.dataset.look===lookNow();b.setAttribute('aria-pressed',String(on));b.classList.toggle('salt-segment__opt--active',on);if(on)b.parentNode.style.setProperty('--i',String(i));});}
-function lookRedraw(){
-  try{chartTheme();if(typeof curTab==='undefined'||!THEME_PARTS.has(partOf(curTab)))return;render();}
-  catch(e){try{console.error('lookRedraw threw',e);}catch(_){}}
-}
-function lookSet(t){
-  if(t!=='night')return;   /* 19 Oct 2026, his word: Tide is off for now, every device opens Night; the store and Tide's tokens are kept */
-  saltLook(t);
-  try{localStorage.setItem(LOOK_KEY,t);}catch(e){}
-  lookMark();lookRedraw();
-}
+/* 17 Dec 2026 (K2): Night and Tide are gone, so a cache that held what a look drew is keyed by the scheme in force: the body's held one
+   (dark, until K12) or the device's */
+function deskScheme(){const t=document.body&&document.body.getAttribute('data-theme');if(t)return t;try{return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){return 'light';}}
 function renderNow(late){recompute();
   late=late&&lateOn();
   const V=VIEWS.find(v=>v.id===curTab); if(!V)return;
   const el=document.getElementById('sec-'+V.id); if(!el)return;
   const gen=++LATE_GEN;   /* F3: this render owns the later work from here; an earlier render's is cancelled. Taken after the guards: a render that draws nothing cancels nothing */
   const part=partOf(V.id), all=[V.lead].concat(V.parts), at=Math.max(0,all.indexOf(part)), sig=all.join(' ');
-  const was=el.querySelector('.vnav'), from=was&&was.dataset.sig===sig?(was.style.getPropertyValue('--i').trim()||String(at)):String(at);
-  el.innerHTML=(all.length>1?`<div class="vnav salt-segment" role="tablist" data-sig="${sig}">${all.map(p=>`<button class="vpill salt-segment__opt${p===part?' on':''}" role="tab" aria-selected="${p===part}" data-s="${p}" title="${esc(PART_Q[p]||'')}">${esc(TAB_LABEL[p]||p)}</button>`).join('')}</div>`:'')
+  /* 17 Dec 2026 (K2, his A1 and answer A of 18 Nov 2026): a place's pages are Ambient's underlined tabs across the content, the part shown pressed */
+  el.innerHTML=(all.length>1?`<div class="amb-segment amb-segment--tabs dparts" role="group" aria-label="${esc(V.name)}" data-sig="${sig}">${all.map(p=>`<button type="button" class="amb-segment__opt dpart" aria-pressed="${p===part}" data-s="${p}" title="${esc(PART_Q[p]||'')}">${esc(TAB_LABEL[p]||p)}</button>`).join('')}</div>`:'')
     +`<div class="vpart" data-tab="${part}"></div>`;
-  /* the thumb slides from the part that was open; set through the style object every time, so every render writes the same markup */
-  const nav=el.querySelector('.vnav'); if(nav){nav.style.setProperty('--n',String(all.length));if(from!==String(at)){nav.style.setProperty('--i',from);void nav.offsetWidth;}nav.style.setProperty('--i',String(at));}
-  el.querySelectorAll('.vpill').forEach(b=>{b.onclick=()=>switchTab(b.dataset.s);});
+  el.querySelectorAll('.dpart').forEach(b=>{b.onclick=()=>switchTab(b.dataset.s);});
   const vp=el.querySelector('.vpart');
   renderPart(part,vp,late);
-  wireSwitchers(el);            // the parts strip: written here, not by renderPart
-  renderQueue();renderProvBar();if(!late)navCounts();railSubs();
+  renderQueue();renderProvBar();if(!late)navCounts();
   try{wrapTables(late);}catch(e){}
   /* the ledger's columns, once measured, are set now, on the markup the draw pass will see (tables wrapped; a cheap read of what was kept), so they do not move after the paint */
   if(late&&part==='ledger'){try{ledFit(true);}catch(e){}}
@@ -30318,8 +30277,8 @@ function switchTab(s){
   s=VIEW_ALIAS[s]||s;
   const view=VIEW_OF[s]||'today', V=VIEWS.find(v=>v.id===view);
   VIEW_PART[view]=(view!==s)?s:V.lead;
-  curTab=view;document.body.setAttribute('data-sec',view);[...document.querySelectorAll('.tab,#deskApp [data-s]')].forEach(t=>{const on=t.dataset.s===view;t.classList.toggle('on',on);t.setAttribute('aria-current',on?'page':'false');});[...document.querySelectorAll('.sec')].forEach(x=>x.classList.toggle('on',x.id==='sec-'+view));render(true);
-  if(window.__navClose)window.__navClose();
+  curTab=view;document.body.setAttribute('data-sec',view);[...document.querySelectorAll('#tabs [data-s]')].forEach(t=>{const on=t.dataset.s===view;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
+  {const ti=document.getElementById('deskTitle');if(ti&&ti.textContent!==V.name)ti.textContent=V.name;}[...document.querySelectorAll('.sec')].forEach(x=>x.classList.toggle('on',x.id==='sec-'+view));render(true);
   const addr=(VIEW_PART[view]===V.lead)?view:VIEW_PART[view];
   curAddr=addr;
   s=view;
@@ -30336,12 +30295,9 @@ function switchTab(s){
   /* a tab is a new page, so it opens at the top. Without this you land halfway down
      the next tab because the window keeps the scroll offset of the one you left. */
   try{window.scrollTo({top:0,left:0,behavior:'auto'});}catch(e){window.scrollTo(0,0);}
-  /* 5 Nov 2026: in the frame (from 1080px) the page never scrolls and the column does, so it opens at its top too */
+  /* 17 Dec 2026 (K2): Ambient's screen is the one box that scrolls, so a place opens at its top */
   try{const c=document.getElementById('deskcol');if(c)c.scrollTop=0;}catch(e){}
-  /* v273: if the page was ALREADY at the top no scroll event fires, so the back-to-top
-     button would stay lit from the tab you just left. Ask it to re-read directly. */
-  try{if(window._totopSync)window._totopSync();}catch(e){}
-  try{wrapTables(lateOn());railIntoView();}catch(e){}}
+  try{wrapTables(lateOn());}catch(e){}}
 /* v276: EVERY TABLE GETS A SCROLL CONTAINER, AT RUNTIME. Done here rather than in the 58
    render sites because a rule applied by hand in 58 places is a rule that will be missed in
    the 59th, which is the same reasoning that put deskctl and parityScan on this desk. It is
@@ -30385,13 +30341,6 @@ document.addEventListener('scroll',e=>{const w=e.target;if(w&&w.classList&&w.cla
 function tscrollFade(w){tscrollFadeAll([w]);}
 document.addEventListener('toggle',e=>{const d=e.target;
   if(d.tagName==='DETAILS'&&d.open)tscrollFadeAll([...d.querySelectorAll('.tscroll')].filter(w=>!w.closest('details:not([open])')));},true);
-/* on a phone the rail is one scrolling row, so the tab you just chose can sit off-screen */
-function railIntoView(){
-  const on=document.querySelector('.rail .tab.on'); if(!on)return;
-  const rail=document.getElementById('tabs'); if(!rail||rail.scrollWidth<=rail.clientWidth+2)return;
-  try{on.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}catch(e){}
-}
-{const da=document.getElementById('deskApp');if(da)da.onclick=e=>{const b=e.target.closest&&e.target.closest('[data-s]');if(b)switchTab(b.dataset.s);};}   /* 16 Nov 2026: the bar of places under 1080px */
 document.getElementById('tabs').onclick=e=>{const b=e.target.closest&&e.target.closest('[data-s]'),s=b&&b.dataset.s;if(s)switchTab(s);};   /* 1 Nov 2026: a tap on a tab's count is the tab's */
 /* v281: THE RAIL ANSWERS THE KEYBOARD. Arrows move and activate, Home and End jump,
    and the active tab is the one tab stop (roving tabindex), so keyboard users are one
@@ -30400,10 +30349,8 @@ document.getElementById('tabs').onclick=e=>{const b=e.target.closest&&e.target.c
    the product switcher, which a tablist must not. */
 (function(){
   const rail=document.getElementById('tabs'); if(!rail)return;
-  const tabs=()=>[...rail.querySelectorAll('.tab')];
-  function mark(){tabs().forEach(t=>{const on=t.classList.contains('on');
-    if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');
-    t.tabIndex=on?0:-1;});}
+  const tabs=()=>[...rail.querySelectorAll('[data-s]')];
+  function mark(){tabs().forEach(t=>{const on=t.getAttribute('aria-current')==='page';t.tabIndex=on?0:-1;});}
   rail.addEventListener('keydown',e=>{
     const ts=tabs(),i=ts.indexOf(document.activeElement); if(i<0)return;
     let j=null;
@@ -30417,30 +30364,6 @@ document.getElementById('tabs').onclick=e=>{const b=e.target.closest&&e.target.c
   });
   window.__railMark=mark; mark();
 })();
-/* v371: the narrow rail is a menu. All of it is CSS; this is the toggle and the three ways
-   out, and choosing a tab is the fourth, closed from switchTab so every road out goes
-   through one line. Opening moves focus onto the active tab, so a keyboard can walk the menu
-   as well as a finger. Since v684 the menu is a touch screen's only: a laptop keeps its rail. */
-(function(){
-  const b=document.getElementById('navbtn'),v=document.getElementById('navveil');
-  if(!b||!v)return;
-  const set=o=>{
-    document.body.classList.toggle('navopen',o);
-    b.setAttribute('aria-expanded',o?'true':'false');
-    if(o){const t=document.querySelector('#tabs .tab.on')||document.querySelector('#tabs .tab');
-      if(t)try{t.focus();}catch(e){}}
-  };
-  b.onclick=()=>set(!document.body.classList.contains('navopen'));
-  v.onclick=()=>set(false);
-  /* v684: when the menu layout ends with the menu open (a window widened, a keyboard docked, so the pointer is no
-     longer coarse), it closes, or the frost would stay over a rail that has no button to take it away */
-  const mq=window.matchMedia&&window.matchMedia('(max-width:1079.98px)');
-  if(mq&&mq.addEventListener)mq.addEventListener('change',e=>{if(!e.matches)set(false);});
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&document.body.classList.contains('navopen')){e.stopPropagation();set(false);}
-  },true);
-  window.__navClose=()=>set(false);
-})();
 /* v369: two chips carried the same date on every day the book was folded, which is most
    days, and it read as a fault rather than as two facts. They ARE two facts: the day you are
    reading it and the day the book was last updated. Neither goes; the stamp drops the date
@@ -30449,12 +30372,9 @@ document.getElementById('tabs').onclick=e=>{const b=e.target.closest&&e.target.c
   /* v535: the same short month as the stamp, so the chip never reads Sept beside Sep */
   const asAt=(d=>String(d.getDate()).padStart(2,'0')+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear())(TODAY);
   const stamp=LAST_UPDATED.startsWith(asAt+',')?LAST_UPDATED.slice(asAt.length+2):LAST_UPDATED;
-  const vc=document.getElementById('verChip');
-  if(vc)vc.textContent=(evolution[0]?evolution[0].v:'');
-  document.getElementById('meta').innerHTML=
-    /* 12 Sep 2026: one quiet line under the name, the status dot first, then the as-at date and the stamp */
-    '<div class="metarow salt-deskbar__meta"><span id="deskRole"></span><span class="dhasat">'+asAt+'</span>'
-      +'<span class="dhclock" id="deskClock"></span><span class="dhupd">updated '+stamp+'</span></div>';
+  /* 17 Dec 2026 (K2, his A2): the status line says the date, Updated and the version; the role and the clock stand before it */
+  const ver=(evolution[0]?evolution[0].v:'');
+  document.getElementById('meta').innerHTML='<span class="dhasat">'+asAt+'</span> <span class="dhupd">updated '+stamp+'</span>'+(ver?' <span class="dver" id="verChip">'+esc(ver)+'</span>':'');
   /* 14 Oct 2026 (his review): A LIVE CLOCK, Kuala Lumpur time, so the page never reads as frozen. It ticks on the minute and
      again whenever the page comes back into view (a phone sleeps its timers); the as-at date and the book's own stamp stay. */
   const clock=document.getElementById('deskClock');
@@ -30501,10 +30421,11 @@ function renderRole(){
   /* HIS COMMENT OF 12 SEP 2026: the status is a dot and a word on the line under the name, not a
      pill beside it. The long form rides in the title. On a phone the word goes while the desk is
      live, because the dot says so; a read-only desk keeps its word at every width. */
-  el.className='dhrole '+(live?'live':'ro');
+  el.className='amb-status__live dhrole '+(live?'live':'amb-status__live--off ro');
   el.title=live?'Cloud desk. A tap queues the entry, the drafter measures it within seconds, and an approval folds and deploys on arrival. Names arrive sealed and need the passphrase.'
     :'No queue server answered, so nothing typed here can be saved.';
-  el.innerHTML='<i></i><span class="dhword">'+(live?'cloud':'read only')+'</span>';
+  el.innerHTML='<span class="amb-chip__dot"></span><span class="amb-status__word">'+(live?'Live':'Read only')+'</span>';
+  try{deskMood();}catch(e){}
 }
 function renderProvBar(){
   const b=document.getElementById('provBar');if(!b)return;
@@ -30528,44 +30449,6 @@ function undoEntry(at){
   applyOverlay();saveQueue();render();
   qStatus('Undone: '+esc(gone.raw||'entry')+'.');
 }
-/* v273: back to top. Shown once the page has moved a screen's worth, so it never sits over
-   a tab that fits without scrolling. The threshold is read from the viewport rather than
-   typed, because the tabs differ enormously in length. The listener is passive: it only
-   reads scroll position, so it must never be allowed to block the scroll it is watching. */
-(function(){
-  const b=document.getElementById('totop'); if(!b)return;
-  const page=()=>window.pageYOffset||document.documentElement.scrollTop||0;
-  /* 5 Nov 2026: from 1080px the desk is a frame (salt-frame--side): the page never scrolls and #deskcol, the column under the bar, does. framed()
-     asks the column itself whether it is the scroll box, so the read follows the width without a second copy of the breakpoint */
-  const col=document.getElementById('deskcol');
-  const framed=()=>{try{return !!col&&/auto|scroll/.test(getComputedStyle(col).overflowY);}catch(e){return false;}};
-  const at=()=>framed()?col.scrollTop:page();
-  /* 12 Sep 2026: the same read tells the header it is stuck, so the cap above it fades in only once the desk has moved. The cap reads the PAGE's
-     scroll alone: in the frame the bar is outside what scrolls, nothing slides over it, so it never casts one */
-  const sync=()=>{b.classList.toggle('on',at()>Math.max(320,window.innerHeight*.6));document.body.classList.toggle('dbstuck',page()>4);};
-  window.addEventListener('scroll',sync,{passive:true});
-  if(col)col.addEventListener('scroll',sync,{passive:true});
-  window.addEventListener('resize',sync,{passive:true});
-  b.addEventListener('click',()=>{
-    /* honour the reduced-motion setting: a smooth scroll IS motion, and the CSS override
-       cannot reach a behaviour passed in script */
-    const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-    const box=framed()?col:window;
-    try{box.scrollTo({top:0,behavior:still?'auto':'smooth'});}catch(e){if(box===window)window.scrollTo(0,0);else col.scrollTop=0;}
-  });
-  sync();
-  /* a tab change replaces the whole content column, so the old scroll position may no longer
-     exist; re-read rather than leaving the button lit over a short tab */
-  window._totopSync=sync;
-})();
-/* 16 Nov 2026, his word ("slide under the bar", one way on every Salt surface; salt-ds 1.33.0): in the frame the bar lies over the column's top and
-   what scrolls slides under it, so the column opens one bar down. The bar's height is kept on the frame's column as --salt-frame-bar-h, read again
-   whenever the bar's size changes (its chips, a wider screen) */
-(function(){
-  const bar=document.getElementById('deskbar'),col=bar&&bar.parentElement;if(!col)return;
-  const keep=()=>{try{col.style.setProperty('--salt-frame-bar-h',Math.ceil(bar.getBoundingClientRect().height)+'px');}catch(e){}};
-  keep();try{new ResizeObserver(keep).observe(bar);}catch(e){window.addEventListener('resize',keep,{passive:true});}
-})();
 try{const _lni=localStorage.getItem('saltNewIds');if(_lni)newIds=JSON.parse(_lni);}catch(e){}
 try{const _lnl=localStorage.getItem('saltNewLocs');if(_lnl)newLocs=JSON.parse(_lnl);}catch(e){}
 try{const _lq=localStorage.getItem('saltQueue');if(_lq)queue=JSON.parse(_lq);}catch(e){}
@@ -30634,107 +30517,6 @@ window.addEventListener('hashchange',()=>{
   try{localStorage.removeItem('saltTod');}catch(e){}
 })();
 
-
-/* ============================================================================
-   THE RAIL FOLLOWS YOU (20 Aug 2026).
-
-   On a phone the rail is one scrolling row about 1600px long inside a 353px
-   window, so the tab you are ON is usually off-screen. You could be looking at
-   Pricing with Today showing in the rail and nothing to tell you otherwise.
-   Marking the active tab is necessary and not sufficient: a mark you cannot see
-   marks nothing.
-
-   So the rail scrolls the active tab into view, centred, whenever the tab
-   changes. `block:'nearest'` matters: without it the browser scrolls the PAGE
-   vertically to bring the rail into view, which throws you back to the top every
-   time you switch tab.
-
-   Narrow screens only. On a laptop the rail is a vertical column with every tab
-   already visible and scrolling it would be motion for its own sake.
-   ============================================================================ */
-(function(){
-  var narrow=function(){ return window.matchMedia('(max-width:560px)').matches; };
-  function follow(){
-    if(!narrow())return;
-    var rail=document.querySelector('.rail');
-    if(!rail)return;
-    var on=rail.querySelector('.tab.on')||rail.querySelector('.tab[aria-selected="true"]');
-    if(!on)return;
-    centre(on);
-  }
-  /* SCROLL TO THE TAB THAT WAS CLICKED, NOT TO WHICHEVER ONE IS MARKED ACTIVE.
-     The first version waited 60ms and then looked for `.tab.on`, which is a race it
-     lost every time: the desk had not re-rendered yet, so it found the PREVIOUS
-     active tab and dutifully scrolled back to it. Clicking Pricing sent the rail to
-     Today. The clicked element is known for certain at that instant and needs no
-     delay and no guess. */
-  /* scrollLeft ARITHMETIC, NOT scrollIntoView, AND NOT SMOOTH.
-     Two things were wrong with the obvious version. It waited 60ms and then looked
-     for `.tab.on`, which is a race it lost every time: the desk had not re-rendered,
-     so it found the PREVIOUS active tab and scrolled back to it, sending a click on
-     Pricing to Today. And a SMOOTH scroll is cancelled by any competing scroll, which
-     the desk's own re-render performs, so even the corrected version did nothing at
-     all: measured at scrollLeft 600 before a click on Ledger and 600 after.
-     Setting scrollLeft directly cannot be raced or cancelled. It runs twice, once now
-     and once after the render, because the tab's offsetLeft can move when the panel
-     below it changes height and takes the rail with it. */
-  function centre(t){
-    var rail=t&&t.closest('.rail');
-    if(!rail)return;
-    var x=t.offsetLeft-(rail.clientWidth/2)+(t.offsetWidth/2);
-    rail.scrollLeft=Math.max(0,Math.min(x,rail.scrollWidth-rail.clientWidth));
-  }
-  document.addEventListener('click',function(e){
-    var t=e.target&&e.target.closest&&e.target.closest('.rail .tab');
-    if(!t||!narrow())return;
-    centre(t);
-    setTimeout(function(){ centre(t); },250);
-  },true);
-  window.addEventListener('load',function(){ setTimeout(follow,120); });
-})();
-
-/* 11 Oct 2026: the theme switch in the rail, and the choice sheet on a device's first open. The sheet is asked once the store
-   is readable and holds no choice; choosing stores it, applies it at once and closes the sheet, and Escape, Close or the
-   scrim close it with Tide kept, to be asked again next open. A store that cannot be read is never asked, since the answer
-   could not be kept. */
-(function(){
-  var sw=document.querySelector('.look-switch');
-  if(sw)sw.addEventListener('click',function(e){var b=e.target.closest('[data-look]');if(b)lookSet(b.getAttribute('data-look'));});
-  lookMark();
-  return;   /* 19 Oct 2026, his word: Tide is off for now, every device opens Night; the store and Tide's tokens are kept */
-  if(lookStore()!=='')return;
-  var back=document.activeElement,bd=document.createElement('div'),sh=document.createElement('div');
-  var tile=function(k,name,what){return '<div class="salt-option"><button type="button" class="salt-option__face salt-option__face--tap look-tile" data-look="'+k+'">'
-    +'<span class="look-swatch look-swatch--'+k+'" aria-hidden="true"></span><span class="salt-option__text"><span class="salt-option__label">'+name+'</span>'
-    +'<span class="salt-option__detail">'+what+'</span></span></button></div>';};
-  bd.className='salt-sheet-scrim look-scrim';
-  sh.id='lookSheet';sh.className='salt-sheet look-sheet';sh.tabIndex=-1;
-  sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-labelledby','lookTitle');
-  sh.innerHTML='<div class="salt-sheet__grab"></div>'
-    +'<div class="salt-sheet__head"><div class="salt-sheet__title" id="lookTitle">Choose a theme</div>'
-    +'<button type="button" class="salt-ghost salt-sheet__close" data-look-close>Close</button></div>'
-    +'<div class="salt-sheet__body"><div class="salt-options__grid salt-options__grid--2">'+tile('night','Night','Obsidian and brass')+tile('tide','Tide','Deep teal')+'</div>'
-    +'<p class="look-note">Change it any time in the rail.</p></div>';
-  function shut(){
-    document.removeEventListener('keydown',key,true);bd.remove();sh.remove();
-    try{if(back&&back.focus)back.focus();}catch(e){}
-  }
-  function key(e){
-    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();shut();return;}
-    if(e.key!=='Tab')return;
-    var f=[].slice.call(sh.querySelectorAll('button')),i=f.indexOf(document.activeElement);
-    if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}
-    else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}
-  }
-  sh.addEventListener('click',function(e){
-    var b=e.target.closest('[data-look]');
-    if(b){lookSet(b.getAttribute('data-look'));shut();}
-    else if(e.target.closest('[data-look-close]'))shut();
-  });
-  bd.addEventListener('click',shut);
-  document.addEventListener('keydown',key,true);
-  document.body.appendChild(bd);document.body.appendChild(sh);sh.focus();
-})();
 
 </script>
 </body>

@@ -15,19 +15,19 @@ export async function run({ ok, master }) {
   const metas = readFileSync(master, "utf8").match(/<meta name="theme-color" content="[^"]*">/g) || [];
   ok(metas.length === 1 && metas[0].includes(NIGHT_BAR), `the Desk's browser bar starts at Night's ground before any script (read ${metas.join(" ") || "none"})`);
 
-  /* the Desk: a device that kept Tide, and one that kept nothing */
+  /* the Desk: a device that kept Tide, and one that kept nothing. 17 Dec 2026, THE MOVE TO AMBIENT, THE DESK (K2; his A1 to A12, "Accept all",
+     and his "Yes" of 17 Dec 2026): Night, Tide, the rail's switch and the choice sheet are gone from the Desk too. Its shell is Ambient's, held
+     dark on <body> while salt-ds still draws the places (K12 lets it follow the device); no theme is set on the root, nothing asks, and the stored
+     choice is never read or written. The bar stays Night's ground until K12 gives the head Ambient's two. */
   const { openMaster } = await import("../tools/payload.mjs");
   for (const store of [{ "salt-look": "tide" }, {}]) {
     const { w } = await openMaster(master, { fresh: true, before: (_w, s) => { for (const [k, v] of Object.entries(store)) s.set(k, v); } });
-    const d = w.document, tide = d.querySelector('.look-switch [data-look="tide"]'), night = d.querySelector('.look-switch [data-look="night"]');
-    const tag = JSON.stringify(store);
-    ok(d.documentElement.getAttribute("data-theme") === "night" && d.querySelector('meta[name="theme-color"]').getAttribute("content") === NIGHT_BAR,
-      `the Desk opens Night with Night's bar on a device that kept ${tag} (read ${d.documentElement.getAttribute("data-theme")})`);
-    ok(!d.getElementById("lookSheet"), `and no choice Sheet opens over it (${tag})`);
-    ok(tide && tide.disabled && night && !night.disabled && night.getAttribute("aria-pressed") === "true", `and the rail's Tide button is greyed, Night held (${tag})`);
-    if (tide) { tide.disabled = false; tide.click(); }
-    ok(d.documentElement.getAttribute("data-theme") === "night" && w.localStorage.getItem("salt-look") === (store["salt-look"] || null),
-      `and a forced tap on Tide changes nothing, the stored choice left as it was (${tag})`);
+    const d = w.document, tag = JSON.stringify(store);
+    ok(!d.documentElement.hasAttribute("data-theme") && d.body.getAttribute("data-theme") === "dark" && d.body.classList.contains("amb")
+      && d.querySelector('meta[name="theme-color"]').getAttribute("content") === NIGHT_BAR,
+      `the Desk opens on Ambient's shell, held dark, no theme on the root and Night's bar, on a device that kept ${tag} (root ${d.documentElement.getAttribute("data-theme")}, body ${d.body.getAttribute("data-theme")})`);
+    ok(!d.getElementById("lookSheet") && !d.querySelector(".look-switch, [data-look]"), `and no choice Sheet opens over it, and no switch of looks is drawn (${tag})`);
+    ok(w.localStorage.getItem("salt-look") === (store["salt-look"] || null), `and the stored choice is left as it was (${tag})`);
     w.close();
   }
 

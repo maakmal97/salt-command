@@ -46,13 +46,18 @@ function drawsBack(rules) {
 }
 
 export async function run({ ok }) {
-  const desk = flat(sheetsOf(readFileSync(process.env.SALT_MASTER || new URL("../master/salt_command.html", import.meta.url), "utf8")));
+  const deskSrc = readFileSync(process.env.SALT_MASTER || new URL("../master/salt_command.html", import.meta.url), "utf8");
+  const desk = flat(sheetsOf(deskSrc));
+  /* 17 Dec 2026, the move to Ambient, the Desk (K1, K2): the Desk carries Ambient's tokens, whose rule this is, beside salt-ds's copy until K12
+     takes salt-ds out; B1 reads Ambient's block, the one that stays */
+  const ambAt = deskSrc.indexOf("/* ==== DESIGN ambient tokens:"), ambEnd = deskSrc.indexOf("/* ==== END DESIGN ambient tokens ==== */");
+  const deskAmb = flat(sheetsOf(ambAt >= 0 && ambEnd > ambAt ? "<style>" + deskSrc.slice(ambAt, ambEnd) + "</style>" : ""));
   const counter = flat(sheetsOf(landingPage("0000-0000", "nb-nonce")));
   const board = flat(sheetsOf(boardPage({ id: "nbguest", list: null }, "nb-nonce")));
   const admin = flat(sheetsOf(landingPage("", "nb-nonce", { master: "fixture-master", accounts: [] })));
   /* B1 */
-  const d = carries(desk);
-  ok(d.all >= 1, "B1.1 the Desk sets no scrollbar width on every element, important, at the top level: " + d.all);
+  const d = carries(deskAmb);
+  ok(d.all >= 1, "B1.1 the Desk sets no scrollbar width on every element, important, at the top level, by Ambient's rule: " + d.all);
   ok(d.kit >= 1, "B1.2 the Desk displays no WebKit scrollbar, important: " + d.kit);
   /* B2 */
   const c = carries(counter), b = carries(board), a = carries(admin);

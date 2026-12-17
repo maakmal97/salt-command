@@ -1,59 +1,69 @@
 [
-{
-"name": "the bar says where you are again",
-"find": "<div class=\"dhlive salt-deskbar__live\">\n",
-"replace": "<div class=\"dhlive salt-deskbar__live\"><div class=\"dhwhere salt-deskbar__where\" id=\"deskWhere\" aria-live=\"polite\"><span class=\"salt-deskbar__view\" id=\"dwView\">Today</span><span class=\"salt-deskbar__page\" id=\"dwPage\"></span></div>\n"
-},
-{
-"name": "a move to a view draws where you are",
-"find": "function railSubs(){\n",
-"replace": "function railSubs(){\n  if(curTab!=='today'&&!document.getElementById('dwView'))document.getElementById('deskbar').insertAdjacentHTML('beforeend','<span id=\"dwView\"></span>');\n"
-},
-{
-"name": "Now carries no figure",
-"find": "let h=chip('now','now','Now',rc.today||0,",
-"replace": "let h=chip('now','now','Now',0,"
-},
-{
-"name": "Approve shows off the cloud",
-"find": "  if(cloud){\n    h+=chip('wait'",
-"replace": "  if(true){\n    h+=chip('wait'"
-},
-{
-"name": "Approve goes elsewhere",
-"find": "href=\"admin\" target=\"_blank\"",
-"replace": "href=\"#approve\" target=\"_blank\""
-},
-{
-"name": "Approve counts nothing",
-"find": "rows=cloud?AP_DRAFTS.length:0",
-"replace": "rows=0"
-},
-{
-"name": "Approve never goes quiet",
-"find": "'<a class=\"dlact salt-deskbar__act'+(rows?'':' is-zero')",
-"replace": "'<a class=\"dlact salt-deskbar__act'"
-},
-{
-"name": "no alerts on the bar",
-"find": "    if(al)h+=chip('alerts'",
-"replace": "    if(false)h+=chip('alerts'"
-},
-{
-"name": "a chip goes nowhere",
-"find": "      else switchTab('today');};});}",
-"replace": "      };});}"
-},
-{
-"name": "/admin goes to Salt Admin's front",
-"file": "src/worker.js",
-"find": "u.hash = hash; ",
-"replace": ""
-},
-{
-"name": "/admin takes http",
-"file": "src/worker.js",
-"find": "if (u.protocol === \"https:\") {",
-"replace": "if (u.protocol) {"
-}
+  {
+    "name": "the head says where you are again",
+    "find": "<span class=\"dlive\" id=\"deskLive\"",
+    "replace": "<span id=\"deskWhere\"></span><span class=\"dlive\" id=\"deskLive\""
+  },
+  {
+    "name": "a move to a view draws where you are",
+    "find": "function deskLiveDraw(){\n",
+    "replace": "function deskLiveDraw(){\n  if(curTab!=='today'&&!document.getElementById('dwView'))document.getElementById('deskHead').insertAdjacentHTML('beforeend','<span id=\"dwView\"></span>');\n"
+  },
+  {
+    "name": "Now carries no figure",
+    "find": "let h=pill('now','Now',rc.today||0,",
+    "replace": "let h=pill('now','Now',0,"
+  },
+  {
+    "name": "a nought is not greyed",
+    "find": "(v?'':' data-zero')",
+    "replace": "''"
+  },
+  {
+    "name": "Approve shows off the cloud",
+    "find": "  if(cloud){\n    h+=pill('wait'",
+    "replace": "  if(true){\n    h+=pill('wait'"
+  },
+  {
+    "name": "Approve goes elsewhere",
+    "find": "href=\"admin\" target=\"_blank\"",
+    "replace": "href=\"#approve\" target=\"_blank\""
+  },
+  {
+    "name": "Approve counts nothing",
+    "find": "rows=cloud?AP_DRAFTS.length:0",
+    "replace": "rows=0"
+  },
+  {
+    "name": "the bell is not lit",
+    "find": "dlbell'+(al==='on'?' is-on':'')+'\"",
+    "replace": "dlbell\""
+  },
+  {
+    "name": "the bell opens nothing",
+    "find": " data-amb-open=\"deskAlerts\" data-dl=\"alerts\"",
+    "replace": " data-dl=\"alerts\""
+  },
+  {
+    "name": "the bell goes to To do too",
+    "find": "const k=b.dataset.dl;if(k==='alerts')return;b.onclick",
+    "replace": "const k=b.dataset.dl;b.onclick"
+  },
+  {
+    "name": "a pill goes nowhere",
+    "find": "b.onclick=()=>switchTab('today');});}",
+    "replace": "b.onclick=()=>{};});}"
+  },
+  {
+    "name": "/admin goes to Salt Admin's front",
+    "file": "src/worker.js",
+    "find": "u.hash = hash; ",
+    "replace": ""
+  },
+  {
+    "name": "/admin takes http",
+    "file": "src/worker.js",
+    "find": "if (u.protocol === \"https:\") {",
+    "replace": "if (u.protocol) {"
+  }
 ]

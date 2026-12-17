@@ -31,7 +31,7 @@ export async function run({ ok, pageWork }) {
 
     /* D3 */
     const d3 = String(w.eval("(function(){switchTab('today');var b=document.querySelector('#tabs [data-s=\"money\"]');if(!b)return 'no Money tab';"
-      + "var c=b.querySelector('.navct');if(!c){c=document.createElement('span');c.className='navct salt-rail__count';c.textContent='3';b.appendChild(c);}"
+      + "var c=b.querySelector('.amb-tab__count');if(!c){c=document.createElement('span');c.className='amb-tab__count';c.textContent='3';b.appendChild(c);}"   /* 17 Dec 2026 (K2): the dock's count */
       + "c.dispatchEvent(new MouseEvent('click',{bubbles:true}));return curTab;})()"));
     ok(d3 === "money", "D3: a tap on a rail tab's count opens that tab: " + d3);
 
