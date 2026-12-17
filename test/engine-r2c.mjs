@@ -6,9 +6,16 @@
  *   C2  setNow(null) gives the wall clock back (now() within a second of Date.now()), setNow returns what it replaced, and a value that is
  *       no instant is refused, leaving the clock as it was
  *   C3  a caller's own instant still wins over the set clock
+ *   C4  the engine has one read of the wall clock: one Date.now( under engine/, in now(), and no new Date(), Date() or performance.now
+ *   C5  nothing sets the clock outside engine/ and test/: no setNow( in src/, stmt/, tools/, or the master outside its ENGINE blocks
  * Every assertion is red under its own mutation (test/engine-r2c.mutations.json). Invented codes only. */
 import E from "../engine/position.mjs";
 import * as S from "../engine/stages.mjs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const J = JSON.stringify;
 const CODE = "ZZ1-AAA", DAY = "2026-11-18", A = "20261118" + "135922-aaaaaa";   /* two parts: the suite refuses a run of ten digits in a file */
@@ -57,13 +64,28 @@ export async function run({ ok }) {
     E.setNow(AT);
     try { E.setNow("no instant"); c2.refused = false; } catch (e) { c2.refused = true; }
     c2.kept = E.now() === atD.getTime();
+    E.setNow(0); try { E.setNow(new Date(AT)); c2.date = E.now() === atD.getTime(); } catch (e) { c2.date = "threw"; } E.setNow(AT);
+    try { E.setNow(9e15); c2.far = false; } catch (e) { c2.far = true; }
+    c2.farKept = E.now() === atD.getTime();
   } finally { E.setNow(was); }
   ok(c2.first === was && c2.back === Date.UTC(2031, 0, 1) && c2.wall < 1000, "C2: setNow returns what it replaced, and null gives the wall clock back: " + J(c2));
-  ok(c2.refused === true && c2.kept === true, "C2: a value that is no instant is refused and the clock stays as it was: " + J(c2));
+  ok(c2.refused === true && c2.kept === true && c2.date === true && c2.far === true && c2.farKept === true, "C2: a Date sets it, and a value that is no instant (a word, a figure past the last day a Date holds) is refused, the clock as it was: " + J(c2));
 
   /* C3 */
   let c3;
   try { E.setNow(AT); c3 = [S.klDate(new Date("2026-12-17T16:30:00Z")), S.payEntry(o, CODE, 10, "2026-11-20T03:00:00.000Z")]; } finally { E.setNow(was); }
   ok(c3[0] === "2026-12-18" && J(c3[1]) === J(S.payEntry(o, CODE, 10, "2026-11-20T03:00:00.000Z")) && !J(c3[1]).includes("2031"),
     "C3: a caller's own instant still wins over the set clock: " + J([c3[0], J(c3[1]).slice(0, 120)]));
+
+  /* C4 and C5: code with no comments, so a word in a note is not a read */
+  const code = (f) => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
+  const eng = readdirSync(join(REPO, "engine")).filter((f) => /\.mjs$/.test(f) && !/^wasm-binary|^qr\.mjs$/.test(f));
+  const reads = eng.flatMap((f) => { const t = code(join(REPO, "engine", f)); return [
+    ...[...t.matchAll(/Date\.now\(/g)].map(() => f + ": Date.now("), ...[...t.matchAll(/new Date\(\s*\)|(^|[^.\w])Date\(\s*\)|performance\.now\(/g)].map((m) => f + ": " + m[0].trim())]; });
+  ok(eng.length >= 10 && J(reads) === J(["position.mjs: Date.now("]) && /function now\(\)\{return NOW_AT!=null\?NOW_AT:Date\.now\(\);\}/.test(code(join(REPO, "engine", "position.mjs"))),
+    "C4: the engine reads the wall clock once, in now(): " + J({ files: eng.length, reads }));
+  const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? (n === "node_modules" ? [] : walk(p)) : /\.(m?js)$/.test(n) ? [p] : []; });
+  const setters = ["src", "stmt", "tools"].flatMap((d) => walk(join(REPO, d))).filter((f) => /setNow\(/.test(code(f))).map((f) => f.slice(REPO.length + 1));
+  const master = readFileSync(join(REPO, "master", "salt_command.html"), "utf8").replace(/\/\* ==== ENGINE (\w+):[\s\S]*?\/\* ==== END ENGINE \1 ==== \*\//g, "");
+  ok(setters.length === 0 && !/setNow\(/.test(master), "C5: nothing sets the engine's clock outside engine/ and test/: " + J({ setters, master: /setNow\(/.test(master) }));
 }

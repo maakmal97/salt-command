@@ -45362,6 +45362,7 @@ await (async () => {
     /* F1 (19 Oct 2026): the kept list carries ID() text, so the vault and the re-keys (vaultNames, revealed, newIds) are terms of the key now */
     SESSION_MEMO: "the kept answers themselves: made against badgeKey and dropped the moment a term of it moves",
     BOOK_STATE: "S2's counter (16 Dec 2026): raised by every writer of the book, read by nothing a figure is drawn from; DATA_STAMP and the lists' lengths already key the same writes",
+    NOW_AT: "the engine's set clock (Rust R2 (c), 18 Dec 2026): null on the page, where nothing calls setNow (the R2 (c) section holds that), so now() is the wall clock as Date.now() was",
     TASK_MEMO: "the memo a bare task opened, held only to tell a walk outside a render from one inside; RENDER_MEMO is its own term",
     newLocs: "titles only; the cached figures are numbers",
   };

@@ -7168,12 +7168,14 @@ function txUnpaidSince(s){
    value these sorts meet is an ISO day or an order id (digits, lower-case letters and dashes at fixed places), on which the two agree: the
    suite proves it on every such value in the book's history and the fixtures ("18 Dec 2026: Rust R2 (b)"). */
 /* 18 DEC 2026, RUST R2 (c): ONE CLOCK. Every read of the present inside the engine goes through now(), the wall clock's milliseconds
-   unless setNow has fixed it (a number of milliseconds, a Date or an ISO instant; null gives the wall clock back). The compiled engine
+   unless setNow has fixed it (a number of milliseconds, a Date or an ISO instant with its zone, since one without is read in the host's;
+   null gives the wall clock back; a figure past the last day a Date can hold is refused). Nothing but a test sets it: in a Worker one
+   isolate serves many requests, so a set clock would hold for all of them (the R2 (c) section refuses a setNow( outside engine/ and test/). The compiled engine
    keeps no clock of its own: its host hands it this one figure. A caller that passes its own instant is read as before. */
 let NOW_AT=null;
 function now(){return NOW_AT!=null?NOW_AT:Date.now();}
-function setNow(t){const was=NOW_AT;NOW_AT=t==null?null:(t instanceof Date?t.getTime():typeof t==='number'?t:new Date(t).getTime());
-  if(NOW_AT!=null&&!isFinite(NOW_AT)){NOW_AT=was;throw new Error('setNow: not an instant');}return was;}
+function setNow(t){const was=NOW_AT,v=t==null?null:new Date(t instanceof Date?t.getTime():t).getTime();
+  if(v!=null&&!isFinite(v))throw new Error('setNow: not an instant');NOW_AT=v;return was;}
 function textOrder(a,b){return a<b?-1:a>b?1:0;}
 function txHandSteps(s){
   const phys=txPhys(s);
