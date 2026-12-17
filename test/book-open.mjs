@@ -43,5 +43,19 @@ export async function run({ ok }) {
     "flour's board is his: RM200 for 1 unit, RM400 for 2.5 and RM750 for 5, ordered at those three sizes: " + J({ fixed: tr.fixed, grid: tr.grid }));
   ok(J(git.QUOTES.flour.tiers.map((t) => [t.qty, t.total])) === J([[6.25, 450], [12.5, 825]]) && git.QUOTES.flour.supplier === "SA5-BTR" && git.COST_RULE.flour.kind === "latestCogs",
     "SA5-BTR quotes flour at 6.25 unit for RM450 and 12.5 for RM825, and the book prices off its latest lot");
+  const SO = await import("../stmt/orders.js");
+  ok(SO.onStep(1, tr.grid) && SO.onStep(2.5, tr.grid) && SO.onStep(5, tr.grid) && !SO.onStep(2, tr.grid) && !SO.onStep(1.5, tr.grid) && !SO.onStep(0.5, tr.grid),
+    "a customer orders flour at 1, 2.5 or 5 units and no size between");
+  const E = (await import("../engine/pricing.mjs")).default;
+  const pol = { LADDER: { ...D.LADDER, ...(D.LADDER_BY.flour || {}) }, floorTo: D.RULES.floorTo, minPerUnit: 0, timePerOrder: 0, lotFloor: {}, tierRule: tr };
+  const C = { eff: 66, effEx: 66, landed: 66 };
+  const board = [1, 2.5, 5].map((q) => E.quoteAt(q, C, pol)), partner = [1, 2.5, 5].map((q) => E.quoteAt(q, C, pol, "partner"));
+  ok(J(board) === J([200, 400, 750]) && J(partner) === J([150, 375, 750]),
+    "the engine quotes flour's board as he set it on a cost of RM66 a unit, and a partner RM150 a unit: " + J({ board, partner }));
+  /* the base check before the import (Fable's H1): a tap the export carries that the base does not is a difference, named by key */
+  const base = JSON.parse(J(exported)); base.sales.pop();
+  const shuffled = { ...exported, sales: exported.sales.slice().reverse() };
+  ok(J(T.differs(base, exported)) === J(["sales"]) && T.differs(shuffled, exported).length === 0 && T.differs(exported, exported).length === 0,
+    "the base check names a key the export carries more than the Book's base, and reads a list as a set");
   ok(D.COST_MIN.flour === 6.25 && D.COST_MIN.oil === 5, "the fewest units a cost is read over: flour 6.25, oil 5 (his word of 17 Dec 2026): " + J(D.COST_MIN));
 }

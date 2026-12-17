@@ -7,5 +7,7 @@
  {"name":"put replaces the book with the registry alone","file":"tools/book-open.mjs","find":"  const out = { ...book };","replace":"  const out = { PRODUCTS: {}, PROD_ORDER: [] };"},
  {"name":"flour lettered F","file":"stmt/page.js","find":"gas: \"P\", flour: \"K\" };","replace":"gas: \"P\", flour: \"F\" };"},
  {"name":"flour's 2.5 at RM450","file":"engine/rules.mjs","find":"fixed:{\"1\":200,\"2.5\":400,\"5\":750}","replace":"fixed:{\"1\":200,\"2.5\":450,\"5\":750}"},
- {"name":"oil's minimum back at 10","file":"engine/rules.mjs","find":"const COST_MIN={salt:12.5, oil:5,","replace":"const COST_MIN={salt:12.5, oil:10,"}
+ {"name":"oil's minimum back at 10","file":"engine/rules.mjs","find":"const COST_MIN={salt:12.5, oil:5,","replace":"const COST_MIN={salt:12.5, oil:10,"},
+ {"name":"the base check reads a list in order","file":"tools/book-open.mjs","find":"JSON.stringify(v.map(canon).sort())","replace":"JSON.stringify(v.map(canon))"},
+ {"name":"the base check passes everything","file":"tools/book-open.mjs","find":".filter((k) => canon((a || {})[k]) !== canon((b || {})[k])).sort();","replace":".filter((k) => false);"}
 ]

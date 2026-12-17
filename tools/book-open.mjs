@@ -11,8 +11,13 @@
  *   2  the day's export (book-export.mjs --day): the Book compacted and written as ledger/book.json, which drops the git registry
  *   3  --put <file>         AFTER it: those entries put back on the exported book, nothing else changed, then booksync --sync. If the exported
  *                           book already opens the id the Book has it, so nothing is written and it says `held` (the step then skips the import).
- *   4  ledger.mjs, build, gate, then `book-load.mjs --import`: the Book's base becomes the export plus the new book. A tap booked after the
- *      compaction stays an open entry on top of the new base, as at every load, so nothing is lost.
+ *   4  --check-base         BEFORE the put: the Book's BASE (no open entries) read again and held against the export on disk. The export is the
+ *                           view, base and open entries; a tap booked between the compaction and the export's fetch is in the file and still open
+ *                           on the Book, so importing it as the base would book it twice (Fable's H1, 17 Dec 2026). Any difference refuses, by
+ *                           key name only, and nothing is imported: dispatch again.
+ *   5  ledger.mjs, build, gate, then `book-load.mjs --import`: the Book's base becomes the export plus the new book. A tap booked after the
+ *      check stays an open entry on top of the new base, as at every load, so nothing is lost. The workflow commits the export and the
+ *      opened book once, after the import, so a failure before it leaves git's registry where --take finds it (Fable's M1).
  * Every write is the book's own renderer. The log says the id and the keys, never a row. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -50,6 +55,14 @@ export function put(book, reg) {
   return { book: out, held: false };
 }
 
+/* a value with its keys sorted and every list read as a set of its members (the Book keeps no row order), for comparing two books */
+const canon = (v) => Array.isArray(v) ? JSON.stringify(v.map(canon).sort())
+  : v && typeof v === "object" ? "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}" : JSON.stringify(v);
+/** the book keys on which `a` and `b` differ, names only */
+export function differs(a, b) {
+  return [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].filter((k) => canon((a || {})[k]) !== canon((b || {})[k])).sort();
+}
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const a = process.argv.slice(2);
@@ -58,6 +71,15 @@ if (isMain) {
       const reg = take(JSON.parse(readFileSync(BOOK, "utf8")), a[1]);
       writeFileSync(a[2], JSON.stringify(reg));
       console.log("took " + reg.id + ": " + Object.keys(reg.maps).join(", ") + " and PROD_ORDER at " + reg.at);
+    } else if (a[0] === "--check-base") {
+      await import("./cloudflare.mjs");
+      const { fetchBookSource } = await import("./book-source.mjs");
+      const base = process.env.SALT_BASE || "https://salt-command.qyts8mh72kyg.workers.dev";
+      const got = await fetchBookSource(base, process.env, { view: false });
+      if (got.error) throw new Error("the Book's base was not read: " + got.error);
+      const d = differs(got.book, JSON.parse(readFileSync(BOOK, "utf8")));
+      if (d.length) throw new Error("the Book's base is not the export (an entry was booked while it ran), so nothing is imported; dispatch again. Keys: " + d.join(", "));
+      console.log("the Book's base is the export: nothing open in between");
     } else if (a[0] === "--put" && a[1]) {
       const reg = JSON.parse(readFileSync(a[1], "utf8"));
       const r = put(JSON.parse(readFileSync(BOOK, "utf8")), reg);
@@ -66,7 +88,7 @@ if (isMain) {
       execFileSync(process.execPath, [resolve(REPO, "tools", "booksync.mjs"), "--sync"], { stdio: "inherit" });
       console.log("put " + reg.id + " back on the exported book: " + Object.keys(reg.maps).join(", ") + " and PROD_ORDER");
     } else {
-      console.error("usage: node tools/book-open.mjs --take <id> <file> | --put <file>");
+      console.error("usage: node tools/book-open.mjs --take <id> <file> | --check-base | --put <file>");
       process.exit(2);
     }
   } catch (e) { console.error("REFUSED: " + (e && e.message || e)); process.exit(1); }
