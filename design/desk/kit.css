@@ -1,0 +1,7 @@
+/* design/desk/kit.css: THE DESK'S OWN LAYER OVER AMBIENT, THE KIT (17 Dec 2026, the move to Ambient, the Desk; K1 of the plan of
+   22 Nov 2026). The Desk wears Ambient's parts beside salt-ds until each place is redrawn; each place keeps its own file in
+   design/desk/ (today, money, stock, pricing, network, record, names) and this one holds what every place shares. A layer file reads
+   --amb-* tokens only and names no colour: tools/designsync.mjs refuses one, and carries each file into the master as its own
+   DESIGN desk block after Ambient's parts. A part Ambient lacks is added in Code/ambient-ds first, never drawn here. */
+
+/* nothing yet: the shell's rules arrive with K2 */

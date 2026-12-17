@@ -52782,6 +52782,56 @@ await (async () => {
   } finally { rmSync(ds, { recursive: true, force: true }); }
 })();
 
+section("The move to Ambient, the Desk (K1, 17 Dec 2026): Ambient stands beside salt-ds in the master, each block its file");
+await (async () => {
+  /* K1 of the plan of 22 Nov 2026: the master carries Ambient's tokens, parts, script and glyphs from the files tools/ambientsync.mjs
+     pulls for Salt Admin and the Counter, and the Desk's own layer as a file a place under design/desk/, which names no colour.
+     The tokens stand before salt-ds, so salt-ds's own :root (its color-scheme) still wins until K12; the parts and the layer stand
+     after the desk layer; the script stands before the Desk's own; the glyphs straight after <body>. The refusals are proved on a
+     copy of the checkout (DESIGNSYNC_REPO), never here. */
+  const m = readFileSync(process.env.SALT_MASTER || join(REPO, "master", "salt_command.html"), "utf8");
+  const at = (s) => m.indexOf(s);
+  const tok = at("/* ==== DESIGN ambient tokens:"), fonts = at("/* ==== DESIGN fonts:"), base = at("/* ==== DESIGN base:"),
+    desk = at("/* ==== DESIGN desk: generated from design/desk.css"), parts = at("/* ==== DESIGN ambient: generated"),
+    kit = at("/* ==== DESIGN desk kit:"), close = at("</style>");
+  ok(tok > 0 && tok < fonts && fonts < base && base < desk && desk < parts && parts < kit && kit < close,
+    "the master's style: Ambient's tokens, then salt-ds's fonts and base, the desk layer, Ambient's parts, then the Desk's Ambient layer: " + [tok, fonts, base, desk, parts, kit, close].join(" < "));
+  const js = at("/* ==== DESIGN ambient js:"), eng = at("<script>\n/* ==== ENGINE rules:");
+  ok(js > close && eng > js && m.slice(js - 9, js) === "<script>\n" && m.indexOf("</script>", js) < eng,
+    "Ambient's script stands in its own script element straight before the Desk's own");
+  ok(/<body[^>]*>\n<!-- ==== DESIGN icons:/.test(m) && m.includes('<symbol id="amb-close"'), "Ambient's glyphs stand straight after <body>");
+  const built = readFileSync(join(REPO, "public", "desk.html"), "utf8");
+  ok(built.includes("self.Ambient = {") && built.includes('class="amb-sprite"'), "the built desk carries Ambient's script and glyphs");
+  const { tmpdir } = await import("node:os");
+  const { cpSync } = await import("node:fs");
+  const repo = join(tmpdir(), "designsync-k1-" + process.pid);
+  rmSync(repo, { recursive: true, force: true });
+  mkdirSync(join(repo, "master"), { recursive: true });
+  mkdirSync(join(repo, "public"), { recursive: true });
+  cpSync(join(REPO, "master", "salt_command.html"), join(repo, "master", "salt_command.html"));
+  cpSync(join(REPO, "design"), join(repo, "design"), { recursive: true });
+  cpSync(join(REPO, "public", "fonts"), join(repo, "public", "fonts"), { recursive: true });
+  const check = () => spawnSync(process.execPath, [join(REPO, "tools", "designsync.mjs"), "--check"], { cwd: REPO, encoding: "utf8", env: { ...process.env, DESIGNSYNC_REPO: repo } });
+  const kitCss = join(repo, "design", "desk", "kit.css"), mc = join(repo, "master", "salt_command.html");
+  try {
+    const level = check();
+    ok(level.status === 0 && /ok\s+ambient tokens:/.test(level.stdout) && /ok\s+ambient js:/.test(level.stdout) && /ok\s+icons:/.test(level.stdout) && /ok\s+desk kit:/.test(level.stdout),
+      "designsync --check: green on a copy, every Ambient block and the Desk's layer its file: " + level.stdout.split("\n").filter((l) => /FAIL/.test(l)).join(" | "));
+    const kitText = readFileSync(kitCss, "utf8");
+    writeFileSync(kitCss, kitText + "\n.probe { color: #123456; }\n");
+    const painted = check();
+    ok(painted.status === 1 && /FAIL\s+desk kit:.*names a colour/.test(painted.stdout), "designsync --check: red when a Desk layer file names a colour");
+    writeFileSync(kitCss, kitText);
+    const mText = readFileSync(mc, "utf8");
+    writeFileSync(mc, mText.replace("self.Ambient = {", "self.Ambient = { probe: 1,"));
+    const edited = check();
+    ok(edited.status === 1 && /FAIL\s+ambient js:/.test(edited.stdout), "designsync --check: red when the master's Ambient script is edited in place");
+    writeFileSync(mc, mText.replace("</style>", "/* ==== DESIGN desk ghost: generated from design/desk/ghost.css by tools/designsync.mjs. Edit the file, never this block. ==== */\n/* ==== END DESIGN desk ghost ==== */\n</style>"));
+    const ghost = check();
+    ok(ghost.status === 1 && /FAIL\s+desk ghost:/.test(ghost.stdout), "designsync --check: red on a DESIGN desk block whose layer file is gone");
+  } finally { rmSync(repo, { recursive: true, force: true }); }
+})();
+
 section("Book S2a: the shadow Book loads once, stamps booked_at, holds every row, and nothing reads it (18 Oct 2026)");
 await (async () => {
   const { Book, prepare, canon } = await import("../src/book.js");

@@ -25,14 +25,26 @@
  *   node tools/designsync.mjs --check   exit 1 if either block in the master is not its file
  *   node tools/designsync.mjs --drift   exit 1 if design/ is not the design system checkout's files
  *
+ *   17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K1 of the plan of 22 Nov 2026): Ambient stands beside salt-ds in the master,
+ *   from the files tools/ambientsync.mjs pulls for Salt Admin and the Counter, so all three surfaces carry one copy:
+ *   DESIGN ambient tokens  design/ambient/app.css's tokens block   before the fonts and the base, so salt-ds's own
+ *                                                                    :root (its color-scheme) still wins until K12
+ *   DESIGN ambient         design/ambient/ambient.css              the parts, after the desk layer
+ *   DESIGN desk <name>     design/desk/<name>.css                  the Desk's Ambient layer, a file a place, after
+ *                                                                    the parts; tokens only, never a colour
+ *   DESIGN ambient js      design/ambient/ambient.js               its own <script>, before the Desk's
+ *   DESIGN icons           design/ambient/icons.svg                straight after <body>
+ *   salt-ds stays until K12, so no page breaks before its place is redrawn.
+ *
  * THE FILES ARE THE SOURCE. Edit design/desk.css, or the design system and then --pull; run
  * --sync; build. An edit inside the markers is overwritten by the next --sync and fails
  * --check in CI until then. */
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+/* DESIGNSYNC_REPO points the tool at a copy of the checkout, so the suite proves its refusals on a copy and never here */
+const REPO = resolve(process.env.DESIGNSYNC_REPO || resolve(dirname(fileURLToPath(import.meta.url)), ".."));
 const MASTER = resolve(REPO, "master", "salt_command.html");
 const DS_ROOT = resolve(process.env.SALT_DS || resolve(REPO, "..", "salt-ds"));
 const DS_SRC = resolve(DS_ROOT, "src", "styles.css");
@@ -53,7 +65,57 @@ const BLOCKS = [
     end: "/* ==== END DESIGN fonts ==== */" },
 ];
 const text = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n").replace(/\n+$/, "");
-const blockFor = (b) => b.begin + "\n" + text(b.file) + "\n" + b.end;
+
+/* ---- Ambient beside salt-ds (17 Dec 2026, K1) ---- */
+const AMB = resolve(REPO, "design", "ambient");
+const LAYER = resolve(REPO, "design", "desk");
+const TOK_BEGIN = "/* ==== DESIGN tokens: generated from Code/ambient-ds src/tokens.css by tools/designsync.mjs --pull. Edit the design system, --pull; never this block. ==== */";
+const TOK_END = "/* ==== END DESIGN tokens ==== */";
+/* the tokens Salt Admin and the Counter carry, cut from between app.css's own markers, so the master holds no second set of markers */
+function ambTokens() {
+  const css = text(resolve(AMB, "app.css")), i = css.indexOf(TOK_BEGIN), j = css.indexOf(TOK_END);
+  if (i < 0 || j < i) throw new Error("design/ambient/app.css carries no DESIGN tokens block: run node tools/ambientsync.mjs --pull");
+  return css.slice(i + TOK_BEGIN.length, j).replace(/^\n+|\n+$/g, "");
+}
+/* the Desk's layer: a file a place, kit first, then the places in the order the rail names them, then any other alphabetically */
+const PLACE_ORDER = ["kit", "today", "money", "stock", "pricing", "network", "record", "names"];
+function layerFiles() {
+  if (!existsSync(LAYER)) return [];
+  const names = readdirSync(LAYER).filter((f) => f.endsWith(".css")).map((f) => f.slice(0, -4));
+  const rank = (n) => { const r = PLACE_ORDER.indexOf(n); return r < 0 ? PLACE_ORDER.length : r; };
+  return names.sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
+}
+/* a layer file reads --amb-* tokens only: a hex, rgb() or hsl() outside a comment is a colour typed here, refused */
+const COLOUR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(|\boklab\(/;
+const layerColour = (css) => COLOUR.test(css.replace(/\/\*[\s\S]*?\*\//g, ""));
+const AMB_BLOCKS = [
+  { name: "ambient tokens", read: ambTokens, at: "before-fonts",
+    begin: "/* ==== DESIGN ambient tokens: generated from design/ambient/app.css (Ambient, pulled by tools/ambientsync.mjs) by tools/designsync.mjs. Edit Ambient, --pull, --sync; never this block. ==== */",
+    end: "/* ==== END DESIGN ambient tokens ==== */" },
+  { name: "ambient", read: () => text(resolve(AMB, "ambient.css")), at: "style-foot",
+    begin: "/* ==== DESIGN ambient: generated from design/ambient/ambient.css (Ambient, pulled by tools/ambientsync.mjs) by tools/designsync.mjs. Edit Ambient, --pull, --sync; never this block. ==== */",
+    end: "/* ==== END DESIGN ambient ==== */" },
+  ...layerFiles().map((n) => ({ name: "desk " + n, file: resolve(LAYER, n + ".css"), at: "style-foot", layer: true,
+    begin: `/* ==== DESIGN desk ${n}: generated from design/desk/${n}.css by tools/designsync.mjs. Edit the file, never this block. ==== */`,
+    end: `/* ==== END DESIGN desk ${n} ==== */` })),
+  { name: "ambient js", read: () => text(resolve(AMB, "ambient.js")), at: "script",
+    begin: "/* ==== DESIGN ambient js: generated from design/ambient/ambient.js (Ambient, pulled by tools/ambientsync.mjs) by tools/designsync.mjs. Edit Ambient, --pull, --sync; never this block. ==== */",
+    end: "/* ==== END DESIGN ambient js ==== */" },
+  { name: "icons", read: () => text(resolve(AMB, "icons.svg")), at: "body",
+    begin: "<!-- ==== DESIGN icons: generated from design/ambient/icons.svg (Ambient, pulled by tools/ambientsync.mjs) by tools/designsync.mjs. Edit Ambient, --pull, --sync; never this block. ==== -->",
+    end: "<!-- ==== END DESIGN icons ==== -->" },
+];
+BLOCKS.push(...AMB_BLOCKS);
+const blockFor = (b) => b.begin + "\n" + (b.read ? b.read() : text(b.file)) + "\n" + b.end;
+const label = (b) => b.file ? b.file.slice(REPO.length + 1).replace(/\\/g, "/") : "its Ambient file";
+/* where a block goes the first time it is written */
+function firstPlace(master, b) {
+  if (b.at === "before-fonts") { const f = locate(master, BLOCKS[2]); if (!f) throw new Error("no DESIGN fonts block to stand before"); return f.i; }
+  if (b.at === "script") { const k = master.indexOf("<script>\n/* ==== ENGINE rules:"); if (k < 0) throw new Error("no ENGINE rules script to stand before"); return k; }
+  if (b.at === "body") { const m = /<body[^>]*>\n/.exec(master); if (!m) throw new Error("no <body> in the master"); return m.index + m[0].length; }
+  const c = master.indexOf("</style>"); if (c < 0) throw new Error("no </style> in the master"); return c;
+}
+const wrapFirst = (b, block) => b.at === "script" ? "<script>\n" + block + "\n</script>\n" : block + "\n";
 
 function locate(master, b) {
   const i = master.indexOf(b.begin);
@@ -106,8 +168,13 @@ if (mode === "--check") {
   for (const b of BLOCKS) {
     const at = locate(master, b);
     if (!at) { console.log(`  FAIL  ${b.name}: no DESIGN ${b.name} block in the master. Run: node tools/designsync.mjs --sync`); bad++; continue; }
-    if (master.slice(at.i, at.j).replace(/\r\n/g, "\n") !== blockFor(b)) { console.log(`  FAIL  ${b.name}: the master's block is not ${b.file.slice(REPO.length + 1).replace(/\\/g, "/")}. Run: node tools/designsync.mjs --sync`); bad++; }
+    if (master.slice(at.i, at.j).replace(/\r\n/g, "\n") !== blockFor(b)) { console.log(`  FAIL  ${b.name}: the master's block is not ${label(b)}. Run: node tools/designsync.mjs --sync`); bad++; }
     else console.log(`  ok    ${b.name}: the master's DESIGN ${b.name} block is the file, byte for byte`);
+    if (b.layer && layerColour(text(b.file))) { console.log(`  FAIL  ${b.name}: ${label(b)} names a colour; the Desk's layer reads --amb-* tokens only`); bad++; }
+  }
+  /* a DESIGN desk <name> block whose file is gone is a place left behind */
+  for (const m of master.matchAll(/\/\* ==== DESIGN desk ([a-z0-9-]+): generated from design\/desk\//g)) {
+    if (!layerFiles().includes(m[1])) { console.log(`  FAIL  desk ${m[1]}: a DESIGN desk ${m[1]} block in the master with no design/desk/${m[1]}.css. Take the block out`); bad++; }
   }
   for (const f of FONT_FILES) {
     const src = resolve(FONTS_SRC, f), pub = resolve(FONTS_PUB, f);
@@ -120,7 +187,9 @@ if (mode === "--sync") {
   for (const b of BLOCKS) {
     const at = locate(master, b);
     const block = blockFor(b);
+    if (b.layer && layerColour(text(b.file))) throw new Error(`${label(b)} names a colour; the Desk's layer reads --amb-* tokens only`);
     if (at) master = master.slice(0, at.i) + block + master.slice(at.j);
+    else if (b.at) { const k = firstPlace(master, b); master = master.slice(0, k) + wrapFirst(b, block) + master.slice(k); }
     else {
       /* first time: a layer goes at the foot of the stylesheet, so it wins; the fonts go before
          the base, because the desk layer's place is the foot and the suite holds it there */
