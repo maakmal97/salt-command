@@ -136,5 +136,53 @@
 "file": "stmt/page.js",
 "find": "then(function(r){ if(!r) return sw.register(",
 "replace": "then(function(r){ return sw.register("
+},
+{
+"name": "the Counter's worker leaves a phone with no signal to the browser's error",
+"file": "stmt/sw.js",
+"find": ".catch(function(){ return offline(); })",
+"replace": ""
+},
+{
+"name": "Salt Admin's worker leaves a device with no signal to the browser's error",
+"file": "stmt/admin-sw.js",
+"find": ".catch(function(){ return offline(); })",
+"replace": ""
+},
+{
+"name": "the offline page opens its policy to scripts",
+"file": "stmt/maintenance.js",
+"find": "export const OFFLINE_CSP = \"default-src 'none'; style-src 'unsafe-inline'\";",
+"replace": "export const OFFLINE_CSP = \"default-src 'none'; style-src 'unsafe-inline'; script-src 'self'\";"
+},
+{
+"name": "the offline page is kept by a cache",
+"file": "stmt/sw.js",
+"find": "'cache-control': 'no-store'",
+"replace": "'cache-control': 'max-age=86400'"
+},
+{
+"name": "the offline page has no Try again",
+"file": "stmt/admin-sw.js",
+"find": "{ href: \"\", text: ADMIN_OFFLINE[2] }",
+"replace": "null"
+},
+{
+"name": "the offline page wears a mood that turns",
+"file": "stmt/maintenance.js",
+"find": "'<div class=\"amb-shell\" data-mood=\"slate\">",
+"replace": "'<div class=\"amb-shell\" data-mood=\"lagoon\">"
+},
+{
+"name": "the Counter's manifest offers no shortcuts",
+"file": "stmt/worker.js",
+"find": "shortcuts: [[\"sc.again\", \"#again\"], [\"sc.thread\", \"#thread\"]]",
+"replace": "nocuts: [[\"sc.again\", \"#again\"], [\"sc.thread\", \"#thread\"]]"
+},
+{
+"name": "Salt Admin's Chat shortcut points nowhere a banner opens",
+"file": "stmt/admin-sw.js",
+"find": "[\"Chat\", \"#customers/messages\"]",
+"replace": "[\"Chat\", \"#chat\"]"
 }
 ]

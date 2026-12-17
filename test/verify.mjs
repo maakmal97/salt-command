@@ -9571,7 +9571,7 @@ await (async () => {
   const swOnFetch = (swTxt.match(/addEventListener\('fetch'[^\n]*/g) || []);
   ok(sw.status === 200 && /javascript/.test(sw.headers.get("content-type")) && /showNotification/.test(swTxt)
     && swFetches === 2 && /fetch\('bulletin'/.test(swTxt)
-    && swOnFetch.length === 1 && swOnFetch[0] === "addEventListener('fetch', function(e){ if (e.request.mode === 'navigate') e.respondWith(fetch(e.request)); });"
+    && swOnFetch.length === 1 && swOnFetch[0] === "addEventListener('fetch', function(e){ if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(function(){ return offline(); })); });"
     && swCache.length === 0
     && !/[.](put|add|addAll)\(/.test(swTxt),
     "/sw.js is served as script, shows a banner on a push, reads the public notice and nothing else, "
