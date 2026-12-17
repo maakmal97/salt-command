@@ -145,9 +145,9 @@
   "replace": "  const full=false;"
  },
  {
-  "name": "C2.1 the Their % table returns",
-  "find": "  <h2 style=\"margin-top:18px\">Their % <span class=\"rule\"></span></h2>\n  ${pctLine()}",
-  "replace": "  <h2 style=\"margin-top:18px\">Their % <span class=\"rule\"></span></h2>\n  ${pctLine()}<table class=\"salt-table tiertab\"><tr><td>x</td></tr></table>"
+  "name": "C2.1 the Their % table returns (re-aimed 17 Dec 2026, K10: the style is a class)",
+  "find": "  <h2 class=\"dmt4\">Their % <span class=\"rule\"></span></h2>\n  ${pctLine()}",
+  "replace": "  <h2 class=\"dmt4\">Their % <span class=\"rule\"></span></h2>\n  ${pctLine()}<table class=\"amb-table tiertab\"><tr><td>x</td></tr></table>"
  },
  {
   "name": "C2.1 every customer counted as holding a %",

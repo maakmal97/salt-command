@@ -169,23 +169,23 @@ export async function runF12({ ok }) {
       return {msg:msg,prod:after.p===keep,fresh:after.s===currentStock&&after.a===arGross};})()`);
     ok(thrown.msg === "probe" && thrown.prod && thrown.fresh, "a reader that throws mid-way still leaves the book in view and its walk as they were: " + JSON.stringify(thrown));
 
-    /* 4. every width is read before any class is written */
+    /* 4. every width is read before any class is written.
+       17 Dec 2026, the move to Ambient, the Desk (K10): the scroll fade retired with wrapTables; a table with no room stacks as
+       Ambient's amb-table--stack, which is a class and a label per cell and reads no width at all. Re-aimed: stacking a place's
+       tables reads no layout, and leaves every table stacked. */
     const fade = rd(`(function(){
-      switchTab('people');   /* 99 tables, none in a closed card (Network's are all in closed ones) */
+      switchTab('people');
       var log=[],E=Element.prototype;
-      var defs=['scrollWidth','clientWidth','scrollLeft'].map(function(n){var d=Object.getOwnPropertyDescriptor(E,n);
-        Object.defineProperty(E,n,{configurable:true,get:function(){if(this.classList&&this.classList.contains('tscroll'))log.push('r');return n==='scrollWidth'?500:n==='clientWidth'?300:0;}});return [n,d];});
-      var T=DOMTokenList.prototype,ot=T.toggle;
-      T.toggle=function(c){if(c==='more'||c==='morel')log.push('w');return ot.apply(this,arguments);};
-      var n=[].filter.call(document.querySelectorAll('.sec.on .tscroll'),function(x){return !x.closest('details:not([open])');}).length;
-      document.querySelectorAll('.sec.on .tscroll').forEach(function(x){x.classList.remove('more');x.classList.remove('morel');});
-      log.length=0;
-      try{wrapTables();}finally{T.toggle=ot;defs.forEach(function(d){if(d[1])Object.defineProperty(E,d[0],d[1]);else delete E[d[0]];});}
-      var firstW=log.indexOf('w'),lastR=log.lastIndexOf('r');
-      var more=[].filter.call(document.querySelectorAll('.sec.on .tscroll'),function(x){return !x.closest('details:not([open])');}).every(function(x){return x.classList.contains('more')&&!x.classList.contains('morel');});
-      return {tables:n,reads:log.filter(function(c){return c==='r';}).length,writes:log.filter(function(c){return c==='w';}).length,firstW:firstW,lastR:lastR,more:more};})()`);
-    ok(fade.tables >= 5 && fade.reads >= fade.tables * 3 && fade.writes >= fade.tables && fade.firstW > fade.lastR && fade.more,
-      "the scroll fade reads every table's widths first, then writes the classes (more where wider than the box): " + JSON.stringify(fade));
+      var defs=['scrollWidth','clientWidth','scrollLeft','offsetWidth'].map(function(n){var d=Object.getOwnPropertyDescriptor(E,n)||Object.getOwnPropertyDescriptor(HTMLElement.prototype,n);
+        Object.defineProperty(E,n,{configurable:true,get:function(){log.push(n);return 0;}});return [n,Object.getOwnPropertyDescriptor(E,n)===undefined?null:d];});
+      var gb=E.getBoundingClientRect;E.getBoundingClientRect=function(){log.push('rect');return gb.apply(this,arguments);};
+      document.querySelectorAll('.sec.on table.amb-table--stack').forEach(function(t){t.classList.remove('amb-table--stack');});
+      var n=document.querySelectorAll('.sec.on table.amb-table:not(.amb-table--wide)').length;
+      try{stackTables();}finally{E.getBoundingClientRect=gb;defs.forEach(function(d){delete E[d[0]];});}
+      var stacked=document.querySelectorAll('.sec.on table.amb-table--stack').length;
+      return {tables:n,stacked:stacked,reads:log.length};})()`);
+    ok(fade.tables >= 3 && fade.reads === 0 && fade.stacked === fade.tables,
+      "stacking a place's tables reads no width and leaves every one stacked by Ambient's class: " + JSON.stringify(fade));
 
     /* ---------------------------------------------------------------- F2 */
     /* a recording library: a chart is an object with its canvas and its config, and can be told it is gone */
@@ -341,7 +341,10 @@ export async function runF3({ ok }) {
         window.Chart=function(c,cfg){window.__ch++;this.canvas=c;this.cfg=cfg;this.destroy=function(){};};window.Chart.register=function(){};
         window.Chart.defaults={font:{},animation:{},plugins:{tooltip:{},legend:{labels:{}}},elements:{line:{},point:{}}};
         window.__odp=drawPass;drawPass=function(t,e){window.__tabs.push(t);return window.__odp.apply(this,arguments);};
-        window.__otf=tscrollFadeAll;tscrollFadeAll=function(l){window.__fade++;return window.__otf.apply(this,arguments);};
+        /* 17 Dec 2026 (K10): the table step is stackTables now (the fade retired); a tap stacks its tables at once, which reads no
+           width, so only the step that follows the paint is counted here: a call from inside the tap's own switchTab is not */
+        window.__inTap=0;window.__ost=switchTab;switchTab=function(){window.__inTap++;try{return window.__ost.apply(this,arguments);}finally{window.__inTap--;}};
+        window.__otf=stackTables;stackTables=function(){if(!window.__inTap)window.__fade++;return window.__otf.apply(this,arguments);};
         window.__onc=navCounts;navCounts=function(){window.__nc++;return window.__onc.apply(this,arguments);};
         window.__oa=allActionsNow;allActionsNow=function(){window.__walks++;return window.__oa.apply(this,arguments);};
         window.__zero=function(){window.__ch=0;window.__tabs=[];window.__fade=0;window.__nc=0;window.__walks=0;};
@@ -358,9 +361,9 @@ export async function runF3({ ok }) {
       /* 1. a tap's synchronous path draws no chart, counts no rail and reads no table's width; its text is in the page */
       const sync = vr(`(function(){switchTab('pricing');var s=document.querySelector('.sec.on');
         return {charts:__ch,tabs:__tabs,fades:__fade,counts:__nc,frames:__frames.length,text:s.querySelectorAll('.vpart h1,.vpart .dsc,.vpart table').length>0,
-        canvases:s.querySelectorAll('canvas').length,wrapped:s.querySelectorAll('.tscroll').length};})()`);
+        canvases:s.querySelectorAll('canvas').length,wrapped:s.querySelectorAll('table.amb-table--stack').length};})()`);
       ok(sync.charts === 0 && sync.tabs.length === 0 && sync.counts === 0 && sync.fades === 0 && sync.text && sync.canvases > 0 && sync.wrapped > 0 && sync.frames === 1,
-        "a tap writes the part's text, its canvases and its table wrappers and asks for one frame, and draws no chart, runs no draw pass, counts no rail and reads no table's width: " + JSON.stringify(sync));
+        "a tap writes the part's text, its canvases and its stacked tables (17 Dec 2026, K10: stacked, not wrapped) and asks for one frame, and draws no chart, runs no draw pass, counts no rail and reads no table's width: " + JSON.stringify(sync));
 
       /* 2. nothing runs until a frame has been painted; then each step has a task of its own, in order: charts, fades, count */
       v.eval("__drain();");

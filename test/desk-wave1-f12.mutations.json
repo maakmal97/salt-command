@@ -55,9 +55,9 @@
     "replace": "order=live"
   },
   {
-    "name": "the fade reads and writes a table at a time",
-    "find": "const read=list.map(w=>({w,sw:w.scrollWidth,cw:w.clientWidth,sl:w.scrollLeft}));",
-    "replace": "const read=list.map(w=>({w,get sw(){return w.scrollWidth;},get cw(){return w.clientWidth;},get sl(){return w.scrollLeft;}}));"
+    "name": "the fade reads and writes a table at a time (re-aimed 17 Dec 2026, K10: the fade retired; stacking reads no width)",
+    "find": "    const hr=t.tHead&&t.tHead.rows.length?",
+    "replace": "    void t.scrollWidth;const hr=t.tHead&&t.tHead.rows.length?"
   },
   {
     "name": "the library arriving renders the part again",

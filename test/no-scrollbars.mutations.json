@@ -48,10 +48,10 @@
   "replace": ".rail{scrollbar-width:initial !important;position:sticky;top:22px;"
  },
  {
-  "name": "B3.1 the Desk tables draw a WebKit bar",
+  "name": "B3.1 the Desk's chart box draws a WebKit bar (re-aimed 17 Dec 2026, K10: the table wrap retired)",
   "file": "master/salt_command.html",
-  "find": ".tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}",
-  "replace": ".tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}\n.tscroll::-webkit-scrollbar{height:6px;}"
+  "find": "  .chartbox{max-width:100%;overflow-x:auto;}",
+  "replace": "  .chartbox{max-width:100%;overflow-x:auto;}\n  .chartbox::-webkit-scrollbar{height:6px;}"
  },
  {
   "name": "B3.2 the Counter colours a bar (re-aimed 17 Nov 2026, the second red fix)",
@@ -72,10 +72,10 @@
   "replace": "max-height:calc(100dvh - 44px - var(--safetop));overscroll-behavior:contain;}"
  },
  {
-  "name": "B4.1 the Desk tables no longer slide",
+  "name": "B4.1 the Desk's tables slide again (re-aimed 17 Dec 2026, K10)",
   "file": "master/salt_command.html",
-  "find": ".tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}",
-  "replace": ".tscroll{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}"
+  "find": "  .chartbox{max-width:100%;overflow-x:auto;}",
+  "replace": "  .chartbox{max-width:100%;overflow-x:auto;}\n  .tscroll{overflow-x:auto;}"
  },
  {
   "name": "B4.2 Salt Admin's screen no longer scrolls",

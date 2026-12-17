@@ -18,10 +18,10 @@
   "replace": ""
  },
  {
-  "name": "D5: the chart's role labels drop to 10px again",
+  "name": "D5: the chart's role labels drop under the caption (re-aimed 17 Dec 2026, K10)",
   "file": "master/salt_command.html",
-  "find": "<div style=\"font-size:10.5px;color:${bc};font-weight:700;letter-spacing:.4px\">${title}</div>",
-  "replace": "<div style=\"font-size:10px;color:${bc};font-weight:700;letter-spacing:.4px\">${title}</div>"
+  "find": ".desk .nnode__t { font-size: var(--amb-text-caption);",
+  "replace": ".desk .nnode__t { font-size: 10px;"
  },
  {
   "name": "D6: Save as JPG is a pill restyled inline again",

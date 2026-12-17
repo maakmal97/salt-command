@@ -39,7 +39,11 @@ export async function run({ ok }) {
      them, since a box fixed at 180px dropped nine of 14 labels and drew every bar under 5px (measured in Chromium at 390, 1180, 1440 and 1920); its
      legend reads Bought, Sold for you, Brought you, to match the head "bought, sold for you, brought you". Chart.js is stubbed, as test/desk-wave1.mjs
      stubs it: the config the chart would be built from is read, not a picture */
-  const boxH = (h) => { const m = /class="chartbox" style="height:(\d+)px"><canvas id="nwPartnerChart"/.exec(h); return m ? +m[1] : 0; };
+  /* 17 Dec 2026, the move to Ambient, the Desk (K10): the box's height is a class of design/desk/kit.css (drowsN, 18px a row over 90px), not
+     a style; re-aimed: the class is read from the markup and its height from the rule the master carries */
+  const masterText = (await import("node:fs")).readFileSync(process.env.SALT_MASTER || new URL("../master/salt_command.html", import.meta.url), "utf8");
+  const boxH = (h) => { const m = /class="chartbox (drows\d+)"><canvas id="nwPartnerChart"/.exec(h); if (!m) return 0;
+    const r = new RegExp("\\.desk \\." + m[1] + " \\{ height: (\\d+)px; \\}").exec(masterText); return r ? +r[1] : 0; };
   const h1 = boxH(html);
   w.eval("roster.push('CP9-ZED');associates.push('CP9-ZED');recompute();");
   const ns2 = rd("networkStats().length"), h2 = boxH(String(w.eval("tabNetwork()")));

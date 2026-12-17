@@ -12607,10 +12607,12 @@ await (async () => {
         if (i < 0) continue;
         const row = html.slice(i, html.indexOf("</tr>", i));
         checked++;
-        const quietCrim = /bought \d+d ago/.test(row) && /var\(--crim\)'?">bought/.test(row.replace(/\s+/g, " "));
+        /* 17 Dec 2026, the move to Ambient, the Desk (K10): the alarm's colour is Ambient's amb-neg class on the line, where a style set
+           var(--crim) before; re-aimed: the class is read, and stands for var(--crim) as the rule speaks */
+        const quietCrim = /bought \d+d ago/.test(row) && /class="[^"]*\bamb-neg\b[^"]*">bought/.test(row.replace(/\s+/g, " "));
         const wantQuiet = s.quiet > 30 && !s.defaults && s.share >= 25;
         if (quietCrim !== wantQuiet) wrong.push(`${p}/${s.id} quiet ${s.quiet}d share ${s.share}% defaults ${s.defaults}: drawn ${quietCrim}, rule ${wantQuiet}`);
-        const fillCrim = new RegExp("color:var\\(--crim\\)\">" + (s.fill == null ? "-" : s.fill + "%")).test(row);
+        const fillCrim = new RegExp("class=\"[^\"]*\\bamb-neg\\b[^\"]*\">" + (s.fill == null ? "-" : s.fill + "%")).test(row);
         const wantFill = s.fill != null && s.fill < 90;
         if (fillCrim !== wantFill) wrong.push(`${p}/${s.id} fill ${s.fill}%: drawn ${fillCrim}, rule ${wantFill}`);
       }
@@ -12637,12 +12639,17 @@ await (async () => {
       /* v1211: the KPI took the recipe's class (`v salt-kpi__value`) and this match, written for a bare
          `class="v"`, went silent on every book; salt and oil still counted two through the cell and the
          sentence, so nothing showed until rice's one lot passed 30 days and its sentence stood down */
-      const kpi = new RegExp('Top supplier share</div><div class="v[^"]*" style="([^"]*)">' + pct).exec(html);
-      if (kpi) sites.push(["the KPI", (/color:(var\(--\w+\))/.exec(kpi[1]) || [])[1] || null]);
-      const cell = new RegExp('<td style="color:(var\\(--\\w+\\))"><b>' + pct + "</b>").exec(html);
-      if (cell) sites.push(["the table cell", cell[1] === "var(--ink)" ? null : cell[1]]);
-      const sent = new RegExp('<b style="color:(var\\(--\\w+\\))">[A-Z0-9-]+ is ' + pct).exec(html);
-      if (sent) sites.push(["the sentence", sent[1]]);
+      /* 17 Dec 2026, the move to Ambient, the Desk (K4 to K10): each site states its colour as Ambient's tone class, not a style:
+         amb-neg where the rule says var(--crim) (defaults), amb-warn where it says var(--gold), none where it says nothing. Re-aimed:
+         each site's tone class is read and named by the colour the rule speaks in, so the agreement below still holds */
+      const TONE = { "amb-neg": "var(--crim)", "amb-warn": "var(--gold)" };
+      const tone = (cls) => { const t = /\bamb-(neg|warn)\b/.exec(cls || ""); return t ? TONE[t[0]] : null; };
+      const kpi = new RegExp('Top supplier share</div><div class="v[^"]*?amb-tile__figure([^"]*)">' + pct).exec(html);
+      if (kpi) sites.push(["the KPI", tone(kpi[1])]);
+      const cell = new RegExp('<td class="([^"]*)"><b>' + pct + "</b>").exec(html);
+      if (cell) sites.push(["the table cell", tone(cell[1])]);
+      const sent = new RegExp('<b class="([^"]*)">[A-Z0-9-]+ is ' + pct).exec(html);
+      if (sent) sites.push(["the sentence", tone(sent[1])]);
       /* v789: A BOOK WITH LOTS BUT NO SALES DRAWS THE FIGURE ONCE, and that is not a fourth reader
          going quiet. Two of the three sites live under "Who you buy from", a table and a sentence
          that are built from the book's TRADE; on a book that has been bought for and not yet sold
@@ -12724,27 +12731,21 @@ await (async () => {
   const scrolledBg = ruleBg(".salt-table--scrolled .salt-table__label, .salt-table--scrolled tbody tr:hover .salt-table__label");
   ok(scrolledBg === "var(--salt-obsidian)", `a label column with figures scrolled under it is backed by the ground (${scrolledBg})`);
   ok(/--salt-obsidian:\s*#[0-9a-f]{6}\s*;/.test(ds7), "and the ground is fully opaque, so nothing scrolling under it can ghost through");
-  /* the rule holds only because these tables really do scroll sideways; if that stopped being
-     true the assertion above would be pinning a cost with nothing on the other side of it. */
-  /* this one is read from the master, not the design layer: .tscroll's overflow-x belongs to an
-     older CSS layer that the design layer sits on top of and does not restate. */
-  ok(/\.tscroll\{[^}]*overflow-x:\s*auto/.test(master7),
-    "and the tables these cells sit in really do scroll sideways, which is what makes opacity load-bearing");
-  /* the class follows the scroll: on when the wrap has scrolled from its left edge, off when it is back */
+  /* 17 Dec 2026, the move to Ambient, the Desk (K10): the Desk's tables no longer slide sideways under a label column. wrapTables,
+     tscrollLeft and the .tscroll wrap retired; a table with no room stacks as Ambient's amb-table--stack (stackTables), each cell
+     labelled by its head, so no figure scrolls under a label and nothing needs the opaque backing. Re-aimed, not dropped: the
+     tables must not have gone back to sliding with the backing gone. */
+  ok(!/\.tscroll\{[^}]*overflow-x:\s*auto/.test(master7) && !/function tscrollLeft\b/.test(master7),
+    "and the tables no longer slide sideways under a label column: no .tscroll wrap and no tscrollLeft");
   {
     const { w } = await om7(process.env.SALT_MASTER || FROZEN_MASTER);
     try {
-      const d = w.document, wrap = d.createElement("div"), t = d.createElement("table");
-      t.className = "salt-table"; wrap.className = "tscroll"; wrap.appendChild(t); d.body.appendChild(wrap);
-      w.tscrollLeft(wrap, true);
-      const on = t.classList.contains("salt-table--scrolled") && wrap.classList.contains("morel");
-      w.tscrollLeft(wrap, false);
-      ok(on && !t.classList.contains("salt-table--scrolled") && !wrap.classList.contains("morel"),
-        "the label column is backed only while figures have scrolled under it: tscrollLeft sets and clears salt-table--scrolled with the left hint");
-      /* a wrap the fade never wired (a table drawn after it measured) still follows its own scroll */
-      Object.defineProperty(wrap, "scrollLeft", { configurable: true, value: 80 });
-      wrap.dispatchEvent(new w.Event("scroll"));
-      ok(t.classList.contains("salt-table--scrolled"), "and a table drawn after the fade was measured is marked as it scrolls, through the one listener on the document");
+      const d = w.document, sec = d.createElement("div"), t = d.createElement("table");
+      sec.className = "sec on"; t.className = "amb-table"; t.innerHTML = "<thead><tr><th>Book</th><th>Units</th></tr></thead><tbody><tr><td>A</td><td>2</td></tr></tbody>";
+      sec.appendChild(t); d.body.appendChild(sec);
+      w.stackTables();
+      ok(t.classList.contains("amb-table--stack") && t.tBodies[0].rows[0].cells[1].getAttribute("data-label") === "Units",
+        "a table drawn in a place stacks by Ambient's class, its figures labelled by their head, so none scrolls under a label");
     } finally { try { w.close(); } catch (e) {} }
   }
   ok(/\.menu\{[^}]*background:var\(--salt-veil\)/.test(desk7),
@@ -14878,7 +14879,10 @@ await (async () => {
       "the whole peninsula draws all 92 districts, and the switch says which view is on");
     Object.defineProperty(w30, "innerWidth", { value: 375, configurable: true });
     w30.eval("mapZoom(null);");
-    ok(rd30("document.querySelector('.sec.on svg').getAttribute('viewBox')") === "0 0 325 390", "on a phone the map is drawn at the width it is shown, taller than wide, so names keep their size");
+    /* 17 Dec 2026, the move to Ambient, the Desk (K10): the key's swatches are small SVG drawings now (their colour a fill, not a style),
+       and the key stands before the map; re-aimed: the map is the first drawing that is not a swatch */
+    const vb30 = rd30("[].map.call(document.querySelectorAll('.sec.on svg:not(.mapsw)'),function(s){return (s.getAttribute('class')||'')+':'+s.getAttribute('viewBox');}).slice(0,2)");
+    ok(rd30("document.querySelector('.sec.on svg:not(.mapsw)').getAttribute('viewBox')") === "0 0 325 390", "on a phone the map is drawn at the width it is shown, taller than wide, so names keep their size: " + JSON.stringify(vb30));
     Object.defineProperty(w30, "innerWidth", { value: 1024, configurable: true });
   } finally { await new Promise((r) => setTimeout(r, 200)); try { w30.close(); } catch (e) { /* best effort */ } }
 })();
@@ -43552,7 +43556,8 @@ await (async () => {
   const named = (bodyX.match(/class="kpi amb-tile(?=[" ])/g) || []).length;
   ok(tiles >= 70 && named === tiles,   /* 10 Nov 2026: the Desk cleanup took a dozen repeated tiles off; 76 stand */ "every KPI tile is Ambient's tile (" + named + " of " + tiles + ")");
   const lab = (bodyX.match(/<(div|span) class="l amb-tile__label">/g) || []).length;
-  const val = (bodyX.match(/<(div|span) class="v amb-tile__figure"/g) || []).length;
+  /* 17 Dec 2026 (K10): a figure's tone is Ambient's class beside the figure's (amb-neg, amb-warn), where a style coloured it before */
+  const val = (bodyX.match(/<(div|span) class="v amb-tile__figure(?=[" ])/g) || []).length;
   const kitX = readFileSync(join(REPO, "design", "desk", "kit.css"), "utf8");
   ok(/\.kpi\.r > \.amb-tile__delta \{ color: var\(--amb-neg\); \}/.test(kitX) && /\.kpi\.gold > \.amb-tile__delta \{ color: var\(--amb-warn\); \}/.test(kitX),
     "a tile's tone colours its word, in Ambient's states");
@@ -43567,7 +43572,8 @@ await (async () => {
   /* the findings, the pill, the parts strip, the version */
   const ins = (bodyX.match(/class="insight(?=[" ])/g) || []).length;
   /* 17 Dec 2026, the move to Ambient, the Desk (K4 to K8): a finding is Ambient's prose now, the desk's .insight its hook */
-  ok(ins > 30 && (bodyX.match(/class="insight amb-prose"/g) || []).length === ins && !/\.insight\{/.test(dX),
+  /* 17 Dec 2026 (K10): a finding's spacing is a class of the kit beside the prose (dmt3), where a style set it before */
+  ok(ins > 30 && (bodyX.match(/class="insight amb-prose(?=[" ])/g) || []).length === ins && !/\.insight\{/.test(dX),
     "every finding is Ambient's prose and the layer states none (" + ins + ")");
   /* 17 Dec 2026, the move to Ambient, the Desk (K2): the parts strip is Ambient's tab segment, its open part read off aria-pressed, and the version
      a plain word at the end of the status line, Ambient having no version part */
@@ -44916,22 +44922,24 @@ await (async () => {
       Object.defineProperty(HTMLElement.prototype,'scrollWidth',{configurable:true,get:function(){if(shut(this))__shutReads++;return wide(this);}});
       Object.defineProperty(HTMLElement.prototype,'clientWidth',{configurable:true,get:function(){if(shut(this))__shutReads++;return 200;}});
       window.__wide=wide;})()`);
+    /* 17 Dec 2026, the move to Ambient, the Desk (K10): the sliding tables and their fade retired with wrapTables. A table with no
+       room stacks as Ambient's amb-table--stack, a class that reads no width, so a closed card is never laid out for it. Re-aimed:
+       a Network switch still reads no width inside a closed card, and the tables there are stacked all the same. */
     const a = JSON.parse(w.eval(`JSON.stringify((function(){switchTab('today');__shutReads=0;switchTab('network');
-      var all=[].slice.call(document.querySelectorAll('.sec.on .tscroll'));
+      var all=[].slice.call(document.querySelectorAll('.sec.on table.amb-table:not(.amb-table--wide)'));
       var shut=all.filter(function(x){return x.closest('details:not([open])');});
-      return {reads:__shutReads,shut:shut.length,faded:shut.filter(function(x){return x.classList.contains('more');}).length};})())`));
-    ok(a.shut >= 10 && a.reads === 0 && a.faded === 0,
-      "a Network switch reads no width inside a closed card, and fades none there yet: " + JSON.stringify(a));
+      return {reads:__shutReads,shut:shut.length,stacked:shut.filter(function(x){return x.classList.contains('amb-table--stack');}).length};})())`));
+    ok(a.shut >= 10 && a.reads === 0 && a.stacked === a.shut,
+      "a Network switch reads no width inside a closed card, and the tables there are stacked without one: " + JSON.stringify(a));
     await new Promise((r) => setTimeout(r, 0));
-    w.eval(`document.querySelectorAll('.sec.on details:not([open])').forEach(function(d){d.open=true;});`);
+    w.eval(`__shutReads=0;document.querySelectorAll('.sec.on details:not([open])').forEach(function(d){d.open=true;});`);
     await new Promise((r) => setTimeout(r, 50));
     const b = JSON.parse(w.eval(`JSON.stringify((function(){
-      var all=[].slice.call(document.querySelectorAll('.sec.on .tscroll'));
-      var wrong=all.filter(function(x){return x.classList.contains('more')!==(__wide(x)>202);}).length;
-      return {n:all.length,wrong:wrong,more:all.filter(function(x){return x.classList.contains('more');}).length,
-        wired:all.filter(function(x){return x.dataset.wired==='1';}).length};})())`));
-    ok(b.n >= 10 && b.wrong === 0 && b.more > 0 && b.more < b.n && b.wired === b.more,
-      "once every card is open, each table's fade is what measuring it gives, and each one that overflows follows its scroll: " + JSON.stringify(b));
+      var all=[].slice.call(document.querySelectorAll('.sec.on table.amb-table:not(.amb-table--wide)'));
+      return {n:all.length,stacked:all.filter(function(x){return x.classList.contains('amb-table--stack');}).length,
+        wraps:document.querySelectorAll('.sec.on .tscroll').length};})())`));
+    ok(b.n >= 10 && b.stacked === b.n && b.wraps === 0,
+      "once every card is open, every table is stacked by Ambient's class and none sits in a sliding wrap: " + JSON.stringify(b));
   } finally { try { w.close(); } catch (e) { /* best effort */ } }
 })();
 
@@ -50583,6 +50591,11 @@ await (async () => {
 section("17 Dec 2026: Names and IDs on Ambient, the drawer a sheet and every confirm and prompt box a sheet of the Desk's own");
 await (async () => {
   await (await import("./desk-names.mjs")).run({ ok });
+})();
+
+section("17 Dec 2026: the Desk writes no style of its own, and its tables stack by Ambient's class (K10)");
+await (async () => {
+  await (await import("./desk-k10.mjs")).run({ ok });
 })();
 
 section("10 Nov 2026: the Desk cleanup, one card a debt, the repeats cut, and the two what-if planners that book nothing");

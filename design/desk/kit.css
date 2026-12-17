@@ -30,3 +30,103 @@
 .desk .tag.amb-chip.paid { color: var(--amb-pos); }
 .desk .tag.amb-chip:is(.def, .unpaid) { color: var(--amb-neg); }
 .desk .tag.amb-chip:is(.open, .prov, .buychip, .mod, .partial) { color: var(--amb-warn); }
+
+/* 17 Dec 2026, the move to Ambient, the Desk (K10): what the Desk's markup wrote as a style attribute is a class here, the
+   room in Ambient's spacing steps and the words' tone in Ambient's tone classes (amb-muted, amb-neg, amb-warn, amb-pos) */
+.desk .dmt0 { margin-top: 0; }
+.desk .dmt1 { margin-top: var(--amb-space-1); }
+.desk .dmt2 { margin-top: var(--amb-space-2); }
+.desk .dmt3 { margin-top: var(--amb-space-3); }
+.desk .dmt4 { margin-top: var(--amb-space-4); }
+.desk .dmt5 { margin-top: var(--amb-space-5); }
+.desk .dmt6 { margin-top: var(--amb-space-6); }
+.desk .dmb0 { margin-bottom: 0; }
+.desk .dmb1 { margin-bottom: var(--amb-space-1); }
+.desk .dmb2 { margin-bottom: var(--amb-space-2); }
+.desk .dmb3 { margin-bottom: var(--amb-space-3); }
+.desk .dmb4 { margin-bottom: var(--amb-space-4); }
+.desk .dmb5 { margin-bottom: var(--amb-space-5); }
+.desk .dmb6 { margin-bottom: var(--amb-space-6); }
+.desk .dm0 { margin: 0; }
+.desk .dw4 { font-weight: 400; }
+.desk .dw6 { font-weight: 600; }
+.desk .dw7 { font-weight: 700; }
+.desk .dsm { font-size: var(--amb-text-footnote); }
+.desk .dlg { font-size: var(--amb-text-title3); }
+.desk .dwrap { white-space: normal; }
+.desk .dnowrap { white-space: nowrap; }
+.desk .ddim { opacity: .55; }
+.desk .dinert { pointer-events: none; }
+.desk .dcenter { text-align: center; }
+.desk .dright { text-align: right; }
+.desk .dtap { min-height: var(--amb-tap); }
+.desk .dmy2 { margin-block: var(--amb-space-2); }
+.desk .dmy3 { margin-block: var(--amb-space-3); }
+.desk .dpt3 { padding-top: var(--amb-space-3); }
+.desk .dpb3 { padding-bottom: var(--amb-space-3); }
+.desk .dpad { padding: var(--amb-space-3) var(--amb-space-1); }
+.desk .dflex { display: flex; }
+.desk .dinflex { display: inline-flex; }
+.desk .dfwrap { flex-wrap: wrap; }
+.desk .dac { align-items: center; }
+.desk .dabase { align-items: baseline; }
+.desk .daend { align-items: flex-end; }
+.desk .dasc { align-self: center; }
+.desk .djsb { justify-content: space-between; }
+.desk .dgap2 { gap: var(--amb-space-2); }
+.desk .dgap3 { gap: var(--amb-space-3); }
+.desk .dgrow { flex: 1 1 6rem; }
+.desk .done { grid-template-columns: minmax(0, 1fr); }
+.desk .dfull { width: 100%; }
+.desk .dcaps { font-size: var(--amb-text-caption); letter-spacing: .05em; text-transform: uppercase; }
+.desk .dbneg { border-left-color: var(--amb-neg); }
+.desk .dbwarn { border-left-color: var(--amb-warn); }
+.desk .dbpos { border-left-color: var(--amb-pos); }
+.desk .dhr { height: 1px; background: var(--amb-line); margin: var(--amb-space-3) 0 var(--amb-space-2); }
+.desk .dlist { margin: var(--amb-space-2) 0 0 var(--amb-space-5); padding: 0; }
+.desk .dcheck { width: 1.25rem; height: 1.25rem; }
+.desk .dauto { height: auto; min-height: 0; }
+/* a chart's box, its height a step the script picks from what it draws */
+.desk .dh180 { height: 180px; } .desk .dh210 { height: 210px; } .desk .dh240 { height: 240px; } .desk .dh270 { height: 270px; }
+.desk .dh300 { height: 300px; } .desk .dh360 { height: 360px; } .desk .dh420 { height: 420px; } .desk .dh480 { height: 480px; } .desk .dh600 { height: 600px; }
+/* 17 Dec 2026 (K10): a chart box that grows with its rows, 18px a row over 90px of axis and legend (the associates chart, 14 Dec 2026) */
+.desk .drows5 { height: 180px; } .desk .drows6 { height: 198px; } .desk .drows7 { height: 216px; } .desk .drows8 { height: 234px; }
+.desk .drows9 { height: 252px; } .desk .drows10 { height: 270px; } .desk .drows11 { height: 288px; } .desk .drows12 { height: 306px; }
+.desk .drows13 { height: 324px; } .desk .drows14 { height: 342px; } .desk .drows15 { height: 360px; } .desk .drows16 { height: 378px; }
+.desk .drows17 { height: 396px; } .desk .drows18 { height: 414px; } .desk .drows19 { height: 432px; } .desk .drows20 { height: 450px; }
+.desk .drows21 { height: 468px; } .desk .drows22 { height: 486px; } .desk .drows23 { height: 504px; } .desk .drows24 { height: 522px; }
+.desk .drows25 { height: 540px; } .desk .drows26 { height: 558px; } .desk .drows27 { height: 576px; } .desk .drows28 { height: 594px; }
+.desk .drows29 { height: 612px; } .desk .drows30 { height: 630px; } .desk .drows31 { height: 648px; } .desk .drows32 { height: 666px; }
+.desk .drows33 { height: 684px; } .desk .drows34 { height: 702px; } .desk .drows35 { height: 720px; } .desk .drows36 { height: 738px; }
+.desk .drows37 { height: 756px; } .desk .drows38 { height: 774px; } .desk .drows39 { height: 792px; } .desk .drows40 { height: 810px; }
+/* a row that needs his eye, and the current one, on a wash of its tone */
+.desk tr.drow--neg > * { background: color-mix(in srgb, var(--amb-neg) 8%, transparent); }
+.desk tr.drow--now > * { background: color-mix(in srgb, var(--amb-warn) 8%, transparent); }
+/* the copy field the clipboard reads from stands off the page (appended to body, so not under .desk) */
+.doff { position: fixed; top: -1000px; left: 0; opacity: 0; }
+/* the coverage map's key and month */
+.desk .mapsw { flex: none; }
+.desk .mapkey { margin-right: var(--amb-space-3); }
+.desk .mapmonth { width: 9.375rem; min-height: var(--amb-tap); }
+/* the network's tree: You, then each column's stem and node */
+.desk .ntree { text-align: center; margin: var(--amb-space-2) 0 var(--amb-space-4); }
+.desk .nnode { display: inline-block; min-width: 6rem; padding: var(--amb-space-2) var(--amb-space-3); border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-md); background: var(--amb-raised); text-align: center; }
+.desk .nnode--warn { border-color: var(--amb-warn); }
+.desk .nnode--acc { border-color: var(--amb-accent); }
+.desk .nnode--you { padding-inline: var(--amb-space-5); font-weight: 600; color: var(--amb-warn); }
+.desk .nnode__t { font-size: var(--amb-text-caption); font-weight: 700; letter-spacing: .03em; }
+.desk .nnode--warn > .nnode__t { color: var(--amb-warn); }
+.desk .nnode--acc > .nnode__t { color: var(--amb-accent); }
+.desk .nstem { width: 0; margin: 2px auto; border-left: 1px solid var(--amb-line); }
+.desk .nstem--12 { height: 12px; } .desk .nstem--16 { height: 16px; } .desk .nstem--30 { height: 30px; } .desk .nstem--48 { height: 48px; }
+.desk #nwStand { margin: calc(-1 * var(--amb-space-2)) 0 var(--amb-space-3); text-align: center; }
+/* 17 Dec 2026 (K10): the reward scheme's two long chips wrap inside the page, never past its edge */
+.desk #nwRwWin, .desk #nwRwPartner { white-space: normal; max-width: 100%; }
+/* the coverage key's three state chips, drawn as keys and not controls */
+.desk .apkey { display: inline-block; width: auto; margin: 0; padding: 2px var(--amb-space-2); pointer-events: none; }
+/* K10: a stacked line's own label cell (the Desk's td.l, where Ambient's row head is a th) heads its block, with no label of its own */
+@container amb (max-width: 719px) {
+  .desk .amb-table--stack td.l { display: block; font-weight: 600; }
+  .desk .amb-table--stack td.l::before { content: none; }
+  .desk .amb-table--stack td[data-label=""]::before, .desk .amb-table--stack td:not([data-label])::before { content: none; }
+}

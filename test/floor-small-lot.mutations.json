@@ -114,9 +114,9 @@
     "replace": "(false?`COGS, the floor a unit: landed off"
   },
   {
-    "name": "the Desk's moved line keeps the latest lot's size",
-    "find": "if(c.latest&&c.latest.lots) return `<div class=\"dsc\" style=\"margin-top:7px\">The basis moves with the lots",
-    "replace": "if(false) return `<div class=\"dsc\" style=\"margin-top:7px\">The basis moves with the lots"
+    "name": "the Desk's moved line keeps the latest lot's size (re-aimed 17 Dec 2026, K10: the style is a class)",
+    "find": "if(c.latest&&c.latest.lots) return `<div class=\"dsc dmt2\">The basis moves with the lots",
+    "replace": "if(false) return `<div class=\"dsc dmt2\">The basis moves with the lots"
   },
   {
     "name": "the Desk's freight note keeps the latest purchase",

@@ -35,14 +35,14 @@
     "replace": "renderQueue();renderProvBar();navCounts();"
   },
   {
-    "name": "a tap reads the table widths at once",
-    "find": "try{wrapTables(late);}catch(e){}\n  /* the ledger's",
-    "replace": "try{wrapTables();}catch(e){}\n  /* the ledger's"
+    "name": "the tap's later table step never runs (re-aimed 17 Dec 2026, K10: the step stacks, the fade retired)",
+    "find": "    ()=>stackTables(),()=>navCounts()]);}",
+    "replace": "    ()=>{},()=>navCounts()]);}"
   },
   {
-    "name": "the tap's last wrap reads the table widths",
-    "find": "try{wrapTables(lateOn());}catch(e){}}",
-    "replace": "try{wrapTables();}catch(e){}}"
+    "name": "the rail's count runs before the table step (re-aimed 17 Dec 2026, K10)",
+    "find": "()=>stackTables(),()=>navCounts()]",
+    "replace": "()=>navCounts(),()=>stackTables()]"
   },
   {
     "name": "the later work does not wait for a frame",

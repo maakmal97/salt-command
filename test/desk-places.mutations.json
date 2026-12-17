@@ -26,9 +26,9 @@
   "replace": "<tr><td class=\"l salt-table__label\">Freight in${F.lots?"
  },
  {
-  "name": "a finding is salt-ds's insight again",
-  "find": "    <div class=\"insight amb-prose\" style=\"margin-top:11px\"><b>${!(s.rate>0)",
-  "replace": "    <div class=\"insight salt-insight\" style=\"margin-top:11px\"><b>${!(s.rate>0)"
+  "name": "a finding is salt-ds's insight again (re-aimed 17 Dec 2026, K10: the style is a class)",
+  "find": "    <div class=\"insight amb-prose dmt3\"><b>${!(s.rate>0)",
+  "replace": "    <div class=\"insight salt-insight dmt3\"><b>${!(s.rate>0)"
  },
  {
   "name": "amber's light is not the warn tone",

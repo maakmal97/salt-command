@@ -42,8 +42,13 @@ export async function run({ ok, pageWork }) {
     ok(/:drawn$/.test(d4), "D4: an Analysis link reaches a ledger row older than seven days behind a filter: " + d4);
 
     /* D5 */
-    const d5 = JSON.parse(String(w.eval("(function(){switchTab('network');return JSON.stringify([].map.call(document.querySelectorAll('#sec-people .ncol'),function(c){var n=c.lastElementChild,l=n&&n.children[1];return l?parseFloat(l.style.fontSize):0;}));})()")));
-    ok(d5.length > 0 && d5.every((px) => px >= 10.5), "D5: every role label on the Associates chart is at least 10.5px: " + J(d5));
+    /* 17 Dec 2026, the move to Ambient, the Desk (K10): a role label is a class (nnode__t) whose size is the layer's rule, Ambient's
+       caption (0.75rem, 12px, the system's floor), not a style; re-aimed: every label carries the class, and the rule the master
+       carries sets it at the caption token, which is 12px */
+    const d5 = JSON.parse(String(w.eval("(function(){switchTab('network');return JSON.stringify([].map.call(document.querySelectorAll('#sec-people .ncol'),function(c){var n=c.lastElementChild,l=n&&n.children[1];return l?l.className:'';}));})()")));
+    const mt = (await import("node:fs")).readFileSync(process.env.SALT_MASTER || new URL("../master/salt_command.html", import.meta.url), "utf8");
+    const rule = /\.desk \.nnode__t \{ font-size: var\(--amb-text-caption\);/.test(mt), cap = /--amb-text-caption: 0\.75rem;/.test(mt);
+    ok(d5.length > 0 && d5.every((c) => /\bnnode__t\b/.test(c)) && rule && cap, "D5: every role label on the Associates chart is Ambient's caption, 12px: " + J({ d5: d5.slice(0, 3), rule, cap }));
 
     /* D6 */
     const board = String(w.eval("setProd('salt');pbCard()")), pills = (board.match(/class=\"[^\"]*salt-pill[ \"]/g) || []).length;
