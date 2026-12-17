@@ -97,7 +97,8 @@
     "oil",
     "candy",
     "rice",
-    "gas"
+    "gas",
+    "flour"
   ],
   "associates": [
     "CS6-BS",
@@ -969,6 +970,10 @@
     "salt": {
       "kind": "latestCogs",
       "note": "His settled rule of 05 Oct 2026, every book alike: COGS a unit is the latest purchase entry's quote plus its trip freight, over its units (the position engine's latestCogs; no freight typed counts as nought). The floor is that times the size and nothing else: no leak, no delivery, no time. The leak is still measured and reported, and the stack's after-leak figure is printed beside the floor as information only."
+    },
+    "flour": {
+      "kind": "latestCogs",
+      "note": "His settled rule of 05 Oct 2026, every book alike: COGS off the latest purchase, quote plus trip freight over its units; the floor is that times the size and nothing else."
     }
   },
   "COUNT_ON": {
@@ -976,7 +981,8 @@
     "gas": "2026-12-08",
     "oil": "2026-12-10",
     "rice": "2026-12-06",
-    "salt": "2026-12-11"
+    "salt": "2026-12-11",
+    "flour": null
   },
   "MARKET": {
     "salt": {
@@ -1768,6 +1774,10 @@
         4.5
       ],
       "prices": {}
+    },
+    "flour": {
+      "prices": {},
+      "hide": []
     }
   },
   "PRODUCTS": {
@@ -1818,6 +1828,16 @@
       "reward": true,
       "since": "2026-05-12",
       "unit": "unit"
+    },
+    "flour": {
+      "id": "flour",
+      "name": "Flour",
+      "unit": "unit",
+      "accent": "var(--salt-product-flour)",
+      "since": "2026-12-17",
+      "retired": false,
+      "reward": false,
+      "note": "Opened 17 Dec 2026 on his word: letter K, a flour mark. SA5-BTR quotes 6.25 unit for RM450 and 12.5 unit for RM825; the board sells 1 unit at RM200, 2.5 at RM400 and 5 at RM750. No lot, no sale and no count yet, so the fold refuses a sale until its first lot is entered by hand."
     }
   },
   "PROD_OPENING": {
@@ -1845,6 +1865,11 @@
       "costPerKg": 64,
       "qty": 4.9,
       "stated": null
+    },
+    "flour": {
+      "costPerKg": null,
+      "qty": 0,
+      "stated": 0
     }
   },
   "QUEUE_COMMITTED": "2026-12-16T15:00:25.009Z",
@@ -1925,6 +1950,23 @@
           "note": "RM52/unit. His word of 28 Nov 2026.",
           "qty": 50,
           "total": 2600
+        }
+      ]
+    },
+    "flour": {
+      "kind": "live quote",
+      "quotedOn": "2026-12-17",
+      "supplier": "SA5-BTR",
+      "tiers": [
+        {
+          "note": "RM72/unit. His word of 17 Dec 2026.",
+          "qty": 6.25,
+          "total": 450
+        },
+        {
+          "note": "RM66/unit. His word of 17 Dec 2026.",
+          "qty": 12.5,
+          "total": 825
         }
       ]
     }

@@ -196,6 +196,11 @@ but a purchase defaults to null.
 
 **Then** `booksync --sync`, build, and read the Whiteboard: see section 8.
 
+**With the Book as the source** (17 Dec 2026, flour): the version carries the registry in git, and once it is live a dispatch of
+`cloud-commit.yml` with `open_book: <id>` opens it on the live Book: the registry taken before the day's export, the export, the Book's
+base checked against it, the registry put back, `--import`, one commit (`tools/book-open.mjs`). A second dispatch is held and imports
+nothing. Until then the next export drops the registry from git again, so dispatch it the same day the version lands.
+
 **The fold enforces this.** `fold.mjs` refuses a row whose product is not in `PRODUCTS`, and
 its refusal names the steps. Its own comment calls this the third-product bootstrap path, so
 the case was anticipated.

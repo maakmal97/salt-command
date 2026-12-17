@@ -24343,14 +24343,14 @@ await (async () => {
   const { JSDOM: JD8 } = await import("jsdom");
   const C8 = await import("../tools/stmt-crypto.mjs");
   const OW8 = await import("../src/orders.js");
-  const BOOKS8 = ["salt", "oil", "candy", "rice", "gas"];   /* PrEP removed entirely, his word of 10 Nov 2026 */
+  const BOOKS8 = ["salt", "oil", "candy", "rice", "gas", "flour"];   /* PrEP removed entirely, his word of 10 Nov 2026; flour opened 17 Dec 2026 */
 
   /* ---- the table ---- */
-  ok(JSON.stringify(P8.PLET) === JSON.stringify({ salt: "I", oil: "G", candy: "E", rice: "V", gas: "P" }),
-    "his letters: I in the cube, G in the droplet, E in the lozenge, V in the capsule, P in the starburst: " + JSON.stringify(P8.PLET));
+  ok(JSON.stringify(P8.PLET) === JSON.stringify({ salt: "I", oil: "G", candy: "E", rice: "V", gas: "P", flour: "K" }),
+    "his letters: I in the cube, G in the droplet, E in the lozenge, V in the capsule, P in the starburst, K in the sack: " + JSON.stringify(P8.PLET));
   /* each book's words, held to the lock's own list both ways: a word the list gains and no book here
      owns goes red, so a new name cannot slip past the initial check (a new book joins OWN8, lettered or not) */
-  const OWN8 = { salt: ["salt"], oil: ["oil"], candy: ["candy"], rice: ["rice"], gas: ["gas"] };
+  const OWN8 = { salt: ["salt"], oil: ["oil"], candy: ["candy"], rice: ["rice"], gas: ["gas"], flour: ["flour"] };
   const owned8 = Object.values(OWN8).flat(), letters8 = Object.values(P8.PLET).join("");
   ok(OW8.PRODUCT_WORDS.every((w) => owned8.includes(w)) && owned8.every((w) => OW8.PRODUCT_WORDS.includes(w))
     && Object.keys(P8.PLET).every((k) => OWN8[k] && /^[A-Z]$/.test(P8.PLET[k]) && OWN8[k].every((w) => w[0].toUpperCase() !== P8.PLET[k]))   /* gas is P, one capital, his word of 25 Nov 2026 (POP from 27 Oct) */
@@ -24553,9 +24553,9 @@ await (async () => {
   const gr8 = await W8.fetch(new Request("https://k7m3p2.example/g/" + g8.id), genv8), board8 = await gr8.text();
   const gd8 = new JD8(board8).window.document, gm8 = census8(gd8);
   const gcss8 = [...gd8.querySelectorAll("style")].map((s) => s.textContent).join("\n");
-  ok(gr8.status === 200 && gm8.length === 6 && gm8.filter((m) => !m.ring).map((m) => m.lets).join("") === "IGEVP" && gm8.filter((m) => m.ring).every((m) => !m.lets)
+  ok(gr8.status === 200 && gm8.length === 7 && gm8.filter((m) => !m.ring).map((m) => m.lets).join("") === "IGEVPK" && gm8.filter((m) => m.ring).every((m) => !m.lets)
     && gm8.every((m) => m.px >= 20),
-    "the guest board draws its five books' marks with their letters, the Ring bare, none under 20px: " + JSON.stringify(gm8));
+    "the guest board draws its six books' marks with their letters, the Ring bare, none under 20px: " + JSON.stringify(gm8));
   /* 17 Nov 2026, the move to Ambient (the third red fix): the board is Ambient's and draws the letter as the thumb's word in the device's own face (15 Nov 2026), so its
      styles carry the thumb's word rule and its policy admits no face beyond its own */
   ok(/\.amb-thumb__letter\s*\{[^}]*font-weight:\s*700/.test(gcss8) && /\.amb-thumb--mark\s*\{/.test(gcss8) && !/font-family: 'Geist Mono'/.test(gcss8)
@@ -25138,7 +25138,8 @@ await (async () => {
   const msrc = readFileSync(FROZEN_MASTER, "utf8");
   /* 18 Oct 2026: the master names no level, so the lock's list is the retired names kept as banned words and nothing in the master pins it */
   const tierNames = ["Ambassador", "Titanium", "Platinum", "Gold", "Silver"];
-  const names = Object.values(book.PRODUCTS || {}).filter((p) => !p.retired).map((p) => String(p.name).toLowerCase());
+  /* the LIVE book's names (17 Dec 2026): a book opened after the frozen copy, flour, is on the list too */
+  const names = Object.values(JSON.parse(readFileSync(LIVE_BOOK, "utf8")).PRODUCTS || {}).filter((p) => !p.retired).map((p) => String(p.name).toLowerCase());
 
   /* ---- the lists ---- */
   ok(!/const TIER_NAMES=/.test(msrc) && tierNames.every((n) => WL.LEVEL_WORDS.includes(n.toLowerCase())) && WL.LEVEL_WORDS.includes("bronze"),
@@ -48763,6 +48764,10 @@ await (async () => {
 section("27 Oct 2026: gas is the fifth book and PrEP is removed (10 Nov 2026), the Counter's words are the live books");
 await (async () => {
   await (await import("./gas-prep-books.mjs")).run({ ok });
+})();
+section("17 Dec 2026: flour, the sixth book, and the chain's one-off road to open a book on the live Book");
+await (async () => {
+  await (await import("./book-open.mjs")).run({ ok });
 })();
 section("04 Dec 2026: a partner pays his schedule, never under COGS, on every book");
 await (async () => {

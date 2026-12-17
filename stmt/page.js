@@ -95,21 +95,24 @@ export const PSYM = {
   /* 27 Oct 2026, his new book keyed gas (named Aroma on 27 Oct 2026, named Gas again on 28 Oct) a twelve-point starburst, an explosion carrying P (POP until 25 Nov 2026, his word), his choice
      of A over a diffuser flask. It fills the same square (2.6 to 21.4 about the centre), and the burst's inner radius (7.7)
      is wide enough for three letters, so it needs no PLET_ROOM drawing. PrEP's heart went with its book (10 Nov 2026). */
-  gas: 'M12 2.6 L13.99 4.56 L16.7 3.86 L17.44 6.56 L20.14 7.3 L19.44 10.01 L21.4 12 L19.44 13.99 L20.14 16.7 L17.44 17.44 L16.7 20.14 L13.99 19.44 L12 21.4 L10.01 19.44 L7.3 20.14 L6.56 17.44 L3.86 16.7 L4.56 13.99 L2.6 12 L4.56 10.01 L3.86 7.3 L6.56 6.56 L7.3 3.86 L10.01 4.56 Z'
+  gas: 'M12 2.6 L13.99 4.56 L16.7 3.86 L17.44 6.56 L20.14 7.3 L19.44 10.01 L21.4 12 L19.44 13.99 L20.14 16.7 L17.44 17.44 L16.7 20.14 L13.99 19.44 L12 21.4 L10.01 19.44 L7.3 20.14 L6.56 17.44 L3.86 16.7 L4.56 13.99 L2.6 12 L4.56 10.01 L3.86 7.3 L6.56 6.56 L7.3 3.86 L10.01 4.56 Z',
+  /* 17 Dec 2026, his new book keyed flour, lettered K: a flour sack, tied at the neck with its two ears standing above the tie, the same
+     square (2.6 to 21.4 about the centre). The tie stands at 6.6, above the letter's capital, so it needs no PLET_ROOM drawing. */
+  flour: 'M9 6.6 L7.6 2.6 L12 4.6 L16.4 2.6 L15 6.6 C19.4 8.8 21.4 13.6 21.4 17.2 C21.4 20 18.6 21.4 12 21.4 C5.4 21.4 2.6 20 2.6 17.2 C2.6 13.6 4.6 8.8 9 6.6 Z M9 6.6 L15 6.6'
 };
 const RING = 'M12 3.4 A8.6 8.6 0 1 1 11.99 3.4 Z';
 /* A CONTROL STILL NEEDS A NAME, and the name is the SHAPE, never the product. A button holding
    only a decorative mark is unusable with a screen reader; an aria-label naming the product would
    put the word back for exactly the readers who cannot see that it was taken away. The shape is
    what is on the screen, so saying it aloud gives away no more than looking does. */
-export const PSHAPE = { salt: "Cube", oil: "Droplet", candy: "Lozenge", rice: "Capsule", gas: "Starburst", _: "Ring" };
+export const PSHAPE = { salt: "Cube", oil: "Droplet", candy: "Lozenge", rice: "Capsule", gas: "Starburst", flour: "Sack", _: "Ring" };
 /* ---- F8, HIS ANSWERS OF 28 SEP 2026 ("everywhere", then "Yes everywhere", the statement and the guest board included):
    A LETTER OF HIS IN EVERY BOOK'S MARK, WHEREVER IT IS DRAWN ----
    None is its product's initial, in English, and together they spell no product word: a letter names nothing
    and the mark is still the thing. psymSvg and the page's psym draw it always (v913's `lettered` switch is retired), and no
    mark is drawn under 20 px, where the letter, a third of the mark, would be too small to read. Any
    product with no letter keep the Ring, bare, and the aria stays the shape. */
-export const PLET = { salt: "I", oil: "G", candy: "E", rice: "V", gas: "P" };
+export const PLET = { salt: "I", oil: "G", candy: "E", rice: "V", gas: "P", flour: "K" };
 /* EVERY LETTER THE SAME SIZE ON THE SAME LINE (his redraw of 28 Sep 2026): the mono face (.plet) at size 8 in the 24
    grid, its capitals centred on the mark's centre, so the baseline sits half a capital (0.73 of the size) below 12. */
 const PLET_AT = { y: 14.92, s: 8 };

@@ -16,7 +16,7 @@ export async function run({ ok }) {
     && !/\bprep\b/i.test(JSON.stringify(book.NOTES || {})),
     "gas is a live book, and spare and PrEP are gone with no row, no map key, no customer % and no note: " + JSON.stringify({ order: book.PROD_ORDER, spare: keyed("spare"), prep: keyed("prep"), prepRows: rowsOf("prep") }));
   const live = Object.values(book.PRODUCTS).filter((p) => !p.retired).map((p) => String(p.name).toLowerCase());
-  ok(live.length === 5 && JSON.stringify(O.PRODUCT_WORDS.slice().sort()) === JSON.stringify(live.slice().sort()), "the Counter's product words are exactly the live books: " + JSON.stringify({ live, words: O.PRODUCT_WORDS }));
+  ok(live.length === 6 && JSON.stringify(O.PRODUCT_WORDS.slice().sort()) === JSON.stringify(live.slice().sort()), "the Counter's product words are exactly the live books: " + JSON.stringify({ live, words: O.PRODUCT_WORDS }));
   ok(P.PLET.gas === "P" && P.PSHAPE.gas === "Starburst" && !!P.PSYM.gas && !("prep" in P.PLET) && !("prep" in P.PSHAPE) && !("prep" in P.PSYM),
     "gas is a starburst lettered P, and PrEP has no mark, shape or letter");
   const g = P.psymSvg("gas", 28), q = P.psymSvg("prep", 28);

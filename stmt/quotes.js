@@ -4,7 +4,7 @@
  *
  * KV `quote:<KL day>:<username>`: a list `[{at, u, sheet, lines: [{b, q, p, placed?}]}]`, the last 30 a day an account, expiring after
  * 120 days. A leaf: it imports nothing, so the Counter keeps no tie to src/ or tools/. */
-export const QUOTE_BOOKS = Object.freeze(["salt", "oil", "candy", "rice", "gas"]);
+export const QUOTE_BOOKS = Object.freeze(["salt", "oil", "candy", "rice", "gas", "flour"]);
 export const QUOTE_READS = 200, QUOTE_LINES = 10, QUOTE_DAY_CAP = 30, QUOTE_TTL = 120 * 86400, QUOTE_DAYS_MAX = 120, QUOTE_DAYS_DEFAULT = 90;
 const SHEET_RE = /^[A-Za-z0-9_-]{8,64}$/;
 export const klDay = (ms = Date.now()) => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10);

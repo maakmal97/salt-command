@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1614",
+  "d": "17 Dec 2026",
+  "t": "FLOUR, THE SIXTH BOOK",
+  "n": [
+   "<b>FLOUR IS A BOOK.</b> A sack lettered K, in a lime hue of its own. The board sells 1 unit at RM200, 2.5 units at RM400 and 5 units at RM750, and a customer orders at those three sizes. SA5-BTR's quote is on the book: 6.25 units for RM450 and 12.5 units for RM825. A partner pays RM150 a unit until a schedule is named. No lot, sale or count yet, so the first lot is entered by hand.",
+   "<b>OIL'S COST IS READ OVER 5 UNITS.</b> The fewest units oil's cost is read over is 5, not 10, so an oil lot of 5 units or more sets the cost alone. Flour's is 6.25, its smallest lot. No price moves today.",
+   "<b>THE BOOK TAKES A NEW BOOK BY ONE DISPATCH.</b> A Cloud commit run asked to open a book exports the day, checks nothing was booked in between, adds the book and imports it, so flour reaches the live Book with no laptop step."
+  ]
+ },
+ {
   "v": "v1613",
   "d": "17 Dec 2026",
   "t": "SUPPLIERS CAN BUY AS WELL AS SELL",

@@ -197,7 +197,8 @@ const PRICE_ENGINE={
     oil:[10,20,30,40,50],   /* 19 Sep 2026: five sizes, his board. 80 and 100 went with the tiers. */
     candy:[1,5,10,20,30],   /* 23 Sep 2026: his three rates and a size inside each */
     rice:[1,5,10],
-    gas:[1,5,10,20]   /* 27 Oct 2026 */
+    gas:[1,5,10,20],   /* 27 Oct 2026 */
+    flour:[1,2.5,5]   /* 17 Dec 2026, his three sizes */
   },
   /* which rungs are PRINTED. A product with no entry prints every rung it has. Empty since
      round 5: oil's grid IS its board now, so the mechanism stands and nothing uses it. */
@@ -265,7 +266,8 @@ const LADDER_BY={
   /* 23 Sep 2026: stated a unit in single ringgit, so they round to the ringgit and not the ten */
   candy:{round:{to:1, up:true}},
   rice:{round:{to:1, up:true}},
-  gas:{round:{to:1, up:true}}
+  gas:{round:{to:1, up:true}},
+  flour:{round:{to:1, up:true}}
 };
 
 const TIER_RULE={
@@ -356,7 +358,11 @@ const TIER_RULE={
   rice:{pct:true, partner:{rates:[[1,5]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":8,"5":35,"10":60}, rungs:[1,5,10], ceilingX:3, grid:{min:1, step:1, max:100}},
   /* 27 OCT 2026, HIS WORD: gas RM75 a unit on a cost of RM50 (1.5 times), bought in ones, the board at 1 and any more by Negotiate. PrEP, opened
      the same day, was removed entirely as a product on his word of 10 Nov 2026. */
-  gas:{pct:true, partner:{rates:[[1,70]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":75}, rungs:[1], ceilingX:3, grid:{min:1, step:1, max:20}}
+  gas:{pct:true, partner:{rates:[[1,70]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":75}, rungs:[1], ceilingX:3, grid:{min:1, step:1, max:20}},
+  /* 17 DEC 2026, HIS WORD: flour, lettered K, RM200 for 1 unit, RM400 for 2.5 and RM750 for 5, bought off SA5-BTR at 6.25 unit for RM450 and
+     12.5 for RM825. Ordered at his three sizes alone (`only`), over a grid of halves so 2.5 is a point of it; past 5 is Negotiate's. He named no
+     partner schedule, so a partner pays the board's best rate, RM150 a unit (5 for RM750), until he names one. */
+  flour:{pct:true, partner:{rates:[[1,150]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":200,"2.5":400,"5":750}, rungs:[1,2.5,5], ceilingX:3, grid:{min:1, step:0.5, max:5, only:[1,2.5,5]}}
 };
 
 const SHRINK_ATTRIB=1;
@@ -444,8 +450,9 @@ const PRICE_LOCK_ON=false;
    book's cost is read over, typed per book, his figures. The position engine's latestCogs reads it by the lots' book: when the newest landed
    lot holds this many units or more, cost is that lot alone, as before; under it, the newest lots are taken together, newest first, each at
    its own quote and freight over its units received, the last only for the units still needed. A book not named here has a minimum of
-   nought, which is the latest lot alone. A version sets and changes it; nothing is written to the Book. No semicolon here. */
-const COST_MIN={salt:12.5, oil:10, candy:10, rice:100, gas:1};
+   nought, which is the latest lot alone. A version sets and changes it; nothing is written to the Book. No semicolon here.
+   17 DEC 2026, HIS WORD: oil's minimum purchase is 5 units (was 10), and flour's is 6.25, its smallest SA5-BTR lot. */
+const COST_MIN={salt:12.5, oil:5, candy:10, rice:100, gas:1, flour:6.25};
 
 /* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (docs/plan-profit-engine.html; his answers of 24 and 25 Nov 2026, and his pick of 16 Dec 2026: the Floor
    part only, the list test left to the dynamic Median). A book's Floor is all it costs to sell a unit: the supply cost plus the demand cost,
