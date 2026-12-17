@@ -23,3 +23,10 @@
 .desk .kpi.r > .amb-tile__delta { color: var(--amb-neg); }
 .desk .kpi.g > .amb-tile__delta { color: var(--amb-pos); }
 .desk .kpi.gold > .amb-tile__delta { color: var(--amb-warn); }
+
+/* ---- State tags (K4 on) ---- */
+/* a state tag is Ambient's chip; its tone follows the desk's own word class: paid a gain, a default a loss, what is still open or
+   provisioned a warning, the rest plain. The word says it too, so nothing is told by colour alone. */
+.desk .tag.amb-chip.paid { color: var(--amb-pos); }
+.desk .tag.amb-chip:is(.def, .unpaid) { color: var(--amb-neg); }
+.desk .tag.amb-chip:is(.open, .prov, .buychip, .mod, .partial) { color: var(--amb-warn); }

@@ -126,8 +126,8 @@
  },
  {
   "name": "P4.1 a stepper never greys",
-  "find": "onclick=\"planStep('${k}',${by})\"${P[k]>=hi?' disabled':''}>",
-  "replace": "onclick=\"planStep('${k}',${by})\">"
+  "find": "aria-label=\"${name} up ${by}%\"${P[k]>=hi?' aria-disabled=\"true\"':''}>",
+  "replace": "aria-label=\"${name} up ${by}%\">"
  },
  {
   "name": "P4.2 Reset keeps the running costs",
@@ -266,8 +266,8 @@
  },
  {
   "name": "L3 the value test row is gone",
-  "find": "<tr><td class=\"l salt-table__label\">Lower of cost and net realisable value</td>",
-  "replace": "<tr><td class=\"l salt-table__label\">Value</td>"
+  "find": "<tr><td class=\"l\">Lower of cost and net realisable value</td>",
+  "replace": "<tr><td class=\"l\">Value</td>"
  },
  {
   "name": "L4 a recovery month is floored",

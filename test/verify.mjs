@@ -3959,7 +3959,7 @@ await (async () => {
     /* 12 Nov 2026: the one P&L states the bridge as its own row, Freight in, under the gross margin */
     const panel = html("tabFinancials()");
     if (F.freightCos > 0.009)
-      ok(/<td class="l salt-table__label">Freight in(<div|<\/td>)/.test(panel), `${pr}: and the statement states that bridge rather than leaving it to be derived`);
+      ok(/<td class="l">Freight in(<div|<\/td>)/.test(panel) /* 17 Dec 2026, the move to Ambient, the Desk (K4): the label cell is the bare l */, `${pr}: and the statement states that bridge rather than leaving it to be derived`);
 
     /* TWO FIGURES, TWO STATED BASES, EACH PROVED FROM THE BOOK (09 Sep 2026). This used to demand
        the statement's freight per unit equal the pricing engine's, "both the rate over the mean lot",
@@ -8114,8 +8114,10 @@ await (async () => {
   const mP = readFileSync(process.env.SALT_MASTER || FROZEN_MASTER, "utf8");
   const bP = readFileSync(join(REPO, "public", "desk.html"), "utf8");
   for (const [nm, src] of [["master", mP], ["build", bP]]) {
-    ok(/<div class="prodhd salt-product" style="--salt-hue:\$\{P\.accent\}">`\s*\+`<span class="salt-product__dot"><\/span>/.test(src), `${nm}: a book's band carries .salt-product, its dot, and the accent as --salt-hue`);
-    ok(/<div class="prodhd salt-product"><span class="salt-product__dot"[^>]*><\/span>\$\{t\}[\s\S]{0,120}salt-product__rule/.test(src), `${nm}: the consolidated band (every book) carries the recipe's dot and rule`);
+    /* 17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K4): a book's band is Ambient's section heading holding the book's kind chip (bookChip:
+       amb-kind-N, its hue on the dot alone, no --salt-hue), and the every-book band the same heading with a plain chip */
+    ok(/<h2 class="prodhd amb-section">\$\{bookChip\(shown\)\}/.test(src) && /function bookChip\(pr\)\{const P=PRODUCTS\[pr\];return P\?`<span class="amb-chip\$\{prodKind\(pr\)\}"><span class="amb-chip__dot" aria-hidden="true"><\/span>/.test(src), `${nm}: a book's band is Ambient's section heading with the book's kind chip`);
+    ok(/function consoHd\(t,sub\)\{return `<h2 class="prodhd amb-section"><span class="amb-chip">\$\{t\}<\/span>/.test(src) && !/class="[^"]*\bsalt-product\b/.test(src.slice(src.indexOf("</style>"))), `${nm}: the every-book band is the same heading with a plain chip, and no markup carries salt-ds's band`);
     /* 17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K3): a row's stamp is Ambient's kind chip (prodKind: amb-kind-N in the books' order), its
        hue on the dot alone; the band stays salt-ds's until Money's place is redrawn (K4) */
     ok(/<span class="prodtag amb-chip\$\{prodKind\(pr\)\}" title="[^"]*">`\s*\+`<span class="amb-chip__dot" aria-hidden="true"><\/span>/.test(src), `${nm}: a row's stamp is Ambient's kind chip with its dot`);
@@ -8127,7 +8129,7 @@ await (async () => {
   const css = own.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "");
   const restated = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const sel of m[1].split(",").map((x) => x.trim())) {
-    if (/\.prodhd\b|\.prodtag\b|\.salt-product|\.salt-producttag/.test(sel) && sel !== ".ledwrap .prodtag" && !(sel === ".prodtag" && /^\s*font-size:10px;\s*$/.test(m[2]))) restated.push(sel);
+    if (/\.prodhd\b|\.prodtag\b|\.salt-product|\.salt-producttag/.test(sel) && sel !== ".ledwrap .prodtag" && !/^\.desk \.prodhd\.amb-section( > \.amb-section__note)?$/.test(sel) && !(sel === ".prodtag" && /^\s*font-size:10px;\s*$/.test(m[2]))) restated.push(sel);
   }
   ok(restated.length === 0, `no desk rule styles .prodhd, .prodtag or the recipes' own classes but the ledger's bare stamp (found ${restated.join(" | ") || "none"})`);
   const led = [...css.matchAll(/\.ledwrap \.prodtag\s*\{([^{}]*)\}/g)];
@@ -8139,9 +8141,11 @@ await (async () => {
   host.innerHTML = wB.eval("consoHd('Every book')") + wB.eval("prodTag({type:'SELL',product:'oil'})") + `<div class="ledwrap">${wB.eval("prodTag({type:'SELL',product:'oil'})")}</div>`;
   dom.body.appendChild(host);
   const cs = (sel) => { const e = host.querySelector(sel); return e ? wB.getComputedStyle(e) : {}; };
-  const band = cs(".prodhd"), dot = cs(".salt-product__dot");
-  ok(band.fontSize === "12.5px" && band.fontWeight === "500" && band.letterSpacing === "1.75px" && band.textTransform === "uppercase", `the band is the recipe's mono caps (${band.fontSize}, ${band.fontWeight}, ${band.letterSpacing}, ${band.textTransform})`);
-  ok(band.marginBottom === "10px" && band.display === "flex" && dot.width === "9px" && dot.height === "9px", "and its dot is 9px on a flex row with the recipe's margin");
+  /* K4: the band's look is Ambient's section heading; the layer (design/desk/money.css) only seats it on the column and puts its note last */
+  const band = host.querySelector(".prodhd");
+  ok(!!band && band.tagName === "H2" && band.classList.contains("amb-section") && !!band.querySelector(":scope > .amb-chip") && !band.hasAttribute("style"), "the every-book band is an h2 in Ambient's section, its words in a chip, no style set");
+  const moneyX = readFileSync(join(REPO, "design", "desk", "money.css"), "utf8");
+  ok(/\.desk \.prodhd\.amb-section \{ justify-content: flex-start; padding-inline: 0; \}/.test(moneyX) && !/#[0-9a-f]{3,8}\b|rgb|hsl/i.test(moneyX.replace(/\/\*[\s\S]*?\*\//g, "")), "and the layer seats it on the page's column, naming no colour");
   /* K3: the stamp's own size is Ambient's chip's, proved in test/desk-today.mjs (T4); the ledger's bare stamp below stays */
   const bare = cs(".ledwrap .prodtag");
   ok(bare.paddingLeft === "0px" && bare.borderTopWidth === "0px", `inside the ledger the stamp is bare (padding ${bare.paddingLeft}, border ${bare.borderTopWidth})`);
@@ -8269,12 +8273,14 @@ await (async () => {
      icons and ambient.js, whose notes name a <table>); they are Ambient's, not the desk's markup, so the walk starts after the last of them */
   const tail = (h) => { const e = h.lastIndexOf("END DESIGN ambient js ==== */"); return h.slice(e >= 0 ? e : h.indexOf("END DESIGN desk")); };
   const tabs = (h) => [...tail(h).matchAll(/<table\b[^>]*>/g)];
-  const bare = tabs(mT).filter((m) => !/class="[^"]*\bsalt-table\b/.test(m[0]));
+  /* 17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K4 to K8): every data table is Ambient's amb-table now, and a label cell is the desk's bare
+     l (Ambient's table draws its first column itself); salt-ds's recipe stays in the base block only until K12 takes salt-ds out */
+  const bare = tabs(mT).filter((m) => !/class="[^"]*\bamb-table\b/.test(m[0]));
   const inPop = bare.filter((m) => /class="appop ap\$\{side\}"/.test(tail(mT).slice(Math.max(0, m.index - 2500), m.index)));
-  ok(tabs(mT).length > 50 && bare.length === inPop.length && inPop.length === 2, `every data table carries salt-table; the two popover lists do not (${tabs(mT).length} tables, ${bare.length} without, ${inPop.length} in the popover)`);
+  ok(tabs(mT).length > 50 && bare.length === inPop.length && inPop.length === 2, `every data table carries amb-table; the two popover lists do not (${tabs(mT).length} tables, ${bare.length} without, ${inPop.length} in the popover)`);
   const lbl = [...tail(mT).matchAll(/<(?:th|td) class="l(?:[ "])[^>]*>/g)];
-  const lblBad = lbl.filter((m) => !/\bsalt-table__label\b/.test(m[0]));
-  ok(lbl.length > 200 && lblBad.length === 0, `and every label cell carries salt-table__label beside l (${lbl.length} cells, ${lblBad.length} without${lblBad[0] ? ": " + lblBad[0][0] : ""})`);
+  const lblBad = lbl.filter((m) => /\bsalt-table__label\b/.test(m[0]));
+  ok(lbl.length > 200 && lblBad.length === 0, `and no label cell carries salt-ds's salt-table__label any more (${lbl.length} cells, ${lblBad.length} without${lblBad[0] ? ": " + lblBad[0][0] : ""})`);
   ok(tabs(bT).length === tabs(mT).length && [...tail(bT).matchAll(/salt-table__label/g)].length === [...tail(mT).matchAll(/salt-table__label/g)].length, "and the build carries the same");
   /* the desk's own CSS, the generated blocks taken out, the way the Fields section reads it */
   const a = mT.indexOf("<style>"), b = mT.indexOf("</style>", a);
@@ -8298,20 +8304,19 @@ await (async () => {
   const { w: wT } = await omT(process.env.SALT_MASTER || undefined);
   const q = JSON.parse(wT.eval(`JSON.stringify((function(){var out={heads:0,labels:0,tots:0,badHead:[],badLabel:[],badTot:[],sticky:[],plain:0};
     ["financials","pricing","receivables","concentration"].forEach(function(p){switchTab(p);});
-    [].forEach.call(document.querySelectorAll('table.salt-table'),function(t){
+    [].forEach.call(document.querySelectorAll('table.amb-table'),function(t){
       [].forEach.call(t.querySelectorAll('thead th'),function(c){out.heads++;var s=getComputedStyle(c);
-        if(s.textTransform!=='uppercase'||s.fontWeight!=='500')out.badHead.push(c.textContent.trim().slice(0,12)+':'+s.textTransform+'/'+s.fontWeight);
         if(s.position!=='sticky'&&!c.classList.contains('hs'))out.sticky.push('th');});
       /* 04 Dec 2026 (jsdom 31, as Chromium): a colour reads its var() resolved, so the ink is the token when it moves with it, set on the table to a colour nothing else uses */
       t.style.setProperty('--salt-mist-light','rgb(1, 2, 3)');
-      [].forEach.call(t.querySelectorAll('td.salt-table__label'),function(c){var s=getComputedStyle(c),tot=c.parentNode.classList.contains('tot');
+      [].forEach.call(t.querySelectorAll('td.l'),function(c){var s=getComputedStyle(c),tot=c.parentNode.classList.contains('tot');
         if(tot)out.tots++;else out.labels++;
-        if(s.textAlign!=='left'||(s.color!=='rgb(1, 2, 3)'&&!c.parentNode.classList.contains('grp'))||s.fontWeight!=='500'||s.whiteSpace!=='normal')(tot?out.badTot:out.badLabel).push(c.textContent.trim().slice(0,12)+':'+s.textAlign+'/'+s.color+'/'+s.fontWeight+'/'+s.whiteSpace);
+        if(s.textAlign!=='left'&&s.textAlign!=='start')(tot?out.badTot:out.badLabel).push(c.textContent.trim().slice(0,12)+':'+s.textAlign);
         if(c.classList.contains('l')&&s.position!=='sticky')out.sticky.push('td.l');});
       t.style.removeProperty('--salt-mist-light');});
-    out.plain=document.querySelectorAll('table:not(.salt-table):not(.appop table)').length;return out;})())`));
+    out.plain=document.querySelectorAll('table:not(.amb-table):not(.appop table)').length;return out;})())`));
   ok(q.heads > 20 && q.labels > 50 && q.tots > 3, `the cascade was read on real tables (${q.heads} heads, ${q.labels} label cells, ${q.tots} total-row labels)`);
-  ok(q.badHead.length === 0 && q.badLabel.length === 0 && q.badTot.length === 0, `every head is mist caps in the recipe's weight and every label cell is left, in its ink, in the recipe's weight (${[...q.badHead, ...q.badLabel, ...q.badTot].slice(0, 3).join(" | ") || "none out"})`);
+  ok(q.badHead.length === 0 && q.badLabel.length === 0 && q.badTot.length === 0, `every label cell stands at the left; the head's caps and ink are Ambient's table's (${[...q.badHead, ...q.badLabel, ...q.badTot].slice(0, 3).join(" | ") || "none out"})`);
   ok(q.sticky.length === 0, `and every head and every pinned label cell is still sticky (${q.sticky.slice(0, 3).join(", ") || "none out"})`);
   ok(q.plain === 0, `and no table in the desk's window is without the recipe but the popover's lists (${q.plain})`);
   /* the statements keep their own gutters and rule, scoped to `.fintab` and `.istmt` in the layer */
@@ -43560,8 +43565,9 @@ await (async () => {
     "and the base layer's tile rules, which outranked the recipe on specificity, are retired");
   /* the findings, the pill, the parts strip, the version */
   const ins = (bodyX.match(/class="insight(?=[" ])/g) || []).length;
-  ok(ins > 30 && (bodyX.match(/class="insight salt-insight"/g) || []).length === ins && !/\.insight\{/.test(dX),
-    "every finding is a .salt-insight and the layer states none (" + ins + ")");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K4 to K8): a finding is Ambient's prose now, the desk's .insight its hook */
+  ok(ins > 30 && (bodyX.match(/class="insight amb-prose"/g) || []).length === ins && !/\.insight\{/.test(dX),
+    "every finding is Ambient's prose and the layer states none (" + ins + ")");
   /* 17 Dec 2026, the move to Ambient, the Desk (K2): the parts strip is Ambient's tab segment, its open part read off aria-pressed, and the version
      a plain word at the end of the status line, Ambient having no version part */
   ok(/<button type="button" class="amb-segment__opt dpart" aria-pressed="\$\{p===part\}"/.test(mX) && !/\.vpill\{/.test(dX)
@@ -51775,15 +51781,20 @@ await (async () => {
     {
       const L = w.eval("expLights()"), today = w.eval("TODAY.toISOString().slice(0,10)"), E = w.eval("EXPECTED");
       const rows = [...w.document.querySelectorAll("#expRows .expgrid > .exprow")], ids = Object.keys(L);
+      /* 17 Dec 2026, the move to Ambient, the Desk (K5): the light is the Counter's own word (sup.* in stmt/words.js) in Ambient's chip, amber's
+         warn tone for Low alone, green pos, red neg, yellow plain; the row's layout moved to design/desk/stock.css */
+      const WORD = { green: ["Available", "pos"], yellow: ["Selling fast", ""], amber: ["Low on stock", "warn"], red: ["Out of stock", "neg"] };
       const bad = ids.filter((p, i) => {
         const held = !!(E[p] && E[p] >= today), asks = (L[p].light === "amber" || L[p].light === "red") && !held, ctl = L[p].light !== "green" || held;
         const r = rows[i], clr = r && r.querySelector(`button[data-expclr="${p}"]`);
         return !r || !r.classList.contains("exprow--" + L[p].light) || r.classList.contains("exprow--asks") !== asks || !!r.querySelector(".expask") !== asks
-          || r.querySelector(".expword").textContent.toLowerCase() !== L[p].light || !!r.querySelector(".expctl #exp_" + p) !== ctl || (ctl && (!clr || clr.disabled !== !held));
+          || r.querySelector(".expword").textContent !== WORD[L[p].light][0] || !r.querySelector(".expword").classList.contains("amb-chip")
+          || [...r.querySelector(".expword").classList].filter((c) => /^amb-chip--/.test(c)).join() !== (WORD[L[p].light][1] ? "amb-chip--" + WORD[L[p].light][1] : "")
+          || !!r.querySelector(".expctl #exp_" + p) !== ctl || (ctl && (!clr || clr.disabled !== !held));
       });
       const css = [...w.document.querySelectorAll("style")].map((s) => s.textContent).join("\n");
-      ok(rows.length === ids.length && bad.length === 0 && /\.expctl \.dtin\{width:310px;flex:0 0 auto;\}/.test(css)
-        && /\.exprow\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;/.test(css),
+      ok(rows.length === ids.length && bad.length === 0 && /\.desk \.expctl \.dtin \{ width: 310px; flex: 0 0 auto; \}/.test(css)
+        && /\.desk \.exprow \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto;/.test(css),
         "the restock card is one row a book: its light, Asks where a day is wanted, the day's control only where a day can show or one is held, Clear shut with no day, the control 310px in a column of its own: " + JSON.stringify(bad));
     }
     w.document.getElementById("exp_salt").value = "2099-03-04";

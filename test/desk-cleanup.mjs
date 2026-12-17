@@ -344,11 +344,16 @@ export async function run({ ok }) {
 
     /* P4 */
     E("planSet({dem:50,cost:-30})");
-    const ends = [...d.querySelectorAll("#monthAhead .salt-stepper .salt-orb")].map((b) => b.disabled);
+    /* 17 Dec 2026, the move to Ambient, the Desk (K4): the steppers are Ambient's, their ends greyed by aria-disabled, and a step comes
+       through the field's change (ambient.js steps the field; the field's own change sets the plan) */
+    const ends = [...d.querySelectorAll("#monthAhead .amb-stepper .amb-circle")].map((b) => b.getAttribute("aria-disabled") === "true");
     E("planStep('dem',10)"); E("planStep('cost',-5)");
     const held = E("[planGet().dem,planGet().cost]");
     ok(J(ends) === J([false, true, true, false]) && J(held) === J([50, -30]), "P4.1 a stepper greys at its end and steps no further: " + J([ends, held]));
     E("planReset()");
-    ok(J(E("planGet()")) === J({ dem: 0, cost: 0, run: 0, lots: [] }) && !d.querySelector("#monthAhead button[onclick=\"planReset()\"]"), "P4.2 Reset puts the month back as the book runs");
+    const rs = d.querySelector("#monthAhead button[onclick=\"planReset()\"]");
+    ok(J(E("planGet()")) === J({ dem: 0, cost: 0, run: 0, lots: [] }) && !!rs && rs.getAttribute("aria-disabled") === "true", "P4.2 Reset puts the month back as the book runs, and stands dimmed where the row began (Ambient's row of fields)");
+    const f = d.getElementById("planF-dem"); f.value = "30"; f.dispatchEvent(new w.Event("change", { bubbles: true }));
+    ok(E("planGet().dem") === 30 && text(d.getElementById("plan-dem")) === "+30%", "P4.3 a figure typed or stepped in Demand's field sets the plan and its word: " + J(E("planGet().dem")));
   } finally { w.close(); }
 }

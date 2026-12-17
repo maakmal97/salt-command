@@ -124,7 +124,7 @@
  },
  {
   "name": "the card shows no friend's order left out",
-  "find": "${r.walk.gatedFriend?`<tr><td class=\"l salt-table__label\">Left out, a friend’s order under the day’s Median</td><td>${r.walk.gatedFriend}</td><td></td></tr>`:''}",
+  "find": "${r.walk.gatedFriend?`<tr><td class=\"l\">Left out, a friend’s order under the day’s Median</td><td>${r.walk.gatedFriend}</td><td></td></tr>`:''}",
   "replace": ""
  },
  {
