@@ -50,7 +50,7 @@
  {
   "name": "P1 the filled pill is the neutral pill again",
   "file": "stmt/statement-css.js",
-  "find": "  background: var(--amb-accent);\\n  color: var(--amb-on-accent);\\n  font-size: var(--amb-text-callout);",
-  "replace": "  background: var(--amb-pill);\\n  color: var(--amb-on-pill);\\n  font-size: var(--amb-text-callout);"
+  "find": "a key) */\\n  background: var(--amb-accent);\\n  color: var(--amb-on-accent);\\n  font-size: var(--amb-text-callout);",
+  "replace": "a key) */\\n  background: var(--amb-pill);\\n  color: var(--amb-on-pill);\\n  font-size: var(--amb-text-callout);"
  }
 ]

@@ -122,12 +122,13 @@ export async function run({ ok }) {
     "the browser bar's colours are Lagoon's base in light and in dark, as the carried tokens state them: " + JSON.stringify(mod.AMB_THEME));
   const leaves = [...mod.AMB_MAINT_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
   const strippedCss = mod.AMB_CSS.replace(/\/\*[\s\S]*?\*\//g, "");
-  const parts = new Set(["amb", "amb-shell", "amb-screen", "amb-mesh", "amb-hero", "amb-hero__title", "amb-hero__sub"]);
+  /* 18 Dec 2026: and the quiet pill, the offline page's Try again (the page shares the maintenance page's builder and rules) */
+  const parts = new Set(["amb", "amb-shell", "amb-screen", "amb-mesh", "amb-hero", "amb-hero__title", "amb-hero__sub", "amb-pill", "amb-pill--quiet"]);
   const named = [...new Set(mod.AMB_MAINT_CSS.match(/\.[A-Za-z][\w-]*/g) || [])].map((c) => c.slice(1));
   ok(leaves.length > 8 && leaves.every((m) => strippedCss.includes(m[2].trim())) && named.every((c) => parts.has(c))
-    && [".amb-shell{", ".amb-screen{", ".amb-mesh{", ".amb-hero{", ".amb-hero__title{", ".amb-hero__sub{"].every((x) => mod.AMB_MAINT_CSS.includes(x))
+    && [".amb-shell{", ".amb-screen{", ".amb-mesh{", ".amb-hero{", ".amb-hero__title{", ".amb-hero__sub{", ".amb-pill--quiet{"].every((x) => mod.AMB_MAINT_CSS.includes(x))
     && mod.AMB_MAINT_CSS.length < mod.AMB_CSS.length / 10,
-    "the maintenance page's rules are ambient.css's own, whole, naming only the shell, its screen and mesh and the hero: " + leaves.length + " rules, " + mod.AMB_MAINT_CSS.length + " bytes, " + JSON.stringify(named));
+    "the maintenance page's rules are ambient.css's own, whole, naming only the shell, its screen and mesh, the hero and the quiet pill: " + leaves.length + " rules, " + mod.AMB_MAINT_CSS.length + " bytes, " + JSON.stringify(named));
   /* 08 Dec 2026 (Ambient 0.7.57, the review of the pull): a kept selector closes every bracket it opens. A cut at a comma inside :where(...) or :not(...) left "(.amb code:not(.amb-mesh *" open, and a browser swallows the rules after it: the page lost its shell, screen, ink and focus rings. Read off the generator's own cut, and the rules it keeps are the 21 the page needs. */
   const heads = [...A.maint.matchAll(/([^{}]+){[^{}]*}/g)].map((m) => m[1]);
   const open = heads.filter((h) => { let p = 0, b = 0; for (const c of h) { if (c === "(") p++; else if (c === ")") p--; else if (c === "[") b++; else if (c === "]") b--; if (p < 0 || b < 0) return true; } return p !== 0 || b !== 0; });
