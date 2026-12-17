@@ -38,8 +38,8 @@
   {
     "name": "a Look switch is drawn again",
     "file": "master/salt_command.html",
-    "find": "<body class=\"amb salt-fields\" data-theme=\"dark\">",
-    "replace": "<body class=\"amb salt-fields\" data-theme=\"dark\"><div class=\"look-switch\"></div>"
+    "find": "<body class=\"amb\">",
+    "replace": "<body class=\"amb\"><div class=\"look-switch\"></div>"
   },
   {
     "name": "a layer lowers the part",

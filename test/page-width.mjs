@@ -43,17 +43,22 @@ export async function run({ ok }) {
   const desk = flat(sheetsOf(readFileSync(process.env.SALT_MASTER || new URL("../master/salt_command.html", import.meta.url), "utf8")));
   const counter = flat(sheetsOf(landingPage("0000-0000", "pw-nonce")));
   const admin = flat(sheetsOf(landingPage("", "pw-nonce", { master: "fixture-master", accounts: [] })));
-  const PAGE = "var(--salt-page-max)";
   /* the page's own layers (the site's layer and the page's older one), read as served after Ambient, which is the shell's own */
   const own = (html) => { const st = (/<style[^>]*>([\s\S]*?)<\/style>/.exec(html) || [, ""])[1]; return flat(sheetsOf("<style>" + st.slice(AMB_STYLE.length) + "</style>")); };
   const counterOwn = own(landingPage("0000-0000", "pw-nonce")), adminOwn = own(landingPage("", "pw-nonce", { master: "fixture-master", accounts: [] }));
+  /* 17 Dec 2026, THE MOVE TO AMBIENT, THE DESK (K12; his A1 to A12, "Accept all"): salt-ds left the Desk, so it carries no --salt-page-max
+     either; its shell is Ambient's working shell with amb-shell--page (K2), held to Ambient's --amb-page-max, the same 1376px, and its own
+     layer sizes neither the shell nor the older .shell and .wrap, which no element wears. W1 and W2 are re-aimed to that; W5.1 reads the
+     Desk's Ambient token beside the other two. */
+  const deskHtml = readFileSync(process.env.SALT_MASTER || new URL("../master/salt_command.html", import.meta.url), "utf8");
+  const ambMax = (rules) => rules.filter((r) => r.sel === ":root" && !r.q).map((r) => r.style.getPropertyValue("--amb-page-max").trim()).filter(Boolean).pop() || "";
   /* W1 */
-  ok(token(desk) === "1376px" && token(counter) === "" && token(admin) === "",
-    "W1 the Desk carries --salt-page-max at 1376px, and the Counter and Salt Admin, on Ambient, carry none: " + J([token(desk), token(counter), token(admin)]));
+  ok(token(desk) === "" && token(counter) === "" && token(admin) === "" && ambMax(desk) === "1376px",
+    "W1 no surface carries salt-ds's --salt-page-max, and the Desk carries Ambient's page width at 1376px: " + J([token(desk), token(counter), token(admin), ambMax(desk)]));
   /* W2 */
-  const dShell = WIDTHS.map((w) => at(desk, ".shell", "max-width", w)), dWrap = WIDTHS.map((w) => at(desk, ".wrap", "max-width", w));
-  ok(dShell.every((v) => v === PAGE), "W2.1 the Desk's frame is at most the page width at " + J(WIDTHS) + ": " + J(dShell));
-  ok(dWrap.every((v) => v === "none"), "W2.2 the Desk's wrap caps nothing at " + J(WIDTHS) + ": " + J(dWrap));
+  const dSized = WIDTHS.map((w) => ["#deskShell", ".shell", ".wrap", ".desk", "#deskShell > .amb-screen"].map((sel) => ["max-width", "width", "margin-inline", "margin-left", "margin-right"].map((p) => at(desk, sel, p, w)).join("")).join("")).filter(Boolean);
+  ok(/<div id="deskShell" class="[^"]*\bamb-shell--page\b/.test(deskHtml), "W2.1 the Desk's shell wears Ambient's page width (amb-shell--page)");
+  ok(dSized.length === 0, "W2.2 the Desk's own layer sizes its shell at none of " + J(WIDTHS) + ": " + J(dSized));
   /* W3 */
   const sized = (rules, sels) => WIDTHS.map((w) => sels.map((sel) => ["max-width", "width", "height", "margin-inline", "margin-left", "margin-right"].map((p) => at(rules, sel, p, w)).join("")).join("")).filter(Boolean);
   const aGate = sized(adminOwn, ["#roster", ".adm", ".gate.adm", ".amb-shell", ".amb-screen", "#roster > .amb-screen"]);
@@ -63,8 +68,7 @@ export async function run({ ok }) {
   const cShell = sized(counterOwn, ["#tabs", ".cshell", ".amb-shell", ".amb-screen"]);
   ok(cShell.length === 0 && counter.some((r) => r.sel === ".amb-shell"), "W4 the Counter's shell is Ambient's, and the page's layer sizes it at none of " + J(WIDTHS) + ": " + J(cShell));
   /* W5 */
-  const ambMax = (rules) => rules.filter((r) => r.sel === ":root" && !r.q).map((r) => r.style.getPropertyValue("--amb-page-max").trim()).filter(Boolean).pop() || "";
-  ok(ambMax(counter) === token(desk) && ambMax(admin) === token(desk), "W5.1 Ambient's page width is the Desk's, on the Counter and on Salt Admin: " + J([ambMax(counter), ambMax(admin), token(desk)]));
+  ok(ambMax(counter) === ambMax(desk) && ambMax(admin) === ambMax(desk), "W5.1 Ambient's page width is the Desk's, on the Counter and on Salt Admin: " + J([ambMax(counter), ambMax(admin), ambMax(desk)]));
   const wears = (html, id) => { const m = new RegExp('<div id="' + id + '" class="([^"]*)"').exec(html); return !!m && m[1].split(" ").includes("amb-shell--page"); };
   ok(wears(landingPage("0000-0000", "pw-nonce"), "tabs") && wears(landingPage("", "pw-nonce", { master: "fixture-master", accounts: [] }), "roster"),
     "W5.2 the Counter's shell and Salt Admin's each wear Ambient's page width (amb-shell--page)");

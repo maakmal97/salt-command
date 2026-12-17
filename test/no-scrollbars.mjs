@@ -73,8 +73,10 @@ export async function run({ ok }) {
   /* 17 Dec 2026, the move to Ambient, the Desk (K10, his A3): the Desk's tables no longer slide; a table with no room stacks as
      Ambient's amb-table--stack, so the .tscroll wrap and its sideways scroll retired. Re-aimed: the rail still scrolls, and no
      table wrap scrolls sideways again (a wide table scrolls only in Ambient's own frame, amb-wide, which Ambient's rule allows) */
-  ok(scrolls(desk, ".rail", "overflow-y") && !scrolls(desk, ".tscroll", "overflow-x"),
-    "B4.1 the Desk's rail still scrolls, and its tables stack instead of sliding: " + J([css(desk, ".rail"), css(desk, ".tscroll")]));
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the older rail's rules left with salt-ds (the rail itself left in K2 for Ambient's
+     dock); what scrolls on the Desk is Ambient's screen, the one box that scrolls in its shell, as on Salt Admin (B4.2) */
+  ok(desk.some((r) => r.sel === ".amb-screen" && !r.q && r.style.getPropertyValue("overflow-y") === "auto") && !desk.some((r) => r.sel === ".rail") && !scrolls(desk, ".tscroll", "overflow-x"),
+    "B4.1 the Desk's screen is what scrolls, no rail rule is left, and its tables stack instead of sliding: " + J([css(desk, ".amb-screen"), css(desk, ".tscroll")]));
   /* 04 Dec 2026 (jsdom 31, as Chromium): the rule's text folds overflow-x and overflow-y into `overflow: hidden auto`, so the longhand is read */
   const screen = admin.filter((r) => r.sel === ".amb-screen" && !r.q), col = screen.map((r) => r.style.cssText).join(" ");
   ok(screen.some((r) => r.style.getPropertyValue("overflow-y") === "auto"), "B4.2 Salt Admin's screen, the one box that scrolls in his shell, still scrolls: " + col);

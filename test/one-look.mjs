@@ -59,18 +59,26 @@ export async function run({ ok }) {
   const { w } = await openMaster();
   try {
     const d = w.document, { at, top } = rulesOf(d.styleSheets);
-    const STACK = ":is(.card,.chartbox,.quotecard,.pend,.ledsum,.updbox) + :is(.card,.chartbox,.quotecard,.pend,.ledsum,.updbox)";
-    ok(/margin-top: 14px/.test(top(STACK)) && /margin-top: 0(px)?/.test(top(":is(.two,.kpis) > :is(.card,.chartbox,.quotecard,.pend)")),
-      "O3.1 the Desk's panes one under another stand 14px apart, as the Counter's, and a grid's own gap is left alone: " + J([top(STACK), top(":is(.two,.kpis) > :is(.card,.chartbox,.quotecard,.pend)")]));
+    /* 17 Dec 2026, the move to Ambient, the Desk (K12): the rules are design/desk/base.css's now, carried onto Ambient's tokens, and name only the
+       panes the Desk still draws (the quote card and the update box left the markup) */
+    const STACK = ":is(.card,.chartbox,.pend,.ledsum) + :is(.card,.chartbox,.pend,.ledsum)", GRID = ":is(.two,.kpis) > :is(.card,.chartbox,.pend)";
+    ok(/margin-top: 14px/.test(top(STACK)) && /margin-top: 0(px)?/.test(top(GRID)),
+      "O3.1 the Desk's panes one under another stand 14px apart, as the Counter's, and a grid's own gap is left alone: " + J([top(STACK), top(GRID)]));
     const flat = (s) => d.styleSheets && [...d.styleSheets].flatMap((x) => [...x.cssRules]).filter((r) => r.selectorText && sel(r).split(",").map((x) => x.trim()).includes(s) && !r.media).map((r) => r.style.cssText).pop() || "";
     /* 16 Nov 2026, his "you can still see the shadow": no pane casts one, so every box-shadow a .kpi or .card rule sets is the highlight alone */
     const casts = [...d.styleSheets].flatMap((x) => [...x.cssRules]).filter((r) => r.selectorText && !r.media && sel(r).split(",").map((x) => x.trim()).some((s) => s === ".kpi" || s === ".card") && r.style.boxShadow).map((r) => r.style.boxShadow);
-    ok(casts.length > 0 && casts.every((b) => /^inset 0(px)? 1px 0(px)? var\(--salt-highlight\)$/.test(b)),
+    /* 17 Dec 2026, the move to Ambient, the Desk (K12): a tile is Ambient's (no .kpi rule of the Desk's left) and a pane is Ambient's flat
+       surface, so every box-shadow a .kpi or .card rule sets is none, salt-ds's highlight having gone with it */
+    ok(casts.length > 0 && casts.every((b) => /^none( !important)?$/.test(b)),
       "O3.2 a tile and a pane cast no drop shadow on the Desk, as on Salt Admin and the Counter: " + J(casts));
-    ok(/padding: 16px 18px/.test(top(".card,.pend,.quotecard")) && /padding: 16px/.test(at("(max-width:860px)", ".card,.pend,.quotecard"))
-      /* jsdom drops a max() declaration, so the phone's gutter is read off the rule as the page serves it */
-      && /@media\(max-width:560px\)\{\s*\.wrap\{padding-top:calc\(16px \+ var\(--safetop\)\);padding-left:max\(16px,var\(--safeleft\)\);padding-right:max\(16px,var\(--saferight\)\);\}/.test([...d.querySelectorAll("style")].map((x) => x.textContent).join("")) && /--dbtop: 16px/.test(at("(max-width:560px)", ":root")),
-      "O3.3 the Counter's 16px: a card's padding, a phone's gutter and its bar's top: " + J([top(".card,.pend,.quotecard"), at("(max-width:560px)", ".wrap"), at("(max-width:560px)", ":root")]));
+    /* 17 Dec 2026, the move to Ambient, the Desk (K12): the Desk's older wrap and its bar's top variable drew nothing since K2 (no element
+       wears .wrap), so they left with salt-ds; a phone's gutter is Ambient's screen's own (the safe area each side), and the Desk's layer
+       restates neither. A card keeps the Counter's 16px padding. */
+    const styleText = [...d.querySelectorAll("style")].map((x) => x.textContent).join("");
+    ok(/padding: 16px 18px/.test(top(".card,.pend")) && /padding: 16px/.test(at("(max-width:860px)", ".card,.pend"))
+      && !/(^|[\s,{}])\.wrap[\s{,.>:]/.test(styleText) && !/--dbtop/.test(styleText)
+      && /padding: 0 var\(--amb-inset-r\) calc\(var\(--amb-space-6\) \+ var\(--amb-safe-bottom\)\) var\(--amb-inset-l\);/.test(styleText),
+      "O3.3 the Counter's 16px: a card's padding, and a phone's gutter is Ambient's screen's, which the Desk restates nowhere: " + J([top(".card,.pend"), at("(max-width:860px)", ".card,.pend")]));
     /* 17 Dec 2026, THE MOVE TO AMBIENT, THE DESK (K2; his A1 to A12, "Accept all"): the Desk's frame is Ambient's working shell, as Salt Admin's
        and the Counter's, so the screen's foot, the rail's foot and the rail's gap are Ambient's own rules, read for those two below (O6, O8) */
     const shell = d.getElementById("deskShell"), kids = shell ? [...shell.children].map((k) => k.tagName.toLowerCase() + "." + [...k.classList].join(".")) : [];

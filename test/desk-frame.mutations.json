@@ -31,8 +31,8 @@
   },
   {
     "name": "D2.2 a theme is set on the root",
-    "find": "   The shell is Ambient's, held dark (data-theme on <body>) while salt-ds still draws the places; K12 lets it follow the device. */",
-    "replace": "   The shell is Ambient's, held dark (data-theme on <body>) while salt-ds still draws the places; K12 lets it follow the device. */\ndocument.documentElement.setAttribute('data-theme','night');"
+    "find": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base. */",
+    "replace": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base. */\ndocument.documentElement.setAttribute('data-theme','night');"
   },
   {
     "name": "D3.1 a place opens where the last was left",

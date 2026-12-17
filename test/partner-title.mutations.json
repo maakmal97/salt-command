@@ -41,8 +41,8 @@
  },
  {
   "name": "no narrow screen shows the break",
-  "find": "@media (max-width:600px){.nbreak{display:block;}}",
-  "replace": "@media (max-width:1px){.nbreak{display:block;}}"
+  "find": ".nbreak{display:block;}",
+  "replace": ".nbreak{display:none;}"
  },
  {
   "name": "the co-founder is drawn a partner",
@@ -61,8 +61,8 @@
  },
  {
   "name": "the co-founder's stub connector is drawn alone at narrow width",
-  "find": "@media (max-width:600px){.ncol:has(+ .nbreak):first-child::before{display:none;}}",
-  "replace": "@media (max-width:1px){.ncol:has(+ .nbreak):first-child::before{display:none;}}"
+  "find": ".ncol:has(+ .nbreak):first-child::before{display:none;}",
+  "replace": ".ncol:has(+ .nbreak):first-child::before{opacity:1;}"
  },
  {
   "name": "the scheme's words leave out the partner rule",

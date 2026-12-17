@@ -311,9 +311,13 @@ requireOnce("P1 viewport-fit (master-owned since v276)",
   'The master must carry viewport-fit=cover on its viewport meta. Without it the phone is letterboxed on a notched screen and the safe-area padding added at v276 resolves to zero.');
 
 /* The master owns the browser bar's colour too (11 Oct 2026): one theme-color meta, which its head script moves with the theme. */
-requireOnce("P1b theme-color (master-owned since the two themes)",
-  '<meta name="theme-color" content=',
-  'The master must carry one theme-color meta for its head script to set. Without it the browser bar stays one colour whichever theme is chosen.');
+/* 17 Dec 2026 (K12, the move to Ambient): Night is released, so the bar follows the device: one theme-color a mode, Slate's base for each. */
+requireOnce("P1b theme-color for light (Ambient's Slate, since K12)",
+  '<meta name="theme-color" media="(prefers-color-scheme: light)" content=',
+  'The master must carry one theme-color meta for each mode, so the browser bar follows the device as Salt Admin does.');
+requireOnce("P1b theme-color for dark (Ambient's Slate, since K12)",
+  '<meta name="theme-color" media="(prefers-color-scheme: dark)" content=',
+  'The master must carry one theme-color meta for each mode, so the browser bar follows the device as Salt Admin does.');
 
 replaceOnce("P2 head PWA block",
   '<title>Salt Desk</title>',

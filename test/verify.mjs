@@ -30,6 +30,9 @@ const spotAddTo = (d, w, place) => { d.getElementById("spAdd").click();
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
+/* 17 Dec 2026, the move to Ambient, the Desk (K12): design/desk.css left with salt-ds; the Desk's own CSS is its layer files,
+   design/desk/*.css (base first, the places after), which a check that read design/desk.css now reads whole */
+const deskLayerCss = () => readdirSync(join(REPO, "design", "desk")).filter((f) => f.endsWith(".css")).sort((a, b) => (a === "base.css" ? -1 : b === "base.css" ? 1 : a < b ? -1 : 1)).map((f) => readFileSync(join(REPO, "design", "desk", f), "utf8")).join("\n");
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; } else { fail++; console.log("  FAIL: " + m); } };
 function workflowBash() {
@@ -4724,27 +4727,34 @@ await (async () => {
      occupy. Not one rule in 655 used safe-area-inset-top, so the desk bar sat at top:0 with
      its two controls behind the status bar and he could not reach them. */
   ok(/viewport-fit=cover/.test(m), "the desk still asks for the whole screen");
-  ok(/black-translucent/.test(m), "and still draws under the status bar, which is what makes the inset mandatory");
-  ok(/--safetop:env\(safe-area-inset-top,0px\)/.test(m), "the top inset is a variable the sheet reads");
-  ok(/--safebot:env\(safe-area-inset-bottom,0px\)/.test(m), "and so is the bottom one");
-  ok(/\.deskbar\{position:sticky;top:var\(--safetop\)/.test(m), "the sticky bar starts below the strip, not at zero");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the older CSS that named the head's status bar left with salt-ds, so the
+     build's head (P2) is read for it; the insets are Ambient's own tokens (--amb-safe-top, --amb-safe-bottom), which the
+     Desk's carried rules read in place of --safetop and --safebot */
+  ok(/black-translucent/.test(readFileSync(join(REPO, "public", "desk.html"), "utf8")), "and still draws under the status bar, which is what makes the inset mandatory");
+  ok(/--amb-safe-top: env\(safe-area-inset-top, 0px\)/.test(m), "the top inset is a variable the sheet reads");
+  ok(/--amb-safe-bottom: env\(safe-area-inset-bottom, 0px\)/.test(m), "and so is the bottom one");
+  ok(/\.deskbar\{position:sticky;top:var\(--amb-safe-top\)/.test(m), "the sticky bar starts below the strip, not at zero");
   /* 08 Dec 2026: the fixed Close control, which wrote the laptop's queue file and stopped its desk server, left with both */
   ok(!/\bexit(?:btn|fix)\b|\bdeskExit\b|\bbye(?:card|wrap)\b/.test(m), "and the laptop's Close control, pinned in the corner over the strip, is gone");
   /* the variables exist so this is TESTABLE: env() cannot be forced in a desktop browser, and
      an untestable fix for a device nobody here has is a guess. Measured with --safetop 59px,
      the iPhone 15 Pro figure: nothing interactive lands in the strip or under the island. */
-  const tops = (m.match(/var\(--safetop\)/g) || []).length;
+  const tops = (m.match(/var\(--amb-safe-top\)/g) || []).length;   /* K12: Ambient's token */
   ok(tops >= 5, `the top inset reaches every pinned surface (${tops} uses)`);
 
   /* 44px IS APPLE'S MINIMUM AND THE TOKEN SAID 40. One token, four controls. */
   /* v475: the token moved into the design system as --salt-tap, and --tap aliases it */
-  ok((/--tap:44px/.test(m) || (/--salt-tap:\s*44px/.test(m) && /--tap:var\(--salt-tap\)/.test(m))) && !/--tap:40px/.test(m) && !/--salt-tap:\s*40px/.test(m), "the tap token is 44px, and there is only one of it");
-  ok(/\.deskbar \.fabtn\{position:static;width:var\(--tap\);height:var\(--tap\)/.test(m),
-    "the two bar controls read it rather than carrying 34px of their own");
-  ok(/\.rail button\{min-height:var\(--tap\)/.test(m), "and so do the rail's own buttons, which are the only way between views");
+  /* K12 (17 Dec 2026): the token is Ambient's --amb-tap; salt-ds's --salt-tap and the Desk's --tap left the master. The bar's two
+     round controls (.fabtn) left with the old bar in K2, and the rail's buttons read Ambient's token */
+  ok(/--amb-tap: 44px;/.test(m) && (m.match(/--amb-tap:/g) || []).length === 1 && !/--(salt-)?tap:/.test(m), "the tap token is 44px, and there is only one of it");
+  ok(!/\bfabtn\b/.test(m.slice(m.indexOf("</style>"))) && !/\.fabtn\{/.test(m),
+    "the two bar controls left with the old bar, and no rule for them stays behind");
+  /* 17 Dec 2026 (K12): the older rail's rules left with salt-ds; the way between views is Ambient's dock, whose tab reads the token both ways */
+  ok(!/\.rail button\{/.test(m) && /\.amb-tab \{[^}]*min-width: var\(--amb-tap\);\s*min-height: var\(--amb-tap\);/.test(m) && /<button type="button" class="amb-tab" data-s="/.test(m),
+    "and the dock's tabs read it both ways, which are the only way between views");
 
   /* iOS ZOOMS INTO ANY FIELD UNDER 16px AND DOES NOT ZOOM BACK OUT. */
-  ok(/input,select,textarea\{font-size:max\(16px,1em\);\}/.test(m), "no field can be small enough to zoom the page");
+  ok(/input,select,textarea\{font-size:max\(16px,1em\);?\}/.test(m), "no field can be small enough to zoom the page");   /* K12: carried in design/desk/base.css */
   /* the three other 13px sites are a flex row, a bordered box and a label, none of them a
      field, which the browser confirmed: exactly one input was under 16px and it was vpass. */
 
@@ -4772,12 +4782,13 @@ await (async () => {
   ok(/\.vpart\[data-tab="add"\] \.viewsw\{flex-wrap:wrap/.test(m),
     "the Enter form's strips wrap, so no mode sits off the right edge of a phone");
   /* D9 (29 Sep 2026): the rule stands at every width now, in a selector list beside .viewsw.mini */
-  ok(/\.vpart\[data-tab="add"\] \.viewsw button(?:,[^{,]+)*\{min-width:var\(--tap\)/.test(m),
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the token is Ambient's --amb-tap; the associate checkbox left with the Enter form */
+  ok(/\.vpart\[data-tab="add"\] \.viewsw button(?:,[^{,]+)*\{min-width:var\(--amb-tap\)/.test(m),
     "and every button on them is 44px WIDE, which the central height rule does not give");
-  ok(/\.viewsw button\{[^}]*min-height:var\(--tap\)/.test(m),
+  ok(/\.viewsw button\{[^}]*min-height:var\(--amb-tap\)/.test(m),
     "the height half is the central rule, and it is still there");
-  ok(/#wbAssocWrap>label\{min-height:var\(--tap\)/.test(m),
-    "the associate checkbox is 13px, so its label is the target and the label reads --tap");
+  ok(!/wbAssocWrap/.test(m),
+    "the associate checkbox left with the Enter form, and no rule for it stays behind");
 
   /* sixty of them on the Whiteboard, each one dismissing or deferring a finding, in a row
      beside a .navlink that has been 44px since v392. */
@@ -8066,11 +8077,12 @@ await (async () => {
      option colours from the recipe; the desk's own rules keep SIZE only (padding, font, width, weight). */
   const mF = readFileSync(process.env.SALT_MASTER || FROZEN_MASTER, "utf8");
   const bF = readFileSync(join(REPO, "public", "desk.html"), "utf8");
-  /* 17 Dec 2026, the move to Ambient, the Desk (K2): the body is Ambient's (.amb) and keeps .salt-fields beside it */
-  ok(/<body class="amb salt-fields"[ >]/.test(mF) && /<body class="amb salt-fields"[ >]/.test(bF), "the body carries .salt-fields, in the master and in the build");
-  ok(/\.salt-fields :is\(input:not/.test(mF), "and the recipe it names is in the DESIGN base block");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K2): the body is Ambient's (.amb) and keeps .salt-fields beside it.
+     K12: salt-ds left the master, so the body is Ambient's alone and a field's material is Ambient's (.amb's own field rules) */
+  ok(/<body class="amb">/.test(mF) && /<body class="amb">/.test(bF), "the body is Ambient's alone, in the master and in the build");
+  ok(!/\.salt-fields/.test(mF) && /:where\(\.amb\) button, :where\(\.amb\) input, :where\(\.amb\) select, :where\(\.amb\) textarea \{ font: inherit; color: inherit; \}/.test(mF), "and Ambient's own field rule stands where salt-ds's recipe stood");
   const a = mF.indexOf("<style>"), b = mF.indexOf("</style>", a);
-  const own = mF.slice(a, b).replace(/\/\* ==== DESIGN (\w+):[\s\S]*?END DESIGN \1 ==== \*\//g, "") + "\n" + readFileSync(join(REPO, "design", "desk.css"), "utf8");
+  const own = mF.slice(a, b).replace(/\/\* ==== DESIGN ([\w ]+?):[\s\S]*?END DESIGN \1 ==== \*\//g, "") + "\n" + deskLayerCss();
   const css = own.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "").replace(/:where\([^)]*\)/g, "").replace(/@[a-z-]+[^{]*\{[^{}]*\{[^{}]*\}\s*\}/g, "");
   const MATERIAL = /(^|;)\s*(background(-color)?|border(-color|-radius)?|color|outline|box-shadow)\s*:/;
   const FIELD = /(^|[\s>+~])(input|select|textarea|option|optgroup)(:(?:focus|hover|checked|disabled)|::placeholder)?$/;
@@ -8125,7 +8137,7 @@ await (async () => {
   }
   /* no desk rule restates what the recipes draw: the older layers and design/desk.css, the generated blocks out */
   const a = mP.indexOf("<style>"), b = mP.indexOf("</style>", a);
-  const own = mP.slice(a, b).replace(/\/\* ==== DESIGN (\w+):[\s\S]*?END DESIGN \1 ==== \*\//g, "") + "\n" + readFileSync(join(REPO, "design", "desk.css"), "utf8");
+  const own = mP.slice(a, b).replace(/\/\* ==== DESIGN ([\w ]+?):[\s\S]*?END DESIGN \1 ==== \*\//g, "") + "\n" + deskLayerCss();
   const css = own.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "");
   const restated = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const sel of m[1].split(",").map((x) => x.trim())) {
@@ -8170,7 +8182,7 @@ await (async () => {
   for (const [o, n] of PAIRS) ok((mA.match(new RegExp(`class="${o} ${n}[" $]`, "g")) || []).length >= (n === "actbar" ? 1 : 2), `the to-do's markup carries ${n} beside ${o}, in the row and in the shelf call`);
   ok(!/salt-action/.test(mA.slice(mA.indexOf("</style>"))) && !/--salt-sev:/.test(mA.slice(mA.indexOf("</style>"))), "no markup carries salt-ds's action card or its severity variable");
   const a = mA.indexOf("<style>"), b = mA.indexOf("</style>", a);
-  const own = mA.slice(a, b).replace(/\/\* ==== DESIGN (\w+):[\s\S]*?END DESIGN \1 ==== \*\//g, "") + "\n" + readFileSync(join(REPO, "design", "desk.css"), "utf8");
+  const own = mA.slice(a, b).replace(/\/\* ==== DESIGN ([\w ]+?):[\s\S]*?END DESIGN \1 ==== \*\//g, "") + "\n" + deskLayerCss();
   const css = own.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "").replace(/:where\([^)]*\)/g, "");
   const CARD = /(^|[\s>+~])\.(act|actk|actt|actw|actm|actb|actbar)(\.nil)?(\s+(b|i))?$/;
   const restated = [];
@@ -8208,7 +8220,7 @@ await (async () => {
   ok(bk.length === mk.length, `and the build carries the same ${bk.length}`);
   /* no desk rule restates what the recipe draws: the edge, the ink, the type, the tap and the fill belong to .salt-ghost */
   const a = mG.indexOf("<style>"), b = mG.indexOf("</style>", a);
-  const own = mG.slice(a, b).replace(/\/\* ==== DESIGN (\w+):[\s\S]*?END DESIGN \1 ==== \*\//g, "") + "\n" + readFileSync(join(REPO, "design", "desk.css"), "utf8");
+  const own = mG.slice(a, b).replace(/\/\* ==== DESIGN ([\w ]+?):[\s\S]*?END DESIGN \1 ==== \*\//g, "") + "\n" + deskLayerCss();
   const css = own.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "").replace(/:where\([^)]*\)/g, "").replace(/@[a-z-]+[^{]*\{[^{}]*\{[^{}]*\}\s*\}/g, "");
   const MATERIAL = /(^|;)\s*(background(-color)?|border(-[a-z]+)*|color|outline|box-shadow|text-transform|letter-spacing|min-height|min-width|font-weight|text-decoration)\s*:/;
   const GHOSTSEL = /(^|[\s>+~])\.(navlink|ubtn|obsbtn|updchip|lqb)(\.on|:hover|:focus-visible)?$/;
@@ -8219,34 +8231,30 @@ await (async () => {
   }
   ok(restated.length === 0, `no desk rule restates a ghost's material, which the recipe owns (found ${restated.join(" | ") || "none"})`);
   ok(!/\.lqb\b/.test(css), ".lqb, a class no markup makes, has no rule left");
-  ok(/--salt-tap: 44px;/.test(mG), "and the recipe's tap token is the 44px, so min-height and min-width on every ghost are 44 both ways");
-  /* read off the cascade in the desk's own window: each ghost draws what a bare .salt-ghost draws, to the 44px tap */
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): salt-ds's .salt-ghost left the master. The quiet buttons carry Ambient's quiet
+     pill (amb-pill amb-pill--sm amb-pill--quiet) beside their own name, so each is held to a bare quiet pill: its ink, tap, radius,
+     case and weight read Ambient's tokens (--amb-ink, --amb-tap, --amb-radius-pill). Ambient's quiet pill has one tone, so an Undo
+     or Clear is no longer brass, and the update panel's chips (.updchip) left with the Enter form. */
+  ok(/--amb-tap: 44px;/.test(mG) && !/--salt-tap:/.test(mG), "and Ambient's tap token is the 44px, so every ghost is 44 tall at least");
   const { openMaster: omG } = await import("../tools/payload.mjs");
   const { w: wG } = await omG(process.env.SALT_MASTER || undefined);
-  const dG = wG.document;
-  const make = (c) => { const e = dG.createElement("button"); e.className = c; dG.body.appendChild(e); return e; };
-  const SAME = ["color", "minHeight", "minWidth", "borderRadius", "textTransform", "fontWeight", "cursor", "letterSpacing"];
-  /* 04 Dec 2026 (jsdom 31, as Chromium): a computed value has its var() substituted, so a value reads a token when it moves with it (the token
-     set on the element itself, to a value nothing else uses), and each ghost is held to a bare .salt-ghost given the same tone, its ink the tone */
+  const dG = wG.document, shell = dG.getElementById("deskShell") || dG.body;
+  const QUIET = "amb-pill amb-pill--sm amb-pill--quiet";
+  const make = (c) => { const e = dG.createElement("button"); e.className = c; shell.appendChild(e); return e; };
+  const SAME = ["color", "minHeight", "borderRadius", "textTransform", "fontWeight", "cursor", "letterSpacing"];
   const moved = (e, vars, read) => { for (const [n, v] of vars) e.style.setProperty(n, v); const got = read(wG.getComputedStyle(e)); for (const [n] of vars) e.style.removeProperty(n); return got; };
   const bad = [];
-  for (const c of GH) {
-    const g = make(c + " salt-ghost"), cs = wG.getComputedStyle(g), ref = make("salt-ghost");
-    ref.style.setProperty("--salt-ghost-tone", cs.getPropertyValue("--salt-ghost-tone"));
-    const refG = wG.getComputedStyle(ref);
+  for (const c of GH.filter((x) => x !== "updchip")) {
+    const g = make(c + " " + QUIET), cs = wG.getComputedStyle(g), refG = wG.getComputedStyle(make(QUIET));
     for (const p of SAME) if (cs[p] !== refG[p] && !(c === "obsbtn" && p === "letterSpacing")) bad.push(`${c}.${p} ${cs[p]} vs ${refG[p]}`);
-    const ink = moved(g, [["--salt-ghost-tone", "rgb(10, 11, 12)"]], (s) => s.color), tap = moved(g, [["--salt-tap", "51px"]], (s) => s.minHeight + " x " + s.minWidth);
-    /* the radius too: compared resolved, a desk rule restating the pill's own 100px read the same as the recipe's token */
-    const rad = moved(g, [["--salt-radius-pill", "13px"]], (s) => s.borderRadius);
-    if (ink !== "rgb(10, 11, 12)") bad.push(`${c} ink ${ink} under another tone`);
-    if (tap !== "51px x 51px") bad.push(`${c} tap ${tap} under a 51px token`);
+    const ink = moved(g, [["--amb-ink", "rgb(10, 11, 12)"]], (x) => x.color), tap = moved(g, [["--amb-tap", "51px"]], (x) => x.minHeight);
+    const rad = moved(g, [["--amb-radius-pill", "13px"]], (x) => x.borderRadius);
+    if (ink !== "rgb(10, 11, 12)") bad.push(`${c} ink ${ink} under another ink`);
+    if (tap !== "51px") bad.push(`${c} tap ${tap} under a 51px token`);
     if (rad !== "13px") bad.push(`${c} radius ${rad} under a 13px token`);
   }
-  ok(bad.length === 0, `every desk ghost draws the recipe's ink, tap, radius, case and weight (differs: ${bad.join(" | ") || "none"})`);
-  const tone = (c) => moved(make(c + " salt-ghost"), [["--salt-brass", "rgb(1, 2, 3)"], ["--salt-mist", "rgb(4, 5, 6)"]], (s) => s.getPropertyValue("--salt-ghost-tone").trim());
-  ok(tone("ubtn") === "rgb(1, 2, 3)" && ["navlink", "obsbtn", "updchip"].every((c) => tone(c) === "rgb(4, 5, 6)"), "an Undo or Clear binds the recipe's tone to brass; the others keep its mist");
-  const press = make("updchip salt-ghost"); press.setAttribute("aria-pressed", "true");
-  ok(moved(press, [["--salt-salt", "rgb(7, 8, 9)"]], (s) => s.color) === "rgb(7, 8, 9)", "a chip with aria-pressed=true reads the recipe's pressed ink");
+  ok(bad.length === 0, `every desk ghost draws Ambient's quiet pill's ink, tap, radius, case and weight (differs: ${bad.join(" | ") || "none"})`);
+  ok(!/\bupdchip\b/.test(mG.slice(mG.indexOf("</style>"))), "the update panel's chips left with the Enter form");
   /* the update panel's chips say which is chosen through aria-pressed, which the recipe reads, and move it with the choice */
   const rid = wG.eval("(sales.filter(function(s){return !s.cancelled&&s.rid;})[0]||{}).rid");
   ok(!!rid, "a sale exists to open the update panel on");
@@ -8267,7 +8275,8 @@ await (async () => {
   const mT = readFileSync(process.env.SALT_MASTER || FROZEN_MASTER, "utf8");
   const bT = readFileSync(join(REPO, "public", "desk.html"), "utf8");
   const dsT = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
-  ok(/\.salt-table--scrolled \.salt-table__label[^{]*\{[^}]*background: var\(--salt-obsidian\)/.test(mT) && /\.salt-table thead th \{/.test(mT), "the recipe is in the DESIGN base block");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): salt-ds's table recipe left the master with its base block; Ambient's table is the recipe */
+  ok(!/\.salt-table thead th \{/.test(mT) && !mT.includes("/* ==== DESIGN base:") && /\.amb-table/.test(mT.slice(mT.indexOf("/* ==== DESIGN ambient: generated"))), "the recipe is Ambient's table, and salt-ds's is out of the master");
   /* the markup: every <table> after the style block, but the calendar popover's two key-and-value lists (not data tables) */
   /* 17 Dec 2026, the move to Ambient, the Desk (K1): Ambient's own blocks stand after the desk layer (its stylesheet, the layer files, its
      icons and ambient.js, whose notes name a <table>); they are Ambient's, not the desk's markup, so the walk starts after the last of them */
@@ -8284,7 +8293,7 @@ await (async () => {
   ok(tabs(bT).length === tabs(mT).length && [...tail(bT).matchAll(/salt-table__label/g)].length === [...tail(mT).matchAll(/salt-table__label/g)].length, "and the build carries the same");
   /* the desk's own CSS, the generated blocks taken out, the way the Fields section reads it */
   const a = mT.indexOf("<style>"), b = mT.indexOf("</style>", a);
-  const own = mT.slice(a, b).replace(/\/\* ==== DESIGN (\w+):[\s\S]*?END DESIGN \1 ==== \*\//g, "") + "\n" + readFileSync(join(REPO, "design", "desk.css"), "utf8");
+  const own = mT.slice(a, b).replace(/\/\* ==== DESIGN ([\w ]+?):[\s\S]*?END DESIGN \1 ==== \*\//g, "") + "\n" + deskLayerCss();
   const css = own.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "").replace(/@[a-z-]+[^{]*\{[^{}]*\{[^{}]*\}\s*\}/g, "");
   const BARE = /^(?:table|thead(?: th)?|tbody(?: td)?|tr\.tot td(?:\.l)?|tbody tr:hover td(?::not\(\.l\))?|th(?:\.l)?|td(?:\.l)?)$/;
   const MATERIAL = /(^|;)\s*(background(-color|-image)?|border(-[a-z]+)*|color|font-(size|weight|family|variant-numeric)|letter-spacing|text-transform|text-align|padding(-[a-z]+)?|white-space|width)\s*:/;
@@ -8295,7 +8304,7 @@ await (async () => {
   }
   ok(restated.length === 0, `no rule on a bare table, head, cell or total row restates the recipe's material (found ${restated.join(" | ") || "none"})`);
   /* what the recipe cannot own stays the page's: the sticky head and the pinned label column, which the tables scroll under */
-  ok(/(^|\n)thead th\{position:sticky;top:0;\}/.test(mT) && /(^|\n)th\.l,td\.l\{position:sticky;left:0;\}/.test(mT), "the page keeps the sticky head and the pinned label column");
+  ok(/(^|\n)thead th\{position:sticky;top:0;?\}/.test(mT) && /(^|\n)th\.l,td\.l\{position:sticky;left:0;?\}/.test(mT), "the page keeps the sticky head and the pinned label column");   /* K12: carried in design/desk/base.css */
   /* the cascade, read in the desk's own window: jsdom takes the last declaration and keeps a custom property as itself, and
      drops a background it cannot resolve, so the fills are proved above from the recipe and here the rest of the recipe is shown
      to REACH real cells: caps, weight and the ink on a head, a left label in its ink on the pinned column, and the page's
@@ -8320,8 +8329,9 @@ await (async () => {
   ok(q.sticky.length === 0, `and every head and every pinned label cell is still sticky (${q.sticky.slice(0, 3).join(", ") || "none out"})`);
   ok(q.plain === 0, `and no table in the desk's window is without the recipe but the popover's lists (${q.plain})`);
   /* the statements keep their own gutters and rule, scoped to `.fintab` and `.istmt` in the layer */
-  const dk = readFileSync(join(REPO, "design", "desk.css"), "utf8");
-  ok(/\.fintab th,\.fintab td\{padding:7px 9px;\}/.test(dk) && /\.istmt td\{padding:6px 9px;\}/.test(dk) && /\.fintab tbody td\{border-bottom-color:var\(--salt-line\);\}/.test(dk), "the statements keep their denser gutters and brass hairline, scoped to .fintab and .istmt");
+  const dk = deskLayerCss();
+  /* K12: carried in design/desk/base.css, the hairline Ambient's line */
+  ok(/\.fintab th,\.fintab td\{padding:7px 9px;?\}/.test(dk) && /\.istmt td\{padding:6px 9px;?\}/.test(dk) && /\.fintab tbody td\{border-bottom-color:var\(--amb-line\);?\}/.test(dk), "the statements keep their denser gutters and their hairline, scoped to .fintab and .istmt");
   /* a phone: the recipe closes the gutters up to 7px 8px, as the desk drew them */
   ok(/@media \(max-width: 560px\) \{ \.salt-table th, \.salt-table td \{ padding: 7px 8px; \} \}/.test(dsT), "the recipe closes the gutters up on a phone");
 })();
@@ -8335,16 +8345,18 @@ await (async () => {
   let dchk = "";
   try { dchk = execFileSync("node", [join(REPO, "tools", "designsync.mjs"), "--check"], { encoding: "utf8" }); }
   catch (e) { dchk = String((e && e.stdout) || e); }
-  ok(/ok\s+base:/.test(dchk) && /ok\s+desk:/.test(dchk), "tools/designsync.mjs --check: both design blocks in the master are their files");
-  const styleClose = m472.indexOf("</style>"), deskEnd = m472.indexOf("/* ==== END DESIGN desk ==== */"), baseAt = m472.indexOf("/* ==== DESIGN base:");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): salt-ds's base and desk blocks left the master; the Desk's identity is Ambient's
+     (Slate), its carried rules design/desk/base.css before Ambient's parts and its places' files after them */
+  ok(/ok\s+desk base:/.test(dchk) && /ok\s+ambient:/.test(dchk) && !/FAIL/.test(dchk), "tools/designsync.mjs --check: the Desk's carried rules and Ambient's parts in the master are their files");
+  const styleClose = m472.indexOf("</style>"), deskEnd = m472.indexOf("/* ==== END DESIGN ambient ==== */"), baseAt = m472.indexOf("/* ==== DESIGN desk base:");
   /* 17 Dec 2026, the move to Ambient, the Desk (K1): after the desk layer come only Ambient's stylesheet and the Desk's own layer files over it
      (design/desk/*.css), each a generated block, so the desk layer still wins over salt-ds and the layer files win over Ambient */
-  const afterDesk = m472.slice(deskEnd + "/* ==== END DESIGN desk ==== */".length, styleClose).replace(/\/\* ==== DESIGN (ambient|desk [a-z]+):[\s\S]*?\/\* ==== END DESIGN \1 ==== \*\//g, "").trim();
-  ok(deskEnd > 0 && afterDesk === "" && /\/\* ==== DESIGN ambient:/.test(m472.slice(deskEnd, styleClose)), "the desk layer is the last rule of salt-ds's stylesheet, so it wins; only Ambient and the Desk's layer files follow it: " + JSON.stringify(afterDesk.slice(0, 80)));
-  ok(baseAt > m472.indexOf("<style>") && baseAt < deskEnd, "the design system's stylesheet sits inside <style>, before the desk layer");
-  ok(/--salt-brass:\s*#c5a059/.test(m472) && /--salt-verdigris:/.test(m472) && /--salt-ember:/.test(m472) && /--salt-steel:/.test(m472), "the identity's tokens are in the page, the three semantic words included");
+  const afterDesk = m472.slice(deskEnd + "/* ==== END DESIGN ambient ==== */".length, styleClose).replace(/\/\* ==== DESIGN (desk [a-z]+):[\s\S]*?\/\* ==== END DESIGN \1 ==== \*\//g, "").trim();
+  ok(deskEnd > 0 && afterDesk === "" && /\/\* ==== DESIGN desk kit:/.test(m472.slice(deskEnd, styleClose)), "Ambient's parts are followed only by the Desk's place files, so they win over Ambient: " + JSON.stringify(afterDesk.slice(0, 80)));
+  ok(baseAt > m472.indexOf("<style>") && baseAt < m472.indexOf("/* ==== DESIGN ambient: generated"), "the Desk's carried rules sit inside <style>, before Ambient's parts, so a part of Ambient's wins over them");
+  ok(/--amb-pos:/.test(m472) && /--amb-neg:/.test(m472) && /--amb-warn:/.test(m472) && /data-mood="slate"/.test(m472) && !/--salt-brass:/.test(m472), "the identity's tokens are Ambient's in the page, the three state words included, the Desk in Slate, and salt-ds's palette gone");
   ok(!/@import\s+url\(/.test(m472), "and no font import came with them: the CSP is self-only");
-  ok(/body\[data-sec\]\{--acc:var\(--salt-brass\);--accB:var\(--salt-copper\);\}/.test(m472), "the seven view hues are retired by one rule: brass leads, copper marks the exception");
+  ok(!/--acc:|--accB:/.test(m472) && !/body\[data-sec[^\]]*\]\{[^}]*--/.test(m472), "the seven view hues stay retired: no view sets a hue of its own, Ambient's accent leads (K12)");
   /* the retired palette: none of it survives outside the generated blocks */
   let own = m472;
   for (const [a, b] of [["/* ==== ENGINE position", "/* ==== END ENGINE position ==== */"], ["/* ==== ENGINE pricing", "/* ==== END ENGINE pricing ==== */"], ["/* ==== BOOK:", "/* ==== END BOOK ==== */"], ["/* ==== GEO:", "/* ==== END GEO ==== */"]]) {
@@ -8366,8 +8378,8 @@ await (async () => {
   ok(m472.includes("D.font.family=tokenRead('--amb-font-mono')") && m472.includes("D.borderColor=tcol('brass',0.14)"), "Chart.js is told once that figures are mono (Ambient's mono token) and hairlines are the first series");   /* 17 Dec 2026, the move to Ambient, the Desk (K11): the face is the device's own mono, no Geist */
   /* the built desk and the install surface carry it too */
   const built472 = readFileSync(join(REPO, "public", "desk.html"), "utf8");
-  ok(built472.includes("/* ==== END DESIGN desk ==== */") && built472.includes('aria-label="Salt crystal"'), "the built desk carries the layer and the mark");
-  ok(JSON.parse(readFileSync(join(REPO, "public", "manifest.webmanifest"), "utf8")).theme_color === "#05080a", "the manifest's theme colour is obsidian");
+  ok(built472.includes("/* ==== END DESIGN desk base ==== */") && built472.includes('aria-label="Salt crystal"'), "the built desk carries the layer and the mark");
+  ok(JSON.parse(readFileSync(join(REPO, "public", "manifest.webmanifest"), "utf8")).theme_color === "#f2f6ff", "the manifest's theme colour is Slate's light base (K12, his A12), no longer obsidian");
   const i512 = readFileSync(join(REPO, "public", "icon-512.png")), im = readFileSync(join(REPO, "public", "icon-512-maskable.png"));
   ok(i512.length > 60000 && Buffer.compare(i512, im) === 0, "the home-screen icons are one tile, the same bytes for any and maskable (the mark inside the safe zone since v1612)");
 })();
@@ -12575,15 +12587,17 @@ await (async () => {
      figures crimson of which none was a fault. Both halves are his instruction of 09 Sep 2026:
      add a true alarm, and fix the thresholds. Colour asserted from the stylesheet, thresholds
      asserted against each row's own figures so the rule holds whatever the book does next. */
-  const css = readFileSync(join(REPO, "design", "desk.css"), "utf8");
+  const css = deskLayerCss();
   /* 22 Sep 2026: the colour moved upstream into the identity, and the layer only points at it */
   const dsAlarm = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
   const alarm = (dsAlarm.match(/--salt-alarm:\s*(#[0-9a-fA-F]{6})/) || [])[1];
   ok(!!alarm, `the identity defines a true alarm colour (${alarm || "none"})`);
   ok(!/--salt-alarm:\s*#/.test(css), "and the desk layer no longer defines one of its own");
   ok(alarm && alarm.toLowerCase() !== "#d4694c", "and it is not ember, which is the accent it was");
-  ok(/--crim:var\(--salt-alarm\)/.test(css), "--crim points at it, so all 109 warnings move together");
-  ok(/--rose:var\(--salt-ember\)/.test(css), "and --rose keeps ember, which no reader uses");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the Desk's alarm is Ambient's --amb-neg, which every warning the layer carried
+     reads in place of --crim (so they still move together), and --rose, which no reader used, left with design/desk.css */
+  ok(!/--crim:/.test(css) && (css.match(/var\(--amb-neg\)/g) || []).length >= 20, "the Desk's warnings read Ambient's alarm, --amb-neg, so they move together");
+  ok(!/--rose:/.test(css), "and --rose, which no reader used, is gone");
   /* the perceptual test, because hue alone said nothing: ember sits dE 20.7 from copper and that
      is the collision he pointed at, so the alarm must be a clear step further than that */
   const lab = (h) => {
@@ -12703,7 +12717,7 @@ await (async () => {
      reading the first match in the master picked one of those up: the instrument's own first
      draft failed on #0b1215, the menu colour, which is exactly the fault it is written to catch
      in the page. tools/designsync.mjs and the gate hold the two files together. */
-  const desk7 = readFileSync(join(REPO, "design", "desk.css"), "utf8");
+  const desk7 = deskLayerCss();
 
   /* ---- the sticky table fills, read out of the design layer as it is shipped ---- */
   /* a token may point at the identity's own (22 Sep 2026: --panel is var(--salt-panel)); one step is followed */
@@ -12753,8 +12767,9 @@ await (async () => {
         "a table drawn in a place stacks by Ambient's class, its figures labelled by their head, so none scrolls under a label");
     } finally { try { w.close(); } catch (e) {} }
   }
-  ok(/\.menu\{[^}]*background:var\(--salt-veil\)/.test(desk7),
-    "and --salt-veil keeps the one job it is documented for, the menu that really does float over the page");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): salt-ds's veil left the master; the menu that floats over the page reads Ambient's scrim */
+  ok(/\.menu\{[^}]*background:var\(--amb-scrim\)/.test(desk7) && !/--salt-veil/.test(desk7),
+    "and the scrim keeps the one job the veil was documented for, the menu that really does float over the page");
 
   /* ---- the two Price charts, read back off a recording Chart ---- */
   const STUB7 = "window.__charts={};window.Chart=function(c,cfg){var id=(c&&c.canvas&&c.canvas.id)||(c&&c.id)||'?';window.__charts[id+':'+PROD]=cfg;this.destroy=function(){};};window.Chart.register=function(){};";
@@ -13706,7 +13721,7 @@ await (async () => {
 section("12 Sep 2026: the header redrawn, Today on every date field, the footer and the hand-filed plans gone");
 await (async () => {
   const mH = readFileSync(FROZEN_MASTER, "utf8");
-  const cH = readFileSync(join(REPO, "design", "desk.css"), "utf8");
+  const cH = deskLayerCss();
 
   /* 1. THE HEADER IS ONE FRAME: the mark and the wordmark lead, the status, the as-at and the
      stamp sit under them as one quiet line, and the gap above the bar is capped once it sticks. */
@@ -13716,8 +13731,10 @@ await (async () => {
     "the key in the bar is lit only while a name is actually showing, not whenever the vault is open");
   ok(/<div class="amb-status"[^>]*id="deskStatus"[^>]*>\s*<span class="amb-status__live[^"]*" id="deskRole">/.test(mH),
     "the role, the as-at and the stamp are one line under the name, not three rows of pills");
-  ok(/body\.dbstuck \.deskbar\{box-shadow:/.test(cH),
-    "and once the page scrolls, the gap above the bar is capped");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the old bar and its stuck cap (body.dbstuck) left with K2's shell; Ambient's title hero
+     and status stand in the place, so nothing sets dbstuck and no rule for it stays behind */
+  ok(!/dbstuck/.test(cH) && !/dbstuck/.test(mH.slice(mH.indexOf("</style>"))),
+    "and the old bar's stuck cap left with it, nothing setting it and no rule for it");
 
   /* 2. ONE HELPER DRAWS EVERY DATE FIELD, so Today cannot reach some of them and not others.
      Counting the bare string would count a CSS selector and a matcher, so count the input. */
@@ -13941,14 +13958,16 @@ await (async () => {
 section("12 Sep 2026: the Enter form's messages are a list, and an empty form carries no status");
 await (async () => {
   const msrc = readFileSync(FROZEN_MASTER, "utf8");
-  const dcss = readFileSync(join(REPO, "design", "desk.css"), "utf8");
+  const dcss = deskLayerCss();
   /* they borrowed .warnpill, which this layer sets uppercase with letter-spacing */
   ok(!/wbErr=t=>`<span class="warnpill"|wbWarn=t=>`<span class="warnpill"|wbGood=t=>`<span class="warnpill"/.test(msrc),
     "and none of them is a .warnpill any more");
-  ok(/\.wbmsg\{[^}]*text-transform:none/.test(dcss) && /\.wbmsg\{[^}]*letter-spacing:0/.test(dcss),
-    "the design layer sets them in sentence case, not the pill's uppercase");
-  ok(/\.warnpill\{font-size:11px;font-weight:500;letter-spacing:\.08em;text-transform:uppercase/.test(dcss),
-    "and .warnpill itself is untouched, for the panel notices that still want a pill");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the Enter form's messages (.wbmsg) and the pill they borrowed (.warnpill) have no
+     markup left, so their rules left with design/desk.css; a message, where one is drawn, is Ambient's */
+  ok(!/\bwbmsg\b/.test(msrc.slice(msrc.indexOf("</style>"))) && !/\.wbmsg\b/.test(dcss),
+    "the Enter form's messages left with the form, and no rule for them stays behind");
+  ok(!/\bwarnpill\b/.test(msrc.slice(msrc.indexOf("</style>"))) && !/\.warnpill\b/.test(dcss),
+    "and so did .warnpill, which no notice draws any more");
   /* his instruction: no em-dashes in the Enter form's copy */
   /* ANY QUOTING, NOT JUST SINGLE QUOTES. The first version of this check matched only
      `push('...')` and passed while "Choose a customer &mdash; nothing is selected." sat in a
@@ -14613,7 +14632,7 @@ await (async () => {
   const m22 = readFileSync(FROZEN_MASTER, "utf8");
   const navAt22 = m22.indexOf('<nav class="amb-tabbar" id="tabs"'), nav22 = navAt22 < 0 ? "" : m22.slice(navAt22, m22.indexOf("</nav>", navAt22));
   ok(!!nav22 && !/class="grouplbl"/.test(nav22), "no heading stands over the destinations in the dock");
-  const css22 = readFileSync(join(REPO, "design", "desk.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const css22 = deskLayerCss().replace(/\/\*[\s\S]*?\*\//g, "");
   ok(!/\.grouplbl/.test(css22), "no rule styles a heading that is gone");
   const { openMaster: om22 } = await import("../tools/payload.mjs");
   const { w: w22 } = await om22();
@@ -16577,7 +16596,8 @@ await (async () => {
     return lines.slice(0, i).concat(lines.slice(j + 1));
   };
   const files = ["CLAUDE.md", "MEMORY.md", "master/salt_command.html", "public/desk.html", "test/verify.mjs"];
-  for (const [dir, ext] of [["engine", ".mjs"], ["src", ".js"], ["stmt", ".js"], ["tools", ".mjs"], ["docs", ".md"], ["design", ".css"]])
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): design/desk.css left with salt-ds; the Desk's own CSS is design/desk/*.css, read here */
+  for (const [dir, ext] of [["engine", ".mjs"], ["src", ".js"], ["stmt", ".js"], ["tools", ".mjs"], ["docs", ".md"], ["design", ".css"], ["design/desk", ".css"]])
     for (const f of readdirSync(join(REPO, dir))) if (f.endsWith(ext)) files.push(dir + "/" + f);
   const hits = [];
   for (const f of files) {
@@ -16587,7 +16607,7 @@ await (async () => {
       if (m) hits.push(f + ": ..." + l.slice(Math.max(0, m.index - 40), m.index + 40).trim() + "...");
     }
   }
-  ok(["engine/pricing.mjs", "src/worker.js", "stmt/page.js", "tools/foldcall.mjs", "docs/DESK.md", "design/desk.css"].every((f) => files.includes(f)),
+  ok(["engine/pricing.mjs", "src/worker.js", "stmt/page.js", "tools/foldcall.mjs", "docs/DESK.md", "design/desk/base.css", "design/desk/kit.css"].every((f) => files.includes(f)),
     `the scan reads the master and the built desk outside their evolution, this file, and every module, doc and stylesheet behind them (${files.length} files)`);
   ok(hits.length === 0, "the word he banned appears nowhere outside the dated records: " + hits.slice(0, 6).join(" | "));
 })();
@@ -43547,7 +43567,7 @@ await (async () => {
      markup carries the system's names beside the desk's, the layer keeps only its bindings, and the colours
      are the identity's. Each assertion below was proved red by mutation, one at a time. */
   const mX = readFileSync(FROZEN_MASTER, "utf8");
-  const dX = readFileSync(join(REPO, "design", "desk.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const dX = deskLayerCss().replace(/\/\*[\s\S]*?\*\//g, "");
   const sX = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8");
   const bodyX = mX.slice(mX.indexOf("<body"));
   /* the light */
@@ -43572,8 +43592,10 @@ await (async () => {
   ok(lab === tiles && val === tiles, "and each carries the recipe's label and figure (" + lab + " labels, " + val + " figures)");
   ok(!/\.kpi \.[lvn]\{/.test(dX) && !/\.kpi::before/.test(dX) && !/\n\.kpi\{/.test(dX),
     "the layer no longer states the tile's parts, bar or box; the recipe does");
-  ok(/\.kpi\.r\{--salt-kpi-tone:var\(--salt-ember\);\}/.test(dX) && /\.kpi\.p\{--salt-kpi-tone:var\(--salt-steel\);\}/.test(dX),
-    "the desk's tone letters bind to the recipe's one variable");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): salt-ds's tile and its tone variable are out of the Desk; a tone letter colours the tile's
+     word in Ambient's states (the kit's rules above), and no layer binds a salt- variable */
+  ok(!/--salt-kpi-tone/.test(dX) && !/\.kpi\.[rpg]\w*\{/.test(dX),
+    "the desk's tone letters bind to no salt-ds variable; the kit colours the word in Ambient's states");
   const baseX = mX.slice(mX.indexOf("<style>"), mX.indexOf("/* ==== DESIGN base:"));
   ok(!/\.kpi\.r::before/.test(baseX) && !/\.kpi \.l\{font-size:10px/.test(baseX),
     "and the base layer's tile rules, which outranked the recipe on specificity, are retired");
@@ -43594,8 +43616,9 @@ await (async () => {
   ok(/--salt-alarm:\s*#fa3c5a/.test(sX) && /--salt-panel:\s*rgb\(28, 20, 13\)/.test(sX) && /--salt-mist-bright:\s*#b4bcc2/.test(sX),
     "the alarm, the opaque panel and the bright mist are the identity's tokens");
   /* 16 Nov 2026: the layer names no panel (the tables take the card's glass, salt-ds 1.34.0) */
-  ok(!/--panel:/.test(dX) && /--mut:var\(--salt-mist-bright\)/.test(dX) && !/#b4bcc2|#fa3c5a|rgba\(28,20,13/.test(dX),
-    "and the layer points at them rather than restating them");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the Desk's layer names Ambient's tokens alone; the muted word is --amb-ink-2, never --mut */
+  ok(!/--panel:/.test(dX) && !/--mut\b/.test(dX) && /var\(--amb-ink-2\)/.test(dX) && !/#b4bcc2|#fa3c5a|rgba\(28,20,13/.test(dX),
+    "and the layer points at Ambient's tokens rather than restating any colour");
   ok(!/rgba\(197,160,89,\.4[25]\)|rgba\(255,255,255,\.06\)/.test(dX) && /--salt-line-strong:/.test(sX) && /--salt-glass-hover:/.test(sX),
     "the lifted hairline and the hover fill are the identity's words, not alphas written by hand");
   /* the system itself, read with its comments stripped: the root's own comment names what it no longer does */
@@ -43729,12 +43752,15 @@ await (async () => {
   const fcss = readFileSync(join(REPO, "design", "fonts.css"), "utf8");
   ok(/font-family: 'Newsreader'[^}]*url\(fonts\/newsreader-latin\.woff2\)/.test(fcss) && /font-family: 'Geist Mono'[^}]*url\(fonts\/geist-mono-latin\.woff2\)/.test(fcss) && !/https?:\/\//.test(fcss),
     "the two faces are declared from the page's own fonts/ folder and name no other origin");
-  ok(mF.includes("/* ==== DESIGN fonts:") && mF.indexOf("/* ==== DESIGN fonts:") < mF.indexOf("/* ==== DESIGN base:") && mF.includes(fcss.trim()),
-    "the desk carries them as a third generated block, before the base and never at the foot");
-  for (const f of FF) ok(has(join(REPO, "public", "fonts", f)) && readFileSync(join(REPO, "public", "fonts", f)).equals(readFileSync(join(REPO, "design", "fonts", f))),
-    "public/fonts/" + f + " is the design system's file, byte for byte");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12; his A1 to A12, "Accept all", and hard rule 4 as K13 words it): the Desk draws in each
+     device's own face, as Salt Admin and the Counter have since v1528, so it carries no face: no fonts block, no public/fonts, nothing precached.
+     The faces stay in design/fonts/ for the Counter's sealed statements, read below. */
+  ok(!mF.includes("/* ==== DESIGN fonts:") && !/@font-face/.test(mF) && !/'(Newsreader|Geist Mono)'/.test(mF),
+    "the desk carries no face: no fonts block, no @font-face and no stack naming Newsreader or Geist Mono");
+  for (const f of FF) ok(!has(join(REPO, "public", "fonts", f)) && has(join(REPO, "design", "fonts", f)),
+    "public/fonts/" + f + " is gone from the desk, and design/fonts/ keeps it for the Counter");
   const swF = readFileSync(join(REPO, "public", "sw.js"), "utf8");
-  ok(FF.every((f) => swF.includes('"./fonts/' + f + '"')), "the shell precaches both, so the desk reads in its own type offline");
+  ok(!/woff2|\.\/fonts\//.test(swF), "the shell precaches no face");
   ok(/font-src 'self'/.test(readFileSync(join(REPO, "public", "_headers"), "utf8")), "and the desk's policy admits its own fonts");
   /* 18 Oct 2026: the faces became Newsreader and Geist Mono; the retired files ship nowhere and no stack names them */
   const OLD = ["fraunces-latin.woff2", "jetbrains-mono-latin.woff2"], oldRx = /'(Fraunces|JetBrains Mono)'/, { FONTS: fontsOld } = await import("../stmt/fonts.js");
@@ -44017,7 +44043,7 @@ await (async () => {
      rule that outranked a recipe moved into the layer. Each assertion was proved red by mutation, one at a
      time. */
   const mR = readFileSync(FROZEN_MASTER, "utf8");
-  const dR = readFileSync(join(REPO, "design", "desk.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const dR = deskLayerCss().replace(/\/\*[\s\S]*?\*\//g, "");
   const sR = readFileSync(join(REPO, "design", "salt-ds.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const bodyR = mR.slice(mR.indexOf("<body"));
   const baseR = mR.slice(mR.indexOf("<style>"), mR.indexOf("/* ==== DESIGN base:"));
@@ -44026,8 +44052,10 @@ await (async () => {
   /* 17 Dec 2026, the move to Ambient, the Desk (K3 on): a state tag is salt-ds's chip until its place is redrawn, then Ambient's (the queue
      box's first); K12 asks for Ambient's alone */
   ok(tagsR > 30 && nR(bodyR, /class="tag (salt-status|amb-chip)(?=[" $])/g) === tagsR, "every state tag is the system's chip (" + tagsR + ")");
-  ok(!/\n\.tag\{/.test(dR) && /\.tag\.paid\{--salt-status-tone:var\(--salt-verdigris\);\}/.test(dR) && /\.salt-status \{[^}]*color: var\(--salt-status-tone\)/.test(sR),
-    "the layer binds the desk's words to the chip's one tone variable and states no chip of its own");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): salt-ds's chip and its tone variable are out of the Desk; a tag's tone is Ambient's chip
+     modifier in the markup (amb-chip--neg, amb-chip--warn), and the layer states no chip and binds no salt- tone */
+  ok(!/(^|\n|,)\.tag[,{]/.test(dR) && !/--salt-status-tone/.test(dR) && /class="tag amb-chip amb-chip--neg def"/.test(bodyR) && /class="tag amb-chip amb-chip--warn unpaid"/.test(bodyR),
+    "the layer states no chip of its own and binds no salt- tone; a tag's tone is Ambient's chip modifier");
   /* 17 Dec 2026, the move to Ambient, the Desk (K2; his A1 to A12, "Accept all"): the rail is Ambient's dock, its six destinations Ambient's tabs
      and their parts Ambient's tab segment, so the system whose recipe they draw from is Ambient's now; the open destination is still read from
      aria-current, and a lone one draws no segment */
@@ -44035,13 +44063,15 @@ await (async () => {
     "the dock, its six destinations and their parts are Ambient's");
   ok(/t\.setAttribute\('aria-current','page'\)/.test(mR) && /t\.removeAttribute\('aria-current'\)/.test(mR) && /\[aria-current="page"\]/.test(readFileSync(join(REPO, "design", "ambient", "ambient.css"), "utf8")) && /all\.length>1\?`<div class="amb-segment/.test(mR),
     "the open destination is read from aria-current, and a lone one draws no segment");
-  ok(!/\n\.rail\{/.test(dR) && !/\n\.tab\{/.test(dR) && !/\n\.tab\.on\{/.test(dR) && !/\.subs \.sub\{/.test(dR) && /\.sub:not\(\.salt-rail__part\)\{/.test(dR),
-    "the layer states no rail, and the card subtitle's rule steps around the rail's parts");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the rail and its tabs left the markup in K2, so the layer states neither, in any rule */
+  ok(!/(^|\n|,)\.rail[\s,{:.]/.test(dR) && !/(^|\n|,)\.tab[,{:.]/.test(dR) && !/\.subs \.sub\{/.test(dR) && !/salt-rail/.test(dR) && !/class="rail[" ]/.test(mR),
+    "the layer states no rail and no rail tab, which the markup no longer draws");
   ok(/@media \(min-width: 861px\), not all and \(pointer: coarse\) \{\s*\.salt-rail \{ width: 212px; flex: 0 0 212px; position: sticky;/.test(sR) && !/\n\.salt-rail \{[^}]*position: sticky/.test(sR),
     "the rail stands and sticks only where it stands beside the page; on a phone the drawer's geometry is the page's");
   /* 16 Nov 2026: the rail stands beside the page from 1080px; under it the bar of places takes the page and the rail floats from the orb with its brand */
-  ok(!/\.railbrand\{display:none;\}/.test(baseR) && /@media\(min-width:1080px\)\{\.railbrand\{display:none;\}\}/.test(dR),
-    "the rule that hides the rail's brand beside the page lives in the layer, where it outranks the recipe");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the rail's brand went with the rail (K2): no markup draws it and no rule hides it */
+  ok(!/railbrand/.test(mR) && !/railbrand/.test(dR),
+    "the rail's brand is gone with the rail, from the markup and the layer");
 })();
 
 section("v794: Today is every book at once, an item on every book listed once and a book's own item tagged with it");
@@ -48646,7 +48676,7 @@ await (async () => {
     ["src/maker-inputs", readFileSync(join(REPO, "src", "maker-inputs.js"), "utf8")]]);
   const left = named.flatMap(([n, s]) => gone.filter((w) => word(w).test(s)).map((w) => n + ": " + w));
   ok(left.length === 0, "the master, the engine, the fold, the drafter and Salt Admin's inputs define or call no TIER_NAMES, levelAt, levelShapeOk, tier1Ask, level proposal or level pill: " + JSON.stringify(left));
-  ok(!/tierpill/i.test(master) && !/tierpill/i.test(readFileSync(join(REPO, "design", "desk.css"), "utf8")), "and the desk has no level pill and no rule for one");
+  ok(!/tierpill/i.test(master) && !/tierpill/i.test(deskLayerCss()), "and the desk has no level pill and no rule for one");
   ok(gone.every((w) => typeof E[w] === "undefined"), "and the pricing engine exports none of them");
   const { openMaster } = await import("../tools/payload.mjs");
   const { w } = await openMaster(process.env.SALT_MASTER || undefined);
@@ -50604,6 +50634,12 @@ await (async () => {
 section("17 Dec 2026: the Desk writes no style of its own, and its tables stack by Ambient's class (K10)");
 await (async () => {
   await (await import("./desk-k10.mjs")).run({ ok });
+})();
+
+section("17 Dec 2026: salt-ds is out of the Desk, no face is served, and the Desk follows the device (K12)");
+await (async () => {
+  /* its mutations: ./desk-k12.mutations.json */
+  await (await import("./desk-k12.mjs")).run({ ok });
 })();
 
 section("10 Nov 2026: the Desk cleanup, one card a debt, the repeats cut, and the two what-if planners that book nothing");
@@ -52567,11 +52603,12 @@ await (async () => {
      copy of the checkout (DESIGNSYNC_REPO), never here. */
   const m = readFileSync(process.env.SALT_MASTER || join(REPO, "master", "salt_command.html"), "utf8");
   const at = (s) => m.indexOf(s);
-  const tok = at("/* ==== DESIGN ambient tokens:"), fonts = at("/* ==== DESIGN fonts:"), base = at("/* ==== DESIGN base:"),
-    desk = at("/* ==== DESIGN desk: generated from design/desk.css"), parts = at("/* ==== DESIGN ambient: generated"),
+  /* 17 Dec 2026 (K12): salt-ds's fonts, base and desk blocks left the master; the Desk's carried rules, design/desk/base.css, stand
+     where they stood, between Ambient's tokens and its parts */
+  const tok = at("/* ==== DESIGN ambient tokens:"), base = at("/* ==== DESIGN desk base:"), parts = at("/* ==== DESIGN ambient: generated"),
     kit = at("/* ==== DESIGN desk kit:"), close = at("</style>");
-  ok(tok > 0 && tok < fonts && fonts < base && base < desk && desk < parts && parts < kit && kit < close,
-    "the master's style: Ambient's tokens, then salt-ds's fonts and base, the desk layer, Ambient's parts, then the Desk's Ambient layer: " + [tok, fonts, base, desk, parts, kit, close].join(" < "));
+  ok(tok > 0 && tok < base && base < parts && parts < kit && kit < close && at("/* ==== DESIGN fonts:") < 0 && at("/* ==== DESIGN base:") < 0,
+    "the master's style: Ambient's tokens, the Desk's carried rules, Ambient's parts, then the Desk's places, and no salt-ds block: " + [tok, base, parts, kit, close].join(" < "));
   const js = at("/* ==== DESIGN ambient js:"), eng = at("<script>\n/* ==== ENGINE rules:");
   ok(js > close && eng > js && m.slice(js - 9, js) === "<script>\n" && m.indexOf("</script>", js) < eng,
     "Ambient's script stands in its own script element straight before the Desk's own");
@@ -52586,7 +52623,6 @@ await (async () => {
   mkdirSync(join(repo, "public"), { recursive: true });
   cpSync(join(REPO, "master", "salt_command.html"), join(repo, "master", "salt_command.html"));
   cpSync(join(REPO, "design"), join(repo, "design"), { recursive: true });
-  cpSync(join(REPO, "public", "fonts"), join(repo, "public", "fonts"), { recursive: true });
   const check = () => spawnSync(process.execPath, [join(REPO, "tools", "designsync.mjs"), "--check"], { cwd: REPO, encoding: "utf8", env: { ...process.env, DESIGNSYNC_REPO: repo } });
   const kitCss = join(repo, "design", "desk", "kit.css"), mc = join(repo, "master", "salt_command.html");
   try {
@@ -53116,7 +53152,8 @@ await (async () => {
       w.PushManager = function () {}; w.Notification = { permission: "default" };
       w.eval("ordKeyToSw=function(){return Promise.resolve();};ordTopicsSync=function(){};");
       await w.eval("ordAlertDraw()");
-      return [...D.querySelectorAll("#deskAlerts #ordAlert button[data-alert]")].map((b) => b.dataset.alert + (b.classList.contains("salt-ghost") ? "+ghost" : ""));
+      /* 17 Dec 2026, the move to Ambient, the Desk (K12): salt-ds's ghost left the Desk; a button here is Ambient's quiet pill */
+      return [...D.querySelectorAll("#deskAlerts #ordAlert button[data-alert]")].map((b) => b.dataset.alert + (b.classList.contains("amb-pill") && b.classList.contains("amb-pill--quiet") ? "+ghost" : ""));
     };
     const off = await draw(null), on = await draw({ endpoint: "https://push.example/x" });
     ok(JSON.stringify(off) === '["on+ghost"]' && JSON.stringify(on) === '["test+ghost","off+ghost"]',

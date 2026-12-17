@@ -51,8 +51,10 @@ export async function run({ ok, pageWork }) {
     ok(d5.length > 0 && d5.every((c) => /\bnnode__t\b/.test(c)) && rule && cap, "D5: every role label on the Associates chart is Ambient's caption, 12px: " + J({ d5: d5.slice(0, 3), rule, cap }));
 
     /* D6 */
-    const board = String(w.eval("setProd('salt');pbCard()")), pills = (board.match(/class=\"[^\"]*salt-pill[ \"]/g) || []).length;
-    ok(pills === 1 && /class=\"vbtn salt-ghost\" id=\"pbImage\"/.test(board) && /class=\"vbtn salt-ghost\" id=\"pbPdf\"/.test(board) && !/style=\"background:transparent;color:var\(--gold\)\"/.test(board),
+    /* 17 Dec 2026, the move to Ambient, the Desk (K12): the board's pills are Ambient's; the one filled pill is an amb-pill with no quiet
+       modifier, and the saves are Ambient's quiet pills, salt-ds's ghost being out of the Desk */
+    const board = String(w.eval("setProd('salt');pbCard()")), pills = (board.match(/class=\"(?![^\"]*amb-pill--quiet)[^\"]*amb-pill[ \"]/g) || []).length;
+    ok(pills === 1 && /class=\"vbtn amb-pill amb-pill--sm amb-pill--quiet\" id=\"pbImage\"/.test(board) && /class=\"vbtn amb-pill amb-pill--sm amb-pill--quiet\" id=\"pbPdf\"/.test(board) && !/style=\"/.test(board.replace(/<svg[\s\S]*?<\/svg>/g, "")),
       "D6: the price board has one filled pill and its saves are ghosts: " + pills + " pill(s)");
 
     /* D7 */

@@ -45,9 +45,9 @@
   "replace": "<div class=\"rail-alert\" id=\"ordAlert\" aria-label=\"Alerts\"></div>"
  },
  {
-  "name": "Alert me is a pill, not a ghost",
-  "find": "<button type=\"button\" class=\"salt-ghost\" data-alert=\"on\">Alert me</button>",
-  "replace": "<button type=\"button\" class=\"salt-pill\" data-alert=\"on\">Alert me</button>"
+  "name": "Alert me is a filled pill, not a quiet one (re-aimed 17 Dec 2026, K12)",
+  "find": "<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\" data-alert=\"on\">Alert me</button>",
+  "replace": "<button type=\"button\" class=\"amb-pill amb-pill--sm\" data-alert=\"on\">Alert me</button>"
  },
  {
   "name": "Send a test answers to another word",
@@ -86,8 +86,8 @@
  },
  {
   "name": "the batch has no File it button",
-  "find": "<button type=\"button\" class=\"salt-ghost\" data-pinall=\"1\">",
-  "replace": "<button type=\"button\" class=\"salt-ghost\" data-pinallX=\"1\">"
+  "find": "<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\" data-pinall=\"1\">",
+  "replace": "<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\" data-pinallX=\"1\">"
  },
  {
   "name": "an emptied list leaves its rows",

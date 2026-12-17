@@ -58,11 +58,18 @@ export async function run({ ok }) {
   const seq = [...html.matchAll(/(CO-FOUNDER(?: &middot; DEPARTED)?|PARTNER|ASSOCIATE &middot; #\d+)<\/div>|class="nbreak"/g)]
     .map((m) => (m[0] === 'class="nbreak"' ? "BREAK" : m[1].replace(/ &middot; .*$/, "").replace(/^ASSOCIATE.*/, "ASSOCIATE")));
   const css = String(w.eval("Array.from(document.querySelectorAll('style')).map(function(s){return s.textContent;}).join('\\n')"));
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the tree's rules came out of the master's older layer into design/desk/base.css, one rule a
+     line, the 600px block holding both; re-aimed: the rules are read inside every block for a screen of 600px or under, by its braces */
+  const narrow = (() => { let out = "", at = 0; const head = "@media (max-width:600px){";
+    while ((at = css.indexOf(head, at)) >= 0) { let i = at + head.length, d = 1; const from = i;
+      while (i < css.length && d > 0) { if (css[i] === "{") d++; else if (css[i] === "}") d--; i++; }
+      out += css.slice(from, i - 1) + "\n"; at = i; }
+    return out; })();
   ok(J(seq.slice(0, 5)) === J(["CO-FOUNDER", "BREAK", "PARTNER", "PARTNER", "BREAK"]) && seq.slice(5).every((x) => x === "ASSOCIATE") && seq.length === ns.length + 2
-    && /\.nbreak\{display:none;flex-basis:100%;height:0;\}/.test(css) && /@media \(max-width:600px\)\{\.nbreak\{display:block;\}\}/.test(css),
+    && /\.nbreak\{display:none;flex-basis:100%;height:0;\}/.test(css) && narrow.includes(".nbreak{display:block;}"),
     "the tree breaks its row after the co-founder and after the partners, a break only a screen of 600px or under shows: " + J(seq));
   /* Fable's re-check: there the co-founder stands alone, so his half connector, which would join nothing, is not drawn (measured in Chromium) */
-  ok(/@media \(max-width:600px\)\{\.ncol:has\(\+ \.nbreak\):first-child::before\{display:none;\}\}/.test(css),
+  ok(narrow.includes(".ncol:has(+ .nbreak):first-child::before{display:none;}"),
     "a screen of 600px or under draws no connector stub beside the co-founder standing alone");
   /* Fable's review: the co-founder is never drawn a partner, even where he is one (networkStats' !isR0), and the tree and the KPI's note stand */
   w.eval("partners.push(" + J(r0[0].id) + ");recompute();");

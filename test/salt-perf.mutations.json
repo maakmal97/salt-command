@@ -75,9 +75,9 @@
   "replace": "if(false)history.replaceState("
  },
  {
-  "name": "P5: Copy is not the system ghost",
-  "find": "<button type=\"button\" class=\"salt-ghost\" data-perf=\"copy\">",
-  "replace": "<button type=\"button\" class=\"look-tile\" data-perf=\"copy\">"
+  "name": "P5: Copy is not Ambient's quiet pill",
+  "find": "<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\" data-perf=\"copy\">",
+  "replace": "<button type=\"button\" class=\"amb-pill amb-pill--sm\" data-perf=\"copy\">"
  },
  {
   "name": "P2: a render's recomputes take places in the ring",

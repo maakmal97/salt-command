@@ -1,0 +1,8 @@
+[
+  { "name": "S1 an older rule back in the master's own style", "find": "@media print{\n  body.pbPrinting{background:#05080a", "replace": ".lcard{margin:0}\n@media print{\n  body.pbPrinting{background:#05080a" },
+  { "name": "S2 a salt-ds class back in the markup", "find": "class=\"ubtn amb-pill amb-pill--sm amb-pill--quiet\" onclick=\"planSet", "replace": "class=\"ubtn salt-ghost\" onclick=\"planSet" },
+  { "name": "S3 a colour typed in a layer", "find": ".perf-sheet{z-index:1001;}", "replace": ".perf-sheet{z-index:1001;color:#fff;}" },
+  { "name": "S4 the base layer after Ambient's parts", "find": "/* ==== DESIGN desk base: generated", "replace": "/* ==== DESIGN deskbase: generated" },
+  { "name": "S5 a face precached again", "file": "public/sw.js", "find": "  \"./icon-tab.png\"\n", "replace": "  \"./icon-tab.png\",\n  \"./fonts/geist-mono-latin.woff2\"\n" },
+  { "name": "S6 Night held again", "find": "<body class=\"amb\">", "replace": "<body class=\"amb\" data-theme=\"dark\">" }
+]

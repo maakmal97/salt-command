@@ -9,11 +9,16 @@ const wait = async (f, n = 400) => { for (let i = 0; i < n && !f(); i++) await n
 export const TIDE_OFF = true;
 
 export async function run({ ok, master }) {
-  const NIGHT_BAR = "#05080a";
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): salt-ds left the master and Night is released, so the Desk follows the device as
+     the Counter and Salt Admin do: its bar is Slate's base in each scheme (the Desk's mood), set by the head before any script */
+  const SLATE = { light: "#f2f6ff", dark: "#2c2d39" };
+  const DESK_BARS = "(prefers-color-scheme: light)=" + SLATE.light + " (prefers-color-scheme: dark)=" + SLATE.dark;
+  const deskBars = (d) => [...d.querySelectorAll('meta[name="theme-color"]')].map((m) => (m.getAttribute("media") || "") + "=" + m.getAttribute("content")).join(" ");
 
   const { readFileSync } = await import("node:fs");
-  const metas = readFileSync(master, "utf8").match(/<meta name="theme-color" content="[^"]*">/g) || [];
-  ok(metas.length === 1 && metas[0].includes(NIGHT_BAR), `the Desk's browser bar starts at Night's ground before any script (read ${metas.join(" ") || "none"})`);
+  const metas = readFileSync(master, "utf8").match(/<meta name="theme-color"[^>]*>/g) || [];
+  ok(metas.length === 2 && metas[0].includes(SLATE.light) && metas[1].includes(SLATE.dark) && /<meta name="color-scheme" content="light dark">/.test(readFileSync(master, "utf8")),
+    `the Desk's browser bar is Slate's base in each scheme before any script (read ${metas.join(" ") || "none"})`);
 
   /* the Desk: a device that kept Tide, and one that kept nothing. 17 Dec 2026, THE MOVE TO AMBIENT, THE DESK (K2; his A1 to A12, "Accept all",
      and his "Yes" of 17 Dec 2026): Night, Tide, the rail's switch and the choice sheet are gone from the Desk too. Its shell is Ambient's, held
@@ -23,9 +28,8 @@ export async function run({ ok, master }) {
   for (const store of [{ "salt-look": "tide" }, {}]) {
     const { w } = await openMaster(master, { fresh: true, before: (_w, s) => { for (const [k, v] of Object.entries(store)) s.set(k, v); } });
     const d = w.document, tag = JSON.stringify(store);
-    ok(!d.documentElement.hasAttribute("data-theme") && d.body.getAttribute("data-theme") === "dark" && d.body.classList.contains("amb")
-      && d.querySelector('meta[name="theme-color"]').getAttribute("content") === NIGHT_BAR,
-      `the Desk opens on Ambient's shell, held dark, no theme on the root and Night's bar, on a device that kept ${tag} (root ${d.documentElement.getAttribute("data-theme")}, body ${d.body.getAttribute("data-theme")})`);
+    ok(!d.documentElement.hasAttribute("data-theme") && !d.body.hasAttribute("data-theme") && d.body.classList.contains("amb") && deskBars(d) === DESK_BARS,
+      `the Desk opens on Ambient's shell following the device (K12), no theme on the root or the body and Slate's bar in each scheme, on a device that kept ${tag} (root ${d.documentElement.getAttribute("data-theme")}, body ${d.body.getAttribute("data-theme")}, ${deskBars(d)})`);
     ok(!d.getElementById("lookSheet") && !d.querySelector(".look-switch, [data-look]"), `and no choice Sheet opens over it, and no switch of looks is drawn (${tag})`);
     ok(w.localStorage.getItem("salt-look") === (store["salt-look"] || null), `and the stored choice is left as it was (${tag})`);
     w.close();

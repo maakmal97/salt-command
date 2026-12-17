@@ -36,22 +36,22 @@
   "replace": "he keyboard still scroll. */\\n* { scrollbar-width: none !important; }\\n::-webkit-scrollbar { width: 0; }"
  },
  {
-  "name": "B3.1 the Desk rail draws a thin bar",
+  "name": "B3.1 the Desk's chart box draws a thin bar (re-aimed 17 Dec 2026, K12: the rail's rules left)",
   "file": "master/salt_command.html",
-  "find": ".rail{position:sticky;top:22px;",
-  "replace": ".rail{scrollbar-width:thin;position:sticky;top:22px;"
+  "find": ".chartbox{max-width:100%;overflow-x:auto;}",
+  "replace": ".chartbox{scrollbar-width:thin;max-width:100%;overflow-x:auto;}"
  },
  {
-  "name": "B5 the Desk rail puts the bar back by an important initial width (04 Dec 2026, jsdom 31)",
+  "name": "B5 the Desk's chart box puts the bar back by an important initial width (re-aimed 17 Dec 2026, K12)",
   "file": "master/salt_command.html",
-  "find": ".rail{position:sticky;top:22px;",
-  "replace": ".rail{scrollbar-width:initial !important;position:sticky;top:22px;"
+  "find": ".chartbox{max-width:100%;overflow-x:auto;}",
+  "replace": ".chartbox{scrollbar-width:initial !important;max-width:100%;overflow-x:auto;}"
  },
  {
   "name": "B3.1 the Desk's chart box draws a WebKit bar (re-aimed 17 Dec 2026, K10: the table wrap retired)",
   "file": "master/salt_command.html",
-  "find": "  .chartbox{max-width:100%;overflow-x:auto;}",
-  "replace": "  .chartbox{max-width:100%;overflow-x:auto;}\n  .chartbox::-webkit-scrollbar{height:6px;}"
+  "find": ".chartbox{max-width:100%;overflow-x:auto;}",
+  "replace": ".chartbox{max-width:100%;overflow-x:auto;}\n.chartbox::-webkit-scrollbar{height:6px;}"
  },
  {
   "name": "B3.2 the Counter colours a bar (re-aimed 17 Nov 2026, the second red fix)",
@@ -66,16 +66,16 @@
   "replace": ".ahelp { grid-column: 2; } .adm .amb-screen{scrollbar-width:auto}"
  },
  {
-  "name": "B4.1 the Desk rail no longer scrolls",
+  "name": "B4.1 a rail rule returns to the Desk (re-aimed 17 Dec 2026, K12)",
   "file": "master/salt_command.html",
-  "find": "max-height:calc(100dvh - 44px - var(--safetop));overflow-y:auto;overscroll-behavior:contain;}",
-  "replace": "max-height:calc(100dvh - 44px - var(--safetop));overscroll-behavior:contain;}"
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n.rail{overflow-y:auto;}"
  },
  {
   "name": "B4.1 the Desk's tables slide again (re-aimed 17 Dec 2026, K10)",
   "file": "master/salt_command.html",
-  "find": "  .chartbox{max-width:100%;overflow-x:auto;}",
-  "replace": "  .chartbox{max-width:100%;overflow-x:auto;}\n  .tscroll{overflow-x:auto;}"
+  "find": ".chartbox{max-width:100%;overflow-x:auto;}",
+  "replace": ".chartbox{max-width:100%;overflow-x:auto;}\n.tscroll{overflow-x:auto;}"
  },
  {
   "name": "B4.2 Salt Admin's screen no longer scrolls",

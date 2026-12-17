@@ -26,13 +26,13 @@
  {
   "name": "D6: Save as JPG is a pill restyled inline again",
   "file": "master/salt_command.html",
-  "find": "<button class=\"vbtn salt-ghost\" id=\"pbImage\" type=\"button\">Save as JPG</button>",
-  "replace": "<button class=\"vbtn salt-pill salt-pill--sm\" id=\"pbImage\" type=\"button\" style=\"background:transparent;color:var(--gold)\">Save as JPG</button>"
+  "find": "<button class=\"vbtn amb-pill amb-pill--sm amb-pill--quiet\" id=\"pbImage\" type=\"button\">Save as JPG</button>",
+  "replace": "<button class=\"vbtn amb-pill amb-pill--sm\" id=\"pbImage\" type=\"button\">Save as JPG</button>"
  },
  {
   "name": "D7: the Network groups' headers drop to 10px again",
   "file": "master/salt_command.html",
-  "find": ".aprh{font-size:10.5px;",
+  "find": ".aprh{font-size:12px;",
   "replace": ".aprh{font-size:10px;"
  },
  {

@@ -1,28 +1,28 @@
 [
   {
     "name": "the Desk reads the stored Tide again (re-aimed 17 Dec 2026, K2)",
-    "find": "   The shell is Ambient's, held dark (data-theme on <body>) while salt-ds still draws the places; K12 lets it follow the device. */",
-    "replace": "   The shell is Ambient's, held dark (data-theme on <body>) while salt-ds still draws the places; K12 lets it follow the device. */\n(function(){try{var s=localStorage.getItem('salt-look');if(s==='tide')document.documentElement.setAttribute('data-theme',s);}catch(e){}})();"
+    "find": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base. */",
+    "replace": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base. */\n(function(){try{var s=localStorage.getItem('salt-look');if(s==='tide')document.documentElement.setAttribute('data-theme',s);}catch(e){}})();"
   },
   {
     "name": "the Desk writes a look again (17 Dec 2026, K2)",
-    "find": "   The shell is Ambient's, held dark (data-theme on <body>) while salt-ds still draws the places; K12 lets it follow the device. */",
-    "replace": "   The shell is Ambient's, held dark (data-theme on <body>) while salt-ds still draws the places; K12 lets it follow the device. */\ntry{localStorage.setItem('salt-look','night');}catch(e){}"
+    "find": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base. */",
+    "replace": "   bar takes Slate's base for each mode from the two theme-color metas, and the manifest Slate's light base. */\ntry{localStorage.setItem('salt-look','night');}catch(e){}"
   },
   {
     "name": "the Desk's bar starts at Tide",
-    "find": "<meta name=\"theme-color\" content=\"#05080a\">",
-    "replace": "<meta name=\"theme-color\" content=\"#03141a\">\n<meta name=\"x\" content=\"\">"
+    "find": "<meta name=\"theme-color\" media=\"(prefers-color-scheme: dark)\" content=\"#2c2d39\">",
+    "replace": "<meta name=\"theme-color\" media=\"(prefers-color-scheme: dark)\" content=\"#03141a\">"
   },
   {
-    "name": "the Desk's shell is not held dark (17 Dec 2026, K2)",
-    "find": "<body class=\"amb salt-fields\" data-theme=\"dark\">",
-    "replace": "<body class=\"amb salt-fields\">"
+    "name": "the Desk's shell is held dark again (re-aimed 17 Dec 2026, K12)",
+    "find": "<body class=\"amb\">",
+    "replace": "<body class=\"amb\" data-theme=\"dark\">"
   },
   {
     "name": "a switch of looks is drawn again (17 Dec 2026, K2)",
-    "find": "<body class=\"amb salt-fields\" data-theme=\"dark\">",
-    "replace": "<body class=\"amb salt-fields\" data-theme=\"dark\"><div class=\"look-switch\"><button data-look=\"night\">Night</button></div>"
+    "find": "<body class=\"amb\">",
+    "replace": "<body class=\"amb\"><div class=\"look-switch\"><button data-look=\"night\">Night</button></div>"
   },
   {
     "name": "the site is served Night again",

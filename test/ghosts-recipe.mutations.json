@@ -1,50 +1,38 @@
 [
  {
-  "name": "G1 an Undo or Clear keeps the mist tone, not brass (04 Dec 2026, jsdom 31)",
-  "file": "master/salt_command.html",
-  "find": ".ubtn{padding:3px 9px;--salt-ghost-tone:var(--salt-brass);}",
-  "replace": ".ubtn{padding:3px 9px;--salt-ghost-tone:var(--salt-mist);}"
+  "name": "G1 the desk's layer paints a nav link's ink (re-aimed 17 Dec 2026, K12: salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/base.css",
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n.navlink{color:var(--amb-ink-2);}"
  },
  {
-  "name": "G2 a ghost's ink is mist, not its tone (04 Dec 2026, jsdom 31)",
-  "file": "master/salt_command.html",
-  "find": "border-radius: var(--salt-radius-pill);\n  color: var(--salt-ghost-tone);",
-  "replace": "border-radius: var(--salt-radius-pill);\n  color: var(--salt-mist);"
+  "name": "G2 the desk's layer restates a ghost's tap (re-aimed 17 Dec 2026, K12: salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/base.css",
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n.ubtn{min-height:44px;}"
  },
  {
-  "name": "G3 a ghost's tap is a restated 44px, not the token (04 Dec 2026, jsdom 31)",
-  "file": "master/salt_command.html",
-  "find": "min-height: var(--salt-tap);\n  min-width: var(--salt-tap);\n  padding: 8px 16px;",
-  "replace": "min-height: 44px;\n  min-width: 44px;\n  padding: 8px 16px;"
+  "name": "G3 a place's file paints a ghost's ink over the pill (re-aimed 17 Dec 2026, K12: salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/kit.css",
+  "find": ".perf-sheet{z-index:1001;}",
+  "replace": ".perf-sheet{z-index:1001;}\n.desk .ubtn{color:var(--amb-accent);}"
  },
  {
-  "name": "G4 a pressed chip's ink is a restated salt, not the token (04 Dec 2026, jsdom 31)",
-  "file": "master/salt_command.html",
-  "find": ".salt-ghost--on, .salt-ghost[aria-pressed=\"true\"] { color: var(--salt-salt);",
-  "replace": ".salt-ghost--on, .salt-ghost[aria-pressed=\"true\"] { color: #f2f4f5;"
+  "name": "G4 a place's file gives a nav link a radius of its own (re-aimed 17 Dec 2026, K12: salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/kit.css",
+  "find": ".perf-sheet{z-index:1001;}",
+  "replace": ".perf-sheet{z-index:1001;}\n.desk .navlink{border-radius:8px;}"
  },
  {
-  "name": "G5 the desk paints a nav link's ink its own mist (04 Dec 2026, jsdom 31)",
-  "file": "master/salt_command.html",
-  "find": ".ubtn{padding:3px 9px;--salt-ghost-tone:var(--salt-brass);}",
-  "replace": ".ubtn{padding:3px 9px;--salt-ghost-tone:var(--salt-brass);}\n.navlink.salt-ghost{color:#7a8690;}"
+  "name": "G5 a place's file holds a ghost to a 40px tap (re-aimed 17 Dec 2026, K12: salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/kit.css",
+  "find": ".perf-sheet{z-index:1001;}",
+  "replace": ".perf-sheet{z-index:1001;}\n.desk .obsbtn{min-height:40px;}"
  },
  {
-  "name": "G6 an Undo or Clear's tone is a restated brass, not the token (04 Dec 2026, jsdom 31)",
-  "file": "master/salt_command.html",
-  "find": ".ubtn{padding:3px 9px;--salt-ghost-tone:var(--salt-brass);}",
-  "replace": ".ubtn{padding:3px 9px;--salt-ghost-tone:#c5a059;}"
- },
- {
-  "name": "G7 the desk restates a nav link's radius as the pill's own 100px (04 Dec 2026, jsdom 31)",
-  "file": "master/salt_command.html",
-  "find": ".ubtn{padding:3px 9px;--salt-ghost-tone:var(--salt-brass);}",
-  "replace": ".ubtn{padding:3px 9px;--salt-ghost-tone:var(--salt-brass);}\n.navlink.salt-ghost{border-radius:100px;}"
- },
- {
-  "name": "G8 the desk gives a nav link a radius of its own (04 Dec 2026, jsdom 31)",
-  "file": "master/salt_command.html",
-  "find": ".ubtn{padding:3px 9px;--salt-ghost-tone:var(--salt-brass);}",
-  "replace": ".ubtn{padding:3px 9px;--salt-ghost-tone:var(--salt-brass);}\n.navlink.salt-ghost{border-radius:7px;}"
+  "name": "G6 .lqb has a rule again (re-aimed 17 Dec 2026, K12: salt-ds's ghost left the Desk for Ambient's quiet pill)",
+  "file": "design/desk/base.css",
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n.lqb{margin:0;}"
  }
 ]

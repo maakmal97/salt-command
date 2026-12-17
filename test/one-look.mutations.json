@@ -32,32 +32,26 @@
   {
     "name": "O3.1 the Desk's panes touch again",
     "file": "master/salt_command.html",
-    "find": ":is(.card,.chartbox,.quotecard,.pend,.ledsum,.updbox)+:is(.card,.chartbox,.quotecard,.pend,.ledsum,.updbox){margin-top:14px;}",
+    "find": ":is(.card,.chartbox,.pend,.ledsum)+:is(.card,.chartbox,.pend,.ledsum){margin-top:14px;}",
     "replace": ""
   },
   {
     "name": "O3.1 a grid's panes are pushed down",
     "file": "master/salt_command.html",
-    "find": ":is(.two,.kpis)>:is(.card,.chartbox,.quotecard,.pend){margin-top:0;}",
+    "find": ":is(.two,.kpis)>:is(.card,.chartbox,.pend){margin-top:0;}",
     "replace": ""
   },
   {
     "name": "O3.3 the Desk's card keeps its old padding",
     "file": "master/salt_command.html",
-    "find": ".card,.pend,.quotecard{padding:16px 18px;}",
+    "find": ".card,.pend{padding:16px 18px;}",
     "replace": ""
   },
   {
-    "name": "O3.3 the Desk's phone gutter is 11px",
+    "name": "O3.3 the Desk's layer draws its own phone gutter again",
     "file": "master/salt_command.html",
-    "find": "  .wrap{padding-top:calc(16px + var(--safetop));padding-left:max(16px,var(--safeleft));padding-right:max(16px,var(--saferight));}",
-    "replace": ""
-  },
-  {
-    "name": "O3.3 the Desk's phone bar sticks at 14px",
-    "file": "master/salt_command.html",
-    "find": "@media(max-width:560px){:root{--dbtop:16px;}}",
-    "replace": "@media(max-width:560px){:root{--dbtop:14px;}}"
+    "find": ".card,.pend{padding:16px 18px;}",
+    "replace": ".card,.pend{padding:16px 18px;}\n@media(max-width:560px){.wrap{padding-left:11px;}}"
   },
   {
     "name": "O6.1 Salt Admin is no rail shell",
@@ -110,8 +104,8 @@
   {
     "name": "O3.2 a pane casts the drop shadow again",
     "file": "master/salt_command.html",
-    "find": ".ledsum,.updbox{\n  background:var(--salt-glass);border:1px solid var(--salt-line);\n  box-shadow:inset 0 1px 0 var(--salt-highlight);}",
-    "replace": ".ledsum,.updbox{\n  background:var(--salt-glass);border:1px solid var(--salt-line);\n  box-shadow:var(--salt-shadow-desk),inset 0 1px 0 var(--salt-highlight);}"
+    "find": ".card,.chartbox,.pend,.lcard,details.rcard,.apcal,.apside,.ledsum{background:var(--amb-surface);border:1px solid var(--amb-line);box-shadow:none;}",
+    "replace": ".card,.chartbox,.pend,.lcard,details.rcard,.apcal,.apside,.ledsum{background:var(--amb-surface);border:1px solid var(--amb-line);box-shadow:0 8px 24px var(--amb-scrim);}"
   },
   {
     "name": "O6.1 the Counter keeps an app bar over its title",

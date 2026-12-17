@@ -36,7 +36,13 @@
  *   DESIGN icons           design/ambient/icons.svg                straight after <body>
  *   salt-ds stays until K12, so no page breaks before its place is redrawn.
  *
- * THE FILES ARE THE SOURCE. Edit design/desk.css, or the design system and then --pull; run
+ *   17 DEC 2026, K12: SALT-DS LEAVES THE MASTER. The DESIGN base, desk and fonts blocks and the master's older CSS are
+ *   gone; what the Desk still drew from them is design/desk/base.css, on Ambient's tokens, which stands before the
+ *   parts (where the older layers stood). No face is served: public/fonts/ is gone, and --check refuses it back. The
+ *   salt-ds files stay in design/ (salt-ds.css, fonts.css, fonts/) for the statements site alone (tools/stmt-style.mjs,
+ *   tools/stmt-fonts.mjs), so --pull and --drift still keep them; --sync and --check carry Ambient only.
+ *
+ * THE FILES ARE THE SOURCE. Edit design/desk/<name>.css, or Ambient and then tools/ambientsync.mjs --pull; run
  * --sync; build. An edit inside the markers is overwritten by the next --sync and fails
  * --check in CI until then. */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
@@ -52,18 +58,20 @@ const DS_FONTS_CSS = resolve(DS_ROOT, "src", "fonts-local.css");
 const DS_FONTS = resolve(DS_ROOT, "src", "fonts");   /* beside fonts-local.css since 22 Sep 2026 */
 const FONT_FILES = ["newsreader-latin.woff2", "geist-mono-latin.woff2"];
 const FONTS_SRC = resolve(REPO, "design", "fonts");
-const FONTS_PUB = resolve(REPO, "public", "fonts");
-const BLOCKS = [
+const FONTS_PUB = resolve(REPO, "public", "fonts");   /* K12: retired, and --check refuses it back */
+/* the salt-ds files the statements site reads; since K12 (17 Dec 2026) none of them is a block in the master */
+const SALT_FILES = [
   { name: "base", file: resolve(REPO, "design", "salt-ds.css"),
     begin: "/* ==== DESIGN base: generated from design/salt-ds.css, vendored from Code/salt-ds src/styles.css, by tools/designsync.mjs. Edit the design system, --pull, --sync; never this block. ==== */",
     end: "/* ==== END DESIGN base ==== */" },
-  { name: "desk", file: resolve(REPO, "design", "desk.css"),
+  { name: "desk", file: resolve(REPO, "design", "desk.css"),   /* the file left with K12; its markers are kept so --check refuses the block back */
     begin: "/* ==== DESIGN desk: generated from design/desk.css by tools/designsync.mjs. Edit the file, never this block. ==== */",
     end: "/* ==== END DESIGN desk ==== */" },
   { name: "fonts", file: resolve(REPO, "design", "fonts.css"),
     begin: "/* ==== DESIGN fonts: generated from design/fonts.css, vendored from Code/salt-ds src/fonts-local.css, by tools/designsync.mjs. Edit the design system, --pull, --sync; never this block. ==== */",
     end: "/* ==== END DESIGN fonts ==== */" },
 ];
+const BLOCKS = [];
 const text = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n").replace(/\n+$/, "");
 
 /* ---- Ambient beside salt-ds (17 Dec 2026, K1) ---- */
@@ -78,7 +86,7 @@ function ambTokens() {
   return css.slice(i + TOK_BEGIN.length, j).replace(/^\n+|\n+$/g, "");
 }
 /* the Desk's layer: a file a place, kit first, then the places in the order the rail names them, then any other alphabetically */
-const PLACE_ORDER = ["kit", "today", "money", "stock", "pricing", "network", "record", "names"];
+const PLACE_ORDER = ["base", "kit", "today", "money", "stock", "pricing", "network", "record", "names"];
 function layerFiles() {
   if (!existsSync(LAYER)) return [];
   const names = readdirSync(LAYER).filter((f) => f.endsWith(".css")).map((f) => f.slice(0, -4));
@@ -89,13 +97,13 @@ function layerFiles() {
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(|\boklab\(/;
 const layerColour = (css) => COLOUR.test(css.replace(/\/\*[\s\S]*?\*\//g, ""));
 const AMB_BLOCKS = [
-  { name: "ambient tokens", read: ambTokens, at: "before-fonts",
+  { name: "ambient tokens", read: ambTokens, at: "style-head",
     begin: "/* ==== DESIGN ambient tokens: generated from design/ambient/app.css (Ambient, pulled by tools/ambientsync.mjs) by tools/designsync.mjs. Edit Ambient, --pull, --sync; never this block. ==== */",
     end: "/* ==== END DESIGN ambient tokens ==== */" },
   { name: "ambient", read: () => text(resolve(AMB, "ambient.css")), at: "style-foot",
     begin: "/* ==== DESIGN ambient: generated from design/ambient/ambient.css (Ambient, pulled by tools/ambientsync.mjs) by tools/designsync.mjs. Edit Ambient, --pull, --sync; never this block. ==== */",
     end: "/* ==== END DESIGN ambient ==== */" },
-  ...layerFiles().map((n) => ({ name: "desk " + n, file: resolve(LAYER, n + ".css"), at: "style-foot", layer: true,
+  ...layerFiles().map((n) => ({ name: "desk " + n, file: resolve(LAYER, n + ".css"), at: n === "base" ? "before-ambient" : "style-foot", layer: true,
     begin: `/* ==== DESIGN desk ${n}: generated from design/desk/${n}.css by tools/designsync.mjs. Edit the file, never this block. ==== */`,
     end: `/* ==== END DESIGN desk ${n} ==== */` })),
   { name: "ambient js", read: () => text(resolve(AMB, "ambient.js")), at: "script",
@@ -110,7 +118,8 @@ const blockFor = (b) => b.begin + "\n" + (b.read ? b.read() : text(b.file)) + "\
 const label = (b) => b.file ? b.file.slice(REPO.length + 1).replace(/\\/g, "/") : "its Ambient file";
 /* where a block goes the first time it is written */
 function firstPlace(master, b) {
-  if (b.at === "before-fonts") { const f = locate(master, BLOCKS[2]); if (!f) throw new Error("no DESIGN fonts block to stand before"); return f.i; }
+  if (b.at === "style-head") { const k = master.indexOf("<style>\n"); if (k < 0) throw new Error("no <style> in the master"); return k + 8; }
+  if (b.at === "before-ambient") { const f = locate(master, AMB_BLOCKS[1]); if (!f) throw new Error("no DESIGN ambient block to stand before"); return f.i; }
   if (b.at === "script") { const k = master.indexOf("<script>\n/* ==== ENGINE rules:"); if (k < 0) throw new Error("no ENGINE rules script to stand before"); return k; }
   if (b.at === "body") { const m = /<body[^>]*>\n/.exec(master); if (!m) throw new Error("no <body> in the master"); return m.index + m[0].length; }
   const c = master.indexOf("</style>"); if (c < 0) throw new Error("no </style> in the master"); return c;
@@ -131,11 +140,11 @@ if (mode === "--pull") {
   if (!existsSync(DS_SRC)) { console.log(`  FAIL  no design system at ${DS_SRC} (set SALT_DS)`); process.exit(1); }
   const css = text(DS_SRC);
   if (/@import\s+url\(\s*["']?https?:/.test(css)) { console.log("  FAIL  the design system's styles.css imports a remote font; that belongs in fonts.css"); process.exit(1); }
-  writeFileSync(BLOCKS[0].file, css + "\n", "utf8");
+  writeFileSync(SALT_FILES[0].file, css + "\n", "utf8");
   console.log(`  ok    pulled ${css.split("\n").length} lines into design/salt-ds.css`);
   const fcss = text(DS_FONTS_CSS);
   if (/https?:\/\//.test(fcss)) { console.log("  FAIL  the design system's fonts-local.css names another origin; the faces must be self-hosted"); process.exit(1); }
-  writeFileSync(BLOCKS[2].file, fcss + "\n", "utf8");
+  writeFileSync(SALT_FILES[2].file, fcss + "\n", "utf8");
   mkdirSync(FONTS_SRC, { recursive: true });
   for (const f of FONT_FILES) copyFileSync(resolve(DS_FONTS, f), resolve(FONTS_SRC, f));
   console.log(`  ok    pulled design/fonts.css and ${FONT_FILES.length} font files into design/fonts/`);
@@ -148,7 +157,7 @@ if (mode === "--drift") {
   /* the faces the design system names, read off its own fonts-local.css, so a renamed face is drift too */
   const faces = [...text(DS_FONTS_CSS).matchAll(/url\(\s*["']?(?:[^"')]*\/)?([^"')/]+\.woff2)/g)].map((m) => m[1]);
   const same = (a, b) => existsSync(a) && existsSync(b) && readFileSync(a).equals(readFileSync(b));
-  const pairs = [[DS_SRC, BLOCKS[0].file, true], [DS_FONTS_CSS, BLOCKS[2].file, true],
+  const pairs = [[DS_SRC, SALT_FILES[0].file, true], [DS_FONTS_CSS, SALT_FILES[2].file, true],
     ...[...new Set(faces)].map((f) => [resolve(DS_FONTS, f), resolve(FONTS_SRC, f), false])];
   let bad = 0;
   for (const [src, dst, txt] of pairs) {
@@ -176,11 +185,9 @@ if (mode === "--check") {
   for (const m of master.matchAll(/\/\* ==== DESIGN desk ([a-z0-9-]+): generated from design\/desk\//g)) {
     if (!layerFiles().includes(m[1])) { console.log(`  FAIL  desk ${m[1]}: a DESIGN desk ${m[1]} block in the master with no design/desk/${m[1]}.css. Take the block out`); bad++; }
   }
-  for (const f of FONT_FILES) {
-    const src = resolve(FONTS_SRC, f), pub = resolve(FONTS_PUB, f);
-    if (!existsSync(pub) || !readFileSync(src).equals(readFileSync(pub))) { console.log(`  FAIL  public/fonts/${f} is not design/fonts/${f}. Run: node tools/designsync.mjs --sync`); bad++; }
-    else console.log(`  ok    public/fonts/${f} is design/fonts/${f}, byte for byte`);
-  }
+  /* K12 (17 Dec 2026): salt-ds is out of the master, and the Desk serves no face */
+  for (const b of SALT_FILES) if (master.includes(b.begin) || master.includes(b.end)) { console.log(`  FAIL  ${b.name}: a retired DESIGN ${b.name} block is back in the master; the Desk draws on Ambient alone`); bad++; }
+  if (existsSync(FONTS_PUB)) { console.log("  FAIL  public/fonts/ is back; the Desk serves no face since K12 (17 Dec 2026)"); bad++; }
   process.exit(bad ? 1 : 0);
 }
 if (mode === "--sync") {
@@ -190,19 +197,9 @@ if (mode === "--sync") {
     if (b.layer && layerColour(text(b.file))) throw new Error(`${label(b)} names a colour; the Desk's layer reads --amb-* tokens only`);
     if (at) master = master.slice(0, at.i) + block + master.slice(at.j);
     else if (b.at) { const k = firstPlace(master, b); master = master.slice(0, k) + wrapFirst(b, block) + master.slice(k); }
-    else {
-      /* first time: a layer goes at the foot of the stylesheet, so it wins; the fonts go before
-         the base, because the desk layer's place is the foot and the suite holds it there */
-      const base = b.name === "fonts" ? locate(master, BLOCKS[0]) : null;
-      const close = base ? base.i : master.indexOf("</style>");
-      if (close < 0) throw new Error("no </style> in the master");
-      master = master.slice(0, close) + block + "\n" + master.slice(close);
-    }
     console.log(`  ok    ${b.name}: ${at ? "replaced" : "inserted"} (${block.split("\n").length} lines)`);
   }
-  mkdirSync(FONTS_PUB, { recursive: true });
-  for (const f of FONT_FILES) copyFileSync(resolve(FONTS_SRC, f), resolve(FONTS_PUB, f));
-  console.log(`  ok    fonts: ${FONT_FILES.length} files in public/fonts/`);
+  for (const b of SALT_FILES) { const at = locate(master, b); if (at) { master = master.slice(0, at.i) + master.slice(at.j).replace(/^\n/, ""); console.log(`  ok    ${b.name}: the retired DESIGN ${b.name} block taken out (K12)`); } }
   writeFileSync(MASTER, master, "utf8");
   process.exit(0);
 }
