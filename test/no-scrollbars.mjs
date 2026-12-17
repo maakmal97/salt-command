@@ -46,12 +46,17 @@ function drawsBack(rules) {
 }
 
 export async function run({ ok }) {
-  const desk = flat(sheetsOf(readFileSync(process.env.SALT_MASTER || new URL("../master/salt_command.html", import.meta.url), "utf8")));
+  const deskSrc = readFileSync(process.env.SALT_MASTER || new URL("../master/salt_command.html", import.meta.url), "utf8");
+  const desk = flat(sheetsOf(deskSrc));
+  /* 17 Dec 2026, the move to Ambient, the Desk (K1, K2): the Desk carries Ambient's tokens, whose rule this is, beside salt-ds's copy until K12
+     takes salt-ds out; B1 reads Ambient's block, the one that stays */
+  const ambAt = deskSrc.indexOf("/* ==== DESIGN ambient tokens:"), ambEnd = deskSrc.indexOf("/* ==== END DESIGN ambient tokens ==== */");
+  const deskAmb = flat(sheetsOf(ambAt >= 0 && ambEnd > ambAt ? "<style>" + deskSrc.slice(ambAt, ambEnd) + "</style>" : ""));
   const counter = flat(sheetsOf(landingPage("0000-0000", "nb-nonce")));
   const admin = flat(sheetsOf(landingPage("", "nb-nonce", { master: "fixture-master", accounts: [] })));
   /* B1 */
-  const d = carries(desk);
-  ok(d.all >= 1, "B1.1 the Desk sets no scrollbar width on every element, important, at the top level: " + d.all);
+  const d = carries(deskAmb);
+  ok(d.all >= 1, "B1.1 the Desk sets no scrollbar width on every element, important, at the top level, by Ambient's rule: " + d.all);
   ok(d.kit >= 1, "B1.2 the Desk displays no WebKit scrollbar, important: " + d.kit);
   /* B2 */
   const c = carries(counter), a = carries(admin);   /* 17 Dec 2026: the guest board went with the links */
@@ -64,8 +69,13 @@ export async function run({ ok }) {
   const css = (rules, s) => rules.filter((r) => r.sel === s).map((r) => r.style.cssText).join(" ");
   /* 04 Dec 2026 (jsdom 31, as Chromium): a rule's text folds the two overflow longhands into one shorthand, so each is read by its longhand */
   const scrolls = (rules, s, p) => rules.some((r) => r.sel === s && r.style.getPropertyValue(p) === "auto");
-  ok(scrolls(desk, ".rail", "overflow-y") && scrolls(desk, ".tscroll", "overflow-x"),
-    "B4.1 the Desk's rail and its sliding tables still scroll: " + J([css(desk, ".rail"), css(desk, ".tscroll")]));
+  /* 17 Dec 2026, the move to Ambient, the Desk (K10, his A3): the Desk's tables no longer slide; a table with no room stacks as
+     Ambient's amb-table--stack, so the .tscroll wrap and its sideways scroll retired. Re-aimed: the rail still scrolls, and no
+     table wrap scrolls sideways again (a wide table scrolls only in Ambient's own frame, amb-wide, which Ambient's rule allows) */
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): the older rail's rules left with salt-ds (the rail itself left in K2 for Ambient's
+     dock); what scrolls on the Desk is Ambient's screen, the one box that scrolls in its shell, as on Salt Admin (B4.2) */
+  ok(desk.some((r) => r.sel === ".amb-screen" && !r.q && r.style.getPropertyValue("overflow-y") === "auto") && !desk.some((r) => r.sel === ".rail") && !scrolls(desk, ".tscroll", "overflow-x"),
+    "B4.1 the Desk's screen is what scrolls, no rail rule is left, and its tables stack instead of sliding: " + J([css(desk, ".amb-screen"), css(desk, ".tscroll")]));
   /* 04 Dec 2026 (jsdom 31, as Chromium): the rule's text folds overflow-x and overflow-y into `overflow: hidden auto`, so the longhand is read */
   const screen = admin.filter((r) => r.sel === ".amb-screen" && !r.q), col = screen.map((r) => r.style.cssText).join(" ");
   ok(screen.some((r) => r.style.getPropertyValue("overflow-y") === "auto"), "B4.2 Salt Admin's screen, the one box that scrolls in his shell, still scrolls: " + col);

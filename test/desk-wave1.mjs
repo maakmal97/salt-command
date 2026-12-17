@@ -169,23 +169,23 @@ export async function runF12({ ok }) {
       return {msg:msg,prod:after.p===keep,fresh:after.s===currentStock&&after.a===arGross};})()`);
     ok(thrown.msg === "probe" && thrown.prod && thrown.fresh, "a reader that throws mid-way still leaves the book in view and its walk as they were: " + JSON.stringify(thrown));
 
-    /* 4. every width is read before any class is written */
+    /* 4. every width is read before any class is written.
+       17 Dec 2026, the move to Ambient, the Desk (K10): the scroll fade retired with wrapTables; a table with no room stacks as
+       Ambient's amb-table--stack, which is a class and a label per cell and reads no width at all. Re-aimed: stacking a place's
+       tables reads no layout, and leaves every table stacked. */
     const fade = rd(`(function(){
-      switchTab('people');   /* 99 tables, none in a closed card (Network's are all in closed ones) */
+      switchTab('people');
       var log=[],E=Element.prototype;
-      var defs=['scrollWidth','clientWidth','scrollLeft'].map(function(n){var d=Object.getOwnPropertyDescriptor(E,n);
-        Object.defineProperty(E,n,{configurable:true,get:function(){if(this.classList&&this.classList.contains('tscroll'))log.push('r');return n==='scrollWidth'?500:n==='clientWidth'?300:0;}});return [n,d];});
-      var T=DOMTokenList.prototype,ot=T.toggle;
-      T.toggle=function(c){if(c==='more'||c==='morel')log.push('w');return ot.apply(this,arguments);};
-      var n=[].filter.call(document.querySelectorAll('.sec.on .tscroll'),function(x){return !x.closest('details:not([open])');}).length;
-      document.querySelectorAll('.sec.on .tscroll').forEach(function(x){x.classList.remove('more');x.classList.remove('morel');});
-      log.length=0;
-      try{wrapTables();}finally{T.toggle=ot;defs.forEach(function(d){if(d[1])Object.defineProperty(E,d[0],d[1]);else delete E[d[0]];});}
-      var firstW=log.indexOf('w'),lastR=log.lastIndexOf('r');
-      var more=[].filter.call(document.querySelectorAll('.sec.on .tscroll'),function(x){return !x.closest('details:not([open])');}).every(function(x){return x.classList.contains('more')&&!x.classList.contains('morel');});
-      return {tables:n,reads:log.filter(function(c){return c==='r';}).length,writes:log.filter(function(c){return c==='w';}).length,firstW:firstW,lastR:lastR,more:more};})()`);
-    ok(fade.tables >= 5 && fade.reads >= fade.tables * 3 && fade.writes >= fade.tables && fade.firstW > fade.lastR && fade.more,
-      "the scroll fade reads every table's widths first, then writes the classes (more where wider than the box): " + JSON.stringify(fade));
+      var defs=['scrollWidth','clientWidth','scrollLeft','offsetWidth'].map(function(n){var d=Object.getOwnPropertyDescriptor(E,n)||Object.getOwnPropertyDescriptor(HTMLElement.prototype,n);
+        Object.defineProperty(E,n,{configurable:true,get:function(){log.push(n);return 0;}});return [n,Object.getOwnPropertyDescriptor(E,n)===undefined?null:d];});
+      var gb=E.getBoundingClientRect;E.getBoundingClientRect=function(){log.push('rect');return gb.apply(this,arguments);};
+      document.querySelectorAll('.sec.on table.amb-table--stack').forEach(function(t){t.classList.remove('amb-table--stack');});
+      var n=document.querySelectorAll('.sec.on table.amb-table:not(.amb-table--wide)').length;
+      try{stackTables();}finally{E.getBoundingClientRect=gb;defs.forEach(function(d){delete E[d[0]];});}
+      var stacked=document.querySelectorAll('.sec.on table.amb-table--stack').length;
+      return {tables:n,stacked:stacked,reads:log.length};})()`);
+    ok(fade.tables >= 3 && fade.reads === 0 && fade.stacked === fade.tables,
+      "stacking a place's tables reads no width and leaves every one stacked by Ambient's class: " + JSON.stringify(fade));
 
     /* ---------------------------------------------------------------- F2 */
     /* a recording library: a chart is an object with its canvas and its config, and can be told it is gone */
@@ -264,38 +264,42 @@ export async function runF12({ ok }) {
     ok(lru.size === lru.max && lru.gone === 10 && lru.oldestGone && lru.newestLive, "no more than CHART_KEEP_MAX charts are held, the longest unused let go first: " + JSON.stringify(lru));
 
     /* a theme switch still rebuilds, even where every token is the same in both looks (so the config is too) */
-    const STUB = ["salt-salt", "salt-brass", "salt-copper", "salt-verdigris", "salt-ember", "salt-steel", "salt-product-salt", "salt-mist-light", "salt-brass-soft",
-      "salt-obsidian", "salt-slate", "salt-line-strong", "desk-chart-grid"];
-    /* Tide is off for now (#197, 19 Oct 2026): lookSet refuses it and the head script forces Night, but the page's theme still changes where saltLook sets
-       data-theme (the way a returning Tide will), so the change is driven so, and redrawn as lookSet redraws */
+    /* 17 Dec 2026, the move to Ambient, the Desk (K11): the charts read Ambient's tokens off the working shell, so the stubs are those, set
+       there; re-aimed, the same proof: every token the same in both looks, and the switch still rebuilds */
+    const STUB = ["amb-ink", "amb-ink-2", "amb-ink-3", "amb-line", "amb-line-field", "amb-base", "amb-surface", "amb-raised", "amb-well",
+      "amb-series-1", "amb-series-2", "amb-series-3", "amb-series-4", "amb-pos", "amb-neg", "amb-warn", "amb-accent",
+      "amb-kind-1", "amb-kind-2", "amb-kind-3", "amb-kind-4", "amb-kind-5", "amb-kind-6"];
+    /* 17 Dec 2026, the move to Ambient, the Desk (K2): Night, Tide and saltLook are gone; the look is Ambient's light or dark, held on <body>
+       (data-theme) until K12 lets it follow the device, and deskScheme() reads it. A change of it is driven as the device's would be: the
+       attribute set, the part drawn again */
     const look = rd(`(function(){
-      var L=function(t){saltLook(t);lookRedraw();};
-      var de=document.documentElement,hex=${JSON.stringify(STUB)};
-      hex.forEach(function(k,i){de.style.setProperty('--'+k,'#0a0b'+(10+i).toString(16));});
+      var L=function(t){document.body.setAttribute('data-theme',t);render();};
+      var de=document.getElementById('deskShell'),hex=${JSON.stringify(STUB)};
+      hex.forEach(function(k,i){de.style.setProperty('--'+k,'#0a0b'+(16+i).toString(16));});
       try{
-        L('tide');CHART_KEEP.clear();window.__made.length=0;
+        L('light');CHART_KEEP.clear();window.__made.length=0;
         switchTab('today');var first=__td().length;switchTab('money');switchTab('today');var again=__td().length;
-        L('night');var night=__td().length;
+        L('dark');var night=__td().length;
         var kinds=__td('tdCoverChart');
         var cfgSame=kinds.length===2&&JSON.stringify(kinds[0].cfg)===JSON.stringify(kinds[1].cfg);
-        return {first:first,again:again,night:night,cfgSame:cfgSame,theme:lookNow()};
-      }finally{hex.forEach(function(k){de.style.removeProperty('--'+k);});L('night');}})()`);
-    ok(look.first === 1 && look.again === 1 && look.night === 2 && look.cfgSame && look.theme === "night",
-      "a theme switch rebuilds the charts of the part showing though both looks gave the same config: " + JSON.stringify(look));
+        return {first:first,again:again,night:night,cfgSame:cfgSame,theme:deskScheme()};
+      }finally{hex.forEach(function(k){de.style.removeProperty('--'+k);});L('dark');}})()`);
+    ok(look.first === 1 && look.again === 1 && look.night === 2 && look.cfgSame && look.theme === "dark",
+      "a change of light and dark rebuilds the charts of the part showing though both gave the same config: " + JSON.stringify(look));
 
-    /* the tokens: read once a look, and the other look's values the moment it is chosen */
+    /* the tokens: read once a look, and read again the moment the look changes */
     const tok = rd(`(function(){
-      var L=function(t){saltLook(t);lookRedraw();};
-      L('tide');TOK=null;
+      var L=function(t){document.body.setAttribute('data-theme',t);};
+      L('dark');TOK=null;
       var n=0,o=window.getComputedStyle;window.getComputedStyle=function(){n++;return o.apply(window,arguments);};
-      var a,b,c;
-      try{a=tcol('ink');tcol('ink');tcol('ink',0.5);tcol('brass');tcol('brass');}finally{window.getComputedStyle=o;}
-      var reads=n;
-      var tide=tcol('ink');L('night');var night=tcol('ink');L('tide');var back=tcol('ink');L('night');
-      var de=document.documentElement;de.style.setProperty('--salt-salt','#123456');var stub=tcol('ink');de.style.removeProperty('--salt-salt');
-      return {reads:reads,tide:tide,night:night,back:back,stub:stub,hue:typeof hue};})()`);
-    ok(tok.reads === 2 && tok.tide && tok.night && tok.tide !== tok.night && tok.back === tok.tide && tok.stub === "#123456",
-      "tcol reads each token once a look (two tokens, two reads over five calls), follows a theme switch and a token set on the page at once: " + JSON.stringify(tok));
+      var reads,again;
+      try{tcol('ink');tcol('ink');tcol('ink',0.5);tcol('brass');tcol('brass');reads=n;L('light');tcol('ink');tcol('ink');again=n-reads;}finally{window.getComputedStyle=o;L('dark');}
+      /* 17 Dec 2026, the move to Ambient, the Desk (K11): tcol reads Ambient's tokens off the working shell, where the mood is; re-aimed:
+         a token set on the shell is followed at once */
+      var de=document.getElementById('deskShell');tcol('ink');de.style.setProperty('--amb-ink','#123456');var stub=tcol('ink');de.style.removeProperty('--amb-ink');
+      return {reads:reads,again:again,stub:stub,hue:typeof hue};})()`);
+    ok(tok.reads === 2 && tok.again === 1 && tok.stub === "#123456",
+      "tcol reads each token once a look (two tokens, two reads over five calls), reads again once the look changes, and follows a token set on the page at once: " + JSON.stringify(tok));
 
     /* the ledger's column widths: measured once for a markup, taken from the last measure when the same ledger is drawn again */
     const led = rd(`(function(){
@@ -342,7 +346,10 @@ export async function runF3({ ok }) {
         window.Chart=function(c,cfg){window.__ch++;this.canvas=c;this.cfg=cfg;this.destroy=function(){};};window.Chart.register=function(){};
         window.Chart.defaults={font:{},animation:{},plugins:{tooltip:{},legend:{labels:{}}},elements:{line:{},point:{}}};
         window.__odp=drawPass;drawPass=function(t,e){window.__tabs.push(t);return window.__odp.apply(this,arguments);};
-        window.__otf=tscrollFadeAll;tscrollFadeAll=function(l){window.__fade++;return window.__otf.apply(this,arguments);};
+        /* 17 Dec 2026 (K10): the table step is stackTables now (the fade retired); a tap stacks its tables at once, which reads no
+           width, so only the step that follows the paint is counted here: a call from inside the tap's own switchTab is not */
+        window.__inTap=0;window.__ost=switchTab;switchTab=function(){window.__inTap++;try{return window.__ost.apply(this,arguments);}finally{window.__inTap--;}};
+        window.__otf=stackTables;stackTables=function(){if(!window.__inTap)window.__fade++;return window.__otf.apply(this,arguments);};
         window.__onc=navCounts;navCounts=function(){window.__nc++;return window.__onc.apply(this,arguments);};
         window.__oa=allActionsNow;allActionsNow=function(){window.__walks++;return window.__oa.apply(this,arguments);};
         window.__zero=function(){window.__ch=0;window.__tabs=[];window.__fade=0;window.__nc=0;window.__walks=0;};
@@ -359,9 +366,9 @@ export async function runF3({ ok }) {
       /* 1. a tap's synchronous path draws no chart, counts no rail and reads no table's width; its text is in the page */
       const sync = vr(`(function(){switchTab('pricing');var s=document.querySelector('.sec.on');
         return {charts:__ch,tabs:__tabs,fades:__fade,counts:__nc,frames:__frames.length,text:s.querySelectorAll('.vpart h1,.vpart .dsc,.vpart table').length>0,
-        canvases:s.querySelectorAll('canvas').length,wrapped:s.querySelectorAll('.tscroll').length};})()`);
+        canvases:s.querySelectorAll('canvas').length,wrapped:s.querySelectorAll('table.amb-table--stack').length};})()`);
       ok(sync.charts === 0 && sync.tabs.length === 0 && sync.counts === 0 && sync.fades === 0 && sync.text && sync.canvases > 0 && sync.wrapped > 0 && sync.frames === 1,
-        "a tap writes the part's text, its canvases and its table wrappers and asks for one frame, and draws no chart, runs no draw pass, counts no rail and reads no table's width: " + JSON.stringify(sync));
+        "a tap writes the part's text, its canvases and its stacked tables (17 Dec 2026, K10: stacked, not wrapped) and asks for one frame, and draws no chart, runs no draw pass, counts no rail and reads no table's width: " + JSON.stringify(sync));
 
       /* 2. nothing runs until a frame has been painted; then each step has a task of its own, in order: charts, fades, count */
       v.eval("__drain();");
@@ -425,7 +432,7 @@ export async function runF3({ ok }) {
       /* 6. the ledger sets its kept columns on the tap's own paint, so they do not move after it */
       const col = vr(`(function(){
         var sigOf=function(){var w=document.querySelector('.sec.on .ledwrap'),html=w.innerHTML,fonts=(document.fonts&&document.fonts.status)||'loaded',h=0;
-          for(var i=0;i<html.length;i++)h=(h*31+html.charCodeAt(i))|0;return html.length+'|'+h+'|'+fonts+'|'+lookNow()+'|'+(window.innerWidth||0);};
+          for(var i=0;i<html.length;i++)h=(h*31+html.charCodeAt(i))|0;return html.length+'|'+h+'|'+fonts+'|'+deskScheme()+'|'+(window.innerWidth||0);};
         var P=CSSStyleDeclaration.prototype,op=P.setProperty,log=[];P.setProperty=function(n,x){log.push(n+'='+x);return op.apply(this,arguments);};
         var T=DOMTokenList.prototype,oa=T.add;T.add=function(c){if(c==='lmeasure')log.push('measure');return oa.apply(this,arguments);};
         try{

@@ -1701,7 +1701,7 @@ conversation moved into Customers > Messages: an order's thread opens there from
   ("Couldn't read orders and rows and messages"), so a failed read is never taken for nothing waiting; the chips under it (All, Orders, Payments,
   Messages, Rows, Accounts) filter the one list and read nothing; they are drawn as the parts strip is (a `tablist` of `tab` pills, the one in
   force `aria-selected`), because the recipe draws a selected pill from `aria-selected` and `aria-pressed` is styled on a ghost alone. **Every item of the bars carries its count**: Needs you the Now, Orders
-  the open orders (not ended or completed; only Needs you counts what waits on him), Customers the threads asked and the links waiting,
+  the open orders (not ended or completed; only Needs you counts what waits on him), Customers the threads asked (the links waiting went with the links, 17 Dec 2026),
   Record and Shop none, the same on the rail and the bar and never a practice item. **It is read on entering and again every 5 seconds while it
   shows**, as Orders is: the orders and rows, the claims, the threads, the hours, the notice, and (after the page has read them once) the
   accounts and the links; a tick that finds the same answer, or the same failure, draws nothing (R4, 19 Oct 2026); the poll stops when another place shows or the page is hidden, and a page that comes back reads at once. **A tick reads
@@ -1743,9 +1743,7 @@ conversation moved into Customers > Messages: an order's thread opens there from
   figure is as fresh as the desk's last read, and Needs you (a Watch card) says when: "N things wait on the desk, as at 14:06." Once
   an order has moved since that reading (the site's `touched` mark later than `at`, `moved` on the sheet's `desk`) it
   says so in the past tense: "Nothing waited on the desk as at 09:00, and an order has moved since." The
-  desk's page reads its orders with the count of
-  associate links waiting on his word (`/desk/orders?links=1`, `linkWaiting` in `stmt/refs.js`, the
-  `approved === false` test), and its rail's foot says "N links wait in Salt Admin".
+  desk's count of associate links waiting in Salt Admin went with the links (17 Dec 2026).
 - **His places** (S9 9.2, made five on 11 Oct 2026): Needs you, Orders, Customers, Record and Shop; "Maker" is retired on
   screen. The system's App bar on a phone and its Desk rail from 1080px, a count beside a place that has something waiting
   (Needs you, Orders and Customers; Record and Shop have none; see Needs you above). Each place but Needs you has its parts as the system's tab strip, the first

@@ -94,8 +94,10 @@ export async function run({ ok, pageWork }) {
   const desk = readFileSync(join(REPO, "public", "desk.html"), "utf8"), dmf = JSON.parse(readFileSync(join(REPO, "public", "manifest.webmanifest"), "utf8"));
   ok(/<link rel="manifest" href="manifest[.]webmanifest" crossorigin="use-credentials">/.test(desk),
     "M1 the Desk asks for its manifest with its cookie, so behind the sign-in Chrome, Edge, Brave and Samsung Internet find it and offer an install");
-  ok(/<meta name="color-scheme" content="dark">/.test(desk) && dmf.id === "./" && !("orientation" in dmf),
-    "M2 the Desk says it is drawn dark before its style is read (a browser's own darkening stands down), and its manifest has an id and holds no tablet upright: " + J(dmf));
+  /* 17 Dec 2026, the move to Ambient, the Desk (K12): Night is released, so the Desk says it is drawn for light and dark (a browser's
+     own darkening still stands down) */
+  ok(/<meta name="color-scheme" content="light dark">/.test(desk) && dmf.id === "./" && !("orientation" in dmf),
+    "M2 the Desk says it is drawn for light and dark before its style is read (a browser's own darkening stands down), and its manifest has an id and holds no tablet upright: " + J(dmf));
   const s = await surface();
   try {
     const cust = await (await s.counter.fetch(new Request("https://counter.fixture.test/manifest.webmanifest"), s.env)).json();

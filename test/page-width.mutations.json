@@ -1,21 +1,21 @@
 [
  {
-  "name": "W1 the Desk carries no page width",
+  "name": "W1 the Desk carries salt-ds's page width again",
   "file": "master/salt_command.html",
-  "find": "  --salt-page-max: 1376px;",
-  "replace": "  --salt-page-mx: 1376px;"
+  "find": "*{box-sizing:border-box;}",
+  "replace": ":root{--salt-page-max:1376px}\n*{box-sizing:border-box;}"
  },
  {
-  "name": "W2.1 the Desk's frame takes the screen",
+  "name": "W2.1 the Desk's shell takes the screen",
   "file": "master/salt_command.html",
-  "find": "  .shell{max-width:var(--salt-page-max);margin-inline:auto;}",
-  "replace": "  .shell{margin-inline:auto;}"
+  "find": "<div id=\"deskShell\" class=\"amb-shell amb-shell--rail amb-shell--page amb-shell--work desk\"",
+  "replace": "<div id=\"deskShell\" class=\"amb-shell amb-shell--rail amb-shell--work desk\""
  },
  {
-  "name": "W2.2 the Desk's wrap caps it at 1180px again",
+  "name": "W2.2 the Desk's layer caps its shell at 1180px again",
   "file": "master/salt_command.html",
-  "find": "  .wrap{max-width:none;}",
-  "replace": ""
+  "find": "*{box-sizing:border-box;}",
+  "replace": "*{box-sizing:border-box;}\n#deskShell{max-width:1180px;}"
  },
  {
   "name": "W1 the Counter carries the salt-ds page width again",

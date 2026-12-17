@@ -83,8 +83,9 @@ export async function run({ ok, pageWork }) {
       && [chase, refund, orders].concat(buy ? [buy] : []).every((x) => ADMIN_TO.test(x.admin[0])),
       "P6 To do's chase, refund, orders waiting and lot to buy each open their Salt Admin place: " + J([chase && chase.admin, oldest, refund && refund.admin, orders && orders.admin, buy && buy.admin]));
     w.switchTab("today");
-    const row = [...d.querySelectorAll(".sec.on .salt-action")].find((a) => a.querySelector('[data-party]'));
-    const go = row && [...row.querySelectorAll(".salt-action__go button, .salt-action__go a")].map((b) => t(b) + (b.getAttribute("href") ? " " + b.getAttribute("href") : ""));
+    /* 17 Dec 2026, the move to Ambient, the Desk (K3): the row is Ambient's to-do, its ways there the to-do's pills */
+    const row = [...d.querySelectorAll(".sec.on .act.amb-task")].find((a) => a.querySelector('[data-party]'));
+    const go = row && [...row.querySelectorAll(".amb-task__acts button, .amb-task__acts a")].map((b) => t(b) + (b.getAttribute("href") ? " " + b.getAttribute("href") : ""));
     ok(!!go && go.some((x) => x === "Their rows →") && go.some((x) => /^Record it on Salt Admin → admin\?to=row%2F[slp]\d+$/.test(x)),
       "P6 a chase row draws Their rows and Record it on Salt Admin: " + J(go));
   } finally { w.close(); }

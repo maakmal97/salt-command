@@ -11,8 +11,9 @@
  *       from the bar's middle, running to the frame's foot with the rail --salt-frame-foot above it
  *   O3  the Desk: panes one under another 14px apart (not inside a grid that spaces them); a tile, and a pane inside a pane, no drop shadow; the
  *       Counter's 16px padding; a phone's 16px gutter and bar
- *   O4  the Desk: the frame to the screen's foot; under 1080px the rail floats from the orb at every pointer
- *   O5  the Desk: the six places a bar at the foot under 1080px, in the rail's order, the place showing marked, a tap the rail's road, its counts
+ *   O4  the Desk: Ambient's working shell, as Salt Admin and the Counter (17 Dec 2026, the move to Ambient, the Desk, K2: the salt-ds frame,
+ *       its rail floating from the orb under 1080px and its bar of places, went with it)
+ *   O5  the Desk: the six places Ambient's dock, in VIEWS' order, a glyph and a word each, the place showing marked, a tap its road, its counts
  *   O6  Salt Admin: the side frame (the rail full height, the bar over the column right of it), to the screen's foot at the page's edge
  *   O7  Salt Admin and the Counter: once the page has moved, the bar casts the Desk's cap
  *   O8  the Counter: its rail 20px from its column, as the Desk's and Salt Admin's
@@ -58,35 +59,43 @@ export async function run({ ok }) {
   const { w } = await openMaster();
   try {
     const d = w.document, { at, top } = rulesOf(d.styleSheets);
-    const STACK = ":is(.card,.chartbox,.quotecard,.pend,.ledsum,.updbox) + :is(.card,.chartbox,.quotecard,.pend,.ledsum,.updbox)";
-    ok(/margin-top: 14px/.test(top(STACK)) && /margin-top: 0(px)?/.test(top(":is(.two,.kpis) > :is(.card,.chartbox,.quotecard,.pend)")),
-      "O3.1 the Desk's panes one under another stand 14px apart, as the Counter's, and a grid's own gap is left alone: " + J([top(STACK), top(":is(.two,.kpis) > :is(.card,.chartbox,.quotecard,.pend)")]));
+    /* 17 Dec 2026, the move to Ambient, the Desk (K12): the rules are design/desk/base.css's now, carried onto Ambient's tokens, and name only the
+       panes the Desk still draws (the quote card and the update box left the markup) */
+    const STACK = ":is(.card,.chartbox,.pend,.ledsum) + :is(.card,.chartbox,.pend,.ledsum)", GRID = ":is(.two,.kpis) > :is(.card,.chartbox,.pend)";
+    ok(/margin-top: 14px/.test(top(STACK)) && /margin-top: 0(px)?/.test(top(GRID)),
+      "O3.1 the Desk's panes one under another stand 14px apart, as the Counter's, and a grid's own gap is left alone: " + J([top(STACK), top(GRID)]));
     const flat = (s) => d.styleSheets && [...d.styleSheets].flatMap((x) => [...x.cssRules]).filter((r) => r.selectorText && sel(r).split(",").map((x) => x.trim()).includes(s) && !r.media).map((r) => r.style.cssText).pop() || "";
     /* 16 Nov 2026, his "you can still see the shadow": no pane casts one, so every box-shadow a .kpi or .card rule sets is the highlight alone */
     const casts = [...d.styleSheets].flatMap((x) => [...x.cssRules]).filter((r) => r.selectorText && !r.media && sel(r).split(",").map((x) => x.trim()).some((s) => s === ".kpi" || s === ".card") && r.style.boxShadow).map((r) => r.style.boxShadow);
-    ok(casts.length > 0 && casts.every((b) => /^inset 0(px)? 1px 0(px)? var\(--salt-highlight\)$/.test(b)),
+    /* 17 Dec 2026, the move to Ambient, the Desk (K12): a tile is Ambient's (no .kpi rule of the Desk's left) and a pane is Ambient's flat
+       surface, so every box-shadow a .kpi or .card rule sets is none, salt-ds's highlight having gone with it */
+    ok(casts.length > 0 && casts.every((b) => /^none( !important)?$/.test(b)),
       "O3.2 a tile and a pane cast no drop shadow on the Desk, as on Salt Admin and the Counter: " + J(casts));
-    ok(/padding: 16px 18px/.test(top(".card,.pend,.quotecard")) && /padding: 16px/.test(at("(max-width:860px)", ".card,.pend,.quotecard"))
-      /* jsdom drops a max() declaration, so the phone's gutter is read off the rule as the page serves it */
-      && /@media\(max-width:560px\)\{\s*\.wrap\{padding-top:calc\(16px \+ var\(--safetop\)\);padding-left:max\(16px,var\(--safeleft\)\);padding-right:max\(16px,var\(--saferight\)\);\}/.test([...d.querySelectorAll("style")].map((x) => x.textContent).join("")) && /--dbtop: 16px/.test(at("(max-width:560px)", ":root")),
-      "O3.3 the Counter's 16px: a card's padding, a phone's gutter and its bar's top: " + J([top(".card,.pend,.quotecard"), at("(max-width:560px)", ".wrap"), at("(max-width:560px)", ":root")]));
-    ok(/--salt-frame-h: calc\(100dvh - 22px\)/.test(at(Q, ".shell")) && /padding-bottom: 0(px)?/.test(at(Q, ".wrap")),
-      "O4.1 the Desk's frame runs to the screen's foot: " + J([at(Q, ".shell"), at(Q, ".wrap")]));
-    ok(/position: fixed/.test(at(U, ".shell > .rail.salt-rail")) && /display: grid/.test(at(U, ".navbtn,.navbtn.salt-orb")) && !/pointer/.test(d.documentElement.outerHTML.match(/@media[^{]*\{\s*\.navbtn,\.navbtn\.salt-orb\{display:grid;\}/)?.[0] || "pointer"),
-      "O4.2 under 1080px, at every pointer, the rail floats from the orb: " + J([at(U, ".shell > .rail.salt-rail"), at(U, ".navbtn,.navbtn.salt-orb")]));
-    const app = d.getElementById("deskApp"), items = app ? [...app.querySelectorAll(".salt-appbar__item[data-s]")] : [];
-    const railOrder = [...d.querySelectorAll("#tabs .tab[data-s]")].map((b) => b.dataset.s);
-    ok(!!app && app.classList.contains("salt-appbar") && J(items.map((b) => b.dataset.s)) === J(railOrder) && railOrder.length === 6
-      && items.every((b) => b.querySelector(".salt-appbar__icon svg") && b.querySelector(".salt-appbar__label")),
-      "O5.1 the Desk's six places are the system's bar of places, in the rail's order, each an icon and its word: " + J([items.map((b) => b.dataset.s), railOrder]));
-    items[1].click();
-    const cur = items.filter((b) => b.getAttribute("aria-current") === "page").map((b) => b.dataset.s);
-    ok(d.body.getAttribute("data-sec") === "money" && J(cur) === J(["money"]) && d.querySelector('#tabs .tab.on').dataset.s === "money",
-      "O5.2 a tap on the bar is the rail's road: the place opens, and the bar and the rail both mark it: " + J([d.body.getAttribute("data-sec"), cur]));
-    items[0].click();
+    /* 17 Dec 2026, the move to Ambient, the Desk (K12): the Desk's older wrap and its bar's top variable drew nothing since K2 (no element
+       wears .wrap), so they left with salt-ds; a phone's gutter is Ambient's screen's own (the safe area each side), and the Desk's layer
+       restates neither. A card keeps the Counter's 16px padding. */
+    const styleText = [...d.querySelectorAll("style")].map((x) => x.textContent).join("");
+    ok(/padding: 16px 18px/.test(top(".card,.pend")) && /padding: 16px/.test(at("(max-width:860px)", ".card,.pend"))
+      && !/(^|[\s,{}])\.wrap[\s{,.>:]/.test(styleText) && !/--dbtop/.test(styleText)
+      && /padding: 0 var\(--amb-inset-r\) calc\(var\(--amb-space-6\) \+ var\(--amb-safe-bottom\)\) var\(--amb-inset-l\);/.test(styleText),
+      "O3.3 the Counter's 16px: a card's padding, and a phone's gutter is Ambient's screen's, which the Desk restates nowhere: " + J([top(".card,.pend"), at("(max-width:860px)", ".card,.pend")]));
+    /* 17 Dec 2026, THE MOVE TO AMBIENT, THE DESK (K2; his A1 to A12, "Accept all"): the Desk's frame is Ambient's working shell, as Salt Admin's
+       and the Counter's, so the screen's foot, the rail's foot and the rail's gap are Ambient's own rules, read for those two below (O6, O8) */
+    const shell = d.getElementById("deskShell"), kids = shell ? [...shell.children].map((k) => k.tagName.toLowerCase() + "." + [...k.classList].join(".")) : [];
+    ok(!!shell && shell.matches(".amb-shell.amb-shell--rail.amb-shell--work") && !shell.querySelector(":scope > .amb-appbar") && /^main\.amb-screen\.amb-screen--docked/.test(kids[0]) && /^div\.amb-dock/.test(kids[1] || "")
+      && !d.querySelector(".salt-frame, #navbtn, .salt-rail, #deskApp"),
+      "O4.1 the Desk is Ambient's working shell, its screen and its dock, as Salt Admin and the Counter, and no salt-ds frame, orb or rail is left: " + J(kids));
+    const tabs = [...d.querySelectorAll("#tabs > .amb-tab[data-s]")], order = w.eval("VIEWS.map(v=>v.id)");
+    ok(tabs.length === 6 && J(tabs.map((b) => b.dataset.s)) === J(order) && d.getElementById("tabs").parentElement.classList.contains("amb-dock")
+      && tabs.every((b) => b.querySelector(":scope > svg.amb-icon use") && b.querySelector(":scope > span:not(.amb-tab__count)").textContent.trim()),
+      "O5.1 the Desk's six places are Ambient's dock, in VIEWS' order, each a glyph and its word: " + J(tabs.map((b) => b.dataset.s)));
+    tabs[1].click();
+    const cur = tabs.filter((b) => b.getAttribute("aria-current") === "page").map((b) => b.dataset.s);
+    ok(d.body.getAttribute("data-sec") === "money" && J(cur) === J(["money"]), "O5.2 a tap on the dock opens the place, and marks it: " + J([d.body.getAttribute("data-sec"), cur]));
+    tabs[0].click();
     w.navCounts();
-    const railToday = (d.querySelector('#tabs .tab[data-s="today"] .navct') || {}).textContent || "", barToday = (app.querySelector('[data-count="today"]') || {}).textContent;
-    ok(railToday !== "" && barToday === railToday, "O5.3 the bar carries the rail's counts: " + J([railToday, barToday]));
+    const c = d.querySelector('#tabs [data-s="today"] [data-count]'), want = w.eval("railCounts().today") || 0;
+    ok(!!c && c.classList.contains("amb-tab__count") && c.textContent === (want ? String(want) : "") && c.hidden === !want, "O5.3 the dock carries the counts, hidden at nought: " + J([c && c.textContent, want]));
   } finally { w.close(); }
   /* O6, O7, O8: 16 Nov 2026, THE MOVE TO AMBIENT (0.7.9). Salt Admin and the Counter are Ambient work screens, so his answers are Ambient's own rules and tokens:
      the bar beside the rail over what scrolls, to the screen's foot, the rail --amb-rail-foot (24px) above it and --amb-rail-gap (20px) from its column, and the

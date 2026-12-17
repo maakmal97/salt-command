@@ -1,98 +1,87 @@
-/* test/desk-frame.mjs: SALT DESK IN LAYERS (5 Nov 2026, his word "like Mail or Messages on a Mac", Salt Admin first in v1442, his answer D: the
- * Desk takes the same frame from the recipe). From 1080px the rail and the bar never move and #deskcol, the column under the bar, is the one box
- * that scrolls, so the page itself never does; under 1080px both are plain blocks and the page scrolls as before. The Desk's bar sits right of the
- * rail, over the column alone (his word of 21 Oct 2026), so it wears the recipe's side form, salt-frame--side (salt-ds 1.29.0).
- * jsdom lays nothing out, so the geometry is proved as the master's rules and markup, and the scroll as boxes given a scroll position. The measured
- * page (page scrolls 0px from 1080px, the rail and bar unmoved while the column scrolls, at 390, 1180x820, 1440x900 and 1920x1032) is the
- * Chromium probe's, in the version's notes.
- *   D1  the recipe as carried: the side form keeps the rail the frame's full height, its column the bar over the one scroll box; a frame's bar never sticks
- *   D2  the Desk's shell wears it: the shell the frame, main its column, the bar first in it, then #deskcol holding every page
- *   D3  from 1080px the frame is the screen less the page's 22px top and a 24px foot, so the page never scrolls; nothing of it under 1080px
- *   D4  Back to top reads whichever box scrolls (the column in the frame, the page under it), and the bar's cap reads the page alone
- *   D5  a tab opens at the column's top
+/* test/desk-frame.mjs: THE DESK'S SHELL ON AMBIENT (17 Dec 2026, the move to Ambient, the Desk, K2 of the plan of 22 Nov 2026; his A1, A2, A7
+ * and A10). It replaces the checks of the salt-ds frame of 5 Nov 2026 ("like Mail or Messages on a Mac"), which held the rail, the bar and #deskcol
+ * as salt-frame--side: the same job is now Salt Admin's working shell. The six places are Ambient's dock, which stands up as the rail from 960px and
+ * stays at a phone's foot below it; #deskcol is the screen, the one box that scrolls, its bar the place's title and its status; the mood is the
+ * market's heat. jsdom lays nothing out, so the shell is proved as markup and as what the script writes; the measured page is the version's.
+ *   D1  the shell is Ambient's working shell, its screen holding the bar, the status and every page, its dock the six places
+ *   D2  nothing of the old frame is left: no menu button, veil, floating rail, Back to top, Close, crystal, aurora, theme switch or #deskApp
+ *   D3  a place opens at the screen's top, under its own title, its dock tab current; its pages are Ambient's underlined tabs, the shown one pressed
+ *   D4  the status: the role a dot and a word, the date, Updated and the version, the indicators and the bell at its end
+ *   D5  the mood: Slate while the Desk cannot read live, Flare while salt's supply is tight (and Supply tight said), Lagoon otherwise
+ *   D6  every old address lands where it did
  * Every assertion is red under its own mutation (test/desk-frame.mutations.json). */
 import { openMaster } from "../tools/payload.mjs";
 
 const J = JSON.stringify;
-/* the master's rules, by query (spaces out) and selector (spaces after commas out, one space either side of a child combinator) */
-function rules(doc) {
-  const sel = (r) => r.selectorText.replace(/\s*,\s*/g, ",").replace(/\s*>\s*/g, " > ");
-  const all = [...doc.styleSheets].flatMap((s) => [...s.cssRules]);
-  const media = all.filter((r) => r.media).map((r) => ({ q: r.media.mediaText.replace(/\s+/g, ""), rules: [...r.cssRules].filter((x) => x.selectorText) }));
-  const at = (q, s) => media.filter((m) => m.q === q).flatMap((m) => m.rules).filter((r) => sel(r) === s).map((r) => r.style.cssText).join(" ");
-  const top = (s) => all.filter((r) => r.selectorText && sel(r) === s).map((r) => r.style.cssText).join(" ");
-  const anywhere = (re) => media.filter((m) => m.rules.some((r) => re.test(r.selectorText))).map((m) => m.q);
-  /* 04 Dec 2026 (jsdom 31, as Chromium): a rule's text folds longhands into shorthands (grid-column and grid-row into grid-area) and writes a 0
-     length as 0px, so a declaration is read by its longhand, the value the rules under that query and selector give it */
-  const val = (q, s, p) => media.filter((m) => m.q === q).flatMap((m) => m.rules).filter((r) => sel(r) === s).map((r) => r.style.getPropertyValue(p)).filter(Boolean).join(" ");
-  return { at, top, anywhere, val };
-}
-/* a scroll box of its own: a scrollTop held to its range, and scrollTo recorded */
+/* a scroll box of its own: a scrollTop held to its range */
 function scrollBox(node, room) {
-  let top = 0; const to = [];
+  let top = 0;
   Object.defineProperty(node, "scrollTop", { configurable: true, get: () => top, set: (v) => { top = Math.max(0, Math.min(+v || 0, room)); } });
-  node.scrollTo = (o) => { to.push(o); top = 0; };
-  return { to };
 }
 
 export async function run({ ok }) {
   const { w } = await openMaster();
   try {
-    const d = w.document, { at, top, anywhere, val } = rules(d), Q = "(min-width:1080px)";
+    const d = w.document;
     /* D1 */
-    const side = at(Q, ".salt-frame--side"), rail = at(Q, ".salt-frame--side > .salt-rail"), col = at(Q, ".salt-frame__col");
-    const ONE = /^minmax\(0(px)?,\s*1fr\)$/, colOf = (p) => val(Q, ".salt-frame__col", p);
-    ok(ONE.test(val(Q, ".salt-frame--side", "grid-template-rows")) && val(Q, ".salt-frame--side > .salt-rail", "grid-row-start") === "1",
-      "D1.1 the side form is one row, the rail its full height beside the column, never under a bar's row: " + J([side, rail]));
-    /* 16 Nov 2026, his answer ("slide under the bar", salt-ds 1.33.0): the column is one cell, the bar laid over the scroll box's top, which fills it */
-    ok(colOf("grid-column-start") === "2" && colOf("align-self") === "stretch" && colOf("display") === "grid" && ONE.test(colOf("grid-template-rows")) && ONE.test(colOf("grid-template-columns")) && /^0(px)?$/.test(colOf("min-height")),
-      "D1.2 the column right of the rail is one cell the frame's height: " + col);
-    ok(/grid-area: 1 \/ 1/.test(at(Q, ".salt-frame__col > .salt-frame__bar")) && /align-self: start/.test(at(Q, ".salt-frame__col > .salt-frame__bar")) && /grid-area: 1 \/ 1/.test(at(Q, ".salt-frame__col > .salt-frame__main")),
-      "D1.3 in the column the bar lies over the scroll box's top and the scroll box fills it, so what scrolls slides under the bar: " + J([at(Q, ".salt-frame__col > .salt-frame__bar"), at(Q, ".salt-frame__col > .salt-frame__main")]));
-    const bar = at(Q, ".salt-frame .salt-frame__bar");
-    ok(/position: relative/.test(bar) && /top: auto/.test(bar),
-      "D1.4 a frame's bar never sticks: the frame is a scroll container, and a sticky bar's top would push it down over the column: " + bar);
+    const shell = d.getElementById("deskShell"), screen = d.getElementById("deskcol"), dock = shell && shell.querySelector(":scope > .amb-dock");
+    ok(!!shell && ["amb-shell", "amb-shell--rail", "amb-shell--page", "amb-shell--work"].every((c) => shell.classList.contains(c)) && d.body.classList.contains("amb"),
+      "D1.1 the Desk is Ambient's working shell, as Salt Admin is, and the body is Ambient's: " + (shell && shell.className));
+    ok(!!screen && screen.parentElement === shell && screen.tagName === "MAIN" && screen.classList.contains("amb-screen") && screen.classList.contains("amb-screen--docked"),
+      "D1.2 #deskcol is the shell's screen, docked: the one box that scrolls");
+    const hero = d.getElementById("deskbar"), head = d.getElementById("deskHead"), secs = [...d.querySelectorAll(".sec")];
+    ok(!!hero && screen.firstElementChild === hero && hero.classList.contains("amb-hero--compact") && hero.classList.contains("amb-hero--title") && hero.querySelector("h1#deskTitle.amb-hero__title")
+      && !!head && hero.nextElementSibling === head && head.classList.contains("amb-head"),
+      "D1.3 the screen opens with the place's title, then its head");
+    ok(secs.length === 6 && secs.every((s) => s.parentElement === screen), "D1.4 every page stands in the screen: " + J(secs.map((s) => s.parentElement && s.parentElement.id)));
+    const tabs = d.getElementById("tabs"), places = tabs ? [...tabs.querySelectorAll(":scope > button[data-s]")] : [];
+    ok(!!dock && !!tabs && tabs.parentElement === dock && tabs.classList.contains("amb-tabbar") && J(places.map((b) => b.dataset.s)) === J(["today", "money", "stock", "price", "people", "book"])
+      && places.every((b) => b.classList.contains("amb-tab") && b.querySelector(":scope > svg.amb-icon") && b.querySelector(":scope > .amb-tab__count")),
+      "D1.5 the dock holds the six places, each Ambient's tab with its glyph and its count: " + J(places.map((b) => b.className)));
     /* D2 */
-    const shell = d.querySelector(".wrap > .shell"), main = shell && shell.querySelector(":scope > main"), dbar = d.getElementById("deskbar"), box = d.getElementById("deskcol");
-    ok(!!shell && shell.classList.contains("salt-frame") && shell.classList.contains("salt-frame--side") && !!shell.querySelector(":scope > nav.salt-rail#tabs"),
-      "D2.1 the Desk's shell is the frame in its side form, the rail its child");
-    ok(!!main && main.classList.contains("salt-frame__col") && !!dbar && dbar.parentElement === main && main.firstElementChild === dbar && dbar.classList.contains("salt-frame__bar"),
-      "D2.2 main is the frame's column, the bar its first child and the frame's bar");
-    const secs = [...d.querySelectorAll(".sec")];
-    ok(!!box && box.parentElement === main && box.previousElementSibling === dbar && box.classList.contains("salt-frame__main")
-      && secs.length === 6 && secs.every((s) => s.parentElement === box),
-      "D2.3 under the bar #deskcol is the frame's one scroll box, holding every page: " + J(secs.map((s) => s.parentElement && s.parentElement.id)));
+    const gone = ["navbtn", "navveil", "totop", "deskApp", "lookSheet"].filter((id) => d.getElementById(id))
+      .concat([".salt-aurora", ".look-switch", "[data-look]", ".salt-frame", ".salt-rail", ".salt-deskbar", ".railbrand", ".dhbrand"].filter((s) => d.querySelector(s)));
+    ok(!gone.length, "D2.1 nothing of the old frame is left: " + J(gone));
+    const src = d.documentElement.outerHTML;
+    ok(!/function (lookSet|lookStore|lookMark|saltLook|railSubs|railIntoView)\b/.test(src) && !/localStorage\.setItem\(LOOK_KEY/.test(src) && !d.documentElement.hasAttribute("data-theme"),
+      "D2.2 Night and Tide are gone: no theme on <html>, no store, no switch, no choice sheet, no rail of pages");
     /* D3 */
-    const pad = top(".wrap"), framed = at(Q, ".shell"), wrapQ = at(Q, ".wrap");
-    /* 16 Nov 2026 (salt-ds 1.33.0): the frame runs to the screen's foot, what scrolls leaving at it; the last rule is the one that holds */
-    const last = (re, s) => [...s.matchAll(re)].pop();
-    const topPad = /padding: (\d+)px/.exec(pad), h = last(/--salt-frame-h: calc\(100dvh - (\d+)px\)/g, framed), foot = last(/padding-bottom: (\d+)px/g, wrapQ);
-    ok(!!topPad && !!h && !!foot && +topPad[1] + +foot[1] === +h[1] && +foot[1] === 0,
-      "D3.1 from 1080px the frame is the screen less the page's top and runs to its foot, so the page is the screen tall: " + J({ pad, framed, wrapQ }));
-    ok(/max-height: none/.test(at(Q, ".shell > .rail")), "D3.2 the rail is the frame's height, not its own older screen less 44px: " + at(Q, ".shell > .rail"));
-    const where = anywhere(/salt-frame__col|salt-frame--side|salt-frame__bar|--salt-frame-h/);
-    ok(where.length > 0 && where.every((q) => q === Q) && !/--salt-frame-h/.test(top(".shell")),
-      "D3.3 nothing of the frame binds under 1080px, so a phone and a tablet scroll the page as before: " + J(where));
-    /* D4 */
-    const orb = d.getElementById("totop"), lit = () => orb.classList.contains("on"), stuck = () => d.body.classList.contains("dbstuck");
-    const colBox = scrollBox(box, 4000), winTo = []; w.scrollTo = (o) => { winTo.push(o); };
-    let pageY = 0; Object.defineProperty(w, "pageYOffset", { configurable: true, get: () => pageY });
-    box.style.overflowY = "auto";
-    box.scrollTop = 1500; box.dispatchEvent(new w.Event("scroll"));
-    ok(lit(), "D4.1 in the frame, Back to top lights from the column's scroll, the page never moving");
-    ok(!stuck(), "D4.2 and the bar casts no cap: in the frame it is outside what scrolls");
-    orb.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
-    ok(colBox.to.length === 1 && colBox.to[0].top === 0 && !winTo.length,
-      "D4.3 its tap takes the column to its top, not the page: " + J({ col: colBox.to, page: winTo }));
-    box.style.overflowY = ""; box.scrollTop = 0; box.dispatchEvent(new w.Event("scroll"));
-    pageY = 1500; w.dispatchEvent(new w.Event("scroll"));
-    ok(lit() && stuck(), "D4.4 under 1080px the page is what scrolls: Back to top and the bar's cap read it as before");
-    orb.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
-    ok(winTo.length === 1 && colBox.to.length === 1, "D4.5 and its tap takes the page to its top: " + J({ col: colBox.to.length, page: winTo }));
-    pageY = 0; w.dispatchEvent(new w.Event("scroll"));
-    /* D5 */
-    box.style.overflowY = "auto"; box.scrollTop = 900;
+    scrollBox(screen, 4000);
+    screen.scrollTop = 900;
     w.eval("switchTab('money')");
-    ok(box.scrollTop === 0, "D5.1 a tab opens at the column's top, not where the last one was left: " + box.scrollTop);
+    const cur = () => places.filter((b) => b.getAttribute("aria-current") === "page").map((b) => b.dataset.s);
+    ok(screen.scrollTop === 0, "D3.1 a place opens at the screen's top, not where the last one was left: " + screen.scrollTop);
+    ok(d.getElementById("deskTitle").textContent === "Money" && J(cur()) === J(["money"]), "D3.2 under its own title, its dock tab the current one: " + J([d.getElementById("deskTitle").textContent, cur()]));
+    const parts = d.querySelector("#sec-money .dparts"), opts = parts ? [...parts.querySelectorAll("button.dpart")] : [];
+    ok(!!parts && parts.classList.contains("amb-segment") && parts.classList.contains("amb-segment--tabs") && opts.length === 2
+      && J(opts.map((b) => b.getAttribute("aria-pressed"))) === J(["true", "false"]) && !d.querySelector(".vnav, .vpill"),
+      "D3.3 a place's pages are Ambient's underlined tabs, the one shown pressed: " + J(opts.map((b) => [b.dataset.s, b.getAttribute("aria-pressed")])));
+    opts[1] && opts[1].click();
+    const now = [...d.querySelectorAll("#sec-money .dpart")].map((b) => b.getAttribute("aria-pressed"));
+    ok(J(now) === J(["false", "true"]) && w.eval("curAddr") === "financials", "D3.4 a tap on a page's tab opens it: " + J([now, w.eval("curAddr")]));
+    /* D4 */
+    const role = d.getElementById("deskRole"), meta = d.getElementById("meta"), end = d.getElementById("deskEnd");
+    ok(!!role && role.classList.contains("amb-status__live") && /Read only/.test(role.textContent) && role.classList.contains("amb-status__live--off"),
+      "D4.1 the status says the Desk is read only until a queue server answers: " + (role && role.className));
+    ok(!!meta && /\d\d [A-Z][a-z]{2} \d{4}/.test(meta.textContent) && /updated /.test(meta.textContent) && /v\d+/.test(meta.textContent),
+      "D4.2 and the date, Updated and the version: " + J(meta && meta.textContent));
+    ok(!!end && end.classList.contains("amb-status__end") && !!d.querySelector("#deskLive [data-dl='now'].amb-pill") && !!end.querySelector("#revealCtrl #idBtn.amb-circle"),
+      "D4.3 at its end the indicators, then the key: " + J(end && end.innerHTML.slice(0, 200)));
+    w.eval("cloudMode=()=>true;deskLiveDraw()");
+    const bell = d.querySelector("#deskLive [data-amb-open='deskAlerts']"), sheet = d.getElementById("deskAlerts");
+    ok(!!bell && !!d.querySelector("#deskLive [data-dl='wait']") && !!d.querySelector("#deskLive a.dlact[href='admin']") && !!sheet && sheet.tagName === "DIALOG" && !!sheet.querySelector("#ordAlert"),
+      "D4.4 on the cloud desk Waiting and Approve stand there too, and the bell opens this device's alerts in Ambient's sheet");
+    /* D5 */
+    const mood = () => shell.getAttribute("data-mood"), flag = () => !d.querySelector("#deskStatus [data-heat]").hidden;
+    w.eval("deskMood()");
+    ok(mood() === "slate", "D5.1 Slate while the Desk cannot read live: " + mood());
+    w.eval("qSyncState='server';deskHeat=()=>'neutral';deskMood()");
+    ok(mood() === "lagoon" && !flag(), "D5.2 Lagoon while it reads live and supply is not tight: " + J([mood(), flag()]));
+    w.eval("deskHeat=()=>'tight';deskMood()");
+    ok(mood() === "flare" && flag(), "D5.3 Flare, and Supply tight said, while salt's supply is tight: " + J([mood(), flag()]));
+    /* D6 */
+    const lands = ["enter", "orders", "approve", "add", "plans", "inventory", "sourcing", "ledger", "map"].map((a) => { w.eval("switchTab(" + J(a) + ")"); return [a, w.eval("curTab")]; });
+    ok(J(lands) === J([["enter", "money"], ["orders", "money"], ["approve", "money"], ["add", "today"], ["plans", "today"], ["inventory", "stock"], ["sourcing", "stock"], ["ledger", "book"], ["map", "people"]]),
+      "D6.1 every old address lands where it did: " + J(lands));
   } finally { try { w.close(); } catch (e) { } }
 }

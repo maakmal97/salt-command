@@ -89,13 +89,19 @@ export async function run({ ok, KV, worker }) {
     ok(!stored().includes(VAULT) && w.eval("qReceipts.has(" + q(VAULT) + ")") === true,
       "and leaves the device only once the pair has answered");
 
-    /* ---- discard asks first ---- */
+    /* ---- discard asks first (17 Dec 2026, the move to Ambient, the Desk, K9: in a sheet, so each Discard is awaited) ---- */
     confirmed = false;
-    w.eval("qRecDiscard(" + q(NOTE) + ")");
+    await w.eval("qRecDiscard(" + q(NOTE) + ")");
     ok(stored().includes(NOTE), "Discard declined at the confirm keeps the entry");
     confirmed = true;
-    w.eval("qRecDiscard(" + q(NOTE) + ")");
+    await w.eval("qRecDiscard(" + q(NOTE) + ")");
     ok(!stored().includes(NOTE), "Discard confirmed removes it");
+    /* 17 Dec 2026, the move to Ambient, the Desk (review L2): the Worker confirms the entry while the sheet is open; the yes then discards nothing */
+    setup([loss(BOOK, 1)]);
+    w.confirm = () => { w.eval("qReceipts.add(" + q(BOOK) + ")"); return true; };
+    const keptLate = await w.eval("qRecDiscard(" + q(BOOK) + ")");
+    w.confirm = () => confirmed;
+    ok(keptLate === false && stored().includes(BOOK) && /Kept/.test(w.eval("qRecMsg")), "an entry the Worker confirmed while Discard asked is kept: " + JSON.stringify({ keptLate, stored: stored() }));
 
     /* ---- 08 Dec 2026: a Discard on a desk the Worker has not answered (no signal) marks nothing sent, and the entry it leaves
        held survives a reload. The retired download road marked the held queue sent, so a load past the fold's mark dropped an
@@ -106,7 +112,7 @@ export async function run({ ok, KV, worker }) {
     setup([loss(GONE, 1), loss(HELD, 2)]);
     w.eval("qSyncState='held';qSentMark(" + q(EARLY) + ");");
     confirmed = true;
-    w.eval("qRecDiscard(" + q(GONE) + ")");
+    await w.eval("qRecDiscard(" + q(GONE) + ")");
     await w.eval("Promise.resolve()");
     const keys = ["saltQueue", "saltQueueSent", "saltQueueReceipts", "saltRefusedAts"].map((k) => [k, w.localStorage.getItem(k)]);
     const { w: again } = await openMaster(undefined, { before(_w, store) { for (const [k, v] of keys) if (v != null) store.set(k, v); } });
@@ -134,7 +140,7 @@ export async function run({ ok, KV, worker }) {
       try {
         a.confirm = () => true;
         a.eval("render=function(){};renderReveal=function(){};qSyncState='held';queue=" + JSON.stringify([last]) + ";localStorage.setItem('saltQueue',JSON.stringify(queue));applyOverlay();");
-        a.eval("qRecDiscard(" + q(LAST) + ")");
+        await a.eval("qRecDiscard(" + q(LAST) + ")"); /* K9: the confirm is a sheet now, answered a microtask later */
         const kept = ["saltQueue", "saltQueueSent", "saltQueueReceipts", "saltRefusedAts", "saltQueueDirty"].map((k) => [k, a.localStorage.getItem(k)]);
         b = (await openMaster(undefined, { before(_w, store) { for (const [k, v] of kept) if (v != null) store.set(k, v); } })).w;
         b.fetch = async (path, init = {}) => { const { cache, ...o } = init || {};

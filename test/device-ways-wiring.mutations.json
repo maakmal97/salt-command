@@ -72,10 +72,9 @@
 },
 {
 "section": "16 Dec 2026: every device",
-"build": true,
-"name": "the Desk does not say it is dark",
-"file": "master/salt_command.html",
-"find": "<meta name=\"color-scheme\" content=\"dark\">\n",
+"name": "the Desk does not say it follows the device (re-aimed 17 Dec 2026, K12)",
+"file": "public/desk.html",
+"find": "<meta name=\"color-scheme\" content=\"light dark\">\n",
 "replace": ""
 },
 {

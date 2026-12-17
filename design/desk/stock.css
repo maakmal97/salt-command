@@ -1,0 +1,26 @@
+/* design/desk/stock.css: THE DESK'S LAYER OVER AMBIENT, STOCK (17 Dec 2026, the move to Ambient, the Desk; K5 of the plan of 22 Nov 2026).
+   On hand, Next 30 days and Sourcing are Ambient's panes, tables, chips and folds; the restock date is Ambient's fold, each book's light
+   the Counter's own word in a chip. Tokens only, no colour named. */
+
+/* the restock date (expDraw): a row a book, its light, figures and what customers read on the left, the day and its two actions in a
+   column of one width on the right, so every book's control lines up; stacked on a phone (18 Oct 2026, kept) */
+.desk .expgrid { display: flex; flex-direction: column; margin-top: var(--amb-space-2); border-top: 1px solid var(--amb-line); }
+.desk .exprow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--amb-space-2) var(--amb-space-5); align-items: center; padding: var(--amb-space-3) 0; border-bottom: 1px solid var(--amb-line); }
+.desk .expwho { display: flex; flex-direction: column; gap: var(--amb-space-1); min-width: 0; }
+.desk .expbook { display: flex; align-items: center; gap: var(--amb-space-2); flex-wrap: wrap; }
+.desk .expbook b { font-weight: 600; }
+.desk .expfig { display: flex; gap: var(--amb-space-1) var(--amb-space-4); flex-wrap: wrap; font-size: var(--amb-text-footnote); font-variant-numeric: tabular-nums; }
+.desk .expnote { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+/* 15 Nov 2026: what a Set or Clear did, said on its book's row for a minute; a refusal in the neg tone, the words saying it too */
+.desk .expnote--said { color: var(--amb-ink); }
+.desk .expnote--bad { color: var(--amb-neg); }
+.desk .expctl { display: flex; align-items: center; gap: var(--amb-space-2); }
+.desk .expctl .dtin { width: 310px; flex: 0 0 auto; }
+.desk .expact { display: flex; gap: var(--amb-space-2); }
+@container amb (max-width: 719.98px) {
+  .desk .exprow { grid-template-columns: minmax(0, 1fr); }
+  .desk .expctl { flex-wrap: wrap; }
+  .desk .expctl .dtin { width: 100%; flex: 1 1 100%; }
+  .desk .expact { flex: 1 1 100%; }
+  .desk .expact > .amb-pill { flex: 1 1 0; }
+}
