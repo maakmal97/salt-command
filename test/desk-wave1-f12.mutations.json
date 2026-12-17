@@ -121,13 +121,13 @@
   },
   {
     "name": "the tokens ignore the look",
-    "find": "key=deskScheme()+'|'+(de.getAttribute('data-theme')||'')+'|'+(de.getAttribute('style')||'');",
-    "replace": "key=(de.getAttribute('data-theme')||'')+'|'+(de.getAttribute('style')||'');"
+    "find": "key=deskScheme()+'|'+(de.getAttribute('data-theme')||'')+'|'+(de.getAttribute('style')||'')",
+    "replace": "key=(de.getAttribute('data-theme')||'')+'|'+(de.getAttribute('style')||'')"
   },
   {
     "name": "the tokens ignore the page's own style",
-    "find": "key=deskScheme()+'|'+(de.getAttribute('data-theme')||'')+'|'+(de.getAttribute('style')||'');",
-    "replace": "key=deskScheme()+'|'+(de.getAttribute('data-theme')||'');"
+    "find": "(sh===de?'':(sh.getAttribute('style')||''))",
+    "replace": "''"
   },
   {
     "name": "the money format keeps a fraction digit",
@@ -214,5 +214,11 @@
     "file": "test/desk-wave1.mjs",
     "find": "{ before: pinClock }",
     "replace": "{ before: (win) => { win.Date.now = () => Date.parse(\"2027-06-01T04:00:00Z\"); } }"
+  },
+  {
+    "name": "17 Dec 2026 (K11): the tokens are read off <html>, not the shell the mood is on",
+    "file": "master/salt_command.html",
+    "find": "function tokenBox(){return document.getElementById('deskShell')||document.documentElement;}",
+    "replace": "function tokenBox(){return document.documentElement;}"
   }
 ]

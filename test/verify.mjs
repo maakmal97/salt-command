@@ -8363,7 +8363,7 @@ await (async () => {
   /* the books' hues come from the identity, through the book, which is where the extract reads them */
   const bk472 = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
   ok(bk472.PRODUCTS.salt.accent === "var(--salt-product-salt)" && bk472.PRODUCTS.oil.accent === "var(--salt-product-oil)", "salt is the pale book and oil the golden one, declared in ledger/book.json");
-  ok(m472.includes("D.font.family=\"'Geist Mono','Cascadia Mono',Consolas,monospace\"") && m472.includes("D.borderColor=tcol('brass',0.14)"), "Chart.js is told once that figures are mono and hairlines are brass");
+  ok(m472.includes("D.font.family=tokenRead('--amb-font-mono')") && m472.includes("D.borderColor=tcol('brass',0.14)"), "Chart.js is told once that figures are mono (Ambient's mono token) and hairlines are the first series");   /* 17 Dec 2026, the move to Ambient, the Desk (K11): the face is the device's own mono, no Geist */
   /* the built desk and the install surface carry it too */
   const built472 = readFileSync(join(REPO, "public", "desk.html"), "utf8");
   ok(built472.includes("/* ==== END DESIGN desk ==== */") && built472.includes('aria-label="Salt crystal"'), "the built desk carries the layer and the mark");
@@ -8450,11 +8450,17 @@ await (async () => {
      and a switch in the rail draws the part showing again. Each check was proved red by a mutation of the master. */
   const MD = process.env.SALT_MASTER || FROZEN_MASTER;
   const { openMaster: omD } = await import("../tools/payload.mjs");
-  const NIGHT = ["#6fae97", "#8ea2b6", "#b87333", "#c5a059", "#d4694c", "#d8c79c", "#e4e9ec", "#f2f4f5", "#7b86cc", "#cf8fb4",
-    "rgba(111,174,151,0.35)", "rgba(142,162,182,0.45)", "rgba(142,162,182,0.55)", "rgba(197,160,89,0.5)", "rgba(197,160,89,0.55)",
-    "rgba(212,105,76,0.35)", "rgba(212,105,76,0.55)", "rgba(228,233,236,0.1)", "rgba(228,233,236,0.45)", "rgba(228,233,236,0.5)",
-    "rgba(228,233,236,0.55)", "rgba(242,244,245,0.4)", "rgba(242,244,245,0.66)", "rgba(255,255,255,0.07)"];
+  /* 17 Dec 2026, THE MOVE TO AMBIENT, THE DESK (K11): the charts and the map draw in Ambient's colours, read off the working shell
+     (#deskShell, where the mood is) at draw time: the ink and its quieter steps, the hairlines, the grounds, the mood's four series,
+     the states and the books' kinds (his A11). Re-aimed, not dropped: the set of literals the Night build drew is replaced by the
+     rule it stood for, every colour a chart or the map draws is an Ambient token (or that token at an alpha), and with every token
+     stubbed on the shell nothing a chart or the map draws is a literal. */
+  const AMB = ["ink", "ink-2", "ink-3", "line", "line-field", "base", "surface", "raised", "well", "series-1", "series-2", "series-3", "series-4",
+    "pos", "neg", "warn", "accent", "kind-1", "kind-2", "kind-3", "kind-4", "kind-5", "kind-6"];
   const norm = (c) => String(c).replace(/\s/g, "").replace(/rgba\((\d+),(\d+),(\d+),([0-9.]+)\)/, (m, r, g, b, a) => `rgba(${r},${g},${b},${+a})`).toLowerCase();
+  const rgbOf = (c) => { c = norm(c); let m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/.exec(c); if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)).join(",");
+    m = /^#([0-9a-f]{3})$/.exec(c); if (m) return m[1].split("").map((x) => parseInt(x + x, 16)).join(",");
+    m = /^rgba?\((\d+),(\d+),(\d+)/.exec(c); return m ? [m[1], m[2], m[3]].join(",") : c; };
   const PARTS = ["today", "forward", "receivables", "financials", "inventory", "sourcing", "pricing", "concentration", "network", "ledger", "analysis"];
   const FROZEN_DAY = Date.UTC(2026, 9, 16, 4, 0, 0);   /* 14 Dec 2026: the frozen book's day, as v824 holds it; on the real clock this aged out from 20 Jan 2027 */
   const pinDay = (win) => { const D = win.Date; win.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(FROZEN_DAY); } static now() { return FROZEN_DAY; } }; };
@@ -8475,56 +8481,55 @@ await (async () => {
     return seen.map(norm);
   };
   const setOf = (a) => [...new Set(a)].sort();
-  const root = (k, v) => w.eval(`document.documentElement.style.setProperty('${k}','${v}')`);
-  const unroot = (k) => w.eval(`document.documentElement.style.removeProperty('--${k}')`);
+  const tok = () => JSON.parse(w.eval(`JSON.stringify(${JSON.stringify(AMB)}.map(function(n){return tokenRead('--amb-'+n);}))`));
+  const shell = (k, v) => w.eval(`TOK=null;document.getElementById('deskShell').style.setProperty('${k}','${v}')`);
+  const unshell = (k) => w.eval(`TOK=null;document.getElementById('deskShell').style.removeProperty('--${k}')`);
 
-  const nightSeen = drawAll();
+  const nightSeen = drawAll(), live = tok(), liveRgb = new Set(live.map(rgbOf));
   ok(nightSeen.length > 300, `the eleven parts on two books draw their charts and every colour is read (${nightSeen.length} values)`);
-  const nightSet = setOf(nightSeen), want = setOf(NIGHT.map(norm));
-  ok(JSON.stringify(nightSet) === JSON.stringify(want),
-    `at Night every chart colour is the literal it was (foreign: ${nightSet.filter((c) => !want.includes(c)).join(" ") || "none"}; missing: ${want.filter((c) => !nightSet.includes(c)).join(" ") || "none"})`);
+  const nightSet = setOf(nightSeen), foreignN = nightSet.filter((c) => !liveRgb.has(rgbOf(c)));
+  ok(live.every((v) => !!v && !/var\(/.test(v)) && foreignN.length === 0 && nightSet.length >= 8,
+    `every chart colour is one of Ambient's tokens as the shell reads it, or that token at an alpha (foreign: ${foreignN.join(" ") || "none"}; ${nightSet.length} colours)`);
   /* Chart.js's own defaults: text, border and the tooltip's glass */
-  const defs = () => JSON.parse(w.eval("JSON.stringify({c:Chart.defaults.color,b:Chart.defaults.borderColor,t:Chart.defaults.plugins.tooltip})"));
+  const defs = () => JSON.parse(w.eval("JSON.stringify({c:Chart.defaults.color,b:Chart.defaults.borderColor,t:Chart.defaults.plugins.tooltip,f:Chart.defaults.font.family})"));
+  const T = Object.fromEntries(AMB.map((n, i) => [n, rgbOf(live[i])]));
   let dn = defs();
-  ok(norm(dn.c) === "rgba(242,244,245,0.66)" && norm(dn.b) === "rgba(197,160,89,0.14)" && norm(dn.t.backgroundColor) === "rgba(5,8,10,0.92)"
-    && norm(dn.t.borderColor) === "rgba(197,160,89,0.45)" && norm(dn.t.titleColor) === "#f2f4f5" && norm(dn.t.bodyColor) === "rgba(242,244,245,0.85)",
-    "and the library's defaults (text, border, the tooltip) are the Night values: " + JSON.stringify(dn));
+  ok(rgbOf(dn.c) === T.ink && rgbOf(dn.b) === T["series-1"] && rgbOf(dn.t.backgroundColor) === T.base && rgbOf(dn.t.borderColor) === T["line-field"]
+    && rgbOf(dn.t.titleColor) === T.ink && rgbOf(dn.t.bodyColor) === T.ink && !/Geist/.test(dn.f || ""),
+    "and the library's defaults (text, border, the tooltip, the face) are Ambient's: " + JSON.stringify(dn));
 
-  /* every token stubbed to its own colour: nothing a chart draws may be a literal */
-  const STUB = { "salt-salt": "#0a0b01", "salt-brass": "#0a0b02", "salt-copper": "#0a0b03", "salt-verdigris": "#0a0b04", "salt-ember": "#0a0b05",
-    "salt-steel": "#0a0b06", "salt-product-salt": "#0a0b07", "salt-mist-light": "#0a0b08", "salt-brass-soft": "#0a0b09", "salt-obsidian": "#0a0b0a",
-    "salt-slate": "#0a0b0b", "salt-product-oil": "#0a0b0c", "salt-product-candy": "#0a0b0d", "salt-product-rice": "#0a0b0e", "salt-product-gas": "#0a0b0f",
-    "salt-line-strong": "rgba(10,11,2,0.45)", "desk-chart-grid": "rgba(1,2,3,0.07)" };
-  for (const [k, v] of Object.entries(STUB)) root("--" + k, v);
+  /* every token stubbed on the shell to its own colour: nothing a chart draws may be a literal */
+  const STUB = Object.fromEntries(AMB.map((n, i) => ["amb-" + n, "#0a0b" + (16 + i).toString(16).padStart(2, "0")]));
+  for (const [k, v] of Object.entries(STUB)) shell("--" + k, v);
   const stubSeen = drawAll();
-  const foreign = setOf(stubSeen).filter((c) => !/^#0a0b0[0-9a-f]$/.test(c) && !/^rgba\(10,11,\d+,[0-9.]+\)$/.test(c) && c !== "rgba(1,2,3,0.07)");
-  ok(stubSeen.length === nightSeen.length && foreign.length === 0 && setOf(stubSeen).length >= 15, `with every token stubbed no chart draws a literal (${stubSeen.length} values; foreign: ${foreign.join(" ") || "none"})`);
-  ok(setOf(stubSeen).includes("rgba(1,2,3,0.07)") && setOf(stubSeen).some((c) => /^rgba\(10,11,2,/.test(c)), "the grid and the brass series are the stubbed tokens");
+  const foreign = setOf(stubSeen).filter((c) => !/^#0a0b[0-9a-f]{2}$/.test(c) && !/^rgba\(10,11,\d+,[0-9.]+\)$/.test(c));
+  ok(stubSeen.length === nightSeen.length && foreign.length === 0 && setOf(stubSeen).length >= 8, `with every token stubbed no chart draws a literal (${stubSeen.length} values; foreign: ${foreign.join(" ") || "none"})`);
+  ok(setOf(stubSeen).includes(norm(STUB["amb-line"])) || setOf(stubSeen).some((c) => c.startsWith("rgba(10,11," + (16 + AMB.indexOf("line")) + ",")),
+    "the grid is the stubbed hairline");
   dn = defs();
-  ok(norm(dn.c) === "rgba(10,11,1,0.66)" && norm(dn.t.backgroundColor) === "rgba(10,11,10,0.92)" && norm(dn.t.borderColor) === "rgba(10,11,2,0.45)" && norm(dn.t.titleColor) === "#0a0b01",   /* the edge is --salt-line-strong, stubbed beside the rest */
+  ok(rgbOf(dn.c) === rgbOf(STUB["amb-ink"]) && rgbOf(dn.t.backgroundColor) === rgbOf(STUB["amb-base"]) && rgbOf(dn.t.borderColor) === rgbOf(STUB["amb-line-field"]),
     "and the tooltip and the text defaults follow them too: " + JSON.stringify(dn));
-  Object.keys(STUB).forEach(unroot);
+  Object.keys(STUB).forEach(unshell);
 
-  /* a book's own hue is its product token: candy's rose and rice's indigo */
-  ok(nightSet.includes("#7b86cc") && nightSet.includes("#cf8fb4"), "the product hues are PRODUCTS.accent");
+  /* his A11: a book's line on Next 30 days takes its kind's hue, the hue its chip and coin carry */
+  const kinds = JSON.parse(w.eval("JSON.stringify(PROD_IDS.map(function(p){var k=(prodKind(p).match(/amb-kind-\\d/)||[])[0];return k?tokenRead('--'+k):null;}).filter(Boolean))"));
+  const fwd = (() => { w.eval("window.__cfgs=[];setProd('salt');recompute();switchTab('forward');"); return setOf(JSON.parse(w.eval("JSON.stringify(window.__ink())")).map(norm)); })();
+  const drawnKinds = kinds.filter((k) => fwd.some((c) => rgbOf(c) === rgbOf(k)));
+  ok(drawnKinds.length >= 2, "each book's line on Next 30 days is its kind's hue (" + drawnKinds.length + " of the " + kinds.length + " kinds drawn): " + JSON.stringify(fwd));
 
-  /* THE MAP: the fills and strokes read the tokens, the ground behind it and the legend too */
+  /* THE MAP: the fills and strokes read the tokens, the ground behind it and the key too */
   const mapInk = () => JSON.parse(w.eval(`(function(){var s=document.querySelector('.sec.on'),o=[];
     [].forEach.call(s.querySelectorAll('svg *'),function(e){['fill','stroke'].forEach(function(a){var v=e.getAttribute(a);if(v&&v!=='none')o.push(v);});});
-    [].forEach.call(s.querySelectorAll('svg'),function(e){(e.getAttribute('style')||'').replace(/#[0-9a-f]{6}/gi,function(m){o.push(m);});});
-    [].forEach.call(s.querySelectorAll('.maplegend span span'),function(e){o.push(e.style.background);});return JSON.stringify(o);})()`)).map(norm);
+    [].forEach.call(s.querySelectorAll('svg'),function(e){(e.getAttribute('style')||'').replace(/#[0-9a-f]{6}|rgba?\\([^)]*\\)/gi,function(m){o.push(m);});});
+    return JSON.stringify(o);})()`)).map(norm);
   const drawMap = () => { w.eval("setProd('salt');recompute();MAP_VIEW='*';MAP_PICK=null;switchTab('map');"); return mapInk(); };
-  const MAPN = ["#05080a", "#0b1215", "#34454d", "#56697a", "#6f8398", "#8ea2b6", "#a6afb5", "#c5a059", "#d4694c", "#e6ebee", "#ffffff05",
-    "rgb(142,162,182)", "rgb(197,160,89)", "rgb(212,105,76)", "rgb(52,69,77)", "rgb(86,105,122)"];
-  const mapNight = drawMap(), fillsN = setOf(mapNight);
-  ok(mapNight.length > 40 && fillsN.every((c) => MAPN.includes(c)) && ["#34454d", "#56697a", "#6f8398", "#e6ebee", "#0b1215", "#05080a", "#ffffff05", "#a6afb5"].every((c) => fillsN.includes(c)),
-    `at Night the map is the colours it was: the steps, the states, the names, the ground (${fillsN.join(" ")})`);
-  const MSTUB = { ...STUB, "desk-map-0": "#0a0b10", "desk-map-1": "#0a0b11", "desk-map-edge": "#0a0b12", "desk-map-name": "#0a0b13", "desk-map-state": "#0a0b14", "desk-map-void": "#0a0b15", "desk-map-core": "#0a0b16" };
-  for (const [k, v] of Object.entries(MSTUB)) root("--" + k, v);
+  const mapNight = drawMap(), fillsN = setOf(mapNight), mforN = fillsN.filter((c) => !liveRgb.has(rgbOf(c)));
+  ok(mapNight.length > 40 && mforN.length === 0 && fillsN.length >= 5, `the map draws in Ambient's tokens: the steps, the states, the names, the ground (foreign: ${mforN.join(" ") || "none"}; ${fillsN.join(" ")})`);
+  for (const [k, v] of Object.entries(STUB)) shell("--" + k, v);
   const mapStub = drawMap();
-  const mfor = setOf(mapStub).filter((c) => !/^#0a0b[0-9a-f]{2}$/.test(c) && !/^rgb\(10,11,\d+\)$/.test(c));
+  const mfor = setOf(mapStub).filter((c) => !/^#0a0b[0-9a-f]{2}$/.test(c) && !/^rgba?\(10,11,\d+(,[0-9.]+)?\)$/.test(c));
   ok(mapStub.length === mapNight.length && mfor.length === 0, `with every token stubbed the map draws no literal (foreign: ${mfor.join(" ") || "none"})`);
-  Object.keys(MSTUB).forEach(unroot);
+  Object.keys(STUB).forEach(unshell);
   /* TIDE retired with the move to Ambient, the Desk (K2, 17 Dec 2026; his A1 to A12, "Accept all", and his "Yes" of 17 Dec 2026): the
      Desk's shell is Ambient's and its light and dark are Ambient's, so the head script that wrote data-theme="tide" (saltLook), the
      rail's switch and its redraw (lookRedraw) are gone. The Tide checks that stood here (every chart and the map in Tide's colours, and
@@ -14854,7 +14859,10 @@ await (async () => {
       + "return {n:ps.length,ser:(ps.find(function(p){return /^Seremban:/.test(p.t);})||{}),kl:(ps.find(function(p){return /^Kuala Lumpur:/.test(p.t);})||{}),labels:[].map.call(s.querySelectorAll('svg text'),function(t){return t.textContent;}),"
       + "row:" + serRow30 + ",credit:s.textContent};})()");
     ok(top30.n === 18 && top30.labels.includes("Kuala Lumpur") && top30.labels.includes("Seremban"), "the core view shades the 18 core districts and names them: " + top30.n);
-    ok(top30.ser.f === "#d4694c" && top30.kl.f !== "#d4694c" && rm30(top30.ser.t) - rm30(pre30.t) === 1000000, "the district carrying the most revenue takes the deepest step, and its tooltip gives the figure: " + JSON.stringify([top30.ser, top30.kl.f, pre30.t]));
+    /* 17 Dec 2026, the move to Ambient, the Desk (K11): the deepest step is Ambient's loss state (tcol('ember') reads --amb-neg), not
+       salt-ds's ember literal; re-aimed to the colour the Desk reads for it */
+    const deep30 = String(w30.eval("tcol('ember')"));
+    ok(top30.ser.f === deep30 && top30.kl.f !== deep30 && rm30(top30.ser.t) - rm30(pre30.t) === 1000000, "the district carrying the most revenue takes the deepest step, and its tooltip gives the figure: " + JSON.stringify([top30.ser, top30.kl.f, pre30.t]));
     ok(rm30(top30.row) - rm30(pre30.row) === 1000000, "an associate's resale account has no place of its own, so what it sells counts where the associate is: " + top30.row + " against " + pre30.row);
     ok(/CC BY 3\.0/.test(top30.credit) && /CC BY 4\.0/.test(top30.credit) && /ODbL/.test(top30.credit) && /and up/.test(top30.credit), "the credits for all three sources and the legend print under the map");
     ok(!sec30().includes("Zed Fixture Person"), "no party's name reaches the map, even with the names unlocked");
@@ -15149,7 +15157,7 @@ await (async () => {
       ].join(",") + ");queue=[];applyOverlay();recompute();MAP_VIEW=null;})();");
     const view35 = (m) => rd35("(function(){" + (m ? "mapMetric('" + m + "');" : "switchTab('map');") + "var s=document.querySelector('.sec.on');"
       + "var tips={};[].forEach.call(s.querySelectorAll('path.marea'),function(p){var t=(p.querySelector('title')||{}).textContent||'';tips[t.split(':')[0]]={t:t,f:p.getAttribute('fill')};});"
-      + "var deep=Object.keys(tips).filter(function(k){return tips[k].f==='#d4694c';});"
+      + "var deep=Object.keys(tips).filter(function(k){return tips[k].f===tcol('ember');/* 17 Dec 2026 (K11): the deepest step is Ambient's, read */});"
       + "return {on:[].map.call(s.querySelectorAll('.mapmetric button'),function(b){return (b.className==='on'?'*':'')+b.textContent;}),"
       + "lead:(s.querySelector('.dsclead')||{}).textContent,deep:deep,tips:tips,"
       + "head:[].map.call(s.querySelectorAll('details.obsec thead th'),function(t){return t.textContent;}).slice(0,4),"
@@ -15198,7 +15206,7 @@ await (async () => {
     const view36 = (call) => rd36("(function(){" + (call || "") + "var s=document.querySelector('.sec.on');"
       + "var tips={};[].forEach.call(s.querySelectorAll('path.marea'),function(p){var t=(p.querySelector('title')||{}).textContent||'';tips[t.split(':')[0]]={t:t,f:p.getAttribute('fill')};});"
       + "return {from:MAP_FROM,to:MAP_TO,play:!!MAP_PLAY,lead:(s.querySelector('.dsclead')||{}).textContent,"
-      + "deep:Object.keys(tips).filter(function(k){return tips[k].f==='#d4694c';}),tips:tips,"
+      + "deep:Object.keys(tips).filter(function(k){return tips[k].f===tcol('ember');/* 17 Dec 2026 (K11): the deepest step is Ambient's, read */}),tips:tips,"
       + "all:(s.querySelector('.mapperiod .viewsw button')||{}).className==='on',btn:(s.querySelector('.mapplay')||{}).textContent,"
       + "slider:(function(){var r=s.querySelector('.mapmonth');return r?[+r.min,+r.max,+r.value]:null;})(),month:(s.querySelector('.mapmonthname')||{}).textContent,"
       + "months:mapMonths()};})()");
@@ -15291,7 +15299,7 @@ await (async () => {
     const a0 = panel("var b=[].find.call(document.querySelectorAll('.sec.on details.obsec tbody button.navlink'),function(x){return x.textContent===" + JSON.stringify(setup.n0) + ";});if(b)b.click();");
     ok(a0.pick === setup.a0 && a0.v[0] === "RM 500,000" && a0.v[2] === "#1" && a0.v[1] === "83%", "the table's area names pick an area too: " + JSON.stringify([a0.pick, a0.v]));
     const jul = panel("mapMonth(" + mJul + ");");
-    ok(jul.pick === setup.a0 && jul.v[0] === "RM 300,000" && jul.bars[mJul].f === "#c5a059" && jul.bars[mAug].f === "#56697a" && jul.bars[mAug].h > 0 && / in Jul 2026$/.test(jul.title),
+    ok(jul.pick === setup.a0 && jul.v[0] === "RM 300,000" && jul.bars[mJul].f === rd37("tcol('brass')") && jul.bars[mAug].f === rd37("tcol('m1')") && jul.bars[mJul].f !== jul.bars[mAug].f   /* 17 Dec 2026, the move to Ambient, the Desk (K11): lit and dim are the series tokens the map reads (brass and m1), not salt-ds's brass and steel hexes */ && jul.bars[mAug].h > 0 && / in Jul 2026$/.test(jul.title),
       "the period narrows the figures and lights its own months in the trend, the rest still drawn: " + JSON.stringify([jul.v[0], jul.bars[mJul].f, jul.bars[mAug].f]));
     const un = panel("mapMetric('units');");
     ok(un.v[0] === "3 unit" && un.head === "Units" && un.who.some((r) => r === "CZ9-DA1|3 unit"), "and the metric switch carries into the panel: " + JSON.stringify([un.v[0], un.head]));

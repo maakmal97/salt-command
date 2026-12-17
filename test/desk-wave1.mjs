@@ -264,15 +264,18 @@ export async function runF12({ ok }) {
     ok(lru.size === lru.max && lru.gone === 10 && lru.oldestGone && lru.newestLive, "no more than CHART_KEEP_MAX charts are held, the longest unused let go first: " + JSON.stringify(lru));
 
     /* a theme switch still rebuilds, even where every token is the same in both looks (so the config is too) */
-    const STUB = ["salt-salt", "salt-brass", "salt-copper", "salt-verdigris", "salt-ember", "salt-steel", "salt-product-salt", "salt-mist-light", "salt-brass-soft",
-      "salt-obsidian", "salt-slate", "salt-line-strong", "desk-chart-grid"];
+    /* 17 Dec 2026, the move to Ambient, the Desk (K11): the charts read Ambient's tokens off the working shell, so the stubs are those, set
+       there; re-aimed, the same proof: every token the same in both looks, and the switch still rebuilds */
+    const STUB = ["amb-ink", "amb-ink-2", "amb-ink-3", "amb-line", "amb-line-field", "amb-base", "amb-surface", "amb-raised", "amb-well",
+      "amb-series-1", "amb-series-2", "amb-series-3", "amb-series-4", "amb-pos", "amb-neg", "amb-warn", "amb-accent",
+      "amb-kind-1", "amb-kind-2", "amb-kind-3", "amb-kind-4", "amb-kind-5", "amb-kind-6"];
     /* 17 Dec 2026, the move to Ambient, the Desk (K2): Night, Tide and saltLook are gone; the look is Ambient's light or dark, held on <body>
        (data-theme) until K12 lets it follow the device, and deskScheme() reads it. A change of it is driven as the device's would be: the
        attribute set, the part drawn again */
     const look = rd(`(function(){
       var L=function(t){document.body.setAttribute('data-theme',t);render();};
-      var de=document.documentElement,hex=${JSON.stringify(STUB)};
-      hex.forEach(function(k,i){de.style.setProperty('--'+k,'#0a0b'+(10+i).toString(16));});
+      var de=document.getElementById('deskShell'),hex=${JSON.stringify(STUB)};
+      hex.forEach(function(k,i){de.style.setProperty('--'+k,'#0a0b'+(16+i).toString(16));});
       try{
         L('light');CHART_KEEP.clear();window.__made.length=0;
         switchTab('today');var first=__td().length;switchTab('money');switchTab('today');var again=__td().length;
@@ -291,7 +294,9 @@ export async function runF12({ ok }) {
       var n=0,o=window.getComputedStyle;window.getComputedStyle=function(){n++;return o.apply(window,arguments);};
       var reads,again;
       try{tcol('ink');tcol('ink');tcol('ink',0.5);tcol('brass');tcol('brass');reads=n;L('light');tcol('ink');tcol('ink');again=n-reads;}finally{window.getComputedStyle=o;L('dark');}
-      var de=document.documentElement;tcol('ink');de.style.setProperty('--salt-salt','#123456');var stub=tcol('ink');de.style.removeProperty('--salt-salt');
+      /* 17 Dec 2026, the move to Ambient, the Desk (K11): tcol reads Ambient's tokens off the working shell, where the mood is; re-aimed:
+         a token set on the shell is followed at once */
+      var de=document.getElementById('deskShell');tcol('ink');de.style.setProperty('--amb-ink','#123456');var stub=tcol('ink');de.style.removeProperty('--amb-ink');
       return {reads:reads,again:again,stub:stub,hue:typeof hue};})()`);
     ok(tok.reads === 2 && tok.again === 1 && tok.stub === "#123456",
       "tcol reads each token once a look (two tokens, two reads over five calls), reads again once the look changes, and follows a token set on the page at once: " + JSON.stringify(tok));

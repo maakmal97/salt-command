@@ -20957,7 +20957,8 @@ function drawFwdCharts(){
     try{
       const A=fwdAll(),f=A.cash,labs=f.rows.map(r=>r.d===0?'today':'d+'+r.d);
       /* v796: a book's colour is its token, read off the page, so the chart and the tags agree and no hex is written here */
-      const hue=p=>{const m=/var\((--[^)]+)\)/.exec(PRODUCTS[p].accent||'');return (m&&tokenRead(m[1]))||tcol('steel');};
+      /* 17 Dec 2026 (K11, his A11): a book's line takes its kind's hue, the one its chip and coin carry */
+      const hue=p=>{const k=(prodKind(p).match(/amb-kind-\d/)||[])[0];return (k&&tokenRead('--'+k))||tcol('steel');};
       const opt=(t,pre,post)=>({responsive:true,maintainAspectRatio:false,
         plugins:{legend:{display:true,labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:11}}},
                  title:{display:true,text:t,color:tcol('ink'),font:{size:12}}},
@@ -21858,7 +21859,7 @@ function localityFor(lat,lng){
 const areaName=a=>(!a.kind||a.short.toLowerCase().indexOf(a.kind+' ')===0)?a.short:a.kind.charAt(0).toUpperCase()+a.kind.slice(1)+' '+a.short;
 /* five steps on the square root of the share of the largest, so a small area still shows; the heat's own three
    colours with two between them */
-const MAPC=['desk-map-0','desk-map-1','salt-steel','salt-brass','salt-ember'];   /* token names, read at draw time by tcol(): the ramp follows the theme */
+const MAPC=['m0','m1','steel','brass','ember'];   /* token names, read at draw time by tcol(): the ramp follows the theme */
 const mapStep=(v,max)=>(v>0&&max>0)?Math.min(4,Math.floor(Math.sqrt(v/max)*5)):-1;
 function tabMap(){
   const {pts,miss,far}=mapPoints();
@@ -26079,25 +26080,31 @@ function ensureChart(cb){
    at a time). The values are kept against the look (data-theme) and <html>'s own style attribute (where a stub or a runtime token
    is set), and dropped when the window is resized, since a token may follow a width. 17 Dec 2026, the move to Ambient, the Desk (K2): the
    look is Ambient's light or dark (deskScheme, the body's hold or the device's), so it is part of the key beside <html>'s attribute. */
+/* 17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K11): THE CHARTS AND THE MAP DRAW IN AMBIENT'S COLOURS. The mood is set on the working
+   shell (#deskShell, data-mood), not on <html>, so the tokens are read there, and the shell's mood and style attribute join the key. */
 let TOK=null;
+function tokenBox(){return document.getElementById('deskShell')||document.documentElement;}
 function tokenRead(name){
-  const de=document.documentElement,key=deskScheme()+'|'+(de.getAttribute('data-theme')||'')+'|'+(de.getAttribute('style')||'');
+  const de=document.documentElement,sh=tokenBox(),key=deskScheme()+'|'+(de.getAttribute('data-theme')||'')+'|'+(de.getAttribute('style')||'')
+    +'|'+(sh.getAttribute('data-mood')||'')+'|'+(sh===de?'':(sh.getAttribute('style')||''));
   if(!TOK||TOK.key!==key)TOK={key,v:new Map()};
   let v=TOK.v.get(name);
-  if(v===undefined){v='';try{v=getComputedStyle(de).getPropertyValue(name).trim();}catch(e){}TOK.v.set(name,v);}
+  if(v===undefined){v='';try{v=getComputedStyle(sh).getPropertyValue(name).trim();}catch(e){}TOK.v.set(name,v);}
   return v;
 }
 try{window.addEventListener('resize',()=>{TOK=null;});}catch(e){}
 function tcol(role,a){
-  const R={ink:'salt-salt',brass:'salt-brass',copper:'salt-copper',verdigris:'salt-verdigris',ember:'salt-ember',steel:'salt-steel',
-    ice:'salt-product-salt',mist:'salt-mist-light',soft:'salt-brass-soft',obsidian:'salt-obsidian',slate:'salt-slate',
-    grid:'desk-chart-grid',mvoid:'desk-map-void',mcore:'desk-map-core',m0:'desk-map-0',m1:'desk-map-1',
-    medge:'desk-map-edge',mname:'desk-map-name',mstate:'desk-map-state'};
+  /* each role is Ambient's: the ink and its two quieter steps, the hairline, the grounds, four series in the mood's order, and the
+     states for a gain and a loss; the map's quiet steps are the last two series, its names the ink, its states' outline the third ink */
+  const R={ink:'amb-ink',mist:'amb-ink-2',soft:'amb-ink-3',grid:'amb-line',obsidian:'amb-base',slate:'amb-surface',
+    brass:'amb-series-1',steel:'amb-series-2',ice:'amb-series-3',copper:'amb-series-4',verdigris:'amb-pos',ember:'amb-neg',
+    'salt-line-strong':'amb-line-field',m0:'amb-series-4',m1:'amb-series-3',mvoid:'amb-well',mcore:'amb-raised',
+    medge:'amb-well',mname:'amb-ink',mstate:'amb-ink-3'};
   let v=tokenRead('--'+(R[role]||role));
   if(a==null||!v)return v;
   let m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v),c=null;
   if(m){const h=m[1].length===3?m[1].replace(/./g,'$&$&'):m[1];c=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));}
-  else{m=/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(v);if(m)c=[+m[1],+m[2],+m[3]];}
+  else{m=/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+))?/.exec(v);if(m){c=[+m[1],+m[2],+m[3]];if(m[4]!=null&&+m[4]<1)a=+(a*m[4]).toFixed(3);}}
   return c?'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')':v;
 }
 /* v281: ONE LOOK FOR EVERY CHART. Set once on the loaded library so all of the desk's
@@ -26113,7 +26120,7 @@ function chartTheme(){
   if(Chart.__salted)return; Chart.__salted=true;
   try{
     const D=Chart.defaults;
-    D.font.family="'Geist Mono','Cascadia Mono',Consolas,monospace";   /* v472: figures are mono, charts included */
+    D.font.family=tokenRead('--amb-font-mono')||'ui-monospace,monospace';   /* v472: figures are mono, charts included; 17 Dec 2026 (K11): the device's own mono, Ambient's */
     D.font.size=11;
     if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)D.animation=false;
     else{D.animation.duration=420;D.animation.easing='easeOutQuart';}
