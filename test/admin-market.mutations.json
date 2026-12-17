@@ -29,6 +29,5 @@
  {"name":"a market card has no code word","file":"stmt/owner.js","find":"(isMarketDraft(draft)?'Median Price':'no code')","replace":"'no code'"},
  {"name":"Approve hides the Median move flag","file":"stmt/owner.js","find":"[/^The Median at .* goes from/i,'median'],","replace":""},
  {"name":"a new customer starts at Not set","file":"stmt/owner.js","find":"{ select.value='0.3'; id.appendChild(","replace":"{ id.appendChild("},
- {"name":"the line says the Median Price","file":"stmt/owner.js","find":"'Starts at +30%.'","replace":"'Starts at the Median Price.'"},
- {"name":"the links card says the Median Price list","file":"stmt/page.js","find":"A guest link opens the +30% list for everybody;","replace":"A guest link opens the Median Price list for everybody;"}
+ {"name":"the line says the Median Price","file":"stmt/owner.js","find":"'Starts at +30%.'","replace":"'Starts at the Median Price.'"}
 ]

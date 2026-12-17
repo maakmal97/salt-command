@@ -18,18 +18,6 @@
     "replace": "x.removeAttribute('aria-disabled'); });"
   },
   {
-    "name": "a link has no panel",
-    "file": "stmt/owner.js",
-    "find": "var card=el('li','glpanel');",
-    "replace": "var card=el('li','glinkx');"
-  },
-  {
-    "name": "a withdrawn link has no pill",
-    "file": "stmt/owner.js",
-    "find": "r.revoked?'Withdrawn':r.standing?'Standing'",
-    "replace": "r.revoked?'Standing':r.standing?'Standing'"
-  },
-  {
     "name": "the resales count is not drawn",
     "file": "stmt/owner.js",
     "find": "r.onward?r.onward+(+r.onward===1?' onward sale':' onward sales'):''",

@@ -872,18 +872,8 @@ export async function main(argv = process.argv, { run = execFileSync, out = join
       + " associates over " + assoc.products.length + " book(s)");
   }
 
-  /* THE GUEST BOARD (10 Sep 2026; 18 Oct 2026: ONE BOARD, THE SET PRICE). Every referral link opens this board and nothing else,
-     written on every publish beside the sealed per-customer lists and from the same snapshot, which is what keeps a guest and a
-     customer from ever being quoted off different inputs. The five levels are gone, so nothing about a link changes what it
-     reads: no board per level, none per introducer. It is NOT sealed: a board is the price he prints and hands to strangers, and
-     the link's own id decides who gets to read one (tools/pricelist.mjs). Keys from before (board:1, board:2, tiers, tboard:*,
-     gboard:*) are left in the store and nothing reads them. No snapshot, no board, exactly as no snapshot means no price lists. */
-  if (pricing) {
-    const { guestBoard } = await import("./pricelist.mjs");
-    const bookNow = JSON.parse(readFileSync(join(REPO, "ledger", "book.json"), "utf8"));
-    plan.puts.push({ key: "guestboard", value: JSON.stringify(guestBoard(bookNow, pricing, new Date())) });
-    console.log("and the guest board, the Median Price, which every guest link reads");
-  }
+  /* 17 Dec 2026, his word ("Remove all links function. That is removed completely"): no guest link is left to read a guest board, so none is
+     written; the key from before (guestboard) is left in the store, as the older boards were, and nothing reads it. */
   /* each test account's fixture, read off its record in the store: a read that fails leaves that fixture as it is and
      says so, since the test accounts are his and count nowhere, and the publish of every real account goes on */
   if (!dry) for (const t of TEST_USERS) {

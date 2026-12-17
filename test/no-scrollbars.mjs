@@ -5,7 +5,7 @@
  * on a page that scrolls as on one that does not, the wheel still scrolling, at 390, 1180 and 1440 on the Desk, Salt Admin and the Counter) are the
  * Chromium probe's, in the version's notes.
  *   B1  the Desk carries the rule: every element, no scrollbar width, !important; the WebKit bar not displayed
- *   B2  the Counter's page, a guest board and Salt Admin's page carry it the same way
+ *   B2  the Counter's page and Salt Admin's page carry it the same way (a guest board too, until the links went, 17 Dec 2026)
  *   B3  no surface draws a bar back: no rule but the system's sets a scrollbar width, a scrollbar colour or a WebKit scrollbar part
  *   B4  the boxes that scroll still scroll: the Desk's rail and its sliding tables, Salt Admin's screen
  * 15 Nov 2026, the move to Ambient: the Counter and Salt Admin carry the rule in Ambient's token block (its "No scrollbars" section), and his page's
@@ -13,7 +13,7 @@
  * Every assertion is red under its own mutation (test/no-scrollbars.mutations.json). */
 import { readFileSync } from "node:fs";
 import { JSDOM, VirtualConsole } from "jsdom";
-import { landingPage, boardPage } from "../stmt/page.js";
+import { landingPage } from "../stmt/page.js";
 
 const J = JSON.stringify;
 /* the master as a suite run reads it: SALT_MASTER when a mutation copy is set, as tools/payload.mjs openMaster reads it */
@@ -53,16 +53,15 @@ export async function run({ ok }) {
   const ambAt = deskSrc.indexOf("/* ==== DESIGN ambient tokens:"), ambEnd = deskSrc.indexOf("/* ==== END DESIGN ambient tokens ==== */");
   const deskAmb = flat(sheetsOf(ambAt >= 0 && ambEnd > ambAt ? "<style>" + deskSrc.slice(ambAt, ambEnd) + "</style>" : ""));
   const counter = flat(sheetsOf(landingPage("0000-0000", "nb-nonce")));
-  const board = flat(sheetsOf(boardPage({ id: "nbguest", list: null }, "nb-nonce")));
   const admin = flat(sheetsOf(landingPage("", "nb-nonce", { master: "fixture-master", accounts: [] })));
   /* B1 */
   const d = carries(deskAmb);
   ok(d.all >= 1, "B1.1 the Desk sets no scrollbar width on every element, important, at the top level, by Ambient's rule: " + d.all);
   ok(d.kit >= 1, "B1.2 the Desk displays no WebKit scrollbar, important: " + d.kit);
   /* B2 */
-  const c = carries(counter), b = carries(board), a = carries(admin);
-  ok(c.all >= 1 && b.all >= 1 && a.all >= 1, "B2.1 the Counter's page, a guest board and Salt Admin set no scrollbar width on every element: " + J([c.all, b.all, a.all]));
-  ok(c.kit >= 1 && b.kit >= 1 && a.kit >= 1, "B2.2 the Counter's page, a guest board and Salt Admin display no WebKit scrollbar: " + J([c.kit, b.kit, a.kit]));
+  const c = carries(counter), a = carries(admin);   /* 17 Dec 2026: the guest board went with the links */
+  ok(c.all >= 1 && a.all >= 1, "B2.1 the Counter's page and Salt Admin set no scrollbar width on every element: " + J([c.all, a.all]));
+  ok(c.kit >= 1 && a.kit >= 1, "B2.2 the Counter's page and Salt Admin display no WebKit scrollbar: " + J([c.kit, a.kit]));
   /* B3 */
   ok(drawsBack(desk).length === 0, "B3.1 nothing on the Desk draws a bar back: " + J(drawsBack(desk)));
   ok(drawsBack(counter).length === 0 && drawsBack(admin).length === 0, "B3.2 nothing on the Counter or Salt Admin draws a bar back: " + J(drawsBack(counter).concat(drawsBack(admin))));

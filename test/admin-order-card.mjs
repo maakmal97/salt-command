@@ -133,10 +133,11 @@ export async function run({ ok, pageWork }) {
       "a placed order's chip on Salt Admin is Ambient's, its dot first and its word unchanged: " + (chipP1 ? chipP1.outerHTML.slice(0, 160) : "none"));
     /* 25 Oct 2026 (canvas Salt Admin Orders): the band names the book by its typed tag beside the code and draws no mark; the reply's fold says Answer */
     /* 2 Nov 2026 (his Orders canvas, page 2): the band's foot holds the typed tag and the code; the Answer fold is gone, its composer stands in view under Messages */
-    const bandP1 = p.cardOf("ord-p1").querySelector(".ohead"), footP1 = bandP1.querySelector(".oband__foot")   /* 16 Nov 2026, the move to Ambient: the shared band, steps, Bill and thread are the system's parts (place C) */, compP1 = p.cardOf("ord-p1").querySelector('.omsgs form.amb-compose [data-act="order.reply-text"]');
+    const bandP1 = p.cardOf("ord-p1").querySelector(".ohead"), footP1 = bandP1.querySelector(".oband__foot")   /* 16 Nov 2026, the move to Ambient: the shared band, steps, Bill and thread are the system's parts (place C) */, compP1 = p.cardOf("ord-p1").querySelector('.omsgs [data-act="order.messages"]');
     ok(!!footP1.querySelector(".amb-thumb") && !bandP1.querySelector(".ogoods__tile, svg.psym") && /CX1-ZED/.test(footP1.textContent)
-      && !!compP1 && !compP1.closest("details") && !p.cardOf("ord-p1").querySelector('details[data-fold="answer"]') && !byAct(d, "order.answer"),
-      "the band names the book by its thumb beside the code, and the reply's box stands in view under Messages, no Answer fold: " + (compP1 ? "composer" : "none"));
+      && !!compP1 && !p.cardOf("ord-p1").querySelector('[data-act="order.reply-text"], form.amb-compose') && !p.cardOf("ord-p1").querySelector('details[data-fold="answer"]') && !byAct(d, "order.answer"),
+      /* 17 Dec 2026 (his word: one Messages tab): the card holds a Messages row that opens the conversation in Messages, never a composer of its own */
+      "the band names the book by its thumb beside the code, and Messages is a row that opens the tab, no composer and no Answer fold on the card: " + (compP1 ? compP1.textContent : "none"));
     /* 18 Oct 2026 (clarity, part 3): the answer leads the card, Agree at the top with its terms beside it; the foot keeps Decline alone, a ghost danger button */
     const leadOf = (id) => p.cardOf(id).querySelector(".ordlead"), termsOf = (id) => (leadOf(id).querySelector(".ordterms") || { textContent: "" }).textContent;
     const tail = (id) => [...p.cardOf(id).querySelectorAll(".ordend [data-act]")].map((e) => e.getAttribute("data-act")).filter((a) => !/[.]cancel-retained$/.test(a));
@@ -178,8 +179,8 @@ export async function run({ ok, pageWork }) {
     ok(!!wait() && wait().textContent === "Choose the delivery charge" && !wait().disabled && leadOf("ord-p2").matches(".ofoot") && p.cardOf("ord-p2").contains(leadOf("ord-p2")),
       "and the lead says Choose the delivery charge, as a button that sends nothing, never a half-filled Agree: " + (wait() || {}).textContent);
     const fold = (id, k) => p.cardOf(id).querySelector('details[data-fold="' + k + '"]');
-    const compP2 = p.cardOf("ord-p2").querySelector('.omsgs form.amb-compose [data-act="order.reply-text"]');
-    ok(!fold("ord-p2", "terms") && !fold("ord-p2", "answer") && !!compP2 && !compP2.closest("details"), "the reply's box stands in view with no Answer fold (2 Nov 2026), and the terms are in view, never folded");
+    const compP2 = p.cardOf("ord-p2").querySelector('.omsgs [data-act="order.messages"]');
+    ok(!fold("ord-p2", "terms") && !fold("ord-p2", "answer") && !!compP2 && !p.cardOf("ord-p2").querySelector('[data-act="order.reply-text"]'), "the card's Messages row stands in view with no composer and no Answer fold (17 Dec 2026), and the terms are in view, never folded");
     const postsBefore = p.posts.length; wait().click(); await p.work.quiet();
     ok(d.activeElement === byAct(d, "order.fee", "ord-p2") && p.posts.length === postsBefore, "and the stand-in takes him to the charge, and sends nothing");
     const pickFee = async (v) => { const sel = byAct(d, "order.fee", "ord-p2"); sel.value = v; sel.dispatchEvent(new d.defaultView.Event("change", { bubbles: true })); await p.work.quiet(); };
@@ -418,19 +419,19 @@ export async function run({ ok, pageWork }) {
     /* 17 Nov 2026: re-aimed to the Change sheet (plan v2): the amount and its tiles are the Sheet's; the card's Money received is drawn for their claims and held cash alone, and the told line says what Save sends */
     const r2 = cardOf("ord-r2");
     const sh2 = await changeSheet(p, r2, { go: false }), cashIn = byAct(sh2, "order.change-paid"), told = () => sh2.querySelector("[data-change-told]").textContent;
-    ok(!money(r2) && !byAct(r2, "order.pay-amount") && before(cashIn, byAct(sh2, "order.change-by", "bank")) && before(byAct(sh2, "order.change-by", "bank"), byAct(sh2, "order.change-by", "cash")) && before(byAct(r2, "order.amend"), byAct(r2, "order.reply-text")),
-      "a ready order's Change sheet holds the amount, then Bank and Cash, the card draws no Money received with nothing to answer, and the reply stands below the Change row");
+    ok(!money(r2) && !byAct(r2, "order.pay-amount") && before(cashIn, byAct(sh2, "order.change-by", "bank")) && before(byAct(sh2, "order.change-by", "bank"), byAct(sh2, "order.change-by", "cash")) && before(byAct(r2, "order.amend"), byAct(r2, "order.messages")),
+      "a ready order's Change sheet holds the amount, then Bank and Cash, the card draws no Money received with nothing to answer, and the Messages row stands below the Change row");
     ok(/Nothing is sent/.test(told()), "the Sheet says nothing is sent with no figure typed: " + told());
     typed(cashIn, "50"); byAct(sh2, "order.change-by", "cash").click();
     ok(/payment arrived/.test(told()), "and says they are told the payment once the figure is there: " + told());
     typed(cashIn, "");
     ok(/Nothing is sent/.test(told()), "a figure cleared takes it off again");
     d.getElementById("ynKeep").click(); await p.work.quiet();
-    /* 2 Nov 2026: their last line is a bubble of the Messages thread (theirs on the left), no longer a facts line above the Answer fold */
-    ok(!r2.querySelector(".omsgs .amb-msg:not(.amb-msg--mine)"), "an order with no message of theirs draws no line of theirs");
-    const said = r1.querySelector(".omsgs .amb-msg:not(.amb-msg--mine)");
-    ok(!!said && /Can you come after five\?/.test(said.textContent) && before(byAct(r1, "order.amend"), said) && before(said, byAct(r1, "order.reply-text")),
-      "their last line stands above the reply, below the Change row: " + (said && said.textContent));
+    /* 17 Dec 2026 (one Messages tab): the card's Messages row says their last line; the bubbles are the Messages tab's */
+    ok(/No messages yet/.test(byAct(r2, "order.messages").textContent) && !r2.querySelector(".amb-msg"), "an order with no message says so on its Messages row and draws no bubble: " + byAct(r2, "order.messages").textContent);
+    const said = byAct(r1, "order.messages");
+    ok(!!said && /Can you come after five\?/.test(said.textContent) && !r1.querySelector(".amb-msg") && before(byAct(r1, "order.amend"), said),
+      "their last line is said on the Messages row, below the Change row: " + (said && said.textContent));
     await changeSheet(p, cardOf("ord-r2"), { paid: 50, by: "cash" });
     const held = cardOf("ord-r2"), live = [...held.querySelectorAll("button,input,select")].filter((n) => !n.disabled).map((n) => n.getAttribute("data-act") || n.tagName);
     ok(!!byAct(held, "order.cash-undo") && same(live, ["order.cash-undo"]),
@@ -439,7 +440,7 @@ export async function run({ ok, pageWork }) {
     await part("todo"); await tapRow("ord-a1");
     const a1 = cardOf("ord-a1");
     const sha = await changeSheet(p, a1, { go: false });
-    ok(!!byAct(sha, "order.change-by", "bank") && !byAct(sha, "order.change-by", "cash") && !!byAct(a1, "order.claim-received") && before(money(a1), byAct(a1, "order.claim-received")) && !!byAct(a1, "order.claim-received").closest(".oclaims") && before(byAct(a1, "order.claim-received"), byAct(a1, "order.reply-text")),
+    ok(!!byAct(sha, "order.change-by", "bank") && !byAct(sha, "order.change-by", "cash") && !!byAct(a1, "order.claim-received") && before(money(a1), byAct(a1, "order.claim-received")) && !!byAct(a1, "order.claim-received").closest(".oclaims") && before(byAct(a1, "order.claim-received"), byAct(a1, "order.messages")),
       "an agreed order's Money received answers their claim in rows under its head, its Sheet holds Bank and no cash, with the reply below (2 Nov 2026: the claim rows are of the part, no longer above it)");
     d.getElementById("ynKeep").click(); await p.work.quiet();
   } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }

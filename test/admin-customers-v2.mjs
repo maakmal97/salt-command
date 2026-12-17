@@ -1,12 +1,12 @@
 /* test/admin-customers-v2.mjs: SALT ADMIN'S CUSTOMERS ON HIS CANVAS (2 Nov 2026; his words "beautiful and thoughtfully designed and consistent" and "accept all asks as
  * recommended"; the model is his Orders list of the same day). Display and markup only: no route, request body, price, booking or stored shape changes. What is
  * proved here, each check red under its own mutation (test/admin-customers-v2.mutations.json):
- *   C1  the parts are ONE Segment of exactly four tabs, Accounts, Messages, Links, Associates, each with its act, and the old addresses still land on them
+ *   C1  the parts are ONE Segment of exactly three tabs, Accounts, Messages, Associates (Links retired 17 Dec 2026), each with its act, and the old addresses still land on them
  *   C2  below 1080px each group (To do, Pending, FYI) is one settings list under its own head: a row is the code over where it stands (copper when it waits on him,
  *       ember when late), the sum, and its one way as a lit ghost; no filled pill and no table
  *   C3  from 1080px one plain table with a colgroup and the rows class, a group head a row of it, the word cells left (never the Desk's unstyled l), the move in
  *       the table's act cell; no settings row beside it
- *   C4  a move keeps its act and what it posts or opens: Message opens their thread, Send makes the link, Show opens the guest list under the row, Open the account
+ *   C4  a move keeps its act and what it posts or opens: Message opens their thread, Send makes the link, Open the account; no Show (the guest list was a link)
  *   C5  nothing opens by itself and no empty pane stands beside the list: its column holds the list and the account's pane alone, and the table takes the width
  *   C6  the way back is one Orb, a chevron named for where it goes (All accounts, All forms), first in the open record, and it returns to the list or the menu;
  *       the open order has none of its own
@@ -49,10 +49,10 @@ export async function run({ ok, pageWork }) {
     /* C1 */
     const seg = d.querySelector('.aparts[data-place="customers"]'), tabs = seg ? [...seg.querySelectorAll('button[data-part]')] : [];
     /* 16 Nov 2026, the move to Ambient (place H): the parts are Ambient's Segment, a part pressed */
-    ok(!!seg && seg.classList.contains("amb-segment") && !seg.classList.contains("amb-segment--wrap") && tabs.length === 4
-      && tabs.map(t).join() === "Accounts,Messages,Links,Associates" && tabs.map((b) => b.getAttribute("data-act")).join() === "part.customers.accounts,part.customers.messages,part.customers.links,part.customers.associates"
+    ok(!!seg && seg.classList.contains("amb-segment") && !seg.classList.contains("amb-segment--wrap") && tabs.length === 3
+      && tabs.map(t).join() === "Accounts,Messages,Associates" && tabs.map((b) => b.getAttribute("data-act")).join() === "part.customers.accounts,part.customers.messages,part.customers.associates"
       && tabs.every((b) => b.classList.contains("amb-segment__opt")),
-    "the parts are one Segment of exactly four tabs in order, each with its act: " + tabs.map(t).join(" | "));
+    "the parts are one Segment of exactly three tabs in order, each with its act: " + tabs.map(t).join(" | "));
     /* C2 */
     const secs = [...d.querySelectorAll("#rlist section")], one = p.rowOf("CX1-ZED"), two = p.rowOf("CX2-ZED"), row = (c) => p.rowOf(c);
     const sub = (c) => row(c).querySelector(".amb-row__sub"), word = (c) => sub(c).firstElementChild;
@@ -69,11 +69,10 @@ export async function run({ ok, pageWork }) {
     p.posts.length = 0;
     await p.click(row("CX3-ZED").querySelector('[data-act="need.signin-link"]'));
     const made = p.posts.length;
-    await p.click(row("CX2-ZED").querySelector('[data-act="acct.show-link"]'));
-    const tail = row("CX2-ZED").nextElementSibling;
+    const shows = d.querySelectorAll('#rlist [data-act="acct.show-link"]').length;
     await p.click(row("CX5-ZED").querySelector('[data-act="acct.open-card"]'));
-    ok(thread && made > 0 && !!tail && !tail.hidden && t(tail).length > 0 && row("CX2-ZED").nextElementSibling === tail && !!d.querySelector('#aopen [data-acct="rfnd-acct"]'),
-      "Message opens their thread, Send makes the link, Show answers under its row, Open opens the account: " + J([thread, made, t(tail)]));
+    ok(thread && made > 0 && shows === 0 && !!d.querySelector('#aopen [data-acct="rfnd-acct"]'),
+      "Message opens their thread, Send makes the link, no row offers Show (the guest list was a link), Open opens the account: " + J([thread, made, shows]));
     /* C6, the way back */
     const back = d.querySelector("#aopen > [data-back]");
     ok(!!back && back === d.getElementById("aopen").firstElementChild && back.tagName === "BUTTON" && back.classList.contains("amb-pill--quiet") && back.getAttribute("aria-label") === "All accounts"
@@ -113,7 +112,7 @@ export async function run({ ok, pageWork }) {
   } catch (e) { ok(false, "admin-customers-v2 stopped on an error: " + (e && e.stack)); } finally { p.w.close(); }
 
   /* the old addresses land on the parts */
-  for (const [hash, part] of [["#accounts", "accounts"], ["#links", "links"], ["#cards", "associates"], ["#customers/messages", "messages"]]) {
+  for (const [hash, part] of [["#accounts", "accounts"], ["#links", "accounts"], ["#cards", "associates"], ["#customers/messages", "messages"]]) {
     p = await open({ hash });
     try {
       const sel = p.d.querySelector('.aparts[data-place="customers"] [aria-pressed="true"]');
@@ -139,9 +138,7 @@ export async function run({ ok, pageWork }) {
     p.posts.length = 0;
     await p.click(d.querySelector('#rlist li[data-u="tvwx-yz23"] [data-act="need.signin-link"]'));
     const made = p.posts.length;
-    await p.click(d.querySelector('#rlist li[data-u="jkmn-pqrs"] [data-act="acct.show-link"]'));
-    const tail = d.querySelector('#rlist li[data-u="jkmn-pqrs"] + li.oask');
-    ok(thread && made > 0 && !!tail && !tail.hidden && t(tail).length > 0 && !!tail.querySelector(".amb-codeframe__field > img"), "wide too Message opens their thread, Send makes the link and Show answers in an item under its row, its code in the system's frame: " + J([thread, made, t(tail)]));
+    ok(thread && made > 0 && !d.querySelector('#rlist [data-act="acct.show-link"]'), "wide too Message opens their thread, Send makes the link, and no row offers Show: " + J([thread, made]));
     /* C5 */
     ok(!d.querySelector("#oAccts .panenone") && J([...d.querySelector("#oAccts .asplit").children].map((c) => c.id)) === J(["rlist", "aside"]) && d.getElementById("aopen").hidden && !d.getElementById("anone").hidden
       && d.querySelector("#oAccts .asplit").classList.contains("amb-split--panes"),

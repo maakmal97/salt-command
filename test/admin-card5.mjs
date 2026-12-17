@@ -71,7 +71,8 @@ export async function run({ ok, pageWork }) {
     /* 2 Nov 2026 (his Orders canvas, page 2): the head is the band and its steps; Change the order is a row of the stage's own list (Ready), the Bill is the record under his decision */
     const amend = byAct(c, "order.amend"), money = c.querySelector('h2.amb-section[data-sect="money"]');
     const firstField = c.querySelector("input, select, textarea");
-    ok(!!amend && !!amend.closest(".ostagerows") && before(c.querySelector(".ohead"), amend) && before(c.querySelector(".ordsteps"), amend) && before(amend, money) && before(amend, firstField) && !c.querySelector(".maker-foot").contains(amend),
+    ok(!!amend && !!amend.closest(".ostagerows") && before(c.querySelector(".ohead"), amend) && before(c.querySelector(".ordsteps"), amend) && before(amend, money) && (!firstField || before(amend, firstField)) &&   /* 17 Dec 2026: the reply box left the card for Messages, so a card may hold no field */
+       !c.querySelector(".maker-foot").contains(amend),
       "B1: Change the order stands under the head, a row of its stage, above the money and every field of the card, never in the foot");
     amend.click(); await p.work.quiet();
     const units = sheetOf() && byAct(sheetOf(), "order.amend-units");

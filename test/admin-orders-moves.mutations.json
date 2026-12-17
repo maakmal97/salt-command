@@ -56,8 +56,8 @@
   {
     "name": "Message opens the order with its box out of focus",
     "file": "stmt/owner.js",
-    "find": "if(main==='Message'){ openOrder(e.id); ordFocus={id:e.id, at:'[data-act=\"order.reply-text\"]'}; focusOrderAt();",
-    "replace": "if(main==='Message'){ openOrder(e.id); ordFocus=null; focusOrderAt();"
+    "find": "if(main==='Message'){ openOrderChat(e.id,true); return; }",
+    "replace": "if(main==='Message'){ openOrderChat(e.id,false); return; }"
   },
   {
     "name": "the ask keeps the move",

@@ -59,9 +59,9 @@ export async function run({ ok, pageWork }) {
       "the figure is what they owe, a refund he owes back in ember, and none where nothing is owed: " + J(["CX1-ZED", "CX6-ZED", "CX5-ZED", "CX3-ZED"].map((c) => t(fig(c)))));
     /* 4 */
     const way = (code) => { const b = card(code).querySelector(".amb-row__trail .amb-pill"); return b ? t(b) + "/" + b.getAttribute("data-act") : ""; };
-    ok(J(["CX1-ZED", "CX3-ZED", "CX4-ZED", "CX7-ZED", "CX2-ZED", "CX5-ZED"].map(way)) === J(["Message/acct.message", "Send/need.signin-link", "Send/need.signin-link", "Send/need.signin-link", "Show/acct.show-link", "Open/acct.open-card"])
+    ok(J(["CX1-ZED", "CX3-ZED", "CX4-ZED", "CX7-ZED", "CX2-ZED", "CX5-ZED"].map(way)) === J(["Message/acct.message", "Send/need.signin-link", "Send/need.signin-link", "Send/need.signin-link", "Open/acct.open-card", "Open/acct.open-card"])
       && card("CX1-ZED").querySelectorAll("button").length === 2 && !card("CX1-ZED").querySelector(".salt-pill"),
-      "the one way follows the state and keeps its act: Message, Send, Show, Open: " + J(["CX1-ZED", "CX3-ZED", "CX4-ZED", "CX7-ZED", "CX2-ZED", "CX5-ZED"].map(way)));
+      "the one way follows the state and keeps its act: Message, Send, Open (17 Dec 2026: an ID with no account opens its card, the guest price list gone with the links): " + J(["CX1-ZED", "CX3-ZED", "CX4-ZED", "CX7-ZED", "CX2-ZED", "CX5-ZED"].map(way)));
     /* 5 */
     await click(card("CX3-ZED").querySelector(".amb-row__trail .amb-pill"));
     const notOpened = d.getElementById("aopen").hidden;

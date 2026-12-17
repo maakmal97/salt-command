@@ -156,15 +156,16 @@ export async function run({ ok, okOff, pageWork, KV }) {
   ok(where.length === 1 && Object.keys(where[0]).join() === "path,line,len" && where[0].path === "dir/x.mjs" && where[0].line === 3 && where[0].len === 12,
     "a refused run is reported by its file, its line and its length, never its digits: " + JSON.stringify(where));
 
-  /* ---- 6: a guest board is a page of prices that forbids script outright, and no filed number reaches it, nor the shut page */
+  /* ---- 6: no filed number reaches the shut page, which a guest link that was open answers since the links went (17 Dec 2026) */
   await kv.put("paycodes", JSON.stringify({ v: 1, at: Date.now(), accounts: [{ key: "maybank", acct: n1 }] }));
   await kv.put("g:aaaa-bbbb", JSON.stringify({ id: "aaaa-bbbb" }));
   await kv.put("guestboard", JSON.stringify({ week: { label: "Week of 05 Oct 2026" }, products: [{ product: "salt", unit: "unit", fellBack: false, sizes: [{ q: 1, price: 12.5 }, { q: 5, price: 55 }] }] }));
   const board = await stmtW.fetch(new Request("https://k7m3p2.example/g/aaaa-bbbb"), env), boardHtml = await board.text();
   const shutRes = await stmtW.fetch(new Request("https://k7m3p2.example/g/zzzz-zzzz"), env), shutHtml = await shutRes.text();
-  ok(board.status === 200 && /RM 12\.50/.test(boardHtml) && /script-src 'none'/.test(board.headers.get("content-security-policy") || "") && !/<script/.test(boardHtml)
+  /* 17 Dec 2026: the links are removed, so a link that was open answers the shut page too, and still carries no filed number */
+  ok(board.status === 404 && !/RM 12\.50/.test(boardHtml) && /script-src 'none'/.test(board.headers.get("content-security-policy") || "") && !/<script/.test(boardHtml)
     && !/[0-9]{8}/.test(boardHtml) && !boardHtml.includes(n1.slice(0, 6)) && !boardHtml.includes("/pay/accounts"),
-    "a guest board, with the numbers filed, still draws its prices, forbids script outright and carries no run of eight digits nor any of the filed number: " + board.status);
+    "a guest link that was open, with the numbers filed and its board kept, answers the shut page: no prices, script forbidden outright, no run of eight digits nor any of the filed number: " + board.status);
   ok(shutRes.status === 404 && /script-src 'none'/.test(shutRes.headers.get("content-security-policy") || "") && !/[0-9]{8}/.test(shutHtml) && !shutHtml.includes(n1.slice(0, 6)),
     "and the page every shut link answers is the same: no script, no run of eight digits, no filed number: " + shutRes.status);
 

@@ -375,8 +375,20 @@ async function ownerPage(ok, pageWork) {
     p.reads.length = 0;
     s.receive({ k: "thread", u: U1 }); await p.work.quiet();
     ok(p.reads.includes("/all/maker/threads"), "a thread event re-reads the Chat that is open: " + JSON.stringify(p.reads));
+    /* 18 Dec 2026, the one Messages tab: an order's conversation is read in Messages, so an order event there reads the orders at once */
+    p.reads.length = 0;
+    s.receive({ k: "order", u: U1, id: "20261021090011-l11" }); await p.work.quiet();
+    ok(p.reads.includes("/all/maker/review"), "an order event while Messages is open re-reads the orders, whose conversations stand there: " + JSON.stringify(p.reads));
     s.drop();
     ok(chat(2000) === 1, "and the two seconds return when the socket closes");
+    /* and the poll reads both kinds the list mixes: the open thread every beat, the orders every fifth; shown again, both at once */
+    const beat = p.intervals.filter((i) => i.ms === 2000 && !i.off)[0];
+    p.reads.length = 0;
+    for (let k = 0; k < 5; k++) { beat.f(); await p.work.quiet(); }
+    const nThreads = p.reads.filter((r) => r === "/all/maker/threads").length, nOrders = p.reads.filter((r) => r === "/all/maker/review").length;
+    ok(nThreads === 5 && nOrders === 1, "the Messages poll reads the open account thread each beat and the orders every fifth, so the list and its count stay whole: " + JSON.stringify([nThreads, nOrders]));
+    hide(p, true); p.reads.length = 0; hide(p, false); await p.work.quiet();
+    ok(p.reads.includes("/all/maker/threads") && p.reads.includes("/all/maker/review"), "and Messages shown again reads both: " + JSON.stringify(p.reads));
   } finally { p.w.close(); }
 
   /* the test surface's Salt Admin keeps its poll and opens none */

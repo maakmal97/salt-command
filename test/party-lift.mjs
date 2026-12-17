@@ -24,6 +24,9 @@
  * file and reading the old one back, byte for byte, in all 37 cases.
  * 14 Dec 2026, partner-six item 2: the baseline was written again for the roster row's Partner word, made on purpose: the catalog names CX6-ZED a partner, so a partner's row closes its second line with ", Partner"
  * after the sum, which touches four cases (list: all, list: owes, mark as sent: the list, list: a filter let go) and no other; proved by taking the four words out of the new file and reading the old one back, byte for byte, in all 37 cases.
+ * 17 Dec 2026, links removed: the baseline was written again for the guest link's Show pill going on purpose: the associate's row (jkmn-pqrs) now takes Open (acct.open-card), as any row with no
+ * other way does, and its tail holds no empty note, which touches four cases (list: all, list: none, mark as sent: the list, list: a filter let go) and no other; proved by putting the old pill and note
+ * back into the new file and reading the old one back, byte for byte, in all 37 cases.
  * The baseline is test/fixtures/party-lift.snap.json: the DOM of each case as the code drew it BEFORE the lift (commit 339af6a8), written by this file's own driver under PARTY_LIFT_WRITE=1 with that commit's
  * stmt/owner.js in place, never by hand. A run under that variable writes the file and then FAILS on purpose (it checks nothing), so it can never read green. A later part that changes the account card on purpose regenerates it in its own commit, saying why. The clock is frozen (a Date that never moves), so an age reads the
  * same on every day. Every code and figure is invented. */

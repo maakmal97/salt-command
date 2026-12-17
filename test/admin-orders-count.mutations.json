@@ -62,7 +62,7 @@
   {
     "name": "the bars count site orders alone again",
     "file": "stmt/owner.js",
-    "find": "    setCount('orders', ordOpenCount());\n    setCount('customers',",
-    "replace": "    setCount('orders', (makerData&&makerData.orders||[]).filter(function(o){ return !o.test&&ordOpen(o); }).length);\n    setCount('customers',"
+    "find": "    setCount('orders', ordOpenCount());\n",
+    "replace": "    setCount('orders', (makerData&&makerData.orders||[]).filter(function(o){ return !o.test&&ordOpen(o); }).length);\n"
   }
 ]

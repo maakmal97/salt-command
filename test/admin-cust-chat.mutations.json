@@ -2,7 +2,7 @@
   {
     "name": "1 waiting under To do",
     "file": "stmt/owner.js",
-    "find": "return (makerThreadAsked(x[0])&&!x[0].test?'now':'watch')===g[0];",
+    "find": "return (x[0].asked&&!x[0].test?'now':'watch')===g[0];",
     "replace": "return 'watch'===g[0];"
   },
   {
@@ -38,13 +38,13 @@
   {
     "name": "Reply a large pill",
     "file": "stmt/owner.js",
-    "find": "aPill('Reply','chat.reply-open',th.u,true,true)",
-    "replace": "aPill('Reply','chat.reply-open',th.u,false)"
+    "find": "aPill('Reply',isOrd?'chat.reply-order':'chat.reply-open',th.key,true,true)",
+    "replace": "aPill('Reply',isOrd?'chat.reply-order':'chat.reply-open',th.key,false)"
   },
   {
     "name": "2 a tap on the row opens nothing",
     "file": "stmt/owner.js",
-    "find": "        open.addEventListener('click', function(){ openMakerThread(th.u); });\n",
+    "find": "        open.addEventListener('click', go);\n",
     "replace": ""
   },
   {
@@ -56,7 +56,7 @@
   {
     "name": "3 who and when",
     "file": "stmt/owner.js",
-    "find": "meta.appendChild(el('span','maker-facts',mine?'You':codeByUser(makerThreadUser)));",
+    "find": "meta.appendChild(el('span','maker-facts',mine?'You':theirs));",
     "replace": "meta.appendChild(el('span','maker-facts',''));"
   },
   {
@@ -80,8 +80,8 @@
   {
     "name": "5 Close keeps the thread's column",
     "file": "stmt/owner.js",
-    "find": "if(g) g.classList.remove('open');if(n) n.hidden=false;",
-    "replace": "if(n) n.hidden=false;"
+    "find": "var g=root.closest('.chatgrid'); if(g) g.classList.remove('open'); }",
+    "replace": "var g=root.closest('.chatgrid'); }"
   },
   {
     "name": "6 a nought waits again",

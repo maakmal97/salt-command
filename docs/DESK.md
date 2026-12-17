@@ -159,7 +159,7 @@
   against the eight before: margin a day, orders, new buyers, regulars won back, what the move added, an estimate) and `marketReplay` (the walk
   from the book's first sale on today's cost and posts, beside what was paid). **A stranger at +30%** (his word of 11 Nov 2026): `TIER_RULE.salt.start`
   is where a new customer or associate who names no figure starts (the fold's `fresh` start; a figure he picks, nought included, stands; a partner,
-  a bucket and a supplier hold none), and the guest board quotes salt there (`guestBoard`). **The suite's frozen book holds the switch off**
+  a bucket and a supplier hold none), and the guest board quoted salt there (`guestBoard`, removed with the links on 17 Dec 2026). **The suite's frozen book holds the switch off**
   (`test/fixtures/book-frozen.json` `MARKET`), so no check's salt price moves with the calendar; the market's own checks turn it on in their own
   book. Said, not modelled: a loan in kind, a row dated earlier and entered later (a past day can read anew, so the walk is a reading, not a record,
   and a count, Correction or lot dated back can move today by more than 5 points between two publishes; Fable, said, 13 Nov 2026). **Live as v1514

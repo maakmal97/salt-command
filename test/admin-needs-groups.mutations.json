@@ -18,12 +18,6 @@
   "replace": "var box=el(s[0]==='now'?'section':'details','ngroup');"
  },
  {
-  "name": "a link to approve is Pending",
-  "file": "stmt/owner.js",
-  "find": "return item('now','accounts','Link','l:'+r.id, r.made,",
-  "replace": "return item('soon','accounts','Link','l:'+r.id, r.made,"
- },
- {
   "name": "an entry that did not get through is Pending",
   "file": "stmt/owner.js",
   "find": "return item('now','rows','Entry',key, isoAt(r.at||r.seenAt||r.id),",

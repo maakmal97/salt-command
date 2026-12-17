@@ -275,7 +275,7 @@ export async function run({ ok }) {
 
   /* ---- the owner page's own controls, in the actual owner script ---- */
   const posts = [], scrolls = [], many = [];
-  let failNext = 0;
+  let failNext = 0, holdNext = null;
   const orderOf = (id, status, patch = {}) => ({ id, u: "abcd-efgh", product: "salt", qty: 3, total: 285, status, mode: "collect", history: [], ...patch });
   const draftId = "2026-10-03T09:00:00.000Z";
   const reviewBody = { ok: true, orders: [
@@ -297,6 +297,7 @@ export async function run({ ok }) {
         if (init && init.method === "POST" && String(path).startsWith("/all/maker/orders/")) {
           posts.push({ path: String(path), body: JSON.parse(init.body) });
           if (failNext > 0) { failNext--; return Response.json({ ok: false, error: "The Desk did not answer." }, { status: 503 }); }
+          if (holdNext) { const h = holdNext; holdNext = null; await h.gate; }
           return Response.json({ ok: true });
         }
         if (init && init.method === "POST" && path === "/all/maker/drafts/decide-many") {
@@ -436,25 +437,44 @@ export async function run({ ok }) {
     ok(doc.getElementById("ynSay")?.textContent === "Change a figure first." && !say("20261003090001-ack")?.textContent && !/Change a figure/.test(list()),
       "Amend with no figure changed says so in the Sheet's foot, and nowhere else");
     doc.getElementById("ynKeep").click();
-    await until(() => !button("20261003090001-ack", "Save this line").disabled);   /* the card's controls come back once the tap has run */
-    const reply = field("20261003090001-ack", "Your line");
+    /* 17 Dec 2026, one Messages tab: an order's conversation, its box, quick replies and moves, is opened in Customers > Messages from the card's Messages row */
+    const pane = () => doc.getElementById("makerChatOpen");
+    const talk = async (id) => { const row = card(id) && card(id).querySelector('[data-act="order.messages"]'); row.click(); await until(() => pane() && pane().getAttribute("data-key") === "o:" + id); };
+    const pbtn = (text) => [...pane().querySelectorAll("button")].find((x) => x.textContent === text);
+    const pstatus = () => pane().querySelector('p[role="status"]');
+    ok(!card("20261003090001-ack").querySelector('[data-act="order.reply-text"], form.amb-compose'), "the order card holds no reply box of its own: its Messages row opens the conversation");
+    await talk("20261003090001-ack");
+    const reply = pane().querySelector('[data-act="order.reply-text"]');
     reply.value = "Ready after five."; reply.dispatchEvent(new window.Event("input", { bubbles: true }));
-    button("20261003090001-ack", "Save this line").click();
+    pbtn("Save this line").click();
     await new Promise((resolve) => setTimeout(resolve, 20));
     ok(JSON.parse(window.localStorage.getItem("saltQuickReplies")).includes("Ready after five.")
-      && !!button("20261003090001-ack", "Forget it"),
+      && !!pbtn("Forget it"),
       "Keep as a quick reply keeps the line on this device, and the button then offers to forget it.");
-    ok(say("20261003090001-ack")?.textContent === "Saved as a quick reply on this phone." && !/Saved as/.test(list()),
-      "Keep as a quick reply answers on its own card");
-    button("20261003090001-ack", "Send").click(); await settle(7);
-    await until(() => say("20261003090001-ack")?.textContent === "Reply sent.");
-    ok(say("20261003090001-ack")?.textContent === "Reply sent." && !/Reply sent/.test(list()),
-      "Send reply answers on the card replied on, after the redraw that follows it");
-    await until(() => button("20261003090002-rdy", "Ready after five."));
-    button("20261003090002-rdy", "Ready after five.").click(); await new Promise((resolve) => setTimeout(resolve, 20));
-    ok(field("20261003090002-rdy", "Your line").value === "Ready after five.",
-      "A quick reply is offered on every card once kept, and picking it fills the reply box.");
-    button("20261003090002-rdy", "Forget it").click();
+    ok(pstatus()?.textContent === "Saved as a quick reply on this phone." && !/Saved as/.test(list()),
+      "Keep as a quick reply answers in the conversation it was kept in");
+    pane().querySelector('[data-act="order.reply"]').click(); await settle(7);
+    await until(() => pstatus()?.textContent === "Reply sent.");
+    ok(pstatus()?.textContent === "Reply sent." && !/Reply sent/.test(list()),
+      "Send reply answers in the conversation replied in: " + JSON.stringify(pane() && [pane().getAttribute("data-key"), pstatus() && pstatus().textContent]));
+    /* 18 Dec 2026 (review): a second action while one is still in flight sends nothing, and says so, never the order's last answer ("Reply sent.") */
+    const held = { gate: null, open: null }; held.gate = new Promise((r) => { held.open = r; }); holdNext = held;
+    const sentBefore = posts.length;
+    const reply2 = pane().querySelector('[data-act="order.reply-text"]'); reply2.value = "On my way."; reply2.dispatchEvent(new window.Event("input", { bubbles: true }));
+    pane().querySelector('[data-act="order.reply"]').click(); await until(() => posts.length === sentBefore + 1);
+    const quietBtn = pane().querySelector('[data-act="order.no-reply"]'); quietBtn.disabled = false; quietBtn.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const whileBusy = pstatus()?.textContent;
+    held.open(); await until(() => pstatus()?.textContent === "Reply sent.");
+    ok(whileBusy === "Another action is still sending. Send it again in a moment." && posts.length === sentBefore + 1,
+      "an action tapped while another is still sending sends nothing and says so, not the last answer: " + JSON.stringify([whileBusy, posts.length - sentBefore]));
+    doc.querySelector('[data-act="nav.orders"]').click(); await until(() => card("20261003090002-rdy"));
+    await talk("20261003090002-rdy");
+    await until(() => pbtn("Ready after five."));
+    pbtn("Ready after five.").click(); await new Promise((resolve) => setTimeout(resolve, 20));
+    ok(pane().querySelector('[data-act="order.reply-text"]').value === "Ready after five.",
+      "A quick reply is offered in every order's conversation once kept, and picking it fills the reply box.");
+    pbtn("Forget it").click();
     ok(JSON.parse(window.localStorage.getItem("saltQuickReplies")).length === 0, "Forget this quick reply drops it from the device.");
     /* Approve's Confirm is the Sheet's too; only an unrelated native confirm would show here */
     const asked = (browser.window.__asked || []).filter((said) => !/^Approve /.test(said));

@@ -271,7 +271,7 @@ export async function run({ ok, pageWork }) {
     const D = h11.d, foot = () => D.getElementById("mFoot"), seen = (e) => !!e && !e.closest("[hidden]");
     await h11.click(byAct(D, "nav.customers"));
     const parts = [["accounts", seen(foot()), foot().textContent]];
-    for (const k of ["messages", "links", "associates"]) { await h11.click(byAct(D, "part.customers." + k)); parts.push([k, seen(foot())]); }
+    for (const k of ["messages", "associates"])  /* Links went 17 Dec 2026 */ { await h11.click(byAct(D, "part.customers." + k)); parts.push([k, seen(foot())]); }
     ok(parts[0][1] && / accounts$/.test(parts[0][2]) && parts.slice(1).every((x) => !x[1]), "Customers' count of accounts stands over Accounts alone: " + JSON.stringify(parts));
   } finally { h11.w.close(); }
   const pr = await richOwnerPage({ pageWork, landing: (a, b, o) => landingPage(a, b, o, null, true) });
