@@ -146,14 +146,14 @@ export async function run({ ok, pageWork }) {
   try {
     w.Element.prototype.scrollIntoView = () => { }; w.open = () => null;
     w.eval("setProd('salt');recompute();");
-    const insightOf = (html) => plain((String(html).match(/<div class="insight salt-insight">([\s\S]*?)<\/div>/) || [, ""])[1]);
+    const insightOf = (html) => plain((String(html).match(/<div class="insight amb-prose">([\s\S]*?)<\/div>/) /* 17 Dec 2026, the move to Ambient, the Desk: a finding is Ambient's prose */ || [, ""])[1]);
     w.eval("globalThis.__ns=networkStats;networkStats=function(){return [];};");
     const empty = insightOf(w.eval("tabNetwork()"));
     w.eval("networkStats=globalThis.__ns;");
     ok(/^No associates yet/.test(empty) && sentence(empty, 20), "W14: the Desk's empty Associates Insight is one sentence: " + J(empty));
     const loss = { at: "2099-01-01T00:00:01.000Z", type: "LOSS", party: null, qty: 2, total: null, status: "unpaid", raw: "Self-use 2 units", payload: { mode: "loss", date: "2026-10-01", product: "salt", kg: 2, why: "other", note: "" } };
     w.eval("globalThis.__un=qIsUnsent;queue=" + J([loss]) + ";qIsUnsent=function(){return true;};qRecMsg='';");
-    const grey = (on) => { w.eval("OVERLAY_UNSENT=" + on + ";"); return plain((String(w.eval("renderRecovery()")).match(/<div class="dsc"[^>]*>([\s\S]*?)<\/div>/) || [, ""])[1]); };
+    const grey = (on) => { w.eval("OVERLAY_UNSENT=" + on + ";"); return plain((String(w.eval("renderRecovery()")).match(/<span class="amb-notice__title">[^<]*<\/span>([^<]*)/) || [, ""])[1]); }; /* 17 Dec 2026, the move to Ambient, the Desk (K3): the grey line is the sentence after the unsent notice's title */
     const both = [grey(true), grey(false)];
     w.eval("qIsUnsent=globalThis.__un;queue=[];OVERLAY_UNSENT=false;");
     ok(both.every((s) => /^Held in this browser only/.test(s) && sentence(s, 20)), "W15: the Desk's unsent-entries grey line is one sentence in both of its states: " + J(both));

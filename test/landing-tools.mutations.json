@@ -126,9 +126,9 @@
   "replace": "git(\"push\", \"origin\", sha + \":refs/heads/landed\"); log(\"\\nNot pushed. On his typed yes, in PowerShell 7:\\n\");"
  },
  {
-  "name": "a font copy reads as a stray",
+  "name": "a build owns public/fonts/ again (re-aimed 17 Dec 2026, K12)",
   "file": "tools/land.mjs",
-  "find": "const BUILD_DIRS = [\"public/fonts/\"];",
-  "replace": "const BUILD_DIRS = [];"
+  "find": "const BUILD_DIRS = [];",
+  "replace": "const BUILD_DIRS = [\"public/fonts/\"];"
  }
 ]

@@ -42,7 +42,8 @@ export const STMT_FREE = {
   },
 };
 
-/* the page's classic inline scripts, and the master line each starts on: the head's theme script (11 Oct 2026) and the page's own */
+/* the page's classic inline scripts, and the master line each starts on: the head's script (the device engine; the theme script of 11 Oct 2026
+   went with the move to Ambient, the Desk, 17 Dec 2026), Ambient's own ambient.js (its block of its own since K1) and the page's own */
 export function inlineScripts(html) {
   const found = [];
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
@@ -51,7 +52,7 @@ export function inlineScripts(html) {
     if (type && !/javascript/i.test(type)) continue;
     found.push({ code: m[2], line0: html.slice(0, m.index + m[0].indexOf(">") + 1).split("\n").length });
   }
-  if (!found.length || found.length > 2) throw new Error("expected the head script and the page's own, found " + found.length + " classic inline scripts");
+  if (!found.length || found.length > 3) throw new Error("expected the head script, Ambient's and the page's own, found " + found.length + " classic inline scripts");
   return found;
 }
 

@@ -77,10 +77,10 @@ jobs:
       - name: The geography in the master is the files in geo/
         run: node tools/geosync.mjs --check
 
-      # THE DESIGN IN THE MASTER IS THE FILES (v472). design/salt-ds.css is the design system's
-      # stylesheet vendored from Code/salt-ds, design/desk.css the desk's own layer over it; the
-      # master carries both at the foot of its <style>. Same rule again: the copy is proved.
-      - name: The design in the master is design/salt-ds.css and design/desk.css
+      # THE DESIGN IN THE MASTER IS THE FILES (v472). Since 17 Dec 2026 (the move to Ambient, the Desk, K12)
+      # the master carries Ambient (design/ambient/) and the Desk's own layer files (design/desk/*.css),
+      # and no salt-ds block, face or public/fonts/. Same rule again: the copy is proved.
+      - name: The design in the master is design/ambient/ and design/desk/
         run: node tools/designsync.mjs --check
 
       # THE STATEMENT STYLESHEET THE SITE SERVES IS THE ONE THE GENERATOR WRITES. The landing

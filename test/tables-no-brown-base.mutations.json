@@ -1,8 +1,8 @@
 [
  {
-  "name": "the base block carries no scrolled backing",
+  "name": "the page loses its sticky head (re-aimed 17 Dec 2026, K12: salt-ds's table recipe left the Desk for Ambient's)",
   "file": "master/salt_command.html",
-  "find": "tbody tr:hover .salt-table__label { background: var(--salt-obsidian); }",
-  "replace": "tbody tr:hover .salt-table__label { background: transparent; }"
+  "find": "thead th{position:sticky;top:0;}",
+  "replace": "thead th{top:0;}"
  }
 ]

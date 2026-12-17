@@ -1,0 +1,7 @@
+[
+  { "name": "Ambient's tokens block gone from its place", "find": "/* ==== DESIGN ambient tokens:", "replace": "/* ==== DESIGN ambient tokenz:" },
+  { "name": "Ambient's script out of its own script element", "find": "<script>\n/* ==== DESIGN ambient js:", "replace": "/* ==== DESIGN ambient js:" },
+  { "name": "the glyphs not after body", "find": "<!-- ==== DESIGN icons:", "replace": "<!-- ==== DESIGN iconz:" },
+  { "name": "designsync lets a colour into the layer", "file": "tools/designsync.mjs", "find": "if (b.layer && layerColour(text(b.file))) { console.log", "replace": "if (false) { console.log" },
+  { "name": "designsync misses a layer block whose file is gone", "file": "tools/designsync.mjs", "find": "if (!layerFiles().includes(m[1]))", "replace": "if (false)" }
+]

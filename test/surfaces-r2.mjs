@@ -31,7 +31,7 @@ export async function run({ ok, pageWork }) {
 
     /* D3 */
     const d3 = String(w.eval("(function(){switchTab('today');var b=document.querySelector('#tabs [data-s=\"money\"]');if(!b)return 'no Money tab';"
-      + "var c=b.querySelector('.navct');if(!c){c=document.createElement('span');c.className='navct salt-rail__count';c.textContent='3';b.appendChild(c);}"
+      + "var c=b.querySelector('.amb-tab__count');if(!c){c=document.createElement('span');c.className='amb-tab__count';c.textContent='3';b.appendChild(c);}"   /* 17 Dec 2026 (K2): the dock's count */
       + "c.dispatchEvent(new MouseEvent('click',{bubbles:true}));return curTab;})()"));
     ok(d3 === "money", "D3: a tap on a rail tab's count opens that tab: " + d3);
 
@@ -42,12 +42,19 @@ export async function run({ ok, pageWork }) {
     ok(/:drawn$/.test(d4), "D4: an Analysis link reaches a ledger row older than seven days behind a filter: " + d4);
 
     /* D5 */
-    const d5 = JSON.parse(String(w.eval("(function(){switchTab('network');return JSON.stringify([].map.call(document.querySelectorAll('#sec-people .ncol'),function(c){var n=c.lastElementChild,l=n&&n.children[1];return l?parseFloat(l.style.fontSize):0;}));})()")));
-    ok(d5.length > 0 && d5.every((px) => px >= 10.5), "D5: every role label on the Associates chart is at least 10.5px: " + J(d5));
+    /* 17 Dec 2026, the move to Ambient, the Desk (K10): a role label is a class (nnode__t) whose size is the layer's rule, Ambient's
+       caption (0.75rem, 12px, the system's floor), not a style; re-aimed: every label carries the class, and the rule the master
+       carries sets it at the caption token, which is 12px */
+    const d5 = JSON.parse(String(w.eval("(function(){switchTab('network');return JSON.stringify([].map.call(document.querySelectorAll('#sec-people .ncol'),function(c){var n=c.lastElementChild,l=n&&n.children[1];return l?l.className:'';}));})()")));
+    const mt = (await import("node:fs")).readFileSync(process.env.SALT_MASTER || new URL("../master/salt_command.html", import.meta.url), "utf8");
+    const rule = /\.desk \.nnode__t \{ font-size: var\(--amb-text-caption\);/.test(mt), cap = /--amb-text-caption: 0\.75rem;/.test(mt);
+    ok(d5.length > 0 && d5.every((c) => /\bnnode__t\b/.test(c)) && rule && cap, "D5: every role label on the Associates chart is Ambient's caption, 12px: " + J({ d5: d5.slice(0, 3), rule, cap }));
 
     /* D6 */
-    const board = String(w.eval("setProd('salt');pbCard()")), pills = (board.match(/class=\"[^\"]*salt-pill[ \"]/g) || []).length;
-    ok(pills === 1 && /class=\"vbtn salt-ghost\" id=\"pbImage\"/.test(board) && /class=\"vbtn salt-ghost\" id=\"pbPdf\"/.test(board) && !/style=\"background:transparent;color:var\(--gold\)\"/.test(board),
+    /* 17 Dec 2026, the move to Ambient, the Desk (K12): the board's pills are Ambient's; the one filled pill is an amb-pill with no quiet
+       modifier, and the saves are Ambient's quiet pills, salt-ds's ghost being out of the Desk */
+    const board = String(w.eval("setProd('salt');pbCard()")), pills = (board.match(/class=\"(?![^\"]*amb-pill--quiet)[^\"]*amb-pill[ \"]/g) || []).length;
+    ok(pills === 1 && /class=\"vbtn amb-pill amb-pill--sm amb-pill--quiet\" id=\"pbImage\"/.test(board) && /class=\"vbtn amb-pill amb-pill--sm amb-pill--quiet\" id=\"pbPdf\"/.test(board) && !/style=\"/.test(board.replace(/<svg[\s\S]*?<\/svg>/g, "")),
       "D6: the price board has one filled pill and its saves are ghosts: " + pills + " pill(s)");
 
     /* D7 */

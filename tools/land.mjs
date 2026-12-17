@@ -33,8 +33,9 @@ import { bump, checkNotes } from "./bump.mjs";
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION_FILES = ["master/salt_command.html", "master/changelog.json"];
 const BUILD_FILES = ["public/desk.html", "public/rev.json", "ledger/ledger.json", "ledger/schema.json"];
-/* designsync --sync copies design/fonts into public/fonts/, so a step that moved a font changes files there */
-const BUILD_DIRS = ["public/fonts/"];
+/* a folder a build writes beside its named files. designsync --sync copied design/fonts into public/fonts/ until 17 Dec 2026
+   (the move to Ambient, the Desk, K12): the Desk serves no face since, so no build writes a folder, and a file in public/fonts/ is a stray */
+const BUILD_DIRS = [];
 
 /* the files changed under this run that it did not write: none, or the run STOPs before committing */
 export function strays(changed, mine, build) {
