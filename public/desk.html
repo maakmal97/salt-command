@@ -223,7 +223,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="b44feb4038c26e41";
+var SALT_BUILD_ID="b523c516891a3020";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -1775,6 +1775,7 @@ details.obs>summary{min-height:var(--tap);}
   --salt-product-candy: #cf8fb4;  /* rose, hue 330 */
   --salt-product-rice: #7b86cc;   /* indigo, hue 235 */
   --salt-product-gas: #e8794d;    /* flame, hue 30 */
+  --salt-product-flour: #a3c25a;  /* lime, hue 80: 31.5 from Tide's verdigris and 32.9 from oil, the nearest two (17 Dec 2026) */
 
   /* Materials */
   --salt-glass: rgba(255, 255, 255, 0.03);
@@ -2951,16 +2952,17 @@ label.salt-field__label {
    forms, with its own geometry and its figures in mono (the desk), puts .salt-fields on its body,
    and every input, select and textarea takes the well, the hairline, the ink, the focus ring and
    the option colours, and nothing else: size, face and padding stay the page's. ---- */
-.salt-fields :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+/* 23 Nov 2026: a field drawn with Ambient's part (.amb-input, its select's field too) is Ambient's alone, while a Salt surface moves to Ambient a place at a time */
+.salt-fields :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.amb-input) {
   background-color: var(--salt-well);
   border: 1px solid var(--salt-edge-field);
   border-radius: var(--salt-radius-sm);
   color: var(--salt-salt);
   font-weight: 400;
 }
-.salt-fields :is(input, select, textarea):focus { border-color: var(--salt-brass); outline: 2px solid var(--salt-brass); outline-offset: 2px; }
-.salt-fields input::placeholder { color: var(--salt-mist); opacity: 1; }
-.salt-fields select:hover { background-color: var(--salt-well-hover); }
+.salt-fields :is(input, select, textarea):not(.amb-input):focus { border-color: var(--salt-brass); outline: 2px solid var(--salt-brass); outline-offset: 2px; }
+.salt-fields input:not(.amb-input)::placeholder { color: var(--salt-mist); opacity: 1; }
+.salt-fields select:not(.amb-input):hover { background-color: var(--salt-well-hover); }
 .salt-fields option, .salt-fields optgroup { background-color: var(--salt-slate); color: var(--salt-salt); }
 .salt-fields option:checked { background-color: var(--salt-slate-light); }
 
@@ -3983,6 +3985,7 @@ button.salt-stepper__value:focus-visible { outline: 2px solid var(--salt-brass);
 .salt-product--candy { --salt-hue: var(--salt-product-candy); }
 .salt-product--rice { --salt-hue: var(--salt-product-rice); }
 .salt-product--gas { --salt-hue: var(--salt-product-gas); }
+.salt-product--flour { --salt-hue: var(--salt-product-flour); }
 .salt-product__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--salt-hue); flex: 0 0 auto; }
 .salt-product__sub { font-family: var(--salt-font-display); font-size: 0.71875rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--salt-mist); }
 .salt-product__rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--salt-line), transparent); }
@@ -4015,6 +4018,7 @@ button.salt-stepper__value:focus-visible { outline: 2px solid var(--salt-brass);
 .salt-producttag--candy { --salt-hue: var(--salt-product-candy); }
 .salt-producttag--rice { --salt-hue: var(--salt-product-rice); }
 .salt-producttag--gas { --salt-hue: var(--salt-product-gas); }
+.salt-producttag--flour { --salt-hue: var(--salt-product-flour); }
 /* 1.22.0: the books past the first, folded to a count (+2) beside the first tag; the row's name reads every book out */
 .salt-producttag--more { color: var(--salt-mist-bright); letter-spacing: 0.04em; }
 .salt-producttag__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--salt-hue, currentColor); box-shadow: 0 0 6px -1px currentColor; flex: 0 0 auto; }
@@ -4038,6 +4042,7 @@ button.salt-stepper__value:focus-visible { outline: 2px solid var(--salt-brass);
 .salt-coin--candy { --salt-hue: var(--salt-product-candy); }
 .salt-coin--rice { --salt-hue: var(--salt-product-rice); }
 .salt-coin--gas { --salt-hue: var(--salt-product-gas); }
+.salt-coin--flour { --salt-hue: var(--salt-product-flour); }
 /* the restock light beside a coin: a dot and its word, never the coin's border; mono caps in mist-bright, the dot verdigris, amber (selling fast), orange (low on stock) or ember (04 Nov 2026) */
 .salt-light { display: inline-flex; align-items: center; gap: 8px; font-family: var(--salt-font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--salt-mist-bright); }
 .salt-light::before { content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--salt-verdigris); }
@@ -5974,7 +5979,8 @@ const PRICE_ENGINE={
     oil:[10,20,30,40,50],   /* 19 Sep 2026: five sizes, his board. 80 and 100 went with the tiers. */
     candy:[1,5,10,20,30],   /* 23 Sep 2026: his three rates and a size inside each */
     rice:[1,5,10],
-    gas:[1,5,10,20]   /* 27 Oct 2026 */
+    gas:[1,5,10,20],   /* 27 Oct 2026 */
+    flour:[1,2.5,5]   /* 17 Dec 2026, his three sizes */
   },
   /* which rungs are PRINTED. A product with no entry prints every rung it has. Empty since
      round 5: oil's grid IS its board now, so the mechanism stands and nothing uses it. */
@@ -6042,7 +6048,8 @@ const LADDER_BY={
   /* 23 Sep 2026: stated a unit in single ringgit, so they round to the ringgit and not the ten */
   candy:{round:{to:1, up:true}},
   rice:{round:{to:1, up:true}},
-  gas:{round:{to:1, up:true}}
+  gas:{round:{to:1, up:true}},
+  flour:{round:{to:1, up:true}}
 };
 
 const TIER_RULE={
@@ -6133,7 +6140,11 @@ const TIER_RULE={
   rice:{pct:true, partner:{rates:[[1,5]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":8,"5":35,"10":60}, rungs:[1,5,10], ceilingX:3, grid:{min:1, step:1, max:100}},
   /* 27 OCT 2026, HIS WORD: gas RM75 a unit on a cost of RM50 (1.5 times), bought in ones, the board at 1 and any more by Negotiate. PrEP, opened
      the same day, was removed entirely as a product on his word of 10 Nov 2026. */
-  gas:{pct:true, partner:{rates:[[1,70]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":75}, rungs:[1], ceilingX:3, grid:{min:1, step:1, max:20}}
+  gas:{pct:true, partner:{rates:[[1,70]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":75}, rungs:[1], ceilingX:3, grid:{min:1, step:1, max:20}},
+  /* 17 DEC 2026, HIS WORD: flour, lettered K, RM200 for 1 unit, RM400 for 2.5 and RM750 for 5, bought off SA5-BTR at 6.25 unit for RM450 and
+     12.5 for RM825. Ordered at his three sizes alone (`only`), over a grid of halves so 2.5 is a point of it; past 5 is Negotiate's. He named no
+     partner schedule, so a partner pays the board's best rate, RM150 a unit (5 for RM750), until he names one. */
+  flour:{pct:true, partner:{rates:[[1,150]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":200,"2.5":400,"5":750}, rungs:[1,2.5,5], ceilingX:3, grid:{min:1, step:0.5, max:5, only:[1,2.5,5]}}
 };
 
 const SHRINK_ATTRIB=1;
@@ -6221,8 +6232,9 @@ const PRICE_LOCK_ON=false;
    book's cost is read over, typed per book, his figures. The position engine's latestCogs reads it by the lots' book: when the newest landed
    lot holds this many units or more, cost is that lot alone, as before; under it, the newest lots are taken together, newest first, each at
    its own quote and freight over its units received, the last only for the units still needed. A book not named here has a minimum of
-   nought, which is the latest lot alone. A version sets and changes it; nothing is written to the Book. No semicolon here. */
-const COST_MIN={salt:12.5, oil:10, candy:10, rice:100, gas:1};
+   nought, which is the latest lot alone. A version sets and changes it; nothing is written to the Book. No semicolon here.
+   17 DEC 2026, HIS WORD: oil's minimum purchase is 5 units (was 10), and flour's is 6.25, its smallest SA5-BTR lot. */
+const COST_MIN={salt:12.5, oil:5, candy:10, rice:100, gas:1, flour:6.25};
 
 /* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (docs/plan-profit-engine.html; his answers of 24 and 25 Nov 2026, and his pick of 16 Dec 2026: the Floor
    part only, the list test left to the dynamic Median). A book's Floor is all it costs to sell a unit: the supply cost plus the demand cost,
@@ -8794,7 +8806,7 @@ function vaultPendingOk(record,publicWord=()=>false){
     'id','until','cancelledOn','unpriced','cancelled','pending','inTransit','defaulted','rebate','goodwill','hide','orderCode','second','extras','cover',
     'shares','rids','undo','introducer','expect','expectedOn'];   /* introducer: R3, the associate whose join link brought a customer in (plan version 6); expect: a lot's lower cash names the cash it was read with (25 Nov 2026); expectedOn: the day a purchase is expected, a date or null and never prose, on a Correction's fields, a purchase and an extra book (05 Dec 2026, Vendors part 4 review) */
   const enumWords=['customer','supplier','reseller','referral','downstream','bucket','cash','goods','in','out',
-    'SELL','BUY','Correction','Fulfilment','Cancellation','Payment','Receipt','Default','R1','R2','R3','salt','oil','candy','rice','gas','delivered','collected',
+    'SELL','BUY','Correction','Fulfilment','Cancellation','Payment','Receipt','Default','R1','R2','R3','salt','oil','candy','rice','gas','flour','delivered','collected',
     'Ambassador','Titanium','Platinum','Gold','Silver','A','T1','T2','T3','T4','small','mid','big','pct','band'];   /* band: the unit a salt % travels with since the price band (10 Nov 2026) */
   const house=object(record)&&typeof record.path==='string'&&/\/house-sizes$/.test(record.path);
   const offset=object(record)&&typeof record.path==='string'&&/^\/?all\/maker\/inputs\/offset$/.test(record.path);
@@ -10732,7 +10744,7 @@ const INTRODUCTIONS=[
 const ONE_OFFS=[
   {"date":"2026-07-14","id":"CM6-HCM","note":"One-off; RM104/unit is an outlier."}
 ];
-const PROD_ORDER=["salt","oil","candy","rice","gas"];
+const PROD_ORDER=["salt","oil","candy","rice","gas","flour"];
 const associates=["CS6-BS","CJ4-OKR","CS6-PER","CN3-WM","CI4-OKR","CE4-AD","CR3-DAM","CE5-SA","CA6-CYB","CM4-TO","CA2-SEN","CB8-SEG","CZ5-TM","CD4-DAM","CZ6-WM","CF5-WM"];
 const contacts=[
   {"date":"2026-08-06","how":"message","next":null,"note":"said hello","outcome":"noreply","party":"CM4-SK"},
@@ -11491,6 +11503,10 @@ const COST_RULE={
   "salt": {
     "kind": "latestCogs",
     "note": "His settled rule of 05 Oct 2026, every book alike: COGS a unit is the latest purchase entry's quote plus its trip freight, over its units (the position engine's latestCogs; no freight typed counts as nought). The floor is that times the size and nothing else: no leak, no delivery, no time. The leak is still measured and reported, and the stack's after-leak figure is printed beside the floor as information only."
+  },
+  "flour": {
+    "kind": "latestCogs",
+    "note": "His settled rule of 05 Oct 2026, every book alike: COGS off the latest purchase, quote plus trip freight over its units; the floor is that times the size and nothing else."
   }
 };
 const COUNT_ON={
@@ -11498,7 +11514,8 @@ const COUNT_ON={
   "gas": "2026-12-08",
   "oil": "2026-12-10",
   "rice": "2026-12-06",
-  "salt": "2026-12-11"
+  "salt": "2026-12-11",
+  "flour": null
 };
 const MARKET={
   "salt": {
@@ -11947,6 +11964,10 @@ const PRICE_SET={
       4.5
     ],
     "prices": {}
+  },
+  "flour": {
+    "prices": {},
+    "hide": []
   }
 };
 /* v781, 22 Sep 2026: WHO EARNS IS A FIELD ON THE BOOK NOW. The reward scheme was salt-only by five bare string comparisons in the master and two in the drafter, so no book opened after salt could ever earn without a code edit, whatever the book said about itself. reward is true on salt and false on every other book, which is exactly what those comparisons meant, so nothing moves today. Whether candy or rice ever earn is his decision and a data one. */
@@ -11998,6 +12019,16 @@ const PRODUCTS={
     "reward": true,
     "since": "2026-05-12",
     "unit": "unit"
+  },
+  "flour": {
+    "id": "flour",
+    "name": "Flour",
+    "unit": "unit",
+    "accent": "var(--salt-product-flour)",
+    "since": "2026-12-17",
+    "retired": false,
+    "reward": false,
+    "note": "Opened 17 Dec 2026 on his word: letter K, a flour mark. SA5-BTR quotes 6.25 unit for RM450 and 12.5 unit for RM825; the board sells 1 unit at RM200, 2.5 at RM400 and 5 at RM750. No lot, no sale and no count yet, so the fold refuses a sale until its first lot is entered by hand."
   }
 };
 /* COUNTED AT the tap on 2026-12-10: the oil inventory held 30 against 50 on the roll, a difference of -20. A COUNT AND NOT A ROLL, so COUNT_ON.oil moves to 2026-12-10. */
@@ -12128,6 +12159,11 @@ const PROD_OPENING={
     "costPerKg": 64,
     "qty": 4.9,
     "stated": null
+  },
+  "flour": {
+    "costPerKg": null,
+    "qty": 0,
+    "stated": 0
   }
 };
 /* v512, 07 Sep 2026: moved to 06:21:06.691Z past a second entry of the CR3-DAM sale already folded at v510, so the phone stops showing it as provisional; no row folded. */
@@ -12215,6 +12251,23 @@ const QUOTES={
         "note": "RM52/unit. His word of 28 Nov 2026.",
         "qty": 50,
         "total": 2600
+      }
+    ]
+  },
+  "flour": {
+    "kind": "live quote",
+    "quotedOn": "2026-12-17",
+    "supplier": "SA5-BTR",
+    "tiers": [
+      {
+        "note": "RM72/unit. His word of 17 Dec 2026.",
+        "qty": 6.25,
+        "total": 450
+      },
+      {
+        "note": "RM66/unit. His word of 17 Dec 2026.",
+        "qty": 12.5,
+        "total": 825
       }
     ]
   }

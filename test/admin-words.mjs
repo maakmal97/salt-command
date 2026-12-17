@@ -15,7 +15,7 @@
  *   7  the whole page drawn: no book of ledger/book.json PRODUCTS is named in any word, aria name or title but its typed Product tag, and no shape word is drawn
  * Drawn by the maker harness (test/maker-act.mjs), whose refuse[route] answers a route as the Counter refuses and whose probe: true leaves window.__owner(code),
  * a test seam that evaluates inside the page script's own scope, so the helpers are called as the page calls them. */
-import { FROZEN_BOOK } from "./frozen.mjs";
+import { FROZEN_BOOK, LIVE_BOOK } from "./frozen.mjs";
 import { readFileSync } from "node:fs";
 import { richOwnerPage, byAct, cardOf, drawEverything } from "./maker-act.mjs";
 import { landingPage, PSYM } from "../stmt/page.js";
@@ -405,7 +405,8 @@ export async function run({ ok, pageWork }) {
 
   /* 7. THE WHOLE PAGE, DRAWN: NO BOOK NAME IN ANY WORD, ARIA NAME OR TITLE, AND NO SHAPE WORD DRAWN (his word of 12 Oct 2026). The names are read off the book (ledger/book.json PRODUCTS),
      so a sixth book is held to it unasked; "Salt Admin", "Salt Counter" and the like are the apps' own names and are let through */
-  const BOOKS_OF = JSON.parse(readFileSync(FROZEN_BOOK, "utf8")).PRODUCTS;
+  /* the frozen book's and the live book's (17 Dec 2026): flour, opened after the frozen copy, is drawn from the live master's book */
+  const BOOKS_OF = { ...JSON.parse(readFileSync(FROZEN_BOOK, "utf8")).PRODUCTS, ...JSON.parse(readFileSync(LIVE_BOOK, "utf8")).PRODUCTS };
   const BOOK_NAMES = [...new Set(Object.entries(BOOKS_OF).flatMap(([k, v]) => [k, v.name]))].filter(Boolean);
   const BOOK_NAMED = new RegExp("\\b(" + BOOK_NAMES.join("|") + ")\\b(?!\\s+(?:account|admin|counter|command|desk)\\b)", "i");
   /* 05 Dec 2026 (Vendors part 5b, the canvas settled with him on 01 Dec 2026): the Vendors place names a book in words in the spots its canvas draws them, where the book is what the line is about: a vendor row's
@@ -436,7 +437,7 @@ export async function run({ ok, pageWork }) {
     const typed = [...all.d.body.querySelectorAll(".salt-producttag, .amb-chip[class*='amb-kind-']")].filter((x) => !x.querySelector("svg") && x.textContent.trim()).map((x) => [x.classList.contains("salt-producttag") ? x.className.split("--")[1].split(" ")[0] : x.textContent.trim().toLowerCase(), x.textContent.trim()]);
     ok(seenWords.length > 400 && named.length === 0 && typed.length > 0 && typed.every(([k, w]) => k === w.toLowerCase() && BOOK_NAMES.includes(k)),
       "no book is named anywhere on Salt Admin, drawn text, aria names and titles included (" + BOOK_NAMES.join(", ") + "), but in its typed Product tag, which names its own book: "
-      + seenWords.length + " words read; " + JSON.stringify(named.slice(0, 5)) + "; " + typed.length + " tags");
+      + seenWords.length + " words read; " + JSON.stringify(named.slice(0, 5)) + "; " + typed.length + " tags" + JSON.stringify(typed.filter(([k, w]) => !(k === w.toLowerCase() && BOOK_NAMES.includes(k))).slice(0, 5)));
     /* the Sheets that ask restate a row with its book's tile, and they go when they are answered, so each is read while it is open: an order's Cancel and a trip's Confirm */
     const sheets = [];
     const asked = async (open, keep) => { open(); await all.work.quiet(); const sh = all.d.getElementById("ynSheet"); sheets.push([sh.querySelectorAll(".amb-thumb--mark").length, drawnWords(sh), [...sh.querySelectorAll(".amb-thumb--mark")].every((t) => t.querySelector("svg") && SHAPE_WORD.test(t.getAttribute("data-shape") || ""))]); byAct(all.d, keep).click(); await all.work.quiet(); };
