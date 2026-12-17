@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1626",
+  "d": "18 Dec 2026",
+  "t": "EACH WEEK'S FORECAST KEPT AND SCORED",
+  "n": [
+   "<b>Wave 1, item 5.</b> The day's export keeps each book's 7-day forecast once a week, on the Monday, in ledger/forecast-log.json (26 weeks kept).",
+   "<b>Scored against what was ordered.</b> Salt Admin's Week gains a line a book: the forecast for the next 7 days, last week's forecast against the units then ordered, and how far off it ran on average over 8 weeks, and which way.",
+   "<b>A week not kept is rebuilt.</b> Weeks from before the log began are worked out again from the orders dated before that Monday, and the line says how many were rebuilt."
+  ]
+ },
+ {
   "v": "v1625",
   "d": "18 Dec 2026",
   "t": "ONE WEEKLY SCORECARD ACROSS THE BOOKS",
