@@ -1,5 +1,5 @@
-/* test/counter-small-pages.mjs: THE COUNTER'S SMALL PAGES ON AMBIENT (16 Nov 2026, the move to Ambient, place E). The guest board, the join page, the
- * sign-in link page, the one-step code screen and the remembered phone's opening each draw only the system's parts (a shell, its hero, rows, a notice,
+/* test/counter-small-pages.mjs: THE COUNTER'S SMALL PAGES ON AMBIENT (16 Nov 2026, the move to Ambient, place E). The sign-in link page (the guest board and
+ * the join page until 17 Dec 2026, gone with the links), the one-step code screen and the remembered phone's opening each draw only the system's parts (a shell, its hero, rows, a notice,
  * fields, pills) and no class of the salt-ds layer, no style attribute and no brand or product word. The guest pages run no script of the system's.
  * Each check below is proved red by its own mutation (test/counter-small-pages.mutations.json, run with tools/section.mjs). Every code, id and price is invented. */
 export async function run({ ok }) {
@@ -10,40 +10,8 @@ export async function run({ ok }) {
   const bare = (h) => h.replace(/<style[\s\S]*?<\/style>/g, " ");
   const saltClasses = (d) => [...d.querySelectorAll("[class]")].flatMap((e) => [...e.classList]).filter((c) => /^salt-|^(gate|appmark|panel|pane|lead|gh|salt)$/.test(c));
   const visible = (h) => bare(h).replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-  const guest = { prices: { week: { label: "16 Nov 2026" }, products: [
-    { product: "salt", unit: "unit", sizes: [{ q: 0.5, price: 75 }, { q: 1, price: 120 }, { q: 12.5, price: 995 }] },
-    { product: "oil", unit: "unit", sizes: [{ q: 1, price: 12 }, { q: 10, price: 105 }] }] } };
-
-  /* ---- the guest board: a shell with a hero, a list of settings rows a book headed by its mark, one notice for the next step, no script ---- */
-  const bh = PG.boardPage(guest, "nE1"), bd = doc(bh);
-  const lists = [...bd.querySelectorAll(".amb-stack .gboard > .amb-settings")];
-  const names = lists.map((l) => [...l.querySelectorAll(".amb-setting__name")].map((x) => x.textContent).join("/")), vals = lists.map((l) => [...l.querySelectorAll(".amb-setting__value")].map((x) => x.textContent).join("/"));
-  ok(!!bd.querySelector(".amb-shell[data-mood='lagoon'] > .amb-screen > header.amb-hero h1.amb-hero__title") && bd.querySelector("h1").textContent === W.EN["board.h"]
-    && (bd.querySelector(".amb-hero__sub") || {}).textContent === "For the week of 16 Nov 2026." && lists.length === 2
-    && names.join("|") === "0.5 unit/1 unit/12.5 units|1 unit/10 units" && vals.join("|") === "RM 75.00/RM 120.00/RM 995.00|RM 12.00/RM 105.00",
-    "the board is one Ambient shell: its hero the heading over the week, a settings list a book with each size a row and its price the row's value: " + JSON.stringify([names, vals]));
-  const heads = [...bd.querySelectorAll("h2.amb-settings__head")];
-  ok(heads.length === 2 && heads.every((h) => h.querySelectorAll(".amb-thumb--mark.amb-thumb--ring svg path").length === 1 && /^(Cube|Droplet)$/.test(h.getAttribute("aria-label"))) && !bd.querySelector("table, img"),
-    "each list's head is the book's mark as the system's thumb, named for a reader by its shape, and the board draws no table and no picture");
-  const bn = [...bd.querySelectorAll(".amb-stack > .amb-notice")];
-  ok(bn.length === 2 && bn[bn.length - 1].textContent.trim() === W.EN["board.next"] && saltClasses(bd).length === 0 && !/\bstyle=/.test(bare(bh)) && !/<script/i.test(bh)
-    && !O.wordsIn(visible(bh), O.PRODUCT_WORDS.concat(O.LEVEL_WORDS)).length && !/\b(salt|command|counter|desk)\b/i.test(visible(bh)),
-    "the next step is the last notice, the board draws no class of the older layer or style attribute, runs no script and names no brand, product or level: " + JSON.stringify(saltClasses(bd)));
-  const none = doc(PG.boardPage({ prices: {} }, "nE2"));
-  ok(none.querySelector(".amb-hero__sub").textContent === W.EN["board.none"] && !none.querySelector(".gboard, .amb-settings") && none.querySelectorAll(".amb-notice").length === 1,
-    "a board with no prices says so in its hero and draws no list, only the next step");
-
-  /* ---- the join page: fields of the system, one solid Send, a notice that holds what the script says ---- */
-  const jh = PG.joinPage("nE3", "abcd-efgh"), jd = doc(jh), jf = jd.getElementById("jf");
-  const labels = [...jf.querySelectorAll("label.amb-field")];
-  ok(!!jd.querySelector(".amb-shell > .amb-screen > header.amb-hero") && jd.querySelector("h1.amb-hero__title").textContent === W.EN["join.h"] && jd.querySelector(".amb-hero__sub").textContent === W.EN["join.p"]
-    && jf.className === "amb-form" && jf.getAttribute("data-id") === "abcd-efgh" && labels.length === 2
-    && labels.every((l) => l.querySelector(".amb-field__label") && l.querySelector("input.amb-input[required]") && l.querySelector(".amb-field__hint") && l.getAttribute("for") === l.querySelector("input").id)
-    && jf.querySelector("button#js.amb-pill.amb-pill--block[type=submit]") && jf.querySelectorAll(".amb-pill").length === 1 && !jf.querySelector("#js").classList.contains("amb-pill--quiet"),
-    "the join page is one shell: its hero, a form of two of the system's fields (a label, the input, its hint) and one solid Send");
-  ok(jd.getElementById("jm").closest(".amb-notice") && jd.getElementById("jm").getAttribute("role") === "status" && !!jd.getElementById("jw") && saltClasses(jd).length === 0 && !/\bstyle=/.test(bare(jh))
-    && [...jd.querySelectorAll("script")].every((s) => s.id === "jw" || s.getAttribute("nonce") === "nE3"),
-    "what its script says stands in a notice, and the page carries no older class or style attribute and only its own nonced script: " + JSON.stringify(saltClasses(jd)));
+  /* 17 Dec 2026: the guest board and the join page went with the links; their pages are gone, and the shut page that answers a handed-out link is in test/counter-shut-404.mjs */
+  ok(typeof PG.boardPage === "undefined" && typeof PG.joinPage === "undefined", "the guest board and the join page are gone from the page's builder");
 
   /* ---- the screens between the door and the account: shells of the system, shown by the page's own script ---- */
   const lh = PG.landingPage("abcd-efgh", "nE4", null), ld = doc(lh);

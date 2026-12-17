@@ -221,42 +221,6 @@ export function priceSteps(list) {
   return out;
 }
 
-/* THE BOARD A STRANGER IS SHOWN (his instruction, 10 Sep 2026; 18 Oct 2026: ONE BOARD, THE SET PRICE).
- *
- * A guest has no history and no account, so there is no "his rate" to draw toward: what he gets is what the desk quotes a
- * stranger, the engine's quoteAt at a lift of nought: salt's Set Price, and a stated board's own price for oil, candy and rice.
- * The five levels are gone, so every guest link opens this one board, whoever handed it out. This prices NOTHING of its own;
- * a size the engine does not price is left off, and a book with no cost has no board (a book opened empty would be priced at 0).
- */
-export function guestBoard(book, pricing, now) {
-  const week = weekOf(now);
-  const products = book.PROD_ORDER || Object.keys(book.PRODUCTS || { salt: 1 });
-  const out = { at: new Date(now || Date.now()).toISOString(), week, products: [] };
-  for (const p of products) {
-    const snap = pricing && pricing.byProduct && pricing.byProduct[p];
-    const inputs = snap && snap.inputs;
-    if (!inputs || !inputs.cost || !inputs.policy) continue;    // a product the desk cannot price is left off
-    const C = PRICING_ENGINE.costStack(inputs.cost), P = inputs.policy;
-    if (!(PRICING_ENGINE.ladderCogs(1, C) > 0)) continue;
-    const sizesHere = (Array.isArray(P.boardSizes) && P.boardSizes.length) ? P.boardSizes
-      : ((Array.isArray(snap.sizes) && snap.sizes.length) ? snap.sizes : ((pricing && pricing.sizes) || []));
-    const sizes = sizesHere.slice().sort((a, b) => a - b)
-      /* 11 NOV 2026, HIS WORD: "ALWAYS START A STRANGER AT +30%": on a band book the board is the place its rule names as `start` (salt +30%), the
-         day's market move in, where a new ID starts too (engine/apply.mjs); a stated board keeps its own price */
-      .map((q) => ({ q, price: PRICING_ENGINE.quoteAt(q, C, P, P.tierRule && P.tierRule.band && typeof P.tierRule.start === "number" ? P.tierRule.start : 0) }))
-      .filter((r) => isNum(r.price) && r.price > 0);
-    if (!sizes.length) continue;
-    out.products.push({
-      product: p,
-      name: (book.PRODUCTS && book.PRODUCTS[p] && book.PRODUCTS[p].name) || p,
-      unit: (book.PRODUCTS && book.PRODUCTS[p] && book.PRODUCTS[p].unit) || "unit",
-      basis: "board",
-      sizes
-    });
-  }
-  return out;
-}
-
 async function main() {
   const i = process.argv.indexOf("--show");
   const code = i >= 0 ? process.argv[i + 1] : null;

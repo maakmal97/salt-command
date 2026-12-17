@@ -186,16 +186,7 @@ export async function run({ ok, pageWork }) {
     const q = await richOwnerPage({ pageWork, inputsAnswer: (j) => { j.catalog.products = [{ product: "salt", drift: true, driftMin: -100, driftMax: 100, driftPresets: [{ name: "Median Price", value: 0 }, { name: "+30%", value: 0.3 }] }]; return j; } });
     await q.work.quiet(); /* 06 Dec 2026, Vendors part 8: Record is retired; the forms are drawn on the first home that opens one, so New customer's row wakes them and each form is read where it stands */ await wakeForms(q.d, q.work);
     ok(on(q.d).checked && range(q.d).value === "30", "the form opens on +30%: " + JSON.stringify([on(q.d).checked, range(q.d).value]));
-    /* the join link's Add them keeping +30% is drawn in test/order-stream-v7-ui.mjs (U4c), where a sealed join is opened */
   }
 
-  /* 12: the links card, as drawn */
-  {
-    const p = await open();
-    enter(p.d, "customers", "links"); await p.work.quiet();
-    /* 17 Nov 2026, the move to Ambient (the older reds): the line is Ambient's field hint */
-    const lead = p.d.querySelector("#oLinks .amb-field__hint");
-    ok(shown(lead) && lead.textContent === "A guest link opens the +30% list for everybody; naming whose friend it is stays your note.",
-      "the links card says a guest link opens the +30% list for everybody: " + (lead && lead.textContent));
-  }
+  /* 12: the links card was retired with the links (17 Dec 2026) */
 }

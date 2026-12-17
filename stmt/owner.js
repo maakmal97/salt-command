@@ -14,7 +14,7 @@
  * WHAT IT DRAWS. Five places (his decision of 11 Oct 2026): Needs you, a card for each thing waiting on him with its
  * action on it; Orders, the Counter's orders by stage, Approve, the payments customers say they sent and the group orders;
  * Customers, the accounts (one list, read off /all/sheet, the publish's account list merged with the opens this
- * Worker records, a row opening the account's card), their messages, guest links and the associates' report card;
+ * Worker records, a row opening the account's card), their messages and the associates' report card;
  * Record, his own entries (Approve, the Desk's rows waiting for him, is under Orders); and Shop, the hours, the notice, the practice
  * accounts and This device, whose Look is Night or Tide for this page. View as them opens the account the customer's own way,
  * through the form. */
@@ -25,7 +25,7 @@ import { TEST_USERS } from "./testusers.js";
 export const OWNER_JS = `
   var makerGeo=${MAKER_GEO_JS};
   var mHome=document.getElementById('mHome'), oAccts=document.getElementById('oAccts'),
-      oLinks=document.getElementById('oLinks'), aopen=document.getElementById('aopen'),
+      aopen=document.getElementById('aopen'),
       sheet=null, sheetAt=null, sheetRows=[], sheetIssue=null, cards=null, sheetBusy=false, sheetSpares=null;
   /* 11 Oct 2026: EVERY CONTROL CARRIES A STABLE data-act, "<place>.<thing>", named by what the control does and never by its words, so a
      later change of label, class or layout leaves whatever finds a control by its act where it was (docs/STATEMENTS.md). A control drawn
@@ -75,8 +75,8 @@ export const OWNER_JS = `
     'orders.approve':function(){ loadMaker(); },
     'orders.ledger':function(){ loadLedger(); },
     'customers.accounts':function(){ drawRoster(); if(!sheet&&!sheetBusy) loadSheet(); },
-    'customers.messages':function(){ loadMakerThreads(false); },
-    'customers.links':function(){ if(linksRead) drawLinks(); else if(!linksBusy) loadLinks(); },
+    /* 17 Dec 2026, his word ("all messaging and chat in a single tab"): Messages holds every conversation, an account's and each order's, so it reads the orders too */
+    'customers.messages':function(){ loadMakerThreads(false); loadMaker(); },
     'customers.associates':function(){ if(!cards) loadCards(); else drawCards(); },
     'shop.hours':function(){ loadMakerHours(); loadMakerPoints(); },
     'shop.notice':function(){ loadMakerBulletin(); },
@@ -105,7 +105,7 @@ export const OWNER_JS = `
   /* THE ADDRESSES. A place and a part have one each, #orders and #orders/ready; the old ones stay as addresses, each to where its
      section went: #maker is Orders, #more is Shop, #accounts and #links are those parts of Customers, #cards the associates' report card. */
   var ADDR={needs:['needs',''], orders:['orders',''], customers:['customers',''], vendors:['vendors',''], record:['vendors',''], shop:['shop',''],
-    maker:['orders',''], more:['shop',''], accounts:['customers','accounts'], links:['customers','links'], cards:['customers','associates']};
+    maker:['orders',''], more:['shop',''], accounts:['customers','accounts'], links:['customers','accounts'], cards:['customers','associates']};
   /* 17 Oct 2026: Approve moved from Record to Orders, as the Desk's Order book took it; the old address #record/approve lands there */
   /* 18 Nov 2026 (his answer D): Group orders is a part of Settings; its old address under Orders lands there */
   /* 06 Dec 2026 (Vendors part 8, Record retired): the old addresses land on the new homes, #record and #record/entry on Vendors (ADDR), #record/customers on Customers and #record/pricing on Settings, Pricing */
@@ -222,7 +222,7 @@ export const OWNER_JS = `
       sheetRows.forEach(function(a){ sheet[a.username]=a; });
       liveSheet();   /* 20 Nov 2026: each account's credit is the Desk's, not the sealed statement's (liveAcct) */
       if(!TESTING&&!owedReading&&Date.now()-owedAt>5000) loadOwed();
-      drawRoster(); drawTest(); drawNeeds(); drawNeedOpen(true); joinsDrive();
+      drawRoster(); drawTest(); drawNeeds(); drawNeedOpen(true);
       if(aOpen) openCard(aOpen);
       /* the count is of accounts on the book: the test account is not one (v689) */
       var real=sheetRows.filter(function(a){ return !a.test; }).length;
@@ -1077,7 +1077,7 @@ export const OWNER_JS = `
     try{ j=await refs('/all/orders/'+encodeURIComponent(u)); }
     catch(e){ if(mine===ticket) sayFail(e,'Their orders could not be read: '); }
     if(mine!==ticket) return;
-    orders=(j&&j.orders)||[]; myLinks=(j&&j.refs)||[]; myMax=(j&&j.max)||0;
+    orders=(j&&j.orders)||[];
     claims=(j&&Array.isArray(j.claims))?j.claims:[];   /* S6 6.6: their account's claims, as their page reads them */
     if(!tCard.hidden) drawCard();
   }
@@ -1139,7 +1139,7 @@ export const OWNER_JS = `
   function acctState(a){
     var t=a.t||{}, m=owedOf(a), late=m&&Date.parse(m.due)<Date.now()?ageOf(m.due):'';
     if(a.test) return {sev:'watch', word:'Practice', age:a.state==='locked'?'locked':'open', act:'open'};
-    if(a.account===false) return {sev:'now', word:'No account', age:'', act:'show'};
+    if(a.account===false) return {sev:'now', word:'No account', age:'', act:''};
     if(a.flag==='owes') return {sev:late?'now':'soon', word:'Owed', age:late?late+' late':m&&m.due?'due '+dayMon(m.due):'', late:!!late, rm:+t.owed||0, act:'message'};
     if(a.flag==='refund') return {sev:'now', word:'Credit', age:'', rm:+t.refund||0, mine:true, act:'open'};
     if(a.flag==='goods') return {sev:'now', word:'Goods', age:units(Math.round((+t.toGet||0)*100)/100), act:'open'};
@@ -1187,7 +1187,6 @@ export const OWNER_JS = `
   function acctWay(a, s, c){
     if(s.act==='message'&&a.username){ var ms=aPill('Message','acct.message',a.username,true,true); ms.addEventListener('click', function(){ showPlace('customers','messages',{fresh:true, push:true}); openMakerThread(a.username); }); c._add(ms); }
     else if(s.act==='send'){ c._add(linkButton(a, noteOf(c))); c.pill().className='amb-pill amb-pill--sm amb-pill--quiet'; }
-    else if(s.act==='show') acctShow(a, c);
     else { var op=aPill('Open','acct.open-card',a.username,true,true); op.addEventListener('click', function(){ openCard(a.username); }); c._add(op); }
   }
   function partyRow(side, a){
@@ -1213,27 +1212,6 @@ export const OWNER_JS = `
     var sync=function(){ tail.hidden=!tail.textContent&&!tail.querySelector('figure'); };
     sync(); if(window.MutationObserver) new MutationObserver(sync).observe(tail,{childList:true,characterData:true,subtree:true});
     return [li, tail];
-  }
-  /* Show, for an ID with no account: the standing guest link, its code in the system's frame and Copy link, under the row it was asked on */
-  function acctShow(a, c){
-    var sh=aPill('Show','acct.show-link',null,true,true); sh.setAttribute('aria-label','Show the guest price list');
-    c._add(sh);
-    var note=noteOf(c);
-    function openSilver(){
-      var r=strangerLink();
-      if(!r){ note.textContent='The guest link is not made yet. Open Links once, then try again.'; return; }
-      silverOpen[a.username]=true;
-      var box=el('figure','amb-codeframe ashow'), fld=el('div','amb-codeframe__field'), img=document.createElement('img'), cap=el('figcaption','amb-codeframe__caption');
-      img.src=r.qr; img.alt='QR to the guest price list'; img.width=180; img.height=180; fld.appendChild(img); box.appendChild(fld);
-      cap.appendChild(el('code','gu',r.url)); box.appendChild(cap);
-      var cp=aPill('Copy link','acct.copy-link',null,true,true);
-      cp.addEventListener('click', async function(){
-        try{ await navigator.clipboard.writeText(r.url); note.textContent='Copied.'; }catch(e){ note.textContent='Copy failed.'; }
-      });
-      c._body.insertBefore(cp, note); c._body.insertBefore(box, cp); sh.disabled=true;
-    }
-    sh.addEventListener('click', openSilver);
-    if(silverOpen[a.username]) openSilver();
   }
   /* the notice over the list, one sentence, money first: what is owed to him and how much of it is late, what he owes back, the sign-ins waiting */
   function drawALead(pool){
@@ -2052,106 +2030,9 @@ export const OWNER_JS = `
   function acctPane(box, a){ vSaid=''; box.appendChild(acctCard(a)); }   /* 07 Dec 2026 (Vendors part 9): the note's answer line belongs to the page it was sent from, as a vendor page's is cleared when it opens */
   /* 15 Nov 2026 (Ambient 0.7.2): the count on a place's tab, through the page's tabCount: its figure, hidden at nought, and the tab's name */
   function setCount(m, n){ [].slice.call(document.querySelectorAll('[data-count="'+m+'"]')).forEach(function(c){ tabCount(c,n); }); }
-  /* ---- THE GUEST LINKS, on the same gated route -------------------------------------------
-     Minted, listed and revoked over /all/refs; the Worker draws the QR and returns it as a data
-     URI, so nothing here encodes anything and the page loads no library to do it. */
-  var links=[];
-  /* UX8: the answer to the last move, drawn on the card it moved, since the card changes group and the page's
-     own line sits at its foot */
-  var moved=null;
-  /* S9 fix: AND A TAP THAT FAILS, or a tier pinned, is answered on the card it was tapped on as well, in Needs you
-     and in Links, where the page's own line sat under every card, off a phone's screen. The link keeps its buttons. */
-  var linkSaid=null, openLinks={};
-  function saidOn(r, node){ if(linkSaid&&linkSaid.id===r.id){ node.textContent=linkSaid.t; node.className+=linkSaid.bad?' bad':''; withDetails(node,linkSaid.err); } }
-  /* waiting means he still has to act on it: not declined (D13), and not withdrawn either */
-  function waitingLink(r){ return !r.standing&&r.approved===false&&r.declined!==true&&!r.revoked; }
   function stampDay(iso){
     /* the page's klBits and MON3, so a day here is written exactly as the customer's page writes one */
     try{ var p=klBits(iso); return p.day+' '+MON3[+p.month-1]+' '+p.year; }catch(e){ return ''; }
-  }
-  /* 18 Oct 2026: the price levels are gone, so every link opens the one guest board and none is named by a level. The standing
-     link for strangers stands at the top; anything minted against a customer sits below under its own heading. */
-  function drawLinks(){
-    var glist=document.getElementById('glist');
-    glist.textContent='';
-    if(!links.length){ glist.appendChild(el('p','amb-empty','No links yet.')); return; }
-    var isWaiting=waitingLink;
-    /* UX8, 24 Sep 2026: AN ASSOCIATE'S LINK STAYS THEIRS once he has decided on it. Approved or declined, it went
-       under "made against a customer" as "Tier 2, (no label)", with nothing to say who minted it */
-    var isAssoc=function(r){ return !r.standing&&!!r.by&&r.by!=='standing'; };
-    var standing=links.filter(function(r){return r.standing;}),
-        waiting=links.filter(isWaiting),
-        assoc=links.filter(function(r){return isAssoc(r)&&!isWaiting(r);}),
-        older=links.filter(function(r){return !r.standing&&!isWaiting(r)&&!isAssoc(r);});
-    /* v709: WHAT IS WAITING ON HIM COMES FIRST. An associate's link is shut until he approves it,
-       so the one group he has to act on is the one at the top. */
-    var seq=[], heads={};
-    if(waiting.length){ heads[seq.length]='Waiting on you'; seq=seq.concat(waiting); }
-    if(standing.length){ heads[seq.length]='Standing link'; seq=seq.concat(standing); }
-    if(assoc.length){ heads[seq.length]='Made by associates'; seq=seq.concat(assoc); }
-    if(older.length){ heads[seq.length]='Older links'; seq=seq.concat(older); }
-    /* 16 Nov 2026, THE MOVE TO AMBIENT (place H): A LINK IS AMBIENT'S ROW under Waiting on you, Standing link, Made by associates and Older links: who it is for in words (Made by or Via a code, the
-       note alone), its state and its age (Waiting, Standing, Opened, Never opened, Declined, Withdrawn) and how often it was opened, and its one way as a small pill (Approve while it waits,
-       Restore once withdrawn, else Copy). A tap on the row opens its address, its code in the system's frame and every move under it; it stays open across a redraw, and opens at once
-       for the answer to a move made on it. */
-    var group=null, list=null, gname=null;
-    seq.forEach(function(r,i){
-      if(heads[i]){ gname=heads[i]; group=el('section','agroup glinks'); group.setAttribute('aria-label',heads[i]); group.appendChild(el('h2','amb-section ghead',heads[i])); list=el('ul','amb-list amb-list--ruled'); group.appendChild(list); glist.appendChild(group); }
-      var declined=r.declined===true, pending=r.approved===false&&!declined&&!r.revoked, shut=pending||declined;   /* 16 Nov 2026 (the red fix): a pending link its associate withdrew waits on nobody, and its way is Restore */
-      var word=pending?'Waiting':declined?'Declined':r.revoked?'Withdrawn':r.standing?'Standing':r.opens?'Opened':'Never opened';
-      var age=pending?ageOf(r.made):r.opens?stampDay(r.last):stampDay(r.made);
-      var lead=r.standing?'':isAssoc(r)?(shut?'Made by ':'Via '):'', who=r.standing?'Median Price list':isAssoc(r)?codeByUser(r.by):(r.label||'Link');
-      var open=!!(openLinks[r.id]||(moved&&moved.id===r.id)||(linkSaid&&linkSaid.id===r.id));
-      var row=el('li','amb-row glrow'+(r.revoked?' off':'')), main=actOn(el('button','amb-row__main need-tap'),'link.open','g:'+r.id), tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub');
-      main.type='button'; row.setAttribute('data-glink', r.id);
-      if(lead) ti.appendChild(el('span','need-lead',lead)); ti.appendChild(el('span','need-who',who)); tx.appendChild(ti);
-      sub.appendChild(el('span',pending?'amb-neg':null,word)); sub.appendChild(document.createTextNode(', '+age+(shut?'':', opened '+(r.opens||0)+(+r.opens===1?' time':' times')))); tx.appendChild(sub);
-      main.appendChild(tx); main.setAttribute('aria-expanded',open?'true':'false'); row.appendChild(main);
-      var go;
-      if(pending){ go=aPill('Approve','link.approve-card',r.id,true,true); go.addEventListener('click', function(){ moveLink(r,'approve'); }); }
-      else if(r.revoked){ go=aPill('Restore','link.restore-card',r.id,true,true); go.addEventListener('click', function(){ moveLink(r,'restore'); }); }
-      else { go=aPill('Copy','link.copy-card',r.id,true,true); go.addEventListener('click', async function(){ try{ await navigator.clipboard.writeText(r.url); go.textContent='Copied'; }catch(e){ go.textContent='Not copied'; } setTimeout(function(){ go.textContent='Copy'; }, 1500); }); }
-      var tr=el('span','amb-row__trail'); tr.appendChild(go); row.appendChild(tr);
-      list.appendChild(row);
-      var card=el('li','glpanel'); card.setAttribute('data-link',r.id); card.open=open; card.hidden=!open;
-      main.addEventListener('click', function(){ card.open=!card.open; card.hidden=!card.open; if(card.open) openLinks[r.id]=true; else delete openLinks[r.id]; main.setAttribute('aria-expanded',card.open?'true':'false'); });
-      card.appendChild(el('p','amb-field__hint gwho',r.standing?'For strangers, opens the Median Price list'
-        :declined?('Made by '+(r.by?codeByUser(r.by):'an associate')+', not approved, so it stays shut')
-        :(pending?('Made by '+(r.by?codeByUser(r.by):'an associate')+', shut until you approve it')
-        :isAssoc(r)?('Made by '+codeByUser(r.by))
-        :(r.label||'(no note)'))));
-      var fig=el('figure','amb-codeframe'), fld=el('div','amb-codeframe__field'), img=document.createElement('img'), cap=el('figcaption','amb-codeframe__caption');
-      img.src=r.qr; img.alt=r.standing?'QR to the guest price list':'QR to the guest price list for '+(r.label||r.id); img.width=180; img.height=180;
-      fld.appendChild(img); fig.appendChild(fld); cap.appendChild(el('code','gu',r.url)); fig.appendChild(cap); card.appendChild(fig);
-      var acts=aGroup(null,'grow');
-      var copy=aBtn('Copy link','amb-action','link.copy');
-      copy.addEventListener('click', async function(){
-        try{ await navigator.clipboard.writeText(r.url); copy.textContent='Copied'; }
-        catch(e){ copy.textContent='Copy failed'; }
-        setTimeout(function(){ copy.textContent='Copy link'; }, 1500);
-      });
-      acts.add(copy);
-      /* v709: his word on one an associate minted. A tier he does not set leaves it following the associate, which is what "if need be" means. */
-      if(!r.standing&&r.by&&r.approved===false&&!r.revoked){
-        /* a declined link keeps Approve, which is how a decline is taken back, and loses Decline;
-           a withdrawn one has neither, Restore being the way back */
-        var ap=aBtn('Approve','amb-action','link.approve'); ap.setAttribute('data-move','');
-        ap.addEventListener('click', function(){ moveLink(r,'approve'); });
-        acts.add(ap);
-        if(!declined){
-          var de=aBtn('Decline','amb-action amb-action--danger','link.decline'); de.setAttribute('data-move','');
-          de.addEventListener('click', function(){ moveLink(r,'decline'); });
-          acts.add(de);
-        }
-      }
-      var rev=aBtn(r.revoked?'Restore':'Withdraw','amb-action'+(r.revoked?'':' amb-action--danger'),r.revoked?'link.restore':'link.withdraw'); rev.setAttribute('data-move','');
-      rev.addEventListener('click', function(){ moveLink(r, r.revoked?'restore':'revoke'); });
-      acts.add(rev);
-      card.appendChild(acts);
-      if(moved&&moved.id===r.id){ var mv=el('p','amb-settings__foot msg',moved.t); mv.setAttribute('role','status'); card.appendChild(mv); }
-      if(linkSaid&&linkSaid.id===r.id){ var ls=el('p','amb-settings__foot msg'); ls.setAttribute('role','status'); saidOn(r, ls); card.appendChild(ls); }
-      list.appendChild(card);
-    });
   }
   /* S9 9.7, HIS D13: WHEN ACCESS LAPSES, SAY SO. A request under /all after the Access session has ended is
      sent to the Access login, a redirect a fetch cannot follow, and every tap read "Failed to fetch". Asked not
@@ -2562,7 +2443,6 @@ export const OWNER_JS = `
     makerVaultTurn++; makerVault=null;
     makerSpotGen++; makerSpotOpened={}; document.querySelectorAll('[data-maker-pin]').forEach(function(node){ node.remove(); });
     pairDrafts.forEach(function(d){ d.clear(); });
-    joinForget();
     makerSlipClose(); vaultShut(true);
     makerVaultNotify(); if(makerSlipDraw) makerSlipDraw();
   }
@@ -2638,8 +2518,6 @@ export const OWNER_JS = `
     try{ var sn=document.getElementById('ynSay'); if(makerVault&&sn&&sn.textContent===VAULT_FOOT) ynClear(); }catch(x){}
     /* 13 Dec 2026 (the reviews of v1596): the line a tap said while the vault was shut, under the one-off's Let it stand and the Market point's Send, is true no longer once it is open */
     try{ if(makerVault) [].forEach.call(document.querySelectorAll('[data-one-off-held],#makerMarket .aanswer'),function(n){ if(n.textContent===NOTE_SHUT_SAID){ n.textContent=''; if(n.hasAttribute('data-one-off-held')) n.hidden=true; } }); }catch(x){}
-    if(makerVault&&joinWant) joinOpenNow();
-    if(joinTried&&Object.keys(joinTried).length) drawNeeds();
   }
   /* a name beside its code, wherever a code is drawn with data-who, until the lock; a code the vault has no name for shows alone. A redraw of the page is
      painted at once by the observer, so a card opened after the unlock is named too. */
@@ -2720,7 +2598,7 @@ export const OWNER_JS = `
   /* THE SHEET: the one field. It closes on the ghost, the close control, the scrim and Escape, sending nothing; Tab stays inside. */
   function vaultShut(quiet){
     if(!vaultSheetEl||vaultSheetEl.hidden) return;
-    sheetDown(vaultSheetEl); vaultPass.value=''; vaultSay.textContent=''; joinWant=null;
+    sheetDown(vaultSheetEl); vaultPass.value=''; vaultSay.textContent='';
     if(!quiet){ try{ if(vaultBack&&vaultBack.isConnected&&vaultBack.focus) vaultBack.focus({preventScroll:true}); }catch(x){} }
   }
   function vaultAsk(opener){
@@ -3140,6 +3018,11 @@ export const OWNER_JS = `
     makerSlipDraw();
   }
   var makerThreads=[], makerThreadUser=null, makerThreadTimer=null, makerThreadsReading=false, makerChatDrafts={};
+  /* 17 Dec 2026, his word ("all messaging and chat system streamlined in a single tab rather than at orders page and at messages tab"): ONE PLACE TO TALK.
+     Messages lists every conversation: an account's thread and each order's, side by side, Waiting under To do and Answered under FYI. An order's
+     conversation opens here, beside the list, with its quick replies, Save this line and No reply needed; the order's card on Orders holds no thread
+     and no box, only a row that opens it here. chatOrder is the order open here (its id), as makerThreadUser is the account. */
+  var chatOrder=null;
   var chatMs=2000;   /* Speed Wave 2 L2: a minute while the live socket is up */
   /* 15 NOV 2026, THE MOVE TO AMBIENT: THE SCREEN SCROLLS. His page is one Ambient shell, the height of the display, and its screen is the one box
      that scrolls (the salt-ds frame and the script that measured its panes are gone); a split of panes (amb-split--panes) holds still and scrolls each pane
@@ -3156,15 +3039,19 @@ export const OWNER_JS = `
   }
   function startMakerChat(){
     stopMakerChat();
-    if(!makerThreadUser||!inChat()||document.hidden) return;
+    if(!(makerThreadUser||chatOrder)||!inChat()||document.hidden) return;
+    var beat=0;
+    /* 18 Dec 2026 (the one Messages tab, review): the list mixes the account threads and the order conversations, so both are read: the open kind on every beat, the other every fifth */
     makerThreadTimer=setInterval(function(){
-      if(!makerThreadUser||!inChat()||document.hidden){ stopMakerChat(); return; }
-      loadMakerThreads(true);
+      if(!(makerThreadUser||chatOrder)||!inChat()||document.hidden){ stopMakerChat(); return; }
+      var other=(++beat)%5===0;
+      if(chatOrder||other) loadMaker(true);
+      if(!chatOrder||other) loadMakerThreads(true);
     },chatMs);
   }
   document.addEventListener('visibilitychange',function(){
     if(document.hidden) stopMakerChat();
-    else if(makerThreadUser&&inChat()){ loadMakerThreads(true); startMakerChat(); }
+    else if((makerThreadUser||chatOrder)&&inChat()){ loadMaker(true); loadMakerThreads(true); startMakerChat(); }
   });
   function makerThreadAsked(thread){
     var lines=thread.msgs||[], last=lines[lines.length-1];
@@ -3180,8 +3067,6 @@ export const OWNER_JS = `
       if(!changed('threads', makerThreads)&&quiet===true) return;
       apply=true;
       drawThreadList();
-      var waiting=makerThreads.filter(function(thread){return !thread.test&&makerThreadAsked(thread);});
-      status.textContent=!makerThreads.length?'No messages yet.':!waiting.length?'Nothing waits for your reply.':waiting.length+(waiting.length===1?' waits':' wait')+' for your reply.';
       if(makerThreadUser) drawMakerThreadLines();
     }catch(error){ nGot('threads', error); apply=failNew('threads', error)||quiet!==true; if(apply) refusal(status,error); }
     finally{ makerThreadsReading=false; if(apply) drawNeeds(); }
@@ -3189,62 +3074,172 @@ export const OWNER_JS = `
   /* 16 Nov 2026, THE MOVE TO AMBIENT (place H, Messages): A THREAD IS AMBIENT'S ROW. Waiting (theirs last) under To do, Answered under FYI, each a head over ONE list; within each what they owe
      first, then the oldest. The code over one line, the state and its age and the last line said, cut to the row (ember while it waits); Reply, a small pill, only on one waiting;
      a tap anywhere on the text opens it. 5 Nov 2026: what they owe stands in the second line. */
+  /* every conversation of the list: an account's thread (kind 'acct', key its username) and each order with a line on it (kind 'order', key its id); a purchase has none */
+  function chatOrders(){ return ((makerData&&makerData.orders)||[]).filter(function(o){ return o&&!isLot(o)&&(o.msgs||[]).some(function(m){ return m&&m.text; }); }); }
+  function chatEntries(){
+    var out=makerThreads.map(function(th){ return {kind:'acct', key:th.u, u:th.u, test:!!th.test, msgs:th.msgs||[], asked:makerThreadAsked(th)}; });
+    chatOrders().map(function(o){ return {kind:'order', key:o.id, u:o.u, test:!!o.test, msgs:(o.msgs||[]).filter(function(m){ return m&&m.text; }), asked:orderAsked(o), order:o}; })
+      .sort(function(x,y){ var a=String((x.msgs[x.msgs.length-1]||{}).at||''), b=String((y.msgs[y.msgs.length-1]||{}).at||''); return a<b?1:a>b?-1:0; })
+      .forEach(function(e){ out.push(e); });
+    return out;
+  }
+  function chatStatus(){
+    var status=document.getElementById('makerChatStatus'); if(!status) return;
+    var all=chatEntries(), waiting=all.filter(function(e){ return !e.test&&e.asked; });
+    status.textContent=!all.length?'No messages yet.':!waiting.length?'Nothing waits for your reply.':waiting.length+(waiting.length===1?' waits':' wait')+' for your reply.';
+  }
+  /* the orders were read while Messages shows: the list, the count, and the order open here are drawn again */
+  function chatOrdersRead(){
+    if(!inChat()) return;
+    drawThreadList();
+    if(chatOrder) drawOrderThreadLines();
+  }
+  /* 16 Nov 2026, THE MOVE TO AMBIENT (place H, Messages): A THREAD IS AMBIENT'S ROW. Waiting (theirs last) under To do, Answered under FYI, each a head over ONE list; within each what they owe
+     first, then the oldest. The code over one line, the state and its age and the last line said, cut to the row (ember while it waits); Reply, a small pill, only on one waiting;
+     a tap anywhere on the text opens it. 5 Nov 2026: what they owe stands in the second line. 17 Dec 2026: an order's conversation is a row of the same list, its code
+     followed by the order's reference, under the account threads of its group. */
   function drawThreadList(){
     var list=document.getElementById('makerChatList'); if(!list) return;
     list.textContent='';
+    chatStatus();
     var acc=function(u){ return sheet&&sheet[u]||null; }, owedOn=function(u){ var a=acc(u); return a&&a.flag==='owes'&&a.t?+a.t.owed||0:0; };
-    var groups=[['now','To do'],['watch','FYI']];
+    var groups=[['now','To do'],['watch','FYI']], entries=chatEntries();
     groups.forEach(function(g){
-      var rows=makerThreads.map(function(th, i){ return [th, i]; }).filter(function(x){ return (makerThreadAsked(x[0])&&!x[0].test?'now':'watch')===g[0]; })
+      var rows=entries.map(function(e, i){ return [e, i]; }).filter(function(x){ return (x[0].asked&&!x[0].test?'now':'watch')===g[0]; })
         .sort(function(x, y){ return (owedOn(y[0].u)-owedOn(x[0].u))||(x[1]-y[1]); }).map(function(x){ return x[0]; });
       if(!rows.length) return;
       var box=el('section','athreads'), ul=el('ul','amb-list amb-list--ruled');
       box.setAttribute('data-sev', g[0]); box.setAttribute('aria-label', g[1]); box.appendChild(el('h2','amb-section',g[1]));
       rows.forEach(function(th){
-        var ms=th.msgs||[], last=ms[ms.length-1]||{}, asked=g[0]==='now', who=th.test?'Practice':codeByUser(th.u), owe=owedOn(th.u), age=last.at?ageOf(last.at):'';
-        var row=el('li','amb-row athrow'), open=actOn(el('button','amb-row__main'),'chat.open',th.u), tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub athrow__line');
+        var isOrd=th.kind==='order', ms=th.msgs, last=ms[ms.length-1]||{}, asked=g[0]==='now', who=th.test?'Practice':codeByUser(th.u), owe=owedOn(th.u), age=last.at?ageOf(last.at):'';
+        var row=el('li','amb-row athrow'), open=actOn(el('button','amb-row__main'),isOrd?'chat.open-order':'chat.open',th.key), tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub athrow__line');
+        var go=function(){ if(isOrd) openOrderThread(th.key); else openMakerThread(th.u); };
         open.type='button';
-        row.setAttribute('data-thread', th.u); row.setAttribute('data-sev', g[0]); if(th.test) row.setAttribute('data-practice','');
-        ti.appendChild(whoTag(el('span','acode',who),who)); tx.appendChild(ti);
+        if(isOrd) row.setAttribute('data-order-thread', th.key); else row.setAttribute('data-thread', th.u);
+        row.setAttribute('data-sev', g[0]); if(th.test) row.setAttribute('data-practice','');
+        ti.appendChild(whoTag(el('span','acode',who),who));
+        if(isOrd) ti.appendChild(el('span','athrow__ord',' · Order '+orderRef(th.key)));
+        tx.appendChild(ti);
         sub.appendChild(el('span',asked?'amb-neg':null,(asked?'Waiting':'Answered')+(age?' '+age:'')));
         if(owe>0.004) sub.appendChild(document.createTextNode(', owes '+rmShort(owe)));
         var said=(last.by==='desk'?'You: ':'')+cut(last.text||''); if(said) sub.appendChild(document.createTextNode(' · '+said));
         tx.appendChild(sub); open.appendChild(tx); row.appendChild(open);
-        open.setAttribute('aria-label',(asked?'Waiting':'Answered')+(age?', '+age:'')+': '+who+(last.text?', '+cut(last.text):'')+(owe>0.004?', owes '+rmShort(owe):''));
-        open.addEventListener('click', function(){ openMakerThread(th.u); });
-        if(asked){ var tr=el('span','amb-row__trail'), b=aPill('Reply','chat.reply-open',th.u,true,true); b.addEventListener('click', function(){ openMakerThread(th.u); }); tr.appendChild(b); row.appendChild(tr); }
-        if(makerThreadUser===th.u){ row.setAttribute('aria-current','true'); open.setAttribute('aria-current','true'); }
+        open.setAttribute('aria-label',(asked?'Waiting':'Answered')+(age?', '+age:'')+': '+who+(isOrd?', order '+orderRef(th.key):'')+(last.text?', '+cut(last.text):'')+(owe>0.004?', owes '+rmShort(owe):''));
+        open.addEventListener('click', go);
+        if(asked){ var tr=el('span','amb-row__trail'), b=aPill('Reply',isOrd?'chat.reply-order':'chat.reply-open',th.key,true,true); b.addEventListener('click', go); tr.appendChild(b); row.appendChild(tr); }
+        if(isOrd?chatOrder===th.key:makerThreadUser===th.u){ row.setAttribute('aria-current','true'); open.setAttribute('aria-current','true'); }
         ul.appendChild(row);
       });
       box.appendChild(ul); list.appendChild(box);
     });
   }
+  /* an order's conversation opened in Messages, wherever he came from (its card on Orders, a Needs you card): the place, then the order */
+  function openOrderChat(id,box){ showPlace('customers','messages',{fresh:true, push:true}); openOrderThread(id); if(box){ var t=document.querySelector('#makerChatOpen [data-act="order.reply-text"]'); if(t) t.focus(); } }
+  function chatOrderOf(id){ return ((makerData&&makerData.orders)||[]).filter(function(o){ return o.id===id; })[0]||null; }
+  function chatShut(){
+    var root=document.getElementById('makerChatOpen'); makerThreadUser=null; chatOrder=null;
+    if(root){ root.hidden=true; root.textContent=''; var g=root.closest('.chatgrid'); if(g) g.classList.remove('open'); }
+    var n=document.getElementById('chatnone'); if(n) n.hidden=false;
+    stopMakerChat(); drawThreadList();
+  }
+  function drawOrderThreadLines(first){
+    if(!document.getElementById('makerChatLines')||!chatOrder) return;
+    var o=chatOrderOf(chatOrder); if(!o) return;
+    paintThreadLines(first,(o.msgs||[]).filter(function(m){ return m&&m.text; }),o.test?'Practice':codeByUser(o.u),'No messages yet.');
+  }
+  /* AN ORDER'S CONVERSATION, OPEN IN MESSAGES. Its head names the code, the order's reference and what it is, with a row back to the order on Orders; then the lines,
+     his quick replies, Save this line and No reply needed, and the box and Send as the pane's foot. Send is the order's move with his message, as the card's box sent it. */
+  function openOrderThread(id){
+    var o=chatOrderOf(id);
+    makerThreadUser=null; chatOrder=id;
+    var root=openThreadPane('o:'+id); if(!root) return;
+    var who=o&&o.test?'Practice':codeByUser(o?o.u:''), ah=el('div','chathead'), aw=el('div','chathead__who');
+    aw.appendChild(whoTag(el('h2','amb-section chathead__code',who+' · Order '+orderRef(id)),o&&!o.test?codeOfUser(o.u):who));
+    if(o) aw.appendChild(el('p','amb-field__hint ahead__fig',orderWhat(o)));
+    ah.appendChild(aw); root.appendChild(ah);
+    var lines=el('ol','amb-thread'); lines.id='makerChatLines'; lines.setAttribute('role','log'); lines.setAttribute('aria-label','Messages on order '+orderRef(id)); root.appendChild(lines);
+    var more=el('div','chatmore'), status=el('p','amb-field__hint msg'), quick=el('div','oquick');
+    status.setAttribute('role','status');
+    var text=el('textarea','amb-input'); text.rows=1; text.maxLength=200; text.placeholder='Answer them'; text.setAttribute('aria-label','Answer them'); actOn(text,'order.reply-text',id);
+    text.value=makerChatDrafts['o:'+id]||''; text.oninput=function(){ makerChatDrafts['o:'+id]=text.value; keepWord(); };
+    var send=el('button','amb-circle amb-circle--lg'); send.type='button'; send.appendChild(ambIcon('send')); send.setAttribute('aria-label','Send'); actOn(send,'order.reply',id);
+    var tf=threadFoot(text,send), foot=tf.foot, form=tf.form;
+    makerQuick().forEach(function(line,i){
+      makerButton(quick,[line,'order.quick-reply',i],function(){ text.value=line; makerChatDrafts['o:'+id]=line; keepWord(); },false).setAttribute('data-quick','');
+    });
+    var mk=function(words,act){ var b=el('button','amb-pill amb-pill--quiet amb-pill--sm',words); b.type='button'; actOn(b,act,id); more.appendChild(b); return b; };
+    var keep=mk('Save this line','order.quick-keep'), quiet=mk('No reply needed','order.no-reply'), toOrder=mk('Open the order','chat.order-open'), close=mk('Close','chat.close');
+    keep.setAttribute('data-keep','');
+    function keepWord(){ var t=text.value.trim().replace(/[ ]+/g,' '); keep.textContent=t&&makerQuick().indexOf(t)>=0?'Forget it':'Save this line'; }
+    keepWord();
+    root.appendChild(quick); root.appendChild(more); root.appendChild(status); root.appendChild(foot);
+    if(!o){ status.textContent='This order is being read.'; }
+    function busy(on){ send.disabled=on; quiet.disabled=on; text.disabled=on; }
+    /* 18 Dec 2026 (review): an action still in flight sends nothing and records nothing (makerAction answers undefined), so the order's last answer is never said for it */
+    function answered(done,word){ busy(false); status.textContent=done?word:done===undefined?'Another action is still sending. Send it again in a moment.':(makerSaid[id]||'Not sent. Send it again.'); }
+    async function sendIt(){
+      var cur=chatOrderOf(id), said=text.value.trim();
+      if(!cur){ status.textContent='This order is being read. Send it again in a moment.'; return; }
+      if(!said){ status.textContent='Write a reply first.'; return; }
+      busy(true); status.textContent='Sending.';
+      var done=await makerMove(cur,{message:said},'Reply sent.');
+      if(done){ text.value=''; makerChatDrafts['o:'+id]=''; keepWord(); }
+      answered(done,'Reply sent.');
+    }
+    send.onclick=sendIt; form.addEventListener('submit',function(ev){ ev.preventDefault(); sendIt(); });
+    quiet.onclick=async function(){
+      var cur=chatOrderOf(id); if(!cur) return;
+      busy(true); status.textContent='Sending.';
+      answered(await makerMove(cur,{noReply:true},'No reply needed recorded.'),'No reply needed. Noted.');
+    };
+    keep.onclick=function(){ status.textContent=makerQuickKeep(text.value); keepWord(); };
+    toOrder.onclick=function(){ orderOpener(id)(); };
+    close.onclick=chatShut;
+    drawOrderThreadLines(true); startMakerChat();
+  }
   /* 5 NOV 2026, his word: A THREAD OPENS AT ITS NEWEST LINE, as Messages does, older lines a scroll up. A line that lands while he reads the newest
      keeps him there; one that lands while he has scrolled up to read leaves him where he is (the poll redraws every line every 2 seconds). 16 Nov 2026: the lines are Ambient's Thread. */
   function drawMakerThreadLines(first){
+    var thread=makerThreads.filter(function(value){ return value.u===makerThreadUser; })[0];
+    paintThreadLines(first,thread&&thread.msgs||[],codeByUser(makerThreadUser),'');
+  }
+  /* 17 Dec 2026, one Messages tab: the lines of an account's thread and of an order's conversation are drawn by one hand, theirs named by who wrote them */
+  function paintThreadLines(first,msgs,theirs,empty){
     var root=document.getElementById('makerChatLines');
     if(!root) return;
     var box=threadBox(), end=first===true||box.scrollHeight-box.scrollTop-box.clientHeight<48, keep=box.scrollTop;
     root.textContent='';
-    var thread=makerThreads.filter(function(value){ return value.u===makerThreadUser; })[0];
-    (thread&&thread.msgs||[]).forEach(function(line){
+    msgs.forEach(function(line){
       var mine=line.by==='desk', b=el('li','amb-msg'+(mine?' amb-msg--mine':'')), meta=el('p','amb-msg__meta'), tm=el('time',null,stampDay(line.at));
       b.appendChild(el('p','amb-msg__text maker-row',line.text));
-      meta.appendChild(el('span','maker-facts',mine?'You':codeByUser(makerThreadUser)));
+      meta.appendChild(el('span','maker-facts',mine?'You':theirs));
       if(line.at){ var d=new Date(line.at); if(!isNaN(d)) tm.setAttribute('datetime',d.toISOString()); }
       meta.appendChild(tm);
       if(mine) meta.appendChild(el('span','amb-msg__state','Sent'));
       b.appendChild(meta);
       root.appendChild(b);
     });
+    if(empty&&!root.children.length) root.appendChild(el('li','amb-empty',empty));
     box.scrollTop=end?box.scrollHeight:keep;
   }
-  function openMakerThread(user){
-    makerThreadUser=user;
-    var root=document.getElementById('makerChatOpen');root.hidden=false;root.textContent='';
+  /* the pane opened for a thread or an order's conversation: shown and emptied, the list beside it marking the open one */
+  function openThreadPane(key){
+    var root=document.getElementById('makerChatOpen'); if(!root) return null;
+    root.hidden=false; root.textContent='';
     var grid=root.closest('.chatgrid'), none=document.getElementById('chatnone');
     if(grid) grid.classList.add('open'); if(none) none.hidden=true; drawThreadList();
-    root.setAttribute('data-key',user);
+    root.setAttribute('data-key',key);
+    return root;
+  }
+  /* the pane's foot, pinned: his box and Send in one compose, the pane's one main action */
+  function threadFoot(text,send){
+    var foot=el('div','amb-foot chatfoot'), form=el('form','amb-compose');
+    form.appendChild(text); form.appendChild(send); foot.appendChild(form);
+    return {foot:foot, form:form};
+  }
+  function openMakerThread(user){
+    makerThreadUser=user; chatOrder=null;
+    var root=openThreadPane(user);
     var ah=el('div','chathead'), aw=el('div','chathead__who'), ac=sheet&&sheet[user], owe=ac&&ac.flag==='owes'&&ac.t?+ac.t.owed||0:0;
     aw.appendChild(whoTag(el('h2','amb-section chathead__code',codeByUser(user)),codeOfUser(user)));
     if(owe>0.004) aw.appendChild(el('p','amb-field__hint ahead__fig','They owe '+rmShort(owe)));
@@ -3266,8 +3261,7 @@ export const OWNER_JS = `
       }catch(error){draft.storageError=error.message;}
     }
     /* after the lines what else he may do, then the answer, then the foot, pinned: his box and Send, the pane's one main action */
-    var more=el('div','chatmore'), status=el('p','amb-field__hint msg'), foot=el('div','amb-foot chatfoot'), form=el('form','amb-compose');
-    form.addEventListener('submit',function(ev){ ev.preventDefault(); });
+    var more=el('div','chatmore'), status=el('p','amb-field__hint msg');
     var text=el('textarea','amb-input');text.rows=1;text.maxLength=200;text.value=draft.text;text.placeholder='Answer them';text.setAttribute('aria-label','Answer them');
     text.setAttribute('data-thread-reply',user);actOn(text,'chat.reply');text.oninput=function(){draft.text=text.value;};
     status.setAttribute('role','status');
@@ -3276,7 +3270,8 @@ export const OWNER_JS = `
       restore=el('button','amb-pill amb-pill--quiet amb-pill--sm','Open unsent reply'),close=el('button','amb-pill amb-pill--quiet amb-pill--sm','Close');
     send.appendChild(ambIcon('send'));send.setAttribute('aria-label','Send');
     [send,quiet,restore,cancel,close].forEach(function(button){button.type='button';});
-    form.appendChild(text); form.appendChild(send); foot.appendChild(form);
+    var tf=threadFoot(text,send), foot=tf.foot, form=tf.form;
+    form.addEventListener('submit',function(ev){ ev.preventDefault(); });
     [quiet,restore,cancel,close].forEach(function(button){more.appendChild(button);});
     root.appendChild(more); root.appendChild(status); root.appendChild(foot);
     actOn(send,'chat.send');actOn(quiet,'chat.no-reply');actOn(restore,'chat.open-retained');actOn(cancel,'chat.cancel-retry');actOn(close,'chat.close');
@@ -3342,7 +3337,7 @@ export const OWNER_JS = `
         catch(error){status.textContent='Not discarded: '+error.message;}
       });
     };
-    close.onclick=function(){makerThreadUser=null;root.hidden=true;var g=root.closest('.chatgrid'),n=document.getElementById('chatnone');if(g) g.classList.remove('open');if(n) n.hidden=false;stopMakerChat();drawThreadList();};
+    close.onclick=chatShut;
     if(draft.storageError) draft.note=draft.storageError;
     else if(draft.saved&&!draft.pending) draft.note='An unsent reply is kept on this phone. Open it to send it again, or discard it.';
     makerChatState();drawMakerThreadLines(true);startMakerChat();
@@ -4629,9 +4624,6 @@ export const OWNER_JS = `
     idKind.dispatchEvent(new Event('change'));
     joinForm={kind:idKind,name:idName,place:idPlace,status:idStatus,drifts:idDrifts,filled:false,
       bench:(catalog.associates||[]).map(function(item){return item.code;})};   /* 30 Nov 2026: who may still bring a customer in (a stood-down associate is off it) */
-    /* Fable's re-check: the link is told its code only while the name is the one it sealed, so a name typed over it (in one go or after emptying) is another
-       customer and is never told; the place stays his to correct, and a nickname is put right afterwards by Amend ID */
-    idName.addEventListener('input',function(){ if(joinForm&&joinForm.name===idName) joinForm.filled=!!joinHold&&idName.value.trim()===joinHold.name; });
     var idDraft=null;
     pairDrafts.push({draft:function(){return idDraft;},clear:function(){idDraft=null;}});
     id.addEventListener('input',function(){idDraft=null;});
@@ -4672,13 +4664,8 @@ export const OWNER_JS = `
          if(geo)idBody.geo=geo;
         if(addrEnvelope)idBody.addrVault=addrEnvelope;
         if(idDraft)makerPairBody(idBody,idDraft);
-        if(joinHold&&joinForm&&joinForm.filled&&kind==='customer'){
-          joinTried[joinHold.id]=code;
-          var introBy=codeOfUser(joinHold.by); if(introBy&&(catalog.associates||[]).some(function(item){return item.code===introBy;}))idBody.introducer=introBy;   /* R3: the associate whose link brought them; their first week counts for them (30 Nov 2026: only while they are on the bench, so a stood-down associate's link still registers the customer) */
-        }
         await send('/all/maker/inputs/add-id',idBody,idDraft);
         idDraft=null;
-        var joinNote=await joinTold(name,locality,kind,code);
         idName.value='';idPlace.value='';idLink.value='';idLocal();
         if(kind!=='bucket')makerVaultRefresh();
         try{
@@ -4688,7 +4675,6 @@ export const OWNER_JS = `
         }catch(refreshError){
           idStatus.textContent='Sent. '+code+' waits under Approve, but the lists could not be refreshed: '+refreshError.message;
         }
-        if(joinNote)idStatus.textContent+=' '+joinNote;
         loadMaker();
       }catch(error){refusal(idStatus,error);}
       idBusy=false;
@@ -4832,6 +4818,8 @@ export const OWNER_JS = `
   var makerSaid={};
   function makerSay(key,text,error){
     makerSaid[key]=text;
+    /* 17 Dec 2026, one Messages tab: a reply or No reply needed sent from an order's conversation answers in that conversation's own line, never on Orders' headline */
+    if(placeNow==='customers'&&chatOrder===key&&document.getElementById('makerChatOpen')&&!document.getElementById('makerChatOpen').hidden) return;
     var line=null, list=document.getElementById(String(key).indexOf('draft:')===0?'makerDraftStatus':'makerReviewStatus');
     [].forEach.call(document.querySelectorAll('#makerReview [data-maker-say], #makerDrafts [data-maker-say], #nopen [data-maker-say]'),function(node){ if(node.getAttribute('data-maker-say')===key) line=node; });
     /* v1588 part 6 (Fable's place head review, L7): an answer for a card that has gone is shown on Orders' headline, even where the part it left is empty, and marked
@@ -5284,38 +5272,17 @@ export const OWNER_JS = `
   }
   /* replyOnly is a closed order: only his answer to their question, and no Decline, Cancel or reason */
   function makerOrderMoves(card,order,replyOnly,acts){ ordMessages(card,order); ordEnd(card,order); }
-  /* 2 Nov 2026 (his Orders canvas, page 2, answer 4): THE THREAD AND ITS COMPOSER ARE THE COUNTER'S (oThreadOf, oComposerOf in stmt/page.js): every line of
-     the order, his on the right and theirs on the left, his quick replies above the box, and Save this line and No reply needed as rows under it. Send sends
-     what the fold's Send sent, the order's move with his message, and nothing is sent empty. The fold Answer is gone: the box stands in view. */
+  /* 17 Dec 2026, his word ("all messaging and chat system streamlined in a single tab rather than at orders page and at messages tab"): THE ORDER'S CARD HOLDS NO
+     THREAD. Its conversation is a row of Messages, opened there with its quick replies, Save this line and No reply needed (openOrderThread); here one row says how
+     many lines it has, whether one of theirs waits, and the last line said, and a tap opens it in Messages. */
   function ordMessages(card,order){
-    if(isLot(order)) return;   /* 06 Dec 2026 (Vendors part 7): a purchase has no thread; its log is ordNext's */
-    var lines=((order&&order.msgs)||[]).filter(function(m){ return m&&m.text; }).map(function(m){
-      var his=m.by==='desk'; return bubble(his?'mine':'theirs',m.text,(his?'You, ':'They wrote, ')+fmtWhen(m.at),'',false);
-    });
-    var sec=oThreadOf('Messages',lines,'Messages on this order');
-    if(!lines.length) sec.appendChild(el('p','onote omsgs__none','No messages yet.'));
-    var th=sec, quick=el('div','oquick oact'), f=oComposerOf('Your line','Send'), said=f.field;
-    actOn(said,'order.reply-text'); actOn(f.sendButton,'order.reply');
-    makerQuick().forEach(function(line,i){
-      makerButton(quick,[line,'order.quick-reply',i],function(){ said.value=line; keepWord(); },false).setAttribute('data-quick','');
-    });
-    th.appendChild(quick); th.appendChild(f);
-    f.addEventListener('submit',function(ev){
-      ev.preventDefault();
-      if(!said.value.trim()) return;
-      makerMove(order,{message:said.value.trim()},'Reply sent.');
-    });
-    var rows=aGroup(null,'omsgs__rows');
-    var keep=aActBtn(rows,['Save this line','order.quick-keep'],function(){
-      makerSay(order.id,makerQuickKeep(said.value));
-      keepWord();
-    });
-    keep.setAttribute('data-keep','');
-    function keepWord(){ var t=said.value.trim().replace(/[ ]+/g,' '); keep.textContent=t&&makerQuick().indexOf(t)>=0?'Forget it':'Save this line'; }
-    said.addEventListener('input',keepWord);
-    aActBtn(rows,['No reply needed','order.no-reply'],function(){ makerMove(order,{noReply:true},'No reply needed recorded.'); });
-    sec.appendChild(rows);
-    card.appendChild(sec);
+    if(isLot(order)) return;   /* 06 Dec 2026 (Vendors part 7): a purchase has no conversation */
+    var lines=((order&&order.msgs)||[]).filter(function(m){ return m&&m.text; }), last=lines[lines.length-1], asked=orderAsked(order);
+    var sec=el('section','omsgs amb-stack'), g=aGroup(null,'omsgs__rows');
+    var n=lines.length, said=!n?'No messages yet.':(asked?'Waiting for your reply':n+(n===1?' message':' messages'))+(last?' · '+(last.by==='desk'?'You: ':'')+cut(last.text):'');
+    var row=aOpens('Messages',said,'order.messages',order.id);
+    row.addEventListener('click',function(){ openOrderChat(order.id); });
+    g.add(row); sec.appendChild(g); card.appendChild(sec);
   }
   /* his decision 4 of 11 Oct 2026: a Decline or a Cancel asks on the page's Sheet, and the reason is asked there, on tiles. 2 Nov 2026 (his canvas): what
      ends the order is an ember row at the card's end, last, alone in its list */
@@ -5905,7 +5872,6 @@ export const OWNER_JS = `
       makerOtherInputs(box,catalog,refreshMakerTradeCatalog);
       formsDress(box);
       applyRepay(); applyAmend(); applyTip(); applyForm(); applyAdd();
-      joinApply();   /* a join waiting to be added fills New customer and opens it once the forms stand */
     }catch(error){ if(!wait.isConnected) box.prepend(wait); refusal(note,error); note.dataset.retry='true';
       makerButton(wait,['Try again','record.retry'],function(){ box.removeAttribute('data-read'); while(box.children.length) box.lastChild.remove(); loadMakerInputs(); }); }
     finally{ sweep(); }
@@ -5919,7 +5885,7 @@ export const OWNER_JS = `
      The newest read wins, so a slow one never draws over a fresher. */
   var reviewReading=false, makerGen=0;
   async function loadMaker(quiet){
-    if(placeNow!=='orders'&&placeNow!=='needs') return;
+    if(placeNow!=='orders'&&placeNow!=='needs'&&!inChat()) return;
     var poll=quiet===true;
     if(poll&&(reviewReading||(placeNow!=='needs'&&(makerBusy||dirty.makerReview||Object.keys(makerCashHeld).length)))) return;
     var gen=++makerGen, apply=false, status=document.getElementById('makerReviewStatus'), rows=document.getElementById('makerDraftStatus');
@@ -5938,7 +5904,7 @@ export const OWNER_JS = `
       if(!changed('review', reading)&&poll) return;
       apply=true;
       makerCashReconcile(reading);makerData=reading;
-      drawMaker();
+      drawMaker(); chatOrdersRead();
     }catch(error){
       if(gen!==makerGen) return;
       nGot('review', error); apply=failNew('review', error)||!poll;
@@ -6284,7 +6250,7 @@ export const OWNER_JS = `
     /* 11 Dec 2026: Paid opens the order, then its Paid sheet over it, given back to the card's pill */
     if(main==='Paid'){ openOrder(e.id); var pb=document.querySelector('#makerReview [data-act="order.paid"][data-key="'+e.id+'"]'); if(pb) paidOpen(o,pb); return; }
     /* 2 Nov 2026: the box stands in view on the card, so Message opens the order at it */
-    if(main==='Message'){ openOrder(e.id); ordFocus={id:e.id, at:'[data-act="order.reply-text"]'}; focusOrderAt(); if(!reviewReading) ordFocus=null; return; }
+    if(main==='Message'){ openOrderChat(e.id,true); return; }   /* 17 Dec 2026: Message answers the order in Messages, its box in focus */
     /* Agree reads its figures on the card; a collection is made ready at one of his points, chosen on the card's Sheet; two payments are read on the card */
     /* 28 Oct 2026 (Fable): a claim past what is owed is Already recorded, which books nothing; it is answered on the card, its Sheet saying so beside Not found */
     if(main==='Agree'||main==='Offer'||(main==='Ready'&&o.mode!=='deliver')||(main==='Received'&&(ordPays(o).length!==1||payOnBook(o,ordPays(o)[0])))){ openOrder(e.id); return; }
@@ -9083,187 +9049,8 @@ export const OWNER_JS = `
     if(error) refusal(line,error); else line.textContent=text;
     if(line.scrollIntoView) line.scrollIntoView({block:'nearest'});
   }
-  async function loadLinks(quiet){
-    var poll=quiet===true;
-    if(!poll) moved=null;
-    linksBusy=true;
-    try{
-      var jd=await readJoins();
-      var j=await refs('/all/refs'); nGot('links');
-      var diff=changed('links',[j.refs])||jd;
-      links=j.refs||[]; linksRead=true;
-      if(diff||!poll){ drawLinks(); drawJoins(); drawNeeds(); joinsDrive(); if(!poll){ say(''); linkSay(''); } }
-    }
-    catch(e){ nGot('links', e); if(!poll) sayFail(e); }
-    finally{ linksBusy=false; }
-  }
-  /* 11 Oct 2026: A MOVE ON A LINK IS SENT ONCE. While it is out the card's move buttons are off, on Needs you and on Links,
-     and a second tap, on a button a redraw put in their place, sends nothing. */
-  var moving={};
-  function moveLock(id, on){
-    [].forEach.call(document.querySelectorAll('[data-link="'+id+'"] button[data-move], [data-need="l:'+id+'"] button[data-move], [data-pane="l:'+id+'"] button[data-move]'), function(b){ b.disabled=on; });
-  }
-  async function moveLink(r, how){
-    if(moving[r.id]) return;
-    moving[r.id]=true; moveLock(r.id, true);
-    linkSaid=null;
-    try{
-      /* THE BODY IS WHAT MAKES IT A POST (24 Sep 2026): refs() sends a GET when it is given none,
-         and every move on a link is a POST-only route, so Approve, Decline, Withdraw and Restore all
-         came back 405 and nothing moved. */
-      var j=await refs('/all/refs/'+r.id+'/'+how, {});
-      for(var i=0;i<links.length;i++) if(links[i].id===j.ref.id) links[i]=j.ref;
-      /* UX8: the tap is answered in one line on the card, read off the link as the site now holds it, and the
-         card is brought into view in the group it has moved to */
-      var opens=!j.ref.revoked&&j.ref.approved!==false;
-      moved={id:j.ref.id, t:({approve:'Approved.',decline:'Declined.',revoke:'Withdrawn.',restore:'Restored.'}[how]||'Done.')
-        +(opens?' It opens now.':' It stays shut.')};
-      drawLinks(); drawNeeds(); say('');
-      var mc=document.querySelector('[data-link="'+j.ref.id+'"]');
-      if(mc&&mc.scrollIntoView&&!oLinks.hidden) mc.scrollIntoView({block:'center'});
-    }catch(e){ linkSaid={id:r.id, t:e.message, bad:true, err:e}; drawLinks(); drawNeeds(); say(''); }
-    finally{ delete moving[r.id]; moveLock(r.id, false); }
-  }
-  /* ---- JOIN LINKS (plan version 5, his answers E to E2 of 02 Nov 2026; stmt/join.js) ------------------------------------------------
-     An associate asks for a link for ONE person; he approves it here beside the guest links; the referee's page seals a name and a place to the slip key
-     (info 'salt-join v1') and sends it once. A join in state sent is a To do card, Add them: the one unlock opens the seal and Record's New customer is
-     filled with the name and the place, kind Customer, and he adds the ID as ever. When that Add ID is sent the join is told its code (state added), and
-     once the code has an account on the sheet this page mints the hand-over as Show a code does and files it for the referee's page (once a join a load).
-     The name lives in page memory (joinHold) until the lock, and goes nowhere but into the Add ID form's sealed vault envelope. */
-  var joins=[], joinsRead=false, joinHold=null, joinWant=null, joinForm=null, joinHanded={}, joinSaid={}, joinMoving={}, joinTried={};
-  function joinWaiting(r){ return r.approved===false&&r.declined!==true&&!r.revoked; }
-  function joinWord(r){ return r.revoked?'Withdrawn':r.declined===true?'Declined':r.approved===false?'Waiting':({open:'Open',sent:'Sent',added:'Added',keyed:'Signing in',spent:'Used'}[r.state]||'Open'); }
-  function joinPut(j){ for(var i=0;i<joins.length;i++) if(joins[i].id===j.id){ joins[i]=j; return; } joins.unshift(j); }
-  async function readJoins(){
-    try{ var j=await refs('/all/joins'); nGot('joins'); var was=changed('joins',[j.joins]); joins=j.joins||[]; joinsRead=true; return was; }
-    catch(e){ nGot('joins', e); return false; }
-  }
-  function drawJoins(){
-    var box=document.getElementById('jlist'); if(!box) return;
-    box.textContent='';
-    if(!joins.length) return;
-    var group=el('section','agroup glinks'), list=el('ul','amb-list amb-list--ruled');
-    group.setAttribute('aria-label','Join links');
-    group.appendChild(el('h2','amb-section ghead','Join links')); group.appendChild(list);
-    joins.forEach(function(r){
-      var who=codeByUser(r.by), waiting=joinWaiting(r), key='jl:'+r.id;
-      var row=el('li','amb-row glrow'), tx=el('span','amb-row__text'), sub=el('span','amb-row__sub'), age=waiting?ageOf(r.made):stampDay(r.made);
-      row.setAttribute('data-join', r.id);
-      tx.appendChild(el('span','amb-row__title','Join link from '+who));
-      sub.appendChild(el('span',waiting?'amb-neg':null,joinWord(r))); sub.appendChild(document.createTextNode(age?', '+age:'')); tx.appendChild(sub); row.appendChild(tx);
-      var tr=el('span','amb-row__trail');
-      if(waiting){
-        var ap=aPill('Approve','join.approve',key,true,true), de=aPill('Decline','join.decline',key,true,true);
-        ap.setAttribute('data-move',''); de.setAttribute('data-move','');
-        ap.disabled=de.disabled=!!joinMoving[r.id];
-        ap.addEventListener('click', function(){ moveJoin(r,'approve'); }); de.addEventListener('click', function(){ moveJoin(r,'decline'); });
-        tr.appendChild(ap); tr.appendChild(de);
-      }else if(r.approved===true&&!r.revoked&&r.state!=='spent'){
-        var wd=aPill('Withdraw','join.withdraw',key,true,true); wd.setAttribute('data-move',''); wd.disabled=!!joinMoving[r.id];
-        wd.addEventListener('click', function(){ moveJoin(r,'revoke'); });
-        tr.appendChild(wd);
-      }
-      if(tr.firstChild) row.appendChild(tr);
-      list.appendChild(row);
-      if(joinSaid[r.id]){ var n=el('li','oask'); n.setAttribute('role','status'); n.appendChild(el('p','amb-field__hint nnote bad amb-neg',joinSaid[r.id])); list.appendChild(n); }
-    });
-    box.appendChild(group);
-  }
-  async function moveJoin(r, how){
-    if(joinMoving[r.id]) return;
-    joinMoving[r.id]=true; delete joinSaid[r.id]; drawJoins();
-    try{
-      var j=await refs('/all/joins/'+r.id+'/'+how, {});
-      joinPut(j.join); joinSaid[r.id]=({approve:'Approved, and it opens now.',decline:'Declined, and it stays shut.',revoke:r.state==='open'?'Withdrawn.':'Withdrawn, so they need a new link.'}[how]||'Done.');
-    }catch(e){ joinSaid[r.id]=e.message; }
-    delete joinMoving[r.id]; drawJoins(); drawNeeds();
-  }
-  /* a join in state sent: the referee's form is in, waiting on his Add ID */
-  function joinNeed(r){
-    var who=codeByUser(r.by);
-    return item('now','accounts','Customer','j:'+r.id, r.sentAt||r.made, {who:who, title:'New customer from '+who,
-      why:'Add them from the name and place they sent, and they sign in by themselves.', open:(wide()?function(){}:null)}, function(c){
-      if(joinNamed(r)) mainButton(c,'Send its code','need.join-told','j:'+r.id, function(){ joinTell(r.id, joinTried[r.id]); });
-      else mainButton(c,'Add them','need.join-add','j:'+r.id, function(){ joinAdd(r, this); });
-      if(joinSaid[r.id]){ var n=noteOf(c); n.textContent=joinSaid[r.id]; n.className+=' bad'; }
-    });
-  }
-  /* added, and waiting for the account or for its hand-over to be filed: FYI, no button */
-  function joinSignNeed(r){
-    var t='Signing in '+(r.code||'the new customer');
-    return item('watch','accounts','Customer','js:'+r.id, r.addedAt||r.made, {who:r.code||'Customer', title:t, counts:false,
-      why:'Their account opens once the Add ID is approved and folded, and then they sign in by themselves.', open:(wide()?function(){}:null)}, function(c){
-      if(joinSaid[r.id]){ var n=noteOf(c); n.textContent=joinSaid[r.id]; n.className+=' bad'; }
-    });
-  }
-  function joinAdd(r, from){
-    delete joinSaid[r.id]; joinWant=r.id;
-    if(!makerVault){ vaultAsk(from); return; }
-    joinOpenNow();
-  }
-  /* the seal opened with the slip key the one unlock holds, then Record's New customer filled (joinApply) */
-  async function joinOpenNow(){
-    var id=joinWant; if(!id||!makerVault) return; joinWant=null;
-    var r=joins.filter(function(x){ return x.id===id; })[0];
-    try{
-      if(!r||r.state!=='sent'||!r.seal) throw new Error('That join is not waiting any more.');
-      if(!makerVault.slip) throw new Error('No slip key is filed.');
-      var plain=await makerSealedOpen(makerVault.slip, r.seal, 'salt-join v1'), p=null;
-      try{ p=JSON.parse(new TextDecoder().decode(plain)); }catch(x){ p=null; }
-      if(!p||typeof p.name!=='string'||typeof p.place!=='string'||!p.name.trim()||!p.place.trim()) throw new Error('It holds nothing this page reads.');
-      if(!makerVault) return;
-      joinHold={id:r.id, by:r.by, name:p.name.trim().slice(0,60), place:p.place.trim().slice(0,60)};
-    }catch(e){ if(r) joinSaid[id]='Could not open it: '+e.message; drawNeeds(); return; }
-    formWake('new-customer');
-    joinApply();
-  }
-  function joinApply(){
-    var f=joinForm; if(!joinHold||!f||!f.name.isConnected) return;
-    f.kind.value='customer'; f.kind.dispatchEvent(new Event('change',{bubbles:true}));
-    f.name.value=joinHold.name; f.place.value=joinHold.place;
-    (f.drifts||[]).forEach(function(d){ if(d.product==='salt'){ d.select.value='0.3'; d.select.dispatchEvent(new Event('change',{bubbles:true})); } });   /* 11 Nov 2026: a new customer starts at +30% */
-    f.name.dispatchEvent(new Event('input',{bubbles:true})); f.place.dispatchEvent(new Event('input',{bubbles:true}));
-    f.filled=true; f.status.textContent='Filled from the join link of '+codeByUser(joinHold.by)+(codeOfUser(joinHold.by)&&(f.bench||[]).indexOf(codeOfUser(joinHold.by))>=0?', their first week counting for them':'')+'; check them, then add.';
-    openForm('new-customer');
-  }
-  /* the lock lets the name go: the held copy, and the form fields it filled */
-  function joinForget(){
-    joinHold=null; joinWant=null;
-    if(joinForm&&joinForm.filled){ joinForm.filled=false; joinForm.name.value=''; joinForm.place.value=''; joinForm.status.textContent=''; }
-  }
-  /* his Add ID went through for what the join filled: the join is told the code, never a name. Answers a sentence to add to the form's line, or '' */
-  async function joinTold(name, locality, kind, code){
-    if(!joinHold||!joinForm||!joinForm.filled||kind!=='customer') return '';
-    var id=joinHold.id; joinHold=null; joinForm.filled=false;
-    return joinTell(id, code);
-  }
-  async function joinTell(id, code){
-    try{ var j=await refs('/all/joins/'+id+'/added', {code:code}); joinPut(j.join); delete joinSaid[id]; delete joinTried[id]; drawJoins(); drawNeeds(); return 'The join link has its code.'; }
-    catch(e){ joinSaid[id]='Its code was not told to the link: '+e.message; drawNeeds(); return 'The join link was not told its code: '+e.message; }
-  }
-  /* an Add ID tried for a join stays in joinTried (a code, not a name) though its send or its word to the link was lost; once the unlocked vault names that
-     code the Add ID is in, and the card offers Send its code, the link told as joinTold would have */
-  function joinNamed(r){
-    var code=joinTried[r.id], names=makerVault&&makerVault.names;
-    return r.state==='sent'&&!!code&&!!names&&Object.hasOwn(names,code);
-  }
-  /* once the code has an account on the sheet, the hand-over is minted as Show a code mints it and filed for the page that sent the form; once a join a load */
-  function joinsDrive(){
-    if(!joinsRead||!sheet) return;
-    joins.forEach(function(r){
-      if(r.state!=='added'||!r.code||joinHanded[r.id]||r.approved!==true||r.declined===true||r.revoked) return;
-      var a=sheetRows.filter(function(x){ return x.code===r.code&&x.account; })[0]; if(!a) return;
-      joinHanded[r.id]=true; joinSignIn(r, a);
-    });
-  }
-  async function joinSignIn(r, a){
-    try{
-      var k=await keyFor(a);
-      var j=await refs('/all/joins/'+r.id+'/handover', {u:a.username, token:k.token, wrap:k.wrap});
-      k=null; joinPut(j.join); delete joinSaid[r.id];
-    }catch(e){ joinSaid[r.id]='Not signed in: '+e.message; }
-    drawJoins(); drawNeeds();
-  }
+  /* the Add ID form's fields, for New customer's title and its kind (the join links that filled it are gone, 17 Dec 2026) */
+  var joinForm=null;
   /* ---- NEEDS YOU, THE INBOX (S9 9.1, and Phase 1b of 11 Oct 2026) ------------------------------------
      His home: every thing that waits on him, one card each on the system's Action recipe (salt-action, coloured by --salt-sev), ranked
      Now, Soon, Watch and oldest first in each. NOW is a customer waiting: an order placed, a payment they say they sent (on an order or
@@ -9273,13 +9060,13 @@ export const OWNER_JS = `
      A card is its kind word, who (the code), what, its age, one Open that goes to the detail, and, only where the page already has that
      exact action as one tap, one filled pill that calls the same function with the same guards. A card is titled by what to do, verb first (17 Oct 2026).
      A MONEY TAP ASKS ONCE ON THE CARD, then calls the order or claim card's own send (orderReceived, sendClaimAnswer); Agree, which needs the delivery and the window, and Cash
-     open the full card in Orders. Read off what the places read anyway (/all/sheet, /all/refs, the
+     open the full card in Orders. Read off what the places read anyway (/all/sheet, the
      review, the claims, the threads, the hours and the notice). A tap is answered on its own card. */
   /* 22 Oct 2026, his names: TO DO is his to act, PENDING the customer's (money they owe past its term, an offer of his waiting on their yes), FYI
      nothing to do (an override in force, a notice set). The ids stay now, soon and watch. Each group always open, with no count and no fold. */
   var SEVS=[['now','To do'],['soon','Pending'],['watch','FYI']], SEVC={now:'copper',soon:'brass',watch:'mist'}, NEED_MS=5000;   /* R4, his yes of 19 Oct 2026 (D12): was 30000; a tick that finds the same answer draws nothing */
-  var NEED_SRC=[['sheet','accounts'],['links','links'],['review','orders and rows'],['claims','payments'],['threads','messages'],['hours','hours'],['notice','the notice'],['book','what is owed']];
-  var nlist=document.getElementById('nlist'), nCount=document.getElementById('nCount'), linksRead=false, linksBusy=false;
+  var NEED_SRC=[['sheet','accounts'],['review','orders and rows'],['claims','payments'],['threads','messages'],['hours','hours'],['notice','the notice'],['book','what is owed']];
+  var nlist=document.getElementById('nlist'), nCount=document.getElementById('nCount');
   var nFoldOpen={}, nKind='all', nSrc={}, nSeen={}, needN=0, needsAt=0, needsReading=false, needsTimer=null, makerNotice=null, shopReading=false;
   /* each source says it was read, or why it was not, so a read that failed is never taken for an empty inbox */
   function nGot(name, err){ nSrc[name]=err?String(err.message||err):'ok'; if(!err) delete nSeen[name+'!']; }
@@ -9588,16 +9375,12 @@ export const OWNER_JS = `
     var sig=it.belowSig();
     if(force||(low.getAttribute('data-sig')!==sig&&!nopenInUse())){ low.textContent=''; low.setAttribute('data-sig', sig); it.below(low); }
   }
-  /* the standing link for strangers is what an ID with no account is shown */
-  function strangerLink(){
-    return links.filter(function(r){ return r.standing&&!r.revoked; })[0]||null;
-  }
   /* A LINK SIGNS THEM IN IN TWO TAPS: the first makes it, the second shares it, so the share sheet never
      waits on a key derivation and a round trip inside one tap (the plan's must-not-ship list).
      S9 fix: WHAT A CARD HAS MADE OUTLIVES A REDRAW. Needs you is drawn afresh on every move, tick and read, and
      the made link and the open Silver link lived in the card, so a redraw put the button back to Send a sign-in
      link (the next tap minting a second) and took the code off the screen. They are kept here by username. */
-  var madeLink={}, silverOpen={};
+  var madeLink={};
   /* S9 fix: A LINK THAT HAS LEFT THE PAGE IS NEVER THE ONE KEPT. Sign out everywhere spares the link this page holds
      (linkId), so a link shared or copied, from any card, is dropped here and the next tap makes a fresh one (his decision 7
      of 11 Oct 2026: nothing is made unasked, so retire makes none); a forwarded link is then ended with the rest. */
@@ -9633,21 +9416,6 @@ export const OWNER_JS = `
     });
     return b;
   }
-  function linkNeed(r){
-    var who=codeByUser(r.by), done=moved&&moved.id===r.id;
-    return item('now','accounts','Link','l:'+r.id, r.made, {who:who, head:'Approve ', rest:"'s guest link", what:'Made '+when(r.made),
-      why:'A link for a friend. It opens nothing until you approve it.', open:goPlace('customers','links'), counts:waitingLink(r)&&!done}, function(c){
-      if(done){ noteOf(c).textContent=moved.t; return; }
-      var ap=pill(['Approve','need.link-approve']), de=ghost(['Decline','need.link-decline']);
-      ap.setAttribute('data-move',''); de.setAttribute('data-move','');
-      /* a card drawn while a move on its link is out (the open card beside the list) is off with the rest */
-      ap.disabled=de.disabled=!!moving[r.id];
-      ap.addEventListener('click', function(){ moveLink(r,'approve'); });
-      de.addEventListener('click', function(){ moveLink(r,'decline'); });
-      c._add(ap); c._add(de);
-      saidOn(r, noteOf(c));
-    });
-  }
   /* WHAT THE BRAKE KNOWS. It refuses the address the misses came from, which may be anybody holding the username, so the card says "Locked out until
      HH:MM" (the glossary's words, 12 Oct 2026, over S9's older "an address is refused") and offers the sign-in link that lets the customer in if it was
      them. The brake holds fifteen minutes from its last miss (the Worker's FAIL_TTL), so its age is read back from the moment it lets go. */
@@ -9665,28 +9433,10 @@ export const OWNER_JS = `
   function bareNeed(a){
     return item('now','accounts','Account','n:'+a.username, '', {who:a.code||a.username, u:a.username, head:'Set up ', rest:"'s account", what:'No account yet', why:waitLine(),
       open:function(){ openNeed(a.username); }}, function(c){
-      silverOn(a, c, 'need');
+      /* 17 Dec 2026: links are removed, so the guest price list's Show is gone; the card's one action opens the account to set it up */
+      var go=pill(['Set up','need.set-up']); go.setAttribute('aria-label','Set up the account');
+      go.addEventListener('click', function(){ openNeed(a.username); }); c._add(go);
     });
-  }
-  function silverOn(a, c, at){
-    var sh=pill(['Show',at+'.show-link']); sh.setAttribute('aria-label','Show the guest price list');
-    c._add(sh);
-    var note=noteOf(c);
-    function openSilverOn(){
-      var r=strangerLink();
-      if(!r){ note.textContent='The guest link is not made yet. Open Links once, then try again.'; return; }
-      silverOpen[a.username]=true;
-      var box=el('figure','amb-codeframe glink'), fld=el('div','amb-codeframe__field'), img=document.createElement('img'), cp=ghost(['Copy link',at+'.copy-link']), cap=el('figcaption','amb-codeframe__caption');
-      cap.appendChild(el('code','gu',r.url));
-      img.src=r.qr; img.alt='QR to the guest price list'; img.width=180; img.height=180; fld.appendChild(img); box.appendChild(fld); box.appendChild(cap);
-      cp.addEventListener('click', async function(){
-        try{ await navigator.clipboard.writeText(r.url); note.textContent='Copied.'; }catch(e){ note.textContent='Copy failed.'; }
-      });
-      box.appendChild(cp);
-      if(c._grow) c._grow(); c._body.insertBefore(box, note); sh.disabled=true;
-    }
-    sh.addEventListener('click', openSilverOn);
-    if(silverOpen[a.username]) openSilverOn();
   }
   function sendAt(rows){ return rows.map(function(a){ return a.issued||''; }).filter(Boolean).sort()[0]||''; }
   function sendNeed(rows){
@@ -10075,8 +9825,9 @@ export const OWNER_JS = `
       /* a question of theirs on the order that he has not answered (the Worker's awaitingAnswer), as an account's thread is Now when asked */
       if(orderAsked(o)){
         var last=o.msgs[o.msgs.length-1];
-        L.push(item('now','messages','Message','om:'+o.id, last.at, {who:who, head:'Reply to ', what:cut(last.text), why:'On their order.', practice:t, open:to, order:o.id}, function(c){
-          mainButton(c,'Reply','need.reply','om:'+o.id, to);
+        var chatTo=function(){ openOrderChat(o.id); };   /* 17 Dec 2026: an order's conversation is answered in Messages */
+        L.push(item('now','messages','Message','om:'+o.id, last.at, {who:who, head:'Reply to ', what:cut(last.text), why:'On their order.', practice:t, open:chatTo, order:o.id}, function(c){
+          mainButton(c,'Reply','need.reply','om:'+o.id, chatTo);
         }));
       }
       if(pays.length){
@@ -10105,9 +9856,6 @@ export const OWNER_JS = `
     if(owed) owed.money.forEach(function(m){ if(m&&m.rows&&m.rows.length) L.push(moneyNeed(m)); });
     if(owed) owed.goods.forEach(function(r){ if(r&&r.rid) L.push(goodsNeed(r)); });
     unsentList().forEach(function(u){ L.push(unsentNeed(u)); });
-    /* a link he has just moved stays where he tapped it, saying what happened, and is no longer counted */
-    links.filter(function(r){ return waitingLink(r)||(moved&&moved.id===r.id&&!r.standing&&r.by); }).forEach(function(r){ L.push(linkNeed(r)); });
-    joins.forEach(function(r){ if(r.revoked||r.declined===true) return; if(r.state==='sent') L.push(joinNeed(r)); else if(r.state==='added') L.push(joinSignNeed(r)); });
     real.filter(function(a){ return a.account===false; }).forEach(function(a){ L.push(bareNeed(a)); });
     var fresh=real.filter(function(a){ return a.account&&!a.sent&&!(a.seen&&a.seen.opens); });
     if(turn||fresh.length) L.push(turn?turnCard(fresh.length>0):sendNeed(fresh));
@@ -10130,7 +9878,8 @@ export const OWNER_JS = `
   function drawCounts(items){
     setCount('needs', items.filter(function(i){ return i.sev==='now'&&!i.practice&&i.counts; }).length);
     setCount('orders', ordOpenCount());
-    setCount('customers', makerThreads.filter(function(t){ return !t.test&&makerThreadAsked(t); }).length+links.filter(waitingLink).length);
+    /* 17 Dec 2026: every conversation waiting on him, an account's and an order's, is the count on Customers, where Messages is */
+    setCount('customers', chatEntries().filter(function(e){ return !e.test&&e.asked; }).length);
     barLive(draftGroups(pendingRows()).length);
   }
   /* 21 Oct 2026 (his word, the bar was bare) to 15 Nov 2026: the bar's chips went with the bar. What waits is the tab counts (setCount), so
@@ -10407,7 +10156,6 @@ export const OWNER_JS = `
     if((sheet||nSrc.sheet)&&!sheetBusy) jobs.push(loadSheet(true));
     /* 13 Nov 2026 (the price band's version 3): the regulars who need a word and the week's new buyers, read with the Desk's catalogue once and on a Retry, never on the poll's tick; a failed read keeps what was read and says nothing (it is not what he waits on) */
     if(!TESTING&&(!tick||!buyersRead)) jobs.push(readBuyers());
-    if((linksRead||nSrc.links)&&!linksBusy) jobs.push(loadLinks(true));
     /* 22 Oct 2026: the poll's tick reads the stock again (Stock by book), a failure keeping what was read */
     if(tick&&glanceStock&&!glanceStockOut) jobs.push(refs('/all/maker/stock').then(function(j){ glanceStock=j; drawGlanceAll(); redrawLead(); },function(){}));
     Promise.all(jobs).then(function(){ needsAt=Date.now(); }, function(){}).then(function(){ needsReading=false; if(!tick||needSig()!==sig0) redrawLead(); });
@@ -10449,6 +10197,8 @@ export const OWNER_JS = `
   function needsRetime(){ if(needsTimer!==null){ clearInterval(needsTimer); needsTimer=null; } needsWatch(); }
   function ownerLiveEvent(m){
     if(m.k==='thread'&&inChat()&&!document.hidden) loadMakerThreads(true);
+    /* 18 Dec 2026 (the one Messages tab, review): an order's conversation lives in Messages now, so an order's event reads the orders there at once */
+    if(m.k==='order'&&inChat()&&!document.hidden) loadMaker(true);
     if((placeNow==='needs'||placeNow==='orders')&&!document.hidden) tickPlace(); else liveDirty=true;
   }
   if(LIVE_ON){
@@ -10456,29 +10206,6 @@ export const OWNER_JS = `
       up:function(){ NEED_MS=LIVE_NET_MS; chatMs=LIVE_NET_MS; needsRetime(); if(makerThreadTimer!==null) startMakerChat(); if(liveOwnerHad) ownerLiveEvent({k:'order'}); liveOwnerHad=true; },
       down:function(){ NEED_MS=NEED_BASE; chatMs=2000; needsRetime(); if(makerThreadTimer!==null) startMakerChat(); },
       event:ownerLiveEvent });
-  }
-  document.getElementById('gmake').addEventListener('click', async function(){
-    var b=this, intro=document.getElementById('gintro').value,
-        label=document.getElementById('glabel').value;
-    if(!String(intro||'').trim()){ linkSay('Name the customer whose friend it is.','bad'); return; }
-    b.disabled=true; linkSay('Making it...','wait');
-    try{
-      var j=await refs('/all/refs', {introducer:intro, label:label});
-      links.unshift(j.ref); openLinks[j.ref.id]=true; drawLinks();
-      document.getElementById('glabel').value='';
-      document.getElementById('gintro').value='';
-      linkSay('Made. The QR opens it.');
-      /* the new link is drawn among the older ones, below the standing five: it is brought into view, as the answer is */
-      var fresh=document.querySelector('#glist [data-link="'+j.ref.id+'"]'); if(fresh&&fresh.scrollIntoView) fresh.scrollIntoView({block:'nearest'});
-    }catch(e){ linkSay(e.message,'bad',e); }
-    b.disabled=false;
-  });
-  /* 13 Oct 2026 (stress, Medium): Make a link answers under its button (#gmsg), not on the page's one line at the foot of Customers, 4,000px away */
-  function linkSay(t,cls,error){
-    var m=document.getElementById('gmsg'); if(!m) return;
-    m.textContent=t||''; m.className='msg osaid'+(cls?' '+cls:'');
-    if(error) withDetails(m,error);
-    if(t&&m.scrollIntoView) m.scrollIntoView({block:'nearest'});
   }
   /* ---- THE ASSOCIATES REPORT CARD (v691) ------------------------------------------------------
      One card an associate, per book: what they bought, what they sold for him, what they brought
@@ -10824,7 +10551,7 @@ export const OWNER_JS = `
   document.querySelector('[data-act="acct.new"]').addEventListener('click', function(){ newParty('customer'); });
   showPlace('needs','',{fresh:true});
   /* the home itself needs the account list and the links: Needs you is read off both (S9 9.1) */
-  if(!TESTING){ loadSheet(); loadLinks(); loadVendors(true); }
+  if(!TESTING){ loadSheet(); loadVendors(true); }
   /* an address he opened the page on (#orders, #customers/links, the old #maker): the place it names, over the home */
   if(location.hash){
     var first=addrOf(location.hash);

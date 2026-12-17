@@ -201,35 +201,6 @@ export async function exampleDeskSay(env, u, body) {
   return fixtureThreadMove(env, fixtureThreadArgs(u, fix, "desk", body));
 }
 
-/** The fixture's links beside their own, for /my/refs. */
-export async function examplesRefs(env, u) {
-  const fix = await fixNow(env, u);
-  return (fix && fix.refs) || [];
-}
-/* A LINK A TEST ACCOUNT MINTS is the fixture's, waiting on him as an associate's does, and never a g: record: a real one
-   would wait in Salt Admin's count and outlive the account. Its id holds an l, which no real link's can. Null with no
-   fixture, when the account is no associate and Links is not open to it. */
-export async function exampleMint(env, u, max) {
-  const fix = await fixNow(env, u);
-  if (!fix) return null;
-  const refs = fix.refs = fix.refs || [];
-  if (refs.filter((r) => !r.revoked).length >= max) return { full: true };
-  const d = () => "23456789"[crypto.getRandomValues(new Uint8Array(1))[0] % 8];
-  const rec = { id: "ex" + d() + d() + "-lnk" + d(), made: new Date().toISOString(), opens: 0, last: null, approved: false };
-  refs.push(rec);
-  await keep(env, u, fix);
-  return { ref: rec };
-}
-/** One of the fixture's links withdrawn, as an associate withdraws their own; null when it is not one. */
-export async function exampleRevoke(env, u, id) {
-  const fix = await fixNow(env, u);
-  const r = fix && (fix.refs || []).find((x) => x.id === id);
-  if (!r) return null;
-  r.revoked = true;
-  await keep(env, u, fix);
-  return { ref: r };
-}
-
 /** The INVENTED pay details the sheet shows a test account (06 Nov 2026): the fixture's `pay` = {accounts: [{key, payload, acct, bank, biller, ref1}], down: {key: bool}},
  *  the accounts through the same whitelist as Salt QR's file (a payload must still pass its checksum), `down` only real booleans, and
  *  {accounts: [], down: null} with no fixture. Salt QR is never read for a test account, so none of his payloads, numbers or codes can reach one. */

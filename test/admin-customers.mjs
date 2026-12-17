@@ -1,7 +1,7 @@
 /* test/admin-customers.mjs: CUSTOMERS AS ROWS (the layout rework, 14 Oct 2026). Each check is red under its own mutation (test/admin-customers.mutations.json).
  *   A  an account row is a settings row (2 Nov 2026, his Customers canvas; Needs you's card from 25 Oct): its state and age, its one way as a lit ghost, its sum; the row's text is the tap
  *   B  a filter with no account in its state is dimmed and cannot be chosen (22 Nov 2026, the place head: the filters are the choices of a pull-down menu beside the find field)
- *   C  a guest link is one row: its address, QR and moves are inside a shut details, opened by its summary; a withdrawn link says so in a pill
+ *   C  no Links part and no guest link (links retired 17 Dec 2026)
  *   D  an associate's code is its own element beside its marks, its counts a ledger
  *   E  an account's card lists its loans with the date, what was lent, repaid and left, and Repayment opens Record's form with that loan chosen; their reward stands there */
 import { richOwnerPage, byAct, enter } from "./maker-act.mjs";
@@ -42,14 +42,8 @@ export async function run({ ok, pageWork }) {
       ok(!!f("all") && f("all").getAttribute("aria-disabled") !== "true" && f("locked").getAttribute("aria-disabled") === "true" && f("none").getAttribute("aria-disabled") === "true" && f("owes").getAttribute("aria-disabled") !== "true" && !f("locked").hidden, "a filter for a state no account is in is dimmed and cannot be chosen, not hidden"); }
     finally { q.w.close(); }
 
-    enter(d, "customers", "links"); await p.work.quiet();
-    const g = d.querySelector('#glist .glpanel[data-link="s1"]'), off = d.querySelector('#glist .glpanel[data-link="r1"]');
-    const gc = d.querySelector('#glist [data-glink="s1"]'), oc = d.querySelector('#glist [data-glink="r1"]');
-    ok(!!g && !!gc && g.hidden && !g.open && gc.querySelector(".amb-row__main").getAttribute("aria-expanded") === "false" && !!g.querySelector(".amb-codeframe img") && !!byAct(g, "link.copy"),
-      "a guest link is Ambient's row with its panel, holding the QR in the code frame and the moves, hidden until the row is tapped");
-    ok(!!off && !!oc && oc.classList.contains("off") && /Withdrawn/.test(oc.querySelector(".amb-row__sub").textContent) && !/Withdrawn/.test(gc.querySelector(".amb-row__sub").textContent),
-      "only a withdrawn link's row says Withdrawn in its second line and is dimmed");
-    ok(d.querySelectorAll('#glist .glpanel:not([hidden])').length === 0, "no link panel is open until its row is tapped");
+    /* C (17 Dec 2026, his word "Remove all links function"): no Links part and no guest link drawn anywhere */
+    ok(!byAct(d, "part.customers.links") && !d.getElementById("glist") && !d.querySelector("[data-glink], .glpanel"), "Customers has no Links part and draws no guest link");
 
     enter(d, "customers", "associates"); await p.work.quiet();
     /* 01 Dec 2026: the code is its row's title with Founder under it, and the counts of resales and of people stand under the money they belong to */

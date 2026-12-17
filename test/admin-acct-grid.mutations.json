@@ -68,8 +68,8 @@
   {
     "name": "a group keeps no gap",
     "file": "stmt/statement-css.js",
-    "find": ".asec, .ahead, .agroup, .athreads, .glinks { display: grid; gap: var(--amb-space-3);",
-    "replace": ".asec, .ahead, .agroup, .athreads, .glinks { display: grid; gap: 0;"
+    "find": ".asec, .ahead, .agroup, .athreads { display: grid; gap: var(--amb-space-3);",
+    "replace": ".asec, .ahead, .agroup, .athreads { display: grid; gap: 0;"
   },
   {
     "name": "the account is in columns again",

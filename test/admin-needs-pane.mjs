@@ -57,10 +57,10 @@ export async function run({ ok, pageWork }) {
     /* 16 Nov 2026, the move to Ambient (place F): the first filled way is the record's one main action, the foot of its column; every other way a quiet pill in the card; read main first */
     const ways = () => [...d.querySelectorAll("#nrecord > .npane__go button, #nopen .npane__acts button")];
     const goOf = async (k) => { await click(card(k).querySelector(".need-tap")); return ways().map((b) => [t(b), b.classList.contains("amb-pill--quiet") ? "ghost" : "pill"]).sort((a, b) => (a[1] === "pill" ? 0 : 1) - (b[1] === "pill" ? 0 : 1)); };
-    const link = await goOf("l:w1"), lock = await goOf("k:tvwx-yz23"), claim = await goOf("c:abcd-efgh:c-1");
-    ok(J(link) === J([["Approve", "pill"], ["Decline", "ghost"]]) && J(lock.map((x) => x[0])) === J(["Send", "Show a code"]) && J(claim) === J([["Received", "pill"], ["Open the claim", "ghost"]])
+    const lock = await goOf("k:tvwx-yz23"), claim = await goOf("c:abcd-efgh:c-1");   /* the link card (l:) went with the links, 17 Dec 2026 */
+    ok(J(lock.map((x) => x[0])) === J(["Send", "Show a code"]) && J(claim) === J([["Received", "pill"], ["Open the claim", "ghost"]])
       && !!pane().querySelector(".npane-x .oacct") === false,
-      "any other card carries every way of its row, the first the foot's one main action and the second choice a quiet pill: " + J([link, lock, claim]));
+      "any other card carries every way of its row, the first the foot's one main action and the second choice a quiet pill: " + J([lock, claim]));
     /* 16 Nov 2026, Ambient 0.7.5 (place F): while the save bar shows, saving is the one main action and no record has a foot, so the open card's goes and comes back */
     const footN = () => d.querySelectorAll("#nrecord > .npane__go").length, had = footN();
     p.w.__owner("document.getElementById('apBar').hidden=false; drawNeedOpen(true);"); const during = footN();

@@ -249,7 +249,7 @@ export const CONTROLS = 'button, input:not([type="hidden"]), select, textarea, s
 export const OWNER_ROOTS = "#roster, #aEnded, #lock, .salt-sheet.ho, .amb-sheet.ho, #lookSheet, #ynSheet, #vaultSheet, .amb-sheet.vsheet, .amb-sheet.msheet";
 /* 17 Nov 2026, the move to Ambient (the third red fix): Approve's cards are article.amb-task, a link or join row li.amb-row.glrow, a Sheet dialog.amb-sheet; the salt-era names stay beside */
 const CARDS = ".maker-card, .maker-input, .maker-extra-trade, .maker-reward, .maker-offer, .oacct, .ovendor, [data-need], .glink, .salt-sheet, .amb-sheet, article.amb-task, li.amb-row.glrow, li.glpanel, nav, #afil";
-const PANELS = "#mHome, #oOrders, #oCustomers, #oVendors, #oShop, #oAccts, #oLinks, #oCards, #aEnded, #lock";
+const PANELS = "#mHome, #oOrders, #oCustomers, #oVendors, #oShop, #oAccts, #oCards, #aEnded, #lock";
 const where = (c) => {
   const at = c.closest(CARDS) || c.closest(PANELS);
   const key = at && ACT_KEYS.map((k) => at.getAttribute(k)).find(Boolean);
@@ -486,9 +486,8 @@ export async function drawEverything(p) {
   await click(byAct(d, "part.vendors.compare"));
   p.snap("Compare");
   await click(byAct(d, "part.vendors.vendors"));
-  /* a stranger's link */
+  /* 17 Dec 2026: a stranger's link went with the links; Needs you is entered as before */
   await click(byAct(d, "nav.needs"));
-  await click(byAct(d, "need.show-link", U2));
   /* a cash hold, and a cash tap whose answer was lost, which offers Retry. A cash tap draws the card again, and a card is drawn for the order
      opened alone (Phase 1c), so each is audited as it stands. Orders is entered for the last time before the previews: entering it reads the review again */
   await click(byAct(d, "nav.orders")); await click(byAct(d, "part.orders.payments"));
@@ -545,7 +544,7 @@ export async function drawEverything(p) {
   card("ord-a2"); await work.quiet(); p.snap("an agreed order offered again");
   card("ord-x1"); p.snap("a closed order with a stage he rejected");
   await click(byAct(card("ord-x1"), "order.again-pay")); p.snap("a stage offered again, asking on the sheet"); await click(byAct(d, "order.ask-keep"));
-  /* the group orders, the shop's three parts, the guest links and the report card */
+  /* the group orders, the shop's three parts and the report card */
   await click(byAct(d, "part.orders.group"));
   await click(byAct(d, "nav.shop"));
   await click(byAct(d, "part.shop.notice"));
@@ -553,7 +552,6 @@ export async function drawEverything(p) {
   await click(byAct(d, "part.shop.device"));
   await click(byAct(d, "nav.customers"));
   await click(byAct(d, "part.customers.associates"));
-  await click(byAct(d, "part.customers.links"));
 }
 
 /* the states a page passes through that the busy page above is not in: sending an account its link in turn, to its end, and a Record that
@@ -785,6 +783,14 @@ export async function auditStates({ pageWork }) {
     await se.click(byAct(se.d, "ledger.open", "row-1")); await se.work.quiet();
     states.push(["a Ledger row open in the sale form", actAudit(se.d)]);
   } finally { se.w.close(); }
+  /* 17 Dec 2026, one Messages tab: an order's conversation is opened in Messages, its box, quick replies and moves drawn there */
+  const mt = await richOwnerPage({ pageWork });
+  try {
+    await mt.work.quiet();
+    await mt.click(byAct(mt.d, "nav.orders")); await mt.click(byAct(mt.d, "part.orders.todo")); await mt.click(byAct(mt.d, "order.open", "ord-p1")); await mt.work.quiet();
+    await mt.click(byAct(mt.d, "order.messages", "ord-p1")); await mt.work.quiet();   /* the card's Messages row opens the order's conversation in Messages */
+    states.push(["an order's conversation open in Messages", actAudit(mt.d)]);
+  } finally { mt.w.close(); }
   return states;
 }
 

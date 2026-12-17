@@ -163,11 +163,9 @@ export async function run({ ok, pageWork }) {
       "every write of a customer already in is refused for maintenance (order, claim, thread line, quote, push, hand-over, pool, passkey, withdrawal) and Log out is not: " + JSON.stringify([refused, lo.status]));
     const sCust2 = await mintSession(wenv, CUST, "password");
     const admAcc = await J(await wcall(wenv, "/account", { session: sAdm })), admW = await wcall(wenv, "/thread", { method: "POST", session: sAdm, body: { id: "m2", text: "hi" } });
-    const assocRec = { u: "asam-aaaa", assoc: true }; await store.put("u:" + assocRec.u, JSON.stringify(assocRec));
-    const sAssoc = await mintSession(wenv, assocRec.u, "password");
-    const mine = [await wcall(wenv, "/my/refs", { method: "POST", session: sAssoc, body: {} }), await wcall(wenv, "/my/joins", { method: "POST", session: sAssoc, body: {} })];
-    ok(admAcc.ok === true && admAcc.maint === undefined && !(await isMaint(admW)) && (await Promise.all(mine.map(isMaint))).every(Boolean),
-      "an admin account's read carries no maint and its write is not refused for it, while an associate's own links cannot be minted under it: " + JSON.stringify([admAcc.maint, admW.status, mine.map((r) => r.status)]));
+    /* 17 Dec 2026: an associate's own links are retired, so nothing of theirs is minted to refuse */
+    ok(admAcc.ok === true && admAcc.maint === undefined && !(await isMaint(admW)),
+      "an admin account's read carries no maint and its write is not refused for it: " + JSON.stringify([admAcc.maint, admW.status]));
     await store.put("maint", JSON.stringify({ until: new Date(Date.now() - 1000).toISOString() }));
     const offAcc = await J(await wcall(wenv, "/account", { session: sCust2 })), offW = await wcall(wenv, "/thread", { method: "POST", session: sCust2, body: { id: "m3", text: "hello" } });
     const offOpen = await open(CUST, password);

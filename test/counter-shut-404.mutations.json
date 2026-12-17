@@ -66,18 +66,6 @@
   "replace": "notFoundPage(n), n, 200"
  },
  {
-  "name": "a site with no store answers the plain 404",
-  "file": "stmt/worker.js",
-  "find": "  if (!env.STMT) return shut();\n  const rec = await readRef(env, id);",
-  "replace": "  if (!env.STMT) return notFound();\n  const rec = await readRef(env, id);"
- },
- {
-  "name": "an id nobody holds answers another page",
-  "file": "stmt/worker.js",
-  "find": "  if (!rec || rec.revoked || rec.approved === false) return shut();",
-  "replace": "  if (!rec) return lost();\n  if (rec.revoked || rec.approved === false) return shut();"
- },
- {
   "name": "the shut page admits a script",
   "file": "stmt/worker.js",
   "find": "style-src 'nonce-\" + nonce + \"'; script-src 'none'\"\n  }, HEADERS)\n});\nconst guestNonce",

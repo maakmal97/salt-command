@@ -58,13 +58,7 @@ export async function run({ ok }) {
   ok(bad.length === 0, "no sentence in Salt Admin, the Counter's words, the Worker's refusals, the drafter's flags or the fold's notes names a level or drift: " + JSON.stringify(bad.slice(0, 4)));
   const WD = await import("../stmt/words.js");
   ok(Object.values(WD.EN).every((v) => !FORBID.test(String(v)) && !/\blevels?\b|\btiers?\b/i.test(String(v)))
-    && WD.EN["board.none"] === "Prices are being updated. Please check back shortly." && !("board.only" in WD.EN),
-    "and the Counter's table holds no level or tier word, says the board is being updated when there is none, and keeps no only-price note");
+    && !Object.keys(WD.EN).some((k) => /^board\./.test(k)),
+    "and the Counter's table holds no level or tier word, and (17 Dec 2026) no guest board's words, the board gone with the links");
 
-  /* ---- the guest page between a deploy and the next publish: prices are being updated, and nothing else is drawn ---- */
-  const { boardPage } = await import("../stmt/page.js");
-  const words = (h) => h.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  const empty = [boardPage({ prices: null }, "n"), boardPage({ prices: { week: { label: "x" }, products: [] } }, "n"), boardPage({ prices: undefined }, "n")];
-  ok(empty.every((h) => /Prices are being updated/.test(words(h)) && !/<table/.test(h) && !/<h2/.test(h) && !/The price is for the goods/.test(words(h))),
-    "a guest page handed no board, or a board with no product, says prices are being updated and draws no list, size or note");
 }

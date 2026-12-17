@@ -448,5 +448,23 @@
   "file": "stmt/page.js",
   "find": "if(ws){ if(hello) probe(); return; }",
   "replace": "if(ws) return;"
+ },
+ {
+  "name": "an order event in Messages waits for the minute",
+  "file": "stmt/owner.js",
+  "find": "    if(m.k==='order'&&inChat()&&!document.hidden) loadMaker(true);",
+  "replace": ""
+ },
+ {
+  "name": "the Messages poll reads the open kind alone",
+  "file": "stmt/owner.js",
+  "find": "      var other=(++beat)%5===0;",
+  "replace": "      var other=false;"
+ },
+ {
+  "name": "Messages shown again reads the open kind alone",
+  "file": "stmt/owner.js",
+  "find": "inChat()){ loadMaker(true); loadMakerThreads(true); startMakerChat(); }",
+  "replace": "inChat()){ if(chatOrder) loadMaker(true); else loadMakerThreads(true); startMakerChat(); }"
  }
 ]

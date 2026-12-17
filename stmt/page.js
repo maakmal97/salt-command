@@ -467,28 +467,6 @@ function linkScreen(maint) {
     + "</div></main></div>";
 }
 
-export function boardPage(guest, nonce) {
-  const b = (guest && guest.prices) || {};
-  const products = Array.isArray(b.products) ? b.products : [];
-  const week = (b.week && b.week.label) || "";
-  const rm = (n) => "RM " + Number(n || 0).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });   /* C5 */
-  /* 16 Nov 2026, the move to Ambient (place E): the board is one shell of the system and runs no script. Its hero is the heading over the week and
-     what the prices cover (a notice); each book is a list of settings rows (the size, the price), its head the book's mark as the system's thumb with the
-     shape named for a reader and no product word; the one next step is a notice. */
-  const sub = products.length ? (week ? fillHtml(EN["board.week"], { w: esc(week) }, "en") : "") : wd("board.none");
-  const note = (t) => '<div class="amb-notice">' + AMB.glyph("info") + "<span>" + t + "</span></div>";
-  const body = products.map((p) => '<div class="amb-settings"><h2 class="amb-settings__head gmark" aria-label="'
-    + esc(PSHAPE[String(p.product || "").toLowerCase()] || PSHAPE._) + '">' + markThumbHtml(p.product) + '</h2><ul class="amb-settings__list">'
-    + p.sizes.map((r) => '<li><div class="amb-setting"><span class="amb-setting__name">' + esc(unitsOf(r.q, p.unit))
-      + '</span><span class="amb-setting__value">' + esc(rm(r.price)) + "</span></div></li>").join("")
-    + "</ul></div>").join("");
-  /* C21 (29 Sep 2026): a guest page opens on its h1, and each board's mark is an h2 under it */
-  return guestPage("lagoon", '<h1 class="amb-hero__title">' + wd("board.h") + "</h1>" + (sub ? '<p class="amb-hero__sub">' + sub + "</p>" : ""),
-    '<div class="amb-stack">' + (products.length ? note(wd("board.goods") + " " + wd("deliv") + " " + wd("board.ask")) + '<div class="gboard">' + body + "</div>" : "")
-    /* S8 8.2: A STRANGER IS TOLD WHAT TO DO NEXT, in words and with no brand. The board is all they
-       have, and it named no way to order. */
-    + note(wd("board.next")) + "</div>", nonce, esc(EN["board.h"]));
-}
 /* S8 8.2: EVERY SHUT LINK ANSWERS THIS, WORD FOR WORD. Unknown, malformed, withdrawn, declined and
    waiting ids all get it, in the board's own look, so the door tells a stranger nothing about which
    it was and never leaves them on a bare "Not found". Its tab says so too, one title for every kind. */
@@ -500,50 +478,6 @@ function onePage(k, nonce) {
   return guestPage("slate", '<h1 class="amb-hero__title">' + wd(k + ".h") + '</h1><p class="amb-hero__sub">' + wd(k + ".p") + "</p>", "", nonce, esc(EN[k + ".title"]));
 }
 export function notFoundPage(nonce) { return onePage("nf", nonce); }
-/* PLAN VERSION 5 (his answers E, E1, E2 of 02 Nov 2026): THE JOIN PAGE, for one person an associate invited. A name or nickname and where they
-   are, both required, sealed on this phone to his slip key under `salt-join v1` (stmt/join.js) before anything leaves it; then it waits, holding a
-   nonce only this page knows, and once his Add ID has made the account it is handed a sign-in key that only this page can take, and opens the
-   account in this tab (the saved app's own /app#qr. road). The guest frame; the script a plain string under the page's nonce. */
-const JOIN_JS = "(function(){var F=document.getElementById('jf'),N=document.getElementById('jn'),P=document.getElementById('jp'),S=document.getElementById('js'),"
-  + "M=document.getElementById('jm'),ID=F.getAttribute('data-id'),K='salt-join:'+ID,W=JSON.parse(document.getElementById('jw').textContent),NONCE='',MISS=0;"
-  + "function say(k){M.textContent=W[k];}"
-  + "var UA=navigator.userAgent||'';if(/WhatsApp|Instagram|FBAN|FBAV|FB_IAB|FBIOS|FB4A|Line[/]|MicroMessenger/.test(UA)){F.hidden=true;say(/iPhone|iPad|iPod/.test(UA)?'inappIos':'inappDroid');return;}"
-  + "function b64(u){var s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);}"
-  + "function b64u(u){return b64(u).replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'');}"
-  + "function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2);}).join('');}"
-  + "async function seal(pub,bytes){var C=crypto.subtle,E={name:'ECDH',namedCurve:'P-256'},iv=crypto.getRandomValues(new Uint8Array(12));"
-  + "var eph=await C.generateKey(E,false,['deriveBits']);var pk=await C.importKey('jwk',{kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y},E,false,[]);"
-  + "var hk=await C.importKey('raw',await C.deriveBits({name:'ECDH',public:pk},eph.privateKey,256),'HKDF',false,['deriveKey']);"
-  + "var key=await C.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:new TextEncoder().encode('salt-join v1')},hk,{name:'AES-GCM',length:256},false,['encrypt']);"
-  + "return{v:1,epk:b64(new Uint8Array(await C.exportKey('raw',eph.publicKey))),iv:b64(iv),ct:b64(new Uint8Array(await C.encrypt({name:'AES-GCM',iv:iv},key,bytes)))};}"
-  + "function kept(){if(NONCE)return NONCE;try{return localStorage.getItem(K)||'';}catch(e){return '';}}"
-  + "var timer=null;async function wait(){var n=kept();if(!n)return;F.hidden=true;say('wait');"
-  + "try{var r=await fetch('/j/'+ID+'/wait',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nonce:n})});"
-  + "if(r.status===404){MISS++;if(MISS>=3){say('used');return;}}else{MISS=0;var j=await r.json();"
-  + "if(j.key){say('ready');try{localStorage.removeItem(K);}catch(e){}location.replace('/app#qr.'+j.key);return;}}}catch(e){}"
-  + "timer=setTimeout(wait,5000);}"
-  + "F.addEventListener('submit',async function(e){e.preventDefault();var name=N.value.trim(),place=P.value.trim();if(!name||!place){say('both');return;}"
-  + "S.disabled=true;try{var kr=await fetch('/j/'+ID+'/key');if(!kr.ok){say('used');return;}var pub=(await kr.json()).key;if(!pub){say('bad');S.disabled=false;return;}"
-  + "var sealed=await seal(pub,new TextEncoder().encode(JSON.stringify({v:1,name:name.slice(0,60),place:place.slice(0,60),at:new Date().toISOString()})));"
-  + "var n=kept()||b64u(crypto.getRandomValues(new Uint8Array(32)));NONCE=n;try{localStorage.setItem(K,n);}catch(e){}"
-  + "var nh=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n)));"
-  + "var r=await fetch('/j/'+ID,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({seal:sealed,nonceHash:nh})});"
-  + "if(r.status===404){say('used');return;}if(!r.ok){say('bad');S.disabled=false;return;}N.value='';P.value='';wait();}catch(e){say('bad');S.disabled=false;}});"
-  + "wait();})();";
-export function joinPage(nonce, id) {
-  const W = {}; for (const k of ["wait", "ready", "bad", "both", "used"]) W[k] = EN["join." + k];
-  W.inappIos = EN["join.inappIos"]; W.inappDroid = EN["join.inappDroid"];   /* the sign-in link's test (INAPP), the join page's own words */
-  /* 16 Nov 2026, the move to Ambient (place E): the join page is one shell: its hero the heading and the line, the form's two fields as the system's Field
-     (a label, the hint under it), one solid Send, and what the script says (a refusal, Sent, the wait) a notice that is drawn only while it holds words */
-  const field = (key, nm, hint) => '<label class="amb-field" for="' + nm + '"><span class="amb-field__label">' + wd(key) + '</span><input class="amb-input" id="' + nm
-    + '" required maxlength="60" autocomplete="off" aria-describedby="' + nm + 'h"><span class="amb-field__hint" id="' + nm + 'h">' + wd(hint) + "</span></label>";
-  const inner = '<div class="amb-stack gcol"><form id="jf" class="amb-form" data-id="' + esc(id) + '">' + field("join.name", "jn", "join.nameHint") + field("join.place", "jp", "join.placeHint")
-    + '<button class="amb-pill amb-pill--block" id="js" type="submit">' + wd("join.send") + "</button></form>"
-    + '<div class="amb-notice gsay">' + AMB.glyph("info") + '<span id="jm" role="status"></span></div></div>'
-    + '<script type="application/json" id="jw">' + JSON.stringify(W).replace(/</g, "\\u003c") + "</script>"
-    + '<script nonce="' + nonce + '">' + JOIN_JS + "</script>";
-  return guestPage("lagoon", '<h1 class="amb-hero__title">' + wd("join.h") + '</h1><p class="amb-hero__sub">' + wd("join.p") + "</p>", inner, nonce, esc(EN["join.title"]));
-}
 /* S13 13.1, HIS DECISION D12 OF 24 SEP 2026: EVERY PAGE OF THE COUNTER IS KEPT OUT OF THE TRANSLATOR. On a phone set
    to another language, Chrome offers to translate a page, and accepting sends what is on it, an opened statement
    included, to a translation service. translate="no" on the root and Google's notranslate say no for every page:
@@ -698,7 +632,7 @@ const ADMIN_WORD = { needs: "Needs you", orders: "Orders", customers: "Customers
 const ADMIN_PARTS = {
   needs: [["todo", "To do"], ["pending", "Pending"], ["fyi", "FYI"]],
   orders: [["todo", "To do"], ["open", "Open"], ["done", "Done"], ["ended", "Ended"], ["approve", "Approve"], ["payments", "Payments they sent"], ["ledger", "Ledger check"]],
-  customers: [["accounts", "Accounts"], ["messages", "Messages"], ["links", "Links"], ["associates", "Associates"]],
+  customers: [["accounts", "Accounts"], ["messages", "Messages"], ["associates", "Associates"]],
   vendors: [["vendors", "Vendors"], ["compare", "Compare"]],
   shop: [["hours", "Hours"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["pricing", "Pricing"], ["practice", "Practice"], ["device", "This device"]]   /* 06 Dec 2026 (Vendors part 8): Pricing, Printed sizes and Desk reminders, came from Record */
 };
@@ -885,22 +819,6 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + '<div class="amb-notice chatnote">' + AMB.glyph("info") + '<span id="makerChatStatus" role="status" aria-live="polite"></span></div></div>'
         + '<div class="amb-split amb-split--panes chatsplit"><div id="makerChatList" class="amb-stack"></div><div id="chatside" class="amb-stack">'
         + '<p class="amb-empty" id="chatnone">Choose a thread.</p><div id="makerChatOpen" hidden></div></div></div></div>'
-        /* Links: the guest links and the join links, a row each, its address, code and moves under it once opened */
-        + '<div id="oLinks" class="amb-stack" data-in="customers.links">'
-        + '<h2 class="amb-section">Guest links</h2>'
-        + '<p class="amb-field__hint">A guest link opens the +30% list for everybody; naming whose friend it is stays your note.</p>'
-        + '<label class="amb-field"><span class="amb-field__label">Whose friend?</span>'
-        + '<input class="amb-input" id="gintro" type="text" maxlength="20" autocapitalize="off" '
-        + 'spellcheck="false" placeholder="their username" aria-label="The username of the customer whose friend this is" data-act="link.introducer"></label>'
-        + '<label class="amb-field"><span class="amb-field__label">A note for you</span>'
-        + '<input class="amb-input" id="glabel" type="text" maxlength="60" '
-        + 'placeholder="a shop, a name, a note" aria-label="A note for you" data-act="link.label"></label>'
-        + '<button class="amb-pill amb-pill--block" type="button" id="gmake" data-act="link.make">Make a link</button>'
-        /* 13 Oct 2026 (stress): the answer to Make a link stands under it, where it went to the page's one line at the foot of Customers */
-        + '<p class="amb-field__hint osaid" id="gmsg" role="status" aria-live="polite"></p>'
-        + '<div id="glist" class="amb-stack"></div>'
-        + '<div id="jlist" class="amb-stack"></div>'
-        + "</div>"
         + '<div id="oCards" class="amb-stack" data-in="customers.associates">'
         + '<h2 class="amb-section">Associates report card</h2>'
         + '<p class="amb-field__hint" id="ccount"></p>'
@@ -2138,7 +2056,7 @@ const CLIENT_JS = `
     if(poll){ clearInterval(poll); poll=null; }
     liveStop();   /* Speed Wave 2 L2: Log out closes the socket */
     thClose(); thPut(null); thOut=[]; thSig=''; thWhy='';
-    bundle=null; session=''; view=false; act=false; actWant=false; prices=null; orders=[]; pools=[]; claims=[]; ordersFailed=false; draft={}; seenMem=null; assoc=false; admin=0; adminTried=false; adminNote=''; adminName=''; card=null; cardMonth=null; myLinks=null; myMax=0; myNote=''; myJoins=null; myJoinNote='';
+    bundle=null; session=''; view=false; act=false; actWant=false; prices=null; orders=[]; pools=[]; claims=[]; ordersFailed=false; draft={}; seenMem=null; assoc=false; admin=0; adminTried=false; adminNote=''; adminName=''; card=null; cardMonth=null;
     hold=false; hidePrices=false; locked=false; payDue=null; liveAt='';
     parkMonths(); out.textContent=''; at=0; devNote=''; drawDevice();
     mfil.textContent=''; mfil.hidden=true; AMF.pick=null; mfnote.textContent='';
@@ -2655,7 +2573,7 @@ const CLIENT_JS = `
     return ms.sort().reverse();
   }
   /* ---- REWARDS (S8 8.1, the plan's section 4, his "all recommended" of 24 Sep 2026) ---------------------------------
-     An associate's place OPENS ON THEIR LINKS, then the reward in units with its bar, then the card by month.
+     An associate's place opens on the reward in units with its bar, then the card by month (their links went on 17 Dec 2026).
      drawRewards(el) is what a place calls: it draws into el from then on; drawCard redraws wherever that is. */
   var rewardsEl=pCard;
   /* an associate's alone: a place built before anybody signs in reads nothing (the links read needs a session) */
@@ -2663,7 +2581,6 @@ const CLIENT_JS = `
   function drawCard(){
     var box=rewardsEl;
     box.textContent='';
-    drawMyLinks(box);
     if(!card||!card.products||!card.products.length){ box.appendChild(hSay(tw('rew.later'))); return; }
     box.appendChild(hHead(tw('rew.h')));
     box.appendChild(hSay(tw('rew.lead')));
@@ -2721,160 +2638,6 @@ const CLIENT_JS = `
       }
       box.appendChild(pane);
     });
-  }
-
-  /* ---- THEIR OWN REFERRAL LINKS (v709, his instruction of 18 Sep 2026) -------------------------
-     "If they want to refer to a customer, they will be able to mint their own link, just like how
-     I'd choose a customer and generate the link. It will need to be approved by me."
-     IT LIVES HERE, in the script every page carries, gated at runtime on the associate mark: the
-     owner's script is spliced only on his route and must never travel to a customer, and the
-     landing page is served before anybody signs in, so there is nothing to splice per viewer.
-     A LEVEL IS NEVER NAMED. What the link quotes is his to set; they are told it is open and no
-     more, because the level is never named on a customer's page.
-     S8 8.1: EACH LINK SAYS ITS STATE IN A WORD (Waiting, Open, Not approved, Withdrawn), what it has done, and on an
-     open one Share and the QR. SHARE IS MINTED BEFORE THE TAP: the address came with the list, so the tap hands it to
-     the phone's share sheet as its first act, with no fetch in between (the judges' must-not-ship list); where the
-     browser has no share sheet it is Copy link. Make a link says what happens next before it is tapped. */
-  /* the box keeps its own note (24 Sep 2026): it drew the order form's, so "Placed..." appeared under
-     Your links, and a link that was not made said so under the order form as well */
-  var myLinks=null, myMax=0, myNote='';
-  /* plan version 5 (join by link): their join links, one person each; the state in words, never a name or a code */
-  var myJoins=null, myJoinNote='';
-  var JOIN_STATE={waiting:'jn.waiting', open:'jn.open', used:'jn.used', declined:'jn.declined', withdrawn:'jn.withdrawn'};
-  var LINK_STATE={open:['lnk.open','verdigris'], waiting:['lnk.waiting','steel'], declined:['lnk.declined','mist'], withdrawn:['lnk.withdrawn','mist']};
-  var qrShown={};
-  function linkDay(iso,L){ try{ return dmyOf(klBits(iso),L); }catch(e){ return ''; } }
-  function linkLine(r){
-    if(r.state==='waiting') return tw('lnk.lineWaiting');
-    if(r.state==='declined') return tw('lnk.lineDeclined');
-    if(r.state==='withdrawn') return tw('lnk.lineWithdrawn');
-    return r.opens?tw('lnk.opened'+(r.opens===1?'1':'N')+(r.last?'Last':''),{n:r.opens, d:Dd(linkDay,r.last)}):tw('lnk.notOpened');
-  }
-  /* 16 Nov 2026, the move to Ambient: a link is a row (its state a word of the second line), the address a plate that copies, the QR in a code
-     frame, its controls quiet pills; a join link is the same. */
-  function hIconThumb(name){ var t=el('span','amb-thumb'); t.setAttribute('aria-hidden','true'); t.appendChild(ambIcon(name)); return t; }
-  function hLinkPlate(url){
-    var pl=el('div','amb-plate'), b=el('button','amb-plate__row'); b.type='button'; b.setAttribute('data-amb-copy',url);
-    var tx=el('span','amb-plate__text'); tx.appendChild(el('span','amb-plate__label',tw('lnk.yours'))); tx.appendChild(el('span','amb-plate__value gu',url));
-    b.appendChild(tx); b.appendChild(el('span','amb-plate__act',tw('lnk.copy'))); pl.appendChild(b); return pl;
-  }
-  function hLinkSub(stateWordText,tone,line){ var s=el('span'); s.appendChild(el('span',tone,stateWordText)); if(line&&line.toLowerCase().indexOf(stateWordText.toLowerCase())===0&&!/[a-z]/i.test(line.charAt(stateWordText.length))) line=line.slice(stateWordText.length).replace(/^[ ,.]+/,'');   /* 17 Nov 2026 (the second red fix): a line that opens with the state's own word says it once */
-    if(line) s.appendChild(document.createTextNode(', '+lcFirst(line))); return s; }
-  function drawMyLinks(into){
-    var box=el('div','rlinks');
-    var live=(myLinks||[]).filter(function(r){ return r.state!=='withdrawn'; }).length;
-    box.appendChild(hHead(tw('lnk.h'),myLinks&&myMax?tw('lnk.count',{n:live, m:myMax}):''));
-    if(myLinks===null){ box.appendChild(hSay(tw('lnk.reading'))); into.appendChild(box); if(!view) loadMyLinks(); return; }
-    if(!myLinks.length) box.appendChild(hSay(tw('lnk.none')));
-    myLinks.forEach(function(r){
-      var row=el('div','glink');
-      row.appendChild(hList([hRow({tag:'li', thumb:hIconThumb('share'), title:r.made?tw('lnk.made',{d:Dd(oDay,r.made)}):tw('lnk.yours'),
-        /* D13 (24 Sep 2026): a declined link is its own state, never "waiting" */
-        sub:hLinkSub(tw((LINK_STATE[r.state]||LINK_STATE.open)[0]),r.state==='open'?'amb-pos':null,linkLine(r))})]));
-      if(r.state==='open'){
-        row.appendChild(hLinkPlate(r.url));
-        var fig=el('figure','amb-codeframe'), fld=el('div','amb-codeframe__field'), img=document.createElement('img');
-        img.src=r.qr; img.alt=tw('lnk.qrAlt'); img.width=160; img.height=160;
-        fld.appendChild(img); fig.appendChild(fld); fig.appendChild(el('figcaption','amb-codeframe__caption',tw('lnk.qrAlt')));
-        fig.hidden=!qrShown[r.id]; row.appendChild(fig); img.hidden=false;
-      }
-      var acts=el('div','amb-cluster'), said=el('p','msg'); said.setAttribute('role','status');
-      if(r.state==='open'){
-        if(navigator.share){
-          var sh=el('button','amb-pill amb-pill--quiet amb-pill--sm',tw('lnk.share')); sh.type='button';
-          sh.addEventListener('click', function(){
-            /* the tap's first act: the address is already here, so nothing waits between the tap and the sheet */
-            var done; try{ done=navigator.share({url:r.url}); }catch(e){ done=Promise.reject(e); }
-            Promise.resolve(done).then(function(){ said.textContent=''; },
-              function(e){ said.textContent=e&&e.name==='AbortError'?'':tw('lnk.notShared'); });
-          });
-          acts.appendChild(sh);
-        }
-        var qb=el('button','amb-pill amb-pill--quiet amb-pill--sm',tw(qrShown[r.id]?'lnk.qrHide':'lnk.qrShow')); qb.type='button';
-        qb.setAttribute('aria-expanded',qrShown[r.id]?'true':'false');
-        qb.addEventListener('click', function(){ qrShown[r.id]=!qrShown[r.id]; fig.hidden=!qrShown[r.id];
-          qb.textContent=tw(qrShown[r.id]?'lnk.qrHide':'lnk.qrShow'); qb.setAttribute('aria-expanded',qrShown[r.id]?'true':'false'); });
-        acts.appendChild(qb);
-      }
-      if(r.state!=='withdrawn'&&!view){
-        var wd=el('button','amb-pill amb-pill--quiet amb-pill--sm',tw('lnk.withdraw')); wd.type='button';
-        wd.setAttribute('data-yn','link:'+r.id);
-        wd.addEventListener('click', function(){
-          /* 11 Oct 2026: asked in a Sheet that says what the link is, not by the browser's confirm; a yes sends what it always sent */
-          ynOpen({title:tw('yn.linkH'), opener:wd, again:ynFind('link:'+r.id), go:tw('yn.linkGo'), keep:tw('yn.keepLink'),
-            body:[ynLinkRow(r), el('p',null,tw('yn.linkLost'))],
-            yes:async function(){
-              var mine=ticket; var rv=await api('/my/refs/'+encodeURIComponent(r.id)+'/revoke',{});
-              /* any failure is said, as Make a link says it: a link that stays live while nothing says so looks withdrawn */
-              if(mine!==ticket) return; myNote=rv.body.ok?'':wErr(rv.body,'lnk.notWithdrawn'); await loadMyLinks();
-            }});
-        });
-        acts.appendChild(wd);
-      }
-      if(acts.firstChild) row.appendChild(acts);
-      if(r.state==='open') row.appendChild(said);
-      box.appendChild(row);
-    });
-    if(view){ /* his read-only view makes nothing */ }
-    else if(live>=myMax) box.appendChild(hSay(tw('lnk.max',{n:live})));
-    else {
-      box.appendChild(hSay(tw('lnk.next'),'','rlnext'));
-      var mk=el('button','amb-pill',tw('lnk.make')); mk.type='button';
-      mk.addEventListener('click', async function(){
-        mk.disabled=true; var mine=ticket;
-        var r=await api('/my/refs',{});
-        if(mine!==ticket) return;
-        myNote=r.body.ok?'':wErr(r.body,'lnk.notMade');
-        await loadMyLinks();
-      });
-      box.appendChild(mk);
-    }
-    if(myNote) box.appendChild(hSay(myNote,'','','live'));
-    if(!view&&myJoins!==null) drawMyJoins(box);
-    into.appendChild(box);
-  }
-  /* a join link is for one person: ask for one, and see where each stands; an open one is copied to send, and nothing else is shown of who it is for */
-  function drawMyJoins(box){
-    var sec=el('div'); sec.setAttribute('data-joins','');
-    sec.appendChild(hHead(tw('jn.h')));
-    sec.appendChild(hSay(tw('jn.note')));
-    var ask=el('button','amb-pill amb-pill--quiet',tw('jn.ask')); ask.type='button';
-    ask.addEventListener('click', async function(){
-      ask.disabled=true; var mine=ticket;
-      var r=await api('/my/joins',{});
-      if(mine!==ticket) return;
-      myJoinNote=r.body.ok?'':wErr(r.body,'jn.notMade');
-      await loadMyLinks();
-    });
-    sec.appendChild(ask);
-    myJoins.forEach(function(r){
-      var row=el('div','glink');
-      row.setAttribute('data-join', r.id);
-      row.appendChild(hList([hRow({tag:'li', thumb:hIconThumb('person'), title:r.made?tw('jn.made',{d:Dd(oDay,r.made)}):tw('jn.yours'),
-        sub:hLinkSub(tw(JOIN_STATE[r.state]||'jn.used'),r.state==='open'?'amb-pos':null,'')})]));
-      if(r.state==='open'){
-        var acts=el('div','amb-cluster'), cp=el('button','amb-pill amb-pill--quiet amb-pill--sm',tw('lnk.copy')); cp.type='button';
-        cp.addEventListener('click', async function(){
-          try{ await navigator.clipboard.writeText(r.url); cp.textContent=tw('lnk.copied'); }catch(e){ cp.textContent=tw('lnk.copyFail'); }
-          setTimeout(function(){ cp.textContent=tw('lnk.copy'); },1500);
-        });
-        acts.appendChild(cp); row.appendChild(acts);
-      }
-      sec.appendChild(row);
-    });
-    if(myJoinNote) sec.appendChild(hSay(myJoinNote,'','','live'));
-    box.appendChild(sec);
-  }
-  async function loadMyLinks(){
-    var mine=ticket;
-    var r=await api('/my/refs');
-    if(mine!==ticket) return;
-    /* a dropped read keeps the list already drawn and redraws it, which gives back a button a tap disabled */
-    if(r.status===0){ if(myLinks!==null) drawCard(); return; }
-    myLinks=(r.body&&r.body.refs)||[]; myMax=(r.body&&r.body.max)||0;
-    /* and their join links, read beside: a read that fails leaves the list as it was, and none is drawn before the first answer */
-    if(!view){ var jr=await api('/my/joins'); if(mine!==ticket) return; if(jr.body&&jr.body.ok&&Array.isArray(jr.body.joins)) myJoins=jr.body.joins; }
-    drawCard();
   }
 
   /* ---- PRICES: the week's list, one block per product ---- */
@@ -3638,11 +3401,6 @@ const CLIENT_JS = `
   /* the order as the limit list draws it: its mark with the size under it, its word, its figure and the day it was placed */
   function ynOrderRow(o){
     return hList([hRow({tag:'div', thumb:markThumb(o.product,'md'), title:unitsOf(o.qty,oUnit(o)), sub:stateWord(o)+DOT+tw('sh.placed',{t:Dd(stamp,o.at)}), amount:rm((+o.total||0)+(+o.delivery||0))})]);
-  }
-  /* the link by what it is: the day it was made, its state, and what it has done; its address is never repeated */
-  function ynLinkRow(r){
-    var st=LINK_STATE[r.state]||LINK_STATE.open;
-    return hList([hRow({tag:'div', title:r.made?tw('lnk.made',{d:Dd(oDay,r.made)}):tw('lnk.yours'), sub:linkLine(r), amount:tw(st[0])})]);
   }
   /* Cancel this order: the order, what is lost and what becomes of the money; send is the call the old confirm let through */
   function ynCancel(o,opener,key,send){

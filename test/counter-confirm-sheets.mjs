@@ -2,7 +2,7 @@
  * Counter redesign, his yes of 11 Oct 2026, decision 4: replace every native confirm() with a sheet that restates the customer and the
  * figure).
  *
- * On the customer's page Cancel this order, the same Cancel at the order limit and Withdraw a link each used the browser's confirm(). Each
+ * On the customer's page Cancel this order, the same Cancel at the order limit and Withdraw a link (gone with the links, 17 Dec 2026) each used the browser's confirm(). Each
  * now opens the system's Sheet over the page, restating what is lost (the order by its mark, size, word and figure; the link by its day,
  * its state and what it has done) with one danger action and a ghost that keeps it. The danger action sends the request the confirm let
  * through, the same body and the same id; nothing is sent before it. The order limit is said in words off the code's own limit. Every
@@ -47,8 +47,6 @@ export async function run({ ok }) {
   const D = ord("20261010090004-ccsd", { product: "rice", qty: 1, unit: 9, total: 9 });
   const E = ord("20261010090005-ccse", { product: "salt", qty: 1, total: 100, status: "ready", moved: 1 });
   const F = ord("20261010090006-ccsf", { product: "oil", qty: 1, unit: 40, total: 40 });
-  const LINK = { id: "aaaa-bbbb", url: "https://site.test/g/aaaa-bbbb", qr: "data:image/svg+xml,x", made: "2026-09-18T00:00:00Z", opens: 2, last: "2026-09-19T00:00:00Z", state: "open" };
-  const WAIT = { id: "cccc-dddd", url: "https://site.test/g/cccc-dddd", qr: "data:image/svg+xml,x", made: "2026-10-01T00:00:00Z", opens: 0, state: "waiting" };
 
   const u = "abcd-efgh", pass = "fixture-pass-7d1", ck = await C.contentKey("test-secret", u);
   const prices = { at: new Date().toISOString(), week: { monday: "2026-10-05", label: "5 to 11 Oct 2026" }, soon: [],
@@ -114,8 +112,6 @@ export async function run({ ok }) {
     /* plan version 9: at the limit a book's Add opens the limit step, as a size tapped did */
     await until(() => pg.d.querySelector('#pPrices [data-st="add"]')); pg.d.querySelector('#pPrices [data-st="add"]').click();
     await until(() => pg.d.querySelector("#osheet [data-k^=\"cancel:\"]")); return pg.d.querySelector("#osheet [data-k^=\"cancel:\"]"); };
-  const openLinks = async (pg) => { pg.d.querySelector('button[data-t="card"]').click();
-    await until(() => pg.d.querySelector('#pCard button[data-yn="link:' + LINK.id + '"]')); return pg.d.querySelector('#pCard button[data-yn="link:' + LINK.id + '"]'); };
 
   try {
     /* ---- 2 to 6, the order's own Cancel: a placed order and an order paid before anything moved */
@@ -253,42 +249,6 @@ export async function run({ ok }) {
     ok(rl.p === "/orders/" + A.id + "/cancel" && rl.m === "POST" && JSON.stringify(Object.keys(rl.j)) === '["rid"]' && O.RID_RE.test(rl.j.rid) && !sheet(L),
       "and its danger action sends that order's cancel with the id alone, as the confirm did: " + JSON.stringify(rl));
 
-    /* ---- Withdraw a link: an open one and one waiting on him */
-    const K = await open({ orders: [A], refs: [LINK, WAIT] });
-    const wd = await openLinks(K);
-    wd.focus(); wd.click();
-    const shK = sheet(K), sayK = t(shK);
-    ok(!!shK && sends(K) === 0 && K.d.activeElement === shK && t(K.d.getElementById("ynT")) === W.EN["yn.linkH"] && shK.getAttribute("role") === "dialog",
-      "Withdraw opens its Sheet, a dialog with the focus in it, and sends nothing yet: " + JSON.stringify({ sends: sends(K) }));
-    ok(sayK.includes(W.fill(W.EN["lnk.made"], { d: "18 Sep 2026" }, "en")) && /Open/.test(t(shK.querySelector(".amb-row__amount"))) && sayK.includes("Opened 2 times, last 19 Sep 2026.")
-      && sayK.includes(W.EN["yn.linkLost"]) && !sayK.includes(LINK.id) && !sayK.includes("https://") && t(K.d.getElementById("ynGo")) === W.EN["yn.linkGo"] && t(K.d.getElementById("ynKeep")) === W.EN["yn.keepLink"],
-      "it restates the link by its day, its state and what it has done, says what is lost, and never repeats its address: " + JSON.stringify(sayK));
-    K.d.getElementById("ynKeep").click();
-    ok(!sheet(K) && sends(K) === 0 && K.d.activeElement === wd, "the ghost closes it, nothing is sent, and the focus goes back to Withdraw");
-    const waitWd = K.d.querySelector('#pCard button[data-yn="link:' + WAIT.id + '"]');
-    waitWd.click();
-    ok(/Waiting/.test(t(sheet(K).querySelector(".amb-row__amount"))) && t(sheet(K)).includes(W.EN["lnk.lineWaiting"]), "a link waiting on him says so in its Sheet: " + JSON.stringify(t(sheet(K))));
-    K.d.getElementById("ynKeep").click();
-    const l3 = [];
-    for (const [name, fn] of closers) { wd.focus(); wd.click(); const was = !!sheet(K); fn(K); l3.push([name, was && !sheet(K) && K.d.activeElement === wd]); }
-    ok(l3.every((r) => r[1]) && sends(K) === 0, "Escape, the scrim and the close orb close it, send nothing and give the focus back to Withdraw: " + JSON.stringify(l3));
-    /* 10 for a link: a redraw of the card while the Sheet is open */
-    wd.click();
-    K.d.dispatchEvent(new K.w.Event("visibilitychange"));   /* a return to the page reads the account again and draws it again */
-    await until(() => !wd.isConnected, 200);
-    const wd2 = K.d.querySelector('#pCard button[data-yn="link:' + LINK.id + '"]');
-    const redrawn = !!wd2 && wd2 !== wd && !wd.isConnected;
-    K.d.getElementById("ynKeep").click();
-    ok(redrawn && K.d.activeElement === wd2, "and a card drawn again under the Sheet gets the focus back on the new Withdraw: " + JSON.stringify({ redrawn }));
-    (K.d.querySelector('#pCard button[data-yn="link:' + LINK.id + '"]') || wd).click();
-    K.d.getElementById("ynGo").click();
-    await until(() => sends(K) === 1);
-    const rk = K.st.log[0];
-    ok(rk.p === "/my/refs/" + LINK.id + "/revoke" && rk.m === "POST" && JSON.stringify(rk.j) === "{}" && !sheet(K),
-      "the danger action withdraws that link with the empty body the confirm path sent: " + JSON.stringify(rk));
-    /* 8 and 4 on the link's Sheet are the order's: one Sheet, one set of controls */
-    await until(() => !K.d.querySelector('#pCard button[data-yn="link:' + LINK.id + '"]'));
-
     /* ---- a lapse takes it down and leaves the signed-out Sheet clear */
     const S = await open({ orders: [A], fast: true });
     const cS = await openOrder(S, A.id);
@@ -314,9 +274,10 @@ export async function run({ ok }) {
     ok(native.length === 0, "not one confirm, alert or prompt was called across every flow above (each throws and counts): " + JSON.stringify(native));
 
     /* ---- 12 the words are keys; the old questions are gone */
-    ok(["ord.cancelAsk", "ord.cancelAskPaid", "lnk.withdrawAsk"].every((k) => !(k in W.EN)) && ["yn.orderH", "yn.orderLost", "yn.orderPaid", "yn.orderNone", "yn.keepOrder", "yn.linkH", "yn.linkLost", "yn.linkGo", "yn.keepLink"].every((k) => typeof W.EN[k] === "string")
+    ok(["ord.cancelAsk", "ord.cancelAskPaid", "lnk.withdrawAsk"].every((k) => !(k in W.EN)) && ["yn.orderH", "yn.orderLost", "yn.orderPaid", "yn.orderNone", "yn.keepOrder"].every((k) => typeof W.EN[k] === "string")
+      && ["yn.linkH", "yn.linkLost", "yn.linkGo", "yn.keepLink"].every((k) => !(k in W.EN))
       && /\{n\}/.test(W.EN["sh.limit"]) && W.EN["num.5"] === "Five",
-      "every word is a key in the table, the three browser questions' keys are gone, and the limit's figure is a slot filled from the number's word");
+      "every word is a key in the table, the three browser questions' keys are gone (and, 17 Dec 2026, the link Sheet's with the links), and the limit's figure is a slot filled from the number's word");
 
     /* ---- 13 the cascade */
     const cs = (e) => P.w.getComputedStyle(e);

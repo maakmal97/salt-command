@@ -78,12 +78,6 @@
   "replace": "c.pill().className='amb-pill amb-pill--sm'; }"
  },
  {
-  "name": "an account row's Show is a filled pill",
-  "file": "stmt/owner.js",
-  "find": "aPill('Show','acct.show-link',null,true,true)",
-  "replace": "aPill('Show','acct.show-link',null,true)"
- },
- {
   "name": "an order row's move is a filled pill",
   "file": "stmt/owner.js",
   "find": "aPill(f.move,'order.move',e.id,true,true)",

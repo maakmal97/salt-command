@@ -323,17 +323,12 @@ export async function run({ ok }) {
       "the statement's server markup draws the same caption, the size alone, the Ring's name for a book with no mark, and keeps its letter: " + JSON.stringify([capOf(t1), capOf(t2)]));
     const served8 = P.landingPage(u, "n7c4", null), css8 = (served8.match(/<style[^>]*>[\s\S]*?<\/style>/) || [""])[0];
     ok(/\.mtile\s*\{/.test(css8) && !/\.pshape|\.mq \.nb|max-width:11ch/.test(css8), "and the page carries no rule for a shape word, nor for the caption's comma break");   /* 17 Nov 2026, the move to Ambient (the second red fix): the site layer writes .mtile { with a space, as the generator formats it */
-    const board = new JSDOM(P.boardPage({ prices: { week: { label: "5 to 11 Oct 2026" }, products: [
-      { product: "salt", unit: "unit", sizes: [{ q: 1, price: 130 }] }, { product: "oil", unit: "unit", sizes: [{ q: 1, price: 44 }] }, { product: "tin", unit: "unit", sizes: [{ q: 1, price: 9 }] }] } }, "n7c3")).window.document;
-    /* 16 Nov 2026, the move to Ambient (place E): a head is the system's mark thumb, hidden from a reader (its letter is his, never a word), the head named by its shape */
-    const bh = [...board.querySelectorAll("h2.amb-settings__head")].map((h) => [h.getAttribute("aria-label"), drawnText(h).trim(), !!h.querySelector(".amb-thumb--mark")]);
-    ok(JSON.stringify(bh) === JSON.stringify([["Cube", "", true], ["Droplet", "", true], ["Ring", "", true]]) && shapesDrawn(board.body).length === 0,
-      "a guest's board is each mark alone, named by its shape for the reader, the Ring for a book with none: " + JSON.stringify(bh));
+    /* 17 Dec 2026: a guest's board went with the links, so no board is read here */
 
     /* ---- 9: no shape word is a product's, wherever the reader is told it */
     /* the signed-in screens: the door and Account say the app's own name, Salt Counter, the one name the site may write (v704) */
     const screens = (d) => ["pHome", "pPrices", "pOrder", "pCard", "osheet", "ynSheet", "paySheet"].map((id) => d.getElementById(id)).filter(Boolean).map(words).join(" ");
-    const bits9 = { page: screens(S.d), placed: screens(L.d), sheet: screens(checkL.d), board: words(board.body), tiles: t(sv.body) }, everyText = Object.values(bits9).join(" ");
+    const bits9 = { page: screens(S.d), placed: screens(L.d), sheet: screens(checkL.d), tiles: t(sv.body) }, everyText = Object.values(bits9).join(" ");
     const where9 = Object.entries(bits9).filter(([, v]) => SO.wordsIn(v, PRODUCTS).length).map(([k, v]) => [k, (v.match(/.{0,30}\b(salt|oil|candy|rice|gas|flour)\b.{0,30}/i) || [""])[0]]);
     ok(SO.wordsIn(everyText, PRODUCTS).length === 0 && !SHAPES.some((s) => SO.wordsIn(s, PRODUCTS).length) && !PRODUCTS.some((w) => new RegExp("(^|[^a-z])" + w, "i").test(SHAPES.join(" "))) && SHAPES.length === 7,   /* six books and the Ring: the Heart went with PrEP, 10 Nov 2026; the Sack came with flour, 17 Dec 2026 */
       "no product word and no level word in the captions, headings and lines of any screen, what the reader is told included, and none among the six shape words: " + JSON.stringify(where9));
