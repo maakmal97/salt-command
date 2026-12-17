@@ -4903,6 +4903,7 @@ export const OWNER_JS = `
   }
   function makerMove(order,body,message){
     var key=order.id+JSON.stringify(body), rid=makerRids[key]||(makerRids[key]=mintRid());
+    if(body.status==='declined'||body.status==='cancelled') turnedAt=0;   /* Turned away reads again */
     return makerAction('/all/maker/orders/'+encodeURIComponent(order.id)+'/'+(body.claim?'notfound':'move'),
       Object.assign({rid:rid},body),message,order.id).then(function(done){ if(done) delete makerRids[key]; return done; });   /* 28 Oct 2026: says how it went, as makerTap does */
   }
@@ -10329,12 +10330,13 @@ export const OWNER_JS = `
     refs('/all/maker/stock').then(function(j){ glanceStock=j; glanceStockFailed=0; },function(){ glanceStockFailed=Date.now(); })
       .then(function(){ glanceStockOut=false; drawGlanceAll(); redrawLead(); });
     /* 18 Dec 2026 (Wave 1, item 1): turned-away demand, read with the stock once a page open; a failed read draws nothing and says nothing */
-    if(!turnedOut){ turnedOut=true; refs('/all/maker/turned').then(function(j){ turnedRead=j&&j.reading||null; },function(){}).then(function(){ drawGlanceAll(); redrawLead(); }); }
+    if(!turnedOut&&Date.now()-turnedAt>6e4){ turnedOut=true; refs('/all/maker/turned').then(function(j){ turnedRead=j&&j.reading||null; },function(){})
+      .then(function(){ turnedOut=false; turnedAt=Date.now(); drawGlanceAll(); redrawLead(); }); }
   }
   /* 18 DEC 2026 (Wave 1, item 1, his pick of 17 Dec 2026): TURNED AWAY, under Stock by book. The orders he declined, the ones cancelled with nothing
      handed over and the prices that lapsed, the last 30 days, read off the Counter's order book (codes and figures only: his words on an order never
      reach this reading), and the pre-orders still waiting. One line a book first (orders, units, RM), then each order, newest first. */
-  var turnedRead=null, turnedOut=false, TURN_SHOWN=8;
+  var turnedRead=null, turnedOut=false, turnedAt=0, TURN_SHOWN=8;   /* read again a minute on, or at once after a Decline or Cancel */
   var TURN_KIND={declined:'Declined',cancelledByUs:'Cancelled by us',cancelledByThem:'Cancelled by them',lapsed:'Price lapsed',typed:'Lost sale'},
     TURN_WHY={place:'Cannot deliver there',price:'Prices changed',stock:'Out of stock',own:'Own words',none:'No reason'};
   function drawTurned(s){
@@ -10350,7 +10352,7 @@ export const OWNER_JS = `
       wrap.appendChild(line);
     });
     if(t.pre&&t.pre.waiting>0){
-      var waitUnits=(t.preOrders||[]).filter(function(x){ return x.waitedDays==null; }).reduce(function(a,x){ return a+(+x.units||0); },0);
+      var waitUnits=+t.pre.waitingUnits||0;
       var pl=el('p','aturned__pre'); pl.setAttribute('data-pre','');
       pl.textContent=t.pre.waiting+' pre-order'+(t.pre.waiting===1?'':'s')+' waiting'+(waitUnits>0?', '+units(waitUnits):'');
       wrap.appendChild(pl);

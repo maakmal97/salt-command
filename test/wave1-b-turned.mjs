@@ -14,10 +14,17 @@
  *   B9  Salt Admin: a tile's key rides the Decline; typing after a pick sends own; Stock by book draws Turned away from the reading, words by kind and
  *       reason, and no note text
  *   B10 the customer's read of their own order carries no pre and no reason key
+ *   B12 Fable's review: a fix's cancel is a sale taken back, never turned away, and its stamp never reaches the customer; the turn is the first line of
+ *       the order's last run, a later line moving nothing; the window reads the turn's day; the pre-orders waiting count their own units alone;
+ *       the practice surface answers the reading
  *   B11 the order moves refuse a reason key beside any state but Decline and Cancel, or a key outside the four, on both bridges
  * The codes are invented (rule 2 allows codes); every figure is invented. */
 import MEASURE_ENGINE from "../engine/measure.mjs";
-import { decidePlace, decideDesk, applyEvent, turnedCut, turnWhy, customerView, WHY_KEYS, stockLightsNow } from "../stmt/orders.js";
+import { decidePlace, decideDesk, decideFix, applyEvent, turnedCut, turnedOrders, turnWhy, customerView, WHY_KEYS, stockLightsNow } from "../stmt/orders.js";
+import { handleMaker } from "../stmt/maker.js";
+import { readFileSync } from "node:fs";
+/* the owner's identity, read from the module rather than written again here */
+const OWNER_ID = { email: (readFileSync(new URL("../stmt/maker.js", import.meta.url), "utf8").match(/const OWNER_EMAIL = "([^"]+)"/) || [])[1] };
 import { orderBook } from "./orderbook-harness.mjs";
 import { listTurned } from "../src/orders.js";
 import { makerTurned } from "../src/maker-inputs.js";
@@ -132,7 +139,7 @@ export async function run({ ok, pageWork }) {
       rows: [{ id6: "a1b2c3", code: "CA4-DAM", product: "salt", units: 2.5, rm: 230, at: "2026-12-16T03:00:00Z", day: "2026-12-16", kind: "declined", why: "place", pre: true, short: true },
         { id6: "d4e5f6", code: "CE4-CHE", product: "salt", units: 5, rm: 450, at: "2026-12-10T05:00:00Z", day: "2026-12-10", kind: "cancelledByThem", why: "none", pre: false, short: false }],
       preOrders: [{ id6: "a1b2c3", code: "CA4-DAM", product: "salt", units: 2.5, at: "2026-12-15T03:00:00Z", waitedDays: null }],
-      byBook: { salt: { orders: 2, units: 7.5, rm: 680, byWhy: { place: 1, none: 1 } } }, pre: { orders: 1, units: 2.5, waiting: 1 } };
+      byBook: { salt: { orders: 2, units: 7.5, rm: 680, byWhy: { place: 1, none: 1 } } }, pre: { orders: 1, units: 2.5, waiting: 1, waitingUnits: 2.5 } };
     const stock = { ok: true, today: "2026-12-18", books: { salt: { shelf: 3, free: 1, commit: 2, coverDays: 4, transit: 0, light: "amber" } }, by: {} };
     const p = await richOwnerPage({ pageWork, extra: (route) => (route === "/all/maker/stock" ? stock : route === "/all/maker/turned" ? { ok: true, reading } : undefined) });
     try {
@@ -172,6 +179,40 @@ export async function run({ ok, pageWork }) {
     const v = customerView(o);
     ok(v.pre === undefined && v.history.length === 2 && v.history.every((h) => h.why === undefined) && v.history[1].note === "Our prices have changed." && o.history[1].why === "price",
       "B10 the customer's read of their order carries no pre-order stamp and no reason key, keeps his words, and leaves the record as it was: " + J(v.history));
+  });
+
+  await guarded("B12", async () => {
+    /* a fix's cancel, driven through the book's own event */
+    const sold = placed({ status: "ready", moved: 2.5, movedOn: "2026-12-16", paid: 230, payments: [{ at: "2026-12-16T04:00:00.000Z", amount: 230, by: "desk", method: "cash" }],
+      history: [{ at, status: "placed", by: "customer" }, { at: "2026-12-16T04:00:00.000Z", status: "ready", by: "desk", note: "2.5 unit collected" }] });
+    const d = decideFix(JSON.parse(J(sold)), { id: sold.id, line: "2026-12-16T04:00:00.000Z", unpay: true, unmove: true, cancel: "Wrong order keyed." }, "2026-12-17T02:00:00.000Z");
+    const after = d.ev ? applyEvent(JSON.parse(J(sold)), d.ev).order : null;
+    const cut = after ? turnedCut(after) : null, kind = cut ? M.turnedAway([cut], [], { since: "2026-12-01", until: "2026-12-31" }) : null;
+    const seen = after ? customerView(after) : null;
+    ok(!!after && after.status === "cancelled" && cut.once === true && kind.rows.length === 0 && !/"fix"/.test(J(seen)) && after.history.some((h) => h.fix === true),
+      "B12 a fix's cancel, through the book's own event, is a sale taken back: not turned away, and its stamp never reaches the customer: " + J([d.error, cut && cut.once, kind && kind.rows.length, seen && seen.history]));
+    /* a later line on a closed order moves nothing */
+    const later = placed({ status: "cancelled", history: [{ at, status: "placed", by: "customer" }, { at: "2026-12-16T05:00:00.000Z", status: "cancelled", by: "customer" },
+      { at: "2026-12-20T05:00:00.000Z", status: "cancelled", by: "desk", note: "payment of 10.00 taken back" }] });
+    const lt = turnedCut(later).turn;
+    ok(lt.by === "customer" && lt.at === "2026-12-16T05:00:00.000Z", "B12 the turn is the first line of the order's last run, a later line of the desk's moving nothing: " + J(lt));
+    /* the window reads the turn's day */
+    const old = placed({ id: "20261101110000-ab12", at: "2026-11-01T03:00:00.000Z", status: "declined",
+      history: [{ at: "2026-11-01T03:00:00.000Z", status: "placed", by: "customer" }, { at: "2026-12-15T03:00:00.000Z", status: "declined", by: "desk" }] });
+    const gone = placed({ id: "20261210110000-ab12", at: "2026-11-02T03:00:00.000Z", status: "declined",
+      history: [{ at: "2026-11-02T03:00:00.000Z", status: "placed", by: "customer" }, { at: "2026-11-03T03:00:00.000Z", status: "declined", by: "desk" }] });
+    const env = { ORDERBOOK: { idFromName: () => "x", get: () => ({ fetch: async () => ({ json: async () => ({ ok: true, orders: [old, gone] }) }) }) } };
+    const rows = await turnedOrders(env, "2026-11-17");
+    ok(rows.length === 1 && rows[0].id === old.id, "B12 an order placed before the window and turned away inside it is read; one turned away before it is not: " + J(rows.map((r) => r.id)));
+    /* the pre-orders waiting count their own units */
+    const pre = (id, status, extra = {}) => ({ id: "2026121" + id + "-zz", code: "CA4-DAM", product: "salt", qty: id, total: 100, at: "2026-12-1" + id + "T01:00:00Z", status, moved: 0,
+      movedOn: null, pre: true, replacement: false, once: false, turn: status === "declined" ? { at: "2026-12-1" + id + "T03:00:00Z", by: "desk", why: "stock", book: false, lapse: false } : null, ...extra });
+    const w = M.turnedAway([pre(1, "placed"), pre(2, "declined"), pre(4, "acknowledged")], [], { since: "2026-12-01", until: "2026-12-31" });
+    ok(w.pre.waiting === 2 && w.pre.waitingUnits === 5 && w.pre.units === 7, "B12 the pre-orders waiting count their own units, a declined one not among them: " + J(w.pre));
+    /* the practice surface answers the reading */
+    const tr = await handleMaker(new Request("https://x/all/test/maker/turned", { method: "GET" }), {}, "/all/maker/turned", OWNER_ID, { test: true });
+    const tj = tr ? await tr.json() : null;
+    ok(!!tj && tr.status === 200 && tj.test === true && Array.isArray(tj.reading.rows), "B12 the practice surface answers the turned-away reading: " + (tr ? tr.status : "none"));
   });
 
   await guarded("B11", async () => {

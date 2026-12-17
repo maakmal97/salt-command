@@ -233,9 +233,12 @@ export function turnedCut(o) {
   const hist = Array.isArray(o.history) ? o.history : [];
   const closed = o.status === "declined" || o.status === "cancelled";
   if (!closed && o.pre !== true) return null;
-  const t = closed ? hist.filter((h) => h && !h.inner && h.status === o.status).slice(-1)[0] || null : null;
-  /* goods once handed over and taken back (a fix's cancel) were sold, not turned away */
-  const once = hist.some((h) => h && typeof h.note === "string" && / unit taken back$/.test(h.note));
+  /* the turn is the first line of the last run of the order's own status: a later bookkeeping line on a closed order never moves it */
+  let t = null;
+  if (closed) { const lines = hist.filter((h) => h && !h.inner && typeof h.status === "string");
+    for (let i = lines.length - 1; i >= 0 && lines[i].status === o.status; i--) t = lines[i]; }
+  /* goods once handed over and taken back, or cancelled by a fix, were sold, not turned away */
+  const once = hist.some((h) => h && (h.fix === true || typeof h.note === "string" && / unit taken back$/.test(h.note)));
   return { u: String(o.u || ""), id: String(o.id || ""), product: String(o.product || ""), qty: +o.qty || 0, total: +o.total || 0,
     at: String(o.at || ""), status: String(o.status || ""), moved: +o.moved || 0, movedOn: o.movedOn || null, pre: o.pre === true,
     replacement: !!o.replacement, once,
@@ -245,7 +248,8 @@ export function turnedCut(o) {
 /** Every order turned away or placed as a pre-order since a day (YYYY-MM-DD), newest first. */
 export async function turnedOrders(env, since) {
   const from = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(since || "")) ? String(since) : "";
-  return (await everyOrder(env)).filter((o) => !from || String((o && o.at) || "") >= from).map(turnedCut).filter(Boolean);
+  /* a closed order counts from the day it was turned away, an open pre-order from the day it was placed */
+  return (await everyOrder(env)).map(turnedCut).filter((c) => c && (!from || String((c.turn && c.turn.at) || c.at) >= from));
 }
 
 /** The customer's own orders, newest first. */
@@ -293,7 +297,7 @@ export const customerView = (o) => {
   if (Array.isArray(v.history)) v.history = v.history.filter((h) => !(h && h.inner));
   /* 18 Dec 2026 (Wave 1, item 1): a reason's key is the Desk's count; their page reads his words (note), never the key. A pre-order's
      stamp (pre) is left off by the whitelist above, so no customer reads a stock state off their own order */
-  if (Array.isArray(v.history)) v.history = v.history.map((h) => { if (!h || h.why === undefined) return h; const c = Object.assign({}, h); delete c.why; return c; });
+  if (Array.isArray(v.history)) v.history = v.history.map((h) => { if (!h || h.why === undefined && h.fix === undefined) return h; const c = Object.assign({}, h); delete c.why; delete c.fix; return c; });
   if (Array.isArray(v.payments)) v.payments = v.payments.map((p) => { if (!p || !p.queued) return p; const c = Object.assign({}, p); delete c.queued; return c; });
   /* 05 Oct 2026: a negotiation, through its own whitelist (priceView) */
   if (o && o.price) v.price = priceView(o.price);
@@ -1483,7 +1487,7 @@ export function applyEvent(order, ev) {
     }
     if (f.cancel) {
       order.status = "cancelled"; q.cancel = at;
-      order.history.push({ at, status: "cancelled", by: "desk", note: f.cancel });
+      order.history.push({ at, status: "cancelled", by: "desk", note: f.cancel, fix: true });   /* Wave 1: goods once sold, not turned away */
     } else if (order.status === "done" && (dueOf(order) > 0.004 || owedUnits(order) > 0.004)) {
       const was = order.history.filter((h) => h && h.status && h.status !== "done").slice(-1)[0];
       order.status = was ? was.status : "ready";

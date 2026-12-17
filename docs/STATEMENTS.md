@@ -3277,13 +3277,13 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.ask-close` | The sheet an order card asks on (key: the order id) | Closes the sheet, sending nothing. |
 | `order.ask-go` | Same sheet | Sends what it asked: the Decline, the Cancel, the close, the offer again, a claim's Received or Not found, or the change to the order for approval. |
 | `order.ask-keep` | Same sheet | Leaves the order as it was, sending nothing. |
-| `order.cancel` | Order card (key: the order id), acknowledged or ready | Asks on a sheet, with a reason, then cancels the order. |
+| `order.cancel` | Order card (key: the order id), acknowledged or ready | Asks on a sheet, with a reason, then cancels the order. The tile picked sends its key as `why`, typed words send `own` (18 Dec 2026, Wave 1 W1-B). |
 | `order.cash-retry` | Order card (key: the order id), when the answer was lost | Sends the same cash again, or refreshes the card. |
 | `order.cash-discard` | Order card (key: the order id), cash sent and held on an order done, cancelled, declined or written off (07 Dec 2026, his answer A27) | Discard hold: asks on a sheet, then asks the Desk whether the hold is stale (`hold`, read only) and forgets it on this device only on its yes. Records nothing. |
 | `order.cash-undo` | Order card (key: the order id), while the cash is held | Undoes it, sending nothing. |
 | `order.claim-not-found` | Same card | Asks, on the Sheet, whether to answer that claim Not found. |
 | `order.claim-received` | Order card (key: the order id), one for each claim waiting (key: the claim's moment) | Asks, on the Sheet, whether to confirm the money they say they sent. |
-| `order.decline` | Order card (key: the order id), placed | Asks on a sheet, with a reason, then declines the order. |
+| `order.decline` | Order card (key: the order id), placed | Asks on a sheet, with a reason, then declines the order. The tile picked sends its key as `why`, typed words send `own` (18 Dec 2026, Wave 1 W1-B). |
 | `order.cancel-rest` | An agreed or ready order with goods out and some left | Asks, then closes the order at what was handed over, as Finish at fewer units does; anything paid above it opens as a refund. |
 | `order.fee` | Order card (key: the order id), placed for delivery | The delivery charge, one select beside Goods (22 Oct 2026): Choose (nothing chosen, nothing sent), 0, 10, 15 or Other. A choice reads the figures again. |
 | `order.fee-other-amount` | Order card (key: the order id), placed for delivery | His own delivery charge, in RM, shown once Other is chosen. |

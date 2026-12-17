@@ -9269,7 +9269,7 @@ function leadDefault(reading,vendor,book){
    handed over and no replacement (a change of size is not lost demand); a price that lapsed. Never an order with goods handed over,
    even taken back after. Units and RM are the order's own goods, no delivery.
    Answer: {rows: [{id6, code, product, units, rm, at, day, kind, why, pre, short}], preOrders: [{id6, code, product, units, at, waitedDays}],
-   byBook: {<book>: {orders, units, rm, byWhy: {<why>: orders}}}, pre: {orders, units, waiting}}, rows newest first. */
+   byBook: {<book>: {orders, units, rm, byWhy: {<why>: orders}}}, pre: {orders, units, waiting, waitingUnits}}, rows newest first. */
 const KL_MS=8*3600000;
 const klDayOf=at=>{const t=Date.parse(String(at||''));return Number.isFinite(t)?new Date(t+KL_MS).toISOString().slice(0,10):'';};
 const WHYS=['place','price','stock','own','none'];
@@ -9284,7 +9284,7 @@ function turnKind(r){
 }
 function turnedAway(rows,lost,opts){
   const o=opts||{},since=o.since||'',until=o.until||'9999-12-31',shelfOn=typeof o.shelfOn==='function'?o.shelfOn:()=>null;
-  const inside=d=>!!d&&d>=since&&d<=until,out=[],pres=[],byBook={},pre={orders:0,units:0,waiting:0};
+  const inside=d=>!!d&&d>=since&&d<=until,out=[],pres=[],byBook={},pre={orders:0,units:0,waiting:0,waitingUnits:0};
   (rows||[]).forEach(r=>{
     if(!r||typeof r!=='object')return;
     const id6=String(r.id||'').slice(-6),units=+(+r.qty||0).toFixed(3),book=String(r.product||'');
@@ -9293,7 +9293,7 @@ function turnedAway(rows,lost,opts){
       const turned=!!turnKind(r);
       pres.push({id6,code:r.code||null,product:book,units,at:String(r.at||''),waitedDays:Number.isFinite(waited)?waited:null});
       pre.orders++;pre.units=+(pre.units+units).toFixed(3);
-      if(!r.movedOn&&!turned&&r.status!=='declined'&&r.status!=='cancelled'&&r.status!=='done')pre.waiting++;
+      if(!r.movedOn&&!turned&&r.status!=='declined'&&r.status!=='cancelled'&&r.status!=='done'){pre.waiting++;pre.waitingUnits=+(pre.waitingUnits+units).toFixed(3);}
     }
     const kind=turnKind(r);if(!kind)return;
     const day=klDayOf(r.turn.at);if(!inside(day))return;

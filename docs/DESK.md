@@ -1018,6 +1018,16 @@ Six measures, one version each, in `engine/measure.mjs` (`MEASURE_ENGINE`, inlin
   reorder point reads the quote supplier's lead through `aheadLead` (it moves the reorder point, the run-out and the Buy card, never a price:
   the section's L7 holds the pricing and stock snapshots byte for byte with the lead forced to 14 d). `lotOnTime` reads the two days first, and
   Goods received does not ask On time where the lot has an expected day.
+- **W1-B, turned-away demand.** Read from the Counter's order book, nothing new typed. A Decline or Cancel carries a reason key on its
+  history line (`why`: `place`, `price`, `stock` or `own`; the tile he picked, `own` where he typed, none from an old client), and a
+  placement made while its book's light is red is stamped `pre: true` (`stockLightsNow` reads KV `stocklights`). Neither reaches the
+  customer (`customerView` strips `why` and a fix's `fix` stamp; `pre` is outside its whitelist). `GET /desk/orders/turned?since=` on the
+  Counter (desk key) answers a cut of each closed or pre-order order (`turnedCut`: codes and figures, no note, message, place or rail; test
+  accounts and imports left out), the window read on the turn's own day. The Desk's `GET /_internal/maker/turned` puts the code on, and
+  `turnedAway(rows, lostDemand, {since, until, shelfOn})` counts a Decline, his Cancel, their own Cancel with no replacement and a lapsed
+  price; goods handed over, even taken back or cancelled by a fix, a book's own cancellation and a change of size are not turned away.
+  `short` is said only for today, where the shelf is known. Salt Admin draws it as Turned away under Stock by book (30 d): a line a book,
+  the pre-orders still waiting with their own units, then each order.
 
 ## The Book: recovery (S2c, 20 Oct 2026)
 

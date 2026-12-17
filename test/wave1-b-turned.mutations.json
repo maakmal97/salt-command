@@ -152,7 +152,7 @@
  {
   "name": "B10 the key reaches the customer",
   "file": "stmt/orders.js",
-  "find": "  if (Array.isArray(v.history)) v.history = v.history.map((h) => { if (!h || h.why === undefined) return h; const c = Object.assign({}, h); delete c.why; return c; });\n",
+  "find": "  if (Array.isArray(v.history)) v.history = v.history.map((h) => { if (!h || h.why === undefined && h.fix === undefined) return h; const c = Object.assign({}, h); delete c.why; delete c.fix; return c; });\n",
   "replace": ""
  },
  {
@@ -166,5 +166,53 @@
   "file": "stmt/maker.js",
   "find": "  if (body.why !== undefined && (![\"declined\", \"cancelled\"].includes(body.status)",
   "replace": "  if (body.why !== undefined && (false"
+ },
+ {
+  "name": "B12 a fix's cancel carries no stamp",
+  "file": "stmt/orders.js",
+  "find": "note: f.cancel, fix: true });",
+  "replace": "note: f.cancel });"
+ },
+ {
+  "name": "B12 the fix stamp reaches the customer",
+  "file": "stmt/orders.js",
+  "find": "delete c.why; delete c.fix; return c;",
+  "replace": "delete c.why; return c;"
+ },
+ {
+  "name": "B12 the cut ignores the fix stamp",
+  "file": "stmt/orders.js",
+  "find": "(h.fix === true || typeof h.note",
+  "replace": "(false || typeof h.note"
+ },
+ {
+  "name": "B12 the turn is the last line of the run",
+  "file": "stmt/orders.js",
+  "find": "lines[i].status === o.status; i--) t = lines[i]; }",
+  "replace": "lines[i].status === o.status; i--) if (!t) t = lines[i]; }"
+ },
+ {
+  "name": "B12 the window reads the placement day",
+  "file": "stmt/orders.js",
+  "find": "String((c.turn && c.turn.at) || c.at) >= from",
+  "replace": "String(c.at) >= from"
+ },
+ {
+  "name": "B12 the waiting units are not counted",
+  "file": "engine/measure.mjs",
+  "find": "pre.waitingUnits=+(pre.waitingUnits+units).toFixed(3);",
+  "replace": ""
+ },
+ {
+  "name": "B12 the practice surface lacks the reading",
+  "file": "stmt/maker.js",
+  "find": "  turned: [\"GET\"], threads: [\"GET\"],",
+  "replace": "  threads: [\"GET\"],"
+ },
+ {
+  "name": "B9 the pre-orders waiting draw no units",
+  "file": "stmt/owner.js",
+  "find": "      var waitUnits=+t.pre.waitingUnits||0;\n",
+  "replace": "      var waitUnits=0;\n"
  }
 ]
