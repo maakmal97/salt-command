@@ -1669,6 +1669,20 @@ export const OWNER_JS = `
      sent, key for key, plus expectedOn (left out when empty or hidden), through makerButton, so it is kept on this phone under the one key until the Desk confirms it, and waits under Approve. Every control keeps the act it
      had on Record (record.trade.*). A purchase kept on the phone is drawn here by makerRecovery, the function that drew it on Record: its card, Send again, Update and send and Discard, above the form. Nothing here prices or
      books: the Desk's drafter does, and a lot with nothing paid and nothing received is a purchase order, paid only is on the way, goods received is landed. */
+  /* 17 Dec 2026 (Wave 1 W1-A): the lead a new lot from the vendor in a book is prefilled with, from the catalogue's leadDays and leadBooks (the
+     Desk works them out; nothing here measures), and a day n days after a YYYY-MM-DD day */
+  function leadFor(cat, code, book){
+    var own=String(code||''); if(own.slice(-2)==='-R') own=own.slice(0,-2);   /* the Desk keys a resale account's lots on its owner */
+    var v=cat&&cat.leadDays&&cat.leadDays[own]&&cat.leadDays[own][book], b=cat&&cat.leadBooks&&cat.leadBooks[book], L=v||b;
+    return L&&Number(L.days)>=1?{days:Math.round(Number(L.days)),from:String(L.from||'')}:{days:1,from:'assumed'};
+  }
+  /* the day prefilled for a lot of this book ordered on the day given: none where no lot was ordered ahead anywhere (a day nobody measured would reach
+     the Counter's restock date and score the vendor late against it), and none where it is already past (an order logged after the fact) */
+  function leadDue(cat, code, book, ordered){
+    var L=leadFor(cat,code,book); if(L.from==='assumed'||!ordered||!book) return '';
+    var d=dayPlus(ordered,L.days); return d&&d>=tripToday()?d:'';
+  }
+  function dayPlus(day, n){ var d=new Date(day+'T00:00:00Z'); if(isNaN(d)) return ''; d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
   function purchaseFor(code, from){ purchaseSheet(code, from); }
   async function purchaseSheet(code, from){
     var sh=vSheetOpen(WORD.logPurchase, from, true), box=sh.box, body=sh.body, foot=sh.foot, cat=null, failed=null, wait=el('p','amb-empty','Reading.');
@@ -1695,7 +1709,18 @@ export const OWNER_JS = `
     /* Expected is asked while the lot is still to arrive and never once it has landed, so a landed lot is not given a day ahead of it; a figure typed and then hidden is not sent */
     /* the drafter's own tolerance (src/drafter.js deliveredInFull, 0.005 of a unit): a lot within it of full is wholly received there, and the Desk refuses an expected day for it */
     function wholly(moved, qty){ return Number(moved.value||0)>=Number(qty.value||0)-0.005; }
-    function dueDraw(){ tDue.parentNode.hidden=wholly(tMoved,tQty); dueNote.textContent='Optional; sets '+tBook.value+'\\u2019s restock date on the Counter.'; }
+    /* 17 Dec 2026 (Wave 1 W1-A): THE EXPECTED DAY IS PREFILLED from this vendor's own ordered-ahead lots in the book (the Desk's leadDays, by
+       the measure engine's leadDefault), else the book's, else one day; a day he types is his, and a change of book or day ordered refills
+       only a field he has not typed in. Nothing is added by the server: what is sent is what the field shows. */
+    var dueTyped=false;
+    ['input','change'].forEach(function(k){ tDue.addEventListener(k,function(){ dueTyped=true; }); });
+    function dueDraw(){
+      tDue.parentNode.hidden=wholly(tMoved,tQty);
+      var L=leadFor(cat,code,tBook.value);
+      if(!dueTyped) tDue.value=leadDue(cat,code,tBook.value,tDate.value);
+      dueNote.textContent=(L.from==='assumed'?'No lot ordered ahead yet. ':'Usual for '+(L.from==='book'?tBook.value:code)+': '+L.days+' d. ')
+        +'Sets '+tBook.value+'\\u2019s restock date on the Counter.';
+    }
     var rd=sGroup('The reading','lp-reading'), rdFoot=sFoot(''), rev=0; rd.appendChild(rdFoot); rd.hidden=true; body.appendChild(rd);
     async function readIt(){
       var t=++rev;
@@ -1726,8 +1751,11 @@ export const OWNER_JS = `
       var x={row:row, product:pick, qty:makerWheel(row,['Units','record.trade.extra-units'],1), total:makerField(row,['Price, RM','record.trade.extra-total'],'number','','0.01'),
         cash:makerField(row,[WORD.paidNow,'record.trade.extra-cash'],'number','0','0.01'), moved:makerWheel(row,[WORD.goodsReceivedNow,'record.trade.extra-moved'],0,0),
         due:makerField(row,['Expected','record.trade.extra-expected'],'date','')};
-      var xd=function(){ x.due.parentNode.hidden=wholly(x.moved,x.qty); };
-      [x.qty,x.moved].forEach(function(c){ c.addEventListener('input',xd); c.addEventListener('change',xd); }); xd();
+      var xTyped=false; ['input','change'].forEach(function(k){ x.due.addEventListener(k,function(){ xTyped=true; }); });
+      var xd=function(){ x.due.parentNode.hidden=wholly(x.moved,x.qty);
+        if(!xTyped) x.due.value=leadDue(cat,code,x.product.value,tDate.value); };
+      x.redraw=xd;
+      [x.qty,x.moved,x.product,tDate].forEach(function(c){ c.addEventListener('input',xd); c.addEventListener('change',xd); }); xd();
       extras.push(x);
       var rm1=sAction('Remove this book','record.trade.remove-book',null,true);
       rm1.addEventListener('click',function(){ extras.splice(extras.indexOf(x),1); row.remove(); });
@@ -1741,9 +1769,9 @@ export const OWNER_JS = `
         :'Nothing paid and nothing received: it books as on order, and waits under Approve.';
     }
     [tBook,tQty,tTotal,tFreight,tDate].forEach(function(c){ c.addEventListener('input',readIt); c.addEventListener('change',readIt); });
-    [tBook,tQty,tMoved].forEach(function(c){ c.addEventListener('input',dueDraw); c.addEventListener('change',dueDraw); });
+    [tBook,tQty,tMoved,tDate].forEach(function(c){ c.addEventListener('input',dueDraw); c.addEventListener('change',dueDraw); });
     [tCash,tMoved].forEach(function(c){ c.addEventListener('input',hintDraw); c.addEventListener('change',hintDraw); });
-    tBook.addEventListener('change',function(){ extras.forEach(function(x){ extraChoices(x.product); }); });
+    tBook.addEventListener('change',function(){ extras.forEach(function(x){ extraChoices(x.product); if(x.redraw) x.redraw(); }); });
     dueDraw(); hintDraw();
     /* the vendor is fixed, so only the roster can refuse it: a vendor whose Add ID waits under Approve is on the roster the catalogue serves, as it was under Who */
     async function purchaseSubmit(confirmed, send){
@@ -7331,6 +7359,10 @@ export const OWNER_JS = `
     if(o.expectedOn){ exp=sRead('Expected '+lotDay(o.expectedOn),''); exp.setAttribute('data-expected',''); rg.list.appendChild(sLi(exp)); }
     rg.appendChild(sFoot('Each part is optional.')); b.appendChild(rg);
     var time=makerTilesIn(b,['On time','lot.goods-ontime',o.rid],[{value:'yes',label:'On time'},{value:'no',label:'Late'}],true);
+    /* 17 Dec 2026 (Wave 1 W1-A): a lot with an expected day is timed by its two days (the engine's lotOnTime reads them first), so the
+       On time tile is not asked there; the Expected line above says On time or the days late */
+    var timeBox=time; while(timeBox&&timeBox.parentNode!==b) timeBox=timeBox.parentNode;
+    if(o.expectedOn&&timeBox) timeBox.hidden=true;
     var stars=lotStars(b,o), short=makerWheel(b,['Units short','lot.goods-short',o.rid],0,0);
     var lab=el('label','amb-field'), ta=actOn(el('textarea','amb-input'),'lot.goods-note',o.rid);
     ta.rows=2; ta.maxLength=300; lab.appendChild(el('span','amb-field__label','Note')); lab.appendChild(ta); lab.appendChild(el('span','amb-field__hint','Checked for names on this device before it is sent.')); b.appendChild(lab);
@@ -7340,7 +7372,7 @@ export const OWNER_JS = `
     S.foot.appendChild(send); S.foot.appendChild(S.say); S.foot.appendChild(what);
     function mark(){
       var m={}, q=stars.value, s=+short.value||0, w=ta.value.trim();
-      if(time.value) m.onTime=time.value==='yes';
+      if(time.value&&!o.expectedOn) m.onTime=time.value==='yes';
       if(q) m.quality=+q;
       if(s>0) m.short=s;
       if(w) m.note=w;

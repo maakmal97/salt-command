@@ -213,11 +213,12 @@ export async function run({ ok, pageWork }) {
       const goods = async () => { await openRow(p, "lot:p070", "todo"); await press(p, byAct(cardOf(d, "lot:p070"), "lot.pill")); return sheet(p); };
       /* in order: the receipt, then the mark, through the one sender */
       await p.w.__owner(VAULT);
-      let sh = await goods(); byAct(sh, "lot.goods-quality", "p070-5").click(); byAct(sh, "lot.goods-ontime", "p070-no").click(); put(p, byAct(sh, "lot.goods-short"), "0.5"); put(p, byAct(sh, "lot.goods-note"), "Came late.");
+      let sh = await goods(); const timeHidden = (() => { for (let e = byAct(sh, "lot.goods-ontime", "p070-no"); e && e !== sh; e = e.parentElement) if (e.hidden) return true; return false; })();
+      byAct(sh, "lot.goods-quality", "p070-5").click(); byAct(sh, "lot.goods-ontime", "p070-no").click(); put(p, byAct(sh, "lot.goods-short"), "0.5"); put(p, byAct(sh, "lot.goods-note"), "Came late.");
       let n0 = p.posts.length; await press(p, byAct(sh, "lot.goods-send"));
       const sent = posts(p, n0).map((x) => x.route + ":" + (x.body.kind || ""));
-      ok(J(sent) === J([AMEND + ":Receipt", EDIT + ":lotMark"]) && J((posts(p, n0)[1] || {}).body && { ...posts(p, n0)[1].body, at: 0 }) === J({ at: 0, kind: "lotMark", party: "SD5-NOR", lot: "p070", onTime: false, quality: 5, short: 0.5, note: "Came late." }),
-        "C6a Rate the delivery is asked inside Goods received and sent after the receipt, as a lotMark through the one sender, on time, quality, units short and the line: " + J(sent));
+      ok(J(sent) === J([AMEND + ":Receipt", EDIT + ":lotMark"]) && J((posts(p, n0)[1] || {}).body && { ...posts(p, n0)[1].body, at: 0 }) === J({ at: 0, kind: "lotMark", party: "SD5-NOR", lot: "p070", quality: 5, short: 0.5, note: "Came late." }) && timeHidden,
+        "C6a Rate the delivery is asked inside Goods received and sent after the receipt, as a lotMark through the one sender, quality, units short and the line; p070 has an expected day, so its two days time it and the On time tile is neither shown nor sent (Wave 1 W1-A): " + J([sent, timeHidden]));
       /* a line holding a vault name holds the whole Send, before the goods leave */
       sh = await goods(); put(p, byAct(sh, "lot.goods-note"), "Zaphod brought half."); n0 = p.posts.length; await press(p, byAct(sh, "lot.goods-send"));
       const named = posts(p, n0).length, namedSaid = t(sh.querySelector(".amb-sheet__foot [role=status]"));
@@ -237,6 +238,21 @@ export async function run({ ok, pageWork }) {
 
   /* 09 Dec 2026 (his word on the Change sheet's take-back, the class swept): Goods received reads its note against the vault on Send, so while the vault is shut and the note has words the sheet draws the
      gate above the Note (Vault shut, and the one Open the vault), and the gate goes with the words or once the vault is open; the Send's own refusal (C6b) is unchanged */
+  /* 17 Dec 2026 (Wave 1 W1-A): a lot with no expected day (p073) still asks On time, and the tile's word is sent in the mark */
+  await guarded("C6b", async () => {
+    const p = await open(pageWork), d = p.d;
+    try {
+      await p.w.__owner(VAULT);
+      await openRow(p, "lot:p073", "todo"); await press(p, byAct(cardOf(d, "lot:p073"), "lot.pill")); const sh = sheet(p);
+      const tileOn = byAct(sh, "lot.goods-ontime", "p073-no"), shown = !!tileOn && (() => { for (let e = tileOn; e && e !== sh; e = e.parentElement) if (e.hidden) return false; return true; })();
+      if (tileOn) tileOn.click();
+      const n0 = p.posts.length; await press(p, byAct(sh, "lot.goods-send"));
+      const mark = posts(p, n0).find((x) => x.body && x.body.kind === "lotMark");
+      ok(shown && !!mark && mark.body.lot === "p073" && mark.body.onTime === false,
+        "C6b a lot with no expected day still asks On time, and Late is sent in its mark: " + J([shown, mark && mark.body]));
+    } finally { p.w.close(); }
+  });
+
   await guarded("C6c", async () => {
     const p = await open(pageWork), d = p.d;
     try {

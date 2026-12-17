@@ -358,5 +358,23 @@
     "file": "stmt/owner.js",
     "find": "gate.hidden=!!makerVault||!noteTokens(field.value).length;",
     "replace": "gate.hidden=!!makerVault||!field.value.trim();"
+  },
+  {
+    "name": "C6b the On time tile is hidden for every lot",
+    "file": "stmt/owner.js",
+    "find": "if(o.expectedOn&&timeBox) timeBox.hidden=true;",
+    "replace": "if(timeBox) timeBox.hidden=true;"
+  },
+  {
+    "name": "C6b the tile's word is never sent",
+    "file": "stmt/owner.js",
+    "find": "if(time.value&&!o.expectedOn) m.onTime=time.value==='yes';",
+    "replace": ""
+  },
+  {
+    "name": "C6a the tile's word is sent for a lot with an expected day",
+    "file": "stmt/owner.js",
+    "find": "if(time.value&&!o.expectedOn) m.onTime=",
+    "replace": "if(time.value) m.onTime="
   }
 ]

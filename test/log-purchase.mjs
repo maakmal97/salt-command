@@ -64,7 +64,10 @@ const fill = async (p, s) => {
   for (const x of s.extras || []) {
     const row = await addBook(p, sh); if (!row) continue;
     tile(row, "Book", x.product); put(p, row, "record.trade.extra-units", x.qty); put(p, row, "record.trade.extra-total", x.total); put(p, row, "record.trade.extra-cash", x.cash); put(p, row, "record.trade.extra-moved", x.moved);
+    put(p, row, "record.trade.extra-expected", "");
   }
+  /* 17 Dec 2026 (Wave 1 W1-A): the sheet prefills Expected; the old form had none, so the day is cleared as a person would, and the body is the old one */
+  put(p, sh, "record.trade.expected", "");
   await p.work.quiet();
 };
 /* the sheet's Add a book pressed and the new row returned, null when the control is not there: a block whose own check has failed goes on to the checks after it, and the run ends with its totals, instead of stopping on a missing node */
@@ -129,7 +132,7 @@ export async function run({ ok, pageWork }) {
       "B3 the money fields are plain inputs, as the sale's are, and units and goods received now the stepper over values");
       const start = [tileValue(sh, "Book"), A("record.trade.units").value, A("record.trade.total").value, A("record.trade.delivery").value, A("record.trade.cash").value, A("record.trade.moved").value, tileValue(sh, "Handover"), A("record.trade.date").value, A("record.trade.expected").value];
       ok(J(start) === J(["salt", "1", "", "0", "0", "0", "", "2026-12-05", ""]) && t(sh.querySelector(".amb-sheet__foot > p:last-child")) === "Nothing paid and nothing received: it books as on order, and waits under Approve.",
-        "B4 it starts on the first book, one unit, the price empty, freight and paid now at nought, nothing received, no handover, ordered today (Kuala Lumpur) and no expected day: " + J(start));
+        "B4 it starts on the first book, one unit, the price empty, freight and paid now at nought, nothing received, no handover, ordered today (Kuala Lumpur) and no expected day, since no lot was ordered ahead (Wave 1 W1-A prefills only a measured lead): " + J(start));
       const discard = A("record.trade.send.cancel-retained");
       ok(t(A("record.trade.send")) === "Send" && A("record.trade.send").classList.contains("amb-pill--block") && !!A("record.trade.send").closest(".amb-sheet__foot") && !!discard && discard.hidden && discard.parentElement === A("record.trade.send").parentElement,
         "B5 Send is the block pill in the sheet's foot, with its Discard beside it hidden until something is kept");
@@ -156,7 +159,7 @@ export async function run({ ok, pageWork }) {
       ok(J(seen) === J([["1 of 0", true], ["5 of 5", false], ["2 of 5", true], ["2 of 2", false], ["2 of 3", true]]),
         "C1 Expected is shown while goods received now is less than the units and gone once the lot is wholly received, so a landed lot is never given a day ahead of it: " + J(seen));
       const first = note(); tile(sh, "Book", "oil");
-      ok(first === "Optional; sets salt’s restock date on the Counter." && note() === "Optional; sets oil’s restock date on the Counter.",
+      ok(first === "No lot ordered ahead yet. Sets salt’s restock date on the Counter." && note() === "No lot ordered ahead yet. Sets oil’s restock date on the Counter.",
         "C2 its hint names the book whose restock date it sets, and follows the book chosen: " + J([first, note()]));
       /* the drafter's own tolerance (src/drafter.js deliveredInFull: moved >= units - 0.005): a lot within it of full is wholly received there, so a day typed for it would be refused and the entry kept; the sheet hides Expected at the same line, for the first book and an added one */
       put(p, sh, "record.trade.units", "10"); put(p, sh, "record.trade.moved", "9.994"); const under = !due().hidden;
@@ -170,10 +173,10 @@ export async function run({ ok, pageWork }) {
     const p2 = await open(pageWork);
     try {
       const shown = await buy(p2, "SP2-LUM", (sh) => { put(p2, sh, "record.trade.units", "5"); put(p2, sh, "record.trade.moved", "2"); put(p2, sh, "record.trade.expected", "2026-12-12"); });
-      const empty = await buy(p2, "SP2-LUM", (sh) => { put(p2, sh, "record.trade.units", "5"); put(p2, sh, "record.trade.moved", "2"); });
+      const empty = await buy(p2, "SP2-LUM", (sh) => { put(p2, sh, "record.trade.units", "5"); put(p2, sh, "record.trade.moved", "2"); put(p2, sh, "record.trade.expected", ""); });
       const hidden = await buy(p2, "SP2-LUM", (sh) => { put(p2, sh, "record.trade.units", "5"); put(p2, sh, "record.trade.moved", "2"); put(p2, sh, "record.trade.expected", "2026-12-12"); put(p2, sh, "record.trade.moved", "5"); });
       ok(shown && shown.expectedOn === "2026-12-12" && empty && !Object.hasOwn(empty, "expectedOn") && hidden && !Object.hasOwn(hidden, "expectedOn") && hidden.movedUnits === 5,
-        "C3 the body carries expectedOn when the day is typed and the lot is not wholly received, and leaves it out when it is empty and when it was typed and then hidden by the goods received: " + J([shown && shown.expectedOn, empty && Object.keys(empty), hidden && Object.keys(hidden)]));
+        "C3 the body carries expectedOn when the day is typed and the lot is not wholly received, and leaves it out when it is cleared and when it was typed and then hidden by the goods received: " + J([shown && shown.expectedOn, empty && Object.keys(empty), hidden && Object.keys(hidden)]));
       const nearFull = await buy(p2, "SP2-LUM", (sh) => { put(p2, sh, "record.trade.units", "10"); put(p2, sh, "record.trade.moved", "9.996"); put(p2, sh, "record.trade.expected", "2026-12-12"); });
       const notFull = await buy(p2, "SP2-LUM", (sh) => { put(p2, sh, "record.trade.units", "10"); put(p2, sh, "record.trade.moved", "9.994"); put(p2, sh, "record.trade.expected", "2026-12-12"); });
       ok(nearFull && !Object.hasOwn(nearFull, "expectedOn") && nearFull.movedUnits === 9.996 && notFull && notFull.expectedOn === "2026-12-12" && notFull.movedUnits === 9.994,
@@ -188,7 +191,7 @@ export async function run({ ok, pageWork }) {
         put(p2, row, "record.trade.extra-moved", "1");
       });
       const whole = await buy(p2, "SP2-LUM", async (sh) => {
-        put(p2, sh, "record.trade.units", "5"); put(p2, sh, "record.trade.moved", "2");
+        put(p2, sh, "record.trade.units", "5"); put(p2, sh, "record.trade.moved", "2"); put(p2, sh, "record.trade.expected", "");
         const row = await addBook(p2, sh); if (!row) return;
         put(p2, row, "record.trade.extra-units", "4"); put(p2, row, "record.trade.extra-total", "40"); put(p2, row, "record.trade.extra-expected", "2026-12-20"); put(p2, row, "record.trade.extra-moved", "4");
       });

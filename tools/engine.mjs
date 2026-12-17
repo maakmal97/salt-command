@@ -35,6 +35,9 @@ const ENGINES = [
   /* S1c-ii: the cost glue the pricing snapshot reads. It imports the two engines, which are globals of the same names in the
      desk, so its import lines are dropped from the block; a first insert goes after the pricing block, in the desk's script */
   { name: "snapshot", file: resolve(REPO, "engine", "snapshot.mjs"), after: "pricing" },
+  /* 17 Dec 2026 (Wave 1 of the Desk's data, his pick): the measures the Desk and Salt Admin read of the book (lead times first). It
+     imports the position engine, a global of that name in the desk, so it goes in after the position block; it prices nothing */
+  { name: "measure", file: resolve(REPO, "engine", "measure.mjs"), after: "position" },
 ];
 
 const BEGIN = (n) => `/* ==== ENGINE ${n}: generated from engine/${n}.mjs by tools/engine.mjs. Edit the module, never this block. ==== */`;

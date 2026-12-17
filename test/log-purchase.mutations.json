@@ -92,8 +92,8 @@
   {
     "name": "C2 Expected's hint names no book",
     "file": "stmt/owner.js",
-    "find": "dueNote.textContent='Optional; sets '+tBook.value+'",
-    "replace": "dueNote.textContent='Optional. '+'"
+    "find": "+'Sets '+tBook.value+'",
+    "replace": "+'Sets '+'"
   },
   {
     "name": "C3 expectedOn goes while the field is hidden",

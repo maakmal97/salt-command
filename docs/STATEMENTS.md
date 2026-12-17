@@ -3157,7 +3157,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `lot.goods-units.down` | Goods received | Steps the units received one size down. |
 | `lot.goods-units.up` | Goods received | Steps the units received one size up. |
 | `lot.goods-on` | Goods received | Goods received on, today at first. |
-| `lot.goods-ontime` | Goods received, Rate the delivery (key: the rid and yes or no) | On time or Late, none chosen at first; optional. |
+| `lot.goods-ontime` | Goods received, Rate the delivery (key: the rid and yes or no) | On time or Late, none chosen at first; optional. Not asked where the lot has an expected day: its two days time it (17 Dec 2026, Wave 1 W1-A). |
 | `lot.goods-quality` | Goods received, Rate the delivery (key: the rid and the stars) | Quality, one to five stars, none chosen at first; optional. |
 | `lot.goods-short` | Goods received, Rate the delivery (key: the rid) | Units short, nought at first; optional. |
 | `lot.goods-short.down` | Goods received | Steps the units short one size down. |
