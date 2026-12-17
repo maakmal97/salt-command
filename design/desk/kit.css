@@ -16,3 +16,10 @@
 .desk #revealCtrl { display: inline-flex; }
 /* the key and the bell are pressed while a name shows or while this device's alerts are on */
 .desk .idkey.on, .desk .dlbell.is-on { color: var(--amb-accent); }
+
+/* ---- Figure tiles (K3) ---- */
+/* every figure is Ambient's tile; its tone stays on the tile as the desk's own class (r, g, gold) and colours the tile's word, never a
+   rule on its edge (his A12, "a tile's tone on its word") */
+.desk .kpi.r > .amb-tile__delta { color: var(--amb-neg); }
+.desk .kpi.g > .amb-tile__delta { color: var(--amb-pos); }
+.desk .kpi.gold > .amb-tile__delta { color: var(--amb-warn); }

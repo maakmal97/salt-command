@@ -1,3 +1,4 @@
+/* 17 Dec 2026, the move to Ambient, the Desk (K3): every figure tile is Ambient's now, so the tiles are read by amb-tile, amb-tile__label, amb-tile__figure and amb-tile__delta. */
 /* test/desk-cleanup.mjs: THE DESK CLEANUP AND ITS TWO PLANNERS (10 Nov 2026, his word: fix the bugs, keep only what is worth showing, and
  * make the Desk more interactive for planning; his answers: remove the repeats, the Restock planner and Month ahead, inputs on this device).
  * Plan: docs/plan-desk-cleanup.html. Every check reads what the Desk draws or computes on the frozen book, never the source's text.
@@ -39,7 +40,7 @@ export async function run({ ok }) {
     const acts = E("allActions().map(x=>({sev:x.sev,kind:x.kind,party:x.party||'',title:String(x.title),why:String(x.why)}))");
     const credit = E("(function(){const o={};Object.values(eachBook(()=>boundaryScan().filter(x=>x.sev==='breach'&&/^Credit /.test(x.rule)).map(x=>x.who))).forEach(L=>L.forEach(w=>{o[w]=1;}));return Object.keys(o)})()");
     const chased = acts.filter((a) => a.kind === "collect" && a.sev === "now" && credit.includes(a.party));
-    ok(chased.length > 0 && chased.every((a) => a.sev === "now" && /class="rchip"/.test(a.why)),
+    ok(chased.length > 0 && chased.every((a) => a.sev === "now" && /class="rchip( amb-chip)?"/.test(a.why)),   /* K3: the chip is Ambient's (rchip amb-chip) */
       "F1.1 a chase for a party breaking a credit rule stands at Now and carries the rule as a chip: " + J(chased.map((a) => [a.party, a.sev, /rchip/.test(a.why)])));
     const rules = acts.filter((a) => a.kind === "rule");
     ok(chased.length > 0 && !rules.some((r) => !/Margin|Banned|ban/i.test(r.why) && chased.some((c) => r.title.includes(c.party)) && !/rchip">(?!Credit )/.test(r.why)),
@@ -87,18 +88,18 @@ export async function run({ ok }) {
       "F3.5 the weekday pattern is one note, the weekend beside it: " + J(dw));
     E("switchTab('today')");
     const nt = d.querySelector("#sec-today details.noticed"), drawn = E("(function(){const X=observations();return noticedDraw(X.live,X.hushed).map(o=>({sev:o.sev,rm:o.rm||0}))})()");
-    const stk = [...nt.querySelectorAll(".salt-kpi")].find((k) => /At stake/.test(text(k.querySelector(".salt-kpi__label"))));
+    const stk = [...nt.querySelectorAll(".amb-tile")].find((k) => /At stake/.test(text(k.querySelector(".amb-tile__label"))));
     const stakeWant = drawn.reduce((a, o) => a + (o.sev !== "note" && o.rm > 0.009 ? o.rm : 0), 0);
     const all = E("observations().live.reduce((a,o)=>a+(o.rm>0.009?o.rm:0),0)");
-    ok(text(stk.querySelector(".salt-kpi__value")) === E(`fmt0(${stakeWant})`) && stakeWant < all && +text(nt.querySelector(":scope > summary .ct")) === drawn.length
+    ok(text(stk.querySelector(".amb-tile__figure")) === E(`fmt0(${stakeWant})`) && stakeWant < all && +text(nt.querySelector(":scope > summary .ct")) === drawn.length
       && nt.querySelectorAll("details.obs").length === drawn.length && !/Tags:/.test(text(nt)),
       "F3.6 At stake is what Act and Watch name, each once, the count is the cards drawn, and no tag legend: " + J([text(stk), stakeWant, all, drawn.length]));
     /* a note that names a figure is drawn but at stake it is not: one invented note of RM 999 beside today's items */
     const noteStake = E(`(function(){const keep=observations;observations=function(){const X=keep();
       return Object.assign({},X,{live:X.live.concat([{id:'promo:test:salt',fam:'promo',sev:'note',conf:'measured',rm:999,tab:'pricing',title:'a note with a figure',why:'w'}])});};
-      try{const e=document.createElement('div');e.innerHTML=tabPlans();const k=[...e.querySelectorAll('.salt-kpi')].find(x=>/At stake/.test(x.querySelector('.salt-kpi__label').textContent));
-        return [k.querySelector('.salt-kpi__value').textContent.trim(),!!/a note with a figure/.test(e.textContent)];}finally{observations=keep;}})()`);
-    ok(noteStake[0] === text(stk.querySelector(".salt-kpi__value")) && noteStake[1], "F3.7 a note's figure is drawn on its card and left out of At stake: " + J(noteStake));
+      try{const e=document.createElement('div');e.innerHTML=tabPlans();const k=[...e.querySelectorAll('.amb-tile')].find(x=>/At stake/.test(x.querySelector('.amb-tile__label').textContent));
+        return [k.querySelector('.amb-tile__figure').textContent.trim(),!!/a note with a figure/.test(e.textContent)];}finally{observations=keep;}})()`);
+    ok(noteStake[0] === text(stk.querySelector(".amb-tile__figure")) && noteStake[1], "F3.7 a note's figure is drawn on its card and left out of At stake: " + J(noteStake));
 
     /* F4: the walk answering a live price already under the Floor */
     const f4 = E(`(function(){const keep=boardHeadroom;
@@ -119,9 +120,9 @@ export async function run({ ok }) {
 
     /* F6 */
     const f6 = E("(function(){const G=eachBook(()=>grossMargin);return {nul:consoMoney().margin==null,sum:Object.values(G).reduce((a,x)=>a+(+x||0),0),fmt:fmt0(Object.values(G).reduce((a,x)=>a+(+x||0),0))};})()");
-    const tile = [...html("financials").querySelectorAll(".conso .kpi")].find((k) => text(k.querySelector(".salt-kpi__label")) === "Gross margin");
-    ok(f6.nul && f6.sum > 0 && !!tile && text(tile.querySelector(".salt-kpi__value")) === f6.fmt.replace(/&nbsp;/g, " "),
-      "F6.1 with a book stating no cost on a row, the business's Gross margin is still the books' own added: " + J([f6, tile && text(tile.querySelector(".salt-kpi__value"))]));
+    const tile = [...html("financials").querySelectorAll(".conso .kpi")].find((k) => text(k.querySelector(".amb-tile__label")) === "Gross margin");
+    ok(f6.nul && f6.sum > 0 && !!tile && text(tile.querySelector(".amb-tile__figure")) === f6.fmt.replace(/&nbsp;/g, " "),
+      "F6.1 with a book stating no cost on a row, the business's Gross margin is still the books' own added: " + J([f6, tile && text(tile.querySelector(".amb-tile__figure"))]));
 
     /* F7 */
     const twice = E("sales.filter(s=>s.rid&&(()=>{const n={};(s.amend||[]).filter(a=>a.kind==='Correction'&&!a.undone).forEach(a=>{const k=String(a.date).slice(0,10);n[k]=(n[k]||0)+1;});return Object.values(n).some(v=>v>1);})()).map(s=>s.rid)");
@@ -139,9 +140,9 @@ export async function run({ ok }) {
     const f8 = E("eachBook(()=>{const sh=stockHistory();return [sh.filter(r=>r.lvl<-0.05).length,sh.filter(r=>Math.abs(r.lvl)<=0.05).length];})");
     const book = Object.keys(f8).find((p) => f8[p][0] > 0);
     E(`setProdView(${J(book || "salt")})`); E("switchTab('analysis')");
-    const dry = [...d.querySelectorAll("#sec-book .kpi")].find((k) => /empty inventory/.test(text(k.querySelector(".salt-kpi__label"))));
-    ok(!!book && !!dry && +text(dry.querySelector(".salt-kpi__value")) === f8[book][1],
-      "F8.2 a day rebuilt under zero is not a day with an empty shelf: " + J([book, f8[book || "salt"], dry && text(dry.querySelector(".salt-kpi__value"))]));
+    const dry = [...d.querySelectorAll("#sec-book .kpi")].find((k) => /empty inventory/.test(text(k.querySelector(".amb-tile__label"))));
+    ok(!!book && !!dry && +text(dry.querySelector(".amb-tile__figure")) === f8[book][1],
+      "F8.2 a day rebuilt under zero is not a day with an empty shelf: " + J([book, f8[book || "salt"], dry && text(dry.querySelector(".amb-tile__figure"))]));
     E("setProdView('salt')");
     /* a note amended is prose, never a figure held against the row: every corrected row made to claim one */
     const f83 = E(`(function(){const keep=modClaims;
@@ -159,7 +160,7 @@ export async function run({ ok }) {
     const fin = html("financials");
     ok(!/not measured/.test(fin.textContent) && !/Per order, whatever the size|Every month, whether anything sells/.test(fin.textContent),
       "C1.3 Financials carries no line that measures nothing");
-    const src = html("sourcing"), labels = [...src.querySelectorAll(".salt-kpi__label")].map(text);
+    const src = html("sourcing"), labels = [...src.querySelectorAll(".amb-tile__label")].map(text);
     ok(labels.includes("The gap") && !labels.some((l) => /^Lost to (leakage|price|both)/.test(l)), "C1.4 Sourcing says the gap once: " + J(labels.filter((l) => /gap|Lost|revenue/i.test(l))));
     const nw = html("network");
     ok(nw.querySelectorAll("details.obsec").length > 0 && ![...nw.querySelectorAll("details.obsec")].some((f) => /^(0|none)$/.test(text(f.querySelector("summary .ct"))) || text(f.querySelector(".card")) === "None."),
@@ -244,13 +245,13 @@ export async function run({ ok }) {
 
     /* S1 to S4 (12 Nov 2026, Stock's On hand, his answers "totals, lots once" and "cut the repeat, keep the method") */
     const oh = E(`JSON.stringify(PROD_IDS.map(function(p){setProdView(p);const F=ifrsPL(p);const e=document.createElement('div');e.innerHTML=builders.inventory();
-      const T=x=>x.textContent.trim();const k=[...e.querySelectorAll('.salt-kpi')].find(x=>T(x.querySelector('.salt-kpi__label')).indexOf('Non-revenue')===0);
+      const T=x=>x.textContent.trim();const k=[...e.querySelectorAll('.amb-tile')].find(x=>T(x.querySelector('.amb-tile__label')).indexOf('Non-revenue')===0);
       const rec=[...e.querySelectorAll('details.obsec')].find(d=>T(d.querySelector('summary')).indexOf('Inventory reconciliation')===0);
       const lots=[...e.querySelectorAll('details.obsec')].find(d=>T(d.querySelector('summary')).indexOf('Lots and sourcing')===0);
       const rows=rec?[...rec.querySelectorAll('tbody tr')].map(r=>[...r.children].map(T)):[];
       const att=[...e.querySelectorAll('.stkwrap tr.tot')].map(r=>[...r.children].map(T)).find(r=>r[0]==='Attributed');
       const su=selfUseLog.filter(r=>(r.product||DEFAULT_PROD)===p).reduce((a,r)=>a+r.kg,0);
-      return {p,tile:k?T(k.querySelector('.salt-kpi__value'))+'|'+T(k.querySelector('.salt-kpi__note')):'',want:fmt0(F.nonRev),
+      return {p,tile:k?T(k.querySelector('.amb-tile__figure'))+'|'+T(k.querySelector('.amb-tile__delta')):'',want:fmt0(F.nonRev),
         recv:rows.filter(r=>/^Received/.test(r[0])).map(r=>r[0]),lots:lots?lots.querySelectorAll('tbody tr').length:0,lotsWant:receivedPO.length+1+defaultPO.length+pPurch(p).filter(x=>poOpenUnits(x)>0.0001&&poLive(x)).length,
         sum:+rows.filter(r=>/^[+-]/.test(r[1])).reduce((a,r)=>a+parseFloat(r[1].replace(/[^0-9.+-]/g,'')),0).toFixed(2),onHand:currentStock,
         att:att?att[2]:null,attWant:su>0?fmt0(su*F.unitCost):null,repeat:/Why each loss is booked where it is/.test(e.textContent),method:/How it is measured/.test(e.textContent)===!restockFor(p).empty};}))`);

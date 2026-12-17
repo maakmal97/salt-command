@@ -1,7 +1,7 @@
 [
  {
   "name": "F1.1 the chase carries no chip",
-  "find": "      card.why+=`<div class=\"rchips\">${[...new Set(credit.map(x=>x.rule))].map(r=>`<span class=\"rchip\">${esc(r)}</span>`).join('')}</div>`;",
+  "find": "      card.why+=`<div class=\"rchips\">${[...new Set(credit.map(x=>x.rule))].map(r=>`<span class=\"rchip amb-chip\">${esc(r)}</span>`).join('')}</div>`;",
   "replace": ""
  },
  {
@@ -66,8 +66,8 @@
  },
  {
   "name": "C1.4 the gap tile is Lost to both",
-  "find": "<div class=\"l salt-kpi__label\">The gap</div>",
-  "replace": "<div class=\"l salt-kpi__label\">Lost to both</div>"
+  "find": "<div class=\"l amb-tile__label\">The gap</div>",
+  "replace": "<div class=\"l amb-tile__label\">Lost to both</div>"
  },
  {
   "name": "C1.5 an empty fold is drawn",
@@ -241,8 +241,8 @@
  },
  {
   "name": "F3.6 the tag legend returns",
-  "find": "  <div class=\"insight salt-insight\">${esc(rhythmCount)}</div>",
-  "replace": "  <div class=\"insight salt-insight\">Tags: <b>measured</b>.</div>\n  <div class=\"insight salt-insight\">${esc(rhythmCount)}</div>"
+  "find": "  <p class=\"amb-disclose__text insight\">${esc(rhythmCount)}</p>",
+  "replace": "  <p class=\"amb-disclose__text insight\">Tags: <b>measured</b>.</p>\n  <p class=\"amb-disclose__text insight\">${esc(rhythmCount)}</p>"
  },
  {
   "name": "L1 the year leaves non-revenue out",

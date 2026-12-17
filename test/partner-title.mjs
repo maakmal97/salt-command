@@ -1,3 +1,4 @@
+/* 17 Dec 2026, the move to Ambient, the Desk (K3): every figure tile is Ambient's now, so the tiles are read by amb-tile, amb-tile__label, amb-tile__figure and amb-tile__delta. */
 /* test/partner-title.mjs: his decision of 04 Dec 2026, A PARTNER CARRIES THE TITLE, NOT A RANK (plan D7). On the Desk's Associates page a partner
    is no ranked associate: networkStats marks him (`partner`), sorts the co-founder first, then the partners, then the rest by what they made you,
    and numbers only the rest; his badge reads Partner with no number; the tree draws the partners between the co-founder and the associates, each
@@ -30,7 +31,7 @@ export async function run({ ok }) {
   const firstA = labels.indexOf("ASSOCIATE"), lastP = labels.lastIndexOf("PARTNER");
   ok(labels[0] === "CO-FOUNDER" && labels.filter((x) => x === "PARTNER").length === 2 && lastP < firstA && labels.indexOf("PARTNER") === 1 && labels.length === ns.length,
     "the tree draws the partners between the co-founder and the associates, each labelled PARTNER with no rank: " + J(labels));
-  const kpi = /salt-kpi__label">([^<]*)<\/div><div class="v salt-kpi__value">(\d+)<\/div><div class="n salt-kpi__note">([^<]*)<\/div>/.exec(html);
+  const kpi = /amb-tile__label">([^<]*)<\/div><div class="v amb-tile__figure">(\d+)<\/div><div class="n amb-tile__delta">([^<]*)<\/div>/.exec(html);
   const want = "1 co-founder, 2 partners, " + rest.length + " associate" + (rest.length === 1 ? "" : "s");
   ok(!!kpi && kpi[1] === "Network" && +kpi[2] === ns.length && kpi[3] === want,
     "the first KPI reads Network, " + ns.length + ", with \"" + want + "\": " + J(kpi && kpi.slice(1)));
@@ -62,7 +63,7 @@ export async function run({ ok }) {
   /* Fable's review: the co-founder is never drawn a partner, even where he is one (networkStats' !isR0), and the tree and the KPI's note stand */
   w.eval("partners.push(" + J(r0[0].id) + ");recompute();");
   const r0p = rd("networkStats().filter(function(r){return r.kind==='R0';}).map(function(r){return r.partner;})");
-  const html2 = String(w.eval("tabNetwork()")), kpi2 = /salt-kpi__note">([^<]*)<\/div>/.exec(html2);
+  const html2 = String(w.eval("tabNetwork()")), kpi2 = /amb-tile__delta">([^<]*)<\/div>/.exec(html2);
   ok(J(r0p) === J([false]) && (html2.match(/PARTNER<\/div>/g) || []).length === 2 && !!kpi2 && kpi2[1] === want,
     "the co-founder made a partner too is no partner on the page: networkStats marks him none, the tree draws the same two PARTNER nodes and the note reads the same: " + J({ r0p, note: kpi2 && kpi2[1] }));
   /* Fable's review: a partner who has left is named under the tree with the rest who have */

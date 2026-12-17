@@ -1402,7 +1402,8 @@ await (async () => {
       "an entry that survived while the fold had passed it is flagged stuck at load, unless the drafter refused it (v586)");
     ok(html.includes("queueStuck=qStuckCount(queue,refusedAts);"),
       "the notice counts what IS stuck, not what just became stuck, or it shows once and never again; a refused entry is not stuck (v586)");
-    ok(html.includes("not confirmed by the cloud</b> before the ledger was folded past") && !html.includes("cannot be committed automatically"),
+    /* 17 Dec 2026, the move to Ambient, the Desk (K3): the stuck line is Ambient's warning notice, its count the notice's title */
+    ok(html.includes("not confirmed by the cloud</span>before the ledger was folded past") && !html.includes("cannot be committed automatically"),
       "and a stuck entry is named on screen, sent to Approve rather than re-recorded, since the drafter still drafts it (26 Sep 2026)");
 
     /* the id must actually move when the master does, or the poll can never fire. Round six:
@@ -2693,7 +2694,8 @@ await (async () => {
     "a caveat standing alone is under the limit and cannot be cut: " + c.length + " of " + NOTE_MIN + ", \"" + c.slice(0, 40) + "...\""));
 
   /* and they must actually STAND alone: one .insight for the count, another for the caveat */
-  ok(plans.includes('<div class="insight salt-insight">${esc(rhythmCount)}</div>'),
+  /* 17 Dec 2026, the move to Ambient, the Desk (K3): each is a line of Noticed's fold, still its own .insight */
+  ok(plans.includes('<p class="amb-disclose__text insight">${esc(rhythmCount)}</p>'),
     "the count is its own block");
   ok(plans.includes("${rhythmCaveat?") && plans.includes("esc(rhythmCaveat)"),
     "and the caveat is its own block rather than a second sentence in the count's");
@@ -3778,9 +3780,10 @@ await (async () => {
   const html = (expr) => String(w.eval(expr));
   const count = (h, needle) => h.split(needle).length - 1;
 
-  /* a figure that cannot be SPLIT by book must not be drawn inside the per-product repeat */
+  /* a figure that cannot be SPLIT by book must not be drawn inside the per-product repeat (17 Dec 2026, the move to Ambient, the Desk, K3:
+     the tiles are Ambient's, read by amb-tile__label; here, at 4878, 44496 and 45175 alike) */
   const fin = html("builders.financials()"), one = html("tabFinancials()");
-  ok(count(fin, '<div class="l salt-kpi__label">Trading net</div>') === 1 && count(fin, '<div class="l salt-kpi__label">Still to come in</div>') === 1,
+  ok(count(fin, '<div class="l amb-tile__label">Trading net</div>') === 1 && count(fin, '<div class="l amb-tile__label">Still to come in</div>') === 1,
     "the cash position is on the Financials part once, not once per book");
   ok(count(fin, "Lost to suppliers") === 1, "and so is what the suppliers have cost");
   ok(count(one, "Trading net") === 0 && count(one, "Lost to suppliers") === 0,
@@ -4873,7 +4876,7 @@ await (async () => {
       `${p}: Financials carries the closing inventory at that rate plus the freight it adds (${own.F.atCost} against ${(x.stock * (x.rate + own.F.freightPerUnit)).toFixed(3)})`);
     if (live.includes(p)) {
       const card = String(w.eval("tabInventory()")), shown = read(`[fmt0(${+(x.stock * x.rate).toFixed(2)}),fmt(${x.rate})]`);
-      ok(card.includes(`Inventory value</div><div class="v salt-kpi__value">${shown[0]}</div>`) && card.includes(`at ${shown[1]}/unit`),
+      ok(card.includes(`Inventory value</div><div class="v amb-tile__figure">${shown[0]}</div>`) && card.includes(`at ${shown[1]}/unit`),
         `${p}: the Inventory value card reads ${shown[0]} at ${shown[1]}/unit`);
     }
   }
@@ -8113,7 +8116,9 @@ await (async () => {
   for (const [nm, src] of [["master", mP], ["build", bP]]) {
     ok(/<div class="prodhd salt-product" style="--salt-hue:\$\{P\.accent\}">`\s*\+`<span class="salt-product__dot"><\/span>/.test(src), `${nm}: a book's band carries .salt-product, its dot, and the accent as --salt-hue`);
     ok(/<div class="prodhd salt-product"><span class="salt-product__dot"[^>]*><\/span>\$\{t\}[\s\S]{0,120}salt-product__rule/.test(src), `${nm}: the consolidated band (every book) carries the recipe's dot and rule`);
-    ok(/<span class="prodtag salt-producttag" style="--salt-hue:\$\{P\.accent\}"[^>]*>`\s*\+`<span class="salt-producttag__dot" aria-hidden="true"><\/span>/.test(src), `${nm}: a row's stamp carries .salt-producttag, its dot element and the accent as --salt-hue`);
+    /* 17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K3): a row's stamp is Ambient's kind chip (prodKind: amb-kind-N in the books' order), its
+       hue on the dot alone; the band stays salt-ds's until Money's place is redrawn (K4) */
+    ok(/<span class="prodtag amb-chip\$\{prodKind\(pr\)\}" title="[^"]*">`\s*\+`<span class="amb-chip__dot" aria-hidden="true"><\/span>/.test(src), `${nm}: a row's stamp is Ambient's kind chip with its dot`);
     ok(!src.includes('class="prodhd">') && !src.includes('class="gl"') && !src.includes('<span class="rule"></span></div>${builder'), `${nm}: no band or stamp is drawn from the desk's own classes alone (prodhd bare, gl, rule)`);
   }
   /* no desk rule restates what the recipes draw: the older layers and design/desk.css, the generated blocks out */
@@ -8134,30 +8139,32 @@ await (async () => {
   host.innerHTML = wB.eval("consoHd('Every book')") + wB.eval("prodTag({type:'SELL',product:'oil'})") + `<div class="ledwrap">${wB.eval("prodTag({type:'SELL',product:'oil'})")}</div>`;
   dom.body.appendChild(host);
   const cs = (sel) => { const e = host.querySelector(sel); return e ? wB.getComputedStyle(e) : {}; };
-  const band = cs(".prodhd"), tag = cs(".prodtag"), dot = cs(".salt-product__dot"), tdot = cs(".salt-producttag__dot");
+  const band = cs(".prodhd"), dot = cs(".salt-product__dot");
   ok(band.fontSize === "12.5px" && band.fontWeight === "500" && band.letterSpacing === "1.75px" && band.textTransform === "uppercase", `the band is the recipe's mono caps (${band.fontSize}, ${band.fontWeight}, ${band.letterSpacing}, ${band.textTransform})`);
   ok(band.marginBottom === "10px" && band.display === "flex" && dot.width === "9px" && dot.height === "9px", "and its dot is 9px on a flex row with the recipe's margin");
-  ok(tag.fontSize === "10px" && tag.paddingTop === "3px" && tag.paddingLeft === "9px" && tag.borderRadius === "6px" && tag.letterSpacing === "1.4px", `the stamp is the recipe's 10px, 3px 9px, 6px radius (${tag.fontSize}, ${tag.paddingTop} ${tag.paddingLeft}, ${tag.borderRadius})`);
-  ok(tdot.width === "7px" && tdot.height === "7px", "and its dot is 7px");
+  /* K3: the stamp's own size is Ambient's chip's, proved in test/desk-today.mjs (T4); the ledger's bare stamp below stays */
   const bare = cs(".ledwrap .prodtag");
   ok(bare.paddingLeft === "0px" && bare.borderTopWidth === "0px", `inside the ledger the stamp is bare (padding ${bare.paddingLeft}, border ${bare.borderTopWidth})`);
   const stl = (host.querySelector(".prodtag") || dom.body).getAttribute("style") || "";
-  ok(stl.includes("--salt-hue:") && !/(^|;)\s*color\s*:/.test(stl), "the book's accent is --salt-hue on the stamp, and no inline colour paints it");
+  ok(!stl && /\bamb-kind-2\b/.test((host.querySelector(".prodtag") || {}).className || ""), "the book's hue is its kind class on the stamp (oil, the second book, amb-kind-2), and no inline style paints it");
   host.remove();
 })();
 
-section("Actions: the system's .salt-action recipe owns the Today action card");
+section("Actions: the Today action card, Ambient's to-do since the move to Ambient (re-aimed 17 Dec 2026)");
 await (async () => {
   /* 09 Oct 2026: the actions group of the migration (CLAUDE.md rule 6). The card carries the system's .salt-action classes
      beside the desk's own (.act, .actk, .actt, .actw, .actm, .actb, .actbar); the recipe draws the grid, the rail, the kind,
      the title, the why, the money and the bar, and the desk keeps only the bar's settle (motion). The Journal has no desk
      markup since v802, so its recipe has nothing to carry. */
+  /* 17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K3; his A5): the card is Ambient's to-do now, not salt-ds's .salt-action. The desk's own
+     hooks (.act, .actk, .actt, .actw, .actm, .actb, .actbar) stay beside Ambient's classes in both templates (the action list's row and the
+     shelf call), no desk rule draws what the to-do draws, and the severity is a state word in its tone, not a colour variable.
+     test/desk-today.mjs holds the to-do's parts item by item. */
   const mA = readFileSync(process.env.SALT_MASTER || FROZEN_MASTER, "utf8");
-  const PAIRS = [["act", "salt-action"], ["actk", "salt-action__kind"], ["actt", "salt-action__title"], ["actw", "salt-action__why"],
-    ["actm", "salt-action__money"], ["actb", "salt-action__go"], ["actbar", "salt-action__bar"]];
-  /* two templates draw a card (the action list's row and the shelf call), so each pair is in both; the bar only in the row */
-  for (const [o, n] of PAIRS) ok((mA.match(new RegExp(`class="${o} ${n}[" $]`, "g")) || []).length >= (o === "actbar" ? 1 : 2), `the action markup carries ${n} beside ${o}, in the row and in the shelf call`);
-  ok(/<div class="salt-action__body">/.test(mA) && /--salt-sev:\$\{ACTSEV\[x\.sev\]\.c\}/.test(mA), "the body is the recipe's and the row sets the recipe's severity variable");
+  const PAIRS = [["act", "amb-task"], ["amb-task__kind", "actk"], ["amb-task__title", "actt"], ["amb-task__text", "actw"],
+    ["amb-stat__value", "actm"], ["amb-task__acts", "actb"], ["amb-meter", "actbar"]];
+  for (const [o, n] of PAIRS) ok((mA.match(new RegExp(`class="${o} ${n}[" $]`, "g")) || []).length >= (n === "actbar" ? 1 : 2), `the to-do's markup carries ${n} beside ${o}, in the row and in the shelf call`);
+  ok(!/salt-action/.test(mA.slice(mA.indexOf("</style>"))) && !/--salt-sev:/.test(mA.slice(mA.indexOf("</style>"))), "no markup carries salt-ds's action card or its severity variable");
   const a = mA.indexOf("<style>"), b = mA.indexOf("</style>", a);
   const own = mA.slice(a, b).replace(/\/\* ==== DESIGN (\w+):[\s\S]*?END DESIGN \1 ==== \*\//g, "") + "\n" + readFileSync(join(REPO, "design", "desk.css"), "utf8");
   const css = own.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "").replace(/:where\([^)]*\)/g, "");
@@ -8166,32 +8173,20 @@ await (async () => {
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sels = m[1].split(",").map((x) => x.trim()).filter((x) => CARD.test(x));
     const decl = m[2].split(";").map((x) => x.split(":")[0].trim()).filter(Boolean);
-    /* the bar's settle is the desk's own; a flex item's min-width:0 is a guard, not a drawing */
     if (sels.length && !decl.every((d) => /^(animation|transform-origin|min-width)$/.test(d))) restated.push(sels[0] + " {" + decl.join(",") + "}");
   }
-  ok(restated.length === 0, `no desk rule draws what the .salt-action recipe draws (found ${restated.join(" | ") || "none"})`);
-  /* behaviour, read off the cascade in the desk's own window: the grid and the radius are the recipe's, the severity the row sets
-     is the variable the kind, the bar and the rule chips read (a chip reading the old --sev lost its colour once) */
+  ok(restated.length === 0, `no desk rule draws what Ambient's to-do draws (found ${restated.join(" | ") || "none"})`);
   const { openMaster: omA } = await import("../tools/payload.mjs");
   const { w: wA } = await omA(process.env.SALT_MASTER || undefined);
   wA.eval("setProd('salt');recompute();switchTab('today');");
-  const doc = wA.document, cs = (e, p) => wA.getComputedStyle(e)[p];
+  const doc = wA.document;
   const acts = [...doc.querySelectorAll(".act")];
-  ok(acts.length > 0 && acts.every((e) => e.classList.contains("salt-action") && e.style.getPropertyValue("--salt-sev")), `every action card is a .salt-action with its severity set (${acts.length} cards)`);
-  const c0 = acts[0];
-  /* 04 Dec 2026 (jsdom 31, as Chromium): a computed value has its var() substituted and a 0 length reads 0px, so a value reads a variable when it
-     moves with it: `moves(host, name, el, prop)` sets the variable on the host to a colour or length nothing else uses and reads el's prop */
-  const moves = (host, name, el, prop, to = /color$/i.test(prop) ? "rgb(1, 2, 3)" : "7px") => {
-    const was = host.style.getPropertyValue(name); host.style.setProperty(name, to);
-    const v = cs(el, prop); if (was) host.style.setProperty(name, was); else host.style.removeProperty(name); return v === to;
-  };
-  ok(cs(c0, "gridTemplateColumns") === "66px minmax(0px, 1fr) auto auto" && moves(c0, "--salt-radius-sm", c0, "borderRadius"), `the card's grid and radius come from the recipe (${cs(c0, "gridTemplateColumns")}, ${cs(c0, "borderRadius")})`);
-  ok(moves(c0, "--salt-sev", c0.querySelector(".actk"), "color"), "the kind reads the severity variable");
-  const bar = doc.querySelector(".act .actbar");
-  ok(!!bar && cs(bar, "height") === "4px" && moves(bar.closest(".act"), "--salt-sev", bar.querySelector("i"), "backgroundColor"), "the bar is the recipe's 4px and its fill reads the severity variable");
+  const TONE = { now: "neg", soon: "warn", watch: "" };
+  ok(acts.length > 0 && acts.every((e) => e.classList.contains("amb-task") && !e.hasAttribute("style") && e.querySelector(":scope > .amb-task__head > .amb-chip")
+    && (TONE[e.dataset.sev] ? e.classList.contains("amb-task--" + TONE[e.dataset.sev]) : !/amb-task--/.test(e.className))),
+    `every action card is Ambient's to-do, its severity a state chip and a tone, no style set (${acts.length} cards)`);
   const chips = [...doc.querySelectorAll(".act .rchip")];
-  const unbound = chips.filter((c) => { const card = c.closest(".act"); return ![...card.style].filter((p) => p.startsWith("--")).some((p) => moves(card, p, c, "color")); });
-  ok(chips.length > 0 && unbound.length === 0, `every rule chip reads a severity variable its card sets (${chips.length} chips, ${unbound.length} unbound)`);
+  ok(chips.length > 0 && chips.every((c) => c.classList.contains("amb-chip") && c.closest(".actw")), `every rule chip is Ambient's chip in the to-do's why (${chips.length} chips)`);
   ok(!/class="[^"]*\bsalt-journal\b/.test(mA.slice(0, mA.indexOf("<style>")) + mA.slice(mA.indexOf("</style>"))), "the desk draws no Journal entry markup, so the Journal recipe has nothing to carry");
 })();
 
@@ -13157,7 +13152,8 @@ await (async () => {
        heading, and never off actions() on the book in view: since v794 the badge counts every book, so a Now item oil
        raised on its own read here as a fault on the fold that booked it (4 and then 5 against 3, 24 Sep). */
     wB.eval("switchTab('today');navCounts();");
-    const nowN = rdB("(function(){var h=[].find.call(document.querySelectorAll('.sec.on .sevh'),function(x){var t=x.querySelector('h2');return !!t&&t.textContent.trim()==='Now';});"
+    /* 17 Dec 2026, the move to Ambient, the Desk (K3): the heading is Ambient's section heading itself (h2.sevh), its count its note */
+    const nowN = rdB("(function(){var h=[].find.call(document.querySelectorAll('.sec.on .sevh'),function(x){return x.tagName==='H2'&&x.firstChild&&x.firstChild.textContent.trim()==='Now';});"
       + "if(!h)return -1;var n=h.nextElementSibling;return n&&n.classList.contains('acts')?n.querySelectorAll('.act').length:0;})()");
     const breachN = rdB("boundaryScan().filter(function(x){return x.sev==='breach';}).length");
     const tb = dB.querySelector('#tabs [data-s="today"] [data-count]');
@@ -43545,10 +43541,15 @@ await (async () => {
     "the system pins it and the layer draws no light of its own");
   /* the tiles: every tile carries the recipe's name, and its three parts theirs */
   const tiles = (bodyX.match(/class="kpi(?=[" ])/g) || []).length;
-  const named = (bodyX.match(/class="kpi salt-kpi(?=[" ])/g) || []).length;
-  ok(tiles >= 70 && named === tiles,   /* 10 Nov 2026: the Desk cleanup took a dozen repeated tiles off; 76 stand */ "every KPI tile is a .salt-kpi (" + named + " of " + tiles + ")");
-  const lab = (bodyX.match(/<div class="l salt-kpi__label">/g) || []).length;
-  const val = (bodyX.match(/<div class="v salt-kpi__value"/g) || []).length;
+  /* 17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K3): every tile is Ambient's (amb-tile, its label, figure and word), the desk's kpi and
+     its tone class (r, g, gold) kept beside it as hooks; the tone colours the tile's word in design/desk/kit.css (A12) */
+  const named = (bodyX.match(/class="kpi amb-tile(?=[" ])/g) || []).length;
+  ok(tiles >= 70 && named === tiles,   /* 10 Nov 2026: the Desk cleanup took a dozen repeated tiles off; 76 stand */ "every KPI tile is Ambient's tile (" + named + " of " + tiles + ")");
+  const lab = (bodyX.match(/<(div|span) class="l amb-tile__label">/g) || []).length;
+  const val = (bodyX.match(/<(div|span) class="v amb-tile__figure"/g) || []).length;
+  const kitX = readFileSync(join(REPO, "design", "desk", "kit.css"), "utf8");
+  ok(/\.kpi\.r > \.amb-tile__delta \{ color: var\(--amb-neg\); \}/.test(kitX) && /\.kpi\.gold > \.amb-tile__delta \{ color: var\(--amb-warn\); \}/.test(kitX),
+    "a tile's tone colours its word, in Ambient's states");
   ok(lab === tiles && val === tiles, "and each carries the recipe's label and figure (" + lab + " labels, " + val + " figures)");
   ok(!/\.kpi \.[lvn]\{/.test(dX) && !/\.kpi::before/.test(dX) && !/\n\.kpi\{/.test(dX),
     "the layer no longer states the tile's parts, bar or box; the recipe does");
@@ -44001,7 +44002,9 @@ await (async () => {
   const baseR = mR.slice(mR.indexOf("<style>"), mR.indexOf("/* ==== DESIGN base:"));
   const nR = (s, re) => (s.match(re) || []).length;
   const tagsR = nR(bodyR, /class="tag(?=[" ])/g);
-  ok(tagsR > 30 && nR(bodyR, /class="tag salt-status(?=[" ])/g) === tagsR, "every state tag is the system's chip (" + tagsR + ")");
+  /* 17 Dec 2026, the move to Ambient, the Desk (K3 on): a state tag is salt-ds's chip until its place is redrawn, then Ambient's (the queue
+     box's first); K12 asks for Ambient's alone */
+  ok(tagsR > 30 && nR(bodyR, /class="tag (salt-status|amb-chip)(?=[" $])/g) === tagsR, "every state tag is the system's chip (" + tagsR + ")");
   ok(!/\n\.tag\{/.test(dR) && /\.tag\.paid\{--salt-status-tone:var\(--salt-verdigris\);\}/.test(dR) && /\.salt-status \{[^}]*color: var\(--salt-status-tone\)/.test(sR),
     "the layer binds the desk's words to the chip's one tone variable and states no chip of its own");
   /* 17 Dec 2026, the move to Ambient, the Desk (K2; his A1 to A12, "Accept all"): the rail is Ambient's dock, its six destinations Ambient's tabs
@@ -44033,7 +44036,8 @@ await (async () => {
   const v = JSON.parse(w.eval(`JSON.stringify((()=>{const txt=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;};
     const per={};liveBooks().forEach(p=>{PROD=p;recompute();per[p]=actions().map(x=>txt(x.title));});
     setProdView('oil');const all=allActions();switchTab('today');const sec=document.querySelector('.sec.on');
-    const rows=[].map.call(sec.querySelectorAll('.act'),r=>{const t=r.querySelector('.actt').cloneNode(true);const tags=[].map.call(t.querySelectorAll('.prodtag'),x=>x.title);
+    /* 17 Dec 2026, the move to Ambient, the Desk (K3): a to-do's books are its flags under the title, no longer inside it */
+    const rows=[].map.call(sec.querySelectorAll('.act'),r=>{const t=r.querySelector('.actt').cloneNode(true);const tags=[].map.call(r.querySelectorAll('.amb-task__flags .prodtag'),x=>x.title);
       t.querySelectorAll('.prodtag').forEach(x=>x.remove());return {t:t.textContent.trim(),tags:tags};});
     const band=[].map.call(sec.querySelectorAll('table tbody tr'),r=>r.querySelector('.prodtag').title);
     const badge=(document.querySelector('#tabs [data-s="today"] [data-count]')||{}).textContent||'0';
@@ -44490,7 +44494,7 @@ await (async () => {
   const { w } = await openMaster();
   const v = JSON.parse(w.eval("JSON.stringify(Object.keys(TAB_LABEL).map(function(id){switchTab(id);var s=document.querySelector('.sec.on');"
     + "var h=s.querySelector('h1'),l=s.querySelector('.dsclead');"
-    + "var words=[].map.call(s.querySelectorAll('h1,h2,.dsclead,.dsc,.salt-kpi__label'),function(e){return e.textContent;}).join(' | ');"
+    + "var words=[].map.call(s.querySelectorAll('h1,h2,.dsclead,.dsc,.amb-tile__label'),function(e){return e.textContent;}).join(' | ');"
     + "return {id:id,label:TAB_LABEL[id],h1:h?h.textContent.trim():null,lead:l?l.textContent.trim():null,words:words};}))"));
   const bad = v.filter((p) => p.h1 !== p.label);
   ok(v.length === 13 && bad.length === 0, "all thirteen pages carry a heading that is their own name on the rail: " + JSON.stringify(bad.map((p) => [p.id, p.h1, p.label])));
@@ -45169,7 +45173,7 @@ await (async () => {
   const rd = (e) => JSON.parse(String(w.eval("JSON.stringify(" + e + ")")));
   try {
     w.eval("setProd('salt');");
-    const kpi = (html) => { const m = /salt-kpi__label">Margin brought in<\/div><div class="v salt-kpi__value">([^<]*)<\/div>/.exec(html); return m ? m[1] : null; };
+    const kpi = (html) => { const m = /amb-tile__label">Margin brought in<\/div><div class="v amb-tile__figure">([^<]*)<\/div>/.exec(html); return m ? m[1] : null; };
     const num = (s) => (s == null ? NaN : +String(s).replace(/[^0-9.-]/g, ""));
     const overall0 = num(kpi(String(w.eval("tabNetwork()"))));
     const row = (o) => JSON.stringify(Object.assign({ product: "salt", deliveredQty: o.qty, deliveredOn: o.date }, o));
@@ -50562,6 +50566,11 @@ await (async () => {
 section("5 Nov 2026, re-aimed 17 Dec 2026: Salt Desk on Ambient's working shell, the dock, the title hero and its status, the column the one scroll box");
 await (async () => {
   await (await import("./desk-frame.mjs")).run({ ok });
+})();
+
+section("17 Dec 2026: Today on Ambient, To do as Ambient's to-dos, Noticed a fold of folds, the queue box and the retained vault input");
+await (async () => {
+  await (await import("./desk-today.mjs")).run({ ok });
 })();
 
 section("10 Nov 2026: the Desk cleanup, one card a debt, the repeats cut, and the two what-if planners that book nothing");

@@ -26,8 +26,8 @@
  },
  {
   "name": "the KPI label reverts to Partners",
-  "find": "salt-kpi__label\">Network</div>",
-  "replace": "salt-kpi__label\">Partners</div>"
+  "find": "amb-tile__label\">Network</div>",
+  "replace": "amb-tile__label\">Partners</div>"
  },
  {
   "name": "the KPI note counts no partners",

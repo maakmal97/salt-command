@@ -101,8 +101,8 @@
  },
  {
   "name": "the Noticed fold has another class",
-  "find": "<details class=\"obsec noticed\"",
-  "replace": "<details class=\"obsec noticedx\""
+  "find": "<details class=\"obsec noticed amb-disclose",
+  "replace": "<details class=\"obsec noticedx amb-disclose"
  },
  {
   "name": "the waiting row is not titled for Salt Admin",

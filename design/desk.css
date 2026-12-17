@@ -63,14 +63,14 @@ h2,.kick,.tab,.navct,.sub,.sub2,.chip,.tag,.rtag,.etype,.lclabel,.gem,.starpill,
 .vbtn,.badge,.warnpill,.apchip,.aprail,.apdow,.apday .apdn,
 .apside .apm,.apside .apbig,.appop .apname,.appop td,
 .kpi .l,.kpi .v,.cardh .sub,.lhead,.lrow,.lmove,.lcol,.ldate,.lparty,.ecode,.eref,.lagreed,
-.lof,.lwas,.submar,.rchip,.pchip,.sevh .cnt,.obsk,.obsm,.obsc,.obsevh,
+.lof,.lwas,.submar,.rchip,.pchip,
 .evo .v,.qfield label,.qask,.ledsum,.ledbar .ledct,
 .provbar,.iref,.isub,.finpct,.fincap,.mono,.railtitle+.kick,
-.menu button,.stkcolsl,.nchip,.nop,.pend .cd,.pend h3,details.obsec>summary .q,details.obsec>summary .ct,
+.menu button,.stkcolsl,.nchip,.nop,.pend .cd,.pend h3,
 details.rcard>summary .rsum,.fintab tr.grp td,.totop,.fabtn,
 input,select,textarea,button{font-family:var(--salt-font-mono);}
-.dsclead,.dsc,.insight,.note,.stand-note,.actp,.obst,.obsb,.obsev li,
-.evo .txt,.nsw,.nswhy,.apsub,.qmeta,.cardh,.nsh,details.obsec>summary,
+.dsclead,.dsc,.insight,.note,.stand-note,.actp,
+.evo .txt,.nsw,.nswhy,.apsub,.qmeta,.cardh,.nsh,
 details.rcard>summary .rname,.kpi .n,.appop .apact,
 .cardh{font-family:var(--salt-font-display);}
 h1{font-family:var(--salt-font-display);font-weight:300;letter-spacing:.04em;line-height:1.1;
@@ -82,7 +82,6 @@ h2 .rule{opacity:1;background:linear-gradient(90deg,var(--salt-line),transparent
 /* v684: from 860px, not 560px, because a desktop's rail stands beside the page there and a
    heading that cannot wrap carried the page sideways at 640px */
 @media(max-width:860px){h2{white-space:normal;}}
-.sevh h2{margin:0;}
 .attn{color:var(--salt-copper);font-weight:500;}
 .risk{color:var(--salt-ember);font-weight:500;}
 .mono{color:var(--salt-product-salt);}
@@ -92,15 +91,15 @@ h2 .rule{opacity:1;background:linear-gradient(90deg,var(--salt-line),transparent
    the material's only owner: the v108 frost and the v213 fills are retired, and the frost, the
    frosted table head and the two fallbacks for a renderer with no backdrop-filter live here. ---- */
 /* 16 Nov 2026, his word ("you can still see the shadow"): a pane casts no drop shadow, its hairline and highlight alone (salt-ds 1.34.0) */
-.kpi,.card,.chartbox,.quotecard,.evo,.pend,.lcard,details.obsec,details.rcard,.apcal,.apside,.ledsum,.updbox{
+.kpi,.card,.chartbox,.quotecard,.evo,.pend,.lcard,details.rcard,.apcal,.apside,.ledsum,.updbox{
   background:var(--salt-glass);border:1px solid var(--salt-line);
   box-shadow:inset 0 1px 0 var(--salt-highlight);}
-.kpi,.card,.chartbox,.quotecard,.evo,.pend,.lcard,details.obsec,details.rcard{
+.kpi,.card,.chartbox,.quotecard,.evo,.pend,.lcard,details.rcard{
   -webkit-backdrop-filter:blur(24px) saturate(1.15);backdrop-filter:blur(24px) saturate(1.15);}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .kpi,.card,.chartbox,.quotecard,.evo,.pend,.lcard,details.obsec,details.rcard,.apcal,.apside,.rail{background:color-mix(in srgb, var(--salt-slate) 96%, transparent)!important;}}
+  .kpi,.card,.chartbox,.quotecard,.evo,.pend,.lcard,details.rcard,.apcal,.apside,.rail{background:color-mix(in srgb, var(--salt-slate) 96%, transparent)!important;}}
 @media (prefers-reduced-transparency:reduce){
-  .kpi,.card,.chartbox,.quotecard,.evo,.pend,.lcard,details.obsec,details.rcard,.apcal,.apside,.rail{
+  .kpi,.card,.chartbox,.quotecard,.evo,.pend,.lcard,details.rcard,.apcal,.apside,.rail{
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb, var(--salt-slate) 97%, transparent)!important;}
 }
 /* THE TILE IS THE SYSTEM'S .salt-kpi (22 Sep 2026): its bar, label, figure and note are the recipe in the
@@ -124,9 +123,6 @@ h2 .rule{opacity:1;background:linear-gradient(90deg,var(--salt-line),transparent
 .pend.def h3{color:var(--salt-ember);}
 .pend .cd{background:var(--salt-well);border-color:var(--salt-line);color:var(--salt-brass);}
 .pend .cd.crim{color:var(--salt-ember);border-color:color-mix(in srgb, var(--salt-ember) 55%, transparent);}
-details.obsec>summary{font-size:15px;font-weight:500;}
-details.obsec>summary .q{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;}
-details.obsec>summary .ct{background:transparent;border-color:var(--salt-line-faint);color:var(--salt-mist);font-weight:500;}
 details.rcard>summary .rname{font-size:16px;font-weight:500;}
 .rtag{font-weight:500;letter-spacing:.14em;border-color:var(--salt-line-faint);}
 
@@ -514,16 +510,6 @@ details.rcard>summary .rname{font-size:16px;font-weight:500;}
 /* ---- 11. THE ACTION LIST AND THE OBSERVATIONS (the hand-filed plans left the Whiteboard on 12 Sep 2026) ---- */
 /* the action card (.act, .actk, .actt, .actw, .actm, .actbar) is the system's .salt-action recipe, carried by the markup beside
    the desk's names: this layer draws none of it. The list's severity header and the observations stay here. */
-.sevh .cnt{letter-spacing:.16em;}
-details.obs{background:var(--salt-glass-faint);border-color:var(--salt-line-faint);border-left:2px solid var(--sev,var(--salt-steel));}
-details.obs>summary:hover{background:var(--salt-glass);}
-.obsk{font-size:10px;font-weight:500;letter-spacing:.14em;}
-.obst{font-size:14px;font-weight:400;}
-.obsm{color:var(--salt-brass);font-weight:500;}
-.obsc{font-weight:500;letter-spacing:.14em;border-color:var(--salt-line-faint);}
-.obsb{color:var(--mut);font-size:13.5px;line-height:1.6;}
-.obsev{border-top-color:var(--salt-line-faint);}
-.obsevh{font-weight:500;letter-spacing:.16em;}
 
 /* ---- 12. THE NETWORK, THE MAP, THE CALENDAR, THE METERS ---- */
 .nstream{border-top-color:var(--salt-line);}
