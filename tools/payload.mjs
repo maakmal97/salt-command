@@ -81,7 +81,16 @@ export async function openMaster(masterPath = MASTER, opts = {}) {
          showModal() and shuts with close(). jsdom has neither, so a tap on the bell or a sheet's Close threw; these stand in as the
          browser's do (the open attribute, a close event), and a section that counts opens replaces showModal with its own. */
       const DP = w.HTMLDialogElement && w.HTMLDialogElement.prototype;
-      if (DP && typeof DP.showModal !== "function") DP.showModal = function () { this.setAttribute("open", ""); };
+      /* K9 (his A9): the browser's confirm and prompt are the Desk's deskAsk sheets now. A sheet that asks is answered here, a microtask
+         later, by the window's own confirm or prompt, so a section that answers a question by stubbing them still answers it, with the same
+         words (the sheet's question), and an unstubbed jsdom answers no, as its confirm always did */
+      const answer = (d) => w.queueMicrotask(() => {
+        if (!d.isConnected || !d.hasAttribute("open")) return;
+        const field = d.querySelector("#deskAskIn"), click = (k) => { const b = d.querySelector(`[data-ask="${k}"]`); if (b) b.click(); };
+        if (field) { let v = null; try { v = w.prompt(d.deskQ); } catch (e) { v = null; } if (v == null) click("no"); else { field.value = String(v); click("yes"); } }
+        else { let ok = false; try { ok = !!w.confirm(d.deskQ); } catch (e) { ok = false; } click(ok ? "yes" : "no"); }
+      });
+      if (DP && typeof DP.showModal !== "function") DP.showModal = function () { this.setAttribute("open", ""); if (this.classList.contains("deskask")) answer(this); };
       if (DP && typeof DP.show !== "function") DP.show = function () { this.setAttribute("open", ""); };
       if (DP && typeof DP.close !== "function") DP.close = function () { if (!this.hasAttribute("open")) return; this.removeAttribute("open"); this.dispatchEvent(new w.Event("close")); };
       /* v1022: the desk's time script arms a timer for the next theme, hours away, and a jsdom

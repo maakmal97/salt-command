@@ -12173,13 +12173,14 @@ await (async () => {
   }
   const key = setup.key;
   const before = setup.row;
+  /* 17 Dec 2026, the move to Ambient, the Desk (K9): the question is a sheet now, answered a microtask later through the window's confirm */
   w.confirm = () => false;
-  w.eval(`anCorrectionChange(${JSON.stringify(key)},true)`);
+  await w.eval(`anCorrectionChange(${JSON.stringify(key)},true)`);
   let html = String(w.eval("tabAnalysis()"));
   ok(html.includes(key) && !JSON.parse(String(w.eval("JSON.stringify(anCorrectionDeleted())"))).includes(key),
     "cancelling Delete keeps the warning in the review");
   w.confirm = () => true;
-  w.eval(`anCorrectionChange(${JSON.stringify(key)},true)`);
+  await w.eval(`anCorrectionChange(${JSON.stringify(key)},true)`);
   html = String(w.eval("tabAnalysis()"));
   ok(!html.includes(key) && JSON.parse(String(w.eval("JSON.stringify(anCorrectionDeleted())"))).includes(key),
     "confirmed Delete persists the warning's review-only dismissal");
@@ -12189,7 +12190,7 @@ await (async () => {
   html = String(w.eval("tabAnalysis()"));
   ok(html.includes(key) && html.includes("Restore warning"),
     "Show deleted reveals a dismissed warning and its restore action");
-  w.eval(`anCorrectionChange(${JSON.stringify(key)},false)`);
+  await w.eval(`anCorrectionChange(${JSON.stringify(key)},false)`);
   html = String(w.eval("tabAnalysis()"));
   ok(html.includes(key) && !JSON.parse(String(w.eval("JSON.stringify(anCorrectionDeleted())"))).includes(key),
     "Restore returns the warning to the active review list");
@@ -50577,6 +50578,11 @@ await (async () => {
 section("17 Dec 2026: Today on Ambient, To do as Ambient's to-dos, Noticed a fold of folds, the queue box and the retained vault input");
 await (async () => {
   await (await import("./desk-today.mjs")).run({ ok });
+})();
+
+section("17 Dec 2026: Names and IDs on Ambient, the drawer a sheet and every confirm and prompt box a sheet of the Desk's own");
+await (async () => {
+  await (await import("./desk-names.mjs")).run({ ok });
 })();
 
 section("10 Nov 2026: the Desk cleanup, one card a debt, the repeats cut, and the two what-if planners that book nothing");

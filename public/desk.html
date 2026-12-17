@@ -217,7 +217,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="fc694558374f8cd1";
+var SALT_BUILD_ID="6103507ab4f22b87";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -9393,6 +9393,25 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .desk .expact > .amb-pill { flex: 1 1 0; }
 }
 /* ==== END DESIGN desk stock ==== */
+/* ==== DESIGN desk names: generated from design/desk/names.css by tools/designsync.mjs. Edit the file, never this block. ==== */
+/* design/desk/names.css: THE DESK'S LAYER OVER AMBIENT, NAMES AND IDS AND THE DESK'S QUESTIONS (17 Dec 2026, the move to Ambient, the
+   Desk; K9 of the plan of 22 Nov 2026, his A9). The names drawer is Ambient's sheet, its passphrase Ambient's field, each code's initials a
+   thumb; the browser's confirm and prompt boxes are Ambient's sheets (deskAsk). Tokens only, no colour named. */
+
+/* a code's initials and its name, side by side in the name cell */
+.desk .names .idcell { display: flex; align-items: center; gap: var(--amb-space-3); }
+.desk .names .idav { flex: none; font-size: var(--amb-text-caption); font-weight: 600; }
+.desk .names .idname { line-height: 1.45; overflow-wrap: anywhere; }
+.desk .names .idnote { font-size: var(--amb-text-footnote); }
+/* the passphrase and its action on one line, the field taking the room */
+.desk .idacts { display: flex; align-items: center; gap: var(--amb-space-2); flex-wrap: wrap; }
+.desk .idacts > .amb-input { flex: 1 1 10rem; min-width: 0; }
+/* a question's words keep their own line breaks */
+.desk .deskask .amb-sheet__body > p { white-space: pre-line; }
+.desk .deskask .idacts { justify-content: flex-end; margin-top: var(--amb-space-3); }
+/* the drawer stands inside the bar, whose words keep to one line: a sheet's words wrap as a page's do */
+.desk .names, .desk .deskask { white-space: normal; }
+/* ==== END DESIGN desk names ==== */
 </style>
 </head>
 <body class="amb salt-fields" data-theme="dark">
@@ -21522,8 +21541,8 @@ function anCorrectionKey(t,c,index){
   for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
   return 'c'+(h>>>0).toString(36);
 }
-function anCorrectionChange(key,hide){
-  if(hide&&!confirm('Delete this warning from this device’s review? The ledger row and correction history will stay unchanged. You can restore it in Analysis.'))return;
+async function anCorrectionChange(key,hide){
+  if(hide&&!await deskAsk('Delete this warning from this device’s review? The ledger row and correction history will stay unchanged. You can restore it in Analysis.'))return;
   const saved=anCorrectionDeleted();
   if(saved===null){render();return;}
   const next=hide?(saved.includes(key)?saved:saved.concat(key)):saved.filter(k=>k!==key);
@@ -25052,7 +25071,6 @@ function applyCodes(vn){
 }
 function renderReveal(){
   const el=document.getElementById('revealCtrl');if(!el)return;
-  el.style.position='relative';el.style.display='inline-block';
   const open=!!(vaultNames&&Object.keys(vaultNames).length);
   /* NOT EVERY ROSTER ENTRY IS A PERSON (v216). A -R is the associate's resell ACCOUNT and
      a -Gen is the bucket for downsell buyers he cannot name. Both were being offered a
@@ -25063,46 +25081,45 @@ function renderReveal(){
   const rows=roster.map(id=>{
     if(!isPerson(id)){
       const owner=codeOf(ownerOf(id.replace(/-Gen$/,'')));
-      return '<tr><td class="l mono">'+codeOf(id)+'</td><td class="l"><span style="color:var(--dim);font-size:12px">'
+      return '<tr><td class="l mono">'+codeOf(id)+'</td><td class="l"><span class="amb-muted idnote">'
         +(isResellAcct(id)?'Not a person. What '+owner+' resells.':'Not a person. Buyers under '+owner+' with no name and no location.')
         +'</span></td><td>'+kindOf(id)+'</td></tr>';
     }
     /* 15 Dec 2026: the initials only. The photo, the scan's chips, the first-seen hint and the editable row read the
        plaintext directory, which left with the laptop branch. */
-    const av='<div style="width:38px;height:38px;border-radius:50%;background:var(--wellbg);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim)">'+codeOf(id).slice(0,2)+'</div>';
+    /* 17 Dec 2026, the move to Ambient, the Desk (K9): the initials are a thumb, the cell a row's words; nothing is styled inline */
+    const av='<span class="amb-thumb amb-thumb--sm amb-thumb--round idav" aria-hidden="true">'+codeOf(id).slice(0,2)+'</span>';
     const cell=namesShown()
-      ? '<div style="display:flex;gap:9px;align-items:center">'+av
-        +'<div style="flex:1;font-size:12.5px;color:var(--ink);line-height:1.45">'
-        +(vaultNames[id]?esc(vaultNames[id]):'<span style="color:var(--dim)">not in the vault</span>')
-        +'</div></div>'
-      : '<div style="display:flex;gap:9px;align-items:center">'+av+'<span style="color:var(--dim);font-size:12px">&bull;&bull;&bull;&bull;&bull;&bull;</span></div>';
-    return '<tr><td class="l mono" style="vertical-align:top;padding-top:11px">'+codeOf(id)+'</td><td class="l">'+cell+'</td><td style="vertical-align:top;padding-top:11px">'+kindOf(id)+'</td></tr>';
+      ? '<div class="idcell">'+av+'<span class="idname">'+(vaultNames[id]?esc(vaultNames[id]):'<span class="amb-muted">not in the vault</span>')+'</span></div>'
+      : '<div class="idcell">'+av+'<span class="amb-muted">&bull;&bull;&bull;&bull;&bull;&bull;</span></div>';
+    return '<tr><td class="l mono">'+codeOf(id)+'</td><td class="l">'+cell+'</td><td>'+kindOf(id)+'</td></tr>';
   }).join('');
   /* 12 Sep 2026: lit only while a name is actually showing, which is namesShown()'s question. On the
      cloud desk `revealed` defaults to true with every name still sealed, so the key glowed all day. */
   /* 17 Dec 2026 (K2, his A2): the key is a circle at the bar's end with Ambient's glyph, pressed only while a name is showing; its drawer is K9's */
   const lit=idOpen||namesShown();
   el.innerHTML=`<button id="idBtn" class="amb-circle amb-circle--plain idkey${lit?' on':''}" type="button" title="Names &amp; IDs" aria-label="Names and IDs" aria-pressed="${lit}"><svg class="amb-icon" aria-hidden="true"><use href="#amb-key"/></svg></button>
-  <div id="idBackdrop" style="display:${idOpen?'block':'none'};position:fixed;inset:0;background:var(--salt-scrim);z-index:79"></div>
-  <div id="idPanel" style="display:${idOpen?'block':'none'};position:fixed;top:0;right:0;height:100dvh;padding-top:var(--safetop);padding-bottom:var(--safebot);width:min(430px,92vw);z-index:80;text-align:left;overflow-y:auto;background:linear-gradient(180deg,var(--card2),var(--card)),var(--bg0);border-left:1px solid var(--line);padding:15px 16px;box-shadow:-18px 0 40px rgba(0,0,0,.45)">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.3px">Names &amp; IDs</div><button id="idClose" aria-label="Close" style="background:none;border:none;color:var(--dim);font-size:19px;line-height:1;cursor:pointer">&times;</button></div>
-    <div class="note" style="margin:0 0 10px">Read only on this device: a name is filed or changed on Salt Admin.</div>
-    <div class="note warn" style="margin:0 0 10px;border-color:color-mix(in srgb,var(--salt-steel) 35%,transparent);background:color-mix(in srgb,var(--salt-steel) 8%,transparent)"><b>Encrypted.</b> Only the sealed envelope ever reaches this phone: the plaintext directory is refused at the server and never ships. The passphrase is typed here, used here, and never sent anywhere. Names hide themselves the moment the app leaves the foreground.
-      <br>Behind the Access login since 06 Oct 2026; the passphrase is the second lock.</div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-      ${namesShown()
-        ? `<button id="vreveal" class="vbtn salt-pill salt-pill--sm" style="border-color:var(--vio);background:linear-gradient(135deg,var(--vio),var(--desk-vio-deep));color:var(--desk-on-solid)">Hide names</button>`
-        : `<input id="vrpass" type="password" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="current-password" placeholder="passphrase" style="min-width:150px;flex:1;padding:9px 10px;font-size:16px">
-           <button id="vrgo" class="vbtn salt-pill salt-pill--sm" style="border-color:var(--vio);background:transparent;color:var(--vio)"${vaultRevealBusy?' disabled':''}>${vaultRevealBusy?'Opening…':'Show names'}</button>`}
+  <dialog id="idPanel" class="amb-sheet names" aria-labelledby="idTitle">
+    <div class="amb-sheet__head"><h2 class="amb-sheet__title" id="idTitle">Names &amp; IDs</h2><button type="button" id="idClose" class="amb-circle" aria-label="Close"><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+    <div class="amb-sheet__body amb-stack">
+    <p class="amb-muted">Read only on this device: a name is filed or changed on Salt Admin.</p>
+    <div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Encrypted.</span>Only the sealed envelope ever reaches this phone: the plaintext directory is refused at the server and never ships. The passphrase is the second lock, behind the Access login since 06 Oct 2026.</span></div>
+    ${namesShown()
+      ? `<div class="idacts"><button type="button" id="vreveal" class="vbtn amb-pill amb-pill--sm amb-pill--quiet">Hide names</button></div>`
+      : `<div class="amb-field"><label class="amb-field__label" for="vrpass">Passphrase</label><div class="idacts"><input id="vrpass" class="amb-input" type="password" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="current-password">
+         <button type="button" id="vrgo" class="vbtn amb-pill amb-pill--sm"${vaultRevealBusy?' aria-disabled="true"':''}>${vaultRevealBusy?'Opening…':'Show names'}</button></div></div>`}
+    ${vaultRevealMsg?`<p class="${/did not open|no vault|Enter the/.test(vaultRevealMsg)?'amb-field__error':'amb-field__hint'}" role="status">${esc(vaultRevealMsg)}</p>`:''}
+    ${!NAME_VAULT?'<p class="amb-muted">No vault has synced to this device yet.</p>':''}
+    <p id="vmsg" class="amb-field__hint" role="status"></p>
+    <table class="amb-table"><thead><tr><th class="l">Code</th><th class="l">Real name</th><th>Role</th></tr></thead><tbody>${rows}</tbody></table>
     </div>
-    ${vaultRevealMsg?`<div style="font-size:12px;color:${/did not open|no vault|Enter the/.test(vaultRevealMsg)?'var(--crim)':'var(--mut)'};margin-bottom:7px">${esc(vaultRevealMsg)}</div>`:''}
-    ${!NAME_VAULT?'<div class="dsc" style="margin-bottom:8px">No vault has synced to this device yet.</div>':''}
-    <div id="vmsg" style="font-size:12px;color:var(--mut);min-height:15px;margin-bottom:6px"></div>
-    <div style="max-height:calc(100dvh - 250px - var(--safetop) - var(--safebot));overflow:auto;border:1px solid var(--line);border-radius:9px"><table class="amb-table"><thead><tr><th class="l">Code</th><th class="l">Real name</th><th>Role</th></tr></thead><tbody>${rows}</tbody></table></div>
-  </div>`;
+  </dialog>`;
   const btn=document.getElementById('idBtn');if(btn)btn.onclick=()=>{idOpen=!idOpen;renderReveal();};
   const cbtn=document.getElementById('idClose');if(cbtn)cbtn.onclick=()=>{idOpen=false;renderReveal();};
-  const bd=document.getElementById('idBackdrop');if(bd)bd.onclick=()=>{idOpen=false;renderReveal();};
+  /* K9: the drawer is Ambient's sheet. Shut by Close, Escape or the scrim (the dialog's close), it goes back to shut and draws again */
+  const dlg=document.getElementById('idPanel');
+  if(dlg){dlg.addEventListener('close',()=>{if(idOpen){idOpen=false;renderReveal();}});
+    if(idOpen&&!dlg.open){try{dlg.showModal();}catch(e){dlg.setAttribute('open','');}}}
   if(!idOpen)return;
   const rv=document.getElementById('vreveal');
   /* v277: HIDING IS A LOCK RATHER THAN A TOGGLE. Flipping `revealed` back would leave the
@@ -25115,7 +25132,7 @@ function renderReveal(){
   /* the phone's reveal: passphrase in, decrypt, nothing written anywhere */
   const rgo=document.getElementById('vrgo'), rpass=document.getElementById('vrpass');
   if(rgo&&rpass){
-    const go=()=>{const v=rpass.value;rpass.value='';vaultReveal(v);};
+    const go=()=>{if(rgo.getAttribute('aria-disabled')==='true')return;const v=rpass.value;rpass.value='';vaultReveal(v);};
     rgo.onclick=go;
     rpass.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go();}};
     if(vaultRevealMsg)setTimeout(()=>{try{rpass.focus();}catch(e){}},0);
@@ -27466,7 +27483,7 @@ async function apLoad(quiet){
      all read as an approved-out queue, and the rail badge counted the drafts as zero to match.
      The 401 branch was already honest, in those words; this makes the other two say the same
      thing. Nothing here decides what to do about it: it records that it does not know. */
-  try{ let r=await go(); if(r.status===401&&!quiet&&saltAskWriteKey())r=await go();
+  try{ let r=await go(); if(r.status===401&&!quiet&&await saltAskWriteKey())r=await go();
     apNeedKey=(r.status===401); const j=r.ok?await r.json():null;
     apUnread=(r.ok||r.status===401)?'':'the server answered http '+r.status;
     AP_DRAFTS=(j&&j.drafts)||[]; AP_REFUSED=(j&&j.refused)||[];
@@ -27483,7 +27500,7 @@ let ORD_OPEN=[],ordUnread='',ordNeedKey=false,ordWaitWas='';
 async function ordLoad(quiet){
   if(!cloudMode())return;
   const go=()=>fetch('orders',{cache:'no-store',headers:qHeaders()});
-  try{ let r=await go(); if(r.status===401&&!quiet&&saltAskWriteKey())r=await go();
+  try{ let r=await go(); if(r.status===401&&!quiet&&await saltAskWriteKey())r=await go();
     ordNeedKey=(r.status===401); let j=null; try{j=await r.json();}catch(e){}
     ordUnread=r.ok?'':(r.status===401?'':(j&&j.error)||'the server answered http '+r.status);
     /* S6 11.15: and each claim against an account still waiting, a card of its own beside the orders (kind 'account') */
@@ -27542,7 +27559,7 @@ async function expLoad(quiet){
   if(!cloudMode())return;
   const go=()=>fetch('expected',{cache:'no-store',headers:qHeaders()});
   let j=null;
-  try{ let r=await go(); if(r.status===401&&!quiet&&saltAskWriteKey())r=await go(); if(r.ok){try{j=await r.json();}catch(e){}} }catch(e){}
+  try{ let r=await go(); if(r.status===401&&!quiet&&await saltAskWriteKey())r=await go(); if(r.ok){try{j=await r.json();}catch(e){}} }catch(e){}
   if(!j||!j.ok||!j.expected||typeof j.expected!=='object'){const m=document.getElementById('expMsg');if(m&&!quiet)m.textContent='The restock dates could not be read.';return;}
   let next=expLive(j.expected);
   if(EXP_HOLD&&Date.now()-EXP_HOLD.at<EXP_HOLD_MS&&JSON.stringify(next)!==EXP_HOLD.v)next=JSON.parse(EXP_HOLD.v);   /* a read older than this device's last tap */
@@ -27563,7 +27580,7 @@ async function expPost(p,clear){
   const go=()=>fetch('expected',{method:'POST',headers:qHeaders(),body:JSON.stringify({product:p,on})});
   EXP_BUSY[p]=clear?'clear':'set';expDraw();
   let r=null,j={};
-  try{ r=await go(); if(r.status===401&&saltAskWriteKey())r=await go(); try{j=await r.json();}catch(e){j={};} }catch(e){ r=null; }
+  try{ r=await go(); if(r.status===401&&await saltAskWriteKey())r=await go(); try{j=await r.json();}catch(e){j={};} }catch(e){ r=null; }
   delete EXP_BUSY[p];
   if(!r)return say('No connection, so nothing was set.',true);
   if(r.status===401)return say('That write key was refused. Nothing was set.',true);
@@ -27579,7 +27596,7 @@ async function hushLoad(quiet){
   if(!cloudMode())return;
   const go=()=>fetch('hush',{cache:'no-store',headers:qHeaders()});
   let j=null;
-  try{ let r=await go(); if(r.status===401&&!quiet&&saltAskWriteKey())r=await go(); if(r.ok){try{j=await r.json();}catch(e){}} }catch(e){}
+  try{ let r=await go(); if(r.status===401&&!quiet&&await saltAskWriteKey())r=await go(); if(r.ok){try{j=await r.json();}catch(e){}} }catch(e){}
   if(!j||!j.ok||!j.hush||typeof j.hush!=='object')return;
   const was=JSON.stringify(HUSH);HUSH=j.hush;HUSH_READ=true;
   warmSoon();
@@ -27654,7 +27671,7 @@ async function ordAlertAct(what){
   /* a re-subscription the opening began is finished first, so a Turn off is never undone behind it */
   if(ordKeyJob){try{await ordKeyJob;}catch(e){}ordKeyJob=null;}
   const post=async(path,body)=>{const go=()=>fetch(path,{method:'POST',headers:qHeaders(),body:JSON.stringify(body)});
-    let r=await go();if(r.status===401&&saltAskWriteKey())r=await go();return r;};
+    let r=await go();if(r.status===401&&await saltAskWriteKey())r=await go();return r;};
   let note='';
   try{
     const reg=await ordReady(), sub=await reg.pushManager.getSubscription();
@@ -29483,8 +29500,8 @@ async function wbVaultRecover(){
   const why=await wbVaultFile(null,null),status=document.getElementById('wbVaultRecoveryStatus');
   if(why){if(status)status.textContent=why;}else render();
 }
-function wbVaultCancel(){
-  if(confirm('Cancel this retained request on this device? An input already committed on the server is not withdrawn.')){
+async function wbVaultCancel(){
+  if(await deskAsk('Cancel this retained request on this device? An input already committed on the server is not withdrawn.')){
     try{wbVaultPendingStore(null);render();}
     catch(error){const status=document.getElementById('wbVaultRecoveryStatus');if(status)status.textContent=error.message;}
   }
@@ -29531,7 +29548,7 @@ async function wbVaultFile(edit,editPlaces,input=null,outcome={}){
 }
 async function wbVaultFileWork(edit,editPlaces,input=null,outcome={}){
   try{await wbVaultPendingRead();}catch(error){return error.message;}
-  const pass=prompt('Vault passphrase, to file the name encrypted. It is used once and not kept.');
+  const pass=await deskAsk('Vault passphrase, to file the name encrypted. It is used once and not kept.',{title:'File the name',field:'Passphrase',secret:true,yes:'File it'});
   if(!pass)return 'The name needs the passphrase to be filed.';
   /* v612: THE VAULT IS READ AGAIN HERE, NEVER TAKEN FROM MEMORY. NAME_VAULT is loaded once, when the
      desk opens, and the save below replaces the cloud's whole vault. A desk left open across a laptop
@@ -29575,7 +29592,7 @@ async function wbVaultPairFile(pass,edit,editPlaces,input,outcome){
     if(wbVaultPending){
       if(JSON.stringify(wbVaultPending.input)!==JSON.stringify(input)&&input!==null)
         return 'A different encrypted vault input is retained. Return to its form to retry or review it before another input.';
-      if(confirm('Retry the retained encrypted vault request unchanged? Cancel keeps it for review.')){
+      if(await deskAsk('Retry the retained encrypted vault request unchanged? Cancel keeps it for review.')){
         try{
           const retained=wbVaultPending.body.pair||wbVaultPending.body;
           const names=await vaultDecrypt(pass,retained.names),places=retained.places?await vaultDecrypt(pass,retained.places):{};
@@ -29586,8 +29603,8 @@ async function wbVaultPairFile(pass,edit,editPlaces,input,outcome){
         }
         catch(error){if(error.detail?.code!=='vaultConflict')return error.message+' The encrypted request is kept for retry.';}
       }
-      if(!confirm('Read the latest pair and review this retained edit instead?')){
-        if(confirm('Cancel this retained request on this device? A server-committed input is not withdrawn by this cancellation.'))wbVaultPendingStore(null);
+      if(!await deskAsk('Read the latest pair and review this retained edit instead?')){
+        if(await deskAsk('Cancel this retained request on this device? A server-committed input is not withdrawn by this cancellation.'))wbVaultPendingStore(null);
         return 'The encrypted request was kept or explicitly cancelled. No new input was sent.';
       }
     }
@@ -29601,7 +29618,7 @@ async function wbVaultPairFile(pass,edit,editPlaces,input,outcome){
     let names=POSITION_ENGINE.vaultMapMerge(base.names,desired.names,latest.names),places=POSITION_ENGINE.vaultMapMerge(base.places,desired.places,latest.places);
     const conflicts=[...new Set(names.conflicts.concat(places.conflicts))];
     if(conflicts.length){
-      if(!confirm('The vault changed for '+conflicts.join(', ')+'. Apply your retained edit over those changes?'))
+      if(!await deskAsk('The vault changed for '+conflicts.join(', ')+'. Apply your retained edit over those changes?'))
         return 'Conflict not applied. The form and retained request are kept.';
       names=POSITION_ENGINE.vaultMapMerge(base.names,desired.names,latest.names,conflicts);
       places=POSITION_ENGINE.vaultMapMerge(base.places,desired.places,latest.places,conflicts);
@@ -29749,8 +29766,8 @@ async function qRecSend(at){
   finally{qRecBusy=false;}
   qRecMsg=msg;try{renderQueue();}catch(e){}
 }
-function qRecDiscard(at){const q=queue.find(x=>x&&x.at===at);if(!q)return false;
-  if(!confirm('Discard this unsent entry?\n\n'+(q.raw||q.type||'entry')+'\n\nThe Worker never confirmed it and this is the only copy, so it is lost.'))return false;
+async function qRecDiscard(at){const q=queue.find(x=>x&&x.at===at);if(!q)return false;
+  if(!await deskAsk('Discard this unsent entry?\n\n'+(q.raw||q.type||'entry')+'\n\nThe Worker never confirmed it and this is the only copy, so it is lost.'))return false;
   qRecMsg='Discarded: '+(q.raw||q.type||'entry')+'.';undoEntry(at);return true;}
 function renderRecovery(){
   const un=qTx().filter(qIsUnsent);
@@ -29810,9 +29827,31 @@ async function vaultSave(){
    ignores the header entirely, and the Worker ignores it until its secret is set, so this
    is inert on both until the day it is armed. The key is NOT a password on the ledger: it
    stops writes, and anyone with the URL can still read the book. */
+/* 17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K9, his A9): THE BROWSER'S confirm AND prompt ARE AMBIENT'S SHEETS. deskAsk(question, opt)
+   opens one sheet asking the same question in the same words and resolves true or false, or, with opt.field, the typed text or null
+   (Cancel, Escape or the scrim). A secret field is a password field, emptied the moment it is answered and never kept here. */
+function deskAsk(q,opt){opt=opt||{};const field=opt.field||'';
+  return new Promise(res=>{
+    const host=document.getElementById('deskShell')||document.body,d=document.createElement('dialog');
+    d.className='amb-sheet deskask';d.setAttribute('aria-labelledby','deskAskT');d.deskQ=String(q);
+    d.innerHTML=`<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="deskAskT">${esc(opt.title||(field?'One thing first':'Are you sure?'))}</h2></div>`
+      +`<div class="amb-sheet__body"><p>${esc(String(q))}</p>`
+      +(field?`<div class="amb-field"><label class="amb-field__label" for="deskAskIn">${esc(field)}</label><input class="amb-input" id="deskAskIn" type="${opt.secret?'password':'text'}" autocomplete="off" enterkeyhint="go"></div>`:'')
+      +`<div class="idacts"><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-ask="no">${esc(opt.no||'Cancel')}</button><button type="button" class="amb-pill amb-pill--sm" data-ask="yes">${esc(opt.yes||(field?'OK':'Yes'))}</button></div></div>`;
+    let done=false;
+    const end=yes=>{if(done)return;done=true;const i=d.querySelector('#deskAskIn'),v=i?i.value:'';if(i)i.value='';
+      try{if(d.open)d.close();}catch(e){}d.remove();res(field?(yes?v:null):!!yes);};
+    d.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-ask]');if(b)end(b.dataset.ask==='yes');else if(e.target===d)end(false);});
+    d.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='deskAskIn'){e.preventDefault();end(true);}});
+    d.addEventListener('close',()=>end(false));
+    host.appendChild(d);
+    try{d.showModal();}catch(e){d.setAttribute('open','');}
+    setTimeout(()=>{if(done)return;const t=d.querySelector('#deskAskIn')||d.querySelector('[data-ask="yes"]');try{t&&t.focus();}catch(e){}},0);
+  });
+}
 function saltWriteKey(){ try{ return localStorage.getItem('saltWriteKey')||''; }catch(e){ return ''; } }
-function saltAskWriteKey(){
-  try{ const k=prompt('This desk needs its write key before it can save an entry.\n\nIt is asked for once and kept on this device.');
+async function saltAskWriteKey(){
+  try{ const k=await deskAsk('This desk needs its write key before it can save an entry.\n\nIt is asked for once and kept on this device.',{title:'Write key',field:'Write key',secret:true,yes:'Keep it'});
     if(k){ localStorage.setItem('saltWriteKey',k); return k; }
   }catch(e){}
   return '';
@@ -29845,7 +29884,7 @@ async function qPost(quiet){
   try{ let r=await fetch('queue',{method:'POST',headers:qHeaders(),body:qPayload(true)});
     /* 401 means the gate is armed and this device has no key, or the wrong one. Ask, then
        try once more. Once only: a wrong key looping would just ask for ever. */
-    if(r.status===401&&!quiet&&saltAskWriteKey()){ sending=qNewestAt(qCloudQueue()); gen=qGen; posted=qCloudQueue().map(q=>q&&q.at); r=await fetch('queue',{method:'POST',headers:qHeaders(),body:qPayload(true)}); }
+    if(r.status===401&&!quiet&&await saltAskWriteKey()){ sending=qNewestAt(qCloudQueue()); gen=qGen; posted=qCloudQueue().map(q=>q&&q.at); r=await fetch('queue',{method:'POST',headers:qHeaders(),body:qPayload(true)}); }
     if(r.status===401){ if(!quiet)qStatus('<b style="color:var(--crim)">The write key was not accepted</b>: the entry is held on this device. Tap Send to try again.'); return false; }
     /* 14 Oct 2026: a refusal is the Worker's answer, not a server gone. A 409 (a loan it could not find, a twin) read as
        "stopped answering" and switched to downloads, so a held repayment never said why. Its own words, and the entry held. */

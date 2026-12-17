@@ -11,8 +11,8 @@
  },
  {
   "name": "the plaintext note back before the ping answers",
-  "find": "    <div class=\"note\" style=\"margin:0 0 10px\">Read only on this device: a name is filed or changed on Salt Admin.</div>",
-  "replace": "    ${cloudMode()?'':'<div class=\"note warn\"><b>Not encrypted.</b> An invented note.</div>'}\n    <div class=\"note\" style=\"margin:0 0 10px\">Read only on this device: a name is filed or changed on Salt Admin.</div>"
+  "find": "    <p class=\"amb-muted\">Read only on this device: a name is filed or changed on Salt Admin.</p>",
+  "replace": "    ${cloudMode()?'':'<div class=\"note warn\"><b>Not encrypted.</b> An invented note.</div>'}\n    <p class=\"amb-muted\">Read only on this device: a name is filed or changed on Salt Admin.</p>"
  },
  {
   "name": "a row named only on the cloud",
@@ -37,14 +37,14 @@
  {
   "name": "desk passphrase asks for letters",
   "file": "master/salt_command.html",
-  "find": "<input id=\"vrpass\" type=\"password\" inputmode=\"numeric\"",
-  "replace": "<input id=\"vrpass\" type=\"password\""
+  "find": "<input id=\"vrpass\" class=\"amb-input\" type=\"password\" inputmode=\"numeric\"",
+  "replace": "<input id=\"vrpass\" class=\"amb-input\" type=\"password\""
  },
  {
   "name": "desk passphrase not masked",
   "file": "master/salt_command.html",
-  "find": "<input id=\"vrpass\" type=\"password\" inputmode",
-  "replace": "<input id=\"vrpass\" type=\"text\" inputmode"
+  "find": "<input id=\"vrpass\" class=\"amb-input\" type=\"password\" inputmode",
+  "replace": "<input id=\"vrpass\" class=\"amb-input\" type=\"text\" inputmode"
  },
  {
   "name": "desk passphrase drops its pattern",
