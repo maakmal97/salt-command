@@ -519,8 +519,8 @@
  {
   "name": "the catalog does not carry what is owed",
   "file": "src/maker-inputs.js",
-  "find": "version: book.version, products, parties, ...owedBothWays(book, today),",
-  "replace": "version: book.version, products, parties,"
+  "find": "version: book.version, products, parties, ...owedBothWays(book, today), ...leadDays(book, products),",
+  "replace": "version: book.version, products, parties, ...leadDays(book, products),"
  },
  {
   "name": "money owed is not drawn",

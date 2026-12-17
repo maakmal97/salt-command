@@ -6,6 +6,7 @@ import { rewardReading, loyalReading } from "../engine/stages.mjs";
 import { rowFigures, moveRow } from "./approve-figures.js";
 import { AGREED_ON_SITE } from "../engine/stages.mjs";
 import { heldWords } from "../engine/oneoff.mjs";
+import MEASURE_ENGINE from "../engine/measure.mjs";
 
 /* note and settle are free prose a row carries about itself, so they stay on the Desk */
 const DESK_ONLY_FIELDS = ["note", "settle"];
@@ -895,6 +896,21 @@ export function makerDriftPreview(book, who, product, pct) {
   return { code: who, product, held, pct, rows };
 }
 
+/* 17 Dec 2026 (Wave 1 W1-A, his pick "All of Wave 1"): THE EXPECTED DAY LOG A PURCHASE PREFILLS, as whole days after the day ordered, by
+   the measure engine's leadDefault: `leadDays[code][book]` for a vendor with lots on the book, `leadBooks[book]` for any other (the book's
+   own ordered-ahead lead, else one day assumed). Codes and whole numbers only; nothing here prices, and nothing is written: the form
+   shows the day and he may change it. */
+export function leadDays(book, products) {
+  const E = POSITION_ENGINE, M = MEASURE_ENGINE, reading = M.vendorLead(book.purchases || [], { key: (p) => E.ownerCode(p.supplier) });
+  const books = products.map((item) => item.product), leadDays = {}, leadBooks = {};
+  for (const b of books) { const d = M.leadDefault(reading, "", b); leadBooks[b] = { days: d.days, from: d.from }; }
+  for (const code of Object.keys(reading.vendors)) {
+    leadDays[code] = {};
+    for (const b of books) { const d = M.leadDefault(reading, code, b); leadDays[code][b] = { days: d.days, from: d.from, n: d.n }; }
+  }
+  return { leadDays, leadBooks };
+}
+
 export function makerInputCatalog(book, hush = {}, pending = [], registrations = [], today = mytDay(new Date().toISOString())) {
   if (!ready(book)) return { error: "The Desk mirror is being seeded." };
   const bookRoster = (book.state.roster || []).filter((value) => code(value, book.state.roster || []));
@@ -918,7 +934,7 @@ export function makerInputCatalog(book, hush = {}, pending = [], registrations =
       ...(PRICING_ENGINE.pctBook(rule) ? { driftPresets, driftMin: Math.round(range.min * 100), driftMax: Math.round(range.max * 100), driftUnit: PRICING_ENGINE.unitOf(rule) } : {}), saleReady: cost > 0, purchaseReady: cost !== null };
   });
   return {
-    version: book.version, products, parties, ...owedBothWays(book, today),
+    version: book.version, products, parties, ...owedBothWays(book, today), ...leadDays(book, products),
     rewards: bookRoster.filter((id) => !POSITION_ENGINE.isBucket(id)).flatMap((id) => {
       const reward = rewardFree(book, id, "salt", pending);
       if (reward.earned == null || !(reward.earned || reward.applied)) return [];

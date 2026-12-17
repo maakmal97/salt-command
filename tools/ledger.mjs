@@ -66,6 +66,7 @@ const NOT_LEDGER = new Set([
      constant tables; a QR is drawn from an address, and the address is not held here. */,
   "GEO_ENGINE" /* 20 Oct 2026: the inlined distance, engine/geo.mjs, one function; points are not held here. */,
   "DEVICE_ENGINE" /* 16 Dec 2026: the inlined device reading, engine/device.mjs, its functions and its words; holds nothing of the book. */,
+  "MEASURE_ENGINE" /* 17 Dec 2026 (Wave 1): the inlined measures, engine/measure.mjs, functions only; holds nothing of the book. */,
   "PB_A4" /* v564: the page size the board sheet's PDF is written onto, in points. A measurement of
      paper, not of anything that happened. */,
   "MOD_LABEL", "MOD_RM", "MOD_UNITS" /* v748: what a corrected field is called on the page, and which

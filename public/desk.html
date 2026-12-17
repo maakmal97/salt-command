@@ -223,7 +223,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="c9e446960695e8b4";
+var SALT_BUILD_ID="027a133248162324";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -7765,13 +7765,15 @@ function lotShort(p,marks){
   const m=p?lotMark(marks,p.rid):null,s=m?+m.short:0;
   return Number.isFinite(s)&&s>0?+Math.min(s,+p.qty||0).toFixed(4):0;
 }
-/* ON TIME, once known: the newest mark's word, else the goods-received day against the expected day (`expectedOn`) on a
-   lot that has landed; unknown (null) otherwise. */
+/* ON TIME, once known: the goods-received day against the expected day (`expectedOn`) on a lot that has landed, else the newest
+   mark's word; unknown (null) otherwise. THE DATES WIN (17 Dec 2026, Wave 1 W1-A, his default Q5): two days he set and the goods
+   kept say more than a tap, so a mark speaks only where a day is missing. The six marks of 17 Dec 2026 agree with their dates where
+   both exist (p082 expected 10 Dec, received 11 Dec, marked late). */
 function lotOnTime(p,marks){
+  if(p&&poRecvUnits(p)>0.0001&&p.expectedOn&&p.receivedOn)return String(p.receivedOn).slice(0,10)<=String(p.expectedOn).slice(0,10);
   const m=p?lotMark(marks,p.rid):null;
   if(m&&typeof m.onTime==='boolean')return m.onTime;
-  if(!p||!(poRecvUnits(p)>0.0001)||!p.expectedOn||!p.receivedOn)return null;
-  return String(p.receivedOn).slice(0,10)<=String(p.expectedOn).slice(0,10);
+  return null;
 }
 /* ONE ROW A VENDOR A BOOK. The Desk passes one book's lots (pPurch(PROD)) and gets its Sourcing rows exactly as before:
    one a supplier, every figure the one supplierStats worked out on the page. Salt Admin passes every book's lots and gets
@@ -8908,6 +8910,60 @@ return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEnt
         vaultPendingOk:vaultPendingOk,vaultRekeyMap:vaultRekeyMap,vaultMapMerge:vaultMapMerge,renamePairs:renamePairs,renameInBook:renameInBook,placeKey:placeKey,placeBare:placeBare,placeCandidates:placeCandidates,placeShape:placeShape,placeCanon:placeCanon};
 })();
 /* ==== END ENGINE position ==== */
+/* ==== ENGINE measure: generated from engine/measure.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
+/* engine/measure.mjs: WAVE 1 OF THE DESK'S DATA (his pick of 17 Dec 2026, "All of Wave 1"; the plan "Desk data, Wave 1: the build plan").
+   THE MEASURES THE DESK AND SALT ADMIN READ OF THE BOOK, PURE. Each export takes rows and returns figures: no clock, no global, no
+   price. Nothing here prices anything (rule 1): it never reads the pricing engine, a tier, a Floor or a quote's rate, and the suite
+   proves it (section "17 Dec 2026: Wave 1 W1-A", W0 and L7). tools/engine.mjs inlines this file after the position engine, the import
+   line dropped; POSITION_ENGINE is the global of that name there. */
+
+const MEASURE_ENGINE=(function(){
+const E=POSITION_ENGINE;
+/* the median of a list of numbers, a half kept to one place as vendorDeliveries keeps it; null for none */
+function median(xs){
+  const a=(xs||[]).filter(n=>Number.isFinite(n)).slice().sort((x,y)=>x-y),h=a.length>>1;
+  if(!a.length)return null;
+  return a.length%2?a[h]:+((a[h-1]+a[h])/2).toFixed(1);
+}
+/* ONE TALLY OF LEAD TIMES: `lead` the median over every lot whose lead is known (lotLead), `ahead` the median over the lots
+   ORDERED AHEAD only, a lead of one day or more. A lot logged on the day it landed (most of them: SA5-BTR's salt, 34 of 41 on
+   17 Dec 2026) says nothing about how long an order takes, so it counts in `lead` and never in `ahead`. */
+function leadTally(lots){
+  const L=(lots||[]).map(E.lotLead).filter(n=>n!=null),A=L.filter(n=>n>=1);
+  return {lead:median(L),n:L.length,ahead:median(A),nAhead:A.length};
+}
+/* LEAD TIME BY VENDOR AND BOOK (W1-A). `lots` the purchases (every book), `opts.key` the vendor a lot is counted on (the readings pass
+   ownerCode, so a resale account's lot sits on its owner), `opts.book` a lot's book (the default book for a row naming none).
+   Only live lots that have landed count (lotLead reads poRecvUnits); a cancelled or defaulted one has no lead.
+   Answer: {vendors: {<code>: {all, books: {<book>: tally}}}, books: {<book>: tally}}. */
+function vendorLead(lots,opts){
+  const o=opts||{},keyOf=typeof o.key==='function'?o.key:(p=>p.supplier),bookOf=typeof o.book==='function'?o.book:(p=>p.product||'salt');
+  const live=(lots||[]).filter(p=>p&&E.poLive(p)),vendors={},books={},byV={},byB={},byVB={};
+  live.forEach(p=>{
+    const v=keyOf(p),b=bookOf(p);
+    if(typeof v!=='string'||!v||typeof b!=='string'||!b)return;
+    (byV[v]=byV[v]||[]).push(p);(byB[b]=byB[b]||[]).push(p);
+    const k=v+' '+b;(byVB[k]=byVB[k]||{v,b,lots:[]}).lots.push(p);
+  });
+  Object.keys(byV).forEach(v=>{vendors[v]={all:leadTally(byV[v]),books:{}};});
+  Object.keys(byVB).forEach(k=>{const x=byVB[k];vendors[x.v].books[x.b]=leadTally(x.lots);});
+  Object.keys(byB).forEach(b=>{books[b]=leadTally(byB[b]);});
+  return {vendors,books};
+}
+/* THE DEFAULT LEAD for a new lot from `vendor` in `book`, in whole days, from a vendorLead reading: the vendor's ordered-ahead lead in
+   that book, else the vendor's over every book, else the book's over every vendor, else one day assumed. Never under one day: a lot
+   still to arrive is not expected on the day it is ordered. `from` says which: 'vendor-book', 'vendor', 'book' or 'assumed', and `n`
+   how many ordered-ahead lots it rests on. */
+function leadDefault(reading,vendor,book){
+  const r=reading||{},v=(r.vendors||{})[vendor],pick=t=>t&&t.ahead!=null&&t.nAhead>0?t:null;
+  const tries=[[v&&v.books&&v.books[book],'vendor-book'],[v&&v.all,'vendor'],[(r.books||{})[book],'book']];
+  for(const [t,from] of tries){const ok=pick(t);if(ok)return {days:Math.max(1,Math.round(ok.ahead)),from,n:ok.nAhead};}
+  return {days:1,from:'assumed',n:0};
+}
+return {median,leadTally,vendorLead,leadDefault};
+})();
+
+/* ==== END ENGINE measure ==== */
 /* ==== ENGINE pricing: generated from engine/pricing.mjs by tools/engine.mjs. Edit the module, never this block. ==== */
 /* engine/pricing.mjs: THE PRICING ENGINE, OUT OF THE DESK (move 1 of the rebuild, 22 Aug 2026).
  *
@@ -19393,6 +19449,15 @@ function restockSignal(R){
    read of another book. */
 /* recompute() drops restockFor._c on every book switch, and one render switches books about thirty times, so the
    plan is also kept for the render (RENDER_MEMO), a book's plan depending only on that book */
+/* 17 Dec 2026 (Wave 1 W1-A, his pick): THE LEAD THE REORDER POINT READS is the ordered-ahead lead of the book's quote supplier (the
+   measure engine's leadDefault: that vendor in this book, else that vendor, else the book), since a lot logged on the day it landed
+   says nothing about how long an order takes; with no lot ordered ahead anywhere, the book's plain median as before, never under a
+   day. It moves the reorder point, the run-out and the Buy card, never a price: nothing in the pricing engine reads it. */
+function aheadLead(p,plain){
+  const q=(quoteFor(p)||{}).supplier,R=MEASURE_ENGINE.vendorLead(purchases,{key:x=>POSITION_ENGINE.ownerCode(x.supplier),book:x=>x.product||DEFAULT_PROD});
+  const L=MEASURE_ENGINE.leadDefault(R,q?POSITION_ENGINE.ownerCode(q):'',p);
+  return L.from!=='assumed'?L.days:(plain==null?1:Math.max(1,plain));
+}
 function restockFor(prod){const p=prod||PROD;return renderMemo('restock|'+p,()=>restockForNow(p));}
 function restockForNow(prod){
   const p=prod||PROD;
@@ -19415,7 +19480,7 @@ function restockForNow(prod){
     tiers:((quoteFor(p)||{}).tiers)||[], leakPct:+(pxShrinkRate()*100).toFixed(2),
     rhythm:R.empty?null:{dow:R.fDow.map(x=>x.f),pay:R.fPay.f,mid:R.fMid.f}, payWin:inPayWin,
     dues:dues, holidays:HOL_MAP, holVerifiedTo:HOL_VERIFIED_TO,
-    leadDays:lead==null?1:Math.max(1,lead), reviewDays:med(gaps),
+    leadDays:aheadLead(p,lead), reviewDays:med(gaps),
     smallUpTo:PROFILE_RULE.smallUpTo, bigFrom:PROFILE_RULE.bigFrom});
   (restockFor._c=restockFor._c||{})[p]=r;
   return r;

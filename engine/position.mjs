@@ -1097,13 +1097,15 @@ function lotShort(p,marks){
   const m=p?lotMark(marks,p.rid):null,s=m?+m.short:0;
   return Number.isFinite(s)&&s>0?+Math.min(s,+p.qty||0).toFixed(4):0;
 }
-/* ON TIME, once known: the newest mark's word, else the goods-received day against the expected day (`expectedOn`) on a
-   lot that has landed; unknown (null) otherwise. */
+/* ON TIME, once known: the goods-received day against the expected day (`expectedOn`) on a lot that has landed, else the newest
+   mark's word; unknown (null) otherwise. THE DATES WIN (17 Dec 2026, Wave 1 W1-A, his default Q5): two days he set and the goods
+   kept say more than a tap, so a mark speaks only where a day is missing. The six marks of 17 Dec 2026 agree with their dates where
+   both exist (p082 expected 10 Dec, received 11 Dec, marked late). */
 function lotOnTime(p,marks){
+  if(p&&poRecvUnits(p)>0.0001&&p.expectedOn&&p.receivedOn)return String(p.receivedOn).slice(0,10)<=String(p.expectedOn).slice(0,10);
   const m=p?lotMark(marks,p.rid):null;
   if(m&&typeof m.onTime==='boolean')return m.onTime;
-  if(!p||!(poRecvUnits(p)>0.0001)||!p.expectedOn||!p.receivedOn)return null;
-  return String(p.receivedOn).slice(0,10)<=String(p.expectedOn).slice(0,10);
+  return null;
 }
 /* ONE ROW A VENDOR A BOOK. The Desk passes one book's lots (pPurch(PROD)) and gets its Sourcing rows exactly as before:
    one a supplier, every figure the one supplierStats worked out on the page. Salt Admin passes every book's lots and gets
