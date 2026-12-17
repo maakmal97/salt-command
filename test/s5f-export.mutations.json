@@ -128,8 +128,8 @@
  {
   "name": "the day's export step runs every time",
   "file": ".github/workflows/cloud-commit.yml",
-  "find": "        if: steps.plan.outputs.export == '1'",
-  "replace": "        if: steps.plan.outputs.export != '1'"
+  "find": "      - name: Export the Book to git (the day's record)\n        if: steps.plan.outputs.export == '1'\n",
+  "replace": "      - name: Export the Book to git (the day's record)\n        if: steps.plan.outputs.export != '1'\n"
  },
  {
   "name": "the day's export is not the day's tool",

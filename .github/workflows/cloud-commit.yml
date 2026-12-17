@@ -102,6 +102,10 @@ on:
         default: false
       # WHY THIS RUN (10 Oct 2026): words for the run-name and nothing else; no step reads it. Declared before the Worker
       # sends it, since GitHub refuses (422) a dispatch carrying an input the workflow does not declare.
+      open_book:
+        description: 'Open this book on the live Book: one id git already opens (tools/book-open.mjs); it exports the day first'
+        type: string
+        default: ''
       reason:
         description: 'Why this run (shown as its name only)'
         type: string
@@ -298,6 +302,7 @@ jobs:
         # the day-export rule reads this run's own list of runs and jobs (permissions: actions: read)
         env:
           GH_TOKEN: ${{ github.token }}
+          OPEN_BOOK: ${{ inputs.open_book }}
         run: |
           fold=0
           # S5f-6: with the Book as the source nothing folds; the day's export is a deploy, since it rebuilds the page over the exported book. A dispatch asking for it always
@@ -307,7 +312,7 @@ jobs:
           # (2) both leave export at 0, and neither turns this step red.
           export=0
           if [ "${{ steps.source.outputs.mode }}" = "book" ]; then
-            if [ "${{ inputs.export }}" = "true" ]; then export=1
+            if [ "${{ inputs.export }}" = "true" ] || [ -n "${OPEN_BOOK:-}" ]; then export=1
             elif [ "${{ github.event_name }}" = "schedule" ] && node tools/day-export.mjs --due; then export=1; fi
           fi
           if [ "${{ steps.guard.outputs.staged }}" = "1" ] || [ "${{ steps.commit.outputs.staged }}" = "1" ]; then fold=1; fi
@@ -384,6 +389,14 @@ jobs:
       # ledger/book.json, the notes written behind its rows and the derived documents recomputed and sent back (tools/book-export.mjs --day), then the page is rebuilt and gated and the whole is committed and pushed as the
       # runner, as the fold did, with no version: a version is code only after the flip. A failure stops the run before the publish. A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand with `export`
       # and read the step list.
+      # OPEN A BOOK ON THE LIVE BOOK (17 Dec 2026, his pick for flour): a dispatch naming `open_book` takes that book's registry from git before the export drops it,
+      # and the step after the export puts it back and imports. tools/book-open.mjs says why. A CHANGE HERE NEVER TESTS ITSELF: dispatch it and read the step list.
+      - name: Take the book to open from git
+        if: steps.plan.outputs.export == '1' && inputs.open_book != ''
+        env:
+          OPEN_BOOK: ${{ inputs.open_book }}
+        run: node tools/book-open.mjs --take "$OPEN_BOOK" "$RUNNER_TEMP/open-book.json"
+
       - name: Export the Book to git (the day's record)
         if: steps.plan.outputs.export == '1'
         env:
@@ -406,6 +419,31 @@ jobs:
           git pull -q --rebase origin master
           git push origin HEAD:master
           echo "exported and pushed"
+
+      - name: Open the book on the live Book
+        if: steps.plan.outputs.export == '1' && inputs.open_book != ''
+        env:
+          OPEN_BOOK: ${{ inputs.open_book }}
+          SALT_BOOK_KEY: ${{ secrets.SALT_BOOK_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          git config user.name  "salt-command export"
+          git config user.email "noreply@github.com"
+          node tools/book-open.mjs --put "$RUNNER_TEMP/open-book.json"
+          if git diff --quiet -- ledger/book.json; then echo "The Book already opens $OPEN_BOOK: nothing imported."; exit 0; fi
+          node tools/ledger.mjs
+          npm run build
+          node tools/gate.mjs
+          node tools/book-load.mjs --import
+          git add -A
+          git commit -q -m "Book export $(TZ=Asia/Kuala_Lumpur date +%Y-%m-%d): $OPEN_BOOK opened on the Book"
+          git pull -q --rebase origin master
+          git push origin HEAD:master
+          echo "opened $OPEN_BOOK on the Book and pushed"
 
       # THE DESK INFORMS WHEN A FOLD IS REFUSED (19 Oct 2026, the notifications plan P5). The Fold step failing is a refusal or a
       # fault that leaves the batch staged; this says so on the phone, in words only (the banner names no row), and never fails the
