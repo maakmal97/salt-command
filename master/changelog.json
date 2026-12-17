@@ -1,5 +1,13 @@
 [
  {
+  "v": "v1616",
+  "d": "18 Dec 2026",
+  "t": "NO STOCK LINE ON DECLINE",
+  "n": [
+   "<b>DECLINE NO LONGER OFFERS OUT OF STOCK.</b> In Salt Admin, the reasons on Decline and Cancel are Prices changed and, on an order to be delivered, Cannot deliver there. A book with nothing free takes the order as a pre-order since v1615, so stock is no reason to turn one away. His own words in the field still go as before."
+  ]
+ },
+ {
   "v": "v1615",
   "d": "17 Dec 2026",
   "t": "OUT OF STOCK IS A PRE-ORDER",

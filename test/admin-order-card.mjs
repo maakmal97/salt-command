@@ -263,11 +263,11 @@ export async function run({ ok, pageWork }) {
     ok(/Decline this order/.test(sh.querySelector(".amb-sheet__title").textContent) && /CX1-ZED/.test(sh.textContent) && /2 units/.test(sh.textContent) && /RM 200\.00/.test(sh.textContent) && !!sh.querySelector(".amb-thumb"),
       "the Sheet restates the order, by its code, its mark, its size and its figure: " + sh.textContent);
     const tiles = [...sh.querySelectorAll(".amb-option input[type=radio]")].map((r) => r.getAttribute("data-act"));
-    ok(same(tiles, ["order.reason-stock", "order.reason-price"]) && !!inSheet("order.reason", "ord-p1") && !!inSheet("order.ask-go", "ord-p1") && !!inSheet("order.ask-keep", "ord-p1") && !!inSheet("order.ask-close", "ord-p1"),
+    ok(same(tiles, ["order.reason-price"]) && !!inSheet("order.reason", "ord-p1") && !!inSheet("order.ask-go", "ord-p1") && !!inSheet("order.ask-keep", "ord-p1") && !!inSheet("order.ask-close", "ord-p1"),
       "the reason is asked on Ambient's choice, the place line only on an order to be delivered, and the sheet's controls carry their acts: " + JSON.stringify(tiles));
-    inSheet("order.reason-stock", "ord-p1").click();
+    inSheet("order.reason-price", "ord-p1").click();
     const reason = inSheet("order.reason", "ord-p1");
-    ok(reason.value === "We do not have enough in hand this week." && inSheet("order.reason-stock").checked, "a tile fills the reason with the Desk's line: " + reason.value);
+    ok(reason.value === "Our prices have changed." && inSheet("order.reason-price").checked, "a tile fills the reason with the Desk's line: " + reason.value);
     reason.value = "Sold out until Friday."; reason.dispatchEvent(new w.Event("input", { bubbles: true }));
     ok([...sh.querySelectorAll(".amb-option input[type=radio]")].every((r) => !r.checked), "and typing his own words clears the tile");
     ok(!!sh.querySelector("fieldset.amb-options > legend.amb-field__label") && sh.querySelector(".amb-sheet__foot").contains(inSheet("order.ask-go")) && inSheet("order.ask-go").classList.contains("amb-pill--danger"),
@@ -310,7 +310,7 @@ export async function run({ ok, pageWork }) {
     /* a delivery's reasons include the place line; no reason sends no note */
     await tapRow("ord-p2");
     byAct(d, "order.decline", "ord-p2").click(); await p.work.quiet();
-    ok(same([...sheetOf().querySelectorAll(".amb-option input[type=radio]")].map((r) => r.getAttribute("data-act")), ["order.reason-stock", "order.reason-place", "order.reason-price"]),
+    ok(same([...sheetOf().querySelectorAll(".amb-option input[type=radio]")].map((r) => r.getAttribute("data-act")), ["order.reason-place", "order.reason-price"]),
       "an order to be delivered is also offered the place line");
     inSheet("order.ask-go").click(); await p.work.quiet();
     ok(sends("/move").length === 2 && same(Object.keys(sends("/move")[1].body).sort(), ["rid", "status"]), "and a Decline with no reason sends none: " + JSON.stringify(sends("/move")[1] && sends("/move")[1].body));
