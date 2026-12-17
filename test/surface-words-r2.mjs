@@ -7,7 +7,7 @@
  *        amount and the claim waiting
  *   W3   every armed button on the Counter reads Tap again to confirm: Sign out, Sign out other devices and Remove this passkey
  *   W4   the pay buttons are four words at most: cash on arrival, cash on collection and Show account number again
- *   W5   Salt Admin's leads on Group orders and Guest links are one sentence of twenty words at most
+ *   W5   Salt Admin's lead on Group orders is one sentence of twenty words at most (Guest links' went with them, 17 Dec 2026)
  *   W6   Salt Admin's armed buttons read Tap again to confirm: a refund's Mark paid today and Remove as stale; Sign out everywhere (2 Nov 2026, his
  *        Orders canvas, page 2) is an ember row that asks on the Sheet instead
  *   W7   a refund's grey line is its figure and what Paid does, with no second explanation
@@ -21,7 +21,7 @@
  *   W15  the Desk's unsent-entries grey line is one sentence in both of its states
  *   W16  the Desk's Their % line on Clients is one sentence (the card left on 11 Nov 2026)
  *   W17  (1 Nov 2026, the pass's leftovers) the test surface's armed Reset reads Tap again to confirm, like every armed button
- *   W18  a guest link waiting on him says so in one sentence of fourteen words at most
+ *   W18  (retired 17 Dec 2026 with the links) no guest link's word is left in the table
  *   W19  Salt Admin's vault sheet leads with one sentence of fourteen words at most
  * Salt Admin is drawn by the maker harness (test/maker-act.mjs), the Desk by its own master (tools/payload.mjs). */
 import { JSDOM } from "jsdom";
@@ -42,7 +42,7 @@ export async function run({ ok, pageWork }) {
   /* ---- the Counter's words: the table the page is served with ---- */
   const insights = [["sh.askHint", {}], ["sh.prepayP", {}], ["ord.amendAsk", {}], ["sh.limit", { n: EN["num.5"] }]].map(([k, v]) => [k, said(k, v)]);
   ok(insights.every(([, s]) => sentence(s, 20)), "W1: the Counter's Insights are one sentence of twenty words at most: " + J(insights.filter(([, s]) => !sentence(s, 20))));
-  const greys = [["pr.none", {}], ["lnk.next", {}], ["pay.slipWhy", {}], ["ord.holdP", {}], ["pay.upTo", { rm: "RM 90.00" }], ["of.checking", { rm: "RM 90.00" }]].map(([k, v]) => [k, said(k, v)]);
+  const greys = [["pr.none", {}], ["pay.slipWhy", {}], ["ord.holdP", {}], ["pay.upTo", { rm: "RM 90.00" }], ["of.checking", { rm: "RM 90.00" }]].map(([k, v]) => [k, said(k, v)]);
   ok(greys.every(([, s]) => sentence(s, 14)), "W2: the Counter's grey lines are one sentence of fourteen words at most: " + J(greys.filter(([, s]) => !sentence(s, 14))));
   const armed = ["dev.outAsk", "dev.outAgain", "dev.pkAgain"].map((k) => [k, EN[k]]);
   ok(armed.every(([, s]) => s === "Tap again to confirm"), "W3: every armed button on the Counter reads Tap again to confirm: " + J(armed));
@@ -50,13 +50,13 @@ export async function run({ ok, pageWork }) {
   ok(J(pay.map(([, s]) => s)) === J(["Pay cash on arrival", "Pay cash on collection", "Show account number again"]) && pay.every(([, s]) => nw(s) <= 4),
     "W4: the pay buttons are four words at most: " + J(pay));
   ok(TS["ts.ask"] === "Tap again to confirm", "W17: the test surface's armed Reset reads Tap again to confirm: " + J(TS["ts.ask"]));
-  const waiting = said("lnk.lineWaiting");
-  ok(/^Shut until we approve it/.test(waiting) && sentence(waiting, 14), "W18: a guest link waiting on him says so in one sentence of fourteen words at most: " + J(waiting));
+  /* W18 (a guest link waiting on him) went with the links, 17 Dec 2026: no link word is left in the table */
+  ok(!Object.keys(EN).some((k) => /^lnk\./.test(k)), "W18: no guest link's word is left in the Counter's table, the links gone: " + J(Object.keys(EN).filter((k) => /^lnk\./.test(k))));
 
   /* ---- Salt Admin's two leads, written in the page ---- */
   const page = new JSDOM(landingPage("", "r2-nonce", { master: "fixture-master", accounts: [] })).window.document;
-  const group = t(page.querySelector('[data-in="shop.group"] > .amb-field__hint')), links = t(page.querySelector("#oLinks > .amb-field__hint"));
-  ok(sentence(group, 20) && sentence(links, 20), "W5: Salt Admin's leads on Group orders and Guest links are one sentence of twenty words at most: " + J([group, links]));
+  const group = t(page.querySelector('[data-in="shop.group"] > .amb-field__hint'));
+  ok(sentence(group, 20) && !page.getElementById("oLinks"), "W5: Salt Admin's lead on Group orders is one sentence of twenty words at most, and Guest links are gone (17 Dec 2026): " + J(group));
   /* 16 Nov 2026, the move to Ambient (place D): the names Sheet leads with the system's basis line */
   const vaultLead = t(page.querySelector("#vaultSheet .amb-basis"));
   ok(/^One password/.test(vaultLead) && sentence(vaultLead, 14), "W19: Salt Admin's vault sheet leads with one sentence of fourteen words at most: " + J(vaultLead));

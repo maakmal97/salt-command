@@ -1,11 +1,11 @@
 /* test/order-stream-p10-coins.mjs: THE MARKS AS COINS (plan version 10, 10b and 10c, the canvas of 03 Nov 2026, salt-ds 1.25.0). Each check red
  * under its own mutation (test/order-stream-p10-coins.mutations.json). The Counter page is the real stmt/page.js in jsdom (test/counter-b-kit.mjs
- * open()), the guest board the real boardPage; every code and name invented:
+ * open()); every code and name invented (the guest board went with the links, 17 Dec 2026):
  *   - a book's head on Order is the mark thumb (16 Nov 2026, the move to Ambient), md: the ring, the book's own shape, his letter in it; its hue by the book's index (amb-kind-N), never a
  *     product word in any attribute; hidden from a reader, the head naming the shape
  *   - the restock light is the one chip (hLight) beside the thumb, a dot and its word, its tone by the light (Available pos, Low on stock warn, Pre-order and Selling fast plain), never a border on the mark
  *   - Home's start tiles take the large coin, a card's mark (order cards, Availability, Salt Admin's book tiles through mtile) the small one (a mark under 28px keeps the plain shape)
- *   - the guest board's heads are coins; both pages carry the hue of every book by its index; the letter's size follows its length */
+ *   - the account carries the hue of every book by its index (the guest board went with the links, 17 Dec 2026); the letter's size follows its length */
 export async function run({ ok, pageWork }) {
   const K = await import("./counter-b-kit.mjs");
   const P = await import("../stmt/page.js");
@@ -88,20 +88,13 @@ export async function run({ ok, pageWork }) {
     const fresh = await K.open({ ok, pageWork }); pages.push(fresh);
     const tile = fresh.d.querySelector("#pHome [data-hagain]");
     ok(!!tile && !!tile.querySelector(".amb-thumb--mark.amb-thumb--ring") && !tile.querySelector("svg.psym"), "10b Home's order-again rows carry the book's mark thumb");
-    /* the guest board */
-    const html = P.boardPage({ prices: { week: { label: "this week" }, products: [{ product: "rice", unit: "unit", sizes: [{ q: 1, price: 8 }] }, { product: "gas", unit: "unit", sizes: [{ q: 1, price: 75 }] }] } }, "nonce10");
-    const g = new JSDOM(html).window.document;
-    /* 16 Nov 2026, the move to Ambient (place E): the board's heads are the system's mark thumbs, each in its book's hue by the book's index (PSYM's order less the ring, N from 1),
-       carrying his letter; the system fits the letter to the thumb */
-    const gc = [...g.querySelectorAll("h2.amb-settings__head .amb-thumb--mark.amb-thumb--ring")], kindOf = (k) => Object.keys(P.PSYM).filter((x) => x !== "_").indexOf(k) + 1;
-    ok(gc.length === 2 && gc[0].classList.contains("amb-kind-" + kindOf("rice")) && gc[1].classList.contains("amb-kind-" + kindOf("gas")) && !g.querySelector("svg.psym, .salt-coin"),
-      "10b the guest board's heads are mark thumbs, by the book's index");
-    ok((gc[0].querySelector("svg.amb-thumb__shape > text.amb-thumb__letter") || {}).textContent === P.PLET.rice && (gc[1].querySelector("svg.amb-thumb__shape > text.amb-thumb__letter") || {}).textContent === P.PLET.gas && gc[0].querySelectorAll("svg path").length === 1,
-      "10b each carries its book's letter or letters inside its shape (22 Nov 2026)");
-    const css = [...g.querySelectorAll("style")].map((s) => s.textContent).join("");
+    /* 17 Dec 2026: the guest board went with the links; the account still carries every book's hue by its index */
     const land = P.landingPage("abcd-efgh", "n10", null);
-    ok([1, 2, 3, 4, 5, 6].every((n) => css.includes(".amb-kind-" + n) && land.includes(".amb-kind-" + n)),
-      "10b the guest board and the account both carry every book's hue by its index");
+    ok([1, 2, 3, 4, 5, 6].every((n) => land.includes(".amb-kind-" + n)),
+      "10b the account carries every book's hue by its index");
+    const kindOf = (k) => Object.keys(P.PSYM).filter((x) => x !== "_").indexOf(k) + 1;
+    ok(["rice", "gas"].every((k) => P.markThumbHtml(k, "md").includes(" amb-kind-" + kindOf(k) + '"')),
+      "10b a mark thumb drawn as markup (the statement's lines; the guest board's heads until 17 Dec 2026) takes its book's hue by the book's index");
     /* 16 Nov 2026, the move to Ambient (10a): the recipes the Counter's pages carry for a mark and a light are the system's, the mark thumb and the chip with its tones; the guest board's own markup is its builder's */
     const lst = (land.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [, ""])[1];
     ok(lst.includes(".amb-thumb--ring") && lst.includes(".amb-thumb--mark") && lst.includes(".amb-chip--warn") && lst.includes(".amb-chip--neg") && lst.includes(".amb-chip--pos") && lst.includes(".amb-chip__dot"),

@@ -94,8 +94,9 @@ export async function run({ ok, pageWork }) {
     await click(byAct(d, "part.orders.open"));
     ok(t(pill("ord-m1")) === "Message", "an older sale with goods out and money owed: the move is Message");
     await click(pill("ord-m1"));
-    const box = d.querySelector('#makerReview [data-maker-card="ord-m1"] .omsgs [data-act="order.reply-text"]');
-    ok(opened("ord-m1") && !!box && d.activeElement === box, "Message opens the order with its reply box in focus");
+    /* 17 Dec 2026 (one Messages tab): Message opens the order's conversation in Messages, its box in focus */
+    const box = d.querySelector('#makerChatOpen[data-key="o:ord-m1"] [data-act="order.reply-text"]');
+    ok(p.w.location.hash === "#customers/messages" && !!box && d.activeElement === box, "Message opens the order's conversation in Messages with its reply box in focus: " + p.w.location.hash);
   } catch (e) { ok(false, "admin-orders-moves stopped on an error: " + (e && e.stack)); }
   finally { p.w.close(); }
 }

@@ -40,18 +40,6 @@
   "replace": "(book said ${r.was}, drift ${r.drift})"
  },
  {
-  "name": "a guest with no board is told no price list has been written",
-  "file": "stmt/words.js",
-  "find": "\"board.none\": \"Prices are being updated. Please check back shortly.\"",
-  "replace": "\"board.none\": \"No price list has been written yet.\""
- },
- {
-  "name": "the empty guest page still draws the goods and size lines",
-  "file": "stmt/page.js",
-  "find": "(products.length ? note(wd(\"board.goods\")",
-  "replace": "(true ? note(wd(\"board.goods\")"
- },
- {
   "name": "the printed board card says drift again",
   "find": "on salt the Median Price lifted by their %, set on Salt Admin",
   "replace": "on salt the Median Price moved by their drift, set on Salt Admin"

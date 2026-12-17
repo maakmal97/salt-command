@@ -36,7 +36,7 @@ export async function run({ ok, pageWork }) {
     ok(onPending === J(["soon"]) && onFyi === J(["watch"]) && onTodo === J(["now"]), "and a part's tab shows its group alone: " + J([onPending, onFyi, onTodo]));
     /* 2 */
     const sevOf = (key) => { const c = d.querySelector('#nlist [data-need="' + key + '"]'); return c ? c.closest("[data-sev]").getAttribute("data-sev") : null; };
-    const want = { "p:ord-a1": "now", "o:ord-p1": "now", "m:abcd-efgh": "now", "s": "now", "l:w1": "now", "x:0": "now", "q:q-2": "now", "a:ord-a2": "now", "n:jkmn-pqrs": "now",
+    const want = { "p:ord-a1": "now", "o:ord-p1": "now", "m:abcd-efgh": "now", "s": "now", "x:0": "now", "q:q-2": "now", "a:ord-a2": "now", "n:jkmn-pqrs": "now",
       "u:/all/maker/inputs/loan": "now", "g:s-goods-1": "now", "$:CX9-ZED": "soon", "f:ord-p4": "soon", "w:notice": "watch" };
     const got = Object.fromEntries(Object.keys(want).map((k) => [k, sevOf(k)]));
     ok(J(got) === J(want), "his own work is To do, what the customer owes or must answer is Pending, and a notice is FYI: " + J(got));

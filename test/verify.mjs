@@ -9352,7 +9352,7 @@ await (async () => {
    on crypto.subtle.verify, and the hour passes on test/kvsim.mjs's clock. The teams and key ids are
    invented and used by no other section, since the kept keys live as long as the module does. Each
    assertion was proved red by its own mutation of stmt/access.js or stmt/worker.js. */
-section("Statements: the Access keys kept an hour per key id, and /all/refs verifies once (2.6)");
+section("Statements: the Access keys kept an hour per key id, and a route behind /all verifies once (2.6)");
 await (async () => {
   const realFetch = globalThis.fetch, subtle = crypto.subtle;
   const realVerify = subtle.verify, ownVerify = Object.hasOwn(subtle, "verify");
@@ -9412,11 +9412,11 @@ await (async () => {
       && await st(MAN, await mint(kpA, KA, ISS, { aud: ["another-app"] })) === 401,
       "and an expired token, or one for another application, is refused under a kept key id");
 
-    /* /all/refs takes the gate's verdict: one RSA verify a request, not two */
+    /* a route behind /all takes the gate's verdict: one RSA verify a request, not two (17 Dec 2026: /all/refs is retired with the links; /all/assoc stands in) */
     const v0 = verifies;
-    const refsSt = await st("/all/refs", await mint(kpA, KA));
+    const refsSt = await st("/all/assoc", await mint(kpA, KA));
     ok(refsSt === 200 && verifies - v0 === 1,
-      "/all/refs verifies the token once, at the /all gate: " + JSON.stringify({ status: refsSt, verifies: verifies - v0 }));
+      "/all/assoc verifies the token once, at the /all gate: " + JSON.stringify({ status: refsSt, verifies: verifies - v0 }));
 
     /* a rotation: a key id not kept fetches the certs again, once, and a key id nobody publishes is nobody */
     published = [await cert(kpB, KB), await cert(kpC, KC)];
@@ -9458,189 +9458,9 @@ await (async () => {
    tier computes and NONE of the figures that are distinct to the other. The figures are computed
    here rather than written down, because an assertion nailed to today's book passes only while the
    book cooperates; the invariant that tier 1 is the cheaper of the two is asserted separately. */
-section("Statements — guest referral links and the introducer they follow (v566, v658)");
+
+section("The vendored QR encoder is the one encoder (kept from the guest links section, retired 17 Dec 2026)");
 await (async () => {
-  const realFetch = globalThis.fetch;
-  try {
-    const TEAM = "maakmal", AUD = "refs-aud", KID = "refs-kid";
-    const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
-      publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-    const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
-    globalThis.fetch = async (u) => String(u).endsWith("/cdn-cgi/access/certs")
-      ? new Response(JSON.stringify({ keys: [{ ...pub, kid: KID, kty: "RSA" }] }))
-      : (() => { throw new Error("unexpected fetch " + u); })();
-    const b64u = (b) => Buffer.from(b).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    const token = async () => {
-      const claims = { iss: "https://" + TEAM + ".cloudflareaccess.com", aud: [AUD],
-        email: "maakmal97@icloud.com", exp: Math.floor(Date.now() / 1000) + 600 };
-      const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
-      return h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",
-        kp.privateKey, new TextEncoder().encode(h + "." + c))));
-    };
-
-    /* the board, written the way tools/stmt-publish.mjs writes it. 18 Oct 2026: the levels are gone, so EVERY link reads the one guest
-       board, the Set Price, whoever introduced it; two introducers are still needed to tell two links apart by id and by introducer,
-       and they are the first two customers the live book holds a salt card for. */
-    const { guestBoard } = await import("../tools/pricelist.mjs");
-    const { readBook } = await import("../tools/book.mjs");
-    const gbook = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
-    const gpricing = (await readBook()).ledger.PRICING;
-    const gIds = Object.keys((gpricing.byProduct.salt || {}).cards || {});
-    const board = guestBoard(gbook, gpricing, new Date());
-    const cheapCode = gIds[0], dearCode = gIds[1];
-    const gRoster = [{ code: cheapCode, username: "introone" }, { code: dearCode, username: "introtwo" }];
-
-    const gkv = new KV();
-    await gkv.put("guestboard", JSON.stringify(board));
-    await gkv.put("roster", JSON.stringify(gRoster));
-    const genv = { STMT: gkv, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
-    const gq = (path, opts = {}) => new Request("https://k7m3p2.example" + path, opts);
-    const mintLink = async (introducer, label) => (await (await stmtWorker.fetch(gq("/all/refs", {
-      method: "POST", headers: { "cf-access-jwt-assertion": await token(), "content-type": "application/json" },
-      body: JSON.stringify({ introducer, label }) }), genv)).json()).ref;
-
-    ok((await stmtWorker.fetch(gq("/all/refs"), genv)).status === 401
-      && (await stmtWorker.fetch(gq("/all/refs", { method: "POST",
-        headers: { "content-type": "application/json" }, body: '{"introducer":"introone"}' }), genv)).status === 401,
-      "a guest link can be neither listed nor minted without passing Access");
-
-    const one = await mintLink("introone", "Hardware shop, Ipoh");
-    const two = await mintLink("introtwo", "Market stall, Kajang");
-    ok(one && two && one.id !== two.id && one.introducer === "introone" && two.introducer === "introtwo",
-      "two links mint with different ids, each naming the customer who is introducing");
-    /* AND NO LEVEL IS THE RULE'S: every link serves the Set Price, whoever introduced it, and no product names a level. */
-    ok(board.products.length > 0 && !("introducer" in board) && !("levels" in board)
-      && board.products.every((p) => !("tier" in p) && !("level" in p) && !("fellBack" in p) && !("tierName" in p)),
-      "the guest board is the Set Price for everybody and no product on it carries a level");
-    ok((await (await stmtWorker.fetch(gq("/all/refs", { method: "POST",
-      headers: { "cf-access-jwt-assertion": await token(), "content-type": "application/json" },
-      body: JSON.stringify({ introducer: "nobodyhere", label: "x" }) }), genv)).json()).ok === false,
-      "and a username no customer holds is refused rather than minted onto nobody");
-    ok(one.label === "Hardware shop, Ipoh" && one.url === "https://k7m3p2.example/g/" + one.id,
-      "and each carries its label and its own /g/ address");
-    /* v658: it posted {tier:3} and wanted a 400. The route takes an introducer now, so that body is
-       refused for having NO introducer and the assertion passed while proving nothing about tiers.
-       The claim that matters is the same one in its new shape: a link that names nobody is refused
-       rather than minted onto the board by default. */
-    const noIntro = await (await stmtWorker.fetch(gq("/all/refs", { method: "POST",
-      headers: { "cf-access-jwt-assertion": await token(), "content-type": "application/json" },
-      body: JSON.stringify({ label: "no introducer" }) }), genv)).json();
-    ok(noIntro.ok === false && /introduc/.test(String(noIntro.error)),
-      "a link that names nobody is refused rather than minted onto the board by default: " + JSON.stringify(noIntro));
-
-    const svg = decodeURIComponent(one.qr.slice("data:image/svg+xml,".length));
-    ok(one.qr.startsWith("data:image/svg+xml,") && /<rect /.test(svg) && !/stroke/.test(svg),
-      "the QR travels as a data URI of RECTANGLES, never a stroked path, which does not decode");
-
-    /* EVERY LINK READS THE ONE BOARD, which the publish writes under `guestboard`. */
-    const figs = (b) => b.products.flatMap((p) => p.sizes.map((r) => r.price));
-    const shown = (html, ns) => ns.every((n) => html.includes(n.toLocaleString("en-MY",
-      { minimumFractionDigits: 0, maximumFractionDigits: 2 })));
-    const g1 = await stmtWorker.fetch(gq("/g/" + one.id), genv), h1 = await g1.text();
-    const h2 = await (await stmtWorker.fetch(gq("/g/" + two.id), genv)).text();
-    ok(g1.status === 200 && figs(board).length > 0 && shown(h1, figs(board)) && shown(h2, figs(board)),
-      "both links show every figure of the one board, the Set Price at each size");
-    /* AND A LINK MINTED SINCE THE LAST PUBLISH reads the same board with nothing written for it */
-    const fresh = await mintLink("introone", "Just minted");
-    const hFresh = await (await stmtWorker.fetch(gq("/g/" + fresh.id), genv)).text();
-    ok(shown(hFresh, figs(board)), "a link minted since the last publish shows the same board, never an empty page");
-    ok(!/the only price for this product/.test(h1), "and no pane says its price is its only one, since no level is held");
-    /* 18 Oct 2026 (Part 4): BETWEEN A DEPLOY AND THE NEXT PUBLISH the `guestboard` key can be missing, or hold no product: the link
-       says prices are being updated, in the table's own words, and draws no list, no size and no figure */
-    const kept = await gkv.get("guestboard");
-    gkv.m.delete("guestboard");
-    const gGone = await stmtWorker.fetch(gq("/g/" + fresh.id), genv), hGone = await gGone.text();
-    await gkv.put("guestboard", JSON.stringify({ week: { label: "x" }, products: [] }));
-    const hNone = await (await stmtWorker.fetch(gq("/g/" + fresh.id), genv)).text();
-    await gkv.put("guestboard", kept);
-    const wordsOf = (h) => h.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-    ok(gGone.status === 200 && [hGone, hNone].every((h) => /Prices are being updated/.test(wordsOf(h)) && !/<table/.test(h) && !/RM\s*[0-9]/.test(wordsOf(h))
-      && !/No price list has been written/.test(h)),
-      "a guest link with no board key, or a board with no product, says prices are being updated and draws no list: " + wordsOf(hGone).slice(0, 160));
-
-    /* 18 Oct 2026 (Part 3b): NOTHING READS A LEVEL OR AN OLD BOARD KEY. A record from before carries tier 2, a level and a standing
-       mark, and the store still holds board:1, board:2, tboard:k, gboard:<id> and tiers with other figures: the link serves the Set
-       Price board and none of theirs. A reader of any of those keys, or of a link's level, shows a decoy figure. */
-    const old = { id: "abcd-ab2c", tier: 2, introducer: null, level: "Titanium", standing: true, approved: true,
-      label: "Titanium", made: "2026-09-20T00:00:00.000Z", by: "standing", opens: 0, first: null, last: null, revoked: false };
-    await gkv.put("g:" + old.id, JSON.stringify(old));
-    const decoy = (n) => JSON.stringify({ week: { label: "decoy" }, products: [{ product: "salt", name: "Salt", unit: "unit", sizes: [{ q: 1, price: n }] }] });
-    for (const [k, n] of [["board:1", 7771.11], ["board:2", 7772.22], ["tboard:1", 7773.33], ["tboard:4", 7774.44], ["gboard:" + old.id, 7775.55], ["gboard:" + two.id, 7776.66]])
-      await gkv.put(k, decoy(n));
-    await gkv.put("tiers", JSON.stringify(["Ambassador", "Titanium", "Platinum", "Gold", "Silver"]));
-    const hOld = await (await stmtWorker.fetch(gq("/g/" + old.id), genv)).text();
-    ok(shown(hOld, figs(board)) && !/777[1-6]/.test(hOld) && !/decoy/.test(hOld),
-      "a link whose record carries tier 2 and a level serves the Set Price board, and reads no level board, no board:1 or board:2 and no board of its own");
-    const hOne = await (await stmtWorker.fetch(gq("/g/" + two.id), genv)).text();
-    ok(shown(hOne, figs(board)) && !/777[1-6]/.test(hOne), "and a link's old per-link board is read by nobody either");
-    const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-    const reads = ["stmt/worker.js", "stmt/refs.js", "stmt/owner.js", "stmt/maker.js", "tools/pricelist.mjs", "tools/stmt-publish.mjs"]
-      .filter((f) => /tboard:|board:1|board:2|gboard|\.level\b|"tiers"|\/level\b|accept-all/.test(strip(readFileSync(join(REPO, f), "utf8"))));
-    ok(!reads.length, "no executable line in the Counter or the publisher reads tboard:, board:1, board:2, gboard, a link's level, the tiers key or Accept every suggestion: " + reads.join(", "));
-    ok(!/<script/.test(h1) && /script-src 'none'/.test(g1.headers.get("content-security-policy") || ""),
-      "the guest page carries no script and forbids it outright");
-    ok(!/Statements|Username|Password/.test(h1),
-      "and offers no statement, no account and no way in to one");
-
-    await stmtWorker.fetch(gq("/g/" + one.id), genv);
-    const listed = (await (await stmtWorker.fetch(gq("/all/refs",
-      { headers: { "cf-access-jwt-assertion": await token() } }), genv)).json()).refs;
-    ok((listed.find((r) => r.id === one.id) || {}).opens === 2,
-      "every open is counted, which is how he tells which link a stranger actually used");
-
-    const revoke = await stmtWorker.fetch(gq("/all/refs/" + one.id + "/revoke",
-      { method: "POST", headers: { "cf-access-jwt-assertion": await token() } }), genv);
-    const gone = (await stmtWorker.fetch(gq("/g/" + one.id), genv)).status;
-    ok(revoke.status === 200 && gone === 404
-      && (await stmtWorker.fetch(gq("/g/aaaa-bbbb"), genv)).status === 404
-      && (await stmtWorker.fetch(gq("/g/nope"), genv)).status === 404,
-      "a withdrawn link, one that never existed and a malformed id all answer the same 404");
-    ok((await stmtWorker.fetch(gq("/all/refs/" + one.id + "/restore",
-      { method: "POST", headers: { "cf-access-jwt-assertion": await token() } }), genv)).status === 200
-      && (await stmtWorker.fetch(gq("/g/" + one.id), genv)).status === 200,
-      "and a withdrawal is reversible, because the record is kept rather than deleted");
-  } finally {
-    globalThis.fetch = realFetch;
-  }
-
-  /* THE BOARDS A STRANGER OPENS (rewritten 18 Oct 2026: the stated Tier 1 and the levels are gone, so the forced one-stated-end and
-     same-size shapes went with them). Salt is a Set Price book and every guest board is that price. */
-  {
-    const { guestBoard: gb } = await import("../tools/pricelist.mjs");
-    const { readBook: rb } = await import("../tools/book.mjs");
-    const { boardPage: bp } = await import("../stmt/page.js");
-    const bk = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
-    const px = (await rb()).ledger.PRICING;
-    const healthy = gb(bk, px, new Date());
-    ok(healthy.products.length > 0 && healthy.products.every((p) => p.sizes.length > 0),
-      "the board a stranger opens prices every size of every book off its Set Price or fixed board: "
-      + JSON.stringify(healthy.products.map((p) => [p.product, p.sizes.length])));
-    /* v785: A BOOK WITH NO COST IS LEFT OFF, forced rather than waited for. */
-    const noCost = JSON.parse(JSON.stringify(px));
-    const c0 = noCost.byProduct.salt.inputs.cost;
-    c0.repl = null; c0.lot = null; c0.quoteRate = 0; c0.freightRate = 0; c0.latest = null;   /* the shape an empty book carries: no latest lot since 05 Oct 2026 */
-    const struck = gb(bk, noCost, new Date()), whole = gb(bk, px, new Date());
-    ok(whole.products.some((p) => p.product === "salt") && !struck.products.some((p) => p.product === "salt")
-      && struck.products.length === whole.products.length - 1,
-      "a book whose cost stack is nothing is left off the board and the other books stay: "
-      + JSON.stringify(struck.products.map((p) => p.product)));
-    ok(whole.products.length > 0 && whole.products.every((p) => p.sizes.length > 0 && p.sizes.every((r) => r.price > 0)),
-      "and no board a stranger opens carries RM 0 at any size, empty books included: "
-      + JSON.stringify(whole.products.map((p) => [p.product, Math.min(...p.sizes.map((r) => r.price))])));
-    /* v787: A GUEST BOARD NAMES NO LEVEL ON ANY BOOK. The DATA: no product on the standing boards or the two live ones carries a name.
-       The PAGE: handed a product that does carry one, it draws neither the name nor a note (the fallback note was removed on 18 Oct 2026). */
-    const everyBoard = [whole];
-    ok(everyBoard.every((b) => b.products.length > 0 && b.products.every((p) => !("tierName" in p))),
-      "no book on any board carries a level's name: " + JSON.stringify(everyBoard.map((b) => b.products.map((p) => p.product))));
-    const levelWords = ["Ambassador", "Titanium", "Platinum", "Gold", "Silver", "Bronze", "Tier 1", "Tier 2"];
-    const visible = (h) => h.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ");
-    const handedName = visible(bp({ prices: { week: { label: "x" }, products: [{ product: "oil", name: "Oil", unit: "unit",
-      tierName: "Bronze", fellBack: true, sizes: [{ q: 10, price: 130 }] }] } }, "n"));
-    ok(everyBoard.every((b) => { const v = visible(bp({ prices: b }, "n")); return levelWords.every((w) => !v.includes(w)); })
-      && !handedName.includes("Bronze") && !handedName.includes("The only price for this product"),
-      "and the page names no level on any pane and draws no fallback note, even when handed a product that carries one: " + levelWords.join(", "));
-  }
-
   /* the vendored encoder is the one encoder, or the site draws a QR from code nobody is testing */
   const { matches: qrMatches } = await import("../tools/qrsync.mjs");
   ok(qrMatches(), "stmt/qr.js is engine/qr.mjs byte for byte (run tools/qrsync.mjs --sync if this fails)");
@@ -16355,7 +16175,7 @@ await (async () => {
   ok(served.length > 10000 && !/Your rate|own rate|own history|same price for everybody|changes weekly/i.test(served),
     "the page the Counter serves carries none of the retired words: " + JSON.stringify((served.match(/.{0,40}(Your rate|own rate|own history|same price for everybody|changes weekly).{0,40}/i) || [""])[0]));
 })();
-section("S4 4.9: one delivery sentence, on Prices, in the check before Place and on a guest's board");
+section("S4 4.9: one delivery sentence, on Prices and in the check before Place");
 await (async () => {
   /* HIS "ALL RECOMMENDED" OF 24 SEP 2026. Three wordings of the delivery charge stood on the site, and a guest's board
      said it was "quoted when you order", which it never was: it is set when he confirms. One sentence now, one copy of it
@@ -16366,8 +16186,7 @@ await (async () => {
   const { JSDOM: JD9 } = await import("jsdom");
   const ONE = "Delivery is charged by distance. We tell you the charge when we confirm your order, before you pay, and you can cancel then at no cost.";
   ok(PG.DELIVERY === ONE, "the sentence is the plan's, word for word");
-  const board = PG.boardPage({ prices: { week: { label: "21 to 27 Sep 2026" }, products: [{ product: "salt", unit: "unit", sizes: [{ q: 1, price: 150 }] }] } }, "n49");
-  ok(board.includes(ONE) && !/quoted when you order|charged separately/.test(board), "a guest's board says it, and no longer says the charge is quoted when they order");
+  /* 17 Dec 2026: the guest's board is retired with the links */
   const u = "abcd-efgh", pass = "fixture-pass-s49", ck = await C9.contentKey("test-secret", u);
   const prices = { at: "2026-09-24T03:59:00Z", week: { label: "21 to 27 Sep 2026", monday: "2026-09-21" }, soon: [],
     products: [{ product: "salt", unit: "unit", basis: "tier", tier: "Gold", sizes: [{ q: 1, price: 100 }] }] };
@@ -16699,16 +16518,14 @@ await (async () => {
       "and the line under it says what is left, the money, the rest, or both: " + JSON.stringify(rows.slice(2).map((r) => r.flag)));
   } finally { await new Promise((r) => setTimeout(r, 100)); w.close(); }
 })();
-section("S4 fix: a guest's board says units above one and unit at one, from the same function the page is served");
+section("S4 fix: units above one and unit at one, from the same function the page is served");
 await (async () => {
   /* S4R-6: the page took "units above one" and the guest's board, edited in the same stage, still printed "2.5 unit".
      One function now: the board calls it, and the page's own script is served its source. */
   const PG = await import("../stmt/page.js");
-  const board = PG.boardPage({ prices: { week: { label: "21 to 27 Sep 2026" }, products: [{ product: "salt", unit: "unit",
-    sizes: [{ q: 0.5, price: 60 }, { q: 1, price: 110 }, { q: 2.5, price: 250 }] }] } }, "nf9");
-  /* 16 Nov 2026, the move to Ambient (place E): a size is a settings row's name */
-  const cells = [...board.matchAll(/<span class="amb-setting__name">([^<]*)<[/]span>/g)].map((m) => m[1]);
-  ok(cells.join("|") === "0.5 unit|1 unit|2.5 units", "a guest's board says units above one and unit at one: " + JSON.stringify(cells));
+  /* 17 Dec 2026: the guest's board is retired with the links; the one function still says the sizes */
+  const cells = [0.5, 1, 2.5].map((q) => PG.unitsOf(q, "unit"));
+  ok(cells.join("|") === "0.5 unit|1 unit|2.5 units", "the one function says units above one and unit at one: " + JSON.stringify(cells));
   const page = PG.landingPage("abcd-efgh", "nf9", null);
   /* S13 13.3: both say it through words.js's unitsIn, each with its table's words */
   const WD = await import("../stmt/words.js");
@@ -17333,81 +17150,6 @@ await (async () => {
   ok(JSON.stringify(narrow85) === '["ledger (max-width:819px)"]',
     "the ledger re-flows its same cells below 820px of its own width, above the 765px its two-row shape needed: " + JSON.stringify(narrow85));
 })();
-section("S1 1.1: Salt Admin's link moves are POSTs, so Approve, Withdraw and Restore tapped on the page move the link");
-await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
-  /* 24 SEP 2026 (B01): moveLink called refs(path) with no body, refs sends a GET when it has none,
-     and every move on a link is a POST-only route, so each tap came back 405 and nothing moved. The
-     routes were always right, which is why this drives the RENDERED buttons against the real Worker. */
-  const W = (await import("../stmt/worker.js")).default;
-  const C = await import("../tools/stmt-crypto.mjs");
-  const { JSDOM } = await import("jsdom");
-  const kv = new KV();
-  await kv.put("tiers", JSON.stringify(["Ambassador", "Titanium", "Platinum", "Gold", "Silver"]));
-  await kv.put("roster", JSON.stringify([]));
-  await kv.put("guestboard", JSON.stringify({ products: [{ product: "salt", name: "Salt", unit: "unit", sizes: [{ q: 1, price: 150 }] }] }));
-  const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s1-1", u);
-  await kv.put("u:" + u, JSON.stringify({ u, assoc: true, issued: "2026-09-01", verifier: await C.makeVerifier(pw),
-    wrap: await C.wrapKey(pw, ck), env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) }));
-  const TEAM = "maakmal", AUD = "aud-s1-1", KID = "kid-s1-1";
-  const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
-    publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-  const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
-  const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: "mp-s1-1", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
-  const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (x) => {
-    if (String(x) === "https://" + TEAM + ".cloudflareaccess.com/cdn-cgi/access/certs") return new Response(JSON.stringify({ keys: [{ ...pub, kid: KID, kty: "RSA" }] }));
-    throw new Error("the Access gate reached for " + x);
-  };
-  let win = null;
-  try {
-    const claims = { iss: "https://" + TEAM + ".cloudflareaccess.com", aud: [AUD], email: "maakmal97@icloud.com", exp: Math.floor(Date.now() / 1000) + 600 };
-    const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
-    const tok = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
-    const sess = (await (await site("/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ u, password: pw }) })).json()).session;
-    const id = (await (await site("/my/refs", { method: "POST", headers: { "X-Stmt-Session": sess, "content-type": "application/json" }, body: "{}" })).json()).ref.id;
-    const stored = async () => JSON.parse(await kv.get("g:" + id));
-    const html = await (await site("/all", { headers: { "cf-access-jwt-assertion": tok } })).text();
-    win = new JSDOM(html, { url: "https://k7m3p2.example/all", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
-      w.fetch = async (path, o) => { o = o || {}; return site(String(path), { method: o.method || "GET",
-        headers: Object.assign({}, o.headers, { "cf-access-jwt-assertion": tok }), body: o.body }); };
-    } }).window;
-    const D = win.document;
-    const until = async (f) => { for (let i = 0; i < 100 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
-    /* 26 OCT 2026: a link is Needs you's card (data-glink) with its panel (.glink[data-link]) under it; the moves are in the panel */
-    /* 16 Nov 2026, the move to Ambient (the red fix): a link is Ambient's row (li.glrow, its one way a small pill) with its panel beside it (li.glpanel, the moves and the answer to a move), both in the group list */
-    const tap = (label) => { const parts = [D.querySelector('#glist .glrow[data-glink="' + id + '"]'), D.querySelector('#glist .glpanel[data-link="' + id + '"]')].filter(Boolean);
-      const b = parts.flatMap((c) => [...c.querySelectorAll("button")]).find((x) => x.textContent === label); if (b) b.click(); return !!b; };
-    D.querySelector('button[data-m="customers"]').click(); D.querySelector('[data-act="part.customers.links"]').click();
-    ok(await until(() => !!D.querySelector('#glist .glpanel[data-link="' + id + '"]') && !!D.querySelector('#glist .glrow[data-glink="' + id + '"]')),
-      "the associate's link is drawn on his Links panel, as a card with its panel");
-    ok(tap("Approve") && await until(async () => (await stored()).approved === true)
-      && (await site("/g/" + id)).status === 200,
-      "a tap on Approve opens the link, and the guest door answers 200: " + JSON.stringify({ approved: (await stored()).approved, msg: D.getElementById("rmsg").textContent }));
-    /* UX8: the tap is answered on the card it moved, and the link stays the associate's: its own group, who minted
-       it, what it quotes */
-    const cardOf = () => D.querySelector('#glist .glpanel[data-link="' + id + '"]');
-    const noteOf = () => { const c = cardOf(), n = c && c.querySelector('[role="status"]'); return n ? n.textContent : ""; };
-    await until(() => /Approved/.test(noteOf()));
-    const headOf = (c) => { const g = c && c.closest(".agroup"); const h = g && g.querySelector(".ghead"); return h ? h.textContent : ""; };
-    const ac = cardOf(), acH = ac && ac.querySelector(".gwho").textContent;
-    const nc = D.querySelector('#glist .glrow[data-glink="' + id + '"]'), acT = nc ? [...nc.querySelector(".amb-row__title").children].map((x) => x.textContent.trim()).join(" ") : "";
-    ok(noteOf() === "Approved. It opens now." && headOf(ac) === "Made by associates"
-      && acH === "Made by " + u && acT === "Via " + u,
-      "an approved link says it is open on its own card, and stays under Made by associates, minted by its associate, never Tier 2 with no label: "
-      + JSON.stringify({ note: noteOf(), head: headOf(ac), h4: acH, title: acT }));
-    ok(await until(() => [...D.querySelectorAll("#glist button")].some((b) => b.textContent === "Withdraw")) && tap("Withdraw")
-      && await until(async () => (await stored()).revoked === true) && (await site("/g/" + id)).status === 404
-      && await until(() => noteOf() === "Withdrawn. It stays shut."),
-      "a tap on Withdraw shuts it, and says so: " + JSON.stringify({ revoked: (await stored()).revoked, msg: D.getElementById("rmsg").textContent }));
-    ok(await until(() => [...D.querySelectorAll("#glist button")].some((b) => b.textContent === "Restore")) && tap("Restore")
-      && await until(async () => (await stored()).revoked === false) && (await site("/g/" + id)).status === 200,
-      "and a tap on Restore opens it again: " + JSON.stringify({ revoked: (await stored()).revoked, msg: D.getElementById("rmsg").textContent }));
-  } finally { globalThis.fetch = realFetch; try { if (win) win.close(); } catch (e) { /* best effort */ } }
-})();
 section("S1 1.10: Salt Admin is named Salt Admin and its manifest is fetched with credentials; the customer's page is unchanged");
 await (async () => {
   /* 24 SEP 2026 (H10): a manifest link without crossorigin is fetched with no cookies, so behind Access
@@ -17431,90 +17173,7 @@ await (async () => {
     "and the service worker a customer's phone installs names none of his surfaces, in a comment or anywhere: "
     + JSON.stringify((sw110.match(/Salt (Account|Desk|Admin|Command)/gi) || []).slice(0, 3)));
 })();
-section("S1 1.13: Decline is its own state: shut, left out of Waiting on you, and Not approved to the associate");
-await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
-  /* 24 SEP 2026, HIS DECISION D13 (H13): Decline wrote approved:false, which is the pending state itself,
-     so a declined link stayed under Waiting on you and the associate read "Waiting to be approved" for
-     ever. Driven through his rendered Decline and the associate's rendered panel, against the real Worker. */
-  const W = (await import("../stmt/worker.js")).default;
-  const C = await import("../tools/stmt-crypto.mjs");
-  const { JSDOM } = await import("jsdom");
-  const kv = new KV();
-  await kv.put("tiers", JSON.stringify(["Ambassador", "Titanium", "Platinum", "Gold", "Silver"]));
-  await kv.put("roster", JSON.stringify([]));
-  await kv.put("guestboard", JSON.stringify({ products: [{ product: "salt", name: "Salt", unit: "unit", sizes: [{ q: 1, price: 150 }] }] }));
-  const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s1-13", u);
-  const cardDoc = { at: "2026-09-18T00:00:00Z", products: [{ product: "salt", name: "Salt", unit: "unit",
-    summary: { bought: 100, soldFor: 0, onward: 0, introduced: 0, referred: 0 }, reward: null, lines: [{ date: "2026-09-01", kind: "own", qty: 1, rm: 100 }] }] };
-  await kv.put("u:" + u, JSON.stringify({ u, assoc: true, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
-    env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })),
-    card: Object.assign({ at: cardDoc.at }, await C.encryptWith(ck, JSON.stringify(cardDoc))) }));
-  const TEAM = "maakmal", AUD = "aud-s1-13", KID = "kid-s1-13";
-  const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
-    publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-  const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
-  const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: "mp-s1-13", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
-  const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (x) => {
-    if (String(x) === "https://" + TEAM + ".cloudflareaccess.com/cdn-cgi/access/certs") return new Response(JSON.stringify({ keys: [{ ...pub, kid: KID, kty: "RSA" }] }));
-    throw new Error("the Access gate reached for " + x);
-  };
-  const until = async (f) => { for (let i = 0; i < 150 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
-  const wins = [];
-  const pageAt = (html, path, extra) => { const w = new JSDOM(html, { url: "https://k7m3p2.example" + path, runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
-    try { Object.defineProperty(win, "crypto", { value: crypto, configurable: true }); } catch (e) { win.crypto = crypto; }
-    win.fetch = async (q, o) => { o = o || {}; return site(String(q), { method: o.method || "GET", headers: Object.assign({}, o.headers, extra), body: o.body }); };
-  } }).window; wins.push(w); return w; };
-  try {
-    const claims = { iss: "https://" + TEAM + ".cloudflareaccess.com", aud: [AUD], email: "maakmal97@icloud.com", exp: Math.floor(Date.now() / 1000) + 600 };
-    const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
-    const tok = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
-    const sess = (await (await site("/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ u, password: pw }) })).json()).session;
-    const mint = async () => (await (await site("/my/refs", { method: "POST", headers: { "X-Stmt-Session": sess, "content-type": "application/json" }, body: "{}" })).json()).ref.id;
-    const keep = await mint(), drop = await mint(), third = await mint();
-    const stored = async (id) => JSON.parse(await kv.get("g:" + id));
-
-    /* ---- his side: the rendered Decline ---- */
-    const A = pageAt(await (await site("/all", { headers: { "cf-access-jwt-assertion": tok } })).text(), "/all", { "cf-access-jwt-assertion": tok });
-    const DA = A.document;
-    /* 26 Oct 2026: a link is a card with its panel (address, QR, moves) under it; its group is the heading of the section it sits in */
-    /* 17 Nov 2026, the move to Ambient (the second red fix): a link is an Ambient row (li.glrow, data-glink) with its panel (li.glpanel, data-link) after it; its group is the heading of the section it sits in */
-    const rowOf = (id) => DA.querySelector('#glist .glrow[data-glink="' + id + '"]');
-    const cardOf = (id) => DA.querySelector('#glist .glpanel[data-link="' + id + '"]');
-    const groupOf = (id) => { const c = rowOf(id), g = c && c.closest("section.agroup"); return g ? g.querySelector(".ghead").textContent : null; };
-    DA.querySelector('button[data-m="customers"]').click(); DA.querySelector('[data-act="part.customers.links"]').click();
-    ok(await until(() => rowOf(keep) && rowOf(drop)) && groupOf(keep) === "Waiting on you" && groupOf(drop) === "Waiting on you",
-      "both links wait on him before he decides: " + JSON.stringify([groupOf(keep), groupOf(drop)]));
-    const de = cardOf(drop) && [...cardOf(drop).querySelectorAll("button")].find((b) => b.textContent === "Decline");
-    if (de) de.click();
-    ok(!!de && await until(async () => (await stored(drop)).declined === true) && (await stored(drop)).approved === false
-      && (await site("/g/" + drop)).status === 404 && (await site("/g/" + third)).status === 404,
-      "a tap on Decline marks it declined, and the door answers the same 404 it gives a pending or unknown id");
-    ok(await until(() => groupOf(drop) !== "Waiting on you") && groupOf(keep) === "Waiting on you"
-      && /not approved/.test(cardOf(drop).textContent) && /^Declined/.test(rowOf(drop).querySelector(".amb-row__sub").textContent)
-      && ![...cardOf(drop).querySelectorAll("button")].some((b) => b.textContent === "Decline"),
-      "the declined link leaves Waiting on you and says Not approved, while the pending one still waits there: " + JSON.stringify([groupOf(keep), groupOf(drop)]));
-
-    /* ---- the associate's side: their own panel ---- */
-    const P = pageAt(await (await site("/")).text(), "/", {});
-    const DP = P.document;
-    DP.getElementById("un").value = u; DP.getElementById("pw").value = pw;
-    DP.getElementById("f").dispatchEvent(new P.Event("submit", { bubbles: true, cancelable: true }));
-    await until(() => !DP.getElementById("tCard").hidden);
-    DP.getElementById("tCard").click();
-    ok(await until(() => DP.querySelectorAll("#pCard .glink").length >= 3),
-      "their panel lists their links: " + DP.querySelectorAll("#pCard .glink").length);
-    /* S8 8.1: the state is a word in the system's chip, Waiting where it said Waiting to be approved */
-    const words = [...DP.querySelectorAll("#pCard .glink .amb-row__sub")].map((x) => x.textContent.split(",")[0]);   /* 17 Nov 2026, the move to Ambient (the second red fix): the state is the first word of the row's sub line */
-    ok(words.filter((w) => w === "Not approved").length === 1 && words.filter((w) => w === "Waiting").length === 2,
-      "the declined link reads Not approved and only the two still pending read Waiting: " + JSON.stringify(words));
-  } finally { globalThis.fetch = realFetch; for (const w of wins) { try { w.close(); } catch (e) { /* best effort */ } } }
-})();
-section("S1 1.21: Salt Admin's Review opens an account read only, with its orders and links from his gated route and no form");
+section("S1 1.21: Salt Admin's Review opens an account read only, with its orders from his gated route and no form");
 await (async () => {
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
@@ -17563,13 +17222,12 @@ await (async () => {
     const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
     const tok = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
     const sess = (await (await site("/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ u, password: pw }) })).json()).session;
-    const lid = (await (await site("/my/refs", { method: "POST", headers: { "X-Stmt-Session": sess, "content-type": "application/json" }, body: "{}" })).json()).ref.id;
 
     /* ---- the route: behind the prefix's one check, reading and never writing ---- */
     ok((await site("/all/orders/" + u)).status === 401, "his read of an account's orders is behind Access like everything under /all");
     const rj = await (await site("/all/orders/" + u, { headers: { "cf-access-jwt-assertion": tok } })).json().catch(() => ({}));
-    ok(rj.ok && rj.orders.length === 1 && rj.orders[0].id === oid && rj.refs.length === 1 && rj.refs[0].id === lid && rj.refs[0].state === "waiting" && !("label" in rj.refs[0]),
-      "with Access it answers their orders and their links, projected as their own page reads them: " + JSON.stringify({ n: rj.orders && rj.orders.length, refs: rj.refs }));
+    ok(rj.ok && rj.orders.length === 1 && rj.orders[0].id === oid && !("refs" in rj),
+      "with Access it answers their orders, projected as their own page reads them, and no links (retired 17 Dec 2026): " + JSON.stringify({ n: rj.orders && rj.orders.length, refs: rj.refs }));
     ok((await site("/all/orders/" + u, { method: "POST", headers: { "cf-access-jwt-assertion": tok, "content-type": "application/json" }, body: "{}" })).status === 405
       && (await site("/all/orders/zzzz-zzzz", { headers: { "cf-access-jwt-assertion": tok } })).status === 404,
       "it moves nothing, and an account that does not exist is the site's 404");
@@ -17618,9 +17276,10 @@ await (async () => {
       "and the account's claims come with his route, so his view says what was sent and is waiting, as theirs does, with no Pay: " + JSON.stringify(said));
     D.getElementById("tCard").click();
     const pCard = D.getElementById("pCard");
-    ok(await until(() => pCard.querySelectorAll(".glink").length === 1) && pCard.querySelector(".glink .amb-row__sub").textContent.startsWith("Waiting")   /* 17 Nov 2026, the move to Ambient (the second red fix): the state is the first word of the row's sub line */
-      && ![...pCard.querySelectorAll("button")].some((b) => /Make a link|Withdraw/.test(b.textContent)),
-      "an associate's links are drawn as they see them, with nothing that mints or withdraws: " + JSON.stringify([...pCard.querySelectorAll("button")].map((b) => b.textContent)));
+    /* 17 Dec 2026: links are retired, so the associate's card draws none and nothing that mints or withdraws one */
+    await new Promise((r) => setTimeout(r, 100));
+    ok(!pCard.querySelector(".glink") && ![...pCard.querySelectorAll("button")].some((b) => /Make a link|Withdraw|Copy link/.test(b.textContent)),
+      "an associate's card draws no links and nothing that mints or withdraws one: " + JSON.stringify([...pCard.querySelectorAll("button")].map((b) => b.textContent)));
   } finally { globalThis.fetch = realFetch; try { if (win) win.close(); } catch (e) { /* best effort */ } }
 })();
 section("S1 1.22: a username with no account has Share, Copy, Sign-in and Open switched off, and his master on it is never a miss");
@@ -17790,82 +17449,7 @@ await (async () => {
       + JSON.stringify({ link: l.status, remembered: m.status, password: p.status }));
   } finally { kv.put = realPut; }
 })();
-section("S1 1.34: the Links panel lists the one standing link, an old level link reads as a standing link naming no level, and a withdrawn link is not waiting");
-await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
-  /* 24 SEP 2026 (L36, L37): the panel said "The five, one for each tier" over four tiers and warned "Only 4
-     of the five are made" with every link made; Bronze's kept link was captioned "quote Bronze", a level
-     the book no longer has, though it opens the stranger's board (stmt/refs.js); and a pending link the
-     associate had withdrawn still sat under Waiting on you with Approve on it. */
-  const W = (await import("../stmt/worker.js")).default;
-  const C = await import("../tools/stmt-crypto.mjs");
-  const RF = await import("../stmt/refs.js");
-  const { JSDOM } = await import("jsdom");
-  const kv = new KV();
-  await kv.put("roster", JSON.stringify([]));
-  const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s1-34", u);
-  await kv.put("u:" + u, JSON.stringify({ u, assoc: true, issued: "2026-09-01", verifier: await C.makeVerifier(pw),
-    wrap: await C.wrapKey(pw, ck), env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) }));
-  const TEAM = "maakmal", AUD = "aud-s1-34", KID = "kid-s1-34";
-  const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
-    publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-  const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
-  const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: "mp-s1-34", ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
-  const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (x) => {
-    if (String(x) === "https://" + TEAM + ".cloudflareaccess.com/cdn-cgi/access/certs") return new Response(JSON.stringify({ keys: [{ ...pub, kid: KID, kty: "RSA" }] }));
-    throw new Error("the Access gate reached for " + x);
-  };
-  const until = async (f) => { for (let i = 0; i < 150 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
-  const wins = [];
-  try {
-    const claims = { iss: "https://" + TEAM + ".cloudflareaccess.com", aud: [AUD], email: "maakmal97@icloud.com", exp: Math.floor(Date.now() / 1000) + 600 };
-    const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
-    const tok = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
-    const html = await (await site("/all", { headers: { "cf-access-jwt-assertion": tok } })).text();
-    const panel = async () => {
-      const w = new JSDOM(html, { url: "https://k7m3p2.example/all", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(x) {
-        x.fetch = async (q, o) => { o = o || {}; return site(String(q), { method: o.method || "GET",
-          headers: Object.assign({}, o.headers, { "cf-access-jwt-assertion": tok }), body: o.body }); };
-      } }).window;
-      wins.push(w);
-      w.document.querySelector('button[data-m="customers"]').click(); w.document.querySelector('[data-act="part.customers.links"]').click();
-      await until(() => w.document.querySelectorAll("#glist .glrow").length > 0);   /* 16 Nov 2026, the move to Ambient (the red fix): a link is Ambient's row (li.glrow) with its panel (li.glpanel) beside it */
-      return w.document;
-    };
-    /* ---- every tier's link made: four, and nothing said to be missing ---- */
-    const D1 = await panel();
-    const heads1 = [...D1.querySelectorAll("#glist .ghead")].map((x) => x.textContent), text1 = D1.getElementById("glist").textContent;
-    ok(D1.querySelectorAll("#glist .glrow").length === 1 && heads1.join() === "Standing link" && !/\b(five|titanium|platinum|gold|silver|bronze)\b/i.test(D1.getElementById("glist").innerHTML.replace(/<[^>]*>/g, " ")) && !/Only \d/.test(text1),
-      "the panel opens on the one standing link, named by no level and with nothing said to be missing: " + JSON.stringify({ heads1, n: D1.querySelectorAll("#glist .glrow").length }));
-
-    /* ---- Bronze's kept link, and a pending link its associate withdrew ---- */
-    /* a link as the store held it before the levels went: a level, a tier and a standing mark, its label the level's name */
-    const bronze = { id: "brnz-m2c3", tier: 2, introducer: null, level: "Bronze", standing: true, approved: true, label: "Bronze", made: "2026-09-01T00:00:00.000Z", by: "standing", opens: 0, first: null, last: null, revoked: false };
-    await kv.put("g:" + bronze.id, JSON.stringify(bronze));
-    const sess = (await (await site("/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ u, password: pw }) })).json()).session;
-    const my = (path) => site(path, { method: "POST", headers: { "X-Stmt-Session": sess, "content-type": "application/json" }, body: "{}" });
-    const gone = (await (await my("/my/refs")).json()).ref.id, still = (await (await my("/my/refs")).json()).ref.id;
-    ok((await my("/my/refs/" + gone + "/revoke")).status === 200, "the associate withdraws one of their two pending links");
-    const D2 = await panel();
-    /* 26 Oct 2026: a link is Needs you's card under its group's section, its panel (address and moves) a sibling */
-    const cardOf = (id) => D2.querySelector('#glist .glpanel[data-link="' + id + '"]'), rowOf = (id) => D2.querySelector('#glist .glrow[data-glink="' + id + '"]');
-    const groupOf = (id) => { const n = rowOf(id), h = n && n.closest(".agroup") && n.closest(".agroup").querySelector(".ghead"); return h ? h.textContent : null; };
-    await until(() => cardOf(gone) && cardOf(still) && cardOf(bronze.id));
-    const bh4 = cardOf(bronze.id) ? cardOf(bronze.id).querySelector(".gwho").textContent : "";
-    ok(cardOf(bronze.id) && !/Bronze/.test(cardOf(bronze.id).textContent) && /For strangers/.test(bh4),
-      "a link that still carries a level is listed as a standing link and names no level: " + JSON.stringify(bh4));
-    ok(groupOf(still) === "Waiting on you" && groupOf(gone) !== "Waiting on you",
-      "a pending link its associate withdrew is not waiting on him, while the one still pending is: " + JSON.stringify([groupOf(still), groupOf(gone)]));
-    const goneBtns = () => [rowOf(gone), cardOf(gone)].filter(Boolean).flatMap((n) => [...n.querySelectorAll("button")].map((b) => b.textContent));
-    ok(cardOf(gone) && !goneBtns().some((t) => /Approve|Decline/.test(t)) && goneBtns().some((t) => t === "Restore"),
-      "and it carries no Approve or Decline, Restore being the way back: " + JSON.stringify(goneBtns()));
-  } finally { globalThis.fetch = realFetch; for (const w of wins) { try { w.close(); } catch (e) { /* best effort */ } } }
-})();
-section("S1 1.35: Salt Admin's Copy and Sign-in link say what really happened when the clipboard or the share sheet refuses");
+section("S1 1.35: Salt Admin's Sign-in link says what really happened when the clipboard or the share sheet refuses");
 await (async () => {
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
@@ -17885,9 +17469,6 @@ await (async () => {
   await kv.put("issue", "2026-09-01");
   await kv.put("sheet", JSON.stringify({ at: "2026-09-21T00:00:00Z", issue: "2026-09-01",
     accounts: [{ code: "CX0-AA", username: u, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
-  /* a second link beside the standing one the listing makes */
-  await kv.put("g:shop-m2c3", JSON.stringify({ id: "shop-m2c3", introducer: u, standing: false, approved: true, label: "a shop",
-    made: "2026-09-20T00:00:00.000Z", by: "", opens: 0, first: null, last: null, revoked: false }));
   const TEAM = "maakmal", AUD = "aud-s1-35", KID = "kid-s1-35";
   const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
     publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
@@ -17945,16 +17526,7 @@ await (async () => {
     clip.ok = true; pill().click();
     ok(await until(() => /^Copied[.]/.test(note())) && await work.quiet() && clip.got.some((t) => t.includes("/s/")) && (await kv.list({ prefix: "ot:" })).keys.length === 1,
       "and with one that takes it, Copied, with that same link on the clipboard: " + JSON.stringify({ note: note(), copied: clip.got.length }));
-    clip.ok = false;
-    D.querySelector('button[data-m="customers"]').click(); D.querySelector('[data-act="part.customers.links"]').click();
-    ok(await until(() => [...D.querySelectorAll("#glist button")].filter((b) => b.textContent === "Copy link").length >= 2), "Links draws a card a link");
-    const [l1, l2] = [...D.querySelectorAll("#glist button")].filter((b) => b.textContent === "Copy link");
-    l1.click();
-    ok(await until(() => l1.textContent !== "Copy link") && l1.textContent === "Copy failed",
-      "Copy link on a clipboard that refuses says Copy failed: " + l1.textContent);
-    clip.ok = true; l2.click();
-    ok(await until(() => l2.textContent !== "Copy link") && l2.textContent === "Copied" && clip.got.some((t) => /[/]g[/]/.test(t)),
-      "and on one that takes it, Copied, with the link on the clipboard: " + l2.textContent);
+    /* 17 Dec 2026: the Links tab is retired, so its Copy link is gone; the sign-in link above is what stays */
   } finally { globalThis.fetch = realFetch; try { if (win) win.close(); } catch (e) { /* best effort */ } }
 })();
 section("S1 1.36: ticking Sent on a card moves the sent count at the top of Accounts");
@@ -18016,170 +17588,6 @@ await (async () => {
       "and there is no unticking: the button goes, the card says Marked sent, no checkbox is left and the count and the record stand: " + head());
   } finally { globalThis.fetch = realFetch; try { if (win) win.close(); } catch (e) { /* best effort */ } }
 })();
-section("S1 1.38: the associate's links box keeps its own note, so an order's Placed never shows under Your links");
-await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
-  /* 24 SEP 2026 (L42): the links box drew the order form's note, so after a placement "Placed. You will see
-     it acknowledged below." sat under Your links, and a link that was not made wrote into the order
-     form's. Driven on the associate's own page against the real Worker. */
-  const W = (await import("../stmt/worker.js")).default;
-  const C = await import("../tools/stmt-crypto.mjs");
-  const RF = await import("../stmt/refs.js");
-  const { JSDOM } = await import("jsdom");
-  const kv = new KV();
-  const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s1-38", u);
-  const day = "2026-09-21";
-  const priceDoc = { at: day + "T00:00:00Z", week: { monday: day, sunday: day, label: "this week" }, since: day,
-    products: [{ product: "salt", name: "Salt", unit: "unit", basis: "tier", tier: "Silver", levels: 4, rate: null, orders: 0, sizes: [{ q: 1, price: 150 }] }], soon: [] };
-  const cardDoc = { at: day + "T00:00:00Z", products: [{ product: "salt", name: "Salt", unit: "unit",
-    summary: { bought: 150, soldFor: 0, onward: 0, introduced: 0, referred: 0 }, reward: null, lines: [{ date: day, kind: "own", qty: 1, rm: 150 }] }] };
-  await kv.put("u:" + u, JSON.stringify({ u, assoc: true, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
-    env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })),
-    prices: Object.assign({ at: priceDoc.at, week: day }, await C.encryptWith(ck, JSON.stringify(priceDoc))),
-    card: Object.assign({ at: cardDoc.at }, await C.encryptWith(ck, JSON.stringify(cardDoc))) }));
-  const env = { ORDERBOOK: bk.ns, STMT: kv };
-  const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
-  const until = async (f) => { for (let i = 0; i < 200 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
-  /* one short of the cap, so the panel offers Make a link */
-  for (let i = 0; i < RF.MAX_PER_ASSOC - 1; i++) await RF.mintRef(env, { introducer: u, by: u, label: "" });
-  let win = null;
-  try {
-    win = new JSDOM(await (await site("/")).text(), { url: "https://k7m3p2.example/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
-      try { Object.defineProperty(w, "crypto", { value: crypto, configurable: true }); } catch (e) { w.crypto = crypto; }
-      w.fetch = async (q, o) => { o = o || {}; return site(String(q), { method: o.method || "GET", headers: o.headers, body: o.body }); };
-    } }).window;
-    const D = win.document;
-    D.getElementById("un").value = u; D.getElementById("pw").value = pw;
-    D.getElementById("f").dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
-    const pOrder = D.getElementById("pOrder"), pCard = D.getElementById("pCard");
-    ok(await until(() => D.getElementById("oNew")), "the associate's page opens with New order");
-    await startAt(D);
-    [...D.querySelectorAll("#osheet button")].find((b) => b.textContent === "Me").click();   /* S4 4.7: asked who it is for, first */
-    D.getElementById("oGo").click();
-    const place = () => D.getElementById("oPlace");
-    ok(await until(() => place()), "Review shows Place order");
-    place().click();
-    ok(await until(() => D.getElementById("osheet") && /Order placed/.test(D.getElementById("osheet").textContent)), "the order is placed and the sheet says so");
-    D.getElementById("tCard").click();
-    const box = () => [...pCard.querySelectorAll(".rlinks")].find((x) => /Your links/.test(x.textContent));   /* 17 Nov 2026, the move to Ambient (the second red fix): the links box is .rlinks, no longer a .pane */
-    ok(await until(() => box() && box().querySelectorAll(".glink").length === RF.MAX_PER_ASSOC - 1),
-      "the card lists their links");
-    /* THE BOX IS REDRAWN AFTER THE PLACEMENT, by a withdrawal, or the check below would read the box
-       drawn before any order and pass whatever the box draws */
-    const drawn = box();
-    const wd = [...box().querySelectorAll("button")].find((b) => b.textContent === "Withdraw");
-    if (wd) { wd.click(); D.getElementById("ynGo").click(); }   /* Phase 7d: Withdraw asks in a Sheet, its danger action sends */
-    ok(!!wd && await until(() => box() && box() !== drawn && /Withdrawn/.test(box().textContent)), "a withdrawal redraws the box");
-    ok(!/Placed/.test(box().textContent), "and the order's Placed is nowhere under Your links: " + JSON.stringify(box().textContent.slice(-80)));
-    /* a link that is not made says so in its own box: the cap is reached from elsewhere before the tap */
-    await RF.mintRef(env, { introducer: u, by: u, label: "" });
-    await RF.mintRef(env, { introducer: u, by: u, label: "" });
-    const mk = [...box().querySelectorAll("button")].find((b) => b.textContent === "Make a link");
-    if (mk) mk.click();
-    ok(!!mk && await until(() => /withdraw one to make another/.test(box().textContent)) && !/withdraw one to make another/.test(pOrder.textContent),
-      "a link refused at the cap says so under Your links, and nothing of it reaches the order form: " + JSON.stringify(box() && box().textContent.slice(-90)));
-  } finally { try { if (win) win.close(); } catch (e) { /* best effort */ } }
-})();
-section("S1 1.40: an associate with no sealed card yet still reaches their links");
-await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
-  /* S3 fix: a session is filed under its hash, so the page's own orders read is a digest away, and the jsdom this
-     laptop runs drops a closed window's document: each page is let finish that read before it is closed */
-  /* 24 SEP 2026 (L44): the Card tab waited on a sealed card as well as the associate mark, and the links
-     live inside it, so an associate the publish had not yet written a card for could never make or see
-     a link, though v709 gates the links on the mark alone. Driven on their page against the real Worker. */
-  const W = (await import("../stmt/worker.js")).default;
-  const C = await import("../tools/stmt-crypto.mjs");
-  const RF = await import("../stmt/refs.js");
-  const { JSDOM } = await import("jsdom");
-  const kv = new KV();
-  const mk = async (assoc) => {
-    const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s1-40", u);
-    await kv.put("u:" + u, JSON.stringify({ u, assoc, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
-      env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })) }));
-    return { u, pw };
-  };
-  const A = await mk(true), B = await mk(false);
-  const env = { ORDERBOOK: bk.ns, STMT: kv };
-  const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
-  const until = async (f) => { for (let i = 0; i < 200 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
-  const wins = [];
-  const signIn = async (who) => {
-    const w = new JSDOM(await (await site("/")).text(), { url: "https://k7m3p2.example/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(x) {
-      try { Object.defineProperty(x, "crypto", { value: crypto, configurable: true }); } catch (e) { x.crypto = crypto; }
-      /* Exercise standalone app mode, with the account places open. */
-      x.matchMedia = (q) => ({ matches: /standalone/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
-      x.fetch = async (q, o) => { o = o || {}; return site(String(q), { method: o.method || "GET", headers: o.headers, body: o.body }); };
-    } }).window;
-    wins.push(w);
-    const D = w.document;
-    D.getElementById("un").value = who.u; D.getElementById("pw").value = who.pw;
-    D.getElementById("f").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
-    await until(() => !D.getElementById("tabs").hidden);
-    return D;
-  };
-  try {
-    const DA = await signIn(A);
-    ok(!DA.getElementById("tabs").hidden && !DA.getElementById("tCard").hidden,
-      "an associate with no card is shown the Card tab");
-    DA.getElementById("tCard").click();
-    const pCard = DA.getElementById("pCard");
-    const make = () => [...pCard.querySelectorAll("button")].find((b) => b.textContent === "Make a link");
-    ok(await until(() => make()) && /written with the next update/.test(pCard.textContent),
-      "it says the card comes with the next update, and Make a link is there: " + JSON.stringify(pCard.textContent.slice(0, 120)));
-    if (make()) make().click();
-    ok(await until(async () => (await RF.refsBy(env, A.u)).length === 1) && await until(() => pCard.querySelectorAll(".glink").length === 1),
-      "and a tap mints their link and lists it");
-    const DB = await signIn(B);
-    ok(!DB.getElementById("tabs").hidden && DB.getElementById("tCard").hidden && !DB.getElementById("pCard").children.length,
-      "while a customer who is not an associate is still shown no Card tab at all, and Rewards draws nothing for them (S8 8.1)");
-  } finally { await new Promise((r) => setTimeout(r, 300)); for (const w of wins) { try { w.close(); } catch (e) { /* best effort */ } } }
-})();
-section("S1 1.35 page: the associate's Copy link says Copy failed when the clipboard refuses");
-await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
-  /* 24 SEP 2026 (L38, the customer's page): Copy link under Your links called writeText without awaiting
-     it, so a refused clipboard said Copied. Driven on the associate's page against the real Worker. */
-  const W = (await import("../stmt/worker.js")).default;
-  const C = await import("../tools/stmt-crypto.mjs");
-  const RF = await import("../stmt/refs.js");
-  const { JSDOM } = await import("jsdom");
-  const kv = new KV();
-  const u = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s1-35p", u);
-  await kv.put("u:" + u, JSON.stringify({ u, assoc: true, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
-    env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })) }));
-  const env = { ORDERBOOK: bk.ns, STMT: kv };
-  for (let i = 0; i < 2; i++) { const r = await RF.mintRef(env, { introducer: u, by: u, label: "" }); await RF.setRef(env, r.id, { approved: true }); }
-  const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
-  const until = async (f) => { for (let i = 0; i < 200 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
-  const clip = { ok: false, got: [] };
-  let win = null;
-  try {
-    win = new JSDOM(await (await site("/")).text(), { url: "https://k7m3p2.example/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
-      try { Object.defineProperty(w, "crypto", { value: crypto, configurable: true }); } catch (e) { w.crypto = crypto; }
-      Object.defineProperty(w.navigator, "clipboard", { value: { writeText: (t) => clip.ok ? (clip.got.push(t), Promise.resolve()) : Promise.reject(new Error("NotAllowedError")) }, configurable: true });
-      w.fetch = async (q, o) => { o = o || {}; return site(String(q), { method: o.method || "GET", headers: o.headers, body: o.body }); };
-    } }).window;
-    const D = win.document;
-    D.getElementById("un").value = u; D.getElementById("pw").value = pw;
-    D.getElementById("f").dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
-    await until(() => !D.getElementById("tCard").hidden);
-    D.getElementById("tCard").click();
-    /* 17 Nov 2026, the move to Ambient (the third red fix): a link's Copy is the plate row's data-amb-copy, Ambient's copy says its result in its toast */
-    const copies = () => [...D.querySelectorAll("#pCard [data-amb-copy]")], toastOf = () => (D.querySelector("[data-amb-toast] .amb-toast__text") || { textContent: "" }).textContent;
-    ok(await until(() => copies().length === 2) && copies().every((c) => /Copy link$/.test(c.textContent.trim())), "their two open links each carry Copy link");
-    const [c1, c2] = copies();
-    c1.click();
-    ok(await until(() => toastOf() !== "") && toastOf() === "Could not copy",
-      "on a clipboard that refuses it says it could not copy, not copied: " + toastOf());
-    clip.ok = true; c2.click();
-    ok(await until(() => /copied$/.test(toastOf())) && clip.got.some((t) => /[/]g[/]/.test(t)),
-      "and on one that takes it, copied, with the link on the clipboard: " + toastOf());
-  } finally { try { if (win) win.close(); } catch (e) { /* best effort */ } }
-})();
 section("v687: the master account opens on its own page, and the owner's script travels only there");
 await (async () => {
   /* HIS INSTRUCTION OF 18 SEP 2026: a master account that opens on what it can do. /all is that account,
@@ -18187,7 +17595,7 @@ await (async () => {
      every customer's page, where it has been since v566, and Review must read where each account stands
      from the same rule the review sheet uses, never a second copy of it. */
   const { landingPage: lp87 } = await import("../stmt/page.js");
-  const OWNERISH = ["drawRoster(", "openAcct(", "loadSheet(", "'/all/refs'", "'/all/sheet'", "OWNER.master"];
+  const OWNERISH = ["drawRoster(", "openAcct(", "loadSheet(", "'/all/sheet'", "OWNER.master"];
   const cust87 = lp87("aaaa-bbbb", "n1", null);
   const own87 = lp87("", "n2", { master: "mp87", accounts: [{ code: "CX0-AA", username: "aaaa-bbbb" }, { code: "CX1-BB", username: "cccc-dddd" }] });
   ok(OWNERISH.every((t) => !cust87.includes(t)) && OWNERISH.every((t) => own87.includes(t)),
@@ -18261,7 +17669,7 @@ await (async () => {
     const env87 = { STMT: kv87, STMT_MASTER: "mp87", ACCESS_TEAM: TEAM87, ACCESS_AUD: AUD87 };
     const get87 = async (path, tok) => stmtWorker.fetch(new Request("https://k7m3p2.example" + path, tok ? { headers: { "cf-access-jwt-assertion": tok } } : {}), env87);
 
-    const shut = await Promise.all(["/all/sheet", "/all/refs", "/all/nope"].map((p) => get87(p)));
+    const shut = await Promise.all(["/all/sheet", "/all/assoc", "/all/nope"].map((p) => get87(p)));
     const bodies = await Promise.all(shut.map((r) => r.text()));
     ok(shut.every((r) => r.status === 401) && new Set(bodies).size === 1,
       "every path under /all refuses the same way without Access, whatever it is: " + JSON.stringify(bodies[0]));
@@ -18362,7 +17770,6 @@ await (async () => {
     const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
     const tok = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
     const sess = (await (await site("/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ u: uA, password: pw }) })).json()).session;
-    const lid = (await (await site("/my/refs", { method: "POST", headers: { "X-Stmt-Session": sess, "content-type": "application/json" }, body: "{}" })).json()).ref.id;
     /* ten misses on CX0-LK from one address, as handleOpen counts them */
     const from = { "content-type": "application/json", "CF-Connecting-IP": "198.51.100.91" };
     for (let i = 0; i < 10; i++) await site("/open", { method: "POST", headers: from, body: JSON.stringify({ u: uL, password: "zzzz-zzzz-zzzz-zzzz" }) });
@@ -18392,23 +17799,14 @@ await (async () => {
       "his page opens on Needs you");
     /* this fixture has no Desk, so the maker reads fail and the line counts what could be read (plan 1) */
     /* 22 Oct 2026 (his names): all four are his to act, To do, and the lead counts them */
-    ok(await until(() => D.getElementById("nCount").textContent === "4 things wait on your tap now." && todo() === "4"),
-      "four wait on his tap, To do, and the lead and the rail say so: " + D.getElementById("nCount").textContent);
-    /* the link and the lock are made within milliseconds of each other, so only their pair is fixed between the oldest and the one with no age */
+    /* 17 Dec 2026: links are retired, so no waiting link is a card; three wait */
+    ok(await until(() => D.getElementById("nCount").textContent === "3 things wait on your tap now." && todo() === "3"),
+      "three wait on his tap, To do, and the lead and the rail say so: " + D.getElementById("nCount").textContent);
     const order = cards().map((x) => x.getAttribute("data-need"));
-    ok(order.length === 4 && order[0] === "s" && order[3] === "n:" + uN && order.slice(1, 3).sort().join(",") === ["k:" + uL, "l:" + lid].sort().join(",") && cards().every((x) => x.getAttribute("data-sev") === "now"),
-      "a card each, all To do and the oldest first: to send, then the link and the locked account, no account last: " + JSON.stringify(cards().map((x) => x.getAttribute("data-need"))));
+    ok(order.length === 3 && order[0] === "s" && order[1] === "k:" + uL && order[2] === "n:" + uN && cards().every((x) => x.getAttribute("data-sev") === "now"),
+      "a card each, all To do and the oldest first: to send, then the locked account, no account last: " + JSON.stringify(cards().map((x) => x.getAttribute("data-need"))));
     ok(cards().every((x) => x.classList.contains("amb-task") && x.querySelector(".amb-task__kind") && x.querySelector(".need-who")),
       "each drawn on the system's Task recipe, with its kind word and who");
-
-    /* the waiting link: Approve on the card moves it, and the card says so where he tapped */
-    const lc = card("l:" + lid);
-    ok(/CX1-AS/.test(lc.textContent) && !lc.querySelector("select") && btn(lc, "Approve") && !btn(lc, "Decline") && btn(needGo(D, needFull(D, "l:" + lid)), "Approve") && btn(needFull(D, "l:" + lid), "Decline"),
-      "the link's card names the associate by code, offers no price level to pick, and carries Approve, its Decline in the open card beside it");
-    btn(lc, "Approve").click();
-    ok(await until(async () => JSON.parse(await kv.get("g:" + lid)).approved === true) && await until(() => /Approved[.] It opens now/.test((card("l:" + lid) || {}).textContent || ""))
-      && await until(() => todo() === "3" && D.getElementById("nCount").textContent === "3 things wait on your tap now."),
-      "Approve on the card opens the link, the card says so and the count drops: " + JSON.stringify([(card("l:" + lid) || {}).textContent, D.getElementById("nCount").textContent, todo()]));
 
     /* the account refused at an address: why, and a link in two taps, so the share never waits on the making */
     const kc = card("k:" + uL), ko = needFull(D, "k:" + uL);
@@ -18435,11 +17833,9 @@ await (async () => {
     const nc = card("n:" + uN);
     /* 1 Nov 2026: the line is the first sentence alone (it went on: Show them the guest price list meanwhile); the Show the guest price list button below still offers the list */
     ok(/Their account comes with the next update[.]$/.test(needFull(D, "n:" + uN).querySelector(".npane__why").textContent) && !btn(nc, "Send, after the update"),
-      "an ID with no account says when it is made (in its open card), offers the guest price list and has no Send at all");
-    btn(nc, "Show the guest price list").click();
-    const standingRec = JSON.parse((await kv.list({ prefix: "g:" })).keys.map((k) => kv.m.get(k.name)).find((v) => /"standing":true/.test(v)));
-    ok(await until(() => nc.querySelector(".glink .gu") && nc.querySelector(".glink .gu").textContent.endsWith("/g/" + standingRec.id)),
-      "and Show the guest price list draws the standing link on the card");
+      "an ID with no account says when it is made (in its open card) and has no Send at all");
+    /* 17 Dec 2026: the guest price list was a link, retired with the links */
+    ok(!btn(nc, "Show the guest price list") && !nc.querySelector(".glink"), "and offers no guest price list: links are retired");
 
     /* the accounts nobody has been sent */
     const sc = card("s");
@@ -18854,7 +18250,7 @@ await (async () => {
     ok(await until(() => shown(W4, "aEnded")), "and an account opened under View as them meets the ended session the same way");
   } finally { globalThis.fetch = realFetch; for (const w of wins) { try { w.close(); } catch (e) { /* best effort */ } } }
 })();
-section("S9 9.8: Salt Admin counts the orders waiting on the desk and the desk counts the links waiting in Salt Admin, each a figure with no link and no name");
+section("S9 9.8: Salt Admin counts the orders waiting on the desk, a figure with no link and no name, and the desk counts no links (gone 17 Dec 2026)");
 await (async () => {
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
@@ -18878,12 +18274,8 @@ await (async () => {
      order is a row already, so the answered one and the one ready do not wait. */
   const ask = { at, by: "customer", text: "can it come on Friday" }, answer = { at, by: "desk", text: "yes" };
   [["placed"], ["acknowledged", [ask]], ["acknowledged", [ask, answer]], ["done"]].forEach(([st, m], k) => bk.book.append(null, u, ids[k], { kind: "copy", at: new Date().toISOString(), order: order(ids[k], st, m) }, null));
-  /* the links: two waiting, one approved, one declined, one withdrawn while waiting, a standing one and an older one */
-  const link = (id, o) => skv.m.set("g:" + id, JSON.stringify(Object.assign({ id, made: at, by: u, tier: 2 }, o)));
-  link("wait-aaaa", { approved: false }); link("wait-bbbb", { approved: false });
-  link("appr-cccc", { approved: true }); link("decl-dddd", { approved: false, declined: true });
-  link("revk-eeee", { approved: false, revoked: true }); link("stnd-ffff", { standing: true, level: "Silver" });
-  link("oldl-gggg", {});   /* an older link carries no approved field at all, and is open */
+  /* a stored link record left in KV after the links went (17 Dec 2026) is counted by nothing */
+  skv.m.set("g:wait-aaaa", JSON.stringify({ id: "wait-aaaa", made: at, by: u, tier: 2, approved: false }));
 
   /* ---- the site's half: the desk's figure, taken on the desk key and shown on Salt Admin ---- */
   const post = (body, h) => site("/desk/waiting", { method: "POST", headers: Object.assign({ "content-type": "application/json" }, h), body: JSON.stringify(body) });
@@ -18892,7 +18284,7 @@ await (async () => {
   ok(refused.join() === "401,400,400,400,405" && !skv.m.has("desk-waiting"),
     "the site takes the figure only on the desk key, only as a whole number, and only as a POST: " + refused.join());
   const lj = await (await site("/desk/orders?links=1", { headers: desk })).json(), plain = await (await site("/desk/orders", { headers: desk })).json();
-  ok(lj.ok && lj.links === 2 && !("links" in plain), "the desk's page is told the two links that wait on his word, and only when it asks: " + JSON.stringify([lj.links, "links" in plain]));
+  ok(lj.ok && plain.ok && !("links" in lj) && !("links" in plain), "the desk's page is told no count of links, asked or not: " + JSON.stringify([lj.links, plain.links]));
 
   /* ---- the desk's half (S9 9.8 fix): the cron counts nothing of its own; the Worker relays the page's count, keyed ---- */
   const ctx = () => ({ ps: [], waitUntil(p) { this.ps.push(p); } });
@@ -18939,20 +18331,17 @@ await (async () => {
   /* ---- the desk's page: the relay carries the count, and the rail's foot says it ---- */
   const kvd = await worker.fetch(new Request("https://salt-command.example/orders", { headers: { "X-Salt-Key": "k98" } }), Object.assign({}, denv, { SALT_WRITE_KEY: "k98" }));
   const rj = await kvd.json();
-  ok(kvd.status === 200 && rj.links === 2, "the desk's own read of the orders carries the links waiting in Salt Admin: " + JSON.stringify(rj.links));
+  ok(kvd.status === 200 && !("links" in rj), "the desk's own read of the orders carries no count of links: " + JSON.stringify(rj.links));
   const { openMaster } = await import("../tools/payload.mjs");
   const { w } = await openMaster();
   try {
     w.SALT_CLOUD = true;
     const foot = () => w.document.querySelector(".rail .railfoot").textContent.trim();
+    const before = foot();
     let answer = { ok: true, orders: [], links: 2 };
     w.fetch = async () => ({ ok: true, status: 200, json: async () => answer });
     await w.eval("ordLoad(true)");
-    ok(foot() === "2 links wait in Salt Admin" && !w.document.querySelector(".rail .railfoot a"), "the rail's foot counts them, with no link: " + JSON.stringify(foot()));
-    answer = { ok: true, orders: [], links: 1 }; await w.eval("ordLoad(true)");
-    ok(foot() === "1 link waits in Salt Admin", "one is one: " + JSON.stringify(foot()));
-    answer = { ok: true, orders: [], links: 0 }; await w.eval("ordLoad(true)");
-    ok(foot() === "", "and none says nothing: " + JSON.stringify(foot()));
+    ok(foot() === before && !/link/i.test(foot()), "the rail's foot says nothing of links, even when a stale read carries a count: " + JSON.stringify(foot()));
     /* S9 9.8 FIX: ONE READING, THE DESK'S. Once the orders and the drafts have both been read, the page sends the Waiting
        on you figure its Today row and Enter badge count: a new order, a question not marked No reply needed (and not one
        he marked), cash to record and a payment they say they made, which the old recount (placed, or their line last)
@@ -19187,7 +18576,7 @@ await (async () => {
       "his Sent it ticks the account and opens the next turn on Share: " + card().textContent.slice(0, 120));
   } finally { globalThis.fetch = realFetch; try { if (win) win.close(); } catch (e) { /* best effort */ } }
 })();
-section("S9 fix R4: a sign-in link made on a Needs you card, and the Silver link shown on one, outlive a redraw of Needs you");
+section("S9 fix R4: a sign-in link made on a Needs you card outlives a redraw of Needs you");
 await (async () => {
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
@@ -19230,7 +18619,6 @@ await (async () => {
     const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
     const tok = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
     const sess = (await (await site("/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ u: uA, password: pw }) })).json()).session;
-    const lid = (await (await site("/my/refs", { method: "POST", headers: { "X-Stmt-Session": sess, "content-type": "application/json" }, body: "{}" })).json()).ref.id;
     const from = { "content-type": "application/json", "CF-Connecting-IP": "198.51.100.94" };
     for (const u of [uL, uM]) for (let i = 0; i < 10; i++) await site("/open", { method: "POST", headers: from, body: JSON.stringify({ u, password: "zzzz-zzzz-zzzz-zzzz" }) });
     win = new JSDOM(await (await site("/all", { headers: { "cf-access-jwt-assertion": tok } })).text(), { url: "https://k7m3p2.example/all", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
@@ -19244,17 +18632,16 @@ await (async () => {
     const card = (key) => D.querySelector('#nlist [data-need="' + key + '"]');
     const btn = (key, t) => card(key) && [...card(key).querySelectorAll("button")].find((b) => b.textContent === t || b.getAttribute("aria-label") === t);
     const ots = async () => (await kv.list({ prefix: "ot:" })).keys.length;
-    ok(await until(() => btn("k:" + uL, "Send a sign-in link") && btn("l:" + lid, "Approve") && btn("n:" + uN, "Show the guest price list")),
-      "Needs you carries the locked card, the link card and the card with no account");
+    /* 17 Dec 2026: links are retired, so no link card and no guest price list; a tap on Needs you redraws it */
+    ok(await until(() => btn("k:" + uL, "Send a sign-in link") && card("n:" + uN)),
+      "Needs you carries the locked card and the card with no account");
     btn("k:" + uL, "Send a sign-in link").click();
     ok(await until(() => btn("k:" + uL, "Share the link")) && (await ots()) === 1, "the first tap makes one link");
-    btn("n:" + uN, "Show the guest price list").click();
-    ok(await until(() => card("n:" + uN).querySelector(".glink")), "and Show the guest price list draws it");
-    btn("l:" + lid, "Approve").click();
-    ok(await until(() => /Approved[.]/.test(card("l:" + lid).textContent)), "Approve on the link card redraws Needs you");
+    const was = card("k:" + uL);
+    D.querySelector('.amb-tabbar button[data-m="needs"]').click();
+    ok(await until(() => card("k:" + uL) && card("k:" + uL) !== was), "a tap on Needs you redraws it");
     ok(!!btn("k:" + uL, "Share the link") && /Made[.] It signs CX0-LK in once[.]/.test(card("k:" + uL).textContent),
       "the locked card still holds the link it made, and says so: " + card("k:" + uL).textContent.slice(0, 160));
-    ok(!!card("n:" + uN).querySelector(".glink .gu"), "and the Silver link is still on its card");
     btn("k:" + uL, "Share the link").click();
     ok(await until(() => shared.length === 1) && (await ots()) === 1 && /Sent[.]/.test(card("k:" + uL).textContent),
       "Share the link shares the one it made, and mints no second: " + JSON.stringify({ shared: shared.length, ots: await ots() }));
@@ -19263,172 +18650,6 @@ await (async () => {
     D.querySelector('.amb-tabbar button[data-m="needs"]').click();
     ok(!!btn("k:" + uM, "Making it...") && btn("k:" + uM, "Making it...").disabled, "a redraw while one is made draws its button waiting");
     ok(await until(() => btn("k:" + uM, "Share the link")) && (await ots()) === 2, "and once made the redrawn card offers Share the link, one link made for it, not two");
-  } finally { globalThis.fetch = realFetch; try { if (win) win.close(); } catch (e) { /* best effort */ } }
-})();
-section("S9 fix UX-R2: a move on a link that fails is answered on the card tapped, in Needs you and in Links");
-await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
-  /* Approve, Decline and the tier pin answered a failure only in the page's own line, under every card and off a
-     phone's screen, so a tap that failed changed nothing he could see. */
-  const W = (await import("../stmt/worker.js")).default;
-  const C = await import("../tools/stmt-crypto.mjs");
-  const { JSDOM } = await import("jsdom");
-  const kv = new KV();
-  const MASTER = "mp-s9-ux2";
-  const uA = C.newUsername(), pw = C.newPassword();
-  const ck = await C.contentKey("s9-ux2", uA);
-  await kv.put("u:" + uA, JSON.stringify({ u: uA, issued: "2026-09-01", assoc: true, verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
-    wrapMaster: await C.wrapKey(MASTER, ck), env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) }));
-  await kv.put("tiers", JSON.stringify(["Ambassador", "Titanium", "Platinum", "Gold", "Silver"]));
-  await kv.put("roster", JSON.stringify([{ code: "CX1-AS", username: uA }]));
-  await kv.put("issue", "2026-09-01");
-  await kv.put("sheet", JSON.stringify({ at: "2026-09-21T00:00:00Z", issue: "2026-09-01",
-    accounts: [{ code: "CX1-AS", username: uA, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
-  await kv.put("sent:2026-09-01:" + uA, JSON.stringify({ at: "2026-09-02T01:00:00Z" }));
-  const TEAM = "maakmal", AUD = "aud-s9-ux2", KID = "kid-s9-ux2";
-  const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
-    publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-  const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
-  const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
-  const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (x) => {
-    if (String(x) === "https://" + TEAM + ".cloudflareaccess.com/cdn-cgi/access/certs") return new Response(JSON.stringify({ keys: [{ ...pub, kid: KID, kty: "RSA" }] }));
-    throw new Error("the Access gate reached for " + x);
-  };
-  const until = async (f) => { for (let i = 0; i < 250 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
-  let win = null;
-  const cut = { on: false };
-  try {
-    const claims = { iss: "https://" + TEAM + ".cloudflareaccess.com", aud: [AUD], email: "maakmal97@icloud.com", exp: Math.floor(Date.now() / 1000) + 600 };
-    const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
-    const tok = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
-    const sess = (await (await site("/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ u: uA, password: pw }) })).json()).session;
-    const lid = (await (await site("/my/refs", { method: "POST", headers: { "X-Stmt-Session": sess, "content-type": "application/json" }, body: "{}" })).json()).ref.id;
-    win = new JSDOM(await (await site("/all", { headers: { "cf-access-jwt-assertion": tok } })).text(), { url: "https://k7m3p2.example/all", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
-      try { Object.defineProperty(w, "crypto", { value: crypto, configurable: true }); } catch (e) { w.crypto = crypto; }
-      w.fetch = async (q, o) => { o = o || {};
-        if (cut.on && /^[/]all[/]refs[/][^/]+[/]/.test(String(q))) throw new TypeError("Failed to fetch");
-        return site(String(q), { method: o.method || "GET", headers: Object.assign({}, o.headers, { "cf-access-jwt-assertion": tok }), body: o.body }); };
-    } }).window;
-    const D = win.document;
-    const card = () => D.querySelector('#nlist [data-need="l:' + lid + '"]');
-    const btn = (c, t) => c && [...c.querySelectorAll("button")].find((b) => b.textContent === t || b.getAttribute("aria-label") === t);
-    const note = (c) => ((c && c.querySelector(".nnote")) || {}).textContent || "";
-    ok(await until(() => btn(card(), "Approve")), "the associate's link waits on Needs you");
-    cut.on = true;
-    btn(card(), "Approve").click();
-    ok(await until(() => /Not sent[.] Check the connection and try again[.]/.test(note(card())))
-      && card().querySelector(".nnote").classList.contains("bad") && !!btn(card(), "Approve")
-      && !JSON.parse(await kv.get("g:" + lid)).approved,
-      "Approve that never went out says so on the card, which keeps its Approve (its Decline stands in the open card, 22 Oct 2026): " + JSON.stringify(note(card())));
-    cut.on = false;
-    ok(!card().querySelector("select"), "and the card offers no price level to pin");
-    /* the same in Links */
-    D.querySelector('.amb-tabbar button[data-m="customers"]').click(); D.querySelector('[data-act="part.customers.links"]').click();
-    const lcard = () => D.querySelector('#glist [data-link="' + lid + '"]');
-    ok(await until(() => btn(lcard(), "Approve")), "Links lists the link with its Approve");
-    cut.on = true;
-    btn(lcard(), "Approve").click();
-    ok(await until(() => [...lcard().querySelectorAll(".msg")].some((m) => /Not sent[.] Check the connection/.test(m.textContent) && m.classList.contains("bad"))),
-      "and in Links the failure is on the link's card too: " + lcard().textContent.slice(-120));
-  } finally { globalThis.fetch = realFetch; try { if (win) win.close(); } catch (e) { /* best effort */ } }
-})();
-section("11 Oct 2026: a move on a guest link is sent once, its card's buttons off while it is out, on Needs you and in Links");
-await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
-  /* The stress test: Approve, Decline, Withdraw and Restore had no guard, so a second tap while the first was out sent the move
-     again. While a move is out the card's buttons are off, and a tap on a button a redraw put in their place sends nothing. */
-  const W = (await import("../stmt/worker.js")).default;
-  const C = await import("../tools/stmt-crypto.mjs");
-  const { JSDOM } = await import("jsdom");
-  const kv = new KV();
-  const MASTER = "mp-once-link";
-  const uA = C.newUsername(), pw = C.newPassword();
-  const ck = await C.contentKey("once-link", uA);
-  await kv.put("u:" + uA, JSON.stringify({ u: uA, issued: "2026-09-01", assoc: true, verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
-    wrapMaster: await C.wrapKey(MASTER, ck), env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) }));
-  await kv.put("tiers", JSON.stringify(["Ambassador", "Titanium", "Platinum", "Gold", "Silver"]));
-  await kv.put("roster", JSON.stringify([{ code: "CX1-AS", username: uA }]));
-  await kv.put("issue", "2026-09-01");
-  await kv.put("sheet", JSON.stringify({ at: "2026-09-21T00:00:00Z", issue: "2026-09-01",
-    accounts: [{ code: "CX1-AS", username: uA, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
-  await kv.put("sent:2026-09-01:" + uA, JSON.stringify({ at: "2026-09-02T01:00:00Z" }));
-  const TEAM = "maakmal", AUD = "aud-once-link", KID = "kid-once-link";
-  const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
-    publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-  const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
-  const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
-  const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (x) => {
-    if (String(x) === "https://" + TEAM + ".cloudflareaccess.com/cdn-cgi/access/certs") return new Response(JSON.stringify({ keys: [{ ...pub, kid: KID, kty: "RSA" }] }));
-    throw new Error("the Access gate reached for " + x);
-  };
-  const until = async (f) => { for (let i = 0; i < 250 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
-  let win = null;
-  const hits = [], hold = { key: null, p: null, release: null, held: 0 };
-  const holdNext = (key) => { hold.key = key; hold.held = 0; hold.p = new Promise((r) => { hold.release = r; }); };
-  try {
-    const claims = { iss: "https://" + TEAM + ".cloudflareaccess.com", aud: [AUD], email: "maakmal97@icloud.com", exp: Math.floor(Date.now() / 1000) + 600 };
-    const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
-    const tok = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
-    const sess = (await (await site("/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ u: uA, password: pw }) })).json()).session;
-    const lid = (await (await site("/my/refs", { method: "POST", headers: { "X-Stmt-Session": sess, "content-type": "application/json" }, body: "{}" })).json()).ref.id;
-    win = new JSDOM(await (await site("/all", { headers: { "cf-access-jwt-assertion": tok } })).text(), { url: "https://k7m3p2.example/all", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
-      try { Object.defineProperty(w, "crypto", { value: crypto, configurable: true }); } catch (e) { w.crypto = crypto; }
-      w.fetch = async (q, o) => { o = o || {};
-        const key = (o.method || "GET") + " " + String(q);
-        hits.push(key);
-        if (hold.key === key) { hold.held++; await hold.p; }
-        return site(String(q), { method: o.method || "GET", headers: Object.assign({}, o.headers, { "cf-access-jwt-assertion": tok }), body: o.body }); };
-      wideNeeds(w);   /* 22 Oct 2026: Decline stands in the open card beside the list */
-    } }).window;
-    const D = win.document;
-    const card = () => D.querySelector('#nlist [data-need="l:' + lid + '"]');
-    const lcard = () => D.querySelector('#glist [data-link="' + lid + '"]');
-    const pane = () => card() && needFull(D, "l:" + lid);
-    const btn = (c, t) => c && [...c.querySelectorAll("button")].find((b) => b.textContent === t || b.getAttribute("aria-label") === t);
-    const sent = (verb) => hits.filter((x) => x === "POST /all/refs/" + lid + "/" + verb).length;
-    ok(await until(() => btn(card(), "Approve") && btn(pane(), "Decline")), "the associate's link waits on Needs you, its Decline in the open card");
-
-    /* ---- Needs you: Approve held in flight ---- */
-    holdNext("POST /all/refs/" + lid + "/approve");
-    const first = btn(card(), "Approve");
-    first.click();
-    ok(await until(() => hold.held === 1) && first.disabled && btn(pane(), "Decline").disabled,
-      "while Approve is out, the card's Approve and Decline are off: " + JSON.stringify([first.disabled, btn(pane(), "Decline").disabled]));
-    /* a redraw puts fresh buttons in their place; a tap on the new Approve while the first move is out sends nothing */
-    D.querySelector('.amb-tabbar button[data-m="needs"]').click();
-    const again = btn(card(), "Approve");
-    ok(!!again && again !== first, "a redraw put a new Approve on the card");
-    again.click();
-    await new Promise((r) => setTimeout(r, 60));
-    ok(hold.held === 1 && sent("approve") === 1, "a second Approve while the first is out sends nothing: " + JSON.stringify({ held: hold.held, sent: sent("approve") }));
-    hold.release();
-    ok(await until(() => /Approved[.]/.test((card() || {}).textContent || "")) && sent("approve") === 1 && JSON.parse(await kv.get("g:" + lid)).approved === true,
-      "and the move lands once: " + JSON.stringify({ sent: sent("approve") }));
-
-    /* ---- Links: Withdraw held in flight ---- */
-    D.querySelector('.amb-tabbar button[data-m="customers"]').click(); D.querySelector('[data-act="part.customers.links"]').click();
-    ok(await until(() => btn(lcard(), "Withdraw")), "Links lists the approved link with its Withdraw");
-    holdNext("POST /all/refs/" + lid + "/revoke");
-    const wd = btn(lcard(), "Withdraw");
-    wd.click();
-    ok(await until(() => hold.held === 1) && wd.disabled, "while Withdraw is out, its button in Links is off");
-    D.querySelector('.amb-tabbar button[data-m="customers"]').click(); D.querySelector('[data-act="part.customers.links"]').click();
-    const wd2 = btn(lcard(), "Withdraw");
-    ok(!!wd2 && wd2 !== wd, "a redraw put a new Withdraw on the card");
-    wd2.click();
-    await new Promise((r) => setTimeout(r, 60));
-    ok(hold.held === 1 && sent("revoke") === 1, "a second Withdraw while the first is out sends nothing: " + JSON.stringify({ held: hold.held, sent: sent("revoke") }));
-    hold.release();
-    ok(await until(() => btn(lcard(), "Restore")) && sent("revoke") === 1 && JSON.parse(await kv.get("g:" + lid)).revoked === true,
-      "and the link is withdrawn once, its card offering Restore");
   } finally { globalThis.fetch = realFetch; try { if (win) win.close(); } catch (e) { /* best effort */ } }
 })();
 section("S9 fix R5: an open by a scanned or a typed code says so, an unknown road says no road, and only an open with none reads as the password");
@@ -19630,14 +18851,14 @@ await (async () => {
       + JSON.stringify({ first: e1 - e0, second: e2 - e1 }));
   } finally { globalThis.fetch = realFetch; QR.qrMatrix = realQr; }
 })();
-section("5.3: POST /open reads its four brakes at once, and the guest links are read in bulk, 100 keys a chunk, in the order they always came");
+section("5.3: POST /open reads its four brakes at once, and many keys are read in bulk, 100 keys a chunk");
 await (async () => {
   /* The door read the address's count, the record, the override's count and the account's count one after another,
      four round trips before the verifier began, and listRefs read the links one key at a time. Every read here waits
      a timer and records how many had finished when it began, so reads begun together share that count: a round
      each; `peak` is the most in flight at once. The order of the checks is proved by the lockout sections. */
   const W = (await import("../stmt/worker.js")).default;
-  const RF = await import("../stmt/refs.js");
+  const KB = await import("../stmt/kvbulk.js");
   const C = await import("../tools/stmt-crypto.mjs");
   class Count extends KV {
     constructor() { super(); this.log = null; this.done = 0; this.live = 0; this.peak = 0; }
@@ -19682,104 +18903,16 @@ await (async () => {
     "an empty username is refused on the address's count and reads no record, as before: "
     + JSON.stringify({ status: none.out, ip: kv.m.get("ipfail:" + IP), reads: none.log.map((e) => e.k) }));
 
-  /* Eight links and one key with no id, written out of date order with a tie on `made`, so the sort and the listing's
-     order both show; then 130, over the bulk form's 100, so the chunks are forced. */
-  const lk = new Count(), lenv = { STMT: lk }, BY = "qz53-assc";
-  const link = (c, made, by) => ({ id: "p53" + c + "-wxyz", level: "Gold", standing: false, approved: true, label: "Link " + c,
-    made: "2026-09-" + made + "T01:00:00.000Z", by, opens: 0, first: null, last: null, revoked: false });
-  const L = [link("2", "03", BY), link("3", "10", "standing"), link("4", "01", "standing"), link("5", "10", BY),
-    link("6", "07", "standing"), link("7", "05", BY), link("8", "12", "standing"), link("9", "02", "standing")];
-  for (const r of L) await lk.put("g:" + r.id, JSON.stringify(r));
-  await lk.put("g:p53z-wxyz", JSON.stringify({ label: "no id" }));
-  const want = ["8", "3", "5", "6", "7", "2", "9", "4"].map((c) => "p53" + c + "-wxyz");
-  const got8 = await watch(lk, () => RF.listRefs(lenv));
-  const ids8 = Array.isArray(got8.out) ? got8.out.map((r) => r.id) : got8.out;
-  ok(JSON.stringify(ids8) === JSON.stringify(want)
-    && JSON.stringify(got8.out.find((r) => r.id === "p535-wxyz")) === JSON.stringify(L[3]),
-    "listRefs gives the same links as before, newest first, a tie in the listing's order, the key with no id left out: " + JSON.stringify(ids8));
-  ok(got8.log.length <= 2 && got8.log.filter((e) => e.op === "bulk").length === 1 && !got8.log.some((e) => e.op === "get"),
-    "eight links cost one list and one bulk read, nothing a key: " + JSON.stringify(got8.log.map((e) => e.op)));
-  const mine = await RF.refsBy(lenv, BY.toUpperCase());
-  ok(JSON.stringify(mine.map((r) => r.id)) === JSON.stringify(["p535-wxyz", "p537-wxyz", "p532-wxyz"]),
-    "and refsBy, which reads it, still gives one username's links, newest first: " + JSON.stringify(mine.map((r) => r.id)));
+  /* 17 Dec 2026: the guest links are retired; the bulk read they used lives on in stmt/kvbulk.js for the sheet. 130 keys, over the
+     bulk form's 100, so the chunks are forced, and a missing key answers null */
   const big = new Count();
-  for (let i = 0; i < 130; i++) await big.put("g:m" + String(i).padStart(3, "0") + "-wxyz",
-    JSON.stringify({ id: "m" + String(i).padStart(3, "0") + "-wxyz", made: new Date(Date.UTC(2026, 8, 1) + i * 60000).toISOString(), by: "standing" }));
-  const got130 = await watch(big, () => RF.listRefs({ STMT: big }));
-  ok(Array.isArray(got130.out) && got130.out.length === 130 && got130.out[0].id === "m129-wxyz" && got130.out[129].id === "m000-wxyz"
-    && got130.log.filter((e) => e.op === "bulk").length === 2 && got130.log.every((e) => e.op !== "bulk" || e.k.length <= 100),
-    "130 links are read in two chunks of at most 100 keys and all come back: "
-    + JSON.stringify({ n: Array.isArray(got130.out) ? got130.out.length : got130.out, bulk: got130.log.filter((e) => e.op === "bulk").map((e) => e.k.length) }));
-})();
-section("S9 fix R2: an ID with no account offers the guest price list on Needs you and on its Accounts row, whether or not the links have loaded");
-await (async () => {
-  const HK = await import("../test/orderbook-harness.mjs");
-  const bk = HK.orderBook({});
-  /* Needs you named the level off /all/refs while stage 14 names it off /all/sheet: two sources, and until the links
-     landed (or if they never did) the card said "the stranger's link". The sheet is the one source now, and the
-     Accounts row that replaced Review's carries the same line Review's did. */
-  const W = (await import("../stmt/worker.js")).default;
-  const C = await import("../tools/stmt-crypto.mjs");
-  const { JSDOM } = await import("jsdom");
-  const kv = new KV();
-  const MASTER = "mp-s9-r2";
-  const uF = C.newUsername(), uN = C.newUsername(), pw = C.newPassword(), ck = await C.contentKey("s9-r2", uF);
-  await kv.put("u:" + uF, JSON.stringify({ u: uF, issued: "2026-09-01", verifier: await C.makeVerifier(pw), wrap: await C.wrapKey(pw, ck),
-    wrapMaster: await C.wrapKey(MASTER, ck), env: await C.encryptWith(ck, JSON.stringify({ statements: [] })) }));
-  await kv.put("tiers", JSON.stringify(["Ambassador", "Titanium", "Platinum", "Gold", "Silver"]));
-  await kv.put("roster", JSON.stringify([{ code: "CX2-FR", username: uF }, { code: "CX3-NO", username: uN }]));
-  await kv.put("issue", "2026-09-01");
-  await kv.put("sheet", JSON.stringify({ at: "2026-09-21T00:00:00Z", issue: "2026-09-01",
-    accounts: [{ code: "CX2-FR", username: uF, issued: "2026-09-01", t: { owed: 0, toGet: 0, refund: 0, pend: 0 }, flag: "clear" }] }));
-  const TEAM = "maakmal", AUD = "aud-s9-r2", KID = "kid-s9-r2";
-  const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
-    publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-  const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
-  const b64u = (b) => Buffer.from(b).toString("base64").replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/[=]+$/, "");
-  const env = { ORDERBOOK: bk.ns, STMT: kv, STMT_MASTER: MASTER, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD };
-  const site = (path, o) => W.fetch(new Request("https://k7m3p2.example" + path, o), env);
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (x) => {
-    if (String(x) === "https://" + TEAM + ".cloudflareaccess.com/cdn-cgi/access/certs") return new Response(JSON.stringify({ keys: [{ ...pub, kid: KID, kty: "RSA" }] }));
-    throw new Error("the Access gate reached for " + x);
-  };
-  const until = async (f) => { for (let i = 0; i < 250 && !(await f()); i++) await new Promise((r) => setTimeout(r, 20)); return !!(await f()); };
-  let win = null;
-  try {
-    const claims = { iss: "https://" + TEAM + ".cloudflareaccess.com", aud: [AUD], email: "maakmal97@icloud.com", exp: Math.floor(Date.now() / 1000) + 600 };
-    const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
-    const tok = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
-    const sj = await (await site("/all/sheet", { headers: { "cf-access-jwt-assertion": tok } })).json();
-    ok(sj.ok && !("stranger" in sj), "the account list names no level for a stranger: " + JSON.stringify(Object.keys(sj)));
-    /* the links never load: only the sheet does */
-    win = new JSDOM(await (await site("/all", { headers: { "cf-access-jwt-assertion": tok } })).text(), { url: "https://k7m3p2.example/all", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
-      w.fetch = async (q, o) => { o = o || {};
-        if (/^[/]all[/]refs/.test(String(q))) return new Response(JSON.stringify({ ok: false, error: "no" }), { status: 404 });
-        return site(String(q), { method: o.method || "GET", headers: Object.assign({}, o.headers, { "cf-access-jwt-assertion": tok }), body: o.body }); };
-    } }).window;
-    const D = win.document;
-    const nc = () => D.querySelector('#nlist [data-need="n:' + uN + '"]');
-    /* 22 Oct 2026: the why stands in the open card beside the list from 860px, and the card's pill says Show, its reader name the whole */
-    const no = () => nc() && (wideNeeds(win), needFull(D, "n:" + uN).querySelector(".npane__why"));
-    /* 1 Nov 2026: one sentence (the guest price list is the button beside it) */
-    ok(await until(() => no() && /Their account comes with the next update[.]$/.test(no().textContent)
-      && [...nc().querySelectorAll("button")].some((b) => b.getAttribute("aria-label") === "Show the guest price list")),
-      "Needs you offers the guest price list with only the sheet read: " + (nc() || {}).textContent);
-    delete win.matchMedia;
-    D.querySelector('.amb-tabbar button[data-m="customers"]').click();
-    const row = (u) => D.querySelector('#rlist [data-u="' + u + '"]');
-    /* 25 OCT 2026: the row says No account and offers Show; the next-update words are on the opened card */
-    const cardOf = (u) => { row(u).querySelector(".arow__open").click(); const c = D.querySelector("#aopen .scard"); return c && c.textContent.includes(u) ? c : null; };   /* 17 Nov 2026, the move to Ambient (the third red fix): the row opens by its own button */
-    /* 2 Nov 2026 (Customers on the canvas): the row is a settings row, its code the .acode and its state the second line (.salt-settings__sub); 17 Nov 2026, the move to Ambient (the third red fix): the state line is .amb-row__sub */
-    ok(await until(() => row(uN) && row(uN).querySelector(".acode").textContent === "CX3-NO" && /^No account/.test(row(uN).querySelector(".amb-row__sub").textContent)
-      && [...row(uN).querySelectorAll("button")].some((b) => b.getAttribute("aria-label") === "Show the guest price list")
-      && row(uF) && !/No account/.test(row(uF).querySelector(".amb-row__sub").textContent)
-      && !row(uF).querySelector('button[aria-label="Show the guest price list"]')),
-      "and its Accounts row says No account and offers Show, where an account with one does not: " + JSON.stringify([(row(uN) || {}).textContent, (row(uF) || {}).textContent]));
-    const cN = cardOf(uN), nextN = cN && cN.querySelector(".atot");
-    ok(!!nextN && nextN.textContent === "Their account comes with the next update." && !(cardOf(uF) || { textContent: "next update" }).textContent.includes("next update"),
-      "and the opened card says it comes with the next update, where an account with one does not");
-  } finally { globalThis.fetch = realFetch; try { if (win) win.close(); } catch (e) { /* best effort */ } }
+  for (let i = 0; i < 130; i++) await big.put("k" + String(i).padStart(3, "0"), JSON.stringify({ n: i }));
+  const keys = [...Array(130).keys()].map((i) => "k" + String(i).padStart(3, "0")).concat(["missing"]);
+  const got130 = await watch(big, () => KB.getMany({ STMT: big }, keys));
+  ok(got130.out instanceof Map && got130.out.size === 131 && got130.out.get("k129").n === 129 && got130.out.get("missing") === null
+    && got130.log.filter((e) => e.op === "bulk").length === 2 && got130.log.every((e) => e.op === "bulk" && e.k.length <= 100) && got130.peak === 2,
+    "131 keys are read in two chunks of at most 100 keys, both at once, and all come back: "
+    + JSON.stringify({ n: got130.out && got130.out.size, bulk: got130.log.filter((e) => e.op === "bulk").map((e) => e.k.length), peak: got130.peak }));
 })();
 section("S9 fix UX-R3: from 860px Needs you stands beside the account a card is about and opens nothing by itself, and on a phone a card's code opens it on Accounts");
 await (async () => {
@@ -19824,7 +18957,6 @@ await (async () => {
     const h = b64u(JSON.stringify({ alg: "RS256", kid: KID, typ: "JWT" })), c = b64u(JSON.stringify(claims));
     const tok = h + "." + c + "." + b64u(new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + c))));
     const sess = (await (await site("/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ u: uA, password: pw }) })).json()).session;
-    const lid = (await (await site("/my/refs", { method: "POST", headers: { "X-Stmt-Session": sess, "content-type": "application/json" }, body: "{}" })).json()).ref.id;
     const from = { "content-type": "application/json", "CF-Connecting-IP": "198.51.100.97" };
     for (let i = 0; i < 10; i++) await site("/open", { method: "POST", headers: from, body: JSON.stringify({ u: uL, password: "zzzz-zzzz-zzzz-zzzz" }) });
     win = new JSDOM(await (await site("/all", { headers: { "cf-access-jwt-assertion": tok } })).text(), { url: "https://k7m3p2.example/all", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
@@ -19841,7 +18973,7 @@ await (async () => {
     const party = (key) => card(key) && card(key).querySelector('[data-act="need.open"]');
     /* his decision 9 of 11 Oct 2026: NOTHING OPENS BY ITSELF. On a desk the cards are drawn and the pane stays empty: no account is read, no card is marked current, and
        the column beside the list says Choose a card to see it in full (a first card picked for him opened an account he had not asked for, and read its story) */
-    ok(await until(() => card("l:" + lid) && card("k:" + uL) && card("n:" + uN)) && await work.quiet()
+    ok(await until(() => card("k:" + uL) && card("n:" + uN)) && await work.quiet()
       && pane.hidden && pane.textContent === "" && !D.getElementById("mHome").classList.contains("open") && !D.querySelector("#nlist [aria-current]")
       && !hits.some((x) => /^GET \/all\/account\//.test(x)) && /^Choose a card to see it in full[.]$/.test((D.querySelector("#mHome .panenone .amb-setting__name") || {}).textContent || "") /* 17 Nov 2026, the move to Ambient (Fable's review): the empty pane is a head over a one-row card, the words the row's */,
     "on a desk, Needs you draws its cards and opens nothing by itself: the pane is empty, no card is marked current, no account is read, and the column says Choose a card to see it in full: "
@@ -19855,17 +18987,15 @@ await (async () => {
     ok(D.getElementById("mHome").classList.contains("open") && /CX0-LK/.test((pane.querySelector(".scard .ahead__code") || {}).textContent || "")
       && card("k:" + uL).getAttribute("aria-current") === "true" && !card("n:" + uN).hasAttribute("aria-current"),
       "the card tapped is the one opened and the only one marked current: " + ((pane.querySelector(".scard .ahead__code") || {}).textContent));
-    ok(party("k:" + uL).tagName === "BUTTON" && party("n:" + uN).tagName === "BUTTON" && party("l:" + lid).tagName === "BUTTON"
-      && card("k:" + uL).hasAttribute("data-u") && card("n:" + uN).hasAttribute("data-u") && !card("l:" + lid).hasAttribute("data-u"),
-    "every card carries Open as a button, and a card about an account is the one the pane beside the list is drawn from; the link card's is not");
+    ok(party("k:" + uL).tagName === "BUTTON" && party("n:" + uN).tagName === "BUTTON"
+      && card("k:" + uL).hasAttribute("data-u") && card("n:" + uN).hasAttribute("data-u"),
+    "every card carries Open as a button, and a card about an account is the one the pane beside the list is drawn from");
     party("n:" + uN).click();
     ok(/CX3-NO/.test(pane.querySelector(".scard .ahead__code").textContent) && /Their account comes with the next update/.test(pane.textContent)
       && card("n:" + uN).getAttribute("aria-current") === "true" && !card("k:" + uL).hasAttribute("aria-current"),
       "a tap on another card's Open opens that account beside the list instead: " + pane.querySelector(".scard .ahead__code").textContent);
-    const open = pane.querySelector(".scard");
-    [...card("l:" + lid).querySelectorAll("button")].find((b) => b.textContent === "Approve").click();
-    ok(await until(() => /Approved[.]/.test(card("l:" + lid).textContent)) && pane.querySelector(".scard") === open,
-      "a redraw of the list leaves the open account as it was, so a tap in flight on it is never lost");
+    /* 17 Dec 2026: the check that a redraw of the list keeps the open account drove the redraw by Approve on a link card, which is retired with
+       the links; with no other redraw a test can drive without also opening a card, that check is retired with it */
     /* on a phone the pane is not shown, and a card's code opens the account on Accounts */
     view.wide = false;
     party("k:" + uL).click();
@@ -21790,25 +20920,19 @@ await (async () => {
   ok(rc1.ok && rc2.ok && rc1.claim.id === rc2.claim.id && fixNow.claims.filter((c) => c.id === rc1.claim.id).length === 1
     && rp1.ok && rp2.ok && (payOrder.payments || []).filter((p) => p.amount === 1).length === 1,
     "a claim or a payment sent twice under one rid lands once, as a customer's does: " + JSON.stringify([rc1.error, rp1.error, rp2.error, payId]));
-  const refs = await jz(await sw.fetch(sreq("/my/refs", { headers: S }), senv));
-  ok(refs.ok && ["open", "waiting", "declined", "withdrawn"].every((s) => refs.refs.some((r) => r.state === s)),
-    "its links, as an associate's, are there in each state: " + JSON.stringify((refs.refs || []).map((r) => r.state)));
-  const mintb = await jz(await sw.fetch(sj("/my/refs", {}, S), senv));
-  const openRef = stored.refs.find((r) => r.approved !== false && !r.revoked && !r.declined);
-  const wd = await jz(await sw.fetch(sj("/my/refs/" + openRef.id + "/revoke", {}, S), senv));
-  const refs2 = await jz(await sw.fetch(sreq("/my/refs", { headers: S }), senv)), rs = (id) => ((refs2.refs || []).find((r) => r.id === id) || {}).state;
-  ok(mintb.ok && rs(mintb.ref.id) === "waiting" && wd.ok && rs(openRef.id) === "withdrawn" && !(await kv.list({ prefix: "g:" })).keys.length,
-    "a link it makes waits on him and one it withdraws is withdrawn, as an associate's, never a real g: record: " + JSON.stringify([mintb.error, wd.error, rs(openRef.id)]));
+  /* 17 Dec 2026: links are retired, so a test account has none and the route is the site's 404 */
+  const refs = await sw.fetch(sreq("/my/refs", { headers: S }), senv);
+  ok(refs.status === 404 && !(await kv.list({ prefix: "g:" })).keys.length, "a test account reaches no links route, and no g: record is written: " + refs.status);
   /* BEFORE THE FIRST PUBLISH seals its fixture, a test account makes nothing real (Fable's review): it is no associate
-     until then, so Links answers the site's 404, and a claim is refused in words */
+     until then, and a claim is refused in words */
   const fixSaved = await kv.get(put.key);
   await kv.delete(put.key);
-  const soonLink = await sw.fetch(sj("/my/refs", {}, S), senv), soonClaim = await sw.fetch(sj("/account/claim", { amount: 7, method: "transfer", account: acc }, S), senv);
-  const sl = await jz(soonLink.clone()), sc = await jz(soonClaim.clone());
+  const soonClaim = await sw.fetch(sj("/account/claim", { amount: 7, method: "transfer", account: acc }, S), senv);
+  const sc = await jz(soonClaim.clone());
   const nothingReal = !(await kv.list({ prefix: "g:" })).keys.length && claimRows() === nb;
   await kv.put(put.key, fixSaved);
-  ok(soonLink.status === 404 && soonClaim.status === 409 && sc.code === "testSoon" && nothingReal,
-    "with no fixture yet, a test account makes no link and its claim is refused in words, and nothing real is written: " + JSON.stringify([soonLink.status, sc.code]));
+  ok(soonClaim.status === 409 && sc.code === "testSoon" && nothingReal,
+    "with no fixture yet, a test account's claim is refused in words, and nothing real is written: " + JSON.stringify([soonClaim.status, sc.code]));
 
   /* ---- THE SECOND ACCOUNT STANDS LOCKED: its own statement, no claim of theirs waiting, and the first is untouched ---- */
   const oL = await open(TL, TP);
@@ -22432,10 +21556,10 @@ await (async () => {
 
   /* C21 and C22 on the Counter's own pages: a guest page opens on its h1, and the two navigation landmarks are told apart */
   const PG = await import("../stmt/page.js");
-  const g = PG.boardPage({ prices: { week: { label: "21 to 27 Sep 2026" }, products: [{ product: "salt", unit: "unit", sizes: [{ q: 1, price: 150 }] }] } }, "nC21");
+  /* 17 Dec 2026: the guest board is retired with the links; the shut page is what a link now answers */
   const hs = (h) => [...h.matchAll(/<(h[1-6])\b/g)].map((m) => m[1]);
-  ok(hs(g).join() === "h1,h2" && hs(PG.shutPage("nC21")).join() === "h1" && /RM 150\.00/.test(g),
-    "a guest board opens on its h1 with each mark an h2 under it, the shut page on its h1, and money is RM with two places (C21, C5): " + JSON.stringify([hs(g), hs(PG.shutPage("nC21"))]));
+  ok(hs(PG.shutPage("nC21")).join() === "h1",
+    "the shut page opens on its h1 (C21): " + JSON.stringify(hs(PG.shutPage("nC21"))));
   const navs = [...PG.landingPage("aaaa-cccd", "nC22", null).matchAll(/<nav\b[^>]*aria-label="([^"]*)"/g)].map((m) => m[1]);
   /* 16 Nov 2026, the move to Ambient: the rail and the bar are one dock, a single landmark named Places */
   ok(navs.length === 1 && navs.includes("Places"), "the places are one landmark with a name (C22): " + JSON.stringify(navs));
@@ -22444,87 +21568,6 @@ await (async () => {
   const tb = (await testStatement()).body;
   ok(!/<h1|September|<th class="l">/.test(tb) && /^<h2 class="amb-section">/.test(tb) && /<tr[^>]*><td data-label="Date">\d\d [A-Z][a-z]{2} \d{4}</.test(tb),
     "the test account's statement is the system's Table under an h2, its date DD Mon YYYY, never the retired table (C23): " + JSON.stringify(tb.slice(0, 80)));
-})();
-section("S8 8.1: Rewards opens on the associate's links, each with its state in a word, Share minted before the tap and a QR");
-await (async () => {
-  /* THE PLAN'S SECTION 4, his "all recommended" of 24 Sep 2026: an associate's place opens on their links. Each says its
-     state in a word (Waiting, Open, Not approved, Withdrawn) and what it has done; an open one has Share, handed to the
-     phone's share sheet as the tap's first act with nothing fetched between, and a QR; Make a link says what happens
-     next; the reward follows, in units with its bar. Driven on the associate's own page with four links. */
-  const C = await import("../tools/stmt-crypto.mjs");
-  const { landingPage } = await import("../stmt/page.js");
-  const { JSDOM } = await import("jsdom");
-  const { webcrypto } = await import("node:crypto");
-  const u = "aaaa-cccc", pass = "2345-6789-abcd-efgh", ck = await C.contentKey("8".repeat(64), u);
-  const card = { at: "2026-09-24T04:00:00Z", products: [{ product: "salt", unit: "unit",
-    summary: { bought: 770, soldFor: 390, onward: 2, introduced: 240, referred: 1 },
-    reward: { earned: 1.6, taken: 1, left: 0.6, next: 0.42, held: false },
-    lines: [{ date: "2026-09-12", kind: "resale", qty: 2.5, rm: 270 }] }] };
-  const answer = { ok: true, byMaster: false, issued: "2026-09-01", issues: ["2026-09-01"], session: "s81s81s81s81s81s81s81s81",
-    assoc: true, wrap: await C.wrapKey(pass, ck), wrapMaster: null, prices: null, live: null,
-    env: await C.encryptWith(ck, JSON.stringify({ v: 1, issued: "2026-09-01", statements: [{ issued: "2026-09-01", label: "1 September 2026", body: "<p>x</p>" }] })),
-    card: await C.encryptWith(ck, JSON.stringify(card)) };
-  const ref = (id, state, extra) => Object.assign({ id, url: "https://site.test/g/" + id, qr: "data:image/svg+xml,q" + id, made: "2026-09-12T02:00:00Z", opens: 0, last: null, state }, extra);
-  const refs = [ref("aaaa-bbbb", "open", { opens: 3, last: "2026-09-22T03:00:00Z" }), ref("cccc-dddd", "waiting"), ref("eeee-ffff", "declined"), ref("gggg-hhhh", "withdrawn")];
-  const st = { fetches: 0, shared: [] };
-  const dom = new JSDOM(landingPage(u, "n81", null), { url: "https://site.test/", runScripts: "dangerously", pretendToBeVisual: true,
-    beforeParse(win) {
-      try { Object.defineProperty(win, "crypto", { value: webcrypto, configurable: true }); } catch (e) { win.crypto = webcrypto; }
-      win.scrollTo = () => {};
-      Object.defineProperty(win.navigator, "share", { configurable: true, value: (d) => { st.shared.push(d); return Promise.resolve(); } });
-      win.fetch = async (path) => {
-        st.fetches++;
-        const p = String(path), js = (b, s) => ({ ok: (s || 200) < 400, status: s || 200, json: async () => b });
-        if (p === "/open") return js(answer);
-        if (p === "/my/refs") return js({ ok: true, refs, max: 10 });
-        if (p === "/orders") return js({ ok: true, orders: [] });
-        return js({ ok: false }, 404);
-      };
-    } });
-  const W = dom.window, D = W.document;
-  const until = async (f) => { for (let i = 0; i < 200 && !f(); i++) await new Promise((r) => setTimeout(r, 20)); return !!f(); };
-  try {
-    D.getElementById("un").value = u; D.getElementById("pw").value = pass;
-    D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
-    const box = D.getElementById("pCard");
-    ok(await until(() => box.querySelectorAll(".glink").length === 4), "the associate's place draws their four links");
-    const kids = [...box.children];
-    ok(kids[0].classList.contains("rlinks") && /Your links/.test(kids[0].textContent)
-      && kids.findIndex((k) => /Your card/.test(k.textContent)) > 0 && kids.findIndex((k) => k.querySelector(".amb-meter")) > 0,   /* 17 Nov 2026, the move to Ambient (the second red fix): the bar is Ambient's progress.amb-meter */
-      "it opens on the links, with the card and its reward after them: " + JSON.stringify(kids.map((k) => k.className || k.tagName)));
-    const rows = [...box.querySelectorAll(".glink")];
-    /* 17 Nov 2026, the move to Ambient (the second red fix): the state is the first word of the row's second line (amb-row__sub), not a chip */
-    const stOf = (r) => r.querySelector(".amb-row__sub > span > span:first-child");
-    const words = rows.map((r) => stOf(r) && stOf(r).textContent);
-    ok(words.join("|") === "Open|Waiting|Not approved|Withdrawn" && rows.every((r) => !!stOf(r)),
-      "each link says its state in a word, the second line of its row: " + JSON.stringify(words));
-    /* 17 Nov 2026, the move to Ambient (the second red fix): the line follows the state's word in lower case, and the word is said once */
-    ok(/opened 3 times, last 22 Sep 2026[.]/.test(rows[0].textContent) && /shut until we approve it/.test(rows[1].textContent)
-      && /did not approve/.test(rows[2].textContent) && /^Withdrawn, nothing opens it now/.test(rows[3].querySelector(".amb-row__sub").textContent),
-      "and what it has done, or why it is shut, in words: " + JSON.stringify(rows.map((r) => r.querySelector(".amb-row__sub").textContent)));
-    const shares = [...box.querySelectorAll("button")].filter((b) => b.textContent === "Share");
-    ok(shares.length === 1 && rows[0].contains(shares[0]), "only the open link can be shared");
-    const before = st.fetches;
-    shares[0].click();
-    const sync = st.shared.length;
-    ok(sync === 1 && st.shared[0].url === "https://site.test/g/aaaa-bbbb" && st.fetches === before,
-      "Share hands the address to the share sheet as the tap's first act, with nothing fetched between: " + JSON.stringify([sync, st.shared[0], st.fetches - before]));
-    const img = rows[0].querySelector("img"), qb = [...rows[0].querySelectorAll("button")].find((b) => /the QR/.test(b.textContent));
-    const qfig = img && img.closest("figure");   /* 17 Nov 2026, the move to Ambient (the second red fix): the code frame is the figure that hides */
-    ok(!!img && !!qfig && qfig.hidden && !!qb && qb.getAttribute("aria-expanded") === "false" && !rows[1].querySelector("img"),
-      "the open link's QR waits behind Show the QR, and a shut link has none");
-    qb.click();
-    ok(!qfig.hidden && qb.textContent === "Hide the QR" && qb.getAttribute("aria-expanded") === "true", "and one tap shows it");
-    const mk = [...box.querySelectorAll("button")].find((b) => b.textContent === "Make a link");
-    const next = mk && mk.previousElementSibling;
-    /* 1 Nov 2026: the line is the first sentence alone (it went on: Once it is open it shows ... you share it from here) */
-    ok(!!mk && !!next && next.textContent === "A new link stays shut until we approve it, then shows a price list.",   /* 1 Nov 2026: one sentence that keeps what the link shows */
-      "Make a link says what happens next, before it is tapped: " + JSON.stringify(next && next.textContent));
-    const mtr = box.querySelector(".amb-meter");   /* 17 Nov 2026, the move to Ambient (the second red fix): progress.amb-meter, its value the fill, the figure in the row */
-    ok(!!mtr && +mtr.value === 42 && /42%/.test(mtr.closest(".amb-row").textContent)
-      && /Reward: 0[.]6 unit to take .*Ask on any order to take it[.]/.test(mtr.closest(".hprod").textContent),
-      "the reward is in units with its bar, the system's Meter, and says how to take it: " + JSON.stringify(mtr && mtr.value));
-  } finally { await new Promise((r) => setTimeout(r, 100)); try { W.close(); } catch (e) { /* best effort */ } }
 })();
 section("v690: a customer's statement is not bound to a month; it shows everything, and a month is one tap (v769)");
 await (async () => {
@@ -23128,7 +22171,7 @@ await (async () => {
       "and its one control, Continue, is Ambient's quiet pill, 44px by its own measure, on a page drawn under the status bar");
   } finally { try { dom.window.close(); } catch (e) { /* best effort */ } }
 })();
-section("S1 1.39: no em-dash reaches the served page, and a waiting link says it is shut");
+section("S1 1.39: no em-dash reaches the served page");
 await (async () => {
   /* L43, 24 SEP 2026. The links pane wrote an em-dash where a waiting or withdrawn link has no address:
      an escape inside CLIENT_JS, which the template literal turns into the character itself. The house
@@ -23139,41 +22182,7 @@ await (async () => {
   const served = await (await stmtWorker.fetch(new Request("https://k7m3p2.example/"), env)).text();
   ok(served.length > 1000 && !served.includes(DASH) && !lpG("", "nG", { master: "m", accounts: [] }).includes(DASH),
     "neither the customer's page nor the owner's carries an em-dash");
-  const CG = await import("../tools/stmt-crypto.mjs");
-  const { JSDOM: JDG } = await import("jsdom");
-  const { webcrypto: wcG } = await import("node:crypto");
-  const uG = "aaaa-gggg", passG = "2345-6789-abcd-efgh";
-  const ckG = await CG.contentKey("4".repeat(64), uG);
-  const openG = { ok: true, byMaster: false, wrap: await CG.wrapKey(passG, ckG), wrapMaster: null, live: null, prices: null, assoc: true,
-    session: "sessGaaaaaaaaaaaaaaaaaaaaaaa",
-    env: await CG.encryptWith(ckG, JSON.stringify({ v: 1, statements: [{ issued: "2026-09-24", label: "24 September 2026", body: "<p>Statement</p>" }] })),
-    card: await CG.encryptWith(ckG, JSON.stringify({ products: [{ product: "salt", unit: "unit", summary: {}, lines: [] }] })) };
-  const refs = [{ id: "w1", state: "waiting", opens: 0 }, { id: "x1", state: "withdrawn", opens: 2 }];
-  const dom = new JDG(lpG(uG, "nG", null), { url: "https://site.test/", runScripts: "dangerously", pretendToBeVisual: true,
-    beforeParse(win) {
-      try { Object.defineProperty(win, "crypto", { value: wcG, configurable: true }); } catch (e) { win.crypto = wcG; }
-      win.scrollTo = () => {};
-      win.fetch = async (path) => {
-        const p = String(path);
-        if (p === "/open") return { ok: true, status: 200, json: async () => openG };
-        if (p === "/my/refs") return { ok: true, status: 200, json: async () => ({ ok: true, refs, max: 3 }) };
-        return { ok: true, status: 200, json: async () => ({ ok: true, orders: [] }) };
-      };
-    } });
-  const W = dom.window, D = W.document;
-  try {
-    D.getElementById("pw").value = passG;
-    D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
-    for (let i = 0; i < 200 && D.getElementById("tCard").hidden; i++) await new Promise((r) => setTimeout(r, 25));
-    D.getElementById("tCard").click();
-    for (let i = 0; i < 200 && D.querySelectorAll("#pCard .glink").length < 2; i++) await new Promise((r) => setTimeout(r, 25));
-    const rows = [...D.querySelectorAll("#pCard .glink")];
-    const txt = D.getElementById("pCard").textContent;
-    /* S8 8.1: a link shows its address only once it is open; a waiting one says in words that it is shut */
-    ok(rows.length === 2 && !txt.includes(DASH) && !rows[0].querySelector(".gu") && /[Ss]hut until we approve it/.test(rows[0].textContent) && !rows[1].querySelector(".gu"),   /* 17 Nov 2026, the move to Ambient (the third red fix): the address is the plate's .gu value, and the row's sentence runs on from the state word, so shut is lower case */
-      "the drawn links carry no em-dash: a waiting one says it is shut, and neither it nor a withdrawn one carries an address line: "
-      + JSON.stringify(rows.map((r) => r.textContent.slice(0, 50))));
-  } finally { try { W.close(); } catch (e) { /* best effort */ } }
+  /* 17 Dec 2026: the links pane, where the em-dash was found, is retired with the links */
 })();
 section("S1 1.41: only a refusal forgets a remembered phone; a server fault or a dropped connection keeps it and says so");
 await (async () => {
@@ -24231,18 +23240,8 @@ await (async () => {
   ok(P95.PSHAPE.salt === "Cube" && P95.PSHAPE.oil === "Droplet" && !/salt|oil/i.test(Object.values(P95.PSHAPE).join(" ")),
     "a control holding only a mark is named by its SHAPE, so a screen reader is told what is drawn and not what it is");
 
-  /* ---- the guest board, which is the one page a stranger sees ---- */
-  const board95 = P95.boardPage({ prices: { week: { label: "14 Sep 2026" },
-    products: [{ product: "salt", name: "Salt", unit: "unit", tierName: "", sizes: [{ q: 1, price: 130 }] },
-               { product: "oil", name: "Oil", unit: "unit", tierName: "", sizes: [{ q: 1, price: 44 }] }] } }, "n95");
-  /* the WORDS on it, not its source: every design token is named --salt-something, which is a
-     variable a reader never sees and not a name the page writes */
-  const boardText = board95.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]*>/g, " ");
-  /* S13 13.2: off the lock's own list */
+  /* 17 Dec 2026: the guest board, the one page a stranger saw, is retired with the links */
   const WL95 = await import("../src/orders.js");
-  ok(!/\b(salt|oil)\b/i.test(boardText) && !WL95.wordsIn(boardText, WL95.PRODUCT_WORDS).length && (board95.match(/class="amb-thumb amb-thumb--ring amb-thumb--mark /g) || []).length === 2,   /* plan version 10 (03 Nov 2026): the board's heads are coins; 16 Nov 2026, the move to Ambient: the system's mark thumbs */
-    "the guest board draws two marks and writes neither name: " + JSON.stringify((boardText.match(/\b(salt|oil)\b/gi) || []).slice(0, 4)));
-  ok(/aria-label="Cube"/.test(board95) && /aria-label="Droplet"/.test(board95), "and each heading is named by its shape");
 
   /* ---- the app's name, the one name on the site ---- */
   const env95 = { STMT: new KV() };
@@ -24251,7 +23250,7 @@ await (async () => {
   const door95 = await (await stmtW95.fetch(new Request("https://k7m3p2.example/"), env95)).text();
   ok(/<title>Salt Counter<\/title>/.test(door95) && /content="Salt Counter"/.test(door95) && /Open the new Salt Counter icon/.test(door95),
     "the door's title, its iPhone app title and its tutorial all say the same one name");
-  ok(!/Salt Command/i.test(door95) && !/Salt Command/i.test(board95) && !/Salt Command/i.test(JSON.stringify(mf95)),
+  ok(!/Salt Command/i.test(door95) && !/Salt Command/i.test(JSON.stringify(mf95)),
     "and the desk's own name is on none of them");
 
   /* ---- no letterhead on a customer's statement ---- */
@@ -24544,23 +23543,7 @@ await (async () => {
       + JSON.stringify({ loose: loose8, checkRows: checkRows8.length }));
   } finally { try { dom8.window.close(); } catch (e) { /* best effort */ } }
 
-  /* ---- the guest board, as the Worker serves it: lettered marks, and the letter's face in its own styles ---- */
-  const RF8 = await import("../stmt/refs.js");
-  const genv8 = { STMT: new KV() };
-  await genv8.STMT.put("guestboard", JSON.stringify({ week: { label: "28 Sep 2026" },
-    products: BOOKS8.concat(["tin"]).map((product) => ({ product, unit: "unit", sizes: [{ q: 1, price: 10 }] })) }));
-  const g8 = await RF8.mintRef(genv8, { label: "f8" });
-  const gr8 = await W8.fetch(new Request("https://k7m3p2.example/g/" + g8.id), genv8), board8 = await gr8.text();
-  const gd8 = new JD8(board8).window.document, gm8 = census8(gd8);
-  const gcss8 = [...gd8.querySelectorAll("style")].map((s) => s.textContent).join("\n");
-  ok(gr8.status === 200 && gm8.length === 7 && gm8.filter((m) => !m.ring).map((m) => m.lets).join("") === "IGEVPK" && gm8.filter((m) => m.ring).every((m) => !m.lets)
-    && gm8.every((m) => m.px >= 20),
-    "the guest board draws its six books' marks with their letters, the Ring bare, none under 20px: " + JSON.stringify(gm8));
-  /* 17 Nov 2026, the move to Ambient (the third red fix): the board is Ambient's and draws the letter as the thumb's word in the device's own face (15 Nov 2026), so its
-     styles carry the thumb's word rule and its policy admits no face beyond its own */
-  ok(/\.amb-thumb__letter\s*\{[^}]*font-weight:\s*700/.test(gcss8) && /\.amb-thumb--mark\s*\{/.test(gcss8) && !/font-family: 'Geist Mono'/.test(gcss8)
-    && /font-src 'self'/.test(gr8.headers.get("content-security-policy") || ""),
-    "and the board's own styles carry the thumb's letter rule (22 Nov 2026: the letter inside the shape), whose face is the device's, and its policy lets its own files load");
+  /* 17 Dec 2026: the guest board is retired with the links */
 
   /* ---- the live statement: its marks are cards, lettered, none under 20px; an archive draws none ---- */
   const MS8 = await import("../tools/make_statements.mjs");
@@ -24587,59 +23570,6 @@ await (async () => {
       ({ px: +s.getAttribute("width"), ring: RING8.test(s.querySelector("path").getAttribute("d")), lets: [...s.querySelectorAll("text.plet")].map((t) => t.textContent).join("") })));
   const ibad8 = im8.filter((m) => m.px < 20 || (m.ring ? m.lets !== "" : m.lets.length !== 1));
   ok(im8.length > 3 && !ibad8.length, "and a new issue's table draws every mark lettered and none under 20px: " + JSON.stringify({ marks: im8.length, bad: ibad8.slice(0, 3) }));
-})();
-section("S8 8.2: the guest board ends with a next step, and every shut link answers one styled page");
-await (async () => {
-  /* 24 SEP 2026, stage 8 of the Counter redesign. The board named no way to order, and a shut link answered the
-     site's bare "Not found" in the browser's own face. Every shut kind is made here as the store holds it and
-     opened through the real Worker. */
-  const W = (await import("../stmt/worker.js")).default;
-  const RF = await import("../stmt/refs.js");
-  const kv = new KV(), env = { STMT: kv };
-  const g = (id, e) => W.fetch(new Request("https://k7m3p2.example/g/" + id), e || env);
-  await kv.put("guestboard", JSON.stringify({ week: { label: "21 Sep 2026" },
-    products: [{ product: "salt", unit: "unit", sizes: [{ q: 1, price: 150 }, { q: 2.5, price: 350 }] }] }));
-  const open = await RF.mintRef(env, { label: "open" });
-  const waiting = await RF.mintRef(env, { introducer: "abcd-efgh", by: "abcd-efgh" });
-  const declined = await RF.mintRef(env, { introducer: "abcd-efgh", by: "abcd-efgh" });
-  await RF.setRef(env, declined.id, { approved: false, declined: true });
-  const withdrawn = await RF.mintRef(env, { label: "gone" });
-  await RF.revokeRef(env, withdrawn.id, true);
-
-  /* ---- the board ENDS with the next step, after the last price ---- */
-  const r0 = await g(open.id), board = await r0.text();
-  const next = "To order, reply to the person who sent you this link.";
-  /* 17 Nov 2026, the move to Ambient (the third red fix): each book is a list of settings rows (not a table) and the next step is the last notice of the shell */
-  const at = board.indexOf(next), lastTable = board.lastIndexOf("</ul>");
-  ok(r0.status === 200 && lastTable >= 0 && at > lastTable && board.slice(at + next.length) === "</span></div></div></main></div></body></html>",
-    "the guest board ends with what to do next, after the last price: " + JSON.stringify(board.slice(-90)));
-  const words0 = board.replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]*>/g, " ");
-  ok(!/salt command|\bsalt\b|\bcounter\b/i.test(words0), "and the words carry no brand and no product");   /* 19 Oct 2026: encounter is not the counter */
-
-  /* ---- every shut kind: one page, the board's look, the same words ---- */
-  const kinds = [["an id nobody holds", "zzzz-zzzz", env], ["a malformed id", "nope", env], ["a withdrawn link", withdrawn.id, env],
-    ["a declined link", declined.id, env], ["a link waiting on him", waiting.id, env], ["a site with no store", open.id, {}],
-    ["a link with more after it", open.id + "/x", env]];
-  const got = [];
-  for (const [what, id, e] of kinds) {
-    const r = await g(id, e);
-    got.push({ what, status: r.status, type: r.headers.get("content-type") || "", csp: r.headers.get("content-security-policy") || "", body: await r.text() });
-  }
-  const nonceOf = (x) => (/<style nonce="([A-Za-z0-9]+)">/.exec(x.body) || [])[1] || "";
-  const bad = got.filter((x) => !(x.status === 404 && /^text\/html/.test(x.type) && /script-src 'none'/.test(x.csp)
-    && nonceOf(x) && x.csp.includes("'nonce-" + nonceOf(x) + "'")));
-  ok(!bad.length, "every shut kind is a 404 page styled under the board's own policy: "
-    + JSON.stringify(bad.map((x) => [x.what, x.status, x.type, x.body.slice(0, 20)])));
-  const bare = got.map((x) => x.body.split('nonce="' + (nonceOf(x) || "none") + '"').join(""));
-  ok(new Set(bare).size === 1 && bare[0].length > 1000,
-    "and it is ONE page, byte for byte but its nonce, so the door says nothing about which it was: "
-    + JSON.stringify(got.map((x, i) => [x.what, bare[i].length])));
-  ok(/This link is not open/.test(bare[0]) && /Ask the person who sent it to you[.]/.test(bare[0])
-    && /name="viewport"/.test(bare[0]) && !/url[(][/]fonts[/]/.test(bare[0]) && /<body class="amb">/.test(bare[0]) && !/Not found/.test(bare[0]),
-    "it says the link is not open and whom to ask, with a viewport, on Ambient (the device's own face, 15 Nov 2026), never the bare Not found");
-  ok(bare[0] !== board.split('nonce="' + nonceOf({ body: board }) + '"').join(""), "and an open link is still its board, the control");
-  ok(/<title>Link not open<\/title>/.test(bare[0]) && !/Price list/.test(bare[0]) && /<title>Price list<\/title>/.test(board),
-    "the shut page's tab says the link is not open, never Price list, and the board's still says Price list");
 })();
 section("S8 8.3: the reward line on an associate's card says how to take it, and only where there is some to take");
 await (async () => {
@@ -24821,7 +23751,7 @@ await (async () => {
   const named = [...new Set(own.filter((s) => /^[a-z]+\.[A-Za-z0-9-]+$/.test(s) && pre.has(s.split(".")[0])))];
   const x = (a, ...rest) => rest.reduce((acc, b) => acc.flatMap((p) => b.map((q) => p + q)), a);
   const built = [].concat(x(["dev."], ["phone", "computer"]), x(["place."], ["home", "prices", "order", "stmt", "card"]),
-    x(["rew."], ["held", "ask", "none"], ["", "P"]), x(["lnk.opened"], ["1", "N"], ["", "Last"]),
+    x(["rew."], ["held", "ask", "none"], ["", "P"]),
     x(["hist."], ["paid", "sent", "chose"], ["", "By"]), ["hist.delivered", "hist.collected"],
     x(["oh."], ["deliverTo", "deliver", "collect"], ["", "F"]), x(["pw.", "hc.still"], ["WithYou", "Part", "CashArrives", "CashCollect", "NowArrives", "NowCollect", "Prepay"]), ["pw.DueNow"],
     x(["due."], ["", "first"], ["Late", "Today", "Tomorrow", "InN"]), x(["part.", "part.rest"], ["Got", "Ordered", "Bare"], ["", "F"]),
@@ -25108,19 +24038,17 @@ await (async () => {
   ok(!/'lang'|LIVE|LANG\b|\/lang/.test(SW.SW_JS) && SW.swScript(["en", "ms"]) === SW.SW_JS,
     "the service worker as served words its banner in English and reads no language from the Cache");
 })();
-section("S13 13.1: every page of the Counter is kept out of the translator, Salt Admin's and a guest's included");
+section("S13 13.1: every page of the Counter is kept out of the translator, Salt Admin's included");
 await (async () => {
   /* 24 SEP 2026, his decision D12: on a phone set to another language Chrome offers to translate the page, and accepting
      sends an opened statement to a translation service. Each page as it is served, and his own as the route builds it. */
   const W = (await import("../stmt/worker.js")).default;
   const P = await import("../stmt/page.js");
-  const RF = await import("../stmt/refs.js");
   const env = { STMT: new KV() };
   const get = async (p) => (await W.fetch(new Request("https://k7m3p2.example" + p), env)).text();
-  const open = await RF.mintRef(env, { label: "open" });
+  /* 17 Dec 2026: the guest board is retired with the links; a link to one answers the shut page */
   const pages = [["the door", await get("/")], ["the door with a username", await get("/?u=abcd-efgh")],
-    ["a sign-in link", await get("/s/" + "a".repeat(24))], ["a guest board", await get("/g/" + open.id)],
-    ["a shut link", await get("/g/zzzz-zzzz")], ["Salt Admin", P.landingPage("", "n131", { master: "m131", accounts: [] })]];
+    ["a sign-in link", await get("/s/" + "a".repeat(24))], ["a shut link", await get("/g/zzzz-zzzz")], ["Salt Admin", P.landingPage("", "n131", { master: "m131", accounts: [] })]];
   /* 15 Nov 2026, the move to Ambient: no theme on the root, the device choosing light or dark */
   const root = /^<!DOCTYPE html>\n<html lang="en" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate">/;
   const off = pages.filter(([, h]) => !root.test(h)).map(([w, h]) => w + ": " + h.slice(0, 80));
@@ -25174,104 +24102,6 @@ await (async () => {
   const off = lines.filter((x) => (x.refuse ? !/names a level/.test(siteWords(x.t)) : siteWords(x.t) !== ""));
   ok(lines.length >= 10 && !off.length,
     "every English level word is refused by the Worker's lock, and every product word is left alone by it: " + JSON.stringify(off.slice(0, 6).map((x) => x.t)));
-})();
-section("S13 fix: an associate's page closed while Rewards' links are on their way throws nothing after it");
-await (async () => {
-  /* 25 SEP 2026: S8 8.3 closed its associate's page while loadMyLinks was still reading /my/refs, and the answer drew
-     Rewards on a window with no document; the throw took the whole shard down in the next section's time (twice in this
-     stage's suite runs). 28 Sep 2026: jsdom from 30.1.0 keeps a closed window's document, so the late draw lands there,
-     unseen, and the guard drawCard carried could never fire; it is gone, and what is held is that the landing throws
-     nothing. Forced state: the site's answer to the links held back until the page has closed, and the wait is for the
-     page's own work to finish (pageWork), never a fixed time. */
-  const { landingPage } = await import("../stmt/page.js");
-  const C = await import("../tools/stmt-crypto.mjs");
-  const { webcrypto } = await import("node:crypto");
-  const { JSDOM } = await import("jsdom");
-  const u = "abcd-efgh", pass = "2345-6789-abcd-efgh", ck = await C.contentKey("s13-links", u);
-  const body = { ok: true, assoc: true, wrap: await C.wrapKey(pass, ck), session: "sessNaaaaaaaaaaaaaaaaaaaaaaa",
-    env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>Statement</p>" }] })) };
-  const st = { asked: false, release: null, landed: false, errs: [] };
-  const onErr = (e) => st.errs.push(String((e && e.message) || e));
-  process.on("unhandledRejection", onErr); process.on("uncaughtException", onErr);
-  let work = null;
-  const dom = new JSDOM(landingPage(u, "n13l", null), { url: "https://site.test/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
-    try { Object.defineProperty(win, "crypto", { value: webcrypto, configurable: true }); } catch (e) { win.crypto = webcrypto; }
-    win.scrollTo = () => {};
-    win.fetch = async (path) => { const p = String(path);
-      if (p === "/my/refs") { st.asked = true; await new Promise((r) => { st.release = r; }); }
-      const j = p === "/open" ? body : p === "/orders" ? { ok: true, orders: [] } : p === "/my/refs" ? { ok: true, refs: [], max: 3 } : { ok: true };
-      return { ok: true, status: 200, json: async () => { if (p === "/my/refs") st.landed = true; return j; } }; };
-    work = pageWork(win);
-  } });
-  const W = dom.window, D = W.document;
-  try {
-    D.getElementById("pw").value = pass;
-    D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
-    for (let i = 0; i < 400 && !st.asked; i++) await new Promise((r) => setTimeout(r, 20));
-    ok(st.asked, "signed in as an associate, Rewards reads its links from the site");
-    W.close();
-    st.release();
-    ok(await work.quiet() && st.landed, "the links land after the page has closed, and the page finishes with them");
-    ok(!st.errs.length, "and nothing they do throws: " + JSON.stringify(st.errs));
-  } finally {
-    if (st.release) st.release();
-    try { W.close(); } catch (e) { /* closed above */ }
-    process.off("unhandledRejection", onErr); process.off("uncaughtException", onErr);
-  }
-})();
-section("v699: a standing link needs no board of its own, so minting one between publishes can never be wrong");
-await (async () => {
-  /* THE HOLE v696 LEFT, ITS OWN SHAPE. The standing links are minted the first time he opens the Links panel, and their boards were
-     written per link by the publish, so a link minted since the last publish had no board and fell back to another's, silently.
-     18 Oct 2026: THE LEVELS ARE GONE. There is ONE guest board, `guestboard`, and one standing link for strangers; every link,
-     standing, introduced or minted since the publish, reads that board, so nothing is published per link. */
-  const stmtW98 = (await import("../stmt/worker.js")).default;
-  const R98 = await import("../stmt/refs.js");
-  const kv98 = new KV(), env98 = { STMT: kv98 };
-  await kv98.put("guestboard", JSON.stringify({ week: { label: "14 Sep 2026" },
-    products: [{ product: "salt", name: "Salt", unit: "unit", sizes: [{ q: 1, price: 101 }] }] }));
-  const open98 = async (id) => (await stmtW98.fetch(new Request("https://k7m3p2.example/g/" + id), env98)).text();
-  const priceOf = (html) => { const m = /RM\s*([0-9,]+)/.exec(html.replace(/<[^>]*>/g, " ")); return m ? +m[1].replace(/,/g, "") : null; };
-
-  const one = await R98.ensureStanding(env98), again = await R98.ensureStanding(env98);
-  ok(one && one.standing === true && again.id === one.id && (await R98.listRefs(env98)).length === 1
-    && !("level" in one) && !("tier" in one),
-    "the one standing link is minted once, ensured again as the same id, and carries no level or tier");
-  ok(priceOf(await open98(one.id)) === 101, "and it serves the guest board with nothing published under its id");
-  ok((await kv98.list({ prefix: "gboard:" })).keys.length === 0 && (await kv98.list({ prefix: "tboard:" })).keys.length === 0,
-    "nothing at all is written per link: there is no gboard: or tboard: key in the store");
-
-  /* an old standing record, from the five: it is adopted as the standing link, and none is made over it */
-  const kvOld = new KV(), envOld = { STMT: kvOld };
-  await kvOld.put("guestboard", await kv98.get("guestboard"));
-  const oldRec = { id: "ttnm-m2c3", tier: 2, introducer: null, level: "Titanium", standing: true, approved: true, label: "Titanium",
-    made: "2026-09-18T00:00:00.000Z", by: "standing", opens: 3, first: null, last: null, revoked: false };
-  await kvOld.put("g:" + oldRec.id, JSON.stringify(oldRec));
-  const adopted = await R98.ensureStanding(envOld);
-  ok(adopted.id === oldRec.id && (await R98.listRefs(envOld)).length === 1 && priceOf(await (await stmtW98.fetch(new Request("https://k7m3p2.example/g/" + oldRec.id), envOld)).text()) === 101,
-    "a standing link from the five is adopted as the standing link, none is minted over it, and it opens the one board");
-
-  /* the introducer links of v658 read the same board: it no longer depends on who handed it out */
-  const intro98 = await R98.mintRef(env98, { introducer: "abcd-efgh", label: "a shop" });
-  ok(priceOf(await open98(intro98.id)) === 101 && !("level" in intro98) && !("tier" in intro98) && intro98.standing === false,
-    "a link that names an introducer reads the same board, and carries no level");
-  const fresh98 = await R98.mintRef(env98, { introducer: "abcd-efgh", label: "minted since the publish" });
-  ok(priceOf(await open98(fresh98.id)) === 101, "and one minted since the last publish reads it too");
-
-  /* a store with no board written at all: a page, never a refusal or a throw */
-  const kvNo = new KV();
-  await kvNo.put("g:" + one.id, JSON.stringify(one));
-  ok((await stmtW98.fetch(new Request("https://k7m3p2.example/g/" + one.id), { STMT: kvNo })).status === 200,
-    "with no board written yet a link answers a page and not a refusal");
-
-  /* THE PUBLISH WRITES THE ONE BOARD, AND THE HOURLY RUN RETIRES NOBODY */
-  const PUBSRC = readFileSync(join(REPO, "tools", "stmt-publish.mjs"), "utf8");
-  ok(/plan\.puts\.push\(\{ key: "guestboard", value: JSON\.stringify\(guestBoard\(bookNow, pricing, new Date\(\)\)\) \}\);/.test(PUBSRC),
-    "the publish writes the one guest board under guestboard, from the same snapshot the sealed lists are struck from");
-  const { planPublish } = await import("../tools/stmt-publish.mjs");
-  ok(/const retire = !\(opts && opts\.noRetire\);/.test(PUBSRC) && /if \(r\.records\.length && retire\)/.test(PUBSRC),
-    "the retirement is behind a flag the hourly run clears");
-  ok(planPublish.length === 8, "planPublish takes the options object that carries it");
 })();
 section("26 Sep 2026: the statements publish reads the links in one bulk get and lists nothing on the hourly run, publishing the same records");
 await (async () => {
@@ -25366,8 +24196,8 @@ await (async () => {
     const sP = site0(), cP = [], saidP = await run55(["--no-retire"], wr55(sP, new Map(), cP), K55);
     const boards = [...sP.keys()].filter((k) => /^(g|t)?board:|^guestboard$|^tiers$/.test(k)).sort();
     const gb = (() => { try { return JSON.parse(sP.get("guestboard")); } catch (e) { return null; } })();
-    ok(saidP.includes("returned") && boards.join() === "guestboard" && gb && gb.products.length > 0 && !("introducer" in gb) && !("levels" in gb),
-      "the priced hourly run writes the one guest board and no board per link, per level or per introducer, and no level names: "
+    ok(saidP.includes("returned") && boards.join() === "" && gb === null,
+      "the priced hourly run writes no guest board (the links went 17 Dec 2026) and no board per link, per level or per introducer: "
       + boards.join() + " " + saidP.slice(-1));
     /* Counter A step 0.3 (06 Dec 2026): and the level's one bulk read before any work and its delete before the write; this stub's
        wrangler answers a missing key with no 404 in its words, so every run here reads as a failed read and records no level */
@@ -27127,266 +25957,6 @@ await (async () => {
     "and an OPEN one wakes him in the morning, which nothing did before: " + JSON.stringify(loud.sent));
   const broken = await tick8([{ doc: "not json at all" }]);
   ok(broken.sent.length === 0, "a row that will not parse is not read as an open refund, and does not throw");
-})();
-section("v709: an associate mints their own link, it is shut until he approves it, and he may approve or decline it");
-await (async () => {
-  /* HIS INSTRUCTION OF 18 SEP 2026: "if they want to refer to a customer, they will be able to mint
-     their own link, just like how I'd choose a customer and generate the link. It will need to be
-     approved by me, and I can choose to change price tier if need be."
-     PENDING MEANS SHUT FROM THE MOMENT IT EXISTS, because the id IS the credential and they could
-     hand it out the second they made it. And the test is `approved === false`, never `!approved`:
-     no link already in the store carries the field, and a pending, a withdrawn and an unknown id
-     all answer the same 404, so the loose test would shut every link he has handed out, silently. */
-  const stmtW9 = (await import("../stmt/worker.js")).default;
-  const R9 = await import("../stmt/refs.js");
-  const C9 = await import("../tools/stmt-crypto.mjs");
-
-  const kv9 = new KV();
-  await kv9.put("guestboard", JSON.stringify({ products: [{ product: "salt", name: "Salt", unit: "unit", sizes: [{ q: 1, price: 101 }] }] }));
-  const mk9 = async (isAssoc) => {
-    const u = C9.newUsername(), pw = C9.newPassword(), ck = await C9.contentKey("s9", u);
-    const rec = { u, issued: "2026-09-01", verifier: await C9.makeVerifier(pw), wrap: await C9.wrapKey(pw, ck),
-      env: await C9.encryptWith(ck, JSON.stringify({ statements: [] })) };
-    if (isAssoc) rec.assoc = true;
-    await kv9.put("u:" + u, JSON.stringify(rec));
-    const o = await (await stmtW9.fetch(new Request("https://k7m3p2.example/open", { method: "POST",
-      headers: { "content-type": "application/json" }, body: JSON.stringify({ u, password: pw }) }), { STMT: kv9 })).json();
-    return { u, pw, session: o.session };
-  };
-  const A9 = await mk9(true), B9 = await mk9(false);
-  const env9 = { STMT: kv9 };
-  const my = (p, s9, body) => stmtW9.fetch(new Request("https://k7m3p2.example" + p, Object.assign(
-    { headers: Object.assign({ "X-Stmt-Session": s9 }, body ? { "content-type": "application/json" } : {}) },
-    body ? { method: "POST", body: JSON.stringify(body) } : {})), env9);
-  const guest = (id) => stmtW9.fetch(new Request("https://k7m3p2.example/g/" + id), env9);
-
-  /* ---- only an associate, and only on a session ---- */
-  ok((await my("/my/refs", "")).status === 401 && (await my("/my/refs", B9.session)).status === 404,
-    "no session is refused and a customer who is not an associate is not told the route exists");
-  const made = await (await my("/my/refs", A9.session, {})).json();
-  ok(made.ok && made.ref.state === "waiting" && R9.REF_RE.test(made.ref.id),
-    "an associate mints one and it is waiting, not open: " + JSON.stringify(made.ref && made.ref.state));
-  ok(made.ref.url && !("label" in made.ref) && !("introducer" in made.ref) && !("level" in made.ref) && !("by" in made.ref),
-    "and they are handed where it points and nothing of his: no label, no introducer, no level, no minter");
-  /* AND NOTHING A CUSTOMER TYPED REACHES THE STORE. A label is his note, and one written here would
-     be the first plaintext anybody but him has put into this site's store. */
-  const stored9 = JSON.parse(await kv9.get("g:" + made.ref.id));
-  ok(stored9.label === "" && stored9.by === A9.u && stored9.introducer === A9.u && stored9.standing === false,
-    "the record keeps who minted it and no label at all: " + JSON.stringify({ label: stored9.label, standing: stored9.standing }));
-
-  /* ---- SHUT, FROM THE MOMENT IT EXISTS ---- */
-  ok((await guest(made.ref.id)).status === 404,
-    "the guest door refuses it while it waits, with the same 404 an id that never existed gets");
-  /* an old record with no `approved` field at all must keep working */
-  const old9 = await R9.mintRef(env9, { introducer: "abcd-efgh", label: "an old one" });
-  const raw9 = JSON.parse(await kv9.get("g:" + old9.id)); delete raw9.approved;
-  await kv9.put("g:" + old9.id, JSON.stringify(raw9));
-  ok((await guest(old9.id)).status === 200,
-    "and a link minted before this version, carrying no such field at all, still opens: the test is === false and never !approved");
-
-  /* ---- his word ---- */
-  const allOf = async (path, body) => (await stmtW9.fetch(new Request("https://k7m3p2.example" + path, { method: "POST",
-    headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) }), { STMT: kv9, ACCESS_TEAM: "", ACCESS_AUD: "" })).status;
-  ok(await allOf("/all/refs/" + made.ref.id + "/approve") === 401,
-    "approving is behind Access, like every other thing of his");
-
-  /* HIS OWN ROUTES, DRIVEN BEHIND A REAL TOKEN, because approve, decline and the tier he sets are
-     the whole of his half and none of them is tested by calling the store directly. */
-  const realFetch9 = globalThis.fetch;
-  const TEAM9 = "maakmal", AUD9 = "aud-9", KID9 = "kid-9";
-  const kp9 = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048,
-    publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-  const pub9 = await crypto.subtle.exportKey("jwk", kp9.publicKey);
-  globalThis.fetch = async (u) => {
-    if (String(u) === "https://" + TEAM9 + ".cloudflareaccess.com/cdn-cgi/access/certs")
-      return new Response(JSON.stringify({ keys: [{ ...pub9, kid: KID9, kty: "RSA" }] }));
-    throw new Error("the Access gate reached for " + u);
-  };
-  const b64u9 = (b) => Buffer.from(b).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  const envAll = { STMT: kv9, ACCESS_TEAM: TEAM9, ACCESS_AUD: AUD9 };
-  let his = async () => 0;
-  try {
-    const claims = { iss: "https://" + TEAM9 + ".cloudflareaccess.com", aud: [AUD9], email: "maakmal97@icloud.com", exp: Math.floor(Date.now() / 1000) + 600 };
-    const h = b64u9(JSON.stringify({ alg: "RS256", kid: KID9, typ: "JWT" })), c = b64u9(JSON.stringify(claims));
-    const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp9.privateKey, new TextEncoder().encode(h + "." + c));
-    const tok9 = h + "." + c + "." + b64u9(new Uint8Array(sig));
-    his = async (path, body) => stmtW9.fetch(new Request("https://k7m3p2.example" + path, Object.assign(
-      { headers: Object.assign({ "cf-access-jwt-assertion": tok9 }, body ? { "content-type": "application/json" } : {}) },
-      body ? { method: "POST", body: JSON.stringify(body) } : { method: body === undefined ? "GET" : "POST" })), envAll);
-
-    const listed = await (await his("/all/refs")).json();
-    ok(listed.ok && !("tiers" in listed) && listed.refs.filter((r) => r.standing).length === 1,
-      "his listing carries no tier names, and holds the one standing link");
-    const dec = await (await his("/all/refs/" + made.ref.id + "/decline", {})).json();
-    /* D13, 24 SEP 2026: DECLINE IS ITS OWN STATE. It wrote approved:false, the pending state itself,
-       so the associate read "waiting" for ever; it keeps that (the door stays shut by the one test)
-       and adds `declined`, which the associate reads as declined and never as waiting. */
-    const st9 = ((await (await my("/my/refs", A9.session)).json()).refs.find((r) => r.id === made.ref.id) || {}).state;
-    ok(dec.ok && dec.ref.approved === false && dec.ref.declined === true && st9 === "declined" && (await guest(made.ref.id)).status === 404,
-      "he may decline one: it is declined, not waiting, to the associate, and it stays shut: " + st9);
-    const app = await (await his("/all/refs/" + made.ref.id + "/approve", {})).json();
-    ok(app.ok && app.ref.approved === true && app.ref.declined === false && (await guest(made.ref.id)).status === 200,
-      "and approving it opens it, quoting the board it would have quoted all along");
-    /* THE LEVEL ROUTE IS GONE: a link has no level to set, and a request for one finds no route. */
-    const lvl9 = await his("/all/refs/" + made.ref.id + "/level", { level: "Gold" });
-    ok(lvl9.status === 404 && !("level" in JSON.parse(await kv9.get("g:" + made.ref.id))),
-      "there is no route to pin a level on a link, and none is written: " + lvl9.status);
-  } finally { globalThis.fetch = realFetch9; }
-
-  /* ---- the one board, and the one standing link ---- */
-  const priceOf = async (id) => { const h = (await (await guest(id)).text()).replace(/<[^>]*>/g, " ");
-    const m = /RM\s*([0-9,]+)/.exec(h); return m ? +m[1].replace(/,/g, "") : null; };
-  ok((await priceOf(made.ref.id)) === 101, "an approved associate's link opens the one guest board");
-  const approved9 = JSON.parse(await kv9.get("g:" + made.ref.id));
-  ok(approved9.standing !== true && !("level" in approved9) && !("tier" in approved9),
-    "and carries no level, and is NOT the standing link: standing stays false, or ensureStanding would adopt it as the one he hands to strangers");
-  ok((await R9.ensureStanding(env9)).standing === true && (await R9.listRefs(env9)).filter((r) => r.standing).length === 1,
-    "and the standing link is still exactly one after an associate has minted and he has approved");
-
-  /* ---- their own, and nobody else's ---- */
-  const theirs = await (await my("/my/refs", A9.session)).json();
-  ok(theirs.refs.length === 1 && theirs.refs[0].id === made.ref.id && theirs.max === R9.MAX_PER_ASSOC,
-    "an associate sees the links they minted and not the ones he did: " + theirs.refs.length);
-  const C9b = await mk9(true);
-  ok((await (await my("/my/refs/" + made.ref.id + "/revoke", C9b.session, {})).json().catch(() => ({}))) &&
-    (await my("/my/refs/" + made.ref.id + "/revoke", C9b.session, {})).status === 404,
-    "and one associate cannot withdraw another's, which is not told apart from an id that does not exist");
-
-  /* ---- the cap, shaped like the open-order cap ---- */
-  for (let i = 0; i < R9.MAX_PER_ASSOC; i++) await my("/my/refs", C9b.session, {});
-  const over = await (await my("/my/refs", C9b.session, {})).json();
-  ok(over.ok === false && /withdraw one/.test(over.error || ""),
-    "a cap refuses the one past it, in plain words: " + JSON.stringify(over.error));
-  ok((await refsBy9(env9, C9b.u)).length === R9.MAX_PER_ASSOC, "and the store holds exactly the cap, not one more");
-  async function refsBy9(e, u) { return R9.refsBy(e, u); }
-
-  const page9 = await (await stmtW9.fetch(new Request("https://k7m3p2.example/"), env9)).text();
-  /* ---- THE PANEL, DRIVEN. Reading the page's source proves the code is there; it proves nothing
-     about the panel loading, drawing or minting, which is the half a reader actually uses. ---- */
-  const { JSDOM: JD9 } = await import("jsdom");
-  const wc9 = crypto;
-  const u9 = "abcd-efgh", pass9 = "fixture-pass-709", ck9 = await C9.contentKey("s9", u9);
-  const cardDoc = { at: "2026-09-18T00:00:00Z", products: [{ product: "salt", name: "Salt", unit: "unit",
-    summary: { bought: 100, soldFor: 0, onward: 0, introduced: 0, referred: 0 },
-    reward: null, lines: [{ date: "2026-09-01", kind: "own", qty: 1, rm: 100 }] }] };
-  const body9 = { ok: true, assoc: true, wrap: await C9.wrapKey(pass9, ck9), session: "sess-709-abcdefghij",
-    env: await C9.encryptWith(ck9, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })),
-    card: Object.assign({ at: cardDoc.at }, await C9.encryptWith(ck9, JSON.stringify(cardDoc))) };
-  let served = [{ id: "aaaa-bbbb", url: "https://site.test/g/aaaa-bbbb", qr: "data:image/svg+xml,x",
-    made: "2026-09-18T00:00:00Z", opens: 0, last: null, state: "waiting" }];
-  const posted = [];
-  const dom9 = new JD9(page9, { url: "https://site.test/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
-    try { Object.defineProperty(win, "crypto", { value: wc9, configurable: true }); } catch (e) { win.crypto = wc9; }
-    if (!win.TextEncoder) win.TextEncoder = TextEncoder;
-    if (!win.TextDecoder) win.TextDecoder = TextDecoder;
-    win.fetch = async (path, init) => {
-      const q = String(path);
-      if (q === "/open") return { ok: true, status: 200, json: async () => body9 };
-      if (q === "/my/refs" && init && init.method === "POST") {
-        posted.push(q);
-        served = served.concat([{ id: "cccc-dddd", url: "https://site.test/g/cccc-dddd", qr: "data:image/svg+xml,y",
-          made: "2026-09-18T01:00:00Z", opens: 0, last: null, state: "waiting" }]);
-        return { ok: true, status: 200, json: async () => ({ ok: true, ref: served[served.length - 1] }) };
-      }
-      if (q === "/my/refs") return { ok: true, status: 200, json: async () => ({ ok: true, refs: served, max: 10 }) };
-      return { ok: false, status: 404, json: async () => ({ ok: false }) };
-    };
-  } });
-  try {
-    const d9 = dom9.window.document;
-    d9.getElementById("un").value = u9; d9.getElementById("pw").value = pass9;
-    d9.getElementById("f").dispatchEvent(new dom9.window.Event("submit", { bubbles: true, cancelable: true }));
-    for (let i = 0; i < 150 && d9.getElementById("tCard").hidden; i++) await new Promise((r) => setTimeout(r, 100));
-    d9.querySelector('button[data-t="card"]').click();
-    for (let i = 0; i < 60 && !/Your links/.test(d9.getElementById("pCard").textContent); i++) await new Promise((r) => setTimeout(r, 50));
-    const txt9 = () => d9.getElementById("pCard").textContent;
-    ok(/Your links/.test(txt9()) && [...d9.querySelectorAll("#pCard .glink .amb-row__sub")].some((x) => x.textContent.startsWith("Waiting")),   /* 17 Nov 2026, the move to Ambient (the second red fix): the state is the first word of the row's sub line */
-      "the panel loads their links and says the one waiting is waiting: " + JSON.stringify(txt9().slice(0, 60)));
-    ok(!/https:\/\/site\.test\/g\/aaaa-bbbb/.test(txt9()),
-      "and a link that is still waiting shows no address at all, because nothing can open it yet");
-    const mkBtn = [...d9.querySelectorAll("#pCard button")].find((b) => b.textContent === "Make a link");
-    ok(!!mkBtn, "there is a button to make one while they are under the cap");
-    mkBtn.click();
-    for (let i = 0; i < 60 && served.length < 2; i++) await new Promise((r) => setTimeout(r, 50));
-    for (let i = 0; i < 60 && (d9.querySelectorAll("#pCard .glink").length < 2); i++) await new Promise((r) => setTimeout(r, 50));
-    ok(posted.length === 1 && d9.querySelectorAll("#pCard .glink").length === 2,
-      "a tap mints one through their own route and the panel redraws with it: " + d9.querySelectorAll("#pCard .glink").length);
-  } finally { try { dom9.window.close(); } catch (e) { /* best effort */ } }
-
-  /* ---- the page carries the panel, gated, and names no tier ---- */
-  ok(/function drawMyLinks\(into\)/.test(page9) && /'\/my\/refs'/.test(page9),
-    "the panel travels in the page every customer gets, because the owner's script is his alone and the door is served before anybody signs in");
-  /* SCOPED TO THE PANEL ITSELF. The page has named the five levels in a lookup since v659 so the
-     MARK can be drawn, and a comment names the owner's file while saying a customer never gets it;
-     neither is rendered. What matters is that THIS panel names no tier and draws none of his. */
-  /* S8 8.1: from the state words, which lead the panel, to the end of its drawing */
-  const panel9 = page9.slice(page9.indexOf("var LINK_STATE="), page9.indexOf("async function loadMyLinks()"));
-  const WL9 = await import("../src/orders.js");
-  /* S13 13.3: the panel names its words by key, so its words are read off the table's lnk. keys with it */
-  const lw9 = Object.entries((await import("../stmt/words.js")).EN).filter(([k]) => /^lnk\./.test(k)).map(([, v]) => v).join(" | ");
-  ok(page9.indexOf("var LINK_STATE=") > 0 && /'lnk\.waiting'/.test(panel9) && /Waiting/.test(lw9) && !/Titanium|Platinum|Gold|Silver|Bronze|Ambassador/.test(panel9 + lw9),
-    "it tells them it is waiting and names no tier, which a customer's page never does");
-  ok(!/drawLinks\(/.test(page9) && !/getElementById\('glist'\)/.test(page9) && !/\/all\/refs/.test(page9),
-    "and nothing of his links panel is in it: not the drawing, not its element, not his route");
-})();
-section("Stress R2 (11 Oct 2026): a Withdraw that fails says so under the links in the customer's words, and a Withdraw that works clears the line");
-await (async () => {
-  /* The stress triage's R2. Withdraw wrote a line only for a dropped connection (status 0), so a server error or a refusal
-     said nothing and the link stayed live under the customer's eyes: an access-control tap that looked as if it had worked.
-     Make a link, two lines below it, says any failure; Withdraw now does too, and a success takes the line away. */
-  const { landingPage } = await import("../stmt/page.js");
-  const C = await import("../tools/stmt-crypto.mjs");
-  const { webcrypto } = await import("node:crypto");
-  const { JSDOM } = await import("jsdom");
-  const u = "abcd-efgh", pass = "fixture-pass-r2", ck = await C.contentKey("s9r2", u);
-  const cardDoc = { at: "2026-09-18T00:00:00Z", products: [{ product: "salt", name: "Salt", unit: "unit",
-    summary: { bought: 100, soldFor: 0, onward: 0, introduced: 0, referred: 0 }, reward: null, lines: [{ date: "2026-09-01", kind: "own", qty: 1, rm: 100 }] }] };
-  const body = { ok: true, assoc: true, wrap: await C.wrapKey(pass, ck), session: "sess-r2-abcdefghij",
-    env: await C.encryptWith(ck, JSON.stringify({ statements: [{ issued: "2026-09-01", label: "September", body: "<p>x</p>" }] })),
-    card: Object.assign({ at: cardDoc.at }, await C.encryptWith(ck, JSON.stringify(cardDoc))) };
-  let state = "open", mode = "500", work;
-  const revokes = [];
-  const dom = new JSDOM(landingPage(u, "nr2", null), { url: "https://site.test/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
-    try { Object.defineProperty(win, "crypto", { value: webcrypto, configurable: true }); } catch (e) { win.crypto = webcrypto; }
-    win.scrollTo = () => {};
-    win.fetch = async (path) => { const q = String(path);
-      const ans = (status, j) => ({ ok: status < 300, status, json: async () => j });
-      if (q === "/open") return ans(200, body);
-      if (q === "/orders") return ans(200, { ok: true, orders: [] });
-      if (q === "/my/refs") return ans(200, { ok: true, max: 10, refs: [{ id: "aaaa-bbbb", url: "https://site.test/g/aaaa-bbbb", qr: "data:image/svg+xml,x",
-        made: "2026-09-18T00:00:00Z", opens: 2, last: "2026-09-19T00:00:00Z", state }] });
-      if (q === "/my/refs/aaaa-bbbb/revoke") { revokes.push(mode);
-        if (mode === "offline") throw new Error("offline");
-        if (mode === "500") return ans(500, { ok: false });
-        if (mode === "404") return ans(404, { ok: false, error: "not found" });
-        state = "withdrawn"; return ans(200, { ok: true }); }
-      return ans(404, { ok: false }); };
-    work = pageWork(win);
-  } });
-  const W = dom.window, D = W.document;
-  const until = async (f) => { for (let i = 0; i < 200 && !f(); i++) await new Promise((r) => setTimeout(r, 25)); return f(); };
-  const card = () => D.getElementById("pCard").textContent;
-  const withdraw = () => [...D.querySelectorAll("#pCard button")].filter((b) => b.textContent === "Withdraw");
-  const tap = async (m) => { mode = m; const n = revokes.length; withdraw()[0].click(); D.getElementById("ynGo").click(); await until(() => revokes.length > n); await work.quiet(); };
-  try {
-    D.getElementById("un").value = u; D.getElementById("pw").value = pass;
-    D.getElementById("f").dispatchEvent(new W.Event("submit", { bubbles: true, cancelable: true }));
-    await until(() => !D.getElementById("tCard").hidden);
-    D.querySelector('button[data-t="card"]').click();
-    await until(() => withdraw().length === 1); await work.quiet();
-    ok(withdraw().length === 1 && /Open/.test(card()), "the fixture: one open link, with Withdraw beside it: " + JSON.stringify(card().slice(0, 120)));
-    await tap("500");
-    ok(/The site is busy just now\. Try again in a minute\./.test(card()) && withdraw().length === 1,
-      "a Withdraw the site answers with a server error says so under the links, and the link is still listed with Withdraw beside it: " + JSON.stringify(card()));
-    await tap("404");
-    ok(/That link was not withdrawn\./.test(card()) && !/busy just now/.test(card()),
-      "a refusal that carries no words of its own says the link was not withdrawn, and the last line is replaced: " + JSON.stringify(card()));
-    await tap("offline");
-    ok(/Not sent\. Check your connection and try again\./.test(card()), "and a dropped connection still says Not sent, as it did: " + JSON.stringify(card()));
-    await tap("ok");
-    ok(/Withdrawn/.test(card()) && !/not withdrawn|busy just now|Not sent/.test(card()) && withdraw().length === 0,
-      "a Withdraw that works shows the link withdrawn and takes the failure's line away: " + JSON.stringify(card()));
-  } finally { W.close(); }
 })();
 section("S3 3.3: the link page spends nothing until Continue, names its account, sends an app's own browser to Safari or Chrome, and a lost answer is tried again for two minutes");
 await (async () => {
@@ -43653,16 +42223,15 @@ await (async () => {
   ok(/<table/.test(arc) && !/class="tblw"/.test(arc), "an archive carries its tables as issued, with no box");
 })();
 
-section("S1 1.31: the brand faces load on a sign-in link and a guest board too");
+section("S1 1.31: the brand faces load on a sign-in link too");
 await (async () => {
   /* STAGE 1 OF THE COUNTER REDESIGN (M32, 24 Sep 2026): the @font-face rules said url(fonts/...), so the
      page served at /s/<token> asked /s/fonts/ and a guest board at /g/<id> asked /g/fonts/, and both
      answered 404. Every url() in the style each page is SERVED with, resolved against the page's own
      address, is fetched back through the Worker. */
-  const { mintRef } = await import("../stmt/refs.js");
   const env = { STMT: new KV() };
-  const ref = await mintRef(env, { label: "Fonts check" });
-  const pages = ["/s/" + "a".repeat(24), "/g/" + (ref && ref.id), "/"];
+  /* 17 Dec 2026: the guest board is retired with the links; a link to one answers the shut page */
+  const pages = ["/s/" + "a".repeat(24), "/"];
   const bad = [];
   let fetched = 0;
   for (const path of pages) {
@@ -43679,7 +42248,7 @@ await (async () => {
       if (f.status !== 200 || f.headers.get("content-type") !== "font/woff2") bad.push(path + " asks " + new URL(u, at).pathname + ": " + f.status);
     }
   }
-  ok(!!ref && fetched === 0 && !bad.length,
+  ok(fetched === 0 && !bad.length,
     "no face is named by the door at /s/, a guest board at /g/ or the root, each served Ambient, which loads none ("
     + fetched + " fetched)" + (bad.length ? ": " + bad.join("; ") : ""));
 })();
@@ -44000,8 +42569,8 @@ await (async () => {
   const { FONTS: fontsF } = await import("../stmt/fonts.js");
   ok(FF.every((f) => Buffer.from(fontsF[f] || "", "base64").equals(readFileSync(join(REPO, "design", "fonts", f)))), "and its bytes are the files");
   const wF = readFileSync(join(REPO, "stmt", "worker.js"), "utf8");
-  ok((wF.match(/font-src 'self'/g) || []).length === 4 && /p\.startsWith\("\/fonts\/"\)/.test(wF) && /"content-type": "font\/woff2"/.test(wF),
-    "each of the site's four policies (the guest pages, the account page, the test surface's shell and the join page, plan version 5) admits its own fonts and the Worker serves them at /fonts/");
+  ok((wF.match(/font-src 'self'/g) || []).length === 3 && /p\.startsWith\("\/fonts\/"\)/.test(wF) && /"content-type": "font\/woff2"/.test(wF),
+    "each of the site's three policies (the account page, the test surface's shell and the shut page; the guest and join pages went 17 Dec 2026) admits its own fonts and the Worker serves them at /fonts/");
   const stmtWF = (await import("../stmt/worker.js")).default;
   const rF = await stmtWF.fetch(new Request("https://site.test/fonts/newsreader-latin.woff2"), { STMT: new KV() });
   const bodyF = Buffer.from(await rF.arrayBuffer());
@@ -48678,15 +47247,7 @@ await (async () => {
   await (await import("./order-stream-v6.mjs")).run({ ok, pageWork });
 })();
 
-section("v1390 One order stream, version 5: join by link, sealed on their phone, approved by him, the sign-in handed only to the page that sent it (5a, 5b, 5d)");
-await (async () => {
-  await (await import("./order-stream-v7.mjs")).run({ ok });
-})();
 
-section("v1390 One order stream, version 5, the two pages: join links on Salt Admin (list, Approve, Decline, Withdraw, Add them, the sealed name into New customer, the code told, the hand-over once) and on the associate's Counter page (5c, 5e)");
-await (async () => {
-  await (await import("./order-stream-v7-ui.mjs")).run({ ok, pageWork });
-})();
 
 section("v1391 One order stream, version 6: R3, a referee's orders in their first week count toward the associate who brought them in, once paid in full (6a, 6b)");
 await (async () => {
@@ -51538,10 +50099,6 @@ await (async () => {
   await (await import("./admin-cust-chat.mjs")).run({ ok, pageWork });
 })();
 
-section("Salt Admin Customers P6: a guest link is Needs you's card, its QR and moves under it (26 Oct 2026)");
-await (async () => {
-  await (await import("./admin-cust-links.mjs")).run({ ok, pageWork });
-})();
 
 section("Salt Admin Customers P7: a book is its tag and how many, the associates cards on a phone and a plain table wide (26 Oct 2026)");
 await (async () => {
@@ -52412,16 +50969,8 @@ await (async () => {
   ok(s13 && s13.basis === "card" && !("tier" in s13) && !("levels" in s13) && JSON.stringify(s13.sizes.map((x) => [x.q, x.price])) === JSON.stringify(snap.byProduct.salt.cards[id13])
     && none13.soon.some((x) => x.product === "salt"),
     "a customer's salt list is their drift card from the desk, size for size, with no level on it, and a code with no card has salt coming: " + JSON.stringify(s13 && s13.sizes.slice(0, 3)));
-  /* and a stranger, by any guest or standing link, is quoted the Median Price: a drift book has no level for a link to follow */
-  const set13 = JSON.stringify(snap.byProduct.salt.ladder.map((r) => r.prices[r.prices.length - 1]));
-  const gs = (b) => JSON.stringify((b.products.find((p) => p.product === "salt") || { sizes: [] }).sizes.map((x) => x.price));
-  /* 11 Nov 2026, his word "Always start a stranger at +30%": the board is the place the rule names as `start` on the band, never under the Median */
-  const PE13 = (await import("../engine/pricing.mjs")).default, in13 = snap.byProduct.salt.inputs, C13 = PE13.costStack(in13.cost), P13 = in13.policy;
-  const set13n = JSON.parse(set13), g13 = JSON.parse(gs(PL.guestBoard(bk12, snap, new Date())));
-  const at13 = JSON.stringify(snap.byProduct.salt.ladder.map((r) => PE13.quoteAt(r.q, C13, P13, P13.tierRule.start)));
-  ok(P13.tierRule.start === 0.3 && JSON.stringify(g13) === at13 && g13.length === set13n.length && g13.every((v, i) => v >= set13n[i]) && g13.some((v, i) => v > set13n[i])
-    && PL.boardList === undefined && PL.tierBoard === undefined,
-    "the one guest board, which every guest and standing link reads, quotes salt at +30% on the band, never under the Median Price: " + JSON.stringify([g13, set13n]));
+  /* 17 Dec 2026: the guest board, which every guest and standing link read, went with the links; no level board returns either */
+  ok(PL.guestBoard === undefined && PL.boardList === undefined && PL.tierBoard === undefined, "no board for a stranger is priced: the guest board went with the links, and no level board returns");
   /* 14. THE DRAFTER AND THE FOLD TAKE A DRIFT ON SALT AND REFUSE A LEVEL THERE */
   const D = await import("../src/drafter.js"), F = await import("../tools/fold.mjs");
   const mir = { sales: [], purchases: [], state: { roster: ["CZ9-DA"], PRODUCTS: { salt: { name: "Salt" } }, TIER_OF: { "CZ9-DA": { salt: 0.2 } } },
@@ -52469,8 +51018,8 @@ await (async () => {
     "a bucket owner's drift reads their whole history, the -R bucket's orders in it, and the bucket answers as its owner: " + JSON.stringify(s16));
   /* 17. HIS PAGE'S GUEST-LINK LEAD NAMES NO LEVEL: the prices follow the introducer, never past the stranger's board */
   const pg17 = readFileSync(join(REPO, "stmt", "page.js"), "utf8");
-  ok(/A guest link opens the \+30% list for everybody[;]/.test(pg17)   /* 1 Nov 2026: one sentence, the one list for everybody kept */ && !/prices follow|two levels above/.test(pg17),
-    "the guest-link lead says every link opens the +30% list, and no longer that the prices follow the customer he names");
+  ok(!/A guest link opens/.test(pg17) && !/prices follow|two levels above/.test(pg17),   /* 17 Dec 2026: the guest links went, and their lead with them */
+    "his page carries no guest-link lead, the links having gone on 17 Dec 2026");
   /* 18. A HELD DRIFT SITS BESIDE A HELD LEVEL ON A STATED BOARD, as CS6-BS's entry has since v1075 ({oil: "Platinum", salt: -0.7}).
      The snapshot leaves a drift book out of tierOf and carries its % apart (byProduct.salt.lift, the hand or nought), so no
      reader meets a number where it looks for a level. First the contract over the book as it stands, whoever holds what; then

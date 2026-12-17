@@ -193,7 +193,7 @@ and the send sheet in `tools/stmt-send.mjs` ship inside template literals: no lo
   (`PSHAPE`), never its product. **The one name on the site is the app's, `Salt Counter`**, twelve
   characters, which is what iOS gives a home screen; the desk's name never appears. **A customer never
   sees a level**, named or marked (D11); no name is used because none exists there (rule 2).
-- The order's stages, messages, slips, the pay page, links, test accounts and guest links: `docs/STATEMENTS.md`, "Moved from CLAUDE.md, 19 Nov 2026".
+- The order's stages, messages, slips, the pay page, links, test accounts and guest links (removed 17 Dec 2026): `docs/STATEMENTS.md`, "Moved from CLAUDE.md, 19 Nov 2026".
 
 ## Files that carry a rule
 

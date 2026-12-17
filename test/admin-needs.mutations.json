@@ -128,14 +128,8 @@
  {
   "name": "a practice thread is counted in Customers",
   "file": "stmt/owner.js",
-  "find": "makerThreads.filter(function(t){ return !t.test&&makerThreadAsked(t); }).length",
-  "replace": "makerThreads.filter(function(t){ return makerThreadAsked(t); }).length"
- },
- {
-  "name": "Customers does not count the links",
-  "file": "stmt/owner.js",
-  "find": "makerThreadAsked(t); }).length+links.filter(waitingLink).length);",
-  "replace": "makerThreadAsked(t); }).length);"
+  "find": "setCount('customers', chatEntries().filter(function(e){ return !e.test&&e.asked; }).length);",
+  "replace": "setCount('customers', chatEntries().filter(function(e){ return e.asked; }).length);"
  },
  {
   "name": "Settings carries a count",
@@ -161,12 +155,6 @@
   "file": "stmt/owner.js",
   "find": "open:function(){ showPlace('customers','messages',{fresh:true, push:true}); openMakerThread(t.u); }}, function(c){",
   "replace": "open:function(){ showPlace('customers','messages',{fresh:true, push:true}); }}, function(c){"
- },
- {
-  "name": "a link opens Accounts",
-  "file": "stmt/owner.js",
-  "find": "open:goPlace('customers','links'), counts:",
-  "replace": "open:goPlace('customers','accounts'), counts:"
  },
  {
   "name": "the accounts not sent open every account",
@@ -317,12 +305,6 @@
   "file": "stmt/owner.js",
   "find": "if(!changed('sheet',[j.accounts,j.desk,j.issue,j.spares])&&quiet===true) return;",
   "replace": ""
- },
- {
-  "name": "unchanged links are drawn",
-  "file": "stmt/owner.js",
-  "find": "if(diff||!poll){ drawLinks(); drawJoins(); drawNeeds(); joinsDrive(); if(!poll){ say(''); linkSay(''); } }",
-  "replace": "if(true){ drawLinks(); drawJoins(); drawNeeds(); joinsDrive(); if(!poll){ say(''); linkSay(''); } }"
  },
  {
   "name": "unchanged hours are drawn",
@@ -713,12 +695,6 @@
   "file": "stmt/owner.js",
   "find": "return item('soon','payments','Owed'",
   "replace": "return item('now','payments','Owed'"
- },
- {
-  "name": "his guest link is Pending",
-  "file": "stmt/owner.js",
-  "find": "return item('now','accounts','Link','l:'",
-  "replace": "return item('soon','accounts','Link','l:'"
  },
  {
   "name": "the hours override is To do",

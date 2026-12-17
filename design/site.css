@@ -131,10 +131,10 @@ a.amb-tile:focus-visible { outline: 2px solid var(--amb-accent); outline-offset:
 
 /* 16 Nov 2026, Ambient 0.7.9 (his answer 1): the site's own lists of panes stand Ambient's --amb-pane-gap apart, 14px; it writes no shadow and no scroll state */
 /* ---- Counter: Home, Today and Rewards ---- */
-/* a part of Home, of the reward card and of the links takes no place of its own: its heading, its list and its notes stand in the stack, so
+/* a part of Home and of the reward card takes no place of its own: its heading, its list and its notes stand in the stack, so
    Ambient's gaps and insets are the only ones. The boxes stay because each is drawn afresh and put on the page only where it reads differently. */
 #payHead, #hNeeds, #hRate, #hThread, #hSupply, #hStart, #hPool, #hComing, #hAgain, #hReward, #hYear,
-.hinv, .hprod, .rlinks, .glink, [data-joins] { display: contents; }
+.hinv, .hprod { display: contents; }
 /* the Today notice: its words take the room the icon leaves, the title and the sentences each a line, Pause a step under the notice lines */
 #today > span:not(.amb-icon) { flex: 1 1 auto; min-width: 0; display: grid; gap: var(--amb-space-2); }
 #today .hblock, #today .hline { display: block; }
@@ -184,13 +184,13 @@ fieldset.amb-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .otick { width: 40px; height: 40px; color: var(--amb-pos); }
 .ofl { display: block; font-size: var(--amb-text-caption); color: var(--amb-ink-2); }
 
-/* ---- Customers (Salt Admin): accounts, messages, links and associates ---- */
+/* ---- Customers (Salt Admin): accounts, messages and associates ---- */
 /* the find field, the filters and the notice stand in a stack of their own over the two panes; the panes' wrappers hold no place of their own, so a record's foot stays the last thing of its stack */
 /* 16 Nov 2026 (0.7.8): the accounts and the messages are places of their own (amb-place, no box), so their filters and their panes stand in the screen's own flow */
 #aopen, .oacct, .amore, #makerChatOpen { display: contents; }
 /* 05 Dec 2026 (Vendors part 5b): a vendor's page stands in the pane's stack as an account's does */
 #vopen, .ovendor { display: contents; }
-.asec, .ahead, .agroup, .athreads, .glinks { display: grid; gap: var(--amb-space-3); min-width: 0; align-content: start; }
+.asec, .ahead, .agroup, .athreads { display: grid; gap: var(--amb-space-3); min-width: 0; align-content: start; }
 .ahead__line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2) var(--amb-space-3); margin: 0; }
 .ahead__code, .chathead__code { overflow-wrap: anywhere; }
 .ahead .un { font-family: var(--amb-font-mono); font-size: var(--amb-text-footnote); color: var(--amb-ink-2); overflow-wrap: anywhere; }
@@ -198,14 +198,11 @@ fieldset.amb-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .arow .acode[data-who], .athrow .acode[data-who] { font-family: var(--amb-font-mono); overflow-wrap: anywhere; }
 .amb-settings__foot:empty, .amb-field__hint:empty { display: none; }
 .amb-settings__list > li:has(> button[hidden]:only-child) { display: none; }
-/* a move's answer and a link's panel stand under their row, in the list's own line */
-.oask, .glpanel { list-style: none; display: grid; gap: var(--amb-space-3); justify-items: start; padding: 0 var(--amb-space-4) var(--amb-space-3); margin: 0; }
+/* a move's answer stands under its row, in the list's own line */
+.oask { list-style: none; display: grid; gap: var(--amb-space-3); justify-items: start; padding: 0 var(--amb-space-4) var(--amb-space-3); margin: 0; }
 .oask:empty { display: none; }
-.oask > p, .glpanel > p { margin: 0; }
-.oask .amb-codeframe, .glpanel .amb-codeframe, .amb-sheet .amb-codeframe { justify-self: center; }
-.oask .gu, .glpanel .gu { overflow-wrap: anywhere; font-family: var(--amb-font-mono); font-size: var(--amb-text-footnote); }
-.glpanel > .amb-settings { justify-self: stretch; }
-.glrow.off { opacity: .6; }
+.oask > p { margin: 0; }
+.oask .amb-codeframe, .amb-sheet .amb-codeframe { justify-self: center; }
 .need-lead { color: var(--amb-ink-2); margin-inline-end: var(--amb-space-1); }
 /* a figure beside the account's head, a thread's amount owed */
 .ahead__fig { justify-self: start; }
@@ -228,8 +225,8 @@ fieldset.amb-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .apct__step .amb-input { text-align: center; font-variant-numeric: normal; }
 /* the associates' table: an associate who is away steps back */
 .atable tr.off > th, .atable tr.off > td { color: var(--amb-ink-2); }
-/* the links' and the associates' lists stand in their place's stack, the way the accounts' do */
-#glist, #jlist, #clist { display: contents; }
+/* the associates' list stands in its place's stack, the way the accounts' does */
+#clist { display: contents; }
 
 /* ---- Counter: Orders and the order card, both readers' (the band, Steps, Bill, thread) ---- */
 /* the place is the shell's two panes (#pOrder is the split): a stack never insets a stack of its own; a list or a part stands level with its heading */
@@ -523,14 +520,6 @@ body.ended > *:not(#aEnded) { display: none; }
 .pcover { display: block; margin-top: 2px; }
 .lockd { opacity: .45; pointer-events: none; user-select: none; }
 @media print { .mos, .amb-dock, .amb-appbar { display: none; } }
-/* a guest link: the card on the Counter's Links, and its address and code on Salt Admin */
-.glink { padding: 14px 16px; margin: 12px 0 0; }
-.glink.off { opacity: .5; }
-.glink h4 { margin: 0; font-size: var(--amb-text-callout); font-weight: 500; }
-.glink .gt { margin: 0 0 6px; }
-.glink .gu { display: block; width: 100%; margin: 10px 0 0; font-family: var(--amb-font-mono); font-size: var(--amb-text-caption); color: var(--amb-accent); word-break: break-all; }
-.rlinks .msg:empty { display: none; }
-.rlinks .rlnext { margin: 16px 0 10px; }
 /* Salt Admin: the places' wrappers, the lines under a control, the offers and the unsent entries */
 .adm .rraw { margin: 8px 0 0; font-family: var(--amb-font-mono); font-size: var(--amb-text-footnote); color: var(--amb-ink-2); overflow-wrap: anywhere; user-select: all; }
 .adm .rnone { color: var(--amb-ink-2); font-size: var(--amb-text-footnote); margin: 14px 0 0; }

@@ -55,12 +55,6 @@
     "replace": "tail.hidden=false;"
   },
   {
-    "name": "the answer is not under its row",
-    "file": "stmt/owner.js",
-    "find": "    return [li, tail];\n  }\n  /* Show, for an ID",
-    "replace": "    return [tail, li];\n  }\n  /* Show, for an ID"
-  },
-  {
     "name": "C3 a row names no account (re-aimed 05 Dec 2026, Vendors part 5a: the line moved with the lift)",
     "file": "stmt/owner.js",
     "find": "    li.setAttribute('data-u',id);\n    S.way(a, s, c);",
@@ -85,22 +79,10 @@
     "replace": ""
   },
   {
-    "name": "the guest code is not in the system's frame",
-    "file": "stmt/owner.js",
-    "find": "fld.appendChild(img); box.appendChild(fld);\n      cap.appendChild(el('code','gu',r.url)); box.appendChild(cap);",
-    "replace": "box.appendChild(img);\n      cap.appendChild(el('code','gu',r.url)); box.appendChild(cap);"
-  },
-  {
     "name": "the way back names no destination (re-aimed 05 Dec 2026, Vendors part 5a review round 1: the line moved with the lift of partyBack)",
     "file": "stmt/owner.js",
     "find": "b.setAttribute('data-back',B.to);",
     "replace": ""
-  },
-  {
-    "name": "C4 Show opens nothing",
-    "file": "stmt/owner.js",
-    "find": "c._body.insertBefore(cp, note); c._body.insertBefore(box, cp); sh.disabled=true;",
-    "replace": "sh.disabled=true;"
   },
   {
     "name": "C4 Send makes no link",

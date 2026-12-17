@@ -606,7 +606,6 @@ export const EN = {
   "yn.orderPaid": "The {rm} you paid is refunded.",
   "yn.orderNone": "Nothing is paid on it, so nothing is owed.",
   "yn.keepOrder": "Keep this order",
-  "yn.keepLink": "Keep this link",
   "st.partDelivered": "Part delivered",
   "st.partCollected": "Part collected",
   "sh.placed": "Placed {t}",

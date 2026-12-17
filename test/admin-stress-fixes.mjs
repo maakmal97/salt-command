@@ -5,7 +5,7 @@
  * its own mutation (test/admin-stress-fixes.mutations.json) and red on 1548e0d8:
  *   1  a delivery charge, or a time, that did not save is not shown as chosen: the select goes back to the choice the last good read stood on, and
  *      the card's line says which did not save; the read and Accept are unchanged
- *   2  an answer stands beside the control that asked, and is brought into reach: Save on Shop's weekly hours, Make a link (and the new link), Refresh,
+ *   2  an answer stands beside the control that asked, and is brought into reach: Save on Shop's weekly hours, Refresh (17 Dec 2026: Make a link went with the links),
  *      and the order card, whose figures stand under the inputs grid and not a screen below the charge, and whose answer, when its card has gone, scrolls the list's line
  *   3  (retired with v1377: Order for them opens their own page, whose sheet asks who an order is for; the box with its own For a friend tick is gone)
  * Drawn by the maker harness (test/maker-act.mjs). Every name, code and figure is invented. */
@@ -134,27 +134,6 @@ export async function run({ ok, pageWork }) {
     byAct(p.d, "hours.override-set").click(); await p.work.quiet();
     ok(/Choose an end time/.test(at(p, "makerHoursMessage").textContent) && beside(at(p, "makerNow")) === at(p, "makerHoursMessage") && at(p, "makerHoursSaved").textContent === "",
       "the shop held for now answers on its own line, right below Set it and Back, and the Save line is cleared so one answer is on screen: " + JSON.stringify([at(p, "makerHoursMessage").textContent, at(p, "makerHoursSaved").textContent]));
-  } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
-
-  /* Customers > Links: Make a link answers under its button, and the new link is brought into view */
-  const NEW = { id: "new1", url: "https://example.test/g/new1", qr: "data:image/png;base64,AAAA", made: "2026-10-13T00:00:00.000Z", opens: 0, label: "A new shop", tier: 2 };
-  p = await open({ linksAnswer: (j) => ({ ...j, ref: NEW }) });
-  try {
-    hook(p); enter(p.d, "customers", "links"); await p.work.quiet();
-    const make = byAct(p.d, "link.make"), gmsg = at(p, "gmsg");
-    ok(!!make && !!gmsg && beside(make) === gmsg && gmsg.getAttribute("role") === "status", "Make a link has a status line right under it");
-    make.click(); await p.work.quiet();
-    ok(/Name the customer whose friend/.test(gmsg.textContent) && gmsg.classList.contains("bad") && at(p, "rmsg").textContent === "",
-      "with no one named it says so under the button, not on the page's one line at the foot: " + JSON.stringify([gmsg.textContent, at(p, "rmsg").textContent]));
-    p.type(byAct(p.d, "link.introducer"), "abcd-efgh");
-    make.click(); await p.work.quiet();
-    const fresh = p.d.querySelector('#glist [data-link="new1"]');
-    ok(gmsg.textContent === "Made. The QR opens it." && !gmsg.classList.contains("bad") && at(p, "rmsg").textContent === "" && !!fresh && p.scrolled.includes(fresh),
-      "a link made says so under the button, and the new link, drawn among the older ones, is brought into view: " + JSON.stringify([gmsg.textContent, !!fresh, p.scrolled.length]));
-    p.fail.add("/all/refs");
-    p.type(byAct(p.d, "link.introducer"), "abcd-efgh");
-    make.click(); await p.work.quiet();
-    ok(/Not sent/.test(gmsg.textContent) && gmsg.classList.contains("bad") && at(p, "rmsg").textContent === "", "and a link that could not be made says so under the button: " + JSON.stringify(gmsg.textContent));
   } catch (e) { ok(false, "a section stopped on an error: " + (e && e.message)); } finally { p.w.close(); }
 
   /* Orders: a read that fails says so on the list's own line at the head. 2 Nov 2026 (Orders on the canvas): the list has no Refresh, so the line that stood under it is gone

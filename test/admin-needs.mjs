@@ -72,7 +72,6 @@ function busyDay(state) {
       j.accounts.find((a) => a.username === U4).issued = "2026-10-09";
       return j;
     },
-    linksAnswer: (j) => { j.refs.find((r) => r.id === "w1").made = ago(20); return j; },
     /* plan 1: money owed past term on a row that is a site order (ord-r1's key), and goods paid for on a row that is none */
     inputsAnswer: (j) => { Object.assign(j.catalog, OWED); return j; }
   };
@@ -82,7 +81,7 @@ const OWED = { owedMoney: [{ party: "CX1-ZED", rm: 150, since: "2026-09-20", due
 owedGoods: [{ party: "CX2-ZED", rid: "row-1", key: "CX2-ZED|2026-10-05|99|oil", product: "oil", units: 1.5, date: "2026-10-05" }] };
 /* To do (22 Oct 2026, his own work now among it): the cards with money first, the largest sum first (an order's total, a payment's sum; the two RM 100 orders by age), then the rest
    oldest first, the cards with no age last in the order they are built */
-const NOW_KEYS = ["p:ord-a1", "o:ord-p1", "o:ord-p3", "o:ord-p2", "c:" + U1 + ":c-1", "c:" + U1 + ":c-2", "g:row-1", "s", "u:/all/maker/inputs/loan", "l:w1", "m:" + U1, "k:" + U3,
+const NOW_KEYS = ["p:ord-a1", "o:ord-p1", "o:ord-p3", "o:ord-p2", "c:" + U1 + ":c-1", "c:" + U1 + ":c-2", "g:row-1", "s", "u:/all/maker/inputs/loan", "m:" + U1, "k:" + U3,
   "a:ord-a2", "a:ord-x1", "x:0", "q:q-2", "n:" + U2];
 /* Pending: money owed past term (RM 150) and his offer waiting on their yes (RM 110) */
 const SOON_KEYS = ["$:CX1-ZED", "f:ord-p4"];
@@ -154,9 +153,6 @@ export async function run({ ok, pageWork }) {
     ok(msg.kind === "Message" && msg.who === "CX1-ZED" && msg.said === "Message: Reply to CX1-ZED, Hello" && msg.age === "4 h" && msg.fig === ""
       && lock.kind === "Locked" && /^Locked: Send CX3-ZED a sign-in link, Locked out until \d\d:\d\d$/.test(lock.said) && lock.age === "5 min",
     "a message asked carries their words, a locked account the addresses refused and its age, neither a figure: " + JSON.stringify([msg, lock]));
-    const link = p.words(p.card("l:w1"));
-    ok(link.kind === "Link" && MADE_20H.test(link.said.replace(/^.*, (Made [^,]*)$/, "$1")) && link.age === "20 h" && p.card("l:w1").getAttribute("data-sev") === "now",
-      "a guest link is To do, with its kind, when it was made and its age: " + JSON.stringify(link));
     /* 22 Oct 2026 (multi-tick Approve, his answer "no overlaps"): a Desk row to approve is no card here; Orders > Approve decides it, and the glance counts it */
     ok(p.cards().every((c) => !/^d:/.test(c.getAttribute("data-need"))) && !d.querySelector("#nlist [data-act='need.approve-row']"),
       "a Desk row waiting to be approved is no card in Needs you, and has no Approve pill there");
@@ -203,7 +199,7 @@ export async function run({ ok, pageWork }) {
     /* the parts are the three groups: To do, Pending, FYI, each a tab of the head with the count of its cards (practice apart), To do pressed on entering */
     const partTabs = [...d.querySelectorAll('#mHome .aparts[data-place="needs"] [data-part]')];
     ok(same(partTabs.map((b) => [b.getAttribute("data-part"), b.getAttribute("data-act"), b.firstChild.textContent.trim(), b.querySelector(".amb-segment__count").textContent, b.getAttribute("aria-pressed")]),
-      [["todo", "part.needs.todo", "To do", "17", "true"], ["pending", "part.needs.pending", "Pending", "2", "false"], ["fyi", "part.needs.fyi", "FYI", "2", "false"]]),
+      [["todo", "part.needs.todo", "To do", "16", "true"], ["pending", "part.needs.pending", "Pending", "2", "false"], ["fyi", "part.needs.fyi", "FYI", "2", "false"]]),
     "the head's parts are To do, Pending and FYI, each with the count of its cards, practice apart, To do pressed on entering: " + partTabs.map((b) => b.textContent + (b.getAttribute("aria-pressed") === "true" ? "*" : "")).join());
     d.defaultView.location.hash = "#needs/pending"; await new Promise((r) => setTimeout(r, 20)); await p.work.quiet();
     ok(same([...d.querySelectorAll("#nlist > section.ngroup")].map((g) => [g.getAttribute("data-sev"), g.hidden]), [["now", true], ["soon", false], ["watch", true]]) && p.where() === "needs/pending",
@@ -229,7 +225,7 @@ export async function run({ ok, pageWork }) {
     d.querySelector('#nlist > details[data-sev="practice"]').open = false; d.querySelector('#nlist > details[data-sev="practice"]').dispatchEvent(new p.w.Event("toggle"));
     const lead = d.getElementById("nCount");
     /* 22 Nov 2026 (the place head): the lead is the headline under the head (its parts, then its status), a p.amb-lead, no longer the hero's line */
-    ok(p.todo() === 17 && lead.tagName === "P" && lead.className === "amb-lead" && lead.previousElementSibling.matches("div.amb-head") && lead.previousElementSibling.previousElementSibling.matches("#mHome > header.amb-hero")
+    ok(p.todo() === 16 && lead.tagName === "P" && lead.className === "amb-lead" && lead.previousElementSibling.matches("div.amb-head") && lead.previousElementSibling.previousElementSibling.matches("#mHome > header.amb-hero")
       && !d.querySelector("#mHome .amb-hero__sub")
       && lead.textContent.startsWith("RM 1,000 waits on your tap now: RM 600 to confirm, RM 400 to agree.") && !/to do now|soon/.test(lead.textContent),
     "the lead is one Insight of the money that waits on his tap now, summed off the payment and the placed-order cards of To do (RM 530 + 50 + 20 to confirm, RM 200 + 100 + 100 to agree), no practice item in it: " + lead.textContent);
@@ -238,8 +234,8 @@ export async function run({ ok, pageWork }) {
     const rail = p.counts(".amb-tabbar"), bar = p.counts(".amb-tabbar");
     /* 2 Dec 2026: the declined ord-x1, waiting on his send again, stands in To do but is closed, so Orders still counts nine (his rule of 3 Nov 2026: every open order) */
     /* 05 Dec 2026, Vendors part 5b: Vendors took Record's slot, and its count is the vendors To do (the fixture's two, one with a lot late and one with money to pay) */
-    ok(same(rail, { needs: "17", orders: "9", customers: "2", vendors: "2", shop: "" }) && same(rail, bar) && +rail.needs === p.todo(),
-      "Needs you counts the To do cards (his own work among them), Orders the open orders (not ended or completed), Customers the threads asked and the links waiting, "
+    ok(same(rail, { needs: "16", orders: "9", customers: "1", vendors: "2", shop: "" }) && same(rail, bar) && +rail.needs === p.todo(),
+      "Needs you counts the To do cards (his own work among them), Orders the open orders (not ended or completed), Customers the threads asked, "
       + "Vendors the vendors To do, Shop none, the same on the rail and on the bar, and no practice item in any: " + JSON.stringify([rail, bar]));
     ok(same([...d.querySelectorAll("#nGlance .nkpi")].map((k) => [k.getAttribute("data-glance"), k.querySelector(".amb-tile__label").textContent]), [["ready", "Ready"], ["approve", "To approve"], ["owed", "Receivables"]])
       && d.querySelector("#nGlance").classList.contains("amb-tiles") && [...d.querySelectorAll("#nGlance a.amb-tile")].length === 3 && d.querySelector('[data-glance="owed"] .amb-tile__figure').textContent === "RM 600"
@@ -259,7 +255,7 @@ export async function run({ ok, pageWork }) {
       await open1("o:ord-p1", "orders/todo"), await open1("p:ord-a1", "orders/todo"), await open1("c:" + U1 + ":c-1", "orders/payments"),
       await open1("m:" + U1, "customers/messages", () => (shown(d.getElementById("makerChatOpen")) && d.getElementById("makerChatOpen").getAttribute("data-key") === U1 ? "" : "the thread was not opened")),
       await open1("k:" + U3, "customers/accounts", () => (shown(d.getElementById("aopen")) && /CX3-ZED/.test(d.getElementById("aopen").textContent) ? "" : "the account was not opened")),
-      await open1("x:0", "orders/approve"), await open1("l:w1", "customers/links"),
+      await open1("x:0", "orders/approve"),
       await open1("s", "customers/accounts", () => (byAct(d, "filter.unsent") || d.querySelector('#afil [data-f="unsent"]')).getAttribute("aria-pressed") === "true" ? "" : "the Not sent filter was not set"),
       await open1("w:hours", "shop/hours"), await open1("w:notice", "shop/notice")
     ].filter(Boolean);
@@ -297,10 +293,10 @@ export async function run({ ok, pageWork }) {
       "and the figure is the card's last column, the book is its typed tag, and no level or tier word shows: " + JSON.stringify(p.words(p.card("o:ord-p1"))));
     ok(!p.cards().some((c) => p.buttons(c).some((t) => /Accept|Cash/.test(t))) && same(pills(p.card("g:row-1")), ["Handover"]) && same(pills(p.card("$:CX1-ZED")), ["Message"]),
       "no card carries Accept or Cash; goods owed has Handover filled and money owed Message, never Record payment on a card that has Message");
-    ok(same(pills(p.card("l:w1")), ["Approve"]) && same(pills(p.card("k:" + U3)), ["Send"]) && same(pills(p.card("s")), ["Send"]) && same(pills(p.card("n:" + U2)), ["Show"])
+    ok(same(pills(p.card("k:" + U3)), ["Send"]) && same(pills(p.card("s")), ["Send"]) && same(pills(p.card("n:" + U2)), ["Set up"])
       && byAct(p.card("k:" + U3), "need.signin-link").getAttribute("aria-label") === "Send a sign-in link" && byAct(p.card("s"), "need.send-turn").getAttribute("aria-label") === "Send sign-in links one by one"
-      && byAct(p.card("n:" + U2), "need.show-link").getAttribute("aria-label") === "Show the guest price list",
-    "the guest link, the refused account, the accounts not sent and the ID with no account keep the one filled action they had, shortened to Approve, Send, Send and Show, the long form kept for a reader");
+      && !byAct(p.card("n:" + U2), "need.show-link"),
+    "the refused account and the accounts not sent keep the one filled action they had, shortened to Send and Send, the long form kept for a reader; the ID with no account opens its account by Set up (17 Dec 2026: links are removed, so no guest price list)");
     ok(p.cards().every((c) => pills(c).length <= 1), "no card has more than one filled pill");
     ok(p.cards().every((c) => c.getAttribute("data-sev") === "watch" ? c.querySelectorAll("button:not(.need-tap)").length === 0 && c.querySelector(".amb-task__head > .amb-chip").textContent === "Watch" : c.querySelectorAll(".amb-task__acts > button").length === 1 && c.querySelector(".amb-task__acts > button").classList.contains("amb-pill--sm") && c.querySelector(".amb-task__acts > button").classList.contains("amb-pill--quiet") && !c.classList.contains("need--act")),
       "a resting card has exactly one action, a small quiet pill in its ways row (a to-do's one control), the second choice (Decline, Show a code, Record payment) kept for the opened card");
@@ -343,8 +339,8 @@ export async function run({ ok, pageWork }) {
       && chips[0].getAttribute("aria-pressed") === "true" && d.getElementById("nKinds").matches("div.amb-filter__menu[role=group]") && !!pill && pill.getAttribute("data-act") === "need.kind.menu" && pill.getAttribute("aria-controls") === "nKinds" && t(pill) === "Show All"
       && !d.querySelector(".nchips") && !d.getElementById("nJump") && !d.getElementById("nJumpMenu") && !d.querySelector("[data-act^='need.jump']"),
     "the kinds are All, Orders, Purchases, Payments, Messages, Rows and Accounts, the choices of Ambient's pull-down filter (a pill reading Show and the kind, a menu of seven), each with its act, All pressed, and no Jump to beside them");
-    ok(same(chips.map((b) => b.querySelector(".nkopt__n").textContent), ["17", "6", "0", "3", "1", "3", "4"]) && chips.every((b) => b.querySelector(".amb-segment__count")),
-      "each kind carries its count of the cards of To do, the part shown, practice apart (17 in all: 6 orders, no purchase, 3 payments, 1 message, 3 rows, 4 accounts): " + chips.map((b) => b.textContent).join());
+    ok(same(chips.map((b) => b.querySelector(".nkopt__n").textContent), ["16", "6", "0", "3", "1", "3", "3"]) && chips.every((b) => b.querySelector(".amb-segment__count")),
+      "each kind carries its count of the cards of To do, the part shown, practice apart (16 in all: 6 orders, no purchase, 3 payments, 1 message, 3 rows, 3 accounts): " + chips.map((b) => b.textContent).join());
     p.reads.length = 0;
     const KO = ["all", "orders", "payments", "messages", "rows", "accounts"], visible = (dd) => [...dd.querySelectorAll("#nKinds button")].filter((b) => b.getAttribute("aria-disabled") !== "true").map((b) => b.getAttribute("data-chip"));
     ok(same(visible(d), KO), "with a card of every kind, every kind is on: " + visible(d));
@@ -363,9 +359,9 @@ export async function run({ ok, pageWork }) {
     ok(AMB_CSS.includes(SELECTED + " > .amb-icon { visibility: visible; }") && same([...d.querySelectorAll("#nKinds button")].filter((b) => b.matches(SELECTED)).map((b) => b.getAttribute("data-chip")), ["rows"]),
       "and it alone is the one Ambient draws ticked, so it looks different from the other five");
     await p.tap("need.kind.all");
-    ok(p.cards().length === 12 + 10 + 2 && shownCards().length === 17, "All shows every card of To do again, the other parts still drawn and hidden: " + JSON.stringify([p.cards().length, shownCards().length]));
+    ok(p.cards().length === 12 + 9 + 2 && shownCards().length === 16, "All shows every card of To do again, the other parts still drawn and hidden: " + JSON.stringify([p.cards().length, shownCards().length]));
     await p.tap("need.kind.orders");
-    ok(shownCards().every((c) => c.getAttribute("data-sev") === "now") && same(p.counts(".amb-tabbar").needs, "17") && same(partTabs0(d), ["17", "2", "2"]), "a filter shows the cards of To do alone and changes no count, the parts' nor the bar's");
+    ok(shownCards().every((c) => c.getAttribute("data-sev") === "now") && same(p.counts(".amb-tabbar").needs, "16") && same(partTabs0(d), ["16", "2", "2"]), "a filter shows the cards of To do alone and changes no count, the parts' nor the bar's");
     /* the cards of the part shown: those in a group not hidden, the practice fold apart */
     function shownCards() { return [...d.querySelectorAll("#nlist > section.ngroup:not([hidden]) [data-need]")]; }
     await p.tap("need.kind.all");
@@ -500,19 +496,19 @@ export async function run({ ok, pageWork }) {
     p.reads.length = 0;
     await p.tick();
     /* 06 Dec 2026, Vendors part 7: and the purchases, the vendors' list reading Needs you draws its purchase cards from */
-    ok(same([...p.reads].sort(), [ROUTES.review, ROUTES.claims, ROUTES.threads, ROUTES.hours, ROUTES.bulletin, ROUTES.sheet, ROUTES.links, ROUTES.inputs, "/all/maker/stock", "/all/joins", "/all/maker/vendors"].sort()),
-      "a tick on Needs you reads the orders and rows, the claims, the threads, the hours, the notice, the accounts, the links, the join links, what is owed, (22 Oct 2026, Stock by book) the stock and (06 Dec 2026) the purchases, each once: " + JSON.stringify(p.reads));
+    ok(same([...p.reads].sort(), [ROUTES.review, ROUTES.claims, ROUTES.threads, ROUTES.hours, ROUTES.bulletin, ROUTES.sheet, ROUTES.inputs, "/all/maker/stock", "/all/maker/vendors"].sort()),
+      "a tick on Needs you reads the orders and rows, the claims, the threads, the hours, the notice, the accounts, what is owed, (22 Oct 2026, Stock by book) the stock and (06 Dec 2026) the purchases, each once: " + JSON.stringify(p.reads));
 
     /* nothing drawn when nothing changed */
-    const kept = { c: p.card("o:ord-p1"), s: p.card("l:w1"), r: d.querySelector("#makerOrderList .ordrow"), status: d.getElementById("makerReviewStatus").textContent };
+    const kept = { c: p.card("o:ord-p1"), s: p.card("k:" + U3), r: d.querySelector("#makerOrderList .ordrow"), status: d.getElementById("makerReviewStatus").textContent };
     const seen = [];
     const watch = new p.w.MutationObserver((rs) => seen.push(...rs));
-    for (const id of ["nlist", "makerOrderList", "makerReview", "makerClaims", "makerDrafts", "makerChatList", "makerQueueReview", "oLinks", "glist"]) {
+    for (const id of ["nlist", "makerOrderList", "makerReview", "makerClaims", "makerDrafts", "makerChatList", "makerQueueReview"]) {
       const n = d.getElementById(id); if (n) watch.observe(n, { childList: true, subtree: true, characterData: true, attributes: true });
     }
     await p.tick(); await p.tick();
     seen.push(...watch.takeRecords());
-    ok(seen.length === 0 && p.card("o:ord-p1") === kept.c && p.card("l:w1") === kept.s && d.querySelector("#makerOrderList .ordrow") === kept.r
+    ok(seen.length === 0 && p.card("o:ord-p1") === kept.c && p.card("k:" + U3) === kept.s && d.querySelector("#makerOrderList .ordrow") === kept.r
       && d.getElementById("makerReviewStatus").textContent === kept.status,
     "a tick that finds what it found last time draws nothing: no card, no list and no line of status is touched (" + seen.length + " changes)");
     watch.disconnect();
@@ -521,11 +517,11 @@ export async function run({ ok, pageWork }) {
     const s2 = state();
     p.w.close();
     p = await open(s2);
-    ok(!p.card("o:ord-new") && p.counts(".amb-tabbar").needs === "17", "(a day without the order)");
+    ok(!p.card("o:ord-new") && p.counts(".amb-tabbar").needs === "16", "(a day without the order)");
     s2.newOrder = { id: "ord-new", u: U1, status: "placed", mode: "collect", qty: 3, total: 300, product: "salt", delivery: 0, paid: 0, msgs: [], payments: [], history: [], at: ago(0.1) };
     await p.tick();
-    ok(p.card("o:ord-new") && p.card("o:ord-new").getAttribute("data-sev") === "now" && p.counts(".amb-tabbar").needs === "18" && p.counts(".amb-tabbar").needs === "18" && p.counts(".amb-tabbar").orders === "10"
-      && p.todo() === 18 && p.d.getElementById("nCount").textContent.startsWith("RM 1,300 waits on your tap now: RM 600 to confirm, RM 700 to agree."),
+    ok(p.card("o:ord-new") && p.card("o:ord-new").getAttribute("data-sev") === "now" && p.counts(".amb-tabbar").needs === "17" && p.counts(".amb-tabbar").needs === "17" && p.counts(".amb-tabbar").orders === "10"
+      && p.todo() === 17 && p.d.getElementById("nCount").textContent.startsWith("RM 1,300 waits on your tap now: RM 600 to confirm, RM 700 to agree."),
     "an order placed since the last read is drawn at the next tick, counted on both bars and in the lead: " + p.d.getElementById("nCount").textContent);
 
     /* only while it shows, and the page is visible */

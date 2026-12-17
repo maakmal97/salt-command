@@ -1,21 +1,9 @@
 [
  {
-  "name": "A1 a card control loses its act: Approve on a link card",
-  "file": "stmt/owner.js",
-  "find": "var ap=aBtn('Approve','amb-action','link.approve');",
-  "replace": "var ap=aBtn('Approve','amb-action','');"
- },
- {
   "name": "A2 every Cancel retained input loses its act (the table never names them, so only the presence check can see it)",
   "file": "stmt/owner.js",
   "find": "cancel.type='button';cancel.hidden=true;if(L[1]) actOn(cancel,L[1]+'.cancel-retained',L[2]);",
   "replace": "cancel.type='button';cancel.hidden=true;"
- },
- {
-  "name": "A3 the owner's static markup loses an act: Make a link",
-  "file": "stmt/page.js",
-  "find": "type=\"button\" id=\"gmake\" data-act=\"link.make\">",
-  "replace": "type=\"button\" id=\"gmake\">"
  },
  {
   "name": "A4 a control made by hand loses its act: Clear notice",
@@ -26,14 +14,14 @@
  {
   "name": "B1 two controls in one card share an act: Send reply and No reply needed",
   "file": "stmt/owner.js",
-  "find": "aActBtn(rows,['No reply needed','order.no-reply']",
-  "replace": "aActBtn(rows,['No reply needed','order.reply']"
+  "find": "quiet=mk('No reply needed','order.no-reply')",
+  "replace": "quiet=mk('No reply needed','order.reply')"
  },
  {
   "name": "B2 the quick replies lose their key, so two in one card share an act and nothing tells them apart (the table is unchanged)",
   "file": "stmt/owner.js",
-  "find": "makerButton(quick,[line,'order.quick-reply',i],function(){ said.value=line; keepWord(); },false)",
-  "replace": "makerButton(quick,[line,'order.quick-reply'],function(){ said.value=line; keepWord(); },false)"
+  "find": "makerButton(quick,[line,'order.quick-reply',i],function(){ text.value=line;",
+  "replace": "makerButton(quick,[line,'order.quick-reply'],function(){ text.value=line;"
  },
  {
   "name": "C1 an act is renamed in the page and not in the table",

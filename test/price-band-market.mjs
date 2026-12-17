@@ -194,12 +194,8 @@ export async function run({ ok }) {
   const st = (await call("/read")).state || {}, to = st.TIER_OF || {};
   ok(rosterTap.ok && to["ZZ9-NEW"] && to["ZZ9-NEW"].salt === 0.3 && to["ZZ8-NEW"] && to["ZZ8-NEW"].salt === 0 && !to["SZ7-NEW"] && R.start === 0.3,
     "a new customer who names no figure starts at +30% on salt's band, a figure he chose (nought included) stands, and a supplier holds none: " + JSON.stringify([to["ZZ9-NEW"], to["ZZ8-NEW"], to["SZ7-NEW"]]));
-  const { guestBoard } = await import("../tools/pricelist.mjs");
-  const gb = guestBoard(frozenBook(), pricing, new Date("2026-11-20T04:00:00Z")), gs = gb.products.find((x) => x.product === "salt"), go = gb.products.find((x) => x.product === "oil");
-  const Kg = E.costStack(pricing.byProduct.salt.inputs.cost), Pg = pricing.byProduct.salt.inputs.policy;
-  ok(gs && gs.sizes.every((r) => r.price === E.quoteAt(r.q, Kg, Pg, 0.3)) && gs.sizes.some((r) => r.price > E.quoteAt(r.q, Kg, Pg, 0))
-    && (!go || go.sizes.every((r) => r.price === E.quoteAt(r.q, E.costStack(pricing.byProduct.oil.inputs.cost), pricing.byProduct.oil.inputs.policy, 0))),
-    "the guest board shows salt at +30% on the band and a stated board at its own price");
+  /* 17 Dec 2026: the guest board went with the links, so no stranger's board is priced */
+  ok((await import("../tools/pricelist.mjs")).guestBoard === undefined, "the guest board is gone with the links: nothing prices a stranger's board");
 
   /* 6. THE SUITE HOLDS THE MOVE OFF */
   const fz = frozenBook();

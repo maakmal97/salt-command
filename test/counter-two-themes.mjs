@@ -2,8 +2,8 @@
  *
  * Until 15 Nov 2026 this file held the Counter's Night and Tide (his word of 11 Oct 2026), parked since 19 Oct 2026 while Tide was off. His
  * answer of 14 Nov 2026 retired both themes on the Counter and Salt Admin: light and dark follow each device, so the checks are re-aimed at
- * that rule, and the section runs again. Every page the statements Worker draws (Salt Counter, Salt Admin, the guest board, the shut page,
- * the 404, the join page and his test surface) opens on one head: no theme on the root, a page drawn for light and dark, the browser bar at
+ * that rule, and the section runs again. Every page the statements Worker draws (Salt Counter, Salt Admin, the shut page,
+ * the 404 and his test surface; the guest board and the join page went with the links, 17 Dec 2026) opens on one head: no theme on the root, a page drawn for light and dark, the browser bar at
  * Ambient's base in each (AMB_THEME, read out of the tokens by tools/stmt-style.mjs), the body Ambient's with the icon sprite first, one
  * stylesheet under the nonce that begins with Ambient's tokens, its parts and the site's own layer, and Ambient's script under the nonce
  * before the page's own wherever the page runs one. No face is loaded and no Aurora drawn. Each check is proved red by its own mutation
@@ -32,10 +32,8 @@ export async function run({ ok }) {
   const pages = [
     ["Salt Counter", PG.landingPage("", "nC", null), "nC", true],
     ["Salt Admin", PG.landingPage("", "nA", { master: "m", accounts: [] }), "nA", true],
-    ["the guest board", PG.boardPage({ prices: { products: [], week: { label: "this week" } } }, "nG"), "nG", false],
     ["the shut page", PG.shutPage("nS"), "nS", false],
     ["the 404", PG.notFoundPage("nN"), "nN", false],
-    ["the join page", PG.joinPage("nJ", "abcdefghijklmnop"), "nJ", false],
     ["his test surface", testShell("nT", {}), "nT", true]
   ];
   for (const [name, html, nonce, runs] of pages) {

@@ -264,8 +264,8 @@ export async function run({ ok, pageWork }) {
     /* 2 Nov 2026 (his Orders canvas, page 2): his decision (Goods, Agree), then the Messages thread open (quick replies, the box, Send, Save this line, No reply needed; no Answer fold),
        then This customer, and Decline the order last */
     /* 5 Nov 2026 (the pane, his answer B): Agree, the one pill, is the card's pinned foot, so it is the card's last control, after Decline the order */
-    const want = ["order.total", "order.qty", "order.mode", "order.fee", "order.fee-other-amount", "order.window", "order.quick-reply", "order.quick-reply", "order.reply-text", "order.reply",
-      "order.quick-keep", "order.no-reply", "order.customer", "order.decline", "order.accept"];
+    /* 17 Dec 2026 (one Messages tab): the thread's controls left the card for Messages; the card keeps one Messages row that opens it */
+    const want = ["order.total", "order.qty", "order.mode", "order.fee", "order.fee-other-amount", "order.window", "order.messages", "order.customer", "order.decline", "order.accept"];
     const got = p.acts("ord-p1");
     ok(same(got, want), "the card has the controls it had, less the reason, which is asked on the Decline's Sheet, and Details for its reference: " + JSON.stringify(got));
     /* his decision 6 of 11 Oct 2026: the card reads its own preview on opening, once, and has no Preview button */
@@ -395,8 +395,9 @@ export async function run({ ok, pageWork }) {
       "and a practice account's is drawn under the Practice fold, not among To do");
     const now = p.counts();
     /* 2 Dec 2026: the closed ord-c9, asking a question, stands in To do but is not open, so Orders, every open order (his rule of 3 Nov 2026), is as it was */
-    ok(+now.needs === baseCount.needs + 2 && +now.orders === baseCount.orders && now.customers === baseCount.customers,
-      "it is counted on Needs you, the two real ones and not the practice one; Orders counts open orders, so a question on an order changes nothing there, even a closed one listed in To do; Customers (the threads) is as it was: " + JSON.stringify([baseCount, now]));
+    /* 17 Dec 2026 (one Messages tab): Customers counts every conversation waiting on him, an order's as well as an account's */
+    ok(+now.needs === baseCount.needs + 2 && +now.orders === baseCount.orders && +now.customers === +baseCount.customers + 2,
+      "it is counted on Needs you, the two real ones and not the practice one; Orders counts open orders, so a question on an order changes nothing there, even a closed one listed in To do; Customers (every conversation in Messages) counts the two as well: " + JSON.stringify([baseCount, now]));
     ok(nowOf(d) === baseNow + 2 && /on your tap now/.test(d.getElementById("nCount").textContent),
       "the To do cards count it (two more, the practice one apart) and the lead still says what waits on his tap: " + baseNow + " then " + nowOf(d) + " " + d.getElementById("nCount").textContent);
     await p.tap("need.kind.messages");
@@ -404,8 +405,10 @@ export async function run({ ok, pageWork }) {
     await p.tap("need.kind.all");
     ok(!!card("om:ord-r1"), "and All shows it again");
     await p.tap("need.open", "om:ord-r1");
-    ok(p.where() === "orders/todo" && same(p.cardsIn(), ["ord-r1"]) && byAct(d, "order.open", "ord-r1").getAttribute("aria-current") === "true" && d.getElementById("oSplit").classList.contains("open"),
-      "its Open goes to Orders, To do where it waits on him, with that order's card open and its row marked: " + p.where() + " " + JSON.stringify(p.cardsIn()));
+    /* 17 Dec 2026 (one Messages tab): its Open goes to the order's conversation in Messages */
+    ok(p.where() === "customers/messages" && d.getElementById("makerChatOpen").getAttribute("data-key") === "o:ord-r1" && !d.getElementById("makerChatOpen").hidden,
+      "its Open goes to Messages, that order's conversation open: " + p.where() + " " + d.getElementById("makerChatOpen").getAttribute("data-key"));
+    await p.tap("nav.orders"); await p.tap("part.orders.todo");
     /* 2 Nov 2026 (Orders on the canvas): an order with a question of theirs waits on him wherever it stands, so To do lists it, its second line copper and saying asked, the practice one saying practice, and the declined one too */
     const sub = (id) => byAct(d, "order.open", id).querySelector(".amb-row__sub");
     ok(p.rowsShown().includes("ord-r1") && p.rowsShown().includes("ex-2") && /^Asked a question/.test(sub("ord-r1").textContent) && sub("ord-r1").classList.contains("ordwhy")
@@ -415,12 +418,13 @@ export async function run({ ok, pageWork }) {
       "and so does the declined one with its question, marked as well: " + p.rowsShown().join());
     await p.tap("nav.needs");
     await p.tap("need.open", "om:ord-c9");
-    const reply = p.acts("ord-c9");
-    ok(p.where() === "orders/todo" && same(p.cardsIn(), ["ord-c9"]) && ["order.reply-text", "order.quick-keep", "order.reply", "order.no-reply"].every((a) => reply.includes(a))
+    /* 17 Dec 2026 (one Messages tab): Needs you opens the order's conversation in Messages, his reply and No reply needed there */
+    const pane = d.getElementById("makerChatOpen"), reply = [...pane.querySelectorAll("[data-act]")].map((e) => e.getAttribute("data-act"));
+    ok(p.where() === "customers/messages" && pane.getAttribute("data-key") === "o:ord-c9" && ["order.reply-text", "order.quick-keep", "order.reply", "order.no-reply"].every((a) => reply.includes(a))
       && !reply.some((a) => ["order.reason", "order.decline", "order.cancel", "order.pay", "order.amend", "order.handed", "order.handed-rest", "order.pay-by"].includes(a)),
-    "a closed order's card is his reply and No reply needed alone, nothing to decline, cancel or move: " + JSON.stringify(reply));
+    "a closed order's question opens in Messages, his reply and No reply needed alone, nothing to decline, cancel or move: " + p.where() + " " + JSON.stringify(reply));
     p.posts.length = 0;
-    byAct(d, "order.no-reply", "ord-c9").click(); await p.work.quiet();
+    byAct(pane, "order.no-reply", "ord-c9").click(); await p.work.quiet();
     const moves = p.posts.filter((x) => /orders[/]ord-c9[/]move$/.test(x.route));
     ok(moves.length === 1 && moves[0].body.noReply === true && /^[0-9a-f]{32}$/.test(moves[0].body.rid),
       "and No reply needed sends the move it sent, under a request id: " + JSON.stringify(moves));

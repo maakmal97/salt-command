@@ -270,12 +270,6 @@
   "replace": "moneyHead.tabIndex=-1; money.appendChild(claims);"
  },
  {
-  "name": "the reply stands above the money",
-  "file": "stmt/owner.js",
-  "find": "    sec.appendChild(rows);\n    card.appendChild(sec);\n",
-  "replace": "    sec.appendChild(rows);\n    card.insertBefore(sec,card.querySelector(':scope > .odecide'));\n"
- },
- {
   "name": "their last line is not drawn",
   "file": "stmt/owner.js",
   "find": "var lines=((order&&order.msgs)||[]).filter(function(m){ return m&&m.text; })",
@@ -414,12 +408,6 @@
   "replace": "var row3=lead; lead.appendChild(el('p','ordterms','Agree at RM 0'));\n"
  },
  {
-  "name": "the reply's box folds again",
-  "file": "stmt/owner.js",
-  "find": "th.appendChild(quick); th.appendChild(f);",
-  "replace": "var ans=el('details'); ans.setAttribute('data-fold','answer'); ans.appendChild(f); th.appendChild(quick); th.appendChild(ans);"
- },
- {
   "name": "Save sends no close at That is all",
   "file": "stmt/owner.js",
   "find": "ends?{qty:nh,close:true}:{qty:nh}",
@@ -448,5 +436,17 @@
   "file": "stmt/owner.js",
   "find": "[{value:'bank',label:'Bank'}].concat(ready?[{value:'cash',label:'Cash'}]:[]),ready);",
   "replace": "[{value:'bank',label:'Bank'},{value:'cash',label:'Cash'}],ready);"
+ },
+ {
+  "name": "the card's Messages row does not say their last line",
+  "file": "stmt/owner.js",
+  "find": "(last?' · '+(last.by==='desk'?'You: ':'')+cut(last.text):'')",
+  "replace": "''"
+ },
+ {
+  "name": "the card draws the conversation's box again",
+  "file": "stmt/owner.js",
+  "find": "g.add(row); sec.appendChild(g); card.appendChild(sec);",
+  "replace": "g.add(row); sec.appendChild(g); var bx=el('textarea','amb-input'); actOn(bx,'order.reply-text',order.id); sec.appendChild(bx); card.appendChild(sec);"
  }
 ]
