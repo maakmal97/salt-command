@@ -15,12 +15,12 @@
 .desk .expnote--said { color: var(--amb-ink); }
 .desk .expnote--bad { color: var(--amb-neg); }
 .desk .expctl { display: flex; align-items: center; gap: var(--amb-space-2); }
-.desk .expctl .dtin { width: 310px; flex: 0 0 auto; }
+.desk .expctl .amb-date { width: 310px; flex: 0 0 auto; }
 .desk .expact { display: flex; gap: var(--amb-space-2); }
 @container amb (max-width: 719.98px) {
   .desk .exprow { grid-template-columns: minmax(0, 1fr); }
   .desk .expctl { flex-wrap: wrap; }
-  .desk .expctl .dtin { width: 100%; flex: 1 1 100%; }
+  .desk .expctl .amb-date { width: 100%; flex: 1 1 100%; }
   .desk .expact { flex: 1 1 100%; }
   .desk .expact > .amb-pill { flex: 1 1 0; }
 }

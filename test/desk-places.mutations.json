@@ -42,8 +42,8 @@
  },
  {
   "name": "the restock row's layout leaves the layer",
-  "find": ".desk .expctl .dtin { width: 310px; flex: 0 0 auto; }",
-  "replace": ".desk .expctl .dtin { flex: 0 0 auto; }"
+  "find": ".desk .expctl .amb-date { width: 310px; flex: 0 0 auto; }",
+  "replace": ".desk .expctl .amb-date { flex: 0 0 auto; }"
  },
  {
   "name": "a stepper's field never sets the plan",
