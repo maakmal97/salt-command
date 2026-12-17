@@ -35,7 +35,8 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { openMaster } from "./payload.mjs";
-import { LEDGER, LEDGER_KEYS, META_KEYS, reader, pricingSnapshot, openSnapshot, termsSnapshot, rewardSnapshot, stockSnapshot, NAME_STOPWORDS, NAME_COLLISIONS, DATA_DIR, areaNameSet, publishedLocalities, nameScanVerdict, nameScanRefusal, offLaptop, namesIn, noNamesRefusal } from "./book.mjs";
+import { forecastKept } from "./forecast-log.mjs";
+import { LEDGER, LEDGER_KEYS, META_KEYS, reader, pricingSnapshot, openSnapshot, termsSnapshot, rewardSnapshot, stockSnapshot, forecastSnapshot, NAME_STOPWORDS, NAME_COLLISIONS, DATA_DIR, areaNameSet, publishedLocalities, nameScanVerdict, nameScanRefusal, offLaptop, namesIn, noNamesRefusal } from "./book.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
@@ -237,6 +238,10 @@ ledger.TERMS = { ...termsSnapshot(w), v: (Array.isArray(meta.evolution) && meta.
 ledger.REWARD = { ...rewardSnapshot(w), v: (Array.isArray(meta.evolution) && meta.evolution[0] && meta.evolution[0].v) || null };
 /* 20 Oct 2026: the stock Salt Admin's glance reads (book.mjs stockSnapshot), measured here and nowhere else */
 ledger.STOCK = { ...stockSnapshot(w), v: (Array.isArray(meta.evolution) && meta.evolution[0] && meta.evolution[0].v) || null };
+/* 18 Dec 2026 (Wave 1, item 5): what the Desk forecasts today (book.mjs forecastSnapshot), and the weeks the day's export kept of it
+   (ledger/forecast-log.json, the last FORECAST_KEPT), for MEASURE_ENGINE.forecastScore. A log that will not read is none: never a failed extract */
+ledger.FORECAST = { ...forecastSnapshot(w), v: (Array.isArray(meta.evolution) && meta.evolution[0] && meta.evolution[0].v) || null };
+ledger.FORECAST_LOG = { weeks: forecastKept(resolve(OUT_DIR, "forecast-log.json")) };
 {
   const P = ledger.PRICING, salt = P.byProduct && P.byProduct.salt;
   if (!salt || salt.stockCost == null || !salt.floors) fail("the pricing snapshot came back without a salt cost or floors; the drafter cannot price a row without it");

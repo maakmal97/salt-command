@@ -8,7 +8,7 @@
  {"name": "a cancelled lot counted", "file": "tools/book.mjs", "find": "return !x.cancelled&&!x.defaulted;}).reduce(", "replace": "return !x.defaulted;}).reduce("},
  {"name": "a written-off lot counted", "file": "tools/book.mjs", "find": "return !x.cancelled&&!x.defaulted;}).reduce(", "replace": "return !x.cancelled;}).reduce("},
  {"name": "a part-received lot counted whole", "file": "tools/book.mjs", "find": "Math.max(0,(+x.qty||0)-poRecvUnits(x))", "replace": "Math.max(0,(+x.qty||0)-(x.pending?0:0))"},
- {"name": "STOCK in the seed hash", "file": "tools/d1.mjs", "find": "const SEED_UNDATED = new Set([\"STOCK\"]);", "replace": "const SEED_UNDATED = new Set([]);"},
+ {"name": "STOCK in the seed hash", "file": "tools/d1.mjs", "find": "const SEED_UNDATED = new Set([\"STOCK\", \"FORECAST\", \"FORECAST_LOG\"]);", "replace": "const SEED_UNDATED = new Set([\"FORECAST\", \"FORECAST_LOG\"]);"},
  {"name": "the hash drops every key", "file": "tools/d1.mjs", "find": "...Object.keys(L).filter((k) => !SEED_UNDATED.has(k)).sort()", "replace": "...Object.keys(L).filter((k) => !SEED_UNDATED.has(k) && k === 'sales').sort()"},
- {"name": "the day not carried", "file": "tools/book.mjs", "find": "return JSON.stringify({today:TODAY.toISOString().slice(0,10),books:o});", "replace": "return JSON.stringify({books:o});"}
+ {"name": "the day not carried", "file": "tools/book.mjs", "find": "+ \"return JSON.stringify({today:TODAY.toISOString().slice(0,10),books:o});})()\");\n  if (!r.ok || typeof r.value !== \"string\") throw new Error(\"the stock did not read", "replace": "+ \"return JSON.stringify({books:o});})()\");\n  if (!r.ok || typeof r.value !== \"string\") throw new Error(\"the stock did not read"}
 ]

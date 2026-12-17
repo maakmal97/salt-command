@@ -142,7 +142,7 @@ export function compareReads(mirror, res) {
   list("customerRefunds", mirror.customerRefunds || [], b.customerRefunds);
   if (mirror.version !== b.version) differ.push("version");
   for (const k of [...new Set([...Object.keys(mirror.state || {}), ...Object.keys(b.state)])].sort()) {
-    if (k === "STOCK") continue;
+    if (k === "STOCK" || k === "FORECAST" || k === "FORECAST_LOG") continue;   /* measured by the day, never a row (Wave 1, item 5 beside STOCK) */
     const x = (mirror.state || {})[k], y = b.state[k];
     if (x === undefined || y === undefined) { differ.push("state." + k + (x === undefined ? " (only in the Book)" : " (not in the Book)")); continue; }
     if (Array.isArray(x) && Array.isArray(y)) { list("state." + k, x, y); continue; }

@@ -52027,5 +52027,11 @@ await (async () => {
   await (await import("./wave1-c-week.mjs")).run({ ok, pageWork, KV, worker, REPO });
 })();
 
+section("18 Dec 2026: Wave 1 W1-D: each week's forecast kept by the day's export, and scored against the units then ordered, a week not kept rebuilt and said so");
+await (async () => {
+  /* its mutations: ./wave1-d-forecast.mutations.json */
+  await (await import("./wave1-d-forecast.mjs")).run({ ok, pageWork });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

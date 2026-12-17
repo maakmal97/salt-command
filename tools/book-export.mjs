@@ -5,7 +5,7 @@
  * run in that world does the first four steps; the daily run (the 00:23 Kuala Lumpur net, or a dispatch with `export`) does all of them and the workflow commits the result:
  *   1  the Book is COMPACTED (--day only: POST /book/compact marks the drafts it closes committed and writes the watermark; docs/DESK.md "S5f-3")
  *   2  the Book's view (the base with every open entry, or the base itself after a compaction) is fetched (GET /book/ledger) and written as ledger/book.json, one row a line, never into a version
- *   3  the master's baked book is brought level (booksync --sync) and the derived documents are computed over it (ledger.mjs: PRICING, OPEN, TERMS, REWARD, STOCK, by the page's own jsdom) and sent back to the Book
+ *   3  the master's baked book is brought level (booksync --sync) and the derived documents are computed over it (ledger.mjs: PRICING, OPEN, TERMS, REWARD, STOCK, FORECAST, FORECAST_LOG, by the page's own jsdom) and sent back to the Book
  *      for the revision they were computed at (POST /book/derived, which moves no revision), so the drafters' staleness flags clear
  *   4  SALT_BOOK_REV is written to $GITHUB_ENV, so the publish seals <build id>.<revision> as the Desk's /stmt/rev answers
  *   5  a row with no note gets one (POST /book/notes): the day's tapped rows carry blank notes. NOT BUILT: the model's own note (his D7); what is written is the tool's deterministic line, which says no model wrote
@@ -21,10 +21,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { fetchBookSource } from "./book-source.mjs";
 import { writeBookFile } from "./booksync.mjs";
 import { phaseTimer } from "./phases.mjs";
+import { forecastLog } from "./forecast-log.mjs";
 import { bookKeyHeaders, fetchRetry } from "./worker-http.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DERIVED_KEYS = ["PRICING", "OPEN", "TERMS", "REWARD", "STOCK"];
+const DERIVED_KEYS = ["PRICING", "OPEN", "TERMS", "REWARD", "STOCK", "FORECAST", "FORECAST_LOG"];
 const COLLS = ["sales", "purchases", "loans"];
 
 /** POST a body to one of the Book's keyed routes; {ok, status, body}. A 5xx or a network failure is tried again; a 4xx is the route's answer. */
@@ -80,6 +81,15 @@ export async function exportBook({ base, env, root = REPO, day = false, fetchImp
   lap("derive");
   const ledgerFile = join(root, "ledger", "ledger.json");
   if (!existsSync(ledgerFile)) return fail("derive", "ledger.mjs wrote no ledger/ledger.json");
+  /* 18 Dec 2026 (Wave 1, item 5): THE WEEK'S FORECAST KEPT, on the day's run only, the first of each Kuala Lumpur week (ledger/forecast-log.json,
+     committed with the book). A week kept moves FORECAST_LOG, so the extract is made again before the documents are read. Nothing here may lose
+     the day's book: any fault is one line in the steps, with no figure in it (the log is public), and the export goes on. */
+  if (day) {
+    try {
+      const k = forecastLog(join(root, "ledger", "forecast-log.json"), (JSON.parse(readFileSync(ledgerFile, "utf8")).ledger || {}).FORECAST, kl, got.rev);
+      if (k.kept) { run("ledger.mjs", []); steps.push("kept the forecast for the week of " + k.week); } else steps.push("the forecast log is as it was (" + k.why + ")");   /* a why holds words and days only */
+    } catch (e) { steps.push("the forecast log was not kept (" + (e && e.code ? String(e.code).replace(/[^A-Z_]/g, "") : "a fault") + "); the export goes on"); }
+  }
   const ext = JSON.parse(readFileSync(ledgerFile, "utf8")), derived = {};
   for (const k of DERIVED_KEYS) if (ext.ledger && ext.ledger[k] !== undefined && ext.ledger[k] !== null) derived[k] = ext.ledger[k];
   if (!derived.PRICING) return fail("derive", "ledger/ledger.json carries no PRICING");

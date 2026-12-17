@@ -220,7 +220,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="e6fd983911f174ed";
+var SALT_BUILD_ID="3ad4501b7d538680";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -9661,7 +9661,59 @@ function weekScore(book,extras,today,opts){
   return out;
 }
 
-return {median,leadTally,vendorLead,leadDefault,turnedAway,weekOf,weekScore,LAPSE_DAYS};
+/* W1-D, ITEM 5: EACH WEEK'S FORECAST KEPT, AND LATER SCORED (his pick of 17 Dec 2026). The day's export keeps, on the first run of each Kuala
+   Lumpur week, what the Desk itself forecast for each book (ledger/forecast-log.json: {week, on, books: {<book>: {d7, use7, ...}}}); this scores
+   it against the units then ordered. The forecast (restockPlan) is of ORDERED units by the order's day (the master's obsDemandRows: not
+   cancelled, no rebate, a quantity and a total), over the seven days after the day it was measured, so the actual is read the same way over
+   the same days, (on, on + 7], never the handover. A week is scored once its seventh day has passed. A week the log does not hold is REBUILT
+   (backcast: restockPlan as of that Monday over the orders dated before it, base and trend only, no rhythm and no names due) and marked so; a
+   kept week always replaces a rebuilt one. err is forecast less actual (over is +); pct is err over actual, null when nothing was ordered. */
+const FORECAST_WEEKS=8;
+const demandRow=(s,p)=>!!s&&typeof s==='object'&&(s.product||'salt')===p&&!s.cancelled&&!s.rebate&&isDay(s.date)&&+s.qty>0.0001&&+s.total>0.0001;
+function forecastActual(sales,p,on,days){
+  const end=addDays(on,days||7);let u=0;
+  (sales||[]).forEach(s=>{if(demandRow(s,p)&&s.date>on&&s.date<=end)u+=+s.qty;});
+  return r3(u);
+}
+/* the forecast as of each Monday, rebuilt from the orders dated before it: {<monday>: {<book>: {d7, use7, base} | null}} */
+function backcast(sales,mondays,books){
+  const out={};
+  (mondays||[]).forEach(m=>{if(!isDay(m))return;out[m]={};
+    (books||['salt']).forEach(p=>{
+      const rows=(sales||[]).filter(s=>demandRow(s,p)&&s.date<m).map(s=>({date:s.date,qty:+s.qty}));
+      const r=rows.length?E.restockPlan({rows,today:m,free:0}):null;
+      out[m][p]=r&&!r.empty?{d7:r.forecast.d7.run,use7:r.forecast.d7.use,base:r.base}:null;});});
+  return out;
+}
+/* the score: {books: {<book>: {rows: [{week, on, kind, forecast, actual, err, pct}] newest first, n, mape, bias, last}}} */
+function forecastScore(log,sales,today,opts){
+  const o=opts||{},n=Math.max(1,Math.min(26,+o.weeks||FORECAST_WEEKS)),books=Array.isArray(o.books)&&o.books.length?o.books:['salt'];
+  const entries=(Array.isArray(log)?log:[]).filter(e=>e&&isDay(e.week)&&isDay(e.on)&&e.books&&typeof e.books==='object');
+  const now=weekOf(today),mondays=[];
+  for(let i=1;i<=n+1;i++){const m=addDays(now,-7*i);mondays.push(m);}
+  const done=on=>addDays(on,7)<today;
+  const want=mondays.filter(m=>done(m)&&!entries.some(e=>e.week===m)).slice(0,n);
+  const rebuilt=backcast(sales,want,books),out={books:{}};
+  books.forEach(p=>{
+    const rows=[];
+    mondays.forEach(m=>{
+      if(rows.length>=n)return;
+      const e=entries.find(x=>x.week===m),k=e&&e.books[p]&&Number.isFinite(+e.books[p].use7)?e.books[p]:null;
+      let row=null;
+      if(k&&done(e.on))row={week:m,on:e.on,kind:'kept',forecast:r3(+k.use7)};
+      else if(!e&&rebuilt[m]&&rebuilt[m][p])row={week:m,on:m,kind:'rebuilt',forecast:r3(rebuilt[m][p].use7)};
+      if(!row)return;
+      row.actual=forecastActual(sales,p,row.on,7);row.err=r3(row.forecast-row.actual);
+      row.pct=row.actual>0?Math.round(row.err/row.actual*100):null;
+      rows.push(row);});
+    const pc=rows.map(r=>r.pct).filter(v=>v!=null);
+    out.books[p]={rows,n:rows.length,last:rows[0]||null,
+      mape:pc.length?Math.round(pc.reduce((a,v)=>a+Math.abs(v),0)/pc.length):null,
+      bias:pc.length?Math.round(pc.reduce((a,v)=>a+v,0)/pc.length):null};});
+  return out;
+}
+
+return {median,leadTally,vendorLead,leadDefault,turnedAway,weekOf,weekScore,LAPSE_DAYS,FORECAST_WEEKS,forecastActual,backcast,forecastScore};
 })();
 
 /* ==== END ENGINE measure ==== */
