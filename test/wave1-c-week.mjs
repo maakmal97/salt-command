@@ -5,7 +5,8 @@
  *   C1  weekOf: a day and a moment fall in their Kuala Lumpur Monday's week; Sunday night and the Monday after part
  *   C2  revenue is the goods of orders dated in the week: no cancelled order, no goodwill, no reward, no delivery charge
  *   C3  the margin takes each order's stamped cost, and an order with no cost is left out and counted
- *   C4  cash in dates each Payment step by its own day, the rest on its paid day; a refund paid comes off all books
+ *   C4  cash in dates each Payment step by its own day, the rest on its paid day; a refund paid comes off all books; the dated steps are held to
+ *       what the row holds now (a Correction that lowered it, a refund paid back on it), the earliest first, and a reward's settlement is no cash
  *   C5  units go by the handover day, and are never added across books
  *   C6  a new customer is an owner code whose first order on any book falls in the week; a resale account is its owner's
  *   C7  lapsed falls in exactly the week the 45th day does, once, and never for a code of one order
@@ -15,12 +16,16 @@
  *   C11 Salt Admin draws the week: its head, the part-way words, four tiles, a line a book, eight weeks, and no username
  *   C12 Salt Admin's Save target sends the book and the figure, blank as null, through the inputs road
  *   C13 the practice surface answers the week
+ *   C14 the device keeps a target to resend only in its exact shape (vaultPendingOk), and the Desk's two roads: the bridged targets input writes KV
+ *       once a request, refuses a bad one and writes nothing, and the week route reads the mirror and says the Counter was not read
  * The codes are invented (rule 2 allows codes); every figure is invented. */
 import MEASURE_ENGINE from "../engine/measure.mjs";
 import { makerTargets, targetFault, targetsPut, targetsGet, makerWeek } from "../src/maker-inputs.js";
 import { handleMaker } from "../stmt/maker.js";
 import { richOwnerPage, byAct } from "./maker-act.mjs";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import POSITION_ENGINE from "../engine/position.mjs";
 
 const J = JSON.stringify;
 const M = MEASURE_ENGINE;
@@ -31,7 +36,7 @@ const TODAY = "2026-12-18";   /* a Friday: the week of 14 Dec, five days in */
 
 const sale = (rid, extra) => ({ rid, customer: "CA4-DAM", date: "2026-12-15", qty: 1, total: 100, cash: 0, deliveredQty: 0, road: "order", ...extra });
 
-export async function run({ ok, pageWork }) {
+export async function run({ ok, pageWork, KV, worker, REPO }) {
   const guarded = async (name, body) => { try { await body(); } catch (e) { ok(false, "block " + name + " stopped on an error: " + (e && e.stack)); } };
 
   await guarded("C1", async () => {
@@ -63,6 +68,21 @@ export async function run({ ok, pageWork }) {
     const r = M.weekScore(book, {}, TODAY);
     ok(r.books.salt[0].cashIn === 110 && r.books.salt[1].cashIn === 50 && r.all[0].cashIn === 95 && r.books.salt[0].undatedPays === 1,
       "C4 each Payment step on its own day, the rest on its paid day (else the order's, counted), an undone step none, a paid refund off all: " + J([r.books.salt[0].cashIn, r.books.salt[1].cashIn, r.all[0].cashIn, r.books.salt[0].undatedPays]));
+  });
+
+  await guarded("C4b", async () => {
+    /* s1 was lowered by a Correction to RM 50 after two steps of RM 40: the earlier step stands whole, the later only to what is left;
+       s2's step was paid back by a refund on its own row (cash now 0), so the step is the cash that came in, and the refund goes out on its day;
+       s3's Rewarded settlement is no cash in: its cash falls on its paid day */
+    const book = { PROD_ORDER: ["salt"], sales: [
+      sale("s1", { total: 100, cash: 50, amend: [{ kind: "Fulfilment", cash: 40, date: "2026-12-16" }, { kind: "Fulfilment", cash: 40, date: "2026-12-09" }] }),
+      sale("s2", { total: 30, cash: 0, amend: [{ kind: "Fulfilment", cash: 30, date: "2026-12-15" }] }),
+      sale("s3", { total: 20, cash: 20, paidOn: "2026-12-09", amend: [{ kind: "Rewarded", cash: 20, date: "2026-12-15" }] })],
+      customerRefunds: [{ amount: 30, paidOn: "2026-12-17", party: "CA4-DAM", rid: "s2" }] };
+    const r = M.weekScore(book, {}, TODAY);
+    ok(r.books.salt[0].cashIn === 40 && r.books.salt[1].cashIn === 60 && r.all[0].cashIn === 10 && r.books.salt[0].undatedPays === 0,
+      "C4b a lowered row's steps are held to its cash, the earliest first; a refunded step counts with its refund out; a reward's settlement is none: "
+      + J([r.books.salt[0].cashIn, r.books.salt[1].cashIn, r.all[0].cashIn]));
   });
 
   await guarded("C5", async () => {
@@ -113,12 +133,13 @@ export async function run({ ok, pageWork }) {
   });
 
   await guarded("C10", async () => {
-    const book = { version: 1, state: { PROD_ORDER: ["salt"], STOCK: { books: { salt: { coverDays: 9, shelf: 4 } } } }, sales: [sale("s1")], lostDemand: [] };
+    const book = { version: 1, state: { PROD_ORDER: ["salt"], STOCK: { today: TODAY, books: { salt: { coverDays: 9, shelf: 4 } } } }, sales: [sale("s1")], lostDemand: [] };
     const rows = [{ id: "20261202110000-ab12", code: "CA4-DAM", product: "salt", qty: 2.5, total: 230, at: "2026-12-02T01:00:00Z", status: "declined", moved: 0, movedOn: null, pre: false,
       replacement: false, once: false, turn: { at: "2026-12-16T03:00:00Z", by: "desk", why: "stock", book: false, lapse: false } }];
     const r = makerWeek(book, rows, { v: 1, books: {}, all: null }, TODAY);
-    ok(r.books.salt[0].cover === 9 && r.books.salt[1].cover === null && r.books.salt[0].turned.orders === 1 && r.books.salt[0].turned.units === 2.5 && r.books.salt[2].turned.orders === 0,
-      "C10 today's cover from the Desk's stock, for this week alone, and an order counted in the week it was turned away: " + J([r.books.salt[0], r.books.salt[2].turned]));
+    const stale = makerWeek({ ...book, state: { ...book.state, STOCK: { ...book.state.STOCK, today: "2026-12-17" } } }, rows, { v: 1, books: {}, all: null }, TODAY);
+    ok(stale.books.salt[0].cover === null && r.books.salt[0].cover === 9 && r.books.salt[1].cover === null && r.books.salt[0].turned.orders === 1 && r.books.salt[0].turned.units === 2.5 && r.books.salt[2].turned.orders === 0,
+      "C10 today's cover from the Desk's stock read today, for this week alone, and an order counted in the week it was turned away: " + J([r.books.salt[0], r.books.salt[2].turned]));
   });
 
   const reading = { today: TODAY, weeks: ["2026-12-14", "2026-12-07"], days: 5,
@@ -141,8 +162,9 @@ export async function run({ ok, pageWork }) {
       ok(tiles.length === 4 && /^revenue:Revenue RM 1,250\.00 RM 1,000\.00 last week$/.test(tiles[0]) && /^margin:Gross margin RM 410\.00 50% of target/.test(tiles[1])
         && /^cash:Cash in RM 1,100\.00/.test(tiles[2]) && /^turned:Turned away 1 order New 1 · lapsed 0$/.test(tiles[3])
         && /12\.5 units, RM 1,250\.00, margin RM 410\.00, 7 d cover, 82% of target/.test(t(box.querySelector('[data-book="salt"]'))) && rows === 2
-        && !/CN4-NEW/.test(t(box)) && !box.querySelector(".amb-tiles .amb-warn"),
-        "C11 four tiles for all books, a line a book with its cover and target, a row a week, no code in sight, and no warning on a week part-way: " + J([tiles, rows]));
+        && /50% of target, last week 37%/.test(tiles[1]) && !/CN4-NEW/.test(t(box)) && box.querySelectorAll(".amb-tiles .amb-warn").length === 1
+        && !!box.querySelector('[data-week="margin"] .amb-warn'),
+        "C11 four tiles for all books, a line a book with its cover and target, a row a week, no code in sight, and last week's whole week under target warned: " + J([tiles, rows]));
     } finally { p.w.close(); }
   });
 
@@ -167,5 +189,42 @@ export async function run({ ok, pageWork }) {
     const tr = await handleMaker(new Request("https://x/all/test/maker/week", { method: "GET" }), {}, "/all/maker/week", OWNER_ID, { test: true });
     const tj = tr ? await tr.json() : null;
     ok(!!tj && tr.status === 200 && tj.test === true && Array.isArray(tj.reading.all) && tj.reading.all.length === 8, "C13 the practice surface answers the week: " + (tr ? tr.status : "none"));
+  });
+
+  await guarded("C14", async () => {
+    const at = "2026-12-18T02:00:00.000Z", P = "/all/maker/inputs/targets", keep = (r) => POSITION_ENGINE.vaultPendingOk(JSON.parse(J(r)), () => false);
+    const kept = [keep({ path: P, body: { at, book: "salt", marginRM: 900.5 } }), keep({ path: P, body: { at, book: "all", marginRM: null } })];
+    const refused = [keep({ path: P, body: { at, book: "salt", marginRM: 1, x: 1 } }), keep({ path: P, body: { at, book: "Salt", marginRM: 1 } }),
+      keep({ path: P, body: { at, book: "salt", marginRM: "1" } }), keep({ path: P, body: { at: "yesterday", book: "salt", marginRM: 1 } }),
+      keep({ path: "/vault/inputs/targets", body: { at, book: "salt", marginRM: 1 } }), keep({ path: P, body: { at, book: "salt", marginRM: 1 }, extra: 1 }),
+      keep({ path: "/all/maker/inputs/sale", body: { at, book: "salt", marginRM: 1 } })];
+    ok(kept.every((x) => x === true) && refused.every((x) => x === false),
+      "C14 a target is kept to resend only in its exact shape, at its own path: " + J([kept, refused]));
+
+    /* the Desk's two roads on a real D1 and KV, wired as test/maker-hush.mjs wires them */
+    const { DatabaseSync } = await import("node:sqlite");
+    const db = new DatabaseSync(":memory:");
+    for (const file of readdirSync(join(REPO, "migrations")).filter((f) => /^[0-9]+_.*[.]sql$/.test(f)).sort()) db.exec(readFileSync(join(REPO, "migrations", file), "utf8"));
+    const d1 = { batch(statements) { db.exec("BEGIN IMMEDIATE"); try { const r = statements.map((s) => s.run()); db.exec("COMMIT"); return r; } catch (e) { db.exec("ROLLBACK"); throw e; } },
+      prepare(sql) { const st = db.prepare(sql);
+        const bound = (a) => ({ run() { return { meta: { changes: Number(st.run(...a).changes) } }; }, first() { return st.get(...a) || null; }, all() { return { results: st.all(...a) }; } });
+        return Object.assign(bound([]), { bind: (...a) => bound(a) }); } };
+    for (const [k, v] of Object.entries({ PRODUCTS: { salt: { name: "salt" }, oil: { name: "oil" } }, PROD_ORDER: ["salt", "oil"], roster: [] }))
+      db.prepare("INSERT INTO state(key,doc) VALUES (?,?)").run(k, J(v));
+    db.prepare("INSERT INTO snapshot(one,v,stamped) VALUES (1,'w1c-fixture',NULL)").run();
+    const key = "counter-maker-test-key-0123456789abcdef", deskEnv = { COUNTER_MAKER_KEY: key, SALT_QUEUE: new KV(), SALT_LEDGER: d1 };
+    const counter = { COUNTER_MAKER_KEY: key, DESK_MAKER: { fetch: (request) => worker.fetch(request, deskEnv, { waitUntil() {} }) } };
+    const call = (path, method, body) => handleMaker(new Request("https://counter.test" + path, { method, body: body === undefined ? undefined : J(body) }), counter, path, OWNER_ID);
+    const stored = () => JSON.parse(deskEnv.SALT_QUEUE.m.get("targets") || "null");
+    const bad = await call(P, "POST", { at, book: "flour", marginRM: 10 });
+    const badStored = stored();
+    const good = await call(P, "POST", { at, book: "salt", marginRM: 900 }), goodBody = await good.json();
+    const again = await call(P, "POST", { at, book: "salt", marginRM: 900 });
+    const week = await call("/all/maker/week", "GET"), wb = await week.json();
+    ok(bad.status === 400 && badStored === null && good.status === 200 && goodBody.targets.books.salt.marginRM === 900 && stored().books.salt.marginRM === 900
+      && again.status === 200 && week.status === 200 && wb.reading.turnedUnread === true && wb.reading.targets.books.salt.marginRM === 900
+      && Array.isArray(wb.reading.books.salt) && wb.reading.books.salt.length === 8,
+      "C14 the bridged target writes KV once a request and refuses a book not open, writing nothing; the week route reads the mirror and the target, the Counter unread said: "
+      + J([bad.status, good.status, again.status, week.status, wb.reading && wb.reading.turnedUnread]));
   });
 }

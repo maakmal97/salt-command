@@ -152,9 +152,13 @@ function weekScore(book,extras,today,opts){
         if(typeof cost==='number'&&Number.isFinite(cost))t.margin=r2(t.margin+g-cost);else t.noCost++;});
     }
     /* cash: each Payment step on its own day, the rest of the order's cash on its paid day */
-    const steps=(s.amend||[]).filter(a=>a&&!a.undone&&+a.cash>0.0001);
-    let stepped=0;
-    steps.forEach(a=>{const d=isDay(a.date)?a.date:s.date;stepped+=+a.cash;[at(p,d),atAll(d)].forEach(t=>{if(t)t.cashIn=r2(t.cashIn+(+a.cash));});});
+    /* a step a Correction later took back, or a legacy reward's settlement, is no cash in: the dated steps are held to what the row holds now
+       (its cash and any refund paid back on it), the earliest first, and an undated step falls on the order's day and is counted */
+    const back=(b.customerRefunds||[]).filter(f=>f&&f.rid&&f.rid===s.rid&&f.paidOn).reduce((n,f)=>n+(+f.amount||0),0);
+    let room=r2((+s.cash||0)+back),stepped=0;
+    const steps=(s.amend||[]).filter(a=>a&&!a.undone&&a.kind!=='Rewarded'&&+a.cash>0.0001).slice().sort((x,y)=>String(x.date||'')<String(y.date||'')?-1:String(x.date||'')>String(y.date||'')?1:0);
+    steps.forEach(a=>{const c=r2(Math.min(+a.cash,room));if(c<=0.004)return;room=r2(room-c);stepped+=c;const dated=isDay(a.date),d=dated?a.date:s.date;
+      [at(p,d),atAll(d)].forEach(t=>{if(!t)return;t.cashIn=r2(t.cashIn+c);if(!dated)t.undatedPays++;});});
     const rest=r2((+s.cash||0)-stepped);
     if(rest>0.004){const d=s.paidOn||s.date;[at(p,d),atAll(d)].forEach(t=>{if(!t)return;t.cashIn=r2(t.cashIn+rest);if(!s.paidOn)t.undatedPays++;});}
   });

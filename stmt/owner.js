@@ -3711,6 +3711,7 @@ export const OWNER_JS = `
         /* a gift the Desk already holds queued is refused before anything is recorded: nothing to retry, so the form is free again */
         if(error.status===409&&error.detail&&error.detail.queuedTwin&&path==='/all/maker/inputs/gift'){makerClear(path);pending=null;cancel.hidden=true;}
         if(error.status===400&&(path==='/all/maker/inputs/hush'||path==='/all/maker/inputs/partner')){makerClear(path);pending=null;cancel.hidden=true;}
+        if(error.status===400&&path==='/all/maker/inputs/targets'){makerClear(path);pending=null;cancel.hidden=true;}   /* Wave 1, item 4: a refused target leaves nothing to resend */
         /* a point the Desk refuses (not an official locality) leaves nothing to retry, and its word must not stay saved */
         if(error.status===400&&(path==='/all/maker/inputs/add-id'||path==='/all/maker/inputs/amend-id'||path==='/all/maker/inputs/place')){makerClear(path);pending=null;cancel.hidden=true;}
         if(error.status===400&&path==='/all/maker/inputs/house-sizes'){makerClear(path);pending=null;cancel.hidden=true;}
@@ -3740,7 +3741,7 @@ export const OWNER_JS = `
           await send(pending.path,pending.body);
           if(action.after) await action.after(send);   /* 27 Oct 2026 (Fable): an action of two entries sends its second after a retried first */
           var status=message();
-          if(status)status.textContent='Sent. It waits under Approve.';
+          if(status)status.textContent=/\/inputs\/targets$/.test(pending.path)?'Saved.':'Sent. It waits under Approve.';   /* a target approves nothing */
           await loadMaker();
         }else await action(send);
       }catch(error){
@@ -3798,7 +3799,7 @@ export const OWNER_JS = `
          phone's own storage and send nothing; Resend, Update and send and Discard are on the entry's own card, in the forms' sheet above its form (06 Dec 2026, Vendors part 8: Record is retired), exactly as they were. */
       var UNSENT_WORD={'add-id':'new customer','appoint-existing':'appointment','amend-id':'change of name or place','place':'map placement','stock-count':'stock count','sale':'sale','purchase':'purchase',
         'tier-set':'price setting','partner':'partner','house-sizes':'set of printed sizes','hush':'reminder','loan':'loan','repay':'repayment','gift':'gift','redeem':'reward','ledger-amend':'correction','offset':'offset',
-        'trip-pay':'order payment','trip-join':'order join'};   /* 06 Dec 2026 (Vendors part 8, review round 2): an order's payment and its join are named, their Unsent card being the only place that says which they are */
+        'trip-pay':'order payment','trip-join':'order join','targets':'weekly target'};   /* 06 Dec 2026 (Vendors part 8, review round 2): an order's payment and its join are named, their Unsent card being the only place that says which they are */
       /* what one kept entry is, from its storage key: never a name or a place, which a kept entry holds only sealed (sealed says only that it does); a record that will not read is still an entry */
       function unsentRead(storageKey){
         var path=storageKey.slice('saltMakerPending:'.length), body=null;
@@ -10148,11 +10149,12 @@ export const OWNER_JS = `
     wrap.appendChild(h);
     var tiles=el('div','amb-tiles');
     weekTile(tiles,'Revenue',rm(now.revenue),last?rm(last.revenue)+' last week':'No week before',null,'revenue');
-    var mNote=ag?ag.pct+'% of target':'No target set', mTone=ag&&ag.pct<100&&!now.partial?'amb-warn':null;
+    /* this week is part-way, so it is never warned; last week, whole, is held to the target, under it a warn word */
+    var mNote=ag?ag.pct+'% of target'+(ag.lastPct!=null?', last week '+ag.lastPct+'%':''):'No target set', mTone=ag&&ag.lastPct!=null&&ag.lastPct<100?'amb-warn':null;
     if(w.wow&&w.wow.all!=null) mNote+=' \\u00b7 last week '+weekPct(w.wow.all)+' on the week before';
     weekTile(tiles,'Gross margin',rm(now.margin),mNote+(now.noCost?' \\u00b7 '+now.noCost+' with no cost':''),mTone,'margin');
     weekTile(tiles,'Cash in',rm(now.cashIn),now.undatedPays?now.undatedPays+' on the order\\u2019s day':'Each payment on its day',null,'cash');
-    weekTile(tiles,'Turned away',now.turned.orders+' order'+(now.turned.orders===1?'':'s'),w.turnedUnread?'Not measured':'New '+now.fresh+' \\u00b7 lapsed '+now.lapsed,null,'turned');
+    weekTile(tiles,'Turned away',w.turnedUnread?'Not measured':now.turned.orders+' order'+(now.turned.orders===1?'':'s'),'New '+now.fresh+' \\u00b7 lapsed '+now.lapsed,null,'turned');
     wrap.appendChild(tiles);
     Object.keys(w.books||{}).forEach(function(p){
       var b=w.books[p][0]; if(!b||!(b.revenue||b.units||b.cashIn||b.turned.orders)) return;
@@ -10185,7 +10187,7 @@ export const OWNER_JS = `
     var say=el('p','msg'); say.setAttribute('role','status'); tg.appendChild(say);
     makerButton(tg,['Save target','week.target.save'],async function(send){
       var v=String(fig.value||'').trim(), n=v===''?null:Number(v);
-      if(n!==null&&!(n>=0)){ say.textContent='A target is RM 0 or more, or blank to clear it.'; return; }
+      if(n!==null&&!(n>=0&&n<=1000000&&Math.abs(n*100-Math.round(n*100))<1e-6)){ say.textContent='A target is RM 0 to 1,000,000, to the sen, or blank to clear it.'; return; }
       var sig=pick.value+'|'+v; if(sig!==weekTgSig){ weekTgSig=sig; weekTgAt=new Date().toISOString(); }
       try{ await send('/all/maker/inputs/targets',{at:weekTgAt,book:pick.value,marginRM:n}); say.textContent=n===null?'Target cleared.':'Target saved.'; weekAt=0; weekTgSig=''; }
       catch(error){ refusal(say,error); }

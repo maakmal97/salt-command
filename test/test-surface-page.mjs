@@ -145,7 +145,7 @@ export async function run({ ok, pageWork }) {
     ad.querySelector('.amb-tabbar .place[data-p="messages"]').click(); await tick();
     ad.querySelector('.amb-tabbar .place[data-m="orders"]:not([data-p])').click(); await tick();
     const reads = [...new Set(calls.map((c) => c[0]))];
-    ok(reads.length >= 3 && reads.every((p) => /^\/all\/test\/maker\/(review|claims|threads|stock|turned)$/.test(p)) && JSON.stringify(onPay) === '["payments"]' && ad.getElementById("nFail").hidden,
+    ok(reads.length >= 3 && reads.every((p) => /^\/all\/test\/maker\/(review|claims|threads|stock|turned|week)$/.test(p)) && JSON.stringify(onPay) === '["payments"]' && ad.getElementById("nFail").hidden,
       "Salt Admin in test reads only the examples' orders, payments, chats, stock and turned-away reading (the glance's fixed example, 21 Oct 2026) under /all/test/maker, and Payments opens its part: " + JSON.stringify([reads, onPay]));
 
     ad.querySelector("#makerOrderList .ordrow").click(); await until(() => !!ad.querySelector('[data-act="order.pay-first"]'), 40);

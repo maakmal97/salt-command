@@ -2152,7 +2152,7 @@ function vaultPendingOk(record,publicWord=()=>false){
     'stream','associate','assoc','downstream','trip','level','tier','unit','form','direction','amount','loan','rid','movedUnits','fields','sameDay','handover',
     'cost','settledRM','settledKg','rebateKg','coverUnits','coverRM','agreedOn','paidOn','deliveredOn','receivedOn',
     'id','until','cancelledOn','unpriced','cancelled','pending','inTransit','defaulted','rebate','goodwill','hide','orderCode','second','extras','cover',
-    'shares','rids','undo','introducer','expect','expectedOn','book','marginRM'];   /* introducer: R3, the associate whose join link brought a customer in (plan version 6); expect: a lot's lower cash names the cash it was read with (25 Nov 2026); expectedOn: the day a purchase is expected, a date or null and never prose, on a Correction's fields, a purchase and an extra book (05 Dec 2026, Vendors part 4 review) */
+    'shares','rids','undo','introducer','expect','expectedOn'];   /* introducer: R3, the associate whose join link brought a customer in (plan version 6); expect: a lot's lower cash names the cash it was read with (25 Nov 2026); expectedOn: the day a purchase is expected, a date or null and never prose, on a Correction's fields, a purchase and an extra book (05 Dec 2026, Vendors part 4 review) */
   const enumWords=['customer','supplier','reseller','referral','downstream','bucket','cash','goods','in','out',
     'SELL','BUY','Correction','Fulfilment','Cancellation','Payment','Receipt','Default','R1','R2','R3','salt','oil','candy','rice','gas','flour','delivered','collected',
     'Ambassador','Titanium','Platinum','Gold','Silver','A','T1','T2','T3','T4','small','mid','big','pct','band'];   /* band: the unit a salt % travels with since the price band (10 Nov 2026) */
@@ -2167,7 +2167,6 @@ function vaultPendingOk(record,publicWord=()=>false){
     if(typeof v==='string')return offset&&key==='rid'&&/^[A-Za-z0-9_-]{1,64}$/.test(v)
       ||['rid','loan'].includes(key)&&/^[a-z][a-z0-9-]{0,60}$/.test(v)
       ||key==='id'&&TIP_ID.test(v)
-      ||key==='book'&&/\/inputs\/targets$/.test(record.path)&&/^(all|[a-z]{2,12})$/.test(v)   /* Wave 1, item 4: his weekly target names a book or all */
       ||enumWords.includes(v)||/^[CS][A-Z0-9]+-[A-Z0-9]+(?:-[A-Za-z0-9]+)*$/.test(v)
       ||/^\d{4}-\d\d-\d\d(?:T[\d:.]+Z)?$/.test(v)||/^[a-z][0-9]+$/.test(v)
       ||key==='orderCode'&&/^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(v);
@@ -2185,8 +2184,14 @@ function vaultPendingOk(record,publicWord=()=>false){
     return object(v)&&Object.entries(v).every(([k,n])=>
       (fields.includes(k)||enumWords.includes(k)||/^[CS][A-Z0-9]+-[A-Z0-9]+(?:-[A-Za-z0-9]+)*$/.test(k))&&safe(n,k));
   };
+  /* 18 Dec 2026 (Wave 1, item 4): his weekly target, kept for a retry in this exact shape alone: a book or all, a figure or null, its moment */
+  if(object(record)&&record.path==='/all/maker/inputs/targets')return Object.keys(record).every(k=>['path','body'].includes(k))&&object(record.body)
+    &&Object.keys(record.body).length===3&&['at','book','marginRM'].every(k=>Object.prototype.hasOwnProperty.call(record.body,k))
+    &&typeof record.body.at==='string'&&Number.isFinite(Date.parse(record.body.at))&&new Date(record.body.at).toISOString()===record.body.at
+    &&(record.body.book==='all'||enumWords.includes(record.body.book)&&/^[a-z]+$/.test(record.body.book))
+    &&(record.body.marginRM===null||typeof record.body.marginRM==='number'&&Number.isFinite(record.body.marginRM));
   if(!object(record)||Object.keys(record).some(k=>!['path','body','base','desired','input'].includes(k))
-    ||typeof record.path!=='string'||!/^\/?((all\/maker\/inputs|vault\/inputs)\/(add-id|appoint-existing|amend-id|place|stock-count|sale|purchase|tier-set|partner|house-sizes|hush|targets|loan|repay|gift|redeem|ledger-amend)|all\/maker\/inputs\/(offset|trip-pay|trip-join)|vault\/pair)$/.test(record.path)
+    ||typeof record.path!=='string'||!/^\/?((all\/maker\/inputs|vault\/inputs)\/(add-id|appoint-existing|amend-id|place|stock-count|sale|purchase|tier-set|partner|house-sizes|hush|loan|repay|gift|redeem|ledger-amend)|all\/maker\/inputs\/(offset|trip-pay|trip-join)|vault\/pair)$/.test(record.path)
     ||!object(record.body)||!safe(record.body,'body'))return false;
   if(appointment&&(Object.keys(record).some(k=>!['path','body'].includes(k))
     ||Object.keys(record.body).length!==3||Object.keys(record.body).some(k=>!['at','code','kind'].includes(k))

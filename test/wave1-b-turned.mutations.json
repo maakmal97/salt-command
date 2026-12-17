@@ -206,8 +206,8 @@
  {
   "name": "B12 the practice surface lacks the reading",
   "file": "stmt/maker.js",
-  "find": "  turned: [\"GET\"], threads: [\"GET\"],",
-  "replace": "  threads: [\"GET\"],"
+  "find": "  turned: [\"GET\"], week: [\"GET\"],",
+  "replace": "  week: [\"GET\"],"
  },
  {
   "name": "B9 the pre-orders waiting draw no units",

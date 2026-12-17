@@ -1174,7 +1174,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
        Counter's turned-away cut and the targets in KV. Nothing is written and nothing is priced */
     if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
     if (!env.SALT_LEDGER || !env.SALT_QUEUE) return json({ ok: false, error: "The Desk queue and mirror are required." }, 503);
-    const book = await readBook(env.SALT_LEDGER);
+    const book = await withRefunds(env.SALT_LEDGER, await readBook(env.SALT_LEDGER));   /* the refunds paid come off cash in */
     if (!book.version) return json({ ok: false, error: "The mirror is being seeded." }, 503);
     const today = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
     const since = new Date(Date.parse(today + "T00:00:00Z") - 63 * 86400000).toISOString().slice(0, 10);

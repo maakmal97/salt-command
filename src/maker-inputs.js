@@ -1791,7 +1791,8 @@ export function makerWeek(book, rows, targets, today, weeks = 8) {
   if (!date(today)) return { error: "Name the day." };
   const S = book.state && book.state.STOCK, stock = object(S) && object(S.books) ? S.books : {};
   const cover = {};
-  for (const [p, v] of Object.entries(stock)) if (object(v) && Number.isFinite(v.coverDays)) cover[p] = v.coverDays;
+  /* the cover the Desk measured today; a measure of another day is not this week's */
+  if (object(S) && S.today === today) for (const [p, v] of Object.entries(stock)) if (object(v) && Number.isFinite(v.coverDays)) cover[p] = v.coverDays;
   const since = new Date(Date.parse(MEASURE_ENGINE.weekOf(today) + "T00:00:00Z") - (weeks - 1) * 7 * 86400000).toISOString().slice(0, 10);
   const turned = MEASURE_ENGINE.turnedAway(rows, Array.isArray(book.lostDemand) ? book.lostDemand : [], { since, until: today }).rows;
   const whole = Object.assign({}, book, { PROD_ORDER: Array.isArray(book.state.PROD_ORDER) ? book.state.PROD_ORDER : [] });
