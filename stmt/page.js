@@ -2898,7 +2898,7 @@ const CLIENT_JS = `
     return monthsIn(L)[+m[2]-1]+' '+m[1];
   }
   /* F4: THE LIGHT, a coloured border round the book's mark, its words in the heading's name and, on any but green with a day
-     set, "More by DD Mon" under it (04 Nov 2026, his four steps: Available, Selling fast, Low on stock, Out of stock). Sealed with the list, so it is as fresh as the last publish; nothing refuses an order. */
+     set, "More by DD Mon" under it (04 Nov 2026, his four steps: Available, Selling fast, Low on stock, Out of stock; red reads Pre-order since 17 Dec 2026). Sealed with the list, so it is as fresh as the last publish; nothing refuses an order. */
   function dmShort(s,L){ var m=/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(String(s||'')); return m?m[3]+' '+mon3(L)[+m[2]-1]:''; }
   function supLit(p){ var s=p&&p.supply; return s&&(s.light==='green'||s.light==='yellow'||s.light==='amber'||s.light==='red')?s:null; }
   /* 22 Oct 2026 (his word, the outline alone was missed): the light's word stands with the mark too, the status in the light's colour.
@@ -2909,6 +2909,15 @@ const CLIENT_JS = `
     h.setAttribute('aria-label',pshape(p.product)+', '+tw('sup.'+s.light));
     var c=hLight(s.light); c.setAttribute('aria-hidden','true'); h.appendChild(c);
     if(s.light!=='green'&&dmShort(s.by,'en')) pane.appendChild(el('p','amb-muted sub2',tw('sup.by',{d:Dd(dmShort,s.by)})));
+    else if(s.light==='red'&&!ro()&&!hold) pane.appendChild(el('p','amb-muted sub2',tw('sup.pre')));
+  }
+  /* 17 Dec 2026 (his word: out of stock means pre-order now): a book with nothing free takes the order as a pre-order, said on the check
+     beside the line, with the day he expects the next lot when he set one; nothing refuses or holds it */
+  function preNote(product,many){
+    var P=sold().filter(function(x){ return x.product===product; })[0], s=supLit(P); if(!s||s.light!=='red') return null;
+    var n=pNote(dmShort(s.by,'en')?tw('sh.preBy',{d:Dd(dmShort,s.by)}):tw('sh.pre')); n.setAttribute('data-pre','');   /* no book in an attribute (S7R-2) */
+    if(many) n.lastChild.insertBefore(markLead(product,20),n.lastChild.firstChild);
+    return n;
   }
   /* a plain line of words under the place's title, and a notice (the system's Notice: its icon, then the words) */
   function pLine(t){ return el('p','amb-muted',t); }
@@ -4211,6 +4220,8 @@ const CLIENT_JS = `
       if(l.gone){ var gn=pNote(tw(one?'sh.gone':'sh.goneLine'),'',true);
         gn.setAttribute('role','status'); if(!one) gn.lastChild.insertBefore(markLead(l.product,20),gn.lastChild.firstChild); B.appendChild(gn); }
     });
+    /* a pre-order note on each red line still to place; never beside his Handed over and paid now, which hands it over at once */
+    if(!(act&&draft.now)) c.lines.forEach(function(l){ if(l.placed||l.gone) return; var pn=preNote(l.product,!one); if(pn) B.appendChild(pn); });
     /* V5b2: a sheet likely paid in advance is checked beside what that means, and that the desk confirms it */
     if(lk&&c.lines.some(function(l){ return !l.placed; })) B.appendChild(pNote(tw('sh.prepayP')));
     /* S4 4.9: a delivery is checked beside the one sentence that says how its charge is set */
@@ -6552,19 +6563,20 @@ const CLIENT_JS = `
     var st=el('div','amb-settings'); st.appendChild(ul); box.appendChild(st); return box;
   }
   /* 22 OCT 2026 (his word, the restock light made plain): AVAILABILITY, one row a book on their list, its mark ringed in its hue and the light
-     in words (Available, Selling fast, Low on stock, Out of stock; 04 Nov 2026), More by DD Mon under any but green with his day; no figure.
-     16 Nov 2026: the light is a chip with its dot and word (Out of stock and Low on stock coloured, Available coloured, Selling fast plain
+     in words (Available, Selling fast, Low on stock, Pre-order; 04 Nov 2026, red's word since 17 Dec 2026), More by DD Mon under any but green with his day; no figure.
+     16 Nov 2026: the light is a chip with its dot and word (Low on stock coloured, Pre-order plain since 17 Dec 2026, Available coloured, Selling fast plain
      with its word), the row's title, since a book is named by no word here. A row opens Prices at that book. Sealed with the list, so it is
      as fresh as the last publish, and nothing here refuses an order. */
   function hLight(l){
-    var c=el('span','amb-chip'+(l==='green'?' amb-chip--pos':l==='amber'?' amb-chip--warn':l==='red'?' amb-chip--neg':'')); c.setAttribute('data-light',l);
+    /* 17 Dec 2026: red is Pre-order, an invitation, so it is the plain chip with its word, never the negative tone */
+    var c=el('span','amb-chip'+(l==='green'?' amb-chip--pos':l==='amber'?' amb-chip--warn':'')); c.setAttribute('data-light',l);
     c.appendChild(el('span','amb-chip__dot')); c.appendChild(document.createTextNode(tw('sup.'+l))); return c;
   }
   function homeSupply(){
     var box=el('div'), list=sold().filter(supLit); if(!bundle||!list.length) return box;
     box.appendChild(hHead(tw('av.h')));
     box.appendChild(hList(list.map(function(p){
-      var s=supLit(p), sub=s.light!=='green'&&dmShort(s.by,'en')?tw('sup.by',{d:Dd(dmShort,s.by)}):'';
+      var s=supLit(p), sub=s.light!=='green'&&dmShort(s.by,'en')?tw('sup.by',{d:Dd(dmShort,s.by)}):s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'';
       var b=hRow({attrs:{'data-sup':p.product}, thumb:markThumb(p.product), title:hLight(s.light), sub:sub});
       b.addEventListener('click',function(){ placeShow('prices',true); var pn=supPanes[p.product]; if(pn&&pn.scrollIntoView) pn.scrollIntoView({block:'start'}); });
       return b;
