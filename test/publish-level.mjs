@@ -410,8 +410,8 @@ export async function priced({ ok }) {
     /* ---- P6 (Fable's review): that run, which recorded its level, read back every key it put beside the account records ---- */
     const besidePut = JSON.parse(rbPut).map((x) => x.key).filter((k) => !k.startsWith("u:")).sort().join();
     const besideBack = rbReads.filter((r) => r.op === "kv bulk get" && r.after && !r.key.startsWith("u:")).map((r) => r.key).sort().join();
-    ok(besideBack === besidePut && besideBack.split(",").includes("guestboard") && besideBack.split(",").includes("issue"),
-      "P6: a priced run that records its level reads back every key it put beside the account records, the guest board among them: " + besideBack + " of " + besidePut);
+    ok(besideBack === besidePut && !besideBack.split(",").includes("guestboard") && besideBack.split(",").includes("issue"),
+      "P6: a priced run that records its level reads back every key it put beside the account records, and puts no guest board (gone 17 Dec 2026): " + besideBack + " of " + besidePut);
     const wc = world({ expected: '{"salt":"2026-12-10"}' });
     const rd = await publish(P, root, out, wc, { args: ["--no-retire"], key: K, lit: () => { throw new Error("no light"); } });
     ok(rd.said.includes("returned") && rd.calls.includes("kv bulk put") && !wc.site.has(P.LEVEL_KEY) && rd.said.includes(NO_LEVEL("the restock light did not read")),

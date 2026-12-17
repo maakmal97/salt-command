@@ -3408,8 +3408,7 @@ export default {
       /* THE SITE'S THREE READS GO TOGETHER (16 Oct 2026): orders, claims and threads are separate questions of the statements
          site and none waits on another, so the page spends one trip's time, not three. */
       const every = url.searchParams.get("all") === "1";
-      /* S9 9.8: the page's own read carries the count of associate links waiting in Salt Admin */
-      const [r, c, t] = await Promise.all([listOrders(env, every, true), listClaims(env, every), listThreads(env)]);
+      const [r, c, t] = await Promise.all([listOrders(env, every), listClaims(env, every), listThreads(env)]);
       /* S6 6.6: and the claims against accounts beside them, each on a card of its own; a site that cannot say leaves none */
       if (r.ok) { r.claims = c.ok ? c.claims : []; if (!c.ok) r.claimsUnread = c.error; }
       /* Step 7: and every account's thread, his Chat, each on a card of its own */

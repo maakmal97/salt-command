@@ -50,8 +50,8 @@
  {
   "name": "a thread opens hidden",
   "file": "stmt/owner.js",
-  "find": "var root=document.getElementById('makerChatOpen');root.hidden=false;root.textContent='';",
-  "replace": "var root=document.getElementById('makerChatOpen');root.hidden=true;root.textContent='';"
+  "find": "root.hidden=false; root.textContent='';\n    var grid=root.closest('.chatgrid')",
+  "replace": "root.hidden=true; root.textContent='';\n    var grid=root.closest('.chatgrid')"
  },
  {
   "name": "Messages opens the first thread by itself",

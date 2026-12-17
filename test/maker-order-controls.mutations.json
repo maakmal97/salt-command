@@ -82,5 +82,11 @@
   "file": "stmt/maker.js",
   "find": "      ...(error.fresh === true ? { fresh: true } : {}),\n      ...(error.stale",
   "replace": "      ...{},\n      ...(error.stale"
+ },
+ {
+  "name": "a busy tap says the order's last answer",
+  "file": "stmt/owner.js",
+  "find": "done===undefined?'Another action is still sending. Send it again in a moment.':",
+  "replace": ""
  }
 ]

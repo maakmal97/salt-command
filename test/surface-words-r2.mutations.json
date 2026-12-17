@@ -30,12 +30,6 @@
   "replace": "\"pr.none\": \"No price list has been written for your account yet. It is written with the next update.\""
  },
  {
-  "name": "the Counter's lnk.next back to its old words",
-  "file": "stmt/words.js",
-  "find": "\"lnk.next\": \"A new link stays shut until we approve it, then shows a price list.\"",
-  "replace": "\"lnk.next\": \"A new link stays shut until we approve it. Once it is open it shows whoever you give it to a price list and nothing else, and you share it from here.\""
- },
- {
   "name": "the Counter's pay.slipWhy back to its old words",
   "file": "stmt/words.js",
   "find": "\"pay.slipWhy\": \"A screenshot of the payment, sealed so only we can open it.\"",
@@ -100,12 +94,6 @@
   "file": "stmt/page.js",
   "find": "Customers join a bulk order, and each order comes to you to agree when you close it.",
   "replace": "Customers join a bulk order. When you close it, each order comes to you to agree."
- },
- {
-  "name": "Guest links back to two sentences",
-  "file": "stmt/page.js",
-  "find": "A guest link opens the +30% list for everybody; naming whose friend it is stays your note.</p>",
-  "replace": "A guest link opens the Median Price list, the same for everybody. Name the customer whose friend it is, as your own note.</p>"
  },
  {
   "name": "a refund's button armed with seven words again",
@@ -190,12 +178,6 @@
   "file": "stmt/words.js",
   "find": "\"ts.ask\": \"Tap again to confirm\"",
   "replace": "\"ts.ask\": \"Tap again to clear it\""
- },
- {
-  "name": "W18: the waiting link line is two sentences again",
-  "file": "stmt/words.js",
-  "find": "\"lnk.lineWaiting\": \"Shut until we approve it, then you can share it from here.\"",
-  "replace": "\"lnk.lineWaiting\": \"Shut until we approve it. Once it opens you can share it from here.\""
  },
  {
   "name": "W19: the vault sheet lead is two sentences again (re-aimed 17 Nov 2026, the second red fix)",

@@ -185,17 +185,16 @@ export async function usersMap(env) {
   try { return (await env.SALT_QUEUE.get("stmt-users", "json")) || {}; } catch { return {}; }
 }
 
-/** Every open order (or all with `all`), each with the desk code the username maps to; with `links`, how many
- *  associate links wait in Salt Admin as well (S9 9.8), a count the desk's page shows and nothing more. */
-export async function listOrders(env, all, links) {
-  const q = [all ? "all=1" : "", links ? "links=1" : ""].filter(Boolean).join("&");
+/** Every open order (or all with `all`), each with the desk code the username maps to. (The count of associate links waiting in
+ *  Salt Admin, S9 9.8, went with the links on 17 Dec 2026.) */
+export async function listOrders(env, all) {
+  const q = all ? "all=1" : "";
   const r = await site(env, "/desk/orders" + (q ? "?" + q : ""));
   if (!r) return { ok: false, error: "the order relay is not configured (STMT_SITE binding and STMT_DESK_KEY secret)" };
   const b = await r.json().catch(() => ({}));
   if (!r.ok || !b.ok) return { ok: false, error: b.error || ("the statements site answered http " + r.status) };
   const users = await usersMap(env);
-  return Object.assign({ ok: true, orders: (b.orders || []).map((o) => Object.assign({ code: users[o.u] || null }, o)) },
-    links && Number.isInteger(b.links) ? { links: b.links } : {});
+  return { ok: true, orders: (b.orders || []).map((o) => Object.assign({ code: users[o.u] || null }, o)) };
 }
 
 /** Wave 1, item 1 (18 Dec 2026): the orders turned away and the pre-orders since a day, as the site cuts them (stmt/orders.js turnedCut), each

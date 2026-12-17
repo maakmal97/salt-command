@@ -207,7 +207,7 @@ export async function mintHandover(env, u, token, wrap, admin) {
 }
 
 /** Plan version 5 (Fable's review): a hand-over key kept for a join page is held sealed under the hand-over secret, as this file holds every
- *  hand-over body, so a store dump hands out no bearer key; opened only where it is spent (stmt/join.js). Null when the secret is unset. */
+ *  hand-over body, so a store dump hands out no bearer key; opened only where it is spent. Null when the secret is unset. */
 export async function sealToken(env, token) {
   const secret = String(env.STMT_HANDOVER_KEY || "");
   if (!secret || !SIGNIN_RE.test(String(token || ""))) return null;

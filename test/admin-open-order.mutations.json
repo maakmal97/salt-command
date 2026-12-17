@@ -56,14 +56,14 @@
  {
   "name": "V5 an empty line is sent",
   "file": "stmt/owner.js",
-  "find": "      if(!said.value.trim()) return;\n      makerMove(order,{message:said.value.trim()},'Reply sent.');",
-  "replace": "      makerMove(order,{message:said.value.trim()},'Reply sent.');"
+  "find": "      if(!said){ status.textContent='Write a reply first.'; return; }\n",
+  "replace": ""
  },
  {
   "name": "V5 the line is sent untrimmed",
   "file": "stmt/owner.js",
-  "find": "makerMove(order,{message:said.value.trim()},'Reply sent.');",
-  "replace": "makerMove(order,{message:said.value},'Reply sent.');"
+  "find": "var cur=chatOrderOf(id), said=text.value.trim();",
+  "replace": "var cur=chatOrderOf(id), said=text.value;"
  },
  {
   "name": "V6 This customer opens nothing",
@@ -112,5 +112,11 @@
   "file": "stmt/page.js",
   "find": "    var s=el('section','amb-stack oscreen'); s.setAttribute('data-order',o.id);",
   "replace": "    var s=el('section','amb-stack oscreen salt-glass-card'); s.setAttribute('data-order',o.id);"
+ },
+ {
+  "name": "V5 the card's Messages row opens nothing",
+  "file": "stmt/owner.js",
+  "find": "    row.addEventListener('click',function(){ openOrderChat(order.id); });\n",
+  "replace": ""
  }
 ]

@@ -80,8 +80,8 @@
  {
   "name": "Customers carries no count",
   "file": "stmt/owner.js",
-  "find": "setCount('customers', makerThreads",
-  "replace": "setCount('orders', makerThreads"
+  "find": "setCount('customers', chatEntries()",
+  "replace": "setCount('orders', chatEntries()"
  },
  {
   "name": "a part shows only what names it, not its place",
@@ -174,12 +174,6 @@
   "replace": "accounts:['customers','links']"
  },
  {
-  "name": "#links no longer opens Links",
-  "file": "stmt/owner.js",
-  "find": "links:['customers','links']",
-  "replace": "links:['customers','accounts']"
- },
- {
   "name": "#cards no longer opens the report card",
   "file": "stmt/owner.js",
   "find": "cards:['customers','associates']",
@@ -242,7 +236,7 @@
  {
   "name": "Messages reads nothing",
   "file": "stmt/owner.js",
-  "find": "'customers.messages':function(){ loadMakerThreads(false); },",
+  "find": "'customers.messages':function(){ loadMakerThreads(false); loadMaker(); },",
   "replace": "'customers.messages':function(){ },"
  },
  {

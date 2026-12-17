@@ -89,8 +89,9 @@ export async function run({ ok, pageWork }) {
   } finally { p.w.close(); }
   /* R4: nothing on his tap, cards under Pending */
   const quiet = await richOwnerPage({ pageWork, bare: true, review: (j) => ({ ...j, orders: j.orders.filter((o) => o.id === "ord-p4"), drafts: [], refused: [], queue: [] }), claims: (j) => ({ ...j, claims: [] }),
-    threads: (j) => ({ ...j, threads: [] }), linksAnswer: (j) => ({ ...j, refs: [] }), sheetAnswer: (j) => ({ ...j, accounts: [] }),
-    extra: (r) => (r === "/all/joins" ? { ok: true, joins: [{ id: "jn-1", state: "added", code: "CX9-ZED", made: "2026-11-17T00:00:00.000Z", addedAt: "2026-11-17T01:00:00.000Z", by: "" }] } : undefined) });
+    threads: (j) => ({ ...j, threads: [] }), sheetAnswer: (j) => ({ ...j, accounts: [] }),
+    /* 17 Dec 2026: the FYI card was a join added; the joins went with the links, so the week's new buyers stand for it */
+    inputsAnswer: (j) => ({ ...j, catalog: { ...(j.catalog || {}), buyers: { count: 2, introduced: 0, back: 0 } } }) });
   try {
     await quiet.work.quiet();
     const d = quiet.d; byAct(d, "nav.needs").click(); await quiet.work.quiet();

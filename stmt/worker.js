@@ -39,8 +39,7 @@
  * must never be able to reach the ledger's code even by accident.
  */
 import { placeSearch } from "./place.js";
-import { landingPage, boardPage, shutPage, notFoundPage, joinPage, MON3, markThumbHtml } from "./page.js";
-import { mintJoin, readJoin, listJoins, joinsBy, setJoin, sendJoin, addedJoin, keyJoin, waitJoin, joinOpen, joinMine, joinOwner, JOIN_OPEN_MAX } from "./join.js";
+import { landingPage, shutPage, notFoundPage, MON3, markThumbHtml } from "./page.js";
 import { testShell } from "./testsurface.js";
 import { SW_JS } from "./sw.js";
 import { ADMIN_SW_JS } from "./admin-sw.js";
@@ -48,7 +47,7 @@ import { identity } from "./access.js";
 import { adminTier, doorOn, cookieOf, enterCookie, leaveCookie, ADMIN_COOKIE, ADMIN_TTL, ADMIN_KEY_RE } from "./admins.js";
 import { maintenance, exempt, MAINT_KEY, maintOf, switchOf, backWords } from "./maintenance.js";
 import QR from "./qr.js";
-import { normRef, mintRef, readRef, listRefs, revokeRef, markOpen, ensureStanding, refsBy, setRef, linkWaiting, MAX_PER_ASSOC, getMany } from "./refs.js";
+import { getMany } from "./kvbulk.js";
 import { SIGNIN_RE, SIGNIN_TTL, mintSignin, burnSignin, peekSignin, idOf, pointAt, unpoint, devPrefix, mintHandover, burnHandover, dropHandover, sessKey, deviceOf } from "./signin.js";
 import { endpointId, pushKeys, wakeCustomer, wakeEveryone, wakeOwner, OWNER_KINDS, OWNER_ORDER_RE } from "./push.js";
 import { linkMessage, signInMessage, totalsLine, monthNameOf } from "./send.js";
@@ -65,8 +64,8 @@ import { takePin, keepPin, readPin } from "./pin.js";
 import { readCalendar } from "./calendar.js";
 import { fileQuote, markPlaced, daysOf, quoteSummary, checkQuote } from "./quotes.js";   /* band version 2: every quote shown is recorded */
 import { handleMaker, publicHours, customerAmend, takeNudge, fileConfirm } from "./maker.js";
-import { TEST_USER, TEST_PASS, TESTS, TEST_USERS, isTest, fixKey, accountRecord, withExamples, examplesRefs, exampleBulletin, examplePay, isExample,
-  exampleMove, exampleReplace, exampleClaim, exampleMint, exampleRevoke, exampleThread, exampleSay, exampleDeskSay, examplePools, exampleJoin, examplePlace, exampleReset } from "./testfix.js";
+import { TEST_USER, TEST_PASS, TESTS, TEST_USERS, isTest, fixKey, accountRecord, withExamples, exampleBulletin, examplePay, isExample,
+  exampleMove, exampleReplace, exampleClaim, exampleThread, exampleSay, exampleDeskSay, examplePools, exampleJoin, examplePlace, exampleReset } from "./testfix.js";
 /* S10 (D10): the site's one Durable Object is exported from the main module, which is where the binding in
    wrangler.stmt.jsonc looks for its class */
 export { OrderBook } from "./orderbook.js";
@@ -744,86 +743,6 @@ async function handleLiveOwner(request, env, url) {
   return liveGate(request, url) || liveConnect(env, request, "owner", "");
 }
 
-/* ---- AN ASSOCIATE'S OWN LINKS (v709, his instruction of 18 Sep 2026) --------------------------
- * "If they want to refer to a customer, they will be able to mint their own link, just like how I'd
- * choose a customer and generate the link. It will need to be approved by me."
- *
- * ON A SESSION, NEVER UNDER /all. An associate is a customer, not him: this reads the session the
- * order routes read and refuses anybody whose own record does not carry the associate mark. The
- * mark is the publish's, off the report card's own list, so nobody can make themselves one.
- *
- * THE FIELDS ARE PROJECTED, ONE BY ONE. refOut hands back the WHOLE record: his label, the
- * introducer, and who minted it. Reusing it here would show one associate another's notes, and
- * their own link's level would name a tier on a customer's page, which the page never does.
- */
-/* what an associate may see of their own link: where it points, whether it is open yet, and how
-   often it has been used. Not his label, not the level, not who else holds one. His read-only view
-   of their page (/all/orders/<u>) hands over exactly this, so it draws what they see. */
-const mineOut = (origin, r) => ({ id: r.id, url: refUrl(origin, r.id), qr: refQr(origin, r.id),
-  made: r.made || null, opens: r.opens || 0, last: r.last || null,
-  state: r.revoked ? "withdrawn" : (r.declined === true ? "declined" : (r.approved === false ? "waiting" : "open")) });
-
-/* plan version 5: AN ASSOCIATE'S JOIN LINKS, one person each (E2), shut until he approves: their own list in words and a new one. Only an
-   associate may ask (Fable: a referral link from anyone else would make them one); a practice account asks for none */
-async function handleMyJoins(request, env, m, origin) {
-  if (!env.STMT) return json({ ok: false, error: "no KV binding" }, 500);
-  const u = await sessionUser(request, env);
-  if (!u) return signinAgain("signinLinks");
-  let acct = null;
-  try { acct = await accountRecord(env, u); } catch (e) { acct = null; }
-  if (!acct || acct.assoc !== true) return notFound();
-  if (m !== "GET" && m !== "HEAD" && maintHeld(request, acct)) return maintNo(MAINT_SW.get(request));   /* 18 Nov 2026: nothing is minted under his switch */
-  if (m === "GET") return json({ ok: true, joins: isTest(u) ? [] : (await joinsBy(env, u)).map((r) => joinMine(origin, r)), max: JOIN_OPEN_MAX });
-  if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
-  if (isTest(u)) return json({ ok: false, error: "A practice account asks for no join link." }, 409);
-  const waiting = (await joinsBy(env, u)).filter((r) => !r.revoked && r.declined !== true && ["open"].includes(r.state));
-  if (waiting.length >= JOIN_OPEN_MAX) return json(Object.assign({ ok: false }, refusal("linksMax", { n: JOIN_OPEN_MAX })), 409);
-  const rec = await mintJoin(env, u);
-  if (!rec) return json(Object.assign({ ok: false }, refusal("mintFailed")), 500);
-  return json({ ok: true, join: joinMine(origin, rec) });
-}
-async function handleMyRefs(request, env, p, m, origin) {
-  if (!env.STMT) return json({ ok: false, error: "no KV binding" }, 500);
-  const u = await sessionUser(request, env);
-  if (!u) return signinAgain("signinLinks");
-  let acct = null;
-  try { acct = await accountRecord(env, u); } catch (e) { acct = null; }
-  if (!acct || acct.assoc !== true) return notFound();
-  if (m !== "GET" && m !== "HEAD" && maintHeld(request, acct)) return maintNo(MAINT_SW.get(request));   /* 18 Nov 2026: nothing is minted or withdrawn under his switch */
-
-  if (p === "/my/refs") {
-    if (m === "GET") return json({ ok: true, refs: (await refsBy(env, u)).concat(await examplesRefs(env, u)).map((r) => mineOut(origin, r)), max: MAX_PER_ASSOC });
-    if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
-    /* a test account's link is the fixture's, waiting as an associate's does, never a g: record (stmt/testfix.js) */
-    if (isTest(u)) {
-      const x = await exampleMint(env, u, MAX_PER_ASSOC);
-      if (!x) return notFound();
-      if (x.full) return json(Object.assign({ ok: false }, refusal("linksMax", { n: MAX_PER_ASSOC })), 409);
-      return json({ ok: true, ref: mineOut(origin, x.ref) });
-    }
-    const mine = await refsBy(env, u);
-    /* the same shape as the open-order cap: a count, a plain refusal, and a reason */
-    if (mine.filter((r) => !r.revoked).length >= MAX_PER_ASSOC)
-      return json(Object.assign({ ok: false }, refusal("linksMax", { n: MAX_PER_ASSOC })), 409);
-    /* NO LABEL FROM A CUSTOMER: a note typed here would be the first plaintext anybody but him has
-       put into this store, and a label is his note. He can write one when he approves it. */
-    const rec = await mintRef(env, { introducer: u, by: u, label: "" });
-    if (!rec) return json(Object.assign({ ok: false }, refusal("mintFailed")), 500);
-    return json({ ok: true, ref: mineOut(origin, rec) });
-  }
-  const mm = /^\/my\/refs\/([^/]+)\/(revoke)$/.exec(p);
-  if (!mm) return notFound();
-  if (isTest(u) && m === "POST") { const x = await exampleRevoke(env, u, mm[1]); if (x) return json({ ok: true, ref: mineOut(origin, x.ref) }); }
-  const id = normRef(mm[1]);
-  if (!id) return notFound();
-  if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
-  const rec = await readRef(env, id);
-  /* a link only ever forgets its own minter's, so one associate cannot withdraw another's */
-  if (!rec || String(rec.by || "").toLowerCase() !== u) return notFound();
-  const out = await revokeRef(env, id, true);
-  return json({ ok: true, ref: mineOut(origin, out) });
-}
-
 /* The remembered opening: the token names the record and carries the wrap back, and the device key
    that opens it never left the browser. It mints a session exactly as a password does, so nothing
    downstream knows the difference; the refusal is the door's one refusal, so a stale token on an
@@ -1264,9 +1183,7 @@ async function handleDesk(request, env, p, m) {
        in. A completed order still owes its last entries, so this is not the open list. */
     /* Counter Batch A: every road that hands the Desk the raw order hands it deskOrderView, the point's place left out */
     if (q.get("work") === "1") return json({ ok: true, orders: (await ordersOwing(env)).map(deskOrderView) });
-    /* S9 9.8: and, when the desk's page asks, how many associate links wait in Salt Admin: a count, no link, no name */
-    const links = q.get("links") === "1" ? { links: (await listRefs(env)).filter(linkWaiting).length } : {};
-    return json(Object.assign({ ok: true, orders: (await allOrders(env, q.get("all") === "1")).map(deskOrderView) }, links));
+    return json({ ok: true, orders: (await allOrders(env, q.get("all") === "1")).map(deskOrderView) });
   }
   /* S9 9.8: WHAT WAITS ON THE DESK, told by the desk (src/orders.js tellWaiting) as one figure, for Salt Admin's
      line. A count and its moment, nothing else: no order, no code and no way to the desk. */
@@ -1413,23 +1330,6 @@ async function roster(env) {
   return out.sort((a, b) => a.username.localeCompare(b.username));
 }
 
-/* ---- THE GUEST REFERRAL LINKS (10 Sep 2026) --------------------------------------------------
- * He mints a link from inside the Access area, pinned to a tier and labelled so he knows who he
- * gave it to; the link's id is its own credential and opens one board and nothing else. The rules
- * are in stmt/refs.js. These are the routes.
- *
- * THE QR IS DRAWN HERE, IN THE WORKER, from the vendored copy of the one encoder (tools/qrsync.mjs
- * keeps stmt/qr.js byte-identical to engine/qr.mjs and CI fails on drift). So no encoder is inlined
- * into a page's script and nothing about QR drawing runs in a browser. RECTANGLES, never a stroked
- * path: a stroked symbol looks right and does not decode.
- */
-const refUrl = (origin, id) => origin + "/g/" + id;
-function refQr(origin, id) {
-  const svg = QR.qrRectSvg(refUrl(origin, id), { size: 180, dark: "#05080a", light: "#f2f4f5",
-    label: "Referral link " + id });
-  return "data:image/svg+xml," + encodeURIComponent(svg);
-}
-const refOut = (origin, r) => Object.assign({}, r, { url: refUrl(origin, r.id), qr: refQr(origin, r.id) });
 /* S9 9.9: the site's own /app, for a customer's other device to open; it carries nothing but the address, and #code,
    which opens it on the code screen on any device (an S9 fix: a bare /app opened a browser tab on the door, or on an
    iPhone on the saved app's words) */
@@ -1518,7 +1418,7 @@ async function alertsOn(env) {
 }
 /* 2.5: SALT ADMIN OPENS IN TWO ROUNDS OF READS, not two reads an account one after another (84 of them for 41
    codes, 3 to 7 s). Every head at once, then every account's seen: and sent: keys in KV's bulk form, through
-   getMany (stmt/refs.js, which reads the guest links the same way), 100 keys a chunk. */
+   getMany (stmt/kvbulk.js), 100 keys a chunk. */
 /* The QR is most of the sheet's CPU (42 encodes measured 55 ms), and an account's address does not move, so each is
    encoded once an isolate. Keyed by the address itself, so the roster bounds it; the cap is only a backstop. */
 const QR_MEMO = new Map();
@@ -1792,66 +1692,9 @@ async function signOutEverywhere(env, u, keep) {
   return { devices: devs.length, links, phones, ended: devs.length + links + phones };
 }
 
-/* `who` is the /all gate's own verdict on this request (the plan's 2.6): the token is verified once
-   there, and refused here again if the gate ever lets nobody through, without a second verify. */
-async function handleRefs(request, env, p, m, origin, who) {
-  if (!env.STMT) return json({ ok: false, error: "no KV binding" }, 500);
-  if (!who) return json({ ok: false, error: "Access required" }, 401);
-
-  if (p === "/all/refs") {
-    /* 18 Oct 2026: the price levels are gone, so there is ONE standing link, for strangers, ENSURED on the listing rather than
-       made on a tap. Idempotent: a standing link already held keeps the id it was given, because an id handed to a
-       stranger must never change what it opens. */
-    if (m === "GET") {
-      await ensureStanding(env);
-      const all = await listRefs(env);
-      return json({ ok: true, refs: all.map((r) => refOut(origin, r)) });
-    }
-    if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
-    const b = await readJson(request);
-    if (!b) return json({ ok: false, error: "send it as application/json" }, 400);
-    /* ============ v658, HIS RULE: A LINK NAMES ITS INTRODUCER ============
-       It was pinned to tier 1 or tier 2, which were the two boards the desk had. The board is the
-       ladder now, and a guest's level is derived from the customer who handed the link out. 18 Oct 2026: the levels are gone;
-       the introducer is only his note of who handed it out, checked against the roster the publish writes, and the link opens
-       the one guest board. */
-    const introducer = String(b.introducer || "").toLowerCase().trim();
-    if (!introducer) return json({ ok: false, error: "a link names the customer who is introducing" }, 400);
-    let known = false;
-    try {
-      const roster = await env.STMT.get("roster", "json");
-      known = Array.isArray(roster) && roster.some((x) => String(x.username).toLowerCase() === introducer);
-    } catch (e) { known = false; }
-    if (!known) return json({ ok: false, error: "no customer on the roster has that username" }, 400);
-    const rec = await mintRef(env, { introducer, label: b.label, by: "" });
-    if (!rec) return json({ ok: false, error: "could not mint an unused id; try again" }, 500);
-    return json({ ok: true, ref: refOut(origin, rec) });
-  }
-  const mm = /^\/all\/refs\/([^/]+)\/(revoke|restore|approve|decline)$/.exec(p);
-  if (!mm) return notFound();
-  const id = normRef(mm[1]);
-  if (!id) return notFound();
-  if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
-  /* v709: his word on a link an associate minted. */
-  /* 24 SEP 2026, HIS DECISION D13: DECLINE IS ITS OWN STATE. It wrote approved:false, which IS the
-     pending state, so a declined link read "waiting" to the associate for ever and stayed in his queue.
-     It keeps approved:false, so the door and the publish, which test that alone, stay shut on it, and
-     adds `declined`, which every reader of "waiting" leaves out. Approving it clears the mark. */
-  if (mm[2] === "approve" || mm[2] === "decline") {
-    const yes = mm[2] === "approve";
-    const rec0 = await setRef(env, id, { approved: yes, declined: !yes });
-    if (!rec0) return json({ ok: false, error: "no such link" }, 404);
-    return json({ ok: true, ref: refOut(origin, rec0) });
-  }
-  const rec = await revokeRef(env, id, mm[2] === "revoke");
-  if (!rec) return json({ ok: false, error: "no such link" }, 404);
-  return json({ ok: true, ref: refOut(origin, rec) });
-}
-
-/* The guest's own door. An unknown id, a malformed id and a revoked one all answer with the same
-   404, so the space cannot be walked and a withdrawn link cannot be told from one that never
-   existed. S8 8.2: that 404 is ONE STYLED PAGE, the board's look and the same words for all, not
-   the site's bare "Not found", which left a stranger holding a link with nothing to do. */
+/* THE SHUT PAGE. A guest or join link handed out before 17 Dec 2026, when the links were removed (his word: "Remove all links function"),
+   answers it, as an unknown, malformed or withdrawn id always did: ONE STYLED PAGE (S8 8.2) with the same words for all, not the site's bare
+   "Not found", which left a stranger holding a link with nothing to do. */
 const guestHtml = (html, nonce, status) => new Response(html, {
   status,
   headers: Object.assign({
@@ -1867,68 +1710,10 @@ const guestNonce = () => b64e(crypto.getRandomValues(new Uint8Array(16))).replac
 const shut = () => { const n = guestNonce(); return guestHtml(shutPage(n), n, 404); };
 /* the same frame and the same policy for the site's 404, which says one thing and echoes nothing of the path or the query */
 const lost = () => { const n = guestNonce(); return guestHtml(notFoundPage(n), n, 404); };
-/* PLAN VERSION 5 (his answers E, E1, E2 of 02 Nov 2026; stmt/join.js): THE JOIN PAGE. Served while the link is approved and not withdrawn
-   or declined and not yet spent (open, or sent and waiting on its account), so a page reloaded after Send still waits; every other id, and
-   any longer path, is the shut page. Its script runs under the page's nonce and reaches this site alone. */
-const joinHtml = (html, nonce) => new Response(html, {
-  status: 200,
-  headers: Object.assign({
-    "content-type": "text/html; charset=utf-8",
-    "content-security-policy": "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; connect-src 'self'; "
-      + "img-src 'self' data:; font-src 'self'; style-src 'nonce-" + nonce + "'; script-src 'nonce-" + nonce + "'"
-  }, HEADERS)
-});
-const joinServes = (r) => !!r && r.approved === true && r.declined !== true && !r.revoked && ["open", "sent", "added", "keyed"].includes(r.state);
-async function handleJoinPage(request, env, p, m) {
-  if (!env.STMT) return shut();
-  const mm = /^\/j\/([^/]+)(?:\/(key|wait))?$/.exec(p);
-  if (!mm) return shut();
-  const rec = await readJoin(env, mm[1]);
-  if (!mm[2] && m === "GET") { if (!joinServes(rec)) return shut(); const n = guestNonce(); return joinHtml(joinPage(n, rec.id), n); }
-  const no = () => json({ ok: false }, 404);
-  if (mm[2] === "key") {
-    if (m !== "GET" || !joinOpen(rec)) return no();
-    const key = await slipPub(env);
-    return key ? json({ ok: true, key }) : json({ ok: false }, 503);
-  }
-  if (m !== "POST") return no();
-  if (+(request.headers.get("content-length") || 0) > 16384) return json({ ok: false }, 413);   /* Fable's review: bounded before it is read */
-  const b = await readJson(request);
-  if (mm[2] === "wait") {
-    const w = rec ? await waitJoin(env, rec.id, b && b.nonce) : null;
-    return w ? json(Object.assign({ ok: true }, w)) : no();
-  }
-  if (!rec) return no();
-  if (MAINT_SW.get(request)) return maintNo(MAINT_SW.get(request));   /* 18 Nov 2026: a join request is a change, held under his switch; the page and its poll are not */
-  const r = await sendJoin(env, rec.id, b);
-  if (r.error === "shut") return no();
-  if (r.error) return json({ ok: false }, 400);
-  return json({ ok: true });
-}
-async function handleGuest(request, env, id) {
-  if (!env.STMT) return shut();
-  const rec = await readRef(env, id);
-  /* v709: a link an associate minted is shut until he approves it, from the moment it exists,
-     because the id IS the credential and they could hand it out the second they made it. The test
-     is `=== false` and never `!approved`: readRef hands back the stored JSON untouched and not one
-     link already in the store carries the field, so the loose test would shut every link he has
-     ever handed out, and shut it silently, because a pending, a withdrawn and an unknown id all
-     answer the same 404 by design. */
-  if (!rec || rec.revoked || rec.approved === false) return shut();
-  await markOpen(env, rec);
-  /* 18 Oct 2026: EVERY LINK READS THE ONE GUEST BOARD, the Set Price, whoever minted it and whatever an older record carries
-     (a `tier`, a `level`, a standing mark): nothing about a link decides the prices, so minting one can never be wrong. A
-     stranger is never left looking at an empty page on a failed read; the board page says prices are being updated. */
-  let prices = null;
-  try { prices = await env.STMT.get("guestboard", "json"); } catch (e) { prices = null; }
-  const nonce = guestNonce();
-  return guestHtml(boardPage({ prices }, nonce), nonce, 200);
-}
-
 /* THE TEST SURFACE'S CUSTOMER ROADS (his answers of 18 Oct 2026): the customer's own routes, run as they run for a customer, on a test
    account's session alone (a real customer's is refused) and only the ones a test account's page needs: no push, passkey, remembered
    phone, hand-over, devices, sign out everywhere or slip. Sign-in takes a test account's username and nothing else. */
-const TEST_C = /^\/(open|logout|account|account\/stamp|orders|pools|thread|pay\/accounts|bulletin|hours|my\/refs|orders\/[0-9]{14}-[a-z0-9]{1,8}(\/[a-z]+)?|pools\/p[0-9]{14}-[a-z0-9]{1,8}\/join|my\/refs\/[^/]+)$/;
+const TEST_C = /^\/(open|logout|account|account\/stamp|orders|pools|thread|pay\/accounts|bulletin|hours|orders\/[0-9]{14}-[a-z0-9]{1,8}(\/[a-z]+)?|pools\/p[0-9]{14}-[a-z0-9]{1,8}\/join)$/;
 async function testCustomer(request, env, ctx, url, q, m) {
   if (!TEST_C.test(q)) return notFound();
   if (q === "/open") {
@@ -1981,14 +1766,9 @@ const worker = {
       });
     };
 
-    /* the guest's board; the id in the path is the whole credential. A path with more after the id is a
-       mangled link, and gets the same shut page as any other (S8, 25 Sep 2026). */
-    if (p.startsWith("/g/")) {
-      const g = /^\/g\/([^/]+)$/.exec(p);
-      return g ? handleGuest(request, env, g[1]) : shut();
-    }
-    /* plan version 5: JOIN BY LINK, the referee's page and its three verbs; any id that cannot be used answers the one shut page */
-    if (p.startsWith("/j/")) return handleJoinPage(request, env, p, m);
+    /* 17 Dec 2026, his word ("Remove all links function. That is removed completely"): THE GUEST AND JOIN LINKS ARE GONE. A link already
+       handed out answers the one shut page, as a withdrawn one always did; nothing is read or written for it */
+    if (p.startsWith("/g/") || p.startsWith("/j/")) return shut();
 
     /* the test surface's short address: a redirect to /all/test and nothing more, so it serves nothing outside /all's gate */
     if (p === "/test") return new Response(null, { status: 302, headers: Object.assign({ location: "/all/test" }, HEADERS) });
@@ -2089,7 +1869,6 @@ const worker = {
         await env.STMT.put("opush:" + id, JSON.stringify({ endpoint: ep, keys, at: new Date().toISOString() }));
         return json({ ok: true, id });
       }
-      if (p === "/all/refs" || p.startsWith("/all/refs/")) return handleRefs(request, env, p, m, url.origin, who);
       if (p === "/all/sheet") {
         if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
         return json(await ownerSheet(env, url.origin));
@@ -2119,37 +1898,6 @@ const worker = {
          master, wraps the content key under a key it mints, and posts { u, token, wrap }, as the Sign-in link does;
          what comes back is the code to read out and the address of the saved app's own page with the key after the
          #, drawn as a QR for their camera. The key never reaches a log: a fragment is never sent. */
-      /* plan version 5: HIS JOIN LINKS. The list (the seal travels while sent, for his one unlock), his word on each, his Add ID's code, and
-         the hand-over minted as /all/handover mints one, its key filed on the record for the page holding the nonce and never answered here */
-      if (p === "/all/joins") {
-        if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
-        return json({ ok: true, joins: (await listJoins(env)).map(joinOwner) });
-      }
-      const jm = /^\/all\/joins\/([^/]+)\/(approve|decline|revoke|added|handover)$/.exec(p);
-      if (jm) {
-        if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
-        const rec = await readJoin(env, jm[1]);
-        if (!rec) return json({ ok: false, error: "no such join link" }, 404);
-        const b = await readJson(request);
-        if (jm[2] === "approve" || jm[2] === "decline" || jm[2] === "revoke") {
-          const out = await setJoin(env, rec.id, jm[2] === "approve" ? { approved: true } : jm[2] === "decline" ? { declined: true } : { revoked: true });
-          return json({ ok: true, join: joinOwner(out) });
-        }
-        if (jm[2] === "added") {
-          const out = await addedJoin(env, rec.id, b && b.code);
-          return out ? json({ ok: true, join: joinOwner(out) }) : json({ ok: false, error: "It waits for its form, and takes one roster code." }, 409);
-        }
-        if (!env.STMT_HANDOVER_KEY) return noHandover();
-        /* Fable's review: one already handed over is said so before anything is minted, so a second tap leaves no stray key */
-        if (rec.state === "keyed" || rec.state === "spent") return json({ ok: false, error: "They have their sign-in already." }, 409);
-        const u = normUser(b && b.u);
-        if (rec.state !== "added" || !u || !(await roster(env)).some((x) => x.username === u && x.code === rec.code))
-          return json({ ok: false, error: "Its account is not ready yet." }, 409);
-        const made = await mintHandover(env, u, b.token, b.wrap, true);
-        if (!made) return json({ ok: false, error: "send the key and the wrap" }, 400);
-        const out = await keyJoin(env, rec.id, made.token);
-        return out ? json({ ok: true, join: joinOwner(out) }) : json({ ok: false, error: "Its account is not ready yet." }, 409);
-      }
       if (p === "/all/handover") {
         if (!env.STMT_HANDOVER_KEY) return noHandover();
         if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
@@ -2174,10 +1922,9 @@ const worker = {
         if (!u) return notFound();
         const acct = await accountRecord(env, u);
         if (!acct) return notFound();
-        const refs = acct.assoc === true ? (await refsBy(env, u)).concat(await examplesRefs(env, u)).map((r) => mineOut(url.origin, r)) : [];
         /* S6 fix: their orders as their page is handed them, so his view nets what theirs nets; the test account's with its examples */
         const mine = await accountBook(env, u);   /* one round trip to the book for both lists (06 Oct 2026) */
-        return json(Object.assign({ ok: true }, await withExamples(env, u, mine.orders.map(customerView), mine.claims.map(claimView)), { refs, max: MAX_PER_ASSOC }));   /* S6 6.6 */
+        return json(Object.assign({ ok: true }, await withExamples(env, u, mine.orders.map(customerView), mine.claims.map(claimView))));   /* S6 6.6 */
       }
       /* S9 9.3: AN ACCOUNT'S OWN SCREEN, read as it opens: how they got in, each way in with its moment and the kind
          of device, off the account's seen: record. Reading only. */
@@ -2368,8 +2115,6 @@ const worker = {
       || p === "/passkey/new" || p === "/passkey/save" || p === "/passkey/link" || p === "/passkey/wrap" || p === "/passkey/remove"
       || p === "/thread" || p === "/pools" || p.startsWith("/pools/") || p === "/place/search" || p === "/quote") return handleCustomer(request, env, p, m, ctx);
     /* v709: an associate's own links, on a session like the orders, and never under /all */
-    if (p === "/my/refs" || p.startsWith("/my/refs/")) return handleMyRefs(request, env, p, m, url.origin);
-    if (p === "/my/joins") return handleMyJoins(request, env, m, url.origin);
     if (p === "/desk/orders" || p === "/desk/import" || p === "/desk/unimport" || p.startsWith("/desk/orders/") || p === "/desk/bulletin" || p === "/desk/owner-wake" || p === "/desk/owner-tell" || p === "/desk/expected" || p === "/desk/quotes" || p === "/desk/calendar" || p === "/desk/waiting" || p === "/desk/claims" || p.startsWith("/desk/claims/") || p.startsWith("/desk/slips/") || p.startsWith("/desk/pins/")
       || p === "/desk/threads" || p.startsWith("/desk/threads/")) return handleDesk(request, env, p, m);
     /* the notice, in the clear, for the page's poll; anything past it is still the site's 404 */

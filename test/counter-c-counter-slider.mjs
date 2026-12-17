@@ -95,10 +95,10 @@ export async function run({ ok, pageWork }) {
       "Salt Admin's Customers strip is Ambient's Segment: " + J(cu && cu.className));
     const firstPart = cu.querySelector("button[data-part]");
     firstPart.hidden = true;
-    await go("#customers/links");
+    await go("#customers/messages");
     const g3 = pressedOf(cu), hiddenOnes = [...cu.querySelectorAll("button")].filter((b) => b.hidden);
-    ok(hiddenOnes.length === 1 && hiddenOnes[0] === firstPart && g3.join() === "links" && firstPart.getAttribute("aria-pressed") !== "true",
-      "an option hidden leaves the strip: it is not the one pressed, and Links, entered by its address, is the one marked: " + J(g3));
+    ok(hiddenOnes.length === 1 && hiddenOnes[0] === firstPart && g3.join() === "messages" && firstPart.getAttribute("aria-pressed") !== "true",
+      "an option hidden leaves the strip: it is not the one pressed, and Messages, entered by its address, is the one marked (Links went 17 Dec 2026): " + J(g3));
     firstPart.hidden = false;
     /* 22 Oct 2026 (canvas Needs you): Needs you's kinds left the pills for the Nav bar's text tabs (test/admin-ac-glance.mjs), so they are neither pills nor the slider */
     /* 25 Oct 2026 (Salt Admin Shop and Orders): Shop's parts and Orders' two rows left the pills for the Nav bar's text tabs too */

@@ -1675,6 +1675,13 @@ under `/all/test/c`. Tests: `test/counter-stamp-route.mjs` and `test/counter-sta
 
 Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
 
+**17 Dec 2026, his word "Remove all links function. That is removed completely"**: the guest links, the associates' links, the join
+links, the guest board (`/g/`), the join page (`/j/`), Salt Admin's Links part and every control that made, approved, copied or withdrew
+a link are gone. A handed-out `/g/` or `/j/` address answers the shut page (404). The stored records (KV `g:`, `j:` and `guestboard`) were
+left in place, since deleting live records waits on his yes. The sign-in links (`/s/`, the one-time sign-in and the hand-over code) are not
+these links and stay. What this section says below about guest links, joins and printed boards is history. In the same version every
+conversation moved into Customers > Messages: an order's thread opens there from the order card's Messages row, which holds no box of its own.
+
 - **No brand** (his instruction, 10 Sep 2026): nothing a customer holds may point at the
   ledger, and an eyebrow carrying the name undid that.
 - **Needs you is a ranked inbox** (Phase 1b, 11 Oct 2026): every thing that waits on him is one card on the system's Action recipe
@@ -1694,7 +1701,7 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   ("Couldn't read orders and rows and messages"), so a failed read is never taken for nothing waiting; the chips under it (All, Orders, Payments,
   Messages, Rows, Accounts) filter the one list and read nothing; they are drawn as the parts strip is (a `tablist` of `tab` pills, the one in
   force `aria-selected`), because the recipe draws a selected pill from `aria-selected` and `aria-pressed` is styled on a ghost alone. **Every item of the bars carries its count**: Needs you the Now, Orders
-  the open orders (not ended or completed; only Needs you counts what waits on him), Customers the threads asked and the links waiting,
+  the open orders (not ended or completed; only Needs you counts what waits on him), Customers the threads asked (the links waiting went with the links, 17 Dec 2026),
   Record and Shop none, the same on the rail and the bar and never a practice item. **It is read on entering and again every 5 seconds while it
   shows**, as Orders is: the orders and rows, the claims, the threads, the hours, the notice, and (after the page has read them once) the
   accounts and the links; a tick that finds the same answer, or the same failure, draws nothing (R4, 19 Oct 2026); the poll stops when another place shows or the page is hidden, and a page that comes back reads at once. **A tick reads
@@ -1736,9 +1743,7 @@ Moved from `CLAUDE.md` on 16 Sep 2026; the rules themselves stay there.
   figure is as fresh as the desk's last read, and Needs you (a Watch card) says when: "N things wait on the desk, as at 14:06." Once
   an order has moved since that reading (the site's `touched` mark later than `at`, `moved` on the sheet's `desk`) it
   says so in the past tense: "Nothing waited on the desk as at 09:00, and an order has moved since." The
-  desk's page reads its orders with the count of
-  associate links waiting on his word (`/desk/orders?links=1`, `linkWaiting` in `stmt/refs.js`, the
-  `approved === false` test), and its rail's foot says "N links wait in Salt Admin".
+  desk's count of associate links waiting in Salt Admin went with the links (17 Dec 2026).
 - **His places** (S9 9.2, made five on 11 Oct 2026): Needs you, Orders, Customers, Record and Shop; "Maker" is retired on
   screen. The system's App bar on a phone and its Desk rail from 1080px, a count beside a place that has something waiting
   (Needs you, Orders and Customers; Record and Shop have none; see Needs you above). Each place but Needs you has its parts as the system's tab strip, the first
@@ -3001,7 +3006,6 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `acct.back` | Accounts, an open card (an Orb named All accounts, on a phone and from 1080px) | Takes the card back to the list, as a tap on the Accounts tab does. |
 | `assoc.open-row` | Associates table, the code (key: the code) | Opens that associate's account under Accounts. |
 | `assoc.fold` | Associates table, a book's group row where no row has a reward (key: the book; 01 Dec 2026) | Folds or opens that book's rows. The book starts folded and, once opened, stays open across a redraw. Reads and sends nothing. |
-| `acct.copy-link` | Accounts card for an ID with no account, once the link is shown | Copies the guest price list's link. |
 | `acct.device-signout` | Account card, Phones and computers (key: the device id) | Signs that one device out. |
 | `acct.filter.menu` | Show, the pull-down beside the find field at the head of the accounts (22 Nov 2026, the place head) | Opens or shuts the menu of filters. Reads and sends nothing. |
 | `acct.filter-all` | Accounts, the Show menu beside the find field (the filter bar until 22 Nov 2026) | Shows every account. |
@@ -3035,7 +3039,6 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `acct.password` | Account card | Asks on the Sheet (2 Nov 2026), then opens their sealed password straight to the clipboard, never into the page. |
 | `acct.reply` | Account card, their waiting line (key: the username) | Opens their thread under Messages. |
 | `acct.sent` | Account card | Mark as sent: marks the account sent, while it is not. |
-| `acct.show-link` | Accounts row for an ID with no account (key: the username) | Shows the guest price list and its QR until the account is made. |
 | `acct.show-code` | Account card | Opens the sheet that shows a code for them in person. |
 | `acct.signin-link` | Account card (key: data-acct, the username) | First tap makes their one-time sign-in link, the next shares it. |
 | `acct.signout-all` | Account card | Asks on the Sheet, then signs them out everywhere (the second tap within four seconds until 2 Nov 2026). |
@@ -3045,6 +3048,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `ask.keep` | Same sheet | Keeps things as they were and sends nothing. |
 | `chat.cancel-retry` | Open thread | Cancels the retry kept on this device. |
 | `chat.close` | Open thread | Closes the thread. |
+| `chat.order-open` | An order's conversation open in Customers > Messages (17 Dec 2026) | Opens the order's card under Orders. Reads nothing of its own. |
 | `chat.no-reply` | Open thread | Records that no reply is needed. |
 | `chat.open` | Chat, one per account (key: the username) | Opens that account's thread. |
 | `chat.reply-open` | Messages, a thread's card (key: the username) | Opens that thread: Reply while a line of theirs waits, Open once answered. |
@@ -3096,18 +3100,6 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `hours.override-state` | Operating hours, Hold as, a Segment (key: `false` for Closed, `true` for Open) | Whether the override holds the shop open or closed. |
 | `hours.override-until` | Operating hours | When the override ends, Kuala Lumpur time. |
 | `hours.save` | The opened day, Done (key: the weekday) | Saves the whole week and shuts the day. |
-| `link.approve` | Link card of an associate's link | Approves it, which opens it. |
-| `link.approve-card` | Links, a waiting link's card (key: the link id) | Approves it, which opens it. |
-| `link.copy-card` | Links, a link's card (key: the link id) | Copies the link. |
-| `link.open` | Link row (key: the link id) | Opens or shuts the row: its address, QR and moves. |
-| `link.copy` | Link card (key: data-link, the link id) | Copies the link. |
-| `link.decline` | Same card | Declines it, which keeps it shut. |
-| `link.introducer` | Links | The customer introducing the guest. |
-| `link.label` | Links | Who the link is for. |
-| `link.make` | Links | Makes a guest link. |
-| `link.restore` | Link card of a withdrawn link | Restores the link. |
-| `link.restore-card` | Links, a withdrawn link's card (key: the link id) | Restores the link. |
-| `link.withdraw` | Link card | Withdraws the link. |
 | `maint.switch` | Shop, Hours, Maintenance under Now | Turns maintenance on or off; when turning it on, opens the return-time field. |
 | `more.test-accounts` | Shop, Practice, Practice accounts | The Switch: on makes the missing test accounts; off deletes all three once its Sheet is answered Remove. |
 | `more.test-password` | Shop, Practice, while any is made | Copies the test accounts' one password. |
@@ -3202,7 +3194,6 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `need.owed-message` | Needs you's Pending card for money owed past term, the party having an account | Opens their thread under Customers > Messages. Sends nothing. |
 | `need.claim-open` | The open card beside Needs you, for a payment against the account | Opens that claim on Orders > Payments, where Not found is asked. |
 | `need.fold.practice` | The folded line at the foot of Needs you | Opens or shuts the practice accounts' cards in place. |
-| `need.copy-link` | Same card, once the link is shown | Copies that link. |
 | `shop.help.pay` | Shop > Hours, Help (read only) | Opens or shuts the answer to Paying, as a customer reads it under Account. Reads and sends nothing. |
 | `shop.help.deliv` | Shop > Hours, Help (read only) | Opens or shuts the answer to Delivery, as a customer reads it under Account. Reads and sends nothing. |
 | `shop.help.coll` | Shop > Hours, Help (read only) | Opens or shuts the answer to Collecting, as a customer reads it under Account. Reads and sends nothing. |
@@ -3211,7 +3202,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `need.glance.owed` | The glance at the head of Needs you | Opens Orders. The tile sums what the agreed orders still owe, goods and delivery less what is paid. Reads nothing of its own. |
 | `need.glance.approve` | The glance at the head of Needs you | Opens Orders > Approve. The tile counts the cards waiting there (a trip or an order's moves one card). Reads nothing of its own. |
 | `need.kind.menu` | Show, the pull-down at the head of Needs you's list (22 Nov 2026, the place head) | Opens or shuts the menu of kinds. Reads and sends nothing. |
-| `need.kind.accounts` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the cards about accounts and guest links. Reads nothing. |
+| `need.kind.accounts` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the cards about accounts (guest links until 17 Dec 2026). Reads nothing. |
 | `need.kind.all` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows every card again. Reads nothing. |
 | `need.kind.messages` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the messages asked. Reads nothing. |
 | `need.kind.orders` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the orders. Reads nothing. |
@@ -3219,18 +3210,16 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `need.lot` | Needs you card for a purchase (key: lot: and the rid), 06 Dec 2026 (Vendors part 7) | The card's own pill: Goods received or Money paid, opening that sheet of the purchase's card. Sends nothing itself. |
 | `need.kind.payments` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the payments they say they sent. Reads nothing. |
 | `need.kind.rows` | Show, the menu at the head of Needs you's list (the chips under its title until 22 Nov 2026) | Shows only the Desk rows, the entries that did not get through and the entries kept unsent on this phone. Reads nothing. |
-| `need.link-approve` | Same card | Approves the link, which then opens. |
 | `need.owed-hand` | Needs you card for goods paid for and not handed over (key: the row's rid) | Opens that site order's card at its handover, or Change a row on that row as goods or cash moved. Books nothing. |
 | `need.owed-pay` | Needs you card for money owed past term (key: the customer's code) | Opens the oldest such row's site order at Money received, or Change a row on that row as goods or cash moved. Books nothing. |
 | `need.retry` | The banner over Needs you's title when a read failed | Reads every source again, the ones that failed among them; the banner goes once all get through. |
-| `need.link-decline` | Same card | Declines the link, which stays shut. |
 | `bar.hours` | Every place's hero, its glass hours chip (Needs you's alone on a phone; the bar's until 15 Nov 2026) | Goes to Shop hours, at the shop held for now (20 Oct 2026, his yes: no toggle in the bar). |
 | `bar.approve` | Every place's hero, Approve (Orders' always; the others from 960px while rows wait; the bar's until 15 Nov 2026), named with the rows to approve | Goes to Orders > Approve; its name counts the rows as their cards do, a trip's as one. |
 | `need.open` | Every Needs you card (key: the card's key) | Goes to the detail of what the card is about: Orders, the order's stage, with that order's card open, that thread in Customers > Messages, that account (beside the list on a desktop, on Accounts on a phone), Customers > Links, Orders > Approve, Record on the part an unsent entry belongs to, Shop. |
 | `need.send-turn` | Needs you card for accounts nobody has been sent | Starts sending them their links one account at a time. |
 | `order.winback` | Order card, Agree, the win-back line | Fills Goods with the win-back price the preview suggests for a lapsed regular and reads the figures again; nothing is sent until his Accept. |
 | `need.show-code` | Same card | Shows a sign-in code for them in person. |
-| `need.show-link` | Needs you card for an ID with no account yet | Shows the guest price list (the stranger's standing guest link) and its QR until the account is made. |
+| `need.set-up` | Needs you card for an ID with no account yet (17 Dec 2026, the guest price list's Show gone with the links) | Opens the account under Customers > Accounts to set it up. Sends nothing. |
 | `need.signin-link` | Needs you card for an account with an address refused | Makes their one-time sign-in link, then shares it. |
 | `need.turn-done` | Same card, when every turn is over | Closes the card. |
 | `need.turn-share` | Same card, mid-turn | Shares the link made for the account whose turn it is, then ticks it sent. |
@@ -3291,7 +3280,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.handed` | Order card (key: the order id), ready | Records the handover of every unit left (the full quantity). Part of them, or a finish at fewer, is the Change sheet's. |
 | `order.paid` | Order card (key: the order id), Ready with every unit out and money owed, no claim of theirs waiting, no cash held, not an older sale, not written off, no stage offered again (11 Dec 2026, his word) | Paid, the stage's one pill: opens the Paid sheet (Paid in cash). |
 | `order.paid-amount` | The Paid sheet (key: the order id) | Cash received, RM, from nought, filled with what is owed (goods and delivery less what is paid, their credit and what they say they sent). The line under it says a part payment and what is left after it, the balance or paid in full, or too much and the refund to them it opens; Record holds the cash ten seconds with its Undo and sends it as `cash`, as the Change sheet's Cash does. RM 0, or a first Record after what it owes moved, is refused in the Sheet's foot, which stays (the figure filled afresh unless he typed his own). |
-| `order.no-reply` | Same card | Records that no reply is needed. |
+| `order.no-reply` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026) | Records that no reply is needed. |
+| `order.messages` | Order card's Messages row (key: the order id), 17 Dec 2026 | Opens the order's conversation in Customers > Messages: their last line, or No messages yet, says what waits. The card holds no box of its own. |
 | `order.open` | A row of the list in Orders (key: the order id) | Opens that order's card beside the list from 860px, in its place below it. Reads nothing. |
 | `order.back` | The pill All orders over an open order or claim, below 960px (16 Nov 2026, the move to Ambient; `data-back` orders; hidden where the two panes stand side by side) | Closes the open order, as the Orders tab does, and returns to the list. Sends nothing. |
 | `claim.back` | The pill All payments over an open claim's card, below 960px (16 Nov 2026; `data-back` claims) | Closes the claim's card and shows the list again. Reads nothing. |
@@ -3300,23 +3290,22 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.move-no` | Under a row that asks (key: the order id) | Not now: takes the ask away and sends nothing. |
 | `order.qty` | Order card (key: the order id), placed | The units, as the order is to be agreed (18 Nov 2026, Order change version 3); a changed size with no price typed refills the goods at their price for it. |
 | `order.mode` | Order card (key: the order id), placed | The way, collect or deliver, as the order is to be agreed (18 Nov 2026, Order change version 3); either change goes to them for their yes. |
-| `order.quick-keep` | Same card | Keeps the reply as a quick reply on this device, or forgets it. |
-| `order.quick-reply` | Same card, one for each kept line (key: its place in the list) | Fills the reply with that line. |
+| `order.quick-keep` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026) | Keeps the reply as a quick reply on this device, or forgets it. |
+| `order.quick-reply` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026), one for each kept line (key: its place in the list) | Fills the reply with that line. |
 | `order.ready-collect` | Order card (key: the order id), acknowledged | Marks the order ready to collect. |
 | `order.point` | The sheet Ready to collect and Change point ask on, one for each of his points (key: the point code) | Chooses that point: the order is marked ready to collect there, or moved to it. |
 | `order.ready-deliver` | Order card (key: the order id), acknowledged | Marks the order ready to deliver. |
 | `order.reason` | The sheet a Decline or a Cancel asks on (key: the order id) | The reason sent to the customer, in his words. |
 | `order.reason-place` | Same sheet, an order to be delivered | Picks the place line as the reason. |
 | `order.reason-price` | Same sheet | Picks the price line as the reason. |
-| `order.reply` | Same card | Sends the reply. |
-| `order.reply-text` | Same card | The reply to the customer. |
+| `order.reply` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026) | Sends the reply. |
+| `order.reply-text` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026) | The reply to the customer. |
 | `order.reread` | Order card (key: the order id), placed or with a rejected pending row, after a read that failed, and on a placed order from the moment its total or charge is edited until the figures are read | Reads the figures again. |
 | `order.send-yes` | Order card (key: the order id), once its figures are read, when they raise the price or change the window | Sends it to them for their yes instead. |
 | `order.total` | Order card (key: the order id), placed | The order total, in RM; finishing a change reads the figures again. |
 | `order.withdraw-offer` | Order card (key: the order id), with an offer out | Withdraws the offer. |
 | `part.customers.accounts` | The strip under Customers (tab: Accounts) | Shows the accounts: the list, and the card of the one he opens. |
 | `part.customers.messages` | The strip under Customers (tab: Messages) | Shows the account conversations, reading the threads. |
-| `part.customers.links` | The strip under Customers (tab: Links) | Shows the guest links, reading them once. |
 | `part.customers.associates` | The strip under Customers (tab: Associates) | Shows the associates' report card, reading it once. |
 | `part.needs.todo` | The head under Needs you (tab: To do, with its count; 22 Nov 2026, the place head, his answer 1) | Shows the To do group: his own work. Reads nothing; the address is `#needs`. |
 | `part.needs.pending` | The head under Needs you (tab: Pending, with its count) | Shows the Pending group: what the customer owes or must answer. Reads nothing; address `#needs/pending`. |

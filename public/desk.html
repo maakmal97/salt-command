@@ -220,7 +220,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="b9ba856953e4ee54";
+var SALT_BUILD_ID="a3338c187062f9d2";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -5067,7 +5067,6 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
         <span class="amb-status__live amb-status__live--off" id="deskRole"><span class="amb-chip__dot"></span><span class="amb-status__word">Read only</span></span>
         <span class="amb-status__time" id="deskClock"></span>
         <span class="amb-status__text" id="meta"></span>
-        <span class="amb-status__text dlinks" id="deskLinks" hidden></span>
         <span class="amb-status__flag" data-heat title="Supply tight" hidden><span class="amb-chip__dot"></span><span class="amb-status__word">Supply tight</span></span>
         <div class="amb-status__end" id="deskEnd"><span class="dlive" id="deskLive" role="group" aria-label="Live"></span><span id="revealCtrl"></span></div>
       </div>
@@ -14405,7 +14404,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1620","d":"18 Dec 2026","t":"AN EXPECTED DAY ON EVERY LOT STILL TO ARRIVE","n":["<b>Wave 1, item 2.</b> Log a purchase now fills in Expected from how many days that vendor's lots ordered ahead have taken to arrive, for that book where it has one, else the vendor's, else the book's. It fills it only when that lead is measured and the day has not passed; otherwise the field stays empty and says why. A day he types is never changed.","<b>On time from the dates.</b> A lot with an expected day is on time when it arrived on or before it; the On time or Late tile is no longer asked for such a lot, and a mark he set earlier still counts where no dates exist.","<b>Reorder point reads the measured lead.</b> The restock check uses the quote supplier's ordered-ahead lead where one is measured. Oil's lead moves from 1 to 5 days and gas's from 1 to 5 days, so their reorder points rise. No price, Floor or Median moves (checked on the frozen book)."]}];
+const evolution=[{"v":"v1621","d":"18 Dec 2026","t":"ONE MESSAGES TAB, AND NO MORE LINKS","n":["<b>EVERY CONVERSATION IS IN MESSAGES.</b> On Salt Admin an order's conversation left the order card for Customers, Messages, where each account's own thread already stood, so every chat is in one tab. The order card keeps a Messages row that opens that order's conversation there, and an order's Message pill opens it with the reply box ready. Quick replies, Send reply and No reply needed work there as they did on the card, a new line shows at once, and a tap while another action is still sending says so. No message is lost: the order threads are read from the same store.","<b>LINKS ARE GONE.</b> The Links part of Customers, an associate's guest link and its approval, the printed guest board and the join pages are removed from Salt Admin, the Counter and the Worker, the hourly run writes no guest board, and the Desk's status no longer counts links waiting. A link handed out before now opens the shut page. Sign-in links and hand-over codes are not links in this sense and stay.","<b>NOTHING ELSE MOVES.</b> The Counter's own Messages and its order pages are unchanged, and no price, rule or record changes. Old link records stay in the store untouched until he says to delete them."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -14574,7 +14573,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='18 Dec 2026, 03:24 KL';
+const LAST_UPDATED='18 Dec 2026, 04:15 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -23272,9 +23271,6 @@ async function ordLoad(quiet){
     ORD_OPEN=((r.ok&&j&&j.orders)||[]).concat(((r.ok&&j&&j.claims)||[]).filter(c=>c&&c.kind==='account'&&c.state==='waiting'));
     /* Step 7: and every account's thread, his Chat, each a card of its own, waiting on him while their line is the last */
     ORD_OPEN=ORD_OPEN.concat(((r.ok&&j&&j.threads)||[]).map(thrItem));
-    /* S9 9.8: the rail's foot counts the associate links waiting in Salt Admin: a count, no link and no name */
-    /* 17 Dec 2026 (K2): the rail's foot left with the old rail; the count stands in the bar's status, a figure with no link */
-    {const f=document.getElementById('deskLinks'),n=r.ok&&j?+j.links||0:null;if(f&&n!==null){f.textContent=n?n+(n===1?' link waits':' links wait')+' in Salt Admin':'';f.hidden=!n;}}
     if(r.ok){ORD_READ=true;ORD_AT=Date.now();}
   }catch(e){ ordUnread=NO_REPLY; ORD_OPEN=[]; }
   waitRecount();

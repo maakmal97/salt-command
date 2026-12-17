@@ -170,7 +170,7 @@ export async function run({ ok, pageWork }) {
     "and no tab strip's pill is sized by the page: the strips are Ambient's Segment and select, whose options, tabs and small pills carry the 44px token, which is 44px");
   ok(!/\.nktab|salt-nav/.test(OWNER_SRC.replace(/\/\*[\s\S]*?\*\//g, "") + PAGE_SRC.replace(/\/\*[\s\S]*?\*\//g, "")), "and Needs you's kind tabs are not drawn: nothing names the older tab (nktab) or its Nav bar");
 
-  /* ---- 6. the markup wears the recipes: Salt Admin, drawn on its busiest day, and read for every label, every guest link, the report card, the hours and a book named on a row ---- */
+  /* ---- 6. the markup wears the recipes: Salt Admin, drawn on its busiest day, and read for every label, the report card, the hours and a book named on a row ---- */
   const labelsBad = (d) => [...d.querySelectorAll(".lbl, label.amb-field > span:not([class])")].map((n) => n.tagName + " " + n.textContent.slice(0, 24));
   const row = { id: "AX1-ZED", bought: 100, soldFor: 50, introduced: 20, onward: 1, referred: 2, share: 12, rank: 1, stars: 2, founder: true, reward: { earned: 2, taken: 1, left: 1, next: 0.4 } };
   const p = await richOwnerPage({ pageWork, assocAnswer: (j) => ({ ...j, products: [{ product: "salt", name: "salt", rows: [row] }] }) });
@@ -213,19 +213,8 @@ export async function run({ ok, pageWork }) {
     ok(!!week && !d.querySelector("table.maker-hours") && week.querySelectorAll("button.amb-week__day").length === 7,
       "the weekly hours are the week of spans, a button a day, and the table is gone");
 
-    /* the guest links and the report card, on Customers */
-    await click(byAct(d, "nav.customers")); await click(byAct(d, "part.customers.links")); audit();
-    /* 16 Nov 2026, the move to Ambient (place H): a link is Ambient's row, its panel (the .glpanel) the next item of the list, holding the code in the system's frame and its moves as action rows, Withdraw and Decline in ember */
-    const links = [...d.querySelectorAll("#glist .glpanel")];
-    const moves = links.flatMap((l) => [...l.querySelectorAll(".amb-settings button.amb-action")]);
-    ok(links.length >= 2 && links.every((l) => !!l.querySelector("p.gwho") && !!l.querySelector("figure.amb-codeframe"))
-      && ["link.copy", "link.withdraw", "link.restore", "link.approve", "link.decline"].every((a) => moves.some((b) => b.getAttribute("data-act") === a))
-      && moves.filter((b) => /^link\.(withdraw|decline)$/.test(b.getAttribute("data-act"))).every((b) => b.classList.contains("amb-action--danger"))
-      && moves.filter((b) => /^link\.(copy|restore|approve)$/.test(b.getAttribute("data-act"))).every((b) => !b.classList.contains("amb-action--danger")),
-    `a guest link's panel is the system's code frame over a settings group, its moves action rows, Withdraw and Decline in ember (${links.length} links, ${moves.length} moves)`);
-    const heads = [...d.querySelectorAll("#glist .ghead")], picks = [...d.querySelectorAll(".glpanel select")];
-    ok(heads.length >= 1 && heads.every((h) => h.tagName === "H2" && h.classList.contains("amb-section")) && picks.length === 0 && ["gintro", "glabel"].every((id) => !!d.getElementById(id) && d.getElementById(id).classList.contains("amb-input") && !!d.getElementById(id).closest("label.amb-field")),
-      `the heads over the links are the system's section head (${heads.length}), its two fields are Ambient's, and no level picker is drawn (${picks.length})`);
+    /* the report card, on Customers (17 Dec 2026: the guest links went with the links) */
+    await click(byAct(d, "nav.customers"));
     await click(byAct(d, "part.customers.associates"));
     const trow = d.querySelector("#clist table.amb-table tbody tr:not(.amb-table__group)"), tcells = trow ? [...trow.children] : [];
     ok(!!trow && d.querySelector("#clist table.amb-table").classList.contains("amb-table--stack") && JSON.stringify(tcells.slice(1, 4).map((c) => [c.getAttribute("data-label"), c.firstChild.textContent])) === JSON.stringify([["Bought", "RM 100.00"], ["Sold", "RM 50.00"], ["Brought in", "RM 20.00"]]),

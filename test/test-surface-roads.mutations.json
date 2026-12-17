@@ -32,8 +32,8 @@
   {
     "name": "push is a test road",
     "file": "stmt/worker.js",
-    "find": "bulletin|hours|my\\/refs|",
-    "replace": "bulletin|hours|push\\/subscribe|my\\/refs|"
+    "find": "bulletin|hours|orders\\/[0-9]",
+    "replace": "bulletin|hours|push\\/subscribe|orders\\/[0-9]"
   },
   {
     "name": "the test road reads the real book",

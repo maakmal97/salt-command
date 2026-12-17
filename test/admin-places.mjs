@@ -26,19 +26,19 @@ const PARTS = {
   /* 2 Nov 2026 (Orders on the canvas): the Segment draws the first four; Approve is reached by the bar. 18 Nov 2026 (his answer D): so is Ledger check, Payments is entered by its
      address, and Group orders is a part of Settings */
   orders: [["todo", "To do"], ["open", "Open"], ["done", "Done"], ["ended", "Ended"], ["approve", "Approve"], ["payments", "Payments they sent"], ["ledger", "Ledger check"]],
-  customers: [["accounts", "Accounts"], ["messages", "Messages"], ["links", "Links"], ["associates", "Associates"]],
+  customers: [["accounts", "Accounts"], ["messages", "Messages"], ["associates", "Associates"]],
   vendors: [["vendors", "Vendors"], ["compare", "Compare"]],
   shop: [["hours", "Hours"], ["market", "Market"], ["calendar", "Calendar"], ["notice", "Notice"], ["group", "Group orders"], ["pricing", "Pricing"], ["practice", "Practice"], ["device", "This device"]]   /* 06 Dec 2026, Vendors part 8: Pricing came from Record */
 };
 /* the sections that stand for a place or a part, and so show or do not */
-const IDS = ["mHome", "oOrders", "oCustomers", "oVendors", "oVend", "vCompare", "oShop", "makerOrderList", "makerReview", "makerClaims", "makerPools", "oAccts", "makerChatList", "oLinks",
+const IDS = ["mHome", "oOrders", "oCustomers", "oVendors", "oVend", "vCompare", "oShop", "makerOrderList", "makerReview", "makerClaims", "makerPools", "oAccts", "makerChatList",
   "oCards", "oLedger", "makerDrafts", "makerQueueReview", "makerSchedule", "makerBulletin", "mTest", "oLook", "makerMarket", "makerCalendar"];
 const SHOWS = {
   needs: "mHome", "needs/todo": "mHome", "needs/pending": "mHome", "needs/fyi": "mHome",   /* 22 Nov 2026 (the place head): a part of Needs you draws its group in the one list, so the sections that show are the place's alone */
   "orders/todo": "oOrders makerOrderList makerReview", "orders/open": "oOrders makerOrderList makerReview",
   "orders/done": "oOrders makerOrderList makerReview", "orders/ended": "oOrders makerOrderList makerReview", "orders/payments": "oOrders makerClaims",
   "orders/approve": "oOrders makerDrafts makerQueueReview", "orders/ledger": "oOrders oLedger",
-  "customers/accounts": "oCustomers oAccts", "customers/messages": "oCustomers makerChatList", "customers/links": "oCustomers oLinks",
+  "customers/accounts": "oCustomers oAccts", "customers/messages": "oCustomers makerChatList",
   "customers/associates": "oCustomers oCards",
   "vendors/vendors": "oVendors oVend", "vendors/compare": "oVendors vCompare",
   "shop/hours": "oShop makerSchedule", "shop/market": "oShop makerMarket", "shop/calendar": "oShop makerCalendar", "shop/notice": "oShop makerBulletin", "shop/group": "oShop makerPools", "shop/pricing": "oShop", "shop/practice": "oShop mTest", "shop/device": "oShop oLook"
@@ -132,8 +132,8 @@ export async function run({ ok, pageWork }) {
     ok(p.where() === "needs needs/pending", "a tap on Needs you while he is on Pending leaves him there: " + p.where());
     await p.tap("part.needs.todo");
     const counts = [...d.querySelectorAll(".amb-tabbar [data-count]")].map((e) => e.getAttribute("data-count") + "=" + e.textContent).filter((x) => !/=$/.test(x));
-    ok(counts.some((c) => c === "customers=2") && !counts.some((c) => /^shop=/.test(c)),
-      "Customers carries the threads asked and the guest links waiting, and Shop has none (the counts are proved in test/admin-needs.mjs): " + JSON.stringify(counts));
+    ok(counts.some((c) => c === "customers=1") && !counts.some((c) => /^shop=/.test(c)),
+      "Customers carries the threads asked (17 Dec 2026: no links), and Shop has none (the counts are proved in test/admin-needs.mjs): " + JSON.stringify(counts));
 
     /* 4. WHAT EACH PART SHOWS */
     const seen = {};
@@ -180,7 +180,7 @@ export async function run({ ok, pageWork }) {
     const go = async (hash) => { const e = fires(w, "hashchange"); w.location.hash = hash; await e; await p.work.quiet(); return p.where(); };
     await p.tap("nav.shop");
     const addresses = { "#maker": "orders orders/todo", "#more": "shop shop/hours", "#accounts": "customers customers/accounts",
-      "#links": "customers customers/links", "#cards": "customers customers/associates", "#needs": "needs needs/todo", "#needs/pending": "needs needs/pending", "#needs/fyi": "needs needs/fyi", "#orders/ready": "orders orders/open",
+      "#links": "customers customers/accounts", "#cards": "customers customers/associates", "#needs": "needs needs/todo", "#needs/pending": "needs needs/pending", "#needs/fyi": "needs needs/fyi", "#orders/ready": "orders orders/open",
       "#record": "vendors vendors/vendors", "#record/entry": "vendors vendors/vendors", "#record/customers": "customers customers/accounts", "#record/pricing": "shop shop/pricing", "#record/approve": "orders orders/approve", "#customers/messages": "customers customers/messages", "#orders/nowhere": "orders orders/todo" };
     const got = {};
     for (const hash of Object.keys(addresses)) got[hash] = await go(hash);
@@ -230,8 +230,7 @@ export async function run({ ok, pageWork }) {
       await step("nav.orders", reads("review", "claims", "vendors"));
       await step("part.orders.ledger", reads("ledger"));
       await step("nav.customers", reads());
-      await step("part.customers.messages", reads("threads"));
-      await step("part.customers.links", reads());
+      await step("part.customers.messages", reads("threads", "review"));   /* 17 Dec 2026: Messages holds the order threads too, so it reads the orders */
       await step("part.customers.associates", reads("assoc"));
       await step("part.customers.accounts", reads());
       await step("part.customers.associates", reads());

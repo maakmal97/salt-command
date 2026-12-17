@@ -54,13 +54,19 @@ export async function run({ ok, pageWork }) {
         && ctl.closest("ul").querySelectorAll("button:not([hidden])").length === 1, "V4: Decline the order is the card's last control, an ember row alone in its list: " + t(ctl));
       const before = p.posts.length; ctl.click(); await p.work.quiet();
       ok(asked.length === 1 && /Decline this order/.test(asked[0]) && p.posts.length === before, "V4: and it asks on the Sheet first, sending nothing on Keep: " + J(asked));
-      const field = card.querySelector('.omsgs form.amb-compose [data-act="order.reply-text"]'), send = card.querySelector('.omsgs form.amb-compose [data-act="order.reply"]');
+      /* 17 Dec 2026, his word ("all messaging and chat in a single tab"): the card holds no box, only a row that opens the order's conversation in Messages */
+      const row = card.querySelector('.omsgs [data-act="order.messages"]'), boxOnCard = !!card.querySelector('.omsgs form, .omsgs textarea');
+      row.click(); await p.work.quiet(); await p.work.quiet();
+      const pane = d.getElementById("makerChatOpen");
+      ok(!boxOnCard && p.w.location.hash === "#customers/messages" && !!pane && !pane.hidden && pane.getAttribute("data-key") === "o:ord-p1",
+        "V5a: the card holds no box; its Messages row opens the order's conversation in Messages: " + J([boxOnCard, p.w.location.hash, pane && pane.getAttribute("data-key")]));
+      const field = pane.querySelector('form.amb-compose [data-act="order.reply-text"]'), send = pane.querySelector('form.amb-compose [data-act="order.reply"]');
       const n0 = p.posts.length; send.click(); await p.work.quiet();
       const empty = p.posts.length === n0;
       field.value = "  On my way  "; send.click(); await p.work.quiet();
       const sent = p.posts.slice(n0).filter((x) => /\/move$/.test(x.route));
       ok(!!field && empty && sent.length === 1 && sent[0].route === "/all/maker/orders/ord-p1/move" && sent[0].body.message === "On my way" && typeof sent[0].body.rid === "string",
-        "V5: his box stands in view and sends the line as the order's move with his message, an empty one nothing: " + J(sent.map((x) => x.body)));
+        "V5: in Messages his box sends the line as the order's move with his message, an empty one nothing: " + J(sent.map((x) => x.body)));
     } finally { p.w.close(); }
   }
   {

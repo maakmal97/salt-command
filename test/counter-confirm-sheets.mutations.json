@@ -162,12 +162,6 @@
   "replace": "var mine=ticket, r=await api('/orders/'+encodeURIComponent(o.id)+'/cancel',{rid:ridFor(o.id+':cancel',''), via:'sheet'});"
  },
  {
-  "name": "the link's Withdraw sends a body",
-  "file": "stmt/page.js",
-  "find": "'/revoke',{});\n              /* any failure",
-  "replace": "'/revoke',{via:'sheet'});\n              /* any failure"
- },
- {
   "name": "the order Sheet draws no mark",
   "file": "stmt/page.js",
   "find": "hRow({tag:'div', thumb:markThumb(o.product,'md'), title:unitsOf(o.qty,oUnit(o)), sub:stateWord(o)+DOT",
@@ -214,36 +208,6 @@
   "file": "stmt/words.js",
   "find": "\"yn.orderLost\": \"It is withdrawn and goes no further. To have it, you place a new order.\",",
   "replace": "\"yn.orderLost\": \"It is withdrawn and goes no further. To have more salt, you place a new order.\","
- },
- {
-  "name": "the link Sheet gives no state",
-  "file": "stmt/page.js",
-  "find": "amount:tw(st[0])})]);",
-  "replace": "amount:''})]);"
- },
- {
-  "name": "the link Sheet gives no day",
-  "file": "stmt/page.js",
-  "find": "title:r.made?tw('lnk.made',{d:Dd(oDay,r.made)}):tw('lnk.yours'), sub:linkLine(r)",
-  "replace": "title:tw('lnk.yours'), sub:linkLine(r)"
- },
- {
-  "name": "the link Sheet says nothing of what it has done",
-  "file": "stmt/page.js",
-  "find": "sub:linkLine(r), amount:tw(st[0])",
-  "replace": "sub:'', amount:tw(st[0])"
- },
- {
-  "name": "the link Sheet repeats the address",
-  "file": "stmt/page.js",
-  "find": "sub:linkLine(r), amount:tw(st[0])",
-  "replace": "sub:linkLine(r)+' '+r.id, amount:tw(st[0])"
- },
- {
-  "name": "the link Sheet does not say what is lost",
-  "file": "stmt/page.js",
-  "find": "body:[ynLinkRow(r), el('p',null,tw('yn.linkLost'))],",
-  "replace": "body:[ynLinkRow(r)],"
  },
  {
   "name": "the Sheet carries a style attribute",
@@ -302,8 +266,8 @@
  {
   "name": "the old browser question's key is back",
   "file": "stmt/words.js",
-  "find": "\"yn.keepLink\": \"Keep this link\",",
-  "replace": "\"yn.keepLink\": \"Keep this link\",\n  \"lnk.withdrawAsk\": \"Withdraw this link? Whoever holds it will not be able to open it.\","
+  "find": "\"yn.keepOrder\": \"Keep this order\",",
+  "replace": "\"yn.keepOrder\": \"Keep this order\",\n  \"lnk.withdrawAsk\": \"Withdraw this link? Whoever holds it will not be able to open it.\","
  },
  {
   "name": "the limit list draws no mark",
