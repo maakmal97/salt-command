@@ -52015,5 +52015,11 @@ await (async () => {
   await (await import("./wave1-a-lead.mjs")).run({ ok, pageWork });
 })();
 
+section("18 Dec 2026: Wave 1 W1-B: turned-away demand read from the order book, a reason key on every Decline and Cancel, and a pre-order stamp while the light is red");
+await (async () => {
+  /* its mutations: ./wave1-b-turned.mutations.json */
+  await (await import("./wave1-b-turned.mjs")).run({ ok, pageWork });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

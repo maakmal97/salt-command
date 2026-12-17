@@ -2,8 +2,8 @@
  {
   "name": "1 a Place writes last-placed to KV again",
   "file": "stmt/orders.js",
-  "find": "  const rid = ridOf(body), r = await bookMove(env, \"place\", { u, body, rid, digest, by, steps, hours });\n  if (r.error) return moved(r);\n",
-  "replace": "  const rid = ridOf(body), r = await bookMove(env, \"place\", { u, body, rid, digest, by, steps, hours });\n  if (r.error) return moved(r);\n  await env.STMT.put(LAST_PLACED, r.order.at);\n"
+  "find": "  const rid = ridOf(body), r = await bookMove(env, \"place\", { u, body, rid, digest, by, steps, hours, lights: await stockLightsNow(env) });\n  if (r.error) return moved(r);\n",
+  "replace": "  const rid = ridOf(body), r = await bookMove(env, \"place\", { u, body, rid, digest, by, steps, hours, lights: await stockLightsNow(env) });\n  if (r.error) return moved(r);\n  await env.STMT.put(LAST_PLACED, r.order.at);\n"
  },
  {
   "name": "2 the object reads the road's mark on every request",

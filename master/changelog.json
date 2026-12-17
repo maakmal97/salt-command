@@ -1,6 +1,6 @@
 [
  {
-  "v": "v1623",
+  "v": "v1624",
   "d": "18 Dec 2026",
   "t": "THE DESK'S LAST STAND-INS ARE AMBIENT'S OWN",
   "n": [
@@ -8,6 +8,17 @@
    "<b>SECOND LINES.</b> A lot's supplier and rate under its date, and how long ago a supplier was bought from under its code, are Ambient's quiet second line under a row's name. The supplier's code is now drawn as a row name rather than small mono text.",
    "<b>HEADS THAT EXPLAIN THEMSELVES.</b> Out, Cover and Owed on To do, and A day and Out on Next 30 days, open their meaning on a tap, where before it showed only on a mouse hover.",
    "<b>NAMED COLUMNS.</b> The column of buttons in the market, habits and what-if tables is named Actions for a screen reader. Nothing about prices, rules or records changes."
+  ]
+ },
+ {
+  "v": "v1623",
+  "d": "18 Dec 2026",
+  "t": "TURNED-AWAY DEMAND, READ FROM THE ORDER BOOK",
+  "n": [
+   "<b>Wave 1, item 1.</b> Salt Admin's Stock by book gains Turned away: the orders declined, cancelled with nothing handed over, and the prices that lapsed over the last 30 days, a line a book (orders, units, RM), the pre-orders still waiting, then each order with its reason. Nothing new is typed: it is read off the Counter's order book.",
+   "<b>A reason key on Decline and Cancel.</b> The reason tile he picks (Cannot deliver there, Prices changed, Out of stock) is kept on the order beside his words; typed words count as his own. The customer still sees only his words.",
+   "<b>Pre-orders stamped.</b> An order placed while its book's light is red is marked a pre-order, so the waiting ones are counted. The customer never sees the stamp.",
+   "<b>A fix is not a lost sale.</b> An order cancelled by a fix after its goods went out counts as a sale taken back, not as demand turned away."
   ]
  },
  {

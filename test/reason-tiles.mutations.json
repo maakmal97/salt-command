@@ -44,8 +44,8 @@
  {
   "name": "typing keeps the pick",
   "file": "stmt/owner.js",
-  "find": "    field.addEventListener('input',function(){ [].forEach.call(set.querySelectorAll('input'),function(r){ r.checked=false; }); });\n",
-  "replace": "\n"
+  "find": "    field.addEventListener('input',function(){ picked=''; [].forEach.call(set.querySelectorAll('input'),function(r){ r.checked=false; }); });\n",
+  "replace": "    field.addEventListener('input',function(){ picked=''; });\n"
  },
  {
   "name": "Other leaves a tile's words in the field",

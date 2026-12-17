@@ -164,14 +164,14 @@
  {
   "name": "a tile does not fill the reason",
   "file": "stmt/owner.js",
-  "find": "      radio.addEventListener('change',function(){ if(cfg.pick) cfg.pick(w); else field.value=w[1]; });",
-  "replace": "      radio.addEventListener('change',function(){});"
+  "find": "      radio.addEventListener('change',function(){ picked=w[0]; if(cfg.pick) cfg.pick(w); else field.value=w[1]; });",
+  "replace": "      radio.addEventListener('change',function(){ picked=w[0]; });"
  },
  {
   "name": "typing his own words keeps the tile picked",
   "file": "stmt/owner.js",
-  "find": "field.addEventListener('input',function(){ [].forEach.call(set.querySelectorAll('input'),function(r){ r.checked=false; }); });",
-  "replace": "field.addEventListener('input',function(){});"
+  "find": "field.addEventListener('input',function(){ picked=''; [].forEach.call(set.querySelectorAll('input'),function(r){ r.checked=false; }); });",
+  "replace": "field.addEventListener('input',function(){ picked=''; });"
  },
  {
   "name": "the place line is offered on a collection",
