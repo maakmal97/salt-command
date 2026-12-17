@@ -658,6 +658,30 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-search { position: relative; }
 .amb-search > .amb-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--amb-ink-2); pointer-events: none; }
 .amb-search > .amb-input { padding-left: 46px; border-radius: var(--amb-radius-pill); }
+/* ---- A date with a step and Today (0.7.58, G25, Salt Desk's dateIn). A date is mostly today or yesterday, so a day either way
+   and Today are taps inside the field's right edge; a native date field under them keeps its own picker and its own keys.
+   Each control is the field's height and 44px or more wide, after a hairline; the field's own words stop short of them. ---- */
+.amb-date { position: relative; display: block; width: 100%; min-width: 0; container: amb-date / inline-size; }
+.amb-date > .amb-input { padding-right: calc(var(--amb-tap) * 2 + 4rem + 2px); }
+.amb-date__acts { position: absolute; top: 1px; right: 1px; bottom: 1px; display: flex; align-items: stretch; }
+:where(.amb-date__acts) > button { -webkit-appearance: none; appearance: none; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--amb-line-field); background: none; color: var(--amb-accent); font: inherit; cursor: pointer; touch-action: manipulation; }
+.amb-date__step { display: grid; place-items: center; min-width: var(--amb-tap); min-height: var(--amb-tap); }
+.amb-date__step[data-amb-day="-1"] > .amb-icon { transform: rotate(90deg); }
+.amb-date__step[data-amb-day="1"] > .amb-icon { transform: rotate(-90deg); }
+.amb-date__today { min-width: 4rem; min-height: var(--amb-tap); padding: 0 var(--amb-space-3); border-radius: 0 var(--amb-radius-md) var(--amb-radius-md) 0; font-size: var(--amb-text-footnote); font-weight: 600; }
+.amb-date__acts > button:focus-visible { outline: 2px solid var(--amb-accent); outline-offset: -3px; }
+@media (hover: hover) { :where(.amb-date__acts) > button:hover { background: var(--amb-hover); color: var(--amb-ink); } }
+.amb-date__acts > button:disabled { opacity: .45; cursor: not-allowed; }
+/* where the field is too narrow to hold its words and the three controls (a row of fields, a pair of dates on a phone), the controls
+   stand in a row of their own under it, each its share, the field whole */
+@container amb-date (max-width: 19rem) {
+  .amb-date > .amb-input { padding-right: 14px; }
+  .amb-date__acts { position: static; display: flex; gap: var(--amb-space-2); margin-top: var(--amb-space-2); }
+  :where(.amb-date__acts) > button { flex: 1 1 0; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-md); background: var(--amb-well); }
+  .amb-date__today { border-radius: var(--amb-radius-md); }
+}
+@media (forced-colors: active) { :where(.amb-date__acts) > button { border-color: CanvasText; color: ButtonText; } }
+
 .amb-form { display: grid; gap: var(--amb-space-3); width: min(100%, 400px); margin-inline: auto; padding: 0 var(--amb-space-4); }
 /* 0.7.42 (G21): a row of two to four fields that set one result together, and one quiet Reset. The fields share a line where 12rem each
    fits and wrap where not (one column where two do not fit, and never wider than the row: a track's least is 12rem or the row, whichever is
@@ -782,6 +806,10 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table tbody th, .amb-table tfoot th { padding: var(--amb-cell-y, 10px) var(--amb-space-3) var(--amb-cell-y, 10px) 0; border-bottom: 1px solid var(--amb-line); font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; color: inherit; vertical-align: top; }
 .amb-table tfoot th, .amb-table tfoot td { border-top: 2px solid var(--amb-line-field); border-bottom: 0; font-weight: 700; }
 .amb-table__sub { display: block; font-size: var(--amb-text-footnote); font-weight: 500; line-height: 1.35; white-space: normal; }
+/* 0.7.58, G26 (Salt Desk's second lines under a line's name): under a row's heading the second line is what qualifies the name
+   (a lot's day with its supplier and rate), so it reads quieter than the name, in the second ink and the text's own weight */
+.amb-table th[scope="row"] > .amb-table__sub { font-weight: 400; }
+:where(.amb-table th[scope="row"] > .amb-table__sub) { color: var(--amb-ink-2); }   /* weightless, so a tone written on it (amb-neg) still wins */
 /* 0.7.49: a figure keeps to one line in every table, a total in the foot too, with its code where a cell writes one (RM 123,456.00). Only a
    figures table held it before, and where an app's columns ran short "RM" broke from its sum. A second line under a figure (amb-table__sub,
    above) still wraps, and where the table stacks its label still wraps in its own 7.5rem */

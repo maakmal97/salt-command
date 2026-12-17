@@ -64,6 +64,11 @@
  *                           aria-valuetext, as a slider's is, signed when min is below nought (+10%, \u22125%, 0%); a unit
  *                           that is a word stands a space after the figure (12 bags), a figure in the thousands takes
  *                           its comma (+1,250 bags), and money is never a unit (its code stands in the label)
+ *   .amb-date               a date field with a day either way and Today inside its right edge (0.7.58, G25): a step
+ *                           (.amb-date__step, data-amb-day="-1|1") moves the field's day by one (from today where it is
+ *                           empty, as the Desk's did); .amb-date__today sets the device's own day; held between min and max. Either fires
+ *                           input and change and says the day. A disabled or read-only field does nothing; the picker
+ *                           and the field's own keys are the browser's
  *   .amb-input--code        a one-time code: spaces and hyphens in what is typed or pasted are taken out
  *   .amb-slider__input      with data-amb-unit="%" (or any unit, empty for none), says its figure as it moves: the
  *                           field's .amb-slider__value and the input's aria-valuetext, signed when the range runs
@@ -242,6 +247,11 @@
       to.setAttribute("tabindex", "-1");
       to.focus({ preventScroll: true });
       to.scrollIntoView();
+      return;
+    }
+    if ((el = t.closest(".amb-date__step, .amb-date__today"))) {
+      var dbox = el.closest(".amb-date"), dfield = dbox && dbox.querySelector("input[type=date]");
+      if (dfield && !dfield.disabled && !dfield.readOnly) dayTo(dfield, el.classList.contains("amb-date__today") ? null : (parseInt(el.getAttribute("data-amb-day"), 10) < 0 ? -1 : 1));
       return;
     }
     if ((el = t.closest("[data-amb-step]"))) {
@@ -950,6 +960,24 @@
     field.dispatchEvent(new Event("change", { bubbles: true }));
     field.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: field.value } }));
     say(field.hasAttribute("data-amb-unit") && field.getAttribute("aria-valuetext") || field.value);
+  }
+  /* a date field's day: by (-1 or 1) days from its own day, or from today where it has none; today itself when by is null.
+     Today is the device's own day, never UTC's, and a day is counted on the calendar, so a clock change never skips one. */
+  function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function dayTo(field, by) {
+    var now = new Date(), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(field.value || ""), d;
+    if (by === null || !m) d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    else { d = new Date(2000, 0, 1); d.setFullYear(+m[1], +m[2] - 1, +m[3]); }
+    if (by !== null) d.setDate(d.getDate() + by);
+    var next = ("000" + d.getFullYear()).slice(-4) + ymd(d).slice(ymd(d).indexOf("-"));
+    if (field.min && next < field.min) next = field.min;
+    if (field.max && next > field.max) next = field.max;
+    var said = function () { try { say(new Date(+next.slice(0, 4), +next.slice(5, 7) - 1, +next.slice(8, 10)).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })); } catch (e) { say(next); } };
+    if (next === field.value) { said(); return; }
+    field.value = next;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    said();
   }
   /* the arrow keys on a field that walks a list: the list's next or last value, never the browser's step */
   document.addEventListener("keydown", function (e) {

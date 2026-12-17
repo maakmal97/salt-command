@@ -1,0 +1,13 @@
+[
+ {
+  "name": "the date field is the Desk's own span again",
+  "find": "  return '<span class=\"amb-date\"><input id=\"'+id+'\" type=\"date\"'",
+  "replace": "  return '<span class=\"dtin amb-date\"><input id=\"'+id+'\" type=\"date\"'"
+ },
+ {
+  "name": "the Desk's own Today rule comes back",
+  "file": "design/desk/base.css",
+  "find": ".fintab th,.fintab td{padding:7px 9px;}",
+  "replace": ".dtoday{font-size:12px;}\n.fintab th,.fintab td{padding:7px 9px;}"
+ }
+]
