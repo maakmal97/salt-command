@@ -53395,5 +53395,11 @@ await (async () => {
   await (await import("./engine-r2c.mjs")).run({ ok });
 })();
 
+section("17 Dec 2026: Wave 1 W1-A: an expected day on every lot still to arrive, prefilled from the vendor's ordered-ahead lead, on time from the dates, and the reorder point reads that lead");
+await (async () => {
+  /* its mutations: ./wave1-a-lead.mutations.json */
+  await (await import("./wave1-a-lead.mjs")).run({ ok, pageWork });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
