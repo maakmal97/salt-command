@@ -1,0 +1,7 @@
+[
+ {"name": "L1: textOrder puts a capital first only by case", "file": "engine/position.mjs", "find": "function textOrder(a,b){return a<b?-1:a>b?1:0;}", "replace": "function textOrder(a,b){return a.length-b.length||(a<b?-1:a>b?1:0);}"},
+ {"name": "L1: textOrder reads two texts as equal", "file": "engine/position.mjs", "find": "function textOrder(a,b){return a<b?-1:a>b?1:0;}", "replace": "function textOrder(a,b){return a<b?-1:0;}"},
+ {"name": "L2: klDate shifts seven hours", "file": "engine/stages.mjs", "find": "new Date(t + 8 * 36e5).toISOString().slice(0, 10)", "replace": "new Date(t + 7 * 36e5).toISOString().slice(0, 10)"},
+ {"name": "L2: an instant that is no date throws", "file": "engine/stages.mjs", "find": "return isNaN(t) ? \"Invalid Date\" : new Date(", "replace": "return new Date("},
+ {"name": "L3: textOrder reads the language tables again", "file": "engine/position.mjs", "find": "function textOrder(a,b){return a<b?-1:a>b?1:0;}", "replace": "function textOrder(a,b){return a.localeCompare(b);}"}
+]

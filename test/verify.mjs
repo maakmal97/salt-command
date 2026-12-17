@@ -53518,5 +53518,11 @@ await (async () => {
   await (await import("./book-state.mjs")).run({ ok });
 })();
 
+section("18 Dec 2026: Rust R2 (b): the engine reads no language tables: its text sorts compare by code unit and klDate shifts eight hours, each equal to what it replaced on every value it meets");
+await (async () => {
+  /* its mutations: ./engine-r2b.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./engine-r2b.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
