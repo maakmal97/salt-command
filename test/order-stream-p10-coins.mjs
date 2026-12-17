@@ -3,7 +3,7 @@
  * open()), the guest board the real boardPage; every code and name invented:
  *   - a book's head on Order is the mark thumb (16 Nov 2026, the move to Ambient), md: the ring, the book's own shape, his letter in it; its hue by the book's index (amb-kind-N), never a
  *     product word in any attribute; hidden from a reader, the head naming the shape
- *   - the restock light is the one chip (hLight) beside the thumb, a dot and its word, its tone by the light (Available pos, Low on stock warn, Out of stock neg, Selling fast plain), never a border on the mark
+ *   - the restock light is the one chip (hLight) beside the thumb, a dot and its word, its tone by the light (Available pos, Low on stock warn, Pre-order and Selling fast plain), never a border on the mark
  *   - Home's start tiles take the large coin, a card's mark (order cards, Availability, Salt Admin's book tiles through mtile) the small one (a mark under 28px keeps the plain shape)
  *   - the guest board's heads are coins; both pages carry the hue of every book by its index; the letter's size follows its length */
 export async function run({ ok, pageWork }) {
@@ -66,8 +66,8 @@ export async function run({ ok, pageWork }) {
       const q = await K.open({ ok, pageWork, list: tl }); pages.push(q);
       const hq = (shape) => [...q.d.querySelectorAll("#pPrices .pane > h2.pmark")].find((h) => (h.getAttribute("aria-label") || "").startsWith(shape));
       const ca = hq("Cube").querySelector(".amb-chip"), cr = hq("Droplet").querySelector(".amb-chip");
-      ok(ca.className === "amb-chip amb-chip--warn" && /Low on stock/.test(K.txt(ca)) && cr.className === "amb-chip amb-chip--neg" && /Out of stock/.test(K.txt(cr)),
-        "10b Low on stock is the warning chip and Out of stock the negative one: " + JSON.stringify([ca.className, cr.className]));
+      ok(ca.className === "amb-chip amb-chip--warn" && /Low on stock/.test(K.txt(ca)) && cr.className === "amb-chip" && /Pre-order/.test(K.txt(cr)),
+        "10b Low on stock is the warning chip and Pre-order (red, 17 Dec 2026) the plain one: " + JSON.stringify([ca.className, cr.className]));
     }
     /* Home */
     p.d.querySelector('#tabs button[data-t="home"]').click(); await p.settle();
