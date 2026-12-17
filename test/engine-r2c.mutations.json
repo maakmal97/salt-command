@@ -1,0 +1,110 @@
+[
+ {
+  "name": "C1: amendEntry reads the wall clock",
+  "file": "engine/stages.mjs",
+  "find": "export function amendEntry(order, code, figs, was, now, mode) {\n  const at = atOf(now);",
+  "replace": "export function amendEntry(order, code, figs, was, now, mode) {\n  const at = now instanceof Date ? now : new Date(now || Date.now());"
+ },
+ {
+  "name": "C1: pendingEntry reads the wall clock",
+  "file": "engine/stages.mjs",
+  "find": "export function pendingEntry(order, code, now) {\n  const at = atOf(now);",
+  "replace": "export function pendingEntry(order, code, now) {\n  const at = now instanceof Date ? now : new Date(now || Date.now());"
+ },
+ {
+  "name": "C1: payEntry reads the wall clock",
+  "file": "engine/stages.mjs",
+  "find": "export function payEntry(order, code, amount, now, cash) {\n  const at = atOf(now);",
+  "replace": "export function payEntry(order, code, amount, now, cash) {\n  const at = now instanceof Date ? now : new Date(now || Date.now());"
+ },
+ {
+  "name": "C1: handoverEntry reads the wall clock",
+  "file": "engine/stages.mjs",
+  "find": "export function handoverEntry(order, code, units, now) {\n  const at = atOf(now);",
+  "replace": "export function handoverEntry(order, code, units, now) {\n  const at = now instanceof Date ? now : new Date(now || Date.now());"
+ },
+ {
+  "name": "C1: closeEntry reads the wall clock",
+  "file": "engine/stages.mjs",
+  "find": "export function closeEntry(order, code, now) {\n  const at = atOf(now);",
+  "replace": "export function closeEntry(order, code, now) {\n  const at = now instanceof Date ? now : new Date(now || Date.now());"
+ },
+ {
+  "name": "C1: cancelEntry reads the wall clock",
+  "file": "engine/stages.mjs",
+  "find": "export function cancelEntry(order, code, why, now) {\n  const at = atOf(now);",
+  "replace": "export function cancelEntry(order, code, why, now) {\n  const at = now instanceof Date ? now : new Date(now || Date.now());"
+ },
+ {
+  "name": "C1: stageAt reads the wall clock",
+  "file": "engine/stages.mjs",
+  "find": "return d && !isNaN(d.getTime()) ? d : (atOf(now));",
+  "replace": "return d && !isNaN(d.getTime()) ? d : (now instanceof Date ? now : new Date(now || Date.now()));"
+ },
+ {
+  "name": "C1: klDate reads the wall clock",
+  "file": "engine/stages.mjs",
+  "find": "const t = atOf(now).getTime();",
+  "replace": "const t = (now instanceof Date ? now : new Date(now || Date.now())).getTime();"
+ },
+ {
+  "name": "C1: loyaltyWalk reads the wall clock",
+  "file": "engine/position.mjs",
+  "find": "const on=today||new Date(now()+8*36e5)",
+  "replace": "const on=today||new Date(Date.now()+8*36e5)"
+ },
+ {
+  "name": "C2: setNow returns nothing",
+  "file": "engine/position.mjs",
+  "find": "if(v!=null&&!isFinite(v))throw new Error('setNow: not an instant');NOW_AT=v;return was;}",
+  "replace": "if(v!=null&&!isFinite(v))throw new Error('setNow: not an instant');NOW_AT=v;}"
+ },
+ {
+  "name": "C2: null keeps the set clock",
+  "file": "engine/position.mjs",
+  "find": "v=t==null?null:new Date(",
+  "replace": "v=t==null?was:new Date("
+ },
+ {
+  "name": "C2: a value that is no instant is taken",
+  "file": "engine/position.mjs",
+  "find": "if(v!=null&&!isFinite(v))throw new Error('setNow: not an instant');NOW_AT=v;",
+  "replace": "NOW_AT=v;"
+ },
+ {
+  "name": "C2: a value that is no instant clears the clock",
+  "file": "engine/position.mjs",
+  "find": "if(v!=null&&!isFinite(v))throw new Error('setNow: not an instant');NOW_AT=v;",
+  "replace": "if(v!=null&&!isFinite(v)){NOW_AT=null;throw new Error('setNow: not an instant');}NOW_AT=v;"
+ },
+ {
+  "name": "C3: the set clock wins over a caller's instant",
+  "file": "engine/stages.mjs",
+  "find": "const atOf = (now) => (now instanceof Date ? now : new Date(now || POSITION_ENGINE.now()));",
+  "replace": "const atOf = (now) => new Date(POSITION_ENGINE.now());"
+ },
+ {
+  "name": "C2: a Date is read as no instant",
+  "file": "engine/position.mjs",
+  "find": "new Date(t instanceof Date?t.getTime():t).getTime();",
+  "replace": "new Date(t instanceof Date?'x':t).getTime();"
+ },
+ {
+  "name": "C4: the booking law reads the wall clock",
+  "file": "engine/apply.mjs",
+  "find": "import POSITION_ENGINE from \"./position.mjs\";",
+  "replace": "import POSITION_ENGINE from \"./position.mjs\";\nconst BOOT_AT = Date.now();"
+ },
+ {
+  "name": "C4: the booking law makes a Date of the present",
+  "file": "engine/apply.mjs",
+  "find": "import POSITION_ENGINE from \"./position.mjs\";",
+  "replace": "import POSITION_ENGINE from \"./position.mjs\";\nconst BOOT_DAY = new Date();"
+ },
+ {
+  "name": "C5: a tool sets the engine's clock",
+  "file": "tools/engine.mjs",
+  "find": "/* engine.mjs \u2014 keep the engine inlined in the master equal to the engine module.",
+  "replace": "const holdClock = (E) => E.setNow(0);\n/* engine.mjs \u2014 keep the engine inlined in the master equal to the engine module."
+ }
+]

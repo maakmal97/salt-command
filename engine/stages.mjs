@@ -214,7 +214,7 @@ export function claimRows(book, c, fl) {
 }
 /** The amendment as a Correction restating the row's size, the goods' price and the delivery charge. */
 export function amendEntry(order, code, figs, was, now, mode) {
-  const at = now instanceof Date ? now : new Date(now || Date.now());
+  const at = atOf(now);
   const books = partyOnBook(order, code);
   const said = ["qty", "total", "delivery"].filter((k) => Math.abs(figs[k] - was[k]) > 0.0004).map((k) => (k === "qty" ? "size " : k === "total" ? "goods RM " : "delivery RM ") + was[k] + " to " + figs[k]);
   /* 17 Nov 2026: a change of way; on goods already out it restates the row's handover, before any it is the order's alone */
@@ -242,8 +242,10 @@ export const orderKeyFor = (code, date, total, product, delivery) => POSITION_EN
 /* 18 Dec 2026, Rust R2 (b): the Kuala Lumpur day as the eight-hour shift the engine uses elsewhere, not toLocaleDateString's language
    and zone tables. Equal on every instant from 1982 to the year 9999 (Malaysia has kept UTC+8 since 01 Jan 1982 and has no summer time); an instant
    that is no date reads "Invalid Date", as toLocaleDateString's did. */
+/* 18 Dec 2026, Rust R2 (c): the instant a stage is dated: the caller's own (a Date, or what new Date reads), else the engine's one clock */
+const atOf = (now) => (now instanceof Date ? now : new Date(now || POSITION_ENGINE.now()));
 export const klDate = (now) => {
-  const t = (now instanceof Date ? now : new Date(now || Date.now())).getTime();
+  const t = atOf(now).getTime();
   return isNaN(t) ? "Invalid Date" : new Date(t + 8 * 36e5).toISOString().slice(0, 10);
 };
 
@@ -352,7 +354,7 @@ const clashError = (row, what) => ({ status: 409, twin: true, error: "a sale of 
 
 /** The pending row an acknowledged order becomes: agreed, nothing paid, nothing moved. */
 export function pendingEntry(order, code, now) {
-  const at = now instanceof Date ? now : new Date(now || Date.now());
+  const at = atOf(now);
   const date = dayOf(order, at);   /* plan version 4: the day of the sale he set, else the acknowledgement's */
   const delivery = +(order.delivery || 0);
   /* 19 SEP 2026: THE ROW TAKES THE GOODS AND THE CARRIAGE APART, and the KEY keeps them together.
@@ -394,7 +396,7 @@ export function pendingEntry(order, code, now) {
  *  handover and recorded on the card (S11 11.8, 11.12), the one payment the site did not hear first: the desk's own
  *  entry, said as his and marked `by: "desk"`, so the desk never reads it as a payment of theirs waiting on him. */
 export function payEntry(order, code, amount, now, cash) {
-  const at = now instanceof Date ? now : new Date(now || Date.now());
+  const at = atOf(now);
   const date = dayOf(order, at);   /* plan version 4: an order dated the day of the sale is paid that day */
   const rm = +(+amount).toFixed(2);
   const books = partyOnBook(order, code);
@@ -419,7 +421,7 @@ export function claimEntry(order, p) {
 
 /** What was handed over, as a Correction: the running total, the day, and who moved it. */
 export function handoverEntry(order, code, units, now) {
-  const at = now instanceof Date ? now : new Date(now || Date.now());
+  const at = atOf(now);
   /* the day HE typed it on the site: movedOn is that moment's Kuala Lumpur day, so the Correction
      and the order agree even when this runs after midnight; a record from before movedOn falls back */
   const date = order.movedOn || klDate(at);
@@ -455,7 +457,7 @@ export const keyAfter = (order, e) => (e.status === "Close" || e.redate ? closed
 /** S11 11.9: an order closed at what was handed over, as a Correction restating the row: its size and the
  *  goods' total at what went, what was handed over and when. The cost follows the size in the fold. */
 export function closeEntry(order, code, now) {
-  const at = now instanceof Date ? now : new Date(now || Date.now());
+  const at = atOf(now);
   const date = order.movedOn || klDate(at);
   const books = partyOnBook(order, code);
   const how = order.mode === "deliver" ? "delivered" : "collected";
@@ -483,7 +485,7 @@ export const closedKey = (order, date) => {
 
 /** Either side withdrew it: the row is cancelled, and the fold raises any refund itself. */
 export function cancelEntry(order, code, why, now) {
-  const at = now instanceof Date ? now : new Date(now || Date.now());
+  const at = atOf(now);
   const date = klDate(at);
   const books = partyOnBook(order, code);
   return {
@@ -516,7 +518,7 @@ export function stageAt(order, job, now) {
   else if (job === "cancel") at = last((x) => x.status === "cancelled" || x.status === "declined");
   else if (job === "close") at = (order && order.closed && order.closed.at) || null;
   const d = at ? new Date(at) : null;
-  return d && !isNaN(d.getTime()) ? d : (now instanceof Date ? now : new Date(now || Date.now()));
+  return d && !isNaN(d.getTime()) ? d : (atOf(now));
 }
 
 /* ---- ACCEPT: THE PENDING ROW AT THE GOODS HE SET, AND THE ONE LINE NO PRICE GOES UNDER (rule 5) ---------------------------

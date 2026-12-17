@@ -1,5 +1,25 @@
 [
  {
+  "v": "v1619",
+  "d": "18 Dec 2026",
+  "t": "THE DESK DRAWS AMBIENT",
+  "n": [
+   "<b>The Desk on Ambient.</b> The Desk now draws only Ambient, like Salt Admin and the Counter: Ambient's working shell with a dock, a status line and a bell, each place's pages as tabs, and rows, tables, sheets and pills from Ambient's parts. What is priced, booked, folded or sent is unchanged.",
+   "<b>Light and dark follow the device.</b> Night is gone. The mood follows the market: Lagoon, Flare when supply is tight, Slate while the Desk cannot read live. Charts and the map redraw when the device turns light or dark, or the mood changes.",
+   "<b>Questions in a sheet.</b> Every confirm and prompt is now Ambient's question sheet. Discard re-reads the entry after you answer, so an entry the Worker confirmed while you were asked is kept.",
+   "<b>No face is served.</b> The Desk uses the device's own type. The older salt-ds styles are gone; what they still drew is one layer file on Ambient's tokens.",
+   "<b>Fixed after review.</b> Alarm cards were red words on a red ground, and To do's heading did not show. Both are readable again."
+  ]
+ },
+ {
+  "v": "v1618",
+  "d": "18 Dec 2026",
+  "t": "ONE CLOCK INSIDE THE ENGINE",
+  "n": [
+   "<b>Rust R2 (c).</b> Every place the engine reads the time now goes through one clock. A test can set it, and otherwise it is the device's own clock as before. Each of the nine readers was checked to read the set time, a caller's own time still wins, and nothing outside the engine and its tests sets it. No figure moves. The compiled engine will take its time from this one figure."
+  ]
+ },
+ {
   "v": "v1617",
   "d": "18 Dec 2026",
   "t": "THE ENGINE READS NO LANGUAGE TABLES",
