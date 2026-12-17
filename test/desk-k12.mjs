@@ -7,6 +7,11 @@
  *   S4  design/desk/base.css stands before Ambient's parts, the places' files after them
  *   S5  no font is served or precached: public/fonts/ is gone, the shell names no woff2, the style no @font-face
  *   S6  Night is released: <body> carries no data-theme, and the head two theme-colors, one a mode, and color-scheme light dark
+ *   S7  the review of the move (17 Dec 2026): no layer draws words in nothing (color:transparent) or a state colour as a solid ground
+ *       under its own words, every custom property a layer or the master's inline style reads is defined, and every animation a
+ *       layer names has its keyframes
+ *   S8  the review's M2: the device turning light or dark, and the shell's mood changing, draw the page again (the charts and
+ *       the map keep the colours they were drawn in until then); a mood that stands draws nothing more
  * Every assertion is red under its own mutation (test/desk-k12.mutations.json). */
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -51,4 +56,36 @@ export async function run({ ok }) {
   const metas = m.match(/<meta name="theme-color"[^>]*>/g) || [];
   ok(/\bamb\b/.test(body) && !/data-theme/.test(body) && metas.length === 2 && metas.some((x) => /prefers-color-scheme: light/.test(x)) && metas.some((x) => /prefers-color-scheme: dark/.test(x))
     && /<meta name="color-scheme" content="light dark">/.test(m), "S6 the Desk follows the device: " + J({ body, metas }));
+  /* S7 */
+  const layers = desk.join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...layers.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((x) => ({ sel: x[1].trim(), body: x[2] }));
+  const clear = rules.filter((r) => /(^|;)\s*color\s*:\s*transparent/.test(r.body)).map((r) => r.sel);
+  const solid = rules.filter((r) => /(^|;)\s*background(-color)?\s*:\s*var\(--amb-(neg|pos|warn)\)\s*(;|$)/.test(r.body)).map((r) => r.sel);
+  ok(clear.length === 0 && solid.length === 0, "S7.1 no layer draws words in nothing or a state as a solid ground: " + J({ clear, solid }));
+  const defined = new Set([...m.matchAll(/(--[\w-]+)\s*:/g)].map((x) => x[1]));
+  const inline = [...m.matchAll(/style="([^"]*)"/g)].map((x) => x[1]).join(";");
+  const used = [...new Set([...(layers + ";" + inline).matchAll(/var\((--[\w-]+)\s*\)/g)].map((x) => x[1]))];
+  const undef = used.filter((v) => !defined.has(v));
+  ok(used.length > 20 && undef.length === 0, "S7.2 every custom property a layer or an inline style reads without a fallback is defined: " + J(undef));
+  const frames = new Set([...m.matchAll(/@keyframes\s+([\w-]+)/g)].map((x) => x[1]));
+  const anims = [...new Set(rules.flatMap((r) => [...r.body.matchAll(/(?:^|;)\s*animation(?:-name)?\s*:\s*([\w-]+)/g)].map((x) => x[1])))].filter((a) => !/^(none|inherit|initial|unset)$/.test(a));
+  const lost = anims.filter((a) => !frames.has(a));
+  ok(lost.length === 0, "S7.3 every animation a layer names has its keyframes: " + J(lost));
+  /* S8 */
+  const { openMaster } = await import("../tools/payload.mjs");
+  const heard = [];
+  const before = (win) => { win.matchMedia = (q) => ({ matches: false, media: q, addEventListener: (t, f) => { if (/prefers-color-scheme: dark/.test(q) && t === "change") heard.push(f); }, removeEventListener() {}, addListener() {}, removeListener() {} }); };
+  const { w } = await openMaster(process.env.SALT_MASTER || undefined, { before });
+  w.eval("window.__r=0;window.__c=0;var __R=render,__C=chartTheme;render=function(){window.__r++;return __R.apply(this,arguments);};chartTheme=function(){window.__c++;return __C.apply(this,arguments);};");
+  const wait = () => new Promise((r) => setTimeout(r, 60));
+  const count = () => JSON.parse(w.eval("JSON.stringify([window.__r,window.__c])"));
+  w.eval("window.__r=0;window.__c=0;"); heard.forEach((f) => f({ matches: true })); await wait();
+  const scheme = count();
+  ok(heard.length >= 1 && scheme[0] >= 1 && scheme[1] >= 1, "S8.1 the device turning dark draws the page again, charts' theme first: " + J({ heard: heard.length, scheme }));
+  w.eval("window.__r=0;window.__c=0;document.getElementById('deskShell').setAttribute('data-mood','dusk');deskMood();"); await wait();
+  const moved = count();
+  w.eval("window.__r=0;window.__c=0;deskMood();"); await wait();
+  const still = count();
+  ok(moved[0] === 1 && still[0] === 0, "S8.2 a change of mood draws the page again, once, and a mood that stands draws nothing: " + J({ moved, still }));
+  try { w.close(); } catch (e) {}
 }

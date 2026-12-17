@@ -1213,7 +1213,7 @@ THE RULES THEMSELVES LIVE AT THE 560px BLOCK further down,not here,and that was 
 .bhi{--bc:var(--amb-accent);}
 .bthin{--bc:var(--amb-neg);color:var(--amb-neg);}
 .pend{margin-top:14px;border-radius:15px;padding:14px 16px;position:relative;overflow:hidden;background:var(--amb-surface);border:1px dashed color-mix(in srgb, var(--amb-ink) 40%, transparent);}
-.pend.def{background:var(--amb-neg);border-color:color-mix(in srgb, var(--amb-neg) 50%, transparent);}
+.pend.def{border-color:color-mix(in srgb, var(--amb-neg) 50%, transparent);}
 .pend h3{margin:0 0 3px;font-size:14px;color:var(--amb-ink);display:flex;align-items:center;gap:8px;}
 .pend.def h3{color:var(--amb-neg);}
 .pend .cd{margin-left:auto;font-family:var(--amb-font-mono);font-size:12px;color:var(--amb-ink);background:var(--amb-base);border:1px solid var(--amb-line);border-radius:999px;padding:3px 11px;}
@@ -1261,9 +1261,9 @@ select{width:100%;padding:8px 9px;font-size:14px;font-weight:600;cursor:pointer;
 .ledbar .ledct{font-size:12px;color:var(--amb-ink-3);margin-left:auto;}
 .lcard[data-rid]{-webkit-touch-callout:none;position:relative;transition:transform .13s ease,box-shadow .13s ease,border-color .13s ease;}
 .lcard.lpressing{transform:scale(.985);}
-.lcard.lpressing::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;transform-origin:left;transform:scaleX(0);background:var(--amb-accent);animation:lpsweep var(--hold) linear forwards;}
+.lcard.lpressing::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;transform-origin:left;transform:scaleX(0);background:var(--amb-accent);}
 .lcard.lpressed{transform:scale(1.012);border-color:var(--amb-accent);box-shadow:0 0 0 1px var(--amb-accent),0 6px 22px color-mix(in srgb, var(--amb-accent) 22%, transparent);}
-.lcard.lpressed::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--amb-accent);animation:lpflash .24s ease-out forwards;}
+.lcard.lpressed::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--amb-accent);opacity:0;}
 @media (prefers-reduced-motion:reduce){
 .lcard[data-rid]{transition:none;}
 .lcard.lpressing,.lcard.lpressed{transform:none;}
@@ -1286,10 +1286,9 @@ select{width:100%;padding:8px 9px;font-size:14px;font-weight:600;cursor:pointer;
 .note b{color:var(--amb-accent);}
 .vbtn{border:1px solid var(--amb-accent);background:var(--amb-accent);color:var(--amb-on-accent);font-weight:800;font-size:12px;padding:8px 14px;border-radius:8px;cursor:pointer;}
 .sec{display:none;}
-.sec.on{display:block;animation:secin .22s ease;}
+.sec.on{display:block;}
 .acts{display:flex;flex-direction:column;gap:8px;}
 .rchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
-.rchip{font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--desk-sev);border:1px solid var(--desk-sev);border-radius:99px;padding:2px 8px;opacity:.92;white-space:nowrap;}
 .actp{font-size:12px;color:var(--amb-ink-3);line-height:1.5;margin-top:6px;}
 .pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
 .pchip{font-family:var(--amb-font-mono);font-size:12px;color:var(--amb-ink-2);background:var(--amb-well);border:1px solid var(--amb-line);border-radius:999px;padding:3px 10px;white-space:nowrap;}
@@ -1346,14 +1345,6 @@ select{background-image:none;padding-right:9px;}
 .menu{display:none;}
 }
 .vbtn{min-height:var(--amb-tap);}
-.prodsw{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px;}
-.prodsw button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:150px;min-height:var(--amb-tap);padding:8px 10px;border-radius:10px;cursor:pointer;text-align:left;background:color-mix(in srgb, var(--amb-ink) 3%, transparent);border:1px solid var(--amb-line);color:var(--amb-ink-2);font:600 12.5px/1.2 inherit;letter-spacing:.2px;transition:background .15s,border-color .15s,color .15s;}
-.prodsw button:hover{background:color-mix(in srgb, var(--amb-ink) 6%, transparent);color:var(--amb-ink);}
-.prodsw button .pv{font-weight:500;font-size:12px;color:var(--amb-ink-3);font-variant-numeric:tabular-nums;}
-.prodsw button.live{border-color:var(--pacc);color:var(--amb-ink);box-shadow:0 0 12px -4px var(--pacc),inset 0 0 0 1px var(--pacc);}
-.prodsw button.live .pv{color:var(--amb-ink-2);}
-.prodsw button:not(.live){opacity:.45;}
-.prodsw button:not(.live):hover{opacity:.75;}
 @media print{
 .prodsw{display:none!important;}
 }
@@ -1417,22 +1408,12 @@ details>*{display:revert;}
 body.pbPrinting>*:not(#pbSheet){display:none!important;}
 body.pbPrinting #pbSheet{display:block!important;}
 }
-.sec.on{animation:secin .26s cubic-bezier(.22,.8,.36,1);}
-.sec.on.switching>*{animation:childin .32s cubic-bezier(.22,.8,.36,1) both;}
-.sec.on.switching>*:nth-child(2){animation-delay:.03s;}
-.sec.on.switching>*:nth-child(3){animation-delay:.06s;}
-.sec.on.switching>*:nth-child(4){animation-delay:.09s;}
-.sec.on.switching>*:nth-child(5){animation-delay:.12s;}
-.sec.on.switching>*:nth-child(6){animation-delay:.15s;}
-.sec.on.switching>*:nth-child(7){animation-delay:.18s;}
-.sec.on.switching>*:nth-child(8){animation-delay:.21s;}
-.sec.on.switching>*:nth-child(n+9){animation:none;}
-.vbtn,.viewsw button,.prodsw button{transition:background .16s ease,background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease,box-shadow .16s ease;}
+.vbtn,.viewsw button{transition:background .16s ease,background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease,box-shadow .16s ease;}
 .vbtn:hover{transform:translateY(-1px);}
-.navlink:active,.vbtn:active,.ubtn:active,.viewsw button:active,.prodsw button:active{transform:translateY(0) scale(.98);}
+.navlink:active,.vbtn:active,.ubtn:active,.viewsw button:active{transform:translateY(0) scale(.98);}
 .lcard{transition:border-color .18s ease,box-shadow .18s ease;}
 .lcard:hover{border-color:var(--amb-line-field);}
-.actbar i{transform-origin:left;animation:barin .6s cubic-bezier(.22,1,.36,1);}
+.actbar i{transform-origin:left;}
 @media (prefers-reduced-motion:no-preference){
 html{scroll-behavior:smooth;}
 }
@@ -1456,9 +1437,9 @@ details.obs>summary{min-height:var(--amb-tap);}
 *{scrollbar-width:none !important;}
 ::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important;}
 body{background:var(--amb-base);color:var(--amb-ink);font-family:var(--amb-font);font-size:15px;line-height:1.6;}
-h2,.sub,.chip,.rtag,.etype,.lclabel,.gem,.starpill,.sbadge,.pbadge,.pscope,.prodsw button,.vpill,.viewsw button,.vbtn,.badge,.apchip,.aprail,.apdow,.apday .apdn,.apside .apm,.apside .apbig,.appop .apname,.appop td,.cardh .sub,.lhead,.lrow,.lmove,.lcol,.ldate,.lparty,.ecode,.eref,.lof,.lwas,.submar,.rchip,.pchip,.qfield label,.qask,.ledsum,.ledbar .ledct,.provbar,.iref,.finpct,.fincap,.mono,.menu button,.stkcolsl,.nchip,.nop,.pend .cd,.pend h3,details.rcard>summary .rsum,.fintab tr.grp td,input,select,textarea,button{font-family:var(--amb-font-mono);}
+h2,.sub,.chip,.rtag,.etype,.lclabel,.gem,.starpill,.sbadge,.pbadge,.pscope,.vpill,.viewsw button,.vbtn,.badge,.apchip,.aprail,.apdow,.apday .apdn,.apside .apm,.apside .apbig,.appop .apname,.appop td,.cardh .sub,.lhead,.lrow,.lmove,.lcol,.ldate,.lparty,.ecode,.eref,.lof,.lwas,.submar,.rchip,.pchip,.qfield label,.qask,.ledsum,.ledbar .ledct,.provbar,.iref,.finpct,.fincap,.mono,.menu button,.stkcolsl,.nchip,.nop,.pend .cd,.pend h3,details.rcard>summary .rsum,.fintab tr.grp td,input,select,textarea,button{font-family:var(--amb-font-mono);}
 .dsclead,.dsc,.note,.actp,.nsw,.nswhy,.apsub,.cardh,.nsh,details.rcard>summary .rname,.appop .apact,.cardh{font-family:var(--amb-font);}
-h1{font-family:var(--amb-font);font-weight:300;letter-spacing:.04em;line-height:1.1;-webkit-background-clip:text;background-clip:text;color:transparent;}
+h1{font-family:var(--amb-font);font-weight:300;letter-spacing:.04em;line-height:1.1;color:var(--amb-ink);}
 h2{font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--amb-warn);margin:30px 0 12px;white-space:nowrap;}
 h2 .rule{min-width:16px;}
 h2 .rule{opacity:1;background:var(--amb-line);}
@@ -1489,14 +1470,6 @@ h2{white-space:normal;}
 .pend .cd.crim{color:var(--amb-neg);border-color:color-mix(in srgb, var(--amb-neg) 55%, transparent);}
 details.rcard>summary .rname{font-size:16px;font-weight:500;}
 .rtag{font-weight:500;letter-spacing:.14em;border-color:var(--amb-line);}
-.prodsw button{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding-left:12px;border-radius:var(--amb-radius-sm);border-color:var(--amb-line);background:transparent;color:var(--amb-ink-3);}
-.prodsw button:hover{background:var(--amb-surface);}
-.prodsw button.live{box-shadow:none;border-color:var(--pacc);color:var(--amb-ink);}
-.prodsw button .pv{font-weight:400;letter-spacing:0;text-transform:none;}
-@media(max-width:760px){
-.prodsw button{min-width:var(--amb-tap);padding-left:10px;padding-right:10px;justify-content:flex-start;}
-.prodsw button .pv{display:none;}
-}
 .chip{font-size:12px;letter-spacing:.05em;background:var(--amb-surface);border-color:var(--amb-line);color:var(--amb-ink-3);}
 .chip b{color:var(--amb-ink);font-weight:500;}
 .vnav{margin:0 0 16px;max-width:560px;}
@@ -1522,7 +1495,7 @@ details.rcard>summary .rname{font-size:16px;font-weight:500;}
 .mapperiod .dtin{width:310px;flex:0 0 auto;}
 .expgrid{display:flex;flex-direction:column;margin-top:10px;border-top:1px solid var(--amb-line);}
 .exprow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center;padding:12px 0 12px 14px;border-bottom:1px solid var(--amb-line);border-left:3px solid transparent;}
-.exprow--asks{border-left-color:var(--explight);background:color-mix(in srgb, var(--explight) 6%, transparent);}
+.exprow--asks{border-left-color:var(--amb-warn);}
 .expwho{display:flex;flex-direction:column;gap:4px;min-width:0;}
 .expbook{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .expbook b{color:var(--amb-ink);font-size:15px;}
@@ -1641,7 +1614,6 @@ details.rcard>summary .rname{font-size:16px;font-weight:500;}
 .pchip.good{color:var(--amb-pos);border-color:color-mix(in srgb, var(--amb-pos) 50%, transparent);}
 .pchip.warn{color:var(--amb-warn);border-color:color-mix(in srgb, var(--amb-warn) 55%, transparent);}
 .pchip.bad{color:var(--amb-neg);border-color:color-mix(in srgb, var(--amb-neg) 55%, transparent);}
-.rchip{font-size:12px;font-weight:500;letter-spacing:.12em;}
 .nstream{border-top-color:var(--amb-line);}
 .nstream.nv{border-top-color:var(--amb-ink-2);}
 .nstream.ng{border-top-color:var(--amb-pos);}
@@ -17559,7 +17531,7 @@ function tabMap(){
     </div>`:''}
     <div class="maplegend dmb2">${legend}</div>
     ${MAP_NET?`<div class="mapnetnote dmb2 dsm amb-muted">Network: ${net.length} line${net.length===1?'':'s'} from ${netAssoc} associate${netAssoc===1?'':'s'} to the customers they brought in${netMiss.length?`; ${netMiss.length} not drawn, a party with no point`:''}.</div>`:''}
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:linear-gradient(160deg,${tcol('slate')},${tcol('obsidian')});border:1px solid var(--line);border-radius:12px" role="img" aria-label="${MAP_METRICS[MAP_METRIC]} by ${dist?'area in '+esc(dist.name):'district'}, shaded deeper where the book is concentrated.">
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:linear-gradient(160deg,${tcol('slate')},${tcol('obsidian')});border:1px solid var(--amb-line);border-radius:12px" role="img" aria-label="${MAP_METRICS[MAP_METRIC]} by ${dist?'area in '+esc(dist.name):'district'}, shaded deeper where the book is concentrated.">
       ${around}${shapes}${states}${labels}${dots}${netSvg}
       <g transform="translate(18,${H-26})">
         <line x1="0" y1="0" x2="${barPx.toFixed(1)}" y2="0" stroke="${tcol('mist')}" stroke-width="2"/>
@@ -21657,6 +21629,11 @@ function tokenRead(name){
   return v;
 }
 try{window.addEventListener('resize',()=>{TOK=null;});}catch(e){}
+/* 17 Dec 2026, the move to Ambient, the Desk (review M2): the device turning light or dark redraws the charts and the map in the new scheme's
+   tokens, and so does the shell's mood (deskMood): a canvas or an SVG fill keeps the colour it was drawn in until the next render. */
+let REDRAW_T=0;
+function deskRedraw(){if(REDRAW_T)return;REDRAW_T=setTimeout(()=>{REDRAW_T=0;TOK=null;try{chartTheme();}catch(e){}try{render();}catch(e){}},0);}
+try{const mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');if(mq){if(mq.addEventListener)mq.addEventListener('change',deskRedraw);else if(mq.addListener)mq.addListener(deskRedraw);}}catch(e){}
 function tcol(role,a){
   /* each role is Ambient's: the ink and its two quieter steps, the hairline, the grounds, four series in the mood's order, and the
      states for a gain and a loss; the map's quiet steps are the last two series, its names the ink, its states' outline the third ink */
@@ -25224,6 +25201,9 @@ async function qRecSend(at){
 }
 async function qRecDiscard(at){const q=queue.find(x=>x&&x.at===at);if(!q)return false;
   if(!await deskAsk('Discard this unsent entry?\n\n'+(q.raw||q.type||'entry')+'\n\nThe Worker never confirmed it and this is the only copy, so it is lost.'))return false;
+  /* 17 Dec 2026, the move to Ambient, the Desk (review L2): the sheet does not hold the page as confirm() did, so the Worker may have
+     confirmed the entry while it was open; read it again and drop only what is still unsent */
+  const now=queue.find(x=>x&&x.at===at);if(!now||!qIsUnsent(now)){qRecMsg='Kept: the Worker confirmed it while you were asked.';try{render();}catch(e){}return false;}
   qRecMsg='Discarded: '+(q.raw||q.type||'entry')+'.';undoEntry(at);return true;}
 function renderRecovery(){
   const un=qTx().filter(qIsUnsent);
@@ -25875,7 +25855,7 @@ function deskMood(){
   const r=document.getElementById('deskShell');if(!r)return;
   const live=(function(){try{return qSyncState==='server';}catch(e){return false;}})(),tight=deskHeat()==='tight';
   const m=!live?'slate':tight?'flare':'lagoon';
-  if(r.getAttribute('data-mood')!==m){if(window.Ambient&&window.Ambient.mood)window.Ambient.mood(m,r);else r.setAttribute('data-mood',m);}
+  if(r.getAttribute('data-mood')!==m){if(window.Ambient&&window.Ambient.mood)window.Ambient.mood(m,r);else r.setAttribute('data-mood',m);try{deskRedraw();}catch(e){}}   /* review M2: what was drawn in the old mood's tokens is drawn again */
   r.querySelectorAll('[data-heat]').forEach(c=>{if(c.hidden===tight)c.hidden=!tight;});
 }
 const VIEW_PART={};   /* v343: the part each view is showing; its lead until a part is chosen */

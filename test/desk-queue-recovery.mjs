@@ -96,6 +96,12 @@ export async function run({ ok, KV, worker }) {
     confirmed = true;
     await w.eval("qRecDiscard(" + q(NOTE) + ")");
     ok(!stored().includes(NOTE), "Discard confirmed removes it");
+    /* 17 Dec 2026, the move to Ambient, the Desk (review L2): the Worker confirms the entry while the sheet is open; the yes then discards nothing */
+    setup([loss(BOOK, 1)]);
+    w.confirm = () => { w.eval("qReceipts.add(" + q(BOOK) + ")"); return true; };
+    const keptLate = await w.eval("qRecDiscard(" + q(BOOK) + ")");
+    w.confirm = () => confirmed;
+    ok(keptLate === false && stored().includes(BOOK) && /Kept/.test(w.eval("qRecMsg")), "an entry the Worker confirmed while Discard asked is kept: " + JSON.stringify({ keptLate, stored: stored() }));
 
     /* ---- 08 Dec 2026: a Discard on a desk the Worker has not answered (no signal) marks nothing sent, and the entry it leaves
        held survives a reload. The retired download road marked the held queue sent, so a load past the fold's mark dropped an
