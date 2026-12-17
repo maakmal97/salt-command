@@ -53524,5 +53524,11 @@ await (async () => {
   await (await import("./engine-r2b.mjs")).run({ ok });
 })();
 
+section("18 Dec 2026: Rust R2 (c): one clock inside the engine: every read of the present goes through now(), which setNow fixes and null gives back");
+await (async () => {
+  /* its mutations: ./engine-r2c.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./engine-r2c.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
