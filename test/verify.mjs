@@ -8307,7 +8307,8 @@ await (async () => {
   }
   ok(restated.length === 0, `no rule on a bare table, head, cell or total row restates the recipe's material (found ${restated.join(" | ") || "none"})`);
   /* what the recipe cannot own stays the page's: the sticky head and the pinned label column, which the tables scroll under */
-  ok(/(^|\n)thead th\{position:sticky;top:0;?\}/.test(mT) && /(^|\n)th\.l,td\.l\{position:sticky;left:0;?\}/.test(mT), "the page keeps the sticky head and the pinned label column");   /* K12: carried in design/desk/base.css */
+  /* 18 Dec 2026, Ambient 0.7.58 (G27): the head stands at z-index 2, so an explained head's line paints over the pinned label column */
+  ok(/(^|\n)thead th\{position:sticky;top:0;z-index:2;?\}/.test(mT) && /(^|\n)th\.l,td\.l\{position:sticky;left:0;?\}/.test(mT), "the page keeps the sticky head, over the pinned label column");   /* K12: carried in design/desk/base.css */
   /* the cascade, read in the desk's own window: jsdom takes the last declaration and keeps a custom property as itself, and
      drops a background it cannot resolve, so the fills are proved above from the recipe and here the rest of the recipe is shown
      to REACH real cells: caps, weight and the ink on a head, a left label in its ink on the pinned column, and the page's
