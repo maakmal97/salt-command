@@ -17,7 +17,10 @@ export async function run({ ok }) {
   for (const k of T.OPEN_MAPS) if (exported[k]) delete exported[k].flour;
   exported.PROD_ORDER = exported.PROD_ORDER.filter((p) => p !== "flour");
   const r = T.put(exported, reg);
-  ok(!r.held && J(r.book) === J(git), "put on the export gives back git's book exactly, flour where it stood and nothing else moved");
+  /* 18 Dec 2026: the day's export writes a map's keys in its own order (flour no longer last), and the Book keeps no key order, so "exactly"
+     is every key's value as a set (T.differs) and PROD_ORDER as a list, never the JSON text, which failed on base once the export moved */
+  ok(!r.held && T.differs(r.book, git).length === 0 && J(r.book.PROD_ORDER) === J(git.PROD_ORDER) && J(Object.keys(r.book).sort()) === J(Object.keys(git).sort()),
+    "put on the export gives back git's book exactly, flour where it stood and nothing else moved: " + J(T.differs(r.book, git)));
   const sales = exported.sales.length;
   exported.sales.push({ rid: "s99999", customer: "CZ0-XX", total: 1 });
   const r2 = T.put(exported, reg);

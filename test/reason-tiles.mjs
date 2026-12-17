@@ -130,7 +130,7 @@ export async function run({ ok, pageWork }) {
     if (decline) { decline.click(); await q.work.quiet(); }
     const dsh = sheetOf(), dl = dsh && dsh.querySelector("fieldset.amb-options > legend"), dk = dsh ? [...dsh.querySelectorAll("fieldset.amb-options .amb-option__title")].map((n) => n.textContent) : [];
     const own = dsh && byAct(dsh, "order.reason", "ord-t2");
-    ok(!!decline && !!dl && dl.textContent === "Tell them why (optional)" && J(dk) === J(["Out of stock", "Prices changed"]) && !!own && !dsh.querySelector("[data-act^=\"order.change-why\"]"),
-      "T7: Decline's tiles are as they were, its legend, its lines and a field of its own: " + J([!!decline, dl && dl.textContent, dk, !!own]));
+    ok(!!decline && !!dl && dl.textContent === "Tell them why (optional)" && J(dk) === J(["Prices changed"]) && !!own && !dsh.querySelector("[data-act^=\"order.change-why\"]"),
+      "T7: Decline's tiles are as they were (no stock line since 17 Dec 2026, pre-order), its legend, its lines and a field of its own: " + J([!!decline, dl && dl.textContent, dk, !!own]));
   } catch (e) { ok(false, "T1 stopped on an error: " + (e && e.stack)); } finally { q.w.close(); }
 }

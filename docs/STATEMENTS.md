@@ -1898,7 +1898,7 @@ conversation moved into Customers > Messages: an order's thread opens there from
   ghost, the close control, the scrim and Escape send nothing (`order.ask-go`, `order.ask-keep`, `order.ask-close`), and focus goes back to the control
   that asked, found again by its `data-yn` if a redraw replaced it. Tab inside a sheet visits its tiles and its field as well as its buttons
   (`ynTabs`, which every yes or no sheet shares). **Decline and Cancel ask the
-  reason on the sheet**: the Desk's three lines as the system's Option tiles (`order.reason-stock`, `-price`, and `-place` on an order to be
+  reason on the sheet**: the Desk's lines as the system's Option tiles (`order.reason-price`, and `-place` on an order to be
   delivered only) and a field for his own words (`order.reason`); a tile fills the field and typing clears the pick, the reason is optional and
   rides as `note`, checked by `siteWords` on the Desk. The money taps (handover, cash, and Confirm received for another amount) are guarded once, as
   they were, with no sheet; **a claim's Received and Not found are not guarded once, they ask on the Sheet** (Phase 2b, below), and so do a Desk row's
@@ -3300,7 +3300,6 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.reason` | The sheet a Decline or a Cancel asks on (key: the order id) | The reason sent to the customer, in his words. |
 | `order.reason-place` | Same sheet, an order to be delivered | Picks the place line as the reason. |
 | `order.reason-price` | Same sheet | Picks the price line as the reason. |
-| `order.reason-stock` | Same sheet | Picks the stock line as the reason. |
 | `order.reply` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026) | Sends the reply. |
 | `order.reply-text` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026) | The reply to the customer. |
 | `order.reread` | Order card (key: the order id), placed or with a rejected pending row, after a read that failed, and on a placed order from the moment its total or charge is edited until the figures are read | Reads the figures again. |

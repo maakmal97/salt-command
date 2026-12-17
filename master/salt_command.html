@@ -6817,7 +6817,7 @@ function loyaltyWalk(book,id,today){
     units=+(units+q).toFixed(4);
     while(units>=sch.every-1e-9){units=+(units-sch.every).toFixed(4);earned++;crossings.push({rid:s.rid,day});}
   });
-  const on=today||new Date(Date.now()+8*36e5).toISOString().slice(0,10),why=pausedOn(on);
+  const on=today||new Date(now()+8*36e5).toISOString().slice(0,10),why=pausedOn(on);
   return {walks:true,every:sch.every,since:sch.since,earned,units:+units.toFixed(2),next:Math.max(0,Math.min(1,+(units/sch.every).toFixed(4))),
     paused:!!why,why:why||null,crossings,rows:read};
 }
@@ -7163,13 +7163,27 @@ function txUnpaidSince(s){
    them): the units they hold, units handed back leaving the latest handover first, and a trail stating more than
    deliveredQty cut from the latest too, so what is walked is what they hold. `dated` is false where the day is only the
    row's own date, no step or deliveredOn naming one. */
+/* 18 DEC 2026, RUST R2 (b): NO LANGUAGE TABLES. The engine's sorts of text compare it by its UTF-16 code units, as < does, never by
+   localeCompare, which reads the runtime's language tables (ICU) and so could not be carried into the compiled engine without them. Every
+   value these sorts meet is an ISO day or an order id (digits, lower-case letters and dashes at fixed places), on which the two agree: the
+   suite proves it on every such value in the book's history and the fixtures ("18 Dec 2026: Rust R2 (b)"). */
+/* 18 DEC 2026, RUST R2 (c): ONE CLOCK. Every read of the present inside the engine goes through now(), the wall clock's milliseconds
+   unless setNow has fixed it (a number of milliseconds, a Date or an ISO instant with its zone, since one without is read in the host's;
+   null gives the wall clock back; a figure past the last day a Date can hold is refused). Nothing but a test sets it: in a Worker one
+   isolate serves many requests, so a set clock would hold for all of them (the R2 (c) section refuses a setNow( outside engine/ and test/). The compiled engine
+   keeps no clock of its own: its host hands it this one figure. A caller that passes its own instant is read as before. */
+let NOW_AT=null;
+function now(){return NOW_AT!=null?NOW_AT:Date.now();}
+function setNow(t){const was=NOW_AT,v=t==null?null:new Date(t instanceof Date?t.getTime():t).getTime();
+  if(v!=null&&!isFinite(v))throw new Error('setNow: not an instant');NOW_AT=v;return was;}
+function textOrder(a,b){return a<b?-1:a>b?1:0;}
 function txHandSteps(s){
   const phys=txPhys(s);
   const steps=(s.amend||[]).filter(a=>a&&a.date&&!a.undone&&((a.kind==='Fulfilment'&&+a.kg>0.0001)||(a.kind==='Correction'&&Math.abs(+a.kg||0)>0.0001)))
     .map(a=>({d:String(a.date),u:+a.kg,dated:true}));
   const rest=phys-steps.reduce((t,x)=>t+x.u,0);
   if(rest>0.0001)steps.push({d:s.deliveredOn||s.date||'',u:rest,dated:!!s.deliveredOn});
-  steps.sort((a,b)=>a.d.localeCompare(b.d));
+  steps.sort((a,b)=>textOrder(a.d,b.d));
   const held=[],drop=n=>{while(n>0.0001&&held.length){const x=held[held.length-1],t=Math.min(n,x.u);x.u-=t;n-=t;if(x.u<=0.0001)held.pop();}};
   for(const x of steps){if(x.u>0)held.push({d:x.d,u:x.u,dated:x.dated});else drop(-x.u);}
   drop(held.reduce((t,x)=>t+x.u,0)-phys);
@@ -7197,7 +7211,7 @@ function payDelays(sales,party,today,rules){
     if(t.fullPaid&&t.pSrc==='trail'){
       const p=txPrice(s),steps=(s.amend||[]).filter(a=>a&&!a.undone&&+a.cash>0.0001).map(a=>({d:String(a.date||s.date),rm:+a.cash}));
       const first$=txPaid(s)-steps.reduce((a,x)=>a+x.rm,0),pays=(first$>0.009?[{d:String(s.date),rm:first$}]:[]).concat(steps)
-        .sort((a,b)=>a.d.localeCompare(b.d));
+        .sort((a,b)=>textOrder(a.d,b.d));
       let days=0,cum=0,paid=0,i=0;
       for(const x of held){
         cum+=x.u*p;
@@ -7227,7 +7241,7 @@ function lateOffer(delays,rules){
     win=R.lateWindowDays!=null?+R.lateWindowDays:90,rep=R.lateResetRepeat!=null?+R.lateResetRepeat:3;
   const kind=x=>x.days<=term?'prompt':x.days>=lock?'long':'short';
   const ev=(delays||[]).map(x=>Object.assign({k:kind(x)},x))
-    .sort((a,b)=>String(a.on).localeCompare(String(b.on))||(a.k==='prompt')-(b.k==='prompt')||String(a.d).localeCompare(String(b.d)));
+    .sort((a,b)=>textOrder(String(a.on),String(b.on))||(a.k==='prompt')-(b.k==='prompt')||textOrder(String(a.d),String(b.d)));
   let on=false,need=0,streak=0,why=null,last=null,resetOn=null,lastShort=null,everLate=false,run=0;
   for(const e of ev){
     const n=dayNo(e.on);
@@ -8481,7 +8495,7 @@ function partyOwedRM(sales,party){return +(sales||[]).filter(s=>s&&ownsCode(part
 function claimAlloc(sales,party,amount,ready){
   const rd=new Set(ready||[]),isRd=s=>rd.size>0&&!s.cancelled&&!s.defaulted&&rd.has(ovKey(s));
   const owes=s=>isRd(s)?Math.max(0,txOwed(s)-txPaid(s)):txAdvance(s),out1=s=>!isRd(s)||(s.deliveredQty||0)>0.0001;
-  const byDate=(a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999'));
+  const byDate=(a,b)=>textOrder(String(a.date||'9999'),String(b.date||'9999'));
   const mine=(sales||[]).filter(s=>s&&ownsCode(party,s.customer)&&!s.goodwill&&owes(s)>0.009);
   const rows=mine.filter(out1).sort(byDate).concat(mine.filter(s=>!out1(s)).sort(byDate));
   let left=+(+amount||0).toFixed(2);const out=[];
@@ -8692,7 +8706,7 @@ function renameInBook(book,pairs){
   walk(book);return n;
 }
 
-return {coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,partnerGate:partnerGate,overMedian:overMedian,friendDay:friendDay,friendRow:friendRow,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,CONTACT_KINDS:CONTACT_KINDS,CONTACT_WORDS:CONTACT_WORDS,contactFault:contactFault,contactRow:contactRow,contactDraftRow:contactDraftRow,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
+return {now:now,setNow:setNow,textOrder:textOrder,coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,partnerGate:partnerGate,overMedian:overMedian,friendDay:friendDay,friendRow:friendRow,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,CONTACT_KINDS:CONTACT_KINDS,CONTACT_WORDS:CONTACT_WORDS,contactFault:contactFault,contactRow:contactRow,contactDraftRow:contactDraftRow,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
         txDeferUnits:txDeferUnits,txPendUnits:txPendUnits,txPendUnitsRaw:txPendUnitsRaw,txPendRM:txPendRM,txStat:txStat,txDates:txDates,txGoods:txGoods,closeGoods:closeGoods,
         poRecvUnits:poRecvUnits,poCash:poCash,poLive:poLive,poOwed:poOwed,poRate:poRate,poOpenUnits:poOpenUnits,supplierLosses:supplierLosses,poStat:poStat,provRate:provRate,saleProvRate:saleProvRate,saleLadder:saleLadder,saleProvSince:saleProvSince,SALE_FULL_DAYS:SALE_FULL_DAYS,
         daysBetween:daysBetween,dayAge:dayAge,walk:walk,lotAlloc:lotAlloc,stockBasis:stockBasis,latestCogs:latestCogs,lotRate:lotRate,lotLead:lotLead,lotMark:lotMark,lotShort:lotShort,lotOnTime:lotOnTime,vendorStats:vendorStats,vendorDeliveries:vendorDeliveries,coverStats:coverStats,restockPlan:restockPlan,commitments:commitments,LIGHT_DAYS:LIGHT_DAYS,restockLight:restockLight,restockSupply:restockSupply,
@@ -13586,7 +13600,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1615","d":"17 Dec 2026","t":"OUT OF STOCK IS A PRE-ORDER","n":["<b>A BOOK WITH NOTHING FREE READS PRE-ORDER.</b> On Salt Counter's Home and Prices, a book that read Out of stock now reads Pre-order, a plain chip with no warning colour, and under it Order now, handed over when the next lot lands (or More by the day, once he sets one). Ordering was never refused; the word now invites the order.","<b>THE CHECK SAYS IT IS A PRE-ORDER.</b> Before Place, a line on such a book carries one note: you order now, and it is handed over when the next lot lands, with More by the day when he set one. It is left off when he hands over and is paid at once on their behalf. The order is placed and agreed as any other and draws no stock until the lot lands.","<b>NOTHING ELSE MOVES.</b> Salt Admin's Stock by book still says Out of stock to him, the Desk is untouched, and no price, rule or record changes. Flour, with no lot yet, is the first book it reaches."]}];
+const evolution=[{"v":"v1619","d":"18 Dec 2026","t":"ONE MESSAGES TAB, AND NO MORE LINKS","n":["<b>EVERY CONVERSATION IS IN MESSAGES.</b> On Salt Admin an order's conversation left the order card for Customers, Messages, where each account's own thread already stood, so every chat is in one tab. The order card keeps a Messages row that opens that order's conversation there, and an order's Message pill opens it with the reply box ready. Quick replies, Send reply and No reply needed work there as they did on the card. No message is lost: the order threads are read from the same store.","<b>LINKS ARE GONE.</b> The Links part of Customers, an associate's guest link and its approval, the printed guest board and the join pages are removed from Salt Admin, the Counter and the Worker, and the hourly run writes no guest board. A link handed out before now opens the shut page. Sign-in links and hand-over codes are not links in this sense and stay.","<b>NOTHING ELSE MOVES.</b> The Counter's own Messages and its order pages are unchanged, and no price, rule or record changes. Old link records stay in the store untouched until he says to delete them."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13755,7 +13769,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='17 Dec 2026, 23:10 KL';
+const LAST_UPDATED='18 Dec 2026, 03:24 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

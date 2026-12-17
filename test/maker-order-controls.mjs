@@ -407,12 +407,12 @@ export async function run({ ok }) {
     ok(tilesDel.includes("Cannot deliver there") && !tilesAck.includes("Cannot deliver there") && tilesAck.includes("Prices changed") && posts.length === 5,
       "The reason for a place delivery cannot reach is offered only on an order to be delivered, and neither sheet sent anything: " + JSON.stringify([tilesDel, tilesAck]));
     button("20261003090003-del", "Decline the order").click();
-    [...doc.querySelectorAll("#ynSheet .amb-option input")].find((r) => r.getAttribute("data-act") === "order.reason-stock").click();
-    ok(doc.querySelector('#ynSheet [data-act="order.reason"]').value === "We do not have enough in hand this week.",
+    [...doc.querySelectorAll("#ynSheet .amb-option input")].find((r) => r.getAttribute("data-act") === "order.reason-price").click();
+    ok(doc.querySelector('#ynSheet [data-act="order.reason"]').value === "Our prices have changed.",
       "A reason picked fills the reason box.");
     reviewBody.orders = reviewBody.orders.filter((o) => o.id !== "20261003090003-del");   /* the Desk's next read no longer lists it */
     sheetGo(); await settle(6);
-    ok(posts[5].body.status === "declined" && posts[5].body.note === "We do not have enough in hand this week.",
+    ok(posts[5].body.status === "declined" && posts[5].body.note === "Our prices have changed.",
       "Decline sends the reason picked: " + JSON.stringify(posts[5]));
     await until(() => /Order declined/.test(list()));
     ok(!card("20261003090003-del") && list() === "Order declined.",
