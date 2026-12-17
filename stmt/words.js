@@ -535,9 +535,14 @@ export const EN = {
   "sup.green": "Available",
   "sup.yellow": "Selling fast",
   "sup.amber": "Low on stock",
-  "sup.red": "Out of stock",
+  /* 17 Dec 2026 (his word: out of stock means pre-order now, so people order rather than stop): a book with nothing free is a
+     Pre-order, said as an invitation and never as a refusal; the order is taken as any other and handed over when the next lot lands */
+  "sup.red": "Pre-order",
   "av.h": "Availability",
   "sup.by": "More by {d}",
+  "sup.pre": "Order now, handed over when the next lot lands",
+  "sh.pre": "Pre-order: you order now, and it is handed over when the next lot lands.",
+  "sh.preBy": "Pre-order: you order now, and it is handed over when the next lot lands, more by {d}.",
   "ord.opensSet": "Ordering opens once your prices are set.",
   "ord.opensList": "Ordering opens once your price list is written, with the next update.",
   /* ---- THE ORDER SHEET ---- */

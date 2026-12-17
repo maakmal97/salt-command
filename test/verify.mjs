@@ -51997,7 +51997,7 @@ await (async () => {
     const panes = [...d.querySelectorAll("#pPrices .pane")].map((p) => ({ cls: p.querySelector(".pmark").className, aria: p.querySelector(".pmark").getAttribute("aria-label"), text: p.textContent, light: (p.querySelector(".pmark .amb-chip") || { className: "" }).className, coin: !!p.querySelector(".pmark .amb-thumb--mark") }));   /* 16 Nov 2026, the move to Ambient: the light is the one chip beside the mark thumb, its tone by the light */
     /* plan version 10 (03 Nov 2026): the light is no longer a border on the mark: the head is a bare coin, and the light a dot and its word under it (salt-light, plain for green) */
     ok(panes[0].light === "amb-chip" && !/sup/.test(panes[0].cls) && panes[0].coin && /Selling fast/.test(panes[0].aria) && /More by 14 Oct/.test(panes[0].text), "yellow: a yellow dot, Selling fast in its name, More by 14 Oct under it: " + JSON.stringify(panes[0]));
-    ok(panes[1].light === "amb-chip amb-chip--neg" && !/sup/.test(panes[1].cls) && /Out of stock/.test(panes[1].aria) && !/More by/.test(panes[1].text), "red with no day: a red dot and no More by");
+    ok(panes[1].light === "amb-chip" && !/sup/.test(panes[1].cls) && /Pre-order/.test(panes[1].aria) && !/More by/.test(panes[1].text), "red with no day: Pre-order, the plain chip (17 Dec 2026), and no More by");
     ok(panes[2].light === "amb-chip amb-chip--pos" && !/sup/.test(panes[2].cls) && /Available/.test(panes[2].aria) && !/More by/.test(panes[2].text), "green: the plain dot, and no day even when one is sealed");
     ok(!/sup/.test(panes[3].cls) && panes[3].light === "" && panes[3].aria === d.querySelectorAll("#pPrices .pmark")[3].getAttribute("aria-label") && !/More by|Selling fast|Low on stock|Available/.test(panes[3].text), "a list sealed with no light draws the mark as it was");
     ok(panes[4].light === "amb-chip amb-chip--warn" && /Low on stock/.test(panes[4].aria) && /More by 14 Oct/.test(panes[4].text), "amber: an amber dot, Low on stock in its name, More by 14 Oct under it: " + JSON.stringify(panes[4]));
@@ -53380,6 +53380,12 @@ section("16 Dec 2026: S2's counter: the book's state is one number, raised by ev
 await (async () => {
   /* its mutations: ./book-state.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./book-state.mjs")).run({ ok });
+})();
+
+section("18 Dec 2026: Rust R2 (b): the engine reads no language tables: its text sorts compare by code unit and klDate shifts eight hours, each equal to what it replaced on every value it meets");
+await (async () => {
+  /* its mutations: ./engine-r2b.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./engine-r2b.mjs")).run({ ok });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
