@@ -303,8 +303,8 @@ export async function run({ ok, pageWork }) {
     byAct(d, "order.decline", "ord-p1").click(); await p.work.quiet();
     inSheet("order.reason-price").click(); inSheet("order.ask-go").click(); await p.work.quiet();
     const dec = sends("/move");
-    ok(dec.length === 1 && dec[0].route === "/all/maker/orders/ord-p1/move" && same(Object.keys(dec[0].body).sort(), ["note", "rid", "status"]) && dec[0].body.status === "declined"
-      && dec[0].body.note === "Our prices have changed." && /^[0-9a-f]{32}$/.test(dec[0].body.rid) && !sheetOf(),
+    ok(dec.length === 1 && dec[0].route === "/all/maker/orders/ord-p1/move" && same(Object.keys(dec[0].body).sort(), ["note", "rid", "status", "why"]) && dec[0].body.status === "declined"
+      && dec[0].body.note === "Our prices have changed." && dec[0].body.why === "price" && /^[0-9a-f]{32}$/.test(dec[0].body.rid) && !sheetOf(),
       "the one action sends the Decline, the same route and body with the reason picked, and closes the sheet: " + JSON.stringify(dec));
     ok(calls.length === 0, "and no native confirm, alert or prompt was asked on the way");
 
@@ -333,7 +333,7 @@ export async function run({ ok, pageWork }) {
     const can = sends("/move").filter((x) => x.route.includes("ord-r1"));
     ok(can.length === 2 && can[0].body.status === "cancelled" && can[1].body.rid === can[0].body.rid && can[1].body.status === "cancelled",
       "a Cancel that failed is sent again from the sheet under the request id it had: " + JSON.stringify(can));
-    ok(can.every((x) => x.body.note === "Our prices have changed."), "and a Cancel carries the reason picked on its sheet, as a Decline does: " + JSON.stringify(can.map((x) => x.body.note)));
+    ok(can.every((x) => x.body.note === "Our prices have changed." && x.body.why === "price"), "and a Cancel carries the reason picked on its sheet, as a Decline does: " + JSON.stringify(can.map((x) => x.body.note)));
 
     /* Close at these units (plan 5, 16 Oct 2026: That is all under the units, the one button): the full size offers no close, fewer asks on the sheet */
     await tapRow("ord-r1");

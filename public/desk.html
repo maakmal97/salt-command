@@ -220,7 +220,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="3160128f9ebdc2ea";
+var SALT_BUILD_ID="6de7aaa7dc5c28a2";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -9464,7 +9464,61 @@ function leadDefault(reading,vendor,book){
   for(const [t,from] of tries){const ok=pick(t);if(ok)return {days:Math.max(1,Math.round(ok.ahead)),from,n:ok.nAhead};}
   return {days:1,from:'assumed',n:0};
 }
-return {median,leadTally,vendorLead,leadDefault};
+/* TURNED-AWAY DEMAND (W1-B, item 1), derived from the Counter's order book at read time: nothing is typed and no row is written. `rows` are
+   the orders the site cuts for it (stmt/orders.js turnedCut, a desk code joined on each), `lost` the book's lostDemand rows, which a walk-up
+   or a chat he could not serve still reaches by hand and which count once, as typed. opts: since and until (YYYY-MM-DD, Kuala Lumpur days,
+   both kept), shelfOn(day, book) the units on the shelf that day (null when unknown).
+   What counts: a Decline; a Cancel of his with nothing handed over that the book did not make; a customer's own Cancel with nothing
+   handed over and no replacement (a change of size is not lost demand); a price that lapsed. Never an order with goods handed over,
+   even taken back after. Units and RM are the order's own goods, no delivery.
+   Answer: {rows: [{id6, code, product, units, rm, at, day, kind, why, pre, short}], preOrders: [{id6, code, product, units, at, waitedDays}],
+   byBook: {<book>: {orders, units, rm, byWhy: {<why>: orders}}}, pre: {orders, units, waiting, waitingUnits}}, rows newest first. */
+const KL_MS=8*3600000;
+const klDayOf=at=>{const t=Date.parse(String(at||''));return Number.isFinite(t)?new Date(t+KL_MS).toISOString().slice(0,10):'';};
+const WHYS=['place','price','stock','own','none'];
+function turnKind(r){
+  const t=r.turn;
+  if(!t||(+r.moved||0)>0.0004||r.once)return null;
+  if(r.status==='declined')return 'declined';
+  if(r.status!=='cancelled'||t.book)return null;
+  if(t.lapse)return 'lapsed';
+  if(t.by==='customer')return r.replacement?null:'cancelledByThem';
+  return 'cancelledByUs';
+}
+function turnedAway(rows,lost,opts){
+  const o=opts||{},since=o.since||'',until=o.until||'9999-12-31',shelfOn=typeof o.shelfOn==='function'?o.shelfOn:()=>null;
+  const inside=d=>!!d&&d>=since&&d<=until,out=[],pres=[],byBook={},pre={orders:0,units:0,waiting:0,waitingUnits:0};
+  (rows||[]).forEach(r=>{
+    if(!r||typeof r!=='object')return;
+    const id6=String(r.id||'').slice(-6),units=+(+r.qty||0).toFixed(3),book=String(r.product||'');
+    if(r.pre===true&&inside(klDayOf(r.at))){
+      const waited=r.movedOn?Math.round((Date.parse(String(r.movedOn).slice(0,10))-Date.parse(klDayOf(r.at)))/86400000):null;
+      const turned=!!turnKind(r);
+      pres.push({id6,code:r.code||null,product:book,units,at:String(r.at||''),waitedDays:Number.isFinite(waited)?waited:null});
+      pre.orders++;pre.units=+(pre.units+units).toFixed(3);
+      if(!r.movedOn&&!turned&&r.status!=='declined'&&r.status!=='cancelled'&&r.status!=='done'){pre.waiting++;pre.waitingUnits=+(pre.waitingUnits+units).toFixed(3);}
+    }
+    const kind=turnKind(r);if(!kind)return;
+    const day=klDayOf(r.turn.at);if(!inside(day))return;
+    const shelf=shelfOn(day,book);
+    out.push({id6,code:r.code||null,product:book,units,rm:+(+r.total||0).toFixed(2),at:String(r.turn.at),day,kind,
+      why:WHYS.includes(r.turn.why)?r.turn.why:'none',pre:r.pre===true,short:Number.isFinite(shelf)?shelf<units:false});
+  });
+  (lost||[]).forEach(l=>{
+    if(!l||!inside(String(l.date||'')))return;
+    const units=+(+(l.kg!=null?l.kg:l.qty)||0).toFixed(3),book=String(l.product||'salt'),shelf=shelfOn(l.date,book);
+    out.push({id6:'',code:l.party||null,product:book,units,rm:null,at:String(l.date),day:String(l.date),kind:'typed',why:'own',pre:false,
+      short:Number.isFinite(shelf)?shelf<units:false});
+  });
+  out.sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0);
+  out.forEach(x=>{
+    const t=byBook[x.product]=byBook[x.product]||{orders:0,units:0,rm:0,byWhy:{}};
+    t.orders++;t.units=+(t.units+x.units).toFixed(3);t.rm=+(t.rm+(+x.rm||0)).toFixed(2);t.byWhy[x.why]=(t.byWhy[x.why]||0)+1;
+  });
+  pres.sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0);
+  return {rows:out,preOrders:pres,byBook,pre};
+}
+return {median,leadTally,vendorLead,leadDefault,turnedAway};
 })();
 
 /* ==== END ENGINE measure ==== */
@@ -14350,7 +14404,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1622","d":"18 Dec 2026","t":"SALT COUNTER AND SALT ADMIN WORK AS WEB APPS OFFLINE, WITH SHORTCUTS","n":["<b>No signal, no blank page.</b> An installed Salt Counter or Salt Admin that opens with no connection shows its own page, No connection, with Try again, in place of the browser's error. The page is written into the app's worker: nothing is cached and no statement, name or figure is in it.","<b>Shortcuts on a long press.</b> A long press on the installed icon offers Order again and Messages on Salt Counter, and Orders, Chat and Needs you on Salt Admin, the places a notification already opens. A phone that installed the app before picks them up when the browser next refreshes the app, which can take a day.","<b>Samsung's list, checked.</b> Install, notifications and passkey sign-in (which Samsung Pass can hold) were already in place. Bluetooth has nothing to connect to here, and Samsung Account sync, Secret Mode and Anti-Tracking are the browser's own."]}];
+const evolution=[{"v":"v1623","d":"18 Dec 2026","t":"TURNED-AWAY DEMAND, READ FROM THE ORDER BOOK","n":["<b>Wave 1, item 1.</b> Salt Admin's Stock by book gains Turned away: the orders declined, cancelled with nothing handed over, and the prices that lapsed over the last 30 days, a line a book (orders, units, RM), the pre-orders still waiting, then each order with its reason. Nothing new is typed: it is read off the Counter's order book.","<b>A reason key on Decline and Cancel.</b> The reason tile he picks (Cannot deliver there, Prices changed, Out of stock) is kept on the order beside his words; typed words count as his own. The customer still sees only his words.","<b>Pre-orders stamped.</b> An order placed while its book's light is red is marked a pre-order, so the waiting ones are counted. The customer never sees the stamp.","<b>A fix is not a lost sale.</b> An order cancelled by a fix after its goods went out counts as a sale taken back, not as demand turned away."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this

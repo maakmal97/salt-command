@@ -1733,3 +1733,17 @@ function isSealedEnvelope(value) {
     && ["salt", "iv", "ct"].every((key) => typeof value[key] === "string"
       && /^[A-Za-z0-9+/]+={0,2}$/.test(value[key]) && value[key].length > 0);
 }
+
+/** Wave 1, item 1 (18 Dec 2026, his pick of 17 Dec 2026): TURNED-AWAY DEMAND for Salt Admin, read and never written. `rows` are the site's cut
+ *  (src/orders.js listTurned), the book's lostDemand rows typed by hand join them once, and `short` is said only for a day whose shelf the
+ *  mirror knows (today's STOCK); an older day's is not kept here, so it is never guessed. */
+export function makerTurned(book, rows, today, days = 30) {
+  if (!ready(book)) return { error: "The Desk mirror is being seeded." };
+  const t = Date.parse(String(today || "") + "T00:00:00Z");
+  if (!Number.isFinite(t)) return { error: "Name the day." };
+  const since = new Date(t - (Math.max(1, days) - 1) * 86400000).toISOString().slice(0, 10);
+  const S = book.state && book.state.STOCK, books = object(S) && object(S.books) ? S.books : {};
+  const shelfOn = (day, p) => (day === today && object(books[p]) && Number.isFinite(books[p].shelf) ? books[p].shelf : null);
+  const r = MEASURE_ENGINE.turnedAway(rows, Array.isArray(book.lostDemand) ? book.lostDemand : [], { since, until: today, shelfOn });
+  return { since, until: today, days, ...r };
+}

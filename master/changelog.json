@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1623",
+  "d": "18 Dec 2026",
+  "t": "TURNED-AWAY DEMAND, READ FROM THE ORDER BOOK",
+  "n": [
+   "<b>Wave 1, item 1.</b> Salt Admin's Stock by book gains Turned away: the orders declined, cancelled with nothing handed over, and the prices that lapsed over the last 30 days, a line a book (orders, units, RM), the pre-orders still waiting, then each order with its reason. Nothing new is typed: it is read off the Counter's order book.",
+   "<b>A reason key on Decline and Cancel.</b> The reason tile he picks (Cannot deliver there, Prices changed, Out of stock) is kept on the order beside his words; typed words count as his own. The customer still sees only his words.",
+   "<b>Pre-orders stamped.</b> An order placed while its book's light is red is marked a pre-order, so the waiting ones are counted. The customer never sees the stamp.",
+   "<b>A fix is not a lost sale.</b> An order cancelled by a fix after its goods went out counts as a sale taken back, not as demand turned away."
+  ]
+ },
+ {
   "v": "v1622",
   "d": "18 Dec 2026",
   "t": "SALT COUNTER AND SALT ADMIN WORK AS WEB APPS OFFLINE, WITH SHORTCUTS",

@@ -162,6 +162,7 @@
 - `GET|POST /vault/addr` (the places envelope, KV `vault-addr`, ciphertext only) and `POST /geo/expand` (a `maps.app.goo.gl` link followed one redirect, nothing kept), both keyed
 - `GET /vault/key` (the slip key, KV `vault-key`, sealed; no write route, only `seed-vault.mjs --slip-key` writes it), keyed
 - `POST /draft-now?dry=1`
+- `GET /_internal/maker/turned` (Wave 1 W1-B, 18 Dec 2026): the turned-away reading, from the Counter's keyed `GET /desk/orders/turned?since=`; Salt Admin reads it as `/all/maker/turned` (and `/all/test/maker/turned` under test)
 - `POST /orders/<id>/preview` (the row an Accept would make, stored nowhere, never the dry run)
 - Counter Maker `POST /all/maker/orders/<id>/hold {rid}` (07 Dec 2026, his answer A27): whether Salt Admin's cash hold, kept on one device under the cash's request id, is stale; the Desk's `/_internal/maker/orders/<id>/hold`, read only as preview is, no `makerOrderOnce`; `{ok, stale: true, recorded}` or 409 `open`, `onWay`, `recording`, 503 `unread`; an order done, cancelled, declined (his answer of 07 Dec 2026) or written off is closed, the code kept across the Counter's bridge for the hold alone
 - `/accept|handed|cash|received|notfound|again` (the card's taps)

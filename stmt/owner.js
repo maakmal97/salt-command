@@ -4891,6 +4891,7 @@ export const OWNER_JS = `
   }
   function makerMove(order,body,message){
     var key=order.id+JSON.stringify(body), rid=makerRids[key]||(makerRids[key]=mintRid());
+    if(body.status==='declined'||body.status==='cancelled') turnedAt=0;   /* Turned away reads again */
     return makerAction('/all/maker/orders/'+encodeURIComponent(order.id)+'/'+(body.claim?'notfound':'move'),
       Object.assign({rid:rid},body),message,order.id).then(function(done){ if(done) delete makerRids[key]; return done; });   /* 28 Oct 2026: says how it went, as makerTap does */
   }
@@ -5257,18 +5258,20 @@ export const OWNER_JS = `
      through pick(tile) in place of the plain fill) and the Decline's and Cancel's own are unchanged without it */
   function makerWhy(order,cfg){
     cfg=cfg||{};
-    var set=el('fieldset','amb-options'), mine=!cfg.field, wrap=mine?el('label','amb-field'):null, field=mine?el('input','amb-input'):cfg.field;
+    var set=el('fieldset','amb-options'), mine=!cfg.field, wrap=mine?el('label','amb-field'):null, field=mine?el('input','amb-input'):cfg.field, picked='';
     set.appendChild(el('legend','amb-field__label',cfg.legend||'Tell them why (optional)'));
     (cfg.list||MAKER_WHY.filter(function(w){ return w[0]!=='place'||order.mode==='deliver'; })).forEach(function(w){
       var label=el('label','amb-option'), radio=el('input','amb-vh amb-option__input'), mark=el('span','amb-option__mark'), title=el('span','amb-option__title',w[2]);
       radio.type='radio'; radio.name=(cfg.name||'makerWhy-')+order.id; radio.value=w[0]; actOn(radio,(cfg.act||'order.reason-')+w[0],order.id); mark.setAttribute('aria-hidden','true');
-      radio.addEventListener('change',function(){ if(cfg.pick) cfg.pick(w); else field.value=w[1]; });
+      radio.addEventListener('change',function(){ picked=w[0]; if(cfg.pick) cfg.pick(w); else field.value=w[1]; });
       label.setAttribute('data-why',w[0]); label.appendChild(radio); label.appendChild(mark); label.appendChild(title); set.appendChild(label);
     });
     if(mine){ field.type='text'; actOn(field,'order.reason',order.id); }
-    field.addEventListener('input',function(){ [].forEach.call(set.querySelectorAll('input'),function(r){ r.checked=false; }); });
+    field.addEventListener('input',function(){ picked=''; [].forEach.call(set.querySelectorAll('input'),function(r){ r.checked=false; }); });
     if(mine){ wrap.appendChild(el('span','amb-field__label','Or in your own words')); wrap.appendChild(field); }
-    return {nodes:mine?[set,wrap]:[set], set:set, note:function(){ var v=field.value.trim(); return v?{note:v}:{}; }};
+    /* 18 Dec 2026 (Wave 1, item 1: turned-away demand): a Decline's or a Cancel's reason carries its tile's key beside its words, or own when he
+       typed; the Desk counts the key and never reads the words. A take-back's tiles (cfg.list) send their words alone, as before. */
+    return {nodes:mine?[set,wrap]:[set], set:set, note:function(){ var v=field.value.trim(); if(!v) return {}; return cfg.list?{note:v}:{note:v, why:picked||'own'}; }};
   }
   /* replyOnly is a closed order: only his answer to their question, and no Decline, Cancel or reason */
   function makerOrderMoves(card,order,replyOnly,acts){ ordMessages(card,order); ordEnd(card,order); }
@@ -10075,6 +10078,52 @@ export const OWNER_JS = `
     glanceStockOut=true;
     refs('/all/maker/stock').then(function(j){ glanceStock=j; glanceStockFailed=0; },function(){ glanceStockFailed=Date.now(); })
       .then(function(){ glanceStockOut=false; drawGlanceAll(); redrawLead(); });
+    /* 18 Dec 2026 (Wave 1, item 1): turned-away demand, read with the stock once a page open; a failed read draws nothing and says nothing */
+    if(!turnedOut&&Date.now()-turnedAt>6e4){ turnedOut=true; refs('/all/maker/turned').then(function(j){ turnedRead=j&&j.reading||null; },function(){})
+      .then(function(){ turnedOut=false; turnedAt=Date.now(); drawGlanceAll(); redrawLead(); }); }
+  }
+  /* 18 DEC 2026 (Wave 1, item 1, his pick of 17 Dec 2026): TURNED AWAY, under Stock by book. The orders he declined, the ones cancelled with nothing
+     handed over and the prices that lapsed, the last 30 days, read off the Counter's order book (codes and figures only: his words on an order never
+     reach this reading), and the pre-orders still waiting. One line a book first (orders, units, RM), then each order, newest first. */
+  var turnedRead=null, turnedOut=false, turnedAt=0, TURN_SHOWN=8;   /* read again a minute on, or at once after a Decline or Cancel */
+  var TURN_KIND={declined:'Declined',cancelledByUs:'Cancelled by us',cancelledByThem:'Cancelled by them',lapsed:'Price lapsed',typed:'Lost sale'},
+    TURN_WHY={place:'Cannot deliver there',price:'Prices changed',stock:'Out of stock',own:'Own words',none:'No reason'};
+  function drawTurned(s){
+    var t=turnedRead; if(!t||!Array.isArray(t.rows)) return;
+    var h=el('h2','amb-section','Turned away'); h.setAttribute('data-head','');
+    h.appendChild(el('span','amb-section__note',(+t.days||30)+' d'));
+    var wrap=el('div','aturned'); wrap.setAttribute('data-turned',''); wrap.appendChild(h);
+    var books=Object.keys(t.byBook||{});
+    if(!t.rows.length) wrap.appendChild(el('p','amb-muted','None in '+(+t.days||30)+' d.'));
+    books.forEach(function(p){
+      var b=t.byBook[p]; var line=el('p','aturned__book'); line.setAttribute('data-book',p);
+      line.appendChild(nBook(p)); line.appendChild(document.createTextNode(' '+b.orders+' order'+(b.orders===1?'':'s')+', '+units(b.units)+', '+rm(b.rm)));
+      wrap.appendChild(line);
+    });
+    if(t.pre&&t.pre.waiting>0){
+      var waitUnits=+t.pre.waitingUnits||0;
+      var pl=el('p','aturned__pre'); pl.setAttribute('data-pre','');
+      pl.textContent=t.pre.waiting+' pre-order'+(t.pre.waiting===1?'':'s')+' waiting'+(waitUnits>0?', '+units(waitUnits):'');
+      wrap.appendChild(pl);
+    }
+    if(t.rows.length){
+      var ul=el('ul','amb-list amb-list--ruled'); ul.setAttribute('aria-label','Orders turned away, newest first');
+      t.rows.slice(0,TURN_SHOWN).forEach(function(r){
+        var li=el('li','amb-row'), tx=el('span','amb-row__text'), sub=el('span','amb-row__sub');
+        li.setAttribute('data-kind',r.kind); li.setAttribute('data-why',r.why);
+        li.appendChild(markThumb(r.product));
+        tx.appendChild(el('span','amb-row__title',units(r.units)+' \\u00b7 '+(TURN_WHY[r.why]||TURN_WHY.none)));
+        sub.textContent=(TURN_KIND[r.kind]||r.kind)+' '+glanceDay(r.day)+(r.code?' \\u00b7 '+r.code:'');
+        tx.appendChild(sub);
+        if(r.pre||r.short){ var chips=el('span','amb-row__sub'); if(r.pre) chips.appendChild(el('span','amb-chip','Pre-order')); if(r.short){ if(r.pre) chips.appendChild(document.createTextNode(' ')); chips.appendChild(el('span','amb-chip','Short')); } tx.appendChild(chips); }
+        li.appendChild(tx);
+        if(r.rm!=null) li.appendChild(el('span','amb-row__amount',rm(r.rm)));
+        ul.appendChild(li);
+      });
+      var room=el('div','amb-room'); room.appendChild(ul); wrap.appendChild(room);
+      if(t.rows.length>TURN_SHOWN) wrap.appendChild(el('p','amb-muted',(t.rows.length-TURN_SHOWN)+' more in '+(+t.days||30)+' d.'));
+    }
+    s.appendChild(wrap);
   }
   /* 22 OCT 2026 (his word, the restock light made plain): STOCK BY BOOK under the glance, every book, the worst light first and then the least
      cover: its mark, the light in the Counter's own words and colour, then the Desk's figures, the shelf, what is agreed, what is free, the days of
@@ -10104,7 +10153,7 @@ export const OWNER_JS = `
         days:days==null?STOCK_SCALE:Math.min(STOCK_SCALE,days),
         lot:transit>0.009?'+'+stockFig(transit)+(by?' due '+glanceDay(by):''):by?'Lot due '+glanceDay(by):light==='green'?'':'None on order'};
     });
-    var sig=JSON.stringify([glanceStock.today,rows]);
+    var sig=JSON.stringify([glanceStock.today,rows,turnedRead]);
     if(s.hidden) s.hidden=false;
     if(s.getAttribute('data-sig')===sig) return;
     s.setAttribute('data-sig',sig); s.textContent='';
@@ -10139,6 +10188,7 @@ export const OWNER_JS = `
     var room=el('div','amb-room'); room.appendChild(ul); s.appendChild(room);
     /* 06 Dec 2026 (Vendors part 8, Record retired): THE STOCK COUNT'S HOME. One row under the list opens the Stock count form in the forms' sheet, which asks the book and the units on the shelf and sends what Record's form sent */
     var cg=aGroup(null,'astockcount'), cb=aBtn('Count the shelf','amb-action','need.count'); cb.addEventListener('click', function(){ formFor('stock-count',[]); }); cg.add(cb); s.appendChild(cg);
+    drawTurned(s);
   }
   /* a kind chosen from its tab (22 Oct 2026: Jump to is gone, every kind is in view) */
   function nPick(k){ nKind=k; kindMark(); drawNeeds(); }
