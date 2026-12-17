@@ -70,11 +70,11 @@ export async function run({ ok, pageWork }) {
       const go = P.d.getElementById("oGo"); if (go) { go.click(); await P.settle(); } return P; };
     const R0 = await check(lit(), "Droplet", 1), pre0 = R0.d.querySelectorAll("#osheet [data-pre]");
     const S0 = await check(lit(), "Cube", 1);
-    const L2 = lit(); L2.products[1].supply.by = by; const R2 = await check(L2, "Droplet", 1), pre2 = R2.d.querySelector('#osheet [data-pre="oil"]');
-    ok(pre0.length === 1 && pre0[0].getAttribute("data-pre") === "oil" && txt(pre0[0]) === "Pre-order: we take it now and hand it over when the next lot lands."
+    const L2 = lit(); L2.products[1].supply.by = by; const R2 = await check(L2, "Droplet", 1), pre2 = R2.d.querySelector('#osheet [data-pre]');
+    ok(pre0.length === 1 && pre0[0].getAttribute("data-pre") === "" && txt(pre0[0]) === "Pre-order: you order now, and it is handed over when the next lot lands."
       && !!R0.d.getElementById("oPlace") && !R0.d.getElementById("oPlace").disabled
       && !S0.d.querySelector("#osheet [data-pre]") && !!S0.d.getElementById("oPlace")
-      && !!pre2 && txt(pre2) === "Pre-order: we take it now and hand it over when the next lot lands, due by " + dm(by) + ".",
+      && !!pre2 && txt(pre2) === "Pre-order: you order now, and it is handed over when the next lot lands, more by " + dm(by) + ".",
       "a red book's line is checked as a pre-order and Place stands; a yellow line has no such note; with his day set the note names it: "
         + JSON.stringify([[...pre0].map(txt), !!S0.d.querySelector("#osheet [data-pre]"), pre2 && txt(pre2)]));
   } catch (e) { ok(false, "counter-supply-home stopped on an error: " + (e && e.stack)); }

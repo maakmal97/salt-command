@@ -541,8 +541,8 @@ export const EN = {
   "av.h": "Availability",
   "sup.by": "More by {d}",
   "sup.pre": "Order now, handed over when the next lot lands",
-  "sh.pre": "Pre-order: we take it now and hand it over when the next lot lands.",
-  "sh.preBy": "Pre-order: we take it now and hand it over when the next lot lands, due by {d}.",
+  "sh.pre": "Pre-order: you order now, and it is handed over when the next lot lands.",
+  "sh.preBy": "Pre-order: you order now, and it is handed over when the next lot lands, more by {d}.",
   "ord.opensSet": "Ordering opens once your prices are set.",
   "ord.opensList": "Ordering opens once your price list is written, with the next update.",
   /* ---- THE ORDER SHEET ---- */
