@@ -42,7 +42,7 @@ import { placeSearch } from "./place.js";
 import { landingPage, shutPage, notFoundPage, MON3, markThumbHtml } from "./page.js";
 import { testShell } from "./testsurface.js";
 import { SW_JS } from "./sw.js";
-import { ADMIN_SW_JS } from "./admin-sw.js";
+import { ADMIN_SW_JS, ADMIN_SHORTCUTS } from "./admin-sw.js";
 import { identity } from "./access.js";
 import { adminTier, doorOn, cookieOf, enterCookie, leaveCookie, ADMIN_COOKIE, ADMIN_TTL, ADMIN_KEY_RE } from "./admins.js";
 import { maintenance, exempt, MAINT_KEY, maintOf, switchOf, backWords } from "./maintenance.js";
@@ -54,7 +54,7 @@ import { linkMessage, signInMessage, totalsLine, monthNameOf } from "./send.js";
 import { ICON_PNG_B64, ICON_SIZE, ADMIN_ICON_PNG_B64, TAB_ICON_PNG_B64, ADMIN_TAB_ICON_PNG_B64 } from "./icons.js";
 import { FONTS } from "./fonts.js";
 import { AMB_THEME } from "./statement-css.js";
-import { refusal, clip } from "./words.js";
+import { refusal, clip, WORDS } from "./words.js";
 import { PK_TTL, PK_ALGS, PK_ID_RE, PKT_RE, pkKey, pkdPrefix, pkdKey, b64u, unb64, mintChallenge, spendChallenge, clientOk, authOk, sigOk, wrapShape, handleOf } from "./passkey.js";
 import { takeSlip, keepSlip, slipTooBig, slipPub, readSlip, SLIP_ID_RE } from "./slip.js";
 import { payCodes, shapeAccounts } from "./paycodes.js";
@@ -1845,7 +1845,11 @@ const worker = {
            draws since the move (#05080a was Night's), and the id is the start it always had, said, so no copy installed is taken for another */
         const own = { id: "/all", name: "Salt Admin", short_name: "Salt Admin", start_url: "/all", scope: "/all",
           display: "standalone", background_color: AMB_THEME.dark, theme_color: AMB_THEME.dark,
-          icons: [{ src: "/icon-key.png", sizes: ICON_SIZE + "x" + ICON_SIZE, type: "image/png", purpose: "any maskable" }] };
+          icons: [{ src: "/icon-key.png", sizes: ICON_SIZE + "x" + ICON_SIZE, type: "image/png", purpose: "any maskable" }],
+          /* 18 Dec 2026 (his ask: Samsung's web app list): a long press on the installed icon offers three places a banner opens, each the
+             page's own address (stmt/admin-sw.js), with the app's own icon */
+          shortcuts: ADMIN_SHORTCUTS.map(([name, hash]) => ({ name, short_name: name, url: "/all" + hash,
+            icons: [{ src: "/icon-key.png", sizes: ICON_SIZE + "x" + ICON_SIZE, type: "image/png" }] })) };
         return new Response(JSON.stringify(own), { headers: Object.assign({}, HEADERS, {
           "content-type": "application/manifest+json; charset=utf-8", "cache-control": "no-store" }) });
       }
@@ -2087,7 +2091,11 @@ const worker = {
         /* 16 Dec 2026: no orientation, so a tablet or a laptop turns it; Ambient's dark ground, which the page draws (Salt Admin's says why) */
         id: "/", name: "Salt Counter", short_name: "Salt Counter", start_url: "/app", scope: "./",
         display: "standalone", background_color: AMB_THEME.dark, theme_color: AMB_THEME.dark,
-        icons: [{ src: "icon.png", sizes: ICON_SIZE + "x" + ICON_SIZE, type: "image/png", purpose: "any maskable" }]
+        icons: [{ src: "icon.png", sizes: ICON_SIZE + "x" + ICON_SIZE, type: "image/png", purpose: "any maskable" }],
+        /* 18 Dec 2026 (his ask: Samsung's web app list): a long press on the installed icon offers Order again and Messages, the two places a
+           banner already opens (#again, #thread), each once they are in; the words are the table's */
+        shortcuts: [["sc.again", "#again"], ["sc.thread", "#thread"]].map(([k, hash]) => ({ name: WORDS.en[k], short_name: WORDS.en[k], url: "/app" + hash,
+          icons: [{ src: "/icon.png", sizes: ICON_SIZE + "x" + ICON_SIZE, type: "image/png" }] }))
       };
       return new Response(JSON.stringify(mf), { headers: Object.assign({}, HEADERS, {
         "content-type": "application/manifest+json; charset=utf-8", "cache-control": "public, max-age=86400" }) });

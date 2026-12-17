@@ -350,7 +350,8 @@ export function ambTheme(tokens) {
    whole is about 118 KB, and the page draws one shell, its mesh and a hero. These are the classes it wears; cutRules keeps every rule
    whose selector names nothing else (a selector naming no class at all, :root or a bare element, is kept too), inside the at-rules
    that hold them, and drops the rest: the rules are ambient.css's own, to the character, never retyped. */
-export const MAINT_PARTS = ["amb", "amb-shell", "amb-screen", "amb-mesh", "amb-hero", "amb-hero__title", "amb-hero__sub"];
+/* 18 Dec 2026: the quiet pill joins, for the offline page's Try again (stmt/maintenance.js ambPage, which the maintenance page shares) */
+export const MAINT_PARTS = ["amb", "amb-shell", "amb-screen", "amb-mesh", "amb-hero", "amb-hero__title", "amb-hero__sub", "amb-pill", "amb-pill--quiet"];
 export function cutRules(css, keep) {
   const want = new Set(keep), src = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const fits = (sel) => { const cls = sel.match(/\.[A-Za-z0-9_-]+/g) || []; return cls.every((c) => want.has(c.slice(1))); };

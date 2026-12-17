@@ -13,7 +13,8 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import DEVICE from "../engine/device.mjs";
 import { DEVICE_JS, landingPage } from "../stmt/page.js";
-import { EN } from "../stmt/words.js";
+import { EN, WORDS } from "../stmt/words.js";
+import { ADMIN_OFFLINE, ADMIN_NEWS } from "../stmt/admin-sw.js";
 import { AMB_THEME } from "../stmt/statement-css.js";
 import { surface } from "./test-surface-harness.mjs";
 
@@ -120,13 +121,43 @@ export async function run({ ok, pageWork }) {
       await (await w2.owner("/all/sw.js", undefined, w2.jwt, "GET")).text()];
   } finally { await w2.close(); }
   const answers = sws.map((src) => {
-    const on = {}, ctx2 = { self: { addEventListener: (t, f) => { on[t] = f; }, registration: {}, clients: {} }, caches: undefined, fetch: (r) => "net:" + r.url, console };
+    const on = {}, ctx2 = { self: { addEventListener: (t, f) => { on[t] = f; }, registration: {}, clients: {} }, caches: undefined,
+      fetch: (r) => Promise.resolve("net:" + r.url), Response: class { constructor(b, o) { this.body = typeof b === "string" ? b : new TextDecoder().decode(b); this.init = o; } }, atob, console };
     vm.createContext(ctx2); vm.runInContext(src, ctx2);
     const hit = (mode) => { let got = null; if (on.fetch) on.fetch({ request: { mode, url: "https://x.test/p" }, respondWith: (v) => { got = v; } }); return got; };
-    return { fetch: !!on.fetch, nav: hit("navigate"), other: hit("cors"), cache: /caches[.]/.test(src) };
+    return { fetch: !!on.fetch, nav: hit("navigate"), other: hit("cors"), cache: /caches[.]/.test(src), on, ctx2 };
   });
+  for (const a of answers) a.nav = await a.nav;
   ok(answers.every((a) => a.fetch && a.nav === "net:https://x.test/p" && a.other === null && !a.cache),
-    "M6 the Counter's worker and Salt Admin's each handle fetch, the mark Samsung Internet and Chrome need before they offer an install, by sending a page's opening to the network as before and caching nothing: " + J(answers));
+    "M6 the Counter's worker and Salt Admin's each handle fetch, the mark Samsung Internet and Chrome need before they offer an install, by sending a page's opening to the network as before and caching nothing: " + J(answers.map((a) => [a.fetch, a.nav, a.other, a.cache])));
+  /* ---- M9 to M12: Samsung's web app list (18 Dec 2026): a phone with no signal sees the app's own page, written in the worker and cached
+     nowhere, and a long press on the installed icon offers the places a banner opens ---- */
+  const offline = [];
+  for (const a of answers) {
+    a.ctx2.fetch = () => Promise.reject(new TypeError("Failed to fetch"));
+    let got = null; a.on.fetch({ request: { mode: "navigate", url: "https://x.test/p" }, respondWith: (v) => { got = v; } });
+    offline.push(await got.catch(() => null));
+  }
+  const offWords = [[WORDS.en["off.h"], WORDS.en["off.text"], WORDS.en["off.retry"]], ADMIN_OFFLINE];
+  ok(offline.every((r, i) => r && typeof r.body === "string" && r.init.status === 200
+      && r.init.headers["content-security-policy"] === "default-src 'none'; style-src 'unsafe-inline'" && r.init.headers["cache-control"] === "no-store"
+      && /^text[/]html;charset=utf-8$/.test(r.init.headers["content-type"]) && offWords[i].every((w) => r.body.includes(w)) && !/<script/i.test(r.body)
+      && /<a class="amb-pill amb-pill--quiet" href="">/.test(r.body) && /[.]amb-pill--quiet[{]/.test(r.body) && !/[.]amb-hero__link/.test(r.body)),
+    "M9 where a page's opening cannot reach the Worker at all, the Counter's worker and Salt Admin's each answer their own page, no connection and Try again, with no script and a closed policy, kept by no cache: " + J(offline.map((r) => r && [r.init, r.body.length])));
+  const drawn = (r) => r.body.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<meta[^>]*>/g, "");
+  ok(offline.every((r) => r && /data-mood="slate"/.test(drawn(r)) && !/data-mood="(?!slate)/.test(drawn(r)) && !/[0-9]{3,}/.test(drawn(r))),
+    "M10 and that page carries no figure, account or order: only its words, at rest in Slate: " + J(offline.map((r) => r && r.body.replace(/<style>[\s\S]*?<\/style>/, "").slice(0, 600))));
+  const w3 = await surface();
+  try {
+    const cust = await (await w3.counter.fetch(new Request("https://counter.fixture.test/manifest.webmanifest"), w3.env)).json();
+    const own = await (await w3.owner("/all/manifest.webmanifest", undefined, w3.jwt, "GET")).json();
+    const sc = (m) => (m.shortcuts || []).map((x) => [x.name, x.url, (x.icons || []).length]);
+    ok(J(sc(cust)) === J([[WORDS.en["sc.again"], "/app#again", 1], [WORDS.en["sc.thread"], "/app#thread", 1]]),
+      "M11 a long press on the installed Counter offers Order again and Messages, the two places its banners open, inside its scope: " + J(sc(cust)));
+    ok(J(sc(own)) === J([["Orders", "/all#orders", 1], ["Chat", "/all#customers/messages", 1], ["Needs you", "/all#needs", 1]])
+      && own.shortcuts.every((x) => x.url.startsWith(own.scope) && Object.values(ADMIN_NEWS).some((n) => "/all" + n[2] === x.url)),
+      "M12 and on Salt Admin, Orders, Chat and Needs you, each an address a banner already opens, inside /all: " + J(sc(own)));
+  } finally { await w3.close(); }
   const { open } = await import("./counter-b-kit.mjs");
   const signIn = async (held) => { const regs = [];
     const p = await open({ ok, pageWork, sw: { getRegistration: () => Promise.resolve(held), register: (u, o) => { regs.push([u, o || null]); return Promise.resolve({}); }, addEventListener() {}, ready: new Promise(() => {}) } });

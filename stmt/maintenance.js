@@ -22,14 +22,23 @@ import { AMB_TOKENS, AMB_MAINT_CSS, AMB_THEME } from "./statement-css.js";
 export const MACHINE = { paths: ["/all"], prefixes: ["/all/"], headers: ["x-stmt-desk", "x-counter-maker-key"] };
 const esc = (s) => s.replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const CSS = (AMB_TOKENS + AMB_MAINT_CSS).replace(/\/\*[\s\S]*?\*\//g, "");
-const page = (text) => '<!doctype html><html lang="en-GB" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate">'
+/* 18 Dec 2026 (the Samsung web app work): one Ambient page at rest, its title, heading and sentence, and where it is given one a link that
+   opens the page afresh (the offline page's Try again, Ambient's quiet pill: an installed app has no reload of its own). The maintenance page is this with no link */
+export const ambPage = (title, h, text, link) => '<!doctype html><html lang="en-GB" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate">'
   + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive">'
   + '<meta name="color-scheme" content="light dark">'
   + '<meta name="theme-color" media="(prefers-color-scheme: light)" content="' + AMB_THEME.light + '">'
   + '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="' + AMB_THEME.dark + '">'
-  + "<title>" + esc(EN["maint.title"]) + "</title><style>" + CSS + '</style></head><body class="amb">'
+  + "<title>" + esc(title) + "</title><style>" + CSS + '</style></head><body class="amb">'
   + '<div class="amb-shell" data-mood="slate"><main class="amb-screen"><header class="amb-hero amb-mesh">'
-  + '<h1 class="amb-hero__title">' + esc(EN["maint.h"]) + '</h1><p class="amb-hero__sub">' + esc(text) + "</p></header></main></div></body></html>";
+  + '<h1 class="amb-hero__title">' + esc(h) + '</h1><p class="amb-hero__sub">' + esc(text) + "</p>"
+  + (link ? '<p class="amb-hero__sub"><a class="amb-pill amb-pill--quiet" href="' + esc(link.href) + '">' + esc(link.text) + "</a></p>" : "")
+  + "</header></main></div></body></html>";
+/* the page as base64 of its UTF-8, so a worker's script carries it with no quote, backslash or backtick to escape */
+export const b64Of = (html) => { const u = new TextEncoder().encode(html); let t = ""; for (let i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); return btoa(t); };
+/* the maintenance page's own closed policy, which the offline page wears too */
+export const OFFLINE_CSP = "default-src 'none'; style-src 'unsafe-inline'";
+const page = (text) => ambPage(EN["maint.title"], EN["maint.h"], text);
 
 /* a moment in Kuala Lumpur, in parts */
 const klParts = (ms) => {
@@ -89,7 +98,7 @@ export function maintenance(request, env, machine = MACHINE, now = Date.now()) {
   const head = { "retry-after": String(Math.max(1, Math.ceil((until - now) / 1000))), "cache-control": "no-store" };
   if (/text\/html/i.test(request.headers.get("accept") || ""))
     return new Response(page(String((env && env.MAINTENANCE_TEXT) || "").trim() || backWords(until, now)), { status: 503, headers: { ...head,
-      "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'" } });
+      "content-type": "text/html; charset=utf-8", "content-security-policy": OFFLINE_CSP } });
   return new Response(JSON.stringify({ ok: false, error: "maintenance" }), { status: 503,
     headers: { ...head, "content-type": "application/json; charset=utf-8" } });
 }

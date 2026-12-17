@@ -56,8 +56,8 @@
  {
   "name": "the policy admits an image",
   "file": "stmt/maintenance.js",
-  "find": "\"default-src 'none'; style-src 'unsafe-inline'\"",
-  "replace": "\"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'\""
+  "find": "OFFLINE_CSP = \"default-src 'none'; style-src 'unsafe-inline'\"",
+  "replace": "OFFLINE_CSP = \"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'\""
  },
  {
   "name": "Retry-After is a second",
@@ -110,7 +110,7 @@
  {
   "name": "the page has no heading",
   "file": "stmt/maintenance.js",
-  "find": "'<h1 class=\"amb-hero__title\">' + esc(EN[\"maint.h\"]) + '</h1>",
+  "find": "'<h1 class=\"amb-hero__title\">' + esc(h) + '</h1>",
   "replace": "'"
  },
  {
