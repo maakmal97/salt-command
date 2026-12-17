@@ -1,5 +1,5 @@
 [
- {"name": "17 Dec 2026 (K10): a quiet supplier's line loses its alarm", "file": "master/salt_command.html", "find": "<div class=\"dsm ${quietAlarm?'amb-neg':'amb-muted'}\">bought", "replace": "<div class=\"dsm amb-muted\">bought"},
+ {"name": "17 Dec 2026 (K10): a quiet supplier's line loses its alarm", "file": "master/salt_command.html", "find": "<span class=\"amb-table__sub${quietAlarm?' amb-neg':''}\">bought", "replace": "<span class=\"amb-table__sub\">bought"},
  {"name": "17 Dec 2026 (K10): a short fill loses its alarm", "file": "master/salt_command.html", "find": "<td class=\"stkx ${toneOf(fillCol)}\">${s.fill==null?NIL:s.fill+'%'}</td>", "replace": "<td class=\"stkx\">${s.fill==null?NIL:s.fill+'%'}</td>"},
  {"name": "17 Dec 2026 (K10): the concentration KPI is toned whatever the share", "file": "master/salt_command.html", "find": "<div class=\"v amb-tile__figure ${conc&&conc.recentShare>80?(conc.defaults?'amb-neg':'amb-warn'):''}\">", "replace": "<div class=\"v amb-tile__figure amb-warn\">"}
 ]

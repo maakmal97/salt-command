@@ -1,0 +1,7 @@
+[
+ {
+  "name": "a restock day is not held to the Desk's day",
+  "find": "${dateIn('exp_'+p,d,' min=\"'+TODAY.toISOString().slice(0,10)+'\"')}",
+  "replace": "${dateIn('exp_'+p,d)}"
+ }
+]

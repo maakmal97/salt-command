@@ -8111,9 +8111,12 @@ await (async () => {
     const pf = padOf(".mapfrom"), pt = padOf(".mapto");
     /* 18 Oct 2026: an inline 74px on the map's two dates outranked the 162px dateIn() keeps for two steppers and Today, and its
        row shrank the field, so the steppers sat on the date; each now keeps the 162px and is 310px wide, its date 138px clear */
-    const wide = [...wF.document.querySelectorAll(".mapperiod .dtin")].map((d) => [wF.getComputedStyle(d).width, parseFloat(wF.getComputedStyle(d.querySelector("input")).paddingRight)]);
-    ok(pf === 10 && pt === 10 && wide.length === 2 && wide.every(([w, r]) => w === "310px" && r === 162),
-      "the map's From and To keep 10px inside, 162px clear of their steppers and Today, at 310px wide: " + JSON.stringify(wide));
+    /* 18 Dec 2026, Ambient 0.7.58 (G25): the room for the steps and Today is Ambient's amb-date's own, two taps, 4rem and the
+       hairlines (88 + 64 + 2 = 154px), and the field still 310px wide */
+    const wide = [...wF.document.querySelectorAll(".mapperiod .amb-date")].map((d) => [wF.getComputedStyle(d).width, wF.getComputedStyle(d.querySelector("input")).paddingRight, !!d.querySelector("input.amb-input")]);
+    /* and the two dates take Ambient's field's own 14px inside, the Desk's 10px for them retired with the stand-in */
+    ok(pf === 14 && pt === 14 && wide.length === 2 && wide.every(([w, r, a]) => w === "310px" && r === "154px" && a),
+      "the map's From and To keep Ambient's 14px inside, Ambient's room clear of their steps and Today, at 310px wide: " + JSON.stringify(wide));
   }
 })();
 
@@ -13561,7 +13564,12 @@ await (async () => {
   ok(/function dateIn\(id,val,attrs\)\{/.test(mH), "one helper draws every date field on the desk");
   ok((mH.match(/<input[^>]*type="date"/g) || []).length === 1,
     "and it is the only thing that writes a date input, so no field is left without the button");
-  ok(/class="dtoday" data-dt="/.test(mH) && /\.dtoday\{/.test(cH), "each field carries Today inside its right edge");
+  /* 18 Dec 2026, Ambient 0.7.58 (G25): Today and the two steps are Ambient's amb-date, drawn by Ambient's stylesheet and moved by its
+     script, so the Desk's own .dtoday rule and click branch left; the helper writes Ambient's markup and the arrow keys press its steps */
+  ok(/<span class="amb-date"><input id="'\+id\+'" type="date"/.test(mH) && /class="amb-date__today">Today<\/button>/.test(mH)
+    && /data-amb-day="-1" aria-label="A day earlier"/.test(mH) && /data-amb-day="1" aria-label="A day later"/.test(mH)
+    && !/\.dtoday|\.dtar\b|\.dtin\b/.test(cH) && !/function dateStep/.test(mH),
+    "each field is Ambient's date, a day either way and Today inside its right edge, with no date control of the Desk's own left");
   ok(/showPicker\(\)/.test(mH), "and a tap anywhere else on the field opens the calendar");
 
   /* 3. NO PART SIGNS ITSELF AT THE FOOT. */
@@ -13573,6 +13581,52 @@ await (async () => {
   const plansH = mH.slice(mH.indexOf("function tabPlans(){"), mH.indexOf("/* ============ TAB: CHANGELOG"));
   ok(plansH.length > 200 && !/<input/.test(plansH) && !/Filed by hand/.test(plansH),
     "the Whiteboard builder writes no form and nothing to file into");
+})();
+
+/* 18 Dec 2026, Ambient 0.7.58: the four stand-ins the move to the Desk left (K13's list, Ambient's G25 to G28) swapped for
+   Ambient's own parts. Each check proved red by its own mutation in test/ambient-0758.mutations.json. */
+section("18 Dec 2026: Ambient 0.7.58's four parts on the Desk");
+await (async () => {
+  const mH = readFileSync(FROZEN_MASTER, "utf8");
+  /* G26: a line's name carries its second line as Ambient's row head and sub line, in the lot table and the supplier table */
+  ok(/<th scope="row" class="l">\$\{r\.date\|\|'not dated'\}<span class="amb-table__sub">\$\{ID\(r\.sup\)\}/.test(mH)
+    && /<th scope="row" class="l mono">\$\{ID\(s\.id\)\}<span class="amb-table__sub\$\{quietAlarm\?' amb-neg':''\}">bought/.test(mH),
+    "a lot's and a supplier's second line stand under the name as Ambient's row head and its sub line");
+  /* G27: no head explains itself by a title a touch never shows; the five are Ambient's explained heads */
+  ok(!/<th[^>]*\btitle=/.test(mH) && (mH.match(/\$\{exTh\('xh(BkOut|BkCover|BkOwed|PcDay|PcOut)'/g) || []).length === 5
+    && /function exTh\(id,label,line\)\{\s*return '<th scope="col"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false"/.test(mH),
+    "every head that explains itself is Ambient's explained head, never a title");
+  /* G28: a column of controls is named for a screen reader, never left an empty head */
+  ok(!/<th>\s*<\/th>/.test(mH) && (mH.match(/<th scope="col"><span class="amb-vh">Actions<\/span><\/th>/g) || []).length === 3,
+    "a column of controls carries a head a screen reader hears, hidden from the eye");
+  /* G25: the arrow keys press Ambient's own steps, and Ambient's script moves the day, so a key and a tap move it one way */
+  const { openMaster: om } = await import("../tools/payload.mjs");
+  const { w } = await om(process.env.SALT_MASTER || undefined);
+  try {
+    w.eval("setProd('salt');recompute();switchTab('map');");
+    /* a change redraws the map and its two fields (mapPeriod), so each press finds the field anew */
+    const F = () => w.document.getElementById("mapFrom"), seen = [];
+    w.document.addEventListener("change", (e) => { if (e.target && e.target.id === "mapFrom") seen.push(e.target.value); }, true);
+    F().value = "2026-07-10";
+    const key = (k) => F().dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+    const r1 = key("ArrowRight"), v1 = F().value; key("ArrowLeft"); key("ArrowLeft"); const v2 = F().value;
+    F().closest(".amb-date").querySelector('.amb-date__step[data-amb-day="1"]').click(); const v3 = F().value;
+    ok(r1 === false && v1 === "2026-07-11" && v2 === "2026-07-09" && v3 === "2026-07-10" && seen.join() === "2026-07-11,2026-07-10,2026-07-09,2026-07-10",
+      "Right and Left move the field a day through Ambient's steps, the same as a tap: " + JSON.stringify([r1, v1, v2, v3, seen]));
+    /* G26, drawn: a lot's name is a sticky row head with its second line, as the Desk's first column always was */
+    w.eval("switchTab('sourcing');");
+    const rh = [...w.document.querySelectorAll('.sec.on th[scope="row"].l')].filter((c) => c.querySelector(":scope > .amb-table__sub"));
+    ok(rh.length > 0 && rh.every((c) => w.getComputedStyle(c).position === "sticky" && c.lastElementChild.classList.contains("amb-table__sub")),
+      "a lot's name is a row head that still sticks, its second line the last thing in it: " + rh.length);
+    /* G27, drawn: a tap opens the head's line, and the heads stand over the sticky first column (z-index 2) */
+    w.eval("switchTab('today');");
+    const xb = w.document.querySelector('[aria-controls="xhBkOut"]'), xl = w.document.getElementById("xhBkOut");
+    xb.click();
+    const open = [xb.getAttribute("aria-expanded"), xl.hidden, w.getComputedStyle(xb.closest("th")).zIndex];
+    xb.click();
+    ok(open[0] === "true" && open[1] === false && open[2] === "2" && xb.getAttribute("aria-expanded") === "false",
+      "a tap opens an explained head's line and a second shuts it, the head standing over the first column: " + JSON.stringify(open));
+  } finally { try { w.close(); } catch (e) { /* best effort */ } }
 })();
 
 section("12 Sep 2026: two Watch cards count only what they say");
@@ -14727,9 +14781,10 @@ await (async () => {
     Object.defineProperty(w30, "innerWidth", { value: 375, configurable: true });
     w30.eval("mapZoom(null);");
     /* 17 Dec 2026, the move to Ambient, the Desk (K10): the key's swatches are small SVG drawings now (their colour a fill, not a style),
-       and the key stands before the map; re-aimed: the map is the first drawing that is not a swatch */
-    const vb30 = rd30("[].map.call(document.querySelectorAll('.sec.on svg:not(.mapsw)'),function(s){return (s.getAttribute('class')||'')+':'+s.getAttribute('viewBox');}).slice(0,2)");
-    ok(rd30("document.querySelector('.sec.on svg:not(.mapsw)').getAttribute('viewBox')") === "0 0 325 390", "on a phone the map is drawn at the width it is shown, taller than wide, so names keep their size: " + JSON.stringify(vb30));
+       and the key stands before the map; re-aimed: the map is the first drawing that is not a swatch. 18 Dec 2026, Ambient 0.7.58 (G25): the
+       period's date fields carry Ambient's chevrons, small icons too, so the map is the first drawing that is neither a swatch nor an icon */
+    const vb30 = rd30("[].map.call(document.querySelectorAll('.sec.on svg:not(.mapsw):not(.amb-icon)'),function(s){return (s.getAttribute('class')||'')+':'+s.getAttribute('viewBox');}).slice(0,2)");
+    ok(rd30("document.querySelector('.sec.on svg:not(.mapsw):not(.amb-icon)').getAttribute('viewBox')") === "0 0 325 390", "on a phone the map is drawn at the width it is shown, taller than wide, so names keep their size: " + JSON.stringify(vb30));
     Object.defineProperty(w30, "innerWidth", { value: 1024, configurable: true });
   } finally { await new Promise((r) => setTimeout(r, 200)); try { w30.close(); } catch (e) { /* best effort */ } }
 })();
@@ -15070,8 +15125,9 @@ await (async () => {
     const owed = view36("mapMetric('credit');mapMonth(" + iJul + ");"), owedAug = view36("mapMonth(" + iAug + ");");
     ok(owed.tips.Rembau.t === "Rembau: nothing owed" && /^Rembau: RM 60,000/.test(owedAug.tips.Rembau.t),
       "credit owed in a period is what is still owed on the orders placed in it: " + JSON.stringify([owed.tips.Rembau.t, owedAug.tips.Rembau.t]));
-    const tod = view36("mapMetric('rev');mapPeriod();var b=document.querySelector('.sec.on .dtoday[data-dt=\"mapFrom\"]');if(b)b.click();");
-    ok(tod.from === rd36("TODAY.toISOString().slice(0,10)") && tod.to === null && /by district since \d+ \w{3} \d{4},/.test(tod.lead),
+    const tod = view36("mapMetric('rev');mapPeriod();var b=document.getElementById('mapFrom');b=b&&b.closest('.amb-date').querySelector('.amb-date__today');if(b)b.click();");
+    /* 18 Dec 2026, Ambient 0.7.58 (G25): Today is Ambient's, and it sets the device's own day */
+    ok(tod.from === rd36("(function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})()") && tod.to === null && /by district since \d+ \w{3} \d{4},/.test(tod.lead),
       "the From field is the desk's own date field, and its Today button moves the period: " + JSON.stringify([tod.from, tod.lead.slice(0, 45)]));
     const back = view36("mapMetric('rev');mapPeriod();");
     ok(back.all && back.from === null && back.to === null && back.deep.includes("Jelebu") && /^Revenue by district, deeper/.test(back.lead), "All time takes the period off again");
@@ -50412,9 +50468,19 @@ await (async () => {
           || !!r.querySelector(".expctl #exp_" + p) !== ctl || (ctl && (!clr || clr.disabled !== !held));
       });
       const css = [...w.document.querySelectorAll("style")].map((s) => s.textContent).join("\n");
-      ok(rows.length === ids.length && bad.length === 0 && /\.desk \.expctl \.dtin \{ width: 310px; flex: 0 0 auto; \}/.test(css)
+      ok(rows.length === ids.length && bad.length === 0 && /\.desk \.expctl \.amb-date \{ width: 310px; flex: 0 0 auto; \}/.test(css) /* 18 Dec 2026, Ambient 0.7.58 (G25): the field is amb-date */
         && /\.desk \.exprow \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto;/.test(css),
         "the restock card is one row a book: its light, Asks where a day is wanted, the day's control only where a day can show or one is held, Clear shut with no day, the control 310px in a column of its own: " + JSON.stringify(bad));
+    }
+    /* 18 Dec 2026, Ambient 0.7.58 (G25): a restock day is held to the Desk's own day (min), so Today on a device in another zone
+       cannot write a day expPost refuses, and the arrow keys step it through Ambient's own steps as on the map */
+    {
+      const ex = w.document.getElementById("exp_salt");
+      ex.value = "2099-03-04";
+      ex.dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+      const stepped = w.document.getElementById("exp_salt").value;
+      const dayKL = w.eval("TODAY.toISOString().slice(0,10)");
+      ok(ex.getAttribute("min") === dayKL && stepped === "2099-03-05", "a restock day may not go before the Desk's day, and Right steps it a day: " + JSON.stringify([ex.getAttribute("min"), dayKL, stepped]));
     }
     w.document.getElementById("exp_salt").value = "2099-03-04";
     await w.eval("expPost('salt',false)");
