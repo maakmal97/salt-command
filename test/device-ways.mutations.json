@@ -162,6 +162,12 @@
 "replace": "'cache-control': 'max-age=86400'"
 },
 {
+"name": "the Counter's offline page has no Try again",
+"file": "stmt/sw.js",
+"find": "{ href: \"\", text: WORDS.en[\"off.retry\"] }",
+"replace": "null"
+},
+{
 "name": "the offline page has no Try again",
 "file": "stmt/admin-sw.js",
 "find": "{ href: \"\", text: ADMIN_OFFLINE[2] }",

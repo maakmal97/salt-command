@@ -14,7 +14,7 @@
  * #needs): an open Admin window is told where to go and focused, else one is opened there. Salt Admin has no address for a single order,
  * so the order id travels as data and the tap lands on the place whose first waiting stage it opens.
  */
-import { ambPage, OFFLINE_CSP } from "./maintenance.js";
+import { ambPage, OFFLINE_CSP, b64Of } from "./maintenance.js";
 
 /* the kinds the Desk may send, each: title, body, and the Admin address a tap opens */
 export const ADMIN_NEWS = {
@@ -38,7 +38,7 @@ export const ADMIN_OFFLINE_HTML = ambPage(ADMIN_OFFLINE[0], ADMIN_OFFLINE[0], AD
 
 export function adminSwScript() {
   return `
-var OFF = ${JSON.stringify(ADMIN_OFFLINE_HTML).replace(/</g, "\\u003c")}, OFF_CSP = ${JSON.stringify(OFFLINE_CSP)};
+var OFF = '${b64Of(ADMIN_OFFLINE_HTML)}', OFF_CSP = ${JSON.stringify(OFFLINE_CSP)};
 var NEWS = ${JSON.stringify(ADMIN_NEWS).replace(/</g, "\\u003c")}, FALL = ${JSON.stringify(ADMIN_FALLBACK).replace(/</g, "\\u003c")};
 self.addEventListener('install', function(){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });
@@ -46,7 +46,7 @@ self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim())
    an install only to a page whose worker handles fetch. A page opened goes to the network exactly as before; nothing is cached.
    18 Dec 2026: and where the network cannot be reached at all, the page above, written here and cached nowhere */
 self.addEventListener('fetch', function(e){ if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(function(){ return offline(); })); });
-function offline(){ return new Response(OFF, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': OFF_CSP, 'cache-control': 'no-store' } }); }
+function offline(){ var t = atob(OFF), b = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return new Response(b, { status: 200, headers: { 'content-type': 'text/html;charset=utf-8', 'content-security-policy': OFF_CSP, 'cache-control': 'no-store' } }); }
 self.addEventListener('push', function(e){
   var n = null;
   try { n = e.data ? e.data.json() : null; } catch (x) { n = null; }

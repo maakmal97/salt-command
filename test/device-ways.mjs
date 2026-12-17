@@ -122,7 +122,7 @@ export async function run({ ok, pageWork }) {
   } finally { await w2.close(); }
   const answers = sws.map((src) => {
     const on = {}, ctx2 = { self: { addEventListener: (t, f) => { on[t] = f; }, registration: {}, clients: {} }, caches: undefined,
-      fetch: (r) => Promise.resolve("net:" + r.url), Response: class { constructor(b, o) { this.body = b; this.init = o; } }, console };
+      fetch: (r) => Promise.resolve("net:" + r.url), Response: class { constructor(b, o) { this.body = typeof b === "string" ? b : new TextDecoder().decode(b); this.init = o; } }, atob, console };
     vm.createContext(ctx2); vm.runInContext(src, ctx2);
     const hit = (mode) => { let got = null; if (on.fetch) on.fetch({ request: { mode, url: "https://x.test/p" }, respondWith: (v) => { got = v; } }); return got; };
     return { fetch: !!on.fetch, nav: hit("navigate"), other: hit("cors"), cache: /caches[.]/.test(src), on, ctx2 };
@@ -141,8 +141,8 @@ export async function run({ ok, pageWork }) {
   const offWords = [[WORDS.en["off.h"], WORDS.en["off.text"], WORDS.en["off.retry"]], ADMIN_OFFLINE];
   ok(offline.every((r, i) => r && typeof r.body === "string" && r.init.status === 200
       && r.init.headers["content-security-policy"] === "default-src 'none'; style-src 'unsafe-inline'" && r.init.headers["cache-control"] === "no-store"
-      && /^text[/]html/.test(r.init.headers["content-type"]) && offWords[i].every((w) => r.body.includes(w)) && !/<script/i.test(r.body)
-      && /<a class="amb-hero__link" href="">/.test(r.body)),
+      && /^text[/]html;charset=utf-8$/.test(r.init.headers["content-type"]) && offWords[i].every((w) => r.body.includes(w)) && !/<script/i.test(r.body)
+      && /<a class="amb-pill amb-pill--quiet" href="">/.test(r.body) && /[.]amb-pill--quiet[{]/.test(r.body) && !/[.]amb-hero__link/.test(r.body)),
     "M9 where a page's opening cannot reach the Worker at all, the Counter's worker and Salt Admin's each answer their own page, no connection and Try again, with no script and a closed policy, kept by no cache: " + J(offline.map((r) => r && [r.init, r.body.length])));
   const drawn = (r) => r.body.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<meta[^>]*>/g, "");
   ok(offline.every((r) => r && /data-mood="slate"/.test(drawn(r)) && !/data-mood="(?!slate)/.test(drawn(r)) && !/[0-9]{3,}/.test(drawn(r))),
