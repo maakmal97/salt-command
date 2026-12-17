@@ -1,5 +1,13 @@
 [
  {
+  "v": "v1618",
+  "d": "18 Dec 2026",
+  "t": "ONE CLOCK INSIDE THE ENGINE",
+  "n": [
+   "<b>Rust R2 (c).</b> Every place the engine reads the time now goes through one clock. A test can set it, and otherwise it is the device's own clock as before. Each of the nine readers was checked to read the set time, a caller's own time still wins, and nothing outside the engine and its tests sets it. No figure moves. The compiled engine will take its time from this one figure."
+  ]
+ },
+ {
   "v": "v1617",
   "d": "18 Dec 2026",
   "t": "THE ENGINE READS NO LANGUAGE TABLES",

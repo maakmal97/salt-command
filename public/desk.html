@@ -223,7 +223,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="d9216e7b1b428f91";
+var SALT_BUILD_ID="f0d198d9862b8a8e";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -13804,7 +13804,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1617","d":"18 Dec 2026","t":"THE ENGINE READS NO LANGUAGE TABLES","n":["<b>Rust R2 (b).</b> The engine's seven text sorts compare by character code instead of the device's language, and the Kuala Lumpur day is the eight-hour shift used elsewhere. Each was checked against the old answers on every value it meets, and on the frozen book every payment, lateness and handover answer is the same. No figure moves. It lets the compiled engine run without language tables."]}];
+const evolution=[{"v":"v1618","d":"18 Dec 2026","t":"ONE CLOCK INSIDE THE ENGINE","n":["<b>Rust R2 (c).</b> Every place the engine reads the time now goes through one clock. A test can set it, and otherwise it is the device's own clock as before. Each of the nine readers was checked to read the set time, a caller's own time still wins, and nothing outside the engine and its tests sets it. No figure moves. The compiled engine will take its time from this one figure."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -13973,7 +13973,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='18 Dec 2026, 02:34 KL';
+const LAST_UPDATED='18 Dec 2026, 03:00 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
