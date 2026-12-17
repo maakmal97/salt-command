@@ -10081,6 +10081,9 @@ export const OWNER_JS = `
     /* 18 Dec 2026 (Wave 1, item 1): turned-away demand, read with the stock once a page open; a failed read draws nothing and says nothing */
     if(!turnedOut&&Date.now()-turnedAt>6e4){ turnedOut=true; refs('/all/maker/turned').then(function(j){ turnedRead=j&&j.reading||null; },function(){})
       .then(function(){ turnedOut=false; turnedAt=Date.now(); drawGlanceAll(); redrawLead(); }); }
+    /* 18 Dec 2026 (Wave 1, item 4): the week, read with the stock as Turned away is, again a minute on or once a target is saved */
+    if(!weekOut&&Date.now()-weekAt>6e4){ weekOut=true; refs('/all/maker/week').then(function(j){ weekRead=j&&j.reading||null; },function(){})
+      .then(function(){ weekOut=false; weekAt=Date.now(); drawGlanceAll(); redrawLead(); }); }
   }
   /* 18 DEC 2026 (Wave 1, item 1, his pick of 17 Dec 2026): TURNED AWAY, under Stock by book. The orders he declined, the ones cancelled with nothing
      handed over and the prices that lapsed, the last 30 days, read off the Counter's order book (codes and figures only: his words on an order never
@@ -10125,6 +10128,71 @@ export const OWNER_JS = `
     }
     s.appendChild(wrap);
   }
+  /* 18 DEC 2026 (Wave 1, item 4, his pick of 17 Dec 2026): THE WEEK, under Turned away. Monday to Sunday; this week part-way, and said so.
+     Four tiles for all books (revenue, gross margin against his target, cash in, turned away), then a line a book, then the last eight weeks for all
+     books in a stacking table, and his weekly target, a gross margin in RM, set a book at a time. Every figure is the Desk's (weekScore): nothing is
+     worked out here. Units are never added across books. A margin under target is a warn word, never red. */
+  var weekRead=null, weekOut=false, weekAt=0, weekTgAt=null, weekTgSig='';
+  function weekPct(n){ return (n>0?'+':n<0?'\\u2212':'')+Math.abs(n)+'%'; }
+  function weekTile(row,label,figure,note,tone,key){
+    var t=el('div','amb-tile'); t.setAttribute('data-week',key);
+    t.appendChild(el('span','amb-tile__label',label)); t.appendChild(el('span','amb-tile__figure',figure));
+    t.appendChild(el('span','amb-tile__delta '+(tone||'amb-muted'),note)); row.appendChild(t);
+  }
+  function drawWeek(s){
+    var w=weekRead; if(!w||!Array.isArray(w.all)||!w.all.length) return;
+    var now=w.all[0], last=w.all[1]||null, ag=w.against&&w.against.all;
+    var wrap=el('div','aweek'); wrap.setAttribute('data-week-part','');
+    var h=el('h2','amb-section','Week of '+glanceDay(now.week)); h.setAttribute('data-head','');
+    h.appendChild(el('span','amb-section__note',now.partial?'to date, '+(+w.days||0)+' d':'whole week'));
+    wrap.appendChild(h);
+    var tiles=el('div','amb-tiles');
+    weekTile(tiles,'Revenue',rm(now.revenue),last?rm(last.revenue)+' last week':'No week before',null,'revenue');
+    var mNote=ag?ag.pct+'% of target':'No target set', mTone=ag&&ag.pct<100&&!now.partial?'amb-warn':null;
+    if(w.wow&&w.wow.all!=null) mNote+=' \\u00b7 last week '+weekPct(w.wow.all)+' on the week before';
+    weekTile(tiles,'Gross margin',rm(now.margin),mNote+(now.noCost?' \\u00b7 '+now.noCost+' with no cost':''),mTone,'margin');
+    weekTile(tiles,'Cash in',rm(now.cashIn),now.undatedPays?now.undatedPays+' on the order\\u2019s day':'Each payment on its day',null,'cash');
+    weekTile(tiles,'Turned away',now.turned.orders+' order'+(now.turned.orders===1?'':'s'),w.turnedUnread?'Not measured':'New '+now.fresh+' \\u00b7 lapsed '+now.lapsed,null,'turned');
+    wrap.appendChild(tiles);
+    Object.keys(w.books||{}).forEach(function(p){
+      var b=w.books[p][0]; if(!b||!(b.revenue||b.units||b.cashIn||b.turned.orders)) return;
+      var line=el('p','aweek__book'); line.setAttribute('data-book',p);
+      line.appendChild(nBook(p));
+      line.appendChild(document.createTextNode(' '+units(b.units)+', '+rm(b.revenue)+', margin '+rm(b.margin)+(b.cover!=null?', '+b.cover+' d cover':'')+(w.against&&w.against[p]?', '+w.against[p].pct+'% of target':'')));
+      wrap.appendChild(line);
+    });
+    var tb=el('table','amb-table amb-table--stack amb-table--figures'), cap=el('caption','amb-vh','The last eight weeks, all books, newest first');
+    tb.appendChild(cap);
+    var hd=el('thead'), hr=el('tr');
+    ['Week','Revenue, RM','Margin, RM','Cash in, RM','New','Lapsed'].forEach(function(k,i){ var th=el('th',i?'is-num':null,k); th.scope='col'; hr.appendChild(th); });
+    hd.appendChild(hr); tb.appendChild(hd);
+    var bd=el('tbody');
+    w.all.forEach(function(r){
+      var tr=el('tr'), th=el('th',null,glanceDay(r.week)+(r.partial?' (to date)':'')); th.scope='row'; tr.appendChild(th);
+      [['Revenue, RM',r.revenue],['Margin, RM',r.margin],['Cash in, RM',r.cashIn]].forEach(function(c){ var td=el('td','is-num',stockFig(c[1])); td.setAttribute('data-label',c[0]); tr.appendChild(td); });
+      [['New',r.fresh],['Lapsed',r.lapsed]].forEach(function(c){ var td=el('td','is-num',String(c[1])); td.setAttribute('data-label',c[0]); tr.appendChild(td); });
+      bd.appendChild(tr);
+    });
+    tb.appendChild(bd); wrap.appendChild(tb);
+    /* his target: a book, or all, and a weekly gross margin in RM; blank clears it. Kept in the Desk's KV, approving nothing */
+    var tg=el('div','amb-stack aweek__target'); tg.appendChild(el('h3','amb-section','Weekly target'));
+    var pick=actOn(el('select'),'week.target.book');
+    [['all','All books']].concat(Object.keys(w.books||{}).map(function(p){ return [p,p.charAt(0).toUpperCase()+p.slice(1)]; })).forEach(function(o){ var op=el('option',null,o[1]); op.value=o[0]; pick.appendChild(op); });
+    makerRow(tg,'Book',pick);
+    var fig=makerField(tg,['Gross margin a week, RM','week.target.rm'],'number','');
+    var cur=function(){ var t=w.targets||{}, x=pick.value==='all'?t.all:(t.books||{})[pick.value]; fig.value=x&&x.marginRM!=null?String(x.marginRM):''; };
+    pick.onchange=cur; cur();
+    var say=el('p','msg'); say.setAttribute('role','status'); tg.appendChild(say);
+    makerButton(tg,['Save target','week.target.save'],async function(send){
+      var v=String(fig.value||'').trim(), n=v===''?null:Number(v);
+      if(n!==null&&!(n>=0)){ say.textContent='A target is RM 0 or more, or blank to clear it.'; return; }
+      var sig=pick.value+'|'+v; if(sig!==weekTgSig){ weekTgSig=sig; weekTgAt=new Date().toISOString(); }
+      try{ await send('/all/maker/inputs/targets',{at:weekTgAt,book:pick.value,marginRM:n}); say.textContent=n===null?'Target cleared.':'Target saved.'; weekAt=0; weekTgSig=''; }
+      catch(error){ refusal(say,error); }
+    },false,function(){ weekTgAt=null; weekTgSig=''; });
+    wrap.appendChild(tg);
+    s.appendChild(wrap);
+  }
   /* 22 OCT 2026 (his word, the restock light made plain): STOCK BY BOOK under the glance, every book, the worst light first and then the least
      cover: its mark, the light in the Counter's own words and colour, then the Desk's figures, the shelf, what is agreed, what is free, the days of
      cover, and the next lot's units and day. The light is the Desk's (restockLight, measured into STOCK with the figures); nothing here works one
@@ -10153,7 +10221,7 @@ export const OWNER_JS = `
         days:days==null?STOCK_SCALE:Math.min(STOCK_SCALE,days),
         lot:transit>0.009?'+'+stockFig(transit)+(by?' due '+glanceDay(by):''):by?'Lot due '+glanceDay(by):light==='green'?'':'None on order'};
     });
-    var sig=JSON.stringify([glanceStock.today,rows,turnedRead]);
+    var sig=JSON.stringify([glanceStock.today,rows,turnedRead,weekRead]);
     if(s.hidden) s.hidden=false;
     if(s.getAttribute('data-sig')===sig) return;
     s.setAttribute('data-sig',sig); s.textContent='';
@@ -10189,6 +10257,7 @@ export const OWNER_JS = `
     /* 06 Dec 2026 (Vendors part 8, Record retired): THE STOCK COUNT'S HOME. One row under the list opens the Stock count form in the forms' sheet, which asks the book and the units on the shelf and sends what Record's form sent */
     var cg=aGroup(null,'astockcount'), cb=aBtn('Count the shelf','amb-action','need.count'); cb.addEventListener('click', function(){ formFor('stock-count',[]); }); cg.add(cb); s.appendChild(cg);
     drawTurned(s);
+    drawWeek(s);
   }
   /* a kind chosen from its tab (22 Oct 2026: Jump to is gone, every kind is in view) */
   function nPick(k){ nKind=k; kindMark(); drawNeeds(); }

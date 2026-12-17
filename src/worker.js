@@ -35,7 +35,7 @@ import { restockAfterApproval } from "./expected-day.js";
 import { sendPush, listSubs } from "./push.js";
 import { deskImport, deskUnimport, listOrders, listTurned, listClaims, listThreads, threadRelay, slipRelay, pinRelay, moveOrder, ordersWaiting, nudgeOrders, tickRead, reconcileOrders, tellSite, tieOut, tieOutKept, deskRidStamp, TIEOUT_KEY, tellWaiting, lowerOrder, bulletinRelay, expectedRelay, quotesRelay, calendarRelay, rejectedOnOrder, previewOrder, holdOrder, dropQueued, acceptOrder, offerOrder, withdrawOffer, takeOffer, amendOrder, ackOnApproval, deskPass, handedOrder, cashOrder, restateOrder, receivedOrder, againOrder, againOf, dropMode, notFoundOrder, notFoundClaim, claimPreview, rowRoom, ledgerKeyOf, rowFor, rowIndex, claimReceived, findClaim, fixtureClaimPreview, siteWords, findOrder, queueSale, queueResourceTrades, wakeAdmin, ADMIN_ON, tellAdmin } from "./orders.js";
 import { makerKeyMatches, makerOrderFault, makerStockCount, makerCommunicationFault, fixtureCheck } from "./maker.js";
-import { makerCustomerReading, makerRewardReadingOf, makerCustomerReadingOf, vendorList, vendorReading, makerTurned } from "./maker-inputs.js";
+import { makerCustomerReading, makerRewardReadingOf, makerCustomerReadingOf, vendorList, vendorReading, makerTurned, makerWeek, makerTargets, targetsGet, targetsPut } from "./maker-inputs.js";
 import { makerTrips, makerTripSplit, makerTripPay, makerTripJoin, makerTradeReading, makerCoverPlan, makerInputCatalog, makerTradeBatch, makerTierSet, makerPartner, makerEdit, makerHouseSizes, makerHush, hushGet, hushPut, hushFault, makerQueuedTradeCheck, makerQueuedLoanCheck, makerQueuedGiftCheck, makerLedgerInput, makerLedgerAmendment, makerAmendmentRoom, makerOffsetOffers, makerOffset, makerLedgerMini, makerStock, makerUndo, makerRows, openRefunds, makerRewardReading, makerDriftPreview } from "./maker-inputs.js";
 import { makerRequestFingerprint, makerRequestRead, makerRequestClaim, makerRequestFinish, makerAppointmentClaim, makerOrderOnce } from "./maker-request.js";
 import { readVaultRegistrations } from "./vault-pair.js";
@@ -918,7 +918,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     && !/^\/_internal\/maker\/fixture-claims\/0000-000[0-2]\/a[0-9]{14}-[a-z0-9]{1,8}\/preview$/.test(p)
     && !/^\/_internal\/maker\/claims\/[a-z0-9]{4}-[a-z0-9]{4}\/a[0-9]{14}-[a-z0-9]{1,8}\/(preview|received|notfound)$/.test(p)
     && !/^\/_internal\/maker\/threads\/[a-z0-9]{4}-[a-z0-9]{4}$/.test(p)
-    && !/^\/_internal\/maker\/inputs\/(sale|purchase|tier-set|partner|edit|house-sizes|hush|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.test(p)
+    && !/^\/_internal\/maker\/inputs\/(sale|purchase|tier-set|partner|edit|house-sizes|hush|targets|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.test(p)
     && !/^\/_internal\/maker\/drafts\/[^/]+\/(approve|reject)$/.test(p) && p !== "/_internal/maker/drafts/decide-many"
     && !/^\/_internal\/maker\/queue\/[^/]+\/withdraw$/.test(p)
     && p !== "/_internal/maker/order-again" && p !== "/_internal/maker/words" && p !== "/_internal/maker/fixture-check"
@@ -927,6 +927,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     && !/^\/_internal\/maker\/customer-reading\/[A-Za-z0-9%._-]{3,160}$/.test(p)
     && !/^\/_internal\/maker\/(reward-of|customer-of)\/[A-Z][A-Z0-9-]{2,24}$/.test(p)
     && p !== "/_internal/maker/turned"
+    && p !== "/_internal/maker/week"
     && p !== "/_internal/maker/vendors" && !/^\/_internal\/maker\/vendor-of\/[A-Z][A-Z0-9-]{2,24}$/.test(p)
     && !/^\/_internal\/maker\/drift-preview\/[A-Z][A-Z0-9-]{2,24}\/[a-z]{2,12}\/-?[0-9]{1,3}$/.test(p)
     && !/^\/_internal\/maker\/orders\/[0-9]{14}-[a-z0-9]{1,8}\/(preview|accept|offer|withdraw|handed|cash|received|again|amend|notfound|move|restate|lower|take|hold)$/.test(p))
@@ -1168,6 +1169,22 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     const reading = vendorAt ? vendorReading(read, vendorAt[1], today) : vendorList(read, today);
     return reading.error ? json({ ok: false, error: reading.error }, 400) : json({ ok: true, reading });
   }
+  if (p === "/_internal/maker/week") {
+    /* 18 Dec 2026 (Wave 1, item 4): THE WEEK for Salt Admin, eight weeks of each book and all, against his targets; read off the mirror, the
+       Counter's turned-away cut and the targets in KV. Nothing is written and nothing is priced */
+    if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
+    if (!env.SALT_LEDGER || !env.SALT_QUEUE) return json({ ok: false, error: "The Desk queue and mirror are required." }, 503);
+    const book = await readBook(env.SALT_LEDGER);
+    if (!book.version) return json({ ok: false, error: "The mirror is being seeded." }, 503);
+    const today = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
+    const since = new Date(Date.parse(today + "T00:00:00Z") - 63 * 86400000).toISOString().slice(0, 10);
+    const [listed, targets] = await Promise.all([listTurned(env, since), targetsGet(env.SALT_QUEUE)]);
+    /* the turned-away line says Not measured where the Counter cannot be read; the rest stands */
+    const reading = makerWeek(book, listed.ok ? listed.rows : [], targets, today);
+    if (reading.error) return json({ ok: false, error: reading.error }, 503);
+    if (!listed.ok) reading.turnedUnread = true;
+    return json({ ok: true, reading });
+  }
   if (p === "/_internal/maker/turned") {
     /* 18 Dec 2026 (Wave 1, item 1): turned-away demand and the pre-orders for Salt Admin, the last 30 days, read off the Counter's order book
        (cut there to codes and figures) and the mirror; nothing is written and nothing is priced */
@@ -1322,7 +1339,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     return json({ ok: true, again, whole });
   }
   if (p === "/_internal/maker/inputs/offset"
-    || /^\/_internal\/maker\/inputs\/(stock-count|sale|purchase|tier-set|partner|edit|house-sizes|hush|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.test(p)) {
+    || /^\/_internal\/maker\/inputs\/(stock-count|sale|purchase|tier-set|partner|edit|house-sizes|hush|targets|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.test(p)) {
     let body;
     try {
       const text = await request.text();
@@ -1381,6 +1398,17 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
         return json({ ok: false, error: "That input is already being recorded. Retry the original request." }, 409);
       await hushPut(env.SALT_QUEUE, made.id, made.until, made.today);
       const response = { ok: true, hushed: made.id, until: made.until };
+      await makerRequestFinish(env.SALT_LEDGER, body.at, fingerprint, response);
+      return json(response);
+    }
+    if (operation === "targets") {
+      /* his weekly targets in KV, written once per request id: no queue entry, no draft, no fold (Wave 1, item 4) */
+      const made = makerTargets(body, book);
+      if (made.error) return json({ ok: false, ...made }, 400);
+      if (!await makerRequestClaim(env.SALT_LEDGER, body.at, operation, fingerprint))
+        return json({ ok: false, error: "That input is already being recorded. Retry the original request." }, 409);
+      const targets = await targetsPut(env.SALT_QUEUE, made.book, made.marginRM, made.at);
+      const response = { ok: true, targets };
       await makerRequestFinish(env.SALT_LEDGER, body.at, fingerprint, response);
       return json(response);
     }
@@ -3223,7 +3251,7 @@ export default {
     if ((p === "/queue" || /^\/queue\/[^/]+\/withdraw$/.test(p) || p === "/ledger" || p.startsWith("/ledger/")
       || p === "/drafts" || p.startsWith("/drafts/")
       || p === "/book/page"   /* S5d: the Book's view is the whole ledger, cost and margin included */
-      || p === "/orders" || p.startsWith("/orders/") || p === "/stmt-users" || p === "/bulletin" || p === "/expected" || p === "/quotes" || p === "/calendar" || p === "/hush"
+      || p === "/orders" || p.startsWith("/orders/") || p === "/stmt-users" || p === "/bulletin" || p === "/expected" || p === "/quotes" || p === "/calendar" || p === "/hush" || p === "/targets"
       || p.startsWith("/claims/")   /* S6: a claim against an account, read and answered like an order */
       || p === "/threads" || p.startsWith("/threads/")   /* Step 7: an account's thread, read and answered like an order's */
       || p === "/vault/addr" || p === "/vault/pair" || p === "/geo/expand"   /* F14: an exact point is more than a name, and a short link opened is his */
@@ -3402,6 +3430,12 @@ export default {
       const fault = extra ? "A hush carries only id, until and clear." : hushFault(b.id, b.clear === true ? null : until, today);
       if (fault || b.clear !== undefined && b.clear !== true) return json({ ok: false, error: fault || "clear is true or absent" }, 400);
       return json({ ok: true, hush: await hushPut(env.SALT_QUEUE, b.id, until, today, b.clear === true) });
+    }
+    /* Wave 1, item 4: his weekly targets, the store Salt Admin's Target writes, for the Desk's own Week */
+    if (p === "/targets") {
+      if (!env.SALT_QUEUE) return json({ ok: false, error: "the Desk queue is required" }, 503);
+      if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
+      return json({ ok: true, targets: await targetsGet(env.SALT_QUEUE) });
     }
     if (p === "/orders") {
       if (m !== "GET") return json({ ok: false, error: "method not allowed" }, 405);

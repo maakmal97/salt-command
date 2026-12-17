@@ -783,6 +783,17 @@ export async function auditStates({ pageWork }) {
     await se.click(byAct(se.d, "ledger.open", "row-1")); await se.work.quiet();
     states.push(["a Ledger row open in the sale form", actAudit(se.d)]);
   } finally { se.w.close(); }
+  /* 18 Dec 2026 (Wave 1, item 4): Stock by book draws the week, its Weekly target three controls */
+  const wkStock = { ok: true, today: "2026-12-18", books: { salt: { shelf: 3, free: 1, commit: 2, coverDays: 7, transit: 0, light: "amber" } }, by: {} };
+  const wkRow = (week, partial) => ({ week, partial, units: null, revenue: 100, margin: 40, noCost: 0, cashIn: 90, undatedPays: 0, cover: null, turned: { orders: 0, units: null }, fresh: 0, lapsed: 0, freshCodes: [], lapsedCodes: [] });
+  const wkReading = { today: "2026-12-18", weeks: ["2026-12-14", "2026-12-07"], days: 5, books: { salt: [wkRow("2026-12-14", true), wkRow("2026-12-07", false)] },
+    all: [wkRow("2026-12-14", true), wkRow("2026-12-07", false)], targets: { v: 1, at: null, books: {}, all: null }, against: { salt: null, all: null }, wow: { all: null, salt: null } };
+  const wk = await richOwnerPage({ pageWork, extra: (route) => (route === "/all/maker/stock" ? wkStock : route === "/all/maker/week" ? { ok: true, reading: wkReading } : undefined) });
+  try {
+    await wk.work.quiet();
+    await wk.click(byAct(wk.d, "nav.needs")); await wk.work.quiet(); await wk.work.quiet();
+    states.push(["Stock by book with the week", actAudit(wk.d)]);
+  } finally { wk.w.close(); }
   /* 17 Dec 2026, one Messages tab: an order's conversation is opened in Messages, its box, quick replies and moves drawn there */
   const mt = await richOwnerPage({ pageWork });
   try {

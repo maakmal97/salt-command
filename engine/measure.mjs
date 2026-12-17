@@ -102,7 +102,97 @@ function turnedAway(rows,lost,opts){
   pres.sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0);
   return {rows:out,preOrders:pres,byBook,pre};
 }
-return {median,leadTally,vendorLead,leadDefault,turnedAway};
+/* W1-C, ITEM 4: ONE WEEKLY SCORECARD ACROSS THE BOOKS (his pick of 17 Dec 2026). A week is Monday to Sunday by the Kuala Lumpur day the
+   book writes; the current week is shown part-way and says so (`partial`, `days`). Each line is defined once, here:
+   units     handed over in the week (deliveredOn, else the order's day), not cancelled, rewards and goodwill apart;
+   revenue   the goods RM (txGoods) of orders dated in the week, not cancelled, no reward, no goodwill;
+   margin    revenue less each order's stamped cost, an order with no cost left out and counted (`noCost`);
+   cashIn    every Payment step by its own day, the rest of an order's cash on paidOn (else its day, counted `undatedPays`); a refund paid in
+             the week comes off All (a refund names no book);
+   cover     the stock cover the Desk measured today, for the current week only; a past week was not kept (null);
+   turned    W1-B's turned-away rows, by the day each was turned away;
+   fresh     owner codes whose first order ever, on any book, falls in the week (each book counts the codes that bought from it then);
+   lapsed    owner codes with two or more orders whose last reached 45 days old inside the week (a book reads its own orders).
+   Units are never summed across books: All sums RM and counts and leaves units and cover null. The margin is the stamped cost only:
+   no COGS, no Floor (rule 1). */
+const LAPSE_DAYS=45;
+const dayMs=d=>Date.parse(String(d||'')+'T00:00:00Z');
+const isDay=d=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(d||''))&&Number.isFinite(dayMs(d));
+const addDays=(d,n)=>new Date(dayMs(d)+n*86400000).toISOString().slice(0,10);
+/* the Monday of a day (YYYY-MM-DD), or of a moment's Kuala Lumpur day */
+function weekOf(day){
+  const d=isDay(day)?String(day):klDayOf(day);
+  if(!d)return '';
+  const wd=(new Date(dayMs(d)).getUTCDay()+6)%7;   /* Monday 0 */
+  return addDays(d,-wd);
+}
+const r2=n=>+(+n||0).toFixed(2),r3=n=>+(+n||0).toFixed(3);
+const isGift=s=>!!(s.goodwill||s.rewardOf||s.loyal);
+function blank(week,partial){return {week,partial,units:0,revenue:0,margin:0,noCost:0,cashIn:0,undatedPays:0,cover:null,turned:{orders:0,units:0},fresh:0,lapsed:0,freshCodes:[],lapsedCodes:[]};}
+function weekScore(book,extras,today,opts){
+  const b=book||{},x=extras||{},o=opts||{},n=Math.max(1,Math.min(26,+o.weeks||8));
+  const sales=(b.sales||[]).filter(s=>s&&typeof s==='object');
+  const books=Array.isArray(b.PROD_ORDER)&&b.PROD_ORDER.length?b.PROD_ORDER.slice():['salt'];
+  const now=weekOf(today),weeks=[];
+  for(let i=0;i<n;i++)weeks.push(addDays(now,-7*i));
+  const oldest=weeks[weeks.length-1],partDays=Math.round((dayMs(today)-dayMs(now))/86400000)+1;
+  const rows={},all={};
+  books.forEach(p=>{rows[p]={};weeks.forEach(w=>{rows[p][w]=blank(w,w===now);});});
+  weeks.forEach(w=>{all[w]=blank(w,w===now);all[w].units=null;all[w].turned.units=null;});
+  const at=(p,day)=>{const w=weekOf(day);return w&&w>=oldest&&day<=today&&rows[p]&&rows[p][w]?rows[p][w]:null;};
+  const atAll=day=>{const w=weekOf(day);return w&&w>=oldest&&day<=today?all[w]||null:null;};
+  const prod=s=>s.product||'salt';
+  sales.forEach(s=>{
+    const p=prod(s);
+    if(!s.cancelled&&!isGift(s)){
+      const hand=s.deliveredOn||s.date,c=at(p,hand),mv=+s.deliveredQty||0;
+      if(c&&mv>0)c.units=r3(c.units+mv);
+      const r=at(p,s.date),a=atAll(s.date),g=E.txGoods(s),cost=s.cost;
+      [r,a].forEach(t=>{if(!t)return;t.revenue=r2(t.revenue+g);
+        if(typeof cost==='number'&&Number.isFinite(cost))t.margin=r2(t.margin+g-cost);else t.noCost++;});
+    }
+    /* cash: each Payment step on its own day, the rest of the order's cash on its paid day */
+    const steps=(s.amend||[]).filter(a=>a&&!a.undone&&+a.cash>0.0001);
+    let stepped=0;
+    steps.forEach(a=>{const d=isDay(a.date)?a.date:s.date;stepped+=+a.cash;[at(p,d),atAll(d)].forEach(t=>{if(t)t.cashIn=r2(t.cashIn+(+a.cash));});});
+    const rest=r2((+s.cash||0)-stepped);
+    if(rest>0.004){const d=s.paidOn||s.date;[at(p,d),atAll(d)].forEach(t=>{if(!t)return;t.cashIn=r2(t.cashIn+rest);if(!s.paidOn)t.undatedPays++;});}
+  });
+  (b.customerRefunds||[]).forEach(f=>{if(!f||!f.paidOn)return;const t=atAll(f.paidOn);if(t)t.cashIn=r2(t.cashIn-(+f.amount||0));});
+  /* turned away, by the day it was turned away */
+  (Array.isArray(x.turned)?x.turned:[]).forEach(r=>{if(!r||!r.day)return;
+    const c=at(r.product,r.day),a=atAll(r.day);if(c){c.turned.orders++;c.turned.units=r3(c.turned.units+(+r.units||0));}if(a)a.turned.orders++;});
+  /* cover: today's, for the current week */
+  const cov=x.cover&&typeof x.cover==='object'?x.cover:{};
+  books.forEach(p=>{const v=cov[p];if(Number.isFinite(v))rows[p][now].cover=v;});
+  /* new and lapsed, by owner code */
+  const live=sales.filter(s=>!s.cancelled&&isDay(s.date)&&typeof s.customer==='string');
+  const codeOf=s=>E.ownerCode(s.customer),first={};
+  live.slice().sort((a,c)=>a.date<c.date?-1:a.date>c.date?1:0).forEach(s=>{const k=codeOf(s);if(!(k in first))first[k]=s.date;});
+  const pushCode=(t,list,k)=>{if(t[list].indexOf(k)<0)t[list].push(k);};
+  live.forEach(s=>{const k=codeOf(s);if(first[k]!==s.date)return;const w=weekOf(s.date),c=at(prod(s),s.date),a=atAll(s.date);
+    if(c)pushCode(c,'freshCodes',k);if(a&&w)pushCode(a,'freshCodes',k);});
+  const lapse=(list,target)=>{const by={};list.forEach(s=>{const k=codeOf(s);(by[k]=by[k]||[]).push(s.date);});
+    Object.keys(by).forEach(k=>{const ds=by[k];if(ds.length<2)return;const last=ds.slice().sort().pop(),d=addDays(last,LAPSE_DAYS),t=target(d);if(t)pushCode(t,'lapsedCodes',k);});};
+  books.forEach(p=>lapse(live.filter(s=>prod(s)===p),d=>at(p,d)));
+  lapse(live,atAll);
+  const fin=t=>{t.freshCodes.sort();t.lapsedCodes.sort();t.fresh=t.freshCodes.length;t.lapsed=t.lapsedCodes.length;return t;};
+  const out={today,weeks,days:partDays,books:{},all:weeks.map(w=>fin(all[w]))};
+  books.forEach(p=>{out.books[p]=weeks.map(w=>fin(rows[p][w]));});
+  /* against his target: weekly gross margin, RM (his default Q2); a target of 0 or none divides nothing */
+  const tg=x.targets&&typeof x.targets==='object'?x.targets:{},against={};
+  const one=(list,t)=>{const m=t&&Number.isFinite(+t.marginRM)&&+t.marginRM>0?+t.marginRM:null;
+    return m==null?null:{marginRM:m,pct:Math.round(list[0].margin/m*100),lastPct:list[1]?Math.round(list[1].margin/m*100):null};};
+  books.forEach(p=>{against[p]=one(out.books[p],tg.books&&tg.books[p]);});
+  against.all=one(out.all,tg.all);
+  out.against=against;
+  /* week on week: whole weeks only, the last one against the one before */
+  const wow=list=>list.length>2&&list[2].margin?Math.round((list[1].margin-list[2].margin)/Math.abs(list[2].margin)*100):null;
+  out.wow={all:wow(out.all)};books.forEach(p=>{out.wow[p]=wow(out.books[p]);});
+  return out;
+}
+
+return {median,leadTally,vendorLead,leadDefault,turnedAway,weekOf,weekScore,LAPSE_DAYS};
 })();
 
 export default MEASURE_ENGINE;
