@@ -126,7 +126,7 @@ export async function run({ ok, pageWork }) {
         ran.push(cmd);
         if (cmd !== "ledger.mjs") return "";
         if (throwOn && ran.filter((x) => x === "ledger.mjs").length === throwOn) { const e = new Error("the extract failed with figures 12.5 in it"); e.code = "E_FAIL"; throw e; }
-        writeFileSync(join(root2, "ledger", "ledger.json"), J({ v: "v1", ledger: { PRICING: { v: "x" }, FORECAST: { today: fday, books: { salt: { d7: 20, use7: 22 } } },
+        writeFileSync(join(root2, "ledger", "ledger.json"), J({ v: "v1", ledger: { PRICING: { v: "x" }, FORECAST: { today: fday, books: { salt: { d7: 20, use7: 22 } } },   /* book-read-ok: a fake workspace in a temp folder */
           FORECAST_LOG: { weeks: forecastKept(join(root2, "ledger", "forecast-log.json")) } } }));
         return "";
       };
@@ -208,7 +208,7 @@ export async function run({ ok, pageWork }) {
         if (p === "/book/derived") { const d = JSON.parse(init.body).derived; posts.push(Object.keys(d)); return "FORECAST" in d ? Response.json({ ok: false, error: "FORECAST is not a derived document" }, { status: 400 }) : Response.json({ ok: true, changed: 1 }); }
         return Response.json({ ok: false }, { status: 404 });
       };
-      const run = (cmd) => { if (cmd === "ledger.mjs") writeFileSync(join(root4, "ledger", "ledger.json"), J({ v: "v1", ledger: { PRICING: { v: "x" }, FORECAST: { today: "2026-12-30", books: {} }, FORECAST_LOG: { weeks: [] } } })); return ""; };
+      const run = (cmd) => { if (cmd === "ledger.mjs") writeFileSync(join(root4, "ledger", "ledger.json"), J({ v: "v1", ledger: { PRICING: { v: "x" }, FORECAST: { today: "2026-12-30", books: {} }, FORECAST_LOG: { weeks: [] } } })); return ""; };   /* book-read-ok: a fake workspace in a temp folder */
       const r = await exportBook({ base: "https://salt.test", env: { SALT_BOOK_KEY: "bk" }, root: root4, fetchImpl, run, now: new Date("2026-12-20T17:00:00.000Z"), tries: 1, wait: 0 });
       ok(r.ok && posts.length === 2 && !posts[0].includes("FORECAST") && posts[1].join() === "FORECAST,FORECAST_LOG" && r.steps.some((x) => /forecast documents were not taken \(HTTP 400\)/.test(x)),
         "D10 a Worker that refuses the forecast documents costs one step line and the export answers ok, the five documents sent first: " + J([r.ok, posts, r.steps]));
