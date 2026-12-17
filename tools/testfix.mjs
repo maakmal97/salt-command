@@ -168,7 +168,7 @@ function fresh(now, u) {
   list.credit = 15; list.creditRows = sales.filter((s) => +s.credit > 0).map((s) => ({ d: s.date, p: s.product, rm: s.credit }));
   const book = { sales, customerRefunds: [] };
   return { v: FIX_VERSION, u, state: "fresh", at: now.toISOString(), code: FIX_CODE, book, live: liveFor(book, FIX_CODE, now, U), prices: list,
-    orders: O, claims: [], refs: [], card, assoc: false, thread: null, pools, bulletin: null, look: "asked", pay: invented() };
+    orders: O, claims: [], card, assoc: false, thread: null, pools, bulletin: null, look: "asked", pay: invented() };
 }
 
 /** The fixture for the moment `now`, in one state: the invented book, the orders, the claims, the links, the card and the rest. */
@@ -383,14 +383,6 @@ export function build(now = new Date(), state = "open", u = TEST_USER) {
   if (W) aclaim(T(0, 1), 45, "transfer");
   aclaim(T(30), 60, "qr", "received", T(29));
 
-  /* HIS GUEST LINKS AS AN ASSOCIATE SEES THEM: one open, one waiting on him, one he declined, one withdrawn. The ids are
-     of a link's shape and are no link: the site answers them with its one shut page */
-  const refs = [
-    { id: "exa2-mpl3", made: T(40), opens: 3, last: T(2) },
-    { id: "exa4-mpl5", made: T(1), opens: 0, approved: false },
-    { id: "exa6-mpl7", made: T(20), opens: 0, approved: false, declined: true },
-    { id: "exa8-mpl9", made: T(50), opens: 1, last: T(45), revoked: true }];
-
   /* AN ASSOCIATE'S CARD, each book's sales progress, the reward on salt alone (a tiered book) */
   const card = { at: now.toISOString(), products: [
     { product: "salt", name: "Salt", unit: "unit", summary: { bought: 1805, soldFor: 270, onward: 1, introduced: 530, referred: 2 },
@@ -407,7 +399,7 @@ export function build(now = new Date(), state = "open", u = TEST_USER) {
 
   const book = { sales, customerRefunds: [] };
   return { v: FIX_VERSION, u, state, at: now.toISOString(), code: FIX_CODE, book, live: liveFor(book, FIX_CODE, now, U), prices: list,
-    orders: O, claims, refs, card, assoc: true, thread, pools,
+    orders: O, claims, card, assoc: true, thread, pools,
     bulletin: { lines: ["An example notice: the counter opens late on Friday.", "A second example line: it turns to this one after six seconds."] },
     /* 11 Oct 2026: THE LOOK. A device is asked Night or Tide once, then never; a test account says "asked" in its sealed bundle, so
        the page asks at every sign-in whatever the device holds and the Sheet can be tried again. The setting under Account is the same. */
@@ -530,7 +522,6 @@ export const FEATURES = [
   ["the way on Prices, the newest order's, a delivery with its place (Counter Batch B)", (f) => { const n = f.orders.slice().sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
     return !!n && n.mode === "deliver" && !!String(n.place || "").trim(); }],
   ["This year on Home, off the live statement's lines this year (Counter Batch A)", (f) => !!(f.live && new RegExp('<tr[^>]* data-m="' + new Date(Date.parse(f.at) + 8 * 3600e3).toISOString().slice(0, 4)).test(f.live.body || ""))],
-  ["guest links: open, waiting, declined, withdrawn", (f) => ["open", "waiting", "declined", "withdrawn"].every((s) => f.refs.some((r) => refState(r) === s))],
   ["an associate's card, with a reward", (f) => !!(f.card && f.card.products.some((p) => p.reward) && f.card.products.some((p) => !p.reward))],
   ["first-week orders of people an associate brought in, counted toward their reward (R3, 03 Nov 2026)", (f) => !!(f.card && f.card.products.some((p) => p.reward && +p.reward.r3 > 0))],
   ["the nearest reward on Home, its meter to the next unit (Counter Batch A)", (f) => !!(f.card && f.card.products.some((p) => p.reward && p.reward.next != null))],
@@ -601,7 +592,6 @@ export function missing(all) {
   const names = [...new Set(fs.flatMap((f) => derivedCases(f).map((c) => c[0])))];
   return lines.concat(names.filter((n) => !fs.some((f) => derivedCases(f).some((c) => c[0] === n && c[1]))));
 }
-export const refState = (r) => (r.revoked ? "withdrawn" : r.declined === true ? "declined" : r.approved === false ? "waiting" : "open");
 
 /** The cases the code itself names, each with whether the fixture holds one: a state, a way, a rail, a claim answer. */
 export function derivedCases(f) {
@@ -629,6 +619,6 @@ export async function sealFixture(fix, rec, pass) {
     env: await seal({ v: 1, issued: fix.at.slice(0, 10), statements: [], look: fix.look }),
     prices: Object.assign({ at: fix.prices.at, week: fix.prices.week.monday, digest: fix.prices.digest },
       Object.keys(priceSteps(fix.prices)).length ? { steps: priceSteps(fix.prices) } : {}, await seal(fix.prices)),
-    card: Object.assign({ at: fix.card.at }, await seal(fix.card)), refs: fix.refs, bulletin: fix.bulletin, thread: fix.thread, pools: fix.pools, pay: fix.pay,
+    card: Object.assign({ at: fix.card.at }, await seal(fix.card)), bulletin: fix.bulletin, thread: fix.thread, pools: fix.pools, pay: fix.pay,
     makerBook: fix.book, makerOrders: fix.orders };
 }

@@ -22399,8 +22399,6 @@ async function ordLoad(quiet){
     ORD_OPEN=((r.ok&&j&&j.orders)||[]).concat(((r.ok&&j&&j.claims)||[]).filter(c=>c&&c.kind==='account'&&c.state==='waiting'));
     /* Step 7: and every account's thread, his Chat, each a card of its own, waiting on him while their line is the last */
     ORD_OPEN=ORD_OPEN.concat(((r.ok&&j&&j.threads)||[]).map(thrItem));
-    /* S9 9.8: the rail's foot counts the associate links waiting in Salt Admin: a count, no link and no name */
-    {const f=document.querySelector('.rail .railfoot'),n=r.ok&&j?+j.links||0:null;if(f&&n!==null)f.textContent=n?n+(n===1?' link waits':' links wait')+' in Salt Admin':'';}
     if(r.ok){ORD_READ=true;ORD_AT=Date.now();}
   }catch(e){ ordUnread=NO_REPLY; ORD_OPEN=[]; }
   waitRecount();
