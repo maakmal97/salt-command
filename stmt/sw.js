@@ -25,6 +25,7 @@
  * site has no assets and every byte it serves is generated per request.
  */
 import { WORDS } from "./words.js";
+import { ambPage, OFFLINE_CSP, b64Of } from "./maintenance.js";
 
 /* S13 13.3: THE WORDS ARE THE TABLE'S (stmt/words.js, "news.<kind>" and four more), one table a language; NEWS is
    English's by kind, which is what a wake's kind is checked against. Only the news words travel in the script. */
@@ -40,9 +41,15 @@ export const TEXT_MAX = 200;
 export const NEWS = Object.fromEntries(KINDS.map((k) => [k, WORDS.en["news." + k]]));
 const SW_WORDS = { en: Object.fromEntries(Object.keys(WORDS.en).filter((k) => k.startsWith("news.")).map((k) => [k.slice(5), WORDS.en[k]])) };
 
+/* 18 Dec 2026 (his ask: the Counter as a web app on the Galaxy, offline included): THE PAGE A PHONE WITH NO SIGNAL SEES, in place of the browser's own error. It is
+   written here, in the script, so nothing is fetched or cached to draw it: a heading, a sentence and Try again, and no statement, name or
+   figure; Try again opens the same address afresh. It is answered only where the page's opening could not reach the Worker at all; any answer the Worker gives passes as before. */
+export const OFFLINE_HTML = ambPage(WORDS.en["off.title"], WORDS.en["off.h"], WORDS.en["off.text"], { href: "", text: WORDS.en["off.retry"] });
+
 export function swScript() {
   return `
 var NEWS = ${JSON.stringify(NEWS)}, W = ${JSON.stringify(SW_WORDS).replace(/</g, "\\u003c")};
+var OFF = '${b64Of(OFFLINE_HTML)}', OFF_CSP = ${JSON.stringify(OFFLINE_CSP)};
 var CASES = ${JSON.stringify(CASES)}, TEXT_KINDS = ${JSON.stringify(TEXT_KINDS)}, LINE_KINDS = ${JSON.stringify(LINE_KINDS)}, TEXT_MAX = ${TEXT_MAX};
 /* a banner word, in English */
 function nw(k){ return W.en[k] || ''; }
@@ -57,8 +64,10 @@ function bodyOf(n){
 self.addEventListener('install', function(){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){ e.waitUntil(self.clients.claim()); });
 /* 16 Dec 2026 (a Galaxy offered no install): Chromium browsers, Samsung Internet's install mark and Chrome's own Install among them, offer
-   an install only to a page whose worker handles fetch. A page opened goes to the network exactly as before; nothing is cached */
-self.addEventListener('fetch', function(e){ if (e.request.mode === 'navigate') e.respondWith(fetch(e.request)); });
+   an install only to a page whose worker handles fetch. A page opened goes to the network exactly as before; nothing is cached.
+   18 Dec 2026: and where the network cannot be reached at all, the page above, written here and cached nowhere */
+self.addEventListener('fetch', function(e){ if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(function(){ return offline(); })); });
+function offline(){ var t = atob(OFF), b = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return new Response(b, { status: 200, headers: { 'content-type': 'text/html;charset=utf-8', 'content-security-policy': OFF_CSP, 'cache-control': 'no-store' } }); }
 self.addEventListener('push', function(e){
   var u = new URL(self.location.href).searchParams.get('u') || '';
   var n = null;
