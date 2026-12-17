@@ -53518,6 +53518,12 @@ await (async () => {
   await (await import("./book-state.mjs")).run({ ok });
 })();
 
+section("18 Dec 2026: Rust R2 (b): the engine reads no language tables: its text sorts compare by code unit and klDate shifts eight hours, each equal to what it replaced on every value it meets");
+await (async () => {
+  /* its mutations: ./engine-r2b.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./engine-r2b.mjs")).run({ ok });
+})();
+
 section("17 Dec 2026: Wave 1 W1-A: an expected day on every lot still to arrive, prefilled from the vendor's ordered-ahead lead, on time from the dates, and the reorder point reads that lead");
 await (async () => {
   /* its mutations: ./wave1-a-lead.mutations.json */

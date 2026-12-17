@@ -5151,7 +5151,8 @@ export const OWNER_JS = `
     }catch(e){ return 'This browser would not save it.'; }
   }
   /* the Desk's reasons for Decline and Cancel; delivery only on an order to be delivered */
-  var MAKER_WHY=[['stock','We do not have enough in hand this week.','Out of stock'],['place','We cannot deliver there.','Cannot deliver there'],['price','Our prices have changed.','Prices changed']];
+  /* 17 Dec 2026 (his answer "No" to keeping it): no stock line, since a book with nothing free takes the order as a pre-order (v1615) */
+  var MAKER_WHY=[['place','We cannot deliver there.','Cannot deliver there'],['price','Our prices have changed.','Prices changed']];
   /* 09 Dec 2026 (his yes): a take-back's fixed reasons, the system's Option tiles above its field (makerWhy, as Decline's): [key, the words a tile puts in the field, the tile's title, what is taken back, goods or money].
      Each is a fixed string of this page, never a name, so a reason that is one of them needs no vault (reasonOwn, read by reasonWords) and anything else typed is read against it as before; Other puts nothing in the field. */
   var TAKE_WHY=[['returned','Returned by them.','Returned','goods'],['wrong','Wrong item sent.','Wrong item','goods'],['damaged','Arrived damaged.','Damaged','goods'],['twice','Paid twice.','Paid twice','money'],['refunded','Refunded to them.','Refunded','money'],['other','','Other','']];

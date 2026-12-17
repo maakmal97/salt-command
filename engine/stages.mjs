@@ -239,8 +239,13 @@ export function amendEntry(order, code, figs, was, now, mode) {
 /* V4a (28 Sep 2026): AND ovKey BUILDS IT, from the goods, the carriage and the product the row will carry, so the key
    and the row cannot part: `party|date|amount` on salt, as it always was, and `|product` after it on any other book. */
 export const orderKeyFor = (code, date, total, product, delivery) => POSITION_ENGINE.ovKey({ customer: code, date, total, delivery, product });
-export const klDate = (now) => (now instanceof Date ? now : new Date(now || Date.now()))
-  .toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" });
+/* 18 Dec 2026, Rust R2 (b): the Kuala Lumpur day as the eight-hour shift the engine uses elsewhere, not toLocaleDateString's language
+   and zone tables. Equal on every instant from 1982 to the year 9999 (Malaysia has kept UTC+8 since 01 Jan 1982 and has no summer time); an instant
+   that is no date reads "Invalid Date", as toLocaleDateString's did. */
+export const klDate = (now) => {
+  const t = (now instanceof Date ? now : new Date(now || Date.now())).getTime();
+  return isNaN(t) ? "Invalid Date" : new Date(t + 8 * 36e5).toISOString().slice(0, 10);
+};
 
 /* ---- THE DAY OF THE SALE (plan version 4, part 3c, Fable's F2) -----------------------------------------------------------
  * His stall sale may be dated the day it happened, on his road alone and only with Handed over and paid now, so one day rides
@@ -274,7 +279,7 @@ export function tripOf(o) {
   return "t" + String(h % (10n ** 16n)).padStart(16, "0");
 }
 export const tripLines = (o, orders) => (tripOf(o) ? [o].concat((orders || []).filter((x) => x && x.id !== o.id && x.u === o.u && x.sheet === o.sheet
-  && x.mode === "deliver" && !["cancelled", "declined"].includes(x.status))).sort((a, b) => String(a.id).localeCompare(String(b.id))) : [o]);
+  && x.mode === "deliver" && !["cancelled", "declined"].includes(x.status))).sort((a, b) => POSITION_ENGINE.textOrder(String(a.id), String(b.id))) : [o]);
 export const tripCarrier = (o, orders) => tripLines(o, orders)[0];
 /* the day an order's stages are dated: its own day of the sale, on the day he placed it, else the day of the stage */
 export const dayOf = (order, at) => (onLive(order, at) ? order.on : klDate(at));
@@ -1133,7 +1138,7 @@ export function importPlan(book, ctx) {
     }
     got.forEach((g) => orders.push(g.order));
   }
-  orders.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  orders.sort((a, b) => POSITION_ENGINE.textOrder(String(a.id), String(b.id)));
   return { orders, refused };
 }
 
