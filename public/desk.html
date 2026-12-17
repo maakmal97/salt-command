@@ -223,7 +223,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="3bd18c3fd8828622";
+var SALT_BUILD_ID="aa6b30f36f88290e";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -7021,7 +7021,7 @@ function loyaltyWalk(book,id,today){
     units=+(units+q).toFixed(4);
     while(units>=sch.every-1e-9){units=+(units-sch.every).toFixed(4);earned++;crossings.push({rid:s.rid,day});}
   });
-  const on=today||new Date(Date.now()+8*36e5).toISOString().slice(0,10),why=pausedOn(on);
+  const on=today||new Date(now()+8*36e5).toISOString().slice(0,10),why=pausedOn(on);
   return {walks:true,every:sch.every,since:sch.since,earned,units:+units.toFixed(2),next:Math.max(0,Math.min(1,+(units/sch.every).toFixed(4))),
     paused:!!why,why:why||null,crossings,rows:read};
 }
@@ -7371,6 +7371,15 @@ function txUnpaidSince(s){
    localeCompare, which reads the runtime's language tables (ICU) and so could not be carried into the compiled engine without them. Every
    value these sorts meet is an ISO day or an order id (digits, lower-case letters and dashes at fixed places), on which the two agree: the
    suite proves it on every such value in the book's history and the fixtures ("18 Dec 2026: Rust R2 (b)"). */
+/* 18 DEC 2026, RUST R2 (c): ONE CLOCK. Every read of the present inside the engine goes through now(), the wall clock's milliseconds
+   unless setNow has fixed it (a number of milliseconds, a Date or an ISO instant with its zone, since one without is read in the host's;
+   null gives the wall clock back; a figure past the last day a Date can hold is refused). Nothing but a test sets it: in a Worker one
+   isolate serves many requests, so a set clock would hold for all of them (the R2 (c) section refuses a setNow( outside engine/ and test/). The compiled engine
+   keeps no clock of its own: its host hands it this one figure. A caller that passes its own instant is read as before. */
+let NOW_AT=null;
+function now(){return NOW_AT!=null?NOW_AT:Date.now();}
+function setNow(t){const was=NOW_AT,v=t==null?null:new Date(t instanceof Date?t.getTime():t).getTime();
+  if(v!=null&&!isFinite(v))throw new Error('setNow: not an instant');NOW_AT=v;return was;}
 function textOrder(a,b){return a<b?-1:a>b?1:0;}
 function txHandSteps(s){
   const phys=txPhys(s);
@@ -8903,7 +8912,7 @@ function renameInBook(book,pairs){
   walk(book);return n;
 }
 
-return {textOrder:textOrder,coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,partnerGate:partnerGate,overMedian:overMedian,friendDay:friendDay,friendRow:friendRow,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,CONTACT_KINDS:CONTACT_KINDS,CONTACT_WORDS:CONTACT_WORDS,contactFault:contactFault,contactRow:contactRow,contactDraftRow:contactDraftRow,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
+return {now:now,setNow:setNow,textOrder:textOrder,coverPlan:coverPlan,TIP_ID:TIP_ID,offsetFor:offsetFor,ledgerAmendmentEntry:ledgerAmendmentEntry,inputConsumesResource:inputConsumesResource,inputResource:inputResource,rewardAccount:rewardAccount,partnerGate:partnerGate,overMedian:overMedian,friendDay:friendDay,friendRow:friendRow,rewardWalk:rewardWalk,R3_DAYS:R3_DAYS,r3Link:r3Link,r3Until:r3Until,r3In:r3In,r3Of:r3Of,loyaltyWalk:loyaltyWalk,loyalScheme:loyalScheme,cadenceOf:cadenceOf,rewardIsAssociate:rewardIsAssociate,standDown:standDown,rewardOpening:rewardOpening,rewardCut:rewardCut,rewardStep:rewardStep,rewardScheme:rewardScheme,rewardRid:rewardRid,entryReservationFault:entryReservationFault,rewardMargin:rewardMargin,rewardUnits:rewardUnits,stockCountEntry:stockCountEntry,tradeEntry:tradeEntry,tierSetEntry:tierSetEntry,loanEntry:loanEntry,repaymentEntry:repaymentEntry,giftEntry:giftEntry,redeemEntry:redeemEntry,rebateOffsetEntry:rebateOffsetEntry,addIdEntry:addIdEntry,partnerEntry:partnerEntry,editEntry:editEntry,editRefunds:editRefunds,CONTACT_KINDS:CONTACT_KINDS,CONTACT_WORDS:CONTACT_WORDS,contactFault:contactFault,contactRow:contactRow,contactDraftRow:contactDraftRow,MARKET_KINDS:MARKET_KINDS,marketEditEntry:marketEditEntry,klDayOf:klDayOf,renameEntry:renameEntry,placeEntry:placeEntry,txPrice:txPrice,txOwed:txOwed,txPaid:txPaid,txCost:txCost,txUnitCost:txUnitCost,txDeliv:txDeliv,txPhys:txPhys,txEffDeliv:txEffDeliv,txAdvance:txAdvance,txWrittenOff:txWrittenOff,txUnpaidSince:txUnpaidSince,txHandSteps:txHandSteps,writeOffDay:writeOffDay,payDelays:payDelays,lateOffer:lateOffer,
         txDeferUnits:txDeferUnits,txPendUnits:txPendUnits,txPendUnitsRaw:txPendUnitsRaw,txPendRM:txPendRM,txStat:txStat,txDates:txDates,txGoods:txGoods,closeGoods:closeGoods,
         poRecvUnits:poRecvUnits,poCash:poCash,poLive:poLive,poOwed:poOwed,poRate:poRate,poOpenUnits:poOpenUnits,supplierLosses:supplierLosses,poStat:poStat,provRate:provRate,saleProvRate:saleProvRate,saleLadder:saleLadder,saleProvSince:saleProvSince,SALE_FULL_DAYS:SALE_FULL_DAYS,
         daysBetween:daysBetween,dayAge:dayAge,walk:walk,lotAlloc:lotAlloc,stockBasis:stockBasis,latestCogs:latestCogs,lotRate:lotRate,lotLead:lotLead,lotMark:lotMark,lotShort:lotShort,lotOnTime:lotOnTime,vendorStats:vendorStats,vendorDeliveries:vendorDeliveries,coverStats:coverStats,restockPlan:restockPlan,commitments:commitments,LIGHT_DAYS:LIGHT_DAYS,restockLight:restockLight,restockSupply:restockSupply,
@@ -13851,7 +13860,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1618","d":"18 Dec 2026","t":"AN EXPECTED DAY ON EVERY LOT STILL TO ARRIVE","n":["<b>Wave 1, item 2.</b> Log a purchase now fills in Expected from how many days that vendor's lots ordered ahead have taken to arrive, for that book where it has one, else the vendor's, else the book's. It fills it only when that lead is measured and the day has not passed; otherwise the field stays empty and says why. A day he types is never changed.","<b>On time from the dates.</b> A lot with an expected day is on time when it arrived on or before it; the On time or Late tile is no longer asked for such a lot, and a mark he set earlier still counts where no dates exist.","<b>Reorder point reads the measured lead.</b> The restock check uses the quote supplier's ordered-ahead lead where one is measured. Oil's lead moves from 1 to 5 days and gas's from 1 to 5 days, so their reorder points rise. No price, Floor or Median moves (checked on the frozen book)."]}];
+const evolution=[{"v":"v1619","d":"18 Dec 2026","t":"AN EXPECTED DAY ON EVERY LOT STILL TO ARRIVE","n":["<b>Wave 1, item 2.</b> Log a purchase now fills in Expected from how many days that vendor's lots ordered ahead have taken to arrive, for that book where it has one, else the vendor's, else the book's. It fills it only when that lead is measured and the day has not passed; otherwise the field stays empty and says why. A day he types is never changed.","<b>On time from the dates.</b> A lot with an expected day is on time when it arrived on or before it; the On time or Late tile is no longer asked for such a lot, and a mark he set earlier still counts where no dates exist.","<b>Reorder point reads the measured lead.</b> The restock check uses the quote supplier's ordered-ahead lead where one is measured. Oil's lead moves from 1 to 5 days and gas's from 1 to 5 days, so their reorder points rise. No price, Floor or Median moves (checked on the frozen book)."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -14020,7 +14029,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='18 Dec 2026, 02:34 KL';
+const LAST_UPDATED='18 Dec 2026, 03:00 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
