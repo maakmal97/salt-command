@@ -319,6 +319,7 @@ jobs:
           # (2) both leave export at 0, and neither turns this step red.
           export=0
           if [ -n "${OPEN_BOOK:-}" ] && [ "${{ steps.source.outputs.mode }}" != "book" ]; then echo "::error::open_book opens a book on the live Book, and the Book is not the source of the ledger: nothing is opened."; exit 1; fi
+          if [ "${{ inputs.mint_pool }}" = "true" ] && [ "${{ steps.source.outputs.mode }}" != "book" ]; then echo "::error::mint_pool runs in the day's export on the live Book, and the Book is not the source of the ledger: no spare account is minted."; exit 1; fi
           if [ "${{ steps.source.outputs.mode }}" = "book" ]; then
             if [ "${{ inputs.export }}" = "true" ] || [ -n "${OPEN_BOOK:-}" ] || [ "${{ inputs.mint_pool }}" = "true" ]; then export=1
             elif [ "${{ github.event_name }}" = "schedule" ] && node tools/day-export.mjs --due; then export=1; fi
@@ -468,8 +469,8 @@ jobs:
       # the deploy and the publish, which carry the new spares in this same run. The pool is topped back up to fifty once fewer than ten are
       # free (--if-low), sealed with STMT_KEY and STMT_MASTER, no plain password written, and committed as the runner; a dispatch with
       # `mint_pool` tops up whatever the count. Without the master in the repo's secrets it says so and mints none. A failure puts the
-      # checkout back where it was and never stops the run (continue-on-error): the publish goes ahead on git's own spares, and Salt Admin
-      # says when they run low. A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch `mint_pool` and read the step list.
+      # checkout back where it was and never stops the run (continue-on-error, a dispatch too, so its export still deploys and publishes):
+      # the run stays green and the step's own annotation is the only word of it, so read the step list; Salt Admin says when they run low. A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch `mint_pool` and read the step list.
       - name: Top up the spare accounts
         if: steps.plan.outputs.export == '1'
         continue-on-error: true
@@ -487,7 +488,7 @@ jobs:
             exit 0
           fi
           before=$(git rev-parse HEAD)
-          trap 'git reset -q --hard "$before"; git clean -fdq statements/; echo "::warning::The spare accounts were not topped up; the checkout is back at $before and the run goes on."' ERR
+          trap 'git rebase --abort 2>/dev/null || true; git reset -q --hard "$before"; git clean -fdq statements/; echo "::warning::The spare accounts were not topped up; the checkout is back at $before and the run goes on."' ERR
           git config user.name  "salt-command accounts"
           git config user.email "noreply@github.com"
           if [ "${MINT_POOL:-}" = "true" ]; then node tools/stmt-account.mjs --pool; else node tools/stmt-account.mjs --pool --if-low; fi

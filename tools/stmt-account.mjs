@@ -10,9 +10,10 @@
  * nothing behind it, and could not sign in at all until the next monthly run. Two were in exactly
  * that state when this was written.
  *
- * WHERE IT MAY RUN. The laptop, and nowhere else, for the same reason stmt-seal.mjs does:
- * statements/_secrets.json holds the content key and, beside it, the master; CI holds STMT_KEY and
- * not the master, and a password nobody can hand over is not an account. Everything it writes is a
+ * WHERE IT MAY RUN. The account mint (--mint), the laptop, and nowhere else, for the same reason
+ * stmt-seal.mjs does: statements/_secrets.json holds the content key and, beside it, the master, and
+ * the mint writes each password in the clear beside it for Send. The pool (--pool) also runs in the
+ * cloud since 18 Dec 2026, below. Everything it writes is a
  * committed file, so the next publish picks it up with no further step. v771: the master is read
  * from that file, with an environment variable of either name overriding it, which is the rule every
  * other tool here follows; v707 read the environment alone and refused a laptop that already had it.
@@ -88,10 +89,11 @@ export function whoIsStuck(root, opts = {}) {
 /* v767, his instruction of 21 Sep 2026: AN ID ADDED IS AN ACCOUNT, WITHOUT BEING ASKED.
  *
  * WHERE IT CAN RUN, stated rather than wished. An account is a record sealed under the CONTENT KEY,
- * which lives in statements/_secrets.json, with a password sealed under HIS master; neither may
- * reach the cloud (rule 2). So the fold that mints the USERNAME in CI cannot mint the ACCOUNT behind
- * it, and this is not a limitation to engineer around: it is the posture that keeps a stranger with
- * the runner's secrets from opening every statement on the site.
+ * which lives in statements/_secrets.json, with a password sealed under HIS master. So the fold that
+ * mints the USERNAME in CI does not mint the ACCOUNT behind it. Since 18 Dec 2026 (the laptop lost)
+ * a new ID is bound to a SPARE at the next publish instead, and the spares are topped up by the
+ * day's export where he has saved STMT_MASTER as a GitHub Actions secret (mintPool, below); this
+ * sweep, which writes plain passwords, stays the laptop's.
  * SO THE LAPTOP'S OWN CHAIN DOES IT, on every run, and the gap closes at the next update rather than
  * at the next monthly issue. Where the master is not in the environment it names exactly who is
  * stuck and the one command; it does not stop the run, because an update held over an account is a
@@ -242,6 +244,10 @@ export async function mintAccounts(root, opts = {}) {
   const here = resolve(root);
   const check = !!opts.check;
   const out = { minted: [], named: [], skipped: [], failed: [], wrote: 0 };
+  /* 18 Dec 2026: THE ACCOUNT MINT STAYS THE LAPTOP'S. It writes each password in the clear for Send, which no runner may hold;
+     openIssue now lets the cloud through for the pool, so this mint refuses there itself, before anything is read or written. */
+  if (!existsSync(join(here, "_secrets.json")))
+    throw new Error("the account mint runs on the laptop, where statements/_secrets.json is; the cloud mints spares only (--pool): nothing was written");
   const { key, master, issue, kvDir, kvNames, issueDate } = await openIssue(here);
 
   const usersFile = join(here, "_users.json");
@@ -363,7 +369,9 @@ export function poolHold(rows) {
 }
 function unexportedRoster() {
   const sql = "SELECT row FROM draft WHERE status='approved' AND committed_at IS NULL AND collection='roster'";
-  const r = againIfLapsed(() => spawnSync("npx", ["wrangler", "d1", "execute", "salt_ledger", "--remote", "--json", ...commandArgs(sql)], { cwd: REPO, shell: true, encoding: "utf8" }));
+  /* the read needs neither secret, so wrangler is not handed them: in the cloud both are in this process's environment */
+  const env = { ...process.env }; delete env.STMT_KEY; delete env.STMT_MASTER;
+  const r = againIfLapsed(() => spawnSync("npx", ["wrangler", "d1", "execute", "salt_ledger", "--remote", "--json", ...commandArgs(sql)], { cwd: REPO, shell: true, encoding: "utf8", env }));
   return d1Rows({ code: r.status, out: r.stdout || "" });
 }
 

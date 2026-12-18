@@ -9484,7 +9484,7 @@ export const OWNER_JS = `
   function poolNeed(n){
     var t=n===0?'No ready accounts left':n+' ready account'+(n===1?'':'s')+' left';
     return item('watch','watch','Accounts','x:pool', sheetAt||'', {who:'Accounts', title:t, what:t, counts:false,
-      why:'A walk-in takes one at Add ID. The export each night makes fifty again; if this stays, the passphrase is missing from GitHub.', open:(wide()?function(){}:null)});
+      why:'A walk-in takes one at Add ID. The export each night makes fifty again; if this stays, read that run: the passphrase may be missing from GitHub.', open:(wide()?function(){}:null)});
   }
   /* 13 Nov 2026 (the price band's version 3, the customers): one FYI line says the week's new buyers, read off the Desk's catalogue. Nothing here prices.
      16 Nov 2026, his word "Remove it": NO CARD FOR THE REGULARS due, late or lapsed. It asked nothing of him: the reminder wakes them by itself (stmt/remind.js),

@@ -103,7 +103,9 @@ before the deploy and the publish, which carry the new spares in the same run. `
 a batch is minted about once a month. It needs `STMT_KEY` and `STMT_MASTER` both as repository secrets, the master saved by him in
 the repo's settings; without the master the step says so and mints none, and Salt Admin's Accounts card stays. No
 `_secrets.json` exists there and no plain password is written: each spare's password lives only as its `pwMaster`, which Salt Admin
-opens. A failure puts the checkout back and never stops the run. A dispatch with `mint_pool` tops up at once, whatever the count.
+opens. A failure puts the checkout back and never stops the run, so the run stays green and the step's annotation is the only word
+of it: read the step list. A dispatch with `mint_pool` tops up at once, whatever the count (on the live Book only). The account
+mint (`--mint`), which writes plain passwords for Send, refuses in the cloud.
 **The fold binds them, never Salt Admin**: at Add ID a registration takes the next free spare as its
 username (`registerAccounts` in `tools/fold.mjs`, one line in `_users.json`, no key needed), and the
 publish in the same run seals the live statement and price list into it, so a walk-in signs in within

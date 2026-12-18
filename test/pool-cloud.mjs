@@ -7,9 +7,12 @@
  *   P4  a top-up is due only while fewer than POOL_LOW spares are free (poolDue)
  *   P5  the command line's --if-low stands down while the pool has room, needing no secret and minting nothing, and goes on once it is low
  *   P6  the day's export tops the pool up in cloud-commit.yml after the export and before the deploy and the publish, without stopping the
- *       run on a failure, and STMT_MASTER reaches that one step and no other step of any workflow
+ *       run on a failure, and STMT_MASTER reaches that one step and no other step of any workflow; without both secrets it stands down,
+ *       a failure aborts any rebase and puts the checkout back, it stages statements/ alone, and a mint_pool dispatch forces the export
+ *       (on the live Book only), mints whatever the count and starts no early suite
+ *   P7  the account mint (--mint), which writes plain passwords for Send, refuses in the cloud even with both secrets, and writes nothing
  * Every assertion is red under its own mutation (test/pool-cloud.mutations.json). */
-import { mintPool, poolDue } from "../tools/stmt-account.mjs";
+import { mintPool, mintAccounts, poolDue } from "../tools/stmt-account.mjs";
 import { POOL_LOW, freeSpares } from "../tools/stmt-pool.mjs";
 import * as C from "../tools/stmt-crypto.mjs";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from "node:fs";
@@ -65,6 +68,14 @@ export async function run({ ok }) {
     ok(!existsSync(join(dir, "_passwords.json")) && did.plain === false,
       "P3 and no plain password is written in the cloud: no _passwords.json, each password only as its pwMaster: " + J({ file: existsSync(join(dir, "_passwords.json")), plain: did.plain }));
 
+    /* P7 */
+    let refused = "";
+    const kvBefore = count();
+    try { await mintAccounts(root, { roster: [{ code: "CZ9-NEW1", name: "x" }] }); } catch (e) { refused = String(e.message); }
+    ok(/the account mint runs on the laptop/.test(refused) && count() === kvBefore && !existsSync(join(dir, "_passwords.json"))
+      && JSON.stringify(JSON.parse(readFileSync(join(root, "_users.json"), "utf8"))) === J(users),
+      "P7 the account mint refuses in the cloud with both secrets set, and writes no record, no password and no username: " + J({ refused, records: [kvBefore, count()] }));
+
     /* P4 */
     const at = poolDue(root, 2), under = poolDue(root, 3), real = poolDue(root);
     ok(at.free === 2 && at.due === false && under.due === true && real.due === (2 < POOL_LOW) && POOL_LOW === 10,
@@ -103,7 +114,14 @@ export async function run({ ok }) {
     .filter((s) => s !== step && /secrets\.STMT_MASTER/.test(s)).length;
   ok(topUp > exp && topUp > open && exp >= 0 && open >= 0 && topUp < deploy && topUp < publish
     && /\n        if: steps\.plan\.outputs\.export == '1'\n        continue-on-error: true\n/.test(step)
-    && /STMT_MASTER: \$\{\{ secrets\.STMT_MASTER \}\}/.test(step) && /--pool --if-low/.test(step) && /git reset -q --hard "\$before"/.test(step)
+    && /STMT_MASTER: \$\{\{ secrets\.STMT_MASTER \}\}/.test(step)
+    && /\n          if \[ -z "\$\{STMT_KEY:-\}" \] \|\| \[ -z "\$\{STMT_MASTER:-\}" \]; then\n/.test(step)
+    && /\n          trap 'git rebase --abort 2>\/dev\/null \|\| true; git reset -q --hard "\$before"; git clean -fdq statements\/; /.test(step)
+    && /\n          if \[ "\$\{MINT_POOL:-\}" = "true" \]; then node tools\/stmt-account\.mjs --pool; else node tools\/stmt-account\.mjs --pool --if-low; fi\n/.test(step)
+    && /\n          git add statements\/\n/.test(step) && !/git add -A/.test(step)
+    && /\[ "\$\{\{ inputs\.mint_pool \}\}" = "true" \]; then export=1\n/.test(wf)
+    && /\[ "\$\{\{ inputs\.mint_pool \}\}" = "true" \] && \[ "\$\{\{ steps\.source\.outputs\.mode \}\}" != "book" \]; then echo "::error::[^\n]*exit 1; fi\n/.test(wf)
+    && /!inputs\.open_book && !inputs\.mint_pool\)/.test(wf)
     && others === 0 && /mint_pool:\n        description:/.test(wf),
     "P6 the day's export tops the pool up after the export and before the deploy and the publish, never stopping the run, and the master reaches that step alone: "
     + J({ topUp, exp, open, deploy, publish, others }));

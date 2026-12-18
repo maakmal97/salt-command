@@ -14,7 +14,8 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 /* fifty, his "Both A and B" of 17 Nov 2026 (ten until then, his figure of 24 Sep): every spare is one more small record on every
-   publish, and only the laptop mints one (the master), so the pool is large enough that the laptop is seldom asked. Salt Admin
+   publish, and only a mint holding the master makes one (the laptop's, and since 18 Dec 2026 the day's export in the cloud), so the
+   pool is large enough that a batch is seldom due. Salt Admin
    says the pool is low under POOL_LOW (stmt/owner.js carries the same figure, pinned by the suite), and one line tops it up to
    POOL_SIZE again. */
 export const POOL_SIZE = 50;

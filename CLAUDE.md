@@ -78,8 +78,8 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    commit with that tree holding every parent of it (`tools/suite-proved.mjs`, chain's last step), so
    a merge level with master stands it down and a fold, a merge master moved under, or any doubt runs
    it; the run's summary names the CI run that proved it. **Since 01 Dec 2026 the suite starts beside chain
-   where chain makes no commit** (a push, or a dispatch asking for no `stage_only`, `probe_key` or `export`, since
-   only a day's export commits): job `tip` reads master's tip and asks `tools/suite-proved.mjs` of it, and job
+   where chain makes no commit** (a push, or a dispatch asking for no `stage_only`, `probe_key`, `export`, `open_book` or
+   `mint_pool`, since only a day's export commits): job `tip` reads master's tip and asks `tools/suite-proved.mjs` of it, and job
    `suite-early` tests that sha in three parts while chain deploys; job `suite` then runs only on a sha
    `suite-early` did not test (master moved, or tip failed or stood down), so each tree is tested once. **The
    deploy never waits for the suite** (v522 stands): the run's verdict and the phone's notice
