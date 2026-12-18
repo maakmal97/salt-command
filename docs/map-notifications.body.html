@@ -1,0 +1,86 @@
+<div class="amb-shell" data-mood="lagoon"><main class="amb-screen">
+<header class="amb-hero amb-hero--doc amb-mesh"><span class="amb-chip amb-chip--glass">Map, 11 Dec 2026</span>
+<h1 class="amb-hero__title">Every notification, and the part it opens</h1>
+<p class="amb-hero__sub">Your word: "make sure all notifications go to the right part of each apps". A customer's line on an order opened Customers, Messages, which holds account threads only. Now a notification that names an order opens that order, at the part of it the notification is about, on Salt Admin and on the Counter.</p>
+<p class="amb-hero__time">salt-command, one version after v1598. Salt Admin's and the Counter's banners are checked in the suite (test/notify-landing.mjs, test/admin-push.mjs); the Desk's are as they were.</p></header>
+<div class="amb-doc">
+<nav class="amb-contents" aria-label="Contents"><p class="amb-contents__title">Contents</p><ol class="amb-contents__list">
+<li><a class="amb-contents__link" href="#sizes">Where a part stands, by screen width</a></li>
+<li><a class="amb-contents__link" href="#admin">Salt Admin's notifications</a></li>
+<li><a class="amb-contents__link" href="#needs">Needs you's cards</a></li>
+<li><a class="amb-contents__link" href="#counter">The Counter's notifications</a></li>
+<li><a class="amb-contents__link" href="#desk">Salt Desk's notifications</a></li>
+<li><a class="amb-contents__link" href="#how">How it works</a></li>
+</ol></nav>
+<div class="amb-doc__body">
+
+<section class="amb-sec" id="sizes"><h2 class="amb-section">Where a part stands, by screen width</h2>
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><thead><tr><th scope="col">App</th><th scope="col">Phone</th><th scope="col">From 960px</th><th scope="col">From 1080px</th></tr></thead><tbody>
+<tr><td data-label="App">Salt Admin, an order</td><td data-label="Phone">The order's card takes the list's place, All orders above it to go back</td><td data-label="960px">The list and the card side by side, each scrolling by itself</td><td data-label="1080px">The same, the list drawn as a table</td></tr>
+<tr><td data-label="App">Salt Admin, a thread</td><td data-label="Phone">The thread takes the list's place</td><td data-label="960px">The list of threads and the thread side by side</td><td data-label="1080px">The same</td></tr>
+<tr><td data-label="App">The Counter, an order</td><td data-label="Phone">The order is the whole tab, the list standing down, Your orders above it to go back</td><td data-label="960px">The list beside the open order</td><td data-label="1080px">The same</td></tr>
+</tbody></table>
+<p class="amb-basis">The part named below is brought into view in the card, clear of the bar: a box he types in is given the focus, a heading is scrolled to, and the customer's newest line is centred.</p>
+</div></section>
+
+<section class="amb-sec" id="admin"><h2 class="amb-section">Salt Admin's notifications <span class="amb-section__note">stmt/admin-sw.js</span></h2>
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><thead><tr><th scope="col">Notification</th><th scope="col">When it names the order</th><th scope="col">When it names none</th><th scope="col">Before</th></tr></thead><tbody>
+<tr><td data-label="Notification">New order</td><td data-label="With order">That order's card, in To do, at its top (Agree)</td><td data-label="Without">Orders, To do</td><td data-label="Before">Orders</td></tr>
+<tr><td data-label="Notification">A customer says they paid</td><td data-label="With order">That order's card, at Money received (Yes, I got it and Not found)</td><td data-label="Without">Orders, Payments they sent (a payment against the account)</td><td data-label="Before">Payments they sent</td></tr>
+<tr><td data-label="Notification">A customer cancelled</td><td data-label="With order">That order's card, under Ended</td><td data-label="Without">Orders, Ended</td><td data-label="Before">Orders, To do</td></tr>
+<tr><td data-label="Notification">A customer wrote</td><td data-label="With order">That order's card, at its reply box</td><td data-label="Without">The newest line waiting on you: its thread in Customers, Messages, or an order's at its reply box</td><td data-label="Before">Customers, Messages, nothing opened</td></tr>
+<tr><td data-label="Notification">A customer rated an order</td><td data-label="With order">That order's card, under Done</td><td data-label="Without">Orders, Done</td><td data-label="Before">Orders, To do</td></tr>
+<tr><td data-label="Notification">A customer took your price</td><td data-label="With order">That order's card</td><td data-label="Without">Orders, To do</td><td data-label="Before">Orders</td></tr>
+<tr><td data-label="Notification">A customer said no to your price</td><td data-label="With order">That order's card</td><td data-label="Without">Orders, To do</td><td data-label="Before">Orders</td></tr>
+<tr><td data-label="Notification">Rows to approve</td><td data-label="With order">Not named</td><td data-label="Without">Orders, Approve</td><td data-label="Before">Needs you</td></tr>
+<tr><td data-label="Notification">Something needs you</td><td data-label="With order">Not named</td><td data-label="Without">Needs you</td><td data-label="Before">Needs you</td></tr>
+</tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> The Counter rings at the move and names the order; the Desk's minute pass, which rings only when the Counter could not, names none, so its notification opens the place. An order no longer among those read is let go, the part left showing.</p>
+</div></section>
+
+<section class="amb-sec" id="needs"><h2 class="amb-section">Needs you's cards <span class="amb-section__note">inside Salt Admin</span></h2>
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><thead><tr><th scope="col">Card</th><th scope="col">Its tap opens</th></tr></thead><tbody>
+<tr><td data-label="Card">Message, a thread</td><td data-label="Opens">The thread in Customers, Messages (as before)</td></tr>
+<tr><td data-label="Card">Message, on their order</td><td data-label="Opens">The order's card at its reply box (it opened the card at its top)</td></tr>
+<tr><td data-label="Card">Payment, two or more waiting</td><td data-label="Opens">The order's card at Money received (it opened the card at its top)</td></tr>
+<tr><td data-label="Card">Order, Owed, To hand over and the rest</td><td data-label="Opens">As before: the order, its Change or the account</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="amb-sec" id="counter"><h2 class="amb-section">The Counter's notifications <span class="amb-section__note">stmt/sw.js, a customer's phone</span></h2>
+<div class="amb-stack">
+<table class="amb-table amb-table--stack"><thead><tr><th scope="col">Notification</th><th scope="col">Opens</th></tr></thead><tbody>
+<tr><td data-label="Notification">His line on their order (Counter says:)</td><td data-label="Opens">The order, its newest line in view</td></tr>
+<tr><td data-label="Notification">How was your order?</td><td data-label="Opens">The order, at its rating</td></tr>
+<tr><td data-label="Notification">A figure for your order; Your order needs your yes</td><td data-label="Opens">The order, at the figure or the window to say yes to</td></tr>
+<tr><td data-label="Notification">Payment received; Payment not found yet; Payment due</td><td data-label="Opens">The order, at its Bill</td></tr>
+<tr><td data-label="Notification">Your order has changed; a discount</td><td data-label="Opens">The order, at its Bill, which says what changed</td></tr>
+<tr><td data-label="Notification">Ready, Delivered, Collected or a step taken back, while they owe</td><td data-label="Opens">The order, at its Bill, since the notification says pay</td></tr>
+<tr><td data-label="Notification">Every other notification about an order</td><td data-label="Opens">The order, at its top (Agreed, a point moved, a decline, a step taken back with nothing owed)</td></tr>
+<tr><td data-label="Notification">His line on their account</td><td data-label="Opens">The account's thread (as before)</td></tr>
+<tr><td data-label="Notification">Time for more?</td><td data-label="Opens">Order, at their usual (as before)</td></tr>
+<tr><td data-label="Notification">A notice; Order update with no words</td><td data-label="Opens">Home, the notice at its top (as before)</td></tr>
+</tbody></table>
+<p class="amb-basis">A part not drawn on the order leaves it at its top. A notification read after the sign-in has lapsed keeps its order and its part for the sign-in.</p>
+</div></section>
+
+<section class="amb-sec" id="desk"><h2 class="amb-section">Salt Desk's notifications <span class="amb-section__note">public/sw.js, unchanged</span></h2>
+<div class="amb-prose">
+<p>The Desk informs and Salt Admin acts, so the Desk's notifications open the Desk where their figures are: a customer's line, a new order and what waits open Money (the old Orders addresses land there, your word of 18 Oct 2026); a stock light opens Stock; a fold, a refused fold, the suite and the day's export open Today. While Salt Admin holds a device the Desk sends only these last ones and a refund you hold. The Counter's address is never in the Desk, so none of them can open Salt Admin.</p>
+</div></section>
+
+<section class="amb-sec" id="how"><h2 class="amb-section">How it works</h2>
+<div class="amb-prose">
+<ul>
+<li>A notification still carries a kind and an order's reference, never a name, code, figure or product.</li>
+<li>Salt Admin's notification carries the place and the order's address apart, so a Salt Admin page opened before this version still lands on the place, and a fresh one on the order. A notification already on the lock screen from before the update is given its order's part when tapped.</li>
+<li>The order opens once the orders it names have been read, in the part it is filed in, and only if you have not gone elsewhere first.</li>
+</ul>
+</div></section>
+
+</div>
+</div>
+</main></div>
