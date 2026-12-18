@@ -274,13 +274,15 @@ function inputs(C,p){
 }
 /* 11 Nov 2026: the policy carries the day's market move on a band book (marketOf) and his re-anchored points (ruleFor). `plain` leaves the move
    out: the evidence (a past sale's place, the 90-day reading) is read against the plain Median, never the day's move. */
+/* 18 Dec 2026 (the dynamic Median, S3b): from the rule's dynamic.since the policy carries the day's reading as `dynamic` (dynamicOf) in place of
+   `market` and `test`, and the pricing engine scales the whole band by its f. `plain` carries none of the three: scale 1, the Median at RM 125. */
 function policy(C,p,plain){
-  const R=C.R,pq=C.B.quotes[p]||null,mk=plain?null:marketK(C,p),tt=plain?null:testOf(C,p);
+  const R=C.R,pq=C.B.quotes[p]||null,dy=plain?null:dynamicToday(C,p),mk=plain||dy?null:marketK(C,p),tt=plain||dy?null:testOf(C,p);
   return Object.assign({LADDER:ladderFor(C,p), minPerUnit:R.PRICE_ENGINE.minPerUnit||0, timePerOrder:R.PRICE_ENGINE.timePerOrder||0, perOrder:demandPerOrder(C,p), floorTo:(R.RULES&&R.RULES.floorTo)||0, lotFloor:R.PRICE.lotFloor||{},
     stated:setPricesFor(C,p),
     tierRule:ruleFor(C,p),
     tiers:(pq&&pq.tiers)?pq.tiers:[],
-    boardSizes:sizesFor(C,p)},mk?{market:mk}:{},tt?{test:{q:tt.q,rm:tt.rm}}:{});
+    boardSizes:sizesFor(C,p)},mk?{market:mk}:{},tt?{test:{q:tt.q,rm:tt.rm}}:{},dy?{dynamic:dynamicCarried(dy)}:{});
 }
 
 /* ============ 11 NOV 2026, THE PRICE BAND'S VERSION 2: THE MARKET (docs/plan-salt-price-band.html Steps 3 and 4, "Dependable") ============
@@ -300,9 +302,17 @@ function marketRule(C,p){const R=C.R.TIER_RULE[p];return R&&R.band&&R.market&&R.
 function ruleFor(C,p){
   const R=C.R.TIER_RULE[p];if(!R||!R.band)return R||null;
   const day=C.today?todayISO(C):null;
-  const A=(marketDoc(C,p).anchors||[]).filter(a=>a&&+a.q>0&&+a.x>0&&isFinite(+a.x)&&(!day||!a.from||String(a.from)<=day));
-  /* 08 Dec 2026 (the interim Hold): each point carries the price he typed, which the median curve holds whatever a lot costs; withPoints keeps it only above nought */
-  return A.length?PRICING_ENGINE.withPoints(R,A.map(a=>[a.q,a.x,a.price])):R;
+  return viaMemo(C,'rule|'+p+'|'+day,()=>{
+    /* 18 Dec 2026 (the dynamic Median's review of 13 Dec): the newest point at each size alone, by its day and then its stamp, so a superseded point is
+       never read again; withPoints kept the last one too, in the document's own order */
+    const by={};(marketDoc(C,p).anchors||[]).filter(a=>a&&+a.q>0&&+a.x>0&&isFinite(+a.x)&&(!day||!a.from||String(a.from)<=day))
+      .map((a,i)=>({a,i})).sort((x,y)=>String(x.a.from||'')<String(y.a.from||'')?-1:String(x.a.from||'')>String(y.a.from||'')?1:String(x.a.at||'')<String(y.a.at||'')?-1:String(x.a.at||'')>String(y.a.at||'')?1:x.i-y.i)
+      .forEach(o=>{by[(+o.a.q).toFixed(4)]=o.a;});
+    const A=Object.keys(by).map(k=>by[k]);
+    /* 08 Dec 2026 (the interim Hold): each point carries the price he typed; withPoints keeps it only above nought. 18 Dec 2026: that price is his on a day
+       when 1 unit is RM 125, and the day's scale moves it with the band (the pricing engine's bandCurves) */
+    return A.length?PRICING_ENGINE.withPoints(R,A.map(a=>[a.q,a.x,a.price])):R;
+  });
 }
 function switchOn(C,p,t){let on=true;(marketDoc(C,p).switch||[]).forEach(s=>{if(s&&s.from&&String(s.from)<=t)on=s.on!==false;});return on;}
 /* the units a row handed over on the days `inWin` passes, its trail read as heldBefore reads it */
@@ -391,8 +401,71 @@ function marketWalk(C,p,day,from){
   return Object.assign({},log[log.length-1],{since:start,log:log});
 }
 /* the day's move for a book, null off a band book or before the rule's since; marketK the number the walk reads */
-function marketOf(C,p){if(!marketRule(C,p)||!C.today)return null;const d=todayISO(C);return viaMemo(C,'market|'+p+'|'+d,()=>marketWalk(C,p,d));}
-function marketK(C,p){const m=marketOf(C,p);return m&&m.on&&Math.abs(m.k)>1e-9?m.k:null;}
+/* 18 Dec 2026 (the dynamic Median): from dynamic.since the day's entry is the day's reading, not the walk. It keeps the walk's shape (day, k nought, on,
+   since) so every reader stands; `supply` is the old step off the day's cover, read by marketHeat alone; `dynamic` is dynamicOf's reading and `quote`
+   the Median at 1 unit as quoted on the day's policy. */
+function marketOf(C,p){if(!marketRule(C,p)||!C.today)return null;const d=todayISO(C);return viaMemo(C,'market|'+p+'|'+d,()=>{
+  if(!dynamicOn(C,p,d))return marketWalk(C,p,d);
+  const dy=dynamicOf(C,p,d),M=marketRule(C,p),q1=PRICING_ENGINE.quoteAt(1,cost(C,p),Object.assign({},policy(C,p,true),{dynamic:{f:dy.f}}),0);
+  return Object.assign({day:d,k:0,on:dy.on,since:dynamicRule(C,p).since,dynamic:dy,quote:q1!=null&&isFinite(q1)?q1:null},dy.on?{supply:supplyPts(coverOn(C,p,d),M)}:{});});}
+function marketK(C,p){if(C.today&&dynamicOn(C,p,todayISO(C)))return null;const m=marketOf(C,p);return m&&m.on&&Math.abs(m.k)>1e-9?m.k:null;}
+
+/* ============ 18 DEC 2026, HIS DECISION OF 13 DEC 2026: THE DYNAMIC MEDIAN (rule S3b, "Demand from +20%"; his rule of 09 Dec 2026) ============
+   docs/median-dynamic-question.md. Each day, read off the book as it stood when the day began (rows dated before it, as the move above), 1 unit is
+   the base, the 28-day lot blend over the typed supplier's price times `one` (RM 125), plus demand and stock, each up to RM 15 and each only on an
+   unusual day; at once, with no step from the day before and no stand-down. f, that 1-unit price over `one`, scales the whole band in the pricing
+   engine (dynF). His switch off sets demand and stock to nought; the base still follows the lots. No state: every day can be read again. */
+function dynamicRule(C,p){const R=C.R.TIER_RULE[p];return R&&R.band&&R.dynamic&&R.dynamic.since?R.dynamic:null;}
+function dynamicOn(C,p,t){const D=dynamicRule(C,p);return !!(D&&t&&String(t)>=String(D.since));}
+function dynamicToday(C,p){return C.today&&dynamicOn(C,p,todayISO(C))?dynamicOf(C,p,todayISO(C)):null;}
+/* a policy as it stood on day t: the plain policy P scaled by that day's f from the rule's since, P itself before it. A past sale is read on its own
+   day's band, never today's (Fable's review M1 of 18 Dec 2026) */
+function policyOnDay(C,p,P,t){return dynamicOn(C,p,t)?Object.assign({},P,{dynamic:{f:dynamicOf(C,p,t).f}}):P;}
+/* what the policy carries: the figures, to the sen, and f to six places */
+function dynamicCarried(d){return {day:d.day,on:d.on,one:d.one,f:d.f,blend:d.blend,n:d.n,base:d.base,pace:d.pace,demand:d.demand,cover:d.cover,usual:d.usual,stock:d.stock};}
+/* THE BLEND (his 10/60/30): the lots landed (receivedOn, else the lot's date) in the `days` before t, each at its price a unit, freight out (its quote,
+   total over qty, as latestLot), ranked cheapest first; the lot of rank i of n sits in the first band whose share reaches i/n; each band's plain mean
+   takes its weight. A band with no lot (under four lots) gives its weight to the others in proportion. RM for the supplier's units (12.5), unrounded;
+   null with no lot. */
+function lotBlend(C,p,t){
+  const D=dynamicRule(C,p)||{},R=C.R.TIER_RULE[p],units=+(R&&R.band&&R.band.ceiling&&R.band.ceiling.supplier&&R.band.ceiling.supplier.units)||12.5;
+  const a=addDays(t,-(+D.days||28)),W=(D.weights||[[0.5,0.1],[0.75,0.6],[1,0.3]]).map(w=>[+w[0],+w[1]]);
+  const ls=pPurch(C.B,p).filter(x=>POSITION_ENGINE.poLive(x)&&POSITION_ENGINE.poRecvUnits(x)>0.0001&&x.qty>0&&x.total>0&&(x.receivedOn||x.date))
+    .map(x=>({rid:x.rid,day:String(x.receivedOn||x.date),rate:x.total/x.qty})).filter(x=>x.day>=a&&x.day<String(t)).sort((x,y)=>x.rate-y.rate);
+  const n=ls.length;if(!n)return {n:0,blend:null,lots:[],per:units};
+  const sums=W.map(()=>({t:0,c:0}));
+  ls.forEach((x,i)=>{const pc=(i+1)/n;let j=W.findIndex(w=>pc<=w[0]+1e-9);if(j<0)j=W.length-1;sums[j].t+=x.rate;sums[j].c++;});
+  let num=0,den=0;sums.forEach((b,j)=>{if(b.c){num+=W[j][1]*b.t/b.c;den+=W[j][1];}});
+  return {n:n,blend:den>0?num/den*units:null,lots:ls.map(x=>x.rid),per:units};
+}
+/* the cover on day t once a context: the 56 days before each day are read by the next day too */
+function coverOn(C,p,t){return viaMemo(C,'cover|'+p+'|'+t,()=>marketCover(C,p,t));}
+/* the usual cover before t: the median over the `days` before it of each day's cover, a day with no demand measured left out (Infinity counts);
+   null on fewer than `least` measured days */
+function coverUsual(C,p,t,S){
+  const ds=[];for(let i=1;i<=(+S.days||56);i++){const c=coverOn(C,p,addDays(t,-i));if(!c.none&&c.days!=null)ds.push(c.days);}
+  if(ds.length<(+S.least||14))return null;
+  ds.sort((x,y)=>x-y);const m=Math.floor(ds.length/2);return ds.length%2?ds[m]:(ds[m-1]+ds[m])/2;
+}
+/* a straight line from nought at `from` to `rm` at `full`, held between; either way round */
+const rampRM=(v,A)=>{const a=+A.from,b=+A.full,r=+A.rm||0;if(v==null||!isFinite(v)||!(Math.abs(b-a)>1e-12))return 0;return r*clampN((v-a)/(b-a),0,1);};
+function dynamicOf(C,p,t){
+  const D=dynamicRule(C,p);if(!D||!t)return null;
+  return viaMemo(C,'dyn|'+p+'|'+t,()=>{
+    const R=C.R.TIER_RULE[p],sup=R.band.ceiling&&R.band.ceiling.supplier,anchor=sup&&+sup.total>0?+sup.total:700,one=+D.one||125;
+    const lb=lotBlend(C,p,t),base=lb.blend!=null?one*lb.blend/anchor:one;
+    const on=!marketRule(C,p)||switchOn(C,p,t),Dm=D.demand||{},Sk=D.stock||{};
+    /* switched off, neither adder is read: no pace, no cover and no usual (57 restock plans), so a day off costs the blend alone */
+    const pc=on?marketPace(C,p,t,{pace:{short:+Dm.short||14,long:+Dm.long||56}}):{ratio:null},demand=on?rampRM(pc.ratio,Dm):0;
+    const cv=on?coverOn(C,p,t):{none:true,days:null},usual=on?coverUsual(C,p,t,Sk):null;
+    const rel=!cv.none&&cv.days!=null&&isFinite(cv.days)&&usual!=null&&usual>0&&isFinite(usual)?cv.days/usual:null;
+    const stock=on&&rel!=null?rampRM(rel,Sk):0;
+    const v=+(base+demand+stock).toFixed(2);
+    return {day:String(t),on:on,one:v,f:+(v/one).toFixed(6),blend:lb.blend!=null?+lb.blend.toFixed(2):null,n:lb.n,per:lb.per,days:+D.days||28,base:+base.toFixed(2),
+      pace:pc.ratio,demand:+demand.toFixed(2),cover:cv.none||cv.days==null?null:cv.days===Infinity?null:cv.days,long:cv.days===Infinity,usual:usual!=null&&isFinite(usual)?+usual.toFixed(4):null,
+      stock:+stock.toFixed(2),lots:lb.lots};
+  });
+}
 /* 14 Nov 2026, THE MOVE TO AMBIENT (docs/plan-ambient-move.html, his answers of 14 Nov 2026): THE HEAT, the colour a staff screen takes (Flare
    tight, Lagoon otherwise), read off the day's SUPPLY STEP and never off the move itself, which walks 5 points a day towards its target and so lags
    a lot that lands. Tight while supply's step is up (7 days of cover or under), soft while it is down (past 14 days), neutral between. A day
@@ -402,6 +475,7 @@ function marketHeat(C,p){const m=marketOf(C,p),s=m&&typeof m.supply==="number"?m
 /* THE REASON, in his words, the one place they are made (the Desk's Pricing and Salt Admin both show it): "Median +5: 4.2 days of cover" */
 function marketWhy(e){
   if(!e)return '';
+  if(e.dynamic)return dynamicWhy(e);
   const pts=v=>(v>0?'+':v<0?'-':'')+Math.round(Math.abs(v)*100);
   if(e.before)return 'The market move starts on '+e.since+'.';
   if(e.on===false)return 'Switched off: every price is on the plain Median.';
@@ -412,14 +486,37 @@ function marketWhy(e){
   if(e.pace!=null&&e.pacePts&&!e.paceActs)w+='; pace '+Math.round(Math.abs(e.pace-1)*100)+'% '+(e.pace>1?'above':'below')+' normal, said and not priced';
   return w+'.';
 }
+/* 18 Dec 2026, THE DYNAMIC MEDIAN IN HIS WORDS, the one place they are made (marketWhy hands a dynamic day here): "Median RM 140 at 1 unit: base
+   RM 123.88 (lots RM 693.75 for 12.5 units), demand +RM 7.57 (sales 40% above usual), stock +RM 8.18 (0.2 days of cover, usual 0.55 days)." An adder
+   at nought is left out. */
+function dynamicWhy(e){
+  const d=e.dynamic,two=v=>(+v).toFixed(2),grp=v=>{const x=String(Math.round(v));let o='';for(let i=0;i<x.length;i++){if(i&&(x.length-i)%3===0)o+=',';o+=x[i];}return o;};
+  const q='RM '+(e.quote!=null?grp(e.quote):two(d.one));
+  const per=+d.per>0?+d.per:12.5,base='base RM '+two(d.base)+(d.n?' (lots RM '+two(d.blend)+' for '+per+' units)':' (no lot in '+d.days+' days)');
+  if(!d.on)return 'Switched off: demand and stock add nothing. Median '+q+' at 1 unit, '+base+'.';
+  const parts=[base];
+  if(d.demand>0.004)parts.push('demand +RM '+two(d.demand)+' (sales '+Math.round((d.pace-1)*100)+'% above usual)');
+  if(d.stock>0.004)parts.push('stock +RM '+two(d.stock)+' ('+(+d.cover).toFixed(1)+' days of cover, usual '+(+d.usual).toFixed(2)+' days)');
+  return 'Median '+q+' at 1 unit: '+parts.join(', ')+(parts.length===1?'. Demand and stock add nothing.':'.');
+}
 /* THE REPLAY OF THE PAST ("proved on the past before it runs"): the walk from the book's first priced day to today, each day's move and what it
    would have quoted at q on TODAY's posts (today's cost and Median: the move is what is replayed), beside the median goods paid that day at q */
 function marketReplay(C,p,q){
   const M=marketRule(C,p);if(!M||!C.today)return null;
   const rows=pSales(C.B,p).filter(s=>pbPriced(s)&&!s.goodwill&&!s.rewardOf&&s.date&&+s.qty>0);
   const first=rows.map(s=>String(s.date)).sort()[0];if(!first)return null;
-  const w=marketWalk(C,p,todayISO(C),first);if(!w)return null;
   const K=cost(C,p),P0=policy(C,p,true),med=a=>{const s=a.slice().sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):null;};
+  /* 18 Dec 2026: once the dynamic Median runs (today on or after its since) the replay is its reading of each day from the first priced day (the rule
+     replayed on the past, before its since too), quoted at q on today's cost; before it, and on a book without it, the walk's replay stands */
+  if(dynamicOn(C,p,todayISO(C))){
+    const out=[],memo={},to=todayISO(C);
+    for(let t=first;t<=to;t=addDays(t,1)){const d=dynamicOf(C,p,t),key=d.f.toFixed(6);
+      if(!(key in memo)){const x=PRICING_ENGINE.driftAt(q,K,Object.assign({},P0,{dynamic:{f:d.f}}),0);memo[key]=x?x.p:null;}
+      const paid=rows.filter(s=>String(s.date)===t&&Math.abs(+s.qty-q)<0.009&&!s.oneOff).map(s=>POSITION_ENGINE.txGoods(s));
+      out.push({day:t,k:0,on:d.on,one:d.one,f:d.f,quote:memo[key],paid:med(paid),n:paid.length});}
+    return out;
+  }
+  const w=marketWalk(C,p,todayISO(C),first);if(!w)return null;
   const at=k=>{const x=PRICING_ENGINE.driftAt(q,K,Object.assign({},P0,k?{market:k}:{}),0);return x?x.p:null;};
   const memo={};
   return w.log.map(e=>{const key=e.k.toFixed(4);if(!(key in memo))memo[key]=at(e.k);
@@ -435,6 +532,11 @@ function marketReplay(C,p,q){
 function priceReading(C,p,days){
   const R=C.R.TIER_RULE[p];if(!R||!R.band||!C.today)return null;
   const to=todayISO(C),from=addDays(to,-(days||90)),K=cost(C,p),P0=policy(C,p,true);
+  /* 18 Dec 2026 (the dynamic Median; Fable's M2, Opus's M1): a sale from the rule's since paid its day's scale, so it is read at scale 1, what it paid
+     over that day's f, to the sen: the frame the Median here and his points are in. The margin a price would earn is at today's scale, and a
+     point the Use link offers is the profit-best on his RM 5 steps, one the maker takes */
+  const fOn=t=>dynamicOn(C,p,t)?dynamicOf(C,p,t).f:1,fT=fOn(to);
+  const g=s=>{const v=POSITION_ENGINE.txGoods(s),f=fOn(String(s.date));return f===1?v:+(v/f).toFixed(2);};
   const all=pSales(C.B,p).filter(s=>s.date&&String(s.date)>=from&&String(s.date)<to&&!s.goodwill&&!s.rewardOf&&!s.oneOff&&+s.qty>0&&POSITION_ENGINE.txGoods(s)>0);
   const cancelled=s=>POSITION_ENGINE.txStat(s).order==='Cancelled';
   const sizes=[...new Set(all.map(s=>+(+s.qty).toFixed(4)))].sort((a,b)=>a-b);
@@ -442,14 +544,19 @@ function priceReading(C,p,days){
   const allP=pSales(C.B,p).filter(s=>s.date&&+s.qty>0&&!s.goodwill&&!s.rewardOf).sort((a,b)=>String(a.date)<String(b.date)?-1:1);
   return sizes.map(q=>{
     const rows=all.filter(s=>Math.abs(+s.qty-q)<0.009),sold=rows.filter(s=>!cancelled(s)&&pbPriced(s)),dec=rows.filter(cancelled);
-    const prices=sold.map(s=>POSITION_ENGINE.txGoods(s)),usual=med(prices),c=PRICING_ENGINE.costTotal(q,K,P0),seen=sold.length+dec.length;
+    const prices=sold.map(g),usual=med(prices),c=PRICING_ENGINE.costTotal(q,K,P0),seen=sold.length+dec.length;
+    const scaled=rows.some(s=>fOn(String(s.date))!==1);
     let best=null,bestM=-Infinity;
-    [...new Set(prices)].sort((a,b)=>a-b).forEach(x=>{const m=(x-c)*(prices.filter(v=>v>=x-0.009).length+dec.filter(s=>POSITION_ENGINE.txGoods(s)>x+0.009).length)/seen;if(m>bestM+1e-9){bestM=m;best=x;}});
+    [...new Set(prices)].sort((a,b)=>a-b).forEach(x=>{const m=(x*fT-c)*(prices.filter(v=>v>=x-0.009).length+dec.filter(s=>g(s)>x+0.009).length)/seen;if(m>bestM+1e-9){bestM=m;best=x;}});
+    /* the profit-best is said as read, and the point the link offers is it on his RM 5 steps; the suggestion is decided on the best as read
+       (Fable's re-check: a Median sale at half a unit reads up to RM 2.5 over f off the grid, and its step down offered a point under the Median
+       every sale paid) */
+    const point=scaled&&best!=null?Math.max(5,Math.round(best/5)*5):best;
     const mq=PRICING_ENGINE.quoteAt(q,K,P0,0);
-    const smaller=usual==null?0:sold.filter(s=>{if(!(POSITION_ENGINE.txGoods(s)>usual*1.08))return false;
+    const smaller=usual==null?0:sold.filter(s=>{if(!(g(s)>usual*1.08))return false;
       const nx=allP.find(x=>POSITION_ENGINE.ownsCode(ownerOf(s.customer)||s.customer,x.customer)&&String(x.date)>String(s.date));return !!nx&&+nx.qty<+s.qty-0.009;}).length;
     const suggest=best!=null&&mq!=null&&sold.length>=10&&Math.abs(best-mq)>=5-1e-9;
-    return {q:q,sales:sold.length,declined:dec.length,usual:usual,best:best,median:mq,cost:+(+c).toFixed(2),smaller:smaller,suggest:suggest};
+    return Object.assign({q:q,sales:sold.length,declined:dec.length,usual:usual,best:best,median:mq,cost:+(+c).toFixed(2),smaller:smaller,suggest:suggest},scaled?{scaled:true,point:point}:{});
   });
 }
 /* THE WEEKLY SCORECARD (Dependable): the seven days before today against the eight weeks before them. Margin a day, orders, new buyers (a first
@@ -471,8 +578,10 @@ function marketScore(C,p){
     const g=gaps.slice().sort((x,y)=>x-y)[Math.floor(gaps.length/2)];if(g>0&&(dayAt(ds[i])-dayAt(ds[i-1]))/864e5>1.5*g)back++;});
   const w=marketWalk(C,p,addDays(to,-1)),byDay={};((w&&w.log)||[]).forEach(e=>{byDay[e.day]=e.k;});
   const K=cost(C,p),P0=policy(C,p,true);let added=0;
-  week.forEach(s=>{const k=byDay[String(s.date)]||0;if(!k||isPartner(C,s.customer))return;const d=driftS(C,p,s.customer),pc=d?d.d:0;
-    const x=PRICING_ENGINE.quoteAt(+s.qty,K,Object.assign({},P0,{market:k}),pc),y=PRICING_ENGINE.quoteAt(+s.qty,K,P0,pc);if(x!=null&&y!=null)added+=x-y;});
+  /* 18 Dec 2026: from the dynamic Median's since a day's lift is its scale, not the walk's move: what the scale added against the Median at RM 125 */
+  const lift=day=>dynamicOn(C,p,day)?(f=>Math.abs(f-1)>1e-9?{dynamic:{f:f}}:null)(dynamicOf(C,p,day).f):(k=>k?{market:k}:null)(byDay[day]||0);
+  week.forEach(s=>{const L=lift(String(s.date));if(!L||isPartner(C,s.customer))return;const d=driftS(C,p,s.customer),pc=d?d.d:0;
+    const x=PRICING_ENGINE.quoteAt(+s.qty,K,Object.assign({},P0,L),pc),y=PRICING_ENGINE.quoteAt(+s.qty,K,P0,pc);if(x!=null&&y!=null)added+=x-y;});
   const mean=prior.reduce((t,v)=>t+v,0)/prior.length;
   return {from:a,to:to,margin:+marginDay(C,p,a,to).toFixed(2),prior:+mean.toFixed(2),orders:week.length,newBuyers:newB,wonBack:back,added:+added.toFixed(2)};
 }
@@ -555,9 +664,15 @@ function newBuyers(C,p){
 }
 /* THE PRICE TEST (his answer G and of 11 Nov 2026; RM 5 his answer of 13 Nov 2026): at `test.q` alone, from the rule's `from` (a Monday) for `weeks`
    weeks, `rm` ringgit up in the even weeks and down in the odd, riding on the day's Median; nought before and after, and while his switch is off */
+/* 18 Dec 2026: THE TEST ENDS where the dynamic Median starts, or after its weeks, whichever is first: one date for every reader of it */
+function testEnd(C,p){
+  const R=C.R.TIER_RULE[p],T=R&&R.band&&R.test;if(!T||!T.from)return null;
+  const end=addDays(T.from,7*T.weeks),D=dynamicRule(C,p);
+  return D&&String(D.since)<end?String(D.since):end;
+}
 function testOf(C,p){
   const R=C.R.TIER_RULE[p],T=R&&R.band&&R.test;if(!T||!T.from||!C.today)return null;
-  const d=todayISO(C);if(d<T.from)return null;
+  const d=todayISO(C);if(d<T.from||d>=testEnd(C,p))return null;
   const w=Math.floor((dayAt(d)-dayAt(T.from))/(7*864e5));if(w>=T.weeks)return null;
   if(marketRule(C,p)&&!switchOn(C,p,d))return null;
   return {q:+T.q,rm:w%2===0?+T.rm:-T.rm,week:w+1,weeks:T.weeks,from:T.from};
@@ -565,9 +680,9 @@ function testOf(C,p){
 /* what the test measured: orders and margin a day at its size, the up weeks against the down weeks */
 function testReading(C,p){
   const R=C.R.TIER_RULE[p],T=R&&R.band&&R.test;if(!T||!T.from||!C.today)return null;
-  const to=todayISO(C),q=+T.q,acc={up:{days:0,orders:0,margin:0},down:{days:0,orders:0,margin:0}};
+  const to=todayISO(C),end=testEnd(C,p),q=+T.q,acc={up:{days:0,orders:0,margin:0},down:{days:0,orders:0,margin:0}};
   const rows=pSales(C.B,p).filter(s=>pbPriced(s)&&!s.goodwill&&!s.rewardOf&&!s.oneOff&&s.date&&Math.abs(+s.qty-q)<0.009&&!isPartner(C,s.customer));
-  for(let d=T.from,i=0;d<to&&i<T.weeks*7;d=addDays(d,1),i++){
+  for(let d=T.from,i=0;d<to&&d<end&&i<T.weeks*7;d=addDays(d,1),i++){
     if(marketRule(C,p)&&!switchOn(C,p,d))continue;
     const side=Math.floor(i/7)%2===0?'up':'down',x=acc[side];x.days++;
     rows.filter(s=>String(s.date)===d).forEach(s=>{x.orders++;if(typeof s.cost==='number'&&isFinite(s.cost))x.margin+=POSITION_ENGINE.txGoods(s)-s.cost;});
@@ -670,13 +785,14 @@ function suggestOf(C,p,code){
     const who=ownerOf(code)||code,S=R.suggest||{},K=cost(C,p),P=policy(C,p,true);   /* 11 Nov 2026: the plain Median, his points in, the day's move out */
     /* 10 Nov 2026 (his ask D): a sale he let stand outside the band as a one-off (row.oneOff) is left out of the evidence */
     /* 13 Nov 2026 (Fable): a sale at the price test's size inside its weeks paid the test, not their place, so the evidence leaves it out */
-    const T=R.band&&R.test&&R.test.from?R.test:null,inTest=x=>T&&Math.abs(+x.qty-+T.q)<0.009&&String(x.date)>=T.from&&String(x.date)<addDays(T.from,7*T.weeks);
+    const T=R.band&&R.test&&R.test.from?R.test:null,tEnd=T?testEnd(C,p):null,inTest=x=>T&&Math.abs(+x.qty-+T.q)<0.009&&String(x.date)>=T.from&&String(x.date)<tEnd;
     const rows=pSales(C.B,p).filter(x=>POSITION_ENGINE.ownsCode(who,x.customer)&&pbPriced(x)&&!x.oneOff&&x.date&&x.total>0&&x.qty>0&&!inTest(x))
       .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).slice(-(+S.recent||5));
-    const ratios=rows.map(x=>{const set=PRICING_ENGINE.quoteAt(x.qty,K,P,0);return set>0?(POSITION_ENGINE.txGoods(x)/x.qty)/(set/x.qty):null;}).filter(v=>v!=null);
+    /* 18 Dec 2026 (Fable's review M1): each sale against its own day's Set Price and band, so a sale that paid the dynamic Median's scale reads at its place */
+    const ratios=rows.map(x=>{const set=PRICING_ENGINE.quoteAt(x.qty,K,policyOnDay(C,p,P,String(x.date)),0);return set>0?(POSITION_ENGINE.txGoods(x)/x.qty)/(set/x.qty):null;}).filter(v=>v!=null);
     /* 10 Nov 2026: on a band each of those sales is also placed on it at its own size (the engine's bandPct between today's -100% post, Median and
        Ceiling; the -100% post is the low curve on his three curves of 28 Nov 2026, else the Floor) */
-    const places=R.band?rows.map(x=>{const w=PRICING_ENGINE.driftAt(x.qty,K,P,0);return w&&w.set>0?PRICING_ENGINE.bandPct(POSITION_ENGINE.txGoods(x),w.low!=null?w.low:w.floor,w.set,w.ceiling):null;}).filter(v=>v!=null):null;
+    const places=R.band?rows.map(x=>{const w=PRICING_ENGINE.driftAt(x.qty,K,policyOnDay(C,p,P,String(x.date)),0);return w&&w.set>0?PRICING_ENGINE.bandPct(POSITION_ENGINE.txGoods(x),w.low!=null?w.low:w.floor,w.set,w.ceiling):null;}).filter(v=>v!=null):null;
     return PRICING_ENGINE.suggestPct(driftSignals(C,p,who),ratios,S,R.auto,Object.assign({},PRICING_ENGINE.liftRange(R),places?{places:places}:{}));
   });
 }
@@ -731,7 +847,8 @@ function pricing(B,R,today,over=null){
       ladder:(f.ladder||[]).map(r=>Object.assign({q:r.q,prices:r.prices,fixed:!!r.fixed},r.drift?{drift:true}:{})), cards, partners:B.partners.slice()},
       lift?{lift,suggest}:{},
       /* 11 Nov 2026: the day's market move, its reason and his switch, for the drafter, Salt Admin and the price list's reader */
-      (m=>m?{market:{day:m.day,k:m.k,on:m.on!==false&&!m.before,why:marketWhy(m)}}:{})(marketOf(C,p)),
+      /* 18 Dec 2026 (the dynamic Median): from its since the day's 1 unit and the scale every size takes ride with it, for Salt Admin */
+      (m=>m?{market:Object.assign({day:m.day,k:m.k,on:m.on!==false&&!m.before,why:marketWhy(m)},m.dynamic?{dynamic:{one:m.dynamic.one,f:m.dynamic.f}}:{})}:{})(marketOf(C,p)),
       /* 13 Nov 2026: every regular's habit (the price band's version 3), for Accept's win-back and the publish's reminder; nothing prices from it */
       (hs=>hs.length?{habits:habitMap(hs,C,p)}:{})(habits(C,p)),
       /* the day's price test, said beside the market move wherever a reader prints it (Fable) */
@@ -746,7 +863,8 @@ return {pSales,pPurch,openingFor,countedFor,posInputs,stockCost,hiddenFor,setPri
   latestLot,meanLotQty,priceLockState,delShare,avgDelivery,replRate,replCost,quoteRate,freightRate,leakCharge,shrinkRate,nrsShare,floorShrink,creditShare,demandPerOrder,heldBefore,
   inputs,policy,fiveTiers,figures,
   ruleFor,shelfAt,marketCover,marketPace,marketWalk,marketOf,marketK,marketHeat,marketWhy,marketReplay,priceReading,marketScore,switchOn,
-  habitOf,habits,habitMap,sizeWarn,winBack,newBuyers,testOf,testReading,calendarLift,
+  dynamicRule,dynamicOn,dynamicOf,policyOnDay,lotBlend,coverOn,coverUsual,rampRM,dynamicWhy,
+  habitOf,habits,habitMap,sizeWarn,winBack,newBuyers,testOf,testEnd,testReading,calendarLift,
   ownerOf,isResellAcct,isPerson,pbPriced,isPartner,lateOf,buyerProfile,driftBook,pctBook,driftSignals,driftOfNow,driftOf,suggestOf,tierCustomers,cost,cardQuote,friendQuote,pricing};
 })();
 
