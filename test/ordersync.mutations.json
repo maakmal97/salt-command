@@ -58,5 +58,17 @@
   "file": "tools/stmt-style.mjs",
   "find": "    console.log(\"wrote src/ob/ from stmt/: \" + orderSync().length + \" files\");\n",
   "replace": "    console.log(\"wrote src/ob/ from stmt/: 0 files\");\n"
+ },
+ {
+  "name": "O5 a name with a backslash passes as a sibling",
+  "file": "tools/ordersync.mjs",
+  "find": "if (!/^\\.\\/[\\w.-]+\\.js$/.test(spec))",
+  "replace": "if (!/^\\.\\/[^/]+$/.test(spec))"
+ },
+ {
+  "name": "O5 a sibling that cannot be read is thrown raw",
+  "file": "tools/ordersync.mjs",
+  "find": "catch (e) { throw new Error(\"stmt/\" + name + \" is imported by the order book and cannot be read: \" + e.code); }",
+  "replace": "catch (e) { throw e; }"
  }
 ]

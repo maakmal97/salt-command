@@ -97,7 +97,8 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    Workers Builds deploys the tip of master and stops**: it never folds, marks or writes D1 or KV,
    and its failure is SILENT. Its build command is `npm ci && node tools/gate.mjs`, then `npx
    wrangler deploy`. Actions runs only on a push touching `public/rev.json` or the statements
-   paths. A `src/*.js` or master change moves `rev.json`'s id and the gate refuses it unbuilt, so it
+   paths. A `src/*.js` or master change (and, since One Object M2, a change to any `stmt/` file the order book imports, carried in
+   `src/ob/`) moves `rev.json`'s id and the gate refuses it unbuilt, so it
    carries the rebuilt `public/` and runs Actions too; only a push touching neither (docs, tests,
    most tools, `public/_headers`, `wrangler.jsonc`) ships through Workers Builds alone. **Read
    its config back through the Cloudflare API**, never the dashboard or the MCP builds tool

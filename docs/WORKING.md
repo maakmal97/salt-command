@@ -54,6 +54,10 @@ measurement of the desk.
   `designsync.mjs`, each without `--sync`) and `ordersync.mjs --check` and offer the sync as its own version: until it lands,
   the Fold step's gate refuses every approval. Read the committer with `gh api
   repos/maakmal97/salt-command/commits/<sha>`.
+- **A Counter change can move the desk's build id** (One Object M2, 19 Dec 2026). The build id reads `src/ob/`, the copy of
+  `stmt/orderbook.js` and every sibling it imports (`words.js`, `sw.js`, `statement-css.js` among them, so every Ambient release
+  that reaches the site layer too): a change to any of them needs `node tools/ordersync.mjs --sync` then `npm run build`, moves
+  `public/rev.json`, and runs the desk's Actions chain as a version, however Counter-only it is.
 - **A finding expires when its branch moves.** Quote the commit you measured; re-run any
   "uncovered" claim, a peer's or your own, on current HEAD, assertions included. `git log -S
   "<assertion text>" -- test/verify.mjs` names the commit an assertion arrived in.

@@ -89,6 +89,15 @@ export async function run({ ok }) {
       let err = "";
       try { S.closure(r); } catch (e) { err = e.message; }
       ok(/imports \.\.\/src\/y\.js, which is no sibling/.test(err), "One Object M2 O5: an import that leaves stmt/ is refused, never followed: " + J(err));
+      /* and a name holding a backslash, which Windows reads as a folder, is no sibling either; and a sibling that is not there is named */
+      const r2 = join(tmp, "o5b"), r3 = join(tmp, "o5c");
+      put(r2, "stmt/orderbook.js", "import { y } from \"./a\\b.js\";\n");
+      put(r3, "stmt/orderbook.js", "import { y } from \"./gone.js\";\n");
+      let slash = "", gone = "";
+      try { S.closure(r2); } catch (e) { slash = e.message; }
+      try { S.closure(r3); } catch (e) { gone = e.message; }
+      ok(/imports \.\/a\\b\.js, which is no sibling/.test(slash) && /^stmt\/gone\.js is imported by the order book and cannot be read: ENOENT$/.test(gone),
+        "One Object M2 O5: a name with a backslash is no sibling, and a sibling that is not there is named, not thrown raw: " + J([slash, gone]));
     }
 
     /* O7. THE STYLESHEET'S SYNC CARRIES ITS FILE ON INTO src/ob/: stmt/statement-css.js is one the book reaches, and ambient-ds's propagate

@@ -216,11 +216,16 @@ async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
   const before = await varied(behind([])), held = await varied(behind([["q1w2-e3r4", "20261201010101-ab12"]]));
   /* and a meta whose rows are not those its hash was sealed over is never let through by the marks' allowance */
   const marked = await varied(metaRows(MARKS)), other = await varied(metaRows(MARKS), metaRows([["zz-not-a-mark", "1"]]));
+  /* keys that only look like a mark stay, as the constructor's GLOB 'movein:*' leaves them; and a meta its hash holds but the scratch book
+     cannot restore as given (a number in v, which its TEXT column turns into words) still fails: the allowance reads the restore, not the seal */
+  const near = await varied(metaRows([...MARKS, ["movein", "1"], ["moveinx:1", "1"]])), turned = await varied(metaRows([...MARKS, ["zz-a-number", 7]]));
   const unequal = (d) => d.tables.filter((t) => !t.equal).map((t) => t.name);
   ok(before.equal === true && (before.tables.find((t) => t.name === "behind") || {}).equal === true && held.equal === true && (held.tables.find((t) => t.name === "behind") || {}).equal === true,
     "an export filed before M1b, its behind listed, empty or holding a row, restores it as it stands and passes the drill: " + J([unequal(before), unequal(held)]));
   ok(marked.equal === true && (marked.tables.find((t) => t.name === "meta") || {}).equal === true && other.equal === false && J(unequal(other)) === J(["meta"]),
     "an export whose meta holds the three move-in marks passes on a scratch book that deletes them; one whose meta rows are not those its hash was sealed over fails, naming meta: " + J([unequal(marked), unequal(other)]));
+  ok(near.equal === true && turned.equal === false && J(unequal(turned)) === J(["meta"]),
+    "a key that only looks like a mark (movein, moveinx:1) is kept and passes; a meta its sealed hash holds whose restore differs in a row that is no mark fails, naming meta: " + J([unequal(near), unequal(turned)]));
 
   /* E3. WHAT OPENING REFUSES */
   const refused = async (env2) => { try { await O.openOrderExport(priv, env2); return "opened"; } catch (e) { return e.message; } };

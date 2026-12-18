@@ -172,5 +172,17 @@
   "file": "stmt/orderbook.js",
   "find": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n",
   "replace": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n    sql.exec(\"DROP TABLE IF EXISTS behind\");\n"
+ },
+ {
+  "name": "M2 (19 Dec 2026): the allowance never reads the restore, only the seal",
+  "file": "tools/backup-open.mjs",
+  "find": " && mine.meta === await unmarked(t))",
+  "replace": ")"
+ },
+ {
+  "name": "M2 (19 Dec 2026): the mark prefix takes any key starting m",
+  "file": "tools/backup-open.mjs",
+  "find": "export const MOVEIN_MARK = \"movein:\";",
+  "replace": "export const MOVEIN_MARK = \"m\";"
  }
 ]
