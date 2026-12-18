@@ -212,7 +212,7 @@ async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
     const m = tables.find((t) => t.name === "meta"), k = m ? m.cols.indexOf("k") : -1;
     if (m) { m.rows.push(...rows.map(([key, v]) => (k === 0 ? [key, v] : [v, key]))); m.rows.sort((a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0)); }
   };
-  const MARKS = [["movein:1", "1759539726000"], ["movein:at", "2026-10-04T01:01:01.000Z"], ["movein:done", "1"]];
+  const MARKS = [["movein:1", "7"], ["movein:at", "2026-10-04T01:01:01.000Z"], ["movein:done", "1"]];
   const before = await varied(behind([])), held = await varied(behind([["q1w2-e3r4", "20261201010101-ab12"]]));
   /* and a meta whose rows are not those its hash was sealed over is never let through by the marks' allowance */
   const marked = await varied(metaRows(MARKS)), other = await varied(metaRows(MARKS), metaRows([["zz-not-a-mark", "1"]]));
