@@ -1294,6 +1294,7 @@ const CLIENT_JS = `
   /* a date or a size in a sentence, said in the sentence's language */
   function Dd(f,x){ return function(L){ return f(x,L); }; }
   function Uq(q,u){ return function(L){ return unitsOf(q,u,L); }; }
+  function Bq(product,q,u){ return function(L){ var v=pvar(product), w=unitsOf(q,u,L); return v?v+', '+w:w; }; }   /* Uq with a variant's name first (18 Dec 2026): an order's name tells Jelly 100 from Black 200 */
   function Wk(k){ return function(L){ return wordIn(L,k); }; }
   /* a note kept to be shown later (draft.pushNote) is kept unworded, so it is said in the language of the place it shows in */
   function noteSaid(x){ return typeof x==='function'?x(LANG):(x||''); }
@@ -4351,7 +4352,7 @@ const CLIENT_JS = `
     var pc=orderPace(o);
     var b=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub, pace:pc,
       age:oDay(o.at), amount:rm(o.total+(+o.delivery||0))});
-    b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Uq(o.qty,oUnit(o)), s:stateWord(o), w:why})+(pc&&pc.words?', '+pc.words:''));
+    b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Bq(o.product,o.qty,oUnit(o)), s:stateWord(o), w:why})+(pc&&pc.words?', '+pc.words:''));
     b.addEventListener('click',function(){ oOpen(o.id); });
     var out=b;
     if(oAgainOk(o)){
@@ -5190,7 +5191,7 @@ const CLIENT_JS = `
   /* THE RECORD, one stack of the shell's two panes: its way back on a phone, then every part, the foot last */
   function oScreen(o){
     var s=el('section','amb-stack oscreen'); s.setAttribute('data-order',o.id);
-    s.setAttribute('aria-label',tw('oh.aria',{a:Uq(o.qty,oUnit(o)), d:Dd(oDay,o.at)}));
+    s.setAttribute('aria-label',tw('oh.aria',{a:Bq(o.product,o.qty,oUnit(o)), d:Dd(oDay,o.at)}));
     if(!oWide()){
       var back=el('button','amb-pill amb-pill--sm amb-pill--quiet oback'); back.type='button';
       back.appendChild(ambIcon('back','amb-icon--sm')); back.appendChild(document.createTextNode(tw('ord.yours')));

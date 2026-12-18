@@ -1326,7 +1326,7 @@ export const OWNER_JS = `
     quiet:function(v){ return v.quiet==null||v.quiet>=30; }
   };
   var V_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  function vCap(b){ var k=String(b||''); return k.charAt(0).toUpperCase()+k.slice(1); }
+  function vCap(b){ return bookWord(b); }   /* a book's name, a variant's in full (Rice Jelly 100, 18 Dec 2026) */
   function vLots(n){ return n+(n===1?' lot':' lots'); }
   function vMonth(m){ var p=String(m||'').split('-'); return V_MON[(+p[1]||1)-1]+' '+p[0]; }
   function vNum(n){ return (Number(n)||0).toLocaleString('en-MY',{maximumFractionDigits:2}); }
@@ -10205,7 +10205,7 @@ export const OWNER_JS = `
     /* his target: a book, or all, and a weekly gross margin in RM; blank clears it. Kept in the Desk's KV, approving nothing */
     var tg=el('div','amb-stack aweek__target'); tg.appendChild(el('h3','amb-section','Weekly target'));
     var pick=actOn(el('select'),'week.target.book');
-    [['all','All books']].concat(Object.keys(w.books||{}).map(function(p){ return [p,p.charAt(0).toUpperCase()+p.slice(1)]; })).forEach(function(o){ var op=el('option',null,o[1]); op.value=o[0]; pick.appendChild(op); });
+    [['all','All books']].concat(Object.keys(w.books||{}).map(function(p){ return [p,bookWord(p)]; })).forEach(function(o){ var op=el('option',null,o[1]); op.value=o[0]; pick.appendChild(op); });
     makerRow(tg,'Book',pick);
     var fig=makerField(tg,['Gross margin a week, RM','week.target.rm'],'number','');
     var cur=function(){ var t=w.targets||{}, x=pick.value==='all'?t.all:(t.books||{})[pick.value]; fig.value=x&&x.marginRM!=null?String(x.marginRM):''; };

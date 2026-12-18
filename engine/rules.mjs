@@ -371,7 +371,8 @@ const TIER_RULE={
   rice:{pct:true, partner:{rates:[[1,5]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":8,"5":35,"10":60}, rungs:[1,5,10], ceilingX:3, grid:{min:1, step:1, max:100}},
   /* 18 DEC 2026, HIS WORD: rice's second variant, Jelly 100 (Black 200 is the rice book above), RM20 for 1 unit, RM75 for 4 and RM100 for 7,
      bought at RM70 for 7. Ordered at his three sizes and then in sevens to 70 (`only`), over a grid of ones, so no size costs more than a
-     larger one (in ones, 6 units at 4's rate would be RM111 against 7 for RM100); a seven past 7 is at 7's rate. He named no partner rate,
+     larger one (in ones, 6 units at 4's rate would be RM111 against 7 for RM100). Past 7 the board walks on at a rate that never rises, each
+     size down to the ringgit: 14 units RM198, 21 RM296, 70 RM982 (the review of 18 Dec 2026; he named no figure past 7). He named no partner rate,
      so a partner pays the board's best rate a unit, RM100 over 7, down to the ringgit (RM14), until he names one. */
   ricejelly:{pct:true, partner:{rates:[[1,14]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":20,"4":75,"7":100}, rungs:[1,4,7], ceilingX:3, grid:{min:1, step:1, max:70, only:[1,4,7,14,21,28,35,42,49,56,63,70]}},
   /* 27 OCT 2026, HIS WORD: gas RM75 a unit on a cost of RM50 (1.5 times), bought in ones, the board at 1 and any more by Negotiate. PrEP, opened

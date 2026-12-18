@@ -69,9 +69,9 @@ export async function run({ ok, pageWork }) {
   const E = (await import("../engine/pricing.mjs")).default;
   const pol = { LADDER: { ...D.LADDER, ...(D.LADDER_BY.ricejelly || {}) }, floorTo: D.RULES.floorTo, minPerUnit: 0, timePerOrder: 0, lotFloor: {}, tierRule: tr };
   const C = { eff: 10, effEx: 10, landed: 10 }, sizes = tr.grid.only, ask = sizes.map((q) => E.quoteAt(q, C, pol));
-  ok(J(ask.slice(0, 3)) === J([20, 75, 100]) && ask.every((x, i) => i === 0 || x > ask[i - 1]) && SO.onStep(7, tr.grid) && SO.onStep(14, tr.grid) && !SO.onStep(6, tr.grid) && !SO.onStep(2, tr.grid)
+  ok(J(ask) === J([20, 75, 100, 198, 296, 394, 492, 590, 688, 786, 884, 982]) && ask.every((x, i) => i === 0 || x > ask[i - 1]) && SO.onStep(7, tr.grid) && SO.onStep(14, tr.grid) && !SO.onStep(6, tr.grid) && !SO.onStep(2, tr.grid)
     && sizes[0] === 1 && sizes[1] === 4 && sizes.slice(2).every((q, i) => q === 7 * (i + 1)),
-    "a customer orders Jelly 100 at 1, 4, 7 and then in sevens, and every size they can order costs more than the one before it: " + J(sizes.map((q, i) => q + ":" + ask[i])));
+    "a customer orders Jelly 100 at 1, 4, 7 and then in sevens, RM198 for 14 to RM982 for 70 (a rate that never rises, down to the ringgit), and every size they can order costs more than the one before it: " + J(sizes.map((q, i) => q + ":" + ask[i])));
 
   /* ---- 6 the Counter, drawn ---- */
   const { JSDOM } = await import("jsdom");
@@ -117,6 +117,13 @@ export async function run({ ok, pageWork }) {
     const rows = Object.fromEntries([...d.querySelectorAll("#pOrder [data-row]")].map((r) => [r.getAttribute("data-row").slice(-4), tx(r.querySelector(".amb-row__title"))]));
     ok(rows.rv01 === "Jelly 100, 4 units" && rows.rv02 === "Black 200, 5 units" && rows.rv03 === "1 unit",
       "an order of each rice says its name with its size, Jelly 100, 4 units and Black 200, 5 units, and a salt order its size alone: " + J(rows));
+    /* the row's name, which a reader hears in place of its words, tells the two apart too (the review of 18 Dec 2026), and so does the order's own screen */
+    const said = Object.fromEntries([...d.querySelectorAll("#pOrder [data-row]")].map((r) => [r.getAttribute("data-row").slice(-4), r.getAttribute("aria-label") || ""]));
+    d.querySelector('#pOrder [data-row$="rv01"]').click();
+    await until(() => d.querySelector("section.oscreen"));
+    const scr = (d.querySelector("section.oscreen") || { getAttribute: () => "" }).getAttribute("aria-label") || "";
+    ok(/, Jelly 100, 4 units,/.test(said.rv01) && /, Black 200, 5 units,/.test(said.rv02) && /, 1 unit,/.test(said.rv03) && /^Your order of Jelly 100, 4 units,/.test(scr),
+      "and a reader hears Jelly 100, 4 units in the row's name and the order's screen: " + J({ said, scr }));
     d.querySelector('button[data-t="home"]').click();
     const all = seen(d.body).replace(/Salt Counter/g, "");   /* the app's one name, twelve characters */
     ok(!O.wordsIn(all, O.PRODUCT_WORDS).length && !/ricejelly/i.test(bare(d.body).innerHTML.replace(/data-[a-z-]+="[^"]*"/g, "")),
@@ -157,9 +164,12 @@ export async function run({ ok, pageWork }) {
     "--label names a family's first book and --of --variant opens the next one after it, in its hue, named the family's word and the variant: " + J(copy.PROD_ORDER));
   const dir = mkdtempSync(join(tmpdir(), "rv-")), tmp = join(dir, "book.json");
   writeFileSync(tmp, J(book));
-  const refused = (args) => { try { execFileSync(process.execPath, [new URL("../tools/product.mjs", import.meta.url).pathname, ...args], { env: { ...process.env, SALT_BOOK: tmp }, stdio: "pipe" }); return false; } catch (e) { return /REFUSED/.test(String(e.stderr)); } };
+  /* a refusal names its reason; the master is a copy too, so a run that is not refused writes nothing real (the review of 18 Dec 2026) */
+  const tmpM = join(dir, "salt_command.html");
+  writeFileSync(tmpM, readFileSync(FROZEN_MASTER, "utf8"));
+  const refused = (args, why) => { try { execFileSync(process.execPath, [new URL("../tools/product.mjs", import.meta.url).pathname, ...args], { env: { ...process.env, SALT_BOOK: tmp, SALT_MASTER: tmpM }, stdio: "pipe" }); return false; } catch (e) { return /REFUSED/.test(String(e.stderr)) && (!why || why.test(String(e.stderr))); } };
   ok(refused(["--add", "ricered", "--of", "rice", "--variant", "Jelly 100"]) && refused(["--add", "candyx", "--of", "candy", "--variant", "Sour 3"]) && refused(["--add", "rx", "--of", "rice"])
-    && refused(["--remove", "rice"]) && refused(["--label", "ricejelly", "Gold 1"]) && readFileSync(tmp, "utf8") === J(book),
+    && refused(["--remove", "rice"], /first book of a family that still holds/) && refused(["--label", "ricejelly", "Gold 1"]) && readFileSync(tmp, "utf8") === J(book),
     "a variant's name already in the family, a family never labelled, a variant with no name, removing a family's first book while it has a variant, and labelling a variant are each refused, the book unwritten");
   const reg = T.take(book, "ricejelly");
   const exported = JSON.parse(J(book));
@@ -171,4 +181,8 @@ export async function run({ ok, pageWork }) {
   ok(J(reg.kin) === J({ rice: { name: "Rice Black 200", family: "rice", variant: "Black 200" } }) && !put.held && T.differs(put.book, book).length === 0 && J(put.book.PROD_ORDER) === J(book.PROD_ORDER)
     && put.book.PRODUCTS.rice.note === book.PRODUCTS.rice.note && T.put(book, reg).held === true,
     "opening Jelly 100 on the live Book also names rice Black 200 there, and nothing else of rice's moves: " + J({ kin: reg.kin, differs: T.differs(put.book, book) }));
+  /* a variant whose family's first book was never labelled (a hand edit) is refused, never opened with its family unnamed */
+  const unl = JSON.parse(J(book)); delete unl.PRODUCTS.rice.family;
+  let unlWhy = ""; try { T.take(unl, "ricejelly"); } catch (e) { unlWhy = e.message; }
+  ok(/does not name itself/.test(unlWhy), "and a variant whose family's first book does not name itself is refused at the take: " + J(unlWhy));
 }

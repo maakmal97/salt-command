@@ -106,5 +106,17 @@
   "file": "tools/book-open.mjs",
   "find": "  if (reg.kin) for (const [q, f] of Object.entries(reg.kin)) {",
   "replace": "  if (false) for (const [q, f] of Object.entries(reg.kin || {})) {"
+ },
+ {
+  "name": "6 an order's spoken name drops the variant",
+  "file": "stmt/page.js",
+  "find": "function Bq(product,q,u){ return function(L){ var v=pvar(product), w=unitsOf(q,u,L); return v?v+', '+w:w; }; }",
+  "replace": "function Bq(product,q,u){ return function(L){ return unitsOf(q,u,L); }; }"
+ },
+ {
+  "name": "9 take opens a variant whose family is unnamed",
+  "file": "tools/book-open.mjs",
+  "find": "  if (fam && fam !== id && !(book.PRODUCTS[fam] && book.PRODUCTS[fam].family === fam))",
+  "replace": "  if (false)"
  }
 ]

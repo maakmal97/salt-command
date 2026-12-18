@@ -74,7 +74,7 @@ export async function run({ ok, pageWork }) {
     /* 2 */
     const bodies = tb ? [...tb.tBodies] : [], B = (i) => bodies[i] || d.createElement("tbody"), grp = bodies.map((b) => b.querySelector("tr.amb-table__group > th[scope=rowgroup]"));
     ok(bodies.length === 4 && J(bodies.map((b) => b.getAttribute("data-book"))) === J(["salt", "oil", "candy", "rice"]) && grp.every((g, i) => !!g && g.getAttribute("colspan") === "6" && g.parentElement === bodies[i].rows[0])
-      && J(grp.map(t)) === J(["Salt · 2 associates", "Oil · 1 associate · no reward on this book", "Candy", "Rice · 2 associates · no reward on this book"]),
+      && J(grp.map(t)) === J(["Salt · 2 associates", "Oil · 1 associate · no reward on this book", "Candy", "Rice Black 200 · 2 associates · no reward on this book"]),
     "a tbody a book in the order sent, opened by a group row of its name, how many and, where no row has a reward, that there is none: " + J(grp.map(t)));
     ok(grp.length === 4 && grp.every((g) => !!g && !!g.querySelector(".amb-chip") && !BOOKS.test(plainBook(g))), "13 the group row names its book by its chip, in no plain words: " + J(grp.map(plainBook)));
     /* review round 1: the chip and its words are one span, the toggle's one item, so the words follow the chip (a toggle spaces its items across the row) */

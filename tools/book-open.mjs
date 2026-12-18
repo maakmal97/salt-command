@@ -42,6 +42,8 @@ export function take(book, id) {
   /* 18 Dec 2026 (rice's variants): a book that opens a family's next variant also carries its family's names, since labelling the first
      variant renames a book the Book already holds (rice to "Rice Black 200"); only KIN_KEYS of each, nothing that prices or holds a row */
   const fam = book.PRODUCTS[id].family, kin = {};
+  if (fam && fam !== id && !(book.PRODUCTS[fam] && book.PRODUCTS[fam].family === fam))
+    throw new Error(id + " names the family " + fam + ", whose first book does not name itself: label it first (tools/product.mjs --label " + fam + ")");
   if (fam) for (const q of Object.keys(book.PRODUCTS)) if (q !== id && book.PRODUCTS[q] && book.PRODUCTS[q].family === fam)
     kin[q] = Object.fromEntries(KIN_KEYS.filter((k) => Object.hasOwn(book.PRODUCTS[q], k)).map((k) => [k, book.PRODUCTS[q][k]]));
   return Object.keys(kin).length ? { id, at, maps, kin } : { id, at, maps };

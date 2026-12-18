@@ -21577,9 +21577,11 @@ await (async () => {
       /* F9 revised: a book with no reward draws the progress alone, every card of it, with no reward line and no bar */
       /* a book's group row is its chip and how many associates (v1588 part 13, his answer of 07 Dec 2026: the book's chip, by his rule of 22 Oct 2026, never its name in plain words); a book is found by its place in the list */
       const tx91 = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
+      /* a book's name as Salt Admin writes it, a variant in full (Rice Black 200, 18 Dec 2026) */
+      const PG91 = await import("../stmt/page.js"), word91 = (k) => { const f = PG91.PFAM[k] || k, v = PG91.PVAR[k]; return f.charAt(0).toUpperCase() + f.slice(1) + (v ? " " + v : ""); };
       const books91 = [...list91.querySelectorAll(".atable > tbody")].map((body, i) => {
         const p = snap91.products[i], name = String(p.product).toLowerCase().replace(/[^a-z]/g, ""), hd = body.querySelector("tr.amb-table__group > th");
-        return { h: i, alone: tx91(hd).startsWith(name.charAt(0).toUpperCase() + name.slice(1) + " · " + p.rows.length + (p.rows.length === 1 ? " associate" : " associates")) && !!hd.querySelector(".amb-chip") && !hd.querySelector("svg.psym"),
+        return { h: i, alone: tx91(hd).startsWith(word91(name) + " · " + p.rows.length + (p.rows.length === 1 ? " associate" : " associates")) && !!hd.querySelector(".amb-chip") && !hd.querySelector("svg.psym"),
           cards: rowsOf91(body) }; });
       const bare91 = snap91.products.map((p, i) => [p, i]).filter(([p]) => p.rows.length && p.rows.every((r) => !r.reward)).map(([, i]) => i);
       const drawnBare91 = books91.filter((b) => bare91.includes(b.h));
@@ -42140,11 +42142,11 @@ await (async () => {
   /* the footer keeps them apart: one figure a book, and their sum is NOT printed. A figure is read whole, so 5 unit is not
      found inside 35 unit, and against its own book's card, whose shape and size are the words a reader hears. */
   const qty = stmtQty(who);
-  const { PSHAPE: SHAPE82, PVAR: VAR82 } = await import("../stmt/page.js");
+  const { PSHAPE: SHAPE82, PVAR: VAR82, PFAM: FAM82 } = await import("../stmt/page.js");
   const num82 = (n) => String(+(+n).toFixed(2)).replace(".", "\\.");
   const unitRe = (n) => new RegExp("(^|[^0-9.,])" + num82(n) + "\\s*unit");
   /* 18 Dec 2026: a variant's name leads its size (Capsule Black 200, 5 units) */
-  const bookRe = (p) => new RegExp("(^|[^A-Za-z])" + (SHAPE82[p] || SHAPE82._) + "\\s+" + (VAR82[p] ? VAR82[p] + ",\\s*" : "") + num82(qty[p]) + "\\s*unit");
+  const bookRe = (p) => new RegExp("(^|[^A-Za-z])" + (SHAPE82[FAM82[p] || p] || SHAPE82._) + "\\s+" + (VAR82[p] ? VAR82[p] + ",\\s*" : "") + num82(qty[p]) + "\\s*unit");
   const each = Object.keys(qty);
   ok(each.length > 1, `${who} holds ${each.length} books on the statement`);
   ok(each.every((p) => bookRe(p).test(foot)),
