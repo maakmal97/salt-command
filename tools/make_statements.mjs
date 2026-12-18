@@ -36,10 +36,12 @@ import { priceList, priceDigest, priceSteps } from "./pricelist.mjs";
    what a book looks like. tools/ reading stmt/ is the safe direction and is what stmt-send.mjs
    already does; the ban is on stmt/ reaching OUT, because that Worker bundle must stay free of
    node builtins. */
-import { psymSvg, markThumbHtml, PSHAPE, MON3, PSYM } from "../stmt/page.js";
+import { psymSvg, markThumbHtml, PSHAPE, MON3, PSYM, PFAM, pvarOf } from "../stmt/page.js";
 /* plan version 7 (One list): a live line carries its day, goods, delivery and book as data, so the Counter joins it to the order that holds it.
    The book is its index in the Counter's own mark table (PSYM), never a product word; no key and nothing the line does not already say. */
-const BOOK_INDEX = Object.keys(PSYM).filter((k) => k !== "_");
+/* each variant after the marks (18 Dec 2026), so two variants of one family keep two indexes; the page's BOOKIX is the same list */
+const BOOK_INDEX = Object.keys(PSYM).filter((k) => k !== "_").concat(Object.keys(PFAM));
+const famOf = (p) => { const k = String(p || "").toLowerCase(); return Object.hasOwn(PFAM, k) ? PFAM[k] : k; };
 const bookIx = (p) => { const i = BOOK_INDEX.indexOf(p || "salt"); return i < 0 ? -1 : i; };
 /* 27 Sep 2026: the reward's line is the one the Counter draws on Home (part.cover), so the two are one set of words */
 import { EN, fill } from "../stmt/words.js";
@@ -370,7 +372,7 @@ function stmtDoc(party,rows,o){
   /* F8 (his answers of 28 Sep 2026): his letter in every mark and none under 20 px; an issue's table keeps its mark beside the
      size, and the live document's marks are the system's thumbs (bookRows, below) */
   const markOf=(p,px)=>!marked?'':'<span class="pm">'+psymSvg(p,px||20)
-    +'<span class="sr">'+esc(PSHAPE[String(p||'').toLowerCase()]||PSHAPE._)+'</span></span>';
+    +'<span class="sr">'+esc(PSHAPE[famOf(p)]||PSHAPE._)+'</span></span>';
   /* EVERY TABLE IN ITS OWN SCROLL BOX (stage 1 of the Counter redesign, 24 Sep 2026): the orders table is
      340px at its narrowest and wider with a long figure, so at a phone's width the whole page scrolled
      sideways; .tblw was in the stylesheet for it and never emitted. An archive is left as it was issued. */
@@ -388,8 +390,9 @@ function stmtDoc(party,rows,o){
   /* 16 Nov 2026, THE MOVE TO AMBIENT (place D): the live document is Ambient's own parts, never a salt- class. Its orders and refunds are the system's Table
      (stacked on a phone, every td named by its heading), its marks the system's thumb (the hue by the book's index, the shape named aloud and never
      a product word), its foot a group of settings. An issue (not live) keeps the markup it was sent with. */
-  const shapeOf=p=>esc(PSHAPE[String(p||'').toLowerCase()]||PSHAPE._);
-  const bookRows=(ps,qOf)=>ps.map(p=>'<li><div class="amb-setting">'+markThumbHtml(p,'md')+'<span class="amb-vh">'+shapeOf(p)+'</span><span class="amb-setting__name">'+units(qOf(p))+'</span></div></li>').join('');
+  const shapeOf=p=>esc(PSHAPE[famOf(p)]||PSHAPE._);
+  /* 18 Dec 2026: a variant's name leads its size, as on the Counter (Jelly 100, 4 units) */
+  const bookRows=(ps,qOf)=>ps.map(p=>'<li><div class="amb-setting">'+markThumbHtml(p,'md')+'<span class="amb-vh">'+shapeOf(p)+'</span><span class="amb-setting__name">'+(pvarOf(p)?esc(pvarOf(p))+', ':'')+units(qOf(p))+'</span></div></li>').join('');
   const lineList=(label,heads,rowsHtml,mark)=>'<table class="amb-table amb-table--stack"'+(mark?' data-lines="'+mark+'"':'')+'><caption class="amb-vh">'+label+'</caption><thead><tr>'
     +heads.map((h,i)=>'<th scope="col"'+(i===2?' class="is-num"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+rowsHtml+'</tbody></table>';
   const chipOf=(word,tone)=>'<span class="amb-chip'+(tone?' amb-chip--'+tone:'')+'"><span class="amb-chip__dot"></span>'+word+'</span>';
@@ -529,6 +532,7 @@ function stmtDoc(party,rows,o){
         +' data-g="'+(+(+r.total||0).toFixed(2))+'" data-dv="'+(+(+r.delivery||0).toFixed(2))+'" data-b="'+bookIx(r.product)+'">'
         +cell('Date',r.date?e(dLong(r.date)):moved)
         +cell('Quantity','<span class="stm-cell"><span class="stm-q">'+markThumbHtml(r.product,'md')+'<span class="amb-vh">'+shapeOf(r.product)+'</span><span class="stm-size">'+units(r.qty)+'</span></span>'
+          +sub(pvarOf(r.product)?esc(pvarOf(r.product)):'')   /* 18 Dec 2026: a variant's name under its size, outside .stm-size, which the Counter reads as a figure */
           +sub(r.resale?'on behalf of a friend':'')
           +sub(r.inKindUnits>0.009?units(r.inKindUnits)+' applied '+(noLegDates.has(r.date)?'by agreement':'to an earlier balance'):'')+'</span>')
         +cell('Amount','<span class="stm-cell"><span class="stm-fig">'+(r.gift?'nil':'RM '+money(r.total))+'</span>'+sub(r.cover?coverSaid():'')

@@ -435,9 +435,9 @@ export async function run({ ok, pageWork }) {
     const named = seenWords.filter(([t]) => BOOK_NAMED.test(t) && !rowLabels.has(t)).map(([t]) => t.slice(0, 80));
     const shaped = seenWords.filter(([t, hidden]) => !hidden && SHAPE_WORD.test(t)).map(([t]) => t.slice(0, 80));
     const typed = [...all.d.body.querySelectorAll(".salt-producttag, .amb-chip[class*='amb-kind-']")].filter((x) => !x.querySelector("svg") && x.textContent.trim()).map((x) => [x.classList.contains("salt-producttag") ? x.className.split("--")[1].split(" ")[0] : x.textContent.trim().toLowerCase(), x.textContent.trim()]);
-    ok(seenWords.length > 400 && named.length === 0 && typed.length > 0 && typed.every(([k, w]) => k === w.toLowerCase() && BOOK_NAMES.includes(k)),
-      "no book is named anywhere on Salt Admin, drawn text, aria names and titles included (" + BOOK_NAMES.join(", ") + "), but in its typed Product tag, which names its own book: "
-      + seenWords.length + " words read; " + JSON.stringify(named.slice(0, 5)) + "; " + typed.length + " tags" + JSON.stringify(typed.filter(([k, w]) => !(k === w.toLowerCase() && BOOK_NAMES.includes(k))).slice(0, 5)));
+    ok(seenWords.length > 400 && named.length === 0 && typed.length > 0 && typed.every(([k, w]) => k === w.toLowerCase() && BOOK_NAMES.map((n) => n.toLowerCase()).includes(k)),
+      "no book is named anywhere on Salt Admin, drawn text, aria names and titles included (" + BOOK_NAMES.join(", ") + "), but in its typed Product tag, which names its own book (a variant by its full name, Rice Jelly 100, 18 Dec 2026): "
+      + seenWords.length + " words read; " + JSON.stringify(named.slice(0, 5)) + "; " + typed.length + " tags" + JSON.stringify(typed.filter(([k, w]) => !(k === w.toLowerCase() && BOOK_NAMES.map((n) => n.toLowerCase()).includes(k))).slice(0, 5)));
     /* the Sheets that ask restate a row with its book's tile, and they go when they are answered, so each is read while it is open: an order's Cancel and a trip's Confirm */
     const sheets = [];
     const asked = async (open, keep) => { open(); await all.work.quiet(); const sh = all.d.getElementById("ynSheet"); sheets.push([sh.querySelectorAll(".amb-thumb--mark").length, drawnWords(sh), [...sh.querySelectorAll(".amb-thumb--mark")].every((t) => t.querySelector("svg") && SHAPE_WORD.test(t.getAttribute("data-shape") || ""))]); byAct(all.d, keep).click(); await all.work.quiet(); };

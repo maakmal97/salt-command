@@ -64,7 +64,7 @@ export async function run({ ok, pageWork }) {
     /* 3 */
     ok(J(r.rows.map((x) => [x.word, x.tone])) === J([["Out of stock", "amb-neg"], ["Out of stock", "amb-neg"], ["Low on stock", "amb-warn"], ["Selling fast", ""], ["Available", "amb-pos"]])
       && J(r.rows.map((x) => x.light)) === J(["red", "red", "amber", "yellow", "green"])
-      && r.rows.every((x) => /amb-thumb--mark/.test(x.coin) && /amb-kind-[1-6]/.test(x.coin)) && J(r.rows.map((x) => x.title)) === J(["Oil", "Gas", "Salt", "Candy", "Rice"]),
+      && r.rows.every((x) => /amb-thumb--mark/.test(x.coin) && /amb-kind-[1-6]/.test(x.coin)) && J(r.rows.map((x) => x.title)) === J(["Oil", "Gas", "Salt", "Candy", "Rice Black 200"]),
     "the light is one word in its tone (Selling fast plain); the row carries the book's coin in its hue, its name and its light: " + J(r.rows.map((x) => [x.title, x.word, x.tone, x.coin])));
     ok(r.rows.length === 5 && r.rows.every((x) => x.chip && !BOOKS.test(x.plain)), "13 a stock row's title is the book's chip, its name in no plain words: " + J(r.rows.map((x) => [x.plain, x.chip])));
     /* 4 */

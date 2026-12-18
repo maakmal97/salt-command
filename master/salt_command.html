@@ -6308,6 +6308,7 @@ const PRICE_ENGINE={
     oil:[10,20,30,40,50],   /* 19 Sep 2026: five sizes, his board. 80 and 100 went with the tiers. */
     candy:[1,5,10,20,30],   /* 23 Sep 2026: his three rates and a size inside each */
     rice:[1,5,10],
+    ricejelly:[1,4,7],   /* 18 Dec 2026, his three sizes for Jelly 100, rice's second variant */
     gas:[1,5,10,20],   /* 27 Oct 2026 */
     flour:[1,2.5,5]   /* 17 Dec 2026, his three sizes */
   },
@@ -6377,6 +6378,7 @@ const LADDER_BY={
   /* 23 Sep 2026: stated a unit in single ringgit, so they round to the ringgit and not the ten */
   candy:{round:{to:1, up:true}},
   rice:{round:{to:1, up:true}},
+  ricejelly:{round:{to:1, up:true}},
   gas:{round:{to:1, up:true}},
   flour:{round:{to:1, up:true}}
 };
@@ -6478,6 +6480,12 @@ const TIER_RULE={
      `ceilingX` times that floor, capped down to the book's grid. Three times the floor on every book (18 Oct 2026, his decision;
      oil and candy were twice, rice two and a half). A typed price inside the band does not move. */
   rice:{pct:true, partner:{rates:[[1,5]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":8,"5":35,"10":60}, rungs:[1,5,10], ceilingX:3, grid:{min:1, step:1, max:100}},
+  /* 18 DEC 2026, HIS WORD: rice's second variant, Jelly 100 (Black 200 is the rice book above), RM20 for 1 unit, RM75 for 4 and RM100 for 7,
+     bought at RM70 for 7. Ordered at his three sizes and then in sevens to 70 (`only`), over a grid of ones, so no size costs more than a
+     larger one (in ones, 6 units at 4's rate would be RM111 against 7 for RM100). Past 7 the board walks on at a rate that never rises, each
+     size down to the ringgit: 14 units RM198, 21 RM296, 70 RM982 (the review of 18 Dec 2026; he named no figure past 7). He named no partner rate,
+     so a partner pays the board's best rate a unit, RM100 over 7, down to the ringgit (RM14), until he names one. */
+  ricejelly:{pct:true, partner:{rates:[[1,14]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":20,"4":75,"7":100}, rungs:[1,4,7], ceilingX:3, grid:{min:1, step:1, max:70, only:[1,4,7,14,21,28,35,42,49,56,63,70]}},
   /* 27 OCT 2026, HIS WORD: gas RM75 a unit on a cost of RM50 (1.5 times), bought in ones, the board at 1 and any more by Negotiate. PrEP, opened
      the same day, was removed entirely as a product on his word of 10 Nov 2026. */
   gas:{pct:true, partner:{rates:[[1,70]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":75}, rungs:[1], ceilingX:3, grid:{min:1, step:1, max:20}},
@@ -6573,8 +6581,9 @@ const PRICE_LOCK_ON=false;
    lot holds this many units or more, cost is that lot alone, as before; under it, the newest lots are taken together, newest first, each at
    its own quote and freight over its units received, the last only for the units still needed. A book not named here has a minimum of
    nought, which is the latest lot alone. A version sets and changes it; nothing is written to the Book. No semicolon here.
-   17 DEC 2026, HIS WORD: oil's minimum purchase is 5 units (was 10), and flour's is 6.25, its smallest SA5-BTR lot. */
-const COST_MIN={salt:12.5, oil:5, candy:10, rice:100, gas:1, flour:6.25};
+   17 DEC 2026, HIS WORD: oil's minimum purchase is 5 units (was 10), and flour's is 6.25, its smallest SA5-BTR lot.
+   18 DEC 2026, HIS WORD: Jelly 100 (ricejelly) is bought 7 at a time, RM70 for 7. */
+const COST_MIN={salt:12.5, oil:5, candy:10, rice:100, ricejelly:7, gas:1, flour:6.25};
 
 /* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (docs/plan-profit-engine.html; his answers of 24 and 25 Nov 2026, and his pick of 16 Dec 2026: the Floor
    part only, the list test left to the dynamic Median). A book's Floor is all it costs to sell a unit: the supply cost plus the demand cost,
@@ -9163,7 +9172,7 @@ function vaultPendingOk(record,publicWord=()=>false){
     'id','until','cancelledOn','unpriced','cancelled','pending','inTransit','defaulted','rebate','goodwill','hide','orderCode','second','extras','cover',
     'shares','rids','undo','introducer','expect','expectedOn'];   /* introducer: R3, the associate whose join link brought a customer in (plan version 6); expect: a lot's lower cash names the cash it was read with (25 Nov 2026); expectedOn: the day a purchase is expected, a date or null and never prose, on a Correction's fields, a purchase and an extra book (05 Dec 2026, Vendors part 4 review) */
   const enumWords=['customer','supplier','reseller','referral','downstream','bucket','cash','goods','in','out',
-    'SELL','BUY','Correction','Fulfilment','Cancellation','Payment','Receipt','Default','R1','R2','R3','salt','oil','candy','rice','gas','flour','delivered','collected',
+    'SELL','BUY','Correction','Fulfilment','Cancellation','Payment','Receipt','Default','R1','R2','R3','salt','oil','candy','rice','ricejelly','gas','flour','delivered','collected',
     'Ambassador','Titanium','Platinum','Gold','Silver','A','T1','T2','T3','T4','small','mid','big','pct','band'];   /* band: the unit a salt % travels with since the price band (10 Nov 2026) */
   const house=object(record)&&typeof record.path==='string'&&/\/house-sizes$/.test(record.path);
   const offset=object(record)&&typeof record.path==='string'&&/^\/?all\/maker\/inputs\/offset$/.test(record.path);
@@ -11489,7 +11498,7 @@ const INTRODUCTIONS=[
 const ONE_OFFS=[
   {"date":"2026-07-14","id":"CM6-HCM","note":"One-off; RM104/unit is an outlier."}
 ];
-const PROD_ORDER=["salt","oil","candy","rice","gas","flour"];
+const PROD_ORDER=["salt","oil","candy","rice","ricejelly","gas","flour"];
 const associates=["CS6-BS","CJ4-OKR","CS6-PER","CN3-WM","CI4-OKR","CE4-AD","CR3-DAM","CE5-SA","CA6-CYB","CM4-TO","CA2-SEN","CB8-SEG","CZ5-TM","CD4-DAM","CZ6-WM","CF5-WM"];
 const contacts=[
   {"date":"2026-08-06","how":"message","next":null,"note":"said hello","outcome":"noreply","party":"CM4-SK"},
@@ -12286,6 +12295,10 @@ const COST_RULE={
   "salt": {
     "kind": "latestCogs",
     "note": "His settled rule of 05 Oct 2026, every book alike: COGS a unit is the latest purchase entry's quote plus its trip freight, over its units (the position engine's latestCogs; no freight typed counts as nought). The floor is that times the size and nothing else: no leak, no delivery, no time. The leak is still measured and reported, and the stack's after-leak figure is printed beside the floor as information only."
+  },
+  "ricejelly": {
+    "kind": "latestCogs",
+    "note": "His settled rule of 05 Oct 2026, every book alike: COGS off the latest purchase, quote plus trip freight over its units; the floor is that times the size and nothing else."
   }
 };
 const COUNT_ON={
@@ -12294,7 +12307,8 @@ const COUNT_ON={
   "gas": "2026-12-08",
   "oil": "2026-12-18",
   "rice": "2026-12-18",
-  "salt": "2026-12-18"
+  "salt": "2026-12-18",
+  "ricejelly": null
 };
 const MARKET={
   "salt": {
@@ -12767,6 +12781,10 @@ const PRICE_SET={
       4.5
     ],
     "prices": {}
+  },
+  "ricejelly": {
+    "prices": {},
+    "hide": []
   }
 };
 /* v781, 22 Sep 2026: WHO EARNS IS A FIELD ON THE BOOK NOW. The reward scheme was salt-only by five bare string comparisons in the master and two in the drafter, so no book opened after salt could ever earn without a code edit, whatever the book said about itself. reward is true on salt and false on every other book, which is exactly what those comparisons meant, so nothing moves today. Whether candy or rice ever earn is his decision and a data one. */
@@ -12813,12 +12831,14 @@ const PRODUCTS={
   "rice": {
     "accent": "var(--salt-product-rice)",
     "id": "rice",
-    "name": "Rice",
+    "name": "Rice Black 200",
     "note": "Opened 22 Sep 2026 on his instruction, empty. Same bootstrap as candy: the first lot is entered by hand before the gate can price anything on this book.",
     "retired": false,
     "reward": false,
     "since": "2026-09-22",
-    "unit": "unit"
+    "unit": "unit",
+    "family": "rice",
+    "variant": "Black 200"
   },
   "salt": {
     "accent": "var(--salt-product-salt)",
@@ -12828,6 +12848,18 @@ const PRODUCTS={
     "reward": true,
     "since": "2026-05-12",
     "unit": "unit"
+  },
+  "ricejelly": {
+    "id": "ricejelly",
+    "name": "Rice Jelly 100",
+    "unit": "unit",
+    "accent": "var(--salt-product-rice)",
+    "since": "2026-12-19",
+    "retired": false,
+    "reward": false,
+    "note": "Opened 19 Dec 2026 on his word of 18 Dec: a second rice, Jelly 100, beside Black 200 (the rice book, which keeps every row it had). Its own cost, price, stock and ledger; on the Counter and Salt Admin it is drawn as rice's capsule and its letter, with its name beside them. No lot, no sale and no count yet, so the fold refuses a sale on it until its first lot is entered by hand.",
+    "family": "rice",
+    "variant": "Jelly 100"
   }
 };
 /* COUNTED AT the tap on 2026-12-18: the rice inventory held 3 against 22 on the roll, a difference of -19. A COUNT AND NOT A ROLL, so COUNT_ON.rice moves to 2026-12-18. */
@@ -12965,6 +12997,11 @@ const PROD_OPENING={
     "costPerKg": 64,
     "qty": 4.9,
     "stated": null
+  },
+  "ricejelly": {
+    "qty": 0,
+    "costPerKg": null,
+    "stated": null
   }
 };
 /* v512, 07 Sep 2026: moved to 06:21:06.691Z past a second entry of the CR3-DAM sale already folded at v510, so the phone stops showing it as provisional; no row folded. */
@@ -13069,6 +13106,18 @@ const QUOTES={
         "note": "RM52/unit. His word of 28 Nov 2026.",
         "qty": 50,
         "total": 2600
+      }
+    ]
+  },
+  "ricejelly": {
+    "kind": "live quote",
+    "quotedOn": "2026-12-18",
+    "supplier": "SM4-KEP",
+    "tiers": [
+      {
+        "note": "RM10/unit. His word of 18 Dec 2026: RM70 for 7, from rice's supplier.",
+        "qty": 7,
+        "total": 70
       }
     ]
   }
@@ -14566,7 +14615,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1628","d":"18 Dec 2026","t":"THE DYNAMIC MEDIAN","n":["<b>Salt's Median follows lot cost.</b> From 18 Dec each day's 1 unit is RM 125 times the last 28 days of lots (your 10/60/30 by price) over RM 700, so cheaper lots lower it and costlier lots raise it.","<b>Demand and stock add on unusual days.</b> Sales 20% or more above usual add up to RM 15 at 1 unit, and stock under half its usual cover adds up to RM 15. Each is nought on an ordinary day.","<b>Every size moves together.</b> That day's 1 unit over RM 125 scales the whole band, your points and the Ceiling with it, so every customer keeps their place. The Floor and partners' prices do not move.","<b>At once, no step.</b> The price is read fresh each day from the book. The market walk and the price test are retired.","<b>Your switch.</b> Off stops demand and stock adding from the next publish; the base still follows lots. Approve says Demand and stock off or on.","<b>Where you read it.</b> The Desk's Pricing opens on Median today with the reason and 14 days back. Salt Admin's Shop shows the scale, and your points are at scale 1.","<b>Past sales read fairly.</b> The 90-day reading and each customer's suggested % read a sale on its own day's scale, so the scale is never taken for a premium."]}];
+const evolution=[{"v":"v1629","d":"19 Dec 2026","t":"RICE IN TWO VARIANTS","n":["<b>Rice has two variants.</b> Black 200 is the rice you sell today, now named Rice Black 200, with every row, price and figure as it was. Jelly 100 is a new book, Rice Jelly 100.","<b>Jelly 100's prices.</b> RM 20 for 1 unit, RM 75 for 4 and RM 100 for 7. After 7 it is ordered in sevens up to 70 (14 units RM 198, 21 RM 296), so no size costs more than a larger one. Partners pay RM 14 a unit until you name their rate.","<b>Jelly 100's cost.</b> RM 70 for 7, from rice's own supplier, bought 7 at a time. It has no stock yet; customers can still order it.","<b>What a customer sees.</b> Both keep rice's capsule, letter V and hue, with the variant's name beside the mark: Black 200 or Jelly 100 on Prices, Home, every order, the order sheet and the statement. A screen reader hears it too.","<b>Your side.</b> Salt Admin's chips, notes, Stock by book and vendor pages say Rice Black 200 and Rice Jelly 100. The Desk draws both in rice's hue.","<b>Another variant later.</b> Each variant is its own book, with its own cost, stock and partner rate, so a next one is added the same way."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -14737,7 +14786,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='18 Dec 2026, 18:15 KL';
+const LAST_UPDATED='19 Dec 2026, 00:17 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -18560,7 +18609,10 @@ function prodTag(t){
 /* 17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K3; his A11 and the plan's "Five book hues on marks only"): a book's hue is Ambient's
    kind, amb-kind-1 to 6 in PROD_ORDER, which is the Counter's PSYM order (its kindChip and markThumbHtml), so a book reads in one hue
    on the Desk, on Salt Admin and on the Counter. The hue colours the dot alone; the name stays in the ink. */
-function prodKind(pr){const n=PROD_ORDER.indexOf(pr)+1;return n>0&&n<=6?' amb-kind-'+n:'';}
+/* 18 Dec 2026, his word: a variant (PRODUCTS[pr].family names another book) wears its family's hue, and the hues count the families alone,
+   so a variant never moves a later book's hue (the Counter's markThumb resolves it the same way, stmt/page.js PFAM) */
+function prodFam(pr){const P=PRODUCTS[pr];return P&&P.family?P.family:pr;}
+function prodKind(pr){const n=PROD_ORDER.filter(p=>prodFam(p)===p).indexOf(prodFam(pr))+1;return n>0&&n<=6?' amb-kind-'+n:'';}
 /* ============ WHAT THE FILTER COMES TO ============
    The toolbar could isolate a party, a month, a state or a product, and then said only how
    many rows it had found. The question a book is actually opened with, "how much is that",

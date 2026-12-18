@@ -20,14 +20,14 @@
  {
   "name": "the check's line shows a size off by one (17 Nov 2026, the moderator's three)",
   "file": "stmt/page.js",
-  "find": "title:unitsOf(l.q,l.unit), sub:one?'':l.placed",
-  "replace": "title:unitsOf(l.q+1,l.unit), sub:one?'':l.placed"
+  "find": "title:bookUnits(l.product,l.q,l.unit), sub:one?'':l.placed",
+  "replace": "title:bookUnits(l.product,l.q+1,l.unit), sub:one?'':l.placed"
  },
  {
   "name": "the check's line has no mark (17 Nov 2026, the moderator's three)",
   "file": "stmt/page.js",
-  "find": "thumb:markThumb(l.product,'md'), title:unitsOf(l.q,l.unit), sub:one?'':l.placed",
-  "replace": "title:unitsOf(l.q,l.unit), sub:one?'':l.placed"
+  "find": "thumb:markThumb(l.product,'md'), title:bookUnits(l.product,l.q,l.unit), sub:one?'':l.placed",
+  "replace": "title:bookUnits(l.product,l.q,l.unit), sub:one?'':l.placed"
  },
  {
   "name": "the check names no place (17 Nov 2026, the moderator's three)",

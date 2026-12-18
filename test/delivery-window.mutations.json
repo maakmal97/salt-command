@@ -182,13 +182,13 @@
  {
   "name": "an amendment's sizes draw no mark thumb",
   "file": "stmt/page.js",
-  "find": "lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(el('span','amb-vh',pshape(P.product))); fs.appendChild(lg);",
-  "replace": "lg.appendChild(el('span','amb-vh',pshape(P.product))); fs.appendChild(lg);"
+  "find": "lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(el('span','amb-vh',shapeWord(P.product)));",
+  "replace": "lg.appendChild(el('span','amb-vh',shapeWord(P.product)));"
  },
  {
   "name": "an amendment's mark is not named by its shape",
   "file": "stmt/page.js",
-  "find": "lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(el('span','amb-vh',pshape(P.product))); fs.appendChild(lg);",
-  "replace": "lg.appendChild(markThumb(P.product,'sm')); fs.appendChild(lg);"
+  "find": "lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(el('span','amb-vh',shapeWord(P.product)));",
+  "replace": "lg.appendChild(markThumb(P.product,'sm'));"
  }
 ]

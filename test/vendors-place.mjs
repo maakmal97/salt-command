@@ -120,8 +120,8 @@ export async function run({ ok, pageWork }) {
   const groups = [...d.querySelectorAll("#vlist section.agroup")].map((s) => s.getAttribute("data-sev") + ":" + t(s.querySelector("h2")) + ":" + rowsOf(s.parentNode === d ? d : d, "#vlist section[data-sev='" + s.getAttribute("data-sev") + "']").join(","));
   ok(J(groups) === J(["now:To do:SP2-LUM,SD5-NOR", "soon:Pending:CX1-ZED,SM3-RIV", "watch:FYI:SA1-KOV,SF4-DAL,SZ9-NEW"]),
     "L4 the vendors stand in the groups To do (a lot late, short or unpaid), Pending (orders open) and FYI, the larger sum first: " + J(groups));
-  const SUBS = { "SP2-LUM": "To pay, RM 152; RM 480 on order · Oil, Gas", "SD5-NOR": "Late, 12.5 units due 24 Nov 2026; RM 150 on order · Salt", "CX1-ZED": "On order, RM 900, 1 lot · Rice, Candy",
-    "SM3-RIV": "On the way, RM 650, 1 lot · Oil, Candy, Rice", "SA1-KOV": "Last lot, 18 Nov 2026, 32 lots · Salt", "SF4-DAL": "Quiet, since 08 Jul 2026, 2 lots · Salt", "SZ9-NEW": "No lot yet" };
+  const SUBS = { "SP2-LUM": "To pay, RM 152; RM 480 on order · Oil, Gas", "SD5-NOR": "Late, 12.5 units due 24 Nov 2026; RM 150 on order · Salt", "CX1-ZED": "On order, RM 900, 1 lot · Rice Black 200, Candy",
+    "SM3-RIV": "On the way, RM 650, 1 lot · Oil, Candy, Rice Black 200", "SA1-KOV": "Last lot, 18 Nov 2026, 32 lots · Salt", "SF4-DAL": "Quiet, since 08 Jul 2026, 2 lots · Salt", "SZ9-NEW": "No lot yet" };
   const got = Object.fromEntries(Object.keys(SUBS).map((c) => [c, sub(d, c)]));
   ok(J(got) === J(SUBS) && d.querySelector('#vlist li[data-u="SP2-LUM"] .amb-row__sub span').classList.contains("amb-neg") && d.querySelector('#vlist li[data-u="SD5-NOR"] .amb-row__sub span').classList.contains("amb-neg") && !d.querySelector('#vlist li[data-u="CX1-ZED"] .amb-row__sub span').classList.contains("amb-neg"),
     "L5 a row's second line is where it stands, its sum and its books (\"To pay, RM 152; RM 480 on order · Oil, Gas\"), red only while it waits on him: " + J(got));

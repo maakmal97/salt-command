@@ -92,14 +92,14 @@
  {
   "name": "the book's chip loses its dot",
   "file": "stmt/owner.js",
-  "find": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return amb.node(amb.kindChip(k, k.charAt(0).toUpperCase()+k.slice(1))); }",
-  "replace": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return amb.node(amb.chip(k.charAt(0).toUpperCase()+k.slice(1))); }"
+  "find": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return amb.node(amb.kindChip(k, bookWord(k))); }",
+  "replace": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return amb.node(amb.chip(bookWord(k))); }"
  },
  {
   "name": "the book's chip carries a style attribute",
   "file": "stmt/owner.js",
-  "find": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return amb.node(amb.kindChip(k, k.charAt(0).toUpperCase()+k.slice(1))); }",
-  "replace": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); var c=amb.node(amb.kindChip(k, k.charAt(0).toUpperCase()+k.slice(1))); c.setAttribute('style','color:red'); return c; }"
+  "find": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return amb.node(amb.kindChip(k, bookWord(k))); }",
+  "replace": "function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); var c=amb.node(amb.kindChip(k, bookWord(k))); c.setAttribute('style','color:red'); return c; }"
  },
  {
   "name": "a book's row reads differently once tagged",
@@ -164,7 +164,7 @@
  {
   "name": "a book on Orders is its mark again",
   "file": "stmt/owner.js",
-  "find": "function bookChip(product){ var k=String(product||''); return amb.node(amb.kindChip(k,k.charAt(0).toUpperCase()+k.slice(1))); }",
+  "find": "function bookChip(product){ var k=String(product||''); return amb.node(amb.kindChip(k,bookWord(k))); }",
   "replace": "function bookChip(product){ return psym(product,20); }"
  },
  {

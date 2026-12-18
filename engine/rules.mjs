@@ -197,6 +197,7 @@ const PRICE_ENGINE={
     oil:[10,20,30,40,50],   /* 19 Sep 2026: five sizes, his board. 80 and 100 went with the tiers. */
     candy:[1,5,10,20,30],   /* 23 Sep 2026: his three rates and a size inside each */
     rice:[1,5,10],
+    ricejelly:[1,4,7],   /* 18 Dec 2026, his three sizes for Jelly 100, rice's second variant */
     gas:[1,5,10,20],   /* 27 Oct 2026 */
     flour:[1,2.5,5]   /* 17 Dec 2026, his three sizes */
   },
@@ -266,6 +267,7 @@ const LADDER_BY={
   /* 23 Sep 2026: stated a unit in single ringgit, so they round to the ringgit and not the ten */
   candy:{round:{to:1, up:true}},
   rice:{round:{to:1, up:true}},
+  ricejelly:{round:{to:1, up:true}},
   gas:{round:{to:1, up:true}},
   flour:{round:{to:1, up:true}}
 };
@@ -367,6 +369,12 @@ const TIER_RULE={
      `ceilingX` times that floor, capped down to the book's grid. Three times the floor on every book (18 Oct 2026, his decision;
      oil and candy were twice, rice two and a half). A typed price inside the band does not move. */
   rice:{pct:true, partner:{rates:[[1,5]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":8,"5":35,"10":60}, rungs:[1,5,10], ceilingX:3, grid:{min:1, step:1, max:100}},
+  /* 18 DEC 2026, HIS WORD: rice's second variant, Jelly 100 (Black 200 is the rice book above), RM20 for 1 unit, RM75 for 4 and RM100 for 7,
+     bought at RM70 for 7. Ordered at his three sizes and then in sevens to 70 (`only`), over a grid of ones, so no size costs more than a
+     larger one (in ones, 6 units at 4's rate would be RM111 against 7 for RM100). Past 7 the board walks on at a rate that never rises, each
+     size down to the ringgit: 14 units RM198, 21 RM296, 70 RM982 (the review of 18 Dec 2026; he named no figure past 7). He named no partner rate,
+     so a partner pays the board's best rate a unit, RM100 over 7, down to the ringgit (RM14), until he names one. */
+  ricejelly:{pct:true, partner:{rates:[[1,14]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":20,"4":75,"7":100}, rungs:[1,4,7], ceilingX:3, grid:{min:1, step:1, max:70, only:[1,4,7,14,21,28,35,42,49,56,63,70]}},
   /* 27 OCT 2026, HIS WORD: gas RM75 a unit on a cost of RM50 (1.5 times), bought in ones, the board at 1 and any more by Negotiate. PrEP, opened
      the same day, was removed entirely as a product on his word of 10 Nov 2026. */
   gas:{pct:true, partner:{rates:[[1,70]]}, shares:{low:[0.8,0.9], high:[1.2,1.09]}, presets:{"-30%":-0.3, "-20%":-0.2, "-15%":-0.15, "-10%":-0.1, "-5%":-0.05, "Median Price":0, "+5%":0.05, "+10%":0.1, "+15%":0.15, "+20%":0.2, "+30%":0.3}, fixed:{"1":75}, rungs:[1], ceilingX:3, grid:{min:1, step:1, max:20}},
@@ -462,8 +470,9 @@ const PRICE_LOCK_ON=false;
    lot holds this many units or more, cost is that lot alone, as before; under it, the newest lots are taken together, newest first, each at
    its own quote and freight over its units received, the last only for the units still needed. A book not named here has a minimum of
    nought, which is the latest lot alone. A version sets and changes it; nothing is written to the Book. No semicolon here.
-   17 DEC 2026, HIS WORD: oil's minimum purchase is 5 units (was 10), and flour's is 6.25, its smallest SA5-BTR lot. */
-const COST_MIN={salt:12.5, oil:5, candy:10, rice:100, gas:1, flour:6.25};
+   17 DEC 2026, HIS WORD: oil's minimum purchase is 5 units (was 10), and flour's is 6.25, its smallest SA5-BTR lot.
+   18 DEC 2026, HIS WORD: Jelly 100 (ricejelly) is bought 7 at a time, RM70 for 7. */
+const COST_MIN={salt:12.5, oil:5, candy:10, rice:100, ricejelly:7, gas:1, flour:6.25};
 
 /* 16 DEC 2026, THE PROFIT ENGINE'S FLOOR (docs/plan-profit-engine.html; his answers of 24 and 25 Nov 2026, and his pick of 16 Dec 2026: the Floor
    part only, the list test left to the dynamic Median). A book's Floor is all it costs to sell a unit: the supply cost plus the demand cost,

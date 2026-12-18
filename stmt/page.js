@@ -113,6 +113,17 @@ export const PSHAPE = { salt: "Cube", oil: "Droplet", candy: "Lozenge", rice: "C
    mark is drawn under 20 px, where the letter, a third of the mark, would be too small to read. Any
    product with no letter keep the Ring, bare, and the aria stays the shape. */
 export const PLET = { salt: "I", oil: "G", candy: "E", rice: "V", gas: "P", flour: "K" };
+/* ---- 18 DEC 2026, HIS WORD: A BOOK MAY HAVE VARIANTS (rice: Black 200, the book as it was, and Jelly 100, ricejelly). Each variant is a book of
+   its own on the Desk, with its own cost, price, stock and ledger; here it is drawn as its family's mark, the same shape, letter and hue
+   (PFAM: the variant's book to its family's), and its name stands beside the mark wherever a line is drawn, so two variants are never
+   two identical marks (PVAR: the words a customer reads, never the family's word, which stays the mark). A reader hears the shape and the
+   name. The Desk's registry is the source (ledger/book.json PRODUCTS[id].family and .variant, tools/product.mjs --of --variant); the suite
+   holds these two to it. */
+export const PFAM = { ricejelly: "rice" };
+export const PVAR = { rice: "Black 200", ricejelly: "Jelly 100" };
+const famOf = (k) => (Object.hasOwn(PFAM, k) ? PFAM[k] : k);
+/** a variant's name, the words beside its mark; "" for a book with none */
+export const pvarOf = (product) => { const k = String(product || "").toLowerCase(); return Object.hasOwn(PVAR, k) ? PVAR[k] : ""; };
 /* EVERY LETTER THE SAME SIZE ON THE SAME LINE (his redraw of 28 Sep 2026): the mono face (.plet) at size 8 in the 24
    grid, its capitals centred on the mark's centre, so the baseline sits half a capital (0.73 of the size) below 12. */
 const PLET_AT = { y: 14.92, s: 8 };
@@ -150,7 +161,7 @@ export const DELIVERY = EN["deliv"];
 /** The mark for a product, as SVG source, his letter in it (F8). `px` is the drawn size, 20 and over; the stroke stays
  *  hairline. The page's psym is its twin. */
 export function psymSvg(product, px) {
-  const k = String(product || "").toLowerCase(), L = pletOf(k);
+  const k = famOf(String(product || "").toLowerCase()), L = pletOf(k);
   const d = L ? L.d : PSYM[k] || RING;
   return '<svg class="psym" viewBox="0 0 24 24" width="' + px + '" height="' + px + '" aria-hidden="true" focusable="false">'
     + '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>'
@@ -161,7 +172,9 @@ export function psymSvg(product, px) {
  *  a reader told the shape and the size once (`.sr`). No shape word is drawn (his word of 12 Oct 2026: the mark stands alone).
  *  The statement's lines are cards too; the page's mtile is its twin. */
 export function mtileSvg(product, said, px) {
-  return '<span class="mtile"><span class="sr">' + esc(PSHAPE[String(product || "").toLowerCase()] || PSHAPE._) + " " + esc(said)
+  const v = pvarOf(product);   /* a variant's name stands with the size it is said with (18 Dec 2026) */
+  if (v) said = v + ", " + said;
+  return '<span class="mtile"><span class="sr">' + esc(PSHAPE[famOf(String(product || "").toLowerCase())] || PSHAPE._) + " " + esc(said)
     + "</span>" + psymSvg(product, px || 28) + '<span class="mq" aria-hidden="true">' + esc(said) + "</span></span>";
 }
 
@@ -169,7 +182,7 @@ export function mtileSvg(product, said, px) {
  *  statement's lines). The book's hue is its index in PSYM's order less the Ring (amb-kind-N), the shape in ink and his letter beside it, as the
  *  page's markThumb draws it; the shape is named by whatever holds it (an .amb-vh), never by a product word. */
 export function markThumbHtml(product, size) {
-  const k = String(product || "").toLowerCase(), b = Object.keys(PSYM).filter((x) => x !== "_").indexOf(k), L = pletOf(k);
+  const k = famOf(String(product || "").toLowerCase()), b = Object.keys(PSYM).filter((x) => x !== "_").indexOf(k), L = pletOf(k);   /* a variant is its family's mark and hue */
   return '<span class="amb-thumb amb-thumb--ring amb-thumb--mark' + (size ? " amb-thumb--" + size : "") + (b >= 0 && b < 6 ? " amb-kind-" + (b + 1) : "")
     + '" aria-hidden="true"><svg class="amb-thumb__shape" viewBox="0 0 24 24" focusable="false"><path d="' + (L ? L.d : PSYM[k] || RING) + '"/>'
     + coinLetter(L, size) + "</svg></span>";   /* 22 Nov 2026, his word: the letter inside the shape, on every coin Ambient's floor allows */
@@ -487,7 +500,7 @@ export function notFoundPage(nonce) { return onePage("nf", nonce); }
    script is handed the same function (spliced as its source beside OWNER_JS, as `amb`), with esch and the books in PSYM's order, and adds
    amb.node(html) to make an element of one. Written without arrows or template literals, since it travels as source. The guide:
    kit.md in the notes of the move. */
-export function ambKit(esc, books) {
+export function ambKit(esc, books, fam) {
   var kH = function (x) { return x && typeof x === "object" && x.html != null ? String(x.html) : esc(x == null ? "" : x); };
   var kAt = function (a) { var o = ""; if (typeof a === "string") return a ? " " + a : ""; for (var k in a || {}) { if (a[k] === false || a[k] == null) continue; o += " " + k + (a[k] === true ? "" : '="' + esc(a[k]) + '"'); } return o; };
   var kGlyph = function (name, size) { return '<svg class="amb-icon' + (size ? " amb-icon--" + size : "") + '" aria-hidden="true"><use href="#amb-' + name + '"/></svg>'; };
@@ -495,7 +508,7 @@ export function ambKit(esc, books) {
   var kStat = function (label, value) { return '<div class="amb-stat"><span class="amb-stat__label">' + kH(label) + '</span><span class="amb-stat__value">' + kH(value) + "</span></div>"; };
   return {
     glyph: kGlyph, chip: kChip, stat: kStat,
-    kindChip: function (book, word) { var n = books.filter(function (b) { return b !== "_"; }).indexOf(book) + 1; return '<span class="amb-chip' + (n > 0 && n <= 6 ? " amb-kind-" + n : "") + '"><span class="amb-chip__dot"></span>' + kH(word) + "</span>"; },
+    kindChip: function (book, word) { if (fam && Object.prototype.hasOwnProperty.call(fam, book)) book = fam[book]; var n = books.filter(function (b) { return b !== "_"; }).indexOf(book) + 1;   /* a variant takes its family's hue (18 Dec 2026) */ return '<span class="amb-chip' + (n > 0 && n <= 6 ? " amb-kind-" + n : "") + '"><span class="amb-chip__dot"></span>' + kH(word) + "</span>"; },
     pill: function (word, attrs, o) { o = o || {}; return '<button type="button" class="amb-pill' + (o.sm ? " amb-pill--sm" : "") + (o.quiet ? " amb-pill--quiet" : "") + (o.block ? " amb-pill--block" : "") + '"' + kAt(attrs) + ">" + kH(word) + "</button>"; },
     circle: function (label, name, attrs) { return '<button type="button" class="amb-circle" aria-label="' + esc(label) + '"' + kAt(attrs) + ">" + kGlyph(name) + "</button>"; },
     setting: function (name, value, attrs) {
@@ -522,7 +535,7 @@ export function ambKit(esc, books) {
     node: function (html) { var t = document.createElement("template"); t.innerHTML = html; return t.content.firstElementChild; }
   };
 }
-export const AMB = ambKit(esc, Object.keys(PSYM));
+export const AMB = ambKit(esc, Object.keys(PSYM), PFAM);
 /* 22 Nov 2026, THE PLACE HEAD (his answers of 22 Nov 2026, docs/plan-place-head.html; Ambient 0.7.32): every place of Salt Admin opens the same way on
    every screen. Its title alone (aHero: no room kept over it, the + gone), then its head (aHead): row 1 its parts, a sliding segment; row 2 its status, the
    same on every place, a dot and a word each: Live and the time (barDraw), the shop's state (data-barhours, a tap to Settings > Hours), Supply tight while
@@ -1007,6 +1020,9 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
       /* v695: the product marks, so the page can draw one wherever it would have written a name */
       .replace("__PSYM__", JSON.stringify(Object.assign({ _: RING }, PSYM)))
       .replace("__PSHAPE__", JSON.stringify(PSHAPE))
+      /* 18 Dec 2026: a variant's family, whose mark it draws, and its name, the words beside the mark */
+      .replace("__PFAM__", JSON.stringify(PFAM))
+      .replace("__PVAR__", JSON.stringify(PVAR))
       /* F8: each letter with its drawing, only for a product that has one */
       .replace("__PLET__", () => JSON.stringify(Object.fromEntries(Object.keys(PLET).map((k) => [k, pletOf(k)]).filter((e) => e[1]))))
       /* S13 13.3: every word by key, both tables, and the functions that fill them, the page's own; the marks for a
@@ -1035,7 +1051,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
          it is read as a $ pattern. */
       /* 20 Oct 2026: and with it the one distance (stmt/geo.js, engine/geo.mjs), carried as it is, so no customer's page carries it (Fable) */
       /* 15 Nov 2026: and the kit's helpers, the server's own function as its source (amb, stmt/page.js ambKit) */
-      .replace("/*__OWNER_JS__*/", () => (owner ? String(GEO_ENGINE.haversineKm) + "\nvar amb=(" + String(ambKit) + ")(esch,Object.keys(PSYM));\n" + OWNER_JS : ""))
+      .replace("/*__OWNER_JS__*/", () => (owner ? String(GEO_ENGINE.haversineKm) + "\nvar amb=(" + String(ambKit) + ")(esch,Object.keys(PSYM),PFAM);\n" + OWNER_JS : ""))
       /* the test surface: the shim at the head of the script's scope, the door that signs itself in, and Salt Admin's practice mode;
          on a real page each marker is taken out, leaving the script it always was */
       .replace("/*__TS__*/", () => (test ? TEST_SHIM.replace("__TCFG__", JSON.stringify({ base: String(test.base || ""), owner: !!owner, u: test.u || "", pw: TEST_PASS })) : ""))
@@ -1278,6 +1294,7 @@ const CLIENT_JS = `
   /* a date or a size in a sentence, said in the sentence's language */
   function Dd(f,x){ return function(L){ return f(x,L); }; }
   function Uq(q,u){ return function(L){ return unitsOf(q,u,L); }; }
+  function Bq(product,q,u){ return function(L){ var v=pvar(product), w=unitsOf(q,u,L); return v?v+', '+w:w; }; }   /* Uq with a variant's name first (18 Dec 2026): an order's name tells Jelly 100 from Black 200 */
   function Wk(k){ return function(L){ return wordIn(L,k); }; }
   /* a note kept to be shown later (draft.pushNote) is kept unworded, so it is said in the language of the place it shows in */
   function noteSaid(x){ return typeof x==='function'?x(LANG):(x||''); }
@@ -1351,12 +1368,18 @@ const CLIENT_JS = `
   function clean(t){ return String(t||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
   /* v695: A PRODUCT IS A MARK, NOT A WORD (his instruction, 18 Sep 2026). Drawn, never written,
      and never labelled either: naming it in aria would put the word back for half the readers. */
-  var PSYM=__PSYM__, PSHAPE=__PSHAPE__, PLET=__PLET__;
-  /* S13: a mark's name is the table's, by its shape (shape.<Shape>), so a screen reader says it in the reader's language */
-  function pshape(product){ var n=PSHAPE[String(product||'').toLowerCase()]||PSHAPE._; return wordIn(LANG,'shape.'+n)||n; }
+  var PSYM=__PSYM__, PSHAPE=__PSHAPE__, PLET=__PLET__, PFAM=__PFAM__, PVAR=__PVAR__;
+  /* 18 Dec 2026, his word: A VARIANT IS DRAWN AS ITS FAMILY'S MARK (pfam), its name beside it (pvar); the server's famOf and pvarOf */
+  function pfam(product){ var k=String(product||'').toLowerCase(); return Object.prototype.hasOwnProperty.call(PFAM,k)?PFAM[k]:k; }
+  function pvar(product){ var k=String(product||'').toLowerCase(); return Object.prototype.hasOwnProperty.call(PVAR,k)?PVAR[k]:''; }
+  /* a size in words led by the variant's name where the book has one: Jelly 100, 4 units */
+  function bookUnits(product,q,u){ var v=pvar(product), w=unitsOf(q,u); return v?v+', '+w:w; }
+  /* S13: a mark's name is the table's, by its shape (shape.<Shape>), so a screen reader says it in the reader's language; a variant's name follows it */
+  function shapeWord(product){ var n=PSHAPE[pfam(product)]||PSHAPE._; return wordIn(LANG,'shape.'+n)||n; }
+  function pshape(product){ var v=pvar(product); return shapeWord(product)+(v?' '+v:''); }
   /* F8: his letter in every book's mark, wherever it is drawn (psymSvg's twin); the aria stays the shape */
   function psym(product,px){
-    var NS='http://www.w3.org/2000/svg', k=String(product||'').toLowerCase();
+    var NS='http://www.w3.org/2000/svg', k=pfam(product);
     var L=Object.prototype.hasOwnProperty.call(PLET,k)?PLET[k]:null;
     var svg=document.createElementNS(NS,'svg');
     svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('width',px); svg.setAttribute('height',px);
@@ -1377,20 +1400,23 @@ const CLIENT_JS = `
   /* 16 NOV 2026, THE MOVE TO AMBIENT: a book's mark standing alone is the mark thumb (markThumb, below): the ring in the book's hue by its index here, the
      app's own drawing and his letter, never a product word. The coin of plan version 10 (the salt- ring and its stylesheet rules) is gone from the page. */
   var COINB=Object.keys(PSYM).filter(function(k){ return k!=='_'; });
+  /* a statement line's book (data-b): its index in the marks' order, each variant after them (tools/make_statements.mjs BOOK_INDEX, the same list) */
+  var BOOKIX=COINB.concat(Object.keys(PFAM));
   /* a book's heading: its mark alone, named by the shape (and by its light, where it has one); no shape word is drawn (his word of 12 Oct 2026) */
   function pmarkHead(tag,product){
     var h=el(tag,'pmark'); h.setAttribute('aria-label',pshape(product)); h.appendChild(markThumb(product,'md'));
+    var v=pvar(product); if(v) h.appendChild(el('span','pmark__name',v));   /* 18 Dec 2026: a variant's heading names it beside the mark */
     return h;
   }
   /* a mark leading a note: the lines of a sheet that several products share; a reader is told the shape and nothing but the mark is drawn */
   function markLead(product,px){
-    var f=document.createDocumentFragment(); f.appendChild(psym(product,px)); f.appendChild(el('span','sr',pshape(product))); f.appendChild(document.createTextNode(' '));
+    var f=document.createDocumentFragment(), v=pvar(product); f.appendChild(psym(product,px)); f.appendChild(el('span','sr',shapeWord(product))); f.appendChild(document.createTextNode(' '+(v?v+', ':'')));   /* a variant's name follows its mark (18 Dec 2026) */
     return f;
   }
   /* IN A CARD THE MARK IS A BUTTON AND ITS CAPTION SITS UNDER IT, the size in words ("2.5 units"); a reader hears the shape and the size
      once (mtileSvg's twin). The shape word is never drawn (his word of 12 Oct 2026). */
   function mtile(product,q,u,px){
-    var w=el('span','mtile'), words=unitsOf(q,u); w.appendChild(el('span','sr',pshape(product)+' '+words));
+    var w=el('span','mtile'), words=bookUnits(product,q,u); w.appendChild(el('span','sr',pshape(product)+' '+unitsOf(q,u)));
     w.appendChild(px&&px<28?psym(product,px):markThumb(product,'md'));
     var f=el('span','mq',words); f.setAttribute('aria-hidden','true'); w.appendChild(f);
     return w;
@@ -2924,7 +2950,7 @@ const CLIENT_JS = `
   function sheetLines(B){
     var qs=quotes();
     if(!qs.length){ B.appendChild(el('p','amb-muted',tw('sh.wayOnly'))); return; }
-    var L=hList(qs.map(function(x){ return hRow({tag:'div', thumb:markThumb(x.p.product,'md'), title:unitsOf(x.q,x.p.unit), amount:x.over?'':rm(x.total)}); }));
+    var L=hList(qs.map(function(x){ return hRow({tag:'div', thumb:markThumb(x.p.product,'md'), title:bookUnits(x.p.product,x.q,x.p.unit), amount:x.over?'':rm(x.total)}); }));
     L.setAttribute('data-sheet-lines','');
     B.appendChild(L);
     B.appendChild(el('p','amb-field__hint',tw('sh.unitsOn')));
@@ -3400,7 +3426,7 @@ const CLIENT_JS = `
   function ynFind(key){ return function(){ return [].filter.call(document.querySelectorAll('[data-yn]'),function(x){ return x.getAttribute('data-yn')===key; })[0]||null; }; }
   /* the order as the limit list draws it: its mark with the size under it, its word, its figure and the day it was placed */
   function ynOrderRow(o){
-    return hList([hRow({tag:'div', thumb:markThumb(o.product,'md'), title:unitsOf(o.qty,oUnit(o)), sub:stateWord(o)+DOT+tw('sh.placed',{t:Dd(stamp,o.at)}), amount:rm((+o.total||0)+(+o.delivery||0))})]);
+    return hList([hRow({tag:'div', thumb:markThumb(o.product,'md'), title:bookUnits(o.product,o.qty,oUnit(o)), sub:stateWord(o)+DOT+tw('sh.placed',{t:Dd(stamp,o.at)}), amount:rm((+o.total||0)+(+o.delivery||0))})]);
   }
   /* Cancel this order: the order, what is lost and what becomes of the money; send is the call the old confirm let through */
   function ynCancel(o,opener,key,send){
@@ -3671,7 +3697,9 @@ const CLIENT_JS = `
     if(!draft.amend) sheetLines(B);
     else S.forEach(function(P,i){
       var fs=el('fieldset','amb-options'), lg=el('legend','amb-field__label'), cur=draft.pick[P.product];
-      lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(el('span','amb-vh',pshape(P.product))); fs.appendChild(lg);
+      lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(el('span','amb-vh',shapeWord(P.product)));
+      if(pvar(P.product)){ lg.appendChild(document.createTextNode(' ')); lg.appendChild(el('span','',pvar(P.product))); }   /* 18 Dec 2026: a variant's name beside its mark */
+      fs.appendChild(lg);
       P.sizes.forEach(function(x){
         var lab=el('label','amb-option'), r=el('input','amb-vh amb-option__input'), on=cur!=null&&String(x.q)===String(cur);
         /* by position: a product's word never reaches the page, an attribute included */
@@ -3892,7 +3920,7 @@ const CLIENT_JS = `
       var mv=+o.moved||0, part=mv>0&&!movedAll(o), dl=o.mode==='deliver';
       var sub=el('span'); sub.appendChild(document.createTextNode((part?tw(dl?'st.partDelivered':'st.partCollected'):stateWord(o))+DOT));
       sub.appendChild(document.createTextNode(+o.moved>0?tw(!part?'sh.withYou':(+o.paid||0)<(+o.total||0)+(+o.delivery||0)-0.004?'sh.partOwed':'sh.part'):tw('sh.placed',{t:Dd(stamp,o.at)})));
-      var r=hRow({tag:'li', thumb:markThumb(o.product,'md'), title:unitsOf(o.qty,oUnit(o)), sub:sub, pace:orderPace(o), amount:rm(o.total+(+o.delivery||0))});
+      var r=hRow({tag:'li', thumb:markThumb(o.product,'md'), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub, pace:orderPace(o), amount:rm(o.total+(+o.delivery||0))});
       if(!(+o.moved>0)){
         var tr=r.querySelector('.amb-row__trail')||r.appendChild(el('span','amb-row__trail'));
         var cb=el('button','amb-pill amb-pill--quiet amb-pill--sm',tw('ord.cancel')); cb.type='button'; cb.setAttribute('data-k','cancel:'+o.id); cb.setAttribute('data-yn','limit:'+o.id);
@@ -3938,7 +3966,7 @@ const CLIENT_JS = `
        placed says so, a price in advance says so, and a basket's line can come off */
     var rmOk=!one&&draft.src==='basket'&&!c.amend&&!c.pool&&!draft.busy&&!c.lines.some(function(l){ return l.placed; });
     var LR=hUl(c.lines.map(function(l){
-      var r=hRow({tag:'li', thumb:markThumb(l.product,'md'), title:unitsOf(l.q,l.unit), sub:one?'':l.placed?tw('sh.lineSent'):lk?tw('sh.inAdvance'):'', amount:one?'':rm(l.total)});
+      var r=hRow({tag:'li', thumb:markThumb(l.product,'md'), title:bookUnits(l.product,l.q,l.unit), sub:one?'':l.placed?tw('sh.lineSent'):lk?tw('sh.inAdvance'):'', amount:one?'':rm(l.total)});
       if(rmOk){ var tr=r.querySelector('.amb-row__trail')||r.appendChild(el('span','amb-row__trail'));
         var rb=el('button','amb-pill amb-pill--quiet amb-pill--sm bkrm',tw('bk.remove')); rb.type='button'; rb.setAttribute('data-k','rm:'+c.lines.indexOf(l));
         rb.appendChild(el('span','amb-vh',' '+pshape(l.product)+' '+unitsOf(l.q,l.unit)));
@@ -4009,7 +4037,7 @@ const CLIENT_JS = `
     var c=draft.check, B=osh.body, a=c&&c.lines[0];
     if(!a){ toForm(); return; }
     sheetHead(tw('sh.askT'),toCheck);
-    B.appendChild(hList([hRow({tag:'div', thumb:markThumb(a.product,'md'), title:unitsOf(a.q,a.unit)})]));
+    B.appendChild(hList([hRow({tag:'div', thumb:markThumb(a.product,'md'), title:bookUnits(a.product,a.q,a.unit)})]));
     B.appendChild(pNote(tw('sh.askHint')));
     var ki=el('input','amb-input amb-input--amount'); ki.id='oAsk'; ki.type='number'; ki.inputMode='decimal'; ki.min='0'; ki.step='0.01';
     ki.value=c.propose||''; ki.placeholder='0.00'; ki.autocomplete='off'; ki.setAttribute('data-k','ask');
@@ -4322,9 +4350,9 @@ const CLIENT_JS = `
     /* a state and its words in one (Placed for you) is said once, not as Placed, placed for you */
     if(why&&why.indexOf(stateWord(o))===0){ sub=el('span'); sub.appendChild(el('span',null,why)); }
     var pc=orderPace(o);
-    var b=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o)), sub:sub, pace:pc,
+    var b=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub, pace:pc,
       age:oDay(o.at), amount:rm(o.total+(+o.delivery||0))});
-    b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Uq(o.qty,oUnit(o)), s:stateWord(o), w:why})+(pc&&pc.words?', '+pc.words:''));
+    b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Bq(o.product,o.qty,oUnit(o)), s:stateWord(o), w:why})+(pc&&pc.words?', '+pc.words:''));
     b.addEventListener('click',function(){ oOpen(o.id); });
     var out=b;
     if(oAgainOk(o)){
@@ -4408,7 +4436,7 @@ const CLIENT_JS = `
   function earlierLines(){
     var lv=liveDoc(); if(!lv) return [];
     var tp=document.createElement('template'); tp.innerHTML=lv.body;
-    var rows=[].slice.call(tp.content.querySelectorAll('table.amb-table[data-lines="orders"] > tbody > tr')), keys=Object.keys(PSYM).filter(function(k){ return k!=='_'; }), held={};
+    var rows=[].slice.call(tp.content.querySelectorAll('table.amb-table[data-lines="orders"] > tbody > tr')), keys=BOOKIX, held={};
     function near(a,b){ return Math.abs(a-b)<0.005; }
     /* a cancelled order holds only its own cancelled line, never a live one (Fable's review); a declined one never had a row */
     orders.filter(function(o){ return o.status!=='declined'; })
@@ -4429,7 +4457,7 @@ const CLIENT_JS = `
   /* one of the statement's lines, held by no order, as a row: the mark thumb of its book, the size, its state in words, its day and its figure. The
      statement's own cells are read for the words (its sealed document is not drawn here), the book from data-b. */
   function earlierRow(r){
-    var txt=function(n){ return n?String(n.textContent||'').split(' ').filter(Boolean).join(' ').trim():''; }, keys=Object.keys(PSYM).filter(function(k){ return k!=='_'; });
+    var txt=function(n){ return n?String(n.textContent||'').split(' ').filter(Boolean).join(' ').trim():''; }, keys=BOOKIX;
     /* 16 Nov 2026 (place D): the statement's lines are the system's Table now; a cell is read by its data-label, the size by .stm-size, the state by its chip */
     var cell=function(n){ return r.querySelector('td[data-label="'+n+'"]'); };
     var st=r.querySelector('.amb-chip'), subs=[].map.call(r.querySelectorAll('.amb-table__sub'),txt).filter(Boolean), cancelled=r.classList.contains('is-off');
@@ -5163,7 +5191,7 @@ const CLIENT_JS = `
   /* THE RECORD, one stack of the shell's two panes: its way back on a phone, then every part, the foot last */
   function oScreen(o){
     var s=el('section','amb-stack oscreen'); s.setAttribute('data-order',o.id);
-    s.setAttribute('aria-label',tw('oh.aria',{a:Uq(o.qty,oUnit(o)), d:Dd(oDay,o.at)}));
+    s.setAttribute('aria-label',tw('oh.aria',{a:Bq(o.product,o.qty,oUnit(o)), d:Dd(oDay,o.at)}));
     if(!oWide()){
       var back=el('button','amb-pill amb-pill--sm amb-pill--quiet oback'); back.type='button';
       back.appendChild(ambIcon('back','amb-icon--sm')); back.appendChild(document.createTextNode(tw('ord.yours')));
@@ -5278,7 +5306,7 @@ const CLIENT_JS = `
   /* "The rest of [cube] 2.5 units you received Wed 16 Sep": the rest where part of the order is paid; a part not yet
      received says when it was ordered. A part to come is Coming up's own row (partRow, S7 polish) */
   /* S13: the mark as a slot, so the sentence round it is one of the table's; {mark} is the symbol with its shape's name */
-  function markHtml(pr,px){ var w=el('span'); w.appendChild(psym(pr,px)); w.appendChild(el('span','sr',pshape(pr))); return w.innerHTML; }
+  function markHtml(pr,px){ var w=el('span'), v=pvar(pr); w.appendChild(psym(pr,px)); w.appendChild(el('span','sr',shapeWord(pr))); if(v) w.appendChild(document.createTextNode(' '+v+',')); return w.innerHTML; }   /* a variant's name after its mark (18 Dec 2026): [mark] Jelly 100, 2.5 units */
   function partSpan(p){
     var k=(+p.whole>+p.rm+0.004?'part.rest':'part.')+(p.gotOn?'Got':p.date?'Ordered':'Bare')+(p.resale?'F':'');
     return setW(el('span'),k,{mark:markHtml(p.product,20), u:function(L){ return esch(unitsOf(p.qty,unitFor(p.product),L)); },
@@ -5488,7 +5516,7 @@ const CLIENT_JS = `
       var d=invOf(x), late=!!x.p&&lateNow(x.p), when=invWhen(x,false), sub=el('span');
       if(when) sub.appendChild(el('span',late?'amb-neg':null,when));
       if(x.p&&x.p.cover){ if(when) sub.appendChild(document.createTextNode('. ')); sub.appendChild(setW(el('span'),'part.cover')); }
-      var u=unitsOf(d.q,unitFor(d.product)), r=hRow({tag:'li', attrs:{'data-inv':String(i)}, thumb:markThumb(d.product), title:d.friend?tw('part.BareF',{mark:'', u:u}).trim():u, sub:sub, amount:rm(x.fig)});
+      var u=bookUnits(d.product,d.q,unitFor(d.product)), r=hRow({tag:'li', attrs:{'data-inv':String(i)}, thumb:markThumb(d.product), title:d.friend?tw('part.BareF',{mark:'', u:u}).trim():u, sub:sub, amount:rm(x.fig)});
       if(i>=HOME_LINES){ r.hidden=!invMoreOpen; r.classList.add('invrest'); rest.push(r); }
       rows.push(r); sent+=x.own+x.acct;
     });
@@ -6114,8 +6142,8 @@ const CLIENT_JS = `
     s.setAttribute('class','amb-icon'+(cls?' '+cls:'')); s.setAttribute('aria-hidden','true'); u.setAttribute('href','#amb-'+name); s.appendChild(u); return s;
   }
   function markThumb(product,size){
-    var NS='http://www.w3.org/2000/svg', k=String(product||'').toLowerCase(), b=COINB.indexOf(k), L=Object.prototype.hasOwnProperty.call(PLET,k)?PLET[k]:null;
-    var t=el('span','amb-thumb amb-thumb--ring amb-thumb--mark'+(size?' amb-thumb--'+size:'')+(b>=0&&b<6?' amb-kind-'+(b+1):'')); t.setAttribute('aria-hidden','true'); t.setAttribute('data-shape',pshape(product));
+    var NS='http://www.w3.org/2000/svg', k=pfam(product), b=COINB.indexOf(k), L=Object.prototype.hasOwnProperty.call(PLET,k)?PLET[k]:null;
+    var t=el('span','amb-thumb amb-thumb--ring amb-thumb--mark'+(size?' amb-thumb--'+size:'')+(b>=0&&b<6?' amb-kind-'+(b+1):'')); t.setAttribute('aria-hidden','true'); t.setAttribute('data-shape',shapeWord(product));   /* the shape alone: a row's title says a variant's name (bookUnits) */
     var svg=document.createElementNS(NS,'svg'), d=document.createElementNS(NS,'path');
     svg.setAttribute('class','amb-thumb__shape'); svg.setAttribute('viewBox','0 0 24 24'); d.setAttribute('d',L?L.d:(PSYM[k]||PSYM._)); svg.appendChild(d);
     /* 22 Nov 2026, his word: the letter stands inside the shape on every coin (coinLetter's twin); a 36px coin, and three letters at 44px, stay the shape alone */
@@ -6205,7 +6233,7 @@ const CLIENT_JS = `
   }
   /* the Orders row, with Home's own sentence for why it is here */
   function homeRow(o,what){
-    return hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o)), sub:hSub(o,what), pace:orderPace(o),
+    return hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:hSub(o,what), pace:orderPace(o),
       age:oDay(o.at), amount:rm(o.total+(+o.delivery||0))});
   }
   function homeRowGo(o,what){ var r=homeRow(o,what); r.addEventListener('click',function(){ oOpen(o.id); }); return r; }
@@ -6247,7 +6275,7 @@ const CLIENT_JS = `
       said.push(shut?tw('hp.closed'):inn?tw('hp.joined',{q:unitsOf(p.q,u)}):tw('hp.in',{n:p.unitsIn,t:unitsOf(p.target,u)}));
       if(inn&&!shut) said.push(tw('hp.in',{n:p.unitsIn,t:unitsOf(p.target,u)}));
       if(p.closesOn&&!shut) said.push(tw('hp.closes',{d:Dd(ymdDay,p.closesOn)}));
-      var r=hRow({tag:inn?'button':'li', attrs:{'data-pool':p.id}, thumb:markThumb(p.product), title:unitsOf(p.q,u), sub:said.join(' ')});
+      var r=hRow({tag:inn?'button':'li', attrs:{'data-pool':p.id}, thumb:markThumb(p.product), title:bookUnits(p.product,p.q,u), sub:said.join(' ')});
       if(inn) r.addEventListener('click',function(){ if(oFind(p.joined)) oOpen(p.joined); else placeShow('order'); });
       else if(!shut&&sold1){
         var tr=el('span','amb-row__trail'), j=el('button','amb-pill amb-pill--sm',tw('hp.join')); j.type='button'; j.setAttribute('data-pool-join',p.id);
@@ -6275,7 +6303,7 @@ const CLIENT_JS = `
      order above it is: its mark and size, then (S6 fix) its due day and never an offer to pay now, which Home has no control for; the day and
      the figure at the side. There is no order to open, so a tap opens Account, whose statement carries the row. */
   function partRow(p){
-    var sub=el('span'); sub.appendChild(document.createTextNode(unitsOf(p.qty,unitFor(p.product)))); coverTo(sub,p);
+    var sub=el('span'); sub.appendChild(document.createTextNode(bookUnits(p.product,p.qty,unitFor(p.product)))); coverTo(sub,p);
     var b=hRow({attrs:{'data-part':'1'}, thumb:markThumb(p.product), title:tw(p.resale?'hc.dueOnReceiptF':'hc.dueOnReceipt'), sub:sub,
       age:p.date?oDay(p.date):'', amount:rm(p.rm)});
     b.addEventListener('click',function(){ placeShow('stmt',true); });
@@ -6334,7 +6362,8 @@ const CLIENT_JS = `
     var box=el('div'), list=sold().filter(supLit); if(!bundle||!list.length) return box;
     box.appendChild(hHead(tw('av.h')));
     box.appendChild(hList(list.map(function(p){
-      var s=supLit(p), sub=s.light!=='green'&&dmShort(s.by,'en')?tw('sup.by',{d:Dd(dmShort,s.by)}):s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'';
+      var s=supLit(p), sub=s.light!=='green'&&dmShort(s.by,'en')?tw('sup.by',{d:Dd(dmShort,s.by)}):s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'', v=pvar(p.product);
+      if(v) sub=sub?v+DOT+sub:v;   /* 18 Dec 2026: a variant's light says whose it is */
       var b=hRow({attrs:{'data-sup':p.product}, thumb:markThumb(p.product), title:hLight(s.light), sub:sub});
       b.addEventListener('click',function(){ placeShow('prices',true); var pn=supPanes[p.product]; if(pn&&pn.scrollIntoView) pn.scrollIntoView({block:'start'}); });
       return b;
@@ -6350,7 +6379,7 @@ const CLIENT_JS = `
        closure (S7R-2 of the stage 7 review). The size under the mark is said in its unit and the price a figure (C19, 29 Sep 2026) */
     box.appendChild(hList(list.slice(0,4).map(function(a){
       var P=soldFor(!!(assoc&&a.forFriend)).filter(function(x){ return x.product===a.product; })[0], z={price:priceAt(P,a.q)};
-      var b=hRow({attrs:{'data-hagain':'1'}, thumb:markThumb(a.product), title:unitsOf(a.q,P.unit),
+      var b=hRow({attrs:{'data-hagain':'1'}, thumb:markThumb(a.product), title:bookUnits(a.product,a.q,P.unit),
         sub:a.start?rm(z.price):tw('ha.'+(a.mode==='deliver'?'deliv':'coll')+(a.forFriend?'F':''),{rm:rm(z.price), p:a.place})});
       b.querySelector('.amb-row__sub').classList.add('mono');   /* 16 Nov 2026 (the red fix): the price is a figure, and figures are mono (C19) */
       b.addEventListener('click',function(){ if(a.start) goOrder(a.product,a.q); else againOpen(a,b); });
@@ -6376,8 +6405,8 @@ const CLIENT_JS = `
     box.className='amb-mini'; box.setAttribute('data-live',o.id); box.hidden=tab!=='home';
     var th=markThumb(o.product,'md'); box.appendChild(th);   /* v1565, his word of 22 Nov 2026: the mini bar's 44px coin carries the letter inside its shape, cut out in the coin's ground */
     var tx=el('span','amb-mini__text'), waits=o.point&&o.status==='ready'&&o.mode==='collect'&&!movedAll(o);
-    tx.appendChild(el('span','amb-vh',pshape(o.product))); tx.appendChild(el('span','amb-mini__title',stateWord(o)));
-    tx.appendChild(el('span','amb-mini__sub',miniWhen(lastMoved(o))+(waits?', '+tw('pt.at',{c:o.point}):'')));
+    tx.appendChild(el('span','amb-vh',shapeWord(o.product))); tx.appendChild(el('span','amb-mini__title',stateWord(o)));
+    tx.appendChild(el('span','amb-mini__sub',(pvar(o.product)?pvar(o.product)+DOT:'')+miniWhen(lastMoved(o))+(waits?', '+tw('pt.at',{c:o.point}):'')));
     box.appendChild(tx);
     var go=el('button','amb-circle amb-circle--plain hlivego'); go.type='button'; go.setAttribute('aria-label',tw('hl.h')); go.appendChild(ambIcon('next'));
     box.appendChild(go);
@@ -6430,7 +6459,7 @@ const CLIENT_JS = `
       var m=r.getAttribute('data-m')||'', mq=r.querySelector('.stm-size');
       if(m.slice(0,4)!==y||!mq||r.classList.contains('is-off')) return;
       /* plan version 7 (7d): the book is the line's data-b, the page's own mark table; the drawing is read only for a line published before it */
-      var bk=Object.keys(PSYM).filter(function(k){ return k!=='_'; })[parseInt(r.getAttribute('data-b'),10)];
+      var bk=BOOKIX[parseInt(r.getAttribute('data-b'),10)];
       out.push({m:m, p:bk||yearMark(r.querySelector('.stm-q svg')), q:parseFloat(String(mq.textContent).replace(/,/g,''))||0});
     });
     return out;
@@ -6467,7 +6496,7 @@ const CLIENT_JS = `
     box.appendChild(fig);
     /* the units of each mark, a row each: two books' units are never summed */
     box.appendChild(hList(ps.map(function(p){
-      var b=hRow({tag:'li', attrs:{'data-year':p}, thumb:markThumb(p,'md'), title:unitsOf(+by[p].toFixed(2),'unit')});
+      var b=hRow({tag:'li', attrs:{'data-year':p}, thumb:markThumb(p,'md'), title:bookUnits(p,+by[p].toFixed(2),'unit')});
       return b;
     })));
     return box;

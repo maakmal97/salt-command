@@ -49,6 +49,8 @@ export async function run({ ok }) {
   const FAMILY = /acknowledg|not taken|expected by/i;
   const PRODUCTS = SO.PRODUCT_WORDS.concat(SO.LEVEL_WORDS);
   const SHAPES = Object.values(P.PSHAPE);
+  /* 18 Dec 2026: a variant (rice's Black 200, Jelly 100) is named beside its mark, the one word a heading or a size may carry */
+  const VARS = Object.values(P.PVAR), VARSIZE = new RegExp("^(?:(?:" + VARS.join("|") + "), )?\\d+(\\.\\d+)? units?$");
 
   const ord = (id, x) => Object.assign({ id, product: "salt", qty: 1, unit: 100, total: 100, delivery: 0, paid: 0, moved: 0, mode: "collect", status: "placed",
     at: iso(300), history: [{ at: iso(300), status: "placed", by: "customer" }], msgs: [] }, x);
@@ -258,8 +260,8 @@ export async function run({ ok }) {
     const headText = (h) => { const c = h.cloneNode(true); c.querySelectorAll(".amb-chip").forEach((x) => x.remove()); return drawnText(c).trim(); };
     const heads = [...S.d.querySelectorAll("#pPrices h2.pmark")].map((h) => [h.getAttribute("aria-label").split(",")[0], headText(h)]);
     ok(seen.marks >= 25 && shapesDrawn(S.d.body).length === 0 && shapesDrawn(L.d.body).length === 0 && nameP.length === 0 && nameL.length === 0
-      && heads.length === 4 && heads.every(([a, b]) => SHAPES.includes(a) && b === ""),
-      "no shape word is drawn across Prices, Home, Your orders, each order's screen and the order sheet, every mark is still named by its shape for the reader, and a heading is its mark alone: " + JSON.stringify({ marks: seen.marks, drawn: shapesDrawn(S.d.body).concat(shapesDrawn(L.d.body)), nameless: nameP.length + nameL.length, heads }));
+      && heads.length === 4 && heads.every(([a, b]) => b === "" ? SHAPES.includes(a) : VARS.includes(b) && a.endsWith(" " + b) && SHAPES.includes(a.slice(0, -b.length - 1))),
+      "no shape word is drawn across Prices, Home, Your orders, each order's screen and the order sheet, every mark is still named by its shape for the reader, and a heading is its mark alone, a variant's name beside it (18 Dec 2026): " + JSON.stringify({ marks: seen.marks, drawn: shapesDrawn(S.d.body).concat(shapesDrawn(L.d.body)), nameless: nameP.length + nameL.length, heads }));
     const checkL = await open({ orders: [] });
     tab(checkL, "order"); await until(() => checkL.d.getElementById("oNew"));
     /* plan version 8: the sheet lists the lines Order made, each its mark and its size; the form holds the line of one tap, the check one a book of the basket */
@@ -275,9 +277,9 @@ export async function run({ ok }) {
     }
     await toSheet(checkL);
     const lines = [...checkL.d.querySelectorAll("#osheet .amb-list .amb-row")].map((x) => [t(x.querySelector(".amb-vh")), drawnText(x.querySelector(".amb-row__title")).trim()]);
-    ok(legs.length === 1 && legs.every(([said, drawn]) => SHAPES.includes(said) && /^\d+(\.\d+)? units?$/.test(drawn)) && lines.length >= 4 && lines.every(([said, drawn]) => SHAPES.includes(said) && /^\d+(\.\d+)? units?$/.test(drawn))
+    ok(legs.length === 1 && legs.every(([said, drawn]) => SHAPES.includes(said) && VARSIZE.test(drawn)) && lines.length >= 4 && lines.every(([said, drawn]) => SHAPES.includes(said) && VARSIZE.test(drawn))
       && marks(checkL.d).length === 0 && shapesDrawn(checkL.d.body).length === 0,
-      "the order sheet names each book by its shape for the reader only, in the line of the form and in each line of the check, drawn as the size beside the mark thumb: " + JSON.stringify({ legs, lines }));
+      "the order sheet names each book by its shape for the reader only, in the line of the form and in each line of the check, drawn as the size beside the mark thumb, a variant's name before it: " + JSON.stringify({ legs, lines }));
 
     /* 7b: a sheet of two books whose list moved at Place: each line that moved leads with its mark, named by its shape for the reader only */
     const list2 = (digest, oil10) => ({ at: new Date().toISOString(), digest, week: { monday: "2026-10-05", label: "5 to 11 Oct 2026" }, soon: [],

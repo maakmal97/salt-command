@@ -1326,7 +1326,7 @@ export const OWNER_JS = `
     quiet:function(v){ return v.quiet==null||v.quiet>=30; }
   };
   var V_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  function vCap(b){ var k=String(b||''); return k.charAt(0).toUpperCase()+k.slice(1); }
+  function vCap(b){ return bookWord(b); }   /* a book's name, a variant's in full (Rice Jelly 100, 18 Dec 2026) */
   function vLots(n){ return n+(n===1?' lot':' lots'); }
   function vMonth(m){ var p=String(m||'').split('-'); return V_MON[(+p[1]||1)-1]+' '+p[0]; }
   function vNum(n){ return (Number(n)||0).toLocaleString('en-MY',{maximumFractionDigits:2}); }
@@ -3983,7 +3983,7 @@ export const OWNER_JS = `
      it replaces did: .value is the choice made ('' when none is), .disabled shuts every one, the radios' change bubbles to it, and fill(items) draws the choices again,
      keeping the one chosen while it is still offered, else the first (or none, when none is true). Each radio keeps the select's act, keyed by its value ('none' for the
      empty one) and, for a group drawn once for each book, by that book first. What a form sends is the value. A book is a chip with its dot in the book's hue, its name in ink. */
-  function bookChip(product){ var k=String(product||''); return amb.node(amb.kindChip(k,k.charAt(0).toUpperCase()+k.slice(1))); }
+  function bookChip(product){ var k=String(product||''); return amb.node(amb.kindChip(k,bookWord(k))); }
   function makerTiles(label,items,none){
     var L=labOf(label), set=el('fieldset','amb-options maker-tiles'), name='tiles'+(++tileSeq), legend=el('legend','amb-field__label',L[0]);
     if(L[3]){ legend.appendChild(document.createTextNode(' ')); legend.appendChild(bookChip(L[3])); }   /* a legend about a book ends in its chip: [words, act, key, book] (25 Oct 2026) */
@@ -6064,7 +6064,8 @@ export const OWNER_JS = `
   /* a day as a row says it, the year left off when it is this year's */
   function lotDay(d){ var s=fmtWhen(d), now=fmtWhen(tripToday()); return s&&now&&s.slice(-4)===now.slice(-4)?s.slice(0,-5):s; }
   function ordWide(){ return !!(window.matchMedia&&window.matchMedia('(min-width:1080px)').matches); }
-  function bookWord(p){ var k=String(p||'').toLowerCase().replace(/[^a-z]/g,''); return k.charAt(0).toUpperCase()+k.slice(1); }
+  /* a book's word: its family's, with the variant's name after it (18 Dec 2026, his word: Rice Black 200, Rice Jelly 100), so two variants' chips, which share a hue, never read the same */
+  function bookWord(p){ var k=String(p||'').toLowerCase().replace(/[^a-z]/g,''), f=pfam(k), v=pvar(k); return f.charAt(0).toUpperCase()+f.slice(1)+(v?' '+v:''); }
   /* the moment a done or ended order is filed under: its stage's own, else the day it was placed; a row of the book has its date */
   function ordStamp(e){
     var o=e.order;
@@ -9109,8 +9110,16 @@ export const OWNER_JS = `
   function noBook(text){ return String(noBookOf(text)).replace(/\\bSupplier(s?)\\b/g,'Vendor$1').replace(/\\bsupplier(s?)\\b/g,'vendor$1'); }
   /* 06 Dec 2026 (Vendors part 8, review round 1): the Desk's five refusals that send him to Add ID say "Salt Admin > Add ID", a place that is New customer or New vendor now; Details says so too, the Worker's own words (src/maker-inputs.js, read by every client of it) left as they are */
   function noAddId(text){ return String(text==null?'':text).replace(/ under Salt Admin > Add ID/g,' with New customer or New vendor'); }
+  /* 18 Dec 2026: a variant's Desk name (Rice Jelly 100) or its book's id (ricejelly) is said as the variant's name alone (Jelly 100), before the
+     family's word is taken out, so the sentence still says which */
+  function noVariant(text){
+    var t=String(text==null?'':text);
+    Object.keys(PVAR).forEach(function(k){ var f=pfam(k), v=PVAR[k];
+      t=t.replace(new RegExp('(^|[^A-Za-z0-9])(?:'+f+'[ ]+'+v.split(' ').join('[ ]+')+(k!==f?'|'+k:'')+')(?![A-Za-z0-9])','gi'),function(m,pre){ return pre+v; }); });
+    return t;
+  }
   function noBookOf(text){
-    return String(text==null?'':text).replace(BOOKS,function(w,k,at,all){ var before=all.slice(0,at); return /\\bthe\\s+$/i.test(before)?'book':/(^|[.!?]\\s)$/.test(before)?'The book':'the book'; });
+    return noVariant(text).replace(BOOKS,function(w,k,at,all){ var before=all.slice(0,at); return /\\bthe\\s+$/i.test(before)?'book':/(^|[.!?]\\s)$/.test(before)?'The book':'the book'; });
   }
   function bookLetter(product){ var k=String(product||'').toLowerCase(); return Object.prototype.hasOwnProperty.call(PLET,k)?PLET[k].l:''; }
   function bookTile(product,q){ return markThumb(product,'md'); }
@@ -9251,7 +9260,7 @@ export const OWNER_JS = `
     return b;
   }
   /* a book's name in ink with its hue on the dot: Ambient's kind chip (the book's index in PSYM's order) */
-  function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return amb.node(amb.kindChip(k, k.charAt(0).toUpperCase()+k.slice(1))); }
+  function nBook(product){ var k=String(product||'').toLowerCase().replace(/[^a-z]/g,''); return amb.node(amb.kindChip(k, bookWord(k))); }
   /* the action register's words on a to-do: Overdue when late, Due while it waits on his tap now, Open after. The group's word (Now, Soon, Watch) stays over the list. */
   function needTone(o){ return o.late?['neg','Overdue']:o.sev==='now'?['warn','Due']:o.sev==='watch'?['','Watch']:['','Open']; }
   /* THE CARD OF THE LIST (16 Nov 2026): Ambient's To-do. Line one the kind and its age and the state's chip; the title its one button (the whole card is the tap,
@@ -10196,7 +10205,7 @@ export const OWNER_JS = `
     /* his target: a book, or all, and a weekly gross margin in RM; blank clears it. Kept in the Desk's KV, approving nothing */
     var tg=el('div','amb-stack aweek__target'); tg.appendChild(el('h3','amb-section','Weekly target'));
     var pick=actOn(el('select'),'week.target.book');
-    [['all','All books']].concat(Object.keys(w.books||{}).map(function(p){ return [p,p.charAt(0).toUpperCase()+p.slice(1)]; })).forEach(function(o){ var op=el('option',null,o[1]); op.value=o[0]; pick.appendChild(op); });
+    [['all','All books']].concat(Object.keys(w.books||{}).map(function(p){ return [p,bookWord(p)]; })).forEach(function(o){ var op=el('option',null,o[1]); op.value=o[0]; pick.appendChild(op); });
     makerRow(tg,'Book',pick);
     var fig=makerField(tg,['Gross margin a week, RM','week.target.rm'],'number','');
     var cur=function(){ var t=w.targets||{}, x=pick.value==='all'?t.all:(t.books||{})[pick.value]; fig.value=x&&x.marginRM!=null?String(x.marginRM):''; };

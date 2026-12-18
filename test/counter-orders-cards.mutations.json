@@ -38,7 +38,7 @@
  {
   "name": "the row has no name of its own",
   "file": "stmt/page.js",
-  "find": "    b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Uq(o.qty,oUnit(o)), s:stateWord(o), w:why})+(pc&&pc.words?', '+pc.words:''));\n",
+  "find": "    b.setAttribute('aria-label',tw(why?'ord.cardAriaWhy':'ord.cardAria',{d:oDay(o.at), a:Bq(o.product,o.qty,oUnit(o)), s:stateWord(o), w:why})+(pc&&pc.words?', '+pc.words:''));\n",
   "replace": ""
  },
  {
@@ -50,14 +50,14 @@
  {
   "name": "the row is no button",
   "file": "stmt/page.js",
-  "find": "    var b=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o)), sub:sub,",
-  "replace": "    var b=hRow({tag:'li', attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o)), sub:sub,"
+  "find": "    var b=hRow({attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub,",
+  "replace": "    var b=hRow({tag:'li', attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub,"
  },
  {
   "name": "what it waits on is left out of the second line",
   "file": "stmt/page.js",
-  "find": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o)), sub:sub,",
-  "replace": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o)), sub:hSub(o,''),"
+  "find": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub,",
+  "replace": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:hSub(o,''),"
  },
  {
   "name": "the figure is what is left to pay",
@@ -86,8 +86,8 @@
  {
   "name": "a product's word on the row",
   "file": "stmt/page.js",
-  "find": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o)), sub:sub,",
-  "replace": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:unitsOf(o.qty,oUnit(o))+' '+o.product+' ', sub:sub,"
+  "find": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o)), sub:sub,",
+  "replace": "{attrs:{'data-row':o.id}, thumb:markThumb(o.product), title:bookUnits(o.product,o.qty,oUnit(o))+' '+o.product+' ', sub:sub,"
  },
  {
   "name": "no orders and no way on",
