@@ -17,6 +17,14 @@
  * from that file, with an environment variable of either name overriding it, which is the rule every
  * other tool here follows; v707 read the environment alone and refused a laptop that already had it.
  *
+ * AND THE POOL IN THE CLOUD (18 Dec 2026; the laptop was lost on 17 Dec, and his pick "Accounts first"):
+ * with no statements/_secrets.json, `--pool` runs where STMT_KEY and STMT_MASTER are BOTH in the
+ * environment, which is the day's export in cloud-commit.yml once he has saved the master as a GitHub
+ * Actions secret. The same proofs stand (the master unwraps a record, the key opens one), and no plain
+ * password is written there: each spare's password lives only as its pwMaster, which Salt Admin opens.
+ * `--if-low` tops up only when fewer than POOL_LOW are free, so the export mints a batch about once a
+ * month and stands down on every other day. The account mint (--mint) stays the laptop's.
+ *
  * WHAT IT WILL NOT DO:
  *   - touch an account that already exists. It mints for a code with NO record, and nothing else;
  *     re-issuing a password for somebody who has one is stmt-seal's business, not this.
@@ -29,7 +37,8 @@
  *   node tools/stmt-account.mjs --check    say who has no account, write nothing
  *   node tools/stmt-account.mjs --mint     mint one for each of them
  *   node tools/stmt-account.mjs --pool     top the pool of spare accounts up to fifty free (D15);
- *                                          --count N for another figure, --check to write nothing
+ *                                          --count N for another figure, --check to write nothing,
+ *                                          --if-low to stand down unless fewer than POOL_LOW are free
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, dirname, join, basename } from "node:path";
@@ -154,9 +163,13 @@ async function openIssue(here) {
      TRIMMED, AND THE BOM STRIPPED, for the reason loadSecrets states: a passphrase with an invisible
      byte on it derives nothing and says nothing about why. */
   const secretsFile = join(here, "_secrets.json");
-  if (!existsSync(secretsFile)) throw new Error("no statements/_secrets.json: this tool runs on the laptop");
   const tr = (v) => String(v == null ? "" : v).trim();
-  const onFile = JSON.parse(readFileSync(secretsFile, "utf8").replace(/^\uFEFF/, ""));
+  /* 18 Dec 2026: NO FILE IS THE CLOUD, and the cloud mints only with both secrets in its environment. A runner holding the key and
+     not the master stops here, before the master's own refusal below, so the message names what the run is missing. */
+  const laptop = existsSync(secretsFile);
+  if (!laptop && !(tr(process.env.STMT_KEY) && tr(process.env.STMT_MASTER)))
+    throw new Error("no statements/_secrets.json, and STMT_KEY and STMT_MASTER are not both in the environment: nothing was written");
+  const onFile = laptop ? JSON.parse(readFileSync(secretsFile, "utf8").replace(/^\uFEFF/, "")) : {};
   const secrets = { key: tr(process.env.STMT_KEY) || tr(onFile.key) };
   if (!secrets.key) throw new Error("statements/_secrets.json carries no key");
   const master = tr(process.env.STMT_MASTER) || tr(onFile.master);
@@ -210,7 +223,7 @@ async function openIssue(here) {
     const best = Object.keys(seen).sort((a, b) => seen[b] - seen[a])[0];
     return best || issue + "-01";
   })();
-  return { key: secrets.key, master, issue, kvDir, kvNames, issueDate };
+  return { key: secrets.key, master, issue, kvDir, kvNames, issueDate, laptop };
 }
 
 /* One account's record, sealed as every record here is: the verifier, the content key wrapped under
@@ -300,11 +313,11 @@ export function nextBatch(kvDir) {
 export async function mintPool(root, opts = {}) {
   const here = resolve(root);
   const count = opts.count == null ? POOL_SIZE : opts.count;
-  const { key, master, issue, kvDir, kvNames, issueDate } = await openIssue(here);
+  const { key, master, issue, kvDir, kvNames, issueDate, laptop } = await openIssue(here);
   const usersFile = join(here, "_users.json");
   const users = existsSync(usersFile) ? JSON.parse(readFileSync(usersFile, "utf8")) : {};
   const free = freeSpares(here, users).length;
-  const out = { issue, free, minted: [], wrote: 0, batch: nextBatch(kvDir) };
+  const out = { issue, free, minted: [], wrote: 0, batch: nextBatch(kvDir), plain: laptop };
   const taken = new Set(Object.values(users).concat(kvNames));
   const pwFile = join(here, issue, "_passwords.json");
   const passwords = existsSync(pwFile) ? JSON.parse(readFileSync(pwFile, "utf8")) : {};
@@ -320,9 +333,19 @@ export async function mintPool(root, opts = {}) {
     passwords[u] = pw;
     out.wrote++;
   }
-  if (out.wrote) writeFileSync(pwFile, JSON.stringify(passwords, null, 2) + "\n", "utf8");
+  /* the plain passwords are the laptop's alone (v688): in the cloud a spare's password is its pwMaster and nothing else, so no runner holds one in the clear */
+  if (out.wrote && laptop) writeFileSync(pwFile, JSON.stringify(passwords, null, 2) + "\n", "utf8");
   out.free = free + out.wrote;
   return out;
+}
+
+/* 18 Dec 2026: WHETHER A TOP-UP IS DUE, from committed files alone (no key, no master), so the day's export can stand down on the
+   twenty-nine days a month the pool has room and mint only once it falls under POOL_LOW. */
+export function poolDue(root, low = POOL_LOW) {
+  const here = resolve(root);
+  const usersFile = join(here, "_users.json");
+  const free = freeSpares(here, existsSync(usersFile) ? JSON.parse(readFileSync(usersFile, "utf8")) : {}).length;
+  return { free, due: free < low };
 }
 
 /* A TOP-UP WAITS FOR THE EXPORT (17 Nov 2026). With the Book as the source an Add ID is bound by every publish from the export's watermark
@@ -344,6 +367,9 @@ function unexportedRoster() {
   return d1Rows({ code: r.status, out: r.stdout || "" });
 }
 
+/* the statements folder the command line works on: the repo's own, or SALT_STATEMENTS_DIR's as tools/stmt-publish.mjs reads it, so the suite can drive the command on a folder of its own */
+const STATEMENTS = process.env.SALT_STATEMENTS_DIR ? resolve(process.env.SALT_STATEMENTS_DIR) : join(REPO, "statements");
+
 async function main() {
   const check = process.argv.includes("--check");
   const mint = process.argv.includes("--mint");
@@ -351,13 +377,18 @@ async function main() {
     const at = process.argv.indexOf("--count");
     const count = at >= 0 ? Number(process.argv[at + 1]) : POOL_SIZE;
     if (!Number.isInteger(count) || count < 0) { console.error("--count takes a whole number of spare accounts"); process.exit(2); }
+    if (process.argv.includes("--if-low")) {
+      const d = poolDue(STATEMENTS);
+      if (!d.due) { console.log(d.free + " spare accounts free, " + POOL_LOW + " or more: no top-up is due"); return; }
+      console.log("only " + d.free + " spare account" + (d.free === 1 ? "" : "s") + " free, under " + POOL_LOW + ": topping up to " + count);
+    }
     if (!check) {
       const d = unexportedRoster();
       if (d.error) { console.error("refused: D1 did not say whether an Add ID waits for the export (" + d.error + "); run it again"); process.exit(1); }
       const held = poolHold(d.rows);
       if (held) { console.error(held); process.exit(1); }
     }
-    const p = await mintPool(join(REPO, "statements"), { count, check });
+    const p = await mintPool(STATEMENTS, { count, check });
     console.log((check ? "would mint " : "minted ") + p.minted.length + " spare account(s) into " + p.issue
       + "; the pool holds " + (check ? p.free + " free, " + (p.free + p.minted.length) + " after a run" : p.free + " free"));
     if (p.wrote) console.log("Commit statements/: the next publish carries them, and the fold binds the next free one at each Add ID.");
@@ -367,7 +398,7 @@ async function main() {
     console.error("usage: node tools/stmt-account.mjs --check | --mint | --pool [--count N] [--check]");
     process.exit(2);
   }
-  const out = await mintAccounts(join(REPO, "statements"), { check: !mint });
+  const out = await mintAccounts(STATEMENTS, { check: !mint });
   console.log((mint ? "minted " : "would mint ") + out.minted.length + " account(s) into " + out.issue);
   if (out.named.length) console.log("  a username was minted first for: " + out.named.join(", "));
   if (out.minted.length) for (const m of out.minted) console.log("  " + m);
