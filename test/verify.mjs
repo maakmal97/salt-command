@@ -52033,5 +52033,11 @@ await (async () => {
   await (await import("./wave1-d-forecast.mjs")).run({ ok, pageWork });
 })();
 
+section("18 Dec 2026: the spare Counter accounts are topped up in the cloud by the day's export, with both secrets in its environment and no plain password written");
+await (async () => {
+  /* its mutations: ./pool-cloud.mutations.json */
+  await (await import("./pool-cloud.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
