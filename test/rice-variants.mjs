@@ -68,7 +68,7 @@ export async function run({ ok, pageWork }) {
     "Jelly 100 is RM20 for 1 unit, RM75 for 4 and RM100 for 7, a partner RM14 a unit, bought 7 at a time at RM70 from rice's own supplier: " + J({ fixed: tr && tr.fixed, quote: book.QUOTES.ricejelly }));
   const E = (await import("../engine/pricing.mjs")).default;
   const pol = { LADDER: { ...D.LADDER, ...(D.LADDER_BY.ricejelly || {}) }, floorTo: D.RULES.floorTo, minPerUnit: 0, timePerOrder: 0, lotFloor: {}, tierRule: tr };
-  const C = { eff: 10, effEx: 10, landed: 10 }, sizes = tr.grid.only, ask = sizes.map((q) => E.quoteAt(q, C, pol));
+  const C = { eff: 10, effEx: 10, landed: 10 }, sizes = tr.grid.only || [], ask = sizes.map((q) => E.quoteAt(q, C, pol));
   ok(J(ask) === J([20, 75, 100, 198, 296, 394, 492, 590, 688, 786, 884, 982]) && ask.every((x, i) => i === 0 || x > ask[i - 1]) && SO.onStep(7, tr.grid) && SO.onStep(14, tr.grid) && !SO.onStep(6, tr.grid) && !SO.onStep(2, tr.grid)
     && sizes[0] === 1 && sizes[1] === 4 && sizes.slice(2).every((q, i) => q === 7 * (i + 1)),
     "a customer orders Jelly 100 at 1, 4, 7 and then in sevens, RM198 for 14 to RM982 for 70 (a rate that never rises, down to the ringgit), and every size they can order costs more than the one before it: " + J(sizes.map((q, i) => q + ":" + ask[i])));
