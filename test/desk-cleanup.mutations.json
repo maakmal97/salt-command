@@ -61,8 +61,8 @@
  },
  {
   "name": "C1.3 an unmeasured line is back",
-  "find": "<span class=\"ct\">${fmt(c.eff)} a unit</span></summary>",
-  "replace": "<span class=\"ct\">${fmt(c.eff)} a unit, the rest not measured</span></summary>"
+  "find": "<span class=\"amb-chip ct\">${fmt(c.eff)} a unit</span>",
+  "replace": "<span class=\"amb-chip ct\">${fmt(c.eff)} a unit, the rest not measured</span>"
  },
  {
   "name": "C1.4 the gap tile is Lost to both",

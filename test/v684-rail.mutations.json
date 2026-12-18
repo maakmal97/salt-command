@@ -6,8 +6,8 @@
  },
  {
   "name": "V2 a heading never wraps from 860px (re-aimed 17 Dec 2026, K12: the orb and its menu left in K2, their rules with salt-ds)",
-  "find": "h2{white-space:normal;}",
-  "replace": "h2{white-space:nowrap;}"
+  "find": "h2 .rule{display:none;}",
+  "replace": "h2 .rule{display:none;}\nh2{white-space:nowrap;}"
  },
  {
   "name": "V3 the week no longer scrolls in its own box (re-aimed 17 Dec 2026, K12: the orb and its menu left in K2, their rules with salt-ds)",
