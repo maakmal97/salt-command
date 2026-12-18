@@ -309,3 +309,29 @@ The hue, the mark, the shape, the letter and the word lists left by their own ro
 book edit is an import**: the day's export (dispatch `cloud-commit.yml` with `export`, which compacts so nothing is open), the command on
 that export, `node tools/ledger.mjs`, then `node tools/book-load.mjs --import` with `SALT_BOOK_KEY` and `SALT_ACCESS_JWT`; then the code version.
 The suite's frozen book and `pricing-before-s1c.json` take the same removal, or every pricing section reads the old book.
+
+## 11. Variants: rice's Black 200 and Jelly 100 (18 Dec 2026)
+
+His word of 18 Dec 2026: some products have variants, each with its own cost and price, and customers must buy them with confidence. **A
+variant is a book of its own** (its own cost lot, Floor, board, stock, partner rate and ledger rows) in a **family**: `PRODUCTS.<id>.family`
+names the family's first book (the first book names itself) and `.variant` is the name a customer reads. Rice is the first family: `rice`,
+the book as it was with every row it had, is **Black 200**, and `ricejelly` is **Jelly 100** (RM20 for 1 unit, RM75 for 4, RM100 for 7,
+ordered at 1, 4, 7 and then in sevens to 70; bought 7 at a time at RM70 from SM4-KEP, rice's supplier; a partner RM14 a unit until he names
+a rate).
+
+- **The Desk** names each in full, the family's word and the variant (`Rice Black 200`, `Rice Jelly 100`), in the family's hue: `prodKind`
+  counts families only (`prodFam`), so a variant never moves a later book's hue (gas stays kind 5, flour kind 6).
+- **The Counter** draws a variant as its family's mark, letter and hue (`PFAM` in `stmt/page.js`) and writes the variant's name beside the
+  mark wherever a line is drawn (`PVAR`): a Prices head (`Black 200`, `Jelly 100`), an order's title (`Jelly 100, 4 units`, `bookUnits`), a
+  card's caption, Home's light, the mini bar, the amend legend and a sentence's mark (`markHtml`, `markLead`). The family's word stays the
+  mark: no product word is drawn. A reader hears the shape and the name. The statement names it under the size (outside `.stm-size`,
+  which the Counter reads as a figure) and gives each variant its own `data-b` after the marks (`BOOK_INDEX`, the page's `BOOKIX`).
+- **Salt Admin** names a book's chip as the Desk does (`bookWord`), and a Desk sentence's `Rice Jelly 100` or `ricejelly` is said as
+  `Jelly 100` (`noVariant`) before the family's word is taken out.
+- **Opening one**: `node tools/product.mjs --label <family> "<name>"` names the family's first book once, then `node tools/product.mjs --add
+  <id> --of <family> --variant "<name>"` opens the next one after it, named and coloured from its family; it refuses a name the family
+  already has, a family never labelled, and removing a family's first book while it has a variant. Then PFAM and PVAR in `stmt/page.js`
+  (the suite holds them to the registry both ways), the book's pricing rules, its quote, and `open_book: <id>` on the day the version
+  lands: `tools/book-open.mjs` carries the family's names (`KIN_KEYS`: name, family, variant) with the new book, since the label renamed
+  a book the Book already holds. The id joins `QUOTE_BOOKS` and the position engine's word list; `PRODUCT_WORDS` keeps the family's word
+  once. The suite section is `test/rice-variants.mjs`.
