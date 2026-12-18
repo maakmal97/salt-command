@@ -220,7 +220,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="f6c35365c209ecd4";
+var SALT_BUILD_ID="b956a7db83ef9fa2";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -14820,7 +14820,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1630","d":"19 Dec 2026","t":"DELIVERY BY DISTANCE","n":["<b>Saved lines are gone.</b> Salt Admin's quick replies and Save this line are taken out of every order's Messages, and the lines your phone kept are cleared the first time it opens Salt Admin.","<b>Use my location for a delivery.</b> When a customer chooses Deliver on Salt Counter, one tap reads where their phone is and uses it as this order's spot, named My location. It is sealed to you like every spot and nothing of it is kept on their phone. Order as them does not show it.","<b>Charge by distance on Agree.</b> A delivery's Agree step has a Charge by distance button under the charge. It reads where your phone is (your filed base if the phone does not answer, refuses or can place you only roughly), measures by road to their spot, else their filed place, else their area, and fills Other.","<b>Your rate.</b> RM 2 a km, there and back, so RM 4 for each km by road, rounded to 50 sen. 14.4 km by road is RM 57.50. The line under the button says the distance, from where, and the rate, never a point.","<b>Your figure still wins.</b> The figures read themselves with that charge and nothing is sent until you press Agree. Choose or type another charge and it stands. Locked, the button asks you to unlock first; an address with no point yet fills nothing and says what is missing."]}];
+const evolution=[{"v":"v1631","d":"19 Dec 2026","t":"EVERY NOTIFICATION OPENS THE PART IT IS ABOUT, ON SALT ADMIN AND THE COUNTER","n":["<b>A CUSTOMER'S LINE OPENS WHERE IT WAS WRITTEN.</b> On Salt Admin, a notification that a customer wrote on an order now opens that order's conversation in Customers, Messages, with the box ready to answer. A notification that names no order opens the newest line waiting on you there, an account's thread or an order's conversation.","<b>SALT ADMIN, EACH KIND TO ITS ORDER.</b> A new order opens its card, a payment they say they sent opens the card at Money received, a cancellation opens it under Ended, a rating under Done, and their yes or no to your price opens the order. With no order named, each opens its part of Orders, Rows to approve opens Approve, and Something needs you opens Needs you. In Needs you, two payments on one order open at Money received.","<b>THE COUNTER, EACH KIND TO ITS PART.</b> A customer's notification about an order now opens it at the part it is about: your line at the newest line, How was your order? at the rating, your figure or a window to agree at the part they answer, and a payment, a payment due or a change at the Bill. The map of every notification is docs/map-notifications.html."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -14991,7 +14991,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='19 Dec 2026, 07:14 KL';
+const LAST_UPDATED='19 Dec 2026, 07:40 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
