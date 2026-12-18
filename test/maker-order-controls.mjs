@@ -446,13 +446,8 @@ export async function run({ ok }) {
     await talk("20261003090001-ack");
     const reply = pane().querySelector('[data-act="order.reply-text"]');
     reply.value = "Ready after five."; reply.dispatchEvent(new window.Event("input", { bubbles: true }));
-    pbtn("Save this line").click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    ok(JSON.parse(window.localStorage.getItem("saltQuickReplies")).includes("Ready after five.")
-      && !!pbtn("Forget it"),
-      "Keep as a quick reply keeps the line on this device, and the button then offers to forget it.");
-    ok(pstatus()?.textContent === "Saved as a quick reply on this phone." && !/Saved as/.test(list()),
-      "Keep as a quick reply answers in the conversation it was kept in");
+    /* 18 Dec 2026 (one chat a customer, and his word that saved lines go): the chat offers no saved line */
+    ok(!pbtn("Save this line") && !pane().querySelector('[data-act="order.quick-keep"], [data-act="order.quick-reply"]'), "the chat offers no saved line to keep or pick");
     pane().querySelector('[data-act="order.reply"]').click(); await settle(7);
     await until(() => pstatus()?.textContent === "Reply sent.");
     ok(pstatus()?.textContent === "Reply sent." && !/Reply sent/.test(list()),
@@ -470,12 +465,8 @@ export async function run({ ok }) {
       "an action tapped while another is still sending sends nothing and says so, not the last answer: " + JSON.stringify([whileBusy, posts.length - sentBefore]));
     doc.querySelector('[data-act="nav.orders"]').click(); await until(() => card("20261003090002-rdy"));
     await talk("20261003090002-rdy");
-    await until(() => pbtn("Ready after five."));
-    pbtn("Ready after five.").click(); await new Promise((resolve) => setTimeout(resolve, 20));
-    ok(pane().querySelector('[data-act="order.reply-text"]').value === "Ready after five.",
-      "A quick reply is offered in every order's conversation once kept, and picking it fills the reply box.");
-    pbtn("Forget it").click();
-    ok(JSON.parse(window.localStorage.getItem("saltQuickReplies")).length === 0, "Forget this quick reply drops it from the device.");
+    ok(pane().querySelector('[data-act="order.reply-text"]')?.getAttribute("data-key") === "20261003090002-rdy",
+      "another order's Messages row opens its customer's chat with the box on that order (18 Dec 2026, one chat a customer)");
     /* Approve's Confirm is the Sheet's too; only an unrelated native confirm would show here */
     const asked = (browser.window.__asked || []).filter((said) => !/^Approve /.test(said));
     ok(asked.length === 0, "no native confirm was asked on the order card: it asks on the page's Sheet (his decision 4 of 11 Oct 2026): " + JSON.stringify(asked));

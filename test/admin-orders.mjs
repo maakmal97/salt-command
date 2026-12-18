@@ -395,9 +395,10 @@ export async function run({ ok, pageWork }) {
       "and a practice account's is drawn under the Practice fold, not among To do");
     const now = p.counts();
     /* 2 Dec 2026: the closed ord-c9, asking a question, stands in To do but is not open, so Orders, every open order (his rule of 3 Nov 2026), is as it was */
-    /* 17 Dec 2026 (one Messages tab): Customers counts every conversation waiting on him, an order's as well as an account's */
-    ok(+now.needs === baseCount.needs + 2 && +now.orders === baseCount.orders && +now.customers === +baseCount.customers + 2,
-      "it is counted on Needs you, the two real ones and not the practice one; Orders counts open orders, so a question on an order changes nothing there, even a closed one listed in To do; Customers (every conversation in Messages) counts the two as well: " + JSON.stringify([baseCount, now]));
+    /* 17 Dec 2026 (one Messages tab): Customers counted every conversation waiting on him, an order's as well as an account's. 18 Dec 2026 (one chat a customer):
+       it counts the customers waiting, and both questions are the customer's whose thread already waits, so it stands */
+    ok(+now.needs === baseCount.needs + 2 && +now.orders === baseCount.orders && +baseCount.customers === 1 && +now.customers === +baseCount.customers,
+      "it is counted on Needs you, the two real ones and not the practice one; Orders counts open orders, so a question on an order changes nothing there, even a closed one listed in To do; Customers counts customers, and both are the one already waiting: " + JSON.stringify([baseCount, now]));
     ok(nowOf(d) === baseNow + 2 && /on your tap now/.test(d.getElementById("nCount").textContent),
       "the To do cards count it (two more, the practice one apart) and the lead still says what waits on his tap: " + baseNow + " then " + nowOf(d) + " " + d.getElementById("nCount").textContent);
     await p.tap("need.kind.messages");
@@ -420,7 +421,7 @@ export async function run({ ok, pageWork }) {
     await p.tap("need.open", "om:ord-c9");
     /* 17 Dec 2026 (one Messages tab): Needs you opens the order's conversation in Messages, his reply and No reply needed there */
     const pane = d.getElementById("makerChatOpen"), reply = [...pane.querySelectorAll("[data-act]")].map((e) => e.getAttribute("data-act"));
-    ok(p.where() === "customers/messages" && pane.getAttribute("data-key") === "o:ord-c9" && ["order.reply-text", "order.quick-keep", "order.reply", "order.no-reply"].every((a) => reply.includes(a))
+    ok(p.where() === "customers/messages" && pane.getAttribute("data-key") === "o:ord-c9" && ["order.reply-text", "order.reply", "order.no-reply"].every((a) => reply.includes(a))
       && !reply.some((a) => ["order.reason", "order.decline", "order.cancel", "order.pay", "order.amend", "order.handed", "order.handed-rest", "order.pay-by"].includes(a)),
     "a closed order's question opens in Messages, his reply and No reply needed alone, nothing to decline, cancel or move: " + p.where() + " " + JSON.stringify(reply));
     p.posts.length = 0;

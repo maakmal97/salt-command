@@ -1,0 +1,104 @@
+[
+  {
+    "name": "1 a customer is a row for each conversation",
+    "file": "stmt/owner.js",
+    "find": "var seen={}, us=[], add=function(u){ if(u&&!seen[u]){ seen[u]=1; us.push(u); } };",
+    "replace": "var seen={}, us=[], add=function(u){ if(u){ us.push(u); } };"
+  },
+  {
+    "name": "1 no count of their lines waiting",
+    "file": "stmt/owner.js",
+    "find": "if(th.waiting){ var n=el('span','amb-chip athrow__n',String(th.waiting));",
+    "replace": "if(false){ var n=el('span','amb-chip athrow__n',String(th.waiting));"
+  },
+  {
+    "name": "1 the row's last line names no order",
+    "file": "stmt/owner.js",
+    "find": "if(said) sub.appendChild(document.createTextNode(' · '+chatOn(shown)+said));",
+    "replace": "if(said) sub.appendChild(document.createTextNode(' · '+said));"
+  },
+  {
+    "name": "2 the lines not in time order",
+    "file": "stmt/owner.js",
+    "find": "return all.sort(function(x,y){ return ((Date.parse(x.at)||0)-(Date.parse(y.at)||0))||(x.n-y.n); });",
+    "replace": "return all;"
+  },
+  {
+    "name": "2 an order's line untagged",
+    "file": "stmt/owner.js",
+    "find": "if(line.kind==='order'){ meta.appendChild(el('span','chattag','Order '+orderRef(line.key)));",
+    "replace": "if(false){ meta.appendChild(el('span','chattag','Order '+orderRef(line.key)));"
+  },
+  {
+    "name": "3 the box always answers their messages",
+    "file": "stmt/owner.js",
+    "find": "if(lines[i].by==='customer'&&asked[lines[i].key]) return lines[i].kind==='order'?lines[i].key:null;",
+    "replace": "if(lines[i].by==='customer'&&asked[lines[i].key]) return null;"
+  },
+  {
+    "name": "3 where it answers says nothing of what waits",
+    "file": "stmt/owner.js",
+    "find": "opts.push([c.key,'Order '+orderRef(c.key)+(c.asked?', waiting':'')]);",
+    "replace": "opts.push([c.key,'Order '+orderRef(c.key)]);"
+  },
+  {
+    "name": "4 a switch drops his words",
+    "file": "stmt/owner.js",
+    "find": "toSel.onchange=function(){ draft.text=text.value; draft.note='';",
+    "replace": "toSel.onchange=function(){ draft.text=''; draft.note='';"
+  },
+  {
+    "name": "5 the answer names nothing still waiting",
+    "file": "stmt/owner.js",
+    "find": "draft.note=orderWord(done,'Reply sent.',id)+(done?chatAlso(id):''); paint();",
+    "replace": "draft.note=orderWord(done,'Reply sent.',id); paint();"
+  },
+  {
+    "name": "6 No reply needed marks only the conversation the box answers",
+    "file": "stmt/owner.js",
+    "find": "var on=chatOrder||user, waits=chatConvs(user).filter(function(c){ return c.asked; });",
+    "replace": "var on=chatOrder||user, waits=[];"
+  },
+  {
+    "name": "7 the search reads no words said",
+    "file": "stmt/owner.js",
+    "find": "return chatWho(e).toLowerCase().indexOf(q)>=0||String(e.u).toLowerCase().indexOf(q)>=0||!!chatHit(e);",
+    "replace": "return chatWho(e).toLowerCase().indexOf(q)>=0||String(e.u).toLowerCase().indexOf(q)>=0;"
+  },
+  {
+    "name": "7 the search minds the case",
+    "file": "stmt/owner.js",
+    "find": "chatFind=q.value.trim().toLowerCase(); drawThreadList();",
+    "replace": "chatFind=q.value.trim(); drawThreadList();"
+  },
+  {
+    "name": "7 nothing found says nothing",
+    "file": "stmt/owner.js",
+    "find": "if(chatFind&&!list.children.length) list.appendChild(",
+    "replace": "if(false&&!list.children.length) list.appendChild("
+  },
+  {
+    "name": "8 a line that lands is not counted",
+    "file": "stmt/owner.js",
+    "find": "if(end) chatNew=0; else if(chatShownN!=null&&msgs.length>chatShownN) chatNew+=msgs.length-chatShownN;",
+    "replace": "chatNew=0;"
+  },
+  {
+    "name": "8 a scroll up shows no pill",
+    "file": "stmt/owner.js",
+    "find": "document.addEventListener('scroll', function(){ if(makerThreadUser&&inChat()) chatJump(); }, true);",
+    "replace": ""
+  },
+  {
+    "name": "8 the pill takes him nowhere",
+    "file": "stmt/owner.js",
+    "find": "jump.onclick=function(){ var b=threadBox(); b.scrollTop=b.scrollHeight;",
+    "replace": "jump.onclick=function(){ var b=threadBox(); b.scrollTop=b.scrollTop;"
+  },
+  {
+    "name": "9 the pane marks the username for the vault to name",
+    "file": "stmt/owner.js",
+    "find": "root.setAttribute('data-chat-u',user);",
+    "replace": "root.setAttribute('data-who',user);"
+  }
+]

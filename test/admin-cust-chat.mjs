@@ -4,8 +4,9 @@
  *      FYI, each a head over one list; the code, then the state, its age and the last line on one line, and what they owe
  *   2  Reply, a lit ghost, only on one waiting, a chevron on one answered; a tap anywhere on the row opens it
  *   5  with no thread open the list has its own column; a thread opened stands beside it with its row marked, and Close gives the column back
- *   3  the open thread is the system's Thread: their lines left, his right, each saying who and when
- *   4  its head names the code and what they owe; the count waiting is the Insight
+ *   3  the open thread is the system's Thread: their lines left, his right, each saying who and when (18 Dec 2026: the day and the time)
+ *   4  its head names the code and what they owe; the count waiting is the Insight; the compose box is the foot's last child (18 Dec 2026: the pill to the
+ *      newest line, hidden while he reads the newest, and where the box answers, here their messages, stand over it)
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, enter } from "./maker-act.mjs";
 
@@ -50,14 +51,14 @@ export async function run({ ok, pageWork }) {
     const lines = d.getElementById("makerChatLines"), bubbles = [...lines.querySelectorAll("li.amb-msg")];
     ok(lines.tagName === "OL" && lines.classList.contains("amb-thread") && lines.getAttribute("role") === "log" && J(bubbles.map((b) => b.classList.contains("amb-msg--mine") ? "mine" : "theirs")) === J(["mine", "theirs"])
       && J(bubbles.map((b) => t(b.querySelector(".amb-msg__text")))) === J(["RM 100 is past its term.", "I will pay on Friday"])
-      && J(bubbles.map((b) => [...b.querySelectorAll(".amb-msg__meta > *")].map(t).join("|"))) === J(["You|10 Oct 2026|Sent", "CX1-ZED|11 Oct 2026"]),
+      && J(bubbles.map((b) => [...b.querySelectorAll(".amb-msg__meta > *")].map(t).join("|"))) === J(["You|10 Oct 2026, 16:00|Sent", "CX1-ZED|11 Oct 2026, 16:00"]),
       "the open thread is the system's Thread, his lines right and theirs left, each saying who and when and his where it is: " + J(bubbles.map(t)));
     /* 4 */
     const head = d.querySelector("#makerChatOpen .chathead");
     const foot = d.querySelector("#makerChatOpen > .amb-foot"), form = foot && foot.querySelector("form.amb-compose");
     ok(!!head && t(head.querySelector("h2.amb-section")) === "CX1-ZED" && t(head.querySelector(".ahead__fig")) === "They owe RM 100" && !!d.getElementById("makerChatStatus").closest(".amb-notice")
       && t(d.getElementById("makerChatStatus")) === "1 waits for your reply."
-      && !!form && foot.children.length === 1 && form.querySelector("textarea.amb-input").getAttribute("aria-label") === "Answer them" && form.querySelector("button.amb-circle").getAttribute("data-act") === "chat.send" && d.getElementById("makerChatOpen").lastElementChild === foot,
+      && !!form && foot.lastElementChild === form && foot.querySelector("#chatJump").hidden && foot.querySelector('select[data-act="chat.to"]').value === "" && form.querySelector("textarea.amb-input").getAttribute("aria-label") === "Answer them" && form.querySelector("button.amb-circle").getAttribute("data-act") === "chat.send" && d.getElementById("makerChatOpen").lastElementChild === foot,
       "the thread's head names the code and what they owe, the count waiting is the notice, and the compose box is the pane's foot, its last child: " + J([head && t(head), t(d.getElementById("makerChatStatus"))]));
   } finally { p.w.close(); }
   /* 6 (5 Nov 2026, his screenshot read "0 wait for your reply."): with every thread answered the Insight says so in words */
