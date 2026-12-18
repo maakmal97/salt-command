@@ -1,5 +1,19 @@
 [
  {
+  "v": "v1632",
+  "d": "19 Dec 2026",
+  "t": "ONE CHAT A CUSTOMER",
+  "n": [
+   "<b>One chat a customer.</b> Messages lists each customer once. Their messages and every order's conversation are one chat, in time order, each order's line tagged with its reference.",
+   "<b>The box answers where they last wrote.</b> Answer on moves it to their messages or another of their orders, keeping your words. Reply on Needs you, or from their account, opens their messages.",
+   "<b>What waits, at a glance.</b> Each row counts their lines that wait beside Reply, and its age and words are the line that waits. The Customers count is the customers who wait.",
+   "<b>Search.</b> The field over the list finds a chat by code, order reference or words said; a row shows the line that matched.",
+   "<b>Every line has its day and time.</b> Scrolled up, a Newest pill counts their lines that land and takes you to the newest.",
+   "<b>No reply needed clears the chat.</b> It marks every conversation of theirs that waits, the one the box answers first.",
+   "<b>Customers see no change.</b> Salt Counter is as it was."
+  ]
+ },
+ {
   "v": "v1631",
   "d": "19 Dec 2026",
   "t": "THE ORDER BOOK, READY TO MOVE",
