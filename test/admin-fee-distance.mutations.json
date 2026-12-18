@@ -80,19 +80,19 @@
  {
   "name": "the phone's last fix is taken",
   "file": "stmt/owner.js",
-  "find": "function(){ end(base,'base'); },{enableHighAccuracy:true, maximumAge:0, timeout:15000}",
-  "replace": "function(){ end(base,'base'); },{enableHighAccuracy:true, maximumAge:600000, timeout:15000}"
+  "find": "function(){ hisEnd(base,'base'); },{enableHighAccuracy:true, maximumAge:0, timeout:15000}",
+  "replace": "function(){ hisEnd(base,'base'); },{enableHighAccuracy:true, maximumAge:600000, timeout:15000}"
  },
  {
   "name": "the phone's location is never used",
   "file": "stmt/owner.js",
-  "find": "else end({lat:a,lng:n},'here'); },",
-  "replace": "else end(base,'base'); },"
+  "find": "else hisEnd({lat:a,lng:n},'here'); },",
+  "replace": "else hisEnd(base,'base'); },"
  },
  {
   "name": "a rough fix taken as where he is",
   "file": "stmt/owner.js",
-  "find": "else if(isFinite(acc)&&acc>HERE_ROUGH_M) end(base,'rough'); ",
+  "find": "else if(isFinite(acc)&&acc>HERE_ROUGH_M) hisEnd(base,'rough'); ",
   "replace": ""
  },
  {
@@ -104,8 +104,8 @@
  {
   "name": "a refusal from the phone measures nothing",
   "file": "stmt/owner.js",
-  "find": "      function(){ end(base,'base'); },{enableHighAccuracy",
-  "replace": "      function(){ end(null,''); },{enableHighAccuracy"
+  "find": "      function(){ hisEnd(base,'base'); },{enableHighAccuracy",
+  "replace": "      function(){ hisEnd(null,''); },{enableHighAccuracy"
  },
  {
   "name": "the button takes a second tap while it reads",
@@ -116,7 +116,7 @@
  {
   "name": "no answer from the phone waits for ever",
   "file": "stmt/owner.js",
-  "find": "guard=setTimeout(function(){ end(base,'base'); },20000);",
+  "find": "guard=setTimeout(function(){ hisEnd(base,'base'); },20000);",
   "replace": "guard=0;"
  },
  {

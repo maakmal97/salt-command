@@ -6600,13 +6600,13 @@ export const OWNER_JS = `
   var HERE_ROUGH_M=1000;
   function hisPoint(done){
     var b=makerVault&&makerVault.places&&makerVault.places._base, base=ptOk(b)?{lat:+b.lat,lng:+b.lng}:null;
-    var fin=false, guard=0; function end(p,how){ if(fin) return; fin=true; if(guard) clearTimeout(guard); done(p,how); }
+    var fin=false, guard=0; function hisEnd(p,how){ if(fin) return; fin=true; if(guard) clearTimeout(guard); done(p,how); }
     var g=null; try{ g=navigator.geolocation; }catch(e){}
-    if(!g||typeof g.getCurrentPosition!=='function'){ end(base,'base'); return; }
-    guard=setTimeout(function(){ end(base,'base'); },20000);
+    if(!g||typeof g.getCurrentPosition!=='function'){ hisEnd(base,'base'); return; }
+    guard=setTimeout(function(){ hisEnd(base,'base'); },20000);
     try{ g.getCurrentPosition(function(pos){ var c=pos&&pos.coords, a=c?+c.latitude:NaN, n=c?+c.longitude:NaN, acc=c?+c.accuracy:NaN;
-        if(!ptOk({lat:a,lng:n})) end(base,'base'); else if(isFinite(acc)&&acc>HERE_ROUGH_M) end(base,'rough'); else end({lat:a,lng:n},'here'); },
-      function(){ end(base,'base'); },{enableHighAccuracy:true, maximumAge:0, timeout:15000}); }catch(e){ end(base,'base'); }
+        if(!ptOk({lat:a,lng:n})) hisEnd(base,'base'); else if(isFinite(acc)&&acc>HERE_ROUGH_M) hisEnd(base,'rough'); else hisEnd({lat:a,lng:n},'here'); },
+      function(){ hisEnd(base,'base'); },{enableHighAccuracy:true, maximumAge:0, timeout:15000}); }catch(e){ hisEnd(base,'base'); }
   }
   /* the Desk's rate (RULES.delivery off the review read): the road km times the trips at RM a km, to the nearest step, held to the minimum and the cap */
   function feeByKm(km,rule){
