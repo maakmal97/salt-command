@@ -420,8 +420,8 @@ export async function run({ ok, pageWork }) {
     await p.tap("need.open", "om:ord-c9");
     /* 17 Dec 2026 (one Messages tab): Needs you opens the order's conversation in Messages, his reply and No reply needed there */
     const pane = d.getElementById("makerChatOpen"), reply = [...pane.querySelectorAll("[data-act]")].map((e) => e.getAttribute("data-act"));
-    ok(p.where() === "customers/messages" && pane.getAttribute("data-key") === "o:ord-c9" && ["order.reply-text", "order.quick-keep", "order.reply", "order.no-reply"].every((a) => reply.includes(a))
-      && !reply.some((a) => ["order.reason", "order.decline", "order.cancel", "order.pay", "order.amend", "order.handed", "order.handed-rest", "order.pay-by"].includes(a)),
+    ok(p.where() === "customers/messages" && pane.getAttribute("data-key") === "o:ord-c9" && ["order.reply-text", "order.reply", "order.no-reply"].every((a) => reply.includes(a))
+      && !reply.some((a) => ["order.quick-keep", "order.quick-reply", "order.reason", "order.decline", "order.cancel", "order.pay", "order.amend", "order.handed", "order.handed-rest", "order.pay-by"].includes(a)),
     "a closed order's question opens in Messages, his reply and No reply needed alone, nothing to decline, cancel or move: " + p.where() + " " + JSON.stringify(reply));
     p.posts.length = 0;
     byAct(pane, "order.no-reply", "ord-c9").click(); await p.work.quiet();

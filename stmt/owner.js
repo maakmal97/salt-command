@@ -3020,7 +3020,7 @@ export const OWNER_JS = `
   var makerThreads=[], makerThreadUser=null, makerThreadTimer=null, makerThreadsReading=false, makerChatDrafts={};
   /* 17 Dec 2026, his word ("all messaging and chat system streamlined in a single tab rather than at orders page and at messages tab"): ONE PLACE TO TALK.
      Messages lists every conversation: an account's thread and each order's, side by side, Waiting under To do and Answered under FYI. An order's
-     conversation opens here, beside the list, with its quick replies, Save this line and No reply needed; the order's card on Orders holds no thread
+     conversation opens here, beside the list, with No reply needed (19 Dec 2026, his word: no saved lines); the order's card on Orders holds no thread
      and no box, only a row that opens it here. chatOrder is the order open here (its id), as makerThreadUser is the account. */
   var chatOrder=null;
   var chatMs=2000;   /* Speed Wave 2 L2: a minute while the live socket is up */
@@ -3148,7 +3148,8 @@ export const OWNER_JS = `
     paintThreadLines(first,(o.msgs||[]).filter(function(m){ return m&&m.text; }),o.test?'Practice':codeByUser(o.u),'No messages yet.');
   }
   /* AN ORDER'S CONVERSATION, OPEN IN MESSAGES. Its head names the code, the order's reference and what it is, with a row back to the order on Orders; then the lines,
-     his quick replies, Save this line and No reply needed, and the box and Send as the pane's foot. Send is the order's move with his message, as the card's box sent it. */
+     No reply needed, and the box and Send as the pane's foot. Send is the order's move with his message, as the card's box sent it. 19 Dec 2026 (his word: "Remove all
+     saved lines, and the ability to do so"): no quick replies and no Save this line; the lines a phone kept are cleared as the page opens (MAKER_QUICK_GONE). */
   function openOrderThread(id){
     var o=chatOrderOf(id);
     makerThreadUser=null; chatOrder=id;
@@ -3158,21 +3159,15 @@ export const OWNER_JS = `
     if(o) aw.appendChild(el('p','amb-field__hint ahead__fig',orderWhat(o)));
     ah.appendChild(aw); root.appendChild(ah);
     var lines=el('ol','amb-thread'); lines.id='makerChatLines'; lines.setAttribute('role','log'); lines.setAttribute('aria-label','Messages on order '+orderRef(id)); root.appendChild(lines);
-    var more=el('div','chatmore'), status=el('p','amb-field__hint msg'), quick=el('div','oquick');
+    var more=el('div','chatmore'), status=el('p','amb-field__hint msg');
     status.setAttribute('role','status');
     var text=el('textarea','amb-input'); text.rows=1; text.maxLength=200; text.placeholder='Answer them'; text.setAttribute('aria-label','Answer them'); actOn(text,'order.reply-text',id);
-    text.value=makerChatDrafts['o:'+id]||''; text.oninput=function(){ makerChatDrafts['o:'+id]=text.value; keepWord(); };
+    text.value=makerChatDrafts['o:'+id]||''; text.oninput=function(){ makerChatDrafts['o:'+id]=text.value; };
     var send=el('button','amb-circle amb-circle--lg'); send.type='button'; send.appendChild(ambIcon('send')); send.setAttribute('aria-label','Send'); actOn(send,'order.reply',id);
     var tf=threadFoot(text,send), foot=tf.foot, form=tf.form;
-    makerQuick().forEach(function(line,i){
-      makerButton(quick,[line,'order.quick-reply',i],function(){ text.value=line; makerChatDrafts['o:'+id]=line; keepWord(); },false).setAttribute('data-quick','');
-    });
     var mk=function(words,act){ var b=el('button','amb-pill amb-pill--quiet amb-pill--sm',words); b.type='button'; actOn(b,act,id); more.appendChild(b); return b; };
-    var keep=mk('Save this line','order.quick-keep'), quiet=mk('No reply needed','order.no-reply'), toOrder=mk('Open the order','chat.order-open'), close=mk('Close','chat.close');
-    keep.setAttribute('data-keep','');
-    function keepWord(){ var t=text.value.trim().replace(/[ ]+/g,' '); keep.textContent=t&&makerQuick().indexOf(t)>=0?'Forget it':'Save this line'; }
-    keepWord();
-    root.appendChild(quick); root.appendChild(more); root.appendChild(status); root.appendChild(foot);
+    var quiet=mk('No reply needed','order.no-reply'), toOrder=mk('Open the order','chat.order-open'), close=mk('Close','chat.close');
+    root.appendChild(more); root.appendChild(status); root.appendChild(foot);
     if(!o){ status.textContent='This order is being read.'; }
     function busy(on){ send.disabled=on; quiet.disabled=on; text.disabled=on; }
     /* 18 Dec 2026 (review): an action still in flight sends nothing and records nothing (makerAction answers undefined), so the order's last answer is never said for it */
@@ -3183,7 +3178,7 @@ export const OWNER_JS = `
       if(!said){ status.textContent='Write a reply first.'; return; }
       busy(true); status.textContent='Sending.';
       var done=await makerMove(cur,{message:said},'Reply sent.');
-      if(done){ text.value=''; makerChatDrafts['o:'+id]=''; keepWord(); }
+      if(done){ text.value=''; makerChatDrafts['o:'+id]=''; }
       answered(done,'Reply sent.');
     }
     send.onclick=sendIt; form.addEventListener('submit',function(ev){ ev.preventDefault(); sendIt(); });
@@ -3192,7 +3187,6 @@ export const OWNER_JS = `
       busy(true); status.textContent='Sending.';
       answered(await makerMove(cur,{noReply:true},'No reply needed recorded.'),'No reply needed. Noted.');
     };
-    keep.onclick=function(){ status.textContent=makerQuickKeep(text.value); keepWord(); };
     toOrder.onclick=function(){ orderOpener(id)(); };
     close.onclick=chatShut;
     drawOrderThreadLines(true); startMakerChat();
@@ -5129,17 +5123,10 @@ export const OWNER_JS = `
     }
     return function(){ var held=makerQuotes[key]; if(held&&held.sig===sig) againShow(held.result); else againRead(); };
   }
-  /* his quick replies, six at most, kept on this device under the Desk's own key; each is checked when it is sent */
-  var MAKER_QUICK='saltQuickReplies';
-  function makerQuick(){ try{ var a=JSON.parse(localStorage.getItem(MAKER_QUICK)||'[]'); return Array.isArray(a)?a.filter(function(x){ return typeof x==='string'&&x; }).slice(0,6):[]; }catch(e){ return []; } }
-  function makerQuickKeep(text){
-    var t=String(text||'').trim().replace(/[ ]+/g,' ').slice(0,200), cur=makerQuick();
-    if(!t) return 'Type the line first, then save it.';
-    try{
-      if(cur.indexOf(t)>=0){ localStorage.setItem(MAKER_QUICK,JSON.stringify(cur.filter(function(x){ return x!==t; }))); return 'Forgotten.'; }
-      localStorage.setItem(MAKER_QUICK,JSON.stringify([t].concat(cur).slice(0,6))); return 'Saved as a quick reply on this phone.';
-    }catch(e){ return 'This browser would not save it.'; }
-  }
+  /* 19 Dec 2026 (his word: "Remove all saved lines, and the ability to do so"): THE QUICK REPLIES ARE GONE. The six lines a phone kept under this key
+     are cleared as the page opens, once, so none is left on the device; nothing reads or writes the key again */
+  var MAKER_QUICK_GONE='saltQuickReplies';
+  try{ localStorage.removeItem(MAKER_QUICK_GONE); }catch(e){}
   /* the Desk's reasons for Decline and Cancel; delivery only on an order to be delivered */
   /* 17 Dec 2026 (his answer "No" to keeping it): no stock line, since a book with nothing free takes the order as a pre-order (v1615) */
   var MAKER_WHY=[['place','We cannot deliver there.','Cannot deliver there'],['price','Our prices have changed.','Prices changed']];
@@ -5277,7 +5264,7 @@ export const OWNER_JS = `
   /* replyOnly is a closed order: only his answer to their question, and no Decline, Cancel or reason */
   function makerOrderMoves(card,order,replyOnly,acts){ ordMessages(card,order); ordEnd(card,order); }
   /* 17 Dec 2026, his word ("all messaging and chat system streamlined in a single tab rather than at orders page and at messages tab"): THE ORDER'S CARD HOLDS NO
-     THREAD. Its conversation is a row of Messages, opened there with its quick replies, Save this line and No reply needed (openOrderThread); here one row says how
+     THREAD. Its conversation is a row of Messages, opened there with No reply needed (openOrderThread); here one row says how
      many lines it has, whether one of theirs waits, and the last line said, and a tap opens it in Messages. */
   function ordMessages(card,order){
     if(isLot(order)) return;   /* 06 Dec 2026 (Vendors part 7): a purchase has no conversation */

@@ -3299,8 +3299,6 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.move-no` | Under a row that asks (key: the order id) | Not now: takes the ask away and sends nothing. |
 | `order.qty` | Order card (key: the order id), placed | The units, as the order is to be agreed (18 Nov 2026, Order change version 3); a changed size with no price typed refills the goods at their price for it. |
 | `order.mode` | Order card (key: the order id), placed | The way, collect or deliver, as the order is to be agreed (18 Nov 2026, Order change version 3); either change goes to them for their yes. |
-| `order.quick-keep` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026) | Keeps the reply as a quick reply on this device, or forgets it. |
-| `order.quick-reply` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026), one for each kept line (key: its place in the list) | Fills the reply with that line. |
 | `order.ready-collect` | Order card (key: the order id), acknowledged | Marks the order ready to collect. |
 | `order.point` | The sheet Ready to collect and Change point ask on, one for each of his points (key: the point code) | Chooses that point: the order is marked ready to collect there, or moved to it. |
 | `order.ready-deliver` | Order card (key: the order id), acknowledged | Marks the order ready to deliver. |

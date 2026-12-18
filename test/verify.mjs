@@ -36622,7 +36622,7 @@ await (async () => {
   }
 })();
 
-section("S11 11.6: his saved quick replies fill the answer box, and No reply needed lets a line stand without a word to them");
+section("S11 11.6: No reply needed lets a line stand without a word to them");
 await (async () => {
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
@@ -46975,7 +46975,7 @@ await (async () => {
   await (await import("./close-refund.mjs")).run({ ok });
 })();
 
-section("Counter maker order controls: close, Ready mode, offer again, quick replies");
+section("Counter maker order controls: close, Ready mode, offer again, no saved lines");
 await (async () => {
   await (await import("./maker-order-controls.mjs")).run({ ok });
 })();
