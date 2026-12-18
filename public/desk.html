@@ -220,7 +220,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="e10eba8d3db2ee93";
+var SALT_BUILD_ID="9b15fa069f9b1628";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -14600,7 +14600,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1626","d":"18 Dec 2026","t":"EACH WEEK'S FORECAST KEPT AND SCORED","n":["<b>Wave 1, item 5.</b> The day's export keeps each book's 7-day forecast once a week, on the Monday, in ledger/forecast-log.json (26 weeks kept).","<b>Scored against what was ordered.</b> Salt Admin's Week gains a line a book: the forecast for the next 7 days, last week's forecast against the units then ordered, and how far off it ran on average over 8 weeks, and which way.","<b>A week not kept is rebuilt.</b> Weeks from before the log began are worked out again from the orders dated before that Monday, and the line says how many were rebuilt."]}];
+const evolution=[{"v":"v1627","d":"18 Dec 2026","t":"SPARE COUNTER ACCOUNTS MADE IN THE CLOUD","n":["<b>No laptop needed.</b> The day's export now tops the spare Counter accounts up to fifty whenever fewer than ten are free, so a new Add ID always has an account to take.","<b>Needs the passphrase in GitHub.</b> It runs once STMT_MASTER is saved as a repository secret; until then it says so in the run and mints none.","<b>No plain password is written.</b> Each spare's password is kept only sealed under the passphrase, which Salt Admin opens; the account mint for an ID with no spare stays off in the cloud.","<b>Top up now.</b> A cloud-commit dispatch with mint_pool tops up at once, whatever the count. Salt Admin's low-spares line says to read that run if the card stays."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -14771,7 +14771,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='18 Dec 2026, 05:10 KL';
+const LAST_UPDATED='18 Dec 2026, 15:39 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */

@@ -41,6 +41,8 @@
 #   gh secret set SALT_PUSH_KEY            opens POST /push/send and nothing else; optional
 #   gh secret set SALT_BOOK_KEY            the shadow Book load (S2a); the same value as the Worker secret; optional, a load without it is said, not run
 #   gh secret set STMT_KEY                 the statements' content key, from statements/_secrets.json
+#   STMT_MASTER                            his master passphrase, saved by him in the repo's settings (18 Dec 2026): the spare
+#                                            accounts' top-up after the day's export; optional, a run without it says so and mints none
 # The repo variable CLOUDFLARE_ACCOUNT_ID is a variable, not a secret. Outside the repo:
 #   npx wrangler secret put GH_APP_KEY           (the Worker's dispatch on every approval: the GitHub App
 #                                                 salt-desk-dispatch-mk's private key, PKCS#8, since 07 Oct 2026)
@@ -106,6 +108,11 @@ on:
         description: 'Open this book on the live Book: one id git already opens (tools/book-open.mjs); it exports the day first'
         type: string
         default: ''
+      # THE SPARE ACCOUNTS NOW (18 Dec 2026): top the pool up to fifty whatever the count; it exports the day first, as open_book does, so no Add ID waits uncommitted.
+      mint_pool:
+        description: 'Top the spare Counter accounts up to fifty now (needs the STMT_MASTER secret); it exports the day first'
+        type: boolean
+        default: false
       reason:
         description: 'Why this run (shown as its name only)'
         type: string
@@ -312,8 +319,9 @@ jobs:
           # (2) both leave export at 0, and neither turns this step red.
           export=0
           if [ -n "${OPEN_BOOK:-}" ] && [ "${{ steps.source.outputs.mode }}" != "book" ]; then echo "::error::open_book opens a book on the live Book, and the Book is not the source of the ledger: nothing is opened."; exit 1; fi
+          if [ "${{ inputs.mint_pool }}" = "true" ] && [ "${{ steps.source.outputs.mode }}" != "book" ]; then echo "::error::mint_pool runs in the day's export on the live Book, and the Book is not the source of the ledger: no spare account is minted."; exit 1; fi
           if [ "${{ steps.source.outputs.mode }}" = "book" ]; then
-            if [ "${{ inputs.export }}" = "true" ] || [ -n "${OPEN_BOOK:-}" ]; then export=1
+            if [ "${{ inputs.export }}" = "true" ] || [ -n "${OPEN_BOOK:-}" ] || [ "${{ inputs.mint_pool }}" = "true" ]; then export=1
             elif [ "${{ github.event_name }}" = "schedule" ] && node tools/day-export.mjs --due; then export=1; fi
           fi
           if [ "${{ steps.guard.outputs.staged }}" = "1" ] || [ "${{ steps.commit.outputs.staged }}" = "1" ]; then fold=1; fi
@@ -455,6 +463,41 @@ jobs:
           git pull -q --rebase origin master
           git push origin HEAD:master
           echo "opened $OPEN_BOOK on the Book and pushed"
+
+      # THE SPARE ACCOUNTS TOP UP IN THE CLOUD (18 Dec 2026: the laptop that minted them was lost on 17 Dec; his pick "Accounts first").
+      # After the day's export, so no Add ID waits uncommitted (tools/stmt-account.mjs poolHold reads D1 and refuses otherwise), and before
+      # the deploy and the publish, which carry the new spares in this same run. The pool is topped back up to fifty once fewer than ten are
+      # free (--if-low), sealed with STMT_KEY and STMT_MASTER, no plain password written, and committed as the runner; a dispatch with
+      # `mint_pool` tops up whatever the count. Without the master in the repo's secrets it says so and mints none. A failure puts the
+      # checkout back where it was and never stops the run (continue-on-error, a dispatch too, so its export still deploys and publishes):
+      # the run stays green and the step's own annotation is the only word of it, so read the step list; Salt Admin says when they run low. A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch `mint_pool` and read the step list.
+      - name: Top up the spare accounts
+        if: steps.plan.outputs.export == '1'
+        continue-on-error: true
+        env:
+          STMT_KEY: ${{ secrets.STMT_KEY }}
+          STMT_MASTER: ${{ secrets.STMT_MASTER }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          MINT_POOL: ${{ inputs.mint_pool }}
+        run: |
+          set -euo pipefail
+          if [ -z "${STMT_KEY:-}" ] || [ -z "${STMT_MASTER:-}" ]; then
+            if [ "${MINT_POOL:-}" = "true" ]; then echo "::error::mint_pool needs STMT_KEY and STMT_MASTER as repository secrets (docs/STATEMENTS.md): no spare account was minted."; exit 1; fi
+            echo "STMT_MASTER is not a repository secret, so the spare accounts are not topped up here (docs/STATEMENTS.md)."
+            exit 0
+          fi
+          before=$(git rev-parse HEAD)
+          trap 'git rebase --abort 2>/dev/null || true; git reset -q --hard "$before"; git clean -fdq statements/; echo "::warning::The spare accounts were not topped up; the checkout is back at $before and the run goes on."' ERR
+          git config user.name  "salt-command accounts"
+          git config user.email "noreply@github.com"
+          if [ "${MINT_POOL:-}" = "true" ]; then node tools/stmt-account.mjs --pool; else node tools/stmt-account.mjs --pool --if-low; fi
+          git add statements/
+          if git diff --cached --quiet; then echo "No spare account was minted."; exit 0; fi
+          git commit -q -m "Spare Counter accounts topped up $(TZ=Asia/Kuala_Lumpur date +%Y-%m-%d)"
+          git pull -q --rebase origin master
+          git push origin HEAD:master
+          echo "topped up and pushed"
 
       # THE DESK INFORMS WHEN A FOLD IS REFUSED (19 Oct 2026, the notifications plan P5). The Fold step failing is a refusal or a
       # fault that leaves the batch staged; this says so on the phone, in words only (the banner names no row), and never fails the
@@ -837,7 +880,7 @@ jobs:
   # for no suite (v522 stands): the run's verdict and the phone's notice wait for both.
   # A CHANGE HERE NEVER TESTS ITSELF (not on its own push paths): dispatch a run by hand and read every job.
   tip:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.stage_only && !inputs.probe_key && !inputs.export && !inputs.open_book)
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.stage_only && !inputs.probe_key && !inputs.export && !inputs.open_book && !inputs.mint_pool)
     runs-on: ubuntu-latest
     # BOUNDED: a checkout, one read, and suite-proved's two minutes at most.
     timeout-minutes: 5

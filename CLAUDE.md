@@ -78,8 +78,8 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    commit with that tree holding every parent of it (`tools/suite-proved.mjs`, chain's last step), so
    a merge level with master stands it down and a fold, a merge master moved under, or any doubt runs
    it; the run's summary names the CI run that proved it. **Since 01 Dec 2026 the suite starts beside chain
-   where chain makes no commit** (a push, or a dispatch asking for no `stage_only`, `probe_key` or `export`, since
-   only a day's export commits): job `tip` reads master's tip and asks `tools/suite-proved.mjs` of it, and job
+   where chain makes no commit** (a push, or a dispatch asking for no `stage_only`, `probe_key`, `export`, `open_book` or
+   `mint_pool`, since only a day's export commits): job `tip` reads master's tip and asks `tools/suite-proved.mjs` of it, and job
    `suite-early` tests that sha in three parts while chain deploys; job `suite` then runs only on a sha
    `suite-early` did not test (master moved, or tip failed or stood down), so each tree is tested once. **The
    deploy never waits for the suite** (v522 stands): the run's verdict and the phone's notice
@@ -197,7 +197,7 @@ and the send sheet in `tools/stmt-send.mjs` ship inside template literals: no lo
 | `stmt/words.js` | Every word the Counter shows, by key; a customer's refusal is `e.<code>` there, answered `{error, code}` by `refusal()`. English is the only table (`WORDS = { en: EN }`); no language switch, no `LIVE`, no `salt-lang`, no `/lang` Cache entry |
 | `stmt/signin.js` | The one-time link; the two limits it cannot promise away are in its header |
 | `tools/stmt-seal.mjs` | Laptop only: seals an issue's passwords under the master, proving each; pairs a re-keyed code by proof |
-| `tools/stmt-account.mjs` | Laptop only: mints the account for a roster code with a username and no record, never touching an existing one; `--pool` tops up the spare accounts (`tools/stmt-pool.mjs`) |
+| `tools/stmt-account.mjs` | Mints the account for a roster code with a username and no record, never touching an existing one (laptop only); `--pool` tops up the spare accounts (`tools/stmt-pool.mjs`), on the laptop or, since 18 Dec 2026, in the day's export with `STMT_KEY` and `STMT_MASTER` as repository secrets and no plain password written |
 | `tools/foldnotes.mjs` | The fold's prose with no model: same notes object, same `checkNotes`, no judgement; `scrub` makes the API error safe |
 | `tools/preflight.mjs` | `aheadVerdict`: level, warn or STOP; `idleVerdict`: nothing to ship; outside `update.mjs` so the suite can drive it |
 | `tools/d1json.mjs` | The one reader of `wrangler d1 execute --json`, failing closed: a refusal, a non-zero exit or a statement with no `results` is an error, never an empty list |
