@@ -3161,7 +3161,7 @@ const CLIENT_JS = `
     } else if(draft.slot==null) draft.slot='';
     /* 10 Oct 2026: the exact spot is asked afresh on every sheet and kept nowhere; an amendment keeps the order's own */
     draft.pin=null; draft.pinMsg=''; draft.pinPlace=''; draft.pinQ=''; draft.pinPend=false; draft.pinBusy=false; draft.pinKept=!!(amend&&amend.pinned);
-    draft.spot=null; draft.spotEdit=null; draft.hereBusy=false; draft.hereMsg='';   /* Counter Batch C: no spot picked on opening (his answer 4) */
+    draft.spot=null; draft.spotEdit=null; draft.hereBusy=false; draft.hereMsg=''; hereTurn++;   /* Counter Batch C: no spot picked on opening (his answer 4) */
     draft.startPlace=sp;   /* except the saved spot a To your last place or an Order again names */
     draft.ownSlot=amend&&amend.slot&&amend.slotSpan?{slot:amend.slot, span:amend.slotSpan}:null;
     var U=oUsual();
@@ -3551,13 +3551,20 @@ const CLIENT_JS = `
   /* 19 Dec 2026 (his word: "a send your location or use your location for customer choosing delivery"): USE MY LOCATION ON THE DELIVERY ITSELF, one tap
      beside the saved spots, never behind Add a spot. The point is read once, fresh, and stands as this order's spot alone (My location, this order only),
      sealed at Place to our key as every spot is; nothing of it is kept on the phone. Order as them draws none: his phone is not where they are. */
+  /* The answer may come up to 20 seconds after the tap, so it lands only where it was asked: hereTurn moves when another sheet opens or another spot
+     is picked, and an answer that finds the sheet in a spot's editor, or the way no longer Deliver, is dropped rather than set as a point there. */
+  var hereTurn=0;
   function spotHere(){
     if(!geoCan()){ draft.hereMsg=tw('sh.pinNo'); sheetDraw(); return; }
+    var turn=++hereTurn;
     draft.hereBusy=true; draft.hereMsg=tw('sh.pinWait'); sheetDraw();
-    geoRead(function(p){ draft.hereBusy=false;
+    geoRead(function(p){
+      if(turn!==hereTurn) return;
+      draft.hereBusy=false;
+      if(!osh||draft.step!=='form'||draft.mode!=='deliver'){ draft.hereMsg=''; return; }
       if(p){ spotPick({id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p, once:true}); draft.hereMsg=tw('sh.pinOk'); }
       else draft.hereMsg=tw('sh.pinNo');
-      if(osh) sheetDraw(); });
+      sheetDraw(); });
   }
   /* 11 NOV 2026 (his word: "too complicated ... either enter their address, or use exact location, and a label. That is it"): A SPOT IS
      A NAME AND ONE WAY TO FIND IT. The name is plain words (its grey suggestion Home, Shop or Work) and is the one part that travels
@@ -3600,7 +3607,7 @@ const CLIENT_JS = `
     rows.forEach(function(s,i){
       var row=el('div','ospot'), lab=el('label','amb-option'), r=el('input','amb-vh amb-option__input');
       r.type='radio'; r.name='ospot'; r.value=s.id; r.checked=cur===s.id; r.setAttribute('data-k','spot:'+i);
-      r.addEventListener('change',function(){ spotPick(s); sheetDraw(); });
+      r.addEventListener('change',function(){ spotPick(s); hereTurn++; draft.hereBusy=false; draft.hereMsg=''; sheetDraw(); });
       var mk=el('span','amb-option__mark'); mk.setAttribute('aria-hidden','true');
       lab.appendChild(r); lab.appendChild(mk); lab.appendChild(el('span','amb-option__title',s.label));
       lab.appendChild(el('span','amb-option__sub',s.once&&!act?spotDetail(s)+DOT+tw('sp.once'):spotDetail(s))); row.appendChild(lab);

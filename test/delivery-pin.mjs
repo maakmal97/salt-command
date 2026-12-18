@@ -312,4 +312,26 @@ export async function run({ ok }) {
       && d.getElementById("oGo").getAttribute("aria-disabled") === "true",
       "a phone that will not share its location says so on the delivery, picks nothing, and Review waits");
   } finally { N.w.close(); }
+  /* Fable's review: the phone may answer up to 20 s after the tap, so the answer lands only where it was asked: never as the point of a spot's
+     editor opened meanwhile (it would be kept on the phone with that spot), and never on another sheet opened since */
+  const L = await drive(pub, null);
+  try {
+    const { d, w } = L;
+    let yes = null;
+    Object.defineProperty(w.navigator, "geolocation", { configurable: true, value: { getCurrentPosition(okf) { yes = okf; } } });
+    const answer = () => { const f = yes; yes = null; if (f) f({ coords: { latitude: 3.1569, longitude: 101.7123, accuracy: 9 } }); };
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click();
+    d.getElementById("spHere")?.click();
+    d.getElementById("spAdd")?.click(); await wait(() => !!d.getElementById("spName"));
+    answer(); await new Promise((r) => setTimeout(r, 30));
+    ok(!!d.getElementById("spName") && !d.getElementById("oPinOff") && !d.getElementById("osheet").textContent.includes(W.EN["sh.pinOk"]),
+      "an answer that comes while a spot's editor is open sets no point there: " + !!d.getElementById("oPinOff"));
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click();
+    d.getElementById("spHere")?.click();
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click();
+    answer(); await new Promise((r) => setTimeout(r, 30));
+    ok(!d.querySelector('#osheet input[name="ospot"]') && !d.getElementById("spHereSay") && d.getElementById("spHere") && !d.getElementById("spHere").disabled
+      && d.getElementById("oGo").getAttribute("aria-disabled") === "true",
+      "an answer asked on a sheet since closed picks nothing on the new one: " + [!!d.querySelector('#osheet input[name="ospot"]'), d.getElementById("spHereSay")?.textContent].join());
+  } finally { L.w.close(); }
 }

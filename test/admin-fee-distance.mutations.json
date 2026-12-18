@@ -30,6 +30,18 @@
   "replace": ""
  },
  {
+  "name": "the minimum not held",
+  "file": "stmt/owner.js",
+  "find": "    if(x<rule.minRm) x=rule.minRm;\n",
+  "replace": ""
+ },
+ {
+  "name": "the cap not held",
+  "file": "stmt/owner.js",
+  "find": "    if(rule.maxRm!=null&&x>rule.maxRm) x=rule.maxRm;\n",
+  "replace": ""
+ },
+ {
   "name": "as the crow flies, not by road",
   "file": "stmt/owner.js",
   "find": "var km=haversineKm(from,to.pt)*f, fee=feeByKm(km,rule)",
@@ -38,20 +50,32 @@
  {
   "name": "the line says the point",
   "file": "stmt/owner.js",
-  "find": "' km by road from '+(how==='here'?'where you are':'your base')+' to '+to.to",
-  "replace": "' km by road from '+from.lat+','+from.lng+' to '+to.to"
+  "find": "+(how==='here'?'where you are':how==='rough'?",
+  "replace": "+(how==='here'?from.lat+','+from.lng:how==='rough'?"
+ },
+ {
+  "name": "their area not said as about",
+  "file": "stmt/owner.js",
+  "find": "(to.area?'about '+Math.round(km):",
+  "replace": "(false?'about '+Math.round(km):"
  },
  {
   "name": "the figures are not read with the charge",
   "file": "stmt/owner.js",
-  "find": "distSay.textContent=chip.dist;\n              makerPlacedInvalidate(); makerPlacedRead();",
-  "replace": "distSay.textContent=chip.dist;"
+  "find": "lsel.value='other'; lsel.dispatchEvent(new Event('change',{bubbles:true}));",
+  "replace": "lsel.value='other'; loth.closest('label').hidden=false;"
  },
  {
   "name": "the distance is sent",
   "file": "stmt/owner.js",
-  "find": "              if(!card.isConnected) return;\n              feeSel.value='other';",
-  "replace": "              refs('/all/maker/fee-distance',{km:km});\n              if(!card.isConnected) return;\n              feeSel.value='other';"
+  "find": "              var lsel=live.querySelector(",
+  "replace": "              refs('/all/maker/fee-distance',{km:km});\n              var lsel=live.querySelector("
+ },
+ {
+  "name": "the point rides the figures' read",
+  "file": "stmt/owner.js",
+  "find": "loth.value=String(fee); loth.dispatchEvent(",
+  "replace": "loth.value=String(fee); makerOneOff[order.id]=JSON.stringify(from); loth.dispatchEvent("
  },
  {
   "name": "the phone's last fix is taken",
@@ -62,8 +86,20 @@
  {
   "name": "the phone's location is never used",
   "file": "stmt/owner.js",
-  "find": "end({lat:a,lng:n},'here')",
-  "replace": "end(base,'base')"
+  "find": "else end({lat:a,lng:n},'here'); },",
+  "replace": "else end(base,'base'); },"
+ },
+ {
+  "name": "a rough fix taken as where he is",
+  "file": "stmt/owner.js",
+  "find": "else if(isFinite(acc)&&acc>HERE_ROUGH_M) end(base,'rough'); ",
+  "replace": ""
+ },
+ {
+  "name": "a fix at nought and nought taken",
+  "file": "stmt/owner.js",
+  "find": "&&Math.abs(+p.lng)<=180&&!(+p.lat===0&&+p.lng===0); }",
+  "replace": "&&Math.abs(+p.lng)<=180; }"
  },
  {
   "name": "a refusal from the phone measures nothing",
@@ -86,14 +122,38 @@
  {
   "name": "a typed figure keeps the line",
   "file": "stmt/owner.js",
-  "find": "delete chip.dist; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent=''; makerPlacedInvalidate(); });",
-  "replace": "delete chip.dist; makerPlacedInvalidate(); });"
+  "find": "chip.other=otherField.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent='';",
+  "replace": "chip.other=otherField.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1;"
  },
  {
   "name": "a charge chosen by hand keeps the line",
   "file": "stmt/owner.js",
-  "find": "chip.value=dsel.value; delete chip.dist; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent='';",
-  "replace": "chip.value=dsel.value;"
+  "find": "chip.value=dsel.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent='';",
+  "replace": "chip.value=dsel.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1;"
+ },
+ {
+  "name": "a late answer writes over a charge chosen meanwhile",
+  "file": "stmt/owner.js",
+  "find": "              if(chip.ask!==ask) return;\n",
+  "replace": ""
+ },
+ {
+  "name": "a charge chosen by hand leaves the late answer standing",
+  "file": "stmt/owner.js",
+  "find": "chip.value=dsel.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1;",
+  "replace": "chip.value=dsel.value; delete chip.dist; delete chip.distStale;"
+ },
+ {
+  "name": "an answer after a redraw is lost",
+  "file": "stmt/owner.js",
+  "find": "var live=card.isConnected?card:[].filter.call(",
+  "replace": "var live=card.isConnected?card:null&&[].filter.call("
+ },
+ {
+  "name": "a line outlives the address it measured to",
+  "file": "stmt/owner.js",
+  "find": "          if(chip.dist&&chip.distFor!==distFor(order)){ delete chip.dist; chip.distStale=true; }\n",
+  "replace": ""
  },
  {
   "name": "no rate read, a figure guessed",

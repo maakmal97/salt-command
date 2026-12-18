@@ -12,7 +12,10 @@
  *   6  a charge chosen by hand, or a figure typed, takes the line away
  *   7  with no rate read it says so and fills nothing; on a collection it is not drawn
  *   8  a delivery with their shared spot measures to that spot once it is opened here; a spot not opened, or an address with no point, fills nothing
- *      and says what is missing
+ *      and says what is missing; with no filed place, their area, said as about
+ *   9  (Fable's review) a late answer from the phone writes nothing over a charge chosen meanwhile, and lands on the card drawn again meanwhile
+ *      through its own controls; a fix rougher than a kilometre, or at nought and nought, measures from the base; a line measured to an address
+ *      since changed says so; the minimum and the cap hold
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { webcrypto } from "node:crypto";
 import GEO from "../engine/geo.mjs";
@@ -52,7 +55,7 @@ export async function run({ ok, pageWork }) {
   const extra = [{ ...dl, id: "ord-f1" }, { ...base, id: "ord-f2", status: "placed", mode: "collect", delivery: 0 },
     { ...dl, id: "ord-f3", pin: IDP }, { ...dl, id: "ord-f4", pin: IDA }, { ...dl, id: "ord-f5", pin: IDN }];
   const draw = async (rate) => {
-    const p = await richOwnerPage({ pageWork, slip: true, review: (j) => ({ ...j, roadFactor: 1.3, deliveryFee: rate, orders: (j.orders || []).concat(extra) }),
+    const p = await richOwnerPage({ pageWork, slip: true, probe: true, review: (j) => ({ ...j, roadFactor: 1.3, deliveryFee: rate, orders: (j.orders || []).concat(extra) }),
       extra: (route) => { const m = /^\/all\/maker\/pins\/[^/]+\/([0-9a-f]{32})$/.exec(route); return m ? (sealed[m[1]] ? { ok: true, pin: sealed[m[1]] } : { refuse: "That spot is not kept." }) : undefined; } });
     await p.work.quiet();
     return p;
@@ -63,7 +66,8 @@ export async function run({ ok, pageWork }) {
     Object.defineProperty(p.w.navigator, "geolocation", { configurable: true, value: ans === undefined ? undefined : { getCurrentPosition(yes, no, opts) {
       g.asks++; g.opts = opts;
       if (ans === "silent") return;
-      Promise.resolve().then(() => (ans ? yes({ coords: { latitude: ans.lat, longitude: ans.lng } }) : no({ code: 1, message: "User denied" })));
+      if (ans === "hold") { g.yes = yes; return; }
+      Promise.resolve().then(() => (ans ? yes({ coords: { latitude: ans.lat, longitude: ans.lng, accuracy: ans.acc == null ? 12 : ans.acc } }) : no({ code: 1, message: "User denied" })));
     } } });
     return g;
   };
@@ -92,7 +96,8 @@ export async function run({ ok, pageWork }) {
       "with no location from the phone, his base to their filed place by road, there and back at RM 2 a km, to 50 sen, fills Other: " + J({ want, sel: sel().value, other: other().value }));
     ok(line() === "RM 57.50: " + km + " km by road from your base to their filed place, there and back at RM 2.00 a km.",
       "the line says the figure, the distance, from where to where and the rate: " + line());
-    ok(!/3\.1|101\.[567]/.test(line()) && !/3\.1|101\.[567]/.test(J(p.posts.slice(before))), "no point is said or sent: " + line());
+    ok(!/3\.1|101\.[567]/.test(line()), "no point is said: " + line());
+    ok(!/3\.1|101\.[567]/.test(J(p.posts.slice(before))), "no point is sent: " + J(p.posts.slice(before)));
     const sent = p.posts.slice(before);
     ok(sent.length === 1 && reads().length > 0 && last().delivery === 57.5 && last().mode === "deliver",
       "the figures are read with that charge, and nothing else is sent until Agree: " + J(sent.map((x) => [x.route, x.body && x.body.delivery])));
@@ -118,12 +123,47 @@ export async function run({ ok, pageWork }) {
     await p.work.quiet();
     ok(!!guard && !btn().disabled && other().value === "57.5" && /from your base/.test(line()), "no answer in 20 s measures from his base: " + line());
 
+    /* 9: rough and nought */
+    phone(p, { ...HERE, acc: 5000 }); await click(btn());
+    ok(other().value === "57.5" && line() === "RM 57.50: " + km + " km by road from your base (your phone placed you only roughly) to their filed place, there and back at RM 2.00 a km.",
+      "a fix rougher than a kilometre measures from his base and says why: " + line());
+    phone(p, { lat: 0, lng: 0 }); await click(btn());
+    ok(other().value === "57.5" && /from your base to their filed place/.test(line()), "a fix at nought and nought measures from his base: " + line());
+
     /* 6 */
+    ok(line() !== "", "the line stands before a hand change");
     const typed = other(); typed.value = "40"; typed.dispatchEvent(new p.w.Event("input", { bubbles: true }));
     ok(line() === "", "a figure typed takes the line away: " + line());
     phone(p, HERE); await click(btn());
     const s = sel(); s.value = "15"; s.dispatchEvent(new p.w.Event("change", { bubbles: true })); await p.work.quiet();
     ok(line() === "" && other().closest("label").hidden, "a charge chosen by hand takes the line away: " + line());
+
+    /* 9: a late answer */
+    let held = phone(p, "hold"); await click(btn());
+    const s2 = sel(); s2.value = "10"; s2.dispatchEvent(new p.w.Event("change", { bubbles: true })); await p.work.quiet();
+    held.yes?.({ coords: { latitude: HERE.lat, longitude: HERE.lng, accuracy: 12 } }); await p.work.quiet();
+    ok(sel().value === "10" && other().closest("label").hidden && line() === "" && last().delivery === 10,
+      "a charge chosen while the phone was answering stands, and the late answer writes nothing: " + J({ sel: sel().value, other: other().value, line: line() }));
+    held = phone(p, "hold"); await click(btn());
+    const first = card();
+    await click(byAct(d, "part.orders.open")); await click(byAct(d, "part.orders.todo")); await click(byAct(d, "order.open", "ord-f1"));
+    held.yes?.({ coords: { latitude: HERE.lat, longitude: HERE.lng, accuracy: 12 } }); await p.work.quiet();
+    ok(card() !== first && !first.isConnected && sel().value === "other" && other().value === "115.5" && /^RM 115\.50: /.test(line()) && last().delivery === 115.5 && !btn().disabled,
+      "an answer that comes after the card is drawn again lands on the card on the page, and its figures read that charge: " + J({ redrawn: card() !== first, sel: sel().value, other: other().value, line: line() }));
+    /* the address it measured to changes (an amended order): the line says so */
+    p.w.__owner("makerData.orders.filter(function(o){ return o.id==='ord-f1'; })[0].place='Elsewhere'");
+    await click(byAct(d, "part.orders.open")); await click(byAct(d, "part.orders.todo")); await click(byAct(d, "order.open", "ord-f1"));
+    ok(line() === "Their address changed since this charge was measured. Tap again to measure it.", "a line measured to an address since changed says so: " + line());
+    /* the minimum and the cap */
+    const clamp = (r) => p.w.__owner("feeByKm(14.43," + J({ ...RATE, ...r }) + ")");
+    ok(clamp({}) === 57.5 && clamp({ minRm: 60 }) === 60 && clamp({ maxRm: 50 }) === 50, "the minimum and the cap hold: " + J([clamp({}), clamp({ minRm: 60 }), clamp({ maxRm: 50 })]));
+    /* their area, when no place is filed */
+    p.w.__owner("window.__keep=makerVault.places['CX1-ZED']; delete makerVault.places['CX1-ZED']; makerPlaced['CX1-ZED']=[3.2,101.7,'Qelvor']; 1");
+    phone(p, undefined); await click(btn());
+    const wantArea = fee(BASE, { lat: 3.2, lng: 101.7 }), areaKm = Math.round(GEO.haversineKm(BASE, { lat: 3.2, lng: 101.7 }) * 1.3);
+    ok(other().value === String(wantArea) && line() === "RM " + wantArea.toFixed(2) + ": about " + areaKm + " km by road from your base to their area, there and back at RM 2.00 a km.",
+      "with no place filed, their area, said as about: " + line());
+    p.w.__owner("makerVault.places['CX1-ZED']=window.__keep; 1");
 
     /* 8 */
     const charge = async (id) => {

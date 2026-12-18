@@ -6584,9 +6584,9 @@ export const OWNER_JS = `
   }
   /* 19 Dec 2026: WHERE A DELIVERY GOES, for Charge by distance: their shared spot opened here (it must be opened, and carry a point, before a figure
      is offered), else their filed point, else their locality (said as about); {wait} names what is missing */
+  function ptOk(p){ return !!p&&p.lat!=null&&p.lng!=null&&isFinite(p.lat)&&isFinite(p.lng)&&Math.abs(+p.lat)<=90&&Math.abs(+p.lng)<=180&&!(+p.lat===0&&+p.lng===0); }
   function ordPoint(order){
-    var v=makerVault&&makerVault.places, code=codeOfUser(order.u), loc=makerPlaced[code], spot=order.pin?makerSpotOpened[order.u+'/'+order.pin]:null;
-    var ok=function(p){ return !!p&&p.lat!=null&&p.lng!=null&&isFinite(p.lat)&&isFinite(p.lng)&&Math.abs(+p.lat)<=90&&Math.abs(+p.lng)<=180; };
+    var v=makerVault&&makerVault.places, code=codeOfUser(order.u), loc=makerPlaced[code], spot=order.pin?makerSpotOpened[order.u+'/'+order.pin]:null, ok=ptOk;
     if(order.pin&&!spot) return {wait:'Their delivery address has not opened here yet, so there is no point to measure to. Tap again once it shows, or choose the charge.'};
     if(spot&&spot.src!=='unit'&&ok(spot)) return {pt:{lat:+spot.lat,lng:+spot.lng}, to:'their spot'};
     if(spot&&spot.src==='addr') return {wait:'Their address has no point yet: place it under Delivery address, then tap again.'};
@@ -6595,15 +6595,17 @@ export const OWNER_JS = `
     if(Array.isArray(loc)&&isFinite(loc[0])&&isFinite(loc[1])) return {pt:{lat:+loc[0],lng:+loc[1]}, to:'their area', area:true};
     return {wait:'No point for them yet: file their place, then tap again.'};
   }
-  /* where he is, read once and fresh, else his base point in the places vault (how: here or base); done(null) when neither stands */
+  /* where he is, read once and fresh, else his base point in the places vault: done(point, how), how 'here', 'base', or 'rough' where the phone
+     placed him only to more than a kilometre (a laptop's or an indoor fix), which is measured from the base too; done(null, how) when no base stands */
+  var HERE_ROUGH_M=1000;
   function hisPoint(done){
-    var b=makerVault&&makerVault.places&&makerVault.places._base, base=b&&b.lat!=null&&b.lng!=null&&isFinite(b.lat)&&isFinite(b.lng)?{lat:+b.lat,lng:+b.lng}:null;
-    var fin=false, guard=0; function end(p,how){ if(fin) return; fin=true; if(guard) clearTimeout(guard); done(p,p?how:''); }
+    var b=makerVault&&makerVault.places&&makerVault.places._base, base=ptOk(b)?{lat:+b.lat,lng:+b.lng}:null;
+    var fin=false, guard=0; function end(p,how){ if(fin) return; fin=true; if(guard) clearTimeout(guard); done(p,how); }
     var g=null; try{ g=navigator.geolocation; }catch(e){}
     if(!g||typeof g.getCurrentPosition!=='function'){ end(base,'base'); return; }
     guard=setTimeout(function(){ end(base,'base'); },20000);
-    try{ g.getCurrentPosition(function(pos){ var c=pos&&pos.coords, a=c?+c.latitude:NaN, n=c?+c.longitude:NaN;
-        if(isFinite(a)&&isFinite(n)&&Math.abs(a)<=90&&Math.abs(n)<=180&&!(a===0&&n===0)) end({lat:a,lng:n},'here'); else end(base,'base'); },
+    try{ g.getCurrentPosition(function(pos){ var c=pos&&pos.coords, a=c?+c.latitude:NaN, n=c?+c.longitude:NaN, acc=c?+c.accuracy:NaN;
+        if(!ptOk({lat:a,lng:n})) end(base,'base'); else if(isFinite(acc)&&acc>HERE_ROUGH_M) end(base,'rough'); else end({lat:a,lng:n},'here'); },
       function(){ end(base,'base'); },{enableHighAccuracy:true, maximumAge:0, timeout:15000}); }catch(e){ end(base,'base'); }
   }
   /* the Desk's rate (RULES.delivery off the review read): the road km times the trips at RM a km, to the nearest step, held to the minimum and the cap */
@@ -7106,14 +7108,14 @@ export const OWNER_JS = `
           });
           dsel.value=chip.value;
           dsel.addEventListener('change',function(){
-            chip.value=dsel.value; delete chip.dist; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent='';
+            chip.value=dsel.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent='';
             if(otherField) otherField.closest('label').hidden=chip.value!=='other';
             makerPlacedInvalidate(); makerPlacedRead();
           });
           feeWrap=makerRow(form,'Delivery, RM',dsel); feeWrap.classList.add('oagree__fee'); feeSel=dsel;
           otherField=makerField(form,['Other, RM','order.fee-other-amount'],'number',chip.other);
           otherField.closest('label').classList.add('oagree__wide'); otherField.closest('label').hidden=chip.value!=='other';
-          otherField.addEventListener('input',function(){ chip.other=otherField.value; delete chip.dist; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent=''; makerPlacedInvalidate(); });
+          otherField.addEventListener('input',function(){ chip.other=otherField.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent=''; makerPlacedInvalidate(); });
           otherField.addEventListener('change',makerPlacedRead);
           /* 19 Dec 2026 (his words: "the delivery cost, will be using my location, with a button on the Agree step"; "RM 2 per km x 2 for a return trip"):
              CHARGE BY DISTANCE. One tap reads where he is, once and fresh (his base in the places vault when the phone will not say), measures to their
@@ -7121,25 +7123,39 @@ export const OWNER_JS = `
              and nothing is sent until his Agree, so his own figure still wins. The points stay on this page: the line says the distance and the rate, never a point. */
           distWrap=el('div','oagree__wide oagree__dist');
           var distBtn=aPill('Charge by distance','order.fee-distance',order.id,true,true), distSay=el('p','amb-field__hint');
-          distSay.setAttribute('role','status'); distSay.setAttribute('data-fee-distance',''); distSay.textContent=chip.dist||'';
+          distSay.setAttribute('role','status'); distSay.setAttribute('data-fee-distance','');
+          /* the line belongs to where it measured to: their spot or place changed since (an amended order), and it says so rather than stand */
+          var distFor=function(o){ return [o.u,o.pin||'',o.place||'',o.mode||''].join('|'); };
+          if(chip.dist&&chip.distFor!==distFor(order)){ delete chip.dist; chip.distStale=true; }
+          distSay.textContent=chip.dist||(chip.distStale?'Their address changed since this charge was measured. Tap again to measure it.':'');
           distWrap.appendChild(distBtn); distWrap.appendChild(distSay); form.appendChild(distWrap);
           distBtn.addEventListener('click',function(){
             var rule=makerData&&makerData.deliveryFee, f=makerData&&makerData.roadFactor;
             if(!rule||!(typeof f==='number'&&f>0)){ distSay.textContent='The rate did not come with the Desk’s read. Choose the charge.'; return; }
             if(!makerVault){ distSay.textContent='Unlock to open their spot, then tap again.'; vaultAsk(distBtn); return; }
+            var ask=chip.ask=(chip.ask||0)+1;
             distBtn.disabled=true; distSay.textContent='Reading your location.';
             hisPoint(function(from,how){
               distBtn.disabled=false;
-              var to=ordPoint(order);
-              if(!from){ distSay.textContent='Your phone did not share its location and no base is filed. Choose the charge.'; return; }
-              if(to.wait){ distSay.textContent=to.wait; return; }
+              /* the phone may answer up to 20 s later: a charge chosen or typed since, or another tap, stands, and nothing is written */
+              if(chip.ask!==ask) return;
+              /* and the card may have been drawn again meanwhile: the figure goes to the card on the page, through its own controls, so its own read follows */
+              var live=card.isConnected?card:[].filter.call(document.querySelectorAll('[data-maker-card]'),function(c){ return c.getAttribute('data-maker-card')===String(order.id); })[0];
+              var lb=live&&live.querySelector('[data-act="order.fee-distance"]'), ls=live&&live.querySelector('[data-fee-distance]');
+              if(lb) lb.disabled=false;
+              if(!lb||!ls||lb.closest('[hidden]')) return;
+              var cur=((makerData&&makerData.orders)||[]).filter(function(x){ return x.id===order.id; })[0]||order, to=ordPoint(cur);
+              if(!from){ ls.textContent=how==='rough'?'Your phone placed you only roughly and no base is filed. Choose the charge.':'Your phone did not share its location and no base is filed. Choose the charge.'; return; }
+              if(to.wait){ ls.textContent=to.wait; return; }
               var km=haversineKm(from,to.pt)*f, fee=feeByKm(km,rule), trips=+rule.trips||1;
-              chip.value='other'; chip.other=String(fee);
-              chip.dist='RM '+vTwo(fee)+': '+(to.area?'about '+Math.round(km):(Math.round(km*10)/10).toFixed(1))+' km by road from '+(how==='here'?'where you are':'your base')+' to '+to.to
+              var line='RM '+vTwo(fee)+': '+(to.area?'about '+Math.round(km):(Math.round(km*10)/10).toFixed(1))+' km by road from '
+                +(how==='here'?'where you are':how==='rough'?'your base (your phone placed you only roughly)':'your base')+' to '+to.to
                 +', '+(trips===2?'there and back':trips===1?'one way':trips+' trips')+' at RM '+vTwo(rule.rmPerKm)+' a km.';
-              if(!card.isConnected) return;
-              feeSel.value='other'; otherField.value=chip.other; otherField.closest('label').hidden=false; distSay.textContent=chip.dist;
-              makerPlacedInvalidate(); makerPlacedRead();
+              var lsel=live.querySelector('[data-act="order.fee"]'), loth=live.querySelector('[data-act="order.fee-other-amount"]');
+              if(!lsel||!loth) return;
+              loth.value=String(fee); loth.dispatchEvent(new Event('input',{bubbles:true}));
+              lsel.value='other'; lsel.dispatchEvent(new Event('change',{bubbles:true}));
+              chip.dist=line; chip.distFor=distFor(cur); delete chip.distStale; ls.textContent=line;
             });
           });
         }
