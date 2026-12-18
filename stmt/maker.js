@@ -592,7 +592,10 @@ const EXAMPLE_WEEK = (function () {
     freshCodes: i === 1 ? ["TEST"] : [], lapsedCodes: i === 2 ? ["TEST"] : [] });
   const salt = weeks.map(row), all = salt.map((w) => Object.assign({}, w, { units: null, cover: null, turned: { orders: w.turned.orders, units: null } }));
   return { today: "2026-12-18", weeks, days: 5, books: { salt }, all, targets: { v: 1, at: null, books: { salt: { marginRM: 1000 } }, all: null },
-    against: { salt: { marginRM: 1000, pct: 82, lastPct: 80 }, all: null }, wow: { salt: 3, all: 3 } };
+    against: { salt: { marginRM: 1000, pct: 82, lastPct: 80 }, all: null }, wow: { salt: 3, all: 3 },
+    /* Wave 1, item 5: invented figures, one kept week and one rebuilt */
+    forecast: { salt: { next7: 21, n: 2, scored: 2, mape: 15, bias: -14, last: { week: "2026-12-07", on: "2026-12-07", kind: "kept", forecast: 17, actual: 20, err: -3, pct: -15 },
+      rows: [{ week: "2026-12-07", on: "2026-12-07", kind: "kept", forecast: 17, actual: 20, err: -3, pct: -15 }, { week: "2026-11-30", on: "2026-11-30", kind: "rebuilt", forecast: 18.4, actual: 21.5, err: -3.1, pct: -14 }] } } };
 })();
 const EXAMPLE_STOCK = { ok: true, today: null, books: { salt: { shelf: 12, free: 9, commit: 5, coverDays: 6, transit: 20, light: "green" } } };
 function stockWithDates(desk, expected, test) {

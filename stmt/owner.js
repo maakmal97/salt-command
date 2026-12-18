@@ -10176,6 +10176,22 @@ export const OWNER_JS = `
       bd.appendChild(tr);
     });
     tb.appendChild(bd); wrap.appendChild(tb);
+    /* Wave 1, item 5: THE FORECAST SCORED, a line a book: what the Desk forecasts for the next seven days, then last week's forecast against the units
+       ordered, then the weeks it has scored (how far off on average, and which way it runs). A week the day's export did not keep is rebuilt
+       from the orders before it, and said so with a chip. Every figure is the Desk's (forecastScore); nothing is worked out here. */
+    Object.keys(w.forecast||{}).forEach(function(p){
+      var f=w.forecast[p]; if(!f||(f.next7==null&&!f.n)) return;
+      var line=el('p','aweek__forecast amb-muted'); line.setAttribute('data-forecast',p);
+      line.appendChild(nBook(p));
+      var said=' '+(f.next7!=null?'Forecast '+units(f.next7)+' in the next 7 d.':'No forecast today.');
+      if(f.last){ var l=f.last, way=l.pct==null?'nothing ordered':l.pct===0?'on the mark':Math.abs(l.pct)+'% '+(l.pct<0?'under':'over');
+        said+=' 7 d from '+glanceDay(l.on)+': '+units(l.forecast)+' forecast, '+units(l.actual)+' ordered, '+way+'.'; }
+      if(f.scored>1&&f.mape!=null) said+=' '+f.scored+' wk: '+f.mape+'% off on average, '+(f.bias<-5?'runs under':f.bias>5?'runs over':'no lean')+'.';   /* the weeks the average reads (Fable's review, L4) */
+      line.appendChild(document.createTextNode(said));
+      var rebuilt=(f.rows||[]).filter(function(r){ return r.kind==='rebuilt'; }).length;
+      if(rebuilt){ var c=el('span','amb-chip',rebuilt===f.n?'Rebuilt':rebuilt+' of '+f.n+' rebuilt'); c.setAttribute('data-rebuilt',''); line.appendChild(document.createTextNode(' ')); line.appendChild(c); }
+      wrap.appendChild(line);
+    });
     /* his target: a book, or all, and a weekly gross margin in RM; blank clears it. Kept in the Desk's KV, approving nothing */
     var tg=el('div','amb-stack aweek__target'); tg.appendChild(el('h3','amb-section','Weekly target'));
     var pick=actOn(el('select'),'week.target.book');

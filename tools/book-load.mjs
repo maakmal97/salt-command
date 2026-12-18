@@ -35,7 +35,7 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /* S3 (25 Oct 2026): the derived documents the readers need beside the book (what the D1 mirror holds in `state` besides book.json's own keys),
    and the version they are for. OPEN, TERMS, REWARD and STOCK are all of ledger.json's `ledger` that book.json and PRICING are not. */
-export const DERIVED = ["OPEN", "TERMS", "REWARD", "STOCK"];
+export const DERIVED = ["OPEN", "TERMS", "REWARD", "STOCK", "FORECAST", "FORECAST_LOG"];
 export function payload(bookFile, ledgerFile, rev) {
   const book = JSON.parse(readFileSync(bookFile, "utf8"));
   const ext = JSON.parse(readFileSync(ledgerFile, "utf8"));

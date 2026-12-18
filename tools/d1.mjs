@@ -77,7 +77,8 @@ function applySchema(run = wrangler) {
    whose book did not move seeds nothing. */
 /* 20 Oct 2026: STOCK's days of cover move with the day and no row, so it stays out of the hash (it is still seeded and read back whole):
    its other figures move only with folded rows, which move the collections the hash does read. */
-const SEED_UNDATED = new Set(["STOCK"]);
+/* 18 Dec 2026 (Wave 1, item 5): FORECAST moves with the day as STOCK does, and FORECAST_LOG only when the day's export keeps a week; neither is a row */
+const SEED_UNDATED = new Set(["STOCK", "FORECAST", "FORECAST_LOG"]);
 function seedHash(body) {
   const L = body.ledger || {};
   return sha(["v:" + JSON.stringify(body.v ?? null), "stamped:" + JSON.stringify(body.stamped ?? null),

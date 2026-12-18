@@ -104,8 +104,8 @@
  {
   "name": "the readcheck skips the derived documents",
   "file": "src/book-read.js",
-  "find": "    if (k === \"STOCK\") continue;",
-  "replace": "    if (k === \"STOCK\" || k === \"TERMS\" || k === \"OPEN\") continue;"
+  "find": "    if (k === \"STOCK\" || k === \"FORECAST\" || k === \"FORECAST_LOG\") continue;",
+  "replace": "    if (k === \"STOCK\" || k === \"FORECAST\" || k === \"FORECAST_LOG\" || k === \"TERMS\" || k === \"OPEN\") continue;"
  },
  {
   "name": "a bound is spliced without being a time",

@@ -9457,7 +9457,60 @@ function weekScore(book,extras,today,opts){
   return out;
 }
 
-return {median,leadTally,vendorLead,leadDefault,turnedAway,weekOf,weekScore,LAPSE_DAYS};
+/* W1-D, ITEM 5: EACH WEEK'S FORECAST KEPT, AND LATER SCORED (his pick of 17 Dec 2026). The day's export keeps, on the first run of each Kuala
+   Lumpur week, what the Desk itself forecast for each book (ledger/forecast-log.json: {week, on, books: {<book>: {d7, use7, ...}}}); this scores
+   it against the units then ordered. The forecast (restockPlan) is of ORDERED units by the order's day (the master's obsDemandRows: not
+   cancelled, no rebate, a quantity and a total), over the seven days after the day it was measured, so the actual is read the same way over
+   the same days, (on, on + 7], never the handover. A week is scored once its seventh day has passed. A week the log does not hold is REBUILT
+   (backcast: restockPlan as of that Monday over the orders dated before it, base and trend only, no rhythm and no names due) and marked so; a
+   kept week always replaces a rebuilt one. err is forecast less actual (over is +); pct is err over actual, null when nothing was ordered. */
+const FORECAST_WEEKS=8;
+const demandRow=(s,p)=>!!s&&typeof s==='object'&&(s.product||'salt')===p&&!s.cancelled&&!s.rebate&&isDay(s.date)&&+s.qty>0.0001&&+s.total>0.0001;
+function forecastActual(sales,p,on,days){
+  const end=addDays(on,days||7);let u=0;
+  (sales||[]).forEach(s=>{if(demandRow(s,p)&&s.date>on&&s.date<=end)u+=+s.qty;});
+  return r3(u);
+}
+/* the forecast as of each Monday, rebuilt from the orders dated before it: {<monday>: {<book>: {d7, use7, base} | null}} */
+function backcast(sales,mondays,books){
+  const out={};
+  (mondays||[]).forEach(m=>{if(!isDay(m))return;out[m]={};
+    (books||['salt']).forEach(p=>{
+      const rows=(sales||[]).filter(s=>demandRow(s,p)&&s.date<m).map(s=>({date:s.date,qty:+s.qty}));
+      const r=rows.length?E.restockPlan({rows,today:m,free:0}):null;
+      out[m][p]=r&&!r.empty?{d7:r.forecast.d7.run,use7:r.forecast.d7.use,base:r.base}:null;});});
+  return out;
+}
+/* the score: {books: {<book>: {rows: [{week, on, kind, forecast, actual, err, pct}] newest first, n, scored (the weeks with a percentage, which mape
+   and bias average), mape, bias, last}}} */
+function forecastScore(log,sales,today,opts){
+  const o=opts||{},n=Math.max(1,Math.min(26,+o.weeks||FORECAST_WEEKS)),books=Array.isArray(o.books)&&o.books.length?o.books:['salt'];
+  const entries=(Array.isArray(log)?log:[]).filter(e=>e&&isDay(e.week)&&isDay(e.on)&&e.books&&typeof e.books==='object');
+  const now=weekOf(today),mondays=[];
+  for(let i=1;i<=n+1;i++){const m=addDays(now,-7*i);mondays.push(m);}
+  const done=on=>addDays(on,7)<today;
+  const want=mondays.filter(m=>done(m)&&!entries.some(e=>e.week===m)).slice(0,n);
+  const rebuilt=backcast(sales,want,books),out={books:{}};
+  books.forEach(p=>{
+    const rows=[];
+    mondays.forEach(m=>{
+      if(rows.length>=n)return;
+      const e=entries.find(x=>x.week===m),k=e&&e.books[p]&&Number.isFinite(+e.books[p].use7)?e.books[p]:null;
+      let row=null;
+      if(k&&done(e.on))row={week:m,on:e.on,kind:'kept',forecast:r3(+k.use7)};
+      else if(!e&&rebuilt[m]&&rebuilt[m][p])row={week:m,on:m,kind:'rebuilt',forecast:r3(rebuilt[m][p].use7)};
+      if(!row)return;
+      row.actual=forecastActual(sales,p,row.on,7);row.err=r3(row.forecast-row.actual);
+      row.pct=row.actual>0?Math.round(row.err/row.actual*100):null;
+      rows.push(row);});
+    const pc=rows.map(r=>r.pct).filter(v=>v!=null);
+    out.books[p]={rows,n:rows.length,scored:pc.length,last:rows[0]||null,
+      mape:pc.length?Math.round(pc.reduce((a,v)=>a+Math.abs(v),0)/pc.length):null,
+      bias:pc.length?Math.round(pc.reduce((a,v)=>a+v,0)/pc.length):null};});
+  return out;
+}
+
+return {median,leadTally,vendorLead,leadDefault,turnedAway,weekOf,weekScore,LAPSE_DAYS,FORECAST_WEEKS,forecastActual,backcast,forecastScore};
 })();
 
 /* ==== END ENGINE measure ==== */
@@ -14343,7 +14396,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1625","d":"18 Dec 2026","t":"ONE WEEKLY SCORECARD ACROSS THE BOOKS","n":["<b>Wave 1, item 4.</b> Salt Admin's Needs, under Turned away, gains the Week: revenue, gross margin, cash in and orders turned away for this week to date, a line a book with its cover, and the last eight weeks in a table.","<b>Each line defined once.</b> Revenue is the goods of orders dated in the week; the margin takes each order's stamped cost; cash in falls on the day each payment came, held to what the row holds now; new and lapsed customers are counted by code (lapsed: two orders or more, none in 45 days).","<b>His weekly target.</b> A gross margin in RM for a book or for all, saved from Salt Admin to the Desk. This week shows its share; last week, a whole week, is warned when it fell short."]}];
+const evolution=[{"v":"v1626","d":"18 Dec 2026","t":"EACH WEEK'S FORECAST KEPT AND SCORED","n":["<b>Wave 1, item 5.</b> The day's export keeps each book's 7-day forecast once a week, on the Monday, in ledger/forecast-log.json (26 weeks kept).","<b>Scored against what was ordered.</b> Salt Admin's Week gains a line a book: the forecast for the next 7 days, last week's forecast against the units then ordered, and how far off it ran on average over 8 weeks, and which way.","<b>A week not kept is rebuilt.</b> Weeks from before the log began are worked out again from the orders dated before that Monday, and the line says how many were rebuilt."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this

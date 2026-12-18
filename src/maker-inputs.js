@@ -1797,5 +1797,14 @@ export function makerWeek(book, rows, targets, today, weeks = 8) {
   const turned = MEASURE_ENGINE.turnedAway(rows, Array.isArray(book.lostDemand) ? book.lostDemand : [], { since, until: today }).rows;
   const whole = Object.assign({}, book, { PROD_ORDER: Array.isArray(book.state.PROD_ORDER) ? book.state.PROD_ORDER : [] });
   const r = MEASURE_ENGINE.weekScore(whole, { turned, cover, targets }, today, { weeks });
-  return { ...r, targets: object(targets) ? targets : null };
+  /* Wave 1, item 5: each book's forecast scored against the units then ordered (the weeks the day's export kept, the rest rebuilt and said so),
+     and what the Desk forecasts for the next seven days where it was measured today */
+  const F = book.state.FORECAST, log = object(book.state.FORECAST_LOG) && Array.isArray(book.state.FORECAST_LOG.weeks) ? book.state.FORECAST_LOG.weeks : [];
+  const scored = MEASURE_ENGINE.forecastScore(log, book.sales || [], today, { books: whole.PROD_ORDER, weeks });
+  const forecast = {};
+  for (const p of whole.PROD_ORDER) {
+    const now = object(F) && F.today === today && object(F.books) && object(F.books[p]) && Number.isFinite(+F.books[p].use7) ? +F.books[p].use7 : null;
+    forecast[p] = { next7: now, ...(scored.books[p] || { rows: [], n: 0, last: null, mape: null, bias: null }) };
+  }
+  return { ...r, targets: object(targets) ? targets : null, forecast };
 }

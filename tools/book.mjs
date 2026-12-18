@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { openMaster } from "./payload.mjs";
 import { readBookFile } from "./booksync.mjs";   /* v777: the order is the book's, not this file's */
+import { forecastKept } from "./forecast-log.mjs";
 import { resolve, dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -302,6 +303,20 @@ export function stockSnapshot(w) {
   return JSON.parse(r.value);
 }
 
+/* 18 Dec 2026 (Wave 1, item 5, his pick of 17 Dec 2026): WHAT THE DESK FORECASTS, per book, measured here in the desk's own window as STOCK
+   is, since restockPlan's forecast needs the master's gathered inputs (rhythm, names due, holidays: restockForNow) and nothing else holds
+   them. d7, d14, d28 are the run rate's units over the next 7, 14 and 28 days, use7, use14, use28 the larger of that and the names due (the
+   figure the Desk buys against); base units a day; free and lead as restockFor read them. A book with no demand is null. The day's export
+   keeps one a week in ledger/forecast-log.json (tools/book-export.mjs forecastLog) for MEASURE_ENGINE.forecastScore. Set, read, put back. */
+export function forecastSnapshot(w) {
+  const r = reader(w)("(function(){var o={},keep=PROD;try{PROD_IDS.forEach(function(p){PROD=p;recompute();var rs=restockFor(p);"
+    + "if(!rs||rs.empty){o[p]=null;return;}var f=rs.forecast;"
+    + "o[p]={base:rs.base,d7:f.d7.run,use7:f.d7.use,d14:f.d14.run,use14:f.d14.use,d28:f.d28.run,use28:f.d28.use,coverDays:rs.coverDays!=null?+rs.coverDays:null,free:rs.free,lead:rs.lead};});}"
+    + "finally{PROD=keep;recompute();}return JSON.stringify({today:TODAY.toISOString().slice(0,10),books:o});})()");
+  if (!r.ok || typeof r.value !== "string") throw new Error("the forecast did not read: " + (r.why || "no value"));
+  return JSON.parse(r.value);
+}
+
 /* 05 Oct 2026 (Counter Maker A2): THE REWARD SCHEME the desk Worker spends a reward by. REWARD is a rule, so it is not a ledger
    key and the mirror carried none: engine rewardAccount answered "no configured reward" to every Worker road that spends one
    (the Maker redemption and offset, the queue's and the fold's reservation checks). A state key of its own, read out of the
@@ -590,6 +605,9 @@ export async function readBook(masterPath = MASTER) {
   ledger.TERMS = { ...termsSnapshot(w), v: version };
   ledger.REWARD = { ...rewardSnapshot(w), v: version };
   ledger.STOCK = { ...stockSnapshot(w), v: version };
+  /* 18 Dec 2026 (Wave 1, item 5): the forecast and the weeks kept of it, as tools/ledger.mjs writes them (Fable's review, L1) */
+  ledger.FORECAST = { ...forecastSnapshot(w), v: version };
+  ledger.FORECAST_LOG = { weeks: forecastKept(resolve(REPO, "ledger", "forecast-log.json")) };
   return { dom, w, read, ledger, meta, missing, version, stamped: meta.LAST_UPDATED || null,
     src: readFileSync(masterPath, "utf8") };
 }

@@ -65,7 +65,7 @@ const REV_RE = /^[0-9a-f]{16}$/;
 /* S3 (25 Oct 2026): THE LISTS THE MIRROR KEEPS AS ROWS (tools/book.mjs COLLECTIONS, pinned equal by the suite; src/ cannot import tools/),
    the derived documents ledger/ledger.json adds to the book, and the one key the mirror never carried */
 export const COLLECTIONS = ["sales", "purchases", "loans", "contacts", "selfUseLog", "lostDemand", "customerRefunds", "ONE_OFFS"];
-export const DERIVED = ["OPEN", "TERMS", "REWARD", "STOCK"];
+export const DERIVED = ["OPEN", "TERMS", "REWARD", "STOCK", "FORECAST", "FORECAST_LOG"];
 export const NOT_MIRRORED = ["NOTES"];
 const ARRAYS = "__arrays";   /* {array key: its length}, so an empty list is still a fact and a read can rebuild every list the book had */
 const VERSION_RE = /^v(\d+)$/;
