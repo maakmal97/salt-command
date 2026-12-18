@@ -54,14 +54,14 @@ export async function run({ ok }) {
   ok(!bad.length, "every field of the context equals the page's own global on the frozen book (" + fields.length + " fields): " + (bad.join() || "all"));
   ok(JSON.stringify(B.priceSet) === JSON.stringify(J("typeof PRICE_SET!=='undefined'?PRICE_SET:null")) && JSON.stringify(B.supplierReceivable) === JSON.stringify(J("typeof supplierReceivable!=='undefined'?supplierReceivable:null")),
     "and so are the price set and the supplier receivable (each null when the book has none)");
-  ok(Math.abs(B.loanDrawUnits() - J("loanDrawUnits()")) < 1e-9, "the loans net, by the master's own rule, is the page's: " + B.loanDrawUnits());
+  ok(Math.abs(B.loanUnits - J("loanDrawUnits()")) < 1e-9, "the loans net, by the master's own rule, is the page's: " + B.loanUnits);
   const loans = { loans: [
     { direction: "out", valueKg: 10, repaid: [{ kg: 3 }] },                      /* 7 out */
     { direction: "out", valueKg: 5, status: "settled" },                           /* nothing: settled */
     { direction: "out", valueKg: 8, preOpening: true },                            /* nothing: before the opening */
     { direction: "in", valueKg: 4, repaid: [{ kg: 1 }] }                           /* 3 in */
   ] };
-  ok(inputsFromBook(loans).loanDrawUnits() === 4 && inputsFromBook({}).loanDrawUnits() === 0, "loans net as the master nets them: out less repaid, a settled loan and a loan before the opening nothing, in subtracted (7 less 3 is 4), no loans nought");
+  ok(inputsFromBook(loans).loanUnits === 4 && inputsFromBook({}).loanUnits === 0, "loans net as the master nets them: out less repaid, a settled loan and a loan before the opening nothing, in subtracted (7 less 3 is 4), no loans nought");
   ok(DEFAULT_PROD === "salt" && B.defaultProd === "salt" && inputsFromBook({}).defaultProd === "salt", "the default book is salt even though no book key says so (a salt row names no product)");
   ok(klToday(Date.parse("2026-10-27T15:59:00Z")).toISOString() === "2026-10-27T00:00:00.000Z" && klToday(Date.parse("2026-10-27T16:00:00Z")).toISOString() === "2026-10-28T00:00:00.000Z"
     && klToday(new Date("2026-10-28T03:00:00Z")).getTime() === klToday(Date.parse("2026-10-28T03:00:00Z")).getTime() && klToday(FIXTURE_NOW).getTime() === J("TODAY.getTime()"),
@@ -72,8 +72,9 @@ export async function run({ ok }) {
   let thrown = null, ep = null; try { ep = pricingFromBook({}, FIXTURE_NOW); } catch (e) { thrown = e.message; }
   ok(!thrown && ep && ep.sizes === null && Object.keys(ep.byProduct).length === 0, "and pricing it is nothing, not a throw (in a Worker that would be a 500): " + (thrown || "none"));
   /* the render's cache: the engine asks for it by key, and the same key answers from the cache */
-  const counted = inputsFromBook(book); let asks = 0, ran = 0; const wrapped = counted.memo;
-  counted.memo = (k, f) => { asks++; return wrapped(k, (...a) => { ran++; return f(...a); }); };
+  /* R2 (d): the cache is data, so it is counted as data: a read of a key is an ask, a key written is the work done */
+  const counted = inputsFromBook(book); let asks = 0, ran = 0;
+  counted.memo = new Proxy(counted.memo, { has: (t, k) => { asks++; return k in t; }, set: (t, k, v) => { ran++; t[k] = v; return true; } });
   const viaCache = SNAPSHOT_ENGINE.pricing(counted, RULES, klToday(FIXTURE_NOW), null);
   const noCache = SNAPSHOT_ENGINE.pricing({ ...inputsFromBook(book), memo: undefined }, RULES, klToday(FIXTURE_NOW), null);
   ok(asks > 100 && ran < asks && r8(viaCache) === r8(noCache), "the engine asks the supplied cache by key (" + asks + " asks, " + (asks - ran) + " answered from it, the work done " + ran + " times) and the figures are the same with and without it");

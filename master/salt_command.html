@@ -10537,8 +10537,9 @@ return {cardAt:cardAt,medianAt:medianAt,friendAt:friendAt,costStack:costStack,bu
    names are one-line delegations (tools/engine.mjs inlines this file after the pricing engine, the import lines dropped; the
    engines are the globals of the same names there).
 
-   C is the context every reader takes: { B, R, today, W, over }.
-     B  the book: sales, purchases, opening (by book), statedStockBy, statedStock, loanDrawUnits() (a function: only salt reads it),
+   C is the context every reader takes: { B, R, today, W, over, memo }, all of it data: no reader calls a function its caller hands in
+   (19 Dec 2026, Rust R2 (d) of docs/plan-engine-rust.html, "no calls back"; a crate cannot call back into its host).
+     B  the book: sales, purchases, opening (by book), statedStockBy, statedStock, loanUnits (salt's loans net, a number: only salt reads it),
         supplierReceivable, counts, selfUseLog, quotes, priceSet, costRule, defaultProd
      R  the rules: COST_BASIS, SHRINK_ATTRIB, PRICE_LOCK, PRICE_ENGINE, LADDER_BY, TIER_RULE (all in engine/rules.mjs),
         and LADDER, PRICE and PRICE_LOCK_ON (S1e), all in engine/rules.mjs
@@ -10546,7 +10547,8 @@ return {cardAt:cardAt,medianAt:medianAt,friendAt:friendAt,costStack:costStack,bu
      W  what the walk of the book in view gave: buyUnits, selfUse, wavgBuy, stockCost. In the desk these are its globals, read as they
         stand (recompute() has run for that book); here figures() walks the book itself
      over  { cost, shrink }, the desk's pxOver; null reads as no override
-   No module-level state and no cache: the master keeps stockCostFor's and renderMemo's.
+     memo  the render's cache, an object keyed by text that the readers fill and read (viaMemo), or nothing: every figure made fresh
+   No module-level state and no cache of its own: the master keeps stockCostFor's, and the render's memo is the object it hands in.
 
    ORDERING, reproduced: the desk's recompute() walks a book with wavgBuyPrev = the wavgBuy of the book walked BEFORE it. That value
    only prices goodwillRM, which nothing here reads, so figures() walks with 0 and every figure is the same (the section proves it). */
@@ -10567,7 +10569,7 @@ function countedFor(B,k){
 function posInputs(C,P){
   const B=C.B,_isSalt=(P===B.defaultProd);
   return {sales:pSales(B,P), purchases:pPurch(B,P), opening:openingFor(B,P), isSalt:_isSalt,
-    loanUnits:_isSalt?B.loanDrawUnits():0, counted:countedFor(B,P), today:C.today,
+    loanUnits:_isSalt?B.loanUnits:0, counted:countedFor(B,P), today:C.today,
     supplierReceivable:(_isSalt&&B.supplierReceivable!=null)?B.supplierReceivable:null,
     refunds:B.refunds||[],   /* 27 Oct 2026: money received by book is cash less the refunds on the row (bookCash) */
     wavgBuyPrev:C.W.wavgBuy};
@@ -11111,7 +11113,7 @@ function marketScore(C,p){
   const K=cost(C,p),P0=policy(C,p,true);let added=0;
   /* 18 Dec 2026: from the dynamic Median's since a day's lift is its scale, not the walk's move: what the scale added against the Median at RM 125 */
   const lift=day=>dynamicOn(C,p,day)?(f=>Math.abs(f-1)>1e-9?{dynamic:{f:f}}:null)(dynamicOf(C,p,day).f):(k=>k?{market:k}:null)(byDay[day]||0);
-  week.forEach(s=>{const L=lift(String(s.date));if(!L||isPartner(C,s.customer))return;const d=driftS(C,p,s.customer),pc=d?d.d:0;
+  week.forEach(s=>{const L=lift(String(s.date));if(!L||isPartner(C,s.customer))return;const d=driftOf(C,p,s.customer),pc=d?d.d:0;
     const x=PRICING_ENGINE.quoteAt(+s.qty,K,Object.assign({},P0,L),pc),y=PRICING_ENGINE.quoteAt(+s.qty,K,P0,pc);if(x!=null&&y!=null)added+=x-y;});
   const mean=prior.reduce((t,v)=>t+v,0)/prior.length;
   return {from:a,to:to,margin:+marginDay(C,p,a,to).toFixed(2),prior:+mean.toFixed(2),orders:week.length,newBuyers:newB,wonBack:back,added:+added.toFixed(2)};
@@ -11160,7 +11162,7 @@ function habits(C,p){
 function sizeWarn(C,p,code){
   const h=habitOf(C,p,code);if(!h||!h.regular)return null;
   const K=cost(C,p),P0=policy(C,p,true);if(!K||!P0)return null;
-  const d=driftS(C,p,h.code),pc=d&&typeof d.d==='number'?d.d:0;
+  const d=driftOf(C,p,h.code),pc=d&&typeof d.d==='number'?d.d:0;
   const at=(q,k)=>{const x=PRICING_ENGINE.quoteAt(q,K,P0,k);return x==null?null:(x-PRICING_ENGINE.costTotal(q,K,P0))/q;};
   const now=at(h.usual,pc);if(now==null)return null;
   const big=shownSizes(C,p).filter(q=>q>=3*h.usual-1e-9).sort((a,b)=>a-b)[0];
@@ -11174,7 +11176,7 @@ function sizeWarn(C,p,code){
    under `winBackFloor`, so the order still earns; a suggestion he takes or leaves, their card never changed */
 function winBack(C,p,code){
   const H=habitRule(C,p),h=habitOf(C,p,code);if(!H||!h||!h.regular||h.state!=='lapsed'||h.writeOff)return null;
-  const d=driftS(C,p,h.code),pc=d&&typeof d.d==='number'?d.d:0;
+  const d=driftOf(C,p,h.code),pc=d&&typeof d.d==='number'?d.d:0;
   const k=Math.max(H.winBackFloor,+(pc-H.winBack).toFixed(4));
   return k<pc-1e-9?{from:pc,to:k,since:h.since,gap:h.gap}:null;
 }
@@ -11238,25 +11240,22 @@ function calendarLift(C,p,marks){
       const n=Math.round((dayAt(addDays(x.to,1))-dayAt(x.from))/864e5);x.suggest={hold:+(pd*n).toFixed(1),move:l>0?0.05:0,lift:l};}});
   return out;
 }
-/* the board for a book, on its own rungs (its stated prices, or its floor, Set Price and Ceiling); null for a book with no rule. `cost` is a function, read only when there is a rule */
-function fiveTiers(C,p,cost){
+/* the board for a book, on its own rungs (its stated prices, or its floor, Set Price and Ceiling); null for a book with no rule. `K` is the cost stack
+   when the caller holds it (figuresOf), else the book's own cost(C,p), made only when there is a rule (R2 (d): the desk handed in its pxCost, a function) */
+function fiveTiers(C,p,K){
   const R=C.R.TIER_RULE[p];
   const sizes=R?R.rungs.concat(sizesFor(C,p).filter(q=>!R.rungs.some(r=>Math.abs(r-q)<0.009))).sort((a,b)=>a-b):null;
-  return R?PRICING_ENGINE.fiveTiers(sizes,cost(),policy(C,p)):null;
+  return R?PRICING_ENGINE.fiveTiers(sizes,K||cost(C,p),policy(C,p)):null;
 }
 
 /* S1c-iii: THE CARDS AND THE DRIFT. Whose account a code is, who is a person, who is a partner, and what each customer is quoted.
-   Added to C: B.roster, B.partners, B.tierOf (the held % lifts, TIER_OF), B.prodOrder; R.RULES and R.PROFILE_RULE; and two hooks the desk
-   fills and a Worker may leave out: C.memo(key,f), the render's cache (none: made fresh). */
-const viaMemo=(C,k,f)=>C.memo?C.memo(k,f):f();
+   Added to C: B.roster, B.partners, B.tierOf (the held % lifts, TIER_OF), B.prodOrder; R.RULES and R.PROFILE_RULE; and C.memo, the render's cache,
+   which the desk fills (its RENDER_MEMO) and a Worker may leave out (none: made fresh). R2 (d), 19 Dec 2026: the cache is the object itself, read and
+   written here as the desk's renderMemo reads and writes it, never a function of the caller's that runs the reader for it. */
+const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (k in m)?m[k]:(m[k]=f());};
 const isResellAcct=id=>typeof id==='string'&&id.slice(-2)==='-R';
 const ownerOf=id=>isResellAcct(id)?id.slice(0,-2):id;      /* the desk's isBucket has been always false since v265 */
 const isPerson=id=>!!id;
-/* the desk's tests (and nothing else) swap lateOf, buyerProfile, driftOfNow and driftOf at run time: the desk hands each in as C.fn.NAME(args without C), so a swap still takes; a Worker leaves C.fn out */
-const lateOfS=(C,code)=>C.fn&&C.fn.lateOf?C.fn.lateOf(code):lateOf(C,code);
-const profileS=(C,p,code)=>C.fn&&C.fn.buyerProfile?C.fn.buyerProfile(p,code):buyerProfile(C,p,code);
-const driftNowS=(C,p,code)=>C.fn&&C.fn.driftOfNow?C.fn.driftOfNow(p,code):driftOfNow(C,p,code);
-const driftS=(C,p,code)=>C.fn&&C.fn.driftOf?C.fn.driftOf(p,code):driftOf(C,p,code);
 const todayISO=C=>C.today.toISOString().slice(0,10);
 function pbPriced(s){const st=POSITION_ENGINE.txStat(s).order;
   if(st==='Pending'||st==='Cancelled'||st==='Default')return false;
@@ -11289,9 +11288,9 @@ function driftBook(C,p){const R=C.R.TIER_RULE[p];return !!(R&&R.drift);}
 /* 22 Oct 2026: a book that takes Their %, a Set Price or a stated board carrying `pct` (the engine's pctBook) */
 function pctBook(C,p){return PRICING_ENGINE.pctBook(C.R.TIER_RULE[p]);}
 function driftSignals(C,prod,code){
-  const who=ownerOf(code)||code,pf=profileS(C,prod,who),RU=C.R.RULES;
+  const who=ownerOf(code)||code,pf=buyerProfile(C,prod,who),RU=C.R.RULES;
   const dl=POSITION_ENGINE.payDelays(C.B.sales,who,todayISO(C),RU),settled=dl.filter(x=>!x.open),open=dl.filter(x=>x.open);
-  const lt=lateOfS(C,who);
+  const lt=lateOf(C,who);
   const wo=C.B.sales.filter(s=>POSITION_ENGINE.ownsCode(who,s.customer)).reduce((a,s)=>a+POSITION_ENGINE.txWrittenOff(s),0);
   return {settled:settled.length,onTime:settled.filter(x=>x.days<=RU.holdDays).length,
     perMonth:pf?pf.perMonth:0,unitsPerMonth:pf?pf.unitsPerMonth:0,orders:pf?pf.orders:0,sinceLastDays:pf?pf.sinceLastDays:null,
@@ -11307,7 +11306,7 @@ function driftOfNow(C,p,code){
   const sig=driftSignals(C,p,who),a=PRICING_ENGINE.autoDrift(sig,R.auto);
   return Object.assign({},a,{auto:a.d,hand:hand,d:hand!=null?hand:0,sig:sig});
 }
-function driftOf(C,p,code){return viaMemo(C,'drift|'+(ownerOf(code)||code)+'|'+p,()=>driftNowS(C,p,code));}
+function driftOf(C,p,code){return viaMemo(C,'drift|'+(ownerOf(code)||code)+'|'+p,()=>driftOfNow(C,p,code));}
 /* THE SUGGESTED % LIFT (his decision of 18 Oct 2026): the engine's suggestPct over the record's signals and the rate each of the customer's
    last S.recent salt sales paid over the Set Price rate at that sale's size (today's Set Price, the cost being today's). Prices nothing. */
 function suggestOf(C,p,code){
@@ -11341,8 +11340,8 @@ function cardQuote(C,p,code,q){
   const o=C.over||{cost:null,shrink:null},K=cost(C,p),P=policy(C,p);   /* 11 Nov 2026: the policy's rule is his points over the rule's, and it carries the day's move */
   if(isPartner(C,code))return PRICING_ENGINE.quoteAt(q,K,P,'partner');   // 04 Dec 2026, his decision: a partner pays his schedule, never under COGS (the engine's partnerTotal); the Floor before
   const row=viaMemo(C,'tierAt|'+p+'|'+q+'|'+o.cost+'|'+o.shrink,()=>PRICING_ENGINE.fiveTierAt(q,K,P));
-  if(row&&row.fixed){const dr=pctBook(C,p)?driftS(C,p,code):null;return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}
-  if(row&&row.drift){const dr=driftS(C,p,code);return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}
+  if(row&&row.fixed){const dr=pctBook(C,p)?driftOf(C,p,code):null;return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}
+  if(row&&row.drift){const dr=driftOf(C,p,code);return PRICING_ENGINE.quoteAt(q,K,P,dr?dr.d:0);}
   return null;}
 /* 05 Dec 2026, his decision: a partner's order for a friend at any size, the middle price: quoteAt at nought, the Median Price on a drift book and
    the board's own price on a stated board (the pricing engine's friendAt reads the same off the snapshot) */
@@ -11359,7 +11358,7 @@ function figuresOf(C,prod){
   const W=C.W,cost=PRICING_ENGINE.costStack(inputs(C,prod)),P=policy(C,prod),sizes=sizesFor(C,prod),floors={};
   sizes.forEach(q=>{floors[q]={floor:PRICING_ENGINE.floorTotal(q,cost,P)};});
   return {stockCost:W.stockCost, replCost:replCost(C,prod), inputs:{cost:inputs(C,prod),policy:P}, sizes, floors,
-    rungs:shSizes(C,prod), ladder:fiveTiers(C,prod,()=>cost)};
+    rungs:shSizes(C,prod), ladder:fiveTiers(C,prod,cost)};
 }
 function figures(B,R,prod,today,over=null){return figuresOf(ctxFor(B,R,prod,today,over),prod);}
 
@@ -16414,13 +16413,16 @@ function boundaryPanel(b){
    the rate of another book never reads. */
 /* S1c-ii: THE CONTEXT THE ENGINE'S READERS TAKE (engine/snapshot.mjs). Built once, on first use, of getters, so each read is the live
    binding at the call and nothing is copied. W is the walk of the book in view that recompute() last made; its stockCost goes through
-   stockCostFor, the per-recompute cache. The clock is TODAY and the override is pxOver: both the desk's. */
+   stockCostFor, the per-recompute cache. The clock is TODAY and the override is pxOver: both the desk's. 19 Dec 2026, Rust R2 (d): every member is
+   data, and the engine calls none of the desk's functions: memo is RENDER_MEMO itself (null outside a render or a held task), which the engine reads
+   and writes by key as renderMemo does, and loanUnits is the loans net as a figure. The four hooks the suite once swapped (fn) are gone: a test
+   that needs a late payer, or a count of what a render made, drives the book or reads the memo (test/engine-r2d.mjs). */
 /* 11 NOV 2026, THE PRICE BAND'S VERSION 2: his market switch and re-anchored points, the book's MARKET document, written only by an entry he
    approves. A book that has never had one (every book before his first switch or point) renders no MARKET const, so the page reads it here: absent is on. */
 const MARKET_BOOK=typeof MARKET!=='undefined'&&MARKET&&typeof MARKET==='object'&&!Array.isArray(MARKET)?MARKET:{};   /* one object, replaced in place by bookApply */
 function snapCtx(){return snapCtx._c||(snapCtx._c={
   B:{get sales(){return sales;},get purchases(){return purchases;},get opening(){return PROD_OPENING;},get statedStockBy(){return statedStockBy;},
-    get statedStock(){return BOOK_STATED;},get loanDrawUnits(){return loanDrawUnits;},get supplierReceivable(){return typeof supplierReceivable!=='undefined'?supplierReceivable:null;},
+    get statedStock(){return BOOK_STATED;},get loanUnits(){return loanDrawUnits();},get supplierReceivable(){return typeof supplierReceivable!=='undefined'?supplierReceivable:null;},
     get counts(){return typeof COUNTS!=='undefined'?COUNTS:[];},get selfUseLog(){return typeof selfUseLog!=='undefined'?selfUseLog:[];},
     get quotes(){return QUOTES;},get priceSet(){return typeof PRICE_SET!=='undefined'?PRICE_SET:null;},get costRule(){return typeof COST_RULE!=='undefined'?COST_RULE:{};},
     get defaultProd(){return DEFAULT_PROD;},get refunds(){return typeof customerRefunds!=='undefined'?customerRefunds:[];},
@@ -16428,8 +16430,7 @@ function snapCtx(){return snapCtx._c||(snapCtx._c={
     get market(){return MARKET_BOOK;},get introductions(){return typeof INTRODUCTIONS!=='undefined'?INTRODUCTIONS:[];}},
   R:PRICING_RULES,
   get today(){return TODAY;},get over(){return pxOver;},
-  memo(k,f){return renderMemo(k,f);},
-  fn:{lateOf(code){return lateOf(code);},buyerProfile(p,code){return buyerProfile(code,p);},driftOfNow(p,code){return driftOfNow(code,p);},driftOf(p,code){return driftOf(code,p);}},
+  get memo(){return RENDER_MEMO;},
   W:{get buyUnits(){return buyUnits;},get selfUse(){return selfUse;},get soldUnits(){return soldUnits;},get wavgBuy(){return wavgBuy;},get stockCost(){return stockCostFor(PROD);}}});}
 function posInputs(pr){return SNAPSHOT_ENGINE.posInputs(snapCtx(),pr||PROD);}
 /* 07 DEC 2026, W1-S1 S3: A BARE recompute() HOLDS ONE MEMO FOR ITS LENGTH (taskMemo, beside renderMemo). Outside a render its board walked
@@ -21489,7 +21490,7 @@ function pxPolicy(){return SNAPSHOT_ENGINE.policy(snapCtx(),PROD);}
    (boardHeadroom walks pxOver.cost mid-render); outside a render it is computed fresh */
 function pxCost(){ return renderMemo('pxCost|'+PROD+'|'+pxOver.cost+'|'+pxOver.shrink, ()=>PRICING_ENGINE.costStack(pxInputs())); }
 /* the board for the book in view, on its own rungs; null for a book with no rule */
-function fiveTiersNow(){return SNAPSHOT_ENGINE.fiveTiers(snapCtx(),PROD,pxCost);}
+function fiveTiersNow(){return SNAPSHOT_ENGINE.fiveTiers(snapCtx(),PROD);}
 /* ============ EACH CUSTOMER'S HELD FIGURE, BEFORE ANY QUOTE READS IT ============
    TIER_OF on the book is code to product to figure (18 Oct 2026: a % on the Median Price; 21 Oct 2026: -0.3 to +0.3): set on Salt Admin or at
    Add ID, queued, drafted as `tierset`, approved and folded, so it moves only on his word. The five price levels this once held
