@@ -11,6 +11,18 @@
   ]
  },
  {
+  "v": "v1630",
+  "d": "19 Dec 2026",
+  "t": "DELIVERY BY DISTANCE",
+  "n": [
+   "<b>Saved lines are gone.</b> Salt Admin's quick replies and Save this line are taken out of every order's Messages, and the lines your phone kept are cleared the first time it opens Salt Admin.",
+   "<b>Use my location for a delivery.</b> When a customer chooses Deliver on Salt Counter, one tap reads where their phone is and uses it as this order's spot, named My location. It is sealed to you like every spot and nothing of it is kept on their phone. Order as them does not show it.",
+   "<b>Charge by distance on Agree.</b> A delivery's Agree step has a Charge by distance button under the charge. It reads where your phone is (your filed base if the phone does not answer, refuses or can place you only roughly), measures by road to their spot, else their filed place, else their area, and fills Other.",
+   "<b>Your rate.</b> RM 2 a km, there and back, so RM 4 for each km by road, rounded to 50 sen. 14.4 km by road is RM 57.50. The line under the button says the distance, from where, and the rate, never a point.",
+   "<b>Your figure still wins.</b> The figures read themselves with that charge and nothing is sent until you press Agree. Choose or type another charge and it stands. Locked, the button asks you to unlock first; an address with no point yet fills nothing and says what is missing."
+  ]
+ },
+ {
   "v": "v1629",
   "d": "19 Dec 2026",
   "t": "RICE IN TWO VARIANTS",

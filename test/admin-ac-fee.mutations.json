@@ -14,8 +14,8 @@
  {
   "name": "no sync on choosing",
   "file": "stmt/owner.js",
-  "find": "chip.value=dsel.value;\n",
-  "replace": ""
+  "find": "chip.value=dsel.value; delete chip.dist;",
+  "replace": "delete chip.dist;"
  },
  {
   "name": "Other never opens its field",

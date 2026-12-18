@@ -5,7 +5,7 @@
  *
  * The Desk measures with it (master/salt_command.html, a same-point check on a filed spot), and from 20 Oct 2026 Salt Admin says a
  * delivery's road distance under Delivery cost, this times RULES.delivery.roadFactor; the delivery cost itself is his figure, not
- * priced off the distance. Two copies would drift, so this is the one: inlined into the master between markers by `node tools/engine.mjs --sync`, and carried
+ * priced off the distance, but for the figure Charge by distance offers on the Agree step (19 Dec 2026), which he may change. Two copies would drift, so this is the one: inlined into the master between markers by `node tools/engine.mjs --sync`, and carried
  * into the statements site as stmt/geo.js, byte for byte, by `node tools/geosite.mjs --sync`, each with a --check the gate runs.
  * The points never travel: the Desk and Salt Admin each measure in the browser, after the one unlock, from points they hold. */
 const GEO_ENGINE=(function(){

@@ -334,5 +334,17 @@
   "file": "src/maker-inputs.js",
   "find": "const others = E.claimAlloc(rows.filter((s) => !salt(s)),",
   "replace": "const others = E.claimAlloc(rows,"
+ },
+ {
+  "name": "the Desk's read carries no rate",
+  "file": "src/worker.js",
+  "find": "    { const d = PRICING_RULES.RULES.delivery; body.deliveryFee = { rmPerKm: d.rmPerKm, trips: d.trips, roundTo: d.roundTo, minRm: d.minRm, maxRm: d.maxRm }; }\n",
+  "replace": ""
+ },
+ {
+  "name": "Salt Admin's review read drops the rate",
+  "file": "stmt/maker.js",
+  "find": "rows, roadFactor, deliveryFee, readAt:",
+  "replace": "rows, roadFactor, readAt:"
  }
 ]

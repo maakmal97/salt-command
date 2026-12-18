@@ -1,0 +1,194 @@
+[
+ {
+  "name": "the rate passed on with whatever came beside it",
+  "file": "stmt/maker.js",
+  "find": "    ? { rmPerKm: df.rmPerKm, trips: df.trips, roundTo: df.roundTo, minRm: df.minRm, maxRm: df.maxRm } : null;\n}",
+  "replace": "    ? df : null;\n}"
+ },
+ {
+  "name": "a rate of half a trip passed on",
+  "file": "stmt/maker.js",
+  "find": "Number.isInteger(df.trips) && df.trips >= 1",
+  "replace": "num(df.trips) && df.trips > 0"
+ },
+ {
+  "name": "locked, the button measures anyway",
+  "file": "stmt/owner.js",
+  "find": "if(!makerVault){ distSay.textContent='Unlock to open their spot, then tap again.'; vaultAsk(distBtn); return; }",
+  "replace": "if(false){ distSay.textContent='Unlock to open their spot, then tap again.'; vaultAsk(distBtn); return; }"
+ },
+ {
+  "name": "one way, not there and back",
+  "file": "stmt/owner.js",
+  "find": "var x=km*(+rule.trips||1)*rule.rmPerKm;",
+  "replace": "var x=km*rule.rmPerKm;"
+ },
+ {
+  "name": "never rounded to 50 sen",
+  "file": "stmt/owner.js",
+  "find": "    x=Math.round(x/rule.roundTo)*rule.roundTo;\n",
+  "replace": ""
+ },
+ {
+  "name": "the minimum not held",
+  "file": "stmt/owner.js",
+  "find": "    if(x<rule.minRm) x=rule.minRm;\n",
+  "replace": ""
+ },
+ {
+  "name": "the cap not held",
+  "file": "stmt/owner.js",
+  "find": "    if(rule.maxRm!=null&&x>rule.maxRm) x=rule.maxRm;\n",
+  "replace": ""
+ },
+ {
+  "name": "as the crow flies, not by road",
+  "file": "stmt/owner.js",
+  "find": "var km=haversineKm(from,to.pt)*f, fee=feeByKm(km,rule)",
+  "replace": "var km=haversineKm(from,to.pt), fee=feeByKm(km,rule)"
+ },
+ {
+  "name": "the line says the point",
+  "file": "stmt/owner.js",
+  "find": "+(how==='here'?'where you are':how==='rough'?",
+  "replace": "+(how==='here'?from.lat+','+from.lng:how==='rough'?"
+ },
+ {
+  "name": "their area not said as about",
+  "file": "stmt/owner.js",
+  "find": "(to.area?'about '+Math.round(km):",
+  "replace": "(false?'about '+Math.round(km):"
+ },
+ {
+  "name": "the figures are not read with the charge",
+  "file": "stmt/owner.js",
+  "find": "lsel.value='other'; lsel.dispatchEvent(new Event('change',{bubbles:true}));",
+  "replace": "lsel.value='other'; loth.closest('label').hidden=false;"
+ },
+ {
+  "name": "the distance is sent",
+  "file": "stmt/owner.js",
+  "find": "              var lsel=live.querySelector(",
+  "replace": "              refs('/all/maker/fee-distance',{km:km});\n              var lsel=live.querySelector("
+ },
+ {
+  "name": "the point rides the figures' read",
+  "file": "stmt/owner.js",
+  "find": "loth.value=String(fee); loth.dispatchEvent(",
+  "replace": "loth.value=String(fee); makerOneOff[order.id]=JSON.stringify(from); loth.dispatchEvent("
+ },
+ {
+  "name": "the phone's last fix is taken",
+  "file": "stmt/owner.js",
+  "find": "function(){ hisEnd(base,'base'); },{enableHighAccuracy:true, maximumAge:0, timeout:15000}",
+  "replace": "function(){ hisEnd(base,'base'); },{enableHighAccuracy:true, maximumAge:600000, timeout:15000}"
+ },
+ {
+  "name": "the phone's location is never used",
+  "file": "stmt/owner.js",
+  "find": "else hisEnd({lat:a,lng:n},'here'); },",
+  "replace": "else hisEnd(base,'base'); },"
+ },
+ {
+  "name": "a rough fix taken as where he is",
+  "file": "stmt/owner.js",
+  "find": "else if(isFinite(acc)&&acc>HERE_ROUGH_M) hisEnd(base,'rough'); ",
+  "replace": ""
+ },
+ {
+  "name": "a fix at nought and nought taken",
+  "file": "stmt/owner.js",
+  "find": "&&Math.abs(+p.lng)<=180&&!(+p.lat===0&&+p.lng===0); }",
+  "replace": "&&Math.abs(+p.lng)<=180; }"
+ },
+ {
+  "name": "a refusal from the phone measures nothing",
+  "file": "stmt/owner.js",
+  "find": "      function(){ hisEnd(base,'base'); },{enableHighAccuracy",
+  "replace": "      function(){ hisEnd(null,''); },{enableHighAccuracy"
+ },
+ {
+  "name": "the button takes a second tap while it reads",
+  "file": "stmt/owner.js",
+  "find": "distBtn.disabled=true; distSay.textContent='Reading your location.';",
+  "replace": "distSay.textContent='Reading your location.';"
+ },
+ {
+  "name": "no answer from the phone waits for ever",
+  "file": "stmt/owner.js",
+  "find": "guard=setTimeout(function(){ hisEnd(base,'base'); },20000);",
+  "replace": "guard=0;"
+ },
+ {
+  "name": "a typed figure keeps the line",
+  "file": "stmt/owner.js",
+  "find": "chip.other=otherField.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent='';",
+  "replace": "chip.other=otherField.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1;"
+ },
+ {
+  "name": "a charge chosen by hand keeps the line",
+  "file": "stmt/owner.js",
+  "find": "chip.value=dsel.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent='';",
+  "replace": "chip.value=dsel.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1;"
+ },
+ {
+  "name": "a late answer writes over a charge chosen meanwhile",
+  "file": "stmt/owner.js",
+  "find": "              if(chip.ask!==ask) return;\n",
+  "replace": ""
+ },
+ {
+  "name": "a charge chosen by hand leaves the late answer standing",
+  "file": "stmt/owner.js",
+  "find": "chip.value=dsel.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1;",
+  "replace": "chip.value=dsel.value; delete chip.dist; delete chip.distStale;"
+ },
+ {
+  "name": "an answer after a redraw is lost",
+  "file": "stmt/owner.js",
+  "find": "var live=card.isConnected?card:[].filter.call(",
+  "replace": "var live=card.isConnected?card:null&&[].filter.call("
+ },
+ {
+  "name": "a line outlives the address it measured to",
+  "file": "stmt/owner.js",
+  "find": "          if(chip.dist&&chip.distFor!==distFor(order)){ delete chip.dist; chip.distStale=true; }\n",
+  "replace": ""
+ },
+ {
+  "name": "no rate read, a figure guessed",
+  "file": "stmt/owner.js",
+  "find": "if(!rule||!(typeof f==='number'&&f>0)){",
+  "replace": "if(!(typeof f==='number'&&f>0)){ rule=rule||{rmPerKm:1,trips:1,roundTo:1,minRm:0,maxRm:null}; }\n            if(false){"
+ },
+ {
+  "name": "a delivery turned to a collection keeps it",
+  "file": "stmt/owner.js",
+  "find": "          if(feeWrap) feeWrap.hidden=termsMode!=='deliver'||follower;\n          if(distWrap) distWrap.hidden=termsMode!=='deliver'||follower;",
+  "replace": "          if(feeWrap) feeWrap.hidden=termsMode!=='deliver'||follower;"
+ },
+ {
+  "name": "a collection draws it",
+  "file": "stmt/owner.js",
+  "find": "        if(feeWrap) feeWrap.hidden=termsMode!=='deliver'||follower;\n        if(distWrap) distWrap.hidden=termsMode!=='deliver'||follower;",
+  "replace": "        if(feeWrap) feeWrap.hidden=termsMode!=='deliver'||follower;"
+ },
+ {
+  "name": "their shared spot passed over for their filed place",
+  "file": "stmt/owner.js",
+  "find": "    if(spot&&spot.src!=='unit'&&ok(spot)) return {pt:{lat:+spot.lat,lng:+spot.lng}, to:'their spot'};\n    if(spot&&spot.src==='addr')",
+  "replace": "    if(spot&&spot.src==='addr')"
+ },
+ {
+  "name": "an address with no point measured to their filed place",
+  "file": "stmt/owner.js",
+  "find": "    if(spot&&spot.src==='addr') return {wait:'Their address has no point yet: place it under Delivery address, then tap again.'};\n",
+  "replace": ""
+ },
+ {
+  "name": "a spot not opened measured to their filed place",
+  "file": "stmt/owner.js",
+  "find": "    if(order.pin&&!spot) return {wait:",
+  "replace": "    if(false) return {wait:"
+ }
+]

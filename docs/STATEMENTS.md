@@ -3285,6 +3285,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.cancel-rest` | An agreed or ready order with goods out and some left | Asks, then closes the order at what was handed over, as Finish at fewer units does; anything paid above it opens as a refund. |
 | `order.fee` | Order card (key: the order id), placed for delivery | The delivery charge, one select beside Goods (22 Oct 2026): Choose (nothing chosen, nothing sent), 0, 10, 15 or Other. A choice reads the figures again. |
 | `order.fee-other-amount` | Order card (key: the order id), placed for delivery | His own delivery charge, in RM, shown once Other is chosen. |
+| `order.fee-distance` | Order card (key: the order id), placed for delivery | Charge by distance (19 Dec 2026, his word: "RM 2 per km x 2 for a return trip"): reads where his phone is, once and fresh (else his filed base), measures by road to their spot, filed place or area, and fills Other with the Desk's rate, there and back, to 50 sen. Its line says the distance and the rate, never a point; nothing is sent until Agree. |
 | `order.window` | Order card (key: the order id), placed for delivery with no time asked | When, one select across both columns (22 Oct 2026): theirs first (ASAP, needing no day, or the window they chose), then every window ahead, each with its own day; a choice other than theirs goes to them for their yes. |
 | `order.handed` | Order card (key: the order id), ready | Records the handover of every unit left (the full quantity). Part of them, or a finish at fewer, is the Change sheet's. |
 | `order.paid` | Order card (key: the order id), Ready with every unit out and money owed, no claim of theirs waiting, no cash held, not an older sale, not written off, no stage offered again (11 Dec 2026, his word) | Paid, the stage's one pill: opens the Paid sheet (Paid in cash). |
@@ -3299,8 +3300,6 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.move-no` | Under a row that asks (key: the order id) | Not now: takes the ask away and sends nothing. |
 | `order.qty` | Order card (key: the order id), placed | The units, as the order is to be agreed (18 Nov 2026, Order change version 3); a changed size with no price typed refills the goods at their price for it. |
 | `order.mode` | Order card (key: the order id), placed | The way, collect or deliver, as the order is to be agreed (18 Nov 2026, Order change version 3); either change goes to them for their yes. |
-| `order.quick-keep` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026) | Keeps the reply as a quick reply on this device, or forgets it. |
-| `order.quick-reply` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026), one for each kept line (key: its place in the list) | Fills the reply with that line. |
 | `order.ready-collect` | Order card (key: the order id), acknowledged | Marks the order ready to collect. |
 | `order.point` | The sheet Ready to collect and Change point ask on, one for each of his points (key: the point code) | Chooses that point: the order is marked ready to collect there, or moved to it. |
 | `order.ready-deliver` | Order card (key: the order id), acknowledged | Marks the order ready to deliver. |
