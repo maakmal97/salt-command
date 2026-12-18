@@ -52064,5 +52064,11 @@ await (async () => {
   await (await import("./pool-cloud.mjs")).run({ ok });
 })();
 
+section("18 Dec 2026: One Object M2 (first version): the order book's ring, nudge, sockets and tables are arguments, the Counter's own when none is given");
+await (async () => {
+  /* its mutations: ./orderbook-ties.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./orderbook-ties.mjs")).run({ ok });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
