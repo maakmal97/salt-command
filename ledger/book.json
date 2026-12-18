@@ -97,6 +97,7 @@
     "oil",
     "candy",
     "rice",
+    "ricejelly",
     "gas",
     "flour"
   ],
@@ -991,6 +992,10 @@
     "salt": {
       "kind": "latestCogs",
       "note": "His settled rule of 05 Oct 2026, every book alike: COGS a unit is the latest purchase entry's quote plus its trip freight, over its units (the position engine's latestCogs; no freight typed counts as nought). The floor is that times the size and nothing else: no leak, no delivery, no time. The leak is still measured and reported, and the stack's after-leak figure is printed beside the floor as information only."
+    },
+    "ricejelly": {
+      "kind": "latestCogs",
+      "note": "His settled rule of 05 Oct 2026, every book alike: COGS off the latest purchase, quote plus trip freight over its units; the floor is that times the size and nothing else."
     }
   },
   "COUNT_ON": {
@@ -999,7 +1004,8 @@
     "gas": "2026-12-08",
     "oil": "2026-12-10",
     "rice": "2026-12-06",
-    "salt": "2026-12-11"
+    "salt": "2026-12-11",
+    "ricejelly": null
   },
   "MARKET": {
     "salt": {
@@ -1810,6 +1816,10 @@
         4.5
       ],
       "prices": {}
+    },
+    "ricejelly": {
+      "prices": {},
+      "hide": []
     }
   },
   "PRODUCTS": {
@@ -1855,12 +1865,14 @@
     "rice": {
       "accent": "var(--salt-product-rice)",
       "id": "rice",
-      "name": "Rice",
+      "name": "Rice Black 200",
       "note": "Opened 22 Sep 2026 on his instruction, empty. Same bootstrap as candy: the first lot is entered by hand before the gate can price anything on this book.",
       "retired": false,
       "reward": false,
       "since": "2026-09-22",
-      "unit": "unit"
+      "unit": "unit",
+      "family": "rice",
+      "variant": "Black 200"
     },
     "salt": {
       "accent": "var(--salt-product-salt)",
@@ -1870,6 +1882,18 @@
       "reward": true,
       "since": "2026-05-12",
       "unit": "unit"
+    },
+    "ricejelly": {
+      "id": "ricejelly",
+      "name": "Rice Jelly 100",
+      "unit": "unit",
+      "accent": "var(--salt-product-rice)",
+      "since": "2026-12-19",
+      "retired": false,
+      "reward": false,
+      "note": "Opened 19 Dec 2026 on his word of 18 Dec: a second rice, Jelly 100, beside Black 200 (the rice book, which keeps every row it had). Its own cost, price, stock and ledger; on the Counter and Salt Admin it is drawn as rice's capsule and its letter, with its name beside them. No lot, no sale and no count yet, so the fold refuses a sale on it until its first lot is entered by hand.",
+      "family": "rice",
+      "variant": "Jelly 100"
     }
   },
   "PROD_OPENING": {
@@ -1901,6 +1925,11 @@
     "salt": {
       "costPerKg": 64,
       "qty": 4.9,
+      "stated": null
+    },
+    "ricejelly": {
+      "qty": 0,
+      "costPerKg": null,
       "stated": null
     }
   },
@@ -1999,6 +2028,18 @@
           "note": "RM52/unit. His word of 28 Nov 2026.",
           "qty": 50,
           "total": 2600
+        }
+      ]
+    },
+    "ricejelly": {
+      "kind": "live quote",
+      "quotedOn": "2026-12-18",
+      "supplier": "SM4-KEP",
+      "tiers": [
+        {
+          "note": "RM10/unit. His word of 18 Dec 2026: RM70 for 7, from rice's supplier.",
+          "qty": 7,
+          "total": 70
         }
       ]
     }

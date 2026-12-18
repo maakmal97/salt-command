@@ -39,8 +39,14 @@ export function take(book, id) {
   if (at < 0) throw new Error(id + " is not in PROD_ORDER");
   const maps = {};
   for (const k of OPEN_MAPS) if (book[k] && Object.hasOwn(book[k], id)) maps[k] = book[k][id];
-  return { id, at, maps };
+  /* 18 Dec 2026 (rice's variants): a book that opens a family's next variant also carries its family's names, since labelling the first
+     variant renames a book the Book already holds (rice to "Rice Black 200"); only KIN_KEYS of each, nothing that prices or holds a row */
+  const fam = book.PRODUCTS[id].family, kin = {};
+  if (fam) for (const q of Object.keys(book.PRODUCTS)) if (q !== id && book.PRODUCTS[q] && book.PRODUCTS[q].family === fam)
+    kin[q] = Object.fromEntries(KIN_KEYS.filter((k) => Object.hasOwn(book.PRODUCTS[q], k)).map((k) => [k, book.PRODUCTS[q][k]]));
+  return Object.keys(kin).length ? { id, at, maps, kin } : { id, at, maps };
 }
+export const KIN_KEYS = ["name", "family", "variant"];
 
 /** `book` with the taken registry put back, and nothing else changed; {book, held} where held means the book already opens it */
 export function put(book, reg) {
@@ -52,6 +58,13 @@ export function put(book, reg) {
   order.splice(Math.min(reg.at, order.length), 0, reg.id);
   if (order[0] !== "salt") throw new Error("salt leads PROD_ORDER");
   out.PROD_ORDER = order;
+  /* the family's other books take their names and family from git, and nothing else of theirs moves */
+  if (reg.kin) for (const [q, f] of Object.entries(reg.kin)) {
+    if (!(book.PRODUCTS || {})[q]) throw new Error(q + ", of " + reg.id + "'s family, is not a book on the Book");
+    const keep = { ...book.PRODUCTS[q] };
+    for (const k of KIN_KEYS) if (Object.hasOwn(f, k)) keep[k] = f[k];
+    out.PRODUCTS[q] = keep;
+  }
   return { book: out, held: false };
 }
 
@@ -86,7 +99,7 @@ if (isMain) {
       if (r.held) { console.log("held: the Book already opens " + reg.id + ", nothing written"); process.exit(0); }
       writeBookFile(r.book, BOOK);
       execFileSync(process.execPath, [resolve(REPO, "tools", "booksync.mjs"), "--sync"], { stdio: "inherit" });
-      console.log("put " + reg.id + " back on the exported book: " + Object.keys(reg.maps).join(", ") + " and PROD_ORDER");
+      console.log("put " + reg.id + " back on the exported book: " + Object.keys(reg.maps).join(", ") + " and PROD_ORDER" + (reg.kin ? "; its family's names on " + Object.keys(reg.kin).join(", ") : ""));
     } else {
       console.error("usage: node tools/book-open.mjs --take <id> <file> | --check-base | --put <file>");
       process.exit(2);

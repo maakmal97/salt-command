@@ -8,6 +8,8 @@
  *
  *   node tools/product.mjs --list
  *   node tools/product.mjs --add candy --name Candy [--note "..."] [--since 2026-09-22]
+ *   node tools/product.mjs --label rice "Black 200"                       (the first variant of a family: below, at add)
+ *   node tools/product.mjs --add ricejelly --of rice --variant "Jelly 100" [--note "..."] [--since ...]
  *   node tools/product.mjs --rename gas rice [--orders-done]
  *   node tools/product.mjs --retire gas
  *   node tools/product.mjs --unretire gas
@@ -82,14 +84,47 @@ function list(b) {
   }
 }
 
-function add(b, id, name, note, since) {
+/* 18 DEC 2026, HIS WORD (rice: "Black 200" and "Jelly 100", each its own cost and selling price): A VARIANT IS A BOOK IN A FAMILY.
+   Everything a book has (lots, cost, the board, stock, counts, the ledger, every Desk figure) is the variant's own, so a variant is a
+   book like any other; what it shares with its family is how it is drawn: the family's mark, letter and hue on the Counter and
+   Salt Admin, its own name beside them (stmt/page.js PFAM and PVAR), and its accent on the Desk. Three fields on PRODUCTS say so:
+   `family`, the id of the family's first book (the root names itself), `variant`, the name a customer reads ("Black 200"), and
+   `name`, the family's word and the variant, which is what the Desk, the switch and every sentence of it read ("Rice Black 200").
+   --label names the first variant of a family on a book that already trades (no row moves: its id and keys stay); --add with --of
+   and --variant opens the next one, after the family's last book in PROD_ORDER. */
+const VARIANT = /^[A-Za-z0-9][A-Za-z0-9 ]{0,18}[A-Za-z0-9]$/;
+/** the family's word: a book's name less its own variant, or its name where it has none */
+export function familyWord(p) {
+  const n = String((p && p.name) || ""), v = p && p.variant;
+  return v && n.endsWith(" " + v) ? n.slice(0, -(v.length + 1)) : n;
+}
+/** the books of a family in PROD_ORDER, the root first */
+export function familyOf(b, root) {
+  return (b.PROD_ORDER || []).filter((p) => b.PRODUCTS[p] && (p === root || b.PRODUCTS[p].family === root));
+}
+function label(b, id, v) {
+  const p = b.PRODUCTS[id];
+  if (!p) die(`${id} is not a product on this book.`);
+  if (p.family && p.family !== id) die(`${id} is a variant of ${p.family}; --label names a family's first book.`);
+  if (!VARIANT.test(String(v || ""))) die(`"${v}" is not a variant's name: letters, digits and single spaces, 2 to 20 characters, as "Black 200".`);
+  const word = familyWord(p);
+  p.family = id; p.variant = v; p.name = word + " " + v;
+  console.log(`labelled ${id}: the first of the ${word} family, named ${p.name} on the Desk and ${v} beside its mark. No row moves.`);
+}
+
+function add(b, id, name, note, since, of, variant) {
   if (!/^[a-z][a-z0-9]{1,19}$/.test(id)) die(`"${id}" is not a product id: lower case, letters and digits, 2 to 20 characters. The site's own order check uses the same shape.`);
   if (b.PRODUCTS && b.PRODUCTS[id]) die(`${id} is already a product on this book.`);
+  const root = of ? b.PRODUCTS[of] : null;
+  if (of && (!root || root.family !== of)) die(`${of} is not the first book of a family: name its variant with --label ${of} "<name>" first.`);
+  if (of && !VARIANT.test(String(variant || ""))) die(`a variant needs --variant "<name>": letters, digits and single spaces, 2 to 20 characters, as "Jelly 100".`);
+  if (of && familyOf(b, of).some((p) => b.PRODUCTS[p].variant === variant)) die(`the ${familyWord(root)} family already has a variant named ${variant}.`);
+  if (of) name = familyWord(root) + " " + variant;
   if (!name) die("a product needs a --name; it is what the desk calls it on the switch.");
 
   b.PRODUCTS[id] = {
     id, name, unit: "unit",
-    accent: `var(--salt-product-${id})`,
+    accent: of ? root.accent : `var(--salt-product-${id})`,
     since: since || new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10),
     retired: false,
     /* v781: a new book does not earn. Who earns is a field rather than a string comparison, and
@@ -97,7 +132,10 @@ function add(b, id, name, note, since) {
     reward: false,
     note: note || `Opened by tools/product.mjs. No lot, no sale and no count yet, so the fold will refuse a sale on it until its first lot is entered by hand.`,
   };
-  b.PROD_ORDER.push(id);
+  if (of) { b.PRODUCTS[id].family = of; b.PRODUCTS[id].variant = variant; }
+  /* a variant stands after its family's last book, so the family reads together wherever books are listed in order */
+  if (of) b.PROD_ORDER.splice(b.PROD_ORDER.indexOf(familyOf(b, of).filter((p) => p !== id).pop()) + 1, 0, id);
+  else b.PROD_ORDER.push(id);
   b.PROD_OPENING[id] = { qty: 0, costPerKg: null, stated: null };
   b.COUNT_ON[id] = null;
   b.PRICE_SET[id] = { prices: {}, hide: [] };
@@ -110,6 +148,11 @@ function add(b, id, name, note, since) {
   /* Say what is actually missing, not what usually is: a hue and a mark may already have been
      drawn before the book was opened, and a reminder that is wrong is worse than none. */
   const has = (f, needle) => { try { return readFileSync(resolve(REPO, f), "utf8").includes(needle); } catch (e) { return false; } };
+  if (of) {
+    console.log(`  a variant of ${of}: drawn with ${of}'s hue (${root.accent}), mark and letter.`);
+    if (!has("stmt/page.js", `${id}: "${of}"`)) console.log(`  NO FAMILY ON THE COUNTER: add ${id}: "${of}" to PFAM and ${id}: "${variant}" to PVAR in stmt/page.js (and "${familyWord(root)}" beside ${of} where PVAR names its first variant), or the Counter draws it as the Ring with no name.`);
+    return;
+  }
   if (!has("design/salt-ds.css", `--salt-product-${id}:`))
     console.log(`  NO HUE: add --salt-product-${id} upstream in the design system, then designsync --pull --sync and stmt-style --sync. An undefined var() resolves to nothing, so the accent would go missing in silence.`);
   if (!has("stmt/page.js", `${id}: '`))
@@ -138,6 +181,8 @@ function rename(b, from, to, done) {
     if (b.PRODUCTS[to].accent === `var(--salt-product-${from})`) b.PRODUCTS[to].accent = `var(--salt-product-${to})`;
   }
   b.PROD_ORDER = (b.PROD_ORDER || []).map((p) => (p === from ? to : p));
+  /* a family's first book renamed: every book of the family names the new id (18 Dec 2026) */
+  for (const p of Object.values(b.PRODUCTS)) if (p && p.family === from) p.family = to;
 
   let moved = 0;
   for (const k of ROWS) for (const r of (b[k] || [])) if (r && r.product === from) { r.product = to; moved++; }
@@ -157,6 +202,8 @@ const MONEY = ["sales", "purchases", "loans"];
 function remove(b, id, withRows) {
   if (!b.PRODUCTS[id]) die(`${id} is not a product on this book.`);
   if (id === "salt") die("salt is the book's default: a row that names no product is salt, so it cannot be removed. See docs/PRODUCTS.md section 6.");
+  const kin = Object.keys(b.PRODUCTS).filter((p) => p !== id && b.PRODUCTS[p].family === id);
+  if (kin.length) die(`${id} is the first book of a family that still holds ${kin.join(", ")}: remove those first.`);
   const money = MONEY.reduce((n, k) => n + (b[k] || []).filter((r) => ((r && r.product) || "salt") === id).length, 0);
   if (money) die(`${id} has ${money} sale(s), lot(s) or loan(s). Removing it would take revenue, cost or cash out of every consolidated total; that history needs his word, and this refuses rather than guesses.`);
   const stock = rowsOf(b, id);
@@ -208,16 +255,17 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (const k of MAPS) b[k] = b[k] || {};
 
   if (a.includes("--list") || !a.length) { list(b); process.exit(0); }
-  else if (a.includes("--add")) add(b, flag("--add"), flag("--name"), flag("--note"), flag("--since"));
+  else if (a.includes("--add")) add(b, flag("--add"), flag("--name"), flag("--note"), flag("--since"), flag("--of"), flag("--variant"));
+  else if (a.includes("--label")) { const i = a.indexOf("--label"); label(b, a[i + 1], a[i + 2]); }
   else if (a.includes("--rename")) { const i = a.indexOf("--rename"); rename(b, a[i + 1], a[i + 2], a.includes("--orders-done")); }
   else if (a.includes("--retire")) retire(b, flag("--retire"), true);
   else if (a.includes("--unretire")) retire(b, flag("--unretire"), false);
   else if (a.includes("--remove")) remove(b, flag("--remove"), a.includes("--with-rows"));
-  else die("no command. One of --list, --add, --rename, --retire, --unretire, --remove.");
+  else die("no command. One of --list, --add, --label, --rename, --retire, --unretire, --remove.");
 
   write(b);
   sync();
   console.log("book written and the master's BOOK block synced. Build and run the suite.");
 }
 
-export { rowsOf, remove, MAPS, ROWS };
+export { rowsOf, remove, add, label, MAPS, ROWS };
