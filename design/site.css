@@ -209,6 +209,12 @@ fieldset.amb-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .chathead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--amb-space-3); min-width: 0; }
 .chathead__who { display: grid; gap: var(--amb-space-1); min-width: 0; }
 .chatmore { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); }
+/* 18 Dec 2026, one chat a customer: the foot holds the pill to the newest line and where the box answers over the box */
+.chatfoot { display: grid; gap: var(--amb-space-2); }
+.chatfoot > .chatjump { justify-self: center; }
+.chatto { display: flex; align-items: center; gap: var(--amb-space-2); max-width: 36rem; min-width: 0; }
+.chatto > .amb-field__label { flex: none; margin: 0; }
+.chatto > .amb-input { flex: 1 1 auto; min-width: 0; }
 .chatnote:has(> #makerChatStatus:empty) { display: none; }
 /* the way back and the open thread's name show only where the list is not beside them */
 @container amb (min-width: 960px) { .aback { display: none; } }

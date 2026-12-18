@@ -829,7 +829,10 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + "</div>"
         /* 16 Nov 2026, the move to Ambient (place H): Messages is a notice and two panes, the threads and the one open, which ends in its compose box as its foot */
         + '<div class="chatgrid amb-place" data-in="customers.messages"><div class="amb-stack"><h2 id="makerChatTitle" class="amb-vh">Messages</h2>'
-        + '<div class="amb-notice chatnote">' + AMB.glyph("info") + '<span id="makerChatStatus" role="status" aria-live="polite"></span></div></div>'
+        + '<div class="amb-notice chatnote">' + AMB.glyph("info") + '<span id="makerChatStatus" role="status" aria-live="polite"></span></div>'
+        /* 18 Dec 2026 (one chat a customer): the search over the chats, by a code, an order's reference or words said */
+        + '<div class="afind"><div class="amb-search">' + AMB.glyph("search", "sm")
+        + '<input class="amb-input" id="chatq" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Search" aria-label="Search the chats by code, order or words" data-act="chat.find"></div></div></div>'
         + '<div class="amb-split amb-split--panes chatsplit"><div id="makerChatList" class="amb-stack"></div><div id="chatside" class="amb-stack">'
         + '<p class="amb-empty" id="chatnone">Choose a thread.</p><div id="makerChatOpen" hidden></div></div></div></div>'
         + '<div id="oCards" class="amb-stack" data-in="customers.associates">'
