@@ -141,7 +141,7 @@ return {deviceOf:deviceOf, notifyWay:notifyWay, notifyNone:notifyNone, notifyFai
  *
  * The Desk measures with it (master/salt_command.html, a same-point check on a filed spot), and from 20 Oct 2026 Salt Admin says a
  * delivery's road distance under Delivery cost, this times RULES.delivery.roadFactor; the delivery cost itself is his figure, not
- * priced off the distance. Two copies would drift, so this is the one: inlined into the master between markers by `node tools/engine.mjs --sync`, and carried
+ * priced off the distance, but for the figure Charge by distance offers on the Agree step (19 Dec 2026), which he may change. Two copies would drift, so this is the one: inlined into the master between markers by `node tools/engine.mjs --sync`, and carried
  * into the statements site as stmt/geo.js, byte for byte, by `node tools/geosite.mjs --sync`, each with a --check the gate runs.
  * The points never travel: the Desk and Salt Admin each measure in the browser, after the one unlock, from points they hold. */
 const GEO_ENGINE=(function(){
@@ -6148,11 +6148,12 @@ const RULES={
   lateResetRepeat:3,
   fullProvDays:21,
   reorderUnits:{salt:15, oil:20},
-  /* F15 (29 Sep 2026, his Q16): the delivery fee offered by distance, one way. A setting, never a price: it fills the
+  /* F15 (29 Sep 2026, his Q16): the delivery fee offered by distance. A setting, never a price: it fills the
      delivery box, his figure wins, and the goods, the floor and the board never read it. roadFactor 1.3 is an assumption
      for the Klang Valley. localityFallback: a party with no exact point is measured to its PLACED locality (0.01 degrees,
-     about a kilometre out), his answer at design. */
-  delivery:{rmPerKm:1.5, roadFactor:1.3, roundTo:0.5, minRm:0, maxRm:null, localityFallback:true}
+     about a kilometre out), his answer at design. 19 Dec 2026 (his word: "RM 2 per km x 2 for a return trip"): RM 2 a km
+     by road, trips 2, so there and back. Salt Admin's Charge by distance on the Agree step works it (stmt/owner.js feeByKm). */
+  delivery:{rmPerKm:2, trips:2, roadFactor:1.3, roundTo:0.5, minRm:0, maxRm:null, localityFallback:true}
 };
 
 const PRICE_ENGINE={
@@ -14615,7 +14616,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1630","d":"19 Dec 2026","t":"EVERY NOTIFICATION OPENS THE PART IT IS ABOUT, ON SALT ADMIN AND THE COUNTER","n":["<b>A CUSTOMER'S LINE OPENS WHERE IT WAS WRITTEN.</b> On Salt Admin, a notification that a customer wrote on an order now opens that order's conversation in Customers, Messages, with the box ready to answer. A notification that names no order opens the newest line waiting on you there, an account's thread or an order's conversation.","<b>SALT ADMIN, EACH KIND TO ITS ORDER.</b> A new order opens its card, a payment they say they sent opens the card at Money received, a cancellation opens it under Ended, a rating under Done, and their yes or no to your price opens the order. With no order named, each opens its part of Orders, Rows to approve opens Approve, and Something needs you opens Needs you. In Needs you, two payments on one order open at Money received.","<b>THE COUNTER, EACH KIND TO ITS PART.</b> A customer's notification about an order now opens it at the part it is about: your line at the newest line, How was your order? at the rating, your figure or a window to agree at the part they answer, and a payment, a payment due or a change at the Bill. The map of every notification is docs/map-notifications.html."]}];
+const evolution=[{"v":"v1630","d":"19 Dec 2026","t":"DELIVERY BY DISTANCE","n":["<b>Saved lines are gone.</b> Salt Admin's quick replies and Save this line are taken out of every order's Messages, and the lines your phone kept are cleared the first time it opens Salt Admin.","<b>Use my location for a delivery.</b> When a customer chooses Deliver on Salt Counter, one tap reads where their phone is and uses it as this order's spot, named My location. It is sealed to you like every spot and nothing of it is kept on their phone. Order as them does not show it.","<b>Charge by distance on Agree.</b> A delivery's Agree step has a Charge by distance button under the charge. It reads where your phone is (your filed base if the phone does not answer, refuses or can place you only roughly), measures by road to their spot, else their filed place, else their area, and fills Other.","<b>Your rate.</b> RM 2 a km, there and back, so RM 4 for each km by road, rounded to 50 sen. 14.4 km by road is RM 57.50. The line under the button says the distance, from where, and the rate, never a point.","<b>Your figure still wins.</b> The figures read themselves with that charge and nothing is sent until you press Agree. Choose or type another charge and it stands. Locked, the button asks you to unlock first; an address with no point yet fills nothing and says what is missing."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -14786,7 +14787,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='19 Dec 2026, 06:32 KL';
+const LAST_UPDATED='19 Dec 2026, 07:14 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -15115,8 +15116,9 @@ const provOf=t=>t._prov||(t._buy&&t._buy._prov)||null;
    kept nowhere, else his base point in the places vault (_base); and the party's exact point in the places vault, else its
    locality. The great-circle distance times the road factor at RM a km, rounded to roundTo. No key, no third party. It needs
    the vault open on the phone; locked, or on the laptop, nothing is offered and the box stands as it was.
-   20 Oct 2026: no code reads rmPerKm now, so nothing is priced off the distance; haversineKm here serves the same-point check, and
-   engine/geo.mjs is its one copy, which Salt Admin also reads to say the road distance under Delivery cost. */
+   20 Oct 2026: no code here reads rmPerKm now, so nothing is priced off the distance; haversineKm here serves the same-point check, and
+   engine/geo.mjs is its one copy, which Salt Admin also reads to say the road distance under Delivery cost. Since 19 Dec 2026 Salt Admin's
+   Charge by distance reads the rate off the Desk's review read (RULES.delivery) and offers the figure on the Agree step. */
 /* 20 Oct 2026: the one distance, engine/geo.mjs, which Salt Admin reads too */
 const haversineKm=GEO_ENGINE.haversineKm;
 const feePt=p=>p&&typeof p.lat==='number'&&typeof p.lng==='number'&&isFinite(p.lat)&&isFinite(p.lng)?{lat:p.lat,lng:p.lng}:null;

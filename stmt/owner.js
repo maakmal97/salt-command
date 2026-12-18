@@ -3028,7 +3028,7 @@ export const OWNER_JS = `
   var makerThreads=[], makerThreadUser=null, makerThreadTimer=null, makerThreadsReading=false, makerChatDrafts={};
   /* 17 Dec 2026, his word ("all messaging and chat system streamlined in a single tab rather than at orders page and at messages tab"): ONE PLACE TO TALK.
      Messages lists every conversation: an account's thread and each order's, side by side, Waiting under To do and Answered under FYI. An order's
-     conversation opens here, beside the list, with its quick replies, Save this line and No reply needed; the order's card on Orders holds no thread
+     conversation opens here, beside the list, with No reply needed (19 Dec 2026, his word: no saved lines); the order's card on Orders holds no thread
      and no box, only a row that opens it here. chatOrder is the order open here (its id), as makerThreadUser is the account. */
   var chatOrder=null;
   var chatMs=2000;   /* Speed Wave 2 L2: a minute while the live socket is up */
@@ -3159,7 +3159,8 @@ export const OWNER_JS = `
     paintThreadLines(first,(o.msgs||[]).filter(function(m){ return m&&m.text; }),o.test?'Practice':codeByUser(o.u),'No messages yet.');
   }
   /* AN ORDER'S CONVERSATION, OPEN IN MESSAGES. Its head names the code, the order's reference and what it is, with a row back to the order on Orders; then the lines,
-     his quick replies, Save this line and No reply needed, and the box and Send as the pane's foot. Send is the order's move with his message, as the card's box sent it. */
+     No reply needed, and the box and Send as the pane's foot. Send is the order's move with his message, as the card's box sent it. 19 Dec 2026 (his word: "Remove all
+     saved lines, and the ability to do so"): no quick replies and no Save this line; the lines a phone kept are cleared as the page opens (MAKER_QUICK_GONE). */
   function openOrderThread(id){
     var o=chatOrderOf(id);
     makerThreadUser=null; chatOrder=id;
@@ -3169,21 +3170,15 @@ export const OWNER_JS = `
     if(o) aw.appendChild(el('p','amb-field__hint ahead__fig',orderWhat(o)));
     ah.appendChild(aw); root.appendChild(ah);
     var lines=el('ol','amb-thread'); lines.id='makerChatLines'; lines.setAttribute('role','log'); lines.setAttribute('aria-label','Messages on order '+orderRef(id)); root.appendChild(lines);
-    var more=el('div','chatmore'), status=el('p','amb-field__hint msg'), quick=el('div','oquick');
+    var more=el('div','chatmore'), status=el('p','amb-field__hint msg');
     status.setAttribute('role','status');
     var text=el('textarea','amb-input'); text.rows=1; text.maxLength=200; text.placeholder='Answer them'; text.setAttribute('aria-label','Answer them'); actOn(text,'order.reply-text',id);
-    text.value=makerChatDrafts['o:'+id]||''; text.oninput=function(){ makerChatDrafts['o:'+id]=text.value; keepWord(); };
+    text.value=makerChatDrafts['o:'+id]||''; text.oninput=function(){ makerChatDrafts['o:'+id]=text.value; };
     var send=el('button','amb-circle amb-circle--lg'); send.type='button'; send.appendChild(ambIcon('send')); send.setAttribute('aria-label','Send'); actOn(send,'order.reply',id);
     var tf=threadFoot(text,send), foot=tf.foot, form=tf.form;
-    makerQuick().forEach(function(line,i){
-      makerButton(quick,[line,'order.quick-reply',i],function(){ text.value=line; makerChatDrafts['o:'+id]=line; keepWord(); },false).setAttribute('data-quick','');
-    });
     var mk=function(words,act){ var b=el('button','amb-pill amb-pill--quiet amb-pill--sm',words); b.type='button'; actOn(b,act,id); more.appendChild(b); return b; };
-    var keep=mk('Save this line','order.quick-keep'), quiet=mk('No reply needed','order.no-reply'), toOrder=mk('Open the order','chat.order-open'), close=mk('Close','chat.close');
-    keep.setAttribute('data-keep','');
-    function keepWord(){ var t=text.value.trim().replace(/[ ]+/g,' '); keep.textContent=t&&makerQuick().indexOf(t)>=0?'Forget it':'Save this line'; }
-    keepWord();
-    root.appendChild(quick); root.appendChild(more); root.appendChild(status); root.appendChild(foot);
+    var quiet=mk('No reply needed','order.no-reply'), toOrder=mk('Open the order','chat.order-open'), close=mk('Close','chat.close');
+    root.appendChild(more); root.appendChild(status); root.appendChild(foot);
     if(!o){ status.textContent='This order is being read.'; }
     function busy(on){ send.disabled=on; quiet.disabled=on; text.disabled=on; }
     /* 18 Dec 2026 (review): an action still in flight sends nothing and records nothing (makerAction answers undefined), so the order's last answer is never said for it */
@@ -3194,7 +3189,7 @@ export const OWNER_JS = `
       if(!said){ status.textContent='Write a reply first.'; return; }
       busy(true); status.textContent='Sending.';
       var done=await makerMove(cur,{message:said},'Reply sent.');
-      if(done){ text.value=''; makerChatDrafts['o:'+id]=''; keepWord(); }
+      if(done){ text.value=''; makerChatDrafts['o:'+id]=''; }
       answered(done,'Reply sent.');
     }
     send.onclick=sendIt; form.addEventListener('submit',function(ev){ ev.preventDefault(); sendIt(); });
@@ -3203,7 +3198,6 @@ export const OWNER_JS = `
       busy(true); status.textContent='Sending.';
       answered(await makerMove(cur,{noReply:true},'No reply needed recorded.'),'No reply needed. Noted.');
     };
-    keep.onclick=function(){ status.textContent=makerQuickKeep(text.value); keepWord(); };
     toOrder.onclick=function(){ orderOpener(id)(); };
     close.onclick=chatShut;
     drawOrderThreadLines(true); startMakerChat();
@@ -5140,17 +5134,10 @@ export const OWNER_JS = `
     }
     return function(){ var held=makerQuotes[key]; if(held&&held.sig===sig) againShow(held.result); else againRead(); };
   }
-  /* his quick replies, six at most, kept on this device under the Desk's own key; each is checked when it is sent */
-  var MAKER_QUICK='saltQuickReplies';
-  function makerQuick(){ try{ var a=JSON.parse(localStorage.getItem(MAKER_QUICK)||'[]'); return Array.isArray(a)?a.filter(function(x){ return typeof x==='string'&&x; }).slice(0,6):[]; }catch(e){ return []; } }
-  function makerQuickKeep(text){
-    var t=String(text||'').trim().replace(/[ ]+/g,' ').slice(0,200), cur=makerQuick();
-    if(!t) return 'Type the line first, then save it.';
-    try{
-      if(cur.indexOf(t)>=0){ localStorage.setItem(MAKER_QUICK,JSON.stringify(cur.filter(function(x){ return x!==t; }))); return 'Forgotten.'; }
-      localStorage.setItem(MAKER_QUICK,JSON.stringify([t].concat(cur).slice(0,6))); return 'Saved as a quick reply on this phone.';
-    }catch(e){ return 'This browser would not save it.'; }
-  }
+  /* 19 Dec 2026 (his word: "Remove all saved lines, and the ability to do so"): THE QUICK REPLIES ARE GONE. The six lines a phone kept under this key
+     are cleared as the page opens, once, so none is left on the device; nothing reads or writes the key again */
+  var MAKER_QUICK_GONE='saltQuickReplies';
+  try{ localStorage.removeItem(MAKER_QUICK_GONE); }catch(e){}
   /* the Desk's reasons for Decline and Cancel; delivery only on an order to be delivered */
   /* 17 Dec 2026 (his answer "No" to keeping it): no stock line, since a book with nothing free takes the order as a pre-order (v1615) */
   var MAKER_WHY=[['place','We cannot deliver there.','Cannot deliver there'],['price','Our prices have changed.','Prices changed']];
@@ -5288,7 +5275,7 @@ export const OWNER_JS = `
   /* replyOnly is a closed order: only his answer to their question, and no Decline, Cancel or reason */
   function makerOrderMoves(card,order,replyOnly,acts){ ordMessages(card,order); ordEnd(card,order); }
   /* 17 Dec 2026, his word ("all messaging and chat system streamlined in a single tab rather than at orders page and at messages tab"): THE ORDER'S CARD HOLDS NO
-     THREAD. Its conversation is a row of Messages, opened there with its quick replies, Save this line and No reply needed (openOrderThread); here one row says how
+     THREAD. Its conversation is a row of Messages, opened there with No reply needed (openOrderThread); here one row says how
      many lines it has, whether one of theirs waits, and the last line said, and a tap opens it in Messages. */
   function ordMessages(card,order){
     if(isLot(order)) return;   /* 06 Dec 2026 (Vendors part 7): a purchase has no conversation */
@@ -6613,6 +6600,40 @@ export const OWNER_JS = `
     var k=ordKm(order);
     node.textContent=!k?'':k.area?'Distance about '+Math.round(k.km)+' km, area':'Distance '+(Math.round(k.km*10)/10).toFixed(1)+' km';
   }
+  /* 19 Dec 2026: WHERE A DELIVERY GOES, for Charge by distance: their shared spot opened here (it must be opened, and carry a point, before a figure
+     is offered), else their filed point, else their locality (said as about); {wait} names what is missing */
+  function ptOk(p){ return !!p&&p.lat!=null&&p.lng!=null&&isFinite(p.lat)&&isFinite(p.lng)&&Math.abs(+p.lat)<=90&&Math.abs(+p.lng)<=180&&!(+p.lat===0&&+p.lng===0); }
+  function ordPoint(order){
+    var v=makerVault&&makerVault.places, code=codeOfUser(order.u), loc=makerPlaced[code], spot=order.pin?makerSpotOpened[order.u+'/'+order.pin]:null, ok=ptOk;
+    if(order.pin&&!spot) return {wait:'Their delivery address has not opened here yet, so there is no point to measure to. Tap again once it shows, or choose the charge.'};
+    if(spot&&spot.src!=='unit'&&ok(spot)) return {pt:{lat:+spot.lat,lng:+spot.lng}, to:'their spot'};
+    if(spot&&spot.src==='addr') return {wait:'Their address has no point yet: place it under Delivery address, then tap again.'};
+    if(spot&&spot.src!=='unit') return {wait:'Their link has not opened to a point yet. Tap again in a few minutes, or choose the charge.'};
+    if(v&&ok(v[code])) return {pt:{lat:+v[code].lat,lng:+v[code].lng}, to:'their filed place'};
+    if(Array.isArray(loc)&&isFinite(loc[0])&&isFinite(loc[1])) return {pt:{lat:+loc[0],lng:+loc[1]}, to:'their area', area:true};
+    return {wait:'No point for them yet: file their place, then tap again.'};
+  }
+  /* where he is, read once and fresh, else his base point in the places vault: done(point, how), how 'here', 'base', or 'rough' where the phone
+     placed him only to more than a kilometre (a laptop's or an indoor fix), which is measured from the base too; done(null, how) when no base stands */
+  var HERE_ROUGH_M=1000;
+  function hisPoint(done){
+    var b=makerVault&&makerVault.places&&makerVault.places._base, base=ptOk(b)?{lat:+b.lat,lng:+b.lng}:null;
+    var fin=false, guard=0; function hisEnd(p,how){ if(fin) return; fin=true; if(guard) clearTimeout(guard); done(p,how); }
+    var g=null; try{ g=navigator.geolocation; }catch(e){}
+    if(!g||typeof g.getCurrentPosition!=='function'){ hisEnd(base,'base'); return; }
+    guard=setTimeout(function(){ hisEnd(base,'base'); },20000);
+    try{ g.getCurrentPosition(function(pos){ var c=pos&&pos.coords, a=c?+c.latitude:NaN, n=c?+c.longitude:NaN, acc=c?+c.accuracy:NaN;
+        if(!ptOk({lat:a,lng:n})) hisEnd(base,'base'); else if(isFinite(acc)&&acc>HERE_ROUGH_M) hisEnd(base,'rough'); else hisEnd({lat:a,lng:n},'here'); },
+      function(){ hisEnd(base,'base'); },{enableHighAccuracy:true, maximumAge:0, timeout:15000}); }catch(e){ hisEnd(base,'base'); }
+  }
+  /* the Desk's rate (RULES.delivery off the review read): the road km times the trips at RM a km, to the nearest step, held to the minimum and the cap */
+  function feeByKm(km,rule){
+    var x=km*(+rule.trips||1)*rule.rmPerKm;
+    x=Math.round(x/rule.roundTo)*rule.roundTo;
+    if(x<rule.minRm) x=rule.minRm;
+    if(rule.maxRm!=null&&x>rule.maxRm) x=rule.maxRm;
+    return Math.round(x*100)/100;
+  }
   function kmRepaint(){
     var os=(makerData&&makerData.orders)||[];
     [].forEach.call(document.querySelectorAll('[data-km]'),function(n){ var o=os.filter(function(x){ return x.id===n.getAttribute('data-km'); })[0]; if(o) kmPaint(n,o); });
@@ -6956,7 +6977,7 @@ export const OWNER_JS = `
         var follower=order.mode==='deliver'&&group.length>1&&group[0].id!==order.id&&leadToday;
         var deliver=order.mode==='deliver'&&!follower;
         var chip=makerFee[order.id]||(makerFee[order.id]={value:'',other:''});
-        var otherField=null, previewTurn=0, sig=JSON.stringify(order), feeSel=null, feeWrap=null, whenWrap=null, winDraw=null;
+        var otherField=null, previewTurn=0, sig=JSON.stringify(order), feeSel=null, feeWrap=null, whenWrap=null, winDraw=null, distWrap=null;
         /* 12 Oct 2026 (his decision 6 of 11 Oct): THE CARD READS ITS OWN PREVIEW, once, when its order is opened, and again when an input is
            changed; the Preview button is retired. A row of the list reads nothing (only the opened order draws a card), so the Desk is asked
            once for an order he opens. A redraw of the card (a read that changed, a tap) keeps the quote it has, or waits on the one in
@@ -7041,7 +7062,8 @@ export const OWNER_JS = `
         function makerPlacedRevert(){
           var k=chip.kept||{value:'',other:''}, said=[];
           if(chip.value!==k.value||(chip.value==='other'&&chip.other!==k.other)){
-            chip.value=k.value; chip.other=k.other;
+            chip.value=k.value; chip.other=k.other; delete chip.dist;
+            var dsay=card.querySelector('[data-fee-distance]'); if(dsay) dsay.textContent='';
             if(feeSel) feeSel.value=chip.value;
             if(otherField){ otherField.value=chip.other; otherField.closest('label').hidden=chip.value!=='other'; }
             said.push('That charge did not save. '+(chip.value===''?'No charge is chosen.':'RM '+(chip.value==='other'?chip.other:chip.value)+' is still chosen.'));
@@ -7104,15 +7126,56 @@ export const OWNER_JS = `
           });
           dsel.value=chip.value;
           dsel.addEventListener('change',function(){
-            chip.value=dsel.value;
+            chip.value=dsel.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent='';
             if(otherField) otherField.closest('label').hidden=chip.value!=='other';
             makerPlacedInvalidate(); makerPlacedRead();
           });
           feeWrap=makerRow(form,'Delivery, RM',dsel); feeWrap.classList.add('oagree__fee'); feeSel=dsel;
           otherField=makerField(form,['Other, RM','order.fee-other-amount'],'number',chip.other);
           otherField.closest('label').classList.add('oagree__wide'); otherField.closest('label').hidden=chip.value!=='other';
-          otherField.addEventListener('input',function(){ chip.other=otherField.value; makerPlacedInvalidate(); });
+          otherField.addEventListener('input',function(){ chip.other=otherField.value; delete chip.dist; delete chip.distStale; chip.ask=(chip.ask||0)+1; var ds=card.querySelector('[data-fee-distance]'); if(ds) ds.textContent=''; makerPlacedInvalidate(); });
           otherField.addEventListener('change',makerPlacedRead);
+          /* 19 Dec 2026 (his words: "the delivery cost, will be using my location, with a button on the Agree step"; "RM 2 per km x 2 for a return trip"):
+             CHARGE BY DISTANCE. One tap reads where he is, once and fresh (his base in the places vault when the phone will not say), measures to their
+             point as the card's Distance does (ordPoint), and fills Other with the figure feeByKm works off the Desk's rate; the figures then read themselves
+             and nothing is sent until his Agree, so his own figure still wins. The points stay on this page: the line says the distance and the rate, never a point. */
+          distWrap=el('div','oagree__wide oagree__dist');
+          var distBtn=aPill('Charge by distance','order.fee-distance',order.id,true,true), distSay=el('p','amb-field__hint');
+          distSay.setAttribute('role','status'); distSay.setAttribute('data-fee-distance','');
+          /* the line belongs to where it measured to: their spot or place changed since (an amended order), and it says so rather than stand */
+          var distFor=function(o){ return [o.u,o.pin||'',o.place||'',o.mode||''].join('|'); };
+          if(chip.dist&&chip.distFor!==distFor(order)){ delete chip.dist; chip.distStale=true; }
+          distSay.textContent=chip.dist||(chip.distStale?'Their address changed since this charge was measured. Tap again to measure it.':'');
+          distWrap.appendChild(distBtn); distWrap.appendChild(distSay); form.appendChild(distWrap);
+          distBtn.addEventListener('click',function(){
+            var rule=makerData&&makerData.deliveryFee, f=makerData&&makerData.roadFactor;
+            if(!rule||!(typeof f==='number'&&f>0)){ distSay.textContent='The rate did not come with the Desk’s read. Choose the charge.'; return; }
+            if(!makerVault){ distSay.textContent='Unlock to open their spot, then tap again.'; vaultAsk(distBtn); return; }
+            var ask=chip.ask=(chip.ask||0)+1;
+            distBtn.disabled=true; distSay.textContent='Reading your location.';
+            hisPoint(function(from,how){
+              distBtn.disabled=false;
+              /* the phone may answer up to 20 s later: a charge chosen or typed since, or another tap, stands, and nothing is written */
+              if(chip.ask!==ask) return;
+              /* and the card may have been drawn again meanwhile: the figure goes to the card on the page, through its own controls, so its own read follows */
+              var live=card.isConnected?card:[].filter.call(document.querySelectorAll('[data-maker-card]'),function(c){ return c.getAttribute('data-maker-card')===String(order.id); })[0];
+              var lb=live&&live.querySelector('[data-act="order.fee-distance"]'), ls=live&&live.querySelector('[data-fee-distance]');
+              if(lb) lb.disabled=false;
+              if(!lb||!ls||lb.closest('[hidden]')) return;
+              var cur=((makerData&&makerData.orders)||[]).filter(function(x){ return x.id===order.id; })[0]||order, to=ordPoint(cur);
+              if(!from){ ls.textContent=how==='rough'?'Your phone placed you only roughly and no base is filed. Choose the charge.':'Your phone did not share its location and no base is filed. Choose the charge.'; return; }
+              if(to.wait){ ls.textContent=to.wait; return; }
+              var km=haversineKm(from,to.pt)*f, fee=feeByKm(km,rule), trips=+rule.trips||1;
+              var line='RM '+vTwo(fee)+': '+(to.area?'about '+Math.round(km):(Math.round(km*10)/10).toFixed(1))+' km by road from '
+                +(how==='here'?'where you are':how==='rough'?'your base (your phone placed you only roughly)':'your base')+' to '+to.to
+                +', '+(trips===2?'there and back':trips===1?'one way':trips+' trips')+' at RM '+vTwo(rule.rmPerKm)+' a km.';
+              var lsel=live.querySelector('[data-act="order.fee"]'), loth=live.querySelector('[data-act="order.fee-other-amount"]');
+              if(!lsel||!loth) return;
+              loth.value=String(fee); loth.dispatchEvent(new Event('input',{bubbles:true}));
+              lsel.value='other'; lsel.dispatchEvent(new Event('change',{bubbles:true}));
+              chip.dist=line; chip.distFor=distFor(cur); delete chip.distStale; ls.textContent=line;
+            });
+          });
         }
         /* 13 Oct 2026 (stress, Medium): THE FIGURES STAND UNDER THE CHARGE, above the time. They were drawn after the whole Delivery time fieldset, 1,270px down a phone's
            card, so a charge pressed there had its answer a screen away (the status line of a read, its figures, its failure). The time still re-reads them, and is a
@@ -7163,6 +7226,7 @@ export const OWNER_JS = `
         way.addEventListener('change',function(){
           termsMode=way.value;
           if(feeWrap) feeWrap.hidden=termsMode!=='deliver'||follower;
+          if(distWrap) distWrap.hidden=termsMode!=='deliver'||follower;
           if(otherField) otherField.closest('label').hidden=termsMode!=='deliver'||chip.value!=='other';
           if(whenWrap) whenWrap.hidden=termsMode!=='deliver';
           if(win.showHint) win.showHint.hidden=termsMode!=='deliver';
@@ -7176,6 +7240,7 @@ export const OWNER_JS = `
         });
         quantity.addEventListener('change',makerPlacedRead);
         if(feeWrap) feeWrap.hidden=termsMode!=='deliver'||follower;
+        if(distWrap) distWrap.hidden=termsMode!=='deliver'||follower;
         if(whenWrap) whenWrap.hidden=termsMode!=='deliver';
         if(win.showHint) win.showHint.hidden=termsMode!=='deliver';
         if(!wayAllowed) form.appendChild(el('p','amb-field__hint','Way cannot change on a sheet with several orders or a group order.'));
