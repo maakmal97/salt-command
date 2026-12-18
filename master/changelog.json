@@ -1,5 +1,19 @@
 [
  {
+  "v": "v1628",
+  "d": "18 Dec 2026",
+  "t": "THE DYNAMIC MEDIAN",
+  "n": [
+   "<b>Salt's Median follows lot cost.</b> From 18 Dec each day's 1 unit is RM 125 times the last 28 days of lots (your 10/60/30 by price) over RM 700, so cheaper lots lower it and costlier lots raise it.",
+   "<b>Demand and stock add on unusual days.</b> Sales 20% or more above usual add up to RM 15 at 1 unit, and stock under half its usual cover adds up to RM 15. Each is nought on an ordinary day.",
+   "<b>Every size moves together.</b> That day's 1 unit over RM 125 scales the whole band, your points and the Ceiling with it, so every customer keeps their place. The Floor and partners' prices do not move.",
+   "<b>At once, no step.</b> The price is read fresh each day from the book. The market walk and the price test are retired.",
+   "<b>Your switch.</b> Off stops demand and stock adding from the next publish; the base still follows lots. Approve says Demand and stock off or on.",
+   "<b>Where you read it.</b> The Desk's Pricing opens on Median today with the reason and 14 days back. Salt Admin's Shop shows the scale, and your points are at scale 1.",
+   "<b>Past sales read fairly.</b> The 90-day reading and each customer's suggested % read a sale on its own day's scale, so the scale is never taken for a premium."
+  ]
+ },
+ {
   "v": "v1627",
   "d": "18 Dec 2026",
   "t": "SPARE COUNTER ACCOUNTS MADE IN THE CLOUD",
