@@ -3025,7 +3025,7 @@ export const OWNER_JS = `
      on. Each row counts their lines waiting, a search finds a chat by its code or by words said in it, and a pill over the box takes him to the newest line. No
      reply needed clears the whole chat. The order's card on Orders still holds no box, only a row that opens its chat here (17 Dec 2026, the one Messages tab,
      which had listed each order's conversation as a row of its own). */
-  var chatOrder=null, chatFind='', chatNew=0, chatShownN=null, chatPaneSync=null;
+  var chatOrder=null, chatFind='', chatFindSaid='', chatNew=0, chatShownAt=null, chatPaneSync=null;
   var chatMs=2000;   /* Speed Wave 2 L2: a minute while the live socket is up */
   /* 15 NOV 2026, THE MOVE TO AMBIENT: THE SCREEN SCROLLS. His page is one Ambient shell, the height of the display, and its screen is the one box
      that scrolls (the salt-ds frame and the script that measured its panes are gone); a split of panes (amb-split--panes) holds still and scrolls each pane
@@ -3034,8 +3034,10 @@ export const OWNER_JS = `
   function framed(){ var r=document.getElementById('roster'); return !!(r&&r.clientWidth>=960); }
   function pageTop(){ try{ window.scrollTo(0,0); }catch(e){} var m=frameEl(); if(m) m.scrollTop=0; }
   /* what a thread scrolls in: its pane in the frame, the page under 1080px */
+  /* 18 Dec 2026 (review): the nearest box round the chat that scrolls, its pane's own column from a laptop's width (the pane itself draws no box there), else the page's */
   function threadBox(){ var p=document.getElementById('makerChatOpen'), sc=function(x){ return !!x&&x.scrollHeight>x.clientHeight&&/auto|scroll/.test(window.getComputedStyle(x).overflowY); };
-    return sc(p)?p:(frameEl()||document.scrollingElement||document.documentElement); }
+    for(var x=p;x&&x!==document.body;x=x.parentElement) if(sc(x)) return x;
+    return frameEl()||document.scrollingElement||document.documentElement; }
   function stopMakerChat(){
     if(makerThreadTimer!==null) clearInterval(makerThreadTimer);
     makerThreadTimer=null;
@@ -3079,11 +3081,12 @@ export const OWNER_JS = `
   function chatOrders(){ return ((makerData&&makerData.orders)||[]).filter(function(o){ return o&&!isLot(o)&&(o.msgs||[]).some(function(m){ return m&&m.text; }); }); }
   function saidLines(msgs){ return (msgs||[]).filter(function(m){ return m&&m.text; }); }
   /* one customer's conversations: their messages (kind 'acct', key their username) and each order of theirs with a line on it (kind 'order', key its id) */
-  function chatConvs(u){
+  function chatConvs(u,g){
     var out=[];
     if(!u) return out;
-    makerThreads.forEach(function(th){ if(th.u===u) out.push({kind:'acct', key:th.u, msgs:saidLines(th.msgs), quiet:th.quiet||'', asked:makerThreadAsked(th), test:!!th.test}); });
-    chatOrders().forEach(function(o){ if(o.u===u) out.push({kind:'order', key:o.id, msgs:saidLines(o.msgs), quiet:o.quiet||'', asked:orderAsked(o), test:!!o.test, order:o}); });
+    /* g, the threads and orders grouped by username once for the whole list (chatEntries), so a draw costs the orders once, not once a customer */
+    (g?g.threads[u]||[]:makerThreads).forEach(function(th){ if(th.u===u) out.push({kind:'acct', key:th.u, msgs:saidLines(th.msgs), quiet:th.quiet||'', asked:makerThreadAsked(th), test:!!th.test}); });
+    (g?g.orders[u]||[]:chatOrders()).forEach(function(o){ if(o.u===u) out.push({kind:'order', key:o.id, msgs:saidLines(o.msgs), quiet:o.quiet||'', asked:orderAsked(o), test:!!o.test, order:o}); });
     return out;
   }
   /* how many of their lines wait on him in a conversation: theirs after his last line and after his No reply needed */
@@ -3102,12 +3105,16 @@ export const OWNER_JS = `
   function chatLast(e){ var l=e.msgs[e.msgs.length-1]; return l?Date.parse(l.at)||0:0; }
   /* every chat of the list, one a customer, the newest line first */
   function chatEntries(){
-    var seen={}, us=[], add=function(u){ if(u&&!seen[u]){ seen[u]=1; us.push(u); } };
-    makerThreads.forEach(function(th){ add(th.u); });
-    chatOrders().forEach(function(o){ add(o.u); });
+    var seen=Object.create(null), us=[], add=function(u){ if(u&&!seen[u]){ seen[u]=1; us.push(u); } };
+    var g={threads:Object.create(null), orders:Object.create(null)}, put=function(map,u,x){ if(u) (map[u]=map[u]||[]).push(x); };
+    makerThreads.forEach(function(th){ add(th.u); put(g.threads,th.u,th); });
+    chatOrders().forEach(function(o){ add(o.u); put(g.orders,o.u,o); });
     return us.map(function(u){
-      var convs=chatConvs(u);
-      return {kind:'chat', key:u, u:u, convs:convs, msgs:chatLines(convs), test:convs.some(function(c){ return c.test; }),
+      var convs=chatConvs(u,g), msgs=chatLines(convs), on=Object.create(null), wait=null;
+      /* the line that waits: their newest line on a conversation that waits on him, which a row's age and words are read from, never a newer line of his elsewhere */
+      convs.forEach(function(c){ if(c.asked) on[c.kind+':'+c.key]=1; });
+      for(var i=msgs.length-1;i>=0&&!wait;i--) if(msgs[i].by==='customer'&&on[msgs[i].kind+':'+msgs[i].key]) wait=msgs[i];
+      return {kind:'chat', key:u, u:u, convs:convs, msgs:msgs, wait:wait, test:convs.some(function(c){ return c.test; }),
         asked:convs.some(function(c){ return c.asked; }), waiting:convs.reduce(function(n,c){ return n+chatWaiting(c); },0)};
     }).sort(function(x,y){ return chatLast(y)-chatLast(x); });
   }
@@ -3139,7 +3146,7 @@ export const OWNER_JS = `
   /* 16 Nov 2026, THE MOVE TO AMBIENT (place H, Messages): A THREAD IS AMBIENT'S ROW. Waiting (theirs last) under To do, Answered under FYI, each a head over ONE list; within each what they owe
      first, then the newest. The code over one line, the state and its age and the last line said, cut to the row (ember while it waits); Reply, a small pill, only on one waiting;
      a tap anywhere on the text opens it. 5 Nov 2026: what they owe stands in the second line. 18 Dec 2026 (one chat a customer): a row is a customer, its last line
-     tagged with the order it was said on, and how many of their lines wait stands beside Reply. */
+     tagged with the order it was said on, and how many of their lines wait stands beside Reply; a waiting row's age and words are their line that waits. */
   function drawThreadList(){
     var list=document.getElementById('makerChatList'); if(!list) return;
     list.textContent='';
@@ -3153,9 +3160,9 @@ export const OWNER_JS = `
       var box=el('section','athreads'), ul=el('ul','amb-list amb-list--ruled');
       box.setAttribute('data-sev', g[0]); box.setAttribute('aria-label', g[1]); box.appendChild(el('h2','amb-section',g[1]));
       rows.forEach(function(th){
-        var ms=th.msgs, last=ms[ms.length-1]||{}, asked=g[0]==='now', who=chatWho(th), owe=owedOn(th.u), age=last.at?ageOf(last.at):'', hit=chatHit(th);
+        var ms=th.msgs, asked=g[0]==='now', last=(asked&&th.wait)||ms[ms.length-1]||{}, who=chatWho(th), owe=owedOn(th.u), age=last.at?ageOf(last.at):'', hit=chatHit(th);
         var row=el('li','amb-row athrow'), open=actOn(el('button','amb-row__main'),'chat.open',th.u), tx=el('span','amb-row__text'), ti=el('span','amb-row__title'), sub=el('span','amb-row__sub athrow__line');
-        var go=function(){ openMakerThread(th.u); };
+        var go=function(){ openMakerThread(th.u, chatDefaultTo(th.convs)); };
         open.type='button';
         row.setAttribute('data-thread', th.u);
         row.setAttribute('data-sev', g[0]); if(th.test) row.setAttribute('data-practice','');
@@ -3178,10 +3185,10 @@ export const OWNER_JS = `
       });
       box.appendChild(ul); list.appendChild(box);
     });
-    if(chatFind&&!list.children.length) list.appendChild(el('p','amb-empty','No chat holds "'+chatFind+'".'));
+    if(chatFind&&!list.children.length) list.appendChild(el('p','amb-empty','No chat holds "'+chatFindSaid+'".'));
   }
   /* the search over the list: a code, a username, an order's reference or words said */
-  (function(){ var q=document.getElementById('chatq'); if(q) q.addEventListener('input', function(){ chatFind=q.value.trim().toLowerCase(); drawThreadList(); }); })();
+  (function(){ var q=document.getElementById('chatq'); if(q) q.addEventListener('input', function(){ chatFindSaid=q.value.trim(); chatFind=q.value.trim().toLowerCase(); drawThreadList(); }); })();
   /* an order's conversation opened in Messages, wherever he came from (its card on Orders, a Needs you card): the place, then the customer's chat, the box on the order */
   function openOrderChat(id,box){ showPlace('customers','messages',{fresh:true, push:true}); openOrderThread(id); if(box){ var t=document.querySelector('#makerChatOpen [data-act="order.reply-text"]'); if(t) t.focus(); } }
   function chatOrderOf(id){ return ((makerData&&makerData.orders)||[]).filter(function(o){ return o.id===id; })[0]||null; }
@@ -3241,8 +3248,9 @@ export const OWNER_JS = `
     });
     if(empty&&!root.children.length) root.appendChild(el('li','amb-empty',empty));
     /* a line that lands while he has scrolled up is counted on the pill that takes him to the newest */
-    if(end) chatNew=0; else if(chatShownN!=null&&msgs.length>chatShownN) chatNew+=msgs.length-chatShownN;
-    chatShownN=msgs.length;
+    var newest=msgs.reduce(function(t,m){ return Math.max(t,Date.parse(m.at)||0); },0);
+    if(end) chatNew=0; else if(chatShownAt!=null) chatNew+=msgs.filter(function(m){ return m.by==='customer'&&(Date.parse(m.at)||0)>chatShownAt; }).length;
+    chatShownAt=newest;
     box.scrollTop=end?box.scrollHeight:keep;
     chatJump();
   }
@@ -3305,10 +3313,10 @@ export const OWNER_JS = `
     var convs=chatConvs(user), draft=chatDraft(user), isTest=convs.some(function(c){ return c.test; });
     makerThreadUser=user;
     /* an unsent reply kept on this phone belongs to their messages, so the box answers there until it is sent or discarded */
-    chatOrder=draft.storageError||draft.saved||draft.pending?null:to!==undefined?to:chatDefaultTo(convs);
+    chatOrder=draft.storageError||draft.saved||draft.pending?null:to||null;
     var root=openThreadPane(chatOrder?'o:'+chatOrder:user); if(!root) return;
     root.setAttribute('data-chat-u',user);   /* whose chat stands open; never data-who, which the vault's painter reads as a code to name */
-    chatNew=0; chatShownN=null;
+    chatNew=0; chatShownAt=null;
     var who=chatWho({u:user, test:isTest}), ah=el('div','chathead'), aw=el('div','chathead__who'), ac=sheet&&sheet[user], owe=ac&&ac.flag==='owes'&&ac.t?+ac.t.owed||0:0;
     aw.appendChild(whoTag(el('h2','amb-section chathead__code',who),codeOfUser(user)));
     if(owe>0.004) aw.appendChild(el('p','amb-field__hint ahead__fig','They owe '+rmShort(owe)));
@@ -3336,7 +3344,8 @@ export const OWNER_JS = `
     if(chatOrder){ actOn(send,'order.reply',chatOrder); actOn(quiet,'order.no-reply',chatOrder); actOn(toOrder,'chat.order-open',chatOrder); }
     else { actOn(send,'chat.send'); actOn(quiet,'chat.no-reply'); }
     actOn(restore,'chat.open-retained');actOn(cancel,'chat.cancel-retry');actOn(close,'chat.close');
-    var orderBusy=0;
+    /* an order reply in flight is the customer's, not this pane's: a chat opened again while it sends keeps Send held (review of 18 Dec 2026) */
+    draft.orderBusy=draft.orderBusy||0;
     function fillTo(){
       var cs=chatConvs(user), seen={}, opts=[['','Their messages'+(cs.some(function(c){ return c.kind==='acct'&&c.asked; })?', waiting':'')]];
       cs.forEach(function(c){ if(c.kind==='order'){ seen[c.key]=1; opts.push([c.key,'Order '+orderRef(c.key)+(c.asked?', waiting':'')]); } });
@@ -3348,8 +3357,8 @@ export const OWNER_JS = `
       opts.forEach(function(x){ var op=el('option',null,x[1]); op.value=x[0]; toSel.appendChild(op); });
       toSel.value=chatOrder||'';
     }
-    function paint(){
-      var busy=!!draft.busy||orderBusy>0, held=!!draft.storageError||!!(draft.saved&&!draft.pending);
+    function paintBox(){
+      var busy=!!draft.busy||draft.orderBusy>0, held=!!draft.storageError||!!(draft.saved&&!draft.pending);
       status.textContent=draft.note||(busy?'Sending.':'');
       if(!draft.pending&&!held) text.value=draft.text;
       text.disabled=busy||!!draft.pending||held;send.disabled=busy||held||(draft.pending&&draft.pending.noReply===true);
@@ -3361,7 +3370,7 @@ export const OWNER_JS = `
       send.setAttribute('aria-label',draft.pending&&draft.pending.message!==undefined?'Send again':'Send');
       quiet.textContent=draft.pending&&draft.pending.noReply?'Send it again':'No reply needed';
     }
-    draft.redraw=paint;
+    draft.redraw=paintBox;
     /* after a reply, any other conversation of theirs that still waits is named, so no question of theirs is left behind */
     function chatAlso(sentOn){
       var w=chatConvs(user).filter(function(c){ return c.asked&&c.key!==sentOn; }).map(function(c){ return c.kind==='order'?'Order '+orderRef(c.key):'Their messages'; });
@@ -3375,7 +3384,7 @@ export const OWNER_JS = `
         if(!noReply&&!text.value.trim()){status.textContent='Write a reply first.';return false;}
         draft.pending=noReply?{noReply:true,rid:mintRid()}:{message:text.value,rid:mintRid()};
       }
-      draft.note='';draft.busy=true;paint();
+      draft.note='';draft.busy=true;paintBox();
       var sent=false;
       try{
         if(!draft.saved){
@@ -3397,14 +3406,14 @@ export const OWNER_JS = `
     async function sendOrder(){
       var id=chatOrder;
       var cur=chatOrderOf(id), said=text.value.trim();
-      if(!cur){ draft.note='This order is being read. Send it again in a moment.'; paint(); return; }
+      if(!cur){ draft.note='This order is being read. Send it again in a moment.'; draft.redraw(); return; }
       draft.note='';
       if(!said){ status.textContent='Write a reply first.'; return; }
-      orderBusy++; paint();
+      draft.orderBusy++; draft.redraw();
       var done=await makerMove(cur,{message:said},'Reply sent.');
-      orderBusy--;
+      draft.orderBusy--;
       if(done){ text.value=''; draft.text=''; }
-      draft.note=orderWord(done,'Reply sent.',id)+(done?chatAlso(id):''); paint();
+      draft.note=orderWord(done,'Reply sent.',id)+(done?chatAlso(id):''); draft.redraw();
     }
     function sendIt(){ if(chatOrder) sendOrder(); else makerChatSubmit(false); }
     /* No reply needed clears the whole chat: every conversation of theirs that waits is marked, the one the box answers first; with none waiting, the one it answers */
@@ -3416,12 +3425,12 @@ export const OWNER_JS = `
         var c=waits[i];
         if(c.kind==='acct'){ if(!(await makerChatSubmit(true))) return; continue; }
         var cur=chatOrderOf(c.key); if(!cur) continue;
-        orderBusy++; draft.note=''; paint();
+        draft.orderBusy++; draft.note=''; draft.redraw();
         var done=await makerMove(cur,{noReply:true},'No reply needed recorded.');
-        orderBusy--;
-        if(!done){ draft.note=orderWord(done,'',c.key); paint(); return; }
+        draft.orderBusy--;
+        if(!done){ draft.note=orderWord(done,'',c.key); draft.redraw(); return; }
       }
-      draft.note='No reply needed. Noted.'; paint();
+      draft.note='No reply needed. Noted.'; draft.redraw();
     }
     send.onclick=sendIt;quiet.onclick=quietAll;
     form.addEventListener('submit',function(ev){ ev.preventDefault(); sendIt(); });
@@ -3430,7 +3439,7 @@ export const OWNER_JS = `
     jump.onclick=function(){ var b=threadBox(); b.scrollTop=b.scrollHeight; chatNew=0; chatJump(); };
     restore.onclick=async function(){
       if(draft.busy) return;
-      draft.busy=true;paint();
+      draft.busy=true;paintBox();
       try{
         if(!OWNER.master) throw new Error('Reload Salt Admin to open the unsent reply.');
         var opened=await makerVaultOpen(OWNER.master,draft.saved.envelope);
@@ -3449,7 +3458,7 @@ export const OWNER_JS = `
     cancel.onclick=function(){
       ownerAsk(cancel,'chat:'+user+':retry',{title:'Discard this unsent reply?', say:['A reply already sent stays sent.'], go:'Discard it', keep:'Keep it'}).then(function(yes){
         if(!yes) return;
-        try{localStorage.removeItem(draft.savedKey);draft.pending=null;draft.saved=null;delete draft.storageError;draft.note='Discarded.';paint();}
+        try{localStorage.removeItem(draft.savedKey);draft.pending=null;draft.saved=null;delete draft.storageError;draft.note='Discarded.';paintBox();}
         catch(error){status.textContent='Not discarded: '+error.message;}
       });
     };
@@ -3457,7 +3466,7 @@ export const OWNER_JS = `
     chatPaneSync=fillTo;
     if(draft.storageError) draft.note=draft.storageError;
     else if(draft.saved&&!draft.pending) draft.note='An unsent reply is kept on this phone. Open it to send it again, or discard it.';
-    fillTo();paint();drawMakerThreadLines(true);startMakerChat();
+    fillTo();paintBox();drawMakerThreadLines(true);startMakerChat();
   }
   /* 16 Oct 2026: THE MINI LEDGER. Open orders, Pending orders and the latest twenty, read off the Desk's mirror of the folded book by the engine's own rules (GET
      /all/maker/ledger: txStat for the stage, txOwed, txPaid and txAdvance for what is owed, txEffDeliv for what was handed over). This page states no status
@@ -5395,7 +5404,7 @@ export const OWNER_JS = `
   /* replyOnly is a closed order: only his answer to their question, and no Decline, Cancel or reason */
   function makerOrderMoves(card,order,replyOnly,acts){ ordMessages(card,order); ordEnd(card,order); }
   /* 17 Dec 2026, his word ("all messaging and chat system streamlined in a single tab rather than at orders page and at messages tab"): THE ORDER'S CARD HOLDS NO
-     THREAD. Its conversation is a row of Messages, opened there with its quick replies, Save this line and No reply needed (openOrderThread); here one row says how
+     THREAD. Its conversation is its customer's chat in Messages, opened there with the box on this order (openOrderThread, 18 Dec 2026); here one row says how
      many lines it has, whether one of theirs waits, and the last line said, and a tap opens it in Messages. */
   function ordMessages(card,order){
     if(isLot(order)) return;   /* 06 Dec 2026 (Vendors part 7): a purchase has no conversation */
@@ -10010,7 +10019,7 @@ export const OWNER_JS = `
   function drawCounts(items){
     setCount('needs', items.filter(function(i){ return i.sev==='now'&&!i.practice&&i.counts; }).length);
     setCount('orders', ordOpenCount());
-    /* 17 Dec 2026: every conversation waiting on him, an account's and an order's, is the count on Customers, where Messages is */
+    /* 17 Dec 2026: what waits on him in Messages is the count on Customers; since 18 Dec 2026 (one chat a customer) it counts the customers who wait, however many of their conversations do */
     setCount('customers', chatEntries().filter(function(e){ return !e.test&&e.asked; }).length);
     barLive(draftGroups(pendingRows()).length);
   }
