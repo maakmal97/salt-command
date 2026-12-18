@@ -250,5 +250,6 @@
   "file": "stmt/page.js",
   "find": "if(!session&&!act&&!view) return;",
   "replace": "if(!session&&!act) return;"
- }
+ },
+ {"name": "19 Dec 2026: Order as them offers his own location", "file": "stmt/page.js", "find": "    if(!act){ var here=el('button'", "replace": "    if(true){ var here=el('button'"}
 ]

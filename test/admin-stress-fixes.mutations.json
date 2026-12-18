@@ -14,8 +14,8 @@
   {
     "name": "the figure typed under Other is not put back",
     "file": "stmt/owner.js",
-    "find": "            chip.value=k.value; chip.other=k.other;\n",
-    "replace": "            chip.value=k.value;\n"
+    "find": "            chip.value=k.value; chip.other=k.other; delete chip.dist;\n",
+    "replace": "            chip.value=k.value; delete chip.dist;\n"
   },
   {
     "name": "a time that failed stays ticked",

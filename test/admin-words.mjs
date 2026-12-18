@@ -33,7 +33,7 @@ const OLD_WORDS = [
   "Send board sizes for review", "Send appointment for review", "Send tier for review", "Send revival for review", "Send amendment for review", "Set temporary override",
   "Clear temporary override", "Save weekly hours", "Read current notice", "Snooze 30 days", "Snooze 7 days", "No Desk rows waiting.", "No open Counter orders.",
   "No account claims waiting.", "No account conversations.", "Refusal source ", "Refused server entry", "Proposed row", "Units moved", "Unlock and view slip",
-  "Keep as a quick reply", "Delete the test accounts", "Make the test accounts", "Reading orders…", "Reading rows…", "Reading account claims…", "Sending to the Desk…",
+  "Keep as a quick reply", "Save this line", "Delete the test accounts", "Make the test accounts", "Reading orders…", "Reading rows…", "Reading account claims…", "Sending to the Desk…",
   "The row is rejected and nothing is booked.", "Refused at ", "Ten wrong ", "How they got in", "Code, scanned", "Code, typed", "Code, copied across",
   "Your admin sign-in has ended.", "Order sent to the Desk for acknowledgement.", "Claim confirmation sent to the Desk."
 ];

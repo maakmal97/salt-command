@@ -93,6 +93,8 @@ export async function run({ ok, pageWork }) {
   const r0 = await f.deskGet("/_internal/maker/drafts");
   /* 20 Oct 2026 (his answer, option a): the Desk's read carries the road factor its fee by distance is measured with, so Salt Admin says that distance */
   ok(r0.roadFactor === 1.3, "the Desk's read carries the road factor the fee is measured with: " + r0.roadFactor);
+  /* 19 Dec 2026 (his word: "RM 2 per km x 2 for a return trip"): and the rate Charge by distance works with on the Agree step, figures only */
+  ok(J(r0.deliveryFee) === J({ rmPerKm: 2, trips: 2, roundTo: 0.5, minRm: 0, maxRm: null }), "the Desk's read carries the rate Charge by distance works with: " + J(r0.deliveryFee));
   const trip0 = mine(r0.trips, "CX9-ZED")[0] || {};
   ok(trip0.trip === T && trip0.owed === 271 && trip0.paid === 0 && trip0.handedLines === 0 && trip0.waiting === 0
     && J((trip0.lines || []).map((l) => [l.rid, l.product, l.qty, l.total, l.delivery, l.owed, l.left])) === J([["zt1", "salt", 1, 110, 10, 120, 1], ["zt2", "oil", 10, 116, 0, 116, 10], ["zt3", "rice", 5, 35, 0, 35, 5]]),
@@ -116,6 +118,7 @@ export async function run({ ok, pageWork }) {
   const rv = await f.call("/all/maker/review");
   ok(rv.status === 200 && J(mine(rv.j.trips, "CX9-ZED")) === J([trip0]) && mine(rv.j.sameDay, "CX8-ZED").length === 1 && !("tripsError" in rv.j),
     "Salt Admin's review read carries them as the Desk read them, and no failure: " + J({ status: rv.status, error: rv.j.error, tripsError: rv.j.tripsError }));
+  ok(J(rv.j.deliveryFee) === J(r0.deliveryFee) && rv.j.roadFactor === 1.3, "and Salt Admin's review read passes the rate on as the Desk read it: " + J(rv.j.deliveryFee));
 
   /* B. ONE PAYMENT */
   const s200 = await f.call("/all/maker/trip-split", { trip: T, amount: 200 });

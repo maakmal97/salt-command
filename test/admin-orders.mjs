@@ -265,7 +265,8 @@ export async function run({ ok, pageWork }) {
        then This customer, and Decline the order last */
     /* 5 Nov 2026 (the pane, his answer B): Agree, the one pill, is the card's pinned foot, so it is the card's last control, after Decline the order */
     /* 17 Dec 2026 (one Messages tab): the thread's controls left the card for Messages; the card keeps one Messages row that opens it */
-    const want = ["order.total", "order.qty", "order.mode", "order.fee", "order.fee-other-amount", "order.window", "order.messages", "order.customer", "order.decline", "order.accept"];
+    /* 19 Dec 2026: Charge by distance stands under the charge (test/admin-fee-distance.mjs) */
+    const want = ["order.total", "order.qty", "order.mode", "order.fee", "order.fee-other-amount", "order.fee-distance", "order.window", "order.messages", "order.customer", "order.decline", "order.accept"];
     const got = p.acts("ord-p1");
     ok(same(got, want), "the card has the controls it had, less the reason, which is asked on the Decline's Sheet, and Details for its reference: " + JSON.stringify(got));
     /* his decision 6 of 11 Oct 2026: the card reads its own preview on opening, once, and has no Preview button */
@@ -420,8 +421,8 @@ export async function run({ ok, pageWork }) {
     await p.tap("need.open", "om:ord-c9");
     /* 17 Dec 2026 (one Messages tab): Needs you opens the order's conversation in Messages, his reply and No reply needed there */
     const pane = d.getElementById("makerChatOpen"), reply = [...pane.querySelectorAll("[data-act]")].map((e) => e.getAttribute("data-act"));
-    ok(p.where() === "customers/messages" && pane.getAttribute("data-key") === "o:ord-c9" && ["order.reply-text", "order.quick-keep", "order.reply", "order.no-reply"].every((a) => reply.includes(a))
-      && !reply.some((a) => ["order.reason", "order.decline", "order.cancel", "order.pay", "order.amend", "order.handed", "order.handed-rest", "order.pay-by"].includes(a)),
+    ok(p.where() === "customers/messages" && pane.getAttribute("data-key") === "o:ord-c9" && ["order.reply-text", "order.reply", "order.no-reply"].every((a) => reply.includes(a))
+      && !reply.some((a) => ["order.quick-keep", "order.quick-reply", "order.reason", "order.decline", "order.cancel", "order.pay", "order.amend", "order.handed", "order.handed-rest", "order.pay-by"].includes(a)),
     "a closed order's question opens in Messages, his reply and No reply needed alone, nothing to decline, cancel or move: " + p.where() + " " + JSON.stringify(reply));
     p.posts.length = 0;
     byAct(pane, "order.no-reply", "ord-c9").click(); await p.work.quiet();
