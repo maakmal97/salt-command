@@ -398,6 +398,8 @@ tr.is-off .stm-size, tr.is-off .stm-fig { color: var(--amb-ink-3); text-decorati
 .oagree, .maker-quote, .undohist__body, .undolist, .tripline, .triplines { display: grid; gap: var(--amb-space-3); min-width: 0; }
 .maker-quote:empty { display: none; }
 .oagree > .amb-field { min-width: 0; }
+/* 19 Dec 2026: Charge by distance and the line it says, under the delivery charge */
+.oagree__dist { display: grid; gap: var(--amb-space-2); justify-items: start; min-width: 0; }
 .ofigs { padding-inline: 0; }
 .obillnote { margin: var(--amb-space-3) 0 0; }
 .omsgs__none { margin: 0; }

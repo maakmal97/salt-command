@@ -37,11 +37,12 @@ const RULES={
   lateResetRepeat:3,
   fullProvDays:21,
   reorderUnits:{salt:15, oil:20},
-  /* F15 (29 Sep 2026, his Q16): the delivery fee offered by distance, one way. A setting, never a price: it fills the
+  /* F15 (29 Sep 2026, his Q16): the delivery fee offered by distance. A setting, never a price: it fills the
      delivery box, his figure wins, and the goods, the floor and the board never read it. roadFactor 1.3 is an assumption
      for the Klang Valley. localityFallback: a party with no exact point is measured to its PLACED locality (0.01 degrees,
-     about a kilometre out), his answer at design. */
-  delivery:{rmPerKm:1.5, roadFactor:1.3, roundTo:0.5, minRm:0, maxRm:null, localityFallback:true}
+     about a kilometre out), his answer at design. 19 Dec 2026 (his word: "RM 2 per km x 2 for a return trip"): RM 2 a km
+     by road, trips 2, so there and back; Salt Admin's Charge by distance on the Agree step works it (stmt/owner.js feeByKm). */
+  delivery:{rmPerKm:2, trips:2, roadFactor:1.3, roundTo:0.5, minRm:0, maxRm:null, localityFallback:true}
 };
 
 const PRICE_ENGINE={
