@@ -88,5 +88,17 @@
   "file": "stmt/owner.js",
   "find": "done===undefined?'Another action is still sending. Send it again in a moment.':",
   "replace": ""
+ },
+ {
+  "name": "19 Dec 2026: the kept lines are left on the phone",
+  "file": "stmt/owner.js",
+  "find": "  try{ localStorage.removeItem(MAKER_QUICK_GONE); }catch(e){}",
+  "replace": ""
+ },
+ {
+  "name": "19 Dec 2026: Save this line comes back in an order's conversation",
+  "file": "stmt/owner.js",
+  "find": "    [quiet,restore,cancel].concat(chatOrder?[toOrder]:[]).concat([close]).forEach(function(button){more.appendChild(button);});",
+  "replace": "    var keep=el('button','amb-pill amb-pill--quiet amb-pill--sm','Save this line'); keep.type='button'; actOn(keep,'order.quick-keep',chatOrder); more.appendChild(keep);\n    [quiet,restore,cancel].concat(chatOrder?[toOrder]:[]).concat([close]).forEach(function(button){more.appendChild(button);});"
  }
 ]

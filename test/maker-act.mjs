@@ -398,7 +398,7 @@ export async function richOwnerPage({ pageWork, failInputs = false, hash = "", r
       w.clearTimeout = (id) => { if (timers[id - 1]) timers[id - 1].off = true; };
       w.setInterval = (f, ms) => { intervals.push({ f, ms, off: false }); return intervals.length; };
       w.clearInterval = (id) => { if (intervals[id - 1]) intervals[id - 1].off = true; };
-      /* a retained loan and two kept quick replies on this device, so the page draws the retained-input section and the replies */
+      /* a retained loan on this device, so the page draws the retained-input section; and two lines kept before saved lines were removed (19 Dec 2026), which the page clears */
       /* bare: true keeps no retained loan, so a quiet day can be wholly quiet */
       if (!bare) w.localStorage.setItem("saltMakerPending:/all/maker/inputs/loan", JSON.stringify({ path: "/all/maker/inputs/loan",
         body: { at: ISO, form: "cash", direction: "in", code: "CX1-ZED", date: "2026-10-01", amount: 5 } }));
@@ -794,7 +794,7 @@ export async function auditStates({ pageWork }) {
     await wk.click(byAct(wk.d, "nav.needs")); await wk.work.quiet(); await wk.work.quiet();
     states.push(["Stock by book with the week", actAudit(wk.d)]);
   } finally { wk.w.close(); }
-  /* 17 Dec 2026, one Messages tab: an order's conversation is opened in Messages, its box, quick replies and moves drawn there */
+  /* 17 Dec 2026, one Messages tab: an order's conversation is opened in Messages, its box and moves drawn there */
   const mt = await richOwnerPage({ pageWork });
   try {
     await mt.work.quiet();

@@ -1,7 +1,7 @@
 /* test/maker-order-controls.mjs: Salt Admin's remaining order controls: a handover, a close and a stage offered again
    under an immutable request id the Desk keeps; Ready with collect or deliver; the review offering a rejected stage again
    on a closed order; and the owner page's own controls (Ready to collect or deliver, Close at these units, Offer again,
-   the reasons and quick replies), driven in the actual owner script. */
+   the reasons; since 19 Dec 2026 no saved lines), driven in the actual owner script. */
 import { webcrypto } from "node:crypto";
 import { cardOf } from "./maker-act.mjs";
 import { JSDOM } from "jsdom";
@@ -291,6 +291,8 @@ export async function run({ ok }) {
     beforeParse(window) {
       Object.defineProperty(window, "crypto", { value: { getRandomValues: (a) => webcrypto.getRandomValues(a), randomUUID: () => webcrypto.randomUUID(), subtle: webcrypto.subtle } });
       window.TextEncoder = TextEncoder; window.TextDecoder = TextDecoder;
+      /* 19 Dec 2026 (his word: no saved lines): two lines a phone kept before, which the page clears as it opens */
+      window.localStorage.setItem("saltQuickReplies", JSON.stringify(["Ready after five.", "On my way."]));
       window.scrollTo = () => {}; window.confirm = (said) => { (window.__asked = window.__asked || []).push(String(said)); return true; };
       window.HTMLElement.prototype.scrollIntoView = function (options) { scrolls.push({ id: this.getAttribute("data-maker-say"), options }); };
       window.fetch = async (path, init) => {
@@ -437,17 +439,20 @@ export async function run({ ok }) {
     ok(doc.getElementById("ynSay")?.textContent === "Change a figure first." && !say("20261003090001-ack")?.textContent && !/Change a figure/.test(list()),
       "Amend with no figure changed says so in the Sheet's foot, and nowhere else");
     doc.getElementById("ynKeep").click();
-    /* 17 Dec 2026, one Messages tab: an order's conversation, its box, quick replies and moves, is opened in Customers > Messages from the card's Messages row */
+    /* 17 Dec 2026, one Messages tab: an order's conversation, its box and moves, is opened in Customers > Messages from the card's Messages row */
     const pane = () => doc.getElementById("makerChatOpen");
     const talk = async (id) => { const row = card(id) && card(id).querySelector('[data-act="order.messages"]'); row.click(); await until(() => pane() && pane().getAttribute("data-key") === "o:" + id); };
-    const pbtn = (text) => [...pane().querySelectorAll("button")].find((x) => x.textContent === text);
     const pstatus = () => pane().querySelector('p[role="status"]');
     ok(!card("20261003090001-ack").querySelector('[data-act="order.reply-text"], form.amb-compose'), "the order card holds no reply box of its own: its Messages row opens the conversation");
     await talk("20261003090001-ack");
     const reply = pane().querySelector('[data-act="order.reply-text"]');
     reply.value = "Ready after five."; reply.dispatchEvent(new window.Event("input", { bubbles: true }));
-    /* 18 Dec 2026 (one chat a customer, and his word that saved lines go): the chat offers no saved line */
-    ok(!pbtn("Save this line") && !pane().querySelector('[data-act="order.quick-keep"], [data-act="order.quick-reply"]'), "the chat offers no saved line to keep or pick");
+    /* 19 Dec 2026 (his word: "Remove all saved lines, and the ability to do so") */
+    const pbtns = () => [...pane().querySelectorAll("button")].map((x) => x.textContent);
+    ok(!pane().querySelector('[data-act="order.quick-keep"], [data-act="order.quick-reply"], [data-quick], [data-keep]')
+      && !pbtns().some((t) => /Save this line|Forget it|Ready after five|On my way/.test(t)),
+      "no saved lines: the conversation offers no Save this line and no kept line, even with lines kept on the phone before: " + JSON.stringify(pbtns()));
+    ok(window.localStorage.getItem("saltQuickReplies") === null, "the lines a phone kept are cleared as the page opens");
     pane().querySelector('[data-act="order.reply"]').click(); await settle(7);
     await until(() => pstatus()?.textContent === "Reply sent.");
     ok(pstatus()?.textContent === "Reply sent." && !/Reply sent/.test(list()),
@@ -467,6 +472,8 @@ export async function run({ ok }) {
     await talk("20261003090002-rdy");
     ok(pane().querySelector('[data-act="order.reply-text"]')?.getAttribute("data-key") === "20261003090002-rdy",
       "another order's Messages row opens its customer's chat with the box on that order (18 Dec 2026, one chat a customer)");
+    ok(!pbtns().some((t) => /Save this line|Ready after five|On my way/.test(t)) && window.localStorage.getItem("saltQuickReplies") === null,
+      "and no order's conversation offers one, nor keeps one: " + JSON.stringify(pbtns()));
     /* Approve's Confirm is the Sheet's too; only an unrelated native confirm would show here */
     const asked = (browser.window.__asked || []).filter((said) => !/^Approve /.test(said));
     ok(asked.length === 0, "no native confirm was asked on the order card: it asks on the page's Sheet (his decision 4 of 11 Oct 2026): " + JSON.stringify(asked));

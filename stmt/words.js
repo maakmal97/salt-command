@@ -562,6 +562,7 @@ export const EN = {
   "sp.use": "Use this spot",
   "sp.once": "This order only",
   "sp.exact": "exact spot",
+  "sp.hereName": "My location",
   "sh.whyWhen": "Pick a day from tomorrow to {n} days on.",
   "sh.notePh": "optional, a line about this order",
   "sh.addNote": "Add a note",
