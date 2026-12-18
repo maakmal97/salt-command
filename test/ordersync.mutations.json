@@ -26,8 +26,8 @@
  {
   "name": "O3 --check passes a drift",
   "file": "tools/ordersync.mjs",
-  "find": "    for (const x of d) console.error(\"::error::\" + x + \". Run: node tools/ordersync.mjs --sync\");\n    process.exit(1);",
-  "replace": "    for (const x of d) console.error(\"::error::\" + x + \". Run: node tools/ordersync.mjs --sync\");\n    process.exit(0);"
+  "find": "    for (const x of d) console.error(\"::error::\" + x + \". Run: node tools/ordersync.mjs --sync, then npm run build\");\n    process.exit(1);",
+  "replace": "    for (const x of d) console.error(\"::error::\" + x + \". Run: node tools/ordersync.mjs --sync, then npm run build\");\n    process.exit(0);"
  },
  {
   "name": "O4 a stale copy is not named",
@@ -44,7 +44,7 @@
  {
   "name": "O5 an import leaving the folder is followed",
   "file": "tools/ordersync.mjs",
-  "find": "      if (!/^\\.\\/[^/]+\\.js$/.test(spec)) throw new Error(",
+  "find": "      if (!/^\\.\\/[\\w.-]+\\.js$/.test(spec)) throw new Error(",
   "replace": "      if (false) throw new Error("
  },
  {
@@ -52,5 +52,11 @@
   "file": "src/worker.js",
   "find": "import { drainOutbox } from \"./outbox.js\";\n",
   "replace": "import { drainOutbox } from \"./outbox.js\";\nimport { OrderBook as OB2 } from \"./ob/orderbook.js\";\n"
+ },
+ {
+  "name": "O7 the stylesheet's sync leaves src/ob/ behind",
+  "file": "tools/stmt-style.mjs",
+  "find": "    console.log(\"wrote src/ob/ from stmt/: \" + orderSync().length + \" files\");\n",
+  "replace": "    console.log(\"wrote src/ob/ from stmt/: 0 files\");\n"
  }
 ]

@@ -44,10 +44,12 @@ export function closure(root = REPO) {
     const name = queue.shift();
     if (seen.has(name)) continue;
     seen.add(name);
-    const text = readFileSync(join(root, "stmt", name), "utf8");
+    let text = "";
+    try { text = readFileSync(join(root, "stmt", name), "utf8"); }
+    catch (e) { throw new Error("stmt/" + name + " is imported by the order book and cannot be read: " + e.code); }
     for (const m of text.matchAll(IMPORT_RE)) {
       const spec = m[2];
-      if (!/^\.\/[^/]+\.js$/.test(spec)) throw new Error("stmt/" + name + " imports " + spec + ", which is no sibling: the order code may import only a sibling");
+      if (!/^\.\/[\w.-]+\.js$/.test(spec)) throw new Error("stmt/" + name + " imports " + spec + ", which is no sibling: the order code may import only a sibling");
       queue.push(spec.slice(2));
     }
   }
@@ -94,7 +96,7 @@ function main() {
   if (check) {
     const d = drift();
     if (!d.length) { console.log("src/ob/ is stmt/orderbook.js and its " + (closure().length - 1) + " siblings, byte for byte"); return; }
-    for (const x of d) console.error("::error::" + x + ". Run: node tools/ordersync.mjs --sync");
+    for (const x of d) console.error("::error::" + x + ". Run: node tools/ordersync.mjs --sync, then npm run build");
     process.exit(1);
   }
   const names = sync();

@@ -91,6 +91,22 @@ export async function run({ ok }) {
       ok(/imports \.\.\/src\/y\.js, which is no sibling/.test(err), "One Object M2 O5: an import that leaves stmt/ is refused, never followed: " + J(err));
     }
 
+    /* O7. THE STYLESHEET'S SYNC CARRIES ITS FILE ON INTO src/ob/: stmt/statement-css.js is one the book reaches, and ambient-ds's propagate
+       runs tools/stmt-style.mjs --sync then the build, so a change of the site layer reaches the copy in the same step. Laid out as the repo
+       lays it (design/, the three tools and the lock, stmt/ and src/ob/), one rule added to design/site.css */
+    {
+      const r = join(tmp, "o7");
+      for (const n of S.closure()) { put(r, "stmt/" + n, readFileSync(join(REPO, "stmt", n), "utf8")); put(r, "src/ob/" + n, readFileSync(join(REPO, "src", "ob", n), "utf8")); }
+      for (const f of ["stmt-style.mjs", "ambientsync.mjs", "ordersync.mjs", "ambient.lock.json"]) put(r, "tools/" + f, readFileSync(join(REPO, "tools", f), "utf8"));
+      const walk = (rel) => { for (const e of readdirSync(join(REPO, rel), { withFileTypes: true })) { const x = rel + "/" + e.name; if (e.isDirectory()) walk(x); else put(r, x, readFileSync(join(REPO, x))); } };
+      walk("design");
+      put(r, "design/site.css", readFileSync(join(r, "design", "site.css"), "utf8") + "\n.zz-o7-probe { opacity: 1; }\n");
+      const was = S.drift(r).length, run7 = spawnSync(process.execPath, [join(r, "tools", "stmt-style.mjs"), "--sync"], { encoding: "utf8" });
+      const d7 = S.drift(r), carried = readFileSync(join(r, "src", "ob", "statement-css.js"), "utf8").includes("zz-o7-probe");
+      ok(was === 0 && run7.status === 0 && !d7.length && carried,
+        "One Object M2 O7: a change of the site layer synced by tools/stmt-style.mjs --sync reaches src/ob/statement-css.js in the same step, leaving no drift: " + J({ was, status: run7.status, drift: d7, carried, err: (run7.stderr || "").slice(0, 160) }));
+    }
+
     /* O6. DORMANT UNTIL M3: no file of src/ imports src/ob/ yet, so no Worker bundles the copies */
     {
       const users = jsIn(join(REPO, "src")).filter((n) => /["']\.\/ob\//.test(readFileSync(join(REPO, "src", n), "utf8")));

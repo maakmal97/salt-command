@@ -470,6 +470,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (mode === "--sync") {
     writeFileSync(GENERATED, want);
     console.log("wrote stmt/statement-css.js (" + want.length + " bytes)");
+    /* One Object M2 (19 Dec 2026): the order book reaches this file (push, sw, maintenance), so its copy in src/ob/ is written on, or the
+       gate's ordersync check fails after every Ambient release (ambient-ds's propagate runs this sync, then the build) */
+    const { sync: orderSync } = await import("./ordersync.mjs");
+    console.log("wrote src/ob/ from stmt/: " + orderSync().length + " files");
   } else if (mode === "--check") {
     const got = existsSync(GENERATED) ? readFileSync(GENERATED, "utf8") : "";
     if (got !== want) {
