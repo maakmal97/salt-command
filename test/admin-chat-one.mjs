@@ -11,6 +11,11 @@
  *   8  a line that lands while he has scrolled up is counted on the pill that takes him to the newest, and the pill takes him there
  *   9  the open chat marks only a roster code for the vault to name (data-who), so the unlock names the customer in its head and the page settles: the pane once
  *      carried the username there, and the painter, finding no name for it, took the head's name away as fast as it put it back, and the page never came to rest
+ *  10  (review of 18 Dec 2026) Reply on Needs you's card for their message opens the chat with the box on their messages, though their newest waiting line is on an order:
+ *      only a tap on their row in Messages opens it where they last wrote
+ *  11  (review) from a laptop's width the chat scrolls in its own column, and the pill reads that column: a line of theirs that lands there is counted (his own is not), and
+ *      the pill takes him down it
+ *  12  (review) a waiting row's age and words are their line that waits, never a newer line of his on another conversation
  * Drawn by the maker harness (test/maker-act.mjs). */
 import { richOwnerPage, enter, unlockPage } from "./maker-act.mjs";
 
@@ -87,6 +92,13 @@ export async function run({ ok, pageWork }) {
     q.value = ""; q.dispatchEvent(new p.w.Event("input", { bubbles: true }));
     ok(found.length === 1 && found[0].getAttribute("data-thread") === U1 && /Did my payment arrive/.test(t(found[0])) && none === 'No chat holds "zzz nothing".' && rows().length === 2,
       "the search finds a chat by words said in it and says so when nothing holds them: " + J([found.map((r) => r.getAttribute("data-thread")), none]));
+    /* 10 */
+    enter(d, "needs"); await p.work.quiet();
+    const card = [...d.querySelectorAll('[data-act="need.reply"]')].find((b) => b.getAttribute("data-key") === "m:" + U1);
+    await click(card);
+    ok(!!card && pane().getAttribute("data-key") === U1 && box().getAttribute("data-act") === "chat.reply" && to().value === "",
+      "Reply on Needs you's card for their message opens the chat on their messages, though their newest waiting line is on an order: " + J([!!card, pane().getAttribute("data-key"), box() && box().getAttribute("data-act")]));
+    await click(pane().querySelector('[data-act="chat.close"]'));
     /* 8 */
     await click(row(U1).querySelector(".amb-row__main"));
     const frame = d.querySelector("#roster > .amb-screen"), jump = d.getElementById("chatJump");
@@ -102,14 +114,35 @@ export async function run({ ok, pageWork }) {
     await click(jump);
     ok(up && counted && top === 2000 && jump.hidden,
       "scrolled up, the pill says Newest; a line that lands is counted on it and he is left where he was; the pill takes him to the newest and goes: " + J([up, counted, t(jump), top]));
+    /* 11: the column beside the list scrolls (Ambient's panes from 960px); the page's own screen is left at its end, so only the column can say he has scrolled up */
+    const side = d.getElementById("chatside");
+    let ctop = 0;
+    side.style.overflowY = "auto";
+    Object.defineProperty(side, "scrollHeight", { configurable: true, get: () => 3000 });
+    Object.defineProperty(side, "clientHeight", { configurable: true, get: () => 500 });
+    Object.defineProperty(side, "scrollTop", { configurable: true, get: () => ctop, set: (v) => { ctop = v; } });
+    ctop = 200; side.dispatchEvent(new p.w.Event("scroll"));
+    const cup = !jump.hidden;
+    fix.threads[0].msgs.push({ by: "customer", at: "2026-10-09T07:00:00.000Z", text: "And a receipt please" }, { by: "desk", at: "2026-10-09T07:30:00.000Z", text: "Sent with the goods." });
+    p.intervals.filter((x) => !x.off).forEach((x) => x.f()); await p.work.quiet(); await p.work.quiet();
+    const ccounted = !jump.hidden && t(jump) === "1 new line" && ctop === 200;
+    await click(jump);
+    ok(cup && ccounted && ctop === 3000 && jump.hidden,
+      "from a laptop's width the pill reads the chat's own column: scrolled up there it shows, a line that lands is counted, and it takes him down the column: " + J([cup, ccounted, t(jump), ctop]));
   } finally { p.w.close(); }
   /* 9 */
-  const v = await richOwnerPage({ pageWork, slip: true });
+  const v = await richOwnerPage({ pageWork, slip: true,
+    threads: () => ({ ok: true, threads: [{ u: U1, msgs: [{ by: "customer", at: T1, text: "Is the price the same next week?" }], quiet: null }] }),
+    review: (j) => { j.orders.find((o) => o.id === "ord-a1").msgs = [{ by: "customer", at: T2, text: "Did my payment arrive?" }, { by: "desk", at: T3, text: "Yes, it came in." }]; return j; } });
   try {
     const d = v.d;
     await v.work.quiet();
     enter(d, "customers", "messages"); await v.work.quiet(); await v.work.quiet();
-    const main = d.querySelector('#makerChatList [data-thread="' + U1 + '"] .amb-row__main');
+    /* 12 */
+    const wrow = d.querySelector('#makerChatList [data-thread="' + U1 + '"]'), wsub = t(wrow && wrow.querySelector(".amb-row__sub"));
+    ok(!!wrow && wrow.closest('[data-sev="now"]') && /^Waiting \d+ d, owes RM 100 · Is the price the same next week[?]$/.test(wsub),
+      "a waiting row's age and words are their line that waits, not his newer reply on an order: " + J(wsub));
+    const main = wrow && wrow.querySelector(".amb-row__main");
     if (main) main.click();
     await v.work.quiet();
     const pane = d.getElementById("makerChatOpen");

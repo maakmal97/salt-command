@@ -2,8 +2,8 @@
   {
     "name": "1 a customer is a row for each conversation",
     "file": "stmt/owner.js",
-    "find": "var seen={}, us=[], add=function(u){ if(u&&!seen[u]){ seen[u]=1; us.push(u); } };",
-    "replace": "var seen={}, us=[], add=function(u){ if(u){ us.push(u); } };"
+    "find": "var seen=Object.create(null), us=[], add=function(u){ if(u&&!seen[u]){ seen[u]=1; us.push(u); } };",
+    "replace": "var seen=Object.create(null), us=[], add=function(u){ if(u){ us.push(u); } };"
   },
   {
     "name": "1 no count of their lines waiting",
@@ -50,8 +50,8 @@
   {
     "name": "5 the answer names nothing still waiting",
     "file": "stmt/owner.js",
-    "find": "draft.note=orderWord(done,'Reply sent.',id)+(done?chatAlso(id):''); paint();",
-    "replace": "draft.note=orderWord(done,'Reply sent.',id); paint();"
+    "find": "draft.note=orderWord(done,'Reply sent.',id)+(done?chatAlso(id):''); draft.redraw();",
+    "replace": "draft.note=orderWord(done,'Reply sent.',id); draft.redraw();"
   },
   {
     "name": "6 No reply needed marks only the conversation the box answers",
@@ -80,7 +80,7 @@
   {
     "name": "8 a line that lands is not counted",
     "file": "stmt/owner.js",
-    "find": "if(end) chatNew=0; else if(chatShownN!=null&&msgs.length>chatShownN) chatNew+=msgs.length-chatShownN;",
+    "find": "if(end) chatNew=0; else if(chatShownAt!=null) chatNew+=msgs.filter(function(m){ return m.by==='customer'&&(Date.parse(m.at)||0)>chatShownAt; }).length;",
     "replace": "chatNew=0;"
   },
   {
@@ -100,5 +100,29 @@
     "file": "stmt/owner.js",
     "find": "root.setAttribute('data-chat-u',user);",
     "replace": "root.setAttribute('data-who',user);"
+  },
+  {
+    "name": "10 every way into a chat opens it where they last wrote",
+    "file": "stmt/owner.js",
+    "find": "chatOrder=draft.storageError||draft.saved||draft.pending?null:to||null;",
+    "replace": "chatOrder=draft.storageError||draft.saved||draft.pending?null:to!==undefined?to:chatDefaultTo(convs);"
+  },
+  {
+    "name": "11 the pill reads only the page's own scroll",
+    "file": "stmt/owner.js",
+    "find": "    for(var x=p;x&&x!==document.body;x=x.parentElement) if(sc(x)) return x;\n",
+    "replace": "    if(sc(p)) return p;\n"
+  },
+  {
+    "name": "11 his own line is counted as new",
+    "file": "stmt/owner.js",
+    "find": "return m.by==='customer'&&(Date.parse(m.at)||0)>chatShownAt;",
+    "replace": "return (Date.parse(m.at)||0)>chatShownAt;"
+  },
+  {
+    "name": "12 a waiting row reads the newest line of the chat",
+    "file": "stmt/owner.js",
+    "find": "last=(asked&&th.wait)||ms[ms.length-1]||{},",
+    "replace": "last=ms[ms.length-1]||{},"
   }
 ]
