@@ -534,7 +534,8 @@ function editEntry({at,kind,party,since,amount,paidOn=null,note=null,raw,next,lo
    his yes answers the multiple; since 08 Dec 2026 the walk holds the price he typed and the multiple is a record). A point outside the band carries his reason (`why`, his answer D). It moves no stock, no sale and no cash. */
 const MARKET_KINDS=['marketOff','marketOn','anchor'];
 function marketEditEntry({at,kind,product='salt',q=null,price=null,why=null,raw}){
-  const say=kind==='marketOff'?'Switch the market move off: every '+product+' price on the plain Median':kind==='marketOn'?'Switch the market move on: it climbs from nought, 5 points a day at most'
+  /* 18 Dec 2026 (the dynamic Median): off stops demand and stock adding, and the base still follows lots; on adds them again at once */
+  const say=kind==='marketOff'?'Switch the market off: demand and stock add nothing to the '+product+' Median, which still follows lot cost':kind==='marketOn'?'Switch the market on: demand and stock add again from the next publish'
     :'Re-anchor the Median: RM '+price+' at '+q+' unit'+(why?', outside the band: '+why:'');
   return {at,type:'EDIT',party:null,qty:null,total:null,status:'edit',raw:raw===undefined?say:raw,
     payload:Object.assign({mode:'edit',kind,product},kind==='anchor'?{q:+q,price:+price}:{},why?{why:String(why)}:{})};

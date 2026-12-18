@@ -881,10 +881,14 @@ export function marketEditRow(entry, pay, book) {
   if (!R || !R.band || !R.market) return { skip: `${product} has no market move to switch or re-anchor` };
   const from = POSITION_ENGINE.klDayOf(entry.at);
   if (!from) return { skip: "a market edit needs the moment it was asked for" };
+  /* 18 Dec 2026 (the dynamic Median, his decision of 13 Dec): from the rule's since the switch is demand and stock alone; the base follows lots either way */
+  const dyn = !!(R.dynamic && R.dynamic.since && from >= String(R.dynamic.since));
   if (pay.kind !== "anchor") {
     const on = pay.kind === "marketOn";
     return { collection: "edit", row: { kind: pay.kind, product, from, at: entry.at }, flags: [],
-      reasoning: on ? `Switches the ${product} market move back on from ${from}: it climbs from nought, 5 points a day at most, towards what stock says.`
+      reasoning: dyn ? (on ? `Switches the ${product} market back on from ${from}: demand and stock add again from the next publish, each up to RM 15 at 1 unit on an unusual day. The Median still follows lot cost over 28 days.`
+          : `Switches the ${product} market off from ${from}: demand and stock add nothing at the next publish. The Median still follows lot cost over 28 days, a partner's and the Floor unchanged.`)
+        : on ? `Switches the ${product} market move back on from ${from}: it climbs from nought, 5 points a day at most, towards what stock says.`
         : `Switches the ${product} market move off from ${from}: every ${product} price goes back to the plain Median at the next publish, a partner's and the Floor unchanged.` };
   }
   const q = +pay.q, price = +pay.price;
@@ -892,7 +896,8 @@ export function marketEditRow(entry, pay, book) {
   if (q > 12.5 + 1e-9) return { skip: "a Median point is set at 12.5 units or under" };   /* 13 Nov 2026, as makerMarket refuses (Fable's re-check) */
   if (!(price > 0) || Math.abs(price / 5 - Math.round(price / 5)) > 1e-9) return { skip: "a Median point is a price in steps of RM 5" };
   let K, plain, fb;
-  try { K = PRICING_ENGINE.costStack(I.cost); plain = Object.assign({}, I.policy); delete plain.market; fb = PRICING_ENGINE.floorBase(q, K, plain); }
+  /* 18 Dec 2026: a point is his price at scale 1 (1 unit at RM 125), so it is struck and held to the band with the day's scale left out, as the move is */
+  try { K = PRICING_ENGINE.costStack(I.cost); plain = Object.assign({}, I.policy); delete plain.market; delete plain.dynamic; fb = PRICING_ENGINE.floorBase(q, K, plain); }
   catch (e) { return { skip: "the pricing snapshot could not be read, so the point was not struck" }; }
   if (!(fb > 0)) return { skip: "the COGS Floor at that size could not be read" };
   const was = PRICING_ENGINE.driftAt(q, K, plain, 0), x = +(price / fb).toFixed(6);
@@ -900,13 +905,22 @@ export function marketEditRow(entry, pay, book) {
   if (!was || !now) return { skip: "the Median at that size could not be read" };
   const side = price < was.floor - 0.009 ? "under" : price > was.ceiling + 0.009 ? "over" : null;
   const why = typeof pay.why === "string" ? pay.why.trim() : "";
-  if (side && !(why.length >= 3 && why.length <= 120 && !/[<>]/.test(why))) return { skip: `RM ${price} is ${side === "under" ? "under the Floor of RM " + was.floor : "over the Ceiling of RM " + was.ceiling} at ${q} unit: a point outside the band needs his reason` };
+  if (side && !(why.length >= 3 && why.length <= 120 && !/[<>]/.test(why))) return { skip: `RM ${price} is ${side === "under" ? "under the Floor of RM " + was.floor : "over the Ceiling of RM " + was.ceiling} at ${q} unit${dyn && side === "over" ? ", at scale 1" : ""}: a point outside the band needs his reason` };
   const flags = [`The Median at ${q} unit goes from RM ${was.set} to RM ${now.set}${Math.abs(now.set - price) > 0.009 ? ` (the walk quotes RM ${now.set} for RM ${price}: the rate never rises with size, and the margin never falls under a smaller size's)` : ""}; every size between its neighbouring points moves with it, and every customer's price rides on it.`];
+  /* 18 Dec 2026 (the dynamic Median): on a day whose scale is not 1, what the point quotes today too, struck with his price as the approved point is */
+  const f = I.policy.dynamic && +I.policy.dynamic.f > 0 && Number.isFinite(+I.policy.dynamic.f) ? +I.policy.dynamic.f : 1;
+  let td = null;
+  if (Math.abs(f - 1) > 1e-9) {
+    try { const P = Object.assign({}, I.policy); delete P.market; td = PRICING_ENGINE.driftAt(q, K, Object.assign(P, { tierRule: PRICING_ENGINE.withPoints(R, [[q, x, price]]) }), 0); } catch (e) { td = null; }
+    if (td) flags[0] += ` That is at scale 1, when 1 unit is RM 125; today every size is x ${f.toFixed(3)}, so it quotes RM ${td.set} there.`;
+  }
   if (side) flags.push(`Outside the band: RM ${Math.abs(+(price - (side === "under" ? was.floor : was.ceiling)).toFixed(2))} ${side} the ${side === "under" ? "Floor" : "Ceiling"}, his reason: ${why}. It shows on Pricing every day until he changes it.`);
   const row = { kind: "anchor", product, from, at: entry.at, q, price, x };
   if (side) row.outside = { side, why };
   return { collection: "edit", row, flags,
-    reasoning: `Re-anchors the ${product} Median at ${q} unit from ${from}: RM ${price}, which it holds whatever a lot costs (since 08 Dec 2026), unless the Floor there, or the walk's margin lift over the smaller sizes (both read the lot), rises over it. On today's COGS Floor of RM ${+fb.toFixed(2)} that is ${x.toFixed(4)} times it, kept as a record.` };
+    /* 18 Dec 2026 (Opus's H1): on the dynamic Median a point no longer holds whatever a lot costs; it is scaled each day with every size */
+    reasoning: dyn ? `Re-anchors the ${product} Median at ${q} unit from ${from}: RM ${price} at scale 1, when 1 unit is RM 125. Each day the scale moves it with every size, so it follows lot cost over 28 days, and demand and stock while the market is on${td ? `; today it quotes RM ${td.set}` : ""}. The Floor there, or the walk's margin lift over the smaller sizes, still lifts it where either rises over it. On today's COGS Floor of RM ${+fb.toFixed(2)} that is ${x.toFixed(4)} times it, kept as a record.`
+      : `Re-anchors the ${product} Median at ${q} unit from ${from}: RM ${price}, which it holds whatever a lot costs (since 08 Dec 2026), unless the Floor there, or the walk's margin lift over the smaller sizes (both read the lot), rises over it. On today's COGS Floor of RM ${+fb.toFixed(2)} that is ${x.toFixed(4)} times it, kept as a record.` };
 }
 export function draftRow(entry, book) {
   const pay = entry && entry.payload;

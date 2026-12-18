@@ -1188,7 +1188,9 @@ function marketCatalog(book, pending) {
     /* 13 Nov 2026, version 3: the price test, on the days it runs, so the move is never unseen */
     test: snap && snap.test && typeof snap.test === "object" && +snap.test.q > 0 && Number.isFinite(+snap.test.rm)
       ? { q: +snap.test.q, rm: +snap.test.rm, week: +snap.test.week, weeks: +snap.test.weeks, from: snap.test.from } : null,
-    market: m && typeof m === "object" ? { day: m.day, k: m.k, on: m.on !== false, why: typeof m.why === "string" ? m.why : "" } : null,
+    market: m && typeof m === "object" ? { day: m.day, k: m.k, on: m.on !== false, why: typeof m.why === "string" ? m.why : "",
+      /* 18 Dec 2026: on a dynamic Median day, its 1 unit and the scale every size takes (engine/snapshot.mjs pricing) */
+      ...(m.dynamic && +m.dynamic.one > 0 && +m.dynamic.f > 0 ? { dynamic: { one: +m.dynamic.one, f: +m.dynamic.f } } : {}) } : null,
     marketSizes: G ? PRICING_ENGINE.gridSizes(G).filter((q) => q <= 12.5 + 1e-9 && PRICING_ENGINE.onGrid(q, G)) : [],
     marketPoints: (Array.isArray(doc.anchors) ? doc.anchors : []).filter((a) => a && +a.q > 0 && +a.price > 0)
       .map((a) => ({ q: +a.q, price: +a.price, from: a.from, ...(a.outside && typeof a.outside.why === "string" ? { outside: { side: a.outside.side, why: a.outside.why } } : {}) })),
@@ -1221,7 +1223,8 @@ export function makerMarket(body, book, pending = []) {
   if (q > 12.5 + 1e-9) return { error: "A Median point is set at 12.5 units or under." };
   if (!(price > 0) || Math.abs(price / 5 - Math.round(price / 5)) > 1e-9) return { error: "A Median point is a price in steps of RM 5." };
   let w;
-  try { const plain = Object.assign({}, I.policy); delete plain.market; w = PRICING_ENGINE.driftAt(q, PRICING_ENGINE.costStack(I.cost), plain, 0); }
+  /* 18 Dec 2026: a point is his price at scale 1, so the band it is held to leaves the day's scale out, as the drafter does */
+  try { const plain = Object.assign({}, I.policy); delete plain.market; delete plain.dynamic; w = PRICING_ENGINE.driftAt(q, PRICING_ENGINE.costStack(I.cost), plain, 0); }
   catch (e) { w = null; }
   if (!w) return { error: "The Median at that size could not be read." };
   const why = typeof body.why === "string" ? body.why.trim() : "";
@@ -1229,8 +1232,10 @@ export function makerMarket(body, book, pending = []) {
   const side = price < w.floor - 0.009 ? "under" : price > w.ceiling + 0.009 ? "over" : null;
   if (side && !why) {
     const by = +Math.abs(price - (side === "under" ? w.floor : w.ceiling)).toFixed(2);
+    /* 18 Dec 2026 (Opus's L4): on the dynamic Median the Ceiling here is the one at scale 1, so the refusal says so */
+    const s1 = I.policy.dynamic ? ", at scale 1" : "";
     return { error: side === "under" ? `RM ${by} under the Floor of RM ${w.floor} at ${q} unit: every stranger would be quoted under cost. Give a reason and it stands, marked on Pricing.`
-      : `RM ${by} over the Ceiling of RM ${w.ceiling} at ${q} unit. Give a reason and it stands, marked on Pricing.`, outside: { side, by, floor: w.floor, ceiling: w.ceiling }, restate: true };
+      : `RM ${by} over the Ceiling of RM ${w.ceiling} at ${q} unit${s1}. Give a reason and it stands, marked on Pricing.`, outside: { side, by, floor: w.floor, ceiling: w.ceiling }, restate: true };
   }
   return proposed(POSITION_ENGINE.marketEditEntry({ at: body.at, kind: "anchor", product, q, price, why: side ? why : null }), book);
 }

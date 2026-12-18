@@ -116,8 +116,8 @@
   {
     "name": "C10 the evidence reads the test",
     "file": "engine/snapshot.mjs",
-    "find": "tt=plain?null:testOf(C,p);",
-    "replace": "tt=testOf(C,p);"
+    "find": "tt=plain||dy?null:testOf(C,p)",
+    "replace": "tt=dy?null:testOf(C,p)"
   },
   {
     "name": "C10 a habit carries no warning",

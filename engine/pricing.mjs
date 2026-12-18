@@ -552,8 +552,12 @@ function driftOk(v,R){const g=R?liftRange(R):{min:BAND_MIN,max:BAND_MAX};return 
    Ceiling's rate a unit at sizes, typed at an anchor of C.per (his two ends: RM 200 at half a unit, RM 100 at 12.5, then RM 83.93 at
    100), sliding in the log of size between them and flat beyond; the rate moves with the anchor in proportion. Unrounded here: the walk
    takes the ORDER TOTAL down to the grid and never under the Floor. Null for a rule with no such curve. */
-function bandCeiling(q,R){
-  const B=R&&R.band&&R.band.ceiling,s=bandScale(R);if(!B||!(q>0)||!(s>0))return null;
+/* 18 DEC 2026, HIS DECISION OF 13 DEC (the dynamic Median, rule S3b; docs/median-dynamic-question.md): THE DAY'S SCALE. P.dynamic.f is the day's
+   1-unit price over RM 125 (the snapshot's dynamicOf), and it multiplies the whole band: the median curve with his points, the low curve and the
+   Ceiling, so every size and every customer's % keeps its place. The Floor and a partner's schedule never read it. 1 where the policy carries none. */
+function dynF(P){const f=P&&P.dynamic?+P.dynamic.f:NaN;return f>0&&isFinite(f)?f:1;}
+function bandCeiling(q,R,f){
+  const B=R&&R.band&&R.band.ceiling,s=bandScale(R)*(f>0&&isFinite(f)?f:1);if(!B||!(q>0)||!(s>0))return null;
   const r=curveRate(B.rates,q);return r==null?null:r*s*q;
 }
 /* the typed supplier's price over `per`: what every reference curve on a band is scaled by (1 while he types RM 700 for 12.5 at RM 56) */
@@ -583,10 +587,12 @@ function curveRate(rates,q){
    sizes, which can lift a point above half a unit (his one point is at half a unit, the smallest, so nothing lifts it). Retyping the
    supplier's price moves the curves but not his points. A point with no price (a rule's own, none on salt) keeps its multiple of the
    COGS Floor. */
+/* 18 Dec 2026 (the dynamic Median): the curves are scaled by the day's f (dynF) beside the typed supplier's price, and a point he typed is his
+   price on a day when 1 unit is RM 125 (scale 1), so its node is struck on the typed scale alone and moves with the band like every other node. */
 function bandCurves(R,C,P){
-  const B=R&&R.band,s=bandScale(R);if(!B||!B.median||!B.low||!(s>0))return null;
+  const B=R&&R.band,s0=bandScale(R),s=s0*dynF(P);if(!B||!B.median||!B.low||!(s>0))return null;
   const by={};(B.median.rates||[]).forEach(x=>{by[(+x[0]).toFixed(4)]=[+x[0],+x[1]];});
-  (R.points||[]).forEach(x=>{const q=+x[0],m=+x[1],pr=+x[2];if(q>0&&pr>0&&isFinite(pr))by[q.toFixed(4)]=[q,pr/q/s];else if(q>0&&m>0&&isFinite(m))by[q.toFixed(4)]=[q,m*floorBase(q,C,P)/q/s];});
+  (R.points||[]).forEach(x=>{const q=+x[0],m=+x[1],pr=+x[2];if(q>0&&pr>0&&isFinite(pr))by[q.toFixed(4)]=[q,pr/q/s0];else if(q>0&&m>0&&isFinite(m))by[q.toFixed(4)]=[q,m*floorBase(q,C,P)/q/s];});
   return {s:s,median:Object.keys(by).map(k=>by[k]),low:B.low.rates};
 }
 /* A PLACE ON THE BAND. k is the %, -1 to +1; M the Median Price at the size as quoted, lo the Floor and hi the Ceiling there. Above
@@ -654,7 +660,7 @@ function driftWalk(sizes,C,P,pct){
   return sizes.map(q=>{
     /* fb is the COGS Floor the multiples, the margin lift and the Ceiling are struck on; fl is the Floor the price is held over (10 Nov 2026) */
     /* 10 Nov 2026: on a band the Ceiling is the curve on the supplier's price (bandCeiling), else ceilingX times the COGS Floor; either way down to the grid, never under the Floor */
-    const fl=floorTotal(q,C,P), fb=floorBase(q,C,P), bc=band?bandCeiling(q,R):null, ceil=+(bc!=null?bc:cx*fb).toFixed(4), lo=up(fl), hi=Math.max(down(ceil),lo), m=setMultiple(q,R);
+    const fl=floorTotal(q,C,P), fb=floorBase(q,C,P), bc=band?bandCeiling(q,R,dynF(P)):null, ceil=+(bc!=null?bc:cx*fb).toFixed(4), lo=up(fl), hi=Math.max(down(ceil),lo), m=setMultiple(q,R);
     /* 28 Nov 2026: on his three curves the Median's target is the median curve's total, and -100% is the low curve's, down to the grid. The low
        end may sit under the Floor (his answer: -100% is the low curve); the Median and the Ceiling are still held over the Floor. */
     const medTop=cv?curveRate(cv.median,q)*cv.s*q:fb*m, loB=cv?down(+(curveRate(cv.low,q)*cv.s*q).toFixed(2)):lo;
@@ -690,7 +696,7 @@ function driftWalk(sizes,C,P,pct){
          it, size by size (a discount cannot pass it: its target, its rate and its margin are each the Median's or less). And the margin lift is not the Floor's business: at -100% the price is the Floor,
          on any cost; on his three curves (28 Nov 2026) it is the low curve, which may sit under the Floor. */
       if(band)p=k<=BAND_MIN+1e-9?lw:k>0?Math.max(p,s.p):p;}
-    return Object.assign({q:q,floor:+fl.toFixed(2),ceiling:+(band?hi:ceil).toFixed(2),set:s.p,p:p,d:k},cv?{low:Math.min(loB,s.p)}:{},Math.abs(mk)>1e-9||tested?{plain:s0.p}:{},Math.abs(mk)>1e-9?{market:mk}:{},tested?{test:tk}:{});
+    return Object.assign({q:q,floor:+fl.toFixed(2),ceiling:+(band?hi:ceil).toFixed(2),set:s.p,p:p,d:k},cv?{low:Math.min(loB,s.p)}:{},Math.abs(mk)>1e-9||tested?{plain:s0.p}:{},Math.abs(mk)>1e-9?{market:mk}:{},tested?{test:tk}:{},band&&Math.abs(dynF(P)-1)>1e-9?{scale:dynF(P)}:{});
   });
 }
 /* ============ 05 OCT 2026, HIS DECISION: ANY QUANTITY AT AN AUTOMATIC PRICE ============
@@ -982,7 +988,7 @@ return {cardAt:cardAt,medianAt:medianAt,friendAt:friendAt,costStack:costStack,bu
         ladderRound:ladderRound,ladderWalk:ladderWalk,ladderAsk:ladderAsk,lotCost:lotCost,
         floorTotal:floorTotal,floorBase:floorBase,floorAdds:floorAdds,costTotal:costTotal,priceLadder:priceLadder,ladderRow:ladderRow,board:board,fiveTiers:fiveTiers,fiveTierAt:fiveTierAt,cardPrice:cardPrice,
         setMultiple:setMultiple,withPoints:withPoints,driftOk:driftOk,pctBook:pctBook,driftMultiple:driftMultiple,shareAt:shareAt,LIFT_MIN:LIFT_MIN,LIFT_MAX:LIFT_MAX,
-        liftRange:liftRange,rangeSay:rangeSay,unitOf:unitOf,unitOk:unitOk,bandCeiling:bandCeiling,bandCurves:bandCurves,curveRate:curveRate,bandTop:bandTop,bandPct:bandPct,driftWalk:driftWalk,driftAt:driftAt,autoDrift:autoDrift,suggestPct:suggestPct,suggestWhy:suggestWhy,
+        liftRange:liftRange,rangeSay:rangeSay,unitOf:unitOf,unitOk:unitOk,bandCeiling:bandCeiling,bandCurves:bandCurves,dynF:dynF,curveRate:curveRate,bandTop:bandTop,bandPct:bandPct,driftWalk:driftWalk,driftAt:driftAt,autoDrift:autoDrift,suggestPct:suggestPct,suggestWhy:suggestWhy,
         gridOf:gridOf,gridSizes:gridSizes,onGrid:onGrid,walkSizes:walkSizes,fixedWalk:fixedWalk,partnerRate:partnerRate,partnerTotal:partnerTotal,quoteAt:quoteAt,quoteGrid:quoteGrid};
 })();
 export default PRICING_ENGINE;

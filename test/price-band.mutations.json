@@ -2,7 +2,7 @@
  {
   "name": "the Ceiling is three times the COGS Floor again",
   "file": "engine/pricing.mjs",
-  "find": "bc=band?bandCeiling(q,R):null",
+  "find": "bc=band?bandCeiling(q,R,dynF(P)):null",
   "replace": "bc=null"
  },
  {

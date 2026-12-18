@@ -318,6 +318,17 @@ const TIER_RULE={
         startFrom:"2026-11-12T20:05:00Z",
         market:{since:"2026-11-13", step:0.05, min:-0.15, max:0.2, supply:[[3,0.15],[7,0.05],[14,0]], long:-0.1,
                 pace:{short:14, long:56, fast:1.25, slow:0.75, k:0.05, acts:false}, stand:{weeks:2, hold:7}},
+        /* 18 DEC 2026, HIS DECISION OF 13 DEC 2026 (the dynamic Median, rule S3b, "Demand from +20%"; his rule of 09 Dec 2026; docs/median-dynamic-question.md):
+           from `since`, each day 1 unit is `one` (RM 125) times the 28-day lot blend over the typed supplier's price (band.ceiling.supplier.total, RM 700),
+           plus demand and stock, at once and with no daily step, and the whole band is scaled by that 1-unit price over `one` (the snapshot's dynamicOf,
+           the pricing engine's dynF). The BLEND is his 10/60/30 of the lots landed in the `days` before the day, by rank of their price a unit, freight out
+           (`weights`: [share of the ranks up to, weight]). DEMAND is the pace of `short` days against `long`: nothing up to `from` (1.2, sales 20% above
+           their pace), `rm` at `full` (1.6), a straight line between. STOCK is the day's cover against its usual, the median cover of the `days` (56)
+           before, read on `least` measured days or more: nothing at `from` (half the usual) or more, `rm` at `full` (a quarter) or less. His switch off
+           sets demand and stock to nought; the base still follows lots. It replaces the market move as a price, its stand-down and the price test
+           (which ends on `since`), and the interim Hold: his typed points are his prices on a day when 1 unit is RM 125, and move with the band. */
+        dynamic:{since:"2026-12-18", one:125, days:28, weights:[[0.5,0.1],[0.75,0.6],[1,0.3]],
+                 demand:{short:14, long:56, from:1.2, full:1.6, rm:15}, stock:{days:56, least:14, from:0.5, full:0.25, rm:15}},
         /* 13 Nov 2026, THE PRICE BAND'S VERSION 3, THE CUSTOMERS (his answers E, F and G of 10 Nov 2026 and of 11 Nov 2026): a regular has `regular` order days
            in `window` days; late past `late` of their gaps, lapsed past `lapse` gaps or `lapseDays`, whichever is longer; the win-back at his Accept is a place
            `winBack` under theirs, never under `winBackFloor`. The reminder: one a cycle to a late regular who owes nothing. The price test moves 1 unit alone,

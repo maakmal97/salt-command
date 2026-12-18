@@ -24,8 +24,9 @@ export async function run({ ok }) {
     const hrefs = (root) => [...root.querySelectorAll("a[href^='admin?to=']")].map((a) => decodeURIComponent(a.getAttribute("href").slice("admin?to=".length)));
     const draw = () => { E("render()"); };
 
-    /* K1 to K3: the Price test */
+    /* K1 to K3: the Price test, read before its end (18 Dec 2026: the card is not drawn from the day the dynamic Median starts, held by test/median-dynamic-show.mjs) */
     E("switchTab('pricing')");
+    E("SNAPSHOT_ENGINE.testEnd=()=>'2099-01-01'");
     E("SNAPSHOT_ENGINE.testOf=()=>({q:1,rm:5,week:1,weeks:8,from:'2026-11-16'})");
     E("SNAPSHOT_ENGINE.testReading=()=>({q:1,from:'2026-11-16',weeks:8,up:{days:7,orders:5,ordersDay:0.71,marginDay:31.5},down:{days:7,orders:3,ordersDay:0.43,marginDay:18.25}})");
     draw();

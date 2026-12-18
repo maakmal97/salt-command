@@ -116,14 +116,14 @@
  {
   "name": "a point stands before its day",
   "file": "engine/snapshot.mjs",
-  "find": "&&(!day||!a.from||String(a.from)<=day));",
-  "replace": "&&true);"
+  "find": "&&(!day||!a.from||String(a.from)<=day))",
+  "replace": "&&true)"
  },
  {
   "name": "the evidence reads the day's move",
   "file": "engine/snapshot.mjs",
-  "find": "const R=C.R,pq=C.B.quotes[p]||null,mk=plain?null:marketK(C,p),tt=plain?null:testOf(C,p);",
-  "replace": "const R=C.R,pq=C.B.quotes[p]||null,mk=marketK(C,p),tt=plain?null:testOf(C,p);"
+  "find": "mk=plain||dy?null:marketK(C,p)",
+  "replace": "mk=dy?null:marketK(C,p)"
 },
  {
   "name": "the cards leave the move out",
@@ -134,13 +134,13 @@
  {
   "name": "the snapshot carries no move",
   "file": "engine/snapshot.mjs",
-  "find": "(m=>m?{market:{day:m.day,k:m.k,on:m.on!==false&&!m.before,why:marketWhy(m)}}:{})(marketOf(C,p))",
+  "find": "(m=>m?{market:Object.assign({day:m.day,k:m.k,on:m.on!==false&&!m.before,why:marketWhy(m)},m.dynamic?{dynamic:{one:m.dynamic.one,f:m.dynamic.f}}:{})}:{})(marketOf(C,p))",
   "replace": "({})"
  },
  {
   "name": "a declined order is not a loss",
   "file": "engine/snapshot.mjs",
-  "find": "+dec.filter(s=>POSITION_ENGINE.txGoods(s)>x+0.009).length)/seen;",
+  "find": "+dec.filter(s=>g(s)>x+0.009).length)/seen;",
   "replace": "+0)/seen;"
  },
  {
