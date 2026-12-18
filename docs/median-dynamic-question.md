@@ -62,7 +62,18 @@ His first ask named recovering the cost of non-revenue salt (NRS) as one goal. T
 - **What no price rule fixes:** the largest part is the count shortfall, a stock-control matter. A higher Median only pays for it.
 - **Where the figures are:** the simulator's `results.json` and its report, laptop only, beside the build brief in the director session's notes.
 
-## Where the build stands
+## The cloud rebuild (18 Dec 2026)
+The laptop branch below was lost with the laptop on 17 Dec 2026. His card pick of 18 Dec ("Accounts first, then the Median") approved rebuilding it in the cloud, from this record and Fable's plan.
+- **Start date:** `since` is the ship day, 18 Dec 2026 (point 1 below: re-dated). The price test ends there too, through one function, `testEnd`, so the rule holds no `until` of its own.
+- **Same figures:** on a copy of the 13 Dec book (`test/fixtures/book-1213-salt.json`) the engine reads blend RM 693.75, base RM 123.88, demand +RM 7.57, stock +RM 8.18, 1 unit RM 139.64, and quotes RM 75, 140, 540 and 1,115 at half a unit, 1, 5 and 12.5 (RM 70, 125, 485 and 1,000 at scale 1).
+- **Point 2:** the re-struck fixture differs from the old one in one path only, the rule's `dynamic` block; no figure moved.
+- **Point 3:** the price test's card leaves the Desk from its end, as defaulted.
+- **The newest point at each size** alone is read (the Opus review's low-to-medium cost), memoised a day.
+- **A trap found on the way:** switched off, the first build still read the pace and 57 restock plans to say nothing; on the suite's frozen book (switch off) that made Desk sections up to ten times slower, and the suite ran past 30 minutes. Off now reads the blend alone.
+- **Reviews (18 Dec 2026):** Fable ("ship after M1 and M2") and Opus at max ("ship after H1 and M1 to M5"). Fixed: past sales are placed on their own day's band in the suggested lift and read at scale 1 in the 90-day reading (Fable M1 and M2, Opus M1); a point's reason no longer says it holds whatever a lot costs (H1); the scorecard's row over a week that straddles `since` (M2); the replay opened outside a render reads in one memo (M3); Approve says Demand and stock off and on (M4); the Desk's headline is the day's own quote (M5); and the words of the Lows (from the next publish, each up to RM 15, the lot size and the usual's days, the Ceiling at scale 1). Left for him: a clamp on f (Fable L1) and whether a day with no lot should snap to RM 125 (L2).
+- **Checks:** `test/median-dynamic.mjs` (D1 to D17) and `test/median-dynamic-show.mjs` (S1 to S7), each red under its own mutations. The mechanism is in `docs/DESK.md`.
+
+## Where the laptop build stood (lost with the laptop, 17 Dec 2026)
 - **Built:** five commits on `claude/median-dynamic`: the engine (`760c9a8d`), its checks D1 to D8 (`bab03903`), the Desk's market card and Salt Admin's market part (`40d58ae5`), `docs/DESK.md` (`6d0db5a3`) and the Opus engine review's five findings applied (`7d009edd`). On 13 Dec the engine read the same day's figures as the simulator to the sen (RM 140, 540 and 1,115).
 - **Reviewed:** the Opus engine review's five findings are closed, re-checked by the same reviewer, which raised one new low-to-medium cost (every point he ever typed is re-read each day, superseded ones included). The Opus display review said Ship with five low findings; the director took three as word fixes.
 - **First full suite on the finished, unbumped tree:** 14,497 passed, 13 failed in six sections (2,785 s side by side). Four failed because the pinned frozen-book snapshot (`test/fixtures/pricing-before-s1c.json`) lacked the rule's new `dynamic` block and the price test's `until`; one on a new count-of-days printer; one ("Restock keeps the plan in view") counted 174 plans for 3 books.

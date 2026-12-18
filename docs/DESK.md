@@ -75,6 +75,32 @@
   price (his points do not); the market move and the price test. A snapshot from before the version carries no price and quotes as before until
   the chain re-derives it. The drafter's preview strikes a new point by its multiple, his price to the sen on the same Floor. Checks:
   `test/median-hold.mjs` (H1 to H7; six mutations cover the seven, each check red under at least one).
+- **The dynamic Median** (his decision of 13 Dec 2026, rule S3b "Demand from +20%", on his rule of 09 Dec 2026; `docs/median-dynamic-question.md`;
+  `TIER_RULE.salt.dynamic`, built in the cloud on 18 Dec 2026 after the laptop branch was lost). From `dynamic.since`, each day, read off the book as it
+  stood when the day began: 1 unit is the base, `one` (RM 125) times the 28-day lot blend over the typed supplier's price (RM 700), plus demand and stock.
+  The blend (`lotBlend`) is his 10/60/30 of the lots landed in the 28 days before the day, ranked by price a unit, freight out, each band's plain mean
+  weighted (a band with no lot gives its weight to the others); no lot leaves the base at RM 125. Demand (`rampRM` on `marketPace`, 14 days against 56)
+  adds nothing up to a pace of 1.2 and RM 15 at 1.6. Stock adds nothing at half the usual cover or more and RM 15 at a quarter or less; the usual is the
+  median cover of the 56 days before, on 14 measured days or more (`coverUsual`, each day's cover memoised by `coverOn`). The sum is rounded to the sen
+  (`dynamicOf`, no state, any day can be read again); f, that over RM 125, scales the whole band in the pricing engine (`dynF`): the median curve with
+  his points, the low curve and the Ceiling, so every size and every customer's % keeps its place; the Floor and a partner's schedule never read it. It
+  applies at once, with no daily step and no stand-down. **His switch** off sets demand and stock to nought and neither is read (no pace, no cover:
+  57 restock plans on a cold call, which slowed the suite's frozen book tenfold until they were skipped); the base still follows lots. **His points**
+  are his prices on a day at scale 1 (1 unit RM 125): `bandCurves` strikes a priced point on the typed scale alone, so it moves with the band; `ruleFor`
+  reads the newest point at each size only. **Retired as a price**: the market walk (`marketOf` on a dynamic day is the day's reading in the walk's shape,
+  `k` nought, `supply` for `marketHeat` alone), its stand-down, and the price test, which ends on `since` (`testEnd`, read by `testOf`, `testReading` and
+  `suggestOf`). The policy carries `dynamic` in place of `market` and `test`; `policy(C, p, true)` carries none of the three. The snapshot's `market`
+  carries `dynamic: {one, f}` beside the move's fields (and the laptop's `pricingSnapshot` the same). **The Desk**: Pricing's first card is Median today
+  (the 1 unit quoted, the reason in his words from `dynamicWhy`, the scale line, Switch off or on, and a table a day back to `since`: 1 unit, base,
+  demand, stock, an off day's two as off); the scorecard's last row is What the scale added; the replay replays the rule on each past day. The Price test
+  card is not drawn from the test's end; the Calendar card stands. **Salt Admin** (Shop > Market): the switch is Demand and stock, a scale line, the
+  foot, its two questions, and under Re-anchor the hint that a point is his price at scale 1. **The drafter** says off and on as demand and stock from
+  `since`, strikes a point at scale 1 (`delete plain.dynamic`, as `makerMarket` holds it to the band) and says what it quotes today. **Past sales on
+  their own day** (the reviews of 18 Dec 2026): a sale from `since` paid its day's scale, so `suggestOf` places it on that day's band
+  (`policyOnDay`), and the 90-day reading (`priceReading`) reads it at scale 1, what it paid over its day's f, with the margin a price would earn at
+  today's scale and a profit-best read off a scaled sale put on his RM 5 steps (the maker refuses any other point). The scorecard's row says what
+  the move and the scale added over a week that starts before `since`. Checks: `test/median-dynamic.mjs` (D1 to D17) and
+  `test/median-dynamic-show.mjs` (S1 to S7), each with its mutations file.
 - **The price band, version 1** (his decisions of 10 Nov 2026, `docs/plan-salt-price-band.html`; `TIER_RULE.salt.band`). Three posts at every size: the
   Floor (`floorTotal`, the share in), the Median Price (the walk's `set`, unchanged) and the Ceiling, `bandCeiling(q, R)`: `band.ceiling.rates` (RM a unit
   at `per`: 200 at half a unit, 100 at 12.5, 83.93 at 100, linear in the log of size, flat beyond) times the typed `supplier.total / supplier.units` over
