@@ -29,5 +29,9 @@
  {"name":"an Apple Maps link reads nothing (4 Nov 2026)","file":"stmt/place-link.js","find":":h==='maps.apple.com'?'apple':null;","replace":":null;"},
  {"name":"the search needs no session (4 Nov 2026)","file":"stmt/worker.js","find":"|| p === \"/thread\" || p === \"/pools\" || p.startsWith(\"/pools/\") || p === \"/place/search\" || p === \"/quote\") return handleCustomer(","replace":"|| p === \"/thread\" || p === \"/pools\" || p.startsWith(\"/pools/\") || p === \"/quote\") return handleCustomer("},
  {"name":"the search is never braked (4 Nov 2026)","file":"stmt/worker.js","find":"    if (n >= PLACE_PER_MINUTE) return false;\n","replace":""},
- {"name":"two figures read as a link (4 Nov 2026)","file":"stmt/page.js","find":"src:r.src==='pin'?'pin':'link'}","replace":"src:'link'}"}
+ {"name":"two figures read as a link (4 Nov 2026)","file":"stmt/page.js","find":"src:r.src==='pin'?'pin':'link'}","replace":"src:'link'}"},
+ {"name": "19 Dec 2026: the delivery draws no Use my location", "file": "stmt/page.js", "find": "    if(!act){ var here=el('button'", "replace": "    if(false){ var here=el('button'"},
+ {"name": "19 Dec 2026: the location read on the delivery is kept as a saved spot", "file": "stmt/page.js", "find": "      if(p){ spotPick({id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p, once:true});", "replace": "      if(p){ var hs0={id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p}; spotsWrite((spotsRead()||[]).concat([hs0])); spotPick(hs0);"},
+ {"name": "19 Dec 2026: a refusal on the delivery says nothing", "file": "stmt/page.js", "find": "      else draft.hereMsg=tw('sh.pinNo');", "replace": "      else draft.hereMsg='';"},
+ {"name": "19 Dec 2026: the location on the delivery is read but never picked", "file": "stmt/page.js", "find": "      if(p){ spotPick({id:mintRid(), label:tw('sp.hereName'), addr:'', pt:p, once:true});", "replace": "      if(p){"}
 ]
