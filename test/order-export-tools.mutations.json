@@ -18,10 +18,10 @@
   "replace": ""
  },
  {
-  "name": "the drill calls every table equal",
+  "name": "the drill calls every table equal (re-aimed 19 Dec 2026, One Object M2: the line moved)",
   "file": "tools/backup-open.mjs",
-  "find": "equal: mine[t.name] === plain.hashes[t.name] || retired(t) }",
-  "replace": "equal: true }"
+  "find": "equal: mine[t.name] === plain.hashes[t.name]\n      || (t.name === \"meta\" && (await orderTableHashes([t])).meta === plain.hashes.meta && mine.meta === await unmarked(t)) });",
+  "replace": "equal: true });"
  },
  {
   "name": "the drill leaves the indexes out",

@@ -150,15 +150,27 @@
   "replace": "\"-- salt-backup restore script\" + "
  },
  {
-  "name": "M1b review: an export filed before the deploy fails the drill on its empty behind",
+  "name": "M2 (19 Dec 2026): an export holding the move-in marks fails the drill",
   "file": "tools/backup-open.mjs",
-  "find": "equal: mine[t.name] === plain.hashes[t.name] || retired(t) }",
-  "replace": "equal: mine[t.name] === plain.hashes[t.name] }"
+  "find": "\n      || (t.name === \"meta\" && (await orderTableHashes([t])).meta === plain.hashes.meta && mine.meta === await unmarked(t)) });",
+  "replace": " });"
  },
  {
-  "name": "M1b review: a behind that held a row passes the drill",
+  "name": "M2 (19 Dec 2026): the marks' allowance skips the sealed hash",
   "file": "tools/backup-open.mjs",
-  "find": "t.name === \"behind\" && !t.rows.length && ",
-  "replace": "t.name === \"behind\" && "
+  "find": "(await orderTableHashes([t])).meta === plain.hashes.meta && ",
+  "replace": ""
+ },
+ {
+  "name": "M2 (19 Dec 2026): the marks' allowance takes out every row of meta",
+  "file": "tools/backup-open.mjs",
+  "find": ".filter((r) => !String(r[k]).startsWith(MOVEIN_MARK))",
+  "replace": ".filter(() => false)"
+ },
+ {
+  "name": "M2 (19 Dec 2026): today's book drops behind again",
+  "file": "stmt/orderbook.js",
+  "find": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n",
+  "replace": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n    sql.exec(\"DROP TABLE IF EXISTS behind\");\n"
  }
 ]

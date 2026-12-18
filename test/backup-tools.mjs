@@ -194,20 +194,33 @@ async function orders({ ok, O, B, file, priv, dir, PASS, K }) {
   ok(dr.equal === true && dr.tables.length === own.tables.length && dr.tables.every((t) => t.equal) && dr.extra.length === 0 && dr.schemaEqual === true,
     "THE DRILL: restored into a scratch order book, every table dumps back equal to the export, the quoted, accented, big and real values and the null included, and the index is back: " + J(dr.tables.filter((t) => !t.equal)));
   ok(dr.orders && dr.orders.ord === 2 && dr.orders.answered === 2, "and the scratch book answers as many orders as ord holds: " + J(dr.orders));
-  /* M1b (07 Dec 2026, the P2 review): AN EXPORT FILED BEFORE THE DEPLOY lists the write behind's table, empty, and thirty days of them are
-     kept. Today's scratch book drops that table as it is made, so the drill counts it equal; one whose `behind` held a row still fails. */
-  const withBehind = async (rows) => {
+  /* M1b (07 Dec 2026, the P2 review): AN EXPORT FILED BEFORE THE DEPLOY lists the write behind's table, and thirty days of them are kept.
+     Re-aimed 19 Dec 2026 with One Object M2's second version (his answer A2): today's book no longer drops behind, so an export listing
+     it restores it as it stands, rows and all, and passes; and it deletes the move-in's three marks as it is made, so an export whose meta
+     holds them passes with them taken out, while a meta that differs in any other row still fails, naming meta. */
+  const varied = async (edit, after) => {
     const p = JSON.parse(J(ex || { dump: { tables: [], schema: [] }, hashes: {} }));
-    p.dump.tables.push({ name: "behind", sql: "CREATE TABLE behind (u TEXT NOT NULL, oid TEXT NOT NULL, PRIMARY KEY (u, oid))", cols: ["u", "oid"], rows });
+    edit(p.dump.tables);
     p.dump.tables.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     p.hashes = await B.orderTableHashes(p.dump.tables);
+    if (after) after(p.dump.tables);
     return O.orderDrill(p);
   };
-  const before = await withBehind([]), held = await withBehind([["q1w2-e3r4", "20261201010101-ab12"]]);
-  ok(before.equal === true && (before.tables.find((t) => t.name === "behind") || {}).equal === true,
-    "an export filed before M1b, its behind listed and empty, passes the drill on a scratch book that no longer has the table: " + J(before.tables.filter((t) => !t.equal)));
-  ok(held.equal === false && J(held.tables.filter((t) => !t.equal).map((t) => t.name)) === J(["behind"]),
-    "and one whose behind held a row fails it, naming that table: " + J(held.tables.filter((t) => !t.equal)));
+  const behind = (rows) => (tables) => tables.push({ name: "behind", sql: "CREATE TABLE behind (u TEXT NOT NULL, oid TEXT NOT NULL, PRIMARY KEY (u, oid))", cols: ["u", "oid"], rows });
+  /* meta's rows go in at their place by key, as the dump orders them (ORDER BY its primary key) */
+  const metaRows = (rows) => (tables) => {
+    const m = tables.find((t) => t.name === "meta"), k = m ? m.cols.indexOf("k") : -1;
+    if (m) { m.rows.push(...rows.map(([key, v]) => (k === 0 ? [key, v] : [v, key]))); m.rows.sort((a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0)); }
+  };
+  const MARKS = [["movein:1", "1759539726000"], ["movein:at", "2026-10-04T01:01:01.000Z"], ["movein:done", "1"]];
+  const before = await varied(behind([])), held = await varied(behind([["q1w2-e3r4", "20261201010101-ab12"]]));
+  /* and a meta whose rows are not those its hash was sealed over is never let through by the marks' allowance */
+  const marked = await varied(metaRows(MARKS)), other = await varied(metaRows(MARKS), metaRows([["zz-not-a-mark", "1"]]));
+  const unequal = (d) => d.tables.filter((t) => !t.equal).map((t) => t.name);
+  ok(before.equal === true && (before.tables.find((t) => t.name === "behind") || {}).equal === true && held.equal === true && (held.tables.find((t) => t.name === "behind") || {}).equal === true,
+    "an export filed before M1b, its behind listed, empty or holding a row, restores it as it stands and passes the drill: " + J([unequal(before), unequal(held)]));
+  ok(marked.equal === true && (marked.tables.find((t) => t.name === "meta") || {}).equal === true && other.equal === false && J(unequal(other)) === J(["meta"]),
+    "an export whose meta holds the three move-in marks passes on a scratch book that deletes them; one whose meta rows are not those its hash was sealed over fails, naming meta: " + J([unequal(marked), unequal(other)]));
 
   /* E3. WHAT OPENING REFUSES */
   const refused = async (env2) => { try { await O.openOrderExport(priv, env2); return "opened"; } catch (e) { return e.message; } };

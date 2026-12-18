@@ -998,9 +998,10 @@ order in KV, and the book reads no KV and sets no alarm. `ORDER_STORE` had been 
 (10.5); M1b took the switch out with the KV road, the move-in and its minute's freeze, the write behind and its
 `behind` table, the hourly check, the keyed store check and `tools/orders-kv.mjs`, since the old order keys
 (`order:`, `aclaim:`, `thr:`, `rid:`, `chased:`, the `last-` marks and `orderbook:`) were read gone from live KV
-on 07 Dec 2026 and nothing was left to move in or keep current. The book's constructor drops `behind` (empty
-live on 07 Dec 2026), and its three `movein:*` marks stay in `meta` for one version, so a rollback of that
-deploy serves at once (his answers A1 and A2). With no book bound, a move that words its own refusal says so,
+on 07 Dec 2026 and nothing was left to move in or keep current. The book's constructor dropped `behind` (empty
+live on 07 Dec 2026) until One Object M2's second version, and since then deletes the three `movein:*` marks
+kept in `meta` meanwhile (his answers A1 and A2); a rollback to code from before M1b would move in again, a
+minute of busy moves. With no book bound, a move that words its own refusal says so,
 every other move answers busy and every read throws (`onBook`). The way back is the Desk's hourly sealed dump of
 every table (`docs/BACKUP.md`), restored into a scratch book by `tools/backup-open.mjs --drill`; a road putting
 one back into the live book is M6's (his answer A6). `test/kv-road-retired.mjs` proves each piece gone. The
