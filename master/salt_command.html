@@ -4859,7 +4859,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
         <span class="amb-status__time" id="deskClock"></span>
         <span class="amb-status__text" id="meta"></span>
         <span class="amb-status__flag" data-heat title="Supply tight" hidden><span class="amb-chip__dot"></span><span class="amb-status__word">Supply tight</span></span>
-        <div class="amb-status__end" id="deskEnd"><span class="dlive" id="deskLive" role="group" aria-label="Live"></span><span id="revealCtrl"></span></div>
+        <div class="amb-status__end" id="deskEnd" role="group" aria-label="Live"><span id="revealCtrl"></span></div>
       </div>
     </div>
     <div id="provBar"></div>
@@ -16881,7 +16881,7 @@ function drawTodayCharts(){
                 tooltip:{callbacks:{label:i=>CUR+' '+Number(i.raw).toLocaleString('en-MY',{maximumFractionDigits:0})}}},
               scales:{x:{grid:{color:tcol('grid')},ticks:{color:tcol('ink',0.66),
                         callback:v=>Number(v).toLocaleString('en-MY',{maximumFractionDigits:0})}},
-                      y:{grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:11}}}}}});
+                      y:{grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:12}}}}}});
         }
       }
       if(c){
@@ -16897,10 +16897,10 @@ function drawTodayCharts(){
                       {label:'Trigger',data:rated.map(trig),backgroundColor:tcol('ink',0.40),borderWidth:0,borderRadius:4,maxBarThickness:22}]},
             options:{responsive:true,maintainAspectRatio:false,
               /* the key names the two series in their resting colours; a bar under its trigger turns red on its own */
-              plugins:{legend:{display:true,labels:{boxWidth:10,font:{size:11},generateLabels:()=>[['Cover',tcol('verdigris')],['Trigger',tcol('ink',0.40)]]
+              plugins:{legend:{display:true,labels:{boxWidth:10,font:{size:12},generateLabels:()=>[['Cover',tcol('verdigris')],['Trigger',tcol('ink',0.40)]]
                 .map((x,i)=>({text:x[0],fillStyle:x[1],strokeStyle:x[1],lineWidth:0,hidden:false,datasetIndex:i}))}},
                 tooltip:{callbacks:{label:i=>i.dataset.label+': '+nDays(Number(i.raw).toLocaleString('en-MY',{maximumFractionDigits:1}))}}},
-              scales:{x:{grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:11}}},
+              scales:{x:{grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:12}}},
                       y:{grid:{color:tcol('grid')},ticks:{color:tcol('ink',0.66),callback:v=>v+'d'},
                          beginAtZero:true}}}});
         }
@@ -17012,7 +17012,7 @@ function drawFwdCharts(){
       /* 17 Dec 2026 (K11, his A11): a book's line takes its kind's hue, the one its chip and coin carry */
       const hue=p=>{const k=(prodKind(p).match(/amb-kind-\d/)||[])[0];return (k&&tokenRead('--'+k))||tcol('steel');};
       const opt=(t,pre,post)=>({responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{display:true,labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:11}}},
+        plugins:{legend:{display:true,labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:12}}},
                  title:{display:true,text:t,color:tcol('ink'),font:{size:12}}},
         scales:{x:{grid:{color:tcol('grid')},ticks:{color:tcol('ink',0.66),maxTicksLimit:12}},
                 y:{grid:{color:tcol('grid')},ticks:{color:tcol('ink',0.66),callback:v=>pre+v+(post||'')}}}});
@@ -17263,10 +17263,10 @@ function tabSourcing(){
     if(!L.priced)return hd('no priced sale to value it against');
     const rows=live.map(r=>`<tr>
       <th scope="row" class="l">${r.date||'not dated'}<span class="amb-table__sub">${ID(r.sup)} &middot; ${fmt(r.rate)}/unit</span></th>
-      <td>${units(r.left)}<div class="dsm amb-muted">of ${units(r.recv)}</div></td>
+      <td>${units(r.left)}<div class="amb-table__sub dsm amb-muted">of ${units(r.recv)}</div></td>
       <td class="mono stkx amb-muted">${fmt0(r.costLeft)}</td>
-      <td><b class="amb-warn">${fmt0(r.maxRev)}</b><div class="dsm amb-muted">${fmt0(r.maxMar)} margin</div></td>
-      <td><b>${fmt0(r.expRev)}</b><div class="dsm amb-muted">${fmt0(r.expMar)} margin</div></td>
+      <td><b class="amb-warn">${fmt0(r.maxRev)}</b><div class="amb-table__sub dsm amb-muted">${fmt0(r.maxMar)} margin</div></td>
+      <td><b>${fmt0(r.expRev)}</b><div class="amb-table__sub dsm amb-muted">${fmt0(r.expMar)} margin</div></td>
       <td class="stkx amb-neg">${fmt0(r.lostLeak)}</td>
       <td class="stkx amb-warn">${fmt0(r.lostPrice)}</td></tr>`).join('');
     const T=L.tot, gap=+(T.maxRev-T.expRev).toFixed(2);
@@ -17282,7 +17282,7 @@ function tabSourcing(){
     <table class="amb-table"><thead><tr><th class="l">Order size</th><th>Share</th><th>Best</th><th>Average</th></tr></thead><tbody>
     ${L.bands.slice(0,5).map(x=>`<tr><td class="l">${x.k==='bulk'?'over '+units(BULK_OVER):units(x.k)}</td>
       <td><b>${(x.share*100).toFixed(0)}%</b></td><td class="amb-warn">${fmt(x.best)}</td>
-      <td>${fmt(x.mean)}<div class="dsm amb-muted">over ${x.n}</div></td></tr>`).join('')}
+      <td>${fmt(x.mean)}<div class="amb-table__sub dsm amb-muted">over ${x.n}</div></td></tr>`).join('')}
     </tbody></table>${L.bands.length&&L.bands[0].share>=0.8?`<div class="dsc dmt2"><b>${(L.bands[0].share*100).toFixed(0)}% of it sits in one band</b>, so the mix is saying little on this book.</div>`:''}
     <div class="cardh dmt3">What each lot still holds <span class="sub">cost of the ${PN} left, then the margin at the ${fmt(L.mean)}/unit average and at the ceiling</span></div>
     <div class="chartbox dh210"><canvas id="srcOutlookChart"></canvas></div>
@@ -17583,7 +17583,7 @@ function tabAnalysis(){
     /* THE CLEAN WALK IS PROVENANCE, SO IT FOLDS, and the summary still carries the answer.
        Nothing is deleted to fold it: the three date sources are the sentence they always were,
        and prose inside a details is exempt from stripMethod, so it survives verbatim. */
-    return `<details class="obsec dmb3"><summary>The walk is clean <span class="q">it never goes below zero</span><span class="ct">low ${units((sh.length?Math.min.apply(null,sh.map(r=>r.raw)):0))}</span></summary>
+    return `<details class="obsec amb-disclose amb-disclose--fold dmb3"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">The walk is clean</h3> <span class="amb-disclose__line q">it never goes below zero</span><span class="amb-chip ct">low ${units((sh.length?Math.min.apply(null,sh.map(r=>r.raw)):0))}</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
       <div class="dsc dpb3">It finishes on the counted <b>${units(currentStock)}</b>, so every day is physically possible. It got there on <b>${ds.trail||0} orders dated from the amendment trail</b> and <b>${ds.stated||0} from an explicit deliveredOn</b> added where the date had only ever existed in a note. The remaining <b>${ds.assumed||0} are assumed</b>, meaning nothing was recorded and nothing is known to have moved later; each one is a small chance of a day's error and none of them currently breaks the line.</div></details>`;})()}
   <div class="chartbox"><canvas id="anStock"></canvas></div>
 
@@ -17601,7 +17601,7 @@ function tabAnalysis(){
     const dl=rows.filter(r=>r.dl!=null),pl=rows.filter(r=>r.pl!=null);
     const avg=a=>a.length?+(a.reduce((t,x)=>t+x,0)/a.length).toFixed(1):0;
     const slow=rows.filter(r=>r.dl>0||r.pl>0).sort((a,b)=>(b.pl||0)-(a.pl||0)||(b.dl||0)-(a.dl||0));
-    return `<details class="obsec dmt5"><summary>How long between agreeing, delivering and being paid <span class="q">floors, not averages</span><span class="ct">${avg(pl.map(r=>r.pl))}d to payment</span></summary>
+    return `<details class="obsec amb-disclose amb-disclose--fold dmt5"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">How long between agreeing, delivering and being paid</h3> <span class="amb-disclose__line q">floors, not averages</span><span class="amb-chip ct">${avg(pl.map(r=>r.pl))}d to payment</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
     <div class="dpb3">
     <div class="dsc dmb2">Days after the order was agreed. A date the desk assumed rather than read is marked * and contributes a zero lag, so these are floors. Red marks payment after delivery.</div>
     <div class="kpis amb-tiles k4 dmb3">
@@ -17662,11 +17662,11 @@ function drawAnalysis(){
           {label:'Board today',data:line,type:'line',borderColor:tcol('brass'),backgroundColor:'transparent',pointRadius:0,borderWidth:2,tension:.25},
           {label:'Walk away',data:floor,type:'line',borderColor:tcol('ember'),backgroundColor:'transparent',pointRadius:0,borderWidth:1.5,borderDash:[5,4],tension:.25}]},
         options:{responsive:true,maintainAspectRatio:false,
-          plugins:{legend:{display:true,labels:{color:TICK,boxWidth:12,font:{size:11}}},
+          plugins:{legend:{display:true,labels:{color:TICK,boxWidth:12,font:{size:12}}},
             title:{display:true,text:'Price paid against lot size (RM/unit)',color:INK,font:{size:12}},
             tooltip:{callbacks:{label:i=>i.dataset.label==='Orders'
               ?`${i.raw.d} ${i.raw.x} unit at RM ${i.raw.y}/unit`:`${i.raw.x} unit: RM ${i.raw.y}/unit`}}},   /* round 5: said "kg", the mass symbol the desk retired at v161; drawEarnChart's twin was fixed at v385 and this one was missed */
-          scales:{x:{type:'logarithmic',grid:{color:GRID},ticks:{color:TICK,callback:v=>v+' unit'},title:{display:true,text:'lot size, log scale',color:TICK}},
+          scales:{x:{type:'logarithmic',grid:{color:GRID},ticks:{color:TICK,callback:logUnit},title:{display:true,text:'lot size, log scale',color:TICK}},
                   y:{grid:{color:GRID},ticks:{color:TICK,callback:v=>'RM '+v}}}}});
 
       cur='anStock';
@@ -17678,7 +17678,7 @@ function drawAnalysis(){
           {label:'Reorder trigger',data:sh.map(()=>reorderFor(PROD)),borderColor:tcol('brass'),backgroundColor:'transparent',pointRadius:0,borderWidth:1.5,borderDash:[5,4]},
           {label:'Impossible below here',data:sh.map(()=>0),borderColor:tcol('ember'),backgroundColor:'transparent',pointRadius:0,borderWidth:1.5}]},
         options:{responsive:true,maintainAspectRatio:false,
-          plugins:{legend:{display:true,labels:{color:TICK,boxWidth:12,font:{size:11}}},
+          plugins:{legend:{display:true,labels:{color:TICK,boxWidth:12,font:{size:12}}},
             title:{display:true,text:'Units on the inventory, reconstructed daily',color:INK,font:{size:12}}},
           scales:{x:{grid:{color:GRID},ticks:{color:TICK,maxTicksLimit:14}},
                   y:{grid:{color:GRID},ticks:{color:TICK,callback:v=>v+' unit'}}}}});
@@ -17709,7 +17709,7 @@ function drawAnalysis(){
       freshChart(blkEl('anBuys'),{type:'bubble',
         data:{datasets:buySets},
         options:{responsive:true,maintainAspectRatio:false,
-          plugins:{legend:{display:true,labels:{color:TICK,boxWidth:12,font:{size:11}}},
+          plugins:{legend:{display:true,labels:{color:TICK,boxWidth:12,font:{size:12}}},
             title:{display:true,text:'Buying rate against lot size, bubble by ringgit committed',color:INK,font:{size:12}},
             tooltip:{callbacks:{label:i=>`${i.raw.d} ${i.raw.x} unit at RM ${i.raw.y}/unit`}}},
           scales:{x:{grid:{color:GRID},ticks:{color:TICK,callback:v=>v+' unit'}},
@@ -18036,11 +18036,11 @@ function tabMap(){
     <div class="kpi amb-tile ${unknown.length+off.length?'r':'g'}"><div class="l amb-tile__label">Not on the map</div><div class="v amb-tile__figure">${unknown.length+off.length}</div><div class="n amb-tile__delta">${off.length} beyond the districts, ${unknown.length} with no place</div></div>
   </div>
   <div class="card amb-pane dmt3">
-    <div class="dmb3 dflex dfwrap dgap2 dac">${dist?`<button class="vbtn amb-pill amb-pill--sm" onclick="mapZoom(null)">Back to the districts</button>`:`<span class="viewsw">${btn('Core districts',null,!peninsula)+btn('Whole peninsula','*',peninsula)}</span>`}<button class="vbtn amb-pill amb-pill--sm mapnetbtn" onclick="mapNet()">${MAP_NET?'Hide network lines':'Show network lines'}</button></div>
-    <div class="dmb3"><span class="viewsw mapmetric dfwrap">${Object.keys(MAP_METRICS).map(mbtn).join('')}</span></div>
+    <div class="dmb3 dflex dfwrap dgap2 dac">${dist?`<button class="vbtn amb-pill amb-pill--sm" onclick="mapZoom(null)">Back to the districts</button>`:`<span class="viewsw">${btn('Core districts',null,!peninsula)+btn('Whole peninsula','*',peninsula)}</span>`}<button class="vbtn amb-pill amb-pill--sm amb-pill--quiet mapnetbtn" onclick="mapNet()">${MAP_NET?'Hide network lines':'Show network lines'}</button></div>
+    <div class="dmb3"><span class="viewsw mapmetric">${Object.keys(MAP_METRICS).map(mbtn).join('')}</span></div>
     ${ms.length?`<div class="mapperiod dmb3 dflex dfwrap dgap2 dac dsm amb-muted">
       <span class="viewsw"><button${!MAP_FROM&&!MAP_TO?' class="on"':''} onclick="mapPeriod()">All time</button></span>
-      <button class="vbtn amb-pill amb-pill--sm mapplay" onclick="mapPlay()">${MAP_PLAY?'Stop':'Play by month'}</button>
+      <button class="vbtn amb-pill amb-pill--sm amb-pill--quiet mapplay" onclick="mapPlay()">${MAP_PLAY?'Stop':'Play by month'}</button>
       <span class="dinflex dac dgap2"><input class="mapmonth" type="range" min="0" max="${ms.length-1}" value="${mi<0?ms.length-1:mi}" oninput="mapMonth(this.value)" aria-label="Month"><b class="mapmonthname">${whole?MAP_MON[+MAP_FROM.slice(5,7)-1]+' '+MAP_FROM.slice(0,4):NIL}</b></span>
       <label class="dinflex dac dgap2">From ${dateIn('mapFrom',MAP_FROM,' class="mapfrom dtap" onchange="mapPeriod(this.value,MAP_TO)"')}</label>
       <label class="dinflex dac dgap2">To ${dateIn('mapTo',MAP_TO,' class="mapto dtap" onchange="mapPeriod(MAP_FROM,this.value)"')}</label>
@@ -18065,11 +18065,11 @@ function tabMap(){
   </div>
   ${drill}
   <div id="pinBox"></div>
-  <details class="obsec" open><summary>${dist?'Areas in '+esc(dist.name):'Districts'} <span class="q">${rows.length} ${MAP_METRIC==='credit'?'owing':'with trade'}</span></summary>
+  <details class="obsec amb-disclose amb-disclose--fold" open><summary class="amb-disclose__head"><h3 class="amb-disclose__title">${dist?'Areas in '+esc(dist.name):'Districts'}</h3> <span class="amb-disclose__line q">${rows.length} ${MAP_METRIC==='credit'?'owing':'with trade'}</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
   <div class="card amb-pane"><table class="amb-table"><thead><tr><th class="l">${dist?'Area':'District'}</th><th>Parties</th><th>${MAP_METRICS[MAP_METRIC]}</th><th>Share</th></tr></thead><tbody>
-    ${rows.map(r=>`<tr><td class="l">${dist?`<button class="navlink amb-pill amb-pill--sm amb-pill--quiet" onclick="mapPick('${r.a.id}')">${esc(areaName(r.a))}</button>`:`<button class="navlink amb-pill amb-pill--sm amb-pill--quiet" onclick="mapZoom('${r.a.id}')">${esc(r.a.name)}</button>`}</td><td>${r.t.n}</td><td>${mapFmt(r.t.v)}</td><td>${total&&r.t.v>0?Math.round(r.t.v/total*100)+'%':NIL}</td></tr>`).join('')||`<tr><td class="l amb-muted" colspan="4">${MAP_METRIC==='credit'?'Nothing owed':'No trade'} in the areas drawn.</td></tr>`}
+    ${rows.map(r=>`<tr><td class="l">${dist?`<button class="navlink amb-ref" onclick="mapPick('${r.a.id}')">${esc(areaName(r.a))}</button>`:`<button class="navlink amb-ref" onclick="mapZoom('${r.a.id}')">${esc(r.a.name)}</button>`}</td><td>${r.t.n}</td><td>${mapFmt(r.t.v)}</td><td>${total&&r.t.v>0?Math.round(r.t.v/total*100)+'%':NIL}</td></tr>`).join('')||`<tr><td class="l amb-muted" colspan="4">${MAP_METRIC==='credit'?'Nothing owed':'No trade'} in the areas drawn.</td></tr>`}
   </tbody></table></div></details>
-  ${(off.length+miss.length)?`<details class="obsec"><summary>Not on the map <span class="q">${[off.length?off.length+' beyond the districts':'',unknown.length?unknown.length+' with no place':'',(miss.length-unknown.length)?(miss.length-unknown.length)+' excluded by rule':''].filter(Boolean).join(', ')}</span></summary>
+  ${(off.length+miss.length)?`<details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Not on the map</h3> <span class="amb-disclose__line q">${[off.length?off.length+' beyond the districts':'',unknown.length?unknown.length+' with no place':'',(miss.length-unknown.length)?(miss.length-unknown.length)+' excluded by rule':''].filter(Boolean).join(', ')}</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
   <div class="card amb-pane"><table class="amb-table"><thead><tr><th class="l">Party</th><th class="l">Suffix</th><th>Worth</th><th class="l">Why it is not drawn</th></tr></thead><tbody>
     ${off.map(f=>`<tr><td class="l mono">${esc(codeOf(f.id))}</td><td class="l mono amb-muted">${esc(f.t||'')}</td><td>${fmt0(f.value)}</td><td class="l amb-muted">sited, but outside every district drawn</td></tr>`).join('')}
     ${miss.map(m=>`<tr><td class="l mono">${esc(codeOf(m.id))}</td><td class="l mono amb-muted">${m.t?esc(m.t):NIL}</td><td class="amb-muted">${NIL}</td><td class="l amb-muted">${esc(m.why)}</td></tr>`).join('')}
@@ -18170,7 +18170,7 @@ function restockCard(){
     <table class="amb-table dmt3"><thead><tr><th class="l">Order size</th><th>Orders</th><th>Of orders</th><th>Units</th><th>Of units</th></tr></thead><tbody>
       ${band('small',units(b.smallUpTo)+' or under')}${band('mid','over '+units(b.smallUpTo)+', under '+units(b.bigFrom))}${band('big',units(b.bigFrom)+' and over')}
     </tbody></table>
-    <details class="obsec"><summary>How it is measured <span class="q">${units(r.base)} a day, ${r.dues.length} named customer${r.dues.length===1?'':'s'} due</span></summary><div class="card">
+    <details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">How it is measured</h3> <span class="amb-disclose__line q">${units(r.base)} a day, ${r.dues.length} named customer${r.dues.length===1?'':'s'} due</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="card">
       <div class="dsc">Base: ${units(r.base)} a day, each day weighted by recency (half-life 14 days) over ${r.young?'28 days, the book being '+nDays(r.days)+' old':'all '+nDays(r.days)+' of the book'}, silent days included. Trend: ${tw}. Weekday and pay-window rhythm from this book, shrunk towards none on thin days.${r.hols.length?' Holidays ahead ('+r.hols.map(x=>dd(x.iso)).join(', ')+') are flagged and move nothing until one has been traded through.':''}</div>
       <div class="dsc dmt2">Each window takes the run rate or what named customers are due to take in it on their own cadence, whichever is more. Safety: ${units(RO.safety)}, 1.65 times the daily spread of ${units(r.sigma)} over ${nDays(r.lead,'lead')} and ${nDays(r.review,'review')}${r.reviewMeasured?' (the median gap between lots)':' (not measured: one lot so far)'}. A lot is scored at its rate plus ${r.leakPct}% leak over half its cover; a lot the forecast would not sell in 4 weeks is not offered.</div>
     </div></details>
@@ -18238,7 +18238,7 @@ function tabInventory(){
      on both books, so the lead part of the Inventory view opened as six standing sections of
      workings. Every one of them is read once and then trusted, which is what a fold is for;
      nothing is deleted, and `q` now states the figure so the shut state still says something. */
-  const sec=(t,q,n,inner)=>`<details class="obsec"><summary>${t} <span class="q">${q}</span><span class="ct${n>0?'':' zero'}">${n>0?n:'none'}</span></summary><div class="card amb-pane">${n>0?inner:'<div class="dsc">None.</div>'}</div></details>`;
+  const sec=(t,q,n,inner)=>`<details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">${t}</h3> <span class="amb-disclose__line q">${q}</span><span class="amb-chip ct${n>0?'':' zero'}">${n>0?n:'none'}</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="card amb-pane">${n>0?inner:'<div class="dsc">None.</div>'}</div></details>`;
   /* the fold writes <b> into a ledger NOTE and the desk escapes every ledger field, so the
      tags were printed at the reader as text. Strip the markers, keep every word; the
      escaping stays, because a note is book data and must never render as markup. */
@@ -18327,7 +18327,7 @@ function tabInventory(){
   ${sec('Lots and sourcing',`${fmt(wavgBuy)}/unit weighted over ${lotsIn.length} lot${lotsIn.length===1?'':'s'} in the basis`,lots.length,
     `<table class="amb-table"><thead><tr><th class="l">Lot</th><th>Qty</th><th>Cost/unit</th><th>Basis</th></tr></thead><tbody>${lots.map(r=>`<tr><td class="l">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
     <div class="dsc dmt2">Weighted-average cost <b>${fmt(wavgBuy)}/unit</b> over the received lots and opening. Defaulted and in-transit lots are excluded until (and unless) they arrive.</div>`)}
-  <details class="obsec" open><summary>Movement <span class="q">opening, received, out, on hand</span></summary><div class="chartbox dmt1"><canvas id="invChart"></canvas></div></details>`;
+  <details class="obsec amb-disclose amb-disclose--fold" open><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Movement</h3> <span class="amb-disclose__line q">opening, received, out, on hand</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="chartbox dmt1"><canvas id="invChart"></canvas></div></details>`;
 }
 
 /* ============ TAB: LEDGER ============ */
@@ -19033,11 +19033,11 @@ function tabLedger(){
      the desk's secondary action, the one Undo last already wears, and it keeps
      the same tap minimum. The inline font-size went with it: the ghost rule already sets 11px. */
   const toolbar=`<div class="ledbar">
-    <input id="ledQ" placeholder="Search party, note, amount, E-code&hellip;" value="${esc(ledF.q)}">
-    <select id="ledState">${selOpt('',ledF.state,'All states')}${['Open','Pending','Completed','In-Kind','Cancelled','Default'].map(x=>selOpt(x,ledF.state,x)).join('')}</select>
-    <select id="ledParty">${selOpt('',ledF.party,'All parties')}${parties.map(x=>selOpt(x,ledF.party,ID(x))).join('')}</select>
-    <select id="ledMonth">${selOpt('',ledF.month,'All months')}${months.map(x=>selOpt(x,ledF.month,mLab(x))).join('')}</select>
-    <select id="ledProduct">${selOpt('',ledF.product,'All products')}${PROD_IDS.map(p=>selOpt(p,ledF.product,PRODUCTS[p].name)).join('')}</select>
+    <input class="amb-input" id="ledQ" placeholder="Search party, note, amount, E-code&hellip;" aria-label="Search the ledger" value="${esc(ledF.q)}">
+    <select class="amb-input" id="ledState" aria-label="State">${selOpt('',ledF.state,'All states')}${['Open','Pending','Completed','In-Kind','Cancelled','Default'].map(x=>selOpt(x,ledF.state,x)).join('')}</select>
+    <select class="amb-input" id="ledParty" aria-label="Party">${selOpt('',ledF.party,'All parties')}${parties.map(x=>selOpt(x,ledF.party,ID(x))).join('')}</select>
+    <select class="amb-input" id="ledMonth" aria-label="Month">${selOpt('',ledF.month,'All months')}${months.map(x=>selOpt(x,ledF.month,mLab(x))).join('')}</select>
+    <select class="amb-input" id="ledProduct" aria-label="Book">${selOpt('',ledF.product,'All products')}${PROD_IDS.map(p=>selOpt(p,ledF.product,PRODUCTS[p].name)).join('')}</select>
     ${filtered?'<button class="ubtn amb-pill amb-pill--sm amb-pill--quiet" id="ledClear">Clear</button>':''}
     <span class="ledct">${shown} of ${total}</span>
   </div>${ledF.rids?`<div class="dsc ledrids" id="ledRids" data-rids="${esc(ledF.rids.join(' '))}">${ledF.rids.length===1?'The row':'The '+ledF.rids.length+' rows'}${ledF.why?' '+esc(ledF.why):''}. Clear shows every row.</div>`:''}`;
@@ -19164,9 +19164,9 @@ function drawOutlookChart(){
           {label:'Margin, expected',data:rows.map(r=>Math.max(0,r.expMar)),backgroundColor:tcol('verdigris'),borderWidth:0},
           {label:'Further margin at your best rate',data:rows.map(r=>Math.max(0,+(r.maxMar-r.expMar).toFixed(2))),backgroundColor:tcol('brass'),borderWidth:0}]},
         options:{responsive:true,maintainAspectRatio:false,
-          plugins:{legend:{labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:11}}},
+          plugins:{legend:{labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:12}}},
             tooltip:{callbacks:{label:i=>i.dataset.label+': '+CUR+' '+Number(i.raw).toLocaleString('en-MY',{maximumFractionDigits:0})}}},
-          scales:{x:{stacked:true,grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:10}}},
+          scales:{x:{stacked:true,grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:12}}},
                   y:{stacked:true,grid:{color:tcol('grid')},ticks:{color:tcol('ink',0.66),callback:v=>Number(v).toLocaleString('en-MY',{maximumFractionDigits:0})}}}}});
     /* v385: was `catch(e){}`, same fault and same fix as the lot chart below. */
     }catch(err){chartEmpty(el,'This chart could not be drawn: '+((err&&err.message)||err)+'. Every figure it draws is in the tables on this part.');}
@@ -19195,9 +19195,9 @@ function drawRecvCharts(){
       {label:'Gross',data:rows.map(x=>+x.g.toFixed(2)),backgroundColor:tcol('ember',.35),borderColor:tcol('ember'),borderWidth:1,borderRadius:3},
       {label:'Net of ladder',data:rows.map(x=>+(x.g*(1-x.pr)).toFixed(2)),backgroundColor:tcol('ice'),borderWidth:0,borderRadius:3}]},
       options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:11}}}},
+        plugins:{legend:{labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:12}}}},
         scales:{x:{grid:{color:tcol('grid')},ticks:{color:tcol('ink',0.66)}},
-                y:{grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:10}}}}}});
+                y:{grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:12}}}}}});
   });
 }
 function drawSourcingCharts(){
@@ -19224,7 +19224,7 @@ function drawSourcingCharts(){
         options:{responsive:true,maintainAspectRatio:false,
           plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>{const x=lots[i.dataIndex];
             return x.sup+': RM'+x.rate+'/unit for '+x.q+' unit'+(x.def?', DEFAULTED, never arrived':'');}}}},
-          scales:{x:{grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:9},maxRotation:60,minRotation:45}},
+          scales:{x:{grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:12},maxRotation:60,minRotation:45}},
                   y:{grid:{color:tcol('grid')},ticks:{color:tcol('ink',0.66),callback:v=>'RM'+v}}}}});
     /* v385: was `catch(e){}`. v384 opened drawPerProduct's empty catch for the same reason and
        this one sat one level inside it, so a throw here was still silent: the canvas stayed
@@ -19264,9 +19264,9 @@ function drawNetworkCharts(){
         {label:'Sold for you',data:rs.map(r=>+(r.indirect||0).toFixed(2)),backgroundColor:tcol('steel'),borderWidth:0},
         {label:'Brought you',data:rs.map(r=>+(r.r3||0).toFixed(2)),backgroundColor:tcol('brass'),borderWidth:0}]},
         options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-          plugins:{legend:{labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:11}}}},
+          plugins:{legend:{labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:12}}}},
           scales:{x:{stacked:true,grid:{color:tcol('grid')},ticks:{color:tcol('ink',0.66)}},
-                  y:{stacked:true,grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:10}}}}}});
+                  y:{stacked:true,grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:12}}}}}});
     /* v385: THIS CATCH WAS EMPTY, so a chart that threw drew nothing and said nothing, and
        neither of v384's reporters could see it: a catch INSIDE the ensureChart callback
        fires before anything outside the callback runs. The fix has to be per function for
@@ -19321,8 +19321,8 @@ function drawLedgerCharts(){
         {type:'bar',label:'RM written',data:days.map(d=>+by[d].rm.toFixed(2)),backgroundColor:tcol('ice',.5),borderWidth:0,borderRadius:2},
         {type:'line',label:'Units',data:days.map(d=>+by[d].k.toFixed(2)),yAxisID:'y1',borderColor:tcol('brass'),backgroundColor:'transparent',pointRadius:2,borderWidth:2,tension:.25}]},
         options:{responsive:true,maintainAspectRatio:false,
-          plugins:{legend:{labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:11}}}},
-          scales:{x:{grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:9},maxRotation:60,minRotation:45}},
+          plugins:{legend:{labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:12}}}},
+          scales:{x:{grid:{display:false},ticks:{color:tcol('ink',0.66),font:{size:12},maxRotation:60,minRotation:45}},
                   y:{grid:{color:tcol('grid')},ticks:{color:tcol('ink',0.66)}},
                   y1:{position:'right',grid:{display:false},ticks:{color:tcol('brass')}}}}});
     }catch(e){chartEmpty(el,'This chart could not be drawn: '+((e&&e.message)||e)+'. Every figure it draws is in the tables on this part.');}
@@ -19346,7 +19346,7 @@ function drawFinCharts(){
       {label:'Revenue',data:rows.map(([,v])=>+v.rev.toFixed(2)),backgroundColor:tcol('ice'),borderWidth:0,borderRadius:4},
       {label:'Gross margin',data:rows.map(([,v])=>+(v.rev-v.cogs).toFixed(2)),backgroundColor:tcol('brass'),borderWidth:0,borderRadius:4}]},
       options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:11}}}},
+        plugins:{legend:{labels:{color:tcol('ink',0.66),boxWidth:12,font:{size:12}}}},
         scales:{x:{grid:{display:false},ticks:{color:tcol('ink',0.66)}},
                 y:{grid:{color:tcol('grid')},ticks:{color:tcol('ink',0.66),callback:v=>Number(v).toLocaleString('en-MY',{maximumFractionDigits:0})}}}}});
   });
@@ -19415,18 +19415,18 @@ function tabFinancials(){
     <tr><td class="l">Revenue</td>${col('rev')}${fyc(n0(fy.rev))}</tr>
     <tr><td class="l">Cost of goods</td>${col('cogs',1)}${fyc(n0(-fy.cogs),'color:var(--crim)')}</tr>
     <tr class="tot"><td class="l">Gross margin</td>${each(c=>td(c,`<b>${n0(gm(c.v))}</b><em class="finpct">${gmp(c.v).toFixed(1)}%</em>`))}${fyc(`<b>${n0(gm(fy))}</b><em class="finpct">${gmp(fy).toFixed(1)}%</em>`)}</tr>
-    <tr><td class="l">Freight in${F.lots?`<div class="dsm dw4 amb-muted">${fmt0(F.freightTot)} typed on ${F.lots} lot${F.lots===1?'':'s'}, ${fmt(F.freightPerUnit)}/unit sold</div>`:''}</td>${col('frt',1)}${fyc(fy.frt>0.004?n0(-fy.frt):NIL,'color:var(--crim)')}</tr>
-    <tr><td class="l">Non-revenue ${esc(PRODUCTS[PROD].name.toLowerCase())}<div class="dsm dw4 amb-muted">${NM?`at ${fmt(F.unitCost)}/unit, in the month of the count that found it${Math.abs(NM.pin)>0.009?` &middot; ${units(NM.pin)} the counts do not date sits in the latest`:''}`:'no count states a figure, so the year carries it alone'}</div></td>${NM?col('nrs',1):each(c=>td(c,NIL))}${fyc(Math.abs(fyNrs)>0.004?n0(-fyNrs):NIL,fyNrs>0.004?'color:var(--crim)':'')}</tr>
+    <tr><td class="l">Freight in${F.lots?`<div class="amb-table__sub dsm dw4 amb-muted">${fmt0(F.freightTot)} typed on ${F.lots} lot${F.lots===1?'':'s'}, ${fmt(F.freightPerUnit)}/unit sold</div>`:''}</td>${col('frt',1)}${fyc(fy.frt>0.004?n0(-fy.frt):NIL,'color:var(--crim)')}</tr>
+    <tr><td class="l">Non-revenue ${esc(PRODUCTS[PROD].name.toLowerCase())}<div class="amb-table__sub dsm dw4 amb-muted">${NM?`at ${fmt(F.unitCost)}/unit, in the month of the count that found it${Math.abs(NM.pin)>0.009?` &middot; ${units(NM.pin)} the counts do not date sits in the latest`:''}`:'no count states a figure, so the year carries it alone'}</div></td>${NM?col('nrs',1):each(c=>td(c,NIL))}${fyc(Math.abs(fyNrs)>0.004?n0(-fyNrs):NIL,fyNrs>0.004?'color:var(--crim)':'')}</tr>
     ${F.selling>0.009?`<tr><td class="l">Selling and distribution</td>${col('sell',1)}${fyc(n0(-fy.sell),'color:var(--crim)')}</tr>`:''}
-    <tr><td class="l">Provision held: debtors${F.wOff>0.009?`<div class="dsm dw4 amb-muted">${fmt0(F.wOff)} written off, ${fmt0(F.ecl)} loss allowance on open balances</div>`:''}</td>${col('provAR',1)}${fyc(fy.provAR?n0(-fy.provAR):NIL,'color:var(--crim)')}</tr>
+    <tr><td class="l">Provision held: debtors${F.wOff>0.009?`<div class="amb-table__sub dsm dw4 amb-muted">${fmt0(F.wOff)} written off, ${fmt0(F.ecl)} loss allowance on open balances</div>`:''}</td>${col('provAR',1)}${fyc(fy.provAR?n0(-fy.provAR):NIL,'color:var(--crim)')}</tr>
     <tr><td class="l">Provision held: supplier default</td>${col('provSup',1)}${fyc(fy.provSup?n0(-fy.provSup):NIL,'color:var(--crim)')}</tr>
     <tr class="tot"><td class="l">Operating profit</td>${each(c=>td(c,`<b>${n0(net(c.v))}</b>`))}${fyc(`<b>${n0(net(fy))}</b>`)}</tr>
     ${grp('Cash against it')}
     <tr><td class="l">Collected in cash</td>${col('cash')}${fyc(n0(fy.cash))}</tr>
     <tr><td class="l">Settled in kind</td>${col('inkind')}${fyc(n0(fy.inkind))}</tr>
-    <tr class="tot"><td class="l">Still uncollected<div class="dsm dw4 amb-muted">on the revenue in this column, not the whole book</div></td>${each(c=>td(c,unc(c.v)))}${fyc(unc(fy))}</tr>
+    <tr class="tot"><td class="l">Still uncollected<div class="amb-table__sub dsm dw4 amb-muted">on the revenue in this column, not the whole book</div></td>${each(c=>td(c,unc(c.v)))}${fyc(unc(fy))}</tr>
     ${grp('Inventory behind it')}
-    <tr class="tot"><td class="l">Closing inventory<div class="dsm dw4 amb-muted">as at today, not a movement in the period &middot; ${units(currentStock)} at ${fmt(stockCostFor(PROD))}/unit, before freight in</div></td>${cols.map(c=>`<td class="${c.cls}"></td>`).join('')}${fyc(n0(currentStock*stockCostFor(PROD)))}</tr>
+    <tr class="tot"><td class="l">Closing inventory<div class="amb-table__sub dsm dw4 amb-muted">as at today, not a movement in the period &middot; ${units(currentStock)} at ${fmt(stockCostFor(PROD))}/unit, before freight in</div></td>${cols.map(c=>`<td class="${c.cls}"></td>`).join('')}${fyc(n0(currentStock*stockCostFor(PROD)))}</tr>
     <tr><td class="l">Lower of cost and net realisable value</td>${cols.map(c=>`<td class="${c.cls}"></td>`).join('')}${fyc(F.nrvTested?(F.writeDown>0.009?'written down by '+n0(F.writeDown):'cost'):'untested')}</tr>
   </tbody></table>
   ${(all.undated&&all.undated.length)?`<div class="fincap amb-warn"><b>${all.undated.length} order${all.undated.length===1?'':'s'} carrying ${fmt0(all.undated.reduce((a,t)=>a+((+t.total||0)-txPendRM(t)),0))} of revenue ${all.undated.length===1?'is':'are'} held out of this statement, because ${all.undated.length===1?'it has':'they have'} no date and a month is the only key it has.</b> ${all.undated.map(t=>{const n=(+t.total||0)-txPendRM(t);return ID(t.customer)+' '+fmt0(n)+(Math.abs(n-(+t.total||0))>0.005?' of '+fmt0(t.total)+' ordered':'');}).join(', ')}. ${all.undated.length===1?'It counts':'They count'} on Overview, which needs no date, so the two figures differ by exactly this much. Give the row a date and it joins the month it belongs to.</div>`:''}
@@ -19815,7 +19815,7 @@ function costPanel(){
      and the reader scrolled a cost stack to reach it. Shut, it still states the two figures it
      exists for, which is the rule: a summary that says only its own title is a title with a
      chevron on it. The h2 it used to sit under IS the summary now, so the fold costs no heading. */
-  return `<details class="obsec dmt5"><summary>The cost of doing business <span class="q">per unit, then per order</span><span class="ct">${fmt(c.eff)} a unit</span></summary>
+  return `<details class="obsec amb-disclose amb-disclose--fold dmt5"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">The cost of doing business</h3> <span class="amb-disclose__line q">per unit, then per order</span><span class="amb-chip ct">${fmt(c.eff)} a unit</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
   <div class="kpis amb-tiles k2">
     <div class="kpi amb-tile"><div class="l amb-tile__label">Goods, per unit</div><div class="v amb-tile__figure">${fmt(c.eff)}</div><div class="n amb-tile__delta">${fmt(c.repl)} plus ${(c.shrink*100).toFixed(2)}% of the leak${c.absorbed>0.009?'; you absorb '+fmt(c.absorbed)+' more':''}</div></div>
     <div class="kpi amb-tile"><div class="l amb-tile__label">Provisioned against</div><div class="v amb-tile__figure">${R.badDebtPct==null?NIL:R.badDebtPct+'%'}</div><div class="n amb-tile__delta">${fmt0(R.badDebtRM)} discounted on ${fmt0(R.revenueRM)} written</div></div>
@@ -19852,7 +19852,7 @@ function tabReceivables(){
   const oldest=(a,b)=>(a.date||'9999-99-99')<(b.date||'9999-99-99')?-1:(a.date===b.date?0:1);
   const cCash=arList.map(s=>{const d=provAge(s),g=outstandingOf(s),rate=saleProvRate(s,d),n=+(g*(1-rate)).toFixed(2),over=overCap(s);return {id:s.customer,date:s.date,d,g,rate,n,over};})
     .sort((a,b)=>b.d-a.d||b.g-a.g);
-  const cCashBody=cCash.map(r=>`<tr><td class="l mono">${ID(r.id)}${r.over?` <span class="attn" title="advance over their ${units(capForParty(r.id))} credit cap on this book">over cap</span>`:''}<div class="dsm dw4 amb-muted">${r.date?'ordered '+r.date:'not dated'}</div></td><td>${r.d}d</td><td>${fmt0(r.g)}</td><td>${(r.rate*100).toFixed(0)}%</td><td>${fmt0(r.n)}</td></tr>`).join('');
+  const cCashBody=cCash.map(r=>`<tr><td class="l mono">${ID(r.id)}${r.over?` <span class="attn" title="advance over their ${units(capForParty(r.id))} credit cap on this book">over cap</span>`:''}<div class="amb-table__sub dsm dw4 amb-muted">${r.date?'ordered '+r.date:'not dated'}</div></td><td>${r.d}d</td><td>${fmt0(r.g)}</td><td>${(r.rate*100).toFixed(0)}%</td><td>${fmt0(r.n)}</td></tr>`).join('');
   // Goods you owe them: deferred (paid ahead of delivery).
   const cSalt=_S.map(s=>{const k=txDeferUnits(s);if(k<=0.009)return null;return {id:s.customer,date:s.date,k:+k.toFixed(2),rm:+(k*txPrice(s)).toFixed(2)};}).filter(Boolean).sort(oldest);
   const cSaltUnits=+cSalt.reduce((a,r)=>a+r.k,0).toFixed(2),cSaltRm=+cSalt.reduce((a,r)=>a+r.rm,0).toFixed(2);
@@ -19901,7 +19901,7 @@ function tabReceivables(){
   const SR=(typeof supplierReceivable!=='undefined'&&supplierReceivable)?supplierReceivable:null;
   const hasRef=!!SR&&SR.status==='recoverable'&&supRecovGross>0;
   const refDays=SR?dAge(SR.since):0,refRate=provRate(refDays);
-  const sRefBody=hasRef?`<tr><td class="l mono">${ID(SR.party)}<div class="dsm dw4 amb-muted">${SR.since}</div></td><td>${refDays}d</td><td>${fmt0(supRecovGross)}</td><td>${(refRate*100).toFixed(0)}%</td><td>${fmt0(supRecovNet)}</td></tr>`:'';
+  const sRefBody=hasRef?`<tr><td class="l mono">${ID(SR.party)}<div class="amb-table__sub dsm dw4 amb-muted">${SR.since}</div></td><td>${refDays}d</td><td>${fmt0(supRecovGross)}</td><td>${(refRate*100).toFixed(0)}%</td><td>${fmt0(supRecovNet)}</td></tr>`:'';
   // Pending supplier orders: agreed to buy, nothing paid or received. Counts nowhere else.
   /* v385: _B, not `purchases`. This was the one list on the part still reading the whole
      book while the comment at the head claimed all of them were scoped, so an agreed-but-unmoved
@@ -19920,7 +19920,7 @@ function tabReceivables(){
      would have deleted the only statement that refunds owed and buying agreed are tracked at
      all. Each side now states its position in four figures and offers a fold only where there
      is a row behind it. Nothing is hidden: an empty fold held no row to hide. */
-  const sec=(title,q,n,inner)=>n>0?`<details class="obsec" open><summary>${title} <span class="q">${q}</span><span class="ct">${n}</span></summary><div class="card amb-pane">${inner}</div></details>`:'';
+  const sec=(title,q,n,inner)=>n>0?`<details class="obsec amb-disclose amb-disclose--fold" open><summary class="amb-disclose__head"><h3 class="amb-disclose__title">${title}</h3> <span class="amb-disclose__line q">${q}</span><span class="amb-chip ct">${n}</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="card amb-pane">${inner}</div></details>`:'';
   // hero card: directional colour -> gold class is GREEN (owed to you), r is crimson (you owe), plain ice = neutral
   const hero=(cls,label,val,sub)=>`<div class="kpi amb-tile ${cls}"><div class="l amb-tile__label">${label}</div><div class="v amb-tile__figure">${val}</div><div class="n amb-tile__delta">${sub}</div></div>`;
   /* v385: A CUSTOMER REFUND AND A SUPPLIER DEFAULT BELONG TO ONE BOOK AND SAY SO ON THE OTHER.
@@ -22176,6 +22176,13 @@ function tcol(role,a){
   else{m=/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+))?/.exec(v);if(m){c=[+m[1],+m[2],+m[3]];if(m[4]!=null&&+m[4]<1)a=+(a*m[4]).toFixed(3);}}
   return c?'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')':v;
 }
+/* 19 Dec 2026: A LOG AXIS NAMES ITS 1, 2 AND 5. A log scale draws a tick at every digit, and at the
+   chart's 12px words nine names a decade ran into each other (0.6 to 0.9 unit stood on one another
+   at every width). The grid keeps every line; only the 1, the 2 and the 5 of a decade say their size. */
+function logUnit(v){
+  const m=Math.round(v/Math.pow(10,Math.floor(Math.log10(v)))*10)/10;
+  return m===1||m===2||m===5?v+' unit':'';
+}
 /* v281: ONE LOOK FOR EVERY CHART. Set once on the loaded library so all of the desk's
    charts inherit its type, a glass tooltip and the reduced-motion setting, instead of
    each options block half-repeating it. Anything a chart states locally still wins. */
@@ -22189,14 +22196,14 @@ function chartTheme(){
   if(Chart.__salted)return; Chart.__salted=true;
   try{
     const D=Chart.defaults;
-    D.font.family=tokenRead('--amb-font-mono')||'ui-monospace,monospace';   /* v472: figures are mono, charts included; 17 Dec 2026 (K11): the device's own mono, Ambient's */
-    D.font.size=11;
+    D.font.family=tokenRead('--amb-font')||'system-ui,sans-serif';   /* 19 Dec 2026: a chart's words are the page's own face, as Ambient's are, and never under its 12px floor (v472 set them mono; K11, the device's mono) */
+    D.font.size=12;
     if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)D.animation=false;
     else{D.animation.duration=420;D.animation.easing='easeOutQuart';}
     const T=D.plugins.tooltip;
     T.borderWidth=1;
     T.cornerRadius=10;T.padding=10;T.caretSize=5;T.boxPadding=4;
-    T.titleFont={weight:'700',size:11};T.bodyFont={size:11};
+    T.titleFont={weight:'700',size:12};T.bodyFont={size:12};
     const L=D.plugins.legend.labels;
     L.usePointStyle=true;L.pointStyle='circle';L.boxWidth=7;L.boxHeight=7;
     D.elements.line.borderCapStyle='round';D.elements.line.borderJoinStyle='round';
@@ -23040,8 +23047,8 @@ function drawConcCharts(){
           {type:'line',label:'Cumulative share',data:cum,yAxisID:'y1',borderColor:tcol('brass'),
            backgroundColor:'transparent',pointRadius:2,borderWidth:2,tension:.2,order:1}]},
           options:{responsive:true,maintainAspectRatio:false,
-            plugins:{legend:{labels:{color:TICK,boxWidth:12,font:{size:11}}}},
-            scales:{x:{grid:{display:false},ticks:{color:TICK,font:{size:10},maxRotation:60,minRotation:45}},
+            plugins:{legend:{labels:{color:TICK,boxWidth:12,font:{size:12}}}},
+            scales:{x:{grid:{display:false},ticks:{color:TICK,font:{size:12},maxRotation:60,minRotation:45}},
               y:{grid:{color:GRID},ticks:{color:TICK,callback:v=>Number(v).toLocaleString('en-MY',{maximumFractionDigits:0})}},
               y1:{position:'right',min:0,max:100,grid:{display:false},
                   ticks:{color:tcol('brass'),callback:v=>v+'%'}}}}});
@@ -23096,7 +23103,7 @@ function drawConcCharts(){
            backgroundColor:pts.map(q=>BANDCOL[q.band].f),
            borderColor:pts.map(q=>BANDCOL[q.band].b),borderWidth:1}]},
           options:{responsive:true,maintainAspectRatio:false,
-            plugins:{legend:{labels:{color:TICK,boxWidth:12,font:{size:10}},
+            plugins:{legend:{labels:{color:TICK,boxWidth:12,font:{size:12}},
                              filter:it=>it.datasetIndex===0},
               tooltip:{callbacks:{label:i=>{if(i.datasetIndex===0)return 'Average margin '+wAvg.toFixed(1)+'%';
                 const q=i.raw;
@@ -23106,9 +23113,9 @@ function drawConcCharts(){
             /* v533: THE AXIS IS LINEAR, SAID SO. The chart has no top-level type, its first dataset is the
                average line, and a line's default x scale is a category axis, so every customer sat at
                its index against the left edge with no revenue on the axis at all. */
-            scales:{x:{type:'linear',min:xlo,max:xhi,title:{display:true,text:'Revenue per order (RM)',color:TICK,font:{size:11}},
+            scales:{x:{type:'linear',min:xlo,max:xhi,title:{display:true,text:'Revenue per order (RM)',color:TICK,font:{size:12}},
                        grid:{color:GRID},ticks:{color:TICK,callback:v=>Number(v).toLocaleString('en-MY',{maximumFractionDigits:0})}},
-                    y:{title:{display:true,text:'Margin %',color:TICK,font:{size:11}},
+                    y:{title:{display:true,text:'Margin %',color:TICK,font:{size:12}},
                        grid:{color:GRID},ticks:{color:TICK,callback:v=>v+'%'}}}}});
       }
     /* v385: THIS CATCH WAS EMPTY, so a chart that threw drew nothing and said nothing, and
@@ -23266,7 +23273,7 @@ function resellerCard(r){
      count is already on the summary, so a reader sees how many rows are behind it without
      opening anything. */
   /* 10 Nov 2026: a stream with nothing in it is not drawn; seven folds on the page opened on the one word None */
-  const ledgerSec=(title,q,n,inner)=>n>0?`<details class="obsec"><summary>${title} <span class="q">${q}</span><span class="ct">${n}</span></summary><div class="card">${inner}</div></details>`:'';
+  const ledgerSec=(title,q,n,inner)=>n>0?`<details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">${title}</h3> <span class="amb-disclose__line q">${q}</span><span class="amb-chip ct">${n}</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="card">${inner}</div></details>`:'';
   const body=`${rebateLine}
     ${ledgerSec('Buy (R1)','their own purchases',buys.length,`<table class="amb-table"><thead><tr><th class="l">Date</th><th>Qty</th><th>Total</th><th>State</th></tr></thead><tbody>${buyRows}<tr class="tot"><td class="l">Total</td><td></td><td>${fmt0(r.direct)}</td><td></td></tr></tbody></table>`)}
     ${ledgerSec('Resell (R2)','sold on your behalf',resells.length,`<table class="amb-table"><thead><tr><th class="l">Date</th><th>End customer</th><th>Qty</th><th>You received</th><th>State</th></tr></thead><tbody>${resellRows}<tr class="tot"><td class="l" colspan="3">Total</td><td>${fmt0(r.indirect)}</td><td></td></tr></tbody></table>`)}
@@ -23337,7 +23344,7 @@ function tabNetwork(){
        book. That is the storyboard's tell for documentation rather than a dashboard. Nothing
        is deleted to fold it, and the summary carries the two figures a reader comes back for,
        so shut it still answers what a hurdle is. -->
-  <details class="obsec dmt5"><summary>What counts, and why <span class="q">associates ${rewardRuleTxt(PROD,'associate')} &middot; customers ${rewardRuleTxt(PROD)}</span></summary>
+  <details class="obsec amb-disclose amb-disclose--fold dmt5"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">What counts, and why</h3> <span class="amb-disclose__line q">associates ${rewardRuleTxt(PROD,'associate')} &middot; customers ${rewardRuleTxt(PROD)}</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
   <div class="card amb-pane">
     <!-- v401: the sub went with the fold. "What each counts and what it earns" is what the
          summary above now says, with the two hurdle figures in it, and a header that restates
@@ -24572,12 +24579,12 @@ function tabPricing(){
       if(!cl)return '';
       const bad=cl.under>0.009;
       return `<td class="dw6"><b class="amb-neg"${bad?'':''}>${fmt0(cl.total)}</b>`
-        +`<div class="dsm amb-muted">${fmt(cl.rate)}</div>`
-        +`<div class="dsm ${cl.margin<0?'amb-neg':'amb-muted'}">${cl.margin.toFixed(0)}% margin</div>`
-        +`<div class="dsm ${cl.floorX<1?'amb-neg':'amb-muted'}">${cl.floorX.toFixed(2)}x eff.</div></td>`;};
+        +`<div class="amb-table__sub dsm amb-muted">${fmt(cl.rate)}</div>`
+        +`<div class="amb-table__sub dsm ${cl.margin<0?'amb-neg':'amb-muted'}">${cl.margin.toFixed(0)}% margin</div>`
+        +`<div class="amb-table__sub dsm ${cl.floorX<1?'amb-neg':'amb-muted'}">${cl.floorX.toFixed(2)}x eff.</div></td>`;};
     /* the Ceiling's cell: the most a customer is quoted at the size, the engine's own figure on the row (null on a book with no rule) */
     const cCell=(c,q)=>c==null?'<td class="mono amb-muted">'+NIL+'</td>'
-      :`<td class="mono">${fmt0(c)}<div class="dsm amb-muted">${fmt(q>0?c/q:0)}</div></td>`;
+      :`<td class="mono">${fmt0(c)}<div class="amb-table__sub dsm amb-muted">${fmt(q>0?c/q:0)}</div></td>`;
     /* v564: ONE TAG, BECAUSE THERE HAS BEEN ONE FLOOR SINCE v502. This read the collected floor
        into flC and printed "collect only" where the ask cleared that and not the delivered one.
        v502 removed the pair: floorTotal ignores the collects option and the suite asserts the two
@@ -24592,7 +24599,7 @@ function tabPricing(){
       +`<td class="mono amb-muted">${fmt0(L.cogs)}</td>`
       /* effective cost IS break-even and IS the floor (v552), so the Floor column is that figure with its rate beneath */
       +`<td class="mono amb-neg">${fmt0(L.floor.total)}`
-         +`<div class="dsm amb-muted">${fmt(L.floor.rate)}</div></td>`
+         +`<div class="amb-table__sub dsm amb-muted">${fmt(L.floor.rate)}</div></td>`
       +tCell(L.ask)+cCell(fiveBy[r.q]&&fiveBy[r.q].ceiling,r.q)+`</tr>`;}).join('');
     /* the under-floor census reads `under` rather than comparing the total to the floor itself. They are the same test on a derived ask
        and not on a stated one: since v552 a price he has stated is quoted below break-even and carries the gap in `under`, which is
@@ -24683,7 +24690,7 @@ function tabPricing(){
        moves one section down and stays a scroll from the table it prices against. -->
   <div class="card amb-pane dmt3">
     <div class="qrow">
-      <div class="qfield qunits"><label for="pxAnyIn">Quote any size (unit)</label><input id="pxAnyIn" type="number" step="0.25" min="0" value="${esc(pxOver.anyQ)}" inputmode="decimal" placeholder="e.g. 7"></div>
+      <div class="qfield qunits"><label for="pxAnyIn">Quote any size (unit)</label><input class="amb-input" id="pxAnyIn" type="number" step="0.25" min="0" value="${esc(pxOver.anyQ)}" inputmode="decimal" placeholder="e.g. 7"></div>
       <div class="qfield"><label>Markup at that size</label><div class="qask none dlg">${anyQ>0?ladderMarkup(anyQ).toFixed(2)+'x':NIL}</div></div>
       <div class="qfield"><label>Price</label>${anyCell}</div>
     </div>
@@ -24794,7 +24801,7 @@ function tabPricing(){
        IIFE only, so the fitted branch threw ReferenceError and took the whole part with it:
        the v403 lever fault again, caught the same way, by rendering. Salt is the book that
        fits, so the throw was on the first block and nothing on this view drew. */
-    return `<details class="obsec"><summary>The measured margin curve <span class="q">what the book has achieved, which prices nothing</span><span class="ct">${MC.fitted?`fitted, r&sup2; ${MC.r2!=null?MC.r2.toFixed(2):NIL}`:`not fitted, ${MC.n} order${MC.n===1?'':'s'}`}</span></summary>
+    return `<details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">The measured margin curve</h3> <span class="amb-disclose__line q">what the book has achieved, which prices nothing</span><span class="amb-chip ct">${MC.fitted?`fitted, r&sup2; ${MC.r2!=null?MC.r2.toFixed(2):NIL}`:`not fitted, ${MC.n} order${MC.n===1?'':'s'}`}</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
     <div class="dsc"><b>This is a measurement and not a setting, and no price on the board comes from it.</b> The curve regresses realised margin on log size over ${MC.n} priced order${MC.n===1?'':'s'} of ${esc((PRODUCTS[PROD]&&PRODUCTS[PROD].name||PROD).toLowerCase())}. ${MC.fitted?`It is fitted here: intercept ${MC.a.toFixed(3)}, slope ${MC.b.toFixed(4)}, r&sup2; ${MC.r2!=null?MC.r2.toFixed(3):NIL}, giving ${(MC.spread.hi*100).toFixed(0)}% at ${units(LD.at.lo)} falling to ${(MC.spread.lo*100).toFixed(0)}% at ${units(LD.at.hi)}.`:`<b>It is NOT fitted here.</b> ${MC.n} order${MC.n===1?'':'s'} is under the ${PRICE_ENGINE.minPoints} it needs, so it refuses to fit and returns the stated fallback of ${(PRICE_ENGINE.fallbackMargin*100).toFixed(0)}% at every size, which is a declared number and not a finding.`} A rise with size is clamped to flat, because one large well-priced order on a thin book would otherwise quote bulk at a higher rate than retail. The result is bounded to ${(PRICE_ENGINE.clamp.lo*100).toFixed(0)}% and ${(PRICE_ENGINE.clamp.hi*100).toFixed(0)}%, shifted by ${(PRICE_ENGINE.marginShift*100).toFixed(0)}%, and ${PRICE_ENGINE.recoverAbnormal>0?`${(PRICE_ENGINE.recoverAbnormal*100).toFixed(0)}% of the unexplained leak is recovered in it`:`none of the unexplained leak is recovered in it`}.</div>
     <!-- this pointed at How a price is built and then repeated that fold's own justification
          word for word, the only restatement left inside a book on this view. The fold it names
@@ -24802,7 +24809,7 @@ function tabPricing(){
          the five settings above. -->
     <div class="dsc dmt2">Changing any of these five numbers changes the comparison in <b>What a unit costs, and what it returns</b> and changes no price.</div>
     </details>`;})()}
-  <details class="obsec"><summary>What each size earns <span class="q">ringgit a unit, board against trade</span></summary>
+  <details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">What each size earns</h3> <span class="amb-disclose__line q">ringgit a unit, board against trade</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
   <div class="dsc dmb2">Margin as a percentage flatters a big lot. <b>Ringgit per unit</b> is the figure that decides which trade is worth doing, because a unit is the thing in short supply here, not a customer. Everything below is measured on the <b>effective cost of ${fmt(c.eff)}</b>, which is what the next unit costs to replace once shrinkage is carried.</div>
   ${(()=>{const E=earnedPerUnit(),cap=capLot();
     /* ============ "ON THE BOARD TODAY" NOW SHOWS THE BOARD (v381) ============
@@ -24870,7 +24877,7 @@ function tabPricing(){
     <div class="chartbox dmt3"><canvas id="pxEarnChart"></canvas></div>`;})()}
 
   </details>
-  <details class="obsec"><summary>Wholesale under review <span class="q">is a bulk unit worth more than a small one</span></summary>
+  <details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Wholesale under review</h3> <span class="amb-disclose__line q">is a bulk unit worth more than a small one</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
   ${(()=>{const C=capCase(PRICE.retailTo),cap=capLot();
     /* ============ THE PANEL NAMES ITS OWN SUBJECTS (v381) ============
        Three things were typed in that the book already knows.
@@ -24914,7 +24921,7 @@ function tabPricing(){
 
 
   </details>
-  <details class="obsec"><summary>If shrinkage comes down <span class="q">what the leak costs the board</span></summary>
+  <details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">If shrinkage comes down</h3> <span class="amb-disclose__line q">what the leak costs the board</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
   ${(()=>{const E=earnedPerUnit(),C=capCase(PRICE.retailTo),repl=c.repl;
     const bandsNow={};E.bands.forEach(b=>bandsNow[b.band]={perUnit:b.perUnit,kg:b.kg});
     const levels=[{pct:+(c.shrink*100).toFixed(1),label:'today, observed',now:true}]
@@ -24945,7 +24952,7 @@ function tabPricing(){
     <br><br>So the two questions are separate and should be decided separately. <b>Is wholesale viable</b> is a cost question, and cheaper ${PRODUCTS[PROD].name.toLowerCase()} or less shrinkage both answer it yes. <b>Is wholesale the best use of a unit</b> is a price question, and nothing on the cost side touches it: only the ${fmt(bandsNow.small.perUnit-C.perUnitEx)} a unit between what small packs realise and what bulk realises does, and that gap is set by buyers, not by suppliers.</div></div>`;})()}
 
   </details>
-  <details class="obsec"><summary>Against the market <span class="q">the board beside what is actually paid</span></summary>
+  <details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Against the market</h3> <span class="amb-disclose__line q">the board beside what is actually paid</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
   ${(()=>{
     /* v385: EVERY CELL GOES THROUGH ONE GUARD. Each of these read `m.toFixed(1)` on a margin
        that pxMarket returned as 0 for a segment with nothing in it, and 0.0% is under every
@@ -24986,10 +24993,10 @@ function tabPricing(){
       :`<br><br>For the realised wholesale price to clear its floor unchanged you would have to buy at <b>${fmt(mk.needRate)}/unit</b>, against the ${liveQ==null?NIL:fmt(liveQ)}/unit on this book&rsquo;s live quote. <b>That is the lever.</b> Wholesale on this desk is not a pricing problem, it is a buying problem: the price is set by what the trade will bear, so the only way it earns is if the inventory is bought cheaper.`)}</div></div>
 
   </details>
-  <details class="obsec"><summary>What the two charts plot <span class="q">and what is deliberately not on them</span><span class="ct">nothing fitted</span></summary>
+  <details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">What the two charts plot</h3> <span class="amb-disclose__line q">and what is deliberately not on them</span><span class="amb-chip ct">nothing fitted</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
   <div class="dsc">Left: the Median Price per unit at each printed size, against the cost floor it has to clear, which is the same figure as effective cost and as break-even; the Floor itself is that rounded up to the next RM 5. A flat line is a ladder that has stopped rewarding size, and the gap between the Median Price and the cost floor it clears is all the room there is. Right: every priced order ever written, plotted at the rate actually paid on the day it was agreed, grouped into three lot bands taken from this book&rsquo;s own board, with today&rsquo;s Median Price for each band drawn as a dashed line. There is no fitted curve on either chart and no elasticity anywhere on this desk.</div>
   </details>
-  <details class="obsec"><summary>Price response <span class="q">what has sold at each price</span></summary>
+  <details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Price response</h3> <span class="amb-disclose__line q">what has sold at each price</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
   <div class="dsc dmb2">What you have actually sold at each price. Volume tells you where the business really sits; revenue tells you which price is carrying it. Prices are grouped to the nearest ringgit, and the axis lists only the prices you have traded at, so the gaps are not to scale.</div>
   <div class="two">
     <div class="chartbox"><canvas id="priceQtyChart"></canvas></div>
@@ -25046,12 +25053,12 @@ function drawEarnChart(){
       if(off.length)sets.push({type:'scatter',label:'One-off',data:off,backgroundColor:tcol('brass',.5),borderColor:tcol('brass'),pointRadius:6,pointStyle:'triangle'});
       sets.push({type:'line',label:'Replacement cost',data:_sz.map(q=>({x:q,y:0})),borderColor:tcol('ember'),backgroundColor:'transparent',pointRadius:0,borderWidth:1.5,borderDash:[5,4]});
       freshChart(el,{data:{datasets:sets},options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{display:true,labels:{color:TICK,boxWidth:12,font:{size:11}}},
+        plugins:{legend:{display:true,labels:{color:TICK,boxWidth:12,font:{size:12}}},
           title:{display:true,text:'Profit per unit against lot size (RM)',color:INK,font:{size:12}},
           tooltip:{callbacks:{label:i=>i.dataset.type==='scatter'
             ?`${i.raw.id} ${i.raw.d}: ${i.raw.x} unit at RM ${i.raw.y}/unit profit`
             :`${i.raw.x} unit: RM ${i.raw.y}/unit`}}},   /* v385: said "kg", the mass symbol the desk retired at v161 */
-        scales:{x:{type:'logarithmic',grid:{color:GRID},ticks:{color:TICK,callback:v=>v+' unit'},title:{display:true,text:'lot size, log scale',color:TICK}},
+        scales:{x:{type:'logarithmic',grid:{color:GRID},ticks:{color:TICK,callback:logUnit},title:{display:true,text:'lot size, log scale',color:TICK}},
                 y:{grid:{color:GRID},ticks:{color:TICK,callback:v=>'RM '+v}}}}});
     /* v384 gave drawPerProduct and renderPart a voice; THIS catch is inside the ensureChart
        callback, so it fires after those have returned and neither of them can ever see it. An
@@ -25175,7 +25182,7 @@ function drawBoardCharts(){
     if(!ok){[a,b].forEach(c=>{if(c)chartEmpty(c,'Chart unavailable. Every figure it draws is in the tables on this part.');});return;}
     const GRID=tcol('grid'),TICK=tcol('ink',0.66),INK=tcol('ink');
     const base=t=>({responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{labels:{color:TICK,boxWidth:10,font:{size:10}}},
+      plugins:{legend:{labels:{color:TICK,boxWidth:10,font:{size:12}}},
                title:{display:true,text:t,color:INK,font:{size:12}}},
       scales:{x:{grid:{color:GRID},ticks:{color:TICK}},y:{grid:{color:GRID},ticks:{color:TICK}}}});
     try{
@@ -25920,7 +25927,7 @@ function perProduct(builder,opts){
   /* 17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K4; the plan's "Places and pages"): the switch is Ambient's wrapping segment, each book an
      option holding its kind chip (the book's hue on the dot, his A11) and its figure, the one shown pressed; the book's heading is
      Ambient's section heading carrying the same chip. setProdView sets the one book in view, as before. */
-  const sw=ids.length<2?'':`<div class="prodsw amb-segment amb-segment--wrap" role="group" aria-label="Book">${ids.map(pr=>`<button type="button" class="amb-segment__opt${pr===shown?' live':''}" aria-pressed="${pr===shown}" data-show="${pr}" onclick="setProdView('${pr}')">${bookChip(pr)}<span class="pv">${fig[pr]}</span></button>`).join('')}</div>`;
+  const sw=ids.length<2?'':`<div class="prodsw amb-segment amb-segment--slide" role="group" aria-label="Book">${ids.map(pr=>`<button type="button" class="amb-segment__opt${pr===shown?' live':''}" aria-pressed="${pr===shown}" data-show="${pr}" onclick="setProdView('${pr}')">${bookChip(pr)}<span class="pv">${fig[pr]}</span></button>`).join('')}</div>`;
   PROD=shown; recompute();
   const out=sw+`<div class="prodblock" data-prod="${shown}"><h2 class="prodhd amb-section">${bookChip(shown)}`
     +(opts.sub?`<span class="amb-section__note">${opts.sub()}</span>`:'')
@@ -26043,12 +26050,12 @@ function consoCashBlock(){
     <div class="kpi amb-tile ${R.supplierPct&&R.supplierPct>3?'r':''}"><div class="l amb-tile__label">Lost to suppliers</div><div class="v amb-tile__figure">${R.supplierPct==null?NIL:R.supplierPct+'%'}</div><div class="n amb-tile__delta">${fmt0(R.supplierLostRM)} of ${fmt0(R.supplierSpentRM)} paid out</div></div>
   </div>
   <div class="card dmt3"><table class="amb-table"><thead><tr><th class="l">Line</th><th>RM</th><th class="l">What it is</th></tr></thead><tbody>
-    <tr><td class="l">Cash in from sales</td><td>${fmt0(cf.inRM)}</td><td class="l">every ringgit actually received, set-offs excluded</td></tr>
-    <tr><td class="l">Cash out for inventory</td><td>${fmt0(-cf.outRM)}</td><td class="l">paid to suppliers, including the lot that never arrived</td></tr>
-    ${cf.inj>0.009?`<tr><td class="l">Money you put in</td><td>${fmt0(cf.inj)}</td><td class="l">injections recorded in cashAdjust</td></tr>`:''}
-    ${cf.spend>0.009?`<tr><td class="l">Costs and drawings</td><td>${fmt0(-cf.spend)}</td><td class="l">non-trading outflows recorded in cashAdjust</td></tr>`:''}
-    ${cf.refPaid>0.009?`<tr><td class="l">Customer refunds paid</td><td>${fmt0(-cf.refPaid)}</td><td class="l">${cf.refSetOff>0.009?`a paid refund is trade cash going back out; ${fmt0(cf.refSetOff)} of it set off as credit on a later order, whose cash carries it in`:'a paid refund is trade cash going back out'}</td></tr>`:''}
-    <tr class="tot"><td class="l">Trading net</td><td><b>${fmt0(cf.net)}</b></td><td class="l">${cf.known?'added to your opening balance above':'a flow, not a balance'}</td></tr>
+    <tr><td class="l">Cash in from sales</td><td class="mono">${fmt0(cf.inRM)}</td><td class="l">every ringgit actually received, set-offs excluded</td></tr>
+    <tr><td class="l">Cash out for inventory</td><td class="mono">${fmt0(-cf.outRM)}</td><td class="l">paid to suppliers, including the lot that never arrived</td></tr>
+    ${cf.inj>0.009?`<tr><td class="l">Money you put in</td><td class="mono">${fmt0(cf.inj)}</td><td class="l">injections recorded in cashAdjust</td></tr>`:''}
+    ${cf.spend>0.009?`<tr><td class="l">Costs and drawings</td><td class="mono">${fmt0(-cf.spend)}</td><td class="l">non-trading outflows recorded in cashAdjust</td></tr>`:''}
+    ${cf.refPaid>0.009?`<tr><td class="l">Customer refunds paid</td><td class="mono">${fmt0(-cf.refPaid)}</td><td class="l">${cf.refSetOff>0.009?`a paid refund is trade cash going back out; ${fmt0(cf.refSetOff)} of it set off as credit on a later order, whose cash carries it in`:'a paid refund is trade cash going back out'}</td></tr>`:''}
+    <tr class="tot"><td class="l">Trading net</td><td class="mono"><b>${fmt0(cf.net)}</b></td><td class="l">${cf.known?'added to your opening balance above':'a flow, not a balance'}</td></tr>
   </tbody></table>
   <div class="dsc dmt2">${cf.known
     /* THIS BRANCH DOES NOT RUN, AND HAS NOT SINCE THE CASH COUNT WAS RETIRED. cashFlow()
@@ -26148,17 +26155,17 @@ function whatIfCard(){
   const iso=n=>new Date(TODAY.getTime()+n*86400000).toISOString().slice(0,10);
   const tot=P.lots.reduce((a,l)=>a+l.qty*l.rate,0);
   const full=P.lots.length>=12;   /* planGet keeps twelve: at twelve the page stops taking more, rather than dropping one unsaid */
-  const quick=ids.map(p=>`<button type="button" class="vbtn amb-pill amb-pill--sm" onclick="planLotQuick('${p}')"${full?' disabled':''}>+ ${esc(PRODUCTS[p].name)} ${units(D[p].qty)}</button>`).join('');
+  const quick=ids.map(p=>`<button type="button" class="vbtn amb-pill amb-pill--sm amb-pill--quiet" onclick="planLotQuick('${p}')"${full?' disabled':''}>+ ${esc(PRODUCTS[p].name)} ${units(D[p].qty)}</button>`).join('');
   const rows=P.lots.map((l,i)=>`<tr><td class="l">${tag(l.prod)}</td><td class="mono">${units(l.qty)}</td><td class="mono">${fmt(l.rate)}</td><td class="mono">${fmt0(l.qty*l.rate)}</td><td class="l">${l.day===0?'today':iso(l.day)}</td><td><button type="button" class="ubtn amb-pill amb-pill--sm amb-pill--quiet" aria-label="Remove this what-if lot" onclick="planLotDrop(${i})">Remove</button></td></tr>`).join('');
   return `<h2 class="dmt4">What if you buy <span class="sub dw4">a lot you are thinking of; nothing is booked</span> <span class="rule"></span></h2>
   <div class="card" id="whatIf">
     <div class="dsc dmb2" id="wiLead">Each book's next lot as its restock plan sizes it, one tap; or any lot below.</div>
     <div class="dflex dfwrap dgap2 dac">${quick}</div>
     <div class="dflex dfwrap dgap2 daend dmt3">
-      <div class="qfield dgrow"><label for="wiProd">Book</label><select id="wiProd" data-d="${esc(JSON.stringify(D))}" onchange="planLotFill()">${ids.map(p=>`<option value="${p}">${esc(PRODUCTS[p].name)}</option>`).join('')}</select></div>
-      <div class="qfield dgrow"><label for="wiQty">Units</label><input id="wiQty" type="number" min="0" step="0.5" inputmode="decimal" value="${D[ids[0]].qty}"></div>
-      <div class="qfield dgrow"><label for="wiRate">RM a unit</label><input id="wiRate" type="number" min="0" step="0.01" inputmode="decimal" value="${D[ids[0]].rate}"></div>
-      <div class="qfield dgrow"><label for="wiDay">Lands in, days</label><input id="wiDay" type="number" min="0" max="60" step="1" inputmode="numeric" value="0"></div>
+      <div class="qfield dgrow"><label for="wiProd">Book</label><select class="amb-input" id="wiProd" data-d="${esc(JSON.stringify(D))}" onchange="planLotFill()">${ids.map(p=>`<option value="${p}">${esc(PRODUCTS[p].name)}</option>`).join('')}</select></div>
+      <div class="qfield dgrow"><label for="wiQty">Units</label><input class="amb-input" id="wiQty" type="number" min="0" step="0.5" inputmode="decimal" value="${D[ids[0]].qty}"></div>
+      <div class="qfield dgrow"><label for="wiRate">RM a unit</label><input class="amb-input" id="wiRate" type="number" min="0" step="0.01" inputmode="decimal" value="${D[ids[0]].rate}"></div>
+      <div class="qfield dgrow"><label for="wiDay">Lands in, days</label><input class="amb-input" id="wiDay" type="number" min="0" max="60" step="1" inputmode="numeric" value="0"></div>
       <button type="button" class="vbtn amb-pill amb-pill--sm" onclick="planLotAdd()"${full?' disabled':''}>${full?'Twelve lots at most':'Add the lot'}</button>
     </div>
     ${P.lots.length?`<div class="dmt3"><table class="amb-table"><thead><tr><th class="l">Book</th><th>Units</th><th>Rate</th><th>Cost</th><th class="l">Lands</th><th scope="col"><span class="amb-vh">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -26411,22 +26418,30 @@ function partOf(view){const V=VIEWS.find(v=>v.id===view);if(!V)return 'today';
 /* 21 OCT 2026, HIS WORD: THE BAR IS COMPLETE. What is live: every book's Now, what waits on you, the rows to approve, which open
    Salt Admin's Approve through the Worker's /admin (its address is never in this page), and this device's alerts. Each chip goes
    where its figure is; the bar persists over every view. 23 Oct 2026, his word: the bar no longer says where you are (the rail does). */
+let DESK_LIVE_H=null;
 function deskLiveDraw(){
-  const box=document.getElementById('deskLive');if(!box)return;
+  const end=document.getElementById('deskEnd'),key=document.getElementById('revealCtrl');if(!end||!key||key.parentNode!==end)return;
   const cloud=cloudMode(),rc=railCounts(),wait=cloud?ordActs().length:0,rows=cloud?AP_DRAFTS.length:0;
   const al=(document.getElementById('ordAlert')||{dataset:{}}).dataset.state||'';
   /* 17 Dec 2026 (K2, his A2): Ambient's indicators, a quiet pill and its count, greyed at nought and never hidden; the bell says this device's
      alerts and opens their sheet; Approve opens Salt Admin's Approve through the Worker's /admin, as before */
+  /* 19 Dec 2026: THE END IS AMBIENT'S FULL END (G11), USED AS IT IS DRAWN THERE. Each indicator stands in the status's end itself (they stood in a box
+     of their own, #deskLive, so no rule or script of Ambient's that reads the end's own children ever met them: the row never took its second line
+     on a phone and never gave way by measure), and each carries its glyph before its word, so a count on a phone, where the word is not drawn, is
+     still told from the next one (the phone read three bare numbers, 9 0 0). The key's box stands last and is never redrawn here. */
   const n=(v)=>'<span class="amb-segment__count"'+(v?'':' data-zero')+'>'+v+'</span>';
-  const pill=(k,label,v,title)=>'<button type="button" class="amb-pill amb-pill--quiet dlchip" data-dl="'+k+'" title="'+esc(title)+'"><span class="amb-status__word">'+label+'</span>'+n(v)+'</button>';
-  let h=pill('now','Now',rc.today||0,'Every book\'s Now, on To do');
+  const g=(id)=>'<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-'+id+'"/></svg>';
+  const pill=(k,glyph,label,v,title)=>'<button type="button" class="amb-pill amb-pill--quiet dlchip" data-dl="'+k+'" title="'+esc(title)+'" aria-label="'+label+', '+v+'">'+g(glyph)+'<span class="amb-status__word">'+label+'</span>'+n(v)+'</button>';
+  let h=pill('now','clock','Now',rc.today||0,'Every book\'s Now, on To do');
   if(cloud){
-    h+=pill('wait','Waiting',wait,'Waiting on you, on To do');
-    h+='<a class="amb-pill amb-pill--quiet dlact" href="admin" target="_blank" rel="noopener" title="Approve, on Salt Admin"><span class="amb-status__word">Approve</span>'+n(rows)+'</a>';
+    h+=pill('wait','inbox','Waiting',wait,'Waiting on you, on To do');
+    h+='<a class="amb-pill amb-pill--quiet dlact" href="admin" target="_blank" rel="noopener" title="Approve, on Salt Admin" aria-label="Approve, '+rows+', on Salt Admin">'+g('check')+'<span class="amb-status__word">Approve</span>'+n(rows)+'</a>';
     h+='<button type="button" class="amb-circle amb-circle--plain dlbell'+(al==='on'?' is-on':'')+'" data-amb-open="deskAlerts" data-dl="alerts" aria-label="'+(al==='on'?'Alerts on':al==='off'?'Alerts off':'Alerts')+', this device"><svg class="amb-icon" aria-hidden="true"><use href="#amb-bell"/></svg></button>';
   }
-  if(box.innerHTML!==h){box.innerHTML=h;
-    box.querySelectorAll('[data-dl]').forEach(b=>{const k=b.dataset.dl;if(k==='alerts')return;b.onclick=()=>switchTab('today');});}
+  const drawn=[...end.children].filter(x=>x!==key);
+  if(DESK_LIVE_H!==h||!drawn.length){DESK_LIVE_H=h;drawn.forEach(x=>x.remove());
+    key.insertAdjacentHTML('beforebegin',h);
+    end.querySelectorAll('[data-dl]').forEach(b=>{const k=b.dataset.dl;if(k==='alerts')return;b.onclick=()=>switchTab('today');});}
 }
 function render(late){RENDER_MEMO={};try{renderNow(late===true);}finally{RENDER_MEMO=null;}}   /* fold 4.1: the memo lives for one render. F3: render(true), a tap's, leaves the charts, the rail counts and the table fades for after the paint */
 /* F3 (19 Oct 2026): A TAP PAINTS THE PART'S TEXT FIRST. A tap rebuilt the part's text and then, in the same task, drew its charts
@@ -26620,7 +26635,10 @@ function switchTab(s){
 function stackTables(){
   document.querySelectorAll('.sec.on table.amb-table:not(.amb-table--stack):not(.amb-table--wide)').forEach(t=>{
     const hr=t.tHead&&t.tHead.rows.length?t.tHead.rows[t.tHead.rows.length-1]:null;if(!hr)return;
-    const heads=[];[...hr.cells].forEach(c=>{const n=Math.max(1,+c.colSpan||1);for(let i=0;i<n;i++)heads.push(c.textContent.replace(/\s+/g,' ').trim());});
+    /* 19 Dec 2026: a head that explains itself carries its explanation inside it (Ambient's line, the board's bubble), and textContent ran it on
+       after the word: a stacked line read "A dayShipped a day over the last fortnight." as its label. The label is the head's word alone. */
+    const word=(c)=>{const k=c.cloneNode(true);k.querySelectorAll('.amb-explain__line,.hb').forEach(x=>x.remove());return k.textContent.replace(/\s+/g,' ').trim();};
+    const heads=[];[...hr.cells].forEach(c=>{const n=Math.max(1,+c.colSpan||1),w=word(c);for(let i=0;i<n;i++)heads.push(w);});
     [...t.tBodies,...(t.tFoot?[t.tFoot]:[])].forEach(b=>[...b.rows].forEach(r=>{let at=0;
       [...r.cells].forEach(c=>{if(!c.hasAttribute('data-label')&&heads[at])c.setAttribute('data-label',heads[at]);at+=Math.max(1,+c.colSpan||1);});}));
     t.classList.add('amb-table--stack');
