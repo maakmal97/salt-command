@@ -46,6 +46,13 @@
  * A PLAIN CLASS WITH fetch(), not an RPC class: that would extend `cloudflare:workers`, which is not a
  * sibling file, and nothing under stmt/ imports anything else (the suite checks). It is also what lets the
  * suite drive it in Node, over node:sqlite, whose statements run synchronously exactly as the object's do.
+ *
+ * WHAT IT TAKES FROM ITS WORKER IS ARGUMENTS (One Object M2, docs/plan-one-object.html D3 and D4, 18 Dec 2026). Three ties and one
+ * list, the `ties` beside (state, env): the ring (Salt Admin's devices, through this Worker's push keys), the nudge (the Desk, over this
+ * Worker's bridge and its key), the sockets (where a committed move is told and an account's sockets are closed) and the tables (which
+ * of the database's tables are this book's, for the dump). Given none, as the Counter constructs it, each is this Worker's own
+ * (counterTies) and the book behaves as it did before; the Desk's Book will give its own when the orders move to it (M3). Nothing here
+ * reads env but counterTies.
  */
 import { BOOK_NAME, OPEN_STATES, LAST_PLACED, LAST_TOUCHED, LAST_SAID, LAST_THEIRS, decidePlace, decideReplace, decideCustomer, decideDesk,
   applyEvent, marksOf, wakes, isClaimId, decideAccountClaim, decideClaimDesk, rateAskable, THREAD_ID, isThreadId, decideThread, RID_RE,
@@ -146,23 +153,76 @@ function dumpTable(sql, t) {
   return { name: t.name, sql: t.sql, cols, rows };
 }
 
+/* One Object M2 (D4): THE BOOK'S OWN TABLES, BY NAME, each with the statement that makes it, in the order it is made. The one list: the
+   constructor makes these and no other, and a Worker that holds this book in a database with tables of its own (the Desk's Book, M3) names
+   them as its `tables`, so the dump never reads a table that is not an order table. The statements are kept as written, so a database made
+   before reads the same in sqlite_master. A table added to the book is added here, and nowhere else. ev's AUTOINCREMENT keeps its count in
+   SQLite's own sqlite_sequence, which the dump does not carry (M1) and which a database shared with another owner shares with its tables:
+   a restore into such a database sets ev's row of it alone. */
+export const ORDER_TABLE_SQL = {
+  ev: "CREATE TABLE IF NOT EXISTS ev (seq INTEGER PRIMARY KEY AUTOINCREMENT, eid TEXT NOT NULL UNIQUE, u TEXT NOT NULL, oid TEXT NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL, body TEXT NOT NULL)",
+  ord: "CREATE TABLE IF NOT EXISTS ord (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))",
+  meta: "CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)",
+  acl: "CREATE TABLE IF NOT EXISTS acl (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))",
+  thr: "CREATE TABLE IF NOT EXISTS thr (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))",
+  pool: "CREATE TABLE IF NOT EXISTS pool (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))",
+  fixture_thread: "CREATE TABLE IF NOT EXISTS fixture_thread(u TEXT PRIMARY KEY, generation TEXT NOT NULL, doc TEXT NOT NULL, receipts TEXT NOT NULL)",
+  fixture_account: "CREATE TABLE IF NOT EXISTS fixture_account (u TEXT PRIMARY KEY, generation TEXT NOT NULL, doc TEXT NOT NULL, receipts TEXT NOT NULL)"
+};
+export const ORDER_TABLES = Object.freeze(Object.keys(ORDER_TABLE_SQL));
+
+/* One Object M2 (D3): THE TIES, the four things this book takes from the Worker it runs in (the header's last paragraph). A Worker that gives
+   its own gives all four, each checked here, so no tie falls back to the Counter's by being left out:
+   - ring(payload, { deadlineMs }): wakes Salt Admin's devices, answering (a promise of) wakeOwner's { ok, sent, failed };
+   - nudge(): the call that tells the Desk which orders moved, a function of their ids answering (a promise of) a Response whose status
+     is 202 when the Desk took it, or null where there is no Desk to tell; asked each time a nudge leaves, so a key or a binding set
+     later is read then;
+   - sockets: null for this object's own, or the place that holds them (the Desk's live-site, M3), which answers deliver(note), its
+     promise held until it settles, and unlive({ u }), awaited before the sign-out is answered and answering an object, the sign-out's
+     answer as its JSON (an answer of nothing throws there, which the Counter's caller reads as a sign-out that failed); where the
+     sockets are elsewhere this object accepts none and sets no ping of its own;
+   - tables: null for every table the database lists (the Counter's object, which holds nothing else), or a list of ORDER_TABLES.
+   A tie that throws, or rejects, is a ring that reached nothing, a nudge not sent or a tell lost: never a move refused. Constructed with
+   two arguments the book takes the Counter's ties; a third, even undefined, must be all four. */
+export const TIES = Object.freeze(["ring", "nudge", "sockets", "tables"]);
+export function counterTies(env) {
+  const e = env || {};
+  return {
+    ring: (payload, opts) => wakeOwner(e, payload, opts),
+    nudge: () => {
+      const key = String(e.COUNTER_MAKER_KEY || "");
+      if (!e.DESK_MAKER || key.length < 32) return null;
+      return (ids) => e.DESK_MAKER.fetch(new Request("https://desk/_internal/maker/nudge", { method: "POST",
+        headers: { "X-Counter-Maker-Key": key, "content-type": "application/json" }, body: JSON.stringify({ o: ids }) }));
+    },
+    sockets: null,
+    tables: null
+  };
+}
+export function tiesOf(ties) {
+  if (!ties || typeof ties !== "object") throw new Error("the order book's ties are an object");
+  for (const k of TIES) if (!Object.hasOwn(ties, k)) throw new Error("the order book is given no " + k + " tie");
+  if (typeof ties.ring !== "function" || typeof ties.nudge !== "function") throw new Error("the ring and the nudge are functions");
+  if (ties.sockets !== null && (!ties.sockets || typeof ties.sockets.deliver !== "function" || typeof ties.sockets.unlive !== "function"))
+    throw new Error("the sockets are null or answer deliver and unlive");
+  if (ties.tables !== null && (!Array.isArray(ties.tables) || !ties.tables.length || !ties.tables.every((t) => ORDER_TABLES.includes(t))))
+    throw new Error("the tables are null or a list of the order book's own");
+  return ties;
+}
+
 export class OrderBook {
-  constructor(state, env) {
+  constructor(state, env, ties) {
     this.state = state;
     this.env = env;
+    /* The runtime constructs a Durable Object with two arguments, (state, env), as it does the Counter's today; were it ever to pass a
+       third, every order book request would throw here, which no construction in the suite can show */
+    this.ties = arguments.length < 3 ? counterTies(env) : tiesOf(ties);
     const sql = state.storage.sql;
-    sql.exec("CREATE TABLE IF NOT EXISTS ev (seq INTEGER PRIMARY KEY AUTOINCREMENT, eid TEXT NOT NULL UNIQUE, u TEXT NOT NULL, oid TEXT NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL, body TEXT NOT NULL)");
-    sql.exec("CREATE TABLE IF NOT EXISTS ord (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))");
-    sql.exec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+    for (const name of ORDER_TABLES) sql.exec(ORDER_TABLE_SQL[name]);
     /* M1b (A1): the write behind's table goes with it, empty (0 rows read on 07 Dec 2026); nothing else is touched */
     sql.exec("DROP TABLE IF EXISTS behind");
-    sql.exec("CREATE TABLE IF NOT EXISTS acl (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))");
-    sql.exec("CREATE TABLE IF NOT EXISTS thr (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))");
-    sql.exec("CREATE TABLE IF NOT EXISTS pool (u TEXT NOT NULL, oid TEXT NOT NULL, at TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (u, oid))");
-    sql.exec("CREATE TABLE IF NOT EXISTS fixture_thread(u TEXT PRIMARY KEY, generation TEXT NOT NULL, doc TEXT NOT NULL, receipts TEXT NOT NULL)");
-    sql.exec("CREATE TABLE IF NOT EXISTS fixture_account (u TEXT PRIMARY KEY, generation TEXT NOT NULL, doc TEXT NOT NULL, receipts TEXT NOT NULL)");
     /* the page's ping is answered by the platform without waking this object; Node has neither name, so each is looked for first */
-    if (typeof state.setWebSocketAutoResponse === "function" && typeof WebSocketRequestResponsePair === "function")
+    if (!this.ties.sockets && typeof state.setWebSocketAutoResponse === "function" && typeof WebSocketRequestResponsePair === "function")
       state.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
@@ -175,6 +235,8 @@ export class OrderBook {
     let a = null;
     try { a = await request.json(); } catch (e) { a = null; }
     const args = a && typeof a === "object" ? a : {}, before = this.ringMarks();
+    /* One Object M2: a sign-out where the sockets are another instance's is theirs to answer, awaited (run answers only what is here) */
+    if (op === "unlive" && this.ties.sockets) return Response.json(await this.ties.sockets.unlive(args));
     const out = this.run(op, args);
     this.tell(op, args, out);
     const u = (out && out.order && typeof out.order.u === "string" && out.order.u) || String(args.u || "");
@@ -198,7 +260,7 @@ export class OrderBook {
      customer's address reaches `as`: the Worker builds this address itself. */
   live(request, url) {
     if (String(request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") return new Response("Expected a WebSocket upgrade.", { status: 426 });
-    if (typeof this.state.acceptWebSocket !== "function" || typeof WebSocketPair !== "function") return new Response("No sockets here.", { status: 501 });
+    if (this.ties.sockets || typeof this.state.acceptWebSocket !== "function" || typeof WebSocketPair !== "function") return new Response("No sockets here.", { status: 501 });
     const as = url.searchParams.get("as") === "owner" ? "owner" : "c", u = String(url.searchParams.get("u") || "");
     if (as === "c" && !u) return new Response("A socket names its account.", { status: 400 });
     if (this.socks().length >= LIVE_MAX) return new Response("Too many open pages.", { status: 503 });
@@ -225,25 +287,45 @@ export class OrderBook {
   webSocketError(ws) { this.shut(ws, 1011, "error"); }
   /* what a committed move tells, KINDS AND IDS ONLY (amendment A5: by the answer's own account where it carries one, else the request's).
      Sent in the request that wrote it, after the transaction, one try a socket. A retry (`again`) and a move that changed nothing (`none`)
-     tell nothing; a socket past its session's life is closed here instead of sent to. */
+     tell nothing; a socket past its session's life is closed here instead of sent to. One Object M2: the note is worked out here and
+     delivered where the sockets are, this object's own unless its ties name another place (the Desk's live-site, M3). */
   tell(op, a, out) {
     try {
-      if (!out || !out.ok || out.again || out.none) return;
-      const idOf = (o) => (o && typeof o.id === "string" ? o.id : undefined), accountOf = (o) => (o && typeof o.u === "string" && o.u ? o.u : String(a.u || ""));
-      let k, id, u = "", all = false, pool = null;
-      if (op === "place" || op === "replace" || op === "customer" || op === "desk" || op === "rateask") { if (!out.order) return; k = "order"; id = idOf(out.order); u = accountOf(out.order); }
-      else if (op === "pjoin") { k = "order"; id = idOf(out.order); u = accountOf(out.order); pool = idOf(out.pool); }
-      else if (op === "aclaim" || op === "adesk") { if (!out.order) return; k = "claim"; id = idOf(out.order); u = accountOf(out.order); }
-      else if (op === "tsay" || op === "tdesk") { k = "thread"; u = String(a.u || ""); }
-      /* 19 Nov 2026 (docs/plan-ring.html): the Desk's word that a row was drafted, to the owner's sockets alone (u empty, so no customer's matches) */
-      else if (op === "otell") { if (!out.otell) return; k = out.otell; }
-      else if (op === "popen" || op === "pclose") { if (!out.order) return; k = "pool"; id = idOf(out.order); all = true; }
-      else if (op === "fixture-account") {
-        if (!["customer", "desk", "order", "replace", "deskorder", "pjoin", "place"].includes(a.actor)) return;
-        k = a.actor === "customer" || a.actor === "desk" ? "claim" : "order"; u = String(a.u || "");
+      const note = this.noteOf(op, a, out);
+      if (!note) return;
+      if (!this.ties.sockets) { this.deliver(note); return; }
+      /* the sockets elsewhere: their answer, a promise where it travels, is held until it settles, and a failure is logged, never thrown */
+      const r = this.ties.sockets.deliver(note);
+      if (r && typeof r.then === "function") {
+        const job = Promise.resolve(r).catch((e) => console.log("orderbook: a tell failed: " + String((e && e.message) || e)));
+        if (typeof this.state.waitUntil === "function") this.state.waitUntil(job);
       }
-      else if (op === "fixture-thread") { if (a.actor !== "customer" && a.actor !== "desk") return; k = "thread"; u = String(a.u || ""); }
-      else return;
+    } catch (e) { console.log("orderbook: a tell failed: " + String((e && e.message) || e)); }
+  }
+  /* the note: the kind, the id, the account, whether every customer is told (a pool) and a pool joined; undefined when nothing is told */
+  noteOf(op, a, out) {
+    if (!out || !out.ok || out.again || out.none) return;
+    const idOf = (o) => (o && typeof o.id === "string" ? o.id : undefined), accountOf = (o) => (o && typeof o.u === "string" && o.u ? o.u : String(a.u || ""));
+    let k, id, u = "", all = false, pool = null;
+    if (op === "place" || op === "replace" || op === "customer" || op === "desk" || op === "rateask") { if (!out.order) return; k = "order"; id = idOf(out.order); u = accountOf(out.order); }
+    else if (op === "pjoin") { k = "order"; id = idOf(out.order); u = accountOf(out.order); pool = idOf(out.pool); }
+    else if (op === "aclaim" || op === "adesk") { if (!out.order) return; k = "claim"; id = idOf(out.order); u = accountOf(out.order); }
+    else if (op === "tsay" || op === "tdesk") { k = "thread"; u = String(a.u || ""); }
+    /* 19 Nov 2026 (docs/plan-ring.html): the Desk's word that a row was drafted, to the owner's sockets alone (u empty, so no customer's matches) */
+    else if (op === "otell") { if (!out.otell) return; k = out.otell; }
+    else if (op === "popen" || op === "pclose") { if (!out.order) return; k = "pool"; id = idOf(out.order); all = true; }
+    else if (op === "fixture-account") {
+      if (!["customer", "desk", "order", "replace", "deskorder", "pjoin", "place"].includes(a.actor)) return;
+      k = a.actor === "customer" || a.actor === "desk" ? "claim" : "order"; u = String(a.u || "");
+    }
+    else if (op === "fixture-thread") { if (a.actor !== "customer" && a.actor !== "desk") return; k = "thread"; u = String(a.u || ""); }
+    else return;
+    return { k, id, u, all, pool };
+  }
+  /* the note delivered to this object's own sockets: by the live-site instance too, once the Desk holds the orders (M3) */
+  deliver(note) {
+    try {
+      const { k, id, u, all, pool } = note;
       const now = Date.now(), body = (x) => JSON.stringify(Object.assign({ k: x.k }, x.id ? { id: x.id } : {}));
       const mine = body({ k, id }), poolMsg = pool ? body({ k: "pool", id: pool }) : null;
       for (const ws of this.socks("c")) {
@@ -267,12 +349,16 @@ export class OrderBook {
   ringMarks() { const o = {}; for (const [k, key] of Object.entries(RING_MARKS)) o[k] = this.meta(key); return o; }
   ringPending() { return (this.ringing || 0) > 0 && Date.now() - (this.ringingAt || 0) < RING_STALE_MS; }
   rung() { try { const r = JSON.parse(this.meta(RUNG) || "{}"); return r && typeof r === "object" && !Array.isArray(r) ? r : {}; } catch (e) { return {}; } }
+  /* one kind's ring through the tie, started at once as wakeOwner always was; a throw or a rejection is a ring that reached nothing */
+  ringOne(payload) {
+    try { return Promise.resolve(this.ties.ring(payload, { deadlineMs: RING_MS })).catch(() => null); } catch (e) { return Promise.resolve(null); }
+  }
   ringThen(kinds, o, nudge) {
     this.ringing = (this.ringing || 0) + 1; this.ringingAt = Date.now();
     const job = (async () => {
       const t0 = Date.now();
       try {
-        const res = await Promise.all(kinds.map((r) => wakeOwner(this.env || {}, o ? { k: r.k, o } : { k: r.k }, { deadlineMs: RING_MS }).catch(() => null)));
+        const res = await Promise.all(kinds.map((r) => this.ringOne(o ? { k: r.k, o } : { k: r.k })));
         const rang = kinds.filter((r, i) => res[i] && res[i].ok && res[i].sent > 0);
         if (rang.length) this.setMeta(RUNG, JSON.stringify(rungAfter(this.rung(), rang, this.meta(LAST_THEIRS))));
         /* said when a device was there to ring, so a Salt Admin with none logs nothing a move */
@@ -297,8 +383,9 @@ export class OrderBook {
      next), gathered while a call is on its way, so the Desk's pass reconciles those orders and not every order waiting; a move that names no
      order (a line on the thread, a claim on the account) sends {o: []}, a pass with nothing to reconcile. Still never a figure, name or word. */
   nudgeDesk(id) {
-    const env = this.env || {}, key = String(env.COUNTER_MAKER_KEY || "");
-    if (!env.DESK_MAKER || key.length < 32) return null;
+    let send = null;
+    try { send = this.ties.nudge(); } catch (e) { send = null; }
+    if (!send) return null;
     if (!this.nudgeIds) this.nudgeIds = new Set();
     if (typeof id === "string" && NUDGE_ID_RE.test(id)) this.nudgeIds.add(id);
     if (this.nudging && Date.now() - this.nudgingAt > NUDGE_STALE_MS) this.nudging = null;
@@ -308,8 +395,7 @@ export class OrderBook {
         const ids = [...this.nudgeIds].slice(0, NUDGE_IDS_MAX);
         for (const x of ids) this.nudgeIds.delete(x);
         this.nudgeAgain = this.nudgeIds.size > 0;
-        const r = await env.DESK_MAKER.fetch(new Request("https://desk/_internal/maker/nudge", { method: "POST",
-          headers: { "X-Counter-Maker-Key": key, "content-type": "application/json" }, body: JSON.stringify({ o: ids }) }));
+        const r = await send(ids);
         if (!r || r.status !== 202) console.log("orderbook: the Desk did not take the nudge" + (r ? " (http " + r.status + ")" : "") + "; the minute's pass follows");
         try { if (r && r.body && typeof r.body.cancel === "function") await r.body.cancel(); } catch (e) { /* nothing to read */ }
       } catch (e) { console.log("orderbook: the nudge failed: " + String((e && e.message) || e) + "; the minute's pass follows"); }
@@ -332,7 +418,7 @@ export class OrderBook {
   /* every answer is { ok, ... } or { ok: false, error, status }, and nothing here awaits */
   run(op, a) {
     const at = new Date().toISOString();
-    if (op === "unlive") return this.unlive(a);
+    if (op === "unlive") return this.ties.sockets ? { ok: false, error: "the sockets are another instance's: a sign-out is asked through fetch", status: 500 } : this.unlive(a);
     if (op === "fixture-account") {
       if (!TEST_USERS.includes(a.u) || typeof a.generation !== "string"
         || a.generation.length > 1024 || !["read", "customer", "desk", "receipt", "orderreceipt", "order", "replace", "deskorder", "pjoin", "place"].includes(a.actor))
@@ -795,9 +881,9 @@ export class OrderBook {
     try {
       const sql = this.state.storage.sql, at = new Date().toISOString();
       const list = sql.exec("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name").toArray();
-      const tables = list.map((t) => dumpTable(sql, t));
+      const only = this.ties.tables, tables = list.filter((t) => !only || only.includes(t.name)).map((t) => dumpTable(sql, t));
       const schema = sql.exec("SELECT type, name, tbl_name AS tbl, sql FROM sqlite_master WHERE type IN ('index', 'trigger', 'view') AND sql IS NOT NULL AND name NOT GLOB 'sqlite_*' AND tbl_name NOT GLOB '_cf_*' AND tbl_name NOT GLOB '__cf_*' ORDER BY type, name").toArray()
-        .map((s) => ({ type: s.type, name: s.name, table: s.tbl, sql: s.sql }));
+        .filter((s) => !only || only.includes(s.tbl)).map((s) => ({ type: s.type, name: s.name, table: s.tbl, sql: s.sql }));
       return Response.json({ ok: true, v: 1, kind: DUMP_KIND, at, frozen: false, tables, schema });
     } catch (e) {
       return Response.json({ ok: false, error: String((e && e.message) || e).slice(0, 200) }, { status: 500 });
