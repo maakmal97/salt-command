@@ -1,8 +1,8 @@
 [
- {"name":"Order again's row says a word, not the size","file":"stmt/page.js","find":"thumb:markThumb(a.product), title:unitsOf(a.q,P.unit)","replace":"thumb:markThumb(a.product), title:pshape(a.product)"},
+ {"name":"Order again's row says a word, not the size","file":"stmt/page.js","find":"thumb:markThumb(a.product), title:bookUnits(a.product,a.q,P.unit)","replace":"thumb:markThumb(a.product), title:pshape(a.product)"},
  {"name":"the order's band draws the shape word under the mark","file":"stmt/page.js","find":"var f=el('span','mq',words);","replace":"var f=el('span','mq',pshape(product));"},
  {"name":"the live statement's line draws the shape word beside the mark","file":"tools/make_statements.mjs","find":"<span class=\"stm-size\">'+units(r.qty)","replace":"<span class=\"stm-size\">'+shapeOf(r.product)+units(r.qty)"},
- {"name":"the check's line carries no mark","file":"stmt/page.js","find":"var r=hRow({tag:'li', thumb:markThumb(l.product,'md'), title:unitsOf(l.q,l.unit)","replace":"var r=hRow({tag:'li', title:unitsOf(l.q,l.unit)"},
+ {"name":"the check's line carries no mark","file":"stmt/page.js","find":"var r=hRow({tag:'li', thumb:markThumb(l.product,'md'), title:bookUnits(l.product,l.q,l.unit)","replace":"var r=hRow({tag:'li', title:bookUnits(l.product,l.q,l.unit)"},
  {"name":"the page's coin drops his letter","file":"stmt/page.js","find":"if(L&&L.l&&size!=='sm'&&!(size==='md'&&L.l.length>2)){","replace":"if(false){"},
  {"name":"the statement's coin drops his letter","file":"stmt/page.js","find":"+ coinLetter(L, size) + \"</svg></span>\";","replace":"+ \"</svg></span>\";"},
  {"name":"the page's coin puts the word back under the shape","file":"stmt/page.js","find":"lt.textContent=L.l; svg.appendChild(lt); }","replace":"lt.textContent=L.l; svg.appendChild(lt); t.appendChild(el('span','amb-thumb__word',L.l)); }"},

@@ -15,7 +15,9 @@ export async function run({ ok }) {
   ok(!!book.PRODUCTS.gas && !book.PRODUCTS.gas.retired && ["spare", "prep"].every((id) => !keyed(id).length && rowsOf(id) === 0)
     && !/\bprep\b/i.test(JSON.stringify(book.NOTES || {})),
     "gas is a live book, and spare and PrEP are gone with no row, no map key, no customer % and no note: " + JSON.stringify({ order: book.PROD_ORDER, spare: keyed("spare"), prep: keyed("prep"), prepRows: rowsOf("prep") }));
-  const live = Object.values(book.PRODUCTS).filter((p) => !p.retired).map((p) => String(p.name).toLowerCase());
+  /* 18 Dec 2026: a variant's name is its family's word and the variant's (Rice Jelly 100), so the word is the family's, once (rice) */
+  const famWord = (p) => { const n = String(p.name), v = p.variant; return (v && n.endsWith(" " + v) ? n.slice(0, -(v.length + 1)) : n).toLowerCase(); };
+  const live = [...new Set(Object.values(book.PRODUCTS).filter((p) => !p.retired).map(famWord))];
   ok(live.length === 6 && JSON.stringify(O.PRODUCT_WORDS.slice().sort()) === JSON.stringify(live.slice().sort()), "the Counter's product words are exactly the live books: " + JSON.stringify({ live, words: O.PRODUCT_WORDS }));
   ok(P.PLET.gas === "P" && P.PSHAPE.gas === "Starburst" && !!P.PSYM.gas && !("prep" in P.PLET) && !("prep" in P.PSHAPE) && !("prep" in P.PSYM),
     "gas is a starburst lettered P, and PrEP has no mark, shape or letter");

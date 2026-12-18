@@ -23289,7 +23289,8 @@ await (async () => {
   const want8 = (m) => { const l = m.ring ? "" : LET8[KEYS8[m.kind - 1]] || ""; return m.px === 36 || (m.px === 44 && l.length > 2) ? "" : l; };
   const off8 = (m) => m.px < 20 || m.word || m.lets !== want8(m);
   /* a card's mark: its holder shows, beside the thumb, one figure in words and no shape word (the shape word is .amb-vh, read aloud only) */
-  const shapes8 = /^[\d,]+(\.\d+)?units?$/;
+  /* 18 Dec 2026: a variant's name (Black 200, Jelly 100) may stand before the size, the one word beside it */
+  const shapes8 = new RegExp("^(?:(?:" + Object.values((await import("../stmt/page.js")).PVAR).map((v) => v.replace(/\s+/g, "")).join("|") + "),)?[\\d,]+(\\.\\d+)?units?$");
   const holder8 = (s) => s.closest(".mtile, button, li, td, .amb-row, .amb-setting, .stm-q") || s.parentNode;
   const said8 = (s) => { const t = holder8(s).querySelector(".amb-row__title, .amb-setting__name, .stm-size, .mq"); return t ? t.textContent.replace(/\s+/g, "") : ""; };
   const inCard8 = (s) => shapes8.test(said8(s));
@@ -23303,8 +23304,8 @@ await (async () => {
     const heads8 = [...D8.querySelectorAll("#pPrices h2.pmark")].map((h) => { const s = h.querySelector(".amb-thumb--mark");
       return [h.getAttribute("aria-label"), (s.querySelector("svg.amb-thumb__shape > text.amb-thumb__letter") || { textContent: "" }).textContent, [...s.classList].filter((c) => /^amb-thumb--(sm|md|lg)$/.test(c)).map((c) => c.slice(11))[0] || ""].join(":"); });
     /* 22 Nov 2026, his word (the letter inside the shape on every coin, Ambient 0.7.34; it retires the 44px coin as the shape alone, his answer of 17 Nov 2026): a book's head on Prices is a 44px coin, his letter inside its shape */
-    ok(up8 && JSON.stringify(heads8) === JSON.stringify(["Cube:I:md", "Droplet:G:md", "Lozenge:E:md", "Capsule:V:md", "Ring::md"]),
-      "Prices draws each book's head as its 44px mark thumb, his letter inside the shape (his word of 22 Nov 2026), priced and not yet priced alike, named by its shape, the Ring bare: " + JSON.stringify(heads8));
+    ok(up8 && JSON.stringify(heads8) === JSON.stringify(["Cube:I:md", "Droplet:G:md", "Lozenge:E:md", "Capsule Black 200:V:md", "Ring::md"]),
+      "Prices draws each book's head as its 44px mark thumb, his letter inside the shape (his word of 22 Nov 2026), priced and not yet priced alike, named by its shape (a variant by its name too, 18 Dec 2026), the Ring bare: " + JSON.stringify(heads8));
     /* the thumbs carry the hue of each book by its index (the Ring, a book with no mark, none) */
     const kinds8 = [...D8.querySelectorAll("#pPrices h2.pmark .amb-thumb--mark")].map((s) => ([...s.classList].find((c) => /^amb-kind-\d$/.test(c)) || ""));
     ok(JSON.stringify(kinds8) === JSON.stringify(["amb-kind-1", "amb-kind-2", "amb-kind-3", "amb-kind-4", ""]), "and each head's thumb carries its book's hue by its index, the Ring none: " + JSON.stringify(kinds8));
@@ -23466,7 +23467,7 @@ await (async () => {
     const pCard = D.getElementById("pCard");
     /* 17 Nov 2026, the move to Ambient (the third red fix): a book's pane is div.hprod, headed by its reward row (data-reward-book) or, with none, by h3.hbook named by the shape */
     const OF = { Cube: "salt", Droplet: "oil", Capsule: "rice" };
-    const pane = (shape) => [...pCard.querySelectorAll(".hprod")].find((x) => x.querySelector('[data-reward-book="' + OF[shape] + '"]') || x.querySelector('h3.hbook[aria-label="' + shape + '"]')) || null;
+    const pane = (shape) => [...pCard.querySelectorAll(".hprod")].find((x) => x.querySelector('[data-reward-book="' + OF[shape] + '"]') || x.querySelector('h3.hbook[aria-label="' + shape + '"], h3.hbook[aria-label^="' + shape + ' "]')) || null;   /* 18 Dec 2026: rice is named Capsule Black 200 */
     ok(await until(() => pane("Cube") && pane("Droplet") && pane("Capsule")), "a pane for every book on the card, the tiered and the rest");
     const look = (p) => ({ progress: p.querySelectorAll(".amb-settings__list li").length, lines: p.querySelectorAll("tbody tr").length,
       meter: p.querySelectorAll("progress.amb-meter").length, reward: p.querySelectorAll("[data-reward-book]").length });
@@ -23538,7 +23539,7 @@ await (async () => {
   const classes = new Set([...css.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1]).concat([...html.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(" "))));
   /* the rails' own names and the currency, which no table words, and the Worker's English for a moved list, which the page
      matches on an answer carrying no code */
-  const NAMES = new Set(["DuitNow Transfer", "DuitNow QR", "Touch 'n Go Business", "RM ", "prices moved"]);
+  const NAMES = new Set(["DuitNow Transfer", "DuitNow QR", "Touch 'n Go Business", "RM ", "prices moved"].concat(Object.values(P.PVAR)));   /* 18 Dec 2026: a variant's name (Black 200, Jelly 100) is the book's, served as data beside PSHAPE */
   const left = [...new Set(own)].filter((s) => / /.test(s) && /[A-Za-z]{2,}/.test(s) && !/^[.(<]|[=<>{}[\]]/.test(s) && !NAMES.has(s)
     && !/^[MLHVCAZ][\dMLHVCAZ. -]*$/.test(s) && !/^translate\(0 $|^\) scale\(1 -1\)$/.test(s)   /* a drawn shape's path data and a chart's transform are not words (17 Nov 2026) */
     && !(s.trim().split(/ +/).every((t) => /^[a-z][\w-]*$/.test(t)) && s.trim().split(/ +/).some((t) => /[-_]/.test(t) || classes.has(t))));
@@ -23877,7 +23878,9 @@ await (async () => {
   /* 18 Oct 2026: the master names no level, so the lock's list is the retired names kept as banned words and nothing in the master pins it */
   const tierNames = ["Ambassador", "Titanium", "Platinum", "Gold", "Silver"];
   /* the LIVE book's names (17 Dec 2026): a book opened after the frozen copy, flour, is on the list too */
-  const names = Object.values(JSON.parse(readFileSync(LIVE_BOOK, "utf8")).PRODUCTS || {}).filter((p) => !p.retired).map((p) => String(p.name).toLowerCase());
+  /* 18 Dec 2026: a variant (Rice Jelly 100) gives its family's word, once */
+  const names = [...new Set(Object.values(JSON.parse(readFileSync(LIVE_BOOK, "utf8")).PRODUCTS || {}).filter((p) => !p.retired)
+    .map((p) => { const n = String(p.name), v = p.variant; return (v && n.endsWith(" " + v) ? n.slice(0, -(v.length + 1)) : n).toLowerCase(); }))];
 
   /* ---- the lists ---- */
   ok(!/const TIER_NAMES=/.test(msrc) && tierNames.every((n) => WL.LEVEL_WORDS.includes(n.toLowerCase())) && WL.LEVEL_WORDS.includes("bronze"),
@@ -42137,10 +42140,11 @@ await (async () => {
   /* the footer keeps them apart: one figure a book, and their sum is NOT printed. A figure is read whole, so 5 unit is not
      found inside 35 unit, and against its own book's card, whose shape and size are the words a reader hears. */
   const qty = stmtQty(who);
-  const { PSHAPE: SHAPE82 } = await import("../stmt/page.js");
+  const { PSHAPE: SHAPE82, PVAR: VAR82 } = await import("../stmt/page.js");
   const num82 = (n) => String(+(+n).toFixed(2)).replace(".", "\\.");
   const unitRe = (n) => new RegExp("(^|[^0-9.,])" + num82(n) + "\\s*unit");
-  const bookRe = (p) => new RegExp("(^|[^A-Za-z])" + (SHAPE82[p] || SHAPE82._) + "\\s+" + num82(qty[p]) + "\\s*unit");
+  /* 18 Dec 2026: a variant's name leads its size (Capsule Black 200, 5 units) */
+  const bookRe = (p) => new RegExp("(^|[^A-Za-z])" + (SHAPE82[p] || SHAPE82._) + "\\s+" + (VAR82[p] ? VAR82[p] + ",\\s*" : "") + num82(qty[p]) + "\\s*unit");
   const each = Object.keys(qty);
   ok(each.length > 1, `${who} holds ${each.length} books on the statement`);
   ok(each.every((p) => bookRe(p).test(foot)),
@@ -47171,6 +47175,10 @@ await (async () => {
 section("17 Dec 2026: flour, the sixth book, and the chain's one-off road to open a book on the live Book");
 await (async () => {
   await (await import("./book-open.mjs")).run({ ok });
+})();
+section("18 Dec 2026: a book may have variants, rice's Black 200 and Jelly 100, each its own book drawn as its family's mark with its name beside it");
+await (async () => {
+  await (await import("./rice-variants.mjs")).run({ ok, pageWork });
 })();
 section("04 Dec 2026: a partner pays his schedule, never under COGS, on every book");
 await (async () => {

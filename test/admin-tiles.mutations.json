@@ -260,8 +260,8 @@
  {
   "name": "a book's chip has no hue",
   "file": "stmt/owner.js",
-  "find": "return amb.node(amb.kindChip(k,k.charAt(0).toUpperCase()+k.slice(1))); }",
-  "replace": "return amb.node(amb.chip(k.charAt(0).toUpperCase()+k.slice(1))); }"
+  "find": "return amb.node(amb.kindChip(k,bookWord(k))); }",
+  "replace": "return amb.node(amb.chip(bookWord(k))); }"
  },
  {
   "name": "a group of marks is laid out by the page again",

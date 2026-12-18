@@ -209,9 +209,9 @@ export async function run({ ok }) {
     ok(lim === wantLine && inSheet === wantLine && /^Five open orders is the most:/.test(lim) && O.MAX_OPEN === 5,
       "the limit is said in words off the code's own limit, in the Order tab and in the limit step, though six are open: " + JSON.stringify({ lim, inSheet }));
     const limRows = [...L.d.querySelectorAll("#osheet .amb-row")].map((r) => ({ shape: rowId(r), amount: t(r.querySelector(".amb-row__amount")), cancel: !!r.querySelector("button") }));
-    ok(limRows.length === 6 && limRows[0].shape === "Cube 2.5 units" && limRows.map((r) => r.shape).join("|") === "Cube 2.5 units|Lozenge 1 unit|Droplet 3 units|Capsule 1 unit|Cube 1 unit|Droplet 1 unit"
+    ok(limRows.length === 6 && limRows[0].shape === "Cube 2.5 units" && limRows.map((r) => r.shape).join("|") === "Cube 2.5 units|Lozenge 1 unit|Droplet 3 units|Capsule Black 200, 1 unit|Cube 1 unit|Droplet 1 unit"
       && limRows.map((r) => r.amount).join("|") === [270, 15, 115, 9, 100, 40].map(money).join("|") && limRows.filter((r) => r.cancel).length === 5 && !limRows[4].cancel,
-      "the limit step lists the open orders by mark, shape and amount, each with its own Cancel where the goods have not moved: " + JSON.stringify(limRows));
+      "the limit step lists the open orders by mark, shape and amount, rice named by its variant (18 Dec 2026), each with its own Cancel where the goods have not moved: " + JSON.stringify(limRows));
     cb.focus(); cb.click();
     const shL = sheet(L), osh = L.d.getElementById("osheet");
 /* 16 Nov 2026, the move to Ambient (place D): both Sheets are dialogs in the top layer, so the later one lies over the earlier */

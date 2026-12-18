@@ -170,8 +170,8 @@
 {
 "name": "the tile tells a reader nothing of its shape",
 "file": "stmt/page.js",
-"find": "w.appendChild(el('span','sr',pshape(product)+' '+words));",
-"replace": "w.appendChild(el('span','sr',words));"
+"find": "w.appendChild(el('span','sr',pshape(product)+' '+unitsOf(q,u)));",
+"replace": "w.appendChild(el('span','sr',unitsOf(q,u)));"
 },
 {
 "name": "the tile loses its mark",
@@ -182,7 +182,7 @@
 {
 "name": "a mark tells a reader the book's name",
 "file": "stmt/page.js",
-"find": "t.setAttribute('data-shape',pshape(product));",
+"find": "t.setAttribute('data-shape',shapeWord(product));",
 "replace": "t.setAttribute('data-shape',product);"
 },
 {
@@ -248,7 +248,7 @@
 {
 "name": "the tag names another book",
 "file": "stmt/owner.js",
-"find": "return amb.node(amb.kindChip(k, k.charAt(0).toUpperCase()+k.slice(1))); }\n",
+"find": "return amb.node(amb.kindChip(k, bookWord(k))); }\n",
 "replace": "return amb.node(amb.kindChip(k, 'Rice')); }\n"
 },
 {

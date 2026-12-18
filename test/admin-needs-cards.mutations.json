@@ -3,7 +3,7 @@
  {"name":"the why is back on the card","file":"stmt/owner.js","find":"title.appendChild(tp); c.appendChild(title);","replace":"title.appendChild(tp); c.appendChild(title); c.appendChild(el('p','amb-task__text',o.why||'why'));"},
  {"name":"the figure is not a stat of the card","file":"stmt/owner.js","find":"var f=el('div','amb-task__figures'), s=amb.node(amb.stat('Amount',rmShort(o.rm)));","replace":"var f=el('div','amb-task__figures'), s=el('span',null,rmShort(o.rm));"},
  {"name":"the book is its drawn mark","file":"stmt/owner.js","find":"if(o.mark) tp.appendChild(nBook(o.mark));","replace":"if(o.mark) tp.appendChild(bookMark(o.mark));"},
- {"name":"the tag names no book","file":"stmt/owner.js","find":"amb.kindChip(k, k.charAt(0).toUpperCase()+k.slice(1))","replace":"amb.kindChip(k, '')"},
+ {"name":"the tag names no book","file":"stmt/owner.js","find":"amb.kindChip(k, bookWord(k))","replace":"amb.kindChip(k, '')"},
  {"name":"the code is not in the mono face","file":"stmt/owner.js","find":"tp.appendChild(whoTag(el('span','need-who'+(CODE_RE.test(tt)?' need-who--code':''),tt),tt));","replace":"tp.appendChild(whoTag(el('span','need-who',tt),tt));"},
  {"name":"a reader hears the code alone","file":"stmt/owner.js","find":"if(tap) tp.setAttribute('aria-label', o.word+': '+[(o.head||'')+(o.who||'')+(o.rest||''), o.what].filter(Boolean).join(', '));","replace":"if(tap) tp.setAttribute('aria-label', tt);"},
  {"name":"the figure has its two places","file":"stmt/owner.js","find":"minimumFractionDigits:v%1?2:0,maximumFractionDigits:2","replace":"minimumFractionDigits:2,maximumFractionDigits:2"},

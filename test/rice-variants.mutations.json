@@ -1,0 +1,110 @@
+[
+ {
+  "name": "1 the registry names Jelly 100",
+  "file": "ledger/book.json",
+  "find": "\"name\": \"Rice Jelly 100\"",
+  "replace": "\"name\": \"Rice Jelly\""
+ },
+ {
+  "name": "2 PVAR loses Black 200",
+  "file": "stmt/page.js",
+  "find": "export const PVAR = { rice: \"Black 200\", ricejelly: \"Jelly 100\" };",
+  "replace": "export const PVAR = { ricejelly: \"Jelly 100\" };"
+ },
+ {
+  "name": "3 the server mark ignores the family",
+  "file": "stmt/page.js",
+  "find": "  const k = famOf(String(product || \"\").toLowerCase()), L = pletOf(k);\n",
+  "replace": "  const k = String(product || \"\").toLowerCase(), L = pletOf(k);\n"
+ },
+ {
+  "name": "3 the server thumb ignores the family",
+  "file": "stmt/page.js",
+  "find": "  const k = famOf(String(product || \"\").toLowerCase()), b = Object.keys(PSYM)",
+  "replace": "  const k = String(product || \"\").toLowerCase(), b = Object.keys(PSYM)"
+ },
+ {
+  "name": "3 the kit's chip ignores the family",
+  "file": "stmt/page.js",
+  "find": "if (fam && Object.prototype.hasOwnProperty.call(fam, book)) book = fam[book]; ",
+  "replace": ""
+ },
+ {
+  "name": "3 the Counter is told no family",
+  "file": "stmt/page.js",
+  "find": ".replace(\"__PFAM__\", JSON.stringify(PFAM))",
+  "replace": ".replace(\"__PFAM__\", \"{}\")"
+ },
+ {
+  "name": "4 a card's caption leaves the variant out",
+  "file": "stmt/page.js",
+  "find": "  if (v) said = v + \", \" + said;\n",
+  "replace": ""
+ },
+ {
+  "name": "5 Jelly 100 at 4 moves",
+  "file": "engine/rules.mjs",
+  "find": "fixed:{\"1\":20,\"4\":75,\"7\":100}",
+  "replace": "fixed:{\"1\":20,\"4\":76,\"7\":100}"
+ },
+ {
+  "name": "5 Jelly 100 in any number",
+  "file": "engine/rules.mjs",
+  "find": " grid:{min:1, step:1, max:70, only:[1,4,7,14,21,28,35,42,49,56,63,70]}",
+  "replace": " grid:{min:1, step:1, max:70}"
+ },
+ {
+  "name": "6 a Prices head draws no name",
+  "file": "stmt/page.js",
+  "find": "    var v=pvar(product); if(v) h.appendChild(el('span','pmark__name',v));",
+  "replace": ""
+ },
+ {
+  "name": "6 the Counter's thumb ignores the family",
+  "file": "stmt/page.js",
+  "find": "var NS='http://www.w3.org/2000/svg', k=pfam(product), b=COINB.indexOf(k)",
+  "replace": "var NS='http://www.w3.org/2000/svg', k=String(product||'').toLowerCase(), b=COINB.indexOf(k)"
+ },
+ {
+  "name": "6 an order's title leaves the variant out",
+  "file": "stmt/page.js",
+  "find": "  function bookUnits(product,q,u){ var v=pvar(product), w=unitsOf(q,u); return v?v+', '+w:w; }",
+  "replace": "  function bookUnits(product,q,u){ return unitsOf(q,u); }"
+ },
+ {
+  "name": "7 Salt Admin's word is the book id",
+  "file": "stmt/owner.js",
+  "find": "f=pfam(k), v=pvar(k); return f.charAt(0).toUpperCase()+f.slice(1)+(v?' '+v:''); }",
+  "replace": "f=k, v=''; return f.charAt(0).toUpperCase()+f.slice(1)+(v?' '+v:''); }"
+ },
+ {
+  "name": "7 a Desk sentence keeps the variant's Desk name",
+  "file": "stmt/owner.js",
+  "find": "    return noVariant(text).replace(BOOKS,",
+  "replace": "    return String(text==null?'':text).replace(BOOKS,"
+ },
+ {
+  "name": "8 the Desk counts every book for a hue",
+  "file": "master/salt_command.html",
+  "find": "function prodKind(pr){const n=PROD_ORDER.filter(p=>prodFam(p)===p).indexOf(prodFam(pr))+1;",
+  "replace": "function prodKind(pr){const n=PROD_ORDER.indexOf(pr)+1;"
+ },
+ {
+  "name": "9 a variant goes last in PROD_ORDER",
+  "file": "tools/product.mjs",
+  "find": "  if (of) b.PROD_ORDER.splice(b.PROD_ORDER.indexOf(familyOf(b, of).filter((p) => p !== id).pop()) + 1, 0, id);\n  else b.PROD_ORDER.push(id);",
+  "replace": "  b.PROD_ORDER.push(id);"
+ },
+ {
+  "name": "9 a family's first book is removed under its variant",
+  "file": "tools/product.mjs",
+  "find": "  if (kin.length) die(",
+  "replace": "  if (false) die("
+ },
+ {
+  "name": "9 put leaves the family's names",
+  "file": "tools/book-open.mjs",
+  "find": "  if (reg.kin) for (const [q, f] of Object.entries(reg.kin)) {",
+  "replace": "  if (false) for (const [q, f] of Object.entries(reg.kin || {})) {"
+ }
+]

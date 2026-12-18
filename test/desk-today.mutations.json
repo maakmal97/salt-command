@@ -46,8 +46,8 @@
   },
   {
     "name": "T4.1 the kind off by one",
-    "find": "function prodKind(pr){const n=PROD_ORDER.indexOf(pr)+1;",
-    "replace": "function prodKind(pr){const n=PROD_ORDER.indexOf(pr)+2;"
+    "find": "function prodKind(pr){const n=PROD_ORDER.filter(p=>prodFam(p)===p).indexOf(prodFam(pr))+1;",
+    "replace": "function prodKind(pr){const n=PROD_ORDER.filter(p=>prodFam(p)===p).indexOf(prodFam(pr))+2;"
   },
   {
     "name": "T4.2 the hue on the chip's style",

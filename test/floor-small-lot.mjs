@@ -139,7 +139,7 @@ export async function run({ ok }) {
     "L3: an undated lot passes the day, as before, and is taken last: 1 of pB and 9 of pU at MYR 40, MYR 42: " + J(uDay && [uDay.rid, uDay.rate, uDay.lots]));
 
   /* L4: the rule itself */
-  ok(J(RULES.COST_MIN) === J({ salt: 12.5, oil: 5, candy: 10, rice: 100, gas: 1, flour: 6.25 }), "L4: COST_MIN is his figures, typed per book in the rules (oil 10 to 5 and flour 6.25, his word of 17 Dec 2026): " + J(RULES.COST_MIN));
+  ok(J(RULES.COST_MIN) === J({ salt: 12.5, oil: 5, candy: 10, rice: 100, ricejelly: 7, gas: 1, flour: 6.25 }), "L4: COST_MIN is his figures, typed per book in the rules (oil 10 to 5 and flour 6.25, his word of 17 Dec 2026; Jelly 100 7, his word of 18 Dec 2026): " + J(RULES.COST_MIN));
 
   /* L5: the page against the module, on the frozen book with candy's two newest lots added and a master rendered from it */
   const tmp = join(REPO, "test", "tmp", "small-lot-" + process.pid + "-" + Date.now());
