@@ -97,6 +97,13 @@ the file. Each is sealed as an account is, around an empty bundle, its password 
 `pwMaster` and in the clear under its USERNAME in `_passwords.json`, a spare having no code yet; once
 bound it stays there, and a `make_statements` retry and Send look under the username after the code.
 `tools/update.mjs` warns with that line when fewer than ten are free.
+**Since 18 Dec 2026 the cloud tops them up** (the laptop was lost on 17 Dec; his pick "Accounts first"): the day's export in
+`cloud-commit.yml` runs `node tools/stmt-account.mjs --pool --if-low` after its own commit, so no Add ID waits uncommitted, and
+before the deploy and the publish, which carry the new spares in the same run. `--if-low` stands down while ten or more are free, so
+a batch is minted about once a month. It needs `STMT_KEY` and `STMT_MASTER` both as repository secrets, the master saved by him in
+the repo's settings; without the master the step says so and mints none, and Salt Admin's Accounts card stays. No
+`_secrets.json` exists there and no plain password is written: each spare's password lives only as its `pwMaster`, which Salt Admin
+opens. A failure puts the checkout back and never stops the run. A dispatch with `mint_pool` tops up at once, whatever the count.
 **The fold binds them, never Salt Admin**: at Add ID a registration takes the next free spare as its
 username (`registerAccounts` in `tools/fold.mjs`, one line in `_users.json`, no key needed), and the
 publish in the same run seals the live statement and price list into it, so a walk-in signs in within
@@ -350,7 +357,7 @@ has lost his asks for it again, and it is read back from `_passwords.json`.
 | Secret | Laptop | Cloud | What it does |
 |---|---|---|---|
 | `STMT_KEY` | `statements\_secrets.json`, `"key"` | GitHub Actions secret `STMT_KEY` | Derives every customer's content key. The same string in both places. **Lose it and every account is re-issued.** |
-| `STMT_MASTER` | `statements\_secrets.json`, `"master"` | Cloudflare secret on the site | His override. The Worker compares it; the laptop wraps the key under it at issue time. |
+| `STMT_MASTER` | `statements\_secrets.json`, `"master"` | Cloudflare secret on the site; since 18 Dec 2026 also the GitHub Actions secret `STMT_MASTER`, saved by him, read only by the day's export to top up the spare accounts | His override. The Worker compares it; the laptop wraps the key under it at issue time, and the export wraps each new spare's key under it. |
 | the passwords | `statements\<YYYY-MM>\_passwords.json` | sealed under `STMT_MASTER` as `pwMaster`, served only behind Access | One per customer, one live month. In the clear on the laptop alone (v688), and since v710 no message carries one at all. |
 | a sign-in link | nowhere | KV `ot:<sha256(token)>`, 3 days (7 until his D1), one use | The content key wrapped under a token his page mints (v710). The token is stored nowhere, so the record opens only for whoever holds the link. Its page asks which account first (`peek`, spending nothing) and spends it on Continue; spent, the record answers the nonce of the page that spent it for two minutes (`RETRY_TTL`), its peek included, so a lost answer is tried again, from a reload of that tab too, and a second device is refused (S3 3.3). Continue also remembers the phone with the door's own split key, and the message says so and names the username (S3 3.4, his D1). |
 | a remembered phone | nowhere | KV `rem:<sha256(token)>`, 30 days from the last open (S3 3.6; from the tick until then) | The content key wrapped under a key that never leaves that browser (v692). Filed under the token's hash since S3 3.1, so a copy of the store names no token; a record filed the old way is re-filed on its next open, keeping the end it had, thirty days from its tick, and never sliding, so a copy taken before then dies on time (S3 fix). |
