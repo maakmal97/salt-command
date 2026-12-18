@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1627",
+  "d": "18 Dec 2026",
+  "t": "SPARE COUNTER ACCOUNTS MADE IN THE CLOUD",
+  "n": [
+   "<b>No laptop needed.</b> The day's export now tops the spare Counter accounts up to fifty whenever fewer than ten are free, so a new Add ID always has an account to take.",
+   "<b>Needs the passphrase in GitHub.</b> It runs once STMT_MASTER is saved as a repository secret; until then it says so in the run and mints none.",
+   "<b>No plain password is written.</b> Each spare's password is kept only sealed under the passphrase, which Salt Admin opens; the account mint for an ID with no spare stays off in the cloud.",
+   "<b>Top up now.</b> A cloud-commit dispatch with mint_pool tops up at once, whatever the count. Salt Admin's low-spares line says to read that run if the card stays."
+  ]
+ },
+ {
   "v": "v1626",
   "d": "18 Dec 2026",
   "t": "EACH WEEK'S FORECAST KEPT AND SCORED",
