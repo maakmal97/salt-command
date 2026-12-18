@@ -1,8 +1,8 @@
 [
   {
     "name": "M1 the card gives no reason",
-    "find": "esc(SNAPSHOT_ENGINE.marketWhy(m))",
-    "replace": "''"
+    "find": "esc(SNAPSHOT_ENGINE.marketWhy(m))+'</div>'\n    +'<div class=\"dsc\">Median at 1 unit: '",
+    "replace": "''+'</div>'\n    +'<div class=\"dsc\">Median at 1 unit: '"
   },
   {
     "name": "M1 the log keeps two days, not fourteen",
@@ -11,23 +11,23 @@
   },
   {
     "name": "M2.1 the card always offers Switch on",
-    "find": "(sw?adminLink('market/off','Switch off'):adminLink('market/on','Switch on'))",
-    "replace": "adminLink('market/on','Switch on')"
+    "find": "' today.</div>'\n    +'<div class=\"dmt2\">'+(sw?adminLink('market/off','Switch off'):adminLink('market/on','Switch on'))",
+    "replace": "' today.</div>'\n    +'<div class=\"dmt2\">'+adminLink('market/on','Switch on')"
   },
   {
     "name": "M2.2 the card always offers Switch off",
-    "find": "(sw?adminLink('market/off','Switch off'):adminLink('market/on','Switch on'))",
-    "replace": "adminLink('market/off','Switch off')"
+    "find": "' today.</div>'\n    +'<div class=\"dmt2\">'+(sw?adminLink('market/off','Switch off'):adminLink('market/on','Switch on'))",
+    "replace": "' today.</div>'\n    +'<div class=\"dmt2\">'+adminLink('market/off','Switch off')"
   },
   {
     "name": "M3.1 every size gets a Use link",
-    "find": "(r.suggest?adminLink(",
-    "replace": "(true?adminLink("
+    "find": "(r.suggest?(x=>adminLink(",
+    "replace": "(true?(x=>adminLink("
   },
   {
     "name": "M3.1 the Use link carries the Median, not the profit-best",
-    "find": "'anchor/'+r.q+'/'+r.best",
-    "replace": "'anchor/'+r.q+'/'+r.median"
+    "find": "(r.point!=null?r.point:r.best):'')",
+    "replace": "(r.median):'')"
   },
   {
     "name": "M3.2 the tap line is gone",

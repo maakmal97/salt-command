@@ -168,7 +168,7 @@ export async function run({ ok, pageWork }) {
     /* 17 Nov 2026, the move to Ambient (the older reds): the party is Ambient's task kind (.apparty), and the cards of the Desk's own queue (.apqueued) are not drafts to read */
     const text = [...p.d.querySelectorAll(".apcard:not(.apqueued)")].map((c) => c.querySelector(".apverb").textContent + "|" + c.querySelector(".apparty").textContent.trim());
     const flags = [...p.d.querySelectorAll(".apcard:not(.apqueued) .apflag")].map((f) => f.textContent);
-    ok(text.length === 3 && text[0].startsWith("Market move off|Median Price") && text[1].startsWith("Market move on|") && text[2] === "Median point, 1 unit, RM 130.00|Median Price" && flags.some((f) => /Median at 1 unit goes from RM 120 to RM 130/.test(f)) && flags.some((f) => /Outside the band/.test(f)),
+    ok(text.length === 3 && text[0].startsWith("Demand and stock off|Median Price") && text[1].startsWith("Demand and stock on|") && text[2] === "Median point, 1 unit, RM 130.00|Median Price" && flags.some((f) => /Median at 1 unit goes from RM 120 to RM 130/.test(f)) && flags.some((f) => /Outside the band/.test(f)),
       "Approve names a market edit in his words, from the figures he sent, with the drafter's two flags: " + JSON.stringify([text, flags.slice(0, 2)]));
   }
 

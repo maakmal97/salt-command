@@ -9128,7 +9128,8 @@ export const OWNER_JS = `
   }
   var ENTRY_WORD={SELL:'Sale', BUY:'Purchase', AMEND:'Correction', TIER:'Their %',REPAY:'Repayment', RENAME:'Name or place change', REDEEM:'Reward', PRICE:'Price change', PLACE:'Map placement', PARTNER:'Partner', OBS:'Reminder', GIFT:'Gift', COUNT:'Stock count', ADDID:'New customer', LOAN:'Loan', EDIT:'Edit'};
   /* 11 Nov 2026: an edit of the market is named by its kind and, for a point, the figures he sent */
-  var MARKET_WORD={marketOff:'Market move off', marketOn:'Market move on', anchor:'Median point'};
+  /* 18 Dec 2026 (the dynamic Median; Opus's M4): the switch is demand and stock from the rule's since, the day this ships, so its card says so */
+  var MARKET_WORD={marketOff:'Demand and stock off', marketOn:'Demand and stock on', anchor:'Median point'};
   /* 01 Dec 2026 (the Vendors plan, Part 3): a note on a party and a delivery mark on a lot are Approve's Note and Delivery, as the canvas's journal says them (one word a spot) */
   var CONTACT_WORD={partyNote:'Note', lotMark:'Delivery'};
   function contactKind(d){ var r=d&&d.collection==='edit'&&d.row; return r&&Object.prototype.hasOwnProperty.call(CONTACT_WORD,r.kind)?r.kind:''; }
@@ -10484,10 +10485,17 @@ export const OWNER_JS = `
     var m=mkt.market, waits=mkt.marketWaiting||[];
     if(!m){ box.appendChild(sFoot('Salt has no market move to set.')); return; }
     var swWait=waits.some(function(k){ return k.kind!=='anchor'; }), ptWait=waits.filter(function(k){ return k.kind==='anchor'; });
-    var g=sGroup(null), list=g.list, srow=sSwitchRow('Market move','market.switch',null,!!m.on), sw=srow.sw; sw.disabled=swWait;
+    /* 18 Dec 2026 (the dynamic Median, his decision of 13 Dec): from its first day the switch is demand and stock alone, the base follows lots either way */
+    var dy=m.dynamic&&+m.dynamic.one>0&&+m.dynamic.f>0?m.dynamic:null;
+    var g=sGroup(null), list=g.list, srow=sSwitchRow(dy?'Demand and stock':'Market move','market.switch',null,!!m.on), sw=srow.sw; sw.disabled=swWait;
     list.appendChild(sLi(srow));
     var today=el('div','amb-setting'); today.appendChild(el('span','amb-setting__name',swWait?'Waiting under Approve.':m.why||(m.on?'On.':'Off: salt is at the plain Median Price.')));
     today.setAttribute('data-market-today',''); list.appendChild(sLi(today));
+    if(dy){
+      var sc=el('div','amb-setting'); sc.setAttribute('data-market-scale','');
+      sc.appendChild(el('span','amb-setting__name','1 unit '+rm(+dy.one)+' before rounding. Every size x '+(+dy.f).toFixed(3)+'.'));
+      list.appendChild(sLi(sc));
+    }
     /* 13 Nov 2026 (version 3): on the days the price test runs it is said under the move, so the move is never unseen */
     var pt=mkt.test;
     if(pt&&+pt.q>0&&isFinite(+pt.rm)){
@@ -10495,11 +10503,13 @@ export const OWNER_JS = `
       tr0.appendChild(el('span','amb-setting__name','Price test: '+rmShort(Math.abs(+pt.rm))+(+pt.rm>=0?' up':' down')+' at '+units(pt.q)+', week '+(+pt.week)+' of '+(+pt.weeks)));
       list.appendChild(sLi(tr0));
     }
-    g.appendChild(sFoot('Salt moves within 15 points under and 20 over the Median Price, 5 a day, by what stock says.'));
+    g.appendChild(sFoot(dy?'Salt follows lot cost over 28 days. Demand and stock each add up to RM 15 at 1 unit on unusual days.':'Salt moves within 15 points under and 20 over the Median Price, 5 a day, by what stock says.'));
     box.appendChild(g);
     sw.addEventListener('click',function(){
       var on=!!m.on; sw.checked=on;
-      ownerAsk(sw,'market:switch',{title:on?'Switch the market move off?':'Switch the market move on?', plain:true,
+      ownerAsk(sw,'market:switch',dy?{title:on?'Switch demand and stock off?':'Switch demand and stock on?', plain:true,
+        say:[on?'Demand and stock stop adding at the next publish. The base still follows lots.':'Demand and stock add again from the next publish.','You approve it next, under Approve.'], go:on?'Switch off':'Switch on', keep:'Not now'}
+        :{title:on?'Switch the market move off?':'Switch the market move on?', plain:true,
         say:[on?'Salt goes back to the plain Median Price at the next publish.':'It climbs from nought, 5 points a day at most.','You approve it next, under Approve.'], go:on?'Switch off':'Switch on', keep:'Not now'}).then(function(yes){
         if(!yes) return;
         marketSend({at:new Date().toISOString(), kind:on?'marketOff':'marketOn', product:'salt'}, today.firstChild);
@@ -10507,6 +10517,7 @@ export const OWNER_JS = `
     });
     /* the re-anchor form */
     box.appendChild(el('h3','amb-section','Re-anchor the Median'));
+    if(dy){ var hint=sFoot('A point is your price on a day at scale 1, when 1 unit is RM 125. The scale moves it each day with every size.'); hint.setAttribute('data-market-hint',''); box.appendChild(hint); }
     var sizes=(mkt.marketSizes||[]).slice();
     if(mktForm.q&&sizes.indexOf(+mktForm.q)<0) sizes.push(+mktForm.q);
     var sel=actOn(el('select'),'market.size'), price=actOn(el('input','amb-input'),'market.price');
@@ -10541,7 +10552,7 @@ export const OWNER_JS = `
     if(ptWait.length) box.appendChild(sFoot('A point waits under Approve; send another once it is decided.'));
     var pts=mkt.marketPoints||[];
     if(pts.length){
-      var pg=sGroup('Points you have set');
+      var pg=sGroup(dy?'Points you have set, at scale 1':'Points you have set');
       pts.forEach(function(p){
         var r=sRead(units(p.q)+', '+rm(p.price)+', from '+p.from+(p.outside?'. Outside the band: '+p.outside.why:'')); r.setAttribute('data-market-point',String(p.q));
         pg.list.appendChild(sLi(r));

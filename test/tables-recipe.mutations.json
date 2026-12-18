@@ -2,8 +2,8 @@
  {
   "name": "T1 a data table is no Ambient table (re-aimed 17 Dec 2026, K12: salt-ds's table recipe left the Desk for Ambient's)",
   "file": "master/salt_command.html",
-  "find": "<table class=\"amb-table fintab istmt\" id=\"mkLog\">",
-  "replace": "<table class=\"fintab istmt\" id=\"mkLog\">"
+  "find": "<table class=\"amb-table fintab istmt\" id=\"mkLog\"><thead><tr><th class=\"l\">Day</th><th>Move</th>",
+  "replace": "<table class=\"fintab istmt\" id=\"mkLog\"><thead><tr><th class=\"l\">Day</th><th>Move</th>"
  },
  {
   "name": "T2 the layer restates a bare cell's material (re-aimed 17 Dec 2026, K12: salt-ds's table recipe left the Desk for Ambient's)",

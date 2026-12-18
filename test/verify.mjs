@@ -47267,6 +47267,10 @@ section("08 Dec 2026: the interim Hold, a Median point he typed holds his price 
 await (async () => {
   await (await import("./median-hold.mjs")).run({ ok });
 })();
+section("18 Dec 2026: the dynamic Median (S3b): the 28-day lot blend, demand from +20%, stock against its usual, the whole band scaled");
+await (async () => {
+  await (await import("./median-dynamic.mjs")).run({ ok });
+})();
 
 section("10 Nov 2026: a price he types outside salt's band is asked once, then stands as a marked one-off (Ask D)");
 await (async () => {
@@ -49284,6 +49288,11 @@ await (async () => {
 section("13 Nov 2026: the price band's customers on the Desk, the price test, the calendar, the new buyers and the habits");
 await (async () => {
   await (await import("./desk-customers.mjs")).run({ ok });
+})();
+
+section("18 Dec 2026: the dynamic Median where he reads it, the Desk's Median today, Salt Admin's Demand and stock, the drafter's words and the test's end");
+await (async () => {
+  await (await import("./median-dynamic-show.mjs")).run({ ok, pageWork });
 })();
 
 section("16 Nov 2026: one look on every Salt surface, panes apart, one shadow, the bar over what scrolls, the bar of places");

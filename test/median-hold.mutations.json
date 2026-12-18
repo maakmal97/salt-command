@@ -2,8 +2,8 @@
   {
     "name": "a typed point is struck on the lot's COGS Floor again",
     "file": "engine/pricing.mjs",
-    "find": "if(q>0&&pr>0&&isFinite(pr))by[q.toFixed(4)]=[q,pr/q/s];",
-    "replace": "if(false)by[q.toFixed(4)]=[q,pr/q/s];"
+    "find": "if(q>0&&pr>0&&isFinite(pr))by[q.toFixed(4)]=[q,pr/q/s0];",
+    "replace": "if(false)by[q.toFixed(4)]=[q,pr/q/s0];"
   },
   {
     "name": "the Floor no longer holds the Median",

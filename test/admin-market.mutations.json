@@ -8,7 +8,7 @@
  {"name":"market/off asks when the move is already off","file":"stmt/owner.js","find":"(r.kind==='off')===mkt.market.on","replace":"(r.kind==='off')!==mkt.market.on"},
  {"name":"an anchor address leaves the form empty","file":"stmt/owner.js","find":"mktForm={q:String(q),price:String(price)};","replace":"mktForm={q:'',price:''};"},
  {"name":"the switch always sends Off","file":"stmt/owner.js","find":"kind:on?'marketOff':'marketOn'","replace":"kind:'marketOff'"},
- {"name":"the switch sends without asking","file":"stmt/owner.js","find":"ownerAsk(sw,'market:switch',{title:","replace":"Promise.resolve(true)||ownerAsk(sw,'market:switch',{title:"},
+ {"name":"the switch sends without asking","file":"stmt/owner.js","find":"ownerAsk(sw,'market:switch',dy?{title:","replace":"Promise.resolve(true)||ownerAsk(sw,'market:switch',dy?{title:"},
  {"name":"a waiting switch does not say so","file":"stmt/owner.js","find":"swWait?'Waiting under Approve.'","replace":"swWait?''"},
  {"name":"a waiting switch stays live","file":"stmt/owner.js","find":"sw.disabled=swWait;","replace":"sw.disabled=false;"},
  {"name":"the form sends another price","file":"stmt/owner.js","find":"q:+sel.value, price:p}, answer)","replace":"q:+sel.value, price:p+5}, answer)"},
