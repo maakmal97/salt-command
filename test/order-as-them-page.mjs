@@ -89,6 +89,8 @@ export async function run({ ok, pageWork }) {
     sb.scrollTop = 300;
     p.d.querySelector("[data-k='mode:1']").click(); await p.work.quiet();
     ok(sb.scrollTop === 300, "B12 a choice tapped on the sheet keeps it where it was scrolled, never back at its top: " + sb.scrollTop);
+    /* 19 Dec 2026: Use my location stands on a customer's own delivery; on Order as them his phone is not where they are, so it is not drawn */
+    ok(!!p.d.getElementById("spAdd") && !p.d.getElementById("spHere"), "Order as them offers Add a spot and no Use my location: his phone's location is not theirs");
     /* a delivery is a name and an address through Add a spot (kept for this order alone on his device) */
     p.d.getElementById("spAdd").click(); await p.work.quiet();
     for (const [id, v] of [["spName", "Orlen"], ["spAddr", "5 Jalan Orlen, Taman Contoh"]]) { const x = p.d.getElementById(id); x.value = v; x.dispatchEvent(new p.w.Event("input", { bubbles: true })); }

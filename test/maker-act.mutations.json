@@ -18,12 +18,6 @@
   "replace": "quiet=mk('No reply needed','order.reply')"
  },
  {
-  "name": "B2 the quick replies lose their key, so two in one card share an act and nothing tells them apart (the table is unchanged)",
-  "file": "stmt/owner.js",
-  "find": "makerButton(quick,[line,'order.quick-reply',i],function(){ text.value=line;",
-  "replace": "makerButton(quick,[line,'order.quick-reply'],function(){ text.value=line;"
- },
- {
   "name": "C1 an act is renamed in the page and not in the table",
   "file": "stmt/owner.js",
   "find": "aBtn('Mark as sent','amb-action','acct.sent')",

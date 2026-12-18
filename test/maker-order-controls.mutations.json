@@ -88,5 +88,17 @@
   "file": "stmt/owner.js",
   "find": "done===undefined?'Another action is still sending. Send it again in a moment.':",
   "replace": ""
+ },
+ {
+  "name": "19 Dec 2026: the kept lines are left on the phone",
+  "file": "stmt/owner.js",
+  "find": "  try{ localStorage.removeItem(MAKER_QUICK_GONE); }catch(e){}",
+  "replace": ""
+ },
+ {
+  "name": "19 Dec 2026: Save this line comes back in an order's conversation",
+  "file": "stmt/owner.js",
+  "find": "    var quiet=mk('No reply needed','order.no-reply'), toOrder=",
+  "replace": "    var keep=mk('Save this line','order.quick-keep'), quiet=mk('No reply needed','order.no-reply'), toOrder="
  }
 ]

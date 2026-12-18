@@ -276,4 +276,62 @@ export async function run({ ok }) {
     const env = posted[0] && posted[0].pin, got = env && typeof env === "object" ? await open(pair.privateKey, env, "salt-pin v1") : null;
     ok(got && got.lat === 3.0738 && got.lng === 101.7255 && got.src === "link" && got.label === "Work", "and Place seals the link's point with the spot's name: " + JSON.stringify(got));
   } finally { E.w.close(); }
+  /* 19 Dec 2026 (his word: "a send your location or use your location for customer choosing delivery"): Use my location on the delivery itself, one tap,
+     standing as this order's spot alone and sealed at Place like any spot; nothing of it is kept on the phone */
+  const H = await drive(pub, { latitude: 3.1569, longitude: 101.7123, accuracy: 9 });
+  try {
+    const { d, w, posted, asked } = H;
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click();
+    const here = d.getElementById("spHere"), add = d.getElementById("spAdd");
+    ok(!!here && here.textContent === W.EN["sh.pinHere"] && !!add && (here.compareDocumentPosition(add) & w.Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+      && d.getElementById("oGo").getAttribute("aria-disabled") === "true",
+      "choosing Deliver offers Use my location at once, before Add a spot, and Review waits for a spot");
+    here?.click();
+    ok(await wait(() => d.getElementById("oGo").getAttribute("aria-disabled") !== "true") && asked.length === 1 && asked[0].maximumAge === 0,
+      "one tap reads the phone once, fresh, and lets Review go: " + JSON.stringify(asked));
+    const picked = d.querySelector('#osheet input[name="ospot"]:checked'), row = picked && picked.closest(".ospot");
+    ok(!!row && row.textContent.includes(W.EN["sp.hereName"]) && row.textContent.includes(W.EN["sp.once"]) && d.getElementById("spHereSay")?.textContent === W.EN["sh.pinOk"]
+      && !w.localStorage.getItem("salt-spots:" + U),
+      "the point stands as My location, this order only, picked, said ready, and no spot is kept on the phone: " + JSON.stringify([row && row.textContent, w.localStorage.getItem("salt-spots:" + U)]));
+    d.getElementById("spHere")?.click();
+    await wait(() => asked.length === 2 && d.getElementById("spHere") && !d.getElementById("spHere").disabled);
+    ok(d.querySelectorAll('#osheet input[name="ospot"]').length === 1, "a second tap reads it again in its place, never a second row");
+    d.getElementById("oGo")?.click(); d.getElementById("oPlace")?.click();
+    await wait(() => posted.length === 1);
+    const env = posted[0] && posted[0].pin, got = env && typeof env === "object" ? await open(pair.privateKey, env, "salt-pin v1") : null;
+    ok(got && got.lat === 3.1569 && got.lng === 101.7123 && got.src === "gps" && got.label === W.EN["sp.hereName"] && !JSON.stringify(posted[0]).includes("101.7123")
+      && posted[0].place === W.EN["sp.hereName"],
+      "and Place seals the point to his key, nothing of it in the clear: " + JSON.stringify(got));
+  } finally { await new Promise((r) => setTimeout(r, 80)); H.w.close(); }
+  const N = await drive(pub, null);
+  try {
+    const { d } = N;
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click();
+    d.getElementById("spHere")?.click();
+    ok(await wait(() => d.getElementById("spHereSay")?.textContent === W.EN["sh.pinNo"]) && !d.querySelector('#osheet input[name="ospot"]')
+      && d.getElementById("oGo").getAttribute("aria-disabled") === "true",
+      "a phone that will not share its location says so on the delivery, picks nothing, and Review waits");
+  } finally { N.w.close(); }
+  /* Fable's review: the phone may answer up to 20 s after the tap, so the answer lands only where it was asked: never as the point of a spot's
+     editor opened meanwhile (it would be kept on the phone with that spot), and never on another sheet opened since */
+  const L = await drive(pub, null);
+  try {
+    const { d, w } = L;
+    let yes = null;
+    Object.defineProperty(w.navigator, "geolocation", { configurable: true, value: { getCurrentPosition(okf) { yes = okf; } } });
+    const answer = () => { const f = yes; yes = null; if (f) f({ coords: { latitude: 3.1569, longitude: 101.7123, accuracy: 9 } }); };
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click();
+    d.getElementById("spHere")?.click();
+    d.getElementById("spAdd")?.click(); await wait(() => !!d.getElementById("spName"));
+    answer(); await new Promise((r) => setTimeout(r, 30));
+    ok(!!d.getElementById("spName") && !d.getElementById("oPinOff") && !d.getElementById("osheet").textContent.includes(W.EN["sh.pinOk"]),
+      "an answer that comes while a spot's editor is open sets no point there: " + !!d.getElementById("oPinOff"));
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click();
+    d.getElementById("spHere")?.click();
+    await startAt(d); d.querySelector('#osheet [data-k="mode:1"]').click();
+    answer(); await new Promise((r) => setTimeout(r, 30));
+    ok(!d.querySelector('#osheet input[name="ospot"]') && !d.getElementById("spHereSay") && d.getElementById("spHere") && !d.getElementById("spHere").disabled
+      && d.getElementById("oGo").getAttribute("aria-disabled") === "true",
+      "an answer asked on a sheet since closed picks nothing on the new one: " + [!!d.querySelector('#osheet input[name="ospot"]'), d.getElementById("spHereSay")?.textContent].join());
+  } finally { L.w.close(); }
 }

@@ -1012,7 +1012,8 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
       try { hoursCfg = await env.STMT.get(HOURS_KEY, "json"); } catch (e) { hoursCfg = null; }
       withWaited(orders, hoursCfg, readAt);
       const roadFactor = typeof drafts.roadFactor === "number" && drafts.roadFactor > 0 ? drafts.roadFactor : null;
-      return json({ ok: true, orders, drafts: drafts.drafts || [], refused: drafts.refused || [], queue: queue.entries, unreadable, trips, sameDay, rows, roadFactor, readAt: new Date(readAt).toISOString(), refunds: drafts.refunds && typeof drafts.refunds === "object" ? drafts.refunds : {},
+      const deliveryFee = deliveryRate(drafts.deliveryFee);
+      return json({ ok: true, orders, drafts: drafts.drafts || [], refused: drafts.refused || [], queue: queue.entries, unreadable, trips, sameDay, rows, roadFactor, deliveryFee, readAt: new Date(readAt).toISOString(), refunds: drafts.refunds && typeof drafts.refunds === "object" ? drafts.refunds : {},
         ...(typeof drafts.tripsError === "string" || !Array.isArray(drafts.trips) ? { tripsError: drafts.tripsError || "Orders of several books could not be read." } : {}) });
     }
     if (op.kind === "queue") {
@@ -1154,6 +1155,16 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
 
 /** 20 Oct 2026 (his answer): each real placed order's minutes waited in Counter hours at a read, for Salt Admin's meter; an order the
  *  hours cannot measure keeps the wall clock on his page. Practice orders and every other stage are left as they are. */
+/* 19 Dec 2026 (his word: "RM 2 per km x 2 for a return trip"): THE RATE CHARGE BY DISTANCE WORKS WITH, off the Desk's read (RULES.delivery),
+   passed on to Salt Admin only whole: a positive rate a km, whole trips of one or more, a positive step, a minimum of nought or more, and a cap
+   at or over the minimum or none. Anything else is null, and the Agree step's button then says the rate did not come rather than guess one. */
+export function deliveryRate(df) {
+  const num = (x) => typeof x === "number" && isFinite(x);
+  return df && typeof df === "object" && num(df.rmPerKm) && df.rmPerKm > 0 && Number.isInteger(df.trips) && df.trips >= 1 && num(df.roundTo) && df.roundTo > 0
+    && num(df.minRm) && df.minRm >= 0 && (df.maxRm === null || num(df.maxRm) && df.maxRm >= df.minRm)
+    ? { rmPerKm: df.rmPerKm, trips: df.trips, roundTo: df.roundTo, minRm: df.minRm, maxRm: df.maxRm } : null;
+}
+
 export function withWaited(orders, hoursCfg, now) {
   for (const o of orders || []) if (o && o.status === "placed" && !o.test) {
     try { const w = openMinutes(hoursCfg, Date.parse(o.at), now); if (Number.isFinite(w)) o.waitedOpen = Math.floor(w); } catch (e) { /* the wall clock stands */ }

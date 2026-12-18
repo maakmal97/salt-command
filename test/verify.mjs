@@ -36623,7 +36623,7 @@ await (async () => {
   }
 })();
 
-section("S11 11.6: his saved quick replies fill the answer box, and No reply needed lets a line stand without a word to them");
+section("S11 11.6: No reply needed lets a line stand without a word to them");
 await (async () => {
   const HK = await import("../test/orderbook-harness.mjs");
   const bk = HK.orderBook({});
@@ -46484,7 +46484,7 @@ await (async () => {
   ok(kr.status === 401, "the route stays keyed: " + kr.status);
 })();
 
-section("F15 (29 Sep 2026): the delivery fee by distance: RM 1.50 a km by road at 1.3, one way, rounded to RM 0.50, worked from where he is, else his base point, to the party's point, else its locality");
+section("F15 (29 Sep 2026; 19 Dec 2026): the delivery fee by distance: RM 2 a km by road at 1.3, there and back, rounded to RM 0.50, worked from where he is, else his base point, to the party's point, else its locality");
 await (async () => {
   /* F15: the fee is worked on the device from two points and offered, never charged: deliveryOffer reads where he is once
      (navigator.geolocation, stubbed here as the phone answers it), else _base in the places vault, and measures to the
@@ -46497,8 +46497,8 @@ await (async () => {
   const geo = (ans) => { w.__geo = 0; Object.defineProperty(w.navigator, "geolocation", { configurable: true, value: { getCurrentPosition(yes, no, opt) {
     w.__geo++; w.__geoOpt = opt; setTimeout(() => ans ? yes({ coords: { latitude: ans[0], longitude: ans[1] } }) : no({ code: 1 }), 5); } } }); };
   try {
-    ok(JSON.stringify(rd("RULES.delivery")) === JSON.stringify({ rmPerKm: 1.5, roadFactor: 1.3, roundTo: 0.5, minRm: 0, maxRm: null, localityFallback: true }),
-      "F15: the rate is a setting in RULES, as he confirmed: RM 1.50 a km, 1.3, RM 0.50, no minimum, no cap, the locality as the fallback");
+    ok(JSON.stringify(rd("RULES.delivery")) === JSON.stringify({ rmPerKm: 2, trips: 2, roadFactor: 1.3, roundTo: 0.5, minRm: 0, maxRm: null, localityFallback: true }),
+      "F15: the rate is a setting in RULES, as he set it (19 Dec 2026, \"RM 2 per km x 2 for a return trip\"): RM 2 a km, two trips, 1.3, RM 0.50, no minimum, no cap, the locality as the fallback");
     const P = { "CZ9-ADR": { addr: null, lat: 3 + 10 * KM, lng: 101.5, src: "waze", at: "2026-09-28T01:00:00.000Z" },
       "CZ9-AS": { addr: null, lat: 3 + 20 * KM, lng: 101.5, src: "waze", at: null }, "CZ9-TXT": { addr: "Jalan Zqor", lat: null, lng: null, src: "google", at: null },
       _base: { addr: null, lat: 3, lng: 101.5, src: "google", at: null } };
@@ -46976,7 +46976,7 @@ await (async () => {
   await (await import("./close-refund.mjs")).run({ ok });
 })();
 
-section("Counter maker order controls: close, Ready mode, offer again, quick replies");
+section("Counter maker order controls: close, Ready mode, offer again, no saved lines");
 await (async () => {
   await (await import("./maker-order-controls.mjs")).run({ ok });
 })();
@@ -49514,6 +49514,11 @@ await (async () => {
 section("Salt Admin A to C: the distance under Delivery cost, measured after the unlock, and the waited meter in Counter hours (20 Oct 2026)");
 await (async () => {
   await (await import("./admin-ac-km.mjs")).run({ ok, pageWork });
+})();
+
+section("Salt Admin: Charge by distance on the Agree step, from where he is, else his base, at RM 2 a km there and back (19 Dec 2026)");
+await (async () => {
+  await (await import("./admin-fee-distance.mjs")).run({ ok, pageWork });
 })();
 
 section("Associate reward: the walk steps with landed cost, counts paid orders, and opens on stated positions (P1, 20 Oct 2026)");
