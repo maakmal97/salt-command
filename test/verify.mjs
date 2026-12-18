@@ -52042,6 +52042,12 @@ await (async () => {
   await (await import("./engine-r2c.mjs")).run({ ok });
 })();
 
+section("19 Dec 2026: Rust R2 (d): no calls back: every member of the context the engine reads is data, the render's memo an object and the loans net a figure, and no reader calls a function its caller hands in");
+await (async () => {
+  /* its mutations: ./engine-r2d.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./engine-r2d.mjs")).run({ ok });
+})();
+
 section("17 Dec 2026: Wave 1 W1-A: an expected day on every lot still to arrive, prefilled from the vendor's ordered-ahead lead, on time from the dates, and the reorder point reads that lead");
 await (async () => {
   /* its mutations: ./wave1-a-lead.mutations.json */
