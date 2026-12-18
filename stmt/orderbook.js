@@ -31,9 +31,9 @@
  * THE WAY BETWEEN THE ROADS IS RETIRED (M1b, 07 Dec 2026, his word "Retire it then"). The move-in from KV (S10 10.3),
  * its minute's freeze, the write behind to KV and the hourly check are gone: the old KV order keys were read gone on
  * 07 Dec 2026, so nothing was left to move in or to keep current. This book reads no KV and sets no alarm. A database
- * made before keeps the move-in's `copy` and `rid` events, which applyEvent still folds, and its three `movein:*` rows
- * in `meta`, so a rollback of this version serves at once (his answer A2: they go with M2); its empty `behind` table
- * is dropped as the object is made (A1), and a rollback's older code makes it again, empty.
+ * made before keeps the move-in's `copy` and `rid` events, which applyEvent still folds. Its empty `behind` table was
+ * dropped as the object was made (A1) until every database had passed that, and its three `movein:*` rows in `meta`,
+ * kept so a rollback of M1b served at once, are deleted as the object is made since M2's second version (his answer A2).
  *
  * THE LIVE SOCKETS (Speed Wave 2 L2, 21 Oct 2026). An open page holds a WebSocket to this object (the hibernation API: the object sleeps
  * between messages and the platform keeps the sockets), and every move it commits tells the sockets of the account it touched, and the
@@ -219,8 +219,10 @@ export class OrderBook {
     this.ties = arguments.length < 3 ? counterTies(env) : tiesOf(ties);
     const sql = state.storage.sql;
     for (const name of ORDER_TABLES) sql.exec(ORDER_TABLE_SQL[name]);
-    /* M1b (A1): the write behind's table goes with it, empty (0 rows read on 07 Dec 2026); nothing else is touched */
-    sql.exec("DROP TABLE IF EXISTS behind");
+    /* One Object M2, second version (his answer A2 of 07 Dec 2026, "they go with M2"): the move-in's three marks go, and nothing else.
+       M1b's drop of the empty behind table is gone with it: every database passed it, and it would reach any table of that name in a
+       database this book shares (the Book's, M3) */
+    sql.exec("DELETE FROM meta WHERE k GLOB 'movein:*'");
     /* the page's ping is answered by the platform without waking this object; Node has neither name, so each is looked for first */
     if (!this.ties.sockets && typeof state.setWebSocketAutoResponse === "function" && typeof WebSocketRequestResponsePair === "function")
       state.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
