@@ -56,7 +56,7 @@ a Cloudflare Access login, his decision of 05 Oct 2026, and the Worker's own che
    place the Desk names colours itself is the printed price board's own style in the master (his A8). salt-ds stays in `design/`
    (`salt-ds.css`, `fonts.css`, `fonts/`) only for the statements site's sealed pages, through `tools/stmt-style.mjs`. Ambient is
    carried in `design/ambient/` by `tools/ambientsync.mjs` (`--pull` from a clean, pushed ambient-ds main; `--check` against
-   `tools/ambient.lock.json`, in the gate and CI: pull, then `node tools/stmt-style.mjs --sync` and `node tools/designsync.mjs
+   `tools/ambient.lock.json`, in the gate and CI: pull, then `node tools/stmt-style.mjs --sync`, `node tools/ordersync.mjs --sync` and `node tools/designsync.mjs
    --sync`); a part Ambient lacks is added there, never drawn here. **A design change he gives goes to Ambient, unasked** (his word of
    18 Oct 2026), then reaches every Salt surface and QR Command in the same piece of work. **THE PARTS ARE USED, NOT RESTATED**:
    markup carries Ambient's class beside the surface's own hook, and no layer restates what a part draws. A colour is an Ambient token,
@@ -171,6 +171,8 @@ gitignored; lose its key and every account is re-issued. `stmt/page.js` `CLIENT_
 and the send sheet in `tools/stmt-send.mjs` ship inside template literals: no lone backslash, use
 `[+]` and `[/]`, and no backtick, even in a comment. Mechanism for everything below: `docs/STATEMENTS.md`.
 
+- **A change to `stmt/orderbook.js` or any file it imports reaches `src/ob/`** (One Object M2, 19 Dec 2026): `node tools/ordersync.mjs
+  --sync`, then `npm run build`, since the build id reads `src/ob/`; the gate and CI fail on a copy that drifted.
 - **A change to the statements Worker covers Salt Counter and Salt Admin together** (his word of 20 Oct 2026): every
   batch maps each item onto `stmt/owner.js` too, its look and his side of the feature, or says why it has none.
 - **The site address is never in the public desk.** No address, no QR drawn.
@@ -192,6 +194,7 @@ and the send sheet in `tools/stmt-send.mjs` ship inside template literals: no lo
 | `stmt/qr.js` | GENERATED from `engine/qr.mjs` by `tools/qrsync.mjs --sync`; never edit it |
 | `engine/device.mjs` | The ONE reading of a device and browser and its way to notifications and to saving the app (16 Dec 2026); inlined into the master, the Counter carries its own words for the same codes (`nfy.<code>` in `stmt/words.js`) |
 | `stmt/device.js` | GENERATED from `engine/device.mjs` by `tools/devicesite.mjs --sync`; never edit it |
+| `src/ob/*.js` | GENERATED from `stmt/orderbook.js` and every sibling it imports, to the end, by `tools/ordersync.mjs --sync` (One Object M2, 19 Dec 2026), after the syncs that write `stmt/` files; never edit them. Nothing imports them until M3; the build id reads them |
 | `stmt/send.js` | The one copy of the words a customer is sent; the sign-in message is English only |
 | `stmt/testsurface.js` | The shell; the views are `landingPage`, never a copy |
 | `stmt/words.js` | Every word the Counter shows, by key; a customer's refusal is `e.<code>` there, answered `{error, code}` by `refusal()`. English is the only table (`WORDS = { en: EN }`); no language switch, no `LIVE`, no `salt-lang`, no `/lang` Cache entry |
