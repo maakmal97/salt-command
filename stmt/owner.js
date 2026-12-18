@@ -149,7 +149,7 @@ export const OWNER_JS = `
     if(moved2&&(ordOpened||placeNow==='orders')){ ordOpened=null; drawOrderPane(); }
     /* so is the form open in the forms' sheet: leaving the part or the place closes it (06 Dec 2026, Vendors part 8: Record is retired, a form is a sheet) */
     if(moved2) fOpen=null;
-    if(!inChat()){ stopMakerChat(); chatWant=false; chatWantHold=false; }
+    if(!inChat()){ stopMakerChat(); chatWant=false; chatWantHold=false; replyWant=null; }
     if(place!=='orders') ordWant=null;   /* 11 Dec 2026: a banner's want is let go once he leaves for another place */
     /* the picture is let go when Waiting on you is left; the one unlock is the page's and stays (PHASE 4b), going only with the lock */
     if(!inClaims()) makerSlipClose();
@@ -5923,10 +5923,12 @@ export const OWNER_JS = `
       /* 11 Dec 2026: the order a banner names, once its read (or a later one of his, which stood its read down: Opus's review) has filed the orders */
       if(ordWant&&ordWant.gen<=gen) Promise.resolve().then(ordWantApply);
       if(chatWantHold&&inChat()){ chatWantHold=false; chatWantApply(); }   /* said/new on a cold open: the orders landed after the threads */
+      if(replyWant) replyWantApply();
     }catch(error){
       if(gen!==makerGen) return;
       if(ordWant&&ordWant.gen<=gen) ordWant=null;
       if(chatWantHold&&inChat()){ chatWantHold=false; chatWantApply(); }
+      if(replyWant) replyWantApply();
       nGot('review', error); apply=failNew('review', error)||!poll;
       if(!poll){
         drawMaker();if(status) refusal(status,error); if(rows) refusal(rows,error);
@@ -9640,12 +9642,18 @@ export const OWNER_JS = `
   function saidWant(){ chatWant=false; showPlace('customers','messages',{fresh:true, push:true}); chatWant=true; }
   function chatWantApply(){
     chatWant=false;
+    /* 19 Dec 2026 (review of v1630): chosen from the list's own entries (chatEntries), so a line with no words or a purchase is never what opens */
     var lastAt=function(m){ return String(((m||[])[(m||[]).length-1]||{}).at||''); };
-    var th=makerThreads.filter(function(t){ return !t.test&&makerThreadAsked(t); }).sort(function(a,b){ return lastAt(b.msgs)<lastAt(a.msgs)?-1:1; })[0]||null;
-    var od=((makerData&&makerData.orders)||[]).filter(function(o){ return !o.test&&orderAsked(o); }).sort(function(a,b){ return lastAt(b.msgs)<lastAt(a.msgs)?-1:1; })[0]||null;
-    if(od&&(!th||lastAt(od.msgs)>lastAt(th.msgs))) openOrderChat(od.id,true);
-    else if(th) openMakerThread(th.u);
+    var e=chatEntries().filter(function(x){ return !x.test&&x.asked; }).sort(function(a,b){ var x=lastAt(a.msgs), y=lastAt(b.msgs); return x<y?1:x>y?-1:0; })[0]||null;
+    if(e&&e.kind==='order') replyOpen(e.key);
+    else if(e) openMakerThread(e.u);
   }
+  /* reply/<id>: the order's conversation in Messages, its box ready. 19 Dec 2026 (review of v1630): on a cold open the orders are not read yet, so the want waits for
+     the read Messages starts (loadMaker), else its head would name no code and no order; a failed read opens it all the same, and leaving Messages lets it go */
+  var replyWant=null;
+  function replyWantSet(id){ if(makerData){ openOrderChat(id,true); return; } replyWant=id; showPlace('customers','messages',{fresh:true, push:true}); }
+  function replyOpen(id){ openOrderThread(id); var t=document.querySelector('#makerChatOpen [data-act="order.reply-text"]'); if(t) t.focus(); }
+  function replyWantApply(){ var id=replyWant; replyWant=null; if(id&&inChat()) replyOpen(id); }
   function openOrderAt(id, at){
     orderOpener(id)();
     /* kept through the read the place started, which draws the card again, and let go once that read lands (loadMaker) */
@@ -9672,7 +9680,7 @@ export const OWNER_JS = `
     if(a) openNeed(a.username); else showPlace('customers','accounts',{fresh:true,push:true});
   }
   /* the want's own address is replaced first, by the place he was on: the want then pushes its place, so Back leaves it rather than opening it again */
-  function wantGo(w){ if(Object.prototype.hasOwnProperty.call(OPEN_AT,w[0])) ordWantSet(w[1],OPEN_AT[w[0]]); else if(w[0]==='reply') openOrderChat(w[1],true); else if(w[0]==='said') saidWant(); else if(w[0]==='row') amendFor(w[1]); else if(w[0]==='acct') acctFor(w[1]); else if(w[0]==='tip') tipFor(w[1]); else if(w[0]==='market') marketFor(w[1]); else if(w[0]==='anchor') marketFor('anchor',w[1].split('/')[0],w[1].split('/')[1]); }
+  function wantGo(w){ if(Object.prototype.hasOwnProperty.call(OPEN_AT,w[0])) ordWantSet(w[1],OPEN_AT[w[0]]); else if(w[0]==='reply') replyWantSet(w[1]); else if(w[0]==='said') saidWant(); else if(w[0]==='row') amendFor(w[1]); else if(w[0]==='acct') acctFor(w[1]); else if(w[0]==='tip') tipFor(w[1]); else if(w[0]==='market') marketFor(w[1]); else if(w[0]==='anchor') marketFor('anchor',w[1].split('/')[0],w[1].split('/')[1]); }
   function owedGo(r, sect){
     var o=siteOrderOf(r);
     if(o) openOrderAt(o.id, sect); else amendFor(r.rid);

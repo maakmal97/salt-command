@@ -56,13 +56,13 @@
   {
     "name": "B3 the newest line is always a thread's",
     "file": "stmt/owner.js",
-    "find": "if(od&&(!th||lastAt(od.msgs)>lastAt(th.msgs))) openOrderChat(od.id,true);\n    else if(th)",
-    "replace": "if(th)"
+    "find": "if(e&&e.kind==='order') replyOpen(e.key);\n    else if(e)",
+    "replace": "if(e&&e.kind==='acct')"
   },
   {
     "name": "B3 said/new opens no thread",
     "file": "stmt/owner.js",
-    "find": "    else if(th) openMakerThread(th.u);\n",
+    "find": "    else if(e) openMakerThread(e.u);\n",
     "replace": "\n"
   },
   {
@@ -158,13 +158,31 @@
   {
     "name": "B1 a reply want opens the order card, not its conversation",
     "file": "stmt/owner.js",
-    "find": "else if(w[0]==='reply') openOrderChat(w[1],true);",
+    "find": "else if(w[0]==='reply') replyWantSet(w[1]);",
     "replace": "else if(w[0]==='reply') ordWantSet(w[1],'');"
   },
   {
     "name": "B1 a reply want leaves the box unfocused",
     "file": "stmt/owner.js",
-    "find": "else if(w[0]==='reply') openOrderChat(w[1],true);",
+    "find": "else if(w[0]==='reply') replyWantSet(w[1]);",
     "replace": "else if(w[0]==='reply') openOrderChat(w[1]);"
+  },
+  {
+    "name": "B4 a cold reply want opens before the orders are read",
+    "file": "stmt/owner.js",
+    "find": "function replyWantSet(id){ if(makerData){",
+    "replace": "function replyWantSet(id){ if(true){"
+  },
+  {
+    "name": "B3 said/new ranks the raw order entries",
+    "file": "stmt/owner.js",
+    "find": "var e=chatEntries().filter(function(x){ return !x.test&&x.asked; })",
+    "replace": "var e=chatEntries().map(function(x){ return x.order?Object.assign({},x,{msgs:x.order.msgs}):x; }).concat(((makerData&&makerData.orders)||[]).filter(function(o){ return !chatOrders().some(function(c){ return c.id===o.id; }); }).map(function(o){ return {kind:'order', key:o.id, u:o.u, test:!!o.test, msgs:o.msgs||[], asked:orderAsked(o)}; })).filter(function(x){ return !x.test&&x.asked; })"
+  },
+  {
+    "name": "B4 a held reply want never opens",
+    "file": "stmt/owner.js",
+    "find": "function replyWantApply(){ var id=replyWant; replyWant=null; if(id&&inChat()) replyOpen(id); }",
+    "replace": "function replyWantApply(){ replyWant=null; }"
   }
 ]

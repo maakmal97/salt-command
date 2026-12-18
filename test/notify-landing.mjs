@@ -78,7 +78,7 @@ export async function run({ ok, pageWork }) {
   const admin = async (o = {}) => {
     const st = { listen: null };
     const p = await richOwnerPage({ pageWork, probe: true, hash: o.hash || "",
-      review: (j) => ({ ...j, orders: j.orders.concat(orders(j.orders[0].u)) }),
+      review: (j) => ({ ...j, orders: j.orders.concat(orders(j.orders[0].u), (o.more || []).map((x) => ({ ...base, u: j.orders[0].u, ...x }))) }),
       threads: o.threads || null,
       before(w) {
         w.PushManager = function PushManager() {};
@@ -96,6 +96,8 @@ export async function run({ ok, pageWork }) {
   /* 18 Dec 2026 (v1621): an order's conversation open in Messages, its reply box in focus when box is asked */
   const chatOn = (d, id, box) => { const r = d.getElementById("makerChatOpen"); if (!r || r.hidden || r.getAttribute("data-key") !== "o:" + id) return false;
     return !box || d.activeElement === r.querySelector('[data-act="order.reply-text"]'); };
+  /* the conversation's head names the customer's code and what the order is, never a bare " · Order" (review of v1630: a cold open drew it before the orders were read) */
+  const headNamed = (d) => { const h = d.querySelector("#makerChatOpen .chathead__code"); return !!h && !/^\s*·/.test(h.textContent) && !!d.querySelector("#makerChatOpen .ahead__fig"); };
   const focusIs = (d, id, sel) => { const c = d.querySelector('#makerReview [data-maker-card="' + id + '"]'), n = c && c.querySelector(sel); return !!n && d.activeElement === n; };
   {
     const p = await admin(), d = p.d;
@@ -126,13 +128,19 @@ export async function run({ ok, pageWork }) {
     await p2.tell({ hash: "#customers/messages", want: "#said/new" });
     const open2 = p2.d.getElementById("makerChatOpen"), o2 = [placeOn(p2.d), !!open2 && !open2.hidden && open2.getAttribute("data-key")];
     p2.w.close();
-    ok(J(o1) === J(["customers", true]) && J(o2) === J(["customers", "abcd-efgh"]),
-      "B3: said/new opens the newest line waiting on him in Messages, an order's conversation when newer, else the thread: " + J({ o1, o2 }));
+    /* an order whose newest entry carries no words is not in the list, so it never outranks the thread waiting (review of v1630) */
+    const p3 = await admin({ threads: (j) => ({ ...j, threads: [{ u: "abcd-efgh", msgs: [{ by: "customer", at: "2026-10-10T10:00:00.000Z", text: "Hello" }] }] }),
+      more: [{ id: "ord-n4", status: "acknowledged", mode: "collect", qty: 1, total: 100, at: EARLY, msgs: [{ by: "customer", at: "2026-10-10T08:00:00.000Z", text: "Hi" }, { by: "customer", at: "2026-10-10T11:00:00.000Z" }] }] });
+    await p3.tell({ hash: "#customers/messages", want: "#said/new" });
+    const open3 = p3.d.getElementById("makerChatOpen"), o3 = [placeOn(p3.d), !!open3 && !open3.hidden && open3.getAttribute("data-key")];
+    p3.w.close();
+    ok(J(o1) === J(["customers", true]) && J(o2) === J(["customers", "abcd-efgh"]) && J(o3) === J(["customers", "abcd-efgh"]),
+      "B3: said/new opens the newest line waiting on him in Messages, an order's conversation when newer, else the thread: " + J({ o1, o2, o3 }));
   }
   {
     const p = await admin({ hash: "#reply/ord-n1" }), d = p.d;
     await p.work.quiet();
-    const boot = [placeOn(d), chatOn(d, "ord-n1", true)];
+    const boot = [placeOn(d), chatOn(d, "ord-n1", true), headNamed(d)];
     byAct(d, "nav.needs").click(); await p.work.quiet();
     const reply = byAct(d, "need.reply", "om:ord-n1"); if (reply) reply.click(); await p.work.quiet(); await p.work.quiet();
     const needLine = [!!reply, placeOn(d), chatOn(d, "ord-n1")];
@@ -140,7 +148,7 @@ export async function run({ ok, pageWork }) {
     const review = byAct(d, "need.review", "p:ord-n2"); if (review) review.click(); await p.work.quiet(); await p.work.quiet();
     const needPay = [!!review, cardOpen(d, "ord-n2"), focusIs(d, "ord-n2", '[data-sect="money"]')];
     p.w.close();
-    ok(J(boot) === J(["customers", true]) && J(needLine) === J([true, "customers", true]) && J(needPay) === J([true, true, true]),
+    ok(J(boot) === J(["customers", true, true]) && J(needLine) === J([true, "customers", true]) && J(needPay) === J([true, true, true]),
       "B4: a page opened at a want lands there, and Needs you's order line opens its conversation and two payments at Money received: " + J({ boot, needLine, needPay }));
   }
 
