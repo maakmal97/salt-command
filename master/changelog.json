@@ -1,5 +1,18 @@
 [
  {
+  "v": "v1629",
+  "d": "19 Dec 2026",
+  "t": "RICE IN TWO VARIANTS",
+  "n": [
+   "<b>Rice has two variants.</b> Black 200 is the rice you sell today, now named Rice Black 200, with every row, price and figure as it was. Jelly 100 is a new book, Rice Jelly 100.",
+   "<b>Jelly 100's prices.</b> RM 20 for 1 unit, RM 75 for 4 and RM 100 for 7. After 7 it is ordered in sevens up to 70 (14 units RM 198, 21 RM 296), so no size costs more than a larger one. Partners pay RM 14 a unit until you name their rate.",
+   "<b>Jelly 100's cost.</b> RM 70 for 7, from rice's own supplier, bought 7 at a time. It has no stock yet; customers can still order it.",
+   "<b>What a customer sees.</b> Both keep rice's capsule, letter V and hue, with the variant's name beside the mark: Black 200 or Jelly 100 on Prices, Home, every order, the order sheet and the statement. A screen reader hears it too.",
+   "<b>Your side.</b> Salt Admin's chips, notes, Stock by book and vendor pages say Rice Black 200 and Rice Jelly 100. The Desk draws both in rice's hue.",
+   "<b>Another variant later.</b> Each variant is its own book, with its own cost, stock and partner rate, so a next one is added the same way."
+  ]
+ },
+ {
   "v": "v1628",
   "d": "18 Dec 2026",
   "t": "THE DYNAMIC MEDIAN",

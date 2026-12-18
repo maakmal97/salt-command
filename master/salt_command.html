@@ -14615,7 +14615,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1628","d":"18 Dec 2026","t":"THE DYNAMIC MEDIAN","n":["<b>Salt's Median follows lot cost.</b> From 18 Dec each day's 1 unit is RM 125 times the last 28 days of lots (your 10/60/30 by price) over RM 700, so cheaper lots lower it and costlier lots raise it.","<b>Demand and stock add on unusual days.</b> Sales 20% or more above usual add up to RM 15 at 1 unit, and stock under half its usual cover adds up to RM 15. Each is nought on an ordinary day.","<b>Every size moves together.</b> That day's 1 unit over RM 125 scales the whole band, your points and the Ceiling with it, so every customer keeps their place. The Floor and partners' prices do not move.","<b>At once, no step.</b> The price is read fresh each day from the book. The market walk and the price test are retired.","<b>Your switch.</b> Off stops demand and stock adding from the next publish; the base still follows lots. Approve says Demand and stock off or on.","<b>Where you read it.</b> The Desk's Pricing opens on Median today with the reason and 14 days back. Salt Admin's Shop shows the scale, and your points are at scale 1.","<b>Past sales read fairly.</b> The 90-day reading and each customer's suggested % read a sale on its own day's scale, so the scale is never taken for a premium."]}];
+const evolution=[{"v":"v1629","d":"19 Dec 2026","t":"RICE IN TWO VARIANTS","n":["<b>Rice has two variants.</b> Black 200 is the rice you sell today, now named Rice Black 200, with every row, price and figure as it was. Jelly 100 is a new book, Rice Jelly 100.","<b>Jelly 100's prices.</b> RM 20 for 1 unit, RM 75 for 4 and RM 100 for 7. After 7 it is ordered in sevens up to 70 (14 units RM 198, 21 RM 296), so no size costs more than a larger one. Partners pay RM 14 a unit until you name their rate.","<b>Jelly 100's cost.</b> RM 70 for 7, from rice's own supplier, bought 7 at a time. It has no stock yet; customers can still order it.","<b>What a customer sees.</b> Both keep rice's capsule, letter V and hue, with the variant's name beside the mark: Black 200 or Jelly 100 on Prices, Home, every order, the order sheet and the statement. A screen reader hears it too.","<b>Your side.</b> Salt Admin's chips, notes, Stock by book and vendor pages say Rice Black 200 and Rice Jelly 100. The Desk draws both in rice's hue.","<b>Another variant later.</b> Each variant is its own book, with its own cost, stock and partner rate, so a next one is added the same way."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -14786,7 +14786,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='18 Dec 2026, 18:15 KL';
+const LAST_UPDATED='19 Dec 2026, 00:17 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
