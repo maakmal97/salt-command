@@ -141,7 +141,7 @@ return {deviceOf:deviceOf, notifyWay:notifyWay, notifyNone:notifyNone, notifyFai
  *
  * The Desk measures with it (master/salt_command.html, a same-point check on a filed spot), and from 20 Oct 2026 Salt Admin says a
  * delivery's road distance under Delivery cost, this times RULES.delivery.roadFactor; the delivery cost itself is his figure, not
- * priced off the distance. Two copies would drift, so this is the one: inlined into the master between markers by `node tools/engine.mjs --sync`, and carried
+ * priced off the distance, but for the figure Charge by distance offers on the Agree step (19 Dec 2026), which he may change. Two copies would drift, so this is the one: inlined into the master between markers by `node tools/engine.mjs --sync`, and carried
  * into the statements site as stmt/geo.js, byte for byte, by `node tools/geosite.mjs --sync`, each with a --check the gate runs.
  * The points never travel: the Desk and Salt Admin each measure in the browser, after the one unlock, from points they hold. */
 const GEO_ENGINE=(function(){
@@ -6148,11 +6148,12 @@ const RULES={
   lateResetRepeat:3,
   fullProvDays:21,
   reorderUnits:{salt:15, oil:20},
-  /* F15 (29 Sep 2026, his Q16): the delivery fee offered by distance, one way. A setting, never a price: it fills the
+  /* F15 (29 Sep 2026, his Q16): the delivery fee offered by distance. A setting, never a price: it fills the
      delivery box, his figure wins, and the goods, the floor and the board never read it. roadFactor 1.3 is an assumption
      for the Klang Valley. localityFallback: a party with no exact point is measured to its PLACED locality (0.01 degrees,
-     about a kilometre out), his answer at design. */
-  delivery:{rmPerKm:1.5, roadFactor:1.3, roundTo:0.5, minRm:0, maxRm:null, localityFallback:true}
+     about a kilometre out), his answer at design. 19 Dec 2026 (his word: "RM 2 per km x 2 for a return trip"): RM 2 a km
+     by road, trips 2, so there and back. Salt Admin's Charge by distance on the Agree step works it (stmt/owner.js feeByKm). */
+  delivery:{rmPerKm:2, trips:2, roadFactor:1.3, roundTo:0.5, minRm:0, maxRm:null, localityFallback:true}
 };
 
 const PRICE_ENGINE={
@@ -14614,7 +14615,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1630","d":"19 Dec 2026","t":"THE ENGINE CALLS NOTHING BACK","n":["<b>Rust R2 (d).</b> The engine no longer calls back into the Desk: the render's cache is handed in as the object itself, the loans net as a figure and the board's cost as its cost stack, and the four hooks only the tests used are gone.","<b>Checked.</b> Every reader the engine exports was run against a context that refuses a function or a missing key, on the frozen book and on 13 Dec's salt book, and answered the same. The Desk's context holds no function at any depth. A test that once swapped a function now makes the case from the book: a late payer is a real unpaid order.","<b>No figure moves.</b> It lets the compiled engine be handed the book as data alone."]}];
+const evolution=[{"v":"v1631","d":"19 Dec 2026","t":"THE ENGINE CALLS NOTHING BACK","n":["<b>Rust R2 (d).</b> The engine no longer calls back into the Desk: the render's cache is handed in as the object itself, the loans net as a figure and the board's cost as its cost stack, and the four hooks only the tests used are gone.","<b>Checked.</b> Every reader the engine exports was run against a context that refuses a function or a missing key, on the frozen book and on 13 Dec's salt book, and answered the same. The Desk's context holds no function at any depth. A test that once swapped a function now makes the case from the book: a late payer is a real unpaid order.","<b>No figure moves.</b> It lets the compiled engine be handed the book as data alone."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -14785,7 +14786,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='19 Dec 2026, 00:17 KL';
+const LAST_UPDATED='19 Dec 2026, 07:14 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
@@ -15114,8 +15115,9 @@ const provOf=t=>t._prov||(t._buy&&t._buy._prov)||null;
    kept nowhere, else his base point in the places vault (_base); and the party's exact point in the places vault, else its
    locality. The great-circle distance times the road factor at RM a km, rounded to roundTo. No key, no third party. It needs
    the vault open on the phone; locked, or on the laptop, nothing is offered and the box stands as it was.
-   20 Oct 2026: no code reads rmPerKm now, so nothing is priced off the distance; haversineKm here serves the same-point check, and
-   engine/geo.mjs is its one copy, which Salt Admin also reads to say the road distance under Delivery cost. */
+   20 Oct 2026: no code here reads rmPerKm now, so nothing is priced off the distance; haversineKm here serves the same-point check, and
+   engine/geo.mjs is its one copy, which Salt Admin also reads to say the road distance under Delivery cost. Since 19 Dec 2026 Salt Admin's
+   Charge by distance reads the rate off the Desk's review read (RULES.delivery) and offers the figure on the Agree step. */
 /* 20 Oct 2026: the one distance, engine/geo.mjs, which Salt Admin reads too */
 const haversineKm=GEO_ENGINE.haversineKm;
 const feePt=p=>p&&typeof p.lat==='number'&&typeof p.lng==='number'&&isFinite(p.lat)&&isFinite(p.lng)?{lat:p.lat,lng:p.lng}:null;
