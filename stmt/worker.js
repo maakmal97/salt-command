@@ -116,6 +116,9 @@ const notFound = () => {
   PLAIN404.add(r);
   return r;
 };
+/* One Object M3 (19 Dec 2026): THE DEADLINE A WAKE FROM THE BOOK NAMES, its `ms`: a whole number of milliseconds from 1 to OWNER_WAKE_MS_MAX,
+   and 0, no deadline, for anything else (a wake from the Desk's own road names none) */
+export const wakeDeadline = (b) => (b && Number.isInteger(b.ms) && b.ms > 0 && b.ms <= OWNER_WAKE_MS_MAX ? b.ms : 0);
 
 /* ---- THE TEST ACCOUNT (v689, his instruction of 18 Sep 2026) ---------------------------------
  * One account he can open anywhere, that counts nowhere, and that he can destroy with one tap. Its
@@ -1046,6 +1049,7 @@ function deskOk(request, env) {
   return !!want && ctEq(String(request.headers.get("X-Stmt-Desk") || ""), want);
 }
 const BUILD_ID_RE = /^[0-9a-f]{16}(?:\.\d+)?$/;   /* S5f-4: the Desk's build id, and with the Book as the source its revision after a dot */
+export const OWNER_WAKE_MS_MAX = 60000;   /* One Object M3: the longest deadline a ring over the binding may name (below, /desk/owner-wake) */
 async function customerLive(env, u, acct) {
   const live = acct && acct.live || null;
   if (isTest(u)) return { live, liveStatus: "fixture" };
@@ -1090,7 +1094,9 @@ export function checkBulletin(body) {
   return { lines, mode: body.mode === "change" ? "change" : "run" };
 }
 const DESK_WAITING = "desk-waiting";
-async function handleDesk(request, env, p, m) {
+/* exported for One Object M3 alone: the suite runs the order book through the Desk's door, and the Book's ring comes back here over the
+   binding (test/door-book.mjs), so the route it reaches is this one and not a copy of it */
+export async function handleDesk(request, env, p, m) {
   if (!env.STMT) return json({ ok: false, error: "no KV binding" }, 500);
   if (!deskOk(request, env)) return json({ ok: false, error: "desk key required" }, 401);
   if (p === "/desk/bulletin") {
@@ -1121,7 +1127,10 @@ async function handleDesk(request, env, p, m) {
     const b = await readJson(request);
     if (!b || typeof b !== "object" || !OWNER_KINDS.includes(b.k) || (b.o !== undefined && !(typeof b.o === "string" && OWNER_ORDER_RE.test(b.o))))
       return json({ ok: false, error: "send a kind and, if known, an order id" }, 400);
-    const r = await wakeOwner(env, { k: b.k, o: b.o });
+    /* One Object M3 (19 Dec 2026): the Book's ring sends the order book's deadline as `ms`, a whole number of milliseconds up to a minute, so a
+       wake rung at a move has ended, sent or failed, by then, as it had when the Counter's own object rang (RING_MS); the Desk's own wake sends none */
+    const ms = wakeDeadline(b);
+    const r = await wakeOwner(env, { k: b.k, o: b.o }, ms ? { deadlineMs: ms } : undefined);
     return json(r, r.ok ? 200 : 502);
   }
   /* 19 Nov 2026 (docs/plan-ring.html): and tells an open Salt Admin that a row was drafted, a kind to the owner's sockets alone (ownerTell) */
