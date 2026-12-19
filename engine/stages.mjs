@@ -772,6 +772,59 @@ export function cashTap(o, at, body, ctx) {
   return Object.assign({ entry, queueIt: true, site: { cash: { amount: +amount.toFixed(2) } },
     shown: Object.assign({ amount: +amount.toFixed(2), cash: true }, over ? { refund: over } : {}) }, over ? { refund: over } : {});
 }
+/** 19 Dec 2026 (his pick "Build 1 to 3" of the redundant steps review, item 2): HANDED OVER AND PAID, IN ONE TAP. An order whose goods go out with
+ *  their cash taken in the same moment was two taps, Handed over then Paid, two rows under one order, and the handover's row was drafted first, so it
+ *  said "an ADVANCE: N unit goes out with RM X unpaid" of goods that were paid a minute later (74 of the 130 handovers he made). Now it is one entry:
+ *  ONE FULFILMENT CARRYING THE CASH AND THE UNITS, as the fold has always taken it (applyAmend adds both and stamps the day each completes), with the
+ *  handover's word, so the drafter says it settles the order and nothing else. The site hears both in one step (decideDesk's handed over and paid),
+ *  and the ledger's marks of the money and the goods move with it, because this entry is the desk's own (queueIt), as Cash received's is.
+ *  Only where it is exactly that: nothing handed over yet, told or not, and none on the row, so every unit goes out now (the review of 19 Dec 2026),
+ *  and exactly what the order owes paid in cash, no claim of theirs waiting, no payment of theirs still on its way to the book, and no first handover
+ *  that would move the row's day (redateFrom: that is a Correction's to make, so such an order keeps the two taps). Any other figure is the two taps,
+ *  each with its own checks. body: { amount, qty }, qty the order's whole size. ctx: { room: rowRoom's reader or null, rid: Salt Admin's request id,
+ *  carried to the site, rej and rejMove: the newest cash and handover drafts he rejected on the order, or null }. */
+export function handPaidTap(o, at, body, ctx) {
+  const { room, rid, rej, rejMove } = ctx;
+  const amount = body && body.amount, qty = body && body.qty;
+  if (typeof qty !== "number" || !Number.isFinite(qty) || Math.abs(qty - (+o.qty)) > 0.0004) return { error: "handed over and paid hands over the whole order, " + o.qty + " unit" };
+  if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) return { error: "say how much cash was taken" };
+  /* the review of 19 Dec 2026 (L1): what Salt Admin's offer already leaves out, refused at the Desk too, since a tap can come by another road */
+  if (o.writtenOff || o.test || o.imported === true) return { status: 409, error: o.writtenOff ? "this order is written off: nothing is handed over or paid on it" : o.test ? "a practice order is handed over and paid on the Counter alone" : "an older sale's order changes on the book, not here: record the handover and the cash apart" };
+  /* the review of 19 Dec 2026 (L2): the same tap again after he rejected its row is that row offered again (the site holds it already); any other step
+     he rejected is settled first, since this one would be measured beside it */
+  if (rej && (+rej.entry.payload.kg || 0) > 0.009 && Math.abs(+rej.entry.payload.cash - amount) < 0.005) return { again: "cash" };
+  if (rej || rejMove) return { status: 409, error: rej ? "a rejected cash payment waits on this order: offer it again first" : "a rejected handover waits on this order: offer it again, or mark it Not needed, first" };
+  const q = o.queued || {}, left = +((+o.qty) - (+o.moved || 0)).toFixed(3);
+  if (o.closed || !(left > 0.0004)) return { status: 409, error: "every unit is handed over already: record the cash with Paid" };
+  /* the review of 19 Dec 2026 (M1): ONLY BEFORE ANY UNIT IS HANDED OVER. The entry adds its units to the row (a Fulfilment adds), where a handover's
+     Correction states them, so an earlier handover still under Approve, or rejected there, would be counted beside it or stranded under it: an order part
+     handed over, told or not, keeps the two taps */
+  if ((+o.moved || 0) > 0.0004 || (+q.moved || 0) > 0.0004) return { status: 409, error: "part of this order is handed over already: record the rest as Handed over, then Paid" };
+  if ((+o.claimed || 0) > 0.004 || (o.payments || []).some((p) => p && p.claim === "waiting")) return { status: 409, error: "a payment they say they sent waits on this order: answer it first" };
+  const own = (o.payments || []).filter((p) => p && p.claim === "received" && !p.queued).reduce((n, p) => n + (+p.amount || 0), 0);
+  if ((+o.paid || 0) - own > (+q.paid || 0) + 0.004) return { status: 409, error: "a payment they recorded is still waiting for its row: receive that first" };
+  const due = +((+o.total + (+o.delivery || 0)) - (+o.paid || 0) - (+o.credit || 0)).toFixed(2);
+  if (!(due > 0.004)) return { status: 409, error: "nothing is owed on this order: record the handover alone" };
+  if (Math.abs(amount - due) > 0.004) return { status: 409, error: "handed over and paid takes the RM " + due.toFixed(2) + " owed, no other figure: record the handover and the cash apart" };
+  const day = dayOf(o, at);
+  if (redateFrom(Object.assign({}, o, { movedOn: day, moved: +o.qty }), day)) return { status: 409, code: "redate", error: "its first handover moves its row to " + day + ": record the handover, then the cash" };
+  const entry = payEntry(o, o.code, due, at, true);
+  const how = o.mode === "deliver" ? "delivered" : "collected", books = entry.party, rm = +entry.payload.cash;
+  entry.qty = left;
+  entry.raw = left + " unit " + how + " to " + books + " and RM " + rm + " paid in cash, order " + o.id + ", on " + entry.payload.date;
+  entry.payload.kg = left; entry.payload.handover = how;
+  entry.payload.note = left + " unit " + how + " and RM " + rm.toFixed(2) + " received in cash at the handover, recorded on the desk, order " + o.id + ".";
+  entry.orderId = o.id; entry.counter = true;   /* the desk's own, which a Received never answers */
+  const past = pastRoom(room, o, entry, "handed over and paid", false, false);
+  if (past) return past;
+  /* and units the row already shows out that the Counter never heard of (a hand step on the row), which this entry would count again */
+  const r = room ? room(ledgerKeyOf(o), entry) : null;
+  if (r && (+r.out || 0) > 0.0004) return { status: 409, error: "its row already shows " + r.out + " unit handed over that this order never said: record the handover and the cash apart" };
+  /* the review of 19 Dec 2026 (H1): the site hears it under Salt Admin's request id, which the order book keeps, so a step whose answer was lost is
+     asked again and answered once (stageTap, handPaidOrder) */
+  return { entry, queueIt: true, site: Object.assign({ handover: { units: +o.qty, mode: o.mode }, cash: { amount: rm } }, rid ? { rid } : {}),
+    shown: { amount: rm, cash: true, units: left, how } };
+}
 /** 07 Dec 2026 (his answer A27, docs/plan-combined.body.html row 1b): A CASH HOLD IS STALE, and the one device that keeps it may forget it, only when its
  *  order is closed (done, cancelled, declined or written off; a declined order since his answer of 07 Dec 2026) and no money is on its way to it by any
  *  road: none on its way to its row (rowRoom's `on` for the row its rid names, else its key, with the key the order names if that is another, as Cash
