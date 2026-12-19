@@ -14,14 +14,14 @@
   {
     "name": "H1 the site hears the cash alone",
     "file": "engine/stages.mjs",
-    "find": "return { entry, queueIt: true, site: { handover: { units: +o.qty, mode: o.mode }, cash: { amount: rm } },",
-    "replace": "return { entry, queueIt: true, site: { cash: { amount: rm } },"
+    "find": "site: Object.assign({ handover: { units: +o.qty, mode: o.mode }, cash: { amount: rm } }, rid ? { rid } : {}),",
+    "replace": "site: Object.assign({ cash: { amount: rm } }, rid ? { rid } : {}),"
   },
   {
     "name": "H1 the site hears what is left, not the whole size",
     "file": "engine/stages.mjs",
-    "find": "site: { handover: { units: +o.qty, mode: o.mode }, cash: { amount: rm } },",
-    "replace": "site: { handover: { units: left, mode: o.mode }, cash: { amount: rm } },"
+    "find": "site: Object.assign({ handover: { units: +o.qty, mode: o.mode }, cash: { amount: rm } }, rid ? { rid } : {}),",
+    "replace": "site: Object.assign({ handover: { units: left - 1, mode: o.mode }, cash: { amount: rm } }, rid ? { rid } : {}),"
   },
   {
     "name": "H1 a delivery says collected",
@@ -54,10 +54,10 @@
     "replace": "if (!(left > 0.0004)) return { status: 409, error: \"every unit is handed over already: record the cash with Paid\" };"
   },
   {
-    "name": "H2 a handover on its way taken",
+    "name": "H2 a handover untold taken",
     "file": "engine/stages.mjs",
-    "find": "if (Math.abs((+o.moved || 0) - (+q.moved || 0)) > 0.0004) return { status: 409, error: \"a handover is still on its way to the book: record this one as Handed over, then Paid\" };",
-    "replace": "if (false) return { status: 409, error: \"a handover is still on its way to the book: record this one as Handed over, then Paid\" };"
+    "find": "if ((+o.moved || 0) > 0.0004 || (+q.moved || 0) > 0.0004) return { status: 409, error: \"part of this order is handed over already: record the rest as Handed over, then Paid\" };",
+    "replace": "if ((+q.moved || 0) > 0.0004) return { status: 409, error: \"part of this order is handed over already: record the rest as Handed over, then Paid\" };"
   },
   {
     "name": "H2 a claim waiting taken",
@@ -132,10 +132,10 @@
     "replace": "if (!isNum(h.units)) return { error: \"handed over and paid hands over all \""
   },
   {
-    "name": "H5 a handover on its way taken",
+    "name": "H5 a handover untold taken",
     "file": "stmt/orders.js",
-    "find": "if (Math.abs((+order.moved || 0) - (+q.moved || 0)) > 0.0004) return { error: \"a handover is still on its way to the book: record the cash on its own\", status: 409 };",
-    "replace": ""
+    "find": "if ((+order.moved || 0) > 0.0004 || (+q.moved || 0) > 0.0004) return { error: \"part of this order is handed over already: record the rest as a handover, then the cash\", status: 409 };",
+    "replace": "if ((+q.moved || 0) > 0.0004) return { error: \"part of this order is handed over already: record the rest as a handover, then the cash\", status: 409 };"
   },
   {
     "name": "H5 another figure taken",
@@ -176,8 +176,8 @@
   {
     "name": "H7 his yes filed at the handover's stage",
     "file": "src/orders.js",
-    "find": "return stageTap(env, id, body, by, now, \"cash\", (o, at) => handPaidTap(o, at, body, { room }), mirror);",
-    "replace": "return stageTap(env, id, body, by, now, \"move\", (o, at) => handPaidTap(o, at, body, { room }), mirror);"
+    "find": "r = await stageTap(env, id, rest, by, now, \"cash\", (o, at) => handPaidTap(o, at, rest, { room, rid, rej, rejMove }), mirror);",
+    "replace": "r = await stageTap(env, id, rest, by, now, \"move\", (o, at) => handPaidTap(o, at, rest, { room, rid, rej, rejMove }), mirror);"
   },
   {
     "name": "H7 Discard hold reads only a cash's record",
@@ -236,26 +236,26 @@
   {
     "name": "H9 offered with a handover on its way",
     "file": "stmt/owner.js",
-    "find": "&&Math.abs(Number(o.moved||0)-Number(q.moved||0))<=0.0004&&!redates;",
-    "replace": "&&!redates;"
+    "find": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
+    "replace": "return paidOffer(o)&&!o.closed&&!(Number(q.moved||0)>0.0004)&&!redates;"
   },
   {
     "name": "H9 offered on a row it would redate",
     "file": "stmt/owner.js",
-    "find": "&&Math.abs(Number(o.moved||0)-Number(q.moved||0))<=0.0004&&!redates;",
-    "replace": "&&Math.abs(Number(o.moved||0)-Number(q.moved||0))<=0.0004;"
+    "find": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
+    "replace": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004);"
   },
   {
-    "name": "H9 offered with nothing left to hand over",
+    "name": "H9 offered with a handover told and taken back",
     "file": "stmt/owner.js",
-    "find": "return paidOffer(o)&&!o.closed&&Number(o.moved||0)<Number(o.qty)-0.0004&&",
-    "replace": "return paidOffer(o)&&!o.closed&&"
+    "find": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
+    "replace": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!redates;"
   },
   {
     "name": "H9 offered beside a claim or with nothing owed",
     "file": "stmt/owner.js",
-    "find": "return paidOffer(o)&&!o.closed&&Number(o.moved||0)<Number(o.qty)-0.0004&&",
-    "replace": "return !o.closed&&Number(o.moved||0)<Number(o.qty)-0.0004&&"
+    "find": "return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;",
+    "replace": "return !o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;"
   },
   {
     "name": "H9 the tap holds the cash alone",
@@ -304,5 +304,155 @@
     "file": "stmt/owner.js",
     "find": "if(makerBusy||!handPaidOffer(o)){ makerSay(o.id,'This order cannot be handed over and paid in one now. Nothing was sent.'); return; }",
     "replace": "if(makerBusy){ makerSay(o.id,'This order cannot be handed over and paid in one now. Nothing was sent.'); return; }"
+  },
+  {
+    "name": "H2 a handover told and taken back taken",
+    "file": "engine/stages.mjs",
+    "find": "if ((+o.moved || 0) > 0.0004 || (+q.moved || 0) > 0.0004) return { status: 409, error: \"part of this order is handed over already: record the rest as Handed over, then Paid\" };",
+    "replace": "if ((+o.moved || 0) > 0.0004) return { status: 409, error: \"part of this order is handed over already: record the rest as Handed over, then Paid\" };"
+  },
+  {
+    "name": "H5 a handover told and taken back taken",
+    "file": "stmt/orders.js",
+    "find": "if ((+order.moved || 0) > 0.0004 || (+q.moved || 0) > 0.0004) return { error: \"part of this order is handed over already: record the rest as a handover, then the cash\", status: 409 };",
+    "replace": "if ((+order.moved || 0) > 0.0004) return { error: \"part of this order is handed over already: record the rest as a handover, then the cash\", status: 409 };"
+  },
+  {
+    "name": "H2 a written-off order taken",
+    "file": "engine/stages.mjs",
+    "find": "if (o.writtenOff || o.test || o.imported === true) return",
+    "replace": "if (o.test || o.imported === true) return"
+  },
+  {
+    "name": "H2 a practice order taken",
+    "file": "engine/stages.mjs",
+    "find": "if (o.writtenOff || o.test || o.imported === true) return",
+    "replace": "if (o.writtenOff || o.imported === true) return"
+  },
+  {
+    "name": "H2 an older sale's order taken",
+    "file": "engine/stages.mjs",
+    "find": "if (o.writtenOff || o.test || o.imported === true) return",
+    "replace": "if (o.writtenOff || o.test) return"
+  },
+  {
+    "name": "H2 units on the row taken",
+    "file": "engine/stages.mjs",
+    "find": "if (r && (+r.out || 0) > 0.0004) return",
+    "replace": "if (false) return"
+  },
+  {
+    "name": "H2 a rejected step taken",
+    "file": "engine/stages.mjs",
+    "find": "if (rej || rejMove) return { status: 409,",
+    "replace": "if (false) return { status: 409,"
+  },
+  {
+    "name": "H2 a rejected handover taken",
+    "file": "engine/stages.mjs",
+    "find": "if (rej || rejMove) return { status: 409,",
+    "replace": "if (rej) return { status: 409,"
+  },
+  {
+    "name": "H2 the rejected row not offered again",
+    "file": "engine/stages.mjs",
+    "find": "if (rej && (+rej.entry.payload.kg || 0) > 0.009 && Math.abs(+rej.entry.payload.cash - amount) < 0.005) return { again: \"cash\" };",
+    "replace": ""
+  },
+  {
+    "name": "H1 the request id not sent",
+    "file": "engine/stages.mjs",
+    "find": "site: Object.assign({ handover: { units: +o.qty, mode: o.mode }, cash: { amount: rm } }, rid ? { rid } : {}),",
+    "replace": "site: { handover: { units: +o.qty, mode: o.mode }, cash: { amount: rm } },"
+  },
+  {
+    "name": "H10 a lost answer not sent again",
+    "file": "src/orders.js",
+    "find": "if (rid && !siteSure(r)) r = await send();",
+    "replace": ""
+  },
+  {
+    "name": "H10 a lost answer voids the yes",
+    "file": "src/orders.js",
+    "find": "if (rid && !siteSure(r)) return UNSURE;",
+    "replace": ""
+  },
+  {
+    "name": "H10 a refusal read as unsure",
+    "file": "src/orders.js",
+    "find": "const siteSure = (r) => !!r.ok || !!r.unsent || (r.status >= 400 && r.status < 500);",
+    "replace": "const siteSure = (r) => !!r.ok || !!r.unsent;"
+  },
+  {
+    "name": "H10 Retry files a second yes",
+    "file": "src/orders.js",
+    "find": "const kept = rid && db ? await yesUnder(db, id, rid) : null;",
+    "replace": "const kept = null;"
+  },
+  {
+    "name": "H10 a voided yes stays void",
+    "file": "src/orders.js",
+    "find": "if (kept.status === \"void\") await db.prepare(\"UPDATE preapproval SET status='waiting', decided_at=NULL WHERE id=?1 AND status='void'\").bind(kept.id).run();",
+    "replace": ""
+  },
+  {
+    "name": "H10 Retry ignores the figure",
+    "file": "src/orders.js",
+    "find": " || Math.abs(+site.cash.amount - (+body.amount)) > 0.004)",
+    "replace": ")"
+  },
+  {
+    "name": "H10 a queued yes voided",
+    "file": "src/orders.js",
+    "find": "if (kept.status === \"waiting\" && !kept.entry_at) await",
+    "replace": "if (kept.status === \"waiting\") await"
+  },
+  {
+    "name": "H10 a dropped connection not caught",
+    "file": "src/orders.js",
+    "find": "send = () => rid ? moveOrder(env, o.u, id, b.site).catch(",
+    "replace": "send = () => rid ? moveOrder(env, o.u, id, b.site).finally("
+  },
+  {
+    "name": "H10 a sure refusal not called final",
+    "file": "src/orders.js",
+    "find": "return !r.ok && !r.code && r.status >= 400 && r.status < 500 ? Object.assign(r, { code: \"final\" }) : r;",
+    "replace": "return r;"
+  },
+  {
+    "name": "H10 the route keeps the request id",
+    "file": "src/worker.js",
+    "find": "action === \"handpaid\" && rid ? { ...rest, rid } : rest",
+    "replace": "rest"
+  },
+  {
+    "name": "H8 the Counter drops the codes",
+    "file": "stmt/maker.js",
+    "find": "[\"final\", \"redate\", \"unsure\", \"split\"].includes(result.code) ? result.code : undefined",
+    "replace": "false ? result.code : undefined"
+  },
+  {
+    "name": "H8 the Counter carries any code",
+    "file": "stmt/maker.js",
+    "find": "[\"final\", \"redate\", \"unsure\", \"split\"].includes(result.code) ? result.code : undefined",
+    "replace": "result && typeof result.code === \"string\" ? result.code : undefined"
+  },
+  {
+    "name": "H9 a sure refusal keeps the hold",
+    "file": "stmt/owner.js",
+    "find": "if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate')){",
+    "replace": "if(false){"
+  },
+  {
+    "name": "H9 not confirmed lets the hold go",
+    "file": "stmt/owner.js",
+    "find": "if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate')){",
+    "replace": "if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate'||code==='unsure')){"
+  },
+  {
+    "name": "H9 the kept copy outlives the hold",
+    "file": "stmt/owner.js",
+    "find": "localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];\n        held.done='Not recorded: '",
+    "replace": "delete makerCashHeld[id];delete makerCashSaid[id];\n        held.done='Not recorded: '"
   }
 ]

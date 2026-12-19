@@ -5,9 +5,10 @@
  * Desk's road is driven over the frozen book, whose codes are codes and nothing else:
  *   H1  the Desk's handPaidTap books ONE Fulfilment carrying the cash and every unit left, with the handover's word, the desk's own (queued, counter),
  *       and the site hears both in one step
- *   H2  it refuses anything but exactly that: part of the units, another figure than what is owed, an order with nothing left to hand over, a handover
- *       of his still on its way to the book, a claim of theirs waiting, a payment of theirs not yet queued, nothing owed, and a first handover that
- *       would move the row's day (each the two taps)
+ *   H2  it refuses anything but exactly that: part of the units, another figure than what is owed, an order with nothing left to hand over, any unit
+ *       handed over already, told or not, or out on its row (the review of 19 Dec 2026: its entry adds units), a claim of theirs waiting, a payment of
+ *       theirs not yet queued, nothing owed, a written-off, practice or older sale's order, a rejected step waiting, and a first handover that would
+ *       move the row's day (each the two taps); the same tap after its row was rejected is that row offered again
  *   H3  the drafter reads it as settling the order, with no ADVANCE, where the handover alone says one; and it refuses a handover word outside the list
  *   H4  the fold books it as one step: the row's cash and units, delivered or collected, and the days it was paid and handed over; the word rides only
  *       a step that hands goods over
@@ -15,11 +16,12 @@
  *   H6  the book writes them in one transaction under the request id, wakes them once (Order complete), leaves no move or pay owed to the reconcile,
  *       answers a retry again and writes nothing on a refusal
  *   H7  the Desk's road over the frozen book files his yes at the cash stage with the one entry, and posts the one step to the site; another figure
- *       records and posts nothing
+ *       records and posts nothing. H10 (the review's H1): a lost answer is sent again under the request id and the yes kept; a sure refusal voids it
+ *       and says final; lost twice keeps it and says unsure, and Retry under the same id sends the kept step again, never a second yes
  *   H8  both gates know the road (Counter's owner route and the Desk's internal one), its request id and its two figures are required, and a practice
  *       order takes it in its fixture alone
  *   H9  Salt Admin offers it on the card where the Desk takes it, holds it ten seconds with its Undo, then posts /handpaid {rid, amount, qty} once and
- *       nothing else; and a hold kept on the device is restored with its units */
+ *       nothing else; a hold kept on the device is restored with its units; and a hold the Desk surely refuses is let go, one not confirmed kept */
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,15 +57,23 @@ export async function run({ ok, pageWork }) {
     && e1.counter === true && e1.orderId === "20261119030000-hp1" && e1.qty === 2 && p1.orderKey === "ZH1-AAA|2026-11-19|210"
     && J(a.site) === J({ handover: { units: 2, mode: "collect" }, cash: { amount: 210 } }) && a.shown.units === 2 && a.shown.amount === 210 && a.shown.cash === true,
     "H1: handed over and paid books one Fulfilment carrying RM 210 and the 2 units left, collected, the desk's own, and the site hears both in one step: " + J({ error: a.error, payload: p1, site: a.site, shown: a.shown }));
-  const part = tap(base({ moved: 0.5, queued: { ack: "x", paid: 50, moved: 0.5 }, paid: 50 }), 160), dv = tap(base({ mode: "deliver" }), 210);
-  ok(!part.error && part.entry.payload.kg === 1.5 && part.entry.payload.cash === 160 && J(part.site.handover) === J({ units: 2, mode: "collect" }) && !dv.error && dv.entry.payload.handover === "delivered",
-    "H1: on an order part handed over and part paid it carries what is left of both, the site's handover the whole size, and a delivery says delivered: " + J([part.error || part.entry.payload, dv.error || dv.entry.payload.handover]));
+  const part = tap(base({ paid: 60, queued: { ack: "x", paid: 60, moved: 0 }, payments: [{ amount: 60, at: "2026-11-19T04:00:00.000Z", method: "transfer" }] }), 150), dv = tap(base({ mode: "deliver" }), 210);
+  const withRid = handPaidTap(base(), at, { amount: 210, qty: 2 }, { room: null, rid: "hand-paid-request-0101" });
+  ok(!part.error && part.entry.payload.kg === 2 && part.entry.payload.cash === 150 && J(part.site.handover) === J({ units: 2, mode: "collect" }) && !dv.error && dv.entry.payload.handover === "delivered"
+    && !withRid.error && withRid.site.rid === "hand-paid-request-0101" && J(withRid.site.cash) === J({ amount: 210 }),
+    "H1: on an order part paid with nothing handed over it carries every unit and what is still owed, a delivery says delivered, and the site hears it under Salt Admin's request id: "
+      + J([part.error || part.entry.payload, dv.error || dv.entry.payload.handover, withRid.error || withRid.site]));
 
   /* H2 */
   const no = {
     part: tap(base(), 210, 1), less: tap(base(), 200), more: tap(base(), 220), none: tap(base(), 0),
     out: tap(base({ moved: 2, queued: { ack: "x", paid: 0, moved: 2 } }), 210), closed: tap(base({ closed: { qty: 2 } }), 210),
-    onWay: tap(base({ moved: 1, queued: { ack: "x", paid: 0, moved: 0 } }), 210),
+    onWay: tap(base({ moved: 1, queued: { ack: "x", paid: 0, moved: 0 } }), 210), told: tap(base({ moved: 0.5, queued: { ack: "x", paid: 0, moved: 0.5 } }), 210),
+    lowered: tap(base({ moved: 0, queued: { ack: "x", paid: 0, moved: 0.5 } }), 210),
+    written: tap(base({ writtenOff: true }), 210), practice: tap(base({ test: true }), 210), older: tap(base({ imported: true, rid: "s9001" }), 210),
+    rowOut: handPaidTap(base(), at, { amount: 210, qty: 2 }, { room: () => ({ owes: 210, on: 0, left: 210, out: 1 }) }),
+    rejCash: handPaidTap(base(), at, { amount: 210, qty: 2 }, { room: null, rej: { entry: { payload: { cash: 50, kg: 0 } } } }),
+    rejMove: handPaidTap(base(), at, { amount: 210, qty: 2 }, { room: null, rejMove: { entry: { payload: {} } } }),
     claim: tap(base({ claimed: 10, payments: [{ claim: "waiting", amount: 10, at: "2026-11-19T04:00:00.000Z" }] }), 210),
     theirs: tap(base({ paid: 50, payments: [{ amount: 50, at: "2026-11-19T04:00:00.000Z", method: "transfer" }] }), 160),
     owed: tap(base({ paid: 210, queued: { ack: "x", paid: 210, moved: 0 } }), 1),
@@ -71,11 +81,18 @@ export async function run({ ok, pageWork }) {
   };
   ok(/the whole order/.test(no.part.error || "") && /RM 210\.00 owed, no other figure/.test(no.less.error || "") && /no other figure/.test(no.more.error || "") && /how much cash/.test(no.none.error || "")
     && /every unit is handed over already/.test(no.out.error || "") && /every unit is handed over already/.test(no.closed.error || "")
-    && /still on its way to the book/.test(no.onWay.error || "") && /waits on this order/.test(no.claim.error || "") && /still waiting for its row/.test(no.theirs.error || "")
+    && /part of this order is handed over already/.test(no.onWay.error || "") && /part of this order is handed over already/.test(no.told.error || "")
+    && /part of this order is handed over already/.test(no.lowered.error || "")
+    && /written off/.test(no.written.error || "") && /practice order/.test(no.practice.error || "") && /older sale's order/.test(no.older.error || "")
+    && /already shows 1 unit handed over/.test(no.rowOut.error || "") && /rejected cash payment waits/.test(no.rejCash.error || "") && /rejected handover waits/.test(no.rejMove.error || "")
+    && /waits on this order/.test(no.claim.error || "") && /still waiting for its row/.test(no.theirs.error || "")
     && /nothing is owed/.test(no.owed.error || "") && no.redate.code === "redate" && /moves its row to 2026-11-20/.test(no.redate.error || "")
     && Object.values(no).every((x) => !x.entry),
-    "H2: part of the units, another figure, nothing left to hand over, a handover on its way, a claim waiting, their payment unqueued, nothing owed and a redate are each refused: "
+    "H2: part of the units, another figure, nothing left to hand over, any unit out already (untold, told or on the row), a written-off, practice or older order, a rejected step, a claim waiting, their payment unqueued, nothing owed and a redate are each refused: "
       + J(Object.fromEntries(Object.entries(no).map(([k, v]) => [k, v.error]))));
+  const againTap = handPaidTap(base({ moved: 2, paid: 210, queued: { ack: "x", paid: 210, moved: 2 } }), at, { amount: 210, qty: 2 }, { room: null, rej: { entry: { payload: { cash: 210, kg: 2 } } } });
+  ok(againTap.again === "cash" && !againTap.entry,
+    "H2: the same tap again after he rejected its row is that row offered again, never a second: " + J(againTap));
 
   /* H3 */
   const book = { sales: [{ rid: "s9101", customer: "ZH1-AAA", date: "2026-11-19", qty: 2, total: 200, delivery: 10, cash: 0, deliveredQty: 0, product: "salt" }],
@@ -116,12 +133,13 @@ export async function run({ ok, pageWork }) {
   const dn = {
     part: decideDesk(base(), { handover: { units: 1 }, cash: { amount: 210 } }, iso), less: decideDesk(base(), { handover: { units: 2 }, cash: { amount: 200 } }, iso),
     claim: decideDesk(base({ payments: [{ claim: "waiting", amount: 10, at: iso }] }), body, iso), onWay: decideDesk(base({ moved: 1, queued: { moved: 0 } }), body, iso),
+    told: decideDesk(base({ moved: 0.5, queued: { moved: 0.5 } }), body, iso), lowered: decideDesk(base({ moved: 0, queued: { moved: 0.5 } }), body, iso),
     out: decideDesk(base({ moved: 2, queued: { moved: 2 } }), body, iso), extra: decideDesk(base(), { handover: { units: 2, close: true }, cash: { amount: 210 } }, iso),
     placed: decideDesk(base({ status: "placed" }), body, iso)
   };
-  ok(dn.part.status === 400 && dn.less.status === 409 && /exactly the 210\.00 owed/.test(dn.less.error || "") && dn.claim.status === 409 && dn.onWay.status === 409 && /on its way to the book/.test(dn.onWay.error || "")
+  ok(dn.part.status === 400 && dn.less.status === 409 && /exactly the 210\.00 owed/.test(dn.less.error || "") && dn.claim.status === 409 && dn.onWay.status === 409 && /part of this order is handed over already/.test(dn.onWay.error || "") && dn.told.status === 409 && /part of this order/.test(dn.told.error || "") && dn.lowered.status === 409 && /part of this order/.test(dn.lowered.error || "")
     && dn.out.status === 409 && dn.extra.status === 400 && dn.placed.status === 409 && Object.values(dn).every((x) => !x.evs && !x.ev),
-    "H5: and refuses part of the units, another figure, a claim waiting, a handover on its way, nothing left, a field past the two and an order not agreed: "
+    "H5: and refuses part of the units, another figure, a claim waiting, any unit out already (untold or told), nothing left, a field past the two and an order not agreed: "
       + J(Object.fromEntries(Object.entries(dn).map(([k, v]) => [k, [v.status, v.error]]))));
 
   /* H6 */
@@ -172,6 +190,10 @@ export async function run({ ok, pageWork }) {
           const mk = (args) => ({ async run() { return { meta: { changes: Number(st.run(...args).changes || 0) } }; }, async first() { const x = st.get(...args); return x === undefined ? null : x; }, async all() { return { results: st.all(...args) }; } });
           const self = mk([]); self.bind = (...args) => mk(args); return self; } };
       const posts = [], siteOrder = structuredClone(o), doneOrder = Object.assign(structuredClone(o), { id: "20261219030000-hp7d", status: "done" });
+      /* the order book's one guard the Desk leans on: a request id it holds is answered again, never applied twice. mode: ok; lose (applied, its answer cut,
+         once); down (not applied, no answer); refuse (a 409); throw (the relay drops the connection) */
+      let mode = "ok";
+      const seenRids = new Set();
       const reply = (x, status = 200) => new Response(J(x), { status, headers: { "content-type": "application/json" } });
       const site = async (url, init) => {
         const p = new URL(url).pathname, method = (init && init.method) || "GET";
@@ -179,10 +201,15 @@ export async function run({ ok, pageWork }) {
         if (method === "GET" && p === "/desk/claims") return reply({ ok: true, claims: [] });
         if (method === "POST" && /^\/desk\/orders\//.test(p)) {
           const b = JSON.parse(init.body || "{}"); posts.push({ p, body: b });
-          const next = Object.assign({}, siteOrder);
-          if (b.handover) next.moved = b.handover.units;
-          if (b.cash) next.paid = +((+siteOrder.paid || 0) + b.cash.amount).toFixed(2);
-          return reply({ ok: true, order: next, push: null });
+          if (mode === "throw") throw new Error("fixture: the relay dropped the connection");
+          if (b.rid && seenRids.has(b.rid)) return reply({ ok: true, order: Object.assign({}, siteOrder), again: true });
+          if (mode === "refuse") return reply({ ok: false, error: "every unit is handed over already" }, 409);
+          if (mode === "down") return reply({ ok: false, error: "fixture: the order book did not answer" }, 500);
+          if (b.handover) siteOrder.moved = b.handover.units;
+          if (b.cash) siteOrder.paid = +((+siteOrder.paid || 0) + b.cash.amount).toFixed(2);
+          if (b.rid) seenRids.add(b.rid);
+          if (mode === "lose") { mode = "ok"; return reply({ ok: false, error: "fixture: the answer was cut" }, 502); }
+          return reply({ ok: true, order: Object.assign({}, siteOrder), push: null });
         }
         return reply({ ok: false, error: "unmocked" }, 404);
       };
@@ -207,6 +234,58 @@ export async function run({ ok, pageWork }) {
         && posts.length === 1 && J(posts[0].body.handover) === J({ units: o.qty, mode: "collect" }) && J(posts[0].body.cash) === J({ amount: due }),
         "H7: the Desk files his yes at the cash stage with the one entry (it settles, no ADVANCE) and posts the one step to the site; another figure records and posts nothing: "
           + J({ wrong: [wrong.status, wrong.error], afterWrong, res: res.error || res.preapproval, pre: { stage: pre.stage, payload: ent.payload, flags }, posts }));
+
+      /* H10 (the review of 19 Dec 2026, H1): the answer lost, never the step */
+      let tick = 2;
+      const rows = () => db.prepare("SELECT status,shown,entry_at FROM preapproval WHERE order_id=? ORDER BY id").all(o.id);
+      const fresh = (m) => { Object.assign(siteOrder, structuredClone(o)); seenRids.clear(); db.prepare("DELETE FROM preapproval WHERE order_id=?").run(o.id); posts.length = 0; mode = m; };
+      const tapH = (rid, more = {}) => NEW.handPaidOrder(env, o.id, Object.assign({ amount: due, qty: o.qty }, rid ? { rid } : {}, more), "Counter Admin", new Date(day.getTime() + 60000 * tick++));
+      const R = (n) => "hand-paid-request-1" + String(n).padStart(3, "0");
+      fresh("lose");
+      const A = await tapH(R(1)), aRows = rows(), aShown = aRows[0] ? JSON.parse(aRows[0].shown) : {};
+      ok(A.ok && posts.length === 2 && posts[0].body.rid === R(1) && J(posts[0].body) === J(posts[1].body) && aRows.length === 1 && aRows[0].status === "waiting"
+        && aShown.rid === R(1) && aShown.site && aShown.site.cash.amount === due && siteOrder.moved === o.qty,
+        "H10: an answer cut after the site applied the step is asked again under the request id, answered once, and his yes stands: "
+          + J({ A: A.error || A.ok, posts: posts.map((x) => x.body), rows: aRows.map((x) => x.status), shown: aShown }));
+      fresh("refuse");
+      const B = await tapH(R(2)), bRows = rows();
+      ok(!B.ok && B.status === 409 && B.code === "final" && posts.length === 1 && bRows.length === 1 && bRows[0].status === "void",
+        "H10: a refusal from the site voids his yes, is not sent again and says it is final, for Salt Admin to let its hold go: " + J({ B, posts: posts.length, rows: bRows.map((x) => x.status) }));
+      fresh("down");
+      const C1 = await tapH(R(3)), c1Rows = rows();
+      ok(!C1.ok && C1.status === 503 && C1.code === "unsure" && posts.length === 2 && c1Rows.length === 1 && c1Rows[0].status === "waiting",
+        "H10: no answer twice keeps his yes and says it is not confirmed: " + J({ C1, posts: posts.length, rows: c1Rows.map((x) => x.status) }));
+      mode = "ok";
+      const C2 = await tapH(R(3)), c2Rows = rows();
+      ok(C2.ok && C2.again === true && posts.length === 3 && J(posts[2].body) === J(posts[0].body) && c2Rows.length === 1 && c2Rows[0].status === "waiting" && siteOrder.moved === o.qty,
+        "H10: Retry under the same request id sends the step his yes holds again, never a second yes: " + J({ C2: C2.error || C2.again, posts: posts.length, rows: c2Rows.map((x) => x.status) }));
+      const C3 = await tapH(R(3), { amount: +(due - 1).toFixed(2) });
+      ok(!C3.ok && C3.status === 409 && /different content/.test(C3.error || "") && C3.code === "final" && posts.length === 3,
+        "H10: the same request id with another figure is refused and sends nothing: " + J({ C3, posts: posts.length }));
+      db.prepare("UPDATE preapproval SET entry_at='queued-fixture' WHERE order_id=?").run(o.id); seenRids.clear(); mode = "refuse";
+      const H = await tapH(R(3)), hRows = rows();
+      ok(!H.ok && H.code === "split" && hRows[0].status === "waiting",
+        "H10: a yes already queued whose step the site now refuses is kept and named, never voided under a queued entry: " + J({ H, rows: hRows.map((x) => x.status) }));
+      fresh("refuse");
+      await tapH(R(4)); mode = "ok";
+      const D = await tapH(R(4)), dRows = rows();
+      ok(D.ok && !D.again && dRows.length === 1 && dRows[0].status === "waiting" && posts.length === 2 && siteOrder.moved === o.qty,
+        "H10: a voided yes whose step the site then takes under its request id is put back to waiting, so it is booked: " + J({ D: D.error || D.ok, rows: dRows.map((x) => x.status), posts: posts.length }));
+      fresh("throw");
+      const E1 = await tapH(R(5)).catch((e) => ({ thrown: String((e && e.message) || e) })), eRows = rows();
+      ok(!E1.ok && E1.code === "unsure" && posts.length === 2 && eRows.length === 1 && eRows[0].status === "waiting",
+        "H10: a relay that drops the connection is asked again, then not confirmed, his yes kept: " + J({ E1, posts: posts.length, rows: eRows.map((x) => x.status) }));
+      fresh("down");
+      const G = await tapH(null), gRows = rows();
+      ok(!G.ok && G.status === 500 && !G.code && posts.length === 1 && gRows[0].status === "void",
+        "H10: without a request id nothing is sent again (the old road's rule): " + J({ G, posts: posts.length, rows: gRows.map((x) => x.status) }));
+      fresh("ok");
+      const key7 = "hand-paid-maker-test-capability-001", env7 = Object.assign({}, env, { COUNTER_MAKER_KEY: key7 });
+      const viaRoute = await desk.fetch(new Request("https://desk.fixture.test/_internal/maker/orders/" + o.id + "/handpaid", { method: "POST",
+        headers: { "X-Counter-Maker-Key": key7, "content-type": "application/json" }, body: J({ amount: due, qty: o.qty, rid: R(6) }) }), env7, { waitUntil: (x) => Promise.resolve(x).catch(() => {}) });
+      const vr = await viaRoute.json().catch(() => ({}));
+      ok(vr.ok === true && posts.length >= 1 && posts[0].body.rid === R(6) && rows().length === 1,
+        "H10: the Desk's route carries Salt Admin's request id on to the site with the step: " + J({ vr: vr.error || vr.ok, posts: posts.map((x) => x.body) }));
     }
   }
 
@@ -242,6 +321,18 @@ export async function run({ ok, pageWork }) {
       const extra = await said(await deskDirect(id, "handpaid", { amount: 210, qty: 2, close: true, rid: "hand-paid-request-0009" }));
       ok(viaOwner.status === 400 && /immutable request id/.test(viaOwner.error) && noFig.status === 400 && /units handed over and the cash received/.test(noFig.error) && extra.status === 400,
         "H8: Salt Admin's handed over and paid passes the Counter's gate to the Desk's, which asks for its request id and its two figures and nothing else: " + J([viaOwner, noFig, extra]));
+      /* the review of 19 Dec 2026: whether the Desk surely refused it (final, redate), or could not confirm it (unsure, split), reaches Salt Admin; no other code does */
+      const realDesk = env.DESK_MAKER;
+      env.DESK_MAKER = { fetch: async (request) => new URL(request.url).pathname.endsWith("/handpaid")
+        ? Response.json({ ok: false, error: "every unit is handed over already", code: JSON.parse(await request.clone().text()).rid === "hand-paid-request-0011" ? "final" : "vault" }, { status: 409 })
+        : realDesk.fetch(request) };
+      let fin, odd;
+      try {
+        const f1 = await owner("/all/maker/orders/" + id + "/handpaid", { amount: 210, qty: 2, rid: "hand-paid-request-0011" }); fin = { status: f1.status, ...(await f1.json().catch(() => ({}))) };
+        const f2 = await owner("/all/maker/orders/" + id + "/handpaid", { amount: 210, qty: 2, rid: "hand-paid-request-0012" }); odd = { status: f2.status, ...(await f2.json().catch(() => ({}))) };
+      } finally { env.DESK_MAKER = realDesk; }
+      ok(fin.status === 409 && fin.code === "final" && odd.status === 409 && odd.code === undefined,
+        "H8: the Counter carries a handed over and paid's own codes back to Salt Admin, and no other: " + J([fin, odd]));
 
       /* a practice order: the order book's own one step, in its fixture alone */
       const at8 = "2026-10-03T08:00:00.000Z", exId = "20261003080000-exhp1";
@@ -267,7 +358,11 @@ export async function run({ ok, pageWork }) {
       { ...ob, u, id: "20261010000004-hpd", qty: 2, total: 200, payments: [{ claim: "waiting", amount: 50, at: "2026-10-10T03:00:00.000Z" }], queued: { ack: "x", paid: 0, moved: 0 } },
       { ...ob, u, id: "20261010000005-hpe", qty: 2, total: 200, paid: 200, queued: { ack: "x", paid: 200, moved: 0 } },
       { ...ob, u, id: "20261010000006-hpf", qty: 2, total: 200, delivery: 10, paid: 60, moved: 0.5, queued: { ack: "x", paid: 60, moved: 0.5 } },
-      { ...ob, u, id: "20261010000008-hph", qty: 2, total: 200, moved: 2, queued: { ack: "x", paid: 0, moved: 2 } }
+      { ...ob, u, id: "20261010000008-hph", qty: 2, total: 200, moved: 2, queued: { ack: "x", paid: 0, moved: 2 } },
+      { ...ob, u, id: "20261010000009-hpi", qty: 2, total: 200, delivery: 10, paid: 60, payments: [{ amount: 60, at: "2026-10-10T02:00:00.000Z", method: "transfer" }], queued: { ack: "x", paid: 60, moved: 0 } },
+      { ...ob, u, id: "20261010000010-hpj", qty: 2, total: 200, queued: { ack: "x", paid: 0, moved: 0 } },
+      { ...ob, u, id: "20261010000011-hpk", qty: 2, total: 200, queued: { ack: "x", paid: 0, moved: 0 } },
+      { ...ob, u, id: "20261010000012-hpl", qty: 2, total: 200, queued: { ack: "x", paid: 0, moved: 0.5 } }
     ];
     const keptId = "20261010000007-hpg", keptRid = "ab".repeat(16);
     const kept = { v: 1, id: keptId, confirmed: false, beforePaid: 0, body: J({ rid: keptRid, amount: 200, qty: 2 }) };
@@ -285,10 +380,10 @@ export async function run({ ok, pageWork }) {
       const shown = {};
       const labels = {};
       for (const o of EXTRA("x")) { await open(o.id); shown[o.id.slice(-3)] = !!rowOn(o.id); labels[o.id.slice(-3)] = t(rowOn(o.id)); }
-      const label = labels.hpa, labelF = labels.hpf;
-      ok(shown.hpa && !shown.hpb && !shown.hpc && !shown.hpd && !shown.hpe && shown.hpf && !shown.hph && label === "Handed over and paid, RM 200.00" && labelF === "Handed over and paid, RM 150.00"
+      const label = labels.hpa, labelI = labels.hpi;
+      ok(shown.hpa && !shown.hpb && !shown.hpc && !shown.hpd && !shown.hpe && !shown.hpf && !shown.hph && shown.hpi && !shown.hpl && label === "Handed over and paid, RM 200.00" && labelI === "Handed over and paid, RM 150.00"
         && !!(await open("20261010000001-hpa")).querySelector('[data-act="order.handed"]'),
-        "H9: the card offers Handed over and paid with what is owed where the Desk takes it, beside Handed over, and not with a handover on its way, a row it would redate, a claim waiting, nothing owed or nothing left to hand over: " + J([shown, label, labelF]));
+        "H9: the card offers Handed over and paid with what is owed where the Desk takes it, beside Handed over, part paid included, and not with a unit out already (untold or told), a row it would redate, a claim waiting, nothing owed or nothing left to hand over: " + J([shown, label, labelI]));
       await open("20261010000001-hpa");
       const b9 = sentAny("20261010000001-hpa").length;
       await click(rowOn("20261010000001-hpa"));
@@ -302,14 +397,27 @@ export async function run({ ok, pageWork }) {
         && sent[0].route === "/all/maker/orders/20261010000001-hpa/handpaid" && J(Object.keys(sent[0].body).sort()) === J(["amount", "qty", "rid"]) && sent[0].body.amount === 200 && sent[0].body.qty === 2
         && /^[0-9a-f]{32}$/.test(sent[0].body.rid),
         "H9: a tap holds every unit and RM 200.00 ten seconds with its Undo, the card shut, then posts /handpaid {rid, amount, qty} once and nothing else: " + J([held, !!undo, shut && shut.disabled, heldNothing, sent]));
-      /* the order moved on under the drawn card (every unit out by another road): the tap refuses at once and holds nothing */
-      await open("20261010000006-hpf");
-      const stale = rowOn("20261010000006-hpf"), bF = sentAny("20261010000006-hpf").length;
-      p.w.__owner("(function(o){ o.moved=2; o.queued={ack:'x',paid:60,moved:2}; })(makerData.orders.filter(function(o){ return o.id==='20261010000006-hpf'; })[0])");
+      /* the order moved on under the drawn card (a unit out by another road): the tap refuses at once and holds nothing */
+      await open("20261010000009-hpi");
+      const stale = rowOn("20261010000009-hpi"), bF = sentAny("20261010000009-hpi").length;
+      p.w.__owner("(function(o){ o.moved=0.5; o.queued={ack:'x',paid:60,moved:0.5}; })(makerData.orders.filter(function(o){ return o.id==='20261010000009-hpi'; })[0])");
       await click(stale);
-      const cF = cardOf("20261010000006-hpf"), heldF = p.w.__owner("!!makerCashHeld['20261010000006-hpf']"), saidF = t(cF && cF.querySelector('[data-maker-say="20261010000006-hpf"]'));
-      ok(!!stale && heldF === false && sentAny("20261010000006-hpf").length === bF && /cannot be handed over and paid in one now/.test(t(d.body)),
-        "H9: a tap on a card the order has moved past (every unit out) refuses at once and holds nothing: " + J([!!stale, heldF, saidF]));
+      const cF = cardOf("20261010000009-hpi"), heldF = p.w.__owner("!!makerCashHeld['20261010000009-hpi']"), saidF = t(cF && cF.querySelector('[data-maker-say="20261010000009-hpi"]'));
+      ok(!!stale && heldF === false && sentAny("20261010000009-hpi").length === bF && /cannot be handed over and paid in one now/.test(t(d.body)),
+        "H9: a tap on a card the order has moved past (a unit out) refuses at once and holds nothing: " + J([!!stale, heldF, saidF]));
+      /* the review of 19 Dec 2026 (M2): the Desk surely refuses (code final): the hold goes, kept copy and all, and the card opens again; not confirmed keeps it */
+      const fire = async () => { p.timers.filter((x) => x.ms === 10000 && !x.off).forEach((x) => { x.off = true; x.f(); }); await p.work.quiet(); };
+      p.refuse["/all/maker/orders/20261010000010-hpj/handpaid"] = { error: "part of this order is handed over already: record the rest as Handed over, then Paid", code: "final" };
+      await open("20261010000010-hpj"); await click(rowOn("20261010000010-hpj")); await fire();
+      const cJ = cardOf("20261010000010-hpj"), heldJ = p.w.__owner("!!makerCashHeld['20261010000010-hpj']"), keptJ = p.w.localStorage.getItem("saltMakerCash:20261010000010-hpj");
+      const saidJ = t(cJ && cJ.querySelector('[data-maker-say="20261010000010-hpj"]')), handJ = cJ && cJ.querySelector('[data-act="order.handed"]');
+      ok(sentAny("20261010000010-hpj").length === 1 && heldJ === false && keptJ === null && /^Not recorded: .*Record Handed over, then Paid[.]$/.test(saidJ) && !!handJ && handJ.disabled === false,
+        "H9: a handed over and paid the Desk surely refuses lets its hold go, kept copy and all, says to record Handed over, then Paid, and opens the card again: " + J([heldJ, keptJ, saidJ, handJ && handJ.disabled]));
+      p.refuse["/all/maker/orders/20261010000011-hpk/handpaid"] = { error: "the Counter did not answer, so this is not confirmed: tap Retry, which sends the same request and is never recorded twice", code: "unsure" };
+      await open("20261010000011-hpk"); await click(rowOn("20261010000011-hpk")); await fire();
+      const cK = cardOf("20261010000011-hpk"), heldK = p.w.__owner("!!makerCashHeld['20261010000011-hpk']"), keptK = p.w.localStorage.getItem("saltMakerCash:20261010000011-hpk");
+      ok(heldK === true && keptK !== null && !!(cK && cK.querySelector('[data-act="order.cash-retry"]')) && /^Not confirmed[.] Tap Retry cash[.]/.test(t(cK && cK.querySelector("[data-maker-cash-status]"))),
+        "H9: one not confirmed keeps its hold, its kept copy and its Retry: " + J([heldK, keptK !== null, t(cK && cK.querySelector("[data-maker-cash-status]"))]));
       const kc = await open(keptId), kheld = t(kc && kc.querySelector("[data-maker-cash-status]")), retry = kc && kc.querySelector('[data-act="order.cash-retry"]');
       const kq = p.w.__owner("makerCashHeld['" + keptId + "'] && makerCashHeld['" + keptId + "'].qty"), stuck = p.w.__owner("makerCashStorageError");
       ok(!!kc && !!retry && stuck === "" && kq === 2,
