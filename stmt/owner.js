@@ -5128,9 +5128,11 @@ export const OWNER_JS = `
         var saved=JSON.parse(localStorage.getItem(key)), body=JSON.parse(saved.body), id=key.slice(MAKER_CASH_PREFIX.length);
         if(saved.v!==1||saved.id!==id||typeof saved.confirmed!=='boolean'||!Number.isFinite(saved.beforePaid)||saved.beforePaid<0
           ||!(/^[0-9a-f]{32}$/).test(body.rid)||!Number.isFinite(body.amount)||body.amount<=0.004
-          ||Object.keys(body).sort().join(',')!=='amount,rid')throw new Error('A cash entry on this order is stuck. Reload to recover it.');
+          /* 19 Dec 2026: or a handover and its cash (handPaidOffer), which carries the units beside the amount */
+          ||(Object.keys(body).sort().join(',')!=='amount,rid'&&!(Object.keys(body).sort().join(',')==='amount,qty,rid'&&Number.isFinite(body.qty)&&body.qty>0)))throw new Error('A cash entry on this order is stuck. Reload to recover it.');
         if(!makerCashHeld[id]){
           makerCashHeld[id]={amount:body.amount,body:saved.body,beforePaid:saved.beforePaid,confirmed:saved.confirmed,sent:true,busy:false};
+          if(body.qty!==undefined) makerCashHeld[id].qty=body.qty;
           makerCashSaid[id]=saved.confirmed?'Recorded. Refresh to see it.':'Not confirmed. Tap Retry cash.';
         }
       });
@@ -5142,7 +5144,7 @@ export const OWNER_JS = `
       var held=makerCashHeld[id], order=(data.orders||[]).filter(function(o){return o.id===id;})[0];
       if(held.confirmed&&order&&Number(order.paid||0)+0.004>=held.beforePaid+held.amount){
         localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];
-        makerCashSaid[id]='Recorded: '+rm(held.amount)+' in cash. '+rm(Math.max(0,ordDue(order)))+' still owed.';
+        makerCashSaid[id]=(held.qty!==undefined?'Recorded: '+units(held.qty)+' handed over and ':'Recorded: ')+rm(held.amount)+' in cash. '+rm(Math.max(0,ordDue(order)))+' still owed.';
       }
     });
   }
@@ -5150,7 +5152,8 @@ export const OWNER_JS = `
     var held=makerCashHeld[id];
     return held?Math.max(0,Math.ceil((held.until-Date.now())/1000)):0;
   }
-  function makerCashHold(order,amount){
+  /* qty (19 Dec 2026, handPaidOffer): the order's whole size, handed over with the cash in one tap; the hold is the cash's, its road /handpaid */
+  function makerCashHold(order,amount,qty){
     makerCashRestore();
     if(makerCashStorageError){drawMaker();return;}
     if(makerCashHeld[order.id]) return;
@@ -5162,6 +5165,7 @@ export const OWNER_JS = `
       makerCashSaid[order.id]='That is not a figure above RM 0 and up to the '+rm(due)+' owed'+(claimed?' beside what they say they sent':'')+'. Nothing was sent.';drawMaker();return;
     }
     var held={amount:amount,beforePaid:Number(order.paid||0),until:Date.now()+MAKER_CASH_MS,sent:false,busy:false,over:amount>due+0.004?+(amount-due).toFixed(2):0};
+    if(qty!==undefined) held.qty=qty;
     makerCashHeld[order.id]=held;delete makerCashSaid[order.id];
     held.timer=setTimeout(function(){ makerCashGo(order.id); },MAKER_CASH_MS);
     held.tick=setInterval(function(){
@@ -5180,11 +5184,11 @@ export const OWNER_JS = `
     held.busy=true;held.sent=true;
     clearTimeout(held.timer);clearInterval(held.tick);
     /* After transport starts, every retry carries these exact bytes, never the edited field. */
-    if(!held.body)held.body=JSON.stringify({rid:mintRid(),amount:held.amount});
+    if(!held.body)held.body=JSON.stringify(held.qty!==undefined?{rid:mintRid(),amount:held.amount,qty:held.qty}:{rid:mintRid(),amount:held.amount});
     makerCashSaid[id]='Sending.';drawMaker();
     try{
       makerCashSave(id,held);
-      var response=await fetch('/all/maker/orders/'+encodeURIComponent(id)+'/cash',{
+      var response=await fetch('/all/maker/orders/'+encodeURIComponent(id)+'/'+(held.qty!==undefined?'handpaid':'cash'),{
         method:'POST',headers:{'content-type':'application/json'},body:held.body,redirect:'manual',keepalive:true
       });
       if(response.type==='opaqueredirect'||response.status===401){ended();throw new Error(ENDED);}
@@ -5192,12 +5196,22 @@ export const OWNER_JS = `
       if(!response.ok||!result.ok)throw refused(result.error||'The Desk did not take the cash.',result,response.status);
       held.confirmed=true;
       var refund=result.preapproval&&+result.preapproval.refund||0;
-      makerCashSaid[id]='Recorded.'+(refund>0.004?' '+rm(refund)+' over what they owe opens as a refund to them once it folds.':'')+' Refresh to see it.';
+      makerCashSaid[id]=(held.qty!==undefined?'Recorded: handed over and paid.':'Recorded.')+(refund>0.004?' '+rm(refund)+' over what they owe opens as a refund to them once it folds.':'')+' Refresh to see it.';
       makerCashSave(id,held);
       await loadMaker();
     }catch(error){
-      makerCashSaid[id]=(held.confirmed?'Recorded. Refresh to see it. ':'Not confirmed. Tap Retry cash. ')+error.message;
-    }finally{held.busy=false;drawMaker();}
+      /* the review of 19 Dec 2026 (M2): a handed over and paid the Desk surely refused (its code: nothing was booked or sent) lets its hold go, since the
+         same bytes would be refused again and the card would stay shut; the two taps are the way. Not confirmed, a lost answer, keeps its Retry. The re-check
+         of 19 Dec 2026 (L-B): split (the Desk holds a yes the Counter refused, or let one go) lets it go too, since every Retry answers split again: he looks
+         at the order on the Desk, and is never told to tap again */
+      var code=error&&error.detail&&error.detail.code;
+      if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate'||code==='split')){
+        localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];
+        /* in words that never say to tap again: the general sentence ("Try again") is left out, the Desk's own words kept under a known refusal */
+        held.done=code==='split'?'Not settled: the Desk and the Counter disagree on this order. Look at it on the Desk.'
+          :'Not recorded: nothing was booked or sent.'+(error.message===REFUSAL_GENERAL?'':' '+error.message)+' Record Handed over, then Paid.';
+      }else makerCashSaid[id]=(held.confirmed?'Recorded. Refresh to see it. ':'Not confirmed. Tap Retry cash. ')+error.message;
+    }finally{held.busy=false;drawMaker();if(held.done)makerSay(id,held.done);}
   }
   function makerCashFlush(){
     return Promise.all(Object.keys(makerCashHeld).filter(function(id){return !makerCashHeld[id].sent;}).map(makerCashGo));
@@ -5240,7 +5254,7 @@ export const OWNER_JS = `
       /* 2 Nov 2026 (his Orders canvas, page 2): Undo and Retry are rows of a list, the card's one pill being the stage's */
       var heldRows=aGroup(null,'ocashrows'); card.appendChild(heldRows);
       if(!held.sent){
-        note.appendChild(document.createTextNode('Cash received, '+rm(held.amount)+(held.over?', '+rm(held.over)+' over what they owe, a refund to them':'')+': it goes in '));
+        note.appendChild(document.createTextNode((held.qty!==undefined?'Handed over and paid, '+units(held.qty)+' and '+rm(held.amount):'Cash received, '+rm(held.amount))+(held.over?', '+rm(held.over)+' over what they owe, a refund to them':'')+': it goes in '));
         var left=el('span',null,String(makerCashLeft(order.id)));left.setAttribute('data-maker-cash-left',order.id);
         note.appendChild(left);note.appendChild(document.createTextNode(' s. Undo sends nothing.'));
         aAct(makerClaimButton(heldRows,['Undo','order.cash-undo'],function(){makerCashUndo(order.id);},false)); heldRows.add(heldRows.lastChild).setAttribute('data-maker-cash-undo','');
@@ -6195,6 +6209,18 @@ export const OWNER_JS = `
   function paidDue(o){ return Math.max(0,+(ordDue(o)-(+(o&&o.claimed)||0)).toFixed(2)); }
   function paidOffer(o){
     return !!o&&!o.test&&o.imported!==true&&o.status==='ready'&&!o.writtenOff&&!(o.again||[]).length&&paidDue(o)>0.004&&!ordPays(o).length&&!(+o.claimed>0.004)&&!makerCashHeld[o.id]&&!makerCashStorageError;
+  }
+  /* 19 Dec 2026 (his pick "Build 1 to 3" of the redundant steps review, item 2): HANDED OVER AND PAID, ONE TAP. An order at Ready with units still to hand
+     over and money owed is also offered the handover and its cash together, a row under the stage's Handed over pill: every unit and exactly what it owes,
+     held ten seconds with its Undo as Paid's cash is (makerCashHold, the units beside it), then sent to the Desk's one road for both (/handpaid), which books
+     ONE row that settles the order (no ADVANCE said of goods paid a minute later) and wakes them once, Order complete. Offered as Paid is (paidOffer's
+     tests), and only where the Desk takes it: nothing handed over yet, told or not (the review of 19 Dec 2026: its row adds the units), not a
+     closed order, and not a wanted-day order whose first handover would move its row to a later day (the Desk's redateFrom, read wider here: a wanted
+     day, nothing told handed over, and today after the row's day), which keeps the two taps. Any other figure is the two taps. */
+  function handPaidOffer(o){
+    var q=(o&&o.queued)||{}, rowOn=String((o&&o.ledgerKey)||'').split('|')[1]||'', today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+    var redates=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test((o&&o.wantBy)||'')&&!(Number(q.moved)>0)&&(!rowOn||today>rowOn);
+    return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;
   }
   /* what follows the figure he types, said under the field as he types: a part payment and what is still owed after it, the balance (something was paid before) or paid in full,
      the order settled either way, or too much, whose excess the fold opens as a refund to them (cashTap's refund), their credit at his next Agree, or marked paid under Refunds on
@@ -7471,6 +7497,15 @@ export const OWNER_JS = `
           makerTap(order,'handed',{qty:Number(order.qty)},'Handover sent to the Desk.');
         },true);
         handed.setAttribute('data-handed-all','');
+        /* 19 Dec 2026 (handPaidOffer): and the handover with its cash, one row, held ten seconds with its Undo, then one road */
+        if(handPaidOffer(order)){
+          var handPaid=aActBtn(stageRows,['Handed over and paid, '+rm(paidDue(order)),'order.handpaid'],function(){
+            var o=((makerData&&makerData.orders)||[]).filter(function(x){ return x.id===order.id; })[0]||order;
+            if(makerBusy||!handPaidOffer(o)){ makerSay(o.id,'This order cannot be handed over and paid in one now. Nothing was sent.'); return; }
+            makerCashHold(o,paidDue(o),Number(o.qty));
+          });
+          handPaid.setAttribute('data-handpaid','');
+        }
         }
       }else if(!lot&&paidOffer(order)){
         /* 11 Dec 2026 (his word): every unit out and money owed, the stage's one pill is Paid, which opens the Paid sheet (paidOpen) */

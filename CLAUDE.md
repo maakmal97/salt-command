@@ -195,7 +195,9 @@ and the send sheet in `tools/stmt-send.mjs` ship inside template literals: no lo
 | `stmt/qr.js` | GENERATED from `engine/qr.mjs` by `tools/qrsync.mjs --sync`; never edit it |
 | `engine/device.mjs` | The ONE reading of a device and browser and its way to notifications and to saving the app (16 Dec 2026); inlined into the master, the Counter carries its own words for the same codes (`nfy.<code>` in `stmt/words.js`) |
 | `stmt/device.js` | GENERATED from `engine/device.mjs` by `tools/devicesite.mjs --sync`; never edit it |
-| `src/ob/*.js` | GENERATED from `stmt/orderbook.js` and every sibling it imports, to the end, by `tools/ordersync.mjs --sync` (One Object M2, 19 Dec 2026), after the syncs that write `stmt/` files; never edit them. Nothing imports them until M3; the build id reads them |
+| `src/ob/*.js` | GENERATED from `stmt/orderbook.js` and every sibling it imports, to the end, by `tools/ordersync.mjs --sync` (One Object M2, 19 Dec 2026), after the syncs that write `stmt/` files; never edit them. Only `src/book.js` imports them, and only `orderbook.js` (One Object M3, held by the suite); the build id reads them |
+| `src/door.js` | `OrdersDoor`, the Counter's one door to the orders in the Desk's Book (One Object M3, 19 Dec 2026): an operation's name to the book object's `/o/<op>`, the ping, a socket's upgrade to live-site, and nothing else; never a dump, restore or hash. Nothing calls it until M4 |
+| `test/door-differs.json` | The checks the order tests may fail when `tools/door-run.mjs` runs them through the Desk's door (CI's job `door`), each with its section, its message's start and its reason; exact both ways, so a named check that passes again is refused |
 | `stmt/send.js` | The one copy of the words a customer is sent; the sign-in message is English only |
 | `stmt/testsurface.js` | The shell; the views are `landingPage`, never a copy |
 | `stmt/words.js` | Every word the Counter shows, by key; a customer's refusal is `e.<code>` there, answered `{error, code}` by `refusal()`. English is the only table (`WORDS = { en: EN }`); no language switch, no `LIVE`, no `salt-lang`, no `/lang` Cache entry |

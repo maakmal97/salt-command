@@ -899,8 +899,31 @@ export function decideFix(order, f, at) {
    minutes, never for good. An order reserved before this version has no moment and holds nothing */
 export const REVIEW_LEASE_MS = 120000;
 const reviewing = (o, at) => !!(o && o.reviewed && o.reviewedAt && Date.parse(at) - Date.parse(o.reviewedAt) < REVIEW_LEASE_MS);
-/** The owner's moves, from the phone through the desk's Worker. Returns { ev }, { none } when there is
- *  nothing to record, or { error, status }. */
+/* 19 Dec 2026 (his pick "Build 1 to 3" of the redundant steps review, item 2): HANDED OVER AND PAID, IN ONE STEP. The Desk books it as ONE Fulfilment
+   carrying the cash and the units (engine/stages.mjs handPaidTap), its own entry, so here it is three events the order book writes in one transaction:
+   the handover of every unit, the cash, and the ledger's mark of the goods moved to the whole size (the cash event moves the mark of the money itself),
+   so the reconcile owes no move for goods the Fulfilment already carries. Only exactly that: the whole size handed over with nothing out before, told
+   or not (the mark would swallow an untold one, and the entry adds its units beside a told one), exactly what is owed paid and no claim of theirs
+   waiting. Anything else is the two moves, each with its own rules. Their one wake is the cash's, complete (wakes). The Desk sends it under Salt
+   Admin's request id, kept on the first event, so a lost answer asked again is answered once. */
+function decideHandPaid(order, body, at) {
+  const h = body.handover, c = body.cash, q = order.queued || {};
+  if (!PAYABLE.includes(order.status)) return { error: "nothing is handed over and paid on an order that is " + order.status, status: 409 };
+  if (!h || typeof h !== "object" || Object.keys(h).some((k) => k !== "units" && k !== "mode") || !c || typeof c !== "object" || Object.keys(c).some((k) => k !== "amount"))
+    return { error: "handed over and paid is every unit and the cash, nothing else", status: 400 };
+  if (!isNum(h.units) || Math.abs(h.units - (+order.qty)) > 0.0004) return { error: "handed over and paid hands over all " + order.qty + " units ordered", status: 400 };
+  if (!((+order.qty) - (+order.moved || 0) > 0.0004)) return { error: "every unit is handed over already", status: 409 };
+  /* the review of 19 Dec 2026 (M1): only before any unit is handed over, told or not, as the Desk's handPaidTap: its entry adds the units to the row */
+  if ((+order.moved || 0) > 0.0004 || (+q.moved || 0) > 0.0004) return { error: "part of this order is handed over already: record the rest as a handover, then the cash", status: 409 };
+  if (claimWaits(order) || claimedOf(order) > 0.004) return { error: "a payment they say they sent waits on this order: answer it first, Received or Not found", status: 409 };
+  const due = dueOf(order);
+  if (!(due > 0.004) || !isNum(c.amount) || Math.abs(c.amount - due) > 0.004) return { error: "handed over and paid takes exactly the " + Math.max(0, due).toFixed(2) + " owed", status: 409 };
+  const handover = { kind: "handover", at, units: +(+h.units).toFixed(3) };
+  if (MODES.includes(h.mode)) handover.mode = h.mode;
+  return { evs: [handover, { kind: "cash", at, amount: +(+c.amount).toFixed(2) }, { kind: "mark", at, mark: { moved: +(+h.units).toFixed(3) } }] };
+}
+/** The owner's moves, from the phone through the desk's Worker. Returns { ev }, { evs } for one move of several events the order
+ *  book writes in one transaction (handed over and paid, 19 Dec 2026), { none } when there is nothing to record, or { error, status }. */
 export function decideDesk(order, body, at) {
   if (!order) return { error: "no such order", status: 404 };
   if (body && body.reserveReview) {
@@ -1013,6 +1036,9 @@ export function decideDesk(order, body, at) {
      theirs, adding to what is paid, so the chase stops the moment it is paid; it is his, so it never marks theirs
      and is kept `by: "desk"`. Its Fulfilment is the desk's own (the Cash received tap books it, S11 11.12), so the
      ledger's mark of the money moves with it, by the same figure, and the reconcile never queues it a second time. */
+  /* 19 Dec 2026 (his pick "Build 1 to 3", item 2): HANDED OVER AND PAID, ONE STEP (decideHandPaid). Before the cash and the handover alone, so a
+     body carrying both is never read as either */
+  if (body && body.handover && body.cash) return decideHandPaid(order, body, at);
   if (body && body.cash) {
     if (!PAYABLE.includes(order.status)) return { error: "cash is recorded on an agreed order, not one that is " + order.status, status: 409 };
     const a = body.cash.amount;
