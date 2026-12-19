@@ -131,8 +131,13 @@ async function pushSide(ok, PU) {
   const w = PU.wakeOwner(env, { k: "order" }).finally(() => { woke = true; });
   await until(() => hits.length - h0 >= 3 || woke, 10000);
   const openAtOnce = hits.slice(h0).filter((h) => h.open).length;
-  /* released again and again, bounded, so sends made one after another (the mutation) still end */
-  const r = await Promise.race([w, (async () => { for (let i = 0; i < 100; i++) { release(); await sleep(10); } return "hung"; })()]);
+  /* released again and again, bounded, so sends made one after another (the mutation) still end. It stops once the wake has ended and is
+     waited for (19 Dec 2026): left running, it went on releasing every 10 ms for a second after I1 and let go of I6's first held send before
+     its second was held, so I6 read {"heard":false} wherever a loaded shard sealed the two sends 10 ms or more apart (CI on PRs 255 and 260;
+     a 15 ms gap between I6's two seals reproduces it) */
+  const freeing = (async () => { for (let i = 0; i < 100 && !woke; i++) { release(); await sleep(10); } return "hung"; })();
+  const r = await Promise.race([w, freeing]);
+  await freeing;
   ok(openAtOnce === 3 && r.sent === 3, "I1: Salt Admin's wake sends to every device at once: three subscriptions all being sent to before any answers: " + J({ openAtOnce, r }));
 
   mode[eps[0]] = "never"; mode[eps[1]] = 201; mode[eps[2]] = 201;
