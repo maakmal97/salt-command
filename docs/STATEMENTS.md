@@ -719,7 +719,7 @@ own close, so the draft stays and the focus goes back to the opener by `focusBac
 the entry over (the question opened twice, the signed-out Sheet a lapse draws after the order sheet it shuts), and Sheets that come down together go back once. After any open
 and close the page is at the entry it was at and one Back leaves as it would have without the Sheet; the entry that was left is a forward entry (the history's length is one
 more until the next push), and a Forward onto it is stepped off at once. A page that loads on an entry still marked (a reload with a Sheet open) clears the mark. **NOTHING IS
-PUSHED AT AN ADDRESS THAT CARRIES A KEY OR A TOKEN** (`bkClean`): the path must be `/` or `/app` and the hash empty, a place, `#thread` or an order (`#o=<id>`), so `/s/<token>`,
+PUSHED AT AN ADDRESS THAT CARRIES A KEY OR A TOKEN** (`bkClean`): the path must be `/` or `/app` and the hash empty, a place, `#thread` or an order (`#o=<id>`, or `#o=<id>/<part>` since 11 Dec 2026), so `/s/<token>`,
 `/app#<key>`, `/app#qr.<key>`, `/app#code` and anything else the hand-over or link road reads push nothing, and a Sheet there closes by its own controls alone (no entry was
 pushed, so none is given back). Every Sheet the customer's page draws has a way out of its own (the orb, the scrim, Escape or a button), so none is left that Back cannot
 close; the signed-out Sheet a lapse draws closes on Back too, and the page keeps its Continue line on the bar. The one Sheet whose own controls refuse is the order sheet while
@@ -1506,6 +1506,16 @@ digest of the id), so news of one order never replaces another's on the lock scr
 of his takes a tag and a `Topic` of its own (over the order and the line's moment), so none of his words is replaced
 unseen. **Ready is his to tap again** while units are still owed on an order at ready (his 1.13 and 1.14), telling them
 the rest is ready.
+**11 Dec 2026 (his word: "make sure all notifications go to the right part of each apps"; the map: `docs/map-notifications.html`): A BANNER OPENS THE PART
+ITS KIND IS ABOUT.** On the Counter a banner about an order opens it at `#o=<id>/<part>` (`stmt/sw.js` `PART_OF`): his line at its newest line, the rating at
+Rate, his figure or the change that needs their yes at the price part, a payment, a payment due and a change to what it comes to at the Bill, and a kind whose
+case says they owe (`payCase` owed) at the Bill too; every other kind at the order's top. The page brings that part into view after the order opens (a part not
+drawn on the order leaves it at its top), and keeps it through a lapse as it keeps the order. On Salt Admin a wake that names an order carries, beside the
+kind's place, the order's want (`stmt/admin-sw.js`): `#order/<id>` its card, `#money/<id>` its Money received, `#reply/<id>` its conversation in Messages with the box ready
+(since v1621, `openOrderChat`), the first two opened once the orders are read, in the part the order is filed in (`stmt/owner.js` `ordWantSet`); a wake naming none opens the place (a cancellation Ended, a rating Done, rows
+Approve), and a customer's line the newest line waiting on him (`#said/new`: an account's thread or an order's conversation, both in Customers, Messages). A Salt Admin page from
+before the want reads the place alone, and a banner the old worker showed, tapped after the new one took over, is given the want its order and place name.
+Something needs you opens Needs you. Needs you's order line opens its conversation and two payments at Money received. `test/notify-landing.mjs`.
 A tap opens the Counter at `#o=<id>`; a Counter page already open (never a guest board or Salt Admin in
 another tab) is sent a message instead, re-reads its orders, patching only what changed, and opens that one,
 or, its session lapsed, keeps it until the phone is back in (reopened from its memory, S3 3.5, or signed in

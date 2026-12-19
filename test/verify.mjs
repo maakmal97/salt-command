@@ -31925,8 +31925,9 @@ await (async () => {
   const json = (v) => ({ json: () => v });
   const ready = await push(json({ k: "ready-collect", o: id, v: "owed" }));
   ok(ready.shown && ready.shown.t === NEWS["ready-collect"] && ready.shown.t === "Order ready to collect" && ready.shown.opt.body === "Please make your payment now."
-    && ready.shown.opt.data.url === "./?u=abcd-efgh#o=" + id && ready.shown.opt.data.order === id && ready.asked.length === 0,
-    "a wake that carries a kind shows that kind's words and reads nothing, and its tap is addressed to the order: " + JSON.stringify(ready));
+    /* 11 Dec 2026 (his word: every notification lands on its part; test/notify-landing.mjs): its case says they owe, so the tap opens the order at its Bill */
+    && ready.shown.opt.data.url === "./?u=abcd-efgh#o=" + id + "/money" && ready.shown.opt.data.order === id && ready.asked.length === 0,
+    "a wake that carries a kind shows that kind's words and reads nothing, and its tap is addressed to the order, at its Bill while they owe: " + JSON.stringify(ready));
   const due = await push(json({ k: "due", o: "../x" }));
   ok(due.shown && due.shown.t === "Payment due" && due.shown.opt.data.url === "./?u=abcd-efgh" && due.shown.opt.data.order === "",
     "an order that is not an order's shape is dropped from the address, and the words still say what it is: " + JSON.stringify(due.shown && due.shown.opt.data));
@@ -49428,6 +49429,11 @@ await (async () => {
 section("11 Dec 2026: Paid records the cash on an order whose goods are out, a part payment, the balance, the whole or too much, through the one cash road");
 await (async () => {
   await (await import("./paid-sheet.mjs")).run({ ok, pageWork });
+})();
+
+section("11 Dec 2026: every notification lands on the part that answers it, Salt Admin's at the order a wake names and the Counter's at the part of the order its kind is about");
+await (async () => {
+  await (await import("./notify-landing.mjs")).run({ ok, pageWork });
 })();
 
 section("30 Nov 2026: an earlier amendment holds a change only while the book the tap read does not carry it");

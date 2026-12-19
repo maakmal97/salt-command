@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import DEVICE from "../engine/device.mjs";
 import { DEVICE_JS, landingPage } from "../stmt/page.js";
 import { EN, WORDS } from "../stmt/words.js";
-import { ADMIN_OFFLINE, ADMIN_NEWS } from "../stmt/admin-sw.js";
+import { ADMIN_OFFLINE, ADMIN_NEWS, ADMIN_FALLBACK } from "../stmt/admin-sw.js";
 import { AMB_THEME } from "../stmt/statement-css.js";
 import { surface } from "./test-surface-harness.mjs";
 
@@ -155,7 +155,7 @@ export async function run({ ok, pageWork }) {
     ok(J(sc(cust)) === J([[WORDS.en["sc.again"], "/app#again", 1], [WORDS.en["sc.thread"], "/app#thread", 1]]),
       "M11 a long press on the installed Counter offers Order again and Messages, the two places its banners open, inside its scope: " + J(sc(cust)));
     ok(J(sc(own)) === J([["Orders", "/all#orders", 1], ["Chat", "/all#customers/messages", 1], ["Needs you", "/all#needs", 1]])
-      && own.shortcuts.every((x) => x.url.startsWith(own.scope) && Object.values(ADMIN_NEWS).some((n) => "/all" + n[2] === x.url)),
+      && own.shortcuts.every((x) => x.url.startsWith(own.scope) && Object.values(ADMIN_NEWS).concat([ADMIN_FALLBACK]).some((n) => "/all" + n[2] === x.url)),   /* Needs you: Something needs you's place since Rows to approve opens Approve */
       "M12 and on Salt Admin, Orders, Chat and Needs you, each an address a banner already opens, inside /all: " + J(sc(own)));
   } finally { await w3.close(); }
   const { open } = await import("./counter-b-kit.mjs");
