@@ -186,7 +186,9 @@ async function deskCall(env, path, method, body) {
         stale: !!(result && result.stale === true), received: result && Number.isFinite(result.received) ? result.received : undefined,
         /* 07 Dec 2026 (his answer A27, review of Part 3): a cash hold's refusal keeps the Desk's code, as a practice order's answer carries it. The
            hold's alone: no other Desk code has ever crossed here, and a vault conflict's would wake a branch of Salt Admin's on the names road */
-        code: /\/hold$/.test(path) && result && typeof result.code === "string" ? result.code : undefined });
+        code: /\/hold$/.test(path) && result && typeof result.code === "string" ? result.code
+          /* 19 Dec 2026 (the review of handed over and paid): and whether a handed over and paid was surely refused, or not confirmed, by four words alone */
+          : /\/handpaid$/.test(path) && result && ["final", "redate", "unsure", "split"].includes(result.code) ? result.code : undefined });
   return result;
 }
 

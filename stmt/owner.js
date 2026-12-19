@@ -5137,8 +5137,14 @@ export const OWNER_JS = `
       makerCashSave(id,held);
       await loadMaker();
     }catch(error){
-      makerCashSaid[id]=(held.confirmed?'Recorded. Refresh to see it. ':'Not confirmed. Tap Retry cash. ')+error.message;
-    }finally{held.busy=false;drawMaker();}
+      /* the review of 19 Dec 2026 (M2): a handed over and paid the Desk surely refused (its code: nothing was booked or sent) lets its hold go, since the
+         same bytes would be refused again and the card would stay shut; the two taps are the way. Not confirmed, a lost answer, keeps its Retry */
+      var code=error&&error.detail&&error.detail.code;
+      if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate')){
+        localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];
+        held.done='Not recorded: '+error.message+' Record Handed over, then Paid.';
+      }else makerCashSaid[id]=(held.confirmed?'Recorded. Refresh to see it. ':'Not confirmed. Tap Retry cash. ')+error.message;
+    }finally{held.busy=false;drawMaker();if(held.done)makerSay(id,held.done);}
   }
   function makerCashFlush(){
     return Promise.all(Object.keys(makerCashHeld).filter(function(id){return !makerCashHeld[id].sent;}).map(makerCashGo));
@@ -6141,13 +6147,13 @@ export const OWNER_JS = `
      over and money owed is also offered the handover and its cash together, a row under the stage's Handed over pill: every unit and exactly what it owes,
      held ten seconds with its Undo as Paid's cash is (makerCashHold, the units beside it), then sent to the Desk's one road for both (/handpaid), which books
      ONE row that settles the order (no ADVANCE said of goods paid a minute later) and wakes them once, Order complete. Offered as Paid is (paidOffer's
-     tests), and only where the Desk takes it: no handover of his still on its way to the book (what it holds and what the ledger was told agree), not a
+     tests), and only where the Desk takes it: nothing handed over yet, told or not (the review of 19 Dec 2026: its row adds the units), not a
      closed order, and not a wanted-day order whose first handover would move its row to a later day (the Desk's redateFrom, read wider here: a wanted
      day, nothing told handed over, and today after the row's day), which keeps the two taps. Any other figure is the two taps. */
   function handPaidOffer(o){
     var q=(o&&o.queued)||{}, rowOn=String((o&&o.ledgerKey)||'').split('|')[1]||'', today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
     var redates=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test((o&&o.wantBy)||'')&&!(Number(q.moved)>0)&&(!rowOn||today>rowOn);
-    return paidOffer(o)&&!o.closed&&Number(o.moved||0)<Number(o.qty)-0.0004&&Math.abs(Number(o.moved||0)-Number(q.moved||0))<=0.0004&&!redates;
+    return paidOffer(o)&&!o.closed&&!(Number(o.moved||0)>0.0004)&&!(Number(q.moved||0)>0.0004)&&!redates;
   }
   /* what follows the figure he types, said under the field as he types: a part payment and what is still owed after it, the balance (something was paid before) or paid in full,
      the order settled either way, or too much, whose excess the fold opens as a refund to them (cashTap's refund), their credit at his next Agree, or marked paid under Refunds on
