@@ -74,7 +74,7 @@
   {
     "name": "A5 a line's quote travels whole",
     "file": "stmt/orders.js",
-    "find": "if (m && m.re && typeof m.re === \"object\") v.re = { id: m.re.id, by: m.re.by, text: m.re.text };",
+    "find": "if (m && m.re && typeof m.re === \"object\") v.re = m.re.gone === true ? { id: m.re.id, by: m.re.by, gone: true } : { id: m.re.id, by: m.re.by, text: m.re.text };",
     "replace": "if (m && m.re && typeof m.re === \"object\") v.re = m.re;"
   },
   {
@@ -92,8 +92,8 @@
   {
     "name": "A6a the thread relay refuses re",
     "file": "src/maker.js",
-    "find": "if (Object.keys(body).some((key) => ![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"upto\", \"pin\"].includes(key))",
-    "replace": "if (Object.keys(body).some((key) => ![\"rid\", \"message\", \"noReply\", \"seen\", \"upto\", \"pin\"].includes(key))"
+    "find": "if (Object.keys(body).some((key) => ![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"upto\", \"pin\", \"edit\", \"del\", \"react\", \"emoji\"].includes(key))",
+    "replace": "if (Object.keys(body).some((key) => ![\"rid\", \"message\", \"noReply\", \"seen\", \"upto\", \"pin\", \"edit\", \"del\", \"react\", \"emoji\"].includes(key))"
   },
   {
     "name": "A6a the thread relay takes re beside No reply needed",
@@ -116,8 +116,8 @@
   {
     "name": "A6b the site's move refuses re",
     "file": "stmt/maker.js",
-    "find": "[\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\"];",
-    "replace": "[\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"seen\", \"upto\"];"
+    "find": "[\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": "[\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];"
   },
   {
     "name": "A6b the site's move takes re beside No reply needed",
@@ -158,7 +158,7 @@
   {
     "name": "B9 no quote in a line",
     "file": "stmt/owner.js",
-    "find": "if(line.re&&line.re.text){ var q=el('span','amb-msg__quote');",
+    "find": "if(line.re&&(line.re.text||line.re.gone)){ var q=el('span','amb-msg__quote');",
     "replace": "if(false){ var q=el('span','amb-msg__quote');"
   },
   {
@@ -230,14 +230,14 @@
   {
     "name": "C14 no quote in a Counter line",
     "file": "stmt/page.js",
-    "find": "if(re&&re.text){ var q=el('span','amb-msg__quote');",
+    "find": "if(re&&(re.text||re.gone)){ var q=el('span','amb-msg__quote');",
     "replace": "if(false){ var q=el('span','amb-msg__quote');"
   },
   {
     "name": "C14 the Counter's meta keeps the day",
     "file": "stmt/page.js",
-    "find": "tw(his?'msg.reply':'msg.you',{t:Dd(clock,m.at)}),his?'':seenBy(o,'desk',m),his&&!view",
-    "replace": "tw(his?'msg.reply':'msg.you',{t:Dd(stamp,m.at)}),his?'':seenBy(o,'desk',m),his&&!view"
+    "find": "function metaOf(m){ var at=Dd(clock,m.at);",
+    "replace": "function metaOf(m){ var at=Dd(stamp,m.at);"
   },
   {
     "name": "C15 Reply sets no line over the box",
@@ -266,8 +266,8 @@
   {
     "name": "A8 the site's move holds re among a retry's keys",
     "file": "stmt/maker.js",
-    "find": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\"];",
-    "replace": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"seen\", \"upto\"];"
+    "find": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];"
   },
   {
     "name": "A9 the Desk's maker writes the line id's shape its own way",
@@ -284,8 +284,8 @@
   {
     "name": "C15b a refusal of the line puts the line back on an order",
     "file": "stmt/page.js",
-    "find": "    if(x.re&&code!=='reBad'&&!ore[id]){",
-    "replace": "    if(x.re&&!ore[id]){"
+    "find": "    if(x.re&&code!=='reBad'&&!ore[id]&&!(draft.oEdit||{})[id]){",
+    "replace": "    if(x.re&&!ore[id]&&!(draft.oEdit||{})[id]){"
   },
   {
     "name": "C17 the Messages sheet's send carries no line",
@@ -302,19 +302,19 @@
   {
     "name": "C17 the Messages sheet's refusal drops the line",
     "file": "stmt/page.js",
-    "find": "if(x.re&&!(r.body&&r.body.code==='reBad')&&!draft.thRe){ draft.thRe=x.re; thRefDraw(); } thSay(why);",
+    "find": "if(x.re&&!(r.body&&r.body.code==='reBad')&&!draft.thRe&&!draft.thEdit){ draft.thRe=x.re; thRefDraw(); } thSay(why);",
     "replace": "thSay(why);"
   },
   {
     "name": "C17 the Messages sheet's refusal of the line puts it back",
     "file": "stmt/page.js",
-    "find": "if(x.re&&!(r.body&&r.body.code==='reBad')&&!draft.thRe){",
-    "replace": "if(x.re&&!draft.thRe){"
+    "find": "if(x.re&&!(r.body&&r.body.code==='reBad')&&!draft.thRe&&!draft.thEdit){",
+    "replace": "if(x.re&&!draft.thRe&&!draft.thEdit){"
   },
   {
     "name": "C17 the Messages sheet's cancel does nothing",
     "file": "stmt/page.js",
-    "find": "    if(thRefX) thRefX.addEventListener('click', function(){ draft.thRe=null; thRefDraw(); try{ thIn.focus(); }catch(e){} });\n",
+    "find": "    if(thRefX) thRefX.addEventListener('click', function(){ if(draft.thEdit) editCancel('thread'); else { draft.thRe=null; thRefDraw(); } try{ thIn.focus(); }catch(e){} });\n",
     "replace": ""
   },
   {
