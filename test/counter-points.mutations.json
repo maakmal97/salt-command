@@ -98,8 +98,8 @@
  {
   "name": "the same id with another code is taken as a retry",
   "file": "stmt/maker.js",
-  "find": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\"];",
-  "replace": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\"];"
+  "find": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+  "replace": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];"
  },
  {
   "name": "Ready's history line carries the place",

@@ -149,11 +149,83 @@ export const quoteOf = (msgs, re) => {
    later stays on the desk until it is named here, as CUSTOMER_FIELDS promises for the order */
 export const lineView = (m) => {
   const v = { at: m && m.at, by: m && m.by, text: m && m.text };
-  if (m && m.re && typeof m.re === "object") v.re = { id: m.re.id, by: m.re.by, text: m.re.text };
+  if (m && m.re && typeof m.re === "object") v.re = m.re.gone === true ? { id: m.re.id, by: m.re.by, gone: true } : { id: m.re.id, by: m.re.by, text: m.re.text };
+  /* chat step 2c: that a line was edited (the moment of its last edit), and the one reaction each side left on it */
+  if (m && typeof m.edited === "string") v.edited = m.edited;
+  const rx = m && m.rx && typeof m.rx === "object" ? m.rx : null, r = {};
+  if (rx) for (const side of ["customer", "desk"]) if (RX.includes(rx[side])) r[side] = rx[side];
+  if (Object.keys(r).length) v.rx = r;
   return v;
 };
 /* their own lines, which is what the cap counts */
 export const saidBy = (o, who) => ((o && o.msgs) || []).filter((m) => m && m.by === who).length;
+/* CHAT STEP 2c (19 Dec 2026, his "Accept all four": a 15 minute edit window, a deleted line vanishes, his reaction answers). A SIDE MAY EDIT OR
+   DELETE ITS OWN LINE for EDIT_MS after its moment, never the note typed with an order (the order was placed with it), and either side may leave
+   ONE REACTION of RX on any line, one's own too, or take it back. The record stays whole: the first `say` keeps its words in the `ev` table and
+   the edit or the cut is a later event beside it; only the fold and the view change. An edit carries its new words into every quote of the line;
+   a cut takes the line out of the conversation, leaves each quote of it as gone (no words), and a line of theirs cut is kept as its moment in
+   `cut` (the desk's, never in a view), so the caps count it and cannot be dodged by deleting. His reaction on their newest line, while it waits,
+   is his No reply needed too (`quiet`). None of the three moves a mark, wakes or nudges: the sockets tell, and the other side redraws. */
+export const EDIT_MS = 15 * 60 * 1000;
+export const RX = [[0x1F44D], [0x2764, 0xFE0F], [0x1F602], [0x1F62E], [0x1F622], [0x1F64F]].map((c) => String.fromCodePoint(...c));
+export const CUT_KEEP = 40;
+const LINE_BAD = { error: "name the message by its id", code: "lineGone", status: 400 };
+/* the line a side may still change: { i, m }, or the refusal */
+export function lineOwn(doc, lid, by, at, placedAt) {
+  if (typeof lid !== "string" || !LID_RE.test(lid)) return LINE_BAD;
+  const msgs = (doc && doc.msgs) || [], i = lineAt(msgs, lid);
+  if (i < 0) return Object.assign(refusal("lineGone"), { status: 409 });
+  if (msgs[i].by !== by) return Object.assign(refusal("lineNotYours"), { status: 403 });
+  if ((placedAt && msgs[i].at === placedAt) || !(Date.parse(at) - Date.parse(msgs[i].at) <= EDIT_MS))
+    return Object.assign(refusal("lineLate", { n: EDIT_MS / 60000 }), { status: 409 });
+  return { i, m: msgs[i] };
+}
+/* an edit, a delete or a reaction, by either side, on an order or on the thread: { ev }, { none } or the refusal. `act` is "edit", "del" or "react";
+   the kinds are the order's (sayedit, saycut, react) or, with `t`, the thread's (tedit, tcut, treact) */
+export function decideLine(doc, act, lid, body, by, at, t, placedAt) {
+  const k = { edit: t ? "tedit" : "sayedit", del: t ? "tcut" : "saycut", react: t ? "treact" : "react" }[act];
+  if (act === "react") {
+    if (typeof lid !== "string" || !LID_RE.test(lid)) return LINE_BAD;
+    const emoji = body && body.emoji, msgs = (doc && doc.msgs) || [], i = lineAt(msgs, lid);
+    if (emoji !== "" && !RX.includes(emoji)) return Object.assign(refusal("rxBad"), { status: 400 });
+    if (i < 0) return Object.assign(refusal("lineGone"), { status: 409 });
+    if (String((msgs[i].rx && msgs[i].rx[by]) || "") === emoji) return { none: true };
+    return { ev: { kind: k, at, by, line: lid, emoji } };
+  }
+  const own = lineOwn(doc, lid, by, at, placedAt);
+  if (own.error) return own;
+  if (act === "del") return { ev: { kind: k, at, by, line: lid } };
+  /* an edit's words are text: any other kind is refused, never made a string (an array of words reads as none to the Desk's lock) */
+  if (typeof (body && body.text) !== "string") return Object.assign(refusal("sayEmpty"), { status: 400 });
+  const text = cleanMsg(body && body.text, MSG_MAX);
+  if (!text) return Object.assign(refusal("sayEmpty"), { status: 400 });
+  return text === own.m.text ? { none: true } : { ev: { kind: k, at, by, line: lid, text } };
+}
+/* the fold of the three, on a copy's msgs (an order or the thread); a line not there any more (a replay after a cut) changes nothing */
+export function foldLine(doc, ev) {
+  const msgs = doc.msgs || [], i = lineAt(msgs, ev.line);
+  if (i < 0) return doc;
+  const m = msgs[i];
+  if (ev.kind === "sayedit" || ev.kind === "tedit") {
+    doc.msgs = msgs.map((x, j) => j === i ? Object.assign({}, x, { text: ev.text, edited: ev.at })
+      : x && x.re && x.re.id === ev.line && x.re.gone !== true ? Object.assign({}, x, { re: { id: x.re.id, by: x.re.by, text: clip(ev.text, QUOTE_MAX) } }) : x);
+    /* their edit of a line he had let stand (his No reply needed, or his reaction) waits on him again: the words are new to him */
+    if (ev.by === "customer" && doc.quiet && String(doc.quiet) >= String(m.at)) delete doc.quiet;
+  } else if (ev.kind === "saycut" || ev.kind === "tcut") {
+    doc.msgs = msgs.filter((x, j) => j !== i).map((x) => x && x.re && x.re.id === ev.line ? Object.assign({}, x, { re: { id: x.re.id, by: x.re.by, gone: true } }) : x);
+    if (m.by === "customer") doc.cut = (doc.cut || []).concat([String(m.at)]).slice(-CUT_KEEP);
+  } else {
+    const rx = Object.assign({}, m.rx || {});
+    if (ev.emoji) rx[ev.by] = ev.emoji; else delete rx[ev.by];
+    const c = Object.assign({}, m);
+    if (Object.keys(rx).length) c.rx = rx; else delete c.rx;
+    doc.msgs = msgs.map((x, j) => (j === i ? c : x));
+    /* his reaction on their newest line, while it waits, answers it as No reply needed would */
+    if (ev.by === "desk" && ev.emoji && i === msgs.length - 1 && m.by === "customer") doc.quiet = String(m.at).slice(0, 40);
+  }
+  return doc;
+}
+export const LINE_KINDS = ["sayedit", "saycut", "react", "tedit", "tcut", "treact"];
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 
@@ -818,6 +890,12 @@ export function decideCustomer(order, action, body, mine, at) {
     if (!body || !seenLid(body.upto, "customer") || Object.keys(body).some((k) => k !== "upto")) return SEEN_LID;
     const upto = seenUpto(order, "customer", body.upto); return upto ? { ev: { kind: "seen", at, by: "customer", upto } } : { none: true };
   }
+  /* chat step 2c: their edit of a line of theirs, their delete of one, their reaction on any line; each names the line, and nothing else rides */
+  if (action === "edit" || action === "unsay" || action === "react") {
+    const keys = { edit: ["line", "text", "rid"], unsay: ["line", "rid"], react: ["line", "emoji", "rid"] }[action];
+    if (!body || Object.keys(body).some((k) => !keys.includes(k))) return LINE_BAD;
+    return decideLine(order, action === "unsay" ? "del" : action, body.line, body, "customer", at, false, order.at);
+  }
   if (action === "cancel") {
     /* v694: either side may withdraw at any stage UNTIL THE GOODS MOVE (his rule, 18 Sep 2026).
        What was paid is refunded, which the ledger raises when the cancellation folds. */
@@ -892,7 +970,8 @@ export function decideCustomer(order, action, body, mine, at) {
        is how a conversation leaves the record it belongs to. */
     const text = cleanMsg(body && body.text, MSG_MAX);
     if (!text) return Object.assign(refusal("sayEmpty"), { status: 400 });
-    if (saidBy(order, "customer") >= MSG_CAP) return Object.assign(refusal("sayCap", { n: MSG_CAP }), { status: 409 });
+    /* chat step 2c: a line of theirs they deleted still counts, so the cap cannot be dodged by deleting */
+    if (saidBy(order, "customer") + ((order.cut || []).length) >= MSG_CAP) return Object.assign(refusal("sayCap", { n: MSG_CAP }), { status: 409 });
     const q = quoteOf(order.msgs, body && body.re);   /* chat step 2a: the line it answers, looked up on this order */
     if (q === null) return Object.assign(refusal("reBad"), { status: 400 });
     return { ev: Object.assign({ kind: "say", at, by: "customer", text }, q ? { re: q } : {}) };
@@ -982,6 +1061,14 @@ function decideHandPaid(order, body, at) {
  *  book writes in one transaction (handed over and paid, 19 Dec 2026), { none } when there is nothing to record, or { error, status }. */
 export function decideDesk(order, body, at) {
   if (!order) return { error: "no such order", status: 404 };
+  /* chat step 2c: his edit of a line of his (its words in `message`, so the Desk's lock reads them as it reads a reply), his delete of one,
+     his reaction on any line; each alone beside what it needs, first, so nothing else in a body rides with one */
+  if (body && (body.edit !== undefined || body.del !== undefined || body.react !== undefined || body.emoji !== undefined)) {
+    const act = body.edit !== undefined ? "edit" : body.del !== undefined ? "del" : "react";
+    const keys = { edit: ["edit", "message"], del: ["del"], react: ["react", "emoji"] }[act];
+    if (Object.keys(body).some((k) => !keys.includes(k))) return { error: "an edit, a delete or a reaction goes alone", status: 400 };
+    return decideLine(order, act, body[act], { text: body.message, emoji: body.emoji }, "desk", at, false, order.at);
+  }
   if (body && body.reserveReview) {
     /* 10 Oct 2026: a desk that names no window reserves an order that has none: absent is nothing, as before windows */
     const terms = body.reserveReview && typeof body.reserveReview === "object" && !Array.isArray(body.reserveReview) && !("slot" in body.reserveReview)
@@ -1384,7 +1471,7 @@ export function applyEvent(order, ev) {
   let done = false;
   if (ev.kind === "place" || ev.kind === "copy" || ev.kind === "import") return { order: JSON.parse(JSON.stringify(ev.order)), done };
   if (ev.kind === "aclaim") return { order: JSON.parse(JSON.stringify(ev.claim)), done };   /* S6 6.6: an account claim, its own record */
-  if (ev.kind === "tsay" || ev.kind === "tmark" || ev.kind === "tseen" || ev.kind === "tpin") return { order: foldThread(order, ev), done };   /* Step 7: the account's thread */
+  if (ev.kind === "tsay" || ev.kind === "tmark" || ev.kind === "tseen" || ev.kind === "tpin" || ev.kind === "tedit" || ev.kind === "tcut" || ev.kind === "treact") return { order: foldThread(order, ev), done };   /* Step 7: the account's thread */
   if (ev.kind === "popen" || ev.kind === "pjoin" || ev.kind === "pclose") return { order: foldPool(order, ev), done };   /* a group order */
   if (ev.kind === "status") {
     if (ev.replacement) order.replacement = ev.replacement;
@@ -1521,6 +1608,8 @@ export function applyEvent(order, ev) {
     order.rateAsk = at;
   } else if (ev.kind === "say") {
     order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.re ? { re: ev.re } : {})]);
+  } else if (ev.kind === "sayedit" || ev.kind === "saycut" || ev.kind === "react") {   /* chat step 2c: a line edited, deleted or reacted to */
+    foldLine(order, ev);
   } else if (ev.kind === "seen") {   /* chat step 2b: how far a side has read; nothing else on the order moves */
     order.seen = seenAfter(order.seen, ev.by, ev.upto);
   } else if (ev.kind === "mark") {
@@ -1663,7 +1752,7 @@ export function applyEvent(order, ev) {
 export function marksOf(ev, order) {
   /* chat step 2b: a seen and a pin are bookkeeping too: they mark nothing, so nothing is listed again, rung or reconciled */
   if (ev.kind === "mark" || ev.kind === "copy" || ev.kind === "import" || ev.kind === "rateask" || ev.kind === "tmark" || ev.kind === "popen" || ev.kind === "pjoin" || ev.kind === "pclose"
-    || ev.kind === "seen" || ev.kind === "tseen" || ev.kind === "tpin") return [];
+    || ev.kind === "seen" || ev.kind === "tseen" || ev.kind === "tpin" || LINE_KINDS.includes(ev.kind)) return [];   /* chat step 2c: an edit, a delete, a reaction */
   const at = ev.at;
   /* Step 7: a line of theirs on the account's thread wakes him as a line on an order does; it touches no order, so the
      reconcile is not sent to list them */
@@ -2030,13 +2119,14 @@ export const THREAD_KEEP = 200;
 export const THREAD_DAY_CAP = 20;
 export const isThreadId = (id) => id === THREAD_ID;
 /* their lines on the thread on one Kuala Lumpur day, which the cap counts */
-export const threadToday = (t, at) => ((t && t.msgs) || []).filter((m) => m && m.by === "customer" && klDay(m.at) === klDay(at)).length;
+export const threadToday = (t, at) => ((t && t.msgs) || []).filter((m) => m && m.by === "customer" && klDay(m.at) === klDay(at)).length
+  + ((t && t.cut) || []).filter((c) => klDay(c) === klDay(at)).length;   /* chat step 2c: and the lines of theirs that day they deleted */
 /** A line on the thread, theirs (`by` "customer") or his ("desk"), or his No reply needed. Returns { ev }, { none } or
  *  { error, status }. */
 export function decideThread(thread, body, by, at, u) {
   /* chat step 2b: a side has seen the other's lines, alone in its body; the moment is the book's (seenUpto), a repeat none */
   if (body && body.seen !== undefined) {
-    if (body.seen !== true || ["text", "message", "noReply", "pin", "re"].some((k) => body[k] !== undefined)) return { error: "seen is true and goes alone", status: 400 };
+    if (body.seen !== true || ["text", "message", "noReply", "pin", "re", "edit", "del", "react", "emoji"].some((k) => body[k] !== undefined)) return { error: "seen is true and goes alone", status: 400 };
     const side = by === "desk" ? "desk" : "customer";
     if (!seenLid(body.upto, side)) return SEEN_LID;
     const upto = seenUpto(thread, side, body.upto);
@@ -2044,8 +2134,19 @@ export function decideThread(thread, body, by, at, u) {
   }
   /* chat step 2b: his pin on their chat, the Desk's own and never on their page; the same pin again is none */
   if (by === "desk" && body && body.pin !== undefined) {
-    if (typeof body.pin !== "boolean" || ["message", "noReply", "re", "upto"].some((k) => body[k] !== undefined)) return { error: "pin is true or false and goes alone", status: 400 };
+    if (typeof body.pin !== "boolean" || ["message", "noReply", "re", "upto", "edit", "del", "react", "emoji"].some((k) => body[k] !== undefined)) return { error: "pin is true or false and goes alone", status: 400 };
     return !!(thread && thread.pin) === body.pin ? { none: true } : { ev: { kind: "tpin", at, on: body.pin, u: String(u || (thread && thread.u) || "") } };
+  }
+  /* chat step 2c: an edit of a line of one's own (theirs in `text`, his in `message`), a delete of one, a reaction on any line, each alone beside
+     what it needs */
+  if (body && (body.edit !== undefined || body.del !== undefined || body.react !== undefined || body.emoji !== undefined)) {
+    const side = by === "desk" ? "desk" : "customer", words = side === "desk" ? "message" : "text";
+    const act = body.edit !== undefined ? "edit" : body.del !== undefined ? "del" : "react";
+    const keys = { edit: ["edit", words, "rid"], del: ["del", "rid"], react: ["react", "emoji", "rid"] }[act];
+    if (Object.keys(body).some((k) => !keys.includes(k))) return { error: "an edit, a delete or a reaction goes alone", status: 400 };
+    const d = decideLine(thread, act, body[act], { text: body[words], emoji: body.emoji }, side, at, true, null);
+    if (d.ev) d.ev.u = String(u || (thread && thread.u) || "");
+    return d;
   }
   if (by === "desk" && body && body.noReply === true) {
     const m = (thread && thread.msgs) || [], l = m[m.length - 1];
@@ -2065,6 +2166,8 @@ function foldThread(t, ev) {
   /* chat step 2b: a seen and a pin append no line and leave the thread's moment, which orders his list, where it was */
   if (ev.kind === "tseen") { t.seen = seenAfter(t.seen, ev.by, ev.upto); return t; }
   if (ev.kind === "tpin") { if (ev.on) t.pin = ev.at; else delete t.pin; return t; }
+  /* chat step 2c: an edit, a delete, a reaction: the line changes, and the thread's moment, which orders his list, stays where it was */
+  if (ev.kind === "tedit" || ev.kind === "tcut" || ev.kind === "treact") return foldLine(t, ev);
   t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.re ? { re: ev.re } : {})]).slice(-THREAD_KEEP);
   t.at = ev.at;
   return t;

@@ -188,8 +188,14 @@ export async function exampleThread(env, u) {
    refuses a wrong one here as on a customer's own road */
 const reOf = (body) => body && body.re !== undefined ? { re: body.re } : {};
 /* chat step 2b (19 Dec 2026): a seen, either side's, and his pin carry no words and go alone, as on a real account's thread */
+/* chat step 2c: an edit of a line of one's own (its words in `text` or `message`), a delete, a reaction: the line's id and what it needs, nothing else */
+const lineMoveOf = (actor, body) => {
+  const words = actor === "customer" ? "text" : "message";
+  return body.edit !== undefined ? { edit: body.edit, [words]: body[words] } : body.del !== undefined ? { del: body.del } : { react: body.react, emoji: body.emoji };
+};
 const fixtureThreadArgs = (u, fix, actor, body) => ({
-  u, actor, body: body && body.seen === true ? (actor === "customer" ? { seen: true, upto: body.upto } : { seen: true, upto: body.upto, rid: ridOf(body) })
+  u, actor, body: body && (body.edit !== undefined || body.del !== undefined || body.react !== undefined) ? lineMoveOf(actor, body)
+    : body && body.seen === true ? (actor === "customer" ? { seen: true, upto: body.upto } : { seen: true, upto: body.upto, rid: ridOf(body) })
     : actor === "desk" && body && typeof body.pin === "boolean" ? { pin: body.pin, rid: ridOf(body) }
     : actor === "customer" ? Object.assign({ text: body && body.text }, reOf(body))
     : body && body.noReply === true ? { noReply: true, rid: ridOf(body) } : Object.assign({ message: body && body.message, rid: ridOf(body) }, reOf(body)),

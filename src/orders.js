@@ -238,7 +238,7 @@ export async function threadRelay(env, u, body) {
   /* chat step 2b (19 Dec 2026): that he has seen their lines, or his pin on their chat, carries no words: sent on alone with its id */
   if (body && (body.seen !== undefined || body.pin !== undefined)) {
     /* the Desk's own route reaches here unchecked (Fable's review L5): words beside a seen or a pin are refused, never dropped */
-    if (["message", "noReply", "re"].some((k) => body[k] !== undefined) || (body.seen !== undefined && body.pin !== undefined))
+    if (["message", "noReply", "re", "edit", "del", "react", "emoji"].some((k) => body[k] !== undefined) || (body.seen !== undefined && body.pin !== undefined))
       return { ok: false, status: 400, error: "a seen and a pin go alone" };
     const r = await site(env, "/desk/threads/" + encodeURIComponent(u), {
       method: "POST", headers: { "content-type": "application/json" },
@@ -250,6 +250,26 @@ export async function threadRelay(env, u, body) {
     const users = await usersMap(env);
     return { ok: true, thread: Object.assign({ code: users[b.thread && b.thread.u] || null }, b.thread), push: null };
   }
+  /* chat step 2c (19 Dec 2026): his delete of a line of his, or his reaction on a line, carries no words: sent on alone with the line's id
+     and its request id; whose line it is and its fifteen minutes are the site's book's to say */
+  if (body && (body.del !== undefined || body.react !== undefined || body.emoji !== undefined)) {
+    if (["message", "noReply", "re", "edit"].some((k) => body[k] !== undefined) || (body.del !== undefined) === (body.react !== undefined)
+      || (body.react !== undefined) !== (body.emoji !== undefined))
+      return { ok: false, status: 400, error: "a delete and a reaction go alone, a reaction with its emoji" };
+    const r = await site(env, "/desk/threads/" + encodeURIComponent(u), {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify(Object.assign(body.del !== undefined ? { del: body.del } : { react: body.react, emoji: body.emoji }, body.rid !== undefined ? { rid: body.rid } : {}))
+    });
+    if (!r) return { ok: false, status: 503, error: "the order relay is not configured (STMT_SITE binding and STMT_DESK_KEY secret)" };
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok || !b.ok) return { ok: false, status: r.status, error: b.error || ("the statements site answered http " + r.status) };
+    const users = await usersMap(env);
+    return { ok: true, thread: Object.assign({ code: users[b.thread && b.thread.u] || null }, b.thread), push: null };
+  }
+  /* chat step 2c: his edit is a message with the line it changes; its new words go through the same lock, and it answers no line of its own */
+  const edit = typeof (body && body.edit) === "string" ? body.edit : null;
+  if (body && body.edit !== undefined && (edit === null || body.re !== undefined || body.noReply !== undefined))
+    return { ok: false, status: 400, error: "an edit names one line of his, beside its new words" };
   const noReply = !!(body && body.noReply === true);
   const message = typeof (body && body.message) === "string" ? body.message : "";
   if (!noReply) {
@@ -259,7 +279,7 @@ export async function threadRelay(env, u, body) {
   const r = await site(env, "/desk/threads/" + encodeURIComponent(u), {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify(Object.assign(noReply ? { noReply: true } : { message },
-      body && body.rid !== undefined ? { rid: body.rid } : {},
+      body && body.rid !== undefined ? { rid: body.rid } : {}, edit !== null ? { edit } : {},
       /* chat step 2a: the line his reply answers, by its id alone; the site's book takes its words from its own thread */
       !noReply && typeof (body && body.re) === "string" ? { re: body.re } : {}))
   });

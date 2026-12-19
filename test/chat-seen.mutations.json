@@ -20,31 +20,31 @@
   {
     "name": "A3 a tseen is not routed to the thread",
     "file": "stmt/orders.js",
-    "find": "|| ev.kind === \"tseen\" || ev.kind === \"tpin\") return { order: foldThread(order, ev), done };",
-    "replace": "|| ev.kind === \"tpin\") return { order: foldThread(order, ev), done };"
+    "find": "|| ev.kind === \"tseen\" || ev.kind === \"tpin\" || ev.kind === \"tedit\"",
+    "replace": "|| ev.kind === \"tpin\" || ev.kind === \"tedit\""
   },
   {
     "name": "A3 a tpin is not routed to the thread",
     "file": "stmt/orders.js",
-    "find": "|| ev.kind === \"tseen\" || ev.kind === \"tpin\") return { order: foldThread(order, ev), done };",
-    "replace": "|| ev.kind === \"tseen\") return { order: foldThread(order, ev), done };"
+    "find": "|| ev.kind === \"tseen\" || ev.kind === \"tpin\" || ev.kind === \"tedit\"",
+    "replace": "|| ev.kind === \"tseen\" || ev.kind === \"tedit\""
   },
   {
     "name": "A2 a seen marks the order",
     "file": "stmt/orders.js",
-    "find": "|| ev.kind === \"seen\" || ev.kind === \"tseen\" || ev.kind === \"tpin\") return [];",
-    "replace": "|| ev.kind === \"tseen\" || ev.kind === \"tpin\") return [];"
+    "find": "|| ev.kind === \"seen\" || ev.kind === \"tseen\" || ev.kind === \"tpin\" || LINE_KINDS.includes(ev.kind)) return [];",
+    "replace": "|| ev.kind === \"tseen\" || ev.kind === \"tpin\" || LINE_KINDS.includes(ev.kind)) return [];"
   },
   {
     "name": "A2 a tpin marks the order",
     "file": "stmt/orders.js",
-    "find": "|| ev.kind === \"seen\" || ev.kind === \"tseen\" || ev.kind === \"tpin\") return [];",
-    "replace": "|| ev.kind === \"seen\" || ev.kind === \"tseen\") return [];"
+    "find": "|| ev.kind === \"seen\" || ev.kind === \"tseen\" || ev.kind === \"tpin\" || LINE_KINDS.includes(ev.kind)) return [];",
+    "replace": "|| ev.kind === \"seen\" || ev.kind === \"tseen\" || LINE_KINDS.includes(ev.kind)) return [];"
   },
   {
     "name": "A3 a seen beside a message is taken",
     "file": "stmt/orders.js",
-    "find": "if (body.seen !== true || [\"text\", \"message\", \"noReply\", \"pin\", \"re\"].some((k) => body[k] !== undefined)) return { error: \"seen is true and goes alone\", status: 400 };",
+    "find": "if (body.seen !== true || [\"text\", \"message\", \"noReply\", \"pin\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((k) => body[k] !== undefined)) return { error: \"seen is true and goes alone\", status: 400 };",
     "replace": "if (body.seen !== true) return { error: \"seen is true and goes alone\", status: 400 };"
   },
   {
@@ -116,14 +116,14 @@
   {
     "name": "A6 Salt Admin's thread relay takes a seen beside a message",
     "file": "src/maker.js",
-    "find": "      if ([\"message\", \"noReply\", \"re\"].some((key) => body[key] !== undefined)\n        || (body.seen",
+    "find": "      if ([\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((key) => body[key] !== undefined)\n        || (body.seen",
     "replace": "      if (false\n        || (body.seen"
   },
   {
     "name": "A6 the Desk's order move counts no seen",
     "file": "src/maker.js",
-    "find": "body.back !== undefined, body.seen !== undefined].filter(Boolean).length;",
-    "replace": "body.back !== undefined].filter(Boolean).length;"
+    "find": "body.back !== undefined, body.seen !== undefined, body.del !== undefined, body.react !== undefined].filter(Boolean).length;",
+    "replace": "body.back !== undefined, body.del !== undefined, body.react !== undefined].filter(Boolean).length;"
   },
   {
     "name": "A6 the Desk's order move takes a seen not true",
@@ -134,8 +134,8 @@
   {
     "name": "A6 the Counter's order move counts no seen",
     "file": "stmt/maker.js",
-    "find": "const kinds = [\"status\", \"message\", \"noReply\", \"slot\", \"winWithdraw\", \"back\", \"seen\"]",
-    "replace": "const kinds = [\"status\", \"message\", \"noReply\", \"slot\", \"winWithdraw\", \"back\"]"
+    "find": "const kinds = [\"status\", \"message\", \"noReply\", \"slot\", \"winWithdraw\", \"back\", \"seen\", \"del\", \"react\"]",
+    "replace": "const kinds = [\"status\", \"message\", \"noReply\", \"slot\", \"winWithdraw\", \"back\", \"del\", \"react\"]"
   },
   {
     "name": "A6 the Counter's order move takes a seen not true",
@@ -236,8 +236,8 @@
   {
     "name": "C11 a line carries no seen",
     "file": "stmt/owner.js",
-    "find": "n:all.length, seen:String((c.seen&&c.seen.customer)||'')}",
-    "replace": "n:all.length, seen:''}"
+    "find": "n:all.length, seen:String((c.seen&&c.seen.customer)||''),",
+    "replace": "n:all.length, seen:'',"
   },
   {
     "name": "C11 his line is never Seen",
@@ -260,8 +260,8 @@
   {
     "name": "C12 a change of their seen alone does not redraw",
     "file": "stmt/owner.js",
-    "find": "m.re&&m.re.text,m.by==='desk'&&m.seen>=String(m.at)]",
-    "replace": "m.re&&m.re.text]"
+    "find": "m.re&&m.re.gone,m.by==='desk'&&m.seen>=String(m.at),",
+    "replace": "m.re&&m.re.gone,"
   },
   {
     "name": "C12 the chat open tells the book nothing",
@@ -380,8 +380,8 @@
   {
     "name": "A3 a pin carries an upto",
     "file": "stmt/orders.js",
-    "find": "[\"message\", \"noReply\", \"re\", \"upto\"].some((k) => body[k] !== undefined)) return { error: \"pin is true",
-    "replace": "[\"message\", \"noReply\", \"re\"].some((k) => body[k] !== undefined)) return { error: \"pin is true"
+    "find": "[\"message\", \"noReply\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"].some((k) => body[k] !== undefined)) return { error: \"pin is true",
+    "replace": "[\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((k) => body[k] !== undefined)) return { error: \"pin is true"
   },
   {
     "name": "A4 a repeat seen on their messages records a none",
@@ -392,14 +392,14 @@
   {
     "name": "A6 Salt Admin's thread relay refuses seen and pin",
     "file": "src/maker.js",
-    "find": "![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"upto\", \"pin\"].includes(key)",
-    "replace": "![\"rid\", \"message\", \"noReply\", \"re\", \"upto\"].includes(key)"
+    "find": "![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"upto\", \"pin\", \"edit\", \"del\", \"react\", \"emoji\"].includes(key)",
+    "replace": "![\"rid\", \"message\", \"noReply\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"].includes(key)"
   },
   {
     "name": "A6 Salt Admin's thread relay refuses an upto",
     "file": "src/maker.js",
-    "find": "![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"upto\", \"pin\"].includes(key)",
-    "replace": "![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"pin\"].includes(key)"
+    "find": "![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"upto\", \"pin\", \"edit\", \"del\", \"react\", \"emoji\"].includes(key)",
+    "replace": "![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"pin\", \"edit\", \"del\", \"react\", \"emoji\"].includes(key)"
   },
   {
     "name": "A6 Salt Admin's thread relay takes seen false",
@@ -440,14 +440,14 @@
   {
     "name": "A6 the Desk's order move refuses seen",
     "file": "src/maker.js",
-    "find": "\"back\", \"why\", \"re\", \"seen\", \"upto\"],",
-    "replace": "\"back\", \"why\", \"re\", \"upto\"],"
+    "find": "\"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"],",
+    "replace": "\"back\", \"why\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"],"
   },
   {
     "name": "A6 the Desk's order move refuses an upto",
     "file": "src/maker.js",
-    "find": "\"back\", \"why\", \"re\", \"seen\", \"upto\"],",
-    "replace": "\"back\", \"why\", \"re\", \"seen\"],"
+    "find": "\"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"],",
+    "replace": "\"back\", \"why\", \"re\", \"seen\", \"edit\", \"del\", \"react\", \"emoji\"],"
   },
   {
     "name": "A6 the Desk's order move takes a seen with no upto or an upto alone",
@@ -488,26 +488,26 @@
   {
     "name": "A6 the thread relay takes words beside a seen",
     "file": "src/orders.js",
-    "find": "if ([\"message\", \"noReply\", \"re\"].some((k) => body[k] !== undefined) || (body.seen !== undefined && body.pin !== undefined))",
+    "find": "if ([\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((k) => body[k] !== undefined) || (body.seen !== undefined && body.pin !== undefined))",
     "replace": "if (body.seen !== undefined && body.pin !== undefined)"
   },
   {
     "name": "A6 the thread relay takes a seen beside a pin",
     "file": "src/orders.js",
-    "find": "if ([\"message\", \"noReply\", \"re\"].some((k) => body[k] !== undefined) || (body.seen !== undefined && body.pin !== undefined))",
-    "replace": "if ([\"message\", \"noReply\", \"re\"].some((k) => body[k] !== undefined))"
+    "find": "if ([\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((k) => body[k] !== undefined) || (body.seen !== undefined && body.pin !== undefined))",
+    "replace": "if ([\"message\", \"noReply\", \"re\", \"edit\", \"del\", \"react\", \"emoji\"].some((k) => body[k] !== undefined))"
   },
   {
     "name": "A6 the Counter's order move refuses seen",
     "file": "stmt/maker.js",
-    "find": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\"];",
-    "replace": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"upto\"];"
+    "find": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];"
   },
   {
     "name": "A6 the Counter's order move refuses an upto",
     "file": "stmt/maker.js",
-    "find": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\"];",
-    "replace": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\"];"
+    "find": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": ": [\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"edit\", \"del\", \"react\", \"emoji\"];"
   },
   {
     "name": "A6 the Counter's order move takes a seen with no upto or an upto alone",
@@ -524,14 +524,14 @@
   {
     "name": "A6 the same move ignores seen",
     "file": "stmt/maker.js",
-    "find": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\"];",
-    "replace": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"upto\"];"
+    "find": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];"
   },
   {
     "name": "A6 the same move ignores upto",
     "file": "stmt/maker.js",
-    "find": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\"];",
-    "replace": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\"];"
+    "find": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\", \"edit\", \"del\", \"react\", \"emoji\"];",
+    "replace": "const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"edit\", \"del\", \"react\", \"emoji\"];"
   },
   {
     "name": "A7 a practice account's thread refuses his seen and pin",
@@ -554,8 +554,8 @@
   {
     "name": "A7 a practice account's fixture takes no seen",
     "file": "stmt/testfix.js",
-    "find": "body: body && body.seen === true ? (actor === \"customer\"",
-    "replace": "body: false ? (actor === \"customer\""
+    "find": ": body && body.seen === true ? (actor === \"customer\"",
+    "replace": ": false ? (actor === \"customer\""
   },
   {
     "name": "A7 a practice account's fixture drops his upto",

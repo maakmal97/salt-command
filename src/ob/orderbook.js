@@ -97,6 +97,9 @@ export function nudgesDesk(op, a, out) {
   /* chat step 2b: that they have seen his lines is news to nobody at the Desk: their seen, on an order or on their thread, never nudges it */
   if (op === "customer" && a && a.action === "seen") return false;
   if (op === "tsay" && a && a.body && a.body.seen === true) return false;
+  /* chat step 2c: nor an edit, a delete or a reaction of theirs, on an order or on their thread: the sockets tell, and his list redraws */
+  if (op === "customer" && a && ["edit", "unsay", "react"].includes(a.action)) return false;
+  if (op === "tsay" && a && a.body && (a.body.edit !== undefined || a.body.del !== undefined || a.body.react !== undefined)) return false;
   const u = (out.order && typeof out.order.u === "string" && out.order.u) || String((a && a.u) || "");
   return !TEST_USERS.includes(u);
 }

@@ -4982,26 +4982,38 @@ const CLIENT_JS = `
     var t=k.act?w.parentNode.querySelector('[data-line-act="'+k.act+'"]'):w;
     try{ (t||w).focus({preventScroll:true}); }catch(e){}
   }
-  /* what a line does, under it: Reply, then Copy; the words are the button that opens them */
+  /* what a line does, under it: the reactions to choose (chat step 2c), Reply, Copy, then, on a line of mine still in its fifteen minutes and
+     never the note an order was placed with, Edit and Delete, Delete last; the words are the button that opens them */
   function lineActs(b,t,ln){
-    var lid=lidOf(ln.m), aid='lacts-'+ln.conv+'-'+ln.i, open=lineOpen(ln.conv,lid), a=el('p','amb-msg__acts');
+    var lid=lidOf(ln.m), aid='lacts-'+ln.conv+'-'+ln.i, open=lineOpen(ln.conv,lid), a=el('p','amb-msg__acts'), mine=String((ln.m.rx&&ln.m.rx[RX_ME])||''), fresh=lineFresh(ln);
     t.type='button'; t.setAttribute('aria-expanded',open?'true':'false'); t.setAttribute('aria-controls',aid); t.setAttribute('data-line',lid); t.setAttribute('data-conv',ln.conv);
     a.id=aid; a.hidden=!open;
-    [['reply','msg.doReply',lineReply],['copy','msg.doCopy',lineCopy]].forEach(function(d){
+    var row=el('span','amb-react'); row.setAttribute('role','group'); row.setAttribute('aria-label',tw('msg.react'));
+    RXS.forEach(function(e,j){
+      var o=el('button','amb-react__opt',e); o.type='button'; o.setAttribute('aria-pressed',mine===e?'true':'false'); o.setAttribute('aria-label',tw('rx.'+(j+1))); o.setAttribute('data-line-act','rx'+(j+1));
+      o.addEventListener('click',function(){ lineReact(ln.conv,ln.m,mine===e?'':e); }); row.appendChild(o);
+    });
+    a.appendChild(row);
+    [['reply','msg.doReply',lineReply],['copy','msg.doCopy',lineCopy]].concat(fresh?[['edit','msg.doEdit',lineEdit]]:[]).forEach(function(d){
       var p=el('button','amb-pill amb-pill--sm amb-pill--quiet',tw(d[1])); p.type='button'; p.setAttribute('data-line-act',d[0]);
       p.addEventListener('click',function(){ d[2](ln.conv,ln.m); }); a.appendChild(p);
     });
+    if(fresh){
+      var d=el('button','amb-pill amb-pill--sm amb-pill--danger',tw(delArmed(ln.conv,lid)?'msg.delSure':'msg.doDelete')); d.type='button'; d.setAttribute('data-line-act','del');
+      d.addEventListener('click',function(){ lineDelete(ln.conv,ln.m); }); a.appendChild(d);
+    }
     b.appendChild(a);
   }
-  /* the box says which line a reply answers, with a way to cancel it */
-  function refFill(t,re){ t.textContent=''; t.appendChild(el('b',null,tw(re.by==='desk'?'msg.reUs':'msg.reYou'))); t.appendChild(document.createTextNode(' '+re.text)); }
+  /* the box says which line a reply answers, or which line of mine it changes (chat step 2c), with a way to cancel it */
+  function refFill(t,re){ t.textContent=''; t.appendChild(el('b',null,tw(re.edit?'msg.editing':re.by==='desk'?'msg.reUs':'msg.reYou'))); t.appendChild(document.createTextNode(' '+clip80(re.text))); }
   function refOf(re,cancel){
     var p=el('p','amb-compose__ref'), t=el('span','amb-compose__ref-text'), x=el('button','amb-circle');
-    refFill(t,re); x.type='button'; x.setAttribute('aria-label',tw('msg.reCancel')); x.appendChild(ambIcon('close')); x.addEventListener('click',cancel);
+    refFill(t,re); x.type='button'; x.setAttribute('aria-label',tw(re.edit?'msg.editCancel':'msg.reCancel')); x.appendChild(ambIcon('close')); x.addEventListener('click',cancel);
     p.appendChild(t); p.appendChild(x); return p;
   }
   function lineReply(conv,m){
     var re={id:lidOf(m), by:m.by==='desk'?'desk':'customer', text:clip80(m.text)};
+    if(conv==='thread'?draft.thEdit:(draft.oEdit||{})[conv]) editCancel(conv);
     draft.lineOpen=null;
     if(conv==='thread'){ draft.thRe=re; thRefDraw(); thLines(true); try{ thIn.focus(); }catch(e){} return; }
     (draft.oRe=draft.oRe||{})[conv]=re; oPart(conv,'thread'); oPart(conv,'say');
@@ -5009,9 +5021,81 @@ const CLIENT_JS = `
   }
   async function lineCopy(conv,m){
     var t; try{ await navigator.clipboard.writeText(String(m.text||'')); t=tw('msg.copied'); }catch(e){ t=tw('msg.copyFail'); }
+    lineSaid(conv,t);
+  }
+  /* a word under the box of one conversation: the thread's, or the open order's */
+  function lineSaid(conv,t){
     if(conv==='thread'){ thSay(t); return; }
     tapSaid({id:conv},'say',t);
-    var s=pOrder.querySelector('.oscreen[data-order="'+conv+'"]'), st=s&&s.querySelector('[data-said]'); if(st){ st.textContent=t; st.hidden=false; }
+    var s=pOrder.querySelector('.oscreen[data-order="'+conv+'"]'), st=s&&s.querySelector('[data-said]'); if(st){ st.textContent=t; st.hidden=!t; }
+  }
+  /* ---- CHAT STEP 2c (19 Dec 2026, his "Accept all four": a 15 minute edit window, a deleted line vanishes): A LINE OF MINE CHANGED OR TAKEN
+     AWAY within fifteen minutes of its moment (the book holds the window, stmt/orders.js EDIT_MS, and says lineLate past it), and A REACTION, one
+     of the six the book takes (RX), on any line that has landed, either side's; a second tap on the one chosen takes it back. Each goes under its
+     own request id and the page draws what the book answers; a refusal is said under the box. Edit puts the line's words in the box with the
+     line it changes over them (what was in the box before comes back once it is done); Delete asks a second tap, its words turned to say it
+     goes for both sides, for DEL_MS. ---- */
+  var EDIT_MS=15*60*1000, DEL_MS=4000, RX_ME='customer';
+  var RXS=[[0x1F44D],[0x2764,0xFE0F],[0x1F602],[0x1F62E],[0x1F622],[0x1F64F]].map(function(c){ return String.fromCodePoint.apply(String,c); });
+  function lineFresh(ln){ return !!ln&&!!ln.m&&ln.m.by===RX_ME&&!ln.placed&&Date.now()-Date.parse(ln.m.at)<EDIT_MS; }
+  function delArmed(conv,lid){ var a=draft.delArm; return !!a&&a.conv===conv&&a.lid===lid&&Date.now()<a.until; }
+  function lineRedraw(conv){ if(conv==='thread') thLines(); else oPart(conv,'thread'); }
+  /* who said it and when, with edited where a line was changed */
+  function metaOf(m){ var at=Dd(clock,m.at); return tw(m.by==='desk'?'msg.reply':'msg.you',{t:m.edited?tw('msg.editedAt',{t:at}):at}); }
+  async function lineMove(conv,kind,lid,extra){
+    var mine=ticket, th=conv==='thread', body;
+    if(th){ body={rid:mintRid()}; body[{edit:'edit',unsay:'del',react:'react'}[kind]]=lid; Object.assign(body,extra); thN++; }
+    else body=Object.assign({line:lid,rid:mintRid()},extra);
+    var r=await api(th?'/thread':'/orders/'+encodeURIComponent(conv)+'/'+kind,body);
+    if(mine!==ticket) return null;
+    if(r.body&&r.body.ok){
+      if(th){ thPut(r.body.thread); thAfter(); return true; }
+      if(r.body.order&&r.body.order.id===conv) oPut(r.body.order); else { await loadOrders(); if(mine!==ticket) return null; }
+      oPart(conv,'thread'); return true;
+    }
+    lineSaid(conv,r.body&&r.body.lost?tw('x.checkConn'):wErr(r.body,'msg.notDone'));
+    return (r.body&&r.body.code)||'x';
+  }
+  function lineReact(conv,m,e){ draft.lineOpen=null; lineSaid(conv,''); lineMove(conv,'react',lidOf(m),{emoji:e}); }
+  function lineDelete(conv,m){
+    var lid=lidOf(m);
+    if(delArmed(conv,lid)){ draft.delArm=null; draft.lineOpen=null; lineSaid(conv,''); lineRedraw(conv); lineMove(conv,'unsay',lid,{}); return; }
+    var arm={conv:conv,lid:lid,until:Date.now()+DEL_MS}; draft.delArm=arm; lineRedraw(conv);
+    setTimeout(function(){ if(draft.delArm===arm){ draft.delArm=null; lineRedraw(conv); } },DEL_MS);
+  }
+  function oSayIn(conv){ var s=pOrder.querySelector('.oscreen[data-order="'+conv+'"]'); return s&&s.querySelector('input[data-say]'); }
+  /* the box drawn again, the focus given back where it was in it */
+  function oSayDraw(conv){ var was=oSayIn(conv), had=!!was&&document.activeElement===was; oPart(conv,'say'); var now=had&&oSayIn(conv); if(now) try{ now.focus(); }catch(e){} }
+  function lineEdit(conv,m){
+    var e={edit:true, id:lidOf(m), text:String(m.text||'')};
+    draft.lineOpen=null;
+    if(conv==='thread'){ e.keep=draft.thEdit?draft.thEdit.keep:thIn.value; draft.thEdit=e; draft.thRe=null; thIn.value=e.text; draft.thDraft=e.text; thRefDraw(); thLines(true); try{ thIn.focus(); }catch(x){} return; }
+    var says=(draft.says=draft.says||{}), was=(draft.oEdit||{})[conv];
+    e.keep=was?was.keep:(says[conv]||''); (draft.oEdit=draft.oEdit||{})[conv]=e; if(draft.oRe) delete draft.oRe[conv]; says[conv]=e.text;
+    oPart(conv,'thread'); oPart(conv,'say');
+    var inp=oSayIn(conv); if(inp) try{ inp.focus(); }catch(x){}
+  }
+  /* an edit let go: the box takes back what it held before */
+  function editCancel(conv){
+    if(conv==='thread'){ var e=draft.thEdit; draft.thEdit=null; if(e){ thIn.value=e.keep||''; draft.thDraft=thIn.value; } thRefDraw(); return; }
+    var o=(draft.oEdit||{})[conv]; if(!o) return;
+    delete draft.oEdit[conv]; var says=(draft.says=draft.says||{}); if(o.keep) says[conv]=o.keep; else delete says[conv];
+    oSayDraw(conv);
+  }
+  /* the edit sent: what the box held before comes back; refused, its words go back in the box, over the line again unless the line is
+     gone, not theirs or past its fifteen minutes, when the words stand as a new line would, with what the box held before after them */
+  async function editSend(conv,e,t){
+    var c=await lineMove(conv,'edit',e.id,{text:t});
+    if(c===null) return;
+    var again=c!==true&&['lineGone','lineLate','lineNotYours'].indexOf(c)<0;
+    if(conv==='thread'){
+      if(c===true){ if(!thIn.value&&e.keep){ thIn.value=e.keep; draft.thDraft=e.keep; } return; }
+      thIn.value=(thIn.value?t+' '+thIn.value:t)+(!again&&e.keep?' '+e.keep:''); draft.thDraft=thIn.value; if(again&&!draft.thEdit){ draft.thEdit=e; draft.thRe=null; } thRefDraw(); return;
+    }
+    var says=(draft.says=draft.says||{});
+    if(c===true){ if(says[conv]||!e.keep) return; says[conv]=e.keep; }
+    else { says[conv]=(says[conv]?t+' '+says[conv]:t)+(!again&&e.keep?' '+e.keep:''); if(again&&!(draft.oEdit||{})[conv]){ (draft.oEdit=draft.oEdit||{})[conv]=e; if(draft.oRe) delete draft.oRe[conv]; } }
+    oSayDraw(conv);
   }
   /* a line of the thread, the system's Message: its quote first where it answers a line, its words, then who and when, then where it is (Sending,
      Sent with one tick, Seen with two, Not sent; Ambient 0.7.61). His line, new to this device, says so in a chip. A line that has landed (ln.m, in its conversation ln.conv)
@@ -5019,7 +5103,8 @@ const CLIENT_JS = `
   function bubble(side,text,meta,state,isNew,ln){
     var b=el('li','amb-msg'+(side==='mine'?' amb-msg--mine':'')+(state==='failed'?' is-error':'')), opens=!!(ln&&ln.m&&ln.conv&&!view);
     var t=el(opens?'button':'p','amb-msg__text'), re=ln&&(ln.m?ln.m.re:ln.re);
-    if(re&&re.text){ var q=el('span','amb-msg__quote'); q.appendChild(el('b','amb-msg__quote-who',tw(re.by==='desk'?'msg.qUs':'msg.qYou'))); q.appendChild(el('span','amb-msg__quote-text',re.text)); t.appendChild(q); }
+    /* chat step 2c: a quote of a line since deleted says so, its words gone with it */
+    if(re&&(re.text||re.gone)){ var q=el('span','amb-msg__quote'); q.appendChild(el('b','amb-msg__quote-who',tw(re.by==='desk'?'msg.qUs':'msg.qYou'))); q.appendChild(el('span','amb-msg__quote-text',re.gone?tw('msg.qGone'):re.text)); t.appendChild(q); }
     t.appendChild(document.createTextNode(text));
     b.appendChild(t);
     var m=el('p','amb-msg__meta'); m.appendChild(el('span',null,meta));
@@ -5031,6 +5116,13 @@ const CLIENT_JS = `
       m.appendChild(st);
     }
     b.appendChild(m);
+    /* chat step 2c: the reactions on a line, under its meta, theirs then mine, each saying whose it is to a reader */
+    var rx=ln&&ln.m&&ln.m.rx;
+    if(rx){
+      var rp=el('p','amb-msg__rx');
+      [[RX_ME==='customer'?'desk':'customer','msg.rxUs'],[RX_ME,'msg.rxYou']].forEach(function(s){ var e=rx[s[0]]; if(RXS.indexOf(e)<0) return; var c=el('span','amb-chip',e); c.appendChild(el('span','amb-vh',tw(s[1]))); rp.appendChild(c); });
+      if(rp.childNodes.length) b.appendChild(rp);
+    }
     if(opens) lineActs(b,t,ln);
     return b;
   }
@@ -5040,7 +5132,7 @@ const CLIENT_JS = `
     var items=[];
     msgs.forEach(function(m,i){
       var his=m.by==='desk';
-      items.push({at:m.at, li:bubble(his?'theirs':'mine',m.text||'',tw(his?'msg.reply':'msg.you',{t:Dd(clock,m.at)}),his?'':seenBy(o,'desk',m),his&&!view&&typeof since==='string'&&String(m.at)>since,{m:m, conv:o.id, i:i})});
+      items.push({at:m.at, li:bubble(his?'theirs':'mine',m.text||'',metaOf(m),his?'':seenBy(o,'desk',m),his&&!view&&typeof since==='string'&&String(m.at)>since,{m:m, conv:o.id, i:i, placed:m.at===o.at})});
     });
     out.forEach(function(x){
       var b=bubble('mine',x.t,tw('msg.you',{t:Dd(clock,x.at)}),x.state,false,{re:x.re});
@@ -5058,8 +5150,10 @@ const CLIENT_JS = `
   function oSay(o){
     var w=el('div','osay');
     if(view) return w;
-    var f=oComposerOf(tw('msg.ph'),tw('msg.send')), si=f.field, re=(draft.oRe||{})[o.id];
-    if(re) f.insertBefore(refOf(re,function(){ if(draft.oRe) delete draft.oRe[o.id]; oPart(o.id,'say'); var s=pOrder.querySelector('.oscreen[data-order="'+o.id+'"]'), i=s&&s.querySelector('input[data-say]'); if(i) try{ i.focus(); }catch(e){} }),f.firstChild);
+    var f=oComposerOf(tw('msg.ph'),tw('msg.send')), si=f.field, re=(draft.oRe||{})[o.id], ed=(draft.oEdit||{})[o.id];
+    /* chat step 2c: the line of mine an edit changes stands over the box, as a reply's quote does */
+    if(ed) f.insertBefore(refOf(ed,function(){ editCancel(o.id); var i=oSayIn(o.id); if(i) try{ i.focus(); }catch(e){} }),f.firstChild);
+    else if(re) f.insertBefore(refOf(re,function(){ if(draft.oRe) delete draft.oRe[o.id]; oPart(o.id,'say'); var s=pOrder.querySelector('.oscreen[data-order="'+o.id+'"]'), i=s&&s.querySelector('input[data-say]'); if(i) try{ i.focus(); }catch(e){} }),f.firstChild);
     si.setAttribute('data-say',o.id); si.value=(draft.says||{})[o.id]||'';
     si.addEventListener('input',function(){ (draft.says=draft.says||{})[o.id]=si.value; });
     var tp=oTap(o), said=statusLine(tp.k==='say'?tp.t:''); said.setAttribute('data-said',''); said.hidden=!said.textContent;
@@ -5069,6 +5163,8 @@ const CLIENT_JS = `
       if(!t) return;
       if(oTap(o).k==='say') tapSaid(o,'say','');
       said.textContent=''; said.hidden=true;
+      var ed1=(draft.oEdit||{})[o.id];
+      if(ed1){ delete draft.oEdit[o.id]; si.value=''; if(draft.says) delete draft.says[o.id]; var rl1=f.querySelector('.amb-compose__ref'); if(rl1) rl1.remove(); editSend(o.id,ed1,t); return; }
       var wd=oWords(t), q=oOut(o.id);
       var x={t:t, w:wd, n:oSame(oFind(o.id)||o,wd)+q.filter(function(y){ return y.w===wd; }).length, at:new Date().toISOString(), state:'sending', rid:mintRid(), why:'', re:(draft.oRe||{})[o.id]||null};
       q.push(x);
@@ -5089,7 +5185,7 @@ const CLIENT_JS = `
     /* chat step 2a: its words go back with the line they answer, unless the book refused that line (it would be refused again) or
        another line was chosen meanwhile; the box is drawn again, so a focus in it is given back */
     var ore=(draft.oRe=draft.oRe||{});
-    if(x.re&&code!=='reBad'&&!ore[id]){
+    if(x.re&&code!=='reBad'&&!ore[id]&&!(draft.oEdit||{})[id]){
       ore[id]=x.re;
       var s0=pOrder.querySelector('.oscreen[data-order="'+id+'"]'), was=s0&&s0.querySelector('input[data-say]'), had=!!was&&document.activeElement===was;
       oPart(id,'say');
@@ -6842,7 +6938,7 @@ const CLIENT_JS = `
   function thLines(force){
     if(!thLog) return;
     /* today's day is read too, so Today turns to Yesterday at the first draw after midnight (chat step 2a) */
-    var out=thLanded(), since=draft.thSince, sig=JSON.stringify([thread.msgs,thread.seen&&thread.seen.desk||'',out.map(function(x){ return [x.t,x.state,x.why,x.re&&x.re.id]; }),thWhy,since,dayKey(new Date().toISOString())]);
+    var out=thLanded(), since=draft.thSince, sig=JSON.stringify([thread.msgs,thread.seen&&thread.seen.desk||'',out.map(function(x){ return [x.t,x.state,x.why,x.re&&x.re.id]; }),thWhy,since,dayKey(new Date().toISOString()),draft.delArm&&draft.delArm.conv==='thread'?draft.delArm.lid:'']);
     if(!force&&sig===thSig) return;
     thSig=sig;
     var foot=!thBody||thBody.scrollHeight-thBody.scrollTop-thBody.clientHeight<48, kf=lineFocus(thLog), items=[];
@@ -6850,7 +6946,7 @@ const CLIENT_JS = `
     if(!thread.msgs.length&&!out.length) thLog.appendChild(el('li','amb-muted thempty',tw('th.empty')));
     thread.msgs.forEach(function(m,i){
       var his=m.by==='desk';
-      items.push({at:m.at, li:bubble(his?'theirs':'mine',m.text||'',tw(his?'msg.reply':'msg.you',{t:Dd(clock,m.at)}),his?'':seenBy(thread,'desk',m),his&&typeof since==='string'&&String(m.at)>since,{m:m, conv:'thread', i:i})});
+      items.push({at:m.at, li:bubble(his?'theirs':'mine',m.text||'',metaOf(m),his?'':seenBy(thread,'desk',m),his&&typeof since==='string'&&String(m.at)>since,{m:m, conv:'thread', i:i})});
     });
     out.forEach(function(x){
       var b=bubble('mine',x.t,tw('msg.you',{t:Dd(clock,x.at)}),x.state,false,{re:x.re});
@@ -6869,7 +6965,9 @@ const CLIENT_JS = `
   }
   function thSay(t){ if(thSaid){ thSaid.textContent=t||''; thSaid.hidden=!t; } }
   /* chat step 2a: the line a reply on the thread answers, first in its box */
-  function thRefDraw(){ var p=document.getElementById('thRef'), t=document.getElementById('thRefT'); if(!p||!t) return; p.hidden=!draft.thRe; if(draft.thRe) refFill(t,draft.thRe); else t.textContent=''; }
+  /* chat step 2c: or the line of mine an edit changes, its cancel saying so */
+  function thRefDraw(){ var p=document.getElementById('thRef'), t=document.getElementById('thRefT'), x=document.getElementById('thRefX'), r=draft.thEdit||draft.thRe; if(!p||!t) return; p.hidden=!r; if(r) refFill(t,r); else t.textContent='';
+    if(x) x.setAttribute('aria-label',tw(draft.thEdit?'msg.editCancel':'msg.reCancel')); }
   function thOpen(from){
     if(!thSheetEl||!session||view) return;
     thFrom=from||null; thFromId=from&&from.closest&&from.closest('#aGlance')?'aGlance':'hThread'; draft.thSince=seenGet().o[thKey()]||'';
@@ -6906,7 +7004,7 @@ const CLIENT_JS = `
     if(r.body&&r.body.ok){ thPut(r.body.thread); var i=thOut.indexOf(x); if(i>=0) thOut.splice(i,1); thAfter(); thEnd(); return; }
     var why=r.body&&r.body.lost?tw('x.checkConn'):wErr(r.body,'msg.notSent');
     /* refused, it will be refused again (their twenty today, a lapsed session): the words go back in the box */
-    if(r.status&&r.status<500){ var j=thOut.indexOf(x); if(j>=0) thOut.splice(j,1); thIn.value=thIn.value?x.t+' '+thIn.value:x.t; draft.thDraft=thIn.value; if(x.re&&!(r.body&&r.body.code==='reBad')&&!draft.thRe){ draft.thRe=x.re; thRefDraw(); } thSay(why); thLines(); return; }
+    if(r.status&&r.status<500){ var j=thOut.indexOf(x); if(j>=0) thOut.splice(j,1); thIn.value=thIn.value?x.t+' '+thIn.value:x.t; draft.thDraft=thIn.value; if(x.re&&!(r.body&&r.body.code==='reBad')&&!draft.thRe&&!draft.thEdit){ draft.thRe=x.re; thRefDraw(); } thSay(why); thLines(); return; }
     x.state='failed'; x.why=why; thLines();
   }
   if(thSheetEl){
@@ -6916,11 +7014,13 @@ const CLIENT_JS = `
     document.addEventListener('keydown', function(ev){ if(ev.key==='Escape'&&!ev.defaultPrevented) thClose(); });
     thIn.addEventListener('input', function(){ draft.thDraft=thIn.value; });
     var thRefX=document.getElementById('thRefX');
-    if(thRefX) thRefX.addEventListener('click', function(){ draft.thRe=null; thRefDraw(); try{ thIn.focus(); }catch(e){} });
+    if(thRefX) thRefX.addEventListener('click', function(){ if(draft.thEdit) editCancel('thread'); else { draft.thRe=null; thRefDraw(); } try{ thIn.focus(); }catch(e){} });
     thForm.addEventListener('submit', function(ev){
       ev.preventDefault();
       var t=String(thIn.value||'').trim(); if(!t) return;
       thSay('');
+      /* chat step 2c: an edit goes as itself, never as a new line */
+      if(draft.thEdit){ var ed=draft.thEdit; draft.thEdit=null; thIn.value=''; draft.thDraft=''; thRefDraw(); editSend('thread',ed,t); return; }
       var w=oWords(t), x={t:t, w:w, n:thSame(w)+thOut.filter(function(y){ return y.w===w; }).length, at:new Date().toISOString(), state:'sending', rid:mintRid(), why:'', re:draft.thRe||null};
       thOut.push(x); thIn.value=''; draft.thDraft=''; draft.thRe=null; thRefDraw();
       thSend(x);

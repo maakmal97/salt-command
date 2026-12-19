@@ -671,8 +671,9 @@ async function handleCustomer(request, env, p, m, ctx) {
     return result.error ? refuse(result, "prices" in result ? { prices: result.prices } : {})
       : json({ ok: true, order: customerView(result.order) });
   }
-  /* v751: say, a line on the order; F10: rate, its stars; Negotiate: take or pass his offer; chat step 2b: seen, his lines shown to them */
-  const mm = /^\/orders\/([^/]+)\/(method|cancel|pay|say|rate|take|pass|seen)$/.exec(p);
+  /* v751: say, a line on the order; F10: rate, its stars; Negotiate: take or pass his offer; chat step 2b: seen, his lines shown to them;
+     chat step 2c: edit and unsay, a line of theirs changed or taken away within its fifteen minutes, and react, theirs on a line */
+  const mm = /^\/orders\/([^/]+)\/(method|cancel|pay|say|rate|take|pass|seen|edit|unsay|react)$/.exec(p);
   if (!mm || !OID_RE.test(mm[1])) return notFound();
   if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
   /* F13: a claim on an order carries its slip the same way; on any other move no claim names it, so none is filed */
