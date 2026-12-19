@@ -4,7 +4,7 @@
   "His map of Kuala Lumpur, shared 17 Sep 2026",
   "His list of Selangor's sub-districts, 17 Sep 2026",
   "The towns of Perak's and Melaka's districts, 13 Dec 2026",
-  "GeoNames, CC BY 4.0, MY.zip fetched 16 Dec 2026"
+  "GeoNames, CC BY 4.0, MY.zip fetched 19 Dec 2026"
  ],
  "names": [
   {
@@ -414,6 +414,13 @@
    ]
   },
   {
+   "n": "Bandar Saujana Putra",
+   "p": [
+    2.95,
+    101.58
+   ]
+  },
+  {
    "n": "Jenjarom",
    "p": [
     2.87,
@@ -635,6 +642,13 @@
    "p": [
     2.97,
     101.65
+   ]
+  },
+  {
+   "n": "Taman Putra Prima",
+   "p": [
+    2.98,
+    101.59
    ]
   },
   {
@@ -1439,7 +1453,6 @@
   "Taman Sri Muda (Klang)",
   "Kota Kemuning (Klang)",
   "Batu 4 (Klang)",
-  "Bandar Saujana Putra (Kuala Langat)",
   "Tongkah (Kuala Langat)",
   "Teluk Datok (Kuala Langat)",
   "Morib (Kuala Langat)",
@@ -1463,7 +1476,6 @@
   "Kayu Ara (Petaling)",
   "Desa Puchong (Petaling)",
   "Bukit Puchong 2 (Sepang)",
-  "Taman Putra Prima (Sepang)",
   "Taman Mas (Sepang)",
   "Taman Putra Perdana (Sepang)",
   "Taman Meranti Jaya (Sepang)",
