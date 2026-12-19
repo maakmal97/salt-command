@@ -2315,6 +2315,7 @@ export const OWNER_JS = `
     if(r.type==='opaqueredirect'||r.status===401){ ended(); throw new Error(ENDED); }
     var j = await r.json().catch(function(){ return {}; });
     if(!r.ok||!j.ok) throw refused(j.error, j, r.status);
+    if(path==='/all/maker/inputs') ownSwitch=j.ownYes===true;   /* item 1: the catalogue says whether his own entries are read before Send */
     return j;
   }
   var makerData=null, makerQuotes={}, makerPv={}, makerFee={}, makerWin={}, makerHours=null, makerBusy=false;
@@ -3867,11 +3868,46 @@ export const OWNER_JS = `
         :'On credit: '+rm(result.owedWith)+' owed with this, '+(over?'over ':'within ')+rm(result.ceiling)+'.'));
     }
   }
+  /* 19 Dec 2026 (his pick "Build 1 to 3" of the redundant steps review, item 1): AN ENTRY OF HIS OWN IS READ BEFORE IT IS SENT. The rows the Desk would
+     book stand on a sheet, and Send and book is his yes to what he read: the Desk books them at once where its own drafts come out the same, and anything
+     else waits under Approve as before. A Send out of the scope, with the switch off or whose reading fails is sent as
+     before; Not yet sends nothing. The yes is kept in memory only, never with a half sent entry: a resend after the page was closed carries none, and books only by a yes the Desk already filed. The switch is
+     the catalogue's word (refs), and a reading that finds it off says so. */
+  var OWN_OPS=['purchase','stock-count','loan','repay','gift','redeem','offset','trip-pay','ledger-amend'], ownSwitch=false;
+  function ownScope(path,body){
+    var op=path.indexOf('/all/maker/inputs/')===0?path.slice(18):'';
+    if(OWN_OPS.indexOf(op)<0) return false;
+    return op!=='ledger-amend'||!!body&&['Receipt','Payment','Fulfilment'].indexOf(body.kind)>=0&&body.undo===undefined&&body.expect===undefined;
+  }
+  async function ownRead(button,path,body){
+    if(!ownSwitch||!ownScope(path,body)) return null;
+    var r;
+    try{ r=await refs(path+'/reading',body); }catch(e){ return null; }
+    if(r&&r.switched==='off') ownSwitch=false;
+    if(!r||!Array.isArray(r.reading)||!r.reading.length||typeof r.hash!=='string') return null;
+    var extra=[];
+    r.reading.forEach(function(d,i){
+      if(r.reading.length>1) extra.push(el('h4','amb-section','Row '+(i+1)+' of '+r.reading.length));
+      if(d.reasoning) extra.push(el('p','amb-task__text apreason',noBook(d.reasoning)));
+      (d.flags||[]).forEach(function(f){ extra.push(el('p','amb-task__text apnote',noBook(f))); });
+      extra.push(apPairs(rowPairs(d.row)));
+    });
+    var go=await ownerAsk(button,'own:'+path.slice(18),{title:'Book it now?', plain:true, go:'Send and book', keep:'Not yet',
+      say:[r.reading.length>1?'These are the rows the Desk will book. Send and book records them and approves them in one step.':'This is the row the Desk will book. Send and book records it and approves it in one step.'], extra:extra});
+    if(!go) throw new Error('Not sent. Nothing was recorded.');
+    return r.hash;
+  }
+  /* a status line that said waiting under Approve, for an entry his Send booked */
+  function ownBooked(t){
+    t=String(t||'');
+    if(t.indexOf('waits under Approve')<0) return t;
+    return t.replace(', and waits under Approve.','. Booked.').replace(/(It|The [a-z]+|Each row) waits under Approve( as one card)?/,'$1 is booked').replace('waits under Approve','is booked');
+  }
   function makerButton(parent, label, action, primary, onSuccess, say){
     /* 16 Nov 2026 (Ambient, place I): in Record's forms and Shop's feet a main action is the pill, any other a quiet small one.
        05 Dec 2026 (Vendors part 6): say is the status line a sheet draws in its foot, where the sheet's own parent holds a card's status before it */
     var L=labOf(label), b=actOn(el('button',primary?'amb-pill':'amb-pill amb-pill--quiet amb-pill--sm',L[0]),L[1],L[2]);
-    var busy=false, pending=null, cancel=el('button','amb-pill amb-pill--quiet amb-pill--sm','Discard');
+    var busy=false, pending=null, pendingYes=null, booked=null, ownWhy=null, ownBusy=false, cancel=el('button','amb-pill amb-pill--quiet amb-pill--sm','Discard');
     cancel.type='button';cancel.hidden=true;if(L[1]) actOn(cancel,L[1]+'.cancel-retained',L[2]);
     ynTag(cancel,'retained:'+(L[1]||'input')+':'+(L[2]||''));
     cancel.onclick=function(){
@@ -3887,9 +3923,9 @@ export const OWNER_JS = `
     };
     var changed=function(){if(!pending||!makerSaved(pending.path))pending=null;};
     parent.addEventListener('input',changed); parent.addEventListener('change',changed);
-    var send=function(path,body,intent){
+    var sendNow=function(path,body,intent,yes){
       var fresh=!pending;   /* 06 Dec 2026 (Vendors part 6, review): a refusal below, before anything is sent, must not leave this tap's body in pending, which would be sent as it stood once the older entry is discarded */
-      if(!pending) pending={path:path,body:JSON.parse(JSON.stringify(body))};
+      if(!pending){ pending={path:path,body:JSON.parse(JSON.stringify(body))}; pendingYes=yes||null; }
       if(pending.path!==path) return Promise.reject(new Error('An entry is half sent. Send it again or discard it first.'));
       if(path.indexOf('/all/maker/inputs/')===0){
         var saved=makerSaved(path);
@@ -3904,9 +3940,12 @@ export const OWNER_JS = `
         makerSave(pending);
         cancel.hidden=false;
       }
-      return refs(pending.path,pending.body).then(function(result){
+      return refs(pending.path,pendingYes?Object.assign({},pending.body,{yes:pendingYes}):pending.body).then(function(result){
         if(!result||result.ok!==true)throw new Error('The Desk did not confirm. Nothing is lost; tap Send again.');
-        makerClear(pending.path);pending=null;cancel.hidden=true;if(onSuccess)onSuccess();return result;
+        var all=Array.isArray(result.drafts)?result.drafts:[{status:result.status}];
+        if(booked!==false) booked=!!pendingYes&&all.every(function(d){ return d&&d.status==='approved'; });
+        if(pendingYes&&result.own){ if(result.own.why) ownWhy=String(result.own.why); else if(result.own.status==='spending') ownBusy=true; }   /* why his Send did not book it, the Desk's words; or another look is booking it */
+        makerClear(pending.path);pending=null;pendingYes=null;cancel.hidden=true;if(onSuccess)onSuccess();return result;
       },function(error){
         /* a refusal that leaves nothing to retry (no proposal to accept) clears the retained request and its Cancel */
         /* a gift the Desk already holds queued is refused before anything is recorded: nothing to retry, so the form is free again */
@@ -3922,6 +3961,8 @@ export const OWNER_JS = `
         if((error.status===400||error.status===409)&&path==='/all/maker/inputs/ledger-amend'&&pending&&pending.body&&(pending.body.undo!==undefined||pending.body.expect!==undefined||error.detail&&error.detail.restate)){makerClear(path);pending=null;cancel.hidden=true;}
         /* a loan the Desk already holds queued is refused before anything is recorded: nothing to retry, so the form is free again */
         if(error.status===409&&error.detail&&error.detail.queuedTwin&&path==='/all/maker/inputs/loan'){makerClear(path);pending=null;cancel.hidden=true;}
+        /* item 1: what he read moved before his Send and nothing was queued, so nothing is kept: the next Send reads it again */
+        if(error.status===409&&error.detail&&error.detail.differs){makerClear(path);pending=null;pendingYes=null;cancel.hidden=true;}
         if(error.detail&&(error.detail.twin||error.detail.code==='vaultConflict')){
           cancel.onclick=function(){retainedCancel(cancel,'If the Desk already took it, it stays.',function(){makerClear(path);pending=null;cancel.hidden=true;});};
           if(error.detail.twin){makerClear(path);cancel.hidden=true;}
@@ -3930,10 +3971,15 @@ export const OWNER_JS = `
         throw error;
       });
     };
+    /* item 1: a fresh entry of his own is read first, and sent with his yes once he says Send and book; a half sent one is sent as it stands */
+    var send=function(path,body,intent){
+      if(!ownSwitch||pending||makerSaved(path)) return sendNow(path,body,intent);
+      return ownRead(send.button,path,body).then(function(yes){ return sendNow(path,body,intent,yes); });
+    };
     send.button=b;   /* a question the action asks on the way (a twin) gives focus back to this button */
     b.type='button'; b.addEventListener('click',async function(){
       if(busy)return;
-      busy=true;b.disabled=true;
+      busy=true;b.disabled=true;booked=null;ownWhy=null;ownBusy=false;
       var controls=Array.from(parent.querySelectorAll('input,select,textarea,button')).filter(function(control){return control!==b;});
       var disabled=controls.map(function(control){return control.disabled;});
       controls.forEach(function(control){control.disabled=true;});
@@ -3945,6 +3991,10 @@ export const OWNER_JS = `
           if(status)status.textContent=/\/inputs\/targets$/.test(pending.path)?'Saved.':'Sent. It waits under Approve.';   /* a target approves nothing */
           await loadMaker();
         }else await action(send);
+        var said=message();
+        if(booked&&said) said.textContent=ownBooked(said.textContent);
+        else if(ownWhy&&said) said.textContent+=' Not booked at Send: '+noBook(ownWhy)+'.';
+        else if(ownBusy&&said) said.textContent+=' Another look is booking it now; Approve shows how it ends.';
       }catch(error){
         var failure=message();
         if(failure)refusal(failure,error);

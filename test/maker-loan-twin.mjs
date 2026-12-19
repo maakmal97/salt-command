@@ -21,7 +21,7 @@ const field = (root, label) => [...root.querySelectorAll("label")]
   .find((e) => e.firstChild.textContent === label)?.querySelector("input,select");
 
 /* the real owner page, its Borrow or lend form, over the real Desk route; every question put on the Sheet is recorded and answered */
-async function ownerLoan(wd, pageWork) {
+export async function ownerLoan(wd, pageWork) {
   const sent = [], asked = [];
   let work, answer = true, tick = Date.parse(stamp(0));
   const dom = new JSDOM(landingPage("", "loan-twin-nonce", { master: "fixture-master", accounts: [] }), {
@@ -53,7 +53,7 @@ async function ownerLoan(wd, pageWork) {
   for (const [label, value] of Object.entries({ "Loan of": "salt", Direction: "out", Who: "CX1-ZED", Book: "salt",
     Date: "2099-10-05", "Units": "2" })) set(label, value);
   const tap = async () => { button(section, "Send the loan").click(); await work.quiet(); };
-  return { dom, section, sent, asked, set, tap, answer: (value) => { answer = value; },
+  return { dom, section, sent, asked, set, tap, click: () => button(section, "Send the loan").click(), quiet: () => work.quiet(), answer: (value) => { answer = value; },
     status: () => section.querySelector('[role="status"]').textContent,
     retained: () => dom.window.localStorage.getItem("saltMakerPending:/all/maker/inputs/loan"),
     cancelShown: () => { const cancel = button(section, "Discard"); return !!cancel && !cancel.hidden; } };

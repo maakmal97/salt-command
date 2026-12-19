@@ -12,6 +12,18 @@
   ]
  },
  {
+  "v": "v1641",
+  "d": "19 Dec 2026",
+  "t": "HIS OWN ENTRIES BOOKED BY THEIR SEND, SWITCHED OFF",
+  "n": [
+   "<b>Nothing changes until the switch is on.</b> Entries you key on Salt Admin wait under Approve exactly as before.",
+   "<b>Once it is on.</b> When you Send a purchase, stock count, loan, repayment, gift, redemption, offset, an order's payment, or a lot's Receipt, Payment or Fulfilment, Salt Admin first shows the rows the Desk will book on a sheet, Book it now? Send and book records it and approves it in one step, as preapproved by Counter Admin; Not yet sends nothing.",
+   "<b>Only what you read.</b> The Desk reads the entry again at Send and books only rows equal to what you saw. If the figures moved, nothing is sent and the line asks you to read again; if a row comes out different, it waits under Approve and the line says why.",
+   "<b>Why.</b> Item 1 of the redundant steps review: of about 233 of your own entries a month, 167 were approved within a minute of their Send, a second tap on a row you had just typed.",
+   "<b>Checked.</b> The full suite; 46 new checks, each proved by breaking the line it guards; a review by Fable and its re-check, their fixes applied."
+  ]
+ },
+ {
   "v": "v1640",
   "d": "19 Dec 2026",
   "t": "THE DESK'S BOOK CAN HOLD THE ORDERS, SWITCHED OFF",

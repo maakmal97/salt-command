@@ -2369,6 +2369,18 @@ passes the identity object returned by `identity(request, env)` to `handleMaker`
 requires the verified email to match `maakmal97@icloud.com`, trimmed and case-insensitive. No
 client-supplied identity header is read.
 
+His own entries are read before they are sent (19 Dec 2026, item 1 of the redundant steps review, his "Yes, as recommended"; mechanism in
+docs/DESK.md, "His own entries approved by their Send"): `POST /all/maker/inputs/<op>/reading`, for the nine operations of `OWN_YES_OPS`, is the
+Counter's `input-reading` kind, sent on to the Desk's `/_internal/maker/inputs/<op>/reading`, which writes nothing. Salt Admin reads it only
+while the inputs catalogue says `ownYes: true` (the switch, D1 `own_yes_mode`, shipped off), and only for a fresh entry in the scope (a half
+sent one is sent as it stands). `makerButton`'s send puts the rows on the sheet "Book it now?" (each row's words, its flags and its fields,
+as Approve's Details draw them); Send and book sends the entry with `yes`, held in memory beside the half sent entry and never in it (the
+retained record's validator refuses any field it does not know); Not yet sends nothing ("Not sent. Nothing was recorded."). A Send the Desk
+refuses as moved (`differs`, which `deskCall` now carries) clears the entry, so the next Send reads it again. Where every row comes back
+`approved`, the status line's "waits under Approve" reads "is booked" (`ownBooked`); where the Desk's answer carries `own.why`, the line adds
+"Not booked at Send:" and why. The switch off, out of the scope, or a reading that fails, the Send is what it was, and with the switch off
+it goes in the same turn as the tap, with no reading. Every word is Salt Admin's own; the Counter's customers see nothing of it.
+
 Orders (the Maker place until 11 Oct 2026) lists the open site orders by stage, and Orders' Approve the pending Desk rows. Order Accept uses the Desk's
 existing preview-and-digest path; later handover, cash and Received actions use the existing
 order-stage functions. Ready, Decline, Cancel, a reply, No reply needed and Not found are

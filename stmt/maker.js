@@ -160,6 +160,8 @@ async function deskCall(env, path, method, body) {
     || path === "/_internal/maker/inputs/offset" && method === "POST"
     || path === "/_internal/maker/inputs/stock-count" && method === "POST"
     || /^\/_internal\/maker\/inputs\/(sale|purchase|tier-set|partner|edit|house-sizes|hush|targets|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.test(path) && method === "POST"
+    /* 19 Dec 2026 (item 1): an entry of his own read before its Send, writing nothing */
+    || /^\/_internal\/maker\/inputs\/(purchase|stock-count|loan|repay|gift|redeem|offset|trip-pay|ledger-amend)\/reading$/.test(path) && method === "POST"
     || /^\/_internal\/maker\/drafts\/[^/]+\/(approve|reject)$/.test(path) && method === "POST"
     || path === "/_internal/maker/drafts/decide-many" && method === "POST"
     || /^\/_internal\/maker\/queue\/[^/]+\/withdraw$/.test(path) && method === "POST"
@@ -191,7 +193,9 @@ async function deskCall(env, path, method, body) {
            hold's alone: no other Desk code has ever crossed here, and a vault conflict's would wake a branch of Salt Admin's on the names road */
         code: /\/hold$/.test(path) && result && typeof result.code === "string" ? result.code
           /* 19 Dec 2026 (the review of handed over and paid): and whether a handed over and paid was surely refused, or not confirmed, by four words alone */
-          : /\/handpaid$/.test(path) && result && ["final", "redate", "unsure", "split"].includes(result.code) ? result.code : undefined });
+          : /\/handpaid$/.test(path) && result && ["final", "redate", "unsure", "split"].includes(result.code) ? result.code : undefined,
+        /* 19 Dec 2026 (item 1): his own entry's Send refused because what he read moved, nothing queued: the page clears it to be read again */
+        differs: /^\/_internal\/maker\/inputs\/[a-z-]+$/.test(path) && !!(result && result.differs === true) });
   return result;
 }
 
@@ -527,6 +531,9 @@ function internalOperation(path) {
   if (path === "/all/maker/inputs/stock-count") return { kind: "stock-count" };
   const input = /^\/all\/maker\/inputs\/(sale|purchase|tier-set|partner|edit|house-sizes|hush|targets|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.exec(path);
   if (input) return { kind: "input", input: input[1] };
+  /* 19 Dec 2026 (his pick "Build 1 to 3", item 1): the drafts an entry of his own would make, read before its Send (src/own-yes.js) */
+  const own = /^\/all\/maker\/inputs\/(purchase|stock-count|loan|repay|gift|redeem|offset|trip-pay|ledger-amend)\/reading$/.exec(path);
+  if (own) return { kind: "input-reading", input: own[1] };
   const customer = /^\/all\/maker\/customers\/([a-z0-9]{4}-[a-z0-9]{4})\/orders$/.exec(path);
   if (customer) return { kind: "place", u: customer[1] };
   /* v1377 (Order as them): the public half of his slip key, which their page in his hands seals a spot to, as /slip/key answers theirs */
@@ -917,6 +924,12 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
       if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
       return json(await deskCall(env, "/_internal/maker/inputs/" + (op.input || "stock-count"), "POST", parsed.body));
     }
+    if (op.kind === "input-reading") {
+      if (method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
+      const parsed = await bodyOf(request);
+      if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+      return json(await deskCall(env, "/_internal/maker/inputs/" + op.input + "/reading", "POST", parsed.body));
+    }
     if (op.kind === "slip-pub") {
       if (method !== "GET") return json({ ok: false, error: "method not allowed" }, 405);
       return json({ ok: true, key: await slipPub(env) });
@@ -1156,6 +1169,7 @@ export async function handleMaker(request, env, pathname, verifiedIdentity, opts
       ...(error.underFloor === true ? { underFloor: true } : {}),
       ...(error.fresh === true ? { fresh: true } : {}),
       ...(error.stale === true ? { stale: true } : {}),
+      ...(error.differs === true ? { differs: true } : {}),
       ...(Number.isFinite(error.received) ? { received: error.received } : {}) }, status);
   }
   return json({ ok: false, error: "not found" }, 404);
