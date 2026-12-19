@@ -42,16 +42,16 @@
     "replace": ""
   },
   {
-    "name": "O3.3 the Desk's card keeps its old padding",
+    "name": "O3.3 the Desk's card keeps a padding of its own",
     "file": "master/salt_command.html",
-    "find": ".card{padding:var(--amb-space-4);}",
-    "replace": ".card{padding:16px 18px;}"
+    "find": ".chartbox{height:300px;position:relative;}",
+    "replace": ".card{padding:16px 18px;}\n.chartbox{height:300px;position:relative;}"
   },
   {
     "name": "O3.3 the Desk's layer draws its own phone gutter again",
     "file": "master/salt_command.html",
-    "find": ".card{padding:var(--amb-space-4);}",
-    "replace": ".card{padding:var(--amb-space-4);}\n@media(max-width:560px){.wrap{padding-left:11px;}}"
+    "find": ".chartbox{height:300px;position:relative;}",
+    "replace": ".chartbox{height:300px;position:relative;}\n@media(max-width:560px){.wrap{padding-left:11px;}}"
   },
   {
     "name": "O6.1 Salt Admin is no rail shell",
@@ -102,16 +102,16 @@
     "replace": "\\n  box-shadow: var(--salt-shadow-desk), inset 0 1px 0 var(--salt-highlight);\\n}\\n\\n.salt-glass-card .salt-glass-card"
   },
   {
-    "name": "O3.2 a pane casts the drop shadow again",
+    "name": "O3.2 a card casts a drop shadow of the Desk's own again",
     "file": "master/salt_command.html",
-    "find": ".card,.chartbox,.pend,details.rcard,.apcal,.apside,.ledsum{background:var(--amb-surface);border:1px solid var(--amb-line);box-shadow:var(--amb-shadow-card);}",
-    "replace": ".card,.chartbox,.pend,details.rcard,.apcal,.apside,.ledsum{background:var(--amb-surface);border:1px solid var(--amb-line);box-shadow:0 8px 24px var(--amb-scrim);}"
+    "find": ".chartbox{height:300px;position:relative;}",
+    "replace": ".card{box-shadow:0 8px 24px var(--amb-scrim);}\n.chartbox{height:300px;position:relative;}"
   },
   {
-    "name": "O3.2 19 Dec 2026: a pane stands flat again",
+    "name": "O3.2 19 Dec 2026: the Desk's layer flattens Ambient's pane",
     "file": "master/salt_command.html",
-    "find": ".card,.chartbox,.pend,details.rcard,.apcal,.apside,.ledsum{background:var(--amb-surface);border:1px solid var(--amb-line);box-shadow:var(--amb-shadow-card);}",
-    "replace": ".card,.chartbox,.pend,details.rcard,.apcal,.apside,.ledsum{background:var(--amb-surface);border:1px solid var(--amb-line);box-shadow:none;}"
+    "find": ".chartbox{height:300px;position:relative;}",
+    "replace": ".chartbox{height:300px;position:relative;}\n.desk .amb-pane{box-shadow:none;}"
   },
   {
     "name": "O3.2 19 Dec 2026: a pane inside a pane casts one",
@@ -122,8 +122,8 @@
   {
     "name": "O3.3 19 Dec 2026: the Desk's phone padding of its own is back",
     "file": "master/salt_command.html",
-    "find": ".card{padding:var(--amb-space-4);}",
-    "replace": ".card{padding:var(--amb-space-4);}\n@media(max-width:860px){.card,.pend{padding:12px;}}"
+    "find": ".chartbox{height:300px;position:relative;}",
+    "replace": ".chartbox{height:300px;position:relative;}\n@media(max-width:860px){.card,.pend{padding:12px;}}"
   },
   {
     "name": "O6.1 the Counter keeps an app bar over its title",

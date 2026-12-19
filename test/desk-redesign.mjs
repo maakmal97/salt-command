@@ -14,11 +14,17 @@
  *   R6  a second line under a table's figure is Ambient's (amb-table__sub)
  *   R7  Coverage: a place in a table is Ambient's reference link, and Play is a quiet pill
  *   R8  the voice: mono for codes alone (and the speed readout he copies); a figure in a table is the page's face with tabular numbers
- *   R9  the ledger: the party's track gives way so the State stays on the page, and a phone's line is stacked whole
- *   R10 the panes: an associate's card is padded at its sides when shut, a tile inside a card is a well, findings stand at the card's edge
- *   R11 the rows: to-dos fill the width in columns, the book switch is as wide as its books, Coverage's From and To stand as a pair,
- *       and a heading draws no rule beside it
- * Every assertion is red under its own mutation (test/desk-redesign.mutations.json). */
+ *   R9  the ledger: the party's track gives way so the State stays on the page, a phone's line is stacked whole, and the four-track tier
+ *       between them holds a book's name and a part paid's "of" line
+ *   R10 the panes: an associate's card is padded at its sides when shut, a tile inside a card is a well, findings stand at the card's edge,
+ *       and every card on a page is Ambient's pane (the layer restates none)
+ *   R11 the rows: to-dos fill the width in columns, the book switch wraps from 960px and slides under it, Coverage's From and To stand as
+ *       a pair, and a heading carries no rule beside it
+ *   R12 the review's words: Coverage's switches wrap on a phone, a tone on a qualifier is drawn, an h3's qualifier is small
+ *   R13 Financials' statement: Ambient's figures table inside a card that measures itself, one group of columns beside the year wherever
+ *       the card is narrower than all thirteen, each result Ambient's subtotal, and stacked on a phone without the Desk's own rules
+ * A second pass (19 Dec 2026) followed an independent review of the first: its Mediums were faults of the redesign's own, and R8.2, R10.4,
+ * R11.2, R11.4, R12 and R13 hold their fixes. Every assertion is red under its own mutation (test/desk-redesign.mutations.json). */
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,7 +59,11 @@ function layerRules(m) {
 export async function run({ ok }) {
   const m = readFileSync(process.env.SALT_MASTER || join(REPO, "master", "salt_command.html"), "utf8");
   const { blocks, rules, of } = layerRules(m);
-  const { w } = await openMaster();
+  /* a matchMedia whose answers the test sets and whose listeners it can call, in place of the payload's (which says no to every query) */
+  const mqs = {};
+  const { w } = await openMaster(undefined, { before(win) {
+    win.matchMedia = (q) => mqs[q] || (mqs[q] = { media: q, matches: false, ls: [], addEventListener(t, f) { this.ls.push(f); }, removeEventListener() {}, addListener(f) { this.ls.push(f); }, removeListener() {} });
+  } });
   try {
     const d = w.document, E = (s) => w.eval(s);
     const parts = E("Object.keys(builders)");
@@ -84,9 +94,10 @@ export async function run({ ok }) {
     ok(sizes.length >= 30 && sizes.every((n) => n >= 12), "R2.2 no chart states a size under Ambient's 12px floor: " + J([sizes.length, sizes.filter((n) => n < 12)]));
 
     /* R3 */
-    const ticks = [0.1, 0.2, 0.3, 0.5, 0.6, 0.9, 1, 2, 3, 5, 7, 10, 20, 50, 90, 100].map((v) => String(w.logUnit(v)));
-    ok(J(ticks) === J(["0.1 unit", "0.2 unit", "", "0.5 unit", "", "", "1 unit", "2 unit", "", "5 unit", "", "10 unit", "20 unit", "50 unit", "", "100 unit"]),
-      "R3.1 a log axis names the 1, the 2 and the 5 of each decade and no other tick: " + J(ticks));
+    /* the review's L4: a tick the library works out is a float (2.0000000001 is a 2, and reads "2 unit"), and one just off (1.04) is no name */
+    const ticks = [0.1, 0.2, 0.3, 0.5, 0.6, 0.9, 1, 2, 3, 5, 7, 10, 20, 50, 90, 100, 2.0000000001, 0.5000000001, 1.04, 0, -1, NaN, Infinity].map((v) => String(w.logUnit(v)));
+    ok(J(ticks) === J(["0.1 unit", "0.2 unit", "", "0.5 unit", "", "", "1 unit", "2 unit", "", "5 unit", "", "10 unit", "20 unit", "50 unit", "", "100 unit", "2 unit", "0.5 unit", "", "", "", "", ""]),
+      "R3.1 a log axis names the 1, the 2 and the 5 of each decade and no other tick, a float's dust aside: " + J(ticks));
     const logs = [...script.matchAll(/\{type:'logarithmic'[^\n]*/g)].map((x) => /^\{type:'logarithmic',grid:\{[^{}]*\},ticks:\{[^{}]*callback:logUnit[^{}]*\}/.test(x[0]));
     ok(logs.length === 2 && logs.every(Boolean), "R3.2 both charts that draw a log axis name its ticks so: " + J(logs));
 
@@ -115,9 +126,11 @@ export async function run({ ok }) {
     const codes = of(".mono,.ecode,.eref,.lrow .lparty,.ordline"), monos = rules.filter((r) => /font-family:var\(--amb-font-mono\)/.test(r.body)).map((r) => r.sel);
     ok(blocks >= 5 && /^font-family:var\(--amb-font-mono\);?$/.test(codes) && monos.every((s) => /^(\.mono|\.ecode|\.eref|\.lrow \.lparty|\.mono,\.ecode,\.eref,\.lrow \.lparty,\.ordline|\.perf-text)$/.test(s)),
       "R8.1 mono is for codes alone in the Desk's layers (and the speed readout he copies): " + J(monos));
-    const fig = of("td.mono:not(.l)");
-    ok(/font-family:inherit/.test(fig) && /font-variant-numeric:tabular-nums/.test(fig) && !/--amb-font-mono/.test(fig),
-      "R8.2 a figure in a table is the page's own face with tabular numbers: " + fig);
+    /* the review's M3: the first pass also gave the figure the cell's size (font-size:inherit), so a statement's sums drew at 15px beside
+       13px labels. A figure keeps the size its table sets; the 12px of a code is for a code outside a table's cell */
+    const fig = of("td.mono:not(.l)"), code = of(".mono:where(:not(td,th))"), sized = rules.filter((r) => /(^|,)\s*(td|th|:is\(td,th\))[^,]*\.mono/.test(r.sel) && /font-size:/.test(r.body)).map((r) => r.sel);
+    ok(/font-family:inherit/.test(fig) && /font-variant-numeric:tabular-nums/.test(fig) && !/--amb-font-mono/.test(fig) && sized.length === 0 && !/font-size/.test(of(".mono")) && /^font-size:12px;?$/.test(code),
+      "R8.2 a figure in a table is the page's own face with tabular numbers at its table's own size, and a code outside one is 12px: " + J([fig, sized, code]));
 
     /* R9 */
     const wide = rules.filter((r) => r.at === "" && /^\.lrow,\.lmove,\.lhead$|^\.lrow,\.lhead,\.lmove$|\.lrow/.test(r.sel) && /grid-template-columns:var\(--lc-e\)/.test(r.body)).map((r) => r.body);
@@ -126,6 +139,11 @@ export async function run({ ok }) {
     const phone = of(".ledwrap .lrow", "@containerledger(max-width:479px)");
     ok(/grid-template-areas:"grpgrpstate""qtypricetot"/.test(phone) && /grid-template-columns:autominmax\(0,1fr\)auto/.test(phone),
       "R9.2 under 480px of its own width an order's line is stacked whole, who and when over the figures: " + phone.slice(0, 160));
+    /* the review's L1 and L2, measured in Chromium at fifteen widths (the handover's matrix): the four-track tier runs to 831px of the
+       ledger, its second track holds a book's name, and a part paid's "of" line stands under its figure */
+    const TIER = "@containerledger(max-width:831px)", four = of(".lrow,.lmove,.lhead", TIER), ofl = of(".lrow .lcol.ctot .lof", TIER);
+    ok(/grid-template-columns:56px104pxminmax\(60px,1fr\)108px/.test(four) && /display:block/.test(ofl) && /margin-left:0/.test(ofl),
+      "R9.3 between a phone and the eight tracks, four tracks to 831px: 104px for a book's name, and \"of RM 650\" under its figure: " + J([four.slice(0, 80), ofl]));
 
     /* R10 */
     const shut = of("details.rcard"), opened = of("details.rcard[open]");
@@ -133,12 +151,68 @@ export async function run({ ok }) {
     const well = of(".desk :is(.card,.pend,details.rcard) .amb-tile");
     ok(/background:var\(--amb-well\)/.test(well) && /box-shadow:none/.test(well) && /border-color:transparent/.test(well), "R10.2 a tile inside a card is a well, with no edge or shadow of its own: " + well);
     ok(/padding-inline:0/.test(of(".desk .insight.amb-prose")), "R10.3 a card's findings stand at the card's edge, not 16px inside it: " + of(".desk .insight.amb-prose"));
+    /* the review's M6 (rule 6, the parts are used, not restated): every card a page stands on is Ambient's pane beside its own hook */
+    const CARD = ".card,.chartbox,.pend,details.rcard,.apcal,.apside,.ledsum";
+    const cards = all(CARD).filter(({ el }) => !el.parentElement.closest(CARD)), flat = cards.filter(({ el }) => !el.classList.contains("amb-pane"));
+    ok(cards.length >= 40 && flat.length === 0, "R10.4 every card a page stands on is Ambient's pane: " + J([cards.length, flat.map((x) => x.p + ": " + say(x)).slice(0, 3)]));
 
     /* R11 */
     ok(/grid-template-columns:repeat\(auto-fill,minmax\(min\(26rem,100%\),1fr\)\)/.test(of(".desk .acts.amb-stack")), "R11.1 to-dos fill the width in columns of 26rem: " + of(".desk .acts.amb-stack"));
-    ok(/width:fit-content/.test(of(".desk .prodsw")) && /max-width:100%/.test(of(".desk .prodsw")), "R11.2 the book switch is as wide as its books and never wider than the page: " + of(".desk .prodsw"));
+    /* the review's M1: the first pass made the switch slide at every width, so a laptop hid the books past the fourth behind a cut. From
+       960px it wraps, every book on the page; under it it slides; and a window that crosses 960px is drawn again */
+    const SW = "(min-width:960px)";
+    const swOf = () => { const el = d.createElement("div"); el.innerHTML = String(E("builders.financials()")); const sw = el.querySelector(".prodsw"); return sw ? [sw.classList.contains("amb-segment--wrap"), sw.classList.contains("amb-segment--slide"), sw.querySelectorAll(".amb-segment__opt").length] : null; };
+    const live = () => { const sw = d.querySelector(".sec.on .prodsw"); return sw ? [...sw.classList].filter((c) => /^amb-segment--/.test(c)).join(" ") : ""; };
+    const narrow = swOf();
+    E("switchTab('financials')");
+    const was = live();
+    mqs[SW].matches = true;
+    const broad = swOf();
+    mqs[SW].ls.forEach((f) => f({ matches: true, media: SW }));
+    await new Promise((r) => w.setTimeout(r, 40));
+    const now = live();
+    mqs[SW].matches = false;
+    ok(/width:fit-content/.test(of(".desk .prodsw")) && /max-width:100%/.test(of(".desk .prodsw")) && !!narrow && !!broad && narrow[2] >= 2 && broad[2] === narrow[2]
+      && J(narrow.slice(0, 2)) === "[false,true]" && J(broad.slice(0, 2)) === "[true,false]" && was === "amb-segment--slide" && now === "amb-segment--wrap",
+      "R11.2 the book switch is as wide as its books; from 960px it wraps with every book on the page, under it it slides, and crossing 960px draws it again: " + J([of(".desk .prodsw"), narrow, broad, was, now]));
     const brk = of(".desk .mapperiod::after"), lab = of(".desk .mapperiod>label");
     ok(/flex:00100%/.test(brk) && /order:1/.test(brk) && /order:2/.test(lab), "R11.3 Coverage's From and To stand as a pair on a line of their own: " + J([brk, lab]));
-    ok(/display:none/.test(of("h2 .rule")) && !!m.match(/<h2[^>]*>[^<]*<span class="rule">/), "R11.4 a heading draws no rule beside it: " + of("h2 .rule"));
+    const ruled = all(":is(h2,h3) .rule");
+    ok(ruled.length === 0 && !/<span class="rule">/.test(m) && all("h2").length >= 20, "R11.4 a heading carries no rule beside it, drawn or hidden: " + J([all("h2").length, ruled.map(say).slice(0, 3)]));
+
+    /* R12: the review's Mediums on words */
+    const scope = of(".pscope"), metric = drawn.map.querySelector(".mapmetric");
+    ok(/flex-wrap:wrap/.test(scope) && !/overflow/.test(scope) && !!metric && metric.classList.contains("dfwrap"),
+      "R12.1 Coverage's other books and its measure wrap on a phone, none cut at the page's edge: " + J([scope, metric && metric.className]));
+    const toned = rules.filter((r) => /color:/.test(";" + r.body.replace(/[a-z-]+-color:/g, "")) && r.sel.split(",").some((x) => /(^|\s)(h2|h3|\.cardh) \.sub$/.test(x.trim()) || /^\.pend \.cd$/.test(x.trim()))).map((r) => r.sel);
+    ok(toned.length === 0 && /color:var\(--amb-ink-2\)/.test(of(":where(h2,h3,.cardh) .sub")) && /color:var\(--amb-ink\)/.test(of(":where(.pend) .cd")),
+      "R12.2 a qualifier's own colour weighs nothing, so a tone on it (a warning beside a heading, a default's day) is drawn: " + J([toned, of(":where(h2,h3,.cardh) .sub"), of(":where(.pend) .cd")]));
+    const small = of(".cardh .sub,h3 .sub");
+    ok(/display:block/.test(small) && /font-size:var\(--amb-text-footnote\)/.test(small) && /font-weight:400/.test(small), "R12.3 an h3's qualifier is a small line under it, as a card head's: " + small);
+
+    /* R13: Financials' statement. The hide rules are read where the layer keeps them and then asked of the cells the Desk draws, under each
+       choice the switch makes (jsdom matches a selector, it lays nothing out; the measured widths are the handover's matrix) */
+    const card = drawn.financials.querySelector(".finstmt"), tab = card && card.querySelector("table.pgrid");
+    const heads = tab ? [...tab.tHead.rows[0].cells] : [], cells = tab ? [...tab.tBodies[0].rows].flatMap((r) => [...r.cells]).filter((c) => !c.classList.contains("l") && !c.hasAttribute("colspan")) : [];
+    const results = tab ? [...tab.querySelectorAll("tr.tot")].map((r) => [r.cells[0].firstChild.textContent.trim(), r.classList.contains("amb-table__subtotal")]) : [];
+    ok(!!tab && card.matches(".card.amb-pane") && tab.matches(".amb-table.amb-table--figures") && heads.length >= 4 && heads.slice(1).every((c) => c.classList.contains("is-num"))
+      && cells.length >= 30 && cells.filter((c) => c.textContent.trim()).every((c) => c.classList.contains("is-num")) && results.length === 4 && results.every((x) => x[1]),
+      "R13.1 the statement is Ambient's figures table in a pane: each figure and its head set at the column's end, each of its four results a subtotal: " + J([tab && tab.className, heads.length, cells.length, results]));
+    const QUERY = "@containerfinstmt(max-width:1159px)", box = of(".finstmt"), hide = rules.filter((r) => r.at === QUERY && /display:none/.test(r.body)).map((r) => r.sel).join(",");
+    const kinds = ["pm", "pq", "ph"].filter((g) => heads.some((c) => c.classList.contains(g)));
+    const left = {};
+    if (tab && hide) for (const b of card.querySelectorAll(".fgsw button")) {
+      w.finGroup(b);
+      const g = b.getAttribute("data-g");
+      left[g] = [kinds.filter((k) => heads.some((c) => c.classList.contains(k) && !c.matches(hide))).join(","), heads.filter((c) => c.classList.contains("fy") && !c.matches(hide)).length,
+        cells.filter((c) => !c.classList.contains(g) && !c.classList.contains("fy") && !c.matches(hide)).length, card.querySelector(".fgsw .on") === b];
+    }
+    ok(/container-type:inline-size/.test(box) && /container-name:finstmt/.test(box) && /display:none/.test(of(".fgsw")) && /display:inline-flex/.test(of(".fgsw", QUERY))
+      && kinds.length >= 2 && Object.keys(left).length === kinds.length && kinds.every((k) => J(left[k]) === J([k, 1, 0, true])),
+      "R13.2 the statement's card measures itself, and wherever it is narrower than all thirteen columns each choice leaves its own group and the year, nothing else: " + J([box, hide, left]));
+    const STACK = "@containeramb(max-width:719px)", bar = of(".desk .amb-table--stack.pgrid :is(.g0,.fy)", STACK), under = of(".desk .amb-table--stack td>.finpct", STACK);
+    const own = rules.filter((r) => /\.fintab tr\.tot/.test(r.sel) && /border-top:/.test(r.body)).map((r) => r.sel);
+    ok(/border-left:0/.test(bar) && /grid-column:2/.test(under) && J(own) === J([".fintab tr.tot:not(.amb-table__subtotal) td"]) && /white-space:normal/.test(of(".fintab.pgrid th.l,.fintab.pgrid td.l,.fintab.pgrid .finpct")),
+      "R13.3 stacked on a phone the statement draws no rule of the Desk's over a result's lines, no bar before the year, and a figure's second line under its figure: " + J([bar, under, own]));
   } finally { w.close(); }
 }

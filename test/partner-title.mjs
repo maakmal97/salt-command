@@ -42,7 +42,7 @@ export async function run({ ok }) {
   /* 17 Dec 2026, the move to Ambient, the Desk (K10): the box's height is a class of design/desk/kit.css (drowsN, 18px a row over 90px), not
      a style; re-aimed: the class is read from the markup and its height from the rule the master carries */
   const masterText = (await import("node:fs")).readFileSync(process.env.SALT_MASTER || new URL("../master/salt_command.html", import.meta.url), "utf8");
-  const boxH = (h) => { const m = /class="chartbox (drows\d+)"><canvas id="nwPartnerChart"/.exec(h); if (!m) return 0;
+  const boxH = (h) => { const m = /class="chartbox amb-pane (drows\d+)"><canvas id="nwPartnerChart"/.exec(h); if (!m) return 0;
     const r = new RegExp("\\.desk \\." + m[1] + " \\{ height: (\\d+)px; \\}").exec(masterText); return r ? +r[1] : 0; };
   const h1 = boxH(html);
   w.eval("roster.push('CP9-ZED');associates.push('CP9-ZED');recompute();");

@@ -72,19 +72,29 @@ export async function run({ ok }) {
        19 Dec 2026, the Desk's redesign on Ambient: a page's own pane casts Ambient's card shadow, the one token Ambient's pane, tile and to-do
        cast on Salt Admin and the Counter (his "the lighter shadow everywhere", "consistent across all apps"), so the Desk's cards no longer
        stand flat beside theirs; never a shadow of the Desk's own, and a pane inside a pane still casts none */
+    /* 19 Dec 2026, the review of the redesign: the Desk's layer had restated Ambient's pane (a ground, an edge, a radius and that shadow on
+       .card and six more), against rule 6, while 38 of its 62 cards already wore amb-pane beside their hook. Every card wears it now
+       (test/desk-redesign.mjs R10.4 reads each one drawn), so the layer casts nothing on a card: the shadow a card casts is the one Ambient's
+       pane rule sets, which no rule of the Desk's changes, and a pane inside a pane is flattened by the layer's one rule for it */
     const inner = top(":is(.card,.pend,details.rcard) :is(.card,.chartbox,.apcal,.apside)");
-    ok(casts.length > 0 && casts.some((b) => b === "var(--amb-shadow-card)") && casts.every((b) => /^(none( !important)?|var\(--amb-shadow-card\))$/.test(b)) && /box-shadow: none/.test(inner),
-      "O3.2 a pane casts Ambient's card shadow alone on the Desk, as on Salt Admin and the Counter, and a pane inside a pane none: " + J([casts, inner]));
+    const paneCasts = [...d.styleSheets].flatMap((x) => [...x.cssRules]).filter((r) => r.selectorText && !r.media && sel(r).split(",").some((s) => /\.amb-pane$/.test(s.trim())) && r.style.boxShadow).map((r) => r.style.boxShadow);
+    ok(casts.every((b) => /^none( !important)?$/.test(b)) && paneCasts.length > 0 && paneCasts.every((b) => b === "var(--amb-shadow-card)") && /box-shadow: none/.test(inner),
+      "O3.2 a card casts Ambient's pane's shadow alone on the Desk, as on Salt Admin and the Counter, the layer none of its own, and a pane inside a pane none: " + J([casts, paneCasts, inner]));
     /* 17 Dec 2026, the move to Ambient, the Desk (K12): the Desk's older wrap and its bar's top variable drew nothing since K2 (no element
        wears .wrap), so they left with salt-ds; a phone's gutter is Ambient's screen's own (the safe area each side), and the Desk's layer
        restates neither. A card keeps the Counter's 16px padding.
        19 Dec 2026, the Desk's redesign on Ambient: that 16px is Ambient's own step (--amb-space-4) on every side at every width, so the
        18px at a card's sides and the phone's rule of its own are gone */
     const styleText = [...d.querySelectorAll("style")].map((x) => x.textContent).join("");
-    ok(/padding: var\(--amb-space-4\)/.test(top(".card")) && /padding: var\(--amb-space-4\)/.test(top(".pend")) && top(".card,.pend") === "" && at("(max-width:860px)", ".card,.pend") === ""
+    /* 19 Dec 2026, the review of the redesign: the 16px is Ambient's pane's own padding, so no rule of the Desk's for a card or a pending
+       card sets one, at any width */
+    const pads = [...d.styleSheets].flatMap((x) => [...x.cssRules]).flatMap((r) => r.media ? [...r.cssRules] : [r])
+      .filter((r) => r.selectorText && sel(r).split(/,(?![^()]*\))/).map((x) => x.trim()).some((s) => s === ".card" || s === ".pend") && /(^|[; ])padding(-[a-z]+)?:/.test(r.style.cssText)).map((r) => sel(r) + "{" + r.style.cssText + "}");
+    const pane = [...d.styleSheets].flatMap((x) => [...x.cssRules]).filter((r) => r.selectorText && sel(r) === ".amb-pane").map((r) => r.style.cssText).join(" ");
+    ok(pads.length === 0 && /padding: var\(--amb-space-4\)/.test(pane)
       && !/(^|[\s,{}])\.wrap[\s{,.>:]/.test(styleText) && !/--dbtop/.test(styleText)
       && /padding: 0 var\(--amb-inset-r\) calc\(var\(--amb-space-6\) \+ var\(--amb-safe-bottom\)\) var\(--amb-inset-l\);/.test(styleText),
-      "O3.3 the Counter's 16px: a card's padding, Ambient's own step, and a phone's gutter is Ambient's screen's, which the Desk restates nowhere: " + J([top(".card"), top(".pend"), top(".card,.pend")]));
+      "O3.3 the Counter's 16px: a card's padding is Ambient's pane's own step, which the Desk restates at no width, and a phone's gutter is Ambient's screen's: " + J([pads, pane]));
     /* 17 Dec 2026, THE MOVE TO AMBIENT, THE DESK (K2; his A1 to A12, "Accept all"): the Desk's frame is Ambient's working shell, as Salt Admin's
        and the Counter's, so the screen's foot, the rail's foot and the rail's gap are Ambient's own rules, read for those two below (O6, O8) */
     const shell = d.getElementById("deskShell"), kids = shell ? [...shell.children].map((k) => k.tagName.toLowerCase() + "." + [...k.classList].join(".")) : [];

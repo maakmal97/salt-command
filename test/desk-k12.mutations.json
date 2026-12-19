@@ -10,7 +10,7 @@
   {"name":"S7.2 the map reads an undefined hairline","find":"${tcol('obsidian')});border:1px solid var(--amb-line);","replace":"${tcol('obsidian')});border:1px solid var(--line);"},
   {"name":"S7.2 a layer reads an undefined light","find":".exprow--asks{border-left-color:var(--amb-warn);}","replace":".exprow--asks{border-left-color:var(--explight);}"},
   {"name":"S7.3 an animation with no keyframes","find":".actbar i{transform-origin:left;}","replace":".actbar i{transform-origin:left;animation:barin .6s ease;}"},
-  {"name":"S8.1 the scheme listener gone","find":"if(mq){if(mq.addEventListener)mq.addEventListener('change',deskRedraw);","replace":"if(mq){if(0)mq.addEventListener('change',deskRedraw);"},
+  {"name":"S8.1 the scheme listener gone","find":"window.matchMedia('(prefers-color-scheme: dark)');if(mq){if(mq.addEventListener)mq.addEventListener('change',deskRedraw);","replace":"window.matchMedia('(prefers-color-scheme: dark)');if(mq){if(0)mq.addEventListener('change',deskRedraw);"},
   {"name":"S8.2 a new mood draws nothing","find":"try{deskRedraw();}catch(e){}}   /* review M2","replace":"}   /* review M2"},
   {"name":"S8.2 every mood call draws","find":"r.querySelectorAll('[data-heat]').forEach(c=>{if(c.hidden===tight)c.hidden=!tight;});","replace":"deskRedraw();r.querySelectorAll('[data-heat]').forEach(c=>{if(c.hidden===tight)c.hidden=!tight;});"}
 ]

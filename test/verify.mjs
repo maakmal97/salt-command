@@ -3835,7 +3835,7 @@ await (async () => {
   for (const pr of read("PROD_IDS")) {
     w.eval(`PROD=${JSON.stringify(pr)};recompute();`);
     const b = html("tabReceivables()");
-    const halves = b.split(/<h2[^>]*>Suppliers /);
+    const halves = b.split(/<h2[^>]*>Suppliers[ <]/);   /* 19 Dec 2026: the heading's rule span left, so its word may end the heading */
     halves.forEach((half, i) => {
       const folds = count(half, '<details class="obsec amb-disclose amb-disclose--fold'), nil = count(half, "Nothing open");   /* 19 Dec 2026: a fold is Ambient's fold part, so its class opens with both */
       const which = halves.length === 1 ? "the part" : i === 0 ? "customers" : "suppliers";
@@ -4016,7 +4016,7 @@ await (async () => {
        the page prints inside 15,449 and 10.44%, so "never at another book's" went red on a shelf valued rightly (run
        36254718923). The row's CY cell is the figure and its caption the rate, each held to this book's and not another's. */
     const closing = (fin.match(/<td class="l[^"]*">Closing inventory<div[\s\S]*?<\/tr>/) || [""])[0];
-    const cell = (/<td class="fy">([^<]*)<\/td><\/tr>$/.exec(closing) || [])[1];
+    const cell = (/<td class="fy[^"]*">([^<]*)<\/td><\/tr>$/.exec(closing) || [])[1];   /* 19 Dec 2026: the year's cell is Ambient's is-num beside its own hook */
     ok(cell === right && closing.includes(html("fmt(stockCostFor(PROD))") + "/unit"),
        `${pr}: closing stock is valued at this book's own shelf rate (${right}, the row printing ${cell})`);
     if (right !== wrong) ok(cell !== wrong && !closing.includes(html(`fmt(${otherRate})`) + "/unit"),
@@ -4430,7 +4430,7 @@ await (async () => {
     const html = w.eval("builders.inventory()");
     const d = w.document.createElement("div"); d.innerHTML = html;
     const card = d.querySelector("#restockCard"), txt = card ? card.textContent.replace(/\s+/g, " ") : "";
-    ok(card && html.indexOf('id="restockCard"') < html.indexOf("What is on the inventory <span"),
+    ok(card && html.indexOf('id="restockCard"') >= 0 && html.indexOf(">What is on the inventory<") > html.indexOf('id="restockCard"'),   /* 19 Dec 2026: the heading's rule span left */
       p + ": the Buy size and restock card is on Stock, above the inventory figures");
     ok(txt.includes("Typical order" + read("units(restockFor(PROD).buy.median)")) && txt.includes("always 4 to 14 days")
       && txt.includes("Reorder point" + read("units(restockFor(PROD).reorder.units)")),
@@ -7706,9 +7706,10 @@ await (async () => {
     "every transaction line carries Open or Closed and its kind in the step column (09 Sep 2026: the order row carries no role)");
   const css = String(w16.eval("[].slice.call(document.querySelectorAll('style')).map(function(s){return s.textContent;}).join(' ')"));
   /* 19 Dec 2026, the Desk's redesign on Ambient: a second tier, 479px, stacks a phone's line as a card (the date and the party over the
-     figures), so two tiers are declared against the wrap, 819px and 479px, and no other */
+     figures), so two tiers are declared against the wrap, 831px and 479px, and no other (831, not 819, since the review's measure: from
+     820 to 831 the eight tracks left the party 88px where the road an order came by asks 97) */
   const tiers = (css.match(/@container ledger\s*\([^)]*\)/g) || []).map((x) => x.replace(/\s+/g, ""));
-  ok(/\.ledwrap[^{]*\{[^}]*container-type:\s*inline-size/.test(css) && JSON.stringify(tiers) === '["@containerledger(max-width:819px)","@containerledger(max-width:479px)"]',
+  ok(/\.ledwrap[^{]*\{[^}]*container-type:\s*inline-size/.test(css) && JSON.stringify(tiers) === '["@containerledger(max-width:831px)","@containerledger(max-width:479px)"]',
     "the wrap is a size container and two width tiers, the narrow column and the phone, are declared against it (v495: the 935px tier became the shape at every width above it): " + JSON.stringify(tiers));
   ok(!/\.lcard[^{]*\{[^}]*min-width:\s*1\d{3}px/.test(css) && !/overflow-x:\s*auto[^}]*\}[^@]*\.lcards/.test(css), "no card carries a four-figure minimum width any more");
   ok(!/.lheads*{s*display:s*none/.test(css), "and no rule hides the heading at any width: the v307 phone stack that did is retired");
@@ -16963,9 +16964,9 @@ await (async () => {
   /* v817: two columns, the October panel having gone; the one-column rule still starts at 1079px */
   ok(/(^|[}\s])\.apwrap\{display:grid;grid-template-columns:158px 1fr;/.test(top85) && JSON.stringify(where85(".apwrap{grid-template-columns:1fr;}")) === '["(max-width:1079px)"]',
     "the approach board keeps its two columns only from 1080px, where they fit beside the rail: " + JSON.stringify(where85(".apwrap{grid-template-columns:1fr;}")));
-  const narrow85 = where85(".lrow,.lmove,.lhead{grid-template-columns:56px 86px minmax(60px,1fr) 108px;");   /* 19 Dec 2026: the day's track is 86px, since a day in the page's own face (no longer mono) ran 74px over */
-  ok(JSON.stringify(narrow85) === '["ledger (max-width:819px)"]',
-    "the ledger re-flows its same cells below 820px of its own width, above the 765px its two-row shape needed: " + JSON.stringify(narrow85));
+  const narrow85 = where85(".lrow,.lmove,.lhead{grid-template-columns:56px 104px minmax(60px,1fr) 108px;");   /* 19 Dec 2026: the second track is 104px, for a day in the page's own face (74px ran over) and a book's name under it ("Rice Black 200" asks 101) */
+  ok(JSON.stringify(narrow85) === '["ledger (max-width:831px)"]',
+    "the ledger re-flows its same cells below 832px of its own width, above the 765px its two-row shape needed: " + JSON.stringify(narrow85));
 })();
 section("S1 1.10: Salt Admin is named Salt Admin and its manifest is fetched with credentials; the customer's page is unchanged");
 await (async () => {
