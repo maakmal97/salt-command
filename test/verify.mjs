@@ -1123,6 +1123,7 @@ await (async () => {
 /* ---- 5. Build integrity --------------------------------------------------------- */
 section("Build — patches, scripts, no externals");
 await (async () => {
+  /* and the build id's read of src/ob/ (One Object M2, 19 Dec 2026), its mutations: ./build-ob.mutations.json */
   let built = true;
   /* 17 Oct 2026: built from the LIVE master, as public/ is: the frozen one wrote a desk whose PLACED lacked every point since the freeze, and F14 then read it */
   try { execFileSync("node", ["tools/build.mjs"], { cwd: REPO, stdio: "pipe", env: liveEnv() }); }
@@ -1423,6 +1424,10 @@ await (async () => {
     let workerSrc = "";
     for (const f of fs2.readdirSync(join(REPO, "src")).filter((n) => n.endsWith(".js")).sort())
       workerSrc += f + "\0" + readFileSync(join(REPO, "src", f), "utf8") + "\0";
+    /* One Object M2 (19 Dec 2026): and src/ob/, the order code carried from stmt/, each named ob/<file> */
+    if (fs2.existsSync(join(REPO, "src", "ob")))
+      for (const f of fs2.readdirSync(join(REPO, "src", "ob")).filter((n) => n.endsWith(".js")).sort())
+        workerSrc += "ob/" + f + "\0" + readFileSync(join(REPO, "src", "ob", f), "utf8") + "\0";
     const swSrc = readFileSync(join(REPO, "public", "sw.js"), "utf8");
     const recomputed = createHash("sha256")
       .update(parts.join("__SALT_BUILD_ID__")).update("\0sw\0").update(swSrc).update("\0worker\0").update(workerSrc)
@@ -52093,6 +52098,12 @@ section("18 Dec 2026: One Object M2 (first version): the order book's ring, nudg
 await (async () => {
   /* its mutations: ./orderbook-ties.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./orderbook-ties.mjs")).run({ ok });
+})();
+
+section("19 Dec 2026: One Object M2 (second version): src/ob/ is the order book and every sibling it imports, carried from stmt/ byte for byte");
+await (async () => {
+  /* its mutations: ./ordersync.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./ordersync.mjs")).run({ ok });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);

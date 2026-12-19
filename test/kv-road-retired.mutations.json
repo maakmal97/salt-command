@@ -30,28 +30,28 @@
   "replace": "    if (op === \"place\" && this.meta(\"movein:done\") == null) return { ok: false, error: \"frozen\", code: \"frozen\", status: 503, frozen: true };\n    if (op === \"orders\") return { ok: true, orders: a.u ? this.ordersOf(String(a.u)) : this.all() };\n"
  },
  {
-  "name": "5 the constructor keeps behind",
+  "name": "5 the constructor drops behind again (re-aimed 19 Dec 2026, One Object M2: the drop is gone)",
   "file": "stmt/orderbook.js",
-  "find": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n",
+  "find": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n",
+  "replace": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n    sql.exec(\"DROP TABLE IF EXISTS behind\");\n"
+ },
+ {
+  "name": "5 the constructor clears every mark (re-aimed 19 Dec 2026, One Object M2: a delete wider than the move-in's)",
+  "file": "stmt/orderbook.js",
+  "find": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n",
+  "replace": "    sql.exec(\"DELETE FROM meta\");\n"
+ },
+ {
+  "name": "5 the constructor keeps the move-in marks (re-aimed 19 Dec 2026, One Object M2: they go now)",
+  "file": "stmt/orderbook.js",
+  "find": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n",
   "replace": "\n"
  },
  {
-  "name": "5 the constructor makes behind in place of dropping it",
+  "name": "6 behind is made again (re-aimed 19 Dec 2026, One Object M2: the line it rode is the marks' delete)",
   "file": "stmt/orderbook.js",
-  "find": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n",
-  "replace": "    sql.exec(\"CREATE TABLE IF NOT EXISTS behind (u TEXT NOT NULL, oid TEXT NOT NULL, PRIMARY KEY (u, oid))\");\n"
- },
- {
-  "name": "5 the constructor clears the move-in marks",
-  "file": "stmt/orderbook.js",
-  "find": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n",
-  "replace": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n"
- },
- {
-  "name": "6 behind is made again",
-  "file": "stmt/orderbook.js",
-  "find": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n",
-  "replace": "    sql.exec(\"DROP TABLE IF EXISTS behind\");\n    sql.exec(\"CREATE TABLE IF NOT EXISTS behind (u TEXT NOT NULL, oid TEXT NOT NULL, PRIMARY KEY (u, oid))\");\n"
+  "find": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n",
+  "replace": "    sql.exec(\"DELETE FROM meta WHERE k GLOB 'movein:*'\");\n    sql.exec(\"CREATE TABLE IF NOT EXISTS behind (u TEXT NOT NULL, oid TEXT NOT NULL, PRIMARY KEY (u, oid))\");\n"
  },
  {
   "name": "7 a read of the orders answers empty with no book bound",

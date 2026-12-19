@@ -45,15 +45,19 @@ measurement of the desk.
   title; then sync, bump under the next free number, `changelog.mjs`, build, gate, red proofs,
   suite, `git push origin HEAD:master`. Never a textual rebase of the master: its generated blocks,
   `evolution`, `LAST_UPDATED`, `changelog.json`, `ledger/*.json` and `public/` conflict every time
-  (take the fold's side and regenerate). Refused at the push: `git reset --hard origin/master` on
+  (take the fold's side and regenerate; `src/ob/` too, by `node tools/ordersync.mjs --sync`). Refused at the push: `git reset --hard origin/master` on
   your own branch, `git diff <base> <commit> -- <files> | git apply --3way`, re-bump, gate, push.
   A running cloud job pushes again when it clears `_folded.json`: wait for it first. A run whose
   job `suite` alone is still going pushes nothing more; that job only reads the repository.
 - **Another clone's push skips the sync tools.** When origin moves with a commit that is neither the
   laptop's nor the fold's, run the four checks first (`engine.mjs`, `booksync.mjs`, `geosync.mjs`,
-  `designsync.mjs`, each without `--sync`) and offer the sync as its own version: until it lands,
+  `designsync.mjs`, each without `--sync`) and `ordersync.mjs --check` and offer the sync as its own version: until it lands,
   the Fold step's gate refuses every approval. Read the committer with `gh api
   repos/maakmal97/salt-command/commits/<sha>`.
+- **A Counter change can move the desk's build id** (One Object M2, 19 Dec 2026). The build id reads `src/ob/`, the copy of
+  `stmt/orderbook.js` and every sibling it imports (`words.js`, `sw.js`, `statement-css.js` among them, so every Ambient release
+  that reaches the site layer too): a change to any of them needs `node tools/ordersync.mjs --sync` then `npm run build`, moves
+  `public/rev.json`, and runs the desk's Actions chain as a version, however Counter-only it is.
 - **A finding expires when its branch moves.** Quote the commit you measured; re-run any
   "uncovered" claim, a peer's or your own, on current HEAD, assertions included. `git log -S
   "<assertion text>" -- test/verify.mjs` names the commit an assertion arrived in.

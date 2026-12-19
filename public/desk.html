@@ -220,7 +220,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="b851ae9a8a6c90e0";
+var SALT_BUILD_ID="a6eb1837d37895bc";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -14845,7 +14845,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1635","d":"19 Dec 2026","t":"EVERY NOTIFICATION OPENS THE PART IT IS ABOUT, ON SALT ADMIN AND THE COUNTER","n":["<b>A CUSTOMER'S LINE OPENS WHERE IT WAS WRITTEN.</b> On Salt Admin, a notification that a customer wrote on an order now opens that order's conversation in Customers, Messages, with the box ready to answer. A notification that names no order opens the newest line waiting on you there, an account's thread or an order's conversation.","<b>SALT ADMIN, EACH KIND TO ITS ORDER.</b> A new order opens its card, a payment they say they sent opens the card at Money received, a cancellation opens it under Ended, a rating under Done, and their yes or no to your price opens the order. With no order named, each opens its part of Orders, Rows to approve opens Approve, and Something needs you opens Needs you. In Needs you, two payments on one order open at Money received.","<b>THE COUNTER, EACH KIND TO ITS PART.</b> A customer's notification about an order now opens it at the part it is about: your line at the newest line, How was your order? at the rating, your figure or a window to agree at the part they answer, and a payment, a payment due or a change at the Bill. The map of every notification is docs/map-notifications.html."]}];
+const evolution=[{"v":"v1636","d":"19 Dec 2026","t":"THE ORDER CODE, CARRIED TO THE DESK","n":["<b>Nothing you see changes.</b> Orders, rings, the Desk's nudge and the Counter's live screens work exactly as before.","<b>Why.</b> One Object step M2, second half. The Desk's Worker will run the order book itself in M3, and it may not reach into the Counter's folder, so it now carries its own copy of the order book and the files it uses.","<b>What changed.</b> The order code is copied byte for byte into the Desk's source; the build, the gate and every CI run refuse a copy that differs from the Counter's. The order store also clears three old notes left by the October move-in, your answer A2 of 07 Dec 2026, and stops removing an empty table it no longer needs.","<b>Checked.</b> The full suite, new checks on the copy, the store and the backup drill, each proved by breaking the line it guards, and a review."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this

@@ -371,11 +371,18 @@ if (externals.length) {
    writes; a change to either that did not move this id would sit undeployed while update.mjs
    reported the phone current. Read as a sorted directory rather than a list of filenames, so
    a new module added to src/ is covered the day it is written and nobody has to remember. */
+/* AND src/ob/, the order code tools/ordersync.mjs carries from stmt/ (One Object M2, 19 Dec 2026): read after src/'s own files,
+   each named "ob/<file>", so the id moves when the order code does the day the Book imports it (M3). With no src/ob/ the id is
+   what src/ alone gave. */
 let workerSrc = "";
 try {
   const dir = resolve(REPO, "src");
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".js")).sort())
     workerSrc += f + "\0" + readFileSync(resolve(dir, f), "utf8") + "\0";
+  const ob = resolve(dir, "ob");
+  if (existsSync(ob))
+    for (const f of readdirSync(ob).filter((n) => n.endsWith(".js")).sort())
+      workerSrc += "ob/" + f + "\0" + readFileSync(resolve(ob, f), "utf8") + "\0";
 } catch (e) { /* no src is not a build failure; the assets still deploy */ }
 let swSrc = "";
 try { swSrc = readFileSync(resolve(REPO, "public", "sw.js"), "utf8"); } catch (e) { /* likewise */ }
