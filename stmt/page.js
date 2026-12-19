@@ -418,6 +418,9 @@ function threadSheet() {
   return ambSheet("thSheet", "thT", "thX", sheetTitle("thT", "th.title"),
     '<div class="amb-sheet__body" id="thBody"><ol class="amb-thread" id="thLog" role="log"' + wl("th.aria") + "></ol>"
     + '<form class="amb-compose" id="thForm">'
+    /* chat step 2a: the line a reply answers, filled by the script (thRefDraw), first in the box */
+    + '<p class="amb-compose__ref" id="thRef" hidden><span class="amb-compose__ref-text" id="thRefT"></span>'
+    + '<button type="button" class="amb-circle" id="thRefX"' + wl("msg.reCancel") + ">" + AMB.glyph("close") + "</button></p>"
     + '<input class="amb-input" id="thIn" type="text" maxlength="200" autocomplete="off" enterkeyhint="send"'
     + ' placeholder="' + esc(EN["th.ph"]) + '" data-wp="th.ph"' + wl("th.ph") + ">"
     + '<button type="submit" class="amb-circle amb-circle--lg"' + wl("msg.send") + ">" + AMB.glyph("send") + wt("span", 'class="amb-vh"', "msg.send") + "</button></form>"
@@ -3139,7 +3142,8 @@ const CLIENT_JS = `
       var r=d.getBoundingClientRect();
       if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom) dismiss();
     });
-    d.addEventListener('cancel',function(ev){ ev.preventDefault(); dismiss(); });
+    /* a sheet the browser asks to shut after an Escape that only shut an open line (ambient.js answers that ask first) stays */
+    d.addEventListener('cancel',function(ev){ var stay=ev.defaultPrevented; ev.preventDefault(); if(!stay) dismiss(); });
   }
   function sheetUp(d){ d.hidden=false; try{ if(d.showModal) d.showModal(); else d.setAttribute('open',''); }catch(e){ d.setAttribute('open',''); } }
   function sheetDown(d){ try{ if(d.close) d.close(); else d.removeAttribute('open'); }catch(e){ d.removeAttribute('open'); } d.hidden=true; }
@@ -4925,41 +4929,114 @@ const CLIENT_JS = `
   function oSame(o,w){ return (o.msgs||[]).filter(function(m){ return m.by==='customer'&&oWords(m.text)===w; }).length; }
   function oLanded(o){ var q=oOut(o.id); for(var i=q.length-1;i>=0;i--) if(oSame(o,q[i].w)>q[i].n) q.splice(i,1); return q; }
   function oPut(v){ for(var i=0;i<orders.length;i++) if(orders[i].id===v.id){ orders[i]=v; return; } }
-  /* a line of the thread, the system's Message: its words, then who and when, then where it is (Sending, Sent, Not sent); never read or seen. His
-     line, new to this device, says so in a chip */
-  function bubble(side,text,meta,state,isNew){
-    var b=el('li','amb-msg'+(side==='mine'?' amb-msg--mine':'')+(state==='failed'?' is-error':''));
-    b.appendChild(el('p','amb-msg__text',text));
+  /* ---- CHAT STEP 2a (19 Dec 2026): A DAY OVER ITS LINES, A LINE THAT QUOTES THE LINE IT ANSWERS, AND A LINE WHOSE WORDS OPEN
+     REPLY AND COPY (Ambient 0.7.60). A line is named as stmt/orders.js lineId names it, who said it and its moment. One line of
+     the page is open at a time (ambient.js), kept in draft.lineOpen so a redraw opens it again and gives the focus back. A reply
+     carries the line's id alone (re), and the book takes the quoted words from its own copy of the conversation. ---- */
+  function lidOf(m){ return (m&&m.by==='desk'?'d':'c')+':'+String((m&&m.at)||''); }
+  function dayKey(iso){ try{ var p=klBits(iso); return p.year+'-'+('0'+p.month).slice(-2)+'-'+p.day; }catch(e){ return ''; } }
+  /* the time alone under a line, its day standing over it */
+  function clock(iso){ try{ var p=klBits(iso); return p.hour+':'+p.minute; }catch(e){ return ''; } }
+  /* the Kuala Lumpur day a line falls on: Today, Yesterday, or the day (C17) */
+  function dayLi(iso){
+    var k=dayKey(iso), now=Date.now(), w=k===dayKey(new Date(now).toISOString())?tw('day.today'):k===dayKey(new Date(now-864e5).toISOString())?tw('day.yest'):dmyOf(klBits(iso));
+    var li=el('li','amb-thread__day'), t=el('time',null,w); t.setAttribute('datetime',k); li.appendChild(t); return li;
+  }
+  /* the lines of one conversation in order, a day standing over the first line of each Kuala Lumpur day */
+  function withDays(into,items){ var last=''; items.forEach(function(it){ var k=dayKey(it.at); if(k&&k!==last){ into.push(dayLi(it.at)); last=k; } into.push(it.li); }); return into; }
+  /* the first eighty characters, as the book's quote keeps them (QUOTE_MAX), never half a pair */
+  function clip80(t){ t=String(t||'').slice(0,80); var c=t.charCodeAt(t.length-1); return c>=0xD800&&c<=0xDBFF?t.slice(0,-1):t; }
+  function lineOpen(conv,lid){ var o=draft.lineOpen; return !!o&&o.conv===conv&&o.lid===lid; }
+  document.addEventListener('amb:line',function(ev){
+    var t=ev.target, lid=t&&t.getAttribute&&t.getAttribute('data-line'), conv=t&&t.getAttribute&&t.getAttribute('data-conv');
+    if(!lid) return;
+    if(ev.detail&&ev.detail.open) draft.lineOpen={conv:conv,lid:lid}; else if(lineOpen(conv,lid)) draft.lineOpen=null;
+  });
+  /* a redraw keeps the focus where it was: on a line's words, or on its Reply or Copy */
+  function lineFocus(root){
+    var a=document.activeElement; if(!a||!root||!root.contains(a)) return null;
+    var b=a.closest&&a.closest('li.amb-msg'), w=b&&b.querySelector('[data-line]');
+    return w?{lid:w.getAttribute('data-line'), act:a.getAttribute('data-line-act')||''}:null;
+  }
+  function lineRefocus(root,k){
+    if(!k||!root) return;
+    var w=[].filter.call(root.querySelectorAll('[data-line]'),function(n){ return n.getAttribute('data-line')===k.lid; })[0]; if(!w) return;
+    var t=k.act?w.parentNode.querySelector('[data-line-act="'+k.act+'"]'):w;
+    try{ (t||w).focus({preventScroll:true}); }catch(e){}
+  }
+  /* what a line does, under it: Reply, then Copy; the words are the button that opens them */
+  function lineActs(b,t,ln){
+    var lid=lidOf(ln.m), aid='lacts-'+ln.conv+'-'+ln.i, open=lineOpen(ln.conv,lid), a=el('p','amb-msg__acts');
+    t.type='button'; t.setAttribute('aria-expanded',open?'true':'false'); t.setAttribute('aria-controls',aid); t.setAttribute('data-line',lid); t.setAttribute('data-conv',ln.conv);
+    a.id=aid; a.hidden=!open;
+    [['reply','msg.doReply',lineReply],['copy','msg.doCopy',lineCopy]].forEach(function(d){
+      var p=el('button','amb-pill amb-pill--sm amb-pill--quiet',tw(d[1])); p.type='button'; p.setAttribute('data-line-act',d[0]);
+      p.addEventListener('click',function(){ d[2](ln.conv,ln.m); }); a.appendChild(p);
+    });
+    b.appendChild(a);
+  }
+  /* the box says which line a reply answers, with a way to cancel it */
+  function refFill(t,re){ t.textContent=''; t.appendChild(el('b',null,tw(re.by==='desk'?'msg.reUs':'msg.reYou'))); t.appendChild(document.createTextNode(' '+re.text)); }
+  function refOf(re,cancel){
+    var p=el('p','amb-compose__ref'), t=el('span','amb-compose__ref-text'), x=el('button','amb-circle');
+    refFill(t,re); x.type='button'; x.setAttribute('aria-label',tw('msg.reCancel')); x.appendChild(ambIcon('close')); x.addEventListener('click',cancel);
+    p.appendChild(t); p.appendChild(x); return p;
+  }
+  function lineReply(conv,m){
+    var re={id:lidOf(m), by:m.by==='desk'?'desk':'customer', text:clip80(m.text)};
+    draft.lineOpen=null;
+    if(conv==='thread'){ draft.thRe=re; thRefDraw(); thLines(true); try{ thIn.focus(); }catch(e){} return; }
+    (draft.oRe=draft.oRe||{})[conv]=re; oPart(conv,'thread'); oPart(conv,'say');
+    var s=pOrder.querySelector('.oscreen[data-order="'+conv+'"]'), inp=s&&s.querySelector('input[data-say]'); if(inp) try{ inp.focus(); }catch(e){}
+  }
+  async function lineCopy(conv,m){
+    var t; try{ await navigator.clipboard.writeText(String(m.text||'')); t=tw('msg.copied'); }catch(e){ t=tw('msg.copyFail'); }
+    if(conv==='thread'){ thSay(t); return; }
+    tapSaid({id:conv},'say',t);
+    var s=pOrder.querySelector('.oscreen[data-order="'+conv+'"]'), st=s&&s.querySelector('[data-said]'); if(st){ st.textContent=t; st.hidden=false; }
+  }
+  /* a line of the thread, the system's Message: its quote first where it answers a line, its words, then who and when, then where it is (Sending,
+     Sent, Not sent); never read or seen. His line, new to this device, says so in a chip. A line that has landed (ln.m, in its conversation ln.conv)
+     opens Reply and Copy, except on his read-only view; a line still on its way (ln.re) shows the quote it carries */
+  function bubble(side,text,meta,state,isNew,ln){
+    var b=el('li','amb-msg'+(side==='mine'?' amb-msg--mine':'')+(state==='failed'?' is-error':'')), opens=!!(ln&&ln.m&&ln.conv&&!view);
+    var t=el(opens?'button':'p','amb-msg__text'), re=ln&&(ln.m?ln.m.re:ln.re);
+    if(re&&re.text){ var q=el('span','amb-msg__quote'); q.appendChild(el('b','amb-msg__quote-who',tw(re.by==='desk'?'msg.qUs':'msg.qYou'))); q.appendChild(el('span','amb-msg__quote-text',re.text)); t.appendChild(q); }
+    t.appendChild(document.createTextNode(text));
+    b.appendChild(t);
     var m=el('p','amb-msg__meta'); m.appendChild(el('span',null,meta));
     if(isNew) m.appendChild(el('span','amb-chip',tw('msg.new')));
     if(state) m.appendChild(el('span','amb-msg__state',tw({sending:'msg.sending',sent:'msg.sent',failed:'msg.failed'}[state])));
     b.appendChild(m);
+    if(opens) lineActs(b,t,ln);
     return b;
   }
   function oThread(o){
     var msgs=o.msgs||[], out=oLanded(o), n=msgs.length+out.length, since=(draft.oSince||{})[o.id], lines=[];
     if(view&&!n) return el('div');
-    msgs.forEach(function(m){
+    var items=[];
+    msgs.forEach(function(m,i){
       var his=m.by==='desk';
-      lines.push(bubble(his?'theirs':'mine',m.text||'',tw(his?'msg.reply':'msg.you',{t:Dd(stamp,m.at)}),his?'':'sent',his&&!view&&typeof since==='string'&&String(m.at)>since));
+      items.push({at:m.at, li:bubble(his?'theirs':'mine',m.text||'',tw(his?'msg.reply':'msg.you',{t:Dd(clock,m.at)}),his?'':'sent',his&&!view&&typeof since==='string'&&String(m.at)>since,{m:m, conv:o.id, i:i})});
     });
     out.forEach(function(x){
-      var b=bubble('mine',x.t,tw('msg.you',{t:Dd(stamp,x.at)}),x.state,false);
+      var b=bubble('mine',x.t,tw('msg.you',{t:Dd(clock,x.at)}),x.state,false,{re:x.re});
       if(x.state==='failed'){
         if(x.why){ var y=el('p','amb-msg__meta',x.why); y.setAttribute('role','status'); b.appendChild(y); }
         var r=el('button','amb-pill amb-pill--sm amb-pill--quiet',tw('msg.retry')); r.type='button';
         r.addEventListener('click',function(){ oSend(o.id,x); });
         b.querySelector('.amb-msg__meta').appendChild(r);
       }
-      lines.push(b);
+      items.push({at:x.at, li:b});
     });
-    return oThreadOf(tw('msg.h'),lines,tw('msg.aria'));
+    return oThreadOf(tw('msg.h'),withDays(lines,items),tw('msg.aria'));
   }
   /* his read-only view writes nothing; he answers on the desk */
   function oSay(o){
     var w=el('div','osay');
     if(view) return w;
-    var f=oComposerOf(tw('msg.ph'),tw('msg.send')), si=f.field;
+    var f=oComposerOf(tw('msg.ph'),tw('msg.send')), si=f.field, re=(draft.oRe||{})[o.id];
+    if(re) f.insertBefore(refOf(re,function(){ if(draft.oRe) delete draft.oRe[o.id]; oPart(o.id,'say'); var s=pOrder.querySelector('.oscreen[data-order="'+o.id+'"]'), i=s&&s.querySelector('input[data-say]'); if(i) try{ i.focus(); }catch(e){} }),f.firstChild);
     si.setAttribute('data-say',o.id); si.value=(draft.says||{})[o.id]||'';
     si.addEventListener('input',function(){ (draft.says=draft.says||{})[o.id]=si.value; });
     var tp=oTap(o), said=statusLine(tp.k==='say'?tp.t:''); said.setAttribute('data-said',''); said.hidden=!said.textContent;
@@ -4970,9 +5047,11 @@ const CLIENT_JS = `
       if(oTap(o).k==='say') tapSaid(o,'say','');
       said.textContent=''; said.hidden=true;
       var wd=oWords(t), q=oOut(o.id);
-      var x={t:t, w:wd, n:oSame(oFind(o.id)||o,wd)+q.filter(function(y){ return y.w===wd; }).length, at:new Date().toISOString(), state:'sending', rid:mintRid(), why:''};
+      var x={t:t, w:wd, n:oSame(oFind(o.id)||o,wd)+q.filter(function(y){ return y.w===wd; }).length, at:new Date().toISOString(), state:'sending', rid:mintRid(), why:'', re:(draft.oRe||{})[o.id]||null};
       q.push(x);
       si.value=''; if(draft.says) delete draft.says[o.id];
+      if(draft.oRe) delete draft.oRe[o.id];
+      var rl=f.querySelector('.amb-compose__ref'); if(rl) rl.remove();
       oSend(o.id,x);
     });
     w.appendChild(f); w.appendChild(said);
@@ -4980,10 +5059,19 @@ const CLIENT_JS = `
   }
   /* REFUSED, IT WILL BE REFUSED AGAIN (their twenty lines, a lapsed session): the words go back in the box, ahead of
      anything typed since, and the reason stands under it. Only a line the network lost is offered again. */
-  function oRefused(id,x,why){
+  function oRefused(id,x,why,code){
     var q=oOut(id), i=q.indexOf(x); if(i>=0) q.splice(i,1);
     var says=(draft.says=draft.says||{}); says[id]=says[id]?x.t+' '+says[id]:x.t;
     tapSaid({id:id},'say',why||tw('msg.notSent'));
+    /* chat step 2a: its words go back with the line they answer, unless the book refused that line (it would be refused again) or
+       another line was chosen meanwhile; the box is drawn again, so a focus in it is given back */
+    var ore=(draft.oRe=draft.oRe||{});
+    if(x.re&&code!=='reBad'&&!ore[id]){
+      ore[id]=x.re;
+      var s0=pOrder.querySelector('.oscreen[data-order="'+id+'"]'), was=s0&&s0.querySelector('input[data-say]'), had=!!was&&document.activeElement===was;
+      oPart(id,'say');
+      var now=had&&pOrder.querySelector('.oscreen[data-order="'+id+'"] input[data-say]'); if(now) try{ now.focus(); }catch(e){}
+    }
     var s=pOrder.querySelector('.oscreen[data-order="'+id+'"]'), inp=s&&s.querySelector('input[data-say]'), st=s&&s.querySelector('[data-said]');
     if(inp) inp.value=says[id];
     if(st){ st.textContent=draft.tap.t; st.hidden=false; }
@@ -4993,11 +5081,12 @@ const CLIENT_JS = `
   function oPart(id,k){
     var s=pOrder.querySelector('.oscreen[data-order="'+id+'"]'), o=oFind(id); if(!s||!o) return;
     var was=[].filter.call(s.children,function(c){ return c.getAttribute('data-part')===k; })[0]; if(!was) return;
-    was.replaceWith(oPartOf(k,o));
+    var kf=lineFocus(was), now=oPartOf(k,o);
+    was.replaceWith(now); lineRefocus(now,kf);
   }
   async function oSend(id,x){
     var mine=ticket; x.state='sending'; x.why=''; oPart(id,'thread');
-    var r=await api('/orders/'+encodeURIComponent(id)+'/say',{text:x.t,rid:x.rid});
+    var r=await api('/orders/'+encodeURIComponent(id)+'/say',x.re?{text:x.t,rid:x.rid,re:x.re.id}:{text:x.t,rid:x.rid});
     if(mine!==ticket) return;
     if(r.body&&r.body.ok){
       if(r.body.order&&r.body.order.id===id) oPut(r.body.order); else { await loadOrders(); if(mine!==ticket) return; }
@@ -5006,7 +5095,7 @@ const CLIENT_JS = `
     } else {
       /* S13: a line the network lost says only to check the connection (the bubble says Not sent); a refusal is worded from its code */
       var why=r.body&&r.body.lost?tw('x.checkConn'):wErr(r.body,'msg.notSent');
-      if(r.status&&r.status<500){ oRefused(id,x,why); return; }
+      if(r.status&&r.status<500){ oRefused(id,x,why,r.body&&r.body.code); return; }
       x.state='failed'; x.why=why; oPart(id,'thread');
     }
   }
@@ -6613,9 +6702,13 @@ const CLIENT_JS = `
     /* 10 Oct 2026: a sheet opened before the hours arrived offers the windows they leave, now they are here */
     if(before!==JSON.stringify([counterHours,hoursError])&&osh&&draft.step==='form') sheetDraw();
   }
+  var oDayWas=dayKey(new Date().toISOString());
   async function refresh(){
     if(document.hidden) return;   /* a hidden page reads nothing, the bulletin included; its return re-reads (reread) */
     await oReread(); await loadCounterHours();
+    /* chat step 2a: the day turned, so an open order's thread says Yesterday where it said Today */
+    var dk=dayKey(new Date().toISOString());
+    if(dk!==oDayWas){ oDayWas=dk; [].forEach.call(pOrder.querySelectorAll('.oscreen[data-order]'),function(sc){ oPart(sc.getAttribute('data-order'),'thread'); }); }
     await stampRead();   /* R1: a statement or price list published since the page opened */
     if(++bullN%6===0) await bullRead();   /* the bulletin, once a minute on an open page */
   }
@@ -6722,30 +6815,35 @@ const CLIENT_JS = `
   /* the lines, drawn again only when they read differently; a reader at the foot is kept at the foot */
   function thLines(force){
     if(!thLog) return;
-    var out=thLanded(), since=draft.thSince, sig=JSON.stringify([thread.msgs,out.map(function(x){ return [x.t,x.state,x.why]; }),thWhy,since]);
+    /* today's day is read too, so Today turns to Yesterday at the first draw after midnight (chat step 2a) */
+    var out=thLanded(), since=draft.thSince, sig=JSON.stringify([thread.msgs,out.map(function(x){ return [x.t,x.state,x.why,x.re&&x.re.id]; }),thWhy,since,dayKey(new Date().toISOString())]);
     if(!force&&sig===thSig) return;
     thSig=sig;
-    var foot=!thBody||thBody.scrollHeight-thBody.scrollTop-thBody.clientHeight<48;
+    var foot=!thBody||thBody.scrollHeight-thBody.scrollTop-thBody.clientHeight<48, kf=lineFocus(thLog), items=[];
     thLog.textContent='';
     if(!thread.msgs.length&&!out.length) thLog.appendChild(el('li','amb-muted thempty',tw('th.empty')));
-    thread.msgs.forEach(function(m){
+    thread.msgs.forEach(function(m,i){
       var his=m.by==='desk';
-      thLog.appendChild(bubble(his?'theirs':'mine',m.text||'',tw(his?'msg.reply':'msg.you',{t:Dd(stamp,m.at)}),his?'':'sent',his&&typeof since==='string'&&String(m.at)>since));
+      items.push({at:m.at, li:bubble(his?'theirs':'mine',m.text||'',tw(his?'msg.reply':'msg.you',{t:Dd(clock,m.at)}),his?'':'sent',his&&typeof since==='string'&&String(m.at)>since,{m:m, conv:'thread', i:i})});
     });
     out.forEach(function(x){
-      var b=bubble('mine',x.t,tw('msg.you',{t:Dd(stamp,x.at)}),x.state,false);
+      var b=bubble('mine',x.t,tw('msg.you',{t:Dd(clock,x.at)}),x.state,false,{re:x.re});
       if(x.state==='failed'){
         if(x.why){ var y=el('p','amb-msg__meta',x.why); y.setAttribute('role','status'); b.appendChild(y); }
         var r=el('button','amb-pill amb-pill--sm amb-pill--quiet',tw('msg.retry')); r.type='button';
         r.addEventListener('click',function(){ thSend(x); });
         b.querySelector('.amb-msg__meta').appendChild(r);
       }
-      thLog.appendChild(b);
+      items.push({at:x.at, li:b});
     });
+    withDays([],items).forEach(function(n){ thLog.appendChild(n); });
+    lineRefocus(thLog,kf);
     if(thWhy){ var w=el('li','amb-muted',thWhy); w.setAttribute('role','status'); thLog.appendChild(w); }
     if(force||foot) thEnd();
   }
   function thSay(t){ if(thSaid){ thSaid.textContent=t||''; thSaid.hidden=!t; } }
+  /* chat step 2a: the line a reply on the thread answers, first in its box */
+  function thRefDraw(){ var p=document.getElementById('thRef'), t=document.getElementById('thRefT'); if(!p||!t) return; p.hidden=!draft.thRe; if(draft.thRe) refFill(t,draft.thRe); else t.textContent=''; }
   function thOpen(from){
     if(!thSheetEl||!session||view) return;
     thFrom=from||null; thFromId=from&&from.closest&&from.closest('#aGlance')?'aGlance':'hThread'; draft.thSince=seenGet().o[thKey()]||'';
@@ -6753,7 +6851,7 @@ const CLIENT_JS = `
     sheetUp(thSheetEl); behind();
     try{ thSheetEl.focus(); }catch(e){}
     if(draft.thDraft&&!thIn.value) thIn.value=draft.thDraft;
-    thLines(true); thSeen(); thHome();
+    thRefDraw(); thLines(true); thSeen(); thHome();
     if(thTimer) clearInterval(thTimer);
     thTimer=setInterval(thRead,TH_MS);
     thRead();
@@ -6777,25 +6875,28 @@ const CLIENT_JS = `
   async function thSend(x){
     var mine=ticket; x.state='sending'; x.why=''; thLines(); thEnd();
     thN++;   /* a read already on its way holds the thread from before this line */
-    var r=await api('/thread',{text:x.t,rid:x.rid});
+    var r=await api('/thread',x.re?{text:x.t,rid:x.rid,re:x.re.id}:{text:x.t,rid:x.rid});
     if(mine!==ticket) return;
     if(r.body&&r.body.ok){ thPut(r.body.thread); var i=thOut.indexOf(x); if(i>=0) thOut.splice(i,1); thAfter(); thEnd(); return; }
     var why=r.body&&r.body.lost?tw('x.checkConn'):wErr(r.body,'msg.notSent');
     /* refused, it will be refused again (their twenty today, a lapsed session): the words go back in the box */
-    if(r.status&&r.status<500){ var j=thOut.indexOf(x); if(j>=0) thOut.splice(j,1); thIn.value=thIn.value?x.t+' '+thIn.value:x.t; draft.thDraft=thIn.value; thSay(why); thLines(); return; }
+    if(r.status&&r.status<500){ var j=thOut.indexOf(x); if(j>=0) thOut.splice(j,1); thIn.value=thIn.value?x.t+' '+thIn.value:x.t; draft.thDraft=thIn.value; if(x.re&&!(r.body&&r.body.code==='reBad')&&!draft.thRe){ draft.thRe=x.re; thRefDraw(); } thSay(why); thLines(); return; }
     x.state='failed'; x.why=why; thLines();
   }
   if(thSheetEl){
     document.getElementById('thX').addEventListener('click', thClose);
     sheetWire(thSheetEl,function(){ thClose(); });
-    document.addEventListener('keydown', function(ev){ if(ev.key==='Escape') thClose(); });
+    /* an Escape that shut an open line (ambient.js, which runs first) leaves the sheet open */
+    document.addEventListener('keydown', function(ev){ if(ev.key==='Escape'&&!ev.defaultPrevented) thClose(); });
     thIn.addEventListener('input', function(){ draft.thDraft=thIn.value; });
+    var thRefX=document.getElementById('thRefX');
+    if(thRefX) thRefX.addEventListener('click', function(){ draft.thRe=null; thRefDraw(); try{ thIn.focus(); }catch(e){} });
     thForm.addEventListener('submit', function(ev){
       ev.preventDefault();
       var t=String(thIn.value||'').trim(); if(!t) return;
       thSay('');
-      var w=oWords(t), x={t:t, w:w, n:thSame(w)+thOut.filter(function(y){ return y.w===w; }).length, at:new Date().toISOString(), state:'sending', rid:mintRid(), why:''};
-      thOut.push(x); thIn.value=''; draft.thDraft='';
+      var w=oWords(t), x={t:t, w:w, n:thSame(w)+thOut.filter(function(y){ return y.w===w; }).length, at:new Date().toISOString(), state:'sending', rid:mintRid(), why:'', re:draft.thRe||null};
+      thOut.push(x); thIn.value=''; draft.thDraft=''; draft.thRe=null; thRefDraw();
       thSend(x);
     });
   }
