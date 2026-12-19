@@ -37,6 +37,11 @@ export const CASES = ["owed", "waiting", "paid"];
 export const TEXT_KINDS = ["reply", "declined", "cancelled", "message"];
 /* the kinds that are a line of his, each a banner of its own under its moment */
 export const LINE_KINDS = ["reply", "message"];
+/* 11 Dec 2026 (his word: "make sure all notifications go to the right part of each apps"; docs/map-notifications.html): A BANNER ABOUT AN ORDER OPENS IT AT THE PART
+   ITS KIND IS ABOUT, the order screen's own part (stmt/page.js OPARTS): his line at the order's newest line, the rating at Rate, his figure or the change that needs
+   their yes at the price part, a payment, a payment due and a change to what it comes to at the Bill; a kind whose case says they owe (payCase owed) at the Bill too,
+   since its body says pay; every other kind, a step taken back among them, at the order's top (Fable's plan check) */
+export const PART_OF = { reply: "thread", rate: "rate", offer: "price", confirm: "price", paid: "money", notfound: "money", due: "money", changed: "money", discount: "money" };
 export const TEXT_MAX = 200;
 export const NEWS = Object.fromEntries(KINDS.map((k) => [k, WORDS.en["news." + k]]));
 const SW_WORDS = { en: Object.fromEntries(Object.keys(WORDS.en).filter((k) => k.startsWith("news.")).map((k) => [k.slice(5), WORDS.en[k]])) };
@@ -50,7 +55,7 @@ export function swScript() {
   return `
 var NEWS = ${JSON.stringify(NEWS)}, W = ${JSON.stringify(SW_WORDS).replace(/</g, "\\u003c")};
 var OFF = '${b64Of(OFFLINE_HTML)}', OFF_CSP = ${JSON.stringify(OFFLINE_CSP)};
-var CASES = ${JSON.stringify(CASES)}, TEXT_KINDS = ${JSON.stringify(TEXT_KINDS)}, LINE_KINDS = ${JSON.stringify(LINE_KINDS)}, TEXT_MAX = ${TEXT_MAX};
+var CASES = ${JSON.stringify(CASES)}, TEXT_KINDS = ${JSON.stringify(TEXT_KINDS)}, LINE_KINDS = ${JSON.stringify(LINE_KINDS)}, TEXT_MAX = ${TEXT_MAX}, PART_OF = ${JSON.stringify(PART_OF)};
 /* a banner word, in English */
 function nw(k){ return W.en[k] || ''; }
 /* Step 1b: THE BODY OF A KIND. His own text where the kind carries it (his line in quotation marks, his reason as it
@@ -76,7 +81,8 @@ self.addEventListener('push', function(e){
   /* Step 7: his line on the account's thread opens the thread (#thread), never an order */
   var th = !!(n && n.k === 'message');
   var ag = !!(n && n.k === 'remind');
-  var to = { url: './' + (u ? '?u=' + encodeURIComponent(u) : '') + (o ? '#o=' + o : th ? '#thread' : ag ? '#again' : ''), order: o, thread: th, again: ag };
+  var at = o && n && typeof n.k === 'string' && Object.prototype.hasOwnProperty.call(NEWS, n.k) ? (Object.prototype.hasOwnProperty.call(PART_OF, n.k) ? PART_OF[n.k] : n.v === 'owed' ? 'money' : '') : '';
+  var to = { url: './' + (u ? '?u=' + encodeURIComponent(u) : '') + (o ? '#o=' + o + (at ? '/' + at : '') : th ? '#thread' : ag ? '#again' : ''), order: o, at: at, thread: th, again: ag };
   e.waitUntil(Promise.resolve().then(function(){
     /* one banner a message of his (plan F1): his line takes its own tag, so a second line never replaces the first unseen */
     var m = n && LINE_KINDS.indexOf(n.k) >= 0 && typeof n.m === 'string' && /^[0-9TZ:.-]{10,30}$/.test(n.m) ? n.m : '';
@@ -106,7 +112,7 @@ self.addEventListener('notificationclick', function(e){
       try { path = new URL(c.url).pathname; } catch (x) { path = ''; }
       /* S5 5.6: only the Counter's own page can open an order; a guest board or his own page in another tab cannot */
       if (c.url.indexOf(self.registration.scope) === 0 && (path === '/' || path.indexOf('/s/') === 0) && 'focus' in c) {
-        try { c.postMessage({ salt: 'news', order: d.order || '', thread: !!d.thread, again: !!d.again }); } catch (x) {}
+        try { c.postMessage({ salt: 'news', order: d.order || '', at: d.at || '', thread: !!d.thread, again: !!d.again }); } catch (x) {}
         return c.focus();
       }
     }

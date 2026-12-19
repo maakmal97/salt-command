@@ -3840,9 +3840,9 @@ await (async () => {
   for (const pr of read("PROD_IDS")) {
     w.eval(`PROD=${JSON.stringify(pr)};recompute();`);
     const b = html("tabReceivables()");
-    const halves = b.split(/<h2[^>]*>Suppliers /);
+    const halves = b.split(/<h2[^>]*>Suppliers[ <]/);   /* 19 Dec 2026: the heading's rule span left, so its word may end the heading */
     halves.forEach((half, i) => {
-      const folds = count(half, '<details class="obsec"'), nil = count(half, "Nothing open");
+      const folds = count(half, '<details class="obsec amb-disclose amb-disclose--fold'), nil = count(half, "Nothing open");   /* 19 Dec 2026: a fold is Ambient's fold part, so its class opens with both */
       const which = halves.length === 1 ? "the part" : i === 0 ? "customers" : "suppliers";
       ok(nil <= 1 && (folds > 0) !== (nil === 1),
         `${pr}: ${which} either lists what is open or says in one line that nothing is`);
@@ -4021,7 +4021,7 @@ await (async () => {
        the page prints inside 15,449 and 10.44%, so "never at another book's" went red on a shelf valued rightly (run
        36254718923). The row's CY cell is the figure and its caption the rate, each held to this book's and not another's. */
     const closing = (fin.match(/<td class="l[^"]*">Closing inventory<div[\s\S]*?<\/tr>/) || [""])[0];
-    const cell = (/<td class="fy">([^<]*)<\/td><\/tr>$/.exec(closing) || [])[1];
+    const cell = (/<td class="fy[^"]*">([^<]*)<\/td><\/tr>$/.exec(closing) || [])[1];   /* 19 Dec 2026: the year's cell is Ambient's is-num beside its own hook */
     ok(cell === right && closing.includes(html("fmt(stockCostFor(PROD))") + "/unit"),
        `${pr}: closing stock is valued at this book's own shelf rate (${right}, the row printing ${cell})`);
     if (right !== wrong) ok(cell !== wrong && !closing.includes(html(`fmt(${otherRate})`) + "/unit"),
@@ -4435,7 +4435,7 @@ await (async () => {
     const html = w.eval("builders.inventory()");
     const d = w.document.createElement("div"); d.innerHTML = html;
     const card = d.querySelector("#restockCard"), txt = card ? card.textContent.replace(/\s+/g, " ") : "";
-    ok(card && html.indexOf('id="restockCard"') < html.indexOf("What is on the inventory <span"),
+    ok(card && html.indexOf('id="restockCard"') >= 0 && html.indexOf(">What is on the inventory<") > html.indexOf('id="restockCard"'),   /* 19 Dec 2026: the heading's rule span left */
       p + ": the Buy size and restock card is on Stock, above the inventory figures");
     ok(txt.includes("Typical order" + read("units(restockFor(PROD).buy.median)")) && txt.includes("always 4 to 14 days")
       && txt.includes("Reorder point" + read("units(restockFor(PROD).reorder.units)")),
@@ -7710,8 +7710,12 @@ await (async () => {
     && +w16.eval("document.querySelectorAll('.sec.on .lmove .lc-step .lclabel').length") === +w16.eval("document.querySelectorAll('.sec.on .lmove').length"),
     "every transaction line carries Open or Closed and its kind in the step column (09 Sep 2026: the order row carries no role)");
   const css = String(w16.eval("[].slice.call(document.querySelectorAll('style')).map(function(s){return s.textContent;}).join(' ')"));
-  ok(/\.ledwrap[^{]*\{[^}]*container-type:\s*inline-size/.test(css) && (css.match(/@container ledger/g) || []).length === 1,
-    "the wrap is a size container and one width tier, the phone, is declared against it (v495: the 935px tier became the shape at every width above it)");
+  /* 19 Dec 2026, the Desk's redesign on Ambient: a second tier, 479px, stacks a phone's line as a card (the date and the party over the
+     figures), so two tiers are declared against the wrap, 831px and 479px, and no other (831, not 819, since the review's measure: from
+     820 to 831 the eight tracks left the party 88px where the road an order came by asks 97) */
+  const tiers = (css.match(/@container ledger\s*\([^)]*\)/g) || []).map((x) => x.replace(/\s+/g, ""));
+  ok(/\.ledwrap[^{]*\{[^}]*container-type:\s*inline-size/.test(css) && JSON.stringify(tiers) === '["@containerledger(max-width:831px)","@containerledger(max-width:479px)"]',
+    "the wrap is a size container and two width tiers, the narrow column and the phone, are declared against it (v495: the 935px tier became the shape at every width above it): " + JSON.stringify(tiers));
   ok(!/\.lcard[^{]*\{[^}]*min-width:\s*1\d{3}px/.test(css) && !/overflow-x:\s*auto[^}]*\}[^@]*\.lcards/.test(css), "no card carries a four-figure minimum width any more");
   ok(!/.lheads*{s*display:s*none/.test(css), "and no rule hides the heading at any width: the v307 phone stack that did is retired");
 })();
@@ -8384,7 +8388,7 @@ await (async () => {
   /* the books' hues come from the identity, through the book, which is where the extract reads them */
   const bk472 = JSON.parse(readFileSync(FROZEN_BOOK, "utf8"));
   ok(bk472.PRODUCTS.salt.accent === "var(--salt-product-salt)" && bk472.PRODUCTS.oil.accent === "var(--salt-product-oil)", "salt is the pale book and oil the golden one, declared in ledger/book.json");
-  ok(m472.includes("D.font.family=tokenRead('--amb-font-mono')") && m472.includes("D.borderColor=tcol('brass',0.14)"), "Chart.js is told once that figures are mono (Ambient's mono token) and hairlines are the first series");   /* 17 Dec 2026, the move to Ambient, the Desk (K11): the face is the device's own mono, no Geist */
+  ok(m472.includes("D.font.family=tokenRead('--amb-font')||") && !m472.includes("D.font.family=tokenRead('--amb-font-mono')") && m472.includes("D.borderColor=tcol('brass',0.14)"), "Chart.js is told once that a chart's words are the page's own face (Ambient's font token) and hairlines are the first series");   /* 17 Dec 2026 (K11): the device's own mono, no Geist. 19 Dec 2026, the Desk's redesign: the page's face, as Ambient's own charts are; its red is test/desk-redesign.mutations.json R2.1 (the same line driven) and test/charts-ambient.mutations.json K11 */
   /* the built desk and the install surface carry it too */
   const built472 = readFileSync(join(REPO, "public", "desk.html"), "utf8");
   ok(built472.includes("/* ==== END DESIGN desk base ==== */") && built472.includes('aria-label="Salt crystal"'), "the built desk carries the layer and the mark");
@@ -16918,8 +16922,11 @@ await (async () => {
   ok(!/id="navbtn"|id="navveil"|<nav class="rail/.test(m84) && /<nav class="amb-tabbar" id="tabs"/.test(m84) && /<div class="amb-dock">/.test(m84),
     "the rail, its orb and its veil are gone, and the places are Ambient's dock");
   /* a standing rail takes 232px from a desktop window's column, so what fitted a phone's 353px has to fit from 860px */
-  ok(JSON.stringify(where("h2{white-space:normal;}")) === '["(max-width:860px)"]',
-    "a heading wraps from 860px, where a desktop's column is narrower than its window: " + JSON.stringify(where("h2{white-space:normal;}")));
+  /* 19 Dec 2026, the Desk's redesign on Ambient: a heading is a wrapping row at every width (its second line stands under it), so no rule
+     holds one to a single line anywhere and the 860px rule that let it wrap is gone; red: test/v684-rail.mutations.json V2 */
+  const h2one = [...norm84(css84).matchAll(/(?:^|[{},])h2\{[^}]*white-space:nowrap[^}]*\}/g)].map((x) => x[0].slice(0, 60));
+  ok(h2one.length === 0 && /(?:^|[{},])h2\{[^}]*flex-wrap:wrap/.test(norm84(css84)),
+    "a heading wraps at every width, where a desktop's column is narrower than its window: " + JSON.stringify(h2one));
   /* v685 widened the calendar's rule to 1079px; what v684 holds is that it starts no lower than 860 */
   const fit84 = where(".apwrap,.apside,.apcal{min-width:0;}");
   ok(fit84.length === 1 && /^\(max-width:(\d+)px\)$/.test(fit84[0]) && +fit84[0].match(/\d+/)[0] >= 860,
@@ -16962,9 +16969,9 @@ await (async () => {
   /* v817: two columns, the October panel having gone; the one-column rule still starts at 1079px */
   ok(/(^|[}\s])\.apwrap\{display:grid;grid-template-columns:158px 1fr;/.test(top85) && JSON.stringify(where85(".apwrap{grid-template-columns:1fr;}")) === '["(max-width:1079px)"]',
     "the approach board keeps its two columns only from 1080px, where they fit beside the rail: " + JSON.stringify(where85(".apwrap{grid-template-columns:1fr;}")));
-  const narrow85 = where85(".lrow,.lmove,.lhead{grid-template-columns:56px 74px minmax(60px,1fr) 108px;");
-  ok(JSON.stringify(narrow85) === '["ledger (max-width:819px)"]',
-    "the ledger re-flows its same cells below 820px of its own width, above the 765px its two-row shape needed: " + JSON.stringify(narrow85));
+  const narrow85 = where85(".lrow,.lmove,.lhead{grid-template-columns:56px 104px minmax(60px,1fr) 108px;");   /* 19 Dec 2026: the second track is 104px, for a day in the page's own face (74px ran over) and a book's name under it ("Rice Black 200" asks 101) */
+  ok(JSON.stringify(narrow85) === '["ledger (max-width:831px)"]',
+    "the ledger re-flows its same cells below 832px of its own width, above the 765px its two-row shape needed: " + JSON.stringify(narrow85));
 })();
 section("S1 1.10: Salt Admin is named Salt Admin and its manifest is fetched with credentials; the customer's page is unchanged");
 await (async () => {
@@ -23022,7 +23029,8 @@ await (async () => {
   const { openMaster } = await import("../tools/payload.mjs");
   const { w } = await openMaster();
   const led = String(w.tabLedger());
-  const sel = (/<select id="ledMonth">([\s\S]*?)<\/select>/.exec(led) || [])[1] || "";
+  /* 19 Dec 2026, the Desk's redesign on Ambient: the filter wears Ambient's field and says what it is, so the select is found by its id */
+  const sel = (/<select [^>]*\bid="ledMonth"[^>]*>([\s\S]*?)<\/select>/.exec(led) || [])[1] || "";
   ok(/<option value="2026-09"[^>]*>Sep 2026<\/option>/.test(sel) && !FOUR.test(sel),
     "the order book's month filter names September Sep 2026: " + JSON.stringify((sel.match(/value="2026-09"[^<]*/) || [""])[0]));
 })();
@@ -31922,8 +31930,9 @@ await (async () => {
   const json = (v) => ({ json: () => v });
   const ready = await push(json({ k: "ready-collect", o: id, v: "owed" }));
   ok(ready.shown && ready.shown.t === NEWS["ready-collect"] && ready.shown.t === "Order ready to collect" && ready.shown.opt.body === "Please make your payment now."
-    && ready.shown.opt.data.url === "./?u=abcd-efgh#o=" + id && ready.shown.opt.data.order === id && ready.asked.length === 0,
-    "a wake that carries a kind shows that kind's words and reads nothing, and its tap is addressed to the order: " + JSON.stringify(ready));
+    /* 11 Dec 2026 (his word: every notification lands on its part; test/notify-landing.mjs): its case says they owe, so the tap opens the order at its Bill */
+    && ready.shown.opt.data.url === "./?u=abcd-efgh#o=" + id + "/money" && ready.shown.opt.data.order === id && ready.asked.length === 0,
+    "a wake that carries a kind shows that kind's words and reads nothing, and its tap is addressed to the order, at its Bill while they owe: " + JSON.stringify(ready));
   const due = await push(json({ k: "due", o: "../x" }));
   ok(due.shown && due.shown.t === "Payment due" && due.shown.opt.data.url === "./?u=abcd-efgh" && due.shown.opt.data.order === "",
     "an order that is not an order's shape is dropped from the address, and the words still say what it is: " + JSON.stringify(due.shown && due.shown.opt.data));
@@ -49279,6 +49288,12 @@ await (async () => {
   await (await import("./desk-k12.mjs")).run({ ok });
 })();
 
+section("19 Dec 2026: the Desk's redesign on Ambient, one voice, Ambient's folds and panes, a ledger that fits, charts that read");
+await (async () => {
+  /* its mutations: ./desk-redesign.mutations.json */
+  await (await import("./desk-redesign.mjs")).run({ ok });
+})();
+
 section("10 Nov 2026: the Desk cleanup, one card a debt, the repeats cut, and the two what-if planners that book nothing");
 await (async () => {
   await (await import("./desk-cleanup.mjs")).run({ ok });
@@ -49419,6 +49434,11 @@ await (async () => {
 section("11 Dec 2026: Paid records the cash on an order whose goods are out, a part payment, the balance, the whole or too much, through the one cash road");
 await (async () => {
   await (await import("./paid-sheet.mjs")).run({ ok, pageWork });
+})();
+
+section("11 Dec 2026: every notification lands on the part that answers it, Salt Admin's at the order a wake names and the Counter's at the part of the order its kind is about");
+await (async () => {
+  await (await import("./notify-landing.mjs")).run({ ok, pageWork });
 })();
 
 section("30 Nov 2026: an earlier amendment holds a change only while the book the tap read does not carry it");
@@ -49990,6 +50010,11 @@ await (async () => {
 section("Salt Admin Customers P5: a thread is a settings row (5 Nov 2026), the open thread the system's Thread (26 Oct 2026)");
 await (async () => {
   await (await import("./admin-cust-chat.mjs")).run({ ok, pageWork });
+})();
+
+section("18 Dec 2026: Salt Admin's Messages, one chat a customer, its box answering where they last wrote");
+await (async () => {
+  await (await import("./admin-chat-one.mjs")).run({ ok, pageWork });
 })();
 
 

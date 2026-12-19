@@ -839,7 +839,10 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + "</div>"
         /* 16 Nov 2026, the move to Ambient (place H): Messages is a notice and two panes, the threads and the one open, which ends in its compose box as its foot */
         + '<div class="chatgrid amb-place" data-in="customers.messages"><div class="amb-stack"><h2 id="makerChatTitle" class="amb-vh">Messages</h2>'
-        + '<div class="amb-notice chatnote">' + AMB.glyph("info") + '<span id="makerChatStatus" role="status" aria-live="polite"></span></div></div>'
+        + '<div class="amb-notice chatnote">' + AMB.glyph("info") + '<span id="makerChatStatus" role="status" aria-live="polite"></span></div>'
+        /* 18 Dec 2026 (one chat a customer): the search over the chats, by a code, an order's reference or words said; Ambient's find field alone (a find row, .afind, is a code's find with its Show pill) */
+        + '<div class="amb-search">' + AMB.glyph("search", "sm")
+        + '<input class="amb-input" id="chatq" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Search" aria-label="Search the chats by code, order or words" data-act="chat.find"></div></div>'
         + '<div class="amb-split amb-split--panes chatsplit"><div id="makerChatList" class="amb-stack"></div><div id="chatside" class="amb-stack">'
         + '<p class="amb-empty" id="chatnone">Choose a thread.</p><div id="makerChatOpen" hidden></div></div></div></div>'
         + '<div id="oCards" class="amb-stack" data-in="customers.associates">'
@@ -6819,24 +6822,31 @@ const CLIENT_JS = `
      page already open, which re-reads first: focusing it alone showed whatever it drew last. The order opens
      on the next draw that has it, which for a closed page is the one after signing in; one that is not
      among their orders is let go. Never on his read-only view. */
-  function orderIn(h){ var m=/^#o=([0-9]{14}-[a-z0-9]{1,8})$/.exec(h||''); return m?m[1]:''; }
-  var wantOrder=orderIn(location.hash);
+  /* 11 Dec 2026 (his word: every notification lands on the right part): #o=<id>/<part> opens the order at that part of its screen (stmt/sw.js PART_OF), scrolled clear of the bar;
+     a part not drawn on it leaves the order at its top */
+  var O_PARTS=['thread','rate','price','money'];
+  function orderIn(h){ var m=/^#o=([0-9]{14}-[a-z0-9]{1,8})(?:[/]([a-z]{1,8}))?$/.exec(h||''); return m&&(!m[2]||O_PARTS.indexOf(m[2])>=0)?m[1]:''; }
+  function partIn(h){ var m=/^#o=[0-9]{14}-[a-z0-9]{1,8}[/]([a-z]{1,8})$/.exec(h||''); return m&&O_PARTS.indexOf(m[1])>=0?m[1]:''; }
+  var wantOrder=orderIn(location.hash), wantPart=partIn(location.hash);
   function openWanted(){
     /* a lapsed session keeps the order for the sign-in after Continue: a banner comes hours after the fifteen
        minutes, and spending it on the list drawn last showed the order stale, then lost it at the door */
     if(!wantOrder||view||!session||!lapse.hidden) return;
-    var id=wantOrder;
-    wantOrder='';
+    var id=wantOrder, at=wantPart;
+    wantOrder=''; wantPart='';
     try{ if(location.hash) history.replaceState(history.state,'',location.pathname+location.search); }catch(e){}
     if(!oFind(id)) return;
     oOpen(id);
+    var pn=at&&pOrder.querySelector('.oscreen[data-order="'+id+'"] > [data-part="'+at+'"]'), ln=pn&&at==='thread'?pn.querySelector('.amb-thread > :last-child'):null;
+    if(ln){ try{ ln.scrollIntoView({block:'center'}); }catch(e){} }   /* his line: the newest line in view, not the thread's first (Fable's plan check) */
+    else if(pn&&!pn.hidden) scrollClear(pn);
   }
   try{
     if(!OWNER&&'serviceWorker' in navigator&&navigator.serviceWorker.addEventListener)
       navigator.serviceWorker.addEventListener('message', async function(ev){
         var d=ev&&ev.data;
         if(!d||d.salt!=='news') return;
-        wantOrder=orderIn('#o='+(d.order||''));
+        wantOrder=orderIn('#o='+(d.order||'')); wantPart=wantOrder&&O_PARTS.indexOf(d.at)>=0?d.at:'';
         if(d.again===true) wantAgain=true;   /* the reminder opens Order */
         if(d.thread===true) wantThread=true;   /* Step 7: his line on the thread opens the thread */
         if(!session) return;   /* at the door: it opens once they are in */
