@@ -17,9 +17,12 @@ export async function run({ ok, pageWork }) {
     const list = K.LIST(); list.products[0].supply = { light: "yellow", by: K.kl(5) }; list.products[1].supply = { light: "green" };
     /* 22 Nov 2026: a book of three letters too, so the twins are compared on a coin whose letters are sized by their class */
     list.products.push({ product: "gas", unit: "unit", basis: "board", sizes: [{ q: 1, price: 20 }] });
-    /* v1588 part 5: the capsule too, so the twins are compared on the one coin whose letter stands off the middle across */
+    /* v1588 part 5: the capsule too, so the twins are compared on the one coin whose letter stands off the middle across. 19 Dec 2026: both rices are variants,
+       drawn as elements (test/rice-variants.mjs), so the capsule's coin is read as a book with no variant: rice's name is lent away while the page is drawn */
     list.products.push({ product: "rice", unit: "unit", basis: "board", sizes: [{ q: 1, price: 30 }] });
-    const p = await K.open({ ok, pageWork, list, orders: [K.ord("o1", "placed", K.ago(2), { qty: 2.5, total: 250 }), K.done("o2", K.ago(3), { product: "gas", qty: 1, total: 20 })] }); pages.push(p);
+    const lend = (f) => { const v = P.PVAR.rice; delete P.PVAR.rice; try { return f(); } finally { P.PVAR.rice = v; } };
+    const lendAsync = async (f) => { const v = P.PVAR.rice; delete P.PVAR.rice; try { return await f(); } finally { P.PVAR.rice = v; } };
+    const p = await lendAsync(() => K.open({ ok, pageWork, list, orders: [K.ord("o1", "placed", K.ago(2), { qty: 2.5, total: 250 }), K.done("o2", K.ago(3), { product: "gas", qty: 1, total: 20 })] })); pages.push(p);
     const head = (shape) => [...p.d.querySelectorAll("#pPrices .pane > h2.pmark")].find((h) => (h.getAttribute("aria-label") || "").startsWith(shape));
     const hs = head("Cube"), ho = head("Droplet");
     const cs = hs && hs.querySelector(".amb-thumb"), co = ho && ho.querySelector(".amb-thumb");
@@ -40,11 +43,11 @@ export async function run({ ok, pageWork }) {
     const KEYS = Object.keys(P.PSYM).filter((x) => x !== "_"), sizeOf = (c) => (["sm", "md", "lg"].find((z) => c.classList.contains("amb-thumb--" + z)) || "");
     const bookOf = (c) => KEYS[+(([...c.classList].find((x) => /^amb-kind-\d$/.test(x)) || "").slice(9)) - 1];
     const svgOf = (html) => new JSDOM("<body>" + html + "</body>").window.document.querySelector("svg").innerHTML;
-    const drawn = [...p.d.querySelectorAll(".amb-thumb--mark")].filter((c) => bookOf(c)), apart = drawn.filter((c) => c.querySelector("svg").innerHTML !== svgOf(P.markThumbHtml(bookOf(c), sizeOf(c))));
+    const drawn = [...p.d.querySelectorAll(".amb-thumb--mark")].filter((c) => bookOf(c)), apart = lend(() => drawn.filter((c) => c.querySelector("svg").innerHTML !== svgOf(P.markThumbHtml(bookOf(c), sizeOf(c)))));
     ok(drawn.length >= 4 && new Set(drawn.map(sizeOf)).size >= 2 && drawn.some((c) => bookOf(c) === "gas" && sizeOf(c) !== "md" && (c.querySelector("text.amb-thumb__letter") || {}).textContent === "P") && drawn.some((c) => bookOf(c) === "gas" && sizeOf(c) === "md" && (c.querySelector("text") || {}).textContent === "P") && drawn.some((c) => bookOf(c) === "rice" && (c.querySelector("text") || {}).textContent === "V") && !apart.length,
       "10b every coin the page draws is the markup's own for its book and size, letter and all: " + JSON.stringify([drawn.map((c) => bookOf(c) + ":" + sizeOf(c)).join(" "), apart.slice(0, 2).map((c) => c.outerHTML.slice(0, 200))]));
     const lt = (book, size) => { const x = new JSDOM("<body>" + P.markThumbHtml(book, size) + "</body>").window.document.querySelector("text"); return x ? [x.textContent, x.getAttribute("class"), x.getAttribute("x"), x.getAttribute("y")].concat(x.getAttribute("textLength") ? [x.getAttribute("textLength"), x.getAttribute("lengthAdjust")] : []).join("|") : ""; };
-    const rule = [lt("gas"), lt("gas", "lg"), lt("gas", "md"), lt("gas", "sm"), lt("salt", "sm"), lt("salt", "md"), lt("oil", "md"), lt("tin"), lt("rice", "md"), lt("rice"), lt("rice", "lg"), lt("candy", "md")];
+    const rule = lend(() => [lt("gas"), lt("gas", "lg"), lt("gas", "md"), lt("gas", "sm"), lt("salt", "sm"), lt("salt", "md"), lt("oil", "md"), lt("tin"), lt("rice", "md"), lt("rice"), lt("rice", "lg"), lt("candy", "md")]);
     ok(JSON.stringify(rule) === JSON.stringify(["P|amb-thumb__letter|12|12", "P|amb-thumb__letter|12|12", "P|amb-thumb__letter|12|12", "", "", "I|amb-thumb__letter|12|12", "G|amb-thumb__letter|12|13.4", "", "V|amb-thumb__letter|12.5|12.5", "V|amb-thumb__letter|12.5|12.5", "V|amb-thumb__letter|12.5|12.5", "E|amb-thumb__letter|12|12"]),
       "10b gas's P stands on every coin from 44px like the other capitals (his word of 25 Nov 2026), every 36px coin and the Ring are bare, a letter is sized by its class and centred, lower in the droplet, and the capsule's V half a unit across it, away from the straight side its top meets (v1588, measured): " + JSON.stringify(rule));
     /* the word path stays for a book lettered with a word (gas was POP until 25 Nov 2026); no book carries one, so gas lends POP for this check alone */

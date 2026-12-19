@@ -2630,6 +2630,29 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
    same weight (0.7.56: placed in the forced colours block above it, 0.7.55's line never took effect) */
 @media (forced-colors: active) { .amb-thumb__letter { fill: Canvas; } }
 
+/* An element thumb (0.7.59, the owner's word of 19 Dec 2026, for a thing that comes in kinds of one family, as Salt's rice comes as Black 200 and
+   Jelly 100): a ringed thumb drawn as an element of the periodic table, never words beside it. Its word stands at the top left, where an element's
+   number stands; the family's letter large in the middle, its symbol; its figure at the bottom right, where the mass stands. Three lines of 12px and
+   over need 56px, so it is the default thumb or the 72px one, never 44px or 36px (the builder refuses those); the word is six letters at most and
+   the figure four, so each keeps its line inside the ring. All three are in the ink on the ring's surface; the kind's hue is the ring's alone. The
+   letter's row is minmax(0, 1fr), so a letter taller than its room never pushes the figure into the ring; the one column is minmax(0, 1fr), a guard
+   (no word the builder lets through is wider than the room). */
+.amb-thumb--element { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: 3px 4px; color: var(--amb-ink); }
+.amb-thumb--element > .amb-thumb__corner { justify-self: start; font-size: 12px; line-height: 1; font-weight: 600; letter-spacing: 0; }
+.amb-thumb--element > .amb-thumb__symbol { place-self: center; font-size: 24px; line-height: 1; font-weight: 800; letter-spacing: 0; }
+.amb-thumb--element > .amb-thumb__foot { justify-self: end; font-size: 12px; line-height: 1; font-weight: 600; letter-spacing: 0; }
+.amb-thumb--element.amb-thumb--lg > .amb-thumb__corner, .amb-thumb--element.amb-thumb--lg > .amb-thumb__foot { font-size: 13px; }
+.amb-thumb--element.amb-thumb--lg > .amb-thumb__symbol { font-size: 32px; }
+/* Where an element stands, what stands beside it makes room (the review of 19 Dec 2026). In a list, a group of settings or a table holding one,
+   a 44px thumb takes the default 56px room, its shape too, and a row's hairline starts where the element's row's text does, so every title and
+   figure lines up with the element's. A mini bar holding one grows to 64px, 4px above and below the 56px element, and starts it 12px in, so its
+   square corner stays inside the bar's rounded end; its shell, which reads the same token, keeps the room under it. */
+:is(.amb-list, .amb-settings, .amb-table):has(.amb-thumb--element) .amb-thumb--md { width: var(--amb-thumb); height: var(--amb-thumb); }
+:is(.amb-list, .amb-settings, .amb-table):has(.amb-thumb--element) .amb-thumb--md > .amb-thumb__shape { width: 40px; height: 40px; }
+.amb-list:has(.amb-thumb--element) .amb-row:has(> .amb-thumb--md, > .amb-row__main > .amb-thumb--md) { --amb-hairline-inset: inherit; }
+.amb-shell:has(> .amb-dock > .amb-mini:not([hidden]) > .amb-thumb--element), .amb-mini:has(> .amb-thumb--element) { --amb-mini-h: 64px; }
+.amb-mini:has(> .amb-thumb--element) { padding-left: var(--amb-space-3); }
+
 /* A week of open hours: a row a day, Mon to Sun and then any dated days, each its name, a bar of the day's
    24 hours and the day's hours in words under it. The bar is an inline SVG in hours (viewBox 0 0 24 1), so a
    span's x and width are its open and its length. A close earlier than the open runs past midnight: the

@@ -23308,13 +23308,14 @@ await (async () => {
     const up8 = await until8(() => D8.querySelectorAll("#pPrices h2.pmark").length === 5 && D8.querySelector(IN8("#pCard .hprod"))
       && D8.querySelector(IN8("#pOrder [data-row]")) && D8.querySelector(IN8("#pHome [data-hagain]")));
     /* 16 Nov 2026, the move to Ambient: a book's head on Prices is the mark thumb (the one drawing of a mark standing alone), its letter the thumb's word */
-    const heads8 = [...D8.querySelectorAll("#pPrices h2.pmark")].map((h) => { const s = h.querySelector(".amb-thumb--mark");
-      return [h.getAttribute("aria-label"), (s.querySelector("svg.amb-thumb__shape > text.amb-thumb__letter") || { textContent: "" }).textContent, [...s.classList].filter((c) => /^amb-thumb--(sm|md|lg)$/.test(c)).map((c) => c.slice(11))[0] || ""].join(":"); });
+    /* 19 Dec 2026, his word: a variant's head is its element (word, his letter, number), its letter the element's symbol */
+    const heads8 = [...D8.querySelectorAll("#pPrices h2.pmark")].map((h) => { const s = h.querySelector(".amb-thumb--mark, .amb-thumb--element");
+      return [h.getAttribute("aria-label"), (s.querySelector("svg.amb-thumb__shape > text.amb-thumb__letter, .amb-thumb__symbol") || { textContent: "" }).textContent, [...s.classList].filter((c) => /^amb-thumb--(sm|md|lg)$/.test(c)).map((c) => c.slice(11))[0] || ""].join(":"); });
     /* 22 Nov 2026, his word (the letter inside the shape on every coin, Ambient 0.7.34; it retires the 44px coin as the shape alone, his answer of 17 Nov 2026): a book's head on Prices is a 44px coin, his letter inside its shape */
-    ok(up8 && JSON.stringify(heads8) === JSON.stringify(["Cube:I:md", "Droplet:G:md", "Lozenge:E:md", "Capsule Black 200:V:md", "Ring::md"]),
-      "Prices draws each book's head as its 44px mark thumb, his letter inside the shape (his word of 22 Nov 2026), priced and not yet priced alike, named by its shape (a variant by its name too, 18 Dec 2026), the Ring bare: " + JSON.stringify(heads8));
+    ok(up8 && JSON.stringify(heads8) === JSON.stringify(["Cube:I:md", "Droplet:G:md", "Lozenge:E:md", "Capsule Black 200:V:", "Ring::md"]),
+      "Prices draws each book's head as its 44px mark thumb, his letter inside the shape (his word of 22 Nov 2026), priced and not yet priced alike, named by its shape (a variant by its name too, 18 Dec 2026, and drawn as its 56px element with his letter, 19 Dec 2026), the Ring bare: " + JSON.stringify(heads8));
     /* the thumbs carry the hue of each book by its index (the Ring, a book with no mark, none) */
-    const kinds8 = [...D8.querySelectorAll("#pPrices h2.pmark .amb-thumb--mark")].map((s) => ([...s.classList].find((c) => /^amb-kind-\d$/.test(c)) || ""));
+    const kinds8 = [...D8.querySelectorAll("#pPrices h2.pmark :is(.amb-thumb--mark, .amb-thumb--element)")].map((s) => ([...s.classList].find((c) => /^amb-kind-\d$/.test(c)) || ""));
     ok(JSON.stringify(kinds8) === JSON.stringify(["amb-kind-1", "amb-kind-2", "amb-kind-3", "amb-kind-4", ""]), "and each head's thumb carries its book's hue by its index, the Ring none: " + JSON.stringify(kinds8));
     /* Home first, as it opens: Order again and the order under Coming up */
     const home8 = { again: [...D8.querySelectorAll(IN8("#pHome [data-hagain]"))], rows: [...D8.querySelectorAll(IN8("#pHome #hComing"))] };
@@ -47183,7 +47184,7 @@ section("17 Dec 2026: flour, the sixth book, and the chain's one-off road to ope
 await (async () => {
   await (await import("./book-open.mjs")).run({ ok });
 })();
-section("18 Dec 2026: a book may have variants, rice's Black 200 and Jelly 100, each its own book drawn as its family's mark with its name beside it");
+section("18 Dec 2026: a book may have variants, rice's Black 200 and Jelly 100, each its own book, drawn on the Counter as an element of the periodic table (19 Dec 2026)");
 await (async () => {
   await (await import("./rice-variants.mjs")).run({ ok, pageWork });
 })();

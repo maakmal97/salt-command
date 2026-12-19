@@ -87,12 +87,15 @@ function list(b) {
 /* 18 DEC 2026, HIS WORD (rice: "Black 200" and "Jelly 100", each its own cost and selling price): A VARIANT IS A BOOK IN A FAMILY.
    Everything a book has (lots, cost, the board, stock, counts, the ledger, every Desk figure) is the variant's own, so a variant is a
    book like any other; what it shares with its family is how it is drawn: the family's mark, letter and hue on the Counter and
-   Salt Admin, its own name beside them (stmt/page.js PFAM and PVAR), and its accent on the Desk. Three fields on PRODUCTS say so:
+   Salt Admin, its own name inside the mark as an element (stmt/page.js PFAM and PVAR; 19 Dec 2026), and its accent on the Desk. Three fields on PRODUCTS say so:
    `family`, the id of the family's first book (the root names itself), `variant`, the name a customer reads ("Black 200"), and
    `name`, the family's word and the variant, which is what the Desk, the switch and every sentence of it read ("Rice Black 200").
    --label names the first variant of a family on a book that already trades (no row moves: its id and keys stay); --add with --of
    and --variant opens the next one, after the family's last book in PROD_ORDER. */
-const VARIANT = /^[A-Za-z0-9][A-Za-z0-9 ]{0,18}[A-Za-z0-9]$/;
+/* 19 Dec 2026: the Counter draws a variant as an element of the periodic table (Ambient's element thumb), its word at the top left and its number at the
+   bottom right, so a name is one word of six letters or figures at most, then a space and a number of four characters at most: "Black 200", "Jelly 100" */
+const VARIANT = /^[A-Za-z0-9]{1,6} [0-9][0-9.,]{0,3}$/;
+const VARIANT_SAID = "one word of six letters or figures at most, then a space and a number of four characters at most, as";
 /** the family's word: a book's name less its own variant, or its name where it has none */
 export function familyWord(p) {
   const n = String((p && p.name) || ""), v = p && p.variant;
@@ -106,10 +109,10 @@ function label(b, id, v) {
   const p = b.PRODUCTS[id];
   if (!p) die(`${id} is not a product on this book.`);
   if (p.family && p.family !== id) die(`${id} is a variant of ${p.family}; --label names a family's first book.`);
-  if (!VARIANT.test(String(v || ""))) die(`"${v}" is not a variant's name: letters, digits and single spaces, 2 to 20 characters, as "Black 200".`);
+  if (!VARIANT.test(String(v || ""))) die(`"${v}" is not a variant's name: ${VARIANT_SAID} "Black 200" (the Counter draws it as an element).`);
   const word = familyWord(p);
   p.family = id; p.variant = v; p.name = word + " " + v;
-  console.log(`labelled ${id}: the first of the ${word} family, named ${p.name} on the Desk and ${v} beside its mark. No row moves.`);
+  console.log(`labelled ${id}: the first of the ${word} family, named ${p.name} on the Desk and ${v} inside its element on the Counter. No row moves.`);
 }
 
 function add(b, id, name, note, since, of, variant) {
@@ -117,7 +120,7 @@ function add(b, id, name, note, since, of, variant) {
   if (b.PRODUCTS && b.PRODUCTS[id]) die(`${id} is already a product on this book.`);
   const root = of ? b.PRODUCTS[of] : null;
   if (of && (!root || root.family !== of)) die(`${of} is not the first book of a family: name its variant with --label ${of} "<name>" first.`);
-  if (of && !VARIANT.test(String(variant || ""))) die(`a variant needs --variant "<name>": letters, digits and single spaces, 2 to 20 characters, as "Jelly 100".`);
+  if (of && !VARIANT.test(String(variant || ""))) die(`a variant needs --variant "<name>": ${VARIANT_SAID} "Jelly 100" (the Counter draws it as an element).`);
   if (of && familyOf(b, of).some((p) => b.PRODUCTS[p].variant === variant)) die(`the ${familyWord(root)} family already has a variant named ${variant}.`);
   if (of) name = familyWord(root) + " " + variant;
   if (!name) die("a product needs a --name; it is what the desk calls it on the switch.");
