@@ -32,7 +32,7 @@
  {
   "name": "D7: the Network groups' headers drop to 10px again",
   "file": "master/salt_command.html",
-  "find": ".aprh{font-size:12px;",
+  "find": ".aprh{font-size:var(--amb-text-caption);",
   "replace": ".aprh{font-size:10px;"
  },
  {

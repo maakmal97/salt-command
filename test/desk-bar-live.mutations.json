@@ -1,8 +1,8 @@
 [
   {
     "name": "the head says where you are again",
-    "find": "<span class=\"dlive\" id=\"deskLive\"",
-    "replace": "<span id=\"deskWhere\"></span><span class=\"dlive\" id=\"deskLive\""
+    "find": "<div class=\"amb-status__end\" id=\"deskEnd\" role=\"group\" aria-label=\"Live\">",
+    "replace": "<span id=\"deskWhere\"></span><div class=\"amb-status__end\" id=\"deskEnd\" role=\"group\" aria-label=\"Live\">"
   },
   {
     "name": "a move to a view draws where you are",
@@ -11,8 +11,8 @@
   },
   {
     "name": "Now carries no figure",
-    "find": "let h=pill('now','Now',rc.today||0,",
-    "replace": "let h=pill('now','Now',0,"
+    "find": "let h=pill('now','clock','Now',rc.today||0,",
+    "replace": "let h=pill('now','clock','Now',0,"
   },
   {
     "name": "a nought is not greyed",
@@ -53,6 +53,31 @@
     "name": "a pill goes nowhere",
     "find": "b.onclick=()=>switchTab('today');});}",
     "replace": "b.onclick=()=>{};});}"
+  },
+  {
+    "name": "19 Dec 2026: the indicators in a box of their own again",
+    "find": "    key.insertAdjacentHTML('beforebegin',h);",
+    "replace": "    key.insertAdjacentHTML('beforebegin','<span class=\"dlive\" id=\"deskLive\">'+h+'</span>');"
+  },
+  {
+    "name": "19 Dec 2026: the key's box no longer last",
+    "find": "    key.insertAdjacentHTML('beforebegin',h);",
+    "replace": "    key.insertAdjacentHTML('afterend',h);"
+  },
+  {
+    "name": "19 Dec 2026: a pill with no glyph",
+    "find": "aria-label=\"'+label+', '+v+'\">'+g(glyph)+'<span class=\"amb-status__word\">'",
+    "replace": "aria-label=\"'+label+', '+v+'\">'+'<span class=\"amb-status__word\">'"
+  },
+  {
+    "name": "19 Dec 2026: Waiting under Now's glyph",
+    "find": "h+=pill('wait','inbox','Waiting',wait,",
+    "replace": "h+=pill('wait','clock','Waiting',wait,"
+  },
+  {
+    "name": "19 Dec 2026: Approve with no glyph",
+    "find": "aria-label=\"Approve, '+rows+', on Salt Admin\">'+g('check')+'",
+    "replace": "aria-label=\"Approve, '+rows+', on Salt Admin\">'+'"
   },
   {
     "name": "/admin goes to Salt Admin's front",
