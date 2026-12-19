@@ -1895,8 +1895,12 @@ conversation moved into Customers > Messages: an order's thread opens there from
   complete. **A lost answer is asked again, never voided** (the review's H1): the Desk sends the step a second time under that id (the order book answers it once, `again`
   where the first landed), voids his yes only where the site surely refused (a 4xx) or never heard, and where the second answer is lost too keeps the yes and answers 503,
   code `unsure`; Salt Admin's Retry sends the same request, which finds the yes by its id (`yesUnder`) and sends the step it holds again (`handPaidAgain`): taken, the yes
-  stands, put back to waiting if it was voided. A surely refused tap answers code `final` (or `redate`) and Salt Admin lets its hold go, saying to record Handed over, then
-  Paid (the review's M2). A practice order takes it in its fixture alone. A rejected one is offered again as a cash (its stage), which sends the same entry, handover and
+  stands, put back to waiting only where this tap's own sure refusal voided it and every check of the tap still passes on the order as it stands (the re-check's M-A): a
+  yes the tie-out retired (the book holds it already) or one whose queued row was rejected is never brought back, nothing is sent, and the tap answers code `split`, as
+  does a first refusal that lands after deskPass queued the entry (L-A). A surely refused tap answers code `final` (or `redate`) and Salt Admin lets its hold go, saying to
+  record Handed over, then Paid (the review's M2); `split` lets it go too and says to look at the order on the Desk (L-B), and another figure under the same id answers
+  `named`, keeping the hold (L-F). **An unsure yes is booked** (the re-check's M-B, accepted): he did hand over the goods and take the cash, so deskPass queues the entry as
+  it would any waiting yes, and the book holds what happened; only the Counter's view may lag, which Salt Admin's kept hold and its Retry put right. A practice order takes it in its fixture alone. A rejected one is offered again as a cash (its stage), which sends the same entry, handover and
   cash together; where its cash would now pay the row past what it owes, the handover is put right on the Desk by hand (left open by the review: rare once nothing may be out
   before). Discard hold reads its record as a cash's. `test/hand-paid.mjs`.
 - **Plan 5 of the order card** (16 Oct 2026, `test/admin-card5.mjs`). Change the order (`order.amend`) stands under the head, opening the same Sheet and the

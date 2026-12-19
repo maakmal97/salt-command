@@ -203,7 +203,8 @@ export async function run({ ok, pageWork }) {
           const b = JSON.parse(init.body || "{}"); posts.push({ p, body: b });
           if (mode === "throw") throw new Error("fixture: the relay dropped the connection");
           if (b.rid && seenRids.has(b.rid)) return reply({ ok: true, order: Object.assign({}, siteOrder), again: true });
-          if (mode === "refuse") return reply({ ok: false, error: "every unit is handed over already" }, 409);
+          if (mode === "queuedRefuse") db.prepare("UPDATE preapproval SET entry_at='queued-fixture' WHERE order_id=? AND status='waiting'").run(o.id);
+          if (mode === "refuse" || mode === "queuedRefuse") return reply({ ok: false, error: "every unit is handed over already" }, 409);
           if (mode === "down") return reply({ ok: false, error: "fixture: the order book did not answer" }, 500);
           if (b.handover) siteOrder.moved = b.handover.units;
           if (b.cash) siteOrder.paid = +((+siteOrder.paid || 0) + b.cash.amount).toFixed(2);
@@ -260,8 +261,8 @@ export async function run({ ok, pageWork }) {
       ok(C2.ok && C2.again === true && posts.length === 3 && J(posts[2].body) === J(posts[0].body) && c2Rows.length === 1 && c2Rows[0].status === "waiting" && siteOrder.moved === o.qty,
         "H10: Retry under the same request id sends the step his yes holds again, never a second yes: " + J({ C2: C2.error || C2.again, posts: posts.length, rows: c2Rows.map((x) => x.status) }));
       const C3 = await tapH(R(3), { amount: +(due - 1).toFixed(2) });
-      ok(!C3.ok && C3.status === 409 && /different content/.test(C3.error || "") && C3.code === "final" && posts.length === 3,
-        "H10: the same request id with another figure is refused and sends nothing: " + J({ C3, posts: posts.length }));
+      ok(!C3.ok && C3.status === 409 && /different content/.test(C3.error || "") && C3.code === "named" && posts.length === 3,
+        "H10: the same request id with another figure is refused with a code of its own (never final, so Salt Admin's hold stands) and sends nothing: " + J({ C3, posts: posts.length }));
       db.prepare("UPDATE preapproval SET entry_at='queued-fixture' WHERE order_id=?").run(o.id); seenRids.clear(); mode = "refuse";
       const H = await tapH(R(3)), hRows = rows();
       ok(!H.ok && H.code === "split" && hRows[0].status === "waiting",
@@ -271,6 +272,29 @@ export async function run({ ok, pageWork }) {
       const D = await tapH(R(4)), dRows = rows();
       ok(D.ok && !D.again && dRows.length === 1 && dRows[0].status === "waiting" && posts.length === 2 && siteOrder.moved === o.qty,
         "H10: a voided yes whose step the site then takes under its request id is put back to waiting, so it is booked: " + J({ D: D.error || D.ok, rows: dRows.map((x) => x.status), posts: posts.length }));
+      /* the re-check of 19 Dec 2026 (M-A): a yes the tie-out retired, or one whose queued row was rejected, is never brought back, and nothing is sent */
+      fresh("refuse");
+      await tapH(R(7)); mode = "ok";
+      db.prepare("UPDATE preapproval SET shown=json_set(shown,'$.retired','the book holds its cash already') WHERE order_id=?").run(o.id);
+      const I = await tapH(R(7)), iRows = rows();
+      ok(!I.ok && I.code === "split" && /book holds its cash already/.test(I.error || "") && iRows.length === 1 && iRows[0].status === "void" && posts.length === 1 && siteOrder.moved === o.moved,
+        "H10: a yes the tie-out retired is never put back to waiting by a Retry, nothing is sent, and the tap says to look at the Desk: " + J({ I, rows: iRows.map((x) => x.status), posts: posts.length }));
+      fresh("refuse");
+      await tapH(R(8)); mode = "ok";
+      db.prepare("UPDATE preapproval SET entry_at='rejected-fixture' WHERE order_id=?").run(o.id);
+      const K = await tapH(R(8)), kRows = rows();
+      ok(!K.ok && K.code === "split" && kRows.length === 1 && kRows[0].status === "void" && posts.length === 1,
+        "H10: a voided yes whose row was queued (and rejected) is never put back to waiting by a Retry: " + J({ K, rows: kRows.map((x) => x.status), posts: posts.length }));
+      fresh("refuse");
+      await tapH(R(9)); mode = "ok"; siteOrder.moved = 0.5;
+      const M = await tapH(R(9)), mRows = rows();
+      ok(!M.ok && M.status === 409 && M.code === "final" && /part of this order is handed over already/.test(M.error || "") && mRows[0].status === "void" && posts.length === 1,
+        "H10: a yes this tap voided is sent again only where the tap's checks still pass on the order as it stands (a unit out since: refused, nothing sent): " + J({ M, rows: mRows.map((x) => x.status), posts: posts.length }));
+      /* L-A: deskPass queued the entry while the sure refusal was on its way: the yes is kept and named, never voided under a queued entry */
+      fresh("queuedRefuse");
+      const N = await tapH(R(10)), nRows = rows();
+      ok(!N.ok && N.code === "split" && nRows.length === 1 && nRows[0].status === "waiting" && posts.length === 1,
+        "H10: a first tap surely refused after its entry was queued keeps his yes and says split, never voiding it under the queued entry: " + J({ N, rows: nRows.map((x) => x.status), posts: posts.length }));
       fresh("throw");
       const E1 = await tapH(R(5)).catch((e) => ({ thrown: String((e && e.message) || e) })), eRows = rows();
       ok(!E1.ok && E1.code === "unsure" && posts.length === 2 && eRows.length === 1 && eRows[0].status === "waiting",
@@ -362,7 +386,8 @@ export async function run({ ok, pageWork }) {
       { ...ob, u, id: "20261010000009-hpi", qty: 2, total: 200, delivery: 10, paid: 60, payments: [{ amount: 60, at: "2026-10-10T02:00:00.000Z", method: "transfer" }], queued: { ack: "x", paid: 60, moved: 0 } },
       { ...ob, u, id: "20261010000010-hpj", qty: 2, total: 200, queued: { ack: "x", paid: 0, moved: 0 } },
       { ...ob, u, id: "20261010000011-hpk", qty: 2, total: 200, queued: { ack: "x", paid: 0, moved: 0 } },
-      { ...ob, u, id: "20261010000012-hpl", qty: 2, total: 200, queued: { ack: "x", paid: 0, moved: 0.5 } }
+      { ...ob, u, id: "20261010000012-hpl", qty: 2, total: 200, queued: { ack: "x", paid: 0, moved: 0.5 } },
+      { ...ob, u, id: "20261010000013-hpm", qty: 2, total: 200, queued: { ack: "x", paid: 0, moved: 0 } }
     ];
     const keptId = "20261010000007-hpg", keptRid = "ab".repeat(16);
     const kept = { v: 1, id: keptId, confirmed: false, beforePaid: 0, body: J({ rid: keptRid, amount: 200, qty: 2 }) };
@@ -411,13 +436,20 @@ export async function run({ ok, pageWork }) {
       await open("20261010000010-hpj"); await click(rowOn("20261010000010-hpj")); await fire();
       const cJ = cardOf("20261010000010-hpj"), heldJ = p.w.__owner("!!makerCashHeld['20261010000010-hpj']"), keptJ = p.w.localStorage.getItem("saltMakerCash:20261010000010-hpj");
       const saidJ = t(cJ && cJ.querySelector('[data-maker-say="20261010000010-hpj"]')), handJ = cJ && cJ.querySelector('[data-act="order.handed"]');
-      ok(sentAny("20261010000010-hpj").length === 1 && heldJ === false && keptJ === null && /^Not recorded: .*Record Handed over, then Paid[.]$/.test(saidJ) && !!handJ && handJ.disabled === false,
+      ok(sentAny("20261010000010-hpj").length === 1 && heldJ === false && keptJ === null && /^Not recorded: .*Record Handed over, then Paid[.]$/.test(saidJ) && !/Try again/.test(saidJ) && !!handJ && handJ.disabled === false,
         "H9: a handed over and paid the Desk surely refuses lets its hold go, kept copy and all, says to record Handed over, then Paid, and opens the card again: " + J([heldJ, keptJ, saidJ, handJ && handJ.disabled]));
       p.refuse["/all/maker/orders/20261010000011-hpk/handpaid"] = { error: "the Counter did not answer, so this is not confirmed: tap Retry, which sends the same request and is never recorded twice", code: "unsure" };
       await open("20261010000011-hpk"); await click(rowOn("20261010000011-hpk")); await fire();
       const cK = cardOf("20261010000011-hpk"), heldK = p.w.__owner("!!makerCashHeld['20261010000011-hpk']"), keptK = p.w.localStorage.getItem("saltMakerCash:20261010000011-hpk");
       ok(heldK === true && keptK !== null && !!(cK && cK.querySelector('[data-act="order.cash-retry"]')) && /^Not confirmed[.] Tap Retry cash[.]/.test(t(cK && cK.querySelector("[data-maker-cash-status]"))),
         "H9: one not confirmed keeps its hold, its kept copy and its Retry: " + J([heldK, keptK !== null, t(cK && cK.querySelector("[data-maker-cash-status]"))]));
+      /* the re-check of 19 Dec 2026 (L-B): split (every Retry would answer it again) lets the hold go and points at the Desk, never at a tap */
+      p.refuse["/all/maker/orders/20261010000013-hpm/handpaid"] = { error: "the desk let this yes go (the book holds its cash already): look at the order on the Desk", code: "split" };
+      await open("20261010000013-hpm"); await click(rowOn("20261010000013-hpm")); await fire();
+      const cM = cardOf("20261010000013-hpm"), heldM = p.w.__owner("!!makerCashHeld['20261010000013-hpm']"), keptM = p.w.localStorage.getItem("saltMakerCash:20261010000013-hpm");
+      const saidM = t(cM && cM.querySelector('[data-maker-say="20261010000013-hpm"]'));
+      ok(heldM === false && keptM === null && /^Not settled: .*Look at it on the Desk[.]$/.test(saidM) && !/Record Handed over|Try again/.test(saidM) && !(cM && cM.querySelector('[data-act="order.cash-retry"]')),
+        "H9: a split answer lets the hold go, kept copy and all, and says to look at the Desk, never to tap again: " + J([heldM, keptM, saidM]));
       const kc = await open(keptId), kheld = t(kc && kc.querySelector("[data-maker-cash-status]")), retry = kc && kc.querySelector('[data-act="order.cash-retry"]');
       const kq = p.w.__owner("makerCashHeld['" + keptId + "'] && makerCashHeld['" + keptId + "'].qty"), stuck = p.w.__owner("makerCashStorageError");
       ok(!!kc && !!retry && stuck === "" && kq === 2,

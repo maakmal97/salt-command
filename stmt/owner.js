@@ -5138,11 +5138,15 @@ export const OWNER_JS = `
       await loadMaker();
     }catch(error){
       /* the review of 19 Dec 2026 (M2): a handed over and paid the Desk surely refused (its code: nothing was booked or sent) lets its hold go, since the
-         same bytes would be refused again and the card would stay shut; the two taps are the way. Not confirmed, a lost answer, keeps its Retry */
+         same bytes would be refused again and the card would stay shut; the two taps are the way. Not confirmed, a lost answer, keeps its Retry. The re-check
+         of 19 Dec 2026 (L-B): split (the Desk holds a yes the Counter refused, or let one go) lets it go too, since every Retry answers split again: he looks
+         at the order on the Desk, and is never told to tap again */
       var code=error&&error.detail&&error.detail.code;
-      if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate')){
+      if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate'||code==='split')){
         localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];
-        held.done='Not recorded: '+error.message+' Record Handed over, then Paid.';
+        /* in words that never say to tap again: the general sentence ("Try again") is left out, the Desk's own words kept under a known refusal */
+        held.done=code==='split'?'Not settled: the Desk and the Counter disagree on this order. Look at it on the Desk.'
+          :'Not recorded: nothing was booked or sent.'+(error.message===REFUSAL_GENERAL?'':' '+error.message)+' Record Handed over, then Paid.';
       }else makerCashSaid[id]=(held.confirmed?'Recorded. Refresh to see it. ':'Not confirmed. Tap Retry cash. ')+error.message;
     }finally{held.busy=false;drawMaker();if(held.done)makerSay(id,held.done);}
   }

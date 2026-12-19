@@ -1136,7 +1136,10 @@ async function stageTap(env, id, body, by, now, stage, build, mirror) {
     push = r.push || null;   /* S6: the wake it sent, so the card can say whether their phone heard */
     if (!r.ok) {
       if (rid && !siteSure(r)) return UNSURE;
-      await db.prepare("UPDATE preapproval SET status='void', decided_at=?1 WHERE id=?2").bind(new Date().toISOString(), preId).run();
+      /* the re-check of 19 Dec 2026 (L-A): under a request id the two sends are long enough for deskPass to queue the entry: a yes already queued is
+         kept and named, never voided under it (as handPaidAgain does) */
+      const v = await db.prepare("UPDATE preapproval SET status='void', decided_at=?1 WHERE id=?2" + (rid ? " AND entry_at IS NULL" : "")).bind(new Date().toISOString(), preId).run();
+      if (rid && v && v.meta && v.meta.changes === 0) return { ok: false, status: 409, code: "split", error: "the desk holds this handover and cash, but the Counter refused it (" + r.error + "): look at the order on the Desk" };
       return r;
     }
     o.moved = r.order.moved; o.paid = r.order.paid; o.status = r.order.status;
@@ -1543,7 +1546,7 @@ export async function handPaidOrder(env, id, body, by, now, mirror) {
   /* the review of 19 Dec 2026 (H1): a request id his yes already carries is that tap again (its answer was lost): the same step is sent again, never a second */
   const kept = rid && db ? await yesUnder(db, id, rid) : null;
   let r;
-  if (kept) r = await handPaidAgain(env, id, kept, rest);
+  if (kept) r = await handPaidAgain(env, id, kept, rest, now || new Date(), mirror);
   else {
     const room = db ? await rowRoom(db, "SELL", undefined, mirror) : null, rej = await rejectedOf(db, id, "cash"), rejMove = await rejectedOf(db, id, "move");
     r = await stageTap(env, id, rest, by, now, "cash", (o, at) => handPaidTap(o, at, rest, { room, rid, rej, rejMove }), mirror);
@@ -1559,15 +1562,29 @@ async function yesUnder(db, id, rid) {
 /** A handed over and paid tapped again under its request id: the step his yes holds is sent again as it was. Taken (the order book's again where the first
  *  landed, or the step applied now), the yes stands, put back to waiting if the first tap voided it, so deskPass books it; surely refused, a yes not yet
  *  queued is voided and the tap says why; lost again, nothing moves and the tap is still not confirmed. */
-async function handPaidAgain(env, id, kept, body) {
+async function handPaidAgain(env, id, kept, body, at, mirror) {
   let shown = {};
   try { shown = JSON.parse(kept.shown) || {}; } catch (e) { shown = {}; }
   const site = shown.site || {};
+  /* the re-check of 19 Dec 2026 (L-F): a code of its own, never "final", since the yes the id names may be live and Salt Admin's hold must stand */
   if (!site.handover || !site.cash || Math.abs(+site.handover.units - (+body.qty)) > 0.0004 || Math.abs(+site.cash.amount - (+body.amount)) > 0.004)
-    return { ok: false, status: 409, error: "That request id already names different content." };
+    return { ok: false, status: 409, code: "named", error: "That request id already names different content." };
   const db = env.SALT_LEDGER, f = await findOrder(env, id);
   if (!f.ok) return f;
   const o = f.order;
+  /* the re-check of 19 Dec 2026 (M-A): A YES LET GO BY ANYTHING BUT THIS TAP'S OWN SURE REFUSAL IS NEVER BROUGHT BACK. The tie-out retires one the book holds
+     already (its shown.retired), and a rejected row voids one that was queued (its entry_at): put back to waiting, either would be booked a second time.
+     Nothing is sent: the Desk and the Counter are looked at by hand */
+  if (kept.status === "void" && (shown.retired || kept.entry_at))
+    return { ok: false, status: 409, code: "split", error: "the desk let this yes go (" + (shown.retired || "its row was rejected") + "): look at the order on the Desk" };
+  /* and one this tap voided is sent again only where every check of the tap still passes on the order as it stands (written off, a rejected step, a unit
+     out, a claim, the figure owed, the day, the row's room), since the site never applied it */
+  if (kept.status === "void") {
+    if (!ROWED_ON_SITE.includes(o.status) || !o.ledgerKey) return { ok: false, status: 409, error: "this order is " + o.status + ", so there is nothing to record against it" };
+    const room = await rowRoom(db, "SELL", undefined, mirror), rej = await rejectedOf(db, id, "cash"), rejMove = await rejectedOf(db, id, "move");
+    const b = handPaidTap(o, at, body, { room, rid: shown.rid, rej, rejMove });
+    if (b.again || b.error) return Object.assign({ ok: false, status: b.status || 409, error: b.error || "a rejected cash payment waits on this order: offer it again first" }, b.code ? { code: b.code } : {});
+  }
   const r = await moveOrder(env, o.u, id, site).catch((e) => ({ ok: false, status: 502, error: String((e && e.message) || e) }));
   if (r.ok) {
     if (kept.status === "void") await db.prepare("UPDATE preapproval SET status='waiting', decided_at=NULL WHERE id=?1 AND status='void'").bind(kept.id).run();

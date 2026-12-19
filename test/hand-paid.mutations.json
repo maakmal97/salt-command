@@ -440,19 +440,73 @@
   {
     "name": "H9 a sure refusal keeps the hold",
     "file": "stmt/owner.js",
-    "find": "if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate')){",
+    "find": "if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate'||code==='split')){",
     "replace": "if(false){"
   },
   {
     "name": "H9 not confirmed lets the hold go",
     "file": "stmt/owner.js",
-    "find": "if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate')){",
-    "replace": "if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate'||code==='unsure')){"
+    "find": "if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate'||code==='split')){",
+    "replace": "if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate'||code==='split'||code==='unsure')){"
   },
   {
     "name": "H9 the kept copy outlives the hold",
     "file": "stmt/owner.js",
-    "find": "localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];\n        held.done='Not recorded: '",
-    "replace": "delete makerCashHeld[id];delete makerCashSaid[id];\n        held.done='Not recorded: '"
+    "find": "localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];\n        /* in words",
+    "replace": "delete makerCashHeld[id];delete makerCashSaid[id];\n        /* in words"
+  },
+  {
+    "name": "H10 a retired yes is brought back",
+    "file": "src/orders.js",
+    "find": "if (kept.status === \"void\" && (shown.retired || kept.entry_at))",
+    "replace": "if (kept.status === \"void\" && (kept.entry_at))"
+  },
+  {
+    "name": "H10 a rejected queued yes is brought back",
+    "file": "src/orders.js",
+    "find": "if (kept.status === \"void\" && (shown.retired || kept.entry_at))",
+    "replace": "if (kept.status === \"void\" && (shown.retired))"
+  },
+  {
+    "name": "H10 a voided yes is sent again without the tap's checks",
+    "file": "src/orders.js",
+    "find": "    if (b.again || b.error) return Object.assign({ ok: false, status: b.status || 409, error: b.error || \"a rejected cash payment waits on this order: offer it again first\" }, b.code ? { code: b.code } : {});",
+    "replace": "    void b;"
+  },
+  {
+    "name": "H10 the first sure refusal voids a queued yes",
+    "file": "src/orders.js",
+    "find": "\" AND entry_at IS NULL\" : \"\"",
+    "replace": "\"\" : \"\""
+  },
+  {
+    "name": "H10 a first refusal kept under a queued entry is not named split",
+    "file": "src/orders.js",
+    "find": "if (rid && v && v.meta && v.meta.changes === 0) return",
+    "replace": "if (false) return"
+  },
+  {
+    "name": "H10 another figure under the id is called final",
+    "file": "src/orders.js",
+    "find": "code: \"named\", error: \"That request id already names different content.\"",
+    "replace": "error: \"That request id already names different content.\""
+  },
+  {
+    "name": "H9 split keeps the hold",
+    "file": "stmt/owner.js",
+    "find": "if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate'||code==='split')){",
+    "replace": "if(held.qty!==undefined&&!held.confirmed&&(code==='final'||code==='redate')){"
+  },
+  {
+    "name": "H9 split says to record the two taps",
+    "file": "stmt/owner.js",
+    "find": "held.done=code==='split'?'Not settled",
+    "replace": "held.done=false?'Not settled"
+  },
+  {
+    "name": "H9 the general sentence says Try again",
+    "file": "stmt/owner.js",
+    "find": "(error.message===REFUSAL_GENERAL?'':' '+error.message)",
+    "replace": "(' '+error.message)"
   }
 ]
