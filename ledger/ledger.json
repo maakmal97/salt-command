@@ -1,5 +1,5 @@
 {
- "v": "v1641",
+ "v": "v1642",
  "stamped": "19 Dec 2026, 17:49 KL",
  "source": "master/salt_command.html",
  "ledger": {
@@ -45,6 +45,7 @@
    },
    "rice": {
     "accent": "var(--salt-product-rice)",
+    "family": "rice",
     "id": "rice",
     "name": "Rice Black 200",
     "note": "Opened 22 Sep 2026 on his instruction, empty. Same bootstrap as candy: the first lot is entered by hand before the gate can price anything on this book.",
@@ -52,8 +53,19 @@
     "reward": false,
     "since": "2026-09-22",
     "unit": "unit",
-    "family": "rice",
     "variant": "Black 200"
+   },
+   "ricejelly": {
+    "accent": "var(--salt-product-rice)",
+    "family": "rice",
+    "id": "ricejelly",
+    "name": "Rice Jelly 100",
+    "note": "Opened 19 Dec 2026 on his word of 18 Dec: a second rice, Jelly 100, beside Black 200 (the rice book, which keeps every row it had). Its own cost, price, stock and ledger; on the Counter and Salt Admin it is drawn as rice's capsule and its letter, with its name beside them. No lot, no sale and no count yet, so the fold refuses a sale on it until its first lot is entered by hand.",
+    "retired": false,
+    "reward": false,
+    "since": "2026-12-19",
+    "unit": "unit",
+    "variant": "Jelly 100"
    },
    "salt": {
     "accent": "var(--salt-product-salt)",
@@ -63,18 +75,6 @@
     "reward": true,
     "since": "2026-05-12",
     "unit": "unit"
-   },
-   "ricejelly": {
-    "id": "ricejelly",
-    "name": "Rice Jelly 100",
-    "unit": "unit",
-    "accent": "var(--salt-product-rice)",
-    "since": "2026-12-19",
-    "retired": false,
-    "reward": false,
-    "note": "Opened 19 Dec 2026 on his word of 18 Dec: a second rice, Jelly 100, beside Black 200 (the rice book, which keeps every row it had). Its own cost, price, stock and ledger; on the Counter and Salt Admin it is drawn as rice's capsule and its letter, with its name beside them. No lot, no sale and no count yet, so the fold refuses a sale on it until its first lot is entered by hand.",
-    "family": "rice",
-    "variant": "Jelly 100"
    }
   },
   "PROD_ORDER": [
@@ -94,7 +94,7 @@
    "candy": {
     "costPerKg": null,
     "qty": 0,
-    "stated": 11
+    "stated": 6
    },
    "flour": {
     "costPerKg": null,
@@ -109,33 +109,33 @@
    "oil": {
     "costPerKg": 7.666666666666667,
     "qty": 5,
-    "stated": -30
+    "stated": 20
    },
    "rice": {
     "costPerKg": null,
     "qty": 0,
-    "stated": 0
+    "stated": 100
+   },
+   "ricejelly": {
+    "costPerKg": null,
+    "qty": 0,
+    "stated": null
    },
    "salt": {
     "costPerKg": 64,
     "qty": 4.9,
     "stated": null
-   },
-   "ricejelly": {
-    "qty": 0,
-    "costPerKg": null,
-    "stated": null
    }
   },
-  "STATED_STOCK": 0.25,
+  "STATED_STOCK": 10.5,
   "COUNT_ON": {
    "candy": "2026-11-07",
    "flour": null,
    "gas": "2026-12-08",
    "oil": "2026-12-18",
    "rice": "2026-12-18",
-   "salt": "2026-12-18",
-   "ricejelly": null
+   "ricejelly": null,
+   "salt": "2026-12-19"
   },
   "COUNTS": [
    {
@@ -725,6 +725,13 @@
     "product": "salt",
     "qty": 37.5,
     "was": 47.75
+   },
+   {
+    "date": "2026-12-19",
+    "drift": -0.25,
+    "product": "salt",
+    "qty": 0,
+    "was": 0.25
    }
   ],
   "purchases": [
@@ -2722,17 +2729,43 @@
     "total": 357.5
    },
    {
-    "cash": 150,
+    "amend": [
+     {
+      "cash": 150,
+      "date": "2026-12-17",
+      "kg": 12.5,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-19: total 150 to 500",
+      "was": {
+       "total": 150
+      }
+     },
+     {
+      "cash": 350,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Payment"
+     }
+    ],
+    "cash": 500,
     "date": "2026-12-17",
+    "mod": "corrected on 2026-12-19: total 150 to 500",
     "note": "Booked when it was approved and written into this book by the export of 2026-12-18. Written by the tool, not a model: the figures are the row's own.",
-    "paidOn": "2026-12-17",
+    "paidOn": "2026-12-19",
     "qty": 12.5,
     "receivedOn": "2026-12-17",
     "receivedQty": 12.5,
     "rid": "p095",
     "status": "paid",
     "supplier": "SS6-CK",
-    "total": 150
+    "total": 500
    },
    {
     "cash": 1300,
@@ -2765,19 +2798,61 @@
       "was": {
        "total": 1600
       }
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-19: total 1680 to 2000; expectedOn (unset) to 2026-12-19",
+      "was": {
+       "expectedOn": null,
+       "total": 1680
+      }
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-19: qty 50 to 37.5; total 2000 to 1550",
+      "was": {
+       "qty": 50,
+       "total": 2000
+      }
+     },
+     {
+      "cash": 350,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Payment"
+     },
+     {
+      "cash": 200,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Fulfilment"
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 12.5,
+      "kind": "Receipt"
      }
     ],
-    "cash": 1000,
+    "cash": 1550,
     "date": "2026-12-18",
-    "mod": "corrected on 2026-12-18: total 1600 to 1680",
+    "expectedOn": "2026-12-19",
+    "mod": "corrected on 2026-12-18: total 1600 to 1680, then corrected on 2026-12-19: total 1680 to 2000; expectedOn (unset) to 2026-12-19, then corrected on 2026-12-19: qty 50 to 37.5; total 2000 to 1550",
     "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
-    "qty": 50,
-    "receivedOn": "2026-12-18",
-    "receivedQty": 25,
+    "paidOn": "2026-12-19",
+    "qty": 37.5,
+    "receivedOn": "2026-12-19",
+    "receivedQty": 37.5,
     "rid": "p097",
-    "status": "partial",
+    "status": "paid",
     "supplier": "SD4-KB",
-    "total": 1680
+    "total": 1550
    },
    {
     "amend": [
@@ -2808,6 +2883,121 @@
     "status": "unpaid",
     "supplier": "SM4-KEP",
     "total": 480
+   },
+   {
+    "cash": 250,
+    "date": "2026-12-18",
+    "freight": 10,
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-18",
+    "product": "oil",
+    "qty": 30,
+    "receivedOn": "2026-12-18",
+    "receivedQty": 30,
+    "rid": "p099",
+    "status": "paid",
+    "supplier": "SP7-PUD",
+    "total": 250
+   },
+   {
+    "cash": 380,
+    "date": "2026-12-18",
+    "freight": 20,
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-18",
+    "product": "oil",
+    "qty": 50,
+    "receivedOn": "2026-12-18",
+    "receivedQty": 50,
+    "rid": "p100",
+    "status": "paid",
+    "supplier": "SM4-KEP",
+    "total": 380
+   },
+   {
+    "cash": 320,
+    "date": "2026-12-18",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-18",
+    "product": "rice",
+    "qty": 100,
+    "receivedOn": "2026-12-18",
+    "receivedQty": 100,
+    "rid": "p101",
+    "status": "paid",
+    "supplier": "SM4-KEP",
+    "total": 320
+   },
+   {
+    "cash": 210,
+    "date": "2026-12-18",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-18",
+    "product": "ricejelly",
+    "qty": 21,
+    "receivedOn": "2026-12-18",
+    "receivedQty": 21,
+    "rid": "p102",
+    "status": "paid",
+    "supplier": "SM4-KEP",
+    "total": 210
+   },
+   {
+    "cash": 700,
+    "date": "2026-12-19",
+    "expectedOn": "2026-12-19",
+    "inTransit": true,
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-19",
+    "qty": 12.5,
+    "receivedQty": 0,
+    "rid": "p103",
+    "status": "paid",
+    "supplier": "SA5-BTR",
+    "total": 700
+   },
+   {
+    "cash": 450,
+    "date": "2026-12-19",
+    "expectedOn": "2026-12-19",
+    "inTransit": true,
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-19",
+    "product": "flour",
+    "qty": 6.25,
+    "receivedQty": 0,
+    "rid": "p104",
+    "status": "paid",
+    "supplier": "SA5-BTR",
+    "total": 450
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 80,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Payment"
+     }
+    ],
+    "cash": 80,
+    "date": "2026-12-19",
+    "expectedOn": "2026-12-19",
+    "inTransit": true,
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "qty": 12.5,
+    "receivedQty": 0,
+    "rid": "p105",
+    "status": "partial",
+    "supplier": "SS6-CK",
+    "total": 450
    }
   ],
   "sales": [
@@ -26297,9 +26487,15 @@
        "deliveredQty": 0,
        "handover": null
       }
+     },
+     {
+      "cash": 400,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Fulfilment"
      }
     ],
-    "cash": 400,
+    "cash": 800,
     "cost": 840,
     "customer": "CM4-TO",
     "date": "2026-12-18",
@@ -26318,6 +26514,7 @@
      "side": "under",
      "why": "Partner"
     },
+    "paidOn": "2026-12-19",
     "qty": 12.5,
     "rid": "s598",
     "road": "site",
@@ -26590,6 +26787,23 @@
     "total": 130
    },
    {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-18",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Cancellation"
+     }
+    ],
+    "cancelled": true,
+    "cancelledOn": "2026-12-19",
     "cash": 0,
     "customer": "CA6-TBC",
     "date": "2026-12-18",
@@ -26625,8 +26839,16 @@
        "delivery": null,
        "total": 49
       }
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Cancellation"
      }
     ],
+    "cancelled": true,
+    "cancelledOn": "2026-12-19",
     "cash": 0,
     "customer": "CA6-TBC",
     "date": "2026-12-18",
@@ -26642,11 +26864,44 @@
     "trip": "t2503145735698035"
    },
    {
-    "cash": 0,
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-18",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "cost": 260,
+      "date": "2026-12-19",
+      "kg": 30,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-19: deliveredQty 0 to 30; deliveredOn (unset) to 2026-12-19; handover (unset) to delivered",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     },
+     {
+      "cash": 300,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Fulfilment"
+     }
+    ],
+    "cash": 300,
+    "cost": 260,
     "customer": "CH6-CK",
     "date": "2026-12-18",
-    "deliveredQty": 0,
+    "deliveredOn": "2026-12-19",
+    "deliveredQty": 30,
+    "handover": "delivered",
+    "mod": "corrected on 2026-12-19: deliveredQty 0 to 30; deliveredOn (unset) to 2026-12-19; handover (unset) to delivered",
     "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-19",
     "product": "oil",
     "qty": 30,
     "rid": "s606",
@@ -26655,17 +26910,247 @@
     "trip": "t1857703713654913"
    },
    {
-    "cash": 0,
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-18",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "cost": 167.95,
+      "date": "2026-12-19",
+      "kg": 5,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-19: deliveredQty 0 to 5; deliveredOn (unset) to 2026-12-19; handover (unset) to delivered",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     },
+     {
+      "cash": 300,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Fulfilment"
+     }
+    ],
+    "cash": 300,
+    "cost": 167.95,
     "customer": "CH6-CK",
     "date": "2026-12-18",
-    "deliveredQty": 0,
+    "deliveredOn": "2026-12-19",
+    "deliveredQty": 5,
+    "handover": "delivered",
+    "mod": "corrected on 2026-12-19: deliveredQty 0 to 5; deliveredOn (unset) to 2026-12-19; handover (unset) to delivered",
     "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-19",
     "product": "candy",
     "qty": 5,
     "rid": "s607",
     "road": "site",
     "total": 300,
     "trip": "t1857703713654913"
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Correction",
+      "medWas": {
+       "medQty": 1,
+       "medRM": 135
+      },
+      "note": "corrected on 2026-12-19: qty 1 to 2; total 145 to 260; delivery 5 to 40",
+      "was": {
+       "delivery": 5,
+       "qty": 1,
+       "total": 145
+      }
+     },
+     {
+      "cash": 300,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Fulfilment"
+     },
+     {
+      "cash": 0,
+      "cost": 124,
+      "date": "2026-12-19",
+      "kg": 2,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-19: deliveredQty 0 to 2; deliveredOn (unset) to 2026-12-19; handover (unset) to delivered",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     }
+    ],
+    "cash": 300,
+    "cost": 124,
+    "customer": "CA6-TBC",
+    "date": "2026-12-19",
+    "deliveredOn": "2026-12-19",
+    "deliveredQty": 2,
+    "delivery": 40,
+    "handover": "delivered",
+    "listQty": 2,
+    "listRM": 265,
+    "medQty": 2,
+    "medRM": 250,
+    "mod": "corrected on 2026-12-19: qty 1 to 2; total 145 to 260; delivery 5 to 40, then corrected on 2026-12-19: deliveredQty 0 to 2; deliveredOn (unset) to 2026-12-19; handover (unset) to delivered",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-19",
+    "qty": 2,
+    "rid": "s608",
+    "road": "site",
+    "total": 260,
+    "trip": "t7805497492584343"
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "cost": 70,
+      "date": "2026-12-19",
+      "kg": 7,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-19: deliveredQty 0 to 7; deliveredOn (unset) to 2026-12-19; handover (unset) to delivered",
+      "was": {
+       "deliveredOn": null,
+       "deliveredQty": 0,
+       "handover": null
+      }
+     },
+     {
+      "cash": 100,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Fulfilment"
+     }
+    ],
+    "cash": 100,
+    "cost": 70,
+    "customer": "CA6-TBC",
+    "date": "2026-12-19",
+    "deliveredOn": "2026-12-19",
+    "deliveredQty": 7,
+    "handover": "delivered",
+    "mod": "corrected on 2026-12-19: deliveredQty 0 to 7; deliveredOn (unset) to 2026-12-19; handover (unset) to delivered",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-19",
+    "product": "ricejelly",
+    "qty": 7,
+    "rid": "s609",
+    "road": "site",
+    "total": 100,
+    "trip": "t7805497492584343"
+   },
+   {
+    "amend": [
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Fulfilment",
+      "note": "as booked"
+     },
+     {
+      "cash": 0,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Correction",
+      "note": "corrected on 2026-12-19: total 120 to 100",
+      "was": {
+       "total": 120
+      }
+     },
+     {
+      "cash": 120,
+      "date": "2026-12-19",
+      "kg": 0,
+      "kind": "Fulfilment"
+     }
+    ],
+    "cash": 120,
+    "customer": "CF5-WM",
+    "date": "2026-12-19",
+    "deliveredQty": 0,
+    "delivery": 20,
+    "listQty": 1,
+    "listRM": 135,
+    "medQty": 1,
+    "medRM": 135,
+    "mod": "corrected on 2026-12-19: total 120 to 100",
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "paidOn": "2026-12-19",
+    "qty": 1,
+    "rid": "s610",
+    "road": "site",
+    "total": 100
+   },
+   {
+    "cash": 0,
+    "customer": "CE5-SA-R",
+    "date": "2026-12-19",
+    "deliveredQty": 0,
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "product": "candy",
+    "qty": 2,
+    "rev": "R2",
+    "rid": "s611",
+    "road": "site",
+    "total": 120
+   },
+   {
+    "cash": 0,
+    "customer": "CE5-SA-R",
+    "date": "2026-12-19",
+    "deliveredQty": 0,
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "product": "rice",
+    "qty": 10,
+    "rev": "R2",
+    "rid": "s612",
+    "road": "site",
+    "total": 60
+   },
+   {
+    "cash": 0,
+    "customer": "CE5-SA-R",
+    "date": "2026-12-19",
+    "deliveredQty": 0,
+    "listQty": 2,
+    "listRM": 220,
+    "medQty": 2,
+    "medRM": 250,
+    "note": "Booked when it was approved and written into this book by the export of 2026-12-19. Written by the tool, not a model: the figures are the row's own.",
+    "qty": 2,
+    "rev": "R2",
+    "rid": "s613",
+    "road": "site",
+    "total": 220
    }
   ],
   "contacts": [
@@ -27147,6 +27632,7 @@
    {
     "amount": 5,
     "note": "order s524 paid RM 225 against RM 220 it comes to: RM 5 payable back to the customer.",
+    "paidOn": "2026-12-19",
     "party": "CM4-MK",
     "rid": "s524",
     "since": "2026-12-08"
@@ -27167,6 +27653,13 @@
     "party": "CF5-WM",
     "rid": "s566",
     "since": "2026-12-14"
+   },
+   {
+    "amount": 150,
+    "note": "order s598 paid RM 800 against RM 650 it comes to: RM 150 payable back to the customer.",
+    "party": "CM4-TO",
+    "rid": "s598",
+    "since": "2026-12-19"
    }
   ],
   "roster": [
@@ -27847,7 +28340,7 @@
     "salt": 0.3
    },
    "CH6-SER": {
-    "salt": 0.3
+    "salt": 0
    },
    "CH6-SET": {
     "salt": -0.15
@@ -28141,6 +28634,18 @@
      }
     ]
    },
+   "ricejelly": {
+    "kind": "live quote",
+    "quotedOn": "2026-12-18",
+    "supplier": "SM4-KEP",
+    "tiers": [
+     {
+      "note": "RM10/unit. His word of 18 Dec 2026: RM70 for 7, from rice's supplier.",
+      "qty": 7,
+      "total": 70
+     }
+    ]
+   },
    "salt": {
     "kind": "live quote",
     "quotedOn": "2026-11-28",
@@ -28160,18 +28665,6 @@
       "note": "RM52/unit. His word of 28 Nov 2026.",
       "qty": 50,
       "total": 2600
-     }
-    ]
-   },
-   "ricejelly": {
-    "kind": "live quote",
-    "quotedOn": "2026-12-18",
-    "supplier": "SM4-KEP",
-    "tiers": [
-     {
-      "note": "RM10/unit. His word of 18 Dec 2026: RM70 for 7, from rice's supplier.",
-      "qty": 7,
-      "total": 70
      }
     ]
    }
@@ -28197,13 +28690,13 @@
     "kind": "latestCogs",
     "note": "His settled rule of 05 Oct 2026, every book alike: COGS a unit is the latest purchase entry's quote plus its trip freight, over its units (the position engine's latestCogs; no freight typed counts as nought). The floor is that times the size and nothing else: no leak, no delivery, no time. The leak is still measured and reported, and the stack's after-leak figure is printed beside the floor as information only."
    },
-   "salt": {
-    "kind": "latestCogs",
-    "note": "His settled rule of 05 Oct 2026, every book alike: COGS a unit is the latest purchase entry's quote plus its trip freight, over its units (the position engine's latestCogs; no freight typed counts as nought). The floor is that times the size and nothing else: no leak, no delivery, no time. The leak is still measured and reported, and the stack's after-leak figure is printed beside the floor as information only."
-   },
    "ricejelly": {
     "kind": "latestCogs",
     "note": "His settled rule of 05 Oct 2026, every book alike: COGS off the latest purchase, quote plus trip freight over its units; the floor is that times the size and nothing else."
+   },
+   "salt": {
+    "kind": "latestCogs",
+    "note": "His settled rule of 05 Oct 2026, every book alike: COGS a unit is the latest purchase entry's quote plus its trip freight, over its units (the position engine's latestCogs; no freight typed counts as nought). The floor is that times the size and nothing else: no leak, no delivery, no time. The leak is still measured and reported, and the stack's after-leak figure is printed beside the floor as information only."
    }
   },
   "PRICE_SET": {
@@ -28227,16 +28720,16 @@
     "hide": [],
     "prices": {}
    },
+   "ricejelly": {
+    "hide": [],
+    "prices": {}
+   },
    "salt": {
     "hide": [
      3.5,
      4.5
     ],
     "prices": {}
-   },
-   "ricejelly": {
-    "prices": {},
-    "hide": []
    }
   },
   "CASH_COUNT_RETIRED": {
@@ -28251,7 +28744,7 @@
     "note": "One-off; RM104/unit is an outlier."
    }
   ],
-  "QUEUE_COMMITTED": "2026-12-18T14:51:39.937Z",
+  "QUEUE_COMMITTED": "2026-12-19T10:01:33.214Z",
   "MARKET": {
    "salt": {
     "anchors": [
@@ -28292,7 +28785,7 @@
     {
      "id": "cust:cadence:salt",
      "sev": "watch",
-     "title": "17 customers are past their own habit on salt"
+     "title": "16 customers are past their own habit on salt"
     },
     {
      "id": "cust:cadence:oil",
@@ -28312,7 +28805,7 @@
     {
      "id": "int:underfloor",
      "sev": "watch",
-     "title": "11 recent sales sit under the ladder's floor at today's cost"
+     "title": "2 recent sales sit under the ladder's floor at today's cost"
     },
     {
      "id": "rhythm:weekend:salt",
@@ -28327,7 +28820,7 @@
     {
      "id": "upkeep:shrink:salt",
      "sev": "watch",
-     "title": "The unexplained plug runs at 10.4% of everything handled"
+     "title": "The unexplained plug runs at 11.7% of everything handled"
     },
     {
      "id": "parity:uncounted:ricejelly",
@@ -28337,7 +28830,7 @@
     {
      "id": "promo:revive:salt",
      "sev": "note",
-     "title": "Three messages are worth about RM 422 on salt"
+     "title": "Three messages are worth about RM 833 on salt"
     },
     {
      "id": "dup:CS6-BS-R:2026-09-16:2026-09-19:420",
@@ -28347,7 +28840,7 @@
     {
      "id": "promo:revive:oil",
      "sev": "note",
-     "title": "Three messages are worth about RM 220 on oil"
+     "title": "Three messages are worth about RM 205 on oil"
     },
     {
      "id": "dup:CZ5-TM:2026-11-19:2026-11-20:190",
@@ -28498,11 +28991,6 @@
      "id": "rhythm:restock:salt",
      "sev": "note",
      "title": "The next fortnight looks ordinary, so buy at the desk's rate"
-    },
-    {
-     "id": "parity:declared:ricejelly",
-     "sev": "note",
-     "title": "Rice Jelly 100 is declared but has nothing on the books"
     }
    ],
    "profileOf": {
@@ -29501,32 +29989,15 @@
       "rare": false
      }
     },
-    "CA4-DAM": {
-     "salt": {
-      "name": "small and often",
-      "orders": 12,
-      "tenureDays": 160,
-      "sinceLastDays": 117,
-      "perMonth": 2.28,
-      "unitsPerMonth": 1.71,
-      "smallShare": 0.92,
-      "bigShare": 0,
-      "frequent": true,
-      "small": true,
-      "bigger": false,
-      "loyal": false,
-      "rare": true
-     }
-    },
     "CF5-WM": {
      "salt": {
       "name": "small and rare",
-      "orders": 6,
+      "orders": 7,
       "tenureDays": 108,
-      "sinceLastDays": 6,
-      "perMonth": 1.69,
-      "unitsPerMonth": 2.25,
-      "smallShare": 0.67,
+      "sinceLastDays": 0,
+      "perMonth": 1.97,
+      "unitsPerMonth": 2.54,
+      "smallShare": 0.71,
       "bigShare": 0,
       "frequent": false,
       "small": true,
@@ -29548,6 +30019,55 @@
       "bigger": true,
       "loyal": false,
       "rare": false
+     }
+    },
+    "CE5-SA": {
+     "salt": {
+      "name": "small and rare",
+      "orders": 5,
+      "tenureDays": 104,
+      "sinceLastDays": 49,
+      "perMonth": 1.46,
+      "unitsPerMonth": 2.05,
+      "smallShare": 0.6,
+      "bigShare": 0,
+      "frequent": false,
+      "small": true,
+      "bigger": false,
+      "loyal": false,
+      "rare": false
+     },
+     "rice": {
+      "name": "occasional mid",
+      "orders": 2,
+      "tenureDays": 82,
+      "sinceLastDays": 75,
+      "perMonth": 0.74,
+      "unitsPerMonth": 1.11,
+      "smallShare": 0.5,
+      "bigShare": 0,
+      "frequent": false,
+      "small": false,
+      "bigger": false,
+      "loyal": false,
+      "rare": true
+     }
+    },
+    "CA4-DAM": {
+     "salt": {
+      "name": "small and often",
+      "orders": 12,
+      "tenureDays": 160,
+      "sinceLastDays": 117,
+      "perMonth": 2.28,
+      "unitsPerMonth": 1.71,
+      "smallShare": 0.92,
+      "bigShare": 0,
+      "frequent": true,
+      "small": true,
+      "bigger": false,
+      "loyal": false,
+      "rare": true
      }
     },
     "CH6-SET": {
@@ -29585,14 +30105,29 @@
     "CH6-CK": {
      "oil": {
       "name": "large and regular",
-      "orders": 2,
+      "orders": 3,
       "tenureDays": 6,
-      "sinceLastDays": 2,
-      "perMonth": 2.03,
-      "unitsPerMonth": 40.59,
+      "sinceLastDays": 1,
+      "perMonth": 3.04,
+      "unitsPerMonth": 71.03,
       "smallShare": 0,
       "bigShare": 1,
       "frequent": true,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": false
+     },
+     "candy": {
+      "name": "one-off",
+      "orders": 1,
+      "tenureDays": 1,
+      "sinceLastDays": 1,
+      "perMonth": 1.01,
+      "unitsPerMonth": 5.07,
+      "smallShare": 0,
+      "bigShare": 1,
+      "frequent": false,
       "small": false,
       "bigger": true,
       "loyal": false,
@@ -29663,6 +30198,53 @@
       "rare": false
      }
     },
+    "CA6-TBC": {
+     "salt": {
+      "name": "small and often",
+      "orders": 4,
+      "tenureDays": 10,
+      "sinceLastDays": 0,
+      "perMonth": 4.06,
+      "unitsPerMonth": 5.07,
+      "smallShare": 0.75,
+      "bigShare": 0,
+      "frequent": true,
+      "small": true,
+      "bigger": false,
+      "loyal": false,
+      "rare": false
+     },
+     "rice": {
+      "name": "large and regular",
+      "orders": 2,
+      "tenureDays": 10,
+      "sinceLastDays": 9,
+      "perMonth": 2.03,
+      "unitsPerMonth": 14.21,
+      "smallShare": 0,
+      "bigShare": 1,
+      "frequent": true,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": false
+     },
+     "ricejelly": {
+      "name": "one-off",
+      "orders": 1,
+      "tenureDays": 0,
+      "sinceLastDays": 0,
+      "perMonth": 1.01,
+      "unitsPerMonth": 7.1,
+      "smallShare": 0,
+      "bigShare": 1,
+      "frequent": false,
+      "small": false,
+      "bigger": true,
+      "loyal": false,
+      "rare": false
+     }
+    },
     "CR4-PJ": {
      "salt": {
       "name": "one-off",
@@ -29676,38 +30258,6 @@
       "frequent": false,
       "small": false,
       "bigger": true,
-      "loyal": false,
-      "rare": true
-     }
-    },
-    "CE5-SA": {
-     "salt": {
-      "name": "small and rare",
-      "orders": 5,
-      "tenureDays": 104,
-      "sinceLastDays": 49,
-      "perMonth": 1.46,
-      "unitsPerMonth": 2.05,
-      "smallShare": 0.6,
-      "bigShare": 0,
-      "frequent": false,
-      "small": true,
-      "bigger": false,
-      "loyal": false,
-      "rare": false
-     },
-     "rice": {
-      "name": "occasional mid",
-      "orders": 2,
-      "tenureDays": 82,
-      "sinceLastDays": 75,
-      "perMonth": 0.74,
-      "unitsPerMonth": 1.11,
-      "smallShare": 0.5,
-      "bigShare": 0,
-      "frequent": false,
-      "small": false,
-      "bigger": false,
       "loyal": false,
       "rare": true
      }
@@ -29789,38 +30339,6 @@
       "bigger": true,
       "loyal": false,
       "rare": true
-     }
-    },
-    "CA6-TBC": {
-     "salt": {
-      "name": "small and often",
-      "orders": 3,
-      "tenureDays": 10,
-      "sinceLastDays": 6,
-      "perMonth": 3.04,
-      "unitsPerMonth": 3.04,
-      "smallShare": 1,
-      "bigShare": 0,
-      "frequent": true,
-      "small": true,
-      "bigger": false,
-      "loyal": false,
-      "rare": false
-     },
-     "rice": {
-      "name": "large and regular",
-      "orders": 2,
-      "tenureDays": 10,
-      "sinceLastDays": 9,
-      "perMonth": 2.03,
-      "unitsPerMonth": 14.21,
-      "smallShare": 0,
-      "bigShare": 1,
-      "frequent": true,
-      "small": false,
-      "bigger": true,
-      "loyal": false,
-      "rare": false
      }
     },
     "CG5-SB": {
@@ -30485,57 +31003,57 @@
    },
    "byProduct": {
     "salt": {
-     "stockCost": 33.6,
-     "replCost": 67.2,
+     "stockCost": 41.3333,
+     "replCost": 41.33,
      "floors": {
       "1": {
-       "floor": 80
+       "floor": 50
       },
       "2": {
-       "floor": 160
+       "floor": 100
       },
       "3": {
-       "floor": 235
+       "floor": 145
       },
       "4": {
-       "floor": 315
+       "floor": 195
       },
       "5": {
-       "floor": 395
+       "floor": 240
       },
       "0.5": {
-       "floor": 40
+       "floor": 25
       },
       "1.5": {
-       "floor": 120
+       "floor": 75
       },
       "2.5": {
-       "floor": 200
+       "floor": 120
       },
       "6.25": {
-       "floor": 490
+       "floor": 300
       },
       "12.5": {
-       "floor": 980
+       "floor": 600
       }
      },
      "inputs": {
       "cost": {
        "nrs": {
-        "share": 0.159273,
-        "shortfall": 136.09,
-        "gifts": 25.89,
+        "share": 0.15324,
+        "shortfall": 136.34,
+        "gifts": 31.14,
         "writtenOff": 8,
-        "paid": 904.67,
-        "at": "2026-12-18",
+        "paid": 941.92,
+        "at": "2026-12-19",
         "by": "count"
        },
        "credit": {
-        "share": 0.001316,
-        "days": 1.2,
-        "rows": 335,
+        "share": 0.001279,
+        "days": 1.17,
+        "rows": 341,
         "rate": 0.4,
-        "by": "2026-12-18"
+        "by": "2026-12-19"
        },
        "prod": "salt",
        "lockOn": false,
@@ -30562,10 +31080,10 @@
          "why": "RE-LOCKED v244 on the same 28 Jul lot, at the 06 Aug count. The lot has not changed; what changed is the leak behind it and the attribution in front of it. The 33.14 count took the observed rate from 16.19% to 18.87%, and SHRINK_ATTRIB went to 1, so the whole leak is now carried in the price and nothing is absorbed. Effective cost RM53.19 to RM60.01. These numbers are the unlocked path’s own output, captured rather than hand-computed: the lock was deleted, pxCost() run fresh at attrib 1, and the result written back here. Absorbed is 0 by definition at full attribution."
         },
         "cur": {
-         "qty": 50,
-         "total": 1680,
-         "rate": 33.6,
-         "date": "2026-12-18",
+         "qty": 37.5,
+         "total": 1550,
+         "rate": 41.3333,
+         "date": "2026-12-19",
          "sup": "SD4-KB"
         },
         "days": 135,
@@ -30596,23 +31114,23 @@
         "shrink": null
        },
        "lot": {
-        "qty": 50,
-        "total": 1680,
-        "rate": 33.6,
-        "date": "2026-12-18",
+        "qty": 37.5,
+        "total": 1550,
+        "rate": 41.3333,
+        "date": "2026-12-19",
         "sup": "SD4-KB"
        },
-       "meanLot": 22.30392156862745,
+       "meanLot": 21.69811320754717,
        "quoteRate": 56,
-       "repl": 35.77,
+       "repl": 44.67,
        "freightRate": 1.8965,
        "leak": {
-        "ratio": 0.1166,
-        "leak": 13,
-        "sold": 111.5,
+        "ratio": 0.1319,
+        "leak": 14.25,
+        "sold": 108,
         "cycles": 3,
-        "from": "2026-12-09",
-        "to": "2026-12-18"
+        "from": "2026-12-10",
+        "to": "2026-12-19"
        },
        "costRule": {
         "kind": "latestCogs",
@@ -30620,11 +31138,11 @@
        },
        "latest": {
         "rid": "p097",
-        "date": "2026-12-18",
-        "quote": 1680,
+        "date": "2026-12-19",
+        "quote": 1550,
         "freight": 0,
-        "units": 25,
-        "rate": 67.2
+        "units": 37.5,
+        "rate": 41.3333
        },
        "costBasis": {
         "freightPerTrip": {
@@ -30634,15 +31152,15 @@
          "rm": 0
         },
         "deliveredShare": {
-         "v": 0.44528301886792454
+         "v": 0.4473684210526316
         }
        },
        "attrib": 1,
-       "shrinkRate": 0.08721138356899946,
+       "shrinkRate": 0.08646782901141693,
        "avgDel": {
-        "n": 392,
-        "kg": 971.31,
-        "mean": 2.4778
+        "n": 393,
+        "kg": 973.31,
+        "mean": 2.4766
        }
       },
       "policy": {
@@ -30921,11 +31439,11 @@
        "dynamic": {
         "day": "2026-12-19",
         "on": true,
-        "one": 136.86,
-        "f": 1.09488,
-        "blend": 682.44,
-        "n": 17,
-        "base": 121.86,
+        "one": 138.27,
+        "f": 1.10616,
+        "blend": 690.31,
+        "n": 16,
+        "base": 123.27,
         "pace": 1.6141,
         "demand": 15,
         "cover": 4.1,
@@ -30964,7 +31482,7 @@
       {
        "q": 0.5,
        "prices": [
-        40,
+        25,
         75
        ],
        "fixed": false,
@@ -30973,8 +31491,8 @@
       {
        "q": 1,
        "prices": [
-        80,
-        135
+        50,
+        140
        ],
        "fixed": false,
        "drift": true
@@ -30982,7 +31500,7 @@
       {
        "q": 1.5,
        "prices": [
-        120,
+        75,
         195
        ],
        "fixed": false,
@@ -30991,8 +31509,8 @@
       {
        "q": 2,
        "prices": [
-        160,
-        245
+        100,
+        250
        ],
        "fixed": false,
        "drift": true
@@ -31000,7 +31518,7 @@
       {
        "q": 2.5,
        "prices": [
-        200,
+        120,
         300
        ],
        "fixed": false,
@@ -31009,7 +31527,7 @@
       {
        "q": 3,
        "prices": [
-        235,
+        145,
         350
        ],
        "fixed": false,
@@ -31018,8 +31536,8 @@
       {
        "q": 3.5,
        "prices": [
-        275,
-        395
+        170,
+        400
        ],
        "fixed": false,
        "drift": true
@@ -31027,8 +31545,8 @@
       {
        "q": 4,
        "prices": [
-        315,
-        440
+        195,
+        445
        ],
        "fixed": false,
        "drift": true
@@ -31036,8 +31554,8 @@
       {
        "q": 4.5,
        "prices": [
-        355,
-        485
+        215,
+        490
        ],
        "fixed": false,
        "drift": true
@@ -31045,8 +31563,8 @@
       {
        "q": 5,
        "prices": [
-        395,
-        530
+        240,
+        535
        ],
        "fixed": false,
        "drift": true
@@ -31054,8 +31572,8 @@
       {
        "q": 6.25,
        "prices": [
-        490,
-        635
+        300,
+        640
        ],
        "fixed": false,
        "drift": true
@@ -31063,8 +31581,8 @@
       {
        "q": 12.5,
        "prices": [
-        980,
-        1090
+        600,
+        1105
        ],
        "fixed": false,
        "drift": true
@@ -31110,7 +31628,7 @@
        ],
        [
         12.5,
-        840
+        750
        ]
       ],
       "CS6-BS": [
@@ -31120,7 +31638,7 @@
        ],
        [
         1,
-        120
+        125
        ],
        [
         1.5,
@@ -31128,7 +31646,7 @@
        ],
        [
         2,
-        220
+        225
        ],
        [
         2.5,
@@ -31140,19 +31658,19 @@
        ],
        [
         4,
-        395
+        400
        ],
        [
         5,
-        480
+        485
        ],
        [
         6.25,
-        575
+        580
        ],
        [
         12.5,
-        1005
+        1010
        ]
       ],
       "CS6-PER": [
@@ -31162,7 +31680,7 @@
        ],
        [
         1,
-        125
+        130
        ],
        [
         1.5,
@@ -31170,7 +31688,7 @@
        ],
        [
         2,
-        230
+        235
        ],
        [
         2.5,
@@ -31182,19 +31700,19 @@
        ],
        [
         4,
-        415
+        420
        ],
        [
         5,
-        505
+        510
        ],
        [
         6.25,
-        605
+        610
        ],
        [
         12.5,
-        1045
+        1055
        ]
       ],
       "CE4-CHE": [
@@ -31204,7 +31722,7 @@
        ],
        [
         1,
-        110
+        115
        ],
        [
         1.5,
@@ -31216,7 +31734,7 @@
        ],
        [
         2.5,
-        245
+        250
        ],
        [
         3,
@@ -31224,7 +31742,7 @@
        ],
        [
         4,
-        365
+        370
        ],
        [
         5,
@@ -31232,21 +31750,21 @@
        ],
        [
         6.25,
-        530
+        540
        ],
        [
         12.5,
-        955
+        940
        ]
       ],
       "CK4-SEN": [
        [
         0.5,
-        65
+        70
        ],
        [
         1,
-        125
+        130
        ],
        [
         1.5,
@@ -31266,19 +31784,19 @@
        ],
        [
         4,
-        410
+        415
        ],
        [
         5,
-        495
+        500
        ],
        [
         6.25,
-        595
+        600
        ],
        [
         12.5,
-        1030
+        1040
        ]
       ],
       "CM4-MK": [
@@ -31288,7 +31806,7 @@
        ],
        [
         1,
-        145
+        150
        ],
        [
         1.5,
@@ -31296,7 +31814,7 @@
        ],
        [
         2,
-        260
+        265
        ],
        [
         2.5,
@@ -31304,23 +31822,23 @@
        ],
        [
         3,
-        370
+        375
        ],
        [
         4,
-        470
+        475
        ],
        [
         5,
-        565
+        570
        ],
        [
         6.25,
-        680
+        685
        ],
        [
         12.5,
-        1165
+        1180
        ]
       ],
       "CZ4-MK": [
@@ -31338,7 +31856,7 @@
        ],
        [
         2,
-        215
+        220
        ],
        [
         2.5,
@@ -31350,7 +31868,7 @@
        ],
        [
         4,
-        390
+        395
        ],
        [
         5,
@@ -31358,7 +31876,7 @@
        ],
        [
         6.25,
-        565
+        570
        ],
        [
         12.5,
@@ -31384,7 +31902,7 @@
        ],
        [
         2.5,
-        250
+        255
        ],
        [
         3,
@@ -31392,19 +31910,19 @@
        ],
        [
         4,
-        375
+        380
        ],
        [
         5,
-        450
+        455
        ],
        [
         6.25,
-        540
+        545
        ],
        [
         12.5,
-        965
+        950
        ]
       ],
       "CZ5-TM": [
@@ -31414,7 +31932,7 @@
        ],
        [
         1,
-        120
+        125
        ],
        [
         1.5,
@@ -31422,7 +31940,7 @@
        ],
        [
         2,
-        220
+        225
        ],
        [
         2.5,
@@ -31434,19 +31952,19 @@
        ],
        [
         4,
-        395
+        400
        ],
        [
         5,
-        480
+        485
        ],
        [
         6.25,
-        575
+        580
        ],
        [
         12.5,
-        1005
+        1010
        ]
       ],
       "CA2-SEN": [
@@ -31488,7 +32006,7 @@
        ],
        [
         12.5,
-        840
+        750
        ]
       ],
       "CN3-WM": [
@@ -31498,7 +32016,7 @@
        ],
        [
         1,
-        145
+        150
        ],
        [
         1.5,
@@ -31506,7 +32024,7 @@
        ],
        [
         2,
-        260
+        265
        ],
        [
         2.5,
@@ -31514,23 +32032,23 @@
        ],
        [
         3,
-        370
+        375
        ],
        [
         4,
-        470
+        475
        ],
        [
         5,
-        565
+        570
        ],
        [
         6.25,
-        680
+        685
        ],
        [
         12.5,
-        1165
+        1180
        ]
       ],
       "CR3-DAM": [
@@ -31540,7 +32058,7 @@
        ],
        [
         1,
-        145
+        150
        ],
        [
         1.5,
@@ -31548,7 +32066,7 @@
        ],
        [
         2,
-        260
+        265
        ],
        [
         2.5,
@@ -31556,23 +32074,23 @@
        ],
        [
         3,
-        370
+        375
        ],
        [
         4,
-        470
+        475
        ],
        [
         5,
-        565
+        570
        ],
        [
         6.25,
-        680
+        685
        ],
        [
         12.5,
-        1165
+        1180
        ]
       ],
       "CA7-AMP": [
@@ -31582,7 +32100,7 @@
        ],
        [
         1,
-        145
+        150
        ],
        [
         1.5,
@@ -31590,7 +32108,7 @@
        ],
        [
         2,
-        260
+        265
        ],
        [
         2.5,
@@ -31598,23 +32116,23 @@
        ],
        [
         3,
-        370
+        375
        ],
        [
         4,
-        470
+        475
        ],
        [
         5,
-        565
+        570
        ],
        [
         6.25,
-        680
+        685
        ],
        [
         12.5,
-        1165
+        1180
        ]
       ],
       "CD4-DAM": [
@@ -31624,7 +32142,7 @@
        ],
        [
         1,
-        120
+        125
        ],
        [
         1.5,
@@ -31632,7 +32150,7 @@
        ],
        [
         2,
-        220
+        225
        ],
        [
         2.5,
@@ -31644,22 +32162,610 @@
        ],
        [
         4,
+        400
+       ],
+       [
+        5,
+        485
+       ],
+       [
+        6.25,
+        580
+       ],
+       [
+        12.5,
+        1010
+       ]
+      ],
+      "CI5-PER": [
+       [
+        0.5,
+        70
+       ],
+       [
+        1,
+        135
+       ],
+       [
+        1.5,
+        185
+       ],
+       [
+        2,
+        240
+       ],
+       [
+        2.5,
+        290
+       ],
+       [
+        3,
+        335
+       ],
+       [
+        4,
+        430
+       ],
+       [
+        5,
+        515
+       ],
+       [
+        6.25,
+        620
+       ],
+       [
+        12.5,
+        1070
+       ]
+      ],
+      "CE4-AD": [
+       [
+        0.5,
+        65
+       ],
+       [
+        1,
+        120
+       ],
+       [
+        1.5,
+        170
+       ],
+       [
+        2,
+        220
+       ],
+       [
+        2.5,
+        265
+       ],
+       [
+        3,
+        310
+       ],
+       [
+        4,
         395
        ],
        [
         5,
-        480
+        475
        ],
        [
         6.25,
-        575
+        570
        ],
        [
         12.5,
-        1005
+        995
        ]
       ],
-      "CI5-PER": [
+      "CC9-OKR": [
+       [
+        0.5,
+        55
+       ],
+       [
+        1,
+        100
+       ],
+       [
+        1.5,
+        140
+       ],
+       [
+        2,
+        180
+       ],
+       [
+        2.5,
+        220
+       ],
+       [
+        3,
+        255
+       ],
+       [
+        4,
+        325
+       ],
+       [
+        5,
+        390
+       ],
+       [
+        6.25,
+        470
+       ],
+       [
+        12.5,
+        825
+       ]
+      ],
+      "CH4-KS": [
+       [
+        0.5,
+        65
+       ],
+       [
+        1,
+        125
+       ],
+       [
+        1.5,
+        175
+       ],
+       [
+        2,
+        225
+       ],
+       [
+        2.5,
+        270
+       ],
+       [
+        3,
+        315
+       ],
+       [
+        4,
+        400
+       ],
+       [
+        5,
+        485
+       ],
+       [
+        6.25,
+        580
+       ],
+       [
+        12.5,
+        1010
+       ]
+      ],
+      "CM4-SK": [
+       [
+        0.5,
+        60
+       ],
+       [
+        1,
+        110
+       ],
+       [
+        1.5,
+        155
+       ],
+       [
+        2,
+        200
+       ],
+       [
+        2.5,
+        245
+       ],
+       [
+        3,
+        280
+       ],
+       [
+        4,
+        360
+       ],
+       [
+        5,
+        435
+       ],
+       [
+        6.25,
+        520
+       ],
+       [
+        12.5,
+        910
+       ]
+      ],
+      "CI4-OKR": [
+       [
+        0.5,
+        60
+       ],
+       [
+        1,
+        110
+       ],
+       [
+        1.5,
+        155
+       ],
+       [
+        2,
+        205
+       ],
+       [
+        2.5,
+        245
+       ],
+       [
+        3,
+        285
+       ],
+       [
+        4,
+        365
+       ],
+       [
+        5,
+        440
+       ],
+       [
+        6.25,
+        530
+       ],
+       [
+        12.5,
+        925
+       ]
+      ],
+      "CB8-SEG": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        145
+       ],
+       [
+        1.5,
+        200
+       ],
+       [
+        2,
+        260
+       ],
+       [
+        2.5,
+        315
+       ],
+       [
+        3,
+        365
+       ],
+       [
+        4,
+        465
+       ],
+       [
+        5,
+        560
+       ],
+       [
+        6.25,
+        670
+       ],
+       [
+        12.5,
+        1155
+       ]
+      ],
+      "CK5-PUD": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "CJ2-KUC": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "CM6-HCM": [
+       [
+        0.5,
+        95
+       ],
+       [
+        1,
+        180
+       ],
+       [
+        1.5,
+        250
+       ],
+       [
+        2,
+        320
+       ],
+       [
+        2.5,
+        385
+       ],
+       [
+        3,
+        445
+       ],
+       [
+        4,
+        565
+       ],
+       [
+        5,
+        675
+       ],
+       [
+        6.25,
+        810
+       ],
+       [
+        12.5,
+        1380
+       ]
+      ],
+      "CM6-PJ": [
+       [
+        0.5,
+        60
+       ],
+       [
+        1,
+        110
+       ],
+       [
+        1.5,
+        150
+       ],
+       [
+        2,
+        195
+       ],
+       [
+        2.5,
+        240
+       ],
+       [
+        3,
+        280
+       ],
+       [
+        4,
+        355
+       ],
+       [
+        5,
+        425
+       ],
+       [
+        6.25,
+        515
+       ],
+       [
+        12.5,
+        900
+       ]
+      ],
+      "CF5-WM": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "CE5-SA": [
+       [
+        0.5,
+        65
+       ],
+       [
+        1,
+        120
+       ],
+       [
+        1.5,
+        170
+       ],
+       [
+        2,
+        220
+       ],
+       [
+        2.5,
+        265
+       ],
+       [
+        3,
+        310
+       ],
+       [
+        4,
+        395
+       ],
+       [
+        5,
+        475
+       ],
+       [
+        6.25,
+        570
+       ],
+       [
+        12.5,
+        995
+       ]
+      ],
+      "CA4-DAM": [
+       [
+        0.5,
+        80
+       ],
+       [
+        1,
+        150
+       ],
+       [
+        1.5,
+        210
+       ],
+       [
+        2,
+        265
+       ],
+       [
+        2.5,
+        320
+       ],
+       [
+        3,
+        375
+       ],
+       [
+        4,
+        475
+       ],
+       [
+        5,
+        570
+       ],
+       [
+        6.25,
+        685
+       ],
+       [
+        12.5,
+        1180
+       ]
+      ],
+      "CH6-SET": [
        [
         0.5,
         70
@@ -31678,552 +32784,6 @@
        ],
        [
         2.5,
-        290
-       ],
-       [
-        3,
-        335
-       ],
-       [
-        4,
-        425
-       ],
-       [
-        5,
-        510
-       ],
-       [
-        6.25,
-        615
-       ],
-       [
-        12.5,
-        1060
-       ]
-      ],
-      "CE4-AD": [
-       [
-        0.5,
-        65
-       ],
-       [
-        1,
-        120
-       ],
-       [
-        1.5,
-        170
-       ],
-       [
-        2,
-        215
-       ],
-       [
-        2.5,
-        265
-       ],
-       [
-        3,
-        310
-       ],
-       [
-        4,
-        390
-       ],
-       [
-        5,
-        475
-       ],
-       [
-        6.25,
-        565
-       ],
-       [
-        12.5,
-        995
-       ]
-      ],
-      "CC9-OKR": [
-       [
-        0.5,
-        50
-       ],
-       [
-        1,
-        100
-       ],
-       [
-        1.5,
-        140
-       ],
-       [
-        2,
-        180
-       ],
-       [
-        2.5,
-        215
-       ],
-       [
-        3,
-        255
-       ],
-       [
-        4,
-        320
-       ],
-       [
-        5,
-        390
-       ],
-       [
-        6.25,
-        465
-       ],
-       [
-        12.5,
-        820
-       ]
-      ],
-      "CH4-KS": [
-       [
-        0.5,
-        65
-       ],
-       [
-        1,
-        120
-       ],
-       [
-        1.5,
-        175
-       ],
-       [
-        2,
-        220
-       ],
-       [
-        2.5,
-        270
-       ],
-       [
-        3,
-        315
-       ],
-       [
-        4,
-        395
-       ],
-       [
-        5,
-        480
-       ],
-       [
-        6.25,
-        575
-       ],
-       [
-        12.5,
-        1005
-       ]
-      ],
-      "CM4-SK": [
-       [
-        0.5,
-        55
-       ],
-       [
-        1,
-        110
-       ],
-       [
-        1.5,
-        155
-       ],
-       [
-        2,
-        200
-       ],
-       [
-        2.5,
-        240
-       ],
-       [
-        3,
-        280
-       ],
-       [
-        4,
-        355
-       ],
-       [
-        5,
-        430
-       ],
-       [
-        6.25,
-        515
-       ],
-       [
-        12.5,
-        940
-       ]
-      ],
-      "CI4-OKR": [
-       [
-        0.5,
-        55
-       ],
-       [
-        1,
-        110
-       ],
-       [
-        1.5,
-        155
-       ],
-       [
-        2,
-        200
-       ],
-       [
-        2.5,
-        245
-       ],
-       [
-        3,
-        285
-       ],
-       [
-        4,
-        360
-       ],
-       [
-        5,
-        440
-       ],
-       [
-        6.25,
-        525
-       ],
-       [
-        12.5,
-        945
-       ]
-      ],
-      "CB8-SEG": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        140
-       ],
-       [
-        1.5,
-        200
-       ],
-       [
-        2,
-        255
-       ],
-       [
-        2.5,
-        310
-       ],
-       [
-        3,
-        365
-       ],
-       [
-        4,
-        460
-       ],
-       [
-        5,
-        555
-       ],
-       [
-        6.25,
-        665
-       ],
-       [
-        12.5,
-        1140
-       ]
-      ],
-      "CK5-PUD": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        135
-       ],
-       [
-        1.5,
-        195
-       ],
-       [
-        2,
-        245
-       ],
-       [
-        2.5,
-        300
-       ],
-       [
-        3,
-        350
-       ],
-       [
-        4,
-        440
-       ],
-       [
-        5,
-        530
-       ],
-       [
-        6.25,
-        635
-       ],
-       [
-        12.5,
-        1090
-       ]
-      ],
-      "CJ2-KUC": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        135
-       ],
-       [
-        1.5,
-        195
-       ],
-       [
-        2,
-        245
-       ],
-       [
-        2.5,
-        300
-       ],
-       [
-        3,
-        350
-       ],
-       [
-        4,
-        440
-       ],
-       [
-        5,
-        530
-       ],
-       [
-        6.25,
-        635
-       ],
-       [
-        12.5,
-        1090
-       ]
-      ],
-      "CM6-HCM": [
-       [
-        0.5,
-        95
-       ],
-       [
-        1,
-        175
-       ],
-       [
-        1.5,
-        250
-       ],
-       [
-        2,
-        315
-       ],
-       [
-        2.5,
-        380
-       ],
-       [
-        3,
-        440
-       ],
-       [
-        4,
-        560
-       ],
-       [
-        5,
-        670
-       ],
-       [
-        6.25,
-        800
-       ],
-       [
-        12.5,
-        1365
-       ]
-      ],
-      "CM6-PJ": [
-       [
-        0.5,
-        55
-       ],
-       [
-        1,
-        105
-       ],
-       [
-        1.5,
-        150
-       ],
-       [
-        2,
-        195
-       ],
-       [
-        2.5,
-        235
-       ],
-       [
-        3,
-        280
-       ],
-       [
-        4,
-        350
-       ],
-       [
-        5,
-        425
-       ],
-       [
-        6.25,
-        510
-       ],
-       [
-        12.5,
-        930
-       ]
-      ],
-      "CA4-DAM": [
-       [
-        0.5,
-        80
-       ],
-       [
-        1,
-        145
-       ],
-       [
-        1.5,
-        210
-       ],
-       [
-        2,
-        260
-       ],
-       [
-        2.5,
-        320
-       ],
-       [
-        3,
-        370
-       ],
-       [
-        4,
-        470
-       ],
-       [
-        5,
-        565
-       ],
-       [
-        6.25,
-        680
-       ],
-       [
-        12.5,
-        1165
-       ]
-      ],
-      "CF5-WM": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        135
-       ],
-       [
-        1.5,
-        195
-       ],
-       [
-        2,
-        245
-       ],
-       [
-        2.5,
-        300
-       ],
-       [
-        3,
-        350
-       ],
-       [
-        4,
-        440
-       ],
-       [
-        5,
-        530
-       ],
-       [
-        6.25,
-        635
-       ],
-       [
-        12.5,
-        1090
-       ]
-      ],
-      "CH6-SET": [
-       [
-        0.5,
-        70
-       ],
-       [
-        1,
-        125
-       ],
-       [
-        1.5,
-        185
-       ],
-       [
-        2,
-        230
-       ],
-       [
-        2.5,
         285
        ],
        [
@@ -32232,19 +32792,19 @@
        ],
        [
         4,
-        415
+        420
        ],
        [
         5,
-        505
+        510
        ],
        [
         6.25,
-        605
+        610
        ],
        [
         12.5,
-        1045
+        1055
        ]
       ],
       "CH6-CK": [
@@ -32254,7 +32814,7 @@
        ],
        [
         1,
-        145
+        150
        ],
        [
         1.5,
@@ -32262,7 +32822,7 @@
        ],
        [
         2,
-        260
+        265
        ],
        [
         2.5,
@@ -32270,23 +32830,23 @@
        ],
        [
         3,
-        370
+        375
        ],
        [
         4,
-        470
+        475
        ],
        [
         5,
-        565
+        570
        ],
        [
         6.25,
-        680
+        685
        ],
        [
         12.5,
-        1165
+        1180
        ]
       ],
       "CA5-BAN": [
@@ -32304,7 +32864,7 @@
        ],
        [
         2,
-        215
+        220
        ],
        [
         2.5,
@@ -32316,7 +32876,7 @@
        ],
        [
         4,
-        390
+        395
        ],
        [
         5,
@@ -32324,7 +32884,7 @@
        ],
        [
         6.25,
-        565
+        570
        ],
        [
         12.5,
@@ -32346,7 +32906,7 @@
        ],
        [
         2,
-        225
+        230
        ],
        [
         2.5,
@@ -32358,7 +32918,7 @@
        ],
        [
         4,
-        405
+        410
        ],
        [
         5,
@@ -32366,17 +32926,59 @@
        ],
        [
         6.25,
-        585
+        590
        ],
        [
         12.5,
-        1020
+        1025
+       ]
+      ],
+      "CA6-TBC": [
+       [
+        0.5,
+        80
+       ],
+       [
+        1,
+        150
+       ],
+       [
+        1.5,
+        210
+       ],
+       [
+        2,
+        265
+       ],
+       [
+        2.5,
+        320
+       ],
+       [
+        3,
+        375
+       ],
+       [
+        4,
+        475
+       ],
+       [
+        5,
+        570
+       ],
+       [
+        6.25,
+        685
+       ],
+       [
+        12.5,
+        1180
        ]
       ],
       "CR4-PJ": [
        [
         0.5,
-        55
+        60
        ],
        [
         1,
@@ -32392,7 +32994,7 @@
        ],
        [
         2.5,
-        240
+        245
        ],
        [
         3,
@@ -32400,22 +33002,22 @@
        ],
        [
         4,
-        355
+        360
        ],
        [
         5,
-        430
+        435
        ],
        [
         6.25,
-        515
+        520
        ],
        [
         12.5,
-        940
+        910
        ]
       ],
-      "CE5-SA": [
+      "CZ6-WM": [
        [
         0.5,
         65
@@ -32438,7 +33040,7 @@
        ],
        [
         3,
-        310
+        305
        ],
        [
         4,
@@ -32446,7 +33048,7 @@
        ],
        [
         5,
-        475
+        470
        ],
        [
         6.25,
@@ -32454,49 +33056,7 @@
        ],
        [
         12.5,
-        995
-       ]
-      ],
-      "CZ6-WM": [
-       [
-        0.5,
-        60
-       ],
-       [
-        1,
-        115
-       ],
-       [
-        1.5,
-        170
-       ],
-       [
-        2,
-        215
-       ],
-       [
-        2.5,
-        260
-       ],
-       [
-        3,
-        305
-       ],
-       [
-        4,
-        385
-       ],
-       [
-        5,
-        465
-       ],
-       [
-        6.25,
-        560
-       ],
-       [
-        12.5,
-        985
+        980
        ]
       ],
       "CS5-KLC": [
@@ -32506,7 +33066,7 @@
        ],
        [
         1,
-        145
+        150
        ],
        [
         1.5,
@@ -32514,73 +33074,31 @@
        ],
        [
         2,
-        270
+        275
        ],
        [
         2.5,
-        325
+        330
        ],
        [
         3,
-        380
+        385
        ],
        [
         4,
-        480
+        485
        ],
        [
         5,
-        580
+        585
        ],
        [
         6.25,
-        695
+        700
        ],
        [
         12.5,
-        1190
-       ]
-      ],
-      "CA6-TBC": [
-       [
-        0.5,
-        80
-       ],
-       [
-        1,
-        145
-       ],
-       [
-        1.5,
-        210
-       ],
-       [
-        2,
-        260
-       ],
-       [
-        2.5,
-        320
-       ],
-       [
-        3,
-        370
-       ],
-       [
-        4,
-        470
-       ],
-       [
-        5,
-        565
-       ],
-       [
-        6.25,
-        680
-       ],
-       [
-        12.5,
-        1165
+        1205
        ]
       ],
       "CG5-SB": [
@@ -32598,7 +33116,7 @@
        ],
        [
         2,
-        215
+        220
        ],
        [
         2.5,
@@ -32610,7 +33128,7 @@
        ],
        [
         4,
-        390
+        395
        ],
        [
         5,
@@ -32618,7 +33136,7 @@
        ],
        [
         6.25,
-        565
+        570
        ],
        [
         12.5,
@@ -32632,7 +33150,7 @@
        ],
        [
         1,
-        110
+        115
        ],
        [
         1.5,
@@ -32644,7 +33162,7 @@
        ],
        [
         2.5,
-        245
+        250
        ],
        [
         3,
@@ -32652,7 +33170,7 @@
        ],
        [
         4,
-        365
+        370
        ],
        [
         5,
@@ -32660,11 +33178,11 @@
        ],
        [
         6.25,
-        530
+        540
        ],
        [
         12.5,
-        955
+        940
        ]
       ],
       "CA6-BB": [
@@ -32674,7 +33192,7 @@
        ],
        [
         1,
-        145
+        150
        ],
        [
         1.5,
@@ -32682,7 +33200,7 @@
        ],
        [
         2,
-        260
+        265
        ],
        [
         2.5,
@@ -32690,23 +33208,23 @@
        ],
        [
         3,
-        370
+        375
        ],
        [
         4,
-        470
+        475
        ],
        [
         5,
-        565
+        570
        ],
        [
         6.25,
-        680
+        685
        ],
        [
         12.5,
-        1165
+        1180
        ]
       ],
       "CA6-CYB": [
@@ -32728,7 +33246,7 @@
        ],
        [
         2.5,
-        250
+        255
        ],
        [
         3,
@@ -32736,19 +33254,19 @@
        ],
        [
         4,
-        375
+        380
        ],
        [
         5,
-        450
+        455
        ],
        [
         6.25,
-        540
+        545
        ],
        [
         12.5,
-        965
+        950
        ]
       ],
       "CA3-KP": [
@@ -32758,7 +33276,7 @@
        ],
        [
         1,
-        135
+        140
        ],
        [
         1.5,
@@ -32766,7 +33284,7 @@
        ],
        [
         2,
-        245
+        250
        ],
        [
         2.5,
@@ -32778,19 +33296,19 @@
        ],
        [
         4,
-        440
+        445
        ],
        [
         5,
-        530
+        535
        ],
        [
         6.25,
-        635
+        640
        ],
        [
         12.5,
-        1090
+        1105
        ]
       ],
       "CV3-DAM": [
@@ -32800,7 +33318,7 @@
        ],
        [
         1,
-        145
+        150
        ],
        [
         1.5,
@@ -32808,7 +33326,7 @@
        ],
        [
         2,
-        260
+        265
        ],
        [
         2.5,
@@ -32816,23 +33334,23 @@
        ],
        [
         3,
-        370
+        375
        ],
        [
         4,
-        470
+        475
        ],
        [
         5,
-        565
+        570
        ],
        [
         6.25,
-        680
+        685
        ],
        [
         12.5,
-        1165
+        1180
        ]
       ],
       "CM4-CHE": [
@@ -32842,515 +33360,11 @@
        ],
        [
         1,
-        150
+        155
        ],
        [
         1.5,
         215
-       ],
-       [
-        2,
-        270
-       ],
-       [
-        2.5,
-        330
-       ],
-       [
-        3,
-        385
-       ],
-       [
-        4,
-        490
-       ],
-       [
-        5,
-        585
-       ],
-       [
-        6.25,
-        700
-       ],
-       [
-        12.5,
-        1205
-       ]
-      ],
-      "CY4-KLC": [
-       [
-        0.5,
-        80
-       ],
-       [
-        1,
-        145
-       ],
-       [
-        1.5,
-        210
-       ],
-       [
-        2,
-        260
-       ],
-       [
-        2.5,
-        320
-       ],
-       [
-        3,
-        370
-       ],
-       [
-        4,
-        470
-       ],
-       [
-        5,
-        565
-       ],
-       [
-        6.25,
-        680
-       ],
-       [
-        12.5,
-        1165
-       ]
-      ],
-      "SS6-CK": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        135
-       ],
-       [
-        1.5,
-        195
-       ],
-       [
-        2,
-        245
-       ],
-       [
-        2.5,
-        300
-       ],
-       [
-        3,
-        350
-       ],
-       [
-        4,
-        440
-       ],
-       [
-        5,
-        530
-       ],
-       [
-        6.25,
-        635
-       ],
-       [
-        12.5,
-        1090
-       ]
-      ],
-      "CA4-SJ": [
-       [
-        0.5,
-        85
-       ],
-       [
-        1,
-        160
-       ],
-       [
-        1.5,
-        230
-       ],
-       [
-        2,
-        295
-       ],
-       [
-        2.5,
-        355
-       ],
-       [
-        3,
-        415
-       ],
-       [
-        4,
-        525
-       ],
-       [
-        5,
-        630
-       ],
-       [
-        6.25,
-        755
-       ],
-       [
-        12.5,
-        1290
-       ]
-      ],
-      "CH6-SER": [
-       [
-        0.5,
-        80
-       ],
-       [
-        1,
-        145
-       ],
-       [
-        1.5,
-        210
-       ],
-       [
-        2,
-        260
-       ],
-       [
-        2.5,
-        320
-       ],
-       [
-        3,
-        370
-       ],
-       [
-        4,
-        470
-       ],
-       [
-        5,
-        565
-       ],
-       [
-        6.25,
-        680
-       ],
-       [
-        12.5,
-        1165
-       ]
-      ],
-      "CA5-SEN": [
-       [
-        0.5,
-        70
-       ],
-       [
-        1,
-        130
-       ],
-       [
-        1.5,
-        190
-       ],
-       [
-        2,
-        240
-       ],
-       [
-        2.5,
-        295
-       ],
-       [
-        3,
-        340
-       ],
-       [
-        4,
-        430
-       ],
-       [
-        5,
-        520
-       ],
-       [
-        6.25,
-        625
-       ],
-       [
-        12.5,
-        1075
-       ]
-      ],
-      "CJ4-OKR": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        135
-       ],
-       [
-        1.5,
-        195
-       ],
-       [
-        2,
-        245
-       ],
-       [
-        2.5,
-        300
-       ],
-       [
-        3,
-        350
-       ],
-       [
-        4,
-        440
-       ],
-       [
-        5,
-        530
-       ],
-       [
-        6.25,
-        635
-       ],
-       [
-        12.5,
-        1090
-       ]
-      ],
-      "CH4-MAL": [
-       [
-        0.5,
-        60
-       ],
-       [
-        1,
-        115
-       ],
-       [
-        1.5,
-        170
-       ],
-       [
-        2,
-        215
-       ],
-       [
-        2.5,
-        260
-       ],
-       [
-        3,
-        305
-       ],
-       [
-        4,
-        385
-       ],
-       [
-        5,
-        465
-       ],
-       [
-        6.25,
-        560
-       ],
-       [
-        12.5,
-        985
-       ]
-      ],
-      "CD7-MK": [
-       [
-        0.5,
-        80
-       ],
-       [
-        1,
-        145
-       ],
-       [
-        1.5,
-        210
-       ],
-       [
-        2,
-        260
-       ],
-       [
-        2.5,
-        320
-       ],
-       [
-        3,
-        370
-       ],
-       [
-        4,
-        470
-       ],
-       [
-        5,
-        565
-       ],
-       [
-        6.25,
-        680
-       ],
-       [
-        12.5,
-        1165
-       ]
-      ],
-      "CH6-WM": [
-       [
-        0.5,
-        70
-       ],
-       [
-        1,
-        130
-       ],
-       [
-        1.5,
-        190
-       ],
-       [
-        2,
-        240
-       ],
-       [
-        2.5,
-        295
-       ],
-       [
-        3,
-        340
-       ],
-       [
-        4,
-        430
-       ],
-       [
-        5,
-        520
-       ],
-       [
-        6.25,
-        625
-       ],
-       [
-        12.5,
-        1075
-       ]
-      ],
-      "CN6-KB": [
-       [
-        0.5,
-        80
-       ],
-       [
-        1,
-        145
-       ],
-       [
-        1.5,
-        210
-       ],
-       [
-        2,
-        260
-       ],
-       [
-        2.5,
-        320
-       ],
-       [
-        3,
-        370
-       ],
-       [
-        4,
-        470
-       ],
-       [
-        5,
-        565
-       ],
-       [
-        6.25,
-        680
-       ],
-       [
-        12.5,
-        1165
-       ]
-      ],
-      "CN5-TAI": [
-       [
-        0.5,
-        60
-       ],
-       [
-        1,
-        115
-       ],
-       [
-        1.5,
-        170
-       ],
-       [
-        2,
-        215
-       ],
-       [
-        2.5,
-        260
-       ],
-       [
-        3,
-        305
-       ],
-       [
-        4,
-        385
-       ],
-       [
-        5,
-        465
-       ],
-       [
-        6.25,
-        560
-       ],
-       [
-        12.5,
-        985
-       ]
-      ],
-      "CH5-KLC": [
-       [
-        0.5,
-        80
-       ],
-       [
-        1,
-        150
-       ],
-       [
-        1.5,
-        220
        ],
        [
         2,
@@ -33362,7 +33376,7 @@
        ],
        [
         3,
-        390
+        385
        ],
        [
         4,
@@ -33370,7 +33384,7 @@
        ],
        [
         5,
-        595
+        590
        ],
        [
         6.25,
@@ -33378,136 +33392,10 @@
        ],
        [
         12.5,
-        1215
+        1220
        ]
       ],
-      "CR4-KB": [
-       [
-        0.5,
-        80
-       ],
-       [
-        1,
-        145
-       ],
-       [
-        1.5,
-        210
-       ],
-       [
-        2,
-        260
-       ],
-       [
-        2.5,
-        320
-       ],
-       [
-        3,
-        370
-       ],
-       [
-        4,
-        470
-       ],
-       [
-        5,
-        565
-       ],
-       [
-        6.25,
-        680
-       ],
-       [
-        12.5,
-        1165
-       ]
-      ],
-      "CS11-AMP": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        140
-       ],
-       [
-        1.5,
-        200
-       ],
-       [
-        2,
-        250
-       ],
-       [
-        2.5,
-        310
-       ],
-       [
-        3,
-        360
-       ],
-       [
-        4,
-        455
-       ],
-       [
-        5,
-        545
-       ],
-       [
-        6.25,
-        655
-       ],
-       [
-        12.5,
-        1125
-       ]
-      ],
-      "CD4-CS": [
-       [
-        0.5,
-        85
-       ],
-       [
-        1,
-        160
-       ],
-       [
-        1.5,
-        230
-       ],
-       [
-        2,
-        295
-       ],
-       [
-        2.5,
-        355
-       ],
-       [
-        3,
-        415
-       ],
-       [
-        4,
-        525
-       ],
-       [
-        5,
-        630
-       ],
-       [
-        6.25,
-        755
-       ],
-       [
-        12.5,
-        1290
-       ]
-      ],
-      "CA6-SET": [
+      "CY4-KLC": [
        [
         0.5,
         80
@@ -33518,53 +33406,11 @@
        ],
        [
         1.5,
-        215
-       ],
-       [
-        2,
-        270
-       ],
-       [
-        2.5,
-        330
-       ],
-       [
-        3,
-        385
-       ],
-       [
-        4,
-        490
-       ],
-       [
-        5,
-        585
-       ],
-       [
-        6.25,
-        700
-       ],
-       [
-        12.5,
-        1205
-       ]
-      ],
-      "CA5-KS": [
-       [
-        0.5,
-        80
-       ],
-       [
-        1,
-        145
-       ],
-       [
-        1.5,
         210
        ],
        [
         2,
-        260
+        265
        ],
        [
         2.5,
@@ -33572,68 +33418,26 @@
        ],
        [
         3,
-        370
+        375
        ],
        [
         4,
-        470
+        475
        ],
        [
         5,
-        565
+        570
        ],
        [
         6.25,
-        680
+        685
        ],
        [
         12.5,
-        1165
+        1180
        ]
       ],
-      "CR3-UK": [
-       [
-        0.5,
-        80
-       ],
-       [
-        1,
-        145
-       ],
-       [
-        1.5,
-        210
-       ],
-       [
-        2,
-        260
-       ],
-       [
-        2.5,
-        320
-       ],
-       [
-        3,
-        370
-       ],
-       [
-        4,
-        470
-       ],
-       [
-        5,
-        565
-       ],
-       [
-        6.25,
-        680
-       ],
-       [
-        12.5,
-        1165
-       ]
-      ],
-      "CR4-DAM": [
+      "SS6-CK": [
        [
         0.5,
         75
@@ -33644,7 +33448,7 @@
        ],
        [
         1.5,
-        200
+        195
        ],
        [
         2,
@@ -33652,79 +33456,205 @@
        ],
        [
         2.5,
-        310
+        300
        ],
        [
         3,
-        360
+        350
        ],
        [
         4,
-        455
+        445
        ],
        [
         5,
-        545
+        535
        ],
        [
         6.25,
-        655
+        640
        ],
        [
         12.5,
-        1125
+        1105
        ]
       ],
-      "CC2-TD": [
+      "CA4-SJ": [
        [
         0.5,
-        80
+        85
        ],
        [
         1,
-        145
+        165
        ],
        [
         1.5,
-        210
+        230
        ],
        [
         2,
-        260
+        300
        ],
        [
         2.5,
-        320
+        360
        ],
        [
         3,
-        370
+        415
        ],
        [
         4,
-        470
+        530
        ],
        [
         5,
-        565
+        635
        ],
        [
         6.25,
-        680
+        760
        ],
        [
         12.5,
-        1165
+        1305
        ]
       ],
-      "CR3-PUD": [
+      "CH6-SER": [
        [
         0.5,
-        60
+        75
        ],
        [
         1,
-        115
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "CA5-SEN": [
+       [
+        0.5,
+        70
+       ],
+       [
+        1,
+        135
+       ],
+       [
+        1.5,
+        190
+       ],
+       [
+        2,
+        245
+       ],
+       [
+        2.5,
+        295
+       ],
+       [
+        3,
+        340
+       ],
+       [
+        4,
+        435
+       ],
+       [
+        5,
+        525
+       ],
+       [
+        6.25,
+        630
+       ],
+       [
+        12.5,
+        1085
+       ]
+      ],
+      "CJ4-OKR": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "CH4-MAL": [
+       [
+        0.5,
+        65
+       ],
+       [
+        1,
+        120
        ],
        [
         1.5,
@@ -33736,7 +33666,7 @@
        ],
        [
         2.5,
-        260
+        265
        ],
        [
         3,
@@ -33744,113 +33674,29 @@
        ],
        [
         4,
-        385
+        390
        ],
        [
         5,
-        465
+        470
        ],
        [
         6.25,
-        560
+        565
        ],
        [
         12.5,
-        985
+        980
        ]
       ],
-      "CD7-SEG": [
-       [
-        0.5,
-        55
-       ],
-       [
-        1,
-        105
-       ],
-       [
-        1.5,
-        150
-       ],
-       [
-        2,
-        195
-       ],
-       [
-        2.5,
-        235
-       ],
-       [
-        3,
-        280
-       ],
-       [
-        4,
-        350
-       ],
-       [
-        5,
-        425
-       ],
-       [
-        6.25,
-        510
-       ],
-       [
-        12.5,
-        930
-       ]
-      ],
-      "CB7-BJ": [
-       [
-        0.5,
-        55
-       ],
-       [
-        1,
-        105
-       ],
-       [
-        1.5,
-        150
-       ],
-       [
-        2,
-        195
-       ],
-       [
-        2.5,
-        235
-       ],
-       [
-        3,
-        280
-       ],
-       [
-        4,
-        350
-       ],
-       [
-        5,
-        425
-       ],
-       [
-        6.25,
-        510
-       ],
-       [
-        12.5,
-        930
-       ]
-      ],
-      "CW6-OKR": [
+      "CD7-MK": [
        [
         0.5,
         80
        ],
        [
         1,
-        145
+        150
        ],
        [
         1.5,
@@ -33858,7 +33704,7 @@
        ],
        [
         2,
-        260
+        265
        ],
        [
         2.5,
@@ -33866,369 +33712,243 @@
        ],
        [
         3,
-        370
+        375
        ],
        [
         4,
+        475
+       ],
+       [
+        5,
+        570
+       ],
+       [
+        6.25,
+        685
+       ],
+       [
+        12.5,
+        1180
+       ]
+      ],
+      "CH6-WM": [
+       [
+        0.5,
+        70
+       ],
+       [
+        1,
+        135
+       ],
+       [
+        1.5,
+        190
+       ],
+       [
+        2,
+        245
+       ],
+       [
+        2.5,
+        295
+       ],
+       [
+        3,
+        340
+       ],
+       [
+        4,
+        435
+       ],
+       [
+        5,
+        525
+       ],
+       [
+        6.25,
+        630
+       ],
+       [
+        12.5,
+        1085
+       ]
+      ],
+      "CN6-KB": [
+       [
+        0.5,
+        80
+       ],
+       [
+        1,
+        150
+       ],
+       [
+        1.5,
+        210
+       ],
+       [
+        2,
+        265
+       ],
+       [
+        2.5,
+        320
+       ],
+       [
+        3,
+        375
+       ],
+       [
+        4,
+        475
+       ],
+       [
+        5,
+        570
+       ],
+       [
+        6.25,
+        685
+       ],
+       [
+        12.5,
+        1180
+       ]
+      ],
+      "CN5-TAI": [
+       [
+        0.5,
+        65
+       ],
+       [
+        1,
+        120
+       ],
+       [
+        1.5,
+        170
+       ],
+       [
+        2,
+        215
+       ],
+       [
+        2.5,
+        265
+       ],
+       [
+        3,
+        305
+       ],
+       [
+        4,
+        390
+       ],
+       [
+        5,
         470
        ],
        [
-        5,
+        6.25,
         565
        ],
        [
-        6.25,
-        680
-       ],
-       [
         12.5,
-        1165
+        980
        ]
       ],
-      "CS6-DAM": [
+      "CH5-KLC": [
        [
         0.5,
-        75
+        80
        ],
        [
         1,
-        135
+        155
        ],
        [
         1.5,
-        195
+        220
        ],
        [
         2,
-        245
+        280
        ],
        [
         2.5,
-        300
+        335
        ],
        [
         3,
-        350
+        390
        ],
        [
         4,
-        440
+        500
        ],
        [
         5,
-        530
+        600
        ],
        [
         6.25,
-        635
+        720
        ],
        [
         12.5,
-        1090
+        1230
        ]
       ],
-      "SF6-KLC": [
+      "CR4-KB": [
        [
         0.5,
-        75
+        80
        ],
        [
         1,
-        135
+        150
        ],
        [
         1.5,
-        195
+        210
        ],
        [
         2,
-        245
+        265
        ],
        [
         2.5,
-        300
+        320
        ],
        [
         3,
-        350
+        375
        ],
        [
         4,
-        440
+        475
        ],
        [
         5,
-        530
+        570
        ],
        [
         6.25,
-        635
+        685
        ],
        [
         12.5,
-        1090
+        1180
        ]
       ],
-      "SA5-BTR": [
+      "CS11-AMP": [
        [
         0.5,
         75
        ],
        [
         1,
-        135
-       ],
-       [
-        1.5,
-        195
-       ],
-       [
-        2,
-        245
-       ],
-       [
-        2.5,
-        300
-       ],
-       [
-        3,
-        350
-       ],
-       [
-        4,
-        440
-       ],
-       [
-        5,
-        530
-       ],
-       [
-        6.25,
-        635
-       ],
-       [
-        12.5,
-        1090
-       ]
-      ],
-      "SM4-KEP": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        135
-       ],
-       [
-        1.5,
-        195
-       ],
-       [
-        2,
-        245
-       ],
-       [
-        2.5,
-        300
-       ],
-       [
-        3,
-        350
-       ],
-       [
-        4,
-        440
-       ],
-       [
-        5,
-        530
-       ],
-       [
-        6.25,
-        635
-       ],
-       [
-        12.5,
-        1090
-       ]
-      ],
-      "SP7-PUD": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        135
-       ],
-       [
-        1.5,
-        195
-       ],
-       [
-        2,
-        245
-       ],
-       [
-        2.5,
-        300
-       ],
-       [
-        3,
-        350
-       ],
-       [
-        4,
-        440
-       ],
-       [
-        5,
-        530
-       ],
-       [
-        6.25,
-        635
-       ],
-       [
-        12.5,
-        1090
-       ]
-      ],
-      "CN4-MC": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        135
-       ],
-       [
-        1.5,
-        195
-       ],
-       [
-        2,
-        245
-       ],
-       [
-        2.5,
-        300
-       ],
-       [
-        3,
-        350
-       ],
-       [
-        4,
-        440
-       ],
-       [
-        5,
-        530
-       ],
-       [
-        6.25,
-        635
-       ],
-       [
-        12.5,
-        1090
-       ]
-      ],
-      "CA4-P1": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        135
-       ],
-       [
-        1.5,
-        195
-       ],
-       [
-        2,
-        245
-       ],
-       [
-        2.5,
-        300
-       ],
-       [
-        3,
-        350
-       ],
-       [
-        4,
-        440
-       ],
-       [
-        5,
-        530
-       ],
-       [
-        6.25,
-        635
-       ],
-       [
-        12.5,
-        1090
-       ]
-      ],
-      "CJ5-CHE": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        135
-       ],
-       [
-        1.5,
-        195
-       ],
-       [
-        2,
-        245
-       ],
-       [
-        2.5,
-        300
-       ],
-       [
-        3,
-        350
-       ],
-       [
-        4,
-        440
-       ],
-       [
-        5,
-        530
-       ],
-       [
-        6.25,
-        635
-       ],
-       [
-        12.5,
-        1090
-       ]
-      ],
-      "CAY4-DAM": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        140
+        145
        ],
        [
         1.5,
@@ -34248,7 +33968,7 @@
        ],
        [
         4,
-        455
+        460
        ],
        [
         5,
@@ -34260,10 +33980,430 @@
        ],
        [
         12.5,
-        1130
+        1140
        ]
       ],
-      "CA3-PJ": [
+      "CD4-CS": [
+       [
+        0.5,
+        85
+       ],
+       [
+        1,
+        165
+       ],
+       [
+        1.5,
+        230
+       ],
+       [
+        2,
+        300
+       ],
+       [
+        2.5,
+        360
+       ],
+       [
+        3,
+        415
+       ],
+       [
+        4,
+        530
+       ],
+       [
+        5,
+        635
+       ],
+       [
+        6.25,
+        760
+       ],
+       [
+        12.5,
+        1305
+       ]
+      ],
+      "CA6-SET": [
+       [
+        0.5,
+        80
+       ],
+       [
+        1,
+        155
+       ],
+       [
+        1.5,
+        215
+       ],
+       [
+        2,
+        275
+       ],
+       [
+        2.5,
+        335
+       ],
+       [
+        3,
+        385
+       ],
+       [
+        4,
+        495
+       ],
+       [
+        5,
+        590
+       ],
+       [
+        6.25,
+        710
+       ],
+       [
+        12.5,
+        1220
+       ]
+      ],
+      "CA5-KS": [
+       [
+        0.5,
+        80
+       ],
+       [
+        1,
+        150
+       ],
+       [
+        1.5,
+        210
+       ],
+       [
+        2,
+        265
+       ],
+       [
+        2.5,
+        320
+       ],
+       [
+        3,
+        375
+       ],
+       [
+        4,
+        475
+       ],
+       [
+        5,
+        570
+       ],
+       [
+        6.25,
+        685
+       ],
+       [
+        12.5,
+        1180
+       ]
+      ],
+      "CR3-UK": [
+       [
+        0.5,
+        80
+       ],
+       [
+        1,
+        150
+       ],
+       [
+        1.5,
+        210
+       ],
+       [
+        2,
+        265
+       ],
+       [
+        2.5,
+        320
+       ],
+       [
+        3,
+        375
+       ],
+       [
+        4,
+        475
+       ],
+       [
+        5,
+        570
+       ],
+       [
+        6.25,
+        685
+       ],
+       [
+        12.5,
+        1180
+       ]
+      ],
+      "CR4-DAM": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        145
+       ],
+       [
+        1.5,
+        200
+       ],
+       [
+        2,
+        255
+       ],
+       [
+        2.5,
+        310
+       ],
+       [
+        3,
+        360
+       ],
+       [
+        4,
+        460
+       ],
+       [
+        5,
+        550
+       ],
+       [
+        6.25,
+        660
+       ],
+       [
+        12.5,
+        1140
+       ]
+      ],
+      "CC2-TD": [
+       [
+        0.5,
+        80
+       ],
+       [
+        1,
+        150
+       ],
+       [
+        1.5,
+        210
+       ],
+       [
+        2,
+        265
+       ],
+       [
+        2.5,
+        320
+       ],
+       [
+        3,
+        375
+       ],
+       [
+        4,
+        475
+       ],
+       [
+        5,
+        570
+       ],
+       [
+        6.25,
+        685
+       ],
+       [
+        12.5,
+        1180
+       ]
+      ],
+      "CR3-PUD": [
+       [
+        0.5,
+        65
+       ],
+       [
+        1,
+        120
+       ],
+       [
+        1.5,
+        170
+       ],
+       [
+        2,
+        215
+       ],
+       [
+        2.5,
+        265
+       ],
+       [
+        3,
+        305
+       ],
+       [
+        4,
+        390
+       ],
+       [
+        5,
+        470
+       ],
+       [
+        6.25,
+        565
+       ],
+       [
+        12.5,
+        980
+       ]
+      ],
+      "CD7-SEG": [
+       [
+        0.5,
+        60
+       ],
+       [
+        1,
+        110
+       ],
+       [
+        1.5,
+        150
+       ],
+       [
+        2,
+        195
+       ],
+       [
+        2.5,
+        240
+       ],
+       [
+        3,
+        280
+       ],
+       [
+        4,
+        355
+       ],
+       [
+        5,
+        425
+       ],
+       [
+        6.25,
+        515
+       ],
+       [
+        12.5,
+        900
+       ]
+      ],
+      "CB7-BJ": [
+       [
+        0.5,
+        60
+       ],
+       [
+        1,
+        110
+       ],
+       [
+        1.5,
+        150
+       ],
+       [
+        2,
+        195
+       ],
+       [
+        2.5,
+        240
+       ],
+       [
+        3,
+        280
+       ],
+       [
+        4,
+        355
+       ],
+       [
+        5,
+        425
+       ],
+       [
+        6.25,
+        515
+       ],
+       [
+        12.5,
+        900
+       ]
+      ],
+      "CW6-OKR": [
+       [
+        0.5,
+        80
+       ],
+       [
+        1,
+        150
+       ],
+       [
+        1.5,
+        210
+       ],
+       [
+        2,
+        265
+       ],
+       [
+        2.5,
+        320
+       ],
+       [
+        3,
+        375
+       ],
+       [
+        4,
+        475
+       ],
+       [
+        5,
+        570
+       ],
+       [
+        6.25,
+        685
+       ],
+       [
+        12.5,
+        1180
+       ]
+      ],
+      "CS6-DAM": [
        [
         0.5,
         75
@@ -34274,53 +34414,11 @@
        ],
        [
         1.5,
-        205
-       ],
-       [
-        2,
-        260
-       ],
-       [
-        2.5,
-        315
-       ],
-       [
-        3,
-        370
-       ],
-       [
-        4,
-        465
-       ],
-       [
-        5,
-        560
-       ],
-       [
-        6.25,
-        670
-       ],
-       [
-        12.5,
-        1150
-       ]
-      ],
-      "SD4-KB": [
-       [
-        0.5,
-        75
-       ],
-       [
-        1,
-        135
-       ],
-       [
-        1.5,
         195
        ],
        [
         2,
-        245
+        250
        ],
        [
         2.5,
@@ -34332,19 +34430,439 @@
        ],
        [
         4,
-        440
+        445
        ],
        [
         5,
-        530
+        535
        ],
        [
         6.25,
-        635
+        640
        ],
        [
         12.5,
-        1090
+        1105
+       ]
+      ],
+      "SF6-KLC": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "SA5-BTR": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "SM4-KEP": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "SP7-PUD": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "CN4-MC": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "CA4-P1": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "CJ5-CHE": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
+       ]
+      ],
+      "CAY4-DAM": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        145
+       ],
+       [
+        1.5,
+        200
+       ],
+       [
+        2,
+        260
+       ],
+       [
+        2.5,
+        310
+       ],
+       [
+        3,
+        360
+       ],
+       [
+        4,
+        460
+       ],
+       [
+        5,
+        555
+       ],
+       [
+        6.25,
+        665
+       ],
+       [
+        12.5,
+        1145
+       ]
+      ],
+      "CA3-PJ": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        145
+       ],
+       [
+        1.5,
+        205
+       ],
+       [
+        2,
+        265
+       ],
+       [
+        2.5,
+        315
+       ],
+       [
+        3,
+        370
+       ],
+       [
+        4,
+        470
+       ],
+       [
+        5,
+        565
+       ],
+       [
+        6.25,
+        675
+       ],
+       [
+        12.5,
+        1165
+       ]
+      ],
+      "SD4-KB": [
+       [
+        0.5,
+        75
+       ],
+       [
+        1,
+        140
+       ],
+       [
+        1.5,
+        195
+       ],
+       [
+        2,
+        250
+       ],
+       [
+        2.5,
+        300
+       ],
+       [
+        3,
+        350
+       ],
+       [
+        4,
+        445
+       ],
+       [
+        5,
+        535
+       ],
+       [
+        6.25,
+        640
+       ],
+       [
+        12.5,
+        1105
        ]
       ],
       "CN3-PJ": [
@@ -34354,7 +34872,7 @@
        ],
        [
         1,
-        145
+        150
        ],
        [
         1.5,
@@ -34362,7 +34880,7 @@
        ],
        [
         2,
-        260
+        265
        ],
        [
         2.5,
@@ -34370,23 +34888,23 @@
        ],
        [
         3,
-        370
+        375
        ],
        [
         4,
-        470
+        475
        ],
        [
         5,
-        565
+        570
        ],
        [
         6.25,
-        680
+        685
        ],
        [
         12.5,
-        1165
+        1180
        ]
       ],
       "CI2-DAM": [
@@ -34396,7 +34914,7 @@
        ],
        [
         1,
-        145
+        150
        ],
        [
         1.5,
@@ -34404,7 +34922,7 @@
        ],
        [
         2,
-        260
+        265
        ],
        [
         2.5,
@@ -34412,23 +34930,23 @@
        ],
        [
         3,
-        370
+        375
        ],
        [
         4,
-        470
+        475
        ],
        [
         5,
-        565
+        570
        ],
        [
         6.25,
-        680
+        685
        ],
        [
         12.5,
-        1165
+        1180
        ]
       ]
      },
@@ -34462,17 +34980,17 @@
       "CJ2-KUC": 0,
       "CM6-HCM": 1,
       "CM6-PJ": -0.7,
-      "CA4-DAM": 0.3,
       "CF5-WM": 0,
+      "CE5-SA": -0.35,
+      "CA4-DAM": 0.3,
       "CH6-SET": -0.15,
       "CH6-CK": 0.3,
       "CA5-BAN": -0.35,
       "CF7-KUC": -0.25,
+      "CA6-TBC": 0.3,
       "CR4-PJ": -0.65,
-      "CE5-SA": -0.35,
       "CZ6-WM": -0.4,
       "CS5-KLC": 0.4,
-      "CA6-TBC": 0.3,
       "CG5-SB": -0.35,
       "CY2-NIL": -0.55,
       "CA6-BB": 0.3,
@@ -34483,7 +35001,7 @@
       "CY4-KLC": 0.3,
       "SS6-CK": 0,
       "CA4-SJ": 0.75,
-      "CH6-SER": 0.3,
+      "CH6-SER": 0,
       "CA5-SEN": -0.05,
       "CJ4-OKR": 0,
       "CH4-MAL": -0.4,
@@ -34611,21 +35129,25 @@
        "pct": -0.2,
        "why": "good record"
       },
-      "CA4-DAM": {
-       "pct": 0.3,
-       "why": "written off"
-      },
       "CF5-WM": {
        "pct": -0.2,
        "why": "good record"
+      },
+      "CE5-SA": {
+       "pct": -0.15,
+       "why": "good record"
+      },
+      "CA4-DAM": {
+       "pct": 0.3,
+       "why": "written off"
       },
       "CH6-SET": {
        "pct": -0.15,
        "why": "good record"
       },
       "CH6-CK": {
-       "pct": 0,
-       "why": ""
+       "pct": -0.1,
+       "why": "good record"
       },
       "CA5-BAN": {
        "pct": -0.15,
@@ -34635,13 +35157,13 @@
        "pct": 0,
        "why": ""
       },
+      "CA6-TBC": {
+       "pct": -0.05,
+       "why": "paid 4% over, good record"
+      },
       "CR4-PJ": {
        "pct": 0,
        "why": ""
-      },
-      "CE5-SA": {
-       "pct": -0.15,
-       "why": "good record"
       },
       "CZ6-WM": {
        "pct": -0.15,
@@ -34650,10 +35172,6 @@
       "CS5-KLC": {
        "pct": 0.25,
        "why": "paid 11% over, good record"
-      },
-      "CA6-TBC": {
-       "pct": -0.2,
-       "why": "good record"
       },
       "CG5-SB": {
        "pct": 0,
@@ -34836,10 +35354,10 @@
       "day": "2026-12-19",
       "k": 0,
       "on": true,
-      "why": "Median RM 135 at 1 unit: base RM 121.86 (lots RM 682.44 for 12.5 units), demand +RM 15.00 (sales 61% above usual).",
+      "why": "Median RM 140 at 1 unit: base RM 123.27 (lots RM 690.31 for 12.5 units), demand +RM 15.00 (sales 61% above usual).",
       "dynamic": {
-       "one": 136.86,
-       "f": 1.09488
+       "one": 138.27,
+       "f": 1.10616
       }
      },
      "habits": {
@@ -34854,12 +35372,12 @@
        "owes": 0,
        "writeOff": true,
        "warn": {
-        "perUnit": 62.8,
+        "perUnit": 88.67,
         "units30": 4.57,
         "bigger": {
          "q": 3,
-         "perUnit": 44.47,
-         "less30": 83.78
+         "perUnit": 70.33,
+         "less30": 83.8
         },
         "tenOff": {
          "less30": 0
@@ -34876,11 +35394,11 @@
        "margin30": 207.32,
        "owes": 0,
        "warn": {
-        "perUnit": 12,
+        "perUnit": 37.87,
         "units30": 9.47,
         "bigger": null,
         "tenOff": {
-         "less30": 15.15
+         "less30": 22.73
         }
        }
       },
@@ -34895,12 +35413,12 @@
        "owes": 0,
        "writeOff": true,
        "warn": {
-        "perUnit": 62.8,
+        "perUnit": 88.67,
         "units30": 4.86,
         "bigger": {
          "q": 3,
-         "perUnit": 44.47,
-         "less30": 89.1
+         "perUnit": 70.33,
+         "less30": 89.12
         },
         "tenOff": {
          "less30": 0
@@ -34915,13 +35433,13 @@
        "since": 49,
        "next": "2026-11-14",
        "margin30": 110.48,
-       "owes": 0,
+       "owes": 400,
        "warn": {
-        "perUnit": 42.8,
+        "perUnit": 68.67,
         "units30": 2.02,
         "bigger": {
          "q": 3,
-         "perUnit": 26.13,
+         "perUnit": 52,
          "less30": 33.67
         },
         "tenOff": {
@@ -34940,12 +35458,12 @@
        "owes": 0,
        "writeOff": true,
        "warn": {
-        "perUnit": 82.8,
+        "perUnit": 108.66,
         "units30": 1.69,
         "bigger": {
          "q": 1.5,
-         "perUnit": 56.13,
-         "less30": 45.07
+         "perUnit": 82,
+         "less30": 45.06
         },
         "tenOff": {
          "less30": 16.9
@@ -34962,11 +35480,11 @@
        "margin30": 631.69,
        "owes": 0,
        "warn": {
-        "perUnit": 20.8,
+        "perUnit": 46.67,
         "units30": 19.6,
         "bigger": null,
         "tenOff": {
-         "less30": 39.2
+         "less30": 58.8
         }
        }
       },
@@ -34980,12 +35498,12 @@
        "margin30": 511.88,
        "owes": 0,
        "warn": {
-        "perUnit": 42.8,
+        "perUnit": 68.67,
         "units30": 12.28,
         "bigger": {
          "q": 3,
-         "perUnit": 27.8,
-         "less30": 184.2
+         "perUnit": 53.67,
+         "less30": 184.24
         },
         "tenOff": {
          "less30": 61.4
@@ -35003,12 +35521,12 @@
        "owes": 0,
        "writeOff": true,
        "warn": {
-        "perUnit": 52.8,
+        "perUnit": 78.66,
         "units30": 8.9,
         "bigger": {
          "q": 6.25,
-         "perUnit": 32,
-         "less30": 185.12
+         "perUnit": 57.87,
+         "less30": 185.1
         },
         "tenOff": {
          "less30": 22.25
@@ -35025,12 +35543,12 @@
        "margin30": 336.77,
        "owes": 0,
        "warn": {
-        "perUnit": 42.8,
+        "perUnit": 68.67,
         "units30": 10.15,
         "bigger": {
          "q": 5,
-         "perUnit": 24.8,
-         "less30": 182.7
+         "perUnit": 50.67,
+         "less30": 182.71
         },
         "tenOff": {
          "less30": 33.83
@@ -35047,12 +35565,12 @@
        "margin30": 273.24,
        "owes": 0,
        "warn": {
-        "perUnit": 52.8,
+        "perUnit": 78.67,
         "units30": 3.98,
         "bigger": {
          "q": 3,
-         "perUnit": 34.47,
-         "less30": 72.97
+         "perUnit": 60.33,
+         "less30": 72.98
         },
         "tenOff": {
          "less30": 19.9
@@ -35069,11 +35587,11 @@
        "margin30": 165.85,
        "owes": 0,
        "warn": {
-        "perUnit": 19.8,
+        "perUnit": 44.67,
         "units30": 4.23,
         "bigger": null,
         "tenOff": {
-         "less30": 12.69
+         "less30": 8.46
         }
        }
       },
@@ -35087,12 +35605,12 @@
        "margin30": 121.94,
        "owes": 0,
        "warn": {
-        "perUnit": 72.8,
+        "perUnit": 98.66,
         "units30": 1.45,
         "bigger": {
          "q": 1.5,
-         "perUnit": 49.47,
-         "less30": 33.83
+         "perUnit": 75.33,
+         "less30": 33.82
         },
         "tenOff": {
          "less30": 14.5
@@ -35109,11 +35627,11 @@
        "margin30": 153.13,
        "owes": 0,
        "warn": {
-        "perUnit": 19.8,
+        "perUnit": 44.67,
         "units30": 4.17,
         "bigger": null,
         "tenOff": {
-         "less30": 12.51
+         "less30": 8.34
         }
        }
       },
@@ -35127,12 +35645,12 @@
        "margin30": 97.27,
        "owes": 0,
        "warn": {
-        "perUnit": 22.8,
+        "perUnit": 48.67,
         "units30": 2.99,
         "bigger": {
          "q": 3,
-         "perUnit": 9.47,
-         "less30": 39.87
+         "perUnit": 35.33,
+         "less30": 39.88
         },
         "tenOff": {
          "less30": 0
@@ -35149,12 +35667,12 @@
        "margin30": 592.33,
        "owes": 0,
        "warn": {
-        "perUnit": 62.8,
+        "perUnit": 88.67,
         "units30": 8.37,
         "bigger": {
          "q": 3,
-         "perUnit": 42.8,
-         "less30": 167.4
+         "perUnit": 68.67,
+         "less30": 167.43
         },
         "tenOff": {
          "less30": 41.85
@@ -35171,12 +35689,12 @@
        "margin30": 585.49,
        "owes": 0,
        "warn": {
-        "perUnit": 31.13,
+        "perUnit": 57,
         "units30": 15.61,
         "bigger": {
          "q": 12.5,
-         "perUnit": 10,
-         "less30": 329.89
+         "perUnit": 33.87,
+         "less30": 361.12
         },
         "tenOff": {
          "less30": 52.03
@@ -35193,12 +35711,12 @@
        "margin30": 523.05,
        "owes": 0,
        "warn": {
-        "perUnit": 35.3,
+        "perUnit": 61.16,
         "units30": 13.19,
         "bigger": {
          "q": 6.25,
-         "perUnit": 16.8,
-         "less30": 244.01
+         "perUnit": 42.67,
+         "less30": 243.99
         },
         "tenOff": {
          "less30": 65.95
@@ -35215,15 +35733,37 @@
        "margin30": 441.32,
        "owes": 0,
        "warn": {
-        "perUnit": 24.8,
+        "perUnit": 50.67,
         "units30": 11.2,
         "bigger": {
          "q": 12.5,
-         "perUnit": 5.6,
-         "less30": 215.04
+         "perUnit": 26.67,
+         "less30": 268.82
         },
         "tenOff": {
          "less30": 44.8
+        }
+       }
+      },
+      "CA6-TBC": {
+       "state": "early",
+       "gap": 3,
+       "usual": 1,
+       "last": "2026-12-19",
+       "since": 0,
+       "next": "2026-12-22",
+       "margin30": 382,
+       "owes": 0,
+       "warn": {
+        "perUnit": 88.67,
+        "units30": 5,
+        "bigger": {
+         "q": 3,
+         "perUnit": 70.33,
+         "less30": 91.68
+        },
+        "tenOff": {
+         "less30": 0
         }
        }
       },
@@ -35237,12 +35777,12 @@
        "margin30": 359.09,
        "owes": 15,
        "warn": {
-        "perUnit": 47.8,
+        "perUnit": 73.67,
         "units30": 6.82,
         "bigger": {
          "q": 3,
-         "perUnit": 29.47,
-         "less30": 125.03
+         "perUnit": 55.33,
+         "less30": 125.06
         },
         "tenOff": {
          "less30": 34.1
@@ -35259,12 +35799,12 @@
        "margin30": 141.27,
        "owes": 0,
        "warn": {
-        "perUnit": 27.8,
+        "perUnit": 53.67,
         "units30": 4.81,
         "bigger": {
          "q": 12.5,
-         "perUnit": 8.4,
-         "less30": 93.31
+         "perUnit": 31.87,
+         "less30": 104.86
         },
         "tenOff": {
          "less30": 16.03
@@ -35273,23 +35813,23 @@
       },
       "CF5-WM": {
        "state": "early",
-       "gap": 17,
+       "gap": 12.5,
        "usual": 1,
-       "last": "2026-12-13",
-       "since": 6,
-       "next": "2026-12-30",
+       "last": "2026-12-19",
+       "since": 0,
+       "next": "2027-01-01",
        "margin30": 135.56,
        "owes": 0,
        "warn": {
-        "perUnit": 57.8,
-        "units30": 2.22,
+        "perUnit": 83.67,
+        "units30": 2.5,
         "bigger": {
          "q": 3,
-         "perUnit": 37.8,
-         "less30": 44.4
+         "perUnit": 63.67,
+         "less30": 50.01
         },
         "tenOff": {
-         "less30": 11.1
+         "less30": 12.5
         }
        }
       },
@@ -35303,12 +35843,12 @@
        "margin30": 133.5,
        "owes": 0,
        "warn": {
-        "perUnit": 27.8,
+        "perUnit": 53.67,
         "units30": 3.25,
         "bigger": {
          "q": 3,
-         "perUnit": 17.8,
-         "less30": 32.5
+         "perUnit": 42,
+         "less30": 37.93
         },
         "tenOff": {
          "less30": 0
@@ -35325,12 +35865,12 @@
        "margin30": 118.61,
        "owes": 0,
        "warn": {
-        "perUnit": 25.3,
+        "perUnit": 51.16,
         "units30": 2.98,
         "bigger": {
          "q": 6.25,
-         "perUnit": 10.4,
-         "less30": 44.4
+         "perUnit": 35.47,
+         "less30": 46.78
         },
         "tenOff": {
          "less30": 7.45
@@ -35347,11 +35887,11 @@
        "margin30": 96.87,
        "owes": 0,
        "warn": {
-        "perUnit": 41.37,
+        "perUnit": 67.24,
         "units30": 1.99,
         "bigger": {
          "q": 6.25,
-         "perUnit": 20.8,
+         "perUnit": 46.67,
          "less30": 40.94
         },
         "tenOff": {
@@ -35369,11 +35909,11 @@
        "margin30": 95.21,
        "owes": 0,
        "warn": {
-        "perUnit": 42.8,
+        "perUnit": 68.67,
         "units30": 2.29,
         "bigger": {
          "q": 3,
-         "perUnit": 26.13,
+         "perUnit": 52,
          "less30": 38.17
         },
         "tenOff": {
@@ -35391,12 +35931,12 @@
        "margin30": 52.25,
        "owes": 0,
        "warn": {
-        "perUnit": 37.8,
+        "perUnit": 63.67,
         "units30": 1.39,
         "bigger": {
          "q": 3,
-         "perUnit": 24.47,
-         "less30": 18.53
+         "perUnit": 50.33,
+         "less30": 18.54
         },
         "tenOff": {
          "less30": 0
@@ -35468,23 +36008,23 @@
      }
     },
     "oil": {
-     "stockCost": 7.6667,
-     "replCost": 7.67,
+     "stockCost": 7.6,
+     "replCost": 8,
      "floors": {
       "10": {
-       "floor": 95
+       "floor": 100
       },
       "20": {
-       "floor": 185
+       "floor": 195
       },
       "30": {
-       "floor": 280
+       "floor": 290
       },
       "40": {
-       "floor": 370
+       "floor": 385
       },
       "50": {
-       "floor": 465
+       "floor": 485
       }
      },
      "inputs": {
@@ -35525,10 +36065,10 @@
          "why": "Locked on the first oil lot, the day it landed."
         },
         "cur": {
-         "qty": 30,
-         "total": 230,
-         "rate": 7.6667,
-         "date": "2026-12-14",
+         "qty": 50,
+         "total": 380,
+         "rate": 7.6,
+         "date": "2026-12-18",
          "sup": "SM4-KEP"
         },
         "days": 135,
@@ -35559,16 +36099,16 @@
         "shrink": null
        },
        "lot": {
-        "qty": 30,
-        "total": 230,
-        "rate": 7.6667,
-        "date": "2026-12-14",
+        "qty": 50,
+        "total": 380,
+        "rate": 7.6,
+        "date": "2026-12-18",
         "sup": "SM4-KEP"
        },
-       "meanLot": 55,
+       "meanLot": 53.75,
        "quoteRate": 10,
-       "repl": 7.62,
-       "freightRate": 0.16,
+       "repl": 7.82,
+       "freightRate": 0.375,
        "leak": {
         "ratio": 0.4118,
         "leak": 70,
@@ -35582,12 +36122,12 @@
         "note": "His settled rule of 05 Oct 2026, every book alike: COGS a unit is the latest purchase entry's quote plus its trip freight, over its units (the position engine's latestCogs; no freight typed counts as nought). The floor is that times the size and nothing else: no leak, no delivery, no time. The leak is still measured and reported, and the stack's after-leak figure is printed beside the floor as information only."
        },
        "latest": {
-        "rid": "p093",
-        "date": "2026-12-14",
-        "quote": 230,
-        "freight": 0,
-        "units": 30,
-        "rate": 7.6667
+        "rid": "p100",
+        "date": "2026-12-18",
+        "quote": 380,
+        "freight": 20,
+        "units": 50,
+        "rate": 8
        },
        "costBasis": {
         "freightPerTrip": {
@@ -35597,15 +36137,15 @@
          "rm": 0
         },
         "deliveredShare": {
-         "v": 0.6666666666666666
+         "v": 0.6739130434782609
         }
        },
        "attrib": 1,
-       "shrinkRate": 0.2442798353909465,
+       "shrinkRate": 0.2291891891891892,
        "avgDel": {
-        "n": 55,
-        "kg": 921,
-        "mean": 16.7455
+        "n": 56,
+        "kg": 951,
+        "mean": 16.9821
        }
       },
       "policy": {
@@ -35735,7 +36275,7 @@
       {
        "q": 20,
        "prices": [
-        190,
+        200,
         240
        ],
        "fixed": true
@@ -35743,7 +36283,7 @@
       {
        "q": 30,
        "prices": [
-        280,
+        290,
         330
        ],
        "fixed": true
@@ -35751,7 +36291,7 @@
       {
        "q": 40,
        "prices": [
-        370,
+        390,
         400
        ],
        "fixed": true
@@ -35759,8 +36299,8 @@
       {
        "q": 50,
        "prices": [
-        470,
-        470
+        490,
+        490
        ],
        "fixed": true
       }
@@ -35807,7 +36347,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CS6-PER": [
@@ -35829,7 +36369,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CE4-CHE": [
@@ -35851,7 +36391,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CK4-SEN": [
@@ -35873,7 +36413,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CM4-MK": [
@@ -35895,7 +36435,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CZ4-MK": [
@@ -35913,11 +36453,11 @@
        ],
        [
         40,
-        380
+        390
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CJ4-BJ": [
@@ -35939,7 +36479,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CZ5-TM": [
@@ -35961,7 +36501,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CA2-SEN": [
@@ -36005,7 +36545,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CR3-DAM": [
@@ -36027,7 +36567,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CA7-AMP": [
@@ -36049,7 +36589,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CD4-DAM": [
@@ -36071,7 +36611,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CI5-PER": [
@@ -36093,7 +36633,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CE4-AD": [
@@ -36115,7 +36655,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CC9-OKR": [
@@ -36137,7 +36677,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CH4-KS": [
@@ -36159,7 +36699,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CM4-SK": [
@@ -36181,7 +36721,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CI4-OKR": [
@@ -36203,7 +36743,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CB8-SEG": [
@@ -36225,7 +36765,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CK5-PUD": [
@@ -36247,7 +36787,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CJ2-KUC": [
@@ -36269,7 +36809,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CM6-HCM": [
@@ -36291,7 +36831,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CM6-PJ": [
@@ -36313,29 +36853,7 @@
        ],
        [
         50,
-        470
-       ]
-      ],
-      "CA4-DAM": [
-       [
-        10,
-        130
-       ],
-       [
-        20,
-        240
-       ],
-       [
-        30,
-        330
-       ],
-       [
-        40,
-        400
-       ],
-       [
-        50,
-        470
+        490
        ]
       ],
       "CF5-WM": [
@@ -36357,117 +36875,7 @@
        ],
        [
         50,
-        470
-       ]
-      ],
-      "CH6-SET": [
-       [
-        10,
-        130
-       ],
-       [
-        20,
-        240
-       ],
-       [
-        30,
-        330
-       ],
-       [
-        40,
-        400
-       ],
-       [
-        50,
-        470
-       ]
-      ],
-      "CH6-CK": [
-       [
-        10,
-        130
-       ],
-       [
-        20,
-        240
-       ],
-       [
-        30,
-        330
-       ],
-       [
-        40,
-        400
-       ],
-       [
-        50,
-        470
-       ]
-      ],
-      "CA5-BAN": [
-       [
-        10,
-        130
-       ],
-       [
-        20,
-        240
-       ],
-       [
-        30,
-        330
-       ],
-       [
-        40,
-        400
-       ],
-       [
-        50,
-        470
-       ]
-      ],
-      "CF7-KUC": [
-       [
-        10,
-        130
-       ],
-       [
-        20,
-        240
-       ],
-       [
-        30,
-        330
-       ],
-       [
-        40,
-        400
-       ],
-       [
-        50,
-        470
-       ]
-      ],
-      "CR4-PJ": [
-       [
-        10,
-        130
-       ],
-       [
-        20,
-        240
-       ],
-       [
-        30,
-        330
-       ],
-       [
-        40,
-        400
-       ],
-       [
-        50,
-        470
+        490
        ]
       ],
       "CE5-SA": [
@@ -36489,10 +36897,10 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
-      "CZ6-WM": [
+      "CA4-DAM": [
        [
         10,
         130
@@ -36511,10 +36919,10 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
-      "CS5-KLC": [
+      "CH6-SET": [
        [
         10,
         130
@@ -36533,7 +36941,73 @@
        ],
        [
         50,
-        470
+        490
+       ]
+      ],
+      "CH6-CK": [
+       [
+        10,
+        130
+       ],
+       [
+        20,
+        240
+       ],
+       [
+        30,
+        330
+       ],
+       [
+        40,
+        400
+       ],
+       [
+        50,
+        490
+       ]
+      ],
+      "CA5-BAN": [
+       [
+        10,
+        130
+       ],
+       [
+        20,
+        240
+       ],
+       [
+        30,
+        330
+       ],
+       [
+        40,
+        400
+       ],
+       [
+        50,
+        490
+       ]
+      ],
+      "CF7-KUC": [
+       [
+        10,
+        130
+       ],
+       [
+        20,
+        240
+       ],
+       [
+        30,
+        330
+       ],
+       [
+        40,
+        400
+       ],
+       [
+        50,
+        490
        ]
       ],
       "CA6-TBC": [
@@ -36555,7 +37029,73 @@
        ],
        [
         50,
-        470
+        490
+       ]
+      ],
+      "CR4-PJ": [
+       [
+        10,
+        130
+       ],
+       [
+        20,
+        240
+       ],
+       [
+        30,
+        330
+       ],
+       [
+        40,
+        400
+       ],
+       [
+        50,
+        490
+       ]
+      ],
+      "CZ6-WM": [
+       [
+        10,
+        130
+       ],
+       [
+        20,
+        240
+       ],
+       [
+        30,
+        330
+       ],
+       [
+        40,
+        400
+       ],
+       [
+        50,
+        490
+       ]
+      ],
+      "CS5-KLC": [
+       [
+        10,
+        130
+       ],
+       [
+        20,
+        240
+       ],
+       [
+        30,
+        330
+       ],
+       [
+        40,
+        400
+       ],
+       [
+        50,
+        490
        ]
       ],
       "CG5-SB": [
@@ -36577,7 +37117,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CY2-NIL": [
@@ -36599,7 +37139,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CA6-BB": [
@@ -36621,7 +37161,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CA6-CYB": [
@@ -36643,7 +37183,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CA3-KP": [
@@ -36665,7 +37205,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CV3-DAM": [
@@ -36687,7 +37227,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CM4-CHE": [
@@ -36709,7 +37249,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CY4-KLC": [
@@ -36731,7 +37271,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "SS6-CK": [
@@ -36753,7 +37293,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CA4-SJ": [
@@ -36775,7 +37315,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CH6-SER": [
@@ -36797,7 +37337,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CA5-SEN": [
@@ -36819,7 +37359,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CJ4-OKR": [
@@ -36841,7 +37381,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CH4-MAL": [
@@ -36863,7 +37403,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CD7-MK": [
@@ -36885,7 +37425,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CH6-WM": [
@@ -36907,7 +37447,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CN6-KB": [
@@ -36929,7 +37469,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CN5-TAI": [
@@ -36951,7 +37491,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CH5-KLC": [
@@ -36973,7 +37513,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CR4-KB": [
@@ -36995,7 +37535,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CS11-AMP": [
@@ -37017,7 +37557,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CD4-CS": [
@@ -37039,7 +37579,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CA6-SET": [
@@ -37061,7 +37601,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CA5-KS": [
@@ -37083,7 +37623,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CR3-UK": [
@@ -37105,7 +37645,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CR4-DAM": [
@@ -37127,7 +37667,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CC2-TD": [
@@ -37149,7 +37689,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CR3-PUD": [
@@ -37171,7 +37711,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CD7-SEG": [
@@ -37193,7 +37733,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CB7-BJ": [
@@ -37215,7 +37755,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CW6-OKR": [
@@ -37237,7 +37777,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CS6-DAM": [
@@ -37259,7 +37799,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "SF6-KLC": [
@@ -37281,7 +37821,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "SA5-BTR": [
@@ -37303,7 +37843,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "SM4-KEP": [
@@ -37325,7 +37865,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "SP7-PUD": [
@@ -37347,7 +37887,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CN4-MC": [
@@ -37369,7 +37909,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CA4-P1": [
@@ -37391,7 +37931,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CJ5-CHE": [
@@ -37413,7 +37953,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CAY4-DAM": [
@@ -37435,7 +37975,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CA3-PJ": [
@@ -37457,7 +37997,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "SD4-KB": [
@@ -37479,7 +38019,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CN3-PJ": [
@@ -37501,7 +38041,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ],
       "CI2-DAM": [
@@ -37523,7 +38063,7 @@
        ],
        [
         50,
-        470
+        490
        ]
       ]
      },
@@ -37557,17 +38097,17 @@
       "CJ2-KUC": 0,
       "CM6-HCM": 0,
       "CM6-PJ": 0,
-      "CA4-DAM": 0,
       "CF5-WM": 0,
+      "CE5-SA": 0,
+      "CA4-DAM": 0,
       "CH6-SET": 0,
       "CH6-CK": 0,
       "CA5-BAN": 0,
       "CF7-KUC": 0,
+      "CA6-TBC": 0,
       "CR4-PJ": 0,
-      "CE5-SA": 0,
       "CZ6-WM": 0,
       "CS5-KLC": 0,
-      "CA6-TBC": 0,
       "CG5-SB": 0,
       "CY2-NIL": 0,
       "CA6-BB": 0,
@@ -37701,15 +38241,15 @@
          "rm": 0
         },
         "deliveredShare": {
-         "v": 0.25
+         "v": 0.29411764705882354
         }
        },
        "attrib": 1,
        "shrinkRate": 0.044444444444444446,
        "avgDel": {
-        "n": 16,
-        "kg": 75,
-        "mean": 4.6875
+        "n": 17,
+        "kg": 80,
+        "mean": 4.7059
        }
       },
       "policy": {
@@ -38426,7 +38966,7 @@
         1500
        ]
       ],
-      "CA4-DAM": [
+      "CF5-WM": [
        [
         1,
         60
@@ -38448,7 +38988,29 @@
         1500
        ]
       ],
-      "CF5-WM": [
+      "CE5-SA": [
+       [
+        1,
+        60
+       ],
+       [
+        5,
+        300
+       ],
+       [
+        10,
+        550
+       ],
+       [
+        20,
+        1100
+       ],
+       [
+        30,
+        1500
+       ]
+      ],
+      "CA4-DAM": [
        [
         1,
         60
@@ -38558,7 +39120,7 @@
         1500
        ]
       ],
-      "CR4-PJ": [
+      "CA6-TBC": [
        [
         1,
         60
@@ -38580,7 +39142,7 @@
         1500
        ]
       ],
-      "CE5-SA": [
+      "CR4-PJ": [
        [
         1,
         60
@@ -38625,28 +39187,6 @@
        ]
       ],
       "CS5-KLC": [
-       [
-        1,
-        60
-       ],
-       [
-        5,
-        300
-       ],
-       [
-        10,
-        550
-       ],
-       [
-        20,
-        1100
-       ],
-       [
-        30,
-        1500
-       ]
-      ],
-      "CA6-TBC": [
        [
         1,
         60
@@ -39667,17 +40207,17 @@
       "CJ2-KUC": 0,
       "CM6-HCM": 0,
       "CM6-PJ": 0,
-      "CA4-DAM": 0,
       "CF5-WM": 0,
+      "CE5-SA": 0,
+      "CA4-DAM": 0,
       "CH6-SET": 0,
       "CH6-CK": 0,
       "CA5-BAN": 0,
       "CF7-KUC": 0,
+      "CA6-TBC": 0,
       "CR4-PJ": 0,
-      "CE5-SA": 0,
       "CZ6-WM": 0,
       "CS5-KLC": 0,
-      "CA6-TBC": 0,
       "CG5-SB": 0,
       "CY2-NIL": 0,
       "CA6-BB": 0,
@@ -39761,7 +40301,7 @@
          "qty": 100,
          "total": 320,
          "rate": 3.2,
-         "date": "2026-12-06",
+         "date": "2026-12-18",
          "sup": "SM4-KEP"
         }
        },
@@ -39774,13 +40314,13 @@
         "qty": 100,
         "total": 320,
         "rate": 3.2,
-        "date": "2026-12-06",
+        "date": "2026-12-18",
         "sup": "SM4-KEP"
        },
        "meanLot": 100,
        "quoteRate": 3.2,
        "repl": 3.12,
-       "freightRate": 0.1,
+       "freightRate": 0.15,
        "leak": {
         "ratio": 0.3333,
         "leak": 30,
@@ -39794,8 +40334,8 @@
         "note": "His settled rule of 05 Oct 2026, every book alike: COGS a unit is the latest purchase entry's quote plus its trip freight, over its units (the position engine's latestCogs; no freight typed counts as nought). The floor is that times the size and nothing else: no leak, no delivery, no time. The leak is still measured and reported, and the stack's after-leak figure is printed beside the floor as information only."
        },
        "latest": {
-        "rid": "p074",
-        "date": "2026-12-06",
+        "rid": "p101",
+        "date": "2026-12-18",
         "quote": 320,
         "freight": 0,
         "units": 100,
@@ -39813,7 +40353,7 @@
         }
        },
        "attrib": 1,
-       "shrinkRate": 0.205,
+       "shrinkRate": 0.164,
        "avgDel": {
         "n": 58,
         "kg": 318,
@@ -40297,7 +40837,7 @@
         60
        ]
       ],
-      "CA4-DAM": [
+      "CF5-WM": [
        [
         1,
         8
@@ -40311,7 +40851,21 @@
         60
        ]
       ],
-      "CF5-WM": [
+      "CE5-SA": [
+       [
+        1,
+        8
+       ],
+       [
+        5,
+        35
+       ],
+       [
+        10,
+        60
+       ]
+      ],
+      "CA4-DAM": [
        [
         1,
         8
@@ -40381,7 +40935,7 @@
         60
        ]
       ],
-      "CR4-PJ": [
+      "CA6-TBC": [
        [
         1,
         8
@@ -40395,7 +40949,7 @@
         60
        ]
       ],
-      "CE5-SA": [
+      "CR4-PJ": [
        [
         1,
         8
@@ -40424,20 +40978,6 @@
        ]
       ],
       "CS5-KLC": [
-       [
-        1,
-        8
-       ],
-       [
-        5,
-        35
-       ],
-       [
-        10,
-        60
-       ]
-      ],
-      "CA6-TBC": [
        [
         1,
         8
@@ -41098,17 +41638,17 @@
       "CJ2-KUC": 0,
       "CM6-HCM": 0,
       "CM6-PJ": 0,
-      "CA4-DAM": 0,
       "CF5-WM": 0,
+      "CE5-SA": 0,
+      "CA4-DAM": 0,
       "CH6-SET": 0,
       "CH6-CK": 0,
       "CA5-BAN": 0,
       "CF7-KUC": 0,
+      "CA6-TBC": 0,
       "CR4-PJ": 0,
-      "CE5-SA": 0,
       "CZ6-WM": 0,
       "CS5-KLC": 0,
-      "CA6-TBC": 0,
       "CG5-SB": 0,
       "CY2-NIL": 0,
       "CA6-BB": 0,
@@ -41157,8 +41697,8 @@
      "suggest": null
     },
     "ricejelly": {
-     "stockCost": 0,
-     "replCost": 0,
+     "stockCost": 10,
+     "replCost": 10,
      "floors": {
       "1": {
        "floor": 10
@@ -41177,24 +41717,43 @@
        "lockState": {
         "state": "none",
         "lock": null,
-        "cur": null
+        "cur": {
+         "qty": 21,
+         "total": 210,
+         "rate": 10,
+         "date": "2026-12-18",
+         "sup": "SM4-KEP"
+        }
        },
        "lockBase": null,
        "over": {
         "cost": null,
         "shrink": null
        },
-       "lot": null,
-       "meanLot": null,
+       "lot": {
+        "qty": 21,
+        "total": 210,
+        "rate": 10,
+        "date": "2026-12-18",
+        "sup": "SM4-KEP"
+       },
+       "meanLot": 21,
        "quoteRate": 10,
-       "repl": null,
+       "repl": 10,
        "freightRate": 0,
        "leak": null,
        "costRule": {
         "kind": "latestCogs",
         "note": "His settled rule of 05 Oct 2026, every book alike: COGS off the latest purchase, quote plus trip freight over its units; the floor is that times the size and nothing else."
        },
-       "latest": null,
+       "latest": {
+        "rid": "p102",
+        "date": "2026-12-18",
+        "quote": 210,
+        "freight": 0,
+        "units": 21,
+        "rate": 10
+       },
        "costBasis": {
         "freightPerTrip": {
          "rm": 0
@@ -41203,15 +41762,15 @@
          "rm": 0
         },
         "deliveredShare": {
-         "v": 0.2
+         "v": 1
         }
        },
        "attrib": 1,
        "shrinkRate": 0,
        "avgDel": {
-        "n": 0,
-        "kg": 0,
-        "mean": null
+        "n": 1,
+        "kg": 7,
+        "mean": 7
        }
       },
       "policy": {
@@ -41705,7 +42264,7 @@
         100
        ]
       ],
-      "CA4-DAM": [
+      "CF5-WM": [
        [
         1,
         20
@@ -41719,7 +42278,21 @@
         100
        ]
       ],
-      "CF5-WM": [
+      "CE5-SA": [
+       [
+        1,
+        20
+       ],
+       [
+        4,
+        75
+       ],
+       [
+        7,
+        100
+       ]
+      ],
+      "CA4-DAM": [
        [
         1,
         20
@@ -41789,7 +42362,7 @@
         100
        ]
       ],
-      "CR4-PJ": [
+      "CA6-TBC": [
        [
         1,
         20
@@ -41803,7 +42376,7 @@
         100
        ]
       ],
-      "CE5-SA": [
+      "CR4-PJ": [
        [
         1,
         20
@@ -41832,20 +42405,6 @@
        ]
       ],
       "CS5-KLC": [
-       [
-        1,
-        20
-       ],
-       [
-        4,
-        75
-       ],
-       [
-        7,
-        100
-       ]
-      ],
-      "CA6-TBC": [
        [
         1,
         20
@@ -42506,17 +43065,17 @@
       "CJ2-KUC": 0,
       "CM6-HCM": 0,
       "CM6-PJ": 0,
-      "CA4-DAM": 0,
       "CF5-WM": 0,
+      "CE5-SA": 0,
+      "CA4-DAM": 0,
       "CH6-SET": 0,
       "CH6-CK": 0,
       "CA5-BAN": 0,
       "CF7-KUC": 0,
+      "CA6-TBC": 0,
       "CR4-PJ": 0,
-      "CE5-SA": 0,
       "CZ6-WM": 0,
       "CS5-KLC": 0,
-      "CA6-TBC": 0,
       "CG5-SB": 0,
       "CY2-NIL": 0,
       "CA6-BB": 0,
@@ -43236,7 +43795,7 @@
         1500
        ]
       ],
-      "CA4-DAM": [
+      "CF5-WM": [
        [
         1,
         75
@@ -43254,7 +43813,25 @@
         1500
        ]
       ],
-      "CF5-WM": [
+      "CE5-SA": [
+       [
+        1,
+        75
+       ],
+       [
+        5,
+        375
+       ],
+       [
+        10,
+        750
+       ],
+       [
+        20,
+        1500
+       ]
+      ],
+      "CA4-DAM": [
        [
         1,
         75
@@ -43344,7 +43921,7 @@
         1500
        ]
       ],
-      "CR4-PJ": [
+      "CA6-TBC": [
        [
         1,
         75
@@ -43362,7 +43939,7 @@
         1500
        ]
       ],
-      "CE5-SA": [
+      "CR4-PJ": [
        [
         1,
         75
@@ -43399,24 +43976,6 @@
        ]
       ],
       "CS5-KLC": [
-       [
-        1,
-        75
-       ],
-       [
-        5,
-        375
-       ],
-       [
-        10,
-        750
-       ],
-       [
-        20,
-        1500
-       ]
-      ],
-      "CA6-TBC": [
        [
         1,
         75
@@ -44257,17 +44816,17 @@
       "CJ2-KUC": 0,
       "CM6-HCM": 0,
       "CM6-PJ": 0,
-      "CA4-DAM": 0,
       "CF5-WM": 0,
+      "CE5-SA": 0,
+      "CA4-DAM": 0,
       "CH6-SET": 0,
       "CH6-CK": 0,
       "CA5-BAN": 0,
       "CF7-KUC": 0,
+      "CA6-TBC": 0,
       "CR4-PJ": 0,
-      "CE5-SA": 0,
       "CZ6-WM": 0,
       "CS5-KLC": 0,
-      "CA6-TBC": 0,
       "CG5-SB": 0,
       "CY2-NIL": 0,
       "CA6-BB": 0,
@@ -44344,7 +44903,7 @@
         "shrink": null
        },
        "lot": null,
-       "meanLot": null,
+       "meanLot": 6.25,
        "quoteRate": 72,
        "repl": null,
        "freightRate": 0,
@@ -44860,7 +45419,7 @@
         750
        ]
       ],
-      "CA4-DAM": [
+      "CF5-WM": [
        [
         1,
         200
@@ -44874,7 +45433,21 @@
         750
        ]
       ],
-      "CF5-WM": [
+      "CE5-SA": [
+       [
+        1,
+        200
+       ],
+       [
+        2.5,
+        400
+       ],
+       [
+        5,
+        750
+       ]
+      ],
+      "CA4-DAM": [
        [
         1,
         200
@@ -44944,7 +45517,7 @@
         750
        ]
       ],
-      "CR4-PJ": [
+      "CA6-TBC": [
        [
         1,
         200
@@ -44958,7 +45531,7 @@
         750
        ]
       ],
-      "CE5-SA": [
+      "CR4-PJ": [
        [
         1,
         200
@@ -44987,20 +45560,6 @@
        ]
       ],
       "CS5-KLC": [
-       [
-        1,
-        200
-       ],
-       [
-        2.5,
-        400
-       ],
-       [
-        5,
-        750
-       ]
-      ],
-      "CA6-TBC": [
        [
         1,
         200
@@ -45661,17 +46220,17 @@
       "CJ2-KUC": 0,
       "CM6-HCM": 0,
       "CM6-PJ": 0,
-      "CA4-DAM": 0,
       "CF5-WM": 0,
+      "CE5-SA": 0,
+      "CA4-DAM": 0,
       "CH6-SET": 0,
       "CH6-CK": 0,
       "CA5-BAN": 0,
       "CF7-KUC": 0,
+      "CA6-TBC": 0,
       "CR4-PJ": 0,
-      "CE5-SA": 0,
       "CZ6-WM": 0,
       "CS5-KLC": 0,
-      "CA6-TBC": 0,
       "CG5-SB": 0,
       "CY2-NIL": 0,
       "CA6-BB": 0,
@@ -45720,107 +46279,144 @@
      "suggest": null
     }
    },
-   "v": "v1641"
+   "v": "v1642"
   },
   "OPEN": {
-   "at": "2026-12-19T09:50:14.217Z",
-   "count": 19,
+   "at": "2026-12-19T10:49:57.725Z",
+   "count": 21,
    "byKey": {
+    "CF5-WM|2026-12-19|120": {
+     "d": "2026-12-19",
+     "p": "CF5-WM",
+     "dir": "S",
+     "q": 1,
+     "t": 100,
+     "cash": 120,
+     "mv": 0,
+     "st": "oweStock",
+     "oweUnits": 1,
+     "dv": 20,
+     "rid": "s610",
+     "paidOn": "2026-12-19",
+     "key": "CF5-WM|2026-12-19|120"
+    },
+    "CE5-SA-R|2026-12-19|120|candy": {
+     "d": "2026-12-19",
+     "p": "CE5-SA-R",
+     "dir": "S",
+     "q": 2,
+     "t": 120,
+     "cash": 0,
+     "mv": 0,
+     "st": "part",
+     "oweRM": 120,
+     "oweUnits": 2,
+     "pr": "candy",
+     "rid": "s611",
+     "as": "CE5-SA",
+     "st2": "R2",
+     "key": "CE5-SA-R|2026-12-19|120|candy"
+    },
+    "CE5-SA-R|2026-12-19|60|rice": {
+     "d": "2026-12-19",
+     "p": "CE5-SA-R",
+     "dir": "S",
+     "q": 10,
+     "t": 60,
+     "cash": 0,
+     "mv": 0,
+     "st": "part",
+     "oweRM": 60,
+     "oweUnits": 10,
+     "pr": "rice",
+     "rid": "s612",
+     "as": "CE5-SA",
+     "st2": "R2",
+     "key": "CE5-SA-R|2026-12-19|60|rice"
+    },
+    "CE5-SA-R|2026-12-19|220": {
+     "d": "2026-12-19",
+     "p": "CE5-SA-R",
+     "dir": "S",
+     "q": 2,
+     "t": 220,
+     "cash": 0,
+     "mv": 0,
+     "st": "part",
+     "oweRM": 220,
+     "oweUnits": 2,
+     "rid": "s613",
+     "as": "CE5-SA",
+     "st2": "R2",
+     "key": "CE5-SA-R|2026-12-19|220"
+    },
+    "SA5-BTR|2026-12-19|700": {
+     "d": "2026-12-19",
+     "p": "SA5-BTR",
+     "dir": "B",
+     "q": 12.5,
+     "t": 700,
+     "cash": 700,
+     "mv": 0,
+     "st": "dueStock",
+     "oweUnits": 12.5,
+     "rid": "p103",
+     "paidOn": "2026-12-19",
+     "expectedOn": "2026-12-19",
+     "inTransit": true,
+     "receivedQty": 0,
+     "key": "SA5-BTR|2026-12-19|700"
+    },
+    "SA5-BTR|2026-12-19|450|flour": {
+     "d": "2026-12-19",
+     "p": "SA5-BTR",
+     "dir": "B",
+     "q": 6.25,
+     "t": 450,
+     "cash": 450,
+     "mv": 0,
+     "st": "dueStock",
+     "oweUnits": 6.25,
+     "pr": "flour",
+     "rid": "p104",
+     "paidOn": "2026-12-19",
+     "expectedOn": "2026-12-19",
+     "inTransit": true,
+     "receivedQty": 0,
+     "key": "SA5-BTR|2026-12-19|450|flour"
+    },
+    "SS6-CK|2026-12-19|450": {
+     "d": "2026-12-19",
+     "p": "SS6-CK",
+     "dir": "B",
+     "q": 12.5,
+     "t": 450,
+     "cash": 80,
+     "mv": 0,
+     "st": "part",
+     "oweRM": 370,
+     "oweUnits": 12.5,
+     "rid": "p105",
+     "expectedOn": "2026-12-19",
+     "inTransit": true,
+     "receivedQty": 0,
+     "key": "SS6-CK|2026-12-19|450"
+    },
     "CM4-TO|2026-12-18|650": {
      "d": "2026-12-18",
      "p": "CM4-TO",
      "dir": "S",
      "q": 12.5,
      "t": 650,
-     "cash": 400,
+     "cash": 800,
      "mv": 6.25,
-     "st": "part",
-     "oweRM": 250,
+     "st": "oweStock",
      "oweUnits": 6.25,
      "rid": "s598",
+     "paidOn": "2026-12-19",
      "deliveredOn": "2026-12-18",
      "handover": "collected",
      "key": "CM4-TO|2026-12-18|650"
-    },
-    "CA6-TBC|2026-12-18|150": {
-     "d": "2026-12-18",
-     "p": "CA6-TBC",
-     "dir": "S",
-     "q": 1,
-     "t": 135,
-     "cash": 0,
-     "mv": 0,
-     "st": "part",
-     "oweRM": 150,
-     "oweUnits": 1,
-     "dv": 15,
-     "rid": "s604",
-     "trip": "t2503145735698035",
-     "key": "CA6-TBC|2026-12-18|150"
-    },
-    "CA6-TBC|2026-12-18|100|rice": {
-     "d": "2026-12-18",
-     "p": "CA6-TBC",
-     "dir": "S",
-     "q": 7,
-     "t": 100,
-     "cash": 0,
-     "mv": 0,
-     "st": "part",
-     "oweRM": 100,
-     "oweUnits": 7,
-     "pr": "rice",
-     "rid": "s605",
-     "trip": "t2503145735698035",
-     "key": "CA6-TBC|2026-12-18|100|rice"
-    },
-    "CH6-CK|2026-12-18|300|oil": {
-     "d": "2026-12-18",
-     "p": "CH6-CK",
-     "dir": "S",
-     "q": 30,
-     "t": 300,
-     "cash": 0,
-     "mv": 0,
-     "st": "part",
-     "oweRM": 300,
-     "oweUnits": 30,
-     "pr": "oil",
-     "rid": "s606",
-     "trip": "t1857703713654913",
-     "key": "CH6-CK|2026-12-18|300|oil"
-    },
-    "CH6-CK|2026-12-18|300|candy": {
-     "d": "2026-12-18",
-     "p": "CH6-CK",
-     "dir": "S",
-     "q": 5,
-     "t": 300,
-     "cash": 0,
-     "mv": 0,
-     "st": "part",
-     "oweRM": 300,
-     "oweUnits": 5,
-     "pr": "candy",
-     "rid": "s607",
-     "trip": "t1857703713654913",
-     "key": "CH6-CK|2026-12-18|300|candy"
-    },
-    "SD4-KB|2026-12-18|1680": {
-     "d": "2026-12-18",
-     "p": "SD4-KB",
-     "dir": "B",
-     "q": 50,
-     "t": 1680,
-     "cash": 1000,
-     "mv": 25,
-     "st": "part",
-     "oweRM": 680,
-     "oweUnits": 25,
-     "rid": "p097",
-     "receivedOn": "2026-12-18",
-     "receivedQty": 25,
-     "key": "SD4-KB|2026-12-18|1680"
     },
     "CF7-KUC|2026-12-16|130": {
      "d": "2026-12-16",
@@ -46044,55 +46640,55 @@
    "position": {
     "salt": {
      "name": "Salt",
-     "onHand": 0.25,
-     "free": -1.94,
-     "owedOut": 2.19,
-     "coverDays": 0,
-     "rate": 9.21,
+     "onHand": 10.5,
+     "free": 2.5,
+     "owedOut": 8,
+     "coverDays": 0.3,
+     "rate": 9.4,
      "owedToYou": 15,
-     "promised": 8,
-     "short": 7.75
+     "promised": 10,
+     "short": 0
     },
     "oil": {
      "name": "Oil",
-     "onHand": -30,
-     "free": -30,
+     "onHand": 20,
+     "free": 20,
      "owedOut": 0,
-     "coverDays": 0,
+     "coverDays": 1.2,
      "rate": 15.69,
      "owedToYou": 0,
-     "promised": 30,
-     "short": 60
+     "promised": 0,
+     "short": 0
     },
     "candy": {
      "name": "Candy",
-     "onHand": 11,
-     "free": 11,
+     "onHand": 6,
+     "free": 6,
      "owedOut": 0,
-     "coverDays": 11.7,
-     "rate": 0.89,
+     "coverDays": 6,
+     "rate": 0.98,
      "owedToYou": 0,
-     "promised": 5,
+     "promised": 2,
      "short": 0
     },
     "rice": {
      "name": "Rice Black 200",
-     "onHand": 0,
-     "free": 0,
+     "onHand": 100,
+     "free": 100,
      "owedOut": 0,
-     "coverDays": 0,
-     "rate": 4.65,
+     "coverDays": 19.2,
+     "rate": 4.82,
      "owedToYou": 0,
-     "promised": 7,
-     "short": 7
+     "promised": 10,
+     "short": 0
     },
     "ricejelly": {
      "name": "Rice Jelly 100",
-     "onHand": 0,
-     "free": 0,
+     "onHand": 14,
+     "free": 14,
      "owedOut": 0,
-     "coverDays": null,
-     "rate": 0,
+     "coverDays": 31.1,
+     "rate": 0.45,
      "owedToYou": 0,
      "promised": 0,
      "short": 0
@@ -46126,10 +46722,10 @@
     "gas": "2026-12-08",
     "oil": "2026-12-18",
     "rice": "2026-12-18",
-    "salt": "2026-12-18",
-    "ricejelly": null
+    "ricejelly": null,
+    "salt": "2026-12-19"
    },
-   "v": "v1641"
+   "v": "v1642"
   },
   "TERMS": {
    "ceiling": 250,
@@ -46137,7 +46733,7 @@
    "lockDays": 4,
    "lateResetRepeat": 3,
    "lateWindowDays": 90,
-   "v": "v1641"
+   "v": "v1642"
   },
   "REWARD": {
    "stated": {
@@ -46159,52 +46755,52 @@
      }
     }
    },
-   "v": "v1641"
+   "v": "v1642"
   },
   "STOCK": {
    "today": "2026-12-19",
    "books": {
     "salt": {
-     "shelf": 0.25,
-     "free": -1.94,
-     "commit": 8,
-     "light": "red",
-     "coverDays": 0,
+     "shelf": 10.5,
+     "free": 2.5,
+     "commit": 10,
+     "light": "amber",
+     "coverDays": 0.3,
      "transit": 25,
      "heat": "tight"
     },
     "oil": {
-     "shelf": -30,
-     "free": -30,
-     "commit": 30,
-     "light": "red",
-     "coverDays": 0,
+     "shelf": 20,
+     "free": 20,
+     "commit": 0,
+     "light": "amber",
+     "coverDays": 1.2,
      "transit": 0,
      "heat": "neutral"
     },
     "candy": {
-     "shelf": 11,
-     "free": 11,
-     "commit": 5,
-     "light": "green",
-     "coverDays": 11.7,
+     "shelf": 6,
+     "free": 6,
+     "commit": 2,
+     "light": "yellow",
+     "coverDays": 6,
      "transit": 0,
      "heat": "neutral"
     },
     "rice": {
-     "shelf": 0,
-     "free": 0,
-     "commit": 7,
-     "light": "red",
-     "coverDays": 0,
+     "shelf": 100,
+     "free": 100,
+     "commit": 10,
+     "light": "green",
+     "coverDays": 19.2,
      "transit": 0,
      "heat": "neutral"
     },
     "ricejelly": {
-     "shelf": 0,
-     "free": 0,
+     "shelf": 14,
+     "free": 14,
      "commit": 0,
-     "light": "red",
+     "light": "green",
      "coverDays": null,
      "transit": 0,
      "heat": "neutral"
@@ -46224,25 +46820,25 @@
      "commit": 0,
      "light": "red",
      "coverDays": null,
-     "transit": 0,
+     "transit": 6.25,
      "heat": "neutral"
     }
    },
-   "v": "v1641"
+   "v": "v1642"
   },
   "FORECAST": {
    "today": "2026-12-19",
    "books": {
     "salt": {
-     "base": 9.21,
-     "d7": 68.37,
-     "use7": 68.37,
-     "d14": 138.28,
-     "use14": 138.28,
-     "d28": 301.98,
-     "use28": 301.98,
-     "coverDays": 0,
-     "free": -1.94,
+     "base": 9.4,
+     "d7": 69.81,
+     "use7": 69.81,
+     "d14": 140.77,
+     "use14": 140.77,
+     "d28": 307.73,
+     "use28": 307.73,
+     "coverDays": 0.3,
+     "free": 2.5,
      "lead": 1
     },
     "oil": {
@@ -46253,35 +46849,46 @@
      "use14": 247.43,
      "d28": 559.29,
      "use28": 559.29,
-     "coverDays": 0,
-     "free": -30,
+     "coverDays": 1.2,
+     "free": 20,
      "lead": 5
     },
     "candy": {
-     "base": 0.89,
-     "d7": 6.65,
-     "use7": 6.65,
-     "d14": 13.34,
-     "use14": 13.34,
-     "d28": 29.57,
-     "use28": 29.57,
-     "coverDays": 11.7,
-     "free": 11,
+     "base": 0.98,
+     "d7": 7.44,
+     "use7": 7.44,
+     "d14": 14.54,
+     "use14": 14.54,
+     "d28": 32.76,
+     "use28": 32.76,
+     "coverDays": 6,
+     "free": 6,
      "lead": 1
     },
     "rice": {
-     "base": 4.65,
-     "d7": 32.74,
+     "base": 4.82,
+     "d7": 33.73,
      "use7": 36,
-     "d14": 69.82,
-     "use14": 69.82,
-     "d28": 142.25,
-     "use28": 142.25,
-     "coverDays": 0,
-     "free": 0,
+     "d14": 71.65,
+     "use14": 71.65,
+     "d28": 144.94,
+     "use28": 144.94,
+     "coverDays": 19.2,
+     "free": 100,
      "lead": 1
     },
-    "ricejelly": null,
+    "ricejelly": {
+     "base": 0.45,
+     "d7": 3.16,
+     "use7": 3.16,
+     "d14": 6.31,
+     "use14": 6.31,
+     "d28": 12.62,
+     "use28": 12.62,
+     "coverDays": null,
+     "free": 14,
+     "lead": 1
+    },
     "gas": {
      "base": 0.22,
      "d7": 1.52,
@@ -46296,7 +46903,7 @@
     },
     "flour": null
    },
-   "v": "v1641"
+   "v": "v1642"
   },
   "FORECAST_LOG": {
    "weeks": [
