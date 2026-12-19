@@ -199,6 +199,8 @@ export function decideLine(doc, act, lid, body, by, at, t, placedAt) {
   const own = lineOwn(doc, lid, by, at, placedAt);
   if (own.error) return own;
   if (act === "del") return { ev: { kind: k, at, by, line: lid } };
+  /* an edit's words are text: any other kind is refused, never made a string (an array of words reads as none to the Desk's lock) */
+  if (typeof (body && body.text) !== "string") return Object.assign(refusal("sayEmpty"), { status: 400 });
   const text = cleanMsg(body && body.text, MSG_MAX);
   if (!text) return Object.assign(refusal("sayEmpty"), { status: 400 });
   return text === own.m.text ? { none: true } : { ev: { kind: k, at, by, line: lid, text } };
@@ -211,6 +213,8 @@ export function foldLine(doc, ev) {
   if (ev.kind === "sayedit" || ev.kind === "tedit") {
     doc.msgs = msgs.map((x, j) => j === i ? Object.assign({}, x, { text: ev.text, edited: ev.at })
       : x && x.re && x.re.id === ev.line && x.re.gone !== true ? Object.assign({}, x, { re: { id: x.re.id, by: x.re.by, text: clip(ev.text, QUOTE_MAX) } }) : x);
+    /* their edit of a line he had let stand (his No reply needed, or his reaction) waits on him again: the words are new to him */
+    if (ev.by === "customer" && doc.quiet && String(doc.quiet) >= String(m.at)) delete doc.quiet;
   } else if (ev.kind === "saycut" || ev.kind === "tcut") {
     doc.msgs = msgs.filter((x, j) => j !== i).map((x) => x && x.re && x.re.id === ev.line ? Object.assign({}, x, { re: { id: x.re.id, by: x.re.by, gone: true } }) : x);
     if (m.by === "customer") doc.cut = (doc.cut || []).concat([String(m.at)]).slice(-CUT_KEEP);

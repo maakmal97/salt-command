@@ -3299,7 +3299,7 @@ export const OWNER_JS = `
      the book takes (stmt/orders.js RX, held equal by the suite), his line's fifteen minutes (EDIT_MS there; the book refuses past them, lineLate), and Delete's
      second tap, asked for CHAT_DEL_MS */
   var CHAT_RX=[[0x1F44D],[0x2764,0xFE0F],[0x1F602],[0x1F62E],[0x1F622],[0x1F64F]].map(function(c){ return String.fromCodePoint.apply(String,c); });
-  var CHAT_RX_NAMES=['Thumbs up','Heart','Laughing','Surprised','Sad','Thank you'], CHAT_EDIT_MS=15*60*1000, CHAT_DEL_MS=4000, chatDelArm=null;
+  var CHAT_RX_NAMES=['Thumbs up','Love','Laughing','Surprised','Sad','Thank you'], CHAT_EDIT_MS=15*60*1000, CHAT_DEL_MS=4000, chatDelArm=null;
   function chatFresh(line){ return !!line&&line.by==='desk'&&Date.now()-Date.parse(line.at)<CHAT_EDIT_MS; }
   /* the lines of the chat, drawn by one hand: theirs named by who wrote them, an order's tagged with its reference (17 Dec 2026, one Messages tab; 18 Dec 2026,
      one chat a customer). 19 Dec 2026: a line that answers another quotes it first, and its words open Reply and Copy under it. */
@@ -3344,7 +3344,7 @@ export const OWNER_JS = `
       var acts=el('p','amb-msg__acts'), mineRx=String((line.rx&&line.rx.desk)||''), fresh=chatFresh(line); acts.id=aid; acts.hidden=!open;
       var row=el('span','amb-react'); row.setAttribute('role','group'); row.setAttribute('aria-label','React');
       CHAT_RX.forEach(function(e,j){
-        var o=actOn(el('button','amb-react__opt',e),'chat.line-react',lid); o.type='button'; o.setAttribute('aria-pressed',mineRx===e?'true':'false'); o.setAttribute('aria-label',CHAT_RX_NAMES[j]); o.setAttribute('data-line-act','rx'+(j+1));
+        var o=actOn(el('button','amb-react__opt',e),'chat.line-react',lid+'#'+(j+1)); o.type='button'; o.setAttribute('aria-pressed',mineRx===e?'true':'false'); o.setAttribute('aria-label',CHAT_RX_NAMES[j]); o.setAttribute('data-line-act','rx'+(j+1));
         o.addEventListener('click',function(){ if(chatLineDo) chatLineDo('react',line,mineRx===e?'':e); }); row.appendChild(o);
       });
       acts.appendChild(row);
@@ -3554,7 +3554,8 @@ export const OWNER_JS = `
       draft.note=orderWord(done,'Reply sent.',id)+(done?chatAlso(id):''); draft.redraw();
     }
     /* chat step 2c: HIS LINE CHANGED, DELETED OR REACTED TO, on the line's own conversation: an order's move, or a plain request on their messages under its
-       own id (never sealed on this phone: none is a new line), the chat read again after it; Send held while it goes */
+       own id (never sealed on this phone: none is a new line), the chat read again after it; Send held while it goes. An order's id is let go once it
+       answers, landed or not: the same change asked again later is a new tap, and the book's own "none" makes a repeat harmless */
     async function chatLineMove(c,body,word){
       var done=false;
       draft.orderBusy++; draft.note=''; draft.redraw();
@@ -3562,21 +3563,21 @@ export const OWNER_JS = `
         if(c.kind==='order'){
           var cur=chatOrderOf(c.key);
           if(!cur){ draft.note='This order is being read. Send it again in a moment.'; return false; }
-          var r=await makerMove(cur,body,word); done=r===true; draft.note=orderWord(r,word,c.key);
+          var r=await makerMove(cur,body,word); delete makerRids[cur.id+JSON.stringify(body)]; done=r===true; draft.note=orderWord(r,word,c.key);
         } else { await refs('/all/maker/threads/'+user,Object.assign({rid:mintRid()},body)); done=true; draft.note=word; await loadMakerThreads(true); }
       }catch(error){ draft.note=makerCommunicationError(error); }
       finally{ draft.orderBusy--; draft.redraw(); }
       return done;
     }
     /* the edit sent from the box: once it lands the box takes back what it held before; refused, the words and the line stay for him to change or cancel */
-    async function sendEdit(){
+    async function chatSendEdit(){
       var e=draft.edit, said=text.value.trim();
       if(!said){ status.textContent='Write the line first.'; return; }
       draft.text=text.value;
       var done=await chatLineMove(e,{edit:e.id, message:said},'Line changed.');
       if(done&&draft.edit===e){ draft.edit=null; draft.text=e.keep||''; text.value=draft.text; draft.redraw(); }
     }
-    function sendIt(){ if(draft.edit&&!draft.pending) sendEdit(); else if(chatOrder) sendOrder(); else makerChatSubmit(false); }
+    function sendIt(){ if(draft.edit&&!draft.pending) chatSendEdit(); else if(chatOrder) sendOrder(); else makerChatSubmit(false); }
     /* No reply needed clears the whole chat: every conversation of theirs that waits is marked, the one the box answers first; with none waiting, the one it answers */
     async function quietAll(){
       var on=chatOrder||user, waits=chatConvs(user).filter(function(c){ return c.asked; });

@@ -33,7 +33,7 @@
 import { webcrypto } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { decideCustomer, decideDesk, decideThread, decideLine, foldLine, lineOwn, applyEvent, customerView, threadView, lineView, marksOf, wakes,
-  threadToday, RX, EDIT_MS, MSG_CAP, THREAD_DAY_CAP, LINE_KINDS, QUOTE_MAX, CUT_KEEP } from "../stmt/orders.js";
+  threadToday, RX, EDIT_MS, MSG_CAP, THREAD_DAY_CAP, LINE_KINDS, QUOTE_MAX, CUT_KEEP, awaitingAnswer } from "../stmt/orders.js";
 import { nudgesDesk } from "../stmt/orderbook.js";
 import { orderMoveFault, sameMove } from "../stmt/maker.js";
 import { makerCommunicationFault, makerOrderFault } from "../src/maker.js";
@@ -79,7 +79,8 @@ export async function run({ ok, pageWork }) {
     const bad1 = [decideCustomer(fresh, "edit", { line: "c:" + T(3), text: "Changed.", rid: R }, [fresh], NOW), decideCustomer(order, "edit", { line: "c:" + T(20), text: "Changed.", rid: R }, [order], NOW),
       decideCustomer(order, "edit", { line: "d:" + T(2), text: "Changed.", rid: R }, [order], NOW), decideCustomer(order, "edit", { line: "c:" + T(11), text: "Changed.", rid: R }, [order], NOW),
       decideCustomer(order, "edit", { line: "x", text: "Changed.", rid: R }, [order], NOW), decideCustomer(order, "edit", { line: "c:" + T(10), text: "   ", rid: R }, [order], NOW),
-      decideCustomer(order, "edit", { line: "c:" + T(10), text: "Changed.", rid: R, re: "d:" + T(2) }, [order], NOW)].map(code);
+      decideCustomer(order, "edit", { line: "c:" + T(10), text: "Changed.", rid: R, re: "d:" + T(2) }, [order], NOW),
+      decideCustomer(order, "edit", { line: "c:" + T(10), text: 5, rid: R }, [order], NOW)].map(code);
     const late = decideCustomer(order, "edit", { line: "c:" + T(20), text: "Changed.", rid: R }, [order], NOW);
     /* a long edit stands whole on its line and is cut to a quote's length in the line that quotes it */
     const longE = decideCustomer(order, "edit", { line: "c:" + T(10), text: "Can I come at " + "four, ".repeat(25) + "please?", rid: R }, [order], NOW);
@@ -89,15 +90,16 @@ export async function run({ ok, pageWork }) {
     const inside = lineOwn(edge, "c:" + T(15), "customer", NOW, null), past = lineOwn(edge, "c:" + T(15), "customer", edgeAt, null);
     const d1 = decideDesk(order, { edit: "d:" + T(2), message: "Bring the slip, please." }, NOW), od = d1.ev ? applyEvent(copy(order), d1.ev).order : null;
     const badD = [decideDesk(order, { edit: "c:" + T(10), message: "Changed." }, NOW), decideDesk(order, { edit: "d:" + T(30), message: "Changed." }, NOW),
-      decideDesk(order, { edit: "d:" + T(2), message: "Changed.", re: "c:" + T(10) }, NOW), decideDesk(order, { edit: "d:" + T(2), message: "Changed.", noReply: true }, NOW)].map(code);
+      decideDesk(order, { edit: "d:" + T(2), message: "Changed.", re: "c:" + T(10) }, NOW), decideDesk(order, { edit: "d:" + T(2), message: "Changed.", noReply: true }, NOW),
+      decideDesk(order, { edit: "d:" + T(2), message: ["CX1-ZED"] }, NOW)].map(code);
     ok(!!e1.ev && J(e1.ev) === J({ kind: "sayedit", at: NOW, by: "customer", line: "c:" + T(10), text: "Can I come at four?" }) && !!o1 && o1.msgs.length === 6
       && J(o1.msgs[3]) === J({ at: T(10), by: "customer", text: "Can I come at four?", edited: NOW }) && J(o1.msgs[4].re) === J({ id: "c:" + T(10), by: "customer", text: "Can I come at four?" })
       && J(o1.msgs.filter((m, i) => i !== 3 && i !== 4)) === J(order.msgs.filter((m, i) => i !== 3 && i !== 4)) && J(same) === J({ none: true })
-      && J(bad1) === J([[409, "lineLate"], [409, "lineLate"], [403, "lineNotYours"], [409, "lineGone"], [400, "lineGone"], [400, "sayEmpty"], [400, "lineGone"]]) && J(late.vars) === J({ n: 15 })
+      && J(bad1) === J([[409, "lineLate"], [409, "lineLate"], [403, "lineNotYours"], [409, "lineGone"], [400, "lineGone"], [400, "sayEmpty"], [400, "lineGone"], [400, "sayEmpty"]]) && J(late.vars) === J({ n: 15 })
       && !inside.error && inside.i === 0 && past.code === "lineLate"
       && !!ol && ol.msgs[3].text.length > QUOTE_MAX && ol.msgs[4].re.text.length <= QUOTE_MAX && ol.msgs[3].text.startsWith(ol.msgs[4].re.text.replace(/\W+$/, ""))
       && !!d1.ev && d1.ev.by === "desk" && d1.ev.kind === "sayedit" && !!od && od.msgs[5].text === "Bring the slip, please." && od.msgs[5].edited === NOW
-      && J(badD) === J([[403, "lineNotYours"], [409, "lineLate"], [400, "?"], [400, "?"]]),
+      && J(badD) === J([[403, "lineNotYours"], [409, "lineLate"], [400, "?"], [400, "?"], [400, "sayEmpty"]]),
       "A1 an edit of a line of one's own changes its words, says when, carries them into its quotes and keeps its moment; the same words are none; the note an order was placed with, "
       + "a line past its fifteen minutes (to the millisecond), the other side's, one not there, an empty edit and a body with more are refused: " + J([e1, o1 && o1.msgs, same, bad1, late.vars, inside, past.code, d1, badD]));
     /* 2 */
@@ -140,6 +142,16 @@ export async function run({ ok, pageWork }) {
       && J(q) === J([T(1), undefined, undefined, undefined, T(1), undefined]),
       "A3 a reaction is one of the six, one a side, on any line (an old one of one's own too), taken back by an empty one; the same again is none; his on their newest waiting line is his No reply needed, "
       + "and not on another line, on his own, theirs, or taken back: " + J([r1, or1 && or1.msgs[5], rSame, orb && orb.msgs[5], rNone, badR, q]));
+    /* 3b: their edit of a line he let stand waits on him again; his own edit, or theirs of a line after his word, leaves it */
+    const stood = Object.assign(copy(wait), { quiet: T(1) });
+    const fq = (o, body, by) => { const d = by === "desk" ? decideDesk(o, body, NOW) : decideCustomer(o, "edit", Object.assign({ rid: R }, body), [o], NOW); return d.ev ? applyEvent(copy(o), d.ev).order : null; };
+    const reWait = fq(stood, { line: "c:" + T(1), text: "Actually, cancel it please." }, "customer");
+    const hisEdit = fq(stood, { edit: "d:" + T(2), message: "Bring the slip, please." }, "desk");
+    const olderQuiet = fq(Object.assign(copy(wait), { quiet: T(20) }), { line: "c:" + T(1), text: "Is that all, then?" }, "customer");
+    ok(!awaitingAnswer(stood) && !!reWait && !("quiet" in reWait) && awaitingAnswer(reWait) && !!hisEdit && hisEdit.quiet === T(1) && !awaitingAnswer(hisEdit)
+      && !!olderQuiet && olderQuiet.quiet === T(20),
+      "A3b their edit of a line he let stand (No reply needed or his reaction) waits on him again; his own edit, or theirs of a line after his word, leaves it: "
+      + J([reWait && reWait.quiet, hisEdit && hisEdit.quiet, olderQuiet && olderQuiet.quiet]));
     /* 4 */
     const tev = { kind: "tedit", at: NOW, by: "customer", line: "c:" + T(10), text: "Hi", u: U1 }, tcut = { kind: "tcut", at: NOW, by: "desk", line: "d:" + T(2), u: U1 }, treact = { kind: "treact", at: NOW, by: "desk", line: "c:" + T(10), emoji: RX[0], u: U1 };
     const evs = [e1.ev, d1.ev, c1.ev, dc.ev, r1.ev, tev, tcut, treact];
@@ -168,14 +180,18 @@ export async function run({ ok, pageWork }) {
     const badT = [decideThread(thread, { edit: "d:" + T(5), text: "Until six.", rid: R }, "desk", NOW, U1), decideThread(thread, { edit: "c:" + T(10), message: "Hi", rid: R }, "customer", NOW, U1),
       decideThread(thread, { edit: "c:" + T(10), text: "Hi", re: "d:" + T(5), rid: R }, "customer", NOW, U1), decideThread(thread, { del: "c:" + T(2), rid: R }, "desk", NOW, U1),
       decideThread(thread, { seen: true, upto: "d:" + T(5), del: "c:" + T(2) }, "customer", NOW, U1), decideThread(thread, { pin: true, react: "c:" + T(2), emoji: RX[0] }, "desk", NOW, U1),
-      decideThread(thread, { del: "c:" + T(2), react: "c:" + T(2), emoji: RX[0] }, "customer", NOW, U1), decideThread(thread, { emoji: RX[0], rid: R }, "desk", NOW, U1)].map(code);
+      decideThread(thread, { del: "c:" + T(2), react: "c:" + T(2), emoji: RX[0] }, "customer", NOW, U1), decideThread(thread, { emoji: RX[0], rid: R }, "desk", NOW, U1),
+      decideThread(thread, { edit: "d:" + T(5), message: ["CX1-ZED"], rid: R }, "desk", NOW, U1)].map(code);
+    const tq = Object.assign(copy(thread), { quiet: T(2) }), te2 = decideThread(tq, { edit: "c:" + T(2), text: "And Sunday, too?", rid: R }, "customer", NOW, U1);
+    const tqf = te2.ev ? applyEvent(copy(tq), te2.ev).order : null;
     const many = (n, cut) => ({ id: "thread", u: U1, kind: "thread", at: T(1), msgs: Array.from({ length: n }, (_, i) => ({ at: T(40 - i), by: "customer", text: "Line " + i })), cut });
     const tCap = decideThread(many(THREAD_DAY_CAP - 1, [T(45)]), { text: "One more.", rid: R }, "customer", NOW, U1), tCapOk = decideThread(many(THREAD_DAY_CAP - 1, ["2026-12-17T05:00:00.000Z"]), { text: "One more.", rid: R }, "customer", NOW, U1);
     ok(!!te.ev && J(te.ev) === J({ kind: "tedit", at: NOW, by: "customer", line: "c:" + T(10), text: "Is Friday open late?", u: U1 }) && !!tf && tf.at === T(2) && tf.msgs[0].text === "Is Friday open late?" && tf.msgs[0].edited === NOW
       && tf.msgs[1].re.text === "Is Friday open late?" && !!tde.ev && tde.ev.by === "desk" && tde.ev.text === "Until six."
       && J(tc.ev) === J({ kind: "tcut", at: NOW, by: "customer", line: "c:" + T(2), u: U1 }) && J(tr.ev) === J({ kind: "treact", at: NOW, by: "desk", line: "c:" + T(2), emoji: RX[0], u: U1 })
       && !!tcf && tcf.msgs.length === 2 && J(tcf.cut) === J([T(2)]) && tcf.at === T(2) && !!trf && trf.quiet === T(2) && J(trf.msgs[2].rx) === J({ desk: RX[0] }) && trf.at === T(2)
-      && J(badT) === J([[400, "?"], [400, "?"], [400, "?"], [403, "lineNotYours"], [400, "?"], [400, "?"], [400, "?"], [400, "lineGone"]]) && tCap.code === "threadCap" && !!tCapOk.ev,
+      && J(badT) === J([[400, "?"], [400, "?"], [400, "?"], [403, "lineNotYours"], [400, "?"], [400, "?"], [400, "?"], [400, "lineGone"], [400, "sayEmpty"]]) && tCap.code === "threadCap" && !!tCapOk.ev
+      && !!tqf && !("quiet" in tqf),
       "A6 their messages take an edit (theirs in text, his in message), a delete and a reaction, each alone, and keep the moment that orders his list; a line of theirs deleted counts in that day's cap: "
       + J([te, tf, tde.ev, tcf, trf, badT, code(tCap), code(tCapOk)]));
     /* 7 */
@@ -439,7 +455,7 @@ export async function run({ ok, pageWork }) {
       const delB = act("Can I come at three", "del"), lastAct = q(line("Can I come at three"), ".amb-msg__acts").lastElementChild;
       ok(J(acts10) === J([RXA.concat(["reply", "copy"]), RXA.concat(["reply", "copy"]), RXA.concat(["reply", "copy", "edit", "del"]), RXA.concat(["reply", "copy"])])
         && !!row && row.getAttribute("role") === "group" && row.getAttribute("aria-label") === "React" && row === row.parentNode.firstElementChild
-        && J(names) === J(["Thumbs up", "Heart", "Laughing", "Surprised", "Sad", "Thank you"]) && J([...row.querySelectorAll(".amb-react__opt")].map(t)) === J(RX)
+        && J(names) === J(["Thumbs up", "Love", "Laughing", "Surprised", "Sad", "Thank you"]) && J([...row.querySelectorAll(".amb-react__opt")].map(t)) === J(RX)
         && J(pressedOf(line("Yes, at three"))) === J([false, true, false, false, false, false]) && J(pressedOf(line("Can I come at three"))) === J([false, false, false, false, false, false])
         && J(chipsOf(line("Yes, at three"))) === J([RX[1] + ", from you"]) && J(chipsOf(line("Can I come at three"))) === J([RX[0] + ", from us"])
         && delB === lastAct && delB.classList.contains("amb-pill--danger") && t(delB) === "Delete" && t(act("Can I come at three", "edit")) === "Edit"
@@ -562,7 +578,7 @@ export async function run({ ok, pageWork }) {
     const fix = { threads: [{ u: U1, quiet: null, seen: { customer: TQ }, msgs: [{ by: "customer", at: T1, text: "Is the price the same next week?" },
       { by: "desk", at: TOLD, text: "Yes, the same." }, { by: "desk", at: TD, text: "We open at eight.", edited: ago(100) },
       { by: "customer", at: TQ, text: "Good, two then", re: { id: "d:" + TGONE, by: "desk", gone: true }, rx: { desk: RX[0], customer: RX[5] } }] }] };
-    const order = { rx: null, gone: false };
+    const order = { rx: null, gone: false, refuse: false };
     const p = await richOwnerPage({ pageWork, threads: () => ({ ok: true, threads: copy(fix.threads) }),
       review: (j) => {
         const a1 = j.orders.find((o) => o.id === "ord-a1");
@@ -580,6 +596,7 @@ export async function run({ ok, pageWork }) {
           return { ok: true, thread: copy(th) };
         }
         if (route === "/all/maker/orders/ord-a1/move" && body) {
+          if (order.refuse) { order.refuse = false; return { refuse: "The order book could not be read." }; }
           if (body.react !== undefined) order.rx = body.emoji || null;
           if (body.del !== undefined) order.gone = true;
         }
@@ -606,23 +623,31 @@ export async function run({ ok, pageWork }) {
         && !q(lineOf("Yes, the same"), ".amb-msg__meta").textContent.includes("Edited")
         && !!goneQ && t(goneQ.querySelector(".amb-msg__quote-text")) === "Message deleted" && t(goneQ.querySelector(".amb-msg__quote-who")) === "You"
         && J(chipsOf(lineOf("Good, two then"))) === J([RX[5] + ", from CX1-ZED", RX[0] + ", from you"]) && J(pressedOf(lineOf("Good, two then"))) === J([true, false, false, false, false, false])
-        && !!rowA && rowA.getAttribute("role") === "group" && rowA.getAttribute("aria-label") === "React" && J([...rowA.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))) === J(["Thumbs up", "Heart", "Laughing", "Surprised", "Sad", "Thank you"])
+        && !!rowA && rowA.getAttribute("role") === "group" && rowA.getAttribute("aria-label") === "React" && J([...rowA.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))) === J(["Thumbs up", "Love", "Laughing", "Surprised", "Sad", "Thank you"])
+        && J([...rowA.querySelectorAll("button")].map((b) => b.getAttribute("data-key"))) === J([1, 2, 3, 4, 5, 6].map((n) => "c:" + TQ + "#" + n))
         && !!delA && delA.classList.contains("amb-pill--danger") && delA === delA.parentNode.lastElementChild && t(delA) === "Delete",
         "C16 a line of his in its fifteen minutes carries Edit and Delete (last, danger), an older one and theirs only the reactions, Reply and Copy; Edited stands before the time, "
-        + "a gone quote says Message deleted, and the reactions are theirs then his, his pressed: " + J([acts16, metaEdited, t(goneQ), chipsOf(lineOf("Good, two then"))]));
+        + "a gone quote says Message deleted, and the reactions are theirs then his, his pressed, each of the six keyed by the line and its place: " + J([acts16, metaEdited, t(goneQ), chipsOf(lineOf("Good, two then"))]));
       /* 17 */
       p.posts.length = 0;
       await click(q(lineOf("Good, two then"), '[data-line-act="rx3"]')); await p.work.quiet();
       const th17 = [chipsOf(lineOf("Good, two then")), pressedOf(lineOf("Good, two then")), status()];
       await click(q(lineOf("Good, two then"), '[data-line-act="rx3"]')); await p.work.quiet();
       const back17 = [chipsOf(lineOf("Good, two then")), status()];
+      order.refuse = true;
+      await click(q(lineOf("Yes, before nine"), '[data-line-act="rx1"]')); await p.work.quiet(); await p.work.quiet();
+      const no17 = [chipsOf(lineOf("Yes, before nine"))];
       await click(q(lineOf("Yes, before nine"), '[data-line-act="rx1"]')); await p.work.quiet(); await p.work.quiet();
       const or17 = [chipsOf(lineOf("Yes, before nine"))];
-      const mv17 = p.posts.filter((x) => x.body && (x.body.react !== undefined)).map((x) => [x.route, Object.keys(x.body).sort().join(","), x.body.react, x.body.emoji]);
-      ok(J(mv17) === J([["/all/maker/threads/" + U1, "emoji,react,rid", "c:" + TQ, RX[2]], ["/all/maker/threads/" + U1, "emoji,react,rid", "c:" + TQ, ""], ["/all/maker/orders/ord-a1/move", "emoji,react,rid", "d:" + A1D, RX[0]]])
+      const reacts17 = p.posts.filter((x) => x.body && (x.body.react !== undefined));
+      const mv17 = reacts17.map((x) => [x.route, Object.keys(x.body).sort().join(","), x.body.react, x.body.emoji]);
+      const rids17 = reacts17.filter((x) => /orders/.test(x.route)).map((x) => x.body.rid);
+      ok(J(mv17) === J([["/all/maker/threads/" + U1, "emoji,react,rid", "c:" + TQ, RX[2]], ["/all/maker/threads/" + U1, "emoji,react,rid", "c:" + TQ, ""],
+        ["/all/maker/orders/ord-a1/move", "emoji,react,rid", "d:" + A1D, RX[0]], ["/all/maker/orders/ord-a1/move", "emoji,react,rid", "d:" + A1D, RX[0]]])
         && J(th17) === J([[RX[5] + ", from CX1-ZED", RX[2] + ", from you"], [false, false, true, false, false, false], "Reacted."]) && J(back17) === J([[RX[5] + ", from CX1-ZED"], "Reaction taken back."])
-        && J(or17) === J([[RX[0] + ", from you"]]),
-        "C17 a reaction on their messages and on an order each goes its own road with the line and the emoji, is drawn as his, and a second tap takes it back: " + J([mv17, th17, back17, or17]));
+        && J(no17) === J([[]]) && J(or17) === J([[RX[0] + ", from you"]]) && rids17.length === 2 && !!rids17[0] && !!rids17[1] && rids17[0] !== rids17[1],
+        "C17 a reaction on their messages and on an order each goes its own road with the line and the emoji, is drawn as his, and a second tap takes it back; "
+        + "a reaction the order's road refused is drawn as nothing, and the same tap again goes under a new request id: " + J([mv17, rids17, th17, back17, no17, or17]));
       /* 18 */
       box().value = "Half typed"; box().dispatchEvent(new p.w.Event("input", { bubbles: true }));
       await click(q(lineOf("We open at eight"), '[data-act="chat.line-edit"]')); await p.work.quiet();

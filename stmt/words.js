@@ -949,7 +949,7 @@ export const EN = {
   "msg.rxUs": ", from us",
   "msg.notDone": "That did not go through.",
   "rx.1": "Thumbs up",
-  "rx.2": "Heart",
+  "rx.2": "Love",
   "rx.3": "Laughing",
   "rx.4": "Surprised",
   "rx.5": "Sad",

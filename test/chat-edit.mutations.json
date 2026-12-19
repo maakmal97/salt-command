@@ -1010,8 +1010,8 @@
   {
     "name": "D20 Salt Admin names a reaction its own way",
     "file": "stmt/owner.js",
-    "find": "var CHAT_RX_NAMES=['Thumbs up','Heart',",
-    "replace": "var CHAT_RX_NAMES=['Thumbs up','Love',"
+    "find": "var CHAT_RX_NAMES=['Thumbs up','Love',",
+    "replace": "var CHAT_RX_NAMES=['Thumbs up','Like',"
   },
   {
     "name": "C16 Edit on their lines",
@@ -1142,8 +1142,8 @@
   {
     "name": "C18 an edit goes as a new line",
     "file": "stmt/owner.js",
-    "find": "function sendIt(){ if(draft.edit&&!draft.pending) sendEdit();",
-    "replace": "function sendIt(){ if(false) sendEdit();"
+    "find": "function sendIt(){ if(draft.edit&&!draft.pending) chatSendEdit();",
+    "replace": "function sendIt(){ if(false) chatSendEdit();"
   },
   {
     "name": "C18 an edit sends no line",
@@ -1186,5 +1186,41 @@
     "file": "stmt/owner.js",
     "find": "chatLineMove(line,{del:lid},'Line deleted.');",
     "replace": "chatLineMove(line,{},'Line deleted.');"
+  },
+  {
+    "name": "M1 an edit's words of any kind are taken",
+    "file": "stmt/orders.js",
+    "find": "  if (typeof (body && body.text) !== \"string\") return Object.assign(refusal(\"sayEmpty\"), { status: 400 });\n",
+    "replace": ""
+  },
+  {
+    "name": "M2 their edit of a line he let stand stays quiet",
+    "file": "stmt/orders.js",
+    "find": "    if (ev.by === \"customer\" && doc.quiet && String(doc.quiet) >= String(m.at)) delete doc.quiet;\n",
+    "replace": ""
+  },
+  {
+    "name": "M2 his own edit wakes the line",
+    "file": "stmt/orders.js",
+    "find": "if (ev.by === \"customer\" && doc.quiet && String(doc.quiet) >= String(m.at)) delete doc.quiet;",
+    "replace": "if (doc.quiet && String(doc.quiet) >= String(m.at)) delete doc.quiet;"
+  },
+  {
+    "name": "M2 an edit of a line before his quiet wakes it",
+    "file": "stmt/orders.js",
+    "find": "doc.quiet && String(doc.quiet) >= String(m.at)) delete doc.quiet;",
+    "replace": "doc.quiet && true) delete doc.quiet;"
+  },
+  {
+    "name": "L2 a refused order reaction keeps its request id",
+    "file": "stmt/owner.js",
+    "find": "var r=await makerMove(cur,body,word); delete makerRids[cur.id+JSON.stringify(body)]; done=r===true;",
+    "replace": "var r=await makerMove(cur,body,word); done=r===true;"
+  },
+  {
+    "name": "L3 the six reactions share one key",
+    "file": "stmt/owner.js",
+    "find": "actOn(el('button','amb-react__opt',e),'chat.line-react',lid+'#'+(j+1));",
+    "replace": "actOn(el('button','amb-react__opt',e),'chat.line-react',lid);"
   }
 ]
