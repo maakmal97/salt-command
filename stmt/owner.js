@@ -5303,6 +5303,10 @@ export const OWNER_JS = `
     if(!makerPoints){ try{ makerPoints=await refs('/all/maker/points'); }catch(error){ makerSay(order.id,error.message,error); return; } }
     var list=(order.test?makerPoints.examples:makerPoints.points&&makerPoints.points.list)||[];
     if(kind==='change') list=list.filter(function(p){ return p.code!==order.point; });
+    /* 19 Dec 2026 (his pick "Build 1 to 3" of the redundant steps review, item 3): WITH ONE POINT ON THE LIST, READY TO COLLECT NAMES IT IN THE TAP. The Sheet held a
+       single button and asked nothing (one point, A1, on 18 Dec 2026; 72 collections in the 30 days before); the move and its words are the ones the Sheet's button sent.
+       With two points or more it asks as before, and a Change point always asks. */
+    if(kind==='ready'&&list.length===1){ var only=list[0].code; makerMove(order,{status:'ready',mode:'collect',point:only},'Order marked ready to collect at Point '+only+'.'); return; }
     list=list.slice().sort(function(a,b){ var x=pointLast(a.code), y=pointLast(b.code); return x<y?1:x>y?-1:a.code<b.code?-1:1; });
     var grid=el('div','maker-point-pick amb-stack');
     list.forEach(function(p){
@@ -9173,7 +9177,7 @@ export const OWNER_JS = `
       row.appendChild(x); box.appendChild(sLi(row));
     });
     root.appendChild(pg);
-    if(status){ status.className='amb-settings__foot'; status.textContent=list.length?'Ready to collect asks which one.':'Ready to collect needs one.'; root.appendChild(status); }
+    if(status){ status.className='amb-settings__foot'; status.textContent=list.length>1?'Ready to collect asks which one.':list.length?'Ready to collect uses it.':'Ready to collect needs one.'; root.appendChild(status); }
     root.appendChild(el('h3','amb-section','New point'));
     var field=function(label,act,ph){ var i=actOn(el('input','amb-input'),act); i.type='text'; i.placeholder=ph; root.appendChild(sField(label,i)); return i; };
     var code=field('Code','points.code','A3'), where=field('Place','points.place','');

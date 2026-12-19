@@ -123,6 +123,8 @@ export async function run({ ok, pageWork }) {
     x.click(); await p.work.quiet();
     ok([...p.d.querySelectorAll("#makerPoints [data-point]")].map(t).join() === "B7" && p.posts.filter((y) => y.route === "/all/maker/points").length === sentBefore,
       "the cross takes the point off the draft and sends nothing until Save");
+    /* 19 Dec 2026 (the redundant steps review, item 3): with one point Ready to collect names it in the tap, and the line says so */
+    ok(t(p.d.getElementById("makerPointsStatus")) === "Ready to collect uses it.", "with one point left the grey line says Ready to collect uses it: " + t(p.d.getElementById("makerPointsStatus")));
     byAct(p.d, "points.remove", "B7").click(); await p.work.quiet();
     ok(!p.d.querySelector("#makerPoints [data-point]") && t(p.d.querySelector("#makerPoints .apoints .amb-setting")) === "None" && t(p.d.getElementById("makerPointsStatus")) === "Ready to collect needs one.",
       "with no points left the list says None");

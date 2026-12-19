@@ -236,18 +236,31 @@ export async function run({ ok, pageWork }) {
       const sent = p.posts.filter((x) => x.route === "/all/maker/points").map((x) => x.body);
       ok(sent.length === 1 && JSON.stringify(sent[0]) === JSON.stringify({ list: [A2, { code: "D4", lat: 3.5, lng: 101.5 }] }),
         "Add then Save sends the whole list, the new code in capitals with its place: " + JSON.stringify(sent));
-      /* Ready to collect asks which point on the page's Sheet, a 44px ghost a point, and sends the code beside Ready */
+      /* 19 Dec 2026 (the redundant steps review, item 3): with ONE point on the list, Ready to collect sends it in the tap, with no Sheet, under a request id */
       await p.click(byAct(p.d, "nav.orders"));
       const ack = p.card("ord-a1");
       await p.click(byAct(ack, "order.ready-collect"));
-      const sheet = p.d.getElementById("ynSheet"), picks = sheet ? [...sheet.querySelectorAll('[data-act="order.point"]')] : [];
-      ok(!!sheet && picks.length === 1 && picks[0].textContent === "Point A2" && picks[0].classList.contains("amb-pill--quiet") && p.d.getElementById("ynGo").hidden,   /* 16 Nov 2026, the move to Ambient (the red fix): a point is Ambient's quiet pill */
-        "Ready to collect opens the Sheet over his points, one ghost a point and no other action: " + picks.map((b) => b.textContent).join());
-      await p.click(picks[0]);
       const mv = p.posts.filter((x) => x.route === "/all/maker/orders/ord-a1/move").map((x) => x.body);
       ok(mv.length === 1 && mv[0].status === "ready" && mv[0].mode === "collect" && mv[0].point === "A2" && /^[0-9a-f]{32}$/.test(mv[0].rid) && !p.d.getElementById("ynSheet"),
-        "and a tap on a point sends Ready to collect at it under a request id, the Sheet down: " + JSON.stringify(mv));
+        "with one point, Ready to collect sends Ready to collect at it in the tap, under a request id, and opens no Sheet: " + JSON.stringify(mv));
     } finally { p.w.close(); }
+  }
+  /* ---- 10a. with two points or more, Ready to collect still asks which point on the page's Sheet, a 44px ghost a point, and sends the code beside Ready ---- */
+  {
+    const two = await richOwnerPage({ pageWork, extra: (route) => route === "/all/maker/points" ? { ok: true, points: { v: 1, list: [A2, C3] }, examples: EXAMPLE_POINTS } : undefined });
+    try {
+      await two.work.quiet();
+      await two.click(byAct(two.d, "nav.orders"));
+      await two.click(byAct(two.card("ord-a1"), "order.ready-collect"));
+      const sheet = two.d.getElementById("ynSheet"), picks = sheet ? [...sheet.querySelectorAll('[data-act="order.point"]')] : [];
+      ok(!!sheet && JSON.stringify(picks.map((b) => b.textContent)) === '["Point A2","Point C3"]' && picks.every((b) => b.classList.contains("amb-pill--quiet")) && two.d.getElementById("ynGo").hidden
+        && two.posts.filter((x) => x.route === "/all/maker/orders/ord-a1/move").length === 0,   /* 16 Nov 2026, the move to Ambient (the red fix): a point is Ambient's quiet pill */
+        "with two points, Ready to collect opens the Sheet over his points, one ghost a point, no other action and nothing sent yet: " + picks.map((b) => b.textContent).join());
+      await two.click(picks[1]);
+      const mv = two.posts.filter((x) => x.route === "/all/maker/orders/ord-a1/move").map((x) => x.body);
+      ok(mv.length === 1 && mv[0].status === "ready" && mv[0].mode === "collect" && mv[0].point === "C3" && /^[0-9a-f]{32}$/.test(mv[0].rid) && !two.d.getElementById("ynSheet"),
+        "and a tap on a point sends Ready to collect at it under a request id, the Sheet down: " + JSON.stringify(mv));
+    } finally { two.w.close(); }
   }
 
   /* ---- 10b. their page: a Change point is a line of its own in what happened, never a second Ready ---- */

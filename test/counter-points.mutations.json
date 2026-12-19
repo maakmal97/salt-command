@@ -274,5 +274,23 @@
   "file": "stmt/owner.js",
   "find": "el('button','amb-pill amb-pill--quiet amb-pill--block','Point '+p.code)",
   "replace": "el('button','amb-pill amb-pill--block','Point '+p.code)"
+ },
+ {
+  "name": "with one point, Ready to collect opens the Sheet again (19 Dec 2026, item 3)",
+  "file": "stmt/owner.js",
+  "find": "if(kind==='ready'&&list.length===1){",
+  "replace": "if(false){"
+ },
+ {
+  "name": "Ready to collect sends the first point with two on the list (19 Dec 2026, item 3)",
+  "file": "stmt/owner.js",
+  "find": "if(kind==='ready'&&list.length===1){",
+  "replace": "if(kind==='ready'&&list.length>=1){"
+ },
+ {
+  "name": "the one-point tap sends no point (19 Dec 2026, item 3)",
+  "file": "stmt/owner.js",
+  "find": "makerMove(order,{status:'ready',mode:'collect',point:only},",
+  "replace": "makerMove(order,{status:'ready',mode:'collect'},"
  }
 ]
