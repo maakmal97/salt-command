@@ -1657,8 +1657,9 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
         /* a handover, a close, cash, a handover and its cash (19 Dec 2026), a Received or a move offered again carries its request id: a retry is answered from the first answer */
         const { rid, ...rest } = body;
         const mirror = env.SALT_LEDGER ? bookOnce(env.SALT_LEDGER) : null;   /* the tap and its tail read the mirror once */
+        /* handed over and paid carries its request id on to the site (the review of 19 Dec 2026, H1), so a lost answer is asked again under it */
         const tap = () => ({ handed: handedOrder, cash: cashOrder, handpaid: handPaidOrder, restate: restateOrder, lower: lowerOrder, received: receivedOrder, again: againOrder })[action](
-          env, id, rest, "Counter Admin", undefined, mirror
+          env, id, action === "handpaid" && rid ? { ...rest, rid } : rest, "Counter Admin", undefined, mirror
         );
         result = !rid ? await tap() : !env.SALT_LEDGER ? { ok: false, status: 503, error: "the desk has no ledger binding, so no row can be drafted" }
           : await makerOrderOnce(env.SALT_LEDGER, rid, action, { id, ...rest }, tap);

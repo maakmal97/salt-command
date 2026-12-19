@@ -1090,6 +1090,9 @@ export async function refundLeft(db, mirror, o, over) {
   const had = (bk.customerRefunds || []).reduce((a, r) => a + (r && r.rid === row.rid ? (+r.amount || 0) : 0), 0);
   return +Math.max(0, over - had).toFixed(2);
 }
+/* the site's answer settles it: taken, refused (a 4xx), or never sent (a word refused, no relay); anything else may have landed */
+const siteSure = (r) => !!r.ok || !!r.unsent || (r.status >= 400 && r.status < 500);
+const UNSURE = { ok: false, status: 503, code: "unsure", error: "the Counter did not answer, so this is not confirmed: tap Retry, which sends the same request and is never recorded twice" };
 async function stageTap(env, id, body, by, now, stage, build, mirror) {
   const at = now || new Date();
   const f = await findOrder(env, id);
@@ -1118,14 +1121,21 @@ async function stageTap(env, id, body, by, now, stage, build, mirror) {
     else { delete b.refund; if (b.shown) delete b.shown.refund; }
   }
   const preId = await recordPre(db, { order_id: id, u: o.u, stage, hash: pv.hash, entry: b.queueIt ? b.entry : null, at: at.toISOString(), by,
-    shown: { from: o.status, figures: b.shown, flags: pv.d.flags, waits: pv.waits } });
+    shown: Object.assign({ from: o.status, figures: b.shown, flags: pv.d.flags, waits: pv.waits }, b.site && b.site.rid ? { rid: b.site.rid, site: b.site } : {}) });
   if (b.pin) await db.prepare("UPDATE preapproval SET entry_at=?1 WHERE id=?2").bind(b.pin, preId).run();
   /* the site hears what he did (a handover, cash taken), after the yes is on file, so no pass can draft the row first */
   let push = null;
   if (b.site) {
-    const r = await moveOrder(env, o.u, id, b.site);
+    /* the review of 19 Dec 2026 (H1): A STEP SENT UNDER A REQUEST ID (handed over and paid) WHOSE ANSWER IS LOST IS SENT AGAIN UNDER IT, which the order
+       book answers once (applied now, or again where the first landed), and his yes is voided only where the site surely refused or never heard
+       (siteSure): a site that applied its three events and then failed to answer left the order complete on the Counter and nothing on the book. Where
+       the second answer is lost too, the yes stands and the tap says it is not confirmed: Retry sends the same request (handPaidOrder) */
+    const rid = b.site.rid, send = () => rid ? moveOrder(env, o.u, id, b.site).catch((e) => ({ ok: false, status: 502, error: String((e && e.message) || e) })) : moveOrder(env, o.u, id, b.site);
+    let r = await send();
+    if (rid && !siteSure(r)) r = await send();
     push = r.push || null;   /* S6: the wake it sent, so the card can say whether their phone heard */
     if (!r.ok) {
+      if (rid && !siteSure(r)) return UNSURE;
       await db.prepare("UPDATE preapproval SET status='void', decided_at=?1 WHERE id=?2").bind(new Date().toISOString(), preId).run();
       return r;
     }
@@ -1323,7 +1333,8 @@ export async function rowRoom(db, direction = "SELL", onWay, mirror) {
     }, 0)).toFixed(2);
     const owes = +Math.max(0, isSale ? POSITION_ENGINE.txOwed(s) - POSITION_ENGINE.txPaid(s)
       : (+s.total || 0) - POSITION_ENGINE.poCash(s)).toFixed(2);
-    return { owes, on: way, left: +Math.max(0, owes - way).toFixed(2) };
+    /* 19 Dec 2026 (the review of handed over and paid): and the units the row has out, which a tap that adds units reads (handPaidTap) */
+    return { owes, on: way, left: +Math.max(0, owes - way).toFixed(2), out: isSale ? +(+POSITION_ENGINE.txEffDeliv(s) || 0).toFixed(3) : 0 };
   }, { version: book && book.version });
 }
 /* and (pay terms V2, 28 Sep 2026) the rows of the claimant's orders he has made Ready, by their key, which the engine's
@@ -1527,9 +1538,46 @@ export async function cashOrder(env, id, body, by, now, mirror) {
  *  handPaidTap), his yes filed at the cash stage, since it is the desk's own payment entry like Cash received's (a rejected one is offered again
  *  as a cash). The site hears both in one step and wakes them once (decideHandPaid). Any other figure is the two taps. */
 export async function handPaidOrder(env, id, body, by, now, mirror) {
-  mirror = mirror || (env.SALT_LEDGER ? bookOnce(env.SALT_LEDGER) : null);   /* the room's read and the tap's are one */
-  const room = env.SALT_LEDGER ? await rowRoom(env.SALT_LEDGER, "SELL", undefined, mirror) : null;
-  return stageTap(env, id, body, by, now, "cash", (o, at) => handPaidTap(o, at, body, { room }), mirror);
+  const { rid, ...rest } = body || {}, db = env.SALT_LEDGER;
+  mirror = mirror || (db ? bookOnce(db) : null);   /* the room's read and the tap's are one */
+  /* the review of 19 Dec 2026 (H1): a request id his yes already carries is that tap again (its answer was lost): the same step is sent again, never a second */
+  const kept = rid && db ? await yesUnder(db, id, rid) : null;
+  let r;
+  if (kept) r = await handPaidAgain(env, id, kept, rest);
+  else {
+    const room = db ? await rowRoom(db, "SELL", undefined, mirror) : null, rej = await rejectedOf(db, id, "cash"), rejMove = await rejectedOf(db, id, "move");
+    r = await stageTap(env, id, rest, by, now, "cash", (o, at) => handPaidTap(o, at, rest, { room, rid, rej, rejMove }), mirror);
+  }
+  /* and a refusal that settles it says so, for Salt Admin to let its hold go (nothing was booked or sent): a 4xx of the tap's own, never the once-guard's */
+  return !r.ok && !r.code && r.status >= 400 && r.status < 500 ? Object.assign(r, { code: "final" }) : r;
+}
+/** His yes at the cash stage that carries this request id, or null: the newest, read whole, since LIKE alone could match a longer id. */
+async function yesUnder(db, id, rid) {
+  const rs = await db.prepare("SELECT id,status,shown,entry_at FROM preapproval WHERE order_id=?1 AND stage='cash' AND shown LIKE ?2 ORDER BY id DESC").bind(id, '%"rid":"' + rid + '"%').all();
+  return (rs.results || []).find((x) => { try { return JSON.parse(x.shown).rid === rid; } catch (e) { return false; } }) || null;
+}
+/** A handed over and paid tapped again under its request id: the step his yes holds is sent again as it was. Taken (the order book's again where the first
+ *  landed, or the step applied now), the yes stands, put back to waiting if the first tap voided it, so deskPass books it; surely refused, a yes not yet
+ *  queued is voided and the tap says why; lost again, nothing moves and the tap is still not confirmed. */
+async function handPaidAgain(env, id, kept, body) {
+  let shown = {};
+  try { shown = JSON.parse(kept.shown) || {}; } catch (e) { shown = {}; }
+  const site = shown.site || {};
+  if (!site.handover || !site.cash || Math.abs(+site.handover.units - (+body.qty)) > 0.0004 || Math.abs(+site.cash.amount - (+body.amount)) > 0.004)
+    return { ok: false, status: 409, error: "That request id already names different content." };
+  const db = env.SALT_LEDGER, f = await findOrder(env, id);
+  if (!f.ok) return f;
+  const o = f.order;
+  const r = await moveOrder(env, o.u, id, site).catch((e) => ({ ok: false, status: 502, error: String((e && e.message) || e) }));
+  if (r.ok) {
+    if (kept.status === "void") await db.prepare("UPDATE preapproval SET status='waiting', decided_at=NULL WHERE id=?1 AND status='void'").bind(kept.id).run();
+    o.moved = r.order.moved; o.paid = r.order.paid; o.status = r.order.status;
+    return Object.assign({ ok: true, order: o, push: r.push || null, preapproval: { stage: "cash", again: kept.id } }, kept.status === "void" ? {} : { again: true });
+  }
+  if (!siteSure(r)) return UNSURE;
+  if (kept.status === "waiting" && !kept.entry_at) await db.prepare("UPDATE preapproval SET status='void', decided_at=?1 WHERE id=?2 AND status='waiting' AND entry_at IS NULL").bind(new Date().toISOString(), kept.id).run();
+  else if (kept.status !== "void") return { ok: false, status: 409, code: "split", error: "the desk holds this handover and cash, but the Counter refused it (" + r.error + "): look at the order on the Desk" };
+  return r;
 }
 
 /** 07 Dec 2026 (his answer A27): POST /_internal/maker/orders/<id>/hold {rid}: whether Salt Admin's cash hold on this order, kept on one device under
@@ -1832,7 +1880,7 @@ export async function moveOrder(env, u, id, body) {
   const r = await site(env, "/desk/orders/" + encodeURIComponent(u) + "/" + encodeURIComponent(id), {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {})
   });
-  if (!r) return { ok: false, status: 503, error: "the order relay is not configured (STMT_SITE binding and STMT_DESK_KEY secret)" };
+  if (!r) return { ok: false, status: 503, unsent: true, error: "the order relay is not configured (STMT_SITE binding and STMT_DESK_KEY secret)" };
   const b = await r.json().catch(() => ({}));
   if (!r.ok || !b.ok) return { ok: false, status: r.status, error: b.error || ("the statements site answered http " + r.status) };
   const users = await usersMap(env);
