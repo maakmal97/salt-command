@@ -14640,7 +14640,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1637","d":"19 Dec 2026","t":"THE ENGINE CALLS NOTHING BACK","n":["<b>Rust R2 (d).</b> The engine no longer calls back into the Desk: the render's cache is handed in as the object itself, the loans net as a figure and the board's cost as its cost stack, and the four hooks only the tests used are gone.","<b>Checked.</b> Every reader the engine exports was run against a context that refuses a function or a missing key, on the frozen book and on 13 Dec's salt book, and answered the same. The Desk's context holds no function at any depth. A test that once swapped a function now makes the case from the book: a late payer is a real unpaid order.","<b>No figure moves.</b> It lets the compiled engine be handed the book as data alone."]}];
+const evolution=[{"v":"v1638","d":"19 Dec 2026","t":"READY TO COLLECT NAMES YOUR ONE POINT IN THE TAP","n":["<b>NO SHEET WITH ONE POINT.</b> On Salt Admin, Ready to collect now marks the order ready at your collection point in one tap, and the card says which point. With two points or more it still asks which one. Under Shop, Hours, the line under your points says Ready to collect uses it."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -14811,7 +14811,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='19 Dec 2026, 09:42 KL';
+const LAST_UPDATED='19 Dec 2026, 14:13 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
