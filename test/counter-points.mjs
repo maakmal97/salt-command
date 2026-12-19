@@ -220,12 +220,21 @@ export async function run({ ok, pageWork }) {
     ok(found.length === 0, "the public desk and the master carry no list key, no point's place and no test point (found: " + (found.join(", ") || "none") + ")");
   }
 
-  /* ---- 10. his page: the Points card draws his list, and Ready to collect asks which point ---- */
+  /* ---- 10. his page: the Points card draws his list, and Ready to collect with one point sends it in the tap (19 Dec 2026; 10a: two points ask) ---- */
   {
     const examples = EXAMPLE_POINTS;
     const p = await richOwnerPage({ pageWork, extra: (route) => route === "/all/maker/points" ? { ok: true, points: { v: 1, list: [A2] }, examples } : undefined });
     try {
       await p.work.quiet();
+      /* 19 Dec 2026 (the redundant steps review, item 3): with ONE point on the list (read fresh, before the Points card is opened or saved), Ready to collect
+         sends it in the tap, with no Sheet, under a request id, and the card says where */
+      await p.click(byAct(p.d, "nav.orders"));
+      await p.click(byAct(p.card("ord-a1"), "order.ready-collect")); await p.work.quiet();
+      const mv = p.posts.filter((x) => x.route === "/all/maker/orders/ord-a1/move").map((x) => x.body);
+      const said = p.card("ord-a1") ? p.card("ord-a1").querySelector("[data-maker-say]") : null;
+      ok(mv.length === 1 && mv[0].status === "ready" && mv[0].mode === "collect" && mv[0].point === "A2" && /^[0-9a-f]{32}$/.test(mv[0].rid) && !p.d.getElementById("ynSheet")
+        && !!said && /Order marked ready to collect at Point A2\./.test(said.textContent),
+        "with one point, Ready to collect sends Ready to collect at it in the tap, under a request id, opens no Sheet and says where: " + JSON.stringify(mv) + " " + (said ? said.textContent : "no line"));
       await p.click(byAct(p.d, "nav.shop")); await p.click(byAct(p.d, "part.shop.hours"));
       const card = p.d.getElementById("makerPoints"), text = card ? card.textContent : "";
       /* 26 Oct 2026 (Hours as settings): the points are a list, a code a row */
@@ -236,18 +245,26 @@ export async function run({ ok, pageWork }) {
       const sent = p.posts.filter((x) => x.route === "/all/maker/points").map((x) => x.body);
       ok(sent.length === 1 && JSON.stringify(sent[0]) === JSON.stringify({ list: [A2, { code: "D4", lat: 3.5, lng: 101.5 }] }),
         "Add then Save sends the whole list, the new code in capitals with its place: " + JSON.stringify(sent));
-      /* Ready to collect asks which point on the page's Sheet, a 44px ghost a point, and sends the code beside Ready */
-      await p.click(byAct(p.d, "nav.orders"));
-      const ack = p.card("ord-a1");
-      await p.click(byAct(ack, "order.ready-collect"));
-      const sheet = p.d.getElementById("ynSheet"), picks = sheet ? [...sheet.querySelectorAll('[data-act="order.point"]')] : [];
-      ok(!!sheet && picks.length === 1 && picks[0].textContent === "Point A2" && picks[0].classList.contains("amb-pill--quiet") && p.d.getElementById("ynGo").hidden,   /* 16 Nov 2026, the move to Ambient (the red fix): a point is Ambient's quiet pill */
-        "Ready to collect opens the Sheet over his points, one ghost a point and no other action: " + picks.map((b) => b.textContent).join());
-      await p.click(picks[0]);
-      const mv = p.posts.filter((x) => x.route === "/all/maker/orders/ord-a1/move").map((x) => x.body);
-      ok(mv.length === 1 && mv[0].status === "ready" && mv[0].mode === "collect" && mv[0].point === "A2" && /^[0-9a-f]{32}$/.test(mv[0].rid) && !p.d.getElementById("ynSheet"),
-        "and a tap on a point sends Ready to collect at it under a request id, the Sheet down: " + JSON.stringify(mv));
     } finally { p.w.close(); }
+  }
+  /* ---- 10a. with two points or more, Ready to collect still asks which point on the page's Sheet, a 44px ghost a point, and sends the code beside Ready ---- */
+  {
+    const two = await richOwnerPage({ pageWork, extra: (route) => route === "/all/maker/points" ? { ok: true, points: { v: 1, list: [A2, C3] }, examples: EXAMPLE_POINTS } : undefined });
+    try {
+      await two.work.quiet();
+      await two.click(byAct(two.d, "nav.orders"));
+      await two.click(byAct(two.card("ord-a1"), "order.ready-collect"));
+      const sheet = two.d.getElementById("ynSheet"), picks = sheet ? [...sheet.querySelectorAll('[data-act="order.point"]')] : [];
+      ok(!!sheet && JSON.stringify(picks.map((b) => b.textContent)) === '["Point A2","Point C3"]' && picks.every((b) => b.classList.contains("amb-pill--quiet")) && two.d.getElementById("ynGo").hidden
+        && two.posts.filter((x) => x.route === "/all/maker/orders/ord-a1/move").length === 0,   /* 16 Nov 2026, the move to Ambient (the red fix): a point is Ambient's quiet pill */
+        "with two points, Ready to collect opens the Sheet over his points, one ghost a point, no other action and nothing sent yet: " + picks.map((b) => b.textContent).join());
+      await two.click(picks[1]); await two.work.quiet();
+      const mv = two.posts.filter((x) => x.route === "/all/maker/orders/ord-a1/move").map((x) => x.body);
+      const said = two.card("ord-a1") ? two.card("ord-a1").querySelector("[data-maker-say]") : null;
+      ok(mv.length === 1 && mv[0].status === "ready" && mv[0].mode === "collect" && mv[0].point === "C3" && /^[0-9a-f]{32}$/.test(mv[0].rid) && !two.d.getElementById("ynSheet")
+        && !!said && /Order marked ready to collect at Point C3\./.test(said.textContent),
+        "and a tap on a point sends Ready to collect at it under a request id, the Sheet down, the card saying where: " + JSON.stringify(mv) + " " + (said ? said.textContent : "no line"));
+    } finally { two.w.close(); }
   }
 
   /* ---- 10b. their page: a Change point is a line of its own in what happened, never a second Ready ---- */

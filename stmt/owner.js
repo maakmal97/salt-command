@@ -5292,7 +5292,7 @@ export const OWNER_JS = `
   function makerAskKey(order,kind){ return 'order:'+order.id+':'+kind; }
   function makerAskTag(order,btn,kind){ btn.setAttribute('data-yn',makerAskKey(order,kind)); return btn; }
   /* COUNTER BATCH A: WHICH POINT. Ready to collect and Change point open the page's Sheet over his points (the test accounts' own on an
-     example order), the one used last first, one 44px button each; a tap sends the move under its own request id, so another point is
+     example order; since 19 Dec 2026 a Ready with one point on the list sends it in the tap, below), the one used last first, one 44px button each; a tap sends the move under its own request id, so another point is
      another move. With no point on the list, the Sheet says where to add one and sends nothing. */
   function pointLast(code){
     var at='';
@@ -5303,6 +5303,10 @@ export const OWNER_JS = `
     if(!makerPoints){ try{ makerPoints=await refs('/all/maker/points'); }catch(error){ makerSay(order.id,error.message,error); return; } }
     var list=(order.test?makerPoints.examples:makerPoints.points&&makerPoints.points.list)||[];
     if(kind==='change') list=list.filter(function(p){ return p.code!==order.point; });
+    /* 19 Dec 2026 (his pick "Build 1 to 3" of the redundant steps review, item 3): WITH ONE POINT ON THE LIST, READY TO COLLECT NAMES IT IN THE TAP. The Sheet held a
+       single button and asked nothing (one point, A1, on 18 Dec 2026; 72 collections in the 30 days before); the move and its words are the ones the Sheet's button sent.
+       With two points or more it asks as before, and a Change point always asks. */
+    if(kind==='ready'&&list.length===1){ var only=list[0].code; makerMove(order,{status:'ready',mode:'collect',point:only},'Order marked ready to collect at Point '+only+'.'); return; }
     list=list.slice().sort(function(a,b){ var x=pointLast(a.code), y=pointLast(b.code); return x<y?1:x>y?-1:a.code<b.code?-1:1; });
     var grid=el('div','maker-point-pick amb-stack');
     list.forEach(function(p){
@@ -6395,7 +6399,7 @@ export const OWNER_JS = `
     if(main==='Paid'){ openOrder(e.id); var pb=document.querySelector('#makerReview [data-act="order.paid"][data-key="'+e.id+'"]'); if(pb) paidOpen(o,pb); return; }
     /* 2 Nov 2026: the box stands in view on the card, so Message opens the order at it */
     if(main==='Message'){ openOrderChat(e.id,true); return; }   /* 17 Dec 2026: Message answers the order in Messages, its box in focus */
-    /* Agree reads its figures on the card; a collection is made ready at one of his points, chosen on the card's Sheet; two payments are read on the card */
+    /* Agree reads its figures on the card; a collection is made ready at one of his points, chosen on the card's Sheet where he has two or more; two payments are read on the card */
     /* 28 Oct 2026 (Fable): a claim past what is owed is Already recorded, which books nothing; it is answered on the card, its Sheet saying so beside Not found */
     if(main==='Agree'||main==='Offer'||(main==='Ready'&&o.mode!=='deliver')||(main==='Received'&&(ordPays(o).length!==1||payOnBook(o,ordPays(o)[0])))){ openOrder(e.id); return; }
     ordAsk[e.id]=main; ordRowRedraw(e);
@@ -7386,7 +7390,7 @@ export const OWNER_JS = `
         [['collect','Ready to collect'],['deliver','Ready to deliver']].forEach(function(m){
           var mine=(order.mode||'collect')===m[0];
           var b=makerButton(mine?lead:stageRows,[m[1],'order.ready-'+m[0]],function(){
-            /* Counter Batch A (his answer of 18 Oct 2026): a collection is ready at one of his points, chosen on a Sheet */
+            /* Counter Batch A (his answer of 18 Oct 2026): a collection is ready at one of his points, chosen on a Sheet (with one point, sent in the tap: pointPick) */
             if(m[0]==='collect'){ pointPick(order,b,'ready'); return; }
             makerMove(order,{status:'ready',mode:m[0]},'Order marked '+m[1].toLowerCase()+'.');
           },mine);
@@ -9173,7 +9177,7 @@ export const OWNER_JS = `
       row.appendChild(x); box.appendChild(sLi(row));
     });
     root.appendChild(pg);
-    if(status){ status.className='amb-settings__foot'; status.textContent=list.length?'Ready to collect asks which one.':'Ready to collect needs one.'; root.appendChild(status); }
+    if(status){ status.className='amb-settings__foot'; status.textContent=list.length>1?'Ready to collect asks which one.':list.length?'Ready to collect uses it.':'Ready to collect needs one.'; root.appendChild(status); }
     root.appendChild(el('h3','amb-section','New point'));
     var field=function(label,act,ph){ var i=actOn(el('input','amb-input'),act); i.type='text'; i.placeholder=ph; root.appendChild(sField(label,i)); return i; };
     var code=field('Code','points.code','A3'), where=field('Place','points.place','');

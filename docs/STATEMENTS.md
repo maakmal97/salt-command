@@ -733,7 +733,7 @@ The suite section "Account leads with this device, and the door names the app" (
 ### Counter Batch A: the point, the order's own screen, Home and Account (18 Oct 2026, his "all recommended")
 
 - **Collection points.** His list is Counter KV `maker:points`, edited on Salt Admin under Shop > Hours (`points.*` above). A collect
-  Ready asks which point and is refused without one; a delivery needs none. The point is copied onto the order (`point`, `pointAt`), so a
+  Ready names its point (with two points or more it asks which; with one it sends that one in the tap, 19 Dec 2026) and is refused without one; a delivery needs none. The point is copied onto the order (`point`, `pointAt`), so a
   later edit of the list moves no order. Change point, while the order waits with goods owed, writes a `point` event ("point moved to A3"),
   wakes the customer (`point-moved`) and shows in their history as "We moved your collection point to Point A3". The customer is given
   `pointAt` only while the order waits ready to collect with goods still owed; the five Desk roads never carry it.
@@ -3315,7 +3315,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.qty` | Order card (key: the order id), placed | The units, as the order is to be agreed (18 Nov 2026, Order change version 3); a changed size with no price typed refills the goods at their price for it. |
 | `order.mode` | Order card (key: the order id), placed | The way, collect or deliver, as the order is to be agreed (18 Nov 2026, Order change version 3); either change goes to them for their yes. |
 | `order.ready-collect` | Order card (key: the order id), acknowledged | Marks the order ready to collect. |
-| `order.point` | The sheet Ready to collect and Change point ask on, one for each of his points (key: the point code) | Chooses that point: the order is marked ready to collect there, or moved to it. |
+| `order.point` | The sheet Ready to collect and Change point ask on, one for each of his points (key: the point code); Ready to collect asks only with two points or more, and with one it sends that point in the tap (19 Dec 2026) | Chooses that point: the order is marked ready to collect there, or moved to it. |
 | `order.ready-deliver` | Order card (key: the order id), acknowledged | Marks the order ready to deliver. |
 | `order.reason` | The sheet a Decline or a Cancel asks on (key: the order id) | The reason sent to the customer, in his words. |
 | `order.reason-place` | Same sheet, an order to be delivered | Picks the place line as the reason. |

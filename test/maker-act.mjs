@@ -707,11 +707,11 @@ export async function auditStates({ pageWork }) {
     await t.click(byAct(cl.d, "nav.orders")); await t.click(byAct(cl.d, "part.orders.approve"));
     states.push(["a claim's row to approve", actAudit(cl.d)]);
   } finally { cl.w.close(); }
-  /* Counter Batch A: his collection points, a list with one, and the Sheet Ready to collect asks on. 25 Oct 2026 (Salt Admin Shop): an override
-     filed, so For now draws its way back to the weekly hours */
+  /* Counter Batch A: his collection points, a list of two, and the Sheet Ready to collect asks on (19 Dec 2026: with one point it asks nothing, so the list holds
+     two for the Sheet to be drawn). 25 Oct 2026 (Salt Admin Shop): an override filed, so For now draws its way back to the weekly hours */
   const pt = await richOwnerPage({ pageWork, hours: (j) => { j.config.manual = { open: false, until: "2099-01-01T00:00:00.000Z" }; j.status = { open: false, source: "manual" }; return j; },
     extra: (route) => route === "/all/maker/points"
-    ? { ok: true, points: { v: 1, list: [{ code: "A2", lat: 3.11111, lng: 101.22222 }] }, examples: [] }
+    ? { ok: true, points: { v: 1, list: [{ code: "A2", lat: 3.11111, lng: 101.22222 }, { code: "B3", lat: 3.2, lng: 101.3 }] }, examples: [] }
     : route === "/all/maker/geo/search" ? { ok: true, places: [{ name: "Zorvel Square", where: "Quindle", lat: 3.1, lng: 101.6 }] } : undefined });
   try {
     await pt.work.quiet();

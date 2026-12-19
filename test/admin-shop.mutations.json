@@ -404,7 +404,7 @@
  {
   "name": "the points' line does not say what Ready asks",
   "file": "stmt/owner.js",
-  "find": "status.textContent=list.length?'Ready to collect asks which one.':'Ready to collect needs one.';",
+  "find": "status.textContent=list.length>1?'Ready to collect asks which one.':list.length?'Ready to collect uses it.':'Ready to collect needs one.';",
   "replace": "status.textContent='';"
  },
  {
@@ -472,5 +472,17 @@
   "file": "stmt/owner.js",
   "find": "' made; turn on to make '",
   "replace": "' made. Turn on to make '"
+ },
+ {
+  "name": "one point says Ready to collect asks which one (19 Dec 2026, item 3)",
+  "file": "stmt/owner.js",
+  "find": "status.textContent=list.length>1?'Ready to collect asks which one.':list.length?'Ready to collect uses it.':",
+  "replace": "status.textContent=list.length?'Ready to collect asks which one.':"
+ },
+ {
+  "name": "two points say Ready to collect uses it (19 Dec 2026, item 3)",
+  "file": "stmt/owner.js",
+  "find": "status.textContent=list.length>1?",
+  "replace": "status.textContent=list.length>2?"
  }
 ]
