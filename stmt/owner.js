@@ -9841,10 +9841,11 @@ export const OWNER_JS = `
   function saidWant(){ chatWant=false; showPlace('customers','messages',{fresh:true, push:true}); chatWant=true; }
   function chatWantApply(){
     chatWant=false;
-    /* 19 Dec 2026 (review of v1630): chosen from the list's own entries (chatEntries), so a line with no words or a purchase is never what opens */
-    var lastAt=function(m){ return String(((m||[])[(m||[]).length-1]||{}).at||''); };
-    var e=chatEntries().filter(function(x){ return !x.test&&x.asked; }).sort(function(a,b){ var x=lastAt(a.msgs), y=lastAt(b.msgs); return x<y?1:x>y?-1:0; })[0]||null;
-    if(e&&e.kind==='order') replyOpen(e.key);
+    /* 19 Dec 2026 (review of v1630): chosen from the list's own entries (chatEntries), so a line with no words or a purchase is never what opens. Since v1633 an entry is
+       a customer's whole chat, and its wait the newest line of theirs that waits on him: the chat opens with the box answering where that line was said */
+    var at=function(e){ return String((e.wait||{}).at||''); };
+    var e=chatEntries().filter(function(x){ return !x.test&&x.asked&&x.wait; }).sort(function(a,b){ var x=at(a), y=at(b); return x<y?1:x>y?-1:0; })[0]||null;
+    if(e&&e.wait.kind==='order') replyOpen(e.wait.key);
     else if(e) openMakerThread(e.u);
   }
   /* reply/<id>: the order's conversation in Messages, its box ready. 19 Dec 2026 (review of v1630): on a cold open the orders are not read yet, so the want waits for

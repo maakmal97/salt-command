@@ -56,8 +56,8 @@
   {
     "name": "B3 the newest line is always a thread's",
     "file": "stmt/owner.js",
-    "find": "if(e&&e.kind==='order') replyOpen(e.key);\n    else if(e)",
-    "replace": "if(e&&e.kind==='acct')"
+    "find": "if(e&&e.wait.kind==='order') replyOpen(e.wait.key);\n    else if(e)",
+    "replace": "if(e)"
   },
   {
     "name": "B3 said/new opens no thread",
@@ -176,8 +176,8 @@
   {
     "name": "B3 said/new ranks the raw order entries",
     "file": "stmt/owner.js",
-    "find": "var e=chatEntries().filter(function(x){ return !x.test&&x.asked; })",
-    "replace": "var e=chatEntries().map(function(x){ return x.order?Object.assign({},x,{msgs:x.order.msgs}):x; }).concat(((makerData&&makerData.orders)||[]).filter(function(o){ return !chatOrders().some(function(c){ return c.id===o.id; }); }).map(function(o){ return {kind:'order', key:o.id, u:o.u, test:!!o.test, msgs:o.msgs||[], asked:orderAsked(o)}; })).filter(function(x){ return !x.test&&x.asked; })"
+    "find": "var e=chatEntries().filter(function(x){ return !x.test&&x.asked&&x.wait; })",
+    "replace": "var e=chatEntries().map(function(x){ var raw=((makerData&&makerData.orders)||[]).filter(function(o){ return o.u===x.u&&orderAsked(o)&&(o.msgs||[]).length; }).map(function(o){ var l=o.msgs[o.msgs.length-1]; return {at:l.at, kind:'order', key:o.id}; }).sort(function(a,b){ return a.at<b.at?1:-1; })[0]; return raw&&(!x.wait||raw.at>x.wait.at)?Object.assign({},x,{wait:raw}):x; }).filter(function(x){ return !x.test&&x.asked&&x.wait; })"
   },
   {
     "name": "B4 a held reply want never opens",
