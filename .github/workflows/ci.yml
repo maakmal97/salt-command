@@ -109,6 +109,12 @@ jobs:
       - name: The pay code check is Salt QR's (stands down without it)
         run: node tools/paycrcsync.mjs --check
 
+      # AND THE ORDER CODE THE DESK WILL RUN IS THE COUNTER'S, BYTE FOR BYTE (One Object M2, 19 Dec 2026). src/ may not import
+      # stmt/, so stmt/orderbook.js and every sibling it imports are carried into src/ob/ by tools/ordersync.mjs, after the syncs
+      # above that write some of them; a copy that drifted, is missing or is no longer imported fails here.
+      - name: The order code in src/ob is stmt's
+        run: node tools/ordersync.mjs --check
+
       # AND THE BRAND FACES THE SITE SERVES ARE THE DESIGN SYSTEM'S FILES. The Worker serves no
       # files, so the two woff2 in design/fonts/ ride in stmt/fonts.js as bytes (22 Sep 2026).
       - name: The site's fonts are design/fonts, as bytes

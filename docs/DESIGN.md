@@ -24,6 +24,27 @@ longer carries salt-ds, `design/desk.css`, the faces or Night and Tide. What it 
 - The printed price board keeps its own dark look (his A8): the one style the master names colours in.
 - Contrast is Ambient's to measure (ambient-ds `scripts/build-tokens.mjs`); a layer file names tokens only.
 
+### 19 Dec 2026: the Desk redrawn on its parts (v1634)
+
+His word of 19 Dec 2026, that the Desk read badly on Ambient. The move had kept the older layer's voice over Ambient's
+parts; the redraw takes it out. What holds now, each held by `test/desk-redesign.mjs` (R1 to R13) or `test/one-look.mjs`:
+
+- **One voice.** Headings, labels, figures and charts are the device's own face in sentence case; a table's figure is
+  that face with tabular numbers. The mono face is for codes alone (an E-number, a party's code). This retires, on the
+  Desk, the labels of 20 Oct 2026 (600 at 0.18em, in capitals): his to put back with one rule in `design/desk/base.css`.
+- **Every page-level card wears `amb-pane` beside its hook** (`card`, `chartbox`, `pend`): one corner, one padding, and
+  no padding or shadow of the Desk's own. In a work screen Ambient gives a pane no shadow, so none is cast. A card
+  inside a card draws no frame. A heading carries no rule span.
+- **Financials' statement** is `amb-table--figures` in a pane that is its own container (`finstmt`): wherever it is
+  narrower than 1160px the Months, Quarters and Halves switch shows and each choice leaves its own group and the year.
+  Its four results are `amb-table__subtotal`. Its group rows are still the Desk's (`tr.grp td.l`).
+- **The ledger** has three shapes by its own width: stacked under 480px, four tracks to 831px, eight above.
+- **The book switch** is `amb-segment--wrap` from 960px of the window and `amb-segment--slide` under it, redrawn on
+  the crossing. The run of other books on a single-book page wraps inside its row.
+- Still restated, to move onto Ambient's parts: `.viewsw` (a segment) and `.nnode` (a pane).
+- A layout fault is found in Chromium, not jsdom: after a change, measure each place at 390, 1180, 1440 and 1920 for
+  a screen wider than itself, text past the screen's edge and text clipped in its own box. All three read 0 at v1634.
+
 Written 02 Sep 2026 for v472, the version that put the Salt design system (`Code\salt-ds`)
 onto the desk. The ethos it applies is `salt-ds/DESIGN.md`; this is how the ethos meets a
 16,000-line page that already has 1,187 assertions on it and a phone reading it at a market.

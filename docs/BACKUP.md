@@ -133,8 +133,10 @@ temp folder bound the real `OrderBook` from `stmt/orderbook.js` as a SQLite Dura
 fixture_account, fixture_thread, meta, ord, pool, thr, 0 rows each) and `pragma_table_info` read every column; no index, trigger or view.
 Local dev adds one more table, `__miniflare_do_name` (2 columns, 1 row), which passes the Desk's checks; the live object is not known to
 hold it. `frozen` was true, as for any book not yet moved in. The live platform's own answer is first read at the first :20 after the deploy.
-Since M1b (07 Dec 2026) the object makes eight tables: its constructor drops `behind`, the write behind's queue, empty live that day
-(`orderexport:last` at 17:20 MYT counted 0 rows in it), and `frozen` is a constant false, since nothing moves in.
+Since M1b (07 Dec 2026) the object makes eight tables: its constructor dropped `behind`, the write behind's queue, empty live that day
+(`orderexport:last` at 17:20 MYT counted 0 rows in it), and `frozen` is a constant false, since nothing moves in. Since One Object M2's
+second version (19 Dec 2026) it no longer drops `behind` and deletes the three `movein:*` rows of `meta` instead, so the drill counts an
+export's `meta` equal with those rows taken out, its rows first held to their sealed hash, and restores a listed `behind` as it stands.
 
 ### Opening one, and the drill
 

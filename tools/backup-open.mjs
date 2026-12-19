@@ -68,6 +68,8 @@ export async function openOrderExport(privKey, envelope) {
    only, never exec(), which runs them all. The seal is to a PUBLIC key and proves nothing of who wrote the file, so a CREATE TABLE
    carrying "; COMMIT; ATTACH DATABASE ..." would otherwise write a file of its choosing on this laptop. A tail so cut off leaves the table's
    own SQL shorter than the export's, so its hash differs and the drill names it. */
+/* the prefix of the move-in's marks, which the order book deletes from meta as it is made (One Object M2, second version) */
+export const MOVEIN_MARK = "movein:";
 export async function orderDrill(plain) {
   const { objectState } = await import("../test/orderbook-harness.mjs");
   const { OrderBook } = await import("../stmt/orderbook.js");
@@ -87,10 +89,19 @@ export async function orderDrill(plain) {
   const again = await (await book.fetch(new Request("https://orderbook/dump", { method: "POST" }))).json();
   if (!again.ok) throw new Error("the scratch order book would not dump: " + again.error);
   const mine = await orderTableHashes(again.tables);
-  /* M1b (07 Dec 2026): the object drops the write behind's table as it is made, so an export filed before that deploy lists `behind`, empty,
-     and the scratch book, made by today's code, has none: that is equal. A `behind` that held a row is not, and fails the drill. */
-  const retired = (t) => t.name === "behind" && !t.rows.length && !again.tables.some((x) => x.name === "behind");
-  const tables = d.tables.map((t) => ({ name: t.name, rows: t.rows.length, equal: mine[t.name] === plain.hashes[t.name] || retired(t) }));
+  /* One Object M2, second version (19 Dec 2026, his answer A2): today's book deletes the move-in's three marks as it is made, so an export
+     filed before that deploy lists them in meta and the scratch book does not: meta is equal when it is the export's meta with the rows whose
+     key starts movein: taken out (the constructor's GLOB 'movein:*'), its rows first held to the hash sealed over them, and any other row of
+     meta that differs still fails the drill. M1b's drop
+     of `behind` went in the same version, so an export that lists behind, empty or not, restores it as it stands and is compared as any table. */
+  const unmarked = async (t) => {
+    const k = t.cols.indexOf("k");
+    return k < 0 ? null : (await orderTableHashes([{ ...t, rows: t.rows.filter((r) => !String(r[k]).startsWith(MOVEIN_MARK)) }]))[t.name];
+  };
+  const tables = [];
+  for (const t of d.tables)
+    tables.push({ name: t.name, rows: t.rows.length, equal: mine[t.name] === plain.hashes[t.name]
+      || (t.name === "meta" && (await orderTableHashes([t])).meta === plain.hashes.meta && mine.meta === await unmarked(t)) });
   const extra = again.tables.filter((t) => !(t.name in plain.hashes)).map((t) => ({ name: t.name, rows: t.rows.length }));
   const schemaEqual = JSON.stringify(again.schema) === JSON.stringify(d.schema);
   const ord = (d.tables.find((t) => t.name === "ord") || { rows: [] }).rows.length, answered = book.run("orders", {}).orders.length;

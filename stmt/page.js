@@ -115,8 +115,8 @@ export const PSHAPE = { salt: "Cube", oil: "Droplet", candy: "Lozenge", rice: "C
 export const PLET = { salt: "I", oil: "G", candy: "E", rice: "V", gas: "P", flour: "K" };
 /* ---- 18 DEC 2026, HIS WORD: A BOOK MAY HAVE VARIANTS (rice: Black 200, the book as it was, and Jelly 100, ricejelly). Each variant is a book of
    its own on the Desk, with its own cost, price, stock and ledger; here it is drawn as its family's mark, the same shape, letter and hue
-   (PFAM: the variant's book to its family's), and its name stands beside the mark wherever a line is drawn, so two variants are never
-   two identical marks (PVAR: the words a customer reads, never the family's word, which stays the mark). A reader hears the shape and the
+   (PFAM: the variant's book to its family's), and since 19 Dec 2026 (his word) it is that mark's ELEMENT, its name inside it, word and number, so
+   two variants are never two identical marks (PVAR: the words a customer reads, never the family's word, which stays the mark). A reader hears the shape and the
    name. The Desk's registry is the source (ledger/book.json PRODUCTS[id].family and .variant, tools/product.mjs --of --variant); the suite
    holds these two to it. */
 export const PFAM = { ricejelly: "rice" };
@@ -124,6 +124,10 @@ export const PVAR = { rice: "Black 200", ricejelly: "Jelly 100" };
 const famOf = (k) => (Object.hasOwn(PFAM, k) ? PFAM[k] : k);
 /** a variant's name, the words beside its mark; "" for a book with none */
 export const pvarOf = (product) => { const k = String(product || "").toLowerCase(); return Object.hasOwn(PVAR, k) ? PVAR[k] : ""; };
+/* 19 DEC 2026, HIS WORD: A VARIANT'S MARK IS AN ELEMENT OF THE PERIODIC TABLE, never words beside it: its word stands at the top left (where an
+   element's number stands), its family's letter large in the middle (the symbol), its number at the bottom right (the mass). Ambient's element thumb
+   (amb-thumb--element) draws it; it is 56px or more (three lines of 12px and over), so a 36px or 44px coin of a variant is drawn at 56. "Black 200" is { word: "Black", num: "200" }. */
+export const pvarParts = (v) => { const m = /^(.*[^ ])[ ]+([0-9][0-9.,]*)$/.exec(String(v || "")); return m ? { word: m[1], num: m[2] } : { word: String(v || ""), num: "" }; };
 /* EVERY LETTER THE SAME SIZE ON THE SAME LINE (his redraw of 28 Sep 2026): the mono face (.plet) at size 8 in the 24
    grid, its capitals centred on the mark's centre, so the baseline sits half a capital (0.73 of the size) below 12. */
 const PLET_AT = { y: 14.92, s: 8 };
@@ -172,10 +176,9 @@ export function psymSvg(product, px) {
  *  a reader told the shape and the size once (`.sr`). No shape word is drawn (his word of 12 Oct 2026: the mark stands alone).
  *  The statement's lines are cards too; the page's mtile is its twin. */
 export function mtileSvg(product, said, px) {
-  const v = pvarOf(product);   /* a variant's name stands with the size it is said with (18 Dec 2026) */
-  if (v) said = v + ", " + said;
-  return '<span class="mtile"><span class="sr">' + esc(PSHAPE[famOf(String(product || "").toLowerCase())] || PSHAPE._) + " " + esc(said)
-    + "</span>" + psymSvg(product, px || 28) + '<span class="mq" aria-hidden="true">' + esc(said) + "</span></span>";
+  const v = pvarOf(product);   /* a variant is its element, its name told to a reader and drawn in the tile, never in the caption (19 Dec 2026) */
+  return '<span class="mtile"><span class="sr">' + esc(PSHAPE[famOf(String(product || "").toLowerCase())] || PSHAPE._) + (v ? " " + esc(v) + "," : "") + " " + esc(said)
+    + "</span>" + (v ? markThumbHtml(product, "md") : psymSvg(product, px || 28)) + '<span class="mq" aria-hidden="true">' + esc(said) + "</span></span>";
 }
 
 /** 16 Nov 2026, the move to Ambient (place D): THE MARK AS THE SYSTEM'S THUMB, as markup, for a document that runs no script (the live
@@ -183,6 +186,13 @@ export function mtileSvg(product, said, px) {
  *  page's markThumb draws it; the shape is named by whatever holds it (an .amb-vh), never by a product word. */
 export function markThumbHtml(product, size) {
   const k = famOf(String(product || "").toLowerCase()), b = Object.keys(PSYM).filter((x) => x !== "_").indexOf(k), L = pletOf(k);   /* a variant is its family's mark and hue */
+  const v = pvarOf(product);
+  if (v) {   /* a variant is its family's element: word, letter, number (19 Dec 2026) */
+    const e = pvarParts(v), z = size === "sm" || size === "md" ? "" : size;
+    return '<span class="amb-thumb amb-thumb--ring amb-thumb--element' + (z ? " amb-thumb--" + z : "") + (b >= 0 && b < 6 ? " amb-kind-" + (b + 1) : "")
+      + '" aria-hidden="true"><span class="amb-thumb__corner">' + esc(e.word) + '</span><span class="amb-thumb__symbol">' + esc(L && L.l ? L.l : "") + "</span>"
+      + '<span class="amb-thumb__foot">' + esc(e.num) + "</span></span>";   /* every variant's name carries its number (tools/product.mjs) */
+  }
   return '<span class="amb-thumb amb-thumb--ring amb-thumb--mark' + (size ? " amb-thumb--" + size : "") + (b >= 0 && b < 6 ? " amb-kind-" + (b + 1) : "")
     + '" aria-hidden="true"><svg class="amb-thumb__shape" viewBox="0 0 24 24" focusable="false"><path d="' + (L ? L.d : PSYM[k] || RING) + '"/>'
     + coinLetter(L, size) + "</svg></span>";   /* 22 Nov 2026, his word: the letter inside the shape, on every coin Ambient's floor allows */
@@ -829,7 +839,10 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
         + "</div>"
         /* 16 Nov 2026, the move to Ambient (place H): Messages is a notice and two panes, the threads and the one open, which ends in its compose box as its foot */
         + '<div class="chatgrid amb-place" data-in="customers.messages"><div class="amb-stack"><h2 id="makerChatTitle" class="amb-vh">Messages</h2>'
-        + '<div class="amb-notice chatnote">' + AMB.glyph("info") + '<span id="makerChatStatus" role="status" aria-live="polite"></span></div></div>'
+        + '<div class="amb-notice chatnote">' + AMB.glyph("info") + '<span id="makerChatStatus" role="status" aria-live="polite"></span></div>'
+        /* 18 Dec 2026 (one chat a customer): the search over the chats, by a code, an order's reference or words said; Ambient's find field alone (a find row, .afind, is a code's find with its Show pill) */
+        + '<div class="amb-search">' + AMB.glyph("search", "sm")
+        + '<input class="amb-input" id="chatq" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Search" aria-label="Search the chats by code, order or words" data-act="chat.find"></div></div>'
         + '<div class="amb-split amb-split--panes chatsplit"><div id="makerChatList" class="amb-stack"></div><div id="chatside" class="amb-stack">'
         + '<p class="amb-empty" id="chatnone">Choose a thread.</p><div id="makerChatOpen" hidden></div></div></div></div>'
         + '<div id="oCards" class="amb-stack" data-in="customers.associates">'
@@ -1020,7 +1033,7 @@ export function landingPage(user, nonce, owner, bulletin, test, maint) {
       /* v695: the product marks, so the page can draw one wherever it would have written a name */
       .replace("__PSYM__", JSON.stringify(Object.assign({ _: RING }, PSYM)))
       .replace("__PSHAPE__", JSON.stringify(PSHAPE))
-      /* 18 Dec 2026: a variant's family, whose mark it draws, and its name, the words beside the mark */
+      /* 18 Dec 2026: a variant's family, whose letter and hue it draws, and its name, which its element draws (19 Dec 2026) */
       .replace("__PFAM__", JSON.stringify(PFAM))
       .replace("__PVAR__", JSON.stringify(PVAR))
       /* F8: each letter with its drawing, only for a product that has one */
@@ -1369,11 +1382,13 @@ const CLIENT_JS = `
   /* v695: A PRODUCT IS A MARK, NOT A WORD (his instruction, 18 Sep 2026). Drawn, never written,
      and never labelled either: naming it in aria would put the word back for half the readers. */
   var PSYM=__PSYM__, PSHAPE=__PSHAPE__, PLET=__PLET__, PFAM=__PFAM__, PVAR=__PVAR__;
-  /* 18 Dec 2026, his word: A VARIANT IS DRAWN AS ITS FAMILY'S MARK (pfam), its name beside it (pvar); the server's famOf and pvarOf */
+  /* 18 Dec 2026, his word: A VARIANT IS DRAWN AS ITS FAMILY'S MARK (pfam), its name (pvar) inside it as an element since 19 Dec 2026; the server's famOf and pvarOf */
   function pfam(product){ var k=String(product||'').toLowerCase(); return Object.prototype.hasOwnProperty.call(PFAM,k)?PFAM[k]:k; }
   function pvar(product){ var k=String(product||'').toLowerCase(); return Object.prototype.hasOwnProperty.call(PVAR,k)?PVAR[k]:''; }
-  /* a size in words led by the variant's name where the book has one: Jelly 100, 4 units */
-  function bookUnits(product,q,u){ var v=pvar(product), w=unitsOf(q,u); return v?v+', '+w:w; }
+  /* a size in words; a variant's name is its element, drawn in its mark and told to a reader, never written beside it (his word of 19 Dec 2026) */
+  function bookUnits(product,q,u){ return unitsOf(q,u); }
+  /* a variant's word and number, the element's two corners: Black 200 is Black and 200 (pvarParts' twin) */
+  function pvarParts(v){ var m=/^(.*[^ ])[ ]+([0-9][0-9.,]*)$/.exec(String(v||'')); return m?{word:m[1], num:m[2]}:{word:String(v||''), num:''}; }
   /* S13: a mark's name is the table's, by its shape (shape.<Shape>), so a screen reader says it in the reader's language; a variant's name follows it */
   function shapeWord(product){ var n=PSHAPE[pfam(product)]||PSHAPE._; return wordIn(LANG,'shape.'+n)||n; }
   function pshape(product){ var v=pvar(product); return shapeWord(product)+(v?' '+v:''); }
@@ -1404,8 +1419,7 @@ const CLIENT_JS = `
   var BOOKIX=COINB.concat(Object.keys(PFAM));
   /* a book's heading: its mark alone, named by the shape (and by its light, where it has one); no shape word is drawn (his word of 12 Oct 2026) */
   function pmarkHead(tag,product){
-    var h=el(tag,'pmark'); h.setAttribute('aria-label',pshape(product)); h.appendChild(markThumb(product,'md'));
-    var v=pvar(product); if(v) h.appendChild(el('span','pmark__name',v));   /* 18 Dec 2026: a variant's heading names it beside the mark */
+    var h=el(tag,'pmark'); h.setAttribute('aria-label',pshape(product)); h.appendChild(markThumb(product,'md'));   /* a variant's element carries its name (19 Dec 2026) */
     return h;
   }
   /* a mark leading a note: the lines of a sheet that several products share; a reader is told the shape and nothing but the mark is drawn */
@@ -1416,7 +1430,7 @@ const CLIENT_JS = `
   /* IN A CARD THE MARK IS A BUTTON AND ITS CAPTION SITS UNDER IT, the size in words ("2.5 units"); a reader hears the shape and the size
      once (mtileSvg's twin). The shape word is never drawn (his word of 12 Oct 2026). */
   function mtile(product,q,u,px){
-    var w=el('span','mtile'), words=bookUnits(product,q,u); w.appendChild(el('span','sr',pshape(product)+' '+unitsOf(q,u)));
+    var w=el('span','mtile'), words=bookUnits(product,q,u); w.appendChild(el('span','sr',pshape(product)+(pvar(product)?',':'')+' '+unitsOf(q,u)));   /* Capsule Jelly 100, 4 units, as mtileSvg says it */
     w.appendChild(px&&px<28?psym(product,px):markThumb(product,'md'));
     var f=el('span','mq',words); f.setAttribute('aria-hidden','true'); w.appendChild(f);
     return w;
@@ -3722,8 +3736,7 @@ const CLIENT_JS = `
     if(!draft.amend) sheetLines(B);
     else S.forEach(function(P,i){
       var fs=el('fieldset','amb-options'), lg=el('legend','amb-field__label'), cur=draft.pick[P.product];
-      lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(el('span','amb-vh',shapeWord(P.product)));
-      if(pvar(P.product)){ lg.appendChild(document.createTextNode(' ')); lg.appendChild(el('span','',pvar(P.product))); }   /* 18 Dec 2026: a variant's name beside its mark */
+      lg.appendChild(markThumb(P.product,'sm')); lg.appendChild(el('span','amb-vh',pshape(P.product)));   /* a variant's name told to a reader, drawn in its element (19 Dec 2026) */
       fs.appendChild(lg);
       P.sizes.forEach(function(x){
         var lab=el('label','amb-option'), r=el('input','amb-vh amb-option__input'), on=cur!=null&&String(x.q)===String(cur);
@@ -6167,8 +6180,16 @@ const CLIENT_JS = `
     s.setAttribute('class','amb-icon'+(cls?' '+cls:'')); s.setAttribute('aria-hidden','true'); u.setAttribute('href','#amb-'+name); s.appendChild(u); return s;
   }
   function markThumb(product,size){
-    var NS='http://www.w3.org/2000/svg', k=pfam(product), b=COINB.indexOf(k), L=Object.prototype.hasOwnProperty.call(PLET,k)?PLET[k]:null;
-    var t=el('span','amb-thumb amb-thumb--ring amb-thumb--mark'+(size?' amb-thumb--'+size:'')+(b>=0&&b<6?' amb-kind-'+(b+1):'')); t.setAttribute('aria-hidden','true'); t.setAttribute('data-shape',shapeWord(product));   /* the shape alone: a row's title says a variant's name (bookUnits) */
+    var NS='http://www.w3.org/2000/svg', k=pfam(product), b=COINB.indexOf(k), L=Object.prototype.hasOwnProperty.call(PLET,k)?PLET[k]:null, v=pvar(product);
+    /* 19 Dec 2026, his word: A VARIANT IS ITS FAMILY'S ELEMENT (markThumbHtml's twin): its word at the top left, the family's letter in the middle, its number at the
+       bottom right, in the family's hue; 56px at the least, so a 36px or 44px coin of a variant is drawn at 56 */
+    if(v){
+      var e=pvarParts(v), z=size==='sm'||size==='md'?'':size, x=el('span','amb-thumb amb-thumb--ring amb-thumb--element'+(z?' amb-thumb--'+z:'')+(b>=0&&b<6?' amb-kind-'+(b+1):''));
+      x.setAttribute('aria-hidden','true'); x.setAttribute('data-shape',pshape(product)+',');   /* a row tells a reader the shape and the variant, then its title: Capsule Jelly 100, 4 units */
+      x.appendChild(el('span','amb-thumb__corner',e.word)); x.appendChild(el('span','amb-thumb__symbol',L&&L.l?L.l:'')); x.appendChild(el('span','amb-thumb__foot',e.num));
+      return x;
+    }
+    var t=el('span','amb-thumb amb-thumb--ring amb-thumb--mark'+(size?' amb-thumb--'+size:'')+(b>=0&&b<6?' amb-kind-'+(b+1):'')); t.setAttribute('aria-hidden','true'); t.setAttribute('data-shape',shapeWord(product));   /* the shape alone (a variant is drawn as its element, above) */
     var svg=document.createElementNS(NS,'svg'), d=document.createElementNS(NS,'path');
     svg.setAttribute('class','amb-thumb__shape'); svg.setAttribute('viewBox','0 0 24 24'); d.setAttribute('d',L?L.d:(PSYM[k]||PSYM._)); svg.appendChild(d);
     /* 22 Nov 2026, his word: the letter stands inside the shape on every coin (coinLetter's twin); a 36px coin, and three letters at 44px, stay the shape alone */
@@ -6387,8 +6408,7 @@ const CLIENT_JS = `
     var box=el('div'), list=sold().filter(supLit); if(!bundle||!list.length) return box;
     box.appendChild(hHead(tw('av.h')));
     box.appendChild(hList(list.map(function(p){
-      var s=supLit(p), sub=s.light!=='green'&&dmShort(s.by,'en')?tw('sup.by',{d:Dd(dmShort,s.by)}):s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'', v=pvar(p.product);
-      if(v) sub=sub?v+DOT+sub:v;   /* 18 Dec 2026: a variant's light says whose it is */
+      var s=supLit(p), sub=s.light!=='green'&&dmShort(s.by,'en')?tw('sup.by',{d:Dd(dmShort,s.by)}):s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'';   /* a variant's light is told whose by its element (19 Dec 2026) */
       var b=hRow({attrs:{'data-sup':p.product}, thumb:markThumb(p.product), title:hLight(s.light), sub:sub});
       b.addEventListener('click',function(){ placeShow('prices',true); var pn=supPanes[p.product]; if(pn&&pn.scrollIntoView) pn.scrollIntoView({block:'start'}); });
       return b;
@@ -6430,8 +6450,8 @@ const CLIENT_JS = `
     box.className='amb-mini'; box.setAttribute('data-live',o.id); box.hidden=tab!=='home';
     var th=markThumb(o.product,'md'); box.appendChild(th);   /* v1565, his word of 22 Nov 2026: the mini bar's 44px coin carries the letter inside its shape, cut out in the coin's ground */
     var tx=el('span','amb-mini__text'), waits=o.point&&o.status==='ready'&&o.mode==='collect'&&!movedAll(o);
-    tx.appendChild(el('span','amb-vh',shapeWord(o.product))); tx.appendChild(el('span','amb-mini__title',stateWord(o)));
-    tx.appendChild(el('span','amb-mini__sub',(pvar(o.product)?pvar(o.product)+DOT:'')+miniWhen(lastMoved(o))+(waits?', '+tw('pt.at',{c:o.point}):'')));
+    tx.appendChild(el('span','amb-vh',pshape(o.product)+(pvar(o.product)?',':''))); tx.appendChild(el('span','amb-mini__title',stateWord(o)));
+    tx.appendChild(el('span','amb-mini__sub',miniWhen(lastMoved(o))+(waits?', '+tw('pt.at',{c:o.point}):'')));
     box.appendChild(tx);
     var go=el('button','amb-circle amb-circle--plain hlivego'); go.type='button'; go.setAttribute('aria-label',tw('hl.h')); go.appendChild(ambIcon('next'));
     box.appendChild(go);
@@ -6802,24 +6822,31 @@ const CLIENT_JS = `
      page already open, which re-reads first: focusing it alone showed whatever it drew last. The order opens
      on the next draw that has it, which for a closed page is the one after signing in; one that is not
      among their orders is let go. Never on his read-only view. */
-  function orderIn(h){ var m=/^#o=([0-9]{14}-[a-z0-9]{1,8})$/.exec(h||''); return m?m[1]:''; }
-  var wantOrder=orderIn(location.hash);
+  /* 11 Dec 2026 (his word: every notification lands on the right part): #o=<id>/<part> opens the order at that part of its screen (stmt/sw.js PART_OF), scrolled clear of the bar;
+     a part not drawn on it leaves the order at its top */
+  var O_PARTS=['thread','rate','price','money'];
+  function orderIn(h){ var m=/^#o=([0-9]{14}-[a-z0-9]{1,8})(?:[/]([a-z]{1,8}))?$/.exec(h||''); return m&&(!m[2]||O_PARTS.indexOf(m[2])>=0)?m[1]:''; }
+  function partIn(h){ var m=/^#o=[0-9]{14}-[a-z0-9]{1,8}[/]([a-z]{1,8})$/.exec(h||''); return m&&O_PARTS.indexOf(m[1])>=0?m[1]:''; }
+  var wantOrder=orderIn(location.hash), wantPart=partIn(location.hash);
   function openWanted(){
     /* a lapsed session keeps the order for the sign-in after Continue: a banner comes hours after the fifteen
        minutes, and spending it on the list drawn last showed the order stale, then lost it at the door */
     if(!wantOrder||view||!session||!lapse.hidden) return;
-    var id=wantOrder;
-    wantOrder='';
+    var id=wantOrder, at=wantPart;
+    wantOrder=''; wantPart='';
     try{ if(location.hash) history.replaceState(history.state,'',location.pathname+location.search); }catch(e){}
     if(!oFind(id)) return;
     oOpen(id);
+    var pn=at&&pOrder.querySelector('.oscreen[data-order="'+id+'"] > [data-part="'+at+'"]'), ln=pn&&at==='thread'?pn.querySelector('.amb-thread > :last-child'):null;
+    if(ln){ try{ ln.scrollIntoView({block:'center'}); }catch(e){} }   /* his line: the newest line in view, not the thread's first (Fable's plan check) */
+    else if(pn&&!pn.hidden) scrollClear(pn);
   }
   try{
     if(!OWNER&&'serviceWorker' in navigator&&navigator.serviceWorker.addEventListener)
       navigator.serviceWorker.addEventListener('message', async function(ev){
         var d=ev&&ev.data;
         if(!d||d.salt!=='news') return;
-        wantOrder=orderIn('#o='+(d.order||''));
+        wantOrder=orderIn('#o='+(d.order||'')); wantPart=wantOrder&&O_PARTS.indexOf(d.at)>=0?d.at:'';
         if(d.again===true) wantAgain=true;   /* the reminder opens Order */
         if(d.thread===true) wantThread=true;   /* Step 7: his line on the thread opens the thread */
         if(!session) return;   /* at the door: it opens once they are in */

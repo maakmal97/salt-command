@@ -32,8 +32,8 @@
  {
   "name": "an await between two tables' reads",
   "file": "stmt/orderbook.js",
-  "find": "  dumpAnswer() {\n    try {\n      const sql = this.state.storage.sql, at = new Date().toISOString();\n      const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();\n      const tables = list.map((t) => dumpTable(sql, t));",
-  "replace": "  async dumpAnswer() {\n    try {\n      const sql = this.state.storage.sql, at = new Date().toISOString();\n      const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();\n      const tables = []; for (const t of list) { tables.push(dumpTable(sql, t)); await null; }"
+  "find": "  dumpAnswer() {\n    try {\n      const sql = this.state.storage.sql, at = new Date().toISOString();\n      const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();\n      const only = this.ties.tables, tables = list.filter((t) => !only || only.includes(t.name)).map((t) => dumpTable(sql, t));",
+  "replace": "  async dumpAnswer() {\n    try {\n      const sql = this.state.storage.sql, at = new Date().toISOString();\n      const list = sql.exec(\"SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND name NOT GLOB '__cf_*' ORDER BY name\").toArray();\n      const only = this.ties.tables, tables = []; for (const t of list.filter((t) => !only || only.includes(t.name))) { tables.push(dumpTable(sql, t)); await null; }"
  },
  {
   "name": "the dump marks meta",

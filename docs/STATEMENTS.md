@@ -719,7 +719,7 @@ own close, so the draft stays and the focus goes back to the opener by `focusBac
 the entry over (the question opened twice, the signed-out Sheet a lapse draws after the order sheet it shuts), and Sheets that come down together go back once. After any open
 and close the page is at the entry it was at and one Back leaves as it would have without the Sheet; the entry that was left is a forward entry (the history's length is one
 more until the next push), and a Forward onto it is stepped off at once. A page that loads on an entry still marked (a reload with a Sheet open) clears the mark. **NOTHING IS
-PUSHED AT AN ADDRESS THAT CARRIES A KEY OR A TOKEN** (`bkClean`): the path must be `/` or `/app` and the hash empty, a place, `#thread` or an order (`#o=<id>`), so `/s/<token>`,
+PUSHED AT AN ADDRESS THAT CARRIES A KEY OR A TOKEN** (`bkClean`): the path must be `/` or `/app` and the hash empty, a place, `#thread` or an order (`#o=<id>`, or `#o=<id>/<part>` since 11 Dec 2026), so `/s/<token>`,
 `/app#<key>`, `/app#qr.<key>`, `/app#code` and anything else the hand-over or link road reads push nothing, and a Sheet there closes by its own controls alone (no entry was
 pushed, so none is given back). Every Sheet the customer's page draws has a way out of its own (the orb, the scrim, Escape or a button), so none is left that Back cannot
 close; the signed-out Sheet a lapse draws closes on Back too, and the page keeps its Continue line on the bar. The one Sheet whose own controls refuse is the order sheet while
@@ -998,9 +998,10 @@ order in KV, and the book reads no KV and sets no alarm. `ORDER_STORE` had been 
 (10.5); M1b took the switch out with the KV road, the move-in and its minute's freeze, the write behind and its
 `behind` table, the hourly check, the keyed store check and `tools/orders-kv.mjs`, since the old order keys
 (`order:`, `aclaim:`, `thr:`, `rid:`, `chased:`, the `last-` marks and `orderbook:`) were read gone from live KV
-on 07 Dec 2026 and nothing was left to move in or keep current. The book's constructor drops `behind` (empty
-live on 07 Dec 2026), and its three `movein:*` marks stay in `meta` for one version, so a rollback of that
-deploy serves at once (his answers A1 and A2). With no book bound, a move that words its own refusal says so,
+on 07 Dec 2026 and nothing was left to move in or keep current. The book's constructor dropped `behind` (empty
+live on 07 Dec 2026) until One Object M2's second version, and since then deletes the three `movein:*` marks
+kept in `meta` meanwhile (his answers A1 and A2); a rollback to code from before M1b would move in again, a
+minute of busy moves. With no book bound, a move that words its own refusal says so,
 every other move answers busy and every read throws (`onBook`). The way back is the Desk's hourly sealed dump of
 every table (`docs/BACKUP.md`), restored into a scratch book by `tools/backup-open.mjs --drill`; a road putting
 one back into the live book is M6's (his answer A6). `test/kv-road-retired.mjs` proves each piece gone. The
@@ -1506,6 +1507,16 @@ digest of the id), so news of one order never replaces another's on the lock scr
 of his takes a tag and a `Topic` of its own (over the order and the line's moment), so none of his words is replaced
 unseen. **Ready is his to tap again** while units are still owed on an order at ready (his 1.13 and 1.14), telling them
 the rest is ready.
+**11 Dec 2026 (his word: "make sure all notifications go to the right part of each apps"; the map: `docs/map-notifications.html`): A BANNER OPENS THE PART
+ITS KIND IS ABOUT.** On the Counter a banner about an order opens it at `#o=<id>/<part>` (`stmt/sw.js` `PART_OF`): his line at its newest line, the rating at
+Rate, his figure or the change that needs their yes at the price part, a payment, a payment due and a change to what it comes to at the Bill, and a kind whose
+case says they owe (`payCase` owed) at the Bill too; every other kind at the order's top. The page brings that part into view after the order opens (a part not
+drawn on the order leaves it at its top), and keeps it through a lapse as it keeps the order. On Salt Admin a wake that names an order carries, beside the
+kind's place, the order's want (`stmt/admin-sw.js`): `#order/<id>` its card, `#money/<id>` its Money received, `#reply/<id>` its conversation in Messages with the box ready
+(since v1621, `openOrderChat`), the first two opened once the orders are read, in the part the order is filed in (`stmt/owner.js` `ordWantSet`); a wake naming none opens the place (a cancellation Ended, a rating Done, rows
+Approve), and a customer's line the newest line waiting on him (`#said/new`: an account's thread or an order's conversation, both in Customers, Messages). A Salt Admin page from
+before the want reads the place alone, and a banner the old worker showed, tapped after the new one took over, is given the want its order and place name.
+Something needs you opens Needs you. Needs you's order line opens its conversation and two payments at Money received. `test/notify-landing.mjs`.
 A tap opens the Counter at `#o=<id>`; a Counter page already open (never a guest board or Salt Admin in
 another tab) is sent a message instead, re-reads its orders, patching only what changed, and opens that one,
 or, its session lapsed, keeps it until the phone is back in (reopened from its memory, S3 3.5, or signed in
@@ -3055,15 +3066,18 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `ask.close` | The Sheet every other yes or no asks on: a Desk row's Approve or Reject, a held entry's Withdraw, a group order's Close, the notice, a twin, a retained input's Cancel, a chat retry's Cancel and a vault conflict (key: what is asked, as `draft:<id>:approve`, `queue:<id>`, `pool:<id>`, `notice:set`, `twin:<what>`, `retained:<route>`, `chat:<username>:retry`, `vault:conflict`) | Closes it and sends nothing. |
 | `ask.go` | Same sheet | Does what it asked, once: sends the request the confirm let through. |
 | `ask.keep` | Same sheet | Keeps things as they were and sends nothing. |
-| `chat.cancel-retry` | Open thread | Cancels the retry kept on this device. |
-| `chat.close` | Open thread | Closes the thread. |
-| `chat.order-open` | An order's conversation open in Customers > Messages (17 Dec 2026) | Opens the order's card under Orders. Reads nothing of its own. |
-| `chat.no-reply` | Open thread | Records that no reply is needed. |
-| `chat.open` | Chat, one per account (key: the username) | Opens that account's thread. |
-| `chat.reply-open` | Messages, a thread's card (key: the username) | Opens that thread: Reply while a line of theirs waits, Open once answered. |
-| `chat.open-retained` | Open thread | Opens the reply kept encrypted on this device. |
-| `chat.reply` | Open thread (key: the username) | The reply to send. |
-| `chat.send` | Open thread | Sends the reply, or sends the same one again. |
+| `chat.cancel-retry` | Open chat | Cancels the retry kept on this device. |
+| `chat.close` | Open chat | Closes the chat. |
+| `chat.find` | Customers > Messages, the search over the list (18 Dec 2026) | Narrows the list to the customers whose code, order reference or words hold what is typed; a row then shows the line that matched. Reads nothing. |
+| `chat.newest` | Open chat, the Newest pill over the box (18 Dec 2026) | Shown once he has scrolled up from the newest line, counting lines that came since; takes him to the newest line. |
+| `chat.order-open` | Open chat while its box answers an order (17 Dec 2026) | Opens the order's card under Orders. Reads nothing of its own. |
+| `chat.no-reply` | Open chat while its box answers their messages | Records that no reply is needed on every conversation of theirs that waits, their messages and each order. |
+| `chat.open` | Customers > Messages, one row a customer (key: the username; 18 Dec 2026, one chat a customer) | Opens that customer's one chat: their messages and every order's conversation in time order, each order's lines tagged with its reference. |
+| `chat.reply-open` | Customers > Messages, a customer's row while a line of theirs waits (key: the username) | Opens their chat with the box on the conversation they last wrote in. |
+| `chat.to` | Open chat, Answer on (18 Dec 2026) | Chooses where the box answers: their messages or one of their orders. Shown when there is more than one; keeps the words typed. |
+| `chat.open-retained` | Open chat | Opens the reply kept encrypted on this device. |
+| `chat.reply` | Open chat while its box answers their messages (key: the username) | The reply to send. |
+| `chat.send` | Open chat while its box answers their messages | Sends the reply, or sends the same one again. |
 | `claim.ask-close` | The Sheet a claim's Received or Not found asks on (key: the username and claim id) | Closes it and sends nothing. |
 | `claim.ask-go` | Same sheet | Sends what it asked: Received, Received on the book already, or Not found. |
 | `claim.ask-keep` | Same sheet | Keeps the claim waiting and sends nothing. |
@@ -3290,8 +3304,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.handed` | Order card (key: the order id), ready | Records the handover of every unit left (the full quantity). Part of them, or a finish at fewer, is the Change sheet's. |
 | `order.paid` | Order card (key: the order id), Ready with every unit out and money owed, no claim of theirs waiting, no cash held, not an older sale, not written off, no stage offered again (11 Dec 2026, his word) | Paid, the stage's one pill: opens the Paid sheet (Paid in cash). |
 | `order.paid-amount` | The Paid sheet (key: the order id) | Cash received, RM, from nought, filled with what is owed (goods and delivery less what is paid, their credit and what they say they sent). The line under it says a part payment and what is left after it, the balance or paid in full, or too much and the refund to them it opens; Record holds the cash ten seconds with its Undo and sends it as `cash`, as the Change sheet's Cash does. RM 0, or a first Record after what it owes moved, is refused in the Sheet's foot, which stays (the figure filled afresh unless he typed his own). |
-| `order.no-reply` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026) | Records that no reply is needed. |
-| `order.messages` | Order card's Messages row (key: the order id), 17 Dec 2026 | Opens the order's conversation in Customers > Messages: their last line, or No messages yet, says what waits. The card holds no box of its own. |
+| `order.no-reply` | Open chat while its box answers an order (key: the order id; on the order card until 17 Dec 2026) | Records that no reply is needed on every conversation of theirs that waits, this order first. |
+| `order.messages` | Order card's Messages row (key: the order id), 17 Dec 2026 | Opens the customer's chat in Customers > Messages with its box on this order: their last line, or No messages yet, says what waits. The card holds no box of its own. |
 | `order.open` | A row of the list in Orders (key: the order id) | Opens that order's card beside the list from 860px, in its place below it. Reads nothing. |
 | `order.back` | The pill All orders over an open order or claim, below 960px (16 Nov 2026, the move to Ambient; `data-back` orders; hidden where the two panes stand side by side) | Closes the open order, as the Orders tab does, and returns to the list. Sends nothing. |
 | `claim.back` | The pill All payments over an open claim's card, below 960px (16 Nov 2026; `data-back` claims) | Closes the claim's card and shows the list again. Reads nothing. |
@@ -3306,8 +3320,8 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `order.reason` | The sheet a Decline or a Cancel asks on (key: the order id) | The reason sent to the customer, in his words. |
 | `order.reason-place` | Same sheet, an order to be delivered | Picks the place line as the reason. |
 | `order.reason-price` | Same sheet | Picks the price line as the reason. |
-| `order.reply` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026) | Sends the reply. |
-| `order.reply-text` | An order's conversation open in Customers > Messages (key: the order id; on the order card until 17 Dec 2026) | The reply to the customer. |
+| `order.reply` | Open chat while its box answers an order (key: the order id; on the order card until 17 Dec 2026) | Sends the reply on that order. |
+| `order.reply-text` | Open chat while its box answers an order (key: the order id; on the order card until 17 Dec 2026) | The reply to the customer. |
 | `order.reread` | Order card (key: the order id), placed or with a rejected pending row, after a read that failed, and on a placed order from the moment its total or charge is edited until the figures are read | Reads the figures again. |
 | `order.send-yes` | Order card (key: the order id), once its figures are read, when they raise the price or change the window | Sends it to them for their yes instead. |
 | `order.total` | Order card (key: the order id), placed | The order total, in RM; finishing a change reads the figures again. |

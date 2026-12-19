@@ -190,18 +190,20 @@ export async function run({ ok }) {
       db5.prepare("INSERT INTO meta (k, v) VALUES (?, ?)").run(k, v);
     db5.prepare("INSERT INTO behind (u, oid) VALUES (?, ?)").run(U, id5);
     db5.prepare("INSERT INTO behind (u, oid) VALUES (?, ?)").run(U2, "20261004020202-cd34");
-    /* every table and index but behind's, and each table's rows, read by the test */
-    const shape = (db, keepBehind) => J(db.prepare("SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name").all()
-      .filter((r) => keepBehind || r.tbl_name !== "behind")
-      .map((r) => [r.type, r.name, r.sql, r.type === "table" ? db.prepare("SELECT * FROM \"" + r.name + "\"").all() : null]));
-    const before5 = shape(db5, false), had = db5.prepare("SELECT COUNT(*) AS n FROM behind").get().n;
+    /* every table and index, behind's included, and each table's rows, the move-in marks left out, read by the test */
+    const shape = (db) => J(db.prepare("SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name").all()
+      .map((r) => [r.type, r.name, r.sql, r.type === "table" ? db.prepare("SELECT * FROM \"" + r.name + "\"").all().filter((x) => r.name !== "meta" || !/^movein:/.test(x.k)) : null]));
+    const marks = (db) => db.prepare("SELECT k FROM meta WHERE k GLOB 'movein:*'").all().length;
+    const before5 = shape(db5), had = marks(db5), behind5 = db5.prepare("SELECT COUNT(*) AS n FROM behind").get().n;
     new OrderBook(s5, {});
-    const gone = !db5.prepare("SELECT name FROM sqlite_master WHERE tbl_name = 'behind'").all().length, after5 = shape(db5, true);
+    const left = marks(db5), after5 = shape(db5);
     new OrderBook(s5, {});
-    const again5 = shape(db5, true);
-    ok(had === 2 && gone && after5 === before5 && again5 === after5,
-      "M1b 5: on a database of the old shape the object's constructor leaves no behind, changes no other row, the move-in marks kept, and a second construction changes nothing: "
-      + J({ had, gone, same: after5 === before5, again: again5 === after5 }));
+    const again5 = shape(db5);
+    /* re-aimed 19 Dec 2026 with One Object M2's second version (his answer A2): the marks go, and the constructor no longer drops behind,
+       which every database had passed; so a database still holding one keeps it, and nothing else moves */
+    ok(had === 3 && behind5 === 2 && left === 0 && after5 === before5 && again5 === after5,
+      "M1b 5: on a database of the old shape the object's constructor deletes the three move-in marks and changes no other row or table, behind and its rows left as they stand, and a second construction changes nothing: "
+      + J({ had, left, behind: behind5, same: after5 === before5, again: again5 === after5 }));
 
     /* 6. THE DUMP LISTS THE EIGHT TABLES, SAYS frozen: false, AND THE DESK'S OWN CHECK PASSES IT */
     const h6 = H.orderBook({});

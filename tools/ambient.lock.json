@@ -1,9 +1,9 @@
 {
-  "version": "0.7.58",
-  "commit": "2a53bf3e928924f199abe56f1414b5eee5bef9bb",
-  "tokens": "eb0dece198b243e943bf1025b443ee937648cd3f39a11e50affc586b5a692d10",
+  "version": "0.7.59",
+  "commit": "f47f8a09ffec1413d8d938a688634bfabf0ecbaf",
+  "tokens": "702b7ee6a10b699c5e75470711964a4d069b2a207597379aff0b998a26d332e0",
   "files": {
-    "ambient.css": "e7fddb3665bda1846fca915069b0089eb56c5382f4912981ed299c35638d1ffc",
+    "ambient.css": "4fd73d511ee54be1a5d77321a1d2fbfd74cb87487c3a606979354e4830502af1",
     "ambient.js": "3ddcdb151ba98b7b31a39891ecbcfba4dd42eba2a40aff94236f71330a0e4844",
     "icons.svg": "4c88b5231cc682f0a082f2fc8cbe6ee9e5fd612c8557a56b6d7494d0e1678a5d"
   }

@@ -80,8 +80,8 @@
  {
   "name": "F6.4 the window scrolls the thread",
   "file": "stmt/owner.js",
-  "find": "    return sc(p)?p:(frameEl()||document.scrollingElement||document.documentElement); }",
-  "replace": "    return sc(p)?p:(document.scrollingElement||document.documentElement); }"
+  "find": "    return frameEl()||document.scrollingElement||document.documentElement; }",
+  "replace": "    return document.scrollingElement||document.documentElement; }"
  },
  {
   "name": "F5 Send is not in the foot",

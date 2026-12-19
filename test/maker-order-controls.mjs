@@ -470,6 +470,8 @@ export async function run({ ok }) {
       "an action tapped while another is still sending sends nothing and says so, not the last answer: " + JSON.stringify([whileBusy, posts.length - sentBefore]));
     doc.querySelector('[data-act="nav.orders"]').click(); await until(() => card("20261003090002-rdy"));
     await talk("20261003090002-rdy");
+    ok(pane().querySelector('[data-act="order.reply-text"]')?.getAttribute("data-key") === "20261003090002-rdy",
+      "another order's Messages row opens its customer's chat with the box on that order (18 Dec 2026, one chat a customer)");
     ok(!pbtns().some((t) => /Save this line|Ready after five|On my way/.test(t)) && window.localStorage.getItem("saltQuickReplies") === null,
       "and no order's conversation offers one, nor keeps one: " + JSON.stringify(pbtns()));
     /* Approve's Confirm is the Sheet's too; only an unrelated native confirm would show here */

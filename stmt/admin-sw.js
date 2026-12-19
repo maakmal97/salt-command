@@ -10,24 +10,29 @@
  * no customer, code, amount or product: a kind tells him where to act, never what or how much. Unknown or missing payload is the fixed
  * Something needs you. One kind replaces itself (a tag per kind, and per order where an order is named); every banner renotifies.
  *
- * A TAP opens Salt Admin at the place that answers the kind (the page's own addresses: #orders, #orders/payments, #customers/messages,
- * #needs): an open Admin window is told where to go and focused, else one is opened there. Salt Admin has no address for a single order,
- * so the order id travels as data and the tap lands on the place whose first waiting stage it opens.
+ * A TAP opens Salt Admin where the kind is answered: an open Admin window is told where to go and focused, else one is opened there.
+ * 11 Dec 2026 (his word: "make sure all notifications go to the right part of each apps"; a customer's line on an order landed on Customers,
+ * Messages, which holds account threads only): A WAKE THAT NAMES AN ORDER OPENS THAT ORDER, at the part of its card the kind is about, by the
+ * page's own wants (stmt/owner.js addrOf): #order/<id> its card, #money/<id> its Money received, #reply/<id> its reply box. A wake with no order
+ * (an account's own line or claim, or the Desk's minute pass, which knows no order) opens the kind's place, a customer's line the newest line
+ * waiting on him (#said/new: a thread in Customers, Messages, or an order at its reply). The banner carries the place (hash) and the want apart,
+ * so a Salt Admin page opened before this worker, which knows no want, still lands on the place (Fable's plan check). The map:
+ * docs/map-notifications.html.
  */
 import { ambPage, OFFLINE_CSP, b64Of } from "./maintenance.js";
 
-/* the kinds the Desk may send, each: title, body, and the Admin address a tap opens */
+/* the kinds the Desk may send, each: title, body, the place a tap opens, the want it opens with no order named, and the want of the order a wake names */
 export const ADMIN_NEWS = {
-  order: ["New order", "Open Orders to answer it.", "#orders"],
-  pay: ["A customer says they paid", "Check it arrived, then press Received or Not found.", "#orders/payments"],
-  cancel: ["A customer cancelled", "Open Orders to see which.", "#orders"],
-  said: ["A customer wrote", "Open Chat to read and answer.", "#customers/messages"],
-  rate: ["A customer rated an order", "Open Orders to read it.", "#orders"],
-  take: ["A customer took your price", "Open Orders to see the agreed order.", "#orders"],
-  pass: ["A customer said no to your price", "Open Orders to see the order.", "#orders"],
-  approve: ["Rows to approve", "Open Needs you to approve them.", "#needs"]
+  order: ["New order", "Tap to open it and answer.", "#orders", "", "order"],
+  pay: ["A customer says they paid", "Check it arrived, then press Received or Not found.", "#orders/payments", "", "money"],
+  cancel: ["A customer cancelled", "Tap to see the order.", "#orders/ended", "", "order"],
+  said: ["A customer wrote", "Tap to read and answer.", "#customers/messages", "#said/new", "reply"],
+  rate: ["A customer rated an order", "Tap to read it.", "#orders/done", "", "order"],
+  take: ["A customer took your price", "Tap to see the agreed order.", "#orders", "", "order"],
+  pass: ["A customer said no to your price", "Tap to see the order.", "#orders", "", "order"],
+  approve: ["Rows to approve", "Open Approve to decide them.", "#orders/approve", "", ""]
 };
-export const ADMIN_FALLBACK = ["Something needs you", "Open Salt Admin to see what.", ""];
+export const ADMIN_FALLBACK = ["Something needs you", "Open Salt Admin to see what.", "#needs"];
 /* 18 Dec 2026: the places a long press on the installed icon offers (stmt/worker.js, the manifest): name, then the address a banner opens */
 export const ADMIN_SHORTCUTS = [["Orders", "#orders"], ["Chat", "#customers/messages"], ["Needs you", "#needs"]];
 
@@ -55,23 +60,26 @@ self.addEventListener('push', function(e){
   var w = k ? NEWS[k] : FALL;
   e.waitUntil(self.registration.showNotification(w[0], {
     body: w[1], tag: k ? 'admin-' + k + (o ? '-' + o : '') : 'admin-update', renotify: true,
-    icon: '/icon-key.png', data: { hash: w[2], order: o }
+    icon: '/icon-key.png', data: { hash: w[2], want: k ? (o && w[4] ? '#' + w[4] + '/' + o : w[3]) : '', order: o }
   }));
 });
 self.addEventListener('notificationclick', function(e){
   e.notification.close();
-  var d = e.notification.data || {}, hash = typeof d.hash === 'string' ? d.hash : '';
+  var d = e.notification.data || {}, hash = typeof d.hash === 'string' ? d.hash : '', want = typeof d.want === 'string' ? d.want : '';
+  /* a banner the worker before the wants showed, tapped after this one took over (Opus's review): its order and its place say which part */
+  if (typeof d.want !== 'string' && typeof d.order === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(d.order))
+    want = (hash === '#customers/messages' ? '#reply/' : hash === '#orders/payments' ? '#money/' : '#order/') + d.order;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
     for (var i = 0; i < list.length; i++) {
       var c = list[i], path = '';
       try { path = new URL(c.url).pathname; } catch (x) { path = ''; }
       /* Salt Admin's own page only: the test surface under /all/test is not where his work waits */
       if ((path === '/all' || path === '/all/') && 'focus' in c) {
-        try { c.postMessage({ salt: 'admin', hash: hash }); } catch (x) {}
+        try { c.postMessage({ salt: 'admin', hash: hash, want: want }); } catch (x) {}
         return c.focus();
       }
     }
-    return self.clients.openWindow('/all' + hash);
+    return self.clients.openWindow('/all' + (want || hash));
   }));
 });
 `;
