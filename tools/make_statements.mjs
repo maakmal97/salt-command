@@ -391,8 +391,10 @@ function stmtDoc(party,rows,o){
      (stacked on a phone, every td named by its heading), its marks the system's thumb (the hue by the book's index, the shape named aloud and never
      a product word), its foot a group of settings. An issue (not live) keeps the markup it was sent with. */
   const shapeOf=p=>esc(PSHAPE[famOf(p)]||PSHAPE._);
-  /* 18 Dec 2026: a variant's name leads its size, as on the Counter (Jelly 100, 4 units) */
-  const bookRows=(ps,qOf)=>ps.map(p=>'<li><div class="amb-setting">'+markThumbHtml(p,'md')+'<span class="amb-vh">'+shapeOf(p)+'</span><span class="amb-setting__name">'+(pvarOf(p)?esc(pvarOf(p))+', ':'')+units(qOf(p))+'</span></div></li>').join('');
+  /* 19 Dec 2026, his word: a variant is drawn as its element (Jelly at the top left, V in the middle, 100 at the bottom right), as on the Counter; its name is
+     told to a reader after the shape (Capsule Jelly 100,) and never written beside the mark, so the size stands alone */
+  const saidOf=p=>shapeOf(p)+(pvarOf(p)?' '+esc(pvarOf(p))+',':'');
+  const bookRows=(ps,qOf)=>ps.map(p=>'<li><div class="amb-setting">'+markThumbHtml(p,'md')+'<span class="amb-vh">'+saidOf(p)+'</span><span class="amb-setting__name">'+units(qOf(p))+'</span></div></li>').join('');
   const lineList=(label,heads,rowsHtml,mark)=>'<table class="amb-table amb-table--stack"'+(mark?' data-lines="'+mark+'"':'')+'><caption class="amb-vh">'+label+'</caption><thead><tr>'
     +heads.map((h,i)=>'<th scope="col"'+(i===2?' class="is-num"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+rowsHtml+'</tbody></table>';
   const chipOf=(word,tone)=>'<span class="amb-chip'+(tone?' amb-chip--'+tone:'')+'"><span class="amb-chip__dot"></span>'+word+'</span>';
@@ -531,8 +533,7 @@ function stmtDoc(party,rows,o){
         +(r.date?' data-m="'+e(r.date.slice(0,7))+'" data-d="'+e(r.date)+'"':'')
         +' data-g="'+(+(+r.total||0).toFixed(2))+'" data-dv="'+(+(+r.delivery||0).toFixed(2))+'" data-b="'+bookIx(r.product)+'">'
         +cell('Date',r.date?e(dLong(r.date)):moved)
-        +cell('Quantity','<span class="stm-cell"><span class="stm-q">'+markThumbHtml(r.product,'md')+'<span class="amb-vh">'+shapeOf(r.product)+'</span><span class="stm-size">'+units(r.qty)+'</span></span>'
-          +sub(pvarOf(r.product)?esc(pvarOf(r.product)):'')   /* 18 Dec 2026: a variant's name under its size, outside .stm-size, which the Counter reads as a figure */
+        +cell('Quantity','<span class="stm-cell"><span class="stm-q">'+markThumbHtml(r.product,'md')+'<span class="amb-vh">'+saidOf(r.product)+'</span><span class="stm-size">'+units(r.qty)+'</span></span>'   /* a variant is its element, told to a reader (19 Dec 2026) */
           +sub(r.resale?'on behalf of a friend':'')
           +sub(r.inKindUnits>0.009?units(r.inKindUnits)+' applied '+(noLegDates.has(r.date)?'by agreement':'to an earlier balance'):'')+'</span>')
         +cell('Amount','<span class="stm-cell"><span class="stm-fig">'+(r.gift?'nil':'RM '+money(r.total))+'</span>'+sub(r.cover?coverSaid():'')

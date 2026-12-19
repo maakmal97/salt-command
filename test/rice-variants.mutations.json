@@ -36,10 +36,52 @@
   "replace": ".replace(\"__PFAM__\", \"{}\")"
  },
  {
-  "name": "4 a card's caption leaves the variant out",
+  "name": "4 a card tells a reader no variant",
   "file": "stmt/page.js",
-  "find": "  if (v) said = v + \", \" + said;\n",
-  "replace": ""
+  "find": "(v ? \" \" + esc(v) + \",\" : \"\")",
+  "replace": "\"\""
+ },
+ {
+  "name": "4 a card draws a variant as its mark",
+  "file": "stmt/page.js",
+  "find": "(v ? markThumbHtml(product, \"md\") : psymSvg(product, px || 28))",
+  "replace": "psymSvg(product, px || 28)"
+ },
+ {
+  "name": "3 the server draws no element",
+  "file": "stmt/page.js",
+  "find": "  if (v) {   /* a variant is its family's element: word, letter, number (19 Dec 2026) */",
+  "replace": "  if (false) {"
+ },
+ {
+  "name": "3 the server element is drawn at 44px",
+  "file": "stmt/page.js",
+  "find": "z = size === \"sm\" || size === \"md\" ? \"\" : size;",
+  "replace": "z = size;"
+ },
+ {
+  "name": "3 the server element keeps its words whole",
+  "file": "stmt/page.js",
+  "find": "export const pvarParts = (v) => { const m = /^(.*[^ ])[ ]+([0-9][0-9.,]*)$/.exec(",
+  "replace": "export const pvarParts = (v) => { const m = /^(x)(y)$/.exec("
+ },
+ {
+  "name": "4b a statement tells a reader no variant",
+  "file": "tools/make_statements.mjs",
+  "find": "const saidOf=p=>shapeOf(p)+(pvarOf(p)?' '+esc(pvarOf(p))+',':'');",
+  "replace": "const saidOf=p=>shapeOf(p);"
+ },
+ {
+  "name": "4b a statement's line still to collect writes the variant",
+  "file": "tools/make_statements.mjs",
+  "find": "<span class=\"amb-setting__name\">'+units(qOf(p))+",
+  "replace": "<span class=\"amb-setting__name\">'+(pvarOf(p)?esc(pvarOf(p))+', ':'')+units(qOf(p))+"
+ },
+ {
+  "name": "4b a statement's row writes the variant under its size",
+  "file": "tools/make_statements.mjs",
+  "find": "'</span><span class=\"stm-size\">'+units(r.qty)+'</span></span>'   /* a variant is its element, told to a reader (19 Dec 2026) */\n",
+  "replace": "'</span><span class=\"stm-size\">'+units(r.qty)+'</span></span>'\n          +sub(pvarOf(r.product)?esc(pvarOf(r.product)):'')\n"
  },
  {
   "name": "5 Jelly 100 at 4 moves",
@@ -54,10 +96,10 @@
   "replace": " grid:{min:1, step:1, max:70}"
  },
  {
-  "name": "6 a Prices head draws no name",
+  "name": "6 a Prices head writes the name beside the mark",
   "file": "stmt/page.js",
-  "find": "    var v=pvar(product); if(v) h.appendChild(el('span','pmark__name',v));",
-  "replace": ""
+  "find": "h.appendChild(markThumb(product,'md'));   /* a variant's element carries its name (19 Dec 2026) */",
+  "replace": "h.appendChild(markThumb(product,'md')); var v=pvar(product); if(v) h.appendChild(el('span','pmark__name',v));"
  },
  {
   "name": "6 the Counter's thumb ignores the family",
@@ -66,10 +108,52 @@
   "replace": "var NS='http://www.w3.org/2000/svg', k=String(product||'').toLowerCase(), b=COINB.indexOf(k)"
  },
  {
-  "name": "6 an order's title leaves the variant out",
+  "name": "6 an order's title writes the variant",
   "file": "stmt/page.js",
-  "find": "  function bookUnits(product,q,u){ var v=pvar(product), w=unitsOf(q,u); return v?v+', '+w:w; }",
-  "replace": "  function bookUnits(product,q,u){ return unitsOf(q,u); }"
+  "find": "  function bookUnits(product,q,u){ return unitsOf(q,u); }",
+  "replace": "  function bookUnits(product,q,u){ var v=pvar(product), w=unitsOf(q,u); return v?v+', '+w:w; }"
+ },
+ {
+  "name": "6 the Counter draws no element",
+  "file": "stmt/page.js",
+  "find": "    if(v){\n      var e=pvarParts(v)",
+  "replace": "    if(false){\n      var e=pvarParts(v)"
+ },
+ {
+  "name": "6 the Counter's element is drawn at 44px",
+  "file": "stmt/page.js",
+  "find": "var e=pvarParts(v), z=size==='sm'||size==='md'?'':size,",
+  "replace": "var e=pvarParts(v), z=size,"
+ },
+ {
+  "name": "6 the Counter's element keeps its words whole",
+  "file": "stmt/page.js",
+  "find": "function pvarParts(v){ var m=/^(.*[^ ])[ ]+([0-9][0-9.,]*)$/.exec(",
+  "replace": "function pvarParts(v){ var m=/^(x)(y)$/.exec("
+ },
+ {
+  "name": "6 a row tells a reader no variant",
+  "file": "stmt/page.js",
+  "find": "x.setAttribute('data-shape',pshape(product)+',');",
+  "replace": "x.setAttribute('data-shape',shapeWord(product));"
+ },
+ {
+  "name": "6 the mini bar tells a reader no variant",
+  "file": "stmt/page.js",
+  "find": "tx.appendChild(el('span','amb-vh',pshape(o.product)+(pvar(o.product)?',':'')));",
+  "replace": "tx.appendChild(el('span','amb-vh',shapeWord(o.product)));"
+ },
+ {
+  "name": "6 Home's light writes the variant",
+  "file": "stmt/page.js",
+  "find": "s.light==='red'&&!ro()&&!hold?tw('sup.pre'):'';   /* a variant's light",
+  "replace": "s.light==='red'&&!ro()&&!hold?tw('sup.pre'):''; if(pvar(p.product)) sub=sub?pvar(p.product)+DOT+sub:pvar(p.product);   /* a variant's light"
+ },
+ {
+  "name": "6 the mini bar writes the variant",
+  "file": "stmt/page.js",
+  "find": "tx.appendChild(el('span','amb-mini__sub',miniWhen(lastMoved(o))",
+  "replace": "tx.appendChild(el('span','amb-mini__sub',(pvar(o.product)?pvar(o.product)+DOT:'')+miniWhen(lastMoved(o))"
  },
  {
   "name": "7 Salt Admin's word is the book id",
@@ -118,5 +202,29 @@
   "file": "tools/book-open.mjs",
   "find": "  if (fam && fam !== id && !(book.PRODUCTS[fam] && book.PRODUCTS[fam].family === fam))",
   "replace": "  if (false)"
+ },
+ {
+  "name": "9 a variant's name may be any words",
+  "file": "tools/product.mjs",
+  "find": "const VARIANT = /^[A-Za-z0-9]{1,6} [0-9][0-9.,]{0,3}$/;",
+  "replace": "const VARIANT = /^[A-Za-z0-9][A-Za-z0-9 ]{0,18}[A-Za-z0-9]$/;"
+ },
+ {
+  "name": "3 a variant's name outgrows its element",
+  "file": "stmt/page.js",
+  "find": "export const PVAR = { rice: \"Black 200\", ricejelly: \"Jelly 100\" };",
+  "replace": "export const PVAR = { rice: \"Black 200\", ricejelly: \"Jellies 100\" };"
+ },
+ {
+  "name": "6 the twins draw apart",
+  "file": "stmt/page.js",
+  "find": "x.setAttribute('aria-hidden','true'); x.setAttribute('data-shape',pshape(product)+',');",
+  "replace": "x.setAttribute('data-shape',pshape(product)+',');"
+ },
+ {
+  "name": "6 an order's band tells a reader no comma",
+  "file": "stmt/page.js",
+  "find": "w.appendChild(el('span','sr',pshape(product)+(pvar(product)?',':'')+' '+unitsOf(q,u)));",
+  "replace": "w.appendChild(el('span','sr',pshape(product)+' '+unitsOf(q,u)));"
  }
 ]

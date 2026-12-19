@@ -170,7 +170,7 @@
 {
 "name": "the tile tells a reader nothing of its shape",
 "file": "stmt/page.js",
-"find": "w.appendChild(el('span','sr',pshape(product)+' '+unitsOf(q,u)));",
+"find": "w.appendChild(el('span','sr',pshape(product)+(pvar(product)?',':'')+' '+unitsOf(q,u)));",
 "replace": "w.appendChild(el('span','sr',unitsOf(q,u)));"
 },
 {
