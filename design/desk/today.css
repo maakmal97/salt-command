@@ -4,8 +4,11 @@
 
 /* a severity's to-dos stand in the page's column, which already carries the gutter */
 .desk .acts.amb-stack { padding-inline: 0; }
+/* the to-dos stand two or three abreast where the column has the room, each as tall as its row (19 Dec 2026: one a line ran 1060px wide on a desk) */
+.desk .acts.amb-stack { grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr)); }
+.desk .acts > .amb-task { align-content: start; }
 .desk .sevh.amb-section { padding-inline: 0; }
-.desk .pscope { margin: var(--amb-space-2) 0 0; }
+.desk .pscope { margin: var(--amb-space-2) 0 var(--amb-space-3); }
 
 /* an observation's head is a row: its state, its title taking the room, its money, how sure, then the chevron */
 .desk .obs > .obshd { gap: var(--amb-space-2) var(--amb-space-3); flex-wrap: nowrap; }

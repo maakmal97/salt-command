@@ -101,8 +101,8 @@
  },
  {
   "name": "the associates chart box is fixed at 180px again",
-  "find": "class=\"chartbox drows${Math.min(40,Math.max(5,ns.length))}\"><canvas id=\"nwPartnerChart\"",
-  "replace": "class=\"chartbox drows5\"><canvas id=\"nwPartnerChart\""
+  "find": "class=\"chartbox amb-pane drows${Math.min(40,Math.max(5,ns.length))}\"><canvas id=\"nwPartnerChart\"",
+  "replace": "class=\"chartbox amb-pane drows5\"><canvas id=\"nwPartnerChart\""
  },
  {
   "name": "the associates chart legend says Bought himself again",

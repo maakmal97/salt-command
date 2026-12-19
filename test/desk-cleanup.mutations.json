@@ -61,8 +61,8 @@
  },
  {
   "name": "C1.3 an unmeasured line is back",
-  "find": "<span class=\"ct\">${fmt(c.eff)} a unit</span></summary>",
-  "replace": "<span class=\"ct\">${fmt(c.eff)} a unit, the rest not measured</span></summary>"
+  "find": "<span class=\"amb-chip ct\">${fmt(c.eff)} a unit</span>",
+  "replace": "<span class=\"amb-chip ct\">${fmt(c.eff)} a unit, the rest not measured</span>"
  },
  {
   "name": "C1.4 the gap tile is Lost to both",
@@ -146,8 +146,8 @@
  },
  {
   "name": "C2.1 the Their % table returns (re-aimed 17 Dec 2026, K10: the style is a class)",
-  "find": "  <h2 class=\"dmt4\">Their % <span class=\"rule\"></span></h2>\n  ${pctLine()}",
-  "replace": "  <h2 class=\"dmt4\">Their % <span class=\"rule\"></span></h2>\n  ${pctLine()}<table class=\"amb-table tiertab\"><tr><td>x</td></tr></table>"
+  "find": "  <h2 class=\"dmt4\">Their %</h2>\n  ${pctLine()}",
+  "replace": "  <h2 class=\"dmt4\">Their %</h2>\n  ${pctLine()}<table class=\"amb-table tiertab\"><tr><td>x</td></tr></table>"
  },
  {
   "name": "C2.1 every customer counted as holding a %",

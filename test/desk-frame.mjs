@@ -65,11 +65,11 @@ export async function run({ ok }) {
       "D4.1 the status says the Desk is read only until a queue server answers: " + (role && role.className));
     ok(!!meta && /\d\d [A-Z][a-z]{2} \d{4}/.test(meta.textContent) && /updated /.test(meta.textContent) && /v\d+/.test(meta.textContent),
       "D4.2 and the date, Updated and the version: " + J(meta && meta.textContent));
-    ok(!!end && end.classList.contains("amb-status__end") && !!d.querySelector("#deskLive [data-dl='now'].amb-pill") && !!end.querySelector("#revealCtrl #idBtn.amb-circle"),
+    ok(!!end && end.classList.contains("amb-status__end") && !!d.querySelector("#deskEnd > [data-dl='now'].amb-pill") && !!end.querySelector("#revealCtrl #idBtn.amb-circle"),
       "D4.3 at its end the indicators, then the key: " + J(end && end.innerHTML.slice(0, 200)));
     w.eval("cloudMode=()=>true;deskLiveDraw()");
-    const bell = d.querySelector("#deskLive [data-amb-open='deskAlerts']"), sheet = d.getElementById("deskAlerts");
-    ok(!!bell && !!d.querySelector("#deskLive [data-dl='wait']") && !!d.querySelector("#deskLive a.dlact[href='admin']") && !!sheet && sheet.tagName === "DIALOG" && !!sheet.querySelector("#ordAlert"),
+    const bell = d.querySelector("#deskEnd > [data-amb-open='deskAlerts']"), sheet = d.getElementById("deskAlerts");   /* 19 Dec 2026: each stands in the end itself, no box between (test/desk-bar-live.mjs holds that) */
+    ok(!!bell && !!d.querySelector("#deskEnd > [data-dl='wait']") && !!d.querySelector("#deskEnd > a.dlact[href='admin']") && !!sheet && sheet.tagName === "DIALOG" && !!sheet.querySelector("#ordAlert"),
       "D4.4 on the cloud desk Waiting and Approve stand there too, and the bell opens this device's alerts in Ambient's sheet");
     /* D5 */
     const mood = () => shell.getAttribute("data-mood"), flag = () => !d.querySelector("#deskStatus [data-heat]").hidden;

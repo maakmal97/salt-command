@@ -6,8 +6,8 @@
  },
  {
   "name": "the Network card heading is Price drift (re-aimed 17 Dec 2026, K10: the style is a class)",
-  "find": "<h2 class=\"dmt4\">Their % <span class=\"rule\"></span></h2>",
-  "replace": "<h2 class=\"dmt4\">Price drift <span class=\"rule\"></span></h2>"
+  "find": "<h2 class=\"dmt4\">Their %</h2>",
+  "replace": "<h2 class=\"dmt4\">Price drift</h2>"
  },
  {
   "name": "Salt Admin's % card is headed Price drift",

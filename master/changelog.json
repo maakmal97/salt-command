@@ -1,5 +1,20 @@
 [
  {
+  "v": "v1634",
+  "d": "19 Dec 2026",
+  "t": "THE DESK, REDRAWN ON AMBIENT",
+  "n": [
+   "<b>One voice.</b> Headings, labels, figures and charts are in the device's own type, in sentence case. Spaced capitals are gone, and the code face is kept for codes alone.",
+   "<b>Every card is Ambient's pane.</b> One corner and one padding at every width. A card inside a card draws no second frame, and a heading carries no rule beside it.",
+   "<b>Financials' statement fits its page.</b> Months, Quarters and Halves choose the columns wherever all thirteen do not fit. Figures stand at the column's end, and the four results are ruled as subtotals.",
+   "<b>The ledger fits its column.</b> Between a phone and a wide screen an order's line re-flows in four tracks, so nothing is cut and the State stays on the page.",
+   "<b>The bar.</b> Now, Waiting and Approve each carry a glyph and a count, and the time of the last update shows on a phone.",
+   "<b>Folds, filters and charts.</b> Every fold is Ambient's fold. The ledger's filters are Ambient's fields. Charts draw at 12px or more, and a log axis names only its 1, 2 and 5.",
+   "<b>On a phone.</b> The book switch slides, and from a wide screen it shows every book at once. Coverage's other books and its measure wrap inside the page.",
+   "<b>Nothing priced, booked or sent has changed.</b>"
+  ]
+ },
+ {
   "v": "v1633",
   "d": "19 Dec 2026",
   "t": "ONE CHAT A CUSTOMER",
