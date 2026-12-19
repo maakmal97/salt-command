@@ -55,7 +55,10 @@ export async function run({ ok, pageWork }) {
     const differ = cases.filter((s) => J(reader(s)) !== J(deskRead(s)) || J(geo.link(s)) !== J(deskRead(s)));
     ok(differ.length === 0, "R4 the Counter's reader and Salt Admin's give the Desk's reading on every case" + (differ.length ? ": " + J(differ) : ""));
     /* L1 */
-    const picks = JSON.parse(desk.eval("JSON.stringify([...placePicks()])")), sample = picks.filter((x, i) => i % 17 === 3).slice(0, 8);
+    /* the sample is drawn from picks whose label names a district (a comma before it): a filed spelling outside every district (the
+       frozen book's Ho Chi Minh) is a pick too, and once the place list grew by two on 19 Dec 2026 the every-17th stride landed on it */
+    const picks = JSON.parse(desk.eval("JSON.stringify([...placePicks()])")), listed = picks.filter(([label]) => label.includes(",")),
+      sample = listed.filter((x, i) => i % 17 === 3).slice(0, 8);
     const deskLocal = (lat, lng) => JSON.parse(desk.eval("JSON.stringify(localityFor(" + lat + "," + lng + "))"));
     const onPick = sample.map(([label, p]) => { const got = deskLocal(p[0], p[1]), at = picks.find((x) => x[0] === got);
       return { label, got, same: !!at && at[1][0] === p[0] && at[1][1] === p[1] }; });

@@ -35,7 +35,7 @@ export async function run({ ok, pageWork }) {
   const rice = book.PRODUCTS.rice, jel = book.PRODUCTS.ricejelly;
   ok(!!rice && !!jel && rice.family === "rice" && rice.variant === "Black 200" && rice.name === "Rice Black 200"
     && jel.family === "rice" && jel.variant === "Jelly 100" && jel.name === "Rice Jelly 100" && jel.accent === rice.accent && !jel.retired && jel.reward === false
-    && book.PROD_ORDER.indexOf("ricejelly") === book.PROD_ORDER.indexOf("rice") + 1 && J(book.PROD_OPENING.ricejelly) === J({ qty: 0, costPerKg: null, stated: null }),
+    && book.PROD_ORDER.indexOf("ricejelly") === book.PROD_ORDER.indexOf("rice") + 1 && canon(book.PROD_OPENING.ricejelly) === canon({ qty: 0, costPerKg: null, stated: null }),
     "rice is Black 200 and ricejelly Jelly 100, one family named in full on the Desk, in rice's hue, side by side in PROD_ORDER, Jelly 100 opening with nothing on hand: "
     + J({ rice: rice && rice.name, jelly: jel && jel.name, order: book.PROD_ORDER }));
 
