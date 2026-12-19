@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1632",
+  "d": "19 Dec 2026",
+  "t": "THE ORDER CODE, CARRIED TO THE DESK",
+  "n": [
+   "<b>Nothing you see changes.</b> Orders, rings, the Desk's nudge and the Counter's live screens work exactly as before.",
+   "<b>Why.</b> One Object step M2, second half. The Desk's Worker will run the order book itself in M3, and it may not reach into the Counter's folder, so it now carries its own copy of the order book and the files it uses.",
+   "<b>What changed.</b> The order code is copied byte for byte into the Desk's source; the build, the gate and every CI run refuse a copy that differs from the Counter's. The order store also clears three old notes left by the October move-in, your answer A2 of 07 Dec 2026, and stops removing an empty table it no longer needs.",
+   "<b>Checked.</b> The full suite, new checks on the copy, the store and the backup drill, each proved by breaking the line it guards, and a review."
+  ]
+ },
+ {
   "v": "v1631",
   "d": "19 Dec 2026",
   "t": "THE ORDER BOOK, READY TO MOVE",
