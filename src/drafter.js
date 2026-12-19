@@ -1214,6 +1214,8 @@ export function draftRow(entry, book) {
     const isMove = kind === "Fulfilment" || kind === "Payment" || kind === "Receipt";
     /* 1 Nov 2026: a negative figure is refused here as on the new-row road; the fold would lower the row's cash or units by it */
     if (cash < 0 || moved < 0) return { skip: "cash and units moved cannot be negative" };
+    /* 19 Dec 2026 (handed over and paid in one tap): a Fulfilment may say how its units went, in the handover's closed list, as a Correction's field does */
+    if (isMove && pay.handover != null && pay.handover !== "" && !HANDOVER.includes(pay.handover)) return { skip: `handover is delivered or collected, not ${pay.handover}` };
     if (isMove) {
       if (cash < 0.005 && moved < 0.005) {
         return { skip: `this ${kind.toLowerCase()} moves neither cash nor stock, so there is nothing to apply` };

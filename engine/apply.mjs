@@ -397,6 +397,8 @@ export function applyAmend(row, pay, dir, note) {   /* v413: exported so the sui
   }
   row.cash = +((row.cash || 0) + (+pay.cash || 0)).toFixed(2);
   row.deliveredQty = +((row.deliveredQty || 0) + (+pay.kg || 0)).toFixed(2);
+  /* 19 Dec 2026: and the word for how the goods went, where the step says (a sale's handed over and paid, which the plan above carried; a lot returned above) */
+  if ((+pay.kg || 0) > 0.009 && E.HANDOVER.includes(pay.handover)) row.handover = pay.handover;
   /* the dates the phone and the ledger read: the first movement dates an undated order, and a
      step that completes delivery or payment stamps the day it did */
   if (!row.date) row.date = pay.date;
@@ -732,6 +734,9 @@ export function planBatch(book, staged, notes, ctx) {
       } else {
         if (!pay.date) { out.refused.push({ id: it.id, why: `the ${it.amendKind.toLowerCase()} on ${it.amends} carries no date; an amendment is dated the day it happened, not the day the order was agreed` }); continue; }
         entry.pay = { date: pay.date, kind: it.amendKind, cash: +pay.cash || 0, kg: +pay.kg || 0 };
+        /* 19 Dec 2026 (handed over and paid in one tap, engine/stages.mjs handPaidTap): a Fulfilment that hands goods over may say how, as a sale's
+           handover Correction does, so the row carries delivered or collected (applyAmend writes it on a sale; a lot's step keeps its four figures) */
+        if (it.amendKind === "Fulfilment" && entry.pay.kg > 0.009 && E.HANDOVER.includes(pay.handover)) entry.pay.handover = pay.handover;
         /* 28 Sep 2026, s210: a payment measured before other money reached its row, which would now take the row past
            what it owes, is refused here on the row as this batch leaves it. The drafted row's cash is what it was
            measured on; it rides with the payment so applyAmend reads the same rule. */
