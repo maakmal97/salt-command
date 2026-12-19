@@ -98,8 +98,8 @@
  {
   "name": "the same id with another code is taken as a retry",
   "file": "stmt/maker.js",
-  "find": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\"];",
-  "replace": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\"];"
+  "find": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\"];",
+  "replace": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\"];"
  },
  {
   "name": "Ready's history line carries the place",
@@ -110,8 +110,8 @@
  {
   "name": "the code does not travel to the customer",
   "file": "stmt/orders.js",
-  "find": "\"slot\", \"slotSpan\", \"point\", \"rwd\", \"credit\", \"changed\", \"winOffer\"];",
-  "replace": "\"slot\", \"slotSpan\", \"rwd\", \"credit\", \"changed\", \"winOffer\"];"
+  "find": "\"slot\", \"slotSpan\", \"point\", \"rwd\", \"credit\", \"changed\", \"winOffer\", \"seen\"];",
+  "replace": "\"slot\", \"slotSpan\", \"rwd\", \"credit\", \"changed\", \"winOffer\", \"seen\"];"
  },
  {
   "name": "the place travels after everything is handed over",

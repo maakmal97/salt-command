@@ -26,8 +26,8 @@
  {
   "name": "the customer's whitelist carries imported",
   "file": "stmt/orders.js",
-  "find": "\"changed\", \"winOffer\"];",
-  "replace": "\"changed\", \"winOffer\", \"imported\"];"
+  "find": "\"changed\", \"winOffer\", \"seen\"];",
+  "replace": "\"changed\", \"winOffer\", \"seen\", \"imported\"];"
  },
  {
   "name": "the customer's page names the import in its history",

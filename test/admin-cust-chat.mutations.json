@@ -2,7 +2,7 @@
   {
     "name": "1 waiting under To do",
     "file": "stmt/owner.js",
-    "find": "return (x[0].asked&&!x[0].test?'now':'watch')===g[0];",
+    "find": "return (x[0].pin?'pin':x[0].asked&&!x[0].test?'now':'watch')===g[0];",
     "replace": "return 'watch'===g[0];"
   },
   {
