@@ -33,7 +33,7 @@ import { klDate, readRuns, exportLanded, chainBusy, askPace, askVerdict, exportR
 import { approveFigures } from "./approve-figures.js";
 import { restockAfterApproval } from "./expected-day.js";
 import { sendPush, listSubs } from "./push.js";
-import { deskImport, deskUnimport, listOrders, listTurned, listClaims, listThreads, threadRelay, slipRelay, pinRelay, moveOrder, ordersWaiting, nudgeOrders, tickRead, reconcileOrders, tellSite, tieOut, tieOutKept, deskRidStamp, TIEOUT_KEY, tellWaiting, lowerOrder, bulletinRelay, expectedRelay, quotesRelay, calendarRelay, rejectedOnOrder, previewOrder, holdOrder, dropQueued, acceptOrder, offerOrder, withdrawOffer, takeOffer, amendOrder, ackOnApproval, deskPass, handedOrder, cashOrder, restateOrder, receivedOrder, againOrder, againOf, dropMode, notFoundOrder, notFoundClaim, claimPreview, rowRoom, ledgerKeyOf, rowFor, rowIndex, claimReceived, findClaim, fixtureClaimPreview, siteWords, findOrder, queueSale, queueResourceTrades, wakeAdmin, ADMIN_ON, tellAdmin } from "./orders.js";
+import { deskImport, deskUnimport, listOrders, listTurned, listClaims, listThreads, threadRelay, slipRelay, pinRelay, moveOrder, ordersWaiting, nudgeOrders, tickRead, reconcileOrders, tellSite, tieOut, tieOutKept, deskRidStamp, TIEOUT_KEY, tellWaiting, lowerOrder, bulletinRelay, expectedRelay, quotesRelay, calendarRelay, rejectedOnOrder, previewOrder, holdOrder, dropQueued, acceptOrder, offerOrder, withdrawOffer, takeOffer, amendOrder, ackOnApproval, deskPass, handedOrder, cashOrder, handPaidOrder, restateOrder, receivedOrder, againOrder, againOf, dropMode, notFoundOrder, notFoundClaim, claimPreview, rowRoom, ledgerKeyOf, rowFor, rowIndex, claimReceived, findClaim, fixtureClaimPreview, siteWords, findOrder, queueSale, queueResourceTrades, wakeAdmin, ADMIN_ON, tellAdmin } from "./orders.js";
 import { makerKeyMatches, makerOrderFault, makerStockCount, makerCommunicationFault, fixtureCheck } from "./maker.js";
 import { makerCustomerReading, makerRewardReadingOf, makerCustomerReadingOf, vendorList, vendorReading, makerTurned, makerWeek, makerTargets, targetsGet, targetsPut } from "./maker-inputs.js";
 import { makerTrips, makerTripSplit, makerTripPay, makerTripJoin, makerTradeReading, makerCoverPlan, makerInputCatalog, makerTradeBatch, makerTierSet, makerPartner, makerEdit, makerHouseSizes, makerHush, hushGet, hushPut, hushFault, makerQueuedTradeCheck, makerQueuedLoanCheck, makerQueuedGiftCheck, makerLedgerInput, makerLedgerAmendment, makerAmendmentRoom, makerOffsetOffers, makerOffset, makerLedgerMini, makerStock, makerUndo, makerRows, openRefunds, makerRewardReading, makerDriftPreview } from "./maker-inputs.js";
@@ -932,7 +932,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     && p !== "/_internal/maker/week"
     && p !== "/_internal/maker/vendors" && !/^\/_internal\/maker\/vendor-of\/[A-Z][A-Z0-9-]{2,24}$/.test(p)
     && !/^\/_internal\/maker\/drift-preview\/[A-Z][A-Z0-9-]{2,24}\/[a-z]{2,12}\/-?[0-9]{1,3}$/.test(p)
-    && !/^\/_internal\/maker\/orders\/[0-9]{14}-[a-z0-9]{1,8}\/(preview|accept|offer|withdraw|handed|cash|received|again|amend|notfound|move|restate|lower|take|hold)$/.test(p))
+    && !/^\/_internal\/maker\/orders\/[0-9]{14}-[a-z0-9]{1,8}\/(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|amend|notfound|move|restate|lower|take|hold)$/.test(p))
     return json({ ok: false, error: "not found" }, 404);
   if (!env.COUNTER_MAKER_KEY) return json({ ok: false, error: "Counter maker bridge is not configured" }, 503);
   if (!makerKeyMatches(request, env)) return json({ ok: false, error: "not found" }, 404);
@@ -1607,7 +1607,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     await makerRequestFinish(env.SALT_LEDGER, body.at, fingerprint, { ...response, queued: false });
     return json(response);
   }
-  const orderMatch = /^\/_internal\/maker\/orders\/([0-9]{14}-[a-z0-9]{1,8})\/(preview|accept|offer|withdraw|handed|cash|received|again|amend|notfound|move|restate|lower|take|hold)$/.exec(p);
+  const orderMatch = /^\/_internal\/maker\/orders\/([0-9]{14}-[a-z0-9]{1,8})\/(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|amend|notfound|move|restate|lower|take|hold)$/.exec(p);
   if (orderMatch) {
     let body;
     try {
@@ -1656,11 +1656,12 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
         if (others.length) await afterApproval(env, ctx, others);
         else if (result.approved) stageOnApproval(env, ctx);
       } else {
-        /* a handover, a close, cash, a Received or a move offered again carries its request id: a retry is answered from the first answer */
+        /* a handover, a close, cash, a handover and its cash (19 Dec 2026), a Received or a move offered again carries its request id: a retry is answered from the first answer */
         const { rid, ...rest } = body;
         const mirror = env.SALT_LEDGER ? bookOnce(env.SALT_LEDGER) : null;   /* the tap and its tail read the mirror once */
-        const tap = () => ({ handed: handedOrder, cash: cashOrder, restate: restateOrder, lower: lowerOrder, received: receivedOrder, again: againOrder })[action](
-          env, id, rest, "Counter Admin", undefined, mirror
+        /* handed over and paid carries its request id on to the site (the review of 19 Dec 2026, H1), so a lost answer is asked again under it */
+        const tap = () => ({ handed: handedOrder, cash: cashOrder, handpaid: handPaidOrder, restate: restateOrder, lower: lowerOrder, received: receivedOrder, again: againOrder })[action](
+          env, id, action === "handpaid" && rid ? { ...rest, rid } : rest, "Counter Admin", undefined, mirror
         );
         result = !rid ? await tap() : !env.SALT_LEDGER ? { ok: false, status: 503, error: "the desk has no ledger binding, so no row can be drafted" }
           : await makerOrderOnce(env.SALT_LEDGER, rid, action, { id, ...rest }, tap);

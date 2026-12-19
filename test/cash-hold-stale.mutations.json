@@ -32,8 +32,8 @@
  {
   "name": "the bridge without hold",
   "file": "stmt/maker.js",
-  "find": "(preview|accept|offer|withdraw|handed|cash|received|again|notfound|move|restate|hold)$/.test(path) && method === \"POST\"",
-  "replace": "(preview|accept|offer|withdraw|handed|cash|received|again|notfound|move|restate)$/.test(path) && method === \"POST\""
+  "find": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate|hold)$/.test(path) && method === \"POST\"",
+  "replace": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate)$/.test(path) && method === \"POST\""
  },
  {
   "name": "the Desk's gate without hold",
@@ -44,8 +44,8 @@
  {
   "name": "Salt Admin's order road without hold",
   "file": "stmt/maker.js",
-  "find": "(preview|accept|offer|withdraw|handed|cash|received|again|hold)$/.exec(path)",
-  "replace": "(preview|accept|offer|withdraw|handed|cash|received|again)$/.exec(path)"
+  "find": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|hold)$/.exec(path)",
+  "replace": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again)$/.exec(path)"
  },
  {
   "name": "the Desk reads no yes waiting at cash",
@@ -122,7 +122,7 @@
  {
   "name": "the Desk takes any record under the hold's id as the cash's",
   "file": "src/orders.js",
-  "find": "request: rec && rec.operation === orderOperation(\"cash\") ? rec : null",
+  "find": "request: rec && [orderOperation(\"cash\"), orderOperation(\"handpaid\")].includes(rec.operation) ? rec : null",
   "replace": "request: rec || null"
  },
  {
@@ -164,8 +164,8 @@
  {
   "name": "the bridge drops the hold's code",
   "file": "stmt/maker.js",
-  "find": "code: /\\/hold$/.test(path) && result && typeof result.code === \"string\" ? result.code : undefined });",
-  "replace": "code: undefined });"
+  "find": "code: /\\/hold$/.test(path) && result && typeof result.code === \"string\" ? result.code\n",
+  "replace": "code: false ? result.code\n"
  },
  {
   "name": "the Counter's answer drops the code",
@@ -224,8 +224,8 @@
  {
   "name": "Discard hold leaves Retry cash and itself shut after a refusal",
   "file": "stmt/owner.js",
-  "find": "    }finally{held.busy=false;drawMaker();if(held.done)makerSay(id,held.done);}",
-  "replace": "    }finally{drawMaker();if(held.done)makerSay(id,held.done);}"
+  "find": "      makerCashSaid[id]=error.message;\n    }finally{held.busy=false;drawMaker();if(held.done)makerSay(id,held.done);}",
+  "replace": "      makerCashSaid[id]=error.message;\n    }finally{drawMaker();if(held.done)makerSay(id,held.done);}"
  },
  {
   "name": "Retry cash is drawn shut, Discard hold left live",
@@ -272,8 +272,8 @@
  {
   "name": "the hold's entry stays in memory on the Desk's stale",
   "file": "stmt/owner.js",
-  "find": "localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];",
-  "replace": "localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashSaid[id];"
+  "find": "localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashHeld[id];delete makerCashSaid[id];\n      /* the review of 07 Dec 2026",
+  "replace": "localStorage.removeItem(MAKER_CASH_PREFIX+id);delete makerCashSaid[id];\n      /* the review of 07 Dec 2026"
  },
  {
   "name": "the recorded words swapped",

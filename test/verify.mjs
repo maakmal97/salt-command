@@ -52129,6 +52129,12 @@ await (async () => {
   await (await import("./ordersync.mjs")).run({ ok });
 })();
 
+section("19 Dec 2026: handed over and paid in one tap: one Fulfilment carrying the cash and the units, one step on the Counter, one wake");
+await (async () => {
+  /* its mutations: ./hand-paid.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./hand-paid.mjs")).run({ ok, pageWork });
+})();
+
 section("19 Dec 2026: One Object M3: the Desk's Book holds the orders, dormant: its order routes, the dump, restore and hash of the order tables alone, live-site and the door");
 await (async () => {
   /* its mutations: ./one-object-m3.mutations.json; every order test run a second time through the door: tools/door-run.mjs (CI's job door) */
