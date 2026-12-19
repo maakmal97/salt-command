@@ -3035,7 +3035,7 @@ export const OWNER_JS = `
      reply needed clears the whole chat. The order's card on Orders still holds no box, only a row that opens its chat here (17 Dec 2026, the one Messages tab,
      which had listed each order's conversation as a row of its own). No saved lines (19 Dec 2026, his word "Remove all saved lines, and the ability to do so"):
      the lines a phone kept are cleared as the page opens (MAKER_QUICK_GONE). */
-  var chatOrder=null, chatFind='', chatFindSaid='', chatNew=0, chatShownAt=null, chatPaneSync=null;
+  var chatOrder=null, chatFind='', chatFindSaid='', chatNew=0, chatShownAt=null, chatPaneSync=null, chatLineOpen=null, chatLineDo=null, chatPaintSig='', chatPaintDay='';
   var chatMs=2000;   /* Speed Wave 2 L2: a minute while the live socket is up */
   /* 15 NOV 2026, THE MOVE TO AMBIENT: THE SCREEN SCROLLS. His page is one Ambient shell, the height of the display, and its screen is the one box
      that scrolls (the salt-ds frame and the script that measured its panes are gone); a split of panes (amb-split--panes) holds still and scrolls each pane
@@ -3063,6 +3063,7 @@ export const OWNER_JS = `
       var other=(++beat)%5===0;
       if(chatOrder||other||chatConvs(makerThreadUser).some(function(c){ return c.kind==='order'; })) loadMaker(true);
       loadMakerThreads(true);
+      if(makerThreadUser&&chatPaintDay&&chatPaintDay!==dayKey(new Date().toISOString())) drawMakerThreadLines();   /* the day turned: Today is Yesterday now */
     },chatMs);
   }
   document.addEventListener('visibilitychange',function(){
@@ -3112,7 +3113,7 @@ export const OWNER_JS = `
   /* a chat's lines in time order, each knowing the conversation it was said in; a tie keeps the order they were read in */
   function chatLines(convs){
     var all=[];
-    convs.forEach(function(c){ c.msgs.forEach(function(m){ all.push({at:m.at, by:m.by, text:m.text, kind:c.kind, key:c.key, n:all.length}); }); });
+    convs.forEach(function(c){ c.msgs.forEach(function(m){ all.push({at:m.at, by:m.by, text:m.text, re:m.re&&typeof m.re==='object'?m.re:null, kind:c.kind, key:c.key, n:all.length}); }); });
     return all.sort(function(x,y){ return ((Date.parse(x.at)||0)-(Date.parse(y.at)||0))||(x.n-y.n); });
   }
   function chatLast(e){ var l=e.msgs[e.msgs.length-1]; return l?Date.parse(l.at)||0:0; }
@@ -3212,7 +3213,7 @@ export const OWNER_JS = `
     return !!(o&&o.u===makerThreadUser);
   }
   function chatShut(){
-    var root=document.getElementById('makerChatOpen'); makerThreadUser=null; chatOrder=null; chatPaneSync=null;
+    var root=document.getElementById('makerChatOpen'); makerThreadUser=null; chatOrder=null; chatPaneSync=null; chatLineOpen=null; chatLineDo=null;
     if(root){ root.hidden=true; root.textContent=''; var g=root.closest('.chatgrid'); if(g) g.classList.remove('open'); }
     var n=document.getElementById('chatnone'); if(n) n.hidden=false;
     stopMakerChat(); drawThreadList();
@@ -3221,7 +3222,7 @@ export const OWNER_JS = `
   function openOrderThread(id){
     var o=chatOrderOf(id);
     if(o){ openMakerThread(o.u, id); return; }
-    makerThreadUser=null; chatOrder=id; chatPaneSync=null;
+    makerThreadUser=null; chatOrder=id; chatPaneSync=null; chatLineOpen=null; chatLineDo=null;
     var root=openThreadPane('o:'+id); if(!root) return;
     root.appendChild(el('p','amb-field__hint msg','This order is being read.'));
     startMakerChat();
@@ -3229,37 +3230,65 @@ export const OWNER_JS = `
   /* 5 NOV 2026, his word: A THREAD OPENS AT ITS NEWEST LINE, as Messages does, older lines a scroll up. A line that lands while he reads the newest
      keeps him there; one that lands while he has scrolled up to read leaves him where he is (the poll redraws every line every 2 seconds). 16 Nov 2026: the lines are Ambient's Thread.
      18 Dec 2026: the lines of the customer's whole chat. */
-  function drawMakerThreadLines(first){
+  function drawMakerThreadLines(first,force){
     if(!makerThreadUser) return;
     var convs=chatConvs(makerThreadUser);
-    paintThreadLines(first,chatLines(convs),chatWho({u:makerThreadUser, test:convs.some(function(c){ return c.test; })}),'No messages yet.');
+    paintThreadLines(first,chatLines(convs),chatWho({u:makerThreadUser, test:convs.some(function(c){ return c.test; })}),'No messages yet.',force);
     if(chatPaneSync) chatPaneSync();
   }
-  /* a line's moment as the chat says it: Today or Yesterday by the Kuala Lumpur day, else the day, then the time */
-  function stampAt(iso){
-    try{
-      var p=klBits(iso), same=function(t){ var x=klBits(new Date(t).toISOString()); return x.day===p.day&&x.month===p.month&&x.year===p.year; };
-      return (same(Date.now())?'Today':same(Date.now()-864e5)?'Yesterday':stampDay(iso))+', '+p.hour+':'+p.minute;
-    }catch(e){ return ''; }
+  /* 19 Dec 2026 (chat step 2a, Ambient 0.7.60): A DAY STANDS OVER ITS LINES, Today or Yesterday by the Kuala Lumpur day, else the day, and a line's meta
+     says the time alone. dayKey, clock, lidOf and lineFocus are the Counter's own (stmt/page.js), so both apps name a day and a line one way. */
+  function dayWord(iso){
+    var k=dayKey(iso), now=Date.now();
+    return k===dayKey(new Date(now).toISOString())?'Today':k===dayKey(new Date(now-864e5).toISOString())?'Yesterday':stampDay(iso);
   }
-  /* the lines of the chat, drawn by one hand: theirs named by who wrote them, an order's tagged with its reference (17 Dec 2026, one Messages tab; 18 Dec 2026, one chat a customer) */
-  function paintThreadLines(first,msgs,theirs,empty){
+  function chatDayLi(iso){ var li=el('li','amb-thread__day'), t=el('time',null,dayWord(iso)); t.setAttribute('datetime',dayKey(iso)); li.appendChild(t); return li; }
+  /* the conversation a line was said in, as a line's hook names it: an order's id, or acct for their messages */
+  function chatConvOf(line){ return line.kind==='order'?line.key:'acct'; }
+  /* the open line, kept across the 2 second read (ambient.js opens one line of the chat at a time and says so by amb:line) */
+  document.addEventListener('amb:line',function(ev){
+    var t=ev.target, lid=t&&t.getAttribute&&t.getAttribute('data-line'); if(!lid||!t.closest('#makerChatLines')) return;
+    var conv=t.getAttribute('data-conv');
+    if(ev.detail&&ev.detail.open) chatLineOpen={conv:conv,lid:lid}; else if(chatLineOpen&&chatLineOpen.conv===conv&&chatLineOpen.lid===lid) chatLineOpen=null;
+  });
+  /* the lines of the chat, drawn by one hand: theirs named by who wrote them, an order's tagged with its reference (17 Dec 2026, one Messages tab; 18 Dec 2026,
+     one chat a customer). 19 Dec 2026: a line that answers another quotes it first, and its words open Reply and Copy under it. */
+  function paintThreadLines(first,msgs,theirs,empty,force){
     var root=document.getElementById('makerChatLines');
     if(!root) return;
-    var box=threadBox(), end=first===true||box.scrollHeight-box.scrollTop-box.clientHeight<48, keep=box.scrollTop;
+    /* drawn again only when the lines read differently or the day turned (Today becomes Yesterday), so a tap on a line is never lost to a read that
+       changed nothing here; opening the chat, or a change only this page makes (the open line shut by Reply), draws it whatever */
+    var today=dayKey(new Date().toISOString()), sig=JSON.stringify([msgs.map(function(m){ return [m.at,m.by,m.text,m.kind,m.key,m.re&&m.re.id,m.re&&m.re.text]; }),theirs,empty,today]);
+    if(first!==true&&!force&&sig===chatPaintSig&&root.children.length) return;
+    chatPaintSig=sig; chatPaintDay=today;
+    var box=threadBox(), end=first===true||box.scrollHeight-box.scrollTop-box.clientHeight<48, keep=box.scrollTop, back=lineFocus(root), last='';
     root.textContent='';
-    msgs.forEach(function(line){
-      var mine=line.by==='desk', b=el('li','amb-msg'+(mine?' amb-msg--mine':'')), meta=el('p','amb-msg__meta'), tm=el('time',null,stampAt(line.at));
-      b.appendChild(el('p','amb-msg__text maker-row',line.text));
+    msgs.forEach(function(line,i){
+      var mine=line.by==='desk', b=el('li','amb-msg'+(mine?' amb-msg--mine':'')), meta=el('p','amb-msg__meta'), tm=el('time',null,clock(line.at));
+      var lid=lidOf(line), conv=chatConvOf(line), open=!!chatLineOpen&&chatLineOpen.conv===conv&&chatLineOpen.lid===lid, aid='cacts-'+i;
+      var k=dayKey(line.at); if(k&&k!==last){ root.appendChild(chatDayLi(line.at)); last=k; }
+      var t=actOn(el('button','amb-msg__text maker-row'),'chat.line',lid);
+      t.type='button'; t.setAttribute('aria-expanded',open?'true':'false'); t.setAttribute('aria-controls',aid); t.setAttribute('data-line',lid); t.setAttribute('data-conv',conv);
+      /* the quote names who said the line it answers as the meta names them, never data-who */
+      if(line.re&&line.re.text){ var q=el('span','amb-msg__quote'); q.appendChild(el('b','amb-msg__quote-who',line.re.by==='desk'?'You':theirs)); q.appendChild(el('span','amb-msg__quote-text',line.re.text)); t.appendChild(q); }
+      t.appendChild(document.createTextNode(line.text));
+      b.appendChild(t);
       meta.appendChild(el('span','maker-facts',mine?'You':theirs));
       if(line.kind==='order'){ meta.appendChild(el('span','chattag','Order '+orderRef(line.key))); b.setAttribute('data-order',line.key); }
       if(line.at){ var d=new Date(line.at); if(!isNaN(d)) tm.setAttribute('datetime',d.toISOString()); }
       meta.appendChild(tm);
       if(mine) meta.appendChild(el('span','amb-msg__state','Sent'));
       b.appendChild(meta);
+      var acts=el('p','amb-msg__acts'); acts.id=aid; acts.hidden=!open;
+      [['reply','Reply','chat.line-reply'],['copy','Copy','chat.line-copy']].forEach(function(x){
+        var p=actOn(el('button','amb-pill amb-pill--sm amb-pill--quiet',x[1]),x[2],lid); p.type='button'; p.setAttribute('data-line-act',x[0]);
+        p.addEventListener('click',function(){ if(chatLineDo) chatLineDo(x[0],line); }); acts.appendChild(p);
+      });
+      b.appendChild(acts);
       root.appendChild(b);
     });
     if(empty&&!root.children.length) root.appendChild(el('li','amb-empty',empty));
+    lineRefocus(root,back);
     /* a line that lands while he has scrolled up is counted on the pill that takes him to the newest */
     var newest=msgs.reduce(function(t,m){ return Math.max(t,Date.parse(m.at)||0); },0);
     if(end) chatNew=0; else if(chatShownAt!=null) chatNew+=msgs.filter(function(m){ return m.by==='customer'&&(Date.parse(m.at)||0)>chatShownAt; }).length;
@@ -3286,10 +3315,12 @@ export const OWNER_JS = `
     root.setAttribute('data-key',key);
     return root;
   }
-  /* the pane's foot, pinned: the pill to the newest line and where the box answers, then his box and Send in one compose, the pane's one main action */
-  function threadFoot(text,send,over){
+  /* the pane's foot, pinned: the pill to the newest line and where the box answers, then his box and Send in one compose, the pane's one main action;
+     19 Dec 2026: the line a reply answers stands first in the compose, a row of its own over the box (ref, Ambient's reply line) */
+  function threadFoot(text,send,over,ref){
     var foot=el('div','amb-foot chatfoot'), form=el('form','amb-compose');
     (over||[]).forEach(function(x){ foot.appendChild(x); });
+    if(ref) form.appendChild(ref);
     form.appendChild(text); form.appendChild(send); foot.appendChild(form);
     return {foot:foot, form:form};
   }
@@ -3324,6 +3355,7 @@ export const OWNER_JS = `
      order it is the order's move with his message, as the card's box sent it. */
   function openMakerThread(user, to){
     var convs=chatConvs(user), draft=chatDraft(user), isTest=convs.some(function(c){ return c.test; });
+    if(makerThreadUser!==user) chatLineOpen=null;   /* an open line is one customer's: their messages are 'acct' for every customer */
     makerThreadUser=user;
     /* an unsent reply kept on this phone belongs to their messages, so the box answers there until it is sent or discarded */
     chatOrder=draft.storageError||draft.saved||draft.pending?null:to||null;
@@ -3350,7 +3382,11 @@ export const OWNER_JS = `
     var toBar=el('div','chatto'), toLab=el('label','amb-field__label','Answer on'), toSel=el('select','amb-input');
     toSel.id='chatTo'; toLab.htmlFor='chatTo'; actOn(toSel,'chat.to'); toBar.appendChild(toLab); toBar.appendChild(toSel);
     var jump=el('button','amb-pill amb-pill--sm chatjump','Newest'); jump.type='button'; jump.id='chatJump'; jump.hidden=true; actOn(jump,'chat.newest');
-    var tf=threadFoot(text,send,[jump,toBar]), foot=tf.foot, form=tf.form;
+    /* the line his reply answers (draft.re, or the one a kept reply names), with a way to cancel it while nothing is sealed */
+    var ref=el('p','amb-compose__ref'), refT=el('span','amb-compose__ref-text'), refX=actOn(el('button','amb-circle'),'chat.re-cancel');
+    refX.type='button'; refX.setAttribute('aria-label','Cancel the reply'); refX.appendChild(ambIcon('close')); ref.appendChild(refT); ref.appendChild(refX); ref.hidden=true;
+    if(draft.re&&(draft.re.kind==='order'?draft.re.key!==chatOrder:!!chatOrder)) draft.re=null;   /* a quote lives in its line's own conversation */
+    var tf=threadFoot(text,send,[jump,toBar],ref), foot=tf.foot, form=tf.form;
     /* Open the order stands only while the box answers an order: a chat on their messages draws no such control */
     [quiet,restore,cancel].concat(chatOrder?[toOrder]:[]).concat([close]).forEach(function(button){more.appendChild(button);});
     root.appendChild(more); root.appendChild(status); root.appendChild(foot);
@@ -3381,9 +3417,16 @@ export const OWNER_JS = `
       toSel.disabled=busy||!!draft.pending||!!draft.saved||!!draft.storageError;
       toOrder.hidden=!chatOrder;
       send.setAttribute('aria-label',draft.pending&&draft.pending.message!==undefined?'Send again':'Send');
+      var r=draft.pending?(draft.pending.re?chatLineAt(draft.pending.re):null):draft.re;
+      ref.hidden=!r; refX.disabled=busy||!!draft.pending;
+      if(r){ refT.textContent=''; refT.appendChild(el('b',null,r.by==='desk'?'Replying to your line':'Replying to '+who)); refT.appendChild(document.createTextNode(' '+r.text)); }
       quiet.textContent=draft.pending&&draft.pending.noReply?'Send it again':'No reply needed';
     }
     draft.redraw=paintBox;
+    function chatLineAt(lid){
+      var line=chatLines(chatConvs(user)).filter(function(l){ return l.kind==='acct'&&lidOf(l)===lid; })[0];
+      return line?{by:line.by, text:clip80(line.text)}:null;
+    }
     /* after a reply, any other conversation of theirs that still waits is named, so no question of theirs is left behind */
     function chatAlso(sentOn){
       var w=chatConvs(user).filter(function(c){ return c.asked&&c.key!==sentOn; }).map(function(c){ return c.kind==='order'?'Order '+orderRef(c.key):'Their messages'; });
@@ -3396,6 +3439,8 @@ export const OWNER_JS = `
       if(!draft.pending){
         if(!noReply&&!text.value.trim()){status.textContent='Write a reply first.';return false;}
         draft.pending=noReply?{noReply:true,rid:mintRid()}:{message:text.value,rid:mintRid()};
+        /* the quote is sealed with the reply, so Send again sends the same body (the book refuses one rid naming two quotes) */
+        if(!noReply&&draft.re&&draft.re.kind==='acct') draft.pending.re=draft.re.id;
       }
       draft.note='';draft.busy=true;paintBox();
       var sent=false;
@@ -3409,7 +3454,7 @@ export const OWNER_JS = `
         }
         var result=await refs('/all/maker/threads/'+user,draft.pending);
         localStorage.removeItem(draft.savedKey);draft.saved=null;
-        if(draft.pending.message!==undefined){draft.text='';text.value='';}
+        if(draft.pending.message!==undefined){draft.text='';text.value='';draft.re=null;}
         draft.pending=null;draft.note=noReply?'No reply needed. Noted.':'Reply sent.'+makerPushResult(result.push)+chatAlso(user);sent=true;
         await loadMakerThreads(true);
       }catch(error){draft.note=makerCommunicationError(error)+' Your reply is kept; send it again.';}
@@ -3423,9 +3468,10 @@ export const OWNER_JS = `
       draft.note='';
       if(!said){ status.textContent='Write a reply first.'; return; }
       draft.orderBusy++; draft.redraw();
-      var done=await makerMove(cur,{message:said},'Reply sent.');
+      var body={message:said}; if(draft.re&&draft.re.kind==='order'&&draft.re.key===id) body.re=draft.re.id;
+      var done=await makerMove(cur,body,'Reply sent.');
       draft.orderBusy--;
-      if(done){ text.value=''; draft.text=''; }
+      if(done){ text.value=''; draft.text=''; if(body.re&&draft.re&&draft.re.id===body.re) draft.re=null; }
       draft.note=orderWord(done,'Reply sent.',id)+(done?chatAlso(id):''); draft.redraw();
     }
     function sendIt(){ if(chatOrder) sendOrder(); else makerChatSubmit(false); }
@@ -3447,7 +3493,7 @@ export const OWNER_JS = `
     }
     send.onclick=sendIt;quiet.onclick=quietAll;
     form.addEventListener('submit',function(ev){ ev.preventDefault(); sendIt(); });
-    toSel.onchange=function(){ draft.text=text.value; draft.note=''; openMakerThread(user, toSel.value||null); var t=document.querySelector('#makerChatOpen textarea'); if(t) t.focus(); };
+    toSel.onchange=function(){ draft.text=text.value; draft.note=''; draft.re=null; openMakerThread(user, toSel.value||null); var t=document.querySelector('#makerChatOpen textarea'); if(t) t.focus(); };
     toOrder.onclick=function(){ if(chatOrder) orderOpener(chatOrder)(); };
     jump.onclick=function(){ var b=threadBox(); b.scrollTop=b.scrollHeight; chatNew=0; chatJump(); };
     restore.onclick=async function(){
@@ -3458,8 +3504,9 @@ export const OWNER_JS = `
         var opened=await makerVaultOpen(OWNER.master,draft.saved.envelope);
         if(opened.u!==user) throw new Error('That unsent reply belongs to another account. It was not sent.');
         var body=opened.body;
-        if(body.rid!==draft.saved.rid||Object.keys(body).some(function(key){return ['rid','message','noReply'].indexOf(key)<0;})
+        if(body.rid!==draft.saved.rid||Object.keys(body).some(function(key){return ['rid','message','noReply','re'].indexOf(key)<0;})
           ||!(/^[A-Za-z0-9_-]{16,64}$/).test(body.rid)
+          ||body.re!==undefined&&(body.message===undefined||typeof body.re!=='string'||!(/^[cd]:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,12}Z$/).test(body.re))
           ||!(body.noReply===true&&body.message===undefined||body.noReply===undefined&&typeof body.message==='string'&&body.message.trim()&&body.message.length<=200))
           throw new Error('This unsent reply cannot be sent. Discard it.');
         draft.pending=body;draft.text=body.message||'';text.value=draft.text;
@@ -3476,6 +3523,22 @@ export const OWNER_JS = `
       });
     };
     close.onclick=chatShut;
+    refX.onclick=function(){ draft.re=null; paintBox(); try{ text.focus(); }catch(e){} };
+    /* Reply on a line: the box answers the line's own conversation, moving there first with his words kept; a reply kept sealed on this phone holds the box */
+    chatLineDo=function(act,line){
+      if(act==='copy'){
+        var said=function(w){ draft.note=w; draft.redraw(); };
+        try{ navigator.clipboard.writeText(String(line.text||'')).then(function(){ said('Copied.'); },function(){ said('Copy failed.'); }); }catch(e){ said('Copy failed.'); }
+        return;
+      }
+      if(draft.storageError||draft.saved||draft.pending){ draft.note='Send or discard the unsent reply first.'; paintBox(); return; }
+      var to=line.kind==='order'?line.key:null;
+      draft.re={id:lidOf(line), by:line.by==='desk'?'desk':'customer', text:clip80(line.text), kind:line.kind, key:line.key};
+      draft.text=text.value; draft.note=''; chatLineOpen=null;
+      if((to||null)!==(chatOrder||null)) openMakerThread(user,to);
+      else { paintBox(); drawMakerThreadLines(false,true); }
+      var box=document.querySelector('#makerChatOpen textarea'); if(box) try{ box.focus(); }catch(e){}
+    };
     chatPaneSync=fillTo;
     if(draft.storageError) draft.note=draft.storageError;
     else if(draft.saved&&!draft.pending) draft.note='An unsent reply is kept on this phone. Open it to send it again, or discard it.';

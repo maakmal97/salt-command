@@ -2,7 +2,7 @@
  {
   "name": "B1 a line is not folded",
   "file": "stmt/orders.js",
-  "find": "  } else if (ev.kind === \"say\") {\n    order.msgs = ((order.msgs) || []).concat([{ at, by: ev.by, text: ev.text }]);\n",
+  "find": "  } else if (ev.kind === \"say\") {\n    order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.re ? { re: ev.re } : {})]);\n",
   "replace": "  } else if (ev.kind === \"say\") {\n    order.msgs = order.msgs || [];\n"
  },
  {

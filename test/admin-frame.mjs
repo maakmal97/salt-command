@@ -36,7 +36,7 @@ const width = (px) => (w) => { w.matchMedia = (mq) => ({ matches: [...String(mq)
    the thread too), a scrollTop held to its range as a browser holds it */
 function scrollBox(node, d, client, base = 200) {
   let top = 0;
-  const height = () => 100 * d.querySelectorAll("#makerChatLines > *").length + base;
+  const height = () => 100 * d.querySelectorAll("#makerChatLines > li.amb-msg").length + base;
   Object.defineProperty(node, "clientHeight", { configurable: true, get: () => client });
   Object.defineProperty(node, "scrollHeight", { configurable: true, get: height });
   Object.defineProperty(node, "scrollTop", { configurable: true, get: () => top, set: (v) => { top = Math.max(0, Math.min(+v || 0, height() - client)); } });
@@ -114,9 +114,9 @@ export async function run({ ok, pageWork }) {
       ok(box.at() === box.end() && box.end() > 0, "F6.1 on a phone a thread opens at its newest line (the screen scrolled to its end): " + J([box.at(), box.end()]));
       const poll = async () => { const f = p.intervals.filter((x) => x.ms === 2000 && !x.off).pop(); if (f) f.f(); await p.work.quiet(); await p.work.quiet(); };
       box.set(100); n = 13; await poll();
-      ok(d.querySelectorAll("#makerChatLines > *").length === 13 && box.at() === 100, "F6.2 a line that lands while he has scrolled up to read leaves him where he is: " + box.at());
+      ok(d.querySelectorAll("#makerChatLines > li.amb-msg").length === 13 && box.at() === 100, "F6.2 a line that lands while he has scrolled up to read leaves him where he is: " + box.at());
       box.set(box.end()); n = 14; await poll();
-      ok(d.querySelectorAll("#makerChatLines > *").length === 14 && box.at() === box.end(), "F6.3 a line that lands while he reads the newest keeps him at the newest: " + J([box.at(), box.end()]));
+      ok(d.querySelectorAll("#makerChatLines > li.amb-msg").length === 14 && box.at() === box.end(), "F6.3 a line that lands while he reads the newest keeps him at the newest: " + J([box.at(), box.end()]));
     } finally { p.w.close(); }
   }
   /* F6 from 1180px: until its builder's split makes the thread's pane scroll by itself, the screen is the scroll, and the window never moves */

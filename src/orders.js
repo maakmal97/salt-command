@@ -231,7 +231,8 @@ export async function listThreads(env, examples = false) {
   return { ok: true, threads: (b.threads || []).map((t) => Object.assign({ code: users[t.u] || null }, t)) };
 }
 /** Step 7: HIS LINE ON AN ACCOUNT'S THREAD, or his No reply needed, relayed to the site. His words go through the same lock
- *  as a line on an order (siteWords), here, where the roster is known; only a message or noReply is sent on. */
+ *  as a line on an order (siteWords), here, where the roster is known; only a message or noReply is sent on, and with a
+ *  message the id of the line it answers (chat step 2a), which carries no words of its own. */
 export async function threadRelay(env, u, body) {
   if (!/^[a-z0-9]{4}-[a-z0-9]{4}$/.test(String(u || ""))) return { ok: false, status: 404, error: "no such account" };
   const noReply = !!(body && body.noReply === true);
@@ -243,7 +244,9 @@ export async function threadRelay(env, u, body) {
   const r = await site(env, "/desk/threads/" + encodeURIComponent(u), {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify(Object.assign(noReply ? { noReply: true } : { message },
-      body && body.rid !== undefined ? { rid: body.rid } : {}))
+      body && body.rid !== undefined ? { rid: body.rid } : {},
+      /* chat step 2a: the line his reply answers, by its id alone; the site's book takes its words from its own thread */
+      !noReply && typeof (body && body.re) === "string" ? { re: body.re } : {}))
   });
   if (!r) return { ok: false, status: 503, error: "the order relay is not configured (STMT_SITE binding and STMT_DESK_KEY secret)" };
   const b = await r.json().catch(() => ({}));

@@ -50026,6 +50026,11 @@ await (async () => {
   await (await import("./admin-chat-one.mjs")).run({ ok, pageWork });
 })();
 
+section("19 Dec 2026: chat step 2a, a day over its lines, a reply that quotes the line it answers, and Reply and Copy on a line, both apps");
+await (async () => {
+  await (await import("./chat-quote.mjs")).run({ ok, pageWork });
+})();
+
 
 section("Salt Admin Customers P7: a book is its tag and how many, the associates cards on a phone and a plain table wide (26 Oct 2026)");
 await (async () => {

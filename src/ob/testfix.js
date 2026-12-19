@@ -184,9 +184,12 @@ export async function exampleThread(env, u) {
   if (result.error) throw new Error(result.error);
   return result.thread;
 }
+/* chat step 2a: a line's quote (`re`, the id of the line it answers) rides with its words, whatever its shape, so the book
+   refuses a wrong one here as on a customer's own road */
+const reOf = (body) => body && body.re !== undefined ? { re: body.re } : {};
 const fixtureThreadArgs = (u, fix, actor, body) => ({
-  u, actor, body: actor === "customer" ? { text: body && body.text }
-    : body && body.noReply === true ? { noReply: true, rid: ridOf(body) } : { message: body && body.message, rid: ridOf(body) },
+  u, actor, body: actor === "customer" ? Object.assign({ text: body && body.text }, reOf(body))
+    : body && body.noReply === true ? { noReply: true, rid: ridOf(body) } : Object.assign({ message: body && body.message, rid: ridOf(body) }, reOf(body)),
   rid: ridOf(body),
   generation: JSON.stringify([fix.salt, fix.at || "", fix.env && fix.env.iv || ""]),
   seed: fix.thread || null

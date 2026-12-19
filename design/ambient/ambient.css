@@ -33,8 +33,8 @@
 :where(.amb code:not(.amb-mesh *, .amb-slide__head *, .amb-slide--break *)) { color: var(--amb-ink-2); }
 /* and each control states its own face and colour too, so an app's bare `button { ... }`, loaded
    before this file or after it, cannot reach in and change them */
-.amb-pill, .amb-circle, .amb-chip, .amb-more, .amb-segment__opt, .amb-plate__row, .amb-input, .amb-tab, .amb-action, .amb-handle, .amb-row, .amb-row__main { font-family: inherit; }
-.amb-chip, .amb-more, .amb-plate__row, .amb-input { color: inherit; }
+.amb-pill, .amb-circle, .amb-chip, .amb-more, .amb-segment__opt, .amb-plate__row, .amb-input, .amb-tab, .amb-action, .amb-handle, .amb-row, .amb-row__main, .amb-msg__text { font-family: inherit; }
+.amb-chip, .amb-more, .amb-plate__row, .amb-input, .amb-msg__text { color: inherit; }
 .amb [hidden] { display: none !important; }
 /* a part of the page given its own mood or theme takes that mood's ink with it */
 :where(.amb) [data-mood], :where(.amb) [data-theme] { color: var(--amb-ink); }
@@ -1709,7 +1709,8 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-journal__by { font-size: var(--amb-text-caption); color: var(--amb-ink-2); }
 /* a thread: a conversation about one record. Theirs on the left in a well, mine on the right in
    the accent; under each line who and when, and of mine where it is: sending, sent or not sent.
-   Never whether it was read. */
+   Never whether it was read. Since 0.7.60 it may say its days, a line may answer another (its quote, first in
+   its words) and a line's words may be a button that opens its acts under it. */
 .amb-thread { display: flex; flex-direction: column; gap: var(--amb-space-3); max-width: 36rem; margin: 0; padding: 0; list-style: none; }
 .amb-msg { display: grid; justify-items: start; gap: 4px; max-width: min(85%, 32rem); }
 .amb-msg--mine { align-self: flex-end; justify-items: end; }
@@ -1720,8 +1721,30 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-msg__state { font-weight: 700; }
 .amb-msg.is-error .amb-msg__state { color: var(--amb-neg); }
 .amb-msg--mine.is-error > .amb-msg__text { border-color: var(--amb-neg); background: var(--amb-well); color: var(--amb-ink); }
-.amb-compose { display: flex; align-items: flex-end; gap: var(--amb-space-2); max-width: 36rem; }
-.amb-compose > .amb-input { flex: 1 1 auto; min-width: 0; min-height: var(--amb-pill-h); padding-block: 13px; border-radius: var(--amb-radius-lg); }
+.amb-compose { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--amb-space-2); max-width: 36rem; }
+/* the field's basis is nought, so it takes the room the Send leaves and the two never part when the box wraps for its reply line */
+.amb-compose > .amb-input { flex: 1 1 0; min-width: 0; min-height: var(--amb-pill-h); padding-block: 13px; border-radius: var(--amb-radius-lg); }
+/* 0.7.60: a day in a thread, a word between the lines (Today, Yesterday, 12 Nov 2026), never a chip */
+.amb-thread__day { align-self: center; padding: 2px var(--amb-space-3); font-size: var(--amb-text-caption); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+/* a line that answers another carries a quote of it, first in its words: who said it, then their words on one line, cut
+   with an ellipsis, behind a bar. In my line the ground is the accent, which has one ink: the quote takes it, bar and all */
+.amb-msg__quote { display: grid; margin-bottom: 6px; padding-inline-start: var(--amb-space-2); border-inline-start: 2px solid var(--amb-accent); font-size: var(--amb-text-footnote); line-height: 1.35; }
+.amb-msg__quote-who { font-weight: 600; }
+.amb-msg__quote-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--amb-ink-2); }
+.amb-msg--mine .amb-msg__quote { border-inline-start-color: currentColor; }
+.amb-msg--mine .amb-msg__quote-text { color: inherit; }
+/* a line whose words open its acts: the words are a button (ambient.js turns aria-expanded and the acts' hidden), a tap
+   wide and high at the least, and its acts stand under the line at its own side. What a paragraph line draws by itself and a
+   button does not (its display, its letters) is stated here at a class and a type, so an app's bare `button { ... }` loses to it */
+:where(button.amb-msg__text) { -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: manipulation; }
+button.amb-msg__text { display: block; min-width: var(--amb-tap); min-height: var(--amb-tap); font-weight: inherit; letter-spacing: inherit; text-transform: inherit; text-align: start; }
+.amb-msg__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin: 0; }
+.amb-msg--mine > .amb-msg__acts { justify-content: flex-end; }
+/* the box says what it answers: a line of its own over the field, the words on one line behind a bar, and a circle that
+   takes the reply away */
+.amb-compose__ref { display: flex; flex: 1 0 100%; align-items: center; gap: var(--amb-space-2); min-width: 0; margin: 0; padding-inline-start: var(--amb-space-3); border-inline-start: 2px solid var(--amb-accent); }
+.amb-compose__ref-text { flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+.amb-compose__ref-text > b { font-weight: 600; color: var(--amb-ink); }
 /* a one-time code being entered: one field, the code alone in the mono face and spaced so its
    symbols can be counted. A code pasted with its spaces or hyphens lands whole: ambient.js takes
    them out. */
@@ -1877,6 +1900,7 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
 }
 @media (forced-colors: active) {
   .amb-task, .amb-settings__list, .amb-option, .amb-msg__text { border: 1px solid CanvasText; }
+  .amb-msg__quote, .amb-compose__ref { border-inline-start-color: CanvasText; }
   .amb-task--neg::before, .amb-task--warn::before, .amb-task--pos::before { background: CanvasText; }
   .amb-option:has(.amb-option__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
   .amb-option:has(.amb-option__input:checked) > .amb-option__mark { border-color: Highlight; background: Highlight; }
