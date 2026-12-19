@@ -1,4 +1,4 @@
-import { allOrders, deskSeen, placeOrder, customerView, RID_RE, onBook, allPools, poolOpen, poolClose, deskBody, klDay, dueOf } from "./orders.js";
+import { allOrders, deskSeen, placeOrder, customerView, RID_RE, LID_RE, onBook, allPools, poolOpen, poolClose, deskBody, klDay, dueOf } from "./orders.js";
 
 /* plan version 3, part 3d: ONE SHEET, ONE TRIP, AGREED IN ONE REQUEST. His Agree on a delivered sheet's first line still standing goes on to agree
    every other line still Placed, each through the Desk's own preview and Accept at no delivery (its one charge rides the first line) and the window
@@ -53,7 +53,7 @@ const allowedOwner = (identity) =>
    reaches the Desk's route */
 export function orderMoveFault(action, body) {
   const fields = action === "notfound" ? ["rid", "claim", "amount"] : action === "restate" ? ["rid", "qty", "total", "delivery", "undo", "oneOff", "mode"]
-    : action === "lower" ? ["rid", "paid", "moved", "why"] : ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why"];
+    : action === "lower" ? ["rid", "paid", "moved", "why"] : ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why", "re"];
   if (Object.keys(body).some((key) => !fields.includes(key))) return "Unsupported order action fields.";
   if (!RID_RE.test(String(body.rid || ""))) return "Send the action's immutable request id.";
   if (action === "restate") {
@@ -92,6 +92,9 @@ export function orderMoveFault(action, body) {
   if (body.message !== undefined && (typeof body.message !== "string" || !body.message.trim() || body.message.length > 200))
     return "A reply is 1 to 200 characters.";
   if (body.noReply !== undefined && body.noReply !== true) return "No reply needed is true or absent.";
+  /* chat step 2a (19 Dec 2026): the line a reply answers, by its id alone, only beside the reply; the book takes its words */
+  if (body.re !== undefined && (body.message === undefined || typeof body.re !== "string" || !LID_RE.test(body.re)))
+    return "A quote names one line of the order, beside a reply.";
   if (body.note !== undefined && (!["declined", "cancelled"].includes(body.status)
     || typeof body.note !== "string" || !body.note.trim() || body.note.length > 140))
     return "A reason goes only with Decline or Cancel, up to 140 characters.";
@@ -103,12 +106,12 @@ export function orderMoveFault(action, body) {
   return "";
 }
 
-/* whether a request the order book kept under this id is the move now asked for */
-function sameMove(action, body, kept) {
+/* whether a request the order book kept under this id is the move now asked for (exported for the suite) */
+export function sameMove(action, body, kept) {
   if (!kept || typeof kept !== "object") return false;
   if (action === "notfound") return !!kept.verdict && kept.verdict.kind === "notfound" && kept.verdict.claim === body.claim
     && Math.abs(+kept.verdict.amount - body.amount) <= 0.004 && Object.keys(kept).length === 1;
-  const keys = ["status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why"];
+  const keys = ["status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why", "re"];
   /* the Desk adds `maker` to a status move; it is the Desk's own, never the owner's content */
   return Object.keys(kept).every((key) => keys.includes(key) || key === "maker") && keys.every((key) => kept[key] === body[key]);
 }
@@ -662,9 +665,10 @@ async function testMaker(request, env, op) {
     const parsed = await bodyOf(request);
     if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
     const b = parsed.body;
-    if (Object.keys(b).some((k) => !["rid", "message", "noReply"].includes(k)) || !RID_RE.test(String(b.rid || ""))
-      || (b.noReply === true) === (typeof b.message === "string") || typeof b.message === "string" && (!b.message.trim() || b.message.length > 200))
-      return json({ ok: false, error: "A reply needs its fixed request id and one message of 1 to 200 characters, or No reply needed." }, 400);
+    if (Object.keys(b).some((k) => !["rid", "message", "noReply", "re"].includes(k)) || !RID_RE.test(String(b.rid || ""))
+      || (b.noReply === true) === (typeof b.message === "string") || typeof b.message === "string" && (!b.message.trim() || b.message.length > 200)
+      || b.re !== undefined && (typeof b.message !== "string" || typeof b.re !== "string" || !LID_RE.test(b.re)))
+      return json({ ok: false, error: "A reply needs its fixed request id and one message of 1 to 200 characters (with the line it answers, if any), or No reply needed." }, 400);
     if (typeof b.message === "string") await fixtureCheck(env, { total: 0, qty: 1, mode: "collect" }, { texts: [b.message] });
     const r = await exampleDeskSay(env, op.u, b);
     return r.error ? json({ ok: false, error: r.error, ...(r.code ? { code: r.code } : {}) }, r.status || 400) : json({ ok: true, test: true, thread: r.thread });

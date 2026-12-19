@@ -1,12 +1,17 @@
 import POSITION_ENGINE from "../engine/position.mjs";
 import { siteWords, needsYes, slotOf } from "./orders.js";
 
+/* a line's id, as stmt/orders.js LID_RE writes it: who said it, then its moment (chat step 2a) */
+const LID_RE = /^[cd]:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,12}Z$/;
 export function makerCommunicationFault(kind, body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return "Send a JSON object.";
   if (kind === "thread") {
-    if (Object.keys(body).some((key) => !["rid", "message", "noReply"].includes(key))
+    if (Object.keys(body).some((key) => !["rid", "message", "noReply", "re"].includes(key))
       || typeof body.rid !== "string" || !/^[A-Za-z0-9_-]{16,64}$/.test(body.rid))
       return "A reply needs its fixed request id and only message or noReply.";
+    /* chat step 2a (19 Dec 2026): the line a reply answers, by its id alone (stmt/orders.js LID_RE), only beside a message */
+    if (body.re !== undefined && (typeof body.message !== "string" || typeof body.re !== "string" || !LID_RE.test(body.re)))
+      return "A quote names one line of their messages, beside a reply.";
     if (body.noReply === true && body.message === undefined) return "";
     if (body.noReply !== undefined || typeof body.message !== "string"
       || !body.message.trim() || body.message.length > 200)
@@ -95,7 +100,7 @@ export function makerOrderFault(action, body) {
     restate: ["qty", "total", "delivery", "rid", "undo", "oneOff", "mode"],
     notfound: ["rid", "claim", "amount"],
     /* why (18 Dec 2026, Wave 1 item 1): the key of the reason tile he picked, beside its words, on a Decline or a Cancel */
-    move: ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why"],
+    move: ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why", "re"],
     /* 18 Nov 2026 (order changes, version 4): what is paid or handed over, taken back, with his reason */
     lower: ["paid", "moved", "why", "rid"],
     amend: ["u", "product", "qty", "mode", "place", "forFriend", "rid", "week", "digest", "wantBy", "slot"],
@@ -177,6 +182,9 @@ export function makerOrderFault(action, body) {
     if (body.why !== undefined && (!["declined", "cancelled"].includes(body.status) || !["place", "price", "stock", "own"].includes(body.why)))
       return "A reason's key goes only with Decline or Cancel: place, price, stock or own.";
     if (body.noReply !== undefined && body.noReply !== true) return "No reply needed is true or absent.";
+    /* chat step 2a: the line a reply answers, by its id alone, only beside the reply; the Counter's book takes its words */
+    if (body.re !== undefined && (body.message === undefined || typeof body.re !== "string" || !LID_RE.test(body.re)))
+      return "A quote names one line of the order, beside a reply.";
     if (body.note !== undefined && (!["declined", "cancelled"].includes(body.status)
       || typeof body.note !== "string" || !body.note.trim() || body.note.length > 140))
       return "A reason goes only with Decline or Cancel, up to 140 characters.";
