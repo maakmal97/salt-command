@@ -1708,9 +1708,11 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-journal__text { margin: 0; font-size: var(--amb-text-subhead); line-height: 1.45; }
 .amb-journal__by { font-size: var(--amb-text-caption); color: var(--amb-ink-2); }
 /* a thread: a conversation about one record. Theirs on the left in a well, mine on the right in
-   the accent; under each line who and when, and of mine where it is: sending, sent or not sent.
-   Never whether it was read. Since 0.7.60 it may say its days, a line may answer another (its quote, first in
-   its words) and a line's words may be a button that opens its acts under it. */
+   the accent; under each line who and when, and of mine where it is: sending, sent, seen or not sent. Since 0.7.60 it
+   may say its days, a line may answer another (its quote, first in its words) and a line's words may be a button that
+   opens its acts under it. Since 0.7.61 (Salt's chat, the owner's "Accept all four" of 19 Dec 2026: seen ticks both ways)
+   a line of mine may say Seen, in the accent beside two ticks, and Sent beside one; a line may carry the reactions to it
+   under its meta, and its acts may open with a row of reactions to choose from and end with a danger pill (Delete). */
 .amb-thread { display: flex; flex-direction: column; gap: var(--amb-space-3); max-width: 36rem; margin: 0; padding: 0; list-style: none; }
 .amb-msg { display: grid; justify-items: start; gap: 4px; max-width: min(85%, 32rem); }
 .amb-msg--mine { align-self: flex-end; justify-items: end; }
@@ -1718,7 +1720,11 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-msg--mine > .amb-msg__text { border-color: transparent; border-radius: var(--amb-radius-lg) var(--amb-radius-lg) var(--amb-radius-thumb) var(--amb-radius-lg); background: var(--amb-accent); color: var(--amb-on-accent); }
 .amb-msg__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--amb-space-2); margin: 0; font-size: var(--amb-text-caption); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
 .amb-msg--mine > .amb-msg__meta { justify-content: flex-end; }
-.amb-msg__state { font-weight: 700; }
+.amb-msg__state { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }
+/* 0.7.61: the ticks stand before the word, never alone (a state is a word); Seen is the accent, word and ticks */
+/* the ticks are 16px beside the caption's 12px and grow with the text as the word does (the review of 0.7.61, L3) */
+.amb-msg__state > .amb-icon { width: max(16px, 1.3333em); height: max(16px, 1.3333em); stroke-width: 2.4; }
+.amb-msg__state.is-seen { color: var(--amb-accent); }
 .amb-msg.is-error .amb-msg__state { color: var(--amb-neg); }
 .amb-msg--mine.is-error > .amb-msg__text { border-color: var(--amb-neg); background: var(--amb-well); color: var(--amb-ink); }
 .amb-compose { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--amb-space-2); max-width: 36rem; }
@@ -1740,6 +1746,20 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 button.amb-msg__text { display: block; min-width: var(--amb-tap); min-height: var(--amb-tap); font-weight: inherit; letter-spacing: inherit; text-transform: inherit; text-align: start; }
 .amb-msg__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin: 0; }
 .amb-msg--mine > .amb-msg__acts { justify-content: flex-end; }
+/* 0.7.61: the reactions to a line, under its meta at its own side: one or two chips, an emoji each and who in words a reader
+   hears; nothing in them acts (a reaction is chosen in the line's acts) */
+.amb-msg__rx { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+.amb-msg__rx > .amb-chip { font-size: var(--amb-text-subhead); line-height: 1; }
+/* a row of reactions to choose from, first in a line's acts and a row of its own: each a tap wide and high, and twice its emoji
+   where the text is larger (an emoji's own box is taller than its size, and at 200% it ran into the circle under it), the emoji in
+   the device's own face; the one chosen stands on the well inside a 2px ring in the accent */
+.amb-react { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 4px; }
+.amb-msg--mine .amb-react { justify-content: flex-end; }
+.amb-react__opt { display: grid; place-items: center; box-sizing: border-box; width: max(var(--amb-tap), 2em); height: max(var(--amb-tap), 2em); margin: 0; padding: 0; border: 0; border-radius: var(--amb-radius-pill); background: transparent; color: inherit; font: inherit; font-size: var(--amb-text-title2); line-height: 1; cursor: pointer; touch-action: manipulation; -webkit-appearance: none; appearance: none; }
+.amb-react__opt[aria-pressed="true"] { border: 2px solid var(--amb-accent); background: var(--amb-well); }
+/* the focus ring is the ink, so the option the keyboard is on never reads as the one chosen, whose ring is the accent (the review of 0.7.61, M2) */
+.amb-react__opt:focus-visible { outline-color: var(--amb-ink); }
+@media (hover: hover) { .amb-react__opt[aria-pressed="false"]:hover { background: var(--amb-well); } }
 /* the box says what it answers: a line of its own over the field, the words on one line behind a bar, and a circle that
    takes the reply away */
 .amb-compose__ref { display: flex; flex: 1 0 100%; align-items: center; gap: var(--amb-space-2); min-width: 0; margin: 0; padding-inline-start: var(--amb-space-3); border-inline-start: 2px solid var(--amb-accent); }
@@ -1901,6 +1921,8 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
 @media (forced-colors: active) {
   .amb-task, .amb-settings__list, .amb-option, .amb-msg__text { border: 1px solid CanvasText; }
   .amb-msg__quote, .amb-compose__ref { border-inline-start-color: CanvasText; }
+  .amb-react__opt { border: 1px solid ButtonText; }
+  .amb-react__opt[aria-pressed="true"] { border-color: Highlight; }
   .amb-task--neg::before, .amb-task--warn::before, .amb-task--pos::before { background: CanvasText; }
   .amb-option:has(.amb-option__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
   .amb-option:has(.amb-option__input:checked) > .amb-option__mark { border-color: Highlight; background: Highlight; }
