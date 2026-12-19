@@ -19,7 +19,7 @@ body{margin:0;-webkit-font-smoothing:antialiased;}
 .deskbar{position:sticky;top:var(--amb-safe-top);z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:calc(var(--amb-safe-top)*-1) -6px 8px;padding:calc(9px + var(--amb-safe-top)) 6px 8px;}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;}
-.chartbox{padding:var(--amb-space-3);height:300px;position:relative;}
+.chartbox{height:300px;position:relative;}
 .chartbox.tall{height:400px;}
 .kpis.k2{grid-template-columns:repeat(2,minmax(0,1fr));}
 .kpis.k3{grid-template-columns:repeat(3,1fr);}
@@ -27,12 +27,11 @@ body{margin:0;-webkit-font-smoothing:antialiased;}
 .kpis.k5{grid-template-columns:repeat(5,1fr);}
 .kpis.k6{grid-template-columns:repeat(6,1fr);}
 .apwrap{display:grid;grid-template-columns:158px 1fr;gap:11px;align-items:stretch;}
-.apside{padding:var(--amb-space-3) var(--amb-space-4);}
 .apside .apm{margin-bottom:var(--amb-space-1);font-size:var(--amb-text-caption);font-weight:600;color:var(--amb-ink-2);}
 .apside .apbig{font-size:var(--amb-text-title2);font-weight:700;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums;}
 .apside .apsub{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin-top:3px;line-height:1.45;}
 .apside .aphr{height:1px;background:var(--amb-line);margin:9px 0;}
-.apcal{padding:var(--amb-space-3);overflow:visible;}
+.apcal{overflow:visible;}
 .apgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;overflow:visible;}
 .apdow{font-size:var(--amb-text-caption);font-weight:600;color:var(--amb-ink-2);text-align:center;padding:0 0 3px;}
 .apday{min-height:64px;border:1px solid var(--amb-line);border-radius:8px;padding:3px 3px 4px;background:color-mix(in srgb, var(--amb-on-accent) 16%, transparent);position:relative;overflow:visible;}
@@ -64,7 +63,8 @@ body{margin:0;-webkit-font-smoothing:antialiased;}
 thead th{position:sticky;top:0;z-index:2;}
 table.sortt thead th{height:var(--amb-tap);cursor:pointer;}
 th.l,td.l{position:sticky;left:0;}
-.mono{font-family:var(--amb-font-mono);font-size:12px;color:var(--amb-ink);}
+.mono{font-family:var(--amb-font-mono);color:var(--amb-ink);}
+.mono:where(:not(td,th)){font-size:12px;}
 .paid{background:color-mix(in srgb, var(--amb-pos) 16%, transparent);color:var(--amb-pos);}
 .unpaid{background:color-mix(in srgb, var(--amb-warn) 16%, transparent);color:var(--amb-warn);}
 .buy{background:color-mix(in srgb, var(--amb-ink) 16%, transparent);color:var(--amb-ink);}
@@ -157,9 +157,14 @@ th.l,td.l{position:sticky;left:0;}
 /* 19 Dec 2026: THE STATE STAYS ON THE PAGE. The party's track took its longest name as its floor, so on a laptop with the rail (a ledger about 830px wide) the eight tracks added up to more than the row and the State column stood past the page's edge, cut off. The party's floor is now the lesser of its longest name and 5.5rem, and a name that does not fit wraps under itself; the other tracks keep their measure. */
 .lrow .lc-party{white-space:normal;}
 .lc.lc-step{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;white-space:normal;overflow:visible;}
-@container ledger (max-width:819px){
-.lrow,.lmove,.lhead{grid-template-columns:56px 86px minmax(60px,1fr) 108px;grid-template-areas:"e date party state" "step step qty tot" "type prod price act";}
+/* 19 Dec 2026, the four-track tier measured (a tablet, a laptop of 1024 with the rail): it now runs to 831px of the ledger, since from 820 to
+   831 the eight tracks left the party 88px where the road an order came by ("Salt Admin entry") asks 97; its second track is 104px, where
+   86px cut "Rice Black 200" at 101; and a part paid's "of RM 650" stands under its figure, where on one line it ran 22px out of the 108px
+   track and over the quantity beside it. */
+@container ledger (max-width:831px){
+.lrow,.lmove,.lhead{grid-template-columns:56px 104px minmax(60px,1fr) 108px;grid-template-areas:"e date party state" "step step qty tot" "type prod price act";}
 .lmove{grid-template-areas:"e date step step" "e qty price tot";}
+.lrow .lcol.ctot .lof{display:block;margin-left:0;}
 }
 .lsb{all:unset;cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;display:inline-flex;align-items:center;gap:3px;min-height:var(--amb-tap);}
 .lsb:hover,.lsb.on{color:var(--amb-ink);}
@@ -249,7 +254,8 @@ THE RULES THEMSELVES LIVE AT THE 560px BLOCK further down,not here,and that was 
 .pend h3{margin:0 0 var(--amb-space-1);display:flex;flex-wrap:wrap;align-items:center;gap:var(--amb-space-1) var(--amb-space-2);font-size:var(--amb-text-callout);font-weight:600;line-height:1.3;color:var(--amb-ink);}
 .pend.def{color:var(--amb-ink);}
 .pend.def h3{color:var(--amb-neg);}
-.pend .cd{margin-left:auto;font-size:var(--amb-text-caption);font-weight:600;font-variant-numeric:tabular-nums;color:var(--amb-ink);background:var(--amb-well);border-radius:var(--amb-radius-pill);padding:3px 10px;}
+.pend .cd{margin-left:auto;font-size:var(--amb-text-caption);font-weight:600;font-variant-numeric:tabular-nums;background:var(--amb-well);border-radius:var(--amb-radius-pill);padding:3px 10px;}
+:where(.pend) .cd{color:var(--amb-ink);}
 .pend .cd.crim{color:var(--amb-neg);}
 .pend .dsc{margin-bottom:var(--amb-space-3);}
 details.rcard>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--amb-space-2) var(--amb-space-3);flex-wrap:wrap;min-height:var(--amb-tap);padding:var(--amb-space-3) 0;}
@@ -290,7 +296,7 @@ select{width:100%;cursor:pointer;}
 .lcard.lpressing,.lcard.lpressed{transform:none;}
 .lcard.lpressed::after{animation:none;opacity:0;}
 }
-.ledsum{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--amb-space-3) var(--amb-space-6);margin:0 0 var(--amb-space-3);padding:var(--amb-space-4);border-radius:var(--amb-radius-lg);}
+.ledsum{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--amb-space-3) var(--amb-space-6);margin:0 0 var(--amb-space-3);}
 .ledsum .s{display:flex;flex-direction:column;gap:1px;min-width:0;}
 .ledsum .l{font-size:var(--amb-text-caption);font-weight:600;color:var(--amb-ink-2);white-space:nowrap;}
 .ledsum .v{font-size:var(--amb-text-title3);font-weight:700;letter-spacing:-.01em;color:var(--amb-ink);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2;}
@@ -300,9 +306,9 @@ select{width:100%;cursor:pointer;}
 .ledsum .v.nil{color:var(--amb-ink-2);font-weight:600;}
 .ledsum .sb{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);white-space:nowrap;}
 .ledsum .scope{margin-left:auto;font-size:var(--amb-text-footnote);color:var(--amb-ink-2);white-space:nowrap;align-self:flex-end;}
-.fintab tr.tot td{border-top:1px solid var(--amb-line-field);border-bottom:none;}
+.fintab tr.tot:not(.amb-table__subtotal) td{border-top:1px solid var(--amb-line-field);border-bottom:none;}
 .fintab tr.grp td{font-size:var(--amb-text-caption);font-weight:600;color:var(--amb-ink-2);border-top:1px solid var(--amb-line);padding-top:12px;}
-.finpct{display:block;font-size:12px;font-style:normal;color:var(--amb-ink-2);}
+.finpct{display:block;font-size:12px;font-style:normal;font-weight:400;color:var(--amb-ink-2);}
 .sec{display:none;}
 .sec.on{display:block;}
 .acts{display:flex;flex-direction:column;gap:8px;}
@@ -336,7 +342,7 @@ details.rcard[open]{padding-bottom:var(--amb-space-4);}
 td,th,.dsc,.n,.rsum,.pend h3{overflow-wrap:break-word;}
 .qfield input,.qfield select,select,.ledbar input,.ledbar select,input,textarea{min-height:var(--amb-tap);}
 .appop{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);}
-.card,.chartbox,.pend,.lcard,details.rcard,.apcal,.apside{border-radius:var(--amb-radius-lg);}
+.lcard{border-radius:var(--amb-radius-lg);}
 .apday{border-radius:var(--amb-radius-md);}
 .chip,.sbadge{border-radius:var(--amb-radius-pill);}
 :where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--amb-ink);outline-offset:2px;border-radius:6px;}
@@ -368,7 +374,7 @@ select{background-image:none;padding-right:9px;}
 .iref{font-size:12px;color:var(--amb-ink-2);margin-top:1px;}
 .istmt .tot td{border-top:1px solid var(--amb-line);}
 .tag.buychip{background:color-mix(in srgb, var(--amb-accent) 14%, transparent);color:var(--amb-accent);border-color:color-mix(in srgb, var(--amb-accent) 35%, transparent);}
-.pscope{display:flex;align-items:center;flex-wrap:nowrap;overflow-x:auto;gap:7px;font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin:8px 0 12px;}
+.pscope{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin:8px 0 12px;}
 .pbadge{display:inline-flex;align-items:center;gap:6px;font-size:var(--amb-text-caption);font-weight:600;color:var(--amb-ink);background:var(--amb-well);border-radius:var(--amb-radius-pill);padding:3px 10px;}
 .pbadge,.pbadgeo{flex:none;white-space:nowrap;}
 .pbadgeo{display:inline-flex;align-items:center;gap:var(--amb-space-2);font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin-left:8px;}
@@ -412,7 +418,7 @@ td > div,.qfield > label,.obsk,.obsc,.obsevh{font-size:12px !important;}
 }
 @media print{
 body{background:var(--amb-surface)!important;color:var(--amb-ink)!important;}
-.card,.chartbox,.lcard,.pend{background:var(--amb-surface)!important;border:1px solid var(--amb-line)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+.card,.chartbox,.lcard,.pend,.amb-pane,.nnode{background:var(--amb-surface)!important;border:1px solid var(--amb-line)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 details>*{display:revert;}
 }
 #pbSheet{display:none;}
@@ -451,9 +457,10 @@ body{background:var(--amb-base);color:var(--amb-ink);font-family:var(--amb-font)
    code alone (a roster code, an E-number, an order line), where each character must be told from the next */
 button,input,select,textarea{font-family:inherit;}
 .mono,.ecode,.eref,.lrow .lparty,.ordline{font-family:var(--amb-font-mono);}
-/* A FIGURE IN A TABLE is the table's own face and size, its digits in columns; only a code in the first column keeps the mono face */
-td.mono:not(.l){font-family:inherit;font-size:inherit;font-variant-numeric:tabular-nums;}
-:is(td,th).l.mono{font-size:inherit;}
+/* A FIGURE IN A TABLE is the table's own face, its digits in columns; only a code in the first column keeps the mono face. Its size is its
+   row's own: the code's 12px (above) is not set on a cell, so a statement's 13px or a grid's 12px sizes the figure as it sizes the label beside it
+   (the review of 19 Dec 2026, M3: an inherited size drew a statement's figures two sizes over their labels) */
+td.mono:not(.l){font-family:inherit;font-variant-numeric:tabular-nums;}
 @media(min-width:720px){
 td.mono:not(.l){white-space:nowrap;}
 }
@@ -461,19 +468,21 @@ td.mono:not(.l){white-space:nowrap;}
    second line stands under it, never beside it, and no rule is drawn after it */
 h1{margin:0;font-size:var(--amb-text-title2);font-weight:700;letter-spacing:-.01em;line-height:1.2;color:var(--amb-ink);}
 h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--amb-space-1) var(--amb-space-3);margin:var(--amb-space-7) 0 var(--amb-space-3);font-size:var(--amb-text-title3);font-weight:700;line-height:1.2;letter-spacing:-.01em;color:var(--amb-ink);}
-h2 .rule{display:none;}
-h2 .sub{flex:1 0 100%;font-size:var(--amb-text-footnote);font-weight:400;line-height:1.4;letter-spacing:0;color:var(--amb-ink-2);}
+h2 .sub{flex:1 0 100%;font-size:var(--amb-text-footnote);font-weight:400;line-height:1.4;letter-spacing:0;}
+/* a second line's colour is written at one class's weight, so a tone the markup asks for (amb-warn, amb-neg) is the one drawn (the review of
+   19 Dec 2026, M4: two classes here outweighed Ambient's tone and a reward held back read as plain words) */
+:where(h2,h3,.cardh) .sub{color:var(--amb-ink-2);}
 .attn{color:var(--amb-warn);font-weight:600;}
 .risk{color:var(--amb-neg);font-weight:600;}
 .mono{color:var(--amb-ink);}
-/* A CARD (19 Dec 2026) is a surface with Ambient's line, corner and shadow, as its pane is, and never frosted: nothing shows through a surface. What
-   stands inside a card (a chart's box, a second card, the calendar) is flat on it, so no card is drawn inside a card */
-.card,.chartbox,.pend,details.rcard,.apcal,.apside,.ledsum{background:var(--amb-surface);border:1px solid var(--amb-line);box-shadow:var(--amb-shadow-card);}
-.card{padding:var(--amb-space-4);}
+/* A CARD (19 Dec 2026) IS AMBIENT'S PANE: every card, pending card, chart's box, associate's card, the calendar, its side and the ledger's sums
+   carry amb-pane beside their own hook, so the surface, the line, the corner, the shadow and the 16px inside are Ambient's and this layer states
+   none of them (38 of the 62 cards already did, since K4, and cast the pane's shadow beside 24 that stood flat). What stands inside a card (a
+   chart's box, a second card, the calendar) is flat on it, so no card is drawn inside a card */
 .lcard{background:var(--amb-surface);border:1px solid var(--amb-line);box-shadow:none;}
 :is(.card,.pend,details.rcard) :is(.card,.chartbox,.apcal,.apside){background:none;border:0;border-radius:0;box-shadow:none;padding:0;}
 .cardh{margin-bottom:var(--amb-space-3);font-size:var(--amb-text-callout);font-weight:600;line-height:1.3;color:var(--amb-ink);}
-.cardh .sub{display:block;margin-top:2px;font-size:var(--amb-text-footnote);font-weight:400;line-height:1.4;color:var(--amb-ink-2);}
+.cardh .sub,h3 .sub{display:block;margin-top:2px;font-size:var(--amb-text-footnote);font-weight:400;line-height:1.4;letter-spacing:0;}
 .dsc{font-size:var(--amb-text-footnote);line-height:1.5;color:var(--amb-ink-2);}
 .dsclead{max-width:72ch;margin:0 0 var(--amb-space-3);font-size:var(--amb-text-subhead);line-height:1.5;color:var(--amb-ink-2);}
 .note{max-width:80ch;margin-top:var(--amb-space-3);padding:var(--amb-space-3) var(--amb-space-4);border-radius:var(--amb-radius-md);background:var(--amb-well);font-size:var(--amb-text-footnote);line-height:1.5;color:var(--amb-ink-2);}
@@ -488,7 +497,7 @@ h2 .sub{flex:1 0 100%;font-size:var(--amb-text-footnote);font-weight:400;line-he
 .stkcols:checked+.stkcolsl::before{border-color:var(--amb-accent);background:var(--amb-accent);}
 .stkcols:focus-visible+.stkcolsl{outline-color:var(--amb-accent);}
 :where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline-color:var(--amb-accent);}
-.ledbar input{flex:1 1 200px;min-width:180px;width:auto;}
+.ledbar input{flex:3 1 16rem;min-width:180px;width:auto;}
 .ledbar select{width:auto;flex:1 1 8.5rem;min-width:0;max-width:14rem;text-overflow:ellipsis;}
 input[id^="driftIn_"]{padding-left:10px;}
 /* 19 Dec 2026: a day's field never runs past a phone's edge (it was 310px whatever the room, 16px off a 390px screen) */
@@ -650,19 +659,27 @@ h1{background:none;color:var(--amb-ink);-webkit-text-fill-color:var(--amb-ink);}
 .lmenu button:hover,.lmenu button:focus-visible{background:color-mix(in srgb, var(--amb-accent) 12%, transparent);color:var(--amb-accent);border-color:var(--amb-accent);}
 .ledwrap .lmove .ltext{color:var(--amb-ink-2);}
 .fintab.pgrid th,.fintab.pgrid td{padding-left:6px;padding-right:6px;white-space:nowrap;}
-.fintab.pgrid th.l,.fintab.pgrid td.l{white-space:normal;}
+.fintab.pgrid th.l,.fintab.pgrid td.l,.fintab.pgrid .finpct{white-space:normal;}
 .fintab.pgrid .g0,.fintab.pgrid .fy{border-left:1px solid var(--amb-line-field);}
+/* THE STATEMENT FITS ITS CARD (19 Dec 2026): its thirteen columns (six months, four quarters, two halves and the year) ask 1,145px, and
+   the card had 830px at 1180 and 1,096px at 1440, so the quarters' end, the halves and the year stood off the page with nothing to scroll.
+   Wherever the card is narrower than the whole statement, one group stands beside the year and the switch picks which: the card measures
+   itself (a container query), so a laptop is held as a phone is. The move of 17 Dec 2026 had kept only the Months rule, so Quarters and
+   Halves hid nothing on a phone; all three stand here. */
+.finstmt{container-type:inline-size;container-name:finstmt;}
 .fgsw{display:none;}
-@media (max-width:860px){
+@container finstmt (max-width:1159px){
 .fgsw{display:inline-flex;margin:0 0 10px;}
-.fintab.pgrid.fg-pm .pq,.fintab.pgrid.fg-pm .ph,.fintab.pgrid .pold{display:none;}
+.fintab.pgrid.fg-pm :is(.pq,.ph),.fintab.pgrid.fg-pq :is(.pm,.ph),.fintab.pgrid.fg-ph :is(.pm,.pq){display:none;}
+}
+@media (max-width:860px){
+.fintab.pgrid .pold{display:none;}
 .fintab.pgrid th,.fintab.pgrid td{padding-left:4px;padding-right:4px;}
 .fintab.pgrid td{font-size:12px;}
 }
 .ordnote{margin-top:14px;}
 .ordline{margin:0;font-size:14px;line-height:1.5;color:var(--amb-ink);}
 .pinrow{margin-top:10px;}
-.pend{padding:var(--amb-space-4);}
 :is(.card,.chartbox,.pend,.ledsum)+:is(.card,.chartbox,.pend,.ledsum){margin-top:14px;}
 :is(.two,.kpis)>:is(.card,.chartbox,.pend){margin-top:0;}
 /* THE LEDGER ON A PHONE (19 Dec 2026): under 480px of its own width an order reads as three lines, each whole: its E-number, kind and day

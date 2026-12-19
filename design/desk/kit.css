@@ -134,6 +134,11 @@
   .desk .amb-table--stack td.l { display: block; font-weight: 600; }
   .desk .amb-table--stack td.l::before { content: none; }
   .desk .amb-table--stack td[data-label=""]::before, .desk .amb-table--stack td:not([data-label])::before { content: none; }
+  /* 19 Dec 2026: the statement stacked. A period's rule between groups of columns has no column to stand beside, and a figure's second
+     line (a margin's share, "held against goods") stands under its figure, not under the period's name. */
+  .desk .amb-table--stack.pgrid :is(.g0, .fy) { border-left: 0; }
+  .desk .amb-table--stack.pgrid :is(th, td) { padding-inline: 0; }
+  .desk .amb-table--stack td > .finpct { grid-column: 2; }
 }
 /* 17 Dec 2026 (K12): the Timings sheet (/desk#perf) is Ambient's sheet, standing open over a scrim of the Desk's own; it is no dialog, so it is lifted by hand */
 .perf-scrim{position:fixed;inset:0;z-index:1000;background:var(--amb-scrim);}

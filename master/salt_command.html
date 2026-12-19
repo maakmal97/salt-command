@@ -983,7 +983,7 @@ body{margin:0;-webkit-font-smoothing:antialiased;}
 .deskbar{position:sticky;top:var(--amb-safe-top);z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:calc(var(--amb-safe-top)*-1) -6px 8px;padding:calc(9px + var(--amb-safe-top)) 6px 8px;}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;}
-.chartbox{padding:var(--amb-space-3);height:300px;position:relative;}
+.chartbox{height:300px;position:relative;}
 .chartbox.tall{height:400px;}
 .kpis.k2{grid-template-columns:repeat(2,minmax(0,1fr));}
 .kpis.k3{grid-template-columns:repeat(3,1fr);}
@@ -991,12 +991,11 @@ body{margin:0;-webkit-font-smoothing:antialiased;}
 .kpis.k5{grid-template-columns:repeat(5,1fr);}
 .kpis.k6{grid-template-columns:repeat(6,1fr);}
 .apwrap{display:grid;grid-template-columns:158px 1fr;gap:11px;align-items:stretch;}
-.apside{padding:var(--amb-space-3) var(--amb-space-4);}
 .apside .apm{margin-bottom:var(--amb-space-1);font-size:var(--amb-text-caption);font-weight:600;color:var(--amb-ink-2);}
 .apside .apbig{font-size:var(--amb-text-title2);font-weight:700;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums;}
 .apside .apsub{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin-top:3px;line-height:1.45;}
 .apside .aphr{height:1px;background:var(--amb-line);margin:9px 0;}
-.apcal{padding:var(--amb-space-3);overflow:visible;}
+.apcal{overflow:visible;}
 .apgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;overflow:visible;}
 .apdow{font-size:var(--amb-text-caption);font-weight:600;color:var(--amb-ink-2);text-align:center;padding:0 0 3px;}
 .apday{min-height:64px;border:1px solid var(--amb-line);border-radius:8px;padding:3px 3px 4px;background:color-mix(in srgb, var(--amb-on-accent) 16%, transparent);position:relative;overflow:visible;}
@@ -1028,7 +1027,8 @@ body{margin:0;-webkit-font-smoothing:antialiased;}
 thead th{position:sticky;top:0;z-index:2;}
 table.sortt thead th{height:var(--amb-tap);cursor:pointer;}
 th.l,td.l{position:sticky;left:0;}
-.mono{font-family:var(--amb-font-mono);font-size:12px;color:var(--amb-ink);}
+.mono{font-family:var(--amb-font-mono);color:var(--amb-ink);}
+.mono:where(:not(td,th)){font-size:12px;}
 .paid{background:color-mix(in srgb, var(--amb-pos) 16%, transparent);color:var(--amb-pos);}
 .unpaid{background:color-mix(in srgb, var(--amb-warn) 16%, transparent);color:var(--amb-warn);}
 .buy{background:color-mix(in srgb, var(--amb-ink) 16%, transparent);color:var(--amb-ink);}
@@ -1121,9 +1121,14 @@ th.l,td.l{position:sticky;left:0;}
 /* 19 Dec 2026: THE STATE STAYS ON THE PAGE. The party's track took its longest name as its floor, so on a laptop with the rail (a ledger about 830px wide) the eight tracks added up to more than the row and the State column stood past the page's edge, cut off. The party's floor is now the lesser of its longest name and 5.5rem, and a name that does not fit wraps under itself; the other tracks keep their measure. */
 .lrow .lc-party{white-space:normal;}
 .lc.lc-step{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;white-space:normal;overflow:visible;}
-@container ledger (max-width:819px){
-.lrow,.lmove,.lhead{grid-template-columns:56px 86px minmax(60px,1fr) 108px;grid-template-areas:"e date party state" "step step qty tot" "type prod price act";}
+/* 19 Dec 2026, the four-track tier measured (a tablet, a laptop of 1024 with the rail): it now runs to 831px of the ledger, since from 820 to
+   831 the eight tracks left the party 88px where the road an order came by ("Salt Admin entry") asks 97; its second track is 104px, where
+   86px cut "Rice Black 200" at 101; and a part paid's "of RM 650" stands under its figure, where on one line it ran 22px out of the 108px
+   track and over the quantity beside it. */
+@container ledger (max-width:831px){
+.lrow,.lmove,.lhead{grid-template-columns:56px 104px minmax(60px,1fr) 108px;grid-template-areas:"e date party state" "step step qty tot" "type prod price act";}
 .lmove{grid-template-areas:"e date step step" "e qty price tot";}
+.lrow .lcol.ctot .lof{display:block;margin-left:0;}
 }
 .lsb{all:unset;cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;display:inline-flex;align-items:center;gap:3px;min-height:var(--amb-tap);}
 .lsb:hover,.lsb.on{color:var(--amb-ink);}
@@ -1213,7 +1218,8 @@ THE RULES THEMSELVES LIVE AT THE 560px BLOCK further down,not here,and that was 
 .pend h3{margin:0 0 var(--amb-space-1);display:flex;flex-wrap:wrap;align-items:center;gap:var(--amb-space-1) var(--amb-space-2);font-size:var(--amb-text-callout);font-weight:600;line-height:1.3;color:var(--amb-ink);}
 .pend.def{color:var(--amb-ink);}
 .pend.def h3{color:var(--amb-neg);}
-.pend .cd{margin-left:auto;font-size:var(--amb-text-caption);font-weight:600;font-variant-numeric:tabular-nums;color:var(--amb-ink);background:var(--amb-well);border-radius:var(--amb-radius-pill);padding:3px 10px;}
+.pend .cd{margin-left:auto;font-size:var(--amb-text-caption);font-weight:600;font-variant-numeric:tabular-nums;background:var(--amb-well);border-radius:var(--amb-radius-pill);padding:3px 10px;}
+:where(.pend) .cd{color:var(--amb-ink);}
 .pend .cd.crim{color:var(--amb-neg);}
 .pend .dsc{margin-bottom:var(--amb-space-3);}
 details.rcard>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--amb-space-2) var(--amb-space-3);flex-wrap:wrap;min-height:var(--amb-tap);padding:var(--amb-space-3) 0;}
@@ -1254,7 +1260,7 @@ select{width:100%;cursor:pointer;}
 .lcard.lpressing,.lcard.lpressed{transform:none;}
 .lcard.lpressed::after{animation:none;opacity:0;}
 }
-.ledsum{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--amb-space-3) var(--amb-space-6);margin:0 0 var(--amb-space-3);padding:var(--amb-space-4);border-radius:var(--amb-radius-lg);}
+.ledsum{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--amb-space-3) var(--amb-space-6);margin:0 0 var(--amb-space-3);}
 .ledsum .s{display:flex;flex-direction:column;gap:1px;min-width:0;}
 .ledsum .l{font-size:var(--amb-text-caption);font-weight:600;color:var(--amb-ink-2);white-space:nowrap;}
 .ledsum .v{font-size:var(--amb-text-title3);font-weight:700;letter-spacing:-.01em;color:var(--amb-ink);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2;}
@@ -1264,9 +1270,9 @@ select{width:100%;cursor:pointer;}
 .ledsum .v.nil{color:var(--amb-ink-2);font-weight:600;}
 .ledsum .sb{font-size:var(--amb-text-footnote);color:var(--amb-ink-2);white-space:nowrap;}
 .ledsum .scope{margin-left:auto;font-size:var(--amb-text-footnote);color:var(--amb-ink-2);white-space:nowrap;align-self:flex-end;}
-.fintab tr.tot td{border-top:1px solid var(--amb-line-field);border-bottom:none;}
+.fintab tr.tot:not(.amb-table__subtotal) td{border-top:1px solid var(--amb-line-field);border-bottom:none;}
 .fintab tr.grp td{font-size:var(--amb-text-caption);font-weight:600;color:var(--amb-ink-2);border-top:1px solid var(--amb-line);padding-top:12px;}
-.finpct{display:block;font-size:12px;font-style:normal;color:var(--amb-ink-2);}
+.finpct{display:block;font-size:12px;font-style:normal;font-weight:400;color:var(--amb-ink-2);}
 .sec{display:none;}
 .sec.on{display:block;}
 .acts{display:flex;flex-direction:column;gap:8px;}
@@ -1300,7 +1306,7 @@ details.rcard[open]{padding-bottom:var(--amb-space-4);}
 td,th,.dsc,.n,.rsum,.pend h3{overflow-wrap:break-word;}
 .qfield input,.qfield select,select,.ledbar input,.ledbar select,input,textarea{min-height:var(--amb-tap);}
 .appop{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);}
-.card,.chartbox,.pend,.lcard,details.rcard,.apcal,.apside{border-radius:var(--amb-radius-lg);}
+.lcard{border-radius:var(--amb-radius-lg);}
 .apday{border-radius:var(--amb-radius-md);}
 .chip,.sbadge{border-radius:var(--amb-radius-pill);}
 :where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--amb-ink);outline-offset:2px;border-radius:6px;}
@@ -1332,7 +1338,7 @@ select{background-image:none;padding-right:9px;}
 .iref{font-size:12px;color:var(--amb-ink-2);margin-top:1px;}
 .istmt .tot td{border-top:1px solid var(--amb-line);}
 .tag.buychip{background:color-mix(in srgb, var(--amb-accent) 14%, transparent);color:var(--amb-accent);border-color:color-mix(in srgb, var(--amb-accent) 35%, transparent);}
-.pscope{display:flex;align-items:center;flex-wrap:nowrap;overflow-x:auto;gap:7px;font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin:8px 0 12px;}
+.pscope{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin:8px 0 12px;}
 .pbadge{display:inline-flex;align-items:center;gap:6px;font-size:var(--amb-text-caption);font-weight:600;color:var(--amb-ink);background:var(--amb-well);border-radius:var(--amb-radius-pill);padding:3px 10px;}
 .pbadge,.pbadgeo{flex:none;white-space:nowrap;}
 .pbadgeo{display:inline-flex;align-items:center;gap:var(--amb-space-2);font-size:var(--amb-text-footnote);color:var(--amb-ink-2);margin-left:8px;}
@@ -1376,7 +1382,7 @@ td > div,.qfield > label,.obsk,.obsc,.obsevh{font-size:12px !important;}
 }
 @media print{
 body{background:var(--amb-surface)!important;color:var(--amb-ink)!important;}
-.card,.chartbox,.lcard,.pend{background:var(--amb-surface)!important;border:1px solid var(--amb-line)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+.card,.chartbox,.lcard,.pend,.amb-pane,.nnode{background:var(--amb-surface)!important;border:1px solid var(--amb-line)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 details>*{display:revert;}
 }
 #pbSheet{display:none;}
@@ -1415,9 +1421,10 @@ body{background:var(--amb-base);color:var(--amb-ink);font-family:var(--amb-font)
    code alone (a roster code, an E-number, an order line), where each character must be told from the next */
 button,input,select,textarea{font-family:inherit;}
 .mono,.ecode,.eref,.lrow .lparty,.ordline{font-family:var(--amb-font-mono);}
-/* A FIGURE IN A TABLE is the table's own face and size, its digits in columns; only a code in the first column keeps the mono face */
-td.mono:not(.l){font-family:inherit;font-size:inherit;font-variant-numeric:tabular-nums;}
-:is(td,th).l.mono{font-size:inherit;}
+/* A FIGURE IN A TABLE is the table's own face, its digits in columns; only a code in the first column keeps the mono face. Its size is its
+   row's own: the code's 12px (above) is not set on a cell, so a statement's 13px or a grid's 12px sizes the figure as it sizes the label beside it
+   (the review of 19 Dec 2026, M3: an inherited size drew a statement's figures two sizes over their labels) */
+td.mono:not(.l){font-family:inherit;font-variant-numeric:tabular-nums;}
 @media(min-width:720px){
 td.mono:not(.l){white-space:nowrap;}
 }
@@ -1425,19 +1432,21 @@ td.mono:not(.l){white-space:nowrap;}
    second line stands under it, never beside it, and no rule is drawn after it */
 h1{margin:0;font-size:var(--amb-text-title2);font-weight:700;letter-spacing:-.01em;line-height:1.2;color:var(--amb-ink);}
 h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--amb-space-1) var(--amb-space-3);margin:var(--amb-space-7) 0 var(--amb-space-3);font-size:var(--amb-text-title3);font-weight:700;line-height:1.2;letter-spacing:-.01em;color:var(--amb-ink);}
-h2 .rule{display:none;}
-h2 .sub{flex:1 0 100%;font-size:var(--amb-text-footnote);font-weight:400;line-height:1.4;letter-spacing:0;color:var(--amb-ink-2);}
+h2 .sub{flex:1 0 100%;font-size:var(--amb-text-footnote);font-weight:400;line-height:1.4;letter-spacing:0;}
+/* a second line's colour is written at one class's weight, so a tone the markup asks for (amb-warn, amb-neg) is the one drawn (the review of
+   19 Dec 2026, M4: two classes here outweighed Ambient's tone and a reward held back read as plain words) */
+:where(h2,h3,.cardh) .sub{color:var(--amb-ink-2);}
 .attn{color:var(--amb-warn);font-weight:600;}
 .risk{color:var(--amb-neg);font-weight:600;}
 .mono{color:var(--amb-ink);}
-/* A CARD (19 Dec 2026) is a surface with Ambient's line, corner and shadow, as its pane is, and never frosted: nothing shows through a surface. What
-   stands inside a card (a chart's box, a second card, the calendar) is flat on it, so no card is drawn inside a card */
-.card,.chartbox,.pend,details.rcard,.apcal,.apside,.ledsum{background:var(--amb-surface);border:1px solid var(--amb-line);box-shadow:var(--amb-shadow-card);}
-.card{padding:var(--amb-space-4);}
+/* A CARD (19 Dec 2026) IS AMBIENT'S PANE: every card, pending card, chart's box, associate's card, the calendar, its side and the ledger's sums
+   carry amb-pane beside their own hook, so the surface, the line, the corner, the shadow and the 16px inside are Ambient's and this layer states
+   none of them (38 of the 62 cards already did, since K4, and cast the pane's shadow beside 24 that stood flat). What stands inside a card (a
+   chart's box, a second card, the calendar) is flat on it, so no card is drawn inside a card */
 .lcard{background:var(--amb-surface);border:1px solid var(--amb-line);box-shadow:none;}
 :is(.card,.pend,details.rcard) :is(.card,.chartbox,.apcal,.apside){background:none;border:0;border-radius:0;box-shadow:none;padding:0;}
 .cardh{margin-bottom:var(--amb-space-3);font-size:var(--amb-text-callout);font-weight:600;line-height:1.3;color:var(--amb-ink);}
-.cardh .sub{display:block;margin-top:2px;font-size:var(--amb-text-footnote);font-weight:400;line-height:1.4;color:var(--amb-ink-2);}
+.cardh .sub,h3 .sub{display:block;margin-top:2px;font-size:var(--amb-text-footnote);font-weight:400;line-height:1.4;letter-spacing:0;}
 .dsc{font-size:var(--amb-text-footnote);line-height:1.5;color:var(--amb-ink-2);}
 .dsclead{max-width:72ch;margin:0 0 var(--amb-space-3);font-size:var(--amb-text-subhead);line-height:1.5;color:var(--amb-ink-2);}
 .note{max-width:80ch;margin-top:var(--amb-space-3);padding:var(--amb-space-3) var(--amb-space-4);border-radius:var(--amb-radius-md);background:var(--amb-well);font-size:var(--amb-text-footnote);line-height:1.5;color:var(--amb-ink-2);}
@@ -1452,7 +1461,7 @@ h2 .sub{flex:1 0 100%;font-size:var(--amb-text-footnote);font-weight:400;line-he
 .stkcols:checked+.stkcolsl::before{border-color:var(--amb-accent);background:var(--amb-accent);}
 .stkcols:focus-visible+.stkcolsl{outline-color:var(--amb-accent);}
 :where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline-color:var(--amb-accent);}
-.ledbar input{flex:1 1 200px;min-width:180px;width:auto;}
+.ledbar input{flex:3 1 16rem;min-width:180px;width:auto;}
 .ledbar select{width:auto;flex:1 1 8.5rem;min-width:0;max-width:14rem;text-overflow:ellipsis;}
 input[id^="driftIn_"]{padding-left:10px;}
 /* 19 Dec 2026: a day's field never runs past a phone's edge (it was 310px whatever the room, 16px off a 390px screen) */
@@ -1614,19 +1623,27 @@ h1{background:none;color:var(--amb-ink);-webkit-text-fill-color:var(--amb-ink);}
 .lmenu button:hover,.lmenu button:focus-visible{background:color-mix(in srgb, var(--amb-accent) 12%, transparent);color:var(--amb-accent);border-color:var(--amb-accent);}
 .ledwrap .lmove .ltext{color:var(--amb-ink-2);}
 .fintab.pgrid th,.fintab.pgrid td{padding-left:6px;padding-right:6px;white-space:nowrap;}
-.fintab.pgrid th.l,.fintab.pgrid td.l{white-space:normal;}
+.fintab.pgrid th.l,.fintab.pgrid td.l,.fintab.pgrid .finpct{white-space:normal;}
 .fintab.pgrid .g0,.fintab.pgrid .fy{border-left:1px solid var(--amb-line-field);}
+/* THE STATEMENT FITS ITS CARD (19 Dec 2026): its thirteen columns (six months, four quarters, two halves and the year) ask 1,145px, and
+   the card had 830px at 1180 and 1,096px at 1440, so the quarters' end, the halves and the year stood off the page with nothing to scroll.
+   Wherever the card is narrower than the whole statement, one group stands beside the year and the switch picks which: the card measures
+   itself (a container query), so a laptop is held as a phone is. The move of 17 Dec 2026 had kept only the Months rule, so Quarters and
+   Halves hid nothing on a phone; all three stand here. */
+.finstmt{container-type:inline-size;container-name:finstmt;}
 .fgsw{display:none;}
-@media (max-width:860px){
+@container finstmt (max-width:1159px){
 .fgsw{display:inline-flex;margin:0 0 10px;}
-.fintab.pgrid.fg-pm .pq,.fintab.pgrid.fg-pm .ph,.fintab.pgrid .pold{display:none;}
+.fintab.pgrid.fg-pm :is(.pq,.ph),.fintab.pgrid.fg-pq :is(.pm,.ph),.fintab.pgrid.fg-ph :is(.pm,.pq){display:none;}
+}
+@media (max-width:860px){
+.fintab.pgrid .pold{display:none;}
 .fintab.pgrid th,.fintab.pgrid td{padding-left:4px;padding-right:4px;}
 .fintab.pgrid td{font-size:12px;}
 }
 .ordnote{margin-top:14px;}
 .ordline{margin:0;font-size:14px;line-height:1.5;color:var(--amb-ink);}
 .pinrow{margin-top:10px;}
-.pend{padding:var(--amb-space-4);}
 :is(.card,.chartbox,.pend,.ledsum)+:is(.card,.chartbox,.pend,.ledsum){margin-top:14px;}
 :is(.two,.kpis)>:is(.card,.chartbox,.pend){margin-top:0;}
 /* THE LEDGER ON A PHONE (19 Dec 2026): under 480px of its own width an order reads as three lines, each whole: its E-number, kind and day
@@ -4672,6 +4689,11 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .desk .amb-table--stack td.l { display: block; font-weight: 600; }
   .desk .amb-table--stack td.l::before { content: none; }
   .desk .amb-table--stack td[data-label=""]::before, .desk .amb-table--stack td:not([data-label])::before { content: none; }
+  /* 19 Dec 2026: the statement stacked. A period's rule between groups of columns has no column to stand beside, and a figure's second
+     line (a margin's share, "held against goods") stands under its figure, not under the period's name. */
+  .desk .amb-table--stack.pgrid :is(.g0, .fy) { border-left: 0; }
+  .desk .amb-table--stack.pgrid :is(th, td) { padding-inline: 0; }
+  .desk .amb-table--stack td > .finpct { grid-column: 2; }
 }
 /* 17 Dec 2026 (K12): the Timings sheet (/desk#perf) is Ambient's sheet, standing open over a scrim of the Desk's own; it is no dialog, so it is lifted by hand */
 .perf-scrim{position:fixed;inset:0;z-index:1000;background:var(--amb-scrim);}
@@ -16368,7 +16390,7 @@ function boundaryPanel(b){
   b=b||boundaryScan();   /* v795: Rules hands in every book's register, merged */
   const all=b.filter(x=>x.sev==='breach').concat(b.filter(x=>x.sev==='watch'));
   const nb=b.filter(x=>x.sev==='breach').length,nw=b.filter(x=>x.sev==='watch').length;
-  const head=`<h2>Boundaries <span class="rule"></span></h2>`;
+  const head=`<h2>Boundaries</h2>`;
   /* v385: THE COUNT GOES ON THE CARD AS A CHIP, not in the card's first sentence. That
      sentence was a .dsc, v372 strips prose at render, and the one figure saying how bad this
      is went with it: the card rendered as a bare table with no headline, and the all-clear
@@ -16378,8 +16400,8 @@ function boundaryPanel(b){
   /* v403: THE WHY COLUMN WENT, HIS CALL OF 29 AUG. At 115px wide it wrapped to six lines a
      row and made the table 596px tall at 375px. Each x.why still exists where the rule is
      built, so restoring it is one cell, and the rule names stay self-stating. */
-  if(!all.length)return head+`<div class="card">${chips(`<span class="pchip good">no breaches</span>`)}<div class="dsc">All clear. Nobody past their book's retail cap (${PROD_IDS.filter(capStated).map(p=>PRODUCTS[p].name.toLowerCase()+' '+units(creditCapFor(p,'retail'))).join(', ')}) or ${nDays(RULES.holdDays)} from the handover, nothing under its band floor, nothing owed out beyond the inventory.${capBorrowNote()}</div></div>`;
-  return head+`<div class="card">
+  if(!all.length)return head+`<div class="card amb-pane">${chips(`<span class="pchip good">no breaches</span>`)}<div class="dsc">All clear. Nobody past their book's retail cap (${PROD_IDS.filter(capStated).map(p=>PRODUCTS[p].name.toLowerCase()+' '+units(creditCapFor(p,'retail'))).join(', ')}) or ${nDays(RULES.holdDays)} from the handover, nothing under its band floor, nothing owed out beyond the inventory.${capBorrowNote()}</div></div>`;
+  return head+`<div class="card amb-pane">
     ${chips((nb?`<span class="pchip bad">${nb} breach${nb===1?'':'es'}</span>`:`<span class="pchip good">no breaches</span>`)
       +(nw?`<span class="pchip warn">${nw} to watch</span>`:''))}
     <div class="dsc dmb2">Nothing is blocked; a breach is held here until it is resolved. Credit caps are per book (${PROD_IDS.filter(capStated).map(p=>PRODUCTS[p].name.toLowerCase()+' '+units(creditCapFor(p,'retail'))+' retail / '+units(creditCapFor(p,'associate'))+' associate').join('; ')}), and units of different products do not add.${capBorrowNote()}</div>
@@ -16635,10 +16657,10 @@ function tabOverview(){
   <div class="pscope"><span class="pbadge">Every book</span></div>
   <div class="dsc dsclead">What breaks a rule today, what is owed out and what is owed in.</div>
   ${boundaryPanel(bnd)}
-  ${defAll.length?`<div class="pend"><h3>Deferred deliveries <span class="cd amb-warn dbwarn">${defAll.length} owed out</span></h3><div class="pchips">${defAll.map(d=>`<span class="pchip"><b>${ID(d.who)}</b> ${units(d.u)} ${tag(d.p)}</span>`).join('')}${ids.filter(p=>B[p].defUnits>B[p].held).map(p=>`<span class="pchip bad">${esc(PRODUCTS[p].name)}: exceeds ${units(B[p].held)} on hand</span>`).join('')}</div></div>`:''}
-  ${arG>0.5?`<div class="pend"><h3>Advances out <span class="cd amb-warn dbwarn">${fmt0(arG)} owed to you</span></h3><div class="pchips">${advRows.map(a=>`<span class="pchip${a.over.length?' bad':''}"><b>${ID(a.who)}</b> ${fmt0(a.rm)}${[...new Set(a.over)].map(p=>' &middot; over the '+units(capForParty(a.who,p))+' '+esc(PRODUCTS[p].name.toLowerCase())+' cap').join('')}</span>`).join('')}<span class="pchip warn">${fmt0(arNet)} net of provisioning</span></div></div>`:''}
-  ${(typeof supplierReceivable!=='undefined'&&supplierReceivable&&supplierReceivable.status!=='closed')?`<div class="pend def"><h3>Supplier default: ${ID(supplierReceivable.party)} <span class="cd crim">${supplierReceivable.status==='writtenOff'?fmt0(srGross)+' written off':fmt0(srNet)+' net'}</span></h3><div class="dsc">${supplierReceivable.status==='writtenOff'?`Paid 08 Jul and the lot never arrived; the ${fmt0(srGross)} provision stays charged, so any recovery is upside.`:`Paid 08 Jul and the lot never arrived; recoverable pending the settlement meeting, ${fmt0(srNet)} net.`}</div><div class="pchips">${supplierReceivable.status==='writtenOff'?`<span class="pchip bad">written off ${supplierReceivable.writtenOffOn}</span><span class="pchip">${nDays(dAge(supplierReceivable.since))} out</span><span class="pchip bad">${fmt0(srGross)} charged to margin</span>`:`<span class="pchip">${nDays(dAge(supplierReceivable.since))} out</span><span class="pchip warn">${(provRate(dbet(supplierReceivable.since))*100).toFixed(0)}% provisioned</span><span class="pchip">${fmt0(srGross)} gross</span><span class="pchip warn">${fmt0(srNet)} net</span>`}</div></div>`:''}
-  ${lotLost.map(l=>`<div class="pend def"><h3>Supplier default: ${ID(l.party)} <span class="cd crim">${fmt0(l.amount)} written off</span></h3><div class="dsc">Paid ${ckDay(l.since)} and the lot never arrived; the ${fmt0(l.amount)} is charged in full, so any recovery is upside.</div><div class="pchips"><span class="pchip bad">written off ${l.writtenOffOn||l.since}</span><span class="pchip">${nDays(dAge(l.since))} out</span><span class="pchip bad">${fmt0(l.amount)} charged to margin</span>${l.p!==DEFAULT_PROD?tag(l.p):''}</div></div>`).join('')}
+  ${defAll.length?`<div class="pend amb-pane"><h3>Deferred deliveries <span class="cd amb-warn dbwarn">${defAll.length} owed out</span></h3><div class="pchips">${defAll.map(d=>`<span class="pchip"><b>${ID(d.who)}</b> ${units(d.u)} ${tag(d.p)}</span>`).join('')}${ids.filter(p=>B[p].defUnits>B[p].held).map(p=>`<span class="pchip bad">${esc(PRODUCTS[p].name)}: exceeds ${units(B[p].held)} on hand</span>`).join('')}</div></div>`:''}
+  ${arG>0.5?`<div class="pend amb-pane"><h3>Advances out <span class="cd amb-warn dbwarn">${fmt0(arG)} owed to you</span></h3><div class="pchips">${advRows.map(a=>`<span class="pchip${a.over.length?' bad':''}"><b>${ID(a.who)}</b> ${fmt0(a.rm)}${[...new Set(a.over)].map(p=>' &middot; over the '+units(capForParty(a.who,p))+' '+esc(PRODUCTS[p].name.toLowerCase())+' cap').join('')}</span>`).join('')}<span class="pchip warn">${fmt0(arNet)} net of provisioning</span></div></div>`:''}
+  ${(typeof supplierReceivable!=='undefined'&&supplierReceivable&&supplierReceivable.status!=='closed')?`<div class="pend amb-pane def"><h3>Supplier default: ${ID(supplierReceivable.party)} <span class="cd crim">${supplierReceivable.status==='writtenOff'?fmt0(srGross)+' written off':fmt0(srNet)+' net'}</span></h3><div class="dsc">${supplierReceivable.status==='writtenOff'?`Paid 08 Jul and the lot never arrived; the ${fmt0(srGross)} provision stays charged, so any recovery is upside.`:`Paid 08 Jul and the lot never arrived; recoverable pending the settlement meeting, ${fmt0(srNet)} net.`}</div><div class="pchips">${supplierReceivable.status==='writtenOff'?`<span class="pchip bad">written off ${supplierReceivable.writtenOffOn}</span><span class="pchip">${nDays(dAge(supplierReceivable.since))} out</span><span class="pchip bad">${fmt0(srGross)} charged to margin</span>`:`<span class="pchip">${nDays(dAge(supplierReceivable.since))} out</span><span class="pchip warn">${(provRate(dbet(supplierReceivable.since))*100).toFixed(0)}% provisioned</span><span class="pchip">${fmt0(srGross)} gross</span><span class="pchip warn">${fmt0(srNet)} net</span>`}</div></div>`:''}
+  ${lotLost.map(l=>`<div class="pend amb-pane def"><h3>Supplier default: ${ID(l.party)} <span class="cd crim">${fmt0(l.amount)} written off</span></h3><div class="dsc">Paid ${ckDay(l.since)} and the lot never arrived; the ${fmt0(l.amount)} is charged in full, so any recovery is upside.</div><div class="pchips"><span class="pchip bad">written off ${l.writtenOffOn||l.since}</span><span class="pchip">${nDays(dAge(l.since))} out</span><span class="pchip bad">${fmt0(l.amount)} charged to margin</span>${l.p!==DEFAULT_PROD?tag(l.p):''}</div></div>`).join('')}
 `;
 }
 
@@ -16838,12 +16860,12 @@ function tabToday(){
   ${block(soon,'This week','soon')}
   ${block(watch,'Watch')}
   ${a.length?'':'<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span>Nothing is outstanding: no debt past term, no rule broken, no promise unkept, and every book above its trigger.</span></div>'}
-  <h2 class="dmt6">Where the desk stands <span class="sub dw4">each book, then the cash</span> <span class="rule"></span></h2>
-  <div class="card"><div><table class="amb-table"><thead><tr><th class="l">Book</th><th>Held</th>${exTh('xhBkOut','Out','Promised out and not yet handed over.')}${exTh('xhBkCover','Cover','Days of inventory at the fortnight\'s rate.')}${exTh('xhBkOwed','Owed','Owed to you on this book.')}</tr></thead>
+  <h2 class="dmt6">Where the desk stands <span class="sub dw4">each book, then the cash</span></h2>
+  <div class="card amb-pane"><div><table class="amb-table"><thead><tr><th class="l">Book</th><th>Held</th>${exTh('xhBkOut','Out','Promised out and not yet handed over.')}${exTh('xhBkCover','Cover','Days of inventory at the fortnight\'s rate.')}${exTh('xhBkOwed','Owed','Owed to you on this book.')}</tr></thead>
     <tbody>${bandRows}</tbody></table></div>
     <div class="dsc dmt2">Cash, trading net: <b class="${cf.net<0?'amb-neg':''}">${fmt0(cf.net)}</b>, with ${fmt0(cf.dueOut)} promised away against it${owedAll>0.009?`, and ${fmt0(owedAll)} owed to you across the books`:''}.</div></div>
-  <div class="card"><div class="cardh">Cover <span class="sub">days of inventory, each book against its trigger</span></div>
-      <div class="chartbox dh210"><canvas id="tdCoverChart"></canvas></div></div>
+  <div class="card amb-pane"><div class="cardh">Cover <span class="sub">days of inventory, each book against its trigger</span></div>
+      <div class="chartbox amb-pane dh210"><canvas id="tdCoverChart"></canvas></div></div>
   `;
 }
 
@@ -16989,13 +17011,13 @@ function tabForward(){
     <div class="kpi amb-tile ${first&&dryOf(first)===0?'r':first?'gold':'g'}"><div class="l amb-tile__label">First to run empty</div><div class="v amb-tile__figure">${first?esc(PRODUCTS[first].name):NIL}</div><div class="n amb-tile__delta">${first?(dryOf(first)===0?'nothing on the inventory now':`day ${dryOf(first)}, ${A.per[first].f.dryDate}`):`every book holds past ${nDays(fwdDays)}`}</div></div>
     <div class="kpi amb-tile ${f.cashEnd<0?'r':'p'}"><div class="l amb-tile__label">Cash ${cash?`at day ${f.days}`:`movement, ${nDays(f.days)}`}</div><div class="v amb-tile__figure">${f.cashEnd<0?'&minus;':''}${fmt0(Math.abs(f.cashEnd))}</div><div class="n amb-tile__delta">${cash?`low ${f.cashLow.rm<0?'&minus;':''}${fmt0(Math.abs(f.cashLow.rm))} on ${iso(f.cashLow.day)}`:`a change from today, never a balance${f.cashLow.rm<-0.009?`; ${f.cashLow.rm<0?'&minus;':''}${fmt0(Math.abs(f.cashLow.rm))} at its worst on ${iso(f.cashLow.day)}`:''}`}</div></div>
   </div>
-  <h2 class="dmt4">Inventory, book by book <span class="rule"></span></h2>
+  <h2 class="dmt4">Inventory, book by book</h2>
   <div class="card amb-pane"><div><table class="amb-table"><thead><tr><th class="l">Book</th>${exTh('xhPcDay','A day','Shipped a day over the last fortnight.')}<th>Empty on</th>${exTh('xhPcOut','Out','Promised out and not yet handed over.')}</tr></thead><tbody>${bookRows}</tbody></table></div></div>
   <div class="dsc dmy2">Each line is a book's inventory as a share of what it holds today, committed orders served first and then its own daily rate, so books of very different sizes read on one scale.</div>
-  <div class="chartbox"><canvas id="fwdStockChart"></canvas></div>
-  <h2 class="dmt4">Cash, day by day <span class="sub dw4">the business, every book</span> <span class="rule"></span></h2>
-  <div class="chartbox"><canvas id="fwdCashChart"></canvas></div>
-  <h2 class="dmt4">What lands, and when <span class="rule"></span></h2>
+  <div class="chartbox amb-pane"><canvas id="fwdStockChart"></canvas></div>
+  <h2 class="dmt4">Cash, day by day <span class="sub dw4">the business, every book</span></h2>
+  <div class="chartbox amb-pane"><canvas id="fwdCashChart"></canvas></div>
+  <h2 class="dmt4">What lands, and when</h2>
   <div class="card amb-pane">${evRows.length?`<table class="amb-table"><thead><tr><th class="l">When</th><th class="l">What</th><th class="l">Kind</th><th>Amount</th></tr></thead><tbody>
     ${evRows.map(e=>`<tr><td class="l">${e.day===0?'<b>today</b>':iso(e.day)+` <span class="amb-muted">d+${e.day}</span>`}</td><td class="l">${e.what}</td><td class="l"><span class="tag amb-chip ${e.kind==='cash out'?'unpaid':e.kind==='stock in'?'prov':'paid'}">${e.kind}</span></td><td class="${e.rm<0?'amb-neg':'amb-pos'}">${e.rm<0?'&minus;':''}${fmt0(Math.abs(e.rm))}</td></tr>`).join('')}
     </tbody></table>${provNote.length?`<div class="dsc dmt2">Cash-in is <b>net of provisioning</b>: ${provNote.join('; ')}.</div>`:''}`
@@ -17223,7 +17245,7 @@ function tabSourcing(){
        that landed is a fact every book has, so oil gets the same section and a book with no
        receipt gets a chip on the heading, which is the v385 shape. */
     const hd=c=>`<h2 class="dmt4">The current lot ${c?`<span class="rtag">${c}</span>`
-      :'<span class="sub dw4">the newest one that landed, and what the inventory says about it</span>'} <span class="rule"></span></h2>`;
+      :'<span class="sub dw4">the newest one that landed, and what the inventory says about it</span>'}</h2>`;
     if(!s)return hd('no lot received yet');
     return hd('')+`<div class="card amb-pane">
     <div class="kpis amb-tiles k6">
@@ -17260,7 +17282,7 @@ function tabSourcing(){
        a inventory with no priced sale to value it against. The second is the v379 shape -- with
        no trade the ceiling and the expectation are both 0, so the margin columns would have
        reported MINUS THE WHOLE COST of a lot bought yesterday as though it were a loss. */
-    const hd=c=>`<h2 class="dmt4">What each lot can still earn <span class="sub dw4">ceiling, expectation, and the gap between them</span>${c?` <span class="rtag">${c}</span>`:''} <span class="rule"></span></h2>`;
+    const hd=c=>`<h2 class="dmt4">What each lot can still earn <span class="sub dw4">ceiling, expectation, and the gap between them</span>${c?` <span class="rtag">${c}</span>`:''}</h2>`;
     if(!live.length)return hd('nothing left on the inventory');
     if(!L.priced)return hd('no priced sale to value it against');
     const rows=live.map(r=>`<tr>
@@ -17287,10 +17309,10 @@ function tabSourcing(){
       <td>${fmt(x.mean)}<div class="amb-table__sub dsm amb-muted">over ${x.n}</div></td></tr>`).join('')}
     </tbody></table>${L.bands.length&&L.bands[0].share>=0.8?`<div class="dsc dmt2"><b>${(L.bands[0].share*100).toFixed(0)}% of it sits in one band</b>, so the mix is saying little on this book.</div>`:''}
     <div class="cardh dmt3">What each lot still holds <span class="sub">cost of the ${PN} left, then the margin at the ${fmt(L.mean)}/unit average and at the ceiling</span></div>
-    <div class="chartbox dh210"><canvas id="srcOutlookChart"></canvas></div>
+    <div class="chartbox amb-pane dh210"><canvas id="srcOutlookChart"></canvas></div>
     </div>`;})()}
 
-  <h2 class="dmt4">Who you buy from <span class="rule"></span></h2>
+  <h2 class="dmt4">Who you buy from</h2>
   <div class="card amb-pane">${stkCols('sup')}<div class="stkwrap"><table class="amb-table"><thead><tr><th class="l">Supplier</th><th class="stkx">Lots</th><th class="stkx">Unit</th><th>Share, ${ss.length?ss[0].recentDays:90}d</th><th class="stkx">Share, all</th><th>Weighted</th><th class="stkx">Best</th><th class="stkx">Last paid</th><th class="stkx">Received<div class="dsm amb-muted dw4">landed of bought</div></th><th class="l">Standing</th></tr></thead><tbody>
     ${''/* v557, HIS INSTRUCTION OF 09 SEP 2026: THE ALARM IS SCARCE NOW, WHICH IS HALF OF WHAT MAKES
        IT AN ALARM. This row lit four things crimson and not one of them was wrong. 97% landed of
@@ -17341,7 +17363,7 @@ function tabSourcing(){
     const hurt=conc.defaults>0;
     return `<div class="dsc dmt2"><b class="${hurt?'amb-neg':'amb-warn'}">${ID(conc.id)} is ${conc.recentShare.toFixed(0)}% of every unit bought in the last ${nDays(conc.recentDays)}</b>${bits.length?', and '+bits.join('; '):''}.</div>`;})()}</div>
 
-  <div class="card amb-pane dmt3"><div class="cardh">Every lot, at the rate it landed <span class="sub">by landing date, RM/unit; the defaulted lot drawn hollow</span></div><div class="chartbox dh210"><canvas id="srcLotChart"></canvas></div></div>
+  <div class="card amb-pane dmt3"><div class="cardh">Every lot, at the rate it landed <span class="sub">by landing date, RM/unit; the defaulted lot drawn hollow</span></div><div class="chartbox amb-pane dh210"><canvas id="srcLotChart"></canvas></div></div>
   ${(()=>{/* v385: THE PROFIT COLUMN WAS INVERTED, AND THE PROSE UNDER IT CLAIMED THE OPPOSITE.
       It set pxOver.cost to the tier rate and read pxQuote's profit back. But the ladder marks
       UP FROM COST, so a more expensive tier produced a higher ask and therefore a bigger absolute
@@ -17355,7 +17377,7 @@ function tabSourcing(){
       here computes a price or a cost stack; two engines drift, and this is still one.
       v365 kept: quoteFor(PROD), not the bare supplierQuote, which is Salt's alone. */
     const pq=quoteFor(PROD), tiers=(pq&&pq.tiers)?pq.tiers:[];
-    const hd=c=>`<h2 class="dmt4">What each tier is worth <span class="sub dw4">${pq?`quoted ${pq.quotedOn} by ${ID(pq.supplier)}, indicative rather than a purchase`:'no live quote on this book'}</span>${c?` <span class="rtag">${c}</span>`:''} <span class="rule"></span></h2>`;
+    const hd=c=>`<h2 class="dmt4">What each tier is worth <span class="sub dw4">${pq?`quoted ${pq.quotedOn} by ${ID(pq.supplier)}, indicative rather than a purchase`:'no live quote on this book'}</span>${c?` <span class="rtag">${c}</span>`:''}</h2>`;
     if(!tiers.length)return hd('no tiers quoted');
     const rev=pxQuote(12.5,sg.net,0).total;      // ONE price, struck at the live cost
     const rows=tiers.map(t=>{const rr=t.total/t.qty;
@@ -17528,12 +17550,12 @@ function tabAnalysis(){
         if(c.verdict==='unknown'&&(/\s/.test(String(c.field))||/^on \d/.test(String(c.was))||String(c.was).split(' ').length>5))return;
         if(c.verdict==='unknown'||c.verdict==='differs')bad.push({t:t,c:c,i:i});});}));
     if(!seen.length)return '';
-    if(!bad.length)return `<div class="pend dmt3"><h3>Every stated correction reads back against its row <span class="cd">${seen.length} corrected</span></h3></div>`;
+    if(!bad.length)return `<div class="pend amb-pane dmt3"><h3>Every stated correction reads back against its row <span class="cd">${seen.length} corrected</span></h3></div>`;
     const saved=anCorrectionDeleted(),dismissed=new Set(saved||[]);
     const removed=bad.filter(b=>dismissed.has(anCorrectionKey(b.t,b.c,b.i)));
     const active=bad.length-removed.length;
     const rows=anCorrectionShowDeleted?bad:bad.filter(b=>!dismissed.has(anCorrectionKey(b.t,b.c,b.i)));
-    return `<div class="pend def dmt3"><h3>Potential correction review <span class="cd crim">${active} active / ${removed.length} removed</span></h3>
+    return `<div class="pend amb-pane def dmt3"><h3>Potential correction review <span class="cd crim">${active} active / ${removed.length} removed</span></h3>
       <div class="insight amb-prose">Potential mismatches against the row as it reads now; Delete warning hides an entry on this device only and leaves the ledger unchanged.</div>
       ${anCorrectionMessage?`<div class="insight amb-prose" role="status" aria-live="polite">${esc(anCorrectionMessage)}</div>`:''}
       ${removed.length?`<div class="dmt2"><button type="button" class="ubtn amb-pill amb-pill--sm amb-pill--quiet" aria-pressed="${anCorrectionShowDeleted}" onclick="anCorrectionToggle()">${anCorrectionShowDeleted?'Hide':'Show'} removed warnings (${removed.length})</button></div>`:''}
@@ -17546,11 +17568,11 @@ function tabAnalysis(){
         <td class="l"><button type="button" class="ubtn amb-pill amb-pill--sm amb-pill--quiet" aria-label="${isRemoved?'Restore':'Delete'} warning for ${esc(b.t.rid||'row')}" onclick="anCorrectionChange('${key}',${!isRemoved})">${isRemoved?'Restore warning':'Delete warning'}</button></td></tr>`;}).join('')}
       </tbody></table>`:`<div class="insight amb-prose dmt3">No active warnings.</div>`}</div>`;})()}
 
-  <h2 class="dmt5">Where the money goes <span class="rule"></span></h2>
-  <div class="chartbox"><canvas id="anBridge"></canvas></div>
+  <h2 class="dmt5">Where the money goes</h2>
+  <div class="chartbox amb-pane"><canvas id="anBridge"></canvas></div>
 
-  <h2 class="dmt5">The board against what people actually pay <span class="rule"></span></h2>
-  <div class="chartbox"><canvas id="anScatter"></canvas></div>
+  <h2 class="dmt5">The board against what people actually pay</h2>
+  <div class="chartbox amb-pane"><canvas id="anScatter"></canvas></div>
   ${(()=>{
     /* ============ THE LINE THROUGH THE DOTS IS NOT ALWAYS THE BOARD ============
        pxQuote says in its own comment that it returns the board cell on a carded size and
@@ -17576,18 +17598,18 @@ function tabAnalysis(){
     return `<div class="insight amb-prose">The line and the Price tab disagree at <b>${off.length} of ${PRICE_TIERS.sizes.length}</b> board sizes: at ${units(r.q)} it reads ${fmt0(r.a)} where the board quotes ${fmt0(r.b)}.</div>`;
   })()}
 
-  <h2 class="dmt5">The inventory, reconstructed <span class="rule"></span></h2>
+  <h2 class="dmt5">The inventory, reconstructed</h2>
   <div class="dsc dmb2">Rebuilt daily against the ${units(reorderFor(PROD))} trigger, ending on the counted <b>${units(currentStock)}</b>. ${nrsDays(PROD)?'Shrinkage falls on the count that found it, and a lot on each day a part of it landed.':'No count states a figure, so shrinkage is spread evenly: the shape is right and a single day is not.'}</div>
   ${(()=>{const neg=sh.filter(r=>r.raw<-0.01);
     const d=pSales(PROD).map(txDates), ds={};d.forEach(x=>ds[x.dSrc]=(ds[x.dSrc]||0)+1);   /* round six: bare `sales` put whole-book counts inside every product block */
-    if(neg.length)return `<div class="pend def dmb3"><h3>The line goes below zero on ${nDays(neg.length)}, and that is a finding <span class="cd crim">low ${units((sh.length?Math.min.apply(null,sh.map(r=>r.raw)):0))}</span></h3>
+    if(neg.length)return `<div class="pend amb-pane def dmb3"><h3>The line goes below zero on ${nDays(neg.length)}, and that is a finding <span class="cd crim">low ${units((sh.length?Math.min.apply(null,sh.map(r=>r.raw)):0))}</span></h3>
       <div class="insight amb-prose">A dating artefact, not a stockout: add a <b>deliveredOn</b> to the orders that fall back to their order date.</div></div>`;
     /* THE CLEAN WALK IS PROVENANCE, SO IT FOLDS, and the summary still carries the answer.
        Nothing is deleted to fold it: the three date sources are the sentence they always were,
        and prose inside a details is exempt from stripMethod, so it survives verbatim. */
     return `<details class="obsec amb-disclose amb-disclose--fold dmb3"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">The walk is clean</h3> <span class="amb-disclose__line q">it never goes below zero</span><span class="amb-chip ct">low ${units((sh.length?Math.min.apply(null,sh.map(r=>r.raw)):0))}</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
       <div class="dsc dpb3">It finishes on the counted <b>${units(currentStock)}</b>, so every day is physically possible. It got there on <b>${ds.trail||0} orders dated from the amendment trail</b> and <b>${ds.stated||0} from an explicit deliveredOn</b> added where the date had only ever existed in a note. The remaining <b>${ds.assumed||0} are assumed</b>, meaning nothing was recorded and nothing is known to have moved later; each one is a small chance of a day's error and none of them currently breaks the line.</div></details>`;})()}
-  <div class="chartbox"><canvas id="anStock"></canvas></div>
+  <div class="chartbox amb-pane"><canvas id="anStock"></canvas></div>
 
   ${(()=>{
     /* WORKING CAPITAL IS STUDY, SO IT FOLDS, AND ITS HEADING IS THE SUMMARY (v401). It was
@@ -17619,8 +17641,8 @@ function tabAnalysis(){
     </tbody></table></div>`:'<div class="card amb-pane"><div class="dsc">No order took longer than a day at either step.</div></div>'}
     </div></details>`;})()}
 
-  <h2 class="dmt5">Has buying in size actually got cheaper <span class="rule"></span></h2>
-  <div class="chartbox"><canvas id="anBuys"></canvas></div>`;
+  <h2 class="dmt5">Has buying in size actually got cheaper</h2>
+  <div class="chartbox amb-pane"><canvas id="anBuys"></canvas></div>`;
 }
 /* v281: the anCharts registry is gone; a chart is keyed to its canvas via freshChart. */
 function drawAnalysis(){
@@ -18039,7 +18061,7 @@ function tabMap(){
   </div>
   <div class="card amb-pane dmt3">
     <div class="dmb3 dflex dfwrap dgap2 dac">${dist?`<button class="vbtn amb-pill amb-pill--sm" onclick="mapZoom(null)">Back to the districts</button>`:`<span class="viewsw">${btn('Core districts',null,!peninsula)+btn('Whole peninsula','*',peninsula)}</span>`}<button class="vbtn amb-pill amb-pill--sm amb-pill--quiet mapnetbtn" onclick="mapNet()">${MAP_NET?'Hide network lines':'Show network lines'}</button></div>
-    <div class="dmb3"><span class="viewsw mapmetric">${Object.keys(MAP_METRICS).map(mbtn).join('')}</span></div>
+    <div class="dmb3"><span class="viewsw mapmetric dfwrap">${Object.keys(MAP_METRICS).map(mbtn).join('')}</span></div>
     ${ms.length?`<div class="mapperiod dmb3 dflex dfwrap dgap2 dac dsm amb-muted">
       <span class="viewsw"><button${!MAP_FROM&&!MAP_TO?' class="on"':''} onclick="mapPeriod()">All time</button></span>
       <button class="vbtn amb-pill amb-pill--sm amb-pill--quiet mapplay" onclick="mapPlay()">${MAP_PLAY?'Stop':'Play by month'}</button>
@@ -18143,8 +18165,8 @@ function shelfCall(cv,oversold,free){
 function lotWords(L){return (L.mix||[{tier:L.tier,n:L.lots}]).map(x=>`${x.n} &times; ${units(x.tier)}`).join(' + ');}
 function restockCard(){
   const r=restockFor(PROD), PN=esc(PRODUCTS[PROD].name.toLowerCase());
-  const h=`<h2 class="dmt4">Buy size and restock <span class="rule"></span></h2>`;
-  if(!r||r.empty)return h+`<div class="card" id="restockCard"><div class="insight amb-prose">No ${PN} sold at a price yet, so there is no demand to size a restock against.</div></div>`;
+  const h=`<h2 class="dmt4">Buy size and restock</h2>`;
+  if(!r||r.empty)return h+`<div class="card amb-pane" id="restockCard"><div class="insight amb-prose">No ${PN} sold at a price yet, so there is no demand to size a restock against.</div></div>`;
   const b=r.buy,F=r.forecast,L=r.lot,N=r.next,RO=r.reorder;
   const dd=s=>{if(!s)return null;const d=new Date(s);return d.getUTCDate()+' '+MAP_MON[d.getUTCMonth()];};
   const pc=v=>v==null?'none':Math.round(v*100)+'%';
@@ -18166,13 +18188,13 @@ function restockCard(){
     :tile('','Price break',`${units(N.qty)} at ${fmt(N.rate)}`,N.why==='overstock'?'not taken: it outlasts the 4-week forecast':`not taken: the leak over ${nDays(N.cover)} costs more than the ${fmt(+(L.rate-N.rate).toFixed(2))}/unit it saves`);
   const band=(k,l)=>`<tr><td class="l">${l}</td><td>${b.bands[k].orders}</td><td>${pc(b.bands[k].orderShare)}</td><td>${units(b.bands[k].units)}</td><td>${pc(b.bands[k].unitShare)}</td></tr>`;
   const tw=r.trendRaw==null?'no full weeks to read a trend from':`${r.trend>=0?'+':''}${(r.trend*100).toFixed(1)}% a week over ${r.weeks} weeks (measured ${(r.trendRaw*100).toFixed(1)}%, shrunk and capped at 50%)`;
-  return h+`<div class="card" id="restockCard">
+  return h+`<div class="card amb-pane" id="restockCard">
     <div class="kpis amb-tiles k4">${typical}${fc(F.d7,7)}${fc(F.d14,14)}${cover}</div>
     <div class="kpis amb-tiles k3 dmt3">${reorder}${lot}${brk}</div>
     <table class="amb-table dmt3"><thead><tr><th class="l">Order size</th><th>Orders</th><th>Of orders</th><th>Units</th><th>Of units</th></tr></thead><tbody>
       ${band('small',units(b.smallUpTo)+' or under')}${band('mid','over '+units(b.smallUpTo)+', under '+units(b.bigFrom))}${band('big',units(b.bigFrom)+' and over')}
     </tbody></table>
-    <details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">How it is measured</h3> <span class="amb-disclose__line q">${units(r.base)} a day, ${r.dues.length} named customer${r.dues.length===1?'':'s'} due</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="card">
+    <details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">How it is measured</h3> <span class="amb-disclose__line q">${units(r.base)} a day, ${r.dues.length} named customer${r.dues.length===1?'':'s'} due</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="card amb-pane">
       <div class="dsc">Base: ${units(r.base)} a day, each day weighted by recency (half-life 14 days) over ${r.young?'28 days, the book being '+nDays(r.days)+' old':'all '+nDays(r.days)+' of the book'}, silent days included. Trend: ${tw}. Weekday and pay-window rhythm from this book, shrunk towards none on thin days.${r.hols.length?' Holidays ahead ('+r.hols.map(x=>dd(x.iso)).join(', ')+') are flagged and move nothing until one has been traded through.':''}</div>
       <div class="dsc dmt2">Each window takes the run rate or what named customers are due to take in it on their own cadence, whichever is more. Safety: ${units(RO.safety)}, 1.65 times the daily spread of ${units(r.sigma)} over ${nDays(r.lead,'lead')} and ${nDays(r.review,'review')}${r.reviewMeasured?' (the median gap between lots)':' (not measured: one lot so far)'}. A lot is scored at its rate plus ${r.leakPct}% leak over half its cover; a lot the forecast would not sell in 4 weeks is not offered.</div>
     </div></details>
@@ -18263,7 +18285,7 @@ function tabInventory(){
     ${(call.k==='Clear'||call.k==='Quiet')?'':`<div class="amb-task__acts actb"><button type="button" class="navlink amb-pill amb-pill--sm amb-pill--quiet" onclick="switchTab('sourcing')">Sourcing &rarr;</button></div>`}
   </article></div>
   ${restockCard()}
-  <h2 class="dmt4">What is on the inventory <span class="rule"></span></h2>
+  <h2 class="dmt4">What is on the inventory</h2>
   <div class="kpis amb-tiles k3">
     <div class="kpi amb-tile"><div class="l amb-tile__label">Inventory on hand</div><div class="v amb-tile__figure">${units(currentStock)}</div><div class="n amb-tile__delta">${countedFor(PROD)!=null?'counted '+countedFor(PROD):'no count on this book, so the ledger stands'}</div></div>
     <div class="kpi amb-tile ${oversold?'r':'gold'}"><div class="l amb-tile__label">Free to sell</div><div class="v amb-tile__figure">${units(free)}</div><div class="n amb-tile__delta">${defUnits>0.009?`${units(defUnits)} owed out`:'nothing reserved'}</div></div>
@@ -18271,9 +18293,9 @@ function tabInventory(){
     <div class="kpi amb-tile p"><div class="l amb-tile__label">Avg cost</div><div class="v amb-tile__figure">${fmt(wavgBuy)}<span class="dsm amb-muted">/unit</span></div><div class="n amb-tile__delta">received + opening</div></div>
     <div class="kpi amb-tile r"><div class="l amb-tile__label">Non-revenue ${esc(PN)}</div><div class="v amb-tile__figure">${units(selfUse)}</div><div class="n amb-tile__delta">&asymp; ${fmt0(selfUse*nrRate)} at ${fmt(nrRate)}/unit, as the P&amp;L charges it</div></div>
   </div>
-  ${oversold?`<div class="pend def"><h3>Oversold <span class="cd crim">short ${units(-free)}</span></h3><div class="dsc">You owe <b>${units(defUnits)}</b> of ${PN} against <b>${units(currentStock)}</b> on hand. Restock before you can deliver.</div></div>`:''}
+  ${oversold?`<div class="pend amb-pane def"><h3>Oversold <span class="cd crim">short ${units(-free)}</span></h3><div class="dsc">You owe <b>${units(defUnits)}</b> of ${PN} against <b>${units(currentStock)}</b> on hand. Restock before you can deliver.</div></div>`:''}
 
-  <h2 class="dmt4">How long the inventory lasts <span class="rule"></span></h2>
+  <h2 class="dmt4">How long the inventory lasts</h2>
   <div class="kpis amb-tiles k4">
     <div class="kpi amb-tile ${cv.days!=null&&cv.days<3?'r':'gold'}"><div class="l amb-tile__label">Cover</div><div class="v amb-tile__figure">${cv.days==null?NIL:cv.days+' d'}</div><div class="n amb-tile__delta">${cv.rate>0?`at ${units(cv.rate)}/day, the measured rate`:'no recent trade to rate against'}</div></div>
     <div class="kpi amb-tile"><div class="l amb-tile__label">Sold last 14 days</div><div class="v amb-tile__figure">${units(cv.units14)}</div><div class="n amb-tile__delta">${units(cv.rate14)}/day shipped</div></div>
@@ -18284,7 +18306,7 @@ function tabInventory(){
     <div class="kpi amb-tile ${cv.below?'r':'g'}"><div class="l amb-tile__label">Reorder trigger</div><div class="v amb-tile__figure">${units(cv.reorderAt)}</div><div class="n amb-tile__delta">${cv.below?`${units(cv.shortBy)} below it now`:Math.abs(cv.shortBy)<0.005?'at the mark exactly':`clear by ${units(-cv.shortBy)}`}</div></div>
   </div>
 
-  <h2 class="dmt4">Where the shrinkage went <span class="rule"></span></h2>
+  <h2 class="dmt4">Where the shrinkage went</h2>
   <div class="card amb-pane">${suRows.length
     ? stkCols('leak')+`<div class="stkwrap"><table class="amb-table"><thead><tr><th class="l">Date</th><th class="l">Where</th><th>Unit</th><th>At cost</th><th class="l stkx">Note</th></tr></thead><tbody>`
       +suRows.map(r=>`<tr><td class="l">${r.date}</td><td class="l">${LOSS_LABEL[r.why]||esc(r.why)+' (unrecognised cause)'}</td><td>${units(r.kg)}</td><td>${fmt0(r.kg*nrRate)}</td><td class="l stkx">${esc(lead1(plain(r.note)))}</td></tr>`).join('')
@@ -18329,7 +18351,7 @@ function tabInventory(){
   ${sec('Lots and sourcing',`${fmt(wavgBuy)}/unit weighted over ${lotsIn.length} lot${lotsIn.length===1?'':'s'} in the basis`,lots.length,
     `<table class="amb-table"><thead><tr><th class="l">Lot</th><th>Qty</th><th>Cost/unit</th><th>Basis</th></tr></thead><tbody>${lots.map(r=>`<tr><td class="l">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
     <div class="dsc dmt2">Weighted-average cost <b>${fmt(wavgBuy)}/unit</b> over the received lots and opening. Defaulted and in-transit lots are excluded until (and unless) they arrive.</div>`)}
-  <details class="obsec amb-disclose amb-disclose--fold" open><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Movement</h3> <span class="amb-disclose__line q">opening, received, out, on hand</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="chartbox dmt1"><canvas id="invChart"></canvas></div></details>`;
+  <details class="obsec amb-disclose amb-disclose--fold" open><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Movement</h3> <span class="amb-disclose__line q">opening, received, out, on hand</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="chartbox amb-pane dmt1"><canvas id="invChart"></canvas></div></details>`;
 }
 
 /* ============ TAB: LEDGER ============ */
@@ -18658,7 +18680,7 @@ function ledSumBar(list,total){
   if(T.sellN&&T.owed<=0.009&&T.oweUnits<=0.009)bits.push(cell('Outstanding','none','nothing owed either way','nil'));
   if(T.buyN)bits.push(cell('Bought',fmt0(T.bought),T.buyN+(T.buyN===1?' lot, ':' lots, ')+units(T.inUnits)+' in','gold'));
   const scope=list.length===total?`all ${total} rows`:`the ${list.length} of ${total} rows shown`;
-  return `<div class="ledsum">${bits.join('')}<span class="scope">across ${scope}</span></div>`;
+  return `<div class="ledsum amb-pane">${bits.join('')}<span class="scope">across ${scope}</span></div>`;
 }
 /* ============ A CORRECTION IS A CLAIM, AND A CLAIM CAN BE READ BACK ============
    v383 folded two re-keys naming the field `customer`, which the correctable table calls
@@ -19048,7 +19070,7 @@ function tabLedger(){
   <div class="note">One line per order, <b>Opened &rarr; steps &rarr; Closed</b>, figures only; the notes stay on each row in the book. The last seven days show first and the rest fold below them. Sort by any column from its heading, and again to reverse; the E-numbers keep their place in the book.</div>
   ${toolbar}
   ${ledSumBar(shownTx,total)}
-  <div class="card amb-pane dmb2"><div class="cardh">The book, day by day <span class="sub">RM written and units moved${filtered?', across the rows shown':''}</span></div><div class="chartbox dh180"><canvas id="lgTimeChart"></canvas></div></div>
+  <div class="card amb-pane dmb2"><div class="cardh">The book, day by day <span class="sub">RM written and units moved${filtered?', across the rows shown':''}</span></div><div class="chartbox amb-pane dh180"><canvas id="lgTimeChart"></canvas></div></div>
   ${(()=>{const hb=(key,lab)=>`<button type="button" class="lsb${ledSort.key===key?' on':''}" data-lsort="${key}" id="lsort-${key}">${lab}${ledSort.key===key?`<span class="larr">${ledSort.dir>0?'&#9650;':'&#9660;'}</span>`:''}</button>`;
     return `<div class="ledwrap"><div class="lhead">`
       +`<span class="lc lc-e">${hb('e','E')}</span><span class="lc lc-step">Transaction</span><span class="lc lc-date">${hb('date','Date')}</span><span class="lc lc-type">${hb('type','Type')}</span><span class="lc lc-prod">${hb('product','Product')}</span><span class="lc lc-party">${hb('party','Party')}</span>`
@@ -19355,7 +19377,8 @@ function drawFinCharts(){
 }
 /* The statement, presented the way a reader who knows the standards expects to see it. */
 /* 12 Nov 2026: ifrsPanel left with his answer "one P&L"; ifrsPL stays, the monthly table charges its rates. */
-/* v801: on a phone the P&L draws one group of columns beside CY; the switch picks which, per book's own table */
+/* v801: on a phone the P&L draws one group of columns beside CY; the switch picks which, per book's own table.
+   19 Dec 2026: the same holds wherever the statement's own card (finstmt) is narrower than its thirteen columns, a laptop included. */
 function finGroup(b){const t=b.parentNode.parentNode.querySelector('table.pgrid');if(!t)return;t.className=t.className.replace(/fg-p[mqh]/,'fg-'+b.getAttribute('data-g'));
   [].forEach.call(b.parentNode.children,x=>x.classList.toggle('on',x===b));}
 function tabFinancials(){
@@ -19406,29 +19429,32 @@ function tabFinancials(){
   /* v385: a negative uncollected figure is an overtender held against goods, and the row says which a minus is */
   const unc=v=>{const u=v.rev-v.cash-v.inkind;
     return `<b>${n0(u)}</b>${u<-0.009?'<em class="finpct">held against goods</em>':''}`;};
-  const td=(c,inner,style)=>`<td class="${c.cls}${style?' '+toneOf(style.replace('color:','')):''}">${inner}</td>`;
+  /* 19 Dec 2026: THE STATEMENT IS AMBIENT'S FIGURES TABLE. Each figure is Ambient's is-num (set at its column's end, so a column of sums reads down
+     its last digits) and each result its subtotal, where the Desk had drawn its own rule over every cell: stacked on a phone, that rule
+     fell on each of a result's lines and the year kept a stray bar at its start. */
+  const td=(c,inner,style)=>`<td class="${c.cls} is-num${style?' '+toneOf(style.replace('color:','')):''}">${inner}</td>`;
   const each=f=>cols.map(c=>c.v?f(c):td(c,NIL)).join('');
   const col=(k,neg)=>each(c=>{const v=c.v[k];return td(c,v?n0(neg?-v:v):NIL,neg&&v>0?'color:var(--crim)':'');});
-  const fyc=(inner,style)=>`<td class="fy${style?' '+toneOf(style.replace('color:','')):''}">${inner}</td>`;
+  const fyc=(inner,style)=>`<td class="fy is-num${style?' '+toneOf(style.replace('color:','')):''}">${inner}</td>`;
   const grp=lab=>`<tr class="grp"><td class="l" colspan="${cols.length+2}">${lab}</td></tr>`;
   const groups=[['pm','Months',months.length],['pq','Quarters',quarters.length],['ph','Halves',halves.length]].filter(g=>g[2]);
   const sw=groups.length>1?`<div class="fgsw viewsw" role="group" aria-label="Columns shown">${groups.map((g,i)=>`<button type="button" data-g="${g[0]}"${i?'':' class="on"'} onclick="finGroup(this)">${g[1]}</button>`).join('')}</div>`:'';
-  const pl=`${sw}<table class="amb-table fintab pgrid fg-pm"><thead><tr><th class="l">${CUR}</th>${cols.map(c=>`<th class="${c.cls}">${c.lab}</th>`).join('')}<th class="fy">CY ${fyYear}${fyMonths.length?'':', nothing yet'}</th></tr></thead><tbody>
+  const pl=`${sw}<table class="amb-table amb-table--figures fintab pgrid fg-pm"><thead><tr><th class="l">${CUR}</th>${cols.map(c=>`<th class="${c.cls} is-num">${c.lab}</th>`).join('')}<th class="fy is-num">CY ${fyYear}${fyMonths.length?'':', nothing yet'}</th></tr></thead><tbody>
     <tr><td class="l">Revenue</td>${col('rev')}${fyc(n0(fy.rev))}</tr>
     <tr><td class="l">Cost of goods</td>${col('cogs',1)}${fyc(n0(-fy.cogs),'color:var(--crim)')}</tr>
-    <tr class="tot"><td class="l">Gross margin</td>${each(c=>td(c,`<b>${n0(gm(c.v))}</b><em class="finpct">${gmp(c.v).toFixed(1)}%</em>`))}${fyc(`<b>${n0(gm(fy))}</b><em class="finpct">${gmp(fy).toFixed(1)}%</em>`)}</tr>
+    <tr class="tot amb-table__subtotal"><td class="l">Gross margin</td>${each(c=>td(c,`<b>${n0(gm(c.v))}</b><em class="finpct">${gmp(c.v).toFixed(1)}%</em>`))}${fyc(`<b>${n0(gm(fy))}</b><em class="finpct">${gmp(fy).toFixed(1)}%</em>`)}</tr>
     <tr><td class="l">Freight in${F.lots?`<div class="amb-table__sub dsm dw4 amb-muted">${fmt0(F.freightTot)} typed on ${F.lots} lot${F.lots===1?'':'s'}, ${fmt(F.freightPerUnit)}/unit sold</div>`:''}</td>${col('frt',1)}${fyc(fy.frt>0.004?n0(-fy.frt):NIL,'color:var(--crim)')}</tr>
     <tr><td class="l">Non-revenue ${esc(PRODUCTS[PROD].name.toLowerCase())}<div class="amb-table__sub dsm dw4 amb-muted">${NM?`at ${fmt(F.unitCost)}/unit, in the month of the count that found it${Math.abs(NM.pin)>0.009?` &middot; ${units(NM.pin)} the counts do not date sits in the latest`:''}`:'no count states a figure, so the year carries it alone'}</div></td>${NM?col('nrs',1):each(c=>td(c,NIL))}${fyc(Math.abs(fyNrs)>0.004?n0(-fyNrs):NIL,fyNrs>0.004?'color:var(--crim)':'')}</tr>
     ${F.selling>0.009?`<tr><td class="l">Selling and distribution</td>${col('sell',1)}${fyc(n0(-fy.sell),'color:var(--crim)')}</tr>`:''}
     <tr><td class="l">Provision held: debtors${F.wOff>0.009?`<div class="amb-table__sub dsm dw4 amb-muted">${fmt0(F.wOff)} written off, ${fmt0(F.ecl)} loss allowance on open balances</div>`:''}</td>${col('provAR',1)}${fyc(fy.provAR?n0(-fy.provAR):NIL,'color:var(--crim)')}</tr>
     <tr><td class="l">Provision held: supplier default</td>${col('provSup',1)}${fyc(fy.provSup?n0(-fy.provSup):NIL,'color:var(--crim)')}</tr>
-    <tr class="tot"><td class="l">Operating profit</td>${each(c=>td(c,`<b>${n0(net(c.v))}</b>`))}${fyc(`<b>${n0(net(fy))}</b>`)}</tr>
+    <tr class="tot amb-table__subtotal"><td class="l">Operating profit</td>${each(c=>td(c,`<b>${n0(net(c.v))}</b>`))}${fyc(`<b>${n0(net(fy))}</b>`)}</tr>
     ${grp('Cash against it')}
     <tr><td class="l">Collected in cash</td>${col('cash')}${fyc(n0(fy.cash))}</tr>
     <tr><td class="l">Settled in kind</td>${col('inkind')}${fyc(n0(fy.inkind))}</tr>
-    <tr class="tot"><td class="l">Still uncollected<div class="amb-table__sub dsm dw4 amb-muted">on the revenue in this column, not the whole book</div></td>${each(c=>td(c,unc(c.v)))}${fyc(unc(fy))}</tr>
+    <tr class="tot amb-table__subtotal"><td class="l">Still uncollected<div class="amb-table__sub dsm dw4 amb-muted">on the revenue in this column, not the whole book</div></td>${each(c=>td(c,unc(c.v)))}${fyc(unc(fy))}</tr>
     ${grp('Inventory behind it')}
-    <tr class="tot"><td class="l">Closing inventory<div class="amb-table__sub dsm dw4 amb-muted">as at today, not a movement in the period &middot; ${units(currentStock)} at ${fmt(stockCostFor(PROD))}/unit, before freight in</div></td>${cols.map(c=>`<td class="${c.cls}"></td>`).join('')}${fyc(n0(currentStock*stockCostFor(PROD)))}</tr>
+    <tr class="tot amb-table__subtotal"><td class="l">Closing inventory<div class="amb-table__sub dsm dw4 amb-muted">as at today, not a movement in the period &middot; ${units(currentStock)} at ${fmt(stockCostFor(PROD))}/unit, before freight in</div></td>${cols.map(c=>`<td class="${c.cls}"></td>`).join('')}${fyc(n0(currentStock*stockCostFor(PROD)))}</tr>
     <tr><td class="l">Lower of cost and net realisable value</td>${cols.map(c=>`<td class="${c.cls}"></td>`).join('')}${fyc(F.nrvTested?(F.writeDown>0.009?'written down by '+n0(F.writeDown):'cost'):'untested')}</tr>
   </tbody></table>
   ${(all.undated&&all.undated.length)?`<div class="fincap amb-warn"><b>${all.undated.length} order${all.undated.length===1?'':'s'} carrying ${fmt0(all.undated.reduce((a,t)=>a+((+t.total||0)-txPendRM(t)),0))} of revenue ${all.undated.length===1?'is':'are'} held out of this statement, because ${all.undated.length===1?'it has':'they have'} no date and a month is the only key it has.</b> ${all.undated.map(t=>{const n=(+t.total||0)-txPendRM(t);return ID(t.customer)+' '+fmt0(n)+(Math.abs(n-(+t.total||0))>0.005?' of '+fmt0(t.total)+' ordered':'');}).join(', ')}. ${all.undated.length===1?'It counts':'They count'} on Overview, which needs no date, so the two figures differ by exactly this much. Give the row a date and it joins the month it belongs to.</div>`:''}
@@ -19461,9 +19487,9 @@ function tabFinancials(){
     <div class="kpi amb-tile"><div class="l amb-tile__label">CY gross margin</div><div class="v amb-tile__figure">${fmt0(gm(fy))}</div><div class="n amb-tile__delta">${gmp(fy).toFixed(1)}% of revenue, before freight in</div></div>
     <div class="kpi amb-tile r"><div class="l amb-tile__label">Provisions carried</div><div class="v amb-tile__figure">${fmt0(bookAll.provAR+bookAll.provSup)}</div><div class="n amb-tile__delta">debtors ${fmt0(bookAll.provAR)} &middot; supplier ${fmt0(bookAll.provSup)} &middot; whole book, not the FY column</div></div>
   </div>
-  <div class="card amb-pane dmt3"><div class="cardh">The year, by month <span class="sub">revenue and gross margin</span></div><div class="chartbox dh180"><canvas id="finMonthChart"></canvas></div></div>
-  <h2 class="dmt4">Profit and loss, and the cash against it <span class="sub dw4">accrual by order date, pending excluded</span> <span class="rule"></span></h2>
-  <div class="card amb-pane">${pl}</div>
+  <div class="card amb-pane dmt3"><div class="cardh">The year, by month <span class="sub">revenue and gross margin</span></div><div class="chartbox amb-pane dh180"><canvas id="finMonthChart"></canvas></div></div>
+  <h2 class="dmt4">Profit and loss, and the cash against it <span class="sub dw4">accrual by order date, pending excluded</span></h2>
+  <div class="card amb-pane finstmt">${pl}</div>
   ${costPanel()}`;
 }
 
@@ -19824,7 +19850,7 @@ function costPanel(){
   </div>
 
   <h3 class="dmt4">What an order is worth, once the trip is in it <span class="sub dw4">${esc(tier.name)} card</span></h3>
-  <div class="card dmt2"><table class="amb-table"><thead><tr><th class="l dwrap">Size</th><th class="dwrap">${esc(tier.name)} price</th><th class="dwrap">Order earns</th><th class="dwrap">Per unit</th><th class="dwrap">Pays your time to</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="card amb-pane dmt2"><table class="amb-table"><thead><tr><th class="l dwrap">Size</th><th class="dwrap">${esc(tier.name)} price</th><th class="dwrap">Order earns</th><th class="dwrap">Per unit</th><th class="dwrap">Pays your time to</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="insight amb-prose dmt3">${!priced?`<b>No ask on this book yet</b>, so no order has earnings to set a ringgit against.`:`A ringgit more per order ${cS0>0.009?`is ${share(cS0)} a ${units(small)} order&rsquo;s earnings`:`is the whole of what a ${units(small)} order earns`}${both?`, and ${share(cB0)} a ${units(big)} one&rsquo;s, ${ratio} times harder at the small end`:`, and a ${units(big)} one does not cover its own cost`}.`}</div></div></details>`;
 }
 
@@ -19961,14 +19987,14 @@ function tabReceivables(){
      The lead went rather than moving: it restated the .vpill above it and the KPI labels below
      it, twice over, and this branch's card already says nothing is owed either way. */
   if(!openN) return nothingOpen('nothing owed either way, and nothing agreed that has not moved');
-  return `<h2>Customers <span class="rule"></span></h2>
+  return `<h2>Customers</h2>
   ${custN?`<div class="kpis amb-tiles k4 dmt3">
     ${hero('gold','Cash owed to you',fmt0(ar),`${fmt0(arGross)} gross, net of provisioning`)}
     ${hero('r',`${NM} you owe`,units(cSaltUnits),cSaltUnits>0?`worth ${fmt0(cSaltRm)}`:'nothing deferred')}
     ${hero('r','Refunds you owe',otherBook?NIL:fmt0(cRefTot),otherBook||(cRef.length?`${cRef.length} owed back`:'none owed back'))}
     ${hero('','Pending orders',units(cPenUnits),cPenUnits>0?`worth ${fmt0(cPenRm)}`:'none open')}
   </div>
-  <div class="card amb-pane dmt3"><div class="cardh">Ageing against the ladder <span class="sub">gross and what it is realistically worth, aged from the handover</span></div><div class="chartbox dh210"><canvas id="rcAgeChart"></canvas></div></div>
+  <div class="card amb-pane dmt3"><div class="cardh">Ageing against the ladder <span class="sub">gross and what it is realistically worth, aged from the handover</span></div><div class="chartbox amb-pane dh210"><canvas id="rcAgeChart"></canvas></div></div>
   ${sec('Cash owed to you',`advance deliveries: ${nm} out, payment short; aged from the handover &amp; provisioned`,cCash.length,
     `<table class="amb-table"><thead><tr><th class="l">Customer</th><th>Age</th><th>Gross</th><th>Prov.</th><th>Net</th></tr></thead><tbody>${cCashBody}<tr class="tot"><td class="l" colspan="2">Total</td><td>${fmt0(arGross)}</td><td>${NIL}</td><td>${fmt0(ar)}</td></tr></tbody></table>`
     +(writtenOffRM>0.009?`<div class="wooff dmt2 dsm amb-muted">Written off, and out of this table: ${fmt0(writtenOffRM)}, ${[...new Set(sales.filter(s=>prodOf(s)===PROD&&txWrittenOff(s)>0.009).map(s=>ID(s.customer)))].join(', ')}.</div>`:''))}
@@ -19983,7 +20009,7 @@ function tabReceivables(){
 
 `:nothingOpen('nothing owed either way and nothing agreed')}
 
-  <h2 class="dmt6">Suppliers <span class="rule"></span></h2>
+  <h2 class="dmt6">Suppliers</h2>
   ${supN?`<div class="kpis amb-tiles k4 dmt3">
     ${hero('r','Cash you owe',fmt0(sCashTot),sCashTot>0?'bills unpaid':'all lots paid')}
     ${hero('gold',`${NM} they owe you`,units(sSaltUnits),sSaltUnits>0?'in transit':'nothing in transit')}
@@ -22164,6 +22190,11 @@ try{window.addEventListener('resize',()=>{TOK=null;});}catch(e){}
 let REDRAW_T=0;
 function deskRedraw(){if(REDRAW_T)return;REDRAW_T=setTimeout(()=>{REDRAW_T=0;TOK=null;try{chartTheme();}catch(e){}try{render();}catch(e){}},0);}
 try{const mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');if(mq){if(mq.addEventListener)mq.addEventListener('change',deskRedraw);else if(mq.addListener)mq.addListener(deskRedraw);}}catch(e){}
+/* 19 Dec 2026: THE BOOK SWITCH FITS ITS WIDTH. From 960px, where Ambient's rail stands and a column holds them, the books wrap and every
+   one shows with its figure; under it the switch slides. The page is drawn again when a window crosses that width (a tablet turned). */
+const SW_WIDE='(min-width:960px)';
+function swKind(){try{return !window.matchMedia||window.matchMedia(SW_WIDE).matches?'amb-segment--wrap':'amb-segment--slide';}catch(e){return 'amb-segment--wrap';}}
+try{const mq=window.matchMedia&&window.matchMedia(SW_WIDE);if(mq){if(mq.addEventListener)mq.addEventListener('change',deskRedraw);else if(mq.addListener)mq.addListener(deskRedraw);}}catch(e){}
 function tcol(role,a){
   /* each role is Ambient's: the ink and its two quieter steps, the hairline, the grounds, four series in the mood's order, and the
      states for a gain and a loss; the map's quiet steps are the last two series, its names the ink, its states' outline the third ink */
@@ -22180,10 +22211,12 @@ function tcol(role,a){
 }
 /* 19 Dec 2026: A LOG AXIS NAMES ITS 1, 2 AND 5. A log scale draws a tick at every digit, and at the
    chart's 12px words nine names a decade ran into each other (0.6 to 0.9 unit stood on one another
-   at every width). The grid keeps every line; only the 1, the 2 and the 5 of a decade say their size. */
+   at every width). The grid keeps every line; only the 1, the 2 and the 5 of a decade say their size.
+   A tick is the library's own sum, so its digit is read to a millionth and its name to six figures (2.0000000001 is "2 unit"); nought,
+   a figure under it and one that is no number have no decade, and the sum gives them no name of itself. */
 function logUnit(v){
-  const m=Math.round(v/Math.pow(10,Math.floor(Math.log10(v)))*10)/10;
-  return m===1||m===2||m===5?v+' unit':'';
+  const m=v/Math.pow(10,Math.floor(Math.log10(v)+1e-9));
+  return [1,2,5].some(k=>Math.abs(m-k)<1e-6)?(+v.toPrecision(6))+' unit':'';
 }
 /* v281: ONE LOOK FOR EVERY CHART. Set once on the loaded library so all of the desk's
    charts inherit its type, a glass tooltip and the reduced-motion setting, instead of
@@ -22812,7 +22845,7 @@ function approachBoard(S,bm){
     ||'<div class="apsub">Nobody falls due in the next five weeks.</div>';
   const ONCE=8;
   return `<div class="apwrap">
-    <div class="apside">
+    <div class="apside amb-pane">
       <div class="apm">${MON[pS.getUTCMonth()]} &middot; habit held</div>
       <div class="apbig">${P.pct==null?NIL:P.pct+'%'}</div>
       <div class="apsub">${P.due?`<b>${P.met}</b> of ${P.due} due dates met on time`:'no due date fell in it, so there is nothing to score'}</div>
@@ -22825,7 +22858,7 @@ function approachBoard(S,bm){
       <div class="apbig dlg">${units(RS.forecast.d14.use)}</div>
       <div class="apsub">${units(RS.forecast.d14.named)} of it from names due here, against ${units(RS.free)} free${RS.below?`; under the reorder point, so the next lot is ${units(RS.lot?RS.lot.qty:0)}`:''}. Restock on Stock.</div>`:''}
     </div>
-    <div class="apcal">
+    <div class="apcal amb-pane">
       <div class="dflex djsb dabase dgap3 dfwrap dmb2">
         <div class="dsm dw6">${short(TODAY)} to ${short(gE)}</div>
         <div class="dsm amb-muted">${soon.length} due in five weeks &middot; ${dueNow.length} overdue &middot; ${lapsing.length} lapsing &middot; ${chase.length} owe</div>
@@ -23000,7 +23033,7 @@ function tabConcentration(){
   <div class="insight amb-prose dmt3">${read}</div>
   ${owes.length?`<div class="insight amb-prose dmt1 amb-muted">${owes.slice(0,3).map(ID).join(', ')}${owes.length>3?` and ${owes.length-3} more`:''} owe${owes.length===1?'s':''} money; a chase comes before an offer.</div>`:''}
 
-  <h2 class="dmt4">Who to approach next <span class="rule"></span></h2>
+  <h2 class="dmt4">Who to approach next</h2>
   <!-- 28 Sep 2026, s212: the board waited for a customer with two priced orders, so on a book where nobody has a habit yet
        and somebody owes (rice, one order at RM 8) Chase first was out of sight while the split named them. It draws for either. -->
   ${S.approach.filter(r=>r.cad&&r.cad.last).length||S.chase.length?approachBoard(S,bm)
@@ -23008,16 +23041,16 @@ function tabConcentration(){
 
   <div class="dmt4">${crCard}</div>
 
-  <h2 class="dmt4">Their % <span class="rule"></span></h2>
+  <h2 class="dmt4">Their %</h2>
   ${pctLine()}
   ${clientsHabits()}
 
-  <h2 class="dmt4">Where the book leans <span class="rule"></span></h2>
-  <div class="chartbox dh240"><canvas id="ccPareto"></canvas></div>
+  <h2 class="dmt4">Where the book leans</h2>
+  <div class="chartbox amb-pane dh240"><canvas id="ccPareto"></canvas></div>
   <div class="card amb-pane dmt3"><div class="cardh">Revenue against margin <span class="sub">per order across, total revenue as the circle</span></div>
-      <div class="chartbox dh240"><canvas id="ccScatter"></canvas></div></div>
+      <div class="chartbox amb-pane dh240"><canvas id="ccScatter"></canvas></div></div>
 
-  <h2 class="dmt5">The database <span class="sub dw4">every customer, sortable on any column</span> <span class="rule"></span></h2>
+  <h2 class="dmt5">The database <span class="sub dw4">every customer, sortable on any column</span></h2>
   <div class="card amb-pane"><table class="amb-table sortt"><thead><tr><th class="l" onclick="sortConc('id')">Customer${ind('id')}</th><th onclick="sortConc('rev')">Revenue${ind('rev')}</th><th onclick="sortConc('share')">Share${ind('share')}</th><th onclick="sortConc('kg')">Volume${ind('kg')}</th><th onclick="sortConc('margin')">Margin${ind('margin')}</th><th onclick="sortConc('marginpct')">Margin %${ind('marginpct')}</th></tr></thead><tbody>${rows}<tr class="tot"><td class="l">All</td><td>${fmt0(c.revSum)}</td><td>100%</td><td>${units(c.bc.reduce((a,x)=>a+x.kg,0))}</td><td>${fmt0(c.bc.reduce((a,x)=>a+x.margin,0))}</td><td>${(()=>{const M=c.bc.reduce((a,x)=>a+x.margin,0);
       /* v426: THE GUARD AND THE DIVISOR WERE THE SAME SENTINEL, so the guard could never be false.
          c.tot is revSum||1, and c.tot>0 is therefore always true; with no revenue the division is
@@ -23275,12 +23308,12 @@ function resellerCard(r){
      count is already on the summary, so a reader sees how many rows are behind it without
      opening anything. */
   /* 10 Nov 2026: a stream with nothing in it is not drawn; seven folds on the page opened on the one word None */
-  const ledgerSec=(title,q,n,inner)=>n>0?`<details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">${title}</h3> <span class="amb-disclose__line q">${q}</span><span class="amb-chip ct">${n}</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="card">${inner}</div></details>`:'';
+  const ledgerSec=(title,q,n,inner)=>n>0?`<details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">${title}</h3> <span class="amb-disclose__line q">${q}</span><span class="amb-chip ct">${n}</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="card amb-pane">${inner}</div></details>`:'';
   const body=`${rebateLine}
     ${ledgerSec('Buy (R1)','their own purchases',buys.length,`<table class="amb-table"><thead><tr><th class="l">Date</th><th>Qty</th><th>Total</th><th>State</th></tr></thead><tbody>${buyRows}<tr class="tot"><td class="l">Total</td><td></td><td>${fmt0(r.direct)}</td><td></td></tr></tbody></table>`)}
     ${ledgerSec('Resell (R2)','sold on your behalf',resells.length,`<table class="amb-table"><thead><tr><th class="l">Date</th><th>End customer</th><th>Qty</th><th>You received</th><th>State</th></tr></thead><tbody>${resellRows}<tr class="tot"><td class="l" colspan="3">Total</td><td>${fmt0(r.indirect)}</td><td></td></tr></tbody></table>`)}
     ${ledgerSec('Refer (R3)','customers introduced, first order',r.referrals.length,`<table class="amb-table"><thead><tr><th class="l">Referred customer</th><th>First order (R3)</th></tr></thead><tbody>${refRows}<tr class="tot"><td class="l">Total</td><td>${fmt0(r.r3)}</td></tr></tbody></table>`)}`;
-  return `<details class="rcard">${summary}${kpis}${body}</details>`;
+  return `<details class="rcard amb-pane">${summary}${kpis}${body}</details>`;
 }
 function tabNetwork(){
   const ns=networkStats();
@@ -23340,7 +23373,7 @@ function tabNetwork(){
   const cards=ns.map(resellerCard).join('');
   return `<h1>Associates</h1>
   <div class="dsc dsclead">Who brings you business, what they have earned, and what it has been worth.</div>${tree}
-  <h2>Overall <span class="rule"></span></h2>${summary}
+  <h2>Overall</h2>${summary}
   <!-- v401: THE SCHEME IS STUDY, SO IT IS FOLDED. Every word of it is standing: the same
        three streams, the same equation, the same bands, on every render regardless of the
        book. That is the storyboard's tell for documentation rather than a dashboard. Nothing
@@ -23421,8 +23454,8 @@ function tabNetwork(){
   <!-- v401: the caption under this chart is deleted, and like the note under the tree it had
        not rendered since v372: a .dsc with no figure, culled on every render. The chart's own
        legend names the three streams, which is what the caption was for. -->
-  <div class="card amb-pane dmt3"><div class="cardh">What each associate is made of <span class="sub">bought, sold for you, brought you</span></div><div class="chartbox drows${Math.min(40,Math.max(5,ns.length))}"><canvas id="nwPartnerChart"></canvas></div></div>
-  <h2 class="dmt5">Associates <span class="rule"></span></h2>
+  <div class="card amb-pane dmt3"><div class="cardh">What each associate is made of <span class="sub">bought, sold for you, brought you</span></div><div class="chartbox amb-pane drows${Math.min(40,Math.max(5,ns.length))}"><canvas id="nwPartnerChart"></canvas></div></div>
+  <h2 class="dmt5">Associates</h2>
   ${cards}`;
 }
 /* ============ TAB: WORKBENCH (record a transaction + simulators) ============ */
@@ -23859,7 +23892,7 @@ function pinDraw(){
   const box=document.getElementById('pinBox');if(!box)return;
   const L=(Array.isArray(ORD_OPEN)?ORD_OPEN:[]).filter(o=>o&&o.pin&&o.mode==='deliver'&&['placed','acknowledged','ready'].includes(o.status));
   if(!L.length){box.innerHTML='';return;}
-  box.innerHTML=`<div class="card pincard"><div class="cardh">Spots to file <span class="sub">${L.length} shared on an open order</span></div>${ordPinAllLine()}`
+  box.innerHTML=`<div class="card amb-pane pincard"><div class="cardh">Spots to file <span class="sub">${L.length} shared on an open order</span></div>${ordPinAllLine()}`
     +L.map(o=>`<div class="pinrow" data-id="${esc(o.id)}"><b>${o.code?codeOf(o.code):'unmapped'}</b>${ordPinLine(o)}</div>`).join('')+'</div>';
   box.querySelectorAll('button[data-pinfile]').forEach(b=>{b.onclick=()=>ordPinFile(b.dataset.pinfile);});
   box.querySelectorAll('button[data-pinall]').forEach(b=>{b.onclick=()=>{b.disabled=true;ordPinFileAll();};});
@@ -23967,11 +24000,11 @@ function ladderCheck(tiers){
 }
 function tabProductQuote(){
   const P=PRODUCTS[PROD], qt=quoteFor(PROD);
-  if(!qt||!qt.tiers||!qt.tiers.length)return `<h2 class="dmt5">${esc(P.name)} supply <span class="rule"></span></h2>
+  if(!qt||!qt.tiers||!qt.tiers.length)return `<h2 class="dmt5">${esc(P.name)} supply</h2>
     <div class="card amb-pane"><div class="dsc">No supply quote is recorded for ${esc(P.name.toLowerCase())}. Add one to <b>QUOTES</b> and this panel fills in.</div></div>`;
   const L=ladderCheck(qt.tiers), sum=prodSummary(PROD);
   const sups=[...new Set(pPurch(PROD).map(x=>x.supplier))];
-  return `<h2 class="dmt5">${esc(P.name)} supply <span class="tag amb-chip buychip">Buying</span> <span class="sub dw4">${ID(qt.supplier)}, ${esc(qt.quotedOn)}</span> <span class="rule"></span></h2>
+  return `<h2 class="dmt5">${esc(P.name)} supply <span class="tag amb-chip buychip">Buying</span> <span class="sub dw4">${ID(qt.supplier)}, ${esc(qt.quotedOn)}</span></h2>
   <div class="card amb-pane">
     <table class="amb-table"><thead><tr><th class="l">Lot</th><th>Cash</th><th>Rate</th><th class="l">Note</th></tr></thead><tbody>
       ${L.rows.map(r=>{const bad=L.rising.some(x=>x.to.q===r.q),bt=L.beaten.find(b=>b.q===r.q);
@@ -24108,7 +24141,7 @@ function marketPanels(){
   const dy=m.dynamic||null,dDay=(t,n)=>new Date(Date.parse(t+'T00:00:00Z')-n*864e5).toISOString().slice(0,10);
   const days=dy?renderMemo('mkDays|'+PROD+'|'+m.day,()=>{const out=[];for(let i=0;i<14;i++){const t=dDay(m.day,i);if(t<String(m.since))break;out.push(SNAPSHOT_ENGINE.dynamicOf(C,PROD,t));}return out;}):[];
   /* the headline is the day's own quote at 1 unit (marketOf's, Opus's M5), the figure the reason opens with */
-  const card=dy?'<div class="card dmt3" id="mkCard"><div class="cardh">Median today <span class="sub">'+(sw?'demand and stock on':'demand and stock off')+'</span></div>'
+  const card=dy?'<div class="card amb-pane dmt3" id="mkCard"><div class="cardh">Median today <span class="sub">'+(sw?'demand and stock on':'demand and stock off')+'</span></div>'
     +'<div class="mono dlg" id="mkMove">'+(m.quote!=null?fmt(m.quote):NIL)+' <span class="iref">1 unit</span></div>'
     +'<div class="dsc" id="mkWhy">'+esc(SNAPSHOT_ENGINE.marketWhy(m))+'</div>'
     +'<div class="dsc" id="mkScale">1 unit '+fmt(dy.one)+' before rounding. Every size x '+(+dy.f).toFixed(3)+'.</div>'
@@ -24116,7 +24149,7 @@ function marketPanels(){
     +(days.length?'<div class="tblw"><table class="amb-table fintab istmt" id="mkLog"><thead><tr><th class="l">Day</th><th>1 unit, before rounding</th><th>Base</th><th>Demand</th><th>Stock</th></tr></thead><tbody>'
       +days.map(e=>'<tr><td class="l">'+esc(e.day)+'</td><td class="mono">'+fmt(e.one)+'</td><td class="mono">'+fmt(e.base)+'</td><td class="mono">'+(e.on?fmt(e.demand):'off')+'</td><td class="mono">'+(e.on?fmt(e.stock):'off')+'</td></tr>').join('')
       +'</tbody></table></div>':'')+'</div>'
-    :'<div class="card dmt3" id="mkCard"><div class="cardh">Market move <span class="sub">'+(m.before?'starts '+esc(m.since):sw?'switch on':'switch off')+'</span></div>'
+    :'<div class="card amb-pane dmt3" id="mkCard"><div class="cardh">Market move <span class="sub">'+(m.before?'starts '+esc(m.since):sw?'switch on':'switch off')+'</span></div>'
     +'<div class="mono dlg" id="mkMove">'+(on?mkPts(m.k||0):'0')+'</div>'
     +'<div class="dsc" id="mkWhy">'+esc(SNAPSHOT_ENGINE.marketWhy(m))+'</div>'
     +'<div class="dsc">Median at 1 unit: '+(plain!=null?fmt(plain):NIL)+' plain, '+(today!=null?fmt(today):NIL)+' today.</div>'
@@ -24127,7 +24160,7 @@ function marketPanels(){
   const rd=renderMemo('mkReading|'+PROD,()=>SNAPSHOT_ENGINE.priceReading(C,PROD,90))||[];
   const Q=MK_QUOTES&&MK_QUOTES[PROD]?MK_QUOTES[PROD]:null;
   const anchors=((MARKET_BOOK[PROD]&&MARKET_BOOK[PROD].anchors)||[]).filter(a=>a&&a.q!=null);
-  const reading='<div class="card dmt3" id="mkReading"><div class="cardh">Median reading, 90 days <span class="sub">what sold at each size</span></div>'
+  const reading='<div class="card amb-pane dmt3" id="mkReading"><div class="cardh">Median reading, 90 days <span class="sub">what sold at each size</span></div>'
     +(rd.length?'<div class="tblw"><table class="amb-table fintab istmt"><thead><tr><th class="l">Size</th><th>Sales</th><th>Declined</th><th>Usual paid</th><th>Profit-best</th><th>Median</th>'+(Q?'<th>Quotes</th>':'')+'<th scope="col"><span class="amb-vh">Actions</span></th></tr></thead><tbody>'
       +rd.map(r=>{const qq=Q&&Q[String(r.q)];return '<tr data-q="'+r.q+'"><td class="l">'+units(r.q)+'</td><td class="mono">'+r.sales+'</td><td class="mono">'+r.declined+'</td><td class="mono">'+(r.usual!=null?fmt(r.usual):NIL)+'</td><td class="mono">'+(r.best!=null?fmt(r.best):NIL)+'</td><td class="mono">'+(r.median!=null?fmt(r.median):NIL)+'</td>'
         +(Q?'<td class="mono mkq">'+(qq?qq.shown+' shown, '+qq.placed+' placed':NIL)+'</td>':'')
@@ -24137,14 +24170,14 @@ function marketPanels(){
     +'<div class="dsc">A re-anchor is suggested where the profit-best and the Median differ by RM 5 or more over 10 or more sales. It is your tap, never automatic.</div>'
     +(anchors.length?'<ul class="dsc dlist" id="mkAnchors">'+anchors.map(a=>'<li>'+units(a.q)+' anchored at '+fmt(a.price)+(a.from?' from '+esc(a.from):'')+(a.outside?'. <b>Outside the band: '+esc(a.outside.why||'')+'</b>':'')+'</li>').join('')+'</ul>':'')+'</div>';
   const sc=renderMemo('mkScore|'+PROD,()=>SNAPSHOT_ENGINE.marketScore(C,PROD));
-  const score=sc?'<div class="card dmt3" id="mkScore"><div class="cardh">This week <span class="sub">'+esc(sc.from)+' to '+esc(sc.to)+'</span></div>'
+  const score=sc?'<div class="card amb-pane dmt3" id="mkScore"><div class="cardh">This week <span class="sub">'+esc(sc.from)+' to '+esc(sc.to)+'</span></div>'
     +'<table class="amb-table fintab istmt"><tbody>'
     +'<tr><td class="l">Margin a day</td><td class="mono">'+fmt(sc.margin)+' <span class="iref">against '+fmt(sc.prior)+' over the eight weeks before</span></td></tr>'
     +'<tr><td class="l">Orders</td><td class="mono">'+sc.orders+'</td></tr>'
     +'<tr><td class="l">New buyers</td><td class="mono">'+sc.newBuyers+'</td></tr>'
     +'<tr><td class="l">Regulars won back</td><td class="mono">'+sc.wonBack+'</td></tr>'
     +'<tr><td class="l">'+(dy?(String(sc.from)>=String(m.since)?'What the scale added':'What the move and the scale added'):'What the move added')+'</td><td class="mono">'+fmt(sc.added)+' <span class="iref">estimate</span></td></tr></tbody></table></div>':'';
-  const rep='<details class="card dmt3" id="mkReplay"'+(mkRepOpen?' open':'')+' ontoggle="mkRepToggle(this)"><summary class="tapsum dtap">Replay</summary>'
+  const rep='<details class="card amb-pane dmt3" id="mkReplay"'+(mkRepOpen?' open':'')+' ontoggle="mkRepToggle(this)"><summary class="tapsum dtap">Replay</summary>'
     +'<div class="dsc">'+(dy?'The Median replayed':'The move replayed')+' on today’s cost and posts, day by day, beside what was paid at 1 unit.</div><div id="mkRepBody">'+(mkRepOpen?mkRepBody():'')+'</div></details>';
   return card+reading+score+rep;
 }
@@ -24174,7 +24207,7 @@ function testPanel(){
   const now=t?'RM '+Math.abs(t.rm)+(t.rm>0?' up':' down')+' at '+units(t.q)+', week '+t.week+' of '+t.weeks:'No test today';
   const est=!rd||rd.up.days<7||rd.down.days<7,tag=est?' <span class="iref est">estimate</span>':'';
   const row=(lab,x)=>'<tr><td class="l">'+lab+'</td><td class="mono">'+(x.ordersDay!=null?x.ordersDay:NIL)+tag+'</td><td class="mono">'+(x.marginDay!=null?fmt(x.marginDay):NIL)+tag+'</td><td class="mono">'+x.days+'</td></tr>';
-  return '<div class="card dmt3" id="ckTest"><div class="cardh">Price test <span class="sub">'+units(+T.q)+' alone, RM '+(+T.rm)+' up and down by the week</span></div>'
+  return '<div class="card amb-pane dmt3" id="ckTest"><div class="cardh">Price test <span class="sub">'+units(+T.q)+' alone, RM '+(+T.rm)+' up and down by the week</span></div>'
     +'<div class="mono dlg" id="ckTestNow">'+now+'</div>'
     +(rd?'<div class="tblw"><table class="amb-table fintab istmt" id="ckTestRead"><thead><tr><th class="l">Weeks</th><th>Orders a day</th><th>Margin a day</th><th>Days measured</th></tr></thead><tbody>'
       +row('Up',rd.up)+row('Down',rd.down)+'</tbody></table></div>':'')
@@ -24189,7 +24222,7 @@ function calendarPanel(){
     if(x.passed)return '<li>'+head+(x.lift!=null?'<span class="mono">'+ckPct(x.lift)+'</span> units a day against the 28 days before':'no sales in the 28 days before to measure against')+'</li>';
     const sg=x.suggest;
     return '<li>'+head+'coming'+(sg?', measured '+x.measured+' times: hold '+sg.hold+' units; '+(sg.move?'a +'+Math.round(sg.move*100)+' move':'no move')+' is his to switch':(x.measured?', measured '+x.measured+(x.measured===1?' time':' times'):''))+'</li>';}).join('');
-  return '<div class="card dmt3" id="ckCal"><div class="cardh">Calendar <span class="sub">his marks and what each lifted</span></div>'
+  return '<div class="card amb-pane dmt3" id="ckCal"><div class="cardh">Calendar <span class="sub">his marks and what each lifted</span></div>'
     +(L.length?'<ul class="dsc dlist" id="ckCalList">'+li+'</ul>':'<div class="dsc" id="ckCalNone">No marks yet.</div>')
     +'<div class="dsc" id="ckCalNote">A suggestion comes once a name has passed twice, and it is information only: nothing moves until he switches it.</div>'
     +'<div class="dmt2">'+adminLink('shop/calendar','Add or remove marks')+'</div></div>';
@@ -24201,13 +24234,13 @@ function clientsHabits(){
   const C=snapCtx(),nb=renderMemo('ckNew|'+PROD,()=>SNAPSHOT_ENGINE.newBuyers(C,PROD)),hs=renderMemo('ckHab|'+PROD,()=>SNAPSHOT_ENGINE.habits(C,PROD))||[];
   if(!nb&&!hs.length)return '';
   const tot=nb?nb.weeks.reduce((t,w)=>t+w.count,0):0;
-  const buyers=nb?'<div class="card" id="ckBuyers"><div class="cardh">New buyers <span class="sub">first orders by week, eight weeks</span></div>'
+  const buyers=nb?'<div class="card amb-pane" id="ckBuyers"><div class="cardh">New buyers <span class="sub">first orders by week, eight weeks</span></div>'
     +'<div class="dsc" id="ckBuyersLine">'+tot+' new in eight weeks, '+nb.mean+' a week.'+(nb.thin?' <b>Thin: each of the last two weeks ran under half that.</b>':'')+'</div>'
     +'<div class="tblw"><table class="amb-table fintab istmt"><thead><tr><th class="l">Week from</th><th>New</th><th>Through an associate</th><th>Came back</th></tr></thead><tbody>'
     +nb.weeks.map(w=>'<tr><td class="l">'+ckDay(w.from)+'</td><td class="mono">'+w.count+'</td><td class="mono">'+w.introduced+'</td><td class="mono">'+w.back+'</td></tr>').join('')
     +'</tbody></table></div></div>':'';
   const need=hs.filter(h=>h.state==='due'||h.state==='late'||h.state==='lapsed');
-  const habit='<div class="card dmt3" id="ckHabits"><div class="cardh">Regulars <span class="sub">due, late or lapsed, '+hs.length+(hs.length===1?' regular':' regulars')+' in all</span></div>'
+  const habit='<div class="card amb-pane dmt3" id="ckHabits"><div class="cardh">Regulars <span class="sub">due, late or lapsed, '+hs.length+(hs.length===1?' regular':' regulars')+' in all</span></div>'
     +(need.length?'<div class="tblw"><table class="amb-table fintab istmt"><thead><tr><th class="l">Customer</th><th>State</th><th>Days since</th><th>Usual gap</th><th>A month</th><th scope="col"><span class="amb-vh">Actions</span></th></tr></thead><tbody>'
       +need.slice(0,12).map(h=>'<tr data-c="'+esc(h.code)+'"><td class="l">'+esc(h.code)+'</td><td>'+h.state+'</td><td class="mono">'+h.since+'</td><td class="mono">'+h.gap+' d</td><td class="mono">'+fmt(h.margin30)+'</td><td>'+adminLink('acct/'+encodeURIComponent(h.code),'Account')+'</td></tr>').join('')
       +'</tbody></table></div>'+(need.length>12?'<div class="dsc" id="ckHabMore">'+(need.length-12)+' more, furthest first.</div>':''):'<div class="dsc" id="ckHabNone">Nobody is due, late or lapsed.</div>')+'</div>';
@@ -24216,7 +24249,7 @@ function clientsHabits(){
 function pbCard(){
   const who=roster.filter(id=>!id.startsWith('S'));
   const sizes=shownSizes(PROD).slice().sort((a,b)=>a-b);
-  return `<div class="card dmt3" id="pbCard">
+  return `<div class="card amb-pane dmt3" id="pbCard">
     <div class="cardh">Print a board <span class="sub">the mark, the figures, the username and a QR to his page</span></div>
     <div class="dsc">Choose the customer, tick the sizes, then Print, or save it as JPG, PDF or HTML; on the phone the share sheet offers Save Image and Save to Files. The sheet is the crystal, one line per size, his username and a QR that opens his own statements page. The prices are their own: on salt the Median Price lifted by their %, set on Salt Admin; on the other books the board; never under the Floor. The same list their statement page shows. Copy as text puts the same lines and the link on the clipboard.</div>
     <div class="dflex dgap2 dfwrap dac dmt2">
@@ -24531,7 +24564,7 @@ function tabPricing(){
   </div>
 
   <h2 class="dmt4">The board <span class="sub dw4">${driftBook(PROD)?'the Floor, the Median Price a stranger is quoted, and the Ceiling; a customer&rsquo;s % lifts the Median Price towards the Ceiling'
-    :TIER_RULE[PROD]?'the Floor, the one price for everybody, and the Ceiling':'one ladder, tapered at the rate the supplier tapers'}</span> <span class="rule"></span></h2>
+    :TIER_RULE[PROD]?'the Floor, the one price for everybody, and the Ceiling':'one ladder, tapered at the rate the supplier tapers'}</span></h2>
   ${(()=>{const tb=tierBoard();
     /* ============ THE ASK SAYS WHICH FLOOR IT CLEARS (v381) ============
        THE BOARD HAS BEEN PRINTING ASKS THAT DO NOT CLEAR THEIR OWN FLOOR, IN BLACK, WITH
@@ -24710,7 +24743,7 @@ function tabPricing(){
        both books, override on and off. The order is now sim, then lock, then live, so the
        state that changes what you are looking at is the one that shows. */
     const chip=c.sim?`<span class="tag amb-chip prov">Simulated</span>`:c.locked?`<span class="tag amb-chip paid">Frozen</span>`:`<span class="tag amb-chip def">Live</span>`;
-    return `<h2 class="dmt5">What a unit costs, and what it returns ${chip} <span class="sub dw4">${c.sim?'an override is in force':c.locked?`held since ${LK.lock.lockedOn}`:'moves with the lot'}</span> <span class="rule"></span></h2>
+    return `<h2 class="dmt5">What a unit costs, and what it returns ${chip} <span class="sub dw4">${c.sim?'an override is in force':c.locked?`held since ${LK.lock.lockedOn}`:'moves with the lot'}</span></h2>
     <div class="card amb-pane"><table class="amb-table fintab istmt"><tbody>
       <!-- round 5, his call 2: the figure is the trailing 30-day average now, and this caption
            still said "the highest live quote tier", which the figure was not even before (with a
@@ -24793,10 +24826,10 @@ function tabPricing(){
     </tbody></table>
     <div class="dsc dmt2">The markup is struck on cogs and the margin on the cost to serve, which is why they are different numbers.${R.wanted&&isFinite(R.wanted)&&Math.abs(R.wanted-R.price)>0.5?` The retired engine would have asked ${fmt0(R.wanted)}.`:''}</div>`;})()}</div>`;})()}
 
-  <h2 class="dmt5">The book, measured <span class="sub dw4">what the ladder has achieved, which sets no price</span> <span class="rule"></span></h2>
+  <h2 class="dmt5">The book, measured <span class="sub dw4">what the ladder has achieved, which sets no price</span></h2>
   <div class="two">
-    <div class="chartbox"><canvas id="pxShapeChart"></canvas></div>
-    <div class="chartbox"><canvas id="pxTimeChart"></canvas></div>
+    <div class="chartbox amb-pane"><canvas id="pxShapeChart"></canvas></div>
+    <div class="chartbox amb-pane"><canvas id="pxTimeChart"></canvas></div>
   </div>
   ${(()=>{const MC=marginCurve(),LD=ladderFor(PROD);
     /* round 5 pointed this fold at the book's own ladder and declared LD in the NEIGHBOURING
@@ -24876,7 +24909,7 @@ function tabPricing(){
     <div class="card amb-pane dmt3"><div class="cardh">What the book has actually earned <span class="sub">every priced order, by band</span></div>
     <table class="amb-table"><thead><tr><th class="l">Band</th><th>Orders</th><th>Unit</th><th>Realised</th><th>Profit/unit on lot cost</th><th>Profit/unit to replace</th><th>Profit to replace</th><th>Flag</th></tr></thead><tbody>${bandRows}</tbody></table>
     <div class="dsc dmt2"><b>Two costs, two questions.</b> <b>Lot cost</b> is what that ${PRODUCTS[PROD].name.toLowerCase()} actually cost, and it judges a trade already done. <b>Replacement</b> is what the next unit costs including shrinkage, and it is the only basis for deciding whether to do it again. A trade can be profitable on the first and a loss on the second, and on this book several are.</div></div>
-    <div class="chartbox dmt3"><canvas id="pxEarnChart"></canvas></div>`;})()}
+    <div class="chartbox amb-pane dmt3"><canvas id="pxEarnChart"></canvas></div>`;})()}
 
   </details>
   <details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Wholesale under review</h3> <span class="amb-disclose__line q">is a bulk unit worth more than a small one</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
@@ -24898,9 +24931,9 @@ function tabPricing(){
       return {m,rate:+rate.toFixed(2),total:Math.round(rate*AT/5)*5,
         vsMed:pxHistory(AT).med?+((rate-pxHistory(AT).med)/pxHistory(AT).med*100).toFixed(0):null};});
     const h=pxHistory(AT);
-    if(!(C.unitsEx>0.009))return `<div class="pend"><h3>Above ${units(PRICE.retailTo)}, nothing has been sold <span class="cd">no trade</span></h3>
+    if(!(C.unitsEx>0.009))return `<div class="pend amb-pane"><h3>Above ${units(PRICE.retailTo)}, nothing has been sold <span class="cd">no trade</span></h3>
       <div class="dsc">${C.n?`The only lot${C.n===1?'':'s'} above ${units(PRICE.retailTo)} on this book ${C.n===1?'is':'are'} marked a one-off, so there is nothing here to read as a wholesale rate.`:`No lot above ${units(PRICE.retailTo)} has ever been sold on this book, so there is no wholesale margin to review. The board still quotes those sizes; nobody has taken one.`}</div></div>`;
-    return `<div class="pend def"><h3>Above ${units(PRICE.retailTo)}, the book has earned nothing <span class="cd crim">${fmt(C.pkEffEx)}/unit</span></h3>
+    return `<div class="pend amb-pane def"><h3>Above ${units(PRICE.retailTo)}, the book has earned nothing <span class="cd crim">${fmt(C.pkEffEx)}/unit</span></h3>
     <div class="dsc">${nOff>0?`Stripping ${nOff===1?'one lot marked a one-off':`${nOff} lots marked one-offs`}, t`:'T'}he desk has sold <b>${C.nEx} lot${C.nEx===1?'':'s'}</b> above ${units(PRICE.retailTo)}, <b>${units(C.unitsEx)}</b> for <b>${fmt0(C.rmEx)}</b>, at <b>${fmt(C.perUnitEx)}/unit</b> against an effective cost of <b>${fmt(C.eff)}</b>. That is <b>${fmt0(C.profEffEx)}</b> of profit on ${units(C.unitsEx)}, or ${fmt(C.pkEffEx)} a unit. ${C.losers.length?`<b>${C.losers.length===1?'One of those lots is':`${C.losers.length} of those lots are`} below replacement cost outright</b>: ${C.losers.map(r=>`${ID(r.id)} ${units(r.q)} at ${fmt(r.perUnit)} (${fmt(r.pkEff)}/unit)`).join(', ')}.`:''}
     <br><br><b>It is not the price that broke it, it is the shrinkage.</b> The same ${units(C.unitsEx)} valued at the bare ${fmt(C.repl)} replacement rate, with no shrinkage carried, earns <b>${fmt0(C.profNoShrink)}</b>, or ${fmt(C.pkNoShrink)} a unit. Wholesale has no margin cushion, so it is the first thing a ${(pxCost().shrink*100).toFixed(1)}% leak destroys.</div></div>
 
@@ -25001,8 +25034,8 @@ function tabPricing(){
   <details class="obsec amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Price response</h3> <span class="amb-disclose__line q">what has sold at each price</span><svg class="amb-icon amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>
   <div class="dsc dmb2">What you have actually sold at each price. Volume tells you where the business really sits; revenue tells you which price is carrying it. Prices are grouped to the nearest ringgit, and the axis lists only the prices you have traded at, so the gaps are not to scale.</div>
   <div class="two">
-    <div class="chartbox"><canvas id="priceQtyChart"></canvas></div>
-    <div class="chartbox"><canvas id="priceRevChart"></canvas></div>
+    <div class="chartbox amb-pane"><canvas id="priceQtyChart"></canvas></div>
+    <div class="chartbox amb-pane"><canvas id="priceRevChart"></canvas></div>
   </div>
   <div class="dmt3">${priceNote()}</div>
   </details>
@@ -25928,8 +25961,10 @@ function perProduct(builder,opts){
   const fig={}; ids.forEach(pr=>{if(opts.head){PROD=pr;recompute();fig[pr]=opts.head();}else fig[pr]=fmt0(prodSummary(pr).rev);});
   /* 17 DEC 2026, THE MOVE TO AMBIENT, THE DESK (K4; the plan's "Places and pages"): the switch is Ambient's wrapping segment, each book an
      option holding its kind chip (the book's hue on the dot, his A11) and its figure, the one shown pressed; the book's heading is
-     Ambient's section heading carrying the same chip. setProdView sets the one book in view, as before. */
-  const sw=ids.length<2?'':`<div class="prodsw amb-segment amb-segment--slide" role="group" aria-label="Book">${ids.map(pr=>`<button type="button" class="amb-segment__opt${pr===shown?' live':''}" aria-pressed="${pr===shown}" data-show="${pr}" onclick="setProdView('${pr}')">${bookChip(pr)}<span class="pv">${fig[pr]}</span></button>`).join('')}</div>`;
+     Ambient's section heading carrying the same chip. setProdView sets the one book in view, as before.
+     19 Dec 2026, the Desk's redesign: from 960px it stays the wrapping segment, every book and its figure on the page; on a phone, where
+     seven books made five rows before the page began, it is Ambient's sliding segment, one row a thumb slides (swKind). */
+  const sw=ids.length<2?'':`<div class="prodsw amb-segment ${swKind()}" role="group" aria-label="Book">${ids.map(pr=>`<button type="button" class="amb-segment__opt${pr===shown?' live':''}" aria-pressed="${pr===shown}" data-show="${pr}" onclick="setProdView('${pr}')">${bookChip(pr)}<span class="pv">${fig[pr]}</span></button>`).join('')}</div>`;
   PROD=shown; recompute();
   const out=sw+`<div class="prodblock" data-prod="${shown}"><h2 class="prodhd amb-section">${bookChip(shown)}`
     +(opts.sub?`<span class="amb-section__note">${opts.sub()}</span>`:'')
@@ -26051,7 +26086,7 @@ function consoCashBlock(){
     <div class="kpi amb-tile r"><div class="l amb-tile__label">Supplier bills unpaid</div><div class="v amb-tile__figure">${fmt0(cf.billsOut)}</div><div class="n amb-tile__delta">${cf.billsOut>0.009?(cf.refundsOut>0.009?`and ${fmt0(cf.refundsOut)} of refunds on top`:'no refunds on top'):(cf.refundsOut>0.009?`every lot paid for; ${fmt0(cf.refundsOut)} of refunds still owed`:'every lot paid for')}</div></div>
     <div class="kpi amb-tile ${R.supplierPct&&R.supplierPct>3?'r':''}"><div class="l amb-tile__label">Lost to suppliers</div><div class="v amb-tile__figure">${R.supplierPct==null?NIL:R.supplierPct+'%'}</div><div class="n amb-tile__delta">${fmt0(R.supplierLostRM)} of ${fmt0(R.supplierSpentRM)} paid out</div></div>
   </div>
-  <div class="card dmt3"><table class="amb-table"><thead><tr><th class="l">Line</th><th>RM</th><th class="l">What it is</th></tr></thead><tbody>
+  <div class="card amb-pane dmt3"><table class="amb-table"><thead><tr><th class="l">Line</th><th>RM</th><th class="l">What it is</th></tr></thead><tbody>
     <tr><td class="l">Cash in from sales</td><td class="mono">${fmt0(cf.inRM)}</td><td class="l">every ringgit actually received, set-offs excluded</td></tr>
     <tr><td class="l">Cash out for inventory</td><td class="mono">${fmt0(-cf.outRM)}</td><td class="l">paid to suppliers, including the lot that never arrived</td></tr>
     ${cf.inj>0.009?`<tr><td class="l">Money you put in</td><td class="mono">${fmt0(cf.inj)}</td><td class="l">injections recorded in cashAdjust</td></tr>`:''}
@@ -26159,8 +26194,8 @@ function whatIfCard(){
   const full=P.lots.length>=12;   /* planGet keeps twelve: at twelve the page stops taking more, rather than dropping one unsaid */
   const quick=ids.map(p=>`<button type="button" class="vbtn amb-pill amb-pill--sm amb-pill--quiet" onclick="planLotQuick('${p}')"${full?' disabled':''}>+ ${esc(PRODUCTS[p].name)} ${units(D[p].qty)}</button>`).join('');
   const rows=P.lots.map((l,i)=>`<tr><td class="l">${tag(l.prod)}</td><td class="mono">${units(l.qty)}</td><td class="mono">${fmt(l.rate)}</td><td class="mono">${fmt0(l.qty*l.rate)}</td><td class="l">${l.day===0?'today':iso(l.day)}</td><td><button type="button" class="ubtn amb-pill amb-pill--sm amb-pill--quiet" aria-label="Remove this what-if lot" onclick="planLotDrop(${i})">Remove</button></td></tr>`).join('');
-  return `<h2 class="dmt4">What if you buy <span class="sub dw4">a lot you are thinking of; nothing is booked</span> <span class="rule"></span></h2>
-  <div class="card" id="whatIf">
+  return `<h2 class="dmt4">What if you buy <span class="sub dw4">a lot you are thinking of; nothing is booked</span></h2>
+  <div class="card amb-pane" id="whatIf">
     <div class="dsc dmb2" id="wiLead">Each book's next lot as its restock plan sizes it, one tap; or any lot below.</div>
     <div class="dflex dfwrap dgap2 dac">${quick}</div>
     <div class="dflex dfwrap dgap2 daend dmt3">
@@ -26204,7 +26239,7 @@ function monthAhead(){
   const line=(l,x,y,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="l">${l}</td><td class="mono">${x}</td><td class="mono">${y}</td></tr>`;
   const even=(P.run>0&&b.perOrder>0)?Math.ceil(P.run/b.perOrder):null;
   return consoHd('Month ahead')
-    +`<div class="card" id="monthAhead">
+    +`<div class="card amb-pane" id="monthAhead">
     <div class="dsc dmb3" id="maLead">The next 30 days if each book keeps its measured daily rate, at the last 60 days' price a unit and today's replacement cost. An estimate, kept on this device; it prices and books nothing.</div>
     <div class="amb-fields" role="group" aria-label="Plan the month">
       ${step('dem',10,-50,50,'Demand')}
@@ -26224,7 +26259,7 @@ function monthAhead(){
       :`<div class="dsc dmt2" id="maHint">Type what the business costs to run each month and the table says what is left, and how many orders cover it.</div>`}
   </div>`;
 }
-const builders={today:()=>tabToday()+tabPlans(),forward:tabForward,sourcing:()=>{const b=perProduct(tabSourcing,{skipEmpty:true});return srcHead()+(b||'<div class="card"><div class="insight amb-prose">No purchases or sales on any book yet, so there is nothing to source against.</div></div>');},analysis:()=>anaHead()+perProduct(tabAnalysis),map:tabMap,overview:tabOverview,inventory:()=>invHead()+perProduct(tabInventory,{head:()=>units(currentStock)+' on hand'}),financials:()=>consoBlock()+consoCashBlock()+monthAhead()+perProduct(tabFinancials),ledger:tabLedger,concentration:tabConcentration,network:tabNetwork,receivables:()=>consoOrderBlock()+perProduct(tabReceivables),pricing:()=>pxHead()+perProduct(tabPricing)};
+const builders={today:()=>tabToday()+tabPlans(),forward:tabForward,sourcing:()=>{const b=perProduct(tabSourcing,{skipEmpty:true});return srcHead()+(b||'<div class="card amb-pane"><div class="insight amb-prose">No purchases or sales on any book yet, so there is nothing to source against.</div></div>');},analysis:()=>anaHead()+perProduct(tabAnalysis),map:tabMap,overview:tabOverview,inventory:()=>invHead()+perProduct(tabInventory,{head:()=>units(currentStock)+' on hand'}),financials:()=>consoBlock()+consoCashBlock()+monthAhead()+perProduct(tabFinancials),ledger:tabLedger,concentration:tabConcentration,network:tabNetwork,receivables:()=>consoOrderBlock()+perProduct(tabReceivables),pricing:()=>pxHead()+perProduct(tabPricing)};
 /* ============ SEVEN VIEWS OVER FIFTEEN TABS (v341, move 4 of the rebuild) ============
    The fifteen tabs were fifteen reports stacked: a megabyte to open for one figure, with the
    method prose standing open on every one. A view leads with one tab open, folds that tab's
