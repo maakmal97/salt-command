@@ -916,6 +916,7 @@ export const EN = {
   "msg.new": "New",
   "msg.sending": "Sending",
   "msg.sent": "Sent",
+  "msg.seen": "Seen",   /* chat step 2b (19 Dec 2026): a line of theirs he has had on screen */
   "msg.failed": "Not sent",
   "msg.h": "Messages",
   "msg.aria": "Messages on this order",

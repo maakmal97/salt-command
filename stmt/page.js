@@ -4350,8 +4350,8 @@ const CLIENT_JS = `
   function oToPay(o){ return Math.max(0,+(dueOf(o)-oClaimed(o)-oAcct(o)).toFixed(2)); }
   function oOwes(o){ return oPayable(o)&&oToPay(o)>0.004; }
   function oDay(iso,L){ try{ return dmyOf(klBits(iso),L); }catch(e){ return ''; } }
-  /* A REPLY WAITS until this device has shown it: the moment of his last line seen, per order, kept here and
-     nowhere else, because there are no read receipts. The store's first moment stands for everything a closed
+  /* A REPLY WAITS until this device has shown it: the moment of his last line seen, per order, kept here, each device its
+     own (the book's seen, chat step 2b, is what puts Seen under his line on Salt Admin, never this). The store's first moment stands for everything a closed
      order said before this device ever looked, or the first open after this shipped put every old thank-you
      under Needs you. Order ids only, never the username; where the browser keeps nothing, it lasts the visit. Log out
      takes it with the rest, so the next account on this phone starts its own; an account open for a visit over one
@@ -4372,7 +4372,10 @@ const CLIENT_JS = `
   /* shown means drawn open on a tab that is showing, by a tap on its row or a banner; his read-only view marks
      nothing. An order a desk opened by itself is not shown in this sense: the order form stands above it, so its
      thread can be a screen below the fold, and a tap on its row marks it. */
-  function seeIt(o){ if(view||!o||pOrder.hidden||draft.oAuto) return; var l=hisLast(o); if(!l) return; var s=seenGet(); if((s.o[o.id]||'')>=l) return; s.o[o.id]=l; seenPut(s); drawHome(); }
+  function seeIt(o){ if(view||!o||pOrder.hidden||draft.oAuto) return; var l=hisLast(o); if(!l) return;
+    /* chat step 2b: and the book is told they have seen his lines on it (seenTell, in the messages below) */
+    seenTell(o.id,'/orders/'+encodeURIComponent(o.id)+'/seen',{},l,o.seen&&o.seen.customer,function(b){ if(b.order) oPut(b.order); });
+    var s=seenGet(); if((s.o[o.id]||'')>=l) return; s.o[o.id]=l; seenPut(s); drawHome(); }
   function oNeeds(o){ return oOwes(o)||replyWaiting(o); }
   function oWhy(o){
     var b=[];
@@ -4917,7 +4920,8 @@ const CLIENT_JS = `
     return oFolded(o,'oDet',tw('od.h'),null,box);
   }
   /* ---- S5 5.4 (24 Sep 2026): THE MESSAGES, on the system's Bubble and thread. Their lines stand right with where
-     each one is: Sending, Sent (stored, never read: there are no read receipts), or, lost on the way, Not sent with
+     each one is: Sending, Sent (stored, one tick), Seen (two ticks, once his Salt Admin has had it on screen: his "Accept all four" of
+     19 Dec 2026, seen ticks both ways, chat step 2b), or, lost on the way, Not sent with
      Tap to try again, which carries the line's own id, so a line that did arrive is not recorded twice. His stand left, marked New
      until this device has shown them. The composer is a form, so Return sends; the line typed is kept per order
      until it goes, and the box is emptied the moment it does, the line then living in its bubble. ---- */
@@ -4934,6 +4938,18 @@ const CLIENT_JS = `
      the page is open at a time (ambient.js), kept in draft.lineOpen so a redraw opens it again and gives the focus back. A reply
      carries the line's id alone (re), and the book takes the quoted words from its own copy of the conversation. ---- */
   function lidOf(m){ return (m&&m.by==='desk'?'d':'c')+':'+String((m&&m.at)||''); }
+  /* ---- CHAT STEP 2b (19 Dec 2026, his "Accept all four": seen ticks shown both ways): A LINE OF THEIRS IS SEEN once his Salt Admin has
+     had it on screen, read off the conversation's seen, the moment of their newest line he has seen (stmt/orders.js seenUpto); Sent until
+     then. And the book is told THEY HAVE SEEN his lines where this device marks its own New (seeIt, thSeen: never on his read-only view),
+     with the lines on screen and the page showing, once a conversation at a time; a failure says nothing and is tried at the next draw. ---- */
+  function seenBy(doc,side,m){ return String((doc&&doc.seen&&doc.seen[side])||'')>=String((m&&m.at)||'')?'seen':'sent'; }
+  var seenBusy=null, seenSent=null;
+  function seenTell(key,path,body,upto,mine,done){
+    seenBusy=seenBusy||{}; seenSent=seenSent||{};
+    if(document.hidden||!upto||String(mine||'')>=upto||seenBusy[key]||String(seenSent[key]||'')>=upto) return;
+    seenBusy[key]=1;
+    api(path,body).then(function(r){ delete seenBusy[key]; if(r&&r.body&&r.body.ok){ seenSent[key]=upto; done(r.body); } },function(){ delete seenBusy[key]; });
+  }
   function dayKey(iso){ try{ var p=klBits(iso); return p.year+'-'+('0'+p.month).slice(-2)+'-'+p.day; }catch(e){ return ''; } }
   /* the time alone under a line, its day standing over it */
   function clock(iso){ try{ var p=klBits(iso); return p.hour+':'+p.minute; }catch(e){ return ''; } }
@@ -4996,7 +5012,7 @@ const CLIENT_JS = `
     var s=pOrder.querySelector('.oscreen[data-order="'+conv+'"]'), st=s&&s.querySelector('[data-said]'); if(st){ st.textContent=t; st.hidden=false; }
   }
   /* a line of the thread, the system's Message: its quote first where it answers a line, its words, then who and when, then where it is (Sending,
-     Sent, Not sent); never read or seen. His line, new to this device, says so in a chip. A line that has landed (ln.m, in its conversation ln.conv)
+     Sent with one tick, Seen with two, Not sent; Ambient 0.7.61). His line, new to this device, says so in a chip. A line that has landed (ln.m, in its conversation ln.conv)
      opens Reply and Copy, except on his read-only view; a line still on its way (ln.re) shows the quote it carries */
   function bubble(side,text,meta,state,isNew,ln){
     var b=el('li','amb-msg'+(side==='mine'?' amb-msg--mine':'')+(state==='failed'?' is-error':'')), opens=!!(ln&&ln.m&&ln.conv&&!view);
@@ -5006,7 +5022,12 @@ const CLIENT_JS = `
     b.appendChild(t);
     var m=el('p','amb-msg__meta'); m.appendChild(el('span',null,meta));
     if(isNew) m.appendChild(el('span','amb-chip',tw('msg.new')));
-    if(state) m.appendChild(el('span','amb-msg__state',tw({sending:'msg.sending',sent:'msg.sent',failed:'msg.failed'}[state])));
+    if(state){
+      var st=el('span','amb-msg__state'+(state==='seen'?' is-seen':''));
+      if(state==='seen'||state==='sent') st.appendChild(ambIcon(state==='seen'?'checks':'check'));
+      st.appendChild(document.createTextNode(tw({sending:'msg.sending',sent:'msg.sent',seen:'msg.seen',failed:'msg.failed'}[state])));
+      m.appendChild(st);
+    }
     b.appendChild(m);
     if(opens) lineActs(b,t,ln);
     return b;
@@ -5017,7 +5038,7 @@ const CLIENT_JS = `
     var items=[];
     msgs.forEach(function(m,i){
       var his=m.by==='desk';
-      items.push({at:m.at, li:bubble(his?'theirs':'mine',m.text||'',tw(his?'msg.reply':'msg.you',{t:Dd(clock,m.at)}),his?'':'sent',his&&!view&&typeof since==='string'&&String(m.at)>since,{m:m, conv:o.id, i:i})});
+      items.push({at:m.at, li:bubble(his?'theirs':'mine',m.text||'',tw(his?'msg.reply':'msg.you',{t:Dd(clock,m.at)}),his?'':seenBy(o,'desk',m),his&&!view&&typeof since==='string'&&String(m.at)>since,{m:m, conv:o.id, i:i})});
     });
     out.forEach(function(x){
       var b=bubble('mine',x.t,tw('msg.you',{t:Dd(clock,x.at)}),x.state,false,{re:x.re});
@@ -6752,12 +6773,15 @@ const CLIENT_JS = `
   var TH_MS=__THPOLL__, thread={at:null,msgs:[]}, thOut=[], thTimer=null, thFrom=null, thFromId='hThread', thN=0, thWhy='', thSig='';
   var thSheetEl=document.getElementById('thSheet'), thLog=document.getElementById('thLog'),
       thBody=document.getElementById('thBody'), thForm=document.getElementById('thForm'), thIn=document.getElementById('thIn'), thSaid=document.getElementById('thSaid');
-  function thPut(t){ thread=t&&Array.isArray(t.msgs)?{at:t.at||null,msgs:t.msgs}:{at:null,msgs:[]}; }
+  function thPut(t){ thread=t&&Array.isArray(t.msgs)?Object.assign({at:t.at||null,msgs:t.msgs},t.seen?{seen:t.seen}:{}):{at:null,msgs:[]}; }
   function thHis(){ var m=thread.msgs.filter(function(x){ return x.by==='desk'; }); return m.length?String(m[m.length-1].at||''):''; }
   /* the seen mark is this account's on this phone: an order's id is its own, but every account has a thread */
   function thKey(){ return 'thread:'+user; }
   function thWaiting(){ var l=thHis(); return !view&&!!session&&!!l&&l>(seenGet().o[thKey()]||''); }
-  function thSeen(){ var l=thHis(); if(!l||view) return; var s=seenGet(); if((s.o[thKey()]||'')>=l) return; s.o[thKey()]=l; seenPut(s); }
+  function thSeen(){ var l=thHis(); if(!l||view) return;
+    /* chat step 2b: the book is told they have seen his lines, under an id the fixture of a practice account needs; the next read brings its mark */
+    seenTell('thread','/thread',{seen:true,rid:mintRid()},l,thread.seen&&thread.seen.customer,function(){});
+    var s=seenGet(); if((s.o[thKey()]||'')>=l) return; s.o[thKey()]=l; seenPut(s); }
   function thSame(w){ return thread.msgs.filter(function(m){ return m.by==='customer'&&oWords(m.text)===w; }).length; }
   function thLanded(){ for(var i=thOut.length-1;i>=0;i--) if(thSame(thOut[i].w)>thOut[i].n) thOut.splice(i,1); return thOut; }
   /* the row that opens it, on Home under its heading and on Account: the last line, theirs or ours, and New on a reply */
@@ -6816,7 +6840,7 @@ const CLIENT_JS = `
   function thLines(force){
     if(!thLog) return;
     /* today's day is read too, so Today turns to Yesterday at the first draw after midnight (chat step 2a) */
-    var out=thLanded(), since=draft.thSince, sig=JSON.stringify([thread.msgs,out.map(function(x){ return [x.t,x.state,x.why,x.re&&x.re.id]; }),thWhy,since,dayKey(new Date().toISOString())]);
+    var out=thLanded(), since=draft.thSince, sig=JSON.stringify([thread.msgs,thread.seen&&thread.seen.desk||'',out.map(function(x){ return [x.t,x.state,x.why,x.re&&x.re.id]; }),thWhy,since,dayKey(new Date().toISOString())]);
     if(!force&&sig===thSig) return;
     thSig=sig;
     var foot=!thBody||thBody.scrollHeight-thBody.scrollTop-thBody.clientHeight<48, kf=lineFocus(thLog), items=[];
@@ -6824,7 +6848,7 @@ const CLIENT_JS = `
     if(!thread.msgs.length&&!out.length) thLog.appendChild(el('li','amb-muted thempty',tw('th.empty')));
     thread.msgs.forEach(function(m,i){
       var his=m.by==='desk';
-      items.push({at:m.at, li:bubble(his?'theirs':'mine',m.text||'',tw(his?'msg.reply':'msg.you',{t:Dd(clock,m.at)}),his?'':'sent',his&&typeof since==='string'&&String(m.at)>since,{m:m, conv:'thread', i:i})});
+      items.push({at:m.at, li:bubble(his?'theirs':'mine',m.text||'',tw(his?'msg.reply':'msg.you',{t:Dd(clock,m.at)}),his?'':seenBy(thread,'desk',m),his&&typeof since==='string'&&String(m.at)>since,{m:m, conv:'thread', i:i})});
     });
     out.forEach(function(x){
       var b=bubble('mine',x.t,tw('msg.you',{t:Dd(clock,x.at)}),x.state,false,{re:x.re});
