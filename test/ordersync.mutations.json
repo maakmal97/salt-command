@@ -54,6 +54,18 @@
   "replace": "import { drainOutbox } from \"./outbox.js\";\nimport { OrderBook as OB2 } from \"./ob/orderbook.js\";\n"
  },
  {
+  "name": "O6 the Book imports a second copy",
+  "file": "src/book.js",
+  "find": "import { orderTableHashes } from \"./backup.js\";\n",
+  "replace": "import { orderTableHashes } from \"./backup.js\";\nimport { wakeOwner as W2 } from \"./ob/push.js\";\n"
+ },
+ {
+  "name": "O6 the Book imports no copy",
+  "file": "src/book.js",
+  "find": "import { OrderBook, ORDER_TABLES, DUMP_KIND } from \"./ob/orderbook.js\";\n",
+  "replace": ""
+ },
+ {
   "name": "O7 the stylesheet's sync leaves src/ob/ behind",
   "file": "tools/stmt-style.mjs",
   "find": "    console.log(\"wrote src/ob/ from stmt/: \" + orderSync().length + \" files\");\n",
