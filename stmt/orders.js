@@ -898,9 +898,10 @@ const reviewing = (o, at) => !!(o && o.reviewed && o.reviewedAt && Date.parse(at
 /* 19 Dec 2026 (his pick "Build 1 to 3" of the redundant steps review, item 2): HANDED OVER AND PAID, IN ONE STEP. The Desk books it as ONE Fulfilment
    carrying the cash and the units (engine/stages.mjs handPaidTap), its own entry, so here it is three events the order book writes in one transaction:
    the handover of every unit, the cash, and the ledger's mark of the goods moved to the whole size (the cash event moves the mark of the money itself),
-   so the reconcile owes no move for goods the Fulfilment already carries. Only exactly that: the whole size handed over with units still to go, exactly
-   what is owed paid, no claim of theirs waiting, and no handover on its way to the book (what the order holds and what the ledger was told agree), since
-   the mark would swallow it. Anything else is the two moves, each with its own rules. Their one wake is the cash's, complete (wakes). */
+   so the reconcile owes no move for goods the Fulfilment already carries. Only exactly that: the whole size handed over with nothing out before, told
+   or not (the mark would swallow an untold one, and the entry adds its units beside a told one), exactly what is owed paid and no claim of theirs
+   waiting. Anything else is the two moves, each with its own rules. Their one wake is the cash's, complete (wakes). The Desk sends it under Salt
+   Admin's request id, kept on the first event, so a lost answer asked again is answered once. */
 function decideHandPaid(order, body, at) {
   const h = body.handover, c = body.cash, q = order.queued || {};
   if (!PAYABLE.includes(order.status)) return { error: "nothing is handed over and paid on an order that is " + order.status, status: 409 };
@@ -908,7 +909,8 @@ function decideHandPaid(order, body, at) {
     return { error: "handed over and paid is every unit and the cash, nothing else", status: 400 };
   if (!isNum(h.units) || Math.abs(h.units - (+order.qty)) > 0.0004) return { error: "handed over and paid hands over all " + order.qty + " units ordered", status: 400 };
   if (!((+order.qty) - (+order.moved || 0) > 0.0004)) return { error: "every unit is handed over already", status: 409 };
-  if (Math.abs((+order.moved || 0) - (+q.moved || 0)) > 0.0004) return { error: "a handover is still on its way to the book: record the cash on its own", status: 409 };
+  /* the review of 19 Dec 2026 (M1): only before any unit is handed over, told or not, as the Desk's handPaidTap: its entry adds the units to the row */
+  if ((+order.moved || 0) > 0.0004 || (+q.moved || 0) > 0.0004) return { error: "part of this order is handed over already: record the rest as a handover, then the cash", status: 409 };
   if (claimWaits(order) || claimedOf(order) > 0.004) return { error: "a payment they say they sent waits on this order: answer it first, Received or Not found", status: 409 };
   const due = dueOf(order);
   if (!(due > 0.004) || !isNum(c.amount) || Math.abs(c.amount - due) > 0.004) return { error: "handed over and paid takes exactly the " + Math.max(0, due).toFixed(2) + " owed", status: 409 };
