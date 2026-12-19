@@ -484,7 +484,8 @@ export class OrderBook {
             if (!previous) return { ok: false, error: "No such acceptance order.", status: 404 };
             const decision = decideDesk(previous, a.pointAt !== undefined ? Object.assign({}, a.body, { pointAt: a.pointAt }) : a.body, at);
             if (decision.error) return no(decision, decision.status || 400);
-            order = decision.none ? previous : applyEvent(previous, decision.ev).order;
+            /* 19 Dec 2026: a move of several events (handed over and paid) folds each in turn, as the book's desk move writes them */
+            order = decision.none ? previous : (decision.evs || [decision.ev]).reduce((o, ev) => applyEvent(o, ev).order, previous);
             doc.orders[doc.orders.findIndex((o) => o.id === a.id)] = order;
           } else if (a.actor === "pjoin") {
             /* a join on an example pool: the book's own decidePoolJoin, the order and the join written together into this fixture */
@@ -748,6 +749,19 @@ export class OrderBook {
       const d = decideDesk(order, a.pointAt !== undefined ? Object.assign({}, body, { pointAt: a.pointAt }) : body, at);
       if (d.error) return { ok: false, error: d.error, status: d.status || 400, ...(d.code ? { code: d.code } : {}) };
       if (d.none) return { ok: true, order, none: true };
+      /* 19 Dec 2026 (handed over and paid, decideHandPaid): a move of several events lands whole in one transaction, the request id on its first, and
+         says the newest wake of them (the cash's: complete), so the customer hears one thing */
+      if (d.evs) {
+        let out = null, wake = null;
+        this.state.storage.transactionSync(() => {
+          d.evs.forEach((ev, i) => {
+            if (i === 0 && rd) ev.request = request;
+            out = this.append(i === 0 ? rd : null, u, id, ev, out ? out.order : order, true);
+            if (out.wake) wake = out.wake;
+          });
+        });
+        return Object.assign(out, { wake });
+      }
       if (rd) d.ev.request = request;
       return this.append(d.ev.kind === "fix" ? fx : rd, u, id, d.ev, order);
     }
