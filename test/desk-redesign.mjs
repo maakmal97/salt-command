@@ -94,8 +94,10 @@ export async function run({ ok }) {
     ok(sizes.length >= 30 && sizes.every((n) => n >= 12), "R2.2 no chart states a size under Ambient's 12px floor: " + J([sizes.length, sizes.filter((n) => n < 12)]));
 
     /* R3 */
-    /* the review's L4: a tick the library works out is a float (2.0000000001 is a 2, and reads "2 unit"), and one just off (1.04) is no name */
-    const ticks = [0.1, 0.2, 0.3, 0.5, 0.6, 0.9, 1, 2, 3, 5, 7, 10, 20, 50, 90, 100, 2.0000000001, 0.5000000001, 1.04, 0, -1, NaN, Infinity].map((v) => String(w.logUnit(v)));
+    /* the review's L4: a tick the library works out is a float (a 2 with a ten-billionth of dust on it is a 2, and reads "2 unit"), and one
+       just off (1.04) is no name. The dust is written as a sum: the suite refuses a run of ten digits in a tracked file */
+    const DUST = 1e-10;
+    const ticks = [0.1, 0.2, 0.3, 0.5, 0.6, 0.9, 1, 2, 3, 5, 7, 10, 20, 50, 90, 100, 2 + DUST, 0.5 + DUST, 1.04, 0, -1, NaN, Infinity].map((v) => String(w.logUnit(v)));
     ok(J(ticks) === J(["0.1 unit", "0.2 unit", "", "0.5 unit", "", "", "1 unit", "2 unit", "", "5 unit", "", "10 unit", "20 unit", "50 unit", "", "100 unit", "2 unit", "0.5 unit", "", "", "", "", ""]),
       "R3.1 a log axis names the 1, the 2 and the 5 of each decade and no other tick, a float's dust aside: " + J(ticks));
     const logs = [...script.matchAll(/\{type:'logarithmic'[^\n]*/g)].map((x) => /^\{type:'logarithmic',grid:\{[^{}]*\},ticks:\{[^{}]*callback:logUnit[^{}]*\}/.test(x[0]));
@@ -181,9 +183,14 @@ export async function run({ ok }) {
     ok(ruled.length === 0 && !/<span class="rule">/.test(m) && all("h2").length >= 20, "R11.4 a heading carries no rule beside it, drawn or hidden: " + J([all("h2").length, ruled.map(say).slice(0, 3)]));
 
     /* R12: the review's Mediums on words */
-    const scope = of(".pscope"), metric = drawn.map.querySelector(".mapmetric");
-    ok(/flex-wrap:wrap/.test(scope) && !/overflow/.test(scope) && !!metric && metric.classList.contains("dfwrap"),
-      "R12.1 Coverage's other books and its measure wrap on a phone, none cut at the page's edge: " + J([scope, metric && metric.className]));
+    /* the row wraps, and so does the run of other books inside it: with six other books that run is 668px on one line, and a run that cannot
+       shrink or wrap stood 302px past a 390px screen (measured 19 Dec 2026, after rice's variants joined the books). A rule that keeps the
+       run on one line, by any selector, is refused, so the old shared rule cannot come back unseen */
+    const scope = of(".pscope"), others = of(".pbadgeo"), metric = drawn.map.querySelector(".mapmetric");
+    const oneLine = rules.filter((r) => r.sel.split(",").some((x) => /\.pbadgeo$/.test(x.trim())) && /flex:none|flex-wrap:nowrap|white-space:nowrap|flex-shrink:0/.test(r.body)).map((r) => r.sel);
+    ok(/flex-wrap:wrap/.test(scope) && !/overflow/.test(scope) && /flex-wrap:wrap/.test(others) && /min-width:0/.test(others) && oneLine.length === 0
+      && !!metric && metric.classList.contains("dfwrap"),
+      "R12.1 Coverage's other books and its measure wrap on a phone, none cut at the page's edge: " + J([scope, others, oneLine, metric && metric.className]));
     const toned = rules.filter((r) => /color:/.test(";" + r.body.replace(/[a-z-]+-color:/g, "")) && r.sel.split(",").some((x) => /(^|\s)(h2|h3|\.cardh) \.sub$/.test(x.trim()) || /^\.pend \.cd$/.test(x.trim()))).map((r) => r.sel);
     ok(toned.length === 0 && /color:var\(--amb-ink-2\)/.test(of(":where(h2,h3,.cardh) .sub")) && /color:var\(--amb-ink\)/.test(of(":where(.pend) .cd")),
       "R12.2 a qualifier's own colour weighs nothing, so a tone on it (a warning beside a heading, a default's day) is drawn: " + J([toned, of(":where(h2,h3,.cardh) .sub"), of(":where(.pend) .cd")]));
