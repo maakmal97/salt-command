@@ -58,6 +58,12 @@ measurement of the desk.
   `stmt/orderbook.js` and every sibling it imports (`words.js`, `sw.js`, `statement-css.js` among them, so every Ambient release
   that reaches the site layer too): a change to any of them needs `node tools/ordersync.mjs --sync` then `npm run build`, moves
   `public/rev.json`, and runs the desk's Actions chain as a version, however Counter-only it is.
+- **Every order test runs twice** (One Object M3, 19 Dec 2026). `node tools/door-run.mjs` runs each section that builds an order
+  book through `test/orderbook-harness.mjs` again with `test/door-register.mjs` loaded, which hands the harness the Desk's Book
+  behind `OrdersDoor` (`test/door-book.mjs`); CI's job `door` runs it beside job `tests` on every change but Notes alone (about 90 s on three shards in
+  the cloud container). A change to the order book, the Book's order routes or the door is checked by it as well as by `npm test`. A
+  check that fails there by design is named in `test/door-differs.json` with its reason; the list is exact, so a fix that makes a
+  named check pass again takes its entry out in the same change.
 - **A finding expires when its branch moves.** Quote the commit you measured; re-run any
   "uncovered" claim, a peer's or your own, on current HEAD, assertions included. `git log -S
   "<assertion text>" -- test/verify.mjs` names the commit an assertion arrived in.
