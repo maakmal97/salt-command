@@ -35,7 +35,7 @@ import { TEST_USERS } from "../stmt/testusers.js";
 import { reasonOf, outsideBand, bandRefusal, markOf, markOk } from "../engine/oneoff.mjs";
 import { expectFault } from "../engine/expect.mjs";
 import { rm, chargeOf, priceOf, advanceOf, acceptEntry, siteTwins, twinCandidates, klDate, onFault, dayOf, onLive, tripOf, tripLines, floorRefusal, ackRowWanted, stageAgainst, redateWanted, jobEntry, againEntry, keyGivenBack,
-  handoverTap, receivedTap, cashTap, restateTap, lowerTap, pastRoom, againRoomOrder, claimRows, claimOrderFlight, claimEntry,
+  handoverTap, receivedTap, cashTap, handPaidTap, restateTap, lowerTap, pastRoom, againRoomOrder, claimRows, claimOrderFlight, claimEntry,
   stageAt, keyAfter, closedKey, ledgerKeyOf, partyOnBook, bucketFor, termsFromRow, settledFromRow, rowOut, rowFor, ridLive, rowKeyFor, holdStale } from "../engine/stages.mjs";
 export { orderKeyFor, partyOnBook, ledgerKeyOf, pendingEntry, payEntry, claimEntry, handoverEntry, redateFrom, closeEntry, closedKey, cancelEntry,
   amendEntry, stageAt, advanceOf, claimOrderFlight, rowFor } from "../engine/stages.mjs";
@@ -1522,6 +1522,16 @@ export async function cashOrder(env, id, body, by, now, mirror) {
   return stageTap(env, id, body, by, now, "cash", (o, at) => cashTap(o, at, body, { rej, room }), mirror);
 }
 
+/** 19 Dec 2026 (his pick "Build 1 to 3" of the redundant steps review, item 2): POST /orders/<id>/handpaid {amount, qty}: HANDED OVER AND PAID, IN ONE
+ *  TAP. Every unit still to go out handed over and exactly what is owed taken in cash, booked as ONE Fulfilment carrying both (engine/stages.mjs
+ *  handPaidTap), his yes filed at the cash stage, since it is the desk's own payment entry like Cash received's (a rejected one is offered again
+ *  as a cash). The site hears both in one step and wakes them once (decideHandPaid). Any other figure is the two taps. */
+export async function handPaidOrder(env, id, body, by, now, mirror) {
+  mirror = mirror || (env.SALT_LEDGER ? bookOnce(env.SALT_LEDGER) : null);   /* the room's read and the tap's are one */
+  const room = env.SALT_LEDGER ? await rowRoom(env.SALT_LEDGER, "SELL", undefined, mirror) : null;
+  return stageTap(env, id, body, by, now, "cash", (o, at) => handPaidTap(o, at, body, { room }), mirror);
+}
+
 /** 07 Dec 2026 (his answer A27): POST /_internal/maker/orders/<id>/hold {rid}: whether Salt Admin's cash hold on this order, kept on one device under
  *  the cash's own request id, is stale (engine/stages.mjs holdStale): the order closed and no money on its way by any road. Read only, as a preview
  *  is: it writes nothing to D1, KV or the Book, books nothing and moves no money; the device forgets its hold only on { stale: true }. The book is read
@@ -1540,9 +1550,9 @@ export async function holdOrder(env, id, body, mirror) {
     const way = await paysOnWay(db, "SELL", boundOf(book));
     const room = await rowRoom(db, "SELL", way, mirror);
     const live = !!(await db.prepare("SELECT 1 AS one FROM preapproval WHERE order_id=?1 AND stage IN ('pay','cash') AND status IN ('waiting','differs') LIMIT 1").bind(id).first());
-    /* the cash's own record, read by the one key makerOrderOnce keeps it under (src/maker-request.js), and only a cash's */
+    /* the cash's own record, read by the one key makerOrderOnce keeps it under (src/maker-request.js), and only a cash's (or, since 19 Dec 2026, a handed over and paid's, whose hold is a cash hold) */
     const rec = await db.prepare("SELECT operation,response FROM maker_request WHERE id=?1").bind(orderRequestId(body.rid)).first();
-    const v = holdStale(f.order, { room, named: way.some((e) => e && e.orderId === id), live, request: rec && rec.operation === orderOperation("cash") ? rec : null });
+    const v = holdStale(f.order, { room, named: way.some((e) => e && e.orderId === id), live, request: rec && [orderOperation("cash"), orderOperation("handpaid")].includes(rec.operation) ? rec : null });
     return v.stale ? { ok: true, stale: true, recorded: v.recorded } : Object.assign({ ok: false }, v);
   } catch (e) { return unread; }
 }

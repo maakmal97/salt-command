@@ -160,7 +160,7 @@ async function deskCall(env, path, method, body) {
     || /^\/_internal\/maker\/drafts\/[^/]+\/(approve|reject)$/.test(path) && method === "POST"
     || path === "/_internal/maker/drafts/decide-many" && method === "POST"
     || /^\/_internal\/maker\/queue\/[^/]+\/withdraw$/.test(path) && method === "POST"
-    || /^\/_internal\/maker\/orders\/[0-9]{14}-[a-z0-9]{1,8}\/(preview|accept|offer|withdraw|handed|cash|received|again|notfound|move|restate|hold)$/.test(path) && method === "POST"
+    || /^\/_internal\/maker\/orders\/[0-9]{14}-[a-z0-9]{1,8}\/(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate|hold)$/.test(path) && method === "POST"
     || (path === "/_internal/maker/order-again" || path === "/_internal/maker/words" || path === "/_internal/maker/fixture-check") && method === "POST";
   if (!allowed) throw new Error("That Desk maker operation is not available.");
   const response = await env.DESK_MAKER.fetch(new Request("https://desk" + path, {
@@ -374,7 +374,7 @@ async function digestOf(value) {
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 const EXAMPLE_FIELDS = { preview: ["delivery", "total", "slot", "prepay"], accept: ["delivery", "total", "slot", "prepay", "rwd", "hash", "rid"],
-  offer: ["delivery", "total", "slot", "hash", "rid"], withdraw: ["rid"], handed: ["qty", "close", "rid"], cash: ["amount", "rid"], received: ["amount", "claim", "rid"], hold: ["rid"] };
+  offer: ["delivery", "total", "slot", "hash", "rid"], withdraw: ["rid"], handed: ["qty", "close", "rid"], cash: ["amount", "rid"], handpaid: ["amount", "qty", "rid"], received: ["amount", "claim", "rid"], hold: ["rid"] };
 const OFFER_MS = 48 * 3600e3;
 async function exampleAction(env, id, action, body) {
   if (action === "again") return json({ ok: false, error: "An example order has no rejected row to offer again." }, 409);
@@ -435,6 +435,8 @@ async function exampleAction(env, id, action, body) {
     if (seen) return seen;
     if (action === "withdraw") move = { withdraw: true };
     if (action === "cash") move = { cash: { amount: body.amount } };
+    /* 19 Dec 2026: handed over and paid, the order book's own one step (decideHandPaid), which holds every unit and exactly what is owed */
+    if (action === "handpaid") move = { handover: { units: body.qty, mode: o.mode }, cash: { amount: body.amount } };
     if (action === "handed") {
       if (typeof body.qty !== "number") return json({ ok: false, error: "Say how many units were handed over." }, 400);
       const closing = body.close === true && body.qty < +o.qty - 0.004;
@@ -528,7 +530,7 @@ function internalOperation(path) {
   if (path === "/all/maker/drafts/decide-many") return { kind: "decide-many" };
   const dm = /^\/all\/maker\/drafts\/([^/]+)\/(approve|reject)$/.exec(path);
   if (dm) return { kind: "draft-decision", id: dm[1], decision: dm[2] };
-  const om = /^\/all\/maker\/orders\/([0-9]{14}-[a-z0-9]{1,8})\/(preview|accept|offer|withdraw|handed|cash|received|again|hold)$/.exec(path);
+  const om = /^\/all\/maker\/orders\/([0-9]{14}-[a-z0-9]{1,8})\/(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|hold)$/.exec(path);
   if (om) return { kind: "order-action", id: om[1], action: om[2] };
   const mm = /^\/all\/maker\/orders\/([0-9]{14}-[a-z0-9]{1,8})\/(move|notfound|restate|lower)$/.exec(path);
   if (mm) return { kind: "order-move", id: mm[1], action: mm[2] };
