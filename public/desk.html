@@ -220,7 +220,7 @@ document.addEventListener('visibilitychange',function(){
    seconds while the desk was on screen, each post a drafter run over the whole book. A desk that
    cannot answer the question still posts, because a post is idempotent. An emptied queue whose change
    is owed (qDirty) posts too (08 Dec 2026), or a Discard of its last entry made with no signal never reaches the Worker. */
-var SALT_BUILD_ID="6f4f9041aa421b02";
+var SALT_BUILD_ID="c8499f1c91c32ef8";
 var SALT_REV_MS=10000;
 /* THE WAKE. sw.js posts {salt:'wake'} to every desk it controls when a push lands, and this page decides what to read.
    One refresh a burst: a tick's pushes (the customer's act, then its drafted row) land within about three seconds, so
@@ -14843,7 +14843,7 @@ const quoteFor=p=>QUOTES[p||PROD]||null;
    carried 479 entries for one. master/changelog.json holds every entry ever written and is the record.
    A bump REPLACES this entry (tools/fold.mjs does), the one it replaces being in the changelog
    already, because the gate refuses a master whose version the changelog lacks. */
-const evolution=[{"v":"v1633","d":"19 Dec 2026","t":"ONE CHAT A CUSTOMER","n":["<b>One chat a customer.</b> Messages lists each customer once. Their messages and every order's conversation are one chat, in time order, each order's line tagged with its reference.","<b>The box answers where they last wrote.</b> Answer on moves it to their messages or another of their orders, keeping your words. Reply on Needs you, or from their account, opens their messages.","<b>What waits, at a glance.</b> Each row counts their lines that wait beside Reply, and its age and words are the line that waits. The Customers count is the customers who wait.","<b>Search.</b> The field over the list finds a chat by code, order reference or words said; a row shows the line that matched.","<b>Every line has its day and time.</b> Scrolled up, a Newest pill counts their lines that land and takes you to the newest.","<b>No reply needed clears the chat.</b> It marks every conversation of theirs that waits, the one the box answers first.","<b>Customers see no change.</b> Salt Counter is as it was."]}];
+const evolution=[{"v":"v1634","d":"19 Dec 2026","t":"EVERY NOTIFICATION OPENS THE PART IT IS ABOUT, ON SALT ADMIN AND THE COUNTER","n":["<b>A CUSTOMER'S LINE OPENS WHERE IT WAS WRITTEN.</b> On Salt Admin, a notification that a customer wrote on an order now opens that order's conversation in Customers, Messages, with the box ready to answer. A notification that names no order opens the newest line waiting on you there, an account's thread or an order's conversation.","<b>SALT ADMIN, EACH KIND TO ITS ORDER.</b> A new order opens its card, a payment they say they sent opens the card at Money received, a cancellation opens it under Ended, a rating under Done, and their yes or no to your price opens the order. With no order named, each opens its part of Orders, Rows to approve opens Approve, and Something needs you opens Needs you. In Needs you, two payments on one order open at Money received.","<b>THE COUNTER, EACH KIND TO ITS PART.</b> A customer's notification about an order now opens it at the part it is about: your line at the newest line, How was your order? at the rating, your figure or a window to agree at the part they answer, and a payment, a payment due or a change at the Bill. The map of every notification is docs/map-notifications.html."]}];
 /* The version is a LITERAL here, deliberately. deskctl.py finds it by matching
    v:'vNNN' in the source, so writing it as a variable made `stamp` record a version
    of None and broke the one command that proves which copy is current. Bump this
@@ -15014,7 +15014,7 @@ function wavgFor(pr){
   return _wavgMemo[P]=(kg>0?rm/kg:0);
 }
 /* Stamp of the last push, for version control. Update on every push. */
-const LAST_UPDATED='19 Dec 2026, 07:53 KL';
+const LAST_UPDATED='19 Dec 2026, 08:43 KL';
 /* Everything queued at or before this instant has been committed to the ledger above.
    The desk drops those entries on load, so the queue empties itself once this file is
    refreshed and nothing can be booked twice. Set on every commit. */
