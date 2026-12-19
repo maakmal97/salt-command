@@ -292,5 +292,11 @@
   "file": "stmt/owner.js",
   "find": "makerMove(order,{status:'ready',mode:'collect',point:only},",
   "replace": "makerMove(order,{status:'ready',mode:'collect'},"
+ },
+ {
+  "name": "the one-point tap says no point (19 Dec 2026, item 3)",
+  "file": "stmt/owner.js",
+  "find": "'Order marked ready to collect at Point '+only+'.'); return; }",
+  "replace": "'Order marked ready to collect.'); return; }"
  }
 ]

@@ -5292,7 +5292,7 @@ export const OWNER_JS = `
   function makerAskKey(order,kind){ return 'order:'+order.id+':'+kind; }
   function makerAskTag(order,btn,kind){ btn.setAttribute('data-yn',makerAskKey(order,kind)); return btn; }
   /* COUNTER BATCH A: WHICH POINT. Ready to collect and Change point open the page's Sheet over his points (the test accounts' own on an
-     example order), the one used last first, one 44px button each; a tap sends the move under its own request id, so another point is
+     example order; since 19 Dec 2026 a Ready with one point on the list sends it in the tap, below), the one used last first, one 44px button each; a tap sends the move under its own request id, so another point is
      another move. With no point on the list, the Sheet says where to add one and sends nothing. */
   function pointLast(code){
     var at='';
@@ -6399,7 +6399,7 @@ export const OWNER_JS = `
     if(main==='Paid'){ openOrder(e.id); var pb=document.querySelector('#makerReview [data-act="order.paid"][data-key="'+e.id+'"]'); if(pb) paidOpen(o,pb); return; }
     /* 2 Nov 2026: the box stands in view on the card, so Message opens the order at it */
     if(main==='Message'){ openOrderChat(e.id,true); return; }   /* 17 Dec 2026: Message answers the order in Messages, its box in focus */
-    /* Agree reads its figures on the card; a collection is made ready at one of his points, chosen on the card's Sheet; two payments are read on the card */
+    /* Agree reads its figures on the card; a collection is made ready at one of his points, chosen on the card's Sheet where he has two or more; two payments are read on the card */
     /* 28 Oct 2026 (Fable): a claim past what is owed is Already recorded, which books nothing; it is answered on the card, its Sheet saying so beside Not found */
     if(main==='Agree'||main==='Offer'||(main==='Ready'&&o.mode!=='deliver')||(main==='Received'&&(ordPays(o).length!==1||payOnBook(o,ordPays(o)[0])))){ openOrder(e.id); return; }
     ordAsk[e.id]=main; ordRowRedraw(e);
@@ -7390,7 +7390,7 @@ export const OWNER_JS = `
         [['collect','Ready to collect'],['deliver','Ready to deliver']].forEach(function(m){
           var mine=(order.mode||'collect')===m[0];
           var b=makerButton(mine?lead:stageRows,[m[1],'order.ready-'+m[0]],function(){
-            /* Counter Batch A (his answer of 18 Oct 2026): a collection is ready at one of his points, chosen on a Sheet */
+            /* Counter Batch A (his answer of 18 Oct 2026): a collection is ready at one of his points, chosen on a Sheet (with one point, sent in the tap: pointPick) */
             if(m[0]==='collect'){ pointPick(order,b,'ready'); return; }
             makerMove(order,{status:'ready',mode:m[0]},'Order marked '+m[1].toLowerCase()+'.');
           },mine);
