@@ -49987,6 +49987,11 @@ await (async () => {
   await (await import("./admin-cust-chat.mjs")).run({ ok, pageWork });
 })();
 
+section("18 Dec 2026: Salt Admin's Messages, one chat a customer, its box answering where they last wrote");
+await (async () => {
+  await (await import("./admin-chat-one.mjs")).run({ ok, pageWork });
+})();
+
 
 section("Salt Admin Customers P7: a book is its tag and how many, the associates cards on a phone and a plain table wide (26 Oct 2026)");
 await (async () => {
