@@ -139,7 +139,7 @@ export async function run({ ok }) {
   const loan = +w.eval("loanDrawUnits()");
   const B = jj("({sales:sales,purchases:purchases,opening:PROD_OPENING,statedStockBy:statedStockBy,statedStock:STATED_STOCK,supplierReceivable:typeof supplierReceivable!=='undefined'?supplierReceivable:null,"
     + "counts:COUNTS,selfUseLog:selfUseLog,quotes:QUOTES,priceSet:PRICE_SET,costRule:COST_RULE,defaultProd:DEFAULT_PROD,roster:roster,partners:partners,tierOf:TIER_OF,prodOrder:PROD_ORDER})");
-  B.loanDrawUnits = () => loan;
+  B.loanUnits = loan;
   const today = new Date(w.eval("TODAY.getTime()"));
   const RR = (await import("./salt-rule-legacy.mjs")).withLegacySalt(RULES_MOD);   /* 28 Nov 2026: the records read against salt's rule as it stood then */
   const base = SNAPSHOT_ENGINE.pricing(B, RR, today).salt;
@@ -151,7 +151,7 @@ export async function run({ ok }) {
     return { customer: code, qty, total, cash: total, date: d, deliveredQty: qty, deliveredOn: d, paidOn: paid, handover: "collected", cost: 58, rid: code + "-" + i };
   });
   const people = { "CZ9-ON": [5, 1.0, 0], "CZ9-PO": [5, 1.2, 0, 2], "CZ9-LA": [5, 1.0, 10], "CZ9-LP": [5, 1.2, 10], "CZ9-FW": [2, 1.5, 0], "CZ9-LO": [5, 0.9, 0], "CZ9-GD": [12, 1.0, 0] };
-  const B2 = JSON.parse(JSON.stringify(B)); B2.loanDrawUnits = () => loan;
+  const B2 = JSON.parse(JSON.stringify(B));
   for (const [code, [count, mult, late, qty]] of Object.entries(people)) { B2.roster.push(code); B2.sales.push(...rows(code, count, mult, late, qty)); }
   const withPeople = SNAPSHOT_ENGINE.pricing(B2, RR, today).salt;
   const cardsOf = (id) => JSON.stringify(withPeople.cards[id]);
@@ -161,7 +161,7 @@ export async function run({ ok }) {
   ok(withPeople.drift === undefined && base.drift === undefined && typeof withPeople.lift === "object" && typeof withPeople.suggest === "object",
     "the snapshot's map is \`lift\` and the engine's suggestion \`suggest\`; no \`drift\` is carried, so an old reader finds nothing and falls back to the board");
   /* a held figure past the band (-1.7, an old drift's range and more) is not a %, and reads as none; a held 20% prices */
-  const held = (v) => { const Bh = JSON.parse(JSON.stringify(B2)); Bh.loanDrawUnits = () => loan; Bh.tierOf = { ...Bh.tierOf, "CZ9-ON": { salt: v } }; return SNAPSHOT_ENGINE.pricing(Bh, RR, today).salt; };
+  const held = (v) => { const Bh = JSON.parse(JSON.stringify(B2)); Bh.tierOf = { ...Bh.tierOf, "CZ9-ON": { salt: v } }; return SNAPSHOT_ENGINE.pricing(Bh, RR, today).salt; };
   const old = held(-1.7), h20 = held(0.2);
   ok(JSON.stringify(old.cards["CZ9-ON"]) === cardsOf("CZ9-ON") && (old.lift || {})["CZ9-ON"] === 0
     && (h20.lift || {})["CZ9-ON"] === 0.2 && h20.cards["CZ9-ON"].every(([q, x]) => x === E.quoteAt(q, Kb, Pb, 0.2)) && h20.cards["CZ9-ON"].some(([q, x], i) => x > withPeople.cards["CZ9-ON"][i][1]),

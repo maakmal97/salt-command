@@ -1,0 +1,101 @@
+[
+ {
+  "name": "D1, D2, D3: the memo is called as a function again",
+  "file": "engine/snapshot.mjs",
+  "find": "const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (k in m)?m[k]:(m[k]=f());};",
+  "replace": "const viaMemo=(C,k,f)=>C.memo?C.memo(k,f):f();"
+ },
+ {
+  "name": "D1, D2: the loans net is a function of the host's again",
+  "file": "engine/snapshot.mjs",
+  "find": "loanUnits:_isSalt?B.loanUnits:0,",
+  "replace": "loanUnits:_isSalt?B.loanDrawUnits():0,"
+ },
+ {
+  "name": "D2: a reader reaches for a hook of the host's",
+  "file": "engine/snapshot.mjs",
+  "find": "function driftOf(C,p,code){return viaMemo(C,'drift|'+(ownerOf(code)||code)+'|'+p,()=>driftOfNow(C,p,code));}",
+  "replace": "function driftOf(C,p,code){return viaMemo(C,'drift|'+(ownerOf(code)||code)+'|'+p,()=>C.fn&&C.fn.driftOfNow?C.fn.driftOfNow(p,code):driftOfNow(C,p,code));}"
+ },
+ {
+  "name": "D3: the memo keeps nothing",
+  "file": "engine/snapshot.mjs",
+  "find": "const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (k in m)?m[k]:(m[k]=f());};",
+  "replace": "const viaMemo=(C,k,f)=>f();"
+ },
+ {
+  "name": "D3: the memo is written and never read",
+  "file": "engine/snapshot.mjs",
+  "find": "const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (k in m)?m[k]:(m[k]=f());};",
+  "replace": "const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (m[k]=f());};"
+ },
+ {
+  "name": "D4: the Desk's inlined engine keeps nothing in the render's memo",
+  "find": "const viaMemo=(C,k,f)=>{const m=C.memo;if(!m)return f();return (k in m)?m[k]:(m[k]=f());};",
+  "replace": "const viaMemo=(C,k,f)=>f();"
+ },
+ {
+  "name": "D4: the Desk hands in a memo function",
+  "find": "  get memo(){return RENDER_MEMO;},\n",
+  "replace": "  memo(k,f){return renderMemo(k,f);},\n"
+ },
+ {
+  "name": "D4: the Desk hands in the four hooks again",
+  "find": "  get memo(){return RENDER_MEMO;},\n",
+  "replace": "  get memo(){return RENDER_MEMO;},\n  fn:{lateOf(code){return lateOf(code);},buyerProfile(p,code){return buyerProfile(code,p);},driftOfNow(p,code){return driftOfNow(code,p);},driftOf(p,code){return driftOf(code,p);}},\n"
+ },
+ {
+  "name": "D4: the Desk hands in the loans net as a function",
+  "find": "get loanUnits(){return loanDrawUnits();},",
+  "replace": "get loanUnits(){return loanDrawUnits;},"
+ },
+ {
+  "name": "D4: the Desk hands in a memo that is not the render's",
+  "find": "  get memo(){return RENDER_MEMO;},\n",
+  "replace": "  get memo(){return null;},\n"
+ },
+ {
+  "name": "D5: the board is struck on another book's cost",
+  "find": "return R?PRICING_ENGINE.fiveTiers(sizes,K||cost(C,p),policy(C,p)):null;",
+  "replace": "return R?PRICING_ENGINE.fiveTiers(sizes,K||cost(C,C.B.defaultProd),policy(C,p)):null;"
+ },
+ {
+  "name": "D5: the Desk hands in its pxCost, a function, again",
+  "find": "function fiveTiersNow(){return SNAPSHOT_ENGINE.fiveTiers(snapCtx(),PROD);}",
+  "replace": "function fiveTiersNow(){return SNAPSHOT_ENGINE.fiveTiers(snapCtx(),PROD,pxCost);}"
+ },
+ {
+  "name": "D6: a member of the book is called, unseen by any figure",
+  "file": "engine/snapshot.mjs",
+  "find": "loanUnits:_isSalt?B.loanUnits:0,",
+  "replace": "loanUnits:_isSalt?(typeof B.loanUnits==='function'?B.loanUnits():B.loanUnits):0,"
+ },
+ {
+  "name": "D6: an exported reader calls its own parameter, unseen by any figure",
+  "file": "engine/snapshot.mjs",
+  "find": "function friendQuote(C,p,q){\n  if(!(q>0))return null;",
+  "replace": "function friendQuote(C,p,q){\n  if(typeof q==='function')q=q();\n  if(!(q>0))return null;"
+ },
+ {
+  "name": "D2: a reader is exported that the sweep never reaches",
+  "file": "engine/snapshot.mjs",
+  "find": "cardQuote,friendQuote,pricing};",
+  "replace": "cardQuote,friendQuote,pricing,costAgain:cost};"
+ },
+ {
+  "name": "D2: the calendar's lift reaches for a hook of the host's",
+  "file": "engine/snapshot.mjs",
+  "find": "  if(!C.today||!Array.isArray(marks))return [];",
+  "replace": "  if(!C.today||!Array.isArray(marks))return [];if(C.B.calendarHook)C.B.calendarHook();"
+ },
+ {
+  "name": "D4: a function planted in the rules the Desk hands in",
+  "find": "const PRICING_RULES={ RULES, PRICE_ENGINE,",
+  "replace": "const PRICING_RULES={ planted:function(){return 0;}, RULES, PRICE_ENGINE,"
+ },
+ {
+  "name": "D5: the Desk's inlined engine keys the cost stack without the override's cost",
+  "find": "return viaMemo(C,'pxCost|'+p+'|'+o.cost+'|'+o.shrink,",
+  "replace": "return viaMemo(C,'pxCost|'+p+'|'+o.shrink,"
+ }
+]

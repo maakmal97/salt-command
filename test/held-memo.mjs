@@ -13,8 +13,11 @@
  *   K7  (review round 1) every pxCost|, tierAt| and suggest| key a held recompute() or allActions() asks of the engine names the book in
  *       view at the call, for each live book in view: the engine's cost stack reads the walk in view (snapCtx().W), so a key naming
  *       another book would hold that book's price off the wrong walk for the rest of the task
- * Every assertion is red under its own mutation (test/held-memo.mutations.json). Invented codes only. */
+ * Every assertion is red under its own mutation (test/held-memo.mutations.json). Invented codes only.
+ * R2 (d), 19 Dec 2026: the engine's memo is RENDER_MEMO itself, handed in as data, so K1 and K7 count what the engine asks and makes by
+ * watching that object (test/memo-watch.mjs), no longer by wrapping a memo function the Desk handed in. */
 import { openMaster } from "../tools/payload.mjs";
+import { MEMO_WATCH } from "./memo-watch.mjs";
 
 const AT = Date.UTC(2026, 10, 20, 4, 0, 0);   /* 20 Nov 2026, 12:00 in Kuala Lumpur, for Date.now() and every new Date() alike */
 const pin = (win) => {
@@ -34,6 +37,7 @@ export async function run({ ok }) {
   const rd = (e) => { try { return JSON.parse(String(w.eval("JSON.stringify(" + e + ")"))); } catch (x) { return { threw: String((x && x.message) || x) }; } };
   try {
     /* the rig: the market walks counted through the context's memo, a plain call to swap in for taskMemo, and every kept read dropped */
+    w.eval(MEMO_WATCH);
     w.eval(`window.__hm={made:{},plain:function(f){return f();},
       market:function(){var o={},m=window.__hm.made;Object.keys(m).forEach(function(k){if(k.indexOf('market|')===0)o[k]=m[k];});return o;},
       fresh:function(){RENDER_MEMO=null;SESSION_MEMO=null;railCounts._c=null;},
@@ -41,8 +45,8 @@ export async function run({ ok }) {
 
     /* K1: the market walk, counted */
     const k1 = rd(`(function(){
-      var C=snapCtx(),m0=C.memo,H=window.__hm,keep=taskMemo,out={books:H.bands()};
-      C.memo=function(k,f){return m0.call(this,k,function(){H.made[k]=(H.made[k]||0)+1;return f();});};
+      var H=window.__hm,keep=taskMemo,out={books:H.bands()};
+      var undo=__memoWatch(null,function(k){H.made[k]=(H.made[k]||0)+1;});
       try{
         if(out.books.length)setProd(out.books[0]);
         out.day=TODAY.toISOString().slice(0,10);out.key='market|'+PROD+'|'+out.day;
@@ -51,7 +55,7 @@ export async function run({ ok }) {
         try{H.made={};recompute();out.plain=H.market();H.fresh();H.made={};allActions();out.allPlain=H.market();}
         finally{taskMemo=keep;}
         H.fresh();H.made={};allActions();out.all=H.market();
-      }finally{C.memo=m0;taskMemo=keep;H.fresh();}
+      }finally{undo();taskMemo=keep;H.fresh();}
       return out;})()`);
     const mk = (p) => "market|" + p + "|" + k1.day;
     ok(Array.isArray(k1.books) && k1.books.length >= 1 && J(k1.held) === J({ [k1.key]: 1 }) && !!k1.plain && k1.plain[k1.key] > 1,
@@ -160,21 +164,20 @@ export async function run({ ok }) {
 
     /* K7: the book-named engine keys, each against the book in view at its call (a string prefix, never a regexp across the eval) */
     const k7 = rd(`(function(){
-      var C=snapCtx(),m0=C.memo,H=window.__hm,keepP=PROD,out={views:[],recompute:0,allActions:0,held:0,books:{},kinds:{},off:[]},task='';
-      C.memo=function(k,f){
+      var H=window.__hm,keepP=PROD,out={views:[],recompute:0,allActions:0,held:0,books:{},kinds:{},off:[]},task='';
+      var undo=__memoWatch(function(k){
         var kind=['pxCost','tierAt','suggest'].filter(function(x){return k.indexOf(x+'|')===0;})[0];
         if(kind){var parts=k.split('|'),book=kind==='suggest'?parts[2]:parts[1];
           if(task){out[task]++;if(RENDER_MEMO!==null)out.held++;}
           out.kinds[kind]=(out.kinds[kind]||0)+1;out.books[book]=1;
-          if(book!==PROD&&out.off.length<5)out.off.push(kind+' names '+book+' while '+PROD+' is in view, in '+(task||'setProd'));}
-        return m0.call(this,k,f);};
+          if(book!==PROD&&out.off.length<5)out.off.push(kind+' names '+book+' while '+PROD+' is in view, in '+(task||'setProd'));}});
       try{
         liveBooks().forEach(function(p){
           setProd(p);out.views.push(PROD);
           H.fresh();task='recompute';recompute();
           H.fresh();task='allActions';allActions();task='';
         });
-      }finally{C.memo=m0;setProd(keepP);H.fresh();}
+      }finally{undo();setProd(keepP);H.fresh();}
       out.books=Object.keys(out.books).sort();
       return out;})()`);
     ok(Array.isArray(k7.views) && k7.views.length >= 2 && Array.isArray(k7.off) && k7.off.length === 0 && k7.allActions > 0 && k7.held === k7.recompute + k7.allActions

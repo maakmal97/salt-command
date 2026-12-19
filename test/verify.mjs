@@ -43444,18 +43444,22 @@ await (async () => {
 section("Perf: one render builds a book's cost stack once per override, and every view draws as it did");
 await (async () => {
   /* One render quoted about 950 times off the same stack, rebuilding it from the whole sales book each time. The stack is
-     now read through RENDER_MEMO, keyed by book and by pxOver's cost and shrink, which boardHeadroom walks mid-render. */
+     now read through RENDER_MEMO, keyed by book and by pxOver's cost and shrink, which boardHeadroom walks mid-render.
+     R2 (d), 19 Dec 2026: the board no longer reads the Desk's pxCost (the engine builds the stack itself, under the same key), so "fresh" also
+     keeps no pxCost| key in the memo the engine is handed (test/memo-watch.mjs), as well as swapping pxCost. */
   const { openMaster } = await import("../tools/payload.mjs");
+  const { MEMO_WATCH } = await import("./memo-watch.mjs");
   const { w } = await openMaster();
   try {
+    w.eval(MEMO_WATCH);
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
       var cs=PRICING_ENGINE.costStack,n=0;PRICING_ENGINE.costStack=function(){n++;return cs.apply(this,arguments);};
       try{switchTab('today');}finally{PRICING_ENGINE.costStack=cs;}
       var parts=[];VIEWS.forEach(function(V){[V.lead].concat(V.parts).forEach(function(p){parts.push(p);});});
       var draw=function(){var o={};parts.forEach(function(p){switchTab(p);o[p]=document.getElementById('sec-'+curTab).innerHTML;});return o;};
       var memo=draw(),again=draw(),keep=window.pxCost;
-      window.pxCost=function(){return PRICING_ENGINE.costStack(pxInputs());};
-      var fresh;try{fresh=draw();}finally{window.pxCost=keep;}
+      window.pxCost=function(){return PRICING_ENGINE.costStack(pxInputs());};var undoF=__memoWatch(null,null,function(k){return k.indexOf('pxCost|')===0;});
+      var fresh;try{fresh=draw();}finally{undoF();window.pxCost=keep;}
       var diff=parts.filter(function(p){return memo[p]!==fresh[p];}),unstable=parts.filter(function(p){return memo[p]!==again[p];});
       var h=(function(){RENDER_MEMO={};try{var a=pxCost().repl,s=pxOver.cost;pxOver.cost=a+50;
         var b=pxCost().repl;pxOver.cost=s;return {a:a,b:b,back:pxCost().repl};}finally{RENDER_MEMO=null;}})();
@@ -43497,22 +43501,27 @@ await (async () => {
 section("Perf: one render reads each customer's drift, and a book's signals, once, and every view draws as it did");
 await (async () => {
   /* The Drift card asked driftOf 202 times a render for about 55 customers, and Analysis asked pxSignals 18 times; each is
-     kept for the render, the signals keyed like pxCost by the cost boardHeadroom moves mid-render. */
+     kept for the render, the signals keyed like pxCost by the cost boardHeadroom moves mid-render.
+     R2 (d), 19 Dec 2026: the engine's memo is RENDER_MEMO itself, handed in as data, and no hook of the Desk's runs inside the engine, so a drift
+     the engine works out is counted as a drift| key it makes in the memo (one computation each, the memo being the one road to driftOfNow inside
+     the engine), and "fresh" keeps no drift| key, where both once went through a driftOfNow or driftOf the Desk swapped. */
   const { openMaster } = await import("../tools/payload.mjs");
+  const { MEMO_WATCH } = await import("./memo-watch.mjs");
   const { w } = await openMaster();
   try {
+    w.eval(MEMO_WATCH);
     const v = JSON.parse(w.eval(`JSON.stringify((function(){
-      var dn=driftOfNow,sn=pxSignalsNow,n={drift:0,pairs:{},signals:0};
-      driftOfNow=function(c,p){n.drift++;n.pairs[(ownerOf(c)||c)+'|'+(p||PROD)]=1;return dn.apply(this,arguments);};
+      var sn=pxSignalsNow,n={drift:0,pairs:{},signals:0};
+      var undo=__memoWatch(null,function(k){if(k.indexOf('drift|')===0){var x=k.split('|');n.drift++;n.pairs[x[1]+'|'+x[2]]=1;}});
       pxSignalsNow=function(){n.signals++;return sn.apply(this,arguments);};
       try{switchTab('today');n.drift=0;n.pairs={};switchTab('concentration');var dc=n.drift,pairs=Object.keys(n.pairs).length;
         n.signals=0;switchTab('analysis');var sc=n.signals;}
-      finally{driftOfNow=dn;pxSignalsNow=sn;}
+      finally{undo();pxSignalsNow=sn;}
       var parts=[];VIEWS.forEach(function(V){[V.lead].concat(V.parts).forEach(function(p){parts.push(p);});});
       var draw=function(){var o={};parts.forEach(function(p){switchTab(p);o[p]=document.getElementById('sec-'+curTab).innerHTML;});return o;};
-      var memo=draw(),again=draw(),kd=window.driftOf,ks=window.pxSignals;
-      driftOf=function(c,p){return driftOfNow(c,p);};pxSignals=function(){return pxSignalsNow();};
-      var fresh;try{fresh=draw();}finally{driftOf=kd;pxSignals=ks;}
+      var memo=draw(),again=draw(),ks=window.pxSignals;
+      var undoF=__memoWatch(null,null,function(k){return k.indexOf('drift|')===0;});pxSignals=function(){return pxSignalsNow();};
+      var fresh;try{fresh=draw();}finally{undoF();pxSignals=ks;}
       var h=(function(){setProd('salt');RENDER_MEMO={};try{var s=pxOver.cost,a=JSON.stringify(pxSignals());pxOver.cost=pxCost().repl+50;
         var b=JSON.stringify(pxSignals()),bf=JSON.stringify(pxSignalsNow());pxOver.cost=s;
         return {moved:a!==b,same:b===bf,back:JSON.stringify(pxSignals())===a};}finally{RENDER_MEMO=null;}})();
@@ -50869,12 +50878,17 @@ await (async () => {
     + "finally{if(keep)TIER_OF[id]=keep;else delete TIER_OF[id];}return o;})()");
   ok(k7 && k7.hand === 0.2 && k7.d === 0.2 && k7.card === k7.set,
     "and a % already held reads as the hand and is the figure the customer is quoted: " + JSON.stringify(k7));
-  /* 8. A LATE PAYER IS NO LONGER PRICED UP (18 Oct 2026: nothing automatic prices): the price and the figure stay, the record's reading and the suggestion move */
-  const l8 = rd("(function(){var id=tierCustomers().find(function(c){if(isPartner(c))return false;var x=driftOf(c,'salt');return x.hand==null&&x.sig.settled>=3&&!x.sig.late&&x.sig.writtenOff<0.01;}),k=lateOf,a,b,da,db,sa,sb;"
-    + "try{lateOf=function(){return {on:false};};a=cardQuote(id,12.5);da=driftOf(id,'salt').d;sa=suggestOf(id,'salt').pct;"
-    + "lateOf=function(){return {on:true,why:'long',days:20,open:true,need:1,streak:0,since:null};};b=cardQuote(id,12.5);db=driftOf(id,'salt').d;sb=suggestOf(id,'salt').pct;}finally{lateOf=k;}"
-    + "return {id:id,a:a,b:b,da:da,db:db,sa:sa,sb:sb,auto:[driftOf(id,'salt').auto]};})()");
-  ok(l8.id && l8.a === l8.b && l8.da === 0 && l8.db === 0 && l8.sb >= l8.sa + 0.2 - 1e-9, "the same customer read as a long late payer is quoted the same and holds the same (nought), and the suggestion rises by 20%: " + JSON.stringify(l8));
+  /* 8. A LATE PAYER IS NO LONGER PRICED UP (18 Oct 2026: nothing automatic prices): the price and the figure stay, the record's reading and the suggestion move.
+     R2 (d), 19 Dec 2026: the book makes them a long late payer, no longer a lateOf the Desk swapped (the engine calls no function of the Desk's): an oil
+     order of theirs, handed over twenty days before today and unpaid. Lateness is read across every book (payDelays takes all the sales), and an oil row
+     moves nothing salt prices from (salt's cost stack, its walk and their salt record read salt's rows alone), so the salt card is the same figure. */
+  const l8 = rd("(function(){var id=tierCustomers().find(function(c){if(isPartner(c))return false;var x=driftOf(c,'salt');return x.hand==null&&x.sig.settled>=3&&!x.sig.late&&x.sig.writtenOff<0.01;}),a,b,da,db,sa,sb,la,lb,ov;"
+    + "var d=new Date(TODAY.getTime()-20*864e5).toISOString().slice(0,10),row={date:d,customer:id,product:'oil',qty:1,total:100,cash:0,deliveredQty:1,deliveredOn:d,handover:'collected',rid:'sZR8'};"
+    + "a=cardQuote(id,12.5);da=driftOf(id,'salt').d;sa=suggestOf(id,'salt').pct;la=lateOf(id);"
+    + "sales.push(row);try{b=cardQuote(id,12.5);db=driftOf(id,'salt').d;sb=suggestOf(id,'salt').pct;lb=lateOf(id);ov=driftSignals(id,'salt').overdueDays;}finally{sales.splice(sales.indexOf(row),1);}"
+    + "return {id:id,a:a,b:b,da:da,db:db,sa:sa,sb:sb,late:[la.on,lb.on,lb.why],overdue:ov,back:!lateOf(id).on&&cardQuote(id,12.5)===a};})()");
+  ok(l8.id && l8.late[0] === false && l8.late[1] === true && l8.late[2] === "long" && l8.overdue > 14 && l8.a === l8.b && l8.da === 0 && l8.db === 0 && l8.sb >= l8.sa + 0.2 - 1e-9 && l8.back,
+    "the same customer, made a long late payer by the book (an oil order of theirs handed over twenty days ago and unpaid), is quoted the same and holds the same (nought), and the suggestion rises by 20%: " + JSON.stringify(l8));
   /* 9. NRV ON A DRIFT BOOK is the Median Price, the least anyone but a partner is quoted, at the mean delivery */
   const n9 = rd("(function(){setProd('salt');recompute();var F=ifrsPL('salt');var q=Math.max(0.5,avgDelivery('salt').mean||1),"
     + "toSell=(delShare('salt').v*COST_BASIS.txnPerDelivery.rm)/Math.max(0.01,q),P=Object.assign({},pxPolicy(),{tierRule:TIER_RULE.salt});"
@@ -52062,6 +52076,12 @@ section("18 Dec 2026: Rust R2 (c): one clock inside the engine: every read of th
 await (async () => {
   /* its mutations: ./engine-r2c.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./engine-r2c.mjs")).run({ ok });
+})();
+
+section("19 Dec 2026: Rust R2 (d): no calls back: every member of the context the engine reads is data, the render's memo an object and the loans net a figure, and no reader calls a function its caller hands in");
+await (async () => {
+  /* its mutations: ./engine-r2d.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./engine-r2d.mjs")).run({ ok });
 })();
 
 section("17 Dec 2026: Wave 1 W1-A: an expected day on every lot still to arrive, prefilled from the vendor's ordered-ahead lead, on time from the dates, and the reorder point reads that lead");

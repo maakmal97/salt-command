@@ -49,7 +49,7 @@ export async function run({ ok }) {
   let same = 0, n = 0;
   for (const p of books) {
     w.eval("PROD=" + JSON.stringify(p) + ";recompute();");
-    B.loanDrawUnits = (v => () => v)(+w.eval("loanDrawUnits()"));
+    B.loanUnits = +w.eval("loanDrawUnits()");
     const sizes = J("sizesFor(PROD)");
     const page = {
       stockCost: J("stockCostFor(PROD)"), replCost: J("replCost()"), inputs: { cost: J("pxInputs()"), policy: J("pxPolicy()") }, sizes,

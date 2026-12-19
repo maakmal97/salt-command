@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1637",
+  "d": "19 Dec 2026",
+  "t": "THE ENGINE CALLS NOTHING BACK",
+  "n": [
+   "<b>Rust R2 (d).</b> The engine no longer calls back into the Desk: the render's cache is handed in as the object itself, the loans net as a figure and the board's cost as its cost stack, and the four hooks only the tests used are gone.",
+   "<b>Checked.</b> Every reader the engine exports was run against a context that refuses a function or a missing key, on the frozen book and on 13 Dec's salt book, and answered the same. The Desk's context holds no function at any depth. A test that once swapped a function now makes the case from the book: a late payer is a real unpaid order.",
+   "<b>No figure moves.</b> It lets the compiled engine be handed the book as data alone."
+  ]
+ },
+ {
   "v": "v1636",
   "d": "19 Dec 2026",
   "t": "THE ORDER CODE, CARRIED TO THE DESK",

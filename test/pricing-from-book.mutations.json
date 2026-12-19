@@ -38,8 +38,8 @@
  {
   "name": "loans in are added, not taken off",
   "file": "engine/book-inputs.mjs",
-  "find": "loanDrawUnits: () => loanOutUnits(loans) - loanInUnits(loans),",
-  "replace": "loanDrawUnits: () => loanOutUnits(loans) + loanInUnits(loans),"
+  "find": "loanUnits: loanOutUnits(loans) - loanInUnits(loans),",
+  "replace": "loanUnits: loanOutUnits(loans) + loanInUnits(loans),"
  },
  {
   "name": "the default book is not salt",
@@ -188,8 +188,8 @@
  {
   "name": "the cache is never kept",
   "file": "engine/book-inputs.mjs",
-  "find": "memo: (k, f) => { if (cache.has(k)) return cache.get(k); const v = f(); cache.set(k, v); return v; },",
-  "replace": "memo: (k, f) => f(),"
+  "find": "memo: Object.create(null),",
+  "replace": "memo: new Proxy({}, { has: () => false, set: () => true }),"
  },
  {
   "name": "the opening has no default",

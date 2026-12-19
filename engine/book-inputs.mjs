@@ -5,7 +5,7 @@
  * so this builds the same context from a book object and calls the same \`pricing()\`: what a Worker, the Book or a test can do with no page. It is the S5 plan's "the Worker
  * recomputes PRICING" part, dormant: nothing in the Worker calls it yet, and the chain's step (tools/pricing-parity.mjs) proves each fold that it answers what the page answered.
  *
- * Reproduced from the master, line for line: \`loanLeft\`, \`loanOutUnits\`, \`loanInUnits\`, \`loanDrawUnits\` (master, "v595"), the empty \`statedStockBy\` (the page fills it only from a
+ * Reproduced from the master, line for line: \`loanLeft\`, \`loanOutUnits\`, \`loanInUnits\`, \`loanDrawUnits\` (master, "v595"; here the figure \`loanUnits\`, data, since R2 (d)), the empty \`statedStockBy\` (the page fills it only from a
  * queued count; a book carries its counts in STATED_STOCK and COUNTS), \`snapCtx\`'s getters. Not here: \`obs\` (the Whiteboard's observations, advice and no figure) and \`profileOf\`
  * (how each customer buys: the price list and the drafter READ it, so a Worker-made PRICING must keep it from the last load until it is lifted too): the page alone derives them, and a PRICING
  * made here carries \`byProduct\` and \`sizes\` only. No clock of its own: the moment is given. WHERE IT MUST NOT RUN: inside the Book's own request, where its synchronous third of a second
@@ -22,13 +22,13 @@ const loanInUnits = (loans) => loans.reduce((a, l) => a + (l.direction === "in" 
 /** the context the engine's pricing() takes, from a book object (ledger/book.json's shape) */
 export function inputsFromBook(book) {
   const loans = Array.isArray(book.loans) ? book.loans : [];
-  /* the page's render cache, fresh for each pricing: the engine keys every entry by product, customer, size and override, so one Map serves all six books. Without it every card
-     and every suggestion recomputes the whole cost stack (1.6 s on today's book, growing with customers times rows); with it about a third of that, the same figures. */
-  const cache = new Map();
+  /* the page's render cache, fresh for each pricing: the engine keys every entry by product, customer, size and override, so one object serves all six books. Without it every card
+     and every suggestion recomputes the whole cost stack (1.6 s on today's book, growing with customers times rows); with it about a third of that, the same figures.
+     19 Dec 2026, Rust R2 (d): the cache is data, an object the engine reads and writes by key (a key always holds a "|", so none is a name an object inherits), never a function. */
   return {
-    memo: (k, f) => { if (cache.has(k)) return cache.get(k); const v = f(); cache.set(k, v); return v; },
+    memo: Object.create(null),
     sales: book.sales || [], purchases: book.purchases || [], opening: book.PROD_OPENING || {}, statedStockBy: {}, statedStock: book.STATED_STOCK,
-    loanDrawUnits: () => loanOutUnits(loans) - loanInUnits(loans),
+    loanUnits: loanOutUnits(loans) - loanInUnits(loans),
     supplierReceivable: book.supplierReceivable !== undefined ? book.supplierReceivable : null,
     counts: book.COUNTS || [], selfUseLog: book.selfUseLog || [], quotes: book.QUOTES || {}, priceSet: book.PRICE_SET !== undefined ? book.PRICE_SET : null,
     costRule: book.COST_RULE || {}, defaultProd: DEFAULT_PROD, refunds: book.customerRefunds || [],

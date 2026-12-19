@@ -41,11 +41,13 @@ export async function run({ ok }) {
   const FX = JSON.parse(readFileSync(new URL("./fixtures/book-1213-salt.json", import.meta.url), "utf8"));
   /* the rule with the dynamic Median from `since` (the ship day stands in the rule; a check moves it to the day it reads) */
   const rulesAt = (since) => { const R = JSON.parse(J(RULES)); R.TIER_RULE.salt.dynamic.since = since; return R; };
-  /* a context as the snapshot builds one, its memo counting the calls and the computations by the key's first word */
+  /* a context as the snapshot builds one, its memo counting the calls and the computations by the key's first word (R2 (d): the memo is an object
+     the engine reads and writes by key, so a read of a key is a call and a key written is a computation) */
   const ctxOf = (book, day, R, tally) => {
-    const B = inputsFromBook(book), cache = new Map();
-    const memo = (k, f) => { const w = String(k).split("|")[0]; if (tally) tally.calls[w] = (tally.calls[w] || 0) + 1;
-      if (!cache.has(k)) { if (tally) tally.runs[w] = (tally.runs[w] || 0) + 1; cache.set(k, f()); } return cache.get(k); };
+    const B = inputsFromBook(book), word = (k) => String(k).split("|")[0];
+    const memo = new Proxy(Object.create(null), {
+      has: (t, k) => { if (tally) tally.calls[word(k)] = (tally.calls[word(k)] || 0) + 1; return k in t; },
+      set: (t, k, v) => { if (tally) tally.runs[word(k)] = (tally.runs[word(k)] || 0) + 1; t[k] = v; return true; } });
     const C0 = { B, R, today: new Date(day + "T00:00:00Z"), over: null, memo, W: { buyUnits: 0, selfUse: 0, wavgBuy: 0, stockCost: null } };
     return Object.assign({}, C0, { W: P.walk(S.posInputs(C0, "salt")) });
   };
