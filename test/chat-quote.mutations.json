@@ -92,8 +92,8 @@
   {
     "name": "A6a the thread relay refuses re",
     "file": "src/maker.js",
-    "find": "if (Object.keys(body).some((key) => ![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"pin\"].includes(key))",
-    "replace": "if (Object.keys(body).some((key) => ![\"rid\", \"message\", \"noReply\", \"seen\", \"pin\"].includes(key))"
+    "find": "if (Object.keys(body).some((key) => ![\"rid\", \"message\", \"noReply\", \"re\", \"seen\", \"upto\", \"pin\"].includes(key))",
+    "replace": "if (Object.keys(body).some((key) => ![\"rid\", \"message\", \"noReply\", \"seen\", \"upto\", \"pin\"].includes(key))"
   },
   {
     "name": "A6a the thread relay takes re beside No reply needed",
@@ -116,8 +116,8 @@
   {
     "name": "A6b the site's move refuses re",
     "file": "stmt/maker.js",
-    "find": "[\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\"];",
-    "replace": "[\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"seen\"];"
+    "find": "[\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\"];",
+    "replace": "[\"rid\", \"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"seen\", \"upto\"];"
   },
   {
     "name": "A6b the site's move takes re beside No reply needed",
@@ -266,8 +266,8 @@
   {
     "name": "A8 the site's move holds re among a retry's keys",
     "file": "stmt/maker.js",
-    "find": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\"];",
-    "replace": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"seen\"];"
+    "find": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"re\", \"seen\", \"upto\"];",
+    "replace": "  const keys = [\"status\", \"note\", \"message\", \"noReply\", \"mode\", \"point\", \"slot\", \"winWithdraw\", \"back\", \"why\", \"seen\", \"upto\"];"
   },
   {
     "name": "A9 the Desk's maker writes the line id's shape its own way",
