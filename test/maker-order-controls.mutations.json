@@ -98,7 +98,7 @@
  {
   "name": "19 Dec 2026: Save this line comes back in an order's conversation",
   "file": "stmt/owner.js",
-  "find": "    [quiet,restore,cancel].concat(chatOrder?[toOrder]:[]).concat([close]).forEach(function(button){more.appendChild(button);});",
-  "replace": "    var keep=el('button','amb-pill amb-pill--quiet amb-pill--sm','Save this line'); keep.type='button'; actOn(keep,'order.quick-keep',chatOrder); more.appendChild(keep);\n    [quiet,restore,cancel].concat(chatOrder?[toOrder]:[]).concat([close]).forEach(function(button){more.appendChild(button);});"
+  "find": "    [quiet,restore,cancel].concat(chatOrder?[toOrder]:[]).concat([pinB,close]).forEach(function(button){more.appendChild(button);});",
+  "replace": "    var keep=el('button','amb-pill amb-pill--quiet amb-pill--sm','Save this line'); keep.type='button'; actOn(keep,'order.quick-keep',chatOrder); more.appendChild(keep);\n    [quiet,restore,cancel].concat(chatOrder?[toOrder]:[]).concat([pinB,close]).forEach(function(button){more.appendChild(button);});"
  }
 ]

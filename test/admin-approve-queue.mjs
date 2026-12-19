@@ -439,8 +439,9 @@ export async function run({ ok, pageWork }) {
     const reply = byAct(d, "chat.reply");
     reply.value = "Ready on Friday."; reply.dispatchEvent(new p.w.Event("input", { bubbles: true }));
     await p.tap("chat.send");
+    /* chat step 2b: the chat opened also tells the book he has seen their line, on the same route; only the reply is counted */
     const cancel = () => byAct(d, "chat.cancel-retry"), kept = () => Object.keys(p.w.localStorage).filter((k) => k.indexOf("saltMakerChat:") === 0).length;
-    ok(!!cancel() && !cancel().hidden && kept() === 1 && p.posted(ROUTE).length === 1, "a reply the Desk could not be reached for is kept on this device, and Cancel reply retry is offered");
+    ok(!!cancel() && !cancel().hidden && kept() === 1 && p.posted(ROUTE).filter((x) => !(x.body && x.body.seen !== undefined)).length === 1, "a reply the Desk could not be reached for is kept on this device, and Cancel reply retry is offered");
     cancel().click(); await p.work.quiet();
     ok(p.title() === "Discard this unsent reply?" && /A reply already sent stays sent/.test(p.sheet().textContent) && !!p.inSheet("ask.go", "chat:" + U + ":retry") && kept() === 1 && p.confirms.length === 0,
       "Cancel reply retry opens the Sheet, saying a reply already sent is not removed, and removes nothing as it opens");

@@ -326,7 +326,8 @@ export async function run({ ok }) {
           if (path === "/all/maker/threads" && failRead) throw new Error("fixture offline");
           if (path === "/all/maker/hours" && init.method === "POST" && hoursHold) { hoursHeld++; await hoursHold; }
           const response = await owner(path, init.method || "GET", body);
-          if (String(path).startsWith("/all/maker/threads/") && loseReply) { loseReply = false; throw new Error("fixture lost confirmation"); }
+          /* chat step 2b: a seen on the same route (the chat open, a new line of theirs) is not the reply whose answer is lost */
+          if (String(path).startsWith("/all/maker/threads/") && loseReply && !(body && body.seen !== undefined)) { loseReply = false; throw new Error("fixture lost confirmation"); }
           if (path === "/all/maker/bulletin" && init.method === "POST" && loseNotice) { loseNotice = false; throw new Error("fixture lost notice confirmation"); }
           return response;
         };
@@ -368,7 +369,8 @@ export async function run({ ok }) {
     ok([...doc.querySelectorAll("#makerChatOpen button")].find((button) => button.textContent === "Send again" || button.getAttribute("aria-label") === "Send again").disabled,
       "Closing and reopening an in-flight Chat cannot re-enable duplicate submits.");
     await until(() => /Your reply is kept/.test(doc.getElementById("makerChatOpen").textContent));
-    const pendingReply = posts.filter((item) => item.path === "/all/maker/threads/" + user).at(-1).body;
+    /* chat step 2b: the chat opened also tells the book he has seen their lines, on the same route; a reply is a post with no seen */
+    const pendingReply = posts.filter((item) => item.path === "/all/maker/threads/" + user && !(item.body && item.body.seen !== undefined)).at(-1).body;
     chatStorageKey = "saltMakerChat:" + user + ":" + pendingReply.rid;
     ok(textarea.value === "Kept typed reply." && textarea.disabled
       && /may have gone through/.test(doc.getElementById("makerChatOpen").textContent)
@@ -387,11 +389,13 @@ export async function run({ ok }) {
     doc.querySelector('[data-act="nav.customers"]').click(); doc.querySelector('[data-act="part.customers.messages"]').click();
     await until(() => doc.querySelector('[data-thread="' + user + '"]'));
     doc.querySelector('[data-thread="' + TEST_USER + '"]' + ' .amb-row__main')?.click();
-    const beforeSwitchedRetry = posts.length;
+    /* chat step 2b: the practice chat opened tells the book it has been seen; only what the unsent reply sends is counted */
+    const unseen = () => posts.filter((item) => !(item.body && item.body.seen !== undefined)).length;
+    const beforeSwitchedRetry = unseen();
     tap("#makerChatOpen", "Open unsent reply");
     const refusedSwitch = await until(() => /belongs to another account/.test(doc.getElementById("makerChatOpen").textContent));
     tap("#makerChatOpen", "Send");
-    ok(refusedSwitch && posts.length === beforeSwitchedRetry && page.localStorage.getItem(chatStorageKey) === reloadData,
+    ok(refusedSwitch && unseen() === beforeSwitchedRetry && page.localStorage.getItem(chatStorageKey) === reloadData,
       "An encrypted retained request is bound to its original account even when moved into another account slot.");
     doc.querySelector('[data-thread="' + user + '"]' + ' .amb-row__main')?.click();
     textarea = doc.querySelector('[data-thread-reply="' + user + '"]');
@@ -401,13 +405,13 @@ export async function run({ ok }) {
     await until(() => /Original reply opened/.test(doc.getElementById("makerChatOpen").textContent));
     ok(textarea.value === "Kept typed reply." && page.localStorage.getItem(chatStorageKey) === reloadData,
       "Explicit owner-context opening restores the unchanged encrypted request for review.");
-    const beforeRetry = posts.filter((item) => item.path === "/all/maker/threads/" + user).length;
+    const beforeRetry = posts.filter((item) => item.path === "/all/maker/threads/" + user && !(item.body && item.body.seen !== undefined)).length;
     const otherPendingKey = "saltMakerChat:" + user + ":zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz";
     page.localStorage.setItem(otherPendingKey, reloadData);
     tap("#makerChatOpen", "Send again");
     const retryCompleted = await until(() => /Reply sent/.test(doc.getElementById("makerChatOpen").textContent));
-    const lastReply = posts.filter((item) => item.path === "/all/maker/threads/" + user).at(-1).body;
-    ok(retryCompleted && posts.filter((item) => item.path === "/all/maker/threads/" + user).length === beforeRetry + 1
+    const lastReply = posts.filter((item) => item.path === "/all/maker/threads/" + user && !(item.body && item.body.seen !== undefined)).at(-1).body;
+    ok(retryCompleted && posts.filter((item) => item.path === "/all/maker/threads/" + user && !(item.body && item.body.seen !== undefined)).length === beforeRetry + 1
       && JSON.stringify(lastReply) === JSON.stringify(pendingReply)
       && page.localStorage.getItem(chatStorageKey) === null
       && page.localStorage.getItem(otherPendingKey) === reloadData

@@ -241,6 +241,8 @@ export async function run({ ok, pageWork }) {
         if (r === "/orders" && m === "GET") return answer(200, { ok: true, orders: [JSON.parse(J(O))], claims: [] });
         if (m === "POST" && /\/say$/.test(r)) { posts.push({ r, body: JSON.parse(init.body) }); return refuse ? no409(refuse) : answer(503, { ok: false }); }
         if (r === "/thread" && m === "GET") return answer(200, { ok: true, thread: JSON.parse(J(TH)) });
+        /* chat step 2b: the chat on screen tells the book it has seen his lines; that is not a reply */
+        if (r === "/thread" && m === "POST" && JSON.parse(init.body).seen === true) return answer(200, { ok: true });
         if (r === "/thread" && m === "POST") { thPosts.push(JSON.parse(init.body)); return thRefuse ? no409(thRefuse) : answer(503, { ok: false }); }
         return answer(404, { ok: false });
       };
