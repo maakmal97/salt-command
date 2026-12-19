@@ -1,5 +1,15 @@
 [
  {
+  "v": "v1632",
+  "d": "19 Dec 2026",
+  "t": "EVERY NOTIFICATION OPENS THE PART IT IS ABOUT, ON SALT ADMIN AND THE COUNTER",
+  "n": [
+   "<b>A CUSTOMER'S LINE OPENS WHERE IT WAS WRITTEN.</b> On Salt Admin, a notification that a customer wrote on an order now opens that order's conversation in Customers, Messages, with the box ready to answer. A notification that names no order opens the newest line waiting on you there, an account's thread or an order's conversation.",
+   "<b>SALT ADMIN, EACH KIND TO ITS ORDER.</b> A new order opens its card, a payment they say they sent opens the card at Money received, a cancellation opens it under Ended, a rating under Done, and their yes or no to your price opens the order. With no order named, each opens its part of Orders, Rows to approve opens Approve, and Something needs you opens Needs you. In Needs you, two payments on one order open at Money received.",
+   "<b>THE COUNTER, EACH KIND TO ITS PART.</b> A customer's notification about an order now opens it at the part it is about: your line at the newest line, How was your order? at the rating, your figure or a window to agree at the part they answer, and a payment, a payment due or a change at the Bill. The map of every notification is docs/map-notifications.html."
+  ]
+ },
+ {
   "v": "v1631",
   "d": "19 Dec 2026",
   "t": "THE ORDER BOOK, READY TO MOVE",
