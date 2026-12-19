@@ -53,7 +53,7 @@ const allowedOwner = (identity) =>
    reaches the Desk's route */
 export function orderMoveFault(action, body) {
   const fields = action === "notfound" ? ["rid", "claim", "amount"] : action === "restate" ? ["rid", "qty", "total", "delivery", "undo", "oneOff", "mode"]
-    : action === "lower" ? ["rid", "paid", "moved", "why"] : ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why", "re", "seen", "upto"];
+    : action === "lower" ? ["rid", "paid", "moved", "why"] : ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why", "re", "seen", "upto", "edit", "del", "react", "emoji"];
   if (Object.keys(body).some((key) => !fields.includes(key))) return "Unsupported order action fields.";
   if (!RID_RE.test(String(body.rid || ""))) return "Send the action's immutable request id.";
   if (action === "restate") {
@@ -78,8 +78,14 @@ export function orderMoveFault(action, body) {
     return typeof body.claim === "string" && Number.isFinite(Date.parse(body.claim))
       && typeof body.amount === "number" && Number.isFinite(body.amount) && body.amount > 0 ? "" : "Name the claim and its amount.";
   /* Counter Batch A: a point alone is a fourth move, Change point; beside a status it is Ready to collect's */
-  const kinds = ["status", "message", "noReply", "slot", "winWithdraw", "back", "seen"].filter((key) => body[key] !== undefined).length + (body.point !== undefined && body.status === undefined ? 1 : 0);
+  const kinds = ["status", "message", "noReply", "slot", "winWithdraw", "back", "seen", "del", "react"].filter((key) => body[key] !== undefined).length + (body.point !== undefined && body.status === undefined ? 1 : 0);
   if (kinds !== 1) return "Send one move: a status, a reply, No reply needed, a collection point or a window.";
+  /* chat step 2c (19 Dec 2026): his edit of a line of his (its new words in `message`), his delete of one, his reaction on one, each naming the line */
+  if (body.edit !== undefined && (body.message === undefined || body.re !== undefined || typeof body.edit !== "string" || !LID_RE.test(body.edit)))
+    return "An edit names one line of his, beside its new words.";
+  if (body.del !== undefined && (typeof body.del !== "string" || !LID_RE.test(body.del))) return "A delete names one line.";
+  if ((body.react !== undefined) !== (body.emoji !== undefined) || body.react !== undefined && (typeof body.react !== "string" || !LID_RE.test(body.react) || typeof body.emoji !== "string"))
+    return "A reaction names one line and its reaction, or an empty one to take it back.";
   /* 18 Nov 2026 (order changes, version 4): a new window after Accept, and his window offer withdrawn */
   if (body.slot !== undefined && (typeof body.slot !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}T(00|04|08|12|16|20)$/.test(body.slot))) return "A time window is a day and one of the six four-hour windows.";
   if (body.winWithdraw !== undefined && body.winWithdraw !== true) return "Withdraw the window is true or absent.";
@@ -113,7 +119,7 @@ export function sameMove(action, body, kept) {
   if (!kept || typeof kept !== "object") return false;
   if (action === "notfound") return !!kept.verdict && kept.verdict.kind === "notfound" && kept.verdict.claim === body.claim
     && Math.abs(+kept.verdict.amount - body.amount) <= 0.004 && Object.keys(kept).length === 1;
-  const keys = ["status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why", "re", "seen", "upto"];
+  const keys = ["status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why", "re", "seen", "upto", "edit", "del", "react", "emoji"];
   /* the Desk adds `maker` to a status move; it is the Desk's own, never the owner's content */
   return Object.keys(kept).every((key) => keys.includes(key) || key === "maker") && keys.every((key) => kept[key] === body[key]);
 }
@@ -681,7 +687,13 @@ async function testMaker(request, env, op) {
     /* chat step 2b: that he has seen a practice account's lines, or his pin on its chat, alone in its body */
     const sp = b && typeof b === "object" && !Array.isArray(b) && Object.keys(b).every((k) => ["rid", "seen", "upto", "pin"].includes(k)) && RID_RE.test(String(b.rid || ""))
       && (b.seen === true ? seenLid(b.upto, "desk") && b.pin === undefined : typeof b.pin === "boolean" && b.upto === undefined);
-    if (!sp && (Object.keys(b).some((k) => !["rid", "message", "noReply", "re"].includes(k)) || !RID_RE.test(String(b.rid || ""))
+    /* chat step 2c: his delete of a line of his on a practice account's chat, or his reaction on one of its lines, alone in its body; his edit rides
+       as a reply does, its new words in `message` beside the line it names */
+    const dr = !sp && b && typeof b === "object" && !Array.isArray(b) && RID_RE.test(String(b.rid || ""))
+      && (Object.keys(b).every((k) => ["rid", "del"].includes(k)) && typeof b.del === "string" && LID_RE.test(b.del)
+        || Object.keys(b).every((k) => ["rid", "react", "emoji"].includes(k)) && typeof b.react === "string" && LID_RE.test(b.react) && typeof b.emoji === "string");
+    const ed = b && b.edit !== undefined ? b.re === undefined && typeof b.edit === "string" && LID_RE.test(b.edit) && typeof b.message === "string" : true;
+    if (!sp && !dr && (!ed || Object.keys(b).some((k) => !["rid", "message", "noReply", "re", "edit"].includes(k)) || !RID_RE.test(String(b.rid || ""))
       || (b.noReply === true) === (typeof b.message === "string") || typeof b.message === "string" && (!b.message.trim() || b.message.length > 200)
       || b.re !== undefined && (typeof b.message !== "string" || typeof b.re !== "string" || !LID_RE.test(b.re))))
       return json({ ok: false, error: "A reply needs its fixed request id and one message of 1 to 200 characters (with the line it answers, if any), or No reply needed." }, 400);
