@@ -238,6 +238,27 @@ jobs:
       - name: Tests
         run: npm test -- --part ${{ matrix.part }}/3 --jobs 2
 
+  # THE ORDER TESTS A SECOND TIME, THROUGH THE DESK'S DOOR (One Object M3, 19 Dec 2026): every section that drives the Counter's order
+  # book through test/orderbook-harness.mjs runs again against the Desk's Book behind OrdersDoor (test/door-register.mjs), the harness
+  # unchanged, and passes but for the checks test/door-differs.json names with their reasons (tools/door-run.mjs). It runs beside job
+  # tests on every change but Notes alone, and stands down for no cloud-commit run, whose suite does not run it; it is no part of what
+  # tools/suite-proved.mjs reads.
+  door:
+    needs: verify
+    if: "needs.verify.outputs.notes != '1' && !cancelled()"
+    runs-on: ubuntu-latest
+    # BOUNDED: a checkout, npm ci and about two hundred sections, 86 s on three shards in the cloud container and about two minutes on two; 15 is a hang guard.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: The order tests through the door
+        run: node tools/door-run.mjs --jobs 2
+
   # THE NOTES SECTIONS ON ONE RUNNER (01 Dec 2026, fix 6): what CLAUDE.md runs on the laptop for a Notes push,
   # named by title in tools/suite-split.mjs (TIERS.notes, the list the suite holds to CLAUDE.md's). A job of its
   # own and never a part of job tests, so no run passes the three parts without the whole suite.
