@@ -121,6 +121,41 @@ export const LAST_SAID = "last-said";
 /* one reader for both: collapsed to single spaces, trimmed, cut to length. Whitespace is where a
    long silent block hides, and a line drawn on the page has to be one line. */
 export const cleanMsg = (s, max) => clip(String(s == null ? "" : s).replace(/\s+/g, " ").trim(), max);
+/* CHAT STEP 2a (19 Dec 2026): ONE ID FOR A LINE, AND A QUOTE. A line has no id of its own; it is named by who said it and
+   its moment, "c:" and the moment for theirs, "d:" and the moment for his (the moment is the book's, one a request, so two
+   lines of one side in one conversation never share it; the first match wins if they ever did). A reply may quote one line
+   of its OWN conversation, the order's or the account's thread: the page sends the line's id alone (`re`), and the book
+   writes the snapshot, who said it and its first QUOTE_MAX characters, into the event, so a quote never carries words the
+   page typed. An id of the wrong shape is refused; one the conversation no longer holds (trimmed by THREAD_KEEP) sends the
+   line without its quote, since losing their words over a quote is the worse fault. The two pages carry lineId inline.
+   Sent again under one id: his sealed replies (tdesk, and the desk op on an order) are held by their whole request, so the same
+   id with another quote is refused; a customer's line (say, tsay) is answered again by its id alone, the first landing kept, as
+   their lines always were (it is their own retry, and nothing in it is forged). */
+export const QUOTE_MAX = 80;
+export const LID_RE = /^[cd]:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,12}Z$/;
+export const lineId = (m) => (m && m.by === "desk" ? "d" : "c") + ":" + String((m && m.at) || "");
+export const lineAt = (msgs, lid) => {
+  if (typeof lid !== "string" || !LID_RE.test(lid)) return -1;
+  const by = lid[0] === "d" ? "desk" : "customer", at = lid.slice(2);
+  return (msgs || []).findIndex((m) => m && m.at === at && m.by === by);
+};
+/* the quote a body names: undefined for none (absent or null), null for an id of the wrong shape, false for a line the
+   conversation does not hold, else the snapshot the event carries */
+export const quoteOf = (msgs, re) => {
+  if (re === undefined || re === null) return undefined;
+  if (typeof re !== "string" || !LID_RE.test(re)) return null;
+  const i = lineAt(msgs, re);
+  if (i < 0) return false;
+  const m = msgs[i];
+  return { id: re, by: m.by === "desk" ? "desk" : "customer", text: clip(String(m.text || ""), QUOTE_MAX) };
+};
+/* ONE WHITELIST FOR A LINE a customer's page is handed, the order's and the thread's alike: a field the desk adds to a line
+   later stays on the desk until it is named here, as CUSTOMER_FIELDS promises for the order */
+export const lineView = (m) => {
+  const v = { at: m && m.at, by: m && m.by, text: m && m.text };
+  if (m && m.re && typeof m.re === "object") v.re = { id: m.re.id, by: m.re.by, text: m.re.text };
+  return v;
+};
 /* their own lines, which is what the cap counts */
 export const saidBy = (o, who) => ((o && o.msgs) || []).filter((m) => m && m.by === who).length;
 
@@ -291,6 +326,7 @@ const pointAtOf = (b) => b && b.pointAt && typeof b.pointAt === "object" && Numb
 export const customerView = (o) => {
   const v = {};
   for (const k of CUSTOMER_FIELDS) if (o && o[k] !== undefined) v[k] = o[k];
+  if (Array.isArray(v.msgs)) v.msgs = v.msgs.map(lineView);   /* chat step 2a: each line through its own whitelist */
   if (atPoint(o)) v.pointAt = { lat: o.pointAt.lat, lng: o.pointAt.lng };
   /* S6 fix: the day its row is on the book as, read off the key, so the page can tell which part of To pay now is this
      order's and never asks for its money twice. The key itself names a roster code and never travels. */
@@ -839,7 +875,9 @@ export function decideCustomer(order, action, body, mine, at) {
     const text = cleanMsg(body && body.text, MSG_MAX);
     if (!text) return Object.assign(refusal("sayEmpty"), { status: 400 });
     if (saidBy(order, "customer") >= MSG_CAP) return Object.assign(refusal("sayCap", { n: MSG_CAP }), { status: 409 });
-    return { ev: { kind: "say", at, by: "customer", text } };
+    const q = quoteOf(order.msgs, body && body.re);   /* chat step 2a: the line it answers, looked up on this order */
+    if (q === null) return Object.assign(refusal("reBad"), { status: 400 });
+    return { ev: Object.assign({ kind: "say", at, by: "customer", text }, q ? { re: q } : {}) };
   }
   if (action === "rate") {
     /* F10: one rating, one to five stars, once every unit is with them; a second is refused, never a change of mind */
@@ -1030,7 +1068,9 @@ export function decideDesk(order, body, at) {
   if (body && typeof body.message === "string") {
     const text = cleanMsg(body.message, MSG_MAX);
     if (!text) return { error: "write something first", status: 400 };
-    return { ev: { kind: "say", at, by: "desk", text } };
+    const q = quoteOf(order.msgs, body.re);   /* chat step 2a: the line he answers, looked up on this order */
+    if (q === null) return Object.assign(refusal("reBad"), { status: 400 });
+    return { ev: Object.assign({ kind: "say", at, by: "desk", text }, q ? { re: q } : {}) };
   }
   /* S11 11.8: CASH HE TOOK AT THE HANDOVER, recorded from the desk's Cash to record row. It is a payment like
      theirs, adding to what is paid, so the chase stops the moment it is paid; it is his, so it never marks theirs
@@ -1457,7 +1497,7 @@ export function applyEvent(order, ev) {
   } else if (ev.kind === "rateask") {   /* F10: asked, once, at a slot; the desk's, never on their page */
     order.rateAsk = at;
   } else if (ev.kind === "say") {
-    order.msgs = ((order.msgs) || []).concat([{ at, by: ev.by, text: ev.text }]);
+    order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.re ? { re: ev.re } : {})]);
   } else if (ev.kind === "mark") {
     const m = ev.mark, q = Object.assign({}, order.queued || {});
     if (m.reviewed === true) { order.reviewed = true; order.reviewedAt = at; }
@@ -1975,17 +2015,19 @@ export function decideThread(thread, body, by, at, u) {
   const text = cleanMsg(body && (by === "desk" ? body.message : body.text), MSG_MAX);
   if (!text) return Object.assign(refusal("sayEmpty"), { status: 400 });
   if (by !== "desk" && threadToday(thread, at) >= THREAD_DAY_CAP) return Object.assign(refusal("threadCap", { n: THREAD_DAY_CAP }), { status: 409 });
-  return { ev: { kind: "tsay", at, by: by === "desk" ? "desk" : "customer", text, u: String(u || (thread && thread.u) || "") } };
+  const q = quoteOf(thread && thread.msgs, body && body.re);   /* chat step 2a: the line it answers, looked up on this thread */
+  if (q === null) return Object.assign(refusal("reBad"), { status: 400 });
+  return { ev: Object.assign({ kind: "tsay", at, by: by === "desk" ? "desk" : "customer", text, u: String(u || (thread && thread.u) || "") }, q ? { re: q } : {}) };
 }
 function foldThread(t, ev) {
   t = t ? JSON.parse(JSON.stringify(t)) : { id: THREAD_ID, u: ev.u || "", kind: "thread", at: ev.at, msgs: [] };
   if (ev.kind === "tmark") { t.quiet = ev.quiet; return t; }
-  t.msgs = (t.msgs || []).concat([{ at: ev.at, by: ev.by, text: ev.text }]).slice(-THREAD_KEEP);
+  t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.re ? { re: ev.re } : {})]).slice(-THREAD_KEEP);
   t.at = ev.at;
   return t;
 }
 /** What their page is handed: the lines, never whose or his marks. */
-export const threadView = (t) => ({ at: (t && t.at) || null, msgs: ((t && t.msgs) || []).map((m) => ({ at: m.at, by: m.by, text: m.text })) });
+export const threadView = (t) => ({ at: (t && t.at) || null, msgs: ((t && t.msgs) || []).map(lineView) });
 const threadOff = () => Object.assign(refusal("threadOff"), { status: 503 });
 /** Their thread, or null for none yet; null with no order book bound, as none is kept elsewhere. */
 export async function threadOf(env, u) {

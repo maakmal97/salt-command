@@ -33,6 +33,11 @@
  *                           elsewhere and the focus leaving shut it, and one line is open at a time. In a wide table's
  *                           frame (.amb-wide) a head under the pinned column or past the frame's end is scrolled
  *                           clear first, and the line is held to the frame's own box (it never spans the row)
+ *   .amb-msg__text[aria-controls]  a line of a thread whose words are a button, 0.7.60: a tap, a click, Enter or Space turns its
+ *                           aria-expanded and the hidden of the acts it names (.amb-msg__acts), shutting any other line of that
+ *                           thread first, and fires amb:line (bubbles; detail.open), so an app that draws its lines again can open
+ *                           the same line; Escape shuts an open line, before the sheet it stands in, and gives the focus back to
+ *                           its words. One line of a thread is open at a time
  *   .amb-sort               a head that sorts: a tap, a click, Enter or Space sets its th's aria-sort (ascending first, descending
  *     data-amb-sort="key"   first with data-amb-sort-first="descending", then each tap turns it), takes aria-sort off every other
  *                           head of that table, fires amb:sort on the table (bubbles; detail.key, detail.order) and says "Sorted by
@@ -222,6 +227,7 @@
       return;
     }
     if ((el = t.closest(".amb-sort"))) { sortBy(el); return; }
+    if ((el = t.closest(".amb-msg__text[aria-controls]"))) { msgActs(el); return; }
 
     if ((el = t.closest("[data-amb-open]"))) {
       openSheet(document.getElementById(el.getAttribute("data-amb-open")));
@@ -720,6 +726,50 @@
     shutLines(null);
     if (mine) e.preventDefault();
   });
+
+  /* ---- a line of a thread that opens its acts (0.7.60): its words are a button naming the acts under it. One line of a
+     thread is open at a time; the app keeps which by amb:line, since it draws its lines again as they change ---- */
+  function msgActs(btn, open) {
+    var acts = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!acts) return;
+    var on = open === undefined ? btn.getAttribute("aria-expanded") !== "true" : !!open;
+    if ((btn.getAttribute("aria-expanded") === "true") === on && acts.hidden === !on) return;
+    if (on) shutMsgs(btn.closest(".amb-thread"), btn);
+    btn.setAttribute("aria-expanded", on ? "true" : "false");
+    acts.hidden = !on;
+    btn.dispatchEvent(new CustomEvent("amb:line", { bubbles: true, detail: { open: on } }));
+  }
+  function shutMsgs(scope, but) {
+    var open = (scope || document).querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]');
+    for (var i = 0; i < open.length; i++) if (open[i] !== but) msgActs(open[i], false);
+  }
+  /* Escape shuts the open lines of the layer on top (the sheet on top, or the page where no sheet is open) that are drawn;
+     where the focus was in one, the focus goes back to its words, and the Escape stops there, so the sheet stays. A line
+     behind the sheet on top is left open (it is inert, and an act in it may have opened that sheet, which gives the focus
+     back to it), and so is a line not drawn (a place that is hidden), which would take an Escape nobody sees. Heard in the
+     capture phase on the window, so an app's own Escape listener, wherever it stands, reads defaultPrevented */
+  var msgEsc = false;
+  window.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    var open = document.querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]'), top = host(), mine = false;
+    if (!open.length) return;
+    var at = e.target && e.target.closest ? e.target.closest(".amb-msg") : null;
+    for (var i = 0; i < open.length; i++) {
+      var o = open[i];
+      if (!(top === document.body ? !o.closest("dialog[open]") : top.contains(o)) || !o.getClientRects().length) continue;
+      var back = at && at.contains(o);
+      mine = true;
+      msgActs(o, false);
+      if (back) o.focus();
+    }
+    if (!mine) return;
+    e.preventDefault();
+    msgEsc = true;
+    setTimeout(function () { msgEsc = false; }, 0);
+  }, true);
+  /* a browser that still asks the sheet to shut after that Escape is told no; a sheet that shuts takes its open lines with it */
+  window.addEventListener("cancel", function (e) { if (msgEsc && e.target && e.target.nodeName === "DIALOG") e.preventDefault(); }, true);
+  document.addEventListener("close", function (e) { var d = e.target; if (d && d.nodeName === "DIALOG") shutMsgs(d); }, true);
 
   /* ---- a sliding segment (0.7.32): the pressed part is brought into view inside the segment, never by scrolling the
      page, and the ends that are cut are marked for their fade. Nothing here sets a size or a style ---- */
