@@ -47,6 +47,8 @@ import { reservedInputs, admitInputs, admitInput, withdrawInputAdmission, finish
 import { ciAccess, ownerAccess } from "./access.js";
 /* S2a (18 Oct 2026): the shadow Book is a Durable Object exported from the main module, where the BOOK binding looks for its class */
 export { Book } from "./book.js";
+/* One Object M3 (19 Dec 2026): the Counter's one door to the orders, a named entrypoint the Counter is bound to in M4 (src/door.js); nothing calls it yet */
+export { OrdersDoor } from "./door.js";
 import { BOOK_NAME, PITR_NAME, LIVE_NAME, MAX_LOAD_BYTES, unshape } from "./book.js";
 import { maintenance } from "./maintenance.js";
 import { readVaultPair, commitVaultPair, consumeVaultOutbox, canonicalAt } from "./vault-pair.js";

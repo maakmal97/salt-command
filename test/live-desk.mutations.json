@@ -38,7 +38,7 @@
  {
   "name": "every object asks for the ping to be answered",
   "file": "src/book.js",
-  "find": "    if (this.isLive() && typeof state.setWebSocketAutoResponse",
+  "find": "    if ((this.isLive() || this.isLiveSite()) && typeof state.setWebSocketAutoResponse",
   "replace": "    if (typeof state.setWebSocketAutoResponse"
  },
  {

@@ -1006,6 +1006,22 @@ every other move answers busy and every read throws (`onBook`). The way back is 
 every table (`docs/BACKUP.md`), restored into a scratch book by `tools/backup-open.mjs --drill`; a road putting
 one back into the live book is M6's (his answer A6). `test/kv-road-retired.mjs` proves each piece gone. The
 switch and the move-in as they stood: `docs/NOTES.md`.
+**THE ORDERS IN THE DESK'S BOOK, DORMANT** (One Object M3, 19 Dec 2026, `docs/plan-one-object.html`). The Desk's Book
+(`src/book.js`) runs the order book's generated copy (`src/ob/orderbook.js`) on the book object alone, with the Desk's ties: the
+ring goes back to this Worker's `/desk/owner-wake` over STMT_SITE on the shared key, carrying the order book's deadline as `ms`
+(honoured up to `OWNER_WAKE_MS_MAX`, a minute; the Desk's own wake sends none and waits as before), and the ring lets go a second past
+that deadline whatever the Counter does (`RING_GRACE_MS`); the nudge is the Desk's own
+fetch of its nudge route; the customers' sockets are a fourth object of the class, live-site, told by the book object after each
+write. The order tables are made in the book object's database beside the ledger's on its first order request, never when it
+starts, by the copy's own statements; the class refuses to start where an order table would take one of its six names or its
+other two (`BOOK_OTHER_NAMES`: an index and the live object's table). The Book
+answers `/o/<op>` (the order book's operations, never the dump or a socket), `/orders/ping`, and the Desk's own `/orders/dump`,
+`/orders/restore` (one transaction replacing the eight order tables, refusing any other set, columns or value (text in a text column, a whole number it carries exactly in an INTEGER one, or
+null), and a body past 16 MiB in bytes, running none of
+the dump's statements, leaving the ledger's tables and booked's count alone) and `/orders/hash` (the backup's SHA-256 a table).
+`OrdersDoor` (`src/door.js`) is the only way in from this Worker, from M4; until then nothing calls any of it and no order table
+exists in the live Book. `test/one-object-m3.mjs` holds each piece, and `tools/door-run.mjs` runs every order test through the
+door, the differences by design named in `test/door-differs.json`.
 **The customer is handed a view, not the record**: their order list and every answer to a move of
 theirs carry `customerView` (`CUSTOMER_FIELDS`, a whitelist), never `ledgerKey`, `queued`, `sync` or `rateAsk`; `rowOn`, the day the
 key names, is read off it so the page can tell which part of To pay now is the order's; `rating` (F10) travels.

@@ -51425,7 +51425,10 @@ await (async () => {
   ok(W.Book === Book && cfg.durable_objects.bindings.some((x) => x.name === "BOOK" && x.class_name === "Book")
     && cfg.migrations.length === 1 && cfg.migrations[0].tag === "book-v1" && (cfg.migrations[0].new_sqlite_classes || []).join() === "Book",
     "the Desk Worker exports Book and binds it as BOOK under one SQLite migration tag");
-  /* S2c: the recovery routes (handleBookPitr) and the object's own allowlist (isTest) are the only other places that name it; L1 (21 Oct 2026) adds the Desk's live socket and its tells (handleLive, which also holds liveTell), and the live object's allowlist (isLive), none of which reads the book */
+  /* S2c: the recovery routes (handleBookPitr) and the object's own allowlist (isTest) are the only other places that name it; L1 (21 Oct 2026) adds the Desk's live socket and its tells (handleLive, which also holds liveTell), and the live object's allowlist (isLive), none of which reads the book;
+     One Object M3 (19 Dec 2026) adds the book object's and live-site's own allowlists (isBook, isLiveSite), the book object's word to live-site
+     (toLiveSite) and the Counter's one door (src/door.js fetch, which hands an order operation to the book object's /o/ alone), none of which reads
+     a ledger table */
   const readers = [], strays = [];
   for (const f of readdirSync(join(REPO, "src")).filter((x) => x.endsWith(".js"))) {
     let fn = "";
@@ -51434,7 +51437,7 @@ await (async () => {
       if (head) fn = head[1] || head[2];
       if (/env\.BOOK\b/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l) && !/^\s*if \(env\.SALT_LEDGER && env\.BOOK\) bindBook\(env\.SALT_LEDGER, env\.BOOK\);/.test(l)) {
         readers.push(f + ":" + (i + 1));
-        if (!(f === "worker.js" && (fn === "handleBookLoad" || fn === "handleBookPitr" || fn === "handleLive" || fn === "liveTell" || fn === "handleBookReadcheck" || fn === "handleBookLedger" || fn === "handleBookRoster" || fn === "handleBookPage" || fn === "handleBookVerb" || fn === "bookRevOf")) && !(f === "book.js" && (fn === "isTest" || fn === "isLive")) && !(f === "backup.js" && (fn === "runBookExport" || fn === "bookExportAlarm")) && !(f === "book-compact.js" && (fn === "ask" || fn === "compactAndMark"))) strays.push(f + ":" + (i + 1) + " in " + fn);
+        if (!(f === "worker.js" && (fn === "handleBookLoad" || fn === "handleBookPitr" || fn === "handleLive" || fn === "liveTell" || fn === "handleBookReadcheck" || fn === "handleBookLedger" || fn === "handleBookRoster" || fn === "handleBookPage" || fn === "handleBookVerb" || fn === "bookRevOf")) && !(f === "book.js" && (fn === "isTest" || fn === "isLive" || fn === "isBook" || fn === "isLiveSite" || fn === "toLiveSite")) && !(f === "door.js" && fn === "fetch") && !(f === "backup.js" && (fn === "runBookExport" || fn === "bookExportAlarm")) && !(f === "book-compact.js" && (fn === "ask" || fn === "compactAndMark"))) strays.push(f + ":" + (i + 1) + " in " + fn);
       }
     });
   }
@@ -52130,6 +52133,12 @@ section("19 Dec 2026: handed over and paid in one tap: one Fulfilment carrying t
 await (async () => {
   /* its mutations: ./hand-paid.mutations.json (tools/pins.mjs reads the section by this name) */
   await (await import("./hand-paid.mjs")).run({ ok, pageWork });
+})();
+
+section("19 Dec 2026: One Object M3: the Desk's Book holds the orders, dormant: its order routes, the dump, restore and hash of the order tables alone, live-site and the door");
+await (async () => {
+  /* its mutations: ./one-object-m3.mutations.json; every order test run a second time through the door: tools/door-run.mjs (CI's job door) */
+  await (await import("./one-object-m3.mjs")).run({ ok });
 })();
 
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);

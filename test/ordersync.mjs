@@ -5,8 +5,8 @@
  * generated banner, since src/ may not import stmt/. These checks read that the repo's copies are exactly that set and those bytes,
  * that the set is found by following imports (a sibling reached only through another, and one reached by import(), are carried; an
  * unrelated file is not), that one changed byte of stmt/orderbook.js fails --check by name and the sync puts it right, that a copy
- * the book no longer imports is named and removed, that an import leaving the folder is refused, and that nothing in src/ imports
- * src/ob/ yet (dormant until M3). Every check was proved red by its own mutation (test/ordersync.mutations.json). The made-up
+ * the book no longer imports is named and removed, that an import leaving the folder is refused, and that only src/book.js imports
+ * src/ob/, and only its orderbook.js (One Object M3). Every check was proved red by its own mutation (test/ordersync.mutations.json). The made-up
  * files are invented. */
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, readdirSync, existsSync, copyFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -116,10 +116,13 @@ export async function run({ ok }) {
         "One Object M2 O7: a change of the site layer synced by tools/stmt-style.mjs --sync reaches src/ob/statement-css.js in the same step, leaving no drift: " + J({ was, status: run7.status, drift: d7, carried, err: (run7.stderr || "").slice(0, 160) }));
     }
 
-    /* O6. DORMANT UNTIL M3: no file of src/ imports src/ob/ yet, so no Worker bundles the copies */
+    /* O6. ONE DOOR INTO THE COPIES (One Object M3, 19 Dec 2026, which retired M2's "nothing imports them yet"): src/book.js alone imports
+       src/ob/, and only its orderbook.js, so the order book reaches the Desk through the Book's class and through nothing else of src/ */
     {
       const users = jsIn(join(REPO, "src")).filter((n) => /["']\.\/ob\//.test(readFileSync(join(REPO, "src", n), "utf8")));
-      ok(!users.length, "One Object M2 O6: nothing in src/ imports src/ob/ yet (the Book does from M3, which retires this check): " + J(users));
+      const named = users.includes("book.js") ? [...readFileSync(join(REPO, "src", "book.js"), "utf8").matchAll(/["'](\.\/ob\/[^"']+)["']/g)].map((m) => m[1]) : [];
+      ok(J(users) === J(["book.js"]) && J(named) === J(["./ob/orderbook.js"]),
+        "One Object M3 O6: only src/book.js imports src/ob/, and only ./ob/orderbook.js: " + J({ users, named }));
     }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }

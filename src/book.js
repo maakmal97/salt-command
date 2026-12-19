@@ -56,11 +56,26 @@ import { isPinned } from "../engine/pinned.mjs";
 import { nextRid } from "../engine/rid.mjs";
 import { sortBook } from "../engine/sort.mjs";
 import PRICING_RULES from "../engine/rules.mjs";
+/* One Object M3 (19 Dec 2026): the order book's GENERATED copy (tools/ordersync.mjs; never edited here) and the hash the hourly backup seals */
+import { OrderBook, ORDER_TABLES, DUMP_KIND } from "./ob/orderbook.js";
+import { orderTableHashes } from "./backup.js";
 export const BOOK_NAME = "book";
 export const PITR_NAME = "book-pitr-test";
 /* 21 Oct 2026, Speed Wave 2 L1: a THIRD object of this class holds the Desk's live sockets and nothing else (see the header's last paragraph) */
 export const LIVE_NAME = "live";
 export const LIVE_MAX = 16, LIVE_STRIKES = 3, LIVE_KINDS = ["orders", "drafts"];
+/* One Object M3 (docs/plan-one-object.html D5): a FOURTH object of this class holds the customers' sockets, told after each order write; no customer's
+   connection lands on the object that holds the ledger */
+export const LIVE_SITE_NAME = "live-site";
+/* the six tables schema() makes in every object of this class (live_rev is the live object's own, made by /rev); the suite holds this list to what
+   schema() makes, and the constructor refuses to start where an order table would take one of these names (M3: the orders share the book's database) */
+export const BOOK_TABLES = Object.freeze(["rows", "state", "snap", "booked", "outbox", "loads"]);
+/* and every other name the class makes in a database, which an order table may not take either: schema()'s index, and the live object's table */
+export const BOOK_OTHER_NAMES = Object.freeze(["booked_draft", "live_rev"]);
+/* the largest order store a restore takes: the order data is hundreds of orders (D6), so this is a bound, not a size */
+export const MAX_RESTORE_BYTES = 16 * 1024 * 1024;
+/* the ring's own bound past the deadline it names, and the longest deadline it names (the Counter's OWNER_WAKE_MS_MAX) */
+export const RING_GRACE_MS = 1000, RING_CAP_MS = 60000;
 const REV_RE = /^[0-9a-f]{16}$/;
 /* S3 (25 Oct 2026): THE LISTS THE MIRROR KEEPS AS ROWS (tools/book.mjs COLLECTIONS, pinned equal by the suite; src/ cannot import tools/),
    the derived documents ledger/ledger.json adds to the book, and the one key the mirror never carried */
@@ -250,12 +265,16 @@ class DryRun extends Error { constructor(r) { super("dry run"); this.r = r; } }
 
 export class Book {
   constructor(state, env) {
+    /* One Object M3 (D1): the order tables are made in this same database under the names they have on the Counter, so none may be a name this
+       class takes there: a clash refuses to start, before a table is made, on every object of the class */
+    const clash = ORDER_TABLES.filter((t) => BOOK_TABLES.includes(t) || BOOK_OTHER_NAMES.includes(t));
+    if (clash.length) throw new Error("an order table takes a name the Book holds: " + clash.join(", "));
     this.state = state;
     this.env = env;
     this.clock = () => new Date().toISOString();
     this.schema();
     /* the page's ping is answered by the platform without waking this object; Node has neither name, so each is looked for first */
-    if (this.isLive() && typeof state.setWebSocketAutoResponse === "function" && typeof WebSocketRequestResponsePair === "function")
+    if ((this.isLive() || this.isLiveSite()) && typeof state.setWebSocketAutoResponse === "function" && typeof WebSocketRequestResponsePair === "function")
       state.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
@@ -431,6 +450,154 @@ export class Book {
   isLive() {
     try { return this.state.id.equals(this.env.BOOK.idFromName(LIVE_NAME)) === true; } catch (e) { return false; }
   }
+  /* One Object M3: the orders answer on the book object alone and the customers' sockets on live-site alone, by the same allowlist on the id */
+  isBook() {
+    try { return this.state.id.equals(this.env.BOOK.idFromName(BOOK_NAME)) === true; } catch (e) { return false; }
+  }
+  isLiveSite() {
+    try { return this.state.id.equals(this.env.BOOK.idFromName(LIVE_SITE_NAME)) === true; } catch (e) { return false; }
+  }
+
+  /* ---- ONE OBJECT M3 (19 Dec 2026, docs/plan-one-object.html): THE ORDERS IN THE BOOK, DORMANT ----
+     The order book is the Counter's (stmt/orderbook.js), run here from its generated copy with this Worker's ties in place of the Counter's. Nothing
+     calls any of it until the Counter is given the door (M4) and the copy is filled (M5); until then no order table exists in the live Book, since the
+     copy, which makes them with the Counter's own CREATE statements, is built on the first order request and not when the object starts. */
+  /* the copy on the book object, built once an object lives: it makes the eight order tables, clears the move-in marks and sets no alarm (M1b) */
+  orders() {
+    if (!this.isBook()) throw new Error("the orders are the book object's alone");
+    if (!this.ob) this.ob = new OrderBook(this.state, this.env, this.orderTies());
+    return this.ob;
+  }
+  /* the copy on live-site, for its sockets alone: its tables stay empty, nothing rings or nudges from here, and it is told by the book object */
+  siteOrders() {
+    if (!this.isLiveSite()) throw new Error("the customers' sockets are live-site's alone");
+    if (!this.sob) this.sob = new OrderBook(this.state, this.env, { ring: () => null, nudge: () => null, sockets: null, tables: ORDER_TABLES });
+    return this.sob;
+  }
+  /* the Desk's own ties (D3): the ring back to the Counter over the binding that exists, the nudge a call inside this Worker, the sockets
+     live-site's, and the order tables by name, so a dump, a restore or a hash never reaches a ledger table in this database (D4) */
+  orderTies() {
+    return {
+      ring: (payload, opts) => this.ringCounter(payload, opts),
+      nudge: () => {
+        const key = String((this.env && this.env.COUNTER_MAKER_KEY) || ""), desk = this.state.exports && this.state.exports.default;
+        if (!desk || typeof desk.fetch !== "function" || key.length < 32) return null;
+        return (ids) => desk.fetch(new Request("https://desk/_internal/maker/nudge", { method: "POST",
+          headers: { "X-Counter-Maker-Key": key, "content-type": "application/json" }, body: JSON.stringify({ o: ids }) }));
+      },
+      sockets: {
+        deliver: (note) => this.toLiveSite("/deliver", note).then((r) => { if (r && r.body && typeof r.body.cancel === "function") return r.body.cancel(); }),
+        unlive: async (a) => (await this.toLiveSite("/unlive", { u: String((a && a.u) || "") })).json()
+      },
+      tables: ORDER_TABLES
+    };
+  }
+  /* Salt Admin's devices, woken by the Counter as before: its /desk/owner-wake on the shared key, carrying the order book's deadline (stmt/worker.js).
+     The ring keeps its own bound as well, the deadline and RING_GRACE_MS (RING_CAP_MS where it names none), so a Counter that does not honour
+     `ms` (one deployed before the Desk) never holds a move's ring, or the nudge after it, longer than that: past it the ring answers that it
+     reached nothing, as a ring that throws does. */
+  /* not an async function, so the copy's Promise.resolve takes the race itself and a ring settles in as few turns as the Counter's own (a
+     customer's burst of moves is still one nudge more, test/desk-nudge.mjs N4, run through the door) */
+  ringCounter(payload, opts) {
+    const env = this.env || {};
+    if (!env.STMT_SITE || !env.STMT_DESK_KEY) return Promise.resolve({ ok: false, error: "no binding to the Counter", devices: 0, sent: 0, failed: 0 });
+    const ms = opts && Number.isInteger(opts.deadlineMs) && opts.deadlineMs > 0 && opts.deadlineMs <= RING_CAP_MS ? opts.deadlineMs : 0;
+    let timer = null;
+    const late = new Promise((res) => { timer = setTimeout(() => res({ ok: false, error: "the Counter did not answer in time", devices: 0, sent: 0, failed: 0 }), (ms || RING_CAP_MS) + RING_GRACE_MS); });
+    const asked = env.STMT_SITE.fetch("https://stmt/desk/owner-wake", { method: "POST",
+      headers: { "X-Stmt-Desk": env.STMT_DESK_KEY, "content-type": "application/json" }, body: JSON.stringify(Object.assign({}, payload, ms ? { ms } : {})) })
+      .then((r) => r.json());
+    const done = () => clearTimeout(timer);
+    asked.then(done, done);
+    return Promise.race([asked, late]);
+  }
+  toLiveSite(path, body) {
+    const ns = this.env.BOOK;
+    return ns.get(ns.idFromName(LIVE_SITE_NAME)).fetch("https://book" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  }
+
+  /* THE BOOK OBJECT'S ORDER ROUTES, inside the Desk Worker. /o/<op> is what the door (src/door.js) passes on, the order book's own operations and
+     nothing else: the copy answers "not found" to any other, the dump is refused here so that its one road is /orders/dump, and a socket is
+     live-site's. /orders/ping answers from this object and makes no table. /orders/dump, /orders/restore and /orders/hash are the Desk's own work
+     (D4), reached through the BOOK binding and never through the door, and each takes the order tables alone. */
+  async orderFetch(request, url) {
+    const path = url.pathname, no = (status, error) => Response.json({ ok: false, error }, { status });
+    if (!this.isBook()) return no(404, "not found");
+    if (path === "/orders/ping") return Response.json({ ok: true, from: BOOK_NAME });
+    if (path.startsWith("/o/")) {
+      const op = path.slice(3);
+      if (request.method !== "POST" || op === "dump" || op === "live") return no(404, "not found");
+      return this.orders().fetch(new Request("https://orderbook/" + op, { method: "POST", headers: { "content-type": "application/json" }, body: await request.text() }));
+    }
+    if (path === "/orders/dump" && (request.method === "GET" || request.method === "POST")) return this.orders().dumpAnswer();
+    if (path === "/orders/hash" && request.method === "GET") {
+      const d = await this.orders().dumpAnswer().json();
+      if (!d || !d.ok) return Response.json(d || { ok: false, error: "the order tables could not be read" }, { status: 500 });
+      return Response.json({ ok: true, at: d.at, hashes: await orderTableHashes(d.tables), rows: Object.fromEntries(d.tables.map((t) => [t.name, t.rows.length])) });
+    }
+    if (path === "/orders/restore" && request.method === "POST") {
+      /* the cap counts bytes, as sent: a length the request names is refused before its body is read */
+      if (Number(request.headers.get("content-length") || 0) > MAX_RESTORE_BYTES) return no(413, "the order store is too large");
+      const bytes = await request.arrayBuffer();
+      if (bytes.byteLength > MAX_RESTORE_BYTES) return no(413, "the order store is too large");
+      let dump = null;
+      try { dump = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { return no(400, "send the order book's dump"); }
+      const r = this.restoreOrders(dump);
+      return Response.json(r, { status: r.ok ? 200 : r.status || 400 });
+    }
+    return no(404, "not found");
+  }
+  /* A RESTORE REPLACES EVERY ORDER TABLE IN ONE TRANSACTION, from a dump of the order book (its own, or the Counter's over STMT_SITE). The dump
+     names exactly the eight order tables, each with this database's own columns in their order; its CREATE statements and its schema are never
+     run, so nothing in it can make, alter or reach another table. Any fault refuses before a row moves, and a throw inside rolls every table back. */
+  restoreOrders(dump) {
+    const bad = (error) => ({ ok: false, error, status: 400 });
+    if (!dump || typeof dump !== "object" || dump.ok !== true || dump.v !== 1 || dump.kind !== DUMP_KIND || !Array.isArray(dump.tables)) return bad("send the order book's dump");
+    const names = dump.tables.map((t) => t && t.name);
+    if (names.length !== ORDER_TABLES.length || new Set(names).size !== names.length || !ORDER_TABLES.every((n) => names.includes(n)))
+      return bad("a restore names exactly the order tables: " + ORDER_TABLES.join(", "));
+    this.orders();   /* the tables made, by the copy's own statements, where this is the first order request */
+    const sql = this.state.storage.sql;
+    for (const t of dump.tables) {
+      const info = sql.exec("SELECT name, type FROM pragma_table_info(?) ORDER BY cid", t.name).toArray(), cols = info.map((c) => c.name);
+      if (!Array.isArray(t.cols) || t.cols.length !== cols.length || t.cols.some((c, i) => c !== cols[i])) return bad("the table " + t.name + " has other columns here");
+      /* each value as the dump writes it from this column (stmt/orderbook.js dumpTable): text in a TEXT column, a whole number it carries
+         exactly in an INTEGER one, or null; a number bound to a TEXT column would be stored as other words than it was read with */
+      const fits = info.map((c) => (String(c.type).toUpperCase() === "TEXT" ? (v) => typeof v === "string"
+        : String(c.type).toUpperCase() === "INTEGER" ? (v) => Number.isSafeInteger(v) : () => false));
+      if (!Array.isArray(t.rows) || !t.rows.every((r) => Array.isArray(r) && r.length === cols.length && r.every((v, i) => v === null || fits[i](v))))
+        return bad("the table " + t.name + " holds a row a restore cannot carry");
+    }
+    /* ev's count in sqlite_sequence is not in the dump (M1): after a restore it is the larger of this database's own and the largest seq
+       restored, so a seq the source freed at its tail may be handed out again here; no line of the order book reads seq. The Book's own count
+       there (booked's) is not touched. */
+    const counts = {};
+    try {
+      this.state.storage.transactionSync(() => {
+        for (const t of dump.tables) {
+          sql.exec('DELETE FROM "' + t.name + '"');
+          const put = 'INSERT INTO "' + t.name + '" (' + t.cols.map((c) => '"' + c + '"').join(", ") + ") VALUES (" + t.cols.map(() => "?").join(", ") + ")";
+          for (const r of t.rows) sql.exec(put, ...r);
+          counts[t.name] = t.rows.length;
+        }
+      });
+    } catch (e) {
+      return { ok: false, error: "the restore was refused and no order table moved: " + String((e && e.message) || e).slice(0, 200), status: 409 };
+    }
+    return { ok: true, rows: counts };
+  }
+  /* LIVE-SITE'S ROUTES: a customer's socket (the door passes the upgrade and nothing else), a note told by the book object, a sign-out's close */
+  async siteFetch(request, url) {
+    const path = url.pathname, no = () => Response.json({ ok: false, error: "not found" }, { status: 404 });
+    if (path === "/live") return this.siteOrders().fetch(request);
+    if (request.method !== "POST" || (path !== "/deliver" && path !== "/unlive")) return no();
+    let b = null;
+    try { b = await request.json(); } catch (e) { b = null; }
+    if (!b || typeof b !== "object") return Response.json({ ok: false, error: "send JSON" }, { status: 400 });
+    if (path === "/unlive") { const r = this.siteOrders().unlive(b); return Response.json(r, { status: r.ok ? 200 : r.status || 400 }); }
+    this.siteOrders().deliver(b);
+    return Response.json({ ok: true });
+  }
 
   /* the 101 answer, as one seam: Node's Response refuses that status, so the suite replaces this one method */
   upgraded(client) { return new Response(null, { status: 101, webSocket: client }); }
@@ -471,6 +638,7 @@ export class Book {
 
   /* A SOCKET ONLY ASKS. The ping is answered by the platform; any other message is a strike, and the third closes the socket. */
   webSocketMessage(ws, message) {
+    if (this.isLiveSite()) return this.siteOrders().webSocketMessage(ws, message);   /* M3: a customer's socket is the copy's to answer */
     if (message === "ping") { try { ws.send("pong"); } catch (e) { /* closing */ } return; }
     const att = this.att(ws);
     if (!att) { this.shut(ws, 1008, "unknown socket"); return; }
@@ -478,8 +646,8 @@ export class Book {
     if (att.strikes >= LIVE_STRIKES) { this.shut(ws, 1008, "this socket only listens"); return; }
     try { ws.serializeAttachment(att); } catch (e) { /* closing */ }
   }
-  webSocketClose(ws, code) { this.shut(ws, code && code !== 1005 && code !== 1006 ? code : 1000, "closed"); }
-  webSocketError(ws) { this.shut(ws, 1011, "error"); }
+  webSocketClose(ws, code) { if (this.isLiveSite()) return this.siteOrders().webSocketClose(ws, code); this.shut(ws, code && code !== 1005 && code !== 1006 ? code : 1000, "closed"); }
+  webSocketError(ws) { if (this.isLiveSite()) return this.siteOrders().webSocketError(ws); this.shut(ws, 1011, "error"); }
 
   /* S3: THE READ. Everything a reader of the book needs, in one synchronous pass of the Book's own SQLite (so it never sees half a load: a
      load is one transaction, and held() keeps the read-back's awaits from interleaving). Docs are stored as JSON text, so the answer is
@@ -785,6 +953,9 @@ export class Book {
   async fetch(request) {
     const url = new URL(request.url);
     if (this.isLive()) return this.liveFetch(request, url);
+    /* One Object M3: live-site answers its own three routes and nothing else; the order routes answer on the book object alone (orderFetch) */
+    if (this.isLiveSite()) return this.siteFetch(request, url);
+    if (url.pathname.startsWith("/o/") || url.pathname.startsWith("/orders/")) return this.orderFetch(request, url);
     if (url.pathname === "/window" && request.method === "GET") return Response.json(await this.window());
     /* S3: the reads answer on the live Book alone; the recovery test's object is never read by a reader */
     /* S4a: the booked entries' verbs answer on the live Book alone, like the reads, and are never a route of the Worker */
