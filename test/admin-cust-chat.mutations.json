@@ -38,8 +38,8 @@
   {
     "name": "Reply a large pill",
     "file": "stmt/owner.js",
-    "find": "aPill('Reply',isOrd?'chat.reply-order':'chat.reply-open',th.key,true,true)",
-    "replace": "aPill('Reply',isOrd?'chat.reply-order':'chat.reply-open',th.key,false)"
+    "find": "aPill('Reply','chat.reply-open',th.u,true,true)",
+    "replace": "aPill('Reply','chat.reply-open',th.u,false)"
   },
   {
     "name": "2 a tap on the row opens nothing",
