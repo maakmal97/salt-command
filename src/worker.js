@@ -19,7 +19,8 @@
  * trusted. See CLAUDE.md and docs/DESK.md before changing the deployment setting.
  */
 
-import { runDrafter, dryRunDrafter, readBook, readMirror, bookOnce, withDraftLots, withRefunds, withContacts, draftRow, tripCheck, bindBook, wayBound } from "./drafter.js";
+import { runDrafter, dryRunDrafter, readBook, readMirror, bookOnce, withDraftLots, withRefunds, withContacts, draftRow, tripCheck, bindBook, wayBound, ownReading, ownDigest } from "./drafter.js";
+import { OWN_READ_RE, OWN_BY, ownYesOn, ownYesScope, ownEntries, fileOwnYes } from "./own-yes.js";
 import { bookDirect, compareReads, readMode, versionToken, snapshotWithSource, tokenFrom, flagMode, BOOK_TOKEN } from "./book-read.js";
 import { drainOutbox } from "./outbox.js";
 import { accountsWanted, ACCOUNT_RUNGS_MIN } from "./accounts-wanted.js";
@@ -452,6 +453,16 @@ function adminTold(env, ctx) {
 }
 /* a drafter pass that drafted or decided anything tells the open pages (drafts), and returns the pass untouched */
 async function draftedTold(env, ctx, d) {
+  /* 19 Dec 2026 (item 1): his yes given at Send is spent by whichever pass made its rows */
+  if (d && d.own && d.own.length) {
+    try {
+      if (await ownYesOn(env.SALT_LEDGER)) for (let i = 0; i < d.own.length; i += 50) {
+        const part = d.own.slice(i, i + 50), ph = part.map((_, j) => "?" + (j + 1)).join(",");
+        const rs = await env.SALT_LEDGER.prepare("SELECT DISTINCT request FROM own_yes WHERE status='waiting' AND id IN (" + ph + ")").bind(...part).all();
+        for (const r of rs.results || []) await spendOwnYes(env, ctx, r.request);
+      }
+    } catch (e) { console.log("own yes: " + String((e && e.message) || e)); }
+  }
   try { if (d && (d.drafted > 0 || (d.approved && d.approved.length))) { await liveTell(env, ctx, "drafts"); adminTold(env, ctx); } } catch (e) { /* the poll stands */ }
   return d;
 }
@@ -921,6 +932,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     && !/^\/_internal\/maker\/claims\/[a-z0-9]{4}-[a-z0-9]{4}\/a[0-9]{14}-[a-z0-9]{1,8}\/(preview|received|notfound)$/.test(p)
     && !/^\/_internal\/maker\/threads\/[a-z0-9]{4}-[a-z0-9]{4}$/.test(p)
     && !/^\/_internal\/maker\/inputs\/(sale|purchase|tier-set|partner|edit|house-sizes|hush|targets|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.test(p)
+    && !OWN_READ_RE.test(p)
     && !/^\/_internal\/maker\/drafts\/[^/]+\/(approve|reject)$/.test(p) && p !== "/_internal/maker/drafts/decide-many"
     && !/^\/_internal\/maker\/queue\/[^/]+\/withdraw$/.test(p)
     && p !== "/_internal/maker/order-again" && p !== "/_internal/maker/words" && p !== "/_internal/maker/fixture-check"
@@ -1094,7 +1106,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
       catalog.appointmentNotice = "Appointments are unavailable until the Desk queue can be read.";
     }
     return json({ ok: true, products: Object.keys(book.state.PRODUCTS || {}).filter((product) => !book.state.PRODUCTS[product].retired),
-      catalog });
+      catalog, ...(await ownYesOn(env.SALT_LEDGER) ? { ownYes: true } : {}) });   /* item 1: Salt Admin reads his own entries before Send only while the switch is on */
   }
   if (p === "/_internal/maker/trade-cover") {
     if (m !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
@@ -1342,7 +1354,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
     for (const oid of Object.keys(again)) { try { if ((await dropMode(env.SALT_LEDGER, oid)).whole && !again[oid].includes("pay")) whole[oid] = true; } catch (e) { /* the card then offers no Not needed */ } }
     return json({ ok: true, again, whole });
   }
-  if (p === "/_internal/maker/inputs/offset"
+  if (p === "/_internal/maker/inputs/offset" || OWN_READ_RE.test(p)
     || /^\/_internal\/maker\/inputs\/(stock-count|sale|purchase|tier-set|partner|edit|house-sizes|hush|targets|loan|repay|gift|redeem|add-id|appoint-existing|amend-id|place|ledger-amend|trip-pay|trip-join)$/.test(p)) {
     let body;
     try {
@@ -1350,7 +1362,9 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
       if (text.length > 1_048_576) return json({ ok: false, error: "request is too large" }, 413);
       body = JSON.parse(text);
     } catch (error) { return json({ ok: false, error: "send JSON" }, 400); }
-    const operation = p.split("/").pop();
+    /* 19 Dec 2026 (his pick "Build 1 to 3", item 1): `/reading` reads an entry of his own the way its Send will, and writes and claims nothing (src/own-yes.js) */
+    const reading = OWN_READ_RE.test(p), operation = reading ? p.split("/").slice(-2)[0] : p.split("/").pop();
+    let ownHash = null;   /* his yes, read again at this Send and equal: filed before the entries are queued (resumeMakerInput) */
     if (env.VAULT_STORE === "pair" && ["add-id", "amend-id", "place"].includes(operation)
       && !(operation === "add-id" && body?.kind === "bucket"))
       return handleVaultInput(env, operation, body);
@@ -1363,10 +1377,30 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
       || typeof body.at !== "string" || !Number.isFinite(Date.parse(body.at))
       || new Date(body.at).toISOString() !== body.at)
       return json({ ok: false, error: "The input needs its canonical request timestamp." }, 400);
+    /* a reading of what his Send may not approve, or with the switch off, says so (the switch's word, for the page to ask again later), and the page sends as before */
+    if (reading && !ownYesScope(operation, body)) return json({ ok: true, off: true });
+    if (reading && !await ownYesOn(env.SALT_LEDGER)) return json({ ok: true, off: true, switched: "off" });
+    /* his yes is off the body before its fingerprint and the builders, as recovery is: a retry that lost it (a reload) resumes the same request, unbooked */
+    const inScope = !reading && ownYesScope(operation, body);   /* out of it a body carrying yes is refused by its builder, as any unknown field is */
+    const yes = inScope && typeof body.yes === "string" && /^[0-9a-f]{64}$/.test(body.yes) ? body.yes : null;
+    if (inScope) delete body.yes;
     const fingerprint = await makerRequestFingerprint(operation, body);
-    const previous = await makerRequestRead(env.SALT_LEDGER, body.at, operation, fingerprint);
+    const previous = reading ? null : await makerRequestRead(env.SALT_LEDGER, body.at, operation, fingerprint);
     if (previous?.pending) return resumeMakerInput(env, previous.pending, fingerprint);
     if (previous) return json(previous.response || { ok: false, error: previous.error }, previous.response ? 200 : 409);
+    const ownYes = !!yes && await ownYesOn(env.SALT_LEDGER);
+    /* at each road's last check before its claim: a reading answers the drafts the drafter would make; a Send with his yes is read again and
+       refused where the digest moved, nothing queued, as an Accept on a stale preview is */
+    const ownGate = async (entries) => {
+      if (!reading && !ownYes) return null;
+      if (!ownEntries(entries)) return reading ? json({ ok: true, off: true }) : null;
+      const r = await ownReading(env.SALT_LEDGER, book, entries);
+      if (r.skip) return reading ? json({ ok: false, error: "The Desk would not draft it: " + r.skip }, 409) : null;   /* a Send is queued as before, unbooked, and the drafter says why */
+      if (reading) return json({ ok: true, reading: r.reading, hash: r.hash });
+      if (r.hash !== yes) return json({ ok: false, differs: true, reading: r.reading, hash: r.hash, error: "The figures moved since you read them. Read them again, then send." }, 409);
+      ownHash = r.hash;
+      return null;
+    };
     /* 21 Nov 2026 (item 2, every sale has its order): A NEW SALE IS A SITE ORDER, so this road takes one only as recovery: sent with
        `recovery: true` while D1 sale_recovery is on (migrations/0025, shipped off). A retry of a request already taken resumes above. */
     if (operation === "sale") {
@@ -1469,6 +1503,8 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
         const reserved = POSITION_ENGINE.entryReservationFault(entry, held, book);
         if (reserved) return json({ ok: false, error: entry.payload.rid + ": " + reserved + " Nothing was sent." }, 409);
       }
+      const own = await ownGate(entries);
+      if (own) return own;
       if (!await makerRequestClaim(env.SALT_LEDGER, body.at, operation, fingerprint, entries)) {
         const raced = await makerRequestRead(env.SALT_LEDGER, body.at, operation, fingerprint);
         if (raced?.pending) return resumeMakerInput(env, raced.pending, fingerprint);
@@ -1493,6 +1529,8 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
           built.drafts.slice(0, i).map((draft) => draft.row), []);
         if (fault) return json({ ok: false, error: fault }, 409);
       }
+      const own = await ownGate(entries);
+      if (own) return own;
       if (!await makerRequestClaim(env.SALT_LEDGER, body.at, operation, fingerprint, entries)) {
         const raced = await makerRequestRead(env.SALT_LEDGER, body.at, operation, fingerprint);
         if (raced?.pending) return resumeMakerInput(env, raced.pending, fingerprint);
@@ -1516,6 +1554,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
       const entries = Array.isArray(entry) ? entry : [entry];
       if (entries.some((item) => item.makerRequest !== fingerprint))
         return json({ ok: false, error: "The retained Maker input fingerprint is invalid." }, 409);
+      if (ownHash) await fileOwnYes(env.SALT_LEDGER, entries, fingerprint, ownHash, new Date().toISOString());
       try {
         if (Array.isArray(entry) && entry.some((item) => POSITION_ENGINE.inputConsumesResource(item)))
           await queueResourceTrades(env, entry);
@@ -1526,6 +1565,9 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
         return json({ ok: false, error: error.message }, error.status);
       }
       await draftedTold(env, ctx, await runDrafter(env, { mirror }));
+      try { await spendOwnYes(env, ctx, fingerprint); } catch (e) { console.log("own yes: " + String((e && e.message) || e)); }   /* the pass above spent it if it made the rows; this settles one another pass made */
+      let own = null;
+      if (ownHash) try { own = await env.SALT_LEDGER.prepare("SELECT status,why FROM own_yes WHERE request=?1 ORDER BY id LIMIT 1").bind(fingerprint).first(); } catch (e) { own = null; }
       const drafts = [];
       for (const item of entries) {
         const draft = await env.SALT_LEDGER.prepare("SELECT status,entry FROM draft WHERE id=?1").bind(item.at).first();
@@ -1534,7 +1576,7 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
         drafts.push({ id: item.at, status: draft.status });
       }
       const response = { ok: true, queued: false, draft: entries[0].at, status: drafts[0].status,
-        ...(Array.isArray(entry) ? { drafts, trip: entries[0].payload.trip || null } : {}) };
+        ...(Array.isArray(entry) ? { drafts, trip: entries[0].payload.trip || null } : {}), ...(own && own.status !== "applied" ? { own: { status: own.status, why: own.why || null } } : {}) };
       await makerRequestFinish(env.SALT_LEDGER, entries[0].at, fingerprint, response);
       return json(response);
     }
@@ -1581,6 +1623,8 @@ async function handleInternalMaker(request, env, ctx, p, m, gateHeld = false, of
       if (claim.error) return json({ ok: false, error: claim.error }, 409);
       return resumeMakerInput(env, entry, fingerprint);
     }
+    const own = await ownGate([entry]);
+    if (own) return own;
     const admission = writesNameVault || body.addrVault
       ? await admitInput(env.SALT_LEDGER, entry, book, "orders") : {};
     if (admission.error) return json({ ok: false, error: admission.error }, admission.status);
@@ -2851,6 +2895,75 @@ async function handleDraftDecide(request, env, ctx, id, decision) {
 /* ONE DECISION ON ONE DRAFT, its trip with it: what a tap does, answered as {status, body}. handleDraftDecide answers one tap
    with it; decide-many (22 Oct 2026, his multi-tick Approve) runs it for each card in turn with `hold`, which keeps back the
    fold's dispatch and the live tell, so the batch sends each once after its last row. Nothing else differs. */
+/** 19 Dec 2026 (his pick "Build 1 to 3", item 1): HIS YES GIVEN AT SEND, SPENT. Every row of the request must be drafted, its own, and pending, and the
+ *  digest of the stored drafts equal to the one he read; then each is approved by the hand road itself (decideDraft: the registration order, the Book's tap,
+ *  a trip's rows, afterApproval), "preapproved by Counter Admin". Anything else marks the yes `differs` or `void` with why, and the rows wait under Approve
+ *  as before; a row decided by hand first spends it. A yes is claimed (`spending`) before anything is decided, so two passes never spend one; it is void
+ *  once the switch is off or after OWN_YES_TTL_MS, so it books only the entry he has just read. null while a row is not drafted yet (the next pass settles
+ *  it), or where no yes waits. */
+const OWN_YES_TTL_MS = 10 * 60000;
+export async function spendOwnYes(env, ctx, request) {
+  const db = env.SALT_LEDGER;
+  let yeses = [];
+  try { yeses = (await db.prepare("SELECT id,hash,status,at FROM own_yes WHERE request=?1 ORDER BY id").bind(request).all()).results || []; } catch (e) { return null; }
+  if (!yeses.length || yeses.some((y) => y.status !== "waiting")) return null;
+  const at = new Date().toISOString();
+  /* before the claim a mark touches a yes still waiting, never one another pass has claimed; after it, only the one this pass claimed */
+  let claimed = false;
+  const mark = (status, why) => db.prepare("UPDATE own_yes SET status=?1, why=?2, decided_at=?3 WHERE request=?4 AND status=?5").bind(status, why || null, at, request, claimed ? "spending" : "waiting").run();
+  const end = async (status, why) => { await mark(status, why); return { status, why: why || null }; };
+  if (!await ownYesOn(db)) return end("void", "the switch was turned off, so it waits under Approve");
+  if (yeses.some((y) => !(Date.now() - Date.parse(y.at) <= OWN_YES_TTL_MS))) return end("void", "it waited too long to be drafted, so it waits under Approve");
+  const parse = (x, f) => { try { return JSON.parse(x); } catch (e) { return f; } };
+  const drafts = [];
+  for (const y of yeses) {
+    const r = await db.prepare("SELECT id,status,collection,entry,row,flags,amends,amend_kind FROM draft WHERE id=?1").bind(y.id).first();
+    if (!r) return null;
+    if ((parse(r.entry, {}) || {}).makerRequest !== request) return end("void", "its row is another entry's, so it waits under Approve");
+    drafts.push({ id: r.id, status: r.status, rowText: r.row, collection: r.collection, row: parse(r.row, null), flags: parse(r.flags, []), amends: r.amends || null, amendKind: r.amend_kind || null });
+  }
+  /* the claim: one pass spends it, the other finds nothing waiting */
+  const claim = await db.prepare("UPDATE own_yes SET status='spending' WHERE request=?1 AND status='waiting'").bind(request).run();
+  if (!claim || !claim.meta || claim.meta.changes !== yeses.length) return null;
+  claimed = true;
+  let done = 0;
+  try {
+    if (drafts.some((d) => d.status !== "pending")) {
+      const why = drafts.every((d) => d.status === "approved") ? null : "decided under Approve first";
+      return await end(why ? "void" : "applied", why);
+    }
+    if (await ownDigest(drafts) !== yeses[0].hash) return await end("differs", "its row came out different from what you read, so it waits under Approve");
+    const ids = drafts.map((d) => d.id);
+    for (const d of drafts) {
+      const ts = await tripStmts(db, d.id, d.rowText, "approved", OWN_BY);
+      if (ts.ids.some((x) => !ids.includes(x.id))) return await end("differs", "its order has other rows waiting, so it waits under Approve");
+    }
+    /* each row by the hand road, the dispatch, the outbox and the tell held to the end and sent once, as decide-many does, whatever is thrown */
+    let thrown = false, why = null;
+    try {
+      for (const d of drafts) {
+        let r;
+        try { r = await decideDraft(env, ctx, d.id, "approved", OWN_BY, true); } catch (e) { thrown = true; r = { status: 500, body: { ok: false, error: String((e && e.message) || e) } }; }
+        if (r.status === 200 && r.body && r.body.ok) { done++; continue; }
+        const now = await db.prepare("SELECT status FROM draft WHERE id=?1").bind(d.id).first();
+        if (now && now.status === "approved") { done++; continue; }   /* its trip's row approved it a moment before */
+        why = (r.body && r.body.error) || "it could not be approved";
+        break;
+      }
+    } finally {
+      if (done || thrown) { stageOnApproval(env, ctx); outboxAfter(env, ctx); await liveTell(env, ctx, "drafts"); }
+    }
+    if (why) return await end("differs", (done ? done + " of " + drafts.length + " booked; the rest wait under Approve: " : "") + why);
+    return await end("applied");
+  } catch (e) {   /* a claimed yes is never left half spent: what was thrown is its why */
+    const said = String((e && e.message) || e);
+    try {
+      if (done === drafts.length) return await end("applied");   /* every row booked; only what came after threw */
+      return await end("differs", (done ? done + " of " + drafts.length + " booked; the rest wait under Approve: " : "it could not be booked at Send, so it waits under Approve: ") + said);
+    }
+    catch (e2) { console.log("own yes: " + said); return null; }
+  }
+}
 async function decideDraft(env, ctx, id, decision, by, hold) {
   const cur = await env.SALT_LEDGER.prepare("SELECT " + TAP_COLS + ",status FROM draft WHERE id=?1").bind(id).first();
   if (!cur) return { status: 404, body: { ok: false, error: "no such draft" } };
