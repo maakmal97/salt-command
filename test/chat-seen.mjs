@@ -232,7 +232,7 @@ export async function run({ ok, pageWork }) {
         && os.http === 200 && om.http === 200 && !!oBook && J(oBook.seen) === J({ customer: OBT, desk: OAT }) && J(oBook.msgs.map((m) => m.text)) === J(["Is it in?", "Yes, after two."])
         && pushedSeen === 0
         && xds.http === 200 && xcs.http === 200 && xpin.http === 200 && !!xTheirs && !!xMine && J(xt.seen) === J({ desk: xTheirs.at, customer: xMine.at }) && !!xt.pin
-        && tsSeen.http === 200 && tsUnpin.http === 200 && tsMix.http === 400 && door(tsNoLine) && door(tsPinUpto) && !!xNew && xNew.text === "One more example question." && !!xt2 && xt2.seen && xt2.seen.desk === xNew.at && !xt2.pin,
+        && tsSeen.http === 200 && tsUnpin.http === 200 && !!tsUnpin.thread && tsUnpin.thread.u === TEST_USER && tsMix.http === 400 && door(tsNoLine) && door(tsPinUpto) && !!xNew && xNew.text === "One more example question." && !!xt2 && xt2.seen && xt2.seen.desk === xNew.at && !xt2.pin,
         "A7 the whole road: their seen and his on their messages and on an order reach the book, his pin stands in his list and never on their page, Unpin takes it off, "
         + "a seen beside a message is refused, nothing is pushed, and a practice account's fixture takes the same three, by the Desk and by Salt Admin's practice surface: "
         + J([cs.http, cs.thread && cs.thread.seen, cs2.http, ds.http, pin.http, listed && [listed.seen, listed.pin, listed.msgs.length], theirView.thread, unpin.http, listed2 && listed2.pin, mixed,
