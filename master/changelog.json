@@ -1,5 +1,19 @@
 [
  {
+  "v": "v1632",
+  "d": "19 Dec 2026",
+  "t": "RICE'S VARIANTS AS ELEMENTS",
+  "n": [
+   "<b>A variant is an element.</b> Each rice variant's mark is drawn like an element of the periodic table: its word at the top left (Black or Jelly), rice's letter V large in the middle, its number at the bottom right (200 or 100), in rice's hue.",
+   "<b>No variant words beside it.</b> Prices, Home, the mini bar, every order, the order sheet and the statement show the element and the size alone. A screen reader still hears the variant: Capsule Jelly 100, 4 units.",
+   "<b>Its size.</b> An element is 56px at the least, so its number is never cut. A list, a group of settings or a table holding one draws its other marks at 56px too, so every title starts level, and the mini bar grows to 64px while it holds one.",
+   "<b>Salt Admin.</b> Its orders, Stock by book and every other rice mark draw the same element. Its chips and notes still say Rice Black 200 and Rice Jelly 100.",
+   "<b>Ambient 0.7.59.</b> The element is Ambient's own part, so any surface can draw one.",
+   "<b>A new variant's name.</b> tools/product.mjs takes one word of six letters or figures at most, then a number of four characters at most, so every name fits its element.",
+   "<b>Not changed.</b> A sentence that names a mark in passing (a 20px mark) still carries the variant's words, since a mark that small cannot hold an element. Statements already sealed stay as issued."
+  ]
+ },
+ {
   "v": "v1631",
   "d": "19 Dec 2026",
   "t": "THE ORDER BOOK, READY TO MOVE",
