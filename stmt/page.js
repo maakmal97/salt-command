@@ -4351,7 +4351,7 @@ const CLIENT_JS = `
   function oOwes(o){ return oPayable(o)&&oToPay(o)>0.004; }
   function oDay(iso,L){ try{ return dmyOf(klBits(iso),L); }catch(e){ return ''; } }
   /* A REPLY WAITS until this device has shown it: the moment of his last line seen, per order, kept here, each device its
-     own (the book's seen, chat step 2b, is what puts Seen under his line on Salt Admin, never this). The store's first moment stands for everything a closed
+     own (the book's seen, chat step 2b, is what puts Seen under his line on his page, never this). The store's first moment stands for everything a closed
      order said before this device ever looked, or the first open after this shipped put every old thank-you
      under Needs you. Order ids only, never the username; where the browser keeps nothing, it lasts the visit. Log out
      takes it with the rest, so the next account on this phone starts its own; an account open for a visit over one
@@ -4374,7 +4374,7 @@ const CLIENT_JS = `
      thread can be a screen below the fold, and a tap on its row marks it. */
   function seeIt(o){ if(view||!o||pOrder.hidden||draft.oAuto) return; var l=hisLast(o); if(!l) return;
     /* chat step 2b: and the book is told they have seen his lines on it (seenTell, in the messages below) */
-    seenTell(o.id,'/orders/'+encodeURIComponent(o.id)+'/seen',{},l,o.seen&&o.seen.customer,function(b){ if(b.order) oPut(b.order); });
+    seenTell(o.id,'/orders/'+encodeURIComponent(o.id)+'/seen',{upto:'d:'+l},l,o.seen&&o.seen.customer,function(b){ if(b.order) oPut(b.order); });
     var s=seenGet(); if((s.o[o.id]||'')>=l) return; s.o[o.id]=l; seenPut(s); drawHome(); }
   function oNeeds(o){ return oOwes(o)||replyWaiting(o); }
   function oWhy(o){
@@ -4920,7 +4920,7 @@ const CLIENT_JS = `
     return oFolded(o,'oDet',tw('od.h'),null,box);
   }
   /* ---- S5 5.4 (24 Sep 2026): THE MESSAGES, on the system's Bubble and thread. Their lines stand right with where
-     each one is: Sending, Sent (stored, one tick), Seen (two ticks, once his Salt Admin has had it on screen: his "Accept all four" of
+     each one is: Sending, Sent (stored, one tick), Seen (two ticks, once his page has had it on screen: his "Accept all four" of
      19 Dec 2026, seen ticks both ways, chat step 2b), or, lost on the way, Not sent with
      Tap to try again, which carries the line's own id, so a line that did arrive is not recorded twice. His stand left, marked New
      until this device has shown them. The composer is a form, so Return sends; the line typed is kept per order
@@ -4938,10 +4938,12 @@ const CLIENT_JS = `
      the page is open at a time (ambient.js), kept in draft.lineOpen so a redraw opens it again and gives the focus back. A reply
      carries the line's id alone (re), and the book takes the quoted words from its own copy of the conversation. ---- */
   function lidOf(m){ return (m&&m.by==='desk'?'d':'c')+':'+String((m&&m.at)||''); }
-  /* ---- CHAT STEP 2b (19 Dec 2026, his "Accept all four": seen ticks shown both ways): A LINE OF THEIRS IS SEEN once his Salt Admin has
+  /* ---- CHAT STEP 2b (19 Dec 2026, his "Accept all four": seen ticks shown both ways): A LINE OF THEIRS IS SEEN once his page has
      had it on screen, read off the conversation's seen, the moment of their newest line he has seen (stmt/orders.js seenUpto); Sent until
      then. And the book is told THEY HAVE SEEN his lines where this device marks its own New (seeIt, thSeen: never on his read-only view),
-     with the lines on screen and the page showing, once a conversation at a time; a failure says nothing and is tried at the next draw. ---- */
+     with the lines on screen and the page showing, once a conversation at a time, naming his newest line drawn (its id), so a line that lands
+     after the draw is never marked; keyed by order or by account (thKey), so another account signed in here is told afresh; a failure says
+     nothing and is tried at the next draw. ---- */
   function seenBy(doc,side,m){ return String((doc&&doc.seen&&doc.seen[side])||'')>=String((m&&m.at)||'')?'seen':'sent'; }
   var seenBusy=null, seenSent=null;
   function seenTell(key,path,body,upto,mine,done){
@@ -6780,7 +6782,7 @@ const CLIENT_JS = `
   function thWaiting(){ var l=thHis(); return !view&&!!session&&!!l&&l>(seenGet().o[thKey()]||''); }
   function thSeen(){ var l=thHis(); if(!l||view) return;
     /* chat step 2b: the book is told they have seen his lines, under an id the fixture of a practice account needs; the next read brings its mark */
-    seenTell('thread','/thread',{seen:true,rid:mintRid()},l,thread.seen&&thread.seen.customer,function(){});
+    seenTell(thKey(),'/thread',{seen:true,rid:mintRid(),upto:'d:'+l},l,thread.seen&&thread.seen.customer,function(){});
     var s=seenGet(); if((s.o[thKey()]||'')>=l) return; s.o[thKey()]=l; seenPut(s); }
   function thSame(w){ return thread.msgs.filter(function(m){ return m.by==='customer'&&oWords(m.text)===w; }).length; }
   function thLanded(){ for(var i=thOut.length-1;i>=0;i--) if(thSame(thOut[i].w)>thOut[i].n) thOut.splice(i,1); return thOut; }

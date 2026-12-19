@@ -3077,10 +3077,10 @@ export const OWNER_JS = `
   async function loadMakerThreads(quiet){
     if(makerThreadsReading) return;
     makerThreadsReading=true;
-    var status=document.getElementById('makerChatStatus'), apply=false;
+    var status=document.getElementById('makerChatStatus'), apply=false, gen=chatPinGen;
     try{
       var result=await refs('/all/maker/threads');
-      makerThreads=result.threads||[]; nGot('threads');
+      makerThreads=chatPinsOver(result.threads||[],gen); nGot('threads');
       /* 11 Dec 2026: a banner's said/new, on any read that lands, a poll that finds nothing new among them; with no orders read yet and one on its way (a cold open, Opus's review) it waits
          for them (loadMaker), else it reads the threads alone */
       if(chatWant&&inChat()){ if(makerData||!reviewReading) chatWantApply(); else{ chatWant=false; chatWantHold=true; } }
@@ -3131,11 +3131,29 @@ export const OWNER_JS = `
       for(var i=msgs.length-1;i>=0&&!wait;i--) if(msgs[i].by==='customer'&&on[msgs[i].kind+':'+msgs[i].key]) wait=msgs[i];
       return {kind:'chat', key:u, u:u, convs:convs, msgs:msgs, wait:wait, test:convs.some(function(c){ return c.test; }), pin:convs.reduce(function(p,c){ return c.pin||p; },''),
         asked:convs.some(function(c){ return c.asked; }), waiting:convs.reduce(function(n,c){ return n+chatWaiting(c); },0)};
-    }).sort(function(x,y){ return chatLast(y)-chatLast(x); });
+    /* chat step 2b: their messages made by a pin with no line, once unpinned, are no chat (Fable's review L1) */
+    }).filter(function(e){ return e.msgs.length||e.pin; }).sort(function(x,y){ return chatLast(y)-chatLast(x); });
   }
   function chatWho(e){ return e.test?'Practice':codeByUser(e.u); }
   /* chat step 2b: whether he pinned this customer's chat, read off their messages (a pin lives there, and makes them with no line where there were none) */
   function chatPinned(u){ return makerThreads.some(function(th){ return th.u===u&&!!th.pin; }); }
+  /* his pin as the book answered it, taken into the list at once: a read already under way when he tapped is not asked again (Fable's review M1), and when
+     it lands it was read before the pin, so the pin is laid over it (chatPinsOver); a read begun after the pin has it from the book */
+  var chatPinsPut=Object.create(null), chatPinGen=0;
+  function chatPinSet(list,u,th){
+    var hit=false;
+    list=list.map(function(x){ if(x.u!==u) return x; hit=true; var y=Object.assign({},x); if(th.pin) y.pin=th.pin; else delete y.pin; return y; });
+    return !hit&&th.pin?list.concat([th]):list;
+  }
+  function chatPinPut(u,th){
+    if(!th||th.u!==u) return;
+    chatPinsPut[u]={gen:++chatPinGen, th:th};
+    makerThreads=chatPinSet(makerThreads,u,th);
+  }
+  function chatPinsOver(list,gen){
+    Object.keys(chatPinsPut).forEach(function(u){ if(chatPinsPut[u].gen>gen) list=chatPinSet(list,u,chatPinsPut[u].th); });
+    return list;
+  }
   /* the conversation a line was said in, as its tag says it: an order's reference, or nothing for their messages */
   function chatOn(line){ return line&&line.kind==='order'?'Order '+orderRef(line.key)+': ':''; }
   /* the search: a chat whose code or username holds the words, or a line that does (its newest such line is the one its row shows) */
@@ -3247,13 +3265,16 @@ export const OWNER_JS = `
      body), one in flight a conversation, saying nothing; the book reads the moment off its own newest line of theirs. A failure is tried at the next draw;
      a landed one is not sent again for the same line before the next read brings its mark. The list and Needs you mark nothing. */
   var chatSeenBusy={}, chatSeenSent={};
+  var chatSeenQ=Promise.resolve();
   function chatSeenTell(user,convs){
     if(!user||!inChat()||document.hidden) return;
     convs.forEach(function(c){
       var theirs=c.msgs.filter(function(m){ return m.by==='customer'; }), upto=theirs.length?String(theirs[theirs.length-1].at||''):'', k=c.kind+':'+c.key;
       if(!upto||String((c.seen&&c.seen.desk)||'')>=upto||chatSeenBusy[k]||(chatSeenSent[k]||'')>=upto) return;
       chatSeenBusy[k]=1;
-      refs(c.kind==='order'?'/all/maker/orders/'+encodeURIComponent(c.key)+'/move':'/all/maker/threads/'+user,{rid:mintRid(), seen:true})
+      /* each names the newest line of theirs drawn (its id), so a line that lands after the draw is never marked; one after another, since a
+         chat's first opening may hold many orders and each move reads every order on both Workers (Fable's review M2 and L4, 19 Dec 2026) */
+      chatSeenQ=chatSeenQ.then(function(){ return refs(c.kind==='order'?'/all/maker/orders/'+encodeURIComponent(c.key)+'/move':'/all/maker/threads/'+user,{rid:mintRid(), seen:true, upto:'c:'+upto}); })
         .then(function(){ chatSeenSent[k]=upto; },function(){}).then(function(){ delete chatSeenBusy[k]; });
     });
   }
@@ -3431,6 +3452,7 @@ export const OWNER_JS = `
     }
     function paintBox(){
       var busy=!!draft.busy||draft.orderBusy>0, held=!!draft.storageError||!!(draft.saved&&!draft.pending);
+      pinWord();
       status.textContent=draft.note||(busy?'Sending.':'');
       if(!draft.pending&&!held) text.value=draft.text;
       text.disabled=busy||!!draft.pending||held;send.disabled=busy||held||(draft.pending&&draft.pending.noReply===true);
@@ -3446,6 +3468,8 @@ export const OWNER_JS = `
       quiet.textContent=draft.pending&&draft.pending.noReply?'Send it again':'No reply needed';
     }
     draft.redraw=paintBox;
+    /* the pill's word follows the list, a pin made on another of his phones included (while his own tap is on its way the list holds the pin as it was) */
+    function pinWord(){ pinB.textContent=chatPinned(user)?'Unpin':'Pin'; }
     function chatLineAt(lid){
       var line=chatLines(chatConvs(user)).filter(function(l){ return l.kind==='acct'&&lidOf(l)===lid; })[0];
       return line?{by:line.by, text:clip80(line.text)}:null;
@@ -3550,9 +3574,9 @@ export const OWNER_JS = `
     pinB.onclick=async function(){
       if(draft.pinBusy) return;
       var on=!chatPinned(user); draft.pinBusy=true; pinB.disabled=true; draft.note=''; paintBox();
-      try{ await refs('/all/maker/threads/'+user,{rid:mintRid(), pin:on}); draft.note=on?'Pinned.':'Unpinned.'; await loadMakerThreads(true); }
+      try{ var pr=await refs('/all/maker/threads/'+user,{rid:mintRid(), pin:on}); chatPinPut(user,pr&&pr.thread); drawThreadList(); draft.note=on?'Pinned.':'Unpinned.'; await loadMakerThreads(true); }
       catch(error){ draft.note=makerCommunicationError(error); }
-      finally{ draft.pinBusy=false; pinB.disabled=false; pinB.textContent=chatPinned(user)?'Unpin':'Pin'; draft.redraw(); }
+      finally{ draft.pinBusy=false; pinB.disabled=false; draft.redraw(); }
     };
     refX.onclick=function(){ draft.re=null; paintBox(); try{ text.focus(); }catch(e){} };
     /* Reply on a line: the box answers the line's own conversation, moving there first with his words kept; a reply kept sealed on this phone holds the box */
@@ -3570,7 +3594,7 @@ export const OWNER_JS = `
       else { paintBox(); drawMakerThreadLines(false,true); }
       var box=document.querySelector('#makerChatOpen textarea'); if(box) try{ box.focus(); }catch(e){}
     };
-    chatPaneSync=fillTo;
+    chatPaneSync=function(){ fillTo(); pinWord(); };
     if(draft.storageError) draft.note=draft.storageError;
     else if(draft.saved&&!draft.pending) draft.note='An unsent reply is kept on this phone. Open it to send it again, or discard it.';
     fillTo();paintBox();drawMakerThreadLines(true);startMakerChat();

@@ -236,10 +236,13 @@ export async function listThreads(env, examples = false) {
 export async function threadRelay(env, u, body) {
   if (!/^[a-z0-9]{4}-[a-z0-9]{4}$/.test(String(u || ""))) return { ok: false, status: 404, error: "no such account" };
   /* chat step 2b (19 Dec 2026): that he has seen their lines, or his pin on their chat, carries no words: sent on alone with its id */
-  if (body && (body.seen === true || typeof body.pin === "boolean")) {
+  if (body && (body.seen !== undefined || body.pin !== undefined)) {
+    /* the Desk's own route reaches here unchecked (Fable's review L5): words beside a seen or a pin are refused, never dropped */
+    if (["message", "noReply", "re"].some((k) => body[k] !== undefined) || (body.seen !== undefined && body.pin !== undefined))
+      return { ok: false, status: 400, error: "a seen and a pin go alone" };
     const r = await site(env, "/desk/threads/" + encodeURIComponent(u), {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify(Object.assign(body.seen === true ? { seen: true } : { pin: body.pin }, body.rid !== undefined ? { rid: body.rid } : {}))
+      body: JSON.stringify(Object.assign(body.seen !== undefined ? { seen: body.seen, upto: body.upto } : { pin: body.pin }, body.rid !== undefined ? { rid: body.rid } : {}))
     });
     if (!r) return { ok: false, status: 503, error: "the order relay is not configured (STMT_SITE binding and STMT_DESK_KEY secret)" };
     const b = await r.json().catch(() => ({}));

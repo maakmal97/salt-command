@@ -795,23 +795,29 @@ const SAID_AS = { done: "cancelDone", cancelled: "cancelCancelled", declined: "c
 /** The customer's own moves: a rail, a payment, a line, or a withdrawal before anything is on the road.
  *  `mine` is their orders, which the cash rule reads. Returns { ev } or { error, status }. */
 /* CHAT STEP 2b (19 Dec 2026, his "Accept all four": seen ticks shown both ways). WHERE ONE SIDE HAS READ TO: `seen` on an order or on the
-   account's thread, { customer?, desk? }, each the moment of the other side's newest line that side has had on screen. A page says only that
-   it showed the lines; the moment is the book's own, the newest line of the other side, so no page writes a moment and none moves it back.
-   "" when there is nothing to mark: no line of the other side, or that line already marked. */
-export const seenUpto = (doc, by) => {
-  const other = by === "desk" ? "customer" : "desk", m = (doc && doc.msgs) || [];
-  for (let i = m.length - 1; i >= 0; i--) if (m[i] && m[i].by === other) {
+   account's thread, { customer?, desk? }, each the moment of the other side's newest line that side has had on screen. A page names the
+   newest line of the other side it showed (`upto`, the line's id, LID_RE: "d:" for his, "c:" for theirs); the moment is the book's own, the
+   newest line of the other side at or before it, so no page writes a moment, a line that landed after the page drew is never marked (Fable's
+   review M2 of 19 Dec 2026), and none moves back. "" when there is nothing to mark: no such line, or that line already marked. */
+export const seenLid = (lid, by) => typeof lid === "string" && LID_RE.test(lid) && lid[0] === (by === "desk" ? "c" : "d");
+export const seenUpto = (doc, by, lid) => {
+  const other = by === "desk" ? "customer" : "desk", m = (doc && doc.msgs) || [], cap = String(lid || "").slice(2);
+  for (let i = m.length - 1; i >= 0; i--) if (m[i] && m[i].by === other && String(m[i].at) <= cap) {
     const upto = String(m[i].at).slice(0, 40);
     return String((doc.seen && doc.seen[by]) || "") >= upto ? "" : upto;
   }
   return "";
 };
+const SEEN_LID = { error: "a seen names the newest line of the other side shown", status: 400 };
 /* the fold of a seen: the side's moment, never moved backwards (a replay of an older event changes nothing) */
 const seenAfter = (seen, by, upto) => (String((seen && seen[by]) || "") >= upto ? seen : Object.assign({}, seen || {}, { [by]: upto }));
 export function decideCustomer(order, action, body, mine, at) {
   if (!order) return Object.assign(refusal("noOrder"), { status: 404 });
   /* chat step 2b: they have seen his lines on this order; a repeat, or no line of his, is none and appends nothing */
-  if (action === "seen") { const upto = seenUpto(order, "customer"); return upto ? { ev: { kind: "seen", at, by: "customer", upto } } : { none: true }; }
+  if (action === "seen") {
+    if (!body || !seenLid(body.upto, "customer") || Object.keys(body).some((k) => k !== "upto")) return SEEN_LID;
+    const upto = seenUpto(order, "customer", body.upto); return upto ? { ev: { kind: "seen", at, by: "customer", upto } } : { none: true };
+  }
   if (action === "cancel") {
     /* v694: either side may withdraw at any stage UNTIL THE GOODS MOVE (his rule, 18 Sep 2026).
        What was paid is refunded, which the ledger raises when the cancellation folds. */
@@ -1075,7 +1081,10 @@ export function decideDesk(order, body, at) {
     return { ev: { kind: "mark", at, mark: { quiet: String(l.at).slice(0, 40) } } };
   }
   /* chat step 2b: he has seen their lines on this order, read from the book's own newest line of theirs; a repeat is none */
-  if (body && body.seen === true) { const upto = seenUpto(order, "desk"); return upto ? { ev: { kind: "seen", at, by: "desk", upto } } : { none: true }; }
+  if (body && body.seen === true) {
+    if (!seenLid(body.upto, "desk")) return SEEN_LID;
+    const upto = seenUpto(order, "desk", body.upto); return upto ? { ev: { kind: "seen", at, by: "desk", upto } } : { none: true };
+  }
   /* v753: HIS ANSWER ON THE ORDER. It is a move of his like any other, so it wakes them; it is not
      a state, so nothing about the order changes but the thread. There is no cap on his own lines: the
      cap v751 set counts theirs, and a man answering his own customers is not a thing to ration. */
@@ -2028,12 +2037,14 @@ export function decideThread(thread, body, by, at, u) {
   /* chat step 2b: a side has seen the other's lines, alone in its body; the moment is the book's (seenUpto), a repeat none */
   if (body && body.seen !== undefined) {
     if (body.seen !== true || ["text", "message", "noReply", "pin", "re"].some((k) => body[k] !== undefined)) return { error: "seen is true and goes alone", status: 400 };
-    const side = by === "desk" ? "desk" : "customer", upto = seenUpto(thread, side);
+    const side = by === "desk" ? "desk" : "customer";
+    if (!seenLid(body.upto, side)) return SEEN_LID;
+    const upto = seenUpto(thread, side, body.upto);
     return upto ? { ev: { kind: "tseen", at, by: side, upto, u: String(u || (thread && thread.u) || "") } } : { none: true };
   }
   /* chat step 2b: his pin on their chat, the Desk's own and never on their page; the same pin again is none */
   if (by === "desk" && body && body.pin !== undefined) {
-    if (typeof body.pin !== "boolean" || ["message", "noReply", "re"].some((k) => body[k] !== undefined)) return { error: "pin is true or false and goes alone", status: 400 };
+    if (typeof body.pin !== "boolean" || ["message", "noReply", "re", "upto"].some((k) => body[k] !== undefined)) return { error: "pin is true or false and goes alone", status: 400 };
     return !!(thread && thread.pin) === body.pin ? { none: true } : { ev: { kind: "tpin", at, on: body.pin, u: String(u || (thread && thread.u) || "") } };
   }
   if (by === "desk" && body && body.noReply === true) {
@@ -2059,8 +2070,9 @@ function foldThread(t, ev) {
   return t;
 }
 /** What their page is handed: the lines, never whose or his marks. */
-export const threadView = (t) => Object.assign({ at: (t && t.at) || null, msgs: ((t && t.msgs) || []).map(lineView) },
-  /* chat step 2b: how far each side has read, two moments; his pin and his No reply needed stay his */
+export const threadView = (t) => Object.assign({ at: (t && t.msgs && t.msgs.length && t.at) || null, msgs: ((t && t.msgs) || []).map(lineView) },
+  /* chat step 2b: how far each side has read, two moments; his pin and his No reply needed stay his, and messages a pin made with no line
+     have no moment on their page (Fable's review L1) */
   t && t.seen ? { seen: Object.assign({}, typeof t.seen.customer === "string" ? { customer: t.seen.customer } : {}, typeof t.seen.desk === "string" ? { desk: t.seen.desk } : {}) } : {});
 const threadOff = () => Object.assign(refusal("threadOff"), { status: 503 });
 /** Their thread, or null for none yet; null with no order book bound, as none is kept elsewhere. */

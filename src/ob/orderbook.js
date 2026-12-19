@@ -648,7 +648,8 @@ export class OrderBook {
       const d = decideThread(thread, a.body, op === "tdesk" ? "desk" : "customer", at, u);
       if (d.error) return no(d, d.status || 400);
       if (d.none) {
-        if (request) this.state.storage.sql.exec("INSERT INTO ev (eid,u,oid,kind,at,body) VALUES (?,?,?,?,?,?)",
+        /* chat step 2b: a seen already marked records nothing, so a second device or a redraw adds no row (Fable's review L3) */
+        if (request && !(a.body && a.body.seen === true)) this.state.storage.sql.exec("INSERT INTO ev (eid,u,oid,kind,at,body) VALUES (?,?,?,?,?,?)",
           eid, u, THREAD_ID, "tnoop", at, JSON.stringify({ kind: "tnoop", at, request }));
         return { ok: true, order: thread, none: true };
       }

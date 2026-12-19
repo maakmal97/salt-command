@@ -189,7 +189,7 @@ export async function exampleThread(env, u) {
 const reOf = (body) => body && body.re !== undefined ? { re: body.re } : {};
 /* chat step 2b (19 Dec 2026): a seen, either side's, and his pin carry no words and go alone, as on a real account's thread */
 const fixtureThreadArgs = (u, fix, actor, body) => ({
-  u, actor, body: body && body.seen === true ? (actor === "customer" ? { seen: true } : { seen: true, rid: ridOf(body) })
+  u, actor, body: body && body.seen === true ? (actor === "customer" ? { seen: true, upto: body.upto } : { seen: true, upto: body.upto, rid: ridOf(body) })
     : actor === "desk" && body && typeof body.pin === "boolean" ? { pin: body.pin, rid: ridOf(body) }
     : actor === "customer" ? Object.assign({ text: body && body.text }, reOf(body))
     : body && body.noReply === true ? { noReply: true, rid: ridOf(body) } : Object.assign({ message: body && body.message, rid: ridOf(body) }, reOf(body)),
