@@ -1072,6 +1072,40 @@ Six measures, one version each, in `engine/measure.mjs` (`MEASURE_ENGINE`, inlin
   (`backcast`: `restockPlan` as of that Monday over the orders before it, no rhythm and no names due) and marked `rebuilt`. `makerWeek`
   carries it as `forecast`, drawn as a line a book under the Week's table.
 
+## His own entries approved by their Send (item 1 of the redundant steps review, 19 Dec 2026; his pick "Build 1 to 3" and his "Yes, as recommended")
+
+Of about 233 entries a month that he keys on Salt Admin himself, 167 were approved within a minute of their Send: Approve was a second tap on
+a row he had just typed. Now Salt Admin reads such an entry before it is sent, `POST /all/maker/inputs/<op>/reading` on the Counter and
+`/_internal/maker/inputs/<op>/reading` on the Desk: the inputs handler runs to its road's last check before the claim and answers the drafts
+the drafter would make (`ownReading` in `src/drafter.js`: `draftRow` on a copy of the book with its draft lots, each purchase lot counted for
+the next, and the trip check), with `ownDigest`, the digest of each draft's collection, row, flags (less a snapshot's age), the row it amends
+and how. It writes, claims and queues nothing. The page puts the rows on its sheet, "Book it now?", and Send and book sends the entry with
+`yes`, that digest. The Desk reads the entry again at Send: a digest that moved is refused 409 `differs`, nothing queued, as an Accept on a
+stale preview is. An equal one is filed in D1 `own_yes` before the entry is queued, and spent once the request's rows are drafted, only
+where every row is drafted and pending and the digest of the stored drafts is the one he read: each is approved by `decideDraft`, the hand
+road (the registration order, the Book's tap, a trip's rows, `afterApproval`), as `preapproved by Counter Admin`, the dispatch, the outbox
+and the tell held to the end and sent once, whatever is thrown. Anything else marks the yes `differs` or `void`, with why (a row decided by
+hand first, a trip with other rows waiting, a row that is another entry's, the switch turned off, or a row drafted more than ten minutes
+after the yes was filed, `OWN_YES_TTL_MS`), and the rows wait under Approve as before; the Send's answer carries `own: {status, why}` and the
+page's line adds "Not booked at Send:" and why. Two passes spend: the request's own after its drafter, for a row another pass drafted first,
+and any pass through `draftedTold` that made a row of his (`out.own` from `runDrafter`, read only while the switch is on), for a request cut
+off after its entry was queued. A pass claims the yes first (`spending`), so two passes that read it at once spend it once.
+
+Which entries (`OWN_YES_OPS` in `src/own-yes.js`): purchase, stock count, loan, repay, gift, redeem, offset, an order's payment
+(`trip-pay`), and a lot's Receipt, a Payment or a Fulfilment with no undo. Out: an order's, a claim's or a site's own rows, a correction, a
+cancellation, a default or an undo, prices and settings, Names and ID, a sale (recovery only), a hush or a target. Out of the scope a body
+carrying `yes` is refused by its builder, as any unknown field is. The yes is not in the request's fingerprint, and the page keeps it in
+memory only, never in a half sent entry: a resend after the page was closed resumes the same request with no yes. Where the cut came after
+the yes was filed (the entry queued), the filed yes still books it, through the next pass that drafts its row, within the ten minutes; where
+it came before, the entry waits under Approve. A Send whose reading cannot be drafted goes as before, with no yes. The switch is D1
+`own_yes_mode` (migrations/0026), shipped off: off, the inputs catalogue says nothing of it, the page sends at once as before with no
+reading, a reading answers `switched: "off"`, a Send carrying a yes waits under Approve, and a yes still waiting is void. Not atomic: a batch
+whose second row the Book refuses keeps its first approved, the yes marked `differs` ("1 of 2 booked; the rest wait under Approve"). Not
+swept: a row of the same trip that arrives after his row was booked by its yes waits under Approve on its own (the Fable review's L3, a
+residual). `own_yes` joins `BACKUP_TABLES` in the version after 0026 is
+live, since the nightly dump fails on a table the live D1 lacks. Its section is "19 Dec 2026: his own entries approved by the Send that
+makes them" (`test/own-yes.mjs`, `test/own-yes.mutations.json`).
+
 ## The Book: recovery (S2c, 20 Oct 2026)
 
 The Book (`src/book.js`) is a SQLite Durable Object, and the platform keeps 30 days of its history: a bookmark names a point,

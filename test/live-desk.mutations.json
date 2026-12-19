@@ -266,8 +266,8 @@
  {
   "name": "the maker's immutable input drafter pass tells nobody",
   "file": "src/worker.js",
-  "find": "      await draftedTold(env, ctx, await runDrafter(env, { mirror }));\n      const drafts = [];",
-  "replace": "      await runDrafter(env, { mirror });\n      const drafts = [];"
+  "find": "      await draftedTold(env, ctx, await runDrafter(env, { mirror }));\n      try { await spendOwnYes(env, ctx, fingerprint); }",
+  "replace": "      await runDrafter(env, { mirror });\n      try { await spendOwnYes(env, ctx, fingerprint); }"
  },
  {
   "name": "the minute's reconcile tells nobody",

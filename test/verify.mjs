@@ -52141,5 +52141,11 @@ await (async () => {
   await (await import("./one-object-m3.mjs")).run({ ok });
 })();
 
+section("19 Dec 2026: his own entries approved by the Send that makes them: read first on a sheet, booked at once only on an equal reading, the switch shipped off");
+await (async () => {
+  /* its mutations: ./own-yes.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./own-yes.mjs")).run({ ok, pageWork });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);

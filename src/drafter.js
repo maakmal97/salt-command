@@ -2300,6 +2300,28 @@ export async function stageDigest(stage, entry, d, pricing) {
   if (stage !== "ack" && pay.oneOff !== undefined) shown.oneOff = pay.oneOff;
   return sha(canon(shown));
 }
+/* 19 Dec 2026 (his pick "Build 1 to 3" of the redundant steps review, item 1): HIS OWN ENTRY IS READ BEFORE IT IS SENT, and his Send is his yes to what he read.
+   The reading is the drafter's own preparation of the entries, in order, against the book with its draft lots (as runDrafter drafts them, each purchase lot
+   counted for the next) and the trip check, writing nothing; the digest is every draft's collection, row, flags (less a snapshot's age, rowFlags), the row it
+   amends and how, in order. The Desk spends his yes when the request's rows are drafted, only on an equal digest of the stored drafts (src/worker.js spendOwnYes). */
+export async function ownDigest(drafts) {
+  return sha(canon((drafts || []).map((d) => ({ collection: d.collection || null, row: d.row || null, flags: rowFlags(d.flags), amends: d.amends || null, amendKind: d.amendKind || null }))));
+}
+/** The drafts a request's entries would make: { reading: [{collection,row,flags,reasoning,amends,amendKind}], hash } or { skip } where the drafter would not draft one. */
+export async function ownReading(db, book, entries) {
+  const b = await withDraftLots(db, Object.assign({}, book));   /* a copy: the request's own book is never given lots it has not drafted */
+  b.draftLots = (b.draftLots || []).slice();
+  const reading = [];
+  for (const one of entries) {
+    const entry = JSON.parse(JSON.stringify(one));   /* the entry queued is the one built, whatever the drafter does with its copy */
+    const d = draftRow(entry, b);
+    const tf = !d.skip && d.row && d.row.trip ? await tripCheck(db, b, d.row, reading.map((r) => r.row), d.flags, false) : null;
+    if (d.skip || tf) return { skip: d.skip || tf };
+    reading.push({ collection: d.collection, row: d.row, flags: d.flags || [], reasoning: d.reasoning || "", amends: d.amends || null, amendKind: d.amendKind || null });
+    if (d.collection === "purchases" && !d.amends) b.draftLots.push(Object.assign({}, d.row, { _draft: entry.at }));
+  }
+  return { reading, hash: await ownDigest(reading) };
+}
 /* 05 Oct 2026 (Negotiate, his decisions): HIS OFFER IS HIS YES TO A ROW BEFORE THEY ANSWER, an ack pre-approval whose shown
    carries `offer`. Its digest reads the row's figures and the flags and nothing else, as a later stage's does: not the pricing
    version, which moves with every deploy and would send nearly every take to Approve, and not the row's date or note, the row
@@ -2537,6 +2559,8 @@ export async function runDrafter(env, { now = () => new Date().toISOString(), mi
        with "1 row waiting" for a row his own tap had just made. It is `raced`, so the log shows it. */
     if (made && made.meta && made.meta.changes) out.drafted++;
     else out.raced++;
+    /* 19 Dec 2026 (item 1): a row of his own this pass made, for its yes given at Send to be spent (src/worker.js draftedTold) */
+    if (entry.makerRequest && made && made.meta && made.meta.changes) (out.own || (out.own = [])).push(at);
     reservedEntries.push(entry);
     /* A raced lot must be the stored winner, once, whether it arrived before or after the lot read. */
     if (d.collection === "purchases" && !d.amends) {
