@@ -305,7 +305,7 @@ export function orderDump(env) {
    F10: `rating` is theirs and travels; `rateAsk`, the moment they were asked, is the desk's and does not. */
 export const CUSTOMER_FIELDS = ["id", "u", "at", "status", "product", "qty", "unit", "mode", "place", "forFriend", "prepay", "sheet", "week",
   "total", "asked", "delivery", "paid", "payments", "claimed", "moved", "movedOn", "method", "account", "history", "msgs", "closed", "rowOn", "rating", "wantBy", "replacement", "replaces", "pool",
-  "slot", "slotSpan", "point", "rwd", "credit", "changed", "winOffer"];   /* winOffer (18 Nov 2026): a later window he asks their yes for */   /* changed (17 Nov 2026): the newest change of his and what the order was before it */   /* credit (27 Oct 2026): their refunds spent on this order at his Accept, paid already */   /* rwd (20 Oct 2026): "cross" or "given", one word, never a figure */
+  "slot", "slotSpan", "point", "rwd", "credit", "changed", "winOffer", "seen"];   /* seen (19 Dec 2026, chat step 2b): how far each side has read, two moments */   /* winOffer (18 Nov 2026): a later window he asks their yes for */   /* changed (17 Nov 2026): the newest change of his and what the order was before it */   /* credit (27 Oct 2026): their refunds spent on this order at his Accept, paid already */   /* rwd (20 Oct 2026): "cross" or "given", one word, never a figure */
 /* COUNTER BATCH A (18 Oct 2026, his decisions): WHERE AN ORDER WAITS. The point's code travels (Details reads "Collected at Point A2"
    after); its place, the snapshot taken at Ready (pointAt), only while the order waits at it: Ready, to collect, with goods still to
    hand over. A fix undo or an amendment can set Ready on an order owing only money, and a customer who owes money is not waiting there. */
@@ -794,8 +794,24 @@ export function decideReplace(order, body, mine, at, digest, ctx = {}) {
 const SAID_AS = { done: "cancelDone", cancelled: "cancelCancelled", declined: "cancelDeclined" };
 /** The customer's own moves: a rail, a payment, a line, or a withdrawal before anything is on the road.
  *  `mine` is their orders, which the cash rule reads. Returns { ev } or { error, status }. */
+/* CHAT STEP 2b (19 Dec 2026, his "Accept all four": seen ticks shown both ways). WHERE ONE SIDE HAS READ TO: `seen` on an order or on the
+   account's thread, { customer?, desk? }, each the moment of the other side's newest line that side has had on screen. A page says only that
+   it showed the lines; the moment is the book's own, the newest line of the other side, so no page writes a moment and none moves it back.
+   "" when there is nothing to mark: no line of the other side, or that line already marked. */
+export const seenUpto = (doc, by) => {
+  const other = by === "desk" ? "customer" : "desk", m = (doc && doc.msgs) || [];
+  for (let i = m.length - 1; i >= 0; i--) if (m[i] && m[i].by === other) {
+    const upto = String(m[i].at).slice(0, 40);
+    return String((doc.seen && doc.seen[by]) || "") >= upto ? "" : upto;
+  }
+  return "";
+};
+/* the fold of a seen: the side's moment, never moved backwards (a replay of an older event changes nothing) */
+const seenAfter = (seen, by, upto) => (String((seen && seen[by]) || "") >= upto ? seen : Object.assign({}, seen || {}, { [by]: upto }));
 export function decideCustomer(order, action, body, mine, at) {
   if (!order) return Object.assign(refusal("noOrder"), { status: 404 });
+  /* chat step 2b: they have seen his lines on this order; a repeat, or no line of his, is none and appends nothing */
+  if (action === "seen") { const upto = seenUpto(order, "customer"); return upto ? { ev: { kind: "seen", at, by: "customer", upto } } : { none: true }; }
   if (action === "cancel") {
     /* v694: either side may withdraw at any stage UNTIL THE GOODS MOVE (his rule, 18 Sep 2026).
        What was paid is refunded, which the ledger raises when the cancellation folds. */
@@ -1058,6 +1074,8 @@ export function decideDesk(order, body, at) {
     if (!l || l.by !== "customer") return { none: true };
     return { ev: { kind: "mark", at, mark: { quiet: String(l.at).slice(0, 40) } } };
   }
+  /* chat step 2b: he has seen their lines on this order, read from the book's own newest line of theirs; a repeat is none */
+  if (body && body.seen === true) { const upto = seenUpto(order, "desk"); return upto ? { ev: { kind: "seen", at, by: "desk", upto } } : { none: true }; }
   /* v753: HIS ANSWER ON THE ORDER. It is a move of his like any other, so it wakes them; it is not
      a state, so nothing about the order changes but the thread. There is no cap on his own lines: the
      cap v751 set counts theirs, and a man answering his own customers is not a thing to ration. */
@@ -1357,7 +1375,7 @@ export function applyEvent(order, ev) {
   let done = false;
   if (ev.kind === "place" || ev.kind === "copy" || ev.kind === "import") return { order: JSON.parse(JSON.stringify(ev.order)), done };
   if (ev.kind === "aclaim") return { order: JSON.parse(JSON.stringify(ev.claim)), done };   /* S6 6.6: an account claim, its own record */
-  if (ev.kind === "tsay" || ev.kind === "tmark") return { order: foldThread(order, ev), done };   /* Step 7: the account's thread */
+  if (ev.kind === "tsay" || ev.kind === "tmark" || ev.kind === "tseen" || ev.kind === "tpin") return { order: foldThread(order, ev), done };   /* Step 7: the account's thread */
   if (ev.kind === "popen" || ev.kind === "pjoin" || ev.kind === "pclose") return { order: foldPool(order, ev), done };   /* a group order */
   if (ev.kind === "status") {
     if (ev.replacement) order.replacement = ev.replacement;
@@ -1494,6 +1512,8 @@ export function applyEvent(order, ev) {
     order.rateAsk = at;
   } else if (ev.kind === "say") {
     order.msgs = ((order.msgs) || []).concat([Object.assign({ at, by: ev.by, text: ev.text }, ev.re ? { re: ev.re } : {})]);
+  } else if (ev.kind === "seen") {   /* chat step 2b: how far a side has read; nothing else on the order moves */
+    order.seen = seenAfter(order.seen, ev.by, ev.upto);
   } else if (ev.kind === "mark") {
     const m = ev.mark, q = Object.assign({}, order.queued || {});
     if (m.reviewed === true) { order.reviewed = true; order.reviewedAt = at; }
@@ -1632,7 +1652,9 @@ export function applyEvent(order, ev) {
    back mark `last-theirs` (v760), and so does a rating (F10); the ask is the desk's own, and marks nothing; his moves wake
    them, and of theirs only a payment that completes. */
 export function marksOf(ev, order) {
-  if (ev.kind === "mark" || ev.kind === "copy" || ev.kind === "import" || ev.kind === "rateask" || ev.kind === "tmark" || ev.kind === "popen" || ev.kind === "pjoin" || ev.kind === "pclose") return [];
+  /* chat step 2b: a seen and a pin are bookkeeping too: they mark nothing, so nothing is listed again, rung or reconciled */
+  if (ev.kind === "mark" || ev.kind === "copy" || ev.kind === "import" || ev.kind === "rateask" || ev.kind === "tmark" || ev.kind === "popen" || ev.kind === "pjoin" || ev.kind === "pclose"
+    || ev.kind === "seen" || ev.kind === "tseen" || ev.kind === "tpin") return [];
   const at = ev.at;
   /* Step 7: a line of theirs on the account's thread wakes him as a line on an order does; it touches no order, so the
      reconcile is not sent to list them */
@@ -2003,6 +2025,17 @@ export const threadToday = (t, at) => ((t && t.msgs) || []).filter((m) => m && m
 /** A line on the thread, theirs (`by` "customer") or his ("desk"), or his No reply needed. Returns { ev }, { none } or
  *  { error, status }. */
 export function decideThread(thread, body, by, at, u) {
+  /* chat step 2b: a side has seen the other's lines, alone in its body; the moment is the book's (seenUpto), a repeat none */
+  if (body && body.seen !== undefined) {
+    if (body.seen !== true || ["text", "message", "noReply", "pin", "re"].some((k) => body[k] !== undefined)) return { error: "seen is true and goes alone", status: 400 };
+    const side = by === "desk" ? "desk" : "customer", upto = seenUpto(thread, side);
+    return upto ? { ev: { kind: "tseen", at, by: side, upto, u: String(u || (thread && thread.u) || "") } } : { none: true };
+  }
+  /* chat step 2b: his pin on their chat, the Desk's own and never on their page; the same pin again is none */
+  if (by === "desk" && body && body.pin !== undefined) {
+    if (typeof body.pin !== "boolean" || ["message", "noReply", "re"].some((k) => body[k] !== undefined)) return { error: "pin is true or false and goes alone", status: 400 };
+    return !!(thread && thread.pin) === body.pin ? { none: true } : { ev: { kind: "tpin", at, on: body.pin, u: String(u || (thread && thread.u) || "") } };
+  }
   if (by === "desk" && body && body.noReply === true) {
     const m = (thread && thread.msgs) || [], l = m[m.length - 1];
     if (!l || l.by !== "customer") return { none: true };
@@ -2018,12 +2051,17 @@ export function decideThread(thread, body, by, at, u) {
 function foldThread(t, ev) {
   t = t ? JSON.parse(JSON.stringify(t)) : { id: THREAD_ID, u: ev.u || "", kind: "thread", at: ev.at, msgs: [] };
   if (ev.kind === "tmark") { t.quiet = ev.quiet; return t; }
+  /* chat step 2b: a seen and a pin append no line and leave the thread's moment, which orders his list, where it was */
+  if (ev.kind === "tseen") { t.seen = seenAfter(t.seen, ev.by, ev.upto); return t; }
+  if (ev.kind === "tpin") { if (ev.on) t.pin = ev.at; else delete t.pin; return t; }
   t.msgs = (t.msgs || []).concat([Object.assign({ at: ev.at, by: ev.by, text: ev.text }, ev.re ? { re: ev.re } : {})]).slice(-THREAD_KEEP);
   t.at = ev.at;
   return t;
 }
 /** What their page is handed: the lines, never whose or his marks. */
-export const threadView = (t) => ({ at: (t && t.at) || null, msgs: ((t && t.msgs) || []).map(lineView) });
+export const threadView = (t) => Object.assign({ at: (t && t.at) || null, msgs: ((t && t.msgs) || []).map(lineView) },
+  /* chat step 2b: how far each side has read, two moments; his pin and his No reply needed stay his */
+  t && t.seen ? { seen: Object.assign({}, typeof t.seen.customer === "string" ? { customer: t.seen.customer } : {}, typeof t.seen.desk === "string" ? { desk: t.seen.desk } : {}) } : {});
 const threadOff = () => Object.assign(refusal("threadOff"), { status: 503 });
 /** Their thread, or null for none yet; null with no order book bound, as none is kept elsewhere. */
 export async function threadOf(env, u) {

@@ -6,9 +6,17 @@ const LID_RE = /^[cd]:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,12}Z$/;
 export function makerCommunicationFault(kind, body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return "Send a JSON object.";
   if (kind === "thread") {
-    if (Object.keys(body).some((key) => !["rid", "message", "noReply", "re"].includes(key))
+    if (Object.keys(body).some((key) => !["rid", "message", "noReply", "re", "seen", "pin"].includes(key))
       || typeof body.rid !== "string" || !/^[A-Za-z0-9_-]{16,64}$/.test(body.rid))
       return "A reply needs its fixed request id and only message or noReply.";
+    /* chat step 2b (19 Dec 2026): that he has seen their lines (true), or his pin on their chat (true or false), each alone in its body */
+    const seenOrPin = ["seen", "pin"].filter((key) => body[key] !== undefined);
+    if (seenOrPin.length) {
+      if (seenOrPin.length > 1 || ["message", "noReply", "re"].some((key) => body[key] !== undefined)
+        || (body.seen !== undefined && body.seen !== true) || (body.pin !== undefined && typeof body.pin !== "boolean"))
+        return "Seen is true and a pin is true or false, each alone.";
+      return "";
+    }
     /* chat step 2a (19 Dec 2026): the line a reply answers, by its id alone (stmt/orders.js LID_RE), only beside a message */
     if (body.re !== undefined && (typeof body.message !== "string" || typeof body.re !== "string" || !LID_RE.test(body.re)))
       return "A quote names one line of their messages, beside a reply.";
@@ -102,7 +110,7 @@ export function makerOrderFault(action, body) {
     restate: ["qty", "total", "delivery", "rid", "undo", "oneOff", "mode"],
     notfound: ["rid", "claim", "amount"],
     /* why (18 Dec 2026, Wave 1 item 1): the key of the reason tile he picked, beside its words, on a Decline or a Cancel */
-    move: ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why", "re"],
+    move: ["rid", "status", "note", "message", "noReply", "mode", "point", "slot", "winWithdraw", "back", "why", "re", "seen"],
     /* 18 Nov 2026 (order changes, version 4): what is paid or handed over, taken back, with his reason */
     lower: ["paid", "moved", "why", "rid"],
     amend: ["u", "product", "qty", "mode", "place", "forFriend", "rid", "week", "digest", "wantBy", "slot"],
@@ -168,7 +176,7 @@ export function makerOrderFault(action, body) {
        whether it is on his list by the Counter, which alone holds it. The Desk never sees a point's place */
     /* 18 Nov 2026 (order changes, version 4): a new window alone, and its offer withdrawn, are a fifth and a sixth */
     const kinds = [body.status !== undefined, body.message !== undefined, body.noReply !== undefined, body.point !== undefined && body.status === undefined,
-      body.slot !== undefined, body.winWithdraw !== undefined, body.back !== undefined].filter(Boolean).length;
+      body.slot !== undefined, body.winWithdraw !== undefined, body.back !== undefined, body.seen !== undefined].filter(Boolean).length;
     if (kinds !== 1) return "Send one move: a status, a reply, No reply needed, a collection point or a window.";
     if (body.slot !== undefined && (typeof body.slot !== "string" || !body.slot)) return "A time window is a day and one of the six four-hour windows.";
     if (body.winWithdraw !== undefined && body.winWithdraw !== true) return "Withdraw the window is true or absent.";
@@ -185,6 +193,7 @@ export function makerOrderFault(action, body) {
     if (body.why !== undefined && (!["declined", "cancelled"].includes(body.status) || !["place", "price", "stock", "own"].includes(body.why)))
       return "A reason's key goes only with Decline or Cancel: place, price, stock or own.";
     if (body.noReply !== undefined && body.noReply !== true) return "No reply needed is true or absent.";
+    if (body.seen !== undefined && body.seen !== true) return "Seen is true or absent.";   /* chat step 2b */
     /* chat step 2a: the line a reply answers, by its id alone, only beside the reply; the Counter's book takes its words */
     if (body.re !== undefined && (body.message === undefined || typeof body.re !== "string" || !LID_RE.test(body.re)))
       return "A quote names one line of the order, beside a reply.";

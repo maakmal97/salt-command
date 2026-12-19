@@ -94,6 +94,9 @@ export function nudgesDesk(op, a, out) {
   if (!out || !out.ok || out.again || out.none) return false;
   if (!NUDGE_OPS.includes(op) || (a && a.by === "desk")) return false;
   if (op === "customer" && a && a.action === "take") return false;
+  /* chat step 2b: that they have seen his lines is news to nobody at the Desk: their seen, on an order or on their thread, never nudges it */
+  if (op === "customer" && a && a.action === "seen") return false;
+  if (op === "tsay" && a && a.body && a.body.seen === true) return false;
   const u = (out.order && typeof out.order.u === "string" && out.order.u) || String((a && a.u) || "");
   return !TEST_USERS.includes(u);
 }
@@ -723,6 +726,8 @@ export class OrderBook {
       if (eid && order && this.event(eid)) return { ok: true, order, again: true };
       const d = decideCustomer(order, a.action, a.body, this.ordersOf(u), at);
       if (d.error) return no(d, d.status || 400);
+      /* chat step 2b: a move that changes nothing (a seen already marked) appends nothing; tell and the ring pass over none */
+      if (d.none) return { ok: true, order, none: true };
       return this.append(eid, u, id, d.ev, order);
     }
     if (op === "deskseen") {

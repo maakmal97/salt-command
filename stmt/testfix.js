@@ -183,8 +183,11 @@ export async function exampleThread(env, u) {
 /* chat step 2a: a line's quote (`re`, the id of the line it answers) rides with its words, whatever its shape, so the book
    refuses a wrong one here as on a customer's own road */
 const reOf = (body) => body && body.re !== undefined ? { re: body.re } : {};
+/* chat step 2b (19 Dec 2026): a seen, either side's, and his pin carry no words and go alone, as on a real account's thread */
 const fixtureThreadArgs = (u, fix, actor, body) => ({
-  u, actor, body: actor === "customer" ? Object.assign({ text: body && body.text }, reOf(body))
+  u, actor, body: body && body.seen === true ? (actor === "customer" ? { seen: true } : { seen: true, rid: ridOf(body) })
+    : actor === "desk" && body && typeof body.pin === "boolean" ? { pin: body.pin, rid: ridOf(body) }
+    : actor === "customer" ? Object.assign({ text: body && body.text }, reOf(body))
     : body && body.noReply === true ? { noReply: true, rid: ridOf(body) } : Object.assign({ message: body && body.message, rid: ridOf(body) }, reOf(body)),
   rid: ridOf(body),
   generation: JSON.stringify([fix.salt, fix.at || "", fix.env && fix.env.iv || ""]),

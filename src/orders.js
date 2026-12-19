@@ -235,6 +235,18 @@ export async function listThreads(env, examples = false) {
  *  message the id of the line it answers (chat step 2a), which carries no words of its own. */
 export async function threadRelay(env, u, body) {
   if (!/^[a-z0-9]{4}-[a-z0-9]{4}$/.test(String(u || ""))) return { ok: false, status: 404, error: "no such account" };
+  /* chat step 2b (19 Dec 2026): that he has seen their lines, or his pin on their chat, carries no words: sent on alone with its id */
+  if (body && (body.seen === true || typeof body.pin === "boolean")) {
+    const r = await site(env, "/desk/threads/" + encodeURIComponent(u), {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify(Object.assign(body.seen === true ? { seen: true } : { pin: body.pin }, body.rid !== undefined ? { rid: body.rid } : {}))
+    });
+    if (!r) return { ok: false, status: 503, error: "the order relay is not configured (STMT_SITE binding and STMT_DESK_KEY secret)" };
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok || !b.ok) return { ok: false, status: r.status, error: b.error || ("the statements site answered http " + r.status) };
+    const users = await usersMap(env);
+    return { ok: true, thread: Object.assign({ code: users[b.thread && b.thread.u] || null }, b.thread), push: null };
+  }
   const noReply = !!(body && body.noReply === true);
   const message = typeof (body && body.message) === "string" ? body.message : "";
   if (!noReply) {
