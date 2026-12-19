@@ -1,18 +1,21 @@
 /* test/rice-variants.mjs: A BOOK MAY HAVE VARIANTS (18 Dec 2026, his word: rice is Black 200, the book as it was, and Jelly 100, a second book,
  * ricejelly, with its own cost, price, stock and ledger). On the Desk each is a book named in full (Rice Black 200, Rice Jelly 100) in its
- * family's hue; on the Counter and Salt Admin a variant is drawn as its family's mark, letter and hue, its name beside the mark wherever a
- * line is drawn, so the two are never two identical marks; the chain's open_book road carries the family's names with the new book.
+ * family's hue; on Salt Admin a variant's chip is its full name; on the Counter a variant is drawn in its family's letter and hue, and (his word
+ * of 19 Dec 2026) its mark is an element of the periodic table: its word at the top left, the family's letter in the middle, its number at the
+ * bottom right (Ambient 0.7.59's element thumb), never its name written beside the mark, so the two are never two identical marks; the chain's
+ * open_book road carries the family's names with the new book.
  *   1  the registry: both books in rice's family, named and ordered together, one hue
  *   2  the Counter's PFAM and PVAR are the registry's, both ways
- *   3  one mark, letter and hue for the family, and a variant never moves a later book's hue (gas stays kind 5, flour kind 6)
- *   4  a card's caption and a statement's index name the variant; the family's word never reaches the Counter
+ *   3  one letter and hue for the family, each variant its own element (word, letter, number), and a variant never moves a later book's hue
+ *   4  a card's caption is its size alone, its element and its reader's words name the variant; the family's word never reaches the Counter
+ *   4b a statement's rows and its lines still to collect draw a variant as its element, a reader told its name
  *   5  Jelly 100's board, sizes, buying lot and quote are his
- *   6  the Counter drawn: Prices heads, order rows and Home name each variant beside the one mark
+ *   6  the Counter drawn: Prices heads and order rows draw each variant as its element, its name never written beside it
  *   7  Salt Admin: a variant's chip is its full name in the family's hue, and the Desk's sentences say the variant's own name
  *   8  the Desk: prodKind counts families, so ricejelly wears rice's hue and gas and flour keep theirs
  *   9  tools/product.mjs and tools/book-open.mjs: a variant is opened after its family, its family's names travel with it
  * Each was proved red by its own mutation (test/rice-variants.mutations.json). Every code and name is invented. */
-import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
@@ -48,17 +51,46 @@ export async function run({ ok, pageWork }) {
 
   /* ---- 3 one mark, one letter, one hue; nothing after it moves ---- */
   const kind = (h) => (h.match(/amb-kind-(\d)/) || [])[1];
-  ok(P.psymSvg("ricejelly", 28) === P.psymSvg("rice", 28) && />V<\/text>/.test(P.psymSvg("ricejelly", 28)) && P.markThumbHtml("ricejelly", "md") === P.markThumbHtml("rice", "md")
-    && kind(P.markThumbHtml("ricejelly", "md")) === "4" && kind(P.markThumbHtml("gas", "md")) === "5" && kind(P.markThumbHtml("flour", "md")) === "6"
+  /* 19 Dec 2026, his word: a variant's mark is an element of the periodic table, its word top left, the family's letter in the middle, its number bottom right */
+  const elOf = (h) => { const m = /^<span class="amb-thumb amb-thumb--ring amb-thumb--element( amb-thumb--lg)?( amb-kind-\d)?" aria-hidden="true"><span class="amb-thumb__corner">([^<]*)<\/span><span class="amb-thumb__symbol">([^<]*)<\/span><span class="amb-thumb__foot">([^<]*)<\/span><\/span>$/.exec(h); return m ? [m[3], m[4], m[5]].join("|") : ""; };
+  ok(P.psymSvg("ricejelly", 28) === P.psymSvg("rice", 28) && />V<\/text>/.test(P.psymSvg("ricejelly", 28))
+    && elOf(P.markThumbHtml("rice", "md")) === "Black|V|200" && elOf(P.markThumbHtml("ricejelly", "md")) === "Jelly|V|100" && elOf(P.markThumbHtml("ricejelly", "sm")) === "Jelly|V|100" && elOf(P.markThumbHtml("ricejelly")) === "Jelly|V|100"
+    && !/amb-thumb--(md|sm)/.test(P.markThumbHtml("ricejelly", "md") + P.markThumbHtml("rice", "sm")) && /amb-thumb--lg/.test(P.markThumbHtml("rice", "lg")) && !/amb-thumb--element/.test(P.markThumbHtml("salt", "md") + P.markThumbHtml("gas", "md"))
+    && J(P.pvarParts("Black 200")) === J({ word: "Black", num: "200" }) && J(P.pvarParts("Jelly")) === J({ word: "Jelly", num: "" })
+    && kind(P.markThumbHtml("ricejelly", "md")) === "4" && kind(P.markThumbHtml("rice", "md")) === "4" && kind(P.markThumbHtml("gas", "md")) === "5" && kind(P.markThumbHtml("flour", "md")) === "6"
     && kind(P.AMB.kindChip("ricejelly", "x")) === "4" && kind(P.AMB.kindChip("gas", "x")) === "5" && kind(P.AMB.kindChip("flour", "x")) === "6",
-    "Jelly 100 is rice's capsule lettered V in rice's hue (kind 4), and gas and flour keep kinds 5 and 6: " + J([kind(P.markThumbHtml("ricejelly", "md")), kind(P.AMB.kindChip("ricejelly", "x"))]));
+    "each rice is an element in rice's hue (kind 4), Black V 200 and Jelly V 100, 56px at the least (a 44px or 36px coin drawn at 56), a book with no variant keeps its mark, and gas and flour keep kinds 5 and 6: " + J([P.markThumbHtml("ricejelly", "md"), P.markThumbHtml("rice", "sm")]));
+
+  /* every variant's name is one its element holds: a word of six letters or figures at most, then its number of four (tools/product.mjs refuses the rest) */
+  ok(Object.values(P.PVAR).length >= 2 && Object.values(P.PVAR).every((v) => /^[A-Za-z0-9]{1,6} [0-9][0-9.,]{0,3}$/.test(v) && P.pvarParts(v).num),
+    "every variant's name fits its element, a word at the top left and a number at the bottom right: " + J(P.PVAR));
 
   /* ---- 4 a card's caption names the variant; the family's word stays the mark ---- */
   const t = P.mtileSvg("ricejelly", "4 units"), s = P.mtileSvg("salt", "1 unit"), b = P.mtileSvg("rice", "5 units");
-  ok(/<span class="mq" aria-hidden="true">Jelly 100, 4 units<\/span>/.test(t) && /<span class="sr">Capsule Jelly 100, 4 units<\/span>/.test(t)
-    && /<span class="mq" aria-hidden="true">Black 200, 5 units<\/span>/.test(b) && /<span class="mq" aria-hidden="true">1 unit<\/span>/.test(s)
+  ok(/<span class="mq" aria-hidden="true">4 units<\/span>/.test(t) && /<span class="sr">Capsule Jelly 100, 4 units<\/span>/.test(t) && /amb-thumb__corner">Jelly</.test(t)
+    && /<span class="mq" aria-hidden="true">5 units<\/span>/.test(b) && /amb-thumb__corner">Black</.test(b) && /<span class="mq" aria-hidden="true">1 unit<\/span>/.test(s) && /<span class="sr">Cube 1 unit<\/span>/.test(s)
     && !O.wordsIn(t + b, O.PRODUCT_WORDS).length && P.pvarOf("RiceJelly") === "Jelly 100" && P.pvarOf("salt") === "",
-    "a card says Jelly 100, 4 units and Black 200, 5 units under the one capsule, a book with no variant only its size, and no product word: " + J([t.replace(/<svg[\s\S]*<\/svg>/, "")]));
+    "a card says only its size under the mark, Jelly 100's and Black 200's element telling them apart and a reader told Capsule Jelly 100, 4 units, and no product word: " + J([t, b]));
+
+  /* ---- 4b the statement: a variant's row and its line still to collect draw its element and tell a reader its name, never write it (19 Dec 2026) ---- */
+  {
+    const fx = (rid, product, qty, total) => ({ rid, date: "2026-12-10", customer: "CX9-RV", product, qty, total, cost: 4, cash: total, deliveredQty: 0 });
+    const bk = JSON.parse(J(book)); bk.sales.push(fx("rvs1", "rice", 5, 40), fx("rvs2", "ricejelly", 4, 75), fx("rvs3", "salt", 1, 100));
+    const sdir = mkdtempSync(join(tmpdir(), "rv-st-")), prev = process.env.SALT_BOOK;
+    writeFileSync(join(sdir, "book.json"), J(bk)); process.env.SALT_BOOK = join(sdir, "book.json");
+    let M; try { M = await import(new URL("../tools/make_statements.mjs?rice-variants", import.meta.url).href); }
+    finally { if (prev === undefined) delete process.env.SALT_BOOK; else process.env.SALT_BOOK = prev; rmSync(sdir, { recursive: true, force: true }); }
+    const { JSDOM: SJ } = await import("jsdom"), tx = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
+    const sd = new SJ(String((M.liveStatement("CX9-RV", new Date("2026-12-12T00:00:00Z")) || {}).body)).window.document;
+    const elOf = (t) => (t && /amb-thumb--element/.test(t.className) ? [".amb-thumb__corner", ".amb-thumb__symbol", ".amb-thumb__foot"].map((c) => tx(t.querySelector(":scope > " + c))).join("|") : "");
+    const drawnOf = (n) => { const c = n.cloneNode(true); c.querySelectorAll(".amb-thumb--element, .amb-vh, svg").forEach((x) => x.remove()); return tx(c); };
+    const rowsS = [...sd.querySelectorAll('td[data-label="Quantity"]')].map((c) => tx(c.querySelector(".amb-vh")) + " / " + tx(c.querySelector(".stm-size")) + " / " + elOf(c.querySelector(".amb-thumb")));
+    const owed = [...sd.querySelectorAll(".amb-settings.owed li")].map((c) => tx(c.querySelector(".amb-vh")) + " / " + tx(c.querySelector(".amb-setting__name")) + " / " + elOf(c.querySelector(".amb-thumb")));
+    const named = Object.values(P.PVAR).filter((v) => drawnOf(sd.body).includes(v));
+    ok(J(rowsS.slice().sort()) === J(["Capsule Black 200, / 5 units / Black|V|200", "Capsule Jelly 100, / 4 units / Jelly|V|100", "Cube / 1 unit / "]) && owed.includes("Capsule Jelly 100, / 4 units / Jelly|V|100")
+      && owed.includes("Capsule Black 200, / 5 units / Black|V|200") && !named.length,
+      "on a statement each rice's row and its line still to collect is its element and its size, a reader told Capsule Jelly 100, and no variant written: " + J({ rowsS, owed, named }));
+  }
 
   /* ---- 5 his figures ---- */
   const tr = D.TIER_RULE.ricejelly, SO = await import("../stmt/orders.js");
@@ -89,7 +121,7 @@ export async function run({ ok, pageWork }) {
     ord("20261218090003-rv03", { at: iso(500) })];
   const u = "rvar-test", pass = "fixture-pass-rv", ck = await Cr.contentKey("test-secret", u);
   const prices = { at: new Date().toISOString(), week: { monday: "2026-12-14", label: "14 to 20 Dec 2026" }, soon: [], products: [["salt", 100], ["rice", 8], ["ricejelly", 20]].map(([p, r]) =>
-    ({ product: p, unit: "unit", basis: "yours", rate: r, orders: 1, sizes: [{ q: 1, price: r }] })) };
+    ({ product: p, unit: "unit", basis: "yours", rate: r, orders: 1, sizes: [{ q: 1, price: r }], ...(p === "ricejelly" ? { supply: { light: "red" } } : {}) })) };   /* no Jelly 100 on hand: Home lights it */
   const opened = { ok: true, assoc: false, wrap: await Cr.wrapKey(pass, ck), session: "sess-rv-abcdefghij",
     env: await Cr.encryptWith(ck, J({ statements: [] })), prices: await Cr.encryptWith(ck, J(prices)) };
   const dom = new JSDOM(P.landingPage(u, "nrv1", null), { url: "https://site.test/", runScripts: "dangerously", pretendToBeVisual: true, beforeParse(win) {
@@ -108,23 +140,40 @@ export async function run({ ok, pageWork }) {
     d.getElementById("f").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
     await until(() => d.querySelectorAll("#pPrices .pmark").length >= 3);
     const heads = [...d.querySelectorAll("#pPrices .pmark")];
-    const hd = heads.map((h) => ({ said: h.getAttribute("aria-label"), drawn: seen(h), kind: kind(h.querySelector(".amb-thumb").className), v: tx(h.querySelector(".amb-thumb__letter")) }));
-    ok(hd.length === 3 && hd[0].drawn === "" && hd[1].drawn === "Black 200" && hd[2].drawn === "Jelly 100" && hd[1].kind === "4" && hd[2].kind === "4"
-      && hd[1].v === "V" && hd[2].v === "V" && hd[2].said === "Capsule Jelly 100" && hd[0].said === "Cube",
-      "on Prices each rice is the one capsule lettered V in rice's hue with its name beside it, Black 200 and Jelly 100, and salt is its mark alone: " + J(hd));
+    /* the element's three lines, read apart; anything drawn in the heading outside its thumb is words beside the mark */
+    const lines = (t) => (t && /amb-thumb--element/.test(t.className) ? [".amb-thumb__corner", ".amb-thumb__symbol", ".amb-thumb__foot"].map((c) => tx(t.querySelector(":scope > " + c))).join("|") : "");
+    const beside = (h) => { const c = bare(h); c.querySelectorAll(".amb-thumb, [data-light]").forEach((n) => n.remove()); return tx(c); };   /* a book's light (Pre-order) is its own chip, not a name */
+    const hd = heads.map((h) => { const t = h.querySelector(".amb-thumb"); return { said: h.getAttribute("aria-label"), beside: beside(h), el: lines(t), kind: kind(t.className), md: /amb-thumb--md/.test(t.className), letter: tx(t.querySelector(".amb-thumb__letter")) }; });
+    ok(hd.length === 3 && hd.every((x) => x.beside === "") && hd[0].el === "" && hd[0].md && hd[0].letter === "I" && hd[1].el === "Black|V|200" && hd[2].el === "Jelly|V|100" && !hd[1].md && !hd[2].md
+      && hd[1].kind === "4" && hd[2].kind === "4" && hd[2].said === "Capsule Jelly 100, Pre-order" && hd[1].said === "Capsule Black 200" && hd[0].said === "Cube" && !d.querySelector(".pmark__name"),
+      "on Prices each rice is an element in rice's hue, Black V 200 and Jelly V 100 at 56px, nothing written beside it, and salt is its 44px mark alone: " + J(hd));
     d.querySelector('button[data-t="order"]').click();
     await until(() => d.querySelectorAll("#pOrder [data-row]").length === 3);
-    const rows = Object.fromEntries([...d.querySelectorAll("#pOrder [data-row]")].map((r) => [r.getAttribute("data-row").slice(-4), tx(r.querySelector(".amb-row__title"))]));
-    ok(rows.rv01 === "Jelly 100, 4 units" && rows.rv02 === "Black 200, 5 units" && rows.rv03 === "1 unit",
-      "an order of each rice says its name with its size, Jelly 100, 4 units and Black 200, 5 units, and a salt order its size alone: " + J(rows));
+    const rows = Object.fromEntries([...d.querySelectorAll("#pOrder [data-row]")].map((r) => [r.getAttribute("data-row").slice(-4), tx(r.querySelector(".amb-row__title")) + " / " + lines(r.querySelector(".amb-thumb"))]));
+    ok(rows.rv01 === "4 units / Jelly|V|100" && rows.rv02 === "5 units / Black|V|200" && rows.rv03 === "1 unit / ",
+      "an order of each rice says its size and its element says which, Jelly V 100 and Black V 200, and a salt order its size by its mark: " + J(rows));
     /* the row's name, which a reader hears in place of its words, tells the two apart too (the review of 18 Dec 2026), and so does the order's own screen */
     const said = Object.fromEntries([...d.querySelectorAll("#pOrder [data-row]")].map((r) => [r.getAttribute("data-row").slice(-4), r.getAttribute("aria-label") || ""]));
     d.querySelector('#pOrder [data-row$="rv01"]').click();
     await until(() => d.querySelector("section.oscreen"));
     const scr = (d.querySelector("section.oscreen") || { getAttribute: () => "" }).getAttribute("aria-label") || "";
-    ok(/, Jelly 100, 4 units,/.test(said.rv01) && /, Black 200, 5 units,/.test(said.rv02) && /, 1 unit,/.test(said.rv03) && /^Your order of Jelly 100, 4 units,/.test(scr),
-      "and a reader hears Jelly 100, 4 units in the row's name and the order's screen: " + J({ said, scr }));
+    const band = [...d.querySelectorAll("section.oscreen .mtile > .sr")].map(tx);   /* the order's band, the client's mtile: its reader's words as mtileSvg's */
+    ok(/, Jelly 100, 4 units,/.test(said.rv01) && /, Black 200, 5 units,/.test(said.rv02) && /, 1 unit,/.test(said.rv03) && /^Your order of Jelly 100, 4 units,/.test(scr) && band.length >= 1 && band.every((b) => b === "Capsule Jelly 100, 4 units"),
+      "and a reader hears Jelly 100, 4 units in the row's name, the order's screen and its band: " + J({ said, scr, band }));
     d.querySelector('button[data-t="home"]').click();
+    /* the element is hidden from a reader, so the words a reader hears beside it name the variant: a row's and the mini bar's (19 Dec 2026) */
+    const vh = Object.fromEntries([...d.querySelectorAll("#pOrder [data-row]")].map((r) => [r.getAttribute("data-row").slice(-4), tx(r.querySelector(".amb-row__text > .amb-vh"))]));
+    const mini = tx(d.querySelector(".amb-mini .amb-mini__text > .amb-vh")), sup = [...d.querySelectorAll("[data-sup]")].map((r) => r.getAttribute("data-sup") + ": " + tx(r.querySelector(".amb-row__text > .amb-vh")) + " / " + lines(r.querySelector(".amb-thumb")));
+    ok(vh.rv01 === "Capsule Jelly 100," && vh.rv02 === "Capsule Black 200," && vh.rv03 === "Cube" && /^Capsule (Jelly 100|Black 200),$/.test(mini) && J(sup) === J(["ricejelly: Capsule Jelly 100, / Jelly|V|100"]),
+      "and the words a reader hears beside a hidden element name its variant, on an order's row, Home's light and Home's mini bar: " + J({ vh, mini, sup }));
+    /* the twins draw one element: every element on the page is the markup's own for its book and size, class for class and line for line */
+    const byWord = Object.fromEntries(Object.entries(P.PVAR).map(([k, v]) => [P.pvarParts(v).word, k]));
+    const els = [...d.querySelectorAll(".amb-thumb--element")], twinOff = els.filter((t) => t.outerHTML.replace(/ data-shape="[^"]*"/, "") !== P.markThumbHtml(byWord[tx(t.querySelector(".amb-thumb__corner"))], /amb-thumb--lg/.test(t.className) ? "lg" : ""));
+    ok(els.length >= 6 && !twinOff.length, "and each of the page's " + els.length + " elements is the markup's own for its book and size: " + J(twinOff.slice(0, 2).map((t) => t.outerHTML)));
+    /* the words drawn outside an element never name a variant: no heading, size, row, light or mini bar writes Black 200 or Jelly 100 beside its mark */
+    const drawn = (() => { const c = bare(d.body); c.querySelectorAll(".amb-thumb--element, .amb-vh, .sr, svg").forEach((n) => n.remove()); return tx(c); })();
+    const named = Object.values(P.PVAR).filter((v) => drawn.includes(v));
+    ok(!named.length, "and nothing drawn outside an element names a variant, on Prices, Order and Home: " + J({ named, near: named.map((v) => drawn.slice(Math.max(0, drawn.indexOf(v) - 60), drawn.indexOf(v) + 30)) }));
     const all = seen(d.body).replace(/Salt Counter/g, "");   /* the app's one name, twelve characters */
     ok(!O.wordsIn(all, O.PRODUCT_WORDS).length && !/ricejelly/i.test(bare(d.body).innerHTML.replace(/data-[a-z-]+="[^"]*"/g, "")),
       "and the Counter draws no product word and never the variant's book id: " + J(O.wordsIn(all, O.PRODUCT_WORDS)));
@@ -169,8 +218,10 @@ export async function run({ ok, pageWork }) {
   writeFileSync(tmpM, readFileSync(FROZEN_MASTER, "utf8"));
   const refused = (args, why) => { try { execFileSync(process.execPath, [new URL("../tools/product.mjs", import.meta.url).pathname, ...args], { env: { ...process.env, SALT_BOOK: tmp, SALT_MASTER: tmpM }, stdio: "pipe" }); return false; } catch (e) { return /REFUSED/.test(String(e.stderr)) && (!why || why.test(String(e.stderr))); } };
   ok(refused(["--add", "ricered", "--of", "rice", "--variant", "Jelly 100"]) && refused(["--add", "candyx", "--of", "candy", "--variant", "Sour 3"]) && refused(["--add", "rx", "--of", "rice"])
-    && refused(["--remove", "rice"], /first book of a family that still holds/) && refused(["--label", "ricejelly", "Gold 1"]) && readFileSync(tmp, "utf8") === J(book),
-    "a variant's name already in the family, a family never labelled, a variant with no name, removing a family's first book while it has a variant, and labelling a variant are each refused, the book unwritten");
+    && refused(["--remove", "rice"], /first book of a family that still holds/) && refused(["--label", "ricejelly", "Gold 1"])
+    && refused(["--add", "ricejas", "--of", "rice", "--variant", "Jasmine 5"], /one word of six letters/) && refused(["--add", "ricejas", "--of", "rice", "--variant", "Jas 50000"], /one word of six letters/)
+    && refused(["--add", "ricejas", "--of", "rice", "--variant", "Fine Long 5"], /one word of six letters/) && refused(["--add", "ricejas", "--of", "rice", "--variant", "Gold"], /one word of six letters/) && readFileSync(tmp, "utf8") === J(book),
+    "a variant's name already in the family, a family never labelled, a variant with no name or one its element cannot hold (a word over six, a number over four, two words, no number), removing a family's first book while it has a variant, and labelling a variant are each refused, the book unwritten");
   const reg = T.take(book, "ricejelly");
   const exported = JSON.parse(J(book));
   for (const k of T.OPEN_MAPS) delete exported[k].ricejelly;

@@ -14,8 +14,8 @@
  {
   "name": "B1 two controls in one card share an act: Send reply and No reply needed",
   "file": "stmt/owner.js",
-  "find": "quiet=mk('No reply needed','order.no-reply')",
-  "replace": "quiet=mk('No reply needed','order.reply')"
+  "find": "actOn(quiet,'order.no-reply',chatOrder);",
+  "replace": "actOn(quiet,'order.reply',chatOrder);"
  },
  {
   "name": "C1 an act is renamed in the page and not in the table",
