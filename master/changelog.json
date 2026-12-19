@@ -1,5 +1,16 @@
 [
  {
+  "v": "v1640",
+  "d": "19 Dec 2026",
+  "t": "THE DESK'S BOOK CAN HOLD THE ORDERS, SWITCHED OFF",
+  "n": [
+   "<b>Nothing you see changes.</b> Orders, rings, the Desk's nudge and the Counter's live screens work exactly as before; nothing calls the new parts yet.",
+   "<b>Why.</b> One Object step M3. The Desk's Book can now hold the orders beside the ledger, so the next steps (M4, then the move itself on your typed go) can bring them over from the Counter's own store.",
+   "<b>What changed.</b> The Book runs its copy of the order book when first asked, with its own routes to copy out, restore and check the order tables alone, never a ledger table; a fourth object holds the customers' live screens; and one door, OrdersDoor, is ready for the Counter to use from M4. The Counter's wake for Salt Admin honours a time limit the Book sends, up to a minute, and the Book lets go a second after it whatever the Counter does.",
+   "<b>Checked.</b> The full suite; every order test run a second time through the door, 194 sections, with 13 differences named and explained; each new check proved by breaking the line it guards; a review by Fable, its fixes applied."
+  ]
+ },
+ {
   "v": "v1639",
   "d": "19 Dec 2026",
   "t": "HANDED OVER AND PAID IN ONE TAP",
