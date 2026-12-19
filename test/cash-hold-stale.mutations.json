@@ -32,8 +32,8 @@
  {
   "name": "the bridge without hold",
   "file": "stmt/maker.js",
-  "find": "(preview|accept|offer|withdraw|handed|cash|received|again|notfound|move|restate|hold)$/.test(path) && method === \"POST\"",
-  "replace": "(preview|accept|offer|withdraw|handed|cash|received|again|notfound|move|restate)$/.test(path) && method === \"POST\""
+  "find": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate|hold)$/.test(path) && method === \"POST\"",
+  "replace": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|notfound|move|restate)$/.test(path) && method === \"POST\""
  },
  {
   "name": "the Desk's gate without hold",
@@ -44,8 +44,8 @@
  {
   "name": "Salt Admin's order road without hold",
   "file": "stmt/maker.js",
-  "find": "(preview|accept|offer|withdraw|handed|cash|received|again|hold)$/.exec(path)",
-  "replace": "(preview|accept|offer|withdraw|handed|cash|received|again)$/.exec(path)"
+  "find": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again|hold)$/.exec(path)",
+  "replace": "(preview|accept|offer|withdraw|handed|cash|handpaid|received|again)$/.exec(path)"
  },
  {
   "name": "the Desk reads no yes waiting at cash",
@@ -122,7 +122,7 @@
  {
   "name": "the Desk takes any record under the hold's id as the cash's",
   "file": "src/orders.js",
-  "find": "request: rec && rec.operation === orderOperation(\"cash\") ? rec : null",
+  "find": "request: rec && [orderOperation(\"cash\"), orderOperation(\"handpaid\")].includes(rec.operation) ? rec : null",
   "replace": "request: rec || null"
  },
  {

@@ -52126,5 +52126,11 @@ await (async () => {
   await (await import("./ordersync.mjs")).run({ ok });
 })();
 
+section("19 Dec 2026: handed over and paid in one tap: one Fulfilment carrying the cash and the units, one step on the Counter, one wake");
+await (async () => {
+  /* its mutations: ./hand-paid.mutations.json (tools/pins.mjs reads the section by this name) */
+  await (await import("./hand-paid.mjs")).run({ ok, pageWork });
+})();
+
 console.log(`\n${pass} passed, ${fail} failed, across ${sections} sections`);
 process.exit(fail ? 1 : 0);
