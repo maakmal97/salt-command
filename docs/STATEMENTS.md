@@ -3069,6 +3069,9 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `chat.cancel-retry` | Open chat | Cancels the retry kept on this device. |
 | `chat.close` | Open chat | Closes the chat. |
 | `chat.find` | Customers > Messages, the search over the list (18 Dec 2026) | Narrows the list to the customers whose code, order reference or words hold what is typed; a row then shows the line that matched. Reads nothing. |
+| `chat.line` | Open chat, a line's words (key: the line's id, `c:` or `d:` and its moment; 19 Dec 2026, chat step 2a) | Opens the line's Reply and Copy under it, shutting any other open line; a second tap, or Escape, shuts it. Kept open across the read every 2 seconds. Sends nothing. |
+| `chat.line-copy` | Open chat, an open line (key: the line's id) | Copies the line's words to this device and says Copied. Sends nothing. |
+| `chat.line-reply` | Open chat, an open line (key: the line's id) | Makes the box answer that line: the box moves to the line's conversation first (their messages or the order), his words kept, and the line stands over the box. Send carries the line's id as `re`, and the book quotes the line from its own copy. While an unsent reply is kept on this device it says so and does nothing. |
 | `chat.newest` | Open chat, the Newest pill over the box (18 Dec 2026) | Shown once he has scrolled up from the newest line, counting lines that came since; takes him to the newest line. |
 | `chat.order-open` | Open chat while its box answers an order (17 Dec 2026) | Opens the order's card under Orders. Reads nothing of its own. |
 | `chat.no-reply` | Open chat while its box answers their messages | Records that no reply is needed on every conversation of theirs that waits, their messages and each order. |
@@ -3076,6 +3079,7 @@ change; its act does not. A button, an input that is not hidden, a select, a tex
 | `chat.reply-open` | Customers > Messages, a customer's row while a line of theirs waits (key: the username) | Opens their chat with the box on the conversation they last wrote in. |
 | `chat.to` | Open chat, Answer on (18 Dec 2026) | Chooses where the box answers: their messages or one of their orders. Shown when there is more than one; keeps the words typed. |
 | `chat.open-retained` | Open chat | Opens the reply kept encrypted on this device. |
+| `chat.re-cancel` | Open chat, the line a reply answers, over the box (19 Dec 2026) | Takes the line away, so the reply answers no line. Held while a reply is sealed or sending. Sends nothing. |
 | `chat.reply` | Open chat while its box answers their messages (key: the username) | The reply to send. |
 | `chat.send` | Open chat while its box answers their messages | Sends the reply, or sends the same one again. |
 | `claim.ask-close` | The Sheet a claim's Received or Not found asks on (key: the username and claim id) | Closes it and sends nothing. |
